@@ -129,6 +129,50 @@
       ]
     },
     {
+      "id": "nicole.plunge",
+      "skillId": "nicole.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "nicole.normal.param8",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "nicole.normal.param7",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "nicole.normal.param6",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "nicole.normal.param8",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "nicole.skill",
       "skillId": "nicole.skill",
       "kind": "skill",
@@ -242,6 +286,57 @@
           "noICD": true
         }
       ]
+    },
+    {
+      "id": "nicole.burst.projection",
+      "skillId": "nicole.burst",
+      "kind": "other",
+      "variant": "projection",
+      "durationMs": 500,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 30,
+        "hit": 30
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "nicole.burst.projection",
+          "offsetsMs": [
+            500
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nicole.c1.unity",
+      "skillId": "nicole.burst",
+      "kind": "other",
+      "variant": "c1-unity",
+      "activation": {
+        "constellation": 1
+      },
+      "durationMs": 500,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 30,
+        "hit": 30
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "nicole.c1.unity",
+          "offsetsMs": [
+            500
+          ]
+        }
+      ]
     }
   ],
   "calculation": {
@@ -326,5 +421,11 @@
     "stateMachine": {
       "id": "nicole.actions.state"
     }
-  }
+  },
+  "gaps": [
+    {
+      "id": "nicole.plunge.timing",
+      "area": "timing"
+    }
+  ]
 }

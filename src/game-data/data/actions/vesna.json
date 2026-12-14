@@ -310,6 +310,86 @@
       "durationMs": null,
       "cancelAfterMs": null,
       "hits": []
+    },
+    {
+      "id": "vesna.plunge",
+      "skillId": "vesna.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "vesna.normal.param11",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "vesna.normal.param10",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "vesna.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "vesna.normal.param11",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "anemo": {
+          "hits": [
+            {
+              "hitId": "vesna.normal.param11.anemo",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "anemo-low-plunge": {
+          "hits": [
+            {
+              "hitId": "vesna.normal.param10.anemo",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "anemo-collision": {
+          "hits": [
+            {
+              "hitId": "vesna.normal.param9.anemo",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "vesna.normal.param11.anemo",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
     }
   ],
   "calculation": {
@@ -1649,6 +1729,10 @@
     {
       "id": "vesna.action-recording",
       "area": "observation"
+    },
+    {
+      "id": "vesna.plunge.timing",
+      "area": "timing"
     }
   ]
 }

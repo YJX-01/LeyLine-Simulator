@@ -225,6 +225,39 @@
               ]
             }
           ]
+        },
+        "collision": {
+          "frames": {
+            "fps": 60,
+            "anim": 75,
+            "hit": 50,
+            "lands": [
+              41,
+              50
+            ],
+            "cancels": {
+              "normal": 62,
+              "skill": 60,
+              "burst": 61,
+              "dash": 50,
+              "jump": 74,
+              "swap": 61
+            }
+          },
+          "hits": [
+            {
+              "hitId": "xilonen.normal.param7",
+              "offsetsMs": [
+                683
+              ]
+            },
+            {
+              "hitId": "xilonen.normal.param9",
+              "offsetsMs": [
+                833
+              ]
+            }
+          ]
         }
       }
     },
@@ -448,6 +481,98 @@
           ]
         }
       ]
+    },
+    {
+      "id": "xilonen.roller.plunge",
+      "skillId": "xilonen.normal",
+      "kind": "plunge",
+      "variant": "roller-plunge",
+      "durationMs": 1283,
+      "cancelAfterMs": 950,
+      "frames": {
+        "fps": 60,
+        "anim": 77,
+        "hit": 39,
+        "canQueueAfter": 39,
+        "cancels": {
+          "normal": 55,
+          "skill": 56,
+          "burst": 55,
+          "dash": 39,
+          "walk": 66,
+          "swap": 57
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xilonen.normal.roller9",
+          "offsetsMs": [
+            650
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 650,
+          "element": "geo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "variants": {
+        "roller-collision": {
+          "frames": {
+            "fps": 60,
+            "anim": 77,
+            "hit": 39,
+            "lands": [
+              33,
+              39
+            ],
+            "canQueueAfter": 39,
+            "cancels": {
+              "normal": 55,
+              "skill": 56,
+              "burst": 55,
+              "dash": 39,
+              "walk": 66,
+              "swap": 57
+            }
+          },
+          "hits": [
+            {
+              "hitId": "xilonen.normal.roller7",
+              "offsetsMs": [
+                550
+              ]
+            },
+            {
+              "hitId": "xilonen.normal.roller9",
+              "offsetsMs": [
+                650
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "xilonen.roller.low-plunge",
+      "skillId": "xilonen.normal",
+      "kind": "plunge",
+      "variant": "roller-low-plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "xilonen.normal.roller8",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
     }
   ],
   "calculation": {
@@ -533,5 +658,11 @@
     "stateMachine": {
       "id": "xilonen.actions.state"
     }
-  }
+  },
+  "gaps": [
+    {
+      "id": "xilonen.roller.timing",
+      "area": "timing"
+    }
+  ]
 }

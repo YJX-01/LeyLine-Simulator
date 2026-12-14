@@ -395,6 +395,76 @@
               "noICD": true
             }
           ]
+        },
+        "high-collision": {
+          "durationMs": 1217,
+          "cancelAfterMs": 917,
+          "frames": {
+            "fps": 60,
+            "anim": 73,
+            "hit": 47,
+            "lands": [
+              40,
+              47
+            ],
+            "cancels": {
+              "normal": 54,
+              "skill": 53,
+              "burst": 53,
+              "dash": 47,
+              "jump": 69,
+              "swap": 55
+            }
+          },
+          "hits": [
+            {
+              "hitId": "kaedeharakazuha.normal.param10",
+              "offsetsMs": [
+                667
+              ]
+            },
+            {
+              "hitId": "kaedeharakazuha.normal.param12",
+              "offsetsMs": [
+                783
+              ]
+            }
+          ]
+        },
+        "low-collision": {
+          "durationMs": 1217,
+          "cancelAfterMs": 883,
+          "frames": {
+            "fps": 60,
+            "anim": 73,
+            "hit": 46,
+            "lands": [
+              40,
+              46
+            ],
+            "cancels": {
+              "normal": 52,
+              "skill": 52,
+              "burst": 51,
+              "dash": 46,
+              "jump": 69,
+              "swap": 53
+            }
+          },
+          "hits": [
+            {
+              "hitId": "kaedeharakazuha.normal.param10",
+              "offsetsMs": [
+                667
+              ]
+            },
+            {
+              "hitId": "kaedeharakazuha.normal.param11",
+              "offsetsMs": [
+                767
+              ]
+            }
+          ]
         }
       }
     },

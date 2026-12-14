@@ -211,6 +211,50 @@
       ]
     },
     {
+      "id": "durin.plunge",
+      "skillId": "durin.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "durin.normal.param10",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "durin.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "durin.normal.param8",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "durin.normal.param10",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "durin.skill",
       "skillId": "durin.skill",
       "kind": "skill",
@@ -718,5 +762,11 @@
     "stateMachine": {
       "id": "durin.actions.state"
     }
-  }
+  },
+  "gaps": [
+    {
+      "id": "durin.plunge-timing",
+      "area": "timing"
+    }
+  ]
 }

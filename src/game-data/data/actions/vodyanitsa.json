@@ -163,6 +163,50 @@
       ]
     },
     {
+      "id": "vodyanitsa.plunge",
+      "skillId": "vodyanitsa.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "vodyanitsa.normal.param9",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "vodyanitsa.normal.param8",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "vodyanitsa.normal.param7",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "vodyanitsa.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "vodyanitsa.skill",
       "skillId": "vodyanitsa.skill",
       "kind": "skill",
@@ -305,14 +349,174 @@
               },
               "capacity": null,
               "overflow": "retain-latest"
+            },
+            {
+              "key": "vodyanitsa.songOfAgesPast",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 17367
+                }
+              }
+            },
+            {
+              "key": "vodyanitsa.leadVocalAndChorus",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 30000
+                }
+              }
+            },
+            {
+              "key": "vodyanitsa.c2TwoVoices",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 5000
+                }
+              }
             }
           ],
-          "transitions": []
+          "transitions": [
+            {
+              "id": "enter-songOfAgesPast",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "vodyanitsa.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "vodyanitsa.songOfAgesPast",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-leadVocalAndChorus",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "vodyanitsa.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "activation": {
+                "ascension": 4
+              },
+              "updates": [
+                {
+                  "state": "vodyanitsa.leadVocalAndChorus",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-c2TwoVoices",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "vodyanitsa.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 3,
+              "activation": {
+                "constellation": 2
+              },
+              "updates": [
+                {
+                  "state": "vodyanitsa.c2TwoVoices",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
         }
       ]
     },
     "stateMachine": {
       "id": "vodyanitsa.actions.state"
     }
-  }
+  },
+  "gaps": [
+    {
+      "id": "vodyanitsa.plunge.timing",
+      "area": "timing"
+    }
+  ]
 }

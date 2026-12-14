@@ -277,6 +277,78 @@
               ]
             }
           ]
+        },
+        "high-collision": {
+          "durationMs": 1383,
+          "cancelAfterMs": 1083,
+          "frames": {
+            "fps": 60,
+            "anim": 83,
+            "hit": 41,
+            "lands": [
+              31,
+              41
+            ],
+            "cancels": {
+              "normal": 54,
+              "charged": 55,
+              "skill": 40,
+              "burst": 53,
+              "dash": 41,
+              "walk": 82,
+              "swap": 65
+            }
+          },
+          "hits": [
+            {
+              "hitId": "mavuika.normal.param7",
+              "offsetsMs": [
+                517
+              ]
+            },
+            {
+              "hitId": "mavuika.normal.param9",
+              "offsetsMs": [
+                683
+              ]
+            }
+          ]
+        },
+        "low-collision": {
+          "durationMs": 1333,
+          "cancelAfterMs": 1033,
+          "frames": {
+            "fps": 60,
+            "anim": 80,
+            "hit": 37,
+            "lands": [
+              31,
+              37
+            ],
+            "cancels": {
+              "normal": 51,
+              "charged": 52,
+              "skill": 37,
+              "burst": 51,
+              "dash": 37,
+              "walk": 79,
+              "swap": 62
+            }
+          },
+          "hits": [
+            {
+              "hitId": "mavuika.normal.param7",
+              "offsetsMs": [
+                517
+              ]
+            },
+            {
+              "hitId": "mavuika.normal.param8",
+              "offsetsMs": [
+                617
+              ]
+            }
+          ]
         }
       }
     },
@@ -340,6 +412,33 @@
         "hitId": "mavuika.skill.param2",
         "replayPolicy": "replace",
         "deployable": true
+      },
+      "variants": {
+        "c6": {
+          "summonCadences": [
+            {
+              "id": "mavuika.rings-of-searing-radiance",
+              "spawnOffsetMs": 0,
+              "firstTickOffsetMs": 2000,
+              "intervalMs": 2000,
+              "durationMs": 12400,
+              "hitId": "mavuika.skill.param2",
+              "replayPolicy": "replace",
+              "deployable": true
+            },
+            {
+              "id": "mavuika.c6-flamestrider-crash",
+              "spawnOffsetMs": 0,
+              "firstTickOffsetMs": 2050,
+              "intervalMs": 2000,
+              "durationMs": 12400,
+              "tickCap": 6,
+              "hitId": "mavuika.c6.flamestrider-crash",
+              "replayPolicy": "replace",
+              "deployable": true
+            }
+          ]
+        }
       }
     },
     {
@@ -390,7 +489,22 @@
           "icdTag": null,
           "noICD": true
         }
-      ]
+      ],
+      "variants": {
+        "c6": {
+          "summonCadence": {
+            "id": "mavuika.c6-scorching-ring",
+            "spawnOffsetMs": 0,
+            "firstTickOffsetMs": 3000,
+            "intervalMs": 3000,
+            "durationMs": 13333,
+            "tickCap": 4,
+            "hitId": "mavuika.c6.scorching-ring",
+            "replayPolicy": "replace",
+            "deployable": false
+          }
+        }
+      }
     },
     {
       "id": "mavuika.burst",

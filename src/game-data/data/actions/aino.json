@@ -158,6 +158,50 @@
       ]
     },
     {
+      "id": "aino.plunge",
+      "skillId": "aino.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "aino.normal.param10",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "aino.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "aino.normal.param8",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "aino.normal.param10",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "aino.skill",
       "skillId": "aino.skill",
       "kind": "skill",
@@ -308,6 +352,43 @@
           }
         }
       ]
+    },
+    {
+      "id": "aino.c2.water-shot",
+      "skillId": "aino.burst",
+      "kind": "other",
+      "variant": "c2-water-shot",
+      "activation": {
+        "constellation": 2
+      },
+      "durationMs": 167,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 10,
+        "hit": 10
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "aino.c2.water-shot",
+          "offsetsMs": [
+            167
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 167,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ]
     }
   ],
   "calculation": {
@@ -333,14 +414,179 @@
               },
               "capacity": null,
               "overflow": "retain-latest"
+            },
+            {
+              "key": "aino.coolYourJetsDucky",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 14000
+                }
+              }
+            },
+            {
+              "key": "aino.c1FieldMastery",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 15000
+                }
+              }
+            },
+            {
+              "key": "aino.c6FieldReactions",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 15000
+                }
+              }
             }
           ],
-          "transitions": []
+          "transitions": [
+            {
+              "id": "enter-coolYourJetsDucky",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "aino.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "aino.coolYourJetsDucky",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-c1FieldMastery",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "aino.skill",
+                  "aino.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "activation": {
+                "constellation": 1
+              },
+              "updates": [
+                {
+                  "state": "aino.c1FieldMastery",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-c6FieldReactions",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "aino.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 3,
+              "activation": {
+                "constellation": 6
+              },
+              "updates": [
+                {
+                  "state": "aino.c6FieldReactions",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
         }
       ]
     },
     "stateMachine": {
       "id": "aino.actions.state"
     }
-  }
+  },
+  "gaps": [
+    {
+      "id": "aino.charged.timing",
+      "area": "timing"
+    },
+    {
+      "id": "aino.plunge.timing",
+      "area": "timing"
+    }
+  ]
 }

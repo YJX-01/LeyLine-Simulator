@@ -253,6 +253,50 @@
       ]
     },
     {
+      "id": "odette.plunge",
+      "skillId": "odette.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "odette.normal.param11",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "odette.normal.param10",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "odette.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "odette.normal.param11",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "odette.skill",
       "skillId": "odette.skill",
       "kind": "skill",
@@ -335,7 +379,137 @@
             "offset": 1
           }
         }
-      ]
+      ],
+      "variants": {
+        "stellar-conduct": {
+          "summonCadences": [
+            {
+              "id": "odette.solo-dance-double-plume",
+              "spawnOffsetMs": 383,
+              "firstTickOffsetMs": 2233,
+              "durationMs": 20000,
+              "hitId": "odette.skill.param5",
+              "replayPolicy": "replace",
+              "deployable": true,
+              "intervalMs": 3900,
+              "sharedSlot": {
+                "key": "odette.solo-dance-double",
+                "stride": 2,
+                "offset": 0
+              }
+            },
+            {
+              "id": "odette.solo-dance-double-wing",
+              "spawnOffsetMs": 383,
+              "firstTickOffsetMs": 4050,
+              "durationMs": 20000,
+              "hitId": "odette.skill.param8",
+              "replayPolicy": "replace",
+              "deployable": true,
+              "intervalMs": 3900,
+              "sharedSlot": {
+                "key": "odette.solo-dance-double",
+                "stride": 2,
+                "offset": 1
+              }
+            },
+            {
+              "id": "odette.solo-dance-double-plume-conduct",
+              "spawnOffsetMs": 383,
+              "firstTickOffsetMs": 2233,
+              "durationMs": 20000,
+              "hitId": "odette.skill.param6",
+              "replayPolicy": "replace",
+              "deployable": true,
+              "intervalMs": 3900,
+              "sharedSlot": {
+                "key": "odette.solo-dance-double-stellar",
+                "stride": 2,
+                "offset": 0
+              }
+            },
+            {
+              "id": "odette.solo-dance-double-wing-conduct",
+              "spawnOffsetMs": 383,
+              "firstTickOffsetMs": 4050,
+              "durationMs": 20000,
+              "hitId": "odette.skill.param9",
+              "replayPolicy": "replace",
+              "deployable": true,
+              "intervalMs": 3900,
+              "sharedSlot": {
+                "key": "odette.solo-dance-double-stellar",
+                "stride": 2,
+                "offset": 1
+              }
+            }
+          ]
+        },
+        "stellar-swirl": {
+          "summonCadences": [
+            {
+              "id": "odette.solo-dance-double-plume",
+              "spawnOffsetMs": 383,
+              "firstTickOffsetMs": 2233,
+              "durationMs": 20000,
+              "hitId": "odette.skill.param5",
+              "replayPolicy": "replace",
+              "deployable": true,
+              "intervalMs": 3900,
+              "sharedSlot": {
+                "key": "odette.solo-dance-double",
+                "stride": 2,
+                "offset": 0
+              }
+            },
+            {
+              "id": "odette.solo-dance-double-wing",
+              "spawnOffsetMs": 383,
+              "firstTickOffsetMs": 4050,
+              "durationMs": 20000,
+              "hitId": "odette.skill.param8",
+              "replayPolicy": "replace",
+              "deployable": true,
+              "intervalMs": 3900,
+              "sharedSlot": {
+                "key": "odette.solo-dance-double",
+                "stride": 2,
+                "offset": 1
+              }
+            },
+            {
+              "id": "odette.solo-dance-double-plume-swirl",
+              "spawnOffsetMs": 383,
+              "firstTickOffsetMs": 2233,
+              "durationMs": 20000,
+              "hitId": "odette.skill.param7",
+              "replayPolicy": "replace",
+              "deployable": true,
+              "intervalMs": 3900,
+              "sharedSlot": {
+                "key": "odette.solo-dance-double-stellar",
+                "stride": 2,
+                "offset": 0
+              }
+            },
+            {
+              "id": "odette.solo-dance-double-wing-swirl",
+              "spawnOffsetMs": 383,
+              "firstTickOffsetMs": 4050,
+              "durationMs": 20000,
+              "hitId": "odette.skill.param10",
+              "replayPolicy": "replace",
+              "deployable": true,
+              "intervalMs": 3900,
+              "sharedSlot": {
+                "key": "odette.solo-dance-double-stellar",
+                "stride": 2,
+                "offset": 1
+              }
+            }
+          ]
+        }
+      }
     },
     {
       "id": "odette.skill.special",
@@ -562,6 +736,114 @@
           "durationMs": 20000
         }
       ]
+    },
+    {
+      "id": "odette.c1.finale-conduct",
+      "skillId": "odette.skill",
+      "kind": "other",
+      "variant": "c1-finale-conduct",
+      "activation": {
+        "constellation": 1
+      },
+      "durationMs": 1033,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 62,
+        "hit": 62
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "odette.c1.finale-conduct",
+          "offsetsMs": [
+            1033
+          ]
+        }
+      ]
+    },
+    {
+      "id": "odette.c1.finale-swirl",
+      "skillId": "odette.skill",
+      "kind": "other",
+      "variant": "c1-finale-swirl",
+      "activation": {
+        "constellation": 1
+      },
+      "durationMs": 1033,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 62,
+        "hit": 62
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "odette.c1.finale-swirl",
+          "offsetsMs": [
+            1033
+          ]
+        }
+      ]
+    },
+    {
+      "id": "odette.c4.coordinated-conduct",
+      "skillId": "odette.burst",
+      "kind": "other",
+      "variant": "c4-coordinated-conduct",
+      "activation": {
+        "constellation": 4
+      },
+      "durationMs": 83,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 5,
+        "hit": 5
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "odette.c4.coordinated-conduct",
+          "offsetsMs": [
+            83
+          ]
+        }
+      ]
+    },
+    {
+      "id": "odette.c4.coordinated-swirl",
+      "skillId": "odette.burst",
+      "kind": "other",
+      "variant": "c4-coordinated-swirl",
+      "activation": {
+        "constellation": 4
+      },
+      "durationMs": 83,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 5,
+        "hit": 5
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "odette.c4.coordinated-swirl",
+          "offsetsMs": [
+            83
+          ]
+        }
+      ]
     }
   ],
   "calculation": {
@@ -717,5 +999,11 @@
     "stateMachine": {
       "id": "odette.actions.state"
     }
-  }
+  },
+  "gaps": [
+    {
+      "id": "odette.plunge.timing",
+      "area": "timing"
+    }
+  ]
 }

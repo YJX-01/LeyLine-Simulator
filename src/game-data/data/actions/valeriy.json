@@ -69,7 +69,63 @@
             null
           ]
         }
-      ]
+      ],
+      "variants": {
+        "direct-mortar": {
+          "hits": [
+            {
+              "hitId": "valeriy.normal.param5",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "valeriy.plunge",
+      "skillId": "valeriy.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "valeriy.normal.param13",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "valeriy.normal.param12",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "valeriy.normal.param11",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "valeriy.normal.param13",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "id": "valeriy.skill",
@@ -167,14 +223,199 @@
               },
               "capacity": null,
               "overflow": "retain-latest"
+            },
+            {
+              "key": "valeriy.stormShieldActive",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 18000
+                }
+              }
+            },
+            {
+              "key": "valeriy.assaultOrderWindow",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 18000
+                }
+              }
+            },
+            {
+              "key": "valeriy.thunderburstActive",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 12000
+                }
+              }
+            },
+            {
+              "key": "valeriy.impactPotential",
+              "type": {
+                "kind": "quantity",
+                "unit": "count"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "quantity",
+                "unit": "count",
+                "value": 0
+              },
+              "capacity": 130,
+              "overflow": "retain-latest"
             }
           ],
-          "transitions": []
+          "transitions": [
+            {
+              "id": "enter-stormShield",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "valeriy.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "valeriy.stormShieldActive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "valeriy.impactPotential",
+                  "operation": "add",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "quantity",
+                      "unit": "count",
+                      "value": 40
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-assaultOrderWindow",
+              "selector": {
+                "kinds": [
+                  "hit"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "hitIds": [
+                  "valeriy.normal.param5"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "valeriy.assaultOrderWindow",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "valeriy.impactPotential",
+                  "operation": "clear"
+                }
+              ]
+            },
+            {
+              "id": "enter-thunderburstActive",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "valeriy.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 3,
+              "updates": [
+                {
+                  "state": "valeriy.thunderburstActive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
         }
       ]
     },
     "stateMachine": {
       "id": "valeriy.actions.state"
     }
-  }
+  },
+  "gaps": [
+    {
+      "id": "valeriy.timing-unmeasured",
+      "area": "timing"
+    }
+  ]
 }

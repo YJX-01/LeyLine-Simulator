@@ -101,6 +101,40 @@
       ]
     },
     {
+      "id": "lauma.normal.c6-lunar",
+      "skillId": "lauma.normal",
+      "kind": "normal",
+      "variant": "c6-lunar",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": 483,
+      "cancelAfterMs": 483,
+      "frames": {
+        "fps": 60,
+        "anim": 29,
+        "hit": 14,
+        "cancels": {
+          "normal": 29,
+          "charged": 17,
+          "skill": 14,
+          "burst": 14,
+          "dash": 14,
+          "jump": 14,
+          "walk": 26,
+          "swap": 14
+        }
+      },
+      "hits": [
+        {
+          "hitId": "lauma.normal.c6-lunar",
+          "offsetsMs": [
+            233
+          ]
+        }
+      ]
+    },
+    {
       "id": "lauma.charged",
       "skillId": "lauma.normal",
       "kind": "charged",
@@ -128,6 +162,50 @@
           ]
         }
       ]
+    },
+    {
+      "id": "lauma.plunge",
+      "skillId": "lauma.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "lauma.normal.param12",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "lauma.normal.param11",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "lauma.normal.param10",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "lauma.normal.param12",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "id": "lauma.skill",
@@ -329,6 +407,33 @@
       ]
     },
     {
+      "id": "lauma.skill.c6-frostgrove",
+      "skillId": "lauma.skill",
+      "kind": "other",
+      "variant": "c6-frostgrove",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": 267,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 16,
+        "hit": 16
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "lauma.skill.c6-frostgrove",
+          "offsetsMs": [
+            267
+          ]
+        }
+      ]
+    },
+    {
       "id": "lauma.burst",
       "skillId": "lauma.burst",
       "kind": "burst",
@@ -378,14 +483,173 @@
               },
               "capacity": null,
               "overflow": "retain-latest"
+            },
+            {
+              "key": "lauma.frostgroveSanctuary",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 15000
+                }
+              }
+            },
+            {
+              "key": "lauma.moonSong",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 15000
+                }
+              }
+            },
+            {
+              "key": "lauma.paleHymnBurst",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 15000
+                }
+              }
             }
           ],
-          "transitions": []
+          "transitions": [
+            {
+              "id": "enter-frostgroveSanctuary",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "lauma.skill",
+                  "lauma.skill.hold"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "lauma.frostgroveSanctuary",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-moonSong",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "lauma.skill.hold"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "lauma.moonSong",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-paleHymnBurst",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "lauma.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 3,
+              "updates": [
+                {
+                  "state": "lauma.paleHymnBurst",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "lauma.moonSong",
+                  "operation": "clear"
+                }
+              ]
+            }
+          ]
         }
       ]
     },
     "stateMachine": {
       "id": "lauma.actions.state"
     }
-  }
+  },
+  "gaps": [
+    {
+      "id": "lauma.plunge.timing",
+      "area": "timing"
+    }
+  ]
 }

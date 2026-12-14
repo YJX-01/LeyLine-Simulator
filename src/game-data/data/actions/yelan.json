@@ -429,6 +429,50 @@
       }
     },
     {
+      "id": "yelan.plunge",
+      "skillId": "yelan.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "yelan.normal.param10",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "yelan.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "yelan.normal.param8",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "yelan.normal.param10",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "yelan.skill",
       "skillId": "yelan.skill",
       "kind": "skill",

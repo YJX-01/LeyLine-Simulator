@@ -176,6 +176,50 @@
       }
     },
     {
+      "id": "columbina.plunge",
+      "skillId": "columbina.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "columbina.normal.param9",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "columbina.normal.param8",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "columbina.normal.param7",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "columbina.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "columbina.skill",
       "skillId": "columbina.skill",
       "kind": "skill",
@@ -291,6 +335,92 @@
           "noICD": true
         }
       ]
+    },
+    {
+      "id": "columbina.skill.gravity-lunar-charged",
+      "skillId": "columbina.skill",
+      "kind": "other",
+      "variant": "gravity-lunar-charged",
+      "durationMs": 717,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 43,
+        "hit": 43
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "columbina.skill.param3",
+          "offsetsMs": [
+            717
+          ]
+        }
+      ],
+      "applications": []
+    },
+    {
+      "id": "columbina.skill.gravity-lunar-bloom",
+      "skillId": "columbina.skill",
+      "kind": "other",
+      "variant": "gravity-lunar-bloom",
+      "durationMs": 1700,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 102,
+        "hit": 102,
+        "lands": [
+          71,
+          76,
+          82,
+          91,
+          102
+        ]
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "columbina.skill.param4",
+          "offsetsMs": [
+            1183,
+            1267,
+            1367,
+            1517,
+            1700
+          ]
+        }
+      ],
+      "applications": []
+    },
+    {
+      "id": "columbina.skill.gravity-lunar-crystallize",
+      "skillId": "columbina.skill",
+      "kind": "other",
+      "variant": "gravity-lunar-crystallize",
+      "durationMs": 717,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 43,
+        "hit": 43
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "columbina.skill.param5",
+          "offsetsMs": [
+            717
+          ]
+        }
+      ],
+      "applications": []
     }
   ],
   "calculation": {
@@ -533,5 +663,11 @@
     "stateMachine": {
       "id": "columbina.actions.state"
     }
-  }
+  },
+  "gaps": [
+    {
+      "id": "columbina.plunge-timing",
+      "area": "timing"
+    }
+  ]
 }

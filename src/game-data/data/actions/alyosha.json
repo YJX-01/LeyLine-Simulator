@@ -220,6 +220,50 @@
       ]
     },
     {
+      "id": "alyosha.plunge",
+      "skillId": "alyosha.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "alyosha.normal.param10",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "alyosha.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "alyosha.normal.param8",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "alyosha.normal.param10",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "alyosha.skill",
       "skillId": "alyosha.skill",
       "kind": "skill",
@@ -346,16 +390,28 @@
         "attackSpeedAffected": false
       },
       "hits": [],
-      "summonCadence": {
-        "id": "alyosha.fulgurite-hunting-field",
-        "spawnOffsetMs": 0,
-        "firstTickOffsetMs": 1317,
-        "intervalMs": 1967,
-        "durationMs": 14000,
-        "hitId": "alyosha.burst.param1",
-        "replayPolicy": "replace",
-        "deployable": true
-      }
+      "summonCadences": [
+        {
+          "id": "alyosha.fulgurite-hunting-field",
+          "spawnOffsetMs": 0,
+          "firstTickOffsetMs": 1317,
+          "intervalMs": 1967,
+          "durationMs": 14000,
+          "hitId": "alyosha.burst.param1",
+          "replayPolicy": "replace",
+          "deployable": true
+        },
+        {
+          "id": "alyosha.tugarin",
+          "spawnOffsetMs": 0,
+          "firstTickOffsetMs": 1967,
+          "intervalMs": 1967,
+          "durationMs": 14000,
+          "hitId": "alyosha.burst.param2",
+          "replayPolicy": "replace",
+          "deployable": true
+        }
+      ]
     }
   ],
   "calculation": {
@@ -440,5 +496,11 @@
     "stateMachine": {
       "id": "alyosha.actions.state"
     }
-  }
+  },
+  "gaps": [
+    {
+      "id": "alyosha.plunge-timing",
+      "area": "timing"
+    }
+  ]
 }

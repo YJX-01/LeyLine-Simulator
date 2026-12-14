@@ -237,6 +237,76 @@
               ]
             }
           ]
+        },
+        "high-collision": {
+          "durationMs": 1283,
+          "cancelAfterMs": 1050,
+          "frames": {
+            "fps": 60,
+            "anim": 77,
+            "hit": 43,
+            "lands": [
+              35,
+              43
+            ],
+            "cancels": {
+              "normal": 60,
+              "skill": 61,
+              "burst": 60,
+              "jump": 76,
+              "walk": 76,
+              "swap": 63
+            }
+          },
+          "hits": [
+            {
+              "hitId": "escoffier.normal.param7",
+              "offsetsMs": [
+                583
+              ]
+            },
+            {
+              "hitId": "escoffier.normal.param9",
+              "offsetsMs": [
+                717
+              ]
+            }
+          ]
+        },
+        "low-collision": {
+          "durationMs": 1267,
+          "cancelAfterMs": 1017,
+          "frames": {
+            "fps": 60,
+            "anim": 76,
+            "hit": 41,
+            "lands": [
+              35,
+              41
+            ],
+            "cancels": {
+              "normal": 59,
+              "skill": 58,
+              "burst": 58,
+              "dash": 75,
+              "walk": 74,
+              "swap": 61
+            }
+          },
+          "hits": [
+            {
+              "hitId": "escoffier.normal.param7",
+              "offsetsMs": [
+                583
+              ]
+            },
+            {
+              "hitId": "escoffier.normal.param8",
+              "offsetsMs": [
+                683
+              ]
+            }
+          ]
         }
       }
     },
@@ -399,6 +469,42 @@
           "activation": {
             "ascension": 4
           }
+        }
+      ]
+    },
+    {
+      "id": "escoffier.c6.frosty-parfait",
+      "skillId": "escoffier.skill",
+      "kind": "other",
+      "variant": "c6-frosty-parfait",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": 83,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 5,
+        "hit": 5
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "escoffier.c6.frosty-parfait",
+          "offsetsMs": [
+            83
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 83,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "escoffier-skill",
+          "icdTag": "elemental-art"
         }
       ]
     }

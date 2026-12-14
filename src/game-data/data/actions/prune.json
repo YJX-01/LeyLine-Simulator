@@ -171,6 +171,50 @@
       ]
     },
     {
+      "id": "prune.plunge",
+      "skillId": "prune.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "prune.normal.param8",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "prune.normal.param7",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "prune.normal.param6",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "prune.normal.param8",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "prune.skill",
       "skillId": "prune.skill",
       "kind": "skill",
@@ -289,6 +333,33 @@
       ]
     },
     {
+      "id": "prune.c4.oathhammer-ricochet",
+      "skillId": "prune.skill",
+      "kind": "other",
+      "variant": "c4-oathhammer-ricochet",
+      "activation": {
+        "constellation": 4
+      },
+      "durationMs": 1050,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 63,
+        "hit": 63
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "prune.c4.oathhammer-ricochet",
+          "offsetsMs": [
+            1050
+          ]
+        }
+      ]
+    },
+    {
       "id": "prune.burst",
       "skillId": "prune.burst",
       "kind": "burst",
@@ -341,6 +412,33 @@
         "replayPolicy": "replace",
         "deployable": true
       }
+    },
+    {
+      "id": "prune.a0.absorbed-hammer",
+      "skillId": "prune.burst",
+      "kind": "other",
+      "variant": "a0-absorbed-hammer",
+      "activation": {
+        "ascension": 1
+      },
+      "durationMs": 750,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 45,
+        "hit": 45
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "prune.a0.absorbed-hammer",
+          "offsetsMs": [
+            750
+          ]
+        }
+      ]
     }
   ],
   "calculation": {
@@ -366,14 +464,140 @@
               },
               "capacity": null,
               "overflow": "retain-latest"
+            },
+            {
+              "key": "prune.skillRecastWindow",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 6000
+                }
+              }
+            },
+            {
+              "key": "prune.witchlureBell",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 12000
+                }
+              }
             }
           ],
-          "transitions": []
+          "transitions": [
+            {
+              "id": "enter-skillRecastWindow",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "prune.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "prune.skillRecastWindow",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "consume-skillRecastWindow",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "prune.skill.special"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "prune.skillRecastWindow",
+                  "operation": "clear"
+                }
+              ]
+            },
+            {
+              "id": "enter-witchlureBell",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "prune.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 3,
+              "updates": [
+                {
+                  "state": "prune.witchlureBell",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
         }
       ]
     },
     "stateMachine": {
       "id": "prune.actions.state"
     }
-  }
+  },
+  "gaps": [
+    {
+      "id": "prune.plunge.timing",
+      "area": "timing"
+    }
+  ]
 }

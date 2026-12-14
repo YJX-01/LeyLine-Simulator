@@ -160,6 +160,66 @@
       }
     },
     {
+      "id": "linnea.aim.quick-arrow",
+      "skillId": "linnea.normal",
+      "kind": "aim",
+      "variant": "ultra-convenient-quick-arrow",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "linnea.normal.ultra-convenient-quick-arrow",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "linnea.plunge",
+      "skillId": "linnea.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "linnea.normal.param8",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "linnea.normal.param7",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "linnea.normal.param6",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "linnea.normal.param8",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "linnea.skill",
       "skillId": "linnea.skill",
       "kind": "skill",
@@ -207,6 +267,43 @@
         ],
         "durationMs": 25000,
         "hitId": "linnea.skill.param1",
+        "replayPolicy": "replace",
+        "deployable": true
+      }
+    },
+    {
+      "id": "linnea.skill.overdrive",
+      "skillId": "linnea.skill",
+      "kind": "other",
+      "variant": "overdrive",
+      "durationMs": 733,
+      "cancelAfterMs": 217,
+      "frames": {
+        "fps": 60,
+        "anim": 44,
+        "cancels": {
+          "normal": 33,
+          "skill": 20,
+          "burst": 15,
+          "dash": 14,
+          "jump": 14,
+          "walk": 32,
+          "swap": 13,
+          "aim": 44
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 500,
+        "attackSpeedAffected": false
+      },
+      "hits": [],
+      "summonCadence": {
+        "id": "linnea.lumi-overdrive",
+        "spawnOffsetMs": 800,
+        "firstTickOffsetMs": 2033,
+        "intervalMs": 4567,
+        "durationMs": 25000,
+        "hitId": "linnea.skill.param2",
         "replayPolicy": "replace",
         "deployable": true
       }
@@ -316,14 +413,213 @@
               },
               "capacity": null,
               "overflow": "retain-latest"
+            },
+            {
+              "key": "linnea.lumiSuperPower",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 25000
+                }
+              }
+            },
+            {
+              "key": "linnea.lumiStandardPower",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 25000
+                }
+              }
+            },
+            {
+              "key": "linnea.c1FieldCatalog",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 10000
+                }
+              }
             }
           ],
-          "transitions": []
+          "transitions": [
+            {
+              "id": "enter-lumiSuperPower",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "linnea.skill",
+                  "linnea.skill.overdrive"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "linnea.lumiSuperPower",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "linnea.lumiStandardPower",
+                  "operation": "clear"
+                }
+              ]
+            },
+            {
+              "id": "enter-lumiStandardPower",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "linnea.skill.special"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "linnea.lumiStandardPower",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "linnea.lumiSuperPower",
+                  "operation": "clear"
+                }
+              ]
+            },
+            {
+              "id": "refresh-lumiOnBurst",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "linnea.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 3,
+              "updates": [
+                {
+                  "state": "linnea.lumiSuperPower",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-c1FieldCatalog",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "linnea.skill",
+                  "linnea.skill.overdrive"
+                ]
+              },
+              "phase": "after",
+              "priority": 4,
+              "activation": {
+                "constellation": 1
+              },
+              "updates": [
+                {
+                  "state": "linnea.c1FieldCatalog",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
         }
       ]
     },
     "stateMachine": {
       "id": "linnea.actions.state"
     }
-  }
+  },
+  "gaps": [
+    {
+      "id": "linnea.plunge.timing",
+      "area": "timing"
+    },
+    {
+      "id": "linnea.aim.quick-arrow.timing",
+      "area": "timing"
+    }
+  ]
 }

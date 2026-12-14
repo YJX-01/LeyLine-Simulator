@@ -169,7 +169,129 @@
           "travelMs": 1667,
           "sourceKind": "hit"
         }
-      ]
+      ],
+      "variants": {
+        "beam-ordinary": {
+          "hits": [
+            {
+              "hitId": "sandrone.normal.param5",
+              "offsetsMs": [
+                1300
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 1300,
+              "element": "cryo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "sandrone-beam"
+            }
+          ]
+        },
+        "beam-stellar-conduct": {
+          "hits": [
+            {
+              "hitId": "sandrone.normal.param6",
+              "offsetsMs": [
+                1300
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 1300,
+              "element": "cryo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "sandrone-beam"
+            }
+          ]
+        },
+        "beam-stellar-swirl": {
+          "hits": [
+            {
+              "hitId": "sandrone.normal.param11",
+              "offsetsMs": [
+                1300
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 1300,
+              "element": "cryo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "sandrone-beam"
+            }
+          ]
+        },
+        "power-overdrive": {
+          "hits": [
+            {
+              "hitId": "sandrone.normal.param7",
+              "offsetsMs": [
+                517
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 517,
+              "element": "cryo",
+              "units": 1,
+              "icdGroup": "sandrone-sweeping-fire",
+              "icdTag": "sandrone-sweeping-fire"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "sandrone.plunge",
+      "skillId": "sandrone.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "sandrone.normal.param10",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "sandrone.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "sandrone.normal.param8",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "sandrone.normal.param10",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "id": "sandrone.skill",
@@ -237,7 +359,41 @@
           "icdTag": null,
           "noICD": true
         }
-      ]
+      ],
+      "variants": {
+        "stellar-conduct": {
+          "hits": [
+            {
+              "hitId": "sandrone.skill.param1",
+              "offsetsMs": [
+                567
+              ]
+            },
+            {
+              "hitId": "sandrone.skill.param2",
+              "offsetsMs": [
+                567
+              ]
+            }
+          ]
+        },
+        "stellar-swirl": {
+          "hits": [
+            {
+              "hitId": "sandrone.skill.param1",
+              "offsetsMs": [
+                567
+              ]
+            },
+            {
+              "hitId": "sandrone.skill.param4",
+              "offsetsMs": [
+                567
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "id": "sandrone.burst",
@@ -315,6 +471,139 @@
           "icdTag": null,
           "noICD": true
         }
+      ],
+      "variants": {
+        "stellar-conduct": {
+          "hits": [
+            {
+              "hitId": "sandrone.burst.param1",
+              "offsetsMs": [
+                2050,
+                2250,
+                2450
+              ]
+            },
+            {
+              "hitId": "sandrone.burst.param3",
+              "offsetsMs": [
+                2950
+              ]
+            }
+          ]
+        },
+        "stellar-swirl": {
+          "hits": [
+            {
+              "hitId": "sandrone.burst.param1",
+              "offsetsMs": [
+                2050,
+                2250,
+                2450
+              ]
+            },
+            {
+              "hitId": "sandrone.burst.param6",
+              "offsetsMs": [
+                2950
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "sandrone.c4.resonator-stellar-conduct",
+      "skillId": "sandrone.normal",
+      "kind": "other",
+      "variant": "c4-resonator-stellar-conduct",
+      "activation": {
+        "constellation": 4
+      },
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "sandrone.c4.resonator-stellar-conduct",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sandrone.c4.resonator-stellar-swirl",
+      "skillId": "sandrone.normal",
+      "kind": "other",
+      "variant": "c4-resonator-stellar-swirl",
+      "activation": {
+        "constellation": 4
+      },
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "sandrone.c4.resonator-stellar-swirl",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sandrone.c6.cluster-laser-ordinary",
+      "skillId": "sandrone.normal",
+      "kind": "other",
+      "variant": "c6-cluster-laser-ordinary",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "sandrone.c6.cluster-laser-ordinary",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sandrone.c6.cluster-laser-stellar-conduct",
+      "skillId": "sandrone.normal",
+      "kind": "other",
+      "variant": "c6-cluster-laser-stellar-conduct",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "sandrone.c6.cluster-laser-stellar-conduct",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sandrone.c6.cluster-laser-stellar-swirl",
+      "skillId": "sandrone.normal",
+      "kind": "other",
+      "variant": "c6-cluster-laser-stellar-swirl",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "sandrone.c6.cluster-laser-stellar-swirl",
+          "offsetsMs": [
+            null
+          ]
+        }
       ]
     }
   ],
@@ -341,14 +630,195 @@
               },
               "capacity": null,
               "overflow": "retain-latest"
+            },
+            {
+              "key": "sandrone.analysisMode",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "sandrone.tactics",
+              "type": {
+                "kind": "quantity",
+                "unit": "count"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "quantity",
+                "unit": "count",
+                "value": 0
+              },
+              "capacity": 10,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 60000
+                }
+              }
+            },
+            {
+              "key": "sandrone.laserCritStacks",
+              "type": {
+                "kind": "quantity",
+                "unit": "count"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "quantity",
+                "unit": "count",
+                "value": 0
+              },
+              "capacity": 3,
+              "overflow": "retain-latest"
             }
           ],
-          "transitions": []
+          "transitions": [
+            {
+              "id": "enter-analysisMode",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "sandrone.charged"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "sandrone.analysisMode",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "sandrone.laserCritStacks",
+                  "operation": "clear"
+                }
+              ]
+            },
+            {
+              "id": "exit-analysisMode-skill",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "sandrone.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "sandrone.analysisMode",
+                  "operation": "clear"
+                },
+                {
+                  "state": "sandrone.tactics",
+                  "operation": "add",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "quantity",
+                      "unit": "count",
+                      "value": 1
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "consume-tactics-burst",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "sandrone.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 3,
+              "updates": [
+                {
+                  "state": "sandrone.tactics",
+                  "operation": "clear"
+                }
+              ]
+            },
+            {
+              "id": "c2-laser-crit-stacks",
+              "selector": {
+                "kinds": [
+                  "hit"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "hitIds": [
+                  "sandrone.normal.param6",
+                  "sandrone.normal.param11"
+                ]
+              },
+              "phase": "after",
+              "priority": 4,
+              "activation": {
+                "constellation": 2
+              },
+              "updates": [
+                {
+                  "state": "sandrone.laserCritStacks",
+                  "operation": "add",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "quantity",
+                      "unit": "count",
+                      "value": 1
+                    }
+                  }
+                }
+              ]
+            }
+          ]
         }
       ]
     },
     "stateMachine": {
       "id": "sandrone.actions.state"
     }
-  }
+  },
+  "gaps": [
+    {
+      "id": "sandrone.plunge-timing",
+      "area": "timing"
+    },
+    {
+      "id": "sandrone.c4-c6-timing",
+      "area": "timing"
+    }
+  ]
 }

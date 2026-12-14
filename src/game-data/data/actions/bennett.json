@@ -302,6 +302,76 @@
               ]
             }
           ]
+        },
+        "high-collision": {
+          "durationMs": 1133,
+          "cancelAfterMs": 900,
+          "frames": {
+            "fps": 60,
+            "anim": 68,
+            "hit": 38,
+            "lands": [
+              30,
+              38
+            ],
+            "cancels": {
+              "normal": 47,
+              "skill": 46,
+              "burst": 47,
+              "dash": 38,
+              "walk": 67,
+              "swap": 54
+            }
+          },
+          "hits": [
+            {
+              "hitId": "bennett.normal.param9",
+              "offsetsMs": [
+                500
+              ]
+            },
+            {
+              "hitId": "bennett.normal.param11",
+              "offsetsMs": [
+                633
+              ]
+            }
+          ]
+        },
+        "low-collision": {
+          "durationMs": 1117,
+          "cancelAfterMs": 883,
+          "frames": {
+            "fps": 60,
+            "anim": 67,
+            "hit": 36,
+            "lands": [
+              30,
+              36
+            ],
+            "cancels": {
+              "normal": 45,
+              "skill": 46,
+              "burst": 46,
+              "dash": 36,
+              "walk": 66,
+              "swap": 53
+            }
+          },
+          "hits": [
+            {
+              "hitId": "bennett.normal.param9",
+              "offsetsMs": [
+                500
+              ]
+            },
+            {
+              "hitId": "bennett.normal.param10",
+              "offsetsMs": [
+                600
+              ]
+            }
+          ]
         }
       }
     },
@@ -629,6 +699,108 @@
         },
         {
           "offsetMs": 950,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ]
+    },
+    {
+      "id": "bennett.skill.hold-1.c4",
+      "skillId": "bennett.skill",
+      "kind": "skill",
+      "variant": "hold-1-c4",
+      "activation": {
+        "constellation": 4
+      },
+      "durationMs": 1783,
+      "cancelAfterMs": 1583,
+      "frames": {
+        "fps": 60,
+        "anim": 107,
+        "lands": [
+          45,
+          57,
+          94
+        ],
+        "canQueueAfter": 95,
+        "cancels": {
+          "dash": 95,
+          "jump": 95,
+          "swap": 106
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 717,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "bennett.skill.param2",
+          "offsetsMs": [
+            750
+          ],
+          "hitlag": {
+            "haltFrames": 5,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        },
+        {
+          "hitId": "bennett.skill.param3",
+          "offsetsMs": [
+            950
+          ],
+          "hitlag": {
+            "haltFrames": 5,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        },
+        {
+          "hitId": "bennett.c4.passionate-followup",
+          "offsetsMs": [
+            1567
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "pyro",
+          "countMin": 3,
+          "countMax": 3,
+          "spawnOffsetMs": 750,
+          "travelMs": 1333,
+          "sourceKind": "hit",
+          "icdMs": 1500
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 750,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        },
+        {
+          "offsetMs": 950,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        },
+        {
+          "offsetMs": 1567,
           "element": "pyro",
           "units": 1,
           "icdGroup": null,

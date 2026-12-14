@@ -461,6 +461,120 @@
       }
     },
     {
+      "id": "varka.charged.azure-devour",
+      "skillId": "varka.skill",
+      "kind": "charged",
+      "variant": "azure-devour",
+      "durationMs": 1250,
+      "cancelAfterMs": 1000,
+      "frames": {
+        "fps": 60,
+        "anim": 75,
+        "lands": [
+          40,
+          40,
+          60,
+          60
+        ],
+        "windup": 14,
+        "cancels": {
+          "normal": 64,
+          "charged": 74,
+          "skill": 66,
+          "burst": 65,
+          "dash": 60,
+          "jump": 60,
+          "swap": 60
+        }
+      },
+      "hits": [
+        {
+          "hitId": "varka.skill.param16",
+          "offsetsMs": [
+            667,
+            1000
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        },
+        {
+          "hitId": "varka.skill.param17",
+          "offsetsMs": [
+            667,
+            1000
+          ],
+          "hitlag": {
+            "haltFrames": 5,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 667,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "varka-extra-wind"
+        },
+        {
+          "offsetMs": 1000,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "varka-extra-wind"
+        }
+      ]
+    },
+    {
+      "id": "varka.plunge",
+      "skillId": "varka.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "varka.normal.param15",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "varka.normal.param14",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "varka.normal.param13",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "varka.normal.param15",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "varka.skill",
       "skillId": "varka.skill",
       "kind": "skill",
@@ -654,6 +768,50 @@
           "noICD": true
         }
       ]
+    },
+    {
+      "id": "varka.c2.four-winds",
+      "skillId": "varka.skill",
+      "kind": "other",
+      "variant": "c2-four-winds",
+      "activation": {
+        "constellation": 2
+      },
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "varka.c2.four-winds",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "varka.c2.azure-fang",
+      "skillId": "varka.skill",
+      "kind": "other",
+      "variant": "c2-azure-fang",
+      "activation": {
+        "constellation": 2
+      },
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "varka.c2.azure-fang",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
     }
   ],
   "calculation": {
@@ -761,5 +919,15 @@
     "stateMachine": {
       "id": "varka.actions.state"
     }
-  }
+  },
+  "gaps": [
+    {
+      "id": "varka.plunge.timing",
+      "area": "timing"
+    },
+    {
+      "id": "varka.c2.timing",
+      "area": "timing"
+    }
+  ]
 }

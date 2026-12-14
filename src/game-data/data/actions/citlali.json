@@ -131,6 +131,50 @@
       ]
     },
     {
+      "id": "citlali.plunge",
+      "skillId": "citlali.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "citlali.normal.param8",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "citlali.normal.param7",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "citlali.normal.param6",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "citlali.normal.param8",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "citlali.skill",
       "skillId": "citlali.skill",
       "kind": "skill",
@@ -252,6 +296,43 @@
           "icdTag": "citlali-spirit-vessel"
         }
       ]
+    },
+    {
+      "id": "citlali.c4.obsidian-skull",
+      "skillId": "citlali.skill",
+      "kind": "other",
+      "variant": "c4-obsidian-skull",
+      "activation": {
+        "constellation": 4
+      },
+      "durationMs": 950,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 57,
+        "hit": 57
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "citlali.c4.obsidian-skull",
+          "offsetsMs": [
+            950
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 950,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ]
     }
   ],
   "calculation": {
@@ -336,5 +417,11 @@
     "stateMachine": {
       "id": "citlali.actions.state"
     }
-  }
+  },
+  "gaps": [
+    {
+      "id": "citlali.plunge-timing",
+      "area": "timing"
+    }
+  ]
 }

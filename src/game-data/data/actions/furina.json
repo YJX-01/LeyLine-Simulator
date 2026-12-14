@@ -363,6 +363,78 @@
               ]
             }
           ]
+        },
+        "high-collision": {
+          "durationMs": 1267,
+          "cancelAfterMs": 1050,
+          "frames": {
+            "fps": 60,
+            "anim": 76,
+            "hit": 47,
+            "lands": [
+              40,
+              47
+            ],
+            "cancels": {
+              "normal": 59,
+              "charged": 55,
+              "skill": 59,
+              "burst": 59,
+              "dash": 47,
+              "walk": 74,
+              "swap": 63
+            }
+          },
+          "hits": [
+            {
+              "hitId": "furina.normal.param7",
+              "offsetsMs": [
+                667
+              ]
+            },
+            {
+              "hitId": "furina.normal.param9",
+              "offsetsMs": [
+                783
+              ]
+            }
+          ]
+        },
+        "low-collision": {
+          "durationMs": 1250,
+          "cancelAfterMs": 1000,
+          "frames": {
+            "fps": 60,
+            "anim": 75,
+            "hit": 46,
+            "lands": [
+              40,
+              46
+            ],
+            "cancels": {
+              "normal": 58,
+              "charged": 56,
+              "skill": 58,
+              "burst": 58,
+              "dash": 46,
+              "walk": 73,
+              "swap": 60
+            }
+          },
+          "hits": [
+            {
+              "hitId": "furina.normal.param7",
+              "offsetsMs": [
+                667
+              ]
+            },
+            {
+              "hitId": "furina.normal.param8",
+              "offsetsMs": [
+                767
+              ]
+            }
+          ]
         }
       }
     },

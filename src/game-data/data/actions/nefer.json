@@ -318,6 +318,145 @@
       }
     },
     {
+      "id": "nefer.charged.phantasm.c6",
+      "skillId": "nefer.skill",
+      "kind": "charged",
+      "variant": "phantasm-c6",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": 1750,
+      "cancelAfterMs": 167,
+      "frames": {
+        "fps": 60,
+        "anim": 105,
+        "lands": [
+          10,
+          29,
+          37,
+          61,
+          61,
+          107
+        ],
+        "cancels": {
+          "normal": 69,
+          "charged": 65,
+          "skill": 10,
+          "burst": 10,
+          "dash": 10,
+          "jump": 10,
+          "swap": 10
+        }
+      },
+      "hits": [
+        {
+          "hitId": "nefer.skill.param5",
+          "offsetsMs": [
+            167
+          ],
+          "hitlag": {
+            "haltFrames": 4,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        },
+        {
+          "hitId": "nefer.skill.phantasm-shadow-1",
+          "offsetsMs": [
+            483
+          ]
+        },
+        {
+          "hitId": "nefer.skill.phantasm-shadow-2",
+          "offsetsMs": [
+            617
+          ]
+        },
+        {
+          "hitId": "nefer.skill.c6-phantasm-second",
+          "offsetsMs": [
+            1017
+          ],
+          "hitlag": {
+            "haltFrames": 5,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        },
+        {
+          "hitId": "nefer.skill.phantasm-shadow-3",
+          "offsetsMs": [
+            1017
+          ],
+          "hitlag": {
+            "haltFrames": 5,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        },
+        {
+          "hitId": "nefer.skill.c6-phantasm-finish",
+          "offsetsMs": [
+            1783
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 167,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ]
+    },
+    {
+      "id": "nefer.plunge",
+      "skillId": "nefer.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "nefer.normal.param10",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "nefer.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "nefer.normal.param8",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "nefer.normal.param10",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "nefer.skill",
       "skillId": "nefer.skill",
       "kind": "skill",
@@ -464,14 +603,125 @@
               },
               "capacity": null,
               "overflow": "retain-latest"
+            },
+            {
+              "key": "nefer.shadowDance",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 9000
+                }
+              }
+            },
+            {
+              "key": "nefer.seedWindow",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 15000
+                }
+              }
             }
           ],
-          "transitions": []
+          "transitions": [
+            {
+              "id": "enter-shadowDance-and-seedWindow",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "nefer.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "nefer.shadowDance",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "nefer.seedWindow",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "leave-shadowDance",
+              "selector": {
+                "kinds": [
+                  "action",
+                  "state-change"
+                ],
+                "actor": "any",
+                "target": "any",
+                "observation": {
+                  "key": "leftField",
+                  "test": "true"
+                }
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "nefer.shadowDance",
+                  "operation": "clear"
+                }
+              ]
+            }
+          ]
         }
       ]
     },
     "stateMachine": {
       "id": "nefer.actions.state"
     }
-  }
+  },
+  "gaps": [
+    {
+      "id": "nefer.plunge.timing",
+      "area": "timing"
+    }
+  ]
 }

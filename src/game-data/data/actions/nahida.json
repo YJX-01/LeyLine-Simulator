@@ -568,6 +568,50 @@
       ]
     },
     {
+      "id": "nahida.plunge",
+      "skillId": "nahida.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "nahida.normal.param9",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "nahida.normal.param8",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "nahida.normal.param7",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "nahida.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "nahida.skill",
       "skillId": "nahida.skill",
       "kind": "skill",

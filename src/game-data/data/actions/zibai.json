@@ -46,7 +46,53 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "variants": {
+        "lunar-a1": {
+          "frames": {
+            "fps": 60,
+            "anim": 40,
+            "hit": 11,
+            "cancels": {
+              "normal": 18,
+              "charged": 21,
+              "skill": 11,
+              "burst": 11,
+              "dash": 11,
+              "jump": 11,
+              "walk": 40,
+              "swap": 11
+            },
+            "hitlag": {
+              "haltFrames": 0.6,
+              "factor": 0.01,
+              "canBeDefenseHalted": true
+            }
+          },
+          "hits": [
+            {
+              "hitId": "zibai.skill.param6",
+              "offsetsMs": [
+                183
+              ],
+              "hitlag": {
+                "haltFrames": 0.6,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 183,
+              "element": "geo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "zibai.normal.2",
@@ -87,7 +133,53 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "variants": {
+        "lunar-a2": {
+          "frames": {
+            "fps": 60,
+            "anim": 36,
+            "hit": 12,
+            "cancels": {
+              "normal": 18,
+              "charged": 36,
+              "skill": 12,
+              "burst": 12,
+              "dash": 12,
+              "jump": 12,
+              "walk": 29,
+              "swap": 12
+            },
+            "hitlag": {
+              "haltFrames": 1.2,
+              "factor": 0.01,
+              "canBeDefenseHalted": true
+            }
+          },
+          "hits": [
+            {
+              "hitId": "zibai.skill.param7",
+              "offsetsMs": [
+                200
+              ],
+              "hitlag": {
+                "haltFrames": 1.2,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 200,
+              "element": "geo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "zibai.normal.3",
@@ -138,7 +230,51 @@
             "canBeDefenseHalted": false
           }
         }
-      ]
+      ],
+      "variants": {
+        "lunar-a3": {
+          "hits": [
+            {
+              "hitId": "zibai.skill.param8",
+              "offsetsMs": [
+                283
+              ],
+              "hitlag": {
+                "haltFrames": 1.2,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            },
+            {
+              "hitId": "zibai.skill.param9",
+              "offsetsMs": [
+                450
+              ],
+              "hitlag": {
+                "haltFrames": 1.2,
+                "factor": 0.01,
+                "canBeDefenseHalted": false
+              }
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 283,
+              "element": "geo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            },
+            {
+              "offsetMs": 450,
+              "element": "geo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "zibai.normal.4",
@@ -179,7 +315,115 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "variants": {
+        "lunar-a4": {
+          "frames": {
+            "fps": 60,
+            "anim": 67,
+            "hit": 27,
+            "cancels": {
+              "normal": 57,
+              "charged": 67,
+              "skill": 27,
+              "burst": 27,
+              "dash": 27,
+              "jump": 27,
+              "walk": 67,
+              "swap": 27
+            },
+            "hitlag": {
+              "haltFrames": 1.8,
+              "factor": 0.01,
+              "canBeDefenseHalted": true
+            }
+          },
+          "hits": [
+            {
+              "hitId": "zibai.skill.param10",
+              "offsetsMs": [
+                450
+              ],
+              "hitlag": {
+                "haltFrames": 1.8,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 450,
+              "element": "geo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        },
+        "lunar-a4-gleam": {
+          "frames": {
+            "fps": 60,
+            "anim": 67,
+            "hit": 27,
+            "lands": [
+              27,
+              47
+            ],
+            "cancels": {
+              "normal": 57,
+              "charged": 67,
+              "skill": 27,
+              "burst": 27,
+              "dash": 27,
+              "jump": 27,
+              "walk": 67,
+              "swap": 27
+            },
+            "hitlag": {
+              "haltFrames": 1.8,
+              "factor": 0.01,
+              "canBeDefenseHalted": true
+            }
+          },
+          "hits": [
+            {
+              "hitId": "zibai.skill.param10",
+              "offsetsMs": [
+                450
+              ],
+              "hitlag": {
+                "haltFrames": 1.8,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            },
+            {
+              "hitId": "zibai.skill.param3",
+              "offsetsMs": [
+                783
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 450,
+              "element": "geo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            },
+            {
+              "offsetMs": 783,
+              "element": "geo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        }
+      }
     },
     {
       "id": "zibai.charged",
@@ -216,7 +460,95 @@
             533
           ]
         }
-      ]
+      ],
+      "variants": {
+        "lunar-charged": {
+          "hits": [
+            {
+              "hitId": "zibai.skill.param11",
+              "offsetsMs": [
+                533
+              ],
+              "hitlag": {
+                "haltFrames": 0,
+                "factor": 0,
+                "canBeDefenseHalted": false
+              }
+            },
+            {
+              "hitId": "zibai.skill.param12",
+              "offsetsMs": [
+                533
+              ],
+              "hitlag": {
+                "haltFrames": 3.6,
+                "factor": 0.06,
+                "canBeDefenseHalted": true
+              }
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 533,
+              "element": "geo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            },
+            {
+              "offsetMs": 533,
+              "element": "geo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "zibai.plunge",
+      "skillId": "zibai.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "zibai.normal.param11",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "zibai.normal.param10",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "zibai.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "zibai.normal.param11",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "id": "zibai.skill",
@@ -313,6 +645,43 @@
       ]
     },
     {
+      "id": "zibai.c4.lunar-flourish",
+      "skillId": "zibai.skill",
+      "kind": "other",
+      "variant": "c4-lunar-flourish",
+      "activation": {
+        "constellation": 4
+      },
+      "durationMs": 783,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 47,
+        "hit": 47
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "zibai.c4.lunar-flourish",
+          "offsetsMs": [
+            783
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 783,
+          "element": "geo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ]
+    },
+    {
       "id": "zibai.burst",
       "skillId": "zibai.burst",
       "kind": "burst",
@@ -388,14 +757,173 @@
               },
               "capacity": null,
               "overflow": "retain-latest"
+            },
+            {
+              "key": "zibai.lunarPhaseShift",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 15000
+                }
+              }
+            },
+            {
+              "key": "zibai.c4LunarFlourish",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 30000
+                }
+              }
             }
           ],
-          "transitions": []
+          "transitions": [
+            {
+              "id": "enter-lunarPhaseShift",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "zibai.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "zibai.lunarPhaseShift",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-c4LunarFlourish",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "zibai.skill.special"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "activation": {
+                "constellation": 4
+              },
+              "updates": [
+                {
+                  "state": "zibai.c4LunarFlourish",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "consume-c4LunarFlourish",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "zibai.c4.lunar-flourish"
+                ]
+              },
+              "phase": "after",
+              "priority": 3,
+              "activation": {
+                "constellation": 4
+              },
+              "updates": [
+                {
+                  "state": "zibai.c4LunarFlourish",
+                  "operation": "clear"
+                }
+              ]
+            },
+            {
+              "id": "leave-lunarPhaseShift",
+              "selector": {
+                "kinds": [
+                  "action",
+                  "state-change"
+                ],
+                "actor": "any",
+                "target": "any",
+                "observation": {
+                  "key": "leftField",
+                  "test": "true"
+                }
+              },
+              "phase": "after",
+              "priority": 4,
+              "updates": [
+                {
+                  "state": "zibai.lunarPhaseShift",
+                  "operation": "clear"
+                },
+                {
+                  "state": "zibai.c4LunarFlourish",
+                  "operation": "clear"
+                }
+              ]
+            }
+          ]
         }
       ]
     },
     "stateMachine": {
       "id": "zibai.actions.state"
     }
-  }
+  },
+  "gaps": [
+    {
+      "id": "zibai.plunge.timing",
+      "area": "timing"
+    }
+  ]
 }

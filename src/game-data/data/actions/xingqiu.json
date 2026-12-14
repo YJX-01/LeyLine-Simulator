@@ -292,6 +292,50 @@
       ]
     },
     {
+      "id": "xingqiu.plunge",
+      "skillId": "xingqiu.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "xingqiu.normal.param13",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "xingqiu.normal.param12",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "xingqiu.normal.param11",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "xingqiu.normal.param13",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "xingqiu.skill",
       "skillId": "xingqiu.skill",
       "kind": "skill",

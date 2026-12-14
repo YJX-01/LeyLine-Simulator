@@ -417,6 +417,50 @@
       }
     },
     {
+      "id": "flins.plunge",
+      "skillId": "flins.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "flins.normal.param10",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "flins.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "flins.normal.param8",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "flins.normal.param10",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "flins.skill",
       "skillId": "flins.skill",
       "kind": "skill",
@@ -577,7 +621,39 @@
             "constellation": 2
           }
         }
-      ]
+      ],
+      "variants": {
+        "ascendant-gleam": {
+          "hits": [
+            {
+              "hitId": "flins.burst.param1",
+              "offsetsMs": [
+                1550
+              ]
+            },
+            {
+              "hitId": "flins.burst.param2",
+              "offsetsMs": [
+                1833,
+                1983
+              ]
+            },
+            {
+              "hitId": "flins.burst.param2-extra",
+              "offsetsMs": [
+                2133,
+                2283
+              ]
+            },
+            {
+              "hitId": "flins.burst.param3",
+              "offsetsMs": [
+                2733
+              ]
+            }
+          ]
+        }
+      }
     },
     {
       "id": "flins.burst.special",
@@ -622,6 +698,46 @@
           "activation": {
             "constellation": 2
           }
+        }
+      ],
+      "variants": {
+        "ascendant-gleam": {
+          "hits": [
+            {
+              "hitId": "flins.burst.symphony",
+              "offsetsMs": [
+                733
+              ]
+            },
+            {
+              "hitId": "flins.burst.symphony-extra",
+              "offsetsMs": [
+                1033
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "flins.c2.thunder-followup",
+      "skillId": "flins.skill",
+      "kind": "other",
+      "variant": "c2-thunder-followup",
+      "activation": {
+        "constellation": 2
+      },
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "flins.c2.thunder-followup",
+          "offsetsMs": [
+            null
+          ]
         }
       ]
     }
@@ -780,5 +896,15 @@
     "stateMachine": {
       "id": "flins.actions.state"
     }
-  }
+  },
+  "gaps": [
+    {
+      "id": "flins.plunge.timing",
+      "area": "timing"
+    },
+    {
+      "id": "flins.c2.thunder-followup.timing",
+      "area": "timing"
+    }
+  ]
 }

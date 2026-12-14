@@ -540,6 +540,42 @@
           }
         }
       ]
+    },
+    {
+      "id": "albedo.c2.off-field-blossom",
+      "skillId": "albedo.burst",
+      "kind": "other",
+      "variant": "c2-off-field-blossom",
+      "activation": {
+        "constellation": 2
+      },
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "albedo.c2.off-field-blossom",
+          "offsetsMs": [
+            null,
+            null,
+            null
+          ]
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "albedo.homuncular-nature"
+          },
+          "durationMs": 10000,
+          "hitlagAffected": true,
+          "activation": {
+            "ascension": 4
+          }
+        }
+      ]
     }
   ],
   "calculation": {

@@ -257,6 +257,50 @@
       ]
     },
     {
+      "id": "skirk.plunge",
+      "skillId": "skirk.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "skirk.normal.param11",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "skirk.normal.param10",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "skirk.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "skirk.normal.param11",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "skirk.skill",
       "skillId": "skirk.skill",
       "kind": "skill",
@@ -632,6 +676,128 @@
           ]
         }
       ]
+    },
+    {
+      "id": "skirk.skill.c1-crystal-blade",
+      "skillId": "skirk.skill",
+      "kind": "other",
+      "variant": "c1-crystal-blade",
+      "activation": {
+        "constellation": 1
+      },
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "skirk.skill.c1-crystal-blade",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "skirk.burst.c6-slash",
+      "skillId": "skirk.burst",
+      "kind": "other",
+      "variant": "c6-slash",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "skirk.burst.c6-slash",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "skirk.skill.c6-slash",
+      "skillId": "skirk.skill",
+      "kind": "other",
+      "variant": "c6-slash",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": 150,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 9,
+        "lands": [
+          3,
+          6,
+          9
+        ]
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "skirk.skill.c6-slash",
+          "offsetsMs": [
+            50,
+            100,
+            150
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 50,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        },
+        {
+          "offsetMs": 100,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        },
+        {
+          "offsetMs": 150,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "skirk.skill.c6-retaliation",
+      "skillId": "skirk.skill",
+      "kind": "other",
+      "variant": "c6-retaliation",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "skirk.skill.c6-retaliation",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
     }
   ],
   "calculation": {
@@ -769,5 +935,27 @@
     "stateMachine": {
       "id": "skirk.actions.state"
     }
-  }
+  },
+  "gaps": [
+    {
+      "id": "skirk.plunge.timing",
+      "area": "timing"
+    },
+    {
+      "id": "skirk.sevenfold.plunge.timing",
+      "area": "timing"
+    },
+    {
+      "id": "skirk.skill.c1-crystal-blade.timing",
+      "area": "timing"
+    },
+    {
+      "id": "skirk.burst.c6-slash.timing",
+      "area": "timing"
+    },
+    {
+      "id": "skirk.skill.c6-retaliation.timing",
+      "area": "timing"
+    }
+  ]
 }

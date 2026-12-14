@@ -110,6 +110,50 @@
       ]
     },
     {
+      "id": "lohen.plunge",
+      "skillId": "lohen.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "lohen.normal.param11",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "lohen.normal.param10",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "lohen.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "lohen.normal.param11",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "lohen.skill",
       "skillId": "lohen.skill",
       "kind": "skill",
@@ -153,6 +197,152 @@
       ]
     },
     {
+      "id": "lohen.skill.normal.1",
+      "skillId": "lohen.skill",
+      "kind": "normal",
+      "variant": "masterstroke-a1",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "lohen.skill.param1",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lohen.skill.normal.2",
+      "skillId": "lohen.skill",
+      "kind": "normal",
+      "variant": "masterstroke-a2",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "lohen.skill.param2",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lohen.skill.normal.3",
+      "skillId": "lohen.skill",
+      "kind": "normal",
+      "variant": "masterstroke-a3",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "lohen.skill.param3",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lohen.skill.normal.4",
+      "skillId": "lohen.skill",
+      "kind": "normal",
+      "variant": "masterstroke-a4",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "lohen.skill.param4",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lohen.skill.normal.5",
+      "skillId": "lohen.skill",
+      "kind": "normal",
+      "variant": "masterstroke-a5",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "lohen.skill.param5",
+          "offsetsMs": [
+            null
+          ]
+        },
+        {
+          "hitId": "lohen.skill.param6",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lohen.skill.charged",
+      "skillId": "lohen.skill",
+      "kind": "charged",
+      "variant": "masterstroke-charged",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "lohen.skill.param7",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lohen.skill.plunge",
+      "skillId": "lohen.skill",
+      "kind": "plunge",
+      "variant": "masterstroke-plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "lohen.skill.param11",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "masterstroke-low-plunge": {
+          "hits": [
+            {
+              "hitId": "lohen.skill.param10",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "masterstroke-collision": {
+          "hits": [
+            {
+              "hitId": "lohen.skill.param9",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "lohen.skill.param11",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "lohen.burst",
       "skillId": "lohen.burst",
       "kind": "burst",
@@ -167,6 +357,25 @@
       "hits": [
         {
           "hitId": "lohen.burst.param1",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lohen.c2.evilsbane-blade",
+      "skillId": "lohen.normal",
+      "kind": "other",
+      "variant": "c2-evilsbane-blade",
+      "activation": {
+        "constellation": 2
+      },
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "lohen.c2.evilsbane-blade",
           "offsetsMs": [
             null
           ]
@@ -197,14 +406,154 @@
               },
               "capacity": null,
               "overflow": "retain-latest"
+            },
+            {
+              "key": "lohen.masterstroke",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 13000
+                }
+              }
+            },
+            {
+              "key": "lohen.highSpirits",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 9000
+                }
+              }
+            },
+            {
+              "key": "lohen.banebladeAttackWindow",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 8000
+                }
+              }
             }
           ],
-          "transitions": []
+          "transitions": [
+            {
+              "id": "enter-masterstroke",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "lohen.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "lohen.masterstroke",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "lohen.highSpirits",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "c2-baneblade-window",
+              "selector": {
+                "kinds": [
+                  "hit"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "hitIds": [
+                  "lohen.c2.evilsbane-blade"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "activation": {
+                "constellation": 2
+              },
+              "updates": [
+                {
+                  "state": "lohen.banebladeAttackWindow",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
         }
       ]
     },
     "stateMachine": {
       "id": "lohen.actions.state"
     }
-  }
+  },
+  "gaps": [
+    {
+      "id": "lohen.timing-unmeasured",
+      "area": "timing"
+    }
+  ]
 }

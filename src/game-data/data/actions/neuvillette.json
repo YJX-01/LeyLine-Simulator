@@ -586,6 +586,50 @@
       ]
     },
     {
+      "id": "neuvillette.plunge",
+      "skillId": "neuvillette.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "neuvillette.normal.param13",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "neuvillette.normal.param12",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "neuvillette.normal.param11",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "neuvillette.normal.param13",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "neuvillette.skill",
       "skillId": "neuvillette.skill",
       "kind": "skill",

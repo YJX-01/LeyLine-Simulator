@@ -221,6 +221,50 @@
       ]
     },
     {
+      "id": "ineffa.plunge",
+      "skillId": "ineffa.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "ineffa.normal.param10",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "ineffa.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "ineffa.normal.param8",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "ineffa.normal.param10",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "ineffa.skill",
       "skillId": "ineffa.skill",
       "kind": "skill",
@@ -357,6 +401,77 @@
           }
         }
       ]
+    },
+    {
+      "id": "ineffa.a0.thundercloud-discharge",
+      "skillId": "ineffa.skill",
+      "kind": "other",
+      "variant": "a0-thundercloud-discharge",
+      "activation": {
+        "ascension": 1
+      },
+      "durationMs": 633,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 38,
+        "hit": 38
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "ineffa.a0.thundercloud-discharge",
+          "offsetsMs": [
+            633
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ineffa.c2.edict-burst",
+      "skillId": "ineffa.burst",
+      "kind": "other",
+      "variant": "c2-edict-burst",
+      "activation": {
+        "constellation": 2
+      },
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "ineffa.c2.edict-burst",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ineffa.c6.thundercloud-followup",
+      "skillId": "ineffa.skill",
+      "kind": "other",
+      "variant": "c6-thundercloud-followup",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "ineffa.c6.thundercloud-followup",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
     }
   ],
   "calculation": {
@@ -441,5 +556,19 @@
     "stateMachine": {
       "id": "ineffa.actions.state"
     }
-  }
+  },
+  "gaps": [
+    {
+      "id": "ineffa.plunge.timing",
+      "area": "timing"
+    },
+    {
+      "id": "ineffa.c2.edict-burst.timing",
+      "area": "timing"
+    },
+    {
+      "id": "ineffa.c6.thundercloud-followup.timing",
+      "area": "timing"
+    }
+  ]
 }
