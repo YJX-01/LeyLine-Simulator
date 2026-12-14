@@ -99,20 +99,17 @@ export function buildResistanceNode(
     ...(resChildren.length > 1 ? { children: resChildren } : {}),
   };
 
-  let badge: string | undefined;
   let children: FormulaNode[] | undefined;
   let numerator: FormulaNode[] | undefined;
   let denominator: FormulaNode[] | undefined;
 
   if (resistance != null && resistance < 0) {
-    badge = '负抗区间';
     children = [
       { id: 'res:one', label: '基础', kind: 'leaf', value: 1, format: 'number' },
       { ...targetResNode, operator: '−' },
       { id: 'res:half', label: '负抗折半', kind: 'leaf', value: 2, format: 'integer', operator: '/' },
     ];
   } else if (resistance != null && resistance >= 0.75) {
-    badge = '高抗区间';
     numerator = [{ id: 'res:one', label: '基础', kind: 'leaf', value: 1, format: 'number' }];
     denominator = [
       { id: 'res:den:one', label: '基础', kind: 'leaf', value: 1, format: 'number' },
@@ -134,7 +131,6 @@ export function buildResistanceNode(
     value: resValue,
     format: 'multiplier',
     operator: '×',
-    badge,
     ...(numerator ? { numerator } : {}),
     ...(denominator ? { denominator } : {}),
     ...(children ? { children } : {}),

@@ -112,7 +112,7 @@ export function buildOrdinaryTree(
       format: 'number',
       operator: '+',
       children: [
-        { id: 'additive:level', label: '反应基础值', source: '角色等级', kind: 'leaf', value: levelMult, format: 'number' },
+        { id: 'additive:level', label: '反应基础值', kind: 'leaf', value: levelMult, format: 'number' },
         { id: 'additive:coeff', label: '激化基础系数', kind: 'leaf', value: coeff, format: 'multiplier', operator: '×' },
         addFactorNode,
       ],

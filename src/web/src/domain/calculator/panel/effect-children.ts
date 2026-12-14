@@ -248,7 +248,7 @@ export function extractEffectFormulaChildrenWithBreakdown(
       children.push({ id: `${effectNode.id}:offset`, label: '基础保底', kind: 'leaf', value: offsetVal, format: outputFormat, operator: '+' });
     }
     const capped = capVal != null && scaledVal != null && (scaledVal + (offsetVal ?? 0)) > capVal + 1e-9;
-    const badge = capped ? `已达上限 ${formatFormulaValue(capVal, outputFormat)}` : capVal != null ? `上限 ${formatFormulaValue(capVal, outputFormat)}` : undefined;
+    const badge = capped ? `已达上限 ${formatFormulaValue(capVal, outputFormat)}` : undefined;
     if (children.length) {
       return {
         children,
@@ -289,7 +289,7 @@ export function extractEffectFormulaChildrenWithBreakdown(
     const capped = capVal != null && scaledVal != null && scaledVal > capVal + 1e-9;
     return {
       children,
-      badge: capped ? `已达上限 ${formatFormulaValue(capVal, outputFormat)}` : capVal != null ? `上限 ${formatFormulaValue(capVal, outputFormat)}` : undefined,
+      badge: capped ? `已达上限 ${formatFormulaValue(capVal, outputFormat)}` : undefined,
     };
   }
 

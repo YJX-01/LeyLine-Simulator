@@ -92,7 +92,6 @@ export function buildBoundAggregateTree(
     return {
       id: `agg:s${stateIndex}:rank${rankIndex}:${entry.contributorId}`,
       label: actorName(entry.contributorId),
-      source: contributorCount > 1 ? `第 ${rankIndex + 1} 位贡献` : undefined,
       kind: 'product',
       tone: 'reaction',
       value: entry.value,
@@ -143,7 +142,6 @@ export function buildBoundAggregateTree(
     const weightNode: FormulaNode = {
       id: 'agg:weight',
       label: '排名权重',
-      source: '单人最高贡献',
       kind: 'leaf',
       tone: 'reaction',
       value: entry.weight,

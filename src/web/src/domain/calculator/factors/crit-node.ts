@@ -50,7 +50,6 @@ export function buildCritNode(
       value: expValue,
       format: 'multiplier',
       operator: '×',
-      badge: '无法暴击',
     };
   }
 
@@ -63,7 +62,6 @@ export function buildCritNode(
       value: expValue ?? 1,
       format: 'multiplier',
       operator: '×',
-      badge: '未暴击',
     };
   }
 
@@ -175,7 +173,6 @@ export function buildCritNode(
       value: expValue,
       format: 'multiplier',
       operator: '×',
-      badge: '暴击',
       children: [
         { id: 'crit:one', label: '基础', kind: 'leaf', value: 1, format: 'number' },
         { ...damageNode, operator: '+' },

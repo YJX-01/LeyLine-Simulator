@@ -87,7 +87,7 @@ function cardInlineMeta(item: FormulaNode): string | undefined {
   if (isDamageRootLayer()) return undefined;
   const parts: string[] = [];
   if (item.source && item.source !== item.label) parts.push(item.source);
-  if (item.badge && item.badge !== '常规区间') parts.push(item.badge);
+  if (item.badge) parts.push(item.badge);
   return parts.length ? parts.join('，') : undefined;
 }
 </script>

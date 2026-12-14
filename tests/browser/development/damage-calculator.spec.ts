@@ -2461,9 +2461,10 @@ test('odette C2 formula cards omit root parenthetical notes and show meaningful 
   await expect(rootLayer.locator('.card-inline-note')).toHaveCount(0);
   await expect(rootLayer).not.toContainText('负抗区间');
 
-  // Expanding 抗性区 still shows （负抗区间） on the drilldown header
+  // Expanding 抗性区 omits 负抗区间 on the drilldown header as well
   await rootLayer.locator('.formula-card', { hasText: '抗性区' }).click();
-  await expect(cascade.locator('[data-depth="1"] .layer-inline-note')).toHaveText('（负抗区间）');
+  await expect(cascade.locator('[data-depth="1"] .layer-inline-note')).toHaveCount(0);
+  await expect(cascade.locator('[data-depth="1"]')).not.toContainText('负抗区间');
 
   // Drill into 二命华彩加攻 -> shows 华彩层数 = 6, never 'input'
   await rootLayer.locator('.formula-card', { hasText: '星烁核心伤害区' }).click();

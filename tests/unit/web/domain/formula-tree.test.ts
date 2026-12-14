@@ -271,7 +271,7 @@ describe('buildDamageFormulaTree hierarchical breakdown', () => {
       expect(defNode.value).toBeCloseTo(1 / 1.1, 6);
       const resNode = findNode(edgeEval.tree, 'resistance')!;
       expect(resNode.kind).toBe('piecewise');
-      if (resVal === 0.1) expect(resNode.badge).toBeUndefined();
+      expect(resNode.badge).toBeUndefined();
       expect(resNode.value).toBeCloseTo(expectedFactor, 6);
     }
   });

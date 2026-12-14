@@ -184,12 +184,6 @@ export function buildReactionHitL1Factors(options: {
     });
 
     const coeffVal = traceNumeric(coeffNode);
-    let coeffBadge: string | undefined;
-    if (family === 'stellar-swirl' && coeffVal != null) {
-      coeffBadge = Math.abs(coeffVal - 0.75) < 1e-6 ? '反应星扩散·风'
-        : Math.abs(coeffVal - 2) < 1e-6 ? '反应星扩散·冰（风旋 1–2 级）'
-          : Math.abs(coeffVal - 3) < 1e-6 ? '反应星扩散·冰（风旋 3–6 级）' : undefined;
-    }
     trunkChildren.push({
       id: `${prefixId}:coeff`,
       label: `${title}基础系数`,
@@ -197,7 +191,6 @@ export function buildReactionHitL1Factors(options: {
       value: coeffVal,
       format: 'multiplier',
       operator: '×',
-      ...(coeffBadge ? { badge: coeffBadge } : {}),
     });
   }
 
