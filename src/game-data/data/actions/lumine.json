@@ -1,0 +1,355 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "lumine.actions"
+  },
+  "character": {
+    "id": "lumine"
+  },
+  "actions": [
+    {
+      "id": "lumine.normal.1",
+      "skillId": "lumine.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 533,
+      "cancelAfterMs": 400,
+      "frames": {
+        "fps": 60,
+        "anim": 32,
+        "hit": 16,
+        "canQueueAfter": 16,
+        "cancels": {
+          "aim": 16,
+          "skill": 16,
+          "burst": 16,
+          "dash": 16,
+          "jump": 16,
+          "swap": 16,
+          "normal": 24
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "lumine.normal.param1",
+          "offsetsMs": [
+            267
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "lumine.normal.2",
+      "skillId": "lumine.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 383,
+      "cancelAfterMs": 350,
+      "frames": {
+        "fps": 60,
+        "anim": 23,
+        "hit": 10,
+        "canQueueAfter": 10,
+        "cancels": {
+          "aim": 10,
+          "skill": 10,
+          "burst": 10,
+          "dash": 10,
+          "jump": 10,
+          "swap": 10,
+          "normal": 21
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "lumine.normal.param2",
+          "offsetsMs": [
+            167
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "lumine.normal.3",
+      "skillId": "lumine.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 650,
+      "cancelAfterMs": 450,
+      "frames": {
+        "fps": 60,
+        "anim": 39,
+        "hit": 19,
+        "canQueueAfter": 19,
+        "cancels": {
+          "aim": 19,
+          "skill": 19,
+          "burst": 19,
+          "dash": 19,
+          "jump": 19,
+          "swap": 19,
+          "normal": 27
+        },
+        "hitlag": {
+          "haltFrames": 3.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "lumine.normal.param3",
+          "offsetsMs": [
+            317
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "lumine.normal.4",
+      "skillId": "lumine.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 750,
+      "cancelAfterMs": 633,
+      "frames": {
+        "fps": 60,
+        "anim": 45,
+        "hit": 23,
+        "canQueueAfter": 23,
+        "cancels": {
+          "aim": 23,
+          "skill": 23,
+          "burst": 23,
+          "dash": 23,
+          "jump": 23,
+          "swap": 23,
+          "normal": 38
+        },
+        "hitlag": {
+          "haltFrames": 3.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "lumine.normal.param4",
+          "offsetsMs": [
+            383
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "lumine.normal.5",
+      "skillId": "lumine.normal",
+      "kind": "normal",
+      "variant": "a5",
+      "durationMs": 1067,
+      "cancelAfterMs": 233,
+      "frames": {
+        "fps": 60,
+        "anim": 64,
+        "hit": 14,
+        "canQueueAfter": 14,
+        "cancels": {
+          "aim": 14,
+          "skill": 14,
+          "burst": 14,
+          "dash": 14,
+          "jump": 14,
+          "swap": 14
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "lumine.normal.param5",
+          "offsetsMs": [
+            233
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "lumine.charged",
+      "skillId": "lumine.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 967,
+      "cancelAfterMs": 417,
+      "frames": {
+        "fps": 60,
+        "anim": 58,
+        "hit": 25,
+        "lands": [
+          14,
+          25
+        ],
+        "canQueueAfter": 25,
+        "cancels": {
+          "skill": 34,
+          "burst": 35,
+          "dash": 25,
+          "jump": 25,
+          "swap": 25
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "lumine.normal.param6",
+          "offsetsMs": [
+            233
+          ]
+        },
+        {
+          "hitId": "lumine.normal.param7",
+          "offsetsMs": [
+            417
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lumine.plunge",
+      "skillId": "lumine.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "lumine.normal.param11",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "lumine.normal.param10",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "lumine.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "lumine.normal.param11",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "lumine.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "lumine.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            }
+          ],
+          "transitions": []
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "lumine.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "lumine.plunge.timing",
+      "area": "timing"
+    }
+  ]
+}

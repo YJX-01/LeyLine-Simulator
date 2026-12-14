@@ -1,0 +1,1275 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "lumine-cryo.actions"
+  },
+  "character": {
+    "id": "lumine-cryo"
+  },
+  "actions": [
+    {
+      "id": "lumine-cryo.normal.1",
+      "skillId": "lumine-cryo.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 533,
+      "cancelAfterMs": 267,
+      "frames": {
+        "fps": 60,
+        "anim": 32,
+        "hit": 16,
+        "canQueueAfter": 16,
+        "cancels": {
+          "aim": 16,
+          "skill": 16,
+          "burst": 16,
+          "dash": 16,
+          "jump": 16,
+          "swap": 16,
+          "normal": 24
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "lumine-cryo.normal.param1",
+          "offsetsMs": [
+            267
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "stellar-conduct": {
+          "applications": [
+            {
+              "offsetMs": 267,
+              "element": "cryo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lumine-cryo.normal.2",
+      "skillId": "lumine-cryo.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 383,
+      "cancelAfterMs": 167,
+      "frames": {
+        "fps": 60,
+        "anim": 23,
+        "hit": 10,
+        "canQueueAfter": 10,
+        "cancels": {
+          "aim": 10,
+          "skill": 10,
+          "burst": 10,
+          "dash": 10,
+          "jump": 10,
+          "swap": 10,
+          "normal": 21
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "lumine-cryo.normal.param2",
+          "offsetsMs": [
+            167
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "stellar-conduct": {
+          "applications": [
+            {
+              "offsetMs": 167,
+              "element": "cryo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lumine-cryo.normal.3",
+      "skillId": "lumine-cryo.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 650,
+      "cancelAfterMs": 317,
+      "frames": {
+        "fps": 60,
+        "anim": 39,
+        "hit": 19,
+        "canQueueAfter": 19,
+        "cancels": {
+          "aim": 19,
+          "skill": 19,
+          "burst": 19,
+          "dash": 19,
+          "jump": 19,
+          "swap": 19,
+          "normal": 27
+        },
+        "hitlag": {
+          "haltFrames": 3.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "lumine-cryo.normal.param3",
+          "offsetsMs": [
+            317
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "stellar-conduct": {
+          "applications": [
+            {
+              "offsetMs": 317,
+              "element": "cryo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lumine-cryo.normal.4",
+      "skillId": "lumine-cryo.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 750,
+      "cancelAfterMs": 383,
+      "frames": {
+        "fps": 60,
+        "anim": 45,
+        "hit": 23,
+        "canQueueAfter": 23,
+        "cancels": {
+          "aim": 23,
+          "skill": 23,
+          "burst": 23,
+          "dash": 23,
+          "jump": 23,
+          "swap": 23,
+          "normal": 38
+        },
+        "hitlag": {
+          "haltFrames": 3.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "lumine-cryo.normal.param4",
+          "offsetsMs": [
+            383
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "stellar-conduct": {
+          "applications": [
+            {
+              "offsetMs": 383,
+              "element": "cryo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lumine-cryo.normal.5",
+      "skillId": "lumine-cryo.normal",
+      "kind": "normal",
+      "variant": "a5",
+      "durationMs": 1067,
+      "cancelAfterMs": 233,
+      "frames": {
+        "fps": 60,
+        "anim": 64,
+        "hit": 14,
+        "canQueueAfter": 14,
+        "cancels": {
+          "aim": 14,
+          "skill": 14,
+          "burst": 14,
+          "dash": 14,
+          "jump": 14,
+          "swap": 14
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "lumine-cryo.normal.param5",
+          "offsetsMs": [
+            233
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "stellar-conduct": {
+          "applications": [
+            {
+              "offsetMs": 233,
+              "element": "cryo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lumine-cryo.charged",
+      "skillId": "lumine-cryo.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 967,
+      "cancelAfterMs": 417,
+      "frames": {
+        "fps": 60,
+        "anim": 58,
+        "hit": 25,
+        "lands": [
+          14,
+          25
+        ],
+        "canQueueAfter": 25,
+        "cancels": {
+          "skill": 34,
+          "burst": 35,
+          "dash": 25,
+          "jump": 25,
+          "swap": 25
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "lumine-cryo.normal.param6",
+          "offsetsMs": [
+            233
+          ]
+        },
+        {
+          "hitId": "lumine-cryo.normal.param7",
+          "offsetsMs": [
+            417
+          ]
+        }
+      ],
+      "variants": {
+        "stellar-conduct": {
+          "applications": [
+            {
+              "offsetMs": 233,
+              "element": "cryo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            },
+            {
+              "offsetMs": 417,
+              "element": "cryo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        },
+        "ice-condensation": {
+          "hits": [
+            {
+              "hitId": "lumine-cryo.normal.ice-condensation-1",
+              "offsetsMs": [
+                233
+              ],
+              "hitlag": {
+                "haltFrames": 3,
+                "factor": 0.05,
+                "canBeDefenseHalted": true
+              }
+            },
+            {
+              "hitId": "lumine-cryo.normal.ice-condensation-2",
+              "offsetsMs": [
+                417
+              ],
+              "hitlag": {
+                "haltFrames": 3,
+                "factor": 0.05,
+                "canBeDefenseHalted": true
+              }
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 233,
+              "element": "cryo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "traveler-enhanced-ca"
+            },
+            {
+              "offsetMs": 417,
+              "element": "cryo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "traveler-enhanced-ca"
+            }
+          ]
+        },
+        "ice-condensation-stellar-conduct": {
+          "hits": [
+            {
+              "hitId": "lumine-cryo.normal.ice-condensation-1-stellar-conduct",
+              "offsetsMs": [
+                233
+              ],
+              "hitlag": {
+                "haltFrames": 3,
+                "factor": 0.05,
+                "canBeDefenseHalted": true
+              }
+            },
+            {
+              "hitId": "lumine-cryo.normal.ice-condensation-2-stellar-conduct",
+              "offsetsMs": [
+                417
+              ],
+              "hitlag": {
+                "haltFrames": 3,
+                "factor": 0.05,
+                "canBeDefenseHalted": true
+              }
+            }
+          ],
+          "applications": []
+        },
+        "ice-condensation-stellar-swirl": {
+          "hits": [
+            {
+              "hitId": "lumine-cryo.normal.ice-condensation-1-stellar-swirl",
+              "offsetsMs": [
+                233
+              ],
+              "hitlag": {
+                "haltFrames": 3,
+                "factor": 0.05,
+                "canBeDefenseHalted": true
+              }
+            },
+            {
+              "hitId": "lumine-cryo.normal.ice-condensation-2-stellar-swirl",
+              "offsetsMs": [
+                417
+              ],
+              "hitlag": {
+                "haltFrames": 3,
+                "factor": 0.05,
+                "canBeDefenseHalted": true
+              }
+            }
+          ],
+          "applications": []
+        }
+      }
+    },
+    {
+      "id": "lumine-cryo.plunge",
+      "skillId": "lumine-cryo.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": 1250,
+      "cancelAfterMs": 800,
+      "frames": {
+        "fps": 60,
+        "anim": 75,
+        "hit": 48,
+        "canQueueAfter": 48,
+        "cancels": {
+          "normal": 58,
+          "skill": 60,
+          "burst": 59,
+          "dash": 48,
+          "swap": 62
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "lumine-cryo.normal.param11",
+          "offsetsMs": [
+            800
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "durationMs": 1233,
+          "cancelAfterMs": 783,
+          "frames": {
+            "fps": 60,
+            "anim": 74,
+            "hit": 47,
+            "canQueueAfter": 47,
+            "cancels": {
+              "normal": 58,
+              "skill": 58,
+              "burst": 58,
+              "dash": 47,
+              "swap": 61
+            }
+          },
+          "hits": [
+            {
+              "hitId": "lumine-cryo.normal.param10",
+              "offsetsMs": [
+                783
+              ]
+            }
+          ]
+        },
+        "high-collision": {
+          "frames": {
+            "fps": 60,
+            "anim": 75,
+            "hit": 48,
+            "lands": [
+              41,
+              48
+            ],
+            "canQueueAfter": 48,
+            "cancels": {
+              "normal": 58,
+              "skill": 60,
+              "burst": 59,
+              "dash": 48,
+              "swap": 62
+            }
+          },
+          "hits": [
+            {
+              "hitId": "lumine-cryo.normal.param9",
+              "offsetsMs": [
+                683
+              ]
+            },
+            {
+              "hitId": "lumine-cryo.normal.param11",
+              "offsetsMs": [
+                800
+              ]
+            }
+          ]
+        },
+        "low-collision": {
+          "durationMs": 1233,
+          "cancelAfterMs": 783,
+          "frames": {
+            "fps": 60,
+            "anim": 74,
+            "hit": 47,
+            "lands": [
+              41,
+              47
+            ],
+            "canQueueAfter": 47,
+            "cancels": {
+              "normal": 58,
+              "skill": 58,
+              "burst": 58,
+              "dash": 47,
+              "swap": 61
+            }
+          },
+          "hits": [
+            {
+              "hitId": "lumine-cryo.normal.param9",
+              "offsetsMs": [
+                683
+              ]
+            },
+            {
+              "hitId": "lumine-cryo.normal.param10",
+              "offsetsMs": [
+                783
+              ]
+            }
+          ]
+        },
+        "stellar-conduct": {
+          "applications": [
+            {
+              "offsetMs": 800,
+              "element": "cryo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        },
+        "stellar-conduct-low": {
+          "durationMs": 1233,
+          "cancelAfterMs": 783,
+          "frames": {
+            "fps": 60,
+            "anim": 74,
+            "hit": 47,
+            "canQueueAfter": 47,
+            "cancels": {
+              "normal": 58,
+              "skill": 58,
+              "burst": 58,
+              "dash": 47,
+              "swap": 61
+            }
+          },
+          "hits": [
+            {
+              "hitId": "lumine-cryo.normal.param10",
+              "offsetsMs": [
+                783
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 783,
+              "element": "cryo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lumine-cryo.skill",
+      "skillId": "lumine-cryo.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 1100,
+      "cancelAfterMs": 533,
+      "frames": {
+        "fps": 60,
+        "anim": 66,
+        "hit": 19,
+        "canQueueAfter": 32,
+        "cancels": {
+          "normal": 32,
+          "skill": 33,
+          "burst": 33,
+          "dash": 33,
+          "jump": 33,
+          "swap": 32
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 283,
+        "attackSpeedAffected": false,
+        "summonSpawnOffsetMs": 317
+      },
+      "hits": [
+        {
+          "hitId": "lumine-cryo.skill.param1",
+          "offsetsMs": [
+            317
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "cryo",
+          "countMin": 3,
+          "countMax": 3,
+          "spawnOffsetMs": 317,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 300
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 317,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 3117,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "traveler-cryo-icicle",
+          "icdTag": "traveler-cryo-icicle"
+        }
+      ],
+      "summonCadence": {
+        "id": "lumine-cryo.frostpierce-star",
+        "spawnOffsetMs": 317,
+        "firstTickOffsetMs": 2800,
+        "intervalsMs": [
+          217,
+          2716
+        ],
+        "durationMs": 12000,
+        "tickCap": 8,
+        "hitId": "lumine-cryo.skill.param2",
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "lumine-cryo.c2.ice-mote-mastery"
+          },
+          "offsetMs": 3117,
+          "durationMs": 14016,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 2
+          }
+        }
+      ],
+      "variants": {
+        "c4": {
+          "summonCadence": {
+            "id": "lumine-cryo.frostpierce-star",
+            "spawnOffsetMs": 317,
+            "firstTickOffsetMs": 2800,
+            "intervalsMs": [
+              217,
+              2716
+            ],
+            "durationMs": 15000,
+            "tickCap": 10,
+            "hitId": "lumine-cryo.skill.param2",
+            "replayPolicy": "replace",
+            "deployable": true,
+            "hitlagAffected": false
+          },
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "lumine-cryo.c2.ice-mote-mastery"
+              },
+              "offsetMs": 3117,
+              "durationMs": 16949,
+              "hitlagAffected": true,
+              "activation": {
+                "constellation": 2
+              }
+            }
+          ]
+        },
+        "stellar-conduct": {
+          "applications": [
+            {
+              "offsetMs": 317,
+              "element": "cryo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-art"
+            }
+          ],
+          "summonCadence": null,
+          "spawnsBuffs": []
+        }
+      }
+    },
+    {
+      "id": "lumine-cryo.skill.coordinated",
+      "skillId": "lumine-cryo.skill",
+      "kind": "other",
+      "variant": "coordinated",
+      "durationMs": 200,
+      "cancelAfterMs": 0,
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "lumine-cryo.skill.param2",
+          "offsetsMs": [
+            200
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 200,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "traveler-cryo-icicle",
+          "icdTag": "traveler-cryo-icicle"
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "lumine-cryo.c2.ice-mote-mastery"
+          },
+          "offsetMs": 200,
+          "durationMs": 5000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "lumine-cryo.burst",
+      "skillId": "lumine-cryo.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 1250,
+      "cancelAfterMs": 1217,
+      "frames": {
+        "fps": 60,
+        "anim": 75,
+        "canQueueAfter": 73,
+        "cancels": {
+          "skill": 74,
+          "jump": 74,
+          "swap": 73
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 100,
+        "attackSpeedAffected": false,
+        "summonSpawnOffsetMs": 600
+      },
+      "hits": [],
+      "applications": [
+        {
+          "offsetMs": 700,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        }
+      ],
+      "summonCadence": {
+        "id": "lumine-cryo.frostbound-javelin",
+        "spawnOffsetMs": 600,
+        "firstTickOffsetMs": 100,
+        "intervalsMs": [
+          550,
+          83
+        ],
+        "durationMs": 734,
+        "tickCap": 3,
+        "hitId": "lumine-cryo.burst.param1",
+        "replayPolicy": "coexist",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "lumine-cryo.c6.frostglow-shared"
+          },
+          "offsetMs": 600,
+          "durationMs": 15000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 6
+          }
+        }
+      ],
+      "variants": {
+        "8-stacks": {
+          "summonCadence": {
+            "id": "lumine-cryo.frostbound-javelin",
+            "spawnOffsetMs": 600,
+            "firstTickOffsetMs": 100,
+            "intervalsMs": [
+              550,
+              33,
+              50,
+              67
+            ],
+            "durationMs": 801,
+            "tickCap": 5,
+            "hitId": "lumine-cryo.burst.param1",
+            "replayPolicy": "coexist",
+            "deployable": true,
+            "hitlagAffected": false
+          }
+        },
+        "stellar-conduct": {
+          "applications": [],
+          "summonCadence": {
+            "id": "lumine-cryo.frostbound-javelin",
+            "spawnOffsetMs": 600,
+            "firstTickOffsetMs": 100,
+            "intervalsMs": [
+              550,
+              83
+            ],
+            "durationMs": 734,
+            "tickCap": 3,
+            "hitId": "lumine-cryo.burst.param8",
+            "replayPolicy": "coexist",
+            "deployable": true,
+            "hitlagAffected": false
+          }
+        },
+        "stellar-conduct-8-stacks": {
+          "applications": [],
+          "summonCadence": {
+            "id": "lumine-cryo.frostbound-javelin",
+            "spawnOffsetMs": 600,
+            "firstTickOffsetMs": 100,
+            "intervalsMs": [
+              550,
+              33,
+              50,
+              67
+            ],
+            "durationMs": 801,
+            "tickCap": 5,
+            "hitId": "lumine-cryo.burst.param8",
+            "replayPolicy": "coexist",
+            "deployable": true,
+            "hitlagAffected": false
+          }
+        },
+        "stellar-swirl": {
+          "applications": [],
+          "summonCadence": {
+            "id": "lumine-cryo.frostbound-javelin",
+            "spawnOffsetMs": 600,
+            "firstTickOffsetMs": 100,
+            "intervalsMs": [
+              550,
+              83
+            ],
+            "durationMs": 734,
+            "tickCap": 3,
+            "hitId": "lumine-cryo.burst.param10",
+            "replayPolicy": "coexist",
+            "deployable": true,
+            "hitlagAffected": false
+          }
+        },
+        "stellar-swirl-8-stacks": {
+          "applications": [],
+          "summonCadence": {
+            "id": "lumine-cryo.frostbound-javelin",
+            "spawnOffsetMs": 600,
+            "firstTickOffsetMs": 100,
+            "intervalsMs": [
+              550,
+              33,
+              50,
+              67
+            ],
+            "durationMs": 801,
+            "tickCap": 5,
+            "hitId": "lumine-cryo.burst.param10",
+            "replayPolicy": "coexist",
+            "deployable": true,
+            "hitlagAffected": false
+          }
+        }
+      }
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "lumine-cryo.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "lumine-cryo.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "lumine-cryo.frostpierceStarActive",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 12000
+                }
+              }
+            },
+            {
+              "key": "lumine-cryo.frostpierceStarC4Active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 15000
+                }
+              }
+            },
+            {
+              "key": "lumine-cryo.cryoFroststarInfusion",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 12000
+                }
+              }
+            },
+            {
+              "key": "lumine-cryo.frostglowStacks",
+              "type": {
+                "kind": "quantity",
+                "unit": "count"
+              },
+              "kind": "stacked",
+              "inactiveValue": {
+                "kind": "quantity",
+                "unit": "count",
+                "value": 0
+              },
+              "capacity": 8,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 30000
+                }
+              }
+            },
+            {
+              "key": "lumine-cryo.frostMotesBuff",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 5000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-frostpierce-star",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "lumine-cryo.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "lumine-cryo.frostpierceStarActive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-frostpierce-star-c4",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "lumine-cryo.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "activation": {
+                "constellation": 4
+              },
+              "updates": [
+                {
+                  "state": "lumine-cryo.frostpierceStarC4Active",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-froststar-infusion",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "lumine-cryo.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 3,
+              "activation": {
+                "ascension": 1
+              },
+              "updates": [
+                {
+                  "state": "lumine-cryo.cryoFroststarInfusion",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "gain-frostglow-on-coordinated",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "lumine-cryo.skill.coordinated"
+                ]
+              },
+              "phase": "after",
+              "priority": 4,
+              "updates": [
+                {
+                  "state": "lumine-cryo.frostglowStacks",
+                  "operation": "add",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "quantity",
+                      "unit": "count",
+                      "value": 1
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-frost-motes-c2",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "lumine-cryo.skill.coordinated"
+                ]
+              },
+              "phase": "after",
+              "priority": 5,
+              "activation": {
+                "constellation": 2
+              },
+              "updates": [
+                {
+                  "state": "lumine-cryo.frostMotesBuff",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "consume-frostglow-on-burst",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "lumine-cryo.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 6,
+              "updates": [
+                {
+                  "state": "lumine-cryo.frostglowStacks",
+                  "operation": "clear"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "lumine-cryo.actions.state"
+    }
+  },
+  "gaps": []
+}

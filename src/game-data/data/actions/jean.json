@@ -1,0 +1,612 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "jean.actions"
+  },
+  "character": {
+    "id": "jean"
+  },
+  "actions": [
+    {
+      "id": "jean.normal.1",
+      "skillId": "jean.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 417,
+      "cancelAfterMs": 217,
+      "frames": {
+        "fps": 60,
+        "anim": 25,
+        "hit": 13,
+        "canQueueAfter": 13,
+        "cancels": {
+          "aim": 13,
+          "skill": 13,
+          "burst": 13,
+          "dash": 13,
+          "jump": 13,
+          "swap": 13,
+          "normal": 22
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "jean.normal.param1",
+          "offsetsMs": [
+            217
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "jean.normal.2",
+      "skillId": "jean.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 333,
+      "cancelAfterMs": 100,
+      "frames": {
+        "fps": 60,
+        "anim": 20,
+        "hit": 6,
+        "canQueueAfter": 6,
+        "cancels": {
+          "aim": 6,
+          "skill": 6,
+          "burst": 6,
+          "dash": 6,
+          "jump": 6,
+          "swap": 6,
+          "normal": 14
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "jean.normal.param2",
+          "offsetsMs": [
+            100
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "jean.normal.3",
+      "skillId": "jean.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 517,
+      "cancelAfterMs": 283,
+      "frames": {
+        "fps": 60,
+        "anim": 31,
+        "hit": 17,
+        "canQueueAfter": 17,
+        "cancels": {
+          "aim": 17,
+          "skill": 17,
+          "burst": 17,
+          "dash": 17,
+          "jump": 17,
+          "swap": 17,
+          "normal": 28
+        },
+        "hitlag": {
+          "haltFrames": 3.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "jean.normal.param3",
+          "offsetsMs": [
+            283
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "jean.normal.4",
+      "skillId": "jean.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 817,
+      "cancelAfterMs": 617,
+      "frames": {
+        "fps": 60,
+        "anim": 49,
+        "hit": 37,
+        "canQueueAfter": 37,
+        "cancels": {
+          "aim": 37,
+          "skill": 37,
+          "burst": 37,
+          "dash": 37,
+          "jump": 37,
+          "swap": 37,
+          "normal": 44
+        },
+        "hitlag": {
+          "haltFrames": 3.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "jean.normal.param4",
+          "offsetsMs": [
+            617
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "jean.normal.5",
+      "skillId": "jean.normal",
+      "kind": "normal",
+      "variant": "a5",
+      "durationMs": 1133,
+      "cancelAfterMs": 417,
+      "frames": {
+        "fps": 60,
+        "anim": 68,
+        "hit": 25,
+        "canQueueAfter": 25,
+        "cancels": {
+          "aim": 25,
+          "skill": 25,
+          "burst": 25,
+          "dash": 25,
+          "jump": 25,
+          "swap": 25
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "jean.normal.param5",
+          "offsetsMs": [
+            417
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "jean.charged",
+      "skillId": "jean.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 950,
+      "cancelAfterMs": 600,
+      "frames": {
+        "fps": 60,
+        "anim": 57,
+        "hit": 36,
+        "canQueueAfter": 36,
+        "cancels": {
+          "burst": 56,
+          "dash": 36,
+          "jump": 36,
+          "swap": 39
+        }
+      },
+      "hits": [
+        {
+          "hitId": "jean.normal.param6",
+          "offsetsMs": [
+            600
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jean.plunge",
+      "skillId": "jean.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "jean.normal.param10",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "durationMs": null,
+          "cancelAfterMs": null,
+          "hits": [
+            {
+              "hitId": "jean.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "durationMs": null,
+          "cancelAfterMs": null,
+          "hits": [
+            {
+              "hitId": "jean.normal.param8",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "jean.normal.param10",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "jean.skill",
+      "skillId": "jean.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 767,
+      "cancelAfterMs": 467,
+      "frames": {
+        "fps": 60,
+        "anim": 46,
+        "hit": 21,
+        "canQueueAfter": 28,
+        "cancels": {
+          "dash": 28,
+          "jump": 28,
+          "swap": 45
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 317,
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "jean.skill.param1",
+          "offsetsMs": [
+            350
+          ],
+          "snapshotOffsetMs": 0
+        }
+      ],
+      "particles": [
+        {
+          "element": "anemo",
+          "countMin": 2,
+          "countMax": 3,
+          "distribution": [
+            {
+              "count": 2,
+              "probability": 0.33
+            },
+            {
+              "count": 3,
+              "probability": 0.67
+            }
+          ],
+          "spawnOffsetMs": 350,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 300
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 350,
+          "element": "anemo",
+          "units": 2,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "variants": {
+        "hold": {
+          "durationMs": 1767,
+          "cancelAfterMs": 1467,
+          "frames": {
+            "fps": 60,
+            "anim": 106,
+            "hit": 81,
+            "canQueueAfter": 88,
+            "cancels": {
+              "dash": 88,
+              "jump": 88,
+              "swap": 105
+            }
+          },
+          "behavior": {
+            "cooldownStartOffsetMs": 1317,
+            "snapshotOffsetMs": 0,
+            "attackSpeedAffected": false
+          },
+          "hits": [
+            {
+              "hitId": "jean.skill.param1",
+              "offsetsMs": [
+                1350
+              ],
+              "snapshotOffsetMs": 0
+            }
+          ],
+          "particles": [
+            {
+              "element": "anemo",
+              "countMin": 2,
+              "countMax": 3,
+              "distribution": [
+                {
+                  "count": 2,
+                  "probability": 0.33
+                },
+                {
+                  "count": 3,
+                  "probability": 0.67
+                }
+              ],
+              "spawnOffsetMs": 1350,
+              "travelMs": 1667,
+              "sourceKind": "hit",
+              "icdMs": 300
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 1350,
+              "element": "anemo",
+              "units": 2,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "jean.burst",
+      "skillId": "jean.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 1500,
+      "cancelAfterMs": 1467,
+      "frames": {
+        "fps": 60,
+        "anim": 90,
+        "hit": 55,
+        "canQueueAfter": 88,
+        "cancels": {
+          "normal": 88,
+          "skill": 89,
+          "swap": 88
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 633,
+        "energyDrainOffsetMs": 683,
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false,
+        "summonSpawnOffsetMs": 667
+      },
+      "hits": [
+        {
+          "hitId": "jean.burst.param1",
+          "offsetsMs": [
+            917
+          ],
+          "snapshotOffsetMs": 0
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 917,
+          "element": "anemo",
+          "units": 2,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "jean.dandelion-field",
+        "spawnOffsetMs": 667,
+        "firstTickOffsetMs": 0,
+        "durationMs": 10000,
+        "tickCap": 1,
+        "hitId": "jean.burst.param2",
+        "snapshotOffsetMs": 0,
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "jean.c4.dandelion-anemo-shred"
+          },
+          "offsetMs": 650,
+          "durationMs": 10000,
+          "hitlagAffected": false,
+          "activation": {
+            "constellation": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "jean.burst.in-out",
+      "skillId": "jean.burst",
+      "kind": "other",
+      "variant": "in-out",
+      "durationMs": 17,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 1,
+        "hit": 1
+      },
+      "behavior": {
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "jean.burst.param2",
+          "offsetsMs": [
+            0
+          ],
+          "snapshotOffsetMs": 0
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 0,
+          "element": "anemo",
+          "units": 2,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "jean.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "jean.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "jean.dandelionFieldActive",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 10000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-dandelionFieldActive",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "jean.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "jean.dandelionFieldActive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "jean.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "jean.plunge.timing",
+      "area": "timing"
+    }
+  ]
+}

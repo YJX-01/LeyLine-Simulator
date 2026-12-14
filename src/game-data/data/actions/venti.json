@@ -1,0 +1,1251 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "venti.actions"
+  },
+  "character": {
+    "id": "venti"
+  },
+  "actions": [
+    {
+      "id": "venti.normal.1",
+      "skillId": "venti.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 500,
+      "cancelAfterMs": 450,
+      "frames": {
+        "fps": 60,
+        "anim": 30,
+        "hit": 27,
+        "lands": [
+          17,
+          27
+        ],
+        "canQueueAfter": 27,
+        "cancels": {
+          "aim": 27,
+          "skill": 27,
+          "burst": 27,
+          "dash": 27,
+          "jump": 27,
+          "swap": 27
+        }
+      },
+      "hits": [
+        {
+          "hitId": "venti.normal.param1",
+          "offsetsMs": [
+            283,
+            450
+          ]
+        }
+      ],
+      "variants": {
+        "windsunder": {
+          "hits": [
+            {
+              "hitId": "venti.normal.param1.windsunder",
+              "offsetsMs": [
+                283,
+                450
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 283,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            },
+            {
+              "offsetMs": 450,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "venti.normal.1.c1-windsunder",
+      "skillId": "venti.normal",
+      "kind": "normal",
+      "variant": "c1-windsunder-a1",
+      "activation": {
+        "constellation": 1
+      },
+      "durationMs": 500,
+      "cancelAfterMs": 450,
+      "frames": {
+        "fps": 60,
+        "anim": 30,
+        "hit": 27,
+        "lands": [
+          17,
+          27
+        ],
+        "canQueueAfter": 27,
+        "cancels": {
+          "aim": 27,
+          "skill": 27,
+          "burst": 27,
+          "dash": 27,
+          "jump": 27,
+          "swap": 27
+        }
+      },
+      "hits": [
+        {
+          "hitId": "venti.normal.param1.windsunder",
+          "offsetsMs": [
+            283,
+            450
+          ]
+        },
+        {
+          "hitId": "venti.c1.windsunder-followup-1",
+          "offsetsMs": [
+            283,
+            283
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 283,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        },
+        {
+          "offsetMs": 450,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "venti.normal.2",
+      "skillId": "venti.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 633,
+      "cancelAfterMs": 317,
+      "frames": {
+        "fps": 60,
+        "anim": 38,
+        "hit": 19,
+        "canQueueAfter": 19,
+        "cancels": {
+          "aim": 19,
+          "skill": 19,
+          "burst": 19,
+          "dash": 19,
+          "jump": 19,
+          "swap": 19
+        }
+      },
+      "hits": [
+        {
+          "hitId": "venti.normal.param2",
+          "offsetsMs": [
+            317
+          ]
+        }
+      ],
+      "variants": {
+        "windsunder": {
+          "hits": [
+            {
+              "hitId": "venti.normal.param2.windsunder",
+              "offsetsMs": [
+                317
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 317,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "venti.normal.2.c1-windsunder",
+      "skillId": "venti.normal",
+      "kind": "normal",
+      "variant": "c1-windsunder-a2",
+      "activation": {
+        "constellation": 1
+      },
+      "durationMs": 633,
+      "cancelAfterMs": 317,
+      "frames": {
+        "fps": 60,
+        "anim": 38,
+        "hit": 19,
+        "canQueueAfter": 19,
+        "cancels": {
+          "aim": 19,
+          "skill": 19,
+          "burst": 19,
+          "dash": 19,
+          "jump": 19,
+          "swap": 19
+        }
+      },
+      "hits": [
+        {
+          "hitId": "venti.normal.param2.windsunder",
+          "offsetsMs": [
+            317
+          ]
+        },
+        {
+          "hitId": "venti.c1.windsunder-followup-2",
+          "offsetsMs": [
+            317,
+            317
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 317,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "venti.normal.3",
+      "skillId": "venti.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 550,
+      "cancelAfterMs": 467,
+      "frames": {
+        "fps": 60,
+        "anim": 33,
+        "hit": 28,
+        "canQueueAfter": 28,
+        "cancels": {
+          "aim": 28,
+          "skill": 28,
+          "burst": 28,
+          "dash": 28,
+          "jump": 28,
+          "swap": 28
+        }
+      },
+      "hits": [
+        {
+          "hitId": "venti.normal.param3",
+          "offsetsMs": [
+            467
+          ]
+        }
+      ],
+      "variants": {
+        "windsunder": {
+          "hits": [
+            {
+              "hitId": "venti.normal.param3.windsunder",
+              "offsetsMs": [
+                467
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 467,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "venti.normal.3.c1-windsunder",
+      "skillId": "venti.normal",
+      "kind": "normal",
+      "variant": "c1-windsunder-a3",
+      "activation": {
+        "constellation": 1
+      },
+      "durationMs": 550,
+      "cancelAfterMs": 467,
+      "frames": {
+        "fps": 60,
+        "anim": 33,
+        "hit": 28,
+        "canQueueAfter": 28,
+        "cancels": {
+          "aim": 28,
+          "skill": 28,
+          "burst": 28,
+          "dash": 28,
+          "jump": 28,
+          "swap": 28
+        }
+      },
+      "hits": [
+        {
+          "hitId": "venti.normal.param3.windsunder",
+          "offsetsMs": [
+            467
+          ]
+        },
+        {
+          "hitId": "venti.c1.windsunder-followup-3",
+          "offsetsMs": [
+            467,
+            467
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 467,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "venti.normal.4",
+      "skillId": "venti.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 517,
+      "cancelAfterMs": 467,
+      "frames": {
+        "fps": 60,
+        "anim": 31,
+        "hit": 28,
+        "lands": [
+          15,
+          28
+        ],
+        "canQueueAfter": 28,
+        "cancels": {
+          "aim": 28,
+          "skill": 28,
+          "burst": 28,
+          "dash": 28,
+          "jump": 28,
+          "swap": 28
+        }
+      },
+      "hits": [
+        {
+          "hitId": "venti.normal.param4",
+          "offsetsMs": [
+            250,
+            467
+          ]
+        }
+      ],
+      "variants": {
+        "windsunder": {
+          "hits": [
+            {
+              "hitId": "venti.normal.param4.windsunder",
+              "offsetsMs": [
+                250,
+                467
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 250,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            },
+            {
+              "offsetMs": 467,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "venti.normal.4.c1-windsunder",
+      "skillId": "venti.normal",
+      "kind": "normal",
+      "variant": "c1-windsunder-a4",
+      "activation": {
+        "constellation": 1
+      },
+      "durationMs": 517,
+      "cancelAfterMs": 467,
+      "frames": {
+        "fps": 60,
+        "anim": 31,
+        "hit": 28,
+        "lands": [
+          15,
+          28
+        ],
+        "canQueueAfter": 28,
+        "cancels": {
+          "aim": 28,
+          "skill": 28,
+          "burst": 28,
+          "dash": 28,
+          "jump": 28,
+          "swap": 28
+        }
+      },
+      "hits": [
+        {
+          "hitId": "venti.normal.param4.windsunder",
+          "offsetsMs": [
+            250,
+            467
+          ]
+        },
+        {
+          "hitId": "venti.c1.windsunder-followup-4",
+          "offsetsMs": [
+            250,
+            250
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 250,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        },
+        {
+          "offsetMs": 467,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "venti.normal.5",
+      "skillId": "venti.normal",
+      "kind": "normal",
+      "variant": "a5",
+      "durationMs": 367,
+      "cancelAfterMs": 283,
+      "frames": {
+        "fps": 60,
+        "anim": 22,
+        "hit": 17,
+        "canQueueAfter": 17,
+        "cancels": {
+          "aim": 17,
+          "skill": 17,
+          "burst": 17,
+          "dash": 17,
+          "jump": 17,
+          "swap": 17
+        }
+      },
+      "hits": [
+        {
+          "hitId": "venti.normal.param5",
+          "offsetsMs": [
+            283
+          ]
+        }
+      ],
+      "variants": {
+        "windsunder": {
+          "hits": [
+            {
+              "hitId": "venti.normal.param5.windsunder",
+              "offsetsMs": [
+                283
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 283,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "venti.normal.5.c1-windsunder",
+      "skillId": "venti.normal",
+      "kind": "normal",
+      "variant": "c1-windsunder-a5",
+      "activation": {
+        "constellation": 1
+      },
+      "durationMs": 367,
+      "cancelAfterMs": 283,
+      "frames": {
+        "fps": 60,
+        "anim": 22,
+        "hit": 17,
+        "canQueueAfter": 17,
+        "cancels": {
+          "aim": 17,
+          "skill": 17,
+          "burst": 17,
+          "dash": 17,
+          "jump": 17,
+          "swap": 17
+        }
+      },
+      "hits": [
+        {
+          "hitId": "venti.normal.param5.windsunder",
+          "offsetsMs": [
+            283
+          ]
+        },
+        {
+          "hitId": "venti.c1.windsunder-followup-5",
+          "offsetsMs": [
+            283,
+            283
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 283,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "venti.normal.6",
+      "skillId": "venti.normal",
+      "kind": "normal",
+      "variant": "a6",
+      "durationMs": 1633,
+      "cancelAfterMs": 817,
+      "frames": {
+        "fps": 60,
+        "anim": 98,
+        "hit": 49,
+        "canQueueAfter": 49,
+        "cancels": {
+          "aim": 49,
+          "skill": 49,
+          "burst": 49,
+          "dash": 49,
+          "jump": 49,
+          "swap": 49
+        }
+      },
+      "hits": [
+        {
+          "hitId": "venti.normal.param6",
+          "offsetsMs": [
+            817
+          ]
+        }
+      ],
+      "variants": {
+        "windsunder": {
+          "hits": [
+            {
+              "hitId": "venti.normal.param6.windsunder",
+              "offsetsMs": [
+                817
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 817,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "venti.normal.6.c1-windsunder",
+      "skillId": "venti.normal",
+      "kind": "normal",
+      "variant": "c1-windsunder-a6",
+      "activation": {
+        "constellation": 1
+      },
+      "durationMs": 1633,
+      "cancelAfterMs": 817,
+      "frames": {
+        "fps": 60,
+        "anim": 98,
+        "hit": 49,
+        "canQueueAfter": 49,
+        "cancels": {
+          "aim": 49,
+          "skill": 49,
+          "burst": 49,
+          "dash": 49,
+          "jump": 49,
+          "swap": 49
+        }
+      },
+      "hits": [
+        {
+          "hitId": "venti.normal.param6.windsunder",
+          "offsetsMs": [
+            817
+          ]
+        },
+        {
+          "hitId": "venti.c1.windsunder-followup-6",
+          "offsetsMs": [
+            817,
+            817
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 817,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "venti.aim",
+      "skillId": "venti.normal",
+      "kind": "aim",
+      "variant": "aim",
+      "durationMs": 1567,
+      "cancelAfterMs": 1433,
+      "frames": {
+        "fps": 60,
+        "anim": 94,
+        "hit": 86,
+        "canQueueAfter": 86,
+        "cancels": {
+          "dash": 86,
+          "jump": 86
+        }
+      },
+      "hits": [
+        {
+          "hitId": "venti.normal.param8",
+          "offsetsMs": [
+            1433
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1433,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "venti",
+          "icdTag": "extra-attack"
+        }
+      ],
+      "variants": {
+        "unaimed": {
+          "durationMs": 383,
+          "cancelAfterMs": 250,
+          "frames": {
+            "fps": 60,
+            "anim": 23,
+            "hit": 15,
+            "canQueueAfter": 15,
+            "cancels": {
+              "dash": 15,
+              "jump": 15
+            }
+          },
+          "hits": [
+            {
+              "hitId": "venti.normal.param7",
+              "offsetsMs": [
+                250
+              ],
+              "hitlag": {
+                "haltFrames": 7.2,
+                "factor": 0.01,
+                "canBeDefenseHalted": false,
+                "deployable": true
+              }
+            }
+          ],
+          "applications": []
+        }
+      }
+    },
+    {
+      "id": "venti.aim.c1",
+      "skillId": "venti.normal",
+      "kind": "aim",
+      "variant": "c1-aim",
+      "activation": {
+        "constellation": 1
+      },
+      "durationMs": 1567,
+      "cancelAfterMs": 1433,
+      "frames": {
+        "fps": 60,
+        "anim": 94,
+        "hit": 86,
+        "canQueueAfter": 86,
+        "cancels": {
+          "dash": 86,
+          "jump": 86
+        }
+      },
+      "hits": [
+        {
+          "hitId": "venti.normal.param8",
+          "offsetsMs": [
+            1433
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
+        },
+        {
+          "hitId": "venti.c1.split-arrow-fully-charged",
+          "offsetsMs": [
+            1433,
+            1433
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1433,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "venti",
+          "icdTag": "extra-attack"
+        },
+        {
+          "offsetMs": 1433,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "venti",
+          "icdTag": "extra-attack"
+        },
+        {
+          "offsetMs": 1433,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "venti",
+          "icdTag": "extra-attack"
+        }
+      ],
+      "variants": {
+        "c1-unaimed": {
+          "durationMs": 383,
+          "cancelAfterMs": 250,
+          "frames": {
+            "fps": 60,
+            "anim": 23,
+            "hit": 15,
+            "canQueueAfter": 15,
+            "cancels": {
+              "dash": 15,
+              "jump": 15
+            }
+          },
+          "hits": [
+            {
+              "hitId": "venti.normal.param7",
+              "offsetsMs": [
+                250
+              ],
+              "hitlag": {
+                "haltFrames": 7.2,
+                "factor": 0.01,
+                "canBeDefenseHalted": false,
+                "deployable": true
+              }
+            },
+            {
+              "hitId": "venti.c1.split-arrow-aimed",
+              "offsetsMs": [
+                250,
+                250
+              ],
+              "hitlag": {
+                "haltFrames": 7.2,
+                "factor": 0.01,
+                "canBeDefenseHalted": false,
+                "deployable": true
+              }
+            }
+          ],
+          "applications": []
+        }
+      }
+    },
+    {
+      "id": "venti.plunge",
+      "skillId": "venti.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": 967,
+      "cancelAfterMs": 967,
+      "frames": {
+        "fps": 60,
+        "anim": 58,
+        "hit": 58,
+        "canQueueAfter": 58
+      },
+      "hits": [
+        {
+          "hitId": "venti.normal.param11",
+          "offsetsMs": [
+            967
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "durationMs": null,
+          "cancelAfterMs": null,
+          "hits": [
+            {
+              "hitId": "venti.normal.param10",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "venti.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "venti.normal.param11",
+              "offsetsMs": [
+                967
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "venti.skill",
+      "skillId": "venti.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 1633,
+      "cancelAfterMs": 367,
+      "frames": {
+        "fps": 60,
+        "anim": 98,
+        "canQueueAfter": 22,
+        "cancels": {
+          "normal": 22,
+          "aim": 22,
+          "skill": 22,
+          "burst": 22,
+          "dash": 22,
+          "jump": 22
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 350,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "venti.skill.param1",
+          "offsetsMs": [
+            850
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "anemo",
+          "countMin": 3,
+          "countMax": 3,
+          "spawnOffsetMs": 850,
+          "travelMs": 1667,
+          "sourceKind": "hit"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 850,
+          "element": "anemo",
+          "units": 2,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "venti.c2.skyward-sonnet-shred"
+          },
+          "offsetMs": 850,
+          "durationMs": 10000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "venti.skill.hold",
+      "skillId": "venti.skill",
+      "kind": "skill",
+      "variant": "hold",
+      "durationMs": 4817,
+      "cancelAfterMs": 1933,
+      "frames": {
+        "fps": 60,
+        "anim": 289,
+        "hit": 74,
+        "canQueueAfter": 116,
+        "cancels": {
+          "plunge": 116
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 567,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "venti.skill.param3",
+          "offsetsMs": [
+            1233
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "anemo",
+          "countMin": 4,
+          "countMax": 4,
+          "spawnOffsetMs": 1233,
+          "travelMs": 1667,
+          "sourceKind": "hit"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1233,
+          "element": "anemo",
+          "units": 2,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "venti.c2.skyward-sonnet-shred"
+          },
+          "offsetMs": 1233,
+          "durationMs": 10000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "venti.burst",
+      "skillId": "venti.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 1583,
+      "cancelAfterMs": 1550,
+      "frames": {
+        "fps": 60,
+        "anim": 95,
+        "canQueueAfter": 93,
+        "cancels": {
+          "jump": 94,
+          "swap": 93
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 1350,
+        "energyDrainOffsetMs": 1400,
+        "snapshotOffsetMs": 1733,
+        "attackSpeedAffected": false
+      },
+      "hits": [],
+      "summonCadence": {
+        "id": "venti.stormeye",
+        "spawnOffsetMs": 1567,
+        "firstTickOffsetMs": 200,
+        "intervalMs": 400,
+        "durationMs": 8000,
+        "tickCap": 20,
+        "hitId": "venti.burst.param1",
+        "snapshotOffsetMs": 1733,
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "variants": {
+        "absorbed": {
+          "summonCadences": [
+            {
+              "id": "venti.stormeye",
+              "spawnOffsetMs": 1567,
+              "firstTickOffsetMs": 200,
+              "intervalMs": 400,
+              "durationMs": 8000,
+              "tickCap": 20,
+              "hitId": "venti.burst.param1",
+              "snapshotOffsetMs": 1733,
+              "replayPolicy": "replace",
+              "deployable": true,
+              "hitlagAffected": false
+            },
+            {
+              "id": "venti.stormeye-absorbed",
+              "spawnOffsetMs": 1567,
+              "firstTickOffsetMs": 1400,
+              "intervalMs": 400,
+              "durationMs": 8000,
+              "tickCap": 15,
+              "hitId": "venti.burst.param2",
+              "snapshotOffsetMs": 1733,
+              "replayPolicy": "replace",
+              "deployable": true,
+              "hitlagAffected": false
+            }
+          ]
+        }
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "venti.c6.stormeye-anemo-shred"
+          },
+          "offsetMs": 1767,
+          "durationMs": 10000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 6
+          }
+        }
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "venti.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "venti.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "venti.stormeye",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 8000
+                }
+              }
+            },
+            {
+              "key": "venti.skywardUpcurrent",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 20000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-stormeye",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "venti.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "venti.stormeye",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-skyward-upcurrent",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "venti.skill.hold"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "activation": {
+                "ascension": 1
+              },
+              "updates": [
+                {
+                  "state": "venti.skywardUpcurrent",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "venti.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "venti.plunge.low-and-collision-unmeasured",
+      "area": "timing"
+    }
+  ]
+}

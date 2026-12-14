@@ -1,0 +1,1163 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "lumine-pyro.actions"
+  },
+  "character": {
+    "id": "lumine-pyro"
+  },
+  "actions": [
+    {
+      "id": "lumine-pyro.normal.1",
+      "skillId": "lumine-pyro.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 533,
+      "cancelAfterMs": 267,
+      "frames": {
+        "fps": 60,
+        "anim": 32,
+        "hit": 16,
+        "canQueueAfter": 16,
+        "cancels": {
+          "aim": 16,
+          "skill": 16,
+          "burst": 16,
+          "dash": 16,
+          "jump": 16,
+          "swap": 16,
+          "normal": 24
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "lumine-pyro.normal.param1",
+          "offsetsMs": [
+            267
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "c6-pyro": {
+          "applications": [
+            {
+              "offsetMs": 267,
+              "element": "pyro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lumine-pyro.normal.2",
+      "skillId": "lumine-pyro.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 383,
+      "cancelAfterMs": 167,
+      "frames": {
+        "fps": 60,
+        "anim": 23,
+        "hit": 10,
+        "canQueueAfter": 10,
+        "cancels": {
+          "aim": 10,
+          "skill": 10,
+          "burst": 10,
+          "dash": 10,
+          "jump": 10,
+          "swap": 10,
+          "normal": 21
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "lumine-pyro.normal.param2",
+          "offsetsMs": [
+            167
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "c6-pyro": {
+          "applications": [
+            {
+              "offsetMs": 167,
+              "element": "pyro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lumine-pyro.normal.3",
+      "skillId": "lumine-pyro.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 650,
+      "cancelAfterMs": 317,
+      "frames": {
+        "fps": 60,
+        "anim": 39,
+        "hit": 19,
+        "canQueueAfter": 19,
+        "cancels": {
+          "aim": 19,
+          "skill": 19,
+          "burst": 19,
+          "dash": 19,
+          "jump": 19,
+          "swap": 19,
+          "normal": 27
+        },
+        "hitlag": {
+          "haltFrames": 3.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "lumine-pyro.normal.param3",
+          "offsetsMs": [
+            317
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "c6-pyro": {
+          "applications": [
+            {
+              "offsetMs": 317,
+              "element": "pyro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lumine-pyro.normal.4",
+      "skillId": "lumine-pyro.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 750,
+      "cancelAfterMs": 383,
+      "frames": {
+        "fps": 60,
+        "anim": 45,
+        "hit": 23,
+        "canQueueAfter": 23,
+        "cancels": {
+          "aim": 23,
+          "skill": 23,
+          "burst": 23,
+          "dash": 23,
+          "jump": 23,
+          "swap": 23,
+          "normal": 38
+        },
+        "hitlag": {
+          "haltFrames": 3.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "lumine-pyro.normal.param4",
+          "offsetsMs": [
+            383
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "c6-pyro": {
+          "applications": [
+            {
+              "offsetMs": 383,
+              "element": "pyro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lumine-pyro.normal.5",
+      "skillId": "lumine-pyro.normal",
+      "kind": "normal",
+      "variant": "a5",
+      "durationMs": 1067,
+      "cancelAfterMs": 233,
+      "frames": {
+        "fps": 60,
+        "anim": 64,
+        "hit": 14,
+        "canQueueAfter": 14,
+        "cancels": {
+          "aim": 14,
+          "skill": 14,
+          "burst": 14,
+          "dash": 14,
+          "jump": 14,
+          "swap": 14
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "lumine-pyro.normal.param5",
+          "offsetsMs": [
+            233
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "c6-pyro": {
+          "applications": [
+            {
+              "offsetMs": 233,
+              "element": "pyro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lumine-pyro.charged",
+      "skillId": "lumine-pyro.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 967,
+      "cancelAfterMs": 417,
+      "frames": {
+        "fps": 60,
+        "anim": 58,
+        "hit": 25,
+        "lands": [
+          14,
+          25
+        ],
+        "canQueueAfter": 25,
+        "cancels": {
+          "skill": 34,
+          "burst": 35,
+          "dash": 25,
+          "jump": 25,
+          "swap": 25
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "lumine-pyro.normal.param6",
+          "offsetsMs": [
+            233
+          ]
+        },
+        {
+          "hitId": "lumine-pyro.normal.param7",
+          "offsetsMs": [
+            417
+          ]
+        }
+      ],
+      "variants": {
+        "c6-pyro": {
+          "applications": [
+            {
+              "offsetMs": 233,
+              "element": "pyro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "traveler-enhanced-ca"
+            },
+            {
+              "offsetMs": 417,
+              "element": "pyro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "traveler-enhanced-ca"
+            }
+          ]
+        },
+        "pyrophage": {
+          "hits": [
+            {
+              "hitId": "lumine-pyro.normal.pyrophage-1",
+              "offsetsMs": [
+                233
+              ]
+            },
+            {
+              "hitId": "lumine-pyro.normal.pyrophage-2",
+              "offsetsMs": [
+                417
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 233,
+              "element": "pyro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "traveler-enhanced-ca"
+            },
+            {
+              "offsetMs": 417,
+              "element": "pyro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "traveler-enhanced-ca"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lumine-pyro.plunge",
+      "skillId": "lumine-pyro.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": 1250,
+      "cancelAfterMs": 800,
+      "frames": {
+        "fps": 60,
+        "anim": 75,
+        "hit": 48,
+        "canQueueAfter": 48,
+        "cancels": {
+          "normal": 58,
+          "skill": 60,
+          "burst": 59,
+          "dash": 48,
+          "swap": 62
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "lumine-pyro.normal.param11",
+          "offsetsMs": [
+            800
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "durationMs": 1233,
+          "cancelAfterMs": 783,
+          "frames": {
+            "fps": 60,
+            "anim": 74,
+            "hit": 47,
+            "canQueueAfter": 47,
+            "cancels": {
+              "normal": 58,
+              "skill": 58,
+              "burst": 58,
+              "dash": 47,
+              "swap": 61
+            }
+          },
+          "hits": [
+            {
+              "hitId": "lumine-pyro.normal.param10",
+              "offsetsMs": [
+                783
+              ]
+            }
+          ]
+        },
+        "high-collision": {
+          "frames": {
+            "fps": 60,
+            "anim": 75,
+            "hit": 48,
+            "lands": [
+              41,
+              48
+            ],
+            "canQueueAfter": 48,
+            "cancels": {
+              "normal": 58,
+              "skill": 60,
+              "burst": 59,
+              "dash": 48,
+              "swap": 62
+            }
+          },
+          "hits": [
+            {
+              "hitId": "lumine-pyro.normal.param9",
+              "offsetsMs": [
+                683
+              ]
+            },
+            {
+              "hitId": "lumine-pyro.normal.param11",
+              "offsetsMs": [
+                800
+              ]
+            }
+          ]
+        },
+        "low-collision": {
+          "durationMs": 1233,
+          "cancelAfterMs": 783,
+          "frames": {
+            "fps": 60,
+            "anim": 74,
+            "hit": 47,
+            "lands": [
+              41,
+              47
+            ],
+            "canQueueAfter": 47,
+            "cancels": {
+              "normal": 58,
+              "skill": 58,
+              "burst": 58,
+              "dash": 47,
+              "swap": 61
+            }
+          },
+          "hits": [
+            {
+              "hitId": "lumine-pyro.normal.param9",
+              "offsetsMs": [
+                683
+              ]
+            },
+            {
+              "hitId": "lumine-pyro.normal.param10",
+              "offsetsMs": [
+                783
+              ]
+            }
+          ]
+        },
+        "c6-pyro": {
+          "applications": [
+            {
+              "offsetMs": 800,
+              "element": "pyro",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        },
+        "c6-low-plunge": {
+          "durationMs": 1233,
+          "cancelAfterMs": 783,
+          "frames": {
+            "fps": 60,
+            "anim": 74,
+            "hit": 47,
+            "canQueueAfter": 47,
+            "cancels": {
+              "normal": 58,
+              "skill": 58,
+              "burst": 58,
+              "dash": 47,
+              "swap": 61
+            }
+          },
+          "hits": [
+            {
+              "hitId": "lumine-pyro.normal.param10",
+              "offsetsMs": [
+                783
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 783,
+              "element": "pyro",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lumine-pyro.skill",
+      "skillId": "lumine-pyro.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 817,
+      "cancelAfterMs": 517,
+      "frames": {
+        "fps": 60,
+        "anim": 49,
+        "canQueueAfter": 31,
+        "cancels": {
+          "dash": 31,
+          "jump": 31,
+          "swap": 48
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 317,
+        "attackSpeedAffected": false,
+        "summonSpawnOffsetMs": 317
+      },
+      "hits": [],
+      "particles": [
+        {
+          "element": "pyro",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 400,
+          "travelMs": 1667,
+          "sourceKind": "tick",
+          "icdMs": 2900
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 400,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "traveler-blazing-threshold"
+        }
+      ],
+      "summonCadence": {
+        "id": "lumine-pyro.blazing-threshold",
+        "spawnOffsetMs": 317,
+        "firstTickOffsetMs": 83,
+        "intervalMs": 1100,
+        "durationMs": 6000,
+        "tickCap": 6,
+        "hitId": "lumine-pyro.skill.param1",
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "lumine-pyro.c1.raging-fire"
+          },
+          "offsetMs": 317,
+          "durationMs": 6000,
+          "hitlagAffected": false,
+          "activation": {
+            "constellation": 1
+          }
+        }
+      ],
+      "variants": {
+        "max-duration": {
+          "summonCadence": {
+            "id": "lumine-pyro.blazing-threshold",
+            "spawnOffsetMs": 317,
+            "firstTickOffsetMs": 83,
+            "intervalMs": 1100,
+            "durationMs": 12000,
+            "tickCap": 11,
+            "hitId": "lumine-pyro.skill.param1",
+            "replayPolicy": "replace",
+            "deployable": true,
+            "hitlagAffected": false
+          },
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "lumine-pyro.c1.raging-fire"
+              },
+              "offsetMs": 317,
+              "durationMs": 12000,
+              "hitlagAffected": false,
+              "activation": {
+                "constellation": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lumine-pyro.skill.hold",
+      "skillId": "lumine-pyro.skill",
+      "kind": "skill",
+      "variant": "hold",
+      "durationMs": 1350,
+      "cancelAfterMs": 983,
+      "frames": {
+        "fps": 60,
+        "anim": 81,
+        "hit": 50,
+        "canQueueAfter": 59,
+        "cancels": {
+          "normal": 61,
+          "skill": 77,
+          "burst": 59,
+          "dash": 60,
+          "jump": 61,
+          "swap": 59
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 800,
+        "attackSpeedAffected": false,
+        "summonSpawnOffsetMs": 800
+      },
+      "hits": [
+        {
+          "hitId": "lumine-pyro.skill.param2",
+          "offsetsMs": [
+            833
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "pyro",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 1000,
+          "travelMs": 1667,
+          "sourceKind": "tick",
+          "icdMs": 2900
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 833,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "traveler-hold-dmg"
+        },
+        {
+          "offsetMs": 1000,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "traveler-scorching-threshold"
+        }
+      ],
+      "summonCadence": {
+        "id": "lumine-pyro.scorching-threshold",
+        "spawnOffsetMs": 800,
+        "firstTickOffsetMs": 200,
+        "intervalMs": 3000,
+        "durationMs": 6000,
+        "tickCap": 2,
+        "hitId": "lumine-pyro.skill.param3",
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "lumine-pyro.c1.raging-fire"
+          },
+          "offsetMs": 800,
+          "durationMs": 6000,
+          "hitlagAffected": false,
+          "activation": {
+            "constellation": 1
+          }
+        }
+      ],
+      "variants": {
+        "max-duration": {
+          "summonCadence": {
+            "id": "lumine-pyro.scorching-threshold",
+            "spawnOffsetMs": 800,
+            "firstTickOffsetMs": 200,
+            "intervalMs": 3000,
+            "durationMs": 12000,
+            "tickCap": 4,
+            "hitId": "lumine-pyro.skill.param3",
+            "replayPolicy": "replace",
+            "deployable": true,
+            "hitlagAffected": false
+          },
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "lumine-pyro.c1.raging-fire"
+              },
+              "offsetMs": 800,
+              "durationMs": 12000,
+              "hitlagAffected": false,
+              "activation": {
+                "constellation": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lumine-pyro.burst",
+      "skillId": "lumine-pyro.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 817,
+      "cancelAfterMs": 783,
+      "frames": {
+        "fps": 60,
+        "anim": 49,
+        "hit": 40,
+        "canQueueAfter": 47,
+        "cancels": {
+          "skill": 48,
+          "swap": 47
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 317,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "lumine-pyro.burst.param1",
+          "offsetsMs": [
+            667
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 667,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "lumine-pyro.c4-cast"
+          },
+          "offsetMs": 0,
+          "durationMs": 9000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 4
+          }
+        }
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "lumine-pyro.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "lumine-pyro.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "lumine-pyro.nightsoulBlessing",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 6000
+                }
+              }
+            },
+            {
+              "key": "lumine-pyro.thresholdActive",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 6000
+                }
+              }
+            },
+            {
+              "key": "lumine-pyro.blazingThresholdActive",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 6000
+                }
+              }
+            },
+            {
+              "key": "lumine-pyro.scorchingThresholdActive",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 6000
+                }
+              }
+            },
+            {
+              "key": "lumine-pyro.nightsoulPyroInfusion",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 6000
+                }
+              }
+            },
+            {
+              "key": "lumine-pyro.c4PyroBonus",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 9000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-blazing-threshold",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "lumine-pyro.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "lumine-pyro.nightsoulBlessing",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "lumine-pyro.thresholdActive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "lumine-pyro.blazingThresholdActive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "lumine-pyro.scorchingThresholdActive",
+                  "operation": "clear"
+                }
+              ]
+            },
+            {
+              "id": "enter-scorching-threshold",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "lumine-pyro.skill.hold"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "lumine-pyro.nightsoulBlessing",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "lumine-pyro.thresholdActive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "lumine-pyro.scorchingThresholdActive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "lumine-pyro.blazingThresholdActive",
+                  "operation": "clear"
+                }
+              ]
+            },
+            {
+              "id": "enter-c6-pyro-infusion",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "lumine-pyro.skill",
+                  "lumine-pyro.skill.hold"
+                ]
+              },
+              "phase": "after",
+              "priority": 3,
+              "activation": {
+                "constellation": 6
+              },
+              "updates": [
+                {
+                  "state": "lumine-pyro.nightsoulPyroInfusion",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-c4-pyro-bonus",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "lumine-pyro.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 4,
+              "activation": {
+                "constellation": 4
+              },
+              "updates": [
+                {
+                  "state": "lumine-pyro.c4PyroBonus",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "lumine-pyro.actions.state"
+    }
+  },
+  "gaps": []
+}

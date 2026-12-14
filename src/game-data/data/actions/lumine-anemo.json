@@ -1,0 +1,1129 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "lumine-anemo.actions"
+  },
+  "character": {
+    "id": "lumine-anemo"
+  },
+  "actions": [
+    {
+      "id": "lumine-anemo.normal.1",
+      "skillId": "lumine-anemo.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 533,
+      "cancelAfterMs": 400,
+      "frames": {
+        "fps": 60,
+        "anim": 32,
+        "hit": 16,
+        "canQueueAfter": 16,
+        "cancels": {
+          "aim": 16,
+          "skill": 16,
+          "burst": 16,
+          "dash": 16,
+          "jump": 16,
+          "swap": 16,
+          "normal": 24
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "lumine-anemo.normal.param1",
+          "offsetsMs": [
+            267
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "lumine-anemo.normal.2",
+      "skillId": "lumine-anemo.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 383,
+      "cancelAfterMs": 350,
+      "frames": {
+        "fps": 60,
+        "anim": 23,
+        "hit": 10,
+        "canQueueAfter": 10,
+        "cancels": {
+          "aim": 10,
+          "skill": 10,
+          "burst": 10,
+          "dash": 10,
+          "jump": 10,
+          "swap": 10,
+          "normal": 21
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "lumine-anemo.normal.param2",
+          "offsetsMs": [
+            167
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "lumine-anemo.normal.3",
+      "skillId": "lumine-anemo.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 650,
+      "cancelAfterMs": 450,
+      "frames": {
+        "fps": 60,
+        "anim": 39,
+        "hit": 19,
+        "canQueueAfter": 19,
+        "cancels": {
+          "aim": 19,
+          "skill": 19,
+          "burst": 19,
+          "dash": 19,
+          "jump": 19,
+          "swap": 19,
+          "normal": 27
+        },
+        "hitlag": {
+          "haltFrames": 3.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "lumine-anemo.normal.param3",
+          "offsetsMs": [
+            317
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "lumine-anemo.normal.4",
+      "skillId": "lumine-anemo.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 750,
+      "cancelAfterMs": 633,
+      "frames": {
+        "fps": 60,
+        "anim": 45,
+        "hit": 23,
+        "canQueueAfter": 23,
+        "cancels": {
+          "aim": 23,
+          "skill": 23,
+          "burst": 23,
+          "dash": 23,
+          "jump": 23,
+          "swap": 23,
+          "normal": 38
+        },
+        "hitlag": {
+          "haltFrames": 3.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "lumine-anemo.normal.param4",
+          "offsetsMs": [
+            383
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "lumine-anemo.normal.5",
+      "skillId": "lumine-anemo.normal",
+      "kind": "normal",
+      "variant": "a5",
+      "durationMs": 1067,
+      "cancelAfterMs": 233,
+      "frames": {
+        "fps": 60,
+        "anim": 64,
+        "hit": 14,
+        "canQueueAfter": 14,
+        "cancels": {
+          "aim": 14,
+          "skill": 14,
+          "burst": 14,
+          "dash": 14,
+          "jump": 14,
+          "swap": 14
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "lumine-anemo.normal.param5",
+          "offsetsMs": [
+            233
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "a1-gale": {
+          "hits": [
+            {
+              "hitId": "lumine-anemo.normal.param5",
+              "offsetsMs": [
+                233
+              ],
+              "hitlag": {
+                "haltFrames": 6,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            },
+            {
+              "hitId": "lumine-anemo.a0.gale",
+              "offsetsMs": [
+                350
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 350,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lumine-anemo.charged",
+      "skillId": "lumine-anemo.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 967,
+      "cancelAfterMs": 417,
+      "frames": {
+        "fps": 60,
+        "anim": 58,
+        "hit": 25,
+        "lands": [
+          14,
+          25
+        ],
+        "canQueueAfter": 25,
+        "cancels": {
+          "skill": 34,
+          "burst": 35,
+          "dash": 25,
+          "jump": 25,
+          "swap": 25
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "lumine-anemo.normal.param6",
+          "offsetsMs": [
+            233
+          ]
+        },
+        {
+          "hitId": "lumine-anemo.normal.param7",
+          "offsetsMs": [
+            417
+          ]
+        }
+      ],
+      "variants": {
+        "whirlwind": {
+          "hits": [
+            {
+              "hitId": "lumine-anemo.normal.whirlwind-1",
+              "offsetsMs": [
+                233
+              ]
+            },
+            {
+              "hitId": "lumine-anemo.normal.whirlwind-2",
+              "offsetsMs": [
+                417
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 233,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            },
+            {
+              "offsetMs": 417,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        },
+        "whirlwind-absorbed": {
+          "hits": [
+            {
+              "hitId": "lumine-anemo.normal.whirlwind-1",
+              "offsetsMs": [
+                233
+              ]
+            },
+            {
+              "hitId": "lumine-anemo.normal.whirlwind-2",
+              "offsetsMs": [
+                417
+              ]
+            },
+            {
+              "hitId": "lumine-anemo.normal.whirlwind-blade",
+              "offsetsMs": [
+                417
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 233,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            },
+            {
+              "offsetMs": 417,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lumine-anemo.plunge",
+      "skillId": "lumine-anemo.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "lumine-anemo.normal.param11",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "lumine-anemo.normal.param10",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "lumine-anemo.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "lumine-anemo.normal.param11",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lumine-anemo.skill",
+      "skillId": "lumine-anemo.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 1033,
+      "cancelAfterMs": 517,
+      "frames": {
+        "fps": 60,
+        "anim": 62,
+        "hit": 34,
+        "canQueueAfter": 31,
+        "cancels": {
+          "normal": 61,
+          "dash": 31,
+          "jump": 31,
+          "swap": 60
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 483,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "lumine-anemo.skill.param3",
+          "offsetsMs": [
+            567
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "anemo",
+          "countMin": 2,
+          "countMax": 2,
+          "spawnOffsetMs": 567,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 600
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 567,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "lumine-anemo.palm-vortex-reduction"
+          },
+          "offsetMs": 0,
+          "durationMs": 1033,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "lumine-anemo.skill.hold",
+      "skillId": "lumine-anemo.skill",
+      "kind": "skill",
+      "variant": "hold",
+      "durationMs": 2433,
+      "cancelAfterMs": 1933,
+      "frames": {
+        "fps": 60,
+        "anim": 146,
+        "hit": 116,
+        "canQueueAfter": 116,
+        "cancels": {
+          "normal": 145,
+          "burst": 146,
+          "dash": 116,
+          "jump": 116,
+          "swap": 145
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 1850,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "lumine-anemo.skill.param1",
+          "offsetsMs": [
+            517,
+            767
+          ]
+        },
+        {
+          "hitId": "lumine-anemo.skill.param2",
+          "offsetsMs": [
+            1100,
+            1350,
+            1600,
+            1850
+          ]
+        },
+        {
+          "hitId": "lumine-anemo.skill.param4",
+          "offsetsMs": [
+            1933
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "anemo",
+          "countMin": 3,
+          "countMax": 4,
+          "distribution": [
+            {
+              "count": 3,
+              "probability": 0.67
+            },
+            {
+              "count": 4,
+              "probability": 0.33
+            }
+          ],
+          "spawnOffsetMs": 1933,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 600
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 517,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 767,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 1100,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 1350,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 1600,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 1850,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 1933,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "lumine-anemo.palm-vortex-reduction"
+          },
+          "offsetMs": 0,
+          "durationMs": 2433,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 4
+          }
+        }
+      ],
+      "variants": {
+        "absorbed": {
+          "hits": [
+            {
+              "hitId": "lumine-anemo.skill.param1",
+              "offsetsMs": [
+                517,
+                767
+              ]
+            },
+            {
+              "hitId": "lumine-anemo.skill.absorbed-cutting-initial",
+              "offsetsMs": [
+                767
+              ]
+            },
+            {
+              "hitId": "lumine-anemo.skill.param2",
+              "offsetsMs": [
+                1100,
+                1350,
+                1600,
+                1850
+              ]
+            },
+            {
+              "hitId": "lumine-anemo.skill.absorbed-cutting-max",
+              "offsetsMs": [
+                1100,
+                1350,
+                1600,
+                1850
+              ]
+            },
+            {
+              "hitId": "lumine-anemo.skill.param4",
+              "offsetsMs": [
+                1933
+              ]
+            },
+            {
+              "hitId": "lumine-anemo.skill.absorbed-storm-max",
+              "offsetsMs": [
+                1933
+              ]
+            }
+          ]
+        },
+        "hold-1": {
+          "durationMs": 1100,
+          "cancelAfterMs": 600,
+          "frames": {
+            "fps": 60,
+            "anim": 66,
+            "hit": 36,
+            "canQueueAfter": 36,
+            "cancels": {
+              "normal": 65,
+              "burst": 66,
+              "dash": 36,
+              "jump": 36,
+              "swap": 65
+            }
+          },
+          "behavior": {
+            "cooldownStartOffsetMs": 517,
+            "attackSpeedAffected": false
+          },
+          "hits": [
+            {
+              "hitId": "lumine-anemo.skill.param1",
+              "offsetsMs": [
+                517
+              ]
+            },
+            {
+              "hitId": "lumine-anemo.skill.param3",
+              "offsetsMs": [
+                600
+              ]
+            }
+          ],
+          "particles": [
+            {
+              "element": "anemo",
+              "countMin": 2,
+              "countMax": 2,
+              "spawnOffsetMs": 600,
+              "travelMs": 1667,
+              "sourceKind": "hit",
+              "icdMs": 600
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 517,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-art"
+            },
+            {
+              "offsetMs": 600,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-art"
+            }
+          ],
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "lumine-anemo.palm-vortex-reduction"
+              },
+              "offsetMs": 0,
+              "durationMs": 1100,
+              "hitlagAffected": true,
+              "activation": {
+                "constellation": 4
+              }
+            }
+          ]
+        },
+        "hold-1-absorbed": {
+          "durationMs": 1100,
+          "cancelAfterMs": 600,
+          "frames": {
+            "fps": 60,
+            "anim": 66,
+            "hit": 36,
+            "canQueueAfter": 36,
+            "cancels": {
+              "normal": 65,
+              "burst": 66,
+              "dash": 36,
+              "jump": 36,
+              "swap": 65
+            }
+          },
+          "behavior": {
+            "cooldownStartOffsetMs": 517,
+            "attackSpeedAffected": false
+          },
+          "hits": [
+            {
+              "hitId": "lumine-anemo.skill.param1",
+              "offsetsMs": [
+                517
+              ]
+            },
+            {
+              "hitId": "lumine-anemo.skill.param3",
+              "offsetsMs": [
+                600
+              ]
+            },
+            {
+              "hitId": "lumine-anemo.skill.absorbed-storm-initial",
+              "offsetsMs": [
+                600
+              ]
+            }
+          ],
+          "particles": [
+            {
+              "element": "anemo",
+              "countMin": 2,
+              "countMax": 2,
+              "spawnOffsetMs": 600,
+              "travelMs": 1667,
+              "sourceKind": "hit",
+              "icdMs": 600
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 517,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-art"
+            },
+            {
+              "offsetMs": 600,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-art"
+            }
+          ],
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "lumine-anemo.palm-vortex-reduction"
+              },
+              "offsetMs": 0,
+              "durationMs": 1100,
+              "hitlagAffected": true,
+              "activation": {
+                "constellation": 4
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lumine-anemo.burst",
+      "skillId": "lumine-anemo.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 1750,
+      "cancelAfterMs": 1500,
+      "frames": {
+        "fps": 60,
+        "anim": 105,
+        "canQueueAfter": 90,
+        "cancels": {
+          "skill": 104,
+          "dash": 90,
+          "jump": 90,
+          "swap": 95
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 50,
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false,
+        "summonSpawnOffsetMs": 0
+      },
+      "hits": [],
+      "summonCadence": {
+        "id": "lumine-anemo.gust-surge",
+        "spawnOffsetMs": 0,
+        "firstTickOffsetMs": 1567,
+        "intervalMs": 500,
+        "durationMs": 6000,
+        "tickCap": 9,
+        "hitId": "lumine-anemo.burst.param1",
+        "snapshotOffsetMs": 0,
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "lumine-anemo.c6.gust-surge-shred-anemo"
+          },
+          "offsetMs": 1567,
+          "durationMs": 10000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 6
+          }
+        }
+      ],
+      "variants": {
+        "absorbed": {
+          "summonCadences": [
+            {
+              "id": "lumine-anemo.gust-surge",
+              "spawnOffsetMs": 0,
+              "firstTickOffsetMs": 1567,
+              "intervalMs": 500,
+              "durationMs": 6000,
+              "tickCap": 9,
+              "hitId": "lumine-anemo.burst.param1",
+              "snapshotOffsetMs": 0,
+              "replayPolicy": "replace",
+              "deployable": true,
+              "hitlagAffected": false
+            },
+            {
+              "id": "lumine-anemo.gust-surge-absorbed",
+              "spawnOffsetMs": 0,
+              "firstTickOffsetMs": 1567,
+              "intervalMs": 500,
+              "durationMs": 6000,
+              "tickCap": 9,
+              "hitId": "lumine-anemo.burst.param2",
+              "snapshotOffsetMs": 0,
+              "replayPolicy": "replace",
+              "deployable": true,
+              "hitlagAffected": false
+            }
+          ],
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "lumine-anemo.c6.gust-surge-shred-anemo"
+              },
+              "offsetMs": 1567,
+              "durationMs": 10000,
+              "hitlagAffected": true,
+              "activation": {
+                "constellation": 6
+              }
+            },
+            {
+              "buff": {
+                "id": "lumine-anemo.c6.gust-surge-shred-pyro"
+              },
+              "offsetMs": 1567,
+              "durationMs": 10000,
+              "hitlagAffected": true,
+              "activation": {
+                "constellation": 6
+              }
+            },
+            {
+              "buff": {
+                "id": "lumine-anemo.c6.gust-surge-shred-hydro"
+              },
+              "offsetMs": 1567,
+              "durationMs": 10000,
+              "hitlagAffected": true,
+              "activation": {
+                "constellation": 6
+              }
+            },
+            {
+              "buff": {
+                "id": "lumine-anemo.c6.gust-surge-shred-cryo"
+              },
+              "offsetMs": 1567,
+              "durationMs": 10000,
+              "hitlagAffected": true,
+              "activation": {
+                "constellation": 6
+              }
+            },
+            {
+              "buff": {
+                "id": "lumine-anemo.c6.gust-surge-shred-electro"
+              },
+              "offsetMs": 1567,
+              "durationMs": 10000,
+              "hitlagAffected": true,
+              "activation": {
+                "constellation": 6
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "lumine-anemo.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "lumine-anemo.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "lumine-anemo.palmVortexActive",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 2433
+                }
+              }
+            },
+            {
+              "key": "lumine-anemo.gustSurge",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 6000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-palm-vortex",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "lumine-anemo.skill",
+                  "lumine-anemo.skill.hold"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "lumine-anemo.palmVortexActive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-gust-surge",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "lumine-anemo.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "lumine-anemo.gustSurge",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "clear-palm-vortex-on-exit",
+              "selector": {
+                "kinds": [
+                  "action",
+                  "state-change"
+                ],
+                "actor": "any",
+                "target": "any",
+                "observation": {
+                  "key": "leftField",
+                  "test": "true"
+                }
+              },
+              "phase": "after",
+              "priority": 3,
+              "updates": [
+                {
+                  "state": "lumine-anemo.palmVortexActive",
+                  "operation": "clear"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "lumine-anemo.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "lumine-anemo.plunge.timing",
+      "area": "timing"
+    }
+  ]
+}

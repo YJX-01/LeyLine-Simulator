@@ -1,0 +1,709 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "sayu.actions"
+  },
+  "character": {
+    "id": "sayu"
+  },
+  "actions": [
+    {
+      "id": "sayu.normal.1",
+      "skillId": "sayu.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 600,
+      "cancelAfterMs": 383,
+      "frames": {
+        "fps": 60,
+        "anim": 36,
+        "hit": 23,
+        "canQueueAfter": 23,
+        "cancels": {
+          "aim": 23,
+          "skill": 23,
+          "burst": 23,
+          "dash": 23,
+          "jump": 23,
+          "swap": 23
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "sayu.normal.param1",
+          "offsetsMs": [
+            383
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": []
+    },
+    {
+      "id": "sayu.normal.2",
+      "skillId": "sayu.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 800,
+      "cancelAfterMs": 483,
+      "frames": {
+        "fps": 60,
+        "anim": 48,
+        "hit": 29,
+        "canQueueAfter": 29,
+        "cancels": {
+          "aim": 29,
+          "skill": 29,
+          "burst": 29,
+          "dash": 29,
+          "jump": 29,
+          "swap": 29
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "sayu.normal.param2",
+          "offsetsMs": [
+            483
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": []
+    },
+    {
+      "id": "sayu.normal.3",
+      "skillId": "sayu.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 867,
+      "cancelAfterMs": 433,
+      "frames": {
+        "fps": 60,
+        "anim": 52,
+        "hit": 26,
+        "lands": [
+          14,
+          26
+        ],
+        "canQueueAfter": 26,
+        "cancels": {
+          "aim": 26,
+          "skill": 26,
+          "burst": 26,
+          "dash": 26,
+          "jump": 26,
+          "swap": 26
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "sayu.normal.param3",
+          "offsetsMs": [
+            233
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        },
+        {
+          "hitId": "sayu.normal.param4",
+          "offsetsMs": [
+            433
+          ],
+          "hitlag": {
+            "haltFrames": 4.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": []
+    },
+    {
+      "id": "sayu.normal.4",
+      "skillId": "sayu.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 1183,
+      "cancelAfterMs": 583,
+      "frames": {
+        "fps": 60,
+        "anim": 71,
+        "hit": 35,
+        "canQueueAfter": 35,
+        "cancels": {
+          "aim": 35,
+          "skill": 35,
+          "burst": 35,
+          "dash": 35,
+          "jump": 35,
+          "swap": 35
+        },
+        "hitlag": {
+          "haltFrames": 4.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "sayu.normal.param5",
+          "offsetsMs": [
+            583
+          ],
+          "hitlag": {
+            "haltFrames": 4.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": []
+    },
+    {
+      "id": "sayu.charged",
+      "skillId": "sayu.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "sayu.normal.param6",
+          "offsetsMs": [
+            null
+          ]
+        },
+        {
+          "hitId": "sayu.normal.param7",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sayu.plunge",
+      "skillId": "sayu.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "sayu.normal.param12",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "durationMs": null,
+          "cancelAfterMs": null,
+          "hits": [
+            {
+              "hitId": "sayu.normal.param11",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "durationMs": null,
+          "cancelAfterMs": null,
+          "hits": [
+            {
+              "hitId": "sayu.normal.param10",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "sayu.normal.param12",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "sayu.skill",
+      "skillId": "sayu.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 750,
+      "cancelAfterMs": 700,
+      "frames": {
+        "fps": 60,
+        "anim": 45,
+        "canQueueAfter": 42,
+        "cancels": {
+          "normal": 44,
+          "burst": 43,
+          "dash": 44,
+          "swap": 42
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 233,
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "sayu.skill.param1",
+          "offsetsMs": [
+            117
+          ],
+          "snapshotOffsetMs": 0
+        },
+        {
+          "hitId": "sayu.skill.param3",
+          "offsetsMs": [
+            417
+          ],
+          "snapshotOffsetMs": 0,
+          "hitlag": {
+            "haltFrames": 1.2,
+            "factor": 0.05,
+            "canBeDefenseHalted": null
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "anemo",
+          "countMin": 2,
+          "countMax": 2,
+          "spawnOffsetMs": 417,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 500
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 117,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art-anemo"
+        },
+        {
+          "offsetMs": 417,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "variants": {
+        "short-hold": {
+          "durationMs": 1483,
+          "cancelAfterMs": 1450,
+          "frames": {
+            "fps": 60,
+            "anim": 89,
+            "canQueueAfter": 87,
+            "cancels": {
+              "swap": 87
+            }
+          },
+          "behavior": {
+            "cooldownStartOffsetMs": 500,
+            "snapshotOffsetMs": 0,
+            "attackSpeedAffected": false
+          },
+          "hits": [
+            {
+              "hitId": "sayu.skill.param1",
+              "offsetsMs": [
+                300
+              ],
+              "snapshotOffsetMs": 0,
+              "hitlag": {
+                "haltFrames": 0.6,
+                "factor": 0.05,
+                "canBeDefenseHalted": null,
+                "deployable": true
+              }
+            },
+            {
+              "hitId": "sayu.skill.param4",
+              "offsetsMs": [
+                800
+              ],
+              "snapshotOffsetMs": 0,
+              "hitlag": {
+                "haltFrames": 1.2,
+                "factor": 0.05,
+                "canBeDefenseHalted": null
+              }
+            }
+          ],
+          "particles": [
+            {
+              "element": "anemo",
+              "countMin": 2,
+              "countMax": 2,
+              "spawnOffsetMs": 800,
+              "travelMs": 1667,
+              "sourceKind": "hit",
+              "icdMs": 500
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 300,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-art-anemo"
+            },
+            {
+              "offsetMs": 800,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "sayu.skill.hold",
+      "skillId": "sayu.skill",
+      "kind": "skill",
+      "variant": "hold",
+      "durationMs": 11817,
+      "cancelAfterMs": 11767,
+      "frames": {
+        "fps": 60,
+        "anim": 709,
+        "canQueueAfter": 706,
+        "cancels": {
+          "dash": 708,
+          "jump": 708,
+          "swap": 706
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 10833,
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false,
+        "summonSpawnOffsetMs": 0
+      },
+      "hits": [
+        {
+          "hitId": "sayu.skill.param4",
+          "offsetsMs": [
+            11117
+          ],
+          "snapshotOffsetMs": 0,
+          "hitlag": {
+            "haltFrames": 1.2,
+            "factor": 0.05,
+            "canBeDefenseHalted": null
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "anemo",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 300,
+          "travelMs": 1667,
+          "sourceKind": "tick",
+          "icdMs": 3000,
+          "summonId": "sayu.fuufuu-windwheel"
+        },
+        {
+          "element": "anemo",
+          "countMin": 2,
+          "countMax": 2,
+          "spawnOffsetMs": 11117,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 500
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 11117,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadences": [
+        {
+          "id": "sayu.fuufuu-windwheel",
+          "spawnOffsetMs": 0,
+          "firstTickOffsetMs": 300,
+          "intervalMs": 500,
+          "durationMs": 10301,
+          "tickCap": 21,
+          "hitId": "sayu.skill.param1",
+          "snapshotOffsetMs": 0,
+          "replayPolicy": "replace",
+          "deployable": true,
+          "hitlagAffected": false
+        }
+      ],
+      "variants": {
+        "absorbed": {
+          "hits": [
+            {
+              "hitId": "sayu.skill.param4",
+              "offsetsMs": [
+                11117
+              ],
+              "snapshotOffsetMs": 0,
+              "hitlag": {
+                "haltFrames": 1.2,
+                "factor": 0.05,
+                "canBeDefenseHalted": null
+              }
+            },
+            {
+              "hitId": "sayu.skill.param5",
+              "offsetsMs": [
+                11133
+              ]
+            }
+          ],
+          "summonCadences": [
+            {
+              "id": "sayu.fuufuu-windwheel",
+              "spawnOffsetMs": 0,
+              "firstTickOffsetMs": 300,
+              "intervalMs": 500,
+              "durationMs": 10301,
+              "tickCap": 21,
+              "hitId": "sayu.skill.param1",
+              "snapshotOffsetMs": 0,
+              "replayPolicy": "replace",
+              "deployable": true,
+              "hitlagAffected": false
+            },
+            {
+              "id": "sayu.fuufuu-windwheel-absorbed",
+              "spawnOffsetMs": 0,
+              "firstTickOffsetMs": 317,
+              "intervalMs": 500,
+              "durationMs": 10318,
+              "tickCap": 21,
+              "hitId": "sayu.skill.param2",
+              "replayPolicy": "replace",
+              "deployable": true,
+              "hitlagAffected": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "sayu.burst",
+      "skillId": "sayu.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 1083,
+      "cancelAfterMs": 1067,
+      "frames": {
+        "fps": 60,
+        "anim": 65,
+        "hit": 12,
+        "canQueueAfter": 64,
+        "cancels": {
+          "dash": 64,
+          "swap": 64
+        },
+        "hitlag": {
+          "haltFrames": 1.2,
+          "factor": 0.05,
+          "canBeDefenseHalted": null
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 117,
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false,
+        "summonSpawnOffsetMs": 0
+      },
+      "hits": [
+        {
+          "hitId": "sayu.burst.param1",
+          "offsetsMs": [
+            200
+          ],
+          "snapshotOffsetMs": 0,
+          "hitlag": {
+            "haltFrames": 1.2,
+            "factor": 0.05,
+            "canBeDefenseHalted": null
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 200,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "sayu.muji-muji-daruma",
+        "spawnOffsetMs": 0,
+        "firstTickOffsetMs": 2417,
+        "intervalMs": 1500,
+        "durationMs": 12000,
+        "tickCap": 7,
+        "hitId": "sayu.burst.param4",
+        "snapshotOffsetMs": 0,
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      }
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "sayu.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "sayu.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "sayu.darumaActive",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 12000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-darumaActive",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "sayu.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "sayu.darumaActive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "sayu.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "sayu.charged.unmeasured",
+      "area": "timing"
+    },
+    {
+      "id": "sayu.plunge.unmeasured",
+      "area": "timing"
+    }
+  ]
+}

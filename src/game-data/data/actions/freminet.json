@@ -1,0 +1,1061 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "freminet.actions"
+  },
+  "character": {
+    "id": "freminet"
+  },
+  "actions": [
+    {
+      "id": "freminet.normal.1",
+      "skillId": "freminet.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 783,
+      "cancelAfterMs": 433,
+      "frames": {
+        "fps": 60,
+        "anim": 47,
+        "hit": 26,
+        "canQueueAfter": 26,
+        "cancels": {
+          "normal": 32,
+          "aim": 26,
+          "skill": 26,
+          "burst": 26,
+          "dash": 26,
+          "jump": 26,
+          "swap": 26
+        },
+        "hitlag": {
+          "haltFrames": 3.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "freminet.normal.param1",
+          "offsetsMs": [
+            433
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "pers-time": {
+          "hits": [
+            {
+              "hitId": "freminet.normal.param1",
+              "offsetsMs": [
+                433
+              ],
+              "hitlag": {
+                "haltFrames": 3.6,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            },
+            {
+              "hitId": "freminet.skill.param3",
+              "offsetsMs": [
+                600
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 600,
+              "element": "cryo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-art"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "freminet.normal.2",
+      "skillId": "freminet.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 817,
+      "cancelAfterMs": 383,
+      "frames": {
+        "fps": 60,
+        "anim": 49,
+        "hit": 23,
+        "canQueueAfter": 23,
+        "cancels": {
+          "normal": 33,
+          "aim": 23,
+          "skill": 23,
+          "burst": 23,
+          "dash": 23,
+          "jump": 23,
+          "swap": 23
+        },
+        "hitlag": {
+          "haltFrames": 3.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "freminet.normal.param2",
+          "offsetsMs": [
+            383
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "pers-time": {
+          "hits": [
+            {
+              "hitId": "freminet.normal.param2",
+              "offsetsMs": [
+                383
+              ],
+              "hitlag": {
+                "haltFrames": 3.6,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            },
+            {
+              "hitId": "freminet.skill.param3",
+              "offsetsMs": [
+                533
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 533,
+              "element": "cryo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-art"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "freminet.normal.3",
+      "skillId": "freminet.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 1083,
+      "cancelAfterMs": 517,
+      "frames": {
+        "fps": 60,
+        "anim": 65,
+        "hit": 31,
+        "canQueueAfter": 31,
+        "cancels": {
+          "normal": 59,
+          "aim": 31,
+          "skill": 31,
+          "burst": 31,
+          "dash": 31,
+          "jump": 31,
+          "swap": 31
+        },
+        "hitlag": {
+          "haltFrames": 3.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "freminet.normal.param3",
+          "offsetsMs": [
+            517
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "pers-time": {
+          "hits": [
+            {
+              "hitId": "freminet.normal.param3",
+              "offsetsMs": [
+                517
+              ],
+              "hitlag": {
+                "haltFrames": 3.6,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            },
+            {
+              "hitId": "freminet.skill.param3",
+              "offsetsMs": [
+                683
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 683,
+              "element": "cryo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-art"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "freminet.normal.4",
+      "skillId": "freminet.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 1433,
+      "cancelAfterMs": 700,
+      "frames": {
+        "fps": 60,
+        "anim": 86,
+        "hit": 42,
+        "canQueueAfter": 42,
+        "cancels": {
+          "aim": 42,
+          "skill": 42,
+          "burst": 42,
+          "dash": 42,
+          "jump": 42,
+          "walk": 68,
+          "swap": 42
+        },
+        "hitlag": {
+          "haltFrames": 5.4,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "freminet.normal.param4",
+          "offsetsMs": [
+            700
+          ],
+          "hitlag": {
+            "haltFrames": 5.4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "pers-time": {
+          "hits": [
+            {
+              "hitId": "freminet.normal.param4",
+              "offsetsMs": [
+                700
+              ],
+              "hitlag": {
+                "haltFrames": 5.4,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            },
+            {
+              "hitId": "freminet.skill.param3",
+              "offsetsMs": [
+                867
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 867,
+              "element": "cryo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-art"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "freminet.charged",
+      "skillId": "freminet.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "freminet.normal.param5",
+          "offsetsMs": [
+            null
+          ]
+        },
+        {
+          "hitId": "freminet.normal.param6",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "freminet.plunge",
+      "skillId": "freminet.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": 1450,
+      "cancelAfterMs": 750,
+      "frames": {
+        "fps": 60,
+        "anim": 87,
+        "hit": 45,
+        "canQueueAfter": 45,
+        "cancels": {
+          "normal": 58,
+          "skill": 58,
+          "burst": 59,
+          "dash": 45,
+          "jump": 86,
+          "swap": 68
+        }
+      },
+      "hits": [
+        {
+          "hitId": "freminet.normal.param11",
+          "offsetsMs": [
+            750
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "durationMs": 1417,
+          "cancelAfterMs": 717,
+          "frames": {
+            "fps": 60,
+            "anim": 85,
+            "hit": 43,
+            "canQueueAfter": 43,
+            "cancels": {
+              "normal": 56,
+              "skill": 55,
+              "burst": 57,
+              "dash": 43,
+              "jump": 84,
+              "swap": 67
+            }
+          },
+          "hits": [
+            {
+              "hitId": "freminet.normal.param10",
+              "offsetsMs": [
+                717
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "freminet.normal.param9",
+              "offsetsMs": [
+                617
+              ]
+            },
+            {
+              "hitId": "freminet.normal.param11",
+              "offsetsMs": [
+                750
+              ]
+            }
+          ]
+        },
+        "low-plunge-collision": {
+          "durationMs": 1417,
+          "cancelAfterMs": 717,
+          "frames": {
+            "fps": 60,
+            "anim": 85,
+            "hit": 43,
+            "canQueueAfter": 43,
+            "cancels": {
+              "normal": 56,
+              "skill": 55,
+              "burst": 57,
+              "dash": 43,
+              "jump": 84,
+              "swap": 67
+            }
+          },
+          "hits": [
+            {
+              "hitId": "freminet.normal.param9",
+              "offsetsMs": [
+                617
+              ]
+            },
+            {
+              "hitId": "freminet.normal.param10",
+              "offsetsMs": [
+                717
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "freminet.skill",
+      "skillId": "freminet.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 767,
+      "cancelAfterMs": 517,
+      "frames": {
+        "fps": 60,
+        "anim": 46,
+        "hit": 29,
+        "canQueueAfter": 31,
+        "cancels": {
+          "normal": 42,
+          "skill": 31,
+          "burst": 42,
+          "dash": 32,
+          "jump": 31
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 583,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "freminet.skill.param1",
+          "offsetsMs": [
+            483
+          ],
+          "hitlag": {
+            "haltFrames": 4.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "cryo",
+          "countMin": 2,
+          "countMax": 2,
+          "spawnOffsetMs": 483,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 300
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 483,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        }
+      ],
+      "summonCadence": {
+        "id": "freminet.spiritbreath-thorn",
+        "spawnOffsetMs": 0,
+        "firstTickOffsetMs": 1033,
+        "durationMs": 1034,
+        "tickCap": 1,
+        "hitId": "freminet.skill.param2",
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      }
+    },
+    {
+      "id": "freminet.skill.pressure-0",
+      "skillId": "freminet.skill",
+      "kind": "skill",
+      "variant": "pressure-0",
+      "durationMs": 917,
+      "cancelAfterMs": 783,
+      "frames": {
+        "fps": 60,
+        "anim": 55,
+        "hit": 42,
+        "canQueueAfter": 47,
+        "cancels": {
+          "normal": 53,
+          "skill": 47,
+          "burst": 47,
+          "dash": 47,
+          "jump": 47,
+          "swap": 51
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "freminet.skill.param4",
+          "offsetsMs": [
+            700
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 700,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        }
+      ]
+    },
+    {
+      "id": "freminet.skill.pressure-1",
+      "skillId": "freminet.skill",
+      "kind": "skill",
+      "variant": "pressure-1",
+      "durationMs": 917,
+      "cancelAfterMs": 783,
+      "frames": {
+        "fps": 60,
+        "anim": 55,
+        "hit": 42,
+        "canQueueAfter": 47,
+        "cancels": {
+          "normal": 53,
+          "skill": 47,
+          "burst": 47,
+          "dash": 47,
+          "jump": 47,
+          "swap": 51
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "freminet.skill.param5",
+          "offsetsMs": [
+            700
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        },
+        {
+          "hitId": "freminet.skill.param6",
+          "offsetsMs": [
+            700
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 700,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        }
+      ]
+    },
+    {
+      "id": "freminet.skill.pressure-2",
+      "skillId": "freminet.skill",
+      "kind": "skill",
+      "variant": "pressure-2",
+      "durationMs": 917,
+      "cancelAfterMs": 783,
+      "frames": {
+        "fps": 60,
+        "anim": 55,
+        "hit": 42,
+        "canQueueAfter": 47,
+        "cancels": {
+          "normal": 53,
+          "skill": 47,
+          "burst": 47,
+          "dash": 47,
+          "jump": 47,
+          "swap": 51
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "freminet.skill.param7",
+          "offsetsMs": [
+            700
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        },
+        {
+          "hitId": "freminet.skill.param8",
+          "offsetsMs": [
+            700
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 700,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        }
+      ]
+    },
+    {
+      "id": "freminet.skill.pressure-3",
+      "skillId": "freminet.skill",
+      "kind": "skill",
+      "variant": "pressure-3",
+      "durationMs": 917,
+      "cancelAfterMs": 783,
+      "frames": {
+        "fps": 60,
+        "anim": 55,
+        "hit": 42,
+        "canQueueAfter": 47,
+        "cancels": {
+          "normal": 53,
+          "skill": 47,
+          "burst": 47,
+          "dash": 47,
+          "jump": 47,
+          "swap": 51
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "freminet.skill.param9",
+          "offsetsMs": [
+            700
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        },
+        {
+          "hitId": "freminet.skill.param10",
+          "offsetsMs": [
+            700
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 700,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        }
+      ]
+    },
+    {
+      "id": "freminet.skill.pressure-4",
+      "skillId": "freminet.skill",
+      "kind": "skill",
+      "variant": "pressure-4",
+      "durationMs": 983,
+      "cancelAfterMs": 683,
+      "frames": {
+        "fps": 60,
+        "anim": 59,
+        "hit": 37,
+        "canQueueAfter": 41,
+        "cancels": {
+          "normal": 53,
+          "skill": 42,
+          "burst": 42,
+          "dash": 43,
+          "jump": 41,
+          "swap": 51
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "freminet.skill.param11",
+          "offsetsMs": [
+            617
+          ],
+          "hitlag": {
+            "haltFrames": 5.4,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "cryo",
+          "countMin": 2,
+          "countMax": 2,
+          "spawnOffsetMs": 617,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 300
+        }
+      ],
+      "applications": []
+    },
+    {
+      "id": "freminet.burst",
+      "skillId": "freminet.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 1083,
+      "cancelAfterMs": 850,
+      "frames": {
+        "fps": 60,
+        "anim": 65,
+        "hit": 44,
+        "canQueueAfter": 51,
+        "cancels": {
+          "normal": 52,
+          "skill": 52,
+          "dash": 53,
+          "jump": 52,
+          "swap": 51
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 67,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "freminet.burst.param1",
+          "offsetsMs": [
+            733
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 733,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "freminet.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "freminet.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "freminet.persTimeActive",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 10000
+                }
+              }
+            },
+            {
+              "key": "freminet.persTimeStacks",
+              "type": {
+                "kind": "quantity",
+                "unit": "count"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "quantity",
+                "unit": "count",
+                "value": 0
+              },
+              "capacity": 4,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 10000
+                }
+              }
+            },
+            {
+              "key": "freminet.subnauticalHunter",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 10000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-pers-time",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "freminet.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "freminet.persTimeActive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "freminet.persTimeStacks",
+                  "operation": "clear"
+                }
+              ]
+            },
+            {
+              "id": "gain-pers-stack-on-normal",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "freminet.normal.1",
+                  "freminet.normal.2",
+                  "freminet.normal.3",
+                  "freminet.normal.4"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "freminet.persTimeStacks",
+                  "operation": "add",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "quantity",
+                      "unit": "count",
+                      "value": 1
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "exit-pers-time-on-pressure",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "freminet.skill.pressure-0",
+                  "freminet.skill.pressure-1",
+                  "freminet.skill.pressure-2",
+                  "freminet.skill.pressure-3",
+                  "freminet.skill.pressure-4"
+                ]
+              },
+              "phase": "after",
+              "priority": 3,
+              "updates": [
+                {
+                  "state": "freminet.persTimeActive",
+                  "operation": "clear"
+                },
+                {
+                  "state": "freminet.persTimeStacks",
+                  "operation": "clear"
+                }
+              ]
+            },
+            {
+              "id": "enter-subnautical-hunter",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "freminet.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 4,
+              "updates": [
+                {
+                  "state": "freminet.subnauticalHunter",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "clear-subnautical-hunter-on-exit",
+              "selector": {
+                "kinds": [
+                  "action",
+                  "state-change"
+                ],
+                "actor": "any",
+                "target": "any",
+                "observation": {
+                  "key": "leftField",
+                  "test": "true"
+                }
+              },
+              "phase": "after",
+              "priority": 5,
+              "updates": [
+                {
+                  "state": "freminet.subnauticalHunter",
+                  "operation": "clear"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "freminet.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "freminet.charged.timing",
+      "area": "timing"
+    }
+  ]
+}

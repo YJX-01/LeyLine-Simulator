@@ -1,0 +1,557 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "kukishinobu.actions"
+  },
+  "character": {
+    "id": "kukishinobu"
+  },
+  "actions": [
+    {
+      "id": "kukishinobu.normal.1",
+      "skillId": "kukishinobu.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 383,
+      "cancelAfterMs": 200,
+      "frames": {
+        "fps": 60,
+        "anim": 23,
+        "hit": 12,
+        "canQueueAfter": 12,
+        "cancels": {
+          "aim": 12,
+          "skill": 12,
+          "burst": 12,
+          "dash": 12,
+          "jump": 12,
+          "swap": 12,
+          "normal": 19
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "kukishinobu.normal.param1",
+          "offsetsMs": [
+            200
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "kukishinobu.normal.2",
+      "skillId": "kukishinobu.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 450,
+      "cancelAfterMs": 217,
+      "frames": {
+        "fps": 60,
+        "anim": 27,
+        "hit": 13,
+        "canQueueAfter": 13,
+        "cancels": {
+          "aim": 13,
+          "skill": 13,
+          "burst": 13,
+          "dash": 13,
+          "jump": 13,
+          "swap": 13,
+          "normal": 17
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "kukishinobu.normal.param2",
+          "offsetsMs": [
+            217
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "kukishinobu.normal.3",
+      "skillId": "kukishinobu.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 833,
+      "cancelAfterMs": 217,
+      "frames": {
+        "fps": 60,
+        "anim": 50,
+        "hit": 13,
+        "canQueueAfter": 13,
+        "cancels": {
+          "aim": 13,
+          "skill": 13,
+          "burst": 13,
+          "dash": 13,
+          "jump": 13,
+          "swap": 13,
+          "normal": 42
+        },
+        "hitlag": {
+          "haltFrames": 3.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "kukishinobu.normal.param3",
+          "offsetsMs": [
+            217
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "kukishinobu.normal.4",
+      "skillId": "kukishinobu.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 950,
+      "cancelAfterMs": 383,
+      "frames": {
+        "fps": 60,
+        "anim": 57,
+        "hit": 23,
+        "canQueueAfter": 23,
+        "cancels": {
+          "aim": 23,
+          "skill": 23,
+          "burst": 23,
+          "dash": 23,
+          "jump": 23,
+          "swap": 23
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "kukishinobu.normal.param4",
+          "offsetsMs": [
+            383
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "kukishinobu.charged",
+      "skillId": "kukishinobu.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 583,
+      "cancelAfterMs": 417,
+      "frames": {
+        "fps": 60,
+        "anim": 35,
+        "hit": 25,
+        "lands": [
+          14,
+          25
+        ],
+        "canQueueAfter": 25,
+        "cancels": {
+          "dash": 31,
+          "jump": 31,
+          "swap": 29
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "kukishinobu.normal.param5",
+          "offsetsMs": [
+            233
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        },
+        {
+          "hitId": "kukishinobu.normal.param6",
+          "offsetsMs": [
+            417
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "kukishinobu.plunge",
+      "skillId": "kukishinobu.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "kukishinobu.normal.param10",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "kukishinobu.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "kukishinobu.normal.param8",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "kukishinobu.normal.param10",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kukishinobu.skill",
+      "skillId": "kukishinobu.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 867,
+      "cancelAfterMs": 183,
+      "frames": {
+        "fps": 60,
+        "anim": 52,
+        "hit": 11,
+        "canQueueAfter": 11,
+        "cancels": {
+          "normal": 50,
+          "dash": 12,
+          "jump": 11,
+          "swap": 50
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 117,
+        "attackSpeedAffected": false,
+        "summonSpawnOffsetMs": 383
+      },
+      "hits": [
+        {
+          "hitId": "kukishinobu.skill.param1",
+          "offsetsMs": [
+            183
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "electro",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 1916,
+          "travelMs": 1667,
+          "sourceKind": "tick",
+          "probability": 0.45,
+          "icdMs": 200,
+          "summonId": "kukishinobu.grass-ring"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 183,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        }
+      ],
+      "summonCadence": {
+        "id": "kukishinobu.grass-ring",
+        "spawnOffsetMs": 383,
+        "firstTickOffsetMs": 1533,
+        "intervalMs": 1500,
+        "durationMs": 12034,
+        "tickCap": 8,
+        "hitId": "kukishinobu.skill.param4",
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "variants": {
+        "c2": {
+          "summonCadence": {
+            "id": "kukishinobu.grass-ring",
+            "spawnOffsetMs": 383,
+            "firstTickOffsetMs": 1533,
+            "intervalMs": 1500,
+            "durationMs": 15034,
+            "tickCap": 10,
+            "hitId": "kukishinobu.skill.param4",
+            "replayPolicy": "replace",
+            "deployable": true,
+            "hitlagAffected": false
+          }
+        }
+      }
+    },
+    {
+      "id": "kukishinobu.c4.thundergrass-mark",
+      "skillId": "kukishinobu.skill",
+      "kind": "other",
+      "variant": "c4-mark",
+      "activation": {
+        "constellation": 4
+      },
+      "durationMs": 83,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 5,
+        "hit": 5
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "kukishinobu.skill.c4-mark",
+          "offsetsMs": [
+            83
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "electro",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 83,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "probability": 0.45,
+          "icdMs": 200
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 83,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ]
+    },
+    {
+      "id": "kukishinobu.burst",
+      "skillId": "kukishinobu.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 1050,
+      "cancelAfterMs": 1033,
+      "frames": {
+        "fps": 60,
+        "anim": 63,
+        "canQueueAfter": 62,
+        "cancels": {
+          "normal": 62,
+          "skill": 62,
+          "swap": 62
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 67,
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false,
+        "summonSpawnOffsetMs": 0
+      },
+      "hits": [],
+      "summonCadence": {
+        "id": "kukishinobu.gyoei-rite",
+        "spawnOffsetMs": 0,
+        "firstTickOffsetMs": 833,
+        "intervalMs": 283,
+        "durationMs": 2833,
+        "tickCap": 7,
+        "hitId": "kukishinobu.burst.param1",
+        "snapshotOffsetMs": 0,
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "variants": {
+        "low-hp": {
+          "summonCadence": {
+            "id": "kukishinobu.gyoei-rite",
+            "spawnOffsetMs": 0,
+            "firstTickOffsetMs": 833,
+            "intervalMs": 283,
+            "durationMs": 4333,
+            "tickCap": 12,
+            "hitId": "kukishinobu.burst.param1",
+            "snapshotOffsetMs": 0,
+            "replayPolicy": "replace",
+            "deployable": true,
+            "hitlagAffected": false
+          }
+        }
+      }
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "kukishinobu.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "kukishinobu.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "kukishinobu.grassRing",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 12000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-grassRing",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "kukishinobu.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "kukishinobu.grassRing",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "kukishinobu.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "kukishinobu.plunge.timing",
+      "area": "timing"
+    }
+  ]
+}

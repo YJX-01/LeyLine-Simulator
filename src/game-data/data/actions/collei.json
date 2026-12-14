@@ -1,0 +1,681 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "collei.actions"
+  },
+  "character": {
+    "id": "collei"
+  },
+  "actions": [
+    {
+      "id": "collei.normal.1",
+      "skillId": "collei.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 400,
+      "cancelAfterMs": 267,
+      "frames": {
+        "fps": 60,
+        "anim": 24,
+        "hit": 16,
+        "canQueueAfter": 16,
+        "cancels": {
+          "aim": 16,
+          "skill": 16,
+          "burst": 16,
+          "dash": 16,
+          "jump": 16,
+          "swap": 16
+        }
+      },
+      "hits": [
+        {
+          "hitId": "collei.normal.param1",
+          "offsetsMs": [
+            267
+          ]
+        }
+      ]
+    },
+    {
+      "id": "collei.normal.2",
+      "skillId": "collei.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 417,
+      "cancelAfterMs": 233,
+      "frames": {
+        "fps": 60,
+        "anim": 25,
+        "hit": 14,
+        "canQueueAfter": 14,
+        "cancels": {
+          "aim": 14,
+          "skill": 14,
+          "burst": 14,
+          "dash": 14,
+          "jump": 14,
+          "swap": 14
+        }
+      },
+      "hits": [
+        {
+          "hitId": "collei.normal.param2",
+          "offsetsMs": [
+            233
+          ]
+        }
+      ]
+    },
+    {
+      "id": "collei.normal.3",
+      "skillId": "collei.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 717,
+      "cancelAfterMs": 367,
+      "frames": {
+        "fps": 60,
+        "anim": 43,
+        "hit": 22,
+        "canQueueAfter": 22,
+        "cancels": {
+          "aim": 22,
+          "skill": 22,
+          "burst": 22,
+          "dash": 22,
+          "jump": 22,
+          "swap": 22
+        }
+      },
+      "hits": [
+        {
+          "hitId": "collei.normal.param3",
+          "offsetsMs": [
+            367
+          ]
+        }
+      ]
+    },
+    {
+      "id": "collei.normal.4",
+      "skillId": "collei.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 1083,
+      "cancelAfterMs": 533,
+      "frames": {
+        "fps": 60,
+        "anim": 65,
+        "hit": 32,
+        "canQueueAfter": 32,
+        "cancels": {
+          "aim": 32,
+          "skill": 32,
+          "burst": 32,
+          "dash": 32,
+          "jump": 32,
+          "swap": 32
+        }
+      },
+      "hits": [
+        {
+          "hitId": "collei.normal.param4",
+          "offsetsMs": [
+            533
+          ]
+        }
+      ]
+    },
+    {
+      "id": "collei.aim",
+      "skillId": "collei.normal",
+      "kind": "aim",
+      "variant": "aim",
+      "durationMs": 1600,
+      "cancelAfterMs": 1433,
+      "frames": {
+        "fps": 60,
+        "anim": 96,
+        "hit": 86,
+        "canQueueAfter": 86,
+        "cancels": {
+          "dash": 86,
+          "jump": 86
+        }
+      },
+      "hits": [
+        {
+          "hitId": "collei.normal.param6",
+          "offsetsMs": [
+            1433
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1433,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "variants": {
+        "unaimed": {
+          "durationMs": 433,
+          "cancelAfterMs": 250,
+          "frames": {
+            "fps": 60,
+            "anim": 26,
+            "hit": 15,
+            "canQueueAfter": 15,
+            "cancels": {
+              "dash": 15,
+              "jump": 15
+            }
+          },
+          "hits": [
+            {
+              "hitId": "collei.normal.param5",
+              "offsetsMs": [
+                250
+              ],
+              "hitlag": {
+                "haltFrames": 7.2,
+                "factor": 0.01,
+                "canBeDefenseHalted": false,
+                "deployable": true
+              }
+            }
+          ],
+          "applications": []
+        }
+      }
+    },
+    {
+      "id": "collei.plunge",
+      "skillId": "collei.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "collei.normal.param9",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "collei.normal.param8",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "collei.normal.param7",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "collei.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "collei.skill",
+      "skillId": "collei.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 1133,
+      "cancelAfterMs": 883,
+      "frames": {
+        "fps": 60,
+        "anim": 68,
+        "hit": 138,
+        "lands": [
+          34,
+          138
+        ],
+        "canQueueAfter": 53,
+        "cancels": {
+          "normal": 65,
+          "aim": 65,
+          "skill": 67,
+          "dash": 54,
+          "jump": 53,
+          "swap": 66
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 333,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "collei.skill.param1",
+          "offsetsMs": [
+            567,
+            2300
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": true,
+            "deployable": true
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "dendro",
+          "countMin": 3,
+          "countMax": 3,
+          "spawnOffsetMs": 567,
+          "travelMs": 1667,
+          "sourceKind": "hit"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 567,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        },
+        {
+          "offsetMs": 2300,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "collei.sprout",
+        "spawnOffsetMs": 2617,
+        "firstTickOffsetMs": 1433,
+        "intervalMs": 1483,
+        "durationMs": 3000,
+        "tickCap": 2,
+        "hitId": "collei.a0.sprout",
+        "snapshotOffsetMs": 2617,
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": true
+      },
+      "variants": {
+        "c2-extended": {
+          "summonCadence": {
+            "id": "collei.sprout",
+            "spawnOffsetMs": 2617,
+            "firstTickOffsetMs": 1433,
+            "intervalMs": 1483,
+            "durationMs": 6000,
+            "tickCap": 4,
+            "hitId": "collei.a0.sprout",
+            "snapshotOffsetMs": 2617,
+            "replayPolicy": "replace",
+            "deployable": true,
+            "hitlagAffected": true
+          }
+        }
+      }
+    },
+    {
+      "id": "collei.skill.c6",
+      "skillId": "collei.skill",
+      "kind": "skill",
+      "variant": "c6-tap",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": 1133,
+      "cancelAfterMs": 883,
+      "frames": {
+        "fps": 60,
+        "anim": 68,
+        "hit": 138,
+        "lands": [
+          34,
+          138
+        ],
+        "canQueueAfter": 53,
+        "cancels": {
+          "normal": 65,
+          "aim": 65,
+          "skill": 67,
+          "dash": 54,
+          "jump": 53,
+          "swap": 66
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 333,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "collei.skill.param1",
+          "offsetsMs": [
+            567,
+            2300
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": true,
+            "deployable": true
+          }
+        },
+        {
+          "hitId": "collei.c6.mini-cuilein-anbar",
+          "offsetsMs": [
+            933
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "dendro",
+          "countMin": 3,
+          "countMax": 3,
+          "spawnOffsetMs": 567,
+          "travelMs": 1667,
+          "sourceKind": "hit"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 567,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        },
+        {
+          "offsetMs": 933,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        },
+        {
+          "offsetMs": 2300,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "collei.sprout",
+        "spawnOffsetMs": 2617,
+        "firstTickOffsetMs": 1433,
+        "intervalMs": 1483,
+        "durationMs": 3000,
+        "tickCap": 2,
+        "hitId": "collei.a0.sprout",
+        "snapshotOffsetMs": 2617,
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": true
+      }
+    },
+    {
+      "id": "collei.burst",
+      "skillId": "collei.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 1117,
+      "cancelAfterMs": 1083,
+      "frames": {
+        "fps": 60,
+        "anim": 67,
+        "hit": 25,
+        "canQueueAfter": 65,
+        "cancels": {
+          "normal": 65,
+          "aim": 65,
+          "swap": 66
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 117,
+        "snapshotOffsetMs": 417,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "collei.burst.param1",
+          "offsetsMs": [
+            417
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 417,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "collei-burst",
+          "icdTag": "elemental-burst"
+        }
+      ],
+      "summonCadence": {
+        "id": "collei.cuilein-anbar",
+        "spawnOffsetMs": 417,
+        "firstTickOffsetMs": 717,
+        "intervalMs": 500,
+        "durationMs": 6300,
+        "tickCap": 12,
+        "hitId": "collei.burst.param2",
+        "snapshotOffsetMs": 417,
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "collei.gift-of-the-woods"
+          },
+          "offsetMs": 0,
+          "durationMs": 12000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 4
+          }
+        }
+      ],
+      "variants": {
+        "a4-extended": {
+          "summonCadence": {
+            "id": "collei.cuilein-anbar",
+            "spawnOffsetMs": 417,
+            "firstTickOffsetMs": 717,
+            "intervalMs": 500,
+            "durationMs": 9300,
+            "tickCap": 18,
+            "hitId": "collei.burst.param2",
+            "snapshotOffsetMs": 417,
+            "replayPolicy": "replace",
+            "deployable": true,
+            "hitlagAffected": false
+          }
+        }
+      }
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "collei.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "collei.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "collei.cuileinAnbar",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 6300
+                }
+              }
+            },
+            {
+              "key": "collei.sprout",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 3000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-cuilein-anbar",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "collei.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "collei.cuileinAnbar",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-sprout",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "collei.skill",
+                  "collei.skill.c6"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "activation": {
+                "ascension": 1
+              },
+              "updates": [
+                {
+                  "state": "collei.sprout",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "collei.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "collei.plunge.unmeasured",
+      "area": "timing"
+    }
+  ]
+}

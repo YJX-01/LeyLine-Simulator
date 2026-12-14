@@ -1,0 +1,769 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "yunjin.actions"
+  },
+  "character": {
+    "id": "yunjin"
+  },
+  "actions": [
+    {
+      "id": "yunjin.normal.1",
+      "skillId": "yunjin.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 417,
+      "cancelAfterMs": 333,
+      "frames": {
+        "fps": 60,
+        "anim": 25,
+        "hit": 15,
+        "canQueueAfter": 15,
+        "cancels": {
+          "aim": 15,
+          "skill": 15,
+          "burst": 15,
+          "dash": 15,
+          "jump": 15,
+          "swap": 15,
+          "normal": 20
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "yunjin.normal.param1",
+          "offsetsMs": [
+            250
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "yunjin.normal.2",
+      "skillId": "yunjin.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 483,
+      "cancelAfterMs": 367,
+      "frames": {
+        "fps": 60,
+        "anim": 29,
+        "hit": 13,
+        "canQueueAfter": 13,
+        "cancels": {
+          "aim": 13,
+          "skill": 13,
+          "burst": 13,
+          "dash": 13,
+          "jump": 13,
+          "swap": 13,
+          "normal": 22
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "yunjin.normal.param2",
+          "offsetsMs": [
+            217
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "yunjin.normal.3",
+      "skillId": "yunjin.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 533,
+      "cancelAfterMs": 517,
+      "frames": {
+        "fps": 60,
+        "anim": 32,
+        "hit": 23,
+        "lands": [
+          8,
+          23
+        ],
+        "canQueueAfter": 23,
+        "cancels": {
+          "aim": 23,
+          "skill": 23,
+          "burst": 23,
+          "dash": 23,
+          "jump": 23,
+          "swap": 23,
+          "normal": 31
+        }
+      },
+      "hits": [
+        {
+          "hitId": "yunjin.normal.param3",
+          "offsetsMs": [
+            133
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        },
+        {
+          "hitId": "yunjin.normal.param4",
+          "offsetsMs": [
+            383
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "yunjin.normal.4",
+      "skillId": "yunjin.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 767,
+      "cancelAfterMs": 750,
+      "frames": {
+        "fps": 60,
+        "anim": 46,
+        "hit": 23,
+        "lands": [
+          11,
+          23
+        ],
+        "canQueueAfter": 23,
+        "cancels": {
+          "aim": 23,
+          "skill": 23,
+          "burst": 23,
+          "dash": 23,
+          "jump": 23,
+          "swap": 23,
+          "normal": 45
+        }
+      },
+      "hits": [
+        {
+          "hitId": "yunjin.normal.param5",
+          "offsetsMs": [
+            183
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        },
+        {
+          "hitId": "yunjin.normal.param6",
+          "offsetsMs": [
+            383
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "yunjin.normal.5",
+      "skillId": "yunjin.normal",
+      "kind": "normal",
+      "variant": "a5",
+      "durationMs": 1117,
+      "cancelAfterMs": 250,
+      "frames": {
+        "fps": 60,
+        "anim": 67,
+        "hit": 15,
+        "canQueueAfter": 15,
+        "cancels": {
+          "aim": 15,
+          "skill": 15,
+          "burst": 15,
+          "dash": 15,
+          "jump": 15,
+          "swap": 15
+        },
+        "hitlag": {
+          "haltFrames": 2.4,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "yunjin.normal.param7",
+          "offsetsMs": [
+            250
+          ],
+          "hitlag": {
+            "haltFrames": 2.4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "yunjin.charged",
+      "skillId": "yunjin.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 983,
+      "cancelAfterMs": 483,
+      "frames": {
+        "fps": 60,
+        "anim": 59,
+        "hit": 25,
+        "canQueueAfter": 29,
+        "cancels": {
+          "skill": 58,
+          "burst": 58,
+          "dash": 29,
+          "jump": 29,
+          "swap": 57
+        },
+        "hitlag": {
+          "haltFrames": 0,
+          "factor": 0.01,
+          "canBeDefenseHalted": true,
+          "deployable": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "yunjin.normal.param8",
+          "offsetsMs": [
+            417
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": true,
+            "deployable": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "yunjin.plunge",
+      "skillId": "yunjin.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "yunjin.normal.param12",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "yunjin.normal.param11",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "yunjin.normal.param10",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "yunjin.normal.param12",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "yunjin.skill",
+      "skillId": "yunjin.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 1033,
+      "cancelAfterMs": 983,
+      "frames": {
+        "fps": 60,
+        "anim": 62,
+        "hit": 13,
+        "canQueueAfter": 48,
+        "cancels": {
+          "dash": 49,
+          "jump": 48,
+          "swap": 59
+        },
+        "hitlag": {
+          "haltFrames": 3.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 183,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "yunjin.skill.param3",
+          "offsetsMs": [
+            217
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "geo",
+          "countMin": 2,
+          "countMax": 2,
+          "spawnOffsetMs": 217,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 300
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 217,
+          "element": "geo",
+          "units": 2,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ]
+    },
+    {
+      "id": "yunjin.skill.hold",
+      "skillId": "yunjin.skill",
+      "kind": "skill",
+      "variant": "hold",
+      "durationMs": 1617,
+      "cancelAfterMs": 1583,
+      "frames": {
+        "fps": 60,
+        "anim": 97,
+        "hit": 50,
+        "canQueueAfter": 85,
+        "cancels": {
+          "normal": 96,
+          "dash": 85,
+          "jump": 85,
+          "swap": 95
+        },
+        "hitlag": {
+          "haltFrames": 5.4,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 800,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "yunjin.skill.param4",
+          "offsetsMs": [
+            833
+          ],
+          "hitlag": {
+            "haltFrames": 5.4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "geo",
+          "countMin": 2,
+          "countMax": 3,
+          "distribution": [
+            {
+              "count": 2,
+              "probability": 0.5
+            },
+            {
+              "count": 3,
+              "probability": 0.5
+            }
+          ],
+          "spawnOffsetMs": 833,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 300
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 833,
+          "element": "geo",
+          "units": 2,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "yunjin.shield-absorption"
+          },
+          "offsetMs": 0,
+          "durationMs": 833,
+          "hitlagAffected": false,
+          "clearOnExitField": true
+        }
+      ],
+      "variants": {
+        "hold-2": {
+          "durationMs": 2350,
+          "cancelAfterMs": 2300,
+          "frames": {
+            "fps": 60,
+            "anim": 141,
+            "hit": 93,
+            "canQueueAfter": 129,
+            "cancels": {
+              "normal": 140,
+              "dash": 129,
+              "jump": 129,
+              "swap": 138
+            },
+            "hitlag": {
+              "haltFrames": 7.2,
+              "factor": 0.01,
+              "canBeDefenseHalted": true
+            }
+          },
+          "behavior": {
+            "cooldownStartOffsetMs": 1500,
+            "attackSpeedAffected": false
+          },
+          "hits": [
+            {
+              "hitId": "yunjin.skill.param5",
+              "offsetsMs": [
+                1550
+              ],
+              "hitlag": {
+                "haltFrames": 7.2,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            }
+          ],
+          "particles": [
+            {
+              "element": "geo",
+              "countMin": 3,
+              "countMax": 3,
+              "spawnOffsetMs": 1550,
+              "travelMs": 1667,
+              "sourceKind": "hit",
+              "icdMs": 300
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 1550,
+              "element": "geo",
+              "units": 4,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ],
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "yunjin.shield-absorption"
+              },
+              "offsetMs": 0,
+              "durationMs": 1550,
+              "hitlagAffected": false,
+              "clearOnExitField": true
+            }
+          ]
+        },
+        "perfect": {
+          "durationMs": 1033,
+          "cancelAfterMs": 983,
+          "frames": {
+            "fps": 60,
+            "anim": 62,
+            "hit": 13,
+            "canQueueAfter": 48,
+            "cancels": {
+              "dash": 49,
+              "jump": 48,
+              "swap": 59
+            },
+            "hitlag": {
+              "haltFrames": 7.2,
+              "factor": 0.01,
+              "canBeDefenseHalted": true
+            }
+          },
+          "behavior": {
+            "cooldownStartOffsetMs": 183,
+            "attackSpeedAffected": false
+          },
+          "hits": [
+            {
+              "hitId": "yunjin.skill.param5",
+              "offsetsMs": [
+                217
+              ],
+              "hitlag": {
+                "haltFrames": 7.2,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            }
+          ],
+          "particles": [
+            {
+              "element": "geo",
+              "countMin": 3,
+              "countMax": 3,
+              "spawnOffsetMs": 217,
+              "travelMs": 1667,
+              "sourceKind": "hit",
+              "icdMs": 300
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 217,
+              "element": "geo",
+              "units": 4,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ],
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "yunjin.shield-absorption"
+              },
+              "offsetMs": 0,
+              "durationMs": 217,
+              "hitlagAffected": false,
+              "clearOnExitField": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "yunjin.burst",
+      "skillId": "yunjin.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 950,
+      "cancelAfterMs": 917,
+      "frames": {
+        "fps": 60,
+        "anim": 57,
+        "hit": 35,
+        "canQueueAfter": 41,
+        "cancels": {
+          "dash": 42,
+          "jump": 41,
+          "swap": 55
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 67,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "yunjin.burst.param1",
+          "offsetsMs": [
+            583
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 583,
+          "element": "geo",
+          "units": 2,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "yunjin.flying-cloud-base.base"
+          },
+          "offsetMs": 583,
+          "durationMs": 12000,
+          "hitlagAffected": true
+        },
+        {
+          "buff": {
+            "id": "yunjin.c2-cast"
+          },
+          "offsetMs": 583,
+          "durationMs": 12000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 2
+          }
+        },
+        {
+          "buff": {
+            "id": "yunjin.c6.flag-formation-speed"
+          },
+          "offsetMs": 583,
+          "durationMs": 12000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 6
+          }
+        }
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "yunjin.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "yunjin.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "yunjin.flagFormation",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 12000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-flag-formation",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "yunjin.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "yunjin.flagFormation",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "yunjin.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "yunjin.plunge.timing",
+      "area": "timing"
+    }
+  ]
+}

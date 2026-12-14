@@ -1,0 +1,793 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "lynette.actions"
+  },
+  "character": {
+    "id": "lynette"
+  },
+  "actions": [
+    {
+      "id": "lynette.normal.1",
+      "skillId": "lynette.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 500,
+      "cancelAfterMs": 283,
+      "frames": {
+        "fps": 60,
+        "anim": 30,
+        "hit": 17,
+        "canQueueAfter": 17,
+        "cancels": {
+          "normal": 24,
+          "charged": 25,
+          "aim": 17,
+          "skill": 17,
+          "burst": 17,
+          "dash": 17,
+          "jump": 17,
+          "swap": 17
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "lynette.normal.param1",
+          "offsetsMs": [
+            283
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "lynette.normal.2",
+      "skillId": "lynette.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 450,
+      "cancelAfterMs": 217,
+      "frames": {
+        "fps": 60,
+        "anim": 27,
+        "hit": 13,
+        "canQueueAfter": 13,
+        "cancels": {
+          "normal": 16,
+          "charged": 25,
+          "aim": 13,
+          "skill": 13,
+          "burst": 13,
+          "dash": 13,
+          "jump": 13,
+          "swap": 13
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "lynette.normal.param2",
+          "offsetsMs": [
+            217
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "lynette.normal.3",
+      "skillId": "lynette.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 783,
+      "cancelAfterMs": 517,
+      "frames": {
+        "fps": 60,
+        "anim": 47,
+        "hit": 31,
+        "lands": [
+          23,
+          31
+        ],
+        "canQueueAfter": 31,
+        "cancels": {
+          "normal": 35,
+          "aim": 31,
+          "skill": 31,
+          "burst": 31,
+          "dash": 31,
+          "jump": 31,
+          "swap": 31
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "lynette.normal.param3",
+          "offsetsMs": [
+            383
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        },
+        {
+          "hitId": "lynette.normal.param4",
+          "offsetsMs": [
+            517
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "lynette.normal.4",
+      "skillId": "lynette.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 1133,
+      "cancelAfterMs": 483,
+      "frames": {
+        "fps": 60,
+        "anim": 68,
+        "hit": 29,
+        "canQueueAfter": 29,
+        "cancels": {
+          "normal": 60,
+          "aim": 29,
+          "skill": 29,
+          "burst": 29,
+          "dash": 29,
+          "jump": 29,
+          "swap": 29
+        },
+        "hitlag": {
+          "haltFrames": 0,
+          "factor": 0.01,
+          "canBeDefenseHalted": false
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "lynette.normal.param5",
+          "offsetsMs": [
+            483
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "lynette.charged",
+      "skillId": "lynette.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 850,
+      "cancelAfterMs": 217,
+      "frames": {
+        "fps": 60,
+        "anim": 51,
+        "hit": 13,
+        "lands": [
+          12,
+          13
+        ],
+        "canQueueAfter": 13,
+        "cancels": {
+          "normal": 42,
+          "skill": 31,
+          "burst": 32,
+          "dash": 13,
+          "jump": 13,
+          "swap": 13
+        }
+      },
+      "hits": [
+        {
+          "hitId": "lynette.normal.param6",
+          "offsetsMs": [
+            200
+          ]
+        },
+        {
+          "hitId": "lynette.normal.param7",
+          "offsetsMs": [
+            217
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lynette.plunge",
+      "skillId": "lynette.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": 1250,
+      "cancelAfterMs": 783,
+      "frames": {
+        "fps": 60,
+        "anim": 75,
+        "hit": 47,
+        "canQueueAfter": 47,
+        "cancels": {
+          "normal": 59,
+          "skill": 58,
+          "burst": 59,
+          "dash": 47,
+          "walk": 74,
+          "swap": 61
+        }
+      },
+      "hits": [
+        {
+          "hitId": "lynette.normal.param11",
+          "offsetsMs": [
+            783
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "durationMs": 1217,
+          "cancelAfterMs": 750,
+          "frames": {
+            "fps": 60,
+            "anim": 73,
+            "hit": 45,
+            "canQueueAfter": 45,
+            "cancels": {
+              "normal": 58,
+              "skill": 58,
+              "burst": 58,
+              "dash": 45,
+              "walk": 72,
+              "swap": 59
+            }
+          },
+          "hits": [
+            {
+              "hitId": "lynette.normal.param10",
+              "offsetsMs": [
+                750
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "lynette.normal.param9",
+              "offsetsMs": [
+                650
+              ]
+            },
+            {
+              "hitId": "lynette.normal.param11",
+              "offsetsMs": [
+                783
+              ]
+            }
+          ]
+        },
+        "low-plunge-collision": {
+          "durationMs": 1217,
+          "cancelAfterMs": 750,
+          "frames": {
+            "fps": 60,
+            "anim": 73,
+            "hit": 45,
+            "canQueueAfter": 45,
+            "cancels": {
+              "normal": 58,
+              "skill": 58,
+              "burst": 58,
+              "dash": 45,
+              "walk": 72,
+              "swap": 59
+            }
+          },
+          "hits": [
+            {
+              "hitId": "lynette.normal.param9",
+              "offsetsMs": [
+                650
+              ]
+            },
+            {
+              "hitId": "lynette.normal.param10",
+              "offsetsMs": [
+                750
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lynette.skill",
+      "skillId": "lynette.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 967,
+      "cancelAfterMs": 700,
+      "frames": {
+        "fps": 60,
+        "anim": 58,
+        "hit": 28,
+        "canQueueAfter": 42,
+        "cancels": {
+          "normal": 43,
+          "skill": 44,
+          "burst": 45,
+          "dash": 44,
+          "jump": 43,
+          "swap": 42
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 433,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "lynette.skill.param1",
+          "offsetsMs": [
+            467
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "anemo",
+          "countMin": 4,
+          "countMax": 4,
+          "spawnOffsetMs": 467,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 600
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 467,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "lynette.surging-blade",
+        "spawnOffsetMs": 467,
+        "firstTickOffsetMs": 500,
+        "durationMs": 501,
+        "tickCap": 1,
+        "hitId": "lynette.skill.param3",
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "lynette.c6.enigma-anemo"
+          },
+          "offsetMs": 283,
+          "durationMs": 6400,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 6
+          }
+        }
+      ],
+      "variants": {
+        "hold": {
+          "durationMs": 1267,
+          "cancelAfterMs": 1033,
+          "frames": {
+            "fps": 60,
+            "anim": 76,
+            "hit": 51,
+            "canQueueAfter": 62,
+            "cancels": {
+              "normal": 64,
+              "skill": 64,
+              "burst": 64,
+              "dash": 63,
+              "jump": 66,
+              "swap": 62
+            }
+          },
+          "behavior": {
+            "cooldownStartOffsetMs": 817,
+            "attackSpeedAffected": false
+          },
+          "hits": [
+            {
+              "hitId": "lynette.skill.param1",
+              "offsetsMs": [
+                850
+              ]
+            }
+          ],
+          "particles": [
+            {
+              "element": "anemo",
+              "countMin": 4,
+              "countMax": 4,
+              "spawnOffsetMs": 850,
+              "travelMs": 1667,
+              "sourceKind": "hit",
+              "icdMs": 600
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 850,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ],
+          "summonCadence": {
+            "id": "lynette.surging-blade",
+            "spawnOffsetMs": 850,
+            "firstTickOffsetMs": 467,
+            "durationMs": 468,
+            "tickCap": 1,
+            "hitId": "lynette.skill.param3",
+            "replayPolicy": "replace",
+            "deployable": true,
+            "hitlagAffected": false
+          },
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "lynette.c6.enigma-anemo"
+              },
+              "offsetMs": 667,
+              "durationMs": 6400,
+              "hitlagAffected": true,
+              "activation": {
+                "constellation": 6
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lynette.burst",
+      "skillId": "lynette.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 933,
+      "cancelAfterMs": 717,
+      "frames": {
+        "fps": 60,
+        "anim": 56,
+        "hit": 18,
+        "canQueueAfter": 43,
+        "cancels": {
+          "normal": 55,
+          "dash": 46,
+          "jump": 44,
+          "walk": 50,
+          "swap": 43
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 100,
+        "attackSpeedAffected": false,
+        "summonSpawnOffsetMs": 233
+      },
+      "hits": [
+        {
+          "hitId": "lynette.burst.param1",
+          "offsetsMs": [
+            300
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 300,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        }
+      ],
+      "summonCadences": [
+        {
+          "id": "lynette.bogglecat-box",
+          "spawnOffsetMs": 233,
+          "firstTickOffsetMs": 2033,
+          "intervalMs": 983,
+          "durationMs": 12567,
+          "tickCap": 11,
+          "hitId": "lynette.burst.param2",
+          "replayPolicy": "replace",
+          "deployable": true,
+          "hitlagAffected": false
+        },
+        {
+          "id": "lynette.vivid-shot",
+          "spawnOffsetMs": 233,
+          "firstTickOffsetMs": 2233,
+          "intervalMs": 2233,
+          "durationMs": 12567,
+          "tickCap": 5,
+          "hitId": "lynette.burst.param3",
+          "replayPolicy": "replace",
+          "deployable": true,
+          "hitlagAffected": false
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "lynette.a0.sophisticated-synergy"
+          },
+          "offsetMs": 0,
+          "durationMs": 10000,
+          "hitlagAffected": true,
+          "activation": {
+            "ascension": 1
+          }
+        },
+        {
+          "buff": {
+            "id": "lynette.a1.box-converted-bonus"
+          },
+          "offsetMs": 233,
+          "durationMs": 12567,
+          "hitlagAffected": false,
+          "activation": {
+            "ascension": 4
+          }
+        }
+      ],
+      "variants": {
+        "c2": {
+          "summonCadences": [
+            {
+              "id": "lynette.bogglecat-box",
+              "spawnOffsetMs": 233,
+              "firstTickOffsetMs": 2033,
+              "intervalMs": 983,
+              "durationMs": 12567,
+              "tickCap": 11,
+              "hitId": "lynette.burst.param2",
+              "replayPolicy": "replace",
+              "deployable": true,
+              "hitlagAffected": false
+            },
+            {
+              "id": "lynette.vivid-shot",
+              "spawnOffsetMs": 233,
+              "firstTickOffsetMs": 2233,
+              "intervalMs": 2233,
+              "durationMs": 12567,
+              "tickCap": 5,
+              "hitId": "lynette.burst.param3",
+              "replayPolicy": "replace",
+              "deployable": true,
+              "hitlagAffected": false
+            },
+            {
+              "id": "lynette.c2-vivid-shot",
+              "spawnOffsetMs": 233,
+              "firstTickOffsetMs": 2233,
+              "intervalMs": 2233,
+              "durationMs": 12567,
+              "tickCap": 5,
+              "hitId": "lynette.c2.second-vivid-shot",
+              "replayPolicy": "replace",
+              "deployable": true,
+              "hitlagAffected": false
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "lynette.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "lynette.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "lynette.bogglecatBoxActive",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 12567
+                }
+              }
+            },
+            {
+              "key": "lynette.bogglecatAbsorbed",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 12567
+                }
+              }
+            },
+            {
+              "key": "lynette.enigmaInfusion",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 6400
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-bogglecat-box",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "lynette.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "lynette.bogglecatBoxActive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-enigma-infusion-c6",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "lynette.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "activation": {
+                "constellation": 6
+              },
+              "updates": [
+                {
+                  "state": "lynette.enigmaInfusion",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "lynette.actions.state"
+    }
+  }
+}

@@ -1,0 +1,883 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "aether-geo.actions"
+  },
+  "character": {
+    "id": "aether-geo"
+  },
+  "actions": [
+    {
+      "id": "aether-geo.normal.1",
+      "skillId": "aether-geo.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 467,
+      "cancelAfterMs": 283,
+      "frames": {
+        "fps": 60,
+        "anim": 28,
+        "hit": 13,
+        "canQueueAfter": 13,
+        "cancels": {
+          "aim": 13,
+          "skill": 13,
+          "burst": 13,
+          "dash": 13,
+          "jump": 13,
+          "swap": 13,
+          "normal": 17
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "aether-geo.normal.param1",
+          "offsetsMs": [
+            217
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "aether-geo.normal.2",
+      "skillId": "aether-geo.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 467,
+      "cancelAfterMs": 433,
+      "frames": {
+        "fps": 60,
+        "anim": 28,
+        "hit": 13,
+        "canQueueAfter": 13,
+        "cancels": {
+          "aim": 13,
+          "skill": 13,
+          "burst": 13,
+          "dash": 13,
+          "jump": 13,
+          "swap": 13,
+          "normal": 26
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "aether-geo.normal.param2",
+          "offsetsMs": [
+            217
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "aether-geo.normal.3",
+      "skillId": "aether-geo.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 600,
+      "cancelAfterMs": 533,
+      "frames": {
+        "fps": 60,
+        "anim": 36,
+        "hit": 16,
+        "canQueueAfter": 16,
+        "cancels": {
+          "aim": 16,
+          "skill": 16,
+          "burst": 16,
+          "dash": 16,
+          "jump": 16,
+          "swap": 16,
+          "normal": 32
+        },
+        "hitlag": {
+          "haltFrames": 3.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "aether-geo.normal.param3",
+          "offsetsMs": [
+            267
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "aether-geo.normal.4",
+      "skillId": "aether-geo.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 750,
+      "cancelAfterMs": 650,
+      "frames": {
+        "fps": 60,
+        "anim": 45,
+        "hit": 30,
+        "canQueueAfter": 30,
+        "cancels": {
+          "aim": 30,
+          "skill": 30,
+          "burst": 30,
+          "dash": 30,
+          "jump": 30,
+          "swap": 30,
+          "normal": 39
+        },
+        "hitlag": {
+          "haltFrames": 5.4,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "aether-geo.normal.param4",
+          "offsetsMs": [
+            500
+          ],
+          "hitlag": {
+            "haltFrames": 5.4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "aether-geo.normal.5",
+      "skillId": "aether-geo.normal",
+      "kind": "normal",
+      "variant": "a5",
+      "durationMs": 1150,
+      "cancelAfterMs": 417,
+      "frames": {
+        "fps": 60,
+        "anim": 69,
+        "hit": 25,
+        "canQueueAfter": 25,
+        "cancels": {
+          "aim": 25,
+          "skill": 25,
+          "burst": 25,
+          "dash": 25,
+          "jump": 25,
+          "swap": 25
+        },
+        "hitlag": {
+          "haltFrames": 7.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "aether-geo.normal.param5",
+          "offsetsMs": [
+            417
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "a4-collapse": {
+          "hits": [
+            {
+              "hitId": "aether-geo.normal.param5",
+              "offsetsMs": [
+                417
+              ],
+              "hitlag": {
+                "haltFrames": 7.2,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            },
+            {
+              "hitId": "aether-geo.a1.collapse",
+              "offsetsMs": [
+                300
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 300,
+              "element": "geo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "aether-geo.charged",
+      "skillId": "aether-geo.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 917,
+      "cancelAfterMs": 333,
+      "frames": {
+        "fps": 60,
+        "anim": 55,
+        "hit": 20,
+        "lands": [
+          9,
+          20
+        ],
+        "canQueueAfter": 20,
+        "cancels": {
+          "skill": 37,
+          "burst": 36,
+          "dash": 20,
+          "jump": 20,
+          "swap": 44
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "aether-geo.normal.param6",
+          "offsetsMs": [
+            150
+          ]
+        },
+        {
+          "hitId": "aether-geo.normal.param7",
+          "offsetsMs": [
+            333
+          ]
+        }
+      ],
+      "variants": {
+        "cragbreak": {
+          "hits": [
+            {
+              "hitId": "aether-geo.normal.cragbreak-1",
+              "offsetsMs": [
+                150
+              ]
+            },
+            {
+              "hitId": "aether-geo.normal.cragbreak-2",
+              "offsetsMs": [
+                333
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 150,
+              "element": "geo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            },
+            {
+              "offsetMs": 333,
+              "element": "geo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ],
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "aether-geo.cragbreak-shield"
+              },
+              "offsetMs": 150,
+              "durationMs": 15000,
+              "hitlagAffected": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "aether-geo.plunge",
+      "skillId": "aether-geo.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "aether-geo.normal.param11",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "aether-geo.normal.param10",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "aether-geo.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "aether-geo.normal.param11",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "aether-geo.skill",
+      "skillId": "aether-geo.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 1350,
+      "cancelAfterMs": 400,
+      "frames": {
+        "fps": 60,
+        "anim": 81,
+        "hit": 62,
+        "canQueueAfter": 24,
+        "cancels": {
+          "dash": 25,
+          "jump": 24,
+          "swap": 67
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 383,
+        "snapshotOffsetMs": 400,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "aether-geo.skill.param1",
+          "offsetsMs": [
+            1033
+          ],
+          "snapshotOffsetMs": 400,
+          "hitlag": {
+            "haltFrames": 3,
+            "factor": 0.05,
+            "canBeDefenseHalted": true,
+            "deployable": true
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "geo",
+          "countMin": 3,
+          "countMax": 4,
+          "distribution": [
+            {
+              "count": 3,
+              "probability": 0.67
+            },
+            {
+              "count": 4,
+              "probability": 0.33
+            }
+          ],
+          "spawnOffsetMs": 1033,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 0
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1033,
+          "element": "geo",
+          "units": 2,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        }
+      ],
+      "variants": {
+        "short-hold": {
+          "durationMs": 900,
+          "cancelAfterMs": 517,
+          "frames": {
+            "fps": 60,
+            "anim": 54,
+            "hit": 29,
+            "canQueueAfter": 31,
+            "cancels": {
+              "dash": 31,
+              "jump": 31,
+              "swap": 39
+            }
+          },
+          "behavior": {
+            "cooldownStartOffsetMs": 417,
+            "snapshotOffsetMs": 400,
+            "attackSpeedAffected": false
+          },
+          "hits": [
+            {
+              "hitId": "aether-geo.skill.param1",
+              "offsetsMs": [
+                483
+              ],
+              "snapshotOffsetMs": 400,
+              "hitlag": {
+                "haltFrames": 3,
+                "factor": 0.05,
+                "canBeDefenseHalted": true,
+                "deployable": true
+              }
+            }
+          ],
+          "particles": [
+            {
+              "element": "geo",
+              "countMin": 3,
+              "countMax": 4,
+              "distribution": [
+                {
+                  "count": 3,
+                  "probability": 0.67
+                },
+                {
+                  "count": 4,
+                  "probability": 0.33
+                }
+              ],
+              "spawnOffsetMs": 483,
+              "travelMs": 1667,
+              "sourceKind": "hit",
+              "icdMs": 0
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 483,
+              "element": "geo",
+              "units": 2,
+              "icdGroup": "default",
+              "icdTag": "elemental-art"
+            }
+          ]
+        },
+        "c2": {
+          "summonCadence": {
+            "id": "aether-geo.meteorite-meltdown",
+            "spawnOffsetMs": 1033,
+            "firstTickOffsetMs": 30000,
+            "durationMs": 30001,
+            "tickCap": 1,
+            "hitId": "aether-geo.c2.rockcore-meltdown",
+            "snapshotOffsetMs": 400,
+            "replayPolicy": "coexist",
+            "deployable": true,
+            "hitlagAffected": false
+          }
+        },
+        "c2-c6": {
+          "summonCadence": {
+            "id": "aether-geo.meteorite-meltdown",
+            "spawnOffsetMs": 1033,
+            "firstTickOffsetMs": 40000,
+            "durationMs": 40001,
+            "tickCap": 1,
+            "hitId": "aether-geo.c2.rockcore-meltdown",
+            "snapshotOffsetMs": 400,
+            "replayPolicy": "coexist",
+            "deployable": true,
+            "hitlagAffected": false
+          }
+        }
+      }
+    },
+    {
+      "id": "aether-geo.skill.meltdown",
+      "skillId": "aether-geo.skill",
+      "kind": "other",
+      "variant": "c2-meltdown",
+      "activation": {
+        "constellation": 2
+      },
+      "durationMs": 17,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 1,
+        "hit": 1
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "aether-geo.c2.rockcore-meltdown",
+          "offsetsMs": [
+            0
+          ],
+          "hitlag": {
+            "haltFrames": 3,
+            "factor": 0.05,
+            "canBeDefenseHalted": true,
+            "deployable": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 0,
+          "element": "geo",
+          "units": 2,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        }
+      ]
+    },
+    {
+      "id": "aether-geo.burst",
+      "skillId": "aether-geo.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 1117,
+      "cancelAfterMs": 700,
+      "frames": {
+        "fps": 60,
+        "anim": 67,
+        "hit": 51,
+        "canQueueAfter": 42,
+        "cancels": {
+          "dash": 42,
+          "jump": 42,
+          "swap": 51
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 583,
+        "energyDrainOffsetMs": 617,
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [],
+      "applications": [
+        {
+          "offsetMs": 1100,
+          "element": "geo",
+          "units": 2,
+          "icdGroup": "default",
+          "icdTag": "traveler-wake-of-earth"
+        },
+        {
+          "offsetMs": 1350,
+          "element": "geo",
+          "units": 2,
+          "icdGroup": "default",
+          "icdTag": "traveler-wake-of-earth"
+        },
+        {
+          "offsetMs": 1600,
+          "element": "geo",
+          "units": 2,
+          "icdGroup": "default",
+          "icdTag": "traveler-wake-of-earth"
+        },
+        {
+          "offsetMs": 1850,
+          "element": "geo",
+          "units": 2,
+          "icdGroup": "default",
+          "icdTag": "traveler-wake-of-earth"
+        }
+      ],
+      "summonCadence": {
+        "id": "aether-geo.wake-of-earth-shockwaves",
+        "spawnOffsetMs": 0,
+        "firstTickOffsetMs": 1100,
+        "intervalMs": 250,
+        "durationMs": 1851,
+        "tickCap": 4,
+        "hitId": "aether-geo.burst.param1",
+        "snapshotOffsetMs": 0,
+        "replayPolicy": "coexist",
+        "deployable": false,
+        "hitlagAffected": false
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "aether-geo.c1.invincible-stonewall"
+          },
+          "offsetMs": 583,
+          "durationMs": 15000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 1
+          }
+        },
+        {
+          "buff": {
+            "id": "aether-geo.c1.stonewall-poise"
+          },
+          "offsetMs": 583,
+          "durationMs": 15000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 1
+          }
+        }
+      ],
+      "variants": {
+        "c6": {
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "aether-geo.c1.invincible-stonewall"
+              },
+              "offsetMs": 583,
+              "durationMs": 20000,
+              "hitlagAffected": true,
+              "activation": {
+                "constellation": 1
+              }
+            },
+            {
+              "buff": {
+                "id": "aether-geo.c1.stonewall-poise"
+              },
+              "offsetMs": 583,
+              "durationMs": 20000,
+              "hitlagAffected": true,
+              "activation": {
+                "constellation": 1
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "aether-geo.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "aether-geo.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "aether-geo.starfellMeteorite",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 30000
+                }
+              }
+            },
+            {
+              "key": "aether-geo.wakeOfEarthField",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 15000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-starfell-meteorite",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "aether-geo.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "aether-geo.starfellMeteorite",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "clear-starfell-meteorite-on-meltdown",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "aether-geo.skill.meltdown"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "aether-geo.starfellMeteorite",
+                  "operation": "clear"
+                }
+              ]
+            },
+            {
+              "id": "enter-wake-of-earth-field",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "aether-geo.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 3,
+              "updates": [
+                {
+                  "state": "aether-geo.wakeOfEarthField",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "aether-geo.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "aether-geo.plunge.timing",
+      "area": "timing"
+    },
+    {
+      "id": "aether-geo.skill.c2-early-shatter-timing",
+      "area": "timing"
+    }
+  ]
+}

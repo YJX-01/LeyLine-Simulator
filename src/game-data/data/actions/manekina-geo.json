@@ -1,0 +1,431 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "manekina-geo.actions"
+  },
+  "character": {
+    "id": "manekina-geo"
+  },
+  "actions": [
+    {
+      "id": "manekina-geo.normal.1",
+      "skillId": "manekina-geo.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "manekina-geo.normal.param1",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "manekina-geo.normal.2",
+      "skillId": "manekina-geo.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "manekina-geo.normal.param2",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "manekina-geo.normal.3",
+      "skillId": "manekina-geo.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "manekina-geo.normal.param3",
+          "offsetsMs": [
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "manekina-geo.normal.4",
+      "skillId": "manekina-geo.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "manekina-geo.normal.param4",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "manekina-geo.charged",
+      "skillId": "manekina-geo.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "manekina-geo.normal.param5",
+          "offsetsMs": [
+            null
+          ]
+        },
+        {
+          "hitId": "manekina-geo.normal.param6",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "manekina-geo.plunge",
+      "skillId": "manekina-geo.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "manekina-geo.normal.param10",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "manekina-geo.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "manekina-geo.normal.param8",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "manekina-geo.normal.param10",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "manekina-geo.skill",
+      "skillId": "manekina-geo.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "behavior": {
+        "cooldownStartOffsetMs": null,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "manekina-geo.skill.param1",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "geo",
+          "countMin": null,
+          "countMax": null,
+          "spawnOffsetMs": null,
+          "travelMs": null,
+          "sourceKind": "hit"
+        }
+      ]
+    },
+    {
+      "id": "manekina-geo.burst",
+      "skillId": "manekina-geo.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "behavior": {
+        "cooldownStartOffsetMs": null,
+        "energyDrainOffsetMs": null,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "manekina-geo.burst.param1",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "enter": {
+          "hits": [
+            {
+              "hitId": "manekina-geo.burst.param2",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "manekina-geo.passive.zone-exit",
+      "skillId": "manekina-geo.burst",
+      "kind": "other",
+      "variant": "zone-exit",
+      "activation": {
+        "ascension": 1
+      },
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "manekina-geo.passive.zone-exit",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "manekina-geo.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "manekina-geo.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "manekin.infused",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 4000
+                }
+              }
+            },
+            {
+              "key": "manekin.zone",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 8000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-infused",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "manekina-geo.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "manekin.infused",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "leave-infused",
+              "selector": {
+                "kinds": [
+                  "action",
+                  "state-change"
+                ],
+                "actor": "any",
+                "target": "any",
+                "observation": {
+                  "key": "leftField",
+                  "test": "true"
+                }
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "manekin.infused",
+                  "operation": "clear"
+                }
+              ]
+            },
+            {
+              "id": "enter-zone",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "manekina-geo.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 3,
+              "updates": [
+                {
+                  "state": "manekin.zone",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "leave-zone",
+              "selector": {
+                "kinds": [
+                  "action",
+                  "state-change"
+                ],
+                "actor": "any",
+                "target": "any",
+                "observation": {
+                  "key": "leftField",
+                  "test": "true"
+                }
+              },
+              "phase": "after",
+              "priority": 4,
+              "updates": [
+                {
+                  "state": "manekin.zone",
+                  "operation": "clear"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "manekina-geo.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "manekina-geo.normal.timing",
+      "area": "timing"
+    },
+    {
+      "id": "manekina-geo.charged.timing",
+      "area": "timing"
+    },
+    {
+      "id": "manekina-geo.plunge.timing",
+      "area": "timing"
+    },
+    {
+      "id": "manekina-geo.skill.timing",
+      "area": "timing"
+    },
+    {
+      "id": "manekina-geo.burst.timing",
+      "area": "timing"
+    },
+    {
+      "id": "manekina-geo.passive.zone-exit.timing",
+      "area": "timing"
+    }
+  ]
+}

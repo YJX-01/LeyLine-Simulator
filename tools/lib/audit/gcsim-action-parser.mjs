@@ -22,6 +22,7 @@ export const GCSIM_PR_REFS = {
   vodyanitsa: 'origin/pr-3274',
   linnea: 'origin/pr-2596',
   nefer: 'origin/pr-3285',
+  kachina: 'origin/pr-2697',
 };
 
 export const GCSIM_ACTION_TO_CANCEL = {
@@ -96,7 +97,20 @@ export function loadGcsimFilesForCharacter(root, charId, options = {}) {
     } else if (GCSIM_PR_REFS[charId]) {
       const ref = GCSIM_PR_REFS[charId];
       sourcePrefix = `gcsim:${ref}:internal/characters/${key}`;
-      for (const fn of actionFileNames) {
+      let list = actionFileNames;
+      if (includeAuxiliary) {
+        try {
+          const out = execFileSync(
+            'git',
+            ['-C', gcsimRoot, 'ls-tree', '--name-only', ref, `internal/characters/${key}/`],
+            { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
+          );
+          list = out.split(/\r?\n/).map(s => s.split('/').pop()).filter(fn => fn && (fn === 'config.yml' || (fn.endsWith('.go') && !fn.endsWith('_test.go'))));
+        } catch {
+          list = actionFileNames;
+        }
+      }
+      for (const fn of list) {
         try {
           const txt = execFileSync(
             'git',

@@ -1,0 +1,1359 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "lumine-dendro.actions"
+  },
+  "character": {
+    "id": "lumine-dendro"
+  },
+  "actions": [
+    {
+      "id": "lumine-dendro.normal.1",
+      "skillId": "lumine-dendro.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 533,
+      "cancelAfterMs": 400,
+      "frames": {
+        "fps": 60,
+        "anim": 32,
+        "hit": 16,
+        "canQueueAfter": 16,
+        "cancels": {
+          "aim": 16,
+          "skill": 16,
+          "burst": 16,
+          "dash": 16,
+          "jump": 16,
+          "swap": 16,
+          "normal": 24
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "lumine-dendro.normal.param1",
+          "offsetsMs": [
+            267
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "lumine-dendro.normal.2",
+      "skillId": "lumine-dendro.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 383,
+      "cancelAfterMs": 350,
+      "frames": {
+        "fps": 60,
+        "anim": 23,
+        "hit": 10,
+        "canQueueAfter": 10,
+        "cancels": {
+          "aim": 10,
+          "skill": 10,
+          "burst": 10,
+          "dash": 10,
+          "jump": 10,
+          "swap": 10,
+          "normal": 21
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "lumine-dendro.normal.param2",
+          "offsetsMs": [
+            167
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "lumine-dendro.normal.3",
+      "skillId": "lumine-dendro.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 650,
+      "cancelAfterMs": 450,
+      "frames": {
+        "fps": 60,
+        "anim": 39,
+        "hit": 19,
+        "canQueueAfter": 19,
+        "cancels": {
+          "aim": 19,
+          "skill": 19,
+          "burst": 19,
+          "dash": 19,
+          "jump": 19,
+          "swap": 19,
+          "normal": 27
+        },
+        "hitlag": {
+          "haltFrames": 3.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "lumine-dendro.normal.param3",
+          "offsetsMs": [
+            317
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "lumine-dendro.normal.4",
+      "skillId": "lumine-dendro.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 750,
+      "cancelAfterMs": 633,
+      "frames": {
+        "fps": 60,
+        "anim": 45,
+        "hit": 23,
+        "canQueueAfter": 23,
+        "cancels": {
+          "aim": 23,
+          "skill": 23,
+          "burst": 23,
+          "dash": 23,
+          "jump": 23,
+          "swap": 23,
+          "normal": 38
+        },
+        "hitlag": {
+          "haltFrames": 3.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "lumine-dendro.normal.param4",
+          "offsetsMs": [
+            383
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "lumine-dendro.normal.5",
+      "skillId": "lumine-dendro.normal",
+      "kind": "normal",
+      "variant": "a5",
+      "durationMs": 1067,
+      "cancelAfterMs": 233,
+      "frames": {
+        "fps": 60,
+        "anim": 64,
+        "hit": 14,
+        "canQueueAfter": 14,
+        "cancels": {
+          "aim": 14,
+          "skill": 14,
+          "burst": 14,
+          "dash": 14,
+          "jump": 14,
+          "swap": 14
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "lumine-dendro.normal.param5",
+          "offsetsMs": [
+            233
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "lumine-dendro.charged",
+      "skillId": "lumine-dendro.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 967,
+      "cancelAfterMs": 417,
+      "frames": {
+        "fps": 60,
+        "anim": 58,
+        "hit": 25,
+        "lands": [
+          14,
+          25
+        ],
+        "canQueueAfter": 25,
+        "cancels": {
+          "skill": 34,
+          "burst": 35,
+          "dash": 25,
+          "jump": 25,
+          "swap": 25
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "lumine-dendro.normal.param6",
+          "offsetsMs": [
+            233
+          ]
+        },
+        {
+          "hitId": "lumine-dendro.normal.param7",
+          "offsetsMs": [
+            417
+          ]
+        }
+      ],
+      "variants": {
+        "overgrowth": {
+          "hits": [
+            {
+              "hitId": "lumine-dendro.normal.overgrowth-1",
+              "offsetsMs": [
+                233
+              ]
+            },
+            {
+              "hitId": "lumine-dendro.normal.overgrowth-2",
+              "offsetsMs": [
+                417
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 233,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            },
+            {
+              "offsetMs": 417,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            },
+            {
+              "offsetMs": 4417,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            },
+            {
+              "offsetMs": 8417,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ],
+          "summonCadence": {
+            "id": "lumine-dendro.overgrowth-cores",
+            "spawnOffsetMs": 417,
+            "firstTickOffsetMs": 4000,
+            "intervalMs": 4000,
+            "durationMs": 8001,
+            "tickCap": 2,
+            "hitId": "lumine-dendro.normal.overgrowth-core",
+            "replayPolicy": "coexist",
+            "deployable": true,
+            "hitlagAffected": false
+          }
+        }
+      }
+    },
+    {
+      "id": "lumine-dendro.plunge",
+      "skillId": "lumine-dendro.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "lumine-dendro.normal.param11",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "lumine-dendro.normal.param10",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "lumine-dendro.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "lumine-dendro.normal.param11",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lumine-dendro.skill",
+      "skillId": "lumine-dendro.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 617,
+      "cancelAfterMs": 467,
+      "frames": {
+        "fps": 60,
+        "anim": 37,
+        "hit": 28,
+        "canQueueAfter": 28,
+        "cancels": {
+          "dash": 28,
+          "jump": 28,
+          "swap": 35
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 417,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "lumine-dendro.skill.param1",
+          "offsetsMs": [
+            467
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "dendro",
+          "countMin": 2,
+          "countMax": 3,
+          "distribution": [
+            {
+              "count": 2,
+              "probability": 0.5
+            },
+            {
+              "count": 3,
+              "probability": 0.5
+            }
+          ],
+          "spawnOffsetMs": 467,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 300
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 467,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ]
+    },
+    {
+      "id": "lumine-dendro.burst",
+      "skillId": "lumine-dendro.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 967,
+      "cancelAfterMs": 950,
+      "frames": {
+        "fps": 60,
+        "anim": 58,
+        "hit": 91,
+        "canQueueAfter": 57,
+        "cancels": {
+          "swap": 57
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 33,
+        "snapshotOffsetMs": 900,
+        "attackSpeedAffected": false
+      },
+      "hits": [],
+      "applications": [
+        {
+          "offsetMs": 1517,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 3017,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 4517,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 6017,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 7517,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 9017,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 10517,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 12017,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        }
+      ],
+      "summonCadence": {
+        "id": "lumine-dendro.lea-lotus-lamp",
+        "spawnOffsetMs": 900,
+        "firstTickOffsetMs": 617,
+        "intervalMs": 1500,
+        "durationMs": 12000,
+        "tickCap": 8,
+        "hitId": "lumine-dendro.burst.param1",
+        "snapshotOffsetMs": 900,
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "lumine-dendro.a0.lotus-light"
+          },
+          "offsetMs": 900,
+          "durationMs": 12000,
+          "hitlagAffected": false,
+          "clearOnExitField": true,
+          "activation": {
+            "ascension": 1
+          }
+        },
+        {
+          "buff": {
+            "id": "lumine-dendro.c6.withering-aggregation-dendro"
+          },
+          "offsetMs": 900,
+          "durationMs": 12000,
+          "hitlagAffected": false,
+          "clearOnExitField": true,
+          "activation": {
+            "constellation": 6
+          }
+        }
+      ],
+      "variants": {
+        "c2": {
+          "applications": [
+            {
+              "offsetMs": 1517,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 3017,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 4517,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 6017,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 7517,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 9017,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 10517,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 12017,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 13517,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 15017,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            }
+          ],
+          "summonCadence": {
+            "id": "lumine-dendro.lea-lotus-lamp",
+            "spawnOffsetMs": 900,
+            "firstTickOffsetMs": 617,
+            "intervalMs": 1500,
+            "durationMs": 15000,
+            "tickCap": 10,
+            "hitId": "lumine-dendro.burst.param1",
+            "snapshotOffsetMs": 900,
+            "replayPolicy": "replace",
+            "deployable": true,
+            "hitlagAffected": false
+          },
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "lumine-dendro.a0.lotus-light"
+              },
+              "offsetMs": 900,
+              "durationMs": 15000,
+              "hitlagAffected": false,
+              "clearOnExitField": true,
+              "activation": {
+                "ascension": 1
+              }
+            },
+            {
+              "buff": {
+                "id": "lumine-dendro.c6.withering-aggregation-dendro"
+              },
+              "offsetMs": 900,
+              "durationMs": 15000,
+              "hitlagAffected": false,
+              "clearOnExitField": true,
+              "activation": {
+                "constellation": 6
+              }
+            }
+          ]
+        },
+        "hydro": {
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "lumine-dendro.a0.lotus-light"
+              },
+              "offsetMs": 900,
+              "durationMs": 12000,
+              "hitlagAffected": false,
+              "clearOnExitField": true,
+              "activation": {
+                "ascension": 1
+              }
+            },
+            {
+              "buff": {
+                "id": "lumine-dendro.c6.withering-aggregation-dendro"
+              },
+              "offsetMs": 900,
+              "durationMs": 12000,
+              "hitlagAffected": false,
+              "clearOnExitField": true,
+              "activation": {
+                "constellation": 6
+              }
+            },
+            {
+              "buff": {
+                "id": "lumine-dendro.c6.withering-aggregation-hydro"
+              },
+              "offsetMs": 900,
+              "durationMs": 12000,
+              "hitlagAffected": false,
+              "clearOnExitField": true,
+              "activation": {
+                "constellation": 6
+              }
+            }
+          ]
+        },
+        "c2-hydro": {
+          "applications": [
+            {
+              "offsetMs": 1517,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 3017,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 4517,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 6017,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 7517,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 9017,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 10517,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 12017,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 13517,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 15017,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            }
+          ],
+          "summonCadence": {
+            "id": "lumine-dendro.lea-lotus-lamp",
+            "spawnOffsetMs": 900,
+            "firstTickOffsetMs": 617,
+            "intervalMs": 1500,
+            "durationMs": 15000,
+            "tickCap": 10,
+            "hitId": "lumine-dendro.burst.param1",
+            "snapshotOffsetMs": 900,
+            "replayPolicy": "replace",
+            "deployable": true,
+            "hitlagAffected": false
+          },
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "lumine-dendro.a0.lotus-light"
+              },
+              "offsetMs": 900,
+              "durationMs": 15000,
+              "hitlagAffected": false,
+              "clearOnExitField": true,
+              "activation": {
+                "ascension": 1
+              }
+            },
+            {
+              "buff": {
+                "id": "lumine-dendro.c6.withering-aggregation-dendro"
+              },
+              "offsetMs": 900,
+              "durationMs": 15000,
+              "hitlagAffected": false,
+              "clearOnExitField": true,
+              "activation": {
+                "constellation": 6
+              }
+            },
+            {
+              "buff": {
+                "id": "lumine-dendro.c6.withering-aggregation-hydro"
+              },
+              "offsetMs": 900,
+              "durationMs": 15000,
+              "hitlagAffected": false,
+              "clearOnExitField": true,
+              "activation": {
+                "constellation": 6
+              }
+            }
+          ]
+        },
+        "electro": {
+          "applications": [
+            {
+              "offsetMs": 1517,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 2417,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 3317,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 4217,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 5117,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 6017,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 6917,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 7817,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 8717,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 9617,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 10517,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 11417,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 12317,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            }
+          ],
+          "summonCadence": {
+            "id": "lumine-dendro.lea-lotus-lamp",
+            "spawnOffsetMs": 900,
+            "firstTickOffsetMs": 617,
+            "intervalMs": 900,
+            "durationMs": 12000,
+            "tickCap": 13,
+            "hitId": "lumine-dendro.burst.param1",
+            "snapshotOffsetMs": 900,
+            "replayPolicy": "replace",
+            "deployable": true,
+            "hitlagAffected": false
+          },
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "lumine-dendro.a0.lotus-light"
+              },
+              "offsetMs": 900,
+              "durationMs": 12000,
+              "hitlagAffected": false,
+              "clearOnExitField": true,
+              "activation": {
+                "ascension": 1
+              }
+            },
+            {
+              "buff": {
+                "id": "lumine-dendro.c6.withering-aggregation-dendro"
+              },
+              "offsetMs": 900,
+              "durationMs": 12000,
+              "hitlagAffected": false,
+              "clearOnExitField": true,
+              "activation": {
+                "constellation": 6
+              }
+            },
+            {
+              "buff": {
+                "id": "lumine-dendro.c6.withering-aggregation-electro"
+              },
+              "offsetMs": 900,
+              "durationMs": 12000,
+              "hitlagAffected": false,
+              "clearOnExitField": true,
+              "activation": {
+                "constellation": 6
+              }
+            }
+          ]
+        },
+        "c2-electro": {
+          "applications": [
+            {
+              "offsetMs": 1517,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 2417,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 3317,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 4217,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 5117,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 6017,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 6917,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 7817,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 8717,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 9617,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 10517,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 11417,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 12317,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 13217,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 14117,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 15017,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            }
+          ],
+          "summonCadence": {
+            "id": "lumine-dendro.lea-lotus-lamp",
+            "spawnOffsetMs": 900,
+            "firstTickOffsetMs": 617,
+            "intervalMs": 900,
+            "durationMs": 15000,
+            "tickCap": 16,
+            "hitId": "lumine-dendro.burst.param1",
+            "snapshotOffsetMs": 900,
+            "replayPolicy": "replace",
+            "deployable": true,
+            "hitlagAffected": false
+          },
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "lumine-dendro.a0.lotus-light"
+              },
+              "offsetMs": 900,
+              "durationMs": 15000,
+              "hitlagAffected": false,
+              "clearOnExitField": true,
+              "activation": {
+                "ascension": 1
+              }
+            },
+            {
+              "buff": {
+                "id": "lumine-dendro.c6.withering-aggregation-dendro"
+              },
+              "offsetMs": 900,
+              "durationMs": 15000,
+              "hitlagAffected": false,
+              "clearOnExitField": true,
+              "activation": {
+                "constellation": 6
+              }
+            },
+            {
+              "buff": {
+                "id": "lumine-dendro.c6.withering-aggregation-electro"
+              },
+              "offsetMs": 900,
+              "durationMs": 15000,
+              "hitlagAffected": false,
+              "clearOnExitField": true,
+              "activation": {
+                "constellation": 6
+              }
+            }
+          ]
+        },
+        "pyro": {
+          "applications": [
+            {
+              "offsetMs": 1900,
+              "element": "dendro",
+              "units": 2,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ],
+          "summonCadence": {
+            "id": "lumine-dendro.lea-lotus-explosion",
+            "spawnOffsetMs": 900,
+            "firstTickOffsetMs": 1000,
+            "durationMs": 1001,
+            "tickCap": 1,
+            "hitId": "lumine-dendro.burst.param2",
+            "snapshotOffsetMs": 900,
+            "replayPolicy": "replace",
+            "deployable": true,
+            "hitlagAffected": false
+          },
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "lumine-dendro.a0.lotus-light"
+              },
+              "offsetMs": 900,
+              "durationMs": 1000,
+              "hitlagAffected": false,
+              "clearOnExitField": true,
+              "activation": {
+                "ascension": 1
+              }
+            },
+            {
+              "buff": {
+                "id": "lumine-dendro.c6.withering-aggregation-dendro"
+              },
+              "offsetMs": 900,
+              "durationMs": 1000,
+              "hitlagAffected": false,
+              "clearOnExitField": true,
+              "activation": {
+                "constellation": 6
+              }
+            },
+            {
+              "buff": {
+                "id": "lumine-dendro.c6.withering-aggregation-pyro"
+              },
+              "offsetMs": 900,
+              "durationMs": 1000,
+              "hitlagAffected": false,
+              "clearOnExitField": true,
+              "activation": {
+                "constellation": 6
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "lumine-dendro.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "lumine-dendro.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "lumine-dendro.leaLotusLamp",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 12000
+                }
+              }
+            },
+            {
+              "key": "lumine-dendro.lotusLightStacks",
+              "type": {
+                "kind": "quantity",
+                "unit": "count"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "quantity",
+                "unit": "count",
+                "value": 0
+              },
+              "capacity": 10,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 12000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-lea-lotus-lamp",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "lumine-dendro.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "lumine-dendro.leaLotusLamp",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "lumine-dendro.lotusLightStacks",
+                  "operation": "clear"
+                }
+              ]
+            },
+            {
+              "id": "clear-lea-lotus-on-pyro-explosion",
+              "selector": {
+                "kinds": [
+                  "hit"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "hitIds": [
+                  "lumine-dendro.burst.param2"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "lumine-dendro.leaLotusLamp",
+                  "operation": "clear"
+                },
+                {
+                  "state": "lumine-dendro.lotusLightStacks",
+                  "operation": "clear"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "lumine-dendro.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "lumine-dendro.plunge.timing",
+      "area": "timing"
+    },
+    {
+      "id": "lumine-dendro.burst.transfiguration-trigger-timing",
+      "area": "timing"
+    }
+  ]
+}

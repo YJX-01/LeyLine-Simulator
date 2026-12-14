@@ -1,0 +1,971 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "kujousara.actions"
+  },
+  "character": {
+    "id": "kujousara"
+  },
+  "actions": [
+    {
+      "id": "kujousara.normal.1",
+      "skillId": "kujousara.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 417,
+      "cancelAfterMs": 233,
+      "frames": {
+        "fps": 60,
+        "anim": 25,
+        "hit": 14,
+        "canQueueAfter": 14,
+        "cancels": {
+          "aim": 14,
+          "skill": 14,
+          "burst": 14,
+          "dash": 14,
+          "jump": 14,
+          "swap": 14
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "kujousara.normal.param1",
+          "offsetsMs": [
+            233
+          ]
+        }
+      ],
+      "applications": []
+    },
+    {
+      "id": "kujousara.normal.2",
+      "skillId": "kujousara.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 467,
+      "cancelAfterMs": 217,
+      "frames": {
+        "fps": 60,
+        "anim": 28,
+        "hit": 13,
+        "canQueueAfter": 13,
+        "cancels": {
+          "aim": 13,
+          "skill": 13,
+          "burst": 13,
+          "dash": 13,
+          "jump": 13,
+          "swap": 13
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "kujousara.normal.param2",
+          "offsetsMs": [
+            217
+          ]
+        }
+      ],
+      "applications": []
+    },
+    {
+      "id": "kujousara.normal.3",
+      "skillId": "kujousara.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 617,
+      "cancelAfterMs": 317,
+      "frames": {
+        "fps": 60,
+        "anim": 37,
+        "hit": 19,
+        "canQueueAfter": 19,
+        "cancels": {
+          "aim": 19,
+          "skill": 19,
+          "burst": 19,
+          "dash": 19,
+          "jump": 19,
+          "swap": 19
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "kujousara.normal.param3",
+          "offsetsMs": [
+            317
+          ]
+        }
+      ],
+      "applications": []
+    },
+    {
+      "id": "kujousara.normal.4",
+      "skillId": "kujousara.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 633,
+      "cancelAfterMs": 317,
+      "frames": {
+        "fps": 60,
+        "anim": 38,
+        "hit": 19,
+        "canQueueAfter": 19,
+        "cancels": {
+          "aim": 19,
+          "skill": 19,
+          "burst": 19,
+          "dash": 19,
+          "jump": 19,
+          "swap": 19
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "kujousara.normal.param4",
+          "offsetsMs": [
+            317
+          ]
+        }
+      ],
+      "applications": []
+    },
+    {
+      "id": "kujousara.normal.5",
+      "skillId": "kujousara.normal",
+      "kind": "normal",
+      "variant": "a5",
+      "durationMs": 750,
+      "cancelAfterMs": 533,
+      "frames": {
+        "fps": 60,
+        "anim": 45,
+        "hit": 32,
+        "canQueueAfter": 32,
+        "cancels": {
+          "aim": 32,
+          "skill": 32,
+          "burst": 32,
+          "dash": 32,
+          "jump": 32,
+          "swap": 32
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "kujousara.normal.param5",
+          "offsetsMs": [
+            533
+          ]
+        }
+      ],
+      "applications": []
+    },
+    {
+      "id": "kujousara.aim",
+      "skillId": "kujousara.normal",
+      "kind": "aim",
+      "variant": "aim",
+      "durationMs": 1600,
+      "cancelAfterMs": 1433,
+      "frames": {
+        "fps": 60,
+        "anim": 96,
+        "hit": 86,
+        "canQueueAfter": 86,
+        "cancels": {
+          "dash": 86,
+          "jump": 86
+        }
+      },
+      "hits": [
+        {
+          "hitId": "kujousara.normal.param7",
+          "offsetsMs": [
+            1433
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": null,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1433,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "variants": {
+        "unaimed": {
+          "durationMs": 417,
+          "cancelAfterMs": 250,
+          "frames": {
+            "fps": 60,
+            "anim": 25,
+            "hit": 15,
+            "canQueueAfter": 15,
+            "cancels": {
+              "dash": 15,
+              "jump": 15
+            }
+          },
+          "hits": [
+            {
+              "hitId": "kujousara.normal.param6",
+              "offsetsMs": [
+                250
+              ],
+              "hitlag": {
+                "haltFrames": 7.2,
+                "factor": null,
+                "canBeDefenseHalted": false,
+                "deployable": true
+              }
+            }
+          ],
+          "applications": []
+        }
+      }
+    },
+    {
+      "id": "kujousara.aim.crowfeather",
+      "skillId": "kujousara.normal",
+      "kind": "aim",
+      "variant": "crowfeather",
+      "activation": {
+        "ascension": 1
+      },
+      "durationMs": 1000,
+      "cancelAfterMs": 833,
+      "frames": {
+        "fps": 60,
+        "anim": 60,
+        "hit": 50,
+        "canQueueAfter": 50,
+        "cancels": {
+          "dash": 50,
+          "jump": 50
+        }
+      },
+      "behavior": {
+        "summonSpawnOffsetMs": 833
+      },
+      "hits": [
+        {
+          "hitId": "kujousara.normal.param7",
+          "offsetsMs": [
+            833
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": null,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "electro",
+          "countMin": 3,
+          "countMax": 3,
+          "spawnOffsetMs": 2333,
+          "travelMs": 1667,
+          "sourceKind": "tick",
+          "icdMs": 100,
+          "summonId": "kujousara.crowfeather-ambush"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 833,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        },
+        {
+          "offsetMs": 2333,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "kujousara.crowfeather-ambush",
+        "spawnOffsetMs": 833,
+        "firstTickOffsetMs": 1500,
+        "durationMs": 1501,
+        "tickCap": 1,
+        "hitId": "kujousara.skill.param1",
+        "replayPolicy": "coexist",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "kujousara.t1.tengu-attack"
+          },
+          "offsetMs": 2333,
+          "durationMs": 6000,
+          "hitlagAffected": true
+        },
+        {
+          "buff": {
+            "id": "kujousara.c6.tengu-electro-crit"
+          },
+          "offsetMs": 2333,
+          "durationMs": 6000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "kujousara.plunge",
+      "skillId": "kujousara.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "kujousara.normal.param10",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "durationMs": null,
+          "cancelAfterMs": null,
+          "hits": [
+            {
+              "hitId": "kujousara.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "durationMs": null,
+          "cancelAfterMs": null,
+          "hits": [
+            {
+              "hitId": "kujousara.normal.param8",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "kujousara.normal.param10",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kujousara.skill",
+      "skillId": "kujousara.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 867,
+      "cancelAfterMs": 483,
+      "frames": {
+        "fps": 60,
+        "anim": 52,
+        "canQueueAfter": 29,
+        "cancels": {
+          "normal": 29,
+          "aim": 30,
+          "burst": 32,
+          "jump": 51,
+          "swap": 50
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 117,
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "kujousara.a1.crowfeather-aim"
+          },
+          "offsetMs": 0,
+          "durationMs": 18000,
+          "hitlagAffected": false,
+          "activation": {
+            "ascension": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "kujousara.skill.c2",
+      "skillId": "kujousara.skill",
+      "kind": "skill",
+      "variant": "c2",
+      "activation": {
+        "constellation": 2
+      },
+      "durationMs": 867,
+      "cancelAfterMs": 483,
+      "frames": {
+        "fps": 60,
+        "anim": 52,
+        "canQueueAfter": 29,
+        "cancels": {
+          "normal": 29,
+          "aim": 30,
+          "burst": 32,
+          "jump": 51,
+          "swap": 50
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 117,
+        "snapshotOffsetMs": 833,
+        "attackSpeedAffected": false,
+        "summonSpawnOffsetMs": 0
+      },
+      "hits": [],
+      "applications": [
+        {
+          "offsetMs": 1717,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "kujousara.c2-crowfeather",
+        "spawnOffsetMs": 0,
+        "firstTickOffsetMs": 1717,
+        "durationMs": 1718,
+        "tickCap": 1,
+        "hitId": "kujousara.c2.weaker-crowfeather",
+        "snapshotOffsetMs": 833,
+        "replayPolicy": "coexist",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "kujousara.a1.crowfeather-aim"
+          },
+          "offsetMs": 0,
+          "durationMs": 18000,
+          "hitlagAffected": false,
+          "activation": {
+            "ascension": 1
+          }
+        },
+        {
+          "buff": {
+            "id": "kujousara.t1.tengu-attack"
+          },
+          "offsetMs": 1733,
+          "durationMs": 6000,
+          "hitlagAffected": true
+        },
+        {
+          "buff": {
+            "id": "kujousara.c6.tengu-electro-crit"
+          },
+          "offsetMs": 1733,
+          "durationMs": 6000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "kujousara.burst",
+      "skillId": "kujousara.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 1333,
+      "cancelAfterMs": 933,
+      "frames": {
+        "fps": 60,
+        "anim": 80,
+        "hit": 51,
+        "canQueueAfter": 56,
+        "cancels": {
+          "normal": 78,
+          "skill": 57,
+          "dash": 58,
+          "jump": 58,
+          "swap": 56
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 783,
+        "energyDrainOffsetMs": 833,
+        "snapshotOffsetMs": 783,
+        "attackSpeedAffected": false,
+        "summonSpawnOffsetMs": 783
+      },
+      "hits": [
+        {
+          "hitId": "kujousara.burst.param1",
+          "offsetsMs": [
+            850
+          ],
+          "snapshotOffsetMs": 783
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 850,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadences": [
+        {
+          "id": "kujousara.stormcluster-1",
+          "spawnOffsetMs": 783,
+          "firstTickOffsetMs": 883,
+          "intervalMs": 300,
+          "durationMs": 2384,
+          "tickCap": 6,
+          "hitId": "kujousara.burst.param2",
+          "snapshotOffsetMs": 783,
+          "replayPolicy": "coexist",
+          "deployable": true,
+          "hitlagAffected": false
+        },
+        {
+          "id": "kujousara.stormcluster-2",
+          "spawnOffsetMs": 783,
+          "firstTickOffsetMs": 883,
+          "intervalMs": 300,
+          "durationMs": 2384,
+          "tickCap": 6,
+          "hitId": "kujousara.burst.param2",
+          "snapshotOffsetMs": 783,
+          "replayPolicy": "coexist",
+          "deployable": true,
+          "hitlagAffected": false
+        },
+        {
+          "id": "kujousara.stormcluster-3",
+          "spawnOffsetMs": 783,
+          "firstTickOffsetMs": 883,
+          "intervalMs": 300,
+          "durationMs": 2384,
+          "tickCap": 6,
+          "hitId": "kujousara.burst.param2",
+          "snapshotOffsetMs": 783,
+          "replayPolicy": "coexist",
+          "deployable": true,
+          "hitlagAffected": false
+        },
+        {
+          "id": "kujousara.stormcluster-4",
+          "spawnOffsetMs": 783,
+          "firstTickOffsetMs": 883,
+          "intervalMs": 300,
+          "durationMs": 2384,
+          "tickCap": 6,
+          "hitId": "kujousara.burst.param2",
+          "snapshotOffsetMs": 783,
+          "replayPolicy": "coexist",
+          "deployable": true,
+          "hitlagAffected": false
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "kujousara.t1.tengu-attack"
+          },
+          "offsetMs": 867,
+          "durationMs": 6000,
+          "hitlagAffected": true
+        },
+        {
+          "buff": {
+            "id": "kujousara.c6.tengu-electro-crit"
+          },
+          "offsetMs": 867,
+          "durationMs": 6000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "kujousara.burst.c4",
+      "skillId": "kujousara.burst",
+      "kind": "burst",
+      "variant": "c4",
+      "activation": {
+        "constellation": 4
+      },
+      "durationMs": 1333,
+      "cancelAfterMs": 933,
+      "frames": {
+        "fps": 60,
+        "anim": 80,
+        "hit": 51,
+        "canQueueAfter": 56,
+        "cancels": {
+          "normal": 78,
+          "skill": 57,
+          "dash": 58,
+          "jump": 58,
+          "swap": 56
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 783,
+        "energyDrainOffsetMs": 833,
+        "snapshotOffsetMs": 783,
+        "attackSpeedAffected": false,
+        "summonSpawnOffsetMs": 783
+      },
+      "hits": [
+        {
+          "hitId": "kujousara.burst.param1",
+          "offsetsMs": [
+            850
+          ],
+          "snapshotOffsetMs": 783
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 850,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadences": [
+        {
+          "id": "kujousara.stormcluster-1",
+          "spawnOffsetMs": 783,
+          "firstTickOffsetMs": 883,
+          "intervalMs": 300,
+          "durationMs": 2384,
+          "tickCap": 6,
+          "hitId": "kujousara.burst.param2",
+          "snapshotOffsetMs": 783,
+          "replayPolicy": "coexist",
+          "deployable": true,
+          "hitlagAffected": false
+        },
+        {
+          "id": "kujousara.stormcluster-2",
+          "spawnOffsetMs": 783,
+          "firstTickOffsetMs": 883,
+          "intervalMs": 300,
+          "durationMs": 2384,
+          "tickCap": 6,
+          "hitId": "kujousara.burst.param2",
+          "snapshotOffsetMs": 783,
+          "replayPolicy": "coexist",
+          "deployable": true,
+          "hitlagAffected": false
+        },
+        {
+          "id": "kujousara.stormcluster-3",
+          "spawnOffsetMs": 783,
+          "firstTickOffsetMs": 883,
+          "intervalMs": 300,
+          "durationMs": 2384,
+          "tickCap": 6,
+          "hitId": "kujousara.burst.param2",
+          "snapshotOffsetMs": 783,
+          "replayPolicy": "coexist",
+          "deployable": true,
+          "hitlagAffected": false
+        },
+        {
+          "id": "kujousara.stormcluster-4",
+          "spawnOffsetMs": 783,
+          "firstTickOffsetMs": 883,
+          "intervalMs": 300,
+          "durationMs": 2384,
+          "tickCap": 6,
+          "hitId": "kujousara.burst.param2",
+          "snapshotOffsetMs": 783,
+          "replayPolicy": "coexist",
+          "deployable": true,
+          "hitlagAffected": false
+        },
+        {
+          "id": "kujousara.stormcluster-5",
+          "spawnOffsetMs": 783,
+          "firstTickOffsetMs": 883,
+          "intervalMs": 300,
+          "durationMs": 2384,
+          "tickCap": 6,
+          "hitId": "kujousara.burst.param2",
+          "snapshotOffsetMs": 783,
+          "replayPolicy": "coexist",
+          "deployable": true,
+          "hitlagAffected": false
+        },
+        {
+          "id": "kujousara.stormcluster-6",
+          "spawnOffsetMs": 783,
+          "firstTickOffsetMs": 883,
+          "intervalMs": 300,
+          "durationMs": 2384,
+          "tickCap": 6,
+          "hitId": "kujousara.burst.param2",
+          "snapshotOffsetMs": 783,
+          "replayPolicy": "coexist",
+          "deployable": true,
+          "hitlagAffected": false
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "kujousara.t1.tengu-attack"
+          },
+          "offsetMs": 867,
+          "durationMs": 6000,
+          "hitlagAffected": true
+        },
+        {
+          "buff": {
+            "id": "kujousara.c6.tengu-electro-crit"
+          },
+          "offsetMs": 867,
+          "durationMs": 6000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 6
+          }
+        }
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "kujousara.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "kujousara.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "kujousara.crowfeatherCover",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 18000
+                }
+              }
+            },
+            {
+              "key": "kujousara.tenguJuurai",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 6000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-crowfeatherCover",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "kujousara.skill",
+                  "kujousara.skill.c2"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "kujousara.crowfeatherCover",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "consume-crowfeatherCover-enter-tenguJuurai",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "kujousara.aim.crowfeather"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "kujousara.crowfeatherCover",
+                  "operation": "clear"
+                },
+                {
+                  "state": "kujousara.tenguJuurai",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-tenguJuurai-from-c2-or-burst",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "kujousara.skill.c2",
+                  "kujousara.burst",
+                  "kujousara.burst.c4"
+                ]
+              },
+              "phase": "after",
+              "priority": 3,
+              "updates": [
+                {
+                  "state": "kujousara.tenguJuurai",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "kujousara.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "kujousara.plunge.unmeasured",
+      "area": "timing"
+    }
+  ]
+}

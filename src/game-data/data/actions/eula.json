@@ -1,0 +1,995 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "eula.actions"
+  },
+  "character": {
+    "id": "eula"
+  },
+  "actions": [
+    {
+      "id": "eula.normal.1",
+      "skillId": "eula.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 567,
+      "cancelAfterMs": 500,
+      "frames": {
+        "fps": 60,
+        "anim": 34,
+        "hit": 30,
+        "canQueueAfter": 30,
+        "cancels": {
+          "aim": 30,
+          "skill": 30,
+          "burst": 30,
+          "dash": 30,
+          "jump": 30,
+          "swap": 30
+        },
+        "hitlag": {
+          "haltFrames": 5.4,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "eula.normal.param1",
+          "offsetsMs": [
+            500
+          ],
+          "hitlag": {
+            "haltFrames": 5.4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "eula.normal.2",
+      "skillId": "eula.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 600,
+      "cancelAfterMs": 317,
+      "frames": {
+        "fps": 60,
+        "anim": 36,
+        "hit": 19,
+        "canQueueAfter": 19,
+        "cancels": {
+          "aim": 19,
+          "skill": 19,
+          "burst": 19,
+          "dash": 19,
+          "jump": 19,
+          "swap": 19
+        },
+        "hitlag": {
+          "haltFrames": 7.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "eula.normal.param2",
+          "offsetsMs": [
+            317
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "eula.normal.3",
+      "skillId": "eula.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 933,
+      "cancelAfterMs": 700,
+      "frames": {
+        "fps": 60,
+        "anim": 56,
+        "hit": 42,
+        "lands": [
+          25,
+          42
+        ],
+        "canQueueAfter": 42,
+        "cancels": {
+          "aim": 42,
+          "skill": 42,
+          "burst": 42,
+          "dash": 42,
+          "jump": 42,
+          "swap": 42
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "eula.normal.param3",
+          "offsetsMs": [
+            417,
+            700
+          ],
+          "hitlag": {
+            "haltFrames": 5.4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "eula.normal.4",
+      "skillId": "eula.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 733,
+      "cancelAfterMs": 283,
+      "frames": {
+        "fps": 60,
+        "anim": 44,
+        "hit": 17,
+        "canQueueAfter": 17,
+        "cancels": {
+          "aim": 17,
+          "skill": 17,
+          "burst": 17,
+          "dash": 17,
+          "jump": 17,
+          "swap": 17
+        },
+        "hitlag": {
+          "haltFrames": 5.4,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "eula.normal.param4",
+          "offsetsMs": [
+            283
+          ],
+          "hitlag": {
+            "haltFrames": 5.4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "eula.normal.5",
+      "skillId": "eula.normal",
+      "kind": "normal",
+      "variant": "a5",
+      "durationMs": 1750,
+      "cancelAfterMs": 933,
+      "frames": {
+        "fps": 60,
+        "anim": 105,
+        "hit": 56,
+        "lands": [
+          29,
+          56
+        ],
+        "canQueueAfter": 56,
+        "cancels": {
+          "aim": 56,
+          "skill": 56,
+          "burst": 56,
+          "dash": 56,
+          "jump": 56,
+          "swap": 56
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "eula.normal.param5",
+          "offsetsMs": [
+            483,
+            933
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "eula.charged",
+      "skillId": "eula.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "eula.normal.param6",
+          "offsetsMs": [
+            null
+          ]
+        },
+        {
+          "hitId": "eula.normal.param7",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eula.plunge",
+      "skillId": "eula.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": 1400,
+      "cancelAfterMs": 1067,
+      "frames": {
+        "fps": 60,
+        "anim": 84,
+        "hit": 41,
+        "canQueueAfter": 41,
+        "cancels": {
+          "normal": 53,
+          "skill": 54,
+          "burst": 52,
+          "dash": 41,
+          "walk": 82,
+          "swap": 64
+        }
+      },
+      "hits": [
+        {
+          "hitId": "eula.normal.param12",
+          "offsetsMs": [
+            683
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "durationMs": 1333,
+          "cancelAfterMs": 1033,
+          "frames": {
+            "fps": 60,
+            "anim": 80,
+            "hit": 37,
+            "canQueueAfter": 37,
+            "cancels": {
+              "normal": 50,
+              "skill": 51,
+              "burst": 50,
+              "dash": 37,
+              "walk": 79,
+              "swap": 62
+            }
+          },
+          "hits": [
+            {
+              "hitId": "eula.normal.param11",
+              "offsetsMs": [
+                617
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "frames": {
+            "fps": 60,
+            "anim": 84,
+            "hit": 41,
+            "lands": [
+              31,
+              41
+            ],
+            "canQueueAfter": 41,
+            "cancels": {
+              "normal": 53,
+              "skill": 54,
+              "burst": 52,
+              "dash": 41,
+              "walk": 82,
+              "swap": 64
+            }
+          },
+          "hits": [
+            {
+              "hitId": "eula.normal.param10",
+              "offsetsMs": [
+                517
+              ]
+            },
+            {
+              "hitId": "eula.normal.param12",
+              "offsetsMs": [
+                683
+              ]
+            }
+          ]
+        },
+        "low-plunge-collision": {
+          "durationMs": 1333,
+          "cancelAfterMs": 1033,
+          "frames": {
+            "fps": 60,
+            "anim": 80,
+            "hit": 37,
+            "lands": [
+              31,
+              37
+            ],
+            "canQueueAfter": 37,
+            "cancels": {
+              "normal": 50,
+              "skill": 51,
+              "burst": 50,
+              "dash": 37,
+              "walk": 79,
+              "swap": 62
+            }
+          },
+          "hits": [
+            {
+              "hitId": "eula.normal.param10",
+              "offsetsMs": [
+                517
+              ]
+            },
+            {
+              "hitId": "eula.normal.param11",
+              "offsetsMs": [
+                617
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "eula.skill",
+      "skillId": "eula.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 800,
+      "cancelAfterMs": 483,
+      "frames": {
+        "fps": 60,
+        "anim": 48,
+        "hit": 20,
+        "canQueueAfter": 29,
+        "cancels": {
+          "normal": 31,
+          "burst": 31,
+          "dash": 29,
+          "jump": 30,
+          "swap": 29
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 267,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "eula.skill.param1",
+          "offsetsMs": [
+            333
+          ],
+          "hitlag": {
+            "haltFrames": 5.4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "cryo",
+          "countMin": 1,
+          "countMax": 2,
+          "distribution": [
+            {
+              "count": 1,
+              "probability": 0.5
+            },
+            {
+              "count": 2,
+              "probability": 0.5
+            }
+          ],
+          "spawnOffsetMs": 333,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 300
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 333,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ]
+    },
+    {
+      "id": "eula.skill.hold",
+      "skillId": "eula.skill",
+      "kind": "skill",
+      "variant": "hold",
+      "durationMs": 1667,
+      "cancelAfterMs": 1250,
+      "frames": {
+        "fps": 60,
+        "anim": 100,
+        "hit": 49,
+        "canQueueAfter": 75,
+        "cancels": {
+          "normal": 77,
+          "burst": 77,
+          "dash": 75,
+          "jump": 75,
+          "walk": 75
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 767,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "eula.skill.param2",
+          "offsetsMs": [
+            817
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        },
+        {
+          "hitId": "eula.skill.param3",
+          "offsetsMs": [
+            1317,
+            1533
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "cryo",
+          "countMin": 2,
+          "countMax": 3,
+          "distribution": [
+            {
+              "count": 2,
+              "probability": 0.5
+            },
+            {
+              "count": 3,
+              "probability": 0.5
+            }
+          ],
+          "spawnOffsetMs": 817,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 500
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 817,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        },
+        {
+          "offsetMs": 1317,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 1533,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        }
+      ],
+      "summonCadence": {
+        "id": "eula.shattered-lightfall",
+        "spawnOffsetMs": 817,
+        "firstTickOffsetMs": 983,
+        "durationMs": 984,
+        "tickCap": 1,
+        "hitId": "eula.a0.shattered-lightfall",
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "eula.t1.grimheart-shred"
+          },
+          "offsetMs": 1317,
+          "durationMs": 7000,
+          "hitlagAffected": true
+        },
+        {
+          "buff": {
+            "id": "eula.c1.grimheart-physical"
+          },
+          "offsetMs": 817,
+          "durationMs": 18000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 1
+          }
+        }
+      ],
+      "variants": {
+        "0-stack": {
+          "hits": [
+            {
+              "hitId": "eula.skill.param2",
+              "offsetsMs": [
+                817
+              ],
+              "hitlag": {
+                "haltFrames": 7.2,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 817,
+              "element": "cryo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ],
+          "summonCadence": null,
+          "spawnsBuffs": []
+        },
+        "1-stack": {
+          "hits": [
+            {
+              "hitId": "eula.skill.param2",
+              "offsetsMs": [
+                817
+              ],
+              "hitlag": {
+                "haltFrames": 7.2,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            },
+            {
+              "hitId": "eula.skill.param3",
+              "offsetsMs": [
+                1317
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 817,
+              "element": "cryo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            },
+            {
+              "offsetMs": 1317,
+              "element": "cryo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-art"
+            }
+          ],
+          "summonCadence": null,
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "eula.t1.grimheart-shred"
+              },
+              "offsetMs": 1317,
+              "durationMs": 7000,
+              "hitlagAffected": true
+            },
+            {
+              "buff": {
+                "id": "eula.c1.grimheart-physical"
+              },
+              "offsetMs": 817,
+              "durationMs": 12000,
+              "hitlagAffected": true,
+              "activation": {
+                "constellation": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "eula.burst",
+      "skillId": "eula.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 2050,
+      "cancelAfterMs": 2000,
+      "frames": {
+        "fps": 60,
+        "anim": 123,
+        "hit": 100,
+        "canQueueAfter": 117,
+        "cancels": {
+          "normal": 120,
+          "dash": 122,
+          "jump": 121,
+          "walk": 117,
+          "swap": 120
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 1617,
+        "energyDrainOffsetMs": 1783,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "eula.burst.param1",
+          "offsetsMs": [
+            1667
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1667,
+          "element": "cryo",
+          "units": 2,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "eula.lightfall-sword",
+        "spawnOffsetMs": 1950,
+        "firstTickOffsetMs": 8050,
+        "durationMs": 8051,
+        "tickCap": 1,
+        "hitId": "eula.burst.param2",
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      }
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "eula.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "eula.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "eula.grimheartStacks",
+              "type": {
+                "kind": "quantity",
+                "unit": "count"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "quantity",
+                "unit": "count",
+                "value": 0
+              },
+              "capacity": 2,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 18000
+                }
+              }
+            },
+            {
+              "key": "eula.grimheartShredApplied",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 7000
+                }
+              }
+            },
+            {
+              "key": "eula.grimheartSpentWindow",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 18000
+                }
+              }
+            },
+            {
+              "key": "eula.lightfallSword",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 8050
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "gain-grimheart-tap",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "eula.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "eula.grimheartStacks",
+                  "operation": "add",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "quantity",
+                      "unit": "count",
+                      "value": 1
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "gain-grimheart-a4",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "eula.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "activation": {
+                "ascension": 4
+              },
+              "updates": [
+                {
+                  "state": "eula.grimheartStacks",
+                  "operation": "add",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "quantity",
+                      "unit": "count",
+                      "value": 1
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "consume-grimheart-hold",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "eula.skill.hold"
+                ]
+              },
+              "phase": "after",
+              "priority": 3,
+              "updates": [
+                {
+                  "state": "eula.grimheartStacks",
+                  "operation": "clear"
+                },
+                {
+                  "state": "eula.grimheartShredApplied",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "eula.grimheartSpentWindow",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-lightfall",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "eula.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 4,
+              "updates": [
+                {
+                  "state": "eula.lightfallSword",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "leave-trigger-lightfall",
+              "selector": {
+                "kinds": [
+                  "action",
+                  "state-change"
+                ],
+                "actor": "any",
+                "target": "any",
+                "observation": {
+                  "key": "leftField",
+                  "test": "true"
+                }
+              },
+              "phase": "after",
+              "priority": 5,
+              "updates": [
+                {
+                  "state": "eula.lightfallSword",
+                  "operation": "clear"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "eula.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "eula.charged.timing",
+      "area": "timing"
+    }
+  ]
+}

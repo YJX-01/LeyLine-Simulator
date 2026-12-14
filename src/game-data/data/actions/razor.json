@@ -1,0 +1,1156 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "razor.actions"
+  },
+  "character": {
+    "id": "razor"
+  },
+  "actions": [
+    {
+      "id": "razor.normal.1",
+      "skillId": "razor.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 750,
+      "cancelAfterMs": 417,
+      "frames": {
+        "fps": 60,
+        "anim": 45,
+        "hit": 25,
+        "canQueueAfter": 25,
+        "cancels": {
+          "aim": 25,
+          "skill": 25,
+          "burst": 25,
+          "dash": 25,
+          "jump": 25,
+          "swap": 25
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "razor.normal.param1",
+          "offsetsMs": [
+            417
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "wolf-within": {
+          "behavior": {
+            "attackSpeedAffected": true
+          },
+          "hits": [
+            {
+              "hitId": "razor.normal.param1",
+              "offsetsMs": [
+                417
+              ],
+              "hitlag": {
+                "haltFrames": 6,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            },
+            {
+              "hitId": "razor.burst.wolf.1",
+              "offsetsMs": [
+                433
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 433,
+              "element": "electro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "razor.normal.2",
+      "skillId": "razor.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 550,
+      "cancelAfterMs": 267,
+      "frames": {
+        "fps": 60,
+        "anim": 33,
+        "hit": 16,
+        "canQueueAfter": 16,
+        "cancels": {
+          "aim": 16,
+          "skill": 16,
+          "burst": 16,
+          "dash": 16,
+          "jump": 16,
+          "swap": 16
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "razor.normal.param2",
+          "offsetsMs": [
+            267
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "wolf-within": {
+          "behavior": {
+            "attackSpeedAffected": true
+          },
+          "hits": [
+            {
+              "hitId": "razor.normal.param2",
+              "offsetsMs": [
+                267
+              ],
+              "hitlag": {
+                "haltFrames": 6,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            },
+            {
+              "hitId": "razor.burst.wolf.2",
+              "offsetsMs": [
+                283
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 283,
+              "element": "electro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "razor.normal.3",
+      "skillId": "razor.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 783,
+      "cancelAfterMs": 217,
+      "frames": {
+        "fps": 60,
+        "anim": 47,
+        "hit": 13,
+        "canQueueAfter": 13,
+        "cancels": {
+          "aim": 13,
+          "skill": 13,
+          "burst": 13,
+          "dash": 13,
+          "jump": 13,
+          "swap": 13
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.05,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "razor.normal.param3",
+          "offsetsMs": [
+            217
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.05,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "wolf-within": {
+          "behavior": {
+            "attackSpeedAffected": true
+          },
+          "hits": [
+            {
+              "hitId": "razor.normal.param3",
+              "offsetsMs": [
+                217
+              ],
+              "hitlag": {
+                "haltFrames": 6,
+                "factor": 0.05,
+                "canBeDefenseHalted": true
+              }
+            },
+            {
+              "hitId": "razor.burst.wolf.3",
+              "offsetsMs": [
+                233
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 233,
+              "element": "electro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "razor.normal.4",
+      "skillId": "razor.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 1933,
+      "cancelAfterMs": 633,
+      "frames": {
+        "fps": 60,
+        "anim": 116,
+        "hit": 38,
+        "canQueueAfter": 38,
+        "cancels": {
+          "aim": 38,
+          "skill": 38,
+          "burst": 38,
+          "dash": 38,
+          "jump": 38,
+          "swap": 38
+        },
+        "hitlag": {
+          "haltFrames": 9,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "razor.normal.param4",
+          "offsetsMs": [
+            633
+          ],
+          "hitlag": {
+            "haltFrames": 9,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "wolf-within": {
+          "behavior": {
+            "attackSpeedAffected": true
+          },
+          "hits": [
+            {
+              "hitId": "razor.normal.param4",
+              "offsetsMs": [
+                633
+              ],
+              "hitlag": {
+                "haltFrames": 9,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            },
+            {
+              "hitId": "razor.burst.wolf.4",
+              "offsetsMs": [
+                650
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 650,
+              "element": "electro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "razor.charged",
+      "skillId": "razor.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "razor.normal.param5",
+          "offsetsMs": [
+            null
+          ]
+        },
+        {
+          "hitId": "razor.normal.param6",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "razor.plunge",
+      "skillId": "razor.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": 1450,
+      "cancelAfterMs": 767,
+      "frames": {
+        "fps": 60,
+        "anim": 87,
+        "hit": 46,
+        "canQueueAfter": 46,
+        "cancels": {
+          "normal": 58,
+          "skill": 58,
+          "burst": 58,
+          "dash": 46,
+          "jump": 86,
+          "swap": 71
+        }
+      },
+      "hits": [
+        {
+          "hitId": "razor.normal.param11",
+          "offsetsMs": [
+            767
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "durationMs": 1433,
+          "cancelAfterMs": 733,
+          "frames": {
+            "fps": 60,
+            "anim": 86,
+            "hit": 44,
+            "canQueueAfter": 44,
+            "cancels": {
+              "normal": 56,
+              "skill": 57,
+              "burst": 57,
+              "dash": 44,
+              "swap": 69
+            }
+          },
+          "hits": [
+            {
+              "hitId": "razor.normal.param10",
+              "offsetsMs": [
+                733
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "frames": {
+            "fps": 60,
+            "anim": 87,
+            "hit": 46,
+            "lands": [
+              38,
+              46
+            ],
+            "canQueueAfter": 46,
+            "cancels": {
+              "normal": 58,
+              "skill": 58,
+              "burst": 58,
+              "dash": 46,
+              "jump": 86,
+              "swap": 71
+            }
+          },
+          "hits": [
+            {
+              "hitId": "razor.normal.param9",
+              "offsetsMs": [
+                633
+              ]
+            },
+            {
+              "hitId": "razor.normal.param11",
+              "offsetsMs": [
+                767
+              ]
+            }
+          ]
+        },
+        "low-collision": {
+          "durationMs": 1433,
+          "cancelAfterMs": 733,
+          "frames": {
+            "fps": 60,
+            "anim": 86,
+            "hit": 44,
+            "lands": [
+              38,
+              44
+            ],
+            "canQueueAfter": 44,
+            "cancels": {
+              "normal": 56,
+              "skill": 57,
+              "burst": 57,
+              "dash": 44,
+              "swap": 69
+            }
+          },
+          "hits": [
+            {
+              "hitId": "razor.normal.param9",
+              "offsetsMs": [
+                633
+              ]
+            },
+            {
+              "hitId": "razor.normal.param10",
+              "offsetsMs": [
+                733
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "razor.c6.lupus-fulgur",
+      "skillId": "razor.normal",
+      "kind": "other",
+      "variant": "c6-lupus-fulgur",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": 17,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 1,
+        "hit": 1
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "razor.c6.lupus-fulgur",
+          "offsetsMs": [
+            17
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 17,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ]
+    },
+    {
+      "id": "razor.skill",
+      "skillId": "razor.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 1233,
+      "cancelAfterMs": 517,
+      "frames": {
+        "fps": 60,
+        "anim": 74,
+        "hit": 32,
+        "canQueueAfter": 31,
+        "cancels": {
+          "normal": 70,
+          "burst": 69,
+          "dash": 31,
+          "jump": 31,
+          "swap": 74
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.03,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 500,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "razor.skill.param1",
+          "offsetsMs": [
+            533
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.03,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "electro",
+          "countMin": 3,
+          "countMax": 3,
+          "spawnOffsetMs": 533,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 1000
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 533,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "razor.t1.electro-sigil-recharge"
+          },
+          "offsetMs": 533,
+          "durationMs": 18000
+        },
+        {
+          "buff": {
+            "id": "razor.c4.bite-defence"
+          },
+          "offsetMs": 533,
+          "durationMs": 7000,
+          "activation": {
+            "constellation": 4
+          }
+        }
+      ],
+      "variants": {
+        "wolf-within": {
+          "durationMs": 1267,
+          "cancelAfterMs": 533,
+          "frames": {
+            "fps": 60,
+            "anim": 76,
+            "hit": 33,
+            "canQueueAfter": 32,
+            "cancels": {
+              "dash": 32,
+              "jump": 32,
+              "swap": 75
+            },
+            "hitlag": {
+              "haltFrames": 6,
+              "factor": 0.03,
+              "canBeDefenseHalted": true
+            }
+          },
+          "behavior": {
+            "cooldownStartOffsetMs": 517,
+            "attackSpeedAffected": false
+          },
+          "hits": [
+            {
+              "hitId": "razor.skill.param1",
+              "offsetsMs": [
+                550
+              ],
+              "hitlag": {
+                "haltFrames": 6,
+                "factor": 0.03,
+                "canBeDefenseHalted": true
+              }
+            }
+          ],
+          "particles": [],
+          "applications": [
+            {
+              "offsetMs": 550,
+              "element": "electro",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ],
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "razor.t1.electro-sigil-recharge"
+              },
+              "offsetMs": 550,
+              "durationMs": 18000
+            },
+            {
+              "buff": {
+                "id": "razor.c4.bite-defence"
+              },
+              "offsetMs": 550,
+              "durationMs": 7000,
+              "activation": {
+                "constellation": 4
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "razor.skill.hold",
+      "skillId": "razor.skill",
+      "kind": "skill",
+      "variant": "hold",
+      "durationMs": 1717,
+      "cancelAfterMs": 867,
+      "frames": {
+        "fps": 60,
+        "anim": 103,
+        "hit": 55,
+        "canQueueAfter": 52,
+        "cancels": {
+          "normal": 102,
+          "dash": 52,
+          "jump": 52,
+          "swap": 91
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 867,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "razor.skill.param2",
+          "offsetsMs": [
+            917
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "electro",
+          "countMin": 4,
+          "countMax": 4,
+          "spawnOffsetMs": 917,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 1000
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 917,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "razor.c6.sigil-crit"
+          },
+          "offsetMs": 917,
+          "durationMs": 15000,
+          "activation": {
+            "constellation": 6
+          }
+        }
+      ],
+      "variants": {
+        "wolf-within": {
+          "durationMs": 1600,
+          "cancelAfterMs": 867,
+          "frames": {
+            "fps": 60,
+            "anim": 96,
+            "hit": 55,
+            "canQueueAfter": 52,
+            "cancels": {
+              "dash": 53,
+              "jump": 52,
+              "swap": 88
+            }
+          },
+          "behavior": {
+            "cooldownStartOffsetMs": 867,
+            "attackSpeedAffected": false
+          },
+          "hits": [
+            {
+              "hitId": "razor.skill.param2",
+              "offsetsMs": [
+                917
+              ]
+            }
+          ],
+          "particles": [],
+          "applications": [
+            {
+              "offsetMs": 917,
+              "element": "electro",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "razor.burst",
+      "skillId": "razor.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 1233,
+      "cancelAfterMs": 533,
+      "frames": {
+        "fps": 60,
+        "anim": 74,
+        "hit": 32,
+        "canQueueAfter": 32,
+        "cancels": {
+          "normal": 73,
+          "dash": 58,
+          "jump": 57,
+          "swap": 63
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 100,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "razor.burst.param1",
+          "offsetsMs": [
+            533
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 533,
+          "element": "electro",
+          "units": 2,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "razor.t2.wolf-within-benefits"
+          },
+          "offsetMs": 533,
+          "durationMs": 15000,
+          "hitlagAffected": true,
+          "clearOnExitField": true
+        }
+      ]
+    },
+    {
+      "id": "razor.burst.wolf",
+      "skillId": "razor.burst",
+      "kind": "other",
+      "variant": "wolf",
+      "durationMs": 17,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 1,
+        "hit": 1
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "razor.burst.wolf.1",
+          "offsetsMs": [
+            17
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 17,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        }
+      ],
+      "variants": {
+        "a2": {
+          "hits": [
+            {
+              "hitId": "razor.burst.wolf.2",
+              "offsetsMs": [
+                17
+              ]
+            }
+          ]
+        },
+        "a3": {
+          "hits": [
+            {
+              "hitId": "razor.burst.wolf.3",
+              "offsetsMs": [
+                17
+              ]
+            }
+          ]
+        },
+        "a4": {
+          "hits": [
+            {
+              "hitId": "razor.burst.wolf.4",
+              "offsetsMs": [
+                17
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "razor.hexerei.sigil-overflow",
+      "skillId": "razor.burst",
+      "kind": "other",
+      "variant": "sigil-overflow",
+      "durationMs": 617,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 37,
+        "hit": 37
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "razor.hexerei.sigil-overflow",
+          "offsetsMs": [
+            617
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 617,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "razor.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "razor.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "razor.wolfWithin",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 15000
+                }
+              }
+            },
+            {
+              "key": "razor.electroSigils",
+              "type": {
+                "kind": "quantity",
+                "unit": "count"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "quantity",
+                "unit": "count",
+                "value": 0
+              },
+              "capacity": 3,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 18000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-wolf-within",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "razor.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "razor.wolfWithin",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "leave-wolf-within",
+              "selector": {
+                "kinds": [
+                  "action",
+                  "state-change"
+                ],
+                "actor": "any",
+                "target": "any",
+                "observation": {
+                  "key": "leftField",
+                  "test": "true"
+                }
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "razor.wolfWithin",
+                  "operation": "clear"
+                }
+              ]
+            },
+            {
+              "id": "gain-electro-sigil-tap",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "razor.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 3,
+              "updates": [
+                {
+                  "state": "razor.electroSigils",
+                  "operation": "add",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "quantity",
+                      "unit": "count",
+                      "value": 1
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "gain-electro-sigil-c6",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "razor.c6.lupus-fulgur"
+                ]
+              },
+              "phase": "after",
+              "priority": 4,
+              "activation": {
+                "constellation": 6
+              },
+              "updates": [
+                {
+                  "state": "razor.electroSigils",
+                  "operation": "add",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "quantity",
+                      "unit": "count",
+                      "value": 1
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "clear-electro-sigils-hold",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "razor.skill.hold"
+                ]
+              },
+              "phase": "after",
+              "priority": 5,
+              "updates": [
+                {
+                  "state": "razor.electroSigils",
+                  "operation": "clear"
+                }
+              ]
+            },
+            {
+              "id": "clear-electro-sigils-burst",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "razor.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 6,
+              "updates": [
+                {
+                  "state": "razor.electroSigils",
+                  "operation": "clear"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "razor.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "razor.charged-timing",
+      "area": "timing"
+    }
+  ]
+}

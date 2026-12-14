@@ -1,0 +1,669 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "sangonomiyakokomi.actions"
+  },
+  "character": {
+    "id": "sangonomiyakokomi"
+  },
+  "actions": [
+    {
+      "id": "sangonomiyakokomi.normal.1",
+      "skillId": "sangonomiyakokomi.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 500,
+      "cancelAfterMs": 33,
+      "frames": {
+        "fps": 60,
+        "anim": 30,
+        "hit": 2,
+        "canQueueAfter": 2,
+        "cancels": {
+          "aim": 2,
+          "skill": 2,
+          "burst": 2,
+          "dash": 2,
+          "jump": 2,
+          "swap": 2,
+          "normal": 14,
+          "charged": 19
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "sangonomiyakokomi.normal.param1",
+          "offsetsMs": [
+            33
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 33,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ],
+      "variants": {
+        "garment": {}
+      }
+    },
+    {
+      "id": "sangonomiyakokomi.normal.2",
+      "skillId": "sangonomiyakokomi.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 567,
+      "cancelAfterMs": 150,
+      "frames": {
+        "fps": 60,
+        "anim": 34,
+        "hit": 9,
+        "canQueueAfter": 9,
+        "cancels": {
+          "aim": 9,
+          "skill": 9,
+          "burst": 9,
+          "dash": 9,
+          "jump": 9,
+          "swap": 9,
+          "normal": 30
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "sangonomiyakokomi.normal.param2",
+          "offsetsMs": [
+            150
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 150,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ],
+      "variants": {
+        "garment": {}
+      }
+    },
+    {
+      "id": "sangonomiyakokomi.normal.3",
+      "skillId": "sangonomiyakokomi.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 1083,
+      "cancelAfterMs": 433,
+      "frames": {
+        "fps": 60,
+        "anim": 65,
+        "hit": 26,
+        "canQueueAfter": 26,
+        "cancels": {
+          "aim": 26,
+          "skill": 26,
+          "burst": 26,
+          "dash": 26,
+          "jump": 26,
+          "swap": 26,
+          "charged": 60,
+          "walk": 60
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "sangonomiyakokomi.normal.param3",
+          "offsetsMs": [
+            433
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 433,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ],
+      "variants": {
+        "garment": {}
+      }
+    },
+    {
+      "id": "sangonomiyakokomi.normal.3.c1",
+      "skillId": "sangonomiyakokomi.normal",
+      "kind": "normal",
+      "variant": "c1-a3",
+      "activation": {
+        "constellation": 1
+      },
+      "durationMs": 1083,
+      "cancelAfterMs": 433,
+      "frames": {
+        "fps": 60,
+        "anim": 65,
+        "hit": 26,
+        "canQueueAfter": 26,
+        "cancels": {
+          "aim": 26,
+          "skill": 26,
+          "burst": 26,
+          "dash": 26,
+          "jump": 26,
+          "swap": 26,
+          "charged": 60,
+          "walk": 60
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "sangonomiyakokomi.normal.param3",
+          "offsetsMs": [
+            433
+          ]
+        },
+        {
+          "hitId": "sangonomiyakokomi.normal.c1-fish",
+          "offsetsMs": [
+            433
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 433,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        },
+        {
+          "offsetMs": 433,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ]
+    },
+    {
+      "id": "sangonomiyakokomi.charged",
+      "skillId": "sangonomiyakokomi.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 1267,
+      "cancelAfterMs": 800,
+      "frames": {
+        "fps": 60,
+        "anim": 76,
+        "hit": 48,
+        "canQueueAfter": 48,
+        "cancels": {
+          "normal": 62,
+          "charged": 62,
+          "skill": 62,
+          "burst": 62,
+          "dash": 48,
+          "jump": 48,
+          "swap": 62
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "sangonomiyakokomi.normal.param4",
+          "offsetsMs": [
+            800
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 800,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "variants": {
+        "from-normal": {
+          "durationMs": 1033,
+          "cancelAfterMs": 567,
+          "frames": {
+            "fps": 60,
+            "anim": 62,
+            "hit": 34,
+            "canQueueAfter": 34,
+            "cancels": {
+              "normal": 48,
+              "charged": 48,
+              "skill": 48,
+              "burst": 48,
+              "dash": 34,
+              "jump": 34,
+              "swap": 48
+            }
+          },
+          "hits": [
+            {
+              "hitId": "sangonomiyakokomi.normal.param4",
+              "offsetsMs": [
+                567
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 567,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        },
+        "garment": {}
+      }
+    },
+    {
+      "id": "sangonomiyakokomi.plunge",
+      "skillId": "sangonomiyakokomi.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "sangonomiyakokomi.normal.param8",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "durationMs": null,
+          "cancelAfterMs": null,
+          "hits": [
+            {
+              "hitId": "sangonomiyakokomi.normal.param7",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "durationMs": null,
+          "cancelAfterMs": null,
+          "hits": [
+            {
+              "hitId": "sangonomiyakokomi.normal.param6",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "sangonomiyakokomi.normal.param8",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "sangonomiyakokomi.skill",
+      "skillId": "sangonomiyakokomi.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 1017,
+      "cancelAfterMs": 400,
+      "frames": {
+        "fps": 60,
+        "anim": 61,
+        "hit": 24,
+        "canQueueAfter": 24,
+        "cancels": {
+          "dash": 29,
+          "jump": 29
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 333,
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false,
+        "summonSpawnOffsetMs": 0
+      },
+      "hits": [],
+      "particles": [
+        {
+          "element": "hydro",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 400,
+          "travelMs": 1667,
+          "sourceKind": "tick",
+          "probability": 0.67,
+          "icdMs": 1000,
+          "summonId": "sangonomiyakokomi.bake-kurage"
+        }
+      ],
+      "summonCadence": {
+        "id": "sangonomiyakokomi.bake-kurage",
+        "spawnOffsetMs": 0,
+        "firstTickOffsetMs": 400,
+        "intervalMs": 2000,
+        "durationMs": 12517,
+        "hitId": "sangonomiyakokomi.skill.param3",
+        "snapshotOffsetMs": 0,
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      }
+    },
+    {
+      "id": "sangonomiyakokomi.burst",
+      "skillId": "sangonomiyakokomi.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 1300,
+      "cancelAfterMs": 1267,
+      "frames": {
+        "fps": 60,
+        "anim": 78,
+        "hit": 49,
+        "canQueueAfter": 76,
+        "cancels": {
+          "normal": 77,
+          "charged": 77,
+          "skill": 77,
+          "walk": 77,
+          "swap": 76
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 767,
+        "energyDrainOffsetMs": 950,
+        "attackSpeedAffected": false,
+        "summonSpawnOffsetMs": 767
+      },
+      "hits": [
+        {
+          "hitId": "sangonomiyakokomi.burst.param1",
+          "offsetsMs": [
+            817
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 817,
+          "element": "hydro",
+          "units": 2,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "sangonomiyakokomi.garment-damage"
+          },
+          "offsetMs": 0,
+          "durationMs": 10000,
+          "hitlagAffected": true,
+          "clearOnExitField": true
+        },
+        {
+          "buff": {
+            "id": "sangonomiyakokomi.garment-jellyfish"
+          },
+          "offsetMs": 0,
+          "durationMs": 10000,
+          "hitlagAffected": true,
+          "clearOnExitField": true
+        },
+        {
+          "buff": {
+            "id": "sangonomiyakokomi.song-of-pearls"
+          },
+          "offsetMs": 0,
+          "durationMs": 10000,
+          "hitlagAffected": true,
+          "clearOnExitField": true,
+          "activation": {
+            "ascension": 4
+          }
+        },
+        {
+          "buff": {
+            "id": "sangonomiyakokomi.c4-garment-speed"
+          },
+          "offsetMs": 0,
+          "durationMs": 10000,
+          "hitlagAffected": true,
+          "clearOnExitField": true,
+          "activation": {
+            "constellation": 4
+          }
+        }
+      ],
+      "variants": {
+        "refresh-jellyfish": {
+          "summonCadence": {
+            "id": "sangonomiyakokomi.bake-kurage",
+            "spawnOffsetMs": 767,
+            "firstTickOffsetMs": 400,
+            "intervalMs": 2000,
+            "durationMs": 12017,
+            "hitId": "sangonomiyakokomi.skill.param3",
+            "replayPolicy": "extend",
+            "deployable": true,
+            "hitlagAffected": false
+          }
+        }
+      }
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "sangonomiyakokomi.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "sangonomiyakokomi.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "sangonomiyakokomi.garment",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 10000
+                }
+              }
+            },
+            {
+              "key": "sangonomiyakokomi.bakeKurage",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 12517
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-bakeKurage",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "sangonomiyakokomi.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "sangonomiyakokomi.bakeKurage",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-garment-and-refresh-kurage",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "sangonomiyakokomi.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "sangonomiyakokomi.garment",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "sangonomiyakokomi.bakeKurage",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "leave-garment",
+              "selector": {
+                "kinds": [
+                  "action",
+                  "state-change"
+                ],
+                "actor": "any",
+                "target": "any",
+                "observation": {
+                  "key": "leftField",
+                  "test": "true"
+                }
+              },
+              "phase": "after",
+              "priority": 3,
+              "updates": [
+                {
+                  "state": "sangonomiyakokomi.garment",
+                  "operation": "clear"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "sangonomiyakokomi.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "sangonomiyakokomi.plunge.unmeasured",
+      "area": "timing"
+    }
+  ]
+}

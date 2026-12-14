@@ -1,0 +1,1230 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "lumine-hydro.actions"
+  },
+  "character": {
+    "id": "lumine-hydro"
+  },
+  "actions": [
+    {
+      "id": "lumine-hydro.normal.1",
+      "skillId": "lumine-hydro.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 533,
+      "cancelAfterMs": 267,
+      "frames": {
+        "fps": 60,
+        "anim": 32,
+        "hit": 16,
+        "canQueueAfter": 16,
+        "cancels": {
+          "aim": 16,
+          "skill": 16,
+          "burst": 16,
+          "dash": 16,
+          "jump": 16,
+          "swap": 16,
+          "normal": 24
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "lumine-hydro.normal.param1",
+          "offsetsMs": [
+            267
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "lumine-hydro.normal.2",
+      "skillId": "lumine-hydro.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 383,
+      "cancelAfterMs": 167,
+      "frames": {
+        "fps": 60,
+        "anim": 23,
+        "hit": 10,
+        "canQueueAfter": 10,
+        "cancels": {
+          "aim": 10,
+          "skill": 10,
+          "burst": 10,
+          "dash": 10,
+          "jump": 10,
+          "swap": 10,
+          "normal": 21
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "lumine-hydro.normal.param2",
+          "offsetsMs": [
+            167
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "lumine-hydro.normal.3",
+      "skillId": "lumine-hydro.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 650,
+      "cancelAfterMs": 317,
+      "frames": {
+        "fps": 60,
+        "anim": 39,
+        "hit": 19,
+        "canQueueAfter": 19,
+        "cancels": {
+          "aim": 19,
+          "skill": 19,
+          "burst": 19,
+          "dash": 19,
+          "jump": 19,
+          "swap": 19,
+          "normal": 27
+        },
+        "hitlag": {
+          "haltFrames": 3.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "lumine-hydro.normal.param3",
+          "offsetsMs": [
+            317
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "lumine-hydro.normal.4",
+      "skillId": "lumine-hydro.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 750,
+      "cancelAfterMs": 383,
+      "frames": {
+        "fps": 60,
+        "anim": 45,
+        "hit": 23,
+        "canQueueAfter": 23,
+        "cancels": {
+          "aim": 23,
+          "skill": 23,
+          "burst": 23,
+          "dash": 23,
+          "jump": 23,
+          "swap": 23,
+          "normal": 38
+        },
+        "hitlag": {
+          "haltFrames": 3.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "lumine-hydro.normal.param4",
+          "offsetsMs": [
+            383
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "lumine-hydro.normal.5",
+      "skillId": "lumine-hydro.normal",
+      "kind": "normal",
+      "variant": "a5",
+      "durationMs": 1067,
+      "cancelAfterMs": 233,
+      "frames": {
+        "fps": 60,
+        "anim": 64,
+        "hit": 14,
+        "canQueueAfter": 14,
+        "cancels": {
+          "aim": 14,
+          "skill": 14,
+          "burst": 14,
+          "dash": 14,
+          "jump": 14,
+          "swap": 14
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "lumine-hydro.normal.param5",
+          "offsetsMs": [
+            233
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "lumine-hydro.charged",
+      "skillId": "lumine-hydro.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 967,
+      "cancelAfterMs": 417,
+      "frames": {
+        "fps": 60,
+        "anim": 58,
+        "hit": 25,
+        "lands": [
+          14,
+          25
+        ],
+        "canQueueAfter": 25,
+        "cancels": {
+          "skill": 34,
+          "burst": 35,
+          "dash": 25,
+          "jump": 25,
+          "swap": 25
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "lumine-hydro.normal.param6",
+          "offsetsMs": [
+            233
+          ]
+        },
+        {
+          "hitId": "lumine-hydro.normal.param7",
+          "offsetsMs": [
+            417
+          ]
+        }
+      ],
+      "variants": {
+        "deluge": {
+          "hits": [
+            {
+              "hitId": "lumine-hydro.normal.deluge-1",
+              "offsetsMs": [
+                233
+              ]
+            },
+            {
+              "hitId": "lumine-hydro.normal.deluge-2",
+              "offsetsMs": [
+                417
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 233,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            },
+            {
+              "offsetMs": 417,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        },
+        "deluge-suffused": {
+          "hits": [
+            {
+              "hitId": "lumine-hydro.normal.deluge-1-suffused",
+              "offsetsMs": [
+                233
+              ]
+            },
+            {
+              "hitId": "lumine-hydro.normal.deluge-2-suffused",
+              "offsetsMs": [
+                417
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 233,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            },
+            {
+              "offsetMs": 417,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lumine-hydro.plunge",
+      "skillId": "lumine-hydro.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "lumine-hydro.normal.param11",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "durationMs": null,
+          "cancelAfterMs": null,
+          "hits": [
+            {
+              "hitId": "lumine-hydro.normal.param10",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "durationMs": null,
+          "cancelAfterMs": null,
+          "hits": [
+            {
+              "hitId": "lumine-hydro.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lumine-hydro.dash",
+      "skillId": null,
+      "kind": "dash",
+      "variant": "dash",
+      "durationMs": 333,
+      "cancelAfterMs": 67,
+      "frames": {
+        "fps": 60,
+        "anim": 20,
+        "canQueueAfter": 4,
+        "cancels": {
+          "jump": 4
+        }
+      },
+      "hits": []
+    },
+    {
+      "id": "lumine-hydro.skill",
+      "skillId": "lumine-hydro.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 733,
+      "cancelAfterMs": 667,
+      "frames": {
+        "fps": 60,
+        "anim": 44,
+        "hit": 26,
+        "canQueueAfter": 40,
+        "cancels": {
+          "normal": 43,
+          "dash": 41,
+          "jump": 40,
+          "swap": 43
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 400,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "lumine-hydro.skill.param2",
+          "offsetsMs": [
+            433
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "hydro",
+          "countMin": 3,
+          "countMax": 4,
+          "distribution": [
+            {
+              "count": 3,
+              "probability": 0.67
+            },
+            {
+              "count": 4,
+              "probability": 0.33
+            }
+          ],
+          "spawnOffsetMs": 433,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 300
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 433,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "lumine-hydro.spiritbreath-thorn",
+        "spawnOffsetMs": 433,
+        "firstTickOffsetMs": 733,
+        "durationMs": 734,
+        "tickCap": 1,
+        "hitId": "lumine-hydro.skill.param3",
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "lumine-hydro.c4.torrent-surge-shield"
+          },
+          "offsetMs": 0,
+          "durationMs": 733,
+          "hitlagAffected": false,
+          "clearOnExitField": true,
+          "activation": {
+            "constellation": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "lumine-hydro.skill.hold",
+      "skillId": "lumine-hydro.skill",
+      "kind": "skill",
+      "variant": "hold",
+      "durationMs": 6733,
+      "cancelAfterMs": 6467,
+      "frames": {
+        "fps": 60,
+        "anim": 404,
+        "hit": 372,
+        "canQueueAfter": 388,
+        "cancels": {
+          "normal": 396,
+          "skill": 396,
+          "burst": 396,
+          "dash": 389,
+          "jump": 388,
+          "walk": 395,
+          "swap": 404
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 6183,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "lumine-hydro.skill.param1",
+          "offsetsMs": [
+            1017,
+            1267,
+            1517,
+            1767,
+            2017,
+            2267,
+            2517,
+            2767,
+            3017,
+            3267,
+            3517,
+            3767,
+            4017,
+            4267,
+            4517,
+            4767,
+            5017,
+            5267,
+            5517,
+            5767,
+            6017,
+            6267
+          ]
+        },
+        {
+          "hitId": "lumine-hydro.skill.param2",
+          "offsetsMs": [
+            6200
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "hydro",
+          "countMin": 3,
+          "countMax": 4,
+          "distribution": [
+            {
+              "count": 3,
+              "probability": 0.67
+            },
+            {
+              "count": 4,
+              "probability": 0.33
+            }
+          ],
+          "spawnOffsetMs": 6200,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 300
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1017,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "traveler-dewdrop",
+          "icdTag": "traveler-dewdrop"
+        },
+        {
+          "offsetMs": 1267,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "traveler-dewdrop",
+          "icdTag": "traveler-dewdrop"
+        },
+        {
+          "offsetMs": 1517,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "traveler-dewdrop",
+          "icdTag": "traveler-dewdrop"
+        },
+        {
+          "offsetMs": 1767,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "traveler-dewdrop",
+          "icdTag": "traveler-dewdrop"
+        },
+        {
+          "offsetMs": 2017,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "traveler-dewdrop",
+          "icdTag": "traveler-dewdrop"
+        },
+        {
+          "offsetMs": 2267,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "traveler-dewdrop",
+          "icdTag": "traveler-dewdrop"
+        },
+        {
+          "offsetMs": 2517,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "traveler-dewdrop",
+          "icdTag": "traveler-dewdrop"
+        },
+        {
+          "offsetMs": 2767,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "traveler-dewdrop",
+          "icdTag": "traveler-dewdrop"
+        },
+        {
+          "offsetMs": 3017,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "traveler-dewdrop",
+          "icdTag": "traveler-dewdrop"
+        },
+        {
+          "offsetMs": 3267,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "traveler-dewdrop",
+          "icdTag": "traveler-dewdrop"
+        },
+        {
+          "offsetMs": 3517,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "traveler-dewdrop",
+          "icdTag": "traveler-dewdrop"
+        },
+        {
+          "offsetMs": 3767,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "traveler-dewdrop",
+          "icdTag": "traveler-dewdrop"
+        },
+        {
+          "offsetMs": 4017,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "traveler-dewdrop",
+          "icdTag": "traveler-dewdrop"
+        },
+        {
+          "offsetMs": 4267,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "traveler-dewdrop",
+          "icdTag": "traveler-dewdrop"
+        },
+        {
+          "offsetMs": 4517,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "traveler-dewdrop",
+          "icdTag": "traveler-dewdrop"
+        },
+        {
+          "offsetMs": 4767,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "traveler-dewdrop",
+          "icdTag": "traveler-dewdrop"
+        },
+        {
+          "offsetMs": 5017,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "traveler-dewdrop",
+          "icdTag": "traveler-dewdrop"
+        },
+        {
+          "offsetMs": 5267,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "traveler-dewdrop",
+          "icdTag": "traveler-dewdrop"
+        },
+        {
+          "offsetMs": 5517,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "traveler-dewdrop",
+          "icdTag": "traveler-dewdrop"
+        },
+        {
+          "offsetMs": 5767,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "traveler-dewdrop",
+          "icdTag": "traveler-dewdrop"
+        },
+        {
+          "offsetMs": 6017,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "traveler-dewdrop",
+          "icdTag": "traveler-dewdrop"
+        },
+        {
+          "offsetMs": 6200,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        },
+        {
+          "offsetMs": 6267,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "traveler-dewdrop",
+          "icdTag": "traveler-dewdrop"
+        }
+      ],
+      "summonCadence": {
+        "id": "lumine-hydro.spiritbreath-thorn",
+        "spawnOffsetMs": 6200,
+        "firstTickOffsetMs": 767,
+        "durationMs": 768,
+        "tickCap": 1,
+        "hitId": "lumine-hydro.skill.param3",
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "lumine-hydro.c4.torrent-surge-shield"
+          },
+          "offsetMs": 0,
+          "durationMs": 6733,
+          "hitlagAffected": false,
+          "clearOnExitField": true,
+          "activation": {
+            "constellation": 4
+          }
+        }
+      ],
+      "variants": {
+        "hold-1": {
+          "durationMs": 1483,
+          "cancelAfterMs": 1217,
+          "frames": {
+            "fps": 60,
+            "anim": 89,
+            "hit": 57,
+            "canQueueAfter": 73,
+            "cancels": {
+              "normal": 81,
+              "skill": 81,
+              "burst": 81,
+              "dash": 74,
+              "jump": 73,
+              "walk": 80,
+              "swap": 89
+            }
+          },
+          "behavior": {
+            "cooldownStartOffsetMs": 933,
+            "attackSpeedAffected": false
+          },
+          "hits": [
+            {
+              "hitId": "lumine-hydro.skill.param1",
+              "offsetsMs": [
+                1017
+              ]
+            },
+            {
+              "hitId": "lumine-hydro.skill.param2",
+              "offsetsMs": [
+                950
+              ]
+            }
+          ],
+          "particles": [
+            {
+              "element": "hydro",
+              "countMin": 3,
+              "countMax": 4,
+              "distribution": [
+                {
+                  "count": 3,
+                  "probability": 0.67
+                },
+                {
+                  "count": 4,
+                  "probability": 0.33
+                }
+              ],
+              "spawnOffsetMs": 950,
+              "travelMs": 1667,
+              "sourceKind": "hit",
+              "icdMs": 300
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 950,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            },
+            {
+              "offsetMs": 1017,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": "traveler-dewdrop",
+              "icdTag": "traveler-dewdrop"
+            }
+          ],
+          "summonCadence": {
+            "id": "lumine-hydro.spiritbreath-thorn",
+            "spawnOffsetMs": 950,
+            "firstTickOffsetMs": 767,
+            "durationMs": 768,
+            "tickCap": 1,
+            "hitId": "lumine-hydro.skill.param3",
+            "replayPolicy": "replace",
+            "deployable": true,
+            "hitlagAffected": false
+          },
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "lumine-hydro.c4.torrent-surge-shield"
+              },
+              "offsetMs": 0,
+              "durationMs": 1483,
+              "hitlagAffected": false,
+              "clearOnExitField": true,
+              "activation": {
+                "constellation": 4
+              }
+            }
+          ]
+        },
+        "hold-0": {
+          "durationMs": 717,
+          "cancelAfterMs": 483,
+          "frames": {
+            "fps": 60,
+            "anim": 43,
+            "hit": 13,
+            "canQueueAfter": 29,
+            "cancels": {
+              "normal": 36,
+              "skill": 37,
+              "burst": 35,
+              "dash": 29,
+              "jump": 30,
+              "walk": 36,
+              "swap": 43
+            }
+          },
+          "behavior": {
+            "cooldownStartOffsetMs": 183,
+            "attackSpeedAffected": false
+          },
+          "hits": [
+            {
+              "hitId": "lumine-hydro.skill.param2",
+              "offsetsMs": [
+                217
+              ]
+            }
+          ],
+          "particles": [
+            {
+              "element": "hydro",
+              "countMin": 3,
+              "countMax": 4,
+              "distribution": [
+                {
+                  "count": 3,
+                  "probability": 0.67
+                },
+                {
+                  "count": 4,
+                  "probability": 0.33
+                }
+              ],
+              "spawnOffsetMs": 217,
+              "travelMs": 1667,
+              "sourceKind": "hit",
+              "icdMs": 300
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 217,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ],
+          "summonCadence": {
+            "id": "lumine-hydro.spiritbreath-thorn",
+            "spawnOffsetMs": 217,
+            "firstTickOffsetMs": 733,
+            "durationMs": 734,
+            "tickCap": 1,
+            "hitId": "lumine-hydro.skill.param3",
+            "replayPolicy": "replace",
+            "deployable": true,
+            "hitlagAffected": false
+          },
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "lumine-hydro.c4.torrent-surge-shield"
+              },
+              "offsetMs": 0,
+              "durationMs": 717,
+              "hitlagAffected": false,
+              "clearOnExitField": true,
+              "activation": {
+                "constellation": 4
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lumine-hydro.burst",
+      "skillId": "lumine-hydro.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 1300,
+      "cancelAfterMs": 1267,
+      "frames": {
+        "fps": 60,
+        "anim": 78,
+        "canQueueAfter": 76,
+        "cancels": {
+          "normal": 77,
+          "skill": 77,
+          "dash": 77,
+          "jump": 77,
+          "swap": 76
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 100,
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false,
+        "summonSpawnOffsetMs": 0
+      },
+      "hits": [],
+      "applications": [
+        {
+          "offsetMs": 600,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "traveler-burst",
+          "icdTag": "elemental-burst"
+        }
+      ],
+      "summonCadence": {
+        "id": "lumine-hydro.rising-waters",
+        "spawnOffsetMs": 0,
+        "firstTickOffsetMs": 600,
+        "intervalMs": 500,
+        "durationMs": 4101,
+        "tickCap": 8,
+        "hitId": "lumine-hydro.burst.param1",
+        "snapshotOffsetMs": 0,
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "variants": {
+        "c2": {
+          "summonCadence": {
+            "id": "lumine-hydro.rising-waters",
+            "spawnOffsetMs": 0,
+            "firstTickOffsetMs": 600,
+            "intervalMs": 500,
+            "durationMs": 7101,
+            "tickCap": 14,
+            "hitId": "lumine-hydro.burst.param1",
+            "snapshotOffsetMs": 0,
+            "replayPolicy": "replace",
+            "deployable": true,
+            "hitlagAffected": false
+          }
+        }
+      }
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "lumine-hydro.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "lumine-hydro.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "lumine-hydro.risingWatersActive",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 4101
+                }
+              }
+            },
+            {
+              "key": "lumine-hydro.risingWatersC2Active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 7101
+                }
+              }
+            },
+            {
+              "key": "lumine-hydro.torrentSurgeShieldActive",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 6733
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-rising-waters",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "lumine-hydro.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "lumine-hydro.risingWatersActive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-rising-waters-c2",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "lumine-hydro.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "activation": {
+                "constellation": 2
+              },
+              "updates": [
+                {
+                  "state": "lumine-hydro.risingWatersC2Active",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-torrent-surge-shield",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "lumine-hydro.skill",
+                  "lumine-hydro.skill.hold"
+                ]
+              },
+              "phase": "after",
+              "priority": 3,
+              "activation": {
+                "constellation": 4
+              },
+              "updates": [
+                {
+                  "state": "lumine-hydro.torrentSurgeShieldActive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "clear-torrent-surge-shield-on-leave",
+              "selector": {
+                "kinds": [
+                  "action",
+                  "state-change"
+                ],
+                "actor": "any",
+                "target": "any",
+                "observation": {
+                  "key": "leftField",
+                  "test": "true"
+                }
+              },
+              "phase": "after",
+              "priority": 4,
+              "updates": [
+                {
+                  "state": "lumine-hydro.torrentSurgeShieldActive",
+                  "operation": "clear"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "lumine-hydro.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "lumine-hydro.plunge-timing",
+      "area": "timing"
+    }
+  ]
+}

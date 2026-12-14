@@ -1,0 +1,814 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "xinyan.actions"
+  },
+  "character": {
+    "id": "xinyan"
+  },
+  "actions": [
+    {
+      "id": "xinyan.normal.1",
+      "skillId": "xinyan.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 550,
+      "cancelAfterMs": 417,
+      "frames": {
+        "fps": 60,
+        "anim": 33,
+        "hit": 25,
+        "canQueueAfter": 25,
+        "cancels": {
+          "aim": 25,
+          "skill": 25,
+          "burst": 25,
+          "dash": 25,
+          "jump": 25,
+          "swap": 25
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xinyan.normal.param1",
+          "offsetsMs": [
+            417
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "xinyan.normal.2",
+      "skillId": "xinyan.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 650,
+      "cancelAfterMs": 450,
+      "frames": {
+        "fps": 60,
+        "anim": 39,
+        "hit": 27,
+        "canQueueAfter": 27,
+        "cancels": {
+          "aim": 27,
+          "skill": 27,
+          "burst": 27,
+          "dash": 27,
+          "jump": 27,
+          "swap": 27
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xinyan.normal.param2",
+          "offsetsMs": [
+            450
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "xinyan.normal.3",
+      "skillId": "xinyan.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 1067,
+      "cancelAfterMs": 783,
+      "frames": {
+        "fps": 60,
+        "anim": 64,
+        "hit": 47,
+        "canQueueAfter": 47,
+        "cancels": {
+          "aim": 47,
+          "skill": 47,
+          "burst": 47,
+          "dash": 47,
+          "jump": 47,
+          "swap": 47
+        },
+        "hitlag": {
+          "haltFrames": 7.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xinyan.normal.param3",
+          "offsetsMs": [
+            783
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "xinyan.normal.4",
+      "skillId": "xinyan.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 1567,
+      "cancelAfterMs": 583,
+      "frames": {
+        "fps": 60,
+        "anim": 94,
+        "hit": 35,
+        "canQueueAfter": 35,
+        "cancels": {
+          "aim": 35,
+          "skill": 35,
+          "burst": 35,
+          "dash": 35,
+          "jump": 35,
+          "swap": 35
+        },
+        "hitlag": {
+          "haltFrames": 7.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xinyan.normal.param4",
+          "offsetsMs": [
+            583
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "xinyan.charged",
+      "skillId": "xinyan.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "xinyan.normal.param5",
+          "offsetsMs": [
+            null
+          ]
+        },
+        {
+          "hitId": "xinyan.normal.param6",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "xinyan.plunge",
+      "skillId": "xinyan.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": 1367,
+      "cancelAfterMs": 667,
+      "frames": {
+        "fps": 60,
+        "anim": 82,
+        "hit": 40,
+        "canQueueAfter": 40,
+        "cancels": {
+          "normal": 53,
+          "charged": 53,
+          "skill": 52,
+          "burst": 53,
+          "dash": 40,
+          "walk": 81,
+          "swap": 66
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xinyan.normal.param11",
+          "offsetsMs": [
+            667
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "durationMs": 1350,
+          "cancelAfterMs": 633,
+          "frames": {
+            "fps": 60,
+            "anim": 81,
+            "hit": 38,
+            "canQueueAfter": 38,
+            "cancels": {
+              "normal": 51,
+              "charged": 51,
+              "skill": 51,
+              "burst": 51,
+              "dash": 38,
+              "walk": 79,
+              "swap": 64
+            }
+          },
+          "hits": [
+            {
+              "hitId": "xinyan.normal.param10",
+              "offsetsMs": [
+                633
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "frames": {
+            "fps": 60,
+            "anim": 82,
+            "hit": 40,
+            "lands": [
+              32,
+              40
+            ],
+            "canQueueAfter": 40,
+            "cancels": {
+              "normal": 53,
+              "charged": 53,
+              "skill": 52,
+              "burst": 53,
+              "dash": 40,
+              "walk": 81,
+              "swap": 66
+            }
+          },
+          "hits": [
+            {
+              "hitId": "xinyan.normal.param9",
+              "offsetsMs": [
+                533
+              ]
+            },
+            {
+              "hitId": "xinyan.normal.param11",
+              "offsetsMs": [
+                667
+              ]
+            }
+          ]
+        },
+        "low-plunge-collision": {
+          "durationMs": 1350,
+          "cancelAfterMs": 633,
+          "frames": {
+            "fps": 60,
+            "anim": 81,
+            "hit": 38,
+            "lands": [
+              32,
+              38
+            ],
+            "canQueueAfter": 38,
+            "cancels": {
+              "normal": 51,
+              "charged": 51,
+              "skill": 51,
+              "burst": 51,
+              "dash": 38,
+              "walk": 79,
+              "swap": 64
+            }
+          },
+          "hits": [
+            {
+              "hitId": "xinyan.normal.param9",
+              "offsetsMs": [
+                533
+              ]
+            },
+            {
+              "hitId": "xinyan.normal.param10",
+              "offsetsMs": [
+                633
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "xinyan.skill",
+      "skillId": "xinyan.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 1033,
+      "cancelAfterMs": 883,
+      "frames": {
+        "fps": 60,
+        "anim": 62,
+        "hit": 15,
+        "canQueueAfter": 53,
+        "cancels": {
+          "normal": 53,
+          "burst": 54,
+          "dash": 54,
+          "jump": 53
+        },
+        "hitlag": {
+          "haltFrames": 5.4,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 217,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "xinyan.skill.param1",
+          "offsetsMs": [
+            250
+          ],
+          "hitlag": {
+            "haltFrames": 5.4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "pyro",
+          "countMin": 4,
+          "countMax": 4,
+          "spawnOffsetMs": 250,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 200
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 250,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "xinyan.shield-absorption.level-1"
+          },
+          "offsetMs": 467,
+          "durationMs": 12000,
+          "hitlagAffected": false
+        },
+        {
+          "buff": {
+            "id": "xinyan.a1.sweeping-fervor-physical"
+          },
+          "offsetMs": 467,
+          "durationMs": 12000,
+          "hitlagAffected": false,
+          "activation": {
+            "ascension": 4
+          }
+        },
+        {
+          "buff": {
+            "id": "xinyan.c4.sweeping-fervor-shred"
+          },
+          "offsetMs": 250,
+          "durationMs": 12000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 4
+          }
+        }
+      ],
+      "variants": {
+        "shield-level-2": {
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "xinyan.shield-absorption.level-2"
+              },
+              "offsetMs": 467,
+              "durationMs": 12000,
+              "hitlagAffected": false
+            },
+            {
+              "buff": {
+                "id": "xinyan.a1.sweeping-fervor-physical"
+              },
+              "offsetMs": 467,
+              "durationMs": 12000,
+              "hitlagAffected": false,
+              "activation": {
+                "ascension": 4
+              }
+            },
+            {
+              "buff": {
+                "id": "xinyan.c4.sweeping-fervor-shred"
+              },
+              "offsetMs": 250,
+              "durationMs": 12000,
+              "hitlagAffected": true,
+              "activation": {
+                "constellation": 4
+              }
+            }
+          ]
+        },
+        "shield-level-3": {
+          "summonCadence": {
+            "id": "xinyan.rave-shield-dot",
+            "spawnOffsetMs": 467,
+            "firstTickOffsetMs": 2000,
+            "intervalMs": 2000,
+            "durationMs": 12001,
+            "tickCap": 6,
+            "hitId": "xinyan.skill.param8",
+            "replayPolicy": "replace",
+            "deployable": true,
+            "hitlagAffected": false
+          },
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "xinyan.shield-absorption.level-3"
+              },
+              "offsetMs": 467,
+              "durationMs": 12000,
+              "hitlagAffected": false
+            },
+            {
+              "buff": {
+                "id": "xinyan.a1.sweeping-fervor-physical"
+              },
+              "offsetMs": 467,
+              "durationMs": 12000,
+              "hitlagAffected": false,
+              "activation": {
+                "ascension": 4
+              }
+            },
+            {
+              "buff": {
+                "id": "xinyan.c4.sweeping-fervor-shred"
+              },
+              "offsetMs": 250,
+              "durationMs": 12000,
+              "hitlagAffected": true,
+              "activation": {
+                "constellation": 4
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "xinyan.burst",
+      "skillId": "xinyan.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 1450,
+      "cancelAfterMs": 1433,
+      "frames": {
+        "fps": 60,
+        "anim": 87,
+        "hit": 22,
+        "canQueueAfter": 86,
+        "cancels": {
+          "normal": 86,
+          "swap": 86
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 17,
+        "energyDrainOffsetMs": 83,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "xinyan.burst.param1",
+          "offsetsMs": [
+            367
+          ]
+        }
+      ],
+      "summonCadence": {
+        "id": "xinyan.riff-revolution-pyro",
+        "spawnOffsetMs": 950,
+        "firstTickOffsetMs": 0,
+        "intervalMs": 283,
+        "durationMs": 2000,
+        "tickCap": 7,
+        "hitId": "xinyan.burst.param2",
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      }
+    },
+    {
+      "id": "xinyan.burst.c2",
+      "skillId": "xinyan.burst",
+      "kind": "burst",
+      "variant": "c2",
+      "activation": {
+        "constellation": 2
+      },
+      "durationMs": 1450,
+      "cancelAfterMs": 1433,
+      "frames": {
+        "fps": 60,
+        "anim": 87,
+        "hit": 22,
+        "canQueueAfter": 86,
+        "cancels": {
+          "normal": 86,
+          "swap": 86
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 17,
+        "energyDrainOffsetMs": 83,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "xinyan.burst.param1",
+          "offsetsMs": [
+            367
+          ]
+        },
+        {
+          "hitId": "xinyan.skill.param8",
+          "offsetsMs": [
+            1083,
+            1383
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1083,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        },
+        {
+          "offsetMs": 1383,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadences": [
+        {
+          "id": "xinyan.riff-revolution-pyro",
+          "spawnOffsetMs": 950,
+          "firstTickOffsetMs": 0,
+          "intervalMs": 283,
+          "durationMs": 2000,
+          "tickCap": 7,
+          "hitId": "xinyan.burst.param2",
+          "replayPolicy": "replace",
+          "deployable": true,
+          "hitlagAffected": false
+        },
+        {
+          "id": "xinyan.rave-shield-dot",
+          "spawnOffsetMs": 717,
+          "firstTickOffsetMs": 2000,
+          "intervalMs": 2000,
+          "durationMs": 12001,
+          "tickCap": 6,
+          "hitId": "xinyan.skill.param8",
+          "replayPolicy": "replace",
+          "deployable": true,
+          "hitlagAffected": false
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "xinyan.c2.riff-physical-crit"
+          },
+          "offsetMs": 0,
+          "durationMs": 1450,
+          "hitlagAffected": false,
+          "activation": {
+            "constellation": 2
+          }
+        },
+        {
+          "buff": {
+            "id": "xinyan.shield-absorption.level-3"
+          },
+          "offsetMs": 717,
+          "durationMs": 12000,
+          "hitlagAffected": false
+        },
+        {
+          "buff": {
+            "id": "xinyan.a1.sweeping-fervor-physical"
+          },
+          "offsetMs": 717,
+          "durationMs": 12000,
+          "hitlagAffected": false,
+          "activation": {
+            "ascension": 4
+          }
+        }
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "xinyan.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "xinyan.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "xinyan.sweepingFervorShield",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 12000
+                }
+              }
+            },
+            {
+              "key": "xinyan.shieldLevel3",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 12000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-sweeping-fervor-shield",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "xinyan.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "xinyan.sweepingFervorShield",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-c2-rave-shield",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "xinyan.burst.c2"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "activation": {
+                "constellation": 2
+              },
+              "updates": [
+                {
+                  "state": "xinyan.sweepingFervorShield",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "xinyan.shieldLevel3",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "xinyan.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "xinyan.charged.unmeasured",
+      "area": "timing"
+    }
+  ]
+}

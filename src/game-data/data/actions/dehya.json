@@ -1,0 +1,770 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "dehya.actions"
+  },
+  "character": {
+    "id": "dehya"
+  },
+  "actions": [
+    {
+      "id": "dehya.normal.1",
+      "skillId": "dehya.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 517,
+      "cancelAfterMs": 367,
+      "frames": {
+        "fps": 60,
+        "anim": 31,
+        "hit": 22,
+        "canQueueAfter": 22,
+        "cancels": {
+          "aim": 22,
+          "skill": 22,
+          "burst": 22,
+          "dash": 22,
+          "jump": 22,
+          "swap": 22
+        },
+        "hitlag": {
+          "haltFrames": 5.4,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "dehya.normal.param1",
+          "offsetsMs": [
+            367
+          ],
+          "hitlag": {
+            "haltFrames": 5.4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "dehya.normal.2",
+      "skillId": "dehya.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 567,
+      "cancelAfterMs": 433,
+      "frames": {
+        "fps": 60,
+        "anim": 34,
+        "hit": 26,
+        "canQueueAfter": 26,
+        "cancels": {
+          "aim": 26,
+          "skill": 26,
+          "burst": 26,
+          "dash": 26,
+          "jump": 26,
+          "swap": 26
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "dehya.normal.param2",
+          "offsetsMs": [
+            433
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "dehya.normal.3",
+      "skillId": "dehya.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 717,
+      "cancelAfterMs": 433,
+      "frames": {
+        "fps": 60,
+        "anim": 43,
+        "hit": 26,
+        "canQueueAfter": 26,
+        "cancels": {
+          "aim": 26,
+          "skill": 26,
+          "burst": 26,
+          "dash": 26,
+          "jump": 26,
+          "swap": 26
+        },
+        "hitlag": {
+          "haltFrames": 4.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "dehya.normal.param3",
+          "offsetsMs": [
+            433
+          ],
+          "hitlag": {
+            "haltFrames": 4.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "dehya.normal.4",
+      "skillId": "dehya.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 1417,
+      "cancelAfterMs": 683,
+      "frames": {
+        "fps": 60,
+        "anim": 85,
+        "hit": 41,
+        "canQueueAfter": 41,
+        "cancels": {
+          "aim": 41,
+          "skill": 41,
+          "burst": 41,
+          "dash": 41,
+          "jump": 41,
+          "swap": 41
+        },
+        "hitlag": {
+          "haltFrames": 7.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "dehya.normal.param4",
+          "offsetsMs": [
+            683
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "dehya.charged",
+      "skillId": "dehya.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "dehya.normal.param5",
+          "offsetsMs": [
+            null
+          ]
+        },
+        {
+          "hitId": "dehya.normal.param6",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dehya.plunge",
+      "skillId": "dehya.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": 1383,
+      "cancelAfterMs": 1067,
+      "frames": {
+        "fps": 60,
+        "anim": 83,
+        "hit": 41,
+        "canQueueAfter": 41,
+        "cancels": {
+          "normal": 54,
+          "skill": 55,
+          "burst": 53,
+          "dash": 41,
+          "walk": 82,
+          "swap": 64
+        }
+      },
+      "hits": [
+        {
+          "hitId": "dehya.normal.param11",
+          "offsetsMs": [
+            683
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "durationMs": 1333,
+          "cancelAfterMs": 1033,
+          "frames": {
+            "fps": 60,
+            "anim": 80,
+            "hit": 38,
+            "canQueueAfter": 38,
+            "cancels": {
+              "normal": 51,
+              "skill": 51,
+              "burst": 50,
+              "dash": 38,
+              "walk": 79,
+              "swap": 62
+            }
+          },
+          "hits": [
+            {
+              "hitId": "dehya.normal.param10",
+              "offsetsMs": [
+                633
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "durationMs": 1383,
+          "cancelAfterMs": 1067,
+          "frames": {
+            "fps": 60,
+            "anim": 83,
+            "hit": 41,
+            "lands": [
+              32,
+              41
+            ],
+            "canQueueAfter": 41,
+            "cancels": {
+              "normal": 54,
+              "skill": 55,
+              "burst": 53,
+              "dash": 41,
+              "walk": 82,
+              "swap": 64
+            }
+          },
+          "hits": [
+            {
+              "hitId": "dehya.normal.param9",
+              "offsetsMs": [
+                533
+              ]
+            },
+            {
+              "hitId": "dehya.normal.param11",
+              "offsetsMs": [
+                683
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "dehya.skill",
+      "skillId": "dehya.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 650,
+      "cancelAfterMs": 417,
+      "frames": {
+        "fps": 60,
+        "anim": 39,
+        "hit": 20,
+        "canQueueAfter": 25,
+        "cancels": {
+          "skill": 30,
+          "burst": 29,
+          "dash": 26,
+          "jump": 28,
+          "swap": 25
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 300,
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "dehya.skill.param1",
+          "offsetsMs": [
+            333
+          ],
+          "snapshotOffsetMs": 0
+        }
+      ],
+      "particles": [
+        {
+          "element": "pyro",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 2850,
+          "travelMs": 1667,
+          "sourceKind": "tick",
+          "icdMs": 2500,
+          "summonId": "dehya.fiery-sanctum"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 333,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "dehya.fiery-sanctum",
+        "spawnOffsetMs": 350,
+        "firstTickOffsetMs": 2500,
+        "intervalMs": 2500,
+        "durationMs": 12000,
+        "tickCap": 4,
+        "hitId": "dehya.skill.param3",
+        "snapshotOffsetMs": 350,
+        "replayPolicy": "replace",
+        "deployable": true
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "dehya.t1.fiery-sanctum-mitigation"
+          },
+          "offsetMs": 350,
+          "durationMs": 12000,
+          "hitlagAffected": false
+        },
+        {
+          "buff": {
+            "id": "dehya.a1.golden-forged-poise"
+          },
+          "offsetMs": 350,
+          "durationMs": 9000,
+          "hitlagAffected": false,
+          "activation": {
+            "ascension": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "dehya.skill.recast",
+      "skillId": "dehya.skill",
+      "kind": "skill",
+      "variant": "recast",
+      "durationMs": 1233,
+      "cancelAfterMs": 733,
+      "frames": {
+        "fps": 60,
+        "anim": 74,
+        "hit": 40,
+        "canQueueAfter": 44,
+        "cancels": {
+          "skill": 45,
+          "burst": 45,
+          "dash": 45,
+          "jump": 49,
+          "swap": 44
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "dehya.skill.param2",
+          "offsetsMs": [
+            667
+          ],
+          "hitlag": {
+            "haltFrames": 1.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 667,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "dehya.a1.redmane-blood-mitigation"
+          },
+          "offsetMs": 0,
+          "durationMs": 6000,
+          "hitlagAffected": true,
+          "activation": {
+            "ascension": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "dehya.burst",
+      "skillId": "dehya.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 1750,
+      "cancelAfterMs": 1750,
+      "frames": {
+        "fps": 60,
+        "anim": 105,
+        "hit": 105,
+        "canQueueAfter": 105
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 17,
+        "energyDrainOffsetMs": 250,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "dehya.burst.param1",
+          "offsetsMs": [
+            1750
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1750,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        }
+      ],
+      "summonCadences": [
+        {
+          "id": "dehya.flame-manes-fist-auto",
+          "spawnOffsetMs": 1750,
+          "firstTickOffsetMs": 833,
+          "intervalMs": 833,
+          "durationMs": 4168,
+          "tickCap": 5,
+          "hitId": "dehya.burst.param1",
+          "replayPolicy": "replace",
+          "deployable": false
+        },
+        {
+          "id": "dehya.incineration-drive",
+          "spawnOffsetMs": 1750,
+          "firstTickOffsetMs": 4933,
+          "durationMs": 4934,
+          "tickCap": 1,
+          "hitId": "dehya.burst.param3",
+          "replayPolicy": "replace",
+          "deployable": false
+        }
+      ]
+    },
+    {
+      "id": "dehya.burst.punch",
+      "skillId": "dehya.burst",
+      "kind": "normal",
+      "variant": "burst-punch",
+      "durationMs": 450,
+      "cancelAfterMs": 450,
+      "frames": {
+        "fps": 60,
+        "anim": 27,
+        "hit": 27,
+        "canQueueAfter": 27
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "dehya.burst.param1",
+          "offsetsMs": [
+            450
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 450,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        }
+      ]
+    },
+    {
+      "id": "dehya.burst.kick",
+      "skillId": "dehya.burst",
+      "kind": "burst",
+      "variant": "burst-kick",
+      "durationMs": 1267,
+      "cancelAfterMs": 767,
+      "frames": {
+        "fps": 60,
+        "anim": 76,
+        "hit": 46,
+        "canQueueAfter": 46,
+        "cancels": {
+          "skill": 71,
+          "dash": 73,
+          "jump": 73,
+          "swap": 46
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "dehya.burst.param3",
+          "offsetsMs": [
+            767
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 767,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "dehya.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "dehya.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "dehya.fierySanctum",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 12000
+                }
+              }
+            },
+            {
+              "key": "dehya.blazingLioness",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 4100
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-fierySanctum",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "dehya.skill",
+                  "dehya.skill.recast"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "dehya.fierySanctum",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-blazingLioness",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "dehya.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "dehya.fierySanctum",
+                  "operation": "clear"
+                },
+                {
+                  "state": "dehya.blazingLioness",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "exit-blazingLioness-kick",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "dehya.burst.kick"
+                ]
+              },
+              "phase": "after",
+              "priority": 3,
+              "updates": [
+                {
+                  "state": "dehya.blazingLioness",
+                  "operation": "clear"
+                }
+              ]
+            },
+            {
+              "id": "leave-blazingLioness",
+              "selector": {
+                "kinds": [
+                  "action",
+                  "state-change"
+                ],
+                "actor": "any",
+                "target": "any",
+                "observation": {
+                  "key": "leftField",
+                  "test": "true"
+                }
+              },
+              "phase": "after",
+              "priority": 4,
+              "updates": [
+                {
+                  "state": "dehya.blazingLioness",
+                  "operation": "clear"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "dehya.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "dehya.charged.timing",
+      "area": "timing"
+    }
+  ]
+}

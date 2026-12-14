@@ -1,0 +1,431 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "manekina-hydro.actions"
+  },
+  "character": {
+    "id": "manekina-hydro"
+  },
+  "actions": [
+    {
+      "id": "manekina-hydro.normal.1",
+      "skillId": "manekina-hydro.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "manekina-hydro.normal.param1",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "manekina-hydro.normal.2",
+      "skillId": "manekina-hydro.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "manekina-hydro.normal.param2",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "manekina-hydro.normal.3",
+      "skillId": "manekina-hydro.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "manekina-hydro.normal.param3",
+          "offsetsMs": [
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "manekina-hydro.normal.4",
+      "skillId": "manekina-hydro.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "manekina-hydro.normal.param4",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "manekina-hydro.charged",
+      "skillId": "manekina-hydro.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "manekina-hydro.normal.param5",
+          "offsetsMs": [
+            null
+          ]
+        },
+        {
+          "hitId": "manekina-hydro.normal.param6",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "manekina-hydro.plunge",
+      "skillId": "manekina-hydro.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "manekina-hydro.normal.param10",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "manekina-hydro.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "manekina-hydro.normal.param8",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "manekina-hydro.normal.param10",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "manekina-hydro.skill",
+      "skillId": "manekina-hydro.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "behavior": {
+        "cooldownStartOffsetMs": null,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "manekina-hydro.skill.param1",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "hydro",
+          "countMin": null,
+          "countMax": null,
+          "spawnOffsetMs": null,
+          "travelMs": null,
+          "sourceKind": "hit"
+        }
+      ]
+    },
+    {
+      "id": "manekina-hydro.burst",
+      "skillId": "manekina-hydro.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "behavior": {
+        "cooldownStartOffsetMs": null,
+        "energyDrainOffsetMs": null,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "manekina-hydro.burst.param1",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "enter": {
+          "hits": [
+            {
+              "hitId": "manekina-hydro.burst.param2",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "manekina-hydro.passive.zone-exit",
+      "skillId": "manekina-hydro.burst",
+      "kind": "other",
+      "variant": "zone-exit",
+      "activation": {
+        "ascension": 1
+      },
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "manekina-hydro.passive.zone-exit",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "manekina-hydro.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "manekina-hydro.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "manekin.infused",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 4000
+                }
+              }
+            },
+            {
+              "key": "manekin.zone",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 8000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-infused",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "manekina-hydro.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "manekin.infused",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "leave-infused",
+              "selector": {
+                "kinds": [
+                  "action",
+                  "state-change"
+                ],
+                "actor": "any",
+                "target": "any",
+                "observation": {
+                  "key": "leftField",
+                  "test": "true"
+                }
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "manekin.infused",
+                  "operation": "clear"
+                }
+              ]
+            },
+            {
+              "id": "enter-zone",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "manekina-hydro.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 3,
+              "updates": [
+                {
+                  "state": "manekin.zone",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "leave-zone",
+              "selector": {
+                "kinds": [
+                  "action",
+                  "state-change"
+                ],
+                "actor": "any",
+                "target": "any",
+                "observation": {
+                  "key": "leftField",
+                  "test": "true"
+                }
+              },
+              "phase": "after",
+              "priority": 4,
+              "updates": [
+                {
+                  "state": "manekin.zone",
+                  "operation": "clear"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "manekina-hydro.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "manekina-hydro.normal.timing",
+      "area": "timing"
+    },
+    {
+      "id": "manekina-hydro.charged.timing",
+      "area": "timing"
+    },
+    {
+      "id": "manekina-hydro.plunge.timing",
+      "area": "timing"
+    },
+    {
+      "id": "manekina-hydro.skill.timing",
+      "area": "timing"
+    },
+    {
+      "id": "manekina-hydro.burst.timing",
+      "area": "timing"
+    },
+    {
+      "id": "manekina-hydro.passive.zone-exit.timing",
+      "area": "timing"
+    }
+  ]
+}

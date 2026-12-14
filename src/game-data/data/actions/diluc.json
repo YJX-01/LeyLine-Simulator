@@ -1,0 +1,925 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "diluc.actions"
+  },
+  "character": {
+    "id": "diluc"
+  },
+  "actions": [
+    {
+      "id": "diluc.normal.1",
+      "skillId": "diluc.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 533,
+      "cancelAfterMs": 400,
+      "frames": {
+        "fps": 60,
+        "anim": 32,
+        "hit": 24,
+        "canQueueAfter": 24,
+        "cancels": {
+          "aim": 24,
+          "skill": 24,
+          "burst": 24,
+          "dash": 24,
+          "jump": 24,
+          "swap": 24
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "diluc.normal.param1",
+          "offsetsMs": [
+            400
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [],
+      "variants": {
+        "dawn": {
+          "applications": [
+            {
+              "offsetMs": 400,
+              "element": "pyro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "diluc.normal.2",
+      "skillId": "diluc.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 767,
+      "cancelAfterMs": 650,
+      "frames": {
+        "fps": 60,
+        "anim": 46,
+        "hit": 39,
+        "canQueueAfter": 39,
+        "cancels": {
+          "aim": 39,
+          "skill": 39,
+          "burst": 39,
+          "dash": 39,
+          "jump": 39,
+          "swap": 39
+        },
+        "hitlag": {
+          "haltFrames": 5.4,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "diluc.normal.param2",
+          "offsetsMs": [
+            650
+          ],
+          "hitlag": {
+            "haltFrames": 5.4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [],
+      "variants": {
+        "dawn": {
+          "applications": [
+            {
+              "offsetMs": 650,
+              "element": "pyro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "diluc.normal.3",
+      "skillId": "diluc.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 567,
+      "cancelAfterMs": 433,
+      "frames": {
+        "fps": 60,
+        "anim": 34,
+        "hit": 26,
+        "canQueueAfter": 26,
+        "cancels": {
+          "aim": 26,
+          "skill": 26,
+          "burst": 26,
+          "dash": 26,
+          "jump": 26,
+          "swap": 26
+        },
+        "hitlag": {
+          "haltFrames": 5.4,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "diluc.normal.param3",
+          "offsetsMs": [
+            433
+          ],
+          "hitlag": {
+            "haltFrames": 5.4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [],
+      "variants": {
+        "dawn": {
+          "applications": [
+            {
+              "offsetMs": 433,
+              "element": "pyro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "diluc.normal.4",
+      "skillId": "diluc.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 1650,
+      "cancelAfterMs": 817,
+      "frames": {
+        "fps": 60,
+        "anim": 99,
+        "hit": 49,
+        "canQueueAfter": 49,
+        "cancels": {
+          "aim": 49,
+          "skill": 49,
+          "burst": 49,
+          "dash": 49,
+          "jump": 49,
+          "swap": 49
+        },
+        "hitlag": {
+          "haltFrames": 7.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "diluc.normal.param4",
+          "offsetsMs": [
+            817
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [],
+      "variants": {
+        "dawn": {
+          "applications": [
+            {
+              "offsetMs": 817,
+              "element": "pyro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "diluc.charged",
+      "skillId": "diluc.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "diluc.normal.param5",
+          "offsetsMs": [
+            null
+          ]
+        },
+        {
+          "hitId": "diluc.normal.param6",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "diluc.plunge",
+      "skillId": "diluc.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": 1350,
+      "cancelAfterMs": 1050,
+      "frames": {
+        "fps": 60,
+        "anim": 81,
+        "hit": 40,
+        "canQueueAfter": 40,
+        "cancels": {
+          "normal": 51,
+          "skill": 53,
+          "burst": 51,
+          "dash": 40,
+          "swap": 63
+        }
+      },
+      "hits": [
+        {
+          "hitId": "diluc.normal.param11",
+          "offsetsMs": [
+            667
+          ]
+        }
+      ],
+      "applications": [],
+      "variants": {
+        "low-plunge": {
+          "durationMs": 1300,
+          "cancelAfterMs": 983,
+          "frames": {
+            "fps": 60,
+            "anim": 78,
+            "hit": 36,
+            "canQueueAfter": 36,
+            "cancels": {
+              "normal": 49,
+              "skill": 50,
+              "burst": 49,
+              "dash": 36,
+              "jump": 77,
+              "swap": 59
+            }
+          },
+          "hits": [
+            {
+              "hitId": "diluc.normal.param10",
+              "offsetsMs": [
+                600
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "frames": {
+            "fps": 60,
+            "anim": 81,
+            "hit": 40,
+            "lands": [
+              30,
+              40
+            ],
+            "canQueueAfter": 40,
+            "cancels": {
+              "normal": 51,
+              "skill": 53,
+              "burst": 51,
+              "dash": 40,
+              "swap": 63
+            }
+          },
+          "hits": [
+            {
+              "hitId": "diluc.normal.param9",
+              "offsetsMs": [
+                500
+              ]
+            },
+            {
+              "hitId": "diluc.normal.param11",
+              "offsetsMs": [
+                667
+              ]
+            }
+          ]
+        },
+        "low-plunge-collision": {
+          "durationMs": 1300,
+          "cancelAfterMs": 983,
+          "frames": {
+            "fps": 60,
+            "anim": 78,
+            "hit": 36,
+            "lands": [
+              30,
+              36
+            ],
+            "canQueueAfter": 36,
+            "cancels": {
+              "normal": 49,
+              "skill": 50,
+              "burst": 49,
+              "dash": 36,
+              "jump": 77,
+              "swap": 59
+            }
+          },
+          "hits": [
+            {
+              "hitId": "diluc.normal.param9",
+              "offsetsMs": [
+                500
+              ]
+            },
+            {
+              "hitId": "diluc.normal.param10",
+              "offsetsMs": [
+                600
+              ]
+            }
+          ]
+        },
+        "dawn": {
+          "applications": [
+            {
+              "offsetMs": 667,
+              "element": "pyro",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "diluc.skill",
+      "skillId": "diluc.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 533,
+      "cancelAfterMs": 400,
+      "frames": {
+        "fps": 60,
+        "anim": 32,
+        "hit": 24,
+        "canQueueAfter": 24,
+        "cancels": {
+          "skill": 31,
+          "dash": 24,
+          "jump": 24,
+          "swap": 30
+        },
+        "hitlag": {
+          "haltFrames": 7.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "diluc.skill.param1",
+          "offsetsMs": [
+            400
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "pyro",
+          "countMin": 1,
+          "countMax": 2,
+          "distribution": [
+            {
+              "count": 1,
+              "probability": 0.67
+            },
+            {
+              "count": 2,
+              "probability": 0.33
+            }
+          ],
+          "spawnOffsetMs": 400,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 300
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 400,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ]
+    },
+    {
+      "id": "diluc.skill.2",
+      "skillId": "diluc.skill",
+      "kind": "skill",
+      "variant": "e2",
+      "durationMs": 633,
+      "cancelAfterMs": 467,
+      "frames": {
+        "fps": 60,
+        "anim": 38,
+        "hit": 28,
+        "canQueueAfter": 28,
+        "cancels": {
+          "skill": 37,
+          "burst": 37,
+          "dash": 28,
+          "jump": 31,
+          "swap": 36
+        },
+        "hitlag": {
+          "haltFrames": 7.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "diluc.skill.param2",
+          "offsetsMs": [
+            467
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "pyro",
+          "countMin": 1,
+          "countMax": 2,
+          "distribution": [
+            {
+              "count": 1,
+              "probability": 0.67
+            },
+            {
+              "count": 2,
+              "probability": 0.33
+            }
+          ],
+          "spawnOffsetMs": 467,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 300
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 467,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ]
+    },
+    {
+      "id": "diluc.skill.3",
+      "skillId": "diluc.skill",
+      "kind": "skill",
+      "variant": "e3",
+      "durationMs": 1100,
+      "cancelAfterMs": 783,
+      "frames": {
+        "fps": 60,
+        "anim": 66,
+        "hit": 46,
+        "canQueueAfter": 47,
+        "cancels": {
+          "normal": 58,
+          "skill": 57,
+          "burst": 57,
+          "dash": 47,
+          "jump": 48
+        },
+        "hitlag": {
+          "haltFrames": 9.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "diluc.skill.param3",
+          "offsetsMs": [
+            767
+          ],
+          "hitlag": {
+            "haltFrames": 9.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "pyro",
+          "countMin": 1,
+          "countMax": 2,
+          "distribution": [
+            {
+              "count": 1,
+              "probability": 0.67
+            },
+            {
+              "count": 2,
+              "probability": 0.33
+            }
+          ],
+          "spawnOffsetMs": 767,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 300
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 767,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ]
+    },
+    {
+      "id": "diluc.burst",
+      "skillId": "diluc.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 2333,
+      "cancelAfterMs": 2300,
+      "frames": {
+        "fps": 60,
+        "anim": 140,
+        "hit": 100,
+        "canQueueAfter": 138,
+        "cancels": {
+          "normal": 139,
+          "skill": 139,
+          "jump": 139,
+          "swap": 138
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 233,
+        "energyDrainOffsetMs": 350,
+        "snapshotOffsetMs": 1667,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "diluc.burst.param1",
+          "offsetsMs": [
+            1683
+          ],
+          "snapshotOffsetMs": 1667,
+          "hitlag": {
+            "haltFrames": 5.4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1683,
+          "element": "pyro",
+          "units": 2,
+          "icdGroup": "diluc",
+          "icdTag": "elemental-burst"
+        }
+      ],
+      "summonCadences": [
+        {
+          "id": "diluc.dawn-tick",
+          "spawnOffsetMs": 1667,
+          "firstTickOffsetMs": 200,
+          "intervalMs": 200,
+          "durationMs": 1700,
+          "tickCap": 8,
+          "hitId": "diluc.burst.param2",
+          "snapshotOffsetMs": 1667,
+          "replayPolicy": "replace",
+          "deployable": true,
+          "hitlagAffected": false
+        },
+        {
+          "id": "diluc.dawn-explode",
+          "spawnOffsetMs": 1667,
+          "firstTickOffsetMs": 1700,
+          "durationMs": 1701,
+          "tickCap": 1,
+          "hitId": "diluc.burst.param3",
+          "snapshotOffsetMs": 1667,
+          "replayPolicy": "replace",
+          "deployable": true,
+          "hitlagAffected": false
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "diluc.a1.dawn-pyro"
+          },
+          "offsetMs": 0,
+          "durationMs": 12000,
+          "hitlagAffected": true,
+          "activation": {
+            "ascension": 4
+          }
+        }
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "diluc.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "diluc.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "diluc.dawnInfusion",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 8000
+                }
+              }
+            },
+            {
+              "key": "diluc.dawnInfusionA4",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 12000
+                }
+              }
+            },
+            {
+              "key": "diluc.searingWindow",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 4000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-dawnInfusion",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "diluc.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "diluc.dawnInfusion",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-dawnInfusion-a4",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "diluc.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "activation": {
+                "ascension": 4
+              },
+              "updates": [
+                {
+                  "state": "diluc.dawnInfusionA4",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-searingWindow",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "diluc.skill",
+                  "diluc.skill.2"
+                ]
+              },
+              "phase": "after",
+              "priority": 3,
+              "updates": [
+                {
+                  "state": "diluc.searingWindow",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "clear-searingWindow",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "diluc.skill.3"
+                ]
+              },
+              "phase": "after",
+              "priority": 4,
+              "updates": [
+                {
+                  "state": "diluc.searingWindow",
+                  "operation": "clear"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "diluc.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "diluc.charged.timing",
+      "area": "timing"
+    }
+  ]
+}

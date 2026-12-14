@@ -1,0 +1,1118 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "xiao.actions"
+  },
+  "character": {
+    "id": "xiao"
+  },
+  "actions": [
+    {
+      "id": "xiao.normal.1",
+      "skillId": "xiao.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 433,
+      "cancelAfterMs": 283,
+      "frames": {
+        "fps": 60,
+        "anim": 26,
+        "hit": 17,
+        "lands": [
+          4,
+          17
+        ],
+        "canQueueAfter": 17,
+        "cancels": {
+          "aim": 17,
+          "skill": 17,
+          "burst": 17,
+          "dash": 17,
+          "jump": 17,
+          "swap": 17,
+          "normal": 25
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xiao.normal.param1",
+          "offsetsMs": [
+            67
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        },
+        {
+          "hitId": "xiao.normal.param2",
+          "offsetsMs": [
+            283
+          ],
+          "hitlag": {
+            "haltFrames": 0.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "burst": {
+          "hits": [
+            {
+              "hitId": "xiao.normal.param1",
+              "offsetsMs": [
+                67
+              ],
+              "hitlag": {
+                "haltFrames": 0.6,
+                "factor": 0.01,
+                "canBeDefenseHalted": false
+              }
+            },
+            {
+              "hitId": "xiao.normal.param2",
+              "offsetsMs": [
+                283
+              ],
+              "hitlag": {
+                "haltFrames": 0.6,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 67,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            },
+            {
+              "offsetMs": 283,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "xiao.normal.2",
+      "skillId": "xiao.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 450,
+      "cancelAfterMs": 250,
+      "frames": {
+        "fps": 60,
+        "anim": 27,
+        "hit": 15,
+        "canQueueAfter": 15,
+        "cancels": {
+          "aim": 15,
+          "skill": 15,
+          "burst": 15,
+          "dash": 15,
+          "jump": 15,
+          "swap": 15,
+          "normal": 22
+        },
+        "hitlag": {
+          "haltFrames": 0.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xiao.normal.param3",
+          "offsetsMs": [
+            250
+          ],
+          "hitlag": {
+            "haltFrames": 0.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "burst": {
+          "applications": [
+            {
+              "offsetMs": 250,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "xiao.normal.3",
+      "skillId": "xiao.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 633,
+      "cancelAfterMs": 250,
+      "frames": {
+        "fps": 60,
+        "anim": 38,
+        "hit": 15,
+        "canQueueAfter": 15,
+        "cancels": {
+          "aim": 15,
+          "skill": 15,
+          "burst": 15,
+          "dash": 15,
+          "jump": 15,
+          "swap": 15,
+          "normal": 26
+        },
+        "hitlag": {
+          "haltFrames": 0.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xiao.normal.param4",
+          "offsetsMs": [
+            250
+          ],
+          "hitlag": {
+            "haltFrames": 0.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "burst": {
+          "applications": [
+            {
+              "offsetMs": 250,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "xiao.normal.4",
+      "skillId": "xiao.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 700,
+      "cancelAfterMs": 517,
+      "frames": {
+        "fps": 60,
+        "anim": 42,
+        "hit": 31,
+        "lands": [
+          14,
+          31
+        ],
+        "canQueueAfter": 31,
+        "cancels": {
+          "aim": 31,
+          "skill": 31,
+          "burst": 31,
+          "dash": 31,
+          "jump": 31,
+          "swap": 31,
+          "normal": 39
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xiao.normal.param5",
+          "offsetsMs": [
+            233
+          ],
+          "hitlag": {
+            "haltFrames": 1.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        },
+        {
+          "hitId": "xiao.normal.param6",
+          "offsetsMs": [
+            517
+          ],
+          "hitlag": {
+            "haltFrames": 1.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "burst": {
+          "applications": [
+            {
+              "offsetMs": 233,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            },
+            {
+              "offsetMs": 517,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "xiao.normal.5",
+      "skillId": "xiao.normal",
+      "kind": "normal",
+      "variant": "a5",
+      "durationMs": 500,
+      "cancelAfterMs": 267,
+      "frames": {
+        "fps": 60,
+        "anim": 30,
+        "hit": 16,
+        "canQueueAfter": 16,
+        "cancels": {
+          "aim": 16,
+          "skill": 16,
+          "burst": 16,
+          "dash": 16,
+          "jump": 16,
+          "swap": 16,
+          "normal": 24
+        },
+        "hitlag": {
+          "haltFrames": 1.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xiao.normal.param7",
+          "offsetsMs": [
+            267
+          ],
+          "hitlag": {
+            "haltFrames": 1.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "burst": {
+          "applications": [
+            {
+              "offsetMs": 267,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "xiao.normal.6",
+      "skillId": "xiao.normal",
+      "kind": "normal",
+      "variant": "a6",
+      "durationMs": 1317,
+      "cancelAfterMs": 650,
+      "frames": {
+        "fps": 60,
+        "anim": 79,
+        "hit": 39,
+        "canQueueAfter": 39,
+        "cancels": {
+          "aim": 39,
+          "skill": 39,
+          "burst": 39,
+          "dash": 39,
+          "jump": 39,
+          "swap": 39
+        },
+        "hitlag": {
+          "haltFrames": 2.4,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xiao.normal.param8",
+          "offsetsMs": [
+            650
+          ],
+          "hitlag": {
+            "haltFrames": 2.4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "burst": {
+          "applications": [
+            {
+              "offsetMs": 650,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "xiao.charged",
+      "skillId": "xiao.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 750,
+      "cancelAfterMs": 267,
+      "frames": {
+        "fps": 60,
+        "anim": 45,
+        "hit": 16,
+        "canQueueAfter": 16,
+        "cancels": {
+          "skill": 38,
+          "burst": 37,
+          "dash": 16,
+          "jump": 16,
+          "swap": 43
+        },
+        "hitlag": {
+          "haltFrames": 1.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xiao.normal.param9",
+          "offsetsMs": [
+            267
+          ],
+          "hitlag": {
+            "haltFrames": 1.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "burst": {
+          "frames": {
+            "fps": 60,
+            "anim": 45,
+            "hit": 16,
+            "hitlag": {
+              "haltFrames": 2.4,
+              "factor": 0.01,
+              "canBeDefenseHalted": true
+            }
+          },
+          "hits": [
+            {
+              "hitId": "xiao.normal.param9",
+              "offsetsMs": [
+                267
+              ],
+              "hitlag": {
+                "haltFrames": 2.4,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 267,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "xiao.plunge",
+      "skillId": "xiao.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": 1250,
+      "cancelAfterMs": 1000,
+      "frames": {
+        "fps": 60,
+        "anim": 75,
+        "hit": 46,
+        "canQueueAfter": 60,
+        "cancels": {
+          "normal": 60,
+          "skill": 60,
+          "burst": 61,
+          "dash": 62,
+          "jump": 60,
+          "swap": 63
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xiao.normal.param13",
+          "offsetsMs": [
+            767
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "durationMs": 1217,
+          "cancelAfterMs": 967,
+          "frames": {
+            "fps": 60,
+            "anim": 73,
+            "hit": 45,
+            "canQueueAfter": 58,
+            "cancels": {
+              "normal": 59,
+              "skill": 58,
+              "burst": 58,
+              "dash": 58,
+              "jump": 58,
+              "swap": 62
+            }
+          },
+          "hits": [
+            {
+              "hitId": "xiao.normal.param12",
+              "offsetsMs": [
+                750
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "frames": {
+            "fps": 60,
+            "anim": 75,
+            "hit": 46,
+            "lands": [
+              39,
+              46
+            ],
+            "canQueueAfter": 60,
+            "cancels": {
+              "normal": 60,
+              "skill": 60,
+              "burst": 61,
+              "dash": 62,
+              "jump": 60,
+              "swap": 63
+            }
+          },
+          "hits": [
+            {
+              "hitId": "xiao.normal.param11",
+              "offsetsMs": [
+                650
+              ]
+            },
+            {
+              "hitId": "xiao.normal.param13",
+              "offsetsMs": [
+                767
+              ]
+            }
+          ]
+        },
+        "low-plunge-collision": {
+          "durationMs": 1217,
+          "cancelAfterMs": 967,
+          "frames": {
+            "fps": 60,
+            "anim": 73,
+            "hit": 45,
+            "lands": [
+              39,
+              45
+            ],
+            "canQueueAfter": 58,
+            "cancels": {
+              "normal": 59,
+              "skill": 58,
+              "burst": 58,
+              "dash": 58,
+              "jump": 58,
+              "swap": 62
+            }
+          },
+          "hits": [
+            {
+              "hitId": "xiao.normal.param11",
+              "offsetsMs": [
+                650
+              ]
+            },
+            {
+              "hitId": "xiao.normal.param12",
+              "offsetsMs": [
+                750
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "xiao.plunge.burst",
+      "skillId": "xiao.normal",
+      "kind": "plunge",
+      "variant": "burst-plunge",
+      "durationMs": 1100,
+      "cancelAfterMs": 1017,
+      "frames": {
+        "fps": 60,
+        "anim": 66,
+        "hit": 46,
+        "canQueueAfter": 61,
+        "cancels": {
+          "normal": 61,
+          "jump": 65,
+          "swap": 64
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xiao.normal.param13",
+          "offsetsMs": [
+            767
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 767,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "variants": {
+        "burst-low-plunge": {
+          "durationMs": 1033,
+          "cancelAfterMs": 983,
+          "frames": {
+            "fps": 60,
+            "anim": 62,
+            "hit": 44,
+            "canQueueAfter": 59,
+            "cancels": {
+              "normal": 60,
+              "skill": 59,
+              "dash": 60,
+              "jump": 61
+            }
+          },
+          "hits": [
+            {
+              "hitId": "xiao.normal.param12",
+              "offsetsMs": [
+                733
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 733,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        },
+        "burst-collision": {
+          "frames": {
+            "fps": 60,
+            "anim": 66,
+            "hit": 46,
+            "lands": [
+              38,
+              46
+            ],
+            "canQueueAfter": 61,
+            "cancels": {
+              "normal": 61,
+              "jump": 65,
+              "swap": 64
+            }
+          },
+          "hits": [
+            {
+              "hitId": "xiao.normal.param11",
+              "offsetsMs": [
+                633
+              ]
+            },
+            {
+              "hitId": "xiao.normal.param13",
+              "offsetsMs": [
+                767
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 767,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        },
+        "burst-low-plunge-collision": {
+          "durationMs": 1033,
+          "cancelAfterMs": 983,
+          "frames": {
+            "fps": 60,
+            "anim": 62,
+            "hit": 44,
+            "lands": [
+              38,
+              44
+            ],
+            "canQueueAfter": 59,
+            "cancels": {
+              "normal": 60,
+              "skill": 59,
+              "dash": 60,
+              "jump": 61
+            }
+          },
+          "hits": [
+            {
+              "hitId": "xiao.normal.param11",
+              "offsetsMs": [
+                633
+              ]
+            },
+            {
+              "hitId": "xiao.normal.param12",
+              "offsetsMs": [
+                733
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 733,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        },
+        "xianyun-burst": {
+          "durationMs": 1250,
+          "cancelAfterMs": 1017,
+          "frames": {
+            "fps": 60,
+            "anim": 75,
+            "hit": 47,
+            "canQueueAfter": 61,
+            "cancels": {
+              "normal": 61,
+              "skill": 62,
+              "burst": 62,
+              "dash": 62,
+              "jump": 62,
+              "swap": 64
+            }
+          },
+          "hits": [
+            {
+              "hitId": "xiao.normal.param13",
+              "offsetsMs": [
+                783
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 783,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        },
+        "xianyun-burst-low-plunge": {
+          "durationMs": 1217,
+          "cancelAfterMs": 967,
+          "frames": {
+            "fps": 60,
+            "anim": 73,
+            "hit": 46,
+            "canQueueAfter": 58,
+            "cancels": {
+              "normal": 59,
+              "skill": 58,
+              "burst": 58,
+              "dash": 59,
+              "jump": 60,
+              "swap": 62
+            }
+          },
+          "hits": [
+            {
+              "hitId": "xiao.normal.param12",
+              "offsetsMs": [
+                767
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 767,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "xiao.skill",
+      "skillId": "xiao.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 617,
+      "cancelAfterMs": 400,
+      "frames": {
+        "fps": 60,
+        "anim": 37,
+        "hit": 4,
+        "canQueueAfter": 24,
+        "cancels": {
+          "normal": 24,
+          "skill": 24,
+          "burst": 24,
+          "dash": 35,
+          "swap": 35
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "xiao.skill.param1",
+          "offsetsMs": [
+            67
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "anemo",
+          "countMin": 3,
+          "countMax": 3,
+          "spawnOffsetMs": 67,
+          "travelMs": 1667,
+          "sourceKind": "hit"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 67,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "xiao-dash",
+          "icdTag": "elemental-art"
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "xiao.a1.lemniscatic-wind-cycling"
+          },
+          "offsetMs": 250,
+          "durationMs": 7000,
+          "hitlagAffected": true,
+          "activation": {
+            "ascension": 4
+          }
+        }
+      ],
+      "variants": {
+        "airborne": {
+          "particles": [
+            {
+              "element": "anemo",
+              "countMin": 3,
+              "countMax": 3,
+              "spawnOffsetMs": 67,
+              "travelMs": 1667,
+              "sourceKind": "hit"
+            }
+          ]
+        },
+        "burst": {
+          "particles": []
+        },
+        "burst-airborne": {
+          "particles": []
+        }
+      }
+    },
+    {
+      "id": "xiao.burst",
+      "skillId": "xiao.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 1367,
+      "cancelAfterMs": 983,
+      "frames": {
+        "fps": 60,
+        "anim": 82,
+        "canQueueAfter": 59,
+        "cancels": {
+          "dash": 59,
+          "jump": 60,
+          "swap": 66
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 483,
+        "energyDrainOffsetMs": 600,
+        "attackSpeedAffected": false
+      },
+      "hits": [],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "xiao.mask-bonus"
+          },
+          "offsetMs": 950,
+          "durationMs": 15000,
+          "hitlagAffected": true,
+          "clearOnExitField": true
+        },
+        {
+          "buff": {
+            "id": "xiao.a0.bane-of-all-evil-damage"
+          },
+          "offsetMs": 950,
+          "durationMs": 15000,
+          "hitlagAffected": true,
+          "clearOnExitField": true,
+          "activation": {
+            "ascension": 1
+          }
+        }
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "xiao.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "xiao.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "xiao.baneOfAllEvil",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 15950
+                }
+              }
+            },
+            {
+              "key": "xiao.lemniscaticStacks",
+              "type": {
+                "kind": "quantity",
+                "unit": "count"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "quantity",
+                "unit": "count",
+                "value": 0
+              },
+              "capacity": 3,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 7000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-bane-of-all-evil",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "xiao.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "xiao.baneOfAllEvil",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "leave-bane-of-all-evil",
+              "selector": {
+                "kinds": [
+                  "action",
+                  "state-change"
+                ],
+                "actor": "any",
+                "target": "any",
+                "observation": {
+                  "key": "leftField",
+                  "test": "true"
+                }
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "xiao.baneOfAllEvil",
+                  "operation": "clear"
+                }
+              ]
+            },
+            {
+              "id": "gain-lemniscatic-stack",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "xiao.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 3,
+              "activation": {
+                "ascension": 4
+              },
+              "updates": [
+                {
+                  "state": "xiao.lemniscaticStacks",
+                  "operation": "add",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "quantity",
+                      "unit": "count",
+                      "value": 1
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "xiao.actions.state"
+    }
+  }
+}

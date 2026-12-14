@@ -1,0 +1,665 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "baizhu.actions"
+  },
+  "character": {
+    "id": "baizhu"
+  },
+  "actions": [
+    {
+      "id": "baizhu.normal.1",
+      "skillId": "baizhu.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 550,
+      "cancelAfterMs": 367,
+      "frames": {
+        "fps": 60,
+        "anim": 33,
+        "hit": 17,
+        "canQueueAfter": 17,
+        "cancels": {
+          "aim": 17,
+          "skill": 17,
+          "burst": 17,
+          "dash": 17,
+          "jump": 17,
+          "swap": 17,
+          "normal": 22,
+          "charged": 19
+        }
+      },
+      "hits": [
+        {
+          "hitId": "baizhu.normal.param1",
+          "offsetsMs": [
+            283
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 283,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "baizhu.normal.2",
+      "skillId": "baizhu.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 650,
+      "cancelAfterMs": 550,
+      "frames": {
+        "fps": 60,
+        "anim": 39,
+        "hit": 25,
+        "canQueueAfter": 25,
+        "cancels": {
+          "aim": 25,
+          "skill": 25,
+          "burst": 25,
+          "dash": 25,
+          "jump": 25,
+          "swap": 25,
+          "normal": 33,
+          "charged": 31
+        }
+      },
+      "hits": [
+        {
+          "hitId": "baizhu.normal.param2",
+          "offsetsMs": [
+            417
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 417,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "baizhu.normal.3",
+      "skillId": "baizhu.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 767,
+      "cancelAfterMs": 667,
+      "frames": {
+        "fps": 60,
+        "anim": 46,
+        "hit": 35,
+        "lands": [
+          23,
+          35
+        ],
+        "canQueueAfter": 35,
+        "cancels": {
+          "aim": 35,
+          "skill": 35,
+          "burst": 35,
+          "dash": 35,
+          "jump": 35,
+          "swap": 35,
+          "normal": 40,
+          "charged": 39
+        }
+      },
+      "hits": [
+        {
+          "hitId": "baizhu.normal.param3",
+          "offsetsMs": [
+            383,
+            583
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 383,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        },
+        {
+          "offsetMs": 583,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "baizhu.normal.4",
+      "skillId": "baizhu.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 1117,
+      "cancelAfterMs": 500,
+      "frames": {
+        "fps": 60,
+        "anim": 67,
+        "hit": 30,
+        "canQueueAfter": 30,
+        "cancels": {
+          "aim": 30,
+          "skill": 30,
+          "burst": 30,
+          "dash": 30,
+          "jump": 30,
+          "swap": 30,
+          "walk": 62,
+          "charged": 57
+        }
+      },
+      "hits": [
+        {
+          "hitId": "baizhu.normal.param4",
+          "offsetsMs": [
+            500
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 500,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "baizhu.charged",
+      "skillId": "baizhu.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 1250,
+      "cancelAfterMs": 883,
+      "frames": {
+        "fps": 60,
+        "anim": 75,
+        "hit": 59,
+        "canQueueAfter": 53,
+        "cancels": {
+          "normal": 70,
+          "charged": 70,
+          "skill": 69,
+          "burst": 70,
+          "dash": 53,
+          "jump": 53,
+          "swap": 68
+        }
+      },
+      "hits": [
+        {
+          "hitId": "baizhu.normal.param5",
+          "offsetsMs": [
+            983
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 983,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ]
+    },
+    {
+      "id": "baizhu.plunge",
+      "skillId": "baizhu.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "baizhu.normal.param9",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "baizhu.normal.param8",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "baizhu.normal.param7",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "baizhu.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "baizhu.skill",
+      "skillId": "baizhu.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 817,
+      "cancelAfterMs": 467,
+      "frames": {
+        "fps": 60,
+        "anim": 49,
+        "hit": 13,
+        "canQueueAfter": 28,
+        "cancels": {
+          "charged": 48,
+          "skill": 40,
+          "burst": 30,
+          "dash": 29,
+          "jump": 29,
+          "walk": 47,
+          "swap": 28
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 383,
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "baizhu.skill.param1",
+          "offsetsMs": [
+            217,
+            1017,
+            1817
+          ],
+          "snapshotOffsetMs": 0
+        }
+      ],
+      "particles": [
+        {
+          "element": "dendro",
+          "countMin": 3,
+          "countMax": 4,
+          "distribution": [
+            {
+              "count": 3,
+              "probability": 0.5
+            },
+            {
+              "count": 4,
+              "probability": 0.5
+            }
+          ],
+          "spawnOffsetMs": 217,
+          "travelMs": 1667,
+          "sourceKind": "hit"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 217,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 1017,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 1817,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        }
+      ]
+    },
+    {
+      "id": "baizhu.c2.gossamer-sprite",
+      "skillId": "baizhu.skill",
+      "kind": "other",
+      "variant": "c2-gossamer-sprite",
+      "activation": {
+        "constellation": 2
+      },
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "baizhu.c2.gossamer-sprite",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": null,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "baizhu-c2",
+          "icdTag": "elemental-art"
+        }
+      ]
+    },
+    {
+      "id": "baizhu.burst",
+      "skillId": "baizhu.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 1750,
+      "cancelAfterMs": 1700,
+      "frames": {
+        "fps": 60,
+        "anim": 105,
+        "canQueueAfter": 102,
+        "cancels": {
+          "normal": 104,
+          "skill": 104,
+          "jump": 104,
+          "walk": 104,
+          "swap": 102
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 83,
+        "attackSpeedAffected": false
+      },
+      "hits": [],
+      "applications": [
+        {
+          "offsetMs": 4200,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        },
+        {
+          "offsetMs": 6633,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        },
+        {
+          "offsetMs": 9067,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        },
+        {
+          "offsetMs": 11500,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        },
+        {
+          "offsetMs": 13933,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        },
+        {
+          "offsetMs": 16467,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "baizhu.pulsing-clarity",
+        "spawnOffsetMs": 1350,
+        "firstTickOffsetMs": 2850,
+        "intervalsMs": [
+          2433,
+          2433,
+          2433,
+          2433,
+          2533
+        ],
+        "durationMs": 15117,
+        "tickCap": 6,
+        "hitId": "baizhu.burst.param7",
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "baizhu.shield-absorption"
+          },
+          "offsetMs": 1350,
+          "durationMs": 15117,
+          "hitlagAffected": false
+        },
+        {
+          "buff": {
+            "id": "baizhu.a1.wood-favor"
+          },
+          "offsetMs": 3717,
+          "durationMs": 18267,
+          "hitlagAffected": true,
+          "activation": {
+            "ascension": 4
+          }
+        },
+        {
+          "buff": {
+            "id": "baizhu.c4-cast"
+          },
+          "offsetMs": 0,
+          "durationMs": 15000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 4
+          }
+        }
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "baizhu.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "baizhu.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "baizhu.pulsingClarity",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 14000
+                }
+              }
+            },
+            {
+              "key": "baizhu.seamlessShield",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 2500
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-pulsingClarity",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "baizhu.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "baizhu.pulsingClarity",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "baizhu.seamlessShield",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-seamlessShield-c6",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "baizhu.skill",
+                  "baizhu.c2.gossamer-sprite"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "activation": {
+                "constellation": 6
+              },
+              "updates": [
+                {
+                  "state": "baizhu.seamlessShield",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "baizhu.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "baizhu.plunge.timing",
+      "area": "timing"
+    },
+    {
+      "id": "baizhu.c2.gossamer-sprite.timing",
+      "area": "timing"
+    }
+  ]
+}

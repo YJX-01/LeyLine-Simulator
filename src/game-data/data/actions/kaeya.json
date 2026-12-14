@@ -1,0 +1,738 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "kaeya.actions"
+  },
+  "character": {
+    "id": "kaeya"
+  },
+  "actions": [
+    {
+      "id": "kaeya.normal.1",
+      "skillId": "kaeya.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 500,
+      "cancelAfterMs": 233,
+      "frames": {
+        "fps": 60,
+        "anim": 30,
+        "hit": 14,
+        "canQueueAfter": 14,
+        "cancels": {
+          "aim": 14,
+          "skill": 14,
+          "burst": 14,
+          "dash": 14,
+          "jump": 14,
+          "swap": 14,
+          "normal": 21
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "kaeya.normal.param1",
+          "offsetsMs": [
+            233
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "kaeya.normal.2",
+      "skillId": "kaeya.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 417,
+      "cancelAfterMs": 150,
+      "frames": {
+        "fps": 60,
+        "anim": 25,
+        "hit": 9,
+        "canQueueAfter": 9,
+        "cancels": {
+          "aim": 9,
+          "skill": 9,
+          "burst": 9,
+          "dash": 9,
+          "jump": 9,
+          "swap": 9,
+          "normal": 21
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "kaeya.normal.param2",
+          "offsetsMs": [
+            150
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "kaeya.normal.3",
+      "skillId": "kaeya.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 783,
+      "cancelAfterMs": 233,
+      "frames": {
+        "fps": 60,
+        "anim": 47,
+        "hit": 14,
+        "canQueueAfter": 14,
+        "cancels": {
+          "aim": 14,
+          "skill": 14,
+          "burst": 14,
+          "dash": 14,
+          "jump": 14,
+          "swap": 14,
+          "normal": 39
+        },
+        "hitlag": {
+          "haltFrames": 3.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "kaeya.normal.param3",
+          "offsetsMs": [
+            233
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "kaeya.normal.4",
+      "skillId": "kaeya.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 767,
+      "cancelAfterMs": 383,
+      "frames": {
+        "fps": 60,
+        "anim": 46,
+        "hit": 23,
+        "canQueueAfter": 23,
+        "cancels": {
+          "aim": 23,
+          "skill": 23,
+          "burst": 23,
+          "dash": 23,
+          "jump": 23,
+          "swap": 23,
+          "normal": 38
+        },
+        "hitlag": {
+          "haltFrames": 3.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "kaeya.normal.param4",
+          "offsetsMs": [
+            383
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "kaeya.normal.5",
+      "skillId": "kaeya.normal",
+      "kind": "normal",
+      "variant": "a5",
+      "durationMs": 1067,
+      "cancelAfterMs": 500,
+      "frames": {
+        "fps": 60,
+        "anim": 64,
+        "hit": 30,
+        "canQueueAfter": 30,
+        "cancels": {
+          "aim": 30,
+          "skill": 30,
+          "burst": 30,
+          "dash": 30,
+          "jump": 30,
+          "swap": 30
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "kaeya.normal.param5",
+          "offsetsMs": [
+            500
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "kaeya.charged",
+      "skillId": "kaeya.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 917,
+      "cancelAfterMs": 400,
+      "frames": {
+        "fps": 60,
+        "anim": 55,
+        "hit": 16,
+        "lands": [
+          16,
+          16
+        ],
+        "canQueueAfter": 24,
+        "cancels": {
+          "skill": 37,
+          "burst": 36,
+          "dash": 25,
+          "jump": 24,
+          "swap": 34
+        }
+      },
+      "hits": [
+        {
+          "hitId": "kaeya.normal.param6",
+          "offsetsMs": [
+            267
+          ]
+        },
+        {
+          "hitId": "kaeya.normal.param7",
+          "offsetsMs": [
+            267
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kaeya.plunge",
+      "skillId": "kaeya.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": 1283,
+      "cancelAfterMs": 783,
+      "frames": {
+        "fps": 60,
+        "anim": 77,
+        "hit": 47,
+        "canQueueAfter": 47,
+        "cancels": {
+          "normal": 56,
+          "skill": 57,
+          "burst": 56,
+          "dash": 47,
+          "walk": 75,
+          "swap": 67
+        }
+      },
+      "hits": [
+        {
+          "hitId": "kaeya.normal.param11",
+          "offsetsMs": [
+            783
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "durationMs": 1233,
+          "cancelAfterMs": 750,
+          "frames": {
+            "fps": 60,
+            "anim": 74,
+            "hit": 45,
+            "canQueueAfter": 45,
+            "cancels": {
+              "normal": 55,
+              "skill": 55,
+              "burst": 55,
+              "dash": 45,
+              "walk": 73,
+              "swap": 64
+            }
+          },
+          "hits": [
+            {
+              "hitId": "kaeya.normal.param10",
+              "offsetsMs": [
+                750
+              ]
+            }
+          ]
+        },
+        "high-collision": {
+          "durationMs": 1283,
+          "cancelAfterMs": 783,
+          "frames": {
+            "fps": 60,
+            "anim": 77,
+            "hit": 47,
+            "lands": [
+              39,
+              47
+            ],
+            "canQueueAfter": 47,
+            "cancels": {
+              "normal": 56,
+              "skill": 57,
+              "burst": 56,
+              "dash": 47,
+              "walk": 75,
+              "swap": 67
+            }
+          },
+          "hits": [
+            {
+              "hitId": "kaeya.normal.param9",
+              "offsetsMs": [
+                650
+              ]
+            },
+            {
+              "hitId": "kaeya.normal.param11",
+              "offsetsMs": [
+                783
+              ]
+            }
+          ]
+        },
+        "low-collision": {
+          "durationMs": 1233,
+          "cancelAfterMs": 750,
+          "frames": {
+            "fps": 60,
+            "anim": 74,
+            "hit": 45,
+            "lands": [
+              39,
+              45
+            ],
+            "canQueueAfter": 45,
+            "cancels": {
+              "normal": 55,
+              "skill": 55,
+              "burst": 55,
+              "dash": 45,
+              "walk": 73,
+              "swap": 64
+            }
+          },
+          "hits": [
+            {
+              "hitId": "kaeya.normal.param9",
+              "offsetsMs": [
+                650
+              ]
+            },
+            {
+              "hitId": "kaeya.normal.param10",
+              "offsetsMs": [
+                750
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kaeya.skill",
+      "skillId": "kaeya.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 883,
+      "cancelAfterMs": 417,
+      "frames": {
+        "fps": 60,
+        "anim": 53,
+        "hit": 28,
+        "canQueueAfter": 25,
+        "cancels": {
+          "burst": 52,
+          "dash": 25,
+          "jump": 26,
+          "swap": 49
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 417,
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "kaeya.skill.param1",
+          "offsetsMs": [
+            467
+          ],
+          "snapshotOffsetMs": 0
+        }
+      ],
+      "particles": [
+        {
+          "element": "cryo",
+          "countMin": 2,
+          "countMax": 3,
+          "distribution": [
+            {
+              "count": 2,
+              "probability": 0.33
+            },
+            {
+              "count": 3,
+              "probability": 0.67
+            }
+          ],
+          "spawnOffsetMs": 467,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 300
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 467,
+          "element": "cryo",
+          "units": 2,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ]
+    },
+    {
+      "id": "kaeya.burst",
+      "skillId": "kaeya.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 1300,
+      "cancelAfterMs": 1017,
+      "frames": {
+        "fps": 60,
+        "anim": 78,
+        "hit": 53,
+        "canQueueAfter": 61,
+        "cancels": {
+          "normal": 77,
+          "dash": 62,
+          "jump": 61,
+          "swap": 77
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 800,
+        "energyDrainOffsetMs": 850,
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false,
+        "summonSpawnOffsetMs": 883
+      },
+      "hits": [],
+      "applications": [
+        {
+          "offsetMs": 883,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        }
+      ],
+      "summonCadence": {
+        "id": "kaeya.glacial-waltz",
+        "spawnOffsetMs": 883,
+        "firstTickOffsetMs": 0,
+        "intervalMs": 667,
+        "durationMs": 8017,
+        "tickCap": 13,
+        "hitId": "kaeya.burst.param1",
+        "snapshotOffsetMs": 0,
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "variants": {
+        "c2-1": {
+          "summonCadence": {
+            "id": "kaeya.glacial-waltz",
+            "spawnOffsetMs": 883,
+            "firstTickOffsetMs": 0,
+            "intervalMs": 667,
+            "durationMs": 10517,
+            "tickCap": 16,
+            "hitId": "kaeya.burst.param1",
+            "snapshotOffsetMs": 0,
+            "replayPolicy": "replace",
+            "deployable": true,
+            "hitlagAffected": false
+          }
+        },
+        "c2-2": {
+          "summonCadence": {
+            "id": "kaeya.glacial-waltz",
+            "spawnOffsetMs": 883,
+            "firstTickOffsetMs": 0,
+            "intervalMs": 667,
+            "durationMs": 13017,
+            "tickCap": 20,
+            "hitId": "kaeya.burst.param1",
+            "snapshotOffsetMs": 0,
+            "replayPolicy": "replace",
+            "deployable": true,
+            "hitlagAffected": false
+          }
+        },
+        "c2": {
+          "summonCadence": {
+            "id": "kaeya.glacial-waltz",
+            "spawnOffsetMs": 883,
+            "firstTickOffsetMs": 0,
+            "intervalMs": 667,
+            "durationMs": 15017,
+            "tickCap": 23,
+            "hitId": "kaeya.burst.param1",
+            "snapshotOffsetMs": 0,
+            "replayPolicy": "replace",
+            "deployable": true,
+            "hitlagAffected": false
+          }
+        }
+      }
+    },
+    {
+      "id": "kaeya.burst.c6",
+      "skillId": "kaeya.burst",
+      "kind": "burst",
+      "variant": "c6",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": 1300,
+      "cancelAfterMs": 1017,
+      "frames": {
+        "fps": 60,
+        "anim": 78,
+        "hit": 53,
+        "canQueueAfter": 61,
+        "cancels": {
+          "normal": 77,
+          "dash": 62,
+          "jump": 61,
+          "swap": 77
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 800,
+        "energyDrainOffsetMs": 850,
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false,
+        "summonSpawnOffsetMs": 883
+      },
+      "hits": [],
+      "applications": [
+        {
+          "offsetMs": 883,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        }
+      ],
+      "summonCadences": [
+        {
+          "id": "kaeya.glacial-waltz",
+          "spawnOffsetMs": 883,
+          "firstTickOffsetMs": 0,
+          "intervalsMs": [
+            500,
+            500,
+            1000
+          ],
+          "durationMs": 8017,
+          "tickCap": 13,
+          "hitId": "kaeya.burst.param1",
+          "snapshotOffsetMs": 0,
+          "replayPolicy": "replace",
+          "deployable": true,
+          "hitlagAffected": false
+        },
+        {
+          "id": "kaeya.glacial-waltz-c6-icicle",
+          "spawnOffsetMs": 883,
+          "firstTickOffsetMs": 1500,
+          "intervalMs": 2000,
+          "durationMs": 8017,
+          "tickCap": 4,
+          "hitId": "kaeya.c6.fourth-icicle",
+          "snapshotOffsetMs": 0,
+          "replayPolicy": "replace",
+          "deployable": true,
+          "hitlagAffected": false
+        }
+      ],
+      "variants": {
+        "c2": {
+          "summonCadences": [
+            {
+              "id": "kaeya.glacial-waltz",
+              "spawnOffsetMs": 883,
+              "firstTickOffsetMs": 0,
+              "intervalsMs": [
+                500,
+                500,
+                1000
+              ],
+              "durationMs": 15017,
+              "tickCap": 23,
+              "hitId": "kaeya.burst.param1",
+              "snapshotOffsetMs": 0,
+              "replayPolicy": "replace",
+              "deployable": true,
+              "hitlagAffected": false
+            },
+            {
+              "id": "kaeya.glacial-waltz-c6-icicle",
+              "spawnOffsetMs": 883,
+              "firstTickOffsetMs": 1500,
+              "intervalMs": 2000,
+              "durationMs": 15017,
+              "tickCap": 7,
+              "hitId": "kaeya.c6.fourth-icicle",
+              "snapshotOffsetMs": 0,
+              "replayPolicy": "replace",
+              "deployable": true,
+              "hitlagAffected": false
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "kaeya.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "kaeya.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "kaeya.glacialWaltzActive",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 8017
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-glacialWaltzActive",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "kaeya.burst",
+                  "kaeya.burst.c6"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "kaeya.glacialWaltzActive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "kaeya.actions.state"
+    }
+  }
+}

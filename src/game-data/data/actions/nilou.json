@@ -1,0 +1,977 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "nilou.actions"
+  },
+  "character": {
+    "id": "nilou"
+  },
+  "actions": [
+    {
+      "id": "nilou.normal.1",
+      "skillId": "nilou.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 400,
+      "cancelAfterMs": 333,
+      "frames": {
+        "fps": 60,
+        "anim": 24,
+        "hit": 12,
+        "canQueueAfter": 12,
+        "cancels": {
+          "aim": 12,
+          "skill": 12,
+          "burst": 12,
+          "dash": 12,
+          "jump": 12,
+          "swap": 12,
+          "normal": 20
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "nilou.normal.param1",
+          "offsetsMs": [
+            200
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "nilou.normal.2",
+      "skillId": "nilou.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 450,
+      "cancelAfterMs": 350,
+      "frames": {
+        "fps": 60,
+        "anim": 27,
+        "hit": 9,
+        "canQueueAfter": 9,
+        "cancels": {
+          "aim": 9,
+          "skill": 9,
+          "burst": 9,
+          "dash": 9,
+          "jump": 9,
+          "swap": 9,
+          "normal": 21
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "nilou.normal.param2",
+          "offsetsMs": [
+            150
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "nilou.normal.3",
+      "skillId": "nilou.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 967,
+      "cancelAfterMs": 283,
+      "frames": {
+        "fps": 60,
+        "anim": 58,
+        "hit": 17,
+        "canQueueAfter": 17,
+        "cancels": {
+          "aim": 17,
+          "skill": 17,
+          "burst": 17,
+          "dash": 17,
+          "jump": 17,
+          "swap": 17
+        },
+        "hitlag": {
+          "haltFrames": 3.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "nilou.normal.param3",
+          "offsetsMs": [
+            283
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "nilou.charged",
+      "skillId": "nilou.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 717,
+      "cancelAfterMs": 450,
+      "frames": {
+        "fps": 60,
+        "anim": 43,
+        "hit": 27,
+        "lands": [
+          26,
+          27
+        ],
+        "canQueueAfter": 27,
+        "cancels": {
+          "normal": 42,
+          "dash": 27,
+          "jump": 27,
+          "swap": 27
+        }
+      },
+      "hits": [
+        {
+          "hitId": "nilou.normal.param4",
+          "offsetsMs": [
+            433
+          ]
+        },
+        {
+          "hitId": "nilou.normal.param5",
+          "offsetsMs": [
+            450
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nilou.plunge",
+      "skillId": "nilou.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "nilou.normal.param9",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "nilou.normal.param8",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "nilou.normal.param7",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "nilou.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "nilou.skill",
+      "skillId": "nilou.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 367,
+      "cancelAfterMs": 283,
+      "frames": {
+        "fps": 60,
+        "anim": 22,
+        "hit": 16,
+        "canQueueAfter": 17,
+        "cancels": {
+          "normal": 19,
+          "skill": 19,
+          "dash": 17,
+          "jump": 17,
+          "swap": 21
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "nilou.skill.param1",
+          "offsetsMs": [
+            267
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "hydro",
+          "countMin": 1,
+          "countMax": 2,
+          "distribution": [
+            {
+              "count": 1,
+              "probability": 0.5
+            },
+            {
+              "count": 2,
+              "probability": 0.5
+            }
+          ],
+          "spawnOffsetMs": 267,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 100
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 267,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        }
+      ]
+    },
+    {
+      "id": "nilou.skill.sword-dance.1",
+      "skillId": "nilou.skill",
+      "kind": "normal",
+      "variant": "sword-dance-1",
+      "durationMs": 333,
+      "cancelAfterMs": 233,
+      "frames": {
+        "fps": 60,
+        "anim": 20,
+        "hit": 14,
+        "canQueueAfter": 14,
+        "cancels": {
+          "aim": 14,
+          "skill": 14,
+          "burst": 14,
+          "dash": 14,
+          "jump": 14,
+          "swap": 14,
+          "normal": 18
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "nilou.skill.param6",
+          "offsetsMs": [
+            233
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "hydro",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 233,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 100
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 233,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        }
+      ],
+      "variants": {
+        "lunar-prayer": {
+          "hits": [
+            {
+              "hitId": "nilou.skill.lunar-prayer-param6",
+              "offsetsMs": [
+                233
+              ]
+            }
+          ],
+          "particles": []
+        }
+      }
+    },
+    {
+      "id": "nilou.skill.sword-dance.2",
+      "skillId": "nilou.skill",
+      "kind": "normal",
+      "variant": "sword-dance-2",
+      "durationMs": 383,
+      "cancelAfterMs": 200,
+      "frames": {
+        "fps": 60,
+        "anim": 23,
+        "hit": 12,
+        "canQueueAfter": 12,
+        "cancels": {
+          "aim": 12,
+          "skill": 12,
+          "burst": 12,
+          "dash": 12,
+          "jump": 12,
+          "swap": 12
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "nilou.skill.param7",
+          "offsetsMs": [
+            200
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "hydro",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 200,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 100
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 200,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        }
+      ],
+      "variants": {
+        "lunar-prayer": {
+          "hits": [
+            {
+              "hitId": "nilou.skill.lunar-prayer-param7",
+              "offsetsMs": [
+                200
+              ]
+            }
+          ],
+          "particles": []
+        }
+      }
+    },
+    {
+      "id": "nilou.skill.sword-dance.3",
+      "skillId": "nilou.skill",
+      "kind": "normal",
+      "variant": "sword-dance-3",
+      "durationMs": 1000,
+      "cancelAfterMs": 583,
+      "frames": {
+        "fps": 60,
+        "anim": 60,
+        "hit": 35,
+        "canQueueAfter": 35,
+        "cancels": {
+          "aim": 35,
+          "skill": 35,
+          "burst": 35,
+          "dash": 35,
+          "jump": 35,
+          "swap": 35,
+          "normal": 55
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "nilou.skill.param4",
+          "offsetsMs": [
+            583
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "hydro",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 583,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 100
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 583,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "nilou.a1.bountiful-core"
+          },
+          "offsetMs": 500,
+          "durationMs": 30000,
+          "hitlagAffected": true,
+          "activation": {
+            "ascension": 4
+          }
+        },
+        {
+          "buff": {
+            "id": "nilou.c4.fricative-pulse"
+          },
+          "offsetMs": 583,
+          "durationMs": 8000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 4
+          }
+        }
+      ],
+      "variants": {
+        "lunar-prayer": {
+          "hits": [
+            {
+              "hitId": "nilou.skill.lunar-prayer-param4",
+              "offsetsMs": [
+                583
+              ]
+            }
+          ],
+          "particles": [],
+          "spawnsBuffs": []
+        }
+      }
+    },
+    {
+      "id": "nilou.skill.whirling-steps.1",
+      "skillId": "nilou.skill",
+      "kind": "skill",
+      "variant": "whirling-steps-1",
+      "durationMs": 550,
+      "cancelAfterMs": 433,
+      "frames": {
+        "fps": 60,
+        "anim": 33,
+        "hit": 21,
+        "canQueueAfter": 26,
+        "cancels": {
+          "normal": 27,
+          "skill": 27,
+          "dash": 26,
+          "jump": 27,
+          "swap": 31
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "nilou.skill.param2",
+          "offsetsMs": [
+            350
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "hydro",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 350,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 100
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 350,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        }
+      ]
+    },
+    {
+      "id": "nilou.skill.whirling-steps.2",
+      "skillId": "nilou.skill",
+      "kind": "skill",
+      "variant": "whirling-steps-2",
+      "durationMs": 1033,
+      "cancelAfterMs": 533,
+      "frames": {
+        "fps": 60,
+        "anim": 62,
+        "hit": 29,
+        "canQueueAfter": 32,
+        "cancels": {
+          "normal": 40,
+          "skill": 32,
+          "burst": 40,
+          "dash": 36,
+          "jump": 37
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "nilou.skill.param3",
+          "offsetsMs": [
+            483
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "hydro",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 483,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 100
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 483,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        }
+      ]
+    },
+    {
+      "id": "nilou.skill.whirling-steps.3",
+      "skillId": "nilou.skill",
+      "kind": "skill",
+      "variant": "whirling-steps-3",
+      "durationMs": 1050,
+      "cancelAfterMs": 950,
+      "frames": {
+        "fps": 60,
+        "anim": 63,
+        "hit": 43,
+        "canQueueAfter": 57,
+        "cancels": {
+          "dash": 57,
+          "jump": 57,
+          "swap": 61
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "nilou.skill.param5",
+          "offsetsMs": [
+            717
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "hydro",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 717,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 100
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 717,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        }
+      ],
+      "summonCadence": {
+        "id": "nilou.tranquility-aura",
+        "spawnOffsetMs": 667,
+        "firstTickOffsetMs": 17,
+        "intervalMs": 500,
+        "durationMs": 12000,
+        "tickCap": 24,
+        "hitId": null,
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": true
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "nilou.a1.bountiful-core"
+          },
+          "offsetMs": 667,
+          "durationMs": 30000,
+          "hitlagAffected": true,
+          "activation": {
+            "ascension": 4
+          }
+        },
+        {
+          "buff": {
+            "id": "nilou.c4.fricative-pulse"
+          },
+          "offsetMs": 717,
+          "durationMs": 8000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "nilou.burst",
+      "skillId": "nilou.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 1833,
+      "cancelAfterMs": 1783,
+      "frames": {
+        "fps": 60,
+        "anim": 110,
+        "hit": 91,
+        "canQueueAfter": 107,
+        "cancels": {
+          "normal": 108,
+          "skill": 108,
+          "jump": 109,
+          "swap": 107
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 67,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "nilou.burst.param1",
+          "offsetsMs": [
+            1517
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1517,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "nilou.lingering-aeon",
+        "spawnOffsetMs": 1517,
+        "firstTickOffsetMs": 2017,
+        "durationMs": 2018,
+        "tickCap": 1,
+        "hitId": "nilou.burst.param2",
+        "replayPolicy": "replace",
+        "deployable": true
+      }
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "nilou.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "nilou.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "nilou.pirouette",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 10000
+                }
+              }
+            },
+            {
+              "key": "nilou.lunarPrayer",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 8000
+                }
+              }
+            },
+            {
+              "key": "nilou.tranquilityAura",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 12000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-pirouette",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "nilou.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "nilou.pirouette",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-lunarPrayer",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "nilou.skill.sword-dance.3"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "nilou.pirouette",
+                  "operation": "clear"
+                },
+                {
+                  "state": "nilou.lunarPrayer",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-tranquilityAura",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "nilou.skill.whirling-steps.3"
+                ]
+              },
+              "phase": "after",
+              "priority": 3,
+              "updates": [
+                {
+                  "state": "nilou.pirouette",
+                  "operation": "clear"
+                },
+                {
+                  "state": "nilou.tranquilityAura",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "leave-pirouette-and-lunarPrayer",
+              "selector": {
+                "kinds": [
+                  "action",
+                  "state-change"
+                ],
+                "actor": "any",
+                "target": "any",
+                "observation": {
+                  "key": "leftField",
+                  "test": "true"
+                }
+              },
+              "phase": "after",
+              "priority": 4,
+              "updates": [
+                {
+                  "state": "nilou.pirouette",
+                  "operation": "clear"
+                },
+                {
+                  "state": "nilou.lunarPrayer",
+                  "operation": "clear"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "nilou.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "nilou.plunge.timing",
+      "area": "timing"
+    }
+  ]
+}

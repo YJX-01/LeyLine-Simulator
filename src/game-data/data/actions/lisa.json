@@ -1,0 +1,811 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "lisa.actions"
+  },
+  "character": {
+    "id": "lisa"
+  },
+  "actions": [
+    {
+      "id": "lisa.normal.1",
+      "skillId": "lisa.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 500,
+      "cancelAfterMs": 433,
+      "frames": {
+        "fps": 60,
+        "anim": 30,
+        "hit": 26,
+        "canQueueAfter": 26,
+        "cancels": {
+          "aim": 26,
+          "skill": 26,
+          "burst": 26,
+          "dash": 26,
+          "jump": 26,
+          "swap": 26
+        }
+      },
+      "hits": [
+        {
+          "hitId": "lisa.normal.param1",
+          "offsetsMs": [
+            433
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 433,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "lisa-electro"
+        }
+      ]
+    },
+    {
+      "id": "lisa.normal.2",
+      "skillId": "lisa.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 400,
+      "cancelAfterMs": 300,
+      "frames": {
+        "fps": 60,
+        "anim": 24,
+        "hit": 18,
+        "canQueueAfter": 18,
+        "cancels": {
+          "aim": 18,
+          "skill": 18,
+          "burst": 18,
+          "dash": 18,
+          "jump": 18,
+          "swap": 18,
+          "normal": 20
+        }
+      },
+      "hits": [
+        {
+          "hitId": "lisa.normal.param2",
+          "offsetsMs": [
+            300
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 300,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "lisa-electro"
+        }
+      ]
+    },
+    {
+      "id": "lisa.normal.3",
+      "skillId": "lisa.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 667,
+      "cancelAfterMs": 283,
+      "frames": {
+        "fps": 60,
+        "anim": 40,
+        "hit": 17,
+        "canQueueAfter": 17,
+        "cancels": {
+          "aim": 17,
+          "skill": 17,
+          "burst": 17,
+          "dash": 17,
+          "jump": 17,
+          "swap": 17,
+          "charged": 34
+        }
+      },
+      "hits": [
+        {
+          "hitId": "lisa.normal.param3",
+          "offsetsMs": [
+            283
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 283,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "lisa-electro"
+        }
+      ]
+    },
+    {
+      "id": "lisa.normal.4",
+      "skillId": "lisa.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 950,
+      "cancelAfterMs": 517,
+      "frames": {
+        "fps": 60,
+        "anim": 57,
+        "hit": 31,
+        "canQueueAfter": 31,
+        "cancels": {
+          "aim": 31,
+          "skill": 31,
+          "burst": 31,
+          "dash": 31,
+          "jump": 31,
+          "swap": 31
+        }
+      },
+      "hits": [
+        {
+          "hitId": "lisa.normal.param4",
+          "offsetsMs": [
+            517
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 517,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "lisa-electro"
+        }
+      ]
+    },
+    {
+      "id": "lisa.charged",
+      "skillId": "lisa.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 1550,
+      "cancelAfterMs": 1167,
+      "frames": {
+        "fps": 60,
+        "anim": 93,
+        "hit": 70,
+        "windup": 0,
+        "canQueueAfter": 70,
+        "cancels": {
+          "normal": 91,
+          "charged": 90,
+          "dash": 70,
+          "jump": 70,
+          "swap": 90
+        }
+      },
+      "hits": [
+        {
+          "hitId": "lisa.normal.param5",
+          "offsetsMs": [
+            1167
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1167,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "variants": {
+        "from-normal": {
+          "durationMs": 1317,
+          "cancelAfterMs": 933,
+          "frames": {
+            "fps": 60,
+            "anim": 79,
+            "hit": 56,
+            "windup": 14,
+            "canQueueAfter": 56,
+            "cancels": {
+              "normal": 77,
+              "charged": 76,
+              "dash": 56,
+              "jump": 56,
+              "swap": 76
+            }
+          },
+          "hits": [
+            {
+              "hitId": "lisa.normal.param5",
+              "offsetsMs": [
+                933
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 933,
+              "element": "electro",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lisa.plunge",
+      "skillId": "lisa.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": 1133,
+      "cancelAfterMs": 783,
+      "frames": {
+        "fps": 60,
+        "anim": 68,
+        "hit": 47,
+        "canQueueAfter": 47,
+        "cancels": {
+          "normal": 60,
+          "charged": 51,
+          "skill": 58,
+          "burst": 59,
+          "dash": 47,
+          "walk": 67,
+          "swap": 52
+        }
+      },
+      "hits": [
+        {
+          "hitId": "lisa.normal.param9",
+          "offsetsMs": [
+            783
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 783,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "durationMs": 1117,
+          "cancelAfterMs": 750,
+          "frames": {
+            "fps": 60,
+            "anim": 67,
+            "hit": 45,
+            "canQueueAfter": 45,
+            "cancels": {
+              "normal": 58,
+              "charged": 48,
+              "skill": 58,
+              "burst": 57,
+              "dash": 45,
+              "walk": 66,
+              "swap": 50
+            }
+          },
+          "hits": [
+            {
+              "hitId": "lisa.normal.param8",
+              "offsetsMs": [
+                750
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 750,
+              "element": "electro",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        },
+        "high-collision": {
+          "durationMs": 1133,
+          "cancelAfterMs": 783,
+          "frames": {
+            "fps": 60,
+            "anim": 68,
+            "hit": 47,
+            "lands": [
+              39,
+              47
+            ],
+            "canQueueAfter": 47,
+            "cancels": {
+              "normal": 60,
+              "charged": 51,
+              "skill": 58,
+              "burst": 59,
+              "dash": 47,
+              "walk": 67,
+              "swap": 52
+            }
+          },
+          "hits": [
+            {
+              "hitId": "lisa.normal.param7",
+              "offsetsMs": [
+                650
+              ]
+            },
+            {
+              "hitId": "lisa.normal.param9",
+              "offsetsMs": [
+                783
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 783,
+              "element": "electro",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        },
+        "low-collision": {
+          "durationMs": 1117,
+          "cancelAfterMs": 750,
+          "frames": {
+            "fps": 60,
+            "anim": 67,
+            "hit": 45,
+            "lands": [
+              39,
+              45
+            ],
+            "canQueueAfter": 45,
+            "cancels": {
+              "normal": 58,
+              "charged": 48,
+              "skill": 58,
+              "burst": 57,
+              "dash": 45,
+              "walk": 66,
+              "swap": 50
+            }
+          },
+          "hits": [
+            {
+              "hitId": "lisa.normal.param7",
+              "offsetsMs": [
+                650
+              ]
+            },
+            {
+              "hitId": "lisa.normal.param8",
+              "offsetsMs": [
+                750
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 750,
+              "element": "electro",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lisa.skill",
+      "skillId": "lisa.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 667,
+      "cancelAfterMs": 333,
+      "frames": {
+        "fps": 60,
+        "anim": 40,
+        "hit": 22,
+        "canQueueAfter": 20,
+        "cancels": {
+          "normal": 37,
+          "charged": 38,
+          "dash": 35,
+          "jump": 20,
+          "swap": 20
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 283,
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "lisa.skill.param6",
+          "offsetsMs": [
+            367
+          ],
+          "snapshotOffsetMs": 0
+        }
+      ],
+      "particles": [],
+      "applications": [
+        {
+          "offsetMs": 367,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "lisa-electro"
+        }
+      ]
+    },
+    {
+      "id": "lisa.skill.hold",
+      "skillId": "lisa.skill",
+      "kind": "skill",
+      "variant": "hold",
+      "durationMs": 2383,
+      "cancelAfterMs": 1933,
+      "frames": {
+        "fps": 60,
+        "anim": 143,
+        "hit": 117,
+        "canQueueAfter": 116,
+        "cancels": {
+          "charged": 138,
+          "burst": 138,
+          "dash": 116,
+          "jump": 117,
+          "swap": 117
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 1900,
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "lisa.skill.param1",
+          "offsetsMs": [
+            1950
+          ],
+          "snapshotOffsetMs": 0
+        }
+      ],
+      "particles": [
+        {
+          "element": "electro",
+          "countMin": 5,
+          "countMax": 5,
+          "spawnOffsetMs": 1950,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 200
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1950,
+          "element": "electro",
+          "units": 2,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "variants": {
+        "stacks-0": {
+          "hits": [
+            {
+              "hitId": "lisa.skill.param1",
+              "offsetsMs": [
+                1950
+              ],
+              "snapshotOffsetMs": 0
+            }
+          ]
+        },
+        "stacks-1": {
+          "hits": [
+            {
+              "hitId": "lisa.skill.param2",
+              "offsetsMs": [
+                1950
+              ],
+              "snapshotOffsetMs": 0
+            }
+          ]
+        },
+        "stacks-2": {
+          "hits": [
+            {
+              "hitId": "lisa.skill.param3",
+              "offsetsMs": [
+                1950
+              ],
+              "snapshotOffsetMs": 0
+            }
+          ]
+        },
+        "stacks-3": {
+          "hits": [
+            {
+              "hitId": "lisa.skill.param4",
+              "offsetsMs": [
+                1950
+              ],
+              "snapshotOffsetMs": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lisa.burst",
+      "skillId": "lisa.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 1467,
+      "cancelAfterMs": 933,
+      "frames": {
+        "fps": 60,
+        "anim": 88,
+        "hit": 56,
+        "canQueueAfter": 56,
+        "cancels": {
+          "normal": 86,
+          "charged": 86,
+          "skill": 87,
+          "jump": 57,
+          "swap": 56
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 883,
+        "energyDrainOffsetMs": 1050,
+        "snapshotOffsetMs": 917,
+        "attackSpeedAffected": false,
+        "summonSpawnOffsetMs": 933
+      },
+      "hits": [],
+      "summonCadence": {
+        "id": "lisa.lightning-rose",
+        "spawnOffsetMs": 933,
+        "firstTickOffsetMs": 1050,
+        "intervalMs": 500,
+        "durationMs": 15051,
+        "tickCap": 29,
+        "hitId": "lisa.burst.param1",
+        "snapshotOffsetMs": 917,
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "lisa.a1.lightning-rose-defence"
+          },
+          "offsetMs": 1983,
+          "durationMs": 10000,
+          "hitlagAffected": true,
+          "activation": {
+            "ascension": 4
+          }
+        }
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "lisa.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "lisa.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "lisa.lightningRoseActive",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 15051
+                }
+              }
+            },
+            {
+              "key": "lisa.conductiveStacks",
+              "type": {
+                "kind": "quantity",
+                "unit": "count"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "quantity",
+                "unit": "count",
+                "value": 0
+              },
+              "capacity": 3,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 15000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-lightningRoseActive",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "lisa.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "lisa.lightningRoseActive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "gain-conductive-skill",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "lisa.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "lisa.conductiveStacks",
+                  "operation": "add",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "quantity",
+                      "unit": "count",
+                      "value": 1
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "gain-conductive-charged",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "lisa.charged"
+                ]
+              },
+              "phase": "after",
+              "priority": 3,
+              "activation": {
+                "ascension": 1
+              },
+              "updates": [
+                {
+                  "state": "lisa.conductiveStacks",
+                  "operation": "add",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "quantity",
+                      "unit": "count",
+                      "value": 1
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "clear-conductive-hold",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "lisa.skill.hold"
+                ]
+              },
+              "phase": "after",
+              "priority": 4,
+              "updates": [
+                {
+                  "state": "lisa.conductiveStacks",
+                  "operation": "clear"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "lisa.actions.state"
+    }
+  }
+}

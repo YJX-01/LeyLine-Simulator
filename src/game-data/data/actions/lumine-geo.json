@@ -1,0 +1,885 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "lumine-geo.actions"
+  },
+  "character": {
+    "id": "lumine-geo"
+  },
+  "actions": [
+    {
+      "id": "lumine-geo.normal.1",
+      "skillId": "lumine-geo.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 533,
+      "cancelAfterMs": 400,
+      "frames": {
+        "fps": 60,
+        "anim": 32,
+        "hit": 16,
+        "canQueueAfter": 16,
+        "cancels": {
+          "aim": 16,
+          "skill": 16,
+          "burst": 16,
+          "dash": 16,
+          "jump": 16,
+          "swap": 16,
+          "normal": 24
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "lumine-geo.normal.param1",
+          "offsetsMs": [
+            267
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "lumine-geo.normal.2",
+      "skillId": "lumine-geo.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 383,
+      "cancelAfterMs": 350,
+      "frames": {
+        "fps": 60,
+        "anim": 23,
+        "hit": 10,
+        "canQueueAfter": 10,
+        "cancels": {
+          "aim": 10,
+          "skill": 10,
+          "burst": 10,
+          "dash": 10,
+          "jump": 10,
+          "swap": 10,
+          "normal": 21
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "lumine-geo.normal.param2",
+          "offsetsMs": [
+            167
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "lumine-geo.normal.3",
+      "skillId": "lumine-geo.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 650,
+      "cancelAfterMs": 450,
+      "frames": {
+        "fps": 60,
+        "anim": 39,
+        "hit": 19,
+        "canQueueAfter": 19,
+        "cancels": {
+          "aim": 19,
+          "skill": 19,
+          "burst": 19,
+          "dash": 19,
+          "jump": 19,
+          "swap": 19,
+          "normal": 27
+        },
+        "hitlag": {
+          "haltFrames": 3.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "lumine-geo.normal.param3",
+          "offsetsMs": [
+            317
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "lumine-geo.normal.4",
+      "skillId": "lumine-geo.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 750,
+      "cancelAfterMs": 633,
+      "frames": {
+        "fps": 60,
+        "anim": 45,
+        "hit": 23,
+        "canQueueAfter": 23,
+        "cancels": {
+          "aim": 23,
+          "skill": 23,
+          "burst": 23,
+          "dash": 23,
+          "jump": 23,
+          "swap": 23,
+          "normal": 38
+        },
+        "hitlag": {
+          "haltFrames": 3.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "lumine-geo.normal.param4",
+          "offsetsMs": [
+            383
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "lumine-geo.normal.5",
+      "skillId": "lumine-geo.normal",
+      "kind": "normal",
+      "variant": "a5",
+      "durationMs": 1067,
+      "cancelAfterMs": 233,
+      "frames": {
+        "fps": 60,
+        "anim": 64,
+        "hit": 14,
+        "canQueueAfter": 14,
+        "cancels": {
+          "aim": 14,
+          "skill": 14,
+          "burst": 14,
+          "dash": 14,
+          "jump": 14,
+          "swap": 14
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "lumine-geo.normal.param5",
+          "offsetsMs": [
+            233
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "a4-collapse": {
+          "hits": [
+            {
+              "hitId": "lumine-geo.normal.param5",
+              "offsetsMs": [
+                233
+              ],
+              "hitlag": {
+                "haltFrames": 6,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            },
+            {
+              "hitId": "lumine-geo.a1.collapse",
+              "offsetsMs": [
+                333
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 333,
+              "element": "geo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lumine-geo.charged",
+      "skillId": "lumine-geo.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 967,
+      "cancelAfterMs": 417,
+      "frames": {
+        "fps": 60,
+        "anim": 58,
+        "hit": 25,
+        "lands": [
+          14,
+          25
+        ],
+        "canQueueAfter": 25,
+        "cancels": {
+          "skill": 34,
+          "burst": 35,
+          "dash": 25,
+          "jump": 25,
+          "swap": 25
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "lumine-geo.normal.param6",
+          "offsetsMs": [
+            233
+          ]
+        },
+        {
+          "hitId": "lumine-geo.normal.param7",
+          "offsetsMs": [
+            417
+          ]
+        }
+      ],
+      "variants": {
+        "cragbreak": {
+          "hits": [
+            {
+              "hitId": "lumine-geo.normal.cragbreak-1",
+              "offsetsMs": [
+                233
+              ]
+            },
+            {
+              "hitId": "lumine-geo.normal.cragbreak-2",
+              "offsetsMs": [
+                417
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 233,
+              "element": "geo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            },
+            {
+              "offsetMs": 417,
+              "element": "geo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ],
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "lumine-geo.cragbreak-shield"
+              },
+              "offsetMs": 233,
+              "durationMs": 15000,
+              "hitlagAffected": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lumine-geo.plunge",
+      "skillId": "lumine-geo.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "lumine-geo.normal.param11",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "lumine-geo.normal.param10",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "lumine-geo.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "lumine-geo.normal.param11",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "lumine-geo.skill",
+      "skillId": "lumine-geo.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 1333,
+      "cancelAfterMs": 383,
+      "frames": {
+        "fps": 60,
+        "anim": 80,
+        "hit": 62,
+        "canQueueAfter": 23,
+        "cancels": {
+          "normal": 79,
+          "dash": 23,
+          "jump": 24,
+          "swap": 65
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 383,
+        "snapshotOffsetMs": 400,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "lumine-geo.skill.param1",
+          "offsetsMs": [
+            1033
+          ],
+          "snapshotOffsetMs": 400,
+          "hitlag": {
+            "haltFrames": 3,
+            "factor": 0.05,
+            "canBeDefenseHalted": true,
+            "deployable": true
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "geo",
+          "countMin": 3,
+          "countMax": 4,
+          "distribution": [
+            {
+              "count": 3,
+              "probability": 0.67
+            },
+            {
+              "count": 4,
+              "probability": 0.33
+            }
+          ],
+          "spawnOffsetMs": 1033,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 0
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1033,
+          "element": "geo",
+          "units": 2,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        }
+      ],
+      "variants": {
+        "short-hold": {
+          "durationMs": 900,
+          "cancelAfterMs": 517,
+          "frames": {
+            "fps": 60,
+            "anim": 54,
+            "hit": 29,
+            "canQueueAfter": 31,
+            "cancels": {
+              "dash": 31,
+              "jump": 32,
+              "swap": 40
+            }
+          },
+          "behavior": {
+            "cooldownStartOffsetMs": 417,
+            "snapshotOffsetMs": 400,
+            "attackSpeedAffected": false
+          },
+          "hits": [
+            {
+              "hitId": "lumine-geo.skill.param1",
+              "offsetsMs": [
+                483
+              ],
+              "snapshotOffsetMs": 400,
+              "hitlag": {
+                "haltFrames": 3,
+                "factor": 0.05,
+                "canBeDefenseHalted": true,
+                "deployable": true
+              }
+            }
+          ],
+          "particles": [
+            {
+              "element": "geo",
+              "countMin": 3,
+              "countMax": 4,
+              "distribution": [
+                {
+                  "count": 3,
+                  "probability": 0.67
+                },
+                {
+                  "count": 4,
+                  "probability": 0.33
+                }
+              ],
+              "spawnOffsetMs": 483,
+              "travelMs": 1667,
+              "sourceKind": "hit",
+              "icdMs": 0
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 483,
+              "element": "geo",
+              "units": 2,
+              "icdGroup": "default",
+              "icdTag": "elemental-art"
+            }
+          ]
+        },
+        "c2": {
+          "summonCadence": {
+            "id": "lumine-geo.meteorite-meltdown",
+            "spawnOffsetMs": 1033,
+            "firstTickOffsetMs": 30000,
+            "durationMs": 30001,
+            "tickCap": 1,
+            "hitId": "lumine-geo.c2.rockcore-meltdown",
+            "snapshotOffsetMs": 400,
+            "replayPolicy": "coexist",
+            "deployable": true,
+            "hitlagAffected": false
+          }
+        },
+        "c2-c6": {
+          "summonCadence": {
+            "id": "lumine-geo.meteorite-meltdown",
+            "spawnOffsetMs": 1033,
+            "firstTickOffsetMs": 40000,
+            "durationMs": 40001,
+            "tickCap": 1,
+            "hitId": "lumine-geo.c2.rockcore-meltdown",
+            "snapshotOffsetMs": 400,
+            "replayPolicy": "coexist",
+            "deployable": true,
+            "hitlagAffected": false
+          }
+        }
+      }
+    },
+    {
+      "id": "lumine-geo.skill.meltdown",
+      "skillId": "lumine-geo.skill",
+      "kind": "other",
+      "variant": "c2-meltdown",
+      "activation": {
+        "constellation": 2
+      },
+      "durationMs": 17,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 1,
+        "hit": 1
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "lumine-geo.c2.rockcore-meltdown",
+          "offsetsMs": [
+            0
+          ],
+          "hitlag": {
+            "haltFrames": 3,
+            "factor": 0.05,
+            "canBeDefenseHalted": true,
+            "deployable": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 0,
+          "element": "geo",
+          "units": 2,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        }
+      ]
+    },
+    {
+      "id": "lumine-geo.burst",
+      "skillId": "lumine-geo.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 1067,
+      "cancelAfterMs": 700,
+      "frames": {
+        "fps": 60,
+        "anim": 64,
+        "hit": 51,
+        "canQueueAfter": 42,
+        "cancels": {
+          "normal": 62,
+          "dash": 42,
+          "jump": 42,
+          "swap": 49
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 583,
+        "energyDrainOffsetMs": 617,
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [],
+      "applications": [
+        {
+          "offsetMs": 1100,
+          "element": "geo",
+          "units": 2,
+          "icdGroup": "default",
+          "icdTag": "traveler-wake-of-earth"
+        },
+        {
+          "offsetMs": 1350,
+          "element": "geo",
+          "units": 2,
+          "icdGroup": "default",
+          "icdTag": "traveler-wake-of-earth"
+        },
+        {
+          "offsetMs": 1600,
+          "element": "geo",
+          "units": 2,
+          "icdGroup": "default",
+          "icdTag": "traveler-wake-of-earth"
+        },
+        {
+          "offsetMs": 1850,
+          "element": "geo",
+          "units": 2,
+          "icdGroup": "default",
+          "icdTag": "traveler-wake-of-earth"
+        }
+      ],
+      "summonCadence": {
+        "id": "lumine-geo.wake-of-earth-shockwaves",
+        "spawnOffsetMs": 0,
+        "firstTickOffsetMs": 1100,
+        "intervalMs": 250,
+        "durationMs": 1851,
+        "tickCap": 4,
+        "hitId": "lumine-geo.burst.param1",
+        "snapshotOffsetMs": 0,
+        "replayPolicy": "coexist",
+        "deployable": false,
+        "hitlagAffected": false
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "lumine-geo.c1.invincible-stonewall"
+          },
+          "offsetMs": 583,
+          "durationMs": 15000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 1
+          }
+        },
+        {
+          "buff": {
+            "id": "lumine-geo.c1.stonewall-poise"
+          },
+          "offsetMs": 583,
+          "durationMs": 15000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 1
+          }
+        }
+      ],
+      "variants": {
+        "c6": {
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "lumine-geo.c1.invincible-stonewall"
+              },
+              "offsetMs": 583,
+              "durationMs": 20000,
+              "hitlagAffected": true,
+              "activation": {
+                "constellation": 1
+              }
+            },
+            {
+              "buff": {
+                "id": "lumine-geo.c1.stonewall-poise"
+              },
+              "offsetMs": 583,
+              "durationMs": 20000,
+              "hitlagAffected": true,
+              "activation": {
+                "constellation": 1
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "lumine-geo.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "lumine-geo.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "lumine-geo.starfellMeteorite",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 30000
+                }
+              }
+            },
+            {
+              "key": "lumine-geo.wakeOfEarthField",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 15000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-starfell-meteorite",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "lumine-geo.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "lumine-geo.starfellMeteorite",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "clear-starfell-meteorite-on-meltdown",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "lumine-geo.skill.meltdown"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "lumine-geo.starfellMeteorite",
+                  "operation": "clear"
+                }
+              ]
+            },
+            {
+              "id": "enter-wake-of-earth-field",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "lumine-geo.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 3,
+              "updates": [
+                {
+                  "state": "lumine-geo.wakeOfEarthField",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "lumine-geo.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "lumine-geo.plunge.timing",
+      "area": "timing"
+    },
+    {
+      "id": "lumine-geo.skill.c2-early-shatter-timing",
+      "area": "timing"
+    }
+  ]
+}

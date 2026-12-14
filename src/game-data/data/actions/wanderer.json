@@ -1,0 +1,1319 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "wanderer.actions"
+  },
+  "character": {
+    "id": "wanderer"
+  },
+  "actions": [
+    {
+      "id": "wanderer.normal.1",
+      "skillId": "wanderer.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 583,
+      "cancelAfterMs": 183,
+      "frames": {
+        "fps": 60,
+        "anim": 35,
+        "hit": 16,
+        "canQueueAfter": 11,
+        "cancels": {
+          "aim": 11,
+          "skill": 12,
+          "burst": 12,
+          "dash": 12,
+          "jump": 11,
+          "swap": 11,
+          "normal": 26,
+          "charged": 24
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "wanderer.normal.param1",
+          "offsetsMs": [
+            267
+          ],
+          "snapshotOffsetMs": 183
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 267,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "wanderer.normal.2",
+      "skillId": "wanderer.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 650,
+      "cancelAfterMs": 83,
+      "frames": {
+        "fps": 60,
+        "anim": 39,
+        "hit": 11,
+        "canQueueAfter": 5,
+        "cancels": {
+          "aim": 6,
+          "skill": 5,
+          "burst": 5,
+          "dash": 6,
+          "jump": 5,
+          "swap": 5,
+          "normal": 18,
+          "charged": 27
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "wanderer.normal.param2",
+          "offsetsMs": [
+            183
+          ],
+          "snapshotOffsetMs": 100
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 183,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "wanderer.normal.3",
+      "skillId": "wanderer.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 1267,
+      "cancelAfterMs": 550,
+      "frames": {
+        "fps": 60,
+        "anim": 76,
+        "hit": 46,
+        "lands": [
+          37,
+          46
+        ],
+        "canQueueAfter": 33,
+        "cancels": {
+          "aim": 41,
+          "skill": 33,
+          "burst": 33,
+          "dash": 34,
+          "jump": 34,
+          "swap": 33,
+          "normal": 64,
+          "charged": 50
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "wanderer.normal.param3",
+          "offsetsMs": [
+            617
+          ],
+          "snapshotOffsetMs": 533
+        },
+        {
+          "hitId": "wanderer.normal.param4",
+          "offsetsMs": [
+            767
+          ],
+          "snapshotOffsetMs": 683
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 617,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        },
+        {
+          "offsetMs": 767,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "wanderer.charged",
+      "skillId": "wanderer.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 1150,
+      "cancelAfterMs": 617,
+      "frames": {
+        "fps": 60,
+        "anim": 69,
+        "hit": 34,
+        "canQueueAfter": 37,
+        "cancels": {
+          "normal": 51,
+          "charged": 50,
+          "skill": 49,
+          "burst": 49,
+          "dash": 37,
+          "jump": 37,
+          "swap": 47
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "wanderer.normal.param5",
+          "offsetsMs": [
+            567
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 567,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ]
+    },
+    {
+      "id": "wanderer.plunge",
+      "skillId": "wanderer.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "wanderer.normal.param9",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "durationMs": 1200,
+          "cancelAfterMs": 683,
+          "frames": {
+            "fps": 60,
+            "anim": 72,
+            "hit": 41,
+            "canQueueAfter": 41,
+            "cancels": {
+              "normal": 65,
+              "charged": 64,
+              "burst": 65,
+              "dash": 41,
+              "swap": 57
+            }
+          },
+          "hits": [
+            {
+              "hitId": "wanderer.normal.param8",
+              "offsetsMs": [
+                683
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 683,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        },
+        "collision": {
+          "durationMs": 1200,
+          "cancelAfterMs": 683,
+          "frames": {
+            "fps": 60,
+            "anim": 72,
+            "hit": 41,
+            "lands": [
+              36,
+              41
+            ],
+            "canQueueAfter": 41,
+            "cancels": {
+              "normal": 65,
+              "charged": 64,
+              "burst": 65,
+              "dash": 41,
+              "swap": 57
+            }
+          },
+          "hits": [
+            {
+              "hitId": "wanderer.normal.param7",
+              "offsetsMs": [
+                600
+              ]
+            },
+            {
+              "hitId": "wanderer.normal.param8",
+              "offsetsMs": [
+                683
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 683,
+              "element": "anemo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "wanderer.skill",
+      "skillId": "wanderer.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 467,
+      "cancelAfterMs": 467,
+      "frames": {
+        "fps": 60,
+        "anim": 28,
+        "hit": 2,
+        "canQueueAfter": 28
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "wanderer.skill.param1",
+          "offsetsMs": [
+            33
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 33,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "wanderer.stance-normal"
+          },
+          "offsetMs": 0,
+          "durationMs": 10000,
+          "hitlagAffected": true,
+          "clearOnExitField": true
+        },
+        {
+          "buff": {
+            "id": "wanderer.stance-charged"
+          },
+          "offsetMs": 0,
+          "durationMs": 10000,
+          "hitlagAffected": true,
+          "clearOnExitField": true
+        },
+        {
+          "buff": {
+            "id": "wanderer.c1.windfavored-speed"
+          },
+          "offsetMs": 0,
+          "durationMs": 10000,
+          "hitlagAffected": true,
+          "clearOnExitField": true,
+          "activation": {
+            "constellation": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "wanderer.skill.recast",
+      "skillId": "wanderer.skill",
+      "kind": "skill",
+      "variant": "recast",
+      "durationMs": 433,
+      "cancelAfterMs": 117,
+      "frames": {
+        "fps": 60,
+        "anim": 26,
+        "canQueueAfter": 7,
+        "cancels": {
+          "plunge": 7
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": []
+    },
+    {
+      "id": "wanderer.normal.windfavored.1",
+      "skillId": "wanderer.normal",
+      "kind": "normal",
+      "variant": "windfavored-a1",
+      "durationMs": 717,
+      "cancelAfterMs": 250,
+      "frames": {
+        "fps": 60,
+        "anim": 43,
+        "hit": 20,
+        "canQueueAfter": 15,
+        "cancels": {
+          "aim": 15,
+          "skill": 15,
+          "burst": 15,
+          "dash": 15,
+          "jump": 15,
+          "swap": 15,
+          "normal": 30,
+          "charged": 31
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "wanderer.normal.param1",
+          "offsetsMs": [
+            333
+          ],
+          "snapshotOffsetMs": 250
+        }
+      ],
+      "particles": [
+        {
+          "element": "anemo",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 333,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 2000
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 333,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "wanderer.normal.windfavored.2",
+      "skillId": "wanderer.normal",
+      "kind": "normal",
+      "variant": "windfavored-a2",
+      "durationMs": 567,
+      "cancelAfterMs": 50,
+      "frames": {
+        "fps": 60,
+        "anim": 34,
+        "hit": 8,
+        "canQueueAfter": 3,
+        "cancels": {
+          "aim": 3,
+          "skill": 4,
+          "burst": 6,
+          "dash": 5,
+          "jump": 5,
+          "swap": 3,
+          "normal": 17,
+          "charged": 23
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "wanderer.normal.param2",
+          "offsetsMs": [
+            133
+          ],
+          "snapshotOffsetMs": 50
+        }
+      ],
+      "particles": [
+        {
+          "element": "anemo",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 133,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 2000
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 133,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "wanderer.normal.windfavored.3",
+      "skillId": "wanderer.normal",
+      "kind": "normal",
+      "variant": "windfavored-a3",
+      "durationMs": 1167,
+      "cancelAfterMs": 550,
+      "frames": {
+        "fps": 60,
+        "anim": 70,
+        "hit": 45,
+        "lands": [
+          37,
+          45
+        ],
+        "canQueueAfter": 33,
+        "cancels": {
+          "aim": 40,
+          "skill": 33,
+          "burst": 33,
+          "dash": 40,
+          "jump": 33,
+          "swap": 40,
+          "normal": 54,
+          "charged": 53
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "wanderer.normal.param3",
+          "offsetsMs": [
+            617
+          ],
+          "snapshotOffsetMs": 533
+        },
+        {
+          "hitId": "wanderer.normal.param4",
+          "offsetsMs": [
+            750
+          ],
+          "snapshotOffsetMs": 667
+        }
+      ],
+      "particles": [
+        {
+          "element": "anemo",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 617,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 2000
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 617,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        },
+        {
+          "offsetMs": 750,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "wanderer.normal.windfavored.1.c6",
+      "skillId": "wanderer.normal",
+      "kind": "normal",
+      "variant": "windfavored-c6-a1",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": 717,
+      "cancelAfterMs": 250,
+      "frames": {
+        "fps": 60,
+        "anim": 43,
+        "hit": 20,
+        "lands": [
+          20,
+          28
+        ],
+        "canQueueAfter": 15,
+        "cancels": {
+          "aim": 15,
+          "skill": 15,
+          "burst": 15,
+          "dash": 15,
+          "jump": 15,
+          "swap": 15,
+          "normal": 30,
+          "charged": 31
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "wanderer.normal.param1",
+          "offsetsMs": [
+            333
+          ],
+          "snapshotOffsetMs": 250
+        },
+        {
+          "hitId": "wanderer.c6.kuugo-param1",
+          "offsetsMs": [
+            467
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "anemo",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 333,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 2000
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 333,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        },
+        {
+          "offsetMs": 467,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "wanderer-c6",
+          "icdTag": "wanderer-c6"
+        }
+      ]
+    },
+    {
+      "id": "wanderer.normal.windfavored.2.c6",
+      "skillId": "wanderer.normal",
+      "kind": "normal",
+      "variant": "windfavored-c6-a2",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": 567,
+      "cancelAfterMs": 50,
+      "frames": {
+        "fps": 60,
+        "anim": 34,
+        "hit": 8,
+        "lands": [
+          8,
+          16
+        ],
+        "canQueueAfter": 3,
+        "cancels": {
+          "aim": 3,
+          "skill": 4,
+          "burst": 6,
+          "dash": 5,
+          "jump": 5,
+          "swap": 3,
+          "normal": 17,
+          "charged": 23
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "wanderer.normal.param2",
+          "offsetsMs": [
+            133
+          ],
+          "snapshotOffsetMs": 50
+        },
+        {
+          "hitId": "wanderer.c6.kuugo-param2",
+          "offsetsMs": [
+            267
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "anemo",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 133,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 2000
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 133,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        },
+        {
+          "offsetMs": 267,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "wanderer-c6",
+          "icdTag": "wanderer-c6"
+        }
+      ]
+    },
+    {
+      "id": "wanderer.normal.windfavored.3.c6",
+      "skillId": "wanderer.normal",
+      "kind": "normal",
+      "variant": "windfavored-c6-a3",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": 1167,
+      "cancelAfterMs": 550,
+      "frames": {
+        "fps": 60,
+        "anim": 70,
+        "hit": 45,
+        "lands": [
+          37,
+          45,
+          45,
+          53
+        ],
+        "canQueueAfter": 33,
+        "cancels": {
+          "aim": 40,
+          "skill": 33,
+          "burst": 33,
+          "dash": 40,
+          "jump": 33,
+          "swap": 40,
+          "normal": 54,
+          "charged": 53
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "wanderer.normal.param3",
+          "offsetsMs": [
+            617
+          ],
+          "snapshotOffsetMs": 533
+        },
+        {
+          "hitId": "wanderer.c6.kuugo-param3",
+          "offsetsMs": [
+            750
+          ]
+        },
+        {
+          "hitId": "wanderer.normal.param4",
+          "offsetsMs": [
+            750
+          ],
+          "snapshotOffsetMs": 667
+        },
+        {
+          "hitId": "wanderer.c6.kuugo-param4",
+          "offsetsMs": [
+            883
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "anemo",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 617,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 2000
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 617,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        },
+        {
+          "offsetMs": 750,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "wanderer-c6",
+          "icdTag": "wanderer-c6"
+        },
+        {
+          "offsetMs": 750,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        },
+        {
+          "offsetMs": 883,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "wanderer-c6",
+          "icdTag": "wanderer-c6"
+        }
+      ]
+    },
+    {
+      "id": "wanderer.charged.windfavored",
+      "skillId": "wanderer.normal",
+      "kind": "charged",
+      "variant": "windfavored-charged",
+      "durationMs": 1167,
+      "cancelAfterMs": 633,
+      "frames": {
+        "fps": 60,
+        "anim": 70,
+        "hit": 36,
+        "canQueueAfter": 38,
+        "cancels": {
+          "normal": 49,
+          "charged": 49,
+          "skill": 38,
+          "burst": 38,
+          "dash": 38,
+          "jump": 38
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "wanderer.normal.param5",
+          "offsetsMs": [
+            600
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "anemo",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 600,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 2000
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 600,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ]
+    },
+    {
+      "id": "wanderer.dash",
+      "skillId": "wanderer.skill",
+      "kind": "dash",
+      "variant": "windfavored-dash",
+      "activation": {
+        "ascension": 4
+      },
+      "durationMs": 400,
+      "cancelAfterMs": 83,
+      "frames": {
+        "fps": 60,
+        "anim": 24,
+        "canQueueAfter": 5,
+        "cancels": {
+          "normal": 21,
+          "charged": 21,
+          "skill": 5,
+          "dash": 22,
+          "jump": 22,
+          "walk": 22
+        }
+      },
+      "hits": [
+        {
+          "hitId": "wanderer.a1.descent-arrow",
+          "offsetsMs": [
+            767,
+            800,
+            850,
+            917
+          ],
+          "snapshotOffsetMs": 267
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 767,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "wanderer-a4",
+          "icdTag": "wanderer-a4"
+        },
+        {
+          "offsetMs": 800,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "wanderer-a4",
+          "icdTag": "wanderer-a4"
+        },
+        {
+          "offsetMs": 850,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "wanderer-a4",
+          "icdTag": "wanderer-a4"
+        },
+        {
+          "offsetMs": 917,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "wanderer-a4",
+          "icdTag": "wanderer-a4"
+        }
+      ]
+    },
+    {
+      "id": "wanderer.burst",
+      "skillId": "wanderer.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 1683,
+      "cancelAfterMs": 1567,
+      "frames": {
+        "fps": 60,
+        "anim": 101,
+        "hit": 116,
+        "lands": [
+          92,
+          98,
+          104,
+          110,
+          116
+        ],
+        "canQueueAfter": 94,
+        "cancels": {
+          "normal": 94,
+          "charged": 96,
+          "skill": 95,
+          "dash": 97,
+          "jump": 96,
+          "swap": 94
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 83,
+        "snapshotOffsetMs": 917,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "wanderer.burst.param1",
+          "offsetsMs": [
+            1533,
+            1633,
+            1733,
+            1833,
+            1933
+          ],
+          "snapshotOffsetMs": 917
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1533,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 1633,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 1733,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 1833,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 1933,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        }
+      ],
+      "variants": {
+        "windfavored": {
+          "durationMs": 2417,
+          "cancelAfterMs": 1950,
+          "frames": {
+            "fps": 60,
+            "anim": 145,
+            "hit": 116,
+            "lands": [
+              92,
+              98,
+              104,
+              110,
+              116
+            ],
+            "canQueueAfter": 117,
+            "cancels": {
+              "normal": 117,
+              "charged": 119,
+              "dash": 119,
+              "jump": 119,
+              "walk": 117
+            }
+          }
+        }
+      }
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "wanderer.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "wanderer.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "wanderer.windfavored",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 10000
+                }
+              }
+            },
+            {
+              "key": "wanderer.jadePyro",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 10000
+                }
+              }
+            },
+            {
+              "key": "wanderer.jadeCryo",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 10000
+                }
+              }
+            },
+            {
+              "key": "wanderer.jadeElectro",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 10000
+                }
+              }
+            },
+            {
+              "key": "wanderer.jadeHydro",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 12000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-windfavored",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "wanderer.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "wanderer.windfavored",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "exit-windfavored",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "wanderer.skill.recast",
+                  "wanderer.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "wanderer.windfavored",
+                  "operation": "clear"
+                },
+                {
+                  "state": "wanderer.jadePyro",
+                  "operation": "clear"
+                },
+                {
+                  "state": "wanderer.jadeCryo",
+                  "operation": "clear"
+                },
+                {
+                  "state": "wanderer.jadeElectro",
+                  "operation": "clear"
+                },
+                {
+                  "state": "wanderer.jadeHydro",
+                  "operation": "clear"
+                }
+              ]
+            },
+            {
+              "id": "leave-windfavored",
+              "selector": {
+                "kinds": [
+                  "action",
+                  "state-change"
+                ],
+                "actor": "any",
+                "target": "any",
+                "observation": {
+                  "key": "leftField",
+                  "test": "true"
+                }
+              },
+              "phase": "after",
+              "priority": 3,
+              "updates": [
+                {
+                  "state": "wanderer.windfavored",
+                  "operation": "clear"
+                },
+                {
+                  "state": "wanderer.jadePyro",
+                  "operation": "clear"
+                },
+                {
+                  "state": "wanderer.jadeCryo",
+                  "operation": "clear"
+                },
+                {
+                  "state": "wanderer.jadeElectro",
+                  "operation": "clear"
+                },
+                {
+                  "state": "wanderer.jadeHydro",
+                  "operation": "clear"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "wanderer.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "wanderer.plunge.high-plunge.timing",
+      "area": "timing"
+    }
+  ]
+}

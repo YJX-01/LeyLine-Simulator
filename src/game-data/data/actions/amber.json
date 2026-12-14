@@ -1,0 +1,687 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "amber.actions"
+  },
+  "character": {
+    "id": "amber"
+  },
+  "actions": [
+    {
+      "id": "amber.normal.1",
+      "skillId": "amber.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 433,
+      "cancelAfterMs": 233,
+      "frames": {
+        "fps": 60,
+        "anim": 26,
+        "hit": 14,
+        "canQueueAfter": 14,
+        "cancels": {
+          "aim": 14,
+          "skill": 14,
+          "burst": 14,
+          "dash": 14,
+          "jump": 14,
+          "swap": 14
+        }
+      },
+      "hits": [
+        {
+          "hitId": "amber.normal.param1",
+          "offsetsMs": [
+            233
+          ]
+        }
+      ]
+    },
+    {
+      "id": "amber.normal.2",
+      "skillId": "amber.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 367,
+      "cancelAfterMs": 167,
+      "frames": {
+        "fps": 60,
+        "anim": 22,
+        "hit": 10,
+        "canQueueAfter": 10,
+        "cancels": {
+          "aim": 10,
+          "skill": 10,
+          "burst": 10,
+          "dash": 10,
+          "jump": 10,
+          "swap": 10
+        }
+      },
+      "hits": [
+        {
+          "hitId": "amber.normal.param2",
+          "offsetsMs": [
+            167
+          ]
+        }
+      ]
+    },
+    {
+      "id": "amber.normal.3",
+      "skillId": "amber.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 617,
+      "cancelAfterMs": 450,
+      "frames": {
+        "fps": 60,
+        "anim": 37,
+        "hit": 27,
+        "canQueueAfter": 27,
+        "cancels": {
+          "aim": 27,
+          "skill": 27,
+          "burst": 27,
+          "dash": 27,
+          "jump": 27,
+          "swap": 27
+        }
+      },
+      "hits": [
+        {
+          "hitId": "amber.normal.param3",
+          "offsetsMs": [
+            450
+          ]
+        }
+      ]
+    },
+    {
+      "id": "amber.normal.4",
+      "skillId": "amber.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 567,
+      "cancelAfterMs": 433,
+      "frames": {
+        "fps": 60,
+        "anim": 34,
+        "hit": 26,
+        "canQueueAfter": 26,
+        "cancels": {
+          "aim": 26,
+          "skill": 26,
+          "burst": 26,
+          "dash": 26,
+          "jump": 26,
+          "swap": 26
+        }
+      },
+      "hits": [
+        {
+          "hitId": "amber.normal.param4",
+          "offsetsMs": [
+            433
+          ]
+        }
+      ]
+    },
+    {
+      "id": "amber.normal.5",
+      "skillId": "amber.normal",
+      "kind": "normal",
+      "variant": "a5",
+      "durationMs": 1000,
+      "cancelAfterMs": 433,
+      "frames": {
+        "fps": 60,
+        "anim": 60,
+        "hit": 26,
+        "canQueueAfter": 26,
+        "cancels": {
+          "aim": 26,
+          "skill": 26,
+          "burst": 26,
+          "dash": 26,
+          "jump": 26,
+          "swap": 26
+        }
+      },
+      "hits": [
+        {
+          "hitId": "amber.normal.param5",
+          "offsetsMs": [
+            433
+          ]
+        }
+      ]
+    },
+    {
+      "id": "amber.aim",
+      "skillId": "amber.normal",
+      "kind": "aim",
+      "variant": "aim",
+      "durationMs": 1600,
+      "cancelAfterMs": 1433,
+      "frames": {
+        "fps": 60,
+        "anim": 96,
+        "hit": 86,
+        "canQueueAfter": 86,
+        "cancels": {
+          "dash": 86,
+          "jump": 86
+        }
+      },
+      "hits": [
+        {
+          "hitId": "amber.normal.param7",
+          "offsetsMs": [
+            1433
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1433,
+          "element": "pyro",
+          "units": 2,
+          "icdGroup": "amber",
+          "icdTag": "extra-attack"
+        }
+      ],
+      "variants": {
+        "unaimed": {
+          "durationMs": 417,
+          "cancelAfterMs": 250,
+          "frames": {
+            "fps": 60,
+            "anim": 25,
+            "hit": 15,
+            "canQueueAfter": 15,
+            "cancels": {
+              "dash": 15,
+              "jump": 15
+            }
+          },
+          "hits": [
+            {
+              "hitId": "amber.normal.param6",
+              "offsetsMs": [
+                250
+              ]
+            }
+          ],
+          "applications": []
+        },
+        "weakspot": {
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "amber.precise-shot"
+              },
+              "offsetMs": 1433,
+              "durationMs": 10000,
+              "hitlagAffected": true,
+              "activation": {
+                "ascension": 4
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "amber.aim.c1",
+      "skillId": "amber.normal",
+      "kind": "aim",
+      "variant": "c1-aim",
+      "activation": {
+        "constellation": 1
+      },
+      "durationMs": 1600,
+      "cancelAfterMs": 1433,
+      "frames": {
+        "fps": 60,
+        "anim": 96,
+        "hit": 86,
+        "lands": [
+          86,
+          95
+        ],
+        "canQueueAfter": 86,
+        "cancels": {
+          "dash": 86,
+          "jump": 86
+        }
+      },
+      "hits": [
+        {
+          "hitId": "amber.normal.param7",
+          "offsetsMs": [
+            1433
+          ]
+        },
+        {
+          "hitId": "amber.normal.c1-full",
+          "offsetsMs": [
+            1583
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1433,
+          "element": "pyro",
+          "units": 2,
+          "icdGroup": "amber",
+          "icdTag": "extra-attack"
+        },
+        {
+          "offsetMs": 1583,
+          "element": "pyro",
+          "units": 2,
+          "icdGroup": "amber",
+          "icdTag": "extra-attack"
+        }
+      ],
+      "variants": {
+        "unaimed": {
+          "durationMs": 417,
+          "cancelAfterMs": 250,
+          "frames": {
+            "fps": 60,
+            "anim": 25,
+            "hit": 15,
+            "lands": [
+              15,
+              24
+            ],
+            "canQueueAfter": 15,
+            "cancels": {
+              "dash": 15,
+              "jump": 15
+            }
+          },
+          "hits": [
+            {
+              "hitId": "amber.normal.param6",
+              "offsetsMs": [
+                250
+              ]
+            },
+            {
+              "hitId": "amber.normal.c1-aimed",
+              "offsetsMs": [
+                400
+              ]
+            }
+          ],
+          "applications": []
+        }
+      }
+    },
+    {
+      "id": "amber.aim.c2-bunny",
+      "skillId": "amber.normal",
+      "kind": "aim",
+      "variant": "c2-bunny",
+      "activation": {
+        "constellation": 2
+      },
+      "durationMs": 1600,
+      "cancelAfterMs": 1433,
+      "frames": {
+        "fps": 60,
+        "anim": 96,
+        "hit": 86,
+        "canQueueAfter": 86,
+        "cancels": {
+          "dash": 86,
+          "jump": 86
+        }
+      },
+      "hits": [
+        {
+          "hitId": "amber.skill.param2",
+          "offsetsMs": [
+            1433
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "pyro",
+          "countMin": 4,
+          "countMax": 4,
+          "spawnOffsetMs": 1433,
+          "travelMs": 1667,
+          "sourceKind": "hit"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1433,
+          "element": "pyro",
+          "units": 2,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ]
+    },
+    {
+      "id": "amber.plunge",
+      "skillId": "amber.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "amber.normal.param10",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "amber.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "amber.normal.param8",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "amber.normal.param10",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "amber.skill",
+      "skillId": "amber.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 550,
+      "cancelAfterMs": 383,
+      "frames": {
+        "fps": 60,
+        "anim": 33,
+        "canQueueAfter": 5,
+        "cancels": {
+          "normal": 32,
+          "burst": 32,
+          "dash": 8,
+          "jump": 8,
+          "swap": 23
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 83,
+        "snapshotOffsetMs": 750,
+        "attackSpeedAffected": false,
+        "summonSpawnOffsetMs": 750
+      },
+      "hits": [],
+      "particles": [
+        {
+          "element": "pyro",
+          "countMin": 4,
+          "countMax": 4,
+          "spawnOffsetMs": 8833,
+          "travelMs": 1667,
+          "sourceKind": "tick",
+          "summonId": "amber.baron-bunny"
+        }
+      ],
+      "summonCadence": {
+        "id": "amber.baron-bunny",
+        "spawnOffsetMs": 750,
+        "firstTickOffsetMs": 8083,
+        "durationMs": 8084,
+        "tickCap": 1,
+        "hitId": "amber.skill.param2",
+        "snapshotOffsetMs": 750,
+        "replayPolicy": "coexist",
+        "deployable": true,
+        "hitlagAffected": false
+      }
+    },
+    {
+      "id": "amber.burst",
+      "skillId": "amber.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 1850,
+      "cancelAfterMs": 950,
+      "frames": {
+        "fps": 60,
+        "anim": 111,
+        "canQueueAfter": 57,
+        "cancels": {
+          "dash": 57,
+          "jump": 58,
+          "walk": 62,
+          "swap": 60
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 933,
+        "energyDrainOffsetMs": 983,
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false,
+        "summonSpawnOffsetMs": 1200
+      },
+      "hits": [],
+      "summonCadence": {
+        "id": "amber.fiery-rain",
+        "spawnOffsetMs": 1200,
+        "firstTickOffsetMs": 200,
+        "intervalMs": 106,
+        "durationMs": 2050,
+        "tickCap": 18,
+        "hitId": "amber.burst.param1",
+        "snapshotOffsetMs": 0,
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "amber.c6-cast"
+          },
+          "offsetMs": 0,
+          "durationMs": 10000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 6
+          }
+        }
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "amber.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "amber.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "amber.baronBunnyActive",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 8083
+                }
+              }
+            },
+            {
+              "key": "amber.c6FieryRain",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 10000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-baronBunnyActive",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "amber.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "amber.baronBunnyActive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "clear-baronBunnyActive-c2",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "amber.aim.c2-bunny"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "activation": {
+                "constellation": 2
+              },
+              "updates": [
+                {
+                  "state": "amber.baronBunnyActive",
+                  "operation": "clear"
+                }
+              ]
+            },
+            {
+              "id": "enter-c6FieryRain",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "amber.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 3,
+              "activation": {
+                "constellation": 6
+              },
+              "updates": [
+                {
+                  "state": "amber.c6FieryRain",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "amber.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "amber.plunge-timing",
+      "area": "timing"
+    }
+  ]
+}

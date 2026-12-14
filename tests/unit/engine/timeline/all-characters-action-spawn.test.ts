@@ -171,8 +171,8 @@ describe('All 154 characters: record A / E / Q -> spawnActionChildren -> evaluat
       totalDamagePointsEvaluated += evaluated.points.length;
     }
 
-    expect(withActionsCount).toBe(30);
-    expect(withoutActionsCount).toBe(124);
+    expect(withActionsCount).toBe(154);
+    expect(withoutActionsCount).toBe(0);
     expect(failures).toEqual([]);
     expect(totalActionsChecked).toBeGreaterThanOrEqual(450);
     expect(totalDamagePointsEvaluated).toBeGreaterThanOrEqual(400);

@@ -1,0 +1,1276 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "tartaglia.actions"
+  },
+  "character": {
+    "id": "tartaglia"
+  },
+  "actions": [
+    {
+      "id": "tartaglia.normal.1",
+      "skillId": "tartaglia.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 433,
+      "cancelAfterMs": 283,
+      "frames": {
+        "fps": 60,
+        "anim": 26,
+        "hit": 17,
+        "canQueueAfter": 17,
+        "cancels": {
+          "aim": 17,
+          "skill": 17,
+          "burst": 17,
+          "dash": 17,
+          "jump": 17,
+          "swap": 17
+        }
+      },
+      "hits": [
+        {
+          "hitId": "tartaglia.normal.param1",
+          "offsetsMs": [
+            283
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tartaglia.normal.2",
+      "skillId": "tartaglia.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 450,
+      "cancelAfterMs": 133,
+      "frames": {
+        "fps": 60,
+        "anim": 27,
+        "hit": 8,
+        "canQueueAfter": 8,
+        "cancels": {
+          "aim": 8,
+          "skill": 8,
+          "burst": 8,
+          "dash": 8,
+          "jump": 8,
+          "swap": 8
+        }
+      },
+      "hits": [
+        {
+          "hitId": "tartaglia.normal.param2",
+          "offsetsMs": [
+            133
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tartaglia.normal.3",
+      "skillId": "tartaglia.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 550,
+      "cancelAfterMs": 250,
+      "frames": {
+        "fps": 60,
+        "anim": 33,
+        "hit": 15,
+        "canQueueAfter": 15,
+        "cancels": {
+          "aim": 15,
+          "skill": 15,
+          "burst": 15,
+          "dash": 15,
+          "jump": 15,
+          "swap": 15
+        }
+      },
+      "hits": [
+        {
+          "hitId": "tartaglia.normal.param3",
+          "offsetsMs": [
+            250
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tartaglia.normal.4",
+      "skillId": "tartaglia.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 533,
+      "cancelAfterMs": 317,
+      "frames": {
+        "fps": 60,
+        "anim": 32,
+        "hit": 19,
+        "canQueueAfter": 19,
+        "cancels": {
+          "aim": 19,
+          "skill": 19,
+          "burst": 19,
+          "dash": 19,
+          "jump": 19,
+          "swap": 19
+        }
+      },
+      "hits": [
+        {
+          "hitId": "tartaglia.normal.param4",
+          "offsetsMs": [
+            317
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tartaglia.normal.5",
+      "skillId": "tartaglia.normal",
+      "kind": "normal",
+      "variant": "a5",
+      "durationMs": 550,
+      "cancelAfterMs": 183,
+      "frames": {
+        "fps": 60,
+        "anim": 33,
+        "hit": 11,
+        "canQueueAfter": 11,
+        "cancels": {
+          "aim": 11,
+          "skill": 11,
+          "burst": 11,
+          "dash": 11,
+          "jump": 11,
+          "swap": 11
+        }
+      },
+      "hits": [
+        {
+          "hitId": "tartaglia.normal.param5",
+          "offsetsMs": [
+            183
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tartaglia.normal.6",
+      "skillId": "tartaglia.normal",
+      "kind": "normal",
+      "variant": "a6",
+      "durationMs": 1100,
+      "cancelAfterMs": 233,
+      "frames": {
+        "fps": 60,
+        "anim": 66,
+        "hit": 14,
+        "canQueueAfter": 14,
+        "cancels": {
+          "aim": 14,
+          "skill": 14,
+          "burst": 14,
+          "dash": 14,
+          "jump": 14,
+          "swap": 14
+        }
+      },
+      "hits": [
+        {
+          "hitId": "tartaglia.normal.param6",
+          "offsetsMs": [
+            233
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tartaglia.normal.melee.1",
+      "skillId": "tartaglia.skill",
+      "kind": "normal",
+      "variant": "melee-a1",
+      "durationMs": 383,
+      "cancelAfterMs": 133,
+      "frames": {
+        "fps": 60,
+        "anim": 23,
+        "hit": 8,
+        "canQueueAfter": 8,
+        "cancels": {
+          "normal": 10,
+          "charged": 23,
+          "aim": 8,
+          "skill": 8,
+          "burst": 8,
+          "dash": 8,
+          "jump": 8,
+          "swap": 8
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "tartaglia.skill.param2",
+          "offsetsMs": [
+            133
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 133,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "tartaglia.normal.melee.2",
+      "skillId": "tartaglia.skill",
+      "kind": "normal",
+      "variant": "melee-a2",
+      "durationMs": 383,
+      "cancelAfterMs": 100,
+      "frames": {
+        "fps": 60,
+        "anim": 23,
+        "hit": 6,
+        "canQueueAfter": 6,
+        "cancels": {
+          "normal": 11,
+          "charged": 23,
+          "aim": 6,
+          "skill": 6,
+          "burst": 6,
+          "dash": 6,
+          "jump": 6,
+          "swap": 6
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "tartaglia.skill.param3",
+          "offsetsMs": [
+            100
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 100,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "tartaglia.normal.melee.3",
+      "skillId": "tartaglia.skill",
+      "kind": "normal",
+      "variant": "melee-a3",
+      "durationMs": 617,
+      "cancelAfterMs": 267,
+      "frames": {
+        "fps": 60,
+        "anim": 37,
+        "hit": 16,
+        "canQueueAfter": 16,
+        "cancels": {
+          "normal": 32,
+          "charged": 37,
+          "aim": 16,
+          "skill": 16,
+          "burst": 16,
+          "dash": 16,
+          "jump": 16,
+          "swap": 16
+        },
+        "hitlag": {
+          "haltFrames": 3.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "tartaglia.skill.param4",
+          "offsetsMs": [
+            267
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 267,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "tartaglia.normal.melee.4",
+      "skillId": "tartaglia.skill",
+      "kind": "normal",
+      "variant": "melee-a4",
+      "durationMs": 617,
+      "cancelAfterMs": 117,
+      "frames": {
+        "fps": 60,
+        "anim": 37,
+        "hit": 7,
+        "canQueueAfter": 7,
+        "cancels": {
+          "normal": 33,
+          "charged": 37,
+          "aim": 7,
+          "skill": 7,
+          "burst": 7,
+          "dash": 7,
+          "jump": 7,
+          "swap": 7
+        },
+        "hitlag": {
+          "haltFrames": 3.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "tartaglia.skill.param5",
+          "offsetsMs": [
+            117
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 117,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "tartaglia.normal.melee.5",
+      "skillId": "tartaglia.skill",
+      "kind": "normal",
+      "variant": "melee-a5",
+      "durationMs": 383,
+      "cancelAfterMs": 117,
+      "frames": {
+        "fps": 60,
+        "anim": 23,
+        "hit": 7,
+        "canQueueAfter": 7,
+        "cancels": {
+          "normal": 22,
+          "charged": 23,
+          "aim": 7,
+          "skill": 7,
+          "burst": 7,
+          "dash": 7,
+          "jump": 7,
+          "swap": 7
+        },
+        "hitlag": {
+          "haltFrames": 3.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "tartaglia.skill.param6",
+          "offsetsMs": [
+            117
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 117,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "tartaglia.normal.melee.6",
+      "skillId": "tartaglia.skill",
+      "kind": "normal",
+      "variant": "melee-a6",
+      "durationMs": 1083,
+      "cancelAfterMs": 333,
+      "frames": {
+        "fps": 60,
+        "anim": 65,
+        "hit": 20,
+        "lands": [
+          4,
+          20
+        ],
+        "canQueueAfter": 20,
+        "cancels": {
+          "normal": 65,
+          "aim": 20,
+          "skill": 20,
+          "burst": 20,
+          "dash": 20,
+          "jump": 20,
+          "swap": 20
+        }
+      },
+      "hits": [
+        {
+          "hitId": "tartaglia.skill.param7",
+          "offsetsMs": [
+            67
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        },
+        {
+          "hitId": "tartaglia.skill.param8",
+          "offsetsMs": [
+            333
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 67,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        },
+        {
+          "offsetMs": 333,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "tartaglia.charged",
+      "skillId": "tartaglia.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 917,
+      "cancelAfterMs": 233,
+      "frames": {
+        "fps": 60,
+        "anim": 55,
+        "hit": 27,
+        "lands": [
+          14,
+          27
+        ],
+        "canQueueAfter": 14,
+        "cancels": {
+          "skill": 29,
+          "burst": 29,
+          "dash": 14,
+          "jump": 15,
+          "swap": 52
+        }
+      },
+      "hits": [
+        {
+          "hitId": "tartaglia.skill.param9",
+          "offsetsMs": [
+            233
+          ]
+        },
+        {
+          "hitId": "tartaglia.skill.param10",
+          "offsetsMs": [
+            450
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 233,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "extra-attack"
+        },
+        {
+          "offsetMs": 450,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "extra-attack"
+        }
+      ]
+    },
+    {
+      "id": "tartaglia.aim",
+      "skillId": "tartaglia.normal",
+      "kind": "aim",
+      "variant": "aim",
+      "durationMs": 1567,
+      "cancelAfterMs": 1433,
+      "frames": {
+        "fps": 60,
+        "anim": 94,
+        "hit": 86,
+        "canQueueAfter": 86,
+        "cancels": {
+          "dash": 86,
+          "jump": 86
+        }
+      },
+      "hits": [
+        {
+          "hitId": "tartaglia.normal.param8",
+          "offsetsMs": [
+            1433
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1433,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "variants": {
+        "unaimed": {
+          "durationMs": 383,
+          "cancelAfterMs": 250,
+          "frames": {
+            "fps": 60,
+            "anim": 23,
+            "hit": 15,
+            "canQueueAfter": 15,
+            "cancels": {
+              "dash": 15,
+              "jump": 15
+            }
+          },
+          "hits": [
+            {
+              "hitId": "tartaglia.normal.param7",
+              "offsetsMs": [
+                250
+              ],
+              "hitlag": {
+                "haltFrames": 7.2,
+                "factor": 0.01,
+                "canBeDefenseHalted": false,
+                "deployable": true
+              }
+            }
+          ],
+          "applications": []
+        },
+        "riptide-flash": {
+          "hits": [
+            {
+              "hitId": "tartaglia.normal.param8",
+              "offsetsMs": [
+                1433
+              ],
+              "hitlag": {
+                "haltFrames": 7.2,
+                "factor": 0.01,
+                "canBeDefenseHalted": false,
+                "deployable": true
+              }
+            },
+            {
+              "hitId": "tartaglia.normal.param9",
+              "offsetsMs": [
+                1450,
+                1450,
+                1450
+              ]
+            }
+          ],
+          "particles": [
+            {
+              "element": "hydro",
+              "countMin": 1,
+              "countMax": 1,
+              "spawnOffsetMs": 1450,
+              "travelMs": 1667,
+              "sourceKind": "hit",
+              "icdMs": 3000
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 1433,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            },
+            {
+              "offsetMs": 1450,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "tartaglia-riptide-flash"
+            },
+            {
+              "offsetMs": 1450,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "tartaglia-riptide-flash"
+            },
+            {
+              "offsetMs": 1450,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "tartaglia-riptide-flash"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "tartaglia.plunge",
+      "skillId": "tartaglia.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "tartaglia.normal.param13",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "tartaglia.normal.param12",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "tartaglia.normal.param11",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "tartaglia.normal.param13",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "tartaglia.skill",
+      "skillId": "tartaglia.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 650,
+      "cancelAfterMs": 317,
+      "frames": {
+        "fps": 60,
+        "anim": 39,
+        "hit": 16,
+        "canQueueAfter": 19,
+        "cancels": {
+          "normal": 19,
+          "burst": 19,
+          "dash": 19,
+          "jump": 21
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 233,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "tartaglia.skill.param1",
+          "offsetsMs": [
+            267
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 267,
+          "element": "hydro",
+          "units": 2,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ]
+    },
+    {
+      "id": "tartaglia.skill.recast",
+      "skillId": "tartaglia.skill",
+      "kind": "skill",
+      "variant": "recast",
+      "durationMs": 300,
+      "cancelAfterMs": 267,
+      "frames": {
+        "fps": 60,
+        "anim": 18,
+        "canQueueAfter": 16,
+        "cancels": {
+          "normal": 17,
+          "burst": 18,
+          "dash": 17,
+          "jump": 17,
+          "swap": 16
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 183,
+        "attackSpeedAffected": false
+      },
+      "hits": []
+    },
+    {
+      "id": "tartaglia.skill.riptide-slash",
+      "skillId": "tartaglia.skill",
+      "kind": "other",
+      "variant": "riptide-slash",
+      "durationMs": 17,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 1,
+        "hit": 1
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 1500,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "tartaglia.skill.param11",
+          "offsetsMs": [
+            17
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "hydro",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 17,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 3000
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 17,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ]
+    },
+    {
+      "id": "tartaglia.riptide-burst",
+      "skillId": "tartaglia.normal",
+      "kind": "other",
+      "variant": "riptide-burst",
+      "durationMs": 83,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 5,
+        "hit": 5
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "tartaglia.normal.param10",
+          "offsetsMs": [
+            83
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 83,
+          "element": "hydro",
+          "units": 2,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ]
+    },
+    {
+      "id": "tartaglia.c4.riptide-flash",
+      "skillId": "tartaglia.normal",
+      "kind": "other",
+      "variant": "c4-riptide-flash",
+      "activation": {
+        "constellation": 4
+      },
+      "durationMs": 17,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 1,
+        "hit": 1
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "tartaglia.c4.riptide-flash",
+          "offsetsMs": [
+            17,
+            17,
+            17
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "hydro",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 17,
+          "travelMs": 1667,
+          "sourceKind": "tick",
+          "icdMs": 3000
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 17,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "tartaglia-riptide-flash"
+        }
+      ]
+    },
+    {
+      "id": "tartaglia.c4.riptide-slash",
+      "skillId": "tartaglia.skill",
+      "kind": "other",
+      "variant": "c4-riptide-slash",
+      "activation": {
+        "constellation": 4
+      },
+      "durationMs": 17,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 1,
+        "hit": 1
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "tartaglia.c4.riptide-slash",
+          "offsetsMs": [
+            17
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "hydro",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 17,
+          "travelMs": 1667,
+          "sourceKind": "tick",
+          "icdMs": 3000
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 17,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ]
+    },
+    {
+      "id": "tartaglia.burst",
+      "skillId": "tartaglia.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 917,
+      "cancelAfterMs": 883,
+      "frames": {
+        "fps": 60,
+        "anim": 55,
+        "hit": 70,
+        "canQueueAfter": 53,
+        "cancels": {
+          "normal": 54,
+          "dash": 54,
+          "jump": 54,
+          "swap": 53
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 50,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "tartaglia.burst.param3",
+          "offsetsMs": [
+            1167
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1167,
+          "element": "hydro",
+          "units": 2,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "variants": {
+        "melee": {
+          "durationMs": 1717,
+          "cancelAfterMs": 1683,
+          "frames": {
+            "fps": 60,
+            "anim": 103,
+            "hit": 69,
+            "canQueueAfter": 101,
+            "cancels": {
+              "normal": 102,
+              "skill": 102,
+              "jump": 102,
+              "swap": 101
+            }
+          },
+          "behavior": {
+            "cooldownStartOffsetMs": 1100,
+            "energyDrainOffsetMs": 1183,
+            "attackSpeedAffected": false
+          },
+          "hits": [
+            {
+              "hitId": "tartaglia.burst.param1",
+              "offsetsMs": [
+                1150
+              ]
+            },
+            {
+              "hitId": "tartaglia.burst.param2",
+              "offsetsMs": [
+                1167
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 1150,
+              "element": "hydro",
+              "units": 2,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            },
+            {
+              "offsetMs": 1167,
+              "element": "hydro",
+              "units": 2,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "tartaglia.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "tartaglia.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "tartaglia.meleeStance",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 30000
+                }
+              }
+            },
+            {
+              "key": "tartaglia.riptide",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 10000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-melee-stance",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "tartaglia.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "tartaglia.meleeStance",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "recast-exit-melee-stance",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "tartaglia.skill.recast"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "tartaglia.meleeStance",
+                  "operation": "clear"
+                }
+              ]
+            },
+            {
+              "id": "leave-melee-stance",
+              "selector": {
+                "kinds": [
+                  "action",
+                  "state-change"
+                ],
+                "actor": "any",
+                "target": "any",
+                "observation": {
+                  "key": "leftField",
+                  "test": "true"
+                }
+              },
+              "phase": "after",
+              "priority": 3,
+              "updates": [
+                {
+                  "state": "tartaglia.meleeStance",
+                  "operation": "clear"
+                }
+              ]
+            },
+            {
+              "id": "apply-riptide-on-aim-or-ranged-burst",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "tartaglia.aim",
+                  "tartaglia.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 4,
+              "updates": [
+                {
+                  "state": "tartaglia.riptide",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "tartaglia.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "tartaglia.plunge.unmeasured",
+      "area": "timing"
+    }
+  ]
+}

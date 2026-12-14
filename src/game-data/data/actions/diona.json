@@ -1,0 +1,980 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "diona.actions"
+  },
+  "character": {
+    "id": "diona"
+  },
+  "actions": [
+    {
+      "id": "diona.normal.1",
+      "skillId": "diona.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 500,
+      "cancelAfterMs": 317,
+      "frames": {
+        "fps": 60,
+        "anim": 30,
+        "hit": 19,
+        "canQueueAfter": 19,
+        "cancels": {
+          "aim": 19,
+          "skill": 19,
+          "burst": 19,
+          "dash": 19,
+          "jump": 19,
+          "swap": 19
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "diona.normal.param1",
+          "offsetsMs": [
+            317
+          ]
+        }
+      ]
+    },
+    {
+      "id": "diona.normal.2",
+      "skillId": "diona.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 350,
+      "cancelAfterMs": 183,
+      "frames": {
+        "fps": 60,
+        "anim": 21,
+        "hit": 11,
+        "canQueueAfter": 11,
+        "cancels": {
+          "aim": 11,
+          "skill": 11,
+          "burst": 11,
+          "dash": 11,
+          "jump": 11,
+          "swap": 11
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "diona.normal.param2",
+          "offsetsMs": [
+            183
+          ]
+        }
+      ]
+    },
+    {
+      "id": "diona.normal.3",
+      "skillId": "diona.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 733,
+      "cancelAfterMs": 350,
+      "frames": {
+        "fps": 60,
+        "anim": 44,
+        "hit": 21,
+        "canQueueAfter": 21,
+        "cancels": {
+          "aim": 21,
+          "skill": 21,
+          "burst": 21,
+          "dash": 21,
+          "jump": 21,
+          "swap": 21
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "diona.normal.param3",
+          "offsetsMs": [
+            350
+          ]
+        }
+      ]
+    },
+    {
+      "id": "diona.normal.4",
+      "skillId": "diona.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 350,
+      "cancelAfterMs": 167,
+      "frames": {
+        "fps": 60,
+        "anim": 21,
+        "hit": 10,
+        "canQueueAfter": 10,
+        "cancels": {
+          "aim": 10,
+          "skill": 10,
+          "burst": 10,
+          "dash": 10,
+          "jump": 10,
+          "swap": 10
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "diona.normal.param4",
+          "offsetsMs": [
+            167
+          ]
+        }
+      ]
+    },
+    {
+      "id": "diona.normal.5",
+      "skillId": "diona.normal",
+      "kind": "normal",
+      "variant": "a5",
+      "durationMs": 1217,
+      "cancelAfterMs": 633,
+      "frames": {
+        "fps": 60,
+        "anim": 73,
+        "hit": 38,
+        "canQueueAfter": 38,
+        "cancels": {
+          "aim": 38,
+          "skill": 38,
+          "burst": 38,
+          "dash": 38,
+          "jump": 38,
+          "swap": 38
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "diona.normal.param5",
+          "offsetsMs": [
+            633
+          ]
+        }
+      ]
+    },
+    {
+      "id": "diona.aim",
+      "skillId": "diona.normal",
+      "kind": "aim",
+      "variant": "aim",
+      "durationMs": 1567,
+      "cancelAfterMs": 1433,
+      "frames": {
+        "fps": 60,
+        "anim": 94,
+        "hit": 86,
+        "canQueueAfter": 86,
+        "cancels": {
+          "dash": 86,
+          "jump": 86
+        }
+      },
+      "hits": [
+        {
+          "hitId": "diona.normal.param8",
+          "offsetsMs": [
+            1433
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1433,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "extra-attack"
+        }
+      ],
+      "variants": {
+        "unaimed": {
+          "durationMs": 383,
+          "cancelAfterMs": 250,
+          "frames": {
+            "fps": 60,
+            "anim": 23,
+            "hit": 15,
+            "canQueueAfter": 15,
+            "cancels": {
+              "dash": 15,
+              "jump": 15
+            }
+          },
+          "hits": [
+            {
+              "hitId": "diona.normal.param7",
+              "offsetsMs": [
+                250
+              ],
+              "hitlag": {
+                "haltFrames": 7.2,
+                "factor": 0.01,
+                "canBeDefenseHalted": false,
+                "deployable": true
+              }
+            }
+          ],
+          "applications": []
+        }
+      }
+    },
+    {
+      "id": "diona.aim.c4",
+      "skillId": "diona.normal",
+      "kind": "aim",
+      "variant": "c4-aim",
+      "activation": {
+        "constellation": 4
+      },
+      "durationMs": 967,
+      "cancelAfterMs": 833,
+      "frames": {
+        "fps": 60,
+        "anim": 58,
+        "hit": 50,
+        "canQueueAfter": 50,
+        "cancels": {
+          "dash": 50,
+          "jump": 50
+        }
+      },
+      "hits": [
+        {
+          "hitId": "diona.normal.param8",
+          "offsetsMs": [
+            833
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 833,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "extra-attack"
+        }
+      ]
+    },
+    {
+      "id": "diona.plunge",
+      "skillId": "diona.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "diona.normal.param11",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "diona.normal.param10",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "diona.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "diona.normal.param11",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "diona.skill",
+      "skillId": "diona.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 567,
+      "cancelAfterMs": 267,
+      "frames": {
+        "fps": 60,
+        "anim": 34,
+        "hit": 5,
+        "canQueueAfter": 11,
+        "cancels": {
+          "normal": 33,
+          "burst": 33,
+          "dash": 11,
+          "jump": 11,
+          "swap": 16
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 83,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "diona.skill.param1",
+          "offsetsMs": [
+            83,
+            100
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "cryo",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 83,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "probability": 0.8
+        },
+        {
+          "element": "cryo",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 100,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "probability": 0.8
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 83,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 100,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "diona.shield-absorption.tap"
+          },
+          "offsetMs": 83,
+          "durationMs": 4800,
+          "hitlagAffected": false
+        },
+        {
+          "buff": {
+            "id": "diona.a1.icy-paws"
+          },
+          "offsetMs": 83,
+          "durationMs": 4800,
+          "hitlagAffected": false,
+          "activation": {
+            "ascension": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "diona.skill.hold",
+      "skillId": "diona.skill",
+      "kind": "skill",
+      "variant": "hold",
+      "durationMs": 817,
+      "cancelAfterMs": 483,
+      "frames": {
+        "fps": 60,
+        "anim": 49,
+        "hit": 29,
+        "canQueueAfter": 29,
+        "cancels": {
+          "normal": 36,
+          "burst": 37,
+          "dash": 31,
+          "jump": 31,
+          "swap": 29
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 483,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "diona.skill.param1",
+          "offsetsMs": [
+            483,
+            500,
+            517,
+            533,
+            550
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "cryo",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 483,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "probability": 0.8
+        },
+        {
+          "element": "cryo",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 500,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "probability": 0.8
+        },
+        {
+          "element": "cryo",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 517,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "probability": 0.8
+        },
+        {
+          "element": "cryo",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 533,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "probability": 0.8
+        },
+        {
+          "element": "cryo",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 550,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "probability": 0.8
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 483,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 500,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 517,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 533,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 550,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "diona.shield-absorption.hold"
+          },
+          "offsetMs": 483,
+          "durationMs": 12000,
+          "hitlagAffected": false
+        },
+        {
+          "buff": {
+            "id": "diona.a1.icy-paws"
+          },
+          "offsetMs": 483,
+          "durationMs": 12000,
+          "hitlagAffected": false,
+          "activation": {
+            "ascension": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "diona.skill.treasured-paw",
+      "skillId": "diona.skill",
+      "kind": "other",
+      "variant": "treasured-paw",
+      "durationMs": 50,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 3,
+        "hit": 0,
+        "lands": [
+          0,
+          1,
+          2
+        ]
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "diona.skill.treasured-paw",
+          "offsetsMs": [
+            0,
+            17,
+            33
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 0,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 17,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 33,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        }
+      ]
+    },
+    {
+      "id": "diona.burst",
+      "skillId": "diona.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 1067,
+      "cancelAfterMs": 683,
+      "frames": {
+        "fps": 60,
+        "anim": 64,
+        "hit": 58,
+        "canQueueAfter": 41,
+        "cancels": {
+          "dash": 43,
+          "jump": 44,
+          "swap": 41
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 683,
+        "energyDrainOffsetMs": 717,
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "diona.burst.param1",
+          "offsetsMs": [
+            967
+          ],
+          "snapshotOffsetMs": 0
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 967,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        }
+      ],
+      "summonCadence": {
+        "id": "diona.drunken-mist",
+        "spawnOffsetMs": 967,
+        "firstTickOffsetMs": 2000,
+        "intervalMs": 2000,
+        "durationMs": 12500,
+        "tickCap": 6,
+        "hitId": "diona.burst.param2",
+        "snapshotOffsetMs": 0,
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "diona.drunkards-farce"
+          },
+          "offsetMs": 967,
+          "durationMs": 15000,
+          "hitlagAffected": false,
+          "activation": {
+            "ascension": 4
+          }
+        },
+        {
+          "buff": {
+            "id": "diona.c4.signature-mix-aim"
+          },
+          "offsetMs": 967,
+          "durationMs": 12500,
+          "hitlagAffected": false,
+          "activation": {
+            "constellation": 4
+          }
+        },
+        {
+          "buff": {
+            "id": "diona.c6.signature-mix"
+          },
+          "offsetMs": 967,
+          "durationMs": 12500,
+          "hitlagAffected": false,
+          "activation": {
+            "constellation": 6
+          }
+        }
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "diona.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "diona.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "diona.icyPawsShield",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 12000
+                }
+              }
+            },
+            {
+              "key": "diona.icyPawsShieldMode",
+              "type": {
+                "kind": "enum",
+                "values": [
+                  "none",
+                  "tap",
+                  "hold"
+                ]
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "enum",
+                "value": "none"
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 12000
+                }
+              }
+            },
+            {
+              "key": "diona.signatureMixArea",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 12500
+                }
+              }
+            },
+            {
+              "key": "diona.drunkardsFarceActive",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 15000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-icyPaws-tap",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "diona.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "diona.icyPawsShield",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "diona.icyPawsShieldMode",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "enum",
+                      "value": "tap"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-icyPaws-hold",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "diona.skill.hold"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "diona.icyPawsShield",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "diona.icyPawsShieldMode",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "enum",
+                      "value": "hold"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-signatureMixArea",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "diona.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 3,
+              "updates": [
+                {
+                  "state": "diona.signatureMixArea",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-drunkardsFarce",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "diona.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 4,
+              "activation": {
+                "ascension": 4
+              },
+              "updates": [
+                {
+                  "state": "diona.drunkardsFarceActive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "diona.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "diona.plunge.timing",
+      "area": "timing"
+    }
+  ]
+}

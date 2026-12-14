@@ -1,0 +1,728 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "dori.actions"
+  },
+  "character": {
+    "id": "dori"
+  },
+  "actions": [
+    {
+      "id": "dori.normal.1",
+      "skillId": "dori.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 733,
+      "cancelAfterMs": 450,
+      "frames": {
+        "fps": 60,
+        "anim": 44,
+        "hit": 27,
+        "canQueueAfter": 27,
+        "cancels": {
+          "aim": 27,
+          "skill": 27,
+          "burst": 27,
+          "dash": 27,
+          "jump": 27,
+          "swap": 27
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "dori.normal.param1",
+          "offsetsMs": [
+            450
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "c6-infused": {
+          "applications": [
+            {
+              "offsetMs": 450,
+              "element": "electro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "dori.normal.2",
+      "skillId": "dori.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 767,
+      "cancelAfterMs": 550,
+      "frames": {
+        "fps": 60,
+        "anim": 46,
+        "hit": 33,
+        "lands": [
+          19,
+          33
+        ],
+        "canQueueAfter": 33,
+        "cancels": {
+          "aim": 33,
+          "skill": 33,
+          "burst": 33,
+          "dash": 33,
+          "jump": 33,
+          "swap": 33
+        }
+      },
+      "hits": [
+        {
+          "hitId": "dori.normal.param2",
+          "offsetsMs": [
+            317
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        },
+        {
+          "hitId": "dori.normal.param3",
+          "offsetsMs": [
+            550
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "variants": {
+        "c6-infused": {
+          "applications": [
+            {
+              "offsetMs": 317,
+              "element": "electro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            },
+            {
+              "offsetMs": 550,
+              "element": "electro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "dori.normal.3",
+      "skillId": "dori.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 1800,
+      "cancelAfterMs": 1000,
+      "frames": {
+        "fps": 60,
+        "anim": 108,
+        "hit": 60,
+        "canQueueAfter": 60,
+        "cancels": {
+          "aim": 60,
+          "skill": 60,
+          "burst": 60,
+          "dash": 60,
+          "jump": 60,
+          "swap": 60
+        },
+        "hitlag": {
+          "haltFrames": 4.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "dori.normal.param4",
+          "offsetsMs": [
+            1000
+          ],
+          "hitlag": {
+            "haltFrames": 4.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "c6-infused": {
+          "applications": [
+            {
+              "offsetMs": 1000,
+              "element": "electro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "dori.charged",
+      "skillId": "dori.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "dori.normal.param5",
+          "offsetsMs": [
+            null
+          ]
+        },
+        {
+          "hitId": "dori.normal.param6",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dori.plunge",
+      "skillId": "dori.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": 1333,
+      "cancelAfterMs": 667,
+      "frames": {
+        "fps": 60,
+        "anim": 80,
+        "hit": 40,
+        "canQueueAfter": 40,
+        "cancels": {
+          "normal": 52,
+          "skill": 53,
+          "burst": 52,
+          "dash": 40,
+          "jump": 79,
+          "swap": 64
+        }
+      },
+      "hits": [
+        {
+          "hitId": "dori.normal.param11",
+          "offsetsMs": [
+            667
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "durationMs": 1283,
+          "cancelAfterMs": 633,
+          "frames": {
+            "fps": 60,
+            "anim": 77,
+            "hit": 38,
+            "canQueueAfter": 38,
+            "cancels": {
+              "normal": 50,
+              "skill": 51,
+              "burst": 51,
+              "dash": 38,
+              "swap": 62
+            }
+          },
+          "hits": [
+            {
+              "hitId": "dori.normal.param10",
+              "offsetsMs": [
+                633
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "frames": {
+            "fps": 60,
+            "anim": 80,
+            "hit": 40,
+            "lands": [
+              32,
+              40
+            ],
+            "canQueueAfter": 40,
+            "cancels": {
+              "normal": 52,
+              "skill": 53,
+              "burst": 52,
+              "dash": 40,
+              "jump": 79,
+              "swap": 64
+            }
+          },
+          "hits": [
+            {
+              "hitId": "dori.normal.param9",
+              "offsetsMs": [
+                533
+              ]
+            },
+            {
+              "hitId": "dori.normal.param11",
+              "offsetsMs": [
+                667
+              ]
+            }
+          ]
+        },
+        "low-plunge-collision": {
+          "durationMs": 1283,
+          "cancelAfterMs": 633,
+          "frames": {
+            "fps": 60,
+            "anim": 77,
+            "hit": 38,
+            "lands": [
+              32,
+              38
+            ],
+            "canQueueAfter": 38,
+            "cancels": {
+              "normal": 50,
+              "skill": 51,
+              "burst": 51,
+              "dash": 38,
+              "swap": 62
+            }
+          },
+          "hits": [
+            {
+              "hitId": "dori.normal.param9",
+              "offsetsMs": [
+                533
+              ]
+            },
+            {
+              "hitId": "dori.normal.param10",
+              "offsetsMs": [
+                633
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "dori.skill",
+      "skillId": "dori.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 733,
+      "cancelAfterMs": 717,
+      "frames": {
+        "fps": 60,
+        "anim": 44,
+        "hit": 16,
+        "canQueueAfter": 43,
+        "cancels": {
+          "dash": 43,
+          "swap": 43
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 267,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "dori.skill.param1",
+          "offsetsMs": [
+            267
+          ]
+        },
+        {
+          "hitId": "dori.skill.param2",
+          "offsetsMs": [
+            1033,
+            1250
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "electro",
+          "countMin": 2,
+          "countMax": 2,
+          "spawnOffsetMs": 267,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 1500
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 267,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 1033,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 1250,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        }
+      ]
+    },
+    {
+      "id": "dori.skill.c1",
+      "skillId": "dori.skill",
+      "kind": "skill",
+      "variant": "c1-tap",
+      "activation": {
+        "constellation": 1
+      },
+      "durationMs": 733,
+      "cancelAfterMs": 717,
+      "frames": {
+        "fps": 60,
+        "anim": 44,
+        "hit": 16,
+        "canQueueAfter": 43,
+        "cancels": {
+          "dash": 43,
+          "swap": 43
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 267,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "dori.skill.param1",
+          "offsetsMs": [
+            267
+          ]
+        },
+        {
+          "hitId": "dori.skill.param2",
+          "offsetsMs": [
+            1033,
+            1250,
+            1250
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "electro",
+          "countMin": 2,
+          "countMax": 2,
+          "spawnOffsetMs": 267,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 1500
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 267,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 1033,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 1250,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 1250,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        }
+      ]
+    },
+    {
+      "id": "dori.burst",
+      "skillId": "dori.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 967,
+      "cancelAfterMs": 933,
+      "frames": {
+        "fps": 60,
+        "anim": 58,
+        "hit": 28,
+        "canQueueAfter": 56,
+        "cancels": {
+          "normal": 57,
+          "skill": 57,
+          "jump": 57,
+          "swap": 56
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 17,
+        "energyDrainOffsetMs": 67,
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [],
+      "summonCadence": {
+        "id": "dori.jinni",
+        "spawnOffsetMs": 467,
+        "firstTickOffsetMs": 0,
+        "intervalMs": 400,
+        "durationMs": 12000,
+        "tickCap": 30,
+        "hitId": "dori.burst.param1",
+        "snapshotOffsetMs": 0,
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      }
+    },
+    {
+      "id": "dori.burst.c2",
+      "skillId": "dori.burst",
+      "kind": "burst",
+      "variant": "c2-burst",
+      "activation": {
+        "constellation": 2
+      },
+      "durationMs": 967,
+      "cancelAfterMs": 933,
+      "frames": {
+        "fps": 60,
+        "anim": 58,
+        "hit": 28,
+        "canQueueAfter": 56,
+        "cancels": {
+          "normal": 57,
+          "skill": 57,
+          "jump": 57,
+          "swap": 56
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 17,
+        "energyDrainOffsetMs": 67,
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [],
+      "summonCadences": [
+        {
+          "id": "dori.jinni",
+          "spawnOffsetMs": 467,
+          "firstTickOffsetMs": 0,
+          "intervalMs": 400,
+          "durationMs": 12000,
+          "tickCap": 30,
+          "hitId": "dori.burst.param1",
+          "snapshotOffsetMs": 0,
+          "replayPolicy": "replace",
+          "deployable": true,
+          "hitlagAffected": false
+        },
+        {
+          "id": "dori.c2.jinni-toop",
+          "spawnOffsetMs": 0,
+          "firstTickOffsetMs": 183,
+          "intervalMs": 2000,
+          "durationMs": 12000,
+          "tickCap": 6,
+          "hitId": "dori.c2.jinni-toop",
+          "replayPolicy": "replace",
+          "deployable": true,
+          "hitlagAffected": false
+        }
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "dori.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "dori.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "dori.jinniActive",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 12000
+                }
+              }
+            },
+            {
+              "key": "dori.c6ElectroInfusion",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 3800
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-jinni",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "dori.burst",
+                  "dori.burst.c2"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "dori.jinniActive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-c6-electro-infusion",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "dori.skill",
+                  "dori.skill.c1"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "activation": {
+                "constellation": 6
+              },
+              "updates": [
+                {
+                  "state": "dori.c6ElectroInfusion",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "dori.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "dori.charged.unmeasured",
+      "area": "timing"
+    }
+  ]
+}

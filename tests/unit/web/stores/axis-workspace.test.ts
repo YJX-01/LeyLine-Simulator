@@ -9,6 +9,7 @@ import type { DesktopBridge } from '../../../../src/web/src/platform/desktop';
 import { useAxisWorkspaceStore } from '../../../../src/web/src/stores/axis-workspace';
 import { useLibraryPreferencesStore } from '../../../../src/web/src/stores/library-preferences';
 import { createEmptyProject, importProject } from '../../../../src/web/src/domain/workbench/workbench-project';
+import { hydrateProjectActionStates } from '../../../../src/web/src/domain/workbench/action-states-hydration';
 import type { AxisRequest, AxisResponse } from '../../../../src/web/src/domain/workbench/axis-task';
 
 const adapters = vi.hoisted(() => ({ bridge: undefined as DesktopBridge | undefined, download: vi.fn() }));
@@ -16,6 +17,7 @@ vi.mock('../../../../src/web/src/platform/desktop', () => ({ getDesktopBridge: (
 vi.mock('../../../../src/web/src/domain/shared/download', () => ({ downloadJson: adapters.download }));
 let pinia: ReturnType<typeof createPinia>;
 let recorded: Project;
+let hydratedRecorded: Project;
 const snapshot = (): Project => JSON.parse(JSON.stringify(recorded));
 function nativeBridge(overrides: Partial<DesktopBridge> = {}): DesktopBridge {
   return { openProject: vi.fn(async () => null), saveProject: vi.fn(async () => true), ...overrides };
@@ -141,7 +143,10 @@ describe('axis-workspace autosave draft protection', () => {
 });
 
 describe.skipIf(!existsSync('.references/enka/official-example.json'))('current workspace files and editing', () => {
-  beforeAll(async () => { recorded = await recordedProject(); });
+  beforeAll(async () => {
+    recorded = await recordedProject();
+    hydratedRecorded = await hydrateProjectActionStates(structuredClone(recorded));
+  });
   beforeEach(() => {
     pinia = createPinia();
     setActivePinia(pinia);
@@ -259,7 +264,7 @@ describe.skipIf(!existsSync('.references/enka/official-example.json'))('current 
     expect(store.project.name).toBe('2');
     adapters.bridge = nativeBridge({ openProject: vi.fn(async () => JSON.stringify(packDocument('axis', recorded))) });
     await store.openNativeProject();
-    expect(store.project).toEqual(recorded);
+    expect(store.project).toEqual(hydratedRecorded);
     expect(store.dirty).toBe(false);
     expect(store.busy).toBe(false);
   });
@@ -274,7 +279,7 @@ describe.skipIf(!existsSync('.references/enka/official-example.json'))('current 
     expect(store.error).toContain('8 MiB');
     await store.inputFile(new File(['{'], 'bad.json'));
     expect(store.error).toContain('当前项目保持不变');
-    expect(store.project).toEqual(recorded);
+    expect(store.project).toEqual(hydratedRecorded);
   });
 
   it('repairs selection and saves/reopens the current empty document', async () => {

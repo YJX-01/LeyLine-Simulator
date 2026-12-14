@@ -1,0 +1,355 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "aether.actions"
+  },
+  "character": {
+    "id": "aether"
+  },
+  "actions": [
+    {
+      "id": "aether.normal.1",
+      "skillId": "aether.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 467,
+      "cancelAfterMs": 283,
+      "frames": {
+        "fps": 60,
+        "anim": 28,
+        "hit": 13,
+        "canQueueAfter": 13,
+        "cancels": {
+          "aim": 13,
+          "skill": 13,
+          "burst": 13,
+          "dash": 13,
+          "jump": 13,
+          "swap": 13,
+          "normal": 17
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "aether.normal.param1",
+          "offsetsMs": [
+            217
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "aether.normal.2",
+      "skillId": "aether.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 467,
+      "cancelAfterMs": 433,
+      "frames": {
+        "fps": 60,
+        "anim": 28,
+        "hit": 13,
+        "canQueueAfter": 13,
+        "cancels": {
+          "aim": 13,
+          "skill": 13,
+          "burst": 13,
+          "dash": 13,
+          "jump": 13,
+          "swap": 13,
+          "normal": 26
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "aether.normal.param2",
+          "offsetsMs": [
+            217
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "aether.normal.3",
+      "skillId": "aether.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 600,
+      "cancelAfterMs": 533,
+      "frames": {
+        "fps": 60,
+        "anim": 36,
+        "hit": 16,
+        "canQueueAfter": 16,
+        "cancels": {
+          "aim": 16,
+          "skill": 16,
+          "burst": 16,
+          "dash": 16,
+          "jump": 16,
+          "swap": 16,
+          "normal": 32
+        },
+        "hitlag": {
+          "haltFrames": 3.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "aether.normal.param3",
+          "offsetsMs": [
+            267
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "aether.normal.4",
+      "skillId": "aether.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 750,
+      "cancelAfterMs": 650,
+      "frames": {
+        "fps": 60,
+        "anim": 45,
+        "hit": 30,
+        "canQueueAfter": 30,
+        "cancels": {
+          "aim": 30,
+          "skill": 30,
+          "burst": 30,
+          "dash": 30,
+          "jump": 30,
+          "swap": 30,
+          "normal": 39
+        },
+        "hitlag": {
+          "haltFrames": 5.4,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "aether.normal.param4",
+          "offsetsMs": [
+            500
+          ],
+          "hitlag": {
+            "haltFrames": 5.4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "aether.normal.5",
+      "skillId": "aether.normal",
+      "kind": "normal",
+      "variant": "a5",
+      "durationMs": 1150,
+      "cancelAfterMs": 417,
+      "frames": {
+        "fps": 60,
+        "anim": 69,
+        "hit": 25,
+        "canQueueAfter": 25,
+        "cancels": {
+          "aim": 25,
+          "skill": 25,
+          "burst": 25,
+          "dash": 25,
+          "jump": 25,
+          "swap": 25
+        },
+        "hitlag": {
+          "haltFrames": 7.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "aether.normal.param5",
+          "offsetsMs": [
+            417
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "aether.charged",
+      "skillId": "aether.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 917,
+      "cancelAfterMs": 333,
+      "frames": {
+        "fps": 60,
+        "anim": 55,
+        "hit": 20,
+        "lands": [
+          9,
+          20
+        ],
+        "canQueueAfter": 20,
+        "cancels": {
+          "skill": 37,
+          "burst": 36,
+          "dash": 20,
+          "jump": 20,
+          "swap": 44
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "aether.normal.param6",
+          "offsetsMs": [
+            150
+          ]
+        },
+        {
+          "hitId": "aether.normal.param7",
+          "offsetsMs": [
+            333
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aether.plunge",
+      "skillId": "aether.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "aether.normal.param11",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "aether.normal.param10",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "aether.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "aether.normal.param11",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "aether.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "aether.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            }
+          ],
+          "transitions": []
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "aether.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "aether.plunge.timing",
+      "area": "timing"
+    }
+  ]
+}

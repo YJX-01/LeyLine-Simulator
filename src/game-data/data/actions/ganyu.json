@@ -1,0 +1,836 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "ganyu.actions"
+  },
+  "character": {
+    "id": "ganyu"
+  },
+  "actions": [
+    {
+      "id": "ganyu.normal.1",
+      "skillId": "ganyu.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 317,
+      "cancelAfterMs": 217,
+      "frames": {
+        "fps": 60,
+        "anim": 19,
+        "hit": 13,
+        "canQueueAfter": 13,
+        "cancels": {
+          "aim": 13,
+          "skill": 13,
+          "burst": 13,
+          "dash": 13,
+          "jump": 13,
+          "swap": 13
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "ganyu.normal.param1",
+          "offsetsMs": [
+            217
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ganyu.normal.2",
+      "skillId": "ganyu.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 450,
+      "cancelAfterMs": 233,
+      "frames": {
+        "fps": 60,
+        "anim": 27,
+        "hit": 14,
+        "canQueueAfter": 14,
+        "cancels": {
+          "aim": 14,
+          "skill": 14,
+          "burst": 14,
+          "dash": 14,
+          "jump": 14,
+          "swap": 14
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "ganyu.normal.param2",
+          "offsetsMs": [
+            233
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ganyu.normal.3",
+      "skillId": "ganyu.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 633,
+      "cancelAfterMs": 333,
+      "frames": {
+        "fps": 60,
+        "anim": 38,
+        "hit": 20,
+        "canQueueAfter": 20,
+        "cancels": {
+          "aim": 20,
+          "skill": 20,
+          "burst": 20,
+          "dash": 20,
+          "jump": 20,
+          "swap": 20
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "ganyu.normal.param3",
+          "offsetsMs": [
+            333
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ganyu.normal.4",
+      "skillId": "ganyu.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 617,
+      "cancelAfterMs": 433,
+      "frames": {
+        "fps": 60,
+        "anim": 37,
+        "hit": 26,
+        "canQueueAfter": 26,
+        "cancels": {
+          "aim": 26,
+          "skill": 26,
+          "burst": 26,
+          "dash": 26,
+          "jump": 26,
+          "swap": 26
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "ganyu.normal.param4",
+          "offsetsMs": [
+            433
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ganyu.normal.5",
+      "skillId": "ganyu.normal",
+      "kind": "normal",
+      "variant": "a5",
+      "durationMs": 467,
+      "cancelAfterMs": 350,
+      "frames": {
+        "fps": 60,
+        "anim": 28,
+        "hit": 21,
+        "canQueueAfter": 21,
+        "cancels": {
+          "aim": 21,
+          "skill": 21,
+          "burst": 21,
+          "dash": 21,
+          "jump": 21,
+          "swap": 21
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "ganyu.normal.param5",
+          "offsetsMs": [
+            350
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ganyu.normal.6",
+      "skillId": "ganyu.normal",
+      "kind": "normal",
+      "variant": "a6",
+      "durationMs": 983,
+      "cancelAfterMs": 367,
+      "frames": {
+        "fps": 60,
+        "anim": 59,
+        "hit": 22,
+        "canQueueAfter": 22,
+        "cancels": {
+          "aim": 22,
+          "skill": 22,
+          "burst": 22,
+          "dash": 22,
+          "jump": 22,
+          "swap": 22
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "ganyu.normal.param6",
+          "offsetsMs": [
+            367
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ganyu.aim",
+      "skillId": "ganyu.normal",
+      "kind": "aim",
+      "variant": "aim",
+      "durationMs": 1883,
+      "cancelAfterMs": 1717,
+      "frames": {
+        "fps": 60,
+        "anim": 113,
+        "hit": 103,
+        "canQueueAfter": 103,
+        "cancels": {
+          "dash": 103,
+          "jump": 103
+        }
+      },
+      "behavior": {
+        "snapshotOffsetMs": 1717
+      },
+      "hits": [
+        {
+          "hitId": "ganyu.normal.param9",
+          "offsetsMs": [
+            1717
+          ],
+          "snapshotOffsetMs": 1717,
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1717,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "ganyu.frostflake-bloom",
+        "spawnOffsetMs": 1717,
+        "firstTickOffsetMs": 300,
+        "durationMs": 301,
+        "tickCap": 1,
+        "hitId": "ganyu.normal.param10",
+        "snapshotOffsetMs": 1717,
+        "replayPolicy": "coexist",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "ganyu.a0.frostflake-crit"
+          },
+          "offsetMs": 1717,
+          "durationMs": 5000,
+          "hitlagAffected": false,
+          "activation": {
+            "ascension": 1
+          }
+        },
+        {
+          "buff": {
+            "id": "ganyu.c1.frostflake-shred"
+          },
+          "offsetMs": 1717,
+          "durationMs": 6000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 1
+          }
+        }
+      ],
+      "variants": {
+        "unaimed": {
+          "durationMs": 417,
+          "cancelAfterMs": 250,
+          "frames": {
+            "fps": 60,
+            "anim": 25,
+            "hit": 15,
+            "canQueueAfter": 15,
+            "cancels": {
+              "dash": 15,
+              "jump": 15
+            }
+          },
+          "hits": [
+            {
+              "hitId": "ganyu.normal.param7",
+              "offsetsMs": [
+                250
+              ],
+              "hitlag": {
+                "haltFrames": 7.2,
+                "factor": 0.01,
+                "canBeDefenseHalted": false,
+                "deployable": true
+              }
+            }
+          ],
+          "applications": [],
+          "summonCadence": null,
+          "spawnsBuffs": []
+        },
+        "aim-lv1": {
+          "durationMs": 1417,
+          "cancelAfterMs": 1233,
+          "frames": {
+            "fps": 60,
+            "anim": 85,
+            "hit": 74,
+            "canQueueAfter": 74,
+            "cancels": {
+              "dash": 74,
+              "jump": 74
+            }
+          },
+          "hits": [
+            {
+              "hitId": "ganyu.normal.param8",
+              "offsetsMs": [
+                1233
+              ],
+              "hitlag": {
+                "haltFrames": 7.2,
+                "factor": 0.01,
+                "canBeDefenseHalted": false,
+                "deployable": true
+              }
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 1233,
+              "element": "cryo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ],
+          "summonCadence": null,
+          "spawnsBuffs": []
+        }
+      }
+    },
+    {
+      "id": "ganyu.aim.c6",
+      "skillId": "ganyu.normal",
+      "kind": "aim",
+      "variant": "c6-instant",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": 500,
+      "cancelAfterMs": 333,
+      "frames": {
+        "fps": 60,
+        "anim": 30,
+        "hit": 20,
+        "canQueueAfter": 20,
+        "cancels": {
+          "dash": 20,
+          "jump": 20
+        }
+      },
+      "behavior": {
+        "snapshotOffsetMs": 333
+      },
+      "hits": [
+        {
+          "hitId": "ganyu.normal.param9",
+          "offsetsMs": [
+            333
+          ],
+          "snapshotOffsetMs": 333,
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 333,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "ganyu.frostflake-bloom",
+        "spawnOffsetMs": 333,
+        "firstTickOffsetMs": 300,
+        "durationMs": 301,
+        "tickCap": 1,
+        "hitId": "ganyu.normal.param10",
+        "snapshotOffsetMs": 333,
+        "replayPolicy": "coexist",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "ganyu.a0.frostflake-crit"
+          },
+          "offsetMs": 333,
+          "durationMs": 5000,
+          "hitlagAffected": false,
+          "activation": {
+            "ascension": 1
+          }
+        },
+        {
+          "buff": {
+            "id": "ganyu.c1.frostflake-shred"
+          },
+          "offsetMs": 333,
+          "durationMs": 6000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "ganyu.plunge",
+      "skillId": "ganyu.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "ganyu.normal.param13",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "ganyu.normal.param12",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "ganyu.normal.param11",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "ganyu.normal.param13",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ganyu.skill",
+      "skillId": "ganyu.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 467,
+      "cancelAfterMs": 450,
+      "frames": {
+        "fps": 60,
+        "anim": 28,
+        "hit": 13,
+        "canQueueAfter": 27,
+        "cancels": {
+          "swap": 27
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 167,
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "ganyu.skill.param2",
+          "offsetsMs": [
+            217
+          ],
+          "snapshotOffsetMs": 0
+        }
+      ],
+      "particles": [
+        {
+          "element": "cryo",
+          "countMin": 2,
+          "countMax": 2,
+          "spawnOffsetMs": 217,
+          "travelMs": 1667,
+          "sourceKind": "hit"
+        },
+        {
+          "element": "cryo",
+          "countMin": 2,
+          "countMax": 2,
+          "spawnOffsetMs": 6217,
+          "travelMs": 1667,
+          "sourceKind": "tick",
+          "summonId": "ganyu.ice-lotus"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 217,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "ganyu.ice-lotus",
+        "spawnOffsetMs": 217,
+        "firstTickOffsetMs": 6000,
+        "durationMs": 6001,
+        "tickCap": 1,
+        "hitId": "ganyu.skill.param2",
+        "snapshotOffsetMs": 0,
+        "replayPolicy": "coexist",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "ganyu.c6.frostflake-aim"
+          },
+          "offsetMs": 0,
+          "durationMs": 30000,
+          "hitlagAffected": false,
+          "activation": {
+            "constellation": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "ganyu.burst",
+      "skillId": "ganyu.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 2083,
+      "cancelAfterMs": 2033,
+      "frames": {
+        "fps": 60,
+        "anim": 125,
+        "canQueueAfter": 122,
+        "cancels": {
+          "normal": 124,
+          "aim": 124,
+          "skill": 124,
+          "swap": 122
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 50,
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [],
+      "summonCadence": {
+        "id": "ganyu.celestial-shower",
+        "spawnOffsetMs": 2033,
+        "firstTickOffsetMs": 133,
+        "intervalMs": 300,
+        "durationMs": 15000,
+        "tickCap": 50,
+        "hitId": "ganyu.burst.param1",
+        "snapshotOffsetMs": 0,
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "ganyu.a1.celestial-shower-cryo"
+          },
+          "offsetMs": 2033,
+          "durationMs": 15000,
+          "hitlagAffected": false,
+          "activation": {
+            "ascension": 4
+          }
+        },
+        {
+          "buff": {
+            "id": "ganyu.c4.celestial-shower-vulnerability"
+          },
+          "offsetMs": 2033,
+          "durationMs": 18000,
+          "hitlagAffected": false,
+          "activation": {
+            "constellation": 4
+          }
+        }
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "ganyu.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "ganyu.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "ganyu.undividedHeartWindow",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 5000
+                }
+              }
+            },
+            {
+              "key": "ganyu.celestialShowerArea",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 15000
+                }
+              }
+            },
+            {
+              "key": "ganyu.c6FirstFrostflakeArrow",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 30000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-undividedHeart",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "ganyu.aim",
+                  "ganyu.aim.c6"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "ganyu.undividedHeartWindow",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "ganyu.c6FirstFrostflakeArrow",
+                  "operation": "clear"
+                }
+              ]
+            },
+            {
+              "id": "enter-c6FirstFrostflake",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "ganyu.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "activation": {
+                "constellation": 6
+              },
+              "updates": [
+                {
+                  "state": "ganyu.c6FirstFrostflakeArrow",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-celestialShowerArea",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "ganyu.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 3,
+              "updates": [
+                {
+                  "state": "ganyu.celestialShowerArea",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "ganyu.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "ganyu.plunge.timing",
+      "area": "timing"
+    }
+  ]
+}

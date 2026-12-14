@@ -1,0 +1,666 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "thoma.actions"
+  },
+  "character": {
+    "id": "thoma"
+  },
+  "actions": [
+    {
+      "id": "thoma.normal.1",
+      "skillId": "thoma.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 350,
+      "cancelAfterMs": 333,
+      "frames": {
+        "fps": 60,
+        "anim": 21,
+        "hit": 13,
+        "canQueueAfter": 13,
+        "cancels": {
+          "aim": 13,
+          "skill": 13,
+          "burst": 13,
+          "dash": 13,
+          "jump": 13,
+          "swap": 13,
+          "normal": 20
+        },
+        "hitlag": {
+          "haltFrames": 3.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "thoma.normal.param1",
+          "offsetsMs": [
+            217
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "thoma.normal.2",
+      "skillId": "thoma.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 450,
+      "cancelAfterMs": 300,
+      "frames": {
+        "fps": 60,
+        "anim": 27,
+        "hit": 18,
+        "canQueueAfter": 18,
+        "cancels": {
+          "aim": 18,
+          "skill": 18,
+          "burst": 18,
+          "dash": 18,
+          "jump": 18,
+          "swap": 18,
+          "charged": 25
+        },
+        "hitlag": {
+          "haltFrames": 5.4,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "thoma.normal.param2",
+          "offsetsMs": [
+            300
+          ],
+          "hitlag": {
+            "haltFrames": 5.4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "thoma.normal.3",
+      "skillId": "thoma.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 533,
+      "cancelAfterMs": 517,
+      "frames": {
+        "fps": 60,
+        "anim": 32,
+        "hit": 23,
+        "lands": [
+          10,
+          23
+        ],
+        "canQueueAfter": 23,
+        "cancels": {
+          "aim": 23,
+          "skill": 23,
+          "burst": 23,
+          "dash": 23,
+          "jump": 23,
+          "swap": 23,
+          "normal": 31
+        }
+      },
+      "hits": [
+        {
+          "hitId": "thoma.normal.param3",
+          "offsetsMs": [
+            167,
+            383
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "thoma.normal.4",
+      "skillId": "thoma.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 967,
+      "cancelAfterMs": 333,
+      "frames": {
+        "fps": 60,
+        "anim": 58,
+        "hit": 20,
+        "canQueueAfter": 20,
+        "cancels": {
+          "aim": 20,
+          "skill": 20,
+          "burst": 20,
+          "dash": 20,
+          "jump": 20,
+          "swap": 20
+        },
+        "hitlag": {
+          "haltFrames": 0,
+          "factor": 0.01,
+          "canBeDefenseHalted": false
+        }
+      },
+      "hits": [
+        {
+          "hitId": "thoma.normal.param4",
+          "offsetsMs": [
+            333
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "thoma.charged",
+      "skillId": "thoma.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 1067,
+      "cancelAfterMs": 567,
+      "frames": {
+        "fps": 60,
+        "anim": 64,
+        "hit": 27,
+        "canQueueAfter": 27,
+        "cancels": {
+          "dash": 34,
+          "jump": 34,
+          "swap": 63
+        },
+        "hitlag": {
+          "haltFrames": 0,
+          "factor": 0.01,
+          "canBeDefenseHalted": true,
+          "deployable": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "thoma.normal.param5",
+          "offsetsMs": [
+            450
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": true,
+            "deployable": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "thoma.plunge",
+      "skillId": "thoma.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "thoma.normal.param9",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "thoma.normal.param8",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "thoma.normal.param7",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "thoma.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "thoma.skill",
+      "skillId": "thoma.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 767,
+      "cancelAfterMs": 733,
+      "frames": {
+        "fps": 60,
+        "anim": 46,
+        "hit": 11,
+        "canQueueAfter": 32,
+        "cancels": {
+          "dash": 32,
+          "jump": 32,
+          "swap": 44
+        },
+        "hitlag": {
+          "haltFrames": 3.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 150,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "thoma.skill.param1",
+          "offsetsMs": [
+            183
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "pyro",
+          "countMin": 3,
+          "countMax": 4,
+          "distribution": [
+            {
+              "count": 3,
+              "probability": 0.5
+            },
+            {
+              "count": 4,
+              "probability": 0.5
+            }
+          ],
+          "spawnOffsetMs": 183,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 300
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 183,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "thoma.shield-absorption.skill"
+          },
+          "offsetMs": 150,
+          "durationMs": 8000,
+          "hitlagAffected": false
+        },
+        {
+          "buff": {
+            "id": "thoma.a1.imbricated-armor"
+          },
+          "offsetMs": 150,
+          "durationMs": 6000,
+          "hitlagAffected": false,
+          "activation": {
+            "ascension": 1
+          }
+        },
+        {
+          "buff": {
+            "id": "thoma.c6.burning-heart"
+          },
+          "offsetMs": 150,
+          "durationMs": 6000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "thoma.burst",
+      "skillId": "thoma.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 967,
+      "cancelAfterMs": 933,
+      "frames": {
+        "fps": 60,
+        "anim": 58,
+        "hit": 40,
+        "canQueueAfter": 56,
+        "cancels": {
+          "normal": 57,
+          "skill": 56,
+          "dash": 57,
+          "swap": 56
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 117,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "thoma.burst.param1",
+          "offsetsMs": [
+            667
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 667,
+          "element": "pyro",
+          "units": 2,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "variants": {
+        "c2": {
+          "behavior": {
+            "stanceExtensionMs": 3000
+          }
+        }
+      }
+    },
+    {
+      "id": "thoma.burst.collapse",
+      "skillId": "thoma.burst",
+      "kind": "other",
+      "variant": "collapse",
+      "durationMs": 183,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 11,
+        "hit": 11
+      },
+      "behavior": {
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "thoma.burst.param2",
+          "offsetsMs": [
+            183
+          ],
+          "snapshotOffsetMs": 0
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 183,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "thoma.shield-absorption.burst"
+          },
+          "offsetMs": 183,
+          "durationMs": 8000,
+          "hitlagAffected": false
+        },
+        {
+          "buff": {
+            "id": "thoma.a1.imbricated-armor"
+          },
+          "offsetMs": 183,
+          "durationMs": 6000,
+          "hitlagAffected": false,
+          "activation": {
+            "ascension": 1
+          }
+        },
+        {
+          "buff": {
+            "id": "thoma.c6.burning-heart"
+          },
+          "offsetMs": 183,
+          "durationMs": 6000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 6
+          }
+        }
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "thoma.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "thoma.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "thoma.blazingBarrier",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 8000
+                }
+              }
+            },
+            {
+              "key": "thoma.crimsonOoyoroi",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 15000
+                }
+              }
+            },
+            {
+              "key": "thoma.collapseIcd",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 1000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-blazing-barrier",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "thoma.skill",
+                  "thoma.burst.collapse"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "thoma.blazingBarrier",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-crimson-ooyoroi",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "thoma.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "thoma.crimsonOoyoroi",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "mark-collapse-icd",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "thoma.burst.collapse"
+                ]
+              },
+              "phase": "after",
+              "priority": 3,
+              "updates": [
+                {
+                  "state": "thoma.collapseIcd",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "thoma.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "thoma.plunge.timing",
+      "area": "timing"
+    }
+  ]
+}

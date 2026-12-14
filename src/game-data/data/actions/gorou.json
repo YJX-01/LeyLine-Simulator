@@ -1,0 +1,584 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "gorou.actions"
+  },
+  "character": {
+    "id": "gorou"
+  },
+  "actions": [
+    {
+      "id": "gorou.normal.1",
+      "skillId": "gorou.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 350,
+      "cancelAfterMs": 283,
+      "frames": {
+        "fps": 60,
+        "anim": 21,
+        "hit": 17,
+        "canQueueAfter": 17,
+        "cancels": {
+          "aim": 17,
+          "skill": 17,
+          "burst": 17,
+          "dash": 17,
+          "jump": 17,
+          "swap": 17
+        }
+      },
+      "hits": [
+        {
+          "hitId": "gorou.normal.param1",
+          "offsetsMs": [
+            283
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gorou.normal.2",
+      "skillId": "gorou.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 433,
+      "cancelAfterMs": 200,
+      "frames": {
+        "fps": 60,
+        "anim": 26,
+        "hit": 12,
+        "canQueueAfter": 12,
+        "cancels": {
+          "aim": 12,
+          "skill": 12,
+          "burst": 12,
+          "dash": 12,
+          "jump": 12,
+          "swap": 12
+        }
+      },
+      "hits": [
+        {
+          "hitId": "gorou.normal.param2",
+          "offsetsMs": [
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gorou.normal.3",
+      "skillId": "gorou.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 717,
+      "cancelAfterMs": 450,
+      "frames": {
+        "fps": 60,
+        "anim": 43,
+        "hit": 27,
+        "canQueueAfter": 27,
+        "cancels": {
+          "aim": 27,
+          "skill": 27,
+          "burst": 27,
+          "dash": 27,
+          "jump": 27,
+          "swap": 27
+        }
+      },
+      "hits": [
+        {
+          "hitId": "gorou.normal.param3",
+          "offsetsMs": [
+            450
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gorou.normal.4",
+      "skillId": "gorou.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 917,
+      "cancelAfterMs": 517,
+      "frames": {
+        "fps": 60,
+        "anim": 55,
+        "hit": 31,
+        "canQueueAfter": 31,
+        "cancels": {
+          "aim": 31,
+          "skill": 31,
+          "burst": 31,
+          "dash": 31,
+          "jump": 31,
+          "swap": 31
+        }
+      },
+      "hits": [
+        {
+          "hitId": "gorou.normal.param4",
+          "offsetsMs": [
+            517
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gorou.aim",
+      "skillId": "gorou.normal",
+      "kind": "aim",
+      "variant": "aim",
+      "durationMs": 1567,
+      "cancelAfterMs": 1433,
+      "frames": {
+        "fps": 60,
+        "anim": 94,
+        "hit": 86,
+        "canQueueAfter": 86,
+        "cancels": {
+          "dash": 86,
+          "jump": 86
+        }
+      },
+      "hits": [
+        {
+          "hitId": "gorou.normal.param6",
+          "offsetsMs": [
+            1433
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1433,
+          "element": "geo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "variants": {
+        "unaimed": {
+          "durationMs": 383,
+          "cancelAfterMs": 250,
+          "frames": {
+            "fps": 60,
+            "anim": 23,
+            "hit": 15,
+            "canQueueAfter": 15,
+            "cancels": {
+              "dash": 15,
+              "jump": 15
+            }
+          },
+          "hits": [
+            {
+              "hitId": "gorou.normal.param5",
+              "offsetsMs": [
+                250
+              ]
+            }
+          ],
+          "applications": []
+        }
+      }
+    },
+    {
+      "id": "gorou.plunge",
+      "skillId": "gorou.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "gorou.normal.param9",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "gorou.normal.param8",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "gorou.normal.param7",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "gorou.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "gorou.skill",
+      "skillId": "gorou.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 783,
+      "cancelAfterMs": 767,
+      "frames": {
+        "fps": 60,
+        "anim": 47,
+        "hit": 34,
+        "canQueueAfter": 33,
+        "cancels": {
+          "dash": 33,
+          "jump": 33,
+          "swap": 46
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 533,
+        "attackSpeedAffected": false,
+        "summonSpawnOffsetMs": 567
+      },
+      "hits": [
+        {
+          "hitId": "gorou.skill.param1",
+          "offsetsMs": [
+            567
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "geo",
+          "countMin": 2,
+          "countMax": 2,
+          "spawnOffsetMs": 567,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 200
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 567,
+          "element": "geo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "gorou.banner-domain"
+          },
+          "offsetMs": 567,
+          "durationMs": 10000,
+          "hitlagAffected": false
+        },
+        {
+          "buff": {
+            "id": "gorou.banner-c6-1"
+          },
+          "offsetMs": 567,
+          "durationMs": 12000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 6
+          }
+        },
+        {
+          "buff": {
+            "id": "gorou.banner-c6-2"
+          },
+          "offsetMs": 567,
+          "durationMs": 12000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 6
+          }
+        },
+        {
+          "buff": {
+            "id": "gorou.banner-c6-3"
+          },
+          "offsetMs": 567,
+          "durationMs": 12000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "gorou.burst",
+      "skillId": "gorou.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 933,
+      "cancelAfterMs": 917,
+      "frames": {
+        "fps": 60,
+        "anim": 56,
+        "hit": 31,
+        "canQueueAfter": 42,
+        "cancels": {
+          "normal": 53,
+          "dash": 42,
+          "jump": 43,
+          "swap": 55
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 117,
+        "attackSpeedAffected": false,
+        "summonSpawnOffsetMs": 517
+      },
+      "hits": [
+        {
+          "hitId": "gorou.burst.param1",
+          "offsetsMs": [
+            517
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 517,
+          "element": "geo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "gorou.crystal-collapse",
+        "spawnOffsetMs": 517,
+        "firstTickOffsetMs": 1500,
+        "intervalMs": 1500,
+        "durationMs": 9100,
+        "tickCap": 6,
+        "hitId": "gorou.burst.param2",
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "gorou.burst-domain"
+          },
+          "offsetMs": 517,
+          "durationMs": 9000,
+          "hitlagAffected": false
+        },
+        {
+          "buff": {
+            "id": "gorou.p1-cast"
+          },
+          "offsetMs": 517,
+          "durationMs": 12000,
+          "hitlagAffected": true,
+          "activation": {
+            "ascension": 1
+          }
+        },
+        {
+          "buff": {
+            "id": "gorou.banner-c6-1"
+          },
+          "offsetMs": 517,
+          "durationMs": 12000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 6
+          }
+        },
+        {
+          "buff": {
+            "id": "gorou.banner-c6-2"
+          },
+          "offsetMs": 517,
+          "durationMs": 12000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 6
+          }
+        },
+        {
+          "buff": {
+            "id": "gorou.banner-c6-3"
+          },
+          "offsetMs": 517,
+          "durationMs": 12000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 6
+          }
+        }
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "gorou.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "gorou.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "gorou.bannerDomain",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 10000
+                }
+              }
+            },
+            {
+              "key": "gorou.burstDomain",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 9000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-banner-domain",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "gorou.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "gorou.bannerDomain",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-burst-domain",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "gorou.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "gorou.burstDomain",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "gorou.bannerDomain",
+                  "operation": "clear"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "gorou.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "gorou.plunge.timing",
+      "area": "timing"
+    }
+  ]
+}

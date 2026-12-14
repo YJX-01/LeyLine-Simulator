@@ -1,0 +1,823 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "mona.actions"
+  },
+  "character": {
+    "id": "mona"
+  },
+  "actions": [
+    {
+      "id": "mona.normal.1",
+      "skillId": "mona.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 483,
+      "cancelAfterMs": 183,
+      "frames": {
+        "fps": 60,
+        "anim": 29,
+        "hit": 11,
+        "canQueueAfter": 11,
+        "cancels": {
+          "aim": 11,
+          "skill": 11,
+          "burst": 11,
+          "dash": 11,
+          "jump": 11,
+          "swap": 11,
+          "normal": 18
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "mona.normal.param1",
+          "offsetsMs": [
+            183
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 183,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "mona-water-damage"
+        }
+      ]
+    },
+    {
+      "id": "mona.normal.2",
+      "skillId": "mona.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 500,
+      "cancelAfterMs": 233,
+      "frames": {
+        "fps": 60,
+        "anim": 30,
+        "hit": 14,
+        "canQueueAfter": 14,
+        "cancels": {
+          "aim": 14,
+          "skill": 14,
+          "burst": 14,
+          "dash": 14,
+          "jump": 14,
+          "swap": 14,
+          "normal": 23
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "mona.normal.param2",
+          "offsetsMs": [
+            233
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 233,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "mona-water-damage"
+        }
+      ]
+    },
+    {
+      "id": "mona.normal.3",
+      "skillId": "mona.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 900,
+      "cancelAfterMs": 417,
+      "frames": {
+        "fps": 60,
+        "anim": 54,
+        "hit": 25,
+        "canQueueAfter": 25,
+        "cancels": {
+          "aim": 25,
+          "skill": 25,
+          "burst": 25,
+          "dash": 25,
+          "jump": 25,
+          "swap": 25,
+          "normal": 39
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "mona.normal.param3",
+          "offsetsMs": [
+            417
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 417,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "mona-water-damage"
+        }
+      ]
+    },
+    {
+      "id": "mona.normal.4",
+      "skillId": "mona.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 1117,
+      "cancelAfterMs": 450,
+      "frames": {
+        "fps": 60,
+        "anim": 67,
+        "hit": 27,
+        "canQueueAfter": 27,
+        "cancels": {
+          "aim": 27,
+          "skill": 27,
+          "burst": 27,
+          "dash": 27,
+          "jump": 27,
+          "swap": 27
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "mona.normal.param4",
+          "offsetsMs": [
+            450
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 450,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "mona-water-damage"
+        }
+      ]
+    },
+    {
+      "id": "mona.normal.c2-charged",
+      "skillId": "mona.normal",
+      "kind": "other",
+      "variant": "c2-charged",
+      "activation": {
+        "constellation": 2
+      },
+      "durationMs": 883,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 53,
+        "hit": 53
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "mona.normal.c2-charged",
+          "offsetsMs": [
+            883
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 883,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "mona.c2.hexerei-mastery"
+          },
+          "offsetMs": 883,
+          "durationMs": 12000,
+          "activation": {
+            "constellation": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "mona.charged",
+      "skillId": "mona.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 1883,
+      "cancelAfterMs": 900,
+      "frames": {
+        "fps": 60,
+        "anim": 113,
+        "hit": 66,
+        "windup": 0,
+        "canQueueAfter": 54,
+        "cancels": {
+          "charged": 105,
+          "skill": 92,
+          "burst": 68,
+          "dash": 72,
+          "jump": 64,
+          "swap": 54
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "mona.normal.param5",
+          "offsetsMs": [
+            1100
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1100,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "mona.c2.hexerei-mastery"
+          },
+          "offsetMs": 1100,
+          "durationMs": 12000,
+          "activation": {
+            "constellation": 2
+          }
+        }
+      ],
+      "variants": {
+        "from-normal": {
+          "durationMs": 1650,
+          "cancelAfterMs": 667,
+          "frames": {
+            "fps": 60,
+            "anim": 99,
+            "hit": 52,
+            "windup": 14,
+            "canQueueAfter": 40,
+            "cancels": {
+              "charged": 91,
+              "skill": 78,
+              "burst": 54,
+              "dash": 58,
+              "jump": 50,
+              "swap": 40
+            }
+          },
+          "hits": [
+            {
+              "hitId": "mona.normal.param5",
+              "offsetsMs": [
+                867
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 867,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ],
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "mona.c2.hexerei-mastery"
+              },
+              "offsetMs": 867,
+              "durationMs": 12000,
+              "activation": {
+                "constellation": 2
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "mona.plunge",
+      "skillId": "mona.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "mona.normal.param9",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "durationMs": null,
+          "cancelAfterMs": null,
+          "hits": [
+            {
+              "hitId": "mona.normal.param8",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "durationMs": null,
+          "cancelAfterMs": null,
+          "hits": [
+            {
+              "hitId": "mona.normal.param7",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "mona.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "low-collision": {
+          "durationMs": null,
+          "cancelAfterMs": null,
+          "hits": [
+            {
+              "hitId": "mona.normal.param7",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "mona.normal.param8",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "mona.dash",
+      "skillId": "mona.skill",
+      "kind": "dash",
+      "variant": "dash",
+      "durationMs": 8333,
+      "cancelAfterMs": 333,
+      "frames": {
+        "fps": 60,
+        "anim": 500,
+        "hit": 20,
+        "canQueueAfter": 20,
+        "cancels": {
+          "normal": 42,
+          "charged": 36,
+          "skill": 35,
+          "burst": 21,
+          "dash": 30,
+          "swap": 34
+        }
+      },
+      "hits": [],
+      "applications": [
+        {
+          "offsetMs": 333,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "dash"
+        }
+      ],
+      "summonCadence": {
+        "id": "mona.illusory-torrent-phantom",
+        "spawnOffsetMs": 2000,
+        "firstTickOffsetMs": 2000,
+        "durationMs": 2001,
+        "tickCap": 1,
+        "hitId": "mona.skill.illusory-torrent",
+        "replayPolicy": "coexist",
+        "deployable": true,
+        "hitlagAffected": false
+      }
+    },
+    {
+      "id": "mona.skill",
+      "skillId": "mona.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 833,
+      "cancelAfterMs": 467,
+      "frames": {
+        "fps": 60,
+        "anim": 50,
+        "canQueueAfter": 28,
+        "cancels": {
+          "charged": 46,
+          "burst": 28,
+          "dash": 36,
+          "jump": 28,
+          "swap": 43
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 400,
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false,
+        "summonSpawnOffsetMs": 1433
+      },
+      "hits": [],
+      "particles": [
+        {
+          "element": "hydro",
+          "countMin": 3,
+          "countMax": 4,
+          "distribution": [
+            {
+              "count": 3,
+              "probability": 0.67
+            },
+            {
+              "count": 4,
+              "probability": 0.33
+            }
+          ],
+          "spawnOffsetMs": 5483,
+          "travelMs": 1667,
+          "sourceKind": "tick",
+          "icdMs": 1000,
+          "summonId": "mona.mirror-reflection-explode"
+        }
+      ],
+      "summonCadences": [
+        {
+          "id": "mona.mirror-reflection-dot",
+          "spawnOffsetMs": 1433,
+          "firstTickOffsetMs": 0,
+          "intervalMs": 983,
+          "durationMs": 4050,
+          "tickCap": 4,
+          "hitId": "mona.skill.param1",
+          "snapshotOffsetMs": 0,
+          "replayPolicy": "replace",
+          "deployable": true,
+          "hitlagAffected": false
+        },
+        {
+          "id": "mona.mirror-reflection-explode",
+          "spawnOffsetMs": 1433,
+          "firstTickOffsetMs": 4050,
+          "durationMs": 4051,
+          "tickCap": 1,
+          "hitId": "mona.skill.param2",
+          "snapshotOffsetMs": 0,
+          "replayPolicy": "replace",
+          "deployable": true,
+          "hitlagAffected": false
+        }
+      ]
+    },
+    {
+      "id": "mona.skill.hold",
+      "skillId": "mona.skill",
+      "kind": "skill",
+      "variant": "hold",
+      "durationMs": 1333,
+      "cancelAfterMs": 967,
+      "frames": {
+        "fps": 60,
+        "anim": 80,
+        "canQueueAfter": 58,
+        "cancels": {
+          "charged": 76,
+          "burst": 58,
+          "dash": 66,
+          "jump": 59,
+          "swap": 73
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 400,
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false,
+        "summonSpawnOffsetMs": 1683
+      },
+      "hits": [],
+      "particles": [
+        {
+          "element": "hydro",
+          "countMin": 3,
+          "countMax": 4,
+          "distribution": [
+            {
+              "count": 3,
+              "probability": 0.67
+            },
+            {
+              "count": 4,
+              "probability": 0.33
+            }
+          ],
+          "spawnOffsetMs": 5733,
+          "travelMs": 1667,
+          "sourceKind": "tick",
+          "icdMs": 1000,
+          "summonId": "mona.mirror-reflection-explode"
+        }
+      ],
+      "summonCadences": [
+        {
+          "id": "mona.mirror-reflection-dot",
+          "spawnOffsetMs": 1683,
+          "firstTickOffsetMs": 0,
+          "intervalMs": 983,
+          "durationMs": 4050,
+          "tickCap": 4,
+          "hitId": "mona.skill.param1",
+          "snapshotOffsetMs": 0,
+          "replayPolicy": "replace",
+          "deployable": true,
+          "hitlagAffected": false
+        },
+        {
+          "id": "mona.mirror-reflection-explode",
+          "spawnOffsetMs": 1683,
+          "firstTickOffsetMs": 4050,
+          "durationMs": 4051,
+          "tickCap": 1,
+          "hitId": "mona.skill.param2",
+          "snapshotOffsetMs": 0,
+          "replayPolicy": "replace",
+          "deployable": true,
+          "hitlagAffected": false
+        }
+      ]
+    },
+    {
+      "id": "mona.burst",
+      "skillId": "mona.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 2117,
+      "cancelAfterMs": 1733,
+      "frames": {
+        "fps": 60,
+        "anim": 127,
+        "hit": 107,
+        "canQueueAfter": 104,
+        "cancels": {
+          "normal": 121,
+          "charged": 118,
+          "skill": 115,
+          "dash": 115,
+          "jump": 104
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 83,
+        "snapshotOffsetMs": 1783,
+        "attackSpeedAffected": false
+      },
+      "hits": [],
+      "applications": [
+        {
+          "offsetMs": 1783,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 9783,
+          "element": "hydro",
+          "units": 2,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        }
+      ],
+      "summonCadence": {
+        "id": "mona.illusory-bubble-explosion",
+        "spawnOffsetMs": 1783,
+        "firstTickOffsetMs": 8000,
+        "durationMs": 8001,
+        "tickCap": 1,
+        "hitId": "mona.burst.param2",
+        "snapshotOffsetMs": 1783,
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "mona.omen"
+          },
+          "offsetMs": 1783,
+          "durationMs": 5000
+        },
+        {
+          "buff": {
+            "id": "mona.c4-omen-crit"
+          },
+          "offsetMs": 1783,
+          "durationMs": 5000,
+          "activation": {
+            "constellation": 4
+          }
+        },
+        {
+          "buff": {
+            "id": "mona.c4.hexerei-omen-crit-damage"
+          },
+          "offsetMs": 1783,
+          "durationMs": 5000,
+          "activation": {
+            "constellation": 4
+          }
+        }
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "mona.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "mona.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "mona.omen",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 5000
+                }
+              }
+            },
+            {
+              "key": "mona.mirrorReflection",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 5000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-omen",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "mona.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "mona.omen",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-mirror-reflection",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "mona.skill",
+                  "mona.skill.hold"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "mona.mirrorReflection",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "mona.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "mona.plunge-timing",
+      "area": "timing"
+    }
+  ]
+}

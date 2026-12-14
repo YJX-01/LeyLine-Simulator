@@ -1,0 +1,713 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "albedo.actions"
+  },
+  "character": {
+    "id": "albedo"
+  },
+  "actions": [
+    {
+      "id": "albedo.normal.1",
+      "skillId": "albedo.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 383,
+      "cancelAfterMs": 233,
+      "frames": {
+        "fps": 60,
+        "anim": 23,
+        "hit": 12,
+        "canQueueAfter": 12,
+        "cancels": {
+          "aim": 12,
+          "skill": 12,
+          "burst": 12,
+          "dash": 12,
+          "jump": 12,
+          "swap": 12,
+          "normal": 14
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "albedo.normal.param1",
+          "offsetsMs": [
+            200
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "albedo.normal.2",
+      "skillId": "albedo.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 367,
+      "cancelAfterMs": 183,
+      "frames": {
+        "fps": 60,
+        "anim": 22,
+        "hit": 11,
+        "canQueueAfter": 11,
+        "cancels": {
+          "aim": 11,
+          "skill": 11,
+          "burst": 11,
+          "dash": 11,
+          "jump": 11,
+          "swap": 11,
+          "charged": 21
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "albedo.normal.param2",
+          "offsetsMs": [
+            183
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "albedo.normal.3",
+      "skillId": "albedo.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 683,
+      "cancelAfterMs": 533,
+      "frames": {
+        "fps": 60,
+        "anim": 41,
+        "hit": 17,
+        "canQueueAfter": 17,
+        "cancels": {
+          "aim": 17,
+          "skill": 17,
+          "burst": 17,
+          "dash": 17,
+          "jump": 17,
+          "swap": 17,
+          "normal": 32
+        },
+        "hitlag": {
+          "haltFrames": 3.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "albedo.normal.param3",
+          "offsetsMs": [
+            283
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "albedo.normal.4",
+      "skillId": "albedo.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 600,
+      "cancelAfterMs": 567,
+      "frames": {
+        "fps": 60,
+        "anim": 36,
+        "hit": 17,
+        "canQueueAfter": 17,
+        "cancels": {
+          "aim": 17,
+          "skill": 17,
+          "burst": 17,
+          "dash": 17,
+          "jump": 17,
+          "swap": 17,
+          "normal": 34
+        },
+        "hitlag": {
+          "haltFrames": 5.4,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "albedo.normal.param4",
+          "offsetsMs": [
+            283
+          ],
+          "hitlag": {
+            "haltFrames": 5.4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "albedo.normal.5",
+      "skillId": "albedo.normal",
+      "kind": "normal",
+      "variant": "a5",
+      "durationMs": 1033,
+      "cancelAfterMs": 450,
+      "frames": {
+        "fps": 60,
+        "anim": 62,
+        "hit": 27,
+        "canQueueAfter": 27,
+        "cancels": {
+          "aim": 27,
+          "skill": 27,
+          "burst": 27,
+          "dash": 27,
+          "jump": 27,
+          "swap": 27
+        },
+        "hitlag": {
+          "haltFrames": 7.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "albedo.normal.param5",
+          "offsetsMs": [
+            450
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "albedo.charged",
+      "skillId": "albedo.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 933,
+      "cancelAfterMs": 333,
+      "frames": {
+        "fps": 60,
+        "anim": 56,
+        "hit": 20,
+        "lands": [
+          20,
+          20
+        ],
+        "canQueueAfter": 20,
+        "cancels": {
+          "skill": 34,
+          "burst": 34,
+          "dash": 20,
+          "jump": 20,
+          "swap": 33
+        }
+      },
+      "hits": [
+        {
+          "hitId": "albedo.normal.param6",
+          "offsetsMs": [
+            333
+          ]
+        },
+        {
+          "hitId": "albedo.normal.param7",
+          "offsetsMs": [
+            333
+          ]
+        }
+      ]
+    },
+    {
+      "id": "albedo.plunge",
+      "skillId": "albedo.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": 1100,
+      "cancelAfterMs": 783,
+      "frames": {
+        "fps": 60,
+        "anim": 66,
+        "hit": 39,
+        "canQueueAfter": 39,
+        "cancels": {
+          "normal": 44,
+          "skill": 43,
+          "burst": 42,
+          "dash": 39,
+          "jump": 61,
+          "swap": 47
+        }
+      },
+      "hits": [
+        {
+          "hitId": "albedo.normal.param11",
+          "offsetsMs": [
+            650
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "durationMs": 1050,
+          "cancelAfterMs": 767,
+          "frames": {
+            "fps": 60,
+            "anim": 63,
+            "hit": 37,
+            "canQueueAfter": 37,
+            "cancels": {
+              "normal": 41,
+              "skill": 42,
+              "burst": 41,
+              "dash": 37,
+              "jump": 59,
+              "swap": 46
+            }
+          },
+          "hits": [
+            {
+              "hitId": "albedo.normal.param10",
+              "offsetsMs": [
+                617
+              ]
+            }
+          ]
+        },
+        "high-collision": {
+          "durationMs": 1100,
+          "cancelAfterMs": 783,
+          "frames": {
+            "fps": 60,
+            "anim": 66,
+            "hit": 39,
+            "lands": [
+              31,
+              39
+            ],
+            "canQueueAfter": 39,
+            "cancels": {
+              "normal": 44,
+              "skill": 43,
+              "burst": 42,
+              "dash": 39,
+              "jump": 61,
+              "swap": 47
+            }
+          },
+          "hits": [
+            {
+              "hitId": "albedo.normal.param9",
+              "offsetsMs": [
+                517
+              ]
+            },
+            {
+              "hitId": "albedo.normal.param11",
+              "offsetsMs": [
+                650
+              ]
+            }
+          ]
+        },
+        "low-collision": {
+          "durationMs": 1050,
+          "cancelAfterMs": 767,
+          "frames": {
+            "fps": 60,
+            "anim": 63,
+            "hit": 37,
+            "lands": [
+              31,
+              37
+            ],
+            "canQueueAfter": 37,
+            "cancels": {
+              "normal": 41,
+              "skill": 42,
+              "burst": 41,
+              "dash": 37,
+              "jump": 59,
+              "swap": 46
+            }
+          },
+          "hits": [
+            {
+              "hitId": "albedo.normal.param9",
+              "offsetsMs": [
+                517
+              ]
+            },
+            {
+              "hitId": "albedo.normal.param10",
+              "offsetsMs": [
+                617
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "albedo.skill",
+      "skillId": "albedo.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 550,
+      "cancelAfterMs": 517,
+      "frames": {
+        "fps": 60,
+        "anim": 33,
+        "hit": 25,
+        "canQueueAfter": 25,
+        "cancels": {
+          "normal": 32,
+          "dash": 29,
+          "jump": 28,
+          "swap": 31
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 383,
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false,
+        "summonSpawnOffsetMs": 417
+      },
+      "hits": [
+        {
+          "hitId": "albedo.skill.param1",
+          "offsetsMs": [
+            417
+          ],
+          "snapshotOffsetMs": 0
+        }
+      ],
+      "particles": [
+        {
+          "element": "geo",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 2417,
+          "travelMs": 1667,
+          "sourceKind": "tick",
+          "probability": 0.67,
+          "icdMs": 1000,
+          "summonId": "albedo.isotoma"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 417,
+          "element": "geo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "albedo.isotoma",
+        "spawnOffsetMs": 417,
+        "firstTickOffsetMs": 2000,
+        "intervalMs": 2000,
+        "durationMs": 31000,
+        "tickCap": 15,
+        "hitId": "albedo.skill.param2",
+        "snapshotOffsetMs": 0,
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "albedo.hexerei.isotoma-damage"
+          },
+          "offsetMs": 417,
+          "durationMs": 20000,
+          "hitlagAffected": true
+        },
+        {
+          "buff": {
+            "id": "albedo.c1.skill-defense"
+          },
+          "offsetMs": 417,
+          "durationMs": 20000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "albedo.burst",
+      "skillId": "albedo.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 1600,
+      "cancelAfterMs": 1550,
+      "frames": {
+        "fps": 60,
+        "anim": 96,
+        "hit": 75,
+        "canQueueAfter": 93,
+        "cancels": {
+          "dash": 95,
+          "jump": 94,
+          "swap": 93
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 1233,
+        "energyDrainOffsetMs": 1283,
+        "snapshotOffsetMs": 1250,
+        "attackSpeedAffected": false,
+        "summonSpawnOffsetMs": 1250
+      },
+      "hits": [
+        {
+          "hitId": "albedo.burst.param1",
+          "offsetsMs": [
+            1250
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1250,
+          "element": "geo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        }
+      ],
+      "summonCadence": {
+        "id": "albedo.fatal-blossom",
+        "spawnOffsetMs": 1250,
+        "firstTickOffsetMs": 1167,
+        "intervalMs": 83,
+        "durationMs": 1700,
+        "tickCap": 7,
+        "hitId": "albedo.burst.param2",
+        "snapshotOffsetMs": 0,
+        "replayPolicy": "coexist",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "albedo.homuncular-nature"
+          },
+          "offsetMs": 1250,
+          "durationMs": 10000,
+          "hitlagAffected": true,
+          "activation": {
+            "ascension": 4
+          }
+        }
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "albedo.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "albedo.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "albedo.isotomaActive",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 30000
+                }
+              }
+            },
+            {
+              "key": "albedo.fatalReckoning",
+              "type": {
+                "kind": "quantity",
+                "unit": "count"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "quantity",
+                "unit": "count",
+                "value": 0
+              },
+              "capacity": 4,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 30000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-isotomaActive",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "albedo.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "albedo.isotomaActive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "gain-fatalReckoning",
+              "selector": {
+                "kinds": [
+                  "hit"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "hitIds": [
+                  "albedo.skill.param2"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "activation": {
+                "constellation": 2
+              },
+              "updates": [
+                {
+                  "state": "albedo.fatalReckoning",
+                  "operation": "add",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "quantity",
+                      "unit": "count",
+                      "value": 1
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "consume-fatalReckoning",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "albedo.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 3,
+              "activation": {
+                "constellation": 2
+              },
+              "updates": [
+                {
+                  "state": "albedo.fatalReckoning",
+                  "operation": "clear"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "albedo.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "albedo.c2-off-field-blossom-timing",
+      "area": "timing"
+    }
+  ]
+}

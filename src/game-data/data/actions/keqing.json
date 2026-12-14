@@ -1,0 +1,1094 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "keqing.actions"
+  },
+  "character": {
+    "id": "keqing"
+  },
+  "actions": [
+    {
+      "id": "keqing.normal.1",
+      "skillId": "keqing.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 317,
+      "cancelAfterMs": 167,
+      "frames": {
+        "fps": 60,
+        "anim": 19,
+        "hit": 10,
+        "canQueueAfter": 10,
+        "cancels": {
+          "aim": 10,
+          "skill": 10,
+          "burst": 10,
+          "dash": 10,
+          "jump": 10,
+          "swap": 10,
+          "normal": 15
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "keqing.normal.param1",
+          "offsetsMs": [
+            167
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "electro-infused": {
+          "applications": [
+            {
+              "offsetMs": 167,
+              "element": "electro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "keqing.normal.2",
+      "skillId": "keqing.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 400,
+      "cancelAfterMs": 167,
+      "frames": {
+        "fps": 60,
+        "anim": 24,
+        "hit": 10,
+        "canQueueAfter": 10,
+        "cancels": {
+          "aim": 10,
+          "skill": 10,
+          "burst": 10,
+          "dash": 10,
+          "jump": 10,
+          "swap": 10,
+          "normal": 16
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "keqing.normal.param2",
+          "offsetsMs": [
+            167
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "electro-infused": {
+          "applications": [
+            {
+              "offsetMs": 167,
+              "element": "electro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "keqing.normal.3",
+      "skillId": "keqing.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 600,
+      "cancelAfterMs": 233,
+      "frames": {
+        "fps": 60,
+        "anim": 36,
+        "hit": 14,
+        "canQueueAfter": 14,
+        "cancels": {
+          "aim": 14,
+          "skill": 14,
+          "burst": 14,
+          "dash": 14,
+          "jump": 14,
+          "swap": 14,
+          "normal": 27
+        },
+        "hitlag": {
+          "haltFrames": 3.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "keqing.normal.param3",
+          "offsetsMs": [
+            233
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "electro-infused": {
+          "applications": [
+            {
+              "offsetMs": 233,
+              "element": "electro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "keqing.normal.4",
+      "skillId": "keqing.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 967,
+      "cancelAfterMs": 350,
+      "frames": {
+        "fps": 60,
+        "anim": 58,
+        "hit": 21,
+        "lands": [
+          11,
+          21
+        ],
+        "canQueueAfter": 21,
+        "cancels": {
+          "aim": 21,
+          "skill": 21,
+          "burst": 21,
+          "dash": 21,
+          "jump": 21,
+          "swap": 21,
+          "normal": 31
+        }
+      },
+      "hits": [
+        {
+          "hitId": "keqing.normal.param4",
+          "offsetsMs": [
+            183
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        },
+        {
+          "hitId": "keqing.normal.param5",
+          "offsetsMs": [
+            350
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "electro-infused": {
+          "applications": [
+            {
+              "offsetMs": 183,
+              "element": "electro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            },
+            {
+              "offsetMs": 350,
+              "element": "electro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "keqing.normal.5",
+      "skillId": "keqing.normal",
+      "kind": "normal",
+      "variant": "a5",
+      "durationMs": 1100,
+      "cancelAfterMs": 367,
+      "frames": {
+        "fps": 60,
+        "anim": 66,
+        "hit": 22,
+        "canQueueAfter": 22,
+        "cancels": {
+          "aim": 22,
+          "skill": 22,
+          "burst": 22,
+          "dash": 22,
+          "jump": 22,
+          "swap": 22
+        },
+        "hitlag": {
+          "haltFrames": 0,
+          "factor": 0.01,
+          "canBeDefenseHalted": false
+        }
+      },
+      "hits": [
+        {
+          "hitId": "keqing.normal.param6",
+          "offsetsMs": [
+            367
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "variants": {
+        "electro-infused": {
+          "applications": [
+            {
+              "offsetMs": 367,
+              "element": "electro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "keqing.charged",
+      "skillId": "keqing.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 600,
+      "cancelAfterMs": 400,
+      "frames": {
+        "fps": 60,
+        "anim": 36,
+        "hit": 24,
+        "lands": [
+          21,
+          24
+        ],
+        "canQueueAfter": 24,
+        "cancels": {
+          "skill": 35,
+          "burst": 35,
+          "dash": 24,
+          "jump": 24,
+          "swap": 24
+        }
+      },
+      "hits": [
+        {
+          "hitId": "keqing.normal.param7",
+          "offsetsMs": [
+            350
+          ]
+        },
+        {
+          "hitId": "keqing.normal.param8",
+          "offsetsMs": [
+            400
+          ]
+        }
+      ],
+      "variants": {
+        "electro-infused": {
+          "applications": [
+            {
+              "offsetMs": 350,
+              "element": "electro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            },
+            {
+              "offsetMs": 400,
+              "element": "electro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        },
+        "stiletto-detonate": {
+          "hits": [
+            {
+              "hitId": "keqing.normal.param7",
+              "offsetsMs": [
+                350
+              ]
+            },
+            {
+              "hitId": "keqing.normal.param8",
+              "offsetsMs": [
+                400
+              ]
+            },
+            {
+              "hitId": "keqing.skill.param3",
+              "offsetsMs": [
+                350,
+                400
+              ]
+            }
+          ],
+          "particles": [
+            {
+              "element": "electro",
+              "countMin": 2,
+              "countMax": 3,
+              "distribution": [
+                {
+                  "count": 2,
+                  "probability": 0.5
+                },
+                {
+                  "count": 3,
+                  "probability": 0.5
+                }
+              ],
+              "spawnOffsetMs": 350,
+              "travelMs": 1667,
+              "sourceKind": "hit",
+              "icdMs": 600
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 350,
+              "element": "electro",
+              "units": 2,
+              "icdGroup": "default",
+              "icdTag": "elemental-art"
+            },
+            {
+              "offsetMs": 400,
+              "element": "electro",
+              "units": 2,
+              "icdGroup": "default",
+              "icdTag": "elemental-art"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "keqing.plunge",
+      "skillId": "keqing.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": 1250,
+      "cancelAfterMs": 800,
+      "frames": {
+        "fps": 60,
+        "anim": 75,
+        "hit": 48,
+        "canQueueAfter": 48,
+        "cancels": {
+          "normal": 59,
+          "skill": 59,
+          "burst": 59,
+          "dash": 48,
+          "walk": 73,
+          "swap": 61
+        }
+      },
+      "hits": [
+        {
+          "hitId": "keqing.normal.param12",
+          "offsetsMs": [
+            800
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "durationMs": 1217,
+          "cancelAfterMs": 767,
+          "frames": {
+            "fps": 60,
+            "anim": 73,
+            "hit": 46,
+            "canQueueAfter": 46,
+            "cancels": {
+              "normal": 57,
+              "skill": 57,
+              "burst": 58,
+              "dash": 46,
+              "swap": 60
+            }
+          },
+          "hits": [
+            {
+              "hitId": "keqing.normal.param11",
+              "offsetsMs": [
+                767
+              ]
+            }
+          ]
+        },
+        "high-collision": {
+          "durationMs": 1250,
+          "cancelAfterMs": 800,
+          "frames": {
+            "fps": 60,
+            "anim": 75,
+            "hit": 48,
+            "lands": [
+              40,
+              48
+            ],
+            "canQueueAfter": 48,
+            "cancels": {
+              "normal": 59,
+              "skill": 59,
+              "burst": 59,
+              "dash": 48,
+              "walk": 73,
+              "swap": 61
+            }
+          },
+          "hits": [
+            {
+              "hitId": "keqing.normal.param10",
+              "offsetsMs": [
+                667
+              ]
+            },
+            {
+              "hitId": "keqing.normal.param12",
+              "offsetsMs": [
+                800
+              ]
+            }
+          ]
+        },
+        "low-collision": {
+          "durationMs": 1217,
+          "cancelAfterMs": 767,
+          "frames": {
+            "fps": 60,
+            "anim": 73,
+            "hit": 46,
+            "lands": [
+              40,
+              46
+            ],
+            "canQueueAfter": 46,
+            "cancels": {
+              "normal": 57,
+              "skill": 57,
+              "burst": 58,
+              "dash": 46,
+              "swap": 60
+            }
+          },
+          "hits": [
+            {
+              "hitId": "keqing.normal.param10",
+              "offsetsMs": [
+                667
+              ]
+            },
+            {
+              "hitId": "keqing.normal.param11",
+              "offsetsMs": [
+                767
+              ]
+            }
+          ]
+        },
+        "electro-infused": {
+          "applications": [
+            {
+              "offsetMs": 800,
+              "element": "electro",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "keqing.skill",
+      "skillId": "keqing.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 617,
+      "cancelAfterMs": 350,
+      "frames": {
+        "fps": 60,
+        "anim": 37,
+        "hit": 25,
+        "canQueueAfter": 21,
+        "cancels": {
+          "normal": 36,
+          "skill": 35,
+          "dash": 21,
+          "jump": 21,
+          "swap": 28
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 333,
+        "snapshotOffsetMs": 417,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "keqing.skill.param1",
+          "offsetsMs": [
+            417
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 417,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ]
+    },
+    {
+      "id": "keqing.skill.recast",
+      "skillId": "keqing.skill",
+      "kind": "skill",
+      "variant": "recast",
+      "durationMs": 717,
+      "cancelAfterMs": 267,
+      "frames": {
+        "fps": 60,
+        "anim": 43,
+        "hit": 16,
+        "canQueueAfter": 16,
+        "cancels": {
+          "normal": 42,
+          "dash": 16,
+          "jump": 16,
+          "swap": 42
+        },
+        "hitlag": {
+          "haltFrames": 5.4,
+          "factor": 0.01,
+          "canBeDefenseHalted": false
+        }
+      },
+      "behavior": {
+        "snapshotOffsetMs": 267,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "keqing.skill.param2",
+          "offsetsMs": [
+            267
+          ],
+          "hitlag": {
+            "haltFrames": 5.4,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "electro",
+          "countMin": 2,
+          "countMax": 3,
+          "distribution": [
+            {
+              "count": 2,
+              "probability": 0.5
+            },
+            {
+              "count": 3,
+              "probability": 0.5
+            }
+          ],
+          "spawnOffsetMs": 267,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 600
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 267,
+          "element": "electro",
+          "units": 2,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        }
+      ]
+    },
+    {
+      "id": "keqing.skill.recast.c1",
+      "skillId": "keqing.skill",
+      "kind": "other",
+      "variant": "recast-c1",
+      "activation": {
+        "constellation": 1
+      },
+      "durationMs": 717,
+      "cancelAfterMs": 267,
+      "frames": {
+        "fps": 60,
+        "anim": 43,
+        "hit": 16,
+        "canQueueAfter": 16,
+        "cancels": {
+          "normal": 42,
+          "dash": 16,
+          "jump": 16,
+          "swap": 42
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "keqing.c1.thundering-might-departure",
+          "offsetsMs": [
+            50
+          ]
+        },
+        {
+          "hitId": "keqing.c1.thundering-might-arrival",
+          "offsetsMs": [
+            267
+          ]
+        },
+        {
+          "hitId": "keqing.skill.param2",
+          "offsetsMs": [
+            267
+          ],
+          "hitlag": {
+            "haltFrames": 5.4,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "electro",
+          "countMin": 2,
+          "countMax": 3,
+          "distribution": [
+            {
+              "count": 2,
+              "probability": 0.5
+            },
+            {
+              "count": 3,
+              "probability": 0.5
+            }
+          ],
+          "spawnOffsetMs": 267,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 600
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 50,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 267,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 267,
+          "element": "electro",
+          "units": 2,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        }
+      ]
+    },
+    {
+      "id": "keqing.burst",
+      "skillId": "keqing.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 2067,
+      "cancelAfterMs": 2033,
+      "frames": {
+        "fps": 60,
+        "anim": 124,
+        "hit": 56,
+        "lands": [
+          56,
+          82,
+          93,
+          104,
+          115,
+          126,
+          137,
+          148,
+          159,
+          197
+        ],
+        "canQueueAfter": 122,
+        "cancels": {
+          "normal": 123,
+          "skill": 123,
+          "swap": 122
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 867,
+        "energyDrainOffsetMs": 917,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "keqing.burst.param1",
+          "offsetsMs": [
+            933
+          ]
+        },
+        {
+          "hitId": "keqing.burst.param2",
+          "offsetsMs": [
+            1367,
+            1550,
+            1733,
+            1917,
+            2100,
+            2283,
+            2467,
+            2650
+          ]
+        },
+        {
+          "hitId": "keqing.burst.param3",
+          "offsetsMs": [
+            3283
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 933,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 1367,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 1550,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 1733,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 1917,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 2100,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 2283,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 2467,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 2650,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 3283,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "keqing.aristocratic-dignity"
+          },
+          "offsetMs": 0,
+          "durationMs": 8000,
+          "hitlagAffected": true,
+          "activation": {
+            "ascension": 4
+          }
+        }
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "keqing.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "keqing.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "keqing.stilettoActive",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 5333
+                }
+              }
+            },
+            {
+              "key": "keqing.electroInfusion",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 5333
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-stilettoActive",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "keqing.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "keqing.stilettoActive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "recast-consume-stiletto",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "keqing.skill.recast",
+                  "keqing.skill.recast.c1"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "keqing.stilettoActive",
+                  "operation": "clear"
+                }
+              ]
+            },
+            {
+              "id": "recast-enter-electroInfusion",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "keqing.skill.recast",
+                  "keqing.skill.recast.c1"
+                ]
+              },
+              "phase": "after",
+              "priority": 3,
+              "activation": {
+                "ascension": 1
+              },
+              "updates": [
+                {
+                  "state": "keqing.electroInfusion",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "charged-consume-stiletto",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "keqing.charged"
+                ]
+              },
+              "phase": "after",
+              "priority": 4,
+              "updates": [
+                {
+                  "state": "keqing.stilettoActive",
+                  "operation": "clear"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "keqing.actions.state"
+    }
+  }
+}

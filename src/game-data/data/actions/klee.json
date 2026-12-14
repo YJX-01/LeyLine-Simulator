@@ -1,0 +1,901 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "klee.actions"
+  },
+  "character": {
+    "id": "klee"
+  },
+  "actions": [
+    {
+      "id": "klee.normal.1",
+      "skillId": "klee.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 567,
+      "cancelAfterMs": 100,
+      "frames": {
+        "fps": 60,
+        "anim": 34,
+        "hit": 16,
+        "canQueueAfter": 6,
+        "cancels": {
+          "aim": 16,
+          "skill": 6,
+          "burst": 6,
+          "dash": 6,
+          "jump": 6,
+          "swap": 16,
+          "normal": 31,
+          "charged": 23,
+          "walk": 34
+        }
+      },
+      "hits": [
+        {
+          "hitId": "klee.normal.param1",
+          "offsetsMs": [
+            267
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 267,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "klee-fire-damage"
+        }
+      ],
+      "variants": {
+        "from-lag": {
+          "durationMs": 717,
+          "cancelAfterMs": 100,
+          "frames": {
+            "fps": 60,
+            "anim": 43,
+            "hit": 25,
+            "windup": 9,
+            "canQueueAfter": 6,
+            "cancels": {
+              "aim": 25,
+              "skill": 6,
+              "burst": 6,
+              "dash": 6,
+              "jump": 6,
+              "swap": 25,
+              "normal": 40,
+              "charged": 32,
+              "walk": 43
+            }
+          },
+          "hits": [
+            {
+              "hitId": "klee.normal.param1",
+              "offsetsMs": [
+                417
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 417,
+              "element": "pyro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "klee-fire-damage"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "klee.normal.2",
+      "skillId": "klee.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 683,
+      "cancelAfterMs": 33,
+      "frames": {
+        "fps": 60,
+        "anim": 41,
+        "hit": 23,
+        "canQueueAfter": 2,
+        "cancels": {
+          "aim": 23,
+          "skill": 2,
+          "burst": 2,
+          "dash": 2,
+          "jump": 2,
+          "swap": 23,
+          "normal": 38,
+          "charged": 32,
+          "walk": 41
+        }
+      },
+      "hits": [
+        {
+          "hitId": "klee.normal.param2",
+          "offsetsMs": [
+            383
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 383,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "klee-fire-damage"
+        }
+      ]
+    },
+    {
+      "id": "klee.normal.3",
+      "skillId": "klee.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 1283,
+      "cancelAfterMs": 617,
+      "frames": {
+        "fps": 60,
+        "anim": 77,
+        "hit": 37,
+        "canQueueAfter": 37,
+        "cancels": {
+          "aim": 37,
+          "skill": 37,
+          "burst": 37,
+          "dash": 37,
+          "jump": 37,
+          "swap": 37,
+          "charged": 49,
+          "walk": 72
+        }
+      },
+      "hits": [
+        {
+          "hitId": "klee.normal.param3",
+          "offsetsMs": [
+            617
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 617,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "klee-fire-damage"
+        }
+      ],
+      "variants": {
+        "explosive-spark": {
+          "hits": [
+            {
+              "hitId": "klee.normal.param3",
+              "offsetsMs": [
+                617
+              ]
+            },
+            {
+              "hitId": "klee.normal.param4",
+              "offsetsMs": [
+                617
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 617,
+              "element": "pyro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "klee-fire-damage"
+            },
+            {
+              "offsetMs": 617,
+              "element": "pyro",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "klee.charged",
+      "skillId": "klee.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 1883,
+      "cancelAfterMs": 500,
+      "frames": {
+        "fps": 60,
+        "anim": 113,
+        "hit": 76,
+        "windup": 0,
+        "canQueueAfter": 30,
+        "cancels": {
+          "normal": 59,
+          "charged": 59,
+          "skill": 59,
+          "burst": 59,
+          "dash": 31,
+          "jump": 30,
+          "swap": 104
+        }
+      },
+      "behavior": {
+        "snapshotOffsetMs": 1017
+      },
+      "hits": [
+        {
+          "hitId": "klee.normal.param4",
+          "offsetsMs": [
+            1267
+          ],
+          "snapshotOffsetMs": 1017
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1267,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "variants": {
+        "from-normal": {
+          "durationMs": 1650,
+          "cancelAfterMs": 267,
+          "frames": {
+            "fps": 60,
+            "anim": 99,
+            "hit": 62,
+            "windup": 14,
+            "canQueueAfter": 16,
+            "cancels": {
+              "normal": 45,
+              "charged": 45,
+              "skill": 45,
+              "burst": 45,
+              "dash": 17,
+              "jump": 16,
+              "swap": 90
+            }
+          },
+          "behavior": {
+            "snapshotOffsetMs": 783
+          },
+          "hits": [
+            {
+              "hitId": "klee.normal.param4",
+              "offsetsMs": [
+                1033
+              ],
+              "snapshotOffsetMs": 783
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 1033,
+              "element": "pyro",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        },
+        "explosive-spark": {
+          "behavior": {
+            "snapshotOffsetMs": 1017
+          }
+        }
+      }
+    },
+    {
+      "id": "klee.plunge",
+      "skillId": "klee.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": 1183,
+      "cancelAfterMs": 800,
+      "frames": {
+        "fps": 60,
+        "anim": 71,
+        "hit": 48,
+        "canQueueAfter": 48,
+        "cancels": {
+          "normal": 60,
+          "charged": 55,
+          "skill": 61,
+          "burst": 48,
+          "dash": 48,
+          "jump": 68,
+          "swap": 53
+        }
+      },
+      "hits": [
+        {
+          "hitId": "klee.normal.param8",
+          "offsetsMs": [
+            800
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 800,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "durationMs": 1117,
+          "cancelAfterMs": 783,
+          "frames": {
+            "fps": 60,
+            "anim": 67,
+            "hit": 47,
+            "canQueueAfter": 47,
+            "cancels": {
+              "normal": 57,
+              "charged": 53,
+              "skill": 58,
+              "burst": 47,
+              "dash": 47,
+              "jump": 66,
+              "swap": 50
+            }
+          },
+          "hits": [
+            {
+              "hitId": "klee.normal.param7",
+              "offsetsMs": [
+                783
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 783,
+              "element": "pyro",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        },
+        "high-collision": {
+          "durationMs": 1183,
+          "cancelAfterMs": 800,
+          "frames": {
+            "fps": 60,
+            "anim": 71,
+            "hit": 48,
+            "lands": [
+              41,
+              48
+            ],
+            "canQueueAfter": 48,
+            "cancels": {
+              "normal": 60,
+              "charged": 55,
+              "skill": 61,
+              "burst": 48,
+              "dash": 48,
+              "jump": 68,
+              "swap": 53
+            }
+          },
+          "hits": [
+            {
+              "hitId": "klee.normal.param6",
+              "offsetsMs": [
+                683
+              ]
+            },
+            {
+              "hitId": "klee.normal.param8",
+              "offsetsMs": [
+                800
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 800,
+              "element": "pyro",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        },
+        "low-collision": {
+          "durationMs": 1117,
+          "cancelAfterMs": 783,
+          "frames": {
+            "fps": 60,
+            "anim": 67,
+            "hit": 47,
+            "lands": [
+              41,
+              47
+            ],
+            "canQueueAfter": 47,
+            "cancels": {
+              "normal": 57,
+              "charged": 53,
+              "skill": 58,
+              "burst": 47,
+              "dash": 47,
+              "jump": 66,
+              "swap": 50
+            }
+          },
+          "hits": [
+            {
+              "hitId": "klee.normal.param6",
+              "offsetsMs": [
+                683
+              ]
+            },
+            {
+              "hitId": "klee.normal.param7",
+              "offsetsMs": [
+                783
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 783,
+              "element": "pyro",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "klee.skill",
+      "skillId": "klee.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 1250,
+      "cancelAfterMs": 567,
+      "frames": {
+        "fps": 60,
+        "anim": 75,
+        "canQueueAfter": 34,
+        "cancels": {
+          "normal": 66,
+          "charged": 69,
+          "skill": 68,
+          "burst": 34,
+          "dash": 37,
+          "jump": 35,
+          "swap": 74
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 550,
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [],
+      "particles": [
+        {
+          "element": "pyro",
+          "countMin": 4,
+          "countMax": 4,
+          "spawnOffsetMs": 1183,
+          "travelMs": 1667,
+          "sourceKind": "hit"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1183,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "klee-fire-damage"
+        },
+        {
+          "offsetMs": 1850,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "klee-fire-damage"
+        },
+        {
+          "offsetMs": 2333,
+          "element": "pyro",
+          "units": 2,
+          "icdGroup": "default",
+          "icdTag": "klee-fire-damage"
+        }
+      ],
+      "summonCadences": [
+        {
+          "id": "klee.jumpy-dumpty-bounce",
+          "spawnOffsetMs": 0,
+          "firstTickOffsetMs": 1183,
+          "intervalsMs": [
+            667,
+            483
+          ],
+          "durationMs": 2334,
+          "tickCap": 3,
+          "hitId": "klee.skill.param1",
+          "snapshotOffsetMs": 0,
+          "replayPolicy": "coexist",
+          "deployable": true,
+          "hitlagAffected": false
+        },
+        {
+          "id": "klee.jumpy-dumpty-mines",
+          "spawnOffsetMs": 2333,
+          "firstTickOffsetMs": 1667,
+          "intervalMs": 100,
+          "durationMs": 15000,
+          "tickCap": 8,
+          "hitId": "klee.skill.param4",
+          "snapshotOffsetMs": 0,
+          "replayPolicy": "coexist",
+          "deployable": true,
+          "hitlagAffected": false
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "klee.c2.mine-defence"
+          },
+          "offsetMs": 4000,
+          "durationMs": 10000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "klee.burst",
+      "skillId": "klee.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 2317,
+      "cancelAfterMs": 1683,
+      "frames": {
+        "fps": 60,
+        "anim": 139,
+        "canQueueAfter": 101,
+        "cancels": {
+          "dash": 103,
+          "jump": 104,
+          "walk": 102,
+          "swap": 101
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 150,
+        "energyDrainOffsetMs": 200,
+        "snapshotOffsetMs": 1667,
+        "attackSpeedAffected": false,
+        "summonSpawnOffsetMs": 2433
+      },
+      "hits": [],
+      "summonCadence": {
+        "id": "klee.sparks-n-splash",
+        "spawnOffsetMs": 2433,
+        "firstTickOffsetMs": 667,
+        "intervalsMs": [
+          1800,
+          1783,
+          1700,
+          1783,
+          1800
+        ],
+        "durationMs": 10000,
+        "tickCap": 6,
+        "hitId": "klee.burst.param1",
+        "snapshotOffsetMs": 1667,
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "klee.c6.blazing-delight"
+          },
+          "offsetMs": 0,
+          "durationMs": 25000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "klee.burst.c4",
+      "skillId": "klee.burst",
+      "kind": "other",
+      "variant": "c4-departure-explosion",
+      "activation": {
+        "constellation": 4
+      },
+      "durationMs": 17,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 1,
+        "hit": 1
+      },
+      "behavior": {
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "klee.c4.departure-explosion",
+          "offsetsMs": [
+            0
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 0,
+          "element": "pyro",
+          "units": 2,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ]
+    },
+    {
+      "id": "klee.c1.spark",
+      "skillId": "klee.burst",
+      "kind": "other",
+      "variant": "c1-spark",
+      "activation": {
+        "constellation": 1
+      },
+      "durationMs": 17,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 1,
+        "hit": 1
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "klee.c1.chained-reactions",
+          "offsetsMs": [
+            0
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 0,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        }
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "klee.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "klee.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "klee.sparksNSplashActive",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 12433
+                }
+              }
+            },
+            {
+              "key": "klee.explosiveSpark",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 30000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-sparksNSplashActive",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "klee.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "klee.sparksNSplashActive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "leave-clear-sparksNSplashActive",
+              "selector": {
+                "kinds": [
+                  "action",
+                  "state-change"
+                ],
+                "actor": "any",
+                "target": "any",
+                "observation": {
+                  "key": "leftField",
+                  "test": "true"
+                }
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "klee.sparksNSplashActive",
+                  "operation": "clear"
+                }
+              ]
+            },
+            {
+              "id": "gain-explosiveSpark",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "klee.normal.1",
+                  "klee.normal.2",
+                  "klee.normal.3",
+                  "klee.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 3,
+              "activation": {
+                "ascension": 1
+              },
+              "updates": [
+                {
+                  "state": "klee.explosiveSpark",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "spend-explosiveSpark",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "klee.charged"
+                ]
+              },
+              "phase": "after",
+              "priority": 4,
+              "updates": [
+                {
+                  "state": "klee.explosiveSpark",
+                  "operation": "clear"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "klee.actions.state"
+    }
+  }
+}

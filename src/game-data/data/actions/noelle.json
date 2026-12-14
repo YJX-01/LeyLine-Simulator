@@ -1,0 +1,950 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "noelle.actions"
+  },
+  "character": {
+    "id": "noelle"
+  },
+  "actions": [
+    {
+      "id": "noelle.normal.1",
+      "skillId": "noelle.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 900,
+      "cancelAfterMs": 450,
+      "frames": {
+        "fps": 60,
+        "anim": 54,
+        "hit": 27,
+        "canQueueAfter": 27,
+        "cancels": {
+          "aim": 27,
+          "skill": 27,
+          "burst": 27,
+          "dash": 27,
+          "jump": 27,
+          "swap": 27,
+          "normal": 38,
+          "charged": 41
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "noelle.normal.param1",
+          "offsetsMs": [
+            450
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [],
+      "variants": {
+        "sweeping-time": {
+          "applications": [
+            {
+              "offsetMs": 450,
+              "element": "geo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "noelle.normal.2",
+      "skillId": "noelle.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 1100,
+      "cancelAfterMs": 400,
+      "frames": {
+        "fps": 60,
+        "anim": 66,
+        "hit": 24,
+        "canQueueAfter": 24,
+        "cancels": {
+          "aim": 24,
+          "skill": 24,
+          "burst": 24,
+          "dash": 24,
+          "jump": 24,
+          "swap": 24,
+          "normal": 46,
+          "charged": 48
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "noelle.normal.param2",
+          "offsetsMs": [
+            400
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [],
+      "variants": {
+        "sweeping-time": {
+          "applications": [
+            {
+              "offsetMs": 400,
+              "element": "geo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "noelle.normal.3",
+      "skillId": "noelle.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 1200,
+      "cancelAfterMs": 317,
+      "frames": {
+        "fps": 60,
+        "anim": 72,
+        "hit": 19,
+        "canQueueAfter": 19,
+        "cancels": {
+          "aim": 19,
+          "skill": 19,
+          "burst": 19,
+          "dash": 19,
+          "jump": 19,
+          "swap": 19,
+          "normal": 31,
+          "charged": 40
+        },
+        "hitlag": {
+          "haltFrames": 5.4,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "noelle.normal.param3",
+          "offsetsMs": [
+            317
+          ],
+          "hitlag": {
+            "haltFrames": 5.4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [],
+      "variants": {
+        "sweeping-time": {
+          "frames": {
+            "fps": 60,
+            "anim": 72,
+            "hit": 19,
+            "canQueueAfter": 19,
+            "cancels": {
+              "aim": 19,
+              "skill": 19,
+              "burst": 19,
+              "dash": 19,
+              "jump": 19,
+              "swap": 19,
+              "normal": 31,
+              "charged": 40
+            },
+            "hitlag": {
+              "haltFrames": 6,
+              "factor": 0.01,
+              "canBeDefenseHalted": true
+            }
+          },
+          "hits": [
+            {
+              "hitId": "noelle.normal.param3",
+              "offsetsMs": [
+                317
+              ],
+              "hitlag": {
+                "haltFrames": 6,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 317,
+              "element": "geo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "noelle.normal.4",
+      "skillId": "noelle.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 1867,
+      "cancelAfterMs": 683,
+      "frames": {
+        "fps": 60,
+        "anim": 112,
+        "hit": 41,
+        "canQueueAfter": 41,
+        "cancels": {
+          "aim": 41,
+          "skill": 41,
+          "burst": 41,
+          "dash": 41,
+          "jump": 41,
+          "swap": 41,
+          "normal": 106,
+          "charged": 109
+        },
+        "hitlag": {
+          "haltFrames": 9,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "noelle.normal.param4",
+          "offsetsMs": [
+            683
+          ],
+          "hitlag": {
+            "haltFrames": 9,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [],
+      "variants": {
+        "sweeping-time": {
+          "applications": [
+            {
+              "offsetMs": 683,
+              "element": "geo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "noelle.charged",
+      "skillId": "noelle.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 1800,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 108,
+        "hit": 26,
+        "lands": [
+          23,
+          26
+        ],
+        "windup": 56,
+        "canQueueAfter": 26,
+        "cancels": {
+          "normal": 106,
+          "skill": 63,
+          "burst": 63,
+          "dash": 0,
+          "jump": 0,
+          "swap": 0,
+          "walk": 103
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "noelle.normal.param5",
+          "offsetsMs": [
+            383
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        },
+        {
+          "hitId": "noelle.normal.param6",
+          "offsetsMs": [
+            433
+          ],
+          "hitlag": {
+            "haltFrames": 9,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [],
+      "variants": {
+        "final": {
+          "hits": [
+            {
+              "hitId": "noelle.normal.param6",
+              "offsetsMs": [
+                433
+              ],
+              "hitlag": {
+                "haltFrames": 9,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            }
+          ]
+        },
+        "sweeping-time": {
+          "applications": [
+            {
+              "offsetMs": 383,
+              "element": "geo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            },
+            {
+              "offsetMs": 433,
+              "element": "geo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "noelle.plunge",
+      "skillId": "noelle.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": 1367,
+      "cancelAfterMs": 700,
+      "frames": {
+        "fps": 60,
+        "anim": 82,
+        "hit": 42,
+        "canQueueAfter": 42,
+        "cancels": {
+          "normal": 53,
+          "charged": 52,
+          "skill": 52,
+          "burst": 52,
+          "dash": 42,
+          "walk": 81,
+          "swap": 64
+        }
+      },
+      "hits": [
+        {
+          "hitId": "noelle.normal.param11",
+          "offsetsMs": [
+            700
+          ]
+        }
+      ],
+      "applications": [],
+      "variants": {
+        "low-plunge": {
+          "durationMs": 1333,
+          "cancelAfterMs": 650,
+          "frames": {
+            "fps": 60,
+            "anim": 80,
+            "hit": 39,
+            "canQueueAfter": 39,
+            "cancels": {
+              "normal": 51,
+              "charged": 51,
+              "skill": 51,
+              "burst": 50,
+              "dash": 39,
+              "swap": 62
+            }
+          },
+          "hits": [
+            {
+              "hitId": "noelle.normal.param10",
+              "offsetsMs": [
+                650
+              ]
+            }
+          ],
+          "applications": []
+        },
+        "collision": {
+          "frames": {
+            "fps": 60,
+            "anim": 82,
+            "hit": 42,
+            "lands": [
+              33,
+              42
+            ],
+            "canQueueAfter": 42,
+            "cancels": {
+              "normal": 53,
+              "charged": 52,
+              "skill": 52,
+              "burst": 52,
+              "dash": 42,
+              "walk": 81,
+              "swap": 64
+            }
+          },
+          "hits": [
+            {
+              "hitId": "noelle.normal.param9",
+              "offsetsMs": [
+                550
+              ]
+            },
+            {
+              "hitId": "noelle.normal.param11",
+              "offsetsMs": [
+                700
+              ]
+            }
+          ]
+        },
+        "low-collision": {
+          "durationMs": 1333,
+          "cancelAfterMs": 650,
+          "frames": {
+            "fps": 60,
+            "anim": 80,
+            "hit": 39,
+            "lands": [
+              33,
+              39
+            ],
+            "canQueueAfter": 39,
+            "cancels": {
+              "normal": 51,
+              "charged": 51,
+              "skill": 51,
+              "burst": 50,
+              "dash": 39,
+              "swap": 62
+            }
+          },
+          "hits": [
+            {
+              "hitId": "noelle.normal.param9",
+              "offsetsMs": [
+                550
+              ]
+            },
+            {
+              "hitId": "noelle.normal.param10",
+              "offsetsMs": [
+                650
+              ]
+            }
+          ]
+        },
+        "sweeping-time": {
+          "applications": [
+            {
+              "offsetMs": 700,
+              "element": "geo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        },
+        "low-plunge-sweeping-time": {
+          "durationMs": 1333,
+          "cancelAfterMs": 650,
+          "frames": {
+            "fps": 60,
+            "anim": 80,
+            "hit": 39,
+            "canQueueAfter": 39,
+            "cancels": {
+              "normal": 51,
+              "charged": 51,
+              "skill": 51,
+              "burst": 50,
+              "dash": 39,
+              "swap": 62
+            }
+          },
+          "hits": [
+            {
+              "hitId": "noelle.normal.param10",
+              "offsetsMs": [
+                650
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 650,
+              "element": "geo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "noelle.skill",
+      "skillId": "noelle.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 1300,
+      "cancelAfterMs": 183,
+      "frames": {
+        "fps": 60,
+        "anim": 78,
+        "hit": 14,
+        "canQueueAfter": 11,
+        "cancels": {
+          "normal": 12,
+          "charged": 13,
+          "skill": 14,
+          "burst": 14,
+          "dash": 11,
+          "jump": 11,
+          "walk": 43
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 100,
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "noelle.skill.param6",
+          "offsetsMs": [
+            233
+          ],
+          "snapshotOffsetMs": 0
+        }
+      ],
+      "particles": [],
+      "applications": [
+        {
+          "offsetMs": 233,
+          "element": "geo",
+          "units": 2,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "noelle.shield-absorption"
+          },
+          "offsetMs": 0,
+          "durationMs": 12000
+        },
+        {
+          "buff": {
+            "id": "noelle.breastplate-healing-chance"
+          },
+          "offsetMs": 0,
+          "durationMs": 12000
+        }
+      ]
+    },
+    {
+      "id": "noelle.skill.c4-break",
+      "skillId": "noelle.skill",
+      "kind": "other",
+      "variant": "c4-break",
+      "activation": {
+        "constellation": 4
+      },
+      "durationMs": 0,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 0,
+        "hit": 0,
+        "hitlag": {
+          "haltFrames": 9,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "noelle.c4.breastplate-break",
+          "offsetsMs": [
+            0
+          ],
+          "hitlag": {
+            "haltFrames": 9,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 0,
+          "element": "geo",
+          "units": 2,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        }
+      ]
+    },
+    {
+      "id": "noelle.burst",
+      "skillId": "noelle.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 2017,
+      "cancelAfterMs": 1350,
+      "frames": {
+        "fps": 60,
+        "anim": 121,
+        "hit": 65,
+        "lands": [
+          24,
+          65
+        ],
+        "canQueueAfter": 81,
+        "cancels": {
+          "normal": 83,
+          "charged": 82,
+          "skill": 82,
+          "dash": 81,
+          "jump": 81,
+          "walk": 90
+        },
+        "hitlag": {
+          "haltFrames": 9,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 133,
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "noelle.burst.param1",
+          "offsetsMs": [
+            400
+          ],
+          "hitlag": {
+            "haltFrames": 9,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        },
+        {
+          "hitId": "noelle.burst.param2",
+          "offsetsMs": [
+            1083
+          ],
+          "hitlag": {
+            "haltFrames": 9,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 400,
+          "element": "geo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 1083,
+          "element": "geo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "noelle.t2.sweeping-time-attack"
+          },
+          "offsetMs": 0,
+          "durationMs": 15000,
+          "hitlagAffected": true,
+          "clearOnExitField": false
+        },
+        {
+          "buff": {
+            "id": "noelle.c6.sweeping-time-extra-attack"
+          },
+          "offsetMs": 0,
+          "durationMs": 15000,
+          "hitlagAffected": true,
+          "clearOnExitField": false,
+          "activation": {
+            "constellation": 6
+          }
+        }
+      ],
+      "variants": {
+        "extend": {
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "noelle.t2.sweeping-time-attack"
+              },
+              "offsetMs": 0,
+              "durationMs": 25000,
+              "hitlagAffected": true,
+              "clearOnExitField": false
+            },
+            {
+              "buff": {
+                "id": "noelle.c6.sweeping-time-extra-attack"
+              },
+              "offsetMs": 0,
+              "durationMs": 25000,
+              "hitlagAffected": true,
+              "clearOnExitField": false,
+              "activation": {
+                "constellation": 6
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "noelle.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "noelle.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "noelle.sweepingTime",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 15000
+                }
+              }
+            },
+            {
+              "key": "noelle.breastplateShieldActive",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 12000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-sweeping-time",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "noelle.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "noelle.sweepingTime",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-breastplate",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "noelle.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "noelle.breastplateShieldActive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "clear-breastplate-c4-break",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "noelle.skill.c4-break"
+                ]
+              },
+              "phase": "after",
+              "priority": 3,
+              "activation": {
+                "constellation": 4
+              },
+              "updates": [
+                {
+                  "state": "noelle.breastplateShieldActive",
+                  "operation": "clear"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "noelle.actions.state"
+    }
+  }
+}

@@ -1,0 +1,858 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "charlotte.actions"
+  },
+  "character": {
+    "id": "charlotte"
+  },
+  "actions": [
+    {
+      "id": "charlotte.normal.1",
+      "skillId": "charlotte.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 533,
+      "cancelAfterMs": 83,
+      "frames": {
+        "fps": 60,
+        "anim": 32,
+        "hit": 13,
+        "canQueueAfter": 5,
+        "cancels": {
+          "normal": 23,
+          "charged": 25,
+          "aim": 13,
+          "skill": 5,
+          "burst": 5,
+          "dash": 5,
+          "jump": 6,
+          "swap": 12
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "charlotte.normal.param1",
+          "offsetsMs": [
+            217
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 217,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "charlotte.normal.2",
+      "skillId": "charlotte.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 750,
+      "cancelAfterMs": 250,
+      "frames": {
+        "fps": 60,
+        "anim": 45,
+        "hit": 25,
+        "canQueueAfter": 15,
+        "cancels": {
+          "normal": 35,
+          "charged": 26,
+          "aim": 25,
+          "skill": 15,
+          "burst": 17,
+          "dash": 16,
+          "jump": 16,
+          "swap": 16
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "charlotte.normal.param2",
+          "offsetsMs": [
+            417
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 417,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "charlotte.normal.3",
+      "skillId": "charlotte.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 1233,
+      "cancelAfterMs": 67,
+      "frames": {
+        "fps": 60,
+        "anim": 74,
+        "hit": 31,
+        "canQueueAfter": 4,
+        "cancels": {
+          "charged": 66,
+          "aim": 31,
+          "skill": 14,
+          "burst": 7,
+          "dash": 8,
+          "jump": 7,
+          "walk": 70,
+          "swap": 4
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "charlotte.normal.param3",
+          "offsetsMs": [
+            517
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 517,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ]
+    },
+    {
+      "id": "charlotte.charged",
+      "skillId": "charlotte.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 1400,
+      "cancelAfterMs": 350,
+      "frames": {
+        "fps": 60,
+        "anim": 84,
+        "hit": 67,
+        "canQueueAfter": 21,
+        "cancels": {
+          "normal": 79,
+          "skill": 71,
+          "burst": 71,
+          "dash": 21,
+          "jump": 21,
+          "walk": 74,
+          "swap": 60
+        }
+      },
+      "hits": [
+        {
+          "hitId": "charlotte.normal.param4",
+          "offsetsMs": [
+            1117
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1117,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "charlotte.spiritbreath-thorn",
+        "spawnOffsetMs": 1117,
+        "firstTickOffsetMs": 500,
+        "durationMs": 501,
+        "tickCap": 1,
+        "hitId": "charlotte.normal.param9",
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      }
+    },
+    {
+      "id": "charlotte.plunge",
+      "skillId": "charlotte.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": 1117,
+      "cancelAfterMs": 767,
+      "frames": {
+        "fps": 60,
+        "anim": 67,
+        "hit": 46,
+        "canQueueAfter": 46,
+        "cancels": {
+          "normal": 59,
+          "charged": 50,
+          "skill": 58,
+          "burst": 59,
+          "dash": 46,
+          "walk": 66,
+          "swap": 50
+        }
+      },
+      "hits": [
+        {
+          "hitId": "charlotte.normal.param8",
+          "offsetsMs": [
+            767
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 767,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "durationMs": 1083,
+          "cancelAfterMs": 733,
+          "frames": {
+            "fps": 60,
+            "anim": 65,
+            "hit": 44,
+            "canQueueAfter": 44,
+            "cancels": {
+              "normal": 57,
+              "charged": 47,
+              "skill": 57,
+              "burst": 56,
+              "dash": 44,
+              "walk": 64,
+              "swap": 48
+            }
+          },
+          "hits": [
+            {
+              "hitId": "charlotte.normal.param7",
+              "offsetsMs": [
+                733
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 733,
+              "element": "cryo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "charlotte.normal.param6",
+              "offsetsMs": [
+                633
+              ]
+            },
+            {
+              "hitId": "charlotte.normal.param8",
+              "offsetsMs": [
+                767
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 767,
+              "element": "cryo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        },
+        "low-plunge-collision": {
+          "durationMs": 1083,
+          "cancelAfterMs": 733,
+          "frames": {
+            "fps": 60,
+            "anim": 65,
+            "hit": 44,
+            "canQueueAfter": 44,
+            "cancels": {
+              "normal": 57,
+              "charged": 47,
+              "skill": 57,
+              "burst": 56,
+              "dash": 44,
+              "walk": 64,
+              "swap": 48
+            }
+          },
+          "hits": [
+            {
+              "hitId": "charlotte.normal.param6",
+              "offsetsMs": [
+                633
+              ]
+            },
+            {
+              "hitId": "charlotte.normal.param7",
+              "offsetsMs": [
+                733
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 733,
+              "element": "cryo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "charlotte.skill",
+      "skillId": "charlotte.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 817,
+      "cancelAfterMs": 683,
+      "frames": {
+        "fps": 60,
+        "anim": 49,
+        "hit": 31,
+        "canQueueAfter": 41,
+        "cancels": {
+          "normal": 42,
+          "skill": 48,
+          "burst": 42,
+          "dash": 42,
+          "jump": 42,
+          "walk": 42,
+          "swap": 41
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 483,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "charlotte.skill.param1",
+          "offsetsMs": [
+            517
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "cryo",
+          "countMin": 3,
+          "countMax": 3,
+          "spawnOffsetMs": 517,
+          "travelMs": 1667,
+          "sourceKind": "hit"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 517,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 2017,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "charlotte-mark",
+          "icdTag": "charlotte-mark"
+        },
+        {
+          "offsetMs": 5017,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "charlotte-mark",
+          "icdTag": "charlotte-mark"
+        }
+      ],
+      "summonCadence": {
+        "id": "charlotte.snappy-silhouette",
+        "spawnOffsetMs": 517,
+        "firstTickOffsetMs": 1500,
+        "intervalMs": 1500,
+        "durationMs": 6800,
+        "tickCap": 4,
+        "hitId": "charlotte.skill.param3",
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": true
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "charlotte.c2-camera-attack"
+          },
+          "offsetMs": 517,
+          "durationMs": 12000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "charlotte.skill.hold",
+      "skillId": "charlotte.skill",
+      "kind": "skill",
+      "variant": "hold",
+      "durationMs": 2283,
+      "cancelAfterMs": 2167,
+      "frames": {
+        "fps": 60,
+        "anim": 137,
+        "hit": 111,
+        "canQueueAfter": 130,
+        "cancels": {
+          "normal": 132,
+          "charged": 132,
+          "skill": 130,
+          "burst": 130,
+          "walk": 136,
+          "swap": 134
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 1817,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "charlotte.skill.param2",
+          "offsetsMs": [
+            1850
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "cryo",
+          "countMin": 5,
+          "countMax": 5,
+          "spawnOffsetMs": 1850,
+          "travelMs": 1667,
+          "sourceKind": "hit"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1850,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 3350,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "charlotte-mark",
+          "icdTag": "charlotte-mark"
+        },
+        {
+          "offsetMs": 6350,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "charlotte-mark",
+          "icdTag": "charlotte-mark"
+        },
+        {
+          "offsetMs": 9350,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "charlotte-mark",
+          "icdTag": "charlotte-mark"
+        },
+        {
+          "offsetMs": 12350,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "charlotte-mark",
+          "icdTag": "charlotte-mark"
+        }
+      ],
+      "summonCadence": {
+        "id": "charlotte.focused-impression",
+        "spawnOffsetMs": 1850,
+        "firstTickOffsetMs": 1500,
+        "intervalMs": 1500,
+        "durationMs": 12900,
+        "tickCap": 8,
+        "hitId": "charlotte.skill.param6",
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": true
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "charlotte.c2-camera-attack"
+          },
+          "offsetMs": 1850,
+          "durationMs": 12000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "charlotte.burst",
+      "skillId": "charlotte.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 1167,
+      "cancelAfterMs": 950,
+      "frames": {
+        "fps": 60,
+        "anim": 70,
+        "hit": 53,
+        "canQueueAfter": 57,
+        "cancels": {
+          "normal": 68,
+          "charged": 68,
+          "skill": 69,
+          "dash": 57,
+          "jump": 58,
+          "swap": 68
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 117,
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false,
+        "summonSpawnOffsetMs": 883
+      },
+      "hits": [
+        {
+          "hitId": "charlotte.burst.param3",
+          "offsetsMs": [
+            883
+          ],
+          "snapshotOffsetMs": 0
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 883,
+          "element": "cryo",
+          "units": 2,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        },
+        {
+          "offsetMs": 1583,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "charlotte-kamera",
+          "icdTag": "charlotte-kamera"
+        },
+        {
+          "offsetMs": 2983,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "charlotte-kamera",
+          "icdTag": "charlotte-kamera"
+        }
+      ],
+      "summonCadence": {
+        "id": "charlotte.kamera-field",
+        "spawnOffsetMs": 883,
+        "firstTickOffsetMs": 700,
+        "intervalsMs": [
+          400,
+          400,
+          383,
+          217,
+          400,
+          383,
+          383
+        ],
+        "durationMs": 4000,
+        "tickCap": 8,
+        "hitId": "charlotte.burst.param6",
+        "snapshotOffsetMs": 0,
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      }
+    },
+    {
+      "id": "charlotte.c6.coordinated",
+      "skillId": "charlotte.burst",
+      "kind": "other",
+      "variant": "c6-coordinated",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": 233,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 14,
+        "hit": 14
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "charlotte.burst.c6-coordinated",
+          "offsetsMs": [
+            233
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.02,
+            "canBeDefenseHalted": true,
+            "deployable": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 233,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "charlotte.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "charlotte.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "charlotte.snappySilhouette",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 6800
+                }
+              }
+            },
+            {
+              "key": "charlotte.focusedImpression",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 12900
+                }
+              }
+            },
+            {
+              "key": "charlotte.stillPhotoField",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 4000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "apply-snappy-silhouette",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "charlotte.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "charlotte.snappySilhouette",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "charlotte.focusedImpression",
+                  "operation": "clear"
+                }
+              ]
+            },
+            {
+              "id": "apply-focused-impression",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "charlotte.skill.hold"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "charlotte.focusedImpression",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "charlotte.snappySilhouette",
+                  "operation": "clear"
+                }
+              ]
+            },
+            {
+              "id": "enter-still-photo-field",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "charlotte.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 3,
+              "updates": [
+                {
+                  "state": "charlotte.stillPhotoField",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "charlotte.actions.state"
+    }
+  }
+}

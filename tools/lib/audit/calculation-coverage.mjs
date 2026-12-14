@@ -101,7 +101,7 @@ export function calculationCoverage(manifest, characters, weapons, sets, options
   const actionGaps = (manifest.actions ?? []).flatMap(id => {
     const actions = readContentSource(new URL('../../../src/game-data/data/actions/' + id + '.json', import.meta.url));
     const fields = id === 'vesna' ? readContentSource(new URL('../../data/sources/calculation-hits/vesna-actions.json', import.meta.url)).fieldGaps : {};
-    return actions.gaps.map((gap, index) => ({ kind: 'character', entity: actions.character.id, field: '/gaps/' + index,
+    return (actions.gaps ?? []).map((gap, index) => ({ kind: 'character', entity: actions.character.id, field: '/gaps/' + index,
       document: 'actions/' + id, area: gap.area, missing: [gap.id], reason: '正式动作库登记的未决条件。', ...fields?.[gap.id] }));
   });
   const lifecycleGaps = [...equipmentLifecycleGaps.filter(gap => manifest[gap.kind === 'weapon' ? 'weapons' : 'sets'].includes(gap.entity)),

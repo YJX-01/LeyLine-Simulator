@@ -1,0 +1,189 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "manekin.actions"
+  },
+  "character": {
+    "id": "manekin"
+  },
+  "actions": [
+    {
+      "id": "manekin.normal.1",
+      "skillId": "manekin.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "manekin.normal.param1",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "manekin.normal.2",
+      "skillId": "manekin.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "manekin.normal.param2",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "manekin.normal.3",
+      "skillId": "manekin.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "manekin.normal.param3",
+          "offsetsMs": [
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "manekin.normal.4",
+      "skillId": "manekin.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "manekin.normal.param4",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "manekin.charged",
+      "skillId": "manekin.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "manekin.normal.param5",
+          "offsetsMs": [
+            null
+          ]
+        },
+        {
+          "hitId": "manekin.normal.param6",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "id": "manekin.plunge",
+      "skillId": "manekin.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "manekin.normal.param10",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "manekin.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "manekin.normal.param8",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "manekin.normal.param10",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "manekin.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "manekin.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            }
+          ],
+          "transitions": []
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "manekin.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "manekin.normal.timing",
+      "area": "timing"
+    },
+    {
+      "id": "manekin.charged.timing",
+      "area": "timing"
+    },
+    {
+      "id": "manekin.plunge.timing",
+      "area": "timing"
+    }
+  ]
+}

@@ -1,0 +1,1040 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "wriothesley.actions"
+  },
+  "character": {
+    "id": "wriothesley"
+  },
+  "actions": [
+    {
+      "id": "wriothesley.normal.1",
+      "skillId": "wriothesley.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 450,
+      "cancelAfterMs": 200,
+      "frames": {
+        "fps": 60,
+        "anim": 27,
+        "hit": 12,
+        "canQueueAfter": 12,
+        "cancels": {
+          "normal": 14,
+          "charged": 23,
+          "aim": 12,
+          "skill": 12,
+          "burst": 12,
+          "dash": 12,
+          "jump": 12,
+          "swap": 12
+        },
+        "hitlag": {
+          "haltFrames": 0,
+          "factor": 0,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "wriothesley.normal.param1",
+          "offsetsMs": [
+            200
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 200,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ],
+      "variants": {
+        "enhanced": {
+          "particles": [
+            {
+              "element": "cryo",
+              "countMin": 1,
+              "countMax": 1,
+              "spawnOffsetMs": 200,
+              "travelMs": 1667,
+              "sourceKind": "hit",
+              "icdMs": 2000
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "wriothesley.normal.2",
+      "skillId": "wriothesley.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 417,
+      "cancelAfterMs": 167,
+      "frames": {
+        "fps": 60,
+        "anim": 25,
+        "hit": 10,
+        "canQueueAfter": 10,
+        "cancels": {
+          "normal": 13,
+          "charged": 20,
+          "aim": 10,
+          "skill": 10,
+          "burst": 10,
+          "dash": 10,
+          "jump": 10,
+          "swap": 10
+        },
+        "hitlag": {
+          "haltFrames": 0,
+          "factor": 0,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "wriothesley.normal.param2",
+          "offsetsMs": [
+            167
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 167,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ],
+      "variants": {
+        "enhanced": {
+          "particles": [
+            {
+              "element": "cryo",
+              "countMin": 1,
+              "countMax": 1,
+              "spawnOffsetMs": 167,
+              "travelMs": 1667,
+              "sourceKind": "hit",
+              "icdMs": 2000
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "wriothesley.normal.3",
+      "skillId": "wriothesley.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 683,
+      "cancelAfterMs": 300,
+      "frames": {
+        "fps": 60,
+        "anim": 41,
+        "hit": 18,
+        "canQueueAfter": 18,
+        "cancels": {
+          "normal": 24,
+          "charged": 19,
+          "aim": 18,
+          "skill": 18,
+          "burst": 18,
+          "dash": 18,
+          "jump": 18,
+          "swap": 18
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "wriothesley.normal.param3",
+          "offsetsMs": [
+            300
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 300,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ],
+      "variants": {
+        "enhanced": {
+          "particles": [
+            {
+              "element": "cryo",
+              "countMin": 1,
+              "countMax": 1,
+              "spawnOffsetMs": 300,
+              "travelMs": 1667,
+              "sourceKind": "hit",
+              "icdMs": 2000
+            }
+          ]
+        },
+        "stellar-enhanced": {
+          "hits": [
+            {
+              "hitId": "wriothesley.normal.stellar-hit3",
+              "offsetsMs": [
+                300
+              ],
+              "hitlag": {
+                "haltFrames": 1.8,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            }
+          ],
+          "particles": [
+            {
+              "element": "cryo",
+              "countMin": 1,
+              "countMax": 1,
+              "spawnOffsetMs": 300,
+              "travelMs": 1667,
+              "sourceKind": "hit",
+              "icdMs": 2000
+            }
+          ],
+          "applications": []
+        }
+      }
+    },
+    {
+      "id": "wriothesley.normal.4",
+      "skillId": "wriothesley.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 933,
+      "cancelAfterMs": 583,
+      "frames": {
+        "fps": 60,
+        "anim": 56,
+        "hit": 35,
+        "lands": [
+          25,
+          35
+        ],
+        "canQueueAfter": 35,
+        "cancels": {
+          "normal": 41,
+          "charged": 41,
+          "aim": 35,
+          "skill": 35,
+          "burst": 35,
+          "dash": 35,
+          "jump": 35,
+          "swap": 35
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "wriothesley.normal.param4",
+          "offsetsMs": [
+            417
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0,
+            "canBeDefenseHalted": true
+          }
+        },
+        {
+          "hitId": "wriothesley.normal.param5",
+          "offsetsMs": [
+            583
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 417,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        },
+        {
+          "offsetMs": 583,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ],
+      "variants": {
+        "enhanced": {
+          "particles": [
+            {
+              "element": "cryo",
+              "countMin": 1,
+              "countMax": 1,
+              "spawnOffsetMs": 417,
+              "travelMs": 1667,
+              "sourceKind": "hit",
+              "icdMs": 2000
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "wriothesley.normal.5",
+      "skillId": "wriothesley.normal",
+      "kind": "normal",
+      "variant": "a5",
+      "durationMs": 983,
+      "cancelAfterMs": 650,
+      "frames": {
+        "fps": 60,
+        "anim": 59,
+        "hit": 39,
+        "canQueueAfter": 39,
+        "cancels": {
+          "charged": 39,
+          "aim": 39,
+          "skill": 39,
+          "burst": 39,
+          "dash": 39,
+          "jump": 39,
+          "walk": 57,
+          "swap": 39
+        },
+        "hitlag": {
+          "haltFrames": 3.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "wriothesley.normal.param6",
+          "offsetsMs": [
+            650
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 650,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ],
+      "variants": {
+        "enhanced": {
+          "particles": [
+            {
+              "element": "cryo",
+              "countMin": 1,
+              "countMax": 1,
+              "spawnOffsetMs": 650,
+              "travelMs": 1667,
+              "sourceKind": "hit",
+              "icdMs": 2000
+            }
+          ]
+        },
+        "stellar-enhanced": {
+          "hits": [
+            {
+              "hitId": "wriothesley.normal.stellar-hit5",
+              "offsetsMs": [
+                650
+              ],
+              "hitlag": {
+                "haltFrames": 3.6,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            }
+          ],
+          "particles": [
+            {
+              "element": "cryo",
+              "countMin": 1,
+              "countMax": 1,
+              "spawnOffsetMs": 650,
+              "travelMs": 1667,
+              "sourceKind": "hit",
+              "icdMs": 2000
+            }
+          ],
+          "applications": []
+        },
+        "stellar-enhanced-c6": {
+          "hits": [
+            {
+              "hitId": "wriothesley.normal.stellar-hit5",
+              "offsetsMs": [
+                650
+              ],
+              "hitlag": {
+                "haltFrames": 3.6,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            },
+            {
+              "hitId": "wriothesley.normal.stellar-hit5-icicle",
+              "offsetsMs": [
+                650
+              ],
+              "hitlag": {
+                "haltFrames": 3.6,
+                "factor": 0.01,
+                "canBeDefenseHalted": true,
+                "deployable": true
+              }
+            }
+          ],
+          "particles": [
+            {
+              "element": "cryo",
+              "countMin": 1,
+              "countMax": 1,
+              "spawnOffsetMs": 650,
+              "travelMs": 1667,
+              "sourceKind": "hit",
+              "icdMs": 2000
+            }
+          ],
+          "applications": []
+        }
+      }
+    },
+    {
+      "id": "wriothesley.charged",
+      "skillId": "wriothesley.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 867,
+      "cancelAfterMs": 317,
+      "frames": {
+        "fps": 60,
+        "anim": 52,
+        "hit": 19,
+        "canQueueAfter": 19,
+        "cancels": {
+          "dash": 19,
+          "jump": 19,
+          "walk": 51,
+          "swap": 49
+        }
+      },
+      "behavior": {
+        "snapshotOffsetMs": 0
+      },
+      "hits": [
+        {
+          "hitId": "wriothesley.normal.param7",
+          "offsetsMs": [
+            317
+          ],
+          "hitlag": {
+            "haltFrames": 5.4,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 317,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "variants": {
+        "rebuke": {
+          "hits": [
+            {
+              "hitId": "wriothesley.a0.rebuke-vaulting-fist",
+              "offsetsMs": [
+                317
+              ],
+              "hitlag": {
+                "haltFrames": 7.2,
+                "factor": 0.03,
+                "canBeDefenseHalted": false
+              }
+            }
+          ],
+          "particles": [
+            {
+              "element": "cryo",
+              "countMin": 1,
+              "countMax": 1,
+              "spawnOffsetMs": 317,
+              "travelMs": 1667,
+              "sourceKind": "hit",
+              "icdMs": 2000
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 317,
+              "element": "cryo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        },
+        "rebuke-c6": {
+          "hits": [
+            {
+              "hitId": "wriothesley.a0.rebuke-vaulting-fist",
+              "offsetsMs": [
+                317
+              ],
+              "hitlag": {
+                "haltFrames": 7.2,
+                "factor": 0.03,
+                "canBeDefenseHalted": false
+              }
+            },
+            {
+              "hitId": "wriothesley.c6.gracious-icicle",
+              "offsetsMs": [
+                317
+              ],
+              "hitlag": {
+                "haltFrames": 7.2,
+                "factor": 0.03,
+                "canBeDefenseHalted": false
+              }
+            }
+          ],
+          "particles": [
+            {
+              "element": "cryo",
+              "countMin": 1,
+              "countMax": 1,
+              "spawnOffsetMs": 317,
+              "travelMs": 1667,
+              "sourceKind": "hit",
+              "icdMs": 2000
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 317,
+              "element": "cryo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        },
+        "celestial": {
+          "hits": [
+            {
+              "hitId": "wriothesley.normal.celestial-vaulting-fist",
+              "offsetsMs": [
+                317
+              ],
+              "hitlag": {
+                "haltFrames": 7.2,
+                "factor": 0.01,
+                "canBeDefenseHalted": false
+              }
+            }
+          ],
+          "applications": []
+        },
+        "celestial-c6": {
+          "hits": [
+            {
+              "hitId": "wriothesley.normal.celestial-vaulting-fist",
+              "offsetsMs": [
+                317
+              ],
+              "hitlag": {
+                "haltFrames": 7.2,
+                "factor": 0.01,
+                "canBeDefenseHalted": false
+              }
+            },
+            {
+              "hitId": "wriothesley.normal.celestial-icicle-stellar",
+              "offsetsMs": [
+                317
+              ],
+              "hitlag": {
+                "haltFrames": 7.2,
+                "factor": 0.01,
+                "canBeDefenseHalted": false,
+                "deployable": true
+              }
+            }
+          ],
+          "applications": []
+        }
+      }
+    },
+    {
+      "id": "wriothesley.plunge",
+      "skillId": "wriothesley.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": 1267,
+      "cancelAfterMs": 783,
+      "frames": {
+        "fps": 60,
+        "anim": 76,
+        "hit": 47,
+        "canQueueAfter": 47,
+        "cancels": {
+          "normal": 65,
+          "skill": 64,
+          "burst": 63,
+          "dash": 47,
+          "swap": 51
+        }
+      },
+      "hits": [
+        {
+          "hitId": "wriothesley.normal.param11",
+          "offsetsMs": [
+            783
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 783,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "durationMs": 1250,
+          "cancelAfterMs": 733,
+          "frames": {
+            "fps": 60,
+            "anim": 75,
+            "hit": 44,
+            "canQueueAfter": 44,
+            "cancels": {
+              "normal": 62,
+              "skill": 63,
+              "burst": 64,
+              "dash": 44,
+              "swap": 49
+            }
+          },
+          "hits": [
+            {
+              "hitId": "wriothesley.normal.param10",
+              "offsetsMs": [
+                733
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 733,
+              "element": "cryo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "wriothesley.normal.param9",
+              "offsetsMs": [
+                633
+              ]
+            },
+            {
+              "hitId": "wriothesley.normal.param11",
+              "offsetsMs": [
+                783
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 783,
+              "element": "cryo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        },
+        "low-plunge-collision": {
+          "durationMs": 1250,
+          "cancelAfterMs": 733,
+          "frames": {
+            "fps": 60,
+            "anim": 75,
+            "hit": 44,
+            "canQueueAfter": 44,
+            "cancels": {
+              "normal": 62,
+              "skill": 63,
+              "burst": 64,
+              "dash": 44,
+              "swap": 49
+            }
+          },
+          "hits": [
+            {
+              "hitId": "wriothesley.normal.param9",
+              "offsetsMs": [
+                633
+              ]
+            },
+            {
+              "hitId": "wriothesley.normal.param10",
+              "offsetsMs": [
+                733
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 733,
+              "element": "cryo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "wriothesley.skill",
+      "skillId": "wriothesley.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 483,
+      "cancelAfterMs": 83,
+      "frames": {
+        "fps": 60,
+        "anim": 29,
+        "canQueueAfter": 5,
+        "cancels": {
+          "normal": 15,
+          "burst": 5,
+          "dash": 21,
+          "jump": 20,
+          "swap": 19
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 17,
+        "attackSpeedAffected": false
+      },
+      "hits": [],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "wriothesley.stance-normal"
+          },
+          "offsetMs": 17,
+          "durationMs": 10000,
+          "hitlagAffected": true,
+          "clearOnExitField": true
+        },
+        {
+          "buff": {
+            "id": "wriothesley.a1.prosecution-edict"
+          },
+          "offsetMs": 17,
+          "durationMs": 10000,
+          "hitlagAffected": true,
+          "clearOnExitField": true,
+          "activation": {
+            "ascension": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "wriothesley.burst",
+      "skillId": "wriothesley.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 2217,
+      "cancelAfterMs": 1567,
+      "frames": {
+        "fps": 60,
+        "anim": 133,
+        "hit": 119,
+        "lands": [
+          99,
+          104,
+          109,
+          114,
+          119
+        ],
+        "canQueueAfter": 94,
+        "cancels": {
+          "swap": 94
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 83,
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "wriothesley.burst.param1",
+          "offsetsMs": [
+            1650,
+            1733,
+            1817,
+            1900,
+            1983
+          ],
+          "snapshotOffsetMs": 0
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1650,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 1900,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        }
+      ],
+      "summonCadence": {
+        "id": "wriothesley.surging-blade",
+        "spawnOffsetMs": 0,
+        "firstTickOffsetMs": 2667,
+        "durationMs": 2668,
+        "tickCap": 1,
+        "hitId": "wriothesley.burst.param2",
+        "snapshotOffsetMs": 0,
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      }
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "wriothesley.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "wriothesley.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "wriothesley.chillingPenalty",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 10017
+                }
+              }
+            },
+            {
+              "key": "wriothesley.prosecutionEdictStacks",
+              "type": {
+                "kind": "quantity",
+                "unit": "count"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "quantity",
+                "unit": "count",
+                "value": 0
+              },
+              "capacity": 5,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 10017
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-chilling-penalty",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "wriothesley.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "wriothesley.chillingPenalty",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "wriothesley.prosecutionEdictStacks",
+                  "operation": "clear"
+                }
+              ]
+            },
+            {
+              "id": "clear-chilling-penalty-on-exit",
+              "selector": {
+                "kinds": [
+                  "action",
+                  "state-change"
+                ],
+                "actor": "any",
+                "target": "any",
+                "observation": {
+                  "key": "leftField",
+                  "test": "true"
+                }
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "wriothesley.chillingPenalty",
+                  "operation": "clear"
+                },
+                {
+                  "state": "wriothesley.prosecutionEdictStacks",
+                  "operation": "clear"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "wriothesley.actions.state"
+    }
+  }
+}

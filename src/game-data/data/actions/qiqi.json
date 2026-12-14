@@ -1,0 +1,725 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "qiqi.actions"
+  },
+  "character": {
+    "id": "qiqi"
+  },
+  "actions": [
+    {
+      "id": "qiqi.normal.1",
+      "skillId": "qiqi.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 350,
+      "cancelAfterMs": 183,
+      "frames": {
+        "fps": 60,
+        "anim": 21,
+        "hit": 11,
+        "canQueueAfter": 11,
+        "cancels": {
+          "aim": 11,
+          "skill": 11,
+          "burst": 11,
+          "dash": 11,
+          "jump": 11,
+          "swap": 11,
+          "normal": 14
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "qiqi.normal.param1",
+          "offsetsMs": [
+            183
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "qiqi.normal.2",
+      "skillId": "qiqi.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 367,
+      "cancelAfterMs": 167,
+      "frames": {
+        "fps": 60,
+        "anim": 22,
+        "hit": 10,
+        "canQueueAfter": 10,
+        "cancels": {
+          "aim": 10,
+          "skill": 10,
+          "burst": 10,
+          "dash": 10,
+          "jump": 10,
+          "swap": 10,
+          "normal": 21
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "qiqi.normal.param2",
+          "offsetsMs": [
+            167
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "qiqi.normal.3",
+      "skillId": "qiqi.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 550,
+      "cancelAfterMs": 333,
+      "frames": {
+        "fps": 60,
+        "anim": 33,
+        "hit": 20,
+        "lands": [
+          9,
+          20
+        ],
+        "canQueueAfter": 20,
+        "cancels": {
+          "aim": 20,
+          "skill": 20,
+          "burst": 20,
+          "dash": 20,
+          "jump": 20,
+          "swap": 20
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.05,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "qiqi.normal.param3",
+          "offsetsMs": [
+            150,
+            333
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.05,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "qiqi.normal.4",
+      "skillId": "qiqi.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 467,
+      "cancelAfterMs": 300,
+      "frames": {
+        "fps": 60,
+        "anim": 28,
+        "hit": 18,
+        "lands": [
+          8,
+          18
+        ],
+        "canQueueAfter": 18,
+        "cancels": {
+          "aim": 18,
+          "skill": 18,
+          "burst": 18,
+          "dash": 18,
+          "jump": 18,
+          "swap": 18,
+          "charged": 26
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.05,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "qiqi.normal.param4",
+          "offsetsMs": [
+            133,
+            300
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.05,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "qiqi.normal.5",
+      "skillId": "qiqi.normal",
+      "kind": "normal",
+      "variant": "a5",
+      "durationMs": 883,
+      "cancelAfterMs": 267,
+      "frames": {
+        "fps": 60,
+        "anim": 53,
+        "hit": 16,
+        "canQueueAfter": 16,
+        "cancels": {
+          "aim": 16,
+          "skill": 16,
+          "burst": 16,
+          "dash": 16,
+          "jump": 16,
+          "swap": 16
+        },
+        "hitlag": {
+          "haltFrames": 7.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "qiqi.normal.param5",
+          "offsetsMs": [
+            267
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "qiqi.charged",
+      "skillId": "qiqi.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 1267,
+      "cancelAfterMs": 483,
+      "frames": {
+        "fps": 60,
+        "anim": 76,
+        "hit": 29,
+        "lands": [
+          15,
+          29
+        ],
+        "canQueueAfter": 29,
+        "cancels": {
+          "skill": 67,
+          "burst": 67,
+          "dash": 32,
+          "jump": 30,
+          "swap": 29
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "qiqi.normal.param6",
+          "offsetsMs": [
+            250,
+            483
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qiqi.plunge",
+      "skillId": "qiqi.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": 1283,
+      "cancelAfterMs": 767,
+      "frames": {
+        "fps": 60,
+        "anim": 77,
+        "hit": 46,
+        "canQueueAfter": 46,
+        "cancels": {
+          "normal": 59,
+          "skill": 60,
+          "burst": 61,
+          "dash": 46,
+          "jump": 76,
+          "swap": 63
+        }
+      },
+      "hits": [
+        {
+          "hitId": "qiqi.normal.param10",
+          "offsetsMs": [
+            767
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "durationMs": 1267,
+          "cancelAfterMs": 767,
+          "frames": {
+            "fps": 60,
+            "anim": 76,
+            "hit": 46,
+            "canQueueAfter": 46,
+            "cancels": {
+              "normal": 58,
+              "skill": 59,
+              "burst": 59,
+              "dash": 46,
+              "walk": 75,
+              "swap": 61
+            }
+          },
+          "hits": [
+            {
+              "hitId": "qiqi.normal.param9",
+              "offsetsMs": [
+                767
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "frames": {
+            "fps": 60,
+            "anim": 77,
+            "hit": 46,
+            "lands": [
+              40,
+              46
+            ],
+            "canQueueAfter": 46,
+            "cancels": {
+              "normal": 59,
+              "skill": 60,
+              "burst": 61,
+              "dash": 46,
+              "jump": 76,
+              "swap": 63
+            }
+          },
+          "hits": [
+            {
+              "hitId": "qiqi.normal.param8",
+              "offsetsMs": [
+                667
+              ]
+            },
+            {
+              "hitId": "qiqi.normal.param10",
+              "offsetsMs": [
+                767
+              ]
+            }
+          ]
+        },
+        "low-collision": {
+          "durationMs": 1267,
+          "cancelAfterMs": 767,
+          "frames": {
+            "fps": 60,
+            "anim": 76,
+            "hit": 46,
+            "lands": [
+              40,
+              46
+            ],
+            "canQueueAfter": 46,
+            "cancels": {
+              "normal": 58,
+              "skill": 59,
+              "burst": 59,
+              "dash": 46,
+              "walk": 75,
+              "swap": 61
+            }
+          },
+          "hits": [
+            {
+              "hitId": "qiqi.normal.param8",
+              "offsetsMs": [
+                667
+              ]
+            },
+            {
+              "hitId": "qiqi.normal.param9",
+              "offsetsMs": [
+                767
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "qiqi.skill",
+      "skillId": "qiqi.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 967,
+      "cancelAfterMs": 83,
+      "frames": {
+        "fps": 60,
+        "anim": 58,
+        "hit": 32,
+        "canQueueAfter": 5,
+        "cancels": {
+          "normal": 57,
+          "dash": 6,
+          "jump": 5,
+          "swap": 57
+        },
+        "hitlag": {
+          "haltFrames": 3,
+          "factor": 0.05,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 50,
+        "snapshotOffsetMs": 533,
+        "attackSpeedAffected": false,
+        "summonSpawnOffsetMs": 533
+      },
+      "hits": [
+        {
+          "hitId": "qiqi.skill.param8",
+          "offsetsMs": [
+            533
+          ],
+          "snapshotOffsetMs": 533,
+          "hitlag": {
+            "haltFrames": 3,
+            "factor": 0.05,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "particles": [],
+      "applications": [
+        {
+          "offsetMs": 533,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "qiqi-elemental-art"
+        }
+      ],
+      "summonCadence": {
+        "id": "qiqi.herald-of-frost",
+        "spawnOffsetMs": 533,
+        "firstTickOffsetMs": 1067,
+        "intervalsMs": [
+          2250,
+          1000
+        ],
+        "durationMs": 15000,
+        "tickCap": 9,
+        "hitId": "qiqi.skill.param5",
+        "snapshotOffsetMs": 533,
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      }
+    },
+    {
+      "id": "qiqi.skill.coordinated",
+      "skillId": "qiqi.skill",
+      "kind": "other",
+      "variant": "coordinated",
+      "durationMs": 17,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 1,
+        "hit": 1,
+        "hitlag": {
+          "haltFrames": 3,
+          "factor": 0.05,
+          "canBeDefenseHalted": true,
+          "deployable": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "qiqi.skill.param9",
+          "offsetsMs": [
+            17
+          ],
+          "hitlag": {
+            "haltFrames": 3,
+            "factor": 0.05,
+            "canBeDefenseHalted": true,
+            "deployable": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 17,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "qiqi-elemental-art"
+        }
+      ]
+    },
+    {
+      "id": "qiqi.burst",
+      "skillId": "qiqi.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 1917,
+      "cancelAfterMs": 1867,
+      "frames": {
+        "fps": 60,
+        "anim": 115,
+        "hit": 82,
+        "canQueueAfter": 112,
+        "cancels": {
+          "normal": 113,
+          "skill": 113,
+          "jump": 114,
+          "swap": 112
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 133,
+        "snapshotOffsetMs": 1367,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "qiqi.burst.param3",
+          "offsetsMs": [
+            1367
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1367,
+          "element": "cryo",
+          "units": 2,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "qiqi.c4.divine-suppression"
+          },
+          "offsetMs": 667,
+          "durationMs": 15000,
+          "activation": {
+            "constellation": 4
+          }
+        }
+      ],
+      "variants": {
+        "stellar-conduct": {
+          "hits": [
+            {
+              "hitId": "qiqi.burst.param3",
+              "offsetsMs": [
+                1367
+              ]
+            },
+            {
+              "hitId": "qiqi.burst.param7",
+              "offsetsMs": [
+                1367
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "qiqi.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "qiqi.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "qiqi.heraldActive",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 15000
+                }
+              }
+            },
+            {
+              "key": "qiqi.fortunePreservingTalisman",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 15000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-herald",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "qiqi.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "qiqi.heraldActive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-talisman",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "qiqi.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "qiqi.fortunePreservingTalisman",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "qiqi.actions.state"
+    }
+  }
+}

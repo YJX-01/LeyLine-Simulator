@@ -1,0 +1,888 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "candace.actions"
+  },
+  "character": {
+    "id": "candace"
+  },
+  "actions": [
+    {
+      "id": "candace.normal.1",
+      "skillId": "candace.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 533,
+      "cancelAfterMs": 183,
+      "frames": {
+        "fps": 60,
+        "anim": 32,
+        "hit": 11,
+        "canQueueAfter": 11,
+        "cancels": {
+          "aim": 11,
+          "skill": 11,
+          "burst": 11,
+          "dash": 11,
+          "jump": 11,
+          "swap": 11,
+          "normal": 20
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "candace.normal.param1",
+          "offsetsMs": [
+            183
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "candace.normal.2",
+      "skillId": "candace.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 550,
+      "cancelAfterMs": 267,
+      "frames": {
+        "fps": 60,
+        "anim": 33,
+        "hit": 16,
+        "canQueueAfter": 16,
+        "cancels": {
+          "aim": 16,
+          "skill": 16,
+          "burst": 16,
+          "dash": 16,
+          "jump": 16,
+          "swap": 16
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "candace.normal.param2",
+          "offsetsMs": [
+            267
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "candace.normal.3",
+      "skillId": "candace.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 800,
+      "cancelAfterMs": 650,
+      "frames": {
+        "fps": 60,
+        "anim": 48,
+        "hit": 39,
+        "lands": [
+          16,
+          39
+        ],
+        "canQueueAfter": 39,
+        "cancels": {
+          "aim": 39,
+          "skill": 39,
+          "burst": 39,
+          "dash": 39,
+          "jump": 39,
+          "swap": 39,
+          "charged": 43
+        }
+      },
+      "hits": [
+        {
+          "hitId": "candace.normal.param3",
+          "offsetsMs": [
+            267
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        },
+        {
+          "hitId": "candace.normal.param4",
+          "offsetsMs": [
+            650
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "candace.normal.4",
+      "skillId": "candace.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 1150,
+      "cancelAfterMs": 717,
+      "frames": {
+        "fps": 60,
+        "anim": 69,
+        "hit": 43,
+        "canQueueAfter": 43,
+        "cancels": {
+          "aim": 43,
+          "skill": 43,
+          "burst": 43,
+          "dash": 43,
+          "jump": 43,
+          "swap": 43
+        },
+        "hitlag": {
+          "haltFrames": 2.4,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "candace.normal.param5",
+          "offsetsMs": [
+            717
+          ],
+          "hitlag": {
+            "haltFrames": 2.4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "candace.charged",
+      "skillId": "candace.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 883,
+      "cancelAfterMs": 467,
+      "frames": {
+        "fps": 60,
+        "anim": 53,
+        "hit": 25,
+        "canQueueAfter": 28,
+        "cancels": {
+          "skill": 52,
+          "burst": 52,
+          "dash": 29,
+          "jump": 28,
+          "swap": 51
+        }
+      },
+      "hits": [
+        {
+          "hitId": "candace.normal.param6",
+          "offsetsMs": [
+            417
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": true,
+            "deployable": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "candace.plunge",
+      "skillId": "candace.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": 1367,
+      "cancelAfterMs": 1033,
+      "frames": {
+        "fps": 60,
+        "anim": 82,
+        "hit": 45,
+        "canQueueAfter": 62,
+        "cancels": {
+          "normal": 62,
+          "skill": 62,
+          "burst": 62,
+          "walk": 81,
+          "swap": 66
+        }
+      },
+      "hits": [
+        {
+          "hitId": "candace.normal.param10",
+          "offsetsMs": [
+            750
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "durationMs": 1350,
+          "cancelAfterMs": 983,
+          "frames": {
+            "fps": 60,
+            "anim": 81,
+            "hit": 42,
+            "canQueueAfter": 59,
+            "cancels": {
+              "normal": 59,
+              "skill": 59,
+              "burst": 60,
+              "dash": 79,
+              "swap": 65
+            }
+          },
+          "hits": [
+            {
+              "hitId": "candace.normal.param9",
+              "offsetsMs": [
+                700
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "frames": {
+            "fps": 60,
+            "anim": 82,
+            "hit": 45,
+            "lands": [
+              36,
+              45
+            ],
+            "canQueueAfter": 62,
+            "cancels": {
+              "normal": 62,
+              "skill": 62,
+              "burst": 62,
+              "walk": 81,
+              "swap": 66
+            }
+          },
+          "hits": [
+            {
+              "hitId": "candace.normal.param8",
+              "offsetsMs": [
+                600
+              ]
+            },
+            {
+              "hitId": "candace.normal.param10",
+              "offsetsMs": [
+                750
+              ]
+            }
+          ]
+        },
+        "low-plunge-collision": {
+          "durationMs": 1350,
+          "cancelAfterMs": 983,
+          "frames": {
+            "fps": 60,
+            "anim": 81,
+            "hit": 42,
+            "lands": [
+              36,
+              42
+            ],
+            "canQueueAfter": 59,
+            "cancels": {
+              "normal": 59,
+              "skill": 59,
+              "burst": 60,
+              "dash": 79,
+              "swap": 65
+            }
+          },
+          "hits": [
+            {
+              "hitId": "candace.normal.param8",
+              "offsetsMs": [
+                600
+              ]
+            },
+            {
+              "hitId": "candace.normal.param9",
+              "offsetsMs": [
+                700
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "candace.skill",
+      "skillId": "candace.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 433,
+      "cancelAfterMs": 417,
+      "frames": {
+        "fps": 60,
+        "anim": 26,
+        "hit": 16,
+        "canQueueAfter": 25,
+        "cancels": {
+          "burst": 25,
+          "swap": 25
+        },
+        "hitlag": {
+          "haltFrames": 3,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 233,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "candace.skill.param3",
+          "offsetsMs": [
+            267
+          ],
+          "hitlag": {
+            "haltFrames": 3,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "hydro",
+          "countMin": 2,
+          "countMax": 2,
+          "spawnOffsetMs": 267,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 500
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 267,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "candace.heron-c2-health"
+          },
+          "offsetMs": 267,
+          "durationMs": 15000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "candace.skill.hold",
+      "skillId": "candace.skill",
+      "kind": "skill",
+      "variant": "hold",
+      "durationMs": 1883,
+      "cancelAfterMs": 1833,
+      "frames": {
+        "fps": 60,
+        "anim": 113,
+        "hit": 91,
+        "canQueueAfter": 110,
+        "cancels": {
+          "normal": 112,
+          "burst": 112,
+          "jump": 111,
+          "swap": 110
+        },
+        "hitlag": {
+          "haltFrames": 3,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 1483,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "candace.skill.param4",
+          "offsetsMs": [
+            1517
+          ],
+          "hitlag": {
+            "haltFrames": 3,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "hydro",
+          "countMin": 3,
+          "countMax": 3,
+          "spawnOffsetMs": 1517,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 500
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1517,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "candace.shield-absorption"
+          },
+          "offsetMs": 0,
+          "durationMs": 1517,
+          "hitlagAffected": false,
+          "clearOnExitField": true
+        },
+        {
+          "buff": {
+            "id": "candace.heron-c2-health"
+          },
+          "offsetMs": 1517,
+          "durationMs": 15000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 2
+          }
+        }
+      ],
+      "variants": {
+        "perfect": {
+          "durationMs": 967,
+          "cancelAfterMs": 917,
+          "frames": {
+            "fps": 60,
+            "anim": 58,
+            "hit": 36,
+            "canQueueAfter": 55,
+            "cancels": {
+              "normal": 57,
+              "burst": 57,
+              "jump": 56,
+              "swap": 55
+            },
+            "hitlag": {
+              "haltFrames": 3,
+              "factor": 0.01,
+              "canBeDefenseHalted": true
+            }
+          },
+          "hits": [
+            {
+              "hitId": "candace.skill.param4",
+              "offsetsMs": [
+                600
+              ],
+              "hitlag": {
+                "haltFrames": 3,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            }
+          ],
+          "particles": [
+            {
+              "element": "hydro",
+              "countMin": 3,
+              "countMax": 3,
+              "spawnOffsetMs": 600,
+              "travelMs": 1667,
+              "sourceKind": "hit",
+              "icdMs": 500
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 600,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ],
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "candace.shield-absorption"
+              },
+              "offsetMs": 0,
+              "durationMs": 600,
+              "hitlagAffected": false,
+              "clearOnExitField": true
+            },
+            {
+              "buff": {
+                "id": "candace.heron-c2-health"
+              },
+              "offsetMs": 600,
+              "durationMs": 15000,
+              "hitlagAffected": true,
+              "activation": {
+                "constellation": 2
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "candace.burst",
+      "skillId": "candace.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 850,
+      "cancelAfterMs": 817,
+      "frames": {
+        "fps": 60,
+        "anim": 51,
+        "hit": 33,
+        "canQueueAfter": 49,
+        "cancels": {
+          "normal": 50,
+          "dash": 50,
+          "jump": 50,
+          "swap": 49
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 67,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "candace.burst.param1",
+          "offsetsMs": [
+            550
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 550,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "candace.scarlet-crown"
+          },
+          "offsetMs": 550,
+          "durationMs": 9000,
+          "hitlagAffected": true
+        },
+        {
+          "buff": {
+            "id": "candace.celestial-dome"
+          },
+          "offsetMs": 550,
+          "durationMs": 9000,
+          "hitlagAffected": true,
+          "activation": {
+            "ascension": 4
+          }
+        },
+        {
+          "buff": {
+            "id": "candace.scarlet-crown-c1"
+          },
+          "offsetMs": 550,
+          "durationMs": 12000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 1
+          }
+        },
+        {
+          "buff": {
+            "id": "candace.celestial-dome-c1"
+          },
+          "offsetMs": 550,
+          "durationMs": 12000,
+          "hitlagAffected": true,
+          "activation": {
+            "ascension": 4,
+            "constellation": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "candace.burst.wave",
+      "skillId": "candace.burst",
+      "kind": "other",
+      "variant": "swap-wave",
+      "durationMs": 17,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 1,
+        "hit": 1
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "candace.burst.param4",
+          "offsetsMs": [
+            17
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 17,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ]
+    },
+    {
+      "id": "candace.burst.c6",
+      "skillId": "candace.burst",
+      "kind": "other",
+      "variant": "c6-wave",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": 17,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 1,
+        "hit": 1
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "candace.burst.c6-wave",
+          "offsetsMs": [
+            17
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 17,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "candace.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "candace.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "candace.prayer",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 9000
+                }
+              }
+            },
+            {
+              "key": "candace.prayerC1",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 12000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-prayer",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "candace.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "candace.prayer",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-prayer-c1",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "candace.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "activation": {
+                "constellation": 1
+              },
+              "updates": [
+                {
+                  "state": "candace.prayerC1",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "candace.actions.state"
+    }
+  }
+}

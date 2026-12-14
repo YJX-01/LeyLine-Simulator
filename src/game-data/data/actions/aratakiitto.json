@@ -1,0 +1,1147 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "aratakiitto.actions"
+  },
+  "character": {
+    "id": "aratakiitto"
+  },
+  "actions": [
+    {
+      "id": "aratakiitto.normal.1",
+      "skillId": "aratakiitto.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 683,
+      "cancelAfterMs": 383,
+      "frames": {
+        "fps": 60,
+        "anim": 41,
+        "hit": 23,
+        "canQueueAfter": 23,
+        "cancels": {
+          "aim": 23,
+          "skill": 23,
+          "burst": 23,
+          "dash": 23,
+          "jump": 23,
+          "swap": 23,
+          "normal": 33
+        },
+        "hitlag": {
+          "haltFrames": 4.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "aratakiitto.normal.param1",
+          "offsetsMs": [
+            383
+          ],
+          "hitlag": {
+            "haltFrames": 4.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "1plus-stacks": {
+          "durationMs": 550,
+          "frames": {
+            "fps": 60,
+            "anim": 33,
+            "hit": 23,
+            "canQueueAfter": 23,
+            "cancels": {
+              "aim": 23,
+              "skill": 23,
+              "burst": 23,
+              "dash": 23,
+              "jump": 23,
+              "swap": 23,
+              "charged": 23
+            }
+          }
+        },
+        "oni-king": {
+          "behavior": {
+            "attackSpeedAffected": true
+          },
+          "applications": [
+            {
+              "offsetMs": 383,
+              "element": "geo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "aratakiitto.normal.2",
+      "skillId": "aratakiitto.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 850,
+      "cancelAfterMs": 417,
+      "frames": {
+        "fps": 60,
+        "anim": 51,
+        "hit": 25,
+        "canQueueAfter": 25,
+        "cancels": {
+          "aim": 25,
+          "skill": 25,
+          "burst": 25,
+          "dash": 25,
+          "jump": 25,
+          "swap": 25,
+          "normal": 36
+        },
+        "hitlag": {
+          "haltFrames": 4.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "aratakiitto.normal.param2",
+          "offsetsMs": [
+            417
+          ],
+          "hitlag": {
+            "haltFrames": 4.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "1plus-stacks": {
+          "durationMs": 600,
+          "frames": {
+            "fps": 60,
+            "anim": 36,
+            "hit": 25,
+            "canQueueAfter": 25,
+            "cancels": {
+              "aim": 25,
+              "skill": 25,
+              "burst": 25,
+              "dash": 25,
+              "jump": 25,
+              "swap": 25,
+              "charged": 27
+            }
+          }
+        },
+        "oni-king": {
+          "behavior": {
+            "attackSpeedAffected": true
+          },
+          "applications": [
+            {
+              "offsetMs": 417,
+              "element": "geo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "aratakiitto.normal.3",
+      "skillId": "aratakiitto.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 950,
+      "cancelAfterMs": 267,
+      "frames": {
+        "fps": 60,
+        "anim": 57,
+        "hit": 16,
+        "canQueueAfter": 16,
+        "cancels": {
+          "aim": 16,
+          "skill": 16,
+          "burst": 16,
+          "dash": 16,
+          "jump": 16,
+          "swap": 16,
+          "normal": 43
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "aratakiitto.normal.param3",
+          "offsetsMs": [
+            267
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "1plus-stacks": {
+          "durationMs": 717,
+          "frames": {
+            "fps": 60,
+            "anim": 43,
+            "hit": 16,
+            "canQueueAfter": 16,
+            "cancels": {
+              "aim": 16,
+              "skill": 16,
+              "burst": 16,
+              "dash": 16,
+              "jump": 16,
+              "swap": 16,
+              "charged": 21
+            }
+          }
+        },
+        "oni-king": {
+          "behavior": {
+            "attackSpeedAffected": true
+          },
+          "applications": [
+            {
+              "offsetMs": 267,
+              "element": "geo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "aratakiitto.normal.4",
+      "skillId": "aratakiitto.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 1383,
+      "cancelAfterMs": 800,
+      "frames": {
+        "fps": 60,
+        "anim": 83,
+        "hit": 48,
+        "canQueueAfter": 48,
+        "cancels": {
+          "aim": 48,
+          "skill": 48,
+          "burst": 48,
+          "dash": 48,
+          "jump": 48,
+          "swap": 48
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "aratakiitto.normal.param4",
+          "offsetsMs": [
+            800
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "1plus-stacks": {
+          "frames": {
+            "fps": 60,
+            "anim": 83,
+            "hit": 48,
+            "canQueueAfter": 48,
+            "cancels": {
+              "aim": 48,
+              "skill": 48,
+              "burst": 48,
+              "dash": 48,
+              "jump": 48,
+              "swap": 48,
+              "charged": 52
+            }
+          }
+        },
+        "oni-king": {
+          "behavior": {
+            "attackSpeedAffected": true
+          },
+          "applications": [
+            {
+              "offsetMs": 800,
+              "element": "geo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "aratakiitto.charged",
+      "skillId": "aratakiitto.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 1733,
+      "cancelAfterMs": 850,
+      "frames": {
+        "fps": 60,
+        "anim": 104,
+        "hit": 51,
+        "canQueueAfter": 51,
+        "cancels": {
+          "charged": 57,
+          "skill": 51,
+          "burst": 51,
+          "dash": 51,
+          "jump": 51,
+          "swap": 51
+        },
+        "hitlag": {
+          "haltFrames": 4.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "aratakiitto.normal.param6",
+          "offsetsMs": [
+            850
+          ],
+          "hitlag": {
+            "haltFrames": 4.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "variants": {
+        "kesagiri-right": {
+          "durationMs": 1283,
+          "cancelAfterMs": 400,
+          "frames": {
+            "fps": 60,
+            "anim": 77,
+            "hit": 24,
+            "canQueueAfter": 24,
+            "cancels": {
+              "charged": 29,
+              "skill": 24,
+              "burst": 24,
+              "dash": 24,
+              "jump": 24,
+              "swap": 24
+            },
+            "hitlag": {
+              "haltFrames": 3,
+              "factor": 0.01,
+              "canBeDefenseHalted": true
+            }
+          },
+          "behavior": {
+            "attackSpeedAffected": true
+          },
+          "hits": [
+            {
+              "hitId": "aratakiitto.normal.param6",
+              "offsetsMs": [
+                400
+              ],
+              "hitlag": {
+                "haltFrames": 3,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            }
+          ]
+        },
+        "kesagiri-final": {
+          "durationMs": 1817,
+          "cancelAfterMs": 1183,
+          "frames": {
+            "fps": 60,
+            "anim": 109,
+            "hit": 71,
+            "canQueueAfter": 71,
+            "cancels": {
+              "skill": 76,
+              "burst": 76,
+              "dash": 71,
+              "jump": 71,
+              "swap": 76
+            },
+            "hitlag": {
+              "haltFrames": 6,
+              "factor": 0.01,
+              "canBeDefenseHalted": true
+            }
+          },
+          "behavior": {
+            "attackSpeedAffected": true
+          },
+          "hits": [
+            {
+              "hitId": "aratakiitto.normal.param7",
+              "offsetsMs": [
+                1183
+              ],
+              "hitlag": {
+                "haltFrames": 6,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            }
+          ]
+        },
+        "saichimonji": {
+          "durationMs": 2183,
+          "cancelAfterMs": 1483,
+          "frames": {
+            "fps": 60,
+            "anim": 131,
+            "hit": 89,
+            "canQueueAfter": 89,
+            "cancels": {
+              "dash": 89,
+              "jump": 89,
+              "swap": 130
+            },
+            "hitlag": {
+              "haltFrames": 6,
+              "factor": 0.01,
+              "canBeDefenseHalted": true
+            }
+          },
+          "behavior": {
+            "attackSpeedAffected": true
+          },
+          "hits": [
+            {
+              "hitId": "aratakiitto.normal.param5",
+              "offsetsMs": [
+                1483
+              ],
+              "hitlag": {
+                "haltFrames": 6,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            }
+          ]
+        },
+        "oni-king": {
+          "applications": [
+            {
+              "offsetMs": 850,
+              "element": "geo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        },
+        "kesagiri-right-oni-king": {
+          "durationMs": 1283,
+          "cancelAfterMs": 400,
+          "frames": {
+            "fps": 60,
+            "anim": 77,
+            "hit": 24,
+            "canQueueAfter": 24,
+            "cancels": {
+              "charged": 29,
+              "skill": 24,
+              "burst": 24,
+              "dash": 24,
+              "jump": 24,
+              "swap": 24
+            },
+            "hitlag": {
+              "haltFrames": 3,
+              "factor": 0.01,
+              "canBeDefenseHalted": true
+            }
+          },
+          "behavior": {
+            "attackSpeedAffected": true
+          },
+          "hits": [
+            {
+              "hitId": "aratakiitto.normal.param6",
+              "offsetsMs": [
+                400
+              ],
+              "hitlag": {
+                "haltFrames": 3,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 400,
+              "element": "geo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        },
+        "kesagiri-final-oni-king": {
+          "durationMs": 1817,
+          "cancelAfterMs": 1183,
+          "frames": {
+            "fps": 60,
+            "anim": 109,
+            "hit": 71,
+            "canQueueAfter": 71,
+            "cancels": {
+              "skill": 76,
+              "burst": 76,
+              "dash": 71,
+              "jump": 71,
+              "swap": 76
+            },
+            "hitlag": {
+              "haltFrames": 6,
+              "factor": 0.01,
+              "canBeDefenseHalted": true
+            }
+          },
+          "behavior": {
+            "attackSpeedAffected": true
+          },
+          "hits": [
+            {
+              "hitId": "aratakiitto.normal.param7",
+              "offsetsMs": [
+                1183
+              ],
+              "hitlag": {
+                "haltFrames": 6,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 1183,
+              "element": "geo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        },
+        "saichimonji-oni-king": {
+          "durationMs": 2183,
+          "cancelAfterMs": 1483,
+          "frames": {
+            "fps": 60,
+            "anim": 131,
+            "hit": 89,
+            "canQueueAfter": 89,
+            "cancels": {
+              "dash": 89,
+              "jump": 89,
+              "swap": 130
+            },
+            "hitlag": {
+              "haltFrames": 6,
+              "factor": 0.01,
+              "canBeDefenseHalted": true
+            }
+          },
+          "behavior": {
+            "attackSpeedAffected": true
+          },
+          "hits": [
+            {
+              "hitId": "aratakiitto.normal.param5",
+              "offsetsMs": [
+                1483
+              ],
+              "hitlag": {
+                "haltFrames": 6,
+                "factor": 0.01,
+                "canBeDefenseHalted": true
+              }
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 1483,
+              "element": "geo",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "aratakiitto.plunge",
+      "skillId": "aratakiitto.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": 1450,
+      "cancelAfterMs": 1033,
+      "frames": {
+        "fps": 60,
+        "anim": 87,
+        "hit": 40,
+        "canQueueAfter": 40,
+        "cancels": {
+          "normal": 53,
+          "charged": 53,
+          "skill": 51,
+          "burst": 51,
+          "dash": 40,
+          "walk": 85,
+          "swap": 62
+        }
+      },
+      "hits": [
+        {
+          "hitId": "aratakiitto.normal.param11",
+          "offsetsMs": [
+            667
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "durationMs": 1383,
+          "cancelAfterMs": 1000,
+          "frames": {
+            "fps": 60,
+            "anim": 83,
+            "hit": 37,
+            "canQueueAfter": 37,
+            "cancels": {
+              "normal": 49,
+              "charged": 49,
+              "skill": 48,
+              "burst": 49,
+              "dash": 37,
+              "swap": 60
+            }
+          },
+          "hits": [
+            {
+              "hitId": "aratakiitto.normal.param10",
+              "offsetsMs": [
+                617
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "aratakiitto.normal.param9",
+              "offsetsMs": [
+                517
+              ]
+            },
+            {
+              "hitId": "aratakiitto.normal.param11",
+              "offsetsMs": [
+                667
+              ]
+            }
+          ]
+        },
+        "low-plunge-collision": {
+          "durationMs": 1383,
+          "cancelAfterMs": 1000,
+          "frames": {
+            "fps": 60,
+            "anim": 83,
+            "hit": 37,
+            "canQueueAfter": 37,
+            "cancels": {
+              "normal": 49,
+              "charged": 49,
+              "skill": 48,
+              "burst": 49,
+              "dash": 37,
+              "swap": 60
+            }
+          },
+          "hits": [
+            {
+              "hitId": "aratakiitto.normal.param9",
+              "offsetsMs": [
+                517
+              ]
+            },
+            {
+              "hitId": "aratakiitto.normal.param10",
+              "offsetsMs": [
+                617
+              ]
+            }
+          ]
+        },
+        "oni-king": {
+          "applications": [
+            {
+              "offsetMs": 667,
+              "element": "geo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        },
+        "low-plunge-oni-king": {
+          "durationMs": 1383,
+          "cancelAfterMs": 1000,
+          "frames": {
+            "fps": 60,
+            "anim": 83,
+            "hit": 37,
+            "canQueueAfter": 37,
+            "cancels": {
+              "normal": 49,
+              "charged": 49,
+              "skill": 48,
+              "burst": 49,
+              "dash": 37,
+              "swap": 60
+            }
+          },
+          "hits": [
+            {
+              "hitId": "aratakiitto.normal.param10",
+              "offsetsMs": [
+                617
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 617,
+              "element": "geo",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "aratakiitto.skill",
+      "skillId": "aratakiitto.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 700,
+      "cancelAfterMs": 683,
+      "frames": {
+        "fps": 60,
+        "anim": 42,
+        "hit": 18,
+        "canQueueAfter": 28,
+        "cancels": {
+          "charged": 28,
+          "skill": 28,
+          "dash": 28,
+          "jump": 28,
+          "swap": 41
+        },
+        "hitlag": {
+          "haltFrames": 1.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": false,
+          "deployable": true
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 233,
+        "snapshotOffsetMs": 233,
+        "attackSpeedAffected": false,
+        "summonSpawnOffsetMs": 300
+      },
+      "hits": [
+        {
+          "hitId": "aratakiitto.skill.param1",
+          "offsetsMs": [
+            300
+          ],
+          "snapshotOffsetMs": 233,
+          "hitlag": {
+            "haltFrames": 1.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "geo",
+          "countMin": 3,
+          "countMax": 4,
+          "distribution": [
+            {
+              "count": 3,
+              "probability": 0.5
+            },
+            {
+              "count": 4,
+              "probability": 0.5
+            }
+          ],
+          "spawnOffsetMs": 300,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 200
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 300,
+          "element": "geo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        }
+      ]
+    },
+    {
+      "id": "aratakiitto.burst",
+      "skillId": "aratakiitto.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 1517,
+      "cancelAfterMs": 1500,
+      "frames": {
+        "fps": 60,
+        "anim": 91,
+        "canQueueAfter": 84,
+        "cancels": {
+          "dash": 84,
+          "jump": 85,
+          "swap": 90
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 17,
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "aratakiitto.t2.oni-king"
+          },
+          "offsetMs": 0,
+          "durationMs": 11000,
+          "hitlagAffected": true,
+          "clearOnExitField": true
+        },
+        {
+          "buff": {
+            "id": "aratakiitto.c4.oni-retirement"
+          },
+          "offsetMs": 11000,
+          "durationMs": 10000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 4
+          }
+        }
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "aratakiitto.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "aratakiitto.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "aratakiitto.oniKingActive",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 11000
+                }
+              }
+            },
+            {
+              "key": "aratakiitto.superlativeSuperstrength",
+              "type": {
+                "kind": "quantity",
+                "unit": "count"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "quantity",
+                "unit": "count",
+                "value": 0
+              },
+              "capacity": 5,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 60000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-oni-king",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "aratakiitto.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "aratakiitto.oniKingActive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "leave-oni-king",
+              "selector": {
+                "kinds": [
+                  "action",
+                  "state-change"
+                ],
+                "actor": "any",
+                "target": "any",
+                "observation": {
+                  "key": "leftField",
+                  "test": "true"
+                }
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "aratakiitto.oniKingActive",
+                  "operation": "clear"
+                }
+              ]
+            },
+            {
+              "id": "gain-sss-n2-and-skill",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "aratakiitto.normal.2",
+                  "aratakiitto.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 3,
+              "updates": [
+                {
+                  "state": "aratakiitto.superlativeSuperstrength",
+                  "operation": "add",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "quantity",
+                      "unit": "count",
+                      "value": 1
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "gain-sss-n4",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "aratakiitto.normal.4"
+                ]
+              },
+              "phase": "after",
+              "priority": 4,
+              "updates": [
+                {
+                  "state": "aratakiitto.superlativeSuperstrength",
+                  "operation": "add",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "quantity",
+                      "unit": "count",
+                      "value": 2
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "gain-sss-c1-burst",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "aratakiitto.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 5,
+              "activation": {
+                "constellation": 1
+              },
+              "updates": [
+                {
+                  "state": "aratakiitto.superlativeSuperstrength",
+                  "operation": "add",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "quantity",
+                      "unit": "count",
+                      "value": 2
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "consume-sss-charged",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "aratakiitto.charged"
+                ]
+              },
+              "phase": "after",
+              "priority": 6,
+              "updates": [
+                {
+                  "state": "aratakiitto.superlativeSuperstrength",
+                  "operation": "consume",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "quantity",
+                      "unit": "count",
+                      "value": 1
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "aratakiitto.actions.state"
+    }
+  }
+}

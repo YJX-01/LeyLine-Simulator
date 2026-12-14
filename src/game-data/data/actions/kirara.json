@@ -1,0 +1,997 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "kirara.actions"
+  },
+  "character": {
+    "id": "kirara"
+  },
+  "actions": [
+    {
+      "id": "kirara.normal.1",
+      "skillId": "kirara.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 550,
+      "cancelAfterMs": 333,
+      "frames": {
+        "fps": 60,
+        "anim": 33,
+        "hit": 13,
+        "canQueueAfter": 13,
+        "cancels": {
+          "aim": 13,
+          "skill": 13,
+          "burst": 13,
+          "dash": 13,
+          "jump": 13,
+          "swap": 13,
+          "normal": 20,
+          "charged": 24
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "kirara.normal.param1",
+          "offsetsMs": [
+            217
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "kirara.normal.2",
+      "skillId": "kirara.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 583,
+      "cancelAfterMs": 467,
+      "frames": {
+        "fps": 60,
+        "anim": 35,
+        "hit": 18,
+        "canQueueAfter": 18,
+        "cancels": {
+          "aim": 18,
+          "skill": 18,
+          "burst": 18,
+          "dash": 18,
+          "jump": 18,
+          "swap": 18,
+          "normal": 28,
+          "charged": 28
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "kirara.normal.param2",
+          "offsetsMs": [
+            300
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "kirara.normal.3",
+      "skillId": "kirara.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 1017,
+      "cancelAfterMs": 900,
+      "frames": {
+        "fps": 60,
+        "anim": 61,
+        "hit": 39,
+        "lands": [
+          17,
+          39
+        ],
+        "canQueueAfter": 39,
+        "cancels": {
+          "aim": 39,
+          "skill": 39,
+          "burst": 39,
+          "dash": 39,
+          "jump": 39,
+          "swap": 39,
+          "normal": 54,
+          "charged": 40
+        }
+      },
+      "hits": [
+        {
+          "hitId": "kirara.normal.param3",
+          "offsetsMs": [
+            283
+          ],
+          "hitlag": {
+            "haltFrames": 0.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        },
+        {
+          "hitId": "kirara.normal.param4",
+          "offsetsMs": [
+            650
+          ],
+          "hitlag": {
+            "haltFrames": 3,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "kirara.normal.4",
+      "skillId": "kirara.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 1050,
+      "cancelAfterMs": 1000,
+      "frames": {
+        "fps": 60,
+        "anim": 63,
+        "hit": 39,
+        "canQueueAfter": 39,
+        "cancels": {
+          "aim": 39,
+          "skill": 39,
+          "burst": 39,
+          "dash": 39,
+          "jump": 39,
+          "swap": 39,
+          "normal": 60
+        },
+        "hitlag": {
+          "haltFrames": 3.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "kirara.normal.param5",
+          "offsetsMs": [
+            650
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "kirara.charged",
+      "skillId": "kirara.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 867,
+      "cancelAfterMs": 617,
+      "frames": {
+        "fps": 60,
+        "anim": 52,
+        "hit": 37,
+        "lands": [
+          20,
+          27,
+          37
+        ],
+        "canQueueAfter": 37,
+        "cancels": {
+          "normal": 43,
+          "skill": 43,
+          "burst": 43,
+          "dash": 38,
+          "jump": 38,
+          "swap": 37
+        }
+      },
+      "hits": [
+        {
+          "hitId": "kirara.normal.param6",
+          "offsetsMs": [
+            333
+          ]
+        },
+        {
+          "hitId": "kirara.normal.param7",
+          "offsetsMs": [
+            450
+          ]
+        },
+        {
+          "hitId": "kirara.normal.param8",
+          "offsetsMs": [
+            617
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "kirara.plunge",
+      "skillId": "kirara.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "kirara.normal.param12",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "kirara.normal.param11",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "kirara.normal.param10",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "kirara.normal.param12",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "kirara.skill",
+      "skillId": "kirara.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 633,
+      "cancelAfterMs": 550,
+      "frames": {
+        "fps": 60,
+        "anim": 38,
+        "hit": 14,
+        "canQueueAfter": 33,
+        "cancels": {
+          "normal": 34,
+          "skill": 34,
+          "burst": 34,
+          "dash": 35,
+          "jump": 35,
+          "swap": 33
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 200,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "kirara.skill.param1",
+          "offsetsMs": [
+            233
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "dendro",
+          "countMin": 3,
+          "countMax": 3,
+          "spawnOffsetMs": 233,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 300
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 233,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "kirara.shield-absorption"
+          },
+          "offsetMs": 233,
+          "durationMs": 12000,
+          "hitlagAffected": false
+        },
+        {
+          "buff": {
+            "id": "kirara.c6.courier-elemental"
+          },
+          "offsetMs": 0,
+          "durationMs": 15000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "kirara.skill.short-hold",
+      "skillId": "kirara.skill",
+      "kind": "skill",
+      "variant": "short-hold",
+      "durationMs": 1317,
+      "cancelAfterMs": 1200,
+      "frames": {
+        "fps": 60,
+        "anim": 79,
+        "hit": 48,
+        "canQueueAfter": 72,
+        "cancels": {
+          "normal": 72,
+          "skill": 75,
+          "burst": 74,
+          "dash": 74,
+          "jump": 74,
+          "swap": 72
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 450,
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "kirara.skill.param7",
+          "offsetsMs": [
+            283
+          ],
+          "snapshotOffsetMs": 0
+        },
+        {
+          "hitId": "kirara.skill.param9",
+          "offsetsMs": [
+            800
+          ],
+          "snapshotOffsetMs": 0,
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "dendro",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 283,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 4000
+        },
+        {
+          "element": "dendro",
+          "countMin": 3,
+          "countMax": 3,
+          "spawnOffsetMs": 800,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 300
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 283,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art-hold"
+        },
+        {
+          "offsetMs": 800,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "kirara.shield-absorption"
+          },
+          "offsetMs": 233,
+          "durationMs": 12000,
+          "hitlagAffected": false
+        },
+        {
+          "buff": {
+            "id": "kirara.a1.reinforced-packaging"
+          },
+          "offsetMs": 433,
+          "durationMs": 12000,
+          "hitlagAffected": false,
+          "activation": {
+            "ascension": 1
+          }
+        },
+        {
+          "buff": {
+            "id": "kirara.c6.courier-elemental"
+          },
+          "offsetMs": 0,
+          "durationMs": 15000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "kirara.skill.hold",
+      "skillId": "kirara.skill",
+      "kind": "skill",
+      "variant": "hold",
+      "durationMs": 11133,
+      "cancelAfterMs": 10983,
+      "frames": {
+        "fps": 60,
+        "anim": 668,
+        "hit": 636,
+        "canQueueAfter": 659,
+        "cancels": {
+          "normal": 659,
+          "skill": 662,
+          "burst": 663,
+          "dash": 662,
+          "jump": 663,
+          "swap": 663
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 10233,
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "kirara.skill.param7",
+          "offsetsMs": [
+            267,
+            767,
+            1267,
+            1767,
+            2267,
+            2767,
+            3267,
+            3767,
+            4267,
+            4767,
+            5267,
+            5767,
+            6267,
+            6767,
+            7267,
+            7767,
+            8267,
+            8767,
+            9267,
+            9767,
+            10267
+          ],
+          "snapshotOffsetMs": 0
+        },
+        {
+          "hitId": "kirara.skill.param9",
+          "offsetsMs": [
+            10600
+          ],
+          "snapshotOffsetMs": 0,
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "dendro",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 267,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 4000
+        },
+        {
+          "element": "dendro",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 4267,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 4000
+        },
+        {
+          "element": "dendro",
+          "countMin": 1,
+          "countMax": 1,
+          "spawnOffsetMs": 8267,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 4000
+        },
+        {
+          "element": "dendro",
+          "countMin": 3,
+          "countMax": 3,
+          "spawnOffsetMs": 10600,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 300
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 267,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art-hold"
+        },
+        {
+          "offsetMs": 1767,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art-hold"
+        },
+        {
+          "offsetMs": 3267,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art-hold"
+        },
+        {
+          "offsetMs": 4767,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art-hold"
+        },
+        {
+          "offsetMs": 6267,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art-hold"
+        },
+        {
+          "offsetMs": 7767,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art-hold"
+        },
+        {
+          "offsetMs": 9267,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art-hold"
+        },
+        {
+          "offsetMs": 10600,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "kirara.shield-absorption"
+          },
+          "offsetMs": 233,
+          "durationMs": 12000,
+          "hitlagAffected": false
+        },
+        {
+          "buff": {
+            "id": "kirara.a1.reinforced-packaging"
+          },
+          "offsetMs": 10233,
+          "durationMs": 12000,
+          "hitlagAffected": false,
+          "activation": {
+            "ascension": 1
+          }
+        },
+        {
+          "buff": {
+            "id": "kirara.c6.courier-elemental"
+          },
+          "offsetMs": 0,
+          "durationMs": 15000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "kirara.burst",
+      "skillId": "kirara.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 967,
+      "cancelAfterMs": 867,
+      "frames": {
+        "fps": 60,
+        "anim": 58,
+        "hit": 38,
+        "canQueueAfter": 52,
+        "cancels": {
+          "normal": 57,
+          "skill": 57,
+          "dash": 52,
+          "jump": 52,
+          "swap": 57
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 117,
+        "snapshotOffsetMs": 567,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "kirara.burst.param1",
+          "offsetsMs": [
+            633
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 633,
+          "element": "dendro",
+          "units": 2,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        },
+        {
+          "offsetMs": 3000,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 3300,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 13333,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 13633,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 13933,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 14233,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        }
+      ],
+      "summonCadence": {
+        "id": "kirara.cat-grass-cardamoms",
+        "spawnOffsetMs": 633,
+        "firstTickOffsetMs": 2367,
+        "intervalsMs": [
+          300,
+          10033,
+          300,
+          300,
+          300
+        ],
+        "durationMs": 13601,
+        "tickCap": 6,
+        "hitId": "kirara.burst.param2",
+        "snapshotOffsetMs": 567,
+        "replayPolicy": "coexist",
+        "deployable": true
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "kirara.c6.courier-elemental"
+          },
+          "offsetMs": 0,
+          "durationMs": 15000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "kirara.c4.cardamom",
+      "skillId": "kirara.burst",
+      "kind": "other",
+      "variant": "c4-cardamom",
+      "activation": {
+        "constellation": 4
+      },
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "kirara.c4.cardamom",
+          "offsetsMs": [
+            null
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": null,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": null,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        }
+      ]
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "kirara.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "kirara.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "kirara.safeTransportShield",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 12000
+                }
+              }
+            },
+            {
+              "key": "kirara.urgentNekoParcel",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 10000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-safeTransportShield",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "kirara.skill",
+                  "kirara.skill.short-hold",
+                  "kirara.skill.hold"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "kirara.safeTransportShield",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-urgentNekoParcel",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "kirara.skill.hold"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "kirara.urgentNekoParcel",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "leave-urgentNekoParcel",
+              "selector": {
+                "kinds": [
+                  "action",
+                  "state-change"
+                ],
+                "actor": "any",
+                "target": "any",
+                "observation": {
+                  "key": "leftField",
+                  "test": "true"
+                }
+              },
+              "phase": "after",
+              "priority": 3,
+              "updates": [
+                {
+                  "state": "kirara.urgentNekoParcel",
+                  "operation": "clear"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "kirara.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "kirara.plunge.timing",
+      "area": "timing"
+    },
+    {
+      "id": "kirara.c4.cardamom.timing",
+      "area": "timing"
+    }
+  ]
+}

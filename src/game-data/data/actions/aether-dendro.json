@@ -1,0 +1,1359 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "aether-dendro.actions"
+  },
+  "character": {
+    "id": "aether-dendro"
+  },
+  "actions": [
+    {
+      "id": "aether-dendro.normal.1",
+      "skillId": "aether-dendro.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 467,
+      "cancelAfterMs": 283,
+      "frames": {
+        "fps": 60,
+        "anim": 28,
+        "hit": 13,
+        "canQueueAfter": 13,
+        "cancels": {
+          "aim": 13,
+          "skill": 13,
+          "burst": 13,
+          "dash": 13,
+          "jump": 13,
+          "swap": 13,
+          "normal": 17
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "aether-dendro.normal.param1",
+          "offsetsMs": [
+            217
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "aether-dendro.normal.2",
+      "skillId": "aether-dendro.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 467,
+      "cancelAfterMs": 433,
+      "frames": {
+        "fps": 60,
+        "anim": 28,
+        "hit": 13,
+        "canQueueAfter": 13,
+        "cancels": {
+          "aim": 13,
+          "skill": 13,
+          "burst": 13,
+          "dash": 13,
+          "jump": 13,
+          "swap": 13,
+          "normal": 26
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "aether-dendro.normal.param2",
+          "offsetsMs": [
+            217
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "aether-dendro.normal.3",
+      "skillId": "aether-dendro.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 600,
+      "cancelAfterMs": 533,
+      "frames": {
+        "fps": 60,
+        "anim": 36,
+        "hit": 16,
+        "canQueueAfter": 16,
+        "cancels": {
+          "aim": 16,
+          "skill": 16,
+          "burst": 16,
+          "dash": 16,
+          "jump": 16,
+          "swap": 16,
+          "normal": 32
+        },
+        "hitlag": {
+          "haltFrames": 3.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "aether-dendro.normal.param3",
+          "offsetsMs": [
+            267
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "aether-dendro.normal.4",
+      "skillId": "aether-dendro.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 750,
+      "cancelAfterMs": 650,
+      "frames": {
+        "fps": 60,
+        "anim": 45,
+        "hit": 30,
+        "canQueueAfter": 30,
+        "cancels": {
+          "aim": 30,
+          "skill": 30,
+          "burst": 30,
+          "dash": 30,
+          "jump": 30,
+          "swap": 30,
+          "normal": 39
+        },
+        "hitlag": {
+          "haltFrames": 5.4,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "aether-dendro.normal.param4",
+          "offsetsMs": [
+            500
+          ],
+          "hitlag": {
+            "haltFrames": 5.4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "aether-dendro.normal.5",
+      "skillId": "aether-dendro.normal",
+      "kind": "normal",
+      "variant": "a5",
+      "durationMs": 1150,
+      "cancelAfterMs": 417,
+      "frames": {
+        "fps": 60,
+        "anim": 69,
+        "hit": 25,
+        "canQueueAfter": 25,
+        "cancels": {
+          "aim": 25,
+          "skill": 25,
+          "burst": 25,
+          "dash": 25,
+          "jump": 25,
+          "swap": 25
+        },
+        "hitlag": {
+          "haltFrames": 7.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "aether-dendro.normal.param5",
+          "offsetsMs": [
+            417
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "aether-dendro.charged",
+      "skillId": "aether-dendro.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 917,
+      "cancelAfterMs": 333,
+      "frames": {
+        "fps": 60,
+        "anim": 55,
+        "hit": 20,
+        "lands": [
+          9,
+          20
+        ],
+        "canQueueAfter": 20,
+        "cancels": {
+          "skill": 37,
+          "burst": 36,
+          "dash": 20,
+          "jump": 20,
+          "swap": 44
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "aether-dendro.normal.param6",
+          "offsetsMs": [
+            150
+          ]
+        },
+        {
+          "hitId": "aether-dendro.normal.param7",
+          "offsetsMs": [
+            333
+          ]
+        }
+      ],
+      "variants": {
+        "overgrowth": {
+          "hits": [
+            {
+              "hitId": "aether-dendro.normal.overgrowth-1",
+              "offsetsMs": [
+                150
+              ]
+            },
+            {
+              "hitId": "aether-dendro.normal.overgrowth-2",
+              "offsetsMs": [
+                333
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 150,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            },
+            {
+              "offsetMs": 333,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            },
+            {
+              "offsetMs": 4333,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            },
+            {
+              "offsetMs": 8333,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ],
+          "summonCadence": {
+            "id": "aether-dendro.overgrowth-cores",
+            "spawnOffsetMs": 333,
+            "firstTickOffsetMs": 4000,
+            "intervalMs": 4000,
+            "durationMs": 8001,
+            "tickCap": 2,
+            "hitId": "aether-dendro.normal.overgrowth-core",
+            "replayPolicy": "coexist",
+            "deployable": true,
+            "hitlagAffected": false
+          }
+        }
+      }
+    },
+    {
+      "id": "aether-dendro.plunge",
+      "skillId": "aether-dendro.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "aether-dendro.normal.param11",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "aether-dendro.normal.param10",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "aether-dendro.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "aether-dendro.normal.param11",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "aether-dendro.skill",
+      "skillId": "aether-dendro.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 617,
+      "cancelAfterMs": 483,
+      "frames": {
+        "fps": 60,
+        "anim": 37,
+        "hit": 28,
+        "canQueueAfter": 29,
+        "cancels": {
+          "dash": 29,
+          "jump": 29,
+          "swap": 36
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 417,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "aether-dendro.skill.param1",
+          "offsetsMs": [
+            467
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "dendro",
+          "countMin": 2,
+          "countMax": 3,
+          "distribution": [
+            {
+              "count": 2,
+              "probability": 0.5
+            },
+            {
+              "count": 3,
+              "probability": 0.5
+            }
+          ],
+          "spawnOffsetMs": 467,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 300
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 467,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ]
+    },
+    {
+      "id": "aether-dendro.burst",
+      "skillId": "aether-dendro.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 967,
+      "cancelAfterMs": 950,
+      "frames": {
+        "fps": 60,
+        "anim": 58,
+        "hit": 91,
+        "canQueueAfter": 57,
+        "cancels": {
+          "swap": 57
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 33,
+        "snapshotOffsetMs": 900,
+        "attackSpeedAffected": false
+      },
+      "hits": [],
+      "applications": [
+        {
+          "offsetMs": 1517,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 3017,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 4517,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 6017,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 7517,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 9017,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 10517,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 12017,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        }
+      ],
+      "summonCadence": {
+        "id": "aether-dendro.lea-lotus-lamp",
+        "spawnOffsetMs": 900,
+        "firstTickOffsetMs": 617,
+        "intervalMs": 1500,
+        "durationMs": 12000,
+        "tickCap": 8,
+        "hitId": "aether-dendro.burst.param1",
+        "snapshotOffsetMs": 900,
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "aether-dendro.a0.lotus-light"
+          },
+          "offsetMs": 900,
+          "durationMs": 12000,
+          "hitlagAffected": false,
+          "clearOnExitField": true,
+          "activation": {
+            "ascension": 1
+          }
+        },
+        {
+          "buff": {
+            "id": "aether-dendro.c6.withering-aggregation-dendro"
+          },
+          "offsetMs": 900,
+          "durationMs": 12000,
+          "hitlagAffected": false,
+          "clearOnExitField": true,
+          "activation": {
+            "constellation": 6
+          }
+        }
+      ],
+      "variants": {
+        "c2": {
+          "applications": [
+            {
+              "offsetMs": 1517,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 3017,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 4517,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 6017,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 7517,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 9017,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 10517,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 12017,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 13517,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 15017,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            }
+          ],
+          "summonCadence": {
+            "id": "aether-dendro.lea-lotus-lamp",
+            "spawnOffsetMs": 900,
+            "firstTickOffsetMs": 617,
+            "intervalMs": 1500,
+            "durationMs": 15000,
+            "tickCap": 10,
+            "hitId": "aether-dendro.burst.param1",
+            "snapshotOffsetMs": 900,
+            "replayPolicy": "replace",
+            "deployable": true,
+            "hitlagAffected": false
+          },
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "aether-dendro.a0.lotus-light"
+              },
+              "offsetMs": 900,
+              "durationMs": 15000,
+              "hitlagAffected": false,
+              "clearOnExitField": true,
+              "activation": {
+                "ascension": 1
+              }
+            },
+            {
+              "buff": {
+                "id": "aether-dendro.c6.withering-aggregation-dendro"
+              },
+              "offsetMs": 900,
+              "durationMs": 15000,
+              "hitlagAffected": false,
+              "clearOnExitField": true,
+              "activation": {
+                "constellation": 6
+              }
+            }
+          ]
+        },
+        "hydro": {
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "aether-dendro.a0.lotus-light"
+              },
+              "offsetMs": 900,
+              "durationMs": 12000,
+              "hitlagAffected": false,
+              "clearOnExitField": true,
+              "activation": {
+                "ascension": 1
+              }
+            },
+            {
+              "buff": {
+                "id": "aether-dendro.c6.withering-aggregation-dendro"
+              },
+              "offsetMs": 900,
+              "durationMs": 12000,
+              "hitlagAffected": false,
+              "clearOnExitField": true,
+              "activation": {
+                "constellation": 6
+              }
+            },
+            {
+              "buff": {
+                "id": "aether-dendro.c6.withering-aggregation-hydro"
+              },
+              "offsetMs": 900,
+              "durationMs": 12000,
+              "hitlagAffected": false,
+              "clearOnExitField": true,
+              "activation": {
+                "constellation": 6
+              }
+            }
+          ]
+        },
+        "c2-hydro": {
+          "applications": [
+            {
+              "offsetMs": 1517,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 3017,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 4517,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 6017,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 7517,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 9017,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 10517,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 12017,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 13517,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 15017,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            }
+          ],
+          "summonCadence": {
+            "id": "aether-dendro.lea-lotus-lamp",
+            "spawnOffsetMs": 900,
+            "firstTickOffsetMs": 617,
+            "intervalMs": 1500,
+            "durationMs": 15000,
+            "tickCap": 10,
+            "hitId": "aether-dendro.burst.param1",
+            "snapshotOffsetMs": 900,
+            "replayPolicy": "replace",
+            "deployable": true,
+            "hitlagAffected": false
+          },
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "aether-dendro.a0.lotus-light"
+              },
+              "offsetMs": 900,
+              "durationMs": 15000,
+              "hitlagAffected": false,
+              "clearOnExitField": true,
+              "activation": {
+                "ascension": 1
+              }
+            },
+            {
+              "buff": {
+                "id": "aether-dendro.c6.withering-aggregation-dendro"
+              },
+              "offsetMs": 900,
+              "durationMs": 15000,
+              "hitlagAffected": false,
+              "clearOnExitField": true,
+              "activation": {
+                "constellation": 6
+              }
+            },
+            {
+              "buff": {
+                "id": "aether-dendro.c6.withering-aggregation-hydro"
+              },
+              "offsetMs": 900,
+              "durationMs": 15000,
+              "hitlagAffected": false,
+              "clearOnExitField": true,
+              "activation": {
+                "constellation": 6
+              }
+            }
+          ]
+        },
+        "electro": {
+          "applications": [
+            {
+              "offsetMs": 1517,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 2417,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 3317,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 4217,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 5117,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 6017,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 6917,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 7817,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 8717,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 9617,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 10517,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 11417,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 12317,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            }
+          ],
+          "summonCadence": {
+            "id": "aether-dendro.lea-lotus-lamp",
+            "spawnOffsetMs": 900,
+            "firstTickOffsetMs": 617,
+            "intervalMs": 900,
+            "durationMs": 12000,
+            "tickCap": 13,
+            "hitId": "aether-dendro.burst.param1",
+            "snapshotOffsetMs": 900,
+            "replayPolicy": "replace",
+            "deployable": true,
+            "hitlagAffected": false
+          },
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "aether-dendro.a0.lotus-light"
+              },
+              "offsetMs": 900,
+              "durationMs": 12000,
+              "hitlagAffected": false,
+              "clearOnExitField": true,
+              "activation": {
+                "ascension": 1
+              }
+            },
+            {
+              "buff": {
+                "id": "aether-dendro.c6.withering-aggregation-dendro"
+              },
+              "offsetMs": 900,
+              "durationMs": 12000,
+              "hitlagAffected": false,
+              "clearOnExitField": true,
+              "activation": {
+                "constellation": 6
+              }
+            },
+            {
+              "buff": {
+                "id": "aether-dendro.c6.withering-aggregation-electro"
+              },
+              "offsetMs": 900,
+              "durationMs": 12000,
+              "hitlagAffected": false,
+              "clearOnExitField": true,
+              "activation": {
+                "constellation": 6
+              }
+            }
+          ]
+        },
+        "c2-electro": {
+          "applications": [
+            {
+              "offsetMs": 1517,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 2417,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 3317,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 4217,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 5117,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 6017,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 6917,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 7817,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 8717,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 9617,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 10517,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 11417,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 12317,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 13217,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 14117,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            },
+            {
+              "offsetMs": 15017,
+              "element": "dendro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "elemental-burst"
+            }
+          ],
+          "summonCadence": {
+            "id": "aether-dendro.lea-lotus-lamp",
+            "spawnOffsetMs": 900,
+            "firstTickOffsetMs": 617,
+            "intervalMs": 900,
+            "durationMs": 15000,
+            "tickCap": 16,
+            "hitId": "aether-dendro.burst.param1",
+            "snapshotOffsetMs": 900,
+            "replayPolicy": "replace",
+            "deployable": true,
+            "hitlagAffected": false
+          },
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "aether-dendro.a0.lotus-light"
+              },
+              "offsetMs": 900,
+              "durationMs": 15000,
+              "hitlagAffected": false,
+              "clearOnExitField": true,
+              "activation": {
+                "ascension": 1
+              }
+            },
+            {
+              "buff": {
+                "id": "aether-dendro.c6.withering-aggregation-dendro"
+              },
+              "offsetMs": 900,
+              "durationMs": 15000,
+              "hitlagAffected": false,
+              "clearOnExitField": true,
+              "activation": {
+                "constellation": 6
+              }
+            },
+            {
+              "buff": {
+                "id": "aether-dendro.c6.withering-aggregation-electro"
+              },
+              "offsetMs": 900,
+              "durationMs": 15000,
+              "hitlagAffected": false,
+              "clearOnExitField": true,
+              "activation": {
+                "constellation": 6
+              }
+            }
+          ]
+        },
+        "pyro": {
+          "applications": [
+            {
+              "offsetMs": 1900,
+              "element": "dendro",
+              "units": 2,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ],
+          "summonCadence": {
+            "id": "aether-dendro.lea-lotus-explosion",
+            "spawnOffsetMs": 900,
+            "firstTickOffsetMs": 1000,
+            "durationMs": 1001,
+            "tickCap": 1,
+            "hitId": "aether-dendro.burst.param2",
+            "snapshotOffsetMs": 900,
+            "replayPolicy": "replace",
+            "deployable": true,
+            "hitlagAffected": false
+          },
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "aether-dendro.a0.lotus-light"
+              },
+              "offsetMs": 900,
+              "durationMs": 1000,
+              "hitlagAffected": false,
+              "clearOnExitField": true,
+              "activation": {
+                "ascension": 1
+              }
+            },
+            {
+              "buff": {
+                "id": "aether-dendro.c6.withering-aggregation-dendro"
+              },
+              "offsetMs": 900,
+              "durationMs": 1000,
+              "hitlagAffected": false,
+              "clearOnExitField": true,
+              "activation": {
+                "constellation": 6
+              }
+            },
+            {
+              "buff": {
+                "id": "aether-dendro.c6.withering-aggregation-pyro"
+              },
+              "offsetMs": 900,
+              "durationMs": 1000,
+              "hitlagAffected": false,
+              "clearOnExitField": true,
+              "activation": {
+                "constellation": 6
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "aether-dendro.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "aether-dendro.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "aether-dendro.leaLotusLamp",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 12000
+                }
+              }
+            },
+            {
+              "key": "aether-dendro.lotusLightStacks",
+              "type": {
+                "kind": "quantity",
+                "unit": "count"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "quantity",
+                "unit": "count",
+                "value": 0
+              },
+              "capacity": 10,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 12000
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-lea-lotus-lamp",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "aether-dendro.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "aether-dendro.leaLotusLamp",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "state": "aether-dendro.lotusLightStacks",
+                  "operation": "clear"
+                }
+              ]
+            },
+            {
+              "id": "clear-lea-lotus-on-pyro-explosion",
+              "selector": {
+                "kinds": [
+                  "hit"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "hitIds": [
+                  "aether-dendro.burst.param2"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "aether-dendro.leaLotusLamp",
+                  "operation": "clear"
+                },
+                {
+                  "state": "aether-dendro.lotusLightStacks",
+                  "operation": "clear"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "aether-dendro.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "aether-dendro.plunge.timing",
+      "area": "timing"
+    },
+    {
+      "id": "aether-dendro.burst.transfiguration-trigger-timing",
+      "area": "timing"
+    }
+  ]
+}

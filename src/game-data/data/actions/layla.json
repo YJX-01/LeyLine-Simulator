@@ -1,0 +1,510 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "layla.actions"
+  },
+  "character": {
+    "id": "layla"
+  },
+  "actions": [
+    {
+      "id": "layla.normal.1",
+      "skillId": "layla.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 550,
+      "cancelAfterMs": 317,
+      "frames": {
+        "fps": 60,
+        "anim": 33,
+        "hit": 13,
+        "canQueueAfter": 13,
+        "cancels": {
+          "aim": 13,
+          "skill": 13,
+          "burst": 13,
+          "dash": 13,
+          "jump": 13,
+          "swap": 13,
+          "normal": 19,
+          "charged": 31
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "layla.normal.param1",
+          "offsetsMs": [
+            217
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "layla.normal.2",
+      "skillId": "layla.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 833,
+      "cancelAfterMs": 600,
+      "frames": {
+        "fps": 60,
+        "anim": 50,
+        "hit": 12,
+        "canQueueAfter": 12,
+        "cancels": {
+          "aim": 12,
+          "skill": 12,
+          "burst": 12,
+          "dash": 12,
+          "jump": 12,
+          "swap": 12,
+          "normal": 36,
+          "charged": 37
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "layla.normal.param2",
+          "offsetsMs": [
+            200
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "layla.normal.3",
+      "skillId": "layla.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 1233,
+      "cancelAfterMs": 1083,
+      "frames": {
+        "fps": 60,
+        "anim": 74,
+        "hit": 31,
+        "canQueueAfter": 31,
+        "cancels": {
+          "aim": 31,
+          "skill": 31,
+          "burst": 31,
+          "dash": 31,
+          "jump": 31,
+          "swap": 31,
+          "normal": 65
+        },
+        "hitlag": {
+          "haltFrames": 3.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "layla.normal.param3",
+          "offsetsMs": [
+            517
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "layla.charged",
+      "skillId": "layla.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 817,
+      "cancelAfterMs": 450,
+      "frames": {
+        "fps": 60,
+        "anim": 49,
+        "hit": 27,
+        "lands": [
+          16,
+          27
+        ],
+        "canQueueAfter": 27,
+        "cancels": {
+          "skill": 34,
+          "burst": 34,
+          "dash": 27,
+          "jump": 27,
+          "swap": 29
+        }
+      },
+      "hits": [
+        {
+          "hitId": "layla.normal.param4",
+          "offsetsMs": [
+            267
+          ]
+        },
+        {
+          "hitId": "layla.normal.param5",
+          "offsetsMs": [
+            450
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "layla.plunge",
+      "skillId": "layla.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "layla.normal.param9",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "hits": [
+            {
+              "hitId": "layla.normal.param8",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "hits": [
+            {
+              "hitId": "layla.normal.param7",
+              "offsetsMs": [
+                null
+              ]
+            },
+            {
+              "hitId": "layla.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "layla.skill",
+      "skillId": "layla.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 717,
+      "cancelAfterMs": 683,
+      "frames": {
+        "fps": 60,
+        "anim": 43,
+        "hit": 32,
+        "canQueueAfter": 41,
+        "cancels": {
+          "normal": 41,
+          "skill": 42,
+          "walk": 42,
+          "swap": 41
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 317,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "layla.skill.param1",
+          "offsetsMs": [
+            533
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "cryo",
+          "countMin": 1,
+          "countMax": 2,
+          "distribution": [
+            {
+              "count": 1,
+              "probability": 0.67
+            },
+            {
+              "count": 2,
+              "probability": 0.33
+            }
+          ],
+          "spawnOffsetMs": 7500,
+          "travelMs": 1667,
+          "sourceKind": "tick",
+          "icdMs": 3500,
+          "summonId": "layla.shooting-stars"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 533,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "layla.shooting-stars",
+        "spawnOffsetMs": 317,
+        "firstTickOffsetMs": 7183,
+        "intervalsMs": [
+          417,
+          400,
+          417,
+          6717
+        ],
+        "durationMs": 12000,
+        "tickCap": 4,
+        "hitId": "layla.skill.param2",
+        "replayPolicy": "replace",
+        "deployable": true
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "layla.shield-absorption"
+          },
+          "offsetMs": 317,
+          "durationMs": 12000,
+          "hitlagAffected": false
+        },
+        {
+          "buff": {
+            "id": "layla.c4.dawn-star"
+          },
+          "offsetMs": 6917,
+          "durationMs": 3000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "layla.burst",
+      "skillId": "layla.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 1317,
+      "cancelAfterMs": 1083,
+      "frames": {
+        "fps": 60,
+        "anim": 79,
+        "canQueueAfter": 65,
+        "cancels": {
+          "normal": 65,
+          "skill": 66,
+          "dash": 67,
+          "jump": 66,
+          "swap": 65
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 100,
+        "attackSpeedAffected": false
+      },
+      "hits": [],
+      "summonCadence": {
+        "id": "layla.starlight-slugs",
+        "spawnOffsetMs": 600,
+        "firstTickOffsetMs": 1300,
+        "intervalMs": 1500,
+        "durationMs": 12000,
+        "tickCap": 8,
+        "hitId": "layla.burst.param1",
+        "snapshotOffsetMs": 933,
+        "replayPolicy": "replace",
+        "deployable": true
+      }
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "layla.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "layla.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "layla.curtainOfSlumber",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 12000
+                }
+              }
+            },
+            {
+              "key": "layla.dreamShaker",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 12600
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-curtainOfSlumber",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "layla.skill"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "layla.curtainOfSlumber",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-dreamShaker",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "layla.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "updates": [
+                {
+                  "state": "layla.dreamShaker",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "layla.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "layla.plunge.timing",
+      "area": "timing"
+    }
+  ]
+}

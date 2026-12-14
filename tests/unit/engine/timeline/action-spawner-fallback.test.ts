@@ -21,7 +21,6 @@ import {
   getArtifactMain,
   getBuildSources,
   getCharacter,
-  getCharacterActions,
   getWeapon,
   loadCatalog,
 } from '@leyline/game-data';
@@ -176,7 +175,7 @@ describe('Deterministic primary-hit fallback & candidate hit listing', () => {
     }
   });
 
-  it('scans all 124 characters without actions/*.json and verifies non-empty valid hits for every damage-dealing A/C/P/E/Q', async () => {
+  it('scans all 154 characters and verifies resolveFallbackHits returns non-empty valid hits for every damage-dealing A/C/P/E/Q', async () => {
     const probes: { kind: ActionKind; variant: string; talentCategory: 'normal' | 'skill' | 'burst' }[] = [
       { kind: 'normal', variant: 'a1', talentCategory: 'normal' },
       { kind: 'charged', variant: 'charged', talentCategory: 'normal' },
@@ -190,17 +189,14 @@ describe('Deterministic primary-hit fallback & candidate hit listing', () => {
       { kind: 'burst', variant: 'special-burst', talentCategory: 'burst' },
     ];
 
-    let withoutActionsCount = 0;
+    let scannedCount = 0;
     let verifiedDamageProbes = 0;
     let verifiedNoDamageProbes = 0;
     const failures: string[] = [];
 
     for (const entry of catalog.characters) {
       const character = await loadCharacterCached(entry.id);
-      const actions = await getCharacterActions(character);
-      if (actions) continue;
-
-      withoutActionsCount++;
+      scannedCount++;
       const build = await buildFor(entry.id, 0);
       const actor = actorFromBuild(build);
 
@@ -233,8 +229,8 @@ describe('Deterministic primary-hit fallback & candidate hit listing', () => {
       }
     }
 
-    expect(withoutActionsCount).toBe(124);
-    expect(verifiedDamageProbes).toBeGreaterThan(1200);
+    expect(scannedCount).toBe(154);
+    expect(verifiedDamageProbes).toBeGreaterThan(1400);
     expect(verifiedNoDamageProbes).toBeGreaterThan(0);
     expect(failures).toEqual([]);
   }, 30000);

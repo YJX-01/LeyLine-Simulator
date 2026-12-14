@@ -1,0 +1,1230 @@
+{
+  "kind": "character-actions",
+  "identity": {
+    "id": "aether-hydro.actions"
+  },
+  "character": {
+    "id": "aether-hydro"
+  },
+  "actions": [
+    {
+      "id": "aether-hydro.normal.1",
+      "skillId": "aether-hydro.normal",
+      "kind": "normal",
+      "variant": "a1",
+      "durationMs": 467,
+      "cancelAfterMs": 217,
+      "frames": {
+        "fps": 60,
+        "anim": 28,
+        "hit": 13,
+        "canQueueAfter": 13,
+        "cancels": {
+          "aim": 13,
+          "skill": 13,
+          "burst": 13,
+          "dash": 13,
+          "jump": 13,
+          "swap": 13,
+          "normal": 17
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "aether-hydro.normal.param1",
+          "offsetsMs": [
+            217
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "aether-hydro.normal.2",
+      "skillId": "aether-hydro.normal",
+      "kind": "normal",
+      "variant": "a2",
+      "durationMs": 467,
+      "cancelAfterMs": 217,
+      "frames": {
+        "fps": 60,
+        "anim": 28,
+        "hit": 13,
+        "canQueueAfter": 13,
+        "cancels": {
+          "aim": 13,
+          "skill": 13,
+          "burst": 13,
+          "dash": 13,
+          "jump": 13,
+          "swap": 13,
+          "normal": 26
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "aether-hydro.normal.param2",
+          "offsetsMs": [
+            217
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "aether-hydro.normal.3",
+      "skillId": "aether-hydro.normal",
+      "kind": "normal",
+      "variant": "a3",
+      "durationMs": 600,
+      "cancelAfterMs": 267,
+      "frames": {
+        "fps": 60,
+        "anim": 36,
+        "hit": 16,
+        "canQueueAfter": 16,
+        "cancels": {
+          "aim": 16,
+          "skill": 16,
+          "burst": 16,
+          "dash": 16,
+          "jump": 16,
+          "swap": 16,
+          "normal": 32
+        },
+        "hitlag": {
+          "haltFrames": 3.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "aether-hydro.normal.param3",
+          "offsetsMs": [
+            267
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "aether-hydro.normal.4",
+      "skillId": "aether-hydro.normal",
+      "kind": "normal",
+      "variant": "a4",
+      "durationMs": 750,
+      "cancelAfterMs": 500,
+      "frames": {
+        "fps": 60,
+        "anim": 45,
+        "hit": 30,
+        "canQueueAfter": 30,
+        "cancels": {
+          "aim": 30,
+          "skill": 30,
+          "burst": 30,
+          "dash": 30,
+          "jump": 30,
+          "swap": 30,
+          "normal": 39
+        },
+        "hitlag": {
+          "haltFrames": 5.4,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "aether-hydro.normal.param4",
+          "offsetsMs": [
+            500
+          ],
+          "hitlag": {
+            "haltFrames": 5.4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "aether-hydro.normal.5",
+      "skillId": "aether-hydro.normal",
+      "kind": "normal",
+      "variant": "a5",
+      "durationMs": 1150,
+      "cancelAfterMs": 417,
+      "frames": {
+        "fps": 60,
+        "anim": 69,
+        "hit": 25,
+        "canQueueAfter": 25,
+        "cancels": {
+          "aim": 25,
+          "skill": 25,
+          "burst": 25,
+          "dash": 25,
+          "jump": 25,
+          "swap": 25
+        },
+        "hitlag": {
+          "haltFrames": 7.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "aether-hydro.normal.param5",
+          "offsetsMs": [
+            417
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "aether-hydro.charged",
+      "skillId": "aether-hydro.normal",
+      "kind": "charged",
+      "variant": "charged",
+      "durationMs": 917,
+      "cancelAfterMs": 333,
+      "frames": {
+        "fps": 60,
+        "anim": 55,
+        "hit": 20,
+        "lands": [
+          9,
+          20
+        ],
+        "canQueueAfter": 20,
+        "cancels": {
+          "skill": 37,
+          "burst": 36,
+          "dash": 20,
+          "jump": 20,
+          "swap": 44
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "aether-hydro.normal.param6",
+          "offsetsMs": [
+            150
+          ]
+        },
+        {
+          "hitId": "aether-hydro.normal.param7",
+          "offsetsMs": [
+            333
+          ]
+        }
+      ],
+      "variants": {
+        "deluge": {
+          "hits": [
+            {
+              "hitId": "aether-hydro.normal.deluge-1",
+              "offsetsMs": [
+                150
+              ]
+            },
+            {
+              "hitId": "aether-hydro.normal.deluge-2",
+              "offsetsMs": [
+                333
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 150,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            },
+            {
+              "offsetMs": 333,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        },
+        "deluge-suffused": {
+          "hits": [
+            {
+              "hitId": "aether-hydro.normal.deluge-1-suffused",
+              "offsetsMs": [
+                150
+              ]
+            },
+            {
+              "hitId": "aether-hydro.normal.deluge-2-suffused",
+              "offsetsMs": [
+                333
+              ]
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 150,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            },
+            {
+              "offsetMs": 333,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": "default",
+              "icdTag": "normal-attack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "aether-hydro.plunge",
+      "skillId": "aether-hydro.normal",
+      "kind": "plunge",
+      "variant": "plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "hits": [
+        {
+          "hitId": "aether-hydro.normal.param11",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "variants": {
+        "low-plunge": {
+          "durationMs": null,
+          "cancelAfterMs": null,
+          "hits": [
+            {
+              "hitId": "aether-hydro.normal.param10",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        },
+        "collision": {
+          "durationMs": null,
+          "cancelAfterMs": null,
+          "hits": [
+            {
+              "hitId": "aether-hydro.normal.param9",
+              "offsetsMs": [
+                null
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "aether-hydro.dash",
+      "skillId": null,
+      "kind": "dash",
+      "variant": "dash",
+      "durationMs": 350,
+      "cancelAfterMs": 33,
+      "frames": {
+        "fps": 60,
+        "anim": 21,
+        "canQueueAfter": 2,
+        "cancels": {
+          "jump": 2
+        }
+      },
+      "hits": []
+    },
+    {
+      "id": "aether-hydro.skill",
+      "skillId": "aether-hydro.skill",
+      "kind": "skill",
+      "variant": "tap",
+      "durationMs": 750,
+      "cancelAfterMs": 667,
+      "frames": {
+        "fps": 60,
+        "anim": 45,
+        "hit": 25,
+        "canQueueAfter": 40,
+        "cancels": {
+          "normal": 44,
+          "burst": 44,
+          "dash": 40,
+          "jump": 41,
+          "walk": 44,
+          "swap": 43
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 400,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "aether-hydro.skill.param2",
+          "offsetsMs": [
+            417
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "hydro",
+          "countMin": 3,
+          "countMax": 4,
+          "distribution": [
+            {
+              "count": 3,
+              "probability": 0.67
+            },
+            {
+              "count": 4,
+              "probability": 0.33
+            }
+          ],
+          "spawnOffsetMs": 417,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 300
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 417,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "aether-hydro.spiritbreath-thorn",
+        "spawnOffsetMs": 417,
+        "firstTickOffsetMs": 750,
+        "durationMs": 751,
+        "tickCap": 1,
+        "hitId": "aether-hydro.skill.param3",
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "aether-hydro.c4.torrent-surge-shield"
+          },
+          "offsetMs": 0,
+          "durationMs": 750,
+          "hitlagAffected": false,
+          "clearOnExitField": true,
+          "activation": {
+            "constellation": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "aether-hydro.skill.hold",
+      "skillId": "aether-hydro.skill",
+      "kind": "skill",
+      "variant": "hold",
+      "durationMs": 6750,
+      "cancelAfterMs": 6483,
+      "frames": {
+        "fps": 60,
+        "anim": 405,
+        "hit": 372,
+        "canQueueAfter": 389,
+        "cancels": {
+          "normal": 396,
+          "skill": 396,
+          "burst": 396,
+          "dash": 389,
+          "jump": 389,
+          "walk": 396,
+          "swap": 405
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 6183,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "aether-hydro.skill.param1",
+          "offsetsMs": [
+            1017,
+            1267,
+            1517,
+            1767,
+            2017,
+            2267,
+            2517,
+            2767,
+            3017,
+            3267,
+            3517,
+            3767,
+            4017,
+            4267,
+            4517,
+            4767,
+            5017,
+            5267,
+            5517,
+            5767,
+            6017,
+            6267
+          ]
+        },
+        {
+          "hitId": "aether-hydro.skill.param2",
+          "offsetsMs": [
+            6200
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "hydro",
+          "countMin": 3,
+          "countMax": 4,
+          "distribution": [
+            {
+              "count": 3,
+              "probability": 0.67
+            },
+            {
+              "count": 4,
+              "probability": 0.33
+            }
+          ],
+          "spawnOffsetMs": 6200,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 300
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1017,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "traveler-dewdrop",
+          "icdTag": "traveler-dewdrop"
+        },
+        {
+          "offsetMs": 1267,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "traveler-dewdrop",
+          "icdTag": "traveler-dewdrop"
+        },
+        {
+          "offsetMs": 1517,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "traveler-dewdrop",
+          "icdTag": "traveler-dewdrop"
+        },
+        {
+          "offsetMs": 1767,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "traveler-dewdrop",
+          "icdTag": "traveler-dewdrop"
+        },
+        {
+          "offsetMs": 2017,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "traveler-dewdrop",
+          "icdTag": "traveler-dewdrop"
+        },
+        {
+          "offsetMs": 2267,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "traveler-dewdrop",
+          "icdTag": "traveler-dewdrop"
+        },
+        {
+          "offsetMs": 2517,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "traveler-dewdrop",
+          "icdTag": "traveler-dewdrop"
+        },
+        {
+          "offsetMs": 2767,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "traveler-dewdrop",
+          "icdTag": "traveler-dewdrop"
+        },
+        {
+          "offsetMs": 3017,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "traveler-dewdrop",
+          "icdTag": "traveler-dewdrop"
+        },
+        {
+          "offsetMs": 3267,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "traveler-dewdrop",
+          "icdTag": "traveler-dewdrop"
+        },
+        {
+          "offsetMs": 3517,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "traveler-dewdrop",
+          "icdTag": "traveler-dewdrop"
+        },
+        {
+          "offsetMs": 3767,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "traveler-dewdrop",
+          "icdTag": "traveler-dewdrop"
+        },
+        {
+          "offsetMs": 4017,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "traveler-dewdrop",
+          "icdTag": "traveler-dewdrop"
+        },
+        {
+          "offsetMs": 4267,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "traveler-dewdrop",
+          "icdTag": "traveler-dewdrop"
+        },
+        {
+          "offsetMs": 4517,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "traveler-dewdrop",
+          "icdTag": "traveler-dewdrop"
+        },
+        {
+          "offsetMs": 4767,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "traveler-dewdrop",
+          "icdTag": "traveler-dewdrop"
+        },
+        {
+          "offsetMs": 5017,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "traveler-dewdrop",
+          "icdTag": "traveler-dewdrop"
+        },
+        {
+          "offsetMs": 5267,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "traveler-dewdrop",
+          "icdTag": "traveler-dewdrop"
+        },
+        {
+          "offsetMs": 5517,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "traveler-dewdrop",
+          "icdTag": "traveler-dewdrop"
+        },
+        {
+          "offsetMs": 5767,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "traveler-dewdrop",
+          "icdTag": "traveler-dewdrop"
+        },
+        {
+          "offsetMs": 6017,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "traveler-dewdrop",
+          "icdTag": "traveler-dewdrop"
+        },
+        {
+          "offsetMs": 6200,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        },
+        {
+          "offsetMs": 6267,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "traveler-dewdrop",
+          "icdTag": "traveler-dewdrop"
+        }
+      ],
+      "summonCadence": {
+        "id": "aether-hydro.spiritbreath-thorn",
+        "spawnOffsetMs": 6200,
+        "firstTickOffsetMs": 767,
+        "durationMs": 768,
+        "tickCap": 1,
+        "hitId": "aether-hydro.skill.param3",
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "aether-hydro.c4.torrent-surge-shield"
+          },
+          "offsetMs": 0,
+          "durationMs": 6750,
+          "hitlagAffected": false,
+          "clearOnExitField": true,
+          "activation": {
+            "constellation": 4
+          }
+        }
+      ],
+      "variants": {
+        "hold-1": {
+          "durationMs": 1500,
+          "cancelAfterMs": 1233,
+          "frames": {
+            "fps": 60,
+            "anim": 90,
+            "hit": 57,
+            "canQueueAfter": 74,
+            "cancels": {
+              "normal": 81,
+              "skill": 81,
+              "burst": 81,
+              "dash": 74,
+              "jump": 74,
+              "walk": 81,
+              "swap": 90
+            }
+          },
+          "behavior": {
+            "cooldownStartOffsetMs": 933,
+            "attackSpeedAffected": false
+          },
+          "hits": [
+            {
+              "hitId": "aether-hydro.skill.param1",
+              "offsetsMs": [
+                1017
+              ]
+            },
+            {
+              "hitId": "aether-hydro.skill.param2",
+              "offsetsMs": [
+                950
+              ]
+            }
+          ],
+          "particles": [
+            {
+              "element": "hydro",
+              "countMin": 3,
+              "countMax": 4,
+              "distribution": [
+                {
+                  "count": 3,
+                  "probability": 0.67
+                },
+                {
+                  "count": 4,
+                  "probability": 0.33
+                }
+              ],
+              "spawnOffsetMs": 950,
+              "travelMs": 1667,
+              "sourceKind": "hit",
+              "icdMs": 300
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 950,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            },
+            {
+              "offsetMs": 1017,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": "traveler-dewdrop",
+              "icdTag": "traveler-dewdrop"
+            }
+          ],
+          "summonCadence": {
+            "id": "aether-hydro.spiritbreath-thorn",
+            "spawnOffsetMs": 950,
+            "firstTickOffsetMs": 767,
+            "durationMs": 768,
+            "tickCap": 1,
+            "hitId": "aether-hydro.skill.param3",
+            "replayPolicy": "replace",
+            "deployable": true,
+            "hitlagAffected": false
+          },
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "aether-hydro.c4.torrent-surge-shield"
+              },
+              "offsetMs": 0,
+              "durationMs": 1500,
+              "hitlagAffected": false,
+              "clearOnExitField": true,
+              "activation": {
+                "constellation": 4
+              }
+            }
+          ]
+        },
+        "hold-0": {
+          "durationMs": 733,
+          "cancelAfterMs": 483,
+          "frames": {
+            "fps": 60,
+            "anim": 44,
+            "hit": 13,
+            "canQueueAfter": 29,
+            "cancels": {
+              "normal": 36,
+              "skill": 36,
+              "burst": 36,
+              "dash": 29,
+              "jump": 29,
+              "walk": 35,
+              "swap": 44
+            }
+          },
+          "behavior": {
+            "cooldownStartOffsetMs": 183,
+            "attackSpeedAffected": false
+          },
+          "hits": [
+            {
+              "hitId": "aether-hydro.skill.param2",
+              "offsetsMs": [
+                217
+              ]
+            }
+          ],
+          "particles": [
+            {
+              "element": "hydro",
+              "countMin": 3,
+              "countMax": 4,
+              "distribution": [
+                {
+                  "count": 3,
+                  "probability": 0.67
+                },
+                {
+                  "count": 4,
+                  "probability": 0.33
+                }
+              ],
+              "spawnOffsetMs": 217,
+              "travelMs": 1667,
+              "sourceKind": "hit",
+              "icdMs": 300
+            }
+          ],
+          "applications": [
+            {
+              "offsetMs": 217,
+              "element": "hydro",
+              "units": 1,
+              "icdGroup": null,
+              "icdTag": null,
+              "noICD": true
+            }
+          ],
+          "summonCadence": {
+            "id": "aether-hydro.spiritbreath-thorn",
+            "spawnOffsetMs": 217,
+            "firstTickOffsetMs": 733,
+            "durationMs": 734,
+            "tickCap": 1,
+            "hitId": "aether-hydro.skill.param3",
+            "replayPolicy": "replace",
+            "deployable": true,
+            "hitlagAffected": false
+          },
+          "spawnsBuffs": [
+            {
+              "buff": {
+                "id": "aether-hydro.c4.torrent-surge-shield"
+              },
+              "offsetMs": 0,
+              "durationMs": 733,
+              "hitlagAffected": false,
+              "clearOnExitField": true,
+              "activation": {
+                "constellation": 4
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "aether-hydro.burst",
+      "skillId": "aether-hydro.burst",
+      "kind": "burst",
+      "variant": "burst",
+      "durationMs": 1300,
+      "cancelAfterMs": 1267,
+      "frames": {
+        "fps": 60,
+        "anim": 78,
+        "canQueueAfter": 76,
+        "cancels": {
+          "normal": 76,
+          "jump": 77,
+          "swap": 76
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 67,
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false,
+        "summonSpawnOffsetMs": 0
+      },
+      "hits": [],
+      "applications": [
+        {
+          "offsetMs": 567,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "traveler-burst",
+          "icdTag": "elemental-burst"
+        }
+      ],
+      "summonCadence": {
+        "id": "aether-hydro.rising-waters",
+        "spawnOffsetMs": 0,
+        "firstTickOffsetMs": 567,
+        "intervalMs": 500,
+        "durationMs": 4068,
+        "tickCap": 8,
+        "hitId": "aether-hydro.burst.param1",
+        "snapshotOffsetMs": 0,
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "variants": {
+        "c2": {
+          "summonCadence": {
+            "id": "aether-hydro.rising-waters",
+            "spawnOffsetMs": 0,
+            "firstTickOffsetMs": 567,
+            "intervalMs": 500,
+            "durationMs": 7068,
+            "tickCap": 14,
+            "hitId": "aether-hydro.burst.param1",
+            "snapshotOffsetMs": 0,
+            "replayPolicy": "replace",
+            "deployable": true,
+            "hitlagAffected": false
+          }
+        }
+      }
+    }
+  ],
+  "calculation": {
+    "bundle": {
+      "stateMachines": [
+        {
+          "identity": {
+            "id": "aether-hydro.actions.state"
+          },
+          "template": {
+            "id": "event-state"
+          },
+          "states": [
+            {
+              "key": "aether-hydro.active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "aether-hydro.risingWatersActive",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 4068
+                }
+              }
+            },
+            {
+              "key": "aether-hydro.risingWatersC2Active",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 7068
+                }
+              }
+            },
+            {
+              "key": "aether-hydro.torrentSurgeShieldActive",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest",
+              "duration": {
+                "kind": "literal",
+                "value": {
+                  "kind": "quantity",
+                  "unit": "milliseconds",
+                  "value": 6750
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "enter-rising-waters",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "aether-hydro.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 1,
+              "updates": [
+                {
+                  "state": "aether-hydro.risingWatersActive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-rising-waters-c2",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "aether-hydro.burst"
+                ]
+              },
+              "phase": "after",
+              "priority": 2,
+              "activation": {
+                "constellation": 2
+              },
+              "updates": [
+                {
+                  "state": "aether-hydro.risingWatersC2Active",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "enter-torrent-surge-shield",
+              "selector": {
+                "kinds": [
+                  "action"
+                ],
+                "actor": "owner",
+                "target": "any",
+                "actionIds": [
+                  "aether-hydro.skill",
+                  "aether-hydro.skill.hold"
+                ]
+              },
+              "phase": "after",
+              "priority": 3,
+              "activation": {
+                "constellation": 4
+              },
+              "updates": [
+                {
+                  "state": "aether-hydro.torrentSurgeShieldActive",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "clear-torrent-surge-shield-on-leave",
+              "selector": {
+                "kinds": [
+                  "action",
+                  "state-change"
+                ],
+                "actor": "any",
+                "target": "any",
+                "observation": {
+                  "key": "leftField",
+                  "test": "true"
+                }
+              },
+              "phase": "after",
+              "priority": 4,
+              "updates": [
+                {
+                  "state": "aether-hydro.torrentSurgeShieldActive",
+                  "operation": "clear"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stateMachine": {
+      "id": "aether-hydro.actions.state"
+    }
+  },
+  "gaps": [
+    {
+      "id": "aether-hydro.plunge-timing",
+      "area": "timing"
+    }
+  ]
+}
