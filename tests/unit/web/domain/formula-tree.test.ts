@@ -469,6 +469,8 @@ describe('buildDamageFormulaTree hierarchical breakdown', () => {
     expect(neferAuth!.value).toBeCloseTo(1.24, 6);
     expect(neferAuth!.children?.length).toBeGreaterThan(0);
     expect(neferAuth!.children![0].label).toBe('伪秘之帷');
+    expect(neferAuth!.children![0].children?.some(c => c.label === '本次幻戏的伪秘之帷层数' && c.value === 3)).toBe(true);
+    expect(neferAuth!.children![0].children?.some(c => c.label === 'basis')).toBe(false);
     expect(nEval.tree!.children!.reduce((acc, n) => acc * (n.value ?? 1), 1)).toBeCloseTo(nEval.real.value!, 5);
   });
 
@@ -582,6 +584,70 @@ describe('buildDamageFormulaTree hierarchical breakdown', () => {
     expect(rateNode.label).toBe('转化倍率');
     expect(rateNode.value).toBeCloseTo(0.012, 6);
     expect((hpBasis.value ?? 0) * (rateNode.value ?? 0)).toBeCloseTo(pjcNode.value ?? 0, 5);
+  });
+
+  it('resolves meaningful Chinese labels for effect formula inputs without leaking parameter names', async () => {
+    const [odetteC2, charlotte, furina] = await Promise.all([
+      makeBuild('odette', 'summitshaper', { constellation: 2 }),
+      makeBuild('charlotte', 'favoniuscodex', { constellation: 0 }),
+      makeBuild('furina', 'favoniussword', { constellation: 0 }),
+    ]);
+
+    const collectLabels = (node: FormulaNode | null | undefined, out: string[] = []): string[] => {
+      if (!node) return out;
+      out.push(node.label);
+      for (const group of [node.children, node.numerator, node.denominator]) {
+        for (const child of group ?? []) collectLabels(child, out);
+      }
+      for (const state of node.states ?? []) {
+        for (const entry of state.ranking) collectLabels(entry, out);
+      }
+      return out;
+    };
+
+    // Odette C2: 华彩加攻 & 华彩星烁增伤 should show 当前持有的华彩层数 (= 6), never 'input'
+    const oDoc = createDamageCalculation(
+      odetteC2,
+      { hit: characterHitRef(odetteC2.character, 'odette.skill.param6'), crit: 'expected', reaction: 'none' },
+      defaultEnemy(),
+    );
+    const oFacts: NonNullable<DamageRequest['facts']> = [];
+    putHitFact(oFacts, { kind: 'actor', id: oDoc.actorId }, 'radiance', { kind: 'enum', value: 'stellar-conduct' }, 'explicit');
+    putHitFact(oFacts, { kind: 'actor', id: oDoc.actorId }, 'odette.splendorStacks', { kind: 'quantity', unit: 'count', value: 6 }, 'explicit');
+    oDoc.project.timeline[0].damage!.facts = oFacts;
+    const oEval = evaluateDoc(oDoc, 'expected');
+
+    const atkPct = findNode(oEval.tree, 'attack:percent-factor')!;
+    const splendorAtk = atkPct.children!.find(c => c.label === '二命华彩加攻')!;
+    expect(splendorAtk).toBeDefined();
+    expect(splendorAtk.children?.length).toBe(2);
+    expect(splendorAtk.children![0].label).toBe('当前持有的华彩层数');
+    expect(splendorAtk.children![0].value).toBe(6);
+    expect(splendorAtk.children![1].label).toBe('系数');
+    expect(splendorAtk.children![1].value).toBeCloseTo(0.07, 6);
+
+    const rxBonus = findNode(oEval.tree, 'direct:reaction-bonus')!;
+    const splendorDmg = rxBonus.children!.find(c => c.label === '华彩星烁增伤')!;
+    expect(splendorDmg).toBeDefined();
+    expect(splendorDmg.children![0].label).toBe('当前持有的华彩层数');
+    expect(splendorDmg.children![0].value).toBe(6);
+
+    const odetteLabels = collectLabels(oEval.tree);
+    expect(odetteLabels.filter(label => /^[A-Za-z0-9_$.:-]+$/.test(label))).toEqual([]);
+
+    // Charlotte team-region bonus should show 非枫丹队员人数 / 枫丹队员人数, never 'basis'
+    const cDoc = createDamageCalculation(
+      charlotte,
+      { hit: characterHitRef(charlotte.character, 'charlotte.skill.param1'), crit: 'expected', reaction: 'none' },
+      defaultEnemy(),
+    );
+    addActorFromBuild(cDoc.project, odetteC2);
+    addActorFromBuild(cDoc.project, furina);
+    const cEval = evaluateDoc(cDoc, 'expected');
+    const cBonus = findNode(cEval.tree, 'bonus:element');
+    const nonFontaine = cBonus?.children?.find(c => c.children?.some(child => child.label === '非枫丹队员人数'));
+    expect(nonFontaine).toBeDefined();
+    expect(collectLabels(cEval.tree).filter(label => /^[A-Za-z0-9_$.:-]+$/.test(label))).toEqual([]);
   });
 
   it('never inserts thousands separator commas in formatted values', () => {

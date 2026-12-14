@@ -8,7 +8,7 @@ import {
   type FormulaTone,
 } from '../../domain/shared/formula-tree';
 
-defineProps<{
+const props = defineProps<{
   node: FormulaNode;
   depth: number;
   tone: FormulaTone;
@@ -79,7 +79,12 @@ function exactTooltip(node: FormulaNode, index = 0, parentKind: FormulaKind = 's
   return exact !== compact ? `精确值：${exact}` : undefined;
 }
 
+function isDamageRootLayer(): boolean {
+  return props.depth === 0 && props.node.id.startsWith('root:');
+}
+
 function cardInlineMeta(item: FormulaNode): string | undefined {
+  if (isDamageRootLayer()) return undefined;
   const parts: string[] = [];
   if (item.source && item.source !== item.label) parts.push(item.source);
   if (item.badge && item.badge !== '常规区间') parts.push(item.badge);
@@ -103,7 +108,7 @@ function cardInlineMeta(item: FormulaNode): string | undefined {
           :title="exactTooltip(node)"
           :data-exact-value="formatExactValue(node.value, node.format)"
         >{{ formatCompactValue(node.value, node.format) }}</strong>
-        <span v-if="node.badge" class="layer-inline-note">（{{ node.badge }}）</span>
+        <span v-if="node.badge && !isDamageRootLayer()" class="layer-inline-note">（{{ node.badge }}）</span>
       </div>
       <button
         v-if="depth === 0 && hasExpandedPath"

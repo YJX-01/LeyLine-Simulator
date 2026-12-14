@@ -2419,3 +2419,58 @@ test('vesna snapshot with only display/intro differences hides update notice and
   await expect(calc.getByRole('button', { name: '查看薇斯纳详情', exact: true })).toBeVisible();
   await expect(criticalOutput).toHaveAttribute('data-exact-value', initialCritical!);
 });
+
+test('odette C2 formula cards omit root parenthetical notes and show meaningful fact labels instead of input', async ({ page }) => {
+  const build: Build = {
+    ...await catalogSnapshotFields('odette', 'summitshaper'),
+    level: 90,
+    ascension: 6,
+    constellation: 2,
+    weaponLevel: 90,
+    weaponAscension: 6,
+    refinement: 1,
+    talents: { normal: 10, skill: 10, burst: 10 },
+    artifacts: [],
+    sets: [],
+  };
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const { calc } = await openSingleBuild(page, build);
+  await selectHitById(calc, 'odette.skill.param6');
+
+  // Enable 二命华彩加攻 with 6 stacks and set enemy ice resistance negative (-20%)
+  await calc.getByRole('button', { name: '选择增益', exact: true }).click();
+  const picker = page.getByRole('dialog', { name: '选择增益' });
+  const c2AtkCheckbox = picker.getByRole('checkbox', { name: /二命华彩加攻/ });
+  await c2AtkCheckbox.check();
+  const c2AtkEntry = picker.locator('.buff-entry', { hasText: '二命华彩加攻' });
+  const stackInput = c2AtkEntry.getByRole('spinbutton');
+  if (await stackInput.count()) {
+    await stackInput.fill('6');
+    await stackInput.press('Tab');
+  }
+  await picker.getByRole('button', { name: '应用增益' }).click();
+
+  const monster = calc.getByRole('region', { name: '怪物属性' });
+  const iceRes = monster.getByLabel('冰基础抗性（%）');
+  await iceRes.fill('-20');
+  await iceRes.press('Tab');
+
+  const cascade = calc.locator('.factor-grid .formula-cascade');
+  const rootLayer = cascade.locator('[data-depth="0"]');
+  await expect(rootLayer.locator('.formula-card', { hasText: '抗性区' }).locator('.card-value')).toHaveText('1.1');
+  await expect(rootLayer.locator('.card-inline-note')).toHaveCount(0);
+  await expect(rootLayer).not.toContainText('负抗区间');
+
+  // Expanding 抗性区 still shows （负抗区间） on the drilldown header
+  await rootLayer.locator('.formula-card', { hasText: '抗性区' }).click();
+  await expect(cascade.locator('[data-depth="1"] .layer-inline-note')).toHaveText('（负抗区间）');
+
+  // Drill into 二命华彩加攻 -> shows 当前持有的华彩层数 = 6, never 'input'
+  await rootLayer.locator('.formula-card', { hasText: '星烁核心伤害区' }).click();
+  await cascade.locator('[data-depth="1"] button.formula-card', { hasText: '攻击力' }).first().click();
+  await cascade.locator('[data-depth="2"] .formula-card', { hasText: '百分比加成' }).click();
+  await cascade.locator('[data-depth="3"] .formula-card', { hasText: '二命华彩加攻' }).click();
+  const splendorLayer = cascade.locator('[data-depth="4"]');
+  await expect(splendorLayer.locator('.formula-card', { hasText: '当前持有的华彩层数' }).locator('.card-value')).toHaveText('6');
+  await expect(splendorLayer).not.toContainText('input');
+});

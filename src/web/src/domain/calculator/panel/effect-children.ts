@@ -2,7 +2,7 @@ import { definitionKey, type AttributePanel, type Build, type CalculationTraceNo
 import { accountStatLabels } from '../../account/account-real';
 import { formatFormulaValue, type FormulaFormat, type FormulaNode } from '../../shared/formula-tree';
 import type { CalculatorBuff } from '../buffs';
-import { traceNodeStatLabel, traceNumeric } from './effect-meta';
+import { traceNodeStatLabel, traceNumeric, type TraceLabelContext } from './effect-meta';
 import type { StatBreakdownResolver } from './types';
 
 export interface ExtractEffectFormulaChildrenOptions {
@@ -12,7 +12,29 @@ export interface ExtractEffectFormulaChildrenOptions {
   buffs?: readonly CalculatorBuff[];
   buildsByActorId?: ReadonlyMap<string, Build>;
   visitedStats?: ReadonlySet<string>;
+  visitedDefinitions?: ReadonlySet<string>;
   resolveStatBreakdown?: StatBreakdownResolver;
+}
+
+function unwrapAttributeNode(
+  node: CalculationTraceNode | undefined,
+  traceById: ReadonlyMap<string, CalculationTraceNode>,
+): CalculationTraceNode | undefined {
+  const seen = new Set<string>();
+  let current = node;
+  while (current && !seen.has(current.id)) {
+    seen.add(current.id);
+    if (current.kind === 'attribute') return current;
+    if (current.kind === 'read' || current.kind === 'capture' || current.nodeId === '$normalized') {
+      const next = current.dependencies.length === 1 ? traceById.get(current.dependencies[0]) : undefined;
+      if (next) {
+        current = next;
+        continue;
+      }
+    }
+    break;
+  }
+  return undefined;
 }
 
 /** Decompose common buff formula templates into inspectable child expression nodes and cap badges. */
@@ -43,13 +65,20 @@ export function extractEffectFormulaChildrenWithBreakdown(
 
   const outputFormat = options.format ?? (rootDep.value?.kind === 'quantity' && rootDep.value.unit === 'scalar' ? 'percent' : 'number');
   const visitedStats = options.visitedStats ?? new Set<string>();
+  const visitedDefinitions = options.visitedDefinitions ?? new Set<string>();
   const resolveStatBreakdown = options.resolveStatBreakdown;
+  const labelContext: TraceLabelContext = {
+    effectNode,
+    build: options.build,
+    buildsByActorId: options.buildsByActorId,
+    buffs: options.buffs,
+  };
 
   const makeBasisNode = (readNode: CalculationTraceNode | undefined, idSuffix: string): FormulaNode | undefined => {
     if (!readNode) return undefined;
     const val = traceNumeric(readNode);
-    const depAttr = readNode.dependencies.map(id => traceById.get(id)).find(n => n?.kind === 'attribute');
-    const label = traceNodeStatLabel(depAttr ?? readNode, traceById);
+    const depAttr = unwrapAttributeNode(readNode, traceById);
+    const label = traceNodeStatLabel(depAttr ?? readNode, traceById, labelContext);
     const rawKey = depAttr?.nodeId.replace(/^attribute\./, '');
     const whiteMap: Record<string, 'hp' | 'attack' | 'defense'> = { whiteHp: 'hp', whiteAttack: 'attack', whiteDefense: 'defense' };
     if (resolveStatBreakdown && depAttr && rawKey && whiteMap[rawKey] && !visitedStats.has(rawKey) && (options.build || options.panel?.staticBreakdown)) {
@@ -97,12 +126,55 @@ export function extractEffectFormulaChildrenWithBreakdown(
         label,
       };
     }
+    const readFormat: FormulaFormat = readNode.value?.kind === 'quantity' && readNode.value.unit === 'scalar' ? 'percent' : 'number';
+    const directDep = readNode.dependencies.length === 1 ? traceById.get(readNode.dependencies[0]) : undefined;
+    const depDefKey = directDep ? definitionKey(directDep.definition) : undefined;
+    if (
+      !depAttr
+      && directDep
+      && depDefKey
+      && depDefKey !== targetDefKey
+      && directDep.kind === 'node'
+      && directDep.dependencies.length > 0
+      && !visitedDefinitions.has(depDefKey)
+    ) {
+      const nextVisitedDefs = new Set(visitedDefinitions);
+      nextVisitedDefs.add(targetDefKey);
+      nextVisitedDefs.add(depDefKey);
+      const sub = extractEffectFormulaChildrenWithBreakdown(readNode, traceById, {
+        ...options,
+        format: readFormat,
+        visitedDefinitions: nextVisitedDefs,
+      });
+      const isIdentityClamp = sub.children.length === 2
+        && sub.children[1].id.endsWith(':rate')
+        && sub.children[1].value === 1;
+      if (sub.children.length > 0 && !isIdentityClamp) {
+        return {
+          id: `${effectNode.id}:${idSuffix}`,
+          label,
+          kind: 'product',
+          value: val,
+          format: readFormat,
+          ...(sub.badge ? { badge: sub.badge } : {}),
+          children: sub.children,
+        };
+      }
+      return {
+        id: `${effectNode.id}:${idSuffix}`,
+        label,
+        kind: 'leaf',
+        value: val,
+        format: readFormat,
+        ...(sub.badge ? { badge: sub.badge } : {}),
+      };
+    }
     return {
       id: `${effectNode.id}:${idSuffix}`,
       label,
       kind: 'leaf',
       value: val,
-      format: readNode.value?.kind === 'quantity' && readNode.value.unit === 'scalar' ? 'percent' : 'number',
+      format: readFormat,
     };
   };
 
@@ -124,7 +196,12 @@ export function extractEffectFormulaChildrenWithBreakdown(
 
   // Detect linear-bonus / bounded-stat-bonus: input excess * rate + offset (capped)
   if (byNodeId.has('$rate') || byNodeId.has('$rate0')) {
-    const inputNode = byNodeId.get('basis') ?? byNodeId.get('input') ?? subgraph.find(n => n.kind === 'read' && n.nodeId !== 'cap' && n.nodeId !== 'rate');
+    const diffNode = byNodeId.get('$difference');
+    const diffInput = diffNode?.dependencies[0] ? traceById.get(diffNode.dependencies[0]) : undefined;
+    const inputNode = (diffInput?.kind === 'read' ? diffInput : undefined)
+      ?? byNodeId.get('basis')
+      ?? byNodeId.get('input')
+      ?? subgraph.find(n => n.kind === 'read' && n.value?.kind === 'quantity' && n.nodeId !== 'cap' && n.nodeId !== 'rate');
     const thresholdVal = traceNumeric(byNodeId.get('$threshold'));
     const rateVal = traceNumeric(byNodeId.get('$rate') ?? byNodeId.get('$rate0'));
     const offsetVal = traceNumeric(byNodeId.get('$offset'));
@@ -261,7 +338,7 @@ export function extractEffectFormulaChildrenWithBreakdown(
   if (byNodeId.has('$coefficient') && byNodeId.has('count')) {
     const countNode = byNodeId.get('count')!;
     const countVal = traceNumeric(countNode);
-    const label = traceNodeStatLabel(countNode, traceById);
+    const label = traceNodeStatLabel(countNode, traceById, labelContext);
     return {
       children: [{ id: `${effectNode.id}:count`, label, kind: 'leaf', value: countVal, format: 'integer' }],
     };

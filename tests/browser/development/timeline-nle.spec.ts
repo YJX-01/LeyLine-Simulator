@@ -1131,6 +1131,7 @@ test('P3-B3 F3 team/target buff projection, conditional buff picker, and inspect
   await critGroup.getByRole('button', { name: '未暴击', exact: true }).click();
   await expect(inspector.locator('.damage-totals .critical-total output')).toHaveText(critBeforeSwitch);
   await expect(inspector.locator('.inspector-damage output')).not.toHaveText('待确认');
+  await expect(inspector.locator('.formula-cascade [data-depth="0"] .card-inline-note')).toHaveCount(0);
   await expect(inspector.locator('.missing-panel')).toHaveCount(0);
   await expect(inspector).not.toContainText('推定假设');
   await expect(inspector).not.toContainText('节点来源');
@@ -1140,6 +1141,10 @@ test('P3-B3 F3 team/target buff projection, conditional buff picker, and inspect
   await critGroup.getByRole('button', { name: '暴击', exact: true }).click();
   await expect(inspector.locator('.damage-totals .critical-total output')).toHaveText(critBeforeSwitch);
   await expect(inspector.locator('.inspector-damage output')).not.toHaveText('待确认');
+  await expect(inspector.locator('.formula-cascade [data-depth="0"] .card-inline-note')).toHaveCount(0);
+  await inspector.locator('.formula-cascade [data-depth="0"] .formula-card', { hasText: '暴击区' }).click();
+  await expect(inspector.locator('.formula-cascade [data-depth="1"] .layer-inline-note')).toHaveText('（暴击）');
+  await inspector.locator('.formula-cascade [data-depth="0"] .layer-collapse', { hasText: '收起拆解' }).click();
   await critGroup.getByRole('button', { name: '期望', exact: true }).click();
   await expect(inspector.locator('.damage-totals .critical-total output')).toHaveText(critBeforeSwitch);
   await expect(inspector.locator('.inspector-damage output')).not.toHaveText('待确认');
