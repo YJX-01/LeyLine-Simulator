@@ -55,7 +55,7 @@ describe('current self-contained character import transactions', () => {
     expect(() => applyCharacterImport(current, valid.prepared)).toThrow('变化');
     const legacy = { ...original, schemaVersion: 2 };
     expect(prepareCharacterImport(format(legacy), [original]).ok).toBe(false);
-    const duplicate = exportCharacterSnapshot(original).replace('"schemaVersion": "0.5.0"', '"schemaVersion": "0.5.0", "schemaVersion": "0.5.0"');
+    const duplicate = exportCharacterSnapshot(original).replace('"kind": "character-definition"', '"kind": "character-definition", "kind": "character-definition"');
     expect(prepareCharacterImport(duplicate, [original]).ok).toBe(false);
     const missing = custom(); missing.calculation.bundle.formulas = missing.calculation.bundle.formulas.filter(formula => formula.identity.id !== 'ordinary-hit');
     expect(prepareResolvedCharacterImport(missing, [original]).ok).toBe(false);
@@ -123,7 +123,7 @@ describe('current self-contained character import transactions', () => {
     expect(exported.endsWith('\n')).toBe(true); expect(exported.includes('\r')).toBe(false); expect(exported.startsWith('{\n  "')).toBe(true);
     expect(value.formulas?.some((formula: { id: string }) => formula.id === unused.identity.id) ?? false).toBe(false);
     expect(value.attributes).not.toHaveProperty('outputs');
-    expect(value.schemaVersion).toBe('0.5.0');
+    expect(value).not.toHaveProperty('schemaVersion');
     expect(prepareCharacterImport(exported, [original]).ok).toBe(true);
     expect(format(file)).toBe(before);
   });

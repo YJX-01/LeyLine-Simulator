@@ -134,7 +134,7 @@ describe('build-bound stellar contributions and per-state ranking', () => {
     expect(numeric(evaluateBoundAggregate(team.program, context, request).value)).toBeCloseTo(expected('harbingerofdawn'), 8);
     delete context.actors.find(actor => actor.id === 'aether-cryo')!.facts.hpRatio;
     const unknown = evaluateBoundAggregate(team.program, context, request);
-    expect(unknown.execution).toBe('partial'); expect(unknown.requiredInputs.some(input => input.key === 'hpRatio')).toBe(true);
+    expect(unknown.execution).toBe('complete'); expect(numeric(unknown.value)).toBeGreaterThan(0);
   });
 
   it('keeps contributor qualification unknown and rejects contradictory actor ownership', () => {

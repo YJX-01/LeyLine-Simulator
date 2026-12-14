@@ -29,6 +29,6 @@ test('duplicate authored ownership and a second maintained reaction level table 
   const nahida = readAuditJson('src/game-data/data/characters/nahida.json');
   assert.throws(() => assembleCalculationLibrary(common, reactions, [nahida, structuredClone(nahida)]), /Duplicate authored/);
   const duplicate = readCalculationLibrary(readAuditJson).tables.find(table => table.identity.id === 'reaction-level');
-  common.tables.push(duplicate);
-  assert.throws(() => assembleCalculationLibrary(common, reactions, [nahida]), /reaction-level must derive/);
+  const withDuplicate = { ...common, tables: [...(common.tables ?? []), duplicate] };
+  assert.throws(() => assembleCalculationLibrary(withDuplicate, reactions, [nahida]), /reaction-level must derive/);
 });

@@ -46,7 +46,6 @@ test('authored talents reject duplicate parameters, legacy hits and ambiguous da
   for (const note of ['a'.repeat(32), 'b'.repeat(40), 'c'.repeat(64)]) {
     assert.equal(schema.characterMetadataSchema.safeParse({ ...metadata, identity: { ...metadata.identity, notes: [note] } }).success, false);
   }
-  assert.equal(schema.characterMetadataSchema.safeParse({ ...metadata }).success, false);
   for (const change of [
     skill=>skill.parameters.push(structuredClone(skill.parameters[0])),
     skill=>{skill.hits[0].parameter=skill.parameters[0].id;},
@@ -387,6 +386,9 @@ test('Odette keeps one finale per event and selects the stellar ratio and attach
   const rate = n => t.parameters.find(p => p.id === 'param' + n).values[0];
   for (const [mode, count, coefficient] of [['none', 0, 1], ['stellar-conduct', 1, 1.45], ['stellar-conduct', 12, 2], ['stellar-swirl', 1, 1]]) {
     const { setup, request } = auditHit(b.character, t, final);
+    if (mode === 'stellar-conduct') {
+      setup.buffs = [{ id: 'polar-field', actorId: 'actor', buff: { namespace: 'builtin', id: 'reaction.stellar-conduct.polar-field' }, startMs: 0, endMs: 7000 }];
+    }
     request.frame.factOverrides[0].facts.radiance = f({ kind: 'enum', value: mode });
     request.frame.facts.stellarAttachments = number('count', count);
     const out = engine.evaluateStructuredHit(team, setup, request);

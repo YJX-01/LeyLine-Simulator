@@ -571,7 +571,7 @@ describe('buildDamageFormulaTree hierarchical breakdown', () => {
     const evaluated = evaluateDoc(doc, 'expected');
     const atkNode = findNode(evaluated.tree, 'scaling:attr:0')!;
     const flatNode = atkNode.children!.find(c => c.id === 'attack:flat')!;
-    const pjcNode = flatNode.children!.find(c => c.source === '磐岩结绿' || c.label.includes('生命值转攻击力'))!;
+    const pjcNode = flatNode.children!.find(c => c.source === '磐岩结绿' || c.label.includes('生命值转攻击力') || c.label.includes('绿剑生命转攻'))!;
     expect(pjcNode).toBeDefined();
     expect(pjcNode.children?.length).toBe(2);
     const hpBasis = pjcNode.children![0];

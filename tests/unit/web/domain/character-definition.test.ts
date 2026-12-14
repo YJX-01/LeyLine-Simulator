@@ -48,7 +48,9 @@ describe('portable real character metadata', () => {
     const trialBuild=trialProject.candidate.actors[0].build!;
     const calculation=evaluateDamage(trialBuild,{hit:characterHitRef(trialBuild.character,talent.hits[0].id),crit:null,reaction:null},undefined);
     expect(calculation.parts.multiplier).toBe(calculatorFactValue);
-    expect(calculation.value).toBeNull(); // The original showcase has no observed combat conditions.
+    expect(calculation.status).toBe('complete');
+    expect(calculation.value).toBeGreaterThan(0);
+    expect(calculation.assumptions?.some(a => a.key === 'critMode')).toBe(true);
     const trialTalent=trialBuild.character.talents.find(talent=>talent.category==='skill')!;
     const template=trialTalent.details.find(detail=>detail.template.includes(`{${parameter.id}:`))!.template;
     expect(formatTalentDetail(trialTalent,template,level)).toContain(`${(calculatorFactValue*100).toFixed(1)}%`);

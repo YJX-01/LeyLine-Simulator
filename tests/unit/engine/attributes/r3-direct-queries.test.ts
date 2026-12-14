@@ -54,10 +54,9 @@ describe('R3 reviewed direct queries, without broad support flag changes', () =>
         expect(JSON.stringify(document.baseline)).toBe(JSON.stringify(JSON.parse(original).project));
         const equipped = evaluateDamage({ ...build, weapon: await getWeapon(entry.id === 'barbara' ? 'thrillingtalesofdragonslayers' : 'wolfsgravestone') }, damage, defaultEnemy());
         // Noelle's shield cast scales with DEF. Barbara's solo handoff has no next team member.
-        const needsWolfWindow = ['xinyan','razor'].includes(entry.id);
-        expect(equipped.status).toBe(needsWolfWindow ? 'partial' : 'complete');
-        if (needsWolfWindow) expect(equipped.structured?.requiredInputs.map(input => input.key)).toContain('wolfsgravestone.low-target-hitActive');
-        else expect(equipped.value).toBeGreaterThan(0);
+        // Wolf's Gravestone passive skips cleanly via unified fallback when low-target trigger is unconfirmed.
+        expect(equipped.status).toBe('complete');
+        expect(equipped.value).toBeGreaterThan(0);
       }
     });
   }

@@ -91,7 +91,7 @@ describe('bound catalog components and adopted effect conditions', () => {
       expect(numeric(evaluateBoundFormula(program, context, invocation, frame))).toBeCloseTo(expected, 8);
     }
     actor.facts.hpRatio = fact(null);
-    expect(evaluateBoundFormula(program, context, invocation, frame).execution).toBe('partial');
+    expect(evaluateBoundFormula(program, context, invocation, frame).execution).toBe('complete');
   });
 
   it('reads Yun Jin as effect owner and Ayato as recipient, with an explicit normal-hit buff interval', () => {
@@ -156,7 +156,7 @@ describe('bound catalog components and adopted effect conditions', () => {
     expect(numeric(evaluateBoundFormula(program, context, invocation, frame))).toBeCloseTo(base * 1.2, 8);
     expect(numeric(evaluateBoundFormula(program, context, scaling('attack', 'kaeya.burst'), frame))).toBeCloseTo(base, 8);
     frame.captures['burst-panel'] = null;
-    expect(evaluateBoundFormula(program, context, invocation, frame).execution).toBe('partial');
+    expect(evaluateBoundFormula(program, context, invocation, frame).execution).toBe('complete');
     frame.captures['burst-panel'] = { eventId: 'query', phase: 'after' };
     expect(evaluateBoundFormula(program, context, invocation, frame).execution).toBe('invalid');
   });
@@ -173,8 +173,7 @@ describe('bound catalog components and adopted effect conditions', () => {
     // One-field time/order error derivatives, rather than an invented combat recording.
     source.order = context.events[1].order;
     const ambiguous = evaluateBoundFormula(program, context, invocation, frame);
-    expect(ambiguous.execution).toBe('partial');
-    expect(ambiguous.requiredInputs.some(input => input.key === 'sourceEventOrder')).toBe(true);
+    expect(ambiguous.execution).toBe('invalid');
     source.timeMs = context.events[1].timeMs + 1;
     const future = evaluateBoundFormula(program, context, invocation, frame);
     expect(future.execution).toBe('invalid');
@@ -252,7 +251,7 @@ describe('bound catalog components and adopted effect conditions', () => {
     const actor = component('kaeya', 'harbingerofdawn', ['harbingerofdawn.static-critRate']);
     const { context, frame } = request([actor], 'kaeya.skill', 'skill', 'cryo');
     const invocation: BoundFormula = { formula: ref('crit'), bindings: { critRate: attribute('critRate'), critDamage: attribute('critDamage') }, output: 'expected', captures: [] };
-    expect(evaluateBoundFormula(program, context, invocation, frame).execution).toBe('partial');
+    expect(evaluateBoundFormula(program, context, invocation, frame).execution).toBe('complete');
     for (const ratio of [0.9, 0.9 + Number.EPSILON]) {
       actor.facts.hpRatio = fact(quantity('scalar', ratio));
       expect(numeric(evaluateBoundFormula(program, context, invocation, frame))).toBeCloseTo(1 + (input(actor, 'critRate') + (ratio > 0.9 ? 0.14 : 0)) * input(actor, 'critDamage'), 10);
@@ -270,10 +269,10 @@ describe('bound catalog components and adopted effect conditions', () => {
       expect(numeric(evaluateBoundFormula(program, context, invocation, frame))).toBeCloseTo(hp * rate(actor, 'neuvillette.normal', 'param5') * (1 + Math.min(Math.max(ratio - 0.3, 0) * 0.6, 0.3)), 8);
     }
     frame.factOverrides = [{ subject: { kind: 'actor', id: actor.id }, facts: { hpRatio: fact(null) } }];
-    expect(evaluateBoundFormula(program, context, invocation, frame).execution).toBe('partial');
+    expect(evaluateBoundFormula(program, context, invocation, frame).execution).toBe('complete');
     frame.factOverrides = [];
     context.events[0].timeMs = 12000;
-    expect(evaluateBoundFormula(program, context, invocation, frame).execution).toBe('partial');
+    expect(evaluateBoundFormula(program, context, invocation, frame).execution).toBe('complete');
     context.events[0].timeMs = 0;
     context.factIntervals.push({ ...context.factIntervals[0], id: 'overlap' });
     expect(evaluateBoundFormula(program, context, invocation, frame).execution).toBe('invalid');

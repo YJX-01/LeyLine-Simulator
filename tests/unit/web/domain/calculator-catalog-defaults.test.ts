@@ -100,7 +100,7 @@ it('provides initial and enabled card values for every modifier in the calculati
     }
     const checkedCard = Object.keys(derivedTeamFacts).length ? { ...card, derivedTeamFacts } : card;
     expect(calculatorBuffChecked(checkedCard, damage, true), id).toBe(true);
-    if (card.stacks) expect(subjectFacts(damage.facts, card.stacks.subject ?? { kind: 'actor', id: 'owner' })?.[card.stacks.key]?.value?.value, id).toBe(card.stacks.max);
+    if (card.stacks) expect(subjectFacts(damage.facts, card.stacks.subject ?? { kind: 'actor', id: 'owner' })?.[card.stacks.key]?.value?.value, id).toBe(card.stacks.defaultValue ?? card.stacks.max);
     if (effect.lifetime.kind === 'interval') {
       const seconds = calculatorLayerSeconds({ durationMs: effect.lifetime.durationMs, maxLayers: effect.stacking.maxStacks });
       expect(seconds * 1000, id).toBeCloseTo(effect.lifetime.durationMs);

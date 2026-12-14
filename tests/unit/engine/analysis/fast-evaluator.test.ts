@@ -929,7 +929,6 @@ describe('createFastArtifactEvaluator', () => {
         sources: ['test.source'],
         template: {
           id: 'linear-bonus' as const,
-          revision: '1' as const,
           input: 'attribute',
           inputUnit: 'scalar' as const,
           outputUnit: 'scalar' as const,

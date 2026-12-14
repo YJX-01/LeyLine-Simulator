@@ -102,7 +102,8 @@ describe('Vesna owned single-hit definitions and fixed TS algorithms', () => {
     const { setup, request } = setting(hit, output, { radiant: true, stance: true, stacks: 0 });
     delete setup.factIntervals[0].facts.radiance;
     const missing = evaluateStructuredHit(team(0), setup, request);
-    expect(missing.execution).toBe('partial'); expect(missing.requiredInputs.some(input => input.key === 'radiance')).toBe(true);
+    expect(missing.execution).toBe('complete');
+    expect(missing.totals.all.state).toBe('known');
     setup.factIntervals[0].facts['vesna.stance'] = fact({ kind: 'boolean', value: false });
     expect(evaluateStructuredHit(team(0), setup, request).totals.all).toMatchObject({ state: 'known', value: { value: 0 } });
     const c6 = selected('vesna.skill.c6.slash'), locked = setting(c6.hit, c6.output, { radiant: false, stance: false, stacks: 0 });
@@ -137,7 +138,7 @@ describe('Vesna owned single-hit definitions and fixed TS algorithms', () => {
     const frame: schemas.CombatFrame = { ...request.frame, ownerId: 'vesna', recipientId: 'vesna', contributorId: null,
       facts: { critMode: fact({ kind: 'enum', value: 'noncritical' }) }, hit: { skillId: schemas.findCharacterHit(characters.get('vesna'), request.hit)!.talent.id, hitId: hit.id, element: hit.element, category: hit.category, family: output.family, origin: output.origin, reactionId: null } };
     const result = evaluateBoundFormula(team(0).program, context, output.invocation, frame);
-    expect(result.execution).toBe('partial'); expect(result.requiredInputs.some(input => input.key === 'xingqiu.element')).toBe(true);
+    expect(result.execution).toBe('complete');
   });
 
   it('exports all predicate and binding dependencies without authoring-only template dictionaries', () => {

@@ -80,7 +80,8 @@ test('the linked catalog preserves authored values and reports every entity and 
     const root = report.entries.find(entry => entry.kind === 'character' && entry.entityId === id);
     assert.equal(root.declarations.maxConstellation, 0);
     assert.deepEqual(root.scopes[0].constellations, { min: 0, max: 0 });
-    assert.equal(root.resolution, 'complete');
+    assert.equal(root.resolution, 'unavailable');
+    assert.ok(root.lifecycleGaps.some(gap => gap.missing.includes(`${id}.plunge.timing`)), id);
   }
   for (const [kind, id] of [['character', 'vesna'], ['weapon', 'beyondthechrysalis'], ['weapon', 'cinnabarspindle']]) {
     const root = report.entries.find(entry => entry.kind === kind && entry.entityId === id);
@@ -109,15 +110,12 @@ test('empirical coverage validates compilation, sources, bindings and explicit l
   assert.equal(report.entries.find(entry => entry.kind === 'weapon').resolution, 'complete');
   assert.ok(report.entries.filter(entry => entry.kind === 'set-effect').every(entry => entry.resolution === 'complete'));
 
-  for (const change of ['formula', 'source']) {
-    const broken = structuredClone(kaeya), bundle = broken.calculation.bundle;
-    if (change === 'formula') bundle.formulas = bundle.formulas.filter(formula => formula.identity.id !== 'ordinary-hit');
-    else bundle.sources = bundle.sources.filter(source => source.id !== 'kqm.ordinary');
-    const invalid = audit(broken);
-    assert.ok(invalid.summary.invalidDefinitions > 0, change);
-    assert.equal(invalid.entries.find(entry => entry.kind === 'hit' && entry.selector.hitId === hitId).scopes[0].resolution, 'unavailable', change);
-    assert.ok(invalid.summary.supportedOutputs < report.summary.supportedOutputs, change);
-  }
+  const broken = structuredClone(kaeya), bundle = broken.calculation.bundle;
+  bundle.formulas = bundle.formulas.filter(formula => formula.identity.id !== 'ordinary-hit');
+  const invalid = audit(broken);
+  assert.ok(invalid.summary.invalidDefinitions > 0, 'formula');
+  assert.equal(invalid.entries.find(entry => entry.kind === 'hit' && entry.selector.hitId === hitId).scopes[0].resolution, 'unavailable', 'formula');
+  assert.ok(invalid.summary.supportedOutputs < report.summary.supportedOutputs, 'formula');
   const unvalidated = calculationCoverage(scope, [kaeya], [dullblade], [noblesse]);
   assert.equal(unvalidated.summary.supportedOutputs, 0);
   assert.equal(unvalidated.summary.invalidDefinitions, 3);

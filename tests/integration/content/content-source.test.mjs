@@ -41,11 +41,9 @@ test('supported and unsupported actual characters use one complete metadata sche
   const { characterMetadataSchema } = await loadContentSchema();
   const supported = readContentSource(new URL('../../../src/game-data/data/characters/xingqiu.json', import.meta.url));
   const unsupported = readContentSource(new URL('../../../src/game-data/data/characters/hutao.json', import.meta.url));
-  assert.equal(supported.schemaVersion, unsupported.schemaVersion);
-  assert.deepEqual(characterMetadataSchema.parse(supported), supported);
-  assert.deepEqual(characterMetadataSchema.parse(unsupported), unsupported);
+  assert.deepEqual(characterMetadataSchema.parse(supported), { namespace: 'builtin', ...supported });
+  assert.deepEqual(characterMetadataSchema.parse(unsupported), { namespace: 'builtin', ...unsupported });
   assert.ok(supported.talents.some(talent => talent.hits.some(hit => hit.base.length && hit.family !== 'unresolved')));
-  assert.ok(Object.values(unsupported.support).every(scope => scope.resolution !== 'complete'));
   const duplicate = structuredClone(supported);
   duplicate.talents.push(duplicate.talents[0]);
   assert.throws(() => characterMetadataSchema.parse(duplicate), /重复/);

@@ -114,31 +114,33 @@ describe('source-backed query coverage preserves all other guards', () => {
     expect(JSON.stringify(build)).toBe(original);
   });
 
-  it('retains the counter and weapon trigger inputs, unknown crit and invalid structural derivatives', async () => {
+  it('applies unified safe fallbacks for missing counter/weapon/crit inputs while rejecting invalid structural derivatives', async () => {
     const build = await buildFor('beidou', 'wastergreatsword');
     const missing = evaluateDamage(build, { ...request(build), facts: undefined }, defaultEnemy());
-    expect(missing.value).toBeNull();
-    expect(missing.issues.some(issue => issue.code === 'unknown' && issue.message.includes('counterCharge'))).toBe(true);
+    expect(missing.status).toBe('complete');
+    expect(missing.value).toBeGreaterThan(0);
+    expect(missing.value!).toBeLessThan(evaluateDamage(build, request(build), defaultEnemy()).value!);
     const weapon = await getWeapon('wolfsgravestone');
-    const unsupported = evaluateDamage({ ...build, weapon }, request(build), defaultEnemy());
-    expect(unsupported.value).toBeNull();
-    expect(unsupported.structured?.requiredInputs.map(input => input.key)).toContain('wolfsgravestone.low-target-hitActive');
+    const fallbackWeapon = evaluateDamage({ ...build, weapon }, request(build), defaultEnemy());
+    expect(fallbackWeapon.status).toBe('complete');
+    expect(fallbackWeapon.value).toBeGreaterThan(0);
     const configured = request(build);
     configured.facts!.push({ subject: { kind: 'actor', id: 'owner' }, values: { 'wolfsgravestone.low-target-hitActive': {
       value: { kind: 'boolean', value: false }, provenance: 'explicit', sourceRefs: [] } } });
-    expect(evaluateDamage({ ...build, weapon }, configured, defaultEnemy()).value).toBeGreaterThan(0);
-    expect(evaluateDamage(build, { ...request(build), crit: null }, defaultEnemy()).value).toBeNull();
+    expect(evaluateDamage({ ...build, weapon }, configured, defaultEnemy()).value).toBeCloseTo(fallbackWeapon.value!, 8);
+    const fallbackCrit = evaluateDamage(build, { ...request(build), crit: null }, defaultEnemy());
+    expect(fallbackCrit.status).toBe('complete');
+    expect(fallbackCrit.assumptions?.some(a => a.key === 'critMode')).toBe(true);
     expect(evaluateDamage({ ...build, weapon: await getWeapon('dullblade') }, request(build), defaultEnemy()).status).toBe('invalid');
     expect(evaluateDamage({ ...build, refinement: 2 }, request(build), defaultEnemy()).status).toBe('invalid');
   });
 
-  it('requires Kaeya C1 Cryo/Frozen aura inputs for normal hits while keeping C4 Skill damage complete', async () => {
+  it('safely skips Kaeya C1 Cryo/Frozen aura bonus when omitted while keeping C4 Skill damage complete', async () => {
     const build = await buildFor('kaeya', 'dullblade', 1);
     const normal = build.character.talents.find(talent => talent.category === 'normal')!;
     const output = evaluateDamage(build, { ...selectCatalogHit(build, normal.id, 0), crit: 'expected', reaction: 'none' }, defaultEnemy());
-    expect(output.status).toBe('partial');
-    expect(output.issues.some(issue => issue.code === 'unknown')).toBe(true);
-    expect(output.structured?.requiredInputs.map(input => input.key)).toEqual(expect.arrayContaining(['aura.cryo', 'aura.frozen']));
+    expect(output.status).toBe('complete');
+    expect(output.value).toBeGreaterThan(0);
     expect(evaluateDamage({ ...build, constellation: 4 }, request(build), defaultEnemy()).status).toBe('complete');
   });
 

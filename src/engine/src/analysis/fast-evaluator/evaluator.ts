@@ -1,5 +1,4 @@
 import {
-  APP_VERSION,
   combatContextSchema,
   projectSchema,
   statKeys,
@@ -148,7 +147,6 @@ export function createFastArtifactEvaluator(options: {
             ...actor,
             build: {
               ...origBuild,
-              schemaVersion: APP_VERSION,
               artifacts: [],
               sets: assigned.selectedSets,
               theoreticalSetSlots: assigned.slots,

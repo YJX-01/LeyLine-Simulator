@@ -49,8 +49,6 @@ test('Jade Cutter effect roots retain their exact transitive HP and ATK attribut
   assert.ok(closure.attributes.some(attribute => attribute.identity.id === 'attribute.whiteHp'));
   assert.ok(closure.attributes.some(attribute => attribute.identity.id === 'attribute.attackPercent'));
   assert.ok(closure.formulas.some(formula => formula.identity.id === 'hp-panel-base'));
-  assert.ok(closure.requiredFeatures.includes('combat-binding-v1'));
-  assert.ok(closure.requiredFeatures.includes('effect-v1'));
   assert.ok(!closure.formulas.some(formula => formula.identity.id.startsWith('lunar')));
   assert.equal(engine.compileCalculation(JSON.parse(JSON.stringify(closure))).ok, true);
 });

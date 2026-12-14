@@ -51,7 +51,11 @@ function captureActorRefSnapshot(input: unknown): PreparedTeamRefEntry['actors']
     }
     if (!build || typeof build !== 'object') return null;
     const talents = build.talents as { normal?: unknown; skill?: unknown; burst?: unknown } | undefined;
-    const scalarSig = `${build.level}|${build.ascension}|${build.constellation}|${build.refinement}|${build.weaponLevel}|${build.weaponAscension}|${talents?.normal}|${talents?.skill}|${talents?.burst}|${Array.isArray(build.artifacts) ? build.artifacts.length : -1}`;
+    const artifacts = Array.isArray(build.artifacts) ? build.artifacts as { slot?: unknown; setId?: unknown; level?: unknown; mainStat?: unknown; inventory?: { accountId?: unknown; itemId?: unknown } | null }[] : null;
+    const artifactSig = artifacts
+      ? artifacts.map(a => `${a?.slot ?? ''}:${a?.setId ?? ''}:${a?.level ?? ''}:${a?.mainStat ?? ''}:${a?.inventory ? `${a.inventory.accountId}:${a.inventory.itemId}` : ''}`).join(',')
+      : '-1';
+    const scalarSig = `${build.level}|${build.ascension}|${build.constellation}|${build.refinement}|${build.weaponLevel}|${build.weaponAscension}|${talents?.normal}|${talents?.skill}|${talents?.burst}|${artifactSig}`;
     out.push({
       id,
       element,

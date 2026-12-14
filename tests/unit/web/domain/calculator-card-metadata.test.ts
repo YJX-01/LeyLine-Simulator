@@ -31,7 +31,7 @@ it('rejects orphaned card references and repeated pins or types before adopting 
     expect(characterMetadataSchema.safeParse({ ...metadata, calculator }).success).toBe(false);
   }
   const weapon = (await getWeapon('beyondthechrysalis')).metadata;
-  expect(weapon.calculator?.buffs?.['beyondthechrysalis.loyalWind']?.alias).toBe('忠忱之风');
+  expect(weapon.calculator?.buffs?.['beyondthechrysalis.loyalWind']?.alias).toBe('蝶变忠忱之风');
   expect(weaponMetadataSchema.safeParse({ ...weapon, calculator: { buffs: { [id]: { alias: '错用来源' } } } }).success).toBe(false);
 });
 

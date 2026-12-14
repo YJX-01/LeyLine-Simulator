@@ -171,7 +171,7 @@ describe.skipIf(!existsSync(path))('recorded Vesna through the production calcul
     expect(Object.keys(portable.content.mainStats)).toHaveLength(1);
     const wire = JSON.stringify(portable);
     expect(wire).not.toMatch(/"(?:repository|retrievedAt|invocation)"\s*:/);
-    expect(() => parseDamageCalculator(JSON.stringify({ ...JSON.parse(wire), schemaVersion: 5 }))).toThrow();
+    expect(() => parseDamageCalculator(JSON.stringify({ ...JSON.parse(wire), kind: 'invalid-kind' }))).toThrow();
     const reopenedPair = parseDamageCalculator(wire);
     expect(reopenedPair.baseline?.candidate.actors[0].build?.refinement).toBe(1);
     expect(reopenedPair.project.candidate.actors[0].build?.refinement).toBe(2);

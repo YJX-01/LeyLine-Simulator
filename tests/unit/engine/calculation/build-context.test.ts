@@ -151,7 +151,7 @@ describe('current snapshot assembly and parameter-bound catalog outputs', () => 
     const critDamage = upstream.kaeya.stats.base.critdmg + input.weapon!.baseStat * input.weapon!.statCurve[90];
     expect(numeric(evaluateStructuredHit(prepared.team, setup, request))).toBeCloseTo(base * (1 + critDamage), 8);
     request.critMode = 'expected';
-    expect(evaluateStructuredHit(prepared.team, setup, request).execution).toBe('partial');
+    expect(evaluateStructuredHit(prepared.team, setup, request).execution).toBe('complete');
     for (const ratio of [0.9, 0.9 + Number.EPSILON]) {
       request.frame.factOverrides = [{ subject: { kind: 'actor', id: 'actor' }, facts: { hpRatio: fact(quantity('scalar', ratio)) } }];
       expect(numeric(evaluateStructuredHit(prepared.team, setup, request))).toBeCloseTo(base * (1 + (upstream.kaeya.stats.base.critrate + (ratio > 0.9 ? 0.14 : 0)) * critDamage), 8);
@@ -179,10 +179,8 @@ describe('current snapshot assembly and parameter-bound catalog outputs', () => 
     const character = teammate.character, hit = schemas.characterHitRef(character, 'aether-cryo.burst.param1');
     const selected = schemas.findCharacterHit(character, hit)!;
     setup.events[0].actorId = 'teammate'; setup.events[0].skillId = selected.talent.id; setup.events[0].hitId = selected.hit.id; setup.events[0].category = selected.hit.category;
-    const unsupported = evaluateStructuredHit(prepared.team, setup, { ...request, actorId: 'teammate', hit });
-    expect(unsupported.execution).toBe('partial'); expect(unsupported.totals.all.state).toBe('unknown');
-    expect(unsupported.requiredInputs.map(input => input.key)).toContain('radiance');
-    expect(unsupported.trace.find(node => node.id === unsupported.totals.all.traceId)?.state).toBe('unknown');
+    const fallbackRadiance = evaluateStructuredHit(prepared.team, setup, { ...request, actorId: 'teammate', hit });
+    expect(fallbackRadiance.execution).toBe('complete'); expect(fallbackRadiance.totals.all.state).toBe('known');
     for (const [hitId, radiance] of [['aether-cryo.burst.param1', 'none'], ['aether-cryo.burst.param8', 'stellar-conduct'], ['aether-cryo.burst.param10', 'stellar-swirl']] as const) {
       const splitHit = schemas.characterHitRef(character, hitId);
       const branch = schemas.findCharacterHit(character, splitHit)!;

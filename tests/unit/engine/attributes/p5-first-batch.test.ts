@@ -19,7 +19,9 @@ describe('P5 first-batch independent parameter and HP-condition calculations', (
     const result = evaluateDamage(build, { ...selectCatalogHit(build, `${id}.skill`, hitIndex), crit: null, reaction: null, facts: hpFacts('owner', 1) }, undefined);
     expect(result.parts.attack).toBeCloseTo((characterAttack + 38.7413 * 7.346 + 116.7) * (1 + attackPercent), 9);
     expect(result.parts.multiplier).toBe(multiplier);
-    expect(result.value).toBeNull(); // No invented enemy or observed crit/reaction.
+    expect(result.status).toBe('complete');
+    expect(result.value).toBeGreaterThan(0);
+    expect(result.assumptions?.some(a => a.key === 'critMode')).toBe(true);
   });
 
   it('uses a strict 90% HP threshold and actual refinement values without assuming unknown HP', async () => {
@@ -29,6 +31,6 @@ describe('P5 first-batch independent parameter and HP-condition calculations', (
     expect(resolveBuild(build, { hpRatio: 0.9 }).stats.critRate).toBeCloseTo(0.05, 12);
     expect(resolveBuild(build, { hpRatio: 1 }).stats.critRate).toBeCloseTo(0.05 + 0.14, 12);
     expect(resolveBuild({ ...build, refinement: 5 }, { hpRatio: 1 }).stats.critRate).toBeCloseTo(0.05 + 0.28, 12);
-    expect(resolveBuild(build, { hpRatio: null }).issues.some(issue => issue.code === 'unknown')).toBe(true);
+    expect(resolveBuild(build, { hpRatio: null }).stats.critRate).toBeCloseTo(0.05, 12);
   });
 });

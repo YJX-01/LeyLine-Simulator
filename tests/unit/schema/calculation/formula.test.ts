@@ -16,7 +16,7 @@ describe('data-only template configuration from adopted Nahida scaling', () => {
     expect(parsed.template).toEqual({ id: 'scaled-damage', output: 'base', terms: [
       { stat: 'attack', attribute: 'attack', ratio: 'attackRate' }, { stat: 'elementalMastery', attribute: 'em', ratio: 'emRate' },
     ] });
-    expect(Object.keys(parsed).sort()).toEqual(['identity', 'schemaVersion', 'sources', 'template']);
+    expect(Object.keys(parsed).sort()).toEqual(['identity', 'sources', 'template']);
   });
 
   it.each(['nodes', 'inputs', 'outputs', 'stages', 'modifierPorts', 'code'])('rejects imported %s overrides on the actual recipe', field => {

@@ -70,7 +70,7 @@ describe('Vesna source actions and fixed event-state execution', () => {
     const canonical = read('src/game-data/data/actions/vesna.json');
     expect(compileCharacterActions(canonical, character, library).ok).toBe(true);
     expect(compileCharacterActions(actions, character).ok).toBe(true);
-    expect(actions.actions).toHaveLength(15);
+    expect(actions.actions).toHaveLength(16);
     expect(actions.actions.every(action => action.durationMs === null && action.cancelAfterMs === null && action.hits.every(hit => hit.offsetsMs.every(offset => offset === null)))).toBe(true);
     expect(await getCharacterActions({ namespace: 'builtin', id: 'missing-actions' })).toBeNull();
     const mismatch = structuredClone(actions); mismatch.character.id = 'other';
@@ -139,9 +139,9 @@ describe('Vesna source actions and fixed event-state execution', () => {
     expect(result.requiredInputs.some(input => input.key === 'vesna.swordQiCostSixths' && input.requiredBy.length)).toBe(false);
   });
 
-  it('keeps missing paid cost unknown and rejects explicit invalid resources, stages and C6 unlocks', () => {
+  it('rejects missing paid cost (falls back to 0 outside 1..6) and explicit invalid resources, stages and C6 unlocks', () => {
     const input = request(); active(input);
-    expect(run([action('special.3')], input).execution).toBe('partial');
+    expect(run([action('special.3')], input).execution).toBe('invalid');
     expect(run([action('special.3', 0, { 'vesna.swordQiCostSixths': fact(quantity('count', 7)) })], input).execution).toBe('invalid');
     expect(run([action('special.3', 0, { 'vesna.swordQiCostSixths': fact(quantity('count', 0)) })], input).execution).toBe('invalid');
     expect(run([action('special.2', 0, { 'vesna.swordQiCostSixths': fact(quantity('count', 6)) })], input).execution).toBe('invalid');

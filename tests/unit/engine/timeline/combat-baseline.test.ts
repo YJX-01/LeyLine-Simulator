@@ -59,6 +59,10 @@ it('evaluates an axis without action definitions with Bennett’s cast field and
   const de = addTestAction(project, 'dealer', 'keqing.skill', 2200);
   project.combatBaseline = { ...DEFAULT_COMBAT_BASELINE };
   spawnActionChildren(project, [bq, fq, de]);
+  // On-field cast buffs default to the caster; hand Bennett's field off to the on-field dealer.
+  for (const buff of project.buffs ?? []) {
+    if (buff.actorId === 'bennett') buff.recipientId = 'dealer';
+  }
   const schedule = summarizeTimelineSchedule(project);
   expect(schedule.conflicts).toEqual([]);
   const hit = project.timeline.find(record => record.actor === 'dealer' && record.kind === 'damage')!;
