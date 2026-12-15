@@ -927,20 +927,8 @@
           },
           "states": [
             {
-              "key": "razor.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "razor.wolfWithin",
+              "label": "雷狼",
               "type": {
                 "kind": "boolean"
               },
@@ -962,6 +950,7 @@
             },
             {
               "key": "razor.electroSigils",
+              "label": "雷之印",
               "type": {
                 "kind": "quantity",
                 "unit": "count"

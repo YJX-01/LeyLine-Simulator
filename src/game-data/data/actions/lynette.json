@@ -646,41 +646,8 @@
           },
           "states": [
             {
-              "key": "lynette.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
-              "key": "lynette.bogglecatBoxActive",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 12567
-                }
-              }
-            },
-            {
               "key": "lynette.bogglecatAbsorbed",
+              "label": "惊奇猫猫盒",
               "type": {
                 "kind": "boolean"
               },
@@ -702,6 +669,7 @@
             },
             {
               "key": "lynette.enigmaInfusion",
+              "label": "风元素附魔",
               "type": {
                 "kind": "boolean"
               },
@@ -723,34 +691,6 @@
             }
           ],
           "transitions": [
-            {
-              "id": "enter-bogglecat-box",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "lynette.burst"
-                ]
-              },
-              "phase": "after",
-              "priority": 1,
-              "updates": [
-                {
-                  "state": "lynette.bogglecatBoxActive",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                }
-              ]
-            },
             {
               "id": "enter-enigma-infusion-c6",
               "selector": {

@@ -680,41 +680,8 @@
           },
           "states": [
             {
-              "key": "sucrose.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
-              "key": "sucrose.largeWindSpiritActive",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 6083
-                }
-              }
-            },
-            {
               "key": "sucrose.hexereiSkillWindow",
+              "label": "小型风灵",
               "type": {
                 "kind": "boolean"
               },
@@ -736,6 +703,7 @@
             },
             {
               "key": "sucrose.hexereiBurstWindow",
+              "label": "大型风灵",
               "type": {
                 "kind": "boolean"
               },
@@ -757,34 +725,6 @@
             }
           ],
           "transitions": [
-            {
-              "id": "enter-largeWindSpiritActive",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "sucrose.burst"
-                ]
-              },
-              "phase": "after",
-              "priority": 1,
-              "updates": [
-                {
-                  "state": "sucrose.largeWindSpiritActive",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                }
-              ]
-            },
             {
               "id": "enter-hexereiSkillWindow",
               "selector": {

@@ -920,41 +920,8 @@
           },
           "states": [
             {
-              "key": "emilie.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
-              "key": "emilie.lumidouceCaseActive",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 22000
-                }
-              }
-            },
-            {
               "key": "emilie.abidingFragrance",
+              "label": "香迹留驻",
               "type": {
                 "kind": "boolean"
               },
@@ -976,35 +943,6 @@
             }
           ],
           "transitions": [
-            {
-              "id": "enter-lumidouceCaseActive",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "emilie.skill",
-                  "emilie.burst"
-                ]
-              },
-              "phase": "after",
-              "priority": 1,
-              "updates": [
-                {
-                  "state": "emilie.lumidouceCaseActive",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                }
-              ]
-            },
             {
               "id": "enter-abidingFragrance",
               "selector": {

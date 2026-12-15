@@ -578,20 +578,8 @@
           },
           "states": [
             {
-              "key": "sethos.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "sethos.twilightMeditation",
+              "label": "寂想瞑影",
               "type": {
                 "kind": "boolean"
               },

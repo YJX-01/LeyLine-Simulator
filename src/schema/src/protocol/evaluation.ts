@@ -49,6 +49,7 @@ export interface ActionStateVariableInfo {
   kind: 'value' | 'stacked';
   type: import('../calculation/values').ValueType;
   capacity: number | null;
+  defaultDurationMs?: number;
 }
 export interface ActionStateSegment {
   stateKey: string;
@@ -57,7 +58,6 @@ export interface ActionStateSegment {
   value: import('../calculation/values').Value | null;
   source: 'derived' | 'override';
   overrideId?: string;
-  overrideKind?: 'point' | 'interval';
 }
 export interface EvaluationResult {
   status: 'complete' | 'partial' | 'invalid';

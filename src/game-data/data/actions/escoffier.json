@@ -519,72 +519,8 @@
           "template": {
             "id": "event-state"
           },
-          "states": [
-            {
-              "key": "escoffier.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
-              "key": "escoffier.coldStorage",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 20000
-                }
-              }
-            }
-          ],
-          "transitions": [
-            {
-              "id": "enter-coldStorage",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "escoffier.skill"
-                ]
-              },
-              "phase": "after",
-              "priority": 1,
-              "updates": [
-                {
-                  "state": "escoffier.coldStorage",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                }
-              ]
-            }
-          ]
+          "states": [],
+          "transitions": []
         }
       ]
     },

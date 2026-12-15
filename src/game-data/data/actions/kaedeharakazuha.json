@@ -679,6 +679,15 @@
       "spawnsBuffs": [
         {
           "buff": {
+            "id": "kaedeharakazuha.c2.autumn-em"
+          },
+          "durationMs": 8000,
+          "activation": {
+            "constellation": 2
+          }
+        },
+        {
+          "buff": {
             "id": "kaedeharakazuha.c6.crimson-momiji"
           },
           "durationMs": 5000,
@@ -731,72 +740,8 @@
           "template": {
             "id": "event-state"
           },
-          "states": [
-            {
-              "key": "kaedeharakazuha.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
-              "key": "kaedeharakazuha.autumnWhirlwind",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 8000
-                }
-              }
-            }
-          ],
-          "transitions": [
-            {
-              "id": "enter-autumnWhirlwind",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "kaedeharakazuha.burst"
-                ]
-              },
-              "phase": "after",
-              "priority": 1,
-              "updates": [
-                {
-                  "state": "kaedeharakazuha.autumnWhirlwind",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                }
-              ]
-            }
-          ]
+          "states": [],
+          "transitions": []
         }
       ]
     },

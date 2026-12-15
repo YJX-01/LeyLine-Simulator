@@ -907,20 +907,8 @@
           },
           "states": [
             {
-              "key": "aratakiitto.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "aratakiitto.oniKingActive",
+              "label": "怒目鬼王",
               "type": {
                 "kind": "boolean"
               },
@@ -937,29 +925,6 @@
                   "kind": "quantity",
                   "unit": "milliseconds",
                   "value": 11000
-                }
-              }
-            },
-            {
-              "key": "aratakiitto.superlativeSuperstrength",
-              "type": {
-                "kind": "quantity",
-                "unit": "count"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "quantity",
-                "unit": "count",
-                "value": 0
-              },
-              "capacity": 5,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 60000
                 }
               }
             }
@@ -1013,126 +978,6 @@
                 {
                   "state": "aratakiitto.oniKingActive",
                   "operation": "clear"
-                }
-              ]
-            },
-            {
-              "id": "gain-sss-n2-and-skill",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "aratakiitto.normal.2",
-                  "aratakiitto.skill"
-                ]
-              },
-              "phase": "after",
-              "priority": 3,
-              "updates": [
-                {
-                  "state": "aratakiitto.superlativeSuperstrength",
-                  "operation": "add",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "quantity",
-                      "unit": "count",
-                      "value": 1
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "id": "gain-sss-n4",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "aratakiitto.normal.4"
-                ]
-              },
-              "phase": "after",
-              "priority": 4,
-              "updates": [
-                {
-                  "state": "aratakiitto.superlativeSuperstrength",
-                  "operation": "add",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "quantity",
-                      "unit": "count",
-                      "value": 2
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "id": "gain-sss-c1-burst",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "aratakiitto.burst"
-                ]
-              },
-              "phase": "after",
-              "priority": 5,
-              "activation": {
-                "constellation": 1
-              },
-              "updates": [
-                {
-                  "state": "aratakiitto.superlativeSuperstrength",
-                  "operation": "add",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "quantity",
-                      "unit": "count",
-                      "value": 2
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "id": "consume-sss-charged",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "aratakiitto.charged"
-                ]
-              },
-              "phase": "after",
-              "priority": 6,
-              "updates": [
-                {
-                  "state": "aratakiitto.superlativeSuperstrength",
-                  "operation": "consume",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "quantity",
-                      "unit": "count",
-                      "value": 1
-                    }
-                  }
                 }
               ]
             }

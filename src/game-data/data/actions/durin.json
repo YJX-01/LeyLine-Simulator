@@ -601,20 +601,8 @@
           },
           "states": [
             {
-              "key": "durin.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "durin.whiteDragonActive",
+              "label": "白龙",
               "type": {
                 "kind": "boolean"
               },
@@ -636,6 +624,7 @@
             },
             {
               "key": "durin.blackDragonActive",
+              "label": "黑龙",
               "type": {
                 "kind": "boolean"
               },

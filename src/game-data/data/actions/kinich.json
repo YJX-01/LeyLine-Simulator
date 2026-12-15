@@ -685,20 +685,8 @@
           },
           "states": [
             {
-              "key": "kinich.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "kinich.nightsoulBlessing",
+              "label": "夜魂加持",
               "type": {
                 "kind": "boolean"
               },
@@ -715,48 +703,6 @@
                   "kind": "quantity",
                   "unit": "milliseconds",
                   "value": 10000
-                }
-              }
-            },
-            {
-              "key": "kinich.firstCannonAvailable",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 10000
-                }
-              }
-            },
-            {
-              "key": "kinich.ajawActive",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 15000
                 }
               }
             }
@@ -787,74 +733,6 @@
                       "value": true
                     }
                   }
-                },
-                {
-                  "state": "kinich.firstCannonAvailable",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "id": "consume-firstCannon",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "kinich.skill.cannon",
-                  "kinich.skill.cannon.c6"
-                ]
-              },
-              "phase": "after",
-              "priority": 2,
-              "updates": [
-                {
-                  "state": "kinich.firstCannonAvailable",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": false
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "id": "enter-ajawActive",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "kinich.burst"
-                ]
-              },
-              "phase": "after",
-              "priority": 3,
-              "updates": [
-                {
-                  "state": "kinich.ajawActive",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
                 }
               ]
             },
@@ -877,10 +755,6 @@
               "updates": [
                 {
                   "state": "kinich.nightsoulBlessing",
-                  "operation": "clear"
-                },
-                {
-                  "state": "kinich.firstCannonAvailable",
                   "operation": "clear"
                 }
               ]

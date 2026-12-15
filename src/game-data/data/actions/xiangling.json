@@ -661,41 +661,8 @@
           },
           "states": [
             {
-              "key": "xiangling.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
-              "key": "xiangling.guobaActive",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 7300
-                }
-              }
-            },
-            {
               "key": "xiangling.pyronadoActive",
+              "label": "旋火轮",
               "type": {
                 "kind": "boolean"
               },
@@ -717,34 +684,6 @@
             }
           ],
           "transitions": [
-            {
-              "id": "enter-guobaActive",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "xiangling.skill"
-                ]
-              },
-              "phase": "after",
-              "priority": 1,
-              "updates": [
-                {
-                  "state": "xiangling.guobaActive",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                }
-              ]
-            },
             {
               "id": "enter-pyronadoActive",
               "selector": {

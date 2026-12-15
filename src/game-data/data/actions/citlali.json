@@ -347,20 +347,8 @@
           },
           "states": [
             {
-              "key": "citlali.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "citlali.itzpapaPresent",
+              "label": "伊兹帕帕",
               "type": {
                 "kind": "boolean"
               },

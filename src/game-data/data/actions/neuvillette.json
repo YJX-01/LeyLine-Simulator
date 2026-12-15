@@ -783,43 +783,8 @@
           },
           "states": [
             {
-              "key": "neuvillette.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
-              "key": "neuvillette.sourcewaterDroplets",
-              "type": {
-                "kind": "quantity",
-                "unit": "count"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "quantity",
-                "unit": "count",
-                "value": 0
-              },
-              "capacity": 9,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 15000
-                }
-              }
-            },
-            {
               "key": "neuvillette.legalEvaluationOrEquitableJudgment",
+              "label": "衡平推裁",
               "type": {
                 "kind": "boolean"
               },
@@ -841,64 +806,6 @@
             }
           ],
           "transitions": [
-            {
-              "id": "spawn-droplets-skill",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "neuvillette.skill"
-                ]
-              },
-              "phase": "after",
-              "priority": 1,
-              "updates": [
-                {
-                  "state": "neuvillette.sourcewaterDroplets",
-                  "operation": "add",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "quantity",
-                      "unit": "count",
-                      "value": 3
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "id": "spawn-droplets-burst",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "neuvillette.burst"
-                ]
-              },
-              "phase": "after",
-              "priority": 2,
-              "updates": [
-                {
-                  "state": "neuvillette.sourcewaterDroplets",
-                  "operation": "add",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "quantity",
-                      "unit": "count",
-                      "value": 6
-                    }
-                  }
-                }
-              ]
-            },
             {
               "id": "enter-equitable-judgment",
               "selector": {
@@ -923,18 +830,6 @@
                     "value": {
                       "kind": "boolean",
                       "value": true
-                    }
-                  }
-                },
-                {
-                  "state": "neuvillette.sourcewaterDroplets",
-                  "operation": "consume",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "quantity",
-                      "unit": "count",
-                      "value": 3
                     }
                   }
                 }

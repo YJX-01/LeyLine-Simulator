@@ -615,20 +615,8 @@
           },
           "states": [
             {
-              "key": "aloy.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "aloy.coilStacks",
+              "label": "线圈",
               "type": {
                 "kind": "quantity",
                 "unit": "count"
@@ -652,6 +640,7 @@
             },
             {
               "key": "aloy.rushingIce",
+              "label": "冰驰",
               "type": {
                 "kind": "boolean"
               },

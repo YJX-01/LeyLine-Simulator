@@ -723,20 +723,8 @@
           },
           "states": [
             {
-              "key": "eula.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "eula.grimheartStacks",
+              "label": "冷酷之心",
               "type": {
                 "kind": "quantity",
                 "unit": "count"
@@ -760,6 +748,7 @@
             },
             {
               "key": "eula.grimheartShredApplied",
+              "label": "冷酷之心减抗",
               "type": {
                 "kind": "boolean"
               },
@@ -781,6 +770,7 @@
             },
             {
               "key": "eula.grimheartSpentWindow",
+              "label": "冷酷之心物伤",
               "type": {
                 "kind": "boolean"
               },
@@ -797,27 +787,6 @@
                   "kind": "quantity",
                   "unit": "milliseconds",
                   "value": 18000
-                }
-              }
-            },
-            {
-              "key": "eula.lightfallSword",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 8050
                 }
               }
             }
@@ -924,57 +893,6 @@
                       "value": true
                     }
                   }
-                }
-              ]
-            },
-            {
-              "id": "enter-lightfall",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "eula.burst"
-                ]
-              },
-              "phase": "after",
-              "priority": 4,
-              "updates": [
-                {
-                  "state": "eula.lightfallSword",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "id": "leave-trigger-lightfall",
-              "selector": {
-                "kinds": [
-                  "action",
-                  "state-change"
-                ],
-                "actor": "any",
-                "target": "any",
-                "observation": {
-                  "key": "leftField",
-                  "test": "true"
-                }
-              },
-              "phase": "after",
-              "priority": 5,
-              "updates": [
-                {
-                  "state": "eula.lightfallSword",
-                  "operation": "clear"
                 }
               ]
             }

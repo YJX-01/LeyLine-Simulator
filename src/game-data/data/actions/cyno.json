@@ -1128,20 +1128,8 @@
           },
           "states": [
             {
-              "key": "cyno.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "cyno.pactsworn",
+              "label": "启途誓使",
               "type": {
                 "kind": "boolean"
               },

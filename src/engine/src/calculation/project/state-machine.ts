@@ -84,12 +84,18 @@ export function evaluateStateMachine(program: CompiledCalculation, contextInput:
     open.value = nextValue;
   };
   for (const state of machine.states) {
+    const defaultDurationMs = state.duration?.kind === 'literal'
+      && state.duration.value.kind === 'quantity'
+      && state.duration.value.unit === 'milliseconds'
+      ? state.duration.value.value
+      : undefined;
     variables.push({
       key: state.key,
       ...(state.label ? { label: state.label } : {}),
       kind: state.kind,
       type: state.type,
       capacity: state.capacity,
+      ...(defaultDurationMs !== undefined && defaultDurationMs > 0 ? { defaultDurationMs } : {}),
     });
   }
   if (Object.keys(request.initial).some(key => !definitions.has(key))) return invalid('invalid-range', '/initial', '初始状态包含未声明字段。');
@@ -186,6 +192,7 @@ export function evaluateStateMachine(program: CompiledCalculation, contextInput:
     }
   };
   const snapshot = (event: typeof ordered[number], phase: CombatFrame['phase'], unavailable?: EvaluatedValue) => {
+    if (!machine.states.length) return;
     const facts: CalculationFactFrame['facts'] = {};
     for (const definition of machine.states) {
       if (session.enter(origin, 'state-frame', 1)) return;
@@ -198,7 +205,9 @@ export function evaluateStateMachine(program: CompiledCalculation, contextInput:
       outputs[JSON.stringify([event.id, phase, definition.key])] = value;
       facts[definition.key] = { value: value.state === 'known' ? value.value : null, provenance: 'derived', sourceRefs: machine.sources };
     }
-    stateFrames.push({ id: request.id + '.' + stateFrames.length, subject: { kind: 'actor', id: owner.id }, eventId: event.id, phase, facts });
+    if (Object.keys(facts).length) {
+      stateFrames.push({ id: request.id + '.' + stateFrames.length, subject: { kind: 'actor', id: owner.id }, eventId: event.id, phase, facts });
+    }
   };
   for (const event of ordered) {
     if (session.budgetValue || outputs.invalid) break;

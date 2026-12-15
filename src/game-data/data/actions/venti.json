@@ -1119,20 +1119,8 @@
           },
           "states": [
             {
-              "key": "venti.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "venti.stormeye",
+              "label": "暴风之眼",
               "type": {
                 "kind": "boolean"
               },
@@ -1149,27 +1137,6 @@
                   "kind": "quantity",
                   "unit": "milliseconds",
                   "value": 8000
-                }
-              }
-            },
-            {
-              "key": "venti.skywardUpcurrent",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 20000
                 }
               }
             }
@@ -1192,37 +1159,6 @@
               "updates": [
                 {
                   "state": "venti.stormeye",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "id": "enter-skyward-upcurrent",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "venti.skill.hold"
-                ]
-              },
-              "phase": "after",
-              "priority": 2,
-              "activation": {
-                "ascension": 1
-              },
-              "updates": [
-                {
-                  "state": "venti.skywardUpcurrent",
                   "operation": "set",
                   "value": {
                     "kind": "literal",

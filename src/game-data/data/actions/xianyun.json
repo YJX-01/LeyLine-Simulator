@@ -798,41 +798,8 @@
           },
           "states": [
             {
-              "key": "xianyun.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
-              "key": "xianyun.cloudTransmogrification",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 3667
-                }
-              }
-            },
-            {
               "key": "xianyun.skyladderAttackWindow",
+              "label": "步天梯",
               "type": {
                 "kind": "boolean"
               },
@@ -851,106 +818,9 @@
                   "value": 15000
                 }
               }
-            },
-            {
-              "key": "xianyun.starwicker",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 16000
-                }
-              }
             }
           ],
           "transitions": [
-            {
-              "id": "enter-cloudTransmogrification",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "xianyun.skill",
-                  "xianyun.skill.leap.2",
-                  "xianyun.skill.leap.3"
-                ]
-              },
-              "phase": "after",
-              "priority": 1,
-              "updates": [
-                {
-                  "state": "xianyun.cloudTransmogrification",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "id": "exit-cloudTransmogrification",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "xianyun.plunge.driftcloud.1",
-                  "xianyun.plunge.driftcloud.2",
-                  "xianyun.plunge.driftcloud.3"
-                ]
-              },
-              "phase": "after",
-              "priority": 2,
-              "updates": [
-                {
-                  "state": "xianyun.cloudTransmogrification",
-                  "operation": "clear"
-                }
-              ]
-            },
-            {
-              "id": "leave-cloudTransmogrification",
-              "selector": {
-                "kinds": [
-                  "action",
-                  "state-change"
-                ],
-                "actor": "any",
-                "target": "any",
-                "observation": {
-                  "key": "leftField",
-                  "test": "true"
-                }
-              },
-              "phase": "after",
-              "priority": 3,
-              "updates": [
-                {
-                  "state": "xianyun.cloudTransmogrification",
-                  "operation": "clear"
-                }
-              ]
-            },
             {
               "id": "enter-skyladderAttackWindow",
               "selector": {
@@ -973,34 +843,6 @@
               "updates": [
                 {
                   "state": "xianyun.skyladderAttackWindow",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "id": "enter-starwicker",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "xianyun.burst"
-                ]
-              },
-              "phase": "after",
-              "priority": 5,
-              "updates": [
-                {
-                  "state": "xianyun.starwicker",
                   "operation": "set",
                   "value": {
                     "kind": "literal",

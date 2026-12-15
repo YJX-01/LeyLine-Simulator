@@ -962,20 +962,8 @@
           },
           "states": [
             {
-              "key": "clorinde.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "clorinde.nightVigil",
+              "label": "夜巡",
               "type": {
                 "kind": "boolean"
               },

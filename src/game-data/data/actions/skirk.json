@@ -812,20 +812,8 @@
           },
           "states": [
             {
-              "key": "skirk.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "skirk.c2Withering",
+              "label": "极恶技·尽",
               "type": {
                 "kind": "boolean"
               },

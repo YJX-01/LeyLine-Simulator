@@ -634,20 +634,8 @@
           },
           "states": [
             {
-              "key": "zhongli.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "zhongli.jadeShieldActive",
+              "label": "玉璋护盾",
               "type": {
                 "kind": "boolean"
               },

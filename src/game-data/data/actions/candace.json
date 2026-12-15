@@ -762,20 +762,8 @@
           },
           "states": [
             {
-              "key": "candace.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "candace.prayer",
+              "label": "赤冕祝祷",
               "type": {
                 "kind": "boolean"
               },
@@ -792,27 +780,6 @@
                   "kind": "quantity",
                   "unit": "milliseconds",
                   "value": 9000
-                }
-              }
-            },
-            {
-              "key": "candace.prayerC1",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 12000
                 }
               }
             }
@@ -835,37 +802,6 @@
               "updates": [
                 {
                   "state": "candace.prayer",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "id": "enter-prayer-c1",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "candace.burst"
-                ]
-              },
-              "phase": "after",
-              "priority": 2,
-              "activation": {
-                "constellation": 1
-              },
-              "updates": [
-                {
-                  "state": "candace.prayerC1",
                   "operation": "set",
                   "value": {
                     "kind": "literal",

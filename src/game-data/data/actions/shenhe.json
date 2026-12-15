@@ -672,20 +672,8 @@
           },
           "states": [
             {
-              "key": "shenhe.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "shenhe.quillTap",
+              "label": "点按冰翎",
               "type": {
                 "kind": "boolean"
               },
@@ -707,6 +695,7 @@
             },
             {
               "key": "shenhe.quillHold",
+              "label": "长按冰翎",
               "type": {
                 "kind": "boolean"
               },
@@ -728,6 +717,7 @@
             },
             {
               "key": "shenhe.tapTalisman",
+              "label": "点按箓灵",
               "type": {
                 "kind": "boolean"
               },
@@ -749,6 +739,7 @@
             },
             {
               "key": "shenhe.holdTalisman",
+              "label": "长按箓灵",
               "type": {
                 "kind": "boolean"
               },
@@ -770,6 +761,7 @@
             },
             {
               "key": "shenhe.burstField",
+              "label": "神女遣灵真诀",
               "type": {
                 "kind": "boolean"
               },
@@ -786,27 +778,6 @@
                   "kind": "quantity",
                   "unit": "milliseconds",
                   "value": 12000
-                }
-              }
-            },
-            {
-              "key": "shenhe.burstFieldC2",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 18000
                 }
               }
             }
@@ -986,17 +957,6 @@
               "updates": [
                 {
                   "state": "shenhe.burstField",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                },
-                {
-                  "state": "shenhe.burstFieldC2",
                   "operation": "set",
                   "value": {
                     "kind": "literal",

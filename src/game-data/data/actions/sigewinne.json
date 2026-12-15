@@ -983,20 +983,8 @@
           },
           "states": [
             {
-              "key": "sigewinne.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "sigewinne.restWindow",
+              "label": "半强制静养",
               "type": {
                 "kind": "boolean"
               },
@@ -1013,27 +1001,6 @@
                   "kind": "quantity",
                   "unit": "milliseconds",
                   "value": 18000
-                }
-              }
-            },
-            {
-              "key": "sigewinne.bubbleActive",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 7717
                 }
               }
             }
@@ -1060,35 +1027,6 @@
               "updates": [
                 {
                   "state": "sigewinne.restWindow",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "id": "enter-bubbleActive",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "sigewinne.skill",
-                  "sigewinne.skill.hold"
-                ]
-              },
-              "phase": "after",
-              "priority": 2,
-              "updates": [
-                {
-                  "state": "sigewinne.bubbleActive",
                   "operation": "set",
                   "value": {
                     "kind": "literal",

@@ -924,41 +924,8 @@
           },
           "states": [
             {
-              "key": "keqing.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
-              "key": "keqing.stilettoActive",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 5333
-                }
-              }
-            },
-            {
               "key": "keqing.electroInfusion",
+              "label": "雷元素附魔",
               "type": {
                 "kind": "boolean"
               },
@@ -980,56 +947,6 @@
             }
           ],
           "transitions": [
-            {
-              "id": "enter-stilettoActive",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "keqing.skill"
-                ]
-              },
-              "phase": "after",
-              "priority": 1,
-              "updates": [
-                {
-                  "state": "keqing.stilettoActive",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "id": "recast-consume-stiletto",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "keqing.skill.recast",
-                  "keqing.skill.recast.c1"
-                ]
-              },
-              "phase": "after",
-              "priority": 2,
-              "updates": [
-                {
-                  "state": "keqing.stilettoActive",
-                  "operation": "clear"
-                }
-              ]
-            },
             {
               "id": "recast-enter-electroInfusion",
               "selector": {
@@ -1059,27 +976,6 @@
                       "value": true
                     }
                   }
-                }
-              ]
-            },
-            {
-              "id": "charged-consume-stiletto",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "keqing.charged"
-                ]
-              },
-              "phase": "after",
-              "priority": 4,
-              "updates": [
-                {
-                  "state": "keqing.stilettoActive",
-                  "operation": "clear"
                 }
               ]
             }

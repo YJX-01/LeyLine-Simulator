@@ -912,20 +912,8 @@
           },
           "states": [
             {
-              "key": "wriothesley.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "wriothesley.chillingPenalty",
+              "label": "寒烈的惩裁",
               "type": {
                 "kind": "boolean"
               },
@@ -947,6 +935,7 @@
             },
             {
               "key": "wriothesley.prosecutionEdictStacks",
+              "label": "检偿之敕",
               "type": {
                 "kind": "quantity",
                 "unit": "count"

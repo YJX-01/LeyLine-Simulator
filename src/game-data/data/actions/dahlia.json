@@ -549,62 +549,8 @@
           },
           "states": [
             {
-              "key": "dahlia.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "dahlia.favonianFavor",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 12000
-                }
-              }
-            },
-            {
-              "key": "dahlia.favonianFavorC4",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 15000
-                }
-              }
-            },
-            {
-              "key": "dahlia.sacredFavorShield",
+              "label": "西风之眷",
               "type": {
                 "kind": "boolean"
               },
@@ -643,59 +589,6 @@
               "updates": [
                 {
                   "state": "dahlia.favonianFavor",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                },
-                {
-                  "state": "dahlia.sacredFavorShield",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "id": "enter-favonian-favor-c4",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "dahlia.burst.c4"
-                ]
-              },
-              "phase": "after",
-              "priority": 2,
-              "activation": {
-                "constellation": 4
-              },
-              "updates": [
-                {
-                  "state": "dahlia.favonianFavorC4",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                },
-                {
-                  "state": "dahlia.sacredFavorShield",
                   "operation": "set",
                   "value": {
                     "kind": "literal",

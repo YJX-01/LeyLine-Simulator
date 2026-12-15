@@ -647,20 +647,8 @@
           },
           "states": [
             {
-              "key": "barbara.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "barbara.melodyLoop",
+              "label": "歌声之环",
               "type": {
                 "kind": "boolean"
               },

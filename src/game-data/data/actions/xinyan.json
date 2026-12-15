@@ -671,41 +671,8 @@
           },
           "states": [
             {
-              "key": "xinyan.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "xinyan.sweepingFervorShield",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 12000
-                }
-              }
-            },
-            {
-              "key": "xinyan.shieldLevel3",
+              "label": "热情拂扫",
               "type": {
                 "kind": "boolean"
               },
@@ -775,17 +742,6 @@
               "updates": [
                 {
                   "state": "xinyan.sweepingFervorShield",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                },
-                {
-                  "state": "xinyan.shieldLevel3",
                   "operation": "set",
                   "value": {
                     "kind": "literal",

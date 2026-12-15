@@ -451,20 +451,8 @@
           },
           "states": [
             {
-              "key": "gorou.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "gorou.bannerDomain",
+              "label": "大将旗指物",
               "type": {
                 "kind": "boolean"
               },
@@ -486,6 +474,7 @@
             },
             {
               "key": "gorou.burstDomain",
+              "label": "大将威仪",
               "type": {
                 "kind": "boolean"
               },

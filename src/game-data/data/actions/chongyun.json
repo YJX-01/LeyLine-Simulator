@@ -780,20 +780,8 @@
           },
           "states": [
             {
-              "key": "chongyun.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "chongyun.insideFrostField",
+              "label": "重华叠霜领域",
               "type": {
                 "kind": "boolean"
               },

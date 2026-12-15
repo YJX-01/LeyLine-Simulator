@@ -743,20 +743,8 @@
           },
           "states": [
             {
-              "key": "xingqiu.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "xingqiu.rainSwordActive",
+              "label": "雨帘剑",
               "type": {
                 "kind": "boolean"
               },
@@ -778,6 +766,7 @@
             },
             {
               "key": "xingqiu.raincutterActive",
+              "label": "裁雨留虹",
               "type": {
                 "kind": "boolean"
               },

@@ -1022,62 +1022,8 @@
           },
           "states": [
             {
-              "key": "aether-hydro.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
-              "key": "aether-hydro.risingWatersActive",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 4068
-                }
-              }
-            },
-            {
-              "key": "aether-hydro.risingWatersC2Active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 7068
-                }
-              }
-            },
-            {
               "key": "aether-hydro.torrentSurgeShieldActive",
+              "label": "水纹护盾",
               "type": {
                 "kind": "boolean"
               },
@@ -1099,65 +1045,6 @@
             }
           ],
           "transitions": [
-            {
-              "id": "enter-rising-waters",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "aether-hydro.burst"
-                ]
-              },
-              "phase": "after",
-              "priority": 1,
-              "updates": [
-                {
-                  "state": "aether-hydro.risingWatersActive",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "id": "enter-rising-waters-c2",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "aether-hydro.burst"
-                ]
-              },
-              "phase": "after",
-              "priority": 2,
-              "activation": {
-                "constellation": 2
-              },
-              "updates": [
-                {
-                  "state": "aether-hydro.risingWatersC2Active",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                }
-              ]
-            },
             {
               "id": "enter-torrent-surge-shield",
               "selector": {

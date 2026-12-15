@@ -754,20 +754,8 @@
           },
           "states": [
             {
-              "key": "flins.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "flins.symphonyWindow",
+              "label": "北国枪阵",
               "type": {
                 "kind": "boolean"
               },
@@ -789,6 +777,7 @@
             },
             {
               "key": "flins.manifestFlame",
+              "label": "幽焰显迹",
               "type": {
                 "kind": "boolean"
               },

@@ -710,20 +710,8 @@
           },
           "states": [
             {
-              "key": "navia.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "navia.crystallineInfusion",
+              "label": "岩元素附魔",
               "type": {
                 "kind": "boolean"
               },
@@ -740,27 +728,6 @@
                   "kind": "quantity",
                   "unit": "milliseconds",
                   "value": 4000
-                }
-              }
-            },
-            {
-              "key": "navia.artillerySupport",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 12000
                 }
               }
             }
@@ -788,34 +755,6 @@
               "updates": [
                 {
                   "state": "navia.crystallineInfusion",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "id": "enter-artillerySupport",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "navia.burst"
-                ]
-              },
-              "phase": "after",
-              "priority": 2,
-              "updates": [
-                {
-                  "state": "navia.artillerySupport",
                   "operation": "set",
                   "value": {
                     "kind": "literal",

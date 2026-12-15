@@ -799,83 +799,8 @@
           },
           "states": [
             {
-              "key": "faruzan.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
-              "key": "faruzan.manifestGale",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 18000
-                }
-              }
-            },
-            {
-              "key": "faruzan.dazzlingPolyhedron",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 12000
-                }
-              }
-            },
-            {
-              "key": "faruzan.dazzlingPolyhedronC2",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 18000
-                }
-              }
-            },
-            {
               "key": "faruzan.prayer",
+              "label": "祈风之赐",
               "type": {
                 "kind": "boolean"
               },
@@ -897,6 +822,7 @@
             },
             {
               "key": "faruzan.windBane",
+              "label": "诡风之祸",
               "type": {
                 "kind": "boolean"
               },
@@ -919,34 +845,6 @@
           ],
           "transitions": [
             {
-              "id": "enter-manifestGale",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "faruzan.skill"
-                ]
-              },
-              "phase": "after",
-              "priority": 1,
-              "updates": [
-                {
-                  "state": "faruzan.manifestGale",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                }
-              ]
-            },
-            {
               "id": "enter-dazzlingPolyhedron",
               "selector": {
                 "kinds": [
@@ -961,17 +859,6 @@
               "phase": "after",
               "priority": 2,
               "updates": [
-                {
-                  "state": "faruzan.dazzlingPolyhedron",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                },
                 {
                   "state": "faruzan.prayer",
                   "operation": "set",
@@ -1015,17 +902,6 @@
                 "constellation": 2
               },
               "updates": [
-                {
-                  "state": "faruzan.dazzlingPolyhedronC2",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                },
                 {
                   "state": "faruzan.prayer",
                   "operation": "set",

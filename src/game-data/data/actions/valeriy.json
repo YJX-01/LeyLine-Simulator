@@ -212,20 +212,8 @@
           },
           "states": [
             {
-              "key": "valeriy.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "valeriy.stormShieldActive",
+              "label": "蓄雷护盾",
               "type": {
                 "kind": "boolean"
               },
@@ -247,6 +235,7 @@
             },
             {
               "key": "valeriy.assaultOrderWindow",
+              "label": "攻斥指令",
               "type": {
                 "kind": "boolean"
               },
@@ -267,28 +256,8 @@
               }
             },
             {
-              "key": "valeriy.thunderburstActive",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 12000
-                }
-              }
-            },
-            {
               "key": "valeriy.impactPotential",
+              "label": "冲击势能",
               "type": {
                 "kind": "quantity",
                 "unit": "count"
@@ -373,34 +342,6 @@
                 {
                   "state": "valeriy.impactPotential",
                   "operation": "clear"
-                }
-              ]
-            },
-            {
-              "id": "enter-thunderburstActive",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "valeriy.burst"
-                ]
-              },
-              "phase": "after",
-              "priority": 3,
-              "updates": [
-                {
-                  "state": "valeriy.thunderburstActive",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
                 }
               ]
             }

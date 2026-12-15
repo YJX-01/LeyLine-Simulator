@@ -619,20 +619,8 @@
           },
           "states": [
             {
-              "key": "sandrone.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "sandrone.analysisMode",
+              "label": "解算模式",
               "type": {
                 "kind": "boolean"
               },
@@ -646,6 +634,7 @@
             },
             {
               "key": "sandrone.tactics",
+              "label": "改进战术",
               "type": {
                 "kind": "quantity",
                 "unit": "count"
@@ -669,6 +658,7 @@
             },
             {
               "key": "sandrone.laserCritStacks",
+              "label": "冷凝射线",
               "type": {
                 "kind": "quantity",
                 "unit": "count"

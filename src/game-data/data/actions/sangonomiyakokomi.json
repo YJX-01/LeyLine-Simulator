@@ -506,20 +506,8 @@
           },
           "states": [
             {
-              "key": "sangonomiyakokomi.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "sangonomiyakokomi.garment",
+              "label": "仪来羽衣",
               "type": {
                 "kind": "boolean"
               },
@@ -538,58 +526,9 @@
                   "value": 10000
                 }
               }
-            },
-            {
-              "key": "sangonomiyakokomi.bakeKurage",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 12517
-                }
-              }
             }
           ],
           "transitions": [
-            {
-              "id": "enter-bakeKurage",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "sangonomiyakokomi.skill"
-                ]
-              },
-              "phase": "after",
-              "priority": 1,
-              "updates": [
-                {
-                  "state": "sangonomiyakokomi.bakeKurage",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                }
-              ]
-            },
             {
               "id": "enter-garment-and-refresh-kurage",
               "selector": {
@@ -607,17 +546,6 @@
               "updates": [
                 {
                   "state": "sangonomiyakokomi.garment",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                },
-                {
-                  "state": "sangonomiyakokomi.bakeKurage",
                   "operation": "set",
                   "value": {
                     "kind": "literal",

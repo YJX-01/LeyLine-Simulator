@@ -1104,20 +1104,8 @@
           },
           "states": [
             {
-              "key": "yoimiya.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "yoimiya.niwabi",
+              "label": "焰硝庭火舞",
               "type": {
                 "kind": "boolean"
               },
@@ -1134,27 +1122,6 @@
                   "kind": "quantity",
                   "unit": "milliseconds",
                   "value": 10183
-                }
-              }
-            },
-            {
-              "key": "yoimiya.aurousBlaze",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 10000
                 }
               }
             }
@@ -1208,34 +1175,6 @@
                 {
                   "state": "yoimiya.niwabi",
                   "operation": "clear"
-                }
-              ]
-            },
-            {
-              "id": "enter-aurousBlaze",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "yoimiya.burst"
-                ]
-              },
-              "phase": "after",
-              "priority": 3,
-              "updates": [
-                {
-                  "state": "yoimiya.aurousBlaze",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
                 }
               ]
             }

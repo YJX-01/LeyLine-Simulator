@@ -486,20 +486,8 @@
           },
           "states": [
             {
-              "key": "ineffa.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "ineffa.carrierCompositeWindow",
+              "label": "载流复合",
               "type": {
                 "kind": "boolean"
               },

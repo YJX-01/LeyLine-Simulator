@@ -983,20 +983,8 @@
           },
           "states": [
             {
-              "key": "hutao.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "hutao.paramitaPapilio",
+              "label": "彼岸蝶舞",
               "type": {
                 "kind": "boolean"
               },
@@ -1018,6 +1006,7 @@
             },
             {
               "key": "hutao.butterflyRetirement",
+              "label": "蝶隐之时",
               "type": {
                 "kind": "boolean"
               },

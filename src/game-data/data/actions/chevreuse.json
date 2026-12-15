@@ -713,20 +713,8 @@
           },
           "states": [
             {
-              "key": "chevreuse.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "chevreuse.overchargedBallFired",
+              "label": "超量装药弹头",
               "type": {
                 "kind": "boolean"
               },
@@ -743,48 +731,6 @@
                   "kind": "quantity",
                   "unit": "milliseconds",
                   "value": 30000
-                }
-              }
-            },
-            {
-              "key": "chevreuse.skillHealing",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 12000
-                }
-              }
-            },
-            {
-              "key": "chevreuse.c4RapidFire",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 6000
                 }
               }
             }
@@ -811,68 +757,6 @@
               "updates": [
                 {
                   "state": "chevreuse.overchargedBallFired",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "id": "enter-skillHealing",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "chevreuse.skill",
-                  "chevreuse.skill.hold",
-                  "chevreuse.skill.overcharged",
-                  "chevreuse.skill.overcharged.c2"
-                ]
-              },
-              "phase": "after",
-              "priority": 2,
-              "updates": [
-                {
-                  "state": "chevreuse.skillHealing",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "id": "enter-c4RapidFire",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "chevreuse.burst"
-                ]
-              },
-              "phase": "after",
-              "priority": 3,
-              "activation": {
-                "constellation": 4
-              },
-              "updates": [
-                {
-                  "state": "chevreuse.c4RapidFire",
                   "operation": "set",
                   "value": {
                     "kind": "literal",

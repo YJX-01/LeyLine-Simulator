@@ -689,20 +689,8 @@
           },
           "states": [
             {
-              "key": "yunjin.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "yunjin.flagFormation",
+              "label": "飞云旗阵",
               "type": {
                 "kind": "boolean"
               },

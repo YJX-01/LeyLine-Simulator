@@ -840,83 +840,8 @@
           },
           "states": [
             {
-              "key": "lumine-pyro.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
-              "key": "lumine-pyro.nightsoulBlessing",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 6000
-                }
-              }
-            },
-            {
               "key": "lumine-pyro.thresholdActive",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 6000
-                }
-              }
-            },
-            {
-              "key": "lumine-pyro.blazingThresholdActive",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 6000
-                }
-              }
-            },
-            {
-              "key": "lumine-pyro.scorchingThresholdActive",
+              "label": "焰烈/灼火之槛",
               "type": {
                 "kind": "boolean"
               },
@@ -938,6 +863,7 @@
             },
             {
               "key": "lumine-pyro.nightsoulPyroInfusion",
+              "label": "火元素附魔",
               "type": {
                 "kind": "boolean"
               },
@@ -954,27 +880,6 @@
                   "kind": "quantity",
                   "unit": "milliseconds",
                   "value": 6000
-                }
-              }
-            },
-            {
-              "key": "lumine-pyro.c4PyroBonus",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 9000
                 }
               }
             }
@@ -996,17 +901,6 @@
               "priority": 1,
               "updates": [
                 {
-                  "state": "lumine-pyro.nightsoulBlessing",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                },
-                {
                   "state": "lumine-pyro.thresholdActive",
                   "operation": "set",
                   "value": {
@@ -1016,21 +910,6 @@
                       "value": true
                     }
                   }
-                },
-                {
-                  "state": "lumine-pyro.blazingThresholdActive",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                },
-                {
-                  "state": "lumine-pyro.scorchingThresholdActive",
-                  "operation": "clear"
                 }
               ]
             },
@@ -1050,17 +929,6 @@
               "priority": 2,
               "updates": [
                 {
-                  "state": "lumine-pyro.nightsoulBlessing",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                },
-                {
                   "state": "lumine-pyro.thresholdActive",
                   "operation": "set",
                   "value": {
@@ -1070,21 +938,6 @@
                       "value": true
                     }
                   }
-                },
-                {
-                  "state": "lumine-pyro.scorchingThresholdActive",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                },
-                {
-                  "state": "lumine-pyro.blazingThresholdActive",
-                  "operation": "clear"
                 }
               ]
             },
@@ -1109,37 +962,6 @@
               "updates": [
                 {
                   "state": "lumine-pyro.nightsoulPyroInfusion",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "id": "enter-c4-pyro-bonus",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "lumine-pyro.burst"
-                ]
-              },
-              "phase": "after",
-              "priority": 4,
-              "activation": {
-                "constellation": 4
-              },
-              "updates": [
-                {
-                  "state": "lumine-pyro.c4PyroBonus",
                   "operation": "set",
                   "value": {
                     "kind": "literal",

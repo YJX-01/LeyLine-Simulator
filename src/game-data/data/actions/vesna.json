@@ -659,6 +659,7 @@
           "states": [
             {
               "key": "vesna.stance",
+              "label": "巡风列装",
               "type": {
                 "kind": "boolean"
               },
@@ -707,6 +708,7 @@
             },
             {
               "key": "vesna.disciplineStacks",
+              "label": "整肃",
               "type": {
                 "kind": "quantity",
                 "unit": "count"
@@ -730,6 +732,7 @@
             },
             {
               "key": "vesna.c6Window",
+              "label": "翔风剑·变移",
               "type": {
                 "kind": "boolean"
               },
@@ -751,6 +754,7 @@
             },
             {
               "key": "vesna.specialStage",
+              "label": "境界",
               "type": {
                 "kind": "quantity",
                 "unit": "count"
@@ -766,6 +770,7 @@
             },
             {
               "key": "vesna.highestCasts",
+              "label": "最高境界次数",
               "type": {
                 "kind": "quantity",
                 "unit": "count"
@@ -781,6 +786,7 @@
             },
             {
               "key": "vesna.swordQiSixths",
+              "label": "剑气",
               "type": {
                 "kind": "quantity",
                 "unit": "count"

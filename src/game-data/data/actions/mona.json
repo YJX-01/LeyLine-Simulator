@@ -693,41 +693,8 @@
           },
           "states": [
             {
-              "key": "mona.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "mona.omen",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 5000
-                }
-              }
-            },
-            {
-              "key": "mona.mirrorReflection",
+              "label": "星异",
               "type": {
                 "kind": "boolean"
               },
@@ -766,35 +733,6 @@
               "updates": [
                 {
                   "state": "mona.omen",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "id": "enter-mirror-reflection",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "mona.skill",
-                  "mona.skill.hold"
-                ]
-              },
-              "phase": "after",
-              "priority": 2,
-              "updates": [
-                {
-                  "state": "mona.mirrorReflection",
                   "operation": "set",
                   "value": {
                     "kind": "literal",

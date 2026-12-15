@@ -755,20 +755,8 @@
           },
           "states": [
             {
-              "key": "mavuika.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "mavuika.ancientName",
+              "label": "死生之炉",
               "type": {
                 "kind": "boolean"
               },

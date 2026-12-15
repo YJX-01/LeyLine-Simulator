@@ -976,20 +976,8 @@
           },
           "states": [
             {
-              "key": "aether-anemo.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "aether-anemo.palmVortexActive",
+              "label": "风涡剑",
               "type": {
                 "kind": "boolean"
               },
@@ -1006,27 +994,6 @@
                   "kind": "quantity",
                   "unit": "milliseconds",
                   "value": 2667
-                }
-              }
-            },
-            {
-              "key": "aether-anemo.gustSurge",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 6000
                 }
               }
             }
@@ -1050,34 +1017,6 @@
               "updates": [
                 {
                   "state": "aether-anemo.palmVortexActive",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "id": "enter-gust-surge",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "aether-anemo.burst"
-                ]
-              },
-              "phase": "after",
-              "priority": 2,
-              "updates": [
-                {
-                  "state": "aether-anemo.gustSurge",
                   "operation": "set",
                   "value": {
                     "kind": "literal",

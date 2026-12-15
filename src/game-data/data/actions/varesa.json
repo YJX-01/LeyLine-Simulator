@@ -1085,104 +1085,8 @@
           },
           "states": [
             {
-              "key": "varesa.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
-              "key": "varesa.nightsoulBlessing",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 15000
-                }
-              }
-            },
-            {
-              "key": "varesa.fieryPassion",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 15000
-                }
-              }
-            },
-            {
-              "key": "varesa.followUpStrike",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 5000
-                }
-              }
-            },
-            {
-              "key": "varesa.apexDrive",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 2333
-                }
-              }
-            },
-            {
               "key": "varesa.rainbowCrashReady",
+              "label": "虹色坠击",
               "type": {
                 "kind": "boolean"
               },
@@ -1220,17 +1124,6 @@
               "priority": 1,
               "updates": [
                 {
-                  "state": "varesa.followUpStrike",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                },
-                {
                   "state": "varesa.rainbowCrashReady",
                   "operation": "set",
                   "value": {
@@ -1240,32 +1133,6 @@
                       "value": true
                     }
                   }
-                },
-                {
-                  "state": "varesa.apexDrive",
-                  "operation": "clear"
-                }
-              ]
-            },
-            {
-              "id": "charged-consumes-followup",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "varesa.charged",
-                  "varesa.charged.fiery"
-                ]
-              },
-              "phase": "after",
-              "priority": 2,
-              "updates": [
-                {
-                  "state": "varesa.followUpStrike",
-                  "operation": "clear"
                 }
               ]
             },
@@ -1306,66 +1173,8 @@
               "priority": 4,
               "updates": [
                 {
-                  "state": "varesa.apexDrive",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                },
-                {
                   "state": "varesa.rainbowCrashReady",
                   "operation": "clear"
-                },
-                {
-                  "state": "varesa.fieryPassion",
-                  "operation": "clear"
-                },
-                {
-                  "state": "varesa.nightsoulBlessing",
-                  "operation": "clear"
-                }
-              ]
-            },
-            {
-              "id": "burst-enters-fiery-passion",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "varesa.burst"
-                ]
-              },
-              "phase": "after",
-              "priority": 5,
-              "updates": [
-                {
-                  "state": "varesa.nightsoulBlessing",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                },
-                {
-                  "state": "varesa.fieryPassion",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
                 }
               ]
             },
@@ -1384,10 +1193,6 @@
               "phase": "after",
               "priority": 6,
               "updates": [
-                {
-                  "state": "varesa.apexDrive",
-                  "operation": "clear"
-                },
                 {
                   "state": "varesa.rainbowCrashReady",
                   "operation": "clear"

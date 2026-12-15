@@ -758,41 +758,6 @@
           },
           "states": [
             {
-              "key": "arlecchino.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
-              "key": "arlecchino.directiveMarked",
-              "label": "血偿勒令",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 30000
-                }
-              }
-            },
-            {
               "key": "arlecchino.masqueRedDeath",
               "label": "红死之宴",
               "type": {
@@ -825,34 +790,6 @@
           ],
           "transitions": [
             {
-              "id": "apply-directive",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "arlecchino.skill"
-                ]
-              },
-              "phase": "after",
-              "priority": 1,
-              "updates": [
-                {
-                  "state": "arlecchino.directiveMarked",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                }
-              ]
-            },
-            {
               "id": "absorb-directive-enter-masque",
               "selector": {
                 "kinds": [
@@ -868,10 +805,6 @@
               "phase": "after",
               "priority": 2,
               "updates": [
-                {
-                  "state": "arlecchino.directiveMarked",
-                  "operation": "clear"
-                },
                 {
                   "state": "arlecchino.masqueRedDeath",
                   "operation": "set",
@@ -901,21 +834,17 @@
               "id": "clear-masque-on-burst",
               "selector": {
                 "kinds": [
-                  "action"
+                  "hit"
                 ],
                 "actor": "owner",
                 "target": "any",
-                "actionIds": [
-                  "arlecchino.burst"
+                "hitIds": [
+                  "arlecchino.burst.param1"
                 ]
               },
               "phase": "after",
               "priority": 3,
               "updates": [
-                {
-                  "state": "arlecchino.directiveMarked",
-                  "operation": "clear"
-                },
                 {
                   "state": "arlecchino.masqueRedDeath",
                   "operation": "clear"

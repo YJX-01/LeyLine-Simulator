@@ -723,20 +723,8 @@
           },
           "states": [
             {
-              "key": "diona.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "diona.icyPawsShield",
+              "label": "猫爪冻冻护盾",
               "type": {
                 "kind": "boolean"
               },
@@ -758,6 +746,7 @@
             },
             {
               "key": "diona.icyPawsShieldMode",
+              "label": "猫爪护盾模式",
               "type": {
                 "kind": "enum",
                 "values": [
@@ -784,6 +773,7 @@
             },
             {
               "key": "diona.signatureMixArea",
+              "label": "冰气酒雾领域",
               "type": {
                 "kind": "boolean"
               },
@@ -805,6 +795,7 @@
             },
             {
               "key": "diona.drunkardsFarceActive",
+              "label": "滑稽百出的醉相",
               "type": {
                 "kind": "boolean"
               },

@@ -395,20 +395,8 @@
           },
           "states": [
             {
-              "key": "lohen.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "lohen.masterstroke",
+              "label": "奇谋",
               "type": {
                 "kind": "boolean"
               },
@@ -430,6 +418,7 @@
             },
             {
               "key": "lohen.highSpirits",
+              "label": "乘兴",
               "type": {
                 "kind": "boolean"
               },
@@ -451,6 +440,7 @@
             },
             {
               "key": "lohen.banebladeAttackWindow",
+              "label": "破邪之刃",
               "type": {
                 "kind": "boolean"
               },

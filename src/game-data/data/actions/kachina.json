@@ -703,62 +703,8 @@
           },
           "states": [
             {
-              "key": "kachina.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
-              "key": "kachina.nightsoulBlessing",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 12250
-                }
-              }
-            },
-            {
-              "key": "kachina.turboTwirlyMounted",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 12250
-                }
-              }
-            },
-            {
               "key": "kachina.turboTwirlyField",
+              "label": "超级钻钻领域",
               "type": {
                 "kind": "boolean"
               },
@@ -780,115 +726,6 @@
             }
           ],
           "transitions": [
-            {
-              "id": "enter-nightsoul-skill-tap",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "kachina.skill"
-                ]
-              },
-              "phase": "after",
-              "priority": 1,
-              "updates": [
-                {
-                  "state": "kachina.nightsoulBlessing",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                },
-                {
-                  "state": "kachina.turboTwirlyMounted",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": false
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "id": "enter-nightsoul-skill-hold",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "kachina.skill.hold"
-                ]
-              },
-              "phase": "after",
-              "priority": 2,
-              "updates": [
-                {
-                  "state": "kachina.nightsoulBlessing",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                },
-                {
-                  "state": "kachina.turboTwirlyMounted",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "id": "enter-nightsoul-burst-c2",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "kachina.burst"
-                ]
-              },
-              "phase": "after",
-              "priority": 3,
-              "activation": {
-                "constellation": 2
-              },
-              "updates": [
-                {
-                  "state": "kachina.nightsoulBlessing",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                }
-              ]
-            },
             {
               "id": "enter-turbo-drill-field",
               "selector": {
@@ -914,29 +751,6 @@
                       "value": true
                     }
                   }
-                }
-              ]
-            },
-            {
-              "id": "leave-mounted-on-exit",
-              "selector": {
-                "kinds": [
-                  "action",
-                  "state-change"
-                ],
-                "actor": "any",
-                "target": "any",
-                "observation": {
-                  "key": "leftField",
-                  "test": "true"
-                }
-              },
-              "phase": "after",
-              "priority": 5,
-              "updates": [
-                {
-                  "state": "kachina.turboTwirlyMounted",
-                  "operation": "clear"
                 }
               ]
             }

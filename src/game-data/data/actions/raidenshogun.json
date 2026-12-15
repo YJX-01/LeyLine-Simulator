@@ -1028,41 +1028,6 @@
           },
           "states": [
             {
-              "key": "raidenshogun.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
-              "key": "raidenshogun.musouIsshin",
-              "label": "梦想一心",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 8633
-                }
-              }
-            },
-            {
               "key": "resolve",
               "label": "愿力",
               "type": {
@@ -1079,59 +1044,7 @@
               "overflow": "retain-latest"
             }
           ],
-          "transitions": [
-            {
-              "id": "enter-musou-isshin",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "raidenshogun.burst"
-                ]
-              },
-              "phase": "after",
-              "priority": 1,
-              "updates": [
-                {
-                  "state": "raidenshogun.musouIsshin",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "id": "leave-musou-isshin",
-              "selector": {
-                "kinds": [
-                  "action",
-                  "state-change"
-                ],
-                "actor": "any",
-                "target": "any",
-                "observation": {
-                  "key": "leftField",
-                  "test": "true"
-                }
-              },
-              "phase": "after",
-              "priority": 2,
-              "updates": [
-                {
-                  "state": "raidenshogun.musouIsshin",
-                  "operation": "clear"
-                }
-              ]
-            }
-          ]
+          "transitions": []
         }
       ]
     },

@@ -826,20 +826,8 @@
           },
           "states": [
             {
-              "key": "varka.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "varka.stance",
+              "label": "狂飙突进",
               "type": {
                 "kind": "boolean"
               },

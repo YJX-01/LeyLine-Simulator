@@ -323,21 +323,7 @@
           "template": {
             "id": "event-state"
           },
-          "states": [
-            {
-              "key": "lumine.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            }
-          ],
+          "states": [],
           "transitions": []
         }
       ]

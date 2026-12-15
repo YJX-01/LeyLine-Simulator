@@ -602,20 +602,8 @@
           },
           "states": [
             {
-              "key": "qiqi.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "qiqi.heraldActive",
+              "label": "寒病鬼差",
               "type": {
                 "kind": "boolean"
               },
@@ -637,6 +625,7 @@
             },
             {
               "key": "qiqi.fortunePreservingTalisman",
+              "label": "度厄真符",
               "type": {
                 "kind": "boolean"
               },

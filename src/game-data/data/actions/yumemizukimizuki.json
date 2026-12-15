@@ -742,20 +742,8 @@
           },
           "states": [
             {
-              "key": "yumemizukimizuki.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "yumemizukimizuki.dreamdrifter",
+              "label": "梦浮",
               "type": {
                 "kind": "boolean"
               },
@@ -772,27 +760,6 @@
                   "kind": "quantity",
                   "unit": "milliseconds",
                   "value": 5000
-                }
-              }
-            },
-            {
-              "key": "yumemizukimizuki.miniBaku",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 12000
                 }
               }
             }
@@ -846,34 +813,6 @@
                 {
                   "state": "yumemizukimizuki.dreamdrifter",
                   "operation": "clear"
-                }
-              ]
-            },
-            {
-              "id": "enter-mini-baku",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "yumemizukimizuki.burst"
-                ]
-              },
-              "phase": "after",
-              "priority": 3,
-              "updates": [
-                {
-                  "state": "yumemizukimizuki.miniBaku",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
                 }
               ]
             }

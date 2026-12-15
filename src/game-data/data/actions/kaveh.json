@@ -549,20 +549,8 @@
           },
           "states": [
             {
-              "key": "kaveh.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "kaveh.paintedDome",
+              "label": "繁绘隅穹",
               "type": {
                 "kind": "boolean"
               },

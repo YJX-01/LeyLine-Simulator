@@ -582,20 +582,8 @@
           },
           "states": [
             {
-              "key": "aether-electro.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "aether-electro.abundanceAmuletWindow",
+              "label": "丰穰勾玉",
               "type": {
                 "kind": "boolean"
               },
@@ -614,63 +602,6 @@
                   "value": 6000
                 }
               }
-            },
-            {
-              "key": "aether-electro.bellowingThunderActive",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 12000
-                }
-              }
-            },
-            {
-              "key": "aether-electro.fallingThunderIcd",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 500
-                }
-              }
-            },
-            {
-              "key": "aether-electro.c6FallingThunderCount",
-              "type": {
-                "kind": "quantity",
-                "unit": "count"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "quantity",
-                "unit": "count",
-                "value": 0
-              },
-              "capacity": 2,
-              "overflow": "retain-latest"
             }
           ],
           "transitions": [
@@ -697,98 +628,6 @@
                     "value": {
                       "kind": "boolean",
                       "value": true
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "id": "enter-bellowing-thunder",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "aether-electro.burst"
-                ]
-              },
-              "phase": "after",
-              "priority": 2,
-              "updates": [
-                {
-                  "state": "aether-electro.bellowingThunderActive",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                },
-                {
-                  "state": "aether-electro.c6FallingThunderCount",
-                  "operation": "clear"
-                }
-              ]
-            },
-            {
-              "id": "record-falling-thunder-icd",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "aether-electro.burst.falling-thunder"
-                ]
-              },
-              "phase": "after",
-              "priority": 3,
-              "updates": [
-                {
-                  "state": "aether-electro.fallingThunderIcd",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "id": "increment-c6-falling-thunder",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "aether-electro.burst.falling-thunder"
-                ]
-              },
-              "phase": "after",
-              "priority": 4,
-              "activation": {
-                "constellation": 6
-              },
-              "updates": [
-                {
-                  "state": "aether-electro.c6FallingThunderCount",
-                  "operation": "add",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "quantity",
-                      "unit": "count",
-                      "value": 1
                     }
                   }
                 }

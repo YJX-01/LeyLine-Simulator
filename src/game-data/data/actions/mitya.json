@@ -288,20 +288,8 @@
           },
           "states": [
             {
-              "key": "mitya.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "mitya.detectionCorePresent",
+              "label": "侦测炉心",
               "type": {
                 "kind": "boolean"
               },
@@ -323,6 +311,7 @@
             },
             {
               "key": "mitya.stable",
+              "label": "稳态炉心",
               "type": {
                 "kind": "boolean"
               },
@@ -344,6 +333,7 @@
             },
             {
               "key": "mitya.overload",
+              "label": "过载炉心",
               "type": {
                 "kind": "boolean"
               },
@@ -365,6 +355,7 @@
             },
             {
               "key": "mitya.createdBeaconStacks",
+              "label": "递变信标",
               "type": {
                 "kind": "quantity",
                 "unit": "count"

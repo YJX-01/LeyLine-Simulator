@@ -827,41 +827,8 @@
           },
           "states": [
             {
-              "key": "chiori.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
-              "key": "chiori.tamotoActive",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 17500
-                }
-              }
-            },
-            {
               "key": "chiori.tailorMadeInfusion",
+              "label": "裁锦岩附魔",
               "type": {
                 "kind": "boolean"
               },
@@ -880,59 +847,9 @@
                   "value": 5000
                 }
               }
-            },
-            {
-              "key": "chiori.seizeTheMoment",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 8000
-                }
-              }
             }
           ],
           "transitions": [
-            {
-              "id": "enter-tamotoActive",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "chiori.skill",
-                  "chiori.skill.hold"
-                ]
-              },
-              "phase": "after",
-              "priority": 1,
-              "updates": [
-                {
-                  "state": "chiori.tamotoActive",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                }
-              ]
-            },
             {
               "id": "enter-tailorMadeInfusion",
               "selector": {
@@ -983,17 +900,6 @@
                 "ascension": 1
               },
               "updates": [
-                {
-                  "state": "chiori.seizeTheMoment",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                },
                 {
                   "state": "chiori.tailorMadeInfusion",
                   "operation": "clear"

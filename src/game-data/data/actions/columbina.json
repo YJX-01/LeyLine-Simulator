@@ -435,20 +435,8 @@
           },
           "states": [
             {
-              "key": "columbina.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "columbina.moonDomain",
+              "label": "月之领域",
               "type": {
                 "kind": "boolean"
               },
@@ -469,28 +457,8 @@
               }
             },
             {
-              "key": "columbina.gravityRipple",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 25000
-                }
-              }
-            },
-            {
               "key": "columbina.moonTemptation",
+              "label": "月诱",
               "type": {
                 "kind": "quantity",
                 "unit": "count"
@@ -514,6 +482,7 @@
             },
             {
               "key": "columbina.light",
+              "label": "皎辉",
               "type": {
                 "kind": "boolean"
               },
@@ -552,34 +521,6 @@
               "updates": [
                 {
                   "state": "columbina.moonDomain",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "id": "enter-gravityRipple",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "columbina.skill"
-                ]
-              },
-              "phase": "after",
-              "priority": 2,
-              "updates": [
-                {
-                  "state": "columbina.gravityRipple",
                   "operation": "set",
                   "value": {
                     "kind": "literal",

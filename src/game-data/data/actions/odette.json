@@ -924,20 +924,8 @@
           },
           "states": [
             {
-              "key": "odette.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "odette.swanDream",
+              "label": "雪鹄之梦",
               "type": {
                 "kind": "boolean"
               },
@@ -954,27 +942,6 @@
                   "kind": "quantity",
                   "unit": "milliseconds",
                   "value": 20000
-                }
-              }
-            },
-            {
-              "key": "odette.codaAvailable",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 6000
                 }
               }
             }
@@ -1005,56 +972,6 @@
                       "value": true
                     }
                   }
-                }
-              ]
-            },
-            {
-              "id": "enter-codaAvailable",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "odette.skill",
-                  "odette.burst"
-                ]
-              },
-              "phase": "after",
-              "priority": 2,
-              "updates": [
-                {
-                  "state": "odette.codaAvailable",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "id": "finish-coda",
-              "phase": "after",
-              "priority": 3,
-              "selector": {
-                "actor": "owner",
-                "target": "any",
-                "kinds": [
-                  "action"
-                ],
-                "actionIds": [
-                  "odette.skill.special"
-                ]
-              },
-              "updates": [
-                {
-                  "state": "odette.codaAvailable",
-                  "operation": "clear"
                 }
               ]
             }

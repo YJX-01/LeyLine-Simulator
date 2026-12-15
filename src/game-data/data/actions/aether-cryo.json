@@ -839,62 +839,8 @@
           },
           "states": [
             {
-              "key": "aether-cryo.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
-              "key": "aether-cryo.frostpierceStarActive",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 12000
-                }
-              }
-            },
-            {
-              "key": "aether-cryo.frostpierceStarC4Active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 15000
-                }
-              }
-            },
-            {
               "key": "aether-cryo.cryoFroststarInfusion",
+              "label": "冰元素附魔",
               "type": {
                 "kind": "boolean"
               },
@@ -911,34 +857,12 @@
                   "kind": "quantity",
                   "unit": "milliseconds",
                   "value": 12000
-                }
-              }
-            },
-            {
-              "key": "aether-cryo.frostglowStacks",
-              "type": {
-                "kind": "quantity",
-                "unit": "count"
-              },
-              "kind": "stacked",
-              "inactiveValue": {
-                "kind": "quantity",
-                "unit": "count",
-                "value": 0
-              },
-              "capacity": 8,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 30000
                 }
               }
             },
             {
               "key": "aether-cryo.frostMotesBuff",
+              "label": "冰晶精通",
               "type": {
                 "kind": "boolean"
               },
@@ -960,65 +884,6 @@
             }
           ],
           "transitions": [
-            {
-              "id": "enter-frostpierce-star",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "aether-cryo.skill"
-                ]
-              },
-              "phase": "after",
-              "priority": 1,
-              "updates": [
-                {
-                  "state": "aether-cryo.frostpierceStarActive",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "id": "enter-frostpierce-star-c4",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "aether-cryo.skill"
-                ]
-              },
-              "phase": "after",
-              "priority": 2,
-              "activation": {
-                "constellation": 4
-              },
-              "updates": [
-                {
-                  "state": "aether-cryo.frostpierceStarC4Active",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                }
-              ]
-            },
             {
               "id": "enter-froststar-infusion",
               "selector": {
@@ -1045,35 +910,6 @@
                     "value": {
                       "kind": "boolean",
                       "value": true
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "id": "gain-frostglow-on-coordinated",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "aether-cryo.skill.coordinated"
-                ]
-              },
-              "phase": "after",
-              "priority": 4,
-              "updates": [
-                {
-                  "state": "aether-cryo.frostglowStacks",
-                  "operation": "add",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "quantity",
-                      "unit": "count",
-                      "value": 1
                     }
                   }
                 }
@@ -1107,27 +943,6 @@
                       "value": true
                     }
                   }
-                }
-              ]
-            },
-            {
-              "id": "consume-frostglow-on-burst",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "aether-cryo.burst"
-                ]
-              },
-              "phase": "after",
-              "priority": 6,
-              "updates": [
-                {
-                  "state": "aether-cryo.frostglowStacks",
-                  "operation": "clear"
                 }
               ]
             }

@@ -859,20 +859,8 @@
           },
           "states": [
             {
-              "key": "nahida.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "nahida.inShrine",
+              "label": "摩耶之殿",
               "type": {
                 "kind": "boolean"
               },
@@ -894,6 +882,7 @@
             },
             {
               "key": "nahida.seedMark",
+              "label": "蕴种印",
               "type": {
                 "kind": "boolean"
               },

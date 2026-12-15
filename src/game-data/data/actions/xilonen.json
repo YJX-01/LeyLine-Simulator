@@ -587,20 +587,8 @@
           },
           "states": [
             {
-              "key": "xilonen.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "xilonen.sourceSamplesActive",
+              "label": "源音采样",
               "type": {
                 "kind": "boolean"
               },

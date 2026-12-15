@@ -642,43 +642,8 @@
           },
           "states": [
             {
-              "key": "yanfei.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
-              "key": "yanfei.scarletSeals",
-              "type": {
-                "kind": "quantity",
-                "unit": "count"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "quantity",
-                "unit": "count",
-                "value": 0
-              },
-              "capacity": 4,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 10000
-                }
-              }
-            },
-            {
               "key": "yanfei.brilliance",
+              "label": "灼灼",
               "type": {
                 "kind": "boolean"
               },
@@ -700,122 +665,6 @@
             }
           ],
           "transitions": [
-            {
-              "id": "gain-seal-on-normal",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "yanfei.normal.1",
-                  "yanfei.normal.2",
-                  "yanfei.normal.3"
-                ]
-              },
-              "phase": "after",
-              "priority": 1,
-              "updates": [
-                {
-                  "state": "yanfei.scarletSeals",
-                  "operation": "add",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "quantity",
-                      "unit": "count",
-                      "value": 1
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "id": "max-seals-on-skill-or-burst",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "yanfei.skill",
-                  "yanfei.burst"
-                ]
-              },
-              "phase": "after",
-              "priority": 2,
-              "updates": [
-                {
-                  "state": "yanfei.scarletSeals",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "quantity",
-                      "unit": "count",
-                      "value": 3
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "id": "max-seals-on-skill-or-burst-c6",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "yanfei.skill",
-                  "yanfei.burst"
-                ]
-              },
-              "phase": "after",
-              "priority": 3,
-              "activation": {
-                "constellation": 6
-              },
-              "updates": [
-                {
-                  "state": "yanfei.scarletSeals",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "quantity",
-                      "unit": "count",
-                      "value": 4
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "id": "consume-seals-on-charged",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "yanfei.charged",
-                  "yanfei.charged.c6"
-                ]
-              },
-              "phase": "after",
-              "priority": 4,
-              "updates": [
-                {
-                  "state": "yanfei.scarletSeals",
-                  "operation": "clear"
-                }
-              ]
-            },
             {
               "id": "enter-brilliance",
               "selector": {
@@ -861,10 +710,6 @@
               "phase": "after",
               "priority": 6,
               "updates": [
-                {
-                  "state": "yanfei.scarletSeals",
-                  "operation": "clear"
-                },
                 {
                   "state": "yanfei.brilliance",
                   "operation": "clear"

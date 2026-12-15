@@ -1002,41 +1002,8 @@
           },
           "states": [
             {
-              "key": "chasca.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
-              "key": "chasca.nightsoulBlessing",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 10000
-                }
-              }
-            },
-            {
               "key": "chasca.fatalRounds",
+              "label": "命袭",
               "type": {
                 "kind": "boolean"
               },
@@ -1058,34 +1025,6 @@
             }
           ],
           "transitions": [
-            {
-              "id": "enter-nightsoulBlessing",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "chasca.skill"
-                ]
-              },
-              "phase": "after",
-              "priority": 1,
-              "updates": [
-                {
-                  "state": "chasca.nightsoulBlessing",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                }
-              ]
-            },
             {
               "id": "grant-fatalRounds",
               "selector": {
@@ -1136,29 +1075,6 @@
               "updates": [
                 {
                   "state": "chasca.fatalRounds",
-                  "operation": "clear"
-                }
-              ]
-            },
-            {
-              "id": "leave-nightsoulBlessing",
-              "selector": {
-                "kinds": [
-                  "action",
-                  "state-change"
-                ],
-                "actor": "any",
-                "target": "any",
-                "observation": {
-                  "key": "leftField",
-                  "test": "true"
-                }
-              },
-              "phase": "after",
-              "priority": 4,
-              "updates": [
-                {
-                  "state": "chasca.nightsoulBlessing",
                   "operation": "clear"
                 }
               ]

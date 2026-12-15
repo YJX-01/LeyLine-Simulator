@@ -708,83 +708,8 @@
           },
           "states": [
             {
-              "key": "aether-pyro.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
-              "key": "aether-pyro.nightsoulBlessing",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 6000
-                }
-              }
-            },
-            {
               "key": "aether-pyro.thresholdActive",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 6000
-                }
-              }
-            },
-            {
-              "key": "aether-pyro.blazingThresholdActive",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 6000
-                }
-              }
-            },
-            {
-              "key": "aether-pyro.scorchingThresholdActive",
+              "label": "焰烈灼火之槛",
               "type": {
                 "kind": "boolean"
               },
@@ -806,6 +731,7 @@
             },
             {
               "key": "aether-pyro.nightsoulPyroInfusion",
+              "label": "火元素附魔",
               "type": {
                 "kind": "boolean"
               },
@@ -822,27 +748,6 @@
                   "kind": "quantity",
                   "unit": "milliseconds",
                   "value": 6000
-                }
-              }
-            },
-            {
-              "key": "aether-pyro.c4PyroBonus",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 9000
                 }
               }
             }
@@ -864,17 +769,6 @@
               "priority": 1,
               "updates": [
                 {
-                  "state": "aether-pyro.nightsoulBlessing",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                },
-                {
                   "state": "aether-pyro.thresholdActive",
                   "operation": "set",
                   "value": {
@@ -884,21 +778,6 @@
                       "value": true
                     }
                   }
-                },
-                {
-                  "state": "aether-pyro.blazingThresholdActive",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                },
-                {
-                  "state": "aether-pyro.scorchingThresholdActive",
-                  "operation": "clear"
                 }
               ]
             },
@@ -918,17 +797,6 @@
               "priority": 2,
               "updates": [
                 {
-                  "state": "aether-pyro.nightsoulBlessing",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                },
-                {
                   "state": "aether-pyro.thresholdActive",
                   "operation": "set",
                   "value": {
@@ -938,21 +806,6 @@
                       "value": true
                     }
                   }
-                },
-                {
-                  "state": "aether-pyro.scorchingThresholdActive",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                },
-                {
-                  "state": "aether-pyro.blazingThresholdActive",
-                  "operation": "clear"
                 }
               ]
             },
@@ -977,37 +830,6 @@
               "updates": [
                 {
                   "state": "aether-pyro.nightsoulPyroInfusion",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "id": "enter-c4-pyro-bonus",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "aether-pyro.burst"
-                ]
-              },
-              "phase": "after",
-              "priority": 4,
-              "activation": {
-                "constellation": 4
-              },
-              "updates": [
-                {
-                  "state": "aether-pyro.c4PyroBonus",
                   "operation": "set",
                   "value": {
                     "kind": "literal",

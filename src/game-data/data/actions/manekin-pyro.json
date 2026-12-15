@@ -236,20 +236,8 @@
           },
           "states": [
             {
-              "key": "manekin-pyro.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "manekin.infused",
+              "label": "元素附魔",
               "type": {
                 "kind": "boolean"
               },
@@ -271,6 +259,7 @@
             },
             {
               "key": "manekin.zone",
+              "label": "元素领域",
               "type": {
                 "kind": "boolean"
               },

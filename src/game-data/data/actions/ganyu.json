@@ -650,20 +650,8 @@
           },
           "states": [
             {
-              "key": "ganyu.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "ganyu.undividedHeartWindow",
+              "label": "唯此一心",
               "type": {
                 "kind": "boolean"
               },
@@ -685,6 +673,7 @@
             },
             {
               "key": "ganyu.celestialShowerArea",
+              "label": "降众天华领域",
               "type": {
                 "kind": "boolean"
               },
@@ -706,6 +695,7 @@
             },
             {
               "key": "ganyu.c6FirstFrostflakeArrow",
+              "label": "瞬发霜华矢",
               "type": {
                 "kind": "boolean"
               },

@@ -747,20 +747,8 @@
           },
           "states": [
             {
-              "key": "yelan.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "yelan.exquisiteThrowActive",
+              "label": "玄掷玲珑",
               "type": {
                 "kind": "boolean"
               },
@@ -782,6 +770,7 @@
             },
             {
               "key": "yelan.lifelineMarksWindow",
+              "label": "络命丝标记",
               "type": {
                 "kind": "boolean"
               },

@@ -602,62 +602,8 @@
           },
           "states": [
             {
-              "key": "illuga.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
-              "key": "illuga.hauntedNightOrioleSong",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 20000
-                }
-              }
-            },
-            {
               "key": "illuga.lampOath",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 20000
-                }
-              }
-            },
-            {
-              "key": "illuga.c4Armor",
+              "label": "执灯之誓",
               "type": {
                 "kind": "boolean"
               },
@@ -680,34 +626,6 @@
           ],
           "transitions": [
             {
-              "id": "enter-hauntedNightOrioleSong",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "illuga.burst"
-                ]
-              },
-              "phase": "after",
-              "priority": 1,
-              "updates": [
-                {
-                  "state": "illuga.hauntedNightOrioleSong",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                }
-              ]
-            },
-            {
               "id": "enter-lampOath",
               "selector": {
                 "kinds": [
@@ -729,37 +647,6 @@
               "updates": [
                 {
                   "state": "illuga.lampOath",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "id": "enter-c4Armor",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "illuga.burst"
-                ]
-              },
-              "phase": "after",
-              "priority": 3,
-              "activation": {
-                "constellation": 4
-              },
-              "updates": [
-                {
-                  "state": "illuga.c4Armor",
                   "operation": "set",
                   "value": {
                     "kind": "literal",

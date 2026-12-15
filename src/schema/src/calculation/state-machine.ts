@@ -25,7 +25,7 @@ export const stateVariableSchema = z.object({
 });
 export const stateMachineDefinitionSchema = z.object({
   identity: definitionRefSchema, template: z.object({ id: z.literal('event-state') }).strict(),
-  sources: z.array(idSchema).max(1000).default([]), states: z.array(stateVariableSchema).min(1).max(1000),
+  sources: z.array(idSchema).max(1000).default([]), states: z.array(stateVariableSchema).max(1000),
   requirements: z.array(z.object({ id: idSchema, selector: calculationEventSelectorSchema, predicate: boundFormulaSchema }).strict()).max(1000).default([]),
   transitions: z.array(z.object({
     id: idSchema, selector: calculationEventSelectorSchema, phase: z.enum(['before', 'after']), priority: z.number().int().safe(),

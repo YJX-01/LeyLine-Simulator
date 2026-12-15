@@ -1223,41 +1223,8 @@
           },
           "states": [
             {
-              "key": "lumine-dendro.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
-              "key": "lumine-dendro.leaLotusLamp",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 12000
-                }
-              }
-            },
-            {
               "key": "lumine-dendro.lotusLightStacks",
+              "label": "草灯莲",
               "type": {
                 "kind": "quantity",
                 "unit": "count"
@@ -1297,17 +1264,6 @@
               "priority": 1,
               "updates": [
                 {
-                  "state": "lumine-dendro.leaLotusLamp",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                },
-                {
                   "state": "lumine-dendro.lotusLightStacks",
                   "operation": "clear"
                 }
@@ -1328,10 +1284,6 @@
               "phase": "after",
               "priority": 2,
               "updates": [
-                {
-                  "state": "lumine-dendro.leaLotusLamp",
-                  "operation": "clear"
-                },
                 {
                   "state": "lumine-dendro.lotusLightStacks",
                   "operation": "clear"

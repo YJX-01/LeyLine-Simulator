@@ -1078,20 +1078,8 @@
           },
           "states": [
             {
-              "key": "wanderer.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "wanderer.windfavored",
+              "label": "优风倾姿",
               "type": {
                 "kind": "boolean"
               },
@@ -1108,90 +1096,6 @@
                   "kind": "quantity",
                   "unit": "milliseconds",
                   "value": 10000
-                }
-              }
-            },
-            {
-              "key": "wanderer.jadePyro",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 10000
-                }
-              }
-            },
-            {
-              "key": "wanderer.jadeCryo",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 10000
-                }
-              }
-            },
-            {
-              "key": "wanderer.jadeElectro",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 10000
-                }
-              }
-            },
-            {
-              "key": "wanderer.jadeHydro",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 12000
                 }
               }
             }
@@ -1244,22 +1148,6 @@
                 {
                   "state": "wanderer.windfavored",
                   "operation": "clear"
-                },
-                {
-                  "state": "wanderer.jadePyro",
-                  "operation": "clear"
-                },
-                {
-                  "state": "wanderer.jadeCryo",
-                  "operation": "clear"
-                },
-                {
-                  "state": "wanderer.jadeElectro",
-                  "operation": "clear"
-                },
-                {
-                  "state": "wanderer.jadeHydro",
-                  "operation": "clear"
                 }
               ]
             },
@@ -1282,22 +1170,6 @@
               "updates": [
                 {
                   "state": "wanderer.windfavored",
-                  "operation": "clear"
-                },
-                {
-                  "state": "wanderer.jadePyro",
-                  "operation": "clear"
-                },
-                {
-                  "state": "wanderer.jadeCryo",
-                  "operation": "clear"
-                },
-                {
-                  "state": "wanderer.jadeElectro",
-                  "operation": "clear"
-                },
-                {
-                  "state": "wanderer.jadeHydro",
                   "operation": "clear"
                 }
               ]

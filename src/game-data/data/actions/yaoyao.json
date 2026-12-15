@@ -541,20 +541,8 @@
           },
           "states": [
             {
-              "key": "yaoyao.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
               "key": "yaoyao.adeptalLegacy",
+              "label": "桂子仙机",
               "type": {
                 "kind": "boolean"
               },

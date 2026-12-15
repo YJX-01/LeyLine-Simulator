@@ -855,41 +855,8 @@
           },
           "states": [
             {
-              "key": "kamisatoayato.active",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest"
-            },
-            {
-              "key": "kamisatoayato.soukaikanka",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 6000
-                }
-              }
-            },
-            {
               "key": "kamisatoayato.suiyuu",
+              "label": "水囿",
               "type": {
                 "kind": "boolean"
               },
@@ -911,57 +878,6 @@
             }
           ],
           "transitions": [
-            {
-              "id": "enter-soukaikanka",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "kamisatoayato.skill"
-                ]
-              },
-              "phase": "after",
-              "priority": 1,
-              "updates": [
-                {
-                  "state": "kamisatoayato.soukaikanka",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                }
-              ]
-            },
-            {
-              "id": "leave-soukaikanka",
-              "selector": {
-                "kinds": [
-                  "action",
-                  "state-change"
-                ],
-                "actor": "any",
-                "target": "any",
-                "observation": {
-                  "key": "leftField",
-                  "test": "true"
-                }
-              },
-              "phase": "after",
-              "priority": 2,
-              "updates": [
-                {
-                  "state": "kamisatoayato.soukaikanka",
-                  "operation": "clear"
-                }
-              ]
-            },
             {
               "id": "enter-suiyuu",
               "selector": {
