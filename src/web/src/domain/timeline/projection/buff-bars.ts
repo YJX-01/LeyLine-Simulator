@@ -324,12 +324,25 @@ function isTargetDebuffInstance(
   return Boolean(instance.modifiers?.some(mod => mod.attribute.startsWith('target.')));
 }
 
+function isMixedOwnerAndTeammateFieldGrants(
+  matchedList: readonly ReturnType<typeof grantedBuildEffects>[number][],
+): boolean {
+  return matchedList.some(grant => grant.effect.recipient.role === 'owner')
+    && matchedList.some(grant => {
+      const r = grant.effect.recipient;
+      return r.role === 'team' && Boolean(r.excludeOwner)
+        && !r.elements?.length && !r.weaponTypes?.length && !r.moonsign && !r.hexerei;
+    });
+}
+
 function resolveInstanceScope(
   instance: EffectInstance,
-  matched?: ReturnType<typeof grantedBuildEffects>[number],
+  matchedList: readonly ReturnType<typeof grantedBuildEffects>[number][] = [],
   buffEntry?: NonNullable<Project['buffs']>[number],
 ): ProjectedBuffScope {
+  const matched = matchedList[0];
   if (isTargetDebuffInstance(instance, matched)) return 'target';
+  if (isMixedOwnerAndTeammateFieldGrants(matchedList) && !buffEntry?.recipientId) return 'specific';
   if (matched) return resolveBuffRecipientScope(matched.effect, matched.entity.calculation.bundle);
   if (buffEntry?.recipientId) return 'specific';
   if (instance.recipient === 'team') return 'team';
@@ -474,7 +487,7 @@ export function projectGlobalBuffBars(
       : Boolean(revDisabled ?? instance.disabled);
     const unconfirmed = Boolean(instance.unconfirmed);
     const requiresApplication = Boolean(instance.requiresApplication);
-    const hasSnapshot = capturedAnyInstances.has(instance.id);
+    const hasSnapshot = false;
     let stacks: number | undefined;
     let maxStacks: number | undefined;
     if (buffMeta?.stackControl) {
@@ -549,7 +562,7 @@ export function projectGlobalBuffBars(
     const stacks = resolved.stackControl
       ? (storedStack?.kind === 'quantity' ? storedStack.value : (resolved.stackControl.defaultValue ?? resolved.stackControl.max))
       : undefined;
-    const hasSnapshot = resolved.instanceIds.some(id => capturedAnyInstances.has(id));
+    const hasSnapshot = false;
     const category: ProjectedBuffBar['category'] = resolved.globalKind === 'resonance'
       ? 'resonance'
       : resolved.globalKind === 'gleam'
@@ -634,10 +647,17 @@ export function mergeBuffInstances(
   };
 
   const staticTeamFacts = buildStaticTeamFacts(project.candidate.actors);
+  const stateKeysByActor = new Map<string, Set<string>>();
+  for (const state of project.actionStates ?? []) {
+    const smKey = definitionKey(state.actions.calculation.stateMachine);
+    const sm = state.actions.calculation.bundle.stateMachines.find(entry => definitionKey(entry.identity) === smKey);
+    stateKeysByActor.set(state.actorId, new Set((sm?.states ?? []).map(item => item.key)));
+  }
   const revisionDisabledById = new Map((project.effectRevisions ?? []).map(rev => [rev.instanceId, rev.disabled]));
   const relevant: {
     instance: EffectInstance;
     scope: ProjectedBuffScope;
+    isMixedField?: boolean;
     matched?: ReturnType<typeof grantedBuildEffects>[number];
     buffEntry?: NonNullable<Project['buffs']>[number];
   }[] = [];
@@ -651,20 +671,25 @@ export function mergeBuffInstances(
 
     if (instance.permanent) {
       if (!showPermanent || instance.requiresApplication || !matched) continue;
-      const activeStatic = matchedList.filter(grant =>
-        !isPermanentConditionalGrant(grant, ownerId)
-        && evaluateStaticPermanentPredicate(
-          grant.effect.predicate,
-          grant.entity.calculation.bundle,
-          ownerId,
-          project.candidate.actors,
-          staticTeamFacts,
-        ) !== false,
-      );
+      const ownerStateKeys = stateKeysByActor.get(ownerId);
+      const activeStatic = matchedList.filter(grant => {
+        const isStateDrivenPassive = !grant.effect.predicate
+          && grant.effect.application !== 'explicit'
+          && !grant.effect.windowFact
+          && Boolean(ownerStateKeys?.size);
+        return (!isPermanentConditionalGrant(grant, ownerId) || isStateDrivenPassive)
+          && evaluateStaticPermanentPredicate(
+            grant.effect.predicate,
+            grant.entity.calculation.bundle,
+            ownerId,
+            project.candidate.actors,
+            staticTeamFacts,
+          ) !== false;
+      });
       if (!activeStatic.length) continue;
       if (!activeStatic.some(grant => isGrantVisibleInView(grant, 'timeline-combat', consumedConditionalTargets))) continue;
       const primaryStatic = activeStatic[0];
-      const scope = resolveInstanceScope(instance, primaryStatic, buffEntry);
+      const scope = resolveInstanceScope(instance, activeStatic, buffEntry);
       if (scope === 'specific') {
         const matchesLane = effectRecipientMatches(
           primaryStatic.effect.recipient,
@@ -682,8 +707,9 @@ export function mergeBuffInstances(
 
     if (instance.action && !buffEntry && !timelineById.has(instance.action)) continue;
     if (instance.endMs <= instance.startMs) continue;
-    const scope = resolveInstanceScope(instance, matched, buffEntry);
-    const recipientLaneScope = scope === 'on-field' || scope === 'specific' || Boolean(buffEntry?.recipientId);
+    const scope = resolveInstanceScope(instance, matchedList, buffEntry);
+    const isMixedField = isMixedOwnerAndTeammateFieldGrants(matchedList);
+    const recipientLaneScope = (!isMixedField && (scope === 'on-field' || scope === 'specific')) || Boolean(buffEntry?.recipientId);
     if (recipientLaneScope) {
       const targetActorId = buffEntry?.recipientId
         ?? (actorIds.has(instance.recipient) ? instance.recipient : ownerId);
@@ -691,7 +717,7 @@ export function mergeBuffInstances(
     } else if (!isOwnedLane(ownerId)) {
       continue;
     }
-    relevant.push({ instance, scope, matched, buffEntry });
+    relevant.push({ instance, scope, isMixedField, matched, buffEntry });
   }
 
   relevant.sort((a, b) =>
@@ -703,7 +729,7 @@ export function mergeBuffInstances(
 
   const representedSources = new Set<string>();
   const grouped = new Map<string, ProjectedBuffBar[]>();
-  for (const { instance, scope, matched, buffEntry } of relevant) {
+  for (const { instance, scope, isMixedField, matched, buffEntry } of relevant) {
     if (instance.action) representedSources.add(instance.action);
     const isPermanent = Boolean(instance.permanent && !buffEntry);
     const buffId = matched?.effect.buff?.id ?? instance.content?.rule ?? instance.effect;
@@ -725,9 +751,7 @@ export function mergeBuffInstances(
     const sourceRecordId = buffEntry?.id ?? sourceRecord?.id;
     const isConfirmedRecord = Boolean(buffEntry);
     const buffMeta = buffEntry ? resolveTimelineBuff(project, buffEntry) : null;
-    const hasSnapshot = scope === 'owner' || scope === 'on-field' || scope === 'specific'
-      ? capturedInstances.has(instance.id)
-      : capturedAnyInstances.has(instance.id);
+    const hasSnapshot = false;
     const revDisabled = revisionDisabledById.get(instance.id);
     const disabled = buffEntry
       ? Boolean(buffEntry.disabled || buffMeta?.disabled || revDisabled)
@@ -759,7 +783,9 @@ export function mergeBuffInstances(
     } else {
       const explicitRecipientId = buffMeta?.recipientId ?? buffEntry?.recipientId;
       const effectiveRecipientId = explicitRecipientId ?? laneActorId;
-      const supportsRecipient = Boolean(isConfirmedRecord && (buffMeta?.supportsRecipient || scope === 'on-field' || scope === 'specific'));
+      const supportsRecipient = Boolean(
+        isConfirmedRecord && (buffMeta?.supportsRecipient ?? (!isMixedField && (scope === 'on-field' || scope === 'specific'))),
+      );
       list.push({
         id: buffEntry ? `${laneActorId}::buff-${buffEntry.id}` : `${laneActorId}::${instance.id}`,
         laneId: laneActorId,
@@ -859,10 +885,7 @@ export function mergeBuffInstances(
     const stacks = resolved.stackControl
       ? (storedStack?.kind === 'quantity' ? storedStack.value : (resolved.stackControl.defaultValue ?? resolved.stackControl.max))
       : undefined;
-    const snapshotSource = scope === 'owner' || scope === 'on-field' || scope === 'specific'
-      ? capturedInstances
-      : capturedAnyInstances;
-    const hasSnapshot = resolved.instanceIds.some(id => snapshotSource.has(id));
+    const hasSnapshot = false;
     const primaryInstanceId = resolved.instanceIds[0] ?? `buff-${buff.id}`;
 
     const effectiveRecipientId = resolved.recipientId ?? laneActorId;

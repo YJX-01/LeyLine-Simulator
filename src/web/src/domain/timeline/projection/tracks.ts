@@ -61,6 +61,9 @@ export interface ProjectedDamageClip {
   isDerived?: boolean;
   hasTimeOverride?: boolean;
   timingSource?: TimingSource;
+  snapshot?: boolean;
+  snapshotSourceTimeMs?: number;
+  snapshotSourceLabel?: string;
   order: number;
 }
 
@@ -418,6 +421,15 @@ export function projectTimelineView(
           : fullLabel;
       const hitElement: Element = record.reactionEvent?.element
         ?? (selectedHit?.hit.element ?? lane.element);
+      const captureNode = point?.real?.structured?.trace.find(node => node.kind === 'capture');
+      const isSnapshotHit = Boolean(captureNode || selectedHit?.hit.snapshot || record.damage?.capture?.recordId);
+      const captureSourceId = record.damage?.capture?.recordId
+        ?? (captureNode?.context?.eventId && captureNode.context.eventId !== record.id ? captureNode.context.eventId : undefined);
+      const captureSourceRecord = captureSourceId ? recordsById.get(captureSourceId) : undefined;
+      const snapshotSourceTimeMs = captureSourceRecord ? captureSourceRecord.timeMs : undefined;
+      const snapshotSourceLabel = isSnapshotHit
+        ? (captureSourceRecord ? stripSeparatorDot(formatRecordLabel(project, captureSourceRecord)) : '本击即时')
+        : undefined;
       lane.damages.push({
         id: record.id,
         actorId: record.actor,
@@ -431,6 +443,9 @@ export function projectTimelineView(
         isDerived: Boolean(record.derivedFrom || record.provenance === 'derived'),
         hasTimeOverride: record.timeOverrideMs !== undefined,
         timingSource: record.timingSource,
+        ...(isSnapshotHit ? { snapshot: true } : {}),
+        ...(snapshotSourceTimeMs !== undefined ? { snapshotSourceTimeMs } : {}),
+        ...(snapshotSourceLabel ? { snapshotSourceLabel } : {}),
         order: record.order,
       });
     } else if (layer === 'energy') {

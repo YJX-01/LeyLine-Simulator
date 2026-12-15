@@ -7,6 +7,7 @@ import {
   formatBuffBarTooltip,
   isBuffBarEditable,
   isBuffBarPending,
+  resolveClipVisualSpans,
   timeToPx,
   type ProjectedBuffBar,
   type ProjectedEnergyItem,
@@ -70,7 +71,28 @@ const buffTooltip = (bar: ProjectedBuffBar) =>
   formatBuffBarTooltip(bar, barRange(bar), props.locked, props.timeUnit, props.fps);
 
 function posPx(ms: number): number { return timeToPx(ms, props.scale, props.leadPx); }
-function rangePx(startMs: number, endMs: number): number { return Math.max(0, posPx(endMs) - posPx(startMs)); }
+
+const buffVisualSpans = computed(() =>
+  resolveClipVisualSpans(
+    props.buffs.map(bar => {
+      const range = barRange(bar);
+      return {
+        id: bar.id,
+        row: bar.row,
+        startPx: posPx(range.startMs),
+        endPx: posPx(range.endMs),
+      };
+    }),
+    {
+      minUnconstrainedPx: props.mode === 'buffs-h' ? 28 : 24,
+      minCrowdedPx: 1,
+    },
+  ),
+);
+
+function buffSpanPx(bar: ProjectedBuffBar): number {
+  return buffVisualSpans.value.get(bar.id) ?? (props.mode === 'buffs-h' ? 28 : 24);
+}
 
 const energyPolylineH = computed(() => {
   if (props.energyCurve.length < 2) return '';
@@ -162,6 +184,8 @@ const energyConnectorsV = computed(() =>
           selected: isBuffSelected(bar),
           editable: canEditBar(bar),
           locked,
+          compact: buffSpanPx(bar) < 64,
+          micro: buffSpanPx(bar) < 22,
         },
       ]"
       :data-buff-id="bar.id"
@@ -170,7 +194,7 @@ const energyConnectorsV = computed(() =>
       :data-record-id="bar.isConfirmedRecord ? bar.recordId : undefined"
       :style="{
         left: `${posPx(barRange(bar).startMs)}px`,
-        width: `${Math.max(44, rangePx(barRange(bar).startMs, barRange(bar).endMs))}px`,
+        width: `${buffSpanPx(bar)}px`,
         top: `${8 + bar.row * 34}px`,
       }"
       :title="buffTooltip(bar)"
@@ -203,9 +227,8 @@ const energyConnectorsV = computed(() =>
       >{{ scopeBadge(bar)!.label }}</span>
       <span class="buff-label">{{ barDisplayLabel(bar) }}</span>
       <span v-if="bar.stacks !== undefined" class="buff-badge" data-ui-badge="mini">×{{ bar.stacks }}</span>
-      <span v-if="bar.snapshot" class="buff-badge snap-tag" data-ui-badge="mini">锁</span>
       <span v-if="bar.disabled" class="buff-badge off-tag" data-ui-badge="mini">禁用</span>
-      <span v-else-if="isBarPending(bar)" class="buff-badge" data-ui-badge="mini">待确认</span>
+      <span v-else-if="isBarPending(bar)" class="buff-badge" data-ui-badge="mini">未启用</span>
       <span
         v-if="canEditBar(bar)"
         class="buff-resize-handle right"
@@ -265,10 +288,11 @@ const energyConnectorsV = computed(() =>
           disabled: bar.disabled,
           permanent: bar.permanent,
           unconfirmed: isBarPending(bar),
-          snapshot: bar.snapshot,
           selected: isBuffSelected(bar),
           editable: canEditBar(bar),
           locked,
+          compact: buffSpanPx(bar) < 44,
+          micro: buffSpanPx(bar) < 22,
         },
       ]"
       :data-buff-id="bar.id"
@@ -277,7 +301,7 @@ const energyConnectorsV = computed(() =>
       :data-record-id="bar.isConfirmedRecord ? bar.recordId : undefined"
       :style="{
         top: `${posPx(barRange(bar).startMs)}px`,
-        height: `${Math.max(36, rangePx(barRange(bar).startMs, barRange(bar).endMs))}px`,
+        height: `${buffSpanPx(bar)}px`,
         left: `${6 + bar.row * 30}px`,
       }"
       :title="buffTooltip(bar)"
@@ -505,11 +529,6 @@ const energyConnectorsV = computed(() =>
 .buff-badge.scope-tone-electro { background: var(--element-electro-deep); color: var(--surface-raised); }
 .buff-badge.perm-tag { background: color-mix(in srgb, var(--ink) 14%, var(--surface-raised)); color: var(--ink); }
 
-.buff-badge.snap-tag {
-  background: var(--element-electro-deep);
-  color: var(--surface-raised);
-}
-
 .buff-badge.off-tag {
   background: var(--line);
   color: var(--muted);
@@ -534,7 +553,6 @@ const energyConnectorsV = computed(() =>
   z-index: 3;
 }
 
-.buff-strip-v.snapshot { border-top: 2px solid var(--element-electro-deep); }
 .buff-strip-v.unconfirmed { opacity: 0.65; border-style: dashed; background: var(--surface); }
 .buff-strip-v.disabled { background: var(--surface-subtle); border-color: var(--line); color: var(--muted); opacity: 0.72; border-style: dashed; }
 
@@ -621,5 +639,57 @@ const energyConnectorsV = computed(() =>
 
 .buff-strip-v .buff-resize-handle:hover {
   background: color-mix(in srgb, var(--element-hydro-deep) 36%, transparent);
+}
+
+.buff-bar.compact {
+  padding: 0 4px;
+}
+
+.buff-bar.compact .perm-tag,
+.buff-bar.compact .scope-tag {
+  display: none;
+}
+
+.buff-bar.micro {
+  padding: 0;
+  justify-content: center;
+}
+
+.buff-bar.micro .buff-label,
+.buff-bar.micro .buff-badge {
+  display: none;
+}
+
+.buff-bar.micro .buff-resize-handle.left,
+.buff-bar.micro .buff-resize-handle.right {
+  width: 3px;
+}
+
+.buff-strip-v.compact {
+  padding: 3px 1px;
+}
+
+.buff-strip-v.compact .v-buff-scope {
+  display: none;
+}
+
+.buff-strip-v.micro {
+  padding: 0;
+  justify-content: center;
+}
+
+.buff-strip-v.micro .v-buff-label,
+.buff-strip-v.micro .buff-badge {
+  display: none;
+}
+
+.buff-strip-v.micro .buff-resize-handle.top,
+.buff-strip-v.micro .buff-resize-handle.bottom {
+  height: 3px;
+}
+
+.buff-bar.interactive:hover,
+.buff-strip-v.interactive:hover {
+  z-index: 4;
 }
 </style>

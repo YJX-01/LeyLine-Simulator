@@ -9,7 +9,7 @@ describe('Chinese workbench labels', () => {
     expect(operationLabel('multiply')).toBe('相乘');
     expect(operationLabel('unknown')).toBe('未知运算');
     expect(statusLabel('complete')).toBe('已完整计算');
-    expect(statusLabel('future')).toBe('状态待确认');
+    expect(statusLabel('future')).toBe('状态未知');
     expect(diagnosticLabel('missing-reference')).toBe('引用内容缺失');
     expect(diagnosticLabel('future')).toBe('计算需要检查');
     expect(errorLabel('Unexpected JSON token')).toBe('项目文件格式无法识别，请检查后重试。');

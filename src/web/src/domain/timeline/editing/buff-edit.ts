@@ -107,7 +107,17 @@ export interface ResolvedTimelineBuff {
   recipientId?: string;
 }
 
+function isMixedOwnerAndTeammateFieldBuff(grants: readonly BuildGrant[]): boolean {
+  return grants.some(grant => grant.effect.recipient.role === 'owner')
+    && grants.some(grant => {
+      const r = grant.effect.recipient;
+      return r.role === 'team' && Boolean(r.excludeOwner)
+        && !r.elements?.length && !r.weaponTypes?.length && !r.moonsign && !r.hexerei;
+    });
+}
+
 function aggregateGrantScope(grants: readonly BuildGrant[]): BuffRecipientScope {
+  if (isMixedOwnerAndTeammateFieldBuff(grants)) return 'specific';
   const scopes = grants.map(grant => resolveBuffRecipientScope(grant.effect, grant.entity.calculation.bundle));
   if (scopes.includes('target')) return 'target';
   if (scopes.includes('team')) return 'team';
@@ -154,7 +164,7 @@ export function resolveTimelineBuff(
   const globalLabel = globalEntry?.globalLabel;
 
   const scope = aggregateGrantScope(grants);
-  const supportsRecipient = !globalKind && (scope === 'on-field' || scope === 'specific');
+  const supportsRecipient = !globalKind && !isMixedOwnerAndTeammateFieldBuff(grants) && (scope === 'on-field' || scope === 'specific');
   const isEvent = grants.some(grant => grant.effect.trigger.kind === 'event');
   const isPermanent = !isEvent;
   const isHandoff = grants.some(grant => isFieldHandoffEffect(grant.effect));

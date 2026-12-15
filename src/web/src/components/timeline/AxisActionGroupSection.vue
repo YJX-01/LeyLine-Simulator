@@ -54,7 +54,7 @@ watch(
 
 const formatCompactDamage = (value: number | null | undefined) =>
   value === null || value === undefined || !Number.isFinite(value)
-    ? '待确认'
+    ? '—'
     : value.toLocaleString('zh-CN', { useGrouping: false, maximumFractionDigits: 1 });
 
 const formatExactDamage = (value: number | null | undefined) =>

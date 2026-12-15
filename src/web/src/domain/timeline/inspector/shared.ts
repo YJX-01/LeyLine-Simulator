@@ -123,7 +123,7 @@ export function formatContributionAmount(targetId: string, value: number | null,
     || target === 'lohenWillGainMultiplier' || target === 'incomingPoiseDamageMultiplier';
   if (target === 'aimChargeInstant' && value === 1) return '免蓄力';
   if (unit === 'milliseconds' && value != null) return `${damageNumber(value / 1000)} 秒`;
-  if (value == null || !Number.isFinite(value)) return '待确认';
+  if (value == null || !Number.isFinite(value)) return '—';
   if (isMultiplier) return `× ${damageNumber(value)}`;
   const sign = value > 0 ? '+' : '';
   if (unit === 'scalar' && !['actorEndureDelta', 'lohenWillLimit'].includes(target)) {

@@ -33,6 +33,8 @@ import {
   inspectShortcutEvent,
   matchesShortcutEvent,
   moveTimelineRecord,
+  resolveClipVisualLayouts,
+  resolveClipVisualSpans,
   msToFrame,
   nextStateOverrideId,
   normalizeShortcutCombo,
@@ -721,11 +723,38 @@ describe('timeline-projection', () => {
     expect(a2Lane.states).toHaveLength(1);
     expect(a2Lane.states[0]).toMatchObject({
       kind: 'override',
-      overrideKind: 'point',
       openEnded: true,
       stateKey: 'resolve',
       label: '愿力 60',
       startMs: 2000,
     });
+  });
+
+  it('preserves exact zero-gap pixel alignment while clamping zoomed-out clips without overlap and marking flush seams', () => {
+    const layouts = resolveClipVisualLayouts(
+      [
+        { id: 'a1', row: 0, startPx: 14, endPx: 22 },
+        { id: 'a2', row: 0, startPx: 22, endPx: 30 },
+        { id: 'a3', row: 0, startPx: 30, endPx: 34 },
+        { id: 'b1', row: 1, startPx: 14, endPx: 20 },
+      ],
+      { minUnconstrainedPx: 28, minCrowdedPx: 1 },
+    );
+    expect(layouts.get('a1')).toEqual({ spanPx: 8, flushStart: false, flushEnd: true });
+    expect(layouts.get('a2')).toEqual({ spanPx: 8, flushStart: true, flushEnd: true });
+    expect(layouts.get('a3')).toEqual({ spanPx: 28, flushStart: true, flushEnd: false });
+    expect(layouts.get('b1')).toEqual({ spanPx: 28, flushStart: false, flushEnd: false });
+    expect(14 + layouts.get('a1')!.spanPx).toBe(22);
+    expect(22 + layouts.get('a2')!.spanPx).toBe(30);
+
+    const spans = resolveClipVisualSpans(
+      [
+        { id: 'a1', row: 0, startPx: 14, endPx: 22 },
+        { id: 'a2', row: 0, startPx: 22, endPx: 30 },
+      ],
+      { minUnconstrainedPx: 28 },
+    );
+    expect(spans.get('a1')).toBe(8);
+    expect(spans.get('a2')).toBe(28);
   });
 });

@@ -116,10 +116,6 @@ function handleCaptureRecordChange(event: Event) {
     submit({ field: 'capture', recordId: undefined, phase: null });
     return;
   }
-  if (raw === '__null__') {
-    submit({ field: 'capture', recordId: null, phase: null });
-    return;
-  }
   submit({ field: 'capture', recordId: raw, phase: props.selected.damage?.capture?.phase ?? 'after' });
 }
 
@@ -225,30 +221,29 @@ function handleCapturePhaseChange(event: Event) {
       <div v-if="diagnosis.captureSpec" class="capture-block">
         <div class="axis-two-col">
           <label>
-            属性捕获来源
+            锁面板来源
             <select
               class="axis-compact-select"
-              aria-label="属性捕获来源"
-              :value="diagnosis.captureSpec.recordId === undefined ? '__unset__' : diagnosis.captureSpec.recordId === null ? '__null__' : diagnosis.captureSpec.recordId"
+              aria-label="锁面板来源"
+              :value="diagnosis.captureSpec.recordId ?? '__unset__'"
               @change="handleCaptureRecordChange"
             >
-              <option value="__unset__">未绑定</option>
-              <option value="__null__">待确认</option>
+              <option value="__unset__">自动按施放锁面板</option>
               <option v-for="cand in diagnosis.captureSpec.candidates" :key="cand.id" :value="cand.id">
                 {{ formatTimelineTime(cand.timeMs, timeUnit, fps) }} {{ cand.label }}
               </option>
             </select>
           </label>
           <label v-if="diagnosis.captureSpec.recordId">
-            捕获阶段
+            锁面板时机
             <select
               class="axis-compact-select"
-              aria-label="捕获阶段"
+              aria-label="锁面板时机"
               :value="diagnosis.captureSpec.phase ?? 'after'"
               @change="handleCapturePhaseChange"
             >
-              <option value="before">事件前</option>
-              <option value="after">事件后</option>
+              <option value="before">施放前</option>
+              <option value="after">施放后</option>
             </select>
           </label>
         </div>
@@ -260,7 +255,7 @@ function handleCapturePhaseChange(event: Event) {
           data-accent="anemo"
           @click="submit({ field: 'createAndBindCapture' })"
         >
-          新建并绑定独立捕获点
+          新建锁面板时间点
         </button>
       </div>
     </template>

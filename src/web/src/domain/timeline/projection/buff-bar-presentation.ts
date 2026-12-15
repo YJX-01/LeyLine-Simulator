@@ -49,18 +49,17 @@ export function formatBuffBarTooltip(
     : bar.permanent
       ? '常驻生效'
       : isBuffBarPending(bar)
-        ? '待确认'
+        ? '未启用'
         : '生效中';
   const stackText = bar.stacks !== undefined
     ? ` ${bar.stacks}${bar.maxStacks ? `/${bar.maxStacks}` : ''}层`
     : '';
-  const snapText = bar.snapshot ? ' 锁面板' : '';
   const providerLine = !bar.globalKind && bar.ownerId !== bar.laneId
     ? `来源：${bar.ownerName} → 受益者：${bar.recipientName ?? bar.laneId}`
     : '';
   const editable = isBuffBarEditable(bar, locked);
   const lines = [
-    `${buffBarDisplayLabel(bar)}（${scopeText} ${stateText}${stackText}${snapText}）`,
+    `${buffBarDisplayLabel(bar)}（${scopeText} ${stateText}${stackText}）`,
     ...(providerLine ? [providerLine] : []),
     bar.permanent
       ? '常驻全轴覆盖'

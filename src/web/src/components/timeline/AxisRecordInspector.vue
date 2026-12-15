@@ -77,7 +77,6 @@ const emit = defineEmits<{
   'batch-clone': [];
   'batch-delete': [];
   'batch-target': [checked: boolean];
-  'open-observations': [];
   'open-target': [];
   'jump-record': [id: string];
 }>();
@@ -141,6 +140,20 @@ function actionTiming(record: Project['timeline'][number]): ActionTimingSummary 
 }
 
 const selectedTypeLabel = computed(() => (props.selected ? timelineLayerLabels[recordLayerOf(props.selected)] : ''));
+
+const selectedDamageSnapshotHint = computed<string | null>(() => {
+  const record = props.selected;
+  if (!record || record.kind !== 'damage') return null;
+  const captureNode = props.selectedResult?.real?.structured?.trace.find(node => node.kind === 'capture');
+  const isSnap = Boolean(captureNode || damageDiagnosis.value?.captureSpec || record.damage?.capture?.recordId);
+  if (!isSnap) return null;
+  const srcId = record.damage?.capture?.recordId
+    ?? (captureNode?.context?.eventId && captureNode.context.eventId !== record.id ? captureNode.context.eventId : undefined);
+  const src = srcId ? props.project.timeline.find(entry => entry.id === srcId) : undefined;
+  return src
+    ? `锁面板（取自 ${formatTimestampReadout(src.timeMs)} ${cleanText(recordLabel(props.project, src.id))}）`
+    : '锁面板（按本击时刻面板即时锁面板）';
+});
 
 const definitions = computed(() => (props.selected ? editableRecordDefinitions(props.project, props.selected) : []));
 const reactionValue = computed(() => {
@@ -225,7 +238,7 @@ function moveSelectedTime(ms: number) {
 
 const formatNumber = (value: number | null | undefined) =>
   value === null || value === undefined || !Number.isFinite(value)
-    ? '待确认'
+    ? '—'
     : value.toLocaleString('zh-CN', { useGrouping: false, maximumFractionDigits: 1 });
 
 function cleanText(value: string): string {
@@ -285,15 +298,24 @@ function cleanText(value: string): string {
         <template v-else-if="selectedStateItem">
           <StatusBadge
             class="subtle-tag"
-            :label="selectedStateItem.kind === 'override' ? '手动状态' : '自动状态'"
+            label="状态"
             state="complete"
             tone="hydro"
             :description="selectedStateItem.label"
-            :accessible-name="selectedStateItem.label"
+            accessible-name="状态"
           />
         </template>
         <template v-else-if="selected">
           <StatusBadge class="subtle-tag" :label="selectedTypeLabel" state="complete" tone="hydro" :description="`记录类型：${selectedTypeLabel}`" :accessible-name="selectedTypeLabel" />
+          <StatusBadge
+            v-if="selectedDamageSnapshotHint"
+            class="subtle-tag"
+            label="锁面板"
+            state="complete"
+            tone="electro"
+            :description="selectedDamageSnapshotHint"
+            :accessible-name="selectedDamageSnapshotHint"
+          />
           <span v-if="isCollapsible && collapsed && selected.kind === 'damage'" class="head-dmg-inline">
             {{ formatNumber(selectedResult?.value) }}
           </span>
@@ -353,6 +375,19 @@ function cleanText(value: string): string {
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
         </button>
         <button
+          v-else-if="selectedStateItem?.overrideId"
+          type="button"
+          class="ui-action soft head-del-btn"
+          data-size="sm"
+          data-accent="pyro"
+          :disabled="locked"
+          aria-label="删除所选状态"
+          :title="`删除所选状态${deleteKey ? ` (${deleteKey})` : ''}`"
+          @click="emit('state-edit', { kind: 'delete', id: selectedStateItem.overrideId })"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
+        </button>
+        <button
           v-else-if="selected && !multiSelection && !buffInspection"
           type="button"
           class="ui-action soft head-del-btn"
@@ -365,14 +400,6 @@ function cleanText(value: string): string {
         >
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
         </button>
-        <button
-          type="button"
-          class="ui-action soft"
-          data-size="sm"
-          data-accent="hydro"
-          title="录入战斗事件、角色附着与场景效果"
-          @click="emit('open-observations')"
-        >补充观测</button>
         <CloseButton
           v-if="dock === 'floating'"
           class="head-close"

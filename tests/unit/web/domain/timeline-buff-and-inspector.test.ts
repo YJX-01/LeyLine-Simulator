@@ -663,7 +663,7 @@ describe('Unified project.buffs CRUD, zero-write isolation, projection, and insp
     expect(view.byActor.get(kaeyaId)!.buffs.some(b => b.recordId === buffId && b.scope === 'team')).toBe(false);
   });
 
-  it('marks snapshot ("已锁面板") ONLY when a capture actually reads that effect instance', () => {
+  it('marks snapshot ("锁面板") on snapshotting damage clips rather than buff bars', () => {
     const project: Project = createEmptyProject(undefined, newAxisTiming());
     const bennettId = addActorFromBuild(project, bennettNoblesse, '班尼特');
     const kaeyaId = addActorFromBuild(project, kaeyaBuild, '凯亚');
@@ -684,22 +684,28 @@ describe('Unified project.buffs CRUD, zero-write isolation, projection, and insp
     const kaeyaQHitId = addSkillHit(project, kaeyaId, 'kaeya.burst', 0, 2000);
     const kaeyaQHit = project.timeline.find(r => r.id === kaeyaQHitId)!;
     kaeyaQHit.damage!.capture = { recordId: kaeyaQActionId, phase: 'after' };
+    const kaeyaNormalHitId = addSkillHit(project, kaeyaId, 'kaeya.normal', 0, 2500);
 
     const evaluated = evaluateTimeline(project);
     expect(evaluated.status).not.toBe('invalid');
     const view = projectTimelineView(project, evaluated);
 
-    // Owner-only visual projection: Noblesse lives on Bennett's lane, Jean C2 lives on Jean's lane
+    // Buff bars must never carry misleading snapshot badges (including Noblesse, Jean C2, or resonances).
     expect(view.byActor.get(kaeyaId)!.buffs).toHaveLength(0);
     const bennettNoblesseBar = view.byActor.get(bennettId)!.buffs.find(b => b.category === 'artifact' && b.scope === 'team');
     const jeanC2Bar = view.byActor.get(jeanId)!.buffs.find(b => b.recordId === jeanC2Id);
+    expect(bennettNoblesseBar?.snapshot).toBe(false);
+    expect(jeanC2Bar?.snapshot).toBe(false);
+    expect(view.globalBuffs.every(b => !b.snapshot)).toBe(true);
 
-    expect(bennettNoblesseBar).toBeDefined();
-    expect(jeanC2Bar).toBeDefined();
-
-    // Kaeya Q's capture reads Noblesse -> marks Bennett's team Noblesse bar as snapshot=true; Jean C2 is not read -> false
-    expect(bennettNoblesseBar!.snapshot).toBe(true);
-    expect(jeanC2Bar!.snapshot).toBe(false);
+    // Snapshot belongs on the snapshotting damage clip itself, with source timestamp & label.
+    const kaeyaDamages = view.byActor.get(kaeyaId)!.damages;
+    const qClip = kaeyaDamages.find(d => d.id === kaeyaQHitId)!;
+    const normalClip = kaeyaDamages.find(d => d.id === kaeyaNormalHitId)!;
+    expect(qClip.snapshot).toBe(true);
+    expect(qClip.snapshotSourceTimeMs).toBe(1000);
+    expect(qClip.snapshotSourceLabel).toBeTruthy();
+    expect(normalClip.snapshot).toBeUndefined();
   });
 
   it('converges record and buff bar selection transitions cleanly and preserves buff selection on undo/redo', () => {

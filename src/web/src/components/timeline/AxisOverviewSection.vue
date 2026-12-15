@@ -50,7 +50,7 @@ const overview = computed(() => {
 
 const formatNumber = (value: number | null | undefined) =>
   value === null || value === undefined || !Number.isFinite(value)
-    ? '待确认'
+    ? '—'
     : value.toLocaleString('zh-CN', { useGrouping: false, maximumFractionDigits: 4 });
 </script>
 

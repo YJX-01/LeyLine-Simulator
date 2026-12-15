@@ -77,8 +77,14 @@ export function damageTooltip(actorName: string, clip: ProjectedDamageClip, fps:
   const lines = [
     `${actorName} ${clip.label}`,
     formatTimelineTime(clip.timeMs, unit, fps),
-    clip.value === null ? '伤害 待确认' : `伤害 ${clip.value.toLocaleString('zh-CN', { maximumFractionDigits: 2 })}`,
+    clip.value === null ? '伤害 —' : `伤害 ${clip.value.toLocaleString('zh-CN', { maximumFractionDigits: 2 })}`,
   ];
+  if (clip.snapshot) {
+    const sourceText = clip.snapshotSourceTimeMs !== undefined
+      ? `取自 ${formatTimelineTime(clip.snapshotSourceTimeMs, unit, fps)}${clip.snapshotSourceLabel ? ` ${clip.snapshotSourceLabel}` : ''}`
+      : (clip.snapshotSourceLabel ?? '本击即时');
+    lines.push(`锁面板（${sourceText}）`);
+  }
   if (clip.isDerived) {
     lines.push(clip.hasTimeOverride ? '自动展开 已手动覆写时刻' : clip.timingSource === 'estimated' ? '自动展开 参考估算时刻' : '自动展开');
   }
@@ -303,7 +309,7 @@ export function useTimelineCanvasViewport(
 
   function stateLaneHeight(rowCount: number, hasStates: boolean): number {
     if (!hasStates || rowCount <= 1) return HORIZONTAL_SUB_TRACK_HEIGHT_PX;
-    return Math.max(HORIZONTAL_SUB_TRACK_HEIGHT_PX, rowCount * 30 + 12);
+    return Math.max(HORIZONTAL_SUB_TRACK_HEIGHT_PX, rowCount * 34 + 12);
   }
 
   const damageLayoutByActor = computed(() => {

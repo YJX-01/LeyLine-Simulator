@@ -156,9 +156,6 @@ const metaItems = computed<readonly { label: string; value: string }[]>(() => {
   if (info.parentRecordId && info.parentRecordLabel) {
     items.push({ label: '所属组合', value: info.parentRecordLabel });
   }
-  if (info.bar.snapshot) {
-    items.push({ label: '快照状态', value: '已锁面板' });
-  }
   return items;
 });
 

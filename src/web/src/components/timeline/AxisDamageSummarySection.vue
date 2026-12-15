@@ -223,7 +223,7 @@ const critMode = computed(() => props.selected.damage?.crit ?? 'expected');
 const formattedCriticalDamage = computed(() => {
   const val = props.diagnosis.criticalDamage;
   if (val === null || val === undefined || !Number.isFinite(val)) {
-    return props.selectedResult ? '待确认' : '—';
+    return '—';
   }
   return formatCritical(val);
 });
@@ -231,7 +231,7 @@ const formattedCriticalDamage = computed(() => {
 const formattedExpectedDamage = computed(() => {
   const val = props.diagnosis.expectedDamage;
   if (val === null || val === undefined || !Number.isFinite(val)) {
-    return props.selectedResult ? '待确认' : '—';
+    return '—';
   }
   return formatExpected(val);
 });
@@ -248,7 +248,7 @@ const exactExpectedTitle = computed(() => {
 
 const formatNumber = (value: number | null | undefined) =>
   value === null || value === undefined || !Number.isFinite(value)
-    ? '待确认'
+    ? '—'
     : value.toLocaleString('zh-CN', { useGrouping: false, maximumFractionDigits: 4 });
 </script>
 

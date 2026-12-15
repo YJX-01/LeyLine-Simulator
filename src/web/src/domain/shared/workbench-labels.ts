@@ -9,7 +9,7 @@ const lookup = (labels: Record<string, string>, value: string, fallback: string)
 export const unitLabel = (value: string) => lookup(units, value, '未知单位');
 export const operationLabel = (value: string) => lookup(operations, value, '未知运算');
 export const diagnosticLabel = (value: string) => lookup(diagnostics, value, '计算需要检查');
-export const statusLabel = (value: string) => lookup({ complete: '已完整计算', partial: '部分待确认', invalid: '输入需修正' }, value, '状态待确认');
+export const statusLabel = (value: string) => lookup({ complete: '已完整计算', partial: '部分已计算', invalid: '输入需修正' }, value, '状态未知');
 export const inputLabel = (value: string) => lookup({ attack: '攻击力', damageBonus: '伤害加成', triggered: '触发条件' }, value, value);
 export function definitionLabel(_project: Project, id: string): string {
   const known: Record<string, string> = { 'synthetic-character': '示例角色定义', 'weapon-a': '武器甲 · 区间加成', 'weapon-b': '武器乙 · 无加成', 'ordinary-hit': '普通伤害公式' };
@@ -40,7 +40,7 @@ export function formatRecordLabel(
   if (record.kind==='state-change' && record.facts?.currentEnergy) return '元素能量记录';
   if (record.kind === 'capture') {
     const skill = project.candidate.actors.find(actor => actor.id === record.actor)?.build?.character.talents.find(skill => skill.id === record.skillId);
-    return `${skill?.name ?? '技能'} · 属性捕获`;
+    return `${skill?.name ?? '技能'} · 锁面板点`;
   }
   if (record.kind === 'action' && record.skillId) {
     const skill = project.candidate.actors.find(actor => actor.id === record.actor)?.build?.character.talents.find(skill => skill.id === record.skillId);

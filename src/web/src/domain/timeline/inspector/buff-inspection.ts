@@ -240,9 +240,13 @@ export function buildTimelineBuffInspection(
                 ? { kind: 'skills', id: `${portrait}-combat${{ normal: 1, skill: 2, burst: 3 }[primaryGrant.talent.category]}` }
                 : { kind: 'characters', id: portrait };
 
+    const isMixedOwnerAndTeammates = matchedGrants.some(g => g.effect.recipient.role === 'owner')
+      && matchedGrants.some(g => g.effect.recipient.role === 'team' && Boolean(g.effect.recipient.excludeOwner));
     const resolvedScope = isGlobalGrant
       ? bar.scope
-      : resolveBuffRecipientScope(primaryGrant.effect, primaryGrant.entity.calculation.bundle);
+      : isMixedOwnerAndTeammates
+        ? 'specific'
+        : resolveBuffRecipientScope(primaryGrant.effect, primaryGrant.entity.calculation.bundle);
     cardScope = buffScopeInfo(resolvedScope);
     const target = primaryGrant.effect.target.kind === 'attribute' ? primaryGrant.effect.target.attribute.id : primaryGrant.effect.target.port;
     cardOriginTone = buffOriginTone({
@@ -257,12 +261,17 @@ export function buildTimelineBuffInspection(
     }, !bar.disabled);
   }
 
+  const isMixedOwnerAndTeammates = matchedGrants.some(g => g.effect.recipient.role === 'owner')
+    && matchedGrants.some(g => g.effect.recipient.role === 'team' && Boolean(g.effect.recipient.excludeOwner));
+
   // Recipient summary
   let recipientSummary = actorLabel(project, bar.recipientId);
   if (bar.globalKind) {
     recipientSummary = bar.scope === 'target' ? '怪物（减益）' : '全队';
   } else if (resolvedBuff?.recipientId) {
     recipientSummary = actorLabel(project, resolvedBuff.recipientId);
+  } else if (isMixedOwnerAndTeammates) {
+    recipientSummary = `自身（${ownerName}）与领域内场上队友`;
   } else if (bar.scope === 'target') {
     recipientSummary = '怪物（减益）';
   } else if (bar.scope === 'on-field') {
@@ -293,6 +302,7 @@ export function buildTimelineBuffInspection(
     if (!hitRecord || hitRecord.timeMs < bar.startMs || hitRecord.timeMs > bar.endMs) continue;
     for (const entry of collectPointEffectValues(point)) {
       if (!targetInstanceIds.has(entry.instanceId)) continue;
+      if (entry.value == null || !Number.isFinite(entry.value)) continue;
       const grant = matchedGrants.find(g => g.effect.identity.id === entry.modifierId);
       const targetId = grant
         ? (grant.effect.target.kind === 'attribute' ? grant.effect.target.attribute.id : grant.effect.target.port)
@@ -329,7 +339,7 @@ export function buildTimelineBuffInspection(
 
   let handoffSpec: TimelineBuffInspection['handoffSpec'];
   let recipientSpec: TimelineBuffInspection['recipientSpec'];
-  if (buffEntry && (resolvedBuff?.supportsRecipient || bar.scope === 'on-field' || bar.scope === 'specific')) {
+  if (buffEntry && !isMixedOwnerAndTeammates && (resolvedBuff?.supportsRecipient || bar.scope === 'on-field' || bar.scope === 'specific')) {
     const excludeOwner = Boolean(
       resolvedBuff?.isHandoff
       || matchedGrants.some(g => g.effect.recipient.role === 'team' && g.effect.recipient.excludeOwner),
