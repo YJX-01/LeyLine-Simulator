@@ -63,17 +63,6 @@ test('timeline saves a pending hit and evaluates its selected character damage',
   });
   expect(saved.timeline).toHaveLength(1);
   expect(saved.timeline[0].damage).toMatchObject({ hit: { hitId: 'varesa.burst.param5' }, crit: 'critical', reaction: 'none' });
-  await inspector.getByRole('button', { name: '补充观测', exact: true }).click();
-  const obsDialog = page.getByRole('dialog', { name: '补充观测与高级条件', exact: true });
-  await obsDialog.getByLabel('记录类型').selectOption('shieldCreated');
-  await obsDialog.getByRole('button', { name: '在光标处记录', exact: true }).click();
-  await expect.poll(() => page.evaluate(async () => {
-    // @ts-expect-error Vite browser source URL.
-    const { useAxisWorkspaceStore } = await import('/src/stores/axis-workspace.ts');
-    useAxisWorkspaceStore().runAutosave();
-    const project: Project = JSON.parse(localStorage.getItem('leyline--0.6.0')!).document.project;
-    return project.timeline.some(row => row.kind === 'state-change' && row.facts?.shieldCreated?.value?.value === true);
-  })).toBe(true);
 });
 
 test('Cinnabar flat damage recalculates through actual Worker and file round-trip with an explicit application', async ({ page }) => {

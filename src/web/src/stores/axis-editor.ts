@@ -126,13 +126,9 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
   const linkedTeamId = ref<string | undefined>();
   const statusHint = ref('');
   let syncedProjectId = '';
-  const observationDrawerOpen = ref(false);
-  const observationTab = ref<'combat' | 'aura' | 'reaction' | 'scene' | 'advanced'>('combat');
   const stateOverrideDialogOpen = ref(false);
-  const stateOverrideDialogMode = ref<'point' | 'interval'>('interval');
   const stateOverrideDialogStartMs = ref<number | undefined>(undefined);
   const stateOverrideDialogActorId = ref<string | undefined>(undefined);
-  const stateOverrideDialogStateKey = ref<string | undefined>(undefined);
   const shortcutsOpen = ref(false);
   const teamPickerOpen = ref(false);
   const damagePickerOpen = ref(false);
@@ -257,11 +253,9 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
     selectedStateItemId.value = '';
   }
 
-  function openStateOverrideDialog(options?: { actorId?: string; stateKey?: string; startMs?: number; mode?: 'point' | 'interval' }) {
+  function openStateOverrideDialog(options?: { actorId?: string; startMs?: number }) {
     stateOverrideDialogActorId.value = options?.actorId;
-    stateOverrideDialogStateKey.value = options?.stateKey;
     stateOverrideDialogStartMs.value = options?.startMs;
-    stateOverrideDialogMode.value = options?.mode ?? 'interval';
     stateOverrideDialogOpen.value = true;
   }
 
@@ -294,11 +288,6 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
     dockCollapsed.value = !dockCollapsed.value;
   }
 
-  function openObservations(tab: typeof observationTab.value = 'combat') {
-    observationTab.value = tab;
-    observationDrawerOpen.value = true;
-  }
-
   function resetProjectScopedState(options?: { projectId?: string; linkedTeamId?: string; resetCursor?: boolean }) {
     if (options?.projectId !== undefined) syncedProjectId = options.projectId;
     selectedIds.value = [];
@@ -323,7 +312,6 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
   }
 
   function closeAllDialogs() {
-    observationDrawerOpen.value = false;
     stateOverrideDialogOpen.value = false;
     shortcutsOpen.value = false;
     teamPickerOpen.value = false;
@@ -401,13 +389,9 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
     pendingSmartSwitch,
     linkedTeamId,
     statusHint,
-    observationDrawerOpen,
-    observationTab,
     stateOverrideDialogOpen,
-    stateOverrideDialogMode,
     stateOverrideDialogStartMs,
     stateOverrideDialogActorId,
-    stateOverrideDialogStateKey,
     shortcutsOpen,
     teamPickerOpen,
     damagePickerOpen,
@@ -440,7 +424,6 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
     toggleSelection,
     addOrJumpMarker,
     toggleDockCollapsed,
-    openObservations,
     resetProjectScopedState,
     syncProject,
     captureSessionState,

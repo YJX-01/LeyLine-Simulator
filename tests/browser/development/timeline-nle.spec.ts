@@ -464,17 +464,6 @@ test('P1 NLE multi-track timeline supports keyboard flow, vertical parity, layer
   await page.keyboard.press('Control+d');
   await expect(editor.locator('.desk-record.clip-action')).toHaveCount(7);
 
-  // Open consolidated observation drawer from inspector, record shieldCreated, and verify scene tab loads directly without collapsed details
-  await inspector.getByRole('button', { name: '补充观测', exact: true }).click();
-  const obsDialog = page.getByRole('dialog', { name: '补充观测与高级条件', exact: true });
-  await expect(obsDialog).toBeVisible();
-  await obsDialog.getByLabel('记录类型', { exact: true }).selectOption('shieldCreated');
-  await obsDialog.getByRole('button', { name: '在光标处记录', exact: true }).click();
-  await obsDialog.getByRole('button', { name: '场景效果', exact: true }).click();
-  await expect(obsDialog.getByRole('combobox', { name: '攻击类料理', exact: true })).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(obsDialog).toHaveCount(0);
-
   // Open shortcuts calibration/debug dialog, verify live debugger & link to Settings
   await editor.getByRole('button', { name: '快捷键调试与设置', exact: true }).click();
   const shortcutsDialog = page.getByRole('dialog', { name: '快捷键调试与设置', exact: true });

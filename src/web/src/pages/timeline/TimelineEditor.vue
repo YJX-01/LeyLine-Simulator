@@ -22,7 +22,6 @@ import LibraryEmptyState from '../../components/library/LibraryEmptyState.vue';
 import ContextMenu from '../../components/ui/ContextMenu.vue';
 import WorkbenchDialog from '../../components/ui/WorkbenchDialog.vue';
 import TimelineCanvas from '../../components/timeline/TimelineCanvas.vue';
-import TimelineObservationDrawer from '../../components/timeline/TimelineObservationDrawer.vue';
 import TimelineQuickBar from '../../components/timeline/TimelineQuickBar.vue';
 import TimelineShortcutsDialog from '../../components/timeline/TimelineShortcutsDialog.vue';
 import TimelineStateOverrideDialog from '../../components/timeline/TimelineStateOverrideDialog.vue';
@@ -216,7 +215,7 @@ const {
   handleSelectRecord,
   handleSelectBuffBar,
   handleSelectStateItem,
-  handleCreateStateOverride,
+  handleQuickStateChoice,
   handleMoveStateOverride,
   handleSelectMany,
   handleClearSelection,
@@ -290,6 +289,7 @@ const {
   handleQuickAction,
   handleRecordDamageChoice,
   handleRecordBuffChoice,
+  handleQuickStateChoice,
   handleSelectBuffBar,
   handleClearSelection,
   isRecordLocked,
@@ -334,7 +334,8 @@ const {
       @open-monster-editor="openMonsterEditor"
       @record-particle-pickup="handleParticlePickup"
       @record-energy="handleEnergyReading"
-      @open-state-override="(mode, stateKey) => editor.openStateOverrideDialog({ actorId: axis.actorId, stateKey, startMs: editor.cursorMs, mode: mode ?? 'interval' })"
+      @record-state-choice="handleQuickStateChoice($event)"
+      @open-state-picker="editor.openStateOverrideDialog({ actorId: axis.actorId, startMs: editor.cursorMs })"
       @toggle-layer="editor.toggleLayerChip($event)"
       @focus-layer="editor.setFocusLayer($event)"
       @toggle-permanent-buffs="editor.toggleShowPermanentBuffs()"
@@ -464,27 +465,13 @@ const {
       @close="contextMenu = null"
     />
 
-    <TimelineObservationDrawer
-      v-if="editor.observationDrawerOpen"
-      :tab="editor.observationTab"
-      :cursor-ms="editor.cursorMs"
-      :selected-skill-id="selectedSkillId"
-      :hit-index="hitIndex"
-      @update:tab="editor.observationTab = $event"
-      @close="editor.observationDrawerOpen = false"
-    />
-
     <TimelineStateOverrideDialog
       v-if="editor.stateOverrideDialogOpen"
       :project="axis.project"
       :result="axis.projectionResult"
-      :default-actor-id="editor.stateOverrideDialogActorId ?? axis.actorId"
-      :default-state-key="editor.stateOverrideDialogStateKey"
-      :default-start-ms="editor.stateOverrideDialogStartMs ?? editor.cursorMs"
-      :default-mode="editor.stateOverrideDialogMode"
-      :time-unit="editor.timeUnit"
-      :fps="editor.fps"
-      @submit="payload => { handleCreateStateOverride(payload); editor.stateOverrideDialogOpen = false; }"
+      :active-actor-id="editor.stateOverrideDialogActorId ?? axis.actorId"
+      :cursor-ms="editor.stateOverrideDialogStartMs ?? editor.cursorMs"
+      @select="(option, insertOptions) => handleQuickStateChoice(option, insertOptions)"
       @close="editor.stateOverrideDialogOpen = false"
     />
 

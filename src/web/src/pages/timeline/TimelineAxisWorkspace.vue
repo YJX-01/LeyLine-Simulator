@@ -17,10 +17,10 @@ import type {
   TimelineRecordEdit,
 } from '../../domain/timeline';
 import {
-  addStateOverride,
   nextStateOverrideId,
   removeStateOverride,
   updateStateOverride,
+  upsertStateOverrideInterval,
 } from '../../domain/workbench/state-override';
 import type { TimelineStateOverrideEdit } from '../../components/timeline/AxisStateInspector.vue';
 import type { useAxisEditorStore } from '../../stores/axis-editor';
@@ -281,10 +281,6 @@ function openTeamPicker() {
   props.axisEditorStore.teamPickerOpen = true;
 }
 
-function openObservationsDrawer() {
-  props.axisEditorStore.openObservations('combat');
-}
-
 function showInspectorError(cause: unknown) {
   props.axisStore.error = cause instanceof Error ? cause.message : '记录修改失败。';
   inspectorRevision.value++;
@@ -326,12 +322,14 @@ function editInspectorState(edit: TimelineStateOverrideEdit) {
       let createdId = '';
       props.axisStore.command(draft => {
         createdId = nextStateOverrideId(draft);
-        addStateOverride(draft, {
+        const startMs = Math.max(0, Math.round(edit.startMs));
+        const endMs = Math.max(startMs + 1, Math.round(edit.endMs));
+        upsertStateOverrideInterval(draft, {
           id: createdId,
           actor: edit.actor,
           stateKey: edit.stateKey,
-          startMs: Math.max(0, Math.round(edit.startMs)),
-          ...(edit.mode === 'interval' ? { endMs: Math.max(Math.round(edit.startMs) + 1, Math.round(edit.endMs ?? edit.startMs + 5000)) } : {}),
+          startMs,
+          endMs,
           value: edit.value,
         });
       }, { skipSpawn: true, skipBuffSpawn: true });
@@ -340,7 +338,7 @@ function editInspectorState(edit: TimelineStateOverrideEdit) {
         props.axisStore.selectedId = '';
         props.axisEditorStore.selectStateItem(`state-override:${createdId}`);
       }
-      props.axisEditorStore.statusHint = edit.mode === 'point' ? '已设定角色状态（从此刻起）' : '已设定角色状态（按时间段）';
+      props.axisEditorStore.statusHint = '已更新角色状态';
     } else if (edit.kind === 'update') {
       props.axisStore.command(draft => {
         updateStateOverride(draft, edit.id, edit.patch);
@@ -350,7 +348,7 @@ function editInspectorState(edit: TimelineStateOverrideEdit) {
         removeStateOverride(draft, edit.id);
       }, { skipSpawn: true, skipBuffSpawn: true });
       props.axisEditorStore.clearStateItemSelection();
-      props.axisEditorStore.statusHint = '已恢复自动推演（删除手动设定）';
+      props.axisEditorStore.statusHint = '已删除状态区间';
     }
   } catch (cause) {
     showInspectorError(cause);
@@ -612,7 +610,6 @@ defineExpose({ requestLeave, closeCandidateTeam });
         @batch-clone="runInspectorBatch((ctx, h) => h.runBatchCloneSelection(ctx))"
         @batch-delete="runInspectorBatch((ctx, h) => h.runBatchDeleteSelection(ctx))"
         @batch-target="checked => editInspectorRecords(axisEditorStore.selectedIds, { field: 'target', value: checked })"
-        @open-observations="openObservationsDrawer"
         @open-target="openTarget"
         @jump-record="jumpToRecord"
       />
