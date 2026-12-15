@@ -83,11 +83,11 @@ export interface TimelineCanvasInteractionCallbacks {
   selectMany: (ids: string[]) => void;
   clearSelection: () => void;
   moveRecord: (id: string, nextMs: number) => void;
-  moveStateOverride: (overrideId: string, nextStartMs: number) => void;
+  moveStateOverride: (item: ProjectedStateItem, nextStartMs: number) => void;
   moveBuffToActor?: (buffId: string, nextStartMs: number, recipientId: string) => void;
   shiftSelection: (deltaMs: number) => void;
   resizeAction: (actionId: string, nextStartMs: number, nextDurationMs: number) => void;
-  resizeInterval: (intervalId: string, edge: 'start' | 'end', nextMs: number) => void;
+  resizeInterval: (item: ProjectedStateItem, edge: 'start' | 'end', nextMs: number) => void;
   resizeBuff: (buffId: string, edge: 'start' | 'end', nextMs: number) => void;
   contextLane: (event: MouseEvent, actorId: string, layer: TimelineLayerId, timeMs: number) => void;
   contextRuler: (event: MouseEvent, timeMs: number) => void;
@@ -206,7 +206,7 @@ export function useTimelineCanvasInteraction(
   }
 
   function handleStateClick(item: ProjectedStateItem) {
-    if (item.overrideId && consumeSuppressedClick(item.overrideId)) return;
+    if (consumeSuppressedClick(item.overrideId ?? item.id)) return;
     callbacks.selectState(item);
   }
 
@@ -267,14 +267,14 @@ export function useTimelineCanvasInteraction(
   }
 
   function handleLaneContext(event: MouseEvent, actorId: string, layer: TimelineLayerId, targetOverride?: HTMLElement) {
-    if ((event.target as HTMLElement).closest('[data-record-id], [data-buff-id]')) return;
+    if ((event.target as HTMLElement).closest('[data-record-id], [data-buff-id], [data-state-id]')) return;
     const target = targetOverride ?? (event.currentTarget as HTMLElement);
     callbacks.contextLane(event, actorId, layer, msFromClient(target, event.clientX, event.clientY));
   }
 
   function handleLanePointerDown(event: PointerEvent, laneOverride?: HTMLElement) {
     if (event.button !== 0) return;
-    if ((event.target as HTMLElement).closest('[data-record-id], [data-buff-id]')) return;
+    if ((event.target as HTMLElement).closest('[data-record-id], [data-buff-id], [data-state-id]')) return;
     event.preventDefault();
     clearNativeTextSelection();
     const lane = laneOverride ?? (event.currentTarget as HTMLElement);
@@ -635,23 +635,23 @@ export function useTimelineCanvasInteraction(
   }
 
   function startStateDrag(event: PointerEvent, item: ProjectedStateItem) {
-    if (event.button !== 0 || source.lockedLayers.state || item.kind !== 'override' || !item.overrideId) return;
-    if ((event.target as HTMLElement | null)?.closest('.state-handle')) return;
+    if (event.button !== 0 || source.lockedLayers.state) return;
+    if ((event.target as HTMLElement | null)?.closest('.state-resize-handle')) return;
     event.preventDefault();
     event.stopPropagation();
     clearNativeTextSelection();
     scrollRef.value?.focus({ preventScroll: true });
 
-    const overrideId = item.overrideId;
+    const previewKey = item.overrideId ?? item.id;
     callbacks.selectState(item);
-    const targets = buildSnapTargets({ includePlayhead: true, excludeIds: new Set([item.id, overrideId]) });
+    const excludeIds = new Set(item.overrideId ? [item.id, item.overrideId] : [item.id]);
+    const targets = buildSnapTargets({ includePlayhead: true, excludeIds });
     const ticks = gridTicksMs();
     const startAxis = source.orientation === 'horizontal' ? event.clientX : event.clientY;
     const baseStart = item.startMs;
     const baseEnd = item.endMs;
-    const isPoint = item.overrideKind === 'point';
-    const durationMs = Math.max(1, baseEnd - baseStart);
-    const maxStart = isPoint ? TIMELINE_MAX_MS : Math.max(0, TIMELINE_MAX_MS - durationMs);
+    const durationMs = Math.max(10, baseEnd - baseStart);
+    const maxStart = Math.max(0, TIMELINE_MAX_MS - durationMs);
     let deltaMs = 0;
     let moved = false;
     let lastSnapMs: number | null = null;
@@ -664,7 +664,7 @@ export function useTimelineCanvasInteraction(
       const curAxis = source.orientation === 'horizontal' ? clientX : clientY;
       const snapped = snapRangeDeltaMs({
         baseStartMs: baseStart,
-        baseEndMs: isPoint ? baseStart : baseEnd,
+        baseEndMs: baseEnd,
         rawDeltaMs: ((curAxis - startAxis) / source.scale) * 1000,
         bypass: altKey,
         unit: source.timeUnit,
@@ -678,15 +678,13 @@ export function useTimelineCanvasInteraction(
       deltaMs = snapped.deltaMs;
       lastSnapMs = altKey || snapped.snappedTo === 'exact' ? null : snapped.guideMs;
       const nextStart = Math.max(0, Math.min(maxStart, Math.round(baseStart + deltaMs)));
-      const nextEnd = isPoint ? Math.max(nextStart + 1, baseEnd) : clampTimeMs(Math.max(nextStart + 1, nextStart + durationMs));
-      intervalResizePreview.value = { id: overrideId, startMs: nextStart, endMs: nextEnd };
+      const nextEnd = clampTimeMs(Math.max(nextStart + 10, nextStart + durationMs));
+      intervalResizePreview.value = { id: previewKey, startMs: nextStart, endMs: nextEnd };
       snapGuides.value = snapped.guides;
       const note = formatSnapNote(snapped.snappedTo, snapped.label, altKey);
       const hudPos = clampHudPos(clientX, clientY, 260);
       dragHud.value = {
-        text: isPoint
-          ? `${formatTime(nextStart)} Δ${formatDelta(deltaMs)}${note ? ` ${note}` : ''}`
-          : `${formatTime(nextStart)} – ${formatTime(nextEnd)} Δ${formatDelta(deltaMs)}${note ? ` ${note}` : ''}`,
+        text: `${formatTime(nextStart)} – ${formatTime(nextEnd)} Δ${formatDelta(deltaMs)}${note ? ` ${note}` : ''}`,
         x: hudPos.x,
         y: hudPos.y,
         snapped: snapped.snappedTo !== 'exact' && snapped.snappedTo !== 'grid',
@@ -718,8 +716,8 @@ export function useTimelineCanvasInteraction(
       const didMove = moved;
       cleanup();
       if (didMove) {
-        armSuppressClick(overrideId);
-        if (finalStart !== baseStart) callbacks.moveStateOverride(overrideId, finalStart);
+        armSuppressClick(previewKey);
+        if (finalStart !== baseStart) callbacks.moveStateOverride(item, finalStart);
       }
     };
     const cancel = () => { cleanup(); };
@@ -728,16 +726,18 @@ export function useTimelineCanvasInteraction(
     window.addEventListener('pointercancel', cancel, { once: true });
   }
 
-  function startIntervalResize(event: PointerEvent, intervalId: string, edge: 'start' | 'end', initialStartMs: number, initialEndMs: number) {
+  function startIntervalResize(event: PointerEvent, item: ProjectedStateItem, edge: 'start' | 'end') {
     if (event.button !== 0 || source.lockedLayers.state) return;
+    const previewKey = item.overrideId ?? item.id;
+    const excludeIds = new Set(item.overrideId ? [item.id, item.overrideId] : [item.id]);
     runEdgeResizeSession({
-      event, id: intervalId, initialStartMs, initialEndMs, minSpanMs: 1, edge,
+      event, id: previewKey, actorId: item.actorId, initialStartMs: item.startMs, initialEndMs: item.endMs, minSpanMs: 10, edge,
       orientation: source.orientation, scale: source.scale, timeUnit: source.timeUnit, fps: source.fps,
-      targets: buildSnapTargets({ includePlayhead: true, excludeIds: new Set([intervalId]) }), gridTicksMs: gridTicksMs(),
+      targets: buildSnapTargets({ includePlayhead: true, excludeIds }), gridTicksMs: gridTicksMs(),
       scrollEl: scrollRef.value, previewRef: intervalResizePreview, dragHudRef: dragHud, snapGuidesRef: snapGuides,
-      formatHud: (s, e, note) => `${formatTime(s)} – ${formatTime(e)}${note ? ` ${note}` : ''}`,
-      onCommit: (nextStart, nextEnd) => callbacks.resizeInterval(intervalId, edge, edge === 'start' ? nextStart : nextEnd),
-      onMoved: () => armSuppressClick(intervalId),
+      formatHud: (s, e, note) => `${formatTime(s)} – ${formatTime(e)} (${formatTime(e - s)})${note ? ` ${note}` : ''}`,
+      onCommit: (nextStart, nextEnd) => callbacks.resizeInterval(item, edge, edge === 'start' ? nextStart : nextEnd),
+      onMoved: () => armSuppressClick(previewKey),
     });
   }
 

@@ -56,7 +56,8 @@ const emit = defineEmits<{
   'open-monster-editor': [];
   'record-particle-pickup': [source: string, effect?: string];
   'record-energy': [energy: number];
-  'open-state-override': [mode?: 'point' | 'interval', stateKey?: string];
+  'record-state-choice': [option: ActorStateVariableOption];
+  'open-state-picker': [];
   'toggle-layer': [layer: TimelineLayerId];
   'focus-layer': [layer: FocusLayerId];
   'toggle-permanent-buffs': [];
@@ -385,7 +386,8 @@ onBeforeUnmount(() => {
       @open-monster-editor="emit('open-monster-editor')"
       @record-particle-pickup="(source, effect) => emit('record-particle-pickup', source, effect)"
       @record-energy="emit('record-energy', $event)"
-      @open-state-override="(mode, stateKey) => emit('open-state-override', mode, stateKey)"
+      @record-state-choice="emit('record-state-choice', $event)"
+      @open-state-picker="emit('open-state-picker')"
     />
   </section>
 </template>

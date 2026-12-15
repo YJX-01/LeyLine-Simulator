@@ -296,3 +296,80 @@ export function fitScaleForDuration(durationMs: number, viewportSize: number): n
   const usable = Math.max(240, viewportSize - 48);
   return clampScale(usable / seconds);
 }
+
+export interface VisualClipSpanInput {
+  id: string;
+  row: number;
+  startPx: number;
+  endPx: number;
+}
+
+export interface VisualClipLayout {
+  spanPx: number;
+  flushStart: boolean;
+  flushEnd: boolean;
+}
+
+/**
+ * Compute zero-gap, non-overlapping rendered pixel layouts along the time axis for clips grouped by row.
+ * Preserves exact `endPx - startPx` alignment with snap lines and playhead (zero artificial gap),
+ * clamps minimum-width inflation strictly to the next clip's start edge so zoomed-out clips never overlap,
+ * and marks flush-touching seams (`flushStart` / `flushEnd`) so adjacent borders collapse into a crisp 1px hairline.
+ */
+export function resolveClipVisualLayouts(
+  clips: readonly VisualClipSpanInput[],
+  options: { minUnconstrainedPx: number; minCrowdedPx?: number },
+): Map<string, VisualClipLayout> {
+  const minCrowded = options.minCrowdedPx ?? 1;
+  const byRow = new Map<number, VisualClipSpanInput[]>();
+  for (const clip of clips) {
+    const list = byRow.get(clip.row) ?? [];
+    list.push(clip);
+    byRow.set(clip.row, list);
+  }
+  const result = new Map<string, VisualClipLayout>();
+  for (const list of byRow.values()) {
+    list.sort((a, b) => a.startPx - b.startPx || a.endPx - b.endPx);
+    const spans: number[] = [];
+    for (let i = 0; i < list.length; i++) {
+      const cur = list[i];
+      const rawSpan = Math.max(0, cur.endPx - cur.startPx);
+      const next = list[i + 1];
+      const desired = Math.max(options.minUnconstrainedPx, rawSpan);
+      let span: number;
+      if (next) {
+        const avail = next.startPx - cur.startPx;
+        if (avail > 0) {
+          span = Math.max(1, Math.min(Math.floor(desired), Math.floor(avail)));
+        } else {
+          span = Math.max(minCrowded, Math.floor(rawSpan));
+        }
+      } else {
+        span = Math.max(minCrowded, Math.floor(desired));
+      }
+      spans.push(span);
+    }
+    for (let i = 0; i < list.length; i++) {
+      const cur = list[i];
+      const prev = list[i - 1];
+      const next = list[i + 1];
+      const curSpan = spans[i];
+      const flushEnd = Boolean(next && next.startPx > cur.startPx && cur.startPx + curSpan >= next.startPx);
+      const flushStart = Boolean(prev && cur.startPx > prev.startPx && prev.startPx + spans[i - 1] >= cur.startPx);
+      result.set(cur.id, { spanPx: curSpan, flushStart, flushEnd });
+    }
+  }
+  return result;
+}
+
+export function resolveClipVisualSpans(
+  clips: readonly VisualClipSpanInput[],
+  options: { minUnconstrainedPx: number; minCrowdedPx?: number },
+): Map<string, number> {
+  const layouts = resolveClipVisualLayouts(clips, options);
+  const result = new Map<string, number>();
+  for (const [id, layout] of layouts.entries()) {
+    result.set(id, layout.spanPx);
+  }
+  return result;
+}

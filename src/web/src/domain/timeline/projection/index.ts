@@ -13,8 +13,11 @@ export {
   isRatioStateKey,
   listActorStateVariables,
   projectActorStates,
+  stateValueQuickPresets,
+  stateValuesEqual,
   type ActorStateVariableOption,
   type ProjectedStateItem,
+  type StateQuickPreset,
 } from './states';
 export {
   projectTimelineView,

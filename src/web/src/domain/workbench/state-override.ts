@@ -14,25 +14,70 @@ export function addStateOverride(project: Project, entry: StateOverride): StateO
   return entry;
 }
 
+/**
+ * Insert a state interval `[startMs, endMs)` and trim/split any overlapping existing overrides
+ * for the same `(actor, stateKey)` so interactive insertion never fails due to overlap.
+ */
+export function upsertStateOverrideInterval(
+  project: Project,
+  entry: Omit<StateOverride, 'endMs'> & { endMs: number },
+): StateOverride {
+  const existing = project.stateOverrides ?? [];
+  const next: StateOverride[] = [];
+  const usedIds = new Set(existing.map(item => item.id));
+  usedIds.add(entry.id);
+  const allocSplitId = (): string => {
+    let idx = usedIds.size + 1;
+    while (usedIds.has(`state-ovr-${idx}`)) idx++;
+    const id = `state-ovr-${idx}`;
+    usedIds.add(id);
+    return id;
+  };
+
+  for (const item of existing) {
+    if (item.actor !== entry.actor || item.stateKey !== entry.stateKey) {
+      next.push(item);
+      continue;
+    }
+    const itemEnd = item.endMs;
+    if (itemEnd === undefined) {
+      if (item.startMs < entry.startMs) {
+        next.push({ ...item, endMs: entry.startMs });
+      } else if (item.startMs >= entry.endMs) {
+        next.push(item);
+      }
+      continue;
+    }
+    if (itemEnd <= entry.startMs || item.startMs >= entry.endMs) {
+      next.push(item);
+      continue;
+    }
+    if (item.startMs < entry.startMs) {
+      next.push({ ...item, endMs: entry.startMs });
+    }
+    if (itemEnd > entry.endMs) {
+      next.push({ ...item, id: item.startMs < entry.startMs ? allocSplitId() : item.id, startMs: entry.endMs });
+    }
+  }
+  next.push(entry);
+  const parsed = projectSchema.parse({ ...project, stateOverrides: next });
+  project.stateOverrides = parsed.stateOverrides;
+  return entry;
+}
+
 export function updateStateOverride(
   project: Project,
   id: string,
-  patch: Partial<Omit<StateOverride, 'id' | 'actor'>> & { mode?: 'point' | 'interval' },
+  patch: Partial<Omit<StateOverride, 'id' | 'actor'>>,
 ): StateOverride {
   const list = [...(project.stateOverrides ?? [])];
   const index = list.findIndex(entry => entry.id === id);
-  if (index === -1) throw new Error('未找到对应的状态覆写记录。');
+  if (index === -1) throw new Error('未找到对应的状态记录。');
   const current = list[index];
-  const { mode, ...rest } = patch;
   const updated: StateOverride = {
     ...current,
-    ...rest,
+    ...patch,
   };
-  if (mode === 'point') {
-    delete updated.endMs;
-  } else if (mode === 'interval' && updated.endMs === undefined) {
-    updated.endMs = Math.max(updated.startMs + 1000, updated.startMs + 5000);
-  }
   list[index] = updated;
   const parsed = projectSchema.parse({ ...project, stateOverrides: list });
   project.stateOverrides = parsed.stateOverrides;

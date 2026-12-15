@@ -5,12 +5,13 @@ import TimelineVerticalTrackBlock from './TimelineVerticalTrackBlock.vue';
 
 defineProps<{
   id: string;
-  kind: 'action' | 'damage' | 'energy' | 'state-event' | 'state-interval';
+  kind: 'action' | 'damage' | 'energy';
   orientation: 'horizontal' | 'vertical';
   element: Element;
   label: string;
   damageText?: string;
   hero?: boolean;
+  snapshot?: boolean;
   variantBadge?: string;
   posPx: number;
   topPx?: number;
@@ -55,8 +56,11 @@ const emit = defineEmits<{
   >
     <span
       class="clip-windup"
-      :class="{ compact: (windupPx ?? 48) < 62, micro: (windupPx ?? 48) < 22 }"
-      :style="{ width: `${Math.max(12, windupPx ?? 48)}px` }"
+      :class="{
+        compact: (windupPx ?? 48) < 62,
+        micro: (windupPx ?? 48) < 22,
+      }"
+      :style="{ width: `${Math.max(1, windupPx ?? 48)}px` }"
     >
       <span
         v-if="!locked"
@@ -102,7 +106,8 @@ const emit = defineEmits<{
     class="desk-record damage clip-damage-dot"
     :data-record-id="id"
     :data-element="element"
-    :class="{ selected, locked, hero }"
+    :data-snapshot="snapshot ? 'true' : undefined"
+    :class="{ selected, locked, hero, snapshot }"
     :style="{ left: `${posPx}px`, ...(topPx !== undefined ? { top: `${topPx}px`, bottom: 'auto', height: '18px', justifyContent: 'center' } : {}) }"
     :aria-label="accessibleLabel"
     :title="tooltip"
@@ -134,41 +139,6 @@ const emit = defineEmits<{
     <span class="clip-title">{{ label }}</span>
   </button>
 
-  <div
-    v-else-if="orientation === 'horizontal' && kind === 'state-interval'"
-    class="state-interval"
-    :data-record-id="id"
-    :class="{ selected, locked }"
-    :style="{ left: `${posPx}px`, width: `${Math.max(40, spanPx ?? 60)}px` }"
-    :aria-label="accessibleLabel"
-    :title="tooltip"
-    @click.stop
-    @contextmenu.prevent.stop="emit('contextmenu', $event)"
-    @dragstart.prevent
-  >
-    <span v-if="!locked" class="resize-handle left" @pointerdown.stop="emit('resizestart', $event, 'start')"></span>
-    <span class="clip-title">{{ label }}</span>
-    <span v-if="!locked" class="resize-handle right" @pointerdown.stop="emit('resizestart', $event, 'end')"></span>
-  </div>
-
-  <button
-    v-else-if="orientation === 'horizontal' && kind === 'state-event'"
-    type="button"
-    class="desk-record clip-state-event"
-    :data-record-id="id"
-    :class="{ selected, locked }"
-    :style="{ left: `${posPx}px` }"
-    :aria-label="accessibleLabel"
-    :title="tooltip"
-    @click.stop="emit('select', $event)"
-    @pointerdown="emit('dragstart', $event)"
-    @contextmenu.prevent.stop="emit('contextmenu', $event)"
-    @dragstart.prevent
-  >
-    <span class="diamond-mark" aria-hidden="true"></span>
-    <span class="clip-title">{{ label }}</span>
-  </button>
-
   <TimelineVerticalTrackBlock
     v-else
     :id="id"
@@ -177,6 +147,7 @@ const emit = defineEmits<{
     :label="label"
     :damage-text="damageText"
     :hero="hero"
+    :snapshot="snapshot"
     :variant-badge="variantBadge"
     :pos-px="posPx"
     :left-px="leftPx"
@@ -200,22 +171,18 @@ const emit = defineEmits<{
 
 <style scoped>
 .desk-record,
-.desk-record *,
-.state-interval,
-.state-interval * {
+.desk-record * {
   box-sizing: border-box;
   user-select: none;
   -webkit-user-select: none;
 }
 
-.desk-record,
-.state-interval {
+.desk-record {
   font-size: var(--font-timeline-compact);
   line-height: 1;
 }
 
-.desk-record:focus-visible,
-.state-interval:focus-visible {
+.desk-record:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 1px;
   z-index: 8;
@@ -250,8 +217,7 @@ const emit = defineEmits<{
 
 .clip-action.locked,
 .clip-damage-dot.locked,
-.clip-energy.locked,
-.clip-state-event.locked {
+.clip-energy.locked {
   cursor: default;
 }
 
@@ -280,6 +246,15 @@ const emit = defineEmits<{
 .clip-windup.micro {
   padding: 0;
   justify-content: center;
+}
+
+.clip-windup.micro .resize-handle.left,
+.clip-windup.micro .resize-handle.right {
+  width: 3px;
+}
+
+.clip-action:hover {
+  z-index: 5;
 }
 
 .clip-action:hover .clip-windup .resize-handle,
@@ -428,27 +403,6 @@ const emit = defineEmits<{
   flex-shrink: 0;
 }
 
-.state-interval {
-  position: absolute;
-  top: 10px;
-  height: 26px;
-  padding: 0 8px;
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--element-dendro-light) 85%, transparent);
-  border: 1px solid var(--element-dendro-primary);
-  color: var(--element-dendro-deep);
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  overflow: hidden;
-  z-index: 4;
-}
-
-.state-interval.selected {
-  box-shadow: 0 0 0 2px var(--element-hydro-deep);
-  z-index: 5;
-}
-
 .resize-handle {
   position: absolute;
   z-index: 2;
@@ -464,38 +418,6 @@ const emit = defineEmits<{
 
 .resize-handle.left { left: 0; }
 .resize-handle.right { right: 0; }
-
-.clip-state-event {
-  --button-hover-border: var(--element-dendro-deep);
-  position: absolute;
-  top: 10px;
-  height: 26px;
-  padding: 0 6px;
-  border-radius: 4px;
-  border: 1px solid var(--element-dendro-primary);
-  background: var(--surface-raised);
-  color: var(--element-dendro-deep);
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  touch-action: none;
-  cursor: grab;
-  z-index: 4;
-}
-
-.clip-state-event.selected {
-  box-shadow: 0 0 0 2px var(--element-hydro-deep);
-  z-index: 5;
-}
-
-.diamond-mark {
-  width: 7px;
-  height: 7px;
-  transform: rotate(45deg);
-  background: var(--element-dendro-primary);
-  flex-shrink: 0;
-}
 
 .clip-title {
   white-space: nowrap;

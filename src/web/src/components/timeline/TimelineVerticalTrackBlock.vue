@@ -4,11 +4,12 @@ import CornerBadge from '../ui/CornerBadge.vue';
 
 defineProps<{
   id: string;
-  kind: 'action' | 'damage' | 'energy' | 'state-event' | 'state-interval';
+  kind: 'action' | 'damage' | 'energy';
   element: Element;
   label: string;
   damageText?: string;
   hero?: boolean;
+  snapshot?: boolean;
   variantBadge?: string;
   posPx: number;
   leftPx?: number;
@@ -40,7 +41,8 @@ const emit = defineEmits<{
     class="desk-record damage v-clip-dot"
     :data-record-id="id"
     :data-element="element"
-    :class="{ selected, locked, hero }"
+    :data-snapshot="snapshot ? 'true' : undefined"
+    :class="{ selected, locked, hero, snapshot }"
     :style="{
       top: `${posPx}px`,
       ...(leftPx !== undefined ? { left: `${leftPx}px`, right: 'auto' } : { left: '40px' }),
@@ -75,49 +77,22 @@ const emit = defineEmits<{
     <span class="clip-title">{{ label }}</span>
   </button>
 
-  <div
-    v-else-if="kind === 'state-interval'"
-    class="state-interval v-state-interval"
-    :data-record-id="id"
-    :class="{ selected, locked }"
-    :style="{ top: `${posPx}px`, height: `${Math.max(22, spanPx ?? 38)}px` }"
-    :aria-label="accessibleLabel"
-    :title="tooltip"
-    @click.stop
-    @contextmenu.prevent.stop="emit('contextmenu', $event)"
-    @dragstart.prevent
-  >
-    <span v-if="!locked" class="resize-handle top" @pointerdown.stop="emit('resizestart', $event, 'start')"></span>
-    <span class="clip-title">{{ label }}</span>
-    <span v-if="!locked" class="resize-handle bottom" @pointerdown.stop="emit('resizestart', $event, 'end')"></span>
-  </div>
-
-  <button
-    v-else-if="kind === 'state-event'"
-    type="button"
-    class="desk-record v-clip-state-event"
-    :data-record-id="id"
-    :class="{ selected, locked }"
-    :style="{ top: `${posPx}px` }"
-    :aria-label="accessibleLabel"
-    :title="tooltip"
-    @click.stop="emit('select', $event)"
-    @pointerdown="emit('dragstart', $event)"
-    @contextmenu.prevent.stop="emit('contextmenu', $event)"
-    @dragstart.prevent
-  >
-    <span class="diamond-mark" aria-hidden="true"></span>
-    <span class="clip-title">{{ label }}</span>
-  </button>
-
   <button
     v-else
     type="button"
     class="desk-record v-clip"
     :data-record-id="id"
     :data-element="element"
-    :class="{ selected, alert: hasWarning, locked, estimated, hero, slim: (spanPx ?? windupPx ?? 24) < 22 }"
-    :style="{ top: `${posPx}px`, height: `${Math.max(20, spanPx ?? windupPx ?? 24)}px` }"
+    :class="{
+      selected,
+      alert: hasWarning,
+      locked,
+      estimated,
+      hero,
+      slim: (spanPx ?? windupPx ?? 24) < 26,
+      micro: (spanPx ?? windupPx ?? 24) < 18,
+    }"
+    :style="{ top: `${posPx}px`, height: `${Math.max(1, spanPx ?? windupPx ?? 24)}px` }"
     :aria-label="accessibleLabel"
     :title="tooltip"
     @click.stop="emit('select', $event)"
@@ -156,36 +131,30 @@ const emit = defineEmits<{
 
 <style scoped>
 .desk-record,
-.desk-record *,
-.state-interval,
-.state-interval * {
+.desk-record * {
   box-sizing: border-box;
   user-select: none;
   -webkit-user-select: none;
 }
 
-.desk-record,
-.state-interval {
+.desk-record {
   font-size: var(--font-timeline-compact);
   line-height: 1;
 }
 
-.desk-record:focus-visible,
-.state-interval:focus-visible {
+.desk-record:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 1px;
   z-index: 8;
 }
 
 .v-clip-energy:active,
-.v-clip-state-event:active,
 .v-clip:active {
   cursor: grabbing;
 }
 
 .v-clip-energy.locked,
 .v-clip-dot.locked,
-.v-clip-state-event.locked,
 .v-clip.locked {
   cursor: default;
 }
@@ -286,65 +255,6 @@ const emit = defineEmits<{
   flex-shrink: 0;
 }
 
-.state-interval {
-  position: absolute;
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--element-dendro-light) 85%, transparent);
-  border: 1px solid var(--element-dendro-primary);
-  color: var(--element-dendro-deep);
-  font-weight: 700;
-  display: inline-flex;
-  overflow: hidden;
-  z-index: 4;
-}
-
-.v-state-interval {
-  left: 3px;
-  right: 3px;
-  padding: 3px 5px;
-  align-items: flex-start;
-}
-
-.v-clip-state-event {
-  --button-hover-border: var(--element-dendro-deep);
-  position: absolute;
-  left: 3px;
-  right: 3px;
-  transform: translateY(-50%);
-  height: 20px;
-  min-height: 20px;
-  padding: 0 4px;
-  border-radius: 4px;
-  border: 1px solid var(--element-dendro-primary);
-  background: var(--surface-raised);
-  color: var(--element-dendro-deep);
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  touch-action: none;
-  cursor: grab;
-  z-index: 5;
-}
-
-.v-clip-state-event.selected {
-  box-shadow: 0 0 0 2px var(--element-hydro-deep);
-  z-index: 6;
-}
-
-.diamond-mark {
-  width: 6px;
-  height: 6px;
-  transform: rotate(45deg);
-  background: var(--element-dendro-primary);
-  flex-shrink: 0;
-}
-
-.state-interval.selected {
-  box-shadow: 0 0 0 2px var(--element-hydro-deep);
-  z-index: 5;
-}
-
 .resize-handle {
   position: absolute;
   z-index: 4;
@@ -398,21 +308,16 @@ const emit = defineEmits<{
 }
 
 .v-clip:hover .resize-handle,
-.v-clip.selected .resize-handle,
-.v-state-interval:hover .resize-handle,
-.v-state-interval.selected .resize-handle {
+.v-clip.selected .resize-handle {
   background: color-mix(in srgb, currentColor 24%, transparent);
 }
 
 .v-clip:hover .resize-handle::after,
-.v-clip.selected .resize-handle::after,
-.v-state-interval:hover .resize-handle::after,
-.v-state-interval.selected .resize-handle::after {
+.v-clip.selected .resize-handle::after {
   opacity: 0.9;
 }
 
-.v-clip .resize-handle:hover,
-.v-state-interval .resize-handle:hover {
+.v-clip .resize-handle:hover {
   background: color-mix(in srgb, var(--element-hydro-deep) 34%, transparent);
 }
 
@@ -429,6 +334,28 @@ const emit = defineEmits<{
 
 .v-clip.estimated {
   border-style: dashed;
+}
+
+.v-clip.slim {
+  padding: 2px 4px;
+}
+
+.v-clip.micro {
+  padding: 0;
+  justify-content: center;
+}
+
+.v-clip.micro .clip-title {
+  display: none;
+}
+
+.v-clip.micro .resize-handle.top,
+.v-clip.micro .resize-handle.bottom {
+  height: 3px;
+}
+
+.v-clip:hover {
+  z-index: 5;
 }
 
 .v-clip-active {

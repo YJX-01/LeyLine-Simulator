@@ -45,11 +45,11 @@ const emit = defineEmits<{
   'select-many': [ids: string[]];
   'clear-selection': [];
   'move-record': [id: string, nextMs: number];
-  'move-state-override': [overrideId: string, nextStartMs: number];
+  'move-state-override': [item: ProjectedStateItem, nextStartMs: number];
   'move-buff-to-actor': [buffId: string, nextStartMs: number, recipientId: string];
   'shift-selection': [deltaMs: number];
   'resize-action': [actionId: string, nextStartMs: number, nextDurationMs: number];
-  'resize-interval': [intervalId: string, edge: 'start' | 'end', nextMs: number];
+  'resize-interval': [item: ProjectedStateItem, edge: 'start' | 'end', nextMs: number];
   'resize-buff': [buffId: string, edge: 'start' | 'end', nextMs: number];
   'toggle-collapse': [actorId: string];
   'toggle-lock': [layer: EditableLayerId];
@@ -98,11 +98,11 @@ const {
   selectMany: ids => emit('select-many', ids),
   clearSelection: () => emit('clear-selection'),
   moveRecord: (id, nextMs) => emit('move-record', id, nextMs),
-  moveStateOverride: (overrideId, nextStartMs) => emit('move-state-override', overrideId, nextStartMs),
+  moveStateOverride: (item, nextStartMs) => emit('move-state-override', item, nextStartMs),
   moveBuffToActor: (buffId, nextStartMs, recipientId) => emit('move-buff-to-actor', buffId, nextStartMs, recipientId),
   shiftSelection: deltaMs => emit('shift-selection', deltaMs),
   resizeAction: (actionId, nextStartMs, nextDurationMs) => emit('resize-action', actionId, nextStartMs, nextDurationMs),
-  resizeInterval: (intervalId, edge, nextMs) => emit('resize-interval', intervalId, edge, nextMs),
+  resizeInterval: (item, edge, nextMs) => emit('resize-interval', item, edge, nextMs),
   resizeBuff: (buffId, edge, nextMs) => emit('resize-buff', buffId, edge, nextMs),
   contextLane: (event, actorId, layer, timeMs) => emit('context-lane', event, actorId, layer, timeMs),
   contextRuler: (event, timeMs) => emit('context-ruler', event, timeMs),

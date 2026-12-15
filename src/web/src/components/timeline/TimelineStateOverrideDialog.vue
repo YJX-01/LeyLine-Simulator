@@ -1,385 +1,535 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, reactive, ref, useId, watch } from 'vue';
 import type { EvaluationResult, Project, Value } from '@leyline/schema';
 import {
-  cursorInputStep,
+  buildTimelineStateCardView,
   defaultOverrideValueForVariable,
-  formatCursorInputValue,
+  formatStateValueText,
   listActorStateVariables,
-  parseCursorInputValue,
-  timelineInputMax,
-  timelineMinPositiveInput,
-  timeUnitLabel,
-  type TimeUnit,
+  stateValueQuickPresets,
+  stateValuesEqual,
+  type ActorStateVariableOption,
+  type StateQuickPreset,
+  type TimelineStateCardView,
 } from '../../domain/timeline';
 import { actorLabel } from '../../domain/shared/workbench-labels';
-import ChoiceGroup from '../ui/ChoiceGroup.vue';
+import CalculatorChoiceCard from '../calculator/CalculatorChoiceCard.vue';
+import LibraryEmptyState from '../library/LibraryEmptyState.vue';
+import LibraryToolbar from '../library/LibraryToolbar.vue';
+import GameIcon from '../ui/GameIcon.vue';
 import NumberStepper from '../ui/NumberStepper.vue';
 import WorkbenchDialog from '../ui/WorkbenchDialog.vue';
+
+export interface TimelineStateInsertOptions {
+  actorId: string;
+  startMs: number;
+  durationMs?: number;
+  value?: Value;
+}
 
 const props = withDefaults(defineProps<{
   project: Project;
   result?: EvaluationResult;
-  defaultActorId: string;
-  defaultStateKey?: string;
-  defaultStartMs: number;
-  defaultMode?: 'point' | 'interval';
-  timeUnit?: TimeUnit;
-  fps?: number;
+  activeActorId: string;
+  cursorMs: number;
 }>(), {
-  defaultStateKey: undefined,
-  defaultMode: 'interval',
-  timeUnit: 's',
-  fps: 60,
+  activeActorId: '',
+  cursorMs: 0,
 });
 
 const emit = defineEmits<{
+  select: [option: ActorStateVariableOption, options: TimelineStateInsertOptions];
   close: [];
-  submit: [payload: { actor: string; stateKey: string; mode: 'point' | 'interval'; startMs: number; endMs?: number; value: Value }];
 }>();
 
-const actors = computed(() => props.project.candidate.actors);
-const initialActor = props.defaultActorId || props.project.candidate.actors[0]?.id || '';
-const initialVars = listActorStateVariables(props.project, props.result, initialActor);
-const initialPreferred = (props.defaultStateKey ? initialVars.find(v => v.key === props.defaultStateKey) : undefined)
-  ?? initialVars.find(v => v.type.kind === 'quantity')
-  ?? initialVars[0];
+const panelId = useId();
+const query = ref('');
+const term = computed(() => query.value.trim().toLowerCase());
+const selectedActorId = ref('');
+const collapsedGroups = ref(new Map<string, boolean>());
 
-const actorId = ref(initialActor);
-const stateKey = ref(initialPreferred?.key ?? '');
-const mode = ref<'point' | 'interval'>(props.defaultMode);
-const startInput = ref(formatCursorInputValue(props.defaultStartMs, props.timeUnit, props.fps));
-const endInput = ref(formatCursorInputValue(props.defaultStartMs + 5000, props.timeUnit, props.fps));
-const boolValue = ref(true);
-const numValue = ref(1);
-const error = ref('');
+const startSec = ref(Number((props.cursorMs / 1000).toFixed(2)));
+const customDurationSec = ref<number | ''>('');
+watch(() => props.cursorMs, ms => {
+  startSec.value = Number((ms / 1000).toFixed(2));
+});
 
-const unitName = computed(() => timeUnitLabel(props.timeUnit));
-const timeStep = computed(() => cursorInputStep(props.timeUnit));
-const timeMax = computed(() => timelineInputMax(props.timeUnit, props.fps));
-const minPositive = computed(() => timelineMinPositiveInput(props.timeUnit));
-
-const variables = computed(() => listActorStateVariables(props.project, props.result, actorId.value));
-const activeVariable = computed(() => variables.value.find(v => v.key === stateKey.value));
-
-function syncDefaultsForVariable() {
-  const variable = activeVariable.value;
-  if (!variable) return;
-  const def = defaultOverrideValueForVariable(variable);
-  if (def.kind === 'boolean') {
-    boolValue.value = def.value;
-  } else if (def.kind === 'quantity') {
-    numValue.value = variable.isRatio ? Math.round(def.value * 100) : def.value;
-  }
+interface StateCardEntry {
+  key: string;
+  option: ActorStateVariableOption;
+  card: TimelineStateCardView;
+  presets: StateQuickPreset[];
+  hasInlineControls: boolean;
+  searchText: string;
 }
 
-syncDefaultsForVariable();
-
-watch(actorId, next => {
-  const vars = listActorStateVariables(props.project, props.result, next);
-  if (!vars.some(v => v.key === stateKey.value)) {
-    const preferred = vars.find(v => v.type.kind === 'quantity') ?? vars[0];
-    stateKey.value = preferred?.key ?? '';
-    syncDefaultsForVariable();
-  }
-});
-
-watch(stateKey, () => {
-  syncDefaultsForVariable();
-});
-
-const sliderMax = computed(() => {
-  const v = activeVariable.value;
-  if (!v || v.type.kind !== 'quantity') return 10;
-  if (v.capacity !== null) return v.isRatio ? Math.round(v.capacity * 100) : v.capacity;
-  return v.isRatio ? 200 : 10;
-});
-
-const sliderStep = computed(() => {
-  const v = activeVariable.value;
-  if (!v || v.type.kind !== 'quantity') return 1;
-  if (v.isRatio) return 5;
-  return v.type.unit === 'count' ? 1 : 1;
-});
-
-const quickPresets = computed<{ label: string; displayValue: number }[]>(() => {
-  const v = activeVariable.value;
-  if (!v || v.type.kind !== 'quantity') return [];
-  if (v.isRatio) {
-    const maxPct = Math.round((v.capacity ?? 2) * 100);
-    const list = [0, 30, 130, maxPct].filter((n, idx, arr) => n <= maxPct && arr.indexOf(n) === idx);
-    return list.map(n => ({ label: n === maxPct ? `满 ${n}%` : `${n}%`, displayValue: n }));
-  }
-  const cap = v.capacity;
-  if (cap !== null && cap > 0) {
-    const raw = cap <= 4
-      ? Array.from({ length: cap + 1 }, (_, i) => i)
-      : [0, Math.round(cap / 2), cap];
-    return [...new Set(raw)].map(n => ({ label: n === cap ? `满层 (${n})` : `${n}`, displayValue: n }));
-  }
-  return [
-    { label: '0', displayValue: 0 },
-    { label: '1', displayValue: 1 },
-  ];
-});
-
-function setDurationSeconds(seconds: number) {
-  const parsedStart = Number(startInput.value);
-  const baseMs = Number.isFinite(parsedStart) && parsedStart >= 0
-    ? parseCursorInputValue(parsedStart, props.timeUnit, props.fps)
-    : props.defaultStartMs;
-  endInput.value = formatCursorInputValue(baseMs + seconds * 1000, props.timeUnit, props.fps);
+interface StateGroup {
+  actorId: string;
+  actorName: string;
+  items: StateCardEntry[];
 }
 
-function submit() {
-  const variable = activeVariable.value;
-  if (!actorId.value || !variable) {
-    error.value = '当前角色暂无可手动设定的专属状态。';
-    return;
-  }
-  const parsedStart = Number(startInput.value);
-  if (!Number.isFinite(parsedStart) || parsedStart < 0) {
-    error.value = '请填写合法的开始时刻。';
-    return;
-  }
-  const startMs = parseCursorInputValue(parsedStart, props.timeUnit, props.fps);
-  let endMs: number | undefined;
-  if (mode.value === 'interval') {
-    const parsedEnd = Number(endInput.value);
-    if (!Number.isFinite(parsedEnd) || parsedEnd < 0) {
-      error.value = '请填写合法的结束时刻。';
-      return;
-    }
-    endMs = parseCursorInputValue(parsedEnd, props.timeUnit, props.fps);
-    if (endMs <= startMs) {
-      error.value = '结束时刻必须大于开始时刻。';
-      return;
-    }
-  }
+const draftValues = reactive<Record<string, Value>>({});
 
-  let value: Value;
-  if (variable.type.kind === 'boolean') {
-    value = { kind: 'boolean', value: boolValue.value };
-  } else if (variable.type.kind === 'quantity') {
-    if (!Number.isFinite(numValue.value) || numValue.value < 0) {
-      error.value = '请填写非负数值。';
-      return;
-    }
-    let raw = variable.isRatio ? numValue.value / 100 : numValue.value;
-    if (variable.type.unit === 'count' || variable.type.integer) raw = Math.round(raw);
-    if (variable.capacity !== null) raw = Math.min(variable.capacity, raw);
-    value = { kind: 'quantity', unit: variable.type.unit, value: raw };
-  } else {
-    value = { kind: 'enum', value: variable.type.values[0] ?? 'default' };
-  }
+function entryKey(actorId: string, option: ActorStateVariableOption): string {
+  return `${actorId}:${option.key}`;
+}
 
-  error.value = '';
-  emit('submit', {
-    actor: actorId.value,
-    stateKey: variable.key,
-    mode: mode.value,
-    startMs,
-    ...(endMs !== undefined ? { endMs } : {}),
-    value,
+function draftValueFor(actorId: string, option: ActorStateVariableOption): Value {
+  const k = entryKey(actorId, option);
+  return draftValues[k] ?? defaultOverrideValueForVariable(option);
+}
+
+function setDraftValue(actorId: string, option: ActorStateVariableOption, value: Value) {
+  draftValues[entryKey(actorId, option)] = value;
+}
+
+function numericDisplayFor(actorId: string, option: ActorStateVariableOption): number {
+  const val = draftValueFor(actorId, option);
+  if (val.kind !== 'quantity') return 0;
+  return option.isRatio ? Number((val.value * 100).toFixed(1)) : Number(val.value.toFixed(2));
+}
+
+function maxDisplayFor(option: ActorStateVariableOption): number | undefined {
+  if (option.capacity === null) return undefined;
+  return option.isRatio ? Math.round(option.capacity * 100) : option.capacity;
+}
+
+function setNumericDraft(actorId: string, option: ActorStateVariableOption, rawDisplay: number) {
+  if (option.type.kind !== 'quantity' || !Number.isFinite(rawDisplay) || rawDisplay < 0) return;
+  let value = option.isRatio ? rawDisplay / 100 : rawDisplay;
+  if (option.type.unit === 'count' || option.type.integer) value = Math.round(value);
+  if (option.capacity !== null) value = Math.min(option.capacity, value);
+  setDraftValue(actorId, option, { kind: 'quantity', unit: option.type.unit, value });
+}
+
+const allGroups = computed<StateGroup[]>(() => {
+  const ordered = [...props.project.candidate.actors].sort((a, b) => {
+    if (a.id === props.activeActorId) return -1;
+    if (b.id === props.activeActorId) return 1;
+    return 0;
+  });
+  const groups: StateGroup[] = [];
+  for (const actor of ordered) {
+    const vars = listActorStateVariables(props.project, props.result, actor.id);
+    if (!vars.length) continue;
+    const actorName = actorLabel(props.project, actor.id);
+    const items: StateCardEntry[] = vars.map(option => {
+      const currentVal = draftValueFor(actor.id, option);
+      const currentValueText = option.type.kind === 'boolean'
+        ? undefined
+        : formatStateValueText(currentVal, option.type, option.capacity, option.isRatio);
+      const card = buildTimelineStateCardView(props.project, actor.id, option, {
+        ...(currentValueText ? { currentValueText } : {}),
+      });
+      const presets = stateValueQuickPresets(option);
+      const hasInlineControls = option.type.kind === 'quantity' || (option.type.kind === 'enum' && presets.length > 0);
+      return {
+        key: entryKey(actor.id, option),
+        option,
+        card,
+        presets,
+        hasInlineControls,
+        searchText: `${option.label} ${option.key} ${actorName} ${card.originTag} ${card.valueText ?? ''} ${card.note ?? ''}`.toLowerCase(),
+      };
+    });
+    groups.push({ actorId: actor.id, actorName, items });
+  }
+  return groups;
+});
+
+const visibleGroups = computed(() =>
+  allGroups.value
+    .filter(group => !selectedActorId.value || group.actorId === selectedActorId.value)
+    .map(group => ({
+      ...group,
+      items: group.items.filter(entry => !term.value || entry.searchText.includes(term.value)),
+      expanded: !(collapsedGroups.value.get(group.actorId) ?? false),
+    }))
+    .filter(group => group.items.length > 0),
+);
+
+const totalCount = computed(() => allGroups.value.reduce((sum, group) => sum + group.items.length, 0));
+const visibleCount = computed(() => visibleGroups.value.reduce((sum, group) => sum + group.items.length, 0));
+
+function toggleGroup(actorId: string, expanded: boolean) {
+  collapsedGroups.value.set(actorId, expanded);
+}
+
+function selectState(group: StateGroup, option: ActorStateVariableOption) {
+  const parsedStart = Number.isFinite(startSec.value) && startSec.value >= 0
+    ? Math.round(startSec.value * 1000)
+    : Math.round(props.cursorMs);
+  const parsedDur = customDurationSec.value !== '' && Number.isFinite(Number(customDurationSec.value)) && Number(customDurationSec.value) > 0
+    ? Math.round(Number(customDurationSec.value) * 1000)
+    : undefined;
+  emit('select', option, {
+    actorId: group.actorId,
+    startMs: parsedStart,
+    ...(parsedDur !== undefined ? { durationMs: parsedDur } : {}),
+    value: draftValueFor(group.actorId, option),
   });
 }
 </script>
 
 <template>
   <WorkbenchDialog
-    title="手动设定角色状态"
-    size="filter"
+    title="选择状态"
+    center-title
     sticky-footer
     @close="emit('close')"
   >
-    <div class="state-dialog-body">
-      <div class="dialog-grid">
-        <label class="dialog-field">
-          <span>角色</span>
-          <select v-model="actorId">
-            <option v-for="actor in actors" :key="actor.id" :value="actor.id">
-              {{ actorLabel(project, actor.id) }}
-            </option>
-          </select>
-        </label>
+    <div class="state-picker">
+      <LibraryToolbar
+        v-model="query"
+        search-only
+        hide-sort
+        label="搜索状态"
+        placeholder="搜索角色、状态名称或绑定效果…"
+      />
 
-        <label class="dialog-field">
-          <span>要设定的状态</span>
-          <select v-model="stateKey" :disabled="!variables.length">
-            <option v-if="!variables.length" value="">当前角色暂无专属状态</option>
-            <option v-for="variable in variables" :key="variable.key" :value="variable.key">
-              {{ variable.label }}{{ variable.capacity !== null ? `（上限 ${variable.isRatio ? `${Math.round(variable.capacity * 100)}%` : variable.capacity}）` : '' }}
-            </option>
-          </select>
-        </label>
+      <div v-if="allGroups.length > 1" class="state-shortcuts" role="group" aria-label="按角色筛选状态">
+        <button
+          type="button"
+          :aria-pressed="selectedActorId === ''"
+          @click="selectedActorId = ''"
+        >
+          全部 <span class="shortcut-count">{{ totalCount }}</span>
+        </button>
+        <button
+          v-for="group in allGroups"
+          :key="group.actorId"
+          type="button"
+          :aria-pressed="selectedActorId === group.actorId"
+          @click="selectedActorId = selectedActorId === group.actorId ? '' : group.actorId"
+        >
+          {{ group.actorName }} <span class="shortcut-count">{{ group.items.length }}</span>
+        </button>
       </div>
 
-      <div class="dialog-field">
-        <span>生效方式</span>
-        <ChoiceGroup
-          joined
-          small
-          label="状态生效方式"
-          tone="anemo"
-          :model-value="mode"
-          :options="[
-            { value: 'interval', label: '按时间段' },
-            { value: 'point', label: '从此刻起' },
-          ]"
-          @update:model-value="mode = $event as 'point' | 'interval'"
-        />
-        <p class="field-tip">
-          {{ mode === 'interval' ? '只在起止时间段内按此数值计算，结束后恢复动作自动推演。' : '从这个时刻开始改成此数值，一直延续到下一次手动设定或轴末。' }}
-        </p>
-      </div>
-
-      <div class="dialog-grid">
-        <label class="dialog-field">
-          <span>开始时刻（{{ unitName }}）</span>
-          <input v-model="startInput" type="number" min="0" :max="timeMax" :step="timeStep">
-        </label>
-        <label v-if="mode === 'interval'" class="dialog-field">
-          <span>结束时刻（{{ unitName }}）</span>
-          <input v-model="endInput" type="number" :min="minPositive" :max="timeMax" :step="timeStep">
-        </label>
-      </div>
-
-      <div v-if="mode === 'interval'" class="chip-row">
-        <span class="chip-caption">快速时长</span>
-        <button type="button" class="ui-action soft" data-size="sm" @click="setDurationSeconds(3)">3秒</button>
-        <button type="button" class="ui-action soft" data-size="sm" @click="setDurationSeconds(5)">5秒</button>
-        <button type="button" class="ui-action soft" data-size="sm" @click="setDurationSeconds(10)">10秒</button>
-        <button type="button" class="ui-action soft" data-size="sm" @click="setDurationSeconds(15)">15秒</button>
-      </div>
-
-      <div v-if="activeVariable" class="dialog-field">
-        <div class="value-head">
-          <span>{{ activeVariable.isRatio ? '目标数值（%）' : '目标数值' }}</span>
-          <strong v-if="activeVariable.type.kind === 'quantity'" class="value-readout">
-            {{ numValue }}{{ activeVariable.isRatio ? '%' : (activeVariable.capacity !== null ? ` / ${activeVariable.capacity}` : '') }}
-          </strong>
-        </div>
-
-        <ChoiceGroup
-          v-if="activeVariable.type.kind === 'boolean'"
-          joined
-          small
-          label="状态开关"
-          tone="hydro"
-          :model-value="boolValue ? 'on' : 'off'"
-          :options="[
-            { value: 'on', label: '开启' },
-            { value: 'off', label: '关闭' },
-          ]"
-          @update:model-value="boolValue = $event === 'on'"
-        />
-
-        <template v-else-if="activeVariable.type.kind === 'quantity'">
-          <NumberStepper
-            :label="activeVariable.isRatio ? `${activeVariable.label}（%）` : activeVariable.label"
-            :model-value="numValue"
-            :minimum="0"
-            :maximum="activeVariable.capacity !== null ? sliderMax : undefined"
-            :step="sliderStep"
-            :allow-decimal="!activeVariable.type.integer && activeVariable.type.unit !== 'count'"
-            @update:model-value="numValue = $event"
-          />
-          <div v-if="quickPresets.length" class="chip-row">
+      <section v-for="group in visibleGroups" :key="group.actorId" :aria-label="group.actorName" class="state-group">
+        <h3>
+          <button
+            class="group-toggle"
+            type="button"
+            :aria-expanded="group.expanded"
+            :aria-controls="`${panelId}-${group.actorId}`"
+            @click="toggleGroup(group.actorId, group.expanded)"
+          >
+            <span class="chevron" aria-hidden="true"></span>
+            {{ group.actorName }} <span class="count">{{ group.items.length }}</span>
+          </button>
+        </h3>
+        <div v-show="group.expanded" :id="`${panelId}-${group.actorId}`" class="state-options">
+          <div
+            v-for="entry in group.items"
+            :key="entry.key"
+            class="state-entry"
+            data-card-action="select"
+          >
             <button
-              v-for="preset in quickPresets"
-              :key="preset.label"
               type="button"
-              class="ui-action soft"
-              data-size="sm"
-              @click="numValue = preset.displayValue"
+              class="state-card-trigger"
+              @click="selectState(group, entry.option)"
             >
-              {{ preset.label }}
+              <CalculatorChoiceCard
+                :name="entry.card.name"
+                :origin-tag="entry.card.originTag"
+                :origin-tone="entry.card.originTone"
+                :portrait-tone="entry.card.portraitTone"
+                :source="entry.card.source"
+                :scope-tag="entry.card.scopeTag"
+                :scope-tone="entry.card.scopeTone"
+                :meta-tag="entry.card.metaTag"
+                :note="entry.card.note"
+                :value="entry.card.valueText"
+                :value-tone="entry.card.valueTone"
+              >
+                <template #icon>
+                  <GameIcon
+                    kind="characters"
+                    :id="entry.card.characterId"
+                    :name="entry.card.source"
+                    :size="38"
+                  />
+                </template>
+              </CalculatorChoiceCard>
             </button>
-          </div>
-        </template>
-      </div>
 
-      <p v-if="error" class="dialog-error" role="alert">{{ error }}</p>
+            <div v-if="entry.hasInlineControls" class="state-card-controls">
+              <div v-if="entry.presets.length" class="state-tiers" role="group" :aria-label="`${entry.option.label}常用数值`">
+                <button
+                  v-for="preset in entry.presets"
+                  :key="preset.label"
+                  type="button"
+                  class="state-tier-btn"
+                  :aria-pressed="stateValuesEqual(draftValueFor(group.actorId, entry.option), preset.value)"
+                  @click.stop="setDraftValue(group.actorId, entry.option, preset.value)"
+                >{{ preset.label }}</button>
+              </div>
+              <div v-if="entry.option.type.kind === 'quantity'" class="state-field-row">
+                <NumberStepper
+                  :label="entry.option.isRatio ? `${entry.option.label}（%）` : entry.option.label"
+                  :model-value="numericDisplayFor(group.actorId, entry.option)"
+                  :minimum="0"
+                  :maximum="maxDisplayFor(entry.option)"
+                  :step="entry.option.isRatio ? 5 : 1"
+                  :allow-decimal="!entry.option.type.integer && entry.option.type.unit !== 'count'"
+                  @update:model-value="setNumericDraft(group.actorId, entry.option, $event)"
+                />
+                <button
+                  type="button"
+                  class="ui-action soft state-insert-btn"
+                  data-size="sm"
+                  data-accent="hydro"
+                  @click.stop="selectState(group, entry.option)"
+                >添加</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <LibraryEmptyState
+        v-if="!visibleCount"
+        title="当前队伍暂无可添加的角色状态"
+        filtered-title="没有匹配的状态"
+        :filtered="Boolean(term || selectedActorId)"
+        @clear="query = ''; selectedActorId = ''"
+      />
     </div>
 
     <template #footer>
-      <div class="dialog-footer-actions">
-        <button type="button" class="ui-action soft" data-size="md" @click="emit('close')">取消</button>
-        <button type="button" class="ui-action" data-size="md" :disabled="!activeVariable" @click="submit">确定设定</button>
+      <div class="state-actions timeline-footer">
+        <span class="state-footer-count">共 {{ totalCount }} 项状态</span>
+        <div class="interval-bar" role="group" aria-label="生效区间设置">
+          <label class="interval-field">
+            <span>起始（秒）</span>
+            <input
+              v-model.number="startSec"
+              class="interval-input"
+              type="number"
+              min="0"
+              max="3600"
+              step="0.1"
+              aria-label="状态起始时间（秒）"
+            >
+          </label>
+          <label class="interval-field">
+            <span>持续（秒）</span>
+            <input
+              v-model="customDurationSec"
+              class="interval-input"
+              type="number"
+              min="0.1"
+              max="3600"
+              step="0.5"
+              placeholder="默认"
+              aria-label="状态持续时长（秒）"
+            >
+          </label>
+        </div>
       </div>
     </template>
   </WorkbenchDialog>
 </template>
 
 <style scoped>
-.state-dialog-body {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.dialog-grid {
+.state-picker {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: 10px;
 }
 
-.dialog-field {
+.state-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.state-shortcuts button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: var(--control-height-md);
+  min-height: var(--control-height-md);
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  background: var(--surface-raised);
+  color: var(--muted);
+  font-size: var(--font-control);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.state-shortcuts button[aria-pressed='true'] {
+  color: var(--element-anemo-deep);
+  background: var(--element-anemo-light);
+  border-color: var(--element-anemo-primary);
+}
+
+.shortcut-count {
+  font-size: var(--font-body);
+  font-weight: 600;
+  opacity: 0.85;
+  font-variant-numeric: tabular-nums;
+}
+
+.state-group h3 {
+  margin: 0;
+}
+
+.group-toggle {
+  width: 100%;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 4px;
+  min-height: 42px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 650;
+  text-align: left;
+}
+
+.chevron {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+  margin: 0 4px;
+}
+
+[aria-expanded='true'] .chevron {
+  transform: rotate(45deg);
+}
+
+.count {
+  color: var(--muted);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.state-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
+  align-items: stretch;
+  gap: 12px;
+  padding: 4px 0 10px;
+}
+
+.state-entry {
   display: flex;
   flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  background: var(--surface-raised);
+  color: var(--ink);
+  overflow: hidden;
+}
+
+.state-card-trigger {
+  flex: 1 0 auto;
+  display: grid;
+  align-items: start;
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.state-card-controls {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  border-top: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+  background: color-mix(in srgb, var(--surface-raised) 82%, transparent);
+}
+
+.state-tiers {
+  display: flex;
+  flex-wrap: wrap;
   gap: 6px;
-  font-size: var(--font-control);
 }
 
-.dialog-field > span,
-.value-head > span {
+.state-tier-btn {
+  height: var(--control-height-sm);
+  min-height: var(--control-height-sm);
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  background: var(--surface-raised);
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--font-body);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
-.value-head {
+.state-tier-btn[aria-pressed='true'] {
+  background: var(--element-hydro-deep);
+  border-color: var(--element-hydro-deep);
+  color: #fff;
+}
+
+.state-field-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
 
-.value-readout {
-  font-variant-numeric: tabular-nums;
-  font-size: 13px;
-  color: var(--ink);
+.state-insert-btn {
+  flex-shrink: 0;
 }
 
-.field-tip {
-  margin: 0;
-  font-size: 12px;
-  color: var(--muted);
-  line-height: 1.45;
-}
-
-.chip-row {
+.state-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
 }
 
-.chip-caption {
-  font-size: 12px;
+.state-footer-count {
+  font-size: var(--font-body);
+  font-weight: 700;
   color: var(--muted);
-  margin-right: 2px;
+  font-variant-numeric: tabular-nums;
 }
 
-.dialog-error {
-  margin: 0;
-  color: var(--danger);
-  font-size: 12px;
-}
-
-.dialog-footer-actions {
+.interval-bar {
   display: flex;
-  justify-content: flex-end;
-  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.interval-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--font-body);
+  color: var(--ink);
+}
+
+.interval-input {
+  width: 88px;
+  height: var(--control-height-md);
+  min-height: var(--control-height-md);
+  padding: 0 8px;
+  font-size: var(--font-body);
+  font-variant-numeric: tabular-nums;
 }
 </style>

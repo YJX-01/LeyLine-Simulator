@@ -19,10 +19,10 @@ import {
   type TimelineShortcutActionId,
 } from '../domain/timeline';
 import {
-  addStateOverride,
   nextStateOverrideId,
   removeStateOverride,
   updateStateOverride,
+  upsertStateOverrideInterval,
 } from '../domain/workbench/state-override';
 import { defaultOverrideValueForVariable, listActorStateVariables } from '../domain/timeline';
 import type { useAxisEditorStore } from '../stores/axis-editor';
@@ -55,6 +55,7 @@ export interface UseTimelineEditorCommandsOptions {
   handleQuickAction: (kind: QuickActionKind, atMs?: number, actorOverride?: string) => void;
   handleRecordDamageChoice: (choice: CalculatorHitChoice, atMs?: number) => void;
   handleRecordBuffChoice: (option: TimelineQuickBuffOption, insertOptions?: { startMs?: number; durationMs?: number }) => void;
+  handleQuickStateChoice: (option: import('../domain/timeline').ActorStateVariableOption, insertOptions?: { actorId?: string; startMs?: number; durationMs?: number }) => void;
   handleSelectBuffBar: (bar: ProjectedBuffBar, additive: boolean, range: boolean) => void;
   handleClearSelection: () => void;
   isRecordLocked: (record: ReturnType<typeof useAxisWorkspaceStore>['project']['timeline'][number]) => boolean;
@@ -119,6 +120,7 @@ export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOpti
     handleQuickAction,
     handleRecordDamageChoice,
     handleRecordBuffChoice,
+    handleQuickStateChoice,
     handleSelectBuffBar,
     handleClearSelection,
     isRecordLocked,
@@ -310,83 +312,59 @@ export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOpti
   }
 
   function openStateContextMenu(event: MouseEvent, item: ProjectedStateItem) {
+    axis.actorId = item.actorId;
+    axis.selectedId = '';
+    editor.selectStateItem(item.id);
     const locked = editor.lockedLayers.state;
-    if (item.kind === 'derived') {
-      contextMenu.value = {
-        x: event.clientX,
-        y: event.clientY,
-        label: `${item.stateLabel}（自动推演）`,
-        options: [
-          { id: 'override-interval', label: '手动调整此时间段', accent: 'anemo', disabled: locked },
-          { id: 'override-point', label: '从此起点改数值', disabled: locked },
-        ],
-        onSelect: actionId => {
-          if (locked) return;
-          const vars = listActorStateVariables(axis.project, axis.projectionResult, item.actorId);
-          const info = vars.find(v => v.key === item.stateKey);
-          const val = item.value ?? (info ? defaultOverrideValueForVariable(info) : { kind: 'boolean' as const, value: true });
-          const mode = actionId === 'override-point' ? 'point' : 'interval';
-          try {
-            let createdId = '';
-            axis.command(draft => {
-              createdId = nextStateOverrideId(draft);
-              addStateOverride(draft, {
-                id: createdId,
-                actor: item.actorId,
-                stateKey: item.stateKey,
-                startMs: item.startMs,
-                ...(mode === 'interval' ? { endMs: Math.max(item.startMs + 500, item.endMs) } : {}),
-                value: val,
-              });
-            }, { skipSpawn: true, skipBuffSpawn: true });
-            if (createdId) {
-              axis.actorId = item.actorId;
-              axis.selectedId = '';
-              editor.selectStateItem(`state-override:${createdId}`);
-            }
-            statusHint.value = mode === 'point' ? '已设定角色状态（从此刻起）' : '已设定角色状态（按时间段）';
-            error.value = '';
-          } catch (cause) {
-            error.value = cause instanceof Error ? cause.message : '手动设定状态失败。';
-          }
-        },
-      };
-      return;
+    const menuOptions: ActiveContextMenu['options'] = [
+      { id: 'align', label: '对齐至播放头', disabled: locked },
+    ];
+    if (item.overrideId) {
+      menuOptions.push({ id: 'delete-override', label: '删除状态', danger: true, disabled: locked });
     }
-
-    const overrideId = item.overrideId;
-    if (!overrideId) return;
     contextMenu.value = {
       x: event.clientX,
       y: event.clientY,
-      label: `${item.stateLabel}（手动设定）`,
-      options: [
-        {
-          id: 'toggle-mode',
-          label: item.overrideKind === 'point' ? '改为按时间段生效' : '改为从此刻起延续',
-          disabled: locked,
-        },
-        { id: 'delete-override', label: '恢复自动（删除手动设定）', danger: true, disabled: locked },
-      ],
+      label: item.stateLabel,
+      options: menuOptions,
       onSelect: actionId => {
         if (locked) return;
-        if (actionId === 'toggle-mode') {
-          const nextMode = item.overrideKind === 'point' ? 'interval' : 'point';
+        if (actionId === 'align') {
+          const nextStart = Math.max(0, Math.round(editor.cursorMs));
+          const durationMs = Math.max(10, item.endMs - item.startMs);
           try {
-            axis.command(draft => {
-              updateStateOverride(draft, overrideId, { mode: nextMode });
-            }, { skipSpawn: true, skipBuffSpawn: true });
-            statusHint.value = nextMode === 'interval' ? '已改为按时间段生效' : '已改为从此刻起延续';
+            if (item.overrideId) {
+              axis.command(draft => {
+                updateStateOverride(draft, item.overrideId!, { startMs: nextStart, endMs: nextStart + durationMs });
+              }, { skipSpawn: true, skipBuffSpawn: true });
+            } else {
+              const vars = listActorStateVariables(axis.project, axis.projectionResult, item.actorId);
+              const info = vars.find(v => v.key === item.stateKey);
+              const val = item.value ?? (info ? defaultOverrideValueForVariable(info) : { kind: 'boolean' as const, value: true });
+              let createdId = '';
+              axis.command(draft => {
+                createdId = nextStateOverrideId(draft);
+                upsertStateOverrideInterval(draft, {
+                  id: createdId,
+                  actor: item.actorId,
+                  stateKey: item.stateKey,
+                  startMs: nextStart,
+                  endMs: nextStart + durationMs,
+                  value: val,
+                });
+              }, { skipSpawn: true, skipBuffSpawn: true });
+              if (createdId) editor.selectStateItem(`state-override:${createdId}`);
+            }
             error.value = '';
           } catch (cause) {
-            error.value = cause instanceof Error ? cause.message : '切换生效方式失败。';
+            error.value = cause instanceof Error ? cause.message : '对齐状态失败。';
           }
-        } else if (actionId === 'delete-override') {
+        } else if (actionId === 'delete-override' && item.overrideId) {
           axis.command(draft => {
-            removeStateOverride(draft, overrideId);
+            removeStateOverride(draft, item.overrideId!);
           }, { skipSpawn: true, skipBuffSpawn: true });
           if (editor.selectedStateItemId === item.id) editor.clearStateItemSelection();
-          statusHint.value = '已恢复自动推演（删除手动设定）';
+          statusHint.value = '已删除状态';
           error.value = '';
         }
       },
@@ -438,8 +416,7 @@ export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOpti
       { id: 'seek', label: '定位播放头至此' },
       ...(layer === 'buffs' ? [{ id: 'open-buff-picker', label: '在此添加增益…', accent: 'anemo' as const, disabled: locked || !actorId }] : []),
       ...(layer === 'state' ? [
-        { id: 'add-state-interval', label: '在此手动设定状态（时间段）…', accent: 'anemo' as const, disabled: locked || !actorId },
-        { id: 'add-state-point', label: '在此手动设定状态（从此起）…', disabled: locked || !actorId },
+        { id: 'open-state-picker', label: '在此添加状态…', accent: 'anemo' as const, disabled: locked || !actorId },
       ] : []),
       { id: 'add-skill', label: '在此插入战技 E', accent: 'anemo', disabled: !actorId },
       { id: 'add-burst', label: '在此插入爆发 Q', accent: 'anemo', disabled: !actorId },
@@ -465,7 +442,7 @@ export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOpti
           editor.setFocusLayer('buffs');
           editor.buffPickerOpen = true;
         }
-        else if (actionId === 'add-state-interval' || actionId === 'add-state-point') {
+        else if (actionId === 'open-state-picker') {
           pause();
           editor.setCursor(timeMs);
           if (actorId) axis.actorId = actorId;
@@ -473,7 +450,6 @@ export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOpti
           editor.openStateOverrideDialog({
             actorId,
             startMs: timeMs,
-            mode: actionId === 'add-state-point' ? 'point' : 'interval',
           });
         }
         else if (actionId === 'add-skill') handleQuickAction('skill', timeMs, actorId);
@@ -632,6 +608,7 @@ export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOpti
           axis.selectedId
           || editor.selectedIds.length > 0
           || editor.selectedBuffBarId
+          || editor.selectedStateItemId
           || editor.overviewOpen,
         );
         if (inspectorOpen) editor.toggleDockCollapsed();
@@ -687,6 +664,15 @@ export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOpti
           run(() => {
             const option = damageChoicesBundle.value.quick[slotIndex];
             if (option) handleRecordDamageChoice(option.choice);
+          });
+          return;
+        }
+        if (editor.focusLayer === 'state') {
+          run(() => {
+            const actorId = axis.actorId || axis.project.candidate.actors[0]?.id;
+            if (!actorId) return;
+            const option = listActorStateVariables(axis.project, axis.projectionResult, actorId)[slotIndex];
+            if (option) handleQuickStateChoice(option, { actorId });
           });
           return;
         }

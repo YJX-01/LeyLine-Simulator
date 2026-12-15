@@ -5,6 +5,7 @@ import { defaultTransformativeElement, type CalculatorHitChoice } from '../domai
 import {
   addTimelineBuff,
   copyTimelineRecords,
+  defaultOverrideValueForVariable,
   editProjectBuff,
   editTimelineRecord,
   formatLockedLayerMessage,
@@ -22,6 +23,7 @@ import {
   runQuickAddAction,
   runUpdateProjectTiming,
   sortTimelineRecords,
+  type ActorStateVariableOption,
   type ProjectedBuffBar,
   type ProjectedStateItem,
   type QuickActionKind,
@@ -29,10 +31,10 @@ import {
   type TimelineQuickBuffOption,
 } from '../domain/timeline';
 import {
-  addStateOverride,
   nextStateOverrideId,
   removeStateOverride,
   updateStateOverride,
+  upsertStateOverrideInterval,
 } from '../domain/workbench/state-override';
 import {
   addFieldChange,
@@ -455,9 +457,8 @@ export function useTimelineEditorActions(options: UseTimelineEditorActionsOption
   function handleCreateStateOverride(payload: {
     actor: string;
     stateKey: string;
-    mode: 'point' | 'interval';
     startMs: number;
-    endMs?: number;
+    endMs: number;
     value: Value;
   }) {
     if (editor.lockedLayers.state) {
@@ -466,20 +467,19 @@ export function useTimelineEditorActions(options: UseTimelineEditorActionsOption
     }
     try {
       let createdId = '';
+      const startMs = Math.max(0, Math.round(payload.startMs));
+      const endMs = Math.max(startMs + 1, Math.round(payload.endMs));
       axis.command(draft => {
         const id = nextStateOverrideId(draft);
         createdId = id;
-        const entry: StateOverride = {
+        upsertStateOverrideInterval(draft, {
           id,
           actor: payload.actor,
           stateKey: payload.stateKey,
-          startMs: Math.max(0, Math.round(payload.startMs)),
-          ...(payload.mode === 'interval'
-            ? { endMs: Math.max(Math.round(payload.startMs) + 1, Math.round(payload.endMs ?? payload.startMs + 5000)) }
-            : {}),
+          startMs,
+          endMs,
           value: payload.value,
-        };
-        addStateOverride(draft, entry);
+        });
       }, { skipSpawn: true, skipBuffSpawn: true });
       editor.setLayerVisible('state', true);
       editor.setFocusLayer('state');
@@ -488,55 +488,105 @@ export function useTimelineEditorActions(options: UseTimelineEditorActionsOption
         axis.selectedId = '';
         editor.selectStateItem(`state-override:${createdId}`);
       }
-      statusHint.value = payload.mode === 'point' ? '已设定角色状态（从此刻起生效）' : '已设定角色状态（按时间段生效）';
+      statusHint.value = '已添加状态';
       error.value = '';
     } catch (cause) {
-      error.value = cause instanceof Error ? cause.message : '状态设定无效，请确保起止时刻合法且未与同状态冲突。';
+      error.value = cause instanceof Error ? cause.message : '无法添加状态。';
     }
   }
 
-  function handleMoveStateOverride(overrideId: string, nextStartMs: number) {
+  function handleQuickStateChoice(
+    option: ActorStateVariableOption,
+    insertOptions?: { actorId?: string; startMs?: number; durationMs?: number; value?: Value },
+  ) {
+    const actorId = insertOptions?.actorId || axis.actorId || axis.project.candidate.actors[0]?.id;
+    if (!actorId) return;
+    const startMs = Math.max(0, Math.round(insertOptions?.startMs ?? editor.cursorMs));
+    const durationMs = Math.max(10, Math.round(insertOptions?.durationMs ?? option.defaultDurationMs ?? 10000));
+    handleCreateStateOverride({
+      actor: actorId,
+      stateKey: option.key,
+      startMs,
+      endMs: startMs + durationMs,
+      value: insertOptions?.value ?? defaultOverrideValueForVariable(option),
+    });
+    editor.stateOverrideDialogOpen = false;
+    statusHint.value = `已添加状态：${option.label}`;
+  }
+
+  function handleMoveStateOverride(item: ProjectedStateItem, nextStartMs: number) {
     if (editor.lockedLayers.state) {
       statusHint.value = '已取消操作：状态层已锁定';
       return;
     }
-    const existing = axis.project.stateOverrides?.find(item => item.id === overrideId);
-    if (!existing) return;
     const clampedStart = Math.max(0, Math.round(nextStartMs));
-    const delta = clampedStart - existing.startMs;
-    if (delta === 0) return;
-    const patch: Partial<Omit<StateOverride, 'id' | 'actor'>> = { startMs: clampedStart };
-    if (existing.endMs !== undefined) {
-      patch.endMs = Math.max(clampedStart + 1, existing.endMs + delta);
+    if (item.overrideId) {
+      const existing = axis.project.stateOverrides?.find(entry => entry.id === item.overrideId);
+      if (!existing) return;
+      const delta = clampedStart - existing.startMs;
+      if (delta === 0) return;
+      const durationMs = Math.max(10, (existing.endMs ?? item.endMs) - existing.startMs);
+      const nextEnd = Math.max(clampedStart + 10, clampedStart + durationMs);
+      try {
+        axis.command(draft => {
+          updateStateOverride(draft, existing.id, { startMs: clampedStart, endMs: nextEnd });
+        }, { skipSpawn: true, skipBuffSpawn: true });
+        error.value = '';
+      } catch (cause) {
+        error.value = cause instanceof Error ? cause.message : '状态移动失败。';
+      }
+      return;
     }
-    try {
-      axis.command(draft => {
-        updateStateOverride(draft, overrideId, patch);
-      }, { skipSpawn: true, skipBuffSpawn: true });
-      error.value = '';
-    } catch (cause) {
-      error.value = cause instanceof Error ? cause.message : '状态移动失败。';
-    }
+    const durationMs = Math.max(10, item.endMs - item.startMs);
+    const value: Value = item.value ?? (item.valueType.kind === 'boolean'
+      ? { kind: 'boolean', value: true }
+      : item.valueType.kind === 'quantity'
+        ? { kind: 'quantity', unit: item.valueType.unit, value: item.capacity ?? 1 }
+        : { kind: 'enum', value: item.valueType.values[0] ?? 'default' });
+    handleCreateStateOverride({
+      actor: item.actorId,
+      stateKey: item.stateKey,
+      startMs: clampedStart,
+      endMs: clampedStart + durationMs,
+      value,
+    });
   }
 
-  function handleResizeInterval(intervalId: string, edge: 'start' | 'end', nextMs: number) {
+  function handleResizeInterval(item: ProjectedStateItem, edge: 'start' | 'end', nextMs: number) {
     if (editor.lockedLayers.state) {
       statusHint.value = '已取消操作：状态层已锁定';
       return;
     }
-    const existing = axis.project.stateOverrides?.find(item => item.id === intervalId);
-    if (!existing || existing.endMs === undefined) return;
-    const startMs = edge === 'start' ? Math.min(nextMs, existing.endMs - 1) : existing.startMs;
-    const endMs = edge === 'end' ? Math.max(nextMs, existing.startMs + 1) : existing.endMs;
-    if (startMs === existing.startMs && endMs === existing.endMs) return;
-    try {
-      axis.command(draft => {
-        updateStateOverride(draft, intervalId, { startMs, endMs });
-      }, { skipSpawn: true, skipBuffSpawn: true });
-      error.value = '';
-    } catch (cause) {
-      error.value = cause instanceof Error ? cause.message : '状态时长调整失败。';
+    const baseStart = item.startMs;
+    const baseEnd = item.endMs;
+    const startMs = edge === 'start' ? Math.max(0, Math.min(Math.round(nextMs), baseEnd - 10)) : baseStart;
+    const endMs = edge === 'end' ? Math.max(Math.round(nextMs), baseStart + 10) : baseEnd;
+    if (startMs === baseStart && endMs === baseEnd) return;
+    if (item.overrideId) {
+      const existing = axis.project.stateOverrides?.find(entry => entry.id === item.overrideId);
+      if (!existing) return;
+      try {
+        axis.command(draft => {
+          updateStateOverride(draft, existing.id, { startMs, endMs });
+        }, { skipSpawn: true, skipBuffSpawn: true });
+        error.value = '';
+      } catch (cause) {
+        error.value = cause instanceof Error ? cause.message : '状态时长调整失败。';
+      }
+      return;
     }
+    const value: Value = item.value ?? (item.valueType.kind === 'boolean'
+      ? { kind: 'boolean', value: true }
+      : item.valueType.kind === 'quantity'
+        ? { kind: 'quantity', unit: item.valueType.unit, value: item.capacity ?? 1 }
+        : { kind: 'enum', value: item.valueType.values[0] ?? 'default' });
+    handleCreateStateOverride({
+      actor: item.actorId,
+      stateKey: item.stateKey,
+      startMs,
+      endMs,
+      value,
+    });
   }
 
   function deleteSelectedStateOverride(): boolean {
@@ -550,7 +600,7 @@ export function useTimelineEditorActions(options: UseTimelineEditorActionsOption
       removeStateOverride(draft, overrideId);
     }, { skipSpawn: true, skipBuffSpawn: true });
     editor.clearStateItemSelection();
-    statusHint.value = '已恢复自动推演（删除手动设定）';
+    statusHint.value = '已删除状态';
     error.value = '';
     return true;
   }
@@ -703,6 +753,7 @@ export function useTimelineEditorActions(options: UseTimelineEditorActionsOption
     handleSelectBuffBar,
     handleSelectStateItem,
     handleCreateStateOverride,
+    handleQuickStateChoice,
     handleMoveStateOverride,
     handleSelectMany,
     handleClearSelection,

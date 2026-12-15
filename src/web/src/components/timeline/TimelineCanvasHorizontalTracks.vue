@@ -84,7 +84,7 @@ const emit = defineEmits<{
   'buff-dragstart': [event: PointerEvent, bar: ProjectedBuffBar];
   'buff-resizestart': [event: PointerEvent, bar: ProjectedBuffBar, edge: 'start' | 'end'];
   'state-dragstart': [event: PointerEvent, item: ProjectedStateItem];
-  'interval-resizestart': [event: PointerEvent, intervalId: string, edge: 'start' | 'end', initialStartMs: number, initialEndMs: number];
+  'interval-resizestart': [event: PointerEvent, item: ProjectedStateItem, edge: 'start' | 'end'];
   'context-record': [event: MouseEvent, id: string];
   'context-buff': [event: MouseEvent, bar: ProjectedBuffBar];
   'context-state': [event: MouseEvent, item: ProjectedStateItem];
@@ -355,7 +355,7 @@ function handleSubLanePointerDown(event: PointerEvent, actorId: string, subId: T
               @buff-dragstart="(ev, bar) => emit('buff-dragstart', ev, bar)"
               @buff-resizestart="(ev, bar, edge) => emit('buff-resizestart', ev, bar, edge)"
               @state-dragstart="(ev, item) => emit('state-dragstart', ev, item)"
-              @interval-resizestart="(ev, intervalId, edge, startMs, endMs) => emit('interval-resizestart', ev, intervalId, edge, startMs, endMs)"
+              @interval-resizestart="(ev, item, edge) => emit('interval-resizestart', ev, item, edge)"
               @context-record="(ev, id) => emit('context-record', ev, id)"
               @context-buff="(ev, bar) => emit('context-buff', ev, bar)"
               @context-state="(ev, item) => emit('context-state', ev, item)"

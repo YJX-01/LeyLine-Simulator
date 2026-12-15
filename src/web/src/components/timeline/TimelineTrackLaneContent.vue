@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import type { Element } from '@leyline/schema';
 import {
   formatTimelineTime,
+  resolveClipVisualSpans,
   type ActorTimelineProjection,
   type EditableLayerId,
   type ProjectedBuffBar,
@@ -57,7 +59,7 @@ const emit = defineEmits<{
   'buff-dragstart': [event: PointerEvent, bar: ProjectedBuffBar];
   'buff-resizestart': [event: PointerEvent, bar: ProjectedBuffBar, edge: 'start' | 'end'];
   'state-dragstart': [event: PointerEvent, item: ProjectedStateItem];
-  'interval-resizestart': [event: PointerEvent, intervalId: string, edge: 'start' | 'end', initialStartMs: number, initialEndMs: number];
+  'interval-resizestart': [event: PointerEvent, item: ProjectedStateItem, edge: 'start' | 'end'];
   'context-record': [event: MouseEvent, id: string];
   'context-buff': [event: MouseEvent, bar: ProjectedBuffBar];
   'context-state': [event: MouseEvent, item: ProjectedStateItem];
@@ -67,7 +69,27 @@ function rangePx(startMs: number, endMs: number): number {
   return Math.max(0, props.pxAt(endMs) - props.pxAt(startMs));
 }
 
+const actionVisualSpans = computed(() =>
+  resolveClipVisualSpans(
+    (props.lane?.actions ?? []).map(clip => {
+      const range = props.previewActionRange(clip.id, clip.timeMs, clip.windupMs);
+      return {
+        id: clip.id,
+        row: 0,
+        startPx: props.pxAt(range.startMs),
+        endPx: props.pxAt(range.startMs + Math.max(1, range.windupMs)),
+      };
+    }),
+    {
+      minUnconstrainedPx: props.orientation === 'horizontal' ? 16 : 18,
+      minCrowdedPx: 1,
+    },
+  ),
+);
+
 function actionWindupPx(actionId: string, baseStartMs: number, baseWindupMs: number): number {
+  const visual = actionVisualSpans.value.get(actionId);
+  if (visual !== undefined) return visual;
   const range = props.previewActionRange(actionId, baseStartMs, baseWindupMs);
   return rangePx(range.startMs, range.startMs + Math.max(1, range.windupMs));
 }
@@ -112,6 +134,7 @@ function actionWindupPx(actionId: string, baseStartMs: number, baseWindupMs: num
       :label="orientation === 'horizontal' ? clip.label : clip.shortLabel"
       :damage-text="formatShortDamage(clip.value)"
       :hero="clip.share >= 0.6"
+      :snapshot="clip.snapshot"
       :pos-px="pxAt(previewTimeMs(clip.id, clip.timeMs))"
       :top-px="orientation === 'horizontal' && (damageLayout?.rowCount ?? 1) > 1 ? 10 + clip.row * 24 : undefined"
       :left-px="orientation === 'vertical' ? ((damageLayout?.rowCount ?? 1) <= 1 ? 40 : 12 + clip.row * 20) : undefined"
@@ -197,7 +220,7 @@ function actionWindupPx(actionId: string, baseStartMs: number, baseWindupMs: num
       :preview-interval-range="previewIntervalRange"
       @select-state="emit('select-state', $event)"
       @state-dragstart="(ev, item) => emit('state-dragstart', ev, item)"
-      @state-resizestart="(ev, item, edge) => item.overrideId ? emit('interval-resizestart', ev, item.overrideId, edge, item.startMs, item.endMs) : undefined"
+      @state-resizestart="(ev, item, edge) => emit('interval-resizestart', ev, item, edge)"
       @context-state="(ev, item) => emit('context-state', ev, item)"
     />
   </template>

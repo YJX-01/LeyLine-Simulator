@@ -1,6 +1,14 @@
 import { damageFamilyLabel, realElementLabel, realStatLabels } from '../../shared/workbench-labels';
 import type { CalculatorBuff } from './types';
 
+export const inputNames: Record<string, string> = {
+  counterCharge: '反击档位',
+  namisen: '浪闪层数',
+  resolve: '施放时消耗的愿力',
+  lightfallEnergy: '光降之剑能量层数',
+  frostglow: '寒辉层数',
+};
+
 const effectLabels: Record<string, string> = {
   damageBonus: '伤害加成',
   baseMultiplier: '大权区倍率',

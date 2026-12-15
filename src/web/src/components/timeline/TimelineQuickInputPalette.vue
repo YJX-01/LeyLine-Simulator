@@ -36,7 +36,8 @@ const emit = defineEmits<{
   'open-monster-editor': [];
   'record-particle-pickup': [source: string, effect?: string];
   'record-energy': [energy: number];
-  'open-state-override': [mode?: 'point' | 'interval', stateKey?: string];
+  'record-state-choice': [option: ActorStateVariableOption];
+  'open-state-picker': [];
 }>();
 
 const preferences = useLibraryPreferencesStore();
@@ -112,6 +113,14 @@ function damageOptionTooltip(option: TimelineQuickDamageOption, index: number): 
 function buffOptionTooltip(option: TimelineQuickBuffOption, index: number): string {
   const key = slotKeycap(index, option.shortcutKey);
   return `${option.label}${key ? `\n快捷键 ${key}` : ''}\n${option.summary}`;
+}
+
+function stateOptionTooltip(option: ActorStateVariableOption, index: number): string {
+  const key = slotKeycap(index);
+  const lines = [option.label];
+  if (key) lines.push(`快捷键 ${key}`);
+  if (option.defaultDurationMs) lines.push(`默认持续 ${(option.defaultDurationMs / 1000).toFixed(option.defaultDurationMs % 1000 === 0 ? 0 : 2)}s`);
+  return lines.join('\n');
 }
 
 function submitEnergy() {
@@ -289,35 +298,35 @@ function submitEnergy() {
       </template>
 
       <template v-else>
-        <button
-          v-for="item in (quickStates ?? []).slice(0, 4)"
-          :key="item.key"
-          type="button"
-          class="ui-action"
-          data-size="md"
-          :title="`在当前时刻手动设定「${item.label}」`"
-          @click="emit('open-state-override', item.type.kind === 'quantity' ? 'point' : 'interval', item.key)"
-        >
-          设定 {{ item.label }}
-        </button>
-        <button
-          v-if="!(quickStates ?? []).length"
-          type="button"
-          class="ui-action"
-          data-size="md"
-          @click="emit('open-state-override', 'interval')"
-        >
-          手动设定状态
-        </button>
-        <button
-          v-else
-          type="button"
-          class="ui-action soft"
-          data-size="md"
-          @click="emit('open-state-override', 'interval')"
-        >
-          更多设定…
-        </button>
+        <template v-if="project.candidate.actors.length">
+          <button
+            v-for="(option, index) in (quickStates ?? []).slice(0, 6)"
+            :key="option.key"
+            type="button"
+            class="ui-action soft quick-choice-btn"
+            data-size="md"
+            data-accent="anemo"
+            :title="stateOptionTooltip(option, index)"
+            @click="emit('record-state-choice', option)"
+          >
+            <span class="choice-lbl">{{ option.label }}</span>
+            <kbd v-if="slotKeycap(index)" class="axis-kbd" data-ui-badge="normal">
+              {{ slotKeycap(index) }}
+            </kbd>
+          </button>
+          <span v-if="!(quickStates ?? []).length" class="strip-hint">当前角色暂无特殊状态</span>
+          <button
+            type="button"
+            class="ui-action"
+            data-size="md"
+            data-accent="hydro"
+            title="打开全部角色状态选择器"
+            @click="emit('open-state-picker')"
+          >
+            更多状态
+          </button>
+        </template>
+        <span v-else class="strip-hint">载入队伍后即可录入状态</span>
       </template>
     </div>
   </div>

@@ -1,8 +1,10 @@
 import { findBuildHit, transformativeElements, type AxisResponse, type Project, type RequiredInput, type DamageRequest, type TransformativeFamily } from '@leyline/schema';
 import { calculatorHitFactFields, calculatorOnFieldActor, type CalculatorFactField } from '../hits';
 import { calculatorSupportText } from '../factors';
-import { buffFactNames } from '../buffs/labels';
+import { buffFactNames, inputNames } from '../buffs/labels';
 import type { CalculatorBuff } from '../buffs/types';
+
+export { inputNames };
 
 type CandidateActor = Project['candidate']['actors'][number];
 
@@ -13,14 +15,6 @@ export const radianceLabels: Record<string, string> = {
   none: '无',
   'stellar-conduct': '星超导',
   'stellar-swirl': '星扩散',
-};
-
-export const inputNames: Record<string, string> = {
-  counterCharge: '反击档位',
-  namisen: '浪闪层数',
-  resolve: '施放时消耗的愿力',
-  lightfallEnergy: '光降之剑能量层数',
-  frostglow: '寒辉层数',
 };
 
 export const stellarStages = [

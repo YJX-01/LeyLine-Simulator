@@ -2,7 +2,7 @@ import type { Build, CalculationTraceNode, DamageResult, StatKey } from '@leylin
 import { formatCompactValue, formatPercent, type FormulaNode } from '../../shared/formula-tree';
 import { buildStatBreakdown, collectDirectEffects, effectNodesToFormulaNodes, extractEffectFormulaChildren, traceNumeric } from '../panel';
 import { realElementLabel, realStatLabel } from '../../shared/workbench-labels';
-import { inputNames } from '../presentation/presentation';
+import { inputNames } from '../buffs/labels';
 import { findAttributeInBranch, findScalingTermsFromTrace, type TraceDependencies, type TreeContext } from './types';
 
 export { buildCritNode } from './crit-node';

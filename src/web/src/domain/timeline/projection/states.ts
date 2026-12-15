@@ -17,6 +17,7 @@ export interface ActorStateVariableOption {
   type: ValueType;
   capacity: number | null;
   isRatio: boolean;
+  defaultDurationMs?: number;
 }
 
 export interface ProjectedStateItem {
@@ -31,13 +32,12 @@ export interface ProjectedStateItem {
   valueType: ValueType;
   capacity: number | null;
   isRatio: boolean;
-  fillRatio?: number;
+  defaultDurationMs?: number;
   startMs: number;
   endMs: number;
   openEnded?: boolean;
   row: number;
   overrideId?: string;
-  overrideKind?: 'point' | 'interval';
 }
 
 function isBoilerplateActiveKey(key: string, label: string | undefined): boolean {
@@ -76,7 +76,7 @@ export function formatStateValueText(
   capacity: number | null,
   isRatio: boolean,
 ): string {
-  if (value === null) return '待确认';
+  if (value === null) return '—';
   if (value.kind === 'boolean') return value.value ? '开启' : '关闭';
   if (value.kind === 'enum') return value.value;
   if (isRatio) {
@@ -89,11 +89,6 @@ export function formatStateValueText(
     return `${num}/${cap}`;
   }
   return `${num}`;
-}
-
-function computeFillRatio(value: Value | null, capacity: number | null): number | undefined {
-  if (!value || value.kind !== 'quantity' || capacity === null || capacity <= 0) return undefined;
-  return Math.max(0, Math.min(1, value.value / capacity));
 }
 
 function stateBarLabel(stateLabel: string, value: Value | null, valueText: string): string {
@@ -111,10 +106,63 @@ export function defaultOverrideValueForVariable(variable: ActorStateVariableOpti
     return { kind: 'enum', value: variable.type.values[0] ?? 'default' };
   }
   if (variable.isRatio) {
-    return { kind: 'quantity', unit: variable.type.unit, value: Math.min(1, variable.capacity ?? 1) };
+    const cap = variable.capacity ?? 1;
+    if (variable.key.toLowerCase().includes('bondoflife') && cap >= 1.3) {
+      return { kind: 'quantity', unit: variable.type.unit, value: 1.3 };
+    }
+    return { kind: 'quantity', unit: variable.type.unit, value: Math.min(1, cap) };
   }
   const defaultNum = variable.capacity !== null ? variable.capacity : 1;
   return { kind: 'quantity', unit: variable.type.unit, value: defaultNum };
+}
+
+export interface StateQuickPreset {
+  label: string;
+  value: Value;
+}
+
+/** Build concise commonly-used preset buttons for a state variable (ratio / stack / enum). */
+export function stateValueQuickPresets(
+  variable: Pick<ActorStateVariableOption, 'key' | 'type' | 'capacity' | 'isRatio'>,
+): StateQuickPreset[] {
+  const { type, capacity, isRatio } = variable;
+  if (type.kind === 'enum') {
+    return type.values.map(val => ({ label: val, value: { kind: 'enum', value: val } }));
+  }
+  if (type.kind !== 'quantity') return [];
+  const unit = type.unit;
+  if (isRatio) {
+    const cap = capacity ?? 1;
+    const candidates = variable.key.toLowerCase().includes('bondoflife')
+      ? [0.3, 0.65, 1.3, 1.45, cap]
+      : [0, 0.3, 0.5, 1, cap];
+    const unique = candidates.filter((v, idx, arr) => v >= 0 && v <= cap + 1e-9 && arr.findIndex(x => Math.abs(x - v) < 1e-6) === idx);
+    return unique.map(v => ({
+      label: Math.abs(v - cap) < 1e-6 && cap > 0 ? `满 ${Math.round(v * 100)}%` : `${Math.round(v * 100)}%`,
+      value: { kind: 'quantity', unit, value: v },
+    }));
+  }
+  if (capacity !== null && capacity > 0) {
+    const candidates = capacity <= 4
+      ? Array.from({ length: capacity + 1 }, (_, i) => i)
+      : capacity >= 60
+        ? [0, Math.round(capacity / 3), Math.round((capacity * 2) / 3), capacity]
+        : [0, Math.round(capacity / 2), capacity];
+    const unique = [...new Set(candidates)];
+    return unique.map(v => ({
+      label: v === capacity ? `满 ${v}` : `${v}`,
+      value: { kind: 'quantity', unit, value: v },
+    }));
+  }
+  return [];
+}
+
+export function stateValuesEqual(a: Value | null | undefined, b: Value | null | undefined): boolean {
+  if (!a || !b || a.kind !== b.kind) return false;
+  if (a.kind === 'quantity' && b.kind === 'quantity') {
+    return a.unit === b.unit && Math.abs(a.value - b.value) < 1e-6;
+  }
+  return a.value === b.value;
 }
 
 /** Collect all meaningful mechanism state variables declared for an actor. */
@@ -137,12 +185,19 @@ export function listActorStateVariables(
       entry => definitionKey(entry.identity) === smKey,
     );
     for (const state of sm?.states ?? []) {
+      const defaultDurationMs = state.duration?.kind === 'literal'
+        && state.duration.value.kind === 'quantity'
+        && state.duration.value.unit === 'milliseconds'
+        && state.duration.value.value > 0
+        ? state.duration.value.value
+        : undefined;
       rawVariables.push({
         key: state.key,
         ...(state.label ? { label: state.label } : {}),
         kind: state.kind,
         type: state.type,
         capacity: state.capacity,
+        ...(defaultDurationMs !== undefined ? { defaultDurationMs } : {}),
       });
     }
   }
@@ -161,6 +216,7 @@ export function listActorStateVariables(
       type: variable.type,
       capacity: variable.capacity,
       isRatio: isRatioStateKey(variable.key, variable.type),
+      ...(variable.defaultDurationMs !== undefined ? { defaultDurationMs: variable.defaultDurationMs } : {}),
     });
   }
 
@@ -269,6 +325,7 @@ export function projectActorStates(
     const cuts = cutsByKey.get(stateKey) ?? [];
 
     segments.forEach((seg, segIndex) => {
+      if (seg.value === null) return;
       const openEnded = seg.endMs === null;
       const rawStart = clampTimeMs(seg.startMs);
       const rawEnd = clampTimeMs(seg.endMs ?? Math.max(durationMs, rawStart + 1000));
@@ -276,7 +333,6 @@ export function projectActorStates(
       const pieces = cuts.length ? clipDerivedRange(rawStart, rawEnd, cuts) : [{ startMs: rawStart, endMs: rawEnd }];
       const valueText = formatStateValueText(seg.value, valueType, capacity, isRatio);
       const label = stateBarLabel(stateLabel, seg.value, valueText);
-      const fillRatio = computeFillRatio(seg.value, capacity);
 
       pieces.forEach((piece, pieceIndex) => {
         items.push({
@@ -291,7 +347,7 @@ export function projectActorStates(
           valueType,
           capacity,
           isRatio,
-          fillRatio,
+          ...(info?.defaultDurationMs !== undefined ? { defaultDurationMs: info.defaultDurationMs } : {}),
           startMs: piece.startMs,
           endMs: piece.endMs,
           openEnded: openEnded && piece.endMs === rawEnd,
@@ -317,7 +373,6 @@ export function projectActorStates(
     const row = rowByKey.get(override.stateKey) ?? 0;
     const valueText = formatStateValueText(override.value, valueType, capacity, isRatio);
     const label = stateBarLabel(stateLabel, override.value, valueText);
-    const fillRatio = computeFillRatio(override.value, capacity);
     const startMs = clampTimeMs(span.startMs);
     const endMs = clampTimeMs(Math.max(startMs + 1, span.endMs));
 
@@ -333,13 +388,12 @@ export function projectActorStates(
       valueType,
       capacity,
       isRatio,
-      fillRatio,
+      ...(info?.defaultDurationMs !== undefined ? { defaultDurationMs: info.defaultDurationMs } : {}),
       startMs,
       endMs,
       openEnded: span.openEnded,
       row,
       overrideId: override.id,
-      overrideKind: span.kind,
     });
   }
 
