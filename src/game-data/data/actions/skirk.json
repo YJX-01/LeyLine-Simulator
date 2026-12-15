@@ -333,7 +333,8 @@
           "travelMs": 1667,
           "sourceKind": "passive"
         }
-      ]
+      ],
+      "slotOrder": 1
     },
     {
       "id": "skirk.skill.hold",
@@ -353,7 +354,8 @@
         "cooldownStartOffsetMs": 0,
         "attackSpeedAffected": false
       },
-      "hits": []
+      "hits": [],
+      "slotOrder": 2
     },
     {
       "id": "skirk.burst",
@@ -473,7 +475,8 @@
         "energyDrainOffsetMs": 0,
         "attackSpeedAffected": false
       },
-      "hits": []
+      "hits": [],
+      "layer": "L3"
     },
     {
       "id": "skirk.sevenfold.n1",
@@ -497,7 +500,9 @@
             200
           ]
         }
-      ]
+      ],
+      "stance": "sevenfold",
+      "comboStep": 1
     },
     {
       "id": "skirk.sevenfold.n2",
@@ -521,7 +526,9 @@
             183
           ]
         }
-      ]
+      ],
+      "stance": "sevenfold",
+      "comboStep": 2
     },
     {
       "id": "skirk.sevenfold.n3",
@@ -551,7 +558,9 @@
             383
           ]
         }
-      ]
+      ],
+      "stance": "sevenfold",
+      "comboStep": 3
     },
     {
       "id": "skirk.sevenfold.n4",
@@ -581,7 +590,9 @@
             450
           ]
         }
-      ]
+      ],
+      "stance": "sevenfold",
+      "comboStep": 4
     },
     {
       "id": "skirk.sevenfold.n5",
@@ -605,7 +616,9 @@
             417
           ]
         }
-      ]
+      ],
+      "stance": "sevenfold",
+      "comboStep": 5
     },
     {
       "id": "skirk.sevenfold.charged",
@@ -627,7 +640,8 @@
             767
           ]
         }
-      ]
+      ],
+      "stance": "sevenfold"
     },
     {
       "id": "skirk.sevenfold.collision",
@@ -643,7 +657,9 @@
             null
           ]
         }
-      ]
+      ],
+      "stance": "sevenfold",
+      "slotOrder": 3
     },
     {
       "id": "skirk.sevenfold.low",
@@ -659,7 +675,9 @@
             null
           ]
         }
-      ]
+      ],
+      "stance": "sevenfold",
+      "slotOrder": 2
     },
     {
       "id": "skirk.sevenfold.high",
@@ -675,7 +693,9 @@
             null
           ]
         }
-      ]
+      ],
+      "stance": "sevenfold",
+      "slotOrder": 1
     },
     {
       "id": "skirk.skill.c1-crystal-blade",
@@ -944,6 +964,15 @@
     {
       "id": "skirk.skill.c6-retaliation.timing",
       "area": "timing"
+    }
+  ],
+  "stances": [
+    {
+      "id": "sevenfold",
+      "role": "enhanced",
+      "entersOnActionIds": [
+        "skirk.skill"
+      ]
     }
   ]
 }

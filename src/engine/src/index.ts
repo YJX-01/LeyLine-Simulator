@@ -5,6 +5,7 @@ export { spawnBuffsForRecords } from './timeline/buff-spawner';
 export { createCombatStateReader } from './timeline/combat-state';
 export {
   inferActionKind,
+  isActionActivationUnlocked,
   mergeActionVariantSpec,
   resolveActionParticleDeclaration,
   resolveCharacterActionDef,

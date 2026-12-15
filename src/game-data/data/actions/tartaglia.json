@@ -236,7 +236,9 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "stance": "melee",
+      "comboStep": 1
     },
     {
       "id": "tartaglia.normal.melee.2",
@@ -287,7 +289,9 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "stance": "melee",
+      "comboStep": 2
     },
     {
       "id": "tartaglia.normal.melee.3",
@@ -338,7 +342,9 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "stance": "melee",
+      "comboStep": 3
     },
     {
       "id": "tartaglia.normal.melee.4",
@@ -389,7 +395,9 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "stance": "melee",
+      "comboStep": 4
     },
     {
       "id": "tartaglia.normal.melee.5",
@@ -440,7 +448,9 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "stance": "melee",
+      "comboStep": 5
     },
     {
       "id": "tartaglia.normal.melee.6",
@@ -507,7 +517,9 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "stance": "melee",
+      "comboStep": 6
     },
     {
       "id": "tartaglia.charged",
@@ -562,7 +574,8 @@
           "icdGroup": "default",
           "icdTag": "extra-attack"
         }
-      ]
+      ],
+      "stance": "melee"
     },
     {
       "id": "tartaglia.aim",
@@ -812,7 +825,8 @@
         "cooldownStartOffsetMs": 183,
         "attackSpeedAffected": false
       },
-      "hits": []
+      "hits": [],
+      "layer": "L3"
     },
     {
       "id": "tartaglia.skill.riptide-slash",
@@ -1113,6 +1127,18 @@
     {
       "id": "tartaglia.plunge.unmeasured",
       "area": "timing"
+    }
+  ],
+  "stances": [
+    {
+      "id": "melee",
+      "role": "alt",
+      "entersOnActionIds": [
+        "tartaglia.skill"
+      ],
+      "exitsOnActionIds": [
+        "tartaglia.skill.recast"
+      ]
     }
   ]
 }

@@ -1,4 +1,4 @@
-import { inferActionKind, listActionCandidateHits } from '@leyline/engine';
+import { inferActionKind, listActionCandidateHits, spawnActionChildren } from '@leyline/engine';
 import {
   characterHitRef,
   derivedSourceKey,
@@ -200,4 +200,81 @@ export function appendActionDerivedHit(
   }
   projectSchema.parse(project);
   return id;
+}
+
+function isDerivedRecordManuallyEdited(record: TimelineRecord): boolean {
+  if (record.timeOverrideMs !== undefined) return true;
+  if (record.derivedFrom?.slotKey.startsWith('custom:')) return true;
+  if (record.kind === 'damage' && record.damage) {
+    if (record.damage.crit !== 'expected') return true;
+    if (record.damage.reaction !== 'none') return true;
+    if (record.damage.facts?.length) return true;
+    if (record.damage.effectApplications?.length) return true;
+    if (record.damage.hitOrdinal !== undefined) return true;
+  }
+  return false;
+}
+
+/**
+ * Refreshes unmodified auto-derived hits, particles, captures, and child buffs for `actionRecordId`
+ * after changing its action definition, variant, or channel hold duration, while preserving any
+ * user-customized derived child hits.
+ */
+export function refreshActionDerivedChildren(project: Project, actionRecordId: string): void {
+  const action = project.timeline.find(entry => entry.id === actionRecordId && entry.kind === 'action');
+  if (!action) return;
+
+  const removableIds = new Set<string>();
+  const keptCaptureIds = new Set<string>();
+  for (const entry of project.timeline) {
+    if (entry.derivedFrom?.actionRecordId !== actionRecordId) continue;
+    if (isDerivedRecordManuallyEdited(entry)) {
+      const capId = entry.damage?.capture?.recordId;
+      if (capId) keptCaptureIds.add(capId);
+      continue;
+    }
+    removableIds.add(entry.id);
+  }
+  for (const capId of keptCaptureIds) removableIds.delete(capId);
+
+  if (removableIds.size > 0) {
+    project.timeline = project.timeline.filter(entry => !removableIds.has(entry.id));
+    for (const entry of project.timeline) {
+      if (entry.sourceEventIds?.length) {
+        const nextSources = entry.sourceEventIds.filter(srcId => !removableIds.has(srcId));
+        if (nextSources.length) entry.sourceEventIds = nextSources;
+        else delete entry.sourceEventIds;
+      }
+      if (entry.damage?.capture?.recordId && removableIds.has(entry.damage.capture.recordId)) {
+        delete entry.damage.capture;
+      }
+    }
+    if (project.objective.damageIds) {
+      project.objective.damageIds = project.objective.damageIds.filter(dmgId => !removableIds.has(dmgId));
+    }
+  }
+
+  if (Array.isArray(project.buffs)) {
+    project.buffs = project.buffs.filter(buff => {
+      if (buff.parentId !== actionRecordId) return true;
+      const manuallyEdited = Boolean(
+        buff.disabled
+        || buff.recipientId !== undefined
+        || Object.keys(buff.facts ?? {}).length > 0,
+      );
+      return manuallyEdited;
+    });
+  }
+
+  const { spawnedRecords } = spawnActionChildren(project, [actionRecordId], {
+    ...(project.timing ? { timing: project.timing } : {}),
+    spawnBuffs: Array.isArray(project.buffs),
+  });
+  if (project.objective.damageIds) {
+    for (const spawned of spawnedRecords) {
+      if (spawned.kind === 'damage' && !project.objective.damageIds.includes(spawned.id)) {
+        project.objective.damageIds.push(spawned.id);
+      }
+    }
+  }
 }

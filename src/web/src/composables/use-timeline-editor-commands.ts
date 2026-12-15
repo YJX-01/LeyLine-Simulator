@@ -8,6 +8,7 @@ import {
   matchesShortcutEvent,
   stepMsForNavigation,
   type EditableLayerId,
+  type PaletteSlotId,
   type ProjectedBuffBar,
   type ProjectedStateItem,
   type QuickActionKind,
@@ -53,6 +54,7 @@ export interface UseTimelineEditorCommandsOptions {
   locateRecord: (targetId: string, fallbackActorId: string) => void;
   selectActorSmart: (actorId: string) => void;
   handleQuickAction: (kind: QuickActionKind, atMs?: number, actorOverride?: string) => void;
+  triggerActionSlotShortcut?: (slotId: PaletteSlotId) => boolean;
   handleRecordDamageChoice: (choice: CalculatorHitChoice, atMs?: number) => void;
   handleRecordBuffChoice: (option: TimelineQuickBuffOption, insertOptions?: { startMs?: number; durationMs?: number }) => void;
   handleQuickStateChoice: (option: import('../domain/timeline').ActorStateVariableOption, insertOptions?: { actorId?: string; startMs?: number; durationMs?: number }) => void;
@@ -88,17 +90,18 @@ const QUICK_SLOT_SHORTCUT_IDS: readonly TimelineShortcutActionId[] = [
   'quickSlot6',
 ];
 
-const ACTION_SHORTCUT_ENTRIES: readonly [TimelineShortcutActionId, QuickActionKind][] = [
-  ['actionSpecialSkill', 'special-skill'],
-  ['actionSpecialBurst', 'special-burst'],
-  ['actionNormal', 'normal'],
-  ['actionCharged', 'charged'],
-  ['actionSkill', 'skill'],
-  ['actionBurst', 'burst'],
-  ['actionSwitch', 'switch'],
-  ['actionDash', 'dash'],
-  ['actionJump', 'jump'],
-  ['actionPlunge', 'plunge'],
+const ACTION_SHORTCUT_ENTRIES: readonly [TimelineShortcutActionId, PaletteSlotId, QuickActionKind][] = [
+  ['actionEntry', 'entry', 'entry'],
+  ['actionSpecialSkill', 'special-skill', 'special-skill'],
+  ['actionSpecialBurst', 'special-burst', 'special-burst'],
+  ['actionNormal', 'normal', 'normal'],
+  ['actionCharged', 'charged', 'charged'],
+  ['actionSkill', 'skill', 'skill'],
+  ['actionBurst', 'burst', 'burst'],
+  ['actionSwitch', 'switch', 'switch'],
+  ['actionDash', 'dash', 'dash'],
+  ['actionJump', 'jump', 'jump'],
+  ['actionPlunge', 'plunge', 'plunge'],
 ];
 
 export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOptions) {
@@ -118,6 +121,7 @@ export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOpti
     locateRecord,
     selectActorSmart,
     handleQuickAction,
+    triggerActionSlotShortcut,
     handleRecordDamageChoice,
     handleRecordBuffChoice,
     handleQuickStateChoice,
@@ -525,7 +529,7 @@ export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOpti
   function handleKeydown(event: KeyboardEvent) {
     const target = event.target as HTMLElement | null;
     if (target?.closest('input, textarea, select, [contenteditable], dialog, [role="menu"]')) return;
-    if (editor.shortcutsOpen) return;
+    if (editor.settingsOpen) return;
     if (document.querySelector('dialog[open]')) return;
 
     if (event.key === 'Escape') {
@@ -576,7 +580,10 @@ export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOpti
     if (match('clone')) { run(() => cloneActiveSelection()); return; }
 
     if (match('openShortcuts')) {
-      run(() => { editor.shortcutsOpen = !editor.shortcutsOpen; });
+      run(() => {
+        if (editor.settingsOpen && editor.settingsTab === 'shortcuts') editor.settingsOpen = false;
+        else editor.openSettings('shortcuts');
+      });
       return;
     }
     if (match('playPause')) {
@@ -685,14 +692,20 @@ export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOpti
     }
 
     if (editor.focusLayer === 'action') {
-      for (const [actionId, quickKind] of ACTION_SHORTCUT_ENTRIES) {
+      for (const [actionId, slotId, quickKind] of ACTION_SHORTCUT_ENTRIES) {
         if (match(actionId)) {
-          run(() => handleQuickAction(quickKind));
+          run(() => {
+            if (triggerActionSlotShortcut?.(slotId)) return;
+            handleQuickAction(quickKind);
+          });
           return;
         }
       }
       if (event.key === 'Enter' && !event.ctrlKey && !event.metaKey && !event.altKey) {
-        run(() => handleQuickAction('skill'));
+        run(() => {
+          if (triggerActionSlotShortcut?.('skill')) return;
+          handleQuickAction('skill');
+        });
         return;
       }
     } else if (editor.focusLayer === 'damage' && event.key === 'Enter' && !event.ctrlKey && !event.metaKey && !event.altKey) {

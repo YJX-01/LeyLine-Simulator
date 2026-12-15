@@ -447,7 +447,9 @@
             }
           ]
         }
-      }
+      },
+      "stance": "nightwatch",
+      "comboStep": 1
     },
     {
       "id": "clorinde.normal.nightwatch.2",
@@ -524,7 +526,9 @@
             "deployable": true
           }
         }
-      }
+      },
+      "stance": "nightwatch",
+      "comboStep": 2
     },
     {
       "id": "clorinde.normal.nightwatch.3",
@@ -601,7 +605,9 @@
             "deployable": true
           }
         }
-      }
+      },
+      "stance": "nightwatch",
+      "comboStep": 3
     },
     {
       "id": "clorinde.skill.impale",
@@ -725,7 +731,9 @@
             }
           ]
         }
-      }
+      },
+      "layer": "L3",
+      "stance": "nightwatch"
     },
     {
       "id": "clorinde.skill.impale.c6",
@@ -1052,6 +1060,15 @@
     {
       "id": "clorinde.c1.nightwatch-shade.timing",
       "area": "timing"
+    }
+  ],
+  "stances": [
+    {
+      "id": "nightwatch",
+      "role": "enhanced",
+      "entersOnActionIds": [
+        "clorinde.skill"
+      ]
     }
   ]
 }

@@ -567,7 +567,9 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "stance": "musou",
+      "comboStep": 1
     },
     {
       "id": "raidenshogun.musou.n2",
@@ -617,7 +619,9 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "stance": "musou",
+      "comboStep": 2
     },
     {
       "id": "raidenshogun.musou.n3",
@@ -667,7 +671,9 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "stance": "musou",
+      "comboStep": 3
     },
     {
       "id": "raidenshogun.musou.n4",
@@ -734,7 +740,9 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "stance": "musou",
+      "comboStep": 4
     },
     {
       "id": "raidenshogun.musou.n5",
@@ -783,7 +791,9 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "stance": "musou",
+      "comboStep": 5
     },
     {
       "id": "raidenshogun.musou.charged",
@@ -845,7 +855,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "stance": "musou"
     },
     {
       "id": "raidenshogun.musou.plunge",
@@ -1013,7 +1024,8 @@
             }
           ]
         }
-      }
+      },
+      "stance": "musou"
     }
   ],
   "calculation": {
@@ -1051,5 +1063,14 @@
     "stateMachine": {
       "id": "raidenshogun.actions.state"
     }
-  }
+  },
+  "stances": [
+    {
+      "id": "musou",
+      "role": "enhanced",
+      "entersOnActionIds": [
+        "raidenshogun.burst"
+      ]
+    }
+  ]
 }

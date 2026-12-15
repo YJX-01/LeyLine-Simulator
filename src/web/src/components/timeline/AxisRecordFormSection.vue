@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import type { Project } from '@leyline/schema';
 import {
+  buildActorActionPalette,
   cursorInputStep,
   formatCursorInputValue,
   formatTimelineTime,
@@ -55,6 +56,28 @@ const formattedDurationOverride = computed(() =>
     : '',
 );
 
+const isEditableAction = computed(() => props.selected.kind === 'action' && !props.selected.fieldSwitch);
+
+const selectableActions = computed(() => {
+  if (!isEditableAction.value) return [];
+  return buildActorActionPalette(props.project, props.selected.actor, null, 1).selectableActions;
+});
+
+const currentSelectableAction = computed(() =>
+  selectableActions.value.find(item => item.actionId === props.selected.actionId),
+);
+
+const showHoldDurationInput = computed(() =>
+  isEditableAction.value && Boolean(currentSelectableAction.value?.channel || props.selected.holdDurationMs !== undefined),
+);
+
+const formattedHoldDuration = computed(() => {
+  const ms = props.selected.holdDurationMs ?? currentSelectableAction.value?.channel?.defaultDurationMs;
+  return ms !== undefined ? formatCursorInputValue(ms, props.timeUnit, props.fps) : '';
+});
+
+const availableVariants = computed(() => currentSelectableAction.value?.variants ?? []);
+
 const critOptions = [
   { value: 'expected', label: '期望' },
   { value: 'critical', label: '暴击' },
@@ -96,6 +119,29 @@ function updateDurationOverride(event: Event) {
   const val = Number(raw);
   if (!Number.isFinite(val) || val < 0) return;
   submit({ field: 'durationOverrideMs', value: parseCursorInputValue(val, props.timeUnit, props.fps) });
+}
+
+function updateActionDefinition(event: Event) {
+  const actionId = (event.target as HTMLSelectElement).value;
+  if (!actionId) return;
+  submit({ field: 'actionDefinition', actionId });
+}
+
+function updateActionVariant(event: Event) {
+  const variant = (event.target as HTMLSelectElement).value;
+  submit({ field: 'actionVariant', variant: variant || undefined });
+}
+
+function updateHoldDuration(event: Event) {
+  const raw = (event.target as HTMLInputElement).value.trim();
+  if (!raw) {
+    const fallback = currentSelectableAction.value?.channel?.defaultDurationMs;
+    submit({ field: 'holdDurationMs', value: fallback });
+    return;
+  }
+  const val = Number(raw);
+  if (!Number.isFinite(val) || val <= 0) return;
+  submit({ field: 'holdDurationMs', value: parseCursorInputValue(val, props.timeUnit, props.fps) });
 }
 
 function changeCrit(value: string | number | (string | number)[]) {
@@ -199,6 +245,55 @@ function handleCapturePhaseChange(event: Event) {
       </label>
     </div>
 
+    <div v-if="isEditableAction && (selectableActions.length || showHoldDurationInput || availableVariants.length)" class="action-edit-grid">
+      <label v-if="selectableActions.length">
+        动作定义
+        <select
+          class="axis-compact-select"
+          aria-label="动作定义"
+          :value="selected.actionId ?? ''"
+          @change="updateActionDefinition"
+        >
+          <option v-if="selected.actionId && !currentSelectableAction" :value="selected.actionId">
+            {{ selected.actionId }}
+          </option>
+          <option v-if="!selected.actionId" value="">未指定</option>
+          <option v-for="item in selectableActions" :key="item.actionId" :value="item.actionId">
+            {{ item.label }}
+          </option>
+        </select>
+      </label>
+
+      <label v-if="showHoldDurationInput">
+        持续时长（{{ unitName }}）
+        <input
+          class="axis-compact-input"
+          :aria-label="`持续时长（${unitName}）`"
+          type="number"
+          :min="timeUnit === 's' ? 0.05 : 1"
+          :max="timeMax"
+          step="any"
+          :value="formattedHoldDuration"
+          @change="updateHoldDuration"
+        >
+      </label>
+
+      <label v-if="availableVariants.length">
+        动作变体
+        <select
+          class="axis-compact-select"
+          aria-label="动作变体"
+          :value="selected.actionVariant ?? currentSelectableAction?.defaultVariant ?? ''"
+          @change="updateActionVariant"
+        >
+          <option :value="currentSelectableAction?.defaultVariant ?? ''">默认</option>
+          <option v-for="variant in availableVariants" :key="variant.key" :value="variant.key">
+            {{ variant.label }}
+          </option>
+        </select>
+      </label>
+    </div>
+
     <label v-if="!isDamage && definitions?.length">
       记录定义
       <select :value="selected.definition" @change="submit({ field: 'definition', value: ($event.target as HTMLSelectElement).value })" class="axis-compact-select" aria-label="记录定义">
@@ -286,6 +381,13 @@ label,
 .record-primary-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+
+.action-edit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
   gap: 8px;
   min-width: 0;
 }

@@ -1,10 +1,4 @@
 import {
-  spawnActionChildren,
-  summarizeTimelineSchedule,
-  type SpawnActionChildrenOptions,
-  type SummarizeScheduleOptions,
-} from '@leyline/engine';
-import {
   DEFAULT_COMBAT_BASELINE,
   projectSchema,
   type Project,
@@ -20,9 +14,7 @@ import { clampTimeMs, TIMELINE_MAX_MS } from '../actions/timeline-scale';
 import { editTimelineRecord, type TimelineRecordEdit } from '../editing/record-edit';
 import {
   collectBlockedLayers,
-  collectTimelineDiffAgainstLocks,
   emptyImpact,
-  formatLockedLayerMessage,
   recordLayerOf,
   type BatchCommandStatus,
   type EditableLayerId,
@@ -31,16 +23,6 @@ import {
 } from './layers';
 
 export { hydrateProjectActionStates } from '../../workbench/action-states-hydration';
-
-export interface ExpandProjectActionsOptions extends SpawnActionChildrenOptions, SummarizeScheduleOptions {}
-
-export interface ExpandActionsOutcome {
-  status: BatchCommandStatus;
-  schedule?: TimelineScheduleReport;
-  blockedLayers: EditableLayerId[];
-  conflicts?: TimelineExpansionConflict[];
-  message: string;
-}
 
 export interface UpdateTimingOutcome {
   status: BatchCommandStatus;
@@ -83,75 +65,6 @@ export async function prepareProjectFromTeam(
   const next = createProjectFromTeam(teamName, teamProject, defaultTiming);
   const { project: synced } = await syncProjectBuiltinDefinitions(next);
   return hydrateProjectActionStates(synced);
-}
-
-function findUnspawnedActionIds(project: Project): string[] {
-  const spawnedParentIds = new Set<string>();
-  for (const record of project.timeline) {
-    if (record.derivedFrom?.actionRecordId) {
-      spawnedParentIds.add(record.derivedFrom.actionRecordId);
-    }
-  }
-  return project.timeline
-    .filter(record => record.kind === 'action' && record.provenance !== 'derived' && !spawnedParentIds.has(record.id))
-    .map(record => record.id);
-}
-
-function spawnMissingChildrenOnSnapshot(
-  plainSnapshot: Project,
-  options?: ExpandProjectActionsOptions,
-): { project: Project; schedule: TimelineScheduleReport } {
-  if (options?.timing) {
-    plainSnapshot.timing = { ...options.timing, delaysMs: { ...options.timing.delaysMs } };
-  }
-  const unspawnedIds = findUnspawnedActionIds(plainSnapshot);
-  let spawnGaps: TimelineScheduleReport['gaps'] = [];
-  if (unspawnedIds.length > 0) {
-    const spawned = spawnActionChildren(plainSnapshot, unspawnedIds, {
-      ...(options?.timing ? { timing: options.timing } : {}),
-      ...(options?.spawnBuffs !== undefined ? { spawnBuffs: options.spawnBuffs } : {}),
-    });
-    spawnGaps = spawned.gaps;
-  }
-  const validated = projectSchema.parse(plainSnapshot);
-  const baseSchedule = summarizeTimelineSchedule(validated, {
-    ...(options?.timing ? { timing: options.timing } : {}),
-    ...(options?.nextKindOverrides ? { nextKindOverrides: options.nextKindOverrides } : {}),
-  });
-  const schedule: TimelineScheduleReport = {
-    ...baseSchedule,
-    derivedRecordIds: validated.timeline
-      .filter(record => record.kind === 'damage' && Boolean(record.derivedFrom))
-      .map(record => record.id),
-    gaps: baseSchedule.gaps.length ? baseSchedule.gaps : spawnGaps,
-    conflicts: [],
-  };
-  return { project: validated, schedule };
-}
-
-export function planExpandProjectActions(
-  project: Project,
-  options?: ExpandProjectActionsOptions,
-): { project: Project; schedule: TimelineScheduleReport } {
-  return spawnMissingChildrenOnSnapshot(JSON.parse(JSON.stringify(project)) as Project, options);
-}
-
-export function applyExpandedTimeline(project: Project, validated: Project): void {
-  if (validated.timing) project.timing = validated.timing;
-  else delete project.timing;
-  project.timeline = validated.timeline;
-  project.objective = validated.objective;
-  if (validated.buffs !== undefined) project.buffs = validated.buffs;
-  else delete project.buffs;
-}
-
-export function expandProjectActions(
-  project: Project,
-  options?: ExpandProjectActionsOptions,
-): TimelineScheduleReport {
-  const { project: validated, schedule } = planExpandProjectActions(project, options);
-  applyExpandedTimeline(project, validated);
-  return schedule;
 }
 
 function simulateDependentOrder(
@@ -357,6 +270,15 @@ export function planMoveOrShiftImpact(
   };
 }
 
+export function applyTimelineSnapshot(project: Project, validated: Project): void {
+  if (validated.timing) project.timing = validated.timing;
+  else delete project.timing;
+  project.timeline = validated.timeline;
+  project.objective = validated.objective;
+  if (validated.buffs !== undefined) project.buffs = validated.buffs;
+  else delete project.buffs;
+}
+
 function applyTimingOverride(
   project: Project,
   id: string,
@@ -364,7 +286,7 @@ function applyTimingOverride(
 ) {
   const draft: Project = JSON.parse(JSON.stringify(project));
   editTimelineRecord(draft, id, edit);
-  applyExpandedTimeline(project, projectSchema.parse(draft));
+  applyTimelineSnapshot(project, projectSchema.parse(draft));
   return true;
 }
 
@@ -385,38 +307,6 @@ export function resetDerivedTimeOverride(project: Project, recordId: string): bo
   return applyTimingOverride(project, recordId, { field: 'resetTimeOverride' });
 }
 
-export function runExpandProjectActions(
-  ctx: Pick<TimelineBatchContext, 'project' | 'lockedLayers' | 'timing' | 'command'>,
-  options?: ExpandProjectActionsOptions,
-): ExpandActionsOutcome {
-  const effectiveOptions = options ?? (ctx.timing ? { timing: ctx.timing } : undefined);
-  const { project: expanded, schedule } = planExpandProjectActions(ctx.project, effectiveOptions);
-  const impact = emptyImpact();
-  collectTimelineDiffAgainstLocks(ctx.project, expanded, ctx.lockedLayers, impact, 'expanded');
-  if (impact.blockedIds.size > 0) {
-    return {
-      status: 'locked',
-      schedule,
-      blockedLayers: impact.blockedLayers,
-      message: formatLockedLayerMessage(impact.blockedLayers, true),
-    };
-  }
-  ctx.command(draft => applyExpandedTimeline(draft, expanded), { skipSpawn: true, skipBuffSpawn: true });
-  const hitCount = schedule.derivedRecordIds.length;
-  const hitGaps = schedule.gaps.filter(gap => gap.area === 'hit-selection');
-  const message = hitGaps.length > 0
-    ? `已展开 ${hitCount} 条派生命中；${hitGaps[0].reason}`
-    : schedule.gaps.length > 0
-      ? `已展开 ${hitCount} 条派生命中（含 ${schedule.gaps.length} 处参考估算或待测项）`
-      : `已展开 ${hitCount} 条派生命中`;
-  return {
-    status: 'applied',
-    schedule,
-    blockedLayers: [],
-    message,
-  };
-}
-
 export function runUpdateProjectTiming(
   ctx: Pick<TimelineBatchContext, 'project' | 'lockedLayers' | 'command'>,
   next: ProjectTimingSettings,
@@ -428,6 +318,6 @@ export function runUpdateProjectTiming(
   return {
     status: 'applied',
     blockedLayers: [],
-    message: `已保存当前轴节奏设置（${next.mode === 'optimal' ? '理论帧' : '实战节奏'}）`,
+    message: `已保存当前轴操作延迟设置（${next.mode === 'optimal' ? '理论 0ms' : '实战延迟'}）`,
   };
 }

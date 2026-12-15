@@ -2,6 +2,7 @@ import type {
   ActionApplicationDeclaration,
   ActionBehavior,
   ActionBuffSpawn,
+  ActionChannelDeclaration,
   ActionFrames,
   ActionHitDeclaration,
   ActionKind,
@@ -21,6 +22,7 @@ export interface MergedActionSpec {
   cancelAfterMs: number | null;
   frames?: ActionFrames;
   behavior?: ActionBehavior;
+  channel: ActionChannelDeclaration | null;
   hits: ActionHitDeclaration[];
   particles: ActionParticleDeclaration[];
   applications: ActionApplicationDeclaration[];
@@ -112,7 +114,7 @@ function resolveVariantKeyOnAction(action: CharacterActionEntry, variant?: strin
 
 export function mergeActionVariantSpec(action: CharacterActionEntry | undefined, variant?: string): MergedActionSpec {
   if (!action) {
-    return { durationMs: null, cancelAfterMs: null, hits: [], particles: [], applications: [], summonCadence: null, summonCadences: [], spawnsBuffs: [] };
+    return { durationMs: null, cancelAfterMs: null, channel: null, hits: [], particles: [], applications: [], summonCadence: null, summonCadences: [], spawnsBuffs: [] };
   }
   const effectiveVariantKey = resolveVariantKeyOnAction(action, variant);
   const override: ActionVariantOverride | undefined = effectiveVariantKey ? action.variants?.[effectiveVariantKey] : undefined;
@@ -142,6 +144,7 @@ export function mergeActionVariantSpec(action: CharacterActionEntry | undefined,
     cancelAfterMs: override?.cancelAfterMs !== undefined ? override.cancelAfterMs : action.cancelAfterMs,
     frames,
     behavior,
+    channel: override?.channel !== undefined ? (override.channel ?? null) : (action.channel ?? null),
     hits: override?.hits ?? action.hits,
     particles: override?.particles ?? action.particles ?? [],
     applications: override?.applications ?? action.applications ?? [],
@@ -149,6 +152,20 @@ export function mergeActionVariantSpec(action: CharacterActionEntry | undefined,
     summonCadences,
     spawnsBuffs: override?.spawnsBuffs ?? action.spawnsBuffs ?? [],
   };
+}
+
+export function isActionActivationUnlocked(
+  activation: { ascension?: number; constellation?: number } | undefined,
+  query: Pick<ActionDefQuery, 'ascension' | 'constellation'>,
+): boolean {
+  if (!activation) return true;
+  if (activation.ascension !== undefined && query.ascension !== undefined && query.ascension < activation.ascension) {
+    return false;
+  }
+  if (activation.constellation !== undefined && query.constellation !== undefined && query.constellation < activation.constellation) {
+    return false;
+  }
+  return true;
 }
 
 function checkActionActivation(
@@ -315,6 +332,11 @@ function matchActionDefCandidates(
       entry.kind === 'charged' || entry.variant === 'charged' || CHARGED_ID_PATTERN.test(entry.id),
     );
     if (chargedMatches.length === 1) return { action: chargedMatches[0] };
+    // Bow characters often declare only `aim` without a separate `charged` entry.
+    const baseAimMatches = bySkill.filter(entry =>
+      entry.kind === 'aim' && (!entry.variant || entry.variant === 'aim'),
+    );
+    if (baseAimMatches.length === 1) return { action: baseAimMatches[0] };
   }
 
   if (query.kind === 'normal' && lowerVariant) {

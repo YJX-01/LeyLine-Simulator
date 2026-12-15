@@ -8,6 +8,10 @@ export const actionKinds = ['normal', 'charged', 'plunge', 'skill', 'burst', 'da
 export const actionKindSchema = z.enum(actionKinds);
 export type ActionKind = z.infer<typeof actionKindSchema>;
 
+export const actionLayers = ['L1', 'L2', 'L3', 'L4'] as const;
+export const actionLayerSchema = z.enum(actionLayers);
+export type ActionLayer = z.infer<typeof actionLayerSchema>;
+
 export const cancelActionKinds = ['normal', 'charged', 'plunge', 'skill', 'burst', 'dash', 'jump', 'walk', 'swap', 'aim'] as const;
 export const cancelActionKindSchema = z.enum(cancelActionKinds);
 export type CancelActionKind = z.infer<typeof cancelActionKindSchema>;
@@ -140,6 +144,35 @@ export const actionBuffSpawnSchema = z.object({
 }).strict();
 export type ActionBuffSpawn = z.infer<typeof actionBuffSpawnSchema>;
 
+export const actionChannelSchema = z.object({
+  defaultDurationMs: millisecondsSchema.positive().default(1000),
+  minDurationMs: millisecondsSchema.optional(),
+  maxDurationMs: millisecondsSchema.positive().optional(),
+  windupMs: millisecondsSchema.optional(),
+  recoveryMs: millisecondsSchema.optional(),
+  tickIntervalMs: millisecondsSchema.positive(),
+  firstTickOffsetMs: millisecondsSchema.optional(),
+  tickHitId: idSchema,
+  finishHitId: idSchema.optional(),
+}).strict().superRefine((channel, validation) => {
+  if (channel.minDurationMs !== undefined && channel.maxDurationMs !== undefined && channel.maxDurationMs < channel.minDurationMs) {
+    validation.addIssue({ code: 'custom', path: ['maxDurationMs'], message: '持续引导最大时长不得小于最小时长。' });
+  }
+});
+export type ActionChannelDeclaration = z.infer<typeof actionChannelSchema>;
+
+export const characterStanceSchema = z.object({
+  id: idSchema,
+  role: z.enum(['enhanced', 'alt']).default('enhanced'),
+  entersOnActionIds: z.array(idSchema).max(32).optional(),
+  exitsOnActionIds: z.array(idSchema).max(32).optional(),
+  activation: z.object({
+    ascension: z.number().int().min(0).max(6).optional(),
+    constellation: z.number().int().min(0).max(6).optional(),
+  }).strict().optional(),
+}).strict();
+export type CharacterStanceDeclaration = z.infer<typeof characterStanceSchema>;
+
 export const actionVariantOverrideSchema = z.object({
   durationMs: millisecondsSchema.nullable().optional(),
   cancelAfterMs: millisecondsSchema.nullable().optional(),
@@ -151,6 +184,7 @@ export const actionVariantOverrideSchema = z.object({
   summonCadence: actionSummonCadenceSchema.nullable().optional(),
   summonCadences: z.array(actionSummonCadenceSchema).max(20).optional(),
   spawnsBuffs: z.array(actionBuffSpawnSchema).max(32).optional(),
+  channel: actionChannelSchema.nullable().optional(),
 }).strict();
 export type ActionVariantOverride = z.infer<typeof actionVariantOverrideSchema>;
 
@@ -212,15 +246,22 @@ function validateActionTimingBlock(
 export const characterActionsDefinitionSchema = z.object({
   kind: z.literal('character-actions'), identity: definitionRefSchema, character: definitionRefSchema,
   sources: z.array(idSchema).max(1000).default([]),
+  stances: z.array(characterStanceSchema).max(16).optional(),
   actions: z.array(z.object({
     id: idSchema, skillId: idSchema.nullable(),
     kind: actionKindSchema.optional(),
+    layer: actionLayerSchema.optional(),
+    slotOrder: z.number().int().min(1).max(10).optional(),
+    stance: idSchema.optional(),
+    comboStep: z.number().int().min(1).max(10).optional(),
+    hiddenFromActionBar: z.boolean().optional(),
     variant: idSchema.optional(),
     summonModeVariant: z.object({ mode: idSchema, variant: idSchema }).strict().optional(),
     activation: z.object({ ascension: z.number().int().min(0).max(6).optional(), constellation: z.number().int().min(0).max(6).optional() }).strict().default({}),
     durationMs: millisecondsSchema.nullable(), cancelAfterMs: millisecondsSchema.nullable(),
     frames: actionFramesSchema.optional(),
     behavior: actionBehaviorSchema.optional(),
+    channel: actionChannelSchema.nullable().optional(),
     hits: z.array(actionHitSchema).max(1000),
     particles: z.array(actionParticleDeclarationSchema).max(100).optional(),
     applications: z.array(actionApplicationDeclarationSchema).max(200).optional(),
@@ -233,9 +274,38 @@ export const characterActionsDefinitionSchema = z.object({
   calculation: z.object({ bundle: calculationBundleSchema, stateMachine: definitionRefSchema }).strict(),
   gaps: z.array(z.object({ id: idSchema, area: z.enum(['timing', 'resource', 'transition', 'observation']), sources: z.array(idSchema).max(1000).default([]) }).strict()).max(1000).default([]),
 }).strict().superRefine((definition, validation) => {
-  if (new Set(definition.actions.map(action => action.id)).size !== definition.actions.length) validation.addIssue({ code: 'custom', path: ['actions'], message: '动作身份重复。' });
+  const actionIds = new Set(definition.actions.map(action => action.id));
+  if (actionIds.size !== definition.actions.length) validation.addIssue({ code: 'custom', path: ['actions'], message: '动作身份重复。' });
   if (new Set(definition.gaps.map(gap => gap.id)).size !== definition.gaps.length) validation.addIssue({ code: 'custom', path: ['gaps'], message: '动作缺口身份重复。' });
+  const stanceIds = new Set<string>();
+  for (const [stanceIndex, stance] of (definition.stances ?? []).entries()) {
+    if (stanceIds.has(stance.id)) {
+      validation.addIssue({ code: 'custom', path: ['stances', stanceIndex, 'id'], message: '角色姿态身份重复。' });
+    }
+    stanceIds.add(stance.id);
+    for (const [refIdx, refId] of (stance.entersOnActionIds ?? []).entries()) {
+      if (!actionIds.has(refId)) {
+        validation.addIssue({ code: 'custom', path: ['stances', stanceIndex, 'entersOnActionIds', refIdx], message: '姿态进入动作引用不存在。' });
+      }
+    }
+    for (const [refIdx, refId] of (stance.exitsOnActionIds ?? []).entries()) {
+      if (!actionIds.has(refId)) {
+        validation.addIssue({ code: 'custom', path: ['stances', stanceIndex, 'exitsOnActionIds', refIdx], message: '姿态退出动作引用不存在。' });
+      }
+    }
+  }
+  const seenSlots = new Set<string>();
   for (const [index, action] of definition.actions.entries()) {
+    if (action.stance !== undefined && !stanceIds.has(action.stance)) {
+      validation.addIssue({ code: 'custom', path: ['actions', index, 'stance'], message: '动作引用的角色姿态未在 stances 中声明。' });
+    }
+    if (action.slotOrder !== undefined) {
+      const slotKey = `${action.stance ?? ''}|${action.layer ?? ''}|${action.kind ?? ''}|${action.slotOrder}`;
+      if (seenSlots.has(slotKey)) {
+        validation.addIssue({ code: 'custom', path: ['actions', index, 'slotOrder'], message: '同一姿态和键位下的动作槽位序号重复。' });
+      }
+      seenSlots.add(slotKey);
+    }
     if (action.summonModeVariant && !Object.hasOwn(action.variants ?? {}, action.summonModeVariant.variant)) {
       validation.addIssue({ code: 'custom', path: ['actions', index, 'summonModeVariant', 'variant'], message: '召唤形态引用的动作变体不存在。' });
     }

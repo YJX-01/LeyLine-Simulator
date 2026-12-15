@@ -97,7 +97,23 @@ export function compileCharacterActions(input: unknown, characterInput: unknown,
         if (!exists) report('stale-reference', `/actions/${index}/summonCadences/${cadenceIndex}/hitId`, '动作召唤节拍引用的命中已失效。');
       }
     }
+    if (action.channel) {
+      if (!character.talents.some(talent => talent.hits.some(hit => hit.id === action.channel!.tickHitId))) {
+        report('stale-reference', `/actions/${index}/channel/tickHitId`, '持续引导动作引用的循环命中已失效。');
+      }
+      if (action.channel.finishHitId && !character.talents.some(talent => talent.hits.some(hit => hit.id === action.channel!.finishHitId))) {
+        report('stale-reference', `/actions/${index}/channel/finishHitId`, '持续引导动作引用的收尾命中已失效。');
+      }
+    }
     for (const [variantKey, variant] of Object.entries(action.variants ?? {})) {
+      if (variant.channel) {
+        if (!character.talents.some(talent => talent.hits.some(hit => hit.id === variant.channel!.tickHitId))) {
+          report('stale-reference', `/actions/${index}/variants/${variantKey}/channel/tickHitId`, '动作变体持续引导引用的循环命中已失效。');
+        }
+        if (variant.channel.finishHitId && !character.talents.some(talent => talent.hits.some(hit => hit.id === variant.channel!.finishHitId))) {
+          report('stale-reference', `/actions/${index}/variants/${variantKey}/channel/finishHitId`, '动作变体持续引导引用的收尾命中已失效。');
+        }
+      }
       for (const [hitIndex, reference] of (variant.hits ?? []).entries()) {
         const exists = character.talents.some(talent => talent.hits.some(hit => hit.id === reference.hitId));
         if (!exists) report('stale-reference', `/actions/${index}/variants/${variantKey}/hits/${hitIndex}`, '动作变体引用的命中已失效。');

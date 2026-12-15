@@ -27,6 +27,7 @@ export type TimelineShortcutActionId =
   | 'quickSlot4'
   | 'quickSlot5'
   | 'quickSlot6'
+  | 'actionEntry'
   | 'actionNormal'
   | 'actionCharged'
   | 'actionSkill'
@@ -100,6 +101,7 @@ export const TIMELINE_SHORTCUT_DEFS: readonly TimelineShortcutDef[] = [
   { id: 'quickSlot5', group: 'squad', label: '常用伤害 / 增益 5', defaultKey: '9', scope: 'quick-slot' },
   { id: 'quickSlot6', group: 'squad', label: '常用伤害 / 增益 6', defaultKey: '0', scope: 'quick-slot' },
 
+  { id: 'actionEntry', group: 'actions', label: '特殊出场', defaultKey: 'Shift+C', scope: 'action' },
   { id: 'actionNormal', group: 'actions', label: '普攻（自动递进连段）', defaultKey: 'A', scope: 'action' },
   { id: 'actionCharged', group: 'actions', label: '重击', defaultKey: 'Z', scope: 'action' },
   { id: 'actionSkill', group: 'actions', label: '元素战技', defaultKey: 'E', scope: 'action' },
@@ -107,8 +109,8 @@ export const TIMELINE_SHORTCUT_DEFS: readonly TimelineShortcutDef[] = [
   { id: 'actionSwitch', group: 'actions', label: '显式切人', defaultKey: 'C', scope: 'action' },
   { id: 'actionDash', group: 'actions', label: '闪避取消', defaultKey: 'D', scope: 'action' },
   { id: 'actionJump', group: 'actions', label: '跳跃取消', defaultKey: 'J', scope: 'action' },
-  { id: 'actionSpecialSkill', group: 'actions', label: '特殊战技', defaultKey: 'Shift+E', scope: 'action' },
-  { id: 'actionSpecialBurst', group: 'actions', label: '特殊爆发', defaultKey: 'Shift+Q', scope: 'action' },
+  { id: 'actionSpecialSkill', group: 'actions', label: '特E', defaultKey: 'Shift+E', scope: 'action' },
+  { id: 'actionSpecialBurst', group: 'actions', label: '特Q', defaultKey: 'Shift+Q', scope: 'action' },
   { id: 'actionPlunge', group: 'actions', label: '下落攻击', defaultKey: 'P', scope: 'action' },
 
   { id: 'undo', group: 'editing', label: '撤销', defaultKey: 'Ctrl+Z', scope: 'global' },

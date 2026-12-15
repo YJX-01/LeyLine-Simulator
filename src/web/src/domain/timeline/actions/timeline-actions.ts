@@ -13,11 +13,13 @@ import {
 } from '@leyline/schema';
 import { addFieldChange, addSkillAction } from '../../workbench/real-project';
 import { nextRecordId } from '../../workbench/workbench-project';
+import { countNormalComboSteps, formatActionDefinitionBadge, type CharacterActionDef } from './action-palette';
 import { clampTimeMs } from './timeline-scale';
 
 export const DEFAULT_SWAP_INTERVAL_MS = 200;
 
 export type QuickActionKind =
+  | 'entry'
   | 'normal'
   | 'charged'
   | 'plunge'
@@ -47,13 +49,6 @@ export interface QuickActionResult {
   nextComboStep: number;
   label: string;
   notice?: string;
-}
-
-export function countNormalComboSteps(actor: Project['candidate']['actors'][number] | undefined): number {
-  const normal = actor?.build?.character.talents.find(talent => talent.category === 'normal');
-  if (!normal) return 4;
-  const count = normal.hits.filter(hit => hit.category === 'normal').length;
-  return Math.max(1, Math.min(6, count || 4));
 }
 
 export type FieldPresenceReader = ReturnType<typeof createFieldPresenceReader>;
@@ -172,6 +167,7 @@ export function estimateActionTiming(
     nextKind,
     actionDef: matchedAction,
     durationOverrideMs: override,
+    holdDurationMs: record.holdDurationMs,
   });
 
   return {
@@ -207,21 +203,12 @@ function addUtilityAction(
   return id;
 }
 
-export function formatActionVariantBadge(variant?: string): string {
-  if (!variant) return '';
-  if (/^[an]\d+$/i.test(variant)) return `A${variant.slice(1)}`;
-  const map: Record<string, string> = {
-    charged: '重击',
-    plunge: '下落',
-    tap: 'E',
-    hold: '特殊E',
-    'special-skill': '特殊E',
-    burst: 'Q',
-    'special-burst': '特殊Q',
-    dash: '闪避',
-    jump: '跳跃',
-  };
-  return map[variant] ?? '';
+export function formatActionVariantBadge(
+  variant?: string,
+  actionDef?: CharacterActionDef,
+  holdDurationMs?: number,
+): string {
+  return formatActionDefinitionBadge(actionDef, variant, holdDurationMs);
 }
 
 export interface AddQuickActionParams {
@@ -229,6 +216,10 @@ export interface AddQuickActionParams {
   kind: QuickActionKind;
   timeMs: number;
   comboStep: number;
+  normalMaxSteps?: number;
+  actionId?: string;
+  actionVariant?: string;
+  holdDurationMs?: number;
   smartSwitch?: boolean;
   swapIntervalMs?: number;
   timing?: ProjectTimingSettings;
@@ -238,6 +229,7 @@ export interface AddQuickActionParams {
 
 function quickActionToActionKind(kind: QuickActionKind): ActionKind {
   if (kind === 'switch') return 'swap';
+  if (kind === 'entry') return 'other';
   if (kind === 'skill-hold' || kind === 'special-skill') return 'skill';
   if (kind === 'special-burst') return 'burst';
   return kind;
@@ -315,7 +307,7 @@ export function addQuickAction(project: Project, params: AddQuickActionParams): 
   const swapInterval = Math.max(0, Math.round(params.swapIntervalMs ?? projectSwapDelay));
 
   const incomingKind = quickActionToActionKind(params.kind);
-  const needsOnField = ['normal', 'charged', 'plunge', 'skill', 'skill-hold', 'special-skill', 'burst', 'special-burst', 'dash', 'jump'].includes(params.kind);
+  const needsOnField = ['entry', 'normal', 'charged', 'plunge', 'skill', 'skill-hold', 'special-skill', 'burst', 'special-burst', 'dash', 'jump'].includes(params.kind);
   const autoSwap = params.smartSwitch !== false;
   const currentOnField = autoSwap && needsOnField ? inferOnFieldActorAt(project, safeTime) : undefined;
   const willSmartSwitch = Boolean(autoSwap && needsOnField && currentOnField && currentOnField !== actor.id);
@@ -364,10 +356,24 @@ export function addQuickAction(project: Project, params: AddQuickActionParams): 
     actionTimeMs = clampTimeMs(preceding.cancelReadyMs + transitionDelayMs);
   }
 
+  const actionState = project.actionStates?.find(state => state.actorId === actor.id);
+
   if (params.kind === 'dash' || params.kind === 'jump') {
     const recordId = addUtilityAction(project, actor.id, params.kind, actionTimeMs);
     const created = project.timeline.find(item => item.id === recordId)!;
     created.actionKind = params.kind;
+    const utilityResolution = resolveCharacterActionDef(actionState?.actions.actions, {
+      actionId: params.actionId,
+      kind: params.kind,
+      variant: params.actionVariant ?? params.kind,
+      ascension: actor.build?.ascension,
+      constellation: actor.build?.constellation,
+    });
+    if (utilityResolution.action) {
+      created.actionId = utilityResolution.action.id;
+      if (utilityResolution.action.skillId) created.skillId = utilityResolution.action.skillId;
+      created.actionVariant = utilityResolution.variantKey ?? utilityResolution.action.variant ?? params.kind;
+    }
     const queried = querySchedulerCancelReadyMs(project, recordId, effectiveTiming);
     const fallbackTiming = estimateActionTiming(project, created);
     return {
@@ -379,49 +385,51 @@ export function addQuickAction(project: Project, params: AddQuickActionParams): 
     };
   }
 
+  const explicitDef = params.actionId
+    ? actionState?.actions.actions.find(entry => entry.id === params.actionId)
+    : undefined;
   const category = params.kind === 'burst' || params.kind === 'special-burst'
     ? 'burst'
     : params.kind === 'skill' || params.kind === 'skill-hold' || params.kind === 'special-skill'
       ? 'skill'
       : 'normal';
-  const talent = actor.build?.character.talents.find(item => item.category === category);
+  const talent = (explicitDef?.skillId
+    ? actor.build?.character.talents.find(item => item.id === explicitDef.skillId)
+    : undefined)
+    ?? actor.build?.character.talents.find(item => item.category === category)
+    ?? actor.build?.character.talents[0];
   if (!talent) {
     throw new Error('当前队员缺少对应技能定义，请先补全角色资料。');
   }
 
   const recordId = addSkillAction(project, actor.id, talent.id, actionTimeMs);
   const created = project.timeline.find(item => item.id === recordId)!;
-  created.actionKind = incomingKind;
+  created.actionKind = explicitDef?.kind ?? incomingKind;
 
-  const maxSteps = countNormalComboSteps(actor);
+  const maxSteps = Math.max(1, params.normalMaxSteps ?? countNormalComboSteps(actor));
   let nextComboStep = 1;
   let notice: string | undefined;
-  let requestedVariant: string | undefined;
+  let requestedVariant: string | undefined = params.actionVariant;
 
   if (params.kind === 'normal') {
     const step = Math.max(1, Math.min(maxSteps, Math.round(params.comboStep) || 1));
-    requestedVariant = `a${step}`;
+    requestedVariant ??= `a${step}`;
     nextComboStep = step >= maxSteps ? 1 : step + 1;
-  } else if (params.kind === 'charged') {
-    requestedVariant = 'charged';
-  } else if (params.kind === 'plunge') {
-    requestedVariant = 'plunge';
-  } else if (params.kind === 'skill') {
-    requestedVariant = 'tap';
-  } else if (params.kind === 'skill-hold') {
-    requestedVariant = 'hold';
-  } else if (params.kind === 'special-skill') {
-    requestedVariant = 'special-skill';
-  } else if (params.kind === 'burst') {
-    requestedVariant = 'burst';
-  } else if (params.kind === 'special-burst') {
-    requestedVariant = 'special-burst';
+  } else if (!requestedVariant) {
+    if (params.kind === 'charged') requestedVariant = 'charged';
+    else if (params.kind === 'plunge') requestedVariant = 'plunge';
+    else if (params.kind === 'skill') requestedVariant = 'tap';
+    else if (params.kind === 'skill-hold') requestedVariant = 'hold';
+    else if (params.kind === 'special-skill') requestedVariant = 'special-skill';
+    else if (params.kind === 'burst') requestedVariant = 'burst';
+    else if (params.kind === 'special-burst') requestedVariant = 'special-burst';
+    else if (params.kind === 'entry') requestedVariant = 'entry';
   }
 
-  const actionState = project.actionStates?.find(state => state.actorId === actor.id);
   const actionResolution = resolveCharacterActionDef(actionState?.actions.actions, {
+    actionId: params.actionId,
     skillId: talent.id,
-    kind: incomingKind,
+    kind: explicitDef?.kind ?? incomingKind,
     variant: requestedVariant,
     ascension: actor.build?.ascension,
     constellation: actor.build?.constellation,
@@ -429,12 +437,17 @@ export function addQuickAction(project: Project, params: AddQuickActionParams): 
 
   if (actionResolution.action) {
     created.actionId = actionResolution.action.id;
+    created.actionKind = actionResolution.action.kind ?? created.actionKind;
+    if (actionResolution.action.skillId) created.skillId = actionResolution.action.skillId;
     created.actionVariant = actionResolution.variantKey ?? actionResolution.action.variant ?? requestedVariant;
   } else {
     created.actionVariant = requestedVariant;
     if ((actionResolution.locked || actionResolution.ambiguous) && actionResolution.gapReason) {
       notice = actionResolution.gapReason;
     }
+  }
+  if (params.holdDurationMs !== undefined) {
+    created.holdDurationMs = clampTimeMs(params.holdDurationMs);
   }
 
   const queried = querySchedulerCancelReadyMs(project, recordId, effectiveTiming);

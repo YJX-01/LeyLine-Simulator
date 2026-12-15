@@ -19,7 +19,7 @@ const emit = defineEmits<{
   'add-marker': [];
   'toggle-permanent-buffs': [];
   'fit-scale': [];
-  'open-shortcuts': [];
+  'open-settings': [];
 }>();
 
 const preferences = useLibraryPreferencesStore();
@@ -112,15 +112,15 @@ function layerTooltip(def: (typeof layerDefs)[number]): string {
 
         <button
           type="button"
-          class="ui-action soft shortcut-trigger-btn"
-          data-size="md"
-          data-accent="hydro"
-          aria-label="快捷键调试与设置"
-          :title="`快捷键调试与设置${shortcutsKey ? ` (${shortcutsKey})` : ''}`"
-          @click="emit('open-shortcuts')"
+          class="axis-tool-btn compact-tool-btn settings-gear-btn"
+          aria-label="时间轴设置"
+          :title="`时间轴设置（操作延迟与快捷键${shortcutsKey ? `，快捷键 ${shortcutsKey}` : ''}）`"
+          @click="emit('open-settings')"
         >
-          <span>快捷键</span>
-          <kbd v-if="shortcutsKey" class="axis-kbd" data-ui-badge="normal">{{ shortcutsKey }}</kbd>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="3.2" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+          </svg>
         </button>
       </div>
     </div>
@@ -202,9 +202,9 @@ function layerTooltip(def: (typeof layerDefs)[number]): string {
   gap: 3px;
 }
 
-.shortcut-trigger-btn {
-  padding: 0 6px;
-  gap: 4px;
+.settings-gear-btn {
+  width: var(--control-height-md);
+  padding: 0;
 }
 
 @media (max-width: 700px) {

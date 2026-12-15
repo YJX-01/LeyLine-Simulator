@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { createPinia, disposePinia, setActivePinia } from 'pinia';
-import { evaluateTimeline } from '@leyline/engine';
+import { evaluateTimeline, spawnActionChildren } from '@leyline/engine';
 import { DEFAULT_PROJECT_TIMING, equipmentHits, projectSchema, subjectFacts } from '@leyline/schema';
 import { packDocument } from '../../../../src/web/src/domain/shared/content-document';
 import { defaultEnemy } from '../../../../src/web/src/domain/workbench/axis-input';
@@ -9,7 +9,7 @@ import {
   addActorFromBuild, addAttributeCapture, addFieldChange, addParticlePickup, addSelectedHit, addSkillAction, addSkillHit,
 } from '../../../../src/web/src/domain/workbench/real-project';
 import {
-  assertTimelineLayersUnlocked, copyTimelineRecords, createProjectFromTeam, expandProjectActions, pasteTimelineRecords, runBatchShiftSelection,
+  assertTimelineLayersUnlocked, copyTimelineRecords, createProjectFromTeam, pasteTimelineRecords, runBatchShiftSelection,
 } from '../../../../src/web/src/domain/timeline';
 import { projectTimelineView } from '../../../../src/web/src/domain/timeline';
 import { editableRecordDefinitions, editTimelineRecord, type TimelineRecordEdit } from '../../../../src/web/src/domain/timeline';
@@ -56,7 +56,7 @@ it('saves new-axis defaults, snapshots the current creation template, and preser
   expect(axis.timing?.delaysMs).not.toBe(template.delaysMs);
   expect(createProjectFromTeam('队伍', legacy).timing?.autoExpand).toBe(true);
 
-  expandProjectActions(axis, { timing: { ...template, autoExpand: true } });
+  axis.timing = { ...template, autoExpand: true };
   const reopened = importProject(JSON.stringify(packDocument('axis', axis)));
   expect(reopened.timing).toEqual({ ...template, autoExpand: true });
   expect(reopened.enemy).toEqual(axis.enemy);
@@ -168,11 +168,11 @@ it('repairs pasted pickup dependency order before schema validation at the timel
 it('projects only saved records at saved positions without implicit evaluation-time re-expansion', async () => {
   const project = createEmptyProject(undefined, newAxisTiming());
   const owner = addActorFromBuild(project, kaeya);
-  addSkillAction(project, owner, 'kaeya.skill', 0);
+  const skillId = addSkillAction(project, owner, 'kaeya.skill', 0);
   const result = evaluateTimeline(project);
   expect(result.plan?.timeline.some(row => row.derivedFrom)).toBe(false);
   expect(projectTimelineView(project, result).byActor.get(owner)?.damages).toEqual([]);
-  expandProjectActions(project);
+  spawnActionChildren(project, [skillId], { timing: project.timing });
   const hit = project.timeline.find(row => row.damage)!;
   hit.timeMs += 250;
   project.objective.damageIds = [];

@@ -52,7 +52,7 @@ const projectFields = z.object({
     id: idSchema, timeMs: millisecondsSchema, order: z.number().int().nonnegative(), actor: idSchema,
     kind: z.enum(['action', 'damage', 'capture', 'state-change']), definition: idSchema.optional(), skillId: idSchema.optional(), damage: damageRequestSchema.optional(),
     actionVariant: idSchema.optional(), actionKind: actionKindSchema.optional(),
-    durationOverrideMs: millisecondsSchema.optional(), timingSource: timingSourceSchema.optional(),
+    durationOverrideMs: millisecondsSchema.optional(), holdDurationMs: millisecondsSchema.optional(), timingSource: timingSourceSchema.optional(),
     provenance: recordProvenanceSchema.optional(), derivedFrom: derivedFromSchema.optional(),
     timeOverrideMs: millisecondsSchema.optional(),
     reactionEvent: projectReactionSchema.optional(), sceneHit: sceneHitRequestSchema.optional(), actionId: idSchema.optional(), captureFacts: hitFactsSchema.optional(),

@@ -9,7 +9,7 @@ import { estimateActionTiming } from '../actions/timeline-actions';
 import { clampTimeMs, TIMELINE_MAX_MS } from '../actions/timeline-scale';
 import { nextTimelineBuffId } from '../editing/buff-edit';
 import {
-  applyExpandedTimeline,
+  applyTimelineSnapshot,
   collectDerivedDescendantRecordIds,
   enforceDependentOrder,
 } from './grouping';
@@ -295,7 +295,7 @@ export function runBatchCloneSelection(
       message: formatLockedLayerMessage(impact.blockedLayers, true),
     };
   }
-  ctx.command(draft => applyExpandedTimeline(draft, snapshot), { skipSpawn: true, skipBuffSpawn: true });
+  ctx.command(draft => applyTimelineSnapshot(draft, snapshot), { skipSpawn: true, skipBuffSpawn: true });
   ctx.setSelection(clonedIds);
   ctx.setSelectedId(clonedIds[0]);
   return {
@@ -338,7 +338,7 @@ export function runPasteClipboard(
       message: formatLockedLayerMessage(impact.blockedLayers, true),
     };
   }
-  ctx.command(draft => applyExpandedTimeline(draft, snapshot), { skipSpawn: true, skipBuffSpawn: true });
+  ctx.command(draft => applyTimelineSnapshot(draft, snapshot), { skipSpawn: true, skipBuffSpawn: true });
   ctx.setSelectedId(pastedIds[0]);
   return {
     status: 'applied',

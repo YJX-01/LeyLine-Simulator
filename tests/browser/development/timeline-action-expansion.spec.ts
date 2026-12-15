@@ -78,17 +78,19 @@ test('Timeline one-shot action spawn, cleaned timing dialog, derived hit context
   await expect(timeInput).toHaveValue('360');
   await expect(inspector.getByRole('button', { name: '恢复自动时刻', exact: true })).toBeVisible();
 
-  // Clicking 「展开动作」 is idempotent and preserves the manually edited spacing
-  await editor.getByRole('button', { name: '展开动作', exact: true }).click();
+  // Manual 「展开动作」 button is removed; derived hit remains preserved without manual re-expansion
+  await expect(editor.getByRole('button', { name: '展开动作', exact: true })).toHaveCount(0);
   await expect(dmgDots).toHaveCount(1);
   await expect(timeInput).toHaveValue('360');
 
-  // 3. Open 「节奏」 timing dialog -> verify only mode, delays, and inputBufferExemptions exist (no hitlag/autoExpand)
-  await editor.getByRole('button', { name: /节奏/ }).click();
-  const timingDialog = page.getByRole('dialog', { name: '节奏与延迟设置', exact: true });
+  // 3. Open settings gear dialog -> verify 「操作延迟」 & 「快捷键」 sections and delay controls
+  await editor.getByRole('button', { name: '时间轴设置', exact: true }).click();
+  const timingDialog = page.getByRole('dialog', { name: '时间轴设置', exact: true });
   await expect(timingDialog).toBeVisible();
+  await expect(timingDialog.getByRole('button', { name: '操作延迟', exact: true })).toBeVisible();
+  await expect(timingDialog.getByRole('button', { name: '快捷键', exact: true })).toBeVisible();
   await expect(timingDialog.getByRole('button', { name: '理论帧', exact: true })).toBeVisible();
-  await expect(timingDialog.getByRole('button', { name: '实战节奏', exact: true })).toBeVisible();
+  await expect(timingDialog.getByRole('button', { name: '实战延迟', exact: true })).toBeVisible();
   await expect(timingDialog.getByLabel('启用普攻连段缓冲豁免', { exact: true })).toBeChecked();
   await expect(timingDialog.getByLabel('启用近战卡肉延展', { exact: false })).toHaveCount(0);
   await expect(timingDialog.getByLabel('求值时自动展开动作派生伤害', { exact: false })).toHaveCount(0);
@@ -192,9 +194,10 @@ test('Timeline one-shot action spawn, cleaned timing dialog, derived hit context
   await expect(editor.locator('.desk-record.clip-action')).toHaveCount(0);
   await expect(dmgDots).toHaveCount(1);
 
-  // 10. Switch to Bennett and insert Hold Skill (特殊E) -> spawns variant-safe hold hits (not tap) and stays schema-valid
+  // 10. Switch to Bennett and insert Hold Skill (长E via 战技 popover) -> spawns variant-safe hold hits (not tap) and stays schema-valid
   await editor.getByRole('button', { name: '2 班尼特', exact: true }).click();
-  await editor.getByRole('button', { name: /特殊战技/ }).click();
+  await editor.getByRole('button', { name: /战技\s*E/ }).click();
+  await editor.getByRole('menuitem', { name: /长E/ }).click();
   const bennettCheck = await page.evaluate(async () => {
     // @ts-expect-error Vite browser source URL.
     const { useAxisWorkspaceStore } = await import('/src/stores/axis-workspace.ts');

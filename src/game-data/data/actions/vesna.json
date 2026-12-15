@@ -19,7 +19,8 @@
             null
           ]
         }
-      ]
+      ],
+      "kind": "skill"
     },
     {
       "id": "vesna.special.1",
@@ -33,7 +34,10 @@
             null
           ]
         }
-      ]
+      ],
+      "kind": "skill",
+      "layer": "L3",
+      "slotOrder": 1
     },
     {
       "id": "vesna.special.2",
@@ -59,7 +63,10 @@
             null
           ]
         }
-      ]
+      ],
+      "kind": "skill",
+      "layer": "L3",
+      "slotOrder": 2
     },
     {
       "id": "vesna.special.3",
@@ -97,7 +104,10 @@
             null
           ]
         }
-      ]
+      ],
+      "kind": "skill",
+      "layer": "L3",
+      "slotOrder": 3
     },
     {
       "id": "vesna.burst",
@@ -117,7 +127,8 @@
             null
           ]
         }
-      ]
+      ],
+      "kind": "burst"
     },
     {
       "id": "vesna.special.c6",
@@ -146,7 +157,8 @@
             null
           ]
         }
-      ]
+      ],
+      "kind": "skill"
     },
     {
       "id": "vesna.normal.1",
@@ -166,7 +178,8 @@
             null
           ]
         }
-      ]
+      ],
+      "kind": "normal"
     },
     {
       "id": "vesna.normal.2",
@@ -186,7 +199,8 @@
             null
           ]
         }
-      ]
+      ],
+      "kind": "normal"
     },
     {
       "id": "vesna.normal.3",
@@ -208,7 +222,8 @@
             null
           ]
         }
-      ]
+      ],
+      "kind": "normal"
     },
     {
       "id": "vesna.normal.4",
@@ -228,7 +243,8 @@
             null
           ]
         }
-      ]
+      ],
+      "kind": "normal"
     },
     {
       "id": "vesna.normal.5",
@@ -248,7 +264,8 @@
             null
           ]
         }
-      ]
+      ],
+      "kind": "normal"
     },
     {
       "id": "vesna.normal.6",
@@ -268,7 +285,8 @@
             null
           ]
         }
-      ]
+      ],
+      "kind": "normal"
     },
     {
       "id": "vesna.charged",
@@ -288,7 +306,8 @@
             null
           ]
         }
-      ]
+      ],
+      "kind": "charged"
     },
     {
       "id": "vesna.pinion-emitted",
@@ -302,14 +321,16 @@
             null
           ]
         }
-      ]
+      ],
+      "kind": "other"
     },
     {
       "id": "vesna.leave-field",
       "skillId": null,
       "durationMs": null,
       "cancelAfterMs": null,
-      "hits": []
+      "hits": [],
+      "kind": "other"
     },
     {
       "id": "vesna.plunge",

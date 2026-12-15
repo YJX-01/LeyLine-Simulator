@@ -197,6 +197,14 @@ export async function auditCharacterActions(options = {}) {
       }
     }
 
+    if (parsed.success) {
+      for (const action of parsed.data.actions) {
+        if (!action.kind) {
+          charErrors.push(`动作 ${action.id} 缺少必填的 kind 分类字段`);
+        }
+      }
+    }
+
     if (raw.character?.id !== id) {
       charErrors.push(`文件名 ${id}.json 与 character.id (${raw.character?.id}) 不一致`);
     }

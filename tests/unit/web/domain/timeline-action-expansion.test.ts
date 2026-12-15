@@ -26,7 +26,6 @@ import {
   pasteTimelineRecords,
   runBatchCloneSelection,
   runBatchDeleteSelection,
-  runExpandProjectActions,
   runMoveRecord,
   runPasteClipboard,
   runQuickAddAction,
@@ -339,7 +338,7 @@ describe('Timeline workbench one-shot spawn, NLE parent-child groups & ungroup',
     expect(commandCalls).toBe(1);
   }, 15000);
 
-  it('spawns action children once on creation via runQuickAddAction / store.command / runExpandProjectActions and respects damage layer locks', () => {
+  it('spawns action children once on creation via runQuickAddAction / store.command and respects damage layer locks', () => {
     const project = createEmptyProject(undefined, {
       mode: 'optimal',
       delaysMs: { ...OPTIMAL_ACTION_DELAYS_MS },
@@ -381,32 +380,20 @@ describe('Timeline workbench one-shot spawn, NLE parent-child groups & ungroup',
     const e1Children = store.project.timeline.filter(r => r.derivedFrom?.actionRecordId === e1Id);
     expect(e1Children.length).toBeGreaterThan(0);
 
-    // 2. Manual expand button (runExpandProjectActions) skips already-spawned actions and only spawns unspawned ones
+    // 2. Direct store.command adding an action spawns its children once automatically; installProject never re-expands
     const editedHit = e1Children.find(r => r.kind === 'damage')!;
     store.command(draft => {
       draft.timeline.find(r => r.id === editedHit.id)!.damage!.crit = 'critical';
     }, { skipSpawn: true, skipBuffSpawn: true });
 
-    let e2Id = '';
-    store.command(draft => {
-      e2Id = addSkillAction(draft, kid, 'kaeya.skill', 2000);
-    }, { skipSpawn: true, skipBuffSpawn: true });
-    expect(store.project.timeline.filter(r => r.derivedFrom?.actionRecordId === e2Id)).toHaveLength(0);
-
-    const expRes = runExpandProjectActions(makeCtx());
-    expect(expRes.status).toBe('applied');
-    expect(store.project.timeline.filter(r => r.derivedFrom?.actionRecordId === e2Id).length).toBeGreaterThan(0);
-    // Existing action e1's edited child hit was NOT overwritten or duplicated
-    expect(store.project.timeline.filter(r => r.derivedFrom?.actionRecordId === e1Id)).toHaveLength(e1Children.length);
-    expect(store.project.timeline.find(r => r.id === editedHit.id)!.damage!.crit).toBe('critical');
-
-    // 3. Direct store.command adding an action spawns its children once automatically; installProject never re-expands
     let e3Id = '';
     store.command(draft => {
       e3Id = addSkillAction(draft, kid, 'kaeya.skill', 3000);
     });
     const e3Children = store.project.timeline.filter(r => r.derivedFrom?.actionRecordId === e3Id);
     expect(e3Children.length).toBeGreaterThan(0);
+    expect(store.project.timeline.filter(r => r.derivedFrom?.actionRecordId === e1Id)).toHaveLength(e1Children.length);
+    expect(store.project.timeline.find(r => r.id === editedHit.id)!.damage!.crit).toBe('critical');
 
     // Deleting e3's child hit and reloading via replaceProject does NOT re-expand or resurrect it
     store.command(draft => {

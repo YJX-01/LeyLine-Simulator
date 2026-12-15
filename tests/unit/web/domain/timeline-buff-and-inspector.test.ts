@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, disposePinia, setActivePinia } from 'pinia';
-import { calculationEffectInstanceId, evaluateTimeline, grantedBuildEffects, spawnBuffsForRecords } from '@leyline/engine';
+import { calculationEffectInstanceId, evaluateTimeline, grantedBuildEffects, spawnActionChildren, spawnBuffsForRecords } from '@leyline/engine';
 import { projectSchema, subjectFacts, type Build, type EvaluationResult, type Project } from '@leyline/schema';
 import { getArtifactSet, getReactionCalculationBundle } from '@leyline/game-data';
 import { pendingAxisResult } from '../../../../src/web/src/domain/workbench/axis-task';
@@ -28,7 +28,6 @@ import {
   deleteTimelineRecords,
   editProjectBuff,
   editTimelineRecord,
-  expandProjectActions,
   moveTimelineRecord,
   newAxisTiming,
   pasteTimelineRecords,
@@ -436,8 +435,8 @@ describe('Unified project.buffs CRUD, zero-write isolation, projection, and insp
     expect(kaeyaRecord.facts).toBeUndefined();
     expect(evaluateTimeline(project).status).not.toBe('invalid');
 
-    addSkillAction(project, bennettId, 'bennett.skill', 1000);
-    expandProjectActions(project);
+    const bennettSkillId = addSkillAction(project, bennettId, 'bennett.skill', 1000);
+    spawnActionChildren(project, [bennettSkillId], { timing: project.timing });
     expect(projectSchema.safeParse(project).success).toBe(true);
     expect(evaluateTimeline(project).status).not.toBe('invalid');
   });

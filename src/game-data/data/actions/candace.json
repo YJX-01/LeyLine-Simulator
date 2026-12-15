@@ -705,7 +705,8 @@
           "icdTag": null,
           "noICD": true
         }
-      ]
+      ],
+      "layer": "L4"
     },
     {
       "id": "candace.burst.c6",

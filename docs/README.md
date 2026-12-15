@@ -9,6 +9,7 @@
 | [内容](content.md) | 共同模型、格式、单位与精度 |
 | [文件与状态](files-and-state.md) | 草稿、保存、导入、共享引用与快照 |
 | [计算](calculation.md) | 公式、规则、状态、捕获、输入、反应与比较 |
+| [角色动作集](action-sets.md) | 动作分层、拆分边界、通用命名、快捷栏交互与校验 |
 | [界面](interface.md) | 视觉层级、控件、交互与复查 |
 | [证据与验证](evidence-and-validation.md) | 来源、独立期望、真实资料、测试与测量 |
 | [开发与交付](development-and-delivery.md) | 工具流程、构建、分发与产物管理 |

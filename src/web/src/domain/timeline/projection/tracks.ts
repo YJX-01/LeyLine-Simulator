@@ -386,12 +386,15 @@ export function projectTimelineView(
       const resolvedWindup = hasOverride
         ? record.durationOverrideMs!
         : (scheduled?.windupMs ?? timing.windupMs);
+      const matchedActionDef = record.actionId
+        ? project.actionStates?.find(state => state.actorId === record.actor)?.actions.actions.find(item => item.id === record.actionId)
+        : undefined;
       lane.actions.push({
         id: record.id,
         actorId: record.actor,
         label: stripSeparatorDot(formatRecordLabel(project, record, fallbackIndex)),
         shortLabel: ACTION_SHORT_LABELS[timing.kind] ?? '动作',
-        variantBadge: formatActionVariantBadge(record.actionVariant),
+        variantBadge: formatActionVariantBadge(record.actionVariant, matchedActionDef, record.holdDurationMs),
         timeMs: record.timeMs,
         windupMs: resolvedWindup,
         activeMs: timing.activeMs,

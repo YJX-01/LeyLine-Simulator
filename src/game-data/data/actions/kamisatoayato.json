@@ -499,7 +499,9 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "stance": "shunsuiken",
+      "comboStep": 1
     },
     {
       "id": "kamisatoayato.shunsuiken.2",
@@ -572,7 +574,9 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "stance": "shunsuiken",
+      "comboStep": 2
     },
     {
       "id": "kamisatoayato.shunsuiken.3",
@@ -645,7 +649,9 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "stance": "shunsuiken",
+      "comboStep": 3
     },
     {
       "id": "kamisatoayato.shunsuiken.c6",
@@ -913,5 +919,14 @@
     "stateMachine": {
       "id": "kamisatoayato.actions.state"
     }
-  }
+  },
+  "stances": [
+    {
+      "id": "shunsuiken",
+      "role": "enhanced",
+      "entersOnActionIds": [
+        "kamisatoayato.skill"
+      ]
+    }
+  ]
 }

@@ -464,10 +464,11 @@ test('P1 NLE multi-track timeline supports keyboard flow, vertical parity, layer
   await page.keyboard.press('Control+d');
   await expect(editor.locator('.desk-record.clip-action')).toHaveCount(7);
 
-  // Open shortcuts calibration/debug dialog, verify live debugger & link to Settings
-  await editor.getByRole('button', { name: '快捷键调试与设置', exact: true }).click();
-  const shortcutsDialog = page.getByRole('dialog', { name: '快捷键调试与设置', exact: true });
+  // Open timeline settings dialog -> switch to shortcuts tab, verify live debugger & link to Settings
+  await editor.getByRole('button', { name: '时间轴设置', exact: true }).click();
+  const shortcutsDialog = page.getByRole('dialog', { name: '时间轴设置', exact: true });
   await expect(shortcutsDialog).toBeVisible();
+  await shortcutsDialog.getByRole('button', { name: '快捷键', exact: true }).click();
   await expect(shortcutsDialog).not.toContainText('切换磁吸对齐');
   await shortcutsDialog.getByRole('button', { name: '开始按键监听', exact: true }).click();
   await page.keyboard.press('e');
@@ -610,16 +611,15 @@ test('P3-B3 F3 team/target buff projection, conditional buff picker, and inspect
     const { newAxisTiming } = await import('/src/domain/timeline/index.ts');
     // @ts-expect-error Vite browser source URL.
     const { addActorFromBuild, addSkillAction, addSkillHit } = await import('/src/domain/workbench/real-project.ts');
-    // @ts-expect-error Vite browser source URL.
-    const { expandProjectActions } = await import('/src/domain/timeline/index.ts');
+    const { spawnActionChildren } = await import('@leyline/engine');
     // @ts-expect-error Vite browser source URL.
     const { packDocument } = await import('/src/domain/shared/content-document.ts');
     const project: Project = createEmptyProject(undefined, newAxisTiming());
     const bennettId = addActorFromBuild(project, bennettBuild, '班尼特');
     const kaeyaId = addActorFromBuild(project, kaeyaBuild, '凯亚');
     addActorFromBuild(project, kazuhaBuild, '万叶');
-    addSkillAction(project, bennettId, 'bennett.burst', 0);
-    expandProjectActions(project);
+    const qId = addSkillAction(project, bennettId, 'bennett.burst', 0);
+    spawnActionChildren(project, [qId], { timing: project.timing, spawnBuffs: true });
     const kaeyaHitId = addSkillHit(project, kaeyaId, 'kaeya.skill', 0, 1500);
     return { doc: packDocument('axis', project), kaeyaHitId };
   }, { bennettBuild, kaeyaBuild, kazuhaBuild });
@@ -1226,7 +1226,7 @@ test('Timeline shortcuts resist page scroll, sticky button focus, and repeated a
   await expect(row2Tools.nth(1)).toContainText('常驻');
   await expect(row2Tools.nth(2)).toContainText('全览');
   await expect(row2Tools.nth(2).locator('kbd.axis-kbd')).toHaveText('L');
-  await expect(row2Tools.nth(3)).toContainText('快捷键');
+  await expect(row2Tools.nth(3)).toHaveAttribute('aria-label', '时间轴设置');
 
   const row3Right = editor.locator('.deck-row-meta .meta-right > *');
   await expect(row3Right).toHaveCount(4);

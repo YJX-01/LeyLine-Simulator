@@ -10,7 +10,6 @@ import { clampTimeMs, TIMELINE_MAX_MS } from '../actions/timeline-scale';
 import { moveTimelineBuff, removeTimelineBuff } from '../editing/buff-edit';
 import { copyTimelineRecords, type TimelineClipboard } from './clipboard';
 import {
-  applyExpandedTimeline,
   collectDerivedDescendantRecordIds,
   enforceDependentOrder,
   planDeleteRecordsImpact,
@@ -435,7 +434,14 @@ export function runQuickAddAction(
       message: formatLockedLayerMessage(impact.blockedLayers, true),
     };
   }
-  ctx.command(draft => applyExpandedTimeline(draft, validated), { skipSpawn: true, skipBuffSpawn: true });
+  ctx.command(draft => {
+    if (validated.timing) draft.timing = validated.timing;
+    else delete draft.timing;
+    draft.timeline = validated.timeline;
+    draft.objective = validated.objective;
+    if (validated.buffs !== undefined) draft.buffs = validated.buffs;
+    else delete draft.buffs;
+  }, { skipSpawn: true, skipBuffSpawn: true });
   return {
     status: 'applied',
     result,

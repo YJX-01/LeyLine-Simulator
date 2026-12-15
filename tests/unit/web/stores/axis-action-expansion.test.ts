@@ -1,14 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, disposePinia, setActivePinia } from 'pinia';
+import { spawnActionChildren } from '@leyline/engine';
 import { DEFAULT_PRACTICAL_DELAYS_MS, DEFAULT_PROJECT_TIMING, OPTIMAL_ACTION_DELAYS_MS, projectSchema } from '@leyline/schema';
 import { packDocument } from '../../../../src/web/src/domain/shared/content-document';
 import { addActorFromBuild, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
 import { addQuickAction } from '../../../../src/web/src/domain/timeline';
 import {
-  applyExpandedTimeline,
-  expandProjectActions,
   moveTimelineRecord,
-  planExpandProjectActions,
   runBatchDeleteSelection,
 } from '../../../../src/web/src/domain/timeline';
 import { projectTimelineView } from '../../../../src/web/src/domain/timeline';
@@ -39,25 +37,24 @@ describe('Pinia axis workspace action expansion & timing persistence', () => {
     const kid = addActorFromBuild(project, kaeya, '凯亚');
     store.replaceProject(project);
 
-    // Quick-insert Kaeya E and expand on reactive store proxy (must never throw DataCloneError)
+    // Quick-insert Kaeya E and auto-spawn on reactive store proxy (must never throw DataCloneError)
     let actionId = '';
     store.command(draft => {
       actionId = addQuickAction(draft, { actorId: kid, kind: 'skill', timeMs: 0, comboStep: 1 }).recordId;
-      const { project: expanded } = planExpandProjectActions(draft);
-      applyExpandedTimeline(draft, expanded);
-    });
+      spawnActionChildren(draft, [actionId], { timing: draft.timing });
+    }, { skipSpawn: true, skipBuffSpawn: true });
 
     const firstHit = store.project.timeline.find(r => r.provenance === 'derived')!;
     expect(firstHit.timeMs).toBe(280);
     expect(store.result.points.find(p => p.id === firstHit.id)?.value).toBeGreaterThan(0);
 
-    // Edit crit & move hit manually -> sets timeOverrideMs; re-expanding stays strictly idempotent
+    // Edit crit & move hit manually -> sets timeOverrideMs; subsequent spawn stays strictly idempotent
     store.command(draft => {
       const hit = draft.timeline.find(r => r.id === firstHit.id)!;
       hit.damage!.crit = 'critical';
       moveTimelineRecord(draft, { recordId: hit.id, nextTimeMs: 360 });
-      expandProjectActions(draft);
-    });
+      spawnActionChildren(draft, [actionId], { timing: draft.timing });
+    }, { skipSpawn: true, skipBuffSpawn: true });
     const afterReexpand = store.project.timeline.find(r => r.id === firstHit.id)!;
     expect(afterReexpand.damage?.crit).toBe('critical');
     expect(afterReexpand.timeMs).toBe(360);
@@ -94,7 +91,6 @@ describe('Pinia axis workspace action expansion & timing persistence', () => {
 
     store.command(draft => {
       addQuickAction(draft, { actorId: kid, kind: 'skill', timeMs: 0, comboStep: 1 });
-      expandProjectActions(draft);
     });
     const hit = store.project.timeline.find(r => r.provenance === 'derived')!;
     store.command(draft => {
@@ -141,7 +137,6 @@ describe('Pinia axis workspace action expansion & timing persistence', () => {
     store.command(draft => {
       addQuickAction(draft, { actorId: kid, kind: 'skill', timeMs: 0, comboStep: 1 });
       addQuickAction(draft, { actorId: lid, kind: 'skill', timeMs: 1000, comboStep: 1, explicitAnchor: true });
-      expandProjectActions(draft);
     });
     const lisaHit = store.project.timeline.find(r => r.actor === lid && r.provenance === 'derived')!;
     store.command(draft => {

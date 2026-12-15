@@ -222,6 +222,7 @@ export function resolveActionTiming(params: {
   nextKind?: CancelActionKind;
   actionDef?: CharacterActionEntry;
   durationOverrideMs?: number;
+  holdDurationMs?: number;
 }): ResolvedActionTiming {
   const generic = resolveGenericActionTiming(params.weaponType, params.kind, params.variant);
   const spec = mergeActionVariantSpec(params.actionDef, params.variant);
@@ -235,6 +236,25 @@ export function resolveActionTiming(params: {
       cancelMs: safe,
       genericHitOffsetMs: generic.hitOffsetMs,
       timingSource: 'override',
+      hitlag,
+      fps,
+    };
+  }
+
+  if (spec.channel) {
+    const rawHold = params.holdDurationMs ?? spec.channel.defaultDurationMs;
+    const minHold = spec.channel.minDurationMs ?? 0;
+    const maxHold = spec.channel.maxDurationMs ?? 3600000;
+    const holdMs = Math.max(minHold, Math.min(maxHold, Math.round(rawHold)));
+    const windupMs = spec.channel.windupMs ?? 0;
+    const recoveryMs = spec.channel.recoveryMs ?? 0;
+    const durationMs = Math.max(0, windupMs + holdMs + recoveryMs);
+    const cancelMs = Math.max(0, windupMs + holdMs);
+    return {
+      durationMs,
+      cancelMs,
+      genericHitOffsetMs: generic.hitOffsetMs,
+      timingSource: 'measured',
       hitlag,
       fps,
     };

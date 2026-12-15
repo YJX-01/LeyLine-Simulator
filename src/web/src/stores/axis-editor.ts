@@ -35,6 +35,7 @@ export interface AxisEditorSessionSnapshot {
   markers: TimelineMarker[];
   clipboard: TimelineClipboard | null;
   comboStep: number;
+  actorStances?: Record<string, string | null>;
   pendingSmartSwitch: boolean;
   linkedTeamId?: string;
   statusHint: string;
@@ -122,6 +123,7 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
   const clipboard = ref<TimelineClipboard | null>(null);
 
   const comboStep = ref(1);
+  const actorStances = ref<Record<string, string | null>>({});
   const pendingSmartSwitch = ref(false);
   const linkedTeamId = ref<string | undefined>();
   const statusHint = ref('');
@@ -129,12 +131,12 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
   const stateOverrideDialogOpen = ref(false);
   const stateOverrideDialogStartMs = ref<number | undefined>(undefined);
   const stateOverrideDialogActorId = ref<string | undefined>(undefined);
-  const shortcutsOpen = ref(false);
+  const settingsOpen = ref(false);
+  const settingsTab = ref<'delay' | 'shortcuts'>('delay');
   const teamPickerOpen = ref(false);
   const damagePickerOpen = ref(false);
   const buffPickerOpen = ref(false);
   const monsterEditorOpen = ref(false);
-  const timingDialogOpen = ref(false);
   const dockCollapsed = ref(false);
   const inspectorPosition = ref<FloatingPanelPosition | null>(saved.inspectorPosition ?? null);
   const overviewOpen = ref(false);
@@ -288,6 +290,19 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
     dockCollapsed.value = !dockCollapsed.value;
   }
 
+  function setActorStance(actorId: string, stanceId: string | null) {
+    if (!actorId) return;
+    if (stanceId === null) {
+      if (actorId in actorStances.value) {
+        const next = { ...actorStances.value };
+        delete next[actorId];
+        actorStances.value = next;
+      }
+      return;
+    }
+    actorStances.value = { ...actorStances.value, [actorId]: stanceId };
+  }
+
   function resetProjectScopedState(options?: { projectId?: string; linkedTeamId?: string; resetCursor?: boolean }) {
     if (options?.projectId !== undefined) syncedProjectId = options.projectId;
     selectedIds.value = [];
@@ -296,6 +311,7 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
     customDurations.value = {};
     markers.value = [];
     comboStep.value = 1;
+    actorStances.value = {};
     pendingSmartSwitch.value = false;
     linkedTeamId.value = options?.linkedTeamId;
     statusHint.value = '';
@@ -311,14 +327,18 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
     });
   }
 
+  function openSettings(tab: 'delay' | 'shortcuts' = 'delay') {
+    settingsTab.value = tab;
+    settingsOpen.value = true;
+  }
+
   function closeAllDialogs() {
     stateOverrideDialogOpen.value = false;
-    shortcutsOpen.value = false;
+    settingsOpen.value = false;
     teamPickerOpen.value = false;
     damagePickerOpen.value = false;
     buffPickerOpen.value = false;
     monsterEditorOpen.value = false;
-    timingDialogOpen.value = false;
     overviewOpen.value = false;
   }
 
@@ -334,6 +354,7 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
       markers: markers.value.map(marker => ({ ...marker })),
       clipboard: clipboard.value ? JSON.parse(JSON.stringify(clipboard.value)) as TimelineClipboard : null,
       comboStep: comboStep.value,
+      actorStances: { ...actorStances.value },
       pendingSmartSwitch: pendingSmartSwitch.value,
       linkedTeamId: linkedTeamId.value,
       statusHint: statusHint.value,
@@ -361,6 +382,7 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
     markers.value = snapshot.markers.map(marker => ({ ...marker }));
     clipboard.value = snapshot.clipboard ? JSON.parse(JSON.stringify(snapshot.clipboard)) as TimelineClipboard : null;
     comboStep.value = snapshot.comboStep;
+    actorStances.value = { ...(snapshot.actorStances ?? {}) };
     pendingSmartSwitch.value = snapshot.pendingSmartSwitch;
     linkedTeamId.value = snapshot.linkedTeamId;
     statusHint.value = snapshot.statusHint;
@@ -386,18 +408,21 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
     markers,
     clipboard,
     comboStep,
+    actorStances,
+    setActorStance,
     pendingSmartSwitch,
     linkedTeamId,
     statusHint,
     stateOverrideDialogOpen,
     stateOverrideDialogStartMs,
     stateOverrideDialogActorId,
-    shortcutsOpen,
+    settingsOpen,
+    settingsTab,
+    openSettings,
     teamPickerOpen,
     damagePickerOpen,
     buffPickerOpen,
     monsterEditorOpen,
-    timingDialogOpen,
     dockCollapsed,
     inspectorPosition,
     overviewOpen,

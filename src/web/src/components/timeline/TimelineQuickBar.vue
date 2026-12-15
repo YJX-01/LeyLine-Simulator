@@ -6,9 +6,11 @@ import {
   cursorInputStep,
   formatCursorInputValue,
   parseCursorInputValue,
+  type ActorActionPalette,
   type ActorStateVariableOption,
   type FocusLayerId,
-  type QuickActionKind,
+  type PaletteActionChoice,
+  type PaletteSlotId,
   type TimelineLayerId,
   type TimelineOrientation,
   type TimelineQuickBuffOption,
@@ -38,17 +40,17 @@ const props = defineProps<{
   scale: number;
   playing: boolean;
   comboStep: number;
+  actionPalette?: ActorActionPalette | null;
   quickDamages: readonly TimelineQuickDamageOption[];
   quickBuffs: readonly TimelineQuickBuffOption[];
   quickStates?: readonly ActorStateVariableOption[];
-  timingMode?: 'optimal' | 'practical';
 }>();
 
 const emit = defineEmits<{
   'select-actor': [actorId: string];
-  'quick-action': [kind: QuickActionKind];
-  'expand-actions': [];
-  'open-timing': [];
+  'select-action': [choice: PaletteActionChoice, options?: { holdDurationMs?: number }];
+  'toggle-stance': [stanceId: string | null];
+  'status-hint': [message: string];
   'record-damage-choice': [option: TimelineQuickDamageOption];
   'open-damage-picker': [];
   'record-buff-choice': [option: TimelineQuickBuffOption];
@@ -67,13 +69,14 @@ const emit = defineEmits<{
   'update-cursor': [ms: number];
   'update-scale': [scale: number];
   'fit-scale': [];
-  'open-shortcuts': [];
+  'open-settings': [];
   'toggle-play': [];
   'add-marker': [];
   'open-team-picker': [];
 }>();
 
 const preferences = useLibraryPreferencesStore();
+const paletteRef = ref<InstanceType<typeof TimelineQuickInputPalette>>();
 const timePopOpen = ref(false);
 const timePopRef = ref<HTMLElement>();
 const fpsDraft = ref(String(props.fps));
@@ -187,6 +190,11 @@ onBeforeUnmount(() => {
   document.removeEventListener('pointerdown', onDocClick, true);
   document.removeEventListener('keydown', onDocKeydown, true);
 });
+
+defineExpose({
+  triggerSlotByShortcut: (slotId: PaletteSlotId) => paletteRef.value?.triggerSlotByShortcut(slotId) ?? false,
+  closeOverlays: () => paletteRef.value?.closeOverlays(),
+});
 </script>
 
 <template>
@@ -199,7 +207,7 @@ onBeforeUnmount(() => {
       @add-marker="emit('add-marker')"
       @toggle-permanent-buffs="emit('toggle-permanent-buffs')"
       @fit-scale="emit('fit-scale')"
-      @open-shortcuts="emit('open-shortcuts')"
+      @open-settings="emit('open-settings')"
     />
 
     <div class="deck-row deck-row-meta">
@@ -367,18 +375,21 @@ onBeforeUnmount(() => {
     </div>
 
     <TimelineQuickInputPalette
+      ref="paletteRef"
       :project="project"
       :focus-layer="focusLayer"
       :focus-global-buffs="focusGlobalBuffs"
       :cursor-ms="cursorMs"
       :combo-step="comboStep"
+      :time-unit="timeUnit"
+      :fps="fps"
+      :action-palette="actionPalette"
       :quick-damages="quickDamages"
       :quick-buffs="quickBuffs"
       :quick-states="quickStates"
-      :timing-mode="timingMode"
-      @quick-action="emit('quick-action', $event)"
-      @expand-actions="emit('expand-actions')"
-      @open-timing="emit('open-timing')"
+      @select-action="(choice, opts) => emit('select-action', choice, opts)"
+      @toggle-stance="emit('toggle-stance', $event)"
+      @status-hint="emit('status-hint', $event)"
       @record-damage-choice="emit('record-damage-choice', $event)"
       @open-damage-picker="emit('open-damage-picker')"
       @record-buff-choice="emit('record-buff-choice', $event)"

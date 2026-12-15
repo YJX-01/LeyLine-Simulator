@@ -439,7 +439,8 @@
             }
           ]
         }
-      }
+      },
+      "slotOrder": 1
     },
     {
       "id": "mavuika.skill.hold",
@@ -504,7 +505,8 @@
             "deployable": false
           }
         }
-      }
+      },
+      "slotOrder": 2
     },
     {
       "id": "mavuika.burst",
@@ -572,7 +574,9 @@
             317
           ]
         }
-      ]
+      ],
+      "stance": "flamestrider",
+      "comboStep": 1
     },
     {
       "id": "mavuika.flamestrider.n2",
@@ -596,7 +600,9 @@
             400
           ]
         }
-      ]
+      ],
+      "stance": "flamestrider",
+      "comboStep": 2
     },
     {
       "id": "mavuika.flamestrider.n3",
@@ -620,7 +626,9 @@
             517
           ]
         }
-      ]
+      ],
+      "stance": "flamestrider",
+      "comboStep": 3
     },
     {
       "id": "mavuika.flamestrider.n4",
@@ -644,7 +652,9 @@
             217
           ]
         }
-      ]
+      ],
+      "stance": "flamestrider",
+      "comboStep": 4
     },
     {
       "id": "mavuika.flamestrider.n5",
@@ -668,7 +678,9 @@
             617
           ]
         }
-      ]
+      ],
+      "stance": "flamestrider",
+      "comboStep": 5
     },
     {
       "id": "mavuika.flamestrider.dash",
@@ -684,7 +696,8 @@
             null
           ]
         }
-      ]
+      ],
+      "stance": "flamestrider"
     },
     {
       "id": "mavuika.flamestrider.spin",
@@ -700,7 +713,20 @@
             567
           ]
         }
-      ]
+      ],
+      "stance": "flamestrider",
+      "slotOrder": 1,
+      "channel": {
+        "defaultDurationMs": 1000,
+        "minDurationMs": 567,
+        "maxDurationMs": 6000,
+        "windupMs": 0,
+        "recoveryMs": 400,
+        "tickIntervalMs": 567,
+        "firstTickOffsetMs": 1134,
+        "tickHitId": "mavuika.skill.param10",
+        "finishHitId": "mavuika.skill.param11"
+      }
     },
     {
       "id": "mavuika.flamestrider.finish",
@@ -720,7 +746,9 @@
             750
           ]
         }
-      ]
+      ],
+      "stance": "flamestrider",
+      "slotOrder": 2
     },
     {
       "id": "mavuika.flamestrider.plunge",
@@ -740,7 +768,8 @@
             750
           ]
         }
-      ]
+      ],
+      "stance": "flamestrider"
     }
   ],
   "calculation": {
@@ -836,5 +865,15 @@
     "stateMachine": {
       "id": "mavuika.actions.state"
     }
-  }
+  },
+  "stances": [
+    {
+      "id": "flamestrider",
+      "role": "enhanced",
+      "entersOnActionIds": [
+        "mavuika.skill.hold",
+        "mavuika.burst"
+      ]
+    }
+  ]
 }

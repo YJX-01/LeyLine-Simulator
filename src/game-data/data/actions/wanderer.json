@@ -389,7 +389,8 @@
         "cooldownStartOffsetMs": 0,
         "attackSpeedAffected": false
       },
-      "hits": []
+      "hits": [],
+      "layer": "L3"
     },
     {
       "id": "wanderer.normal.windfavored.1",
@@ -445,7 +446,9 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "stance": "windfavored",
+      "comboStep": 1
     },
     {
       "id": "wanderer.normal.windfavored.2",
@@ -501,7 +504,9 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "stance": "windfavored",
+      "comboStep": 2
     },
     {
       "id": "wanderer.normal.windfavored.3",
@@ -575,7 +580,9 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "stance": "windfavored",
+      "comboStep": 3
     },
     {
       "id": "wanderer.normal.windfavored.1.c6",
@@ -886,7 +893,8 @@
           "icdTag": null,
           "noICD": true
         }
-      ]
+      ],
+      "stance": "windfavored"
     },
     {
       "id": "wanderer.dash",
@@ -952,7 +960,8 @@
           "icdGroup": "wanderer-a4",
           "icdTag": "wanderer-a4"
         }
-      ]
+      ],
+      "stance": "windfavored"
     },
     {
       "id": "wanderer.burst",
@@ -1186,6 +1195,18 @@
     {
       "id": "wanderer.plunge.high-plunge.timing",
       "area": "timing"
+    }
+  ],
+  "stances": [
+    {
+      "id": "windfavored",
+      "role": "enhanced",
+      "entersOnActionIds": [
+        "wanderer.skill"
+      ],
+      "exitsOnActionIds": [
+        "wanderer.skill.recast"
+      ]
     }
   ]
 }

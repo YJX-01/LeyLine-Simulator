@@ -6,6 +6,7 @@ import { useTimelineEditorCommands } from '../../composables/use-timeline-editor
 import { useErrorToast } from '../../composables/use-error-toast';
 import { defaultEnemy } from '../../domain/workbench/axis-input';
 import {
+  buildActorActionPalette,
   buildTimelineBuffChoices,
   buildTimelineDamageChoices,
   createOnFieldResolver,
@@ -23,10 +24,9 @@ import ContextMenu from '../../components/ui/ContextMenu.vue';
 import WorkbenchDialog from '../../components/ui/WorkbenchDialog.vue';
 import TimelineCanvas from '../../components/timeline/TimelineCanvas.vue';
 import TimelineQuickBar from '../../components/timeline/TimelineQuickBar.vue';
-import TimelineShortcutsDialog from '../../components/timeline/TimelineShortcutsDialog.vue';
+import TimelineSettingsDialog from '../../components/timeline/TimelineSettingsDialog.vue';
 import TimelineStateOverrideDialog from '../../components/timeline/TimelineStateOverrideDialog.vue';
 import TimelineTeamPickerDialog from '../../components/timeline/TimelineTeamPickerDialog.vue';
-import TimelineTimingDialog from '../../components/timeline/TimelineTimingDialog.vue';
 
 const emit = defineEmits<{
   'navigate-team': [];
@@ -37,10 +37,18 @@ const axis = useAxisWorkspaceStore();
 const editor = useAxisEditorStore();
 const preferences = useLibraryPreferencesStore();
 const canvasRef = ref<InstanceType<typeof TimelineCanvas>>();
+const quickBarRef = ref<InstanceType<typeof TimelineQuickBar>>();
 
 const effectiveProjectTiming = computed<ProjectTimingSettings>(() =>
   axis.project.timing ?? DEFAULT_PROJECT_TIMING,
 );
+
+const activeActorActionPalette = computed(() => {
+  const actorId = axis.actor?.id ?? axis.project.candidate.actors[0]?.id;
+  if (!actorId) return null;
+  const activeStanceId = editor.actorStances[actorId] ?? null;
+  return buildActorActionPalette(axis.project, actorId, activeStanceId, editor.comboStep);
+});
 
 const selectedSkillId = ref('');
 const hitIndex = ref(0);
@@ -205,6 +213,8 @@ function fitScale() {
 const {
   selectActorSmart,
   handleQuickAction,
+  handleSelectPaletteAction,
+  handleToggleStance,
   handleRecordDamageChoice,
   handleRecordStandaloneReaction,
   handleRecordBuffChoice,
@@ -231,7 +241,6 @@ const {
   copyActiveSelection,
   pasteClipboard,
   cloneActiveSelection,
-  handleExpandActions,
   handleSaveProjectTiming,
   handleSaveDefaultTiming,
   handleResetDefaultTiming,
@@ -241,6 +250,7 @@ const {
   editor,
   preferences,
   effectiveProjectTiming,
+  activeActorActionPalette,
   projection,
   onFieldActorId,
   selectedSkillId,
@@ -287,6 +297,7 @@ const {
   locateRecord,
   selectActorSmart,
   handleQuickAction,
+  triggerActionSlotShortcut: slotId => quickBarRef.value?.triggerSlotByShortcut(slotId) ?? false,
   handleRecordDamageChoice,
   handleRecordBuffChoice,
   handleQuickStateChoice,
@@ -305,6 +316,7 @@ const {
 <template>
   <section class="editing-desk" aria-label="剪辑式时间轴编辑">
     <TimelineQuickBar
+      ref="quickBarRef"
       :project="axis.project"
       :actor-id="axis.actorId"
       :on-field-actor-id="onFieldActorId"
@@ -319,14 +331,14 @@ const {
       :scale="editor.scale"
       :playing="playing"
       :combo-step="editor.comboStep"
+      :action-palette="activeActorActionPalette"
       :quick-damages="damageChoicesBundle.quick"
       :quick-buffs="buffChoicesBundle.quick"
       :quick-states="activeActorStates"
-      :timing-mode="effectiveProjectTiming.mode"
       @select-actor="selectActorSmart"
-      @quick-action="handleQuickAction"
-      @expand-actions="handleExpandActions"
-      @open-timing="editor.timingDialogOpen = true"
+      @select-action="handleSelectPaletteAction"
+      @toggle-stance="handleToggleStance"
+      @status-hint="statusHint = $event"
       @record-damage-choice="handleRecordDamageChoice($event.choice)"
       @open-damage-picker="editor.damagePickerOpen = true"
       @record-buff-choice="handleRecordBuffChoice"
@@ -345,7 +357,7 @@ const {
       @update-cursor="pause(); editor.setCursor($event)"
       @update-scale="editor.setScale($event)"
       @fit-scale="fitScale"
-      @open-shortcuts="editor.shortcutsOpen = true"
+      @open-settings="editor.openSettings('delay')"
       @toggle-play="togglePlay"
       @add-marker="editor.addOrJumpMarker()"
       @open-team-picker="editor.teamPickerOpen = true"
@@ -483,21 +495,17 @@ const {
       @close="editor.teamPickerOpen = false"
     />
 
-    <TimelineShortcutsDialog
-      v-if="editor.shortcutsOpen"
-      @close="editor.shortcutsOpen = false"
-      @open-settings="editor.shortcutsOpen = false; emit('navigate-settings')"
-    />
-
-    <TimelineTimingDialog
-      v-if="editor.timingDialogOpen"
+    <TimelineSettingsDialog
+      v-if="editor.settingsOpen"
+      :initial-tab="editor.settingsTab"
       :project-timing="effectiveProjectTiming"
       :local-default-timing="preferences.timelineTiming"
       :has-project-timing="Boolean(axis.project.timing)"
       @save-project="handleSaveProjectTiming"
       @save-default="handleSaveDefaultTiming"
       @reset-default="handleResetDefaultTiming"
-      @close="editor.timingDialogOpen = false"
+      @open-app-settings="editor.settingsOpen = false; emit('navigate-settings')"
+      @close="editor.settingsOpen = false"
     />
   </section>
 </template>

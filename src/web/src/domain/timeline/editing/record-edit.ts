@@ -10,7 +10,12 @@ import {
 import { setDamageSelected } from '../../workbench/axis-input';
 import { addAttributeCapture } from '../../workbench/real-project';
 import { editProjectBuff, ungroupTimelineBuff } from './buff-edit';
-import { appendActionDerivedHit, replaceActionDerivedHit, ungroupTimelineRecord } from './derived-hit-edit';
+import {
+  appendActionDerivedHit,
+  refreshActionDerivedChildren,
+  replaceActionDerivedHit,
+  ungroupTimelineRecord,
+} from './derived-hit-edit';
 
 type TimelineRecord = Project['timeline'][number];
 type EditableHitTarget = NonNullable<TimelineRecord['damage']> | NonNullable<TimelineRecord['reactionEvent']>;
@@ -23,6 +28,9 @@ export type TimelineRecordEdit =
   | { field: 'targetsHit'; value: number | null }
   | { field: 'target'; value: boolean }
   | { field: 'durationOverrideMs'; value: number | undefined }
+  | { field: 'holdDurationMs'; value: number | undefined }
+  | { field: 'actionDefinition'; actionId: string }
+  | { field: 'actionVariant'; variant: string | undefined }
   | { field: 'resetTimeOverride' }
   | { field: 'hitOrdinal'; value: number | undefined }
   | { field: 'hitFact'; subject: FactSubject; key: string; value: Value | null | undefined }
@@ -112,6 +120,51 @@ export function editTimelineRecord(project: Project, id: string, edit: TimelineR
       if (record.kind !== 'action' && !record.fieldSwitch) return;
       if (edit.value === undefined) delete record.durationOverrideMs;
       else record.durationOverrideMs = edit.value;
+      break;
+    case 'holdDurationMs': {
+      if (record.kind !== 'action') return;
+      if (edit.value === undefined) {
+        delete record.holdDurationMs;
+      } else {
+        const actionDef = record.actionId
+          ? project.actionStates
+            ?.find(state => state.actorId === record.actor)
+            ?.actions.actions.find(entry => entry.id === record.actionId)
+          : undefined;
+        const channel = actionDef?.channel;
+        const minMs = channel?.minDurationMs ?? 0;
+        const maxMs = channel?.maxDurationMs ?? 3600000;
+        record.holdDurationMs = Math.max(minMs, Math.min(maxMs, Math.round(edit.value)));
+      }
+      refreshActionDerivedChildren(project, record.id);
+      break;
+    }
+    case 'actionDefinition': {
+      if (record.kind !== 'action') return;
+      const actionDef = project.actionStates
+        ?.find(state => state.actorId === record.actor)
+        ?.actions.actions.find(entry => entry.id === edit.actionId);
+      if (!actionDef) return;
+      record.actionId = actionDef.id;
+      if (actionDef.kind) record.actionKind = actionDef.kind;
+      if (actionDef.skillId) record.skillId = actionDef.skillId;
+      else delete record.skillId;
+      if (actionDef.variant !== undefined) record.actionVariant = actionDef.variant;
+      else delete record.actionVariant;
+      if (actionDef.channel) {
+        record.holdDurationMs = record.holdDurationMs ?? actionDef.channel.defaultDurationMs;
+      } else {
+        delete record.holdDurationMs;
+      }
+      delete record.durationOverrideMs;
+      refreshActionDerivedChildren(project, record.id);
+      break;
+    }
+    case 'actionVariant':
+      if (record.kind !== 'action') return;
+      if (edit.variant === undefined || edit.variant === '') delete record.actionVariant;
+      else record.actionVariant = edit.variant;
+      refreshActionDerivedChildren(project, record.id);
       break;
     case 'resetTimeOverride':
       if (record.derivedFrom) delete record.timeOverrideMs;

@@ -582,7 +582,8 @@
             }
           ]
         }
-      }
+      },
+      "layer": "L3"
     },
     {
       "id": "cyno.burst",
@@ -674,7 +675,9 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "stance": "pactsworn",
+      "comboStep": 1
     },
     {
       "id": "cyno.burst.normal.2",
@@ -727,7 +730,9 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "stance": "pactsworn",
+      "comboStep": 2
     },
     {
       "id": "cyno.burst.normal.3",
@@ -780,7 +785,9 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "stance": "pactsworn",
+      "comboStep": 3
     },
     {
       "id": "cyno.burst.normal.4",
@@ -850,7 +857,9 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "stance": "pactsworn",
+      "comboStep": 4
     },
     {
       "id": "cyno.burst.normal.5",
@@ -902,7 +911,9 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "stance": "pactsworn",
+      "comboStep": 5
     },
     {
       "id": "cyno.burst.charged",
@@ -945,7 +956,8 @@
           "icdGroup": "pole-extra-attack",
           "icdTag": "extra-attack"
         }
-      ]
+      ],
+      "stance": "pactsworn"
     },
     {
       "id": "cyno.burst.plunge",
@@ -1113,7 +1125,8 @@
             }
           ]
         }
-      }
+      },
+      "stance": "pactsworn"
     }
   ],
   "calculation": {
@@ -1209,5 +1222,14 @@
     "stateMachine": {
       "id": "cyno.actions.state"
     }
-  }
+  },
+  "stances": [
+    {
+      "id": "pactsworn",
+      "role": "enhanced",
+      "entersOnActionIds": [
+        "cyno.burst"
+      ]
+    }
+  ]
 }

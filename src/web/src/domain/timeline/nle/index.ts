@@ -22,21 +22,15 @@ export {
   type TimelineLayerId,
 } from './layers';
 export {
-  applyExpandedTimeline,
   createProjectFromTeam,
-  expandProjectActions,
   hydrateProjectActionStates,
   planDeleteRecordsImpact,
-  planExpandProjectActions,
   planMoveOrShiftImpact,
   prepareProjectFromTeam,
   resetDerivedTimeOverride,
-  runExpandProjectActions,
   runUpdateProjectTiming,
   shouldAutoExpandProject,
   updateActionDurationOverride,
-  type ExpandActionsOutcome,
-  type ExpandProjectActionsOptions,
   type UpdateTimingOutcome,
 } from './grouping';
 export {

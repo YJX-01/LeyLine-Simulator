@@ -17,13 +17,14 @@ import {
   runBatchCloneSelection,
   runBatchDeleteSelection,
   runBatchShiftSelection,
-  runExpandProjectActions,
   runMoveRecord,
   runPasteClipboard,
   runQuickAddAction,
   runUpdateProjectTiming,
   sortTimelineRecords,
+  type ActorActionPalette,
   type ActorStateVariableOption,
+  type PaletteActionChoice,
   type ProjectedBuffBar,
   type ProjectedStateItem,
   type QuickActionKind,
@@ -59,6 +60,7 @@ export interface UseTimelineEditorActionsOptions {
   editor: ReturnType<typeof useAxisEditorStore>;
   preferences: ReturnType<typeof useLibraryPreferencesStore>;
   effectiveProjectTiming: ComputedRef<ProjectTimingSettings>;
+  activeActorActionPalette?: ComputedRef<ActorActionPalette | null>;
   projection: ComputedRef<TimelineProjection>;
   onFieldActorId: ComputedRef<string | undefined>;
   selectedSkillId: Ref<string>;
@@ -73,6 +75,7 @@ export function useTimelineEditorActions(options: UseTimelineEditorActionsOption
     editor,
     preferences,
     effectiveProjectTiming,
+    activeActorActionPalette,
     projection,
     onFieldActorId,
     selectedSkillId,
@@ -104,25 +107,83 @@ export function useTimelineEditorActions(options: UseTimelineEditorActionsOption
     statusHint.value = editor.pendingSmartSwitch ? '已切换目标队员，按下技能键时将自动衔接切人' : '';
   }
 
-  function handleQuickAction(kind: QuickActionKind, atMs = editor.cursorMs, actorOverride?: string) {
+  function syncActorStanceAfterAction(
+    actorId: string,
+    kind: QuickActionKind,
+    resolvedActionId: string | undefined,
+    previousOnFieldId: string | undefined,
+    didSwitch: boolean,
+  ) {
+    if (kind === 'switch') {
+      if (previousOnFieldId && previousOnFieldId !== actorId) {
+        editor.setActorStance(previousOnFieldId, null);
+      }
+      return;
+    }
+    if (didSwitch && previousOnFieldId && previousOnFieldId !== actorId) {
+      editor.setActorStance(previousOnFieldId, null);
+    }
+    if (!resolvedActionId) return;
+    const stances = axis.project.actionStates?.find(s => s.actorId === actorId)?.actions.stances ?? [];
+    if (!stances.length) return;
+    const currentStanceId = editor.actorStances[actorId] ?? null;
+    for (const stance of stances) {
+      if (stance.entersOnActionIds?.includes(resolvedActionId)) {
+        if (currentStanceId !== stance.id) {
+          editor.setActorStance(actorId, stance.id);
+          editor.comboStep = 1;
+        }
+        return;
+      }
+    }
+    if (currentStanceId) {
+      const activeStance = stances.find(s => s.id === currentStanceId);
+      if (activeStance?.exitsOnActionIds?.includes(resolvedActionId)) {
+        editor.setActorStance(actorId, null);
+        editor.comboStep = 1;
+      }
+    }
+  }
+
+  function handleToggleStance(stanceId: string | null) {
+    const actorId = axis.actor?.id;
+    if (!actorId) return;
+    editor.setActorStance(actorId, stanceId);
+    editor.comboStep = 1;
+  }
+
+  function submitQuickAction(params: {
+    kind: QuickActionKind;
+    atMs?: number;
+    actorOverride?: string;
+    actionId?: string;
+    actionVariant?: string;
+    holdDurationMs?: number;
+    normalMaxSteps?: number;
+  }) {
     if (editor.lockedLayers.action) {
       statusHint.value = '动作层已锁定，解锁后再编辑';
       return;
     }
-    const actorId = actorOverride ?? axis.actor?.id;
+    const actorId = params.actorOverride ?? axis.actor?.id;
     if (!actorId) {
       error.value = '请先准备队伍并选择队员。';
       return;
     }
+    const previousOnFieldId = onFieldActorId.value;
     try {
       const outcome = runQuickAddAction(batchContext(), {
         actorId,
-        kind,
-        timeMs: atMs,
+        kind: params.kind,
+        timeMs: params.atMs ?? editor.cursorMs,
         comboStep: editor.comboStep,
+        normalMaxSteps: params.normalMaxSteps ?? activeActorActionPalette?.value?.normalMaxSteps,
+        actionId: params.actionId,
+        actionVariant: params.actionVariant,
+        holdDurationMs: params.holdDurationMs,
         smartSwitch: true,
         timing: effectiveProjectTiming.value,
-        explicitAnchor: Boolean(actorOverride),
+        explicitAnchor: Boolean(params.actorOverride),
       });
       if (outcome.status === 'conflict') {
         error.value = outcome.message;
@@ -133,7 +194,7 @@ export function useTimelineEditorActions(options: UseTimelineEditorActionsOption
         if (outcome.message) statusHint.value = outcome.message;
         return;
       }
-      const { recordId: createdId, nextCursorMs: nextCursor, nextComboStep: nextCombo, notice = '' } = outcome.result;
+      const { recordId: createdId, switchRecordId, nextCursorMs: nextCursor, nextComboStep: nextCombo, notice = '' } = outcome.result;
       editor.setSelection([createdId]);
       axis.selectedId = createdId;
       const createdRecord = axis.project.timeline.find(entry => entry.id === createdId);
@@ -143,12 +204,33 @@ export function useTimelineEditorActions(options: UseTimelineEditorActionsOption
       }
       editor.setCursor(nextCursor);
       editor.comboStep = nextCombo;
+      syncActorStanceAfterAction(
+        actorId,
+        params.kind,
+        createdRecord?.actionId ?? params.actionId,
+        previousOnFieldId,
+        Boolean(switchRecordId),
+      );
       editor.pendingSmartSwitch = false;
       statusHint.value = notice;
       error.value = '';
     } catch (cause) {
       error.value = cause instanceof Error ? cause.message : '动作记录无效。';
     }
+  }
+
+  function handleQuickAction(kind: QuickActionKind, atMs = editor.cursorMs, actorOverride?: string) {
+    submitQuickAction({ kind, atMs, actorOverride });
+  }
+
+  function handleSelectPaletteAction(choice: PaletteActionChoice, opts?: { holdDurationMs?: number }) {
+    submitQuickAction({
+      kind: choice.quickKind,
+      actionId: choice.actionId,
+      actionVariant: choice.variant,
+      holdDurationMs: opts?.holdDurationMs,
+      normalMaxSteps: activeActorActionPalette?.value?.normalMaxSteps,
+    });
   }
 
   function handleRecordDamageChoice(choice: CalculatorHitChoice, atMs = editor.cursorMs) {
@@ -690,23 +772,6 @@ export function useTimelineEditorActions(options: UseTimelineEditorActionsOption
     }
   }
 
-  function handleExpandActions() {
-    try {
-      const outcome = runExpandProjectActions(batchContext(), {
-        timing: effectiveProjectTiming.value,
-      });
-      if (outcome.status === 'conflict') {
-        error.value = outcome.message;
-        statusHint.value = outcome.message;
-        return;
-      }
-      if (outcome.message) statusHint.value = outcome.message;
-      if (outcome.status === 'applied') error.value = '';
-    } catch (cause) {
-      error.value = cause instanceof Error ? cause.message : '动作展开失败。';
-    }
-  }
-
   function handleSaveProjectTiming(next: ProjectTimingSettings) {
     try {
       const outcome = runUpdateProjectTiming(batchContext(), next);
@@ -718,7 +783,7 @@ export function useTimelineEditorActions(options: UseTimelineEditorActionsOption
       if (outcome.message) statusHint.value = outcome.message;
       if (outcome.status === 'applied') error.value = '';
     } catch (cause) {
-      error.value = cause instanceof Error ? cause.message : '保存节奏设置失败。';
+      error.value = cause instanceof Error ? cause.message : '保存操作延迟设置失败。';
     }
   }
 
@@ -742,6 +807,8 @@ export function useTimelineEditorActions(options: UseTimelineEditorActionsOption
   return {
     selectActorSmart,
     handleQuickAction,
+    handleSelectPaletteAction,
+    handleToggleStance,
     handleRecordDamageChoice,
     handleRecordStandaloneReaction,
     handleRecordBuffChoice,
@@ -769,7 +836,6 @@ export function useTimelineEditorActions(options: UseTimelineEditorActionsOption
     copyActiveSelection,
     pasteClipboard,
     cloneActiveSelection,
-    handleExpandActions,
     handleSaveProjectTiming,
     handleSaveDefaultTiming,
     handleResetDefaultTiming,

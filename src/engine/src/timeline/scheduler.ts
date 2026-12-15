@@ -340,17 +340,53 @@ export function spawnActionChildren(
       const timing = resolveActionTiming({
         weaponType: item.build?.character.identity.weaponType, kind: item.kind, variant,
         actionDef: item.actionDef, durationOverrideMs: item.record.durationOverrideMs,
+        holdDurationMs: item.record.holdDurationMs,
       });
       if (timing.timingSource === 'estimated' && timing.gapReason) pushGap(gaps, item, 'timing', timing.gapReason);
 
-      const directSlots: { hitId: string; ordinal: number; landTimeMs: number; timingSource: TimingSource }[] = [];
+      const directSlots: { slotKey: string; hitId: string; ordinal: number; landTimeMs: number; timingSource: TimingSource }[] = [];
       if (item.resolution.locked || item.resolution.ambiguous) {
         pushGap(gaps, item, 'hit-selection', item.resolution.gapReason ?? '动作含义存在歧义，已保留动作供手动指定');
       } else if (item.actionDef) {
         for (const entry of declaredHitTimings(spec, timing, timing.durationMs)) {
-          directSlots.push({ hitId: entry.hitId, ordinal: entry.ordinal, landTimeMs: clampMs(item.startMs + entry.offsetMs), timingSource: entry.timingSource });
+          directSlots.push({
+            slotKey: `hit:${entry.hitId}`,
+            hitId: entry.hitId,
+            ordinal: entry.ordinal,
+            landTimeMs: clampMs(item.startMs + entry.offsetMs),
+            timingSource: entry.timingSource,
+          });
           if (entry.timingSource === 'estimated' && timing.timingSource !== 'estimated') {
             pushGap(gaps, item, 'timing', `命中 ${entry.hitId} 缺少实测命中偏移，已按通用参考时长估算`);
+          }
+        }
+        if (spec.channel) {
+          const rawHold = item.record.holdDurationMs ?? spec.channel.defaultDurationMs;
+          const minHold = spec.channel.minDurationMs ?? 0;
+          const maxHold = spec.channel.maxDurationMs ?? 3600000;
+          const holdMs = Math.max(minHold, Math.min(maxHold, Math.round(rawHold)));
+          const windupMs = spec.channel.windupMs ?? 0;
+          const firstOffset = windupMs + (spec.channel.firstTickOffsetMs ?? spec.channel.tickIntervalMs);
+          const endOffset = windupMs + holdMs;
+          let tickOrdinal = 0;
+          for (let offset = firstOffset; offset <= endOffset && tickOrdinal < 200; offset += spec.channel.tickIntervalMs) {
+            directSlots.push({
+              slotKey: `channel:${spec.channel.tickHitId}`,
+              hitId: spec.channel.tickHitId,
+              ordinal: tickOrdinal++,
+              landTimeMs: clampMs(item.startMs + offset),
+              timingSource: 'measured',
+            });
+          }
+          if (spec.channel.finishHitId) {
+            const finishOffset = endOffset + Math.round((spec.channel.recoveryMs ?? 0) / 2);
+            directSlots.push({
+              slotKey: `channel-finish:${spec.channel.finishHitId}`,
+              hitId: spec.channel.finishHitId,
+              ordinal: 0,
+              landTimeMs: clampMs(item.startMs + finishOffset),
+              timingSource: 'measured',
+            });
           }
         }
       } else {
@@ -361,13 +397,13 @@ export function spawnActionChildren(
         for (const [idx, hitId] of fallback.hitIds.entries()) {
           const ordinal = ordinalByHit.get(hitId) ?? 0;
           ordinalByHit.set(hitId, ordinal + 1);
-          directSlots.push({ hitId, ordinal, landTimeMs: clampMs(item.startMs + Math.max(0, Math.round(base + idx * 120))), timingSource: 'estimated' });
+          directSlots.push({ slotKey: `hit:${hitId}`, hitId, ordinal, landTimeMs: clampMs(item.startMs + Math.max(0, Math.round(base + idx * 120))), timingSource: 'estimated' });
         }
       }
 
       directSlots.sort((a, b) => a.landTimeMs - b.landTimeMs);
       for (const slot of directSlots) {
-        clock.schedule(slot.landTimeMs, ClockBand.LAND, () => materializeHit(item, `hit:${slot.hitId}`, slot.ordinal, slot.landTimeMs, slot.hitId, slot.timingSource, item.actionDef ? item.actionId : undefined));
+        clock.schedule(slot.landTimeMs, ClockBand.LAND, () => materializeHit(item, slot.slotKey, slot.ordinal, slot.landTimeMs, slot.hitId, slot.timingSource, item.actionDef ? item.actionId : undefined));
       }
 
       const toggle = spec.behavior?.toggleSummonModeAfterLastHit;
@@ -509,6 +545,7 @@ export function summarizeTimelineSchedule(
       : resolveActionTiming({
           weaponType: item.build?.character.identity.weaponType, kind: item.kind, variant,
           nextKind: nextCancelKind, actionDef: item.actionDef, durationOverrideMs: item.record.durationOverrideMs,
+          holdDurationMs: item.record.holdDurationMs,
         });
 
     if (spec.behavior && Object.hasOwn(spec.behavior, 'cooldownStartOffsetMs') && spec.behavior.cooldownStartOffsetMs === null) {

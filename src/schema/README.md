@@ -91,7 +91,7 @@ account/structured-build.ts接收 calculation-build，携带角色与装备定�
 
 场景快照的 `dependencies` 可携带该场景使用的感电影响范围或抗打断属性及其来源。给已有配装选择新场景时，求值器合并对应定义；同身份定义冲突会在导入或求值时报告。
 
-content/actions.ts定义可选的 character-actions 文档：自身identity、精确character引用、稳定actions及技能/命中/输出引用、来源、状态机和具体缺口。durationMs、cancelAfterMs、offsetsMs中的null表示未采用时刻，不能当作零。动作只引用角色伤害与参数；game-data 按实体目录发现实际存在的动作文件。
+content/actions.ts定义可选的 character-actions 文档：自身identity、精确character引用、可选stances姿态声明、稳定actions（含kind、layer、slotOrder、stance、comboStep、channel持续引导节拍、技能/命中/输出引用与可选hiddenFromActionBar）、来源、状态机和具体缺口。durationMs、cancelAfterMs、offsetsMs中的null表示未采用时刻，不能当作零。动作只引用角色伤害与参数；game-data 按实体目录发现实际存在的动作文件；轴项目动作记录可用holdDurationMs保存持续引导时长。完整规范见[角色动作集](../../docs/action-sets.md)。
 
 calculation/state-machine.ts约束event-state修订1。普通值可有单一时效；stacked必须有正整数容量、零清除值和逐层时效。同阶段priority必须唯一，不用ID裁定顺序。条件和时效使用同一BoundFormula，状态更新限于set/add/consume/clear/unknown；独立层数的逐层消耗未声明顺序时拒绝。容量未知可给已核验下界，超过可证明范围保持未知；缺口不会增加默认规则。
 
