@@ -535,18 +535,40 @@ export function summarizeTimelineSchedule(
   for (let i = 0; i < items.length; i++) {
     const item = items[i];
     const next = items[i + 1];
-    const nextCancelKind = options.nextKindOverrides?.get(item.record.id)
-      ?? (next ? (next.record.actor !== item.record.actor ? 'swap' : toCancelKind(next.kind)) : undefined);
+    const overrideNextKind = options.nextKindOverrides?.get(item.record.id);
     const { variant, spec } = resolveModeVariant(item, activeModes);
 
     const swapMs = effectiveTiming.mode === 'optimal' ? 0 : effectiveTiming.delaysMs.swap;
-    const resolved = item.kind === 'swap' && item.record.durationOverrideMs === undefined
+    const baseResolved = item.kind === 'swap' && item.record.durationOverrideMs === undefined
       ? { durationMs: swapMs, cancelMs: swapMs, timingSource: 'measured' as TimingSource, gapReason: undefined }
       : resolveActionTiming({
           weaponType: item.build?.character.identity.weaponType, kind: item.kind, variant,
-          nextKind: nextCancelKind, actionDef: item.actionDef, durationOverrideMs: item.record.durationOverrideMs,
+          actionDef: item.actionDef, durationOverrideMs: item.record.durationOverrideMs,
           holdDurationMs: item.record.holdDurationMs,
         });
+
+    const gapToNextMs = next ? Math.max(0, next.startMs - item.startMs) : Infinity;
+    const isWithinCancelWindow = Boolean(overrideNextKind) || (Boolean(next) && gapToNextMs <= baseResolved.durationMs);
+    const nextCancelKind = overrideNextKind
+      ?? (isWithinCancelWindow && next
+        ? (next.record.actor !== item.record.actor ? 'swap' : toCancelKind(next.kind))
+        : undefined);
+
+    const resolved = nextCancelKind
+      ? (item.kind === 'swap' && item.record.durationOverrideMs === undefined
+          ? baseResolved
+          : resolveActionTiming({
+              weaponType: item.build?.character.identity.weaponType, kind: item.kind, variant,
+              nextKind: nextCancelKind, actionDef: item.actionDef, durationOverrideMs: item.record.durationOverrideMs,
+              holdDurationMs: item.record.holdDurationMs,
+            }))
+      : baseResolved;
+
+    const effectiveWindupMs = !next || Boolean(overrideNextKind) || item.record.durationOverrideMs !== undefined || item.kind === 'swap'
+      ? resolved.cancelMs
+      : gapToNextMs > resolved.durationMs
+        ? resolved.durationMs
+        : Math.min(resolved.durationMs, Math.max(resolved.cancelMs, gapToNextMs));
 
     if (spec.behavior && Object.hasOwn(spec.behavior, 'cooldownStartOffsetMs') && spec.behavior.cooldownStartOffsetMs === null) {
       pushGap(gaps, item, 'resource', '冷却起算偏移未测定（null），当前按施放起点起算冷却');
@@ -585,7 +607,7 @@ export function summarizeTimelineSchedule(
       actionRecordId: item.record.id, actorId: item.record.actor, kind: item.kind,
       ...(variant ? { variant } : {}),
       startMs: item.startMs, endMs: clampMs(item.startMs + resolved.durationMs),
-      cancelReadyMs: clampMs(item.startMs + resolved.cancelMs), windupMs: resolved.cancelMs,
+      cancelReadyMs: clampMs(item.startMs + resolved.cancelMs), windupMs: effectiveWindupMs,
       hitlagMs: 0, attackSpeed: 1, timingSource: resolved.timingSource, warnings: [],
     });
   }

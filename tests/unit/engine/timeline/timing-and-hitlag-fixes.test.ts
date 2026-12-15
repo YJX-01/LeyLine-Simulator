@@ -260,4 +260,44 @@ describe('Timeline P2 Group 2: quick-input cancel sync, cancel-matrix fallback, 
     expect(withoutHitlag.summonTicks).toEqual([1000, 3000, 5000]);
     expect(withHitlag.summonTicks).toEqual([1000, 3000, 5000]);
   }, 15000);
+
+  it('does not compress an action to early-cancel frames when the next action starts after its animation completes (Sandrone E -> wait 2s -> Q)', async () => {
+    const sandrone = await loadTestBuild('sandrone', 'favoniussword');
+    const runCase = async (qTimeMs: number | null, immediateChain = false) => {
+      const project = createEmptyProject();
+      project.enemy = defaultEnemy();
+      project.timing = {
+        mode: 'optimal',
+        delaysMs: { ...OPTIMAL_ACTION_DELAYS_MS },
+        enableHitlag: false,
+        autoExpand: false,
+      };
+      const sid = addActorFromBuild(project, sandrone, '桑多涅');
+      await hydrateProjectActionStates(project);
+
+      const e = addQuickAction(project, { actorId: sid, kind: 'skill', timeMs: 0, comboStep: 1, timing: project.timing });
+      if (immediateChain) {
+        addQuickAction(project, { actorId: sid, kind: 'burst', timeMs: e.nextCursorMs, comboStep: 1, timing: project.timing });
+      } else if (qTimeMs !== null) {
+        addQuickAction(project, { actorId: sid, kind: 'burst', timeMs: qTimeMs, comboStep: 1, timing: project.timing, explicitAnchor: true });
+      }
+      const schedule = summarizeTimelineSchedule(project, { timing: project.timing });
+      return schedule.actions.find(a => a.actionRecordId === e.recordId)!;
+    };
+
+    // Wait 2s before Q: E finishes its full 46f (767ms) animation, never compressed to 100ms
+    const delayed2s = await runCase(2000);
+    expect(delayed2s.windupMs).toBe(767);
+    expect(delayed2s.cancelReadyMs).toBe(450);
+
+    // Wait 300ms before Q (inside 767ms animation window): E is cut at 300ms
+    const cancelledAt300 = await runCase(300);
+    expect(cancelledAt300.windupMs).toBe(300);
+    expect(cancelledAt300.cancelReadyMs).toBe(100);
+
+    // Immediately chain E -> Q at cursor: Q cancels E at 6f (100ms)
+    const chained = await runCase(null, true);
+    expect(chained.windupMs).toBe(100);
+    expect(chained.cancelReadyMs).toBe(100);
+  }, 15000);
 });

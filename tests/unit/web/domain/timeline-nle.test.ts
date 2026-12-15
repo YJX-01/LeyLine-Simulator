@@ -332,8 +332,8 @@ describe('timeline-actions and timeline-nle', () => {
     const jumpRec = project.timeline.find(r => r.id === jump.recordId)!;
     expect(estimateActionTiming(project, jumpRec).windupMs).toBe(380);
     expect(formatActionVariantBadge('a2')).toBe('A2');
-    expect(formatActionVariantBadge('special-skill')).toBe('特殊E');
-    expect(formatActionVariantBadge('special-burst')).toBe('特殊Q');
+    expect(formatActionVariantBadge('special-skill')).toBe('特E');
+    expect(formatActionVariantBadge('special-burst')).toBe('特Q');
 
     // Measured frame timing from actionStates overrides default estimate
     project.actionStates = [{
