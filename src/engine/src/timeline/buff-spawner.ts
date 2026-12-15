@@ -39,6 +39,14 @@ function resolveSpawnRecipients(
     grant => definitionKey(grant.effect.buff ?? grant.effect.identity) === buffKey,
   );
   if (!grants.length) return [undefined];
+  // Combined owner + excludeOwner team buffs (e.g. Kazuha C2 Autumn Whirlwind) cover both owner and teammates in one team-level bar.
+  const coversOwnerAndTeammates = grants.some(grant => grant.effect.recipient.role === 'owner')
+    && grants.some(grant => {
+      const r = grant.effect.recipient;
+      return r.role === 'team' && Boolean(r.excludeOwner)
+        && !r.elements?.length && !r.weaponTypes?.length && !r.moonsign && !r.hexerei;
+    });
+  if (coversOwnerAndTeammates) return [undefined];
   const scopes = grants.map(grant => classifyEffectRecipientScope(grant.effect, grant.entity.calculation.bundle));
   if (scopes.includes('target') || scopes.includes('team')) return [undefined];
   if (scopes.includes('on-field')) return [ownerId];

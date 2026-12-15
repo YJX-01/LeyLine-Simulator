@@ -233,7 +233,11 @@ function applyMissingFactFallback(
     || Boolean(params.counterMissing)
     || fact.value === null && fact.provenance !== 'explicit' && fact.provenance !== 'recorded'
   );
-  if (!missingBuffFact && !(params.allowHitFallback && fact === undefined)) return fact;
+  const missingHitFact = params.allowHitFallback && (
+    fact === undefined
+    || (fact.value === null && fact.provenance !== 'explicit' && fact.provenance !== 'recorded')
+  );
+  if (!missingBuffFact && !missingHitFact) return fact;
   const isHit = !missingBuffFact;
   const value = safeFactFallback(params.key, params.type, params.bounds);
   session.assume({

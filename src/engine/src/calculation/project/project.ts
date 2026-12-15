@@ -43,12 +43,26 @@ export function projectCalculationEvent(record: RecordEntry, build?: Build, acti
   const reaction = record.damage?.reaction;
   const sourceEventIds = [...new Set([...(record.sourceEventIds ?? []), ...(captureId && captureId !== record.id ? [captureId] : [])])];
   const action = resolveRecordedAction(record, build, actions);
+  const utilityKind = record.actionKind === 'dash' || record.actionKind === 'jump' || record.actionKind === 'walk' || record.actionKind === 'swap'
+    ? record.actionKind
+    : record.actionVariant === 'dash' || record.actionVariant === 'jump' || record.actionVariant === 'walk' || record.actionVariant === 'swap'
+      ? record.actionVariant
+      : undefined;
+  const resolvedSkillId = skillId ?? (utilityKind ? `utility.${utilityKind}` : undefined);
+  const resolvedActionId = record.actionId
+    ?? action.action?.id
+    ?? (record.kind === 'action'
+      ? (utilityKind
+          ? `utility.${utilityKind}`
+          : `${resolvedSkillId ?? 'action'}.${record.actionVariant ?? record.actionKind ?? 'default'}`)
+      : undefined);
+  const resolvedCategory = selected?.hit.category ?? talent?.category ?? (record.kind === 'action' ? 'other' : undefined);
   return { id: record.id, kind: record.reactionEvent || record.observedReaction ? 'reaction' : record.kind === 'damage' ? 'hit' : record.kind,
     ...(action.locked ? { occurred: false }
       : record.kind === 'action' && talent?.category === 'skill' && record.facts?.skillCooldownRemaining?.value === null
         ? { occurred: null } : {}),
     actorId: record.reactionEvent ? record.reactionEvent.triggerActorId ?? null : record.actor, targetIds: record.kind === 'damage' || record.observedReaction || record.reactionEvent ? ['target'] : [],
-    timeMs: record.timeMs, order: record.order, actionId: record.actionId ?? action.action?.id, skillId, hitId, category: selected?.hit.category ?? talent?.category,
+    timeMs: record.timeMs, order: record.order, actionId: resolvedActionId, skillId: resolvedSkillId, hitId, category: resolvedCategory,
     ...(scoped?.length ? { subjectFacts: scoped } : {}), applications: record.damage?.effectApplications ?? record.reactionEvent?.effectApplications,
     reactionId: record.reactionEvent?.family ?? record.observedReaction ?? (reaction && reaction !== 'none' && reaction.trigger === 'record-owner' ? reaction.type : undefined),
     reactionElement: record.reactionEvent?.element ?? record.crystalElement,
@@ -92,6 +106,14 @@ export function prepareProjectRuntime(world: World): PreparedRuntime {
     ...world.timeline.map(record => record.timeMs + 1),
     ...(world.stateOverrides ?? []).map(entry => (entry.endMs ?? entry.startMs) + 1),
   );
+  const normalizedOrderById = new Map<string, number>();
+  const nextOrderByTime = new Map<number, number>();
+  for (const record of [...world.timeline].sort((a, b) => a.timeMs - b.timeMs || a.order - b.order || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))) {
+    const floor = nextOrderByTime.get(record.timeMs) ?? 0;
+    const effectiveOrder = Math.max(record.order, floor);
+    normalizedOrderById.set(record.id, effectiveOrder);
+    nextOrderByTime.set(record.timeMs, effectiveOrder + 1);
+  }
   const setup: StructuredCombatSetup = {
     targets: [{ id: 'target', inputs: {
       level: enemy ? fact(quantity('count', enemy.level)) : preset(quantity('count', 100)),
@@ -111,8 +133,12 @@ export function prepareProjectRuntime(world: World): PreparedRuntime {
       facts: { [span.override.stateKey]: fact(span.override.value) },
     })),
     buffs: world.buffs ?? [],
-    events: world.timeline.map(record => projectCalculationEvent(record, builds.get(record.actor),
-      record.kind === 'action' ? world.actionStates?.find(state => state.actorId === record.actor)?.actions.actions : undefined, world.combatBaseline)),
+    events: world.timeline.map(record => {
+      const event = projectCalculationEvent(record, builds.get(record.actor),
+        record.kind === 'action' ? world.actionStates?.find(state => state.actorId === record.actor)?.actions.actions : undefined, world.combatBaseline);
+      const effectiveOrder = normalizedOrderById.get(record.id);
+      return effectiveOrder !== undefined && effectiveOrder !== event.order ? { ...event, order: effectiveOrder } : event;
+    }),
   };
   try {
     const context = createStructuredCombatContext(prepared.team, setup);
