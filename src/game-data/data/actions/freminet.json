@@ -81,7 +81,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 1
     },
     {
       "id": "freminet.normal.2",
@@ -157,7 +158,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 2
     },
     {
       "id": "freminet.normal.3",
@@ -233,7 +235,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 3
     },
     {
       "id": "freminet.normal.4",
@@ -309,7 +312,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 4
     },
     {
       "id": "freminet.charged",
@@ -318,20 +322,18 @@
       "variant": "charged",
       "durationMs": null,
       "cancelAfterMs": null,
-      "hits": [
-        {
-          "hitId": "freminet.normal.param5",
-          "offsetsMs": [
-            null
-          ]
-        },
-        {
-          "hitId": "freminet.normal.param6",
-          "offsetsMs": [
-            null
-          ]
-        }
-      ]
+      "hits": [],
+      "channel": {
+        "defaultDurationMs": 1000,
+        "minDurationMs": 383,
+        "maxDurationMs": 5000,
+        "windupMs": 933,
+        "recoveryMs": 650,
+        "tickIntervalMs": 383,
+        "firstTickOffsetMs": 383,
+        "tickHitId": "freminet.normal.param5",
+        "finishHitId": "freminet.normal.param6"
+      }
     },
     {
       "id": "freminet.plunge",
@@ -363,32 +365,6 @@
         }
       ],
       "variants": {
-        "low-plunge": {
-          "durationMs": 1417,
-          "cancelAfterMs": 717,
-          "frames": {
-            "fps": 60,
-            "anim": 85,
-            "hit": 43,
-            "canQueueAfter": 43,
-            "cancels": {
-              "normal": 56,
-              "skill": 55,
-              "burst": 57,
-              "dash": 43,
-              "jump": 84,
-              "swap": 67
-            }
-          },
-          "hits": [
-            {
-              "hitId": "freminet.normal.param10",
-              "offsetsMs": [
-                717
-              ]
-            }
-          ]
-        },
         "collision": {
           "hits": [
             {
@@ -404,40 +380,77 @@
               ]
             }
           ]
-        },
-        "low-plunge-collision": {
-          "durationMs": 1417,
-          "cancelAfterMs": 717,
-          "frames": {
-            "fps": 60,
-            "anim": 85,
-            "hit": 43,
-            "canQueueAfter": 43,
-            "cancels": {
-              "normal": 56,
-              "skill": 55,
-              "burst": 57,
-              "dash": 43,
-              "jump": 84,
-              "swap": 67
-            }
-          },
-          "hits": [
-            {
-              "hitId": "freminet.normal.param9",
-              "offsetsMs": [
-                617
-              ]
-            },
-            {
-              "hitId": "freminet.normal.param10",
-              "offsetsMs": [
-                717
-              ]
-            }
+        }
+      },
+      "slotOrder": 1
+    },
+    {
+      "id": "freminet.plunge.low-plunge",
+      "skillId": "freminet.normal",
+      "kind": "plunge",
+      "variant": "low-plunge",
+      "durationMs": 1417,
+      "cancelAfterMs": 717,
+      "frames": {
+        "fps": 60,
+        "anim": 85,
+        "hit": 43,
+        "canQueueAfter": 43,
+        "cancels": {
+          "normal": 56,
+          "skill": 55,
+          "burst": 57,
+          "dash": 43,
+          "jump": 84,
+          "swap": 67
+        }
+      },
+      "hits": [
+        {
+          "hitId": "freminet.normal.param10",
+          "offsetsMs": [
+            717
           ]
         }
-      }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "freminet.plunge.low-plunge-collision",
+      "skillId": "freminet.normal",
+      "kind": "plunge",
+      "variant": "low-plunge-collision",
+      "durationMs": 1417,
+      "cancelAfterMs": 717,
+      "frames": {
+        "fps": 60,
+        "anim": 85,
+        "hit": 43,
+        "canQueueAfter": 43,
+        "cancels": {
+          "normal": 56,
+          "skill": 55,
+          "burst": 57,
+          "dash": 43,
+          "jump": 84,
+          "swap": 67
+        }
+      },
+      "hits": [
+        {
+          "hitId": "freminet.normal.param9",
+          "offsetsMs": [
+            617
+          ]
+        },
+        {
+          "hitId": "freminet.normal.param10",
+          "offsetsMs": [
+            717
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "freminet.skill",
@@ -553,7 +566,9 @@
           "icdGroup": "default",
           "icdTag": "elemental-art"
         }
-      ]
+      ],
+      "layer": "L3",
+      "slotOrder": 1
     },
     {
       "id": "freminet.skill.pressure-1",
@@ -606,7 +621,9 @@
           "icdGroup": "default",
           "icdTag": "elemental-art"
         }
-      ]
+      ],
+      "layer": "L3",
+      "slotOrder": 2
     },
     {
       "id": "freminet.skill.pressure-2",
@@ -659,7 +676,9 @@
           "icdGroup": "default",
           "icdTag": "elemental-art"
         }
-      ]
+      ],
+      "layer": "L3",
+      "slotOrder": 3
     },
     {
       "id": "freminet.skill.pressure-3",
@@ -712,7 +731,9 @@
           "icdGroup": "default",
           "icdTag": "elemental-art"
         }
-      ]
+      ],
+      "layer": "L3",
+      "slotOrder": 4
     },
     {
       "id": "freminet.skill.pressure-4",
@@ -762,7 +783,9 @@
           "icdMs": 300
         }
       ],
-      "applications": []
+      "applications": [],
+      "layer": "L3",
+      "slotOrder": 5
     },
     {
       "id": "freminet.burst",

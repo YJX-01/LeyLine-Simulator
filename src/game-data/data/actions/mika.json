@@ -47,7 +47,8 @@
             "canBeDefenseHalted": false
           }
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "mika.normal.2",
@@ -89,7 +90,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "mika.normal.3",
@@ -131,7 +133,8 @@
             "canBeDefenseHalted": false
           }
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "mika.normal.4",
@@ -183,7 +186,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "mika.normal.5",
@@ -224,7 +228,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 5
     },
     {
       "id": "mika.charged",
@@ -395,7 +400,8 @@
             "constellation": 6
           }
         }
-      ]
+      ],
+      "slotOrder": 1
     },
     {
       "id": "mika.skill.hold",
@@ -499,7 +505,8 @@
             "constellation": 6
           }
         }
-      ]
+      ],
+      "slotOrder": 2
     },
     {
       "id": "mika.burst",

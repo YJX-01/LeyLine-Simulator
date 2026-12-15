@@ -47,7 +47,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "iansan.normal.2",
@@ -89,7 +90,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "iansan.normal.3",
@@ -130,7 +132,8 @@
             "canBeDefenseHalted": false
           }
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "iansan.charged",
@@ -172,7 +175,8 @@
             "deployable": true
           }
         }
-      ]
+      ],
+      "slotOrder": 1
     },
     {
       "id": "iansan.charged.swift-stormflight",
@@ -246,7 +250,8 @@
             "constellation": 2
           }
         }
-      ]
+      ],
+      "slotOrder": 2
     },
     {
       "id": "iansan.plunge",
@@ -557,7 +562,8 @@
             "constellation": 2
           }
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     }
   ],
   "calculation": {

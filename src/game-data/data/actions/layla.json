@@ -50,7 +50,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "layla.normal.2",
@@ -95,7 +96,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "layla.normal.3",
@@ -139,7 +141,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "layla.charged",

@@ -45,7 +45,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "navia.normal.2",
@@ -85,7 +86,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "navia.normal.3",
@@ -132,7 +134,8 @@
             "deployable": true
           }
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "navia.normal.4",
@@ -172,7 +175,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "navia.charged",
@@ -181,20 +185,18 @@
       "variant": "charged",
       "durationMs": null,
       "cancelAfterMs": null,
-      "hits": [
-        {
-          "hitId": "navia.normal.param5",
-          "offsetsMs": [
-            null
-          ]
-        },
-        {
-          "hitId": "navia.normal.param6",
-          "offsetsMs": [
-            null
-          ]
-        }
-      ]
+      "hits": [],
+      "channel": {
+        "defaultDurationMs": 1000,
+        "minDurationMs": 383,
+        "maxDurationMs": 5000,
+        "windupMs": 933,
+        "recoveryMs": 650,
+        "tickIntervalMs": 383,
+        "firstTickOffsetMs": 383,
+        "tickHitId": "navia.normal.param5",
+        "finishHitId": "navia.normal.param6"
+      }
     },
     {
       "id": "navia.plunge",
@@ -226,32 +228,6 @@
         }
       ],
       "variants": {
-        "low-plunge": {
-          "durationMs": 1367,
-          "cancelAfterMs": 1033,
-          "frames": {
-            "fps": 60,
-            "anim": 82,
-            "hit": 37,
-            "canQueueAfter": 37,
-            "cancels": {
-              "normal": 50,
-              "skill": 50,
-              "burst": 50,
-              "dash": 37,
-              "walk": 80,
-              "swap": 62
-            }
-          },
-          "hits": [
-            {
-              "hitId": "navia.normal.param10",
-              "offsetsMs": [
-                617
-              ]
-            }
-          ]
-        },
         "collision": {
           "hits": [
             {
@@ -267,40 +243,77 @@
               ]
             }
           ]
-        },
-        "low-plunge-collision": {
-          "durationMs": 1367,
-          "cancelAfterMs": 1033,
-          "frames": {
-            "fps": 60,
-            "anim": 82,
-            "hit": 37,
-            "canQueueAfter": 37,
-            "cancels": {
-              "normal": 50,
-              "skill": 50,
-              "burst": 50,
-              "dash": 37,
-              "walk": 80,
-              "swap": 62
-            }
-          },
-          "hits": [
-            {
-              "hitId": "navia.normal.param9",
-              "offsetsMs": [
-                517
-              ]
-            },
-            {
-              "hitId": "navia.normal.param10",
-              "offsetsMs": [
-                617
-              ]
-            }
+        }
+      },
+      "slotOrder": 1
+    },
+    {
+      "id": "navia.plunge.low-plunge",
+      "skillId": "navia.normal",
+      "kind": "plunge",
+      "variant": "low-plunge",
+      "durationMs": 1367,
+      "cancelAfterMs": 1033,
+      "frames": {
+        "fps": 60,
+        "anim": 82,
+        "hit": 37,
+        "canQueueAfter": 37,
+        "cancels": {
+          "normal": 50,
+          "skill": 50,
+          "burst": 50,
+          "dash": 37,
+          "walk": 80,
+          "swap": 62
+        }
+      },
+      "hits": [
+        {
+          "hitId": "navia.normal.param10",
+          "offsetsMs": [
+            617
           ]
         }
-      }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "navia.plunge.low-plunge-collision",
+      "skillId": "navia.normal",
+      "kind": "plunge",
+      "variant": "low-plunge-collision",
+      "durationMs": 1367,
+      "cancelAfterMs": 1033,
+      "frames": {
+        "fps": 60,
+        "anim": 82,
+        "hit": 37,
+        "canQueueAfter": 37,
+        "cancels": {
+          "normal": 50,
+          "skill": 50,
+          "burst": 50,
+          "dash": 37,
+          "walk": 80,
+          "swap": 62
+        }
+      },
+      "hits": [
+        {
+          "hitId": "navia.normal.param9",
+          "offsetsMs": [
+            517
+          ]
+        },
+        {
+          "hitId": "navia.normal.param10",
+          "offsetsMs": [
+            617
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "navia.skill",
@@ -391,25 +404,98 @@
           }
         }
       ],
-      "variants": {
-        "full-shrapnel": {
-          "durationMs": 683,
-          "cancelAfterMs": 667,
-          "frames": {
-            "fps": 60,
-            "anim": 41,
-            "hit": 20,
-            "canQueueAfter": 24,
-            "cancels": {
-              "normal": 40,
-              "dash": 26,
-              "jump": 24,
-              "walk": 39,
-              "swap": 40
+      "slotOrder": 1
+    },
+    {
+      "id": "navia.skill.full-shrapnel",
+      "skillId": "navia.skill",
+      "kind": "skill",
+      "variant": "full-shrapnel",
+      "durationMs": 683,
+      "cancelAfterMs": 667,
+      "frames": {
+        "fps": 60,
+        "anim": 41,
+        "hit": 20,
+        "canQueueAfter": 24,
+        "cancels": {
+          "normal": 40,
+          "dash": 26,
+          "jump": 24,
+          "walk": 39,
+          "swap": 40
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 183,
+        "snapshotOffsetMs": 183,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "navia.skill.param1",
+          "offsetsMs": [
+            333
+          ],
+          "snapshotOffsetMs": 183
+        }
+      ],
+      "particles": [
+        {
+          "element": "geo",
+          "countMin": 3,
+          "countMax": 4,
+          "distribution": [
+            {
+              "count": 3,
+              "probability": 0.5
+            },
+            {
+              "count": 4,
+              "probability": 0.5
             }
+          ],
+          "spawnOffsetMs": 333,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 200
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 333,
+          "element": "geo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "navia.surging-blade",
+        "spawnOffsetMs": 183,
+        "firstTickOffsetMs": 1067,
+        "durationMs": 1068,
+        "tickCap": 1,
+        "hitId": "navia.skill.param5",
+        "replayPolicy": "replace",
+        "deployable": true
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "navia.a0.undisclosed-distribution"
+          },
+          "offsetMs": 183,
+          "durationMs": 4000,
+          "hitlagAffected": true,
+          "clearOnExitField": false,
+          "activation": {
+            "ascension": 1
           }
         }
-      }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "navia.skill.hold",
@@ -500,24 +586,97 @@
           }
         }
       ],
-      "variants": {
-        "full-shrapnel": {
-          "durationMs": 1217,
-          "cancelAfterMs": 1183,
-          "frames": {
-            "fps": 60,
-            "anim": 73,
-            "hit": 50,
-            "canQueueAfter": 56,
-            "cancels": {
-              "dash": 56,
-              "jump": 56,
-              "walk": 70,
-              "swap": 71
+      "slotOrder": 2
+    },
+    {
+      "id": "navia.skill.hold.full-shrapnel",
+      "skillId": "navia.skill",
+      "kind": "skill",
+      "variant": "hold-full-shrapnel",
+      "durationMs": 1217,
+      "cancelAfterMs": 1183,
+      "frames": {
+        "fps": 60,
+        "anim": 73,
+        "hit": 50,
+        "canQueueAfter": 56,
+        "cancels": {
+          "dash": 56,
+          "jump": 56,
+          "walk": 70,
+          "swap": 71
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 683,
+        "snapshotOffsetMs": 683,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "navia.skill.param1",
+          "offsetsMs": [
+            833
+          ],
+          "snapshotOffsetMs": 683
+        }
+      ],
+      "particles": [
+        {
+          "element": "geo",
+          "countMin": 3,
+          "countMax": 4,
+          "distribution": [
+            {
+              "count": 3,
+              "probability": 0.5
+            },
+            {
+              "count": 4,
+              "probability": 0.5
             }
+          ],
+          "spawnOffsetMs": 833,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 200
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 833,
+          "element": "geo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "navia.surging-blade",
+        "spawnOffsetMs": 683,
+        "firstTickOffsetMs": 1067,
+        "durationMs": 1068,
+        "tickCap": 1,
+        "hitId": "navia.skill.param5",
+        "replayPolicy": "replace",
+        "deployable": true
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "navia.a0.undisclosed-distribution"
+          },
+          "offsetMs": 683,
+          "durationMs": 4000,
+          "hitlagAffected": true,
+          "clearOnExitField": false,
+          "activation": {
+            "ascension": 1
           }
         }
-      }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "navia.skill.c2",
@@ -622,7 +781,8 @@
             "ascension": 1
           }
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "navia.burst",

@@ -49,7 +49,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "charlotte.normal.2",
@@ -93,7 +94,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "charlotte.normal.3",
@@ -137,7 +139,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "charlotte.charged",
@@ -232,43 +235,6 @@
         }
       ],
       "variants": {
-        "low-plunge": {
-          "durationMs": 1083,
-          "cancelAfterMs": 733,
-          "frames": {
-            "fps": 60,
-            "anim": 65,
-            "hit": 44,
-            "canQueueAfter": 44,
-            "cancels": {
-              "normal": 57,
-              "charged": 47,
-              "skill": 57,
-              "burst": 56,
-              "dash": 44,
-              "walk": 64,
-              "swap": 48
-            }
-          },
-          "hits": [
-            {
-              "hitId": "charlotte.normal.param7",
-              "offsetsMs": [
-                733
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 733,
-              "element": "cryo",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ]
-        },
         "collision": {
           "hits": [
             {
@@ -294,51 +260,99 @@
               "noICD": true
             }
           ]
-        },
-        "low-plunge-collision": {
-          "durationMs": 1083,
-          "cancelAfterMs": 733,
-          "frames": {
-            "fps": 60,
-            "anim": 65,
-            "hit": 44,
-            "canQueueAfter": 44,
-            "cancels": {
-              "normal": 57,
-              "charged": 47,
-              "skill": 57,
-              "burst": 56,
-              "dash": 44,
-              "walk": 64,
-              "swap": 48
-            }
-          },
-          "hits": [
-            {
-              "hitId": "charlotte.normal.param6",
-              "offsetsMs": [
-                633
-              ]
-            },
-            {
-              "hitId": "charlotte.normal.param7",
-              "offsetsMs": [
-                733
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 733,
-              "element": "cryo",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
+        }
+      },
+      "slotOrder": 1
+    },
+    {
+      "id": "charlotte.plunge.low-plunge",
+      "skillId": "charlotte.normal",
+      "kind": "plunge",
+      "variant": "low-plunge",
+      "durationMs": 1083,
+      "cancelAfterMs": 733,
+      "frames": {
+        "fps": 60,
+        "anim": 65,
+        "hit": 44,
+        "canQueueAfter": 44,
+        "cancels": {
+          "normal": 57,
+          "charged": 47,
+          "skill": 57,
+          "burst": 56,
+          "dash": 44,
+          "walk": 64,
+          "swap": 48
+        }
+      },
+      "hits": [
+        {
+          "hitId": "charlotte.normal.param7",
+          "offsetsMs": [
+            733
           ]
         }
-      }
+      ],
+      "applications": [
+        {
+          "offsetMs": 733,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "charlotte.plunge.low-plunge-collision",
+      "skillId": "charlotte.normal",
+      "kind": "plunge",
+      "variant": "low-plunge-collision",
+      "durationMs": 1083,
+      "cancelAfterMs": 733,
+      "frames": {
+        "fps": 60,
+        "anim": 65,
+        "hit": 44,
+        "canQueueAfter": 44,
+        "cancels": {
+          "normal": 57,
+          "charged": 47,
+          "skill": 57,
+          "burst": 56,
+          "dash": 44,
+          "walk": 64,
+          "swap": 48
+        }
+      },
+      "hits": [
+        {
+          "hitId": "charlotte.normal.param6",
+          "offsetsMs": [
+            633
+          ]
+        },
+        {
+          "hitId": "charlotte.normal.param7",
+          "offsetsMs": [
+            733
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 733,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "charlotte.skill",
@@ -431,7 +445,8 @@
             "constellation": 2
           }
         }
-      ]
+      ],
+      "slotOrder": 1
     },
     {
       "id": "charlotte.skill.hold",
@@ -537,7 +552,8 @@
             "constellation": 2
           }
         }
-      ]
+      ],
+      "slotOrder": 2
     },
     {
       "id": "charlotte.burst",
@@ -663,7 +679,8 @@
           "icdTag": null,
           "noICD": true
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     }
   ],
   "calculation": {

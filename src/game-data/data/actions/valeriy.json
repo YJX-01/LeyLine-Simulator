@@ -21,7 +21,8 @@
             null
           ]
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "valeriy.normal.2",
@@ -37,7 +38,8 @@
             null
           ]
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "valeriy.normal.3",
@@ -53,7 +55,8 @@
             null
           ]
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "valeriy.charged",

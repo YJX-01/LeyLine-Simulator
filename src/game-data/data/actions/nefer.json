@@ -46,7 +46,8 @@
             "canBeDefenseHalted": false
           }
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "nefer.normal.2",
@@ -87,7 +88,8 @@
             "canBeDefenseHalted": false
           }
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "nefer.normal.3",
@@ -133,7 +135,8 @@
             "canBeDefenseHalted": false
           }
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "nefer.normal.4",
@@ -174,7 +177,8 @@
             "canBeDefenseHalted": false
           }
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "nefer.charged",
@@ -225,97 +229,106 @@
           "noICD": true
         }
       ],
-      "variants": {
-        "phantasm": {
-          "durationMs": 1750,
-          "cancelAfterMs": 167,
-          "frames": {
-            "fps": 60,
-            "anim": 105,
-            "lands": [
-              10,
-              29,
-              37,
-              61,
-              61
-            ],
-            "cancels": {
-              "normal": 69,
-              "charged": 65,
-              "skill": 10,
-              "burst": 10,
-              "dash": 10,
-              "jump": 10,
-              "swap": 10
-            }
-          },
-          "hits": [
-            {
-              "hitId": "nefer.skill.param5",
-              "offsetsMs": [
-                167
-              ],
-              "hitlag": {
-                "haltFrames": 4,
-                "factor": 0.01,
-                "canBeDefenseHalted": false
-              }
-            },
-            {
-              "hitId": "nefer.skill.phantasm-shadow-1",
-              "offsetsMs": [
-                483
-              ]
-            },
-            {
-              "hitId": "nefer.skill.phantasm-shadow-2",
-              "offsetsMs": [
-                617
-              ]
-            },
-            {
-              "hitId": "nefer.skill.param7",
-              "offsetsMs": [
-                1017
-              ],
-              "hitlag": {
-                "haltFrames": 5,
-                "factor": 0.01,
-                "canBeDefenseHalted": false
-              }
-            },
-            {
-              "hitId": "nefer.skill.phantasm-shadow-3",
-              "offsetsMs": [
-                1017
-              ],
-              "hitlag": {
-                "haltFrames": 5,
-                "factor": 0.01,
-                "canBeDefenseHalted": false
-              }
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 167,
-              "element": "dendro",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            },
-            {
-              "offsetMs": 1017,
-              "element": "dendro",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ]
+      "slotOrder": 1
+    },
+    {
+      "id": "nefer.charged.phantasm",
+      "skillId": "nefer.normal",
+      "kind": "charged",
+      "variant": "phantasm",
+      "durationMs": 1750,
+      "cancelAfterMs": 167,
+      "frames": {
+        "fps": 60,
+        "anim": 105,
+        "lands": [
+          10,
+          29,
+          37,
+          61,
+          61
+        ],
+        "cancels": {
+          "normal": 69,
+          "charged": 65,
+          "skill": 10,
+          "burst": 10,
+          "dash": 10,
+          "jump": 10,
+          "swap": 10
+        },
+        "hitlag": {
+          "haltFrames": 4,
+          "factor": 0.01,
+          "canBeDefenseHalted": false
         }
-      }
+      },
+      "hits": [
+        {
+          "hitId": "nefer.skill.param5",
+          "offsetsMs": [
+            167
+          ],
+          "hitlag": {
+            "haltFrames": 4,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        },
+        {
+          "hitId": "nefer.skill.phantasm-shadow-1",
+          "offsetsMs": [
+            483
+          ]
+        },
+        {
+          "hitId": "nefer.skill.phantasm-shadow-2",
+          "offsetsMs": [
+            617
+          ]
+        },
+        {
+          "hitId": "nefer.skill.param7",
+          "offsetsMs": [
+            1017
+          ],
+          "hitlag": {
+            "haltFrames": 5,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        },
+        {
+          "hitId": "nefer.skill.phantasm-shadow-3",
+          "offsetsMs": [
+            1017
+          ],
+          "hitlag": {
+            "haltFrames": 5,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 167,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        },
+        {
+          "offsetMs": 1017,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "slotOrder": 2
     },
     {
       "id": "nefer.charged.phantasm.c6",
@@ -410,7 +423,8 @@
           "icdTag": null,
           "noICD": true
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "nefer.plunge",

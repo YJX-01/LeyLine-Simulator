@@ -98,7 +98,7 @@ const CONSTELLATION_ONLY_ID_RE = /[._-]c[1-6](?:[._-]|$)/i;
 const ENTRY_ACTION_RE = /(?:^|[._-])(swap-wave|swap-in|entry|nightsoul-transmission)(?:[._-]|$)/i;
 const SPECIAL_SKILL_VARIANT_RE = /^(?:special-skill|recast|overcharged|impale(?:-tier-\d+)?|e[2-9]|special-\d+)$/i;
 const SPECIAL_BURST_VARIANT_RE = /^(?:special-burst|burst-kick)$/i;
-const HOLD_SKILL_VARIANT_RE = /^hold(?:-\d+)?$/i;
+const HOLD_SKILL_VARIANT_RE = /^(?:short-)?hold(?:-\d+)?$/i;
 const BASE_NORMAL_VARIANT_RE = /^[an](\d+)$/i;
 const STANCE_STEP_RE = /(\d+)$/;
 
@@ -268,7 +268,7 @@ export function formatActionDefinitionBadge(
     if (kind === 'plunge') return '下落';
     if (kind === 'skill') {
       const v = (variant ?? actionDef.variant ?? '').toLowerCase();
-      if (HOLD_SKILL_VARIANT_RE.test(v)) return '长E';
+      if (HOLD_SKILL_VARIANT_RE.test(v) || actionDef.id.includes('.hold')) return '长E';
       if (actionDef.slotOrder && actionDef.slotOrder > 1) return `E${actionDef.slotOrder}`;
       return 'E';
     }
@@ -570,7 +570,7 @@ export function buildActorActionPalette(
   const skillOptions: PaletteActionChoice[] = sortedSkills.length > 0
     ? sortedSkills.map((entry, idx, arr) => {
         const label = genericSkillOptionLabel(entry, idx, arr.length);
-        const isHold = HOLD_SKILL_VARIANT_RE.test(entry.variant ?? '');
+        const isHold = HOLD_SKILL_VARIANT_RE.test(entry.variant ?? '') || entry.id.includes('.hold');
         return {
           key: entry.id,
           actionId: entry.id,

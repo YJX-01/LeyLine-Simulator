@@ -50,7 +50,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "lynette.normal.2",
@@ -95,7 +96,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "lynette.normal.3",
@@ -149,7 +151,8 @@
             "canBeDefenseHalted": false
           }
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "lynette.normal.4",
@@ -193,7 +196,8 @@
             "canBeDefenseHalted": false
           }
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "lynette.charged",
@@ -265,32 +269,6 @@
         }
       ],
       "variants": {
-        "low-plunge": {
-          "durationMs": 1217,
-          "cancelAfterMs": 750,
-          "frames": {
-            "fps": 60,
-            "anim": 73,
-            "hit": 45,
-            "canQueueAfter": 45,
-            "cancels": {
-              "normal": 58,
-              "skill": 58,
-              "burst": 58,
-              "dash": 45,
-              "walk": 72,
-              "swap": 59
-            }
-          },
-          "hits": [
-            {
-              "hitId": "lynette.normal.param10",
-              "offsetsMs": [
-                750
-              ]
-            }
-          ]
-        },
         "collision": {
           "hits": [
             {
@@ -306,40 +284,77 @@
               ]
             }
           ]
-        },
-        "low-plunge-collision": {
-          "durationMs": 1217,
-          "cancelAfterMs": 750,
-          "frames": {
-            "fps": 60,
-            "anim": 73,
-            "hit": 45,
-            "canQueueAfter": 45,
-            "cancels": {
-              "normal": 58,
-              "skill": 58,
-              "burst": 58,
-              "dash": 45,
-              "walk": 72,
-              "swap": 59
-            }
-          },
-          "hits": [
-            {
-              "hitId": "lynette.normal.param9",
-              "offsetsMs": [
-                650
-              ]
-            },
-            {
-              "hitId": "lynette.normal.param10",
-              "offsetsMs": [
-                750
-              ]
-            }
+        }
+      },
+      "slotOrder": 1
+    },
+    {
+      "id": "lynette.plunge.low-plunge",
+      "skillId": "lynette.normal",
+      "kind": "plunge",
+      "variant": "low-plunge",
+      "durationMs": 1217,
+      "cancelAfterMs": 750,
+      "frames": {
+        "fps": 60,
+        "anim": 73,
+        "hit": 45,
+        "canQueueAfter": 45,
+        "cancels": {
+          "normal": 58,
+          "skill": 58,
+          "burst": 58,
+          "dash": 45,
+          "walk": 72,
+          "swap": 59
+        }
+      },
+      "hits": [
+        {
+          "hitId": "lynette.normal.param10",
+          "offsetsMs": [
+            750
           ]
         }
-      }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "lynette.plunge.low-plunge-collision",
+      "skillId": "lynette.normal",
+      "kind": "plunge",
+      "variant": "low-plunge-collision",
+      "durationMs": 1217,
+      "cancelAfterMs": 750,
+      "frames": {
+        "fps": 60,
+        "anim": 73,
+        "hit": 45,
+        "canQueueAfter": 45,
+        "cancels": {
+          "normal": 58,
+          "skill": 58,
+          "burst": 58,
+          "dash": 45,
+          "walk": 72,
+          "swap": 59
+        }
+      },
+      "hits": [
+        {
+          "hitId": "lynette.normal.param9",
+          "offsetsMs": [
+            650
+          ]
+        },
+        {
+          "hitId": "lynette.normal.param10",
+          "offsetsMs": [
+            750
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "lynette.skill",
@@ -419,83 +434,87 @@
           }
         }
       ],
-      "variants": {
-        "hold": {
-          "durationMs": 1267,
-          "cancelAfterMs": 1033,
-          "frames": {
-            "fps": 60,
-            "anim": 76,
-            "hit": 51,
-            "canQueueAfter": 62,
-            "cancels": {
-              "normal": 64,
-              "skill": 64,
-              "burst": 64,
-              "dash": 63,
-              "jump": 66,
-              "swap": 62
-            }
-          },
-          "behavior": {
-            "cooldownStartOffsetMs": 817,
-            "attackSpeedAffected": false
-          },
-          "hits": [
-            {
-              "hitId": "lynette.skill.param1",
-              "offsetsMs": [
-                850
-              ]
-            }
-          ],
-          "particles": [
-            {
-              "element": "anemo",
-              "countMin": 4,
-              "countMax": 4,
-              "spawnOffsetMs": 850,
-              "travelMs": 1667,
-              "sourceKind": "hit",
-              "icdMs": 600
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 850,
-              "element": "anemo",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ],
-          "summonCadence": {
-            "id": "lynette.surging-blade",
-            "spawnOffsetMs": 850,
-            "firstTickOffsetMs": 467,
-            "durationMs": 468,
-            "tickCap": 1,
-            "hitId": "lynette.skill.param3",
-            "replayPolicy": "replace",
-            "deployable": true,
-            "hitlagAffected": false
-          },
-          "spawnsBuffs": [
-            {
-              "buff": {
-                "id": "lynette.c6.enigma-anemo"
-              },
-              "offsetMs": 667,
-              "durationMs": 6400,
-              "hitlagAffected": true,
-              "activation": {
-                "constellation": 6
-              }
-            }
+      "slotOrder": 1
+    },
+    {
+      "id": "lynette.skill.hold",
+      "skillId": "lynette.skill",
+      "kind": "skill",
+      "variant": "hold",
+      "durationMs": 1267,
+      "cancelAfterMs": 1033,
+      "frames": {
+        "fps": 60,
+        "anim": 76,
+        "hit": 51,
+        "canQueueAfter": 62,
+        "cancels": {
+          "normal": 64,
+          "skill": 64,
+          "burst": 64,
+          "dash": 63,
+          "jump": 66,
+          "swap": 62
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 817,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "lynette.skill.param1",
+          "offsetsMs": [
+            850
           ]
         }
-      }
+      ],
+      "particles": [
+        {
+          "element": "anemo",
+          "countMin": 4,
+          "countMax": 4,
+          "spawnOffsetMs": 850,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 600
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 850,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "lynette.surging-blade",
+        "spawnOffsetMs": 850,
+        "firstTickOffsetMs": 467,
+        "durationMs": 468,
+        "tickCap": 1,
+        "hitId": "lynette.skill.param3",
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "lynette.c6.enigma-anemo"
+          },
+          "offsetMs": 667,
+          "durationMs": 6400,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 6
+          }
+        }
+      ],
+      "slotOrder": 2
     },
     {
       "id": "lynette.burst",

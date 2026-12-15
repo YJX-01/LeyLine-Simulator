@@ -59,7 +59,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 1
     },
     {
       "id": "kaveh.normal.2",
@@ -113,7 +114,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 2
     },
     {
       "id": "kaveh.normal.3",
@@ -167,7 +169,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 3
     },
     {
       "id": "kaveh.normal.4",
@@ -221,7 +224,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 4
     },
     {
       "id": "kaveh.charged",
@@ -230,20 +234,18 @@
       "variant": "charged",
       "durationMs": null,
       "cancelAfterMs": null,
-      "hits": [
-        {
-          "hitId": "kaveh.normal.param5",
-          "offsetsMs": [
-            null
-          ]
-        },
-        {
-          "hitId": "kaveh.normal.param6",
-          "offsetsMs": [
-            null
-          ]
-        }
-      ]
+      "hits": [],
+      "channel": {
+        "defaultDurationMs": 1000,
+        "minDurationMs": 383,
+        "maxDurationMs": 5000,
+        "windupMs": 933,
+        "recoveryMs": 650,
+        "tickIntervalMs": 383,
+        "firstTickOffsetMs": 383,
+        "tickHitId": "kaveh.normal.param5",
+        "finishHitId": "kaveh.normal.param6"
+      }
     },
     {
       "id": "kaveh.plunge",
@@ -275,32 +277,6 @@
         }
       ],
       "variants": {
-        "low-plunge": {
-          "durationMs": 1417,
-          "cancelAfterMs": 683,
-          "frames": {
-            "fps": 60,
-            "anim": 85,
-            "hit": 41,
-            "canQueueAfter": 41,
-            "cancels": {
-              "normal": 54,
-              "skill": 54,
-              "burst": 55,
-              "dash": 41,
-              "walk": 84,
-              "swap": 65
-            }
-          },
-          "hits": [
-            {
-              "hitId": "kaveh.normal.param10",
-              "offsetsMs": [
-                683
-              ]
-            }
-          ]
-        },
         "collision": {
           "hits": [
             {
@@ -316,40 +292,77 @@
               ]
             }
           ]
-        },
-        "low-plunge-collision": {
-          "durationMs": 1417,
-          "cancelAfterMs": 683,
-          "frames": {
-            "fps": 60,
-            "anim": 85,
-            "hit": 41,
-            "canQueueAfter": 41,
-            "cancels": {
-              "normal": 54,
-              "skill": 54,
-              "burst": 55,
-              "dash": 41,
-              "walk": 84,
-              "swap": 65
-            }
-          },
-          "hits": [
-            {
-              "hitId": "kaveh.normal.param9",
-              "offsetsMs": [
-                583
-              ]
-            },
-            {
-              "hitId": "kaveh.normal.param10",
-              "offsetsMs": [
-                683
-              ]
-            }
+        }
+      },
+      "slotOrder": 1
+    },
+    {
+      "id": "kaveh.plunge.low-plunge",
+      "skillId": "kaveh.normal",
+      "kind": "plunge",
+      "variant": "low-plunge",
+      "durationMs": 1417,
+      "cancelAfterMs": 683,
+      "frames": {
+        "fps": 60,
+        "anim": 85,
+        "hit": 41,
+        "canQueueAfter": 41,
+        "cancels": {
+          "normal": 54,
+          "skill": 54,
+          "burst": 55,
+          "dash": 41,
+          "walk": 84,
+          "swap": 65
+        }
+      },
+      "hits": [
+        {
+          "hitId": "kaveh.normal.param10",
+          "offsetsMs": [
+            683
           ]
         }
-      }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "kaveh.plunge.low-plunge-collision",
+      "skillId": "kaveh.normal",
+      "kind": "plunge",
+      "variant": "low-plunge-collision",
+      "durationMs": 1417,
+      "cancelAfterMs": 683,
+      "frames": {
+        "fps": 60,
+        "anim": 85,
+        "hit": 41,
+        "canQueueAfter": 41,
+        "cancels": {
+          "normal": 54,
+          "skill": 54,
+          "burst": 55,
+          "dash": 41,
+          "walk": 84,
+          "swap": 65
+        }
+      },
+      "hits": [
+        {
+          "hitId": "kaveh.normal.param9",
+          "offsetsMs": [
+            583
+          ]
+        },
+        {
+          "hitId": "kaveh.normal.param10",
+          "offsetsMs": [
+            683
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "kaveh.skill",
@@ -534,7 +547,8 @@
           "icdTag": null,
           "noICD": true
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     }
   ],
   "calculation": {

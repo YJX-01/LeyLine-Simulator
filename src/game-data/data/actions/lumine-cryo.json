@@ -62,7 +62,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 1
     },
     {
       "id": "lumine-cryo.normal.2",
@@ -119,7 +120,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 2
     },
     {
       "id": "lumine-cryo.normal.3",
@@ -176,7 +178,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 3
     },
     {
       "id": "lumine-cryo.normal.4",
@@ -233,7 +236,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 4
     },
     {
       "id": "lumine-cryo.normal.5",
@@ -289,7 +293,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 5
     },
     {
       "id": "lumine-cryo.charged",
@@ -481,99 +486,6 @@
         }
       ],
       "variants": {
-        "low-plunge": {
-          "durationMs": 1233,
-          "cancelAfterMs": 783,
-          "frames": {
-            "fps": 60,
-            "anim": 74,
-            "hit": 47,
-            "canQueueAfter": 47,
-            "cancels": {
-              "normal": 58,
-              "skill": 58,
-              "burst": 58,
-              "dash": 47,
-              "swap": 61
-            }
-          },
-          "hits": [
-            {
-              "hitId": "lumine-cryo.normal.param10",
-              "offsetsMs": [
-                783
-              ]
-            }
-          ]
-        },
-        "high-collision": {
-          "frames": {
-            "fps": 60,
-            "anim": 75,
-            "hit": 48,
-            "lands": [
-              41,
-              48
-            ],
-            "canQueueAfter": 48,
-            "cancels": {
-              "normal": 58,
-              "skill": 60,
-              "burst": 59,
-              "dash": 48,
-              "swap": 62
-            }
-          },
-          "hits": [
-            {
-              "hitId": "lumine-cryo.normal.param9",
-              "offsetsMs": [
-                683
-              ]
-            },
-            {
-              "hitId": "lumine-cryo.normal.param11",
-              "offsetsMs": [
-                800
-              ]
-            }
-          ]
-        },
-        "low-collision": {
-          "durationMs": 1233,
-          "cancelAfterMs": 783,
-          "frames": {
-            "fps": 60,
-            "anim": 74,
-            "hit": 47,
-            "lands": [
-              41,
-              47
-            ],
-            "canQueueAfter": 47,
-            "cancels": {
-              "normal": 58,
-              "skill": 58,
-              "burst": 58,
-              "dash": 47,
-              "swap": 61
-            }
-          },
-          "hits": [
-            {
-              "hitId": "lumine-cryo.normal.param9",
-              "offsetsMs": [
-                683
-              ]
-            },
-            {
-              "hitId": "lumine-cryo.normal.param10",
-              "offsetsMs": [
-                783
-              ]
-            }
-          ]
-        },
         "stellar-conduct": {
           "applications": [
             {
@@ -585,43 +497,171 @@
               "noICD": true
             }
           ]
-        },
-        "stellar-conduct-low": {
-          "durationMs": 1233,
-          "cancelAfterMs": 783,
-          "frames": {
-            "fps": 60,
-            "anim": 74,
-            "hit": 47,
-            "canQueueAfter": 47,
-            "cancels": {
-              "normal": 58,
-              "skill": 58,
-              "burst": 58,
-              "dash": 47,
-              "swap": 61
-            }
-          },
-          "hits": [
-            {
-              "hitId": "lumine-cryo.normal.param10",
-              "offsetsMs": [
-                783
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 783,
-              "element": "cryo",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
+        }
+      },
+      "slotOrder": 1
+    },
+    {
+      "id": "lumine-cryo.plunge.low-plunge",
+      "skillId": "lumine-cryo.normal",
+      "kind": "plunge",
+      "variant": "low-plunge",
+      "durationMs": 1233,
+      "cancelAfterMs": 783,
+      "frames": {
+        "fps": 60,
+        "anim": 74,
+        "hit": 47,
+        "canQueueAfter": 47,
+        "cancels": {
+          "normal": 58,
+          "skill": 58,
+          "burst": 58,
+          "dash": 47,
+          "swap": 61
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "lumine-cryo.normal.param10",
+          "offsetsMs": [
+            783
           ]
         }
-      }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "lumine-cryo.plunge.high-collision",
+      "skillId": "lumine-cryo.normal",
+      "kind": "plunge",
+      "variant": "high-collision",
+      "durationMs": 1250,
+      "cancelAfterMs": 800,
+      "frames": {
+        "fps": 60,
+        "anim": 75,
+        "hit": 48,
+        "lands": [
+          41,
+          48
+        ],
+        "canQueueAfter": 48,
+        "cancels": {
+          "normal": 58,
+          "skill": 60,
+          "burst": 59,
+          "dash": 48,
+          "swap": 62
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "lumine-cryo.normal.param9",
+          "offsetsMs": [
+            683
+          ]
+        },
+        {
+          "hitId": "lumine-cryo.normal.param11",
+          "offsetsMs": [
+            800
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "lumine-cryo.plunge.low-collision",
+      "skillId": "lumine-cryo.normal",
+      "kind": "plunge",
+      "variant": "low-collision",
+      "durationMs": 1233,
+      "cancelAfterMs": 783,
+      "frames": {
+        "fps": 60,
+        "anim": 74,
+        "hit": 47,
+        "lands": [
+          41,
+          47
+        ],
+        "canQueueAfter": 47,
+        "cancels": {
+          "normal": 58,
+          "skill": 58,
+          "burst": 58,
+          "dash": 47,
+          "swap": 61
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "lumine-cryo.normal.param9",
+          "offsetsMs": [
+            683
+          ]
+        },
+        {
+          "hitId": "lumine-cryo.normal.param10",
+          "offsetsMs": [
+            783
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "lumine-cryo.plunge.stellar-conduct-low",
+      "skillId": "lumine-cryo.normal",
+      "kind": "plunge",
+      "variant": "stellar-conduct-low",
+      "durationMs": 1233,
+      "cancelAfterMs": 783,
+      "frames": {
+        "fps": 60,
+        "anim": 74,
+        "hit": 47,
+        "canQueueAfter": 47,
+        "cancels": {
+          "normal": 58,
+          "skill": 58,
+          "burst": 58,
+          "dash": 47,
+          "swap": 61
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "lumine-cryo.normal.param10",
+          "offsetsMs": [
+            783
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 783,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "lumine-cryo.skill",
@@ -797,7 +837,8 @@
             "constellation": 2
           }
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "lumine-cryo.burst",

@@ -46,7 +46,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "xianyun.normal.2",
@@ -87,7 +88,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "xianyun.normal.3",
@@ -128,7 +130,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "xianyun.normal.4",
@@ -168,7 +171,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "xianyun.charged",
@@ -209,47 +213,50 @@
           "icdTag": null,
           "noICD": true
         }
-      ],
-      "variants": {
-        "from-normal": {
-          "durationMs": 983,
-          "cancelAfterMs": 700,
-          "frames": {
-            "fps": 60,
-            "anim": 59,
-            "hit": 42,
-            "windup": 14,
-            "canQueueAfter": 42,
-            "cancels": {
-              "normal": 48,
-              "charged": 47,
-              "skill": 48,
-              "burst": 47,
-              "dash": 42,
-              "jump": 42,
-              "swap": 42
-            }
-          },
-          "hits": [
-            {
-              "hitId": "xianyun.normal.param5",
-              "offsetsMs": [
-                700
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 700,
-              "element": "anemo",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
+      ]
+    },
+    {
+      "id": "xianyun.charged.from-normal",
+      "skillId": "xianyun.normal",
+      "kind": "charged",
+      "variant": "from-normal",
+      "durationMs": 983,
+      "cancelAfterMs": 700,
+      "frames": {
+        "fps": 60,
+        "anim": 59,
+        "hit": 42,
+        "windup": 14,
+        "canQueueAfter": 42,
+        "cancels": {
+          "normal": 48,
+          "charged": 47,
+          "skill": 48,
+          "burst": 47,
+          "dash": 42,
+          "jump": 42,
+          "swap": 42
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xianyun.normal.param5",
+          "offsetsMs": [
+            700
           ]
         }
-      }
+      ],
+      "applications": [
+        {
+          "offsetMs": 700,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "xianyun.plunge",
@@ -292,43 +299,6 @@
         }
       ],
       "variants": {
-        "low-plunge": {
-          "durationMs": 1083,
-          "cancelAfterMs": 800,
-          "frames": {
-            "fps": 60,
-            "anim": 65,
-            "hit": 44,
-            "canQueueAfter": 44,
-            "cancels": {
-              "normal": 56,
-              "charged": 50,
-              "skill": 59,
-              "burst": 59,
-              "dash": 44,
-              "walk": 65,
-              "swap": 48
-            }
-          },
-          "hits": [
-            {
-              "hitId": "xianyun.normal.param8",
-              "offsetsMs": [
-                733
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 733,
-              "element": "anemo",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ]
-        },
         "collision": {
           "hits": [
             {
@@ -345,7 +315,50 @@
             }
           ]
         }
-      }
+      },
+      "slotOrder": 1
+    },
+    {
+      "id": "xianyun.plunge.low-plunge",
+      "skillId": "xianyun.normal",
+      "kind": "plunge",
+      "variant": "low-plunge",
+      "durationMs": 1083,
+      "cancelAfterMs": 800,
+      "frames": {
+        "fps": 60,
+        "anim": 65,
+        "hit": 44,
+        "canQueueAfter": 44,
+        "cancels": {
+          "normal": 56,
+          "charged": 50,
+          "skill": 59,
+          "burst": 59,
+          "dash": 44,
+          "walk": 65,
+          "swap": 48
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xianyun.normal.param8",
+          "offsetsMs": [
+            733
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 733,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "slotOrder": 2
     },
     {
       "id": "xianyun.skill",
@@ -441,7 +454,9 @@
             "constellation": 2
           }
         }
-      ]
+      ],
+      "layer": "L3",
+      "slotOrder": 1
     },
     {
       "id": "xianyun.skill.leap.3",
@@ -488,7 +503,9 @@
             "constellation": 2
           }
         }
-      ]
+      ],
+      "layer": "L3",
+      "slotOrder": 2
     },
     {
       "id": "xianyun.plunge.driftcloud.1",
@@ -553,7 +570,8 @@
             "ascension": 1
           }
         }
-      ]
+      ],
+      "slotOrder": 3
     },
     {
       "id": "xianyun.plunge.driftcloud.2",
@@ -618,7 +636,8 @@
             "ascension": 1
           }
         }
-      ]
+      ],
+      "slotOrder": 4
     },
     {
       "id": "xianyun.plunge.driftcloud.3",
@@ -683,7 +702,8 @@
             "ascension": 1
           }
         }
-      ]
+      ],
+      "slotOrder": 5
     },
     {
       "id": "xianyun.burst",
@@ -783,7 +803,8 @@
           "icdGroup": "default",
           "icdTag": "elemental-burst"
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     }
   ],
   "calculation": {

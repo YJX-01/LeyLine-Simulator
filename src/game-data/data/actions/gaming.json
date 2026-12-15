@@ -46,7 +46,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "gaming.normal.2",
@@ -87,7 +88,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "gaming.normal.3",
@@ -128,7 +130,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "gaming.normal.4",
@@ -169,7 +172,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "gaming.charged",
@@ -178,20 +182,18 @@
       "variant": "charged",
       "durationMs": null,
       "cancelAfterMs": null,
-      "hits": [
-        {
-          "hitId": "gaming.normal.param5",
-          "offsetsMs": [
-            null
-          ]
-        },
-        {
-          "hitId": "gaming.normal.param6",
-          "offsetsMs": [
-            null
-          ]
-        }
-      ]
+      "hits": [],
+      "channel": {
+        "defaultDurationMs": 1000,
+        "minDurationMs": 383,
+        "maxDurationMs": 5000,
+        "windupMs": 933,
+        "recoveryMs": 650,
+        "tickIntervalMs": 383,
+        "firstTickOffsetMs": 383,
+        "tickHitId": "gaming.normal.param5",
+        "finishHitId": "gaming.normal.param6"
+      }
     },
     {
       "id": "gaming.plunge",
@@ -222,104 +224,118 @@
           ]
         }
       ],
-      "variants": {
-        "low-plunge": {
-          "durationMs": 1400,
-          "cancelAfterMs": 717,
-          "frames": {
-            "fps": 60,
-            "anim": 84,
-            "hit": 43,
-            "canQueueAfter": 43,
-            "cancels": {
-              "normal": 56,
-              "skill": 56,
-              "burst": 56,
-              "dash": 43,
-              "swap": 67
-            }
-          },
-          "hits": [
-            {
-              "hitId": "gaming.normal.param10",
-              "offsetsMs": [
-                717
-              ]
-            }
-          ]
-        },
-        "high-collision": {
-          "durationMs": 1450,
-          "cancelAfterMs": 767,
-          "frames": {
-            "fps": 60,
-            "anim": 87,
-            "hit": 46,
-            "lands": [
-              37,
-              46
-            ],
-            "canQueueAfter": 46,
-            "cancels": {
-              "normal": 58,
-              "skill": 57,
-              "burst": 57,
-              "dash": 46,
-              "walk": 86,
-              "swap": 69
-            }
-          },
-          "hits": [
-            {
-              "hitId": "gaming.normal.param9",
-              "offsetsMs": [
-                617
-              ]
-            },
-            {
-              "hitId": "gaming.normal.param11",
-              "offsetsMs": [
-                767
-              ]
-            }
-          ]
-        },
-        "low-collision": {
-          "durationMs": 1400,
-          "cancelAfterMs": 717,
-          "frames": {
-            "fps": 60,
-            "anim": 84,
-            "hit": 43,
-            "lands": [
-              37,
-              43
-            ],
-            "canQueueAfter": 43,
-            "cancels": {
-              "normal": 56,
-              "skill": 56,
-              "burst": 56,
-              "dash": 43,
-              "swap": 67
-            }
-          },
-          "hits": [
-            {
-              "hitId": "gaming.normal.param9",
-              "offsetsMs": [
-                617
-              ]
-            },
-            {
-              "hitId": "gaming.normal.param10",
-              "offsetsMs": [
-                717
-              ]
-            }
+      "slotOrder": 1
+    },
+    {
+      "id": "gaming.plunge.low-plunge",
+      "skillId": "gaming.normal",
+      "kind": "plunge",
+      "variant": "low-plunge",
+      "durationMs": 1400,
+      "cancelAfterMs": 717,
+      "frames": {
+        "fps": 60,
+        "anim": 84,
+        "hit": 43,
+        "canQueueAfter": 43,
+        "cancels": {
+          "normal": 56,
+          "skill": 56,
+          "burst": 56,
+          "dash": 43,
+          "swap": 67
+        }
+      },
+      "hits": [
+        {
+          "hitId": "gaming.normal.param10",
+          "offsetsMs": [
+            717
           ]
         }
-      }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "gaming.plunge.high-collision",
+      "skillId": "gaming.normal",
+      "kind": "plunge",
+      "variant": "high-collision",
+      "durationMs": 1450,
+      "cancelAfterMs": 767,
+      "frames": {
+        "fps": 60,
+        "anim": 87,
+        "hit": 46,
+        "lands": [
+          37,
+          46
+        ],
+        "canQueueAfter": 46,
+        "cancels": {
+          "normal": 58,
+          "skill": 57,
+          "burst": 57,
+          "dash": 46,
+          "walk": 86,
+          "swap": 69
+        }
+      },
+      "hits": [
+        {
+          "hitId": "gaming.normal.param9",
+          "offsetsMs": [
+            617
+          ]
+        },
+        {
+          "hitId": "gaming.normal.param11",
+          "offsetsMs": [
+            767
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "gaming.plunge.low-collision",
+      "skillId": "gaming.normal",
+      "kind": "plunge",
+      "variant": "low-collision",
+      "durationMs": 1400,
+      "cancelAfterMs": 717,
+      "frames": {
+        "fps": 60,
+        "anim": 84,
+        "hit": 43,
+        "lands": [
+          37,
+          43
+        ],
+        "canQueueAfter": 43,
+        "cancels": {
+          "normal": 56,
+          "skill": 56,
+          "burst": 56,
+          "dash": 43,
+          "swap": 67
+        }
+      },
+      "hits": [
+        {
+          "hitId": "gaming.normal.param9",
+          "offsetsMs": [
+            617
+          ]
+        },
+        {
+          "hitId": "gaming.normal.param10",
+          "offsetsMs": [
+            717
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "gaming.skill",
@@ -397,7 +413,8 @@
           "icdTag": null,
           "noICD": true
         }
-      ]
+      ],
+      "slotOrder": 3
     },
     {
       "id": "gaming.burst",

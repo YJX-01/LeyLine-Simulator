@@ -46,7 +46,8 @@
             "canBeDefenseHalted": false
           }
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "prune.normal.2",
@@ -87,7 +88,8 @@
             "canBeDefenseHalted": false
           }
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "prune.normal.3",
@@ -128,7 +130,8 @@
             "canBeDefenseHalted": false
           }
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "prune.charged",
@@ -330,7 +333,8 @@
           "icdTag": null,
           "noICD": true
         }
-      ]
+      ],
+      "layer": "L3"
     },
     {
       "id": "prune.c4.oathhammer-ricochet",
@@ -357,7 +361,8 @@
             1050
           ]
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "prune.burst",
@@ -438,7 +443,8 @@
             750
           ]
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     }
   ],
   "calculation": {

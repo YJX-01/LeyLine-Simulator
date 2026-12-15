@@ -62,7 +62,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 1
     },
     {
       "id": "aether-pyro.normal.2",
@@ -119,7 +120,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 2
     },
     {
       "id": "aether-pyro.normal.3",
@@ -176,7 +178,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 3
     },
     {
       "id": "aether-pyro.normal.4",
@@ -233,7 +236,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 4
     },
     {
       "id": "aether-pyro.normal.5",
@@ -289,7 +293,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 5
     },
     {
       "id": "aether-pyro.charged",
@@ -523,7 +528,8 @@
             }
           ]
         }
-      }
+      },
+      "slotOrder": 1
     },
     {
       "id": "aether-pyro.skill.hold",
@@ -639,7 +645,8 @@
             }
           ]
         }
-      }
+      },
+      "slotOrder": 2
     },
     {
       "id": "aether-pyro.burst",

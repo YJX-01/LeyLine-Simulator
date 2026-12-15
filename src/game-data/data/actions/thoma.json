@@ -46,7 +46,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "thoma.normal.2",
@@ -87,7 +88,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "thoma.normal.3",
@@ -128,7 +130,8 @@
             "canBeDefenseHalted": false
           }
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "thoma.normal.4",
@@ -168,7 +171,8 @@
             "canBeDefenseHalted": false
           }
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "thoma.charged",
@@ -472,7 +476,8 @@
             "constellation": 6
           }
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     }
   ],
   "calculation": {

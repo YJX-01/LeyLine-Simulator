@@ -6,6 +6,16 @@
   "character": {
     "id": "nilou"
   },
+  "stances": [
+    {
+      "id": "pirouette",
+      "role": "enhanced",
+      "entersOnActionIds": [
+        "nilou.skill"
+      ],
+      "exitsOnActionIds": []
+    }
+  ],
   "actions": [
     {
       "id": "nilou.normal.1",
@@ -49,7 +59,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "nilou.normal.2",
@@ -93,7 +104,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "nilou.normal.3",
@@ -136,7 +148,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "nilou.charged",
@@ -348,7 +361,9 @@
           ],
           "particles": []
         }
-      }
+      },
+      "stance": "pirouette",
+      "comboStep": 1
     },
     {
       "id": "nilou.skill.sword-dance.2",
@@ -414,7 +429,9 @@
           ],
           "particles": []
         }
-      }
+      },
+      "stance": "pirouette",
+      "comboStep": 2
     },
     {
       "id": "nilou.skill.sword-dance.3",
@@ -506,7 +523,9 @@
           "particles": [],
           "spawnsBuffs": []
         }
-      }
+      },
+      "stance": "pirouette",
+      "comboStep": 3
     },
     {
       "id": "nilou.skill.whirling-steps.1",
@@ -558,7 +577,10 @@
           "icdGroup": "default",
           "icdTag": "elemental-art"
         }
-      ]
+      ],
+      "stance": "pirouette",
+      "layer": "L3",
+      "slotOrder": 1
     },
     {
       "id": "nilou.skill.whirling-steps.2",
@@ -610,7 +632,10 @@
           "icdGroup": "default",
           "icdTag": "elemental-art"
         }
-      ]
+      ],
+      "stance": "pirouette",
+      "layer": "L3",
+      "slotOrder": 2
     },
     {
       "id": "nilou.skill.whirling-steps.3",
@@ -696,7 +721,10 @@
             "constellation": 4
           }
         }
-      ]
+      ],
+      "stance": "pirouette",
+      "layer": "L3",
+      "slotOrder": 3
     },
     {
       "id": "nilou.burst",

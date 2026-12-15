@@ -46,7 +46,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "ineffa.normal.2",
@@ -87,7 +88,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "ineffa.normal.3",
@@ -138,7 +140,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "ineffa.normal.4",
@@ -179,7 +182,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "ineffa.charged",
@@ -427,7 +431,8 @@
             633
           ]
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "ineffa.c2.edict-burst",
@@ -449,7 +454,8 @@
             null
           ]
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "ineffa.c6.thundercloud-followup",
@@ -471,7 +477,8 @@
             null
           ]
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     }
   ],
   "calculation": {

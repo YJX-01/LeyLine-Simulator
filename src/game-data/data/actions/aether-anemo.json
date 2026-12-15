@@ -49,7 +49,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "aether-anemo.normal.2",
@@ -93,7 +94,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "aether-anemo.normal.3",
@@ -137,7 +139,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "aether-anemo.normal.4",
@@ -181,7 +184,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "aether-anemo.normal.5",
@@ -257,7 +261,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 5
     },
     {
       "id": "aether-anemo.charged",
@@ -480,7 +485,8 @@
             "constellation": 4
           }
         }
-      ]
+      ],
+      "slotOrder": 1
     },
     {
       "id": "aether-anemo.skill.hold",
@@ -662,164 +668,175 @@
               ]
             }
           ]
-        },
-        "hold-1": {
-          "durationMs": 1333,
-          "cancelAfterMs": 600,
-          "frames": {
-            "fps": 60,
-            "anim": 80,
-            "hit": 36,
-            "canQueueAfter": 36,
-            "cancels": {
-              "normal": 80,
-              "burst": 80,
-              "dash": 36,
-              "jump": 36,
-              "swap": 71
-            }
-          },
-          "behavior": {
-            "cooldownStartOffsetMs": 517,
-            "attackSpeedAffected": false
-          },
-          "hits": [
-            {
-              "hitId": "aether-anemo.skill.param1",
-              "offsetsMs": [
-                517
-              ]
-            },
-            {
-              "hitId": "aether-anemo.skill.param3",
-              "offsetsMs": [
-                600
-              ]
-            }
-          ],
-          "particles": [
-            {
-              "element": "anemo",
-              "countMin": 2,
-              "countMax": 2,
-              "spawnOffsetMs": 600,
-              "travelMs": 1667,
-              "sourceKind": "hit",
-              "icdMs": 600
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 517,
-              "element": "anemo",
-              "units": 1,
-              "icdGroup": "default",
-              "icdTag": "elemental-art"
-            },
-            {
-              "offsetMs": 600,
-              "element": "anemo",
-              "units": 1,
-              "icdGroup": "default",
-              "icdTag": "elemental-art"
-            }
-          ],
-          "spawnsBuffs": [
-            {
-              "buff": {
-                "id": "aether-anemo.palm-vortex-reduction"
-              },
-              "offsetMs": 0,
-              "durationMs": 1333,
-              "hitlagAffected": true,
-              "activation": {
-                "constellation": 4
-              }
-            }
+        }
+      },
+      "slotOrder": 3
+    },
+    {
+      "id": "aether-anemo.skill.hold.hold-1",
+      "skillId": "aether-anemo.skill",
+      "kind": "skill",
+      "variant": "hold-1",
+      "durationMs": 1333,
+      "cancelAfterMs": 600,
+      "frames": {
+        "fps": 60,
+        "anim": 80,
+        "hit": 36,
+        "canQueueAfter": 36,
+        "cancels": {
+          "normal": 80,
+          "burst": 80,
+          "dash": 36,
+          "jump": 36,
+          "swap": 71
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 517,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "aether-anemo.skill.param1",
+          "offsetsMs": [
+            517
           ]
         },
-        "hold-1-absorbed": {
-          "durationMs": 1333,
-          "cancelAfterMs": 600,
-          "frames": {
-            "fps": 60,
-            "anim": 80,
-            "hit": 36,
-            "canQueueAfter": 36,
-            "cancels": {
-              "normal": 80,
-              "burst": 80,
-              "dash": 36,
-              "jump": 36,
-              "swap": 71
-            }
-          },
-          "behavior": {
-            "cooldownStartOffsetMs": 517,
-            "attackSpeedAffected": false
-          },
-          "hits": [
-            {
-              "hitId": "aether-anemo.skill.param1",
-              "offsetsMs": [
-                517
-              ]
-            },
-            {
-              "hitId": "aether-anemo.skill.param3",
-              "offsetsMs": [
-                600
-              ]
-            },
-            {
-              "hitId": "aether-anemo.skill.absorbed-storm-initial",
-              "offsetsMs": [
-                600
-              ]
-            }
-          ],
-          "particles": [
-            {
-              "element": "anemo",
-              "countMin": 2,
-              "countMax": 2,
-              "spawnOffsetMs": 600,
-              "travelMs": 1667,
-              "sourceKind": "hit",
-              "icdMs": 600
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 517,
-              "element": "anemo",
-              "units": 1,
-              "icdGroup": "default",
-              "icdTag": "elemental-art"
-            },
-            {
-              "offsetMs": 600,
-              "element": "anemo",
-              "units": 1,
-              "icdGroup": "default",
-              "icdTag": "elemental-art"
-            }
-          ],
-          "spawnsBuffs": [
-            {
-              "buff": {
-                "id": "aether-anemo.palm-vortex-reduction"
-              },
-              "offsetMs": 0,
-              "durationMs": 1333,
-              "hitlagAffected": true,
-              "activation": {
-                "constellation": 4
-              }
-            }
+        {
+          "hitId": "aether-anemo.skill.param3",
+          "offsetsMs": [
+            600
           ]
         }
-      }
+      ],
+      "particles": [
+        {
+          "element": "anemo",
+          "countMin": 2,
+          "countMax": 2,
+          "spawnOffsetMs": 600,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 600
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 517,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 600,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "aether-anemo.palm-vortex-reduction"
+          },
+          "offsetMs": 0,
+          "durationMs": 1333,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 4
+          }
+        }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "aether-anemo.skill.hold.hold-1-absorbed",
+      "skillId": "aether-anemo.skill",
+      "kind": "skill",
+      "variant": "hold-1-absorbed",
+      "durationMs": 1333,
+      "cancelAfterMs": 600,
+      "frames": {
+        "fps": 60,
+        "anim": 80,
+        "hit": 36,
+        "canQueueAfter": 36,
+        "cancels": {
+          "normal": 80,
+          "burst": 80,
+          "dash": 36,
+          "jump": 36,
+          "swap": 71
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 517,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "aether-anemo.skill.param1",
+          "offsetsMs": [
+            517
+          ]
+        },
+        {
+          "hitId": "aether-anemo.skill.param3",
+          "offsetsMs": [
+            600
+          ]
+        },
+        {
+          "hitId": "aether-anemo.skill.absorbed-storm-initial",
+          "offsetsMs": [
+            600
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "anemo",
+          "countMin": 2,
+          "countMax": 2,
+          "spawnOffsetMs": 600,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 600
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 517,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 600,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "aether-anemo.palm-vortex-reduction"
+          },
+          "offsetMs": 0,
+          "durationMs": 1333,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 4
+          }
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "aether-anemo.burst",

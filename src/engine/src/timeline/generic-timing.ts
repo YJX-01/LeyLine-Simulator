@@ -172,7 +172,7 @@ export function resolveGenericActionTiming(
     hitOffsetMs: entry.hitOffsetMs,
     timingSource: 'estimated',
     weaponCategory,
-    gapReason: `缺少实测动作帧，已按 ${weaponCategory}/${kind}${variant ? `(${variant})` : ''} 通用参考时长估算`,
+    gapReason: `缺少实测动作帧，已按 ${weaponCategory}/${kind}${variant ? `(${variant})` : ''} 通用帧表排布`,
   };
 }
 

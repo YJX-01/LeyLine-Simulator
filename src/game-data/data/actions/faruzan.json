@@ -35,7 +35,8 @@
             233
           ]
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "faruzan.normal.2",
@@ -65,7 +66,8 @@
             167
           ]
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "faruzan.normal.3",
@@ -95,7 +97,8 @@
             400
           ]
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "faruzan.normal.4",
@@ -125,7 +128,8 @@
             483
           ]
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "faruzan.aim",
@@ -169,35 +173,6 @@
         }
       ],
       "variants": {
-        "unaimed": {
-          "durationMs": 433,
-          "cancelAfterMs": 250,
-          "frames": {
-            "fps": 60,
-            "anim": 26,
-            "hit": 15,
-            "canQueueAfter": 15,
-            "cancels": {
-              "dash": 15,
-              "jump": 15
-            }
-          },
-          "hits": [
-            {
-              "hitId": "faruzan.normal.param5",
-              "offsetsMs": [
-                250
-              ],
-              "hitlag": {
-                "haltFrames": 7.2,
-                "factor": 0,
-                "canBeDefenseHalted": false,
-                "deployable": true
-              }
-            }
-          ],
-          "applications": []
-        },
         "hurricane": {
           "durationMs": 1600,
           "cancelAfterMs": 1433,
@@ -278,89 +253,131 @@
               }
             }
           ]
-        },
-        "hurricane-a1": {
-          "durationMs": 1000,
-          "cancelAfterMs": 817,
-          "frames": {
-            "fps": 60,
-            "anim": 60,
-            "hit": 49,
-            "canQueueAfter": 49,
-            "cancels": {
-              "dash": 49,
-              "jump": 49
-            }
-          },
-          "hits": [
-            {
-              "hitId": "faruzan.skill.hurricane-arrow",
-              "offsetsMs": [
-                817
-              ],
-              "hitlag": {
-                "haltFrames": 7.2,
-                "factor": 0,
-                "canBeDefenseHalted": false,
-                "deployable": true
-              }
-            }
-          ],
-          "particles": [
-            {
-              "element": "anemo",
-              "countMin": 2,
-              "countMax": 2,
-              "spawnOffsetMs": 1367,
-              "travelMs": 1667,
-              "sourceKind": "hit",
-              "icdMs": 5500
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 817,
-              "element": "anemo",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            },
-            {
-              "offsetMs": 1367,
-              "element": "anemo",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ],
-          "summonCadence": {
-            "id": "faruzan.pressurized-collapse",
-            "spawnOffsetMs": 817,
-            "firstTickOffsetMs": 550,
-            "durationMs": 551,
-            "tickCap": 1,
-            "hitId": "faruzan.skill.param2",
-            "snapshotOffsetMs": 817,
-            "replayPolicy": "coexist",
-            "deployable": true
-          },
-          "spawnsBuffs": [
-            {
-              "buff": {
-                "id": "faruzan.collapse-bane"
-              },
-              "offsetMs": 1367,
-              "durationMs": 4000,
-              "hitlagAffected": true,
-              "activation": {
-                "ascension": 1
-              }
-            }
-          ]
         }
-      }
+      },
+      "slotOrder": 1
+    },
+    {
+      "id": "faruzan.aim.unaimed",
+      "skillId": "faruzan.normal",
+      "kind": "aim",
+      "variant": "unaimed",
+      "durationMs": 433,
+      "cancelAfterMs": 250,
+      "frames": {
+        "fps": 60,
+        "anim": 26,
+        "hit": 15,
+        "canQueueAfter": 15,
+        "cancels": {
+          "dash": 15,
+          "jump": 15
+        }
+      },
+      "hits": [
+        {
+          "hitId": "faruzan.normal.param5",
+          "offsetsMs": [
+            250
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
+        }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "faruzan.aim.hurricane-a1",
+      "skillId": "faruzan.normal",
+      "kind": "aim",
+      "variant": "hurricane-a1",
+      "activation": {
+        "ascension": 1
+      },
+      "durationMs": 1000,
+      "cancelAfterMs": 817,
+      "frames": {
+        "fps": 60,
+        "anim": 60,
+        "hit": 49,
+        "canQueueAfter": 49,
+        "cancels": {
+          "dash": 49,
+          "jump": 49
+        }
+      },
+      "hits": [
+        {
+          "hitId": "faruzan.skill.hurricane-arrow",
+          "offsetsMs": [
+            817
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "anemo",
+          "countMin": 2,
+          "countMax": 2,
+          "spawnOffsetMs": 1367,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 5500
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 817,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        },
+        {
+          "offsetMs": 1367,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "faruzan.pressurized-collapse",
+        "spawnOffsetMs": 817,
+        "firstTickOffsetMs": 550,
+        "durationMs": 551,
+        "tickCap": 1,
+        "hitId": "faruzan.skill.param2",
+        "snapshotOffsetMs": 817,
+        "replayPolicy": "coexist",
+        "deployable": true
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "faruzan.collapse-bane"
+          },
+          "offsetMs": 1367,
+          "durationMs": 4000,
+          "hitlagAffected": true,
+          "activation": {
+            "ascension": 1
+          }
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "faruzan.plunge",
@@ -658,7 +675,8 @@
             "constellation": 6
           }
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "faruzan.burst.c6",
@@ -784,7 +802,8 @@
             "constellation": 6
           }
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     }
   ],
   "calculation": {

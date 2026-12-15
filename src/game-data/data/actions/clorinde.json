@@ -6,6 +6,15 @@
   "character": {
     "id": "clorinde"
   },
+  "stances": [
+    {
+      "id": "nightwatch",
+      "role": "enhanced",
+      "entersOnActionIds": [
+        "clorinde.skill"
+      ]
+    }
+  ],
   "actions": [
     {
       "id": "clorinde.normal.1",
@@ -49,7 +58,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "clorinde.normal.2",
@@ -93,7 +103,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "clorinde.normal.3",
@@ -147,7 +158,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "clorinde.normal.4",
@@ -213,7 +225,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "clorinde.normal.5",
@@ -256,7 +269,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 5
     },
     {
       "id": "clorinde.charged",
@@ -823,7 +837,8 @@
           "icdGroup": "clorinde-elemental-art",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "clorinde.c1.nightwatch-shade",
@@ -848,7 +863,8 @@
             null
           ]
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "clorinde.burst",
@@ -932,30 +948,95 @@
           "icdGroup": "default",
           "icdTag": "elemental-burst"
         }
-      ],
-      "variants": {
-        "nightwatch": {
-          "frames": {
-            "fps": 60,
-            "anim": 128,
-            "hit": 121,
-            "lands": [
-              97,
-              103,
-              109,
-              115,
-              121
-            ],
-            "canQueueAfter": 127,
-            "cancels": {
-              "normal": 127,
-              "skill": 127,
-              "dash": 127,
-              "swap": 127
-            }
+      ]
+    },
+    {
+      "id": "clorinde.burst.nightwatch",
+      "skillId": "clorinde.burst",
+      "kind": "burst",
+      "variant": "nightwatch",
+      "durationMs": 2133,
+      "cancelAfterMs": 2117,
+      "frames": {
+        "fps": 60,
+        "anim": 128,
+        "hit": 121,
+        "lands": [
+          97,
+          103,
+          109,
+          115,
+          121
+        ],
+        "canQueueAfter": 127,
+        "cancels": {
+          "normal": 127,
+          "skill": 127,
+          "dash": 127,
+          "swap": 127
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 233,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "clorinde.burst.param1",
+          "offsetsMs": [
+            1617,
+            1717,
+            1817,
+            1917,
+            2017
+          ],
+          "hitlag": {
+            "haltFrames": 0.1,
+            "factor": 0,
+            "canBeDefenseHalted": false
           }
         }
-      }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1617,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 1717,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 1817,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 1917,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 2017,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        }
+      ],
+      "stance": "nightwatch",
+      "hiddenFromActionBar": true
     }
   ],
   "calculation": {
@@ -1060,15 +1141,6 @@
     {
       "id": "clorinde.c1.nightwatch-shade.timing",
       "area": "timing"
-    }
-  ],
-  "stances": [
-    {
-      "id": "nightwatch",
-      "role": "enhanced",
-      "entersOnActionIds": [
-        "clorinde.skill"
-      ]
     }
   ]
 }

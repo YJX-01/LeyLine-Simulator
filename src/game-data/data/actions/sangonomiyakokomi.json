@@ -52,7 +52,8 @@
       ],
       "variants": {
         "garment": {}
-      }
+      },
+      "comboStep": 1
     },
     {
       "id": "sangonomiyakokomi.normal.2",
@@ -98,7 +99,8 @@
       ],
       "variants": {
         "garment": {}
-      }
+      },
+      "comboStep": 2
     },
     {
       "id": "sangonomiyakokomi.normal.3",
@@ -145,7 +147,8 @@
       ],
       "variants": {
         "garment": {}
-      }
+      },
+      "comboStep": 3
     },
     {
       "id": "sangonomiyakokomi.normal.3.c1",
@@ -206,7 +209,8 @@
           "icdTag": null,
           "noICD": true
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "sangonomiyakokomi.charged",
@@ -252,45 +256,53 @@
         }
       ],
       "variants": {
-        "from-normal": {
-          "durationMs": 1033,
-          "cancelAfterMs": 567,
-          "frames": {
-            "fps": 60,
-            "anim": 62,
-            "hit": 34,
-            "canQueueAfter": 34,
-            "cancels": {
-              "normal": 48,
-              "charged": 48,
-              "skill": 48,
-              "burst": 48,
-              "dash": 34,
-              "jump": 34,
-              "swap": 48
-            }
-          },
-          "hits": [
-            {
-              "hitId": "sangonomiyakokomi.normal.param4",
-              "offsetsMs": [
-                567
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 567,
-              "element": "hydro",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ]
-        },
         "garment": {}
       }
+    },
+    {
+      "id": "sangonomiyakokomi.charged.from-normal",
+      "skillId": "sangonomiyakokomi.normal",
+      "kind": "charged",
+      "variant": "from-normal",
+      "durationMs": 1033,
+      "cancelAfterMs": 567,
+      "frames": {
+        "fps": 60,
+        "anim": 62,
+        "hit": 34,
+        "canQueueAfter": 34,
+        "cancels": {
+          "normal": 48,
+          "charged": 48,
+          "skill": 48,
+          "burst": 48,
+          "dash": 34,
+          "jump": 34,
+          "swap": 48
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "sangonomiyakokomi.normal.param4",
+          "offsetsMs": [
+            567
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 567,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "sangonomiyakokomi.plunge",

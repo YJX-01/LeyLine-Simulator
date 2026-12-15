@@ -56,7 +56,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "lanyan.normal.2",
@@ -124,7 +125,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "lanyan.normal.3",
@@ -192,7 +194,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "lanyan.normal.4",
@@ -242,7 +245,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "lanyan.charged",
@@ -355,42 +359,6 @@
         }
       ],
       "variants": {
-        "low-plunge": {
-          "durationMs": 1117,
-          "cancelAfterMs": 883,
-          "frames": {
-            "fps": 60,
-            "anim": 67,
-            "hit": 44,
-            "canQueueAfter": 44,
-            "cancels": {
-              "normal": 56,
-              "skill": 56,
-              "burst": 57,
-              "dash": 44,
-              "walk": 65,
-              "swap": 53
-            }
-          },
-          "hits": [
-            {
-              "hitId": "lanyan.normal.param10",
-              "offsetsMs": [
-                733
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 733,
-              "element": "anemo",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ]
-        },
         "collision": {
           "hits": [
             {
@@ -406,50 +374,97 @@
               ]
             }
           ]
-        },
-        "low-plunge-collision": {
-          "durationMs": 1117,
-          "cancelAfterMs": 883,
-          "frames": {
-            "fps": 60,
-            "anim": 67,
-            "hit": 44,
-            "canQueueAfter": 44,
-            "cancels": {
-              "normal": 56,
-              "skill": 56,
-              "burst": 57,
-              "dash": 44,
-              "walk": 65,
-              "swap": 53
-            }
-          },
-          "hits": [
-            {
-              "hitId": "lanyan.normal.param9",
-              "offsetsMs": [
-                633
-              ]
-            },
-            {
-              "hitId": "lanyan.normal.param10",
-              "offsetsMs": [
-                733
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 733,
-              "element": "anemo",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
+        }
+      },
+      "slotOrder": 1
+    },
+    {
+      "id": "lanyan.plunge.low-plunge",
+      "skillId": "lanyan.normal",
+      "kind": "plunge",
+      "variant": "low-plunge",
+      "durationMs": 1117,
+      "cancelAfterMs": 883,
+      "frames": {
+        "fps": 60,
+        "anim": 67,
+        "hit": 44,
+        "canQueueAfter": 44,
+        "cancels": {
+          "normal": 56,
+          "skill": 56,
+          "burst": 57,
+          "dash": 44,
+          "walk": 65,
+          "swap": 53
+        }
+      },
+      "hits": [
+        {
+          "hitId": "lanyan.normal.param10",
+          "offsetsMs": [
+            733
           ]
         }
-      }
+      ],
+      "applications": [
+        {
+          "offsetMs": 733,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "lanyan.plunge.low-plunge-collision",
+      "skillId": "lanyan.normal",
+      "kind": "plunge",
+      "variant": "low-plunge-collision",
+      "durationMs": 1117,
+      "cancelAfterMs": 883,
+      "frames": {
+        "fps": 60,
+        "anim": 67,
+        "hit": 44,
+        "canQueueAfter": 44,
+        "cancels": {
+          "normal": 56,
+          "skill": 56,
+          "burst": 57,
+          "dash": 44,
+          "walk": 65,
+          "swap": 53
+        }
+      },
+      "hits": [
+        {
+          "hitId": "lanyan.normal.param9",
+          "offsetsMs": [
+            633
+          ]
+        },
+        {
+          "hitId": "lanyan.normal.param10",
+          "offsetsMs": [
+            733
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 733,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "lanyan.skill",
@@ -488,33 +503,6 @@
         }
       ],
       "variants": {
-        "miss": {
-          "durationMs": 817,
-          "cancelAfterMs": 750,
-          "frames": {
-            "fps": 60,
-            "anim": 49,
-            "hit": 7,
-            "canQueueAfter": 7,
-            "cancels": {
-              "normal": 45,
-              "burst": 46,
-              "dash": 47,
-              "jump": 47,
-              "swap": 49
-            }
-          },
-          "spawnsBuffs": [
-            {
-              "buff": {
-                "id": "lanyan.shield-absorption"
-              },
-              "offsetMs": 367,
-              "durationMs": 12500,
-              "hitlagAffected": false
-            }
-          ]
-        },
         "hold": {
           "durationMs": 1333,
           "cancelAfterMs": 550,
@@ -548,6 +536,43 @@
           ]
         }
       }
+    },
+    {
+      "id": "lanyan.skill.miss",
+      "skillId": "lanyan.skill",
+      "kind": "skill",
+      "variant": "miss",
+      "durationMs": 817,
+      "cancelAfterMs": 750,
+      "frames": {
+        "fps": 60,
+        "anim": 49,
+        "hit": 7,
+        "canQueueAfter": 7,
+        "cancels": {
+          "normal": 45,
+          "burst": 46,
+          "dash": 47,
+          "jump": 47,
+          "swap": 49
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 67,
+        "attackSpeedAffected": false
+      },
+      "hits": [],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "lanyan.shield-absorption"
+          },
+          "offsetMs": 367,
+          "durationMs": 12500,
+          "hitlagAffected": false
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "lanyan.skill.rings",
@@ -661,7 +686,8 @@
             }
           ]
         }
-      }
+      },
+      "hiddenFromActionBar": true
     },
     {
       "id": "lanyan.skill.rings.c1",
@@ -790,7 +816,8 @@
           "icdGroup": "lanyan-ring-attack",
           "icdTag": "lanyan-ring-attack"
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "lanyan.burst",

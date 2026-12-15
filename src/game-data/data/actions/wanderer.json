@@ -6,6 +6,18 @@
   "character": {
     "id": "wanderer"
   },
+  "stances": [
+    {
+      "id": "windfavored",
+      "role": "enhanced",
+      "entersOnActionIds": [
+        "wanderer.skill"
+      ],
+      "exitsOnActionIds": [
+        "wanderer.skill.recast"
+      ]
+    }
+  ],
   "actions": [
     {
       "id": "wanderer.normal.1",
@@ -50,7 +62,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "wanderer.normal.2",
@@ -95,7 +108,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "wanderer.normal.3",
@@ -158,7 +172,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "wanderer.charged",
@@ -219,88 +234,97 @@
           ]
         }
       ],
-      "variants": {
-        "low-plunge": {
-          "durationMs": 1200,
-          "cancelAfterMs": 683,
-          "frames": {
-            "fps": 60,
-            "anim": 72,
-            "hit": 41,
-            "canQueueAfter": 41,
-            "cancels": {
-              "normal": 65,
-              "charged": 64,
-              "burst": 65,
-              "dash": 41,
-              "swap": 57
-            }
-          },
-          "hits": [
-            {
-              "hitId": "wanderer.normal.param8",
-              "offsetsMs": [
-                683
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 683,
-              "element": "anemo",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ]
-        },
-        "collision": {
-          "durationMs": 1200,
-          "cancelAfterMs": 683,
-          "frames": {
-            "fps": 60,
-            "anim": 72,
-            "hit": 41,
-            "lands": [
-              36,
-              41
-            ],
-            "canQueueAfter": 41,
-            "cancels": {
-              "normal": 65,
-              "charged": 64,
-              "burst": 65,
-              "dash": 41,
-              "swap": 57
-            }
-          },
-          "hits": [
-            {
-              "hitId": "wanderer.normal.param7",
-              "offsetsMs": [
-                600
-              ]
-            },
-            {
-              "hitId": "wanderer.normal.param8",
-              "offsetsMs": [
-                683
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 683,
-              "element": "anemo",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
+      "slotOrder": 1
+    },
+    {
+      "id": "wanderer.plunge.low-plunge",
+      "skillId": "wanderer.normal",
+      "kind": "plunge",
+      "variant": "low-plunge",
+      "durationMs": 1200,
+      "cancelAfterMs": 683,
+      "frames": {
+        "fps": 60,
+        "anim": 72,
+        "hit": 41,
+        "canQueueAfter": 41,
+        "cancels": {
+          "normal": 65,
+          "charged": 64,
+          "burst": 65,
+          "dash": 41,
+          "swap": 57
+        }
+      },
+      "hits": [
+        {
+          "hitId": "wanderer.normal.param8",
+          "offsetsMs": [
+            683
           ]
         }
-      }
+      ],
+      "applications": [
+        {
+          "offsetMs": 683,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "wanderer.plunge.collision",
+      "skillId": "wanderer.normal",
+      "kind": "plunge",
+      "variant": "collision",
+      "durationMs": 1200,
+      "cancelAfterMs": 683,
+      "frames": {
+        "fps": 60,
+        "anim": 72,
+        "hit": 41,
+        "lands": [
+          36,
+          41
+        ],
+        "canQueueAfter": 41,
+        "cancels": {
+          "normal": 65,
+          "charged": 64,
+          "burst": 65,
+          "dash": 41,
+          "swap": 57
+        }
+      },
+      "hits": [
+        {
+          "hitId": "wanderer.normal.param7",
+          "offsetsMs": [
+            600
+          ]
+        },
+        {
+          "hitId": "wanderer.normal.param8",
+          "offsetsMs": [
+            683
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 683,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "wanderer.skill",
@@ -658,7 +682,8 @@
           "icdGroup": "wanderer-c6",
           "icdTag": "wanderer-c6"
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "wanderer.normal.windfavored.2.c6",
@@ -734,7 +759,8 @@
           "icdGroup": "wanderer-c6",
           "icdTag": "wanderer-c6"
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "wanderer.normal.windfavored.3.c6",
@@ -839,7 +865,8 @@
           "icdGroup": "wanderer-c6",
           "icdTag": "wanderer-c6"
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "wanderer.charged.windfavored",
@@ -1046,33 +1073,92 @@
           "icdGroup": "default",
           "icdTag": "elemental-burst"
         }
-      ],
-      "variants": {
-        "windfavored": {
-          "durationMs": 2417,
-          "cancelAfterMs": 1950,
-          "frames": {
-            "fps": 60,
-            "anim": 145,
-            "hit": 116,
-            "lands": [
-              92,
-              98,
-              104,
-              110,
-              116
-            ],
-            "canQueueAfter": 117,
-            "cancels": {
-              "normal": 117,
-              "charged": 119,
-              "dash": 119,
-              "jump": 119,
-              "walk": 117
-            }
-          }
+      ]
+    },
+    {
+      "id": "wanderer.burst.windfavored",
+      "skillId": "wanderer.burst",
+      "kind": "burst",
+      "variant": "windfavored",
+      "durationMs": 2417,
+      "cancelAfterMs": 1950,
+      "frames": {
+        "fps": 60,
+        "anim": 145,
+        "hit": 116,
+        "lands": [
+          92,
+          98,
+          104,
+          110,
+          116
+        ],
+        "canQueueAfter": 117,
+        "cancels": {
+          "normal": 117,
+          "charged": 119,
+          "dash": 119,
+          "jump": 119,
+          "walk": 117
         }
-      }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 83,
+        "snapshotOffsetMs": 917,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "wanderer.burst.param1",
+          "offsetsMs": [
+            1533,
+            1633,
+            1733,
+            1833,
+            1933
+          ],
+          "snapshotOffsetMs": 917
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1533,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 1633,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 1733,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 1833,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        },
+        {
+          "offsetMs": 1933,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        }
+      ],
+      "stance": "windfavored"
     }
   ],
   "calculation": {
@@ -1195,18 +1281,6 @@
     {
       "id": "wanderer.plunge.high-plunge.timing",
       "area": "timing"
-    }
-  ],
-  "stances": [
-    {
-      "id": "windfavored",
-      "role": "enhanced",
-      "entersOnActionIds": [
-        "wanderer.skill"
-      ],
-      "exitsOnActionIds": [
-        "wanderer.skill.recast"
-      ]
     }
   ]
 }

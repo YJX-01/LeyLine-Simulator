@@ -39,7 +39,8 @@
             200
           ]
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "ororon.normal.2",
@@ -73,7 +74,8 @@
             167
           ]
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "ororon.normal.3",
@@ -107,7 +109,8 @@
             333
           ]
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "ororon.aim",
@@ -150,81 +153,191 @@
           "noICD": true
         }
       ],
-      "variants": {
-        "unaimed": {
-          "durationMs": 383,
-          "cancelAfterMs": 250,
-          "frames": {
-            "fps": 60,
-            "anim": 23,
-            "hit": 15,
-            "canQueueAfter": 15,
-            "cancels": {
-              "dash": 15,
-              "jump": 15
-            }
-          },
-          "hits": [
-            {
-              "hitId": "ororon.normal.param4",
-              "offsetsMs": [
-                250
-              ],
-              "hitlag": {
-                "haltFrames": 7.2,
-                "factor": 0.01,
-                "canBeDefenseHalted": false,
-                "deployable": true
-              }
-            }
-          ],
-          "applications": []
+      "slotOrder": 1
+    },
+    {
+      "id": "ororon.aim.unaimed",
+      "skillId": "ororon.normal",
+      "kind": "aim",
+      "variant": "unaimed",
+      "durationMs": 383,
+      "cancelAfterMs": 250,
+      "frames": {
+        "fps": 60,
+        "anim": 23,
+        "hit": 15,
+        "canQueueAfter": 15,
+        "cancels": {
+          "dash": 15,
+          "jump": 15
         }
-      }
+      },
+      "hits": [
+        {
+          "hitId": "ororon.normal.param4",
+          "offsetsMs": [
+            250
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
+        }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "ororon.jump.high",
+      "skillId": "ororon.normal",
+      "kind": "jump",
+      "variant": "high-jump",
+      "durationMs": 1800,
+      "cancelAfterMs": 550,
+      "frames": {
+        "fps": 60,
+        "anim": 108,
+        "canQueueAfter": 33,
+        "cancels": {
+          "plunge": 33
+        }
+      },
+      "hits": []
+    },
+    {
+      "id": "ororon.jump.high.fall",
+      "skillId": "ororon.normal",
+      "kind": "jump",
+      "variant": "fall",
+      "hiddenFromActionBar": true,
+      "durationMs": 783,
+      "cancelAfterMs": 733,
+      "frames": {
+        "fps": 60,
+        "anim": 47,
+        "canQueueAfter": 44,
+        "cancels": {
+          "normal": 45,
+          "aim": 46,
+          "skill": 45,
+          "burst": 46,
+          "dash": 46,
+          "jump": 45,
+          "walk": 47,
+          "swap": 44
+        }
+      },
+      "hits": []
     },
     {
       "id": "ororon.plunge",
       "skillId": "ororon.normal",
       "kind": "plunge",
       "variant": "plunge",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 1367,
+      "cancelAfterMs": 883,
+      "frames": {
+        "fps": 60,
+        "anim": 82,
+        "hit": 52,
+        "canQueueAfter": 53,
+        "cancels": {
+          "normal": 68,
+          "aim": 66,
+          "skill": 65,
+          "burst": 65,
+          "dash": 53,
+          "jump": 82,
+          "walk": 80,
+          "swap": 66
+        }
+      },
       "hits": [
         {
           "hitId": "ororon.normal.param8",
+          "offsetsMs": [
+            867
+          ]
+        }
+      ],
+      "slotOrder": 1
+    },
+    {
+      "id": "ororon.plunge.low-plunge",
+      "skillId": "ororon.normal",
+      "kind": "plunge",
+      "variant": "low-plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "frames": {
+        "fps": 60,
+        "anim": null,
+        "hit": null,
+        "canQueueAfter": null,
+        "cancels": {
+          "normal": null,
+          "aim": null,
+          "skill": null,
+          "burst": null,
+          "dash": null,
+          "jump": null,
+          "walk": null,
+          "swap": null
+        }
+      },
+      "hits": [
+        {
+          "hitId": "ororon.normal.param7",
           "offsetsMs": [
             null
           ]
         }
       ],
-      "variants": {
-        "low-plunge": {
-          "hits": [
-            {
-              "hitId": "ororon.normal.param7",
-              "offsetsMs": [
-                null
-              ]
-            }
+      "slotOrder": 2
+    },
+    {
+      "id": "ororon.plunge.collision",
+      "skillId": "ororon.normal",
+      "kind": "plunge",
+      "variant": "collision",
+      "durationMs": 1367,
+      "cancelAfterMs": 883,
+      "frames": {
+        "fps": 60,
+        "anim": 82,
+        "hit": 52,
+        "lands": [
+          51,
+          52
+        ],
+        "canQueueAfter": 53,
+        "cancels": {
+          "normal": 68,
+          "aim": 66,
+          "skill": 65,
+          "burst": 65,
+          "dash": 53,
+          "jump": 82,
+          "walk": 80,
+          "swap": 66
+        }
+      },
+      "hits": [
+        {
+          "hitId": "ororon.normal.param6",
+          "offsetsMs": [
+            850
           ]
         },
-        "collision": {
-          "hits": [
-            {
-              "hitId": "ororon.normal.param6",
-              "offsetsMs": [
-                null
-              ]
-            },
-            {
-              "hitId": "ororon.normal.param8",
-              "offsetsMs": [
-                null
-              ]
-            }
+        {
+          "hitId": "ororon.normal.param8",
+          "offsetsMs": [
+            867
           ]
         }
-      }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "ororon.skill",
@@ -435,7 +548,8 @@
             "constellation": 1
           }
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "ororon.a0.hypersense",
@@ -492,7 +606,8 @@
             "constellation": 6
           }
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "ororon.burst",
@@ -631,7 +746,8 @@
             "constellation": 2
           }
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "ororon.burst.c6",
@@ -729,7 +845,8 @@
             "constellation": 6
           }
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     }
   ],
   "calculation": {
@@ -753,7 +870,7 @@
   },
   "gaps": [
     {
-      "id": "ororon.plunge.timing",
+      "id": "ororon.plunge.low-plunge.timing",
       "area": "timing"
     }
   ]

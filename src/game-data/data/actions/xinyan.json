@@ -45,7 +45,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "xinyan.normal.2",
@@ -85,7 +86,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "xinyan.normal.3",
@@ -125,7 +127,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "xinyan.normal.4",
@@ -165,7 +168,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "xinyan.charged",
@@ -174,20 +178,18 @@
       "variant": "charged",
       "durationMs": null,
       "cancelAfterMs": null,
-      "hits": [
-        {
-          "hitId": "xinyan.normal.param5",
-          "offsetsMs": [
-            null
-          ]
-        },
-        {
-          "hitId": "xinyan.normal.param6",
-          "offsetsMs": [
-            null
-          ]
-        }
-      ]
+      "hits": [],
+      "channel": {
+        "defaultDurationMs": 1000,
+        "minDurationMs": 383,
+        "maxDurationMs": 5000,
+        "windupMs": 933,
+        "recoveryMs": 650,
+        "tickIntervalMs": 383,
+        "firstTickOffsetMs": 383,
+        "tickHitId": "xinyan.normal.param5",
+        "finishHitId": "xinyan.normal.param6"
+      }
     },
     {
       "id": "xinyan.plunge",
@@ -219,107 +221,123 @@
           ]
         }
       ],
-      "variants": {
-        "low-plunge": {
-          "durationMs": 1350,
-          "cancelAfterMs": 633,
-          "frames": {
-            "fps": 60,
-            "anim": 81,
-            "hit": 38,
-            "canQueueAfter": 38,
-            "cancels": {
-              "normal": 51,
-              "charged": 51,
-              "skill": 51,
-              "burst": 51,
-              "dash": 38,
-              "walk": 79,
-              "swap": 64
-            }
-          },
-          "hits": [
-            {
-              "hitId": "xinyan.normal.param10",
-              "offsetsMs": [
-                633
-              ]
-            }
-          ]
-        },
-        "collision": {
-          "frames": {
-            "fps": 60,
-            "anim": 82,
-            "hit": 40,
-            "lands": [
-              32,
-              40
-            ],
-            "canQueueAfter": 40,
-            "cancels": {
-              "normal": 53,
-              "charged": 53,
-              "skill": 52,
-              "burst": 53,
-              "dash": 40,
-              "walk": 81,
-              "swap": 66
-            }
-          },
-          "hits": [
-            {
-              "hitId": "xinyan.normal.param9",
-              "offsetsMs": [
-                533
-              ]
-            },
-            {
-              "hitId": "xinyan.normal.param11",
-              "offsetsMs": [
-                667
-              ]
-            }
-          ]
-        },
-        "low-plunge-collision": {
-          "durationMs": 1350,
-          "cancelAfterMs": 633,
-          "frames": {
-            "fps": 60,
-            "anim": 81,
-            "hit": 38,
-            "lands": [
-              32,
-              38
-            ],
-            "canQueueAfter": 38,
-            "cancels": {
-              "normal": 51,
-              "charged": 51,
-              "skill": 51,
-              "burst": 51,
-              "dash": 38,
-              "walk": 79,
-              "swap": 64
-            }
-          },
-          "hits": [
-            {
-              "hitId": "xinyan.normal.param9",
-              "offsetsMs": [
-                533
-              ]
-            },
-            {
-              "hitId": "xinyan.normal.param10",
-              "offsetsMs": [
-                633
-              ]
-            }
+      "slotOrder": 1
+    },
+    {
+      "id": "xinyan.plunge.low-plunge",
+      "skillId": "xinyan.normal",
+      "kind": "plunge",
+      "variant": "low-plunge",
+      "durationMs": 1350,
+      "cancelAfterMs": 633,
+      "frames": {
+        "fps": 60,
+        "anim": 81,
+        "hit": 38,
+        "canQueueAfter": 38,
+        "cancels": {
+          "normal": 51,
+          "charged": 51,
+          "skill": 51,
+          "burst": 51,
+          "dash": 38,
+          "walk": 79,
+          "swap": 64
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xinyan.normal.param10",
+          "offsetsMs": [
+            633
           ]
         }
-      }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "xinyan.plunge.collision",
+      "skillId": "xinyan.normal",
+      "kind": "plunge",
+      "variant": "collision",
+      "durationMs": 1367,
+      "cancelAfterMs": 667,
+      "frames": {
+        "fps": 60,
+        "anim": 82,
+        "hit": 40,
+        "lands": [
+          32,
+          40
+        ],
+        "canQueueAfter": 40,
+        "cancels": {
+          "normal": 53,
+          "charged": 53,
+          "skill": 52,
+          "burst": 53,
+          "dash": 40,
+          "walk": 81,
+          "swap": 66
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xinyan.normal.param9",
+          "offsetsMs": [
+            533
+          ]
+        },
+        {
+          "hitId": "xinyan.normal.param11",
+          "offsetsMs": [
+            667
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "xinyan.plunge.low-plunge-collision",
+      "skillId": "xinyan.normal",
+      "kind": "plunge",
+      "variant": "low-plunge-collision",
+      "durationMs": 1350,
+      "cancelAfterMs": 633,
+      "frames": {
+        "fps": 60,
+        "anim": 81,
+        "hit": 38,
+        "lands": [
+          32,
+          38
+        ],
+        "canQueueAfter": 38,
+        "cancels": {
+          "normal": 51,
+          "charged": 51,
+          "skill": 51,
+          "burst": 51,
+          "dash": 38,
+          "walk": 79,
+          "swap": 64
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xinyan.normal.param9",
+          "offsetsMs": [
+            533
+          ]
+        },
+        {
+          "hitId": "xinyan.normal.param10",
+          "offsetsMs": [
+            633
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "xinyan.skill",
@@ -656,7 +674,8 @@
             "ascension": 4
           }
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     }
   ],
   "calculation": {

@@ -36,7 +36,8 @@
             233
           ]
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "jahoda.normal.2",
@@ -72,7 +73,8 @@
             483
           ]
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "jahoda.normal.3",
@@ -103,7 +105,8 @@
             667
           ]
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "jahoda.aim",
@@ -139,29 +142,38 @@
           }
         }
       ],
-      "variants": {
-        "unaimed": {
-          "durationMs": 250,
-          "cancelAfterMs": 250,
-          "frames": {
-            "fps": 60,
-            "anim": 15,
-            "hit": 15,
-            "cancels": {
-              "dash": 15,
-              "jump": 15
-            }
-          },
-          "hits": [
-            {
-              "hitId": "jahoda.normal.param4",
-              "offsetsMs": [
-                250
-              ]
-            }
+      "slotOrder": 1
+    },
+    {
+      "id": "jahoda.aim.unaimed",
+      "skillId": "jahoda.normal",
+      "kind": "aim",
+      "variant": "unaimed",
+      "durationMs": 250,
+      "cancelAfterMs": 250,
+      "frames": {
+        "fps": 60,
+        "anim": 15,
+        "hit": 15,
+        "cancels": {
+          "dash": 15,
+          "jump": 15
+        },
+        "hitlag": {
+          "haltFrames": 7,
+          "factor": 0.01,
+          "canBeDefenseHalted": false
+        }
+      },
+      "hits": [
+        {
+          "hitId": "jahoda.normal.param4",
+          "offsetsMs": [
+            250
           ]
         }
-      }
+      ],
+      "slotOrder": 2
     },
     {
       "id": "jahoda.plunge",
@@ -260,7 +272,8 @@
           "icdGroup": "default",
           "icdTag": "elemental-art"
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "jahoda.skill.unfilled",
@@ -312,7 +325,8 @@
           "icdGroup": "default",
           "icdTag": "elemental-art"
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "jahoda.skill.special",
@@ -355,7 +369,8 @@
           "travelMs": 1667,
           "sourceKind": "hit"
         }
-      ]
+      ],
+      "layer": "L3"
     },
     {
       "id": "jahoda.c1.meowball-bounce",
@@ -382,7 +397,8 @@
             750
           ]
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "jahoda.burst",
@@ -474,7 +490,8 @@
         "hitId": "jahoda.a1.coordinator-pyro-boost",
         "replayPolicy": "replace",
         "deployable": true
-      }
+      },
+      "hiddenFromActionBar": true
     }
   ],
   "calculation": {

@@ -62,7 +62,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 1
     },
     {
       "id": "diluc.normal.2",
@@ -119,7 +120,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 2
     },
     {
       "id": "diluc.normal.3",
@@ -176,7 +178,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 3
     },
     {
       "id": "diluc.normal.4",
@@ -233,7 +236,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 4
     },
     {
       "id": "diluc.charged",
@@ -245,20 +249,18 @@
       "behavior": {
         "attackSpeedAffected": true
       },
-      "hits": [
-        {
-          "hitId": "diluc.normal.param5",
-          "offsetsMs": [
-            null
-          ]
-        },
-        {
-          "hitId": "diluc.normal.param6",
-          "offsetsMs": [
-            null
-          ]
-        }
-      ]
+      "hits": [],
+      "channel": {
+        "defaultDurationMs": 1000,
+        "minDurationMs": 383,
+        "maxDurationMs": 5000,
+        "windupMs": 933,
+        "recoveryMs": 650,
+        "tickIntervalMs": 383,
+        "firstTickOffsetMs": 383,
+        "tickHitId": "diluc.normal.param5",
+        "finishHitId": "diluc.normal.param6"
+      }
     },
     {
       "id": "diluc.plunge",
@@ -290,101 +292,6 @@
       ],
       "applications": [],
       "variants": {
-        "low-plunge": {
-          "durationMs": 1300,
-          "cancelAfterMs": 983,
-          "frames": {
-            "fps": 60,
-            "anim": 78,
-            "hit": 36,
-            "canQueueAfter": 36,
-            "cancels": {
-              "normal": 49,
-              "skill": 50,
-              "burst": 49,
-              "dash": 36,
-              "jump": 77,
-              "swap": 59
-            }
-          },
-          "hits": [
-            {
-              "hitId": "diluc.normal.param10",
-              "offsetsMs": [
-                600
-              ]
-            }
-          ]
-        },
-        "collision": {
-          "frames": {
-            "fps": 60,
-            "anim": 81,
-            "hit": 40,
-            "lands": [
-              30,
-              40
-            ],
-            "canQueueAfter": 40,
-            "cancels": {
-              "normal": 51,
-              "skill": 53,
-              "burst": 51,
-              "dash": 40,
-              "swap": 63
-            }
-          },
-          "hits": [
-            {
-              "hitId": "diluc.normal.param9",
-              "offsetsMs": [
-                500
-              ]
-            },
-            {
-              "hitId": "diluc.normal.param11",
-              "offsetsMs": [
-                667
-              ]
-            }
-          ]
-        },
-        "low-plunge-collision": {
-          "durationMs": 1300,
-          "cancelAfterMs": 983,
-          "frames": {
-            "fps": 60,
-            "anim": 78,
-            "hit": 36,
-            "lands": [
-              30,
-              36
-            ],
-            "canQueueAfter": 36,
-            "cancels": {
-              "normal": 49,
-              "skill": 50,
-              "burst": 49,
-              "dash": 36,
-              "jump": 77,
-              "swap": 59
-            }
-          },
-          "hits": [
-            {
-              "hitId": "diluc.normal.param9",
-              "offsetsMs": [
-                500
-              ]
-            },
-            {
-              "hitId": "diluc.normal.param10",
-              "offsetsMs": [
-                600
-              ]
-            }
-          ]
-        },
         "dawn": {
           "applications": [
             {
@@ -397,7 +304,120 @@
             }
           ]
         }
-      }
+      },
+      "slotOrder": 1
+    },
+    {
+      "id": "diluc.plunge.low-plunge",
+      "skillId": "diluc.normal",
+      "kind": "plunge",
+      "variant": "low-plunge",
+      "durationMs": 1300,
+      "cancelAfterMs": 983,
+      "frames": {
+        "fps": 60,
+        "anim": 78,
+        "hit": 36,
+        "canQueueAfter": 36,
+        "cancels": {
+          "normal": 49,
+          "skill": 50,
+          "burst": 49,
+          "dash": 36,
+          "jump": 77,
+          "swap": 59
+        }
+      },
+      "hits": [
+        {
+          "hitId": "diluc.normal.param10",
+          "offsetsMs": [
+            600
+          ]
+        }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "diluc.plunge.collision",
+      "skillId": "diluc.normal",
+      "kind": "plunge",
+      "variant": "collision",
+      "durationMs": 1350,
+      "cancelAfterMs": 1050,
+      "frames": {
+        "fps": 60,
+        "anim": 81,
+        "hit": 40,
+        "lands": [
+          30,
+          40
+        ],
+        "canQueueAfter": 40,
+        "cancels": {
+          "normal": 51,
+          "skill": 53,
+          "burst": 51,
+          "dash": 40,
+          "swap": 63
+        }
+      },
+      "hits": [
+        {
+          "hitId": "diluc.normal.param9",
+          "offsetsMs": [
+            500
+          ]
+        },
+        {
+          "hitId": "diluc.normal.param11",
+          "offsetsMs": [
+            667
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "diluc.plunge.low-plunge-collision",
+      "skillId": "diluc.normal",
+      "kind": "plunge",
+      "variant": "low-plunge-collision",
+      "durationMs": 1300,
+      "cancelAfterMs": 983,
+      "frames": {
+        "fps": 60,
+        "anim": 78,
+        "hit": 36,
+        "lands": [
+          30,
+          36
+        ],
+        "canQueueAfter": 36,
+        "cancels": {
+          "normal": 49,
+          "skill": 50,
+          "burst": 49,
+          "dash": 36,
+          "jump": 77,
+          "swap": 59
+        }
+      },
+      "hits": [
+        {
+          "hitId": "diluc.normal.param9",
+          "offsetsMs": [
+            500
+          ]
+        },
+        {
+          "hitId": "diluc.normal.param10",
+          "offsetsMs": [
+            600
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "diluc.skill",
@@ -544,7 +564,9 @@
           "icdTag": null,
           "noICD": true
         }
-      ]
+      ],
+      "layer": "L3",
+      "slotOrder": 1
     },
     {
       "id": "diluc.skill.3",
@@ -618,7 +640,9 @@
           "icdTag": null,
           "noICD": true
         }
-      ]
+      ],
+      "layer": "L3",
+      "slotOrder": 2
     },
     {
       "id": "diluc.burst",

@@ -47,7 +47,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "chevreuse.normal.2",
@@ -89,7 +90,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "chevreuse.normal.3",
@@ -141,7 +143,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "chevreuse.normal.4",
@@ -182,7 +185,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "chevreuse.charged",
@@ -338,7 +342,8 @@
             "constellation": 6
           }
         }
-      ]
+      ],
+      "slotOrder": 1
     },
     {
       "id": "chevreuse.skill.hold",
@@ -415,7 +420,8 @@
             "constellation": 6
           }
         }
-      ]
+      ],
+      "slotOrder": 2
     },
     {
       "id": "chevreuse.skill.overcharged",
@@ -503,7 +509,8 @@
             "constellation": 6
           }
         }
-      ]
+      ],
+      "layer": "L3"
     },
     {
       "id": "chevreuse.skill.overcharged.c2",
@@ -616,7 +623,8 @@
             "constellation": 6
           }
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "chevreuse.burst",

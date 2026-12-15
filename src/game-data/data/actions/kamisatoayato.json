@@ -6,6 +6,15 @@
   "character": {
     "id": "kamisatoayato"
   },
+  "stances": [
+    {
+      "id": "shunsuiken",
+      "role": "enhanced",
+      "entersOnActionIds": [
+        "kamisatoayato.skill"
+      ]
+    }
+  ],
   "actions": [
     {
       "id": "kamisatoayato.normal.1",
@@ -49,7 +58,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "kamisatoayato.normal.2",
@@ -92,7 +102,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "kamisatoayato.normal.3",
@@ -136,7 +147,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "kamisatoayato.normal.4",
@@ -180,7 +192,8 @@
             "canBeDefenseHalted": false
           }
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "kamisatoayato.normal.5",
@@ -223,7 +236,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 5
     },
     {
       "id": "kamisatoayato.charged",
@@ -283,105 +297,119 @@
           ]
         }
       ],
-      "variants": {
-        "low-plunge": {
-          "durationMs": 1250,
-          "cancelAfterMs": 750,
-          "frames": {
-            "fps": 60,
-            "anim": 75,
-            "hit": 45,
-            "canQueueAfter": 45,
-            "cancels": {
-              "normal": 55,
-              "skill": 55,
-              "burst": 55,
-              "dash": 45,
-              "jump": 73,
-              "swap": 62
-            }
-          },
-          "hits": [
-            {
-              "hitId": "kamisatoayato.normal.param9",
-              "offsetsMs": [
-                750
-              ]
-            }
-          ]
-        },
-        "collision": {
-          "durationMs": 1267,
-          "cancelAfterMs": 783,
-          "frames": {
-            "fps": 60,
-            "anim": 76,
-            "hit": 47,
-            "lands": [
-              39,
-              47
-            ],
-            "canQueueAfter": 47,
-            "cancels": {
-              "normal": 56,
-              "skill": 56,
-              "burst": 56,
-              "dash": 47,
-              "swap": 63
-            }
-          },
-          "hits": [
-            {
-              "hitId": "kamisatoayato.normal.param8",
-              "offsetsMs": [
-                650
-              ]
-            },
-            {
-              "hitId": "kamisatoayato.normal.param10",
-              "offsetsMs": [
-                783
-              ]
-            }
-          ]
-        },
-        "low-collision": {
-          "durationMs": 1250,
-          "cancelAfterMs": 750,
-          "frames": {
-            "fps": 60,
-            "anim": 75,
-            "hit": 45,
-            "lands": [
-              39,
-              45
-            ],
-            "canQueueAfter": 45,
-            "cancels": {
-              "normal": 55,
-              "skill": 55,
-              "burst": 55,
-              "dash": 45,
-              "jump": 73,
-              "swap": 62
-            }
-          },
-          "hits": [
-            {
-              "hitId": "kamisatoayato.normal.param8",
-              "offsetsMs": [
-                650
-              ]
-            },
-            {
-              "hitId": "kamisatoayato.normal.param9",
-              "offsetsMs": [
-                750
-              ]
-            }
+      "slotOrder": 1
+    },
+    {
+      "id": "kamisatoayato.plunge.low-plunge",
+      "skillId": "kamisatoayato.normal",
+      "kind": "plunge",
+      "variant": "low-plunge",
+      "durationMs": 1250,
+      "cancelAfterMs": 750,
+      "frames": {
+        "fps": 60,
+        "anim": 75,
+        "hit": 45,
+        "canQueueAfter": 45,
+        "cancels": {
+          "normal": 55,
+          "skill": 55,
+          "burst": 55,
+          "dash": 45,
+          "jump": 73,
+          "swap": 62
+        }
+      },
+      "hits": [
+        {
+          "hitId": "kamisatoayato.normal.param9",
+          "offsetsMs": [
+            750
           ]
         }
-      }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "kamisatoayato.plunge.collision",
+      "skillId": "kamisatoayato.normal",
+      "kind": "plunge",
+      "variant": "collision",
+      "durationMs": 1267,
+      "cancelAfterMs": 783,
+      "frames": {
+        "fps": 60,
+        "anim": 76,
+        "hit": 47,
+        "lands": [
+          39,
+          47
+        ],
+        "canQueueAfter": 47,
+        "cancels": {
+          "normal": 56,
+          "skill": 56,
+          "burst": 56,
+          "dash": 47,
+          "swap": 63
+        }
+      },
+      "hits": [
+        {
+          "hitId": "kamisatoayato.normal.param8",
+          "offsetsMs": [
+            650
+          ]
+        },
+        {
+          "hitId": "kamisatoayato.normal.param10",
+          "offsetsMs": [
+            783
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "kamisatoayato.plunge.low-collision",
+      "skillId": "kamisatoayato.normal",
+      "kind": "plunge",
+      "variant": "low-collision",
+      "durationMs": 1250,
+      "cancelAfterMs": 750,
+      "frames": {
+        "fps": 60,
+        "anim": 75,
+        "hit": 45,
+        "lands": [
+          39,
+          45
+        ],
+        "canQueueAfter": 45,
+        "cancels": {
+          "normal": 55,
+          "skill": 55,
+          "burst": 55,
+          "dash": 45,
+          "jump": 73,
+          "swap": 62
+        }
+      },
+      "hits": [
+        {
+          "hitId": "kamisatoayato.normal.param8",
+          "offsetsMs": [
+            650
+          ]
+        },
+        {
+          "hitId": "kamisatoayato.normal.param9",
+          "offsetsMs": [
+            750
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "kamisatoayato.skill",
@@ -767,7 +795,8 @@
           "deployable": true,
           "hitlagAffected": false
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "kamisatoayato.burst",
@@ -919,14 +948,5 @@
     "stateMachine": {
       "id": "kamisatoayato.actions.state"
     }
-  },
-  "stances": [
-    {
-      "id": "shunsuiken",
-      "role": "enhanced",
-      "entersOnActionIds": [
-        "kamisatoayato.skill"
-      ]
-    }
-  ]
+  }
 }

@@ -75,7 +75,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 1
     },
     {
       "id": "flins.normal.2",
@@ -145,7 +146,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 2
     },
     {
       "id": "flins.normal.3",
@@ -215,7 +217,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 3
     },
     {
       "id": "flins.normal.4",
@@ -291,7 +294,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 4
     },
     {
       "id": "flins.normal.5",
@@ -361,7 +365,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 5
     },
     {
       "id": "flins.charged",
@@ -547,7 +552,8 @@
             "constellation": 2
           }
         }
-      ]
+      ],
+      "layer": "L3"
     },
     {
       "id": "flins.burst",
@@ -717,7 +723,8 @@
             }
           ]
         }
-      }
+      },
+      "layer": "L3"
     },
     {
       "id": "flins.c2.thunder-followup",
@@ -739,7 +746,8 @@
             null
           ]
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     }
   ],
   "calculation": {

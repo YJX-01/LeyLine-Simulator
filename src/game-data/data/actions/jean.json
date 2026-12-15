@@ -46,7 +46,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "jean.normal.2",
@@ -87,7 +88,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "jean.normal.3",
@@ -128,7 +130,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "jean.normal.4",
@@ -169,7 +172,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "jean.normal.5",
@@ -209,7 +213,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 5
     },
     {
       "id": "jean.charged",
@@ -350,68 +355,72 @@
           "noICD": true
         }
       ],
-      "variants": {
-        "hold": {
-          "durationMs": 1767,
-          "cancelAfterMs": 1467,
-          "frames": {
-            "fps": 60,
-            "anim": 106,
-            "hit": 81,
-            "canQueueAfter": 88,
-            "cancels": {
-              "dash": 88,
-              "jump": 88,
-              "swap": 105
-            }
-          },
-          "behavior": {
-            "cooldownStartOffsetMs": 1317,
-            "snapshotOffsetMs": 0,
-            "attackSpeedAffected": false
-          },
-          "hits": [
-            {
-              "hitId": "jean.skill.param1",
-              "offsetsMs": [
-                1350
-              ],
-              "snapshotOffsetMs": 0
-            }
-          ],
-          "particles": [
-            {
-              "element": "anemo",
-              "countMin": 2,
-              "countMax": 3,
-              "distribution": [
-                {
-                  "count": 2,
-                  "probability": 0.33
-                },
-                {
-                  "count": 3,
-                  "probability": 0.67
-                }
-              ],
-              "spawnOffsetMs": 1350,
-              "travelMs": 1667,
-              "sourceKind": "hit",
-              "icdMs": 300
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 1350,
-              "element": "anemo",
-              "units": 2,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ]
+      "slotOrder": 1
+    },
+    {
+      "id": "jean.skill.hold",
+      "skillId": "jean.skill",
+      "kind": "skill",
+      "variant": "hold",
+      "durationMs": 1767,
+      "cancelAfterMs": 1467,
+      "frames": {
+        "fps": 60,
+        "anim": 106,
+        "hit": 81,
+        "canQueueAfter": 88,
+        "cancels": {
+          "dash": 88,
+          "jump": 88,
+          "swap": 105
         }
-      }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 1317,
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "jean.skill.param1",
+          "offsetsMs": [
+            1350
+          ],
+          "snapshotOffsetMs": 0
+        }
+      ],
+      "particles": [
+        {
+          "element": "anemo",
+          "countMin": 2,
+          "countMax": 3,
+          "distribution": [
+            {
+              "count": 2,
+              "probability": 0.33
+            },
+            {
+              "count": 3,
+              "probability": 0.67
+            }
+          ],
+          "spawnOffsetMs": 1350,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 300
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1350,
+          "element": "anemo",
+          "units": 2,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "slotOrder": 2
     },
     {
       "id": "jean.burst",
@@ -517,7 +526,8 @@
           "icdTag": null,
           "noICD": true
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     }
   ],
   "calculation": {

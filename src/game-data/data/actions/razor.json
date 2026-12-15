@@ -6,6 +6,16 @@
   "character": {
     "id": "razor"
   },
+  "stances": [
+    {
+      "id": "wolf-within",
+      "role": "enhanced",
+      "entersOnActionIds": [
+        "razor.burst"
+      ],
+      "exitsOnActionIds": []
+    }
+  ],
   "actions": [
     {
       "id": "razor.normal.1",
@@ -49,41 +59,67 @@
           }
         }
       ],
-      "variants": {
-        "wolf-within": {
-          "behavior": {
-            "attackSpeedAffected": true
-          },
-          "hits": [
-            {
-              "hitId": "razor.normal.param1",
-              "offsetsMs": [
-                417
-              ],
-              "hitlag": {
-                "haltFrames": 6,
-                "factor": 0.01,
-                "canBeDefenseHalted": true
-              }
-            },
-            {
-              "hitId": "razor.burst.wolf.1",
-              "offsetsMs": [
-                433
-              ]
-            }
+      "comboStep": 1
+    },
+    {
+      "id": "razor.normal.1.wolf-within",
+      "skillId": "razor.normal",
+      "kind": "normal",
+      "variant": "wolf-within",
+      "durationMs": 750,
+      "cancelAfterMs": 417,
+      "frames": {
+        "fps": 60,
+        "anim": 45,
+        "hit": 25,
+        "canQueueAfter": 25,
+        "cancels": {
+          "aim": 25,
+          "skill": 25,
+          "burst": 25,
+          "dash": 25,
+          "jump": 25,
+          "swap": 25
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "razor.normal.param1",
+          "offsetsMs": [
+            417
           ],
-          "applications": [
-            {
-              "offsetMs": 433,
-              "element": "electro",
-              "units": 1,
-              "icdGroup": "default",
-              "icdTag": "elemental-burst"
-            }
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        },
+        {
+          "hitId": "razor.burst.wolf.1",
+          "offsetsMs": [
+            433
           ]
         }
-      }
+      ],
+      "applications": [
+        {
+          "offsetMs": 433,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        }
+      ],
+      "stance": "wolf-within",
+      "comboStep": 1
     },
     {
       "id": "razor.normal.2",
@@ -127,41 +163,67 @@
           }
         }
       ],
-      "variants": {
-        "wolf-within": {
-          "behavior": {
-            "attackSpeedAffected": true
-          },
-          "hits": [
-            {
-              "hitId": "razor.normal.param2",
-              "offsetsMs": [
-                267
-              ],
-              "hitlag": {
-                "haltFrames": 6,
-                "factor": 0.01,
-                "canBeDefenseHalted": true
-              }
-            },
-            {
-              "hitId": "razor.burst.wolf.2",
-              "offsetsMs": [
-                283
-              ]
-            }
+      "comboStep": 2
+    },
+    {
+      "id": "razor.normal.2.wolf-within",
+      "skillId": "razor.normal",
+      "kind": "normal",
+      "variant": "wolf-within",
+      "durationMs": 550,
+      "cancelAfterMs": 267,
+      "frames": {
+        "fps": 60,
+        "anim": 33,
+        "hit": 16,
+        "canQueueAfter": 16,
+        "cancels": {
+          "aim": 16,
+          "skill": 16,
+          "burst": 16,
+          "dash": 16,
+          "jump": 16,
+          "swap": 16
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "razor.normal.param2",
+          "offsetsMs": [
+            267
           ],
-          "applications": [
-            {
-              "offsetMs": 283,
-              "element": "electro",
-              "units": 1,
-              "icdGroup": "default",
-              "icdTag": "elemental-burst"
-            }
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        },
+        {
+          "hitId": "razor.burst.wolf.2",
+          "offsetsMs": [
+            283
           ]
         }
-      }
+      ],
+      "applications": [
+        {
+          "offsetMs": 283,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        }
+      ],
+      "stance": "wolf-within",
+      "comboStep": 2
     },
     {
       "id": "razor.normal.3",
@@ -205,41 +267,67 @@
           }
         }
       ],
-      "variants": {
-        "wolf-within": {
-          "behavior": {
-            "attackSpeedAffected": true
-          },
-          "hits": [
-            {
-              "hitId": "razor.normal.param3",
-              "offsetsMs": [
-                217
-              ],
-              "hitlag": {
-                "haltFrames": 6,
-                "factor": 0.05,
-                "canBeDefenseHalted": true
-              }
-            },
-            {
-              "hitId": "razor.burst.wolf.3",
-              "offsetsMs": [
-                233
-              ]
-            }
+      "comboStep": 3
+    },
+    {
+      "id": "razor.normal.3.wolf-within",
+      "skillId": "razor.normal",
+      "kind": "normal",
+      "variant": "wolf-within",
+      "durationMs": 783,
+      "cancelAfterMs": 217,
+      "frames": {
+        "fps": 60,
+        "anim": 47,
+        "hit": 13,
+        "canQueueAfter": 13,
+        "cancels": {
+          "aim": 13,
+          "skill": 13,
+          "burst": 13,
+          "dash": 13,
+          "jump": 13,
+          "swap": 13
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.05,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "razor.normal.param3",
+          "offsetsMs": [
+            217
           ],
-          "applications": [
-            {
-              "offsetMs": 233,
-              "element": "electro",
-              "units": 1,
-              "icdGroup": "default",
-              "icdTag": "elemental-burst"
-            }
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.05,
+            "canBeDefenseHalted": true
+          }
+        },
+        {
+          "hitId": "razor.burst.wolf.3",
+          "offsetsMs": [
+            233
           ]
         }
-      }
+      ],
+      "applications": [
+        {
+          "offsetMs": 233,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        }
+      ],
+      "stance": "wolf-within",
+      "comboStep": 3
     },
     {
       "id": "razor.normal.4",
@@ -283,41 +371,67 @@
           }
         }
       ],
-      "variants": {
-        "wolf-within": {
-          "behavior": {
-            "attackSpeedAffected": true
-          },
-          "hits": [
-            {
-              "hitId": "razor.normal.param4",
-              "offsetsMs": [
-                633
-              ],
-              "hitlag": {
-                "haltFrames": 9,
-                "factor": 0.01,
-                "canBeDefenseHalted": true
-              }
-            },
-            {
-              "hitId": "razor.burst.wolf.4",
-              "offsetsMs": [
-                650
-              ]
-            }
+      "comboStep": 4
+    },
+    {
+      "id": "razor.normal.4.wolf-within",
+      "skillId": "razor.normal",
+      "kind": "normal",
+      "variant": "wolf-within",
+      "durationMs": 1933,
+      "cancelAfterMs": 633,
+      "frames": {
+        "fps": 60,
+        "anim": 116,
+        "hit": 38,
+        "canQueueAfter": 38,
+        "cancels": {
+          "aim": 38,
+          "skill": 38,
+          "burst": 38,
+          "dash": 38,
+          "jump": 38,
+          "swap": 38
+        },
+        "hitlag": {
+          "haltFrames": 9,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "razor.normal.param4",
+          "offsetsMs": [
+            633
           ],
-          "applications": [
-            {
-              "offsetMs": 650,
-              "element": "electro",
-              "units": 1,
-              "icdGroup": "default",
-              "icdTag": "elemental-burst"
-            }
+          "hitlag": {
+            "haltFrames": 9,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        },
+        {
+          "hitId": "razor.burst.wolf.4",
+          "offsetsMs": [
+            650
           ]
         }
-      }
+      ],
+      "applications": [
+        {
+          "offsetMs": 650,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-burst"
+        }
+      ],
+      "stance": "wolf-within",
+      "comboStep": 4
     },
     {
       "id": "razor.charged",
@@ -326,20 +440,18 @@
       "variant": "charged",
       "durationMs": null,
       "cancelAfterMs": null,
-      "hits": [
-        {
-          "hitId": "razor.normal.param5",
-          "offsetsMs": [
-            null
-          ]
-        },
-        {
-          "hitId": "razor.normal.param6",
-          "offsetsMs": [
-            null
-          ]
-        }
-      ]
+      "hits": [],
+      "channel": {
+        "defaultDurationMs": 1000,
+        "minDurationMs": 383,
+        "maxDurationMs": 5000,
+        "windupMs": 933,
+        "recoveryMs": 650,
+        "tickIntervalMs": 383,
+        "firstTickOffsetMs": 383,
+        "tickHitId": "razor.normal.param5",
+        "finishHitId": "razor.normal.param6"
+      }
     },
     {
       "id": "razor.plunge",
@@ -370,102 +482,118 @@
           ]
         }
       ],
-      "variants": {
-        "low-plunge": {
-          "durationMs": 1433,
-          "cancelAfterMs": 733,
-          "frames": {
-            "fps": 60,
-            "anim": 86,
-            "hit": 44,
-            "canQueueAfter": 44,
-            "cancels": {
-              "normal": 56,
-              "skill": 57,
-              "burst": 57,
-              "dash": 44,
-              "swap": 69
-            }
-          },
-          "hits": [
-            {
-              "hitId": "razor.normal.param10",
-              "offsetsMs": [
-                733
-              ]
-            }
-          ]
-        },
-        "collision": {
-          "frames": {
-            "fps": 60,
-            "anim": 87,
-            "hit": 46,
-            "lands": [
-              38,
-              46
-            ],
-            "canQueueAfter": 46,
-            "cancels": {
-              "normal": 58,
-              "skill": 58,
-              "burst": 58,
-              "dash": 46,
-              "jump": 86,
-              "swap": 71
-            }
-          },
-          "hits": [
-            {
-              "hitId": "razor.normal.param9",
-              "offsetsMs": [
-                633
-              ]
-            },
-            {
-              "hitId": "razor.normal.param11",
-              "offsetsMs": [
-                767
-              ]
-            }
-          ]
-        },
-        "low-collision": {
-          "durationMs": 1433,
-          "cancelAfterMs": 733,
-          "frames": {
-            "fps": 60,
-            "anim": 86,
-            "hit": 44,
-            "lands": [
-              38,
-              44
-            ],
-            "canQueueAfter": 44,
-            "cancels": {
-              "normal": 56,
-              "skill": 57,
-              "burst": 57,
-              "dash": 44,
-              "swap": 69
-            }
-          },
-          "hits": [
-            {
-              "hitId": "razor.normal.param9",
-              "offsetsMs": [
-                633
-              ]
-            },
-            {
-              "hitId": "razor.normal.param10",
-              "offsetsMs": [
-                733
-              ]
-            }
+      "slotOrder": 1
+    },
+    {
+      "id": "razor.plunge.low-plunge",
+      "skillId": "razor.normal",
+      "kind": "plunge",
+      "variant": "low-plunge",
+      "durationMs": 1433,
+      "cancelAfterMs": 733,
+      "frames": {
+        "fps": 60,
+        "anim": 86,
+        "hit": 44,
+        "canQueueAfter": 44,
+        "cancels": {
+          "normal": 56,
+          "skill": 57,
+          "burst": 57,
+          "dash": 44,
+          "swap": 69
+        }
+      },
+      "hits": [
+        {
+          "hitId": "razor.normal.param10",
+          "offsetsMs": [
+            733
           ]
         }
-      }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "razor.plunge.collision",
+      "skillId": "razor.normal",
+      "kind": "plunge",
+      "variant": "collision",
+      "durationMs": 1450,
+      "cancelAfterMs": 767,
+      "frames": {
+        "fps": 60,
+        "anim": 87,
+        "hit": 46,
+        "lands": [
+          38,
+          46
+        ],
+        "canQueueAfter": 46,
+        "cancels": {
+          "normal": 58,
+          "skill": 58,
+          "burst": 58,
+          "dash": 46,
+          "jump": 86,
+          "swap": 71
+        }
+      },
+      "hits": [
+        {
+          "hitId": "razor.normal.param9",
+          "offsetsMs": [
+            633
+          ]
+        },
+        {
+          "hitId": "razor.normal.param11",
+          "offsetsMs": [
+            767
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "razor.plunge.low-collision",
+      "skillId": "razor.normal",
+      "kind": "plunge",
+      "variant": "low-collision",
+      "durationMs": 1433,
+      "cancelAfterMs": 733,
+      "frames": {
+        "fps": 60,
+        "anim": 86,
+        "hit": 44,
+        "lands": [
+          38,
+          44
+        ],
+        "canQueueAfter": 44,
+        "cancels": {
+          "normal": 56,
+          "skill": 57,
+          "burst": 57,
+          "dash": 44,
+          "swap": 69
+        }
+      },
+      "hits": [
+        {
+          "hitId": "razor.normal.param9",
+          "offsetsMs": [
+            633
+          ]
+        },
+        {
+          "hitId": "razor.normal.param10",
+          "offsetsMs": [
+            733
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "razor.c6.lupus-fulgur",
@@ -502,7 +630,8 @@
           "icdTag": null,
           "noICD": true
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "razor.skill",
@@ -586,75 +715,79 @@
           }
         }
       ],
-      "variants": {
-        "wolf-within": {
-          "durationMs": 1267,
-          "cancelAfterMs": 533,
-          "frames": {
-            "fps": 60,
-            "anim": 76,
-            "hit": 33,
-            "canQueueAfter": 32,
-            "cancels": {
-              "dash": 32,
-              "jump": 32,
-              "swap": 75
-            },
-            "hitlag": {
-              "haltFrames": 6,
-              "factor": 0.03,
-              "canBeDefenseHalted": true
-            }
-          },
-          "behavior": {
-            "cooldownStartOffsetMs": 517,
-            "attackSpeedAffected": false
-          },
-          "hits": [
-            {
-              "hitId": "razor.skill.param1",
-              "offsetsMs": [
-                550
-              ],
-              "hitlag": {
-                "haltFrames": 6,
-                "factor": 0.03,
-                "canBeDefenseHalted": true
-              }
-            }
-          ],
-          "particles": [],
-          "applications": [
-            {
-              "offsetMs": 550,
-              "element": "electro",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ],
-          "spawnsBuffs": [
-            {
-              "buff": {
-                "id": "razor.t1.electro-sigil-recharge"
-              },
-              "offsetMs": 550,
-              "durationMs": 18000
-            },
-            {
-              "buff": {
-                "id": "razor.c4.bite-defence"
-              },
-              "offsetMs": 550,
-              "durationMs": 7000,
-              "activation": {
-                "constellation": 4
-              }
-            }
-          ]
+      "slotOrder": 1
+    },
+    {
+      "id": "razor.skill.wolf-within",
+      "skillId": "razor.skill",
+      "kind": "skill",
+      "variant": "wolf-within",
+      "durationMs": 1267,
+      "cancelAfterMs": 533,
+      "frames": {
+        "fps": 60,
+        "anim": 76,
+        "hit": 33,
+        "canQueueAfter": 32,
+        "cancels": {
+          "dash": 32,
+          "jump": 32,
+          "swap": 75
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.03,
+          "canBeDefenseHalted": true
         }
-      }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 517,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "razor.skill.param1",
+          "offsetsMs": [
+            550
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.03,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 550,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "razor.t1.electro-sigil-recharge"
+          },
+          "offsetMs": 550,
+          "durationMs": 18000
+        },
+        {
+          "buff": {
+            "id": "razor.c4.bite-defence"
+          },
+          "offsetMs": 550,
+          "durationMs": 7000,
+          "activation": {
+            "constellation": 4
+          }
+        }
+      ],
+      "stance": "wolf-within",
+      "slotOrder": 1
     },
     {
       "id": "razor.skill.hold",
@@ -720,46 +853,62 @@
           }
         }
       ],
-      "variants": {
-        "wolf-within": {
-          "durationMs": 1600,
-          "cancelAfterMs": 867,
-          "frames": {
-            "fps": 60,
-            "anim": 96,
-            "hit": 55,
-            "canQueueAfter": 52,
-            "cancels": {
-              "dash": 53,
-              "jump": 52,
-              "swap": 88
-            }
-          },
-          "behavior": {
-            "cooldownStartOffsetMs": 867,
-            "attackSpeedAffected": false
-          },
-          "hits": [
-            {
-              "hitId": "razor.skill.param2",
-              "offsetsMs": [
-                917
-              ]
-            }
-          ],
-          "particles": [],
-          "applications": [
-            {
-              "offsetMs": 917,
-              "element": "electro",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
+      "slotOrder": 2
+    },
+    {
+      "id": "razor.skill.hold.wolf-within",
+      "skillId": "razor.skill",
+      "kind": "skill",
+      "variant": "hold-wolf-within",
+      "durationMs": 1600,
+      "cancelAfterMs": 867,
+      "frames": {
+        "fps": 60,
+        "anim": 96,
+        "hit": 55,
+        "canQueueAfter": 52,
+        "cancels": {
+          "dash": 53,
+          "jump": 52,
+          "swap": 88
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 867,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "razor.skill.param2",
+          "offsetsMs": [
+            917
           ]
         }
-      }
+      ],
+      "applications": [
+        {
+          "offsetMs": 917,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "razor.c6.sigil-crit"
+          },
+          "offsetMs": 917,
+          "durationMs": 15000,
+          "activation": {
+            "constellation": 6
+          }
+        }
+      ],
+      "stance": "wolf-within",
+      "slotOrder": 2
     },
     {
       "id": "razor.burst",
@@ -878,7 +1027,8 @@
             }
           ]
         }
-      }
+      },
+      "hiddenFromActionBar": true
     },
     {
       "id": "razor.hexerei.sigil-overflow",
@@ -912,7 +1062,8 @@
           "icdTag": null,
           "noICD": true
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     }
   ],
   "calculation": {

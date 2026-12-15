@@ -6,6 +6,18 @@
   "character": {
     "id": "chasca"
   },
+  "stances": [
+    {
+      "id": "nightsoul",
+      "role": "enhanced",
+      "entersOnActionIds": [
+        "chasca.skill"
+      ],
+      "exitsOnActionIds": [
+        "chasca.skill.cancel"
+      ]
+    }
+  ],
   "actions": [
     {
       "id": "chasca.normal.1",
@@ -39,7 +51,8 @@
             167
           ]
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "chasca.normal.2",
@@ -73,7 +86,8 @@
             133
           ]
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "chasca.normal.3",
@@ -112,7 +126,8 @@
             333
           ]
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "chasca.normal.4",
@@ -146,7 +161,8 @@
             650
           ]
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "chasca.aim",
@@ -189,37 +205,40 @@
           "noICD": true
         }
       ],
-      "variants": {
-        "unaimed": {
-          "durationMs": 433,
-          "cancelAfterMs": 233,
-          "frames": {
-            "fps": 60,
-            "anim": 26,
-            "hit": 14,
-            "canQueueAfter": 14,
-            "cancels": {
-              "dash": 14,
-              "jump": 14
-            }
-          },
-          "hits": [
-            {
-              "hitId": "chasca.normal.param5",
-              "offsetsMs": [
-                233
-              ],
-              "hitlag": {
-                "haltFrames": 7.2,
-                "factor": 0.01,
-                "canBeDefenseHalted": false,
-                "deployable": true
-              }
-            }
-          ],
-          "applications": []
+      "slotOrder": 1
+    },
+    {
+      "id": "chasca.aim.unaimed",
+      "skillId": "chasca.normal",
+      "kind": "aim",
+      "variant": "unaimed",
+      "durationMs": 433,
+      "cancelAfterMs": 233,
+      "frames": {
+        "fps": 60,
+        "anim": 26,
+        "hit": 14,
+        "canQueueAfter": 14,
+        "cancels": {
+          "dash": 14,
+          "jump": 14
         }
-      }
+      },
+      "hits": [
+        {
+          "hitId": "chasca.normal.param5",
+          "offsetsMs": [
+            233
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
+        }
+      ],
+      "slotOrder": 2
     },
     {
       "id": "chasca.plunge",
@@ -236,70 +255,79 @@
           ]
         }
       ],
-      "variants": {
-        "low-plunge": {
-          "durationMs": 1333,
-          "cancelAfterMs": 833,
-          "frames": {
-            "fps": 60,
-            "anim": 80,
-            "hit": 50,
-            "canQueueAfter": 50,
-            "cancels": {
-              "normal": 69,
-              "charged": 65,
-              "skill": 66,
-              "burst": 66,
-              "dash": 52,
-              "swap": 67
-            }
-          },
-          "hits": [
-            {
-              "hitId": "chasca.normal.param8",
-              "offsetsMs": [
-                833
-              ]
-            }
-          ]
-        },
-        "low-collision": {
-          "durationMs": 1333,
-          "cancelAfterMs": 833,
-          "frames": {
-            "fps": 60,
-            "anim": 80,
-            "hit": 50,
-            "lands": [
-              44,
-              50
-            ],
-            "canQueueAfter": 50,
-            "cancels": {
-              "normal": 69,
-              "charged": 65,
-              "skill": 66,
-              "burst": 66,
-              "dash": 52,
-              "swap": 67
-            }
-          },
-          "hits": [
-            {
-              "hitId": "chasca.normal.param7",
-              "offsetsMs": [
-                733
-              ]
-            },
-            {
-              "hitId": "chasca.normal.param8",
-              "offsetsMs": [
-                833
-              ]
-            }
+      "slotOrder": 1
+    },
+    {
+      "id": "chasca.plunge.low-plunge",
+      "skillId": "chasca.normal",
+      "kind": "plunge",
+      "variant": "low-plunge",
+      "durationMs": 1333,
+      "cancelAfterMs": 833,
+      "frames": {
+        "fps": 60,
+        "anim": 80,
+        "hit": 50,
+        "canQueueAfter": 50,
+        "cancels": {
+          "normal": 69,
+          "charged": 65,
+          "skill": 66,
+          "burst": 66,
+          "dash": 52,
+          "swap": 67
+        }
+      },
+      "hits": [
+        {
+          "hitId": "chasca.normal.param8",
+          "offsetsMs": [
+            833
           ]
         }
-      }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "chasca.plunge.low-collision",
+      "skillId": "chasca.normal",
+      "kind": "plunge",
+      "variant": "low-collision",
+      "durationMs": 1333,
+      "cancelAfterMs": 833,
+      "frames": {
+        "fps": 60,
+        "anim": 80,
+        "hit": 50,
+        "lands": [
+          44,
+          50
+        ],
+        "canQueueAfter": 50,
+        "cancels": {
+          "normal": 69,
+          "charged": 65,
+          "skill": 66,
+          "burst": 66,
+          "dash": 52,
+          "swap": 67
+        }
+      },
+      "hits": [
+        {
+          "hitId": "chasca.normal.param7",
+          "offsetsMs": [
+            733
+          ]
+        },
+        {
+          "hitId": "chasca.normal.param8",
+          "offsetsMs": [
+            833
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "chasca.skill",
@@ -341,32 +369,34 @@
           "icdTag": null,
           "noICD": true
         }
-      ],
-      "variants": {
-        "cancel": {
-          "durationMs": 667,
-          "cancelAfterMs": 33,
-          "frames": {
-            "fps": 60,
-            "anim": 40,
-            "canQueueAfter": 2,
-            "cancels": {
-              "normal": 38,
-              "aim": 38,
-              "plunge": 2,
-              "burst": 39,
-              "walk": 38,
-              "swap": 37
-            }
-          },
-          "behavior": {
-            "cooldownStartOffsetMs": 0,
-            "attackSpeedAffected": false
-          },
-          "hits": [],
-          "applications": []
+      ]
+    },
+    {
+      "id": "chasca.skill.cancel",
+      "skillId": "chasca.skill",
+      "kind": "skill",
+      "variant": "cancel",
+      "durationMs": 667,
+      "cancelAfterMs": 33,
+      "frames": {
+        "fps": 60,
+        "anim": 40,
+        "canQueueAfter": 2,
+        "cancels": {
+          "normal": 38,
+          "aim": 38,
+          "plunge": 2,
+          "burst": 39,
+          "walk": 38,
+          "swap": 37
         }
-      }
+      },
+      "behavior": {
+        "attackSpeedAffected": false,
+        "cooldownStartOffsetMs": 0
+      },
+      "hits": [],
+      "layer": "L3"
     },
     {
       "id": "chasca.skill.tap-shot",
@@ -407,7 +437,9 @@
           "icdGroup": "default",
           "icdTag": "chasca-tap"
         }
-      ]
+      ],
+      "stance": "nightsoul",
+      "comboStep": 1
     },
     {
       "id": "chasca.skill.aim",
@@ -558,7 +590,8 @@
             }
           ]
         }
-      }
+      },
+      "stance": "nightsoul"
     },
     {
       "id": "chasca.skill.aim.c2",
@@ -649,7 +682,8 @@
             "constellation": 6
           }
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "chasca.skill.aim.c6",
@@ -727,7 +761,8 @@
           "icdGroup": "chasca-shadowhunt",
           "icdTag": "chasca-shadowhunt"
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "chasca.a4.covering-fire",
@@ -776,7 +811,8 @@
             }
           ]
         }
-      }
+      },
+      "hiddenFromActionBar": true
     },
     {
       "id": "chasca.burst",
@@ -906,23 +942,62 @@
               "icdTag": "chasca-burst"
             }
           ]
-        },
-        "nightsoul": {
-          "durationMs": 1850,
-          "cancelAfterMs": 1700,
-          "frames": {
-            "fps": 60,
-            "anim": 111,
-            "hit": 96,
-            "canQueueAfter": 102,
-            "cancels": {
-              "normal": 106,
-              "skill": 104,
-              "dash": 103
-            }
-          }
         }
       }
+    },
+    {
+      "id": "chasca.burst.nightsoul",
+      "skillId": "chasca.burst",
+      "kind": "burst",
+      "variant": "nightsoul",
+      "durationMs": 1850,
+      "cancelAfterMs": 1700,
+      "frames": {
+        "fps": 60,
+        "anim": 111,
+        "hit": 96,
+        "canQueueAfter": 102,
+        "cancels": {
+          "normal": 106,
+          "skill": 104,
+          "dash": 103
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 50,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "chasca.burst.param1",
+          "offsetsMs": [
+            1600
+          ]
+        },
+        {
+          "hitId": "chasca.burst.param3",
+          "offsetsMs": [
+            1717,
+            2317,
+            2450,
+            2550,
+            2617,
+            2667
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1600,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "stance": "nightsoul"
     },
     {
       "id": "chasca.burst.c4",
@@ -987,7 +1062,8 @@
           "icdTag": null,
           "noICD": true
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     }
   ],
   "calculation": {

@@ -21,7 +21,8 @@
             null
           ]
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "mitya.normal.2",
@@ -37,7 +38,8 @@
             null
           ]
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "mitya.normal.3",
@@ -53,7 +55,8 @@
             null
           ]
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "mitya.charged",
@@ -171,7 +174,8 @@
         "hitId": "mitya.skill.param3",
         "replayPolicy": "replace",
         "deployable": true
-      }
+      },
+      "slotOrder": 1
     },
     {
       "id": "mitya.skill.hold",
@@ -201,7 +205,8 @@
           "travelMs": null,
           "sourceKind": "hit"
         }
-      ]
+      ],
+      "slotOrder": 2
     },
     {
       "id": "mitya.burst",
@@ -238,7 +243,8 @@
             null
           ]
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "mitya.skill.steady-detonate",
@@ -254,7 +260,8 @@
             null
           ]
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "mitya.c4.beacon-consumption",
@@ -273,7 +280,8 @@
             null
           ]
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     }
   ],
   "calculation": {

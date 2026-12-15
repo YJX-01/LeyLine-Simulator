@@ -46,7 +46,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "kaedeharakazuha.normal.2",
@@ -87,7 +88,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "kaedeharakazuha.normal.3",
@@ -138,7 +140,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "kaedeharakazuha.normal.4",
@@ -179,7 +182,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "kaedeharakazuha.normal.5",
@@ -227,7 +231,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 5
     },
     {
       "id": "kaedeharakazuha.charged",
@@ -294,179 +299,203 @@
           ]
         }
       ],
-      "variants": {
-        "low-plunge": {
-          "durationMs": 1217,
-          "cancelAfterMs": 883,
-          "frames": {
-            "fps": 60,
-            "anim": 73,
-            "hit": 46,
-            "cancels": {
-              "normal": 52,
-              "skill": 52,
-              "burst": 51,
-              "dash": 46,
-              "jump": 69,
-              "swap": 53
-            }
-          },
-          "hits": [
-            {
-              "hitId": "kaedeharakazuha.normal.param11",
-              "offsetsMs": [
-                767
-              ]
-            }
-          ]
-        },
-        "midare-high": {
-          "durationMs": 1217,
-          "cancelAfterMs": 917,
-          "frames": {
-            "fps": 60,
-            "anim": 73,
-            "hit": 47,
-            "cancels": {
-              "normal": 54,
-              "skill": 53,
-              "burst": 53,
-              "dash": 47,
-              "jump": 69,
-              "swap": 55
-            }
-          },
-          "hits": [
-            {
-              "hitId": "kaedeharakazuha.normal.midare-high",
-              "offsetsMs": [
-                783
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 783,
-              "element": "anemo",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ]
-        },
-        "midare-high-absorbed": {
-          "durationMs": 1217,
-          "cancelAfterMs": 917,
-          "frames": {
-            "fps": 60,
-            "anim": 73,
-            "hit": 47,
-            "cancels": {
-              "normal": 54,
-              "skill": 53,
-              "burst": 53,
-              "dash": 47,
-              "jump": 69,
-              "swap": 55
-            }
-          },
-          "hits": [
-            {
-              "hitId": "kaedeharakazuha.normal.midare-high",
-              "offsetsMs": [
-                783
-              ]
-            },
-            {
-              "hitId": "kaedeharakazuha.a0.absorbed-plunge",
-              "offsetsMs": [
-                null
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 783,
-              "element": "anemo",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ]
-        },
-        "high-collision": {
-          "durationMs": 1217,
-          "cancelAfterMs": 917,
-          "frames": {
-            "fps": 60,
-            "anim": 73,
-            "hit": 47,
-            "lands": [
-              40,
-              47
-            ],
-            "cancels": {
-              "normal": 54,
-              "skill": 53,
-              "burst": 53,
-              "dash": 47,
-              "jump": 69,
-              "swap": 55
-            }
-          },
-          "hits": [
-            {
-              "hitId": "kaedeharakazuha.normal.param10",
-              "offsetsMs": [
-                667
-              ]
-            },
-            {
-              "hitId": "kaedeharakazuha.normal.param12",
-              "offsetsMs": [
-                783
-              ]
-            }
-          ]
-        },
-        "low-collision": {
-          "durationMs": 1217,
-          "cancelAfterMs": 883,
-          "frames": {
-            "fps": 60,
-            "anim": 73,
-            "hit": 46,
-            "lands": [
-              40,
-              46
-            ],
-            "cancels": {
-              "normal": 52,
-              "skill": 52,
-              "burst": 51,
-              "dash": 46,
-              "jump": 69,
-              "swap": 53
-            }
-          },
-          "hits": [
-            {
-              "hitId": "kaedeharakazuha.normal.param10",
-              "offsetsMs": [
-                667
-              ]
-            },
-            {
-              "hitId": "kaedeharakazuha.normal.param11",
-              "offsetsMs": [
-                767
-              ]
-            }
+      "slotOrder": 1
+    },
+    {
+      "id": "kaedeharakazuha.plunge.low-plunge",
+      "skillId": "kaedeharakazuha.normal",
+      "kind": "plunge",
+      "variant": "low-plunge",
+      "durationMs": 1217,
+      "cancelAfterMs": 883,
+      "frames": {
+        "fps": 60,
+        "anim": 73,
+        "hit": 46,
+        "cancels": {
+          "normal": 52,
+          "skill": 52,
+          "burst": 51,
+          "dash": 46,
+          "jump": 69,
+          "swap": 53
+        }
+      },
+      "hits": [
+        {
+          "hitId": "kaedeharakazuha.normal.param11",
+          "offsetsMs": [
+            767
           ]
         }
-      }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "kaedeharakazuha.plunge.midare-high",
+      "skillId": "kaedeharakazuha.normal",
+      "kind": "plunge",
+      "variant": "midare-high",
+      "durationMs": 917,
+      "cancelAfterMs": 833,
+      "frames": {
+        "fps": 60,
+        "anim": 55,
+        "hit": 36,
+        "canQueueAfter": 43,
+        "cancels": {
+          "dash": 43,
+          "jump": 50,
+          "swap": 50
+        }
+      },
+      "hits": [
+        {
+          "hitId": "kaedeharakazuha.normal.midare-high",
+          "offsetsMs": [
+            600
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 600,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "slotOrder": 3
+    },
+    {
+      "id": "kaedeharakazuha.plunge.midare-high-absorbed",
+      "skillId": "kaedeharakazuha.normal",
+      "kind": "plunge",
+      "variant": "midare-high-absorbed",
+      "durationMs": 917,
+      "cancelAfterMs": 833,
+      "frames": {
+        "fps": 60,
+        "anim": 55,
+        "hit": 36,
+        "lands": [
+          35,
+          36
+        ],
+        "canQueueAfter": 43,
+        "cancels": {
+          "dash": 43,
+          "jump": 50,
+          "swap": 50
+        }
+      },
+      "hits": [
+        {
+          "hitId": "kaedeharakazuha.normal.midare-high",
+          "offsetsMs": [
+            600
+          ]
+        },
+        {
+          "hitId": "kaedeharakazuha.a0.absorbed-plunge",
+          "offsetsMs": [
+            583
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 600,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "kaedeharakazuha.plunge.high-collision",
+      "skillId": "kaedeharakazuha.normal",
+      "kind": "plunge",
+      "variant": "high-collision",
+      "durationMs": 1217,
+      "cancelAfterMs": 917,
+      "frames": {
+        "fps": 60,
+        "anim": 73,
+        "hit": 47,
+        "lands": [
+          40,
+          47
+        ],
+        "cancels": {
+          "normal": 54,
+          "skill": 53,
+          "burst": 53,
+          "dash": 47,
+          "jump": 69,
+          "swap": 55
+        }
+      },
+      "hits": [
+        {
+          "hitId": "kaedeharakazuha.normal.param10",
+          "offsetsMs": [
+            667
+          ]
+        },
+        {
+          "hitId": "kaedeharakazuha.normal.param12",
+          "offsetsMs": [
+            783
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "kaedeharakazuha.plunge.low-collision",
+      "skillId": "kaedeharakazuha.normal",
+      "kind": "plunge",
+      "variant": "low-collision",
+      "durationMs": 1217,
+      "cancelAfterMs": 883,
+      "frames": {
+        "fps": 60,
+        "anim": 73,
+        "hit": 46,
+        "lands": [
+          40,
+          46
+        ],
+        "cancels": {
+          "normal": 52,
+          "skill": 52,
+          "burst": 51,
+          "dash": 46,
+          "jump": 69,
+          "swap": 53
+        }
+      },
+      "hits": [
+        {
+          "hitId": "kaedeharakazuha.normal.param10",
+          "offsetsMs": [
+            667
+          ]
+        },
+        {
+          "hitId": "kaedeharakazuha.normal.param11",
+          "offsetsMs": [
+            767
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "kaedeharakazuha.skill",
@@ -525,7 +554,8 @@
             "constellation": 6
           }
         }
-      ]
+      ],
+      "slotOrder": 1
     },
     {
       "id": "kaedeharakazuha.skill.hold",
@@ -584,7 +614,8 @@
             "constellation": 6
           }
         }
-      ]
+      ],
+      "slotOrder": 2
     },
     {
       "id": "kaedeharakazuha.burst",
@@ -702,32 +733,58 @@
       "skillId": "kaedeharakazuha.normal",
       "kind": "plunge",
       "variant": "midare-low",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 1217,
+      "cancelAfterMs": 883,
+      "frames": {
+        "fps": 60,
+        "anim": 73,
+        "hit": 46,
+        "cancels": {
+          "normal": 52,
+          "skill": 52,
+          "burst": 51,
+          "dash": 46,
+          "jump": 69,
+          "swap": 53
+        }
+      },
       "hits": [
         {
           "hitId": "kaedeharakazuha.normal.midare-low",
           "offsetsMs": [
-            null
+            767
           ]
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "kaedeharakazuha.midare-collision",
       "skillId": "kaedeharakazuha.normal",
       "kind": "plunge",
       "variant": "midare-collision",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 917,
+      "cancelAfterMs": 833,
+      "frames": {
+        "fps": 60,
+        "anim": 55,
+        "hit": 30,
+        "canQueueAfter": 43,
+        "cancels": {
+          "dash": 43,
+          "jump": 50,
+          "swap": 50
+        }
+      },
       "hits": [
         {
           "hitId": "kaedeharakazuha.normal.midare-collision",
           "offsetsMs": [
-            null
+            500
           ]
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     }
   ],
   "calculation": {

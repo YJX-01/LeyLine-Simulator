@@ -62,7 +62,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 1
     },
     {
       "id": "lumine-pyro.normal.2",
@@ -119,7 +120,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 2
     },
     {
       "id": "lumine-pyro.normal.3",
@@ -176,7 +178,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 3
     },
     {
       "id": "lumine-pyro.normal.4",
@@ -233,7 +236,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 4
     },
     {
       "id": "lumine-pyro.normal.5",
@@ -289,7 +293,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 5
     },
     {
       "id": "lumine-pyro.charged",
@@ -417,99 +422,6 @@
         }
       ],
       "variants": {
-        "low-plunge": {
-          "durationMs": 1233,
-          "cancelAfterMs": 783,
-          "frames": {
-            "fps": 60,
-            "anim": 74,
-            "hit": 47,
-            "canQueueAfter": 47,
-            "cancels": {
-              "normal": 58,
-              "skill": 58,
-              "burst": 58,
-              "dash": 47,
-              "swap": 61
-            }
-          },
-          "hits": [
-            {
-              "hitId": "lumine-pyro.normal.param10",
-              "offsetsMs": [
-                783
-              ]
-            }
-          ]
-        },
-        "high-collision": {
-          "frames": {
-            "fps": 60,
-            "anim": 75,
-            "hit": 48,
-            "lands": [
-              41,
-              48
-            ],
-            "canQueueAfter": 48,
-            "cancels": {
-              "normal": 58,
-              "skill": 60,
-              "burst": 59,
-              "dash": 48,
-              "swap": 62
-            }
-          },
-          "hits": [
-            {
-              "hitId": "lumine-pyro.normal.param9",
-              "offsetsMs": [
-                683
-              ]
-            },
-            {
-              "hitId": "lumine-pyro.normal.param11",
-              "offsetsMs": [
-                800
-              ]
-            }
-          ]
-        },
-        "low-collision": {
-          "durationMs": 1233,
-          "cancelAfterMs": 783,
-          "frames": {
-            "fps": 60,
-            "anim": 74,
-            "hit": 47,
-            "lands": [
-              41,
-              47
-            ],
-            "canQueueAfter": 47,
-            "cancels": {
-              "normal": 58,
-              "skill": 58,
-              "burst": 58,
-              "dash": 47,
-              "swap": 61
-            }
-          },
-          "hits": [
-            {
-              "hitId": "lumine-pyro.normal.param9",
-              "offsetsMs": [
-                683
-              ]
-            },
-            {
-              "hitId": "lumine-pyro.normal.param10",
-              "offsetsMs": [
-                783
-              ]
-            }
-          ]
-        },
         "c6-pyro": {
           "applications": [
             {
@@ -521,43 +433,174 @@
               "noICD": true
             }
           ]
-        },
-        "c6-low-plunge": {
-          "durationMs": 1233,
-          "cancelAfterMs": 783,
-          "frames": {
-            "fps": 60,
-            "anim": 74,
-            "hit": 47,
-            "canQueueAfter": 47,
-            "cancels": {
-              "normal": 58,
-              "skill": 58,
-              "burst": 58,
-              "dash": 47,
-              "swap": 61
-            }
-          },
-          "hits": [
-            {
-              "hitId": "lumine-pyro.normal.param10",
-              "offsetsMs": [
-                783
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 783,
-              "element": "pyro",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
+        }
+      },
+      "slotOrder": 1
+    },
+    {
+      "id": "lumine-pyro.plunge.low-plunge",
+      "skillId": "lumine-pyro.normal",
+      "kind": "plunge",
+      "variant": "low-plunge",
+      "durationMs": 1233,
+      "cancelAfterMs": 783,
+      "frames": {
+        "fps": 60,
+        "anim": 74,
+        "hit": 47,
+        "canQueueAfter": 47,
+        "cancels": {
+          "normal": 58,
+          "skill": 58,
+          "burst": 58,
+          "dash": 47,
+          "swap": 61
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "lumine-pyro.normal.param10",
+          "offsetsMs": [
+            783
           ]
         }
-      }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "lumine-pyro.plunge.high-collision",
+      "skillId": "lumine-pyro.normal",
+      "kind": "plunge",
+      "variant": "high-collision",
+      "durationMs": 1250,
+      "cancelAfterMs": 800,
+      "frames": {
+        "fps": 60,
+        "anim": 75,
+        "hit": 48,
+        "lands": [
+          41,
+          48
+        ],
+        "canQueueAfter": 48,
+        "cancels": {
+          "normal": 58,
+          "skill": 60,
+          "burst": 59,
+          "dash": 48,
+          "swap": 62
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "lumine-pyro.normal.param9",
+          "offsetsMs": [
+            683
+          ]
+        },
+        {
+          "hitId": "lumine-pyro.normal.param11",
+          "offsetsMs": [
+            800
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "lumine-pyro.plunge.low-collision",
+      "skillId": "lumine-pyro.normal",
+      "kind": "plunge",
+      "variant": "low-collision",
+      "durationMs": 1233,
+      "cancelAfterMs": 783,
+      "frames": {
+        "fps": 60,
+        "anim": 74,
+        "hit": 47,
+        "lands": [
+          41,
+          47
+        ],
+        "canQueueAfter": 47,
+        "cancels": {
+          "normal": 58,
+          "skill": 58,
+          "burst": 58,
+          "dash": 47,
+          "swap": 61
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "lumine-pyro.normal.param9",
+          "offsetsMs": [
+            683
+          ]
+        },
+        {
+          "hitId": "lumine-pyro.normal.param10",
+          "offsetsMs": [
+            783
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "lumine-pyro.plunge.c6-low-plunge",
+      "skillId": "lumine-pyro.normal",
+      "kind": "plunge",
+      "variant": "c6-low-plunge",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": 1233,
+      "cancelAfterMs": 783,
+      "frames": {
+        "fps": 60,
+        "anim": 74,
+        "hit": 47,
+        "canQueueAfter": 47,
+        "cancels": {
+          "normal": 58,
+          "skill": 58,
+          "burst": 58,
+          "dash": 47,
+          "swap": 61
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "lumine-pyro.normal.param10",
+          "offsetsMs": [
+            783
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 783,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "lumine-pyro.skill",
@@ -655,7 +698,8 @@
             }
           ]
         }
-      }
+      },
+      "slotOrder": 1
     },
     {
       "id": "lumine-pyro.skill.hold",
@@ -771,7 +815,8 @@
             }
           ]
         }
-      }
+      },
+      "slotOrder": 2
     },
     {
       "id": "lumine-pyro.burst",

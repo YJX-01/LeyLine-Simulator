@@ -47,7 +47,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "dahlia.normal.2",
@@ -89,7 +90,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "dahlia.normal.3",
@@ -141,7 +143,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "dahlia.normal.4",
@@ -182,7 +185,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "dahlia.charged",
@@ -320,7 +324,8 @@
           "icdTag": null,
           "noICD": true
         }
-      ]
+      ],
+      "slotOrder": 1
     },
     {
       "id": "dahlia.skill.hold",
@@ -375,7 +380,8 @@
           "icdTag": null,
           "noICD": true
         }
-      ]
+      ],
+      "slotOrder": 2
     },
     {
       "id": "dahlia.burst",
@@ -534,7 +540,8 @@
             "constellation": 6
           }
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     }
   ],
   "calculation": {

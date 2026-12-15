@@ -6,6 +6,16 @@
   "character": {
     "id": "kamisatoayaka"
   },
+  "stances": [
+    {
+      "id": "cryo",
+      "role": "enhanced",
+      "entersOnActionIds": [
+        "kamisatoayaka.dash"
+      ],
+      "exitsOnActionIds": []
+    }
+  ],
   "actions": [
     {
       "id": "kamisatoayaka.normal.1",
@@ -51,19 +61,62 @@
         }
       ],
       "applications": [],
-      "variants": {
-        "cryo": {
-          "applications": [
-            {
-              "offsetMs": 133,
-              "element": "cryo",
-              "units": 1,
-              "icdGroup": "default",
-              "icdTag": "normal-attack"
-            }
-          ]
+      "comboStep": 1
+    },
+    {
+      "id": "kamisatoayaka.normal.1.cryo",
+      "skillId": "kamisatoayaka.normal",
+      "kind": "normal",
+      "variant": "cryo",
+      "durationMs": 367,
+      "cancelAfterMs": 133,
+      "frames": {
+        "fps": 60,
+        "anim": 22,
+        "hit": 8,
+        "canQueueAfter": 8,
+        "cancels": {
+          "aim": 8,
+          "skill": 8,
+          "burst": 8,
+          "dash": 8,
+          "jump": 8,
+          "swap": 8,
+          "normal": 9
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
         }
-      }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "kamisatoayaka.normal.param1",
+          "offsetsMs": [
+            133
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 133,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ],
+      "stance": "cryo",
+      "comboStep": 1
     },
     {
       "id": "kamisatoayaka.normal.2",
@@ -109,19 +162,62 @@
         }
       ],
       "applications": [],
-      "variants": {
-        "cryo": {
-          "applications": [
-            {
-              "offsetMs": 167,
-              "element": "cryo",
-              "units": 1,
-              "icdGroup": "default",
-              "icdTag": "normal-attack"
-            }
-          ]
+      "comboStep": 2
+    },
+    {
+      "id": "kamisatoayaka.normal.2.cryo",
+      "skillId": "kamisatoayaka.normal",
+      "kind": "normal",
+      "variant": "cryo",
+      "durationMs": 333,
+      "cancelAfterMs": 167,
+      "frames": {
+        "fps": 60,
+        "anim": 20,
+        "hit": 10,
+        "canQueueAfter": 10,
+        "cancels": {
+          "aim": 10,
+          "skill": 10,
+          "burst": 10,
+          "dash": 10,
+          "jump": 10,
+          "swap": 10,
+          "normal": 19
+        },
+        "hitlag": {
+          "haltFrames": 1.8,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
         }
-      }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "kamisatoayaka.normal.param2",
+          "offsetsMs": [
+            167
+          ],
+          "hitlag": {
+            "haltFrames": 1.8,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 167,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ],
+      "stance": "cryo",
+      "comboStep": 2
     },
     {
       "id": "kamisatoayaka.normal.3",
@@ -167,19 +263,62 @@
         }
       ],
       "applications": [],
-      "variants": {
-        "cryo": {
-          "applications": [
-            {
-              "offsetMs": 267,
-              "element": "cryo",
-              "units": 1,
-              "icdGroup": "default",
-              "icdTag": "normal-attack"
-            }
-          ]
+      "comboStep": 3
+    },
+    {
+      "id": "kamisatoayaka.normal.3.cryo",
+      "skillId": "kamisatoayaka.normal",
+      "kind": "normal",
+      "variant": "cryo",
+      "durationMs": 533,
+      "cancelAfterMs": 267,
+      "frames": {
+        "fps": 60,
+        "anim": 32,
+        "hit": 16,
+        "canQueueAfter": 16,
+        "cancels": {
+          "aim": 16,
+          "skill": 16,
+          "burst": 16,
+          "dash": 16,
+          "jump": 16,
+          "swap": 16,
+          "charged": 31
+        },
+        "hitlag": {
+          "haltFrames": 3.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
         }
-      }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "kamisatoayaka.normal.param3",
+          "offsetsMs": [
+            267
+          ],
+          "hitlag": {
+            "haltFrames": 3.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 267,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ],
+      "stance": "cryo",
+      "comboStep": 3
     },
     {
       "id": "kamisatoayaka.normal.4",
@@ -222,33 +361,73 @@
         }
       ],
       "applications": [],
-      "variants": {
-        "cryo": {
-          "applications": [
-            {
-              "offsetMs": 133,
-              "element": "cryo",
-              "units": 1,
-              "icdGroup": "default",
-              "icdTag": "normal-attack"
-            },
-            {
-              "offsetMs": 250,
-              "element": "cryo",
-              "units": 1,
-              "icdGroup": "default",
-              "icdTag": "normal-attack"
-            },
-            {
-              "offsetMs": 367,
-              "element": "cryo",
-              "units": 1,
-              "icdGroup": "default",
-              "icdTag": "normal-attack"
-            }
+      "comboStep": 4
+    },
+    {
+      "id": "kamisatoayaka.normal.4.cryo",
+      "skillId": "kamisatoayaka.normal",
+      "kind": "normal",
+      "variant": "cryo",
+      "durationMs": 383,
+      "cancelAfterMs": 367,
+      "frames": {
+        "fps": 60,
+        "anim": 23,
+        "hit": 22,
+        "lands": [
+          8,
+          15,
+          22
+        ],
+        "canQueueAfter": 22,
+        "cancels": {
+          "aim": 22,
+          "skill": 22,
+          "burst": 22,
+          "dash": 22,
+          "jump": 22,
+          "swap": 22,
+          "normal": 22
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "kamisatoayaka.normal.param4",
+          "offsetsMs": [
+            133,
+            250,
+            367
           ]
         }
-      }
+      ],
+      "applications": [
+        {
+          "offsetMs": 133,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        },
+        {
+          "offsetMs": 250,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        },
+        {
+          "offsetMs": 367,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ],
+      "stance": "cryo",
+      "comboStep": 4
     },
     {
       "id": "kamisatoayaka.normal.5",
@@ -293,19 +472,61 @@
         }
       ],
       "applications": [],
-      "variants": {
-        "cryo": {
-          "applications": [
-            {
-              "offsetMs": 450,
-              "element": "cryo",
-              "units": 1,
-              "icdGroup": "pole-extra-attack",
-              "icdTag": "normal-attack"
-            }
-          ]
+      "comboStep": 5
+    },
+    {
+      "id": "kamisatoayaka.normal.5.cryo",
+      "skillId": "kamisatoayaka.normal",
+      "kind": "normal",
+      "variant": "cryo",
+      "durationMs": 1100,
+      "cancelAfterMs": 450,
+      "frames": {
+        "fps": 60,
+        "anim": 66,
+        "hit": 27,
+        "canQueueAfter": 27,
+        "cancels": {
+          "aim": 27,
+          "skill": 27,
+          "burst": 27,
+          "dash": 27,
+          "jump": 27,
+          "swap": 27
+        },
+        "hitlag": {
+          "haltFrames": 0,
+          "factor": 0.01,
+          "canBeDefenseHalted": false
         }
-      }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "kamisatoayaka.normal.param7",
+          "offsetsMs": [
+            450
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 450,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "pole-extra-attack",
+          "icdTag": "normal-attack"
+        }
+      ],
+      "stance": "cryo",
+      "comboStep": 5
     },
     {
       "id": "kamisatoayaka.charged",
@@ -345,34 +566,70 @@
           ]
         }
       ],
-      "applications": [],
-      "variants": {
-        "cryo": {
-          "applications": [
-            {
-              "offsetMs": 450,
-              "element": "cryo",
-              "units": 1,
-              "icdGroup": "ayaka-extra-attack",
-              "icdTag": "extra-attack"
-            },
-            {
-              "offsetMs": 550,
-              "element": "cryo",
-              "units": 1,
-              "icdGroup": "ayaka-extra-attack",
-              "icdTag": "extra-attack"
-            },
-            {
-              "offsetMs": 650,
-              "element": "cryo",
-              "units": 1,
-              "icdGroup": "ayaka-extra-attack",
-              "icdTag": "extra-attack"
-            }
+      "applications": []
+    },
+    {
+      "id": "kamisatoayaka.charged.cryo",
+      "skillId": "kamisatoayaka.normal",
+      "kind": "charged",
+      "variant": "cryo",
+      "durationMs": 1183,
+      "cancelAfterMs": 650,
+      "frames": {
+        "fps": 60,
+        "anim": 71,
+        "hit": 39,
+        "lands": [
+          27,
+          33,
+          39
+        ],
+        "canQueueAfter": 39,
+        "cancels": {
+          "skill": 62,
+          "burst": 63,
+          "dash": 39,
+          "jump": 39,
+          "swap": 39
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "kamisatoayaka.normal.param8",
+          "offsetsMs": [
+            450,
+            550,
+            650
           ]
         }
-      }
+      ],
+      "applications": [
+        {
+          "offsetMs": 450,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "ayaka-extra-attack",
+          "icdTag": "extra-attack"
+        },
+        {
+          "offsetMs": 550,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "ayaka-extra-attack",
+          "icdTag": "extra-attack"
+        },
+        {
+          "offsetMs": 650,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": "ayaka-extra-attack",
+          "icdTag": "extra-attack"
+        }
+      ],
+      "stance": "cryo"
     },
     {
       "id": "kamisatoayaka.plunge",
@@ -403,197 +660,252 @@
         }
       ],
       "applications": [],
-      "variants": {
-        "cryo": {
-          "applications": [
-            {
-              "offsetMs": 800,
-              "element": "cryo",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ]
-        },
-        "low-plunge": {
-          "durationMs": 1217,
-          "cancelAfterMs": 950,
-          "frames": {
-            "fps": 60,
-            "anim": 73,
-            "hit": 46,
-            "canQueueAfter": 57,
-            "cancels": {
-              "normal": 57,
-              "skill": 58,
-              "burst": 58,
-              "dash": 57,
-              "walk": 72,
-              "swap": 61
-            }
-          },
-          "hits": [
-            {
-              "hitId": "kamisatoayaka.normal.param11",
-              "offsetsMs": [
-                767
-              ]
-            }
-          ],
-          "applications": []
-        },
-        "low-plunge-cryo": {
-          "durationMs": 1217,
-          "cancelAfterMs": 950,
-          "frames": {
-            "fps": 60,
-            "anim": 73,
-            "hit": 46,
-            "canQueueAfter": 57,
-            "cancels": {
-              "normal": 57,
-              "skill": 58,
-              "burst": 58,
-              "dash": 57,
-              "walk": 72,
-              "swap": 61
-            }
-          },
-          "hits": [
-            {
-              "hitId": "kamisatoayaka.normal.param11",
-              "offsetsMs": [
-                767
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 767,
-              "element": "cryo",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ]
-        },
-        "high-collision": {
-          "frames": {
-            "fps": 60,
-            "anim": 74,
-            "hit": 48,
-            "lands": [
-              40,
-              48
-            ],
-            "canQueueAfter": 58,
-            "cancels": {
-              "normal": 59,
-              "skill": 58,
-              "burst": 58,
-              "dash": 59,
-              "swap": 61
-            }
-          },
-          "hits": [
-            {
-              "hitId": "kamisatoayaka.normal.param10",
-              "offsetsMs": [
-                667
-              ]
-            },
-            {
-              "hitId": "kamisatoayaka.normal.param12",
-              "offsetsMs": [
-                800
-              ]
-            }
-          ],
-          "applications": []
-        },
-        "high-collision-cryo": {
-          "frames": {
-            "fps": 60,
-            "anim": 74,
-            "hit": 48,
-            "lands": [
-              40,
-              48
-            ],
-            "canQueueAfter": 58,
-            "cancels": {
-              "normal": 59,
-              "skill": 58,
-              "burst": 58,
-              "dash": 59,
-              "swap": 61
-            }
-          },
-          "hits": [
-            {
-              "hitId": "kamisatoayaka.normal.param10",
-              "offsetsMs": [
-                667
-              ]
-            },
-            {
-              "hitId": "kamisatoayaka.normal.param12",
-              "offsetsMs": [
-                800
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 800,
-              "element": "cryo",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ]
-        },
-        "low-collision": {
-          "durationMs": 1217,
-          "cancelAfterMs": 950,
-          "frames": {
-            "fps": 60,
-            "anim": 73,
-            "hit": 46,
-            "lands": [
-              40,
-              46
-            ],
-            "canQueueAfter": 57,
-            "cancels": {
-              "normal": 57,
-              "skill": 58,
-              "burst": 58,
-              "dash": 57,
-              "walk": 72,
-              "swap": 61
-            }
-          },
-          "hits": [
-            {
-              "hitId": "kamisatoayaka.normal.param10",
-              "offsetsMs": [
-                667
-              ]
-            },
-            {
-              "hitId": "kamisatoayaka.normal.param11",
-              "offsetsMs": [
-                767
-              ]
-            }
-          ],
-          "applications": []
+      "slotOrder": 1
+    },
+    {
+      "id": "kamisatoayaka.plunge.cryo",
+      "skillId": "kamisatoayaka.normal",
+      "kind": "plunge",
+      "variant": "cryo",
+      "durationMs": 1233,
+      "cancelAfterMs": 967,
+      "frames": {
+        "fps": 60,
+        "anim": 74,
+        "hit": 48,
+        "canQueueAfter": 58,
+        "cancels": {
+          "normal": 59,
+          "skill": 58,
+          "burst": 58,
+          "dash": 59,
+          "swap": 61
         }
-      }
+      },
+      "hits": [
+        {
+          "hitId": "kamisatoayaka.normal.param12",
+          "offsetsMs": [
+            800
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 800,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "stance": "cryo"
+    },
+    {
+      "id": "kamisatoayaka.plunge.low-plunge",
+      "skillId": "kamisatoayaka.normal",
+      "kind": "plunge",
+      "variant": "low-plunge",
+      "durationMs": 1217,
+      "cancelAfterMs": 950,
+      "frames": {
+        "fps": 60,
+        "anim": 73,
+        "hit": 46,
+        "canQueueAfter": 57,
+        "cancels": {
+          "normal": 57,
+          "skill": 58,
+          "burst": 58,
+          "dash": 57,
+          "walk": 72,
+          "swap": 61
+        }
+      },
+      "hits": [
+        {
+          "hitId": "kamisatoayaka.normal.param11",
+          "offsetsMs": [
+            767
+          ]
+        }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "kamisatoayaka.plunge.low-plunge-cryo",
+      "skillId": "kamisatoayaka.normal",
+      "kind": "plunge",
+      "variant": "low-plunge-cryo",
+      "durationMs": 1217,
+      "cancelAfterMs": 950,
+      "frames": {
+        "fps": 60,
+        "anim": 73,
+        "hit": 46,
+        "canQueueAfter": 57,
+        "cancels": {
+          "normal": 57,
+          "skill": 58,
+          "burst": 58,
+          "dash": 57,
+          "walk": 72,
+          "swap": 61
+        }
+      },
+      "hits": [
+        {
+          "hitId": "kamisatoayaka.normal.param11",
+          "offsetsMs": [
+            767
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 767,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "hiddenFromActionBar": true,
+      "stance": "cryo"
+    },
+    {
+      "id": "kamisatoayaka.plunge.high-collision",
+      "skillId": "kamisatoayaka.normal",
+      "kind": "plunge",
+      "variant": "high-collision",
+      "durationMs": 1233,
+      "cancelAfterMs": 967,
+      "frames": {
+        "fps": 60,
+        "anim": 74,
+        "hit": 48,
+        "lands": [
+          40,
+          48
+        ],
+        "canQueueAfter": 58,
+        "cancels": {
+          "normal": 59,
+          "skill": 58,
+          "burst": 58,
+          "dash": 59,
+          "swap": 61
+        }
+      },
+      "hits": [
+        {
+          "hitId": "kamisatoayaka.normal.param10",
+          "offsetsMs": [
+            667
+          ]
+        },
+        {
+          "hitId": "kamisatoayaka.normal.param12",
+          "offsetsMs": [
+            800
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "kamisatoayaka.plunge.high-collision-cryo",
+      "skillId": "kamisatoayaka.normal",
+      "kind": "plunge",
+      "variant": "high-collision-cryo",
+      "durationMs": 1233,
+      "cancelAfterMs": 967,
+      "frames": {
+        "fps": 60,
+        "anim": 74,
+        "hit": 48,
+        "lands": [
+          40,
+          48
+        ],
+        "canQueueAfter": 58,
+        "cancels": {
+          "normal": 59,
+          "skill": 58,
+          "burst": 58,
+          "dash": 59,
+          "swap": 61
+        }
+      },
+      "hits": [
+        {
+          "hitId": "kamisatoayaka.normal.param10",
+          "offsetsMs": [
+            667
+          ]
+        },
+        {
+          "hitId": "kamisatoayaka.normal.param12",
+          "offsetsMs": [
+            800
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 800,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "hiddenFromActionBar": true,
+      "stance": "cryo"
+    },
+    {
+      "id": "kamisatoayaka.plunge.low-collision",
+      "skillId": "kamisatoayaka.normal",
+      "kind": "plunge",
+      "variant": "low-collision",
+      "durationMs": 1217,
+      "cancelAfterMs": 950,
+      "frames": {
+        "fps": 60,
+        "anim": 73,
+        "hit": 46,
+        "lands": [
+          40,
+          46
+        ],
+        "canQueueAfter": 57,
+        "cancels": {
+          "normal": 57,
+          "skill": 58,
+          "burst": 58,
+          "dash": 57,
+          "walk": 72,
+          "swap": 61
+        }
+      },
+      "hits": [
+        {
+          "hitId": "kamisatoayaka.normal.param10",
+          "offsetsMs": [
+            667
+          ]
+        },
+        {
+          "hitId": "kamisatoayaka.normal.param11",
+          "offsetsMs": [
+            767
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "kamisatoayaka.dash",
@@ -899,7 +1211,8 @@
             "constellation": 4
           }
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     }
   ],
   "calculation": {

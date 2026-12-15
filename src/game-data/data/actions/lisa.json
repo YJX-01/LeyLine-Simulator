@@ -44,7 +44,8 @@
           "icdGroup": "default",
           "icdTag": "lisa-electro"
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "lisa.normal.2",
@@ -84,7 +85,8 @@
           "icdGroup": "default",
           "icdTag": "lisa-electro"
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "lisa.normal.3",
@@ -124,7 +126,8 @@
           "icdGroup": "default",
           "icdTag": "lisa-electro"
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "lisa.normal.4",
@@ -163,7 +166,8 @@
           "icdGroup": "default",
           "icdTag": "lisa-electro"
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "lisa.charged",
@@ -203,45 +207,48 @@
           "icdTag": null,
           "noICD": true
         }
-      ],
-      "variants": {
-        "from-normal": {
-          "durationMs": 1317,
-          "cancelAfterMs": 933,
-          "frames": {
-            "fps": 60,
-            "anim": 79,
-            "hit": 56,
-            "windup": 14,
-            "canQueueAfter": 56,
-            "cancels": {
-              "normal": 77,
-              "charged": 76,
-              "dash": 56,
-              "jump": 56,
-              "swap": 76
-            }
-          },
-          "hits": [
-            {
-              "hitId": "lisa.normal.param5",
-              "offsetsMs": [
-                933
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 933,
-              "element": "electro",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
+      ]
+    },
+    {
+      "id": "lisa.charged.from-normal",
+      "skillId": "lisa.normal",
+      "kind": "charged",
+      "variant": "from-normal",
+      "durationMs": 1317,
+      "cancelAfterMs": 933,
+      "frames": {
+        "fps": 60,
+        "anim": 79,
+        "hit": 56,
+        "windup": 14,
+        "canQueueAfter": 56,
+        "cancels": {
+          "normal": 77,
+          "charged": 76,
+          "dash": 56,
+          "jump": 56,
+          "swap": 76
+        }
+      },
+      "hits": [
+        {
+          "hitId": "lisa.normal.param5",
+          "offsetsMs": [
+            933
           ]
         }
-      }
+      ],
+      "applications": [
+        {
+          "offsetMs": 933,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "lisa.plunge",
@@ -283,139 +290,153 @@
           "noICD": true
         }
       ],
-      "variants": {
-        "low-plunge": {
-          "durationMs": 1117,
-          "cancelAfterMs": 750,
-          "frames": {
-            "fps": 60,
-            "anim": 67,
-            "hit": 45,
-            "canQueueAfter": 45,
-            "cancels": {
-              "normal": 58,
-              "charged": 48,
-              "skill": 58,
-              "burst": 57,
-              "dash": 45,
-              "walk": 66,
-              "swap": 50
-            }
-          },
-          "hits": [
-            {
-              "hitId": "lisa.normal.param8",
-              "offsetsMs": [
-                750
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 750,
-              "element": "electro",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ]
-        },
-        "high-collision": {
-          "durationMs": 1133,
-          "cancelAfterMs": 783,
-          "frames": {
-            "fps": 60,
-            "anim": 68,
-            "hit": 47,
-            "lands": [
-              39,
-              47
-            ],
-            "canQueueAfter": 47,
-            "cancels": {
-              "normal": 60,
-              "charged": 51,
-              "skill": 58,
-              "burst": 59,
-              "dash": 47,
-              "walk": 67,
-              "swap": 52
-            }
-          },
-          "hits": [
-            {
-              "hitId": "lisa.normal.param7",
-              "offsetsMs": [
-                650
-              ]
-            },
-            {
-              "hitId": "lisa.normal.param9",
-              "offsetsMs": [
-                783
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 783,
-              "element": "electro",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ]
-        },
-        "low-collision": {
-          "durationMs": 1117,
-          "cancelAfterMs": 750,
-          "frames": {
-            "fps": 60,
-            "anim": 67,
-            "hit": 45,
-            "lands": [
-              39,
-              45
-            ],
-            "canQueueAfter": 45,
-            "cancels": {
-              "normal": 58,
-              "charged": 48,
-              "skill": 58,
-              "burst": 57,
-              "dash": 45,
-              "walk": 66,
-              "swap": 50
-            }
-          },
-          "hits": [
-            {
-              "hitId": "lisa.normal.param7",
-              "offsetsMs": [
-                650
-              ]
-            },
-            {
-              "hitId": "lisa.normal.param8",
-              "offsetsMs": [
-                750
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 750,
-              "element": "electro",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
+      "slotOrder": 1
+    },
+    {
+      "id": "lisa.plunge.low-plunge",
+      "skillId": "lisa.normal",
+      "kind": "plunge",
+      "variant": "low-plunge",
+      "durationMs": 1117,
+      "cancelAfterMs": 750,
+      "frames": {
+        "fps": 60,
+        "anim": 67,
+        "hit": 45,
+        "canQueueAfter": 45,
+        "cancels": {
+          "normal": 58,
+          "charged": 48,
+          "skill": 58,
+          "burst": 57,
+          "dash": 45,
+          "walk": 66,
+          "swap": 50
+        }
+      },
+      "hits": [
+        {
+          "hitId": "lisa.normal.param8",
+          "offsetsMs": [
+            750
           ]
         }
-      }
+      ],
+      "applications": [
+        {
+          "offsetMs": 750,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "lisa.plunge.high-collision",
+      "skillId": "lisa.normal",
+      "kind": "plunge",
+      "variant": "high-collision",
+      "durationMs": 1133,
+      "cancelAfterMs": 783,
+      "frames": {
+        "fps": 60,
+        "anim": 68,
+        "hit": 47,
+        "lands": [
+          39,
+          47
+        ],
+        "canQueueAfter": 47,
+        "cancels": {
+          "normal": 60,
+          "charged": 51,
+          "skill": 58,
+          "burst": 59,
+          "dash": 47,
+          "walk": 67,
+          "swap": 52
+        }
+      },
+      "hits": [
+        {
+          "hitId": "lisa.normal.param7",
+          "offsetsMs": [
+            650
+          ]
+        },
+        {
+          "hitId": "lisa.normal.param9",
+          "offsetsMs": [
+            783
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 783,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "lisa.plunge.low-collision",
+      "skillId": "lisa.normal",
+      "kind": "plunge",
+      "variant": "low-collision",
+      "durationMs": 1117,
+      "cancelAfterMs": 750,
+      "frames": {
+        "fps": 60,
+        "anim": 67,
+        "hit": 45,
+        "lands": [
+          39,
+          45
+        ],
+        "canQueueAfter": 45,
+        "cancels": {
+          "normal": 58,
+          "charged": 48,
+          "skill": 58,
+          "burst": 57,
+          "dash": 45,
+          "walk": 66,
+          "swap": 50
+        }
+      },
+      "hits": [
+        {
+          "hitId": "lisa.normal.param7",
+          "offsetsMs": [
+            650
+          ]
+        },
+        {
+          "hitId": "lisa.normal.param8",
+          "offsetsMs": [
+            750
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 750,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "lisa.skill",
@@ -460,7 +481,8 @@
           "icdGroup": "default",
           "icdTag": "lisa-electro"
         }
-      ]
+      ],
+      "slotOrder": 1
     },
     {
       "id": "lisa.skill.hold",
@@ -562,7 +584,8 @@
             }
           ]
         }
-      }
+      },
+      "slotOrder": 2
     },
     {
       "id": "lisa.burst",

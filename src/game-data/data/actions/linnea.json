@@ -18,9 +18,11 @@
         "fps": 60,
         "anim": 21,
         "hit": 15,
+        "canQueueAfter": 15,
         "cancels": {
           "normal": 21,
           "charged": 21,
+          "aim": 15,
           "skill": 15,
           "burst": 15,
           "dash": 15,
@@ -36,7 +38,8 @@
             250
           ]
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "linnea.normal.2",
@@ -49,9 +52,11 @@
         "fps": 60,
         "anim": 26,
         "hit": 12,
+        "canQueueAfter": 12,
         "cancels": {
           "normal": 26,
           "charged": 26,
+          "aim": 12,
           "skill": 12,
           "burst": 12,
           "dash": 12,
@@ -67,7 +72,8 @@
             200
           ]
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "linnea.normal.3",
@@ -80,9 +86,11 @@
         "fps": 60,
         "anim": 47,
         "hit": 47,
+        "canQueueAfter": 47,
         "cancels": {
           "normal": 47,
           "charged": 47,
+          "aim": 47,
           "skill": 47,
           "burst": 47,
           "dash": 47,
@@ -98,7 +106,8 @@
             783
           ]
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "linnea.aim",
@@ -111,9 +120,16 @@
         "fps": 60,
         "anim": 94,
         "hit": 86,
+        "canQueueAfter": 86,
         "cancels": {
           "dash": 86,
           "jump": 86
+        },
+        "hitlag": {
+          "haltFrames": 7.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": false,
+          "deployable": true
         }
       },
       "hits": [
@@ -121,7 +137,13 @@
           "hitId": "linnea.normal.param5",
           "offsetsMs": [
             1433
-          ]
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
         }
       ],
       "applications": [
@@ -134,30 +156,46 @@
           "noICD": true
         }
       ],
-      "variants": {
-        "unaimed": {
-          "durationMs": 383,
-          "cancelAfterMs": 250,
-          "frames": {
-            "fps": 60,
-            "anim": 23,
-            "hit": 15,
-            "cancels": {
-              "dash": 15,
-              "jump": 15
-            }
-          },
-          "hits": [
-            {
-              "hitId": "linnea.normal.param4",
-              "offsetsMs": [
-                250
-              ]
-            }
-          ],
-          "applications": []
+      "slotOrder": 1
+    },
+    {
+      "id": "linnea.aim.unaimed",
+      "skillId": "linnea.normal",
+      "kind": "aim",
+      "variant": "unaimed",
+      "durationMs": 383,
+      "cancelAfterMs": 250,
+      "frames": {
+        "fps": 60,
+        "anim": 23,
+        "hit": 15,
+        "canQueueAfter": 15,
+        "cancels": {
+          "dash": 15,
+          "jump": 15
+        },
+        "hitlag": {
+          "haltFrames": 7.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": false,
+          "deployable": true
         }
-      }
+      },
+      "hits": [
+        {
+          "hitId": "linnea.normal.param4",
+          "offsetsMs": [
+            250
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
+        }
+      ],
+      "slotOrder": 2
     },
     {
       "id": "linnea.aim.quick-arrow",
@@ -173,7 +211,8 @@
             null
           ]
         }
-      ]
+      ],
+      "slotOrder": 3
     },
     {
       "id": "linnea.plunge",
@@ -229,9 +268,9 @@
       "frames": {
         "fps": 60,
         "anim": 44,
+        "canQueueAfter": 13,
         "cancels": {
           "normal": 33,
-          "skill": 20,
           "burst": 15,
           "dash": 14,
           "jump": 14,
@@ -281,9 +320,9 @@
       "frames": {
         "fps": 60,
         "anim": 44,
+        "canQueueAfter": 13,
         "cancels": {
           "normal": 33,
-          "skill": 20,
           "burst": 15,
           "dash": 14,
           "jump": 14,
@@ -306,32 +345,32 @@
         "hitId": "linnea.skill.param2",
         "replayPolicy": "replace",
         "deployable": true
-      }
+      },
+      "hiddenFromActionBar": true
     },
     {
       "id": "linnea.skill.special",
       "skillId": "linnea.skill",
       "kind": "skill",
       "variant": "special-skill",
-      "durationMs": 733,
-      "cancelAfterMs": 217,
+      "durationMs": 2067,
+      "cancelAfterMs": 1167,
       "frames": {
         "fps": 60,
-        "anim": 44,
+        "anim": 124,
         "hit": 31,
+        "canQueueAfter": 124,
         "cancels": {
-          "normal": 33,
-          "skill": 16,
-          "burst": 15,
-          "dash": 14,
-          "jump": 14,
-          "walk": 32,
-          "swap": 13,
-          "aim": 44
+          "normal": 122,
+          "burst": 124,
+          "dash": 70,
+          "jump": 70,
+          "walk": 107,
+          "aim": 124
         }
       },
       "behavior": {
-        "cooldownStartOffsetMs": 0,
+        "cooldownStartOffsetMs": 500,
         "attackSpeedAffected": false
       },
       "hits": [
@@ -351,21 +390,28 @@
           "travelMs": 1667,
           "sourceKind": "hit"
         }
-      ]
+      ],
+      "layer": "L3"
     },
     {
       "id": "linnea.burst",
       "skillId": "linnea.burst",
       "kind": "burst",
       "variant": "burst",
-      "durationMs": 1600,
-      "cancelAfterMs": 1600,
+      "durationMs": 2517,
+      "cancelAfterMs": 1583,
       "frames": {
         "fps": 60,
-        "anim": 96,
+        "anim": 151,
+        "canQueueAfter": 95,
         "cancels": {
-          "skill": 96,
-          "swap": 96
+          "normal": 147,
+          "aim": 151,
+          "skill": 95,
+          "dash": 98,
+          "jump": 99,
+          "walk": 119,
+          "swap": 97
         }
       },
       "behavior": {
@@ -376,7 +422,7 @@
       "hits": [],
       "summonCadence": {
         "id": "linnea.lumi",
-        "spawnOffsetMs": 1600,
+        "spawnOffsetMs": 1533,
         "firstTickOffsetMs": 1033,
         "intervalsMs": [
           2033,
@@ -416,6 +462,10 @@
     },
     {
       "id": "linnea.aim.quick-arrow.timing",
+      "area": "timing"
+    },
+    {
+      "id": "linnea.skill.recast-window.timing",
       "area": "timing"
     }
   ]

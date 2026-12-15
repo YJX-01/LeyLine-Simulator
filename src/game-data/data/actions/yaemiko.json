@@ -48,7 +48,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "yaemiko.normal.2",
@@ -91,7 +92,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "yaemiko.normal.3",
@@ -134,7 +136,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "yaemiko.charged",
@@ -175,43 +178,49 @@
           "icdGroup": "yae-charged",
           "icdTag": "extra-attack"
         }
-      ],
-      "variants": {
-        "from-normal": {
-          "durationMs": 1367,
-          "cancelAfterMs": 533,
-          "frames": {
-            "fps": 60,
-            "anim": 82,
-            "hit": 76,
-            "windup": 14,
-            "canQueueAfter": 32,
-            "cancels": {
-              "charged": 81,
-              "dash": 32,
-              "jump": 33,
-              "swap": 80
-            }
-          },
-          "hits": [
-            {
-              "hitId": "yaemiko.normal.param4",
-              "offsetsMs": [
-                1267
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 1267,
-              "element": "electro",
-              "units": 1,
-              "icdGroup": "yae-charged",
-              "icdTag": "extra-attack"
-            }
+      ]
+    },
+    {
+      "id": "yaemiko.charged.from-normal",
+      "skillId": "yaemiko.normal",
+      "kind": "charged",
+      "variant": "from-normal",
+      "durationMs": 1367,
+      "cancelAfterMs": 533,
+      "frames": {
+        "fps": 60,
+        "anim": 82,
+        "hit": 76,
+        "windup": 14,
+        "canQueueAfter": 32,
+        "cancels": {
+          "charged": 81,
+          "dash": 32,
+          "jump": 33,
+          "swap": 80
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "yaemiko.normal.param4",
+          "offsetsMs": [
+            1267
           ]
         }
-      }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1267,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": "yae-charged",
+          "icdTag": "extra-attack"
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "yaemiko.plunge",
@@ -252,136 +261,150 @@
           "noICD": true
         }
       ],
-      "variants": {
-        "low-plunge": {
-          "durationMs": 1100,
-          "cancelAfterMs": 767,
-          "frames": {
-            "fps": 60,
-            "anim": 66,
-            "hit": 46,
-            "canQueueAfter": 46,
-            "cancels": {
-              "normal": 58,
-              "charged": 48,
-              "skill": 58,
-              "burst": 58,
-              "dash": 46,
-              "swap": 50
-            }
-          },
-          "hits": [
-            {
-              "hitId": "yaemiko.normal.param7",
-              "offsetsMs": [
-                767
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 767,
-              "element": "electro",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ]
-        },
-        "collision": {
-          "durationMs": 1133,
-          "cancelAfterMs": 817,
-          "frames": {
-            "fps": 60,
-            "anim": 68,
-            "hit": 49,
-            "lands": [
-              40,
-              49
-            ],
-            "canQueueAfter": 49,
-            "cancels": {
-              "normal": 60,
-              "charged": 51,
-              "skill": 60,
-              "burst": 60,
-              "dash": 49,
-              "swap": 52
-            }
-          },
-          "hits": [
-            {
-              "hitId": "yaemiko.normal.param6",
-              "offsetsMs": [
-                667
-              ]
-            },
-            {
-              "hitId": "yaemiko.normal.param8",
-              "offsetsMs": [
-                817
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 817,
-              "element": "electro",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ]
-        },
-        "low-collision": {
-          "durationMs": 1100,
-          "cancelAfterMs": 767,
-          "frames": {
-            "fps": 60,
-            "anim": 66,
-            "hit": 46,
-            "lands": [
-              40,
-              46
-            ],
-            "canQueueAfter": 46,
-            "cancels": {
-              "normal": 58,
-              "charged": 48,
-              "skill": 58,
-              "burst": 58,
-              "dash": 46,
-              "swap": 50
-            }
-          },
-          "hits": [
-            {
-              "hitId": "yaemiko.normal.param6",
-              "offsetsMs": [
-                667
-              ]
-            },
-            {
-              "hitId": "yaemiko.normal.param7",
-              "offsetsMs": [
-                767
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 767,
-              "element": "electro",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
+      "slotOrder": 1
+    },
+    {
+      "id": "yaemiko.plunge.low-plunge",
+      "skillId": "yaemiko.normal",
+      "kind": "plunge",
+      "variant": "low-plunge",
+      "durationMs": 1100,
+      "cancelAfterMs": 767,
+      "frames": {
+        "fps": 60,
+        "anim": 66,
+        "hit": 46,
+        "canQueueAfter": 46,
+        "cancels": {
+          "normal": 58,
+          "charged": 48,
+          "skill": 58,
+          "burst": 58,
+          "dash": 46,
+          "swap": 50
+        }
+      },
+      "hits": [
+        {
+          "hitId": "yaemiko.normal.param7",
+          "offsetsMs": [
+            767
           ]
         }
-      }
+      ],
+      "applications": [
+        {
+          "offsetMs": 767,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "yaemiko.plunge.collision",
+      "skillId": "yaemiko.normal",
+      "kind": "plunge",
+      "variant": "collision",
+      "durationMs": 1133,
+      "cancelAfterMs": 817,
+      "frames": {
+        "fps": 60,
+        "anim": 68,
+        "hit": 49,
+        "lands": [
+          40,
+          49
+        ],
+        "canQueueAfter": 49,
+        "cancels": {
+          "normal": 60,
+          "charged": 51,
+          "skill": 60,
+          "burst": 60,
+          "dash": 49,
+          "swap": 52
+        }
+      },
+      "hits": [
+        {
+          "hitId": "yaemiko.normal.param6",
+          "offsetsMs": [
+            667
+          ]
+        },
+        {
+          "hitId": "yaemiko.normal.param8",
+          "offsetsMs": [
+            817
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 817,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "yaemiko.plunge.low-collision",
+      "skillId": "yaemiko.normal",
+      "kind": "plunge",
+      "variant": "low-collision",
+      "durationMs": 1100,
+      "cancelAfterMs": 767,
+      "frames": {
+        "fps": 60,
+        "anim": 66,
+        "hit": 46,
+        "lands": [
+          40,
+          46
+        ],
+        "canQueueAfter": 46,
+        "cancels": {
+          "normal": 58,
+          "charged": 48,
+          "skill": 58,
+          "burst": 58,
+          "dash": 46,
+          "swap": 50
+        }
+      },
+      "hits": [
+        {
+          "hitId": "yaemiko.normal.param6",
+          "offsetsMs": [
+            667
+          ]
+        },
+        {
+          "hitId": "yaemiko.normal.param7",
+          "offsetsMs": [
+            767
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 767,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "yaemiko.skill",
@@ -546,7 +569,8 @@
             }
           ]
         }
-      }
+      },
+      "hiddenFromActionBar": true
     },
     {
       "id": "yaemiko.a4.enhanced-bolt",
@@ -570,7 +594,8 @@
             200
           ]
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "yaemiko.burst",

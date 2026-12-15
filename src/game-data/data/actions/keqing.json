@@ -59,7 +59,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 1
     },
     {
       "id": "keqing.normal.2",
@@ -113,7 +114,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 2
     },
     {
       "id": "keqing.normal.3",
@@ -167,7 +169,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 3
     },
     {
       "id": "keqing.normal.4",
@@ -238,7 +241,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 4
     },
     {
       "id": "keqing.normal.5",
@@ -291,7 +295,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 5
     },
     {
       "id": "keqing.charged",
@@ -442,102 +447,6 @@
         }
       ],
       "variants": {
-        "low-plunge": {
-          "durationMs": 1217,
-          "cancelAfterMs": 767,
-          "frames": {
-            "fps": 60,
-            "anim": 73,
-            "hit": 46,
-            "canQueueAfter": 46,
-            "cancels": {
-              "normal": 57,
-              "skill": 57,
-              "burst": 58,
-              "dash": 46,
-              "swap": 60
-            }
-          },
-          "hits": [
-            {
-              "hitId": "keqing.normal.param11",
-              "offsetsMs": [
-                767
-              ]
-            }
-          ]
-        },
-        "high-collision": {
-          "durationMs": 1250,
-          "cancelAfterMs": 800,
-          "frames": {
-            "fps": 60,
-            "anim": 75,
-            "hit": 48,
-            "lands": [
-              40,
-              48
-            ],
-            "canQueueAfter": 48,
-            "cancels": {
-              "normal": 59,
-              "skill": 59,
-              "burst": 59,
-              "dash": 48,
-              "walk": 73,
-              "swap": 61
-            }
-          },
-          "hits": [
-            {
-              "hitId": "keqing.normal.param10",
-              "offsetsMs": [
-                667
-              ]
-            },
-            {
-              "hitId": "keqing.normal.param12",
-              "offsetsMs": [
-                800
-              ]
-            }
-          ]
-        },
-        "low-collision": {
-          "durationMs": 1217,
-          "cancelAfterMs": 767,
-          "frames": {
-            "fps": 60,
-            "anim": 73,
-            "hit": 46,
-            "lands": [
-              40,
-              46
-            ],
-            "canQueueAfter": 46,
-            "cancels": {
-              "normal": 57,
-              "skill": 57,
-              "burst": 58,
-              "dash": 46,
-              "swap": 60
-            }
-          },
-          "hits": [
-            {
-              "hitId": "keqing.normal.param10",
-              "offsetsMs": [
-                667
-              ]
-            },
-            {
-              "hitId": "keqing.normal.param11",
-              "offsetsMs": [
-                767
-              ]
-            }
-          ]
-        },
         "electro-infused": {
           "applications": [
             {
@@ -550,7 +459,119 @@
             }
           ]
         }
-      }
+      },
+      "slotOrder": 1
+    },
+    {
+      "id": "keqing.plunge.low-plunge",
+      "skillId": "keqing.normal",
+      "kind": "plunge",
+      "variant": "low-plunge",
+      "durationMs": 1217,
+      "cancelAfterMs": 767,
+      "frames": {
+        "fps": 60,
+        "anim": 73,
+        "hit": 46,
+        "canQueueAfter": 46,
+        "cancels": {
+          "normal": 57,
+          "skill": 57,
+          "burst": 58,
+          "dash": 46,
+          "swap": 60
+        }
+      },
+      "hits": [
+        {
+          "hitId": "keqing.normal.param11",
+          "offsetsMs": [
+            767
+          ]
+        }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "keqing.plunge.high-collision",
+      "skillId": "keqing.normal",
+      "kind": "plunge",
+      "variant": "high-collision",
+      "durationMs": 1250,
+      "cancelAfterMs": 800,
+      "frames": {
+        "fps": 60,
+        "anim": 75,
+        "hit": 48,
+        "lands": [
+          40,
+          48
+        ],
+        "canQueueAfter": 48,
+        "cancels": {
+          "normal": 59,
+          "skill": 59,
+          "burst": 59,
+          "dash": 48,
+          "walk": 73,
+          "swap": 61
+        }
+      },
+      "hits": [
+        {
+          "hitId": "keqing.normal.param10",
+          "offsetsMs": [
+            667
+          ]
+        },
+        {
+          "hitId": "keqing.normal.param12",
+          "offsetsMs": [
+            800
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "keqing.plunge.low-collision",
+      "skillId": "keqing.normal",
+      "kind": "plunge",
+      "variant": "low-collision",
+      "durationMs": 1217,
+      "cancelAfterMs": 767,
+      "frames": {
+        "fps": 60,
+        "anim": 73,
+        "hit": 46,
+        "lands": [
+          40,
+          46
+        ],
+        "canQueueAfter": 46,
+        "cancels": {
+          "normal": 57,
+          "skill": 57,
+          "burst": 58,
+          "dash": 46,
+          "swap": 60
+        }
+      },
+      "hits": [
+        {
+          "hitId": "keqing.normal.param10",
+          "offsetsMs": [
+            667
+          ]
+        },
+        {
+          "hitId": "keqing.normal.param11",
+          "offsetsMs": [
+            767
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "keqing.skill",
@@ -666,7 +687,8 @@
           "icdGroup": "default",
           "icdTag": "elemental-art"
         }
-      ]
+      ],
+      "layer": "L3"
     },
     {
       "id": "keqing.skill.recast.c1",
@@ -761,7 +783,8 @@
           "icdGroup": "default",
           "icdTag": "elemental-art"
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "keqing.burst",

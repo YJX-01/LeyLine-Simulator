@@ -46,7 +46,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "odette.normal.2",
@@ -87,7 +88,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "odette.normal.3",
@@ -138,7 +140,8 @@
             "canBeDefenseHalted": false
           }
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "odette.normal.4",
@@ -179,7 +182,8 @@
             "canBeDefenseHalted": false
           }
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "odette.normal.5",
@@ -220,7 +224,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 5
     },
     {
       "id": "odette.charged",
@@ -652,7 +657,8 @@
             }
           ]
         }
-      }
+      },
+      "layer": "L3"
     },
     {
       "id": "odette.burst",
@@ -828,7 +834,8 @@
             1033
           ]
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "odette.c1.finale-swirl",
@@ -855,7 +862,8 @@
             1033
           ]
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "odette.c4.coordinated-conduct",
@@ -882,7 +890,8 @@
             83
           ]
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "odette.c4.coordinated-swirl",
@@ -909,7 +918,8 @@
             83
           ]
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     }
   ],
   "calculation": {

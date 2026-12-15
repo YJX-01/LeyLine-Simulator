@@ -38,7 +38,8 @@
             217
           ]
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "yelan.normal.2",
@@ -71,7 +72,8 @@
             217
           ]
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "yelan.normal.3",
@@ -104,7 +106,8 @@
             300
           ]
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "yelan.normal.4",
@@ -142,7 +145,8 @@
             483
           ]
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "yelan.normal.1.c6",
@@ -187,7 +191,8 @@
           "icdGroup": "default",
           "icdTag": "extra-attack"
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "yelan.normal.2.c6",
@@ -232,7 +237,8 @@
           "icdGroup": "default",
           "icdTag": "extra-attack"
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "yelan.normal.3.c6",
@@ -277,7 +283,8 @@
           "icdGroup": "default",
           "icdTag": "extra-attack"
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "yelan.normal.4.c6",
@@ -334,7 +341,8 @@
           "icdGroup": "default",
           "icdTag": "extra-attack"
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "yelan.aim",
@@ -371,62 +379,70 @@
           "noICD": true
         }
       ],
-      "variants": {
-        "unaimed": {
-          "durationMs": 417,
-          "cancelAfterMs": 250,
-          "frames": {
-            "fps": 60,
-            "anim": 25,
-            "hit": 15,
-            "canQueueAfter": 15,
-            "cancels": {
-              "dash": 15,
-              "jump": 15
-            }
-          },
-          "hits": [
-            {
-              "hitId": "yelan.normal.param5",
-              "offsetsMs": [
-                250
-              ]
-            }
-          ],
-          "applications": []
-        },
-        "breakthrough": {
-          "durationMs": 700,
-          "cancelAfterMs": 533,
-          "frames": {
-            "fps": 60,
-            "anim": 42,
-            "hit": 32,
-            "canQueueAfter": 32,
-            "cancels": {
-              "dash": 32,
-              "jump": 32
-            }
-          },
-          "hits": [
-            {
-              "hitId": "yelan.normal.param7",
-              "offsetsMs": [
-                533
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 533,
-              "element": "hydro",
-              "units": 1,
-              "icdGroup": "yelan-breakthrough",
-              "icdTag": "yelan-breakthrough"
-            }
+      "slotOrder": 1
+    },
+    {
+      "id": "yelan.aim.unaimed",
+      "skillId": "yelan.normal",
+      "kind": "aim",
+      "variant": "unaimed",
+      "durationMs": 417,
+      "cancelAfterMs": 250,
+      "frames": {
+        "fps": 60,
+        "anim": 25,
+        "hit": 15,
+        "canQueueAfter": 15,
+        "cancels": {
+          "dash": 15,
+          "jump": 15
+        }
+      },
+      "hits": [
+        {
+          "hitId": "yelan.normal.param5",
+          "offsetsMs": [
+            250
           ]
         }
-      }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "yelan.aim.breakthrough",
+      "skillId": "yelan.normal",
+      "kind": "aim",
+      "variant": "breakthrough",
+      "durationMs": 700,
+      "cancelAfterMs": 533,
+      "frames": {
+        "fps": 60,
+        "anim": 42,
+        "hit": 32,
+        "canQueueAfter": 32,
+        "cancels": {
+          "dash": 32,
+          "jump": 32
+        }
+      },
+      "hits": [
+        {
+          "hitId": "yelan.normal.param7",
+          "offsetsMs": [
+            533
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 533,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": "yelan-breakthrough",
+          "icdTag": "yelan-breakthrough"
+        }
+      ],
+      "slotOrder": 3
     },
     {
       "id": "yelan.plunge",
@@ -658,7 +674,8 @@
           "icdGroup": "yelan-burst",
           "icdTag": "yelan-burst"
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "yelan.burst.wave.c2",
@@ -732,7 +749,8 @@
           "icdGroup": "yelan-burst",
           "icdTag": "yelan-burst"
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     }
   ],
   "calculation": {

@@ -49,7 +49,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "lumine-anemo.normal.2",
@@ -93,7 +94,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "lumine-anemo.normal.3",
@@ -137,7 +139,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "lumine-anemo.normal.4",
@@ -181,7 +184,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "lumine-anemo.normal.5",
@@ -257,7 +261,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 5
     },
     {
       "id": "lumine-anemo.charged",
@@ -480,7 +485,8 @@
             "constellation": 4
           }
         }
-      ]
+      ],
+      "slotOrder": 1
     },
     {
       "id": "lumine-anemo.skill.hold",
@@ -662,164 +668,175 @@
               ]
             }
           ]
-        },
-        "hold-1": {
-          "durationMs": 1100,
-          "cancelAfterMs": 600,
-          "frames": {
-            "fps": 60,
-            "anim": 66,
-            "hit": 36,
-            "canQueueAfter": 36,
-            "cancels": {
-              "normal": 65,
-              "burst": 66,
-              "dash": 36,
-              "jump": 36,
-              "swap": 65
-            }
-          },
-          "behavior": {
-            "cooldownStartOffsetMs": 517,
-            "attackSpeedAffected": false
-          },
-          "hits": [
-            {
-              "hitId": "lumine-anemo.skill.param1",
-              "offsetsMs": [
-                517
-              ]
-            },
-            {
-              "hitId": "lumine-anemo.skill.param3",
-              "offsetsMs": [
-                600
-              ]
-            }
-          ],
-          "particles": [
-            {
-              "element": "anemo",
-              "countMin": 2,
-              "countMax": 2,
-              "spawnOffsetMs": 600,
-              "travelMs": 1667,
-              "sourceKind": "hit",
-              "icdMs": 600
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 517,
-              "element": "anemo",
-              "units": 1,
-              "icdGroup": "default",
-              "icdTag": "elemental-art"
-            },
-            {
-              "offsetMs": 600,
-              "element": "anemo",
-              "units": 1,
-              "icdGroup": "default",
-              "icdTag": "elemental-art"
-            }
-          ],
-          "spawnsBuffs": [
-            {
-              "buff": {
-                "id": "lumine-anemo.palm-vortex-reduction"
-              },
-              "offsetMs": 0,
-              "durationMs": 1100,
-              "hitlagAffected": true,
-              "activation": {
-                "constellation": 4
-              }
-            }
+        }
+      },
+      "slotOrder": 3
+    },
+    {
+      "id": "lumine-anemo.skill.hold.hold-1",
+      "skillId": "lumine-anemo.skill",
+      "kind": "skill",
+      "variant": "hold-1",
+      "durationMs": 1100,
+      "cancelAfterMs": 600,
+      "frames": {
+        "fps": 60,
+        "anim": 66,
+        "hit": 36,
+        "canQueueAfter": 36,
+        "cancels": {
+          "normal": 65,
+          "burst": 66,
+          "dash": 36,
+          "jump": 36,
+          "swap": 65
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 517,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "lumine-anemo.skill.param1",
+          "offsetsMs": [
+            517
           ]
         },
-        "hold-1-absorbed": {
-          "durationMs": 1100,
-          "cancelAfterMs": 600,
-          "frames": {
-            "fps": 60,
-            "anim": 66,
-            "hit": 36,
-            "canQueueAfter": 36,
-            "cancels": {
-              "normal": 65,
-              "burst": 66,
-              "dash": 36,
-              "jump": 36,
-              "swap": 65
-            }
-          },
-          "behavior": {
-            "cooldownStartOffsetMs": 517,
-            "attackSpeedAffected": false
-          },
-          "hits": [
-            {
-              "hitId": "lumine-anemo.skill.param1",
-              "offsetsMs": [
-                517
-              ]
-            },
-            {
-              "hitId": "lumine-anemo.skill.param3",
-              "offsetsMs": [
-                600
-              ]
-            },
-            {
-              "hitId": "lumine-anemo.skill.absorbed-storm-initial",
-              "offsetsMs": [
-                600
-              ]
-            }
-          ],
-          "particles": [
-            {
-              "element": "anemo",
-              "countMin": 2,
-              "countMax": 2,
-              "spawnOffsetMs": 600,
-              "travelMs": 1667,
-              "sourceKind": "hit",
-              "icdMs": 600
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 517,
-              "element": "anemo",
-              "units": 1,
-              "icdGroup": "default",
-              "icdTag": "elemental-art"
-            },
-            {
-              "offsetMs": 600,
-              "element": "anemo",
-              "units": 1,
-              "icdGroup": "default",
-              "icdTag": "elemental-art"
-            }
-          ],
-          "spawnsBuffs": [
-            {
-              "buff": {
-                "id": "lumine-anemo.palm-vortex-reduction"
-              },
-              "offsetMs": 0,
-              "durationMs": 1100,
-              "hitlagAffected": true,
-              "activation": {
-                "constellation": 4
-              }
-            }
+        {
+          "hitId": "lumine-anemo.skill.param3",
+          "offsetsMs": [
+            600
           ]
         }
-      }
+      ],
+      "particles": [
+        {
+          "element": "anemo",
+          "countMin": 2,
+          "countMax": 2,
+          "spawnOffsetMs": 600,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 600
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 517,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 600,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "lumine-anemo.palm-vortex-reduction"
+          },
+          "offsetMs": 0,
+          "durationMs": 1100,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 4
+          }
+        }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "lumine-anemo.skill.hold.hold-1-absorbed",
+      "skillId": "lumine-anemo.skill",
+      "kind": "skill",
+      "variant": "hold-1-absorbed",
+      "durationMs": 1100,
+      "cancelAfterMs": 600,
+      "frames": {
+        "fps": 60,
+        "anim": 66,
+        "hit": 36,
+        "canQueueAfter": 36,
+        "cancels": {
+          "normal": 65,
+          "burst": 66,
+          "dash": 36,
+          "jump": 36,
+          "swap": 65
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 517,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "lumine-anemo.skill.param1",
+          "offsetsMs": [
+            517
+          ]
+        },
+        {
+          "hitId": "lumine-anemo.skill.param3",
+          "offsetsMs": [
+            600
+          ]
+        },
+        {
+          "hitId": "lumine-anemo.skill.absorbed-storm-initial",
+          "offsetsMs": [
+            600
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "anemo",
+          "countMin": 2,
+          "countMax": 2,
+          "spawnOffsetMs": 600,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 600
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 517,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        },
+        {
+          "offsetMs": 600,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "lumine-anemo.palm-vortex-reduction"
+          },
+          "offsetMs": 0,
+          "durationMs": 1100,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 4
+          }
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "lumine-anemo.burst",

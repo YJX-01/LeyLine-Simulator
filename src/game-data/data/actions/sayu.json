@@ -49,7 +49,8 @@
           }
         }
       ],
-      "applications": []
+      "applications": [],
+      "comboStep": 1
     },
     {
       "id": "sayu.normal.2",
@@ -93,7 +94,8 @@
           }
         }
       ],
-      "applications": []
+      "applications": [],
+      "comboStep": 2
     },
     {
       "id": "sayu.normal.3",
@@ -147,7 +149,8 @@
           }
         }
       ],
-      "applications": []
+      "applications": [],
+      "comboStep": 3
     },
     {
       "id": "sayu.normal.4",
@@ -191,7 +194,8 @@
           }
         }
       ],
-      "applications": []
+      "applications": [],
+      "comboStep": 4
     },
     {
       "id": "sayu.charged",
@@ -200,20 +204,18 @@
       "variant": "charged",
       "durationMs": null,
       "cancelAfterMs": null,
-      "hits": [
-        {
-          "hitId": "sayu.normal.param6",
-          "offsetsMs": [
-            null
-          ]
-        },
-        {
-          "hitId": "sayu.normal.param7",
-          "offsetsMs": [
-            null
-          ]
-        }
-      ]
+      "hits": [],
+      "channel": {
+        "defaultDurationMs": 1000,
+        "minDurationMs": 383,
+        "maxDurationMs": 5000,
+        "windupMs": 933,
+        "recoveryMs": 650,
+        "tickIntervalMs": 383,
+        "firstTickOffsetMs": 383,
+        "tickHitId": "sayu.normal.param6",
+        "finishHitId": "sayu.normal.param7"
+      }
     },
     {
       "id": "sayu.plunge",
@@ -335,80 +337,84 @@
           "noICD": true
         }
       ],
-      "variants": {
-        "short-hold": {
-          "durationMs": 1483,
-          "cancelAfterMs": 1450,
-          "frames": {
-            "fps": 60,
-            "anim": 89,
-            "canQueueAfter": 87,
-            "cancels": {
-              "swap": 87
-            }
-          },
-          "behavior": {
-            "cooldownStartOffsetMs": 500,
-            "snapshotOffsetMs": 0,
-            "attackSpeedAffected": false
-          },
-          "hits": [
-            {
-              "hitId": "sayu.skill.param1",
-              "offsetsMs": [
-                300
-              ],
-              "snapshotOffsetMs": 0,
-              "hitlag": {
-                "haltFrames": 0.6,
-                "factor": 0.05,
-                "canBeDefenseHalted": null,
-                "deployable": true
-              }
-            },
-            {
-              "hitId": "sayu.skill.param4",
-              "offsetsMs": [
-                800
-              ],
-              "snapshotOffsetMs": 0,
-              "hitlag": {
-                "haltFrames": 1.2,
-                "factor": 0.05,
-                "canBeDefenseHalted": null
-              }
-            }
-          ],
-          "particles": [
-            {
-              "element": "anemo",
-              "countMin": 2,
-              "countMax": 2,
-              "spawnOffsetMs": 800,
-              "travelMs": 1667,
-              "sourceKind": "hit",
-              "icdMs": 500
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 300,
-              "element": "anemo",
-              "units": 1,
-              "icdGroup": "default",
-              "icdTag": "elemental-art-anemo"
-            },
-            {
-              "offsetMs": 800,
-              "element": "anemo",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ]
+      "slotOrder": 1
+    },
+    {
+      "id": "sayu.skill.short-hold",
+      "skillId": "sayu.skill",
+      "kind": "skill",
+      "variant": "short-hold",
+      "durationMs": 1483,
+      "cancelAfterMs": 1450,
+      "frames": {
+        "fps": 60,
+        "anim": 89,
+        "canQueueAfter": 87,
+        "cancels": {
+          "swap": 87
         }
-      }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 500,
+        "snapshotOffsetMs": 0,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "sayu.skill.param1",
+          "offsetsMs": [
+            300
+          ],
+          "snapshotOffsetMs": 0,
+          "hitlag": {
+            "haltFrames": 0.6,
+            "factor": 0.05,
+            "canBeDefenseHalted": null,
+            "deployable": true
+          }
+        },
+        {
+          "hitId": "sayu.skill.param4",
+          "offsetsMs": [
+            800
+          ],
+          "snapshotOffsetMs": 0,
+          "hitlag": {
+            "haltFrames": 1.2,
+            "factor": 0.05,
+            "canBeDefenseHalted": null
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "anemo",
+          "countMin": 2,
+          "countMax": 2,
+          "spawnOffsetMs": 800,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 500
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 300,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "elemental-art-anemo"
+        },
+        {
+          "offsetMs": 800,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "slotOrder": 2
     },
     {
       "id": "sayu.skill.hold",
@@ -543,7 +549,8 @@
             }
           ]
         }
-      }
+      },
+      "slotOrder": 3
     },
     {
       "id": "sayu.burst",

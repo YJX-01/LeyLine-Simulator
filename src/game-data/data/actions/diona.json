@@ -38,7 +38,8 @@
             317
           ]
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "diona.normal.2",
@@ -71,7 +72,8 @@
             183
           ]
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "diona.normal.3",
@@ -104,7 +106,8 @@
             350
           ]
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "diona.normal.4",
@@ -137,7 +140,8 @@
             167
           ]
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "diona.normal.5",
@@ -170,7 +174,8 @@
             633
           ]
         }
-      ]
+      ],
+      "comboStep": 5
     },
     {
       "id": "diona.aim",
@@ -212,37 +217,40 @@
           "icdTag": "extra-attack"
         }
       ],
-      "variants": {
-        "unaimed": {
-          "durationMs": 383,
-          "cancelAfterMs": 250,
-          "frames": {
-            "fps": 60,
-            "anim": 23,
-            "hit": 15,
-            "canQueueAfter": 15,
-            "cancels": {
-              "dash": 15,
-              "jump": 15
-            }
-          },
-          "hits": [
-            {
-              "hitId": "diona.normal.param7",
-              "offsetsMs": [
-                250
-              ],
-              "hitlag": {
-                "haltFrames": 7.2,
-                "factor": 0.01,
-                "canBeDefenseHalted": false,
-                "deployable": true
-              }
-            }
-          ],
-          "applications": []
+      "slotOrder": 1
+    },
+    {
+      "id": "diona.aim.unaimed",
+      "skillId": "diona.normal",
+      "kind": "aim",
+      "variant": "unaimed",
+      "durationMs": 383,
+      "cancelAfterMs": 250,
+      "frames": {
+        "fps": 60,
+        "anim": 23,
+        "hit": 15,
+        "canQueueAfter": 15,
+        "cancels": {
+          "dash": 15,
+          "jump": 15
         }
-      }
+      },
+      "hits": [
+        {
+          "hitId": "diona.normal.param7",
+          "offsetsMs": [
+            250
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
+        }
+      ],
+      "slotOrder": 2
     },
     {
       "id": "diona.aim.c4",
@@ -286,7 +294,8 @@
           "icdGroup": "default",
           "icdTag": "extra-attack"
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "diona.plunge",
@@ -421,7 +430,8 @@
             "ascension": 1
           }
         }
-      ]
+      ],
+      "slotOrder": 1
     },
     {
       "id": "diona.skill.hold",
@@ -563,12 +573,14 @@
             "ascension": 1
           }
         }
-      ]
+      ],
+      "slotOrder": 2
     },
     {
       "id": "diona.skill.treasured-paw",
       "skillId": "diona.skill",
       "kind": "other",
+      "hiddenFromActionBar": true,
       "variant": "treasured-paw",
       "durationMs": 50,
       "cancelAfterMs": 0,

@@ -46,7 +46,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "albedo.normal.2",
@@ -87,7 +88,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "albedo.normal.3",
@@ -128,7 +130,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "albedo.normal.4",
@@ -169,7 +172,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "albedo.normal.5",
@@ -209,7 +213,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 5
     },
     {
       "id": "albedo.charged",
@@ -279,106 +284,120 @@
           ]
         }
       ],
-      "variants": {
-        "low-plunge": {
-          "durationMs": 1050,
-          "cancelAfterMs": 767,
-          "frames": {
-            "fps": 60,
-            "anim": 63,
-            "hit": 37,
-            "canQueueAfter": 37,
-            "cancels": {
-              "normal": 41,
-              "skill": 42,
-              "burst": 41,
-              "dash": 37,
-              "jump": 59,
-              "swap": 46
-            }
-          },
-          "hits": [
-            {
-              "hitId": "albedo.normal.param10",
-              "offsetsMs": [
-                617
-              ]
-            }
-          ]
-        },
-        "high-collision": {
-          "durationMs": 1100,
-          "cancelAfterMs": 783,
-          "frames": {
-            "fps": 60,
-            "anim": 66,
-            "hit": 39,
-            "lands": [
-              31,
-              39
-            ],
-            "canQueueAfter": 39,
-            "cancels": {
-              "normal": 44,
-              "skill": 43,
-              "burst": 42,
-              "dash": 39,
-              "jump": 61,
-              "swap": 47
-            }
-          },
-          "hits": [
-            {
-              "hitId": "albedo.normal.param9",
-              "offsetsMs": [
-                517
-              ]
-            },
-            {
-              "hitId": "albedo.normal.param11",
-              "offsetsMs": [
-                650
-              ]
-            }
-          ]
-        },
-        "low-collision": {
-          "durationMs": 1050,
-          "cancelAfterMs": 767,
-          "frames": {
-            "fps": 60,
-            "anim": 63,
-            "hit": 37,
-            "lands": [
-              31,
-              37
-            ],
-            "canQueueAfter": 37,
-            "cancels": {
-              "normal": 41,
-              "skill": 42,
-              "burst": 41,
-              "dash": 37,
-              "jump": 59,
-              "swap": 46
-            }
-          },
-          "hits": [
-            {
-              "hitId": "albedo.normal.param9",
-              "offsetsMs": [
-                517
-              ]
-            },
-            {
-              "hitId": "albedo.normal.param10",
-              "offsetsMs": [
-                617
-              ]
-            }
+      "slotOrder": 1
+    },
+    {
+      "id": "albedo.plunge.low-plunge",
+      "skillId": "albedo.normal",
+      "kind": "plunge",
+      "variant": "low-plunge",
+      "durationMs": 1050,
+      "cancelAfterMs": 767,
+      "frames": {
+        "fps": 60,
+        "anim": 63,
+        "hit": 37,
+        "canQueueAfter": 37,
+        "cancels": {
+          "normal": 41,
+          "skill": 42,
+          "burst": 41,
+          "dash": 37,
+          "jump": 59,
+          "swap": 46
+        }
+      },
+      "hits": [
+        {
+          "hitId": "albedo.normal.param10",
+          "offsetsMs": [
+            617
           ]
         }
-      }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "albedo.plunge.high-collision",
+      "skillId": "albedo.normal",
+      "kind": "plunge",
+      "variant": "high-collision",
+      "durationMs": 1100,
+      "cancelAfterMs": 783,
+      "frames": {
+        "fps": 60,
+        "anim": 66,
+        "hit": 39,
+        "lands": [
+          31,
+          39
+        ],
+        "canQueueAfter": 39,
+        "cancels": {
+          "normal": 44,
+          "skill": 43,
+          "burst": 42,
+          "dash": 39,
+          "jump": 61,
+          "swap": 47
+        }
+      },
+      "hits": [
+        {
+          "hitId": "albedo.normal.param9",
+          "offsetsMs": [
+            517
+          ]
+        },
+        {
+          "hitId": "albedo.normal.param11",
+          "offsetsMs": [
+            650
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "albedo.plunge.low-collision",
+      "skillId": "albedo.normal",
+      "kind": "plunge",
+      "variant": "low-collision",
+      "durationMs": 1050,
+      "cancelAfterMs": 767,
+      "frames": {
+        "fps": 60,
+        "anim": 63,
+        "hit": 37,
+        "lands": [
+          31,
+          37
+        ],
+        "canQueueAfter": 37,
+        "cancels": {
+          "normal": 41,
+          "skill": 42,
+          "burst": 41,
+          "dash": 37,
+          "jump": 59,
+          "swap": 46
+        }
+      },
+      "hits": [
+        {
+          "hitId": "albedo.normal.param9",
+          "offsetsMs": [
+            517
+          ]
+        },
+        {
+          "hitId": "albedo.normal.param10",
+          "offsetsMs": [
+            617
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "albedo.skill",
@@ -575,7 +594,8 @@
             "ascension": 4
           }
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     }
   ],
   "calculation": {

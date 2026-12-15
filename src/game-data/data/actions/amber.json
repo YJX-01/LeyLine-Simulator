@@ -35,7 +35,8 @@
             233
           ]
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "amber.normal.2",
@@ -65,7 +66,8 @@
             167
           ]
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "amber.normal.3",
@@ -95,7 +97,8 @@
             450
           ]
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "amber.normal.4",
@@ -125,7 +128,8 @@
             433
           ]
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "amber.normal.5",
@@ -155,7 +159,8 @@
             433
           ]
         }
-      ]
+      ],
+      "comboStep": 5
     },
     {
       "id": "amber.aim",
@@ -192,29 +197,6 @@
         }
       ],
       "variants": {
-        "unaimed": {
-          "durationMs": 417,
-          "cancelAfterMs": 250,
-          "frames": {
-            "fps": 60,
-            "anim": 25,
-            "hit": 15,
-            "canQueueAfter": 15,
-            "cancels": {
-              "dash": 15,
-              "jump": 15
-            }
-          },
-          "hits": [
-            {
-              "hitId": "amber.normal.param6",
-              "offsetsMs": [
-                250
-              ]
-            }
-          ],
-          "applications": []
-        },
         "weakspot": {
           "spawnsBuffs": [
             {
@@ -230,7 +212,35 @@
             }
           ]
         }
-      }
+      },
+      "slotOrder": 1
+    },
+    {
+      "id": "amber.aim.unaimed",
+      "skillId": "amber.normal",
+      "kind": "aim",
+      "variant": "unaimed",
+      "durationMs": 417,
+      "cancelAfterMs": 250,
+      "frames": {
+        "fps": 60,
+        "anim": 25,
+        "hit": 15,
+        "canQueueAfter": 15,
+        "cancels": {
+          "dash": 15,
+          "jump": 15
+        }
+      },
+      "hits": [
+        {
+          "hitId": "amber.normal.param6",
+          "offsetsMs": [
+            250
+          ]
+        }
+      ],
+      "slotOrder": 2
     },
     {
       "id": "amber.aim.c1",
@@ -286,41 +296,47 @@
           "icdTag": "extra-attack"
         }
       ],
-      "variants": {
-        "unaimed": {
-          "durationMs": 417,
-          "cancelAfterMs": 250,
-          "frames": {
-            "fps": 60,
-            "anim": 25,
-            "hit": 15,
-            "lands": [
-              15,
-              24
-            ],
-            "canQueueAfter": 15,
-            "cancels": {
-              "dash": 15,
-              "jump": 15
-            }
-          },
-          "hits": [
-            {
-              "hitId": "amber.normal.param6",
-              "offsetsMs": [
-                250
-              ]
-            },
-            {
-              "hitId": "amber.normal.c1-aimed",
-              "offsetsMs": [
-                400
-              ]
-            }
-          ],
-          "applications": []
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "amber.aim.c1.unaimed",
+      "skillId": "amber.normal",
+      "kind": "aim",
+      "variant": "c1-unaimed",
+      "activation": {
+        "constellation": 1
+      },
+      "durationMs": 417,
+      "cancelAfterMs": 250,
+      "frames": {
+        "fps": 60,
+        "anim": 25,
+        "hit": 15,
+        "lands": [
+          15,
+          24
+        ],
+        "canQueueAfter": 15,
+        "cancels": {
+          "dash": 15,
+          "jump": 15
         }
-      }
+      },
+      "hits": [
+        {
+          "hitId": "amber.normal.param6",
+          "offsetsMs": [
+            250
+          ]
+        },
+        {
+          "hitId": "amber.normal.c1-aimed",
+          "offsetsMs": [
+            400
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "amber.aim.c2-bunny",
@@ -369,7 +385,8 @@
           "icdTag": null,
           "noICD": true
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "amber.plunge",

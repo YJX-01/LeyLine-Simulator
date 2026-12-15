@@ -64,7 +64,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 1
     },
     {
       "id": "varka.normal.2",
@@ -143,7 +144,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 2
     },
     {
       "id": "varka.normal.3",
@@ -222,7 +224,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 3
     },
     {
       "id": "varka.normal.4",
@@ -301,7 +304,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 4
     },
     {
       "id": "varka.normal.5",
@@ -380,7 +384,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 5
     },
     {
       "id": "varka.charged",
@@ -458,7 +463,8 @@
             }
           ]
         }
-      }
+      },
+      "slotOrder": 1
     },
     {
       "id": "varka.charged.azure-devour",
@@ -528,7 +534,8 @@
           "icdGroup": "default",
           "icdTag": "varka-extra-wind"
         }
-      ]
+      ],
+      "slotOrder": 2
     },
     {
       "id": "varka.plunge",
@@ -706,7 +713,8 @@
           "icdTag": null,
           "noICD": true
         }
-      ]
+      ],
+      "layer": "L3"
     },
     {
       "id": "varka.burst",
@@ -789,7 +797,8 @@
             null
           ]
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "varka.c2.azure-fang",
@@ -811,7 +820,8 @@
             null
           ]
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     }
   ],
   "calculation": {

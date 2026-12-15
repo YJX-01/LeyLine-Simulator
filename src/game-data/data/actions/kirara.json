@@ -47,7 +47,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "kirara.normal.2",
@@ -89,7 +90,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "kirara.normal.3",
@@ -141,7 +143,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "kirara.normal.4",
@@ -182,7 +185,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "kirara.charged",
@@ -359,7 +363,8 @@
             "constellation": 6
           }
         }
-      ]
+      ],
+      "slotOrder": 1
     },
     {
       "id": "kirara.skill.short-hold",
@@ -476,7 +481,8 @@
             "constellation": 6
           }
         }
-      ]
+      ],
+      "slotOrder": 2
     },
     {
       "id": "kirara.skill.hold",
@@ -673,7 +679,8 @@
             "constellation": 6
           }
         }
-      ]
+      ],
+      "slotOrder": 3
     },
     {
       "id": "kirara.burst",
@@ -824,7 +831,8 @@
           "icdGroup": "default",
           "icdTag": "elemental-burst"
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     }
   ],
   "calculation": {

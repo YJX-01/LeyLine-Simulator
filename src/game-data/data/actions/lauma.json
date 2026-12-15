@@ -36,7 +36,8 @@
             233
           ]
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "lauma.normal.2",
@@ -67,7 +68,8 @@
             183
           ]
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "lauma.normal.3",
@@ -98,7 +100,8 @@
             267
           ]
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "lauma.normal.c6-lunar",
@@ -132,7 +135,8 @@
             233
           ]
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "lauma.charged",
@@ -301,7 +305,8 @@
             "ascension": 1
           }
         }
-      ]
+      ],
+      "slotOrder": 1
     },
     {
       "id": "lauma.skill.hold",
@@ -404,7 +409,8 @@
             "ascension": 1
           }
         }
-      ]
+      ],
+      "slotOrder": 2
     },
     {
       "id": "lauma.skill.c6-frostgrove",
@@ -431,7 +437,8 @@
             267
           ]
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "lauma.burst",

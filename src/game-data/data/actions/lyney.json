@@ -39,7 +39,8 @@
             283
           ]
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "lyney.normal.2",
@@ -74,7 +75,8 @@
             200
           ]
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "lyney.normal.3",
@@ -118,7 +120,8 @@
             483
           ]
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "lyney.normal.4",
@@ -152,7 +155,8 @@
             483
           ]
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "lyney.aim",
@@ -234,141 +238,6 @@
         }
       ],
       "variants": {
-        "unaimed": {
-          "durationMs": 383,
-          "cancelAfterMs": 250,
-          "frames": {
-            "fps": 60,
-            "anim": 23,
-            "hit": 15,
-            "canQueueAfter": 15,
-            "cancels": {
-              "dash": 15,
-              "jump": 15
-            }
-          },
-          "hits": [
-            {
-              "hitId": "lyney.normal.param9",
-              "offsetsMs": [
-                250
-              ],
-              "hitlag": {
-                "haltFrames": 7.2,
-                "factor": 0.01,
-                "canBeDefenseHalted": false,
-                "deployable": true
-              }
-            }
-          ],
-          "applications": [],
-          "summonCadences": [],
-          "spawnsBuffs": []
-        },
-        "aim": {
-          "durationMs": 1333,
-          "cancelAfterMs": 1200,
-          "frames": {
-            "fps": 60,
-            "anim": 80,
-            "hit": 72,
-            "canQueueAfter": 72,
-            "cancels": {
-              "dash": 72,
-              "jump": 72
-            }
-          },
-          "hits": [
-            {
-              "hitId": "lyney.normal.param10",
-              "offsetsMs": [
-                1200
-              ],
-              "hitlag": {
-                "haltFrames": 7.2,
-                "factor": 0.01,
-                "canBeDefenseHalted": false,
-                "deployable": true
-              }
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 1200,
-              "element": "pyro",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ],
-          "summonCadences": [],
-          "spawnsBuffs": [
-            {
-              "buff": {
-                "id": "lyney.c4.charged-shred"
-              },
-              "offsetMs": 1200,
-              "durationMs": 6000,
-              "hitlagAffected": true,
-              "activation": {
-                "constellation": 4
-              }
-            }
-          ]
-        },
-        "aim-lv1": {
-          "durationMs": 1333,
-          "cancelAfterMs": 1200,
-          "frames": {
-            "fps": 60,
-            "anim": 80,
-            "hit": 72,
-            "canQueueAfter": 72,
-            "cancels": {
-              "dash": 72,
-              "jump": 72
-            }
-          },
-          "hits": [
-            {
-              "hitId": "lyney.normal.param10",
-              "offsetsMs": [
-                1200
-              ],
-              "hitlag": {
-                "haltFrames": 7.2,
-                "factor": 0.01,
-                "canBeDefenseHalted": false,
-                "deployable": true
-              }
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 1200,
-              "element": "pyro",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ],
-          "summonCadences": [],
-          "spawnsBuffs": [
-            {
-              "buff": {
-                "id": "lyney.c4.charged-shred"
-              },
-              "offsetMs": 1200,
-              "durationMs": 6000,
-              "hitlagAffected": true,
-              "activation": {
-                "constellation": 4
-              }
-            }
-          ]
-        },
         "c6": {
           "summonCadences": [
             {
@@ -407,7 +276,153 @@
             }
           ]
         }
-      }
+      },
+      "slotOrder": 1
+    },
+    {
+      "id": "lyney.aim.unaimed",
+      "skillId": "lyney.normal",
+      "kind": "aim",
+      "variant": "unaimed",
+      "durationMs": 383,
+      "cancelAfterMs": 250,
+      "frames": {
+        "fps": 60,
+        "anim": 23,
+        "hit": 15,
+        "canQueueAfter": 15,
+        "cancels": {
+          "dash": 15,
+          "jump": 15
+        }
+      },
+      "hits": [
+        {
+          "hitId": "lyney.normal.param9",
+          "offsetsMs": [
+            250
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
+        }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "lyney.aim.aim",
+      "skillId": "lyney.normal",
+      "kind": "aim",
+      "variant": "aim",
+      "durationMs": 1333,
+      "cancelAfterMs": 1200,
+      "frames": {
+        "fps": 60,
+        "anim": 80,
+        "hit": 72,
+        "canQueueAfter": 72,
+        "cancels": {
+          "dash": 72,
+          "jump": 72
+        }
+      },
+      "hits": [
+        {
+          "hitId": "lyney.normal.param10",
+          "offsetsMs": [
+            1200
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1200,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "lyney.c4.charged-shred"
+          },
+          "offsetMs": 1200,
+          "durationMs": 6000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 4
+          }
+        }
+      ],
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "lyney.aim.aim-lv1",
+      "skillId": "lyney.normal",
+      "kind": "aim",
+      "variant": "aim-lv1",
+      "durationMs": 1333,
+      "cancelAfterMs": 1200,
+      "frames": {
+        "fps": 60,
+        "anim": 80,
+        "hit": 72,
+        "canQueueAfter": 72,
+        "cancels": {
+          "dash": 72,
+          "jump": 72
+        }
+      },
+      "hits": [
+        {
+          "hitId": "lyney.normal.param10",
+          "offsetsMs": [
+            1200
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1200,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "lyney.c4.charged-shred"
+          },
+          "offsetMs": 1200,
+          "durationMs": 6000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 4
+          }
+        }
+      ],
+      "slotOrder": 3
     },
     {
       "id": "lyney.plunge",
@@ -555,60 +570,63 @@
               }
             }
           ]
-        },
-        "in-burst": {
-          "durationMs": 650,
-          "cancelAfterMs": 117,
-          "frames": {
-            "fps": 60,
-            "anim": 39,
-            "canQueueAfter": 7,
-            "cancels": {
-              "normal": 14,
-              "aim": 14,
-              "skill": 14,
-              "dash": 8,
-              "jump": 7,
-              "swap": 28
-            }
-          },
-          "behavior": {
-            "cooldownStartOffsetMs": null,
-            "attackSpeedAffected": false
-          },
-          "hits": [
-            {
-              "hitId": "lyney.burst.param2",
-              "offsetsMs": [
-                100
-              ]
-            }
-          ],
-          "particles": [],
-          "applications": [
-            {
-              "offsetMs": 100,
-              "element": "pyro",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ],
-          "summonCadence": {
-            "id": "lyney.grin-malkin-hat",
-            "spawnOffsetMs": 0,
-            "firstTickOffsetMs": 4683,
-            "durationMs": 4684,
-            "tickCap": 1,
-            "hitId": "lyney.normal.param15",
-            "snapshotOffsetMs": 0,
-            "replayPolicy": "replace",
-            "deployable": true,
-            "hitlagAffected": false
-          }
         }
       }
+    },
+    {
+      "id": "lyney.skill.in-burst",
+      "skillId": "lyney.skill",
+      "kind": "skill",
+      "variant": "in-burst",
+      "durationMs": 650,
+      "cancelAfterMs": 117,
+      "frames": {
+        "fps": 60,
+        "anim": 39,
+        "canQueueAfter": 7,
+        "cancels": {
+          "normal": 14,
+          "aim": 14,
+          "skill": 14,
+          "dash": 8,
+          "jump": 7,
+          "swap": 28
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "lyney.burst.param2",
+          "offsetsMs": [
+            100
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 100,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "lyney.grin-malkin-hat",
+        "spawnOffsetMs": 0,
+        "firstTickOffsetMs": 4683,
+        "durationMs": 4684,
+        "tickCap": 1,
+        "hitId": "lyney.normal.param15",
+        "snapshotOffsetMs": 0,
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": false
+      },
+      "hiddenFromActionBar": true
     },
     {
       "id": "lyney.burst",

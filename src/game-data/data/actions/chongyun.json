@@ -62,7 +62,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 1
     },
     {
       "id": "chongyun.normal.2",
@@ -119,7 +120,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 2
     },
     {
       "id": "chongyun.normal.3",
@@ -176,7 +178,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 3
     },
     {
       "id": "chongyun.normal.4",
@@ -233,7 +236,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 4
     },
     {
       "id": "chongyun.normal.4.c1",
@@ -356,7 +360,8 @@
             }
           ]
         }
-      }
+      },
+      "hiddenFromActionBar": true
     },
     {
       "id": "chongyun.charged",
@@ -368,20 +373,18 @@
       "behavior": {
         "attackSpeedAffected": true
       },
-      "hits": [
-        {
-          "hitId": "chongyun.normal.param5",
-          "offsetsMs": [
-            null
-          ]
-        },
-        {
-          "hitId": "chongyun.normal.param6",
-          "offsetsMs": [
-            null
-          ]
-        }
-      ]
+      "hits": [],
+      "channel": {
+        "defaultDurationMs": 1000,
+        "minDurationMs": 383,
+        "maxDurationMs": 5000,
+        "windupMs": 933,
+        "recoveryMs": 650,
+        "tickIntervalMs": 383,
+        "firstTickOffsetMs": 383,
+        "tickHitId": "chongyun.normal.param5",
+        "finishHitId": "chongyun.normal.param6"
+      }
     },
     {
       "id": "chongyun.plunge",
@@ -414,100 +417,6 @@
       ],
       "applications": [],
       "variants": {
-        "low-plunge": {
-          "durationMs": 1417,
-          "cancelAfterMs": 1150,
-          "frames": {
-            "fps": 60,
-            "anim": 85,
-            "hit": 47,
-            "canQueueAfter": 47,
-            "cancels": {
-              "normal": 57,
-              "skill": 56,
-              "burst": 56,
-              "dash": 47,
-              "swap": 69
-            }
-          },
-          "hits": [
-            {
-              "hitId": "chongyun.normal.param10",
-              "offsetsMs": [
-                783
-              ]
-            }
-          ]
-        },
-        "collision": {
-          "frames": {
-            "fps": 60,
-            "anim": 87,
-            "hit": 47,
-            "lands": [
-              41,
-              47
-            ],
-            "canQueueAfter": 47,
-            "cancels": {
-              "normal": 58,
-              "skill": 59,
-              "burst": 58,
-              "dash": 47,
-              "walk": 86,
-              "swap": 71
-            }
-          },
-          "hits": [
-            {
-              "hitId": "chongyun.normal.param9",
-              "offsetsMs": [
-                683
-              ]
-            },
-            {
-              "hitId": "chongyun.normal.param11",
-              "offsetsMs": [
-                783
-              ]
-            }
-          ]
-        },
-        "low-plunge-collision": {
-          "durationMs": 1417,
-          "cancelAfterMs": 1150,
-          "frames": {
-            "fps": 60,
-            "anim": 85,
-            "hit": 47,
-            "lands": [
-              41,
-              47
-            ],
-            "canQueueAfter": 47,
-            "cancels": {
-              "normal": 57,
-              "skill": 56,
-              "burst": 56,
-              "dash": 47,
-              "swap": 69
-            }
-          },
-          "hits": [
-            {
-              "hitId": "chongyun.normal.param9",
-              "offsetsMs": [
-                683
-              ]
-            },
-            {
-              "hitId": "chongyun.normal.param10",
-              "offsetsMs": [
-                783
-              ]
-            }
-          ]
-        },
         "frost-field": {
           "applications": [
             {
@@ -520,7 +429,119 @@
             }
           ]
         }
-      }
+      },
+      "slotOrder": 1
+    },
+    {
+      "id": "chongyun.plunge.low-plunge",
+      "skillId": "chongyun.normal",
+      "kind": "plunge",
+      "variant": "low-plunge",
+      "durationMs": 1417,
+      "cancelAfterMs": 1150,
+      "frames": {
+        "fps": 60,
+        "anim": 85,
+        "hit": 47,
+        "canQueueAfter": 47,
+        "cancels": {
+          "normal": 57,
+          "skill": 56,
+          "burst": 56,
+          "dash": 47,
+          "swap": 69
+        }
+      },
+      "hits": [
+        {
+          "hitId": "chongyun.normal.param10",
+          "offsetsMs": [
+            783
+          ]
+        }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "chongyun.plunge.collision",
+      "skillId": "chongyun.normal",
+      "kind": "plunge",
+      "variant": "collision",
+      "durationMs": 1450,
+      "cancelAfterMs": 1183,
+      "frames": {
+        "fps": 60,
+        "anim": 87,
+        "hit": 47,
+        "lands": [
+          41,
+          47
+        ],
+        "canQueueAfter": 47,
+        "cancels": {
+          "normal": 58,
+          "skill": 59,
+          "burst": 58,
+          "dash": 47,
+          "walk": 86,
+          "swap": 71
+        }
+      },
+      "hits": [
+        {
+          "hitId": "chongyun.normal.param9",
+          "offsetsMs": [
+            683
+          ]
+        },
+        {
+          "hitId": "chongyun.normal.param11",
+          "offsetsMs": [
+            783
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "chongyun.plunge.low-plunge-collision",
+      "skillId": "chongyun.normal",
+      "kind": "plunge",
+      "variant": "low-plunge-collision",
+      "durationMs": 1417,
+      "cancelAfterMs": 1150,
+      "frames": {
+        "fps": 60,
+        "anim": 85,
+        "hit": 47,
+        "lands": [
+          41,
+          47
+        ],
+        "canQueueAfter": 47,
+        "cancels": {
+          "normal": 57,
+          "skill": 56,
+          "burst": 56,
+          "dash": 47,
+          "swap": 69
+        }
+      },
+      "hits": [
+        {
+          "hitId": "chongyun.normal.param9",
+          "offsetsMs": [
+            683
+          ]
+        },
+        {
+          "hitId": "chongyun.normal.param10",
+          "offsetsMs": [
+            783
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "chongyun.skill",
@@ -765,7 +786,8 @@
           "icdTag": null,
           "noICD": true
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     }
   ],
   "calculation": {

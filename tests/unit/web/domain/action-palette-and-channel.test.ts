@@ -52,8 +52,8 @@ describe('Character action-set palette, stances, channel duration & inspector ed
 
     const bennettPal = buildActorActionPalette(bennett.project, bennett.actorId, null, 1);
     const bennettE = bennettPal.l2Core.find(s => s.slotId === 'skill')!;
-    expect(bennettE.options.map(o => o.shortLabel)).toEqual(['短E', '长E']);
-    expect(bennettE.options.map(o => o.subKey)).toEqual(['E', 'K']);
+    expect(bennettE.options.map(o => o.shortLabel)).toEqual(['E1', 'E2', 'E3']);
+    expect(bennettE.options.map(o => o.subKey)).toEqual(['E', 'K', 'L']);
     expect(bennettPal.l3Specials).toHaveLength(0);
 
     const cynoPal = buildActorActionPalette(cyno.project, cyno.actorId, null, 1);

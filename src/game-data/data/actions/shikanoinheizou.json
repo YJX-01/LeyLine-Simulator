@@ -59,7 +59,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "shikanoinheizou.normal.2",
@@ -113,7 +114,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "shikanoinheizou.normal.3",
@@ -167,7 +169,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "shikanoinheizou.normal.4",
@@ -257,7 +260,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "shikanoinheizou.normal.5",
@@ -310,7 +314,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "comboStep": 5
     },
     {
       "id": "shikanoinheizou.charged",
@@ -403,134 +408,148 @@
           "noICD": true
         }
       ],
-      "variants": {
-        "low-plunge": {
-          "durationMs": 1250,
-          "cancelAfterMs": 733,
-          "frames": {
-            "fps": 60,
-            "anim": 75,
-            "hit": 44,
-            "canQueueAfter": 44,
-            "cancels": {
-              "normal": 68,
-              "skill": 67,
-              "burst": 67,
-              "dash": 44,
-              "swap": 60
-            }
-          },
-          "hits": [
-            {
-              "hitId": "shikanoinheizou.normal.param11",
-              "offsetsMs": [
-                733
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 733,
-              "element": "anemo",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ]
-        },
-        "collision": {
-          "durationMs": 1300,
-          "cancelAfterMs": 783,
-          "frames": {
-            "fps": 60,
-            "anim": 78,
-            "hit": 47,
-            "lands": [
-              38,
-              47
-            ],
-            "canQueueAfter": 47,
-            "cancels": {
-              "normal": 69,
-              "skill": 70,
-              "burst": 69,
-              "dash": 47,
-              "walk": 76,
-              "swap": 62
-            }
-          },
-          "hits": [
-            {
-              "hitId": "shikanoinheizou.normal.param10",
-              "offsetsMs": [
-                633
-              ]
-            },
-            {
-              "hitId": "shikanoinheizou.normal.param12",
-              "offsetsMs": [
-                783
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 783,
-              "element": "anemo",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ]
-        },
-        "low-collision": {
-          "durationMs": 1250,
-          "cancelAfterMs": 733,
-          "frames": {
-            "fps": 60,
-            "anim": 75,
-            "hit": 44,
-            "lands": [
-              38,
-              44
-            ],
-            "canQueueAfter": 44,
-            "cancels": {
-              "normal": 68,
-              "skill": 67,
-              "burst": 67,
-              "dash": 44,
-              "swap": 60
-            }
-          },
-          "hits": [
-            {
-              "hitId": "shikanoinheizou.normal.param10",
-              "offsetsMs": [
-                633
-              ]
-            },
-            {
-              "hitId": "shikanoinheizou.normal.param11",
-              "offsetsMs": [
-                733
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 733,
-              "element": "anemo",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
+      "slotOrder": 1
+    },
+    {
+      "id": "shikanoinheizou.plunge.low-plunge",
+      "skillId": "shikanoinheizou.normal",
+      "kind": "plunge",
+      "variant": "low-plunge",
+      "durationMs": 1250,
+      "cancelAfterMs": 733,
+      "frames": {
+        "fps": 60,
+        "anim": 75,
+        "hit": 44,
+        "canQueueAfter": 44,
+        "cancels": {
+          "normal": 68,
+          "skill": 67,
+          "burst": 67,
+          "dash": 44,
+          "swap": 60
+        }
+      },
+      "hits": [
+        {
+          "hitId": "shikanoinheizou.normal.param11",
+          "offsetsMs": [
+            733
           ]
         }
-      }
+      ],
+      "applications": [
+        {
+          "offsetMs": 733,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "shikanoinheizou.plunge.collision",
+      "skillId": "shikanoinheizou.normal",
+      "kind": "plunge",
+      "variant": "collision",
+      "durationMs": 1300,
+      "cancelAfterMs": 783,
+      "frames": {
+        "fps": 60,
+        "anim": 78,
+        "hit": 47,
+        "lands": [
+          38,
+          47
+        ],
+        "canQueueAfter": 47,
+        "cancels": {
+          "normal": 69,
+          "skill": 70,
+          "burst": 69,
+          "dash": 47,
+          "walk": 76,
+          "swap": 62
+        }
+      },
+      "hits": [
+        {
+          "hitId": "shikanoinheizou.normal.param10",
+          "offsetsMs": [
+            633
+          ]
+        },
+        {
+          "hitId": "shikanoinheizou.normal.param12",
+          "offsetsMs": [
+            783
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 783,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "shikanoinheizou.plunge.low-collision",
+      "skillId": "shikanoinheizou.normal",
+      "kind": "plunge",
+      "variant": "low-collision",
+      "durationMs": 1250,
+      "cancelAfterMs": 733,
+      "frames": {
+        "fps": 60,
+        "anim": 75,
+        "hit": 44,
+        "lands": [
+          38,
+          44
+        ],
+        "canQueueAfter": 44,
+        "cancels": {
+          "normal": 68,
+          "skill": 67,
+          "burst": 67,
+          "dash": 44,
+          "swap": 60
+        }
+      },
+      "hits": [
+        {
+          "hitId": "shikanoinheizou.normal.param10",
+          "offsetsMs": [
+            633
+          ]
+        },
+        {
+          "hitId": "shikanoinheizou.normal.param11",
+          "offsetsMs": [
+            733
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 733,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "shikanoinheizou.skill",
@@ -609,391 +628,6 @@
         }
       ],
       "variants": {
-        "hold-1": {
-          "durationMs": 1400,
-          "cancelAfterMs": 1250,
-          "frames": {
-            "fps": 60,
-            "anim": 84,
-            "hit": 65,
-            "canQueueAfter": 75,
-            "cancels": {
-              "dash": 75,
-              "jump": 75,
-              "swap": 75
-            },
-            "hitlag": {
-              "haltFrames": 5.4,
-              "factor": 0.01,
-              "canBeDefenseHalted": false
-            }
-          },
-          "behavior": {
-            "cooldownStartOffsetMs": 1050,
-            "snapshotOffsetMs": 1050,
-            "attackSpeedAffected": false
-          },
-          "hits": [
-            {
-              "hitId": "shikanoinheizou.skill.param1",
-              "offsetsMs": [
-                1083
-              ],
-              "snapshotOffsetMs": 1050,
-              "hitlag": {
-                "haltFrames": 5.4,
-                "factor": 0.01,
-                "canBeDefenseHalted": false
-              }
-            }
-          ],
-          "particles": [
-            {
-              "element": "anemo",
-              "countMin": 2,
-              "countMax": 2,
-              "spawnOffsetMs": 1083,
-              "travelMs": 1667,
-              "sourceKind": "hit",
-              "icdMs": 200
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 1083,
-              "element": "anemo",
-              "units": 2,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ],
-          "spawnsBuffs": [
-            {
-              "buff": {
-                "id": "shikanoinheizou.a1.penetrative-reasoning"
-              },
-              "offsetMs": 1083,
-              "durationMs": 10000,
-              "hitlagAffected": true,
-              "activation": {
-                "ascension": 4
-              }
-            }
-          ]
-        },
-        "hold-2": {
-          "durationMs": 2150,
-          "cancelAfterMs": 2000,
-          "frames": {
-            "fps": 60,
-            "anim": 129,
-            "hit": 110,
-            "canQueueAfter": 120,
-            "cancels": {
-              "dash": 120,
-              "jump": 120,
-              "swap": 120
-            },
-            "hitlag": {
-              "haltFrames": 5.4,
-              "factor": 0.01,
-              "canBeDefenseHalted": false
-            }
-          },
-          "behavior": {
-            "cooldownStartOffsetMs": 1800,
-            "snapshotOffsetMs": 1800,
-            "attackSpeedAffected": false
-          },
-          "hits": [
-            {
-              "hitId": "shikanoinheizou.skill.param1",
-              "offsetsMs": [
-                1833
-              ],
-              "snapshotOffsetMs": 1800,
-              "hitlag": {
-                "haltFrames": 5.4,
-                "factor": 0.01,
-                "canBeDefenseHalted": false
-              }
-            }
-          ],
-          "particles": [
-            {
-              "element": "anemo",
-              "countMin": 2,
-              "countMax": 3,
-              "distribution": [
-                {
-                  "count": 2,
-                  "probability": 0.5
-                },
-                {
-                  "count": 3,
-                  "probability": 0.5
-                }
-              ],
-              "spawnOffsetMs": 1833,
-              "travelMs": 1667,
-              "sourceKind": "hit",
-              "icdMs": 200
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 1833,
-              "element": "anemo",
-              "units": 2,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ],
-          "spawnsBuffs": [
-            {
-              "buff": {
-                "id": "shikanoinheizou.a1.penetrative-reasoning"
-              },
-              "offsetMs": 1833,
-              "durationMs": 10000,
-              "hitlagAffected": true,
-              "activation": {
-                "ascension": 4
-              }
-            }
-          ]
-        },
-        "hold-3": {
-          "durationMs": 2900,
-          "cancelAfterMs": 2750,
-          "frames": {
-            "fps": 60,
-            "anim": 174,
-            "hit": 155,
-            "canQueueAfter": 165,
-            "cancels": {
-              "dash": 165,
-              "jump": 165,
-              "swap": 165
-            },
-            "hitlag": {
-              "haltFrames": 5.4,
-              "factor": 0.01,
-              "canBeDefenseHalted": false
-            }
-          },
-          "behavior": {
-            "cooldownStartOffsetMs": 2550,
-            "snapshotOffsetMs": 2550,
-            "attackSpeedAffected": false
-          },
-          "hits": [
-            {
-              "hitId": "shikanoinheizou.skill.param1",
-              "offsetsMs": [
-                2583
-              ],
-              "snapshotOffsetMs": 2550,
-              "hitlag": {
-                "haltFrames": 5.4,
-                "factor": 0.01,
-                "canBeDefenseHalted": false
-              }
-            }
-          ],
-          "particles": [
-            {
-              "element": "anemo",
-              "countMin": 2,
-              "countMax": 3,
-              "distribution": [
-                {
-                  "count": 2,
-                  "probability": 0.5
-                },
-                {
-                  "count": 3,
-                  "probability": 0.5
-                }
-              ],
-              "spawnOffsetMs": 2583,
-              "travelMs": 1667,
-              "sourceKind": "hit",
-              "icdMs": 200
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 2583,
-              "element": "anemo",
-              "units": 2,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ],
-          "spawnsBuffs": [
-            {
-              "buff": {
-                "id": "shikanoinheizou.a1.penetrative-reasoning"
-              },
-              "offsetMs": 2583,
-              "durationMs": 10000,
-              "hitlagAffected": true,
-              "activation": {
-                "ascension": 4
-              }
-            }
-          ]
-        },
-        "hold": {
-          "durationMs": 3650,
-          "cancelAfterMs": 3500,
-          "frames": {
-            "fps": 60,
-            "anim": 219,
-            "hit": 200,
-            "canQueueAfter": 210,
-            "cancels": {
-              "dash": 210,
-              "jump": 210,
-              "swap": 210
-            },
-            "hitlag": {
-              "haltFrames": 7.2,
-              "factor": 0.01,
-              "canBeDefenseHalted": false
-            }
-          },
-          "behavior": {
-            "cooldownStartOffsetMs": 3300,
-            "snapshotOffsetMs": 3300,
-            "attackSpeedAffected": false
-          },
-          "hits": [
-            {
-              "hitId": "shikanoinheizou.skill.param1",
-              "offsetsMs": [
-                3333
-              ],
-              "snapshotOffsetMs": 3300,
-              "hitlag": {
-                "haltFrames": 7.2,
-                "factor": 0.01,
-                "canBeDefenseHalted": false
-              }
-            }
-          ],
-          "particles": [
-            {
-              "element": "anemo",
-              "countMin": 3,
-              "countMax": 3,
-              "spawnOffsetMs": 3333,
-              "travelMs": 1667,
-              "sourceKind": "hit",
-              "icdMs": 200
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 3333,
-              "element": "anemo",
-              "units": 2,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ],
-          "spawnsBuffs": [
-            {
-              "buff": {
-                "id": "shikanoinheizou.a1.penetrative-reasoning"
-              },
-              "offsetMs": 3333,
-              "durationMs": 10000,
-              "hitlagAffected": true,
-              "activation": {
-                "ascension": 4
-              }
-            }
-          ]
-        },
-        "hold-4": {
-          "durationMs": 933,
-          "cancelAfterMs": 783,
-          "frames": {
-            "fps": 60,
-            "anim": 56,
-            "hit": 37,
-            "canQueueAfter": 47,
-            "cancels": {
-              "dash": 47,
-              "jump": 47,
-              "swap": 47
-            },
-            "hitlag": {
-              "haltFrames": 7.2,
-              "factor": 0.01,
-              "canBeDefenseHalted": false
-            }
-          },
-          "behavior": {
-            "cooldownStartOffsetMs": 583,
-            "snapshotOffsetMs": 583,
-            "attackSpeedAffected": false
-          },
-          "hits": [
-            {
-              "hitId": "shikanoinheizou.skill.param1",
-              "offsetsMs": [
-                617
-              ],
-              "snapshotOffsetMs": 583,
-              "hitlag": {
-                "haltFrames": 7.2,
-                "factor": 0.01,
-                "canBeDefenseHalted": false
-              }
-            }
-          ],
-          "particles": [
-            {
-              "element": "anemo",
-              "countMin": 3,
-              "countMax": 3,
-              "spawnOffsetMs": 617,
-              "travelMs": 1667,
-              "sourceKind": "hit",
-              "icdMs": 200
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 617,
-              "element": "anemo",
-              "units": 2,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ],
-          "spawnsBuffs": [
-            {
-              "buff": {
-                "id": "shikanoinheizou.a1.penetrative-reasoning"
-              },
-              "offsetMs": 617,
-              "durationMs": 10000,
-              "hitlagAffected": true,
-              "activation": {
-                "ascension": 4
-              }
-            }
-          ]
-        },
         "tap-4": {
           "frames": {
             "fps": 60,
@@ -1037,7 +671,418 @@
             }
           ]
         }
-      }
+      },
+      "slotOrder": 1
+    },
+    {
+      "id": "shikanoinheizou.skill.hold-1",
+      "skillId": "shikanoinheizou.skill",
+      "kind": "skill",
+      "variant": "hold-1",
+      "durationMs": 1400,
+      "cancelAfterMs": 1250,
+      "frames": {
+        "fps": 60,
+        "anim": 84,
+        "hit": 65,
+        "canQueueAfter": 75,
+        "cancels": {
+          "dash": 75,
+          "jump": 75,
+          "swap": 75
+        },
+        "hitlag": {
+          "haltFrames": 5.4,
+          "factor": 0.01,
+          "canBeDefenseHalted": false
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 1050,
+        "snapshotOffsetMs": 1050,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "shikanoinheizou.skill.param1",
+          "offsetsMs": [
+            1083
+          ],
+          "snapshotOffsetMs": 1050,
+          "hitlag": {
+            "haltFrames": 5.4,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "anemo",
+          "countMin": 2,
+          "countMax": 2,
+          "spawnOffsetMs": 1083,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 200
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1083,
+          "element": "anemo",
+          "units": 2,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "shikanoinheizou.a1.penetrative-reasoning"
+          },
+          "offsetMs": 1083,
+          "durationMs": 10000,
+          "hitlagAffected": true,
+          "activation": {
+            "ascension": 4
+          }
+        }
+      ],
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "shikanoinheizou.skill.hold-2",
+      "skillId": "shikanoinheizou.skill",
+      "kind": "skill",
+      "variant": "hold-2",
+      "durationMs": 2150,
+      "cancelAfterMs": 2000,
+      "frames": {
+        "fps": 60,
+        "anim": 129,
+        "hit": 110,
+        "canQueueAfter": 120,
+        "cancels": {
+          "dash": 120,
+          "jump": 120,
+          "swap": 120
+        },
+        "hitlag": {
+          "haltFrames": 5.4,
+          "factor": 0.01,
+          "canBeDefenseHalted": false
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 1800,
+        "snapshotOffsetMs": 1800,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "shikanoinheizou.skill.param1",
+          "offsetsMs": [
+            1833
+          ],
+          "snapshotOffsetMs": 1800,
+          "hitlag": {
+            "haltFrames": 5.4,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "anemo",
+          "countMin": 2,
+          "countMax": 3,
+          "distribution": [
+            {
+              "count": 2,
+              "probability": 0.5
+            },
+            {
+              "count": 3,
+              "probability": 0.5
+            }
+          ],
+          "spawnOffsetMs": 1833,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 200
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1833,
+          "element": "anemo",
+          "units": 2,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "shikanoinheizou.a1.penetrative-reasoning"
+          },
+          "offsetMs": 1833,
+          "durationMs": 10000,
+          "hitlagAffected": true,
+          "activation": {
+            "ascension": 4
+          }
+        }
+      ],
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "shikanoinheizou.skill.hold-3",
+      "skillId": "shikanoinheizou.skill",
+      "kind": "skill",
+      "variant": "hold-3",
+      "durationMs": 2900,
+      "cancelAfterMs": 2750,
+      "frames": {
+        "fps": 60,
+        "anim": 174,
+        "hit": 155,
+        "canQueueAfter": 165,
+        "cancels": {
+          "dash": 165,
+          "jump": 165,
+          "swap": 165
+        },
+        "hitlag": {
+          "haltFrames": 5.4,
+          "factor": 0.01,
+          "canBeDefenseHalted": false
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 2550,
+        "snapshotOffsetMs": 2550,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "shikanoinheizou.skill.param1",
+          "offsetsMs": [
+            2583
+          ],
+          "snapshotOffsetMs": 2550,
+          "hitlag": {
+            "haltFrames": 5.4,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "anemo",
+          "countMin": 2,
+          "countMax": 3,
+          "distribution": [
+            {
+              "count": 2,
+              "probability": 0.5
+            },
+            {
+              "count": 3,
+              "probability": 0.5
+            }
+          ],
+          "spawnOffsetMs": 2583,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 200
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 2583,
+          "element": "anemo",
+          "units": 2,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "shikanoinheizou.a1.penetrative-reasoning"
+          },
+          "offsetMs": 2583,
+          "durationMs": 10000,
+          "hitlagAffected": true,
+          "activation": {
+            "ascension": 4
+          }
+        }
+      ],
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "shikanoinheizou.skill.hold",
+      "skillId": "shikanoinheizou.skill",
+      "kind": "skill",
+      "variant": "hold",
+      "durationMs": 3650,
+      "cancelAfterMs": 3500,
+      "frames": {
+        "fps": 60,
+        "anim": 219,
+        "hit": 200,
+        "canQueueAfter": 210,
+        "cancels": {
+          "dash": 210,
+          "jump": 210,
+          "swap": 210
+        },
+        "hitlag": {
+          "haltFrames": 7.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": false
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 3300,
+        "snapshotOffsetMs": 3300,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "shikanoinheizou.skill.param1",
+          "offsetsMs": [
+            3333
+          ],
+          "snapshotOffsetMs": 3300,
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "anemo",
+          "countMin": 3,
+          "countMax": 3,
+          "spawnOffsetMs": 3333,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 200
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 3333,
+          "element": "anemo",
+          "units": 2,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "shikanoinheizou.a1.penetrative-reasoning"
+          },
+          "offsetMs": 3333,
+          "durationMs": 10000,
+          "hitlagAffected": true,
+          "activation": {
+            "ascension": 4
+          }
+        }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "shikanoinheizou.skill.hold-4",
+      "skillId": "shikanoinheizou.skill",
+      "kind": "skill",
+      "variant": "hold-4",
+      "durationMs": 933,
+      "cancelAfterMs": 783,
+      "frames": {
+        "fps": 60,
+        "anim": 56,
+        "hit": 37,
+        "canQueueAfter": 47,
+        "cancels": {
+          "dash": 47,
+          "jump": 47,
+          "swap": 47
+        },
+        "hitlag": {
+          "haltFrames": 7.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": false
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 583,
+        "snapshotOffsetMs": 583,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "shikanoinheizou.skill.param1",
+          "offsetsMs": [
+            617
+          ],
+          "snapshotOffsetMs": 583,
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "anemo",
+          "countMin": 3,
+          "countMax": 3,
+          "spawnOffsetMs": 617,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 200
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 617,
+          "element": "anemo",
+          "units": 2,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "shikanoinheizou.a1.penetrative-reasoning"
+          },
+          "offsetMs": 617,
+          "durationMs": 10000,
+          "hitlagAffected": true,
+          "activation": {
+            "ascension": 4
+          }
+        }
+      ],
+      "slotOrder": 3
     },
     {
       "id": "shikanoinheizou.burst",

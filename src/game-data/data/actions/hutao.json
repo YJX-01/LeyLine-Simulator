@@ -6,6 +6,16 @@
   "character": {
     "id": "hutao"
   },
+  "stances": [
+    {
+      "id": "paramita",
+      "role": "enhanced",
+      "entersOnActionIds": [
+        "hutao.skill"
+      ],
+      "exitsOnActionIds": []
+    }
+  ],
   "actions": [
     {
       "id": "hutao.normal.1",
@@ -47,40 +57,80 @@
           }
         }
       ],
-      "variants": {
-        "paramita": {
-          "particles": [
+      "comboStep": 1
+    },
+    {
+      "id": "hutao.normal.1.paramita",
+      "skillId": "hutao.normal",
+      "kind": "normal",
+      "variant": "paramita",
+      "durationMs": 333,
+      "cancelAfterMs": 233,
+      "frames": {
+        "fps": 60,
+        "anim": 20,
+        "hit": 12,
+        "canQueueAfter": 12,
+        "cancels": {
+          "aim": 12,
+          "skill": 12,
+          "burst": 12,
+          "dash": 12,
+          "jump": 12,
+          "swap": 12,
+          "normal": 14
+        },
+        "hitlag": {
+          "haltFrames": 0.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "hutao.normal.param1",
+          "offsetsMs": [
+            200
+          ],
+          "hitlag": {
+            "haltFrames": 0.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "pyro",
+          "countMin": 2,
+          "countMax": 3,
+          "distribution": [
             {
-              "element": "pyro",
-              "countMin": 2,
-              "countMax": 3,
-              "distribution": [
-                {
-                  "count": 2,
-                  "probability": 0.5
-                },
-                {
-                  "count": 3,
-                  "probability": 0.5
-                }
-              ],
-              "spawnOffsetMs": 200,
-              "travelMs": 1667,
-              "sourceKind": "hit",
-              "icdMs": 5000
+              "count": 2,
+              "probability": 0.5
+            },
+            {
+              "count": 3,
+              "probability": 0.5
             }
           ],
-          "applications": [
-            {
-              "offsetMs": 200,
-              "element": "pyro",
-              "units": 1,
-              "icdGroup": "default",
-              "icdTag": "normal-attack"
-            }
-          ]
+          "spawnOffsetMs": 200,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 5000
         }
-      }
+      ],
+      "applications": [
+        {
+          "offsetMs": 200,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ],
+      "stance": "paramita",
+      "comboStep": 1
     },
     {
       "id": "hutao.normal.2",
@@ -122,40 +172,80 @@
           }
         }
       ],
-      "variants": {
-        "paramita": {
-          "particles": [
+      "comboStep": 2
+    },
+    {
+      "id": "hutao.normal.2.paramita",
+      "skillId": "hutao.normal",
+      "kind": "normal",
+      "variant": "paramita",
+      "durationMs": 267,
+      "cancelAfterMs": 200,
+      "frames": {
+        "fps": 60,
+        "anim": 16,
+        "hit": 9,
+        "canQueueAfter": 9,
+        "cancels": {
+          "aim": 9,
+          "skill": 9,
+          "burst": 9,
+          "dash": 9,
+          "jump": 9,
+          "swap": 9,
+          "normal": 12
+        },
+        "hitlag": {
+          "haltFrames": 0.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "hutao.normal.param2",
+          "offsetsMs": [
+            150
+          ],
+          "hitlag": {
+            "haltFrames": 0.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "pyro",
+          "countMin": 2,
+          "countMax": 3,
+          "distribution": [
             {
-              "element": "pyro",
-              "countMin": 2,
-              "countMax": 3,
-              "distribution": [
-                {
-                  "count": 2,
-                  "probability": 0.5
-                },
-                {
-                  "count": 3,
-                  "probability": 0.5
-                }
-              ],
-              "spawnOffsetMs": 150,
-              "travelMs": 1667,
-              "sourceKind": "hit",
-              "icdMs": 5000
+              "count": 2,
+              "probability": 0.5
+            },
+            {
+              "count": 3,
+              "probability": 0.5
             }
           ],
-          "applications": [
-            {
-              "offsetMs": 150,
-              "element": "pyro",
-              "units": 1,
-              "icdGroup": "default",
-              "icdTag": "normal-attack"
-            }
-          ]
+          "spawnOffsetMs": 150,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 5000
         }
-      }
+      ],
+      "applications": [
+        {
+          "offsetMs": 150,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ],
+      "stance": "paramita",
+      "comboStep": 2
     },
     {
       "id": "hutao.normal.3",
@@ -197,40 +287,80 @@
           }
         }
       ],
-      "variants": {
-        "paramita": {
-          "particles": [
+      "comboStep": 3
+    },
+    {
+      "id": "hutao.normal.3.paramita",
+      "skillId": "hutao.normal",
+      "kind": "normal",
+      "variant": "paramita",
+      "durationMs": 433,
+      "cancelAfterMs": 283,
+      "frames": {
+        "fps": 60,
+        "anim": 26,
+        "hit": 17,
+        "canQueueAfter": 17,
+        "cancels": {
+          "aim": 17,
+          "skill": 17,
+          "burst": 17,
+          "dash": 17,
+          "jump": 17,
+          "swap": 17,
+          "charged": 23
+        },
+        "hitlag": {
+          "haltFrames": 0.6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "hutao.normal.param3",
+          "offsetsMs": [
+            283
+          ],
+          "hitlag": {
+            "haltFrames": 0.6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "pyro",
+          "countMin": 2,
+          "countMax": 3,
+          "distribution": [
             {
-              "element": "pyro",
-              "countMin": 2,
-              "countMax": 3,
-              "distribution": [
-                {
-                  "count": 2,
-                  "probability": 0.5
-                },
-                {
-                  "count": 3,
-                  "probability": 0.5
-                }
-              ],
-              "spawnOffsetMs": 283,
-              "travelMs": 1667,
-              "sourceKind": "hit",
-              "icdMs": 5000
+              "count": 2,
+              "probability": 0.5
+            },
+            {
+              "count": 3,
+              "probability": 0.5
             }
           ],
-          "applications": [
-            {
-              "offsetMs": 283,
-              "element": "pyro",
-              "units": 1,
-              "icdGroup": "default",
-              "icdTag": "normal-attack"
-            }
-          ]
+          "spawnOffsetMs": 283,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 5000
         }
-      }
+      ],
+      "applications": [
+        {
+          "offsetMs": 283,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ],
+      "stance": "paramita",
+      "comboStep": 3
     },
     {
       "id": "hutao.normal.4",
@@ -272,40 +402,80 @@
           }
         }
       ],
-      "variants": {
-        "paramita": {
-          "particles": [
+      "comboStep": 4
+    },
+    {
+      "id": "hutao.normal.4.paramita",
+      "skillId": "hutao.normal",
+      "kind": "normal",
+      "variant": "paramita",
+      "durationMs": 517,
+      "cancelAfterMs": 483,
+      "frames": {
+        "fps": 60,
+        "anim": 31,
+        "hit": 22,
+        "canQueueAfter": 22,
+        "cancels": {
+          "aim": 22,
+          "skill": 22,
+          "burst": 22,
+          "dash": 22,
+          "jump": 22,
+          "swap": 22,
+          "normal": 29
+        },
+        "hitlag": {
+          "haltFrames": 1.2,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
+        }
+      },
+      "hits": [
+        {
+          "hitId": "hutao.normal.param4",
+          "offsetsMs": [
+            367
+          ],
+          "hitlag": {
+            "haltFrames": 1.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "pyro",
+          "countMin": 2,
+          "countMax": 3,
+          "distribution": [
             {
-              "element": "pyro",
-              "countMin": 2,
-              "countMax": 3,
-              "distribution": [
-                {
-                  "count": 2,
-                  "probability": 0.5
-                },
-                {
-                  "count": 3,
-                  "probability": 0.5
-                }
-              ],
-              "spawnOffsetMs": 367,
-              "travelMs": 1667,
-              "sourceKind": "hit",
-              "icdMs": 5000
+              "count": 2,
+              "probability": 0.5
+            },
+            {
+              "count": 3,
+              "probability": 0.5
             }
           ],
-          "applications": [
-            {
-              "offsetMs": 367,
-              "element": "pyro",
-              "units": 1,
-              "icdGroup": "default",
-              "icdTag": "normal-attack"
-            }
-          ]
+          "spawnOffsetMs": 367,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 5000
         }
-      }
+      ],
+      "applications": [
+        {
+          "offsetMs": 367,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ],
+      "stance": "paramita",
+      "comboStep": 4
     },
     {
       "id": "hutao.normal.5",
@@ -357,91 +527,97 @@
           }
         }
       ],
-      "variants": {
-        "paramita": {
-          "cancelAfterMs": 600,
-          "frames": {
-            "fps": 60,
-            "anim": 48,
-            "hit": 26,
-            "lands": [
-              15,
-              26
-            ],
-            "canQueueAfter": 26,
-            "cancels": {
-              "aim": 26,
-              "skill": 26,
-              "burst": 26,
-              "dash": 26,
-              "jump": 26,
-              "swap": 26,
-              "normal": 36
-            }
-          },
-          "hits": [
-            {
-              "hitId": "hutao.normal.param5",
-              "offsetsMs": [
-                250
-              ],
-              "hitlag": {
-                "haltFrames": 1.2,
-                "factor": 0.01,
-                "canBeDefenseHalted": false
-              }
-            },
-            {
-              "hitId": "hutao.normal.param6",
-              "offsetsMs": [
-                433
-              ],
-              "hitlag": {
-                "haltFrames": 1.2,
-                "factor": 0.01,
-                "canBeDefenseHalted": true
-              }
-            }
-          ],
-          "particles": [
-            {
-              "element": "pyro",
-              "countMin": 2,
-              "countMax": 3,
-              "distribution": [
-                {
-                  "count": 2,
-                  "probability": 0.5
-                },
-                {
-                  "count": 3,
-                  "probability": 0.5
-                }
-              ],
-              "spawnOffsetMs": 250,
-              "travelMs": 1667,
-              "sourceKind": "hit",
-              "icdMs": 5000
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 250,
-              "element": "pyro",
-              "units": 1,
-              "icdGroup": "default",
-              "icdTag": "normal-attack"
-            },
-            {
-              "offsetMs": 433,
-              "element": "pyro",
-              "units": 1,
-              "icdGroup": "default",
-              "icdTag": "normal-attack"
-            }
-          ]
+      "comboStep": 5
+    },
+    {
+      "id": "hutao.normal.5.paramita",
+      "skillId": "hutao.normal",
+      "kind": "normal",
+      "variant": "paramita",
+      "durationMs": 800,
+      "cancelAfterMs": 600,
+      "frames": {
+        "fps": 60,
+        "anim": 48,
+        "hit": 26,
+        "lands": [
+          15,
+          26
+        ],
+        "canQueueAfter": 26,
+        "cancels": {
+          "aim": 26,
+          "skill": 26,
+          "burst": 26,
+          "dash": 26,
+          "jump": 26,
+          "swap": 26,
+          "normal": 36
         }
-      }
+      },
+      "hits": [
+        {
+          "hitId": "hutao.normal.param5",
+          "offsetsMs": [
+            250
+          ],
+          "hitlag": {
+            "haltFrames": 1.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false
+          }
+        },
+        {
+          "hitId": "hutao.normal.param6",
+          "offsetsMs": [
+            433
+          ],
+          "hitlag": {
+            "haltFrames": 1.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "pyro",
+          "countMin": 2,
+          "countMax": 3,
+          "distribution": [
+            {
+              "count": 2,
+              "probability": 0.5
+            },
+            {
+              "count": 3,
+              "probability": 0.5
+            }
+          ],
+          "spawnOffsetMs": 250,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 5000
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 250,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        },
+        {
+          "offsetMs": 433,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ],
+      "stance": "paramita",
+      "comboStep": 5
     },
     {
       "id": "hutao.normal.6",
@@ -482,73 +658,79 @@
           }
         }
       ],
-      "variants": {
-        "paramita": {
-          "cancelAfterMs": 450,
-          "frames": {
-            "fps": 60,
-            "anim": 72,
-            "hit": 27,
-            "canQueueAfter": 27,
-            "cancels": {
-              "aim": 27,
-              "skill": 27,
-              "burst": 27,
-              "dash": 27,
-              "jump": 27,
-              "swap": 27
-            },
-            "hitlag": {
-              "haltFrames": 2.4,
-              "factor": 0.01,
-              "canBeDefenseHalted": true
-            }
-          },
-          "hits": [
-            {
-              "hitId": "hutao.normal.param7",
-              "offsetsMs": [
-                450
-              ],
-              "hitlag": {
-                "haltFrames": 2.4,
-                "factor": 0.01,
-                "canBeDefenseHalted": true
-              }
-            }
-          ],
-          "particles": [
-            {
-              "element": "pyro",
-              "countMin": 2,
-              "countMax": 3,
-              "distribution": [
-                {
-                  "count": 2,
-                  "probability": 0.5
-                },
-                {
-                  "count": 3,
-                  "probability": 0.5
-                }
-              ],
-              "spawnOffsetMs": 450,
-              "travelMs": 1667,
-              "sourceKind": "hit",
-              "icdMs": 5000
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 450,
-              "element": "pyro",
-              "units": 1,
-              "icdGroup": "default",
-              "icdTag": "normal-attack"
-            }
-          ]
+      "comboStep": 6
+    },
+    {
+      "id": "hutao.normal.6.paramita",
+      "skillId": "hutao.normal",
+      "kind": "normal",
+      "variant": "paramita",
+      "durationMs": 1200,
+      "cancelAfterMs": 450,
+      "frames": {
+        "fps": 60,
+        "anim": 72,
+        "hit": 27,
+        "canQueueAfter": 27,
+        "cancels": {
+          "aim": 27,
+          "skill": 27,
+          "burst": 27,
+          "dash": 27,
+          "jump": 27,
+          "swap": 27
+        },
+        "hitlag": {
+          "haltFrames": 2.4,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
         }
-      }
+      },
+      "hits": [
+        {
+          "hitId": "hutao.normal.param7",
+          "offsetsMs": [
+            450
+          ],
+          "hitlag": {
+            "haltFrames": 2.4,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "pyro",
+          "countMin": 2,
+          "countMax": 3,
+          "distribution": [
+            {
+              "count": 2,
+              "probability": 0.5
+            },
+            {
+              "count": 3,
+              "probability": 0.5
+            }
+          ],
+          "spawnOffsetMs": 450,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 5000
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 450,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "normal-attack"
+        }
+      ],
+      "stance": "paramita",
+      "comboStep": 6
     },
     {
       "id": "hutao.charged",
@@ -592,90 +774,93 @@
             "deployable": true
           }
         }
-      ],
-      "variants": {
-        "paramita": {
-          "durationMs": 700,
-          "cancelAfterMs": 50,
-          "frames": {
-            "fps": 60,
-            "anim": 42,
-            "hit": 3,
-            "canQueueAfter": 1,
-            "cancels": {
-              "burst": 33,
-              "dash": 3,
-              "jump": 3
-            },
-            "hitlag": {
-              "haltFrames": 0,
-              "factor": 0.01,
-              "canBeDefenseHalted": true,
-              "deployable": true
-            }
-          },
-          "behavior": {
-            "snapshotOffsetMs": 0,
-            "stanceExtensionMs": 1800
-          },
-          "hits": [
-            {
-              "hitId": "hutao.normal.param8",
-              "offsetsMs": [
-                50
-              ],
-              "snapshotOffsetMs": 0,
-              "hitlag": {
-                "haltFrames": 0,
-                "factor": 0.01,
-                "canBeDefenseHalted": true,
-                "deployable": true
-              }
-            }
+      ]
+    },
+    {
+      "id": "hutao.charged.paramita",
+      "skillId": "hutao.normal",
+      "kind": "charged",
+      "variant": "paramita",
+      "durationMs": 700,
+      "cancelAfterMs": 50,
+      "frames": {
+        "fps": 60,
+        "anim": 42,
+        "hit": 3,
+        "canQueueAfter": 1,
+        "cancels": {
+          "burst": 33,
+          "dash": 3,
+          "jump": 3
+        },
+        "hitlag": {
+          "haltFrames": 0,
+          "factor": 0.01,
+          "canBeDefenseHalted": true,
+          "deployable": true
+        }
+      },
+      "behavior": {
+        "snapshotOffsetMs": 0,
+        "stanceExtensionMs": 1800
+      },
+      "hits": [
+        {
+          "hitId": "hutao.normal.param8",
+          "offsetsMs": [
+            50
           ],
-          "particles": [
-            {
-              "element": "pyro",
-              "countMin": 2,
-              "countMax": 3,
-              "distribution": [
-                {
-                  "count": 2,
-                  "probability": 0.5
-                },
-                {
-                  "count": 3,
-                  "probability": 0.5
-                }
-              ],
-              "spawnOffsetMs": 50,
-              "travelMs": 1667,
-              "sourceKind": "hit",
-              "icdMs": 5000
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 50,
-              "element": "pyro",
-              "units": 1,
-              "icdGroup": "pole-extra-attack",
-              "icdTag": "extra-attack"
-            }
-          ],
-          "summonCadence": {
-            "id": "hutao.blood-blossom",
-            "spawnOffsetMs": 50,
-            "firstTickOffsetMs": 4000,
-            "intervalMs": 4000,
-            "durationMs": 9500,
-            "hitId": "hutao.skill.param3",
-            "replayPolicy": "replace",
-            "deployable": true,
-            "hitlagAffected": true
+          "snapshotOffsetMs": 0,
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": true,
+            "deployable": true
           }
         }
-      }
+      ],
+      "particles": [
+        {
+          "element": "pyro",
+          "countMin": 2,
+          "countMax": 3,
+          "distribution": [
+            {
+              "count": 2,
+              "probability": 0.5
+            },
+            {
+              "count": 3,
+              "probability": 0.5
+            }
+          ],
+          "spawnOffsetMs": 50,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 5000
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 50,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": "pole-extra-attack",
+          "icdTag": "extra-attack"
+        }
+      ],
+      "summonCadence": {
+        "id": "hutao.blood-blossom",
+        "spawnOffsetMs": 50,
+        "firstTickOffsetMs": 4000,
+        "intervalMs": 4000,
+        "durationMs": 9500,
+        "hitId": "hutao.skill.param3",
+        "replayPolicy": "replace",
+        "deployable": true,
+        "hitlagAffected": true
+      },
+      "stance": "paramita"
     },
     {
       "id": "hutao.plunge",
@@ -704,170 +889,197 @@
           ]
         }
       ],
-      "variants": {
-        "low-plunge": {
-          "durationMs": 1250,
-          "cancelAfterMs": 1017,
-          "frames": {
-            "fps": 60,
-            "anim": 75,
-            "hit": 44,
-            "canQueueAfter": 58,
-            "cancels": {
-              "normal": 58,
-              "skill": 59,
-              "burst": 59,
-              "jump": 74,
-              "swap": 61
-            }
-          },
-          "hits": [
-            {
-              "hitId": "hutao.normal.param11",
-              "offsetsMs": [
-                733
-              ]
-            }
-          ]
-        },
-        "collision": {
-          "frames": {
-            "fps": 60,
-            "anim": 76,
-            "hit": 45,
-            "lands": [
-              38,
-              45
-            ],
-            "canQueueAfter": 59,
-            "cancels": {
-              "normal": 59,
-              "skill": 60,
-              "burst": 60,
-              "swap": 64
-            }
-          },
-          "hits": [
-            {
-              "hitId": "hutao.normal.param10",
-              "offsetsMs": [
-                633
-              ]
-            },
-            {
-              "hitId": "hutao.normal.param12",
-              "offsetsMs": [
-                750
-              ]
-            }
-          ]
-        },
-        "low-plunge-collision": {
-          "durationMs": 1250,
-          "cancelAfterMs": 1017,
-          "frames": {
-            "fps": 60,
-            "anim": 75,
-            "hit": 44,
-            "lands": [
-              38,
-              44
-            ],
-            "canQueueAfter": 58,
-            "cancels": {
-              "normal": 58,
-              "skill": 59,
-              "burst": 59,
-              "jump": 74,
-              "swap": 61
-            }
-          },
-          "hits": [
-            {
-              "hitId": "hutao.normal.param10",
-              "offsetsMs": [
-                633
-              ]
-            },
-            {
-              "hitId": "hutao.normal.param11",
-              "offsetsMs": [
-                733
-              ]
-            }
-          ]
-        },
-        "paramita": {
-          "durationMs": 1283,
-          "cancelAfterMs": 1050,
-          "frames": {
-            "fps": 60,
-            "anim": 77,
-            "hit": 46,
-            "canQueueAfter": 59,
-            "cancels": {
-              "normal": 60,
-              "skill": 59,
-              "burst": 59,
-              "walk": 76,
-              "swap": 63
-            }
-          },
-          "hits": [
-            {
-              "hitId": "hutao.normal.param12",
-              "offsetsMs": [
-                767
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 767,
-              "element": "pyro",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ]
-        },
-        "paramita-low-plunge": {
-          "durationMs": 1250,
-          "cancelAfterMs": 1017,
-          "frames": {
-            "fps": 60,
-            "anim": 75,
-            "hit": 45,
-            "canQueueAfter": 58,
-            "cancels": {
-              "normal": 58,
-              "skill": 58,
-              "burst": 58,
-              "walk": 74,
-              "swap": 61
-            }
-          },
-          "hits": [
-            {
-              "hitId": "hutao.normal.param11",
-              "offsetsMs": [
-                750
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 750,
-              "element": "pyro",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
+      "slotOrder": 1
+    },
+    {
+      "id": "hutao.plunge.low-plunge",
+      "skillId": "hutao.normal",
+      "kind": "plunge",
+      "variant": "low-plunge",
+      "durationMs": 1250,
+      "cancelAfterMs": 1017,
+      "frames": {
+        "fps": 60,
+        "anim": 75,
+        "hit": 44,
+        "canQueueAfter": 58,
+        "cancels": {
+          "normal": 58,
+          "skill": 59,
+          "burst": 59,
+          "jump": 74,
+          "swap": 61
+        }
+      },
+      "hits": [
+        {
+          "hitId": "hutao.normal.param11",
+          "offsetsMs": [
+            733
           ]
         }
-      }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "hutao.plunge.collision",
+      "skillId": "hutao.normal",
+      "kind": "plunge",
+      "variant": "collision",
+      "durationMs": 1267,
+      "cancelAfterMs": 1067,
+      "frames": {
+        "fps": 60,
+        "anim": 76,
+        "hit": 45,
+        "lands": [
+          38,
+          45
+        ],
+        "canQueueAfter": 59,
+        "cancels": {
+          "normal": 59,
+          "skill": 60,
+          "burst": 60,
+          "swap": 64
+        }
+      },
+      "hits": [
+        {
+          "hitId": "hutao.normal.param10",
+          "offsetsMs": [
+            633
+          ]
+        },
+        {
+          "hitId": "hutao.normal.param12",
+          "offsetsMs": [
+            750
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "hutao.plunge.low-plunge-collision",
+      "skillId": "hutao.normal",
+      "kind": "plunge",
+      "variant": "low-plunge-collision",
+      "durationMs": 1250,
+      "cancelAfterMs": 1017,
+      "frames": {
+        "fps": 60,
+        "anim": 75,
+        "hit": 44,
+        "lands": [
+          38,
+          44
+        ],
+        "canQueueAfter": 58,
+        "cancels": {
+          "normal": 58,
+          "skill": 59,
+          "burst": 59,
+          "jump": 74,
+          "swap": 61
+        }
+      },
+      "hits": [
+        {
+          "hitId": "hutao.normal.param10",
+          "offsetsMs": [
+            633
+          ]
+        },
+        {
+          "hitId": "hutao.normal.param11",
+          "offsetsMs": [
+            733
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "hutao.plunge.paramita",
+      "skillId": "hutao.normal",
+      "kind": "plunge",
+      "variant": "paramita",
+      "durationMs": 1283,
+      "cancelAfterMs": 1050,
+      "frames": {
+        "fps": 60,
+        "anim": 77,
+        "hit": 46,
+        "canQueueAfter": 59,
+        "cancels": {
+          "normal": 60,
+          "skill": 59,
+          "burst": 59,
+          "walk": 76,
+          "swap": 63
+        }
+      },
+      "hits": [
+        {
+          "hitId": "hutao.normal.param12",
+          "offsetsMs": [
+            767
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 767,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "stance": "paramita"
+    },
+    {
+      "id": "hutao.plunge.paramita-low-plunge",
+      "skillId": "hutao.normal",
+      "kind": "plunge",
+      "variant": "paramita-low-plunge",
+      "durationMs": 1250,
+      "cancelAfterMs": 1017,
+      "frames": {
+        "fps": 60,
+        "anim": 75,
+        "hit": 45,
+        "canQueueAfter": 58,
+        "cancels": {
+          "normal": 58,
+          "skill": 58,
+          "burst": 58,
+          "walk": 74,
+          "swap": 61
+        }
+      },
+      "hits": [
+        {
+          "hitId": "hutao.normal.param11",
+          "offsetsMs": [
+            750
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 750,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "hiddenFromActionBar": true,
+      "stance": "paramita"
     },
     {
       "id": "hutao.skill",

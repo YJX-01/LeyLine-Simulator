@@ -6,6 +6,18 @@
   "character": {
     "id": "mualani"
   },
+  "stances": [
+    {
+      "id": "surfing",
+      "role": "enhanced",
+      "entersOnActionIds": [
+        "mualani.skill"
+      ],
+      "exitsOnActionIds": [
+        "mualani.skill.cancel"
+      ]
+    }
+  ],
   "actions": [
     {
       "id": "mualani.normal.1",
@@ -49,7 +61,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "mualani.normal.2",
@@ -93,7 +106,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "mualani.normal.3",
@@ -137,7 +151,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "mualani.charged",
@@ -179,47 +194,50 @@
           "icdTag": null,
           "noICD": true
         }
-      ],
-      "variants": {
-        "from-idle": {
-          "durationMs": 1883,
-          "cancelAfterMs": 1400,
-          "frames": {
-            "fps": 60,
-            "anim": 113,
-            "hit": 84,
-            "windup": 13,
-            "canQueueAfter": 84,
-            "cancels": {
-              "normal": 86,
-              "charged": 98,
-              "skill": 85,
-              "burst": 86,
-              "dash": 85,
-              "jump": 86,
-              "swap": 84
-            }
-          },
-          "hits": [
-            {
-              "hitId": "mualani.normal.param4",
-              "offsetsMs": [
-                1400
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 1400,
-              "element": "hydro",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
+      ]
+    },
+    {
+      "id": "mualani.charged.from-idle",
+      "skillId": "mualani.normal",
+      "kind": "charged",
+      "variant": "from-idle",
+      "durationMs": 1883,
+      "cancelAfterMs": 1400,
+      "frames": {
+        "fps": 60,
+        "anim": 113,
+        "hit": 84,
+        "windup": 13,
+        "canQueueAfter": 84,
+        "cancels": {
+          "normal": 86,
+          "charged": 98,
+          "skill": 85,
+          "burst": 86,
+          "dash": 85,
+          "jump": 86,
+          "swap": 84
+        }
+      },
+      "hits": [
+        {
+          "hitId": "mualani.normal.param4",
+          "offsetsMs": [
+            1400
           ]
         }
-      }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1400,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "mualani.plunge",
@@ -288,31 +306,34 @@
       "behavior": {
         "attackSpeedAffected": false
       },
-      "hits": [],
-      "variants": {
-        "cancel": {
-          "durationMs": 283,
-          "cancelAfterMs": 67,
-          "frames": {
-            "fps": 60,
-            "anim": 17,
-            "canQueueAfter": 4,
-            "cancels": {
-              "normal": 7,
-              "burst": 4,
-              "dash": 13,
-              "jump": 12,
-              "walk": 12,
-              "swap": 11
-            }
-          },
-          "behavior": {
-            "cooldownStartOffsetMs": 0,
-            "attackSpeedAffected": false
-          },
-          "hits": []
+      "hits": []
+    },
+    {
+      "id": "mualani.skill.cancel",
+      "skillId": "mualani.skill",
+      "kind": "skill",
+      "variant": "cancel",
+      "durationMs": 283,
+      "cancelAfterMs": 67,
+      "frames": {
+        "fps": 60,
+        "anim": 17,
+        "canQueueAfter": 4,
+        "cancels": {
+          "normal": 7,
+          "burst": 4,
+          "dash": 13,
+          "jump": 12,
+          "walk": 12,
+          "swap": 11
         }
-      }
+      },
+      "behavior": {
+        "attackSpeedAffected": false,
+        "cooldownStartOffsetMs": 0
+      },
+      "hits": [],
+      "layer": "L3"
     },
     {
       "id": "mualani.shark-bite",
@@ -411,142 +432,156 @@
               "noICD": true
             }
           ]
-        },
-        "bite-low": {
-          "durationMs": 3583,
-          "cancelAfterMs": 650,
-          "frames": {
-            "fps": 60,
-            "anim": 215,
-            "hit": 7,
-            "canQueueAfter": 39,
-            "cancels": {
-              "normal": 109,
-              "skill": 39,
-              "burst": 40,
-              "dash": 40,
-              "jump": 40,
-              "walk": 39
-            }
-          },
-          "behavior": {
-            "cooldownStartOffsetMs": 117,
-            "attackSpeedAffected": false
-          },
-          "hits": [
-            {
-              "hitId": "mualani.skill.param1",
-              "offsetsMs": [
-                117
-              ]
-            }
-          ],
-          "particles": [
-            {
-              "element": "hydro",
-              "countMin": 4,
-              "countMax": 5,
-              "distribution": [
-                {
-                  "count": 4,
-                  "probability": 0.5
-                },
-                {
-                  "count": 5,
-                  "probability": 0.5
-                }
-              ],
-              "spawnOffsetMs": 117,
-              "travelMs": 1667,
-              "sourceKind": "hit"
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 117,
-              "element": "hydro",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ]
-        },
-        "bite-low-multi": {
-          "durationMs": 3583,
-          "cancelAfterMs": 650,
-          "frames": {
-            "fps": 60,
-            "anim": 215,
-            "hit": 7,
-            "canQueueAfter": 39,
-            "cancels": {
-              "normal": 109,
-              "skill": 39,
-              "burst": 40,
-              "dash": 40,
-              "jump": 40,
-              "walk": 39
-            }
-          },
-          "behavior": {
-            "cooldownStartOffsetMs": 117,
-            "attackSpeedAffected": false
-          },
-          "hits": [
-            {
-              "hitId": "mualani.skill.param1",
-              "offsetsMs": [
-                117
-              ]
-            },
-            {
-              "hitId": "mualani.skill.shark-missile",
-              "offsetsMs": [
-                283
-              ]
-            }
-          ],
-          "particles": [
-            {
-              "element": "hydro",
-              "countMin": 4,
-              "countMax": 5,
-              "distribution": [
-                {
-                  "count": 4,
-                  "probability": 0.5
-                },
-                {
-                  "count": 5,
-                  "probability": 0.5
-                }
-              ],
-              "spawnOffsetMs": 117,
-              "travelMs": 1667,
-              "sourceKind": "hit"
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 117,
-              "element": "hydro",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            },
-            {
-              "offsetMs": 283,
-              "element": "hydro",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
+        }
+      },
+      "stance": "surfing",
+      "comboStep": 1
+    },
+    {
+      "id": "mualani.shark-bite.bite-low",
+      "skillId": "mualani.skill",
+      "kind": "normal",
+      "variant": "bite-low",
+      "durationMs": 3583,
+      "cancelAfterMs": 650,
+      "frames": {
+        "fps": 60,
+        "anim": 215,
+        "hit": 7,
+        "canQueueAfter": 39,
+        "cancels": {
+          "normal": 109,
+          "skill": 39,
+          "burst": 40,
+          "dash": 40,
+          "jump": 40,
+          "walk": 39
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 117,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "mualani.skill.param1",
+          "offsetsMs": [
+            117
           ]
         }
-      }
+      ],
+      "particles": [
+        {
+          "element": "hydro",
+          "countMin": 4,
+          "countMax": 5,
+          "distribution": [
+            {
+              "count": 4,
+              "probability": 0.5
+            },
+            {
+              "count": 5,
+              "probability": 0.5
+            }
+          ],
+          "spawnOffsetMs": 117,
+          "travelMs": 1667,
+          "sourceKind": "hit"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 117,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "hiddenFromActionBar": true,
+      "stance": "surfing"
+    },
+    {
+      "id": "mualani.shark-bite.bite-low-multi",
+      "skillId": "mualani.skill",
+      "kind": "normal",
+      "variant": "bite-low-multi",
+      "durationMs": 3583,
+      "cancelAfterMs": 650,
+      "frames": {
+        "fps": 60,
+        "anim": 215,
+        "hit": 7,
+        "canQueueAfter": 39,
+        "cancels": {
+          "normal": 109,
+          "skill": 39,
+          "burst": 40,
+          "dash": 40,
+          "jump": 40,
+          "walk": 39
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 117,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "mualani.skill.param1",
+          "offsetsMs": [
+            117
+          ]
+        },
+        {
+          "hitId": "mualani.skill.shark-missile",
+          "offsetsMs": [
+            283
+          ]
+        }
+      ],
+      "particles": [
+        {
+          "element": "hydro",
+          "countMin": 4,
+          "countMax": 5,
+          "distribution": [
+            {
+              "count": 4,
+              "probability": 0.5
+            },
+            {
+              "count": 5,
+              "probability": 0.5
+            }
+          ],
+          "spawnOffsetMs": 117,
+          "travelMs": 1667,
+          "sourceKind": "hit"
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 117,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        },
+        {
+          "offsetMs": 283,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "hiddenFromActionBar": true,
+      "stance": "surfing"
     },
     {
       "id": "mualani.dash.surfing",
@@ -568,7 +603,8 @@
           "swap": 1
         }
       },
-      "hits": []
+      "hits": [],
+      "stance": "surfing"
     },
     {
       "id": "mualani.jump.surfing",
@@ -590,7 +626,8 @@
           "swap": 48
         }
       },
-      "hits": []
+      "hits": [],
+      "stance": "surfing"
     },
     {
       "id": "mualani.burst",

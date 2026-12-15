@@ -46,7 +46,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "kaeya.normal.2",
@@ -87,7 +88,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "kaeya.normal.3",
@@ -128,7 +130,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "kaeya.normal.4",
@@ -169,7 +172,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "kaeya.normal.5",
@@ -209,7 +213,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 5
     },
     {
       "id": "kaeya.charged",
@@ -279,106 +284,120 @@
           ]
         }
       ],
-      "variants": {
-        "low-plunge": {
-          "durationMs": 1233,
-          "cancelAfterMs": 750,
-          "frames": {
-            "fps": 60,
-            "anim": 74,
-            "hit": 45,
-            "canQueueAfter": 45,
-            "cancels": {
-              "normal": 55,
-              "skill": 55,
-              "burst": 55,
-              "dash": 45,
-              "walk": 73,
-              "swap": 64
-            }
-          },
-          "hits": [
-            {
-              "hitId": "kaeya.normal.param10",
-              "offsetsMs": [
-                750
-              ]
-            }
-          ]
-        },
-        "high-collision": {
-          "durationMs": 1283,
-          "cancelAfterMs": 783,
-          "frames": {
-            "fps": 60,
-            "anim": 77,
-            "hit": 47,
-            "lands": [
-              39,
-              47
-            ],
-            "canQueueAfter": 47,
-            "cancels": {
-              "normal": 56,
-              "skill": 57,
-              "burst": 56,
-              "dash": 47,
-              "walk": 75,
-              "swap": 67
-            }
-          },
-          "hits": [
-            {
-              "hitId": "kaeya.normal.param9",
-              "offsetsMs": [
-                650
-              ]
-            },
-            {
-              "hitId": "kaeya.normal.param11",
-              "offsetsMs": [
-                783
-              ]
-            }
-          ]
-        },
-        "low-collision": {
-          "durationMs": 1233,
-          "cancelAfterMs": 750,
-          "frames": {
-            "fps": 60,
-            "anim": 74,
-            "hit": 45,
-            "lands": [
-              39,
-              45
-            ],
-            "canQueueAfter": 45,
-            "cancels": {
-              "normal": 55,
-              "skill": 55,
-              "burst": 55,
-              "dash": 45,
-              "walk": 73,
-              "swap": 64
-            }
-          },
-          "hits": [
-            {
-              "hitId": "kaeya.normal.param9",
-              "offsetsMs": [
-                650
-              ]
-            },
-            {
-              "hitId": "kaeya.normal.param10",
-              "offsetsMs": [
-                750
-              ]
-            }
+      "slotOrder": 1
+    },
+    {
+      "id": "kaeya.plunge.low-plunge",
+      "skillId": "kaeya.normal",
+      "kind": "plunge",
+      "variant": "low-plunge",
+      "durationMs": 1233,
+      "cancelAfterMs": 750,
+      "frames": {
+        "fps": 60,
+        "anim": 74,
+        "hit": 45,
+        "canQueueAfter": 45,
+        "cancels": {
+          "normal": 55,
+          "skill": 55,
+          "burst": 55,
+          "dash": 45,
+          "walk": 73,
+          "swap": 64
+        }
+      },
+      "hits": [
+        {
+          "hitId": "kaeya.normal.param10",
+          "offsetsMs": [
+            750
           ]
         }
-      }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "kaeya.plunge.high-collision",
+      "skillId": "kaeya.normal",
+      "kind": "plunge",
+      "variant": "high-collision",
+      "durationMs": 1283,
+      "cancelAfterMs": 783,
+      "frames": {
+        "fps": 60,
+        "anim": 77,
+        "hit": 47,
+        "lands": [
+          39,
+          47
+        ],
+        "canQueueAfter": 47,
+        "cancels": {
+          "normal": 56,
+          "skill": 57,
+          "burst": 56,
+          "dash": 47,
+          "walk": 75,
+          "swap": 67
+        }
+      },
+      "hits": [
+        {
+          "hitId": "kaeya.normal.param9",
+          "offsetsMs": [
+            650
+          ]
+        },
+        {
+          "hitId": "kaeya.normal.param11",
+          "offsetsMs": [
+            783
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "kaeya.plunge.low-collision",
+      "skillId": "kaeya.normal",
+      "kind": "plunge",
+      "variant": "low-collision",
+      "durationMs": 1233,
+      "cancelAfterMs": 750,
+      "frames": {
+        "fps": 60,
+        "anim": 74,
+        "hit": 45,
+        "lands": [
+          39,
+          45
+        ],
+        "canQueueAfter": 45,
+        "cancels": {
+          "normal": 55,
+          "skill": 55,
+          "burst": 55,
+          "dash": 45,
+          "walk": 73,
+          "swap": 64
+        }
+      },
+      "hits": [
+        {
+          "hitId": "kaeya.normal.param9",
+          "offsetsMs": [
+            650
+          ]
+        },
+        {
+          "hitId": "kaeya.normal.param10",
+          "offsetsMs": [
+            750
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "kaeya.skill",
@@ -648,7 +667,8 @@
             }
           ]
         }
-      }
+      },
+      "hiddenFromActionBar": true
     }
   ],
   "calculation": {

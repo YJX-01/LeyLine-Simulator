@@ -6,6 +6,16 @@
   "character": {
     "id": "mavuika"
   },
+  "stances": [
+    {
+      "id": "flamestrider",
+      "role": "enhanced",
+      "entersOnActionIds": [
+        "mavuika.skill.hold",
+        "mavuika.burst"
+      ]
+    }
+  ],
   "actions": [
     {
       "id": "mavuika.normal.1",
@@ -46,7 +56,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "mavuika.normal.2",
@@ -92,7 +103,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "mavuika.normal.3",
@@ -140,7 +152,8 @@
             "canBeDefenseHalted": false
           }
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "mavuika.normal.4",
@@ -181,7 +194,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "mavuika.charged",
@@ -251,106 +265,120 @@
           ]
         }
       ],
-      "variants": {
-        "low-plunge": {
-          "durationMs": 1333,
-          "cancelAfterMs": 1033,
-          "frames": {
-            "fps": 60,
-            "anim": 80,
-            "hit": 37,
-            "cancels": {
-              "normal": 51,
-              "charged": 52,
-              "skill": 37,
-              "burst": 51,
-              "dash": 37,
-              "walk": 79,
-              "swap": 62
-            }
-          },
-          "hits": [
-            {
-              "hitId": "mavuika.normal.param8",
-              "offsetsMs": [
-                617
-              ]
-            }
-          ]
-        },
-        "high-collision": {
-          "durationMs": 1383,
-          "cancelAfterMs": 1083,
-          "frames": {
-            "fps": 60,
-            "anim": 83,
-            "hit": 41,
-            "lands": [
-              31,
-              41
-            ],
-            "cancels": {
-              "normal": 54,
-              "charged": 55,
-              "skill": 40,
-              "burst": 53,
-              "dash": 41,
-              "walk": 82,
-              "swap": 65
-            }
-          },
-          "hits": [
-            {
-              "hitId": "mavuika.normal.param7",
-              "offsetsMs": [
-                517
-              ]
-            },
-            {
-              "hitId": "mavuika.normal.param9",
-              "offsetsMs": [
-                683
-              ]
-            }
-          ]
-        },
-        "low-collision": {
-          "durationMs": 1333,
-          "cancelAfterMs": 1033,
-          "frames": {
-            "fps": 60,
-            "anim": 80,
-            "hit": 37,
-            "lands": [
-              31,
-              37
-            ],
-            "cancels": {
-              "normal": 51,
-              "charged": 52,
-              "skill": 37,
-              "burst": 51,
-              "dash": 37,
-              "walk": 79,
-              "swap": 62
-            }
-          },
-          "hits": [
-            {
-              "hitId": "mavuika.normal.param7",
-              "offsetsMs": [
-                517
-              ]
-            },
-            {
-              "hitId": "mavuika.normal.param8",
-              "offsetsMs": [
-                617
-              ]
-            }
+      "slotOrder": 1
+    },
+    {
+      "id": "mavuika.plunge.low-plunge",
+      "skillId": "mavuika.normal",
+      "kind": "plunge",
+      "variant": "low-plunge",
+      "durationMs": 1333,
+      "cancelAfterMs": 1033,
+      "frames": {
+        "fps": 60,
+        "anim": 80,
+        "hit": 37,
+        "cancels": {
+          "normal": 51,
+          "charged": 52,
+          "skill": 37,
+          "burst": 51,
+          "dash": 37,
+          "walk": 79,
+          "swap": 62
+        }
+      },
+      "hits": [
+        {
+          "hitId": "mavuika.normal.param8",
+          "offsetsMs": [
+            617
           ]
         }
-      }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "mavuika.plunge.high-collision",
+      "skillId": "mavuika.normal",
+      "kind": "plunge",
+      "variant": "high-collision",
+      "durationMs": 1383,
+      "cancelAfterMs": 1083,
+      "frames": {
+        "fps": 60,
+        "anim": 83,
+        "hit": 41,
+        "lands": [
+          31,
+          41
+        ],
+        "cancels": {
+          "normal": 54,
+          "charged": 55,
+          "skill": 40,
+          "burst": 53,
+          "dash": 41,
+          "walk": 82,
+          "swap": 65
+        }
+      },
+      "hits": [
+        {
+          "hitId": "mavuika.normal.param7",
+          "offsetsMs": [
+            517
+          ]
+        },
+        {
+          "hitId": "mavuika.normal.param9",
+          "offsetsMs": [
+            683
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "mavuika.plunge.low-collision",
+      "skillId": "mavuika.normal",
+      "kind": "plunge",
+      "variant": "low-collision",
+      "durationMs": 1333,
+      "cancelAfterMs": 1033,
+      "frames": {
+        "fps": 60,
+        "anim": 80,
+        "hit": 37,
+        "lands": [
+          31,
+          37
+        ],
+        "cancels": {
+          "normal": 51,
+          "charged": 52,
+          "skill": 37,
+          "burst": 51,
+          "dash": 37,
+          "walk": 79,
+          "swap": 62
+        }
+      },
+      "hits": [
+        {
+          "hitId": "mavuika.normal.param7",
+          "offsetsMs": [
+            517
+          ]
+        },
+        {
+          "hitId": "mavuika.normal.param8",
+          "offsetsMs": [
+            617
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "mavuika.skill",
@@ -687,13 +715,27 @@
       "skillId": "mavuika.normal",
       "kind": "dash",
       "variant": "flamestrider-dash",
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 400,
+      "cancelAfterMs": 100,
+      "frames": {
+        "fps": 60,
+        "anim": 24,
+        "hit": 6,
+        "canQueueAfter": 6,
+        "cancels": {
+          "normal": 18,
+          "charged": 20,
+          "skill": 20,
+          "burst": 20,
+          "jump": 6,
+          "swap": 6
+        }
+      },
       "hits": [
         {
           "hitId": "mavuika.skill.param9",
           "offsetsMs": [
-            null
+            100
           ]
         }
       ],
@@ -865,15 +907,5 @@
     "stateMachine": {
       "id": "mavuika.actions.state"
     }
-  },
-  "stances": [
-    {
-      "id": "flamestrider",
-      "role": "enhanced",
-      "entersOnActionIds": [
-        "mavuika.skill.hold",
-        "mavuika.burst"
-      ]
-    }
-  ]
+  }
 }

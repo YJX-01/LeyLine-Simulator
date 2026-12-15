@@ -47,7 +47,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "nahida.normal.2",
@@ -89,7 +90,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "nahida.normal.3",
@@ -131,7 +133,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "nahida.normal.4",
@@ -173,7 +176,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "nahida.normal.1.c6",
@@ -235,7 +239,8 @@
           "icdGroup": "default",
           "icdTag": "nahida-c6"
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "nahida.normal.2.c6",
@@ -297,7 +302,8 @@
           "icdGroup": "default",
           "icdTag": "nahida-c6"
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "nahida.normal.3.c6",
@@ -359,7 +365,8 @@
           "icdGroup": "default",
           "icdTag": "nahida-c6"
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "nahida.normal.4.c6",
@@ -421,7 +428,8 @@
           "icdGroup": "default",
           "icdTag": "nahida-c6"
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "nahida.charged",
@@ -463,47 +471,50 @@
           "icdTag": null,
           "noICD": true
         }
-      ],
-      "variants": {
-        "from-normal": {
-          "durationMs": 983,
-          "cancelAfterMs": 183,
-          "frames": {
-            "fps": 60,
-            "anim": 59,
-            "hit": 55,
-            "windup": 10,
-            "canQueueAfter": 11,
-            "cancels": {
-              "normal": 55,
-              "charged": 55,
-              "skill": 55,
-              "burst": 54,
-              "dash": 11,
-              "jump": 11,
-              "swap": 11
-            }
-          },
-          "hits": [
-            {
-              "hitId": "nahida.normal.param5",
-              "offsetsMs": [
-                917
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 917,
-              "element": "dendro",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
+      ]
+    },
+    {
+      "id": "nahida.charged.from-normal",
+      "skillId": "nahida.normal",
+      "kind": "charged",
+      "variant": "from-normal",
+      "durationMs": 983,
+      "cancelAfterMs": 183,
+      "frames": {
+        "fps": 60,
+        "anim": 59,
+        "hit": 55,
+        "windup": 10,
+        "canQueueAfter": 11,
+        "cancels": {
+          "normal": 55,
+          "charged": 55,
+          "skill": 55,
+          "burst": 54,
+          "dash": 11,
+          "jump": 11,
+          "swap": 11
+        }
+      },
+      "hits": [
+        {
+          "hitId": "nahida.normal.param5",
+          "offsetsMs": [
+            917
           ]
         }
-      }
+      ],
+      "applications": [
+        {
+          "offsetMs": 917,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "nahida.charged.c6",
@@ -565,7 +576,8 @@
           "icdGroup": "default",
           "icdTag": "nahida-c6"
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "nahida.plunge",
@@ -678,7 +690,8 @@
             "constellation": 2
           }
         }
-      ]
+      ],
+      "slotOrder": 1
     },
     {
       "id": "nahida.skill.hold",
@@ -747,7 +760,8 @@
             "constellation": 2
           }
         }
-      ]
+      ],
+      "slotOrder": 2
     },
     {
       "id": "nahida.skill.tri-karma",
@@ -793,7 +807,8 @@
           "icdGroup": "nahida-skill",
           "icdTag": "nahida-skill"
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "nahida.burst",

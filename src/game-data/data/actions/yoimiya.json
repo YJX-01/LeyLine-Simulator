@@ -84,7 +84,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 1
     },
     {
       "id": "yoimiya.normal.2",
@@ -150,7 +151,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 2
     },
     {
       "id": "yoimiya.normal.3",
@@ -216,7 +218,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 3
     },
     {
       "id": "yoimiya.normal.4",
@@ -295,7 +298,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 4
     },
     {
       "id": "yoimiya.normal.5",
@@ -361,7 +365,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 5
     },
     {
       "id": "yoimiya.normal.1.c6",
@@ -442,7 +447,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "yoimiya.normal.2.c6",
@@ -511,7 +517,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "yoimiya.normal.3.c6",
@@ -580,7 +587,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "yoimiya.normal.4.c6",
@@ -661,7 +669,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "yoimiya.normal.5.c6",
@@ -730,7 +739,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "yoimiya.aim",
@@ -786,142 +796,155 @@
           "icdTag": "extra-attack"
         }
       ],
-      "variants": {
-        "unaimed": {
-          "durationMs": 433,
-          "cancelAfterMs": 250,
-          "frames": {
-            "fps": 60,
-            "anim": 26,
-            "hit": 15,
-            "canQueueAfter": 15,
-            "cancels": {
-              "dash": 15,
-              "jump": 15
-            }
-          },
-          "hits": [
-            {
-              "hitId": "yoimiya.normal.param6",
-              "offsetsMs": [
-                250
-              ],
-              "hitlag": {
-                "haltFrames": 7.2,
-                "factor": 0.01,
-                "canBeDefenseHalted": false,
-                "deployable": true
-              }
-            }
+      "slotOrder": 1
+    },
+    {
+      "id": "yoimiya.aim.unaimed",
+      "skillId": "yoimiya.normal",
+      "kind": "aim",
+      "variant": "unaimed",
+      "durationMs": 433,
+      "cancelAfterMs": 250,
+      "frames": {
+        "fps": 60,
+        "anim": 26,
+        "hit": 15,
+        "canQueueAfter": 15,
+        "cancels": {
+          "dash": 15,
+          "jump": 15
+        }
+      },
+      "hits": [
+        {
+          "hitId": "yoimiya.normal.param6",
+          "offsetsMs": [
+            250
           ],
-          "applications": []
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
+        }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "yoimiya.aim.aim-lv1",
+      "skillId": "yoimiya.normal",
+      "kind": "aim",
+      "variant": "aim-lv1",
+      "durationMs": 1617,
+      "cancelAfterMs": 1433,
+      "frames": {
+        "fps": 60,
+        "anim": 97,
+        "hit": 86,
+        "canQueueAfter": 86,
+        "cancels": {
+          "dash": 86,
+          "jump": 86
+        }
+      },
+      "hits": [
+        {
+          "hitId": "yoimiya.normal.param7",
+          "offsetsMs": [
+            1433
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1433,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "slotOrder": 3
+    },
+    {
+      "id": "yoimiya.aim.aim-3-arrows",
+      "skillId": "yoimiya.normal",
+      "kind": "aim",
+      "variant": "aim-3-arrows",
+      "durationMs": 2500,
+      "cancelAfterMs": 2317,
+      "frames": {
+        "fps": 60,
+        "anim": 150,
+        "hit": 139,
+        "canQueueAfter": 139,
+        "cancels": {
+          "dash": 139,
+          "jump": 139
+        }
+      },
+      "hits": [
+        {
+          "hitId": "yoimiya.normal.param7",
+          "offsetsMs": [
+            2317
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
         },
-        "aim-lv1": {
-          "durationMs": 1617,
-          "cancelAfterMs": 1433,
-          "frames": {
-            "fps": 60,
-            "anim": 97,
-            "hit": 86,
-            "canQueueAfter": 86,
-            "cancels": {
-              "dash": 86,
-              "jump": 86
-            }
-          },
-          "hits": [
-            {
-              "hitId": "yoimiya.normal.param7",
-              "offsetsMs": [
-                1433
-              ],
-              "hitlag": {
-                "haltFrames": 7.2,
-                "factor": 0.01,
-                "canBeDefenseHalted": false,
-                "deployable": true
-              }
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 1433,
-              "element": "pyro",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ]
-        },
-        "aim-3-arrows": {
-          "durationMs": 2500,
-          "cancelAfterMs": 2317,
-          "frames": {
-            "fps": 60,
-            "anim": 150,
-            "hit": 139,
-            "canQueueAfter": 139,
-            "cancels": {
-              "dash": 139,
-              "jump": 139
-            }
-          },
-          "hits": [
-            {
-              "hitId": "yoimiya.normal.param7",
-              "offsetsMs": [
-                2317
-              ],
-              "hitlag": {
-                "haltFrames": 7.2,
-                "factor": 0.01,
-                "canBeDefenseHalted": false,
-                "deployable": true
-              }
-            },
-            {
-              "hitId": "yoimiya.normal.param8",
-              "offsetsMs": [
-                2817,
-                2817,
-                2817
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 2317,
-              "element": "pyro",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            },
-            {
-              "offsetMs": 2817,
-              "element": "pyro",
-              "units": 1,
-              "icdGroup": "default",
-              "icdTag": "extra-attack"
-            },
-            {
-              "offsetMs": 2817,
-              "element": "pyro",
-              "units": 1,
-              "icdGroup": "default",
-              "icdTag": "extra-attack"
-            },
-            {
-              "offsetMs": 2817,
-              "element": "pyro",
-              "units": 1,
-              "icdGroup": "default",
-              "icdTag": "extra-attack"
-            }
+        {
+          "hitId": "yoimiya.normal.param8",
+          "offsetsMs": [
+            2817,
+            2817,
+            2817
           ]
         }
-      }
+      ],
+      "applications": [
+        {
+          "offsetMs": 2317,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        },
+        {
+          "offsetMs": 2817,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "extra-attack"
+        },
+        {
+          "offsetMs": 2817,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "extra-attack"
+        },
+        {
+          "offsetMs": 2817,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": "default",
+          "icdTag": "extra-attack"
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "yoimiya.plunge",

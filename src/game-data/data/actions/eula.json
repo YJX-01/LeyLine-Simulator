@@ -48,7 +48,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "eula.normal.2",
@@ -91,7 +92,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "eula.normal.3",
@@ -134,7 +136,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "eula.normal.4",
@@ -177,7 +180,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "eula.normal.5",
@@ -220,7 +224,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 5
     },
     {
       "id": "eula.charged",
@@ -232,20 +237,18 @@
       "behavior": {
         "attackSpeedAffected": true
       },
-      "hits": [
-        {
-          "hitId": "eula.normal.param6",
-          "offsetsMs": [
-            null
-          ]
-        },
-        {
-          "hitId": "eula.normal.param7",
-          "offsetsMs": [
-            null
-          ]
-        }
-      ]
+      "hits": [],
+      "channel": {
+        "defaultDurationMs": 1000,
+        "minDurationMs": 383,
+        "maxDurationMs": 5000,
+        "windupMs": 933,
+        "recoveryMs": 650,
+        "tickIntervalMs": 383,
+        "firstTickOffsetMs": 383,
+        "tickHitId": "eula.normal.param6",
+        "finishHitId": "eula.normal.param7"
+      }
     },
     {
       "id": "eula.plunge",
@@ -276,104 +279,120 @@
           ]
         }
       ],
-      "variants": {
-        "low-plunge": {
-          "durationMs": 1333,
-          "cancelAfterMs": 1033,
-          "frames": {
-            "fps": 60,
-            "anim": 80,
-            "hit": 37,
-            "canQueueAfter": 37,
-            "cancels": {
-              "normal": 50,
-              "skill": 51,
-              "burst": 50,
-              "dash": 37,
-              "walk": 79,
-              "swap": 62
-            }
-          },
-          "hits": [
-            {
-              "hitId": "eula.normal.param11",
-              "offsetsMs": [
-                617
-              ]
-            }
-          ]
-        },
-        "collision": {
-          "frames": {
-            "fps": 60,
-            "anim": 84,
-            "hit": 41,
-            "lands": [
-              31,
-              41
-            ],
-            "canQueueAfter": 41,
-            "cancels": {
-              "normal": 53,
-              "skill": 54,
-              "burst": 52,
-              "dash": 41,
-              "walk": 82,
-              "swap": 64
-            }
-          },
-          "hits": [
-            {
-              "hitId": "eula.normal.param10",
-              "offsetsMs": [
-                517
-              ]
-            },
-            {
-              "hitId": "eula.normal.param12",
-              "offsetsMs": [
-                683
-              ]
-            }
-          ]
-        },
-        "low-plunge-collision": {
-          "durationMs": 1333,
-          "cancelAfterMs": 1033,
-          "frames": {
-            "fps": 60,
-            "anim": 80,
-            "hit": 37,
-            "lands": [
-              31,
-              37
-            ],
-            "canQueueAfter": 37,
-            "cancels": {
-              "normal": 50,
-              "skill": 51,
-              "burst": 50,
-              "dash": 37,
-              "walk": 79,
-              "swap": 62
-            }
-          },
-          "hits": [
-            {
-              "hitId": "eula.normal.param10",
-              "offsetsMs": [
-                517
-              ]
-            },
-            {
-              "hitId": "eula.normal.param11",
-              "offsetsMs": [
-                617
-              ]
-            }
+      "slotOrder": 1
+    },
+    {
+      "id": "eula.plunge.low-plunge",
+      "skillId": "eula.normal",
+      "kind": "plunge",
+      "variant": "low-plunge",
+      "durationMs": 1333,
+      "cancelAfterMs": 1033,
+      "frames": {
+        "fps": 60,
+        "anim": 80,
+        "hit": 37,
+        "canQueueAfter": 37,
+        "cancels": {
+          "normal": 50,
+          "skill": 51,
+          "burst": 50,
+          "dash": 37,
+          "walk": 79,
+          "swap": 62
+        }
+      },
+      "hits": [
+        {
+          "hitId": "eula.normal.param11",
+          "offsetsMs": [
+            617
           ]
         }
-      }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "eula.plunge.collision",
+      "skillId": "eula.normal",
+      "kind": "plunge",
+      "variant": "collision",
+      "durationMs": 1400,
+      "cancelAfterMs": 1067,
+      "frames": {
+        "fps": 60,
+        "anim": 84,
+        "hit": 41,
+        "lands": [
+          31,
+          41
+        ],
+        "canQueueAfter": 41,
+        "cancels": {
+          "normal": 53,
+          "skill": 54,
+          "burst": 52,
+          "dash": 41,
+          "walk": 82,
+          "swap": 64
+        }
+      },
+      "hits": [
+        {
+          "hitId": "eula.normal.param10",
+          "offsetsMs": [
+            517
+          ]
+        },
+        {
+          "hitId": "eula.normal.param12",
+          "offsetsMs": [
+            683
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "eula.plunge.low-plunge-collision",
+      "skillId": "eula.normal",
+      "kind": "plunge",
+      "variant": "low-plunge-collision",
+      "durationMs": 1333,
+      "cancelAfterMs": 1033,
+      "frames": {
+        "fps": 60,
+        "anim": 80,
+        "hit": 37,
+        "lands": [
+          31,
+          37
+        ],
+        "canQueueAfter": 37,
+        "cancels": {
+          "normal": 50,
+          "skill": 51,
+          "burst": 50,
+          "dash": 37,
+          "walk": 79,
+          "swap": 62
+        }
+      },
+      "hits": [
+        {
+          "hitId": "eula.normal.param10",
+          "offsetsMs": [
+            517
+          ]
+        },
+        {
+          "hitId": "eula.normal.param11",
+          "offsetsMs": [
+            617
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "eula.skill",
@@ -442,7 +461,8 @@
           "icdTag": null,
           "noICD": true
         }
-      ]
+      ],
+      "slotOrder": 1
     },
     {
       "id": "eula.skill.hold",
@@ -653,7 +673,8 @@
             }
           ]
         }
-      }
+      },
+      "slotOrder": 2
     },
     {
       "id": "eula.burst",

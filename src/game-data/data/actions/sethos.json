@@ -6,6 +6,16 @@
   "character": {
     "id": "sethos"
   },
+  "stances": [
+    {
+      "id": "twilight",
+      "role": "enhanced",
+      "entersOnActionIds": [
+        "sethos.burst"
+      ],
+      "exitsOnActionIds": []
+    }
+  ],
   "actions": [
     {
       "id": "sethos.normal.1",
@@ -39,7 +49,8 @@
             167
           ]
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "sethos.normal.2",
@@ -83,7 +94,8 @@
             250
           ]
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "sethos.normal.3",
@@ -117,7 +129,8 @@
             650
           ]
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "sethos.dusk-bolt.1",
@@ -160,7 +173,9 @@
           "icdGroup": "default",
           "icdTag": "elemental-burst"
         }
-      ]
+      ],
+      "stance": "twilight",
+      "comboStep": 1
     },
     {
       "id": "sethos.dusk-bolt.2",
@@ -220,7 +235,9 @@
           "icdGroup": "default",
           "icdTag": "elemental-burst"
         }
-      ]
+      ],
+      "stance": "twilight",
+      "comboStep": 2
     },
     {
       "id": "sethos.dusk-bolt.3",
@@ -263,7 +280,9 @@
           "icdGroup": "default",
           "icdTag": "elemental-burst"
         }
-      ]
+      ],
+      "stance": "twilight",
+      "comboStep": 3
     },
     {
       "id": "sethos.aim",
@@ -306,130 +325,143 @@
           "noICD": true
         }
       ],
-      "variants": {
-        "unaimed": {
-          "durationMs": 433,
-          "cancelAfterMs": 267,
-          "frames": {
-            "fps": 60,
-            "anim": 26,
-            "hit": 16,
-            "canQueueAfter": 16,
-            "cancels": {
-              "dash": 16,
-              "jump": 16
-            }
-          },
-          "hits": [
-            {
-              "hitId": "sethos.normal.param5",
-              "offsetsMs": [
-                267
-              ],
-              "hitlag": {
-                "haltFrames": 7.2,
-                "factor": 0.01,
-                "canBeDefenseHalted": false,
-                "deployable": true
-              }
-            }
-          ],
-          "applications": []
-        },
-        "aim-lv1": {
-          "durationMs": 1383,
-          "cancelAfterMs": 1233,
-          "frames": {
-            "fps": 60,
-            "anim": 83,
-            "hit": 74,
-            "canQueueAfter": 74,
-            "cancels": {
-              "dash": 74,
-              "jump": 74
-            }
-          },
-          "hits": [
-            {
-              "hitId": "sethos.normal.param6",
-              "offsetsMs": [
-                1233
-              ],
-              "hitlag": {
-                "haltFrames": 7.2,
-                "factor": 0.01,
-                "canBeDefenseHalted": false,
-                "deployable": true
-              }
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 1233,
-              "element": "electro",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ]
-        },
-        "fast-charge": {
-          "durationMs": 617,
-          "cancelAfterMs": 433,
-          "frames": {
-            "fps": 60,
-            "anim": 37,
-            "hit": 26,
-            "canQueueAfter": 26,
-            "cancels": {
-              "dash": 26,
-              "jump": 26
-            }
-          },
-          "behavior": {
-            "energyDrainOffsetMs": 433
-          },
-          "hits": [
-            {
-              "hitId": "sethos.normal.param7",
-              "offsetsMs": [
-                433
-              ],
-              "hitlag": {
-                "haltFrames": 0,
-                "factor": 0.01,
-                "canBeDefenseHalted": false,
-                "deployable": true
-              }
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 433,
-              "element": "electro",
-              "units": 2,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ],
-          "spawnsBuffs": [
-            {
-              "buff": {
-                "id": "sethos.c2-arcane-electro"
-              },
-              "offsetMs": 433,
-              "durationMs": 10000,
-              "hitlagAffected": true,
-              "activation": {
-                "ascension": 1,
-                "constellation": 2
-              }
-            }
-          ]
+      "slotOrder": 1
+    },
+    {
+      "id": "sethos.aim.unaimed",
+      "skillId": "sethos.normal",
+      "kind": "aim",
+      "variant": "unaimed",
+      "durationMs": 433,
+      "cancelAfterMs": 267,
+      "frames": {
+        "fps": 60,
+        "anim": 26,
+        "hit": 16,
+        "canQueueAfter": 16,
+        "cancels": {
+          "dash": 16,
+          "jump": 16
         }
-      }
+      },
+      "hits": [
+        {
+          "hitId": "sethos.normal.param5",
+          "offsetsMs": [
+            267
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
+        }
+      ],
+      "slotOrder": 3
+    },
+    {
+      "id": "sethos.aim.aim-lv1",
+      "skillId": "sethos.normal",
+      "kind": "aim",
+      "variant": "aim-lv1",
+      "durationMs": 1383,
+      "cancelAfterMs": 1233,
+      "frames": {
+        "fps": 60,
+        "anim": 83,
+        "hit": 74,
+        "canQueueAfter": 74,
+        "cancels": {
+          "dash": 74,
+          "jump": 74
+        }
+      },
+      "hits": [
+        {
+          "hitId": "sethos.normal.param6",
+          "offsetsMs": [
+            1233
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1233,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "sethos.aim.fast-charge",
+      "skillId": "sethos.normal",
+      "kind": "aim",
+      "variant": "fast-charge",
+      "durationMs": 617,
+      "cancelAfterMs": 433,
+      "frames": {
+        "fps": 60,
+        "anim": 37,
+        "hit": 26,
+        "canQueueAfter": 26,
+        "cancels": {
+          "dash": 26,
+          "jump": 26
+        }
+      },
+      "behavior": {
+        "energyDrainOffsetMs": 433
+      },
+      "hits": [
+        {
+          "hitId": "sethos.normal.param7",
+          "offsetsMs": [
+            433
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.01,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 433,
+          "element": "electro",
+          "units": 2,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "sethos.c2-arcane-electro"
+          },
+          "offsetMs": 433,
+          "durationMs": 10000,
+          "hitlagAffected": true,
+          "activation": {
+            "ascension": 1,
+            "constellation": 2
+          }
+        }
+      ],
+      "slotOrder": 2
     },
     {
       "id": "sethos.plunge",

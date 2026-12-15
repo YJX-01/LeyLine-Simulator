@@ -45,7 +45,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "yanfei.normal.2",
@@ -85,7 +86,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "yanfei.normal.3",
@@ -125,7 +127,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "yanfei.charged",
@@ -292,7 +295,8 @@
             "ascension": 1
           }
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "yanfei.a4.blazing-eye",
@@ -339,7 +343,8 @@
           "icdTag": null,
           "noICD": true
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "yanfei.plunge",
@@ -380,134 +385,150 @@
           "noICD": true
         }
       ],
-      "variants": {
-        "low-plunge": {
-          "durationMs": 1083,
-          "cancelAfterMs": 750,
-          "frames": {
-            "fps": 60,
-            "anim": 65,
-            "hit": 45,
-            "canQueueAfter": 45,
-            "cancels": {
-              "normal": 57,
-              "charged": 46,
-              "skill": 57,
-              "burst": 57,
-              "dash": 45,
-              "swap": 48
-            }
-          },
-          "hits": [
-            {
-              "hitId": "yanfei.normal.param17",
-              "offsetsMs": [
-                750
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 750,
-              "element": "pyro",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ]
-        },
-        "collision": {
-          "frames": {
-            "fps": 60,
-            "anim": 67,
-            "hit": 47,
-            "lands": [
-              39,
-              47
-            ],
-            "canQueueAfter": 47,
-            "cancels": {
-              "normal": 58,
-              "charged": 49,
-              "skill": 59,
-              "burst": 59,
-              "dash": 47,
-              "swap": 50
-            }
-          },
-          "hits": [
-            {
-              "hitId": "yanfei.normal.param16",
-              "offsetsMs": [
-                650
-              ]
-            },
-            {
-              "hitId": "yanfei.normal.param18",
-              "offsetsMs": [
-                783
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 783,
-              "element": "pyro",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ]
-        },
-        "low-plunge-collision": {
-          "durationMs": 1083,
-          "cancelAfterMs": 750,
-          "frames": {
-            "fps": 60,
-            "anim": 65,
-            "hit": 45,
-            "lands": [
-              39,
-              45
-            ],
-            "canQueueAfter": 45,
-            "cancels": {
-              "normal": 57,
-              "charged": 46,
-              "skill": 57,
-              "burst": 57,
-              "dash": 45,
-              "swap": 48
-            }
-          },
-          "hits": [
-            {
-              "hitId": "yanfei.normal.param16",
-              "offsetsMs": [
-                650
-              ]
-            },
-            {
-              "hitId": "yanfei.normal.param17",
-              "offsetsMs": [
-                750
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 750,
-              "element": "pyro",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
+      "slotOrder": 1
+    },
+    {
+      "id": "yanfei.plunge.low-plunge",
+      "skillId": "yanfei.normal",
+      "kind": "plunge",
+      "variant": "low-plunge",
+      "durationMs": 1083,
+      "cancelAfterMs": 750,
+      "frames": {
+        "fps": 60,
+        "anim": 65,
+        "hit": 45,
+        "canQueueAfter": 45,
+        "cancels": {
+          "normal": 57,
+          "charged": 46,
+          "skill": 57,
+          "burst": 57,
+          "dash": 45,
+          "swap": 48
+        }
+      },
+      "hits": [
+        {
+          "hitId": "yanfei.normal.param17",
+          "offsetsMs": [
+            750
           ]
         }
-      }
+      ],
+      "applications": [
+        {
+          "offsetMs": 750,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "yanfei.plunge.collision",
+      "skillId": "yanfei.normal",
+      "kind": "plunge",
+      "variant": "collision",
+      "durationMs": 1117,
+      "cancelAfterMs": 783,
+      "frames": {
+        "fps": 60,
+        "anim": 67,
+        "hit": 47,
+        "lands": [
+          39,
+          47
+        ],
+        "canQueueAfter": 47,
+        "cancels": {
+          "normal": 58,
+          "charged": 49,
+          "skill": 59,
+          "burst": 59,
+          "dash": 47,
+          "swap": 50
+        }
+      },
+      "hits": [
+        {
+          "hitId": "yanfei.normal.param16",
+          "offsetsMs": [
+            650
+          ]
+        },
+        {
+          "hitId": "yanfei.normal.param18",
+          "offsetsMs": [
+            783
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 783,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "yanfei.plunge.low-plunge-collision",
+      "skillId": "yanfei.normal",
+      "kind": "plunge",
+      "variant": "low-plunge-collision",
+      "durationMs": 1083,
+      "cancelAfterMs": 750,
+      "frames": {
+        "fps": 60,
+        "anim": 65,
+        "hit": 45,
+        "lands": [
+          39,
+          45
+        ],
+        "canQueueAfter": 45,
+        "cancels": {
+          "normal": 57,
+          "charged": 46,
+          "skill": 57,
+          "burst": 57,
+          "dash": 45,
+          "swap": 48
+        }
+      },
+      "hits": [
+        {
+          "hitId": "yanfei.normal.param16",
+          "offsetsMs": [
+            650
+          ]
+        },
+        {
+          "hitId": "yanfei.normal.param17",
+          "offsetsMs": [
+            750
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 750,
+          "element": "pyro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "yanfei.skill",

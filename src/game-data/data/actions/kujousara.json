@@ -39,7 +39,8 @@
           ]
         }
       ],
-      "applications": []
+      "applications": [],
+      "comboStep": 1
     },
     {
       "id": "kujousara.normal.2",
@@ -73,7 +74,8 @@
           ]
         }
       ],
-      "applications": []
+      "applications": [],
+      "comboStep": 2
     },
     {
       "id": "kujousara.normal.3",
@@ -107,7 +109,8 @@
           ]
         }
       ],
-      "applications": []
+      "applications": [],
+      "comboStep": 3
     },
     {
       "id": "kujousara.normal.4",
@@ -141,7 +144,8 @@
           ]
         }
       ],
-      "applications": []
+      "applications": [],
+      "comboStep": 4
     },
     {
       "id": "kujousara.normal.5",
@@ -175,7 +179,8 @@
           ]
         }
       ],
-      "applications": []
+      "applications": [],
+      "comboStep": 5
     },
     {
       "id": "kujousara.aim",
@@ -218,37 +223,40 @@
           "noICD": true
         }
       ],
-      "variants": {
-        "unaimed": {
-          "durationMs": 417,
-          "cancelAfterMs": 250,
-          "frames": {
-            "fps": 60,
-            "anim": 25,
-            "hit": 15,
-            "canQueueAfter": 15,
-            "cancels": {
-              "dash": 15,
-              "jump": 15
-            }
-          },
-          "hits": [
-            {
-              "hitId": "kujousara.normal.param6",
-              "offsetsMs": [
-                250
-              ],
-              "hitlag": {
-                "haltFrames": 7.2,
-                "factor": null,
-                "canBeDefenseHalted": false,
-                "deployable": true
-              }
-            }
-          ],
-          "applications": []
+      "slotOrder": 1
+    },
+    {
+      "id": "kujousara.aim.unaimed",
+      "skillId": "kujousara.normal",
+      "kind": "aim",
+      "variant": "unaimed",
+      "durationMs": 417,
+      "cancelAfterMs": 250,
+      "frames": {
+        "fps": 60,
+        "anim": 25,
+        "hit": 15,
+        "canQueueAfter": 15,
+        "cancels": {
+          "dash": 15,
+          "jump": 15
         }
-      }
+      },
+      "hits": [
+        {
+          "hitId": "kujousara.normal.param6",
+          "offsetsMs": [
+            250
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": null,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
+        }
+      ],
+      "slotOrder": 2
     },
     {
       "id": "kujousara.aim.crowfeather",
@@ -348,7 +356,8 @@
             "constellation": 6
           }
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "kujousara.plunge",
@@ -519,7 +528,8 @@
             "constellation": 6
           }
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "kujousara.burst",
@@ -792,7 +802,8 @@
             "constellation": 6
           }
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     }
   ],
   "calculation": {

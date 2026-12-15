@@ -46,7 +46,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "shenhe.normal.2",
@@ -87,7 +88,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "shenhe.normal.3",
@@ -128,7 +130,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "shenhe.normal.4",
@@ -179,7 +182,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "shenhe.normal.5",
@@ -219,7 +223,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 5
     },
     {
       "id": "shenhe.charged",
@@ -382,7 +387,8 @@
             "ascension": 4
           }
         }
-      ]
+      ],
+      "slotOrder": 1
     },
     {
       "id": "shenhe.skill.hold",
@@ -460,7 +466,8 @@
             "ascension": 4
           }
         }
-      ]
+      ],
+      "slotOrder": 2
     },
     {
       "id": "shenhe.burst",
@@ -657,7 +664,8 @@
             "constellation": 2
           }
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     }
   ],
   "calculation": {

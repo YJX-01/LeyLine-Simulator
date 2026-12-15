@@ -77,7 +77,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 1
     },
     {
       "id": "beidou.normal.2",
@@ -149,7 +150,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 2
     },
     {
       "id": "beidou.normal.3",
@@ -221,7 +223,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 3
     },
     {
       "id": "beidou.normal.4",
@@ -293,7 +296,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 4
     },
     {
       "id": "beidou.normal.5",
@@ -365,7 +369,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 5
     },
     {
       "id": "beidou.charged",
@@ -374,20 +379,18 @@
       "variant": "charged",
       "durationMs": null,
       "cancelAfterMs": null,
-      "hits": [
-        {
-          "hitId": "beidou.normal.param6",
-          "offsetsMs": [
-            null
-          ]
-        },
-        {
-          "hitId": "beidou.normal.param7",
-          "offsetsMs": [
-            null
-          ]
-        }
-      ]
+      "hits": [],
+      "channel": {
+        "defaultDurationMs": 1000,
+        "minDurationMs": 383,
+        "maxDurationMs": 5000,
+        "windupMs": 933,
+        "recoveryMs": 650,
+        "tickIntervalMs": 383,
+        "firstTickOffsetMs": 383,
+        "tickHitId": "beidou.normal.param6",
+        "finishHitId": "beidou.normal.param7"
+      }
     },
     {
       "id": "beidou.plunge",
@@ -509,7 +512,8 @@
             }
           ]
         }
-      }
+      },
+      "slotOrder": 1
     },
     {
       "id": "beidou.skill.hold-2",
@@ -585,7 +589,8 @@
             "ascension": 4
           }
         }
-      ]
+      ],
+      "slotOrder": 2
     },
     {
       "id": "beidou.skill.perfect-counter",
@@ -664,7 +669,8 @@
             "ascension": 4
           }
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "beidou.burst",
@@ -796,7 +802,8 @@
           "icdGroup": "default",
           "icdTag": "elemental-burst"
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     }
   ],
   "calculation": {

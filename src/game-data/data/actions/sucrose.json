@@ -47,7 +47,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "sucrose.normal.2",
@@ -89,7 +90,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "sucrose.normal.3",
@@ -131,7 +133,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "sucrose.normal.4",
@@ -173,7 +176,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "sucrose.charged",
@@ -215,47 +219,50 @@
           "icdTag": null,
           "noICD": true
         }
-      ],
-      "variants": {
-        "from-normal": {
-          "durationMs": 933,
-          "cancelAfterMs": 650,
-          "frames": {
-            "fps": 60,
-            "anim": 56,
-            "hit": 39,
-            "windup": 15,
-            "canQueueAfter": 39,
-            "cancels": {
-              "normal": 54,
-              "charged": 51,
-              "skill": 45,
-              "burst": 46,
-              "dash": 39,
-              "jump": 39,
-              "swap": 39
-            }
-          },
-          "hits": [
-            {
-              "hitId": "sucrose.normal.param5",
-              "offsetsMs": [
-                650
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 650,
-              "element": "anemo",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
+      ]
+    },
+    {
+      "id": "sucrose.charged.from-normal",
+      "skillId": "sucrose.normal",
+      "kind": "charged",
+      "variant": "from-normal",
+      "durationMs": 933,
+      "cancelAfterMs": 650,
+      "frames": {
+        "fps": 60,
+        "anim": 56,
+        "hit": 39,
+        "windup": 15,
+        "canQueueAfter": 39,
+        "cancels": {
+          "normal": 54,
+          "charged": 51,
+          "skill": 45,
+          "burst": 46,
+          "dash": 39,
+          "jump": 39,
+          "swap": 39
+        }
+      },
+      "hits": [
+        {
+          "hitId": "sucrose.normal.param5",
+          "offsetsMs": [
+            650
           ]
         }
-      }
+      ],
+      "applications": [
+        {
+          "offsetMs": 650,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "sucrose.plunge",
@@ -297,139 +304,153 @@
           "noICD": true
         }
       ],
-      "variants": {
-        "low-plunge": {
-          "durationMs": 1100,
-          "cancelAfterMs": 750,
-          "frames": {
-            "fps": 60,
-            "anim": 66,
-            "hit": 45,
-            "canQueueAfter": 45,
-            "cancels": {
-              "normal": 56,
-              "charged": 47,
-              "skill": 45,
-              "burst": 45,
-              "dash": 45,
-              "walk": 65,
-              "swap": 49
-            }
-          },
-          "hits": [
-            {
-              "hitId": "sucrose.normal.param8",
-              "offsetsMs": [
-                750
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 750,
-              "element": "anemo",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ]
-        },
-        "high-collision": {
-          "durationMs": 1133,
-          "cancelAfterMs": 767,
-          "frames": {
-            "fps": 60,
-            "anim": 68,
-            "hit": 46,
-            "lands": [
-              39,
-              46
-            ],
-            "canQueueAfter": 46,
-            "cancels": {
-              "normal": 59,
-              "charged": 49,
-              "skill": 46,
-              "burst": 46,
-              "dash": 46,
-              "walk": 68,
-              "swap": 51
-            }
-          },
-          "hits": [
-            {
-              "hitId": "sucrose.normal.param7",
-              "offsetsMs": [
-                650
-              ]
-            },
-            {
-              "hitId": "sucrose.normal.param9",
-              "offsetsMs": [
-                767
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 767,
-              "element": "anemo",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ]
-        },
-        "low-collision": {
-          "durationMs": 1100,
-          "cancelAfterMs": 750,
-          "frames": {
-            "fps": 60,
-            "anim": 66,
-            "hit": 45,
-            "lands": [
-              39,
-              45
-            ],
-            "canQueueAfter": 45,
-            "cancels": {
-              "normal": 56,
-              "charged": 47,
-              "skill": 45,
-              "burst": 45,
-              "dash": 45,
-              "walk": 65,
-              "swap": 49
-            }
-          },
-          "hits": [
-            {
-              "hitId": "sucrose.normal.param7",
-              "offsetsMs": [
-                650
-              ]
-            },
-            {
-              "hitId": "sucrose.normal.param8",
-              "offsetsMs": [
-                750
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 750,
-              "element": "anemo",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
+      "slotOrder": 1
+    },
+    {
+      "id": "sucrose.plunge.low-plunge",
+      "skillId": "sucrose.normal",
+      "kind": "plunge",
+      "variant": "low-plunge",
+      "durationMs": 1100,
+      "cancelAfterMs": 750,
+      "frames": {
+        "fps": 60,
+        "anim": 66,
+        "hit": 45,
+        "canQueueAfter": 45,
+        "cancels": {
+          "normal": 56,
+          "charged": 47,
+          "skill": 45,
+          "burst": 45,
+          "dash": 45,
+          "walk": 65,
+          "swap": 49
+        }
+      },
+      "hits": [
+        {
+          "hitId": "sucrose.normal.param8",
+          "offsetsMs": [
+            750
           ]
         }
-      }
+      ],
+      "applications": [
+        {
+          "offsetMs": 750,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "sucrose.plunge.high-collision",
+      "skillId": "sucrose.normal",
+      "kind": "plunge",
+      "variant": "high-collision",
+      "durationMs": 1133,
+      "cancelAfterMs": 767,
+      "frames": {
+        "fps": 60,
+        "anim": 68,
+        "hit": 46,
+        "lands": [
+          39,
+          46
+        ],
+        "canQueueAfter": 46,
+        "cancels": {
+          "normal": 59,
+          "charged": 49,
+          "skill": 46,
+          "burst": 46,
+          "dash": 46,
+          "walk": 68,
+          "swap": 51
+        }
+      },
+      "hits": [
+        {
+          "hitId": "sucrose.normal.param7",
+          "offsetsMs": [
+            650
+          ]
+        },
+        {
+          "hitId": "sucrose.normal.param9",
+          "offsetsMs": [
+            767
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 767,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "sucrose.plunge.low-collision",
+      "skillId": "sucrose.normal",
+      "kind": "plunge",
+      "variant": "low-collision",
+      "durationMs": 1100,
+      "cancelAfterMs": 750,
+      "frames": {
+        "fps": 60,
+        "anim": 66,
+        "hit": 45,
+        "lands": [
+          39,
+          45
+        ],
+        "canQueueAfter": 45,
+        "cancels": {
+          "normal": 56,
+          "charged": 47,
+          "skill": 45,
+          "burst": 45,
+          "dash": 45,
+          "walk": 65,
+          "swap": 49
+        }
+      },
+      "hits": [
+        {
+          "hitId": "sucrose.normal.param7",
+          "offsetsMs": [
+            650
+          ]
+        },
+        {
+          "hitId": "sucrose.normal.param8",
+          "offsetsMs": [
+            750
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 750,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "sucrose.dash",

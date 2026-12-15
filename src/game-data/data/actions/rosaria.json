@@ -46,7 +46,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "rosaria.normal.2",
@@ -87,7 +88,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "rosaria.normal.3",
@@ -123,7 +125,8 @@
             467
           ]
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "rosaria.normal.4",
@@ -164,7 +167,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "rosaria.normal.5",
@@ -214,7 +218,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 5
     },
     {
       "id": "rosaria.charged",
@@ -278,104 +283,120 @@
           ]
         }
       ],
-      "variants": {
-        "low-plunge": {
-          "durationMs": 1300,
-          "cancelAfterMs": 983,
-          "frames": {
-            "fps": 60,
-            "anim": 78,
-            "hit": 42,
-            "canQueueAfter": 59,
-            "cancels": {
-              "normal": 59,
-              "skill": 60,
-              "burst": 59,
-              "dash": 77,
-              "walk": 74,
-              "swap": 66
-            }
-          },
-          "hits": [
-            {
-              "hitId": "rosaria.normal.param10",
-              "offsetsMs": [
-                700
-              ]
-            }
-          ]
-        },
-        "collision": {
-          "frames": {
-            "fps": 60,
-            "anim": 80,
-            "hit": 43,
-            "lands": [
-              36,
-              43
-            ],
-            "canQueueAfter": 60,
-            "cancels": {
-              "normal": 60,
-              "skill": 60,
-              "burst": 60,
-              "dash": 77,
-              "walk": 76,
-              "swap": 67
-            }
-          },
-          "hits": [
-            {
-              "hitId": "rosaria.normal.param9",
-              "offsetsMs": [
-                600
-              ]
-            },
-            {
-              "hitId": "rosaria.normal.param11",
-              "offsetsMs": [
-                717
-              ]
-            }
-          ]
-        },
-        "low-plunge-collision": {
-          "durationMs": 1300,
-          "cancelAfterMs": 983,
-          "frames": {
-            "fps": 60,
-            "anim": 78,
-            "hit": 42,
-            "lands": [
-              36,
-              42
-            ],
-            "canQueueAfter": 59,
-            "cancels": {
-              "normal": 59,
-              "skill": 60,
-              "burst": 59,
-              "dash": 77,
-              "walk": 74,
-              "swap": 66
-            }
-          },
-          "hits": [
-            {
-              "hitId": "rosaria.normal.param9",
-              "offsetsMs": [
-                600
-              ]
-            },
-            {
-              "hitId": "rosaria.normal.param10",
-              "offsetsMs": [
-                700
-              ]
-            }
+      "slotOrder": 1
+    },
+    {
+      "id": "rosaria.plunge.low-plunge",
+      "skillId": "rosaria.normal",
+      "kind": "plunge",
+      "variant": "low-plunge",
+      "durationMs": 1300,
+      "cancelAfterMs": 983,
+      "frames": {
+        "fps": 60,
+        "anim": 78,
+        "hit": 42,
+        "canQueueAfter": 59,
+        "cancels": {
+          "normal": 59,
+          "skill": 60,
+          "burst": 59,
+          "dash": 77,
+          "walk": 74,
+          "swap": 66
+        }
+      },
+      "hits": [
+        {
+          "hitId": "rosaria.normal.param10",
+          "offsetsMs": [
+            700
           ]
         }
-      }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "rosaria.plunge.collision",
+      "skillId": "rosaria.normal",
+      "kind": "plunge",
+      "variant": "collision",
+      "durationMs": 1333,
+      "cancelAfterMs": 1000,
+      "frames": {
+        "fps": 60,
+        "anim": 80,
+        "hit": 43,
+        "lands": [
+          36,
+          43
+        ],
+        "canQueueAfter": 60,
+        "cancels": {
+          "normal": 60,
+          "skill": 60,
+          "burst": 60,
+          "dash": 77,
+          "walk": 76,
+          "swap": 67
+        }
+      },
+      "hits": [
+        {
+          "hitId": "rosaria.normal.param9",
+          "offsetsMs": [
+            600
+          ]
+        },
+        {
+          "hitId": "rosaria.normal.param11",
+          "offsetsMs": [
+            717
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "rosaria.plunge.low-plunge-collision",
+      "skillId": "rosaria.normal",
+      "kind": "plunge",
+      "variant": "low-plunge-collision",
+      "durationMs": 1300,
+      "cancelAfterMs": 983,
+      "frames": {
+        "fps": 60,
+        "anim": 78,
+        "hit": 42,
+        "lands": [
+          36,
+          42
+        ],
+        "canQueueAfter": 59,
+        "cancels": {
+          "normal": 59,
+          "skill": 60,
+          "burst": 59,
+          "dash": 77,
+          "walk": 74,
+          "swap": 66
+        }
+      },
+      "hits": [
+        {
+          "hitId": "rosaria.normal.param9",
+          "offsetsMs": [
+            600
+          ]
+        },
+        {
+          "hitId": "rosaria.normal.param10",
+          "offsetsMs": [
+            700
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "rosaria.skill",
@@ -692,7 +713,8 @@
             "constellation": 6
           }
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     }
   ],
   "calculation": {

@@ -46,7 +46,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "barbara.normal.2",
@@ -87,7 +88,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "barbara.normal.3",
@@ -128,7 +130,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "barbara.normal.4",
@@ -168,7 +171,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "barbara.charged",
@@ -208,45 +212,48 @@
           "icdTag": null,
           "noICD": true
         }
-      ],
-      "variants": {
-        "from-normal": {
-          "durationMs": 1250,
-          "cancelAfterMs": 683,
-          "frames": {
-            "fps": 60,
-            "anim": 75,
-            "hit": 41,
-            "canQueueAfter": 41,
-            "cancels": {
-              "dash": 42,
-              "jump": 42,
-              "swap": 41,
-              "skill": 74,
-              "burst": 73,
-              "charged": 74
-            }
-          },
-          "hits": [
-            {
-              "hitId": "barbara.normal.param5",
-              "offsetsMs": [
-                683
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 683,
-              "element": "hydro",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
+      ]
+    },
+    {
+      "id": "barbara.charged.from-normal",
+      "skillId": "barbara.normal",
+      "kind": "charged",
+      "variant": "from-normal",
+      "durationMs": 1250,
+      "cancelAfterMs": 683,
+      "frames": {
+        "fps": 60,
+        "anim": 75,
+        "hit": 41,
+        "canQueueAfter": 41,
+        "cancels": {
+          "dash": 42,
+          "jump": 42,
+          "swap": 41,
+          "skill": 74,
+          "burst": 73,
+          "charged": 74
+        }
+      },
+      "hits": [
+        {
+          "hitId": "barbara.normal.param5",
+          "offsetsMs": [
+            683
           ]
         }
-      }
+      ],
+      "applications": [
+        {
+          "offsetMs": 683,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "barbara.plunge",
@@ -288,137 +295,151 @@
           "noICD": true
         }
       ],
-      "variants": {
-        "low-plunge": {
-          "durationMs": 1100,
-          "cancelAfterMs": 800,
-          "frames": {
-            "fps": 60,
-            "anim": 66,
-            "hit": 44,
-            "canQueueAfter": 44,
-            "cancels": {
-              "normal": 57,
-              "charged": 46,
-              "skill": 44,
-              "burst": 44,
-              "dash": 44,
-              "swap": 48
-            }
-          },
-          "hits": [
-            {
-              "hitId": "barbara.normal.param8",
-              "offsetsMs": [
-                733
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 733,
-              "element": "hydro",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ]
-        },
-        "high-collision": {
-          "durationMs": 1133,
-          "cancelAfterMs": 833,
-          "frames": {
-            "fps": 60,
-            "anim": 68,
-            "hit": 45,
-            "lands": [
-              38,
-              45
-            ],
-            "canQueueAfter": 45,
-            "cancels": {
-              "normal": 59,
-              "charged": 49,
-              "skill": 45,
-              "burst": 45,
-              "dash": 45,
-              "jump": 67,
-              "swap": 50
-            }
-          },
-          "hits": [
-            {
-              "hitId": "barbara.normal.param7",
-              "offsetsMs": [
-                633
-              ]
-            },
-            {
-              "hitId": "barbara.normal.param9",
-              "offsetsMs": [
-                750
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 750,
-              "element": "hydro",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ]
-        },
-        "low-collision": {
-          "durationMs": 1100,
-          "cancelAfterMs": 800,
-          "frames": {
-            "fps": 60,
-            "anim": 66,
-            "hit": 44,
-            "lands": [
-              38,
-              44
-            ],
-            "canQueueAfter": 44,
-            "cancels": {
-              "normal": 57,
-              "charged": 46,
-              "skill": 44,
-              "burst": 44,
-              "dash": 44,
-              "swap": 48
-            }
-          },
-          "hits": [
-            {
-              "hitId": "barbara.normal.param7",
-              "offsetsMs": [
-                633
-              ]
-            },
-            {
-              "hitId": "barbara.normal.param8",
-              "offsetsMs": [
-                733
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 733,
-              "element": "hydro",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
+      "slotOrder": 1
+    },
+    {
+      "id": "barbara.plunge.low-plunge",
+      "skillId": "barbara.normal",
+      "kind": "plunge",
+      "variant": "low-plunge",
+      "durationMs": 1100,
+      "cancelAfterMs": 800,
+      "frames": {
+        "fps": 60,
+        "anim": 66,
+        "hit": 44,
+        "canQueueAfter": 44,
+        "cancels": {
+          "normal": 57,
+          "charged": 46,
+          "skill": 44,
+          "burst": 44,
+          "dash": 44,
+          "swap": 48
+        }
+      },
+      "hits": [
+        {
+          "hitId": "barbara.normal.param8",
+          "offsetsMs": [
+            733
           ]
         }
-      }
+      ],
+      "applications": [
+        {
+          "offsetMs": 733,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "barbara.plunge.high-collision",
+      "skillId": "barbara.normal",
+      "kind": "plunge",
+      "variant": "high-collision",
+      "durationMs": 1133,
+      "cancelAfterMs": 833,
+      "frames": {
+        "fps": 60,
+        "anim": 68,
+        "hit": 45,
+        "lands": [
+          38,
+          45
+        ],
+        "canQueueAfter": 45,
+        "cancels": {
+          "normal": 59,
+          "charged": 49,
+          "skill": 45,
+          "burst": 45,
+          "dash": 45,
+          "jump": 67,
+          "swap": 50
+        }
+      },
+      "hits": [
+        {
+          "hitId": "barbara.normal.param7",
+          "offsetsMs": [
+            633
+          ]
+        },
+        {
+          "hitId": "barbara.normal.param9",
+          "offsetsMs": [
+            750
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 750,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "barbara.plunge.low-collision",
+      "skillId": "barbara.normal",
+      "kind": "plunge",
+      "variant": "low-collision",
+      "durationMs": 1100,
+      "cancelAfterMs": 800,
+      "frames": {
+        "fps": 60,
+        "anim": 66,
+        "hit": 44,
+        "lands": [
+          38,
+          44
+        ],
+        "canQueueAfter": 44,
+        "cancels": {
+          "normal": 57,
+          "charged": 46,
+          "skill": 44,
+          "burst": 44,
+          "dash": 44,
+          "swap": 48
+        }
+      },
+      "hits": [
+        {
+          "hitId": "barbara.normal.param7",
+          "offsetsMs": [
+            633
+          ]
+        },
+        {
+          "hitId": "barbara.normal.param8",
+          "offsetsMs": [
+            733
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 733,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "barbara.dash",

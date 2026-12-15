@@ -36,7 +36,8 @@
             383
           ]
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "columbina.normal.2",
@@ -67,7 +68,8 @@
             333
           ]
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "columbina.normal.3",
@@ -98,7 +100,8 @@
             683
           ]
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "columbina.charged",
@@ -139,41 +142,44 @@
           "noICD": true
         }
       ],
-      "variants": {
-        "moondew-cleanse": {
-          "durationMs": 2067,
-          "cancelAfterMs": 717,
-          "frames": {
-            "fps": 60,
-            "anim": 124,
-            "lands": [
-              50,
-              58,
-              80
-            ],
-            "cancels": {
-              "normal": 82,
-              "charged": 80,
-              "skill": 43,
-              "burst": 43,
-              "dash": 43,
-              "jump": 43,
-              "swap": 43
-            }
-          },
-          "hits": [
-            {
-              "hitId": "columbina.normal.param6",
-              "offsetsMs": [
-                833,
-                967,
-                1333
-              ]
-            }
-          ],
-          "applications": []
+      "slotOrder": 1
+    },
+    {
+      "id": "columbina.charged.moondew-cleanse",
+      "skillId": "columbina.normal",
+      "kind": "charged",
+      "variant": "moondew-cleanse",
+      "durationMs": 2067,
+      "cancelAfterMs": 717,
+      "frames": {
+        "fps": 60,
+        "anim": 124,
+        "lands": [
+          50,
+          58,
+          80
+        ],
+        "cancels": {
+          "normal": 82,
+          "charged": 80,
+          "skill": 43,
+          "burst": 43,
+          "dash": 43,
+          "jump": 43,
+          "swap": 43
         }
-      }
+      },
+      "hits": [
+        {
+          "hitId": "columbina.normal.param6",
+          "offsetsMs": [
+            833,
+            967,
+            1333
+          ]
+        }
+      ],
+      "slotOrder": 2
     },
     {
       "id": "columbina.plunge",
@@ -359,7 +365,8 @@
           ]
         }
       ],
-      "applications": []
+      "applications": [],
+      "hiddenFromActionBar": true
     },
     {
       "id": "columbina.skill.gravity-lunar-bloom",
@@ -395,7 +402,8 @@
           ]
         }
       ],
-      "applications": []
+      "applications": [],
+      "hiddenFromActionBar": true
     },
     {
       "id": "columbina.skill.gravity-lunar-crystallize",
@@ -420,7 +428,8 @@
           ]
         }
       ],
-      "applications": []
+      "applications": [],
+      "hiddenFromActionBar": true
     }
   ],
   "calculation": {

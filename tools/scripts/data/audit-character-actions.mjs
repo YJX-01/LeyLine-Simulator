@@ -85,9 +85,22 @@ function compareSpecAgainstReference(characterId, actionId, kind, variant, spec,
   return { checked, matched, diffs };
 }
 
+function timingSignature(spec) {
+  const f = spec.frames;
+  return JSON.stringify({
+    durationMs: spec.durationMs ?? null,
+    cancelAfterMs: spec.cancelAfterMs ?? null,
+    anim: f?.anim ?? null,
+    hit: f?.hit ?? null,
+    lands: f?.lands ?? null,
+    cancels: f?.cancels ? Object.fromEntries(Object.entries(f.cancels).sort()) : null,
+  });
+}
+
 function inspectTimingBlock(block, label, stats) {
-  const hasAnim = typeof block.frames?.anim === 'number' || typeof block.durationMs === 'number';
-  const hasCancel = typeof block.cancelAfterMs === 'number'
+  const hasChannel = Boolean(block.channel);
+  const hasAnim = hasChannel || typeof block.frames?.anim === 'number' || typeof block.durationMs === 'number';
+  const hasCancel = hasChannel || typeof block.cancelAfterMs === 'number'
     || Object.values(block.frames?.cancels ?? {}).some(v => typeof v === 'number');
   if (hasAnim) stats.measuredTiming++;
   else stats.missingTiming.push(`${label}:anim`);
@@ -198,9 +211,40 @@ export async function auditCharacterActions(options = {}) {
     }
 
     if (parsed.success) {
+      const normalsByStance = new Map();
       for (const action of parsed.data.actions) {
         if (!action.kind) {
           charErrors.push(`动作 ${action.id} 缺少必填的 kind 分类字段`);
+        }
+        if (action.kind === 'other' && action.layer !== 'L4' && !action.hiddenFromActionBar) {
+          charErrors.push(`动作 ${action.id} 为非 L4 的 other 触发条目，须显式标注 hiddenFromActionBar: true`);
+        }
+        if (action.kind === 'normal' && !action.hiddenFromActionBar) {
+          const stKey = action.stance ?? '';
+          const list = normalsByStance.get(stKey) ?? [];
+          list.push(action);
+          normalsByStance.set(stKey, list);
+        }
+      }
+      for (const [stKey, list] of normalsByStance.entries()) {
+        const steps = list.map(a => a.comboStep).filter(s => typeof s === 'number');
+        if (steps.length > 0) {
+          const unique = new Set(steps);
+          if (unique.size !== steps.length) {
+            charErrors.push(`姿态 ${stKey || 'base'} 下普攻 comboStep 存在重复`);
+          }
+          const sorted = [...unique].sort((a, b) => a - b);
+          if (sorted.length !== list.length || sorted[0] !== 1 || sorted[sorted.length - 1] !== list.length) {
+            charErrors.push(`姿态 ${stKey || 'base'} 下普攻 comboStep 未连续覆盖 1..${list.length}`);
+          }
+        }
+      }
+      const actionById = new Map(parsed.data.actions.map(a => [a.id, a]));
+      for (const stance of parsed.data.stances ?? []) {
+        for (const refId of [...(stance.entersOnActionIds ?? []), ...(stance.exitsOnActionIds ?? [])]) {
+          if (actionById.get(refId)?.hiddenFromActionBar) {
+            charErrors.push(`姿态 ${stance.id} 的进/出关联动作 ${refId} 被标记为 hiddenFromActionBar，玩家无法触发`);
+          }
         }
       }
     }
@@ -283,6 +327,8 @@ export async function auditCharacterActions(options = {}) {
     function inspectMapping(spec) {
       for (const hit of spec.hits) mappedHits.add(hit.hitId);
       for (const summon of spec.summonCadences) if (summon.hitId) mappedHits.add(summon.hitId);
+      if (spec.channel?.tickHitId) mappedHits.add(spec.channel.tickHitId);
+      if (spec.channel?.finishHitId) mappedHits.add(spec.channel.finishHitId);
     }
     const combatBlocks = [];
     const checkSummonBounds = (label, cadences) => {
@@ -311,6 +357,7 @@ export async function auditCharacterActions(options = {}) {
       combatBlocks.push(action.id);
       // Use runtime mergeActionVariantSpec so inheritance matches engine execution identically.
       const baseSpec = actionResolution.mergeActionVariantSpec(action);
+      const baseTimingSig = timingSignature(baseSpec);
       checkSummonBounds(action.id, baseSpec.summonCadences);
       inspectMapping(baseSpec);
       inspectTimingBlock(baseSpec, action.id, stats);
@@ -327,6 +374,9 @@ export async function auditCharacterActions(options = {}) {
       for (const variantKey of Object.keys(action.variants ?? {})) {
         stats.variantCount++;
         const merged = actionResolution.mergeActionVariantSpec(action, variantKey);
+        if (action.summonModeVariant?.variant !== variantKey && timingSignature(merged) !== baseTimingSig) {
+          charErrors.push(`动作 ${action.id}[${variantKey}] 与主动作帧表/时长不同，须拆分为独立 actions[] 条目`);
+        }
         checkSummonBounds(`${action.id}[${variantKey}]`, merged.summonCadences);
         inspectMapping(merged);
         inspectTimingBlock(merged, `${action.id}[${variantKey}]`, stats);

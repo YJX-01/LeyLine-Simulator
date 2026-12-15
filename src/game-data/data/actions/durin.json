@@ -46,7 +46,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "durin.normal.2",
@@ -87,7 +88,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "durin.normal.3",
@@ -138,7 +140,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "durin.normal.4",
@@ -179,7 +182,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "durin.charged",
@@ -330,7 +334,9 @@
           "icdTag": null,
           "noICD": true
         }
-      ]
+      ],
+      "layer": "L3",
+      "slotOrder": 1
     },
     {
       "id": "durin.skill.dark",
@@ -398,7 +404,9 @@
           "icdGroup": "default",
           "icdTag": "elemental-art"
         }
-      ]
+      ],
+      "layer": "L3",
+      "slotOrder": 2
     },
     {
       "id": "durin.burst",
@@ -586,7 +594,8 @@
         "hitId": "durin.burst.param8",
         "replayPolicy": "replace",
         "deployable": true
-      }
+      },
+      "layer": "L3"
     }
   ],
   "calculation": {

@@ -60,7 +60,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 1
     },
     {
       "id": "arlecchino.normal.2",
@@ -115,7 +116,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 2
     },
     {
       "id": "arlecchino.normal.3",
@@ -170,7 +172,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 3
     },
     {
       "id": "arlecchino.normal.4",
@@ -232,7 +235,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 4
     },
     {
       "id": "arlecchino.normal.5",
@@ -287,7 +291,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 5
     },
     {
       "id": "arlecchino.normal.6",
@@ -342,7 +347,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 6
     },
     {
       "id": "arlecchino.charged",
@@ -386,22 +392,27 @@
               "icdTag": "extra-attack"
             }
           ]
-        },
-        "early-cancel": {
-          "durationMs": 600,
-          "cancelAfterMs": 217,
-          "frames": {
-            "fps": 60,
-            "anim": 36,
-            "canQueueAfter": 13,
-            "cancels": {
-              "dash": 13,
-              "jump": 13
-            }
-          },
-          "hits": []
         }
       }
+    },
+    {
+      "id": "arlecchino.charged.early-cancel",
+      "skillId": "arlecchino.normal",
+      "kind": "charged",
+      "variant": "early-cancel",
+      "durationMs": 600,
+      "cancelAfterMs": 217,
+      "frames": {
+        "fps": 60,
+        "anim": 36,
+        "canQueueAfter": 13,
+        "cancels": {
+          "dash": 13,
+          "jump": 13
+        }
+      },
+      "hits": [],
+      "hiddenFromActionBar": true
     },
     {
       "id": "arlecchino.charged.c2",
@@ -464,7 +475,8 @@
             "constellation": 2
           }
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "arlecchino.plunge",
@@ -496,107 +508,123 @@
           ]
         }
       ],
-      "variants": {
-        "low-plunge": {
-          "durationMs": 1317,
-          "cancelAfterMs": 1050,
-          "frames": {
-            "fps": 60,
-            "anim": 79,
-            "hit": 47,
-            "canQueueAfter": 61,
-            "cancels": {
-              "normal": 62,
-              "charged": 69,
-              "skill": 60,
-              "burst": 61,
-              "jump": 78,
-              "walk": 75,
-              "swap": 63
-            }
-          },
-          "hits": [
-            {
-              "hitId": "arlecchino.normal.param10",
-              "offsetsMs": [
-                783
-              ]
-            }
-          ]
-        },
-        "collision": {
-          "frames": {
-            "fps": 60,
-            "anim": 81,
-            "hit": 48,
-            "lands": [
-              41,
-              48
-            ],
-            "canQueueAfter": 62,
-            "cancels": {
-              "normal": 62,
-              "charged": 73,
-              "skill": 64,
-              "burst": 63,
-              "jump": 80,
-              "walk": 78,
-              "swap": 66
-            }
-          },
-          "hits": [
-            {
-              "hitId": "arlecchino.normal.param9",
-              "offsetsMs": [
-                683
-              ]
-            },
-            {
-              "hitId": "arlecchino.normal.param11",
-              "offsetsMs": [
-                800
-              ]
-            }
-          ]
-        },
-        "low-plunge-collision": {
-          "durationMs": 1317,
-          "cancelAfterMs": 1050,
-          "frames": {
-            "fps": 60,
-            "anim": 79,
-            "hit": 47,
-            "lands": [
-              41,
-              47
-            ],
-            "canQueueAfter": 61,
-            "cancels": {
-              "normal": 62,
-              "charged": 69,
-              "skill": 60,
-              "burst": 61,
-              "jump": 78,
-              "walk": 75,
-              "swap": 63
-            }
-          },
-          "hits": [
-            {
-              "hitId": "arlecchino.normal.param9",
-              "offsetsMs": [
-                683
-              ]
-            },
-            {
-              "hitId": "arlecchino.normal.param10",
-              "offsetsMs": [
-                783
-              ]
-            }
+      "slotOrder": 1
+    },
+    {
+      "id": "arlecchino.plunge.low-plunge",
+      "skillId": "arlecchino.normal",
+      "kind": "plunge",
+      "variant": "low-plunge",
+      "durationMs": 1317,
+      "cancelAfterMs": 1050,
+      "frames": {
+        "fps": 60,
+        "anim": 79,
+        "hit": 47,
+        "canQueueAfter": 61,
+        "cancels": {
+          "normal": 62,
+          "charged": 69,
+          "skill": 60,
+          "burst": 61,
+          "jump": 78,
+          "walk": 75,
+          "swap": 63
+        }
+      },
+      "hits": [
+        {
+          "hitId": "arlecchino.normal.param10",
+          "offsetsMs": [
+            783
           ]
         }
-      }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "arlecchino.plunge.collision",
+      "skillId": "arlecchino.normal",
+      "kind": "plunge",
+      "variant": "collision",
+      "durationMs": 1350,
+      "cancelAfterMs": 1100,
+      "frames": {
+        "fps": 60,
+        "anim": 81,
+        "hit": 48,
+        "lands": [
+          41,
+          48
+        ],
+        "canQueueAfter": 62,
+        "cancels": {
+          "normal": 62,
+          "charged": 73,
+          "skill": 64,
+          "burst": 63,
+          "jump": 80,
+          "walk": 78,
+          "swap": 66
+        }
+      },
+      "hits": [
+        {
+          "hitId": "arlecchino.normal.param9",
+          "offsetsMs": [
+            683
+          ]
+        },
+        {
+          "hitId": "arlecchino.normal.param11",
+          "offsetsMs": [
+            800
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "arlecchino.plunge.low-plunge-collision",
+      "skillId": "arlecchino.normal",
+      "kind": "plunge",
+      "variant": "low-plunge-collision",
+      "durationMs": 1317,
+      "cancelAfterMs": 1050,
+      "frames": {
+        "fps": 60,
+        "anim": 79,
+        "hit": 47,
+        "lands": [
+          41,
+          47
+        ],
+        "canQueueAfter": 61,
+        "cancels": {
+          "normal": 62,
+          "charged": 69,
+          "skill": 60,
+          "burst": 61,
+          "jump": 78,
+          "walk": 75,
+          "swap": 63
+        }
+      },
+      "hits": [
+        {
+          "hitId": "arlecchino.normal.param9",
+          "offsetsMs": [
+            683
+          ]
+        },
+        {
+          "hitId": "arlecchino.normal.param10",
+          "offsetsMs": [
+            783
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "arlecchino.skill",

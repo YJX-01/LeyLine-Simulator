@@ -62,7 +62,7 @@ export function actionTooltip(actorName: string, clip: ProjectedActionClip, fps:
     ? '实测帧'
     : clip.timingSource === 'override'
       ? '手动时长'
-      : '参考估算时长';
+      : '通用帧表时长';
   const lines = [
     `${actorName} ${clip.label}${clip.variantBadge ? ` ${clip.variantBadge}` : ''}`,
     formatTimelineTime(clip.timeMs, unit, fps),
@@ -86,7 +86,7 @@ export function damageTooltip(actorName: string, clip: ProjectedDamageClip, fps:
     lines.push(`锁面板（${sourceText}）`);
   }
   if (clip.isDerived) {
-    lines.push(clip.hasTimeOverride ? '自动展开 已手动覆写时刻' : clip.timingSource === 'estimated' ? '自动展开 参考估算时刻' : '自动展开');
+    lines.push(clip.hasTimeOverride ? '自动展开 已手动覆写时刻' : clip.timingSource === 'estimated' ? '自动展开 通用帧表时刻' : '自动展开');
   }
   lines.push('拖拽移动 (Alt 精确 1ms) 右键菜单');
   return lines.join('\n');

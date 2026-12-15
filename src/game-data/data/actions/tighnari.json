@@ -35,7 +35,8 @@
             233
           ]
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "tighnari.normal.2",
@@ -65,7 +66,8 @@
             200
           ]
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "tighnari.normal.3",
@@ -100,7 +102,8 @@
             417
           ]
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "tighnari.normal.4",
@@ -130,7 +133,8 @@
             467
           ]
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "tighnari.aim",
@@ -173,221 +177,234 @@
           "noICD": true
         }
       ],
-      "variants": {
-        "unaimed": {
-          "durationMs": 383,
-          "cancelAfterMs": 233,
-          "frames": {
-            "fps": 60,
-            "anim": 23,
-            "hit": 14,
-            "canQueueAfter": 14,
-            "cancels": {
-              "dash": 14,
-              "jump": 14
-            }
-          },
-          "hits": [
-            {
-              "hitId": "tighnari.normal.param5",
-              "offsetsMs": [
-                233
-              ],
-              "hitlag": {
-                "haltFrames": 7.2,
-                "factor": 0.01,
-                "canBeDefenseHalted": false,
-                "deployable": true
-              }
-            }
-          ],
-          "applications": []
-        },
-        "wreath": {
-          "durationMs": 3050,
-          "cancelAfterMs": 2917,
-          "frames": {
-            "fps": 60,
-            "anim": 183,
-            "hit": 175,
-            "canQueueAfter": 175,
-            "cancels": {
-              "dash": 175,
-              "jump": 175
-            }
-          },
-          "behavior": {
-            "snapshotOffsetMs": 2917
-          },
-          "hits": [
-            {
-              "hitId": "tighnari.normal.param7",
-              "offsetsMs": [
-                2917
-              ],
-              "hitlag": {
-                "haltFrames": 7.2,
-                "factor": 0.01,
-                "canBeDefenseHalted": false,
-                "deployable": true
-              }
-            },
-            {
-              "hitId": "tighnari.normal.param8",
-              "offsetsMs": [
-                3667,
-                3667,
-                3667,
-                3667
-              ],
-              "snapshotOffsetMs": 3083
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 2917,
-              "element": "dendro",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            },
-            {
-              "offsetMs": 3667,
-              "element": "dendro",
-              "units": 1,
-              "icdGroup": "tighnari",
-              "icdTag": "extra-attack"
-            },
-            {
-              "offsetMs": 3667,
-              "element": "dendro",
-              "units": 1,
-              "icdGroup": "tighnari",
-              "icdTag": "extra-attack"
-            },
-            {
-              "offsetMs": 3667,
-              "element": "dendro",
-              "units": 1,
-              "icdGroup": "tighnari",
-              "icdTag": "extra-attack"
-            },
-            {
-              "offsetMs": 3667,
-              "element": "dendro",
-              "units": 1,
-              "icdGroup": "tighnari",
-              "icdTag": "extra-attack"
-            }
-          ],
-          "spawnsBuffs": [
-            {
-              "buff": {
-                "id": "tighnari.a0.keen-sight"
-              },
-              "offsetMs": 2933,
-              "durationMs": 4000,
-              "hitlagAffected": false,
-              "activation": {
-                "ascension": 1
-              }
-            }
-          ]
-        },
-        "vijnana": {
-          "durationMs": 683,
-          "cancelAfterMs": 550,
-          "frames": {
-            "fps": 60,
-            "anim": 41,
-            "hit": 33,
-            "canQueueAfter": 33,
-            "cancels": {
-              "dash": 33,
-              "jump": 33
-            }
-          },
-          "behavior": {
-            "snapshotOffsetMs": 550
-          },
-          "hits": [
-            {
-              "hitId": "tighnari.normal.param7",
-              "offsetsMs": [
-                550
-              ],
-              "hitlag": {
-                "haltFrames": 7.2,
-                "factor": 0.01,
-                "canBeDefenseHalted": false,
-                "deployable": true
-              }
-            },
-            {
-              "hitId": "tighnari.normal.param8",
-              "offsetsMs": [
-                1300,
-                1300,
-                1300,
-                1300
-              ],
-              "snapshotOffsetMs": 717
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 550,
-              "element": "dendro",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            },
-            {
-              "offsetMs": 1300,
-              "element": "dendro",
-              "units": 1,
-              "icdGroup": "tighnari",
-              "icdTag": "extra-attack"
-            },
-            {
-              "offsetMs": 1300,
-              "element": "dendro",
-              "units": 1,
-              "icdGroup": "tighnari",
-              "icdTag": "extra-attack"
-            },
-            {
-              "offsetMs": 1300,
-              "element": "dendro",
-              "units": 1,
-              "icdGroup": "tighnari",
-              "icdTag": "extra-attack"
-            },
-            {
-              "offsetMs": 1300,
-              "element": "dendro",
-              "units": 1,
-              "icdGroup": "tighnari",
-              "icdTag": "extra-attack"
-            }
-          ],
-          "spawnsBuffs": [
-            {
-              "buff": {
-                "id": "tighnari.a0.keen-sight"
-              },
-              "offsetMs": 567,
-              "durationMs": 4000,
-              "hitlagAffected": false,
-              "activation": {
-                "ascension": 1
-              }
-            }
-          ]
+      "slotOrder": 1
+    },
+    {
+      "id": "tighnari.aim.unaimed",
+      "skillId": "tighnari.normal",
+      "kind": "aim",
+      "variant": "unaimed",
+      "durationMs": 383,
+      "cancelAfterMs": 233,
+      "frames": {
+        "fps": 60,
+        "anim": 23,
+        "hit": 14,
+        "canQueueAfter": 14,
+        "cancels": {
+          "dash": 14,
+          "jump": 14
         }
-      }
+      },
+      "hits": [
+        {
+          "hitId": "tighnari.normal.param5",
+          "offsetsMs": [
+            233
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
+        }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "tighnari.aim.wreath",
+      "skillId": "tighnari.normal",
+      "kind": "aim",
+      "variant": "wreath",
+      "durationMs": 3050,
+      "cancelAfterMs": 2917,
+      "frames": {
+        "fps": 60,
+        "anim": 183,
+        "hit": 175,
+        "canQueueAfter": 175,
+        "cancels": {
+          "dash": 175,
+          "jump": 175
+        }
+      },
+      "behavior": {
+        "snapshotOffsetMs": 2917
+      },
+      "hits": [
+        {
+          "hitId": "tighnari.normal.param7",
+          "offsetsMs": [
+            2917
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
+        },
+        {
+          "hitId": "tighnari.normal.param8",
+          "offsetsMs": [
+            3667,
+            3667,
+            3667,
+            3667
+          ],
+          "snapshotOffsetMs": 3083
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 2917,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        },
+        {
+          "offsetMs": 3667,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "tighnari",
+          "icdTag": "extra-attack"
+        },
+        {
+          "offsetMs": 3667,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "tighnari",
+          "icdTag": "extra-attack"
+        },
+        {
+          "offsetMs": 3667,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "tighnari",
+          "icdTag": "extra-attack"
+        },
+        {
+          "offsetMs": 3667,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "tighnari",
+          "icdTag": "extra-attack"
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "tighnari.a0.keen-sight"
+          },
+          "offsetMs": 2933,
+          "durationMs": 4000,
+          "hitlagAffected": false,
+          "activation": {
+            "ascension": 1
+          }
+        }
+      ],
+      "slotOrder": 3
+    },
+    {
+      "id": "tighnari.aim.vijnana",
+      "skillId": "tighnari.normal",
+      "kind": "aim",
+      "variant": "vijnana",
+      "durationMs": 683,
+      "cancelAfterMs": 550,
+      "frames": {
+        "fps": 60,
+        "anim": 41,
+        "hit": 33,
+        "canQueueAfter": 33,
+        "cancels": {
+          "dash": 33,
+          "jump": 33
+        }
+      },
+      "behavior": {
+        "snapshotOffsetMs": 550
+      },
+      "hits": [
+        {
+          "hitId": "tighnari.normal.param7",
+          "offsetsMs": [
+            550
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
+        },
+        {
+          "hitId": "tighnari.normal.param8",
+          "offsetsMs": [
+            1300,
+            1300,
+            1300,
+            1300
+          ],
+          "snapshotOffsetMs": 717
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 550,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        },
+        {
+          "offsetMs": 1300,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "tighnari",
+          "icdTag": "extra-attack"
+        },
+        {
+          "offsetMs": 1300,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "tighnari",
+          "icdTag": "extra-attack"
+        },
+        {
+          "offsetMs": 1300,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "tighnari",
+          "icdTag": "extra-attack"
+        },
+        {
+          "offsetMs": 1300,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "tighnari",
+          "icdTag": "extra-attack"
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "tighnari.a0.keen-sight"
+          },
+          "offsetMs": 567,
+          "durationMs": 4000,
+          "hitlagAffected": false,
+          "activation": {
+            "ascension": 1
+          }
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "tighnari.aim.wreath.c6",
@@ -502,115 +519,122 @@
           }
         }
       ],
-      "variants": {
-        "vijnana": {
-          "durationMs": 133,
-          "cancelAfterMs": 0,
-          "frames": {
-            "fps": 60,
-            "anim": 8,
-            "hit": 0,
-            "canQueueAfter": 0,
-            "cancels": {
-              "dash": 0,
-              "jump": 0
-            }
-          },
-          "behavior": {
-            "snapshotOffsetMs": 0
-          },
-          "hits": [
-            {
-              "hitId": "tighnari.normal.param7",
-              "offsetsMs": [
-                0
-              ],
-              "hitlag": {
-                "haltFrames": 7.2,
-                "factor": 0.01,
-                "canBeDefenseHalted": false,
-                "deployable": true
-              }
-            },
-            {
-              "hitId": "tighnari.normal.param8",
-              "offsetsMs": [
-                750,
-                750,
-                750,
-                750
-              ],
-              "snapshotOffsetMs": 167
-            },
-            {
-              "hitId": "tighnari.c6.clusterbloom-arrow",
-              "offsetsMs": [
-                750
-              ],
-              "snapshotOffsetMs": 167
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 0,
-              "element": "dendro",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            },
-            {
-              "offsetMs": 750,
-              "element": "dendro",
-              "units": 1,
-              "icdGroup": "tighnari",
-              "icdTag": "extra-attack"
-            },
-            {
-              "offsetMs": 750,
-              "element": "dendro",
-              "units": 1,
-              "icdGroup": "tighnari",
-              "icdTag": "extra-attack"
-            },
-            {
-              "offsetMs": 750,
-              "element": "dendro",
-              "units": 1,
-              "icdGroup": "tighnari",
-              "icdTag": "extra-attack"
-            },
-            {
-              "offsetMs": 750,
-              "element": "dendro",
-              "units": 1,
-              "icdGroup": "tighnari",
-              "icdTag": "extra-attack"
-            },
-            {
-              "offsetMs": 750,
-              "element": "dendro",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ],
-          "spawnsBuffs": [
-            {
-              "buff": {
-                "id": "tighnari.a0.keen-sight"
-              },
-              "offsetMs": 17,
-              "durationMs": 4000,
-              "hitlagAffected": false,
-              "activation": {
-                "ascension": 1
-              }
-            }
-          ]
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "tighnari.aim.wreath.c6.vijnana",
+      "skillId": "tighnari.normal",
+      "kind": "aim",
+      "variant": "vijnana",
+      "activation": {
+        "constellation": 6
+      },
+      "durationMs": 133,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 8,
+        "hit": 0,
+        "canQueueAfter": 0,
+        "cancels": {
+          "dash": 0,
+          "jump": 0
         }
-      }
+      },
+      "behavior": {
+        "snapshotOffsetMs": 0
+      },
+      "hits": [
+        {
+          "hitId": "tighnari.normal.param7",
+          "offsetsMs": [
+            0
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
+        },
+        {
+          "hitId": "tighnari.normal.param8",
+          "offsetsMs": [
+            750,
+            750,
+            750,
+            750
+          ],
+          "snapshotOffsetMs": 167
+        },
+        {
+          "hitId": "tighnari.c6.clusterbloom-arrow",
+          "offsetsMs": [
+            750
+          ],
+          "snapshotOffsetMs": 167
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 0,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        },
+        {
+          "offsetMs": 750,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "tighnari",
+          "icdTag": "extra-attack"
+        },
+        {
+          "offsetMs": 750,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "tighnari",
+          "icdTag": "extra-attack"
+        },
+        {
+          "offsetMs": 750,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "tighnari",
+          "icdTag": "extra-attack"
+        },
+        {
+          "offsetMs": 750,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": "tighnari",
+          "icdTag": "extra-attack"
+        },
+        {
+          "offsetMs": 750,
+          "element": "dendro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "tighnari.a0.keen-sight"
+          },
+          "offsetMs": 17,
+          "durationMs": 4000,
+          "hitlagAffected": false,
+          "activation": {
+            "ascension": 1
+          }
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "tighnari.plunge",

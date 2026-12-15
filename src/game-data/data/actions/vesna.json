@@ -158,7 +158,8 @@
           ]
         }
       ],
-      "kind": "skill"
+      "kind": "skill",
+      "hiddenFromActionBar": true
     },
     {
       "id": "vesna.normal.1",
@@ -179,7 +180,8 @@
           ]
         }
       ],
-      "kind": "normal"
+      "kind": "normal",
+      "comboStep": 1
     },
     {
       "id": "vesna.normal.2",
@@ -200,7 +202,8 @@
           ]
         }
       ],
-      "kind": "normal"
+      "kind": "normal",
+      "comboStep": 2
     },
     {
       "id": "vesna.normal.3",
@@ -223,7 +226,8 @@
           ]
         }
       ],
-      "kind": "normal"
+      "kind": "normal",
+      "comboStep": 3
     },
     {
       "id": "vesna.normal.4",
@@ -244,7 +248,8 @@
           ]
         }
       ],
-      "kind": "normal"
+      "kind": "normal",
+      "comboStep": 4
     },
     {
       "id": "vesna.normal.5",
@@ -265,7 +270,8 @@
           ]
         }
       ],
-      "kind": "normal"
+      "kind": "normal",
+      "comboStep": 5
     },
     {
       "id": "vesna.normal.6",
@@ -286,7 +292,8 @@
           ]
         }
       ],
-      "kind": "normal"
+      "kind": "normal",
+      "comboStep": 6
     },
     {
       "id": "vesna.charged",
@@ -322,7 +329,8 @@
           ]
         }
       ],
-      "kind": "other"
+      "kind": "other",
+      "hiddenFromActionBar": true
     },
     {
       "id": "vesna.leave-field",
@@ -330,7 +338,8 @@
       "durationMs": null,
       "cancelAfterMs": null,
       "hits": [],
-      "kind": "other"
+      "kind": "other",
+      "hiddenFromActionBar": true
     },
     {
       "id": "vesna.plunge",

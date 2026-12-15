@@ -6,6 +6,18 @@
   "character": {
     "id": "kachina"
   },
+  "stances": [
+    {
+      "id": "mounted",
+      "role": "enhanced",
+      "entersOnActionIds": [
+        "kachina.skill.hold"
+      ],
+      "exitsOnActionIds": [
+        "kachina.skill.recast"
+      ]
+    }
+  ],
   "actions": [
     {
       "id": "kachina.normal.1",
@@ -50,7 +62,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "kachina.normal.2",
@@ -110,7 +123,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "kachina.normal.3",
@@ -155,7 +169,8 @@
             "canBeDefenseHalted": false
           }
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "kachina.normal.4",
@@ -199,7 +214,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "kachina.charged",
@@ -328,7 +344,8 @@
         "replayPolicy": "replace",
         "deployable": true,
         "hitlagAffected": false
-      }
+      },
+      "slotOrder": 1
     },
     {
       "id": "kachina.skill.hold",
@@ -356,7 +373,8 @@
         "attackSpeedAffected": false,
         "summonSpawnOffsetMs": 0
       },
-      "hits": []
+      "hits": [],
+      "slotOrder": 2
     },
     {
       "id": "kachina.skill.recast",
@@ -381,7 +399,8 @@
       "behavior": {
         "attackSpeedAffected": false
       },
-      "hits": []
+      "hits": [],
+      "layer": "L3"
     },
     {
       "id": "kachina.mounted.n1",
@@ -434,7 +453,9 @@
           "icdGroup": "default",
           "icdTag": "elemental-art"
         }
-      ]
+      ],
+      "stance": "mounted",
+      "comboStep": 1
     },
     {
       "id": "kachina.mounted.n2",
@@ -487,7 +508,9 @@
           "icdGroup": "default",
           "icdTag": "elemental-art"
         }
-      ]
+      ],
+      "stance": "mounted",
+      "comboStep": 2
     },
     {
       "id": "kachina.mounted.n3",
@@ -540,7 +563,9 @@
           "icdGroup": "default",
           "icdTag": "elemental-art"
         }
-      ]
+      ],
+      "stance": "mounted",
+      "comboStep": 3
     },
     {
       "id": "kachina.mounted.n4",
@@ -593,7 +618,9 @@
           "icdGroup": "default",
           "icdTag": "elemental-art"
         }
-      ]
+      ],
+      "stance": "mounted",
+      "comboStep": 4
     },
     {
       "id": "kachina.burst",
@@ -688,7 +715,8 @@
           "icdTag": null,
           "noICD": true
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     }
   ],
   "calculation": {

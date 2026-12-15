@@ -49,7 +49,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "lumine-geo.normal.2",
@@ -93,7 +94,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "lumine-geo.normal.3",
@@ -137,7 +139,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "lumine-geo.normal.4",
@@ -181,7 +184,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "lumine-geo.normal.5",
@@ -257,7 +261,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 5
     },
     {
       "id": "lumine-geo.charged",
@@ -459,71 +464,6 @@
         }
       ],
       "variants": {
-        "short-hold": {
-          "durationMs": 900,
-          "cancelAfterMs": 517,
-          "frames": {
-            "fps": 60,
-            "anim": 54,
-            "hit": 29,
-            "canQueueAfter": 31,
-            "cancels": {
-              "dash": 31,
-              "jump": 32,
-              "swap": 40
-            }
-          },
-          "behavior": {
-            "cooldownStartOffsetMs": 417,
-            "snapshotOffsetMs": 400,
-            "attackSpeedAffected": false
-          },
-          "hits": [
-            {
-              "hitId": "lumine-geo.skill.param1",
-              "offsetsMs": [
-                483
-              ],
-              "snapshotOffsetMs": 400,
-              "hitlag": {
-                "haltFrames": 3,
-                "factor": 0.05,
-                "canBeDefenseHalted": true,
-                "deployable": true
-              }
-            }
-          ],
-          "particles": [
-            {
-              "element": "geo",
-              "countMin": 3,
-              "countMax": 4,
-              "distribution": [
-                {
-                  "count": 3,
-                  "probability": 0.67
-                },
-                {
-                  "count": 4,
-                  "probability": 0.33
-                }
-              ],
-              "spawnOffsetMs": 483,
-              "travelMs": 1667,
-              "sourceKind": "hit",
-              "icdMs": 0
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 483,
-              "element": "geo",
-              "units": 2,
-              "icdGroup": "default",
-              "icdTag": "elemental-art"
-            }
-          ]
-        },
         "c2": {
           "summonCadence": {
             "id": "lumine-geo.meteorite-meltdown",
@@ -552,7 +492,78 @@
             "hitlagAffected": false
           }
         }
-      }
+      },
+      "slotOrder": 1
+    },
+    {
+      "id": "lumine-geo.skill.short-hold",
+      "skillId": "lumine-geo.skill",
+      "kind": "skill",
+      "variant": "short-hold",
+      "durationMs": 900,
+      "cancelAfterMs": 517,
+      "frames": {
+        "fps": 60,
+        "anim": 54,
+        "hit": 29,
+        "canQueueAfter": 31,
+        "cancels": {
+          "dash": 31,
+          "jump": 32,
+          "swap": 40
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 417,
+        "snapshotOffsetMs": 400,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "lumine-geo.skill.param1",
+          "offsetsMs": [
+            483
+          ],
+          "snapshotOffsetMs": 400,
+          "hitlag": {
+            "haltFrames": 3,
+            "factor": 0.05,
+            "canBeDefenseHalted": true,
+            "deployable": true
+          }
+        }
+      ],
+      "particles": [
+        {
+          "element": "geo",
+          "countMin": 3,
+          "countMax": 4,
+          "distribution": [
+            {
+              "count": 3,
+              "probability": 0.67
+            },
+            {
+              "count": 4,
+              "probability": 0.33
+            }
+          ],
+          "spawnOffsetMs": 483,
+          "travelMs": 1667,
+          "sourceKind": "hit",
+          "icdMs": 0
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 483,
+          "element": "geo",
+          "units": 2,
+          "icdGroup": "default",
+          "icdTag": "elemental-art"
+        }
+      ],
+      "slotOrder": 2
     },
     {
       "id": "lumine-geo.skill.meltdown",
@@ -594,7 +605,8 @@
           "icdGroup": "default",
           "icdTag": "elemental-art"
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "lumine-geo.burst",

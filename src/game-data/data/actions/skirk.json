@@ -6,6 +6,15 @@
   "character": {
     "id": "skirk"
   },
+  "stances": [
+    {
+      "id": "sevenfold",
+      "role": "enhanced",
+      "entersOnActionIds": [
+        "skirk.skill"
+      ]
+    }
+  ],
   "actions": [
     {
       "id": "skirk.normal.1",
@@ -46,7 +55,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "skirk.normal.2",
@@ -87,7 +97,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "skirk.normal.3",
@@ -138,7 +149,8 @@
             "canBeDefenseHalted": false
           }
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "skirk.normal.4",
@@ -179,7 +191,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "skirk.normal.5",
@@ -220,7 +233,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 5
     },
     {
       "id": "skirk.charged",
@@ -659,7 +673,7 @@
         }
       ],
       "stance": "sevenfold",
-      "slotOrder": 3
+      "hiddenFromActionBar": true
     },
     {
       "id": "skirk.sevenfold.low",
@@ -677,7 +691,7 @@
         }
       ],
       "stance": "sevenfold",
-      "slotOrder": 2
+      "hiddenFromActionBar": true
     },
     {
       "id": "skirk.sevenfold.high",
@@ -694,8 +708,7 @@
           ]
         }
       ],
-      "stance": "sevenfold",
-      "slotOrder": 1
+      "stance": "sevenfold"
     },
     {
       "id": "skirk.skill.c1-crystal-blade",
@@ -717,7 +730,8 @@
             null
           ]
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "skirk.burst.c6-slash",
@@ -739,7 +753,8 @@
             null
           ]
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "skirk.skill.c6-slash",
@@ -795,7 +810,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "skirk.skill.c6-retaliation",
@@ -817,7 +833,8 @@
             null
           ]
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     }
   ],
   "calculation": {
@@ -964,15 +981,6 @@
     {
       "id": "skirk.skill.c6-retaliation.timing",
       "area": "timing"
-    }
-  ],
-  "stances": [
-    {
-      "id": "sevenfold",
-      "role": "enhanced",
-      "entersOnActionIds": [
-        "skirk.skill"
-      ]
     }
   ]
 }

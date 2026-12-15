@@ -6,6 +6,16 @@
   "character": {
     "id": "lohen"
   },
+  "stances": [
+    {
+      "id": "masterstroke",
+      "role": "enhanced",
+      "entersOnActionIds": [
+        "lohen.skill"
+      ],
+      "exitsOnActionIds": []
+    }
+  ],
   "actions": [
     {
       "id": "lohen.normal.1",
@@ -21,7 +31,8 @@
             null
           ]
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "lohen.normal.2",
@@ -37,7 +48,8 @@
             null
           ]
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "lohen.normal.3",
@@ -53,7 +65,8 @@
             null
           ]
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "lohen.normal.4",
@@ -69,7 +82,8 @@
             null
           ]
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "lohen.normal.5",
@@ -91,7 +105,8 @@
             null
           ]
         }
-      ]
+      ],
+      "comboStep": 5
     },
     {
       "id": "lohen.charged",
@@ -194,7 +209,9 @@
             null
           ]
         }
-      ]
+      ],
+      "stance": "masterstroke",
+      "layer": "L3"
     },
     {
       "id": "lohen.skill.normal.1",
@@ -210,7 +227,9 @@
             null
           ]
         }
-      ]
+      ],
+      "stance": "masterstroke",
+      "comboStep": 1
     },
     {
       "id": "lohen.skill.normal.2",
@@ -226,7 +245,9 @@
             null
           ]
         }
-      ]
+      ],
+      "stance": "masterstroke",
+      "comboStep": 2
     },
     {
       "id": "lohen.skill.normal.3",
@@ -242,7 +263,9 @@
             null
           ]
         }
-      ]
+      ],
+      "stance": "masterstroke",
+      "comboStep": 3
     },
     {
       "id": "lohen.skill.normal.4",
@@ -258,7 +281,9 @@
             null
           ]
         }
-      ]
+      ],
+      "stance": "masterstroke",
+      "comboStep": 4
     },
     {
       "id": "lohen.skill.normal.5",
@@ -280,7 +305,9 @@
             null
           ]
         }
-      ]
+      ],
+      "stance": "masterstroke",
+      "comboStep": 5
     },
     {
       "id": "lohen.skill.charged",
@@ -296,7 +323,8 @@
             null
           ]
         }
-      ]
+      ],
+      "stance": "masterstroke"
     },
     {
       "id": "lohen.skill.plunge",
@@ -340,7 +368,8 @@
             }
           ]
         }
-      }
+      },
+      "stance": "masterstroke"
     },
     {
       "id": "lohen.burst",
@@ -380,7 +409,8 @@
             null
           ]
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     }
   ],
   "calculation": {

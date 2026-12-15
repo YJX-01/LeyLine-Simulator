@@ -69,7 +69,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 1
     },
     {
       "id": "furina.normal.2",
@@ -133,7 +134,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 2
     },
     {
       "id": "furina.normal.3",
@@ -197,7 +199,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 3
     },
     {
       "id": "furina.normal.4",
@@ -261,7 +264,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 4
     },
     {
       "id": "furina.charged",
@@ -337,106 +341,120 @@
           ]
         }
       ],
-      "variants": {
-        "low-plunge": {
-          "durationMs": 1250,
-          "cancelAfterMs": 1000,
-          "frames": {
-            "fps": 60,
-            "anim": 75,
-            "hit": 46,
-            "cancels": {
-              "normal": 58,
-              "charged": 56,
-              "skill": 58,
-              "burst": 58,
-              "dash": 46,
-              "walk": 73,
-              "swap": 60
-            }
-          },
-          "hits": [
-            {
-              "hitId": "furina.normal.param8",
-              "offsetsMs": [
-                767
-              ]
-            }
-          ]
-        },
-        "high-collision": {
-          "durationMs": 1267,
-          "cancelAfterMs": 1050,
-          "frames": {
-            "fps": 60,
-            "anim": 76,
-            "hit": 47,
-            "lands": [
-              40,
-              47
-            ],
-            "cancels": {
-              "normal": 59,
-              "charged": 55,
-              "skill": 59,
-              "burst": 59,
-              "dash": 47,
-              "walk": 74,
-              "swap": 63
-            }
-          },
-          "hits": [
-            {
-              "hitId": "furina.normal.param7",
-              "offsetsMs": [
-                667
-              ]
-            },
-            {
-              "hitId": "furina.normal.param9",
-              "offsetsMs": [
-                783
-              ]
-            }
-          ]
-        },
-        "low-collision": {
-          "durationMs": 1250,
-          "cancelAfterMs": 1000,
-          "frames": {
-            "fps": 60,
-            "anim": 75,
-            "hit": 46,
-            "lands": [
-              40,
-              46
-            ],
-            "cancels": {
-              "normal": 58,
-              "charged": 56,
-              "skill": 58,
-              "burst": 58,
-              "dash": 46,
-              "walk": 73,
-              "swap": 60
-            }
-          },
-          "hits": [
-            {
-              "hitId": "furina.normal.param7",
-              "offsetsMs": [
-                667
-              ]
-            },
-            {
-              "hitId": "furina.normal.param8",
-              "offsetsMs": [
-                767
-              ]
-            }
+      "slotOrder": 1
+    },
+    {
+      "id": "furina.plunge.low-plunge",
+      "skillId": "furina.normal",
+      "kind": "plunge",
+      "variant": "low-plunge",
+      "durationMs": 1250,
+      "cancelAfterMs": 1000,
+      "frames": {
+        "fps": 60,
+        "anim": 75,
+        "hit": 46,
+        "cancels": {
+          "normal": 58,
+          "charged": 56,
+          "skill": 58,
+          "burst": 58,
+          "dash": 46,
+          "walk": 73,
+          "swap": 60
+        }
+      },
+      "hits": [
+        {
+          "hitId": "furina.normal.param8",
+          "offsetsMs": [
+            767
           ]
         }
-      }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "furina.plunge.high-collision",
+      "skillId": "furina.normal",
+      "kind": "plunge",
+      "variant": "high-collision",
+      "durationMs": 1267,
+      "cancelAfterMs": 1050,
+      "frames": {
+        "fps": 60,
+        "anim": 76,
+        "hit": 47,
+        "lands": [
+          40,
+          47
+        ],
+        "cancels": {
+          "normal": 59,
+          "charged": 55,
+          "skill": 59,
+          "burst": 59,
+          "dash": 47,
+          "walk": 74,
+          "swap": 63
+        }
+      },
+      "hits": [
+        {
+          "hitId": "furina.normal.param7",
+          "offsetsMs": [
+            667
+          ]
+        },
+        {
+          "hitId": "furina.normal.param9",
+          "offsetsMs": [
+            783
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "furina.plunge.low-collision",
+      "skillId": "furina.normal",
+      "kind": "plunge",
+      "variant": "low-collision",
+      "durationMs": 1250,
+      "cancelAfterMs": 1000,
+      "frames": {
+        "fps": 60,
+        "anim": 75,
+        "hit": 46,
+        "lands": [
+          40,
+          46
+        ],
+        "cancels": {
+          "normal": 58,
+          "charged": 56,
+          "skill": 58,
+          "burst": 58,
+          "dash": 46,
+          "walk": 73,
+          "swap": 60
+        }
+      },
+      "hits": [
+        {
+          "hitId": "furina.normal.param7",
+          "offsetsMs": [
+            667
+          ]
+        },
+        {
+          "hitId": "furina.normal.param8",
+          "offsetsMs": [
+            767
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "furina.skill",
@@ -650,7 +668,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "furina.normal.2.center",
@@ -694,7 +713,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "furina.normal.3.center",
@@ -738,7 +758,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "furina.normal.4.center",
@@ -782,7 +803,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "furina.charged.center",
@@ -830,7 +852,8 @@
           "mode": "pneuma",
           "delayMs": 17
         }
-      }
+      },
+      "hiddenFromActionBar": true
     },
     {
       "id": "furina.plunge.center",
@@ -863,7 +886,8 @@
             783
           ]
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "furina.center-collision",
@@ -873,16 +897,31 @@
       "activation": {
         "constellation": 6
       },
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 1267,
+      "cancelAfterMs": 1050,
+      "frames": {
+        "fps": 60,
+        "anim": 76,
+        "hit": 40,
+        "cancels": {
+          "normal": 59,
+          "charged": 55,
+          "skill": 59,
+          "burst": 59,
+          "dash": 47,
+          "walk": 74,
+          "swap": 63
+        }
+      },
       "hits": [
         {
           "hitId": "furina.normal.c6-param7",
           "offsetsMs": [
-            null
+            667
           ]
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "furina.center-low",
@@ -892,16 +931,31 @@
       "activation": {
         "constellation": 6
       },
-      "durationMs": null,
-      "cancelAfterMs": null,
+      "durationMs": 1250,
+      "cancelAfterMs": 1000,
+      "frames": {
+        "fps": 60,
+        "anim": 75,
+        "hit": 46,
+        "cancels": {
+          "normal": 58,
+          "charged": 56,
+          "skill": 58,
+          "burst": 58,
+          "dash": 46,
+          "walk": 73,
+          "swap": 60
+        }
+      },
       "hits": [
         {
           "hitId": "furina.normal.c6-param8",
           "offsetsMs": [
-            null
+            767
           ]
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     }
   ],
   "calculation": {

@@ -36,7 +36,8 @@
             217
           ]
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "vodyanitsa.normal.2",
@@ -67,7 +68,8 @@
             217
           ]
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "vodyanitsa.normal.3",
@@ -98,7 +100,8 @@
             383
           ]
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "vodyanitsa.normal.4",
@@ -129,7 +132,8 @@
             567
           ]
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "vodyanitsa.charged",

@@ -6,6 +6,18 @@
   "character": {
     "id": "ifa"
   },
+  "stances": [
+    {
+      "id": "nightsoul",
+      "role": "enhanced",
+      "entersOnActionIds": [
+        "ifa.skill"
+      ],
+      "exitsOnActionIds": [
+        "ifa.skill.cancel"
+      ]
+    }
+  ],
   "actions": [
     {
       "id": "ifa.normal.1",
@@ -46,7 +58,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "ifa.normal.2",
@@ -87,7 +100,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "ifa.normal.3",
@@ -128,7 +142,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "ifa.charged",
@@ -189,88 +204,97 @@
           ]
         }
       ],
-      "variants": {
-        "low-plunge": {
-          "durationMs": 1183,
-          "cancelAfterMs": 950,
-          "frames": {
-            "fps": 60,
-            "anim": 71,
-            "hit": 38,
-            "canQueueAfter": 38,
-            "cancels": {
-              "normal": 50,
-              "charged": 50,
-              "skill": 38,
-              "burst": 50,
-              "dash": 42,
-              "walk": 69,
-              "swap": 57
-            }
-          },
-          "hits": [
-            {
-              "hitId": "ifa.normal.param7",
-              "offsetsMs": [
-                633
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 633,
-              "element": "anemo",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ]
-        },
-        "collision": {
-          "durationMs": 1183,
-          "cancelAfterMs": 950,
-          "frames": {
-            "fps": 60,
-            "anim": 71,
-            "hit": 38,
-            "canQueueAfter": 38,
-            "cancels": {
-              "normal": 50,
-              "charged": 50,
-              "skill": 38,
-              "burst": 50,
-              "dash": 42,
-              "walk": 69,
-              "swap": 57
-            }
-          },
-          "hits": [
-            {
-              "hitId": "ifa.normal.param6",
-              "offsetsMs": [
-                533
-              ]
-            },
-            {
-              "hitId": "ifa.normal.param7",
-              "offsetsMs": [
-                633
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 633,
-              "element": "anemo",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
+      "slotOrder": 1
+    },
+    {
+      "id": "ifa.plunge.low-plunge",
+      "skillId": "ifa.normal",
+      "kind": "plunge",
+      "variant": "low-plunge",
+      "durationMs": 1183,
+      "cancelAfterMs": 950,
+      "frames": {
+        "fps": 60,
+        "anim": 71,
+        "hit": 38,
+        "canQueueAfter": 38,
+        "cancels": {
+          "normal": 50,
+          "charged": 50,
+          "skill": 38,
+          "burst": 50,
+          "dash": 42,
+          "walk": 69,
+          "swap": 57
+        }
+      },
+      "hits": [
+        {
+          "hitId": "ifa.normal.param7",
+          "offsetsMs": [
+            633
           ]
         }
-      }
+      ],
+      "applications": [
+        {
+          "offsetMs": 633,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "ifa.plunge.collision",
+      "skillId": "ifa.normal",
+      "kind": "plunge",
+      "variant": "collision",
+      "durationMs": 1183,
+      "cancelAfterMs": 950,
+      "frames": {
+        "fps": 60,
+        "anim": 71,
+        "hit": 38,
+        "canQueueAfter": 38,
+        "cancels": {
+          "normal": 50,
+          "charged": 50,
+          "skill": 38,
+          "burst": 50,
+          "dash": 42,
+          "walk": 69,
+          "swap": 57
+        }
+      },
+      "hits": [
+        {
+          "hitId": "ifa.normal.param6",
+          "offsetsMs": [
+            533
+          ]
+        },
+        {
+          "hitId": "ifa.normal.param7",
+          "offsetsMs": [
+            633
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 633,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "ifa.skill",
@@ -347,7 +371,8 @@
         "cooldownStartOffsetMs": 0,
         "attackSpeedAffected": false
       },
-      "hits": []
+      "hits": [],
+      "layer": "L3"
     },
     {
       "id": "ifa.skill.plunge",
@@ -410,7 +435,8 @@
             }
           ]
         }
-      }
+      },
+      "stance": "nightsoul"
     },
     {
       "id": "ifa.skill.tonic-shot.tap",
@@ -475,7 +501,9 @@
           "icdGroup": "ifa-skill-hit",
           "icdTag": "ifa-skill"
         }
-      ]
+      ],
+      "stance": "nightsoul",
+      "comboStep": 1
     },
     {
       "id": "ifa.skill.tonic-shot.hold",
@@ -540,7 +568,8 @@
           "icdGroup": "ifa-skill-hit",
           "icdTag": "ifa-skill"
         }
-      ]
+      ],
+      "stance": "nightsoul"
     },
     {
       "id": "ifa.skill.tonic-shot.hold.c6",
@@ -625,7 +654,8 @@
           "icdGroup": "ifa-skill-hit",
           "icdTag": "ifa-skill"
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "ifa.dash.nightsoul",
@@ -644,7 +674,8 @@
           "skill": 9
         }
       },
-      "hits": []
+      "hits": [],
+      "stance": "nightsoul"
     },
     {
       "id": "ifa.burst",
@@ -713,25 +744,75 @@
             "constellation": 4
           }
         }
+      ]
+    },
+    {
+      "id": "ifa.burst.nightsoul",
+      "skillId": "ifa.burst",
+      "kind": "burst",
+      "variant": "nightsoul",
+      "durationMs": 1317,
+      "cancelAfterMs": 1067,
+      "frames": {
+        "fps": 60,
+        "anim": 79,
+        "hit": 41,
+        "canQueueAfter": 64,
+        "cancels": {
+          "normal": 67,
+          "charged": 68,
+          "skill": 68,
+          "dash": 64
+        }
+      },
+      "behavior": {
+        "cooldownStartOffsetMs": 0,
+        "energyDrainOffsetMs": 67,
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "ifa.burst.param1",
+          "offsetsMs": [
+            683
+          ]
+        }
       ],
-      "variants": {
-        "nightsoul": {
-          "durationMs": 1317,
-          "cancelAfterMs": 1067,
-          "frames": {
-            "fps": 60,
-            "anim": 79,
-            "hit": 41,
-            "canQueueAfter": 64,
-            "cancels": {
-              "normal": 67,
-              "charged": 68,
-              "skill": 68,
-              "dash": 64
-            }
+      "applications": [
+        {
+          "offsetMs": 683,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "summonCadence": {
+        "id": "ifa.sedation-mark",
+        "spawnOffsetMs": 683,
+        "firstTickOffsetMs": 633,
+        "durationMs": 634,
+        "tickCap": 1,
+        "hitId": "ifa.burst.param2",
+        "snapshotOffsetMs": 1317,
+        "replayPolicy": "coexist",
+        "deployable": true
+      },
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "ifa.c4.sedation-mastery"
+          },
+          "offsetMs": 0,
+          "durationMs": 15000,
+          "hitlagAffected": true,
+          "activation": {
+            "constellation": 4
           }
         }
-      }
+      ],
+      "stance": "nightsoul"
     }
   ],
   "calculation": {

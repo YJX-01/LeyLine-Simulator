@@ -46,7 +46,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "escoffier.normal.2",
@@ -87,7 +88,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "escoffier.normal.3",
@@ -143,7 +145,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "escoffier.charged",
@@ -212,103 +215,117 @@
           ]
         }
       ],
-      "variants": {
-        "low-plunge": {
-          "durationMs": 1267,
-          "cancelAfterMs": 1017,
-          "frames": {
-            "fps": 60,
-            "anim": 76,
-            "hit": 41,
-            "cancels": {
-              "normal": 59,
-              "skill": 58,
-              "burst": 58,
-              "dash": 75,
-              "walk": 74,
-              "swap": 61
-            }
-          },
-          "hits": [
-            {
-              "hitId": "escoffier.normal.param8",
-              "offsetsMs": [
-                683
-              ]
-            }
-          ]
-        },
-        "high-collision": {
-          "durationMs": 1283,
-          "cancelAfterMs": 1050,
-          "frames": {
-            "fps": 60,
-            "anim": 77,
-            "hit": 43,
-            "lands": [
-              35,
-              43
-            ],
-            "cancels": {
-              "normal": 60,
-              "skill": 61,
-              "burst": 60,
-              "jump": 76,
-              "walk": 76,
-              "swap": 63
-            }
-          },
-          "hits": [
-            {
-              "hitId": "escoffier.normal.param7",
-              "offsetsMs": [
-                583
-              ]
-            },
-            {
-              "hitId": "escoffier.normal.param9",
-              "offsetsMs": [
-                717
-              ]
-            }
-          ]
-        },
-        "low-collision": {
-          "durationMs": 1267,
-          "cancelAfterMs": 1017,
-          "frames": {
-            "fps": 60,
-            "anim": 76,
-            "hit": 41,
-            "lands": [
-              35,
-              41
-            ],
-            "cancels": {
-              "normal": 59,
-              "skill": 58,
-              "burst": 58,
-              "dash": 75,
-              "walk": 74,
-              "swap": 61
-            }
-          },
-          "hits": [
-            {
-              "hitId": "escoffier.normal.param7",
-              "offsetsMs": [
-                583
-              ]
-            },
-            {
-              "hitId": "escoffier.normal.param8",
-              "offsetsMs": [
-                683
-              ]
-            }
+      "slotOrder": 1
+    },
+    {
+      "id": "escoffier.plunge.low-plunge",
+      "skillId": "escoffier.normal",
+      "kind": "plunge",
+      "variant": "low-plunge",
+      "durationMs": 1267,
+      "cancelAfterMs": 1017,
+      "frames": {
+        "fps": 60,
+        "anim": 76,
+        "hit": 41,
+        "cancels": {
+          "normal": 59,
+          "skill": 58,
+          "burst": 58,
+          "dash": 75,
+          "walk": 74,
+          "swap": 61
+        }
+      },
+      "hits": [
+        {
+          "hitId": "escoffier.normal.param8",
+          "offsetsMs": [
+            683
           ]
         }
-      }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "escoffier.plunge.high-collision",
+      "skillId": "escoffier.normal",
+      "kind": "plunge",
+      "variant": "high-collision",
+      "durationMs": 1283,
+      "cancelAfterMs": 1050,
+      "frames": {
+        "fps": 60,
+        "anim": 77,
+        "hit": 43,
+        "lands": [
+          35,
+          43
+        ],
+        "cancels": {
+          "normal": 60,
+          "skill": 61,
+          "burst": 60,
+          "jump": 76,
+          "walk": 76,
+          "swap": 63
+        }
+      },
+      "hits": [
+        {
+          "hitId": "escoffier.normal.param7",
+          "offsetsMs": [
+            583
+          ]
+        },
+        {
+          "hitId": "escoffier.normal.param9",
+          "offsetsMs": [
+            717
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "escoffier.plunge.low-collision",
+      "skillId": "escoffier.normal",
+      "kind": "plunge",
+      "variant": "low-collision",
+      "durationMs": 1267,
+      "cancelAfterMs": 1017,
+      "frames": {
+        "fps": 60,
+        "anim": 76,
+        "hit": 41,
+        "lands": [
+          35,
+          41
+        ],
+        "cancels": {
+          "normal": 59,
+          "skill": 58,
+          "burst": 58,
+          "dash": 75,
+          "walk": 74,
+          "swap": 61
+        }
+      },
+      "hits": [
+        {
+          "hitId": "escoffier.normal.param7",
+          "offsetsMs": [
+            583
+          ]
+        },
+        {
+          "hitId": "escoffier.normal.param8",
+          "offsetsMs": [
+            683
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "escoffier.skill",
@@ -506,7 +523,8 @@
           "icdGroup": "escoffier-skill",
           "icdTag": "elemental-art"
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     }
   ],
   "calculation": {

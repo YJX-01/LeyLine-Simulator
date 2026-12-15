@@ -48,7 +48,8 @@
           "icdGroup": "default",
           "icdTag": "mona-water-damage"
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "mona.normal.2",
@@ -91,7 +92,8 @@
           "icdGroup": "default",
           "icdTag": "mona-water-damage"
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "mona.normal.3",
@@ -134,7 +136,8 @@
           "icdGroup": "default",
           "icdTag": "mona-water-damage"
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "mona.normal.4",
@@ -176,7 +179,8 @@
           "icdGroup": "default",
           "icdTag": "mona-water-damage"
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "mona.normal.c2-charged",
@@ -225,7 +229,8 @@
             "constellation": 2
           }
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "mona.charged",
@@ -281,58 +286,64 @@
             "constellation": 2
           }
         }
-      ],
-      "variants": {
-        "from-normal": {
-          "durationMs": 1650,
-          "cancelAfterMs": 667,
-          "frames": {
-            "fps": 60,
-            "anim": 99,
-            "hit": 52,
-            "windup": 14,
-            "canQueueAfter": 40,
-            "cancels": {
-              "charged": 91,
-              "skill": 78,
-              "burst": 54,
-              "dash": 58,
-              "jump": 50,
-              "swap": 40
-            }
-          },
-          "hits": [
-            {
-              "hitId": "mona.normal.param5",
-              "offsetsMs": [
-                867
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 867,
-              "element": "hydro",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ],
-          "spawnsBuffs": [
-            {
-              "buff": {
-                "id": "mona.c2.hexerei-mastery"
-              },
-              "offsetMs": 867,
-              "durationMs": 12000,
-              "activation": {
-                "constellation": 2
-              }
-            }
+      ]
+    },
+    {
+      "id": "mona.charged.from-normal",
+      "skillId": "mona.normal",
+      "kind": "charged",
+      "variant": "from-normal",
+      "durationMs": 1650,
+      "cancelAfterMs": 667,
+      "frames": {
+        "fps": 60,
+        "anim": 99,
+        "hit": 52,
+        "windup": 14,
+        "canQueueAfter": 40,
+        "cancels": {
+          "charged": 91,
+          "skill": 78,
+          "burst": 54,
+          "dash": 58,
+          "jump": 50,
+          "swap": 40
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": false
+      },
+      "hits": [
+        {
+          "hitId": "mona.normal.param5",
+          "offsetsMs": [
+            867
           ]
         }
-      }
+      ],
+      "applications": [
+        {
+          "offsetMs": 867,
+          "element": "hydro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "spawnsBuffs": [
+        {
+          "buff": {
+            "id": "mona.c2.hexerei-mastery"
+          },
+          "offsetMs": 867,
+          "durationMs": 12000,
+          "activation": {
+            "constellation": 2
+          }
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "mona.plunge",
@@ -517,7 +528,8 @@
           "deployable": true,
           "hitlagAffected": false
         }
-      ]
+      ],
+      "slotOrder": 1
     },
     {
       "id": "mona.skill.hold",
@@ -593,7 +605,8 @@
           "deployable": true,
           "hitlagAffected": false
         }
-      ]
+      ],
+      "slotOrder": 2
     },
     {
       "id": "mona.burst",

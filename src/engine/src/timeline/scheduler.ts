@@ -357,7 +357,7 @@ export function spawnActionChildren(
             timingSource: entry.timingSource,
           });
           if (entry.timingSource === 'estimated' && timing.timingSource !== 'estimated') {
-            pushGap(gaps, item, 'timing', `命中 ${entry.hitId} 缺少实测命中偏移，已按通用参考时长估算`);
+            pushGap(gaps, item, 'timing', `命中 ${entry.hitId} 缺少实测命中偏移，已按通用帧表排布`);
           }
         }
         if (spec.channel) {
@@ -549,7 +549,7 @@ export function summarizeTimelineSchedule(
         });
 
     if (spec.behavior && Object.hasOwn(spec.behavior, 'cooldownStartOffsetMs') && spec.behavior.cooldownStartOffsetMs === null) {
-      pushGap(gaps, item, 'resource', '冷却起算偏移未测定（null），当前按施放起点估算冷却');
+      pushGap(gaps, item, 'resource', '冷却起算偏移未测定（null），当前按施放起点起算冷却');
     }
     if (item.kind === 'burst' && spec.behavior && Object.hasOwn(spec.behavior, 'energyDrainOffsetMs') && spec.behavior.energyDrainOffsetMs === null) {
       pushGap(gaps, item, 'resource', '爆发耗能偏移未测定（null），当前按施放起点检查能量');

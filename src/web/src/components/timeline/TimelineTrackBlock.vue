@@ -77,7 +77,7 @@ const emit = defineEmits<{
       <template v-else>
         <span class="clip-title">{{ label }}</span>
         <CornerBadge v-if="variantBadge" small>{{ variantBadge }}</CornerBadge>
-        <CornerBadge v-if="estimated" small transparent>估</CornerBadge>
+        <CornerBadge v-if="estimated" small transparent>通</CornerBadge>
       </template>
       <span
         v-if="!locked"

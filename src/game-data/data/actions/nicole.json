@@ -36,7 +36,8 @@
             167
           ]
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "nicole.normal.2",
@@ -67,7 +68,8 @@
             133
           ]
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "nicole.normal.3",
@@ -98,7 +100,8 @@
             633
           ]
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "nicole.charged",
@@ -309,7 +312,8 @@
             500
           ]
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "nicole.c1.unity",
@@ -336,7 +340,8 @@
             500
           ]
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     }
   ],
   "calculation": {

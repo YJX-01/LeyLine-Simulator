@@ -69,7 +69,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 1
     },
     {
       "id": "venti.normal.1.c1-windsunder",
@@ -130,7 +131,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "venti.normal.2",
@@ -181,7 +183,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 2
     },
     {
       "id": "venti.normal.2.c1-windsunder",
@@ -230,7 +233,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "venti.normal.3",
@@ -281,7 +285,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 3
     },
     {
       "id": "venti.normal.3.c1-windsunder",
@@ -330,7 +335,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "venti.normal.4",
@@ -394,7 +400,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 4
     },
     {
       "id": "venti.normal.4.c1-windsunder",
@@ -455,7 +462,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "venti.normal.5",
@@ -506,7 +514,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 5
     },
     {
       "id": "venti.normal.5.c1-windsunder",
@@ -555,7 +564,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "venti.normal.6",
@@ -606,7 +616,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 6
     },
     {
       "id": "venti.normal.6.c1-windsunder",
@@ -655,7 +666,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "venti.aim",
@@ -697,37 +709,40 @@
           "icdTag": "extra-attack"
         }
       ],
-      "variants": {
-        "unaimed": {
-          "durationMs": 383,
-          "cancelAfterMs": 250,
-          "frames": {
-            "fps": 60,
-            "anim": 23,
-            "hit": 15,
-            "canQueueAfter": 15,
-            "cancels": {
-              "dash": 15,
-              "jump": 15
-            }
-          },
-          "hits": [
-            {
-              "hitId": "venti.normal.param7",
-              "offsetsMs": [
-                250
-              ],
-              "hitlag": {
-                "haltFrames": 7.2,
-                "factor": 0.01,
-                "canBeDefenseHalted": false,
-                "deployable": true
-              }
-            }
-          ],
-          "applications": []
+      "slotOrder": 1
+    },
+    {
+      "id": "venti.aim.unaimed",
+      "skillId": "venti.normal",
+      "kind": "aim",
+      "variant": "unaimed",
+      "durationMs": 383,
+      "cancelAfterMs": 250,
+      "frames": {
+        "fps": 60,
+        "anim": 23,
+        "hit": 15,
+        "canQueueAfter": 15,
+        "cancels": {
+          "dash": 15,
+          "jump": 15
         }
-      }
+      },
+      "hits": [
+        {
+          "hitId": "venti.normal.param7",
+          "offsetsMs": [
+            250
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
+        }
+      ],
+      "slotOrder": 2
     },
     {
       "id": "venti.aim.c1",
@@ -799,50 +814,56 @@
           "icdTag": "extra-attack"
         }
       ],
-      "variants": {
-        "c1-unaimed": {
-          "durationMs": 383,
-          "cancelAfterMs": 250,
-          "frames": {
-            "fps": 60,
-            "anim": 23,
-            "hit": 15,
-            "canQueueAfter": 15,
-            "cancels": {
-              "dash": 15,
-              "jump": 15
-            }
-          },
-          "hits": [
-            {
-              "hitId": "venti.normal.param7",
-              "offsetsMs": [
-                250
-              ],
-              "hitlag": {
-                "haltFrames": 7.2,
-                "factor": 0.01,
-                "canBeDefenseHalted": false,
-                "deployable": true
-              }
-            },
-            {
-              "hitId": "venti.c1.split-arrow-aimed",
-              "offsetsMs": [
-                250,
-                250
-              ],
-              "hitlag": {
-                "haltFrames": 7.2,
-                "factor": 0.01,
-                "canBeDefenseHalted": false,
-                "deployable": true
-              }
-            }
-          ],
-          "applications": []
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "venti.aim.c1.c1-unaimed",
+      "skillId": "venti.normal",
+      "kind": "aim",
+      "variant": "c1-unaimed",
+      "activation": {
+        "constellation": 1
+      },
+      "durationMs": 383,
+      "cancelAfterMs": 250,
+      "frames": {
+        "fps": 60,
+        "anim": 23,
+        "hit": 15,
+        "canQueueAfter": 15,
+        "cancels": {
+          "dash": 15,
+          "jump": 15
         }
-      }
+      },
+      "hits": [
+        {
+          "hitId": "venti.normal.param7",
+          "offsetsMs": [
+            250
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
+        },
+        {
+          "hitId": "venti.c1.split-arrow-aimed",
+          "offsetsMs": [
+            250,
+            250
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "venti.plunge",
@@ -866,18 +887,6 @@
         }
       ],
       "variants": {
-        "low-plunge": {
-          "durationMs": null,
-          "cancelAfterMs": null,
-          "hits": [
-            {
-              "hitId": "venti.normal.param10",
-              "offsetsMs": [
-                null
-              ]
-            }
-          ]
-        },
         "collision": {
           "hits": [
             {
@@ -894,7 +903,31 @@
             }
           ]
         }
-      }
+      },
+      "slotOrder": 1
+    },
+    {
+      "id": "venti.plunge.low-plunge",
+      "skillId": "venti.normal",
+      "kind": "plunge",
+      "variant": "low-plunge",
+      "durationMs": null,
+      "cancelAfterMs": null,
+      "frames": {
+        "fps": 60,
+        "anim": 58,
+        "hit": 58,
+        "canQueueAfter": 58
+      },
+      "hits": [
+        {
+          "hitId": "venti.normal.param10",
+          "offsetsMs": [
+            null
+          ]
+        }
+      ],
+      "slotOrder": 2
     },
     {
       "id": "venti.skill",
@@ -960,7 +993,8 @@
             "constellation": 2
           }
         }
-      ]
+      ],
+      "slotOrder": 1
     },
     {
       "id": "venti.skill.hold",
@@ -1022,7 +1056,8 @@
             "constellation": 2
           }
         }
-      ]
+      ],
+      "slotOrder": 2
     },
     {
       "id": "venti.burst",

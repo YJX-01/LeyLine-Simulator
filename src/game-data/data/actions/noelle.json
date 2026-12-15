@@ -6,6 +6,16 @@
   "character": {
     "id": "noelle"
   },
+  "stances": [
+    {
+      "id": "sweeping-time",
+      "role": "enhanced",
+      "entersOnActionIds": [
+        "noelle.burst"
+      ],
+      "exitsOnActionIds": []
+    }
+  ],
   "actions": [
     {
       "id": "noelle.normal.1",
@@ -52,20 +62,64 @@
         }
       ],
       "applications": [],
-      "variants": {
-        "sweeping-time": {
-          "applications": [
-            {
-              "offsetMs": 450,
-              "element": "geo",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ]
+      "comboStep": 1
+    },
+    {
+      "id": "noelle.normal.1.sweeping-time",
+      "skillId": "noelle.normal",
+      "kind": "normal",
+      "variant": "sweeping-time",
+      "durationMs": 900,
+      "cancelAfterMs": 450,
+      "frames": {
+        "fps": 60,
+        "anim": 54,
+        "hit": 27,
+        "canQueueAfter": 27,
+        "cancels": {
+          "aim": 27,
+          "skill": 27,
+          "burst": 27,
+          "dash": 27,
+          "jump": 27,
+          "swap": 27,
+          "normal": 38,
+          "charged": 41
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
         }
-      }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "noelle.normal.param1",
+          "offsetsMs": [
+            450
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 450,
+          "element": "geo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "stance": "sweeping-time",
+      "comboStep": 1
     },
     {
       "id": "noelle.normal.2",
@@ -112,20 +166,64 @@
         }
       ],
       "applications": [],
-      "variants": {
-        "sweeping-time": {
-          "applications": [
-            {
-              "offsetMs": 400,
-              "element": "geo",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ]
+      "comboStep": 2
+    },
+    {
+      "id": "noelle.normal.2.sweeping-time",
+      "skillId": "noelle.normal",
+      "kind": "normal",
+      "variant": "sweeping-time",
+      "durationMs": 1100,
+      "cancelAfterMs": 400,
+      "frames": {
+        "fps": 60,
+        "anim": 66,
+        "hit": 24,
+        "canQueueAfter": 24,
+        "cancels": {
+          "aim": 24,
+          "skill": 24,
+          "burst": 24,
+          "dash": 24,
+          "jump": 24,
+          "swap": 24,
+          "normal": 46,
+          "charged": 48
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
         }
-      }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "noelle.normal.param2",
+          "offsetsMs": [
+            400
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 400,
+          "element": "geo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "stance": "sweeping-time",
+      "comboStep": 2
     },
     {
       "id": "noelle.normal.3",
@@ -172,54 +270,64 @@
         }
       ],
       "applications": [],
-      "variants": {
-        "sweeping-time": {
-          "frames": {
-            "fps": 60,
-            "anim": 72,
-            "hit": 19,
-            "canQueueAfter": 19,
-            "cancels": {
-              "aim": 19,
-              "skill": 19,
-              "burst": 19,
-              "dash": 19,
-              "jump": 19,
-              "swap": 19,
-              "normal": 31,
-              "charged": 40
-            },
-            "hitlag": {
-              "haltFrames": 6,
-              "factor": 0.01,
-              "canBeDefenseHalted": true
-            }
-          },
-          "hits": [
-            {
-              "hitId": "noelle.normal.param3",
-              "offsetsMs": [
-                317
-              ],
-              "hitlag": {
-                "haltFrames": 6,
-                "factor": 0.01,
-                "canBeDefenseHalted": true
-              }
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 317,
-              "element": "geo",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ]
+      "comboStep": 3
+    },
+    {
+      "id": "noelle.normal.3.sweeping-time",
+      "skillId": "noelle.normal",
+      "kind": "normal",
+      "variant": "sweeping-time",
+      "durationMs": 1200,
+      "cancelAfterMs": 317,
+      "frames": {
+        "fps": 60,
+        "anim": 72,
+        "hit": 19,
+        "canQueueAfter": 19,
+        "cancels": {
+          "aim": 19,
+          "skill": 19,
+          "burst": 19,
+          "dash": 19,
+          "jump": 19,
+          "swap": 19,
+          "normal": 31,
+          "charged": 40
+        },
+        "hitlag": {
+          "haltFrames": 6,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
         }
-      }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "noelle.normal.param3",
+          "offsetsMs": [
+            317
+          ],
+          "hitlag": {
+            "haltFrames": 6,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 317,
+          "element": "geo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "stance": "sweeping-time",
+      "comboStep": 3
     },
     {
       "id": "noelle.normal.4",
@@ -266,20 +374,64 @@
         }
       ],
       "applications": [],
-      "variants": {
-        "sweeping-time": {
-          "applications": [
-            {
-              "offsetMs": 683,
-              "element": "geo",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ]
+      "comboStep": 4
+    },
+    {
+      "id": "noelle.normal.4.sweeping-time",
+      "skillId": "noelle.normal",
+      "kind": "normal",
+      "variant": "sweeping-time",
+      "durationMs": 1867,
+      "cancelAfterMs": 683,
+      "frames": {
+        "fps": 60,
+        "anim": 112,
+        "hit": 41,
+        "canQueueAfter": 41,
+        "cancels": {
+          "aim": 41,
+          "skill": 41,
+          "burst": 41,
+          "dash": 41,
+          "jump": 41,
+          "swap": 41,
+          "normal": 106,
+          "charged": 109
+        },
+        "hitlag": {
+          "haltFrames": 9,
+          "factor": 0.01,
+          "canBeDefenseHalted": true
         }
-      }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "hits": [
+        {
+          "hitId": "noelle.normal.param4",
+          "offsetsMs": [
+            683
+          ],
+          "hitlag": {
+            "haltFrames": 9,
+            "factor": 0.01,
+            "canBeDefenseHalted": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 683,
+          "element": "geo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "stance": "sweeping-time",
+      "comboStep": 4
     },
     {
       "id": "noelle.charged",
@@ -311,30 +463,7 @@
       "behavior": {
         "attackSpeedAffected": true
       },
-      "hits": [
-        {
-          "hitId": "noelle.normal.param5",
-          "offsetsMs": [
-            383
-          ],
-          "hitlag": {
-            "haltFrames": 1.8,
-            "factor": 0.01,
-            "canBeDefenseHalted": true
-          }
-        },
-        {
-          "hitId": "noelle.normal.param6",
-          "offsetsMs": [
-            433
-          ],
-          "hitlag": {
-            "haltFrames": 9,
-            "factor": 0.01,
-            "canBeDefenseHalted": true
-          }
-        }
-      ],
+      "hits": [],
       "applications": [],
       "variants": {
         "final": {
@@ -350,29 +479,83 @@
                 "canBeDefenseHalted": true
               }
             }
-          ]
-        },
-        "sweeping-time": {
-          "applications": [
-            {
-              "offsetMs": 383,
-              "element": "geo",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            },
-            {
-              "offsetMs": 433,
-              "element": "geo",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ]
+          ],
+          "channel": null
         }
+      },
+      "channel": {
+        "defaultDurationMs": 1000,
+        "minDurationMs": 383,
+        "maxDurationMs": 5000,
+        "windupMs": 933,
+        "recoveryMs": 650,
+        "tickIntervalMs": 383,
+        "firstTickOffsetMs": 383,
+        "tickHitId": "noelle.normal.param5",
+        "finishHitId": "noelle.normal.param6"
       }
+    },
+    {
+      "id": "noelle.charged.sweeping-time",
+      "skillId": "noelle.normal",
+      "kind": "charged",
+      "variant": "sweeping-time",
+      "durationMs": 1800,
+      "cancelAfterMs": 0,
+      "frames": {
+        "fps": 60,
+        "anim": 108,
+        "hit": 26,
+        "lands": [
+          23,
+          26
+        ],
+        "windup": 56,
+        "canQueueAfter": 26,
+        "cancels": {
+          "normal": 106,
+          "skill": 63,
+          "burst": 63,
+          "dash": 0,
+          "jump": 0,
+          "swap": 0,
+          "walk": 103
+        }
+      },
+      "behavior": {
+        "attackSpeedAffected": true
+      },
+      "channel": {
+        "defaultDurationMs": 1000,
+        "minDurationMs": 383,
+        "maxDurationMs": 5000,
+        "windupMs": 933,
+        "recoveryMs": 650,
+        "tickIntervalMs": 383,
+        "firstTickOffsetMs": 383,
+        "tickHitId": "noelle.normal.param5",
+        "finishHitId": "noelle.normal.param6"
+      },
+      "hits": [],
+      "applications": [
+        {
+          "offsetMs": 383,
+          "element": "geo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        },
+        {
+          "offsetMs": 433,
+          "element": "geo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "stance": "sweeping-time"
     },
     {
       "id": "noelle.plunge",
@@ -405,154 +588,205 @@
         }
       ],
       "applications": [],
-      "variants": {
-        "low-plunge": {
-          "durationMs": 1333,
-          "cancelAfterMs": 650,
-          "frames": {
-            "fps": 60,
-            "anim": 80,
-            "hit": 39,
-            "canQueueAfter": 39,
-            "cancels": {
-              "normal": 51,
-              "charged": 51,
-              "skill": 51,
-              "burst": 50,
-              "dash": 39,
-              "swap": 62
-            }
-          },
-          "hits": [
-            {
-              "hitId": "noelle.normal.param10",
-              "offsetsMs": [
-                650
-              ]
-            }
-          ],
-          "applications": []
-        },
-        "collision": {
-          "frames": {
-            "fps": 60,
-            "anim": 82,
-            "hit": 42,
-            "lands": [
-              33,
-              42
-            ],
-            "canQueueAfter": 42,
-            "cancels": {
-              "normal": 53,
-              "charged": 52,
-              "skill": 52,
-              "burst": 52,
-              "dash": 42,
-              "walk": 81,
-              "swap": 64
-            }
-          },
-          "hits": [
-            {
-              "hitId": "noelle.normal.param9",
-              "offsetsMs": [
-                550
-              ]
-            },
-            {
-              "hitId": "noelle.normal.param11",
-              "offsetsMs": [
-                700
-              ]
-            }
-          ]
-        },
-        "low-collision": {
-          "durationMs": 1333,
-          "cancelAfterMs": 650,
-          "frames": {
-            "fps": 60,
-            "anim": 80,
-            "hit": 39,
-            "lands": [
-              33,
-              39
-            ],
-            "canQueueAfter": 39,
-            "cancels": {
-              "normal": 51,
-              "charged": 51,
-              "skill": 51,
-              "burst": 50,
-              "dash": 39,
-              "swap": 62
-            }
-          },
-          "hits": [
-            {
-              "hitId": "noelle.normal.param9",
-              "offsetsMs": [
-                550
-              ]
-            },
-            {
-              "hitId": "noelle.normal.param10",
-              "offsetsMs": [
-                650
-              ]
-            }
-          ]
-        },
-        "sweeping-time": {
-          "applications": [
-            {
-              "offsetMs": 700,
-              "element": "geo",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ]
-        },
-        "low-plunge-sweeping-time": {
-          "durationMs": 1333,
-          "cancelAfterMs": 650,
-          "frames": {
-            "fps": 60,
-            "anim": 80,
-            "hit": 39,
-            "canQueueAfter": 39,
-            "cancels": {
-              "normal": 51,
-              "charged": 51,
-              "skill": 51,
-              "burst": 50,
-              "dash": 39,
-              "swap": 62
-            }
-          },
-          "hits": [
-            {
-              "hitId": "noelle.normal.param10",
-              "offsetsMs": [
-                650
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 650,
-              "element": "geo",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
+      "slotOrder": 1
+    },
+    {
+      "id": "noelle.plunge.low-plunge",
+      "skillId": "noelle.normal",
+      "kind": "plunge",
+      "variant": "low-plunge",
+      "durationMs": 1333,
+      "cancelAfterMs": 650,
+      "frames": {
+        "fps": 60,
+        "anim": 80,
+        "hit": 39,
+        "canQueueAfter": 39,
+        "cancels": {
+          "normal": 51,
+          "charged": 51,
+          "skill": 51,
+          "burst": 50,
+          "dash": 39,
+          "swap": 62
+        }
+      },
+      "hits": [
+        {
+          "hitId": "noelle.normal.param10",
+          "offsetsMs": [
+            650
           ]
         }
-      }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "noelle.plunge.collision",
+      "skillId": "noelle.normal",
+      "kind": "plunge",
+      "variant": "collision",
+      "durationMs": 1367,
+      "cancelAfterMs": 700,
+      "frames": {
+        "fps": 60,
+        "anim": 82,
+        "hit": 42,
+        "lands": [
+          33,
+          42
+        ],
+        "canQueueAfter": 42,
+        "cancels": {
+          "normal": 53,
+          "charged": 52,
+          "skill": 52,
+          "burst": 52,
+          "dash": 42,
+          "walk": 81,
+          "swap": 64
+        }
+      },
+      "hits": [
+        {
+          "hitId": "noelle.normal.param9",
+          "offsetsMs": [
+            550
+          ]
+        },
+        {
+          "hitId": "noelle.normal.param11",
+          "offsetsMs": [
+            700
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "noelle.plunge.low-collision",
+      "skillId": "noelle.normal",
+      "kind": "plunge",
+      "variant": "low-collision",
+      "durationMs": 1333,
+      "cancelAfterMs": 650,
+      "frames": {
+        "fps": 60,
+        "anim": 80,
+        "hit": 39,
+        "lands": [
+          33,
+          39
+        ],
+        "canQueueAfter": 39,
+        "cancels": {
+          "normal": 51,
+          "charged": 51,
+          "skill": 51,
+          "burst": 50,
+          "dash": 39,
+          "swap": 62
+        }
+      },
+      "hits": [
+        {
+          "hitId": "noelle.normal.param9",
+          "offsetsMs": [
+            550
+          ]
+        },
+        {
+          "hitId": "noelle.normal.param10",
+          "offsetsMs": [
+            650
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "noelle.plunge.sweeping-time",
+      "skillId": "noelle.normal",
+      "kind": "plunge",
+      "variant": "sweeping-time",
+      "durationMs": 1367,
+      "cancelAfterMs": 700,
+      "frames": {
+        "fps": 60,
+        "anim": 82,
+        "hit": 42,
+        "canQueueAfter": 42,
+        "cancels": {
+          "normal": 53,
+          "charged": 52,
+          "skill": 52,
+          "burst": 52,
+          "dash": 42,
+          "walk": 81,
+          "swap": 64
+        }
+      },
+      "hits": [
+        {
+          "hitId": "noelle.normal.param11",
+          "offsetsMs": [
+            700
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 700,
+          "element": "geo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "stance": "sweeping-time"
+    },
+    {
+      "id": "noelle.plunge.low-plunge-sweeping-time",
+      "skillId": "noelle.normal",
+      "kind": "plunge",
+      "variant": "low-plunge-sweeping-time",
+      "durationMs": 1333,
+      "cancelAfterMs": 650,
+      "frames": {
+        "fps": 60,
+        "anim": 80,
+        "hit": 39,
+        "canQueueAfter": 39,
+        "cancels": {
+          "normal": 51,
+          "charged": 51,
+          "skill": 51,
+          "burst": 50,
+          "dash": 39,
+          "swap": 62
+        }
+      },
+      "hits": [
+        {
+          "hitId": "noelle.normal.param10",
+          "offsetsMs": [
+            650
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 650,
+          "element": "geo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "hiddenFromActionBar": true,
+      "stance": "sweeping-time"
     },
     {
       "id": "noelle.skill",
@@ -661,7 +895,8 @@
           "icdGroup": "default",
           "icdTag": "elemental-art"
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "noelle.burst",

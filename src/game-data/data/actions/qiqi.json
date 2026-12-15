@@ -49,7 +49,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "qiqi.normal.2",
@@ -93,7 +94,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "qiqi.normal.3",
@@ -141,7 +143,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "qiqi.normal.4",
@@ -190,7 +193,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "qiqi.normal.5",
@@ -233,7 +237,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 5
     },
     {
       "id": "qiqi.charged",
@@ -301,104 +306,120 @@
           ]
         }
       ],
-      "variants": {
-        "low-plunge": {
-          "durationMs": 1267,
-          "cancelAfterMs": 767,
-          "frames": {
-            "fps": 60,
-            "anim": 76,
-            "hit": 46,
-            "canQueueAfter": 46,
-            "cancels": {
-              "normal": 58,
-              "skill": 59,
-              "burst": 59,
-              "dash": 46,
-              "walk": 75,
-              "swap": 61
-            }
-          },
-          "hits": [
-            {
-              "hitId": "qiqi.normal.param9",
-              "offsetsMs": [
-                767
-              ]
-            }
-          ]
-        },
-        "collision": {
-          "frames": {
-            "fps": 60,
-            "anim": 77,
-            "hit": 46,
-            "lands": [
-              40,
-              46
-            ],
-            "canQueueAfter": 46,
-            "cancels": {
-              "normal": 59,
-              "skill": 60,
-              "burst": 61,
-              "dash": 46,
-              "jump": 76,
-              "swap": 63
-            }
-          },
-          "hits": [
-            {
-              "hitId": "qiqi.normal.param8",
-              "offsetsMs": [
-                667
-              ]
-            },
-            {
-              "hitId": "qiqi.normal.param10",
-              "offsetsMs": [
-                767
-              ]
-            }
-          ]
-        },
-        "low-collision": {
-          "durationMs": 1267,
-          "cancelAfterMs": 767,
-          "frames": {
-            "fps": 60,
-            "anim": 76,
-            "hit": 46,
-            "lands": [
-              40,
-              46
-            ],
-            "canQueueAfter": 46,
-            "cancels": {
-              "normal": 58,
-              "skill": 59,
-              "burst": 59,
-              "dash": 46,
-              "walk": 75,
-              "swap": 61
-            }
-          },
-          "hits": [
-            {
-              "hitId": "qiqi.normal.param8",
-              "offsetsMs": [
-                667
-              ]
-            },
-            {
-              "hitId": "qiqi.normal.param9",
-              "offsetsMs": [
-                767
-              ]
-            }
+      "slotOrder": 1
+    },
+    {
+      "id": "qiqi.plunge.low-plunge",
+      "skillId": "qiqi.normal",
+      "kind": "plunge",
+      "variant": "low-plunge",
+      "durationMs": 1267,
+      "cancelAfterMs": 767,
+      "frames": {
+        "fps": 60,
+        "anim": 76,
+        "hit": 46,
+        "canQueueAfter": 46,
+        "cancels": {
+          "normal": 58,
+          "skill": 59,
+          "burst": 59,
+          "dash": 46,
+          "walk": 75,
+          "swap": 61
+        }
+      },
+      "hits": [
+        {
+          "hitId": "qiqi.normal.param9",
+          "offsetsMs": [
+            767
           ]
         }
-      }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "qiqi.plunge.collision",
+      "skillId": "qiqi.normal",
+      "kind": "plunge",
+      "variant": "collision",
+      "durationMs": 1283,
+      "cancelAfterMs": 767,
+      "frames": {
+        "fps": 60,
+        "anim": 77,
+        "hit": 46,
+        "lands": [
+          40,
+          46
+        ],
+        "canQueueAfter": 46,
+        "cancels": {
+          "normal": 59,
+          "skill": 60,
+          "burst": 61,
+          "dash": 46,
+          "jump": 76,
+          "swap": 63
+        }
+      },
+      "hits": [
+        {
+          "hitId": "qiqi.normal.param8",
+          "offsetsMs": [
+            667
+          ]
+        },
+        {
+          "hitId": "qiqi.normal.param10",
+          "offsetsMs": [
+            767
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "qiqi.plunge.low-collision",
+      "skillId": "qiqi.normal",
+      "kind": "plunge",
+      "variant": "low-collision",
+      "durationMs": 1267,
+      "cancelAfterMs": 767,
+      "frames": {
+        "fps": 60,
+        "anim": 76,
+        "hit": 46,
+        "lands": [
+          40,
+          46
+        ],
+        "canQueueAfter": 46,
+        "cancels": {
+          "normal": 58,
+          "skill": 59,
+          "burst": 59,
+          "dash": 46,
+          "walk": 75,
+          "swap": 61
+        }
+      },
+      "hits": [
+        {
+          "hitId": "qiqi.normal.param8",
+          "offsetsMs": [
+            667
+          ]
+        },
+        {
+          "hitId": "qiqi.normal.param9",
+          "offsetsMs": [
+            767
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "qiqi.skill",
@@ -514,7 +535,8 @@
           "icdGroup": "default",
           "icdTag": "qiqi-elemental-art"
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "qiqi.burst",

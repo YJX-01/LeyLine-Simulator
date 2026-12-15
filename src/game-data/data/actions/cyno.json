@@ -6,6 +6,15 @@
   "character": {
     "id": "cyno"
   },
+  "stances": [
+    {
+      "id": "pactsworn",
+      "role": "enhanced",
+      "entersOnActionIds": [
+        "cyno.burst"
+      ]
+    }
+  ],
   "actions": [
     {
       "id": "cyno.normal.1",
@@ -46,7 +55,8 @@
             "canBeDefenseHalted": false
           }
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "cyno.normal.2",
@@ -87,7 +97,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "cyno.normal.3",
@@ -138,7 +149,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "cyno.normal.4",
@@ -178,7 +190,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "cyno.charged",
@@ -243,104 +256,120 @@
           ]
         }
       ],
-      "variants": {
-        "low-plunge": {
-          "durationMs": 1200,
-          "cancelAfterMs": 967,
-          "frames": {
-            "fps": 60,
-            "anim": 72,
-            "hit": 44,
-            "canQueueAfter": 58,
-            "cancels": {
-              "normal": 58,
-              "skill": 58,
-              "burst": 58,
-              "dash": 59,
-              "jump": 59,
-              "swap": 61
-            }
-          },
-          "hits": [
-            {
-              "hitId": "cyno.normal.param9",
-              "offsetsMs": [
-                733
-              ]
-            }
-          ]
-        },
-        "collision": {
-          "frames": {
-            "fps": 60,
-            "anim": 75,
-            "hit": 46,
-            "lands": [
-              38,
-              46
-            ],
-            "canQueueAfter": 59,
-            "cancels": {
-              "normal": 59,
-              "skill": 59,
-              "burst": 59,
-              "dash": 59,
-              "jump": 59,
-              "swap": 63
-            }
-          },
-          "hits": [
-            {
-              "hitId": "cyno.normal.param8",
-              "offsetsMs": [
-                633
-              ]
-            },
-            {
-              "hitId": "cyno.normal.param10",
-              "offsetsMs": [
-                767
-              ]
-            }
-          ]
-        },
-        "low-plunge-collision": {
-          "durationMs": 1200,
-          "cancelAfterMs": 967,
-          "frames": {
-            "fps": 60,
-            "anim": 72,
-            "hit": 44,
-            "lands": [
-              38,
-              44
-            ],
-            "canQueueAfter": 58,
-            "cancels": {
-              "normal": 58,
-              "skill": 58,
-              "burst": 58,
-              "dash": 59,
-              "jump": 59,
-              "swap": 61
-            }
-          },
-          "hits": [
-            {
-              "hitId": "cyno.normal.param8",
-              "offsetsMs": [
-                633
-              ]
-            },
-            {
-              "hitId": "cyno.normal.param9",
-              "offsetsMs": [
-                733
-              ]
-            }
+      "slotOrder": 1
+    },
+    {
+      "id": "cyno.plunge.low-plunge",
+      "skillId": "cyno.normal",
+      "kind": "plunge",
+      "variant": "low-plunge",
+      "durationMs": 1200,
+      "cancelAfterMs": 967,
+      "frames": {
+        "fps": 60,
+        "anim": 72,
+        "hit": 44,
+        "canQueueAfter": 58,
+        "cancels": {
+          "normal": 58,
+          "skill": 58,
+          "burst": 58,
+          "dash": 59,
+          "jump": 59,
+          "swap": 61
+        }
+      },
+      "hits": [
+        {
+          "hitId": "cyno.normal.param9",
+          "offsetsMs": [
+            733
           ]
         }
-      }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "cyno.plunge.collision",
+      "skillId": "cyno.normal",
+      "kind": "plunge",
+      "variant": "collision",
+      "durationMs": 1250,
+      "cancelAfterMs": 983,
+      "frames": {
+        "fps": 60,
+        "anim": 75,
+        "hit": 46,
+        "lands": [
+          38,
+          46
+        ],
+        "canQueueAfter": 59,
+        "cancels": {
+          "normal": 59,
+          "skill": 59,
+          "burst": 59,
+          "dash": 59,
+          "jump": 59,
+          "swap": 63
+        }
+      },
+      "hits": [
+        {
+          "hitId": "cyno.normal.param8",
+          "offsetsMs": [
+            633
+          ]
+        },
+        {
+          "hitId": "cyno.normal.param10",
+          "offsetsMs": [
+            767
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "cyno.plunge.low-plunge-collision",
+      "skillId": "cyno.normal",
+      "kind": "plunge",
+      "variant": "low-plunge-collision",
+      "durationMs": 1200,
+      "cancelAfterMs": 967,
+      "frames": {
+        "fps": 60,
+        "anim": 72,
+        "hit": 44,
+        "lands": [
+          38,
+          44
+        ],
+        "canQueueAfter": 58,
+        "cancels": {
+          "normal": 58,
+          "skill": 58,
+          "burst": 58,
+          "dash": 59,
+          "jump": 59,
+          "swap": 61
+        }
+      },
+      "hits": [
+        {
+          "hitId": "cyno.normal.param8",
+          "offsetsMs": [
+            633
+          ]
+        },
+        {
+          "hitId": "cyno.normal.param9",
+          "offsetsMs": [
+            733
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "cyno.skill",
@@ -998,135 +1027,153 @@
           "noICD": true
         }
       ],
-      "variants": {
-        "pactsworn-low-plunge": {
-          "durationMs": 1233,
-          "cancelAfterMs": 950,
-          "frames": {
-            "fps": 60,
-            "anim": 74,
-            "hit": 47,
-            "canQueueAfter": 57,
-            "cancels": {
-              "normal": 58,
-              "skill": 57,
-              "burst": 57,
-              "dash": 59,
-              "jump": 58,
-              "swap": 62
-            }
-          },
-          "hits": [
-            {
-              "hitId": "cyno.burst.param10",
-              "offsetsMs": [
-                783
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 783,
-              "element": "electro",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ]
-        },
-        "pactsworn-collision": {
-          "frames": {
-            "fps": 60,
-            "anim": 74,
-            "hit": 48,
-            "lands": [
-              41,
-              48
-            ],
-            "canQueueAfter": 60,
-            "cancels": {
-              "normal": 60,
-              "skill": 60,
-              "burst": 60,
-              "dash": 61,
-              "jump": 61,
-              "swap": 63
-            }
-          },
-          "hits": [
-            {
-              "hitId": "cyno.burst.param9",
-              "offsetsMs": [
-                683
-              ]
-            },
-            {
-              "hitId": "cyno.burst.param11",
-              "offsetsMs": [
-                800
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 800,
-              "element": "electro",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ]
-        },
-        "pactsworn-low-plunge-collision": {
-          "durationMs": 1233,
-          "cancelAfterMs": 950,
-          "frames": {
-            "fps": 60,
-            "anim": 74,
-            "hit": 47,
-            "lands": [
-              41,
-              47
-            ],
-            "canQueueAfter": 57,
-            "cancels": {
-              "normal": 58,
-              "skill": 57,
-              "burst": 57,
-              "dash": 59,
-              "jump": 58,
-              "swap": 62
-            }
-          },
-          "hits": [
-            {
-              "hitId": "cyno.burst.param9",
-              "offsetsMs": [
-                683
-              ]
-            },
-            {
-              "hitId": "cyno.burst.param10",
-              "offsetsMs": [
-                783
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 783,
-              "element": "electro",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ]
+      "stance": "pactsworn"
+    },
+    {
+      "id": "cyno.burst.plunge.pactsworn-low-plunge",
+      "skillId": "cyno.burst",
+      "kind": "plunge",
+      "variant": "pactsworn-low-plunge",
+      "durationMs": 1233,
+      "cancelAfterMs": 950,
+      "frames": {
+        "fps": 60,
+        "anim": 74,
+        "hit": 47,
+        "canQueueAfter": 57,
+        "cancels": {
+          "normal": 58,
+          "skill": 57,
+          "burst": 57,
+          "dash": 59,
+          "jump": 58,
+          "swap": 62
         }
       },
-      "stance": "pactsworn"
+      "hits": [
+        {
+          "hitId": "cyno.burst.param10",
+          "offsetsMs": [
+            783
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 783,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "stance": "pactsworn",
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "cyno.burst.plunge.pactsworn-collision",
+      "skillId": "cyno.burst",
+      "kind": "plunge",
+      "variant": "pactsworn-collision",
+      "durationMs": 1233,
+      "cancelAfterMs": 1000,
+      "frames": {
+        "fps": 60,
+        "anim": 74,
+        "hit": 48,
+        "lands": [
+          41,
+          48
+        ],
+        "canQueueAfter": 60,
+        "cancels": {
+          "normal": 60,
+          "skill": 60,
+          "burst": 60,
+          "dash": 61,
+          "jump": 61,
+          "swap": 63
+        }
+      },
+      "hits": [
+        {
+          "hitId": "cyno.burst.param9",
+          "offsetsMs": [
+            683
+          ]
+        },
+        {
+          "hitId": "cyno.burst.param11",
+          "offsetsMs": [
+            800
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 800,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "stance": "pactsworn",
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "cyno.burst.plunge.pactsworn-low-plunge-collision",
+      "skillId": "cyno.burst",
+      "kind": "plunge",
+      "variant": "pactsworn-low-plunge-collision",
+      "durationMs": 1233,
+      "cancelAfterMs": 950,
+      "frames": {
+        "fps": 60,
+        "anim": 74,
+        "hit": 47,
+        "lands": [
+          41,
+          47
+        ],
+        "canQueueAfter": 57,
+        "cancels": {
+          "normal": 58,
+          "skill": 57,
+          "burst": 57,
+          "dash": 59,
+          "jump": 58,
+          "swap": 62
+        }
+      },
+      "hits": [
+        {
+          "hitId": "cyno.burst.param9",
+          "offsetsMs": [
+            683
+          ]
+        },
+        {
+          "hitId": "cyno.burst.param10",
+          "offsetsMs": [
+            783
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 783,
+          "element": "electro",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "stance": "pactsworn",
+      "hiddenFromActionBar": true
     }
   ],
   "calculation": {
@@ -1222,14 +1269,5 @@
     "stateMachine": {
       "id": "cyno.actions.state"
     }
-  },
-  "stances": [
-    {
-      "id": "pactsworn",
-      "role": "enhanced",
-      "entersOnActionIds": [
-        "cyno.burst"
-      ]
-    }
-  ]
+  }
 }

@@ -74,7 +74,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 1
     },
     {
       "id": "wriothesley.normal.2",
@@ -143,7 +144,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 2
     },
     {
       "id": "wriothesley.normal.3",
@@ -239,7 +241,8 @@
           ],
           "applications": []
         }
-      }
+      },
+      "comboStep": 3
     },
     {
       "id": "wriothesley.normal.4",
@@ -325,7 +328,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 4
     },
     {
       "id": "wriothesley.normal.5",
@@ -460,7 +464,8 @@
           ],
           "applications": []
         }
-      }
+      },
+      "comboStep": 5
     },
     {
       "id": "wriothesley.charged",
@@ -676,41 +681,6 @@
         }
       ],
       "variants": {
-        "low-plunge": {
-          "durationMs": 1250,
-          "cancelAfterMs": 733,
-          "frames": {
-            "fps": 60,
-            "anim": 75,
-            "hit": 44,
-            "canQueueAfter": 44,
-            "cancels": {
-              "normal": 62,
-              "skill": 63,
-              "burst": 64,
-              "dash": 44,
-              "swap": 49
-            }
-          },
-          "hits": [
-            {
-              "hitId": "wriothesley.normal.param10",
-              "offsetsMs": [
-                733
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 733,
-              "element": "cryo",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ]
-        },
         "collision": {
           "hits": [
             {
@@ -736,49 +706,95 @@
               "noICD": true
             }
           ]
-        },
-        "low-plunge-collision": {
-          "durationMs": 1250,
-          "cancelAfterMs": 733,
-          "frames": {
-            "fps": 60,
-            "anim": 75,
-            "hit": 44,
-            "canQueueAfter": 44,
-            "cancels": {
-              "normal": 62,
-              "skill": 63,
-              "burst": 64,
-              "dash": 44,
-              "swap": 49
-            }
-          },
-          "hits": [
-            {
-              "hitId": "wriothesley.normal.param9",
-              "offsetsMs": [
-                633
-              ]
-            },
-            {
-              "hitId": "wriothesley.normal.param10",
-              "offsetsMs": [
-                733
-              ]
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 733,
-              "element": "cryo",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
+        }
+      },
+      "slotOrder": 1
+    },
+    {
+      "id": "wriothesley.plunge.low-plunge",
+      "skillId": "wriothesley.normal",
+      "kind": "plunge",
+      "variant": "low-plunge",
+      "durationMs": 1250,
+      "cancelAfterMs": 733,
+      "frames": {
+        "fps": 60,
+        "anim": 75,
+        "hit": 44,
+        "canQueueAfter": 44,
+        "cancels": {
+          "normal": 62,
+          "skill": 63,
+          "burst": 64,
+          "dash": 44,
+          "swap": 49
+        }
+      },
+      "hits": [
+        {
+          "hitId": "wriothesley.normal.param10",
+          "offsetsMs": [
+            733
           ]
         }
-      }
+      ],
+      "applications": [
+        {
+          "offsetMs": 733,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "wriothesley.plunge.low-plunge-collision",
+      "skillId": "wriothesley.normal",
+      "kind": "plunge",
+      "variant": "low-plunge-collision",
+      "durationMs": 1250,
+      "cancelAfterMs": 733,
+      "frames": {
+        "fps": 60,
+        "anim": 75,
+        "hit": 44,
+        "canQueueAfter": 44,
+        "cancels": {
+          "normal": 62,
+          "skill": 63,
+          "burst": 64,
+          "dash": 44,
+          "swap": 49
+        }
+      },
+      "hits": [
+        {
+          "hitId": "wriothesley.normal.param9",
+          "offsetsMs": [
+            633
+          ]
+        },
+        {
+          "hitId": "wriothesley.normal.param10",
+          "offsetsMs": [
+            733
+          ]
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 733,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "wriothesley.skill",

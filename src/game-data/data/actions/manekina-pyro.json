@@ -21,7 +21,8 @@
             null
           ]
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "manekina-pyro.normal.2",
@@ -37,7 +38,8 @@
             null
           ]
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "manekina-pyro.normal.3",
@@ -54,7 +56,8 @@
             null
           ]
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "manekina-pyro.normal.4",
@@ -70,7 +73,8 @@
             null
           ]
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "manekina-pyro.charged",
@@ -221,7 +225,8 @@
             null
           ]
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     }
   ],
   "calculation": {

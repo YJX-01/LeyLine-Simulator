@@ -265,7 +265,7 @@ function matchActionDefCandidates(
       };
     }
     const kindMatches = bySkill.filter(entry =>
-      entry.kind === 'skill' && (!entry.variant || entry.variant.toLowerCase() === 'tap'),
+      entry.kind === 'skill' && entry.layer !== 'L3' && !entry.hiddenFromActionBar && (!entry.variant || entry.variant.toLowerCase() === 'tap'),
     );
     if (kindMatches.length === 1) return { action: kindMatches[0] };
     if (bySkill.length === 1 && !NON_BASE_SKILL_ID_PATTERN.test(bySkill[0].id) && !bySkill[0].variant) {
@@ -312,6 +312,20 @@ function matchActionDefCandidates(
       };
     }
     if (exactVariant.length > 1) {
+      const kindFiltered = query.kind ? exactVariant.filter(entry => entry.kind === query.kind) : exactVariant;
+      if (kindFiltered.length === 1) {
+        return {
+          action: kindFiltered[0],
+          variantKey: kindFiltered[0].variants?.[query.variant] ? query.variant : undefined,
+        };
+      }
+      const visibleExact = kindFiltered.filter(entry => !entry.hiddenFromActionBar);
+      if (visibleExact.length === 1) {
+        return {
+          action: visibleExact[0],
+          variantKey: visibleExact[0].variants?.[query.variant] ? query.variant : undefined,
+        };
+      }
       return {
         ambiguous: true,
         gapReason: `变体 ${query.variant} 存在多个动作定义，无法唯一确定，已保留动作供手动指定`,
@@ -327,16 +341,65 @@ function matchActionDefCandidates(
     if (baseBursts.length === 1) return { action: baseBursts[0] };
   }
 
-  if (query.kind === 'charged') {
+  if (query.kind === 'charged' && (!query.variant || lowerVariant === 'charged')) {
     const chargedMatches = bySkill.filter(entry =>
       entry.kind === 'charged' || entry.variant === 'charged' || CHARGED_ID_PATTERN.test(entry.id),
     );
     if (chargedMatches.length === 1) return { action: chargedMatches[0] };
+    if (chargedMatches.length > 1) {
+      const primaryCharged = chargedMatches.filter(entry =>
+        !entry.hiddenFromActionBar && !entry.stance && (entry.slotOrder === 1 || !entry.variant || entry.variant === 'charged'),
+      );
+      if (primaryCharged.length === 1) return { action: primaryCharged[0] };
+      const exactCharged = chargedMatches.filter(entry => !entry.hiddenFromActionBar && !entry.stance && entry.variant === 'charged');
+      if (exactCharged.length === 1) return { action: exactCharged[0] };
+    }
     // Bow characters often declare only `aim` without a separate `charged` entry.
-    const baseAimMatches = bySkill.filter(entry =>
-      entry.kind === 'aim' && (!entry.variant || entry.variant === 'aim'),
+    const visibleBaseAim = bySkill.filter(entry =>
+      entry.kind === 'aim' && !entry.hiddenFromActionBar && !entry.stance,
     );
-    if (baseAimMatches.length === 1) return { action: baseAimMatches[0] };
+    if (visibleBaseAim.length === 1) return { action: visibleBaseAim[0] };
+    if (visibleBaseAim.length > 1) {
+      const primaryAim = visibleBaseAim.filter(entry => entry.slotOrder === 1 || !entry.variant || entry.variant === 'aim');
+      if (primaryAim.length === 1) return { action: primaryAim[0] };
+      const slotOneAim = visibleBaseAim.filter(entry => entry.slotOrder === 1);
+      if (slotOneAim.length === 1) return { action: slotOneAim[0] };
+    }
+  }
+
+  if (query.kind === 'aim' && !query.variant) {
+    const visibleBaseAim = bySkill.filter(entry =>
+      entry.kind === 'aim' && !entry.hiddenFromActionBar && !entry.stance,
+    );
+    if (visibleBaseAim.length === 1) return { action: visibleBaseAim[0] };
+    if (visibleBaseAim.length > 1) {
+      const primaryAim = visibleBaseAim.filter(entry => entry.slotOrder === 1 || !entry.variant || entry.variant === 'aim');
+      if (primaryAim.length === 1) return { action: primaryAim[0] };
+      const slotOneAim = visibleBaseAim.filter(entry => entry.slotOrder === 1);
+      if (slotOneAim.length === 1) return { action: slotOneAim[0] };
+    }
+  }
+
+  if (query.kind === 'plunge' && !query.variant) {
+    const visibleBasePlunge = bySkill.filter(entry =>
+      entry.kind === 'plunge' && !entry.hiddenFromActionBar && !entry.stance,
+    );
+    if (visibleBasePlunge.length === 1) return { action: visibleBasePlunge[0] };
+    if (visibleBasePlunge.length > 1) {
+      const primaryPlunge = visibleBasePlunge.filter(entry =>
+        entry.slotOrder === 1 || !entry.variant || entry.variant === 'plunge' || entry.variant === 'high-plunge',
+      );
+      if (primaryPlunge.length === 1) return { action: primaryPlunge[0] };
+      const slotOnePlunge = visibleBasePlunge.filter(entry => entry.slotOrder === 1);
+      if (slotOnePlunge.length === 1) return { action: slotOnePlunge[0] };
+    }
+  }
+
+  if (query.kind === 'normal' && !query.variant) {
+    const visibleBaseNormal = bySkill.filter(entry =>
+      entry.kind === 'normal' && !entry.hiddenFromActionBar && !entry.stance,
+    );
+    if (visibleBaseNormal.length === 1) return { action: visibleBaseNormal[0] };
   }
 
   if (query.kind === 'normal' && lowerVariant) {

@@ -477,7 +477,7 @@ function cleanText(value: string): string {
               @toggle="recordInfoExpanded = !recordInfoExpanded"
             />
             <span v-if="selectedActionTiming" class="summary-source-tag">
-              {{ selectedActionTiming.timingSource === 'measured' ? '实测帧' : selectedActionTiming.timingSource === 'override' ? '已覆写' : '参考估算' }}
+              {{ selectedActionTiming.timingSource === 'measured' ? '实测帧' : selectedActionTiming.timingSource === 'override' ? '已覆写' : '通用帧表' }}
             </span>
           </header>
           <div :id="`${idPrefix}-record-info-body`" v-show="recordInfoExpanded" class="inspector-section-body">

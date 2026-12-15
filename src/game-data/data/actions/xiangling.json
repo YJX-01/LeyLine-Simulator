@@ -48,7 +48,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "xiangling.normal.2",
@@ -91,7 +92,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "xiangling.normal.3",
@@ -129,7 +131,8 @@
             300
           ]
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "xiangling.normal.4",
@@ -171,7 +174,8 @@
             483
           ]
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "xiangling.normal.5",
@@ -214,7 +218,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 5
     },
     {
       "id": "xiangling.normal.5.c2",
@@ -271,7 +276,8 @@
         "replayPolicy": "replace",
         "deployable": true,
         "hitlagAffected": true
-      }
+      },
+      "hiddenFromActionBar": true
     },
     {
       "id": "xiangling.charged",
@@ -342,105 +348,119 @@
           ]
         }
       ],
-      "variants": {
-        "low-plunge": {
-          "durationMs": 1283,
-          "cancelAfterMs": 967,
-          "frames": {
-            "fps": 60,
-            "anim": 77,
-            "hit": 45,
-            "canQueueAfter": 58,
-            "cancels": {
-              "normal": 59,
-              "skill": 59,
-              "burst": 58,
-              "dash": 75,
-              "walk": 74,
-              "swap": 62
-            }
-          },
-          "hits": [
-            {
-              "hitId": "xiangling.normal.param9",
-              "offsetsMs": [
-                750
-              ]
-            }
-          ]
-        },
-        "high-collision": {
-          "durationMs": 1283,
-          "cancelAfterMs": 967,
-          "frames": {
-            "fps": 60,
-            "anim": 77,
-            "hit": 46,
-            "lands": [
-              39,
-              46
-            ],
-            "canQueueAfter": 58,
-            "cancels": {
-              "normal": 58,
-              "skill": 60,
-              "burst": 60,
-              "walk": 76,
-              "swap": 63
-            }
-          },
-          "hits": [
-            {
-              "hitId": "xiangling.normal.param8",
-              "offsetsMs": [
-                650
-              ]
-            },
-            {
-              "hitId": "xiangling.normal.param10",
-              "offsetsMs": [
-                767
-              ]
-            }
-          ]
-        },
-        "low-collision": {
-          "durationMs": 1283,
-          "cancelAfterMs": 967,
-          "frames": {
-            "fps": 60,
-            "anim": 77,
-            "hit": 45,
-            "lands": [
-              39,
-              45
-            ],
-            "canQueueAfter": 58,
-            "cancels": {
-              "normal": 59,
-              "skill": 59,
-              "burst": 58,
-              "dash": 75,
-              "walk": 74,
-              "swap": 62
-            }
-          },
-          "hits": [
-            {
-              "hitId": "xiangling.normal.param8",
-              "offsetsMs": [
-                650
-              ]
-            },
-            {
-              "hitId": "xiangling.normal.param9",
-              "offsetsMs": [
-                750
-              ]
-            }
+      "slotOrder": 1
+    },
+    {
+      "id": "xiangling.plunge.low-plunge",
+      "skillId": "xiangling.normal",
+      "kind": "plunge",
+      "variant": "low-plunge",
+      "durationMs": 1283,
+      "cancelAfterMs": 967,
+      "frames": {
+        "fps": 60,
+        "anim": 77,
+        "hit": 45,
+        "canQueueAfter": 58,
+        "cancels": {
+          "normal": 59,
+          "skill": 59,
+          "burst": 58,
+          "dash": 75,
+          "walk": 74,
+          "swap": 62
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xiangling.normal.param9",
+          "offsetsMs": [
+            750
           ]
         }
-      }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "xiangling.plunge.high-collision",
+      "skillId": "xiangling.normal",
+      "kind": "plunge",
+      "variant": "high-collision",
+      "durationMs": 1283,
+      "cancelAfterMs": 967,
+      "frames": {
+        "fps": 60,
+        "anim": 77,
+        "hit": 46,
+        "lands": [
+          39,
+          46
+        ],
+        "canQueueAfter": 58,
+        "cancels": {
+          "normal": 58,
+          "skill": 60,
+          "burst": 60,
+          "walk": 76,
+          "swap": 63
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xiangling.normal.param8",
+          "offsetsMs": [
+            650
+          ]
+        },
+        {
+          "hitId": "xiangling.normal.param10",
+          "offsetsMs": [
+            767
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
+    },
+    {
+      "id": "xiangling.plunge.low-collision",
+      "skillId": "xiangling.normal",
+      "kind": "plunge",
+      "variant": "low-collision",
+      "durationMs": 1283,
+      "cancelAfterMs": 967,
+      "frames": {
+        "fps": 60,
+        "anim": 77,
+        "hit": 45,
+        "lands": [
+          39,
+          45
+        ],
+        "canQueueAfter": 58,
+        "cancels": {
+          "normal": 59,
+          "skill": 59,
+          "burst": 58,
+          "dash": 75,
+          "walk": 74,
+          "swap": 62
+        }
+      },
+      "hits": [
+        {
+          "hitId": "xiangling.normal.param8",
+          "offsetsMs": [
+            650
+          ]
+        },
+        {
+          "hitId": "xiangling.normal.param9",
+          "offsetsMs": [
+            750
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "xiangling.skill",

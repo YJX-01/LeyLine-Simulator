@@ -50,7 +50,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "yaoyao.normal.2",
@@ -95,7 +96,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "yaoyao.normal.3",
@@ -150,7 +152,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "yaoyao.normal.4",
@@ -194,7 +197,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "yaoyao.charged",
@@ -417,7 +421,8 @@
             "constellation": 4
           }
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "yaoyao.burst",

@@ -38,7 +38,8 @@
             250
           ]
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "fischl.normal.2",
@@ -71,7 +72,8 @@
             183
           ]
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "fischl.normal.3",
@@ -104,7 +106,8 @@
             400
           ]
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "fischl.normal.4",
@@ -137,7 +140,8 @@
             433
           ]
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "fischl.normal.5",
@@ -170,7 +174,8 @@
             350
           ]
         }
-      ]
+      ],
+      "comboStep": 5
     },
     {
       "id": "fischl.normal.1.c1",
@@ -212,7 +217,8 @@
             250
           ]
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "fischl.normal.2.c1",
@@ -254,7 +260,8 @@
             183
           ]
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "fischl.normal.3.c1",
@@ -296,7 +303,8 @@
             400
           ]
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "fischl.normal.4.c1",
@@ -338,7 +346,8 @@
             433
           ]
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "fischl.normal.5.c1",
@@ -380,7 +389,8 @@
             350
           ]
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "fischl.aim",
@@ -417,31 +427,34 @@
           "noICD": true
         }
       ],
-      "variants": {
-        "unaimed": {
-          "durationMs": 417,
-          "cancelAfterMs": 250,
-          "frames": {
-            "fps": 60,
-            "anim": 25,
-            "hit": 15,
-            "canQueueAfter": 15,
-            "cancels": {
-              "dash": 15,
-              "jump": 15
-            }
-          },
-          "hits": [
-            {
-              "hitId": "fischl.normal.param6",
-              "offsetsMs": [
-                250
-              ]
-            }
-          ],
-          "applications": []
+      "slotOrder": 1
+    },
+    {
+      "id": "fischl.aim.unaimed",
+      "skillId": "fischl.normal",
+      "kind": "aim",
+      "variant": "unaimed",
+      "durationMs": 417,
+      "cancelAfterMs": 250,
+      "frames": {
+        "fps": 60,
+        "anim": 25,
+        "hit": 15,
+        "canQueueAfter": 15,
+        "cancels": {
+          "dash": 15,
+          "jump": 15
         }
-      }
+      },
+      "hits": [
+        {
+          "hitId": "fischl.normal.param6",
+          "offsetsMs": [
+            250
+          ]
+        }
+      ],
+      "slotOrder": 2
     },
     {
       "id": "fischl.aim.stellar-predator",
@@ -480,7 +493,8 @@
           "icdTag": null,
           "noICD": true
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "fischl.plunge",
@@ -636,7 +650,8 @@
         "snapshotOffsetMs": 33,
         "attackSpeedAffected": false
       },
-      "hits": []
+      "hits": [],
+      "layer": "L3"
     },
     {
       "id": "fischl.burst",
@@ -846,7 +861,8 @@
         "replayPolicy": "replace",
         "deployable": true,
         "hitlagAffected": false
-      }
+      },
+      "hiddenFromActionBar": true
     },
     {
       "id": "fischl.a4.skill",
@@ -883,7 +899,8 @@
           "icdTag": null,
           "noICD": true
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "fischl.a4.burst",
@@ -920,7 +937,8 @@
           "icdTag": null,
           "noICD": true
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "fischl.c6.skill",
@@ -956,7 +974,8 @@
           "icdGroup": "fischl",
           "icdTag": "elemental-art"
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "fischl.c6.burst",
@@ -992,7 +1011,8 @@
           "icdGroup": "fischl",
           "icdTag": "elemental-art"
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     }
   ],
   "calculation": {

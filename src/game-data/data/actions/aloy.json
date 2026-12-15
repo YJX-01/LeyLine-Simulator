@@ -79,7 +79,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 1
     },
     {
       "id": "aloy.normal.2",
@@ -130,7 +131,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 2
     },
     {
       "id": "aloy.normal.3",
@@ -181,7 +183,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 3
     },
     {
       "id": "aloy.normal.4",
@@ -232,7 +235,8 @@
             }
           ]
         }
-      }
+      },
+      "comboStep": 4
     },
     {
       "id": "aloy.aim",
@@ -269,31 +273,34 @@
           "noICD": true
         }
       ],
-      "variants": {
-        "unaimed": {
-          "durationMs": 417,
-          "cancelAfterMs": 250,
-          "frames": {
-            "fps": 60,
-            "anim": 25,
-            "hit": 15,
-            "canQueueAfter": 15,
-            "cancels": {
-              "dash": 15,
-              "jump": 15
-            }
-          },
-          "hits": [
-            {
-              "hitId": "aloy.normal.param6",
-              "offsetsMs": [
-                250
-              ]
-            }
-          ],
-          "applications": []
+      "slotOrder": 1
+    },
+    {
+      "id": "aloy.aim.unaimed",
+      "skillId": "aloy.normal",
+      "kind": "aim",
+      "variant": "unaimed",
+      "durationMs": 417,
+      "cancelAfterMs": 250,
+      "frames": {
+        "fps": 60,
+        "anim": 25,
+        "hit": 15,
+        "canQueueAfter": 15,
+        "cancels": {
+          "dash": 15,
+          "jump": 15
         }
-      }
+      },
+      "hits": [
+        {
+          "hitId": "aloy.normal.param6",
+          "offsetsMs": [
+            250
+          ]
+        }
+      ],
+      "slotOrder": 2
     },
     {
       "id": "aloy.plunge",
@@ -555,7 +562,8 @@
             "ascension": 1
           }
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "aloy.burst",

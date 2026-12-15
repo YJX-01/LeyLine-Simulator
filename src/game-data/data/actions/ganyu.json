@@ -38,7 +38,8 @@
             217
           ]
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "ganyu.normal.2",
@@ -71,7 +72,8 @@
             233
           ]
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "ganyu.normal.3",
@@ -104,7 +106,8 @@
             333
           ]
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "ganyu.normal.4",
@@ -137,7 +140,8 @@
             433
           ]
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "ganyu.normal.5",
@@ -170,7 +174,8 @@
             350
           ]
         }
-      ]
+      ],
+      "comboStep": 5
     },
     {
       "id": "ganyu.normal.6",
@@ -203,7 +208,8 @@
             367
           ]
         }
-      ]
+      ],
+      "comboStep": 6
     },
     {
       "id": "ganyu.aim",
@@ -286,79 +292,89 @@
           }
         }
       ],
-      "variants": {
-        "unaimed": {
-          "durationMs": 417,
-          "cancelAfterMs": 250,
-          "frames": {
-            "fps": 60,
-            "anim": 25,
-            "hit": 15,
-            "canQueueAfter": 15,
-            "cancels": {
-              "dash": 15,
-              "jump": 15
-            }
-          },
-          "hits": [
-            {
-              "hitId": "ganyu.normal.param7",
-              "offsetsMs": [
-                250
-              ],
-              "hitlag": {
-                "haltFrames": 7.2,
-                "factor": 0.01,
-                "canBeDefenseHalted": false,
-                "deployable": true
-              }
-            }
-          ],
-          "applications": [],
-          "summonCadence": null,
-          "spawnsBuffs": []
-        },
-        "aim-lv1": {
-          "durationMs": 1417,
-          "cancelAfterMs": 1233,
-          "frames": {
-            "fps": 60,
-            "anim": 85,
-            "hit": 74,
-            "canQueueAfter": 74,
-            "cancels": {
-              "dash": 74,
-              "jump": 74
-            }
-          },
-          "hits": [
-            {
-              "hitId": "ganyu.normal.param8",
-              "offsetsMs": [
-                1233
-              ],
-              "hitlag": {
-                "haltFrames": 7.2,
-                "factor": 0.01,
-                "canBeDefenseHalted": false,
-                "deployable": true
-              }
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 1233,
-              "element": "cryo",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ],
-          "summonCadence": null,
-          "spawnsBuffs": []
+      "slotOrder": 1
+    },
+    {
+      "id": "ganyu.aim.unaimed",
+      "skillId": "ganyu.normal",
+      "kind": "aim",
+      "variant": "unaimed",
+      "durationMs": 417,
+      "cancelAfterMs": 250,
+      "frames": {
+        "fps": 60,
+        "anim": 25,
+        "hit": 15,
+        "canQueueAfter": 15,
+        "cancels": {
+          "dash": 15,
+          "jump": 15
         }
-      }
+      },
+      "behavior": {
+        "snapshotOffsetMs": 1717
+      },
+      "hits": [
+        {
+          "hitId": "ganyu.normal.param7",
+          "offsetsMs": [
+            250
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
+        }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "ganyu.aim.aim-lv1",
+      "skillId": "ganyu.normal",
+      "kind": "aim",
+      "variant": "aim-lv1",
+      "durationMs": 1417,
+      "cancelAfterMs": 1233,
+      "frames": {
+        "fps": 60,
+        "anim": 85,
+        "hit": 74,
+        "canQueueAfter": 74,
+        "cancels": {
+          "dash": 74,
+          "jump": 74
+        }
+      },
+      "behavior": {
+        "snapshotOffsetMs": 1717
+      },
+      "hits": [
+        {
+          "hitId": "ganyu.normal.param8",
+          "offsetsMs": [
+            1233
+          ],
+          "hitlag": {
+            "haltFrames": 7.2,
+            "factor": 0.01,
+            "canBeDefenseHalted": false,
+            "deployable": true
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 1233,
+          "element": "cryo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "slotOrder": 3
     },
     {
       "id": "ganyu.aim.c6",
@@ -443,7 +459,8 @@
             "constellation": 1
           }
         }
-      ]
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "ganyu.plunge",

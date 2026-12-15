@@ -58,7 +58,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "yumemizukimizuki.normal.2",
@@ -111,7 +112,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "yumemizukimizuki.normal.3",
@@ -164,7 +166,8 @@
           "icdGroup": "default",
           "icdTag": "normal-attack"
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "yumemizukimizuki.charged",
@@ -215,57 +218,60 @@
           "icdTag": null,
           "noICD": true
         }
-      ],
-      "variants": {
-        "from-normal": {
-          "durationMs": 1117,
-          "cancelAfterMs": 383,
-          "frames": {
-            "fps": 60,
-            "anim": 67,
-            "hit": 25,
-            "windup": 14,
-            "canQueueAfter": 23,
-            "cancels": {
-              "normal": 48,
-              "charged": 48,
-              "skill": 48,
-              "burst": 46,
-              "dash": 23,
-              "jump": 23,
-              "swap": 50
-            },
-            "hitlag": {
-              "haltFrames": 0,
-              "factor": 0.05,
-              "canBeDefenseHalted": false
-            }
-          },
-          "hits": [
-            {
-              "hitId": "yumemizukimizuki.normal.param4",
-              "offsetsMs": [
-                417
-              ],
-              "hitlag": {
-                "haltFrames": 0,
-                "factor": 0.05,
-                "canBeDefenseHalted": false
-              }
-            }
-          ],
-          "applications": [
-            {
-              "offsetMs": 417,
-              "element": "anemo",
-              "units": 1,
-              "icdGroup": null,
-              "icdTag": null,
-              "noICD": true
-            }
-          ]
+      ]
+    },
+    {
+      "id": "yumemizukimizuki.charged.from-normal",
+      "skillId": "yumemizukimizuki.normal",
+      "kind": "charged",
+      "variant": "from-normal",
+      "durationMs": 1117,
+      "cancelAfterMs": 383,
+      "frames": {
+        "fps": 60,
+        "anim": 67,
+        "hit": 25,
+        "windup": 14,
+        "canQueueAfter": 23,
+        "cancels": {
+          "normal": 48,
+          "charged": 48,
+          "skill": 48,
+          "burst": 46,
+          "dash": 23,
+          "jump": 23,
+          "swap": 50
+        },
+        "hitlag": {
+          "haltFrames": 0,
+          "factor": 0.05,
+          "canBeDefenseHalted": false
         }
-      }
+      },
+      "hits": [
+        {
+          "hitId": "yumemizukimizuki.normal.param4",
+          "offsetsMs": [
+            417
+          ],
+          "hitlag": {
+            "haltFrames": 0,
+            "factor": 0.05,
+            "canBeDefenseHalted": false
+          }
+        }
+      ],
+      "applications": [
+        {
+          "offsetMs": 417,
+          "element": "anemo",
+          "units": 1,
+          "icdGroup": null,
+          "icdTag": null,
+          "noICD": true
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "yumemizukimizuki.plunge",
@@ -613,7 +619,8 @@
             }
           ]
         }
-      }
+      },
+      "hiddenFromActionBar": true
     },
     {
       "id": "yumemizukimizuki.c1.night",
@@ -660,7 +667,8 @@
           ],
           "applications": []
         }
-      }
+      },
+      "hiddenFromActionBar": true
     },
     {
       "id": "yumemizukimizuki.burst",

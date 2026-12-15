@@ -6,6 +6,18 @@
   "character": {
     "id": "dehya"
   },
+  "stances": [
+    {
+      "id": "burst",
+      "role": "enhanced",
+      "entersOnActionIds": [
+        "dehya.burst"
+      ],
+      "exitsOnActionIds": [
+        "dehya.burst.kick"
+      ]
+    }
+  ],
   "actions": [
     {
       "id": "dehya.normal.1",
@@ -48,7 +60,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 1
     },
     {
       "id": "dehya.normal.2",
@@ -91,7 +104,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 2
     },
     {
       "id": "dehya.normal.3",
@@ -134,7 +148,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 3
     },
     {
       "id": "dehya.normal.4",
@@ -177,7 +192,8 @@
             "canBeDefenseHalted": true
           }
         }
-      ]
+      ],
+      "comboStep": 4
     },
     {
       "id": "dehya.charged",
@@ -186,20 +202,18 @@
       "variant": "charged",
       "durationMs": null,
       "cancelAfterMs": null,
-      "hits": [
-        {
-          "hitId": "dehya.normal.param5",
-          "offsetsMs": [
-            null
-          ]
-        },
-        {
-          "hitId": "dehya.normal.param6",
-          "offsetsMs": [
-            null
-          ]
-        }
-      ]
+      "hits": [],
+      "channel": {
+        "defaultDurationMs": 1000,
+        "minDurationMs": 383,
+        "maxDurationMs": 5000,
+        "windupMs": 933,
+        "recoveryMs": 650,
+        "tickIntervalMs": 383,
+        "firstTickOffsetMs": 383,
+        "tickHitId": "dehya.normal.param5",
+        "finishHitId": "dehya.normal.param6"
+      }
     },
     {
       "id": "dehya.plunge",
@@ -230,70 +244,79 @@
           ]
         }
       ],
-      "variants": {
-        "low-plunge": {
-          "durationMs": 1333,
-          "cancelAfterMs": 1033,
-          "frames": {
-            "fps": 60,
-            "anim": 80,
-            "hit": 38,
-            "canQueueAfter": 38,
-            "cancels": {
-              "normal": 51,
-              "skill": 51,
-              "burst": 50,
-              "dash": 38,
-              "walk": 79,
-              "swap": 62
-            }
-          },
-          "hits": [
-            {
-              "hitId": "dehya.normal.param10",
-              "offsetsMs": [
-                633
-              ]
-            }
-          ]
-        },
-        "collision": {
-          "durationMs": 1383,
-          "cancelAfterMs": 1067,
-          "frames": {
-            "fps": 60,
-            "anim": 83,
-            "hit": 41,
-            "lands": [
-              32,
-              41
-            ],
-            "canQueueAfter": 41,
-            "cancels": {
-              "normal": 54,
-              "skill": 55,
-              "burst": 53,
-              "dash": 41,
-              "walk": 82,
-              "swap": 64
-            }
-          },
-          "hits": [
-            {
-              "hitId": "dehya.normal.param9",
-              "offsetsMs": [
-                533
-              ]
-            },
-            {
-              "hitId": "dehya.normal.param11",
-              "offsetsMs": [
-                683
-              ]
-            }
+      "slotOrder": 1
+    },
+    {
+      "id": "dehya.plunge.low-plunge",
+      "skillId": "dehya.normal",
+      "kind": "plunge",
+      "variant": "low-plunge",
+      "durationMs": 1333,
+      "cancelAfterMs": 1033,
+      "frames": {
+        "fps": 60,
+        "anim": 80,
+        "hit": 38,
+        "canQueueAfter": 38,
+        "cancels": {
+          "normal": 51,
+          "skill": 51,
+          "burst": 50,
+          "dash": 38,
+          "walk": 79,
+          "swap": 62
+        }
+      },
+      "hits": [
+        {
+          "hitId": "dehya.normal.param10",
+          "offsetsMs": [
+            633
           ]
         }
-      }
+      ],
+      "slotOrder": 2
+    },
+    {
+      "id": "dehya.plunge.collision",
+      "skillId": "dehya.normal",
+      "kind": "plunge",
+      "variant": "collision",
+      "durationMs": 1383,
+      "cancelAfterMs": 1067,
+      "frames": {
+        "fps": 60,
+        "anim": 83,
+        "hit": 41,
+        "lands": [
+          32,
+          41
+        ],
+        "canQueueAfter": 41,
+        "cancels": {
+          "normal": 54,
+          "skill": 55,
+          "burst": 53,
+          "dash": 41,
+          "walk": 82,
+          "swap": 64
+        }
+      },
+      "hits": [
+        {
+          "hitId": "dehya.normal.param9",
+          "offsetsMs": [
+            533
+          ]
+        },
+        {
+          "hitId": "dehya.normal.param11",
+          "offsetsMs": [
+            683
+          ]
+        }
+      ],
+      "hiddenFromActionBar": true
     },
     {
       "id": "dehya.skill",
@@ -443,7 +466,8 @@
             "ascension": 1
           }
         }
-      ]
+      ],
+      "layer": "L3"
     },
     {
       "id": "dehya.burst",
@@ -536,7 +560,9 @@
           "icdGroup": "default",
           "icdTag": "elemental-burst"
         }
-      ]
+      ],
+      "stance": "burst",
+      "comboStep": 1
     },
     {
       "id": "dehya.burst.kick",
@@ -577,7 +603,9 @@
           "icdTag": null,
           "noICD": true
         }
-      ]
+      ],
+      "stance": "burst",
+      "layer": "L3"
     }
   ],
   "calculation": {
