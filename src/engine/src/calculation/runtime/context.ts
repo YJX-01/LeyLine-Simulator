@@ -178,16 +178,17 @@ class BoundEvaluator implements ContributionHost, FactResolutionHost {
     if (override && override.provenance !== 'preset') return override;
     const recordFact = subjectFacts(this.events.get(frame.eventId)?.subjectFacts, subject)?.[key];
     if (recordFact && recordFact.provenance !== 'preset') return recordFact;
-    const eventFrame = this.stateFrames.get(stateFrameKey(subject, key, frame.eventId, frame.phase));
-    if (eventFrame && (!frame.ignorePresets || eventFrame.provenance !== 'preset')) return eventFrame;
-    const resource = subject.kind === 'actor' ? this.events.get(frame.eventId)?.derivedStates?.[frame.phase][subject.id]?.[key] : undefined;
-    if (resource && resource.provenance !== 'preset') return resource;
     const timeMs = this.events.get(frame.eventId)!.timeMs;
     const entries = this.intervals.get(identity) ?? [];
     let left = 0, right = entries.length;
     while (left < right) { const middle = (left + right) >>> 1; if (entries[middle].startMs <= timeMs) left = middle + 1; else right = middle; }
     const interval = entries[left - 1];
     const intervalFact = interval && timeMs < interval.endMs ? interval.facts[key] : undefined;
+    if (intervalFact && intervalFact.provenance !== 'preset' && intervalFact.provenance !== 'derived') return intervalFact;
+    const eventFrame = this.stateFrames.get(stateFrameKey(subject, key, frame.eventId, frame.phase));
+    if (eventFrame && (!frame.ignorePresets || eventFrame.provenance !== 'preset')) return eventFrame;
+    const resource = subject.kind === 'actor' ? this.events.get(frame.eventId)?.derivedStates?.[frame.phase][subject.id]?.[key] : undefined;
+    if (resource && resource.provenance !== 'preset') return resource;
     if (intervalFact && (!frame.ignorePresets || intervalFact.provenance !== 'preset')) return intervalFact;
     const baseContainer = subject.kind === 'team' ? this.context.team.facts : subject.kind === 'actor' ? this.actors.get(subject.id)?.facts : this.targets.get(subject.id)?.facts;
     const base = baseContainer ? own(baseContainer, key) : undefined;

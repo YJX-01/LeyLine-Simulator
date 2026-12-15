@@ -15,6 +15,7 @@ import {
   recordLayerOf,
   stripSeparatorDot,
   type ProjectedBuffBar,
+  type ProjectedStateItem,
   type TimelineProjectBuffEdit,
   type TimelineRecordEdit,
   type TimeUnit,
@@ -36,6 +37,7 @@ import AxisDamageSummarySection from './AxisDamageSummarySection.vue';
 import AxisMultiSelectInspector from './AxisMultiSelectInspector.vue';
 import AxisOverviewSection from './AxisOverviewSection.vue';
 import AxisRecordFormSection, { type ActionTimingSummary } from './AxisRecordFormSection.vue';
+import AxisStateInspector, { type TimelineStateOverrideEdit } from './AxisStateInspector.vue';
 
 const props = withDefaults(defineProps<{
   project: Project;
@@ -44,6 +46,7 @@ const props = withDefaults(defineProps<{
   selectedIds?: readonly string[];
   selectedResult?: EvaluationResult['points'][number];
   selectedBuffBar?: ProjectedBuffBar;
+  selectedStateItem?: ProjectedStateItem;
   selectedTarget: boolean;
   timeUnit?: TimeUnit;
   fps?: number;
@@ -67,6 +70,7 @@ const emit = defineEmits<{
   close: [];
   edit: [id: string, edit: TimelineRecordEdit];
   'buff-edit': [edit: TimelineProjectBuffEdit];
+  'state-edit': [edit: TimelineStateOverrideEdit];
   'move-time': [id: string, timeMs: number];
   remove: [id: string];
   'batch-shift': [deltaMs: number];
@@ -278,6 +282,16 @@ function cleanText(value: string): string {
             accessible-name="增益"
           />
         </template>
+        <template v-else-if="selectedStateItem">
+          <StatusBadge
+            class="subtle-tag"
+            :label="selectedStateItem.kind === 'override' ? '手动状态' : '自动状态'"
+            state="complete"
+            tone="hydro"
+            :description="selectedStateItem.label"
+            :accessible-name="selectedStateItem.label"
+          />
+        </template>
         <template v-else-if="selected">
           <StatusBadge class="subtle-tag" :label="selectedTypeLabel" state="complete" tone="hydro" :description="`记录类型：${selectedTypeLabel}`" :accessible-name="selectedTypeLabel" />
           <span v-if="isCollapsible && collapsed && selected.kind === 'damage'" class="head-dmg-inline">
@@ -356,7 +370,7 @@ function cleanText(value: string): string {
           class="ui-action soft"
           data-size="sm"
           data-accent="hydro"
-          title="录入战斗事件、角色附着、场景效果与状态区间"
+          title="录入战斗事件、角色附着与场景效果"
           @click="emit('open-observations')"
         >补充观测</button>
         <CloseButton
@@ -391,6 +405,18 @@ function cleanText(value: string): string {
         @edit="(id, edit) => emit('edit', id, edit)"
         @buff-edit="edit => emit('buff-edit', edit)"
         @move-time="(id, ms) => emit('move-time', id, ms)"
+      />
+
+      <AxisStateInspector
+        v-else-if="selectedStateItem"
+        :project="project"
+        :result="result"
+        :item="selectedStateItem"
+        :time-unit="timeUnit"
+        :fps="fps"
+        :dock="dock"
+        :locked="locked"
+        @state-edit="edit => emit('state-edit', edit)"
       />
 
       <div v-else-if="selected && selected.kind === 'damage' && damageDiagnosis" class="damage-inspector-stack">

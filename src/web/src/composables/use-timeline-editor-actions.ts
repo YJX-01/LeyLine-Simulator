@@ -1,5 +1,5 @@
 import type { ComputedRef, Ref, WritableComputedRef } from 'vue';
-import type { Enemy, Project, ProjectTimingSettings } from '@leyline/schema';
+import type { Enemy, Project, ProjectTimingSettings, StateOverride, Value } from '@leyline/schema';
 import { getReactionCalculationBundle, stellarSwirlCoefficients } from '@leyline/game-data';
 import { defaultTransformativeElement, type CalculatorHitChoice } from '../domain/calculator';
 import {
@@ -23,11 +23,17 @@ import {
   runUpdateProjectTiming,
   sortTimelineRecords,
   type ProjectedBuffBar,
+  type ProjectedStateItem,
   type QuickActionKind,
   type TimelineProjection,
   type TimelineQuickBuffOption,
 } from '../domain/timeline';
-import { setCombatStateInterval } from '../domain/workbench/combat-state';
+import {
+  addStateOverride,
+  nextStateOverrideId,
+  removeStateOverride,
+  updateStateOverride,
+} from '../domain/workbench/state-override';
 import {
   addFieldChange,
   addParticlePickup,
@@ -439,23 +445,114 @@ export function useTimelineEditorActions(options: UseTimelineEditorActionsOption
     }
   }
 
+  function handleSelectStateItem(item: ProjectedStateItem) {
+    axis.actorId = item.actorId;
+    axis.selectedId = '';
+    editor.selectStateItem(item.id);
+    editor.setFocusLayer('state');
+  }
+
+  function handleCreateStateOverride(payload: {
+    actor: string;
+    stateKey: string;
+    mode: 'point' | 'interval';
+    startMs: number;
+    endMs?: number;
+    value: Value;
+  }) {
+    if (editor.lockedLayers.state) {
+      statusHint.value = '已取消操作：状态层已锁定';
+      return;
+    }
+    try {
+      let createdId = '';
+      axis.command(draft => {
+        const id = nextStateOverrideId(draft);
+        createdId = id;
+        const entry: StateOverride = {
+          id,
+          actor: payload.actor,
+          stateKey: payload.stateKey,
+          startMs: Math.max(0, Math.round(payload.startMs)),
+          ...(payload.mode === 'interval'
+            ? { endMs: Math.max(Math.round(payload.startMs) + 1, Math.round(payload.endMs ?? payload.startMs + 5000)) }
+            : {}),
+          value: payload.value,
+        };
+        addStateOverride(draft, entry);
+      }, { skipSpawn: true, skipBuffSpawn: true });
+      editor.setLayerVisible('state', true);
+      editor.setFocusLayer('state');
+      if (createdId) {
+        axis.actorId = payload.actor;
+        axis.selectedId = '';
+        editor.selectStateItem(`state-override:${createdId}`);
+      }
+      statusHint.value = payload.mode === 'point' ? '已设定角色状态（从此刻起生效）' : '已设定角色状态（按时间段生效）';
+      error.value = '';
+    } catch (cause) {
+      error.value = cause instanceof Error ? cause.message : '状态设定无效，请确保起止时刻合法且未与同状态冲突。';
+    }
+  }
+
+  function handleMoveStateOverride(overrideId: string, nextStartMs: number) {
+    if (editor.lockedLayers.state) {
+      statusHint.value = '已取消操作：状态层已锁定';
+      return;
+    }
+    const existing = axis.project.stateOverrides?.find(item => item.id === overrideId);
+    if (!existing) return;
+    const clampedStart = Math.max(0, Math.round(nextStartMs));
+    const delta = clampedStart - existing.startMs;
+    if (delta === 0) return;
+    const patch: Partial<Omit<StateOverride, 'id' | 'actor'>> = { startMs: clampedStart };
+    if (existing.endMs !== undefined) {
+      patch.endMs = Math.max(clampedStart + 1, existing.endMs + delta);
+    }
+    try {
+      axis.command(draft => {
+        updateStateOverride(draft, overrideId, patch);
+      }, { skipSpawn: true, skipBuffSpawn: true });
+      error.value = '';
+    } catch (cause) {
+      error.value = cause instanceof Error ? cause.message : '状态移动失败。';
+    }
+  }
+
   function handleResizeInterval(intervalId: string, edge: 'start' | 'end', nextMs: number) {
     if (editor.lockedLayers.state) {
       statusHint.value = '已取消操作：状态层已锁定';
       return;
     }
-    const existing = axis.project.combatStates?.find(item => item.id === intervalId);
-    if (!existing) return;
+    const existing = axis.project.stateOverrides?.find(item => item.id === intervalId);
+    if (!existing || existing.endMs === undefined) return;
     const startMs = edge === 'start' ? Math.min(nextMs, existing.endMs - 1) : existing.startMs;
     const endMs = edge === 'end' ? Math.max(nextMs, existing.startMs + 1) : existing.endMs;
+    if (startMs === existing.startMs && endMs === existing.endMs) return;
     try {
       axis.command(draft => {
-        setCombatStateInterval(draft, { ...existing, startMs, endMs });
-      });
+        updateStateOverride(draft, intervalId, { startMs, endMs });
+      }, { skipSpawn: true, skipBuffSpawn: true });
       error.value = '';
     } catch (cause) {
-      error.value = cause instanceof Error ? cause.message : '状态区间调整失败。';
+      error.value = cause instanceof Error ? cause.message : '状态时长调整失败。';
     }
+  }
+
+  function deleteSelectedStateOverride(): boolean {
+    if (!editor.selectedStateItemId.startsWith('state-override:')) return false;
+    const overrideId = editor.selectedStateItemId.slice('state-override:'.length);
+    if (editor.lockedLayers.state) {
+      statusHint.value = '已取消操作：状态层已锁定';
+      return false;
+    }
+    axis.command(draft => {
+      removeStateOverride(draft, overrideId);
+    }, { skipSpawn: true, skipBuffSpawn: true });
+    editor.clearStateItemSelection();
+    statusHint.value = '已恢复自动推演（删除手动设定）';
+    error.value = '';
+    return true;
   }
 
   function handleResizeBuff(buffId: string, edge: 'start' | 'end', nextMs: number) {
@@ -479,6 +576,7 @@ export function useTimelineEditorActions(options: UseTimelineEditorActionsOption
   }
 
   function deleteActiveSelection(): boolean {
+    if (deleteSelectedStateOverride()) return true;
     const outcome = runBatchDeleteSelection(batchContext());
     if (outcome.status === 'conflict') error.value = outcome.message;
     else if (outcome.status === 'applied') {
@@ -603,6 +701,9 @@ export function useTimelineEditorActions(options: UseTimelineEditorActionsOption
     handleEnergyReading,
     handleSelectRecord,
     handleSelectBuffBar,
+    handleSelectStateItem,
+    handleCreateStateOverride,
+    handleMoveStateOverride,
     handleSelectMany,
     handleClearSelection,
     isRecordLocked,

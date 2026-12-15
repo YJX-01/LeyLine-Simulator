@@ -1041,28 +1041,8 @@
               "overflow": "retain-latest"
             },
             {
-              "key": "raidenshogun.eyeActive",
-              "type": {
-                "kind": "boolean"
-              },
-              "kind": "value",
-              "inactiveValue": {
-                "kind": "boolean",
-                "value": false
-              },
-              "capacity": null,
-              "overflow": "retain-latest",
-              "duration": {
-                "kind": "literal",
-                "value": {
-                  "kind": "quantity",
-                  "unit": "milliseconds",
-                  "value": 25000
-                }
-              }
-            },
-            {
               "key": "raidenshogun.musouIsshin",
+              "label": "梦想一心",
               "type": {
                 "kind": "boolean"
               },
@@ -1081,37 +1061,25 @@
                   "value": 8633
                 }
               }
+            },
+            {
+              "key": "resolve",
+              "label": "愿力",
+              "type": {
+                "kind": "quantity",
+                "unit": "scalar"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "quantity",
+                "unit": "scalar",
+                "value": 0
+              },
+              "capacity": 60,
+              "overflow": "retain-latest"
             }
           ],
           "transitions": [
-            {
-              "id": "enter-eye",
-              "selector": {
-                "kinds": [
-                  "action"
-                ],
-                "actor": "owner",
-                "target": "any",
-                "actionIds": [
-                  "raidenshogun.skill"
-                ]
-              },
-              "phase": "after",
-              "priority": 1,
-              "updates": [
-                {
-                  "state": "raidenshogun.eyeActive",
-                  "operation": "set",
-                  "value": {
-                    "kind": "literal",
-                    "value": {
-                      "kind": "boolean",
-                      "value": true
-                    }
-                  }
-                }
-              ]
-            },
             {
               "id": "enter-musou-isshin",
               "selector": {
@@ -1125,7 +1093,7 @@
                 ]
               },
               "phase": "after",
-              "priority": 2,
+              "priority": 1,
               "updates": [
                 {
                   "state": "raidenshogun.musouIsshin",
@@ -1155,7 +1123,7 @@
                 }
               },
               "phase": "after",
-              "priority": 3,
+              "priority": 2,
               "updates": [
                 {
                   "state": "raidenshogun.musouIsshin",

@@ -276,7 +276,7 @@ describe('computeSubstatMarginalGains', () => {
     expect(hyperResult!.entries.map(entry => entry.stat)).toEqual(['elementalMastery']);
   });
 
-  it('evaluates snapshot captures and combatStates identically to evaluateTimeline', async () => {
+  it('evaluates snapshot captures and stateOverrides identically to evaluateTimeline', async () => {
     const kaeyaBuild = await makeBuild('kaeya', 'harbingerofdawn');
     const project = createEmptyProject();
     project.enemy = hilichurl;
@@ -287,8 +287,8 @@ describe('computeSubstatMarginalGains', () => {
       reaction: 'none',
       capture: { recordId: captureId, phase: 'before' },
     });
-    project.combatStates = [
-      { id: 'state-onfield', actor: actorId, startMs: 0, endMs: 5000, values: { onField: true } },
+    project.stateOverrides = [
+      { id: 'state-shield', actor: actorId, stateKey: 'shielded', startMs: 0, endMs: 5000, value: { kind: 'boolean', value: true } },
     ];
 
     const timelineVal = evaluateTimeline(project).points.find(point => point.id === recordId)?.value;

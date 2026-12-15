@@ -30,6 +30,7 @@ export interface AxisEditorSessionSnapshot {
   collapsedActors: Record<string, boolean>;
   selectedIds: string[];
   selectedBuffBarId: string;
+  selectedStateItemId?: string;
   customDurations: Record<string, number>;
   markers: TimelineMarker[];
   clipboard: TimelineClipboard | null;
@@ -115,6 +116,7 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
 
   const selectedIds = ref<string[]>([]);
   const selectedBuffBarId = ref('');
+  const selectedStateItemId = ref('');
   const customDurations = ref<Record<string, number>>({});
   const markers = ref<TimelineMarker[]>([]);
   const clipboard = ref<TimelineClipboard | null>(null);
@@ -125,7 +127,12 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
   const statusHint = ref('');
   let syncedProjectId = '';
   const observationDrawerOpen = ref(false);
-  const observationTab = ref<'combat' | 'aura' | 'reaction' | 'scene' | 'interval' | 'advanced'>('combat');
+  const observationTab = ref<'combat' | 'aura' | 'reaction' | 'scene' | 'advanced'>('combat');
+  const stateOverrideDialogOpen = ref(false);
+  const stateOverrideDialogMode = ref<'point' | 'interval'>('interval');
+  const stateOverrideDialogStartMs = ref<number | undefined>(undefined);
+  const stateOverrideDialogActorId = ref<string | undefined>(undefined);
+  const stateOverrideDialogStateKey = ref<string | undefined>(undefined);
   const shortcutsOpen = ref(false);
   const teamPickerOpen = ref(false);
   const damagePickerOpen = ref(false);
@@ -220,20 +227,42 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
     collapsedActors.value[actorId] = !collapsedActors.value[actorId];
   }
 
-  function setSelection(ids: string[], options?: { preserveBuffBar?: boolean }) {
+  function setSelection(ids: string[], options?: { preserveBuffBar?: boolean; preserveStateItem?: boolean }) {
     selectedIds.value = [...new Set(ids)];
     if (!options?.preserveBuffBar) {
       selectedBuffBarId.value = '';
+    }
+    if (!options?.preserveStateItem) {
+      selectedStateItemId.value = '';
     }
   }
 
   function selectBuffBar(barId: string, recordIds: string[] = []) {
     selectedBuffBarId.value = barId;
+    selectedStateItemId.value = '';
     selectedIds.value = [...new Set(recordIds)];
   }
 
   function clearBuffBarSelection() {
     selectedBuffBarId.value = '';
+  }
+
+  function selectStateItem(itemId: string) {
+    selectedStateItemId.value = itemId;
+    selectedBuffBarId.value = '';
+    selectedIds.value = [];
+  }
+
+  function clearStateItemSelection() {
+    selectedStateItemId.value = '';
+  }
+
+  function openStateOverrideDialog(options?: { actorId?: string; stateKey?: string; startMs?: number; mode?: 'point' | 'interval' }) {
+    stateOverrideDialogActorId.value = options?.actorId;
+    stateOverrideDialogStateKey.value = options?.stateKey;
+    stateOverrideDialogStartMs.value = options?.startMs;
+    stateOverrideDialogMode.value = options?.mode ?? 'interval';
+    stateOverrideDialogOpen.value = true;
   }
 
   function toggleSelection(id: string, options?: { preserveBuffBar?: boolean }) {
@@ -274,6 +303,7 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
     if (options?.projectId !== undefined) syncedProjectId = options.projectId;
     selectedIds.value = [];
     selectedBuffBarId.value = '';
+    selectedStateItemId.value = '';
     customDurations.value = {};
     markers.value = [];
     comboStep.value = 1;
@@ -294,6 +324,7 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
 
   function closeAllDialogs() {
     observationDrawerOpen.value = false;
+    stateOverrideDialogOpen.value = false;
     shortcutsOpen.value = false;
     teamPickerOpen.value = false;
     damagePickerOpen.value = false;
@@ -310,6 +341,7 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
       collapsedActors: { ...collapsedActors.value },
       selectedIds: [...selectedIds.value],
       selectedBuffBarId: selectedBuffBarId.value,
+      selectedStateItemId: selectedStateItemId.value,
       customDurations: { ...customDurations.value },
       markers: markers.value.map(marker => ({ ...marker })),
       clipboard: clipboard.value ? JSON.parse(JSON.stringify(clipboard.value)) as TimelineClipboard : null,
@@ -336,6 +368,7 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
     collapsedActors.value = { ...snapshot.collapsedActors };
     selectedIds.value = [...snapshot.selectedIds];
     selectedBuffBarId.value = snapshot.selectedBuffBarId;
+    selectedStateItemId.value = snapshot.selectedStateItemId ?? '';
     customDurations.value = { ...snapshot.customDurations };
     markers.value = snapshot.markers.map(marker => ({ ...marker }));
     clipboard.value = snapshot.clipboard ? JSON.parse(JSON.stringify(snapshot.clipboard)) as TimelineClipboard : null;
@@ -360,6 +393,7 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
     collapsedActors,
     selectedIds,
     selectedBuffBarId,
+    selectedStateItemId,
     customDurations,
     markers,
     clipboard,
@@ -369,6 +403,11 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
     statusHint,
     observationDrawerOpen,
     observationTab,
+    stateOverrideDialogOpen,
+    stateOverrideDialogMode,
+    stateOverrideDialogStartMs,
+    stateOverrideDialogActorId,
+    stateOverrideDialogStateKey,
     shortcutsOpen,
     teamPickerOpen,
     damagePickerOpen,
@@ -395,6 +434,9 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
     setSelection,
     selectBuffBar,
     clearBuffBarSelection,
+    selectStateItem,
+    clearStateItemSelection,
+    openStateOverrideDialog,
     toggleSelection,
     addOrJumpMarker,
     toggleDockCollapsed,

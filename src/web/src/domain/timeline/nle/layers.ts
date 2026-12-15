@@ -63,11 +63,11 @@ export function stripSeparatorDot(raw: string): string {
   return raw.replace(/\s+·\s+/g, ' ');
 }
 
-export function nextCombatStateId(project: Project): string {
-  const existing = new Set((project.combatStates ?? []).map(entry => entry.id));
+export function nextStateOverrideId(project: Project): string {
+  const existing = new Set((project.stateOverrides ?? []).map(entry => entry.id));
   let index = existing.size + 1;
-  while (existing.has(`state-${index}`)) index++;
-  return `state-${index}`;
+  while (existing.has(`state-ovr-${index}`)) index++;
+  return `state-ovr-${index}`;
 }
 
 export function recordLayerOf(record: Project['timeline'][number]): RecordLayerId {

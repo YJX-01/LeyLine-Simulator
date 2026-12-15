@@ -4,7 +4,7 @@ export {
   formatLockedLayerMessage,
   isEditableLayer,
   isRecordOnLockedLayer,
-  nextCombatStateId,
+  nextStateOverrideId,
   recordLayerOf,
   resolveUnlockedSelectionIds,
   selectIdsInBox,

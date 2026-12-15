@@ -81,7 +81,7 @@ export function buildReactionHitL1Factors(options: {
         : undefined;
       const skillChildren = isMultiTerm
         ? (innerAuth
-            ? [{ id: `${prefixId}:scaling-sum`, label: '技能缩放', kind: 'sum' as const, value: scalingSumVal, format: 'number' as const, children: scalingNodes }, innerAuth]
+            ? [{ id: `${prefixId}:scaling-sum`, label: '技能基础伤', kind: 'sum' as const, value: scalingSumVal, format: 'number' as const, children: scalingNodes }, innerAuth]
             : scalingNodes)
         : [...scalingNodes, ...(innerAuth ? [innerAuth] : [])];
       const skillPartKind = isMultiTerm && !innerAuth ? 'sum' : 'product';
@@ -92,14 +92,14 @@ export function buildReactionHitL1Factors(options: {
       });
       trunkChildren.push({
         id: `${prefixId}:basis-plus-bonus`,
-        label: '基础缩放与加值',
+        label: '基础倍率与加值',
         kind: 'sum',
         value: scaledSkillVal != null && baseDamageBonusVal != null ? scaledSkillVal + baseDamageBonusVal : null,
         format: 'number',
         children: [
           {
             id: `${prefixId}:skill-part`,
-            label: '技能缩放',
+            label: '技能基础伤',
             kind: skillPartKind,
             value: scaledSkillVal,
             format: 'number',
@@ -120,7 +120,7 @@ export function buildReactionHitL1Factors(options: {
     } else if (isMultiTerm) {
       trunkChildren.push({
         id: `${prefixId}:scaling-sum`,
-        label: '技能缩放',
+        label: '技能基础伤',
         kind: 'sum',
         value: scalingSumVal,
         format: 'number',

@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import type { Element } from '@leyline/schema';
 import {
-  formatTimelineRange,
   formatTimelineTime,
   type ActorTimelineProjection,
   type EditableLayerId,
   type ProjectedBuffBar,
   type ProjectedDamageClip,
+  type ProjectedStateItem,
   type TimelineLayerId,
   type TimelineOrientation,
   type TimeUnit,
@@ -18,6 +18,7 @@ import {
   TRACK_LEAD_PX,
 } from '../../composables/use-timeline-canvas-viewport';
 import TimelineDerivedLayers from './TimelineDerivedLayers.vue';
+import TimelineStateLayer from './TimelineStateLayer.vue';
 import TimelineTrackBlock from './TimelineTrackBlock.vue';
 
 const props = defineProps<{
@@ -31,6 +32,7 @@ const props = defineProps<{
   selectedIds: readonly string[];
   selectedSet: ReadonlySet<string>;
   selectedBuffBarId?: string;
+  selectedStateItemId?: string;
   scale: number;
   timeUnit?: TimeUnit;
   fps: number;
@@ -49,14 +51,16 @@ const props = defineProps<{
 const emit = defineEmits<{
   'select-record': [id: string, actorId: string, additive: boolean, range: boolean];
   'select-buff': [bar: ProjectedBuffBar, additive: boolean, range: boolean];
+  'select-state': [item: ProjectedStateItem];
   'record-dragstart': [event: PointerEvent, id: string, actorId: string, startTimeMs: number, layer: EditableLayerId];
   'action-resizestart': [event: PointerEvent, id: string, actorId: string, startTimeMs: number, windupMs: number, edge: 'start' | 'end'];
   'buff-dragstart': [event: PointerEvent, bar: ProjectedBuffBar];
   'buff-resizestart': [event: PointerEvent, bar: ProjectedBuffBar, edge: 'start' | 'end'];
+  'state-dragstart': [event: PointerEvent, item: ProjectedStateItem];
   'interval-resizestart': [event: PointerEvent, intervalId: string, edge: 'start' | 'end', initialStartMs: number, initialEndMs: number];
   'context-record': [event: MouseEvent, id: string];
   'context-buff': [event: MouseEvent, bar: ProjectedBuffBar];
-  'context-interval': [event: MouseEvent, intervalId: string];
+  'context-state': [event: MouseEvent, item: ProjectedStateItem];
 }>();
 
 function rangePx(startMs: number, endMs: number): number {
@@ -66,11 +70,6 @@ function rangePx(startMs: number, endMs: number): number {
 function actionWindupPx(actionId: string, baseStartMs: number, baseWindupMs: number): number {
   const range = props.previewActionRange(actionId, baseStartMs, baseWindupMs);
   return rangePx(range.startMs, range.startMs + Math.max(1, range.windupMs));
-}
-
-function intervalSpanPx(intervalId: string | undefined, baseStartMs: number, baseEndMs: number): number {
-  const range = props.previewIntervalRange(intervalId, baseStartMs, baseEndMs);
-  return rangePx(range.startMs, range.endMs);
 }
 </script>
 
@@ -184,24 +183,22 @@ function intervalSpanPx(intervalId: string | undefined, baseStartMs: number, bas
   </template>
 
   <template v-else>
-    <TimelineTrackBlock
-      v-for="item in lane?.states ?? []"
-      :key="item.id"
-      :id="item.id"
-      :kind="item.kind === 'interval' ? 'state-interval' : 'state-event'"
+    <TimelineStateLayer
       :orientation="orientation"
+      :actor-id="actorId"
+      :actor-name="actorName"
       :element="element"
-      :label="item.label"
-      :pos-px="pxAt(item.kind === 'event' ? previewTimeMs(item.id, item.startMs) : previewIntervalRange(item.intervalId, item.startMs, item.endMs).startMs)"
-      :span-px="item.kind === 'interval' ? intervalSpanPx(item.intervalId, item.startMs, item.endMs) : rangePx(item.startMs, item.endMs)"
-      :selected="selectedSet.has(item.id)"
-      :tooltip="`${item.label}\n${formatTimelineRange(item.startMs, item.endMs, timeUnit ?? 's', fps)}${item.kind === 'interval' ? (orientation === 'horizontal' ? '\n拖动左右边缘调整时长，右键可删除' : '\n拖动上下边缘调整时长，右键可删除') : ''}`"
+      :items="lane?.states ?? []"
+      :selected-state-item-id="selectedStateItemId"
       :locked="lockedLayers.state"
-      :accessible-label="`选择状态 ${item.label}`"
-      @select="item.kind === 'event' ? emit('select-record', item.id, actorId, $event.ctrlKey || $event.metaKey, $event.shiftKey) : undefined"
-      @dragstart="item.kind === 'event' ? emit('record-dragstart', $event, item.id, actorId, item.startMs, 'state') : undefined"
-      @resizestart="(ev, edge) => item.intervalId ? emit('interval-resizestart', ev, item.intervalId, edge, item.startMs, item.endMs) : undefined"
-      @contextmenu="item.kind === 'event' ? emit('context-record', $event, item.id) : (item.intervalId ? emit('context-interval', $event, item.intervalId) : undefined)"
+      :time-unit="timeUnit"
+      :fps="fps"
+      :px-at="pxAt"
+      :preview-interval-range="previewIntervalRange"
+      @select-state="emit('select-state', $event)"
+      @state-dragstart="(ev, item) => emit('state-dragstart', ev, item)"
+      @state-resizestart="(ev, item, edge) => item.overrideId ? emit('interval-resizestart', ev, item.overrideId, edge, item.startMs, item.endMs) : undefined"
+      @context-state="(ev, item) => emit('context-state', ev, item)"
     />
   </template>
 </template>

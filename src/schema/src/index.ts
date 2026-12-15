@@ -34,6 +34,7 @@ export * from './project/damage';
 export * from './project/reaction-event';
 export * from './project/combat-conditions';
 export * from './project/combat-state';
+export * from './project/state-override';
 export * from './project/buff';
 export * from './project/enemy';
 export * from './project/scenes';

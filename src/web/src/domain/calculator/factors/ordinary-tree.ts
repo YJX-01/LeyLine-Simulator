@@ -31,7 +31,7 @@ export function buildOrdinaryTree(
   const trunkKind = isMultiTerm && !authorityNode ? 'sum' : 'product';
   const trunkChildren = isMultiTerm
     ? (authorityNode
-        ? [{ id: 'scaling:sum', label: '技能缩放', kind: 'sum' as const, value: scalingSumVal, format: 'number' as const, children: scalingChildren }, authorityNode]
+        ? [{ id: 'scaling:sum', label: '技能基础伤', kind: 'sum' as const, value: scalingSumVal, format: 'number' as const, children: scalingChildren }, authorityNode]
         : scalingChildren)
     : [...scalingChildren, ...(authorityNode ? [authorityNode] : [])];
 

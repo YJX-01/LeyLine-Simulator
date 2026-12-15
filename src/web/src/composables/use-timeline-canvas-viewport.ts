@@ -301,6 +301,11 @@ export function useTimelineCanvasViewport(
     return Math.max(HORIZONTAL_SUB_TRACK_HEIGHT_PX, rowCount * 34 + 12);
   }
 
+  function stateLaneHeight(rowCount: number, hasStates: boolean): number {
+    if (!hasStates || rowCount <= 1) return HORIZONTAL_SUB_TRACK_HEIGHT_PX;
+    return Math.max(HORIZONTAL_SUB_TRACK_HEIGHT_PX, rowCount * 30 + 12);
+  }
+
   const damageLayoutByActor = computed(() => {
     const result = new Map<string, { items: (ProjectedDamageClip & { row: number })[]; rowCount: number }>();
     const gapPx = source.orientation === 'vertical' ? 20 : 16;
@@ -334,6 +339,10 @@ export function useTimelineCanvasViewport(
       const lane = source.projection.byActor.get(actorId);
       return { height: `${buffLaneHeight(lane?.buffRowCount ?? 1, Boolean(lane?.buffs.length))}px` };
     }
+    if (subId === 'state') {
+      const lane = source.projection.byActor.get(actorId);
+      return { height: `${stateLaneHeight(lane?.stateRowCount ?? 1, Boolean(lane?.states.length))}px` };
+    }
     if (subId === 'damage') {
       return { height: `${damageLaneHeight(actorId)}px` };
     }
@@ -358,6 +367,11 @@ export function useTimelineCanvasViewport(
     if (subId === 'buffs') {
       const lane = source.projection.byActor.get(actorId);
       const rows = Math.max(1, lane?.buffRowCount ?? 1);
+      return Math.max(VERTICAL_BASE_LANE_WIDTH_PX, 12 + rows * 30);
+    }
+    if (subId === 'state') {
+      const lane = source.projection.byActor.get(actorId);
+      const rows = Math.max(1, lane?.stateRowCount ?? 1);
       return Math.max(VERTICAL_BASE_LANE_WIDTH_PX, 12 + rows * 30);
     }
     return VERTICAL_BASE_LANE_WIDTH_PX;

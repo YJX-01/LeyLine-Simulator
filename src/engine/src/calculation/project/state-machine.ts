@@ -1,5 +1,5 @@
 import { calculationJsonPointer, combatContextSchema, definitionKey, inspectCalculationStructure, stateMachineRequestSchema, valueMatchesType,
-  type CalculationDiagnosticCode, type CalculationFactFrame, type CombatFrame, type EvaluatedValue,
+  type ActionStateSegment, type ActionStateVariableInfo, type CalculationDiagnosticCode, type CalculationFactFrame, type CombatFrame, type EvaluatedValue,
   type FormulaEvaluation, type RequiredInput, type StateValueSource, type StateVariable, type Value } from '@leyline/schema';
 import { calculationBudgets, compiledData, type CompiledCalculation } from '../core/compile';
 import { interpretBoundFormula } from '../runtime/context';
@@ -7,7 +7,11 @@ import { validateContextDefinitions } from '../runtime/context-validation';
 import { eventMatches } from '../runtime/effects';
 import { CalculationSession } from '../core/session';
 
-export interface StateMachineEvaluation extends FormulaEvaluation { stateFrames: CalculationFactFrame[] }
+export interface StateMachineEvaluation extends FormulaEvaluation {
+  stateFrames: CalculationFactFrame[];
+  variables: ActionStateVariableInfo[];
+  segments: ActionStateSegment[];
+}
 interface State {
   value: EvaluatedValue;
   expiresAt: number | null;
@@ -15,7 +19,13 @@ interface State {
   uncertainSince: number | null;
   certainEnd: number | null;
 }
+interface OpenSegment {
+  startMs: number;
+  value: Value | null;
+}
 const equal = (a: Value, b: Value) => a.kind === b.kind && a.value === b.value && (a.kind !== 'quantity' || b.kind === 'quantity' && a.unit === b.unit);
+const sameOptionalValue = (a: Value | null, b: Value | null) => a === null ? b === null : b !== null && equal(a, b);
+const evaluatedToValue = (v: EvaluatedValue): Value | null => v.state === 'known' ? v.value : null;
 
 /** Consume explicit events once. Timers, individual stack expiry and phase snapshots are owned by this run. */
 export function evaluateStateMachine(program: CompiledCalculation, contextInput: unknown, input: unknown,
@@ -24,10 +34,11 @@ export function evaluateStateMachine(program: CompiledCalculation, contextInput:
   const parsed = stateMachineRequestSchema.safeParse(structure.length ? undefined : input), parsedContext = combatContextSchema.safeParse(structure.length ? undefined : contextInput);
   const session = new CalculationSession(parsed.success ? parsed.data.definition : { namespace: 'builtin', id: 'runtime.invalid-state' });
   const outputs: FormulaEvaluation['outputs'] = Object.create(null) as FormulaEvaluation['outputs'], stateFrames: CalculationFactFrame[] = [];
+  const variables: ActionStateVariableInfo[] = [], segments: ActionStateSegment[] = [];
   const externalRequired: { input: RequiredInput; reasons: Set<string> }[] = [];
   const finish = (): StateMachineEvaluation => {
     const result = session.finish(outputs);
-    return { ...result, stateFrames, requiredInputs: [...result.requiredInputs, ...externalRequired.map(({ input, reasons }) => ({ ...input,
+    return { ...result, stateFrames, variables, segments, requiredInputs: [...result.requiredInputs, ...externalRequired.map(({ input, reasons }) => ({ ...input,
       requiredBy: Object.entries(outputs).flatMap(([key, value]) => value.state !== 'known' && value.reasons.some(reason => reasons.has(reason)) ? [key] : []) }))] };
   };
   const invalid = (code: CalculationDiagnosticCode, pointer: string, message: string): StateMachineEvaluation => {
@@ -53,6 +64,34 @@ export function evaluateStateMachine(program: CompiledCalculation, contextInput:
   }
   const origin = { definition: machine, pointer: '/definition' }, states = new Map<string, State>();
   const definitions = new Map(machine.states.map(state => [state.key, state]));
+  const openSegments = new Map<string, OpenSegment>();
+  const emitIfActive = (definition: StateVariable, startMs: number, endMs: number | null, value: Value | null) => {
+    if (value !== null && equal(value, definition.inactiveValue)) return;
+    if (endMs !== null && endMs <= startMs) return;
+    segments.push({ stateKey: definition.key, startMs, endMs, value, source: 'derived' });
+  };
+  const setSegmentValue = (definition: StateVariable, timeMs: number, nextValue: Value | null) => {
+    const open = openSegments.get(definition.key);
+    if (!open) {
+      openSegments.set(definition.key, { startMs: timeMs, value: nextValue });
+      return;
+    }
+    if (sameOptionalValue(open.value, nextValue)) return;
+    if (timeMs > open.startMs) {
+      emitIfActive(definition, open.startMs, timeMs, open.value);
+      open.startMs = timeMs;
+    }
+    open.value = nextValue;
+  };
+  for (const state of machine.states) {
+    variables.push({
+      key: state.key,
+      ...(state.label ? { label: state.label } : {}),
+      kind: state.kind,
+      type: state.type,
+      capacity: state.capacity,
+    });
+  }
   if (Object.keys(request.initial).some(key => !definitions.has(key))) return invalid('invalid-range', '/initial', '初始状态包含未声明字段。');
   for (const definition of machine.states) {
     const initial = request.initial[definition.key], value = initial?.value;
@@ -66,6 +105,7 @@ export function evaluateStateMachine(program: CompiledCalculation, contextInput:
     states.set(definition.key, { value: evaluated, expiresAt: initial?.expiresAtMs ?? null, expiries,
       uncertainSince: definition.duration && !inactive && (definition.kind === 'stacked' ? !expiries || expiries.includes(null) : initial?.expiresAtMs == null) ? request.startMs : null,
       certainEnd: null });
+    openSegments.set(definition.key, { startMs: request.startMs, value: evaluatedToValue(evaluated) });
     outputs['initial:' + definition.key] = evaluated;
   }
   const ordered = [...context.events].sort((a, b) => a.timeMs - b.timeMs || a.order - b.order), seen = new Set<string>();
@@ -103,24 +143,42 @@ export function evaluateStateMachine(program: CompiledCalculation, contextInput:
     const state = states.get(definition.key)!;
     state.value = session.missing(origin, definition.key + '.' + reason, definition.type, 'state-transition:' + event.id, '/context/events');
     state.expiries = null; state.expiresAt = null; state.uncertainSince = null; state.certainEnd = null;
+    setSegmentValue(definition, event.timeMs, null);
   };
-  const reset = (definition: StateVariable, event: typeof ordered[number], reason: string) => {
+  const reset = (definition: StateVariable, event: typeof ordered[number], reason: string, atMs = event.timeMs) => {
     const state = states.get(definition.key)!;
     state.value = session.known(origin, definition.key + '.' + reason, definition.inactiveValue, [state.value.traceId]);
     state.expiries = definition.kind === 'stacked' ? [] : null; state.expiresAt = null; state.uncertainSince = null; state.certainEnd = null;
+    setSegmentValue(definition, atMs, definition.inactiveValue);
     for (const update of definition.expireUpdates) {
       const target = definitions.get(update.state)!, current = states.get(update.state)!;
       current.value = session.known(origin, update.state + '.expired-source', target.inactiveValue, [state.value.traceId]);
       current.expiries = target.kind === 'stacked' ? [] : null; current.expiresAt = null; current.uncertainSince = null; current.certainEnd = null;
+      setSegmentValue(target, atMs, target.inactiveValue);
     }
   };
   const expire = (event: typeof ordered[number]) => {
     for (const definition of machine.states) {
       if (session.enter(origin, 'expiry', 1)) return;
       const state = states.get(definition.key)!;
-      if (state.certainEnd !== null && event.timeMs >= state.certainEnd || state.expiresAt !== null && event.timeMs >= state.expiresAt) { reset(definition, event, 'expired'); continue; }
-      if (state.uncertainSince !== null && event.timeMs > state.uncertainSince) state.value = session.missing(origin, definition.key + '.expiry', definition.type, 'state-time', '/initial' + calculationJsonPointer([definition.key]));
+      if (state.certainEnd !== null && event.timeMs >= state.certainEnd || state.expiresAt !== null && event.timeMs >= state.expiresAt) {
+        const candidates = [state.certainEnd, state.expiresAt].filter((t): t is number => t !== null && t <= event.timeMs);
+        const expiryMs = candidates.length ? Math.min(...candidates) : event.timeMs;
+        reset(definition, event, 'expired', expiryMs);
+        continue;
+      }
+      if (state.uncertainSince !== null && event.timeMs > state.uncertainSince) {
+        state.value = session.missing(origin, definition.key + '.expiry', definition.type, 'state-time', '/initial' + calculationJsonPointer([definition.key]));
+        setSegmentValue(definition, event.timeMs, null);
+      }
       if (definition.kind === 'stacked' && state.expiries) {
+        const duePoints = [...new Set(state.expiries.filter((expiry): expiry is number => expiry !== null && expiry <= event.timeMs))].sort((a, b) => a - b);
+        if (duePoints.length && !state.expiries.includes(null)) {
+          for (const expMs of duePoints) {
+            const countAtExp = state.expiries.filter(expiry => expiry !== null && expiry > expMs).length;
+            setSegmentValue(definition, expMs, { kind: 'quantity', unit: 'count', value: countAtExp });
+          }
+        }
         const active = state.expiries.filter(expiry => expiry === null || expiry > event.timeMs);
         if (active.length !== state.expiries.length && !active.includes(null)) state.value = session.known(origin, definition.key + '.expired-stacks', { kind: 'quantity', unit: 'count', value: active.length }, [state.value.traceId]);
         state.expiries = active;
@@ -224,7 +282,43 @@ export function evaluateStateMachine(program: CompiledCalculation, contextInput:
         if (outputs.invalid || session.budgetValue) break;
       }
       if (outputs.invalid || session.budgetValue) break;
+      for (const definition of machine.states) {
+        setSegmentValue(definition, event.timeMs, evaluatedToValue(states.get(definition.key)!.value));
+      }
       snapshot(event, phase);
+    }
+  }
+  if (!outputs.invalid && !session.budgetValue && !ambiguous) {
+    const cascadeEndByKey = new Map<string, number>();
+    for (const definition of machine.states) {
+      const state = states.get(definition.key)!;
+      const explicitEnd = [state.expiresAt, state.certainEnd].filter((t): t is number => t !== null);
+      if (explicitEnd.length) {
+        const endMs = Math.min(...explicitEnd);
+        for (const update of definition.expireUpdates) {
+          const prev = cascadeEndByKey.get(update.state);
+          cascadeEndByKey.set(update.state, prev === undefined ? endMs : Math.min(prev, endMs));
+        }
+      }
+    }
+    for (const definition of machine.states) {
+      const state = states.get(definition.key)!;
+      const open = openSegments.get(definition.key);
+      if (!open) continue;
+      if (definition.kind === 'stacked' && state.expiries && state.expiries.length && !state.expiries.includes(null)) {
+        const futurePoints = [...new Set(state.expiries.filter((expiry): expiry is number => expiry !== null && expiry > open.startMs))].sort((a, b) => a - b);
+        for (const expMs of futurePoints) {
+          const countAtExp = state.expiries.filter(expiry => expiry !== null && expiry > expMs).length;
+          setSegmentValue(definition, expMs, { kind: 'quantity', unit: 'count', value: countAtExp });
+        }
+        const finalOpen = openSegments.get(definition.key)!;
+        emitIfActive(definition, finalOpen.startMs, null, finalOpen.value);
+      } else {
+        const endCandidates = [state.expiresAt, state.certainEnd, cascadeEndByKey.get(definition.key) ?? null]
+          .filter((t): t is number => t !== null);
+        const endMs = endCandidates.length ? Math.min(...endCandidates) : null;
+        emitIfActive(definition, open.startMs, endMs, open.value);
+      }
     }
   }
   if (session.budgetValue) outputs.budget = session.budgetValue;

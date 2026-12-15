@@ -6,6 +6,7 @@ import {
   cursorInputStep,
   formatCursorInputValue,
   parseCursorInputValue,
+  type ActorStateVariableOption,
   type FocusLayerId,
   type QuickActionKind,
   type TimelineLayerId,
@@ -39,6 +40,7 @@ const props = defineProps<{
   comboStep: number;
   quickDamages: readonly TimelineQuickDamageOption[];
   quickBuffs: readonly TimelineQuickBuffOption[];
+  quickStates?: readonly ActorStateVariableOption[];
   timingMode?: 'optimal' | 'practical';
 }>();
 
@@ -54,7 +56,7 @@ const emit = defineEmits<{
   'open-monster-editor': [];
   'record-particle-pickup': [source: string, effect?: string];
   'record-energy': [energy: number];
-  'open-observation': [tab: 'combat' | 'aura' | 'reaction' | 'scene' | 'interval' | 'advanced'];
+  'open-state-override': [mode?: 'point' | 'interval', stateKey?: string];
   'toggle-layer': [layer: TimelineLayerId];
   'focus-layer': [layer: FocusLayerId];
   'toggle-permanent-buffs': [];
@@ -82,7 +84,7 @@ const inputModeOptions: { id: FocusLayerId; label: string }[] = [
   { id: 'buffs', label: '增益输入' },
   { id: 'monster', label: '怪物状态' },
   { id: 'energy', label: '充能记录' },
-  { id: 'state', label: '状态观测' },
+  { id: 'state', label: '角色状态' },
 ];
 
 const actorShortcutIds: readonly TimelineShortcutActionId[] = ['actor1', 'actor2', 'actor3', 'actor4'];
@@ -371,6 +373,7 @@ onBeforeUnmount(() => {
       :combo-step="comboStep"
       :quick-damages="quickDamages"
       :quick-buffs="quickBuffs"
+      :quick-states="quickStates"
       :timing-mode="timingMode"
       @quick-action="emit('quick-action', $event)"
       @expand-actions="emit('expand-actions')"
@@ -382,7 +385,7 @@ onBeforeUnmount(() => {
       @open-monster-editor="emit('open-monster-editor')"
       @record-particle-pickup="(source, effect) => emit('record-particle-pickup', source, effect)"
       @record-energy="emit('record-energy', $event)"
-      @open-observation="emit('open-observation', $event)"
+      @open-state-override="(mode, stateKey) => emit('open-state-override', mode, stateKey)"
     />
   </section>
 </template>

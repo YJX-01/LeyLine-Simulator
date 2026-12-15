@@ -10,7 +10,7 @@ export const stateValueSourceSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('input'), key: idSchema, type: calculationValueTypeSchema, scope: z.enum(['event', 'owner']) }).strict(),
 ]);
 export const stateVariableSchema = z.object({
-  key: idSchema, type: calculationValueTypeSchema, kind: z.enum(['value', 'stacked']), inactiveValue: calculationValueSchema,
+  key: idSchema, label: z.string().min(1).max(120).optional(), type: calculationValueTypeSchema, kind: z.enum(['value', 'stacked']), inactiveValue: calculationValueSchema,
   capacity: finiteSchema.nonnegative().max(10000).nullable(), knownCapacityFloor: finiteSchema.nonnegative().max(10000).optional(),
   duration: stateValueSourceSchema.optional(), overflow: z.enum(['retain-latest', 'unknown']),
   expireUpdates: z.array(z.object({ state: idSchema }).strict()).max(1000).default([]),

@@ -9,6 +9,7 @@ import {
   buildTimelineBuffChoices,
   buildTimelineDamageChoices,
   createOnFieldResolver,
+  listActorStateVariables,
   projectTimelineView,
 } from '../../domain/timeline';
 import { useAxisEditorStore } from '../../stores/axis-editor';
@@ -24,6 +25,7 @@ import TimelineCanvas from '../../components/timeline/TimelineCanvas.vue';
 import TimelineObservationDrawer from '../../components/timeline/TimelineObservationDrawer.vue';
 import TimelineQuickBar from '../../components/timeline/TimelineQuickBar.vue';
 import TimelineShortcutsDialog from '../../components/timeline/TimelineShortcutsDialog.vue';
+import TimelineStateOverrideDialog from '../../components/timeline/TimelineStateOverrideDialog.vue';
 import TimelineTeamPickerDialog from '../../components/timeline/TimelineTeamPickerDialog.vue';
 import TimelineTimingDialog from '../../components/timeline/TimelineTimingDialog.vue';
 
@@ -86,6 +88,9 @@ const damageChoicesBundle = computed(() => buildTimelineDamageChoices(teamChoice
 const buffChoicesBundle = computed(() =>
   buildTimelineBuffChoices(teamChoicesProject.value, axis.actorId, { preferGlobal: editor.focusGlobalBuffs }),
 );
+const activeActorStates = computed(() =>
+  listActorStateVariables(axis.project, axis.projectionResult, axis.actorId),
+);
 
 watch(() => axis.project.id, id => {
   editor.syncProject(id, { resetCursor: true });
@@ -93,7 +98,7 @@ watch(() => axis.project.id, id => {
 
 watch(() => axis.selectedId, id => {
   if (!id) {
-    if (editor.selectedIds.length <= 1 && !editor.selectedBuffBarId) editor.setSelection([]);
+    if (editor.selectedIds.length <= 1 && !editor.selectedBuffBarId && !editor.selectedStateItemId) editor.setSelection([]);
     return;
   }
   const isTimelineBuff = Boolean(axis.project.buffs?.some(entry => entry.id === id));
@@ -210,6 +215,9 @@ const {
   handleEnergyReading,
   handleSelectRecord,
   handleSelectBuffBar,
+  handleSelectStateItem,
+  handleCreateStateOverride,
+  handleMoveStateOverride,
   handleSelectMany,
   handleClearSelection,
   isRecordLocked,
@@ -260,7 +268,7 @@ const {
   contextMenu,
   openRecordContextMenu,
   openBuffContextMenu,
-  openIntervalContextMenu,
+  openStateContextMenu,
   openLaneContextMenu,
   openRulerContextMenu,
   handleContextMenuSelect,
@@ -313,6 +321,7 @@ const {
       :combo-step="editor.comboStep"
       :quick-damages="damageChoicesBundle.quick"
       :quick-buffs="buffChoicesBundle.quick"
+      :quick-states="activeActorStates"
       :timing-mode="effectiveProjectTiming.mode"
       @select-actor="selectActorSmart"
       @quick-action="handleQuickAction"
@@ -325,7 +334,7 @@ const {
       @open-monster-editor="openMonsterEditor"
       @record-particle-pickup="handleParticlePickup"
       @record-energy="handleEnergyReading"
-      @open-observation="editor.openObservations($event)"
+      @open-state-override="(mode, stateKey) => editor.openStateOverrideDialog({ actorId: axis.actorId, stateKey, startMs: editor.cursorMs, mode: mode ?? 'interval' })"
       @toggle-layer="editor.toggleLayerChip($event)"
       @focus-layer="editor.setFocusLayer($event)"
       @toggle-permanent-buffs="editor.toggleShowPermanentBuffs()"
@@ -355,6 +364,7 @@ const {
       :collapsed-actors="editor.collapsedActors"
       :selected-ids="editor.selectedIds"
       :selected-buff-bar-id="editor.selectedBuffBarId"
+      :selected-state-item-id="editor.selectedStateItemId"
       :markers="editor.markers"
       :cursor-ms="editor.cursorMs"
       :scale="editor.scale"
@@ -363,9 +373,11 @@ const {
       @seek="pause(); editor.setCursor($event)"
       @select-record="handleSelectRecord"
       @select-buff="handleSelectBuffBar"
+      @select-state="handleSelectStateItem"
       @select-many="handleSelectMany"
       @clear-selection="handleClearSelection"
       @move-record="handleMoveRecord"
+      @move-state-override="handleMoveStateOverride"
       @move-buff-to-actor="handleMoveBuffToActor"
       @shift-selection="handleShiftSelection"
       @resize-action="handleResizeAction"
@@ -378,7 +390,7 @@ const {
       @zoom-scale="editor.setScale($event)"
       @context-record="openRecordContextMenu"
       @context-buff="openBuffContextMenu"
-      @context-interval="openIntervalContextMenu"
+      @context-state="openStateContextMenu"
       @context-lane="openLaneContextMenu"
       @context-ruler="openRulerContextMenu"
     />
@@ -460,6 +472,20 @@ const {
       :hit-index="hitIndex"
       @update:tab="editor.observationTab = $event"
       @close="editor.observationDrawerOpen = false"
+    />
+
+    <TimelineStateOverrideDialog
+      v-if="editor.stateOverrideDialogOpen"
+      :project="axis.project"
+      :result="axis.projectionResult"
+      :default-actor-id="editor.stateOverrideDialogActorId ?? axis.actorId"
+      :default-state-key="editor.stateOverrideDialogStateKey"
+      :default-start-ms="editor.stateOverrideDialogStartMs ?? editor.cursorMs"
+      :default-mode="editor.stateOverrideDialogMode"
+      :time-unit="editor.timeUnit"
+      :fps="editor.fps"
+      @submit="payload => { handleCreateStateOverride(payload); editor.stateOverrideDialogOpen = false; }"
+      @close="editor.stateOverrideDialogOpen = false"
     />
 
     <TimelineTeamPickerDialog

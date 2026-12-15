@@ -5,7 +5,7 @@ import { createOnFieldResolver } from '../../../../src/web/src/domain/timeline';
 import { addSelectedHit } from '../../../../src/web/src/domain/workbench/real-project';
 import { addTestAction, addTestActor, addTestFieldSwitch, addTestHit, createTestProject, loadTestBuild, makeCustomActionsDef } from '../../../helpers/timeline-action-fixture';
 
-it('reads the opening actor, ordered actions, intervals and explicit unknowns consistently', async () => {
+it('reads the opening actor, ordered switches and explicit unknowns consistently', async () => {
   const project = createTestProject();
   project.combatBaseline = { ...DEFAULT_COMBAT_BASELINE, shielded: true };
   const build = await loadTestBuild('kaeya');
@@ -13,12 +13,11 @@ it('reads the opening actor, ordered actions, intervals and explicit unknowns co
   addTestFieldSwitch(project, 'b', 100);
   addTestFieldSwitch(project, 'a', 300);
   addTestAction(project, 'a', 'kaeya.skill', 300);
-  project.combatStates = [{ id: 'marked', actor: 'b', startMs: 200, endMs: 400, values: { onField: true } }];
   const id = addSelectedHit(project, 'a', characterHitRef(build.character, 'kaeya.skill.param1'), 450);
   const hit = project.timeline.find(record => record.id === id)!;
   expect(hit.damage).toMatchObject({ crit: 'expected', reaction: 'none' });
   const canvas = createOnFieldResolver(project);
-  for (const [time, active] of [[0, 'a'], [100, 'b'], [300, 'b'], [400, 'a']] as const) {
+  for (const [time, active] of [[0, 'a'], [100, 'b'], [300, 'a'], [400, 'a']] as const) {
     expect(canvas.resolveAt(time).actorId).toBe(active);
     expect(createCombatStateReader(project)(active, { ...hit, timeMs: time }).conditions.onField).toBe(true);
   }

@@ -34,7 +34,7 @@ import {
   matchesShortcutEvent,
   moveTimelineRecord,
   msToFrame,
-  nextCombatStateId,
+  nextStateOverrideId,
   normalizeShortcutCombo,
   parseCursorInputValue,
   pasteTimelineRecords,
@@ -188,8 +188,8 @@ describe('timeline-scale', () => {
       { id: 'dmg-free', actor: 'a2', kind: 'damage', definition: 'a2-dmg', timeMs: 2400, order: 2 },
       { id: 'eng-1', actor: 'a2', kind: 'state-change', definition: 'a2-char', timeMs: 3100, order: 3, particleSource: 'act-1' },
     );
-    project.combatStates = [
-      { id: 'st-1', actor: 'a2', startMs: 4000, endMs: 5500, values: { shielded: true } },
+    project.stateOverrides = [
+      { id: 'st-1', actor: 'a2', stateKey: 'resolve', startMs: 4000, endMs: 5500, value: { kind: 'quantity', unit: 'scalar', value: 60 } },
     ];
     project.enemySegments = [
       {
@@ -450,10 +450,10 @@ describe('timeline-actions and timeline-nle', () => {
     expect(project.timeline.find(r => r.id === 'act-1')).toBeUndefined();
     expect(project.timeline.find(r => r.id === 'act-2')!.timeMs).toBe(1000);
 
-    // Deterministic combat state ID & team project clone helpers
-    expect(nextCombatStateId(project)).toBe('state-1');
-    project.combatStates = [{ id: 'state-1', actor: 'a1', startMs: 0, endMs: 1000, values: { shielded: true } }];
-    expect(nextCombatStateId(project)).toBe('state-2');
+    // Deterministic state override ID & team project clone helpers
+    expect(nextStateOverrideId(project)).toBe('state-ovr-1');
+    project.stateOverrides = [{ id: 'state-ovr-1', actor: 'a1', stateKey: 'resolve', startMs: 0, endMs: 1000, value: { kind: 'quantity', unit: 'scalar', value: 60 } }];
+    expect(nextStateOverrideId(project)).toBe('state-ovr-2');
 
     const clonedTeam = createProjectFromTeam('测试队', project);
     expect(clonedTeam.name).toBe('测试队 新轴');
@@ -515,14 +515,12 @@ describe('timeline-projection', () => {
     expect(formatRecordLabel(project, project.timeline[0], 0)).toBe(recordLabel(project, 'act-1'));
   });
 
-  it('unifies on-field spans with createFieldPresenceReader when switches and combatStates coexist', () => {
+  it('unifies on-field spans with createFieldPresenceReader across explicit switches', () => {
     const project = makeTwoActorProject();
     project.timeline.push(
-      { id: 'sw-1', actor: 'a1', kind: 'action', definition: 'a1-char', timeMs: 500, order: 0, fieldSwitch: { crit: null, reaction: null } },
+      { id: 'sw-1', actor: 'a2', kind: 'state-change', definition: 'a2-char', timeMs: 1000, order: 0, fieldSwitch: { crit: null, reaction: null } },
+      { id: 'sw-2', actor: 'a1', kind: 'state-change', definition: 'a1-char', timeMs: 3000, order: 1, fieldSwitch: { crit: null, reaction: null } },
     );
-    project.combatStates = [
-      { id: 'state-1', actor: 'a2', startMs: 1000, endMs: 3000, values: { onField: true } },
-    ];
 
     const view = projectTimelineView(project, emptyResult());
     const a1Spans = view.byActor.get('a1')!.onFieldSpans;
@@ -668,35 +666,66 @@ describe('timeline-projection', () => {
     expect(commandCalls).toBe(3);
   });
 
-  it('keeps canvas on-field spans and inferOnFieldActorAt identical when explicit false/null overrides ordinary actions', () => {
+  it('projects derived mechanism state segments and clips them cleanly around manual stateOverrides', () => {
     const project = makeTwoActorProject();
-    project.timeline.push(
-      { id: 'act-a1', actor: 'a1', kind: 'action', definition: 'a1-char', timeMs: 500, order: 0 },
-    );
-    project.combatStates = [
-      { id: 'st-off', actor: 'a1', startMs: 1000, endMs: 3000, values: { onField: false } },
-      { id: 'st-null', actor: 'a1', startMs: 4000, endMs: 5000, values: { onField: null } },
+    project.stateOverrides = [
+      {
+        id: 'ovr-mirror',
+        actor: 'a1',
+        stateKey: 'alhaitham.chiselLightMirrorCount',
+        startMs: 3000,
+        endMs: 6000,
+        value: { kind: 'quantity', unit: 'count', value: 1 },
+      },
+      {
+        id: 'ovr-resolve',
+        actor: 'a2',
+        stateKey: 'resolve',
+        startMs: 2000,
+        value: { kind: 'quantity', unit: 'scalar', value: 60 },
+      },
     ];
+    const result = emptyResult({
+      actionStateRuns: [
+        {
+          actorId: 'a1',
+          status: 'complete',
+          diagnostics: [],
+          requiredInputs: [],
+          variables: [
+            { key: 'alhaitham.chiselLightMirrorCount', label: '琢光镜', kind: 'value', type: { kind: 'quantity', unit: 'count' }, capacity: 3 },
+            { key: 'alhaitham.chiselLightMirror', label: '草元素附魔', kind: 'value', type: { kind: 'boolean' }, capacity: null },
+          ],
+          segments: [
+            { stateKey: 'alhaitham.chiselLightMirrorCount', startMs: 1000, endMs: 9000, value: { kind: 'quantity', unit: 'count', value: 3 }, source: 'derived' },
+            { stateKey: 'alhaitham.chiselLightMirror', startMs: 1000, endMs: 9000, value: { kind: 'boolean', value: true }, source: 'derived' },
+          ],
+        },
+      ],
+    });
 
-    const view = projectTimelineView(project, emptyResult());
-    const canvasActorAt = (ms: number): string | undefined => {
-      for (const [actorId, lane] of view.byActor.entries()) {
-        if (lane.onFieldSpans.some(span => ms >= span.startMs && ms < span.endMs)) return actorId;
-      }
-      return undefined;
-    };
+    const view = projectTimelineView(project, result);
+    const a1Lane = view.byActor.get('a1')!;
+    expect(a1Lane.stateRowCount).toBe(2);
+    const mirrorItems = a1Lane.states.filter(item => item.stateKey === 'alhaitham.chiselLightMirrorCount');
+    expect(mirrorItems.map(item => [item.kind, item.startMs, item.endMs, item.valueText])).toEqual([
+      ['derived', 1000, 3000, '3/3'],
+      ['override', 3000, 6000, '1/3'],
+      ['derived', 6000, 9000, '3/3'],
+    ]);
+    const infusionItems = a1Lane.states.filter(item => item.stateKey === 'alhaitham.chiselLightMirror');
+    expect(infusionItems).toHaveLength(1);
+    expect(infusionItems[0]).toMatchObject({ row: 1, label: '草元素附魔', startMs: 1000, endMs: 9000 });
 
-    const samples = [
-      { ms: 0, expected: 'a1' },
-      { ms: 600, expected: 'a1' },
-      { ms: 1500, expected: undefined },
-      { ms: 3500, expected: 'a1' },
-      { ms: 4500, expected: undefined },
-      { ms: 5500, expected: 'a1' },
-    ];
-    for (const sample of samples) {
-      expect(inferOnFieldActorAt(project, sample.ms)).toBe(sample.expected);
-      expect(canvasActorAt(sample.ms)).toBe(sample.expected);
-    }
+    const a2Lane = view.byActor.get('a2')!;
+    expect(a2Lane.states).toHaveLength(1);
+    expect(a2Lane.states[0]).toMatchObject({
+      kind: 'override',
+      overrideKind: 'point',
+      openEnded: true,
+      stateKey: 'resolve',
+      label: '愿力 60',
+      startMs: 2000,
+    });
   });
 });

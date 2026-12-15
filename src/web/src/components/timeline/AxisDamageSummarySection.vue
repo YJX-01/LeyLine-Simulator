@@ -117,6 +117,15 @@ const effectiveStats = computed(() => {
 
 const equipmentPanel = computed(() => actorBuild.value ? resolveEquipmentPanel(actorBuild.value) : undefined);
 const candidatePanel = computed(() => props.selectedResult?.real?.panel ?? equipmentPanel.value);
+const resolvedInputs = computed<Record<string, number>>(() => {
+  const out: Record<string, number> = {};
+  for (const term of props.selectedResult?.real?.scaling ?? []) {
+    if (term.count && typeof term.count.value === 'number' && Number.isFinite(term.count.value)) {
+      out[term.count.input] = term.count.value;
+    }
+  }
+  return out;
+});
 
 const damageChoicesBundle = computed(() => buildTimelineDamageChoices(props.project, props.selected.actor));
 const matchedHitChoice = computed(() => {
@@ -304,6 +313,7 @@ const formatNumber = (value: number | null | undefined) =>
             :has-selected-choice="Boolean(matchedHitChoice)"
             :reaction-choices="diagnosis.reactionChoices"
             :hit-inputs="diagnosis.hitInputs"
+            :resolved-inputs="resolvedInputs"
             :extra-event-fields="diagnosis.extraEventFields"
             :has-coordinated-dealer="false"
             :coordinated-dealer-id="diagnosis.coordinatedDealerId"

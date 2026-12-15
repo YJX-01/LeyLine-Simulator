@@ -772,6 +772,7 @@
             },
             {
               "key": "arlecchino.directiveMarked",
+              "label": "血偿勒令",
               "type": {
                 "kind": "boolean"
               },
@@ -793,6 +794,7 @@
             },
             {
               "key": "arlecchino.masqueRedDeath",
+              "label": "红死之宴",
               "type": {
                 "kind": "boolean"
               },
@@ -802,6 +804,22 @@
                 "value": false
               },
               "capacity": null,
+              "overflow": "retain-latest"
+            },
+            {
+              "key": "arlecchino.bondOfLifeRatio",
+              "label": "生命之契",
+              "type": {
+                "kind": "quantity",
+                "unit": "scalar"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "quantity",
+                "unit": "scalar",
+                "value": 0
+              },
+              "capacity": 2,
               "overflow": "retain-latest"
             }
           ],
@@ -864,6 +882,18 @@
                       "value": true
                     }
                   }
+                },
+                {
+                  "state": "arlecchino.bondOfLifeRatio",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "quantity",
+                      "unit": "scalar",
+                      "value": 1.3
+                    }
+                  }
                 }
               ]
             },
@@ -888,6 +918,10 @@
                 },
                 {
                   "state": "arlecchino.masqueRedDeath",
+                  "operation": "clear"
+                },
+                {
+                  "state": "arlecchino.bondOfLifeRatio",
                   "operation": "clear"
                 }
               ]

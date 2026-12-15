@@ -5,6 +5,7 @@ import type {
   FocusLayerId,
   ProjectedBuffBar,
   ProjectedDamageClip,
+  ProjectedStateItem,
   RulerTick,
   SnapGuide,
   TimelineLayerId,
@@ -33,6 +34,7 @@ defineProps<{
   selectedIds: readonly string[];
   selectedSet: ReadonlySet<string>;
   selectedBuffBarId?: string;
+  selectedStateItemId?: string;
   markers: readonly TimelineMarker[];
   scale: number;
   timeUnit: TimeUnit;
@@ -70,14 +72,16 @@ const emit = defineEmits<{
   'lane-context': [event: MouseEvent, actorId: string, layer: TimelineLayerId, lane: HTMLElement];
   'select-record': [id: string, actorId: string, additive: boolean, range: boolean];
   'select-buff': [bar: ProjectedBuffBar, additive: boolean, range: boolean];
+  'select-state': [item: ProjectedStateItem];
   'record-dragstart': [event: PointerEvent, id: string, actorId: string, startTimeMs: number, layer: EditableLayerId];
   'action-resizestart': [event: PointerEvent, id: string, actorId: string, startTimeMs: number, windupMs: number, edge: 'start' | 'end'];
   'buff-dragstart': [event: PointerEvent, bar: ProjectedBuffBar];
   'buff-resizestart': [event: PointerEvent, bar: ProjectedBuffBar, edge: 'start' | 'end'];
+  'state-dragstart': [event: PointerEvent, item: ProjectedStateItem];
   'interval-resizestart': [event: PointerEvent, intervalId: string, edge: 'start' | 'end', initialStartMs: number, initialEndMs: number];
   'context-record': [event: MouseEvent, id: string];
   'context-buff': [event: MouseEvent, bar: ProjectedBuffBar];
-  'context-interval': [event: MouseEvent, intervalId: string];
+  'context-state': [event: MouseEvent, item: ProjectedStateItem];
 }>();
 
 function actorPortraitId(actor: Project['candidate']['actors'][number]): string | undefined {
@@ -89,7 +93,7 @@ function actorDisplayName(actor: Project['candidate']['actors'][number]): string
 }
 
 function handleSubLanePointerDown(event: PointerEvent, actorId: string, subId: TimelineLayerId) {
-  if (!(event.target as HTMLElement | null)?.closest('[data-record-id], [data-buff-id]')) {
+  if (!(event.target as HTMLElement | null)?.closest('[data-record-id], [data-buff-id], [data-state-id]')) {
     emit('focus-layer', subId as FocusLayerId, actorId);
   }
   emit('lane-pointerdown', event, event.currentTarget as HTMLElement);
@@ -324,6 +328,7 @@ function handleSubLanePointerDown(event: PointerEvent, actorId: string, subId: T
                 :selected-ids="selectedIds"
                 :selected-set="selectedSet"
                 :selected-buff-bar-id="selectedBuffBarId"
+                :selected-state-item-id="selectedStateItemId"
                 :scale="scale"
                 :time-unit="timeUnit"
                 :fps="fps"
@@ -339,14 +344,16 @@ function handleSubLanePointerDown(event: PointerEvent, actorId: string, subId: T
                 :preview-buff-range="previewBuffRange"
                 @select-record="(id, actorId, additive, range) => emit('select-record', id, actorId, additive, range)"
                 @select-buff="(bar, additive, range) => emit('select-buff', bar, additive, range)"
+                @select-state="item => emit('select-state', item)"
                 @record-dragstart="(ev, id, actorId, startMs, layer) => emit('record-dragstart', ev, id, actorId, startMs, layer)"
                 @action-resizestart="(ev, id, actorId, startMs, windupMs, edge) => emit('action-resizestart', ev, id, actorId, startMs, windupMs, edge)"
                 @buff-dragstart="(ev, bar) => emit('buff-dragstart', ev, bar)"
                 @buff-resizestart="(ev, bar, edge) => emit('buff-resizestart', ev, bar, edge)"
+                @state-dragstart="(ev, item) => emit('state-dragstart', ev, item)"
                 @interval-resizestart="(ev, intervalId, edge, startMs, endMs) => emit('interval-resizestart', ev, intervalId, edge, startMs, endMs)"
                 @context-record="(ev, id) => emit('context-record', ev, id)"
                 @context-buff="(ev, bar) => emit('context-buff', ev, bar)"
-                @context-interval="(ev, intervalId) => emit('context-interval', ev, intervalId)"
+                @context-state="(ev, item) => emit('context-state', ev, item)"
               />
             </div>
           </div>

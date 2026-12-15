@@ -15,6 +15,7 @@ import {
   type EditableLayerId,
   type FocusLayerId,
   type ProjectedBuffBar,
+  type ProjectedStateItem,
   type SnapGuide,
   type TimelineLayerId,
   type TimelineOrientation,
@@ -78,9 +79,11 @@ export interface TimelineCanvasInteractionCallbacks {
   seek: (ms: number) => void;
   selectRecord: (id: string, actorId: string, additive: boolean, range: boolean) => void;
   selectBuff: (bar: ProjectedBuffBar, additive: boolean, range: boolean) => void;
+  selectState: (item: ProjectedStateItem) => void;
   selectMany: (ids: string[]) => void;
   clearSelection: () => void;
   moveRecord: (id: string, nextMs: number) => void;
+  moveStateOverride: (overrideId: string, nextStartMs: number) => void;
   moveBuffToActor?: (buffId: string, nextStartMs: number, recipientId: string) => void;
   shiftSelection: (deltaMs: number) => void;
   resizeAction: (actionId: string, nextStartMs: number, nextDurationMs: number) => void;
@@ -200,6 +203,11 @@ export function useTimelineCanvasInteraction(
   function handleBuffClick(bar: ProjectedBuffBar, additive: boolean, range: boolean) {
     if (bar.recordId && consumeSuppressedClick(bar.recordId)) return;
     callbacks.selectBuff(bar, additive, range);
+  }
+
+  function handleStateClick(item: ProjectedStateItem) {
+    if (item.overrideId && consumeSuppressedClick(item.overrideId)) return;
+    callbacks.selectState(item);
   }
 
   function handleRulerMove(event: MouseEvent, targetOverride?: HTMLElement) {
@@ -626,6 +634,100 @@ export function useTimelineCanvasInteraction(
     });
   }
 
+  function startStateDrag(event: PointerEvent, item: ProjectedStateItem) {
+    if (event.button !== 0 || source.lockedLayers.state || item.kind !== 'override' || !item.overrideId) return;
+    if ((event.target as HTMLElement | null)?.closest('.state-handle')) return;
+    event.preventDefault();
+    event.stopPropagation();
+    clearNativeTextSelection();
+    scrollRef.value?.focus({ preventScroll: true });
+
+    const overrideId = item.overrideId;
+    callbacks.selectState(item);
+    const targets = buildSnapTargets({ includePlayhead: true, excludeIds: new Set([item.id, overrideId]) });
+    const ticks = gridTicksMs();
+    const startAxis = source.orientation === 'horizontal' ? event.clientX : event.clientY;
+    const baseStart = item.startMs;
+    const baseEnd = item.endMs;
+    const isPoint = item.overrideKind === 'point';
+    const durationMs = Math.max(1, baseEnd - baseStart);
+    const maxStart = isPoint ? TIMELINE_MAX_MS : Math.max(0, TIMELINE_MAX_MS - durationMs);
+    let deltaMs = 0;
+    let moved = false;
+    let lastSnapMs: number | null = null;
+    let lastClientX = event.clientX;
+    let lastClientY = event.clientY;
+
+    const applyAt = (clientX: number, clientY: number, altKey: boolean) => {
+      lastClientX = clientX;
+      lastClientY = clientY;
+      const curAxis = source.orientation === 'horizontal' ? clientX : clientY;
+      const snapped = snapRangeDeltaMs({
+        baseStartMs: baseStart,
+        baseEndMs: isPoint ? baseStart : baseEnd,
+        rawDeltaMs: ((curAxis - startAxis) / source.scale) * 1000,
+        bypass: altKey,
+        unit: source.timeUnit,
+        fps: source.fps,
+        scalePxPerSec: source.scale,
+        targets,
+        gridTicksMs: ticks,
+        activeActorId: item.actorId,
+        previousSnapMs: altKey ? null : lastSnapMs,
+      });
+      deltaMs = snapped.deltaMs;
+      lastSnapMs = altKey || snapped.snappedTo === 'exact' ? null : snapped.guideMs;
+      const nextStart = Math.max(0, Math.min(maxStart, Math.round(baseStart + deltaMs)));
+      const nextEnd = isPoint ? Math.max(nextStart + 1, baseEnd) : clampTimeMs(Math.max(nextStart + 1, nextStart + durationMs));
+      intervalResizePreview.value = { id: overrideId, startMs: nextStart, endMs: nextEnd };
+      snapGuides.value = snapped.guides;
+      const note = formatSnapNote(snapped.snappedTo, snapped.label, altKey);
+      const hudPos = clampHudPos(clientX, clientY, 260);
+      dragHud.value = {
+        text: isPoint
+          ? `${formatTime(nextStart)} Δ${formatDelta(deltaMs)}${note ? ` ${note}` : ''}`
+          : `${formatTime(nextStart)} – ${formatTime(nextEnd)} Δ${formatDelta(deltaMs)}${note ? ` ${note}` : ''}`,
+        x: hudPos.x,
+        y: hudPos.y,
+        snapped: snapped.snappedTo !== 'exact' && snapped.snappedTo !== 'grid',
+        bypassed: altKey,
+      };
+    };
+
+    const move = (ev: PointerEvent) => {
+      const curAxis = source.orientation === 'horizontal' ? ev.clientX : ev.clientY;
+      if (!moved && Math.abs(curAxis - startAxis) < 4) return;
+      moved = true;
+      ev.preventDefault();
+      clearNativeTextSelection();
+      applyAt(ev.clientX, ev.clientY, ev.altKey);
+    };
+
+    const detachAlt = attachAltKeyListener(altKey => { if (moved) applyAt(lastClientX, lastClientY, altKey); });
+    const cleanup = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', end);
+      window.removeEventListener('pointercancel', cancel);
+      detachAlt();
+      dragHud.value = null;
+      snapGuides.value = [];
+      intervalResizePreview.value = null;
+    };
+    const end = () => {
+      const finalStart = Math.max(0, Math.min(maxStart, Math.round(baseStart + deltaMs)));
+      const didMove = moved;
+      cleanup();
+      if (didMove) {
+        armSuppressClick(overrideId);
+        if (finalStart !== baseStart) callbacks.moveStateOverride(overrideId, finalStart);
+      }
+    };
+    const cancel = () => { cleanup(); };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', end, { once: true });
+    window.addEventListener('pointercancel', cancel, { once: true });
+  }
+
   function startIntervalResize(event: PointerEvent, intervalId: string, edge: 'start' | 'end', initialStartMs: number, initialEndMs: number) {
     if (event.button !== 0 || source.lockedLayers.state) return;
     runEdgeResizeSession({
@@ -635,12 +737,13 @@ export function useTimelineCanvasInteraction(
       scrollEl: scrollRef.value, previewRef: intervalResizePreview, dragHudRef: dragHud, snapGuidesRef: snapGuides,
       formatHud: (s, e, note) => `${formatTime(s)} – ${formatTime(e)}${note ? ` ${note}` : ''}`,
       onCommit: (nextStart, nextEnd) => callbacks.resizeInterval(intervalId, edge, edge === 'start' ? nextStart : nextEnd),
+      onMoved: () => armSuppressClick(intervalId),
     });
   }
 
   return {
     rulerGhost, marquee, dragHud, snapGuides, selectedSet, previewTimeMs, previewActionRange, previewIntervalRange, previewBuffRange,
-    handleRecordClick, handleBuffClick, handleRulerMove, clearRulerGhost, handleRulerPointerDown, handleRulerContext,
-    handleLaneContext, handleLanePointerDown, startRecordDrag, startActionResize, startBuffDrag, startBuffResize, startIntervalResize,
+    handleRecordClick, handleBuffClick, handleStateClick, handleRulerMove, clearRulerGhost, handleRulerPointerDown, handleRulerContext,
+    handleLaneContext, handleLanePointerDown, startRecordDrag, startActionResize, startBuffDrag, startBuffResize, startStateDrag, startIntervalResize,
   };
 }

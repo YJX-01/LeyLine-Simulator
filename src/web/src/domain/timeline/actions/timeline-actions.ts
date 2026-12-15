@@ -84,11 +84,6 @@ export function createOnFieldResolver(project: Project): OnFieldResolver {
   for (const record of switches) {
     if (record.timeMs >= 0) boundarySet.add(record.timeMs);
   }
-  for (const interval of project.combatStates ?? []) {
-    if (interval.values.onField === undefined) continue;
-    if (interval.startMs >= 0) boundarySet.add(interval.startMs);
-    if (interval.endMs >= 0) boundarySet.add(interval.endMs);
-  }
   const boundaryTimesMs = [...boundarySet].sort((a, b) => a - b);
 
   function resolveAt(timeMs: number, record?: Project['timeline'][number]): OnFieldResolution {

@@ -2,6 +2,7 @@ import { resolveEquipmentPanel } from '@leyline/engine';
 import {
   findBuildHit,
   partyInfusionFact,
+  resolveStateOverrideSpans,
   subjectFacts,
   talentInputMaximum,
   type AttributePanel,
@@ -242,6 +243,19 @@ export function buildTimelineDamageDiagnosis(
       }
     : undefined;
 
+  const stateTrackBooleanAt = (actorId: string, stateKey: string, timeMs: number): boolean | undefined => {
+    const actorOverrides = (project.stateOverrides ?? []).filter(entry => entry.actor === actorId && entry.stateKey === stateKey);
+    const spans = resolveStateOverrideSpans(actorOverrides, Math.max(timeMs + 1, 600_000));
+    const matchedOverride = spans.find(span => span.startMs <= timeMs && timeMs < span.endMs);
+    if (matchedOverride?.override.value.kind === 'boolean') return matchedOverride.override.value.value;
+    const run = result?.actionStateRuns?.find(entry => entry.actorId === actorId);
+    const matchedSeg = run?.segments?.find(seg =>
+      seg.stateKey === stateKey && seg.startMs <= timeMs && (seg.endMs === null || timeMs < seg.endMs),
+    );
+    if (matchedSeg?.value?.kind === 'boolean') return matchedSeg.value.value;
+    return undefined;
+  };
+
   const personalInfusionRaw = record.damage && selected
     ? calculatorPersonalInfusion(selected, constellation, record.actor)
     : undefined;
@@ -252,7 +266,9 @@ export function buildTimelineDamageDiagnosis(
         key: personalInfusion.key,
         element: personalInfusion.element,
         label: stripSeparatorDot(personalInfusion.label),
-        value: readCalculatorPersonalInfusion(record.damage, record.actor, personalInfusion.key) ?? personalInfusion.defaultValue,
+        value: readCalculatorPersonalInfusion(record.damage, record.actor, personalInfusion.key)
+          ?? stateTrackBooleanAt(record.actor, personalInfusion.key, record.timeMs)
+          ?? personalInfusion.defaultValue,
       }
     : undefined;
 

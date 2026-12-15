@@ -5,6 +5,7 @@ import type {
   EditableLayerId,
   FocusLayerId,
   ProjectedBuffBar,
+  ProjectedStateItem,
   TimelineLayerId,
   TimelineOrientation,
   TimelineProjection,
@@ -28,6 +29,7 @@ const props = defineProps<{
   collapsedActors: Record<string, boolean>;
   selectedIds: readonly string[];
   selectedBuffBarId?: string;
+  selectedStateItemId?: string;
   markers: readonly TimelineMarker[];
   cursorMs: number;
   scale: number;
@@ -39,9 +41,11 @@ const emit = defineEmits<{
   seek: [ms: number];
   'select-record': [id: string, actorId: string, additive: boolean, range: boolean];
   'select-buff': [bar: ProjectedBuffBar, additive: boolean, range: boolean];
+  'select-state': [item: ProjectedStateItem];
   'select-many': [ids: string[]];
   'clear-selection': [];
   'move-record': [id: string, nextMs: number];
+  'move-state-override': [overrideId: string, nextStartMs: number];
   'move-buff-to-actor': [buffId: string, nextStartMs: number, recipientId: string];
   'shift-selection': [deltaMs: number];
   'resize-action': [actionId: string, nextStartMs: number, nextDurationMs: number];
@@ -54,7 +58,7 @@ const emit = defineEmits<{
   'zoom-scale': [nextScale: number];
   'context-record': [event: MouseEvent, id: string];
   'context-buff': [event: MouseEvent, bar: ProjectedBuffBar];
-  'context-interval': [event: MouseEvent, intervalId: string];
+  'context-state': [event: MouseEvent, item: ProjectedStateItem];
   'context-lane': [event: MouseEvent, actorId: string, layer: TimelineLayerId, timeMs: number];
   'context-ruler': [event: MouseEvent, timeMs: number];
 }>();
@@ -73,6 +77,7 @@ const {
   previewBuffRange,
   handleRecordClick,
   handleBuffClick,
+  handleStateClick,
   handleRulerMove,
   clearRulerGhost,
   handleRulerPointerDown,
@@ -83,14 +88,17 @@ const {
   startActionResize,
   startBuffDrag,
   startBuffResize,
+  startStateDrag,
   startIntervalResize,
 } = useTimelineCanvasInteraction(props, scrollRef, {
   seek: ms => emit('seek', ms),
   selectRecord: (id, actorId, additive, range) => emit('select-record', id, actorId, additive, range),
   selectBuff: (bar, additive, range) => emit('select-buff', bar, additive, range),
+  selectState: item => emit('select-state', item),
   selectMany: ids => emit('select-many', ids),
   clearSelection: () => emit('clear-selection'),
   moveRecord: (id, nextMs) => emit('move-record', id, nextMs),
+  moveStateOverride: (overrideId, nextStartMs) => emit('move-state-override', overrideId, nextStartMs),
   moveBuffToActor: (buffId, nextStartMs, recipientId) => emit('move-buff-to-actor', buffId, nextStartMs, recipientId),
   shiftSelection: deltaMs => emit('shift-selection', deltaMs),
   resizeAction: (actionId, nextStartMs, nextDurationMs) => emit('resize-action', actionId, nextStartMs, nextDurationMs),
@@ -150,6 +158,7 @@ defineExpose({ computeFitScale, ensureCursorVisible });
         :selected-ids="selectedIds"
         :selected-set="selectedSet"
         :selected-buff-bar-id="selectedBuffBarId"
+        :selected-state-item-id="selectedStateItemId"
         :markers="markers"
         :scale="scale"
         :time-unit="timeUnit"
@@ -185,14 +194,16 @@ defineExpose({ computeFitScale, ensureCursorVisible });
         @lane-context="(ev, actorId, layer, lane) => handleLaneContext(ev, actorId, layer, lane)"
         @select-record="handleRecordClick"
         @select-buff="handleBuffClick"
+        @select-state="handleStateClick"
         @record-dragstart="startRecordDrag"
         @action-resizestart="startActionResize"
         @buff-dragstart="startBuffDrag"
         @buff-resizestart="startBuffResize"
+        @state-dragstart="startStateDrag"
         @interval-resizestart="startIntervalResize"
         @context-record="(ev, id) => emit('context-record', ev, id)"
         @context-buff="(ev, bar) => emit('context-buff', ev, bar)"
-        @context-interval="(ev, intervalId) => emit('context-interval', ev, intervalId)"
+        @context-state="(ev, item) => emit('context-state', ev, item)"
       />
 
       <TimelineCanvasVerticalTracks
@@ -208,6 +219,7 @@ defineExpose({ computeFitScale, ensureCursorVisible });
         :selected-ids="selectedIds"
         :selected-set="selectedSet"
         :selected-buff-bar-id="selectedBuffBarId"
+        :selected-state-item-id="selectedStateItemId"
         :markers="markers"
         :scale="scale"
         :time-unit="timeUnit"
@@ -242,14 +254,16 @@ defineExpose({ computeFitScale, ensureCursorVisible });
         @lane-context="(ev, actorId, layer, lane) => handleLaneContext(ev, actorId, layer, lane)"
         @select-record="handleRecordClick"
         @select-buff="handleBuffClick"
+        @select-state="handleStateClick"
         @record-dragstart="startRecordDrag"
         @action-resizestart="startActionResize"
         @buff-dragstart="startBuffDrag"
         @buff-resizestart="startBuffResize"
+        @state-dragstart="startStateDrag"
         @interval-resizestart="startIntervalResize"
         @context-record="(ev, id) => emit('context-record', ev, id)"
         @context-buff="(ev, bar) => emit('context-buff', ev, bar)"
-        @context-interval="(ev, intervalId) => emit('context-interval', ev, intervalId)"
+        @context-state="(ev, item) => emit('context-state', ev, item)"
       />
 
       <div

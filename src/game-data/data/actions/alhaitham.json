@@ -1294,7 +1294,8 @@
               "overflow": "retain-latest"
             },
             {
-              "key": "alhaitham.chiselLightMirror",
+              "key": "alhaitham.chiselLightMirrorCount",
+              "label": "琢光镜",
               "type": {
                 "kind": "quantity",
                 "unit": "count"
@@ -1314,7 +1315,26 @@
                   "unit": "milliseconds",
                   "value": 11650
                 }
-              }
+              },
+              "expireUpdates": [
+                {
+                  "state": "alhaitham.chiselLightMirror"
+                }
+              ]
+            },
+            {
+              "key": "alhaitham.chiselLightMirror",
+              "label": "草元素附魔",
+              "type": {
+                "kind": "boolean"
+              },
+              "kind": "value",
+              "inactiveValue": {
+                "kind": "boolean",
+                "value": false
+              },
+              "capacity": null,
+              "overflow": "retain-latest"
             }
           ],
           "transitions": [
@@ -1335,7 +1355,7 @@
               "priority": 1,
               "updates": [
                 {
-                  "state": "alhaitham.chiselLightMirror",
+                  "state": "alhaitham.chiselLightMirrorCount",
                   "operation": "add",
                   "value": {
                     "kind": "literal",
@@ -1343,6 +1363,17 @@
                       "kind": "quantity",
                       "unit": "count",
                       "value": 2
+                    }
+                  }
+                },
+                {
+                  "state": "alhaitham.chiselLightMirror",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
                     }
                   }
                 }
@@ -1368,7 +1399,7 @@
               },
               "updates": [
                 {
-                  "state": "alhaitham.chiselLightMirror",
+                  "state": "alhaitham.chiselLightMirrorCount",
                   "operation": "add",
                   "value": {
                     "kind": "literal",
@@ -1376,6 +1407,17 @@
                       "kind": "quantity",
                       "unit": "count",
                       "value": 1
+                    }
+                  }
+                },
+                {
+                  "state": "alhaitham.chiselLightMirror",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
                     }
                   }
                 }
@@ -1397,7 +1439,7 @@
               "priority": 3,
               "updates": [
                 {
-                  "state": "alhaitham.chiselLightMirror",
+                  "state": "alhaitham.chiselLightMirrorCount",
                   "operation": "set",
                   "value": {
                     "kind": "literal",
@@ -1405,6 +1447,17 @@
                       "kind": "quantity",
                       "unit": "count",
                       "value": 3
+                    }
+                  }
+                },
+                {
+                  "state": "alhaitham.chiselLightMirror",
+                  "operation": "set",
+                  "value": {
+                    "kind": "literal",
+                    "value": {
+                      "kind": "boolean",
+                      "value": true
                     }
                   }
                 }
@@ -1427,6 +1480,10 @@
               "phase": "after",
               "priority": 4,
               "updates": [
+                {
+                  "state": "alhaitham.chiselLightMirrorCount",
+                  "operation": "clear"
+                },
                 {
                   "state": "alhaitham.chiselLightMirror",
                   "operation": "clear"

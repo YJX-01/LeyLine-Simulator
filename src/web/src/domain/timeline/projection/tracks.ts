@@ -28,6 +28,7 @@ import {
   type ProjectedEnergyItem,
   type ProjectedEnergyPoint,
 } from './energy-series';
+import { projectActorStates, type ProjectedStateItem } from './states';
 
 export interface ProjectedActionClip {
   id: string;
@@ -63,15 +64,7 @@ export interface ProjectedDamageClip {
   order: number;
 }
 
-export interface ProjectedStateItem {
-  id: string;
-  kind: 'interval' | 'event';
-  actorId: string;
-  label: string;
-  startMs: number;
-  endMs: number;
-  intervalId?: string;
-}
+export type { ProjectedStateItem } from './states';
 
 export interface ProjectedAuraItem {
   id: string;
@@ -101,6 +94,7 @@ export interface ActorTimelineProjection {
   buffs: ProjectedBuffBar[];
   buffRowCount: number;
   states: ProjectedStateItem[];
+  stateRowCount: number;
   onFieldSpans: ProjectedOnFieldSpan[];
 }
 
@@ -284,8 +278,13 @@ export function projectTimelineView(
   for (const buff of project.buffs ?? []) {
     maxEventMs = Math.max(maxEventMs, buff.endMs);
   }
-  for (const interval of project.combatStates ?? []) {
-    maxEventMs = Math.max(maxEventMs, interval.endMs);
+  for (const override of project.stateOverrides ?? []) {
+    maxEventMs = Math.max(maxEventMs, override.endMs ?? override.startMs);
+  }
+  for (const run of result.actionStateRuns ?? []) {
+    for (const seg of run.segments ?? []) {
+      if (seg.endMs !== null) maxEventMs = Math.max(maxEventMs, seg.endMs);
+    }
   }
   for (const seg of project.enemySegments ?? []) {
     maxEventMs = Math.max(maxEventMs, seg.endMs);
@@ -330,6 +329,12 @@ export function projectTimelineView(
       capturedAnyInstances,
       { durationMs, showPermanent },
     );
+    const { items: states, rowCount: stateRowCount } = projectActorStates(
+      project,
+      result,
+      actor.id,
+      durationMs,
+    );
     byActor.set(actor.id, {
       actorId: actor.id,
       element,
@@ -341,7 +346,8 @@ export function projectTimelineView(
       energyWarnings: [],
       buffs,
       buffRowCount,
-      states: [],
+      states,
+      stateRowCount,
       onFieldSpans: allOnField.filter(span => span.actorId === actor.id),
     });
   }
@@ -464,36 +470,7 @@ export function projectTimelineView(
           endMs,
         });
       }
-      lane.states.push({
-        id: record.id,
-        kind: 'event',
-        actorId: record.actor,
-        label: stripSeparatorDot(formatRecordLabel(project, record, fallbackIndex)),
-        startMs: record.timeMs,
-        endMs: clampTimeMs(record.timeMs + 400),
-      });
     }
-  }
-
-  for (const interval of project.combatStates ?? []) {
-    const lane = byActor.get(interval.actor);
-    if (!lane) continue;
-    const parts: string[] = [];
-    if (interval.values.shielded !== undefined) {
-      parts.push(interval.values.shielded === null ? '护盾待确认' : interval.values.shielded ? '有护盾' : '无护盾');
-    }
-    if (interval.values.onField !== undefined) {
-      parts.push(interval.values.onField === null ? '站场待确认' : interval.values.onField ? '站场' : '后台');
-    }
-    lane.states.push({
-      id: `state:${interval.id}`,
-      kind: 'interval',
-      actorId: interval.actor,
-      label: parts.join(' ') || '状态区间',
-      startMs: interval.startMs,
-      endMs: interval.endMs,
-      intervalId: interval.id,
-    });
   }
 
   // Energy curves per actor from explicit readings

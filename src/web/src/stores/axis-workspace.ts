@@ -124,7 +124,7 @@ function cloneProjectShallowHeavy(source: Project): Project {
     conditions: clonePlainLight(toRaw(raw.conditions)),
     ...(raw.sceneEffects !== undefined ? { sceneEffects: clonePlainLight(toRaw(raw.sceneEffects)) } : {}),
     ...(raw.combatBaseline !== undefined ? { combatBaseline: markRaw(toRaw(raw.combatBaseline)) } : {}),
-    ...(raw.combatStates !== undefined ? { combatStates: clonePlainLight(toRaw(raw.combatStates)) } : {}),
+    ...(raw.stateOverrides !== undefined ? { stateOverrides: clonePlainLight(toRaw(raw.stateOverrides)) } : {}),
     ...(raw.buffs !== undefined ? { buffs: clonePlainLight(toRaw(raw.buffs)) } : {}),
     ...(raw.reactionRules !== undefined ? { reactionRules: markRaw(toRaw(raw.reactionRules)) } : {}),
     ...(raw.actionStates !== undefined ? {

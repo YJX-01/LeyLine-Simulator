@@ -11,10 +11,18 @@ import { diagnosticLabel, errorLabel } from '../../domain/shared/workbench-label
 import { useErrorToast } from '../../composables/use-error-toast';
 import type {
   ProjectedBuffBar,
+  ProjectedStateItem,
   TimelineBatchContext,
   TimelineProjectBuffEdit,
   TimelineRecordEdit,
 } from '../../domain/timeline';
+import {
+  addStateOverride,
+  nextStateOverrideId,
+  removeStateOverride,
+  updateStateOverride,
+} from '../../domain/workbench/state-override';
+import type { TimelineStateOverrideEdit } from '../../components/timeline/AxisStateInspector.vue';
 import type { useAxisEditorStore } from '../../stores/axis-editor';
 import type { useAxisWorkspaceStore } from '../../stores/axis-workspace';
 import { useLibraryPreferencesStore } from '../../stores/library-preferences';
@@ -98,7 +106,8 @@ const selectedResult = computed(() => result.value.points.find(p => p.id === sel
 const selectedTarget = computed(() => !project.value.objective.damageIds || project.value.objective.damageIds.includes(selectedId.value));
 const selectedLocked = computed(() => Boolean(
   (selected.value && props.axisHelpers.isRecordOnLockedLayer(selected.value, props.axisEditorStore.lockedLayers))
-  || (selectedBuffBar.value && props.axisEditorStore.lockedLayers.buffs),
+  || (selectedBuffBar.value && props.axisEditorStore.lockedLayers.buffs)
+  || (selectedStateItem.value && props.axisEditorStore.lockedLayers.state),
 ));
 
 const undoKey = computed(() => preferences.shortcutKeycap('undo'));
@@ -133,8 +142,27 @@ const selectedBuffBar = computed<ProjectedBuffBar | undefined>(() => {
   return undefined;
 });
 
+const selectedStateItem = computed<ProjectedStateItem | undefined>(() => {
+  const editor = props.axisEditorStore;
+  if (selected.value || selectedBuffBar.value) return undefined;
+  const stateId = editor.selectedStateItemId;
+  if (!stateId) return undefined;
+  const view = props.axisHelpers.projectTimelineView(
+    project.value,
+    props.axisStore.projectionResult,
+    editor.customDurations,
+    undefined,
+    { showPermanentBuffs: editor.showPermanentBuffs },
+  );
+  for (const lane of view.byActor.values()) {
+    const found = lane.states.find(item => item.id === stateId);
+    if (found) return found;
+  }
+  return undefined;
+});
+
 const hasActiveSelection = computed(() => Boolean(
-  selected.value || selectedBuffBar.value || props.axisEditorStore.selectedIds.length > 0,
+  selected.value || selectedBuffBar.value || selectedStateItem.value || props.axisEditorStore.selectedIds.length > 0,
 ));
 
 const floatingInspectorOpen = computed(() => hasActiveSelection.value || props.axisEditorStore.overviewOpen);
@@ -282,6 +310,48 @@ function editInspectorBuff(edit: TimelineProjectBuffEdit) {
     props.axisStore.command(draft => {
       props.axisHelpers.editProjectBuff(draft, edit);
     });
+  } catch (cause) {
+    showInspectorError(cause);
+  }
+}
+
+function editInspectorState(edit: TimelineStateOverrideEdit) {
+  if (props.axisEditorStore.lockedLayers.state) {
+    props.axisEditorStore.statusHint = '已取消操作：状态层已锁定';
+    inspectorRevision.value++;
+    return;
+  }
+  try {
+    if (edit.kind === 'create') {
+      let createdId = '';
+      props.axisStore.command(draft => {
+        createdId = nextStateOverrideId(draft);
+        addStateOverride(draft, {
+          id: createdId,
+          actor: edit.actor,
+          stateKey: edit.stateKey,
+          startMs: Math.max(0, Math.round(edit.startMs)),
+          ...(edit.mode === 'interval' ? { endMs: Math.max(Math.round(edit.startMs) + 1, Math.round(edit.endMs ?? edit.startMs + 5000)) } : {}),
+          value: edit.value,
+        });
+      }, { skipSpawn: true, skipBuffSpawn: true });
+      if (createdId) {
+        props.axisStore.actorId = edit.actor;
+        props.axisStore.selectedId = '';
+        props.axisEditorStore.selectStateItem(`state-override:${createdId}`);
+      }
+      props.axisEditorStore.statusHint = edit.mode === 'point' ? '已设定角色状态（从此刻起）' : '已设定角色状态（按时间段）';
+    } else if (edit.kind === 'update') {
+      props.axisStore.command(draft => {
+        updateStateOverride(draft, edit.id, edit.patch);
+      }, { skipSpawn: true, skipBuffSpawn: true });
+    } else if (edit.kind === 'delete') {
+      props.axisStore.command(draft => {
+        removeStateOverride(draft, edit.id);
+      }, { skipSpawn: true, skipBuffSpawn: true });
+      props.axisEditorStore.clearStateItemSelection();
+      props.axisEditorStore.statusHint = '已恢复自动推演（删除手动设定）';
+    }
   } catch (cause) {
     showInspectorError(cause);
   }
@@ -523,6 +593,7 @@ defineExpose({ requestLeave, closeCandidateTeam });
         :selected-ids="axisEditorStore.selectedIds"
         :selected-result="selectedResult"
         :selected-buff-bar="selectedBuffBar"
+        :selected-state-item="selectedStateItem"
         :selected-target="selectedTarget"
         :time-unit="axisEditorStore.timeUnit"
         :fps="axisEditorStore.fps"
@@ -534,6 +605,7 @@ defineExpose({ requestLeave, closeCandidateTeam });
         @close="closeFloatingInspector"
         @edit="(id, edit) => editInspectorRecords([id], edit)"
         @buff-edit="editInspectorBuff"
+        @state-edit="editInspectorState"
         @move-time="(id, ms) => runInspectorBatch((ctx, h) => h.runMoveRecord(ctx, id, ms))"
         @remove="removeInspectorRecord"
         @batch-shift="ms => runInspectorBatch((ctx, h) => h.runBatchShiftSelection(ctx, ms))"

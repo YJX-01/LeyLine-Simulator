@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue';
 import { elements, type Project } from '@leyline/schema';
 import {
+  type ActorStateVariableOption,
   type FocusLayerId,
   type QuickActionKind,
   type TimelineQuickBuffOption,
@@ -20,6 +21,7 @@ const props = defineProps<{
   comboStep: number;
   quickDamages: readonly TimelineQuickDamageOption[];
   quickBuffs: readonly TimelineQuickBuffOption[];
+  quickStates?: readonly ActorStateVariableOption[];
   timingMode?: 'optimal' | 'practical';
 }>();
 
@@ -34,7 +36,7 @@ const emit = defineEmits<{
   'open-monster-editor': [];
   'record-particle-pickup': [source: string, effect?: string];
   'record-energy': [energy: number];
-  'open-observation': [tab: 'combat' | 'aura' | 'reaction' | 'scene' | 'interval' | 'advanced'];
+  'open-state-override': [mode?: 'point' | 'interval', stateKey?: string];
 }>();
 
 const preferences = useLibraryPreferencesStore();
@@ -287,10 +289,35 @@ function submitEnergy() {
       </template>
 
       <template v-else>
-        <button type="button" class="ui-action" data-size="md" @click="emit('open-observation', 'interval')">状态区间</button>
-        <button type="button" class="ui-action soft" data-size="md" data-accent="hydro" @click="emit('open-observation', 'combat')">战斗事件</button>
-        <button type="button" class="ui-action soft" data-size="md" data-accent="hydro" @click="emit('open-observation', 'aura')">角色附着</button>
-        <button type="button" class="ui-action soft" data-size="md" @click="emit('open-observation', 'scene')">场景效果</button>
+        <button
+          v-for="item in (quickStates ?? []).slice(0, 4)"
+          :key="item.key"
+          type="button"
+          class="ui-action"
+          data-size="md"
+          :title="`在当前时刻手动设定「${item.label}」`"
+          @click="emit('open-state-override', item.type.kind === 'quantity' ? 'point' : 'interval', item.key)"
+        >
+          设定 {{ item.label }}
+        </button>
+        <button
+          v-if="!(quickStates ?? []).length"
+          type="button"
+          class="ui-action"
+          data-size="md"
+          @click="emit('open-state-override', 'interval')"
+        >
+          手动设定状态
+        </button>
+        <button
+          v-else
+          type="button"
+          class="ui-action soft"
+          data-size="md"
+          @click="emit('open-state-override', 'interval')"
+        >
+          更多设定…
+        </button>
       </template>
     </div>
   </div>

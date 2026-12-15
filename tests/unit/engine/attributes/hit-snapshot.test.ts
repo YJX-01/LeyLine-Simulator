@@ -129,9 +129,9 @@ describe('hit attribute captures reuse the existing event dependency graph', () 
       expect(JSON.stringify(valid.project)).toBe(before);
     });
 
-  it('reads shielded state at the source without inheriting current-hit overrides', async () => {
+  it('reads state overrides at the source without inheriting current-hit overrides', async () => {
     const { project, actor, source, record } = query(await setting('kaeya', 'harbingerofdawn'));
-    project.combatStates = [{ id: 'source-shield', actor, startMs: 0, endMs: 100, values: { shielded: true } }];
+    project.stateOverrides = [{ id: 'source-shield', actor, stateKey: 'shielded', startMs: 0, endMs: 100, value: { kind: 'boolean', value: true } }];
     record.damage!.crit = 'expected';
     const result = evaluateTimeline(project);
     expect(result.status).toBe('complete');

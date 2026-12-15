@@ -39,6 +39,7 @@ const props = defineProps<{
   hasSelectedChoice: boolean;
   reactionChoices: readonly (keyof typeof reactionNames)[];
   hitInputs: NonNullable<Talent['inputs']>;
+  resolvedInputs?: Readonly<Record<string, number>>;
   extraEventFields: readonly CalculatorMainPageEventField[];
   hasCoordinatedDealer: boolean;
   coordinatedDealerId: string;
@@ -133,12 +134,18 @@ const coordinatedDealerOptions = computed(() =>
 );
 
 function eventFactValue(key: string) {
-  return subjectFacts(props.damage.facts, { kind: 'event' })?.[key]?.value?.value;
+  const fact = subjectFacts(props.damage.facts, { kind: 'event' })?.[key];
+  if (!fact) return undefined;
+  if (fact.provenance === 'preset' && props.resolvedInputs?.[key] !== undefined) return undefined;
+  return fact.value?.value;
 }
 
 function inputNumericValue(input: NonNullable<Talent['inputs']>[number]): number {
   const current = eventFactValue(input.id);
-  return typeof current === 'number' && Number.isFinite(current) ? current : input.min;
+  if (typeof current === 'number' && Number.isFinite(current)) return current;
+  const resolved = props.resolvedInputs?.[input.id];
+  if (typeof resolved === 'number' && Number.isFinite(resolved)) return resolved;
+  return input.min;
 }
 
 function inputLabel(id: string): string {

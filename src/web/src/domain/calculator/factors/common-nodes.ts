@@ -2,6 +2,7 @@ import type { Build, CalculationTraceNode, DamageResult, StatKey } from '@leylin
 import { formatCompactValue, formatPercent, type FormulaNode } from '../../shared/formula-tree';
 import { buildStatBreakdown, collectDirectEffects, effectNodesToFormulaNodes, extractEffectFormulaChildren, traceNumeric } from '../panel';
 import { realElementLabel, realStatLabel } from '../../shared/workbench-labels';
+import { inputNames } from '../presentation/presentation';
 import { findAttributeInBranch, findScalingTermsFromTrace, type TraceDependencies, type TreeContext } from './types';
 
 export { buildCritNode } from './crit-node';
@@ -288,6 +289,42 @@ export function buildScalingChildren(
     : findScalingTermsFromTrace(skillBaseId, traceById, dependencies).filter(term => term.contribution !== 0);
   const branchNodes = dependencies(skillBaseId, true);
 
+  const buildRatioNode = (
+    term: DamageResult['scaling'][number],
+    index: number,
+    options: { operator: '×' | '+'; label?: string } = { operator: '×' },
+  ): FormulaNode => {
+    const stat = term.stat as StatKey;
+    const ratioWithCount = term.count?.value != null && term.multiplier != null
+      ? term.multiplier * term.count.value
+      : term.multiplier;
+    const countLabel = term.count ? (inputNames[term.count.input] ?? '计入数量') : undefined;
+    const label = options.label ?? (term.count ? `${countLabel}加成倍率` : `${realStatLabel(stat)}倍率`);
+    return term.count
+      ? {
+          id: `scaling:ratio:${index}`,
+          label,
+          kind: 'product',
+          tone: 'percent',
+          value: ratioWithCount,
+          format: 'percent',
+          operator: options.operator,
+          children: [
+            { id: `scaling:ratio:${index}:unit`, label: '单层倍率', kind: 'leaf', value: term.multiplier, format: 'percent' },
+            { id: `scaling:ratio:${index}:count`, label: countLabel!, kind: 'leaf', value: term.count.value, format: 'number', operator: '×' },
+          ],
+        }
+      : {
+          id: `scaling:ratio:${index}`,
+          label,
+          kind: 'leaf',
+          tone: 'percent',
+          value: term.multiplier,
+          format: 'percent',
+          operator: options.operator,
+        };
+  };
+
   const termToNodes = (term: DamageResult['scaling'][number], index: number): [FormulaNode, FormulaNode] => {
     const stat = term.stat as StatKey;
     const attrNode = findAttributeInBranch(branchNodes, 'attribute.' + stat, term.attribute);
@@ -301,44 +338,67 @@ export function buildScalingChildren(
       hitTraceId: attrNode?.id,
       totalOverride: term.attribute,
     });
-    const ratioWithCount = term.count?.value != null && term.multiplier != null
-      ? term.multiplier * term.count.value
-      : term.multiplier;
-    const ratioNode: FormulaNode = term.count
-      ? {
-          id: `scaling:ratio:${index}`,
-          label: `${realStatLabel(stat)}倍率`,
-          kind: 'product',
-          tone: 'percent',
-          value: ratioWithCount,
-          format: 'percent',
-          operator: '×',
-          children: [
-            { id: `scaling:ratio:${index}:unit`, label: '单次倍率', kind: 'leaf', value: term.multiplier, format: 'percent' },
-            { id: `scaling:ratio:${index}:count`, label: '计入数量', kind: 'leaf', value: term.count.value, format: 'number', operator: '×' },
-          ],
-        }
-      : {
-          id: `scaling:ratio:${index}`,
-          label: `${realStatLabel(stat)}倍率`,
-          kind: 'leaf',
-          tone: 'percent',
-          value: term.multiplier,
-          format: 'percent',
-          operator: '×',
-        };
-    return [{ ...statBreakdown, id: `scaling:attr:${index}` }, ratioNode];
+    return [{ ...statBreakdown, id: `scaling:attr:${index}` }, buildRatioNode(term, index, { operator: '×', label: `${realStatLabel(stat)}倍率` })];
   };
 
   if (!terms.length) return [];
   if (terms.length === 1) {
     return termToNodes(terms[0], 0);
   }
+
+  // Merge multiple terms that share the exact same stat & attribute value (e.g. Raiden base + resolve, Beidou base + counter)
+  // into a single `[stat, 技能倍率 (sum of base + bonus multipliers)]` so bonuses visibly add into the multiplier zone.
+  const firstStat = terms[0].stat;
+  const firstAttr = terms[0].attribute;
+  const sameStatAndAttr = terms.every(term =>
+    term.stat === firstStat
+    && (
+      (term.attribute === null && firstAttr === null)
+      || (term.attribute !== null && firstAttr !== null && Math.abs(term.attribute - firstAttr) <= 1e-6)
+    ),
+  );
+  if (sameStatAndAttr) {
+    const stat = firstStat as StatKey;
+    const attrNode = findAttributeInBranch(branchNodes, 'attribute.' + stat, firstAttr);
+    const statBreakdown = buildStatBreakdown({
+      stat,
+      panel: ctx.real.panel,
+      build: actorBuild,
+      buffs: ctx.buffs,
+      buildsByActorId: ctx.buildsByActorId,
+      hitTrace: trace,
+      hitTraceId: attrNode?.id,
+      totalOverride: firstAttr,
+    });
+    const ratioChildren = terms.map((term, index) => {
+      const countName = term.count ? inputNames[term.count.input] : undefined;
+      const shortCountLabel = countName && countName.length <= 4 ? `${countName}倍率` : '附加倍率';
+      return buildRatioNode(term, index, {
+        operator: '+',
+        label: term.count ? shortCountLabel : (index === 0 ? '基础倍率' : '附加倍率'),
+      });
+    });
+    const totalRatio = ratioChildren.every(node => node.value !== null)
+      ? ratioChildren.reduce((sum, node) => sum + (node.value ?? 0), 0)
+      : null;
+    const combinedRatioNode: FormulaNode = {
+      id: 'scaling:ratio:combined',
+      label: `${realStatLabel(stat)}倍率`,
+      kind: 'sum',
+      tone: 'percent',
+      value: totalRatio,
+      format: 'percent',
+      operator: '×',
+      children: ratioChildren,
+    };
+    return [{ ...statBreakdown, id: 'scaling:attr:0' }, combinedRatioNode];
+  }
+
   return terms.map((term, index) => {
     const [attr, ratio] = termToNodes(term, index);
     return {
       id: `scaling:term:${index}`,
-      label: `${realStatLabel(term.stat)}缩放`,
+      label: `${realStatLabel(term.stat)}倍率段`,
       source: term.count
         ? `${formatCompactValue(term.multiplier, 'percent')} × ${formatCompactValue(term.count.value, 'number')}`
         : formatCompactValue(term.multiplier, 'percent'),

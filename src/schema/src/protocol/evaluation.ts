@@ -43,6 +43,22 @@ export interface CombatStateRead {
   intervalId: string | null;
   sourceEventId?: string;
 }
+export interface ActionStateVariableInfo {
+  key: string;
+  label?: string;
+  kind: 'value' | 'stacked';
+  type: import('../calculation/values').ValueType;
+  capacity: number | null;
+}
+export interface ActionStateSegment {
+  stateKey: string;
+  startMs: number;
+  endMs: number | null;
+  value: import('../calculation/values').Value | null;
+  source: 'derived' | 'override';
+  overrideId?: string;
+  overrideKind?: 'point' | 'interval';
+}
 export interface EvaluationResult {
   status: 'complete' | 'partial' | 'invalid';
   points: DamagePoint[];
@@ -56,8 +72,14 @@ export interface EvaluationResult {
   reads?: AttributeRead[];
   stateReads?: CombatStateRead[];
   feasibility?: import('../calculation/result').CalculationFeasibility[];
-  actionStateRuns?: { actorId: string; status: import('../calculation/result').FormulaEvaluation['execution'];
-    diagnostics: import('../calculation/diagnostic').CalculationDiagnostic[]; requiredInputs: import('../calculation/result').RequiredInput[] }[];
+  actionStateRuns?: {
+    actorId: string;
+    status: import('../calculation/result').FormulaEvaluation['execution'];
+    diagnostics: import('../calculation/diagnostic').CalculationDiagnostic[];
+    requiredInputs: import('../calculation/result').RequiredInput[];
+    variables?: ActionStateVariableInfo[];
+    segments?: ActionStateSegment[];
+  }[];
   schedule?: TimelineScheduleReport;
 }
 

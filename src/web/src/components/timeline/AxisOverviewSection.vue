@@ -31,8 +31,8 @@ const overview = computed(() => {
       : 0;
     spanMs = Math.max(spanMs, record.timeMs + timing);
   }
-  for (const interval of props.project.combatStates ?? []) {
-    spanMs = Math.max(spanMs, interval.endMs);
+  for (const override of props.project.stateOverrides ?? []) {
+    spanMs = Math.max(spanMs, override.endMs ?? override.startMs);
   }
   const totalDamage = props.result?.totalValue ?? null;
   const effectiveDamage = totalDamage ?? props.result?.knownSubtotal ?? null;

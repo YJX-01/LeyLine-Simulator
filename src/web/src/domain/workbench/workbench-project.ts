@@ -157,7 +157,7 @@ export function removeProjectActor(project: Project, id: string): void {
 
   project.timeline = project.timeline.filter(record => !removed.has(record.id));
   project.candidate.actors = project.candidate.actors.filter(actor => actor.id !== id);
-  if (project.combatStates) project.combatStates = project.combatStates.filter(interval => interval.actor !== id);
+  if (project.stateOverrides) project.stateOverrides = project.stateOverrides.filter(entry => entry.actor !== id);
   if (project.buffs !== undefined) {
     project.buffs = project.buffs
       .filter(interval => interval.actorId !== id && (!interval.parentId || !removed.has(interval.parentId)))

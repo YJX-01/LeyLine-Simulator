@@ -737,13 +737,14 @@ describe('createFastArtifactEvaluator', () => {
     kaeyaHitRecord.damage!.facts = [];
     putHitFact(kaeyaHitRecord.damage!.facts, { kind: 'actor', id: kaeyaId }, 'bennett.inField', { kind: 'boolean', value: true });
 
-    // CombatState keeps Bennett Inspiration Field (onField) active
-    project.combatStates = [{
-      id: 'kaeya-onfield',
+    // State override keeps shield state active across capture and hit
+    project.stateOverrides = [{
+      id: 'kaeya-shielded',
       actor: kaeyaId,
+      stateKey: 'shielded',
       startMs: 0,
       endMs: 2000,
-      values: { onField: true },
+      value: { kind: 'boolean', value: true },
     }];
 
     const pieces = makeSampleFivePieces(mainTable, [glad.id, glad.id, glad.id, glad.id, noblesse.id]);

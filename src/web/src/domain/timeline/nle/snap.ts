@@ -259,13 +259,11 @@ export function collectTimelineSnapTargets(options: CollectSnapTargetsOptions): 
 
     if (shown.has('state')) {
       for (const item of lane.states) {
-        const id = item.intervalId ?? item.id;
+        const id = item.overrideId ?? item.id;
         if (excludeIds?.has(item.id) || excludeIds?.has(id)) continue;
-        if (item.kind === 'interval') {
-          targets.push({ timeMs: clampTimeMs(item.startMs), kind: 'state-edge', sourceId: id, actorId, label: '状态起点' });
-          targets.push({ timeMs: clampTimeMs(item.endMs), kind: 'state-edge', sourceId: id, actorId, label: '状态末尾' });
-        } else {
-          targets.push({ timeMs: clampTimeMs(item.startMs), kind: 'state-edge', sourceId: id, actorId, label: '状态事件' });
+        targets.push({ timeMs: clampTimeMs(item.startMs), kind: 'state-edge', sourceId: id, actorId, label: `${item.stateLabel}起点` });
+        if (!item.openEnded) {
+          targets.push({ timeMs: clampTimeMs(item.endMs), kind: 'state-edge', sourceId: id, actorId, label: `${item.stateLabel}末尾` });
         }
       }
     }

@@ -448,7 +448,13 @@ export function evaluateFactBinding(
       ?? (existingScoped?.provenance === 'explicit' ? existingScoped : undefined)
       ?? { value: frame.confirmedPredicateDefaults.get(binding.key)!, provenance: 'preset', sourceRefs: [] };
   } else {
-    fact = binding.scope === 'query' ? nonPreset(own(frame.facts, binding.key)) ?? nonPreset(own(event.facts, binding.key))
+    const queryNonPreset = (f: CalculationFact | undefined) => (f && f.provenance !== 'preset' ? f : undefined);
+    fact = binding.scope === 'query'
+      ? queryNonPreset(own(frame.facts, binding.key))
+        ?? queryNonPreset(own(event.facts, binding.key))
+        ?? host.scopedFact({ kind: 'actor', id: frame.ownerId }, binding.key, frame)
+        ?? nonPreset(own(frame.facts, binding.key))
+        ?? nonPreset(own(event.facts, binding.key))
       : subject ? host.scopedFact(subject, binding.key, frame) : undefined;
   }
   if (binding.at === 'last-observation' && scope && scope !== 'query' && scope !== 'target' && scope !== 'team') {

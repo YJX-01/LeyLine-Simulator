@@ -8,6 +8,15 @@ export {
 } from './buff-bar-presentation';
 export type { ProjectedEnergyItem, ProjectedEnergyPoint } from './energy-series';
 export {
+  defaultOverrideValueForVariable,
+  formatStateValueText,
+  isRatioStateKey,
+  listActorStateVariables,
+  projectActorStates,
+  type ActorStateVariableOption,
+  type ProjectedStateItem,
+} from './states';
+export {
   projectTimelineView,
   type ActorTimelineProjection,
   type ProjectedActionClip,
@@ -15,7 +24,6 @@ export {
   type ProjectedDamageClip,
   type ProjectedEnemySegment,
   type ProjectedOnFieldSpan,
-  type ProjectedStateItem,
   type TimelineProjection,
   type TimelineProjectionOptions,
 } from './tracks';

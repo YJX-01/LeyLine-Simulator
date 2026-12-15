@@ -23,16 +23,6 @@ import {
   addSkillHit,
   addTransformativeReaction,
 } from '../../domain/workbench/real-project';
-import { setCombatStateInterval } from '../../domain/workbench/combat-state';
-import {
-  cursorInputStep,
-  formatCursorInputValue,
-  nextCombatStateId,
-  parseCursorInputValue,
-  timelineInputMax,
-  timelineMinPositiveInput,
-  timeUnitLabel,
-} from '../../domain/timeline';
 import { damageFamilyLabel, realElementLabel } from '../../domain/shared/workbench-labels';
 import { useAxisEditorStore } from '../../stores/axis-editor';
 import { useAxisWorkspaceStore } from '../../stores/axis-workspace';
@@ -43,7 +33,7 @@ import ChoiceGroup from '../ui/ChoiceGroup.vue';
 import ReactionRecordForm from './ReactionRecordForm.vue';
 import WorkbenchDialog from '../ui/WorkbenchDialog.vue';
 
-export type ObservationTab = 'combat' | 'aura' | 'reaction' | 'scene' | 'interval' | 'advanced';
+export type ObservationTab = 'combat' | 'aura' | 'reaction' | 'scene' | 'advanced';
 
 const props = defineProps<{
   tab: ObservationTab;
@@ -71,7 +61,6 @@ function reportRecorded(text: string) {
 
 const tabOptions: { value: ObservationTab; label: string }[] = [
   { value: 'combat', label: '战斗事件' },
-  { value: 'interval', label: '状态区间' },
   { value: 'aura', label: '元素附着' },
   { value: 'reaction', label: '反应与微粒' },
   { value: 'scene', label: '场景效果' },
@@ -143,63 +132,6 @@ function recordCapture() {
     reportRecorded('已记录属性捕获点');
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : '无法记录属性捕获点。';
-  }
-}
-
-// Combat state interval
-const intervalActor = ref(axis.actorId);
-watch(() => axis.actorId, id => { intervalActor.value = id; });
-const unitName = computed(() => timeUnitLabel(editor.timeUnit));
-const timeStep = computed(() => cursorInputStep(editor.timeUnit));
-const timeMax = computed(() => timelineInputMax(editor.timeUnit, editor.fps));
-const minPositive = computed(() => timelineMinPositiveInput(editor.timeUnit));
-const intervalStartMs = ref(Math.round(props.cursorMs));
-const intervalEndMs = ref(Math.min(3600000, Math.round(props.cursorMs) + 5000));
-const intervalStartInput = ref(formatCursorInputValue(intervalStartMs.value, editor.timeUnit, editor.fps));
-const intervalEndInput = ref(formatCursorInputValue(intervalEndMs.value, editor.timeUnit, editor.fps));
-watch(() => props.cursorMs, ms => {
-  intervalStartMs.value = Math.round(ms);
-  intervalEndMs.value = Math.min(3600000, Math.round(ms) + 5000);
-  intervalStartInput.value = formatCursorInputValue(intervalStartMs.value, editor.timeUnit, editor.fps);
-  intervalEndInput.value = formatCursorInputValue(intervalEndMs.value, editor.timeUnit, editor.fps);
-});
-watch(() => [editor.timeUnit, editor.fps] as const, ([unit, fps]) => {
-  intervalStartInput.value = formatCursorInputValue(intervalStartMs.value, unit, fps);
-  intervalEndInput.value = formatCursorInputValue(intervalEndMs.value, unit, fps);
-});
-const intervalShield = ref<'unset' | 'true' | 'false' | 'null'>('unset');
-const intervalOnField = ref<'unset' | 'true' | 'false' | 'null'>('unset');
-
-function addStateInterval() {
-  if (!intervalActor.value) return;
-  const startVal = Number(intervalStartInput.value);
-  const endVal = Number(intervalEndInput.value);
-  if (!Number.isFinite(startVal) || !Number.isFinite(endVal) || startVal < 0 || endVal <= startVal) {
-    error.value = '状态区间无效，请确保起止时刻与字段合法且无重叠。';
-    return;
-  }
-  intervalStartMs.value = parseCursorInputValue(startVal, editor.timeUnit, editor.fps);
-  intervalEndMs.value = parseCursorInputValue(endVal, editor.timeUnit, editor.fps);
-  const values: { shielded?: boolean | null; onField?: boolean | null } = {};
-  if (intervalShield.value !== 'unset') {
-    values.shielded = intervalShield.value === 'null' ? null : intervalShield.value === 'true';
-  }
-  if (intervalOnField.value !== 'unset') {
-    values.onField = intervalOnField.value === 'null' ? null : intervalOnField.value === 'true';
-  }
-  try {
-    axis.command(draft => {
-      setCombatStateInterval(draft, {
-        id: nextCombatStateId(draft),
-        actor: intervalActor.value,
-        startMs: intervalStartMs.value,
-        endMs: intervalEndMs.value,
-        values,
-      });
-    });
-    reportRecorded('已添加状态区间');
-  } catch (cause) {
-    error.value = cause instanceof Error ? cause.message : '状态区间无效，请确保起止时刻与字段合法且无重叠。';
   }
 }
 
@@ -326,46 +258,6 @@ function recordAdvancedHit() {
           </label>
           <button type="button" class="ui-action soft" @click="recordCapture">记录属性捕获点</button>
         </div>
-      </section>
-
-      <section v-else-if="tab === 'interval'" class="drawer-section" aria-label="状态区间">
-        <div class="form-grid">
-          <label>
-            队员
-            <select v-model="intervalActor">
-              <option v-for="actor in axis.project.candidate.actors" :key="actor.id" :value="actor.id">
-                {{ actor.name ?? actor.build?.character.identity.name ?? actor.id }}
-              </option>
-            </select>
-          </label>
-          <label>
-            开始时刻（{{ unitName }}）
-            <input v-model="intervalStartInput" type="number" min="0" :max="timeMax" :step="timeStep">
-          </label>
-          <label>
-            结束时刻（{{ unitName }}）
-            <input v-model="intervalEndInput" type="number" :min="minPositive" :max="timeMax" :step="timeStep">
-          </label>
-          <label>
-            护盾状态
-            <select v-model="intervalShield">
-              <option value="unset">不标注</option>
-              <option value="true">有护盾</option>
-              <option value="false">无护盾</option>
-              <option value="null">待确认</option>
-            </select>
-          </label>
-          <label>
-            站场状态
-            <select v-model="intervalOnField">
-              <option value="unset">不标注</option>
-              <option value="true">站场</option>
-              <option value="false">后台</option>
-              <option value="null">待确认</option>
-            </select>
-          </label>
-        </div>
-        <button type="button" class="ui-action" @click="addStateInterval">添加状态区间</button>
       </section>
 
       <section v-else-if="tab === 'aura'" class="drawer-section">

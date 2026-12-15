@@ -7,7 +7,8 @@ import { damageRequestSchema } from './damage';
 import { enemySchema, enemySegmentSchema } from './enemy';
 import { hitFactsSchema, subjectFacts } from './hit-facts';
 import { elements } from '../content/stats';
-import { combatBaselineSchema, combatStateIntervalSchema, validateCombatStates } from './combat-state';
+import { combatBaselineSchema, validateCombatStates } from './combat-state';
+import { stateOverrideSchema, validateStateOverrides } from './state-override';
 import { timelineBuffSchema } from './buff';
 import { calculationBundleSchema } from '../calculation/bundle';
 import { calculationFactSchema } from '../calculation/binding';
@@ -38,7 +39,7 @@ const projectFields = z.object({
   conditions: z.record(idSchema, z.boolean().nullable()),
   sceneEffects: sceneSelectionsSchema.optional(),
   combatBaseline: combatBaselineSchema.optional(),
-  combatStates: z.array(combatStateIntervalSchema).max(10000).optional(),
+  stateOverrides: z.array(stateOverrideSchema).max(10000).optional(),
   buffs: z.array(timelineBuffSchema).max(10000).optional(),
   reactionRules: calculationBundleSchema.optional(),
   actionStates: z.array(stateMachineRequestSchema.pick({ startMs: true, initial: true }).extend({
@@ -76,6 +77,7 @@ const projectFields = z.object({
 }).strict();
 const refineProject = (project: z.infer<typeof projectFields>, context: z.RefinementCtx) => {
   validateCombatStates(project, context);
+  validateStateOverrides(project, context);
   for (const [index,record] of project.timeline.entries()) validateCombatObservations(record.kind,record.facts,context,['timeline',index]);
   const captureActors = new Map(project.candidate.actors.map(actor => [actor.id, actor]));
   const captureRecords = new Map(project.timeline.map(record => [record.id, record]));

@@ -102,8 +102,8 @@ export function lookupItemRange(
     if (dmg) return { startMs: dmg.timeMs, endMs: dmg.timeMs };
     const energy = lane.energyItems.find(item => item.id === id);
     if (energy) return { startMs: energy.timeMs, endMs: energy.timeMs };
-    const state = lane.states.find(item => item.id === id || item.intervalId === id);
-    if (state) return { startMs: state.startMs, endMs: state.kind === 'interval' ? state.endMs : state.startMs };
+    const state = lane.states.find(item => item.id === id || item.overrideId === id);
+    if (state) return { startMs: state.startMs, endMs: state.endMs };
   }
   const globalBuff = projection.globalBuffs.find(bar => bar.recordId === id);
   if (globalBuff) return { startMs: globalBuff.startMs, endMs: globalBuff.endMs };

@@ -900,7 +900,7 @@ test('calculator uses formal Beidou damage, isolated candidates and saved-file W
   await expect(calculator.locator('.calculator-build .equipment-list > article')).toHaveCount(5);
   await cascade.locator('[data-depth="0"] .formula-card', { hasText: '基础伤害区' }).click();
   await expect(cascade.locator('[data-depth="1"]')).not.toContainText('多属性缩放和');
-  await expect(cascade.locator('[data-depth="1"] .formula-card', { hasText: '攻击力缩放' })).toHaveCount(2);
+  await expect(cascade.locator('[data-depth="1"] .formula-card', { hasText: '攻击力倍率' })).toHaveCount(1);
   await cascade.locator('[data-depth="0"] .formula-card', { hasText: '防御区' }).click();
   await expect(cascade.locator('[data-depth="1"] .formula-fraction')).toContainText('目标等级 + 100');
   await cascade.locator('[data-depth="1"] .formula-card', { hasText: '目标等级 + 100' }).click();

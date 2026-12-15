@@ -1,6 +1,6 @@
 import { authoredHit } from '@leyline/schema/hit-bindings';
 import { isTransformative } from '@leyline/schema';
-import { APP_VERSION, DEFAULT_COMBAT_BASELINE, createFieldPresenceReader, subjectFacts, findBuildHit, buildSchema, combatConditionsSchema, damageRequestSchema, definitionKey, elements, statKeys, talentParameterAt,
+import { APP_VERSION, DEFAULT_COMBAT_BASELINE, createFieldPresenceReader, resolveStateOverrideSpans, subjectFacts, findBuildHit, buildSchema, combatConditionsSchema, damageRequestSchema, definitionKey, elements, statKeys, talentParameterAt,
   type AttributePanel, type Build, type CalculationAssumption, type CalculationBinding, type CalculationFact, type CalculationIssue, type CombatConditions,
   type CalculationEvent, type CombatContext, type CombatFrame, type DamageRequest, type DamageResult, type Enemy, type CalculationFeasibility, type QuantityUnit,
   type CalculationBundle, type EffectInstance, type EvaluationResult, type Project, type StatKey, type StructuredCombatSetup, type StructuredDamageEvaluation, type Value } from '@leyline/schema';
@@ -15,12 +15,12 @@ import { resolveRecordedAction, type CharacterActionEntry } from './action-resol
 import { evaluateStateMachine } from './state-machine';
 import { reactionOccurrence } from './project-reaction';
 import { evaluateSceneHit } from './project-scene-hit';
-import { buildProjectFrame, collectTraceAssumptions, conditionsFacts, mergeAssumptions, type ProjectRuntime } from './project-frame';
+import { buildProjectFrame, collectTraceAssumptions, mergeAssumptions, type ProjectRuntime } from './project-frame';
 
 export { resolveSnapshotCaptures, type ProjectRuntime } from './project-frame';
 
 type RecordEntry = Project['timeline'][number];
-type World = Pick<Project, 'combatBaseline' | 'candidate' | 'timeline' | 'combatStates' | 'buffs' | 'enemy' | 'enemySegments' | 'reactionRules' | 'actionStates' | 'sceneEffects' | 'effectRevisions'>;
+type World = Pick<Project, 'combatBaseline' | 'candidate' | 'timeline' | 'stateOverrides' | 'buffs' | 'enemy' | 'enemySegments' | 'reactionRules' | 'actionStates' | 'sceneEffects' | 'effectRevisions'>;
 type Runtime = ProjectRuntime;
 type PreparedRuntime = { ok: true; runtime: Runtime } | { ok: false; issues: CalculationIssue[] };
 const quantity = (unit: Extract<Value, { kind: 'quantity' }>['unit'], value: number): Value => ({ kind: 'quantity', unit, value });
@@ -87,6 +87,11 @@ export function prepareProjectRuntime(world: World): PreparedRuntime {
         },
       }))
     : undefined;
+  const overrideHorizonMs = Math.max(
+    600_000,
+    ...world.timeline.map(record => record.timeMs + 1),
+    ...(world.stateOverrides ?? []).map(entry => (entry.endMs ?? entry.startMs) + 1),
+  );
   const setup: StructuredCombatSetup = {
     targets: [{ id: 'target', inputs: {
       level: enemy ? fact(quantity('count', enemy.level)) : preset(quantity('count', 100)),
@@ -98,7 +103,13 @@ export function prepareProjectRuntime(world: World): PreparedRuntime {
       nearbyEnemies: preset(quantity('count', 1)),
     }, ...(targetInputIntervals ? { inputIntervals: targetInputIntervals } : {}) }],
     team: { inputs: {}, facts: {}, actorFacts: {} }, sources: [],
-    factIntervals: (world.combatStates ?? []).map(interval => ({ id: interval.id, subject: { kind: 'actor', id: interval.actor }, startMs: interval.startMs, endMs: interval.endMs, facts: conditionsFacts(interval.values) })),
+    factIntervals: resolveStateOverrideSpans(world.stateOverrides ?? [], overrideHorizonMs).map(span => ({
+      id: span.override.id,
+      subject: { kind: 'actor' as const, id: span.override.actor },
+      startMs: span.startMs,
+      endMs: span.endMs,
+      facts: { [span.override.stateKey]: fact(span.override.value) },
+    })),
     buffs: world.buffs ?? [],
     events: world.timeline.map(record => projectCalculationEvent(record, builds.get(record.actor),
       record.kind === 'action' ? world.actionStates?.find(state => state.actorId === record.actor)?.actions.actions : undefined, world.combatBaseline)),
@@ -169,7 +180,14 @@ export function evaluateProjectStates(runtime: Runtime, actionStates: NonNullabl
       id: 'project-state-' + index, definition: actions.calculation.stateMachine, ownerId: actorId, targetId: 'target', startMs, initial,
     });
     frames.push(...state.stateFrames);
-    return { actorId, status: state.execution, diagnostics: state.diagnostics, requiredInputs: state.requiredInputs };
+    return {
+      actorId,
+      status: state.execution,
+      diagnostics: state.diagnostics,
+      requiredInputs: state.requiredInputs,
+      variables: state.variables,
+      segments: state.segments,
+    };
   });
   runtime.context = { ...runtime.context, stateFrames: [...runtime.context.stateFrames ?? [], ...frames] };
   return runs;

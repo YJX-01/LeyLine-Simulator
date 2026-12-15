@@ -31,7 +31,7 @@ const layerDefs: { id: TimelineLayerId; actionId: TimelineShortcutActionId; labe
   { id: 'energy', actionId: 'layerEnergy', label: '充能', statIcon: 'energyRecharge', desc: '能量曲线、微粒拾取与能量读数' },
   { id: 'auras', actionId: 'layerAuras', label: '附着', statIcon: 'elementalMastery', desc: '目标元素附着观测轨' },
   { id: 'monster', actionId: 'layerMonster', label: '怪物', statIcon: 'defense', desc: '怪物等级、减防与各元素抗性' },
-  { id: 'state', actionId: 'layerState', label: '状态', statIcon: 'cooldownReduction', desc: '状态区间、护盾与战斗观测事件' },
+  { id: 'state', actionId: 'layerState', label: '状态', statIcon: 'cooldownReduction', desc: '角色专属形态、层数与手动设定' },
 ];
 
 const markerKey = computed(() => preferences.shortcutKeycap('addMarker'));

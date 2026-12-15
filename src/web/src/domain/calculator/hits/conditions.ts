@@ -41,10 +41,10 @@ export function missingCalculatorPresets(facts: DamageRequest['facts'], fields: 
 }
 
 export function calculatorIntervals(project: Project, actor: string, timeMs: number, recordId?: string): CombatConditions {
-  if (!project.combatStates?.length && !project.timeline.some(r => r.fieldSwitch)) return {};
+  if (!project.timeline.some(r => r.fieldSwitch)) return {};
   const order = project.timeline.find(r => r.id === recordId)?.order;
   const { reads } = createCombatStateReader(project)(actor, { actor, id: recordId ?? nextRecordId(project), order, timeMs, kind: 'damage' });
-  return Object.fromEntries(reads.filter(read => read.source === 'interval' || read.source === 'switch')
+  return Object.fromEntries(reads.filter(read => read.source === 'switch')
     .map(read => [read.field, read.value]));
 }
 export function calculatorOnFieldActor(project: Project, damage: DamageRequest, timeMs: number, recordId?: string) {
