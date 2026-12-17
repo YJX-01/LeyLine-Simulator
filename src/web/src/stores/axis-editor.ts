@@ -47,7 +47,7 @@ export interface FloatingPanelPosition {
   y: number;
 }
 
-export const INPUT_MODE_ORDER: readonly FocusLayerId[] = ['action', 'damage', 'buffs', 'monster', 'energy', 'state'];
+export const INPUT_MODE_ORDER: readonly FocusLayerId[] = ['action', 'damage', 'buffs', 'energy', 'monster', 'state'];
 export const DEFAULT_CYCLE_INPUT_MODES: readonly FocusLayerId[] = ['action', 'damage', 'buffs'];
 
 const VALID_FOCUS_LAYERS = new Set<string>(INPUT_MODE_ORDER);

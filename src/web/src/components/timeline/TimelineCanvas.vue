@@ -54,6 +54,7 @@ const emit = defineEmits<{
   'toggle-collapse': [actorId: string];
   'toggle-lock': [layer: EditableLayerId];
   'focus-layer': [layer: FocusLayerId, actorId?: string];
+  'select-actor': [actorId: string];
   'open-monster-editor': [];
   'zoom-scale': [nextScale: number];
   'context-record': [event: MouseEvent, id: string];
@@ -183,6 +184,7 @@ defineExpose({ computeFitScale, ensureCursorVisible });
         :lane-dynamic-style="laneDynamicStyle"
         :global-buff-lane-style="globalBuffLaneStyle"
         @focus-layer="(layer, actorId) => emit('focus-layer', layer, actorId)"
+        @select-actor="emit('select-actor', $event)"
         @toggle-collapse="emit('toggle-collapse', $event)"
         @toggle-lock="emit('toggle-lock', $event)"
         @open-monster-editor="emit('open-monster-editor')"
@@ -243,6 +245,7 @@ defineExpose({ computeFitScale, ensureCursorVisible });
         :preview-interval-range="previewIntervalRange"
         :preview-buff-range="previewBuffRange"
         @focus-layer="(layer, actorId) => emit('focus-layer', layer, actorId)"
+        @select-actor="emit('select-actor', $event)"
         @toggle-collapse="emit('toggle-collapse', $event)"
         @toggle-lock="emit('toggle-lock', $event)"
         @open-monster-editor="emit('open-monster-editor')"

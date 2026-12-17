@@ -67,6 +67,7 @@ defineProps<{
 
 const emit = defineEmits<{
   'focus-layer': [layer: FocusLayerId, actorId?: string];
+  'select-actor': [actorId: string];
   'toggle-collapse': [actorId: string];
   'toggle-lock': [layer: EditableLayerId];
   'open-monster-editor': [];
@@ -98,9 +99,9 @@ function actorDisplayName(actor: Project['candidate']['actors'][number]): string
   return actor.name ?? actor.build?.character.identity.name ?? '角色';
 }
 
-function handleSubLanePointerDown(event: PointerEvent, actorId: string, subId: TimelineLayerId) {
+function handleSubLanePointerDown(event: PointerEvent, actorId: string) {
   if (!(event.target as HTMLElement | null)?.closest('[data-record-id], [data-buff-id], [data-state-id]')) {
-    emit('focus-layer', subId as FocusLayerId, actorId);
+    emit('select-actor', actorId);
   }
   emit('lane-pointerdown', event, event.currentTarget as HTMLElement);
 }
@@ -194,7 +195,7 @@ function handleSubLanePointerDown(event: PointerEvent, actorId: string, subId: T
       l2-class="h-row-l2 global-buff-l2"
       lane-class="global-buff-lane"
       @head-click="emit('focus-layer', 'buffs', '__global__')"
-      @lane-pointerdown="(ev, lane) => { emit('focus-layer', 'buffs', '__global__'); emit('lane-pointerdown', ev, lane); }"
+      @lane-pointerdown="(ev, lane) => { emit('select-actor', '__global__'); emit('lane-pointerdown', ev, lane); }"
       @lane-context="(ev, lane) => emit('lane-context', ev, '__global__', 'buffs', lane)"
     >
       <TimelineDerivedLayers
@@ -320,7 +321,7 @@ function handleSubLanePointerDown(event: PointerEvent, actorId: string, subId: T
               },
             ]"
             :style="laneDynamicStyle(actor.id, sub.id)"
-            @pointerdown="handleSubLanePointerDown($event, actor.id, sub.id)"
+            @pointerdown="handleSubLanePointerDown($event, actor.id)"
             @contextmenu.prevent="emit('lane-context', $event, actor.id, sub.id, $event.currentTarget as HTMLElement)"
           >
             <TimelineTrackLaneContent

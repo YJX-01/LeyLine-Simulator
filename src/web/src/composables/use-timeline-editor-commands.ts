@@ -379,7 +379,6 @@ export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOpti
     const editableLayer: EditableLayerId | null = layer === 'auras' || layer === 'monster' ? null : layer;
     const locked = editableLayer ? editor.lockedLayers[editableLayer] : false;
     if (actorId === '__global__' && layer === 'buffs') {
-      editor.setFocusLayer('buffs', { global: true });
       const globalOptions = buffChoicesBundle.value.all.filter(option => Boolean(option.globalKind));
       const menuOptions: ActiveContextMenu['options'] = [
         { id: 'seek', label: '定位播放头至此' },

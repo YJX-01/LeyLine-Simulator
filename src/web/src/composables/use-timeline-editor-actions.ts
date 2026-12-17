@@ -345,8 +345,7 @@ export function useTimelineEditorActions(options: UseTimelineEditorActionsOption
   }
 
   function openMonsterEditor() {
-    editor.setLayerVisible('monster', true);
-    editor.setFocusLayer('monster');
+    editor.visibleLayers.monster = true;
     editor.monsterEditorOpen = true;
   }
 
@@ -391,6 +390,7 @@ export function useTimelineEditorActions(options: UseTimelineEditorActionsOption
   }
 
   function handleSelectRecord(id: string, actorId: string, additive: boolean, range: boolean) {
+    editor.focusGlobalBuffs = false;
     axis.actorId = actorId;
     if (range && axis.selectedId) {
       const sorted = sortTimelineRecords(axis.project.timeline);
@@ -414,7 +414,7 @@ export function useTimelineEditorActions(options: UseTimelineEditorActionsOption
 
   function handleSelectBuffBar(bar: ProjectedBuffBar, additive: boolean, range: boolean) {
     if (bar.laneId === 'global') {
-      editor.setFocusLayer('buffs', { global: true });
+      if (editor.focusLayer === 'buffs') editor.focusGlobalBuffs = true;
     } else if (axis.project.candidate.actors.some(actor => actor.id === bar.laneId)) {
       editor.focusGlobalBuffs = false;
       axis.actorId = bar.laneId;
@@ -530,10 +530,10 @@ export function useTimelineEditorActions(options: UseTimelineEditorActionsOption
   }
 
   function handleSelectStateItem(item: ProjectedStateItem) {
+    editor.focusGlobalBuffs = false;
     axis.actorId = item.actorId;
     axis.selectedId = '';
     editor.selectStateItem(item.id);
-    editor.setFocusLayer('state');
   }
 
   function handleCreateStateOverride(payload: {

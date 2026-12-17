@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, disposePinia, setActivePinia } from 'pinia';
 import { storageKeyFor } from '@leyline/schema/version';
-import { DEFAULT_CYCLE_INPUT_MODES, useAxisEditorStore } from '../../../../src/web/src/stores/axis-editor';
+import { DEFAULT_CYCLE_INPUT_MODES, INPUT_MODE_ORDER, useAxisEditorStore } from '../../../../src/web/src/stores/axis-editor';
 
 function createMemoryStorage(initial: Iterable<[string, string]> = []) {
   const map = new Map<string, string>(initial);
@@ -35,6 +35,7 @@ describe('axis-editor cycleInputModes preference', () => {
     vi.stubGlobal('localStorage', storage.api);
 
     const store = useAxisEditorStore();
+    expect(INPUT_MODE_ORDER).toEqual(['action', 'damage', 'buffs', 'energy', 'monster', 'state']);
     expect(store.cycleInputModes).toEqual([...DEFAULT_CYCLE_INPUT_MODES]);
     expect(store.focusLayer).toBe('action');
 

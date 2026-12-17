@@ -13,8 +13,8 @@ const INPUT_MODE_OPTIONS: readonly InputModeOption[] = [
   { id: 'action', label: '动作输入', statIcon: 'attack' },
   { id: 'damage', label: '伤害输入', statIcon: 'critDamage' },
   { id: 'buffs', label: '增益输入', statIcon: 'attackPercent' },
-  { id: 'monster', label: '怪物状态', statIcon: 'defense' },
   { id: 'energy', label: '充能记录', statIcon: 'energyRecharge' },
+  { id: 'monster', label: '怪物状态', statIcon: 'defense' },
   { id: 'state', label: '角色状态', statIcon: 'cooldownReduction' },
 ];
 

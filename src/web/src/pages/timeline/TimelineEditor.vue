@@ -401,6 +401,7 @@ const {
       @toggle-collapse="editor.toggleActorCollapse($event)"
       @toggle-lock="editor.toggleLayerLock($event)"
       @focus-layer="(layer, actorId) => { if (actorId === '__global__') { editor.setFocusLayer('buffs', { global: true }); } else { editor.setFocusLayer(layer); if (actorId) axis.actorId = actorId; } }"
+      @select-actor="actorId => { if (actorId === '__global__') { if (editor.focusLayer === 'buffs') editor.focusGlobalBuffs = true; } else { editor.focusGlobalBuffs = false; axis.actorId = actorId; } }"
       @open-monster-editor="openMonsterEditor"
       @zoom-scale="editor.setScale($event)"
       @context-record="openRecordContextMenu"

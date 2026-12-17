@@ -78,7 +78,7 @@ function segmentTooltip(seg: ProjectedEnemySegment, index: number): string {
     lane-class="monster-lane"
     col-class="v-monster-col"
     @head-click="emit('focus-layer', 'monster')"
-    @lane-click="emit('focus-layer', 'monster'); emit('open-monster-editor')"
+    @lane-click="emit('open-monster-editor')"
   >
     <div
       v-for="(seg, idx) in enemySegments"
@@ -94,8 +94,8 @@ function segmentTooltip(seg: ProjectedEnemySegment, index: number): string {
       :title="segmentTooltip(seg, idx)"
       role="button"
       tabindex="0"
-      @click.stop="emit('focus-layer', 'monster'); emit('open-monster-editor')"
-      @keydown.enter.stop="emit('focus-layer', 'monster'); emit('open-monster-editor')"
+      @click.stop="emit('open-monster-editor')"
+      @keydown.enter.stop="emit('open-monster-editor')"
     >
       <div :class="orientation === 'horizontal' ? 'monster-bar-content' : 'v-monster-bar-content'">
         <span class="m-badge" :class="{ base: seg.isBase }" data-ui-badge="mini">{{ seg.isBase ? '常驻' : seg.label }}</span>

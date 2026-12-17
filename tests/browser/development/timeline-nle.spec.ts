@@ -1476,13 +1476,43 @@ test('Timeline shortcuts resist page scroll, sticky button focus, and repeated a
 
 test('timeline toolbar polish and persistent stylized input mode cycle dropdown', async ({ page }) => {
   test.setTimeout(60000);
+  const kaeyaBuild: Build = {
+    ...await catalogSnapshotFields('kaeya', 'favoniussword'),
+    sets: [], artifacts: [], level: 90, ascension: 6, constellation: 0,
+    talents: { normal: 9, skill: 9, burst: 9 },
+    weaponLevel: 90, weaponAscension: 6, refinement: 1,
+  };
+  const jeanBuild: Build = {
+    ...await catalogSnapshotFields('jean', 'favoniussword'),
+    sets: [], artifacts: [], level: 90, ascension: 6, constellation: 0,
+    talents: { normal: 9, skill: 9, burst: 9 },
+    weaponLevel: 90, weaponAscension: 6, refinement: 1,
+  };
   await page.goto('/');
+  const doc = await page.evaluate(async ({ kaeyaBuild, jeanBuild }) => {
+    // @ts-expect-error Vite browser source URL.
+    const { createEmptyProject } = await import('/src/domain/workbench/workbench-project.ts');
+    // @ts-expect-error Vite browser source URL.
+    const { addActorFromBuild, defaultEnemy } = await import('/src/domain/workbench/real-project.ts');
+    // @ts-expect-error Vite browser source URL.
+    const { packDocument } = await import('/src/domain/shared/content-document.ts');
+    const project: Project = createEmptyProject();
+    project.enemy = defaultEnemy();
+    addActorFromBuild(project, kaeyaBuild, '凯亚');
+    addActorFromBuild(project, jeanBuild, '琴');
+    return packDocument('axis', project);
+  }, { kaeyaBuild, jeanBuild });
   await page.getByTestId('workspace-nav-timeline').click();
-
   const timeline = page.getByRole('region', { name: '时间轴', exact: true });
   const editor = page.getByRole('region', { name: '剪辑式时间轴编辑', exact: true });
   const inspector = page.getByRole('complementary', { name: '所选记录详情', exact: true });
   await expect(editor).toBeVisible({ timeout: 25000 });
+  await page.getByLabel('导入轴项目文件', { exact: true }).setInputFiles({
+    name: 'toolbar-and-lane-focus.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(doc)),
+  });
+  await expect(editor.locator('.h-actor-block')).toHaveCount(2, { timeout: 15000 });
 
   // 1. Undo / redo have no inline shortcut badge and show hover tooltip with shortcuts
   const undoBtn = timeline.getByRole('button', { name: '撤销', exact: true });
@@ -1537,10 +1567,46 @@ test('timeline toolbar polish and persistent stylized input mode cycle dropdown'
   await page.keyboard.press('Backquote');
   await expect(modeTrigger).toHaveAttribute('data-value', 'action');
 
-  // Open stylized dropdown, verify default checkboxes, customize to [damage, state]
+  // 5b. Clicking a track lane body switches active actor only; track headers & shortcut switch layers (horizontal & vertical)
+  const actorBlocks = editor.locator('.h-actor-block');
+  expect(await actorBlocks.count()).toBeGreaterThanOrEqual(2);
+  await actorBlocks.nth(1).locator('.lane-damage').click({ position: { x: 80, y: 16 } });
+  await expect(modeTrigger).toHaveAttribute('data-value', 'action');
+  await expect(actorBlocks.nth(1).locator('.lane-action.focused')).toHaveCount(1);
+  await expect(actorBlocks.nth(1).locator('.lane-damage.focused')).toHaveCount(0);
+
+  await editor.locator('.global-buff-lane').click({ position: { x: 80, y: 16 } });
+  await expect(modeTrigger).toHaveAttribute('data-value', 'action');
+
+  await actorBlocks.nth(1).locator('.head-damage').click();
+  await expect(modeTrigger).toHaveAttribute('data-value', 'damage');
+  await expect(actorBlocks.nth(1).locator('.lane-damage.focused')).toHaveCount(1);
+
+  await editor.getByRole('button', { name: '竖排', exact: true }).click();
+  const vActorGroups = editor.locator('.v-actor-group');
+  await vActorGroups.nth(0).locator('.vlane-buffs').click({ position: { x: 24, y: 40 } });
+  await expect(modeTrigger).toHaveAttribute('data-value', 'damage');
+  await expect(vActorGroups.nth(0).locator('.vlane-damage.focused')).toHaveCount(1);
+  await vActorGroups.nth(0).locator('.vhead-action').click();
+  await expect(modeTrigger).toHaveAttribute('data-value', 'action');
+  await editor.getByRole('button', { name: '横排', exact: true }).click();
+
+  // Verify 附着 layer chip toggles the read-only 目标/附着 observation row
+  const aurasChip = editor.getByRole('button', { name: '附着层', exact: true });
+  await aurasChip.click();
+  await expect(aurasChip).toHaveAttribute('aria-pressed', 'true');
+  await expect(editor.locator('.aura-row')).toBeVisible();
+  await aurasChip.click();
+  await expect(editor.locator('.aura-row')).toHaveCount(0);
+
+  // Open stylized dropdown, verify order matches layer bar & default checkboxes, customize to [damage, state]
   await modeTrigger.click();
   const modeMenu = editor.getByRole('group', { name: '快捷输入模式选项', exact: true });
   await expect(modeMenu).toBeVisible();
+  const modeLabels = await modeMenu.locator('.mode-option-btn').evaluateAll(btns =>
+    btns.map(btn => btn.textContent?.trim() ?? ''),
+  );
+  expect(modeLabels).toEqual(['动作输入', '伤害输入', '增益输入', '充能记录', '怪物状态', '角色状态']);
   await expect(modeMenu.getByRole('checkbox', { name: '动作输入参与循环切换', exact: true })).toBeChecked();
   await expect(modeMenu.getByRole('checkbox', { name: '伤害输入参与循环切换', exact: true })).toBeChecked();
   await expect(modeMenu.getByRole('checkbox', { name: '增益输入参与循环切换', exact: true })).toBeChecked();
