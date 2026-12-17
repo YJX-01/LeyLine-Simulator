@@ -80,7 +80,8 @@
           "modifiers": [
             {
               "target": "attribute.critRate",
-              "value": 0.16
+              "value": 0.16,
+              "offPanel": true
             }
           ]
         }

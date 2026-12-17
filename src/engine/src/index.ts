@@ -67,7 +67,15 @@ export {
   isFieldHandoff,
 } from './calculation/runtime/effects';
 export type { EffectRecipientScope } from './calculation/runtime/effects';
-export { projectCalculationEvent, readBuildPanel as resolveBuild, evaluateBuildHit as evaluateDamage, resolveEquipmentPanel } from './calculation/project/project';
+export {
+  createTimelinePanelReader,
+  projectCalculationEvent,
+  readBuildPanel as resolveBuild,
+  readTimelinePanelAt,
+  evaluateBuildHit as evaluateDamage,
+  resolveEquipmentPanel,
+  type TimelinePanelReader,
+} from './calculation/project/project';
 export { evaluateDamageQuery, selectCalculationValue } from './calculation/runtime/queries';
 export { checkInventoryFeasibility } from './calculation/runtime/feasibility';
 export { computeBuildStaticBreakdown, prepareStructuredBuilds, createStructuredCombatContext, evaluateStructuredHit } from './calculation/build/build-context';

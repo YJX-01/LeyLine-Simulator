@@ -160,7 +160,7 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
   const monsterEditorOpen = ref(false);
   const dockCollapsed = ref(false);
   const inspectorPosition = ref<FloatingPanelPosition | null>(saved.inspectorPosition ?? null);
-  const overviewOpen = ref(false);
+  const inspectorOpen = ref(false);
 
   function savePrefs() {
     try {
@@ -388,7 +388,7 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
     damagePickerOpen.value = false;
     buffPickerOpen.value = false;
     monsterEditorOpen.value = false;
-    overviewOpen.value = false;
+    inspectorOpen.value = false;
   }
 
   function captureSessionState(): AxisEditorSessionSnapshot {
@@ -478,7 +478,7 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
     monsterEditorOpen,
     dockCollapsed,
     inspectorPosition,
-    overviewOpen,
+    inspectorOpen,
     setCursor,
     setFps,
     setScale,

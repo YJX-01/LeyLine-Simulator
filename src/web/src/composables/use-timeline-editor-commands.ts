@@ -534,7 +534,7 @@ export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOpti
     if (event.key === 'Escape') {
       contextMenu.value = null;
       handleClearSelection();
-      editor.overviewOpen = false;
+      editor.inspectorOpen = false;
       statusHint.value = '';
       return;
     }
@@ -615,7 +615,7 @@ export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOpti
           || editor.selectedIds.length > 0
           || editor.selectedBuffBarId
           || editor.selectedStateItemId
-          || editor.overviewOpen,
+          || editor.inspectorOpen,
         );
         if (inspectorOpen) editor.toggleDockCollapsed();
       });

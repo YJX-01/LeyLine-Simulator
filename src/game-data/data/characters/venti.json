@@ -2030,7 +2030,8 @@
           "modifiers": [
             {
               "target": "attribute.critDamage",
-              "value": 1
+              "value": 1,
+              "offPanel": true
             }
           ]
         }

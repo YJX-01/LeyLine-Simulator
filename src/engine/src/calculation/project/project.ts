@@ -268,7 +268,7 @@ export function readRuntimePanel(runtime: Runtime, actorId: string, record: Reco
     if (!target.id.startsWith('target.') || data.attributes.get(definitionKey(target))?.scope !== 'target') continue;
     bindings[target.id] = { kind: 'enemy', key: target, at: { kind: 'current', phase: 'same' } };
   }
-  const read = evaluateCombatBindings(runtime.team.program, runtime.context, bindings, frame);
+  const read = evaluateCombatBindings(runtime.team.program, runtime.context, bindings, frame, { excludeOffPanel: !frame.hit });
   const panel = emptyPanel([]);
   const effectValues = new Map<string, NonNullable<AttributePanel['effectValues']>[number]>();
   const trace = new Map(read.trace.map(node => [node.id, node]));
@@ -539,6 +539,118 @@ export function runtimeEffectViews(runtime: Runtime, visit: () => boolean): Effe
     ...(!interval && instance.definition.application === 'explicit' ? { requiresApplication: true as const } : {}) });
   }
   return [...views.values()];
+}
+
+export interface TimelinePanelReader {
+  readAt(actorId: string, timeMs: number): AttributePanel;
+}
+
+/**
+ * Prepare a reusable per-project reader for evaluating an actor's in-game character panel
+ * at arbitrary timeline timestamps without recompiling the team bundle on every cursor move.
+ */
+export function createTimelinePanelReader(project: Project): TimelinePanelReader {
+  if (!project.candidate.actors.some(actor => actor.build)) {
+    return { readAt: () => emptyPanel([issue('unknown', '角色配装尚未明确。')]) };
+  }
+  const prepared = prepareProjectRuntime(project);
+  if (!prepared.ok) {
+    return { readAt: () => emptyPanel(prepared.issues) };
+  }
+  const { runtime } = prepared;
+  const actionStateRuns = project.actionStates?.length
+    ? evaluateProjectStates(runtime, project.actionStates)
+    : undefined;
+  const data = compiledData(runtime.team.program)!;
+  const presence = createFieldPresenceReader(project);
+  const members = project.candidate.actors.filter(actor => actor.build);
+  const existingIds = new Set(runtime.context.events.map(event => event.id));
+  let probeId = '__timeline-panel-probe__';
+  while (existingIds.has(probeId)) probeId += '_';
+
+  return {
+    readAt(actorId: string, timeMs: number): AttributePanel {
+      if (!runtime.builds.has(actorId)) {
+        return emptyPanel([issue('unknown', '角色配装尚未明确。')]);
+      }
+      const clampedMs = Math.max(0, Math.min(3_600_000, Math.round(Number.isFinite(timeMs) ? timeMs : 0)));
+      let maxOrder = -1;
+      for (const event of runtime.context.events) {
+        if (event.timeMs === clampedMs && event.order > maxOrder) maxOrder = event.order;
+      }
+      const probeOrder = maxOrder + 1;
+      const probeRecord: RecordEntry = {
+        id: probeId,
+        actor: actorId,
+        kind: 'capture',
+        definition: 'panel-probe',
+        timeMs: clampedMs,
+        order: probeOrder,
+      };
+      const probeEvent = projectCalculationEvent(probeRecord, runtime.builds.get(actorId), undefined, project.combatBaseline);
+      const states: NonNullable<CalculationEvent['derivedStates']> = { before: {}, after: {} };
+      for (const member of members) {
+        const reading = presence(member.id, clampedMs, probeOrder, true);
+        if (!reading) continue;
+        const onFieldFact: CalculationFact = {
+          value: reading.value === null ? null : { kind: 'boolean', value: reading.value },
+          provenance: reading.source === 'default' ? 'preset' : 'derived',
+          sourceRefs: [],
+        };
+        states.before[member.id] = { onField: onFieldFact };
+        states.after[member.id] = { onField: onFieldFact };
+      }
+      if (Object.keys(states.after).length) {
+        probeEvent.derivedStates = states;
+      }
+
+      const probeStateFrames: NonNullable<CombatContext['stateFrames']> = [];
+      if (project.actionStates?.length && actionStateRuns) {
+        for (const [index, state] of project.actionStates.entries()) {
+          const run = actionStateRuns[index];
+          const machine = data.stateMachines.get(definitionKey(state.actions.calculation.stateMachine));
+          if (!run || !machine) continue;
+          const facts: Record<string, CalculationFact> = {};
+          for (const stateDef of machine.states) {
+            const matched = run.segments?.find(seg =>
+              seg.stateKey === stateDef.key && seg.startMs <= clampedMs && (seg.endMs === null || clampedMs < seg.endMs),
+            );
+            facts[stateDef.key] = {
+              value: matched ? matched.value : stateDef.inactiveValue,
+              provenance: 'derived',
+              sourceRefs: machine.sources,
+            };
+          }
+          if (Object.keys(facts).length) {
+            probeStateFrames.push({
+              id: `${probeId}:state:${state.actorId}`,
+              subject: { kind: 'actor', id: state.actorId },
+              eventId: probeId,
+              phase: 'after',
+              facts,
+            });
+          }
+        }
+      }
+
+      const probeRuntime: Runtime = {
+        ...runtime,
+        context: {
+          ...runtime.context,
+          events: [...runtime.context.events, probeEvent],
+          ...(probeStateFrames.length
+            ? { stateFrames: [...(runtime.context.stateFrames ?? []), ...probeStateFrames] }
+            : {}),
+        },
+      };
+      return readRuntimePanel(probeRuntime, actorId, probeRecord, {}, undefined, 'after');
+    },
+  };
+}
+
+/** Read an actor's in-game character panel at an arbitrary timeline timestamp, excluding off-panel and hit-scoped modifiers. */
+export function readTimelinePanelAt(project: Project, actorId: string, timeMs: number): AttributePanel {
+  return createTimelinePanelReader(project).readAt(actorId, timeMs);
 }
 
 export function projectBuffContext(project: Project, includeInstances = false) {

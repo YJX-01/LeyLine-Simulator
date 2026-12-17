@@ -40,6 +40,7 @@ export interface RuntimeReadFrame extends CombatFrame {
   optionalActivation?: 'predicate' | 'permanent';
   evaluatingStage?: 'predicate' | 'value';
   ignorePresets?: boolean;
+  excludeOffPanel?: boolean;
   excluded: ReadonlySet<string>;
   instance: EffectInstance | null;
   confirmedPredicateDefaults?: ReadonlyMap<string, Value>;
@@ -202,7 +203,7 @@ export function collectEffectContributions(
     const instance = candidates[i];
     const exhausted = session.enter(origin, 'effect-selection', depth);
     if (exhausted) return [{ instance, value: exhausted }];
-    if (frame.excluded.has(instance.id) || (excludeNonConvertible && instance.definition.nonConvertible)) continue;
+    if (frame.excluded.has(instance.id) || (excludeNonConvertible && instance.definition.nonConvertible) || (frame.excludeOffPanel && instance.definition.offPanel)) continue;
     const interval = instance.buffInterval;
     if (interval?.disabled) continue;
     if (!instance.source && !interval && overriddenPermanent?.get(instance.owner.id)?.has(instance.definition)) continue;

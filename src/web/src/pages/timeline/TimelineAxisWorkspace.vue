@@ -9,6 +9,7 @@ import { downloadJsonText } from '../../domain/shared/download';
 import { diagnosticLabel, errorLabel } from '../../domain/shared/workbench-labels';
 import { useErrorToast } from '../../composables/use-error-toast';
 import {
+  createOnFieldResolver,
   formatShortcutKeycap,
   type ProjectedBuffBar,
   type ProjectedStateItem,
@@ -129,7 +130,7 @@ const selectedBuffBar = computed<ProjectedBuffBar | undefined>(() => {
     props.axisStore.projectionResult,
     editor.customDurations,
     undefined,
-    { showPermanentBuffs: editor.showPermanentBuffs },
+    { showPermanentBuffs: true },
   );
   const allBars = [
     ...view.globalBuffs,
@@ -155,7 +156,7 @@ const selectedStateItem = computed<ProjectedStateItem | undefined>(() => {
     props.axisStore.projectionResult,
     editor.customDurations,
     undefined,
-    { showPermanentBuffs: editor.showPermanentBuffs },
+    { showPermanentBuffs: true },
   );
   for (const lane of view.byActor.values()) {
     const found = lane.states.find(item => item.id === stateId);
@@ -164,11 +165,14 @@ const selectedStateItem = computed<ProjectedStateItem | undefined>(() => {
   return undefined;
 });
 
+const onFieldResolver = computed(() => createOnFieldResolver(project.value));
+const onFieldActorId = computed(() => onFieldResolver.value.resolveAt(props.axisEditorStore.cursorMs).actorId);
+
 const hasActiveSelection = computed(() => Boolean(
   selected.value || selectedBuffBar.value || selectedStateItem.value || props.axisEditorStore.selectedIds.length > 0,
 ));
 
-const floatingInspectorOpen = computed(() => hasActiveSelection.value || props.axisEditorStore.overviewOpen);
+const floatingInspectorOpen = computed(() => hasActiveSelection.value || props.axisEditorStore.inspectorOpen);
 
 function toggleFloatingInspector() {
   if (floatingInspectorOpen.value) {
@@ -177,13 +181,30 @@ function toggleFloatingInspector() {
   }
   props.axisEditorStore.setSelection([]);
   selectedId.value = '';
-  props.axisEditorStore.overviewOpen = true;
+  props.axisEditorStore.inspectorOpen = true;
 }
 
 function closeFloatingInspector() {
   props.axisEditorStore.setSelection([]);
   selectedId.value = '';
-  props.axisEditorStore.overviewOpen = false;
+  props.axisEditorStore.inspectorOpen = false;
+}
+
+function selectCursorBuff(bar: ProjectedBuffBar) {
+  props.axisEditorStore.setLayerVisible('buffs', true);
+  if (bar.isConfirmedRecord && bar.recordId) {
+    selectedId.value = bar.recordId;
+    props.axisEditorStore.selectBuffBar(bar.id, [bar.recordId]);
+  } else {
+    selectedId.value = '';
+    props.axisEditorStore.selectBuffBar(bar.id, []);
+  }
+  if (bar.globalKind) {
+    props.axisEditorStore.focusGlobalBuffs = true;
+  } else if (project.value.candidate.actors.some(actor => actor.id === bar.ownerId)) {
+    props.axisEditorStore.focusGlobalBuffs = false;
+    props.axisStore.actorId = bar.ownerId;
+  }
 }
 
 const saveBadgeText = computed(() => {
@@ -270,12 +291,6 @@ function handleAxisMoreSelect(actionId: string) {
   else if (actionId === 'edit-team') candidateTeamOpen.value = true;
   else if (actionId === 'recompute') store.run();
   else if (actionId === 'recover') store.recover();
-}
-
-function openTarget() {
-  props.axisEditorStore.setLayerVisible('monster', true);
-  props.axisEditorStore.setFocusLayer('monster');
-  props.axisEditorStore.monsterEditorOpen = true;
 }
 
 function openTeamPicker() {
@@ -594,6 +609,12 @@ defineExpose({ requestLeave, closeCandidateTeam });
         :selected-buff-bar="selectedBuffBar"
         :selected-state-item="selectedStateItem"
         :selected-target="selectedTarget"
+        :cursor-ms="axisEditorStore.cursorMs"
+        :actor-id="axisStore.actorId"
+        :on-field-actor-id="onFieldActorId"
+        :focus-layer="axisEditorStore.focusLayer"
+        :focus-global-buffs="axisEditorStore.focusGlobalBuffs"
+        :custom-durations="axisEditorStore.customDurations"
         :time-unit="axisEditorStore.timeUnit"
         :fps="axisEditorStore.fps"
         dock="floating"
@@ -611,8 +632,8 @@ defineExpose({ requestLeave, closeCandidateTeam });
         @batch-clone="runInspectorBatch((ctx, h) => h.runBatchCloneSelection(ctx))"
         @batch-delete="runInspectorBatch((ctx, h) => h.runBatchDeleteSelection(ctx))"
         @batch-target="checked => editInspectorRecords(axisEditorStore.selectedIds, { field: 'target', value: checked })"
-        @open-target="openTarget"
         @jump-record="jumpToRecord"
+        @select-buff="selectCursorBuff"
       />
     </div>
 

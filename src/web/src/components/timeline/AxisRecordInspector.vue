@@ -14,6 +14,7 @@ import {
   formatTimelineTime,
   recordLayerOf,
   stripSeparatorDot,
+  type FocusLayerId,
   type ProjectedBuffBar,
   type ProjectedStateItem,
   type TimelineProjectBuffEdit,
@@ -33,9 +34,9 @@ import DisclosureHeading from '../ui/DisclosureHeading.vue';
 import StatusBadge from '../ui/StatusBadge.vue';
 import AxisActionGroupSection from './AxisActionGroupSection.vue';
 import AxisBuffInspector from './AxisBuffInspector.vue';
+import AxisCursorInspector from './AxisCursorInspector.vue';
 import AxisDamageSummarySection from './AxisDamageSummarySection.vue';
 import AxisMultiSelectInspector from './AxisMultiSelectInspector.vue';
-import AxisOverviewSection from './AxisOverviewSection.vue';
 import AxisRecordFormSection, { type ActionTimingSummary } from './AxisRecordFormSection.vue';
 import AxisStateInspector, { type TimelineStateOverrideEdit } from './AxisStateInspector.vue';
 
@@ -48,6 +49,12 @@ const props = withDefaults(defineProps<{
   selectedBuffBar?: ProjectedBuffBar;
   selectedStateItem?: ProjectedStateItem;
   selectedTarget: boolean;
+  cursorMs?: number;
+  actorId?: string;
+  onFieldActorId?: string;
+  focusLayer?: FocusLayerId;
+  focusGlobalBuffs?: boolean;
+  customDurations?: Readonly<Record<string, number>>;
   timeUnit?: TimeUnit;
   fps?: number;
   locked?: boolean;
@@ -56,6 +63,9 @@ const props = withDefaults(defineProps<{
   collapsed?: boolean;
   initialPosition?: { x: number; y: number } | null;
 }>(), {
+  cursorMs: 0,
+  focusLayer: 'action',
+  focusGlobalBuffs: false,
   timeUnit: 's',
   fps: 60,
   busy: false,
@@ -77,8 +87,8 @@ const emit = defineEmits<{
   'batch-clone': [];
   'batch-delete': [];
   'batch-target': [checked: boolean];
-  'open-target': [];
   'jump-record': [id: string];
+  'select-buff': [bar: ProjectedBuffBar];
 }>();
 
 const preferences = useLibraryPreferencesStore();
@@ -321,7 +331,15 @@ function cleanText(value: string): string {
           </span>
         </template>
         <template v-else>
-          <StatusBadge class="subtle-tag" label="轴概览" state="complete" description="当前时间轴整体概览" accessible-name="轴概览" />
+          <StatusBadge
+            class="subtle-tag"
+            :label="focusLayer === 'buffs' ? '当前增益' : '实时面板'"
+            state="complete"
+            :tone="focusLayer === 'buffs' ? 'hydro' : undefined"
+            :description="focusLayer === 'buffs' ? '当前播放头时刻生效的增益' : '当前播放头时刻角色实时面板'"
+            :accessible-name="focusLayer === 'buffs' ? '当前增益' : '实时面板'"
+          />
+          <span class="head-cursor-time">{{ formatTimestampReadout(cursorMs) }}</span>
         </template>
       </div>
 
@@ -546,15 +564,19 @@ function cleanText(value: string): string {
         />
       </div>
 
-      <AxisOverviewSection
+      <AxisCursorInspector
         v-else
         :project="project"
         :result="result"
+        :cursor-ms="cursorMs"
+        :actor-id="actorId"
+        :on-field-actor-id="onFieldActorId"
+        :focus-layer="focusLayer"
+        :focus-global-buffs="focusGlobalBuffs"
+        :custom-durations="customDurations"
         :time-unit="timeUnit"
         :fps="fps"
-        :dock="dock"
-        @open-target="emit('open-target')"
-        @jump-record="id => emit('jump-record', id)"
+        @select-buff="bar => emit('select-buff', bar)"
       />
     </div>
 
@@ -714,12 +736,17 @@ function cleanText(value: string): string {
   min-width: 0;
 }
 
-.head-dmg-inline {
+.head-dmg-inline,
+.head-cursor-time {
   color: var(--element-anemo-deep);
   font-size: var(--font-timeline-compact);
   font-weight: 700;
   line-height: 1;
   font-variant-numeric: tabular-nums;
+}
+
+.head-cursor-time {
+  color: var(--muted);
 }
 
 .record-inspector .inspector-head button.ui-action[data-size="sm"] {
@@ -927,17 +954,6 @@ function cleanText(value: string): string {
 
 .meta-act-btn {
   padding-inline: 8px;
-}
-
-.meta-target-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--ink);
-  font-size: var(--font-timeline-compact);
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
 }
 
 .summary-source-tag {

@@ -380,7 +380,7 @@ class BoundEvaluator implements ContributionHost, FactResolutionHost {
     const excludedKey = frame.excluded.size === 0 ? ''
       : frame.excluded.size === 1 ? part(frame.excluded.values().next().value)
       : [...frame.excluded].sort().map(part).join(',');
-    const key = `${fastDefinitionPartKey(reference)}|${part(actorId)}|${part(frame.ownerId)}|${part(frame.recipientId)}|${part(frame.contributorId)}|${part(frame.targetId)}|${part(frame.eventId)}|${frame.phase}|${part(frame.sourceEventId)}|${part(frame.instance?.id)}|${excludeNonConvertible ? 1 : 0}|${frame.ignorePresets ? 1 : 0}|${excludedKey}`;
+    const key = `${fastDefinitionPartKey(reference)}|${part(actorId)}|${part(frame.ownerId)}|${part(frame.recipientId)}|${part(frame.contributorId)}|${part(frame.targetId)}|${part(frame.eventId)}|${frame.phase}|${part(frame.sourceEventId)}|${part(frame.instance?.id)}|${excludeNonConvertible ? 1 : 0}|${frame.ignorePresets ? 1 : 0}|${frame.excludeOffPanel ? 1 : 0}|${excludedKey}`;
     const memoized = this.memo.get(key);
     if (memoized !== undefined) return memoized;
     const exhausted = this.session.enter(origin, definition.identity.id, depth);
@@ -447,7 +447,7 @@ export function evaluateBoundFormula(program: CompiledCalculation, contextInput:
 
 /** Panel reads use the same binding evaluator, without selecting a damage output or inventing a cast. */
 export function evaluateCombatBindings(program: CompiledCalculation, contextInput: unknown, bindingsInput: Record<string, CalculationBinding>, frameInput: unknown,
-  options: Pick<FormulaEvaluationOptions, 'limits'> = {}): FormulaEvaluation {
+  options: Pick<FormulaEvaluationOptions, 'limits'> & { excludeOffPanel?: boolean } = {}): FormulaEvaluation {
   const reference: DefinitionRef = { namespace: 'builtin', id: 'runtime.attribute-read' }, session = new CalculationSession(reference);
   const fail = (message: string): FormulaEvaluation => session.finish({ invalid: session.invalid(undefined, 'attributes', '/context', message, 'invalid-range') });
   if ([contextInput, bindingsInput, frameInput].some(value => inspectCalculationStructure(value).length)) return fail('属性读取结构无效。');
@@ -470,7 +470,8 @@ export function evaluateCombatBindings(program: CompiledCalculation, contextInpu
   const frameIssue = validateRuntimeFrame(evaluator.context, evaluator.actors, evaluator.targets, evaluator.events, evaluator.instances, current);
   if (frameIssue) return fail(frameIssue);
   const origin = originOf({ identity: reference, sources: [] });
-  return session.finish(Object.fromEntries(Object.entries(bindings).map(([key, binding]) => [key, evaluator.binding(binding, { ...current, excluded: new Set(), instance: null }, origin, 0)])));
+  const baseFrame: RuntimeReadFrame = { ...current, excluded: new Set(), instance: null, ...(options.excludeOffPanel ? { excludeOffPanel: true } : {}) };
+  return session.finish(Object.fromEntries(Object.entries(bindings).map(([key, binding]) => [key, evaluator.binding(binding, baseFrame, origin, 0)])));
 }
 
 /** Query orchestration may reuse its owned, already validated context without reparsing it per output. */

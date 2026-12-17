@@ -22,3 +22,9 @@ export {
   type TimelineStateBoundEffect,
   type TimelineStateCardView,
 } from './state-inspection';
+export {
+  collectActiveBuffSnapshotsAt,
+  type CollectCursorBuffOptions,
+  type TimelineCursorBuffEntry,
+  type TimelineCursorBuffSnapshot,
+} from './cursor-snapshot';

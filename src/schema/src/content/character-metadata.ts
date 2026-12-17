@@ -28,7 +28,7 @@ const hit = z.object({
   origin: z.enum(['talent', 'triggered']).optional(), when: z.array(z.union([idSchema, expression])).min(1).max(32).optional(),
 }).strict();
 const grantedHits = z.array(hit.extend({ skill: idSchema }).strict()).max(1000).optional();
-const modifier = z.object({ target: idSchema, value: expression, nonConvertible: z.literal(true).optional(), extraAttack: z.literal(true).optional(), condition: expression.optional(), ownerElements: effectActivationSchema.shape.elements, appliesTo: effectDefinitionSchema.shape.appliesTo.optional(),
+const modifier = z.object({ target: idSchema, value: expression, nonConvertible: z.literal(true).optional(), extraAttack: z.literal(true).optional(), offPanel: z.literal(true).optional(), condition: expression.optional(), ownerElements: effectActivationSchema.shape.elements, appliesTo: effectDefinitionSchema.shape.appliesTo.optional(),
   recipientMoonsign: z.literal(true).optional(), recipientHexerei: z.literal(true).optional(), recipientElements: effectActivationSchema.shape.elements, recipientWeaponTypes: effectActivationSchema.shape.weaponTypes,
   recipient: z.enum(['owner', 'team', 'target']).optional(), constellation: z.number().int().min(1).max(6).optional() }).strict()
   .refine(entry => !entry.nonConvertible || ['attribute.elementalMastery', 'attribute.energyRecharge'].includes(entry.target), '该标记只适用于精通和充能效率。')

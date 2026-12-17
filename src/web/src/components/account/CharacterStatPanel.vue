@@ -10,7 +10,7 @@ import FormulaDrilldown from '../calculator/FormulaDrilldown.vue';
 import GameIcon from '../ui/GameIcon.vue';
 
 const props = defineProps<{
-  title: string;
+  title?: string;
   element: Element;
   stats: Partial<Record<StatKey, number | null>>;
   message?: string;
@@ -18,7 +18,10 @@ const props = defineProps<{
   build?: Build;
   buffs?: readonly CalculatorBuff[];
   buildsByActorId?: ReadonlyMap<string, Build>;
+  compact?: boolean;
 }>();
+
+const iconSize = computed(() => (props.compact ? 16 : 20));
 
 const damageStat = computed(() => `${props.element}Bonus` as const);
 const columns = computed<readonly (readonly StatKey[])[]>(() => [
@@ -63,7 +66,7 @@ const breakdowns = computed(() => {
 
 <template>
   <section class="character-stats">
-    <h3>{{ title }}</h3>
+    <h3 v-if="title">{{ title }}</h3>
     <p v-if="message">{{ message }}</p>
     <div class="stats-columns">
       <ul
@@ -86,8 +89,8 @@ const breakdowns = computed(() => {
             @click="toggleStat(stat)"
           >
             <span class="stat-name" :data-stat="stat">
-              <GameIcon v-if="stat === damageStat && element !== 'physical'" kind="elements" :id="element" :size="20" />
-              <GameIcon v-else kind="stats" :id="stat" :size="20" />
+              <GameIcon v-if="stat === damageStat && element !== 'physical'" kind="elements" :id="element" :size="iconSize" />
+              <GameIcon v-else kind="stats" :id="stat" :size="iconSize" />
               <span>{{ accountStatLabels[stat] }}</span>
             </span>
             <span class="stat-right">
@@ -99,8 +102,8 @@ const breakdowns = computed(() => {
           </button>
           <div v-else class="stat-row">
             <span class="stat-name" :data-stat="stat">
-              <GameIcon v-if="stat === damageStat && element !== 'physical'" kind="elements" :id="element" :size="20" />
-              <GameIcon v-else kind="stats" :id="stat" :size="20" />
+              <GameIcon v-if="stat === damageStat && element !== 'physical'" kind="elements" :id="element" :size="iconSize" />
+              <GameIcon v-else kind="stats" :id="stat" :size="iconSize" />
               <span>{{ accountStatLabels[stat] }}</span>
             </span>
             <strong class="stat-value" :data-stat-value="stat" :title="exactStatTooltip(stat, stats[stat])">{{ formatGameStat(stat, stats[stat]) }}</strong>

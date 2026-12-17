@@ -22,6 +22,7 @@ type BuffModifierLike = {
   condition?: BuffExpression;
   nonConvertible?: true;
   extraAttack?: true;
+  offPanel?: true;
   ownerElements?: EffectDefinition['activation']['elements'];
   appliesTo?: CalculationHitSelector;
   recipientMoonsign?: true;
@@ -292,6 +293,7 @@ export function grantBuffs(
         lifetime,
         ...(modifier.nonConvertible && { nonConvertible: true as const }),
         ...(modifier.extraAttack ? { extraAttack: true as const } : {}),
+        ...(modifier.offPanel ? { offPanel: true as const } : {}),
         ...(buff.windowFact ? { windowFact: buff.windowFact } : {}),
         recipient: recipient === 'team'
           ? {

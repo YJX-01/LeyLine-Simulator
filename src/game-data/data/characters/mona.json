@@ -1066,7 +1066,8 @@
           "modifiers": [
             {
               "target": "attribute.critRate",
-              "value": 0.15
+              "value": 0.15,
+              "offPanel": true
             }
           ]
         },
@@ -1092,6 +1093,7 @@
                 "amount": 0.15,
                 "unit": "scalar"
               },
+              "offPanel": true,
               "recipientHexerei": true
             }
           ]

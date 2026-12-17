@@ -60,7 +60,7 @@ export const effectDefinitionSchema = z.object({
   lifetime: z.discriminatedUnion('kind', [z.object({ kind: z.literal('permanent') }).strict(),
     z.object({ kind: z.literal('interval'), durationMs: z.number().int().positive().max(3600000), phase: z.enum(['before', 'after']) }).strict()]),
   windowFact: idSchema.optional(),
-  predicate: calculationBindingSchema.optional(), value: calculationBindingSchema, nonConvertible: z.literal(true).optional(), extraAttack: z.literal(true).optional(),
+  predicate: calculationBindingSchema.optional(), value: calculationBindingSchema, nonConvertible: z.literal(true).optional(), extraAttack: z.literal(true).optional(), offPanel: z.literal(true).optional(),
   target: z.discriminatedUnion('kind', [
     z.object({ kind: z.literal('attribute'), attribute: definitionRefSchema }).strict(),
     z.object({ kind: z.literal('port'), formula: definitionRefSchema, port: idSchema }).strict(),
