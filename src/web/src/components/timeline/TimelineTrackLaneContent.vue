@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import type { Element } from '@leyline/schema';
 import {
+  clampTimeMs,
   formatTimelineTime,
   resolveClipVisualSpans,
+  type ActionSubRow,
   type ActorTimelineProjection,
   type EditableLayerId,
+  type ProjectedActionClip,
   type ProjectedBuffBar,
   type ProjectedDamageClip,
   type ProjectedStateItem,
@@ -14,6 +17,11 @@ import {
   type TimeUnit,
 } from '../../domain/timeline';
 import {
+  ACTION_CLIP_ROW_INSET_PX,
+  ACTION_SUB_COL_WIDTH_PX,
+  ACTION_SUB_ROW_HEIGHT_PX,
+  ACTION_VERTICAL_CLIP_INSET_PX,
+  ACTION_VERTICAL_CLIP_WIDTH_PX,
   actionTooltip,
   damageTooltip,
   formatShortDamage,
@@ -65,6 +73,20 @@ const emit = defineEmits<{
   'context-state': [event: MouseEvent, item: ProjectedStateItem];
 }>();
 
+interface ActionCooldownBand {
+  key: string;
+  clipId: string;
+  row: ActionSubRow;
+  startPx: number;
+  spanPx: number;
+  tuckPx: number;
+  showReadyTick: boolean;
+  conflict: boolean;
+  active: boolean;
+}
+
+const hoveredActionId = ref<string | null>(null);
+
 function rangePx(startMs: number, endMs: number): number {
   return Math.max(0, props.pxAt(endMs) - props.pxAt(startMs));
 }
@@ -75,7 +97,7 @@ const actionVisualSpans = computed(() =>
       const range = props.previewActionRange(clip.id, clip.timeMs, clip.windupMs);
       return {
         id: clip.id,
-        row: 0,
+        row: clip.row,
         startPx: props.pxAt(range.startMs),
         endPx: props.pxAt(range.startMs + Math.max(1, range.windupMs)),
       };
@@ -93,10 +115,159 @@ function actionWindupPx(actionId: string, baseStartMs: number, baseWindupMs: num
   const range = props.previewActionRange(actionId, baseStartMs, baseWindupMs);
   return rangePx(range.startMs, range.startMs + Math.max(1, range.windupMs));
 }
+
+const actionCooldownBands = computed<ActionCooldownBand[]>(() => {
+  if (props.subId !== 'action') return [];
+  const actions = props.lane?.actions ?? [];
+  if (!actions.length) return [];
+
+  const byRow = new Map<ActionSubRow, {
+    clip: ProjectedActionClip;
+    startMs: number;
+    startPx: number;
+    visualSpan: number;
+    visualEndPx: number;
+    readyPx?: number;
+  }[]>();
+
+  for (const clip of actions) {
+    const range = props.previewActionRange(clip.id, clip.timeMs, clip.windupMs);
+    const startPx = props.pxAt(range.startMs);
+    const visualSpan = actionWindupPx(clip.id, clip.timeMs, clip.windupMs);
+    const readyPx = clip.cooldownMs > 0
+      ? props.pxAt(clampTimeMs(range.startMs + clip.cooldownStartOffsetMs + clip.cooldownMs))
+      : undefined;
+    const bucket = byRow.get(clip.row) ?? [];
+    bucket.push({
+      clip,
+      startMs: range.startMs,
+      startPx,
+      visualSpan,
+      visualEndPx: startPx + visualSpan,
+      readyPx,
+    });
+    byRow.set(clip.row, bucket);
+  }
+
+  const bands: ActionCooldownBand[] = [];
+  for (const [row, items] of byRow.entries()) {
+    items.sort((a, b) => a.startMs - b.startMs || a.clip.order - b.clip.order);
+    for (let i = 0; i < items.length; i++) {
+      const cur = items[i];
+      if (cur.readyPx === undefined) continue;
+      const bandStartPx = cur.visualEndPx;
+      const readyPx = cur.readyPx;
+      if (readyPx <= bandStartPx) continue;
+
+      const tuckPx = Math.min(3, Math.max(0, Math.floor(cur.visualSpan) - 1));
+      const isActive = props.selectedSet.has(cur.clip.id) || hoveredActionId.value === cur.clip.id;
+      const next = items[i + 1];
+
+      if (!next || next.startPx >= readyPx) {
+        bands.push({
+          key: `${cur.clip.id}-cd`,
+          clipId: cur.clip.id,
+          row,
+          startPx: bandStartPx,
+          spanPx: readyPx - bandStartPx,
+          tuckPx,
+          showReadyTick: true,
+          conflict: false,
+          active: isActive,
+        });
+      } else if (next.clip.hasWarning) {
+        if (next.startPx > bandStartPx) {
+          bands.push({
+            key: `${cur.clip.id}-cd`,
+            clipId: cur.clip.id,
+            row,
+            startPx: bandStartPx,
+            spanPx: next.startPx - bandStartPx,
+            tuckPx,
+            showReadyTick: false,
+            conflict: false,
+            active: isActive,
+          });
+        }
+        const conflictStartPx = Math.max(bandStartPx, next.startPx);
+        if (readyPx > conflictStartPx) {
+          bands.push({
+            key: `${cur.clip.id}-cd-conflict`,
+            clipId: cur.clip.id,
+            row,
+            startPx: conflictStartPx,
+            spanPx: readyPx - conflictStartPx,
+            tuckPx: 0,
+            showReadyTick: true,
+            conflict: true,
+            active: isActive || props.selectedSet.has(next.clip.id) || hoveredActionId.value === next.clip.id,
+          });
+        }
+      } else if (next.startPx > bandStartPx) {
+        bands.push({
+          key: `${cur.clip.id}-cd`,
+          clipId: cur.clip.id,
+          row,
+          startPx: bandStartPx,
+          spanPx: next.startPx - bandStartPx,
+          tuckPx,
+          showReadyTick: false,
+          conflict: false,
+          active: isActive,
+        });
+      }
+    }
+  }
+  return bands;
+});
 </script>
 
 <template>
   <template v-if="subId === 'action'">
+    <div
+      class="action-subrow-guides"
+      :class="orientation === 'horizontal' ? 'is-h' : 'is-v'"
+      aria-hidden="true"
+    >
+      <span
+        class="action-subrow-guide"
+        :style="orientation === 'horizontal'
+          ? { top: `${ACTION_SUB_ROW_HEIGHT_PX}px` }
+          : { left: `${ACTION_SUB_COL_WIDTH_PX}px` }"
+      ></span>
+      <span
+        class="action-subrow-guide"
+        :style="orientation === 'horizontal'
+          ? { top: `${ACTION_SUB_ROW_HEIGHT_PX * 2}px` }
+          : { left: `${ACTION_SUB_COL_WIDTH_PX * 2}px` }"
+      ></span>
+    </div>
+
+    <span
+      v-for="band in actionCooldownBands"
+      :key="band.key"
+      :class="[
+        orientation === 'horizontal' ? 'clip-cd-band' : 'v-clip-cd-band',
+        { active: band.active, conflict: band.conflict, 'has-ready': band.showReadyTick },
+      ]"
+      :data-element="element"
+      :data-cd-clip-id="band.clipId"
+      :data-action-row="band.row"
+      :style="orientation === 'horizontal'
+        ? {
+            left: `${band.startPx - band.tuckPx}px`,
+            width: `${band.spanPx + band.tuckPx}px`,
+            top: `${band.row * ACTION_SUB_ROW_HEIGHT_PX + ACTION_CLIP_ROW_INSET_PX}px`,
+          }
+        : {
+            top: `${band.startPx - band.tuckPx}px`,
+            height: `${band.spanPx + band.tuckPx}px`,
+            left: `${band.row * ACTION_SUB_COL_WIDTH_PX + ACTION_VERTICAL_CLIP_INSET_PX}px`,
+            width: `${ACTION_VERTICAL_CLIP_WIDTH_PX}px`,
+          }"
+      aria-hidden="true"
+    ></span>
+
     <TimelineTrackBlock
       v-for="clip in lane?.actions ?? []"
       :key="clip.id"
@@ -106,16 +277,21 @@ function actionWindupPx(actionId: string, baseStartMs: number, baseWindupMs: num
       :element="element"
       :label="clip.shortLabel"
       :variant-badge="clip.variantBadge"
+      :action-row="clip.row"
       :pos-px="pxAt(previewActionRange(clip.id, clip.timeMs, clip.windupMs).startMs)"
+      :top-px="orientation === 'horizontal' ? clip.row * ACTION_SUB_ROW_HEIGHT_PX + ACTION_CLIP_ROW_INSET_PX : undefined"
+      :left-px="orientation === 'vertical' ? clip.row * ACTION_SUB_COL_WIDTH_PX + ACTION_VERTICAL_CLIP_INSET_PX : undefined"
+      :width-px="orientation === 'vertical' ? ACTION_VERTICAL_CLIP_WIDTH_PX : undefined"
       :windup-px="actionWindupPx(clip.id, clip.timeMs, clip.windupMs)"
       :active-px="clip.activeMs > 0 ? spanPx(clip.activeMs) : 0"
-      :cooldown-px="clip.cooldownMs > clip.activeMs ? spanPx(clip.cooldownMs - clip.activeMs) : 0"
       :selected="selectedSet.has(clip.id)"
       :estimated="clip.estimated"
       :has-warning="clip.hasWarning"
       :tooltip="actionTooltip(actorName, clip, fps, timeUnit)"
       :locked="lockedLayers.action"
       :accessible-label="`选择动作 ${clip.label}`"
+      @mouseenter="hoveredActionId = clip.id"
+      @mouseleave="hoveredActionId = hoveredActionId === clip.id ? null : hoveredActionId"
       @select="emit('select-record', clip.id, actorId, $event.ctrlKey || $event.metaKey, $event.shiftKey)"
       @dragstart="emit('record-dragstart', $event, clip.id, actorId, clip.timeMs, 'action')"
       @resizestart="(ev, edge) => emit('action-resizestart', ev, clip.id, actorId, clip.timeMs, clip.windupMs, edge)"
@@ -225,3 +401,123 @@ function actionWindupPx(actionId: string, baseStartMs: number, baseWindupMs: num
     />
   </template>
 </template>
+
+<style scoped>
+.action-subrow-guides {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.action-subrow-guides.is-h .action-subrow-guide {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: color-mix(in srgb, var(--line) 48%, transparent);
+}
+
+.action-subrow-guides.is-v .action-subrow-guide {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: color-mix(in srgb, var(--line) 48%, transparent);
+}
+
+.clip-cd-band {
+  --cd-edge: color-mix(in srgb, var(--el-deep) 50%, transparent);
+  --cd-ready-edge: var(--el-deep);
+  box-sizing: border-box;
+  position: absolute;
+  height: 26px;
+  border-top: 1px solid var(--cd-edge);
+  border-bottom: 1px solid var(--cd-edge);
+  border-left: 0;
+  border-right: 0;
+  border-radius: 0;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--el-primary) 20%, transparent) 0%,
+    color-mix(in srgb, var(--el-primary) 10%, transparent) 60%,
+    color-mix(in srgb, var(--el-primary) 4.5%, transparent) 100%
+  );
+  pointer-events: none;
+  z-index: 2;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.clip-cd-band.has-ready {
+  border-right: 3px solid var(--cd-ready-edge);
+  border-radius: 0 4px 4px 0;
+}
+
+.clip-cd-band.active {
+  --cd-edge: color-mix(in srgb, var(--el-deep) 78%, transparent);
+  --cd-ready-edge: var(--el-deep);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--el-primary) 28%, transparent) 0%,
+    color-mix(in srgb, var(--el-primary) 15%, transparent) 60%,
+    color-mix(in srgb, var(--el-primary) 7%, transparent) 100%
+  );
+}
+
+.clip-cd-band.conflict {
+  --cd-edge: color-mix(in srgb, var(--element-pyro-deep) 70%, transparent);
+  --cd-ready-edge: var(--element-pyro-deep);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--element-pyro-primary) 24%, transparent) 0%,
+    color-mix(in srgb, var(--element-pyro-primary) 10%, transparent) 100%
+  );
+}
+
+.v-clip-cd-band {
+  --cd-edge: color-mix(in srgb, var(--el-deep) 50%, transparent);
+  --cd-ready-edge: var(--el-deep);
+  box-sizing: border-box;
+  position: absolute;
+  border-left: 1px solid var(--cd-edge);
+  border-right: 1px solid var(--cd-edge);
+  border-top: 0;
+  border-bottom: 0;
+  border-radius: 0;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--el-primary) 20%, transparent) 0%,
+    color-mix(in srgb, var(--el-primary) 10%, transparent) 60%,
+    color-mix(in srgb, var(--el-primary) 4.5%, transparent) 100%
+  );
+  pointer-events: none;
+  z-index: 2;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.v-clip-cd-band.has-ready {
+  border-bottom: 3px solid var(--cd-ready-edge);
+  border-radius: 0 0 4px 4px;
+}
+
+.v-clip-cd-band.active {
+  --cd-edge: color-mix(in srgb, var(--el-deep) 78%, transparent);
+  --cd-ready-edge: var(--el-deep);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--el-primary) 28%, transparent) 0%,
+    color-mix(in srgb, var(--el-primary) 15%, transparent) 60%,
+    color-mix(in srgb, var(--el-primary) 7%, transparent) 100%
+  );
+}
+
+.v-clip-cd-band.conflict {
+  --cd-edge: color-mix(in srgb, var(--element-pyro-deep) 70%, transparent);
+  --cd-ready-edge: var(--element-pyro-deep);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--element-pyro-primary) 24%, transparent) 0%,
+    color-mix(in srgb, var(--element-pyro-primary) 10%, transparent) 100%
+  );
+}
+</style>

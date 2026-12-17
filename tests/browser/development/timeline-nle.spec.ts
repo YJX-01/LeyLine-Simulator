@@ -758,12 +758,12 @@ test('P3-B3 F3 team/target buff projection, conditional buff picker, and inspect
   await editor.getByRole('button', { name: '附着层', exact: true }).click();
   await editor.getByRole('button', { name: '怪物层', exact: true }).click();
 
-  // Verify uniform taller horizontal Level-2 sub-track heights (46px), matching lane backgrounds, no dmg-stem, and uniform 1px left borders
+  // Verify 3-row action lane (102px) and standard 46px damage/buff lanes, matching lane backgrounds, no dmg-stem, and uniform 1px left borders
   const subHeights = await editor.locator('.h-actor-block').nth(1).locator('.h-actor-lanes .h-lane').evaluateAll(rows =>
     rows.map(row => Math.round(row.getBoundingClientRect().height)),
   );
   expect(subHeights.length).toBeGreaterThanOrEqual(3);
-  expect(subHeights[0]).toBe(46);
+  expect(subHeights[0]).toBe(102);
   expect(subHeights[1]).toBe(46);
   expect(subHeights[2]).toBe(46);
   const hLaneBgs = await editor.evaluate(root => ({
@@ -783,13 +783,15 @@ test('P3-B3 F3 team/target buff projection, conditional buff picker, and inspect
   expect(leftBorders.action).toBe('1px');
   expect(leftBorders.buff).toBe('1px');
 
-  // Verify action clip displays 2-char short label (爆发) and matches buff bar height (30px)
+  // Verify action clip displays 2-char short label (爆发) on row 2 (Q row) with 26px height and fading cooldown band
   const firstAction = editor.locator('.clip-action').first();
   await expect(firstAction.locator('.clip-title')).toHaveText('爆发');
+  await expect(firstAction).toHaveAttribute('data-action-row', '2');
   const actionBoxH = Math.round((await firstAction.boundingBox())!.height);
   const buffBoxH = Math.round((await teamBars.first().boundingBox())!.height);
-  expect(actionBoxH).toBe(30);
-  expect(buffBoxH).toBe(actionBoxH);
+  expect(actionBoxH).toBe(26);
+  expect(buffBoxH).toBe(30);
+  await expect(editor.locator('.clip-cd-band.has-ready[data-action-row="2"]').first()).toBeVisible();
 
   // Verify focused highlight moves strictly to the focused actor + track (sharp square edges), and collapsing keeps the focused track
   await expect(editor.locator('.h-lane.focused')).toHaveCount(1);
@@ -824,7 +826,7 @@ test('P3-B3 F3 team/target buff projection, conditional buff picker, and inspect
   const kaeyaColWidths = await editor.locator('.v-actor-group').nth(1).locator('.v-sub-head').evaluateAll(cols =>
     cols.map(col => Math.round(col.getBoundingClientRect().width)),
   );
-  expect(kaeyaColWidths).toEqual([96, 96, 96]);
+  expect(kaeyaColWidths).toEqual([126, 96, 96]);
   const vLaneBgs = await editor.evaluate(root => ({
     action: getComputedStyle(root.querySelectorAll('.v-actor-group')[1]!.querySelector('.vlane-action')!).backgroundColor,
     buffs: getComputedStyle(root.querySelectorAll('.v-actor-group')[1]!.querySelector('.vlane-buffs')!).backgroundColor,

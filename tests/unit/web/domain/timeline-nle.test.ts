@@ -6,6 +6,7 @@ import { formatGhostTime } from '../../../../src/web/src/composables/timeline-ca
 import { formatRecordLabel, recordLabel } from '../../../../src/web/src/domain/shared/workbench-labels';
 import { useAxisEditorStore } from '../../../../src/web/src/stores/axis-editor';
 import {
+  actionSubRowOf,
   addQuickAction,
   buildRulerTicks,
   clampFps,
@@ -42,6 +43,7 @@ import {
   pasteTimelineRecords,
   projectTimelineView,
   recordLayerOf,
+  resolveTalentCooldownParameterId,
   runBatchCloneSelection,
   runBatchDeleteSelection,
   runBatchShiftSelection,
@@ -756,5 +758,204 @@ describe('timeline-projection', () => {
     );
     expect(spans.get('a1')).toBe(8);
     expect(spans.get('a2')).toBe(28);
+  });
+
+  it('classifies actions into 3 sub-rows (other / E / Q), computes cooldownReadyMs with cooldownStartOffsetMs, and exposes cooldown-ready snap targets', () => {
+    expect(actionSubRowOf('normal')).toBe(0);
+    expect(actionSubRowOf('charged')).toBe(0);
+    expect(actionSubRowOf('plunge')).toBe(0);
+    expect(actionSubRowOf('swap')).toBe(0);
+    expect(actionSubRowOf('dash')).toBe(0);
+    expect(actionSubRowOf('jump')).toBe(0);
+    expect(actionSubRowOf('other')).toBe(0);
+    expect(actionSubRowOf('skill')).toBe(1);
+    expect(actionSubRowOf('burst')).toBe(2);
+
+    const project = makeTwoActorProject();
+    project.candidate.actors[0].build = {
+      character: {
+        id: 'test-char',
+        namespace: 'official',
+        identity: { id: 'test-char', name: '测试角色', element: 'cryo', weaponType: 'sword', rarity: 5 },
+        passives: [],
+        constellations: [],
+        metadata: { buffs: [], talents: [], passives: [], constellations: [] },
+        calculation: { ruleIds: [], buffs: [], bundle: { attributes: [], effects: [], modifiers: [] } },
+        talents: [
+          {
+            id: 't-normal',
+            name: '普攻',
+            category: 'normal',
+            parameters: [],
+            hits: [],
+            calculation: { ruleIds: [], buffs: [] },
+          },
+          {
+            id: 't-skill',
+            name: '元素战技',
+            category: 'skill',
+            cooldownParameter: 'cd',
+            parameters: [{ id: 'cd', label: '冷却时间', values: [6] }],
+            hits: [],
+            calculation: { ruleIds: [], buffs: [] },
+          },
+          {
+            id: 't-burst',
+            name: '元素爆发',
+            category: 'burst',
+            cooldownParameter: 'cd',
+            parameters: [{ id: 'cd', label: '冷却时间', values: [15] }],
+            hits: [],
+            calculation: { ruleIds: [], buffs: [] },
+          },
+        ],
+      },
+      level: 90,
+      ascension: 6,
+      constellation: 0,
+      sets: [],
+      artifacts: [],
+      talents: { normal: 1, skill: 1, burst: 1 },
+    } as unknown as Project['candidate']['actors'][number]['build'];
+    project.actionStates = [
+      {
+        actorId: 'a1',
+        actions: {
+          kind: 'character-actions',
+          identity: { id: 'test-char-actions', name: '测试角色动作' },
+          character: { id: 'test-char', name: '测试角色' },
+          sources: [],
+          actions: [
+            {
+              id: 'test.skill',
+              skillId: 't-skill',
+              kind: 'skill',
+              variant: 'tap',
+              activation: {},
+              durationMs: 600,
+              cancelAfterMs: 400,
+              behavior: { cooldownStartOffsetMs: 280 },
+              hits: [],
+              sources: [],
+            },
+            {
+              id: 'test.burst',
+              skillId: 't-burst',
+              kind: 'burst',
+              variant: 'burst',
+              activation: {},
+              durationMs: 1200,
+              cancelAfterMs: 1000,
+              behavior: { cooldownStartOffsetMs: 0 },
+              hits: [],
+              sources: [],
+            },
+          ],
+          calculation: {
+            bundle: { id: 'b', entries: [], stateMachines: [] },
+            stateMachine: { id: 'sm', name: 'sm' },
+          },
+          gaps: [],
+        },
+      },
+    ] as unknown as Project['actionStates'];
+
+    project.timeline.push(
+      { id: 'act-normal', actor: 'a1', kind: 'action', actionKind: 'normal', actionVariant: 'a1', skillId: 't-normal', timeMs: 0, order: 0 },
+      { id: 'act-skill', actor: 'a1', kind: 'action', actionId: 'test.skill', actionKind: 'skill', actionVariant: 'tap', skillId: 't-skill', timeMs: 1000, order: 1 },
+      { id: 'act-burst', actor: 'a1', kind: 'action', actionId: 'test.burst', actionKind: 'burst', actionVariant: 'burst', skillId: 't-burst', timeMs: 2000, order: 2 },
+    );
+
+    const view = projectTimelineView(project, emptyResult());
+    const actions = view.byActor.get('a1')!.actions;
+    const normalClip = actions.find(item => item.id === 'act-normal')!;
+    const skillClip = actions.find(item => item.id === 'act-skill')!;
+    const burstClip = actions.find(item => item.id === 'act-burst')!;
+
+    expect(normalClip).toMatchObject({ row: 0, cooldownMs: 0, cooldownStartOffsetMs: 0 });
+    expect(normalClip.cooldownReadyMs).toBeUndefined();
+
+    expect(skillClip).toMatchObject({
+      row: 1,
+      cooldownMs: 6000,
+      cooldownStartOffsetMs: 280,
+      cooldownReadyMs: 7280,
+    });
+    expect(burstClip).toMatchObject({
+      row: 2,
+      cooldownMs: 15000,
+      cooldownStartOffsetMs: 0,
+      cooldownReadyMs: 17000,
+    });
+
+    const visibleLayers = { action: true, damage: false, buffs: false, energy: false, auras: false, monster: false, state: false };
+    const targets = collectTimelineSnapTargets({
+      projection: view,
+      visibleLayers,
+      includeOrigin: false,
+    });
+    expect(targets).toContainEqual({
+      timeMs: 7280,
+      kind: 'cooldown-ready',
+      sourceId: 'act-skill',
+      actorId: 'a1',
+      label: 'E冷却就绪',
+    });
+    expect(targets).toContainEqual({
+      timeMs: 17000,
+      kind: 'cooldown-ready',
+      sourceId: 'act-burst',
+      actorId: 'a1',
+      label: 'Q冷却就绪',
+    });
+
+    // Self-exclusion prevents dragging an E clip from snapping to its own cooldown ready mark
+    const excludedTargets = collectTimelineSnapTargets({
+      projection: view,
+      visibleLayers,
+      includeOrigin: false,
+      excludeIds: new Set(['act-skill']),
+    });
+    expect(excludedTargets.some(item => item.sourceId === 'act-skill' && item.kind === 'cooldown-ready')).toBe(false);
+    expect(excludedTargets.some(item => item.sourceId === 'act-burst' && item.kind === 'cooldown-ready')).toBe(true);
+  });
+
+  it('resolves talent cooldown parameters from details when cooldownParameter is absent or variant-specific (Odette / tap-hold / multi-charge / special skill)', () => {
+    // Odette skill: 技能冷却时间 (param12) & 破晓终奏冷却时间 (param13)
+    const odetteSkill = {
+      details: [
+        { label: '破晓终奏冷却时间', template: '{param13:F1}秒' },
+        { label: '技能冷却时间', template: '{param12:F1}秒' },
+      ],
+    };
+    expect(resolveTalentCooldownParameterId(odetteSkill, 'tap', 'odette.skill')).toBe('param12');
+    expect(resolveTalentCooldownParameterId(odetteSkill, 'special-skill', 'odette.skill.special')).toBe('param13');
+
+    // Kazuha / Zhongli / Nahida tap vs hold
+    const tapHoldSkill = {
+      details: [
+        { label: '点按冷却时间', template: '{param2:F1}秒' },
+        { label: '长按冷却时间', template: '{param4:F1}秒' },
+      ],
+    };
+    expect(resolveTalentCooldownParameterId(tapHoldSkill, 'tap', 'kazuha.skill')).toBe('param2');
+    expect(resolveTalentCooldownParameterId(tapHoldSkill, 'hold', 'kazuha.skill.hold')).toBe('param4');
+
+    // Bennett multi-value slash template
+    const bennettSkill = {
+      details: [{ label: '冷却时间', template: '{param7:F1}/{param8:F1}/{param9:F1}秒' }],
+    };
+    expect(resolveTalentCooldownParameterId(bennettSkill, 'tap', 'bennett.skill')).toBe('param7');
+    expect(resolveTalentCooldownParameterId(bennettSkill, 'hold-1', 'bennett.skill.hold-1')).toBe('param8');
+    expect(resolveTalentCooldownParameterId(bennettSkill, 'hold', 'bennett.skill.hold')).toBe('param9');
+
+    // Emilie ignores Arkhe ICD (冷却间隔) and picks 技能冷却时间
+    const emilieSkill = {
+      details: [
+        { label: '灵息之刺冷却间隔', template: '{param6:F1}秒' },
+        { label: '技能冷却时间', template: '{param7:F1}秒' },
+      ],
+    };
+    expect(resolveTalentCooldownParameterId(emilieSkill, 'tap', 'emilie.skill')).toBe('param7');
   });
 });

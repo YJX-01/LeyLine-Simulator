@@ -1,4 +1,4 @@
-import { computeTransitionDelayMs, inferActionKind, resolveActionTiming, resolveCharacterActionDef, summarizeTimelineSchedule } from '@leyline/engine';
+import { computeTransitionDelayMs, inferActionKind, mergeActionVariantSpec, resolveActionTiming, resolveCharacterActionDef, summarizeTimelineSchedule } from '@leyline/engine';
 import {
   createFieldPresenceReader,
   createTalentRankReader,
@@ -37,6 +37,7 @@ export interface ActionTimingEstimate {
   windupMs: number;
   activeMs: number;
   cooldownMs: number;
+  cooldownStartOffsetMs: number;
   estimated: boolean;
   timingSource: TimingSource;
   gapReason?: string;
@@ -101,6 +102,97 @@ export function inferOnFieldActorAt(
   return resolver.resolveAt(timeMs).actorId;
 }
 
+const DETAIL_PARAM_RE = /\{(param\d+)(?::[^}]*)?\}/g;
+const GENERIC_COOLDOWN_LABELS = new Set([
+  '冷却时间',
+  '技能冷却',
+  '技能冷却时间',
+  '点按冷却时间',
+  '长按冷却时间',
+  '基础冷却时间',
+  '最大蓄力冷却时间',
+  '持续时间耗尽冷却时间',
+]);
+
+function extractDetailParamIds(template: string): string[] {
+  const ids: string[] = [];
+  for (const match of template.matchAll(DETAIL_PARAM_RE)) {
+    if (match[1]) ids.push(match[1]);
+  }
+  return ids;
+}
+
+function isPrimaryCooldownDetailLabel(label: string): boolean {
+  if (!label.includes('冷却')) return false;
+  if (/间隔|协同|流涌之刃|灵息之刺/.test(label)) return false;
+  return true;
+}
+
+export function resolveTalentCooldownParameterId(
+  talent: {
+    cooldownParameter?: string;
+    details?: readonly { label: string; template: string }[];
+  },
+  variant?: string,
+  actionId?: string,
+): string | undefined {
+  const details = (talent.details ?? []).filter(entry => isPrimaryCooldownDetailLabel(entry.label));
+  const v = (variant ?? '').toLowerCase();
+  const id = (actionId ?? '').toLowerCase();
+
+  const isSpecial = v === 'special-skill'
+    || v === 'special-burst'
+    || v === 'mortuary-rite'
+    || /(?:^|[._-])(special|mortuary-rite)(?:[._-]|$)/.test(id);
+  const isHold1 = /(?:^|[-_.])hold-1(?:[-_.]|$)/.test(v) || /(?:^|[-_.])hold-1(?:[-_.]|$)/.test(id);
+  const isHold = !isSpecial && (/(?:^|[-_.])hold(?:[-_.]|$)/.test(v) || /(?:^|[-_.])hold(?:[-_.]|$)/.test(id));
+
+  if (isSpecial) {
+    const specialDetail = details.find(entry => !GENERIC_COOLDOWN_LABELS.has(entry.label.trim()));
+    if (specialDetail) {
+      const paramId = extractDetailParamIds(specialDetail.template)[0];
+      if (paramId) return paramId;
+    }
+  }
+
+  if (isHold) {
+    const holdDetail = details.find(entry => /长按|最大蓄力|最大画幅/.test(entry.label));
+    if (holdDetail) {
+      const paramId = extractDetailParamIds(holdDetail.template)[0];
+      if (paramId) return paramId;
+    }
+    const multiDetail = details.find(entry => extractDetailParamIds(entry.template).length > 1);
+    if (multiDetail) {
+      const params = extractDetailParamIds(multiDetail.template);
+      if (isHold1 && params.length >= 3) return params[1];
+      return params[params.length - 1];
+    }
+  }
+
+  if (talent.cooldownParameter) return talent.cooldownParameter;
+
+  const tapDetail = details.find(entry => /点按冷却|基础冷却/.test(entry.label));
+  if (tapDetail) {
+    const paramId = extractDetailParamIds(tapDetail.template)[0];
+    if (paramId) return paramId;
+  }
+
+  const genericDetail = details.find(entry => {
+    const trimmed = entry.label.trim();
+    return trimmed === '技能冷却时间' || trimmed === '技能冷却' || trimmed === '冷却时间';
+  });
+  if (genericDetail) {
+    const paramId = extractDetailParamIds(genericDetail.template)[0];
+    if (paramId) return paramId;
+  }
+
+  for (const entry of details) {
+    const paramId = extractDetailParamIds(entry.template)[0];
+    if (paramId) return paramId;
+  }
+  return undefined;
+}
+
 export function estimateActionTiming(
   project: Project,
   record: Project['timeline'][number],
@@ -117,6 +209,7 @@ export function estimateActionTiming(
       windupMs: override ?? Math.max(0, swapMs),
       activeMs: 0,
       cooldownMs: 0,
+      cooldownStartOffsetMs: 0,
       estimated: false,
       timingSource: override !== undefined ? 'override' : 'measured',
     };
@@ -129,12 +222,6 @@ export function estimateActionTiming(
 
   let activeMs = 0;
   let cooldownMs = 0;
-  if (build && talent) {
-    const rankReader = createTalentRankReader(project.candidate.actors);
-    const rank = rankReader(build, talent.category);
-    const cdSec = talentParameterAt(talent, talent.cooldownParameter, rank);
-    if (typeof cdSec === 'number' && Number.isFinite(cdSec) && cdSec > 0) cooldownMs = Math.round(cdSec * 1000);
-  }
 
   const actionState = project.actionStates?.find(state => state.actorId === record.actor);
   const preliminaryKind = inferActionKind({
@@ -160,6 +247,28 @@ export function estimateActionTiming(
     actionDefKind: matchedAction?.kind,
   });
 
+  const resolvedTalent = talent
+    ?? (matchedAction?.skillId ? build?.character.talents.find(entry => entry.id === matchedAction.skillId) : undefined)
+    ?? (kind === 'skill' || kind === 'burst' ? build?.character.talents.find(entry => entry.category === kind) : undefined);
+
+  if ((kind === 'skill' || kind === 'burst') && build && resolvedTalent) {
+    const rankReader = createTalentRankReader(project.candidate.actors);
+    const rank = rankReader(build, resolvedTalent.category);
+    const cooldownParamId = resolveTalentCooldownParameterId(
+      resolvedTalent,
+      effectiveVariant,
+      matchedAction?.id ?? record.actionId,
+    );
+    const cdSec = talentParameterAt(resolvedTalent, cooldownParamId, rank);
+    if (typeof cdSec === 'number' && Number.isFinite(cdSec) && cdSec > 0) cooldownMs = Math.round(cdSec * 1000);
+  }
+
+  const mergedSpec = mergeActionVariantSpec(matchedAction, effectiveVariant);
+  const rawCooldownOffset = mergedSpec.behavior?.cooldownStartOffsetMs;
+  const cooldownStartOffsetMs = typeof rawCooldownOffset === 'number' && Number.isFinite(rawCooldownOffset) && rawCooldownOffset >= 0
+    ? Math.round(rawCooldownOffset)
+    : 0;
+
   const resolved = resolveActionTiming({
     weaponType,
     kind,
@@ -175,6 +284,7 @@ export function estimateActionTiming(
     windupMs: resolved.cancelMs,
     activeMs,
     cooldownMs,
+    cooldownStartOffsetMs,
     estimated: resolved.timingSource === 'estimated',
     timingSource: resolved.timingSource,
     gapReason: resolved.gapReason,

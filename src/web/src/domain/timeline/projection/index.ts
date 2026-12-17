@@ -20,7 +20,9 @@ export {
   type StateQuickPreset,
 } from './states';
 export {
+  actionSubRowOf,
   projectTimelineView,
+  type ActionSubRow,
   type ActorTimelineProjection,
   type ProjectedActionClip,
   type ProjectedAuraItem,

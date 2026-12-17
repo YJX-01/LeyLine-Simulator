@@ -185,11 +185,11 @@ const emit = defineEmits<{
 }
 
 .h-top-l2.focused {
-  background: color-mix(in srgb, var(--element-hydro-light) 44%, var(--surface));
+  background: color-mix(in srgb, var(--ink) 7%, var(--surface));
   box-shadow:
-    inset 0 2px 0 var(--element-hydro-primary),
-    inset 0 -2px 0 var(--element-hydro-primary);
-  color: var(--element-hydro-deep);
+    inset 0 2px 0 color-mix(in srgb, var(--ink) 38%, transparent),
+    inset 0 -2px 0 color-mix(in srgb, var(--ink) 38%, transparent);
+  color: var(--ink);
   font-weight: 700;
 }
 
@@ -210,10 +210,10 @@ const emit = defineEmits<{
 }
 
 .h-top-lane.focused {
-  background-color: color-mix(in srgb, var(--element-hydro-light) 36%, var(--surface-raised));
+  background-color: color-mix(in srgb, var(--ink) 3.5%, var(--surface-raised));
   box-shadow:
-    inset 0 2px 0 var(--element-hydro-primary),
-    inset 0 -2px 0 var(--element-hydro-primary);
+    inset 0 2px 0 color-mix(in srgb, var(--ink) 28%, transparent),
+    inset 0 -2px 0 color-mix(in srgb, var(--ink) 28%, transparent);
 }
 
 .v-top-col {
@@ -269,11 +269,11 @@ const emit = defineEmits<{
 }
 
 .v-top-l2.focused {
-  background: color-mix(in srgb, var(--element-hydro-light) 44%, var(--surface));
+  background: color-mix(in srgb, var(--ink) 7%, var(--surface));
   box-shadow:
-    inset 2px 0 0 var(--element-hydro-primary),
-    inset -2px 0 0 var(--element-hydro-primary);
-  color: var(--element-hydro-deep);
+    inset 2px 0 0 color-mix(in srgb, var(--ink) 38%, transparent),
+    inset -2px 0 0 color-mix(in srgb, var(--ink) 38%, transparent);
+  color: var(--ink);
   font-weight: 700;
 }
 
@@ -284,9 +284,9 @@ const emit = defineEmits<{
 }
 
 .v-top-body.focused {
-  background-color: color-mix(in srgb, var(--element-hydro-light) 36%, var(--surface-raised));
+  background-color: color-mix(in srgb, var(--ink) 3.5%, var(--surface-raised));
   box-shadow:
-    inset 2px 0 0 var(--element-hydro-primary),
-    inset -2px 0 0 var(--element-hydro-primary);
+    inset 2px 0 0 color-mix(in srgb, var(--ink) 28%, transparent),
+    inset -2px 0 0 color-mix(in srgb, var(--ink) 28%, transparent);
 }
 </style>

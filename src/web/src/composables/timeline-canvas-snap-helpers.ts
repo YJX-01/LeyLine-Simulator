@@ -23,6 +23,7 @@ const FALLBACK_SNAP_LABEL: Partial<Record<SnapKind, string>> = {
   playhead: '播放头',
   marker: '标记',
   'action-edge': '动作边',
+  'cooldown-ready': '冷却就绪',
   damage: '伤害点',
   'buff-edge': '增益边',
   energy: '充能点',

@@ -526,12 +526,12 @@ function handleSubLanePointerDown(event: PointerEvent, actorId: string) {
 }
 
 .h-sub-head.focused {
-  background: color-mix(in srgb, var(--element-hydro-light) 44%, var(--surface));
+  background: color-mix(in srgb, var(--ink) 7%, var(--surface));
   box-shadow:
-    inset 0 2px 0 var(--element-hydro-primary),
-    inset 0 -2px 0 var(--element-hydro-primary);
+    inset 0 2px 0 color-mix(in srgb, var(--ink) 38%, transparent),
+    inset 0 -2px 0 color-mix(in srgb, var(--ink) 38%, transparent);
   border-radius: 0;
-  color: var(--element-hydro-deep);
+  color: var(--ink);
   font-weight: 700;
 }
 
@@ -576,10 +576,10 @@ function handleSubLanePointerDown(event: PointerEvent, actorId: string) {
 }
 
 .h-lane.focused {
-  background-color: color-mix(in srgb, var(--element-hydro-light) 36%, var(--surface-raised));
+  background-color: color-mix(in srgb, var(--ink) 3.5%, var(--surface-raised));
   box-shadow:
-    inset 0 2px 0 var(--element-hydro-primary),
-    inset 0 -2px 0 var(--element-hydro-primary);
+    inset 0 2px 0 color-mix(in srgb, var(--ink) 28%, transparent),
+    inset 0 -2px 0 color-mix(in srgb, var(--ink) 28%, transparent);
   border-radius: 0;
 }
 

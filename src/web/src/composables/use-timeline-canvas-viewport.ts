@@ -27,7 +27,15 @@ export const HORIZONTAL_HEAD_WIDTH_PX = 108;
 export const VERTICAL_STICKY_HEADER_HEIGHT_PX = 56;
 export const VERTICAL_MONSTER_BAR_HEIGHT_PX = 36;
 export const HORIZONTAL_SUB_TRACK_HEIGHT_PX = 46;
+export const ACTION_SUB_ROW_HEIGHT_PX = 34;
+export const ACTION_LANE_HEIGHT_PX = ACTION_SUB_ROW_HEIGHT_PX * 3;
+export const ACTION_CLIP_HEIGHT_PX = 26;
+export const ACTION_CLIP_ROW_INSET_PX = 4;
 export const VERTICAL_BASE_LANE_WIDTH_PX = 96;
+export const ACTION_SUB_COL_WIDTH_PX = 42;
+export const ACTION_VERTICAL_LANE_WIDTH_PX = ACTION_SUB_COL_WIDTH_PX * 3;
+export const ACTION_VERTICAL_CLIP_WIDTH_PX = 36;
+export const ACTION_VERTICAL_CLIP_INSET_PX = 3;
 
 export interface SubTrackSpec {
   id: TimelineLayerId;
@@ -63,10 +71,13 @@ export function actionTooltip(actorName: string, clip: ProjectedActionClip, fps:
     : clip.timingSource === 'override'
       ? '手动时长'
       : '通用帧表时长';
+  const cooldownText = clip.cooldownMs
+    ? ` 冷却 ${formatTimelineTime(clip.cooldownMs, unit, fps)}${clip.cooldownReadyMs !== undefined ? `（就绪 ${formatTimelineTime(clip.cooldownReadyMs, unit, fps)}）` : ''}`
+    : '';
   const lines = [
     `${actorName} ${clip.label}${clip.variantBadge ? ` ${clip.variantBadge}` : ''}`,
     formatTimelineTime(clip.timeMs, unit, fps),
-    `前摇 ${formatTimelineTime(clip.windupMs, unit, fps)}（${sourceLabel}）${clip.activeMs ? ` 持续 ${formatTimelineTime(clip.activeMs, unit, fps)}` : ''}${clip.cooldownMs ? ` 冷却 ${formatTimelineTime(clip.cooldownMs, unit, fps)}` : ''}`,
+    `前摇 ${formatTimelineTime(clip.windupMs, unit, fps)}（${sourceLabel}）${clip.activeMs ? ` 持续 ${formatTimelineTime(clip.activeMs, unit, fps)}` : ''}${cooldownText}`,
   ];
   if (clip.warningText) lines.push(`告警 ${clip.warningText}`);
   lines.push('拖拽移动或拖动边缘调时长 (Alt 精确 1ms) 右键菜单');
@@ -341,6 +352,9 @@ export function useTimelineCanvasViewport(
   }
 
   function laneDynamicStyle(actorId: string, subId: TimelineLayerId): Record<string, string> | undefined {
+    if (subId === 'action') {
+      return { height: `${ACTION_LANE_HEIGHT_PX}px` };
+    }
     if (subId === 'buffs') {
       const lane = source.projection.byActor.get(actorId);
       return { height: `${buffLaneHeight(lane?.buffRowCount ?? 1, Boolean(lane?.buffs.length))}px` };
@@ -365,6 +379,9 @@ export function useTimelineCanvasViewport(
   });
 
   function verticalLaneWidth(actorId: string, subId: TimelineLayerId): number {
+    if (subId === 'action') {
+      return ACTION_VERTICAL_LANE_WIDTH_PX;
+    }
     if (subId === 'damage') {
       const layout = damageLayoutByActor.value.get(actorId);
       const rows = Math.max(1, layout?.rowCount ?? 1);

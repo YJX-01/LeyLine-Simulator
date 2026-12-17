@@ -11,12 +11,13 @@ defineProps<{
   hero?: boolean;
   snapshot?: boolean;
   variantBadge?: string;
+  actionRow?: number;
   posPx: number;
   leftPx?: number;
   rightPx?: number;
+  widthPx?: number;
   windupPx?: number;
   activePx?: number;
-  cooldownPx?: number;
   spanPx?: number;
   selected: boolean;
   estimated?: boolean;
@@ -83,6 +84,7 @@ const emit = defineEmits<{
     class="desk-record v-clip"
     :data-record-id="id"
     :data-element="element"
+    :data-action-row="actionRow"
     :class="{
       selected,
       alert: hasWarning,
@@ -92,7 +94,12 @@ const emit = defineEmits<{
       slim: (spanPx ?? windupPx ?? 24) < 26,
       micro: (spanPx ?? windupPx ?? 24) < 18,
     }"
-    :style="{ top: `${posPx}px`, height: `${Math.max(1, spanPx ?? windupPx ?? 24)}px` }"
+    :style="{
+      top: `${posPx}px`,
+      height: `${Math.max(1, spanPx ?? windupPx ?? 24)}px`,
+      ...(leftPx !== undefined ? { left: `${leftPx}px`, right: 'auto' } : {}),
+      ...(widthPx !== undefined ? { width: `${widthPx}px` } : {}),
+    }"
     :aria-label="accessibleLabel"
     :title="tooltip"
     @click.stop="emit('select', $event)"
@@ -118,12 +125,6 @@ const emit = defineEmits<{
       v-if="activePx && activePx > 0"
       class="v-clip-active"
       :style="{ top: '100%', height: `${activePx}px` }"
-      aria-hidden="true"
-    ></span>
-    <span
-      v-if="cooldownPx && cooldownPx > 0"
-      class="v-clip-cd"
-      :style="{ top: activePx && activePx > 0 ? `calc(100% + ${activePx}px)` : '100%', height: `${cooldownPx}px` }"
       aria-hidden="true"
     ></span>
   </button>
@@ -290,17 +291,18 @@ const emit = defineEmits<{
   position: absolute;
   left: 4px;
   right: 4px;
-  padding: 6px 5px;
+  padding: 3px 2px;
   border-radius: 4px;
   border: 1px solid var(--el-primary);
   background: var(--el-light);
   color: var(--el-deep);
   font-weight: 700;
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 3px;
-  text-align: left;
+  justify-content: center;
+  gap: 2px;
+  text-align: center;
   overflow: visible;
   touch-action: none;
   cursor: grab;
@@ -370,19 +372,8 @@ const emit = defineEmits<{
   z-index: 1;
 }
 
-.v-clip-cd {
-  position: absolute;
-  left: 5px;
-  width: 5px;
-  background: repeating-linear-gradient(-45deg, transparent 0 4px, color-mix(in srgb, var(--muted) 16%, transparent) 4px 8px);
-  border: 1px dashed color-mix(in srgb, var(--muted) 32%, transparent);
-  border-top: 0;
-  border-radius: 0 0 3px 3px;
-  pointer-events: none;
-  z-index: 0;
-}
-
 .clip-title {
+  max-width: 100%;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

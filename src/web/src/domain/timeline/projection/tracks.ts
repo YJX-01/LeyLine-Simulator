@@ -30,9 +30,19 @@ import {
 } from './energy-series';
 import { projectActorStates, type ProjectedStateItem } from './states';
 
+export type ActionSubRow = 0 | 1 | 2;
+
+export function actionSubRowOf(kind: ActionKind): ActionSubRow {
+  if (kind === 'skill') return 1;
+  if (kind === 'burst') return 2;
+  return 0;
+}
+
 export interface ProjectedActionClip {
   id: string;
   actorId: string;
+  kind: ActionKind;
+  row: ActionSubRow;
   label: string;
   shortLabel: string;
   variantBadge: string;
@@ -40,6 +50,8 @@ export interface ProjectedActionClip {
   windupMs: number;
   activeMs: number;
   cooldownMs: number;
+  cooldownStartOffsetMs: number;
+  cooldownReadyMs?: number;
   estimated: boolean;
   timingSource: TimingSource;
   isSwitch: boolean;
@@ -389,9 +401,14 @@ export function projectTimelineView(
       const matchedActionDef = record.actionId
         ? project.actionStates?.find(state => state.actorId === record.actor)?.actions.actions.find(item => item.id === record.actionId)
         : undefined;
+      const cooldownReadyMs = timing.cooldownMs > 0
+        ? clampTimeMs(record.timeMs + timing.cooldownStartOffsetMs + timing.cooldownMs)
+        : undefined;
       lane.actions.push({
         id: record.id,
         actorId: record.actor,
+        kind: timing.kind,
+        row: actionSubRowOf(timing.kind),
         label: stripSeparatorDot(formatRecordLabel(project, record, fallbackIndex)),
         shortLabel: ACTION_SHORT_LABELS[timing.kind] ?? '动作',
         variantBadge: formatActionVariantBadge(record.actionVariant, matchedActionDef, record.holdDurationMs),
@@ -399,6 +416,8 @@ export function projectTimelineView(
         windupMs: resolvedWindup,
         activeMs: timing.activeMs,
         cooldownMs: timing.cooldownMs,
+        cooldownStartOffsetMs: timing.cooldownStartOffsetMs,
+        ...(cooldownReadyMs !== undefined ? { cooldownReadyMs } : {}),
         estimated: resolvedSource === 'estimated',
         timingSource: resolvedSource,
         isSwitch: Boolean(record.fieldSwitch),

@@ -13,13 +13,14 @@ defineProps<{
   hero?: boolean;
   snapshot?: boolean;
   variantBadge?: string;
+  actionRow?: number;
   posPx: number;
   topPx?: number;
   leftPx?: number;
   rightPx?: number;
+  widthPx?: number;
   windupPx?: number;
   activePx?: number;
-  cooldownPx?: number;
   heightPx?: number;
   spanPx?: number;
   selected: boolean;
@@ -45,8 +46,9 @@ const emit = defineEmits<{
     class="desk-record clip-action"
     :data-record-id="id"
     :data-element="element"
+    :data-action-row="actionRow"
     :class="{ selected, alert: hasWarning, locked, estimated }"
-    :style="{ left: `${posPx}px` }"
+    :style="{ left: `${posPx}px`, ...(topPx !== undefined ? { top: `${topPx}px` } : {}) }"
     :aria-label="accessibleLabel"
     :title="tooltip"
     @click.stop="emit('select', $event)"
@@ -90,12 +92,6 @@ const emit = defineEmits<{
       v-if="activePx && activePx > 0"
       class="clip-active"
       :style="{ left: '100%', width: `${activePx}px` }"
-      aria-hidden="true"
-    ></span>
-    <span
-      v-if="cooldownPx && cooldownPx > 0"
-      class="clip-cd"
-      :style="{ left: activePx && activePx > 0 ? `calc(100% + ${activePx}px)` : '100%', width: `${cooldownPx}px` }"
       aria-hidden="true"
     ></span>
   </button>
@@ -149,12 +145,13 @@ const emit = defineEmits<{
     :hero="hero"
     :snapshot="snapshot"
     :variant-badge="variantBadge"
+    :action-row="actionRow"
     :pos-px="posPx"
     :left-px="leftPx"
     :right-px="rightPx"
+    :width-px="widthPx"
     :windup-px="windupPx"
     :active-px="activePx"
-    :cooldown-px="cooldownPx"
     :span-px="spanPx"
     :selected="selected"
     :estimated="estimated"
@@ -190,9 +187,9 @@ const emit = defineEmits<{
 
 .clip-action {
   position: absolute;
-  top: 8px;
-  height: 30px;
-  min-height: 30px;
+  top: 4px;
+  height: 26px;
+  min-height: 26px;
   display: inline-flex;
   align-items: stretch;
   border: 0;
@@ -291,19 +288,6 @@ const emit = defineEmits<{
   border-radius: 0 4px 4px 0;
   pointer-events: none;
   z-index: 1;
-}
-
-.clip-cd {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  height: 7px;
-  background: repeating-linear-gradient(-45deg, transparent 0 4px, color-mix(in srgb, var(--muted) 14%, transparent) 4px 8px);
-  border: 1px dashed color-mix(in srgb, var(--muted) 32%, transparent);
-  border-left: 0;
-  border-radius: 0 3px 3px 0;
-  pointer-events: none;
-  z-index: 0;
 }
 
 .sr-only {

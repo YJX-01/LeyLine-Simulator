@@ -21,6 +21,7 @@ export type SemanticSnapKind =
   | 'playhead'
   | 'marker'
   | 'action-edge'
+  | 'cooldown-ready'
   | 'damage'
   | 'buff-edge'
   | 'energy'
@@ -116,6 +117,7 @@ const SNAP_KIND_BONUS_PX: Readonly<Record<SemanticSnapKind, number>> = {
   playhead: -1.6,
   marker: -1.5,
   'action-edge': -1.2,
+  'cooldown-ready': -1.0,
   'buff-edge': -0.9,
   damage: -0.9,
   energy: -0.9,
@@ -229,6 +231,16 @@ export function collectTimelineSnapTargets(options: CollectSnapTargetsOptions): 
         targets.push({ timeMs: startMs, kind: 'action-edge', sourceId: clip.id, actorId, label: `${name}起点` });
         if (endMs > startMs) {
           targets.push({ timeMs: endMs, kind: 'action-edge', sourceId: clip.id, actorId, label: `${name}末尾` });
+        }
+        if (clip.cooldownReadyMs !== undefined && clip.cooldownReadyMs > startMs) {
+          const cdLabel = clip.kind === 'skill' ? 'E冷却就绪' : clip.kind === 'burst' ? 'Q冷却就绪' : `${name}冷却就绪`;
+          targets.push({
+            timeMs: clampTimeMs(clip.cooldownReadyMs),
+            kind: 'cooldown-ready',
+            sourceId: clip.id,
+            actorId,
+            label: cdLabel,
+          });
         }
       }
     }
