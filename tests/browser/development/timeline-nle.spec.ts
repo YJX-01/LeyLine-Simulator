@@ -42,16 +42,43 @@ test('P1 NLE multi-track timeline supports keyboard flow, vertical parity, layer
   const timeline = page.getByRole('region', { name: '时间轴', exact: true });
   const editor = page.getByRole('region', { name: '剪辑式时间轴编辑', exact: true });
   const inspector = page.getByRole('complementary', { name: '所选记录详情', exact: true });
-  await expect(editor).toBeVisible();
+  await expect(editor).toBeVisible({ timeout: 25000 });
   await expect(editor.locator('fieldset')).toHaveCount(0);
 
-  // Row 1 checks: 新建轴 outside, no 伤害构成, 更多 ContextMenu contains 打开本地轴文件
-  await expect(timeline.getByRole('button', { name: '新建轴', exact: true })).toBeVisible();
+  // Row 1 checks: undo/redo hover-only (no inline kbd), 开关浮窗 toggle, purple 新建轴 adjacent to 保存轴, no 伤害构成, 更多 ContextMenu has no 项目原始数据
+  const undoBtn = timeline.getByRole('button', { name: '撤销', exact: true });
+  const redoBtn = timeline.getByRole('button', { name: '重做', exact: true });
+  await expect(undoBtn.locator('kbd')).toHaveCount(0);
+  await expect(redoBtn.locator('kbd')).toHaveCount(0);
+  await expect(undoBtn).toHaveAttribute('title', /Ctrl\+Z/);
+  await expect(redoBtn).toHaveAttribute('title', /Ctrl\+Y/);
+
+  const newAxisBtn = timeline.getByRole('button', { name: '新建轴', exact: true });
+  const saveAxisBtn = timeline.getByRole('button', { name: '保存轴', exact: true });
+  await expect(newAxisBtn).toBeVisible();
+  await expect(saveAxisBtn).toBeVisible();
+  await expect(newAxisBtn).toHaveAttribute('data-accent', 'electro');
+  const adjacentCheck = await timeline.locator('.library-page-actions > button').evaluateAll(buttons => {
+    const labels = buttons.map(btn => btn.textContent?.trim() ?? '');
+    return labels.indexOf('保存轴') - labels.indexOf('新建轴');
+  });
+  expect(adjacentCheck).toBe(1);
+
+  const floatToggleBtn = timeline.getByRole('button', { name: '开关浮窗', exact: true });
+  await expect(floatToggleBtn).toBeVisible();
+  await expect(timeline.getByRole('button', { name: '轴概览', exact: true })).toHaveCount(0);
   await expect(timeline.getByRole('button', { name: '伤害构成', exact: true })).toHaveCount(0);
+
+  await floatToggleBtn.click();
+  await expect(inspector).toBeVisible();
+  await floatToggleBtn.click();
+  await expect(inspector).toHaveCount(0);
+
   await timeline.getByRole('button', { name: '更多', exact: true }).click();
   const moreMenu = page.getByRole('menu', { name: '更多轴项目操作', exact: true });
   await expect(moreMenu.getByRole('menuitem', { name: '打开本地轴文件', exact: true })).toBeVisible();
   await expect(moreMenu.getByRole('menuitem', { name: '调整当前队伍', exact: true })).toBeVisible();
+  await expect(moreMenu.getByRole('menuitem', { name: '项目原始数据', exact: true })).toHaveCount(0);
   await moreMenu.getByRole('menuitem', { name: '调整当前队伍', exact: true }).click();
   const teamDialog = page.getByRole('dialog', { name: '调整当前队伍', exact: true });
   await expect(teamDialog).toBeVisible();
@@ -84,11 +111,12 @@ test('P1 NLE multi-track timeline supports keyboard flow, vertical parity, layer
   // Floating inspector is hidden until an element or overview is opened
   await expect(inspector).toHaveCount(0);
 
-  // Keyboard flow: E (Kaeya skill), A (A1), 2 (smart switch to Jean) + E (auto switch + Jean skill), C (explicit switch)
+  // Keyboard flow: E (Kaeya skill), A (A1), 2 (smart switch to Jean) + E/E (open Jean skill variants + commit 短E), C (explicit switch)
   await editor.locator('.canvas-scroll').focus();
   await page.keyboard.press('e');
   await page.keyboard.press('a');
   await page.keyboard.press('2');
+  await page.keyboard.press('e');
   await page.keyboard.press('e');
   await expect(editor.locator('.desk-record.clip-action')).toHaveCount(4);
   await expect(inspector).toBeVisible();
@@ -137,14 +165,16 @@ test('P1 NLE multi-track timeline supports keyboard flow, vertical parity, layer
   expect(anemoColor.toLowerCase()).toBe('#4ca98b');
 
   // Action mode must NOT trigger damage quick slots on 5-9; switch to damage mode with Backquote first
-  const modeSelect = editor.getByLabel('当前快捷输入模式', { exact: true });
-  await expect(modeSelect).toHaveValue('action');
+  const modeSelect = editor.getByRole('button', { name: '当前快捷输入模式', exact: true });
+  await expect(modeSelect).toHaveAttribute('data-value', 'action');
+  await expect(modeSelect).toContainText('动作输入');
   await page.keyboard.press('5');
   const dmgDots = editor.locator('.desk-record.clip-damage-dot');
   await expect(dmgDots).toHaveCount(0);
 
   await page.keyboard.press('Backquote');
-  await expect(modeSelect).toHaveValue('damage');
+  await expect(modeSelect).toHaveAttribute('data-value', 'damage');
+  await expect(modeSelect).toContainText('伤害输入');
   await page.keyboard.press('5');
   await page.keyboard.press('6');
   await expect(dmgDots).toHaveCount(2);
@@ -162,7 +192,8 @@ test('P1 NLE multi-track timeline supports keyboard flow, vertical parity, layer
 
   // Cycle Row 3 input mode dropdown with Backquote (`) to buffs and record a real buff
   await page.keyboard.press('Backquote');
-  await expect(modeSelect).toHaveValue('buffs');
+  await expect(modeSelect).toHaveAttribute('data-value', 'buffs');
+  await expect(modeSelect).toContainText('增益输入');
   await editor.getByRole('button', { name: '更多增益', exact: true }).click();
   const buffDialog = page.getByRole('dialog', { name: '选择增益', exact: true });
   await expect(buffDialog).toBeVisible();
@@ -175,7 +206,35 @@ test('P1 NLE multi-track timeline supports keyboard flow, vertical parity, layer
     await page.keyboard.press('Escape');
   }
   await page.keyboard.press('Backquote');
-  await expect(modeSelect).toHaveValue('action');
+  await expect(modeSelect).toHaveAttribute('data-value', 'action');
+
+  // Stylized input-mode dropdown allows checking/unchecking cycle options and persists globally
+  await modeSelect.click();
+  const modeMenu = editor.getByRole('group', { name: '快捷输入模式选项', exact: true });
+  await expect(modeMenu).toBeVisible();
+  await expect(modeMenu.getByRole('checkbox', { name: '动作输入参与循环切换', exact: true })).toBeChecked();
+  await expect(modeMenu.getByRole('checkbox', { name: '伤害输入参与循环切换', exact: true })).toBeChecked();
+  await expect(modeMenu.getByRole('checkbox', { name: '增益输入参与循环切换', exact: true })).toBeChecked();
+  await expect(modeMenu.getByRole('checkbox', { name: '角色状态参与循环切换', exact: true })).not.toBeChecked();
+  await modeMenu.getByRole('checkbox', { name: '增益输入参与循环切换', exact: true }).click();
+  await modeMenu.getByRole('checkbox', { name: '角色状态参与循环切换', exact: true }).click();
+  // Menu stays open while checking options; Escape closes it cleanly
+  await expect(modeMenu).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(modeMenu).toBeHidden();
+  await editor.locator('.canvas-scroll').focus();
+  await page.keyboard.press('Backquote');
+  await expect(modeSelect).toHaveAttribute('data-value', 'damage');
+  await page.keyboard.press('Backquote');
+  await expect(modeSelect).toHaveAttribute('data-value', 'state');
+  await page.keyboard.press('Backquote');
+  await expect(modeSelect).toHaveAttribute('data-value', 'action');
+  // Restore default 3 cycle options and hide state layer for downstream assertions
+  await modeSelect.click();
+  await modeMenu.getByRole('checkbox', { name: '增益输入参与循环切换', exact: true }).click();
+  await modeMenu.getByRole('checkbox', { name: '角色状态参与循环切换', exact: true }).click();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('F7');
 
   // Verify arrow-less thin black playhead across ruler and tracks is strictly pixel-aligned
   await expect(editor.locator('.playhead-cap')).toHaveCount(0);
@@ -1413,4 +1472,117 @@ test('Timeline shortcuts resist page scroll, sticky button focus, and repeated a
   expect(reopenedBox).not.toBeNull();
   expect(Math.abs(reopenedBox!.x - draggedBox!.x)).toBeLessThanOrEqual(2);
   expect(Math.abs(reopenedBox!.y - draggedBox!.y)).toBeLessThanOrEqual(2);
+});
+
+test('timeline toolbar polish and persistent stylized input mode cycle dropdown', async ({ page }) => {
+  test.setTimeout(60000);
+  await page.goto('/');
+  await page.getByTestId('workspace-nav-timeline').click();
+
+  const timeline = page.getByRole('region', { name: '时间轴', exact: true });
+  const editor = page.getByRole('region', { name: '剪辑式时间轴编辑', exact: true });
+  const inspector = page.getByRole('complementary', { name: '所选记录详情', exact: true });
+  await expect(editor).toBeVisible({ timeout: 25000 });
+
+  // 1. Undo / redo have no inline shortcut badge and show hover tooltip with shortcuts
+  const undoBtn = timeline.getByRole('button', { name: '撤销', exact: true });
+  const redoBtn = timeline.getByRole('button', { name: '重做', exact: true });
+  await expect(undoBtn.locator('kbd')).toHaveCount(0);
+  await expect(redoBtn.locator('kbd')).toHaveCount(0);
+  await expect(undoBtn).toHaveAttribute('title', /Ctrl\+Z/);
+  await expect(redoBtn).toHaveAttribute('title', /Ctrl\+Y/);
+
+  // 2. 新建轴 uses electro purple accent and sits immediately adjacent to 保存轴
+  const newAxisBtn = timeline.getByRole('button', { name: '新建轴', exact: true });
+  const saveAxisBtn = timeline.getByRole('button', { name: '保存轴', exact: true });
+  await expect(newAxisBtn).toHaveAttribute('data-accent', 'electro');
+  await expect(saveAxisBtn).toBeVisible();
+  const adjacentGap = await timeline.locator('.library-page-actions > button').evaluateAll(buttons => {
+    const labels = buttons.map(btn => btn.textContent?.trim() ?? '');
+    return labels.indexOf('保存轴') - labels.indexOf('新建轴');
+  });
+  expect(adjacentGap).toBe(1);
+
+  // 3. 开关浮窗 replaces 轴概览 and toggles floating inspector open/closed
+  const floatBtn = timeline.getByRole('button', { name: '开关浮窗', exact: true });
+  await expect(floatBtn).toBeVisible();
+  await expect(timeline.getByRole('button', { name: '轴概览', exact: true })).toHaveCount(0);
+  await expect(inspector).toHaveCount(0);
+  await floatBtn.click();
+  await expect(inspector).toBeVisible();
+  await expect(floatBtn).toHaveAttribute('aria-pressed', 'true');
+  await floatBtn.click();
+  await expect(inspector).toHaveCount(0);
+  await expect(floatBtn).toHaveAttribute('aria-pressed', 'false');
+
+  // 4. 更多 menu excludes 项目原始数据
+  await timeline.getByRole('button', { name: '更多', exact: true }).click();
+  const moreMenu = page.getByRole('menu', { name: '更多轴项目操作', exact: true });
+  await expect(moreMenu).toBeVisible();
+  await expect(moreMenu.getByRole('menuitem', { name: '项目原始数据', exact: true })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(moreMenu).toHaveCount(0);
+
+  // 5. Stylized input mode dropdown with checkboxes, custom Backquote cycle, and global persistence across new axis & reload
+  await expect(editor.locator('select[aria-label="当前快捷输入模式"]')).toHaveCount(0);
+  const modeTrigger = editor.getByRole('button', { name: '当前快捷输入模式', exact: true });
+  await expect(modeTrigger).toHaveAttribute('data-value', 'action');
+  await expect(modeTrigger).toContainText('动作输入');
+
+  // Default cycle is first 3 items: action -> damage -> buffs -> action
+  await page.keyboard.press('Backquote');
+  await expect(modeTrigger).toHaveAttribute('data-value', 'damage');
+  await page.keyboard.press('Backquote');
+  await expect(modeTrigger).toHaveAttribute('data-value', 'buffs');
+  await page.keyboard.press('Backquote');
+  await expect(modeTrigger).toHaveAttribute('data-value', 'action');
+
+  // Open stylized dropdown, verify default checkboxes, customize to [damage, state]
+  await modeTrigger.click();
+  const modeMenu = editor.getByRole('group', { name: '快捷输入模式选项', exact: true });
+  await expect(modeMenu).toBeVisible();
+  await expect(modeMenu.getByRole('checkbox', { name: '动作输入参与循环切换', exact: true })).toBeChecked();
+  await expect(modeMenu.getByRole('checkbox', { name: '伤害输入参与循环切换', exact: true })).toBeChecked();
+  await expect(modeMenu.getByRole('checkbox', { name: '增益输入参与循环切换', exact: true })).toBeChecked();
+  await expect(modeMenu.getByRole('checkbox', { name: '怪物状态参与循环切换', exact: true })).not.toBeChecked();
+  await expect(modeMenu.getByRole('checkbox', { name: '充能记录参与循环切换', exact: true })).not.toBeChecked();
+  await expect(modeMenu.getByRole('checkbox', { name: '角色状态参与循环切换', exact: true })).not.toBeChecked();
+
+  await modeMenu.getByRole('checkbox', { name: '动作输入参与循环切换', exact: true }).click();
+  await modeMenu.getByRole('checkbox', { name: '增益输入参与循环切换', exact: true }).click();
+  await modeMenu.getByRole('checkbox', { name: '角色状态参与循环切换', exact: true }).click();
+  await expect(modeMenu).toBeVisible();
+
+  // Clicking a mode button switches mode and closes menu
+  await modeMenu.getByRole('button', { name: '怪物状态', exact: true }).click();
+  await expect(modeMenu).toBeHidden();
+  await expect(modeTrigger).toHaveAttribute('data-value', 'monster');
+
+  // Pressing Backquote cycles only through checked modes: monster -> damage -> state -> damage
+  await page.keyboard.press('Backquote');
+  await expect(modeTrigger).toHaveAttribute('data-value', 'damage');
+  await page.keyboard.press('Backquote');
+  await expect(modeTrigger).toHaveAttribute('data-value', 'state');
+  await page.keyboard.press('Backquote');
+  await expect(modeTrigger).toHaveAttribute('data-value', 'damage');
+
+  // Persists across 新建轴 and full page reload
+  await newAxisBtn.click();
+  await page.reload();
+  await page.getByTestId('workspace-nav-timeline').click();
+  const reloadedEditor = page.getByRole('region', { name: '剪辑式时间轴编辑', exact: true });
+  const reloadedTrigger = reloadedEditor.getByRole('button', { name: '当前快捷输入模式', exact: true });
+  await expect(reloadedTrigger).toBeVisible({ timeout: 25000 });
+  await reloadedTrigger.click();
+  const reloadedMenu = reloadedEditor.getByRole('group', { name: '快捷输入模式选项', exact: true });
+  await expect(reloadedMenu.getByRole('checkbox', { name: '动作输入参与循环切换', exact: true })).not.toBeChecked();
+  await expect(reloadedMenu.getByRole('checkbox', { name: '伤害输入参与循环切换', exact: true })).toBeChecked();
+  await expect(reloadedMenu.getByRole('checkbox', { name: '增益输入参与循环切换', exact: true })).not.toBeChecked();
+  await expect(reloadedMenu.getByRole('checkbox', { name: '角色状态参与循环切换', exact: true })).toBeChecked();
+  await page.keyboard.press('Escape');
+  await expect(reloadedMenu).toBeHidden();
+  await page.keyboard.press('Backquote');
+  await expect(reloadedTrigger).toHaveAttribute('data-value', 'damage');
+  await page.keyboard.press('Backquote');
+  await expect(reloadedTrigger).toHaveAttribute('data-value', 'state');
 });

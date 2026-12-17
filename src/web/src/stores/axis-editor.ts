@@ -47,7 +47,25 @@ export interface FloatingPanelPosition {
   y: number;
 }
 
+export const INPUT_MODE_ORDER: readonly FocusLayerId[] = ['action', 'damage', 'buffs', 'monster', 'energy', 'state'];
+export const DEFAULT_CYCLE_INPUT_MODES: readonly FocusLayerId[] = ['action', 'damage', 'buffs'];
+
+const VALID_FOCUS_LAYERS = new Set<string>(INPUT_MODE_ORDER);
+
 const prefsKey = storageKeyFor('axis-editor-prefs');
+
+function parseCycleInputModes(raw: unknown): FocusLayerId[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  if (raw.length === 0) return [];
+  const picked = new Set<FocusLayerId>();
+  for (const item of raw) {
+    if (typeof item === 'string' && VALID_FOCUS_LAYERS.has(item)) {
+      picked.add(item as FocusLayerId);
+    }
+  }
+  if (picked.size === 0) return undefined;
+  return INPUT_MODE_ORDER.filter(layer => picked.has(layer));
+}
 
 function parseSavedPosition(raw: unknown): FloatingPanelPosition | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
@@ -62,6 +80,7 @@ function readPrefs(): Partial<{
   timeUnit: TimeUnit;
   fps: number;
   inspectorPosition: FloatingPanelPosition | null;
+  cycleInputModes: FocusLayerId[];
 }> {
   try {
     if (typeof localStorage === 'undefined') return {};
@@ -78,6 +97,7 @@ function readPrefs(): Partial<{
       timeUnit: record.timeUnit === 'ms' || record.timeUnit === 'frame' ? record.timeUnit : 's',
       fps: typeof record.fps === 'number' ? clampFps(record.fps) : DEFAULT_FPS,
       inspectorPosition: parseSavedPosition(record.inspectorPosition),
+      cycleInputModes: parseCycleInputModes(record.cycleInputModes),
     };
   } catch {
     removeInvalidStorageKey(prefsKey);
@@ -97,6 +117,7 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
 
   const focusLayer = ref<FocusLayerId>('action');
   const focusGlobalBuffs = ref(false);
+  const cycleInputModes = ref<FocusLayerId[]>(saved.cycleInputModes ?? [...DEFAULT_CYCLE_INPUT_MODES]);
   const visibleLayers = ref<Record<TimelineLayerId, boolean>>({
     action: true,
     damage: true,
@@ -149,8 +170,36 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
         timeUnit: timeUnit.value,
         fps: fps.value,
         inspectorPosition: inspectorPosition.value,
+        cycleInputModes: cycleInputModes.value,
       }));
     } catch { /* Ignore quota errors for UI preferences. */ }
+  }
+
+  function setCycleInputModes(next: readonly FocusLayerId[]) {
+    const picked = new Set<FocusLayerId>();
+    for (const layer of next) {
+      if (VALID_FOCUS_LAYERS.has(layer)) picked.add(layer);
+    }
+    cycleInputModes.value = INPUT_MODE_ORDER.filter(layer => picked.has(layer));
+    savePrefs();
+  }
+
+  function toggleCycleInputMode(layer: FocusLayerId) {
+    if (!VALID_FOCUS_LAYERS.has(layer)) return;
+    const picked = new Set<FocusLayerId>(cycleInputModes.value);
+    if (picked.has(layer)) picked.delete(layer);
+    else picked.add(layer);
+    cycleInputModes.value = INPUT_MODE_ORDER.filter(item => picked.has(item));
+    savePrefs();
+  }
+
+  function cycleFocusLayer(): FocusLayerId | null {
+    const cycle = cycleInputModes.value;
+    if (!cycle.length) return null;
+    const idx = cycle.indexOf(focusLayer.value);
+    const next = idx >= 0 ? cycle[(idx + 1) % cycle.length] : cycle[0];
+    setFocusLayer(next);
+    return next;
   }
 
   function setInspectorPosition(next: FloatingPanelPosition | null) {
@@ -398,6 +447,10 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
     fps,
     focusLayer,
     focusGlobalBuffs,
+    cycleInputModes,
+    setCycleInputModes,
+    toggleCycleInputMode,
+    cycleFocusLayer,
     visibleLayers,
     lockedLayers,
     collapsedActors,

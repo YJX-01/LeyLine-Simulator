@@ -123,7 +123,6 @@ html { scrollbar-gutter:stable; }
   color:var(--surface-raised);
   box-shadow:none;
 }
-.workspace-design .axis-page .axis-raw-json { max-height:60vh; overflow:auto; padding:12px; border-radius:var(--control-radius); background:var(--surface-subtle); margin:0; font-size:var(--font-body); }
 .workspace-design .axis-page .axis-timeline { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; align-items:start; min-width:0; }
 .workspace-design .axis-page .timeline-main { padding:0; overflow:visible; }
 .workspace-design .axis-page .axis-sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }

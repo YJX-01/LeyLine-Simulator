@@ -1,0 +1,104 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createPinia, disposePinia, setActivePinia } from 'pinia';
+import { storageKeyFor } from '@leyline/schema/version';
+import { DEFAULT_CYCLE_INPUT_MODES, useAxisEditorStore } from '../../../../src/web/src/stores/axis-editor';
+
+function createMemoryStorage(initial: Iterable<[string, string]> = []) {
+  const map = new Map<string, string>(initial);
+  return {
+    map,
+    api: {
+      get length() { return map.size; },
+      key: (index: number) => [...map.keys()][index] ?? null,
+      getItem: (key: string) => map.get(key) ?? null,
+      setItem: (key: string, value: string) => { map.set(key, value); },
+      removeItem: (key: string) => { map.delete(key); },
+    },
+  };
+}
+
+let pinia: ReturnType<typeof createPinia>;
+
+beforeEach(() => {
+  pinia = createPinia();
+  setActivePinia(pinia);
+});
+
+afterEach(() => {
+  disposePinia(pinia);
+  vi.unstubAllGlobals();
+});
+
+describe('axis-editor cycleInputModes preference', () => {
+  it('defaults to the first three modes and cycles only through checked modes in canonical order', () => {
+    const storage = createMemoryStorage();
+    vi.stubGlobal('localStorage', storage.api);
+
+    const store = useAxisEditorStore();
+    expect(store.cycleInputModes).toEqual([...DEFAULT_CYCLE_INPUT_MODES]);
+    expect(store.focusLayer).toBe('action');
+
+    expect(store.cycleFocusLayer()).toBe('damage');
+    expect(store.cycleFocusLayer()).toBe('buffs');
+    expect(store.cycleFocusLayer()).toBe('action');
+
+    // Toggle off buffs, toggle on state and energy -> canonical order is action, damage, energy, state
+    store.toggleCycleInputMode('buffs');
+    store.toggleCycleInputMode('state');
+    store.toggleCycleInputMode('energy');
+    expect(store.cycleInputModes).toEqual(['action', 'damage', 'energy', 'state']);
+
+    // When current focusLayer is unchecked (monster), cycling jumps to first checked mode
+    store.setFocusLayer('monster');
+    expect(store.cycleFocusLayer()).toBe('action');
+    expect(store.cycleFocusLayer()).toBe('damage');
+    expect(store.cycleFocusLayer()).toBe('energy');
+    expect(store.cycleFocusLayer()).toBe('state');
+    expect(store.cycleFocusLayer()).toBe('action');
+  });
+
+  it('persists checked modes globally across project resets, session restores, and fresh reloads', () => {
+    const storage = createMemoryStorage();
+    vi.stubGlobal('localStorage', storage.api);
+
+    const store = useAxisEditorStore();
+    store.setCycleInputModes(['state', 'damage']);
+    expect(store.cycleInputModes).toEqual(['damage', 'state']);
+
+    store.resetProjectScopedState({ projectId: 'project-b', resetCursor: true });
+    store.syncProject('project-c', { resetCursor: true });
+    store.restoreSessionState(undefined, 'project-d');
+    expect(store.cycleInputModes).toEqual(['damage', 'state']);
+
+    // Simulate reload with a fresh Pinia instance reading the same localStorage
+    disposePinia(pinia);
+    pinia = createPinia();
+    setActivePinia(pinia);
+
+    const reloaded = useAxisEditorStore();
+    expect(reloaded.cycleInputModes).toEqual(['damage', 'state']);
+    expect(reloaded.cycleFocusLayer()).toBe('damage');
+    expect(reloaded.cycleFocusLayer()).toBe('state');
+  });
+
+  it('handles empty selection safely and falls back when persisted list contains only invalid values', () => {
+    const prefsKey = storageKeyFor('axis-editor-prefs');
+    const storage = createMemoryStorage([
+      [prefsKey, JSON.stringify({ cycleInputModes: ['not-a-layer'] })],
+    ]);
+    vi.stubGlobal('localStorage', storage.api);
+
+    const store = useAxisEditorStore();
+    expect(store.cycleInputModes).toEqual([...DEFAULT_CYCLE_INPUT_MODES]);
+
+    store.setCycleInputModes([]);
+    expect(store.cycleInputModes).toEqual([]);
+    expect(store.cycleFocusLayer()).toBeNull();
+    expect(store.focusLayer).toBe('action');
+
+    disposePinia(pinia);
+    pinia = createPinia();
+    setActivePinia(pinia);
+    expect(useAxisEditorStore().cycleInputModes).toEqual([]);
+  });
+});

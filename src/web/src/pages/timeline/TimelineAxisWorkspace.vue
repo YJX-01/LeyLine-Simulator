@@ -5,16 +5,16 @@ import LibraryCornerOrnaments from '../../components/library/LibraryCornerOrname
 import ConfirmationDialog from '../../components/ui/ConfirmationDialog.vue';
 import ContextMenu from '../../components/ui/ContextMenu.vue';
 import StatusBadge from '../../components/ui/StatusBadge.vue';
-import WorkbenchDialog from '../../components/ui/WorkbenchDialog.vue';
 import { downloadJsonText } from '../../domain/shared/download';
 import { diagnosticLabel, errorLabel } from '../../domain/shared/workbench-labels';
 import { useErrorToast } from '../../composables/use-error-toast';
-import type {
-  ProjectedBuffBar,
-  ProjectedStateItem,
-  TimelineBatchContext,
-  TimelineProjectBuffEdit,
-  TimelineRecordEdit,
+import {
+  formatShortcutKeycap,
+  type ProjectedBuffBar,
+  type ProjectedStateItem,
+  type TimelineBatchContext,
+  type TimelineProjectBuffEdit,
+  type TimelineRecordEdit,
 } from '../../domain/timeline';
 import {
   nextStateOverrideId,
@@ -60,7 +60,6 @@ const preferences = useLibraryPreferencesStore();
 const candidateTeamDialog = ref<{ requestLeave: (action: () => void) => void }>();
 const fileInput = ref<HTMLInputElement>();
 
-const rawProjectOpen = ref(false);
 const candidateTeamOpen = ref(false);
 const confirmNewAxisOpen = ref(false);
 const axisMoreMenu = ref<{ x: number; y: number } | null>(null);
@@ -110,8 +109,12 @@ const selectedLocked = computed(() => Boolean(
   || (selectedStateItem.value && props.axisEditorStore.lockedLayers.state),
 ));
 
-const undoKey = computed(() => preferences.shortcutKeycap('undo'));
-const redoKey = computed(() => preferences.shortcutKeycap('redo'));
+const undoKey = computed(() =>
+  preferences.timelineShortcuts.enabled ? formatShortcutKeycap(preferences.timelineShortcuts.bindings.undo ?? '') : '',
+);
+const redoKey = computed(() =>
+  preferences.timelineShortcuts.enabled ? formatShortcutKeycap(preferences.timelineShortcuts.bindings.redo ?? '') : '',
+);
 
 const selectedBuffBar = computed<ProjectedBuffBar | undefined>(() => {
   const editor = props.axisEditorStore;
@@ -167,9 +170,9 @@ const hasActiveSelection = computed(() => Boolean(
 
 const floatingInspectorOpen = computed(() => hasActiveSelection.value || props.axisEditorStore.overviewOpen);
 
-function toggleOverviewInspector() {
-  if (floatingInspectorOpen.value && !hasActiveSelection.value) {
-    props.axisEditorStore.overviewOpen = false;
+function toggleFloatingInspector() {
+  if (floatingInspectorOpen.value) {
+    closeFloatingInspector();
     return;
   }
   props.axisEditorStore.setSelection([]);
@@ -248,7 +251,6 @@ const axisMoreOptions = computed(() => {
     { id: 'edit-team', label: '调整当前队伍' },
     { id: 'recompute', label: '重新计算' },
     { id: 'recover', label: '恢复上次编辑', disabled: !store.recoveryAvailable },
-    { id: 'raw-json', label: '项目原始数据' },
   );
   return items;
 });
@@ -268,7 +270,6 @@ function handleAxisMoreSelect(actionId: string) {
   else if (actionId === 'edit-team') candidateTeamOpen.value = true;
   else if (actionId === 'recompute') store.run();
   else if (actionId === 'recover') store.recover();
-  else if (actionId === 'raw-json') rawProjectOpen.value = true;
 }
 
 function openTarget() {
@@ -488,12 +489,9 @@ defineExpose({ requestLeave, closeCandidateTeam });
         <button class="ui-action soft" data-size="md" data-accent="hydro" title="从队伍库载入整支队伍" @click="openTeamPicker">
           从队伍载入
         </button>
-        <button class="ui-action soft" data-size="md" title="创建新的空白时间轴项目" :disabled="axisStore.busy" @click="newAxis">
-          新建轴
-        </button>
         <button
           v-if="!narrow"
-          class="ui-action soft axis-kbd-btn"
+          class="ui-action soft axis-icon-btn"
           data-size="md"
           aria-label="撤销"
           :title="`撤销${undoKey ? ` (${undoKey})` : ''}`"
@@ -501,11 +499,10 @@ defineExpose({ requestLeave, closeCandidateTeam });
           @click="axisStore.undo()"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5" /><path d="M4 9h10a6 6 0 1 1 0 12h-3" /></svg>
-          <kbd v-if="undoKey" class="axis-kbd" data-ui-badge="normal">{{ undoKey }}</kbd>
         </button>
         <button
           v-if="!narrow"
-          class="ui-action soft axis-kbd-btn"
+          class="ui-action soft axis-icon-btn"
           data-size="md"
           aria-label="重做"
           :title="`重做${redoKey ? ` (${redoKey})` : ''}`"
@@ -513,20 +510,28 @@ defineExpose({ requestLeave, closeCandidateTeam });
           @click="axisStore.redo()"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5" /><path d="M20 9H10a6 6 0 1 0 0 12h3" /></svg>
-          <kbd v-if="redoKey" class="axis-kbd" data-ui-badge="normal">{{ redoKey }}</kbd>
         </button>
         <button
           type="button"
-          class="ui-action soft"
+          class="ui-action soft axis-float-toggle"
           data-size="md"
-          :data-accent="floatingInspectorOpen && !hasActiveSelection ? 'anemo' : undefined"
-          :aria-pressed="floatingInspectorOpen && !hasActiveSelection"
-          title="打开或关闭悬浮轴概览与观测入口"
-          @click="toggleOverviewInspector"
+          :aria-pressed="floatingInspectorOpen"
+          title="打开或关闭悬浮详情窗"
+          @click="toggleFloatingInspector"
         >
-          轴概览
+          开关浮窗
         </button>
         <button v-if="showBusyIndicator" class="ui-action soft" data-size="md" @click="axisStore.cancelRun()">取消计算</button>
+        <button
+          class="ui-action soft"
+          data-size="md"
+          data-accent="electro"
+          title="创建新的空白时间轴项目"
+          :disabled="axisStore.busy"
+          @click="newAxis"
+        >
+          新建轴
+        </button>
         <button class="ui-action" data-size="md" title="保存当前轴项目到本地文件" :disabled="axisStore.busy" @click="axisStore.saveProject()">保存轴</button>
         <button
           type="button"
@@ -534,7 +539,7 @@ defineExpose({ requestLeave, closeCandidateTeam });
           data-size="md"
           aria-haspopup="menu"
           :aria-expanded="Boolean(axisMoreMenu)"
-          title="更多轴项目操作（打开本地文件、重新计算、恢复与原始数据）"
+          title="更多轴项目操作（打开本地文件、调整队伍、重新计算与恢复）"
           @click="openAxisMoreMenu"
         >
           更多
@@ -551,10 +556,6 @@ defineExpose({ requestLeave, closeCandidateTeam });
       @select="handleAxisMoreSelect"
     />
     <input ref="fileInput" type="file" accept=".json,application/json" aria-label="导入轴项目文件" hidden @change="importFile">
-
-    <WorkbenchDialog v-if="rawProjectOpen" title="项目原始数据" @close="rawProjectOpen = false">
-      <pre class="axis-raw-json">{{ JSON.stringify(project, null, 2) }}</pre>
-    </WorkbenchDialog>
 
     <ConfirmationDialog
       v-if="confirmNewAxisOpen"
@@ -639,5 +640,9 @@ defineExpose({ requestLeave, closeCandidateTeam });
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: var(--font-timeline-compact);
+}
+
+.axis-float-toggle[aria-pressed='true'] {
+  border-color: var(--element-anemo-primary);
 }
 </style>

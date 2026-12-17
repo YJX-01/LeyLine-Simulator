@@ -5,6 +5,7 @@ import {
   clampScale,
   cursorInputStep,
   formatCursorInputValue,
+  formatShortcutKeycap,
   parseCursorInputValue,
   type ActorActionPalette,
   type ActorStateVariableOption,
@@ -22,6 +23,7 @@ import { realElementLabel } from '../../domain/shared/workbench-labels';
 import { useLibraryPreferencesStore } from '../../stores/library-preferences';
 import ChoiceGroup from '../ui/ChoiceGroup.vue';
 import GameIcon from '../ui/GameIcon.vue';
+import TimelineInputModePicker from './TimelineInputModePicker.vue';
 import TimelineQuickInputPalette from './TimelineQuickInputPalette.vue';
 import TimelineQuickTransportRow from './TimelineQuickTransportRow.vue';
 
@@ -30,6 +32,7 @@ const props = defineProps<{
   actorId: string;
   onFieldActorId?: string;
   focusLayer: FocusLayerId;
+  cycleInputModes: readonly FocusLayerId[];
   focusGlobalBuffs?: boolean;
   visibleLayers: Record<TimelineLayerId, boolean>;
   showPermanentBuffs: boolean;
@@ -62,6 +65,7 @@ const emit = defineEmits<{
   'open-state-picker': [];
   'toggle-layer': [layer: TimelineLayerId];
   'focus-layer': [layer: FocusLayerId];
+  'toggle-cycle-mode': [layer: FocusLayerId];
   'toggle-permanent-buffs': [];
   'update-orientation': [orientation: TimelineOrientation];
   'update-time-unit': [unit: TimeUnit];
@@ -76,24 +80,21 @@ const emit = defineEmits<{
 }>();
 
 const preferences = useLibraryPreferencesStore();
+const modePickerRef = ref<InstanceType<typeof TimelineInputModePicker>>();
 const paletteRef = ref<InstanceType<typeof TimelineQuickInputPalette>>();
 const timePopOpen = ref(false);
 const timePopRef = ref<HTMLElement>();
 const fpsDraft = ref(String(props.fps));
 watch(() => props.fps, next => { fpsDraft.value = String(next); });
 
-const inputModeOptions: { id: FocusLayerId; label: string }[] = [
-  { id: 'action', label: '动作输入' },
-  { id: 'damage', label: '伤害输入' },
-  { id: 'buffs', label: '增益输入' },
-  { id: 'monster', label: '怪物状态' },
-  { id: 'energy', label: '充能记录' },
-  { id: 'state', label: '角色状态' },
-];
-
 const actorShortcutIds: readonly TimelineShortcutActionId[] = ['actor1', 'actor2', 'actor3', 'actor4'];
 
 const cycleModeKey = computed(() => preferences.shortcutKeycap('cycleInputMode'));
+const cycleModeKeyLabel = computed(() =>
+  preferences.timelineShortcuts.enabled
+    ? formatShortcutKeycap(preferences.timelineShortcuts.bindings.cycleInputMode ?? '')
+    : '',
+);
 const zoomOutKey = computed(() => preferences.shortcutKeycap('zoomOut'));
 const zoomInKey = computed(() => preferences.shortcutKeycap('zoomIn'));
 const playKey = computed(() => preferences.shortcutKeycap('playPause'));
@@ -123,12 +124,6 @@ function actorTitle(actor: Project['candidate']['actors'][number], index: number
   const fieldText = props.onFieldActorId === actor.id ? '当前站场' : '按下技能键自动补切人';
   const key = actorShortcut(index);
   return `${name}${elText ? ` (${elText})` : ''}${key ? `\n快捷键 ${key}` : ''}\n${fieldText}`;
-}
-
-function handleInputModeChange(event: Event) {
-  const select = event.target as HTMLSelectElement;
-  emit('focus-layer', select.value as FocusLayerId);
-  select.blur();
 }
 
 function handleScaleInput(event: Event) {
@@ -193,7 +188,10 @@ onBeforeUnmount(() => {
 
 defineExpose({
   triggerSlotByShortcut: (slotId: PaletteSlotId) => paletteRef.value?.triggerSlotByShortcut(slotId) ?? false,
-  closeOverlays: () => paletteRef.value?.closeOverlays(),
+  closeOverlays: () => {
+    modePickerRef.value?.close();
+    paletteRef.value?.closeOverlays();
+  },
 });
 </script>
 
@@ -212,21 +210,15 @@ defineExpose({
 
     <div class="deck-row deck-row-meta">
       <div class="meta-left">
-        <div class="mode-select-wrap" :title="`当前输入模式${cycleModeKey ? `\n按 ${cycleModeKey} 键在动作 / 伤害 / 增益间循环切换` : ''}`">
-          <select
-            class="mode-select"
-            aria-label="当前快捷输入模式"
-            :value="focusLayer"
-            @change="handleInputModeChange"
-          >
-            <option v-for="opt in inputModeOptions" :key="opt.id" :value="opt.id">
-              {{ opt.label }}
-            </option>
-          </select>
-          <span v-if="cycleModeKey" class="mode-key-slot" aria-hidden="true">
-            <kbd class="axis-kbd" data-ui-badge="normal">{{ cycleModeKey }}</kbd>
-          </span>
-        </div>
+        <TimelineInputModePicker
+          ref="modePickerRef"
+          :focus-layer="focusLayer"
+          :cycle-modes="cycleInputModes"
+          :cycle-key="cycleModeKey"
+          :cycle-key-label="cycleModeKeyLabel"
+          @select-mode="emit('focus-layer', $event)"
+          @toggle-cycle="emit('toggle-cycle-mode', $event)"
+        />
 
         <span class="deck-sep" aria-hidden="true"></span>
 
@@ -489,42 +481,6 @@ defineExpose({
   fill: currentColor;
   stroke: none;
   flex-shrink: 0;
-}
-
-.mode-select-wrap {
-  display: inline-flex;
-  align-items: stretch;
-  height: var(--control-height-md);
-  border: 1px solid var(--element-anemo-primary);
-  border-radius: var(--control-radius);
-  background: var(--element-anemo-light);
-  overflow: hidden;
-}
-
-.studio-deck select.mode-select {
-  height: 100%;
-  min-height: 0;
-  width: auto;
-  min-width: 90px;
-  padding: 0 20px 0 8px;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--element-anemo-deep);
-  font-size: var(--font-timeline-compact);
-  font-weight: 700;
-  line-height: normal;
-  cursor: pointer;
-}
-
-.mode-key-slot {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 4px;
-  border-left: 1px solid color-mix(in srgb, var(--element-anemo-primary) 45%, transparent);
-  color: var(--element-anemo-deep);
-  pointer-events: none;
 }
 
 .avatar-tile {

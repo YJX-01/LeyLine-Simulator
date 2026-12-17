@@ -633,9 +633,10 @@ export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOpti
 
     if (match('cycleInputMode')) {
       run(() => {
-        const cycle: ('action' | 'damage' | 'buffs')[] = ['action', 'damage', 'buffs'];
-        const idx = cycle.indexOf(editor.focusLayer as 'action' | 'damage' | 'buffs');
-        editor.setFocusLayer(cycle[(idx + 1) % cycle.length]);
+        const next = editor.cycleFocusLayer();
+        if (!next) {
+          statusHint.value = '请在输入模式下拉中勾选循环项';
+        }
       });
       return;
     }
