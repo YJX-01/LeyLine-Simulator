@@ -45,6 +45,7 @@ const {
   activeWorking,
   activeCriticalPoint,
   activeExpectedDisplayValue,
+  activeDamageVisual,
   baselineExpectedDamage,
   artifacts,
   formulaTree,
@@ -140,6 +141,7 @@ useErrorToast(
         :standalone-element-label="standaloneElementLabel"
         :critical-value="activeCriticalPoint?.value"
         :expected-value="activeExpectedDisplayValue"
+        :damage-visual="activeDamageVisual"
       />
 
       <div v-if="viewMode === 'visualization'" class="analysis-visualizations">
@@ -162,6 +164,7 @@ useErrorToast(
         />
         <MultiplierDiffPanel
           :crit-balance="analysisResult?.critBalance"
+          :damage-visual="activeDamageVisual"
           :diff="analysisResult?.multiplierDiff ?? previewCandidate?.candidate.multiplierDiff"
           :formula-tree="formulaTree"
           :loading="analysisLoading"

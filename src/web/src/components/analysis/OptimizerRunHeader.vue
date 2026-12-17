@@ -503,7 +503,7 @@ function readNumericValue(event: Event): number {
 }
 
 .progress-metric dd.is-accent {
-  color: var(--element-anemo-deep);
+  color: var(--ink);
 }
 
 @media (max-width: 720px) {

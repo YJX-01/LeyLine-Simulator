@@ -4,9 +4,11 @@ import type { DamageCalculatorDocument, Element, PartyInfusionElement } from '@l
 import {
   damageGroupNames,
   damageNumber,
+  damageVisualAttrs,
   defaultTransformativeElement,
   formatCritical,
   reactionNames,
+  resolveDamagePresentation,
 } from '../../domain/calculator';
 import type {
   ReverseCritFilter,
@@ -170,6 +172,15 @@ function runSearch() {
   alternativesExpanded.value = false;
   openMatchIds.value = new Set();
   void state.startReverse();
+}
+
+function matchVisual(match: ReverseDamageMatch) {
+  return resolveDamagePresentation({
+    element: match.element,
+    reaction: match.reaction,
+    real: match.real,
+    standalone: match.standalone,
+  });
 }
 
 function matchTags(match: ReverseDamageMatch): { text: string; tone: string }[] {
@@ -370,7 +381,11 @@ function matchTags(match: ReverseDamageMatch): { text: string; tone: string }[] 
                       </div>
                     </div>
                     <div class="match-damage">
-                      <strong class="predicted-value" :title="`理论精确值：${damageNumber(bestMatch.predictedDamage)}`">{{ formatCritical(bestMatch.predictedDamage) }}</strong>
+                      <strong
+                        class="predicted-value damage-number-styled"
+                        v-bind="damageVisualAttrs(matchVisual(bestMatch))"
+                        :title="`理论精确值：${damageNumber(bestMatch.predictedDamage)}`"
+                      >{{ formatCritical(bestMatch.predictedDamage) }}</strong>
                       <span class="delta-value" :class="{ exact: bestMatch.absDelta <= 0.5 }">差值 {{ formatDelta(bestMatch.delta) }}</span>
                     </div>
                   </button>
@@ -430,7 +445,11 @@ function matchTags(match: ReverseDamageMatch): { text: string; tone: string }[] 
                         </div>
                       </div>
                       <div class="match-damage">
-                        <strong class="predicted-value" :title="`理论精确值：${damageNumber(match.predictedDamage)}`">{{ formatCritical(match.predictedDamage) }}</strong>
+                        <strong
+                          class="predicted-value damage-number-styled"
+                          v-bind="damageVisualAttrs(matchVisual(match))"
+                          :title="`理论精确值：${damageNumber(match.predictedDamage)}`"
+                        >{{ formatCritical(match.predictedDamage) }}</strong>
                         <span class="delta-value" :class="{ exact: match.absDelta <= 0.5 }">差值 {{ formatDelta(match.delta) }}</span>
                       </div>
                     </button>
@@ -562,7 +581,7 @@ button.reverse-team { container-type: inline-size; grid-template-columns: minmax
 .reverse-team :deep(strong) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .reverse-team :deep(.team-row-members) { grid-row: 2; grid-column: 1 / -1; flex-wrap: nowrap; gap: 4px; --team-portrait-size: min(var(--portrait-limit), calc((100cqi + 4px) / var(--member-count) - 4px)); }
 .reverse-team :deep(.team-row-trailing) { grid-row: 1; grid-column: 2; }
-.target-grid { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(200px, auto) auto; align-items: end; gap: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.target-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; gap: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
 .target-action { display: flex; align-items: flex-end; }
 .start-reverse-btn { min-width: 124px; height: var(--control-height-lg); min-height: var(--control-height-lg); padding: 0 20px; }
 .field-label, .buffs-caption { font-size: var(--font-body); font-weight: 700; color: var(--muted); }
@@ -623,7 +642,7 @@ button.reverse-team { container-type: inline-size; grid-template-columns: minmax
 .match-tag { background: var(--surface); color: var(--muted); }
 .hit-name { font-size: var(--font-control); font-weight: 700; overflow-wrap: anywhere; }
 .match-damage { display: grid; justify-items: end; gap: 2px; flex-shrink: 0; font-variant-numeric: tabular-nums; }
-.predicted-value { font-size: 20px; font-weight: 700; color: var(--element-pyro-deep); }
+.predicted-value { font-size: 20px; font-weight: 700; }
 .delta-value { font-weight: 600; color: var(--muted); }
 .delta-value.exact { color: var(--element-anemo-deep); }
 .match-buffs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; border-top: 1px solid var(--line); background: var(--surface); }

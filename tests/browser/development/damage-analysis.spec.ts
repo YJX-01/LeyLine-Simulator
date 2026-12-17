@@ -446,3 +446,136 @@ test('artifact optimizer runs set4 and multi-pair 2+2 searches, compares multipl
   expect(consoleErrors).toEqual([]);
   expect(pageErrors).toEqual([]);
 });
+
+test('reverse target fields split evenly and damage totals render element colors, reaction glow, lunar gradient, and black expected damage', async ({ page }) => {
+  test.setTimeout(60000);
+  const kaeyaFields = await catalogSnapshotFields('kaeya', 'favoniussword');
+  const kaeyaBuild: Build = {
+    ...kaeyaFields,
+    level: 90,
+    ascension: 6,
+    constellation: 0,
+    weaponLevel: 90,
+    weaponAscension: 6,
+    refinement: 1,
+    talents: { normal: 9, skill: 9, burst: 9 },
+    sets: [],
+    artifacts: [],
+  };
+
+  await page.goto('/');
+
+  // 1) DamageReverse: 实测伤害值 & 暴击状态 each take equal half-width
+  await page.getByTestId('workspace-nav-reverse').click();
+  const reverse = page.getByRole('region', { name: '伤害反推', exact: true });
+  await expect(reverse).toBeVisible({ timeout: 25000 });
+  const targetFields = reverse.locator('.target-grid > .target-field');
+  await expect(targetFields).toHaveCount(2);
+  const damageFieldBox = await targetFields.nth(0).boundingBox();
+  const critFieldBox = await targetFields.nth(1).boundingBox();
+  expect(damageFieldBox).not.toBeNull();
+  expect(critFieldBox).not.toBeNull();
+  expect(Math.abs(damageFieldBox!.width - critFieldBox!.width)).toBeLessThanOrEqual(2);
+
+  // 2) DamageCalculator: labels are 暴击伤害 / 期望伤害, expected is black, critical reflects element + melt reaction glow
+  const docs = await page.evaluate(async ({ kaeyaBuild }) => {
+    // @ts-expect-error Vite browser source URL.
+    const { createDamageCalculation } = await import('/src/domain/calculator/index.ts');
+    // @ts-expect-error Vite browser source URL.
+    const { defaultEnemy } = await import('/src/domain/workbench/real-project.ts');
+    // @ts-expect-error Vite browser source URL.
+    const { packDocument } = await import('/src/domain/shared/content-document.ts');
+    const hit = { definition: { group: 'characters', id: 'kaeya', namespace: 'builtin' }, hitId: 'kaeya.skill.param1' };
+    const cryoDoc = createDamageCalculation(kaeyaBuild, { hit, crit: 'expected', reaction: 'none' }, defaultEnemy());
+    const meltDoc = createDamageCalculation(kaeyaBuild, { hit, crit: 'expected', reaction: { type: 'melt', trigger: 'record-owner' } }, defaultEnemy());
+    return {
+      cryo: JSON.stringify(packDocument('damage-calculator', cryoDoc)),
+      melt: JSON.stringify(packDocument('damage-calculator', meltDoc)),
+    };
+  }, { kaeyaBuild });
+
+  await page.getByTestId('workspace-nav-calculator').click();
+  const calc = page.getByRole('region', { name: '伤害计算', exact: true });
+  await expect(calc).toBeVisible({ timeout: 25000 });
+
+  const fileInput = calc.getByLabel('打开伤害计算文件', { exact: true });
+  const criticalOutput = calc.getByTestId('calculator-critical');
+  const expectedOutput = calc.getByTestId('calculator-expected');
+
+  // Cryo hit: 暴击伤害 title is cryo deep, value is cryo primary + 1px deep edge, upright 800 weight, same size as black 期望伤害
+  await fileInput.setInputFiles({ name: 'kaeya-cryo.json', mimeType: 'application/json', buffer: Buffer.from(docs.cryo) });
+  await expect(criticalOutput).toHaveText(/[1-9]/);
+  const criticalLabel = calc.locator('.damage-totals .critical-total > span');
+  await expect(criticalLabel).toHaveText('暴击伤害');
+  await expect(criticalLabel).toHaveCSS('color', 'rgb(59, 108, 121)');
+  await expect(calc.locator('.damage-totals .expected-total > span')).toHaveText('期望伤害');
+  await expect(criticalOutput).toHaveAttribute('data-damage-element', 'cryo');
+  await expect(criticalOutput).toHaveCSS('color', 'rgb(115, 173, 188)');
+  await expect(criticalOutput).toHaveCSS('font-style', 'normal');
+  await expect(criticalOutput).toHaveCSS('font-weight', '800');
+  const sizeParity = await Promise.all([
+    criticalOutput.evaluate(el => getComputedStyle(el).fontSize),
+    expectedOutput.evaluate(el => getComputedStyle(el).fontSize),
+  ]);
+  expect(sizeParity[0]).toBe(sizeParity[1]);
+  const cryoFilter = await criticalOutput.evaluate(el => getComputedStyle(el).filter);
+  expect(cryoFilter).toContain('drop-shadow');
+  await expect(expectedOutput).toHaveCSS('color', 'rgb(40, 58, 54)');
+
+  // Cryo Melt hit: primary cryo color + crisp thin edge + pyro reaction glow (0px 1px 1px) in filter, no text-shadow
+  await fileInput.setInputFiles({ name: 'kaeya-melt.json', mimeType: 'application/json', buffer: Buffer.from(docs.melt) });
+  await expect(criticalOutput).toHaveAttribute('data-damage-reaction-glow', 'pyro');
+  const meltStyle = await criticalOutput.evaluate(el => {
+    const cs = getComputedStyle(el);
+    return { textShadow: cs.textShadow, filter: cs.filter, fontStyle: cs.fontStyle };
+  });
+  expect(meltStyle.fontStyle).toBe('normal');
+  expect(meltStyle.textShadow).toBe('none');
+  expect(meltStyle.filter).toContain('0px 1px 1px');
+  await expect(expectedOutput).toHaveCSS('color', 'rgb(40, 58, 54)');
+
+  // Lunar-Charged reaction via real damage picker UI: italic 0-50-100 gradient + crisp thin edge, no glow, black expected
+  await calc.getByRole('button', { name: '选择伤害', exact: true }).click();
+  const damagePicker = page.getByRole('dialog', { name: '选择伤害', exact: true });
+  await expect(damagePicker).toBeVisible();
+  await damagePicker.getByRole('button', { name: '月曜反应', exact: true }).click();
+  await damagePicker.getByRole('button', { name: /月感电/ }).click();
+  await expect(criticalOutput).toHaveText(/[1-9]/);
+  await expect(criticalOutput).toHaveAttribute('data-damage-gradient', 'lunar-charged');
+  const lunarStyle = await criticalOutput.evaluate(el => {
+    const cs = getComputedStyle(el);
+    return { bgImage: cs.backgroundImage, fontStyle: cs.fontStyle, textShadow: cs.textShadow, filter: cs.filter };
+  });
+  expect(lunarStyle.bgImage).toContain('linear-gradient');
+  expect(lunarStyle.fontStyle).toBe('italic');
+  expect(lunarStyle.textShadow).toBe('none');
+  expect(lunarStyle.filter).not.toContain('0px 1px 1px');
+  await expect(expectedOutput).toHaveCSS('color', 'rgb(40, 58, 54)');
+
+  // Cryo stellar-swirl and cryo stellar-conduct share identical gradient & outline styles
+  const cryoStellarParity = await page.locator('.workspace-design').evaluate(root => {
+    const a = document.createElement('span');
+    a.className = 'damage-number-styled';
+    a.dataset.damageGradient = 'stellar-swirl';
+    a.dataset.damageElement = 'cryo';
+    const b = document.createElement('span');
+    b.className = 'damage-number-styled';
+    b.dataset.damageGradient = 'stellar-conduct';
+    b.dataset.damageElement = 'cryo';
+    root.append(a, b);
+    const sa = getComputedStyle(a);
+    const sb = getComputedStyle(b);
+    const out = { sameBg: sa.backgroundImage === sb.backgroundImage, sameFilter: sa.filter === sb.filter };
+    a.remove();
+    b.remove();
+    return out;
+  });
+  expect(cryoStellarParity).toEqual({ sameBg: true, sameFilter: true });
+
+  // 3) DamageAnalysis context bar inherits lunar gradient for critical and black for expected
+  await page.getByTestId('workspace-nav-analysis').click();
+  const analysis = page.getByRole('region', { name: '伤害分析', exact: true });
+  const contextBar = analysis.getByRole('region', { name: '分析对象', exact: true });
+  await expect(contextBar.locator('.critical-stat dd')).toHaveAttribute('data-damage-gradient', 'lunar-charged');
+  await expect(contextBar.locator('.expected-stat dd')).toHaveCSS('color', 'rgb(40, 58, 54)');
+});

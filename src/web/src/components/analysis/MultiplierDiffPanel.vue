@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import type { CritBalanceSummary as CritBalanceData, MultiplierDiffResult } from '@leyline/engine';
+import type { DamageNumberVisual } from '../../domain/calculator';
 import type { FormulaNode } from '../../domain/shared/formula-tree';
 import DisclosureHeading from '../ui/DisclosureHeading.vue';
 import FormulaDrilldown from '../calculator/FormulaDrilldown.vue';
@@ -9,6 +10,7 @@ import MultiplierDiffTable from './MultiplierDiffTable.vue';
 
 const props = withDefaults(defineProps<{
   critBalance?: CritBalanceData | null;
+  damageVisual?: DamageNumberVisual;
   diff?: MultiplierDiffResult | null;
   formulaTree?: FormulaNode | null;
   loading?: boolean;
@@ -58,7 +60,7 @@ const hasContent = computed(() =>
     </p>
 
     <template v-else>
-      <CritBalanceSummary v-if="critBalance" :crit-balance="critBalance" />
+      <CritBalanceSummary v-if="critBalance" :crit-balance="critBalance" :damage-visual="damageVisual" />
 
       <MultiplierDiffTable v-if="diff?.buckets.length" :diff="diff" />
 

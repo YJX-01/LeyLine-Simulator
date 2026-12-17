@@ -2,10 +2,16 @@
 import { computed } from 'vue';
 import type { CritBalanceSummary } from '@leyline/engine';
 import { damageNumber } from '../../domain/calculator/factors';
-import { formatCritical, formatExpected } from '../../domain/calculator';
+import {
+  damageVisualAttrs,
+  formatCritical,
+  formatExpected,
+  type DamageNumberVisual,
+} from '../../domain/calculator';
 
 const props = defineProps<{
   critBalance: CritBalanceSummary;
+  damageVisual?: DamageNumberVisual;
 }>();
 
 function formatRatioPercent(value: number | null | undefined, decimals = 1): string {
@@ -135,6 +141,7 @@ const nonCritSingleDistinct = computed(() => {
           <span
             v-if="critBarGeometry.critPos !== null"
             class="crit-marker is-crit"
+            :data-element="damageVisual?.element"
             :style="{ left: `${critBarGeometry.critPos}%` }"
           />
         </div>
@@ -144,12 +151,15 @@ const nonCritSingleDistinct = computed(() => {
             <dd>{{ formatCritical(critBalance.nonCritDamage) }}</dd>
           </div>
           <div class="range-item is-expected" :title="exactDamageTooltip(critBalance.expectedDamage)">
-            <dt><span class="marker-dot" aria-hidden="true" />期望</dt>
-            <dd>{{ formatExpected(critBalance.expectedDamage) }}</dd>
+            <dt><span class="marker-dot" aria-hidden="true" />期望伤害</dt>
+            <dd class="damage-expected-value">{{ formatExpected(critBalance.expectedDamage) }}</dd>
           </div>
           <div class="range-item is-crit" :title="exactDamageTooltip(critBalance.critDamageValue)">
-            <dt><span class="marker-dot" aria-hidden="true" />暴击</dt>
-            <dd>{{ formatCritical(critBalance.critDamageValue) }}</dd>
+            <dt class="damage-label-styled" :data-damage-element="damageVisual?.element"><span class="marker-dot" :data-element="damageVisual?.element" aria-hidden="true" />暴击伤害</dt>
+            <dd
+              :class="critBalance.critDamageValue != null ? 'damage-number-styled' : undefined"
+              v-bind="critBalance.critDamageValue != null ? damageVisualAttrs(damageVisual) : {}"
+            >{{ formatCritical(critBalance.critDamageValue) }}</dd>
           </div>
         </dl>
       </div>
@@ -161,7 +171,7 @@ const nonCritSingleDistinct = computed(() => {
         :title="exactDamageTooltip(critBalance.expectedDamage ?? critBalance.critDamageValue)"
       >
         <dt>期望伤害</dt>
-        <dd class="is-accent">{{ formatExpected(critBalance.expectedDamage ?? critBalance.critDamageValue) }}</dd>
+        <dd class="damage-expected-value">{{ formatExpected(critBalance.expectedDamage ?? critBalance.critDamageValue) }}</dd>
       </div>
       <div
         v-if="nonCritSingleDistinct"
@@ -275,11 +285,11 @@ const nonCritSingleDistinct = computed(() => {
 .crit-marker.is-expected {
   width: 14px;
   height: 14px;
-  background: var(--element-anemo-deep);
+  background: var(--ink);
 }
 
 .crit-marker.is-crit {
-  background: var(--element-pyro-deep);
+  background: var(--el-deep, var(--element-pyro-deep));
 }
 
 .crit-range-readout {
@@ -300,8 +310,11 @@ const nonCritSingleDistinct = computed(() => {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--muted);
   font-size: var(--font-body);
+}
+
+.range-item:not(.is-crit) dt {
+  color: var(--muted);
 }
 
 .marker-dot {
@@ -312,8 +325,8 @@ const nonCritSingleDistinct = computed(() => {
 }
 
 .range-item.is-noncrit .marker-dot { background: var(--element-hydro-primary); }
-.range-item.is-expected .marker-dot { background: var(--element-anemo-deep); }
-.range-item.is-crit .marker-dot { background: var(--element-pyro-deep); }
+.range-item.is-expected .marker-dot { background: var(--ink); }
+.range-item.is-crit .marker-dot { background: var(--el-deep, var(--element-pyro-deep)); }
 
 .range-item dd {
   margin: 0;
@@ -324,8 +337,7 @@ const nonCritSingleDistinct = computed(() => {
 }
 
 .range-item.is-noncrit dd { color: var(--element-hydro-deep); }
-.range-item.is-expected dd { color: var(--element-anemo-deep); }
-.range-item.is-crit dd { color: var(--element-pyro-deep); }
+.range-item.is-expected dd { color: var(--ink); }
 
 @media (max-width: 640px) {
   .crit-metrics {

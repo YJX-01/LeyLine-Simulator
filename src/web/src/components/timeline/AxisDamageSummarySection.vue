@@ -14,8 +14,10 @@ import { buildRollBasis } from '../../domain/account/effective-roll-basis';
 import { teamArtifactEntries } from '../../domain/account/team-members';
 import {
   damageNumber,
+  damageVisualAttrs,
   formatCritical,
   formatExpected,
+  resolveDamagePresentation,
   stellarStages,
 } from '../../domain/calculator';
 import { realPartsLabels } from '../../domain/shared/workbench-labels';
@@ -141,6 +143,14 @@ const matchedHitChoice = computed(() => {
 const canInspectBuffs = computed(() => Boolean(props.diagnosis.damageRequest && props.diagnosis.activeBuffIcons.length > 0));
 
 const standalone = computed(() => props.diagnosis.standalone);
+const damageVisual = computed(() =>
+  resolveDamagePresentation({
+    element: props.diagnosis.hitElement,
+    reaction: props.selected.damage?.reaction,
+    real: props.selectedResult?.real,
+    standalone: standalone.value,
+  }),
+);
 const editableStandaloneCrit = computed(() => standalone.value?.contributors.length === 1 && !standalone.value.jointCrit);
 const stellarStage = computed(() => {
   if (standalone.value?.family !== 'stellar-swirl') return undefined;
@@ -406,12 +416,16 @@ const formatNumber = (value: number | null | undefined) =>
       </header>
       <div class="damage-totals" :class="{ 'is-updating': busy }">
         <div class="damage-total-cell critical-total" :class="{ 'inspector-damage': critMode === 'critical' }">
-          <span>暴击伤害值</span>
-          <output :title="exactCriticalTitle">{{ formattedCriticalDamage }}</output>
+          <span class="damage-label-styled" :data-damage-element="damageVisual?.element">暴击伤害</span>
+          <output
+            :class="diagnosis.criticalDamage != null ? 'damage-number-styled' : undefined"
+            v-bind="diagnosis.criticalDamage != null ? damageVisualAttrs(damageVisual) : {}"
+            :title="exactCriticalTitle"
+          >{{ formattedCriticalDamage }}</output>
         </div>
         <div class="damage-total-cell expected-total" :class="{ 'inspector-damage': critMode !== 'critical' }">
-          <span>期望伤害值</span>
-          <output :title="exactExpectedTitle">{{ formattedExpectedDamage }}</output>
+          <span>期望伤害</span>
+          <output class="damage-expected-value" :title="exactExpectedTitle">{{ formattedExpectedDamage }}</output>
         </div>
       </div>
       <div :id="`${idPrefix}-result-details`" v-show="resultExpanded" class="result-details">
@@ -675,6 +689,7 @@ const formatNumber = (value: number | null | undefined) =>
   gap: 2px;
   min-width: 0;
   padding-inline: 6px;
+  justify-items: start;
 }
 
 .damage-totals > div + div {
@@ -687,20 +702,19 @@ const formatNumber = (value: number | null | undefined) =>
   font-weight: 600;
 }
 
+.expected-total span {
+  color: var(--muted);
+}
+
 .damage-totals output {
   font-size: var(--font-dialog);
   font-weight: 700;
   line-height: 1.15;
-  color: inherit;
   overflow-wrap: anywhere;
 }
 
-.critical-total {
-  color: var(--element-pyro-deep);
-}
-
-.expected-total {
-  color: var(--element-anemo-deep);
+.expected-total output {
+  color: var(--ink);
 }
 
 .inspector-formula-wrap {

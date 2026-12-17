@@ -1,4 +1,6 @@
 :root {
+  --in-oklab: ;
+  --in-oklch: ;
   --ink:var(--neutral-ink); --text:var(--neutral-ink); --muted:var(--neutral-muted); --line:var(--neutral-line);
   --surface:var(--neutral-surface); --surface-raised:var(--neutral-raised); --surface-subtle:var(--neutral-canvas);
   --action:var(--element-anemo-deep); --focus:var(--element-hydro-deep);
@@ -11,6 +13,12 @@
   --library-page-margin:8px; --library-page-padding:20px;
   --control-height:var(--control-height-lg); --control-radius:7px; --control-font-size:var(--font-control); --control-font-weight:700;
 }
+@supports (background: linear-gradient(in oklab, white, black)) {
+  :root {
+    --in-oklab: in oklab;
+    --in-oklch: in oklch;
+  }
+}
 .ui-control { box-sizing:border-box; height:var(--control-height); min-height:var(--control-height); border:1px solid var(--line); border-radius:var(--control-radius); background:var(--surface-raised); color:var(--ink); font-size:var(--control-font-size); font-weight:var(--control-font-weight); }
 .workspace-design .ui-control input,.workspace-design .ui-control button,.workspace-design select.ui-control { font-weight:var(--control-font-weight); }
 .workspace-design { --ink:var(--neutral-ink); --text:var(--neutral-ink); --muted:var(--neutral-muted); --line:var(--neutral-line); --surface:var(--neutral-surface); --green:var(--element-anemo-deep); --fantasy-gold:var(--element-geo-primary); }
@@ -22,6 +30,102 @@
 [data-element='pyro'] { --el-primary:var(--element-pyro-primary); --el-light:var(--element-pyro-light); --el-deep:var(--element-pyro-deep); }
 [data-element='cryo'] { --el-primary:var(--element-cryo-primary); --el-light:var(--element-cryo-light); --el-deep:var(--element-cryo-deep); }
 [data-element='physical'] { --el-primary:var(--neutral-muted); --el-light:var(--neutral-canvas); --el-deep:var(--neutral-ink); }
+/* Damage number visual semantics: element primary fill, 1px deep edge, reaction glow, and lunar/stellar 0-50-100 gradients. */
+.workspace-design .damage-expected-value { color:var(--ink); }
+.workspace-design .damage-label-styled { color:var(--muted); }
+.workspace-design .damage-label-styled[data-damage-element='pyro'] { color:var(--element-pyro-deep); }
+.workspace-design .damage-label-styled[data-damage-element='hydro'] { color:var(--element-hydro-deep); }
+.workspace-design .damage-label-styled[data-damage-element='anemo'] { color:var(--element-anemo-deep); }
+.workspace-design .damage-label-styled[data-damage-element='electro'] { color:var(--element-electro-deep); }
+.workspace-design .damage-label-styled[data-damage-element='dendro'] { color:var(--element-dendro-deep); }
+.workspace-design .damage-label-styled[data-damage-element='cryo'] { color:var(--element-cryo-deep); }
+.workspace-design .damage-label-styled[data-damage-element='geo'] { color:var(--element-geo-deep); }
+.workspace-design .damage-label-styled[data-damage-element='physical'] { color:#56635F; }
+.workspace-design .damage-number-styled {
+  --dmg-primary:var(--neutral-muted);
+  --dmg-edge:var(--neutral-ink);
+  --dmg-art-white:var(--neutral-raised);
+  display:inline-block;
+  width:fit-content;
+  font-style:normal;
+  font-weight:800;
+  line-height:1.15;
+  color:var(--dmg-primary);
+  text-shadow:none;
+  filter:
+    drop-shadow(0.5px 0 0 var(--dmg-edge))
+    drop-shadow(-0.5px 0 0 var(--dmg-edge))
+    drop-shadow(0 0.5px 0 var(--dmg-edge))
+    drop-shadow(0 -0.5px 0 var(--dmg-edge));
+}
+.workspace-design .damage-number-styled[data-damage-element] {
+  font-weight:800;
+}
+.workspace-design .damage-number-styled[data-damage-element='pyro'] { --dmg-primary:var(--element-pyro-primary); --dmg-edge:var(--element-pyro-deep); }
+.workspace-design .damage-number-styled[data-damage-element='hydro'] { --dmg-primary:var(--element-hydro-primary); --dmg-edge:var(--element-hydro-deep); }
+.workspace-design .damage-number-styled[data-damage-element='anemo'] { --dmg-primary:var(--element-anemo-primary); --dmg-edge:var(--element-anemo-deep); }
+.workspace-design .damage-number-styled[data-damage-element='electro'] { --dmg-primary:var(--element-electro-primary); --dmg-edge:var(--element-electro-deep); }
+.workspace-design .damage-number-styled[data-damage-element='dendro'] { --dmg-primary:var(--element-dendro-primary); --dmg-edge:var(--element-dendro-deep); }
+.workspace-design .damage-number-styled[data-damage-element='cryo'] { --dmg-primary:var(--element-cryo-primary); --dmg-edge:var(--element-cryo-deep); }
+.workspace-design .damage-number-styled[data-damage-element='geo'] { --dmg-primary:var(--element-geo-primary); --dmg-edge:var(--element-geo-deep); }
+.workspace-design .damage-number-styled[data-damage-element='physical'] { --dmg-primary:var(--neutral-muted); --dmg-edge:var(--neutral-ink); }
+.workspace-design .damage-number-styled[data-damage-reaction-glow='pyro'] { --dmg-reaction-glow:var(--element-pyro-primary); }
+.workspace-design .damage-number-styled[data-damage-reaction-glow='hydro'] { --dmg-reaction-glow:var(--element-hydro-primary); }
+.workspace-design .damage-number-styled[data-damage-reaction-glow='anemo'] { --dmg-reaction-glow:var(--element-anemo-primary); }
+.workspace-design .damage-number-styled[data-damage-reaction-glow='electro'] { --dmg-reaction-glow:var(--element-electro-primary); }
+.workspace-design .damage-number-styled[data-damage-reaction-glow='dendro'] { --dmg-reaction-glow:var(--element-dendro-primary); }
+.workspace-design .damage-number-styled[data-damage-reaction-glow='cryo'] { --dmg-reaction-glow:var(--element-cryo-primary); }
+.workspace-design .damage-number-styled[data-damage-reaction-glow='geo'] { --dmg-reaction-glow:var(--element-geo-primary); }
+.workspace-design .damage-number-styled[data-damage-reaction-glow='physical'] { --dmg-reaction-glow:var(--neutral-muted); }
+/* 普通反应伤害：主元素原色 + 细深色边缘 (0.5px 四向 ≈ 1px 视觉描边) + 关联元素原色柔和发光 (0 1px 1px, 100%)，无实色阴影 */
+.workspace-design .damage-number-styled[data-damage-reaction-glow] {
+  filter:
+    drop-shadow(0.5px 0 0 var(--dmg-edge))
+    drop-shadow(-0.5px 0 0 var(--dmg-edge))
+    drop-shadow(0 0.5px 0 var(--dmg-edge))
+    drop-shadow(0 -0.5px 0 var(--dmg-edge))
+    drop-shadow(0 1px 1px var(--dmg-reaction-glow));
+}
+/* 月曜 / 星烁艺术字：斜体、0-50-100 渐变（元素原色 ↔ 统一纯白）、1px 深色边缘，无阴影无发光 */
+.workspace-design .damage-number-styled[data-damage-gradient] {
+  font-style:italic;
+  padding-inline-end:0.08em;
+  background-clip:text;
+  -webkit-background-clip:text;
+  color:transparent;
+  -webkit-text-fill-color:transparent;
+  text-shadow:none;
+}
+/* 月曜反应（上元素原色 → 中段过渡 → 下统一纯白） */
+.workspace-design .damage-number-styled[data-damage-gradient='lunar-charged'],
+.workspace-design .damage-number-styled[data-damage-gradient='lunar-bloom'],
+.workspace-design .damage-number-styled[data-damage-gradient='lunar-crystallize'] {
+  background-image:linear-gradient(
+    180deg var(--in-oklab),
+    var(--dmg-primary) 0%,
+    color-mix(in oklab, var(--dmg-primary) 50%, var(--dmg-art-white)) 50%,
+    var(--dmg-art-white) 100%
+  );
+}
+/* 星烁反应（上统一纯白 → 中段过渡 → 下元素原色；冰星扩散与冰星超导同为 cryo 元素自动一致） */
+.workspace-design .damage-number-styled[data-damage-gradient='stellar-swirl'],
+.workspace-design .damage-number-styled[data-damage-gradient='stellar-conduct'] {
+  background-image:linear-gradient(
+    180deg var(--in-oklab),
+    var(--dmg-art-white) 0%,
+    color-mix(in oklab, var(--dmg-primary) 50%, var(--dmg-art-white)) 50%,
+    var(--dmg-primary) 100%
+  );
+}
+@media (forced-colors: active) {
+  .workspace-design .damage-number-styled {
+    background-image:none;
+    color:CanvasText;
+    -webkit-text-fill-color:CanvasText;
+    text-shadow:none;
+    filter:none;
+  }
+}
 /* Shared controls inherit the reviewed character/artifact editor language. */
 .workspace-design { font-size:var(--font-body); }
 .workspace-design h1,.workspace-design h2,.workspace-design h3,.workspace-design p { margin:0; }

@@ -3,7 +3,10 @@ import type { DamageCalculatorDocument, DamageRequest, Enemy } from '@leyline/sc
 import { computed, defineAsyncComponent, onActivated, onBeforeUnmount, onDeactivated, ref, shallowRef, watch, watchEffect } from 'vue';
 import type { AccountArtifact } from '../../domain/account/account';
 import { equipmentConfigurationLabel } from '../../domain/account/character-loadout-name';
-import { emptyDamageRequest } from '../../domain/calculator';
+import {
+  emptyDamageRequest,
+  resolveDamagePresentation,
+} from '../../domain/calculator';
 import { downloadJsonText } from '../../domain/shared/download';
 import { defaultEnemy } from '../../domain/workbench/real-project';
 import { useAccountStore } from '../../stores/account';
@@ -153,6 +156,15 @@ const {
   standalone,
   onCalculate: () => { void actions.calculate(); },
 });
+
+const damageVisual = computed(() =>
+  resolveDamagePresentation({
+    element: hitElement.value,
+    reaction: damage.value.reaction,
+    real: criticalPoint.value?.real ?? expectedPoint.value?.real,
+    standalone: standalone.value,
+  }),
+);
 
 watch(document, (next, prev) => {
   invalidate({
@@ -446,6 +458,7 @@ defineExpose({ requestLeave: leaveCalculator });
       :team-requirement="selectedChoice?.teamRequirement"
       :guaranteed-crit="!standalone && selectedHit?.critical === 'always'"
       :damage="damage"
+      :damage-visual="damageVisual"
       :buffs="buffs"
       :build="hitOwner?.build"
       :actors="document?.project.candidate.actors"

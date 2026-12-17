@@ -1088,8 +1088,8 @@ test('P3-B3 F3 team/target buff projection, conditional buff picker, and inspect
   expect(Math.abs(dmgBox!.y - buffBox!.y)).toBeLessThanOrEqual(4);
   expect(buffBox!.x).toBeGreaterThan(dmgBox!.x + dmgBox!.width - 2);
   await expect(inspector.locator('.damage-totals')).toBeVisible();
-  await expect(inspector.locator('.damage-totals')).toContainText('暴击伤害值');
-  await expect(inspector.locator('.damage-totals')).toContainText('期望伤害值');
+  await expect(inspector.locator('.damage-totals')).toContainText('暴击伤害');
+  await expect(inspector.locator('.damage-totals')).toContainText('期望伤害');
   await expect(inspector.locator('.damage-totals')).not.toContainText('命中时刻');
   await expect(inspector.locator('.damage-totals .critical-total output')).toHaveText(/^\d+$/);
   await expect(inspector.locator('.damage-totals .expected-total output')).toHaveText(/^\d+\.\d$/);

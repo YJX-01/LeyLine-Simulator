@@ -7,7 +7,13 @@ import type { AccountCharacter } from '../../domain/account/account';
 import { teamArtifactEntries } from '../../domain/account/team-members';
 import type { OptimizationCandidateView } from '../../domain/analysis/types';
 import { calculatorBuffChoices } from '../../domain/calculator/buffs';
-import { calculatorIntervals, emptyDamageRequest } from '../../domain/calculator';
+import {
+  calculatorHitElement,
+  calculatorIntervals,
+  calculatorOnFieldActor,
+  emptyDamageRequest,
+  resolveDamagePresentation,
+} from '../../domain/calculator';
 import { buildDamageFormulaTree } from '../../domain/calculator/factors';
 import { realElementLabel } from '../../domain/shared/workbench-labels';
 import { loadSavedDamage } from '../../platform/saved-damage';
@@ -202,9 +208,41 @@ export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDam
   );
 
   const activeDamageRequest = computed(() => activeRecord.value?.damage ?? emptyDamageRequest());
-  const activeGuaranteedCrit = computed(() =>
-    !activeStandalone.value && findBuildHit(activeHitOwner.value?.build, activeDamageRequest.value.hit)?.hit.critical === 'always',
+  const activeSelectedBinding = computed(() =>
+    !activeStandalone.value ? findBuildHit(activeHitOwner.value?.build, activeDamageRequest.value.hit) : undefined,
   );
+  const activeGuaranteedCrit = computed(() =>
+    !activeStandalone.value && activeSelectedBinding.value?.hit.critical === 'always',
+  );
+  const activeDamageVisual = computed(() => {
+    const doc = effectiveDisplayDocument.value;
+    const record = activeRecord.value;
+    const owner = activeHitOwner.value;
+    const selected = activeSelectedBinding.value;
+    let resolvedElement = activeStandalone.value?.element ?? selected?.hit.element;
+    if (!activeStandalone.value && selected && doc && owner) {
+      const timeMs = record?.timeMs ?? 0;
+      if (selected.hit.coordinated) {
+        const dealer = calculatorOnFieldActor(doc.project, activeDamageRequest.value, timeMs, record?.id);
+        resolvedElement = dealer?.build?.character.identity.element ?? dealer?.element ?? resolvedElement;
+      } else {
+        resolvedElement = calculatorHitElement(
+          doc.project,
+          activeDamageRequest.value,
+          selected,
+          owner.id,
+          timeMs,
+          record?.id,
+        ) ?? resolvedElement;
+      }
+    }
+    return resolveDamagePresentation({
+      element: resolvedElement,
+      reaction: activeDamageRequest.value.reaction,
+      real: activeCriticalPoint.value?.real ?? activeExpectedPoint.value?.real,
+      standalone: activeStandalone.value,
+    });
+  });
 
   const formulaTree = computed(() => {
     const real = activeCriticalPoint.value?.real ?? activeExpectedPoint.value?.real;
@@ -503,6 +541,7 @@ export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDam
     activeWorking,
     activeCriticalPoint,
     activeExpectedDisplayValue,
+    activeDamageVisual,
     baselineExpectedDamage,
     artifacts,
     formulaTree,

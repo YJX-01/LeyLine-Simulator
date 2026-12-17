@@ -242,7 +242,7 @@ const emit = defineEmits<{
 }
 
 .candidate-damage {
-  color: var(--element-anemo-deep);
+  color: var(--ink);
   font-size: var(--font-dialog);
   font-weight: 700;
   font-variant-numeric: tabular-nums;

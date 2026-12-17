@@ -11,6 +11,13 @@ export {
   stellarStages,
 } from './presentation';
 export {
+  damageVisualAttrs,
+  resolveDamagePresentation,
+  type DamageGradientKind,
+  type DamageNumberVisual,
+  type DamagePresentationInput,
+} from './damage-style';
+export {
   buffOriginTone,
   buffScopeInfo,
   buffValueTone,

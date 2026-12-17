@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import type { AccountArtifact } from '../../domain/account/account';
 import { damageNumber } from '../../domain/calculator/factors';
-import { formatCritical, formatExpected } from '../../domain/calculator';
+import {
+  damageVisualAttrs,
+  formatCritical,
+  formatExpected,
+  type DamageNumberVisual,
+} from '../../domain/calculator';
 import ArtifactSetSummary from '../account/ArtifactSetSummary.vue';
 
 defineProps<{
@@ -13,6 +18,7 @@ defineProps<{
   standaloneElementLabel?: string;
   criticalValue?: number | null;
   expectedValue?: number | null;
+  damageVisual?: DamageNumberVisual;
 }>();
 </script>
 
@@ -38,14 +44,17 @@ defineProps<{
     </div>
     <dl class="context-damages">
       <div class="damage-stat critical-stat">
-        <dt>暴击伤害</dt>
+        <dt class="damage-label-styled" :data-damage-element="damageVisual?.element">暴击伤害</dt>
         <dd
+          :class="criticalValue != null ? 'damage-number-styled' : undefined"
+          v-bind="criticalValue != null ? damageVisualAttrs(damageVisual) : {}"
           :title="criticalValue != null ? '精确值：' + damageNumber(criticalValue) : undefined"
         >{{ formatCritical(criticalValue) }}</dd>
       </div>
       <div class="damage-stat expected-stat">
         <dt>期望伤害</dt>
         <dd
+          class="damage-expected-value"
           :title="expectedValue != null ? '精确值：' + damageNumber(expectedValue) : undefined"
         >{{ formatExpected(expectedValue) }}</dd>
       </div>
@@ -132,11 +141,15 @@ defineProps<{
   display: grid;
   gap: 2px;
   min-width: 0;
+  justify-items: start;
 }
 
 .damage-stat dt {
-  color: var(--muted);
   font-size: var(--font-body);
+}
+
+.expected-stat dt {
+  color: var(--muted);
 }
 
 .damage-stat dd {
@@ -147,12 +160,8 @@ defineProps<{
   overflow-wrap: anywhere;
 }
 
-.critical-stat dd {
-  color: var(--element-pyro-deep);
-}
-
 .expected-stat dd {
-  color: var(--element-anemo-deep);
+  color: var(--ink);
 }
 
 @media (max-width: 700px) {
