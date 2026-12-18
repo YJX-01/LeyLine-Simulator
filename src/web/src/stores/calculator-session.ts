@@ -4,6 +4,16 @@ import type { AxisResponse, Build, DamageCalculatorDocument, Project, StatKey } 
 import type { TeamConfigurationRef } from '../domain/account/team-members';
 import type { CalculatorBuff } from '../domain/calculator/buffs';
 
+export type TimelineAnalysisScope = 'selection' | 'time-range' | 'objective' | 'all';
+
+export interface PendingTimelineAnalysisIntent {
+  accountId: string;
+  scope: TimelineAnalysisScope;
+  recordIds?: string[];
+  timeRange?: { startMs: number; endMs: number };
+  seq: number;
+}
+
 export interface CalculatorSessionSnapshot {
   revision: number;
   accountId: string;
@@ -33,6 +43,7 @@ export const useCalculatorSessionStore = defineStore('calculator-session', () =>
   const evictedAccount = shallowRef<{ id: string; seq: number }>();
   const clearedAllSeq = ref(0);
   const pendingImport = shallowRef<{ accountId: string; document: DamageCalculatorDocument; seq: number }>();
+  const pendingTimelineAnalysis = shallowRef<PendingTimelineAnalysisIntent>();
   let sequence = 0;
 
   function setActiveAccountId(id: string) {
@@ -75,6 +86,7 @@ export const useCalculatorSessionStore = defineStore('calculator-session', () =>
   function evictAccount(accountId: string) {
     clear(accountId);
     if (pendingImport.value?.accountId === accountId) pendingImport.value = undefined;
+    if (pendingTimelineAnalysis.value?.accountId === accountId) pendingTimelineAnalysis.value = undefined;
     accountEpochs.value = {
       ...accountEpochs.value,
       [accountId]: (accountEpochs.value[accountId] ?? 0) + 1,
@@ -85,6 +97,7 @@ export const useCalculatorSessionStore = defineStore('calculator-session', () =>
   function evictAll() {
     clear();
     pendingImport.value = undefined;
+    pendingTimelineAnalysis.value = undefined;
     accountEpochs.value = {};
     clearedAllSeq.value++;
   }
@@ -101,6 +114,27 @@ export const useCalculatorSessionStore = defineStore('calculator-session', () =>
     return current.document;
   }
 
+  function requestTimelineAnalysis(
+    accountId: string,
+    payload: Omit<PendingTimelineAnalysisIntent, 'accountId' | 'seq'>,
+  ) {
+    if (!accountId) return;
+    pendingTimelineAnalysis.value = {
+      accountId,
+      scope: payload.scope,
+      ...(payload.recordIds ? { recordIds: [...new Set(payload.recordIds)] } : {}),
+      ...(payload.timeRange ? { timeRange: { ...payload.timeRange } } : {}),
+      seq: ++sequence,
+    };
+  }
+
+  function consumePendingTimelineAnalysis(accountId: string): PendingTimelineAnalysisIntent | undefined {
+    const current = pendingTimelineAnalysis.value;
+    if (!current || current.accountId !== accountId) return undefined;
+    pendingTimelineAnalysis.value = undefined;
+    return current;
+  }
+
   return {
     activeAccountId,
     snapshot,
@@ -109,6 +143,7 @@ export const useCalculatorSessionStore = defineStore('calculator-session', () =>
     evictedAccount,
     clearedAllSeq,
     pendingImport,
+    pendingTimelineAnalysis,
     setActiveAccountId,
     snapshotFor,
     epochFor,
@@ -118,5 +153,7 @@ export const useCalculatorSessionStore = defineStore('calculator-session', () =>
     evictAll,
     requestImport,
     consumePendingImport,
+    requestTimelineAnalysis,
+    consumePendingTimelineAnalysis,
   };
 });

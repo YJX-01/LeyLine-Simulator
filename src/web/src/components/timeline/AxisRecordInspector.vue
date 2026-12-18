@@ -21,6 +21,7 @@ import {
   type TimelineRecordEdit,
   type TimeUnit,
 } from '../../domain/timeline';
+import type { TimelineTimeRange } from '../../stores/axis-editor';
 import {
   actorLabel,
   definitionLabel,
@@ -48,6 +49,7 @@ const props = withDefaults(defineProps<{
   selectedResult?: EvaluationResult['points'][number];
   selectedBuffBar?: ProjectedBuffBar;
   selectedStateItem?: ProjectedStateItem;
+  timeRange?: TimelineTimeRange | null;
   selectedTarget: boolean;
   cursorMs?: number;
   actorId?: string;
@@ -89,6 +91,10 @@ const emit = defineEmits<{
   'batch-target': [checked: boolean];
   'jump-record': [id: string];
   'select-buff': [bar: ProjectedBuffBar];
+  'open-analysis': [payload: { scope: 'selection' | 'time-range'; recordIds: string[]; timeRange?: TimelineTimeRange }];
+  'open-optimizer': [payload: { scope: 'selection' | 'time-range'; recordIds: string[]; timeRange?: TimelineTimeRange }];
+  'select-range-damages': [recordIds: string[]];
+  'clear-time-range': [];
 }>();
 
 const preferences = useLibraryPreferencesStore();
@@ -109,11 +115,14 @@ const multiSelection = computed(() => {
   if (ids.size <= 1) return null;
   const rows = props.project.timeline.filter(entry => ids.has(entry.id));
   if (rows.length <= 1) return null;
-  const minMs = Math.min(...rows.map(entry => entry.timeMs));
-  const maxMs = Math.max(...rows.map(entry => entry.timeMs));
   const damageCount = rows.filter(entry => entry.kind === 'damage').length;
-  return { count: rows.length, minMs, maxMs, damageCount };
+  return { count: rows.length, damageCount };
 });
+
+const hasTimeRangeInspection = computed(() => Boolean(
+  !multiSelection.value && !props.selectedBuffBar && !props.selectedStateItem && !props.selected
+  && props.timeRange && props.timeRange.endMs > props.timeRange.startMs,
+));
 
 const buffInspection = computed(() => {
   if (multiSelection.value || !props.selectedBuffBar) return null;
@@ -293,91 +302,33 @@ function cleanText(value: string): string {
           </svg>
         </button>
 
-        <template v-if="multiSelection">
-          <StatusBadge class="subtle-tag" :label="`已选 ${multiSelection.count} 项`" state="complete" tone="hydro" description="当前批量选中的记录数量" :accessible-name="`已选 ${multiSelection.count} 项`" />
-        </template>
-        <template v-else-if="buffInspection">
-          <StatusBadge
-            class="subtle-tag"
-            label="增益"
-            :state="buffInspection.disabled ? 'missing' : 'complete'"
-            description="所选增益条"
-            accessible-name="增益"
-          />
-        </template>
-        <template v-else-if="selectedStateItem">
-          <StatusBadge
-            class="subtle-tag"
-            label="状态"
-            state="complete"
-            tone="hydro"
-            :description="selectedStateItem.label"
-            accessible-name="状态"
-          />
-        </template>
+        <StatusBadge v-if="multiSelection" class="subtle-tag" :label="`已选 ${multiSelection.count} 项`" state="complete" tone="hydro" description="当前批量选中的记录数量" :accessible-name="`已选 ${multiSelection.count} 项`" />
+        <StatusBadge v-else-if="buffInspection" class="subtle-tag" label="增益" :state="buffInspection.disabled ? 'missing' : 'complete'" description="所选增益条" accessible-name="增益" />
+        <StatusBadge v-else-if="selectedStateItem" class="subtle-tag" label="状态" state="complete" tone="hydro" :description="selectedStateItem.label" accessible-name="状态" />
         <template v-else-if="selected">
           <StatusBadge class="subtle-tag" :label="selectedTypeLabel" state="complete" tone="hydro" :description="`记录类型：${selectedTypeLabel}`" :accessible-name="selectedTypeLabel" />
-          <StatusBadge
-            v-if="selectedDamageSnapshotHint"
-            class="subtle-tag"
-            label="锁面板"
-            state="complete"
-            tone="electro"
-            :description="selectedDamageSnapshotHint"
-            :accessible-name="selectedDamageSnapshotHint"
-          />
-          <span v-if="isCollapsible && collapsed && selected.kind === 'damage'" class="head-dmg-inline">
-            {{ formatNumber(selectedResult?.value) }}
-          </span>
+          <StatusBadge v-if="selectedDamageSnapshotHint" class="subtle-tag" label="锁面板" state="complete" tone="electro" :description="selectedDamageSnapshotHint" :accessible-name="selectedDamageSnapshotHint" />
+          <span v-if="isCollapsible && collapsed && selected.kind === 'damage'" class="head-dmg-inline">{{ formatNumber(selectedResult?.value) }}</span>
+        </template>
+        <template v-else-if="hasTimeRangeInspection && timeRange">
+          <StatusBadge class="subtle-tag" label="时间区间" state="complete" tone="hydro" description="时间轴框选的时间区间伤害汇总" accessible-name="时间区间" />
+          <span class="head-cursor-time">{{ formatTimestampReadout(timeRange.startMs) }} – {{ formatTimestampReadout(timeRange.endMs) }}</span>
         </template>
         <template v-else>
-          <StatusBadge
-            class="subtle-tag"
-            :label="focusLayer === 'buffs' ? '当前增益' : '实时面板'"
-            state="complete"
-            :tone="focusLayer === 'buffs' ? 'hydro' : undefined"
-            :description="focusLayer === 'buffs' ? '当前播放头时刻生效的增益' : '当前播放头时刻角色实时面板'"
-            :accessible-name="focusLayer === 'buffs' ? '当前增益' : '实时面板'"
-          />
+          <StatusBadge class="subtle-tag" :label="focusLayer === 'buffs' ? '当前增益' : '实时面板'" state="complete" :tone="focusLayer === 'buffs' ? 'hydro' : undefined" :description="focusLayer === 'buffs' ? '当前播放头时刻生效的增益' : '当前播放头时刻角色实时面板'" :accessible-name="focusLayer === 'buffs' ? '当前增益' : '实时面板'" />
           <span class="head-cursor-time">{{ formatTimestampReadout(cursorMs) }}</span>
         </template>
       </div>
 
       <div class="head-actions">
-        <button
-          v-if="buffInspection?.triggerRecordId"
-          type="button"
-          class="ui-action soft"
-          data-size="sm"
-          data-accent="anemo"
-          @click="emit('jump-record', buffInspection.triggerRecordId)"
-        >
-          定位上级
-        </button>
+        <template v-if="selected && selected.kind === 'damage' && !multiSelection && !buffInspection && !selectedStateItem">
+          <button type="button" class="ui-action soft" data-size="sm" data-accent="anemo" title="转到伤害分析" @click="emit('open-analysis', { scope: 'selection', recordIds: [selected.id] })">分析</button>
+          <button type="button" class="ui-action soft" data-size="sm" data-accent="anemo" title="转到圣遗物优化" @click="emit('open-optimizer', { scope: 'selection', recordIds: [selected.id] })">优化</button>
+        </template>
+        <button v-if="buffInspection?.triggerRecordId" type="button" class="ui-action soft" data-size="sm" data-accent="anemo" @click="emit('jump-record', buffInspection.triggerRecordId)">定位上级</button>
         <template v-else-if="selected && !multiSelection && !buffInspection && selected.derivedFrom">
-          <button
-            v-if="selectedDerivedParentExists"
-            type="button"
-            class="ui-action soft"
-            data-size="sm"
-            data-accent="anemo"
-            aria-label="定位上级"
-            @click="emit('jump-record', selected.derivedFrom.actionRecordId)"
-          >
-            定位上级
-          </button>
-          <button
-            type="button"
-            class="ui-action soft"
-            data-size="sm"
-            data-accent="hydro"
-            :disabled="locked"
-            aria-label="移出组"
-            title="解除与上级的联动，改为独立记录"
-            @click="submit({ field: 'ungroup' })"
-          >
-            移出组
-          </button>
+          <button v-if="selectedDerivedParentExists" type="button" class="ui-action soft" data-size="sm" data-accent="anemo" aria-label="定位上级" @click="emit('jump-record', selected.derivedFrom.actionRecordId)">定位上级</button>
+          <button type="button" class="ui-action soft" data-size="sm" data-accent="hydro" :disabled="locked" aria-label="移出组" title="解除与上级的联动，改为独立记录" @click="submit({ field: 'ungroup' })">移出组</button>
         </template>
         <button
           v-if="buffInspection?.isConfirmedRecord && buffInspection.bar.recordId"
@@ -429,8 +380,13 @@ function cleanText(value: string): string {
 
     <div v-if="!(isCollapsible && collapsed)" class="inspector-body">
       <AxisMultiSelectInspector
-        v-if="multiSelection"
-        :damage-count="multiSelection.damageCount"
+        v-if="multiSelection || hasTimeRangeInspection"
+        :mode="multiSelection ? 'selection' : 'time-range'"
+        :project="project"
+        :result="result"
+        :selected-ids="selectedIds"
+        :damage-count="multiSelection?.damageCount ?? 0"
+        :time-range="timeRange"
         :time-unit="timeUnit"
         :fps="fps"
         :dock="dock"
@@ -438,6 +394,10 @@ function cleanText(value: string): string {
         @batch-clone="emit('batch-clone')"
         @batch-delete="emit('batch-delete')"
         @batch-target="checked => emit('batch-target', checked)"
+        @open-analysis="payload => emit('open-analysis', payload)"
+        @open-optimizer="payload => emit('open-optimizer', payload)"
+        @select-range-damages="ids => emit('select-range-damages', ids)"
+        @clear-time-range="emit('clear-time-range')"
       />
 
       <AxisBuffInspector
@@ -926,7 +886,8 @@ function cleanText(value: string): string {
   line-height: 1.2;
 }
 
-.subpanel-count {
+.subpanel-count,
+.summary-source-tag {
   display: inline-flex;
   align-items: center;
   min-height: 20px;
@@ -936,6 +897,7 @@ function cleanText(value: string): string {
   color: var(--element-anemo-deep);
   font-size: var(--font-timeline-compact);
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .subpanel-body {
@@ -954,19 +916,6 @@ function cleanText(value: string): string {
 
 .meta-act-btn {
   padding-inline: 8px;
-}
-
-.summary-source-tag {
-  display: inline-flex;
-  align-items: center;
-  min-height: 20px;
-  padding: 0 7px;
-  border-radius: 5px;
-  background: var(--element-anemo-light);
-  color: var(--element-anemo-deep);
-  font-size: var(--font-timeline-compact);
-  font-weight: 700;
-  white-space: nowrap;
 }
 
 .def-name {

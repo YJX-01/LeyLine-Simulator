@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { RulerTick, SnapGuide, TimelineOrientation, TimeUnit } from '../../domain/timeline';
-import type { TimelineMarker } from '../../stores/axis-editor';
+import { formatTimelineTime, type RulerTick, type SnapGuide, type TimelineOrientation, type TimeUnit } from '../../domain/timeline';
+import type { TimelineMarker, TimelineTimeRange } from '../../stores/axis-editor';
 import type { RulerGhostState } from '../../composables/use-timeline-canvas-interaction';
 
 defineProps<{
@@ -11,6 +11,7 @@ defineProps<{
   cursorPx: number;
   ticks: readonly RulerTick[];
   markers: readonly TimelineMarker[];
+  timeRange?: TimelineTimeRange | null;
   rulerGhost: RulerGhostState | null;
   snapGuides?: readonly SnapGuide[];
   pxAt: (ms: number) => number;
@@ -21,12 +22,14 @@ const emit = defineEmits<{
   'ruler-move': [event: MouseEvent, target: HTMLElement];
   'ruler-leave': [];
   'ruler-context': [event: MouseEvent, target: HTMLElement];
+  'time-range-resizestart': [event: PointerEvent, edge: 'start' | 'end'];
+  'inspect-time-range': [];
 }>();
 </script>
 
 <template>
   <div v-if="orientation === 'horizontal'" class="h-ruler-row">
-    <div class="h-sticky-head ruler-head" title="时间标尺（拖动搓轴 / 右键菜单）">
+    <div class="h-sticky-head ruler-head" title="时间标尺（拖动搓轴 / Shift+拖动框选区间 / 右键菜单）">
       <svg class="head-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
       <span class="ruler-unit-tag">{{ timeUnit === 'ms' ? 'ms' : timeUnit === 'frame' ? `${fps}f` : 's' }}</span>
     </div>
@@ -37,6 +40,32 @@ const emit = defineEmits<{
       @mouseleave="emit('ruler-leave')"
       @contextmenu.prevent="emit('ruler-context', $event, $event.currentTarget as HTMLElement)"
     >
+      <div
+        v-if="timeRange && timeRange.endMs > timeRange.startMs"
+        class="h-time-range"
+        :style="{ left: `${pxAt(timeRange.startMs)}px`, width: `${Math.max(4, pxAt(timeRange.endMs) - pxAt(timeRange.startMs))}px` }"
+        :title="`时间区间 ${formatTimelineTime(timeRange.startMs, timeUnit, fps)} – ${formatTimelineTime(timeRange.endMs, timeUnit, fps)}（${formatTimelineTime(timeRange.endMs - timeRange.startMs, timeUnit, fps)}）`"
+      >
+        <span
+          class="h-range-handle is-start"
+          aria-label="调整时间区间起点"
+          @pointerdown.stop="emit('time-range-resizestart', $event, 'start')"
+        ></span>
+        <button
+          v-if="pxAt(timeRange.endMs) - pxAt(timeRange.startMs) >= 44"
+          type="button"
+          class="h-range-label"
+          data-ui-badge="mini"
+          title="查看区间伤害汇总"
+          @pointerdown.stop
+          @click.stop="emit('inspect-time-range')"
+        >{{ formatTimelineTime(timeRange.endMs - timeRange.startMs, timeUnit, fps) }}</button>
+        <span
+          class="h-range-handle is-end"
+          aria-label="调整时间区间终点"
+          @pointerdown.stop="emit('time-range-resizestart', $event, 'end')"
+        ></span>
+      </div>
       <span
         v-for="tick in ticks"
         :key="`h-${tick.kind}-${tick.timeMs}`"
@@ -69,7 +98,7 @@ const emit = defineEmits<{
   </div>
 
   <div v-else class="v-ruler-col">
-    <div class="v-col-head v-ruler-head" title="时间标尺（拖动搓轴 / 右键菜单）">
+    <div class="v-col-head v-ruler-head" title="时间标尺（拖动搓轴 / Shift+拖动框选区间 / 右键菜单）">
       <svg class="head-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
       <span class="ruler-unit-tag">{{ timeUnit === 'ms' ? 'ms' : timeUnit === 'frame' ? `${fps}f` : 's' }}</span>
     </div>
@@ -81,6 +110,32 @@ const emit = defineEmits<{
       @mouseleave="emit('ruler-leave')"
       @contextmenu.prevent="emit('ruler-context', $event, $event.currentTarget as HTMLElement)"
     >
+      <div
+        v-if="timeRange && timeRange.endMs > timeRange.startMs"
+        class="v-time-range"
+        :style="{ top: `${pxAt(timeRange.startMs)}px`, height: `${Math.max(4, pxAt(timeRange.endMs) - pxAt(timeRange.startMs))}px` }"
+        :title="`时间区间 ${formatTimelineTime(timeRange.startMs, timeUnit, fps)} – ${formatTimelineTime(timeRange.endMs, timeUnit, fps)}（${formatTimelineTime(timeRange.endMs - timeRange.startMs, timeUnit, fps)}）`"
+      >
+        <span
+          class="v-range-handle is-start"
+          aria-label="调整时间区间起点"
+          @pointerdown.stop="emit('time-range-resizestart', $event, 'start')"
+        ></span>
+        <button
+          v-if="pxAt(timeRange.endMs) - pxAt(timeRange.startMs) >= 24"
+          type="button"
+          class="v-range-label"
+          data-ui-badge="mini"
+          title="查看区间伤害汇总"
+          @pointerdown.stop
+          @click.stop="emit('inspect-time-range')"
+        >{{ formatTimelineTime(timeRange.endMs - timeRange.startMs, timeUnit, fps) }}</button>
+        <span
+          class="v-range-handle is-end"
+          aria-label="调整时间区间终点"
+          @pointerdown.stop="emit('time-range-resizestart', $event, 'end')"
+        ></span>
+      </div>
       <div
         v-for="tick in ticks"
         :key="`v-${tick.kind}-${tick.timeMs}`"
@@ -421,5 +476,80 @@ const emit = defineEmits<{
 .v-ruler-snap.is-grid {
   width: 12px;
   border-top: 1px dashed var(--element-hydro-deep);
+}
+
+.h-time-range {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: color-mix(in srgb, var(--element-hydro-primary) 26%, transparent);
+  border-left: 2px solid var(--element-hydro-deep);
+  border-right: 2px solid var(--element-hydro-deep);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 2px;
+  z-index: 8;
+}
+
+.h-range-label,
+.v-range-label {
+  border: 0;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: var(--element-hydro-deep);
+  color: var(--surface-raised);
+  font-size: var(--font-badge-mini);
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.h-range-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  cursor: ew-resize;
+  z-index: 9;
+}
+
+.h-range-handle.is-start {
+  left: -5px;
+}
+
+.h-range-handle.is-end {
+  right: -5px;
+}
+
+.v-time-range {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: color-mix(in srgb, var(--element-hydro-primary) 26%, transparent);
+  border-top: 2px solid var(--element-hydro-deep);
+  border-bottom: 2px solid var(--element-hydro-deep);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 8;
+}
+
+.v-range-handle {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 8px;
+  cursor: ns-resize;
+  z-index: 9;
+}
+
+.v-range-handle.is-start {
+  top: -5px;
+}
+
+.v-range-handle.is-end {
+  bottom: -5px;
 }
 </style>

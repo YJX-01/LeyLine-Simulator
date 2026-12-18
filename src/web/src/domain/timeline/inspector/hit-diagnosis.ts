@@ -75,6 +75,13 @@ function computeDamageHeadlineTotals(
 
   const real = point?.real;
   const output = real?.structured?.outputs[0];
+  if (output?.computation.kind === 'bound-aggregate' && output.contributorIds.length > 1) {
+    const isExpectedAggregate = (output.aggregation?.states.length ?? 0) > 1;
+    return {
+      criticalDamage: null,
+      expectedDamage: isExpectedAggregate ? val : null,
+    };
+  }
   const trace = real?.structured?.trace ?? [];
   const activeCritMult = real?.parts.crit;
 
@@ -382,5 +389,140 @@ export function buildTimelineDamageDiagnosis(
     radianceSpec,
     extraEventFields,
     captureSpec,
+  };
+}
+
+export interface TimelineDamageSelectionActorRow {
+  actorId: string;
+  actorName: string;
+  hitCount: number;
+  knownCount: number;
+  expectedDamage: number;
+  share: number;
+}
+
+export interface TimelineDamageSelectionSummary {
+  recordIds: string[];
+  hitCount: number;
+  knownCount: number;
+  totalExpectedDamage: number;
+  startMs: number | null;
+  endMs: number | null;
+  durationMs: number | null;
+  dps: number | null;
+  byActor: TimelineDamageSelectionActorRow[];
+}
+
+function compareTimelineOrder(a: TimelineRecord, b: TimelineRecord): number {
+  return a.timeMs - b.timeMs || a.order - b.order || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+}
+
+/** Collect only explicit damage records (`kind === 'damage'`) from a selection of timeline IDs. */
+export function resolveSelectedDamageRecordIds(
+  project: Project,
+  selectedIds: readonly string[],
+): string[] {
+  if (!selectedIds.length) return [];
+  const idSet = new Set(selectedIds);
+  return project.timeline
+    .filter(record => record.kind === 'damage' && idSet.has(record.id))
+    .sort(compareTimelineOrder)
+    .map(record => record.id);
+}
+
+/** Collect all damage records (`kind === 'damage'`) whose timestamps fall inside `[startMs, endMs]`. */
+export function resolveDamageRecordIdsInRange(
+  project: Project,
+  range: { startMs: number; endMs: number } | null | undefined,
+): string[] {
+  if (!range || !Number.isFinite(range.startMs) || !Number.isFinite(range.endMs)) return [];
+  const startMs = Math.min(range.startMs, range.endMs);
+  const endMs = Math.max(range.startMs, range.endMs);
+  if (endMs <= startMs) return [];
+  return project.timeline
+    .filter(record => record.kind === 'damage' && record.timeMs >= startMs && record.timeMs <= endMs)
+    .sort(compareTimelineOrder)
+    .map(record => record.id);
+}
+
+/** Summarize unified expected damage, DPS, and per-actor shares for a set of timeline damage records. */
+export function summarizeTimelineDamageSelection(
+  project: Project,
+  result: EvaluationResult | undefined,
+  recordIds: readonly string[],
+  options?: { timeRange?: { startMs: number; endMs: number } | null },
+): TimelineDamageSelectionSummary {
+  const idSet = new Set(recordIds);
+  const records = project.timeline
+    .filter(record => record.kind === 'damage' && idSet.has(record.id))
+    .sort(compareTimelineOrder);
+
+  const actorMap = new Map(project.candidate.actors.map(actor => [actor.id, actor]));
+  const pointMap = new Map((result?.points ?? []).map(point => [point.id, point]));
+  const byActorMap = new Map<string, TimelineDamageSelectionActorRow>();
+
+  let knownCount = 0;
+  let totalExpectedDamage = 0;
+
+  for (const record of records) {
+    const primaryActorId = getHitRecipientActorIds(record)[0] ?? record.actor;
+    const actor = actorMap.get(primaryActorId);
+    const point = pointMap.get(record.id);
+    const selected = record.damage ? findBuildHit(actor?.build, record.damage.hit) : undefined;
+    const headline = computeDamageHeadlineTotals(point, selected);
+    const expected = headline.expectedDamage
+      ?? (point?.value != null && Number.isFinite(point.value) ? point.value : null);
+
+    let row = byActorMap.get(primaryActorId);
+    if (!row) {
+      row = {
+        actorId: primaryActorId,
+        actorName: actor?.name ?? actor?.build?.character.identity.name ?? primaryActorId,
+        hitCount: 0,
+        knownCount: 0,
+        expectedDamage: 0,
+        share: 0,
+      };
+      byActorMap.set(primaryActorId, row);
+    }
+    row.hitCount++;
+
+    if (expected !== null && Number.isFinite(expected)) {
+      knownCount++;
+      row.knownCount++;
+      totalExpectedDamage += expected;
+      row.expectedDamage += expected;
+    }
+  }
+
+  const byActor = [...byActorMap.values()]
+    .map(row => ({
+      ...row,
+      share: totalExpectedDamage > 0 ? row.expectedDamage / totalExpectedDamage : 0,
+    }))
+    .sort((a, b) => b.expectedDamage - a.expectedDamage || b.hitCount - a.hitCount || a.actorName.localeCompare(b.actorName));
+
+  const explicitRange = options?.timeRange && options.timeRange.endMs > options.timeRange.startMs
+    ? options.timeRange
+    : null;
+  const startMs = explicitRange
+    ? explicitRange.startMs
+    : records.length ? records[0].timeMs : null;
+  const endMs = explicitRange
+    ? explicitRange.endMs
+    : records.length ? records[records.length - 1].timeMs : null;
+  const durationMs = startMs !== null && endMs !== null && endMs > startMs ? endMs - startMs : null;
+  const dps = durationMs !== null && knownCount > 0 ? totalExpectedDamage / (durationMs / 1000) : null;
+
+  return {
+    recordIds: records.map(record => record.id),
+    hitCount: records.length,
+    knownCount,
+    totalExpectedDamage,
+    startMs,
+    endMs,
+    durationMs,
+    dps,
+    byActor,
   };
 }

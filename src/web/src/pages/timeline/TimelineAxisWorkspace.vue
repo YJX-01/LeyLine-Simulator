@@ -24,7 +24,7 @@ import {
   upsertStateOverrideInterval,
 } from '../../domain/workbench/state-override';
 import type { TimelineStateOverrideEdit } from '../../components/timeline/AxisStateInspector.vue';
-import type { useAxisEditorStore } from '../../stores/axis-editor';
+import type { TimelineTimeRange, useAxisEditorStore } from '../../stores/axis-editor';
 import type { useAxisWorkspaceStore } from '../../stores/axis-workspace';
 import { useLibraryPreferencesStore } from '../../stores/library-preferences';
 
@@ -55,6 +55,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   'navigate-team': [];
   'navigate-settings': [];
+  'open-analysis': [target: 'analysis' | 'optimizer', payload: { scope: 'selection' | 'time-range'; recordIds: string[]; timeRange?: TimelineTimeRange }];
 }>();
 
 const preferences = useLibraryPreferencesStore();
@@ -463,6 +464,13 @@ async function importFile(event: Event) {
   input.value = '';
 }
 
+function selectRangeDamages(recordIds: string[]) {
+  if (!recordIds.length) return;
+  props.axisEditorStore.setSelection(recordIds);
+  selectedId.value = recordIds[0];
+  props.axisEditorStore.statusHint = `已选中区间内 ${recordIds.length} 条伤害`;
+}
+
 function requestLeave(action: () => void): boolean {
   if (!candidateTeamDialog.value) return false;
   candidateTeamDialog.value.requestLeave(action);
@@ -594,6 +602,7 @@ defineExpose({ requestLeave, closeCandidateTeam });
         <TimelineEditor
           @navigate-team="emit('navigate-team')"
           @navigate-settings="emit('navigate-settings')"
+          @open-analysis="(target, payload) => emit('open-analysis', target, payload)"
         />
       </section>
       <AxisRecordInspector
@@ -608,6 +617,7 @@ defineExpose({ requestLeave, closeCandidateTeam });
         :selected-result="selectedResult"
         :selected-buff-bar="selectedBuffBar"
         :selected-state-item="selectedStateItem"
+        :time-range="axisEditorStore.timeRange"
         :selected-target="selectedTarget"
         :cursor-ms="axisEditorStore.cursorMs"
         :actor-id="axisStore.actorId"
@@ -634,6 +644,10 @@ defineExpose({ requestLeave, closeCandidateTeam });
         @batch-target="checked => editInspectorRecords(axisEditorStore.selectedIds, { field: 'target', value: checked })"
         @jump-record="jumpToRecord"
         @select-buff="selectCursorBuff"
+        @open-analysis="payload => emit('open-analysis', 'analysis', payload)"
+        @open-optimizer="payload => emit('open-analysis', 'optimizer', payload)"
+        @select-range-damages="selectRangeDamages"
+        @clear-time-range="axisEditorStore.clearTimeRange()"
       />
     </div>
 

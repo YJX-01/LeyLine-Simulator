@@ -36,12 +36,15 @@ import {
   projectTimelineView,
   removeTimelineBuffsForActor,
   replaceActionDerivedHit,
+  resolveDamageRecordIdsInRange,
+  resolveSelectedDamageRecordIds,
   runBatchCloneSelection,
   runBatchDeleteSelection,
   runMoveRecord,
   runPasteClipboard,
   runQuickAddAction,
   shiftSelectionRecords,
+  summarizeTimelineDamageSelection,
   ungroupTimelineBuff,
   ungroupTimelineRecord,
 } from '../../../../src/web/src/domain/timeline';
@@ -1715,5 +1718,81 @@ describe('Inspector structural blockers and action group editing', () => {
     const evalWithoutC2 = evaluateTimeline(project);
     const critDmgWithoutC2 = evalWithoutC2.points.find(p => p.id === kaeyaOnFieldHitId)!.real?.panel.attributes?.critDamage ?? 0;
     expect(critDmgWithC2 - critDmgWithoutC2).toBeCloseTo(0.5, 5);
+  });
+
+  it('filters explicit damage records only and summarizes unified expected damage, DPS, and actor shares', () => {
+    const project = createEmptyProject();
+    const bennettId = addActorFromBuild(project, bennettNoblesse);
+    const kaeyaId = addActorFromBuild(project, kaeyaBuild);
+
+    const actionId = addSkillAction(project, bennettId, 'bennett.skill', 1000);
+    const bennettHit = addSkillHit(project, bennettId, 'bennett.skill', 0, 1200, {
+      crit: 'critical',
+      reaction: 'none',
+    });
+    // Mark as derived from actionId to verify selecting actionId alone does NOT pull in derived damages.
+    const bennettRec = project.timeline.find(entry => entry.id === bennettHit)!;
+    bennettRec.derivedFrom = { actionRecordId: actionId, slotKey: 'hit:0', ordinal: 0 };
+
+    const kaeyaHit = addSkillHit(project, kaeyaId, 'kaeya.skill', 0, 3200, {
+      crit: 'noncritical',
+      reaction: 'none',
+    });
+    const lateHit = addSkillHit(project, kaeyaId, 'kaeya.skill', 0, 9000, {
+      crit: 'expected',
+      reaction: 'none',
+    });
+
+    // Rule 4.1: selecting an action record must NOT include its derived damage record.
+    expect(resolveSelectedDamageRecordIds(project, [actionId])).toEqual([]);
+    expect(resolveSelectedDamageRecordIds(project, [actionId, kaeyaHit, bennettHit])).toEqual([bennettHit, kaeyaHit]);
+
+    // Time range [1000, 5000] includes bennettHit (1200) and kaeyaHit (3200), excludes lateHit (9000).
+    const range = { startMs: 1000, endMs: 5000 };
+    const inRangeIds = resolveDamageRecordIdsInRange(project, range);
+    expect(inRangeIds).toEqual([bennettHit, kaeyaHit]);
+
+    const evalResult = evaluateTimeline(project);
+    const expectedProject: Project = JSON.parse(JSON.stringify(project));
+    for (const entry of expectedProject.timeline) {
+      if (entry.damage) entry.damage.crit = 'expected';
+    }
+    const expectedEval = evaluateTimeline(expectedProject);
+    const expBennett = expectedEval.points.find(p => p.id === bennettHit)!.value!;
+    const expKaeya = expectedEval.points.find(p => p.id === kaeyaHit)!.value!;
+    const expTotal = expBennett + expKaeya;
+
+    const summary = summarizeTimelineDamageSelection(project, evalResult, inRangeIds, { timeRange: range });
+    expect(summary.hitCount).toBe(2);
+    expect(summary.knownCount).toBe(2);
+    expect(summary.totalExpectedDamage).toBeCloseTo(expTotal, 6);
+    expect(summary.durationMs).toBe(4000);
+    expect(summary.dps).toBeCloseTo(expTotal / 4, 6);
+    expect(summary.byActor).toHaveLength(2);
+    const totalShare = summary.byActor.reduce((sum, row) => sum + row.share, 0);
+    expect(totalShare).toBeCloseTo(1, 9);
+    expect(summary.byActor.find(row => row.actorId === bennettId)!.expectedDamage).toBeCloseTo(expBennett, 6);
+    expect(summary.byActor.find(row => row.actorId === kaeyaId)!.expectedDamage).toBeCloseTo(expKaeya, 6);
+    expect(summary.byActor.find(row => row.actorId === bennettId)!.knownCount).toBe(1);
+    expect(summary.byActor.find(row => row.actorId === kaeyaId)!.knownCount).toBe(1);
+
+    // Reversed range normalizes and includes closed endpoints; zero-width returns empty.
+    expect(resolveDamageRecordIdsInRange(project, { startMs: 3200, endMs: 1200 })).toEqual([bennettHit, kaeyaHit]);
+    expect(resolveDamageRecordIdsInRange(project, { startMs: 1200, endMs: 1200 })).toEqual([]);
+
+    // Partial unknown evaluation tracks per-actor knownCount separately from hitCount.
+    const partialResult = {
+      ...evalResult,
+      points: evalResult.points.map(point => (point.id === kaeyaHit ? { ...point, value: null, real: undefined } : point)),
+    };
+    const partialSummary = summarizeTimelineDamageSelection(project, partialResult, [bennettHit, kaeyaHit], { timeRange: range });
+    expect(partialSummary.hitCount).toBe(2);
+    expect(partialSummary.knownCount).toBe(1);
+    expect(partialSummary.totalExpectedDamage).toBeCloseTo(expBennett, 6);
+    const kaeyaPartial = partialSummary.byActor.find(row => row.actorId === kaeyaId)!;
+    expect(kaeyaPartial.hitCount).toBe(1);
+    expect(kaeyaPartial.knownCount).toBe(0);
+    expect(kaeyaPartial.expectedDamage).toBe(0);
+    expect(kaeyaPartial.share).toBe(0);
   });
 });

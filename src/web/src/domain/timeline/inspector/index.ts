@@ -4,7 +4,14 @@ export type {
   InspectorTalentInputEntry,
   TimelineDamageDiagnosis,
 } from './shared';
-export { buildTimelineDamageDiagnosis } from './hit-diagnosis';
+export {
+  buildTimelineDamageDiagnosis,
+  resolveDamageRecordIdsInRange,
+  resolveSelectedDamageRecordIds,
+  summarizeTimelineDamageSelection,
+  type TimelineDamageSelectionActorRow,
+  type TimelineDamageSelectionSummary,
+} from './hit-diagnosis';
 export {
   buildActionGroupInspection,
   type ActionGroupCandidateHit,

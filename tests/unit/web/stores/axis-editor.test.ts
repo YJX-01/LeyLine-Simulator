@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, disposePinia, setActivePinia } from 'pinia';
 import { storageKeyFor } from '@leyline/schema/version';
 import { DEFAULT_CYCLE_INPUT_MODES, INPUT_MODE_ORDER, useAxisEditorStore } from '../../../../src/web/src/stores/axis-editor';
+import { useCalculatorSessionStore } from '../../../../src/web/src/stores/calculator-session';
 
 function createMemoryStorage(initial: Iterable<[string, string]> = []) {
   const map = new Map<string, string>(initial);
@@ -101,5 +102,46 @@ describe('axis-editor cycleInputModes preference', () => {
     pinia = createPinia();
     setActivePinia(pinia);
     expect(useAxisEditorStore().cycleInputModes).toEqual([]);
+  });
+});
+
+describe('axis-editor timeRange and timeline analysis handoff', () => {
+  it('normalizes, captures, restores, and resets timeRange cleanly', () => {
+    const store = useAxisEditorStore();
+    expect(store.timeRange).toBeNull();
+
+    // Swapped bounds normalize to [startMs, endMs]; zero-width clears.
+    store.setTimeRange({ startMs: 8000, endMs: 2500 });
+    expect(store.timeRange).toEqual({ startMs: 2500, endMs: 8000 });
+
+    const snap = store.captureSessionState();
+    expect(snap.timeRange).toEqual({ startMs: 2500, endMs: 8000 });
+
+    store.setTimeRange({ startMs: 3000, endMs: 3000 });
+    expect(store.timeRange).toBeNull();
+
+    store.restoreSessionState(snap, 'proj-1');
+    expect(store.timeRange).toEqual({ startMs: 2500, endMs: 8000 });
+
+    store.resetProjectScopedState({ projectId: 'proj-2' });
+    expect(store.timeRange).toBeNull();
+  });
+
+  it('queues and consumes account-scoped timeline analysis intents cleanly', () => {
+    const session = useCalculatorSessionStore();
+    session.requestTimelineAnalysis('acc-1', {
+      scope: 'time-range',
+      recordIds: ['d1', 'd2', 'd1'],
+      timeRange: { startMs: 1000, endMs: 6000 },
+    });
+
+    // Wrong account cannot consume the intent.
+    expect(session.consumePendingTimelineAnalysis('acc-2')).toBeUndefined();
+
+    const consumed = session.consumePendingTimelineAnalysis('acc-1');
+    expect(consumed?.scope).toBe('time-range');
+    expect(consumed?.recordIds).toEqual(['d1', 'd2']);
+    expect(consumed?.timeRange).toEqual({ startMs: 1000, endMs: 6000 });
+    expect(session.consumePendingTimelineAnalysis('acc-1')).toBeUndefined();
   });
 });

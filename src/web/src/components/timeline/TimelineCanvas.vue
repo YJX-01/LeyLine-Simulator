@@ -11,7 +11,7 @@ import type {
   TimelineProjection,
   TimeUnit,
 } from '../../domain/timeline';
-import type { TimelineMarker } from '../../stores/axis-editor';
+import type { TimelineMarker, TimelineTimeRange } from '../../stores/axis-editor';
 import { useTimelineCanvasInteraction } from '../../composables/use-timeline-canvas-interaction';
 import { useTimelineCanvasViewport } from '../../composables/use-timeline-canvas-viewport';
 import TimelineCanvasHorizontalTracks from './TimelineCanvasHorizontalTracks.vue';
@@ -31,6 +31,7 @@ const props = defineProps<{
   selectedBuffBarId?: string;
   selectedStateItemId?: string;
   markers: readonly TimelineMarker[];
+  timeRange?: TimelineTimeRange | null;
   cursorMs: number;
   scale: number;
   timeUnit: TimeUnit;
@@ -51,6 +52,8 @@ const emit = defineEmits<{
   'resize-action': [actionId: string, nextStartMs: number, nextDurationMs: number];
   'resize-interval': [item: ProjectedStateItem, edge: 'start' | 'end', nextMs: number];
   'resize-buff': [buffId: string, edge: 'start' | 'end', nextMs: number];
+  'set-time-range': [range: TimelineTimeRange | null];
+  'inspect-time-range': [];
   'toggle-collapse': [actorId: string];
   'toggle-lock': [layer: EditableLayerId];
   'focus-layer': [layer: FocusLayerId, actorId?: string];
@@ -72,6 +75,7 @@ const {
   dragHud,
   snapGuides,
   selectedSet,
+  effectiveTimeRange,
   previewTimeMs,
   previewActionRange,
   previewIntervalRange,
@@ -82,6 +86,7 @@ const {
   handleRulerMove,
   clearRulerGhost,
   handleRulerPointerDown,
+  startTimeRangeResize,
   handleRulerContext,
   handleLaneContext,
   handleLanePointerDown,
@@ -105,6 +110,7 @@ const {
   resizeAction: (actionId, nextStartMs, nextDurationMs) => emit('resize-action', actionId, nextStartMs, nextDurationMs),
   resizeInterval: (item, edge, nextMs) => emit('resize-interval', item, edge, nextMs),
   resizeBuff: (buffId, edge, nextMs) => emit('resize-buff', buffId, edge, nextMs),
+  setTimeRange: range => emit('set-time-range', range),
   contextLane: (event, actorId, layer, timeMs) => emit('context-lane', event, actorId, layer, timeMs),
   contextRuler: (event, timeMs) => emit('context-ruler', event, timeMs),
   getGridTicksMs: () => gridTicks.value.map(tick => tick.timeMs),
@@ -161,6 +167,7 @@ defineExpose({ computeFitScale, ensureCursorVisible });
         :selected-buff-bar-id="selectedBuffBarId"
         :selected-state-item-id="selectedStateItemId"
         :markers="markers"
+        :time-range="effectiveTimeRange"
         :scale="scale"
         :time-unit="timeUnit"
         :fps="fps"
@@ -192,6 +199,8 @@ defineExpose({ computeFitScale, ensureCursorVisible });
         @ruler-move="handleRulerMove"
         @ruler-leave="clearRulerGhost"
         @ruler-context="handleRulerContext"
+        @time-range-resizestart="startTimeRangeResize"
+        @inspect-time-range="emit('inspect-time-range')"
         @lane-pointerdown="handleLanePointerDown"
         @lane-context="(ev, actorId, layer, lane) => handleLaneContext(ev, actorId, layer, lane)"
         @select-record="handleRecordClick"
@@ -223,6 +232,7 @@ defineExpose({ computeFitScale, ensureCursorVisible });
         :selected-buff-bar-id="selectedBuffBarId"
         :selected-state-item-id="selectedStateItemId"
         :markers="markers"
+        :time-range="effectiveTimeRange"
         :scale="scale"
         :time-unit="timeUnit"
         :fps="fps"
@@ -253,6 +263,8 @@ defineExpose({ computeFitScale, ensureCursorVisible });
         @ruler-move="handleRulerMove"
         @ruler-leave="clearRulerGhost"
         @ruler-context="handleRulerContext"
+        @time-range-resizestart="startTimeRangeResize"
+        @inspect-time-range="emit('inspect-time-range')"
         @lane-pointerdown="handleLanePointerDown"
         @lane-context="(ev, actorId, layer, lane) => handleLaneContext(ev, actorId, layer, lane)"
         @select-record="handleRecordClick"

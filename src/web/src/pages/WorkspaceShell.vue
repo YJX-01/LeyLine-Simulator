@@ -5,7 +5,7 @@ import WorkbenchDialog from '../components/ui/WorkbenchDialog.vue';
 import WorkspaceSidebar, { type WorkspacePage } from '../components/ui/WorkspaceSidebar.vue';
 import { artifactReferenceNavigation, useArtifactReferenceNavigation } from '../composables/use-artifact-reference-navigation';
 import { useErrorToast } from '../composables/use-error-toast';
-import { useCalculatorSessionStore } from '../stores/calculator-session';
+import { useCalculatorSessionStore, type TimelineAnalysisScope } from '../stores/calculator-session';
 import type { DamageCalculatorDocument } from '@leyline/schema';
 import type { ArtifactReferenceTarget } from '../domain/account/artifact-references';
 import type { useAxisEditorStore } from '../stores/axis-editor';
@@ -233,6 +233,16 @@ function openReverseInCalculator(doc: DamageCalculatorDocument) {
   navigate('calculator');
 }
 
+function openTimelineAnalysis(
+  target: 'analysis' | 'optimizer',
+  payload: { scope: TimelineAnalysisScope; recordIds?: string[]; timeRange?: { startMs: number; endMs: number } },
+) {
+  if (activeAccountId.value) {
+    calculatorSession.requestTimelineAnalysis(activeAccountId.value, payload);
+  }
+  navigate(target);
+}
+
 function focusClickedControl(event: MouseEvent) {
   const button = (event.target as Element).closest<HTMLButtonElement>('button');
   if (!button) return;
@@ -304,6 +314,7 @@ function focusClickedControl(event: MouseEvent) {
           :title="titles[page]"
           @navigate-team="navigate('team')"
           @navigate-settings="openShortcutSettings"
+          @open-analysis="openTimelineAnalysis"
         />
 
         <AccountConfigurations

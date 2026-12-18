@@ -24,6 +24,11 @@ export interface TimelineMarker {
   label: string;
 }
 
+export interface TimelineTimeRange {
+  startMs: number;
+  endMs: number;
+}
+
 export interface AxisEditorSessionSnapshot {
   cursorMs: number;
   scale: number;
@@ -31,6 +36,7 @@ export interface AxisEditorSessionSnapshot {
   selectedIds: string[];
   selectedBuffBarId: string;
   selectedStateItemId?: string;
+  timeRange?: TimelineTimeRange | null;
   customDurations: Record<string, number>;
   markers: TimelineMarker[];
   clipboard: TimelineClipboard | null;
@@ -139,6 +145,7 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
   const selectedIds = ref<string[]>([]);
   const selectedBuffBarId = ref('');
   const selectedStateItemId = ref('');
+  const timeRange = ref<TimelineTimeRange | null>(null);
   const customDurations = ref<Record<string, number>>({});
   const markers = ref<TimelineMarker[]>([]);
   const clipboard = ref<TimelineClipboard | null>(null);
@@ -304,6 +311,26 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
     selectedStateItemId.value = '';
   }
 
+  function setTimeRange(next: TimelineTimeRange | null) {
+    if (!next) {
+      timeRange.value = null;
+      return;
+    }
+    const a = clampTimeMs(next.startMs);
+    const b = clampTimeMs(next.endMs);
+    const startMs = Math.min(a, b);
+    const endMs = Math.max(a, b);
+    if (endMs <= startMs) {
+      timeRange.value = null;
+      return;
+    }
+    timeRange.value = { startMs, endMs };
+  }
+
+  function clearTimeRange() {
+    timeRange.value = null;
+  }
+
   function openStateOverrideDialog(options?: { actorId?: string; startMs?: number }) {
     stateOverrideDialogActorId.value = options?.actorId;
     stateOverrideDialogStartMs.value = options?.startMs;
@@ -357,6 +384,7 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
     selectedIds.value = [];
     selectedBuffBarId.value = '';
     selectedStateItemId.value = '';
+    timeRange.value = null;
     customDurations.value = {};
     markers.value = [];
     comboStep.value = 1;
@@ -399,6 +427,7 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
       selectedIds: [...selectedIds.value],
       selectedBuffBarId: selectedBuffBarId.value,
       selectedStateItemId: selectedStateItemId.value,
+      timeRange: timeRange.value ? { ...timeRange.value } : null,
       customDurations: { ...customDurations.value },
       markers: markers.value.map(marker => ({ ...marker })),
       clipboard: clipboard.value ? JSON.parse(JSON.stringify(clipboard.value)) as TimelineClipboard : null,
@@ -427,6 +456,7 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
     selectedIds.value = [...snapshot.selectedIds];
     selectedBuffBarId.value = snapshot.selectedBuffBarId;
     selectedStateItemId.value = snapshot.selectedStateItemId ?? '';
+    timeRange.value = snapshot.timeRange ? { ...snapshot.timeRange } : null;
     customDurations.value = { ...snapshot.customDurations };
     markers.value = snapshot.markers.map(marker => ({ ...marker }));
     clipboard.value = snapshot.clipboard ? JSON.parse(JSON.stringify(snapshot.clipboard)) as TimelineClipboard : null;
@@ -457,6 +487,7 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
     selectedIds,
     selectedBuffBarId,
     selectedStateItemId,
+    timeRange,
     customDurations,
     markers,
     clipboard,
@@ -498,6 +529,8 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
     clearBuffBarSelection,
     selectStateItem,
     clearStateItemSelection,
+    setTimeRange,
+    clearTimeRange,
     openStateOverrideDialog,
     toggleSelection,
     addOrJumpMarker,

@@ -28,9 +28,12 @@ import TimelineSettingsDialog from '../../components/timeline/TimelineSettingsDi
 import TimelineStateOverrideDialog from '../../components/timeline/TimelineStateOverrideDialog.vue';
 import TimelineTeamPickerDialog from '../../components/timeline/TimelineTeamPickerDialog.vue';
 
+import type { TimelineTimeRange } from '../../stores/axis-editor';
+
 const emit = defineEmits<{
   'navigate-team': [];
   'navigate-settings': [];
+  'open-analysis': [target: 'analysis' | 'optimizer', payload: { scope: 'selection' | 'time-range'; recordIds: string[]; timeRange?: TimelineTimeRange }];
 }>();
 
 const axis = useAxisWorkspaceStore();
@@ -310,6 +313,7 @@ const {
   copyActiveSelection,
   pasteClipboard,
   cloneActiveSelection,
+  onOpenAnalysis: (target, payload) => emit('open-analysis', target, payload),
 });
 </script>
 
@@ -381,6 +385,7 @@ const {
       :selected-buff-bar-id="editor.selectedBuffBarId"
       :selected-state-item-id="editor.selectedStateItemId"
       :markers="editor.markers"
+      :time-range="editor.timeRange"
       :cursor-ms="editor.cursorMs"
       :scale="editor.scale"
       :time-unit="editor.timeUnit"
@@ -398,6 +403,8 @@ const {
       @resize-action="handleResizeAction"
       @resize-interval="handleResizeInterval"
       @resize-buff="handleResizeBuff"
+      @set-time-range="range => { editor.setTimeRange(range); if (range) { editor.setSelection([]); axis.selectedId = ''; editor.inspectorOpen = true; } }"
+      @inspect-time-range="() => { if (editor.timeRange) { editor.setSelection([]); axis.selectedId = ''; editor.inspectorOpen = true; } }"
       @toggle-collapse="editor.toggleActorCollapse($event)"
       @toggle-lock="editor.toggleLayerLock($event)"
       @focus-layer="(layer, actorId) => { if (actorId === '__global__') { editor.setFocusLayer('buffs', { global: true }); } else { editor.setFocusLayer(layer); if (actorId) axis.actorId = actorId; } }"

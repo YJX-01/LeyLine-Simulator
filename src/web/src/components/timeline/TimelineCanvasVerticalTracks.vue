@@ -12,7 +12,7 @@ import type {
   TimelineProjection,
   TimeUnit,
 } from '../../domain/timeline';
-import type { TimelineMarker } from '../../stores/axis-editor';
+import type { TimelineMarker, TimelineTimeRange } from '../../stores/axis-editor';
 import type { RulerGhostState } from '../../composables/use-timeline-canvas-interaction';
 import { TRACK_LEAD_PX, type MonsterLaneInfo, type SubTrackSpec } from '../../composables/use-timeline-canvas-viewport';
 import GameIcon from '../ui/GameIcon.vue';
@@ -36,6 +36,7 @@ defineProps<{
   selectedBuffBarId?: string;
   selectedStateItemId?: string;
   markers: readonly TimelineMarker[];
+  timeRange?: TimelineTimeRange | null;
   scale: number;
   timeUnit: TimeUnit;
   fps: number;
@@ -69,6 +70,8 @@ const emit = defineEmits<{
   'ruler-move': [event: MouseEvent, target: HTMLElement];
   'ruler-leave': [];
   'ruler-context': [event: MouseEvent, target: HTMLElement];
+  'time-range-resizestart': [event: PointerEvent, edge: 'start' | 'end'];
+  'inspect-time-range': [];
   'lane-pointerdown': [event: PointerEvent, lane: HTMLElement];
   'lane-context': [event: MouseEvent, actorId: string, layer: TimelineLayerId, lane: HTMLElement];
   'select-record': [id: string, actorId: string, additive: boolean, range: boolean];
@@ -115,6 +118,7 @@ function handleSubLanePointerDown(event: PointerEvent, actorId: string) {
         :cursor-px="cursorPx"
         :ticks="ticks"
         :markers="markers"
+        :time-range="timeRange"
         :ruler-ghost="rulerGhost"
         :snap-guides="snapGuides"
         :px-at="pxAt"
@@ -122,6 +126,8 @@ function handleSubLanePointerDown(event: PointerEvent, actorId: string) {
         @ruler-move="(ev, target) => emit('ruler-move', ev, target)"
         @ruler-leave="emit('ruler-leave')"
         @ruler-context="(ev, target) => emit('ruler-context', ev, target)"
+        @time-range-resizestart="(ev, edge) => emit('time-range-resizestart', ev, edge)"
+        @inspect-time-range="emit('inspect-time-range')"
       />
 
       <svg class="v-grid-overlay" :style="{ height: `${trackLengthPx}px` }" aria-hidden="true">
@@ -136,6 +142,12 @@ function handleSubLanePointerDown(event: PointerEvent, actorId: string) {
         />
       </svg>
 
+      <span
+        v-if="timeRange && timeRange.endMs > timeRange.startMs"
+        class="v-global-time-range"
+        :style="{ top: `${56 + pxAt(timeRange.startMs)}px`, height: `${Math.max(2, pxAt(timeRange.endMs) - pxAt(timeRange.startMs))}px` }"
+        aria-hidden="true"
+      ></span>
       <span
         v-for="marker in markers"
         :key="`vm-global-${marker.id}`"
@@ -394,6 +406,17 @@ function handleSubLanePointerDown(event: PointerEvent, actorId: string) {
 .grid-line-medium {
   stroke: color-mix(in srgb, var(--line) 36%, transparent);
   stroke-width: 1;
+}
+
+.v-global-time-range {
+  position: absolute;
+  left: 64px;
+  right: 0;
+  background: color-mix(in srgb, var(--element-hydro-light) 36%, transparent);
+  border-top: 1px dashed color-mix(in srgb, var(--element-hydro-deep) 70%, transparent);
+  border-bottom: 1px dashed color-mix(in srgb, var(--element-hydro-deep) 70%, transparent);
+  pointer-events: none;
+  z-index: 2;
 }
 
 .v-global-playhead {
