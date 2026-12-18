@@ -112,6 +112,7 @@ export {
   optimizeArtifacts,
 } from './analysis';
 export type {
+  AnalysisCritMode,
   MarginalStatKey,
   RollTierMode,
   SubstatCurvePoint,

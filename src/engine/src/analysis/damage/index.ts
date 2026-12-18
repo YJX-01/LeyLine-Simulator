@@ -1,3 +1,6 @@
+export type {
+  AnalysisCritMode,
+} from './evaluation-harness';
 export {
   STANDARD_FIVE_STAR_ROLL_STEPS,
   computeSubstatMarginalGains,

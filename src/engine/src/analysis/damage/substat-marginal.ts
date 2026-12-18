@@ -1,5 +1,5 @@
 import type { Project, QuantityUnit } from '@leyline/schema';
-import { DELTA_EPSILON, prepareExpandedHit } from './evaluation-harness';
+import { DELTA_EPSILON, prepareExpandedHits, type AnalysisCritMode } from './evaluation-harness';
 
 export type MarginalStatKey =
   | 'critRate'
@@ -110,21 +110,28 @@ const STAT_UNIT_MAP: Readonly<Record<MarginalStatKey, QuantityUnit>> = {
 /**
  * Evaluate 1..maxSteps artifact substat marginal gains on a prepared runtime without re-preparing builds
  * or computing full attribute panels on every roll step.
+ * Supports either a single damage record ID or a multi-hit record ID list.
  */
 export function computeSubstatMarginalGains(
   project: Project,
   actorId: string,
-  recordId: string,
+  recordIdOrIds: string | readonly string[],
   options?: {
     tier?: RollTierMode;
     maxSteps?: number;
     stats?: readonly MarginalStatKey[];
     rollSteps?: Partial<Record<MarginalStatKey, number>>;
+    forceCritMode?: AnalysisCritMode;
   },
 ): SubstatMarginalResult | null {
-  const prepared = prepareExpandedHit(project, recordId);
+  const prepared = prepareExpandedHits(
+    project,
+    recordIdOrIds,
+    options?.forceCritMode ? { forceCritMode: options.forceCritMode } : undefined,
+  );
   if (!prepared) return null;
 
+  if (!prepared.runtime.builds.has(actorId)) return null;
   const targetActor = prepared.runtime.context.actors.find(actor => actor.id === actorId);
   if (!targetActor) return null;
 

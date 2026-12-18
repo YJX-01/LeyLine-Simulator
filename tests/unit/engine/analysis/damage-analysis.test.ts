@@ -308,11 +308,312 @@ describe('computeSubstatMarginalGains', () => {
     const project = createEmptyProject();
     project.enemy = hilichurl;
     const actorId = addActorFromBuild(project, build);
+    const castId = addSkillAction(project, actorId, 'jean.skill', 0);
     const recordId = addSkillHit(project, actorId, 'jean.skill', 0, 0, { crit: 'expected', reaction: 'none' });
 
     expect(computeSubstatMarginalGains(project, 'missing-actor', recordId)).toBeNull();
     expect(computeSubstatMarginalGains(project, actorId, 'missing-record')).toBeNull();
+    expect(computeSubstatMarginalGains(project, actorId, [])).toBeNull();
+    expect(computeSubstatMarginalGains(project, actorId, [recordId, 'missing-record'])).toBeNull();
+    expect(computeSubstatMarginalGains(project, actorId, [recordId, castId])).toBeNull();
     expect(computeSubstatMarginalGains({} as Project, actorId, recordId)).toBeNull();
+
+    // Element-only placeholder teammate without a build must return null immediately.
+    project.candidate.actors.push({ id: 'placeholder-geo', element: 'geo', inputs: {} });
+    expect(computeSubstatMarginalGains(project, 'placeholder-geo', recordId)).toBeNull();
+  });
+
+  it('evaluates multi-hit weighted marginal gains with forceCritMode expected and deduplicates recordIds', async () => {
+    const bennettBuild = await makeBuild('bennett', 'primordialjadecutter', {
+      setIds: ['crimsonwitchofflames'],
+      artifacts: [
+        makeArtifact('art-flower', 'flower', 'crimsonwitchofflames', 'hp', [
+          { stat: 'critDamage', value: 0.14 },
+          { stat: 'elementalMastery', value: 40 },
+        ]),
+      ],
+    });
+    const project = createEmptyProject();
+    project.enemy = hilichurl;
+    const bennettActor = addActorFromBuild(project, bennettBuild);
+    const vapeHit = addSkillHit(project, bennettActor, 'bennett.skill', 0, 500, {
+      crit: 'critical',
+      reaction: { type: 'vaporize', trigger: 'record-owner' },
+    });
+    const plainHit = addSkillHit(project, bennettActor, 'bennett.skill', 0, 1500, {
+      crit: 'noncritical',
+      reaction: 'none',
+    });
+
+    const expectedProject: Project = JSON.parse(JSON.stringify(project));
+    for (const entry of expectedProject.timeline) {
+      if (entry.damage) entry.damage.crit = 'expected';
+    }
+    const expectedPoints = evaluateTimeline(expectedProject).points;
+    const expectedSum = expectedPoints.reduce((sum, point) => sum + (point.value ?? 0), 0);
+
+    const multi = computeSubstatMarginalGains(project, bennettActor, [vapeHit, plainHit], {
+      tier: 'average',
+      maxSteps: 4,
+      forceCritMode: 'expected',
+    });
+    expect(multi).not.toBeNull();
+    expect(multi!.baseDamage).toBeCloseTo(expectedSum, 9);
+
+    // Duplicate record IDs must not double-count damage.
+    const deduped = computeSubstatMarginalGains(project, bennettActor, [vapeHit, plainHit, vapeHit], {
+      tier: 'average',
+      maxSteps: 4,
+      forceCritMode: 'expected',
+    });
+    expect(deduped!.baseDamage).toBeCloseTo(multi!.baseDamage, 9);
+
+    // Cross-check +1 roll of EM and Crit Damage against full evaluateTimeline on expected total.
+    for (const stat of ['elementalMastery', 'critDamage'] as const) {
+      const entry = multi!.entries.find(item => item.stat === stat)!;
+      expect(entry).toBeDefined();
+      const bumped: Project = JSON.parse(JSON.stringify(expectedProject));
+      const flower = bumped.candidate.actors[0].build!.artifacts[0];
+      const existingSub = flower.substats.find(item => item.stat === stat)!;
+      existingSub.value += STANDARD_FIVE_STAR_ROLL_STEPS.average[stat];
+      const bumpedSum = evaluateTimeline(bumped).points.reduce((sum, point) => sum + (point.value ?? 0), 0);
+      expect(entry.singleRollDamage).toBeCloseTo(bumpedSum, 9);
+      expect(entry.singleRollDelta).toBeCloseTo(bumpedSum - expectedSum, 9);
+    }
+  });
+
+  it('propagates support substat perturbations across teammates to selected multi-hit total damage', async () => {
+    const bennettBuild = await makeBuild('bennett', 'favoniussword');
+    const kazuhaBuild = await makeBuild('kaedeharakazuha', 'ironsting', {
+      setIds: ['viridescentvenerer'],
+      artifacts: [
+        makeArtifact('kz-flower', 'flower', 'viridescentvenerer', 'hp', [
+          { stat: 'elementalMastery', value: 40 },
+        ]),
+        makeArtifact('kz-sands', 'sands', 'viridescentvenerer', 'elementalMastery'),
+      ],
+    });
+    const project = createEmptyProject();
+    project.enemy = hilichurl;
+    const bennettActor = addActorFromBuild(project, bennettBuild);
+    const kazuhaActor = addActorFromBuild(project, kazuhaBuild);
+    project.buffs = [
+      {
+        id: 'buff-kz-pyro-1',
+        actorId: kazuhaActor,
+        buff: { namespace: 'builtin', id: 'kaedeharakazuha.a1.poetics-pyro' },
+        startMs: 0,
+        endMs: 8000,
+      },
+    ];
+    const hitInWindow = addSkillHit(project, bennettActor, 'bennett.skill', 0, 1000, {
+      crit: 'critical',
+      reaction: 'none',
+    });
+    const hitOutWindow = addSkillHit(project, bennettActor, 'bennett.skill', 0, 10000, {
+      crit: 'noncritical',
+      reaction: 'none',
+    });
+
+    // Kazuha deals no hits in recordIds, yet his EM buffs Bennett's in-window Pyro hit via A4.
+    const result = computeSubstatMarginalGains(project, kazuhaActor, [hitInWindow, hitOutWindow], {
+      tier: 'average',
+      maxSteps: 3,
+      stats: ['elementalMastery', 'attackPercent', 'critRate'],
+      forceCritMode: 'expected',
+    });
+    expect(result).not.toBeNull();
+    expect(result!.entries.map(entry => entry.stat)).toEqual(['elementalMastery']);
+
+    const expectedProject: Project = JSON.parse(JSON.stringify(project));
+    for (const entry of expectedProject.timeline) {
+      if (entry.damage) entry.damage.crit = 'expected';
+    }
+    const basePts = evaluateTimeline(expectedProject).points;
+    const baseTotal = basePts.reduce((sum, p) => sum + (p.value ?? 0), 0);
+    expect(result!.baseDamage).toBeCloseTo(baseTotal, 9);
+
+    const bumped: Project = JSON.parse(JSON.stringify(expectedProject));
+    const kazuha = bumped.candidate.actors.find(actor => actor.id === kazuhaActor)!;
+    kazuha.build!.artifacts[0].substats[0].value += STANDARD_FIVE_STAR_ROLL_STEPS.average.elementalMastery;
+    const bumpedPts = evaluateTimeline(bumped).points;
+    const bumpedTotal = bumpedPts.reduce((sum, p) => sum + (p.value ?? 0), 0);
+    // Out-of-window hit must remain unaffected by Kazuha's EM change.
+    expect(bumpedPts.find(p => p.id === hitOutWindow)!.value!).toBeCloseTo(
+      basePts.find(p => p.id === hitOutWindow)!.value!,
+      9,
+    );
+    expect(result!.entries[0].singleRollDamage).toBeCloseTo(bumpedTotal, 9);
+    expect(result!.entries[0].singleRollDelta).toBeCloseTo(bumpedTotal - baseTotal, 9);
+  });
+
+  it('respects shielded stateOverrides, default skill inputs, and parent action elementBy absorption identically to evaluateTimeline', async () => {
+    // 1. Retracing Bolide 4pc reads `shielded` from stateOverrides (must not be shadowed by combatBaseline false).
+    const bolideBuild = await makeBuild('jean', 'favoniussword', {
+      setIds: ['retracingbolide'],
+      artifacts: [
+        makeArtifact('b-flower', 'flower', 'retracingbolide', 'hp'),
+        makeArtifact('b-plume', 'plume', 'retracingbolide', 'attack'),
+        makeArtifact('b-sands', 'sands', 'retracingbolide', 'attackPercent'),
+        makeArtifact('b-goblet', 'goblet', 'retracingbolide', 'physicalBonus'),
+      ],
+    });
+    const shieldProject = createEmptyProject();
+    shieldProject.enemy = hilichurl;
+    const jeanActor = addActorFromBuild(shieldProject, bolideBuild);
+    const normalHit = addSkillHit(shieldProject, jeanActor, 'jean.normal', 0, 1000, {
+      crit: 'expected',
+      reaction: 'none',
+    });
+    const unshieldedVal = evaluateTimeline(shieldProject).points.find(p => p.id === normalHit)!.value!;
+    shieldProject.stateOverrides = [
+      { id: 'ov-shield', actor: jeanActor, stateKey: 'shielded', startMs: 0, endMs: 5000, value: { kind: 'boolean', value: true } },
+    ];
+    const shieldedEval = evaluateTimeline(shieldProject);
+    const shieldedVal = shieldedEval.points.find(p => p.id === normalHit)!.value!;
+    expect(shieldedVal).toBeGreaterThan(unshieldedVal);
+
+    const shieldMarginal = computeSubstatMarginalGains(shieldProject, jeanActor, normalHit, {
+      stats: ['attackPercent', 'critDamage'],
+      maxSteps: 2,
+    });
+    expect(shieldMarginal).not.toBeNull();
+    expect(shieldMarginal!.baseDamage).toBeCloseTo(shieldedVal, 9);
+
+    const bolideIds = (shieldedEval.effectInstances ?? [])
+      .filter(inst => inst.effect.includes('retracingbolide'))
+      .map(inst => inst.id);
+    const shieldAttr = computeEffectAttributions(shieldProject, normalHit, [
+      { id: 'bolide-4', label: '逆飞4', source: '圣遗物', category: 'artifact', instanceIds: bolideIds },
+    ]);
+    expect(shieldAttr).not.toBeNull();
+    expect(shieldAttr!.entries).toHaveLength(1);
+    expect(shieldAttr!.entries[0].withoutDamage).toBeCloseTo(unshieldedVal, 9);
+
+    // 2. Raiden burst without explicit `resolve` fact relies on buildProjectFrame's applyHitInputDefaults;
+    //    Kazuha absorbed burst hit inherits `absorbedElement` from parent action via derivedFrom.
+    const raidenBuild = await makeBuild('raidenshogun', 'favoniuslance');
+    const kazuhaBuild = await makeBuild('kaedeharakazuha', 'ironsting');
+    const mixedProject = createEmptyProject();
+    mixedProject.enemy = {
+      ...hilichurl,
+      resistances: { ...hilichurl.resistances, pyro: 0.5, hydro: 0.1 },
+    };
+    const raidenActor = addActorFromBuild(mixedProject, raidenBuild);
+    const kazuhaActor = addActorFromBuild(mixedProject, kazuhaBuild);
+    const raidenBurstHit = addSkillHit(mixedProject, raidenActor, 'raidenshogun.burst', 0, 500, {
+      crit: 'critical',
+      reaction: 'none',
+    });
+    const kazuhaBurstCast = addSkillAction(mixedProject, kazuhaActor, 'kaedeharakazuha.burst', 1000);
+    mixedProject.timeline.find(entry => entry.id === kazuhaBurstCast)!.facts = {
+      absorbedElement: { value: { kind: 'enum', value: 'pyro' }, provenance: 'explicit', sourceRefs: [] },
+    };
+    const absorbedHitIdx = kazuhaBuild.character.talents
+      .find(t => t.id === 'kaedeharakazuha.burst')!
+      .hits.findIndex(h => h.id === 'kaedeharakazuha.burst.param3');
+    const kazuhaAbsorbedHit = addSkillHit(mixedProject, kazuhaActor, 'kaedeharakazuha.burst', absorbedHitIdx, 2000, {
+      crit: 'noncritical',
+      reaction: 'none',
+    });
+    mixedProject.timeline.find(entry => entry.id === kazuhaAbsorbedHit)!.derivedFrom = {
+      actionRecordId: kazuhaBurstCast,
+      slotKey: 'hit:0',
+      ordinal: 0,
+    };
+    const zeroTargetHit = addSkillHit(mixedProject, raidenActor, 'raidenshogun.skill', 0, 3000, {
+      crit: 'expected',
+      reaction: 'none',
+      facts: [{ subject: { kind: 'event' }, values: { targetsHit: { value: { kind: 'quantity', unit: 'count', value: 0 }, provenance: 'explicit', sourceRefs: [] } } }],
+    });
+    const hyperReaction = addSingleContributorReaction(
+      mixedProject,
+      kazuhaActor,
+      'hyperbloom',
+      'dendro',
+      3500,
+      reactionRules,
+    );
+
+    const expectedMixed: Project = JSON.parse(JSON.stringify(mixedProject));
+    for (const entry of expectedMixed.timeline) {
+      if (entry.damage) entry.damage.crit = 'expected';
+    }
+    const expectedMixedTotal = evaluateTimeline(expectedMixed).points.reduce((sum, p) => sum + (p.value ?? 0), 0);
+
+    const mixedMarginal = computeSubstatMarginalGains(
+      mixedProject,
+      kazuhaActor,
+      [raidenBurstHit, kazuhaAbsorbedHit, zeroTargetHit, hyperReaction],
+      {
+        stats: ['elementalMastery', 'attackPercent'],
+        maxSteps: 2,
+        forceCritMode: 'expected',
+      },
+    );
+    expect(mixedMarginal).not.toBeNull();
+    expect(mixedMarginal!.baseDamage).toBeCloseTo(expectedMixedTotal, 9);
+    expect(mixedMarginal!.entries.map(e => e.stat)).toContain('elementalMastery');
+    expect(mixedMarginal!.entries.map(e => e.stat)).toContain('attackPercent');
+  });
+
+  it('propagates support substat changes into snapshotted teammate hits after buff window expires', async () => {
+    const xianglingBuild = await makeBuild('xiangling', 'favoniuslance');
+    const kazuhaBuild = await makeBuild('kaedeharakazuha', 'ironsting', {
+      artifacts: [
+        makeArtifact('kz-flower', 'flower', 'viridescentvenerer', 'hp', [
+          { stat: 'elementalMastery', value: 20 },
+        ]),
+        makeArtifact('kz-sands', 'sands', 'viridescentvenerer', 'elementalMastery'),
+      ],
+      setIds: ['viridescentvenerer'],
+    });
+    const project = createEmptyProject();
+    project.enemy = hilichurl;
+    const xlActor = addActorFromBuild(project, xianglingBuild);
+    const kzActor = addActorFromBuild(project, kazuhaBuild);
+    // Kazuha A4 Pyro DMG% window is active only during [0, 2000).
+    project.buffs = [
+      {
+        id: 'buff-kz-snap',
+        actorId: kzActor,
+        buff: { namespace: 'builtin', id: 'kaedeharakazuha.a1.poetics-pyro' },
+        startMs: 0,
+        endMs: 2000,
+      },
+    ];
+    // Xiangling snapshots her Pyronado stats at t = 1000ms (inside window), hits at t = 5000ms (outside window).
+    const snapCapture = addAttributeCapture(project, xlActor, 'xiangling.burst', 1000);
+    const pyronadoHitIdx = xianglingBuild.character.talents
+      .find(t => t.id === 'xiangling.burst')!
+      .hits.findIndex(h => Boolean(h.snapshot));
+    const pyronadoHit = addSkillHit(project, xlActor, 'xiangling.burst', pyronadoHitIdx, 5000, {
+      crit: 'critical',
+      reaction: 'none',
+      capture: { recordId: snapCapture, phase: 'before' },
+    });
+
+    const expectedProject: Project = JSON.parse(JSON.stringify(project));
+    for (const entry of expectedProject.timeline) {
+      if (entry.damage) entry.damage.crit = 'expected';
+    }
+    const baseVal = evaluateTimeline(expectedProject).points.find(p => p.id === pyronadoHit)!.value!;
+
+    const result = computeSubstatMarginalGains(project, kzActor, [pyronadoHit], {
+      stats: ['elementalMastery'],
+      maxSteps: 2,
+      forceCritMode: 'expected',
+    });
+    expect(result).not.toBeNull();
+    expect(result!.baseDamage).toBeCloseTo(baseVal, 9);
+    expect(result!.entries).toHaveLength(1);
+    expect(result!.entries[0].singleRollDelta).toBeGreaterThan(0);
+
+    const bumped: Project = JSON.parse(JSON.stringify(expectedProject));
+    const kz = bumped.candidate.actors.find(a => a.id === kzActor)!;
+    kz.build!.artifacts[0].substats[0].value += STANDARD_FIVE_STAR_ROLL_STEPS.average.elementalMastery;
+    const bumpedVal = evaluateTimeline(bumped).points.find(p => p.id === pyronadoHit)!.value!;
+    expect(result!.entries[0].singleRollDamage).toBeCloseTo(bumpedVal, 9);
   });
 });
 
@@ -407,6 +708,117 @@ describe('computeEffectAttributions', () => {
     expect(rerun).not.toBeNull();
     expect(rerun!.entries.some(entry => entry.id === firstValidId.id)).toBe(false);
     expect(withPreDisabled.effectRevisions).toEqual([{ instanceId: firstTarget.instanceIds[0], disabled: true }]);
+  });
+
+  it('tracks per-buff affectedRecordCount and groups multiple timeline instances across multi-hit sets', async () => {
+    const bennettBuild = await makeBuild('bennett', 'favoniussword');
+    const amberBuild = await makeBuild('amber', 'favoniuswarbow');
+    const kazuhaBuild = await makeBuild('kaedeharakazuha', 'ironsting', {
+      setIds: ['viridescentvenerer'],
+      artifacts: [
+        makeArtifact('kz-sands', 'sands', 'viridescentvenerer', 'elementalMastery'),
+      ],
+    });
+
+    const project = createEmptyProject();
+    project.enemy = hilichurl;
+    const bennettActor = addActorFromBuild(project, bennettBuild);
+    addActorFromBuild(project, amberBuild);
+    const kazuhaActor = addActorFromBuild(project, kazuhaBuild);
+    // Elemental resonance requires a full 4-member party (Pyro + Pyro + Anemo + Geo -> Pyro Resonance).
+    project.candidate.actors.push({ id: 'teammate-geo', element: 'geo', inputs: {} });
+    project.buffs = [
+      {
+        id: 'buff-kz-1',
+        actorId: kazuhaActor,
+        buff: { namespace: 'builtin', id: 'kaedeharakazuha.a1.poetics-pyro' },
+        startMs: 0,
+        endMs: 8000,
+      },
+    ];
+    const hitEarly = addSkillHit(project, bennettActor, 'bennett.skill', 0, 1000, {
+      crit: 'critical',
+      reaction: 'none',
+    });
+    const hitLate = addSkillHit(project, bennettActor, 'bennett.skill', 0, 10000, {
+      crit: 'noncritical',
+      reaction: 'none',
+    });
+
+    const expectedProject: Project = JSON.parse(JSON.stringify(project));
+    for (const entry of expectedProject.timeline) {
+      if (entry.damage) entry.damage.crit = 'expected';
+    }
+    const baseEval = evaluateTimeline(expectedProject);
+    const instances = baseEval.effectInstances ?? [];
+    const resonanceIds = instances.filter(inst => inst.effect.includes('resonance.pyro')).map(inst => inst.id);
+    const kazuhaIds = instances.filter(inst => inst.effect === 'kaedeharakazuha.a1.poetics-pyro').map(inst => inst.id);
+    expect(resonanceIds.length).toBeGreaterThan(0);
+    expect(kazuhaIds.length).toBe(1);
+
+    const targets: EffectAttributionTarget[] = [
+      { id: 'pyro-resonance', label: '热诚之火', source: '元素共鸣', category: 'resonance', instanceIds: resonanceIds },
+      { id: 'kazuha-a4', label: '风物之诗咏', source: '枫原万叶', category: 'character', instanceIds: kazuhaIds },
+    ];
+
+    const partial = computeEffectAttributions(project, [hitEarly, hitLate], targets, {
+      forceCritMode: 'expected',
+    });
+    expect(partial).not.toBeNull();
+    expect(partial!.recordCount).toBe(2);
+    const baseTotal = baseEval.points.reduce((sum, point) => sum + (point.value ?? 0), 0);
+    expect(partial!.baseDamage).toBeCloseTo(baseTotal, 9);
+
+    const resEntry = partial!.entries.find(entry => entry.id === 'pyro-resonance')!;
+    const kzEntry = partial!.entries.find(entry => entry.id === 'kazuha-a4')!;
+    expect(resEntry.affectedRecordCount).toBe(2);
+    expect(resEntry.totalRecordCount).toBe(2);
+    expect(kzEntry.affectedRecordCount).toBe(1);
+    expect(kzEntry.totalRecordCount).toBe(2);
+
+    // Verify disabling Kazuha A4 matches full evaluateTimeline on expected total.
+    const noKzProject: Project = {
+      ...JSON.parse(JSON.stringify(expectedProject)),
+      effectRevisions: kazuhaIds.map(instanceId => ({ instanceId, disabled: true })),
+    };
+    const noKzTotal = evaluateTimeline(noKzProject).points.reduce((sum, point) => sum + (point.value ?? 0), 0);
+    expect(kzEntry.withoutDamage).toBeCloseTo(noKzTotal, 9);
+
+    // Now add a second Kazuha A4 window covering hitLate, group both instances into one target.
+    const twoWindowProject: Project = JSON.parse(JSON.stringify(project));
+    twoWindowProject.buffs!.push({
+      id: 'buff-kz-2',
+      actorId: kazuhaActor,
+      buff: { namespace: 'builtin', id: 'kaedeharakazuha.a1.poetics-pyro' },
+      startMs: 9000,
+      endMs: 15000,
+    });
+    const twoWindowEval = evaluateTimeline(twoWindowProject);
+    const bothKzIds = (twoWindowEval.effectInstances ?? [])
+      .filter(inst => inst.effect === 'kaedeharakazuha.a1.poetics-pyro')
+      .map(inst => inst.id);
+    expect(bothKzIds.length).toBe(2);
+
+    const groupedAttr = computeEffectAttributions(
+      twoWindowProject,
+      [hitEarly, hitLate],
+      [{ id: 'kazuha-a4-all', label: '风物之诗咏', source: '枫原万叶', category: 'character', instanceIds: bothKzIds }],
+      { forceCritMode: 'expected' },
+    );
+    expect(groupedAttr).not.toBeNull();
+    expect(groupedAttr!.entries).toHaveLength(1);
+    expect(groupedAttr!.entries[0].affectedRecordCount).toBe(2);
+    expect(groupedAttr!.entries[0].totalRecordCount).toBe(2);
+
+    const expectedTwoWindow: Project = JSON.parse(JSON.stringify(twoWindowProject));
+    for (const entry of expectedTwoWindow.timeline) {
+      if (entry.damage) entry.damage.crit = 'expected';
+    }
+    const noBothKzTotal = evaluateTimeline({
+      ...expectedTwoWindow,
+      effectRevisions: bothKzIds.map(instanceId => ({ instanceId, disabled: true })),
+    }).points.reduce((sum, point) => sum + (point.value ?? 0), 0);
+    expect(groupedAttr!.entries[0].withoutDamage).toBeCloseTo(noBothKzTotal, 9);
   });
 });
 

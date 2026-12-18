@@ -6,6 +6,7 @@ export {
   computeCritBalance,
 } from './damage';
 export type {
+  AnalysisCritMode,
   MarginalStatKey,
   RollTierMode,
   SubstatCurvePoint,

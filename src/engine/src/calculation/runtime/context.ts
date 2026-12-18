@@ -537,6 +537,7 @@ export function interpretBoundFormula(program: CompiledCalculation, contextInput
 
 export interface PreparedBoundEvaluation {
   reset(): void;
+  setEffectRevisions(revisions: CombatContext['effectRevisions']): void;
   evaluateFormula(): EvaluatedValue;
   evaluateAttribute(reference: DefinitionRef, actorId: string): EvaluatedValue;
 }
@@ -581,8 +582,19 @@ export function prepareBoundEvaluator(
   const outputType = compiledFormula?.definition.outputs[invocation.output].type;
   const excludedDamageValue: EvaluatedValue = { state: 'known', value: { kind: 'quantity', unit: 'damage', value: 0 }, traceId: '' };
   const reset = () => { session.reset(); evaluator.memo.clear(); evaluator.active.clear(); };
+  const setEffectRevisions = (revisions: CombatContext['effectRevisions']) => {
+    context.effectRevisions = revisions;
+    evaluator.effectRevisions.clear();
+    for (const revision of revisions ?? []) {
+      if (!evaluator.effectRevisions.has(revision.instanceId)) {
+        evaluator.effectRevisions.set(revision.instanceId, revision);
+      }
+    }
+    reset();
+  };
   return {
     reset,
+    setEffectRevisions,
     evaluateFormula(): EvaluatedValue {
       if (!parsedInvocation || !outputType) return session.invalid(undefined, 'formula', '/invocation', '未绑定可求值的伤害公式。', 'missing-dependency');
       reset();
