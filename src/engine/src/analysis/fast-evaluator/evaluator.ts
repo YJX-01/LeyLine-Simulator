@@ -12,6 +12,7 @@ import {
   evaluateProjectStates,
   prepareProjectRuntime,
   updateHitOccurrences,
+  type ProjectRuntime,
 } from '../../calculation/project/project';
 import {
   prepareBoundEvaluator,
@@ -20,26 +21,57 @@ import {
 import { validateContextDefinitions } from '../../calculation/runtime/context-validation';
 import { collectEffectInstances } from '../../calculation/runtime/effects';
 import { createCombatStateReader } from '../../timeline/combat-state';
+import type { AnalysisCritMode } from '../damage';
 import {
   PANEL_STAT_KEYS,
   STAT_COUNT,
   STAT_INDEX_MAP,
   STAT_INPUT_KEYS,
   STAT_UNITS,
+  applyForcedCritMode,
   buildCombatFrame,
   buildScoreEvaluator,
+  buildStaticPanelEvaluator,
+  computeNonArtifactStats,
   detectNonMonotonicWarning,
   expandProject,
+  syncReplacedActorSetBuffs,
 } from './compile-index';
 import type {
   ArtifactSlot,
+  FastArtifactEvaluatorOptions,
   FastArtifactPiece,
   FastEvaluatorHandle,
+  FastTeamArtifactEvaluatorOptions,
+  FastTeamEvaluatorHandle,
   OptimizerStatConstraints,
+  PanelConstraintMode,
+  PanelStats,
+  RecordEntry,
   SetComboEvaluator,
+  TeamComboEvaluator,
 } from './types';
 
 const ARTIFACT_SLOTS: readonly ArtifactSlot[] = ['flower', 'plume', 'sands', 'goblet', 'circlet'];
+
+function normalizeSetCounts(
+  setCounts: Readonly<Record<string, number>>,
+): { key: string; entries: [string, number][] } | null {
+  const entries: [string, number][] = [];
+  let totalPieces = 0;
+  for (const [setId, count] of Object.entries(setCounts)) {
+    if (!Number.isSafeInteger(count) || count < 0) return null;
+    if (count === 0 || setId === 'none') continue;
+    totalPieces += count;
+    if (totalPieces > 5) return null;
+    entries.push([setId, count]);
+  }
+  entries.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  return {
+    key: entries.map(([id, count]) => `${id}:${count}`).join('|'),
+    entries,
+  };
+}
 
 function assignTheoreticalSetSlots(
   entries: readonly [string, number][],
@@ -70,209 +102,255 @@ function assignTheoreticalSetSlots(
   return { selectedSets: resolved.map(item => item.set), slots };
 }
 
-/**
- * Create a high-frequency artifact evaluator bound to a timeline project, target actor, and damage record.
- * Pre-compiles set combinations into reusable trace-free evaluators for branch-and-bound optimization.
- */
-export function createFastArtifactEvaluator(options: {
-  project: Project;
-  actorId: string;
-  recordId: string;
-  candidateSets: readonly ArtifactSetDefinition[];
-}): FastEvaluatorHandle | null {
-  const parsed = projectSchema.safeParse(options.project);
-  if (!parsed.success) return null;
-  const baseProject = parsed.data;
+function resolveTargetRecordIds(recordId?: string, recordIds?: readonly string[]): string[] {
+  const raw = recordIds?.length ? recordIds : recordId ? [recordId] : [];
+  return [...new Set(raw)];
+}
 
-  const actorIndex = baseProject.candidate.actors.findIndex(actor => actor.id === options.actorId);
-  if (actorIndex < 0) return null;
-  const origBuild = baseProject.candidate.actors[actorIndex].build;
-  if (!origBuild) return null;
-
-  const baseExpanded = expandProject(baseProject);
-  const baseRecord = baseExpanded.timeline.find(entry => entry.id === options.recordId);
-  if (!baseRecord || baseRecord.kind !== 'damage' || (!baseRecord.damage && !baseRecord.sceneHit && !baseRecord.reactionEvent)) {
-    return null;
-  }
-
-  const promotion = origBuild.character.progression.promotion[origBuild.ascension];
-  if (!promotion) return null;
-  const nonArtifactStats = new Float64Array(STAT_COUNT);
-  nonArtifactStats[STAT_INDEX_MAP.critRate] += origBuild.character.attributes.base.critRate;
-  nonArtifactStats[STAT_INDEX_MAP.critDamage] += origBuild.character.attributes.base.critDamage;
-  nonArtifactStats[STAT_INDEX_MAP.energyRecharge] += 1;
-  if (origBuild.character.attributes.base.elementalMastery) {
-    nonArtifactStats[STAT_INDEX_MAP.elementalMastery] += origBuild.character.attributes.base.elementalMastery;
-  }
-  nonArtifactStats[STAT_INDEX_MAP[origBuild.character.attributes.specialized]] += promotion.specialized;
-  if (origBuild.weapon) {
-    const curveVal = origBuild.weapon.statCurve[origBuild.weaponLevel];
-    if (curveVal === undefined || !Number.isFinite(curveVal)) return null;
-    nonArtifactStats[STAT_INDEX_MAP[origBuild.weapon.stat]] += origBuild.weapon.baseStat * curveVal;
-  }
-  for (let i = 0; i < STAT_COUNT; i++) {
-    if (!Number.isFinite(nonArtifactStats[i])) return null;
-  }
-
-  const availableSets = new Map<string, ArtifactSetDefinition>();
-  for (const set of origBuild.sets) availableSets.set(set.id, set);
-  for (const set of options.candidateSets) availableSets.set(set.id, set);
-
-  const hasNonMonotonicWarning = detectNonMonotonicWarning(baseExpanded, options.candidateSets, baseRecord);
-  const comboCache = new Map<string, SetComboEvaluator | null>();
-
-  const prepareSetCombo = (setCounts: Readonly<Record<string, number>>): SetComboEvaluator | null => {
-    const normalized: [string, number][] = [];
-    let totalPieces = 0;
-    for (const [setId, count] of Object.entries(setCounts)) {
-      if (!Number.isSafeInteger(count) || count < 0) return null;
-      if (count === 0 || setId === 'none') continue;
-      totalPieces += count;
-      if (totalPieces > 5) return null;
-      normalized.push([setId, count]);
-    }
-    normalized.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
-    const comboKey = normalized.map(([id, count]) => `${id}:${count}`).join('|');
-    if (comboCache.has(comboKey)) return comboCache.get(comboKey)!;
-
-    const assigned = assignTheoreticalSetSlots(normalized, availableSets);
-    if (!assigned) {
-      comboCache.set(comboKey, null);
-      return null;
-    }
-
-    const comboActors = baseProject.candidate.actors.map((actor, index) =>
-      index === actorIndex
-        ? {
-            ...actor,
-            build: {
-              ...origBuild,
-              artifacts: [],
-              sets: assigned.selectedSets,
-              theoreticalSetSlots: assigned.slots,
-            },
-          }
-        : actor,
-    );
-    const comboProject: Project = {
-      ...baseProject,
-      candidate: { ...baseProject.candidate, actors: comboActors },
-    };
-
-    const expanded = expandProject(comboProject);
-    const record = expanded.timeline.find(entry => entry.id === options.recordId);
+function resolveTargetRecords(project: Project, targetRecordIds: readonly string[]): RecordEntry[] | null {
+  if (!targetRecordIds.length) return null;
+  const byId = new Map(project.timeline.map(entry => [entry.id, entry]));
+  const records: RecordEntry[] = [];
+  for (const id of targetRecordIds) {
+    const record = byId.get(id);
     if (!record || record.kind !== 'damage' || (!record.damage && !record.sceneHit && !record.reactionEvent)) {
-      comboCache.set(comboKey, null);
       return null;
     }
+    records.push(record);
+  }
+  return records;
+}
 
-    const prepared = prepareProjectRuntime(expanded);
-    if (!prepared.ok) {
-      comboCache.set(comboKey, null);
-      return null;
-    }
-    const { runtime } = prepared;
-    if (expanded.actionStates?.length) {
-      evaluateProjectStates(runtime, expanded.actionStates);
-      updateHitOccurrences(runtime, expanded.timeline);
-    }
+function collectAvailableSets(
+  project: Project,
+  candidateSets: readonly ArtifactSetDefinition[],
+): Map<string, ArtifactSetDefinition> {
+  const map = new Map<string, ArtifactSetDefinition>();
+  for (const actor of project.candidate.actors) {
+    if (!actor.build) continue;
+    for (const set of actor.build.sets) map.set(set.id, set);
+  }
+  for (const set of candidateSets) map.set(set.id, set);
+  return map;
+}
 
-    const data = compiledData(runtime.team.program);
-    if (!data) {
-      comboCache.set(comboKey, null);
-      return null;
+function accumulatePieces(pieces: readonly FastArtifactPiece[], out: Float64Array): void {
+  out.fill(0);
+  for (let i = 0; i < pieces.length; i++) {
+    const piece = pieces[i];
+    const mainIdx = STAT_INDEX_MAP[piece.mainStat];
+    if (mainIdx !== undefined && Number.isFinite(piece.mainValue)) out[mainIdx] += piece.mainValue;
+    const subs = piece.substats;
+    for (let j = 0; j < subs.length; j++) {
+      const sub = subs[j];
+      const subIdx = STAT_INDEX_MAP[sub.stat];
+      if (subIdx !== undefined && Number.isFinite(sub.value)) out[subIdx] += sub.value;
     }
+  }
+}
 
-    const availableInstanceIds = new Set(
-      collectEffectInstances(data, runtime.context, 'target', () => true).map(instance => instance.id),
+interface ActorReplacementSpec {
+  actorId: string;
+  entries: readonly [string, number][];
+  nonArtifactStats: Float64Array;
+  initialDelta?: Float64Array;
+}
+
+interface PreparedSharedCombo {
+  runtime: ProjectRuntime;
+  expanded: Project;
+  targetRecords: RecordEntry[];
+  readState: ReturnType<typeof createCombatStateReader>;
+  validation: ReturnType<typeof validateContextDefinitions>;
+  slotsByActorId: Map<string, Extract<Value, { kind: 'quantity' }>[]>;
+  nextBuildByActorId: Map<string, Build>;
+  damageEvaluators: (() => number | null)[];
+}
+
+function prepareSharedComboRuntime(
+  baseProject: Project,
+  replacements: readonly ActorReplacementSpec[],
+  targetRecordIds: readonly string[],
+  forceCritMode: AnalysisCritMode | undefined,
+  availableSets: ReadonlyMap<string, ArtifactSetDefinition>,
+): PreparedSharedCombo | null {
+  const replacementByActorId = new Map<string, { spec: ActorReplacementSpec; nextBuild: Build; origBuild: Build }>();
+  const replacedActorsForBuffs: { actorId: string; origBuild: Build; nextBuild: Build }[] = [];
+
+  for (const spec of replacements) {
+    const actor = baseProject.candidate.actors.find(entry => entry.id === spec.actorId);
+    if (!actor?.build) return null;
+    const assigned = assignTheoreticalSetSlots(spec.entries, availableSets);
+    if (!assigned) return null;
+    const nextBuild: Build = {
+      ...actor.build,
+      artifacts: [],
+      sets: assigned.selectedSets,
+      theoreticalSetSlots: assigned.slots,
+    };
+    replacementByActorId.set(spec.actorId, { spec, nextBuild, origBuild: actor.build });
+    replacedActorsForBuffs.push({ actorId: spec.actorId, origBuild: actor.build, nextBuild });
+  }
+
+  const comboActors = baseProject.candidate.actors.map(actor => {
+    const rep = replacementByActorId.get(actor.id);
+    return rep ? { ...actor, build: rep.nextBuild } : actor;
+  });
+
+  const draftProject: Project = {
+    ...baseProject,
+    candidate: { ...baseProject.candidate, actors: comboActors },
+  };
+  const syncedBuffs = syncReplacedActorSetBuffs(baseProject, draftProject, replacedActorsForBuffs);
+  const comboProject: Project = syncedBuffs !== undefined
+    ? { ...draftProject, buffs: syncedBuffs }
+    : draftProject;
+
+  const expanded = expandProject(comboProject);
+  const rawRecords = resolveTargetRecords(expanded, targetRecordIds);
+  if (!rawRecords) return null;
+  const targetRecords = rawRecords.map(record => applyForcedCritMode(record, forceCritMode));
+
+  const prepared = prepareProjectRuntime(expanded);
+  if (!prepared.ok) return null;
+  const { runtime } = prepared;
+  if (expanded.actionStates?.length) {
+    evaluateProjectStates(runtime, expanded.actionStates);
+    updateHitOccurrences(runtime, expanded.timeline);
+  }
+
+  const data = compiledData(runtime.team.program);
+  if (!data) return null;
+
+  const availableInstanceIds = new Set(
+    collectEffectInstances(data, runtime.context, 'target', () => true).map(instance => instance.id),
+  );
+  if (runtime.context.effectRevisions?.length) {
+    runtime.context.effectRevisions = runtime.context.effectRevisions.filter(revision =>
+      availableInstanceIds.has(revision.instanceId),
     );
-    if (runtime.context.effectRevisions?.length) {
-      runtime.context.effectRevisions = runtime.context.effectRevisions.filter(revision =>
-        availableInstanceIds.has(revision.instanceId),
-      );
-    }
+  }
 
-    const parsedContext = combatContextSchema.safeParse(runtime.context);
-    if (!parsedContext.success) {
-      comboCache.set(comboKey, null);
-      return null;
-    }
-    runtime.context = parsedContext.data;
-    const validation = validateContextDefinitions(data, runtime.context);
-    if (validation.diagnostics.length) {
-      comboCache.set(comboKey, null);
-      return null;
-    }
+  const parsedContext = combatContextSchema.safeParse(runtime.context);
+  if (!parsedContext.success) return null;
+  runtime.context = parsedContext.data;
+  const validation = validateContextDefinitions(data, runtime.context);
+  if (validation.diagnostics.length) return null;
 
-    const targetActor = runtime.context.actors.find(actor => actor.id === options.actorId);
-    const targetBuild = runtime.builds.get(options.actorId);
-    if (!targetActor || !targetBuild) {
-      comboCache.set(comboKey, null);
-      return null;
-    }
+  const slotsByActorId = new Map<string, Extract<Value, { kind: 'quantity' }>[]>();
+  const nextBuildByActorId = new Map<string, Build>();
 
+  for (const [actorId, { spec, nextBuild }] of replacementByActorId.entries()) {
+    const runtimeActor = runtime.context.actors.find(entry => entry.id === actorId);
+    if (!runtimeActor || !runtime.builds.has(actorId)) return null;
     const statValueSlots: Extract<Value, { kind: 'quantity' }>[] = new Array(STAT_COUNT);
+    const delta = spec.initialDelta;
     for (let i = 0; i < STAT_COUNT; i++) {
       const inputKey = STAT_INPUT_KEYS[i];
       const unit = STAT_UNITS[i];
-      const prevFact = targetActor.inputs[inputKey];
-      const valueObj: Extract<Value, { kind: 'quantity' }> = { kind: 'quantity', unit, value: nonArtifactStats[i] };
-      targetActor.inputs[inputKey] = {
+      const prevFact = runtimeActor.inputs[inputKey];
+      const initialVal = spec.nonArtifactStats[i] + (delta && i < delta.length ? delta[i] : 0);
+      const valueObj: Extract<Value, { kind: 'quantity' }> = { kind: 'quantity', unit, value: initialVal };
+      runtimeActor.inputs[inputKey] = {
         value: valueObj,
         provenance: prevFact?.provenance ?? 'derived',
         sourceRefs: prevFact?.sourceRefs ?? [],
       };
       statValueSlots[i] = valueObj;
     }
+    slotsByActorId.set(actorId, statValueSlots);
+    nextBuildByActorId.set(actorId, nextBuild);
+  }
 
-    const readState = createCombatStateReader(expanded);
-    const panelConditions = readState(options.actorId, record).conditions;
+  const readState = createCombatStateReader(expanded);
+  const damageEvaluators: (() => number | null)[] = [];
+  for (const record of targetRecords) {
+    const hitConditions = readState(record.actor, record).conditions;
+    const evaluateDamage = buildScoreEvaluator(runtime, data, record, hitConditions, validation);
+    if (!evaluateDamage) return null;
+    damageEvaluators.push(evaluateDamage);
+  }
+
+  return {
+    runtime,
+    expanded,
+    targetRecords,
+    readState,
+    validation,
+    slotsByActorId,
+    nextBuildByActorId,
+    damageEvaluators,
+  };
+}
+
+interface ActorPanelBinding {
+  readPanel(): PanelStats;
+  passesConstraints(constraints?: OptimizerStatConstraints): boolean;
+}
+
+function prepareActorPanelBinding(
+  shared: PreparedSharedCombo,
+  actorId: string,
+  panelConstraintMode: PanelConstraintMode,
+): ActorPanelBinding | null {
+  const nextBuild = shared.nextBuildByActorId.get(actorId);
+  const statValueSlots = shared.slotsByActorId.get(actorId);
+  if (!nextBuild || !statValueSlots) return null;
+
+  const panelAttrRefs = PANEL_STAT_KEYS.map(
+    key => nextBuild.character.attributes.outputs[key] ?? { namespace: 'builtin' as const, id: `attribute.${key}` },
+  );
+
+  let panelEvaluator: PreparedBoundEvaluation | null;
+  let panelActorId: string;
+
+  if (panelConstraintMode === 'static') {
+    panelEvaluator = buildStaticPanelEvaluator(nextBuild, statValueSlots);
+    panelActorId = 'owner';
+  } else {
+    const anchorRecord = shared.targetRecords.find(record => record.actor === actorId) ?? shared.targetRecords[0];
+    const panelConditions = shared.readState(actorId, anchorRecord).conditions;
     const panelFrame = buildCombatFrame(
-      runtime,
-      options.actorId,
-      record,
+      shared.runtime,
+      actorId,
+      anchorRecord,
       panelConditions,
-      options.actorId === record.actor ? record.damage : undefined,
+      actorId === anchorRecord.actor ? anchorRecord.damage : undefined,
       'before',
     );
-    const panelAttrRefs = PANEL_STAT_KEYS.map(
-      key => targetBuild.character.attributes.outputs[key] ?? { namespace: 'builtin' as const, id: `attribute.${key}` },
-    );
-    const panelEvaluator: PreparedBoundEvaluation | null = prepareBoundEvaluator(
-      runtime.team.program,
-      runtime.context,
+    panelEvaluator = prepareBoundEvaluator(
+      shared.runtime.team.program,
+      shared.runtime.context,
       null,
       panelFrame,
       { limits: { trace: calculationBudgets.trace - 2 }, checkAttributes: panelAttrRefs },
-      validation,
+      shared.validation,
     );
-    if (!panelEvaluator) {
-      comboCache.set(comboKey, null);
-      return null;
-    }
+    panelActorId = actorId;
+  }
 
-    const hitConditions = options.actorId === record.actor ? panelConditions : readState(record.actor, record).conditions;
-    const evaluateDamage = buildScoreEvaluator(runtime, data, record, hitConditions, validation);
-    if (!evaluateDamage) {
-      comboCache.set(comboKey, null);
-      return null;
-    }
+  if (!panelEvaluator) return null;
+  const boundPanel = panelEvaluator;
 
-    const reusablePieceStats = new Float64Array(STAT_COUNT);
+  const readPanelAttr = (index: number): number => {
+    const res = boundPanel.evaluateAttribute(panelAttrRefs[index], panelActorId);
+    return res.state === 'known' && res.value.kind === 'quantity' ? res.value.value : NaN;
+  };
 
-    const injectStats = (statTotals: Float64Array): void => {
-      const len = statTotals.length;
-      for (let i = 0; i < STAT_COUNT; i++) {
-        statValueSlots[i].value = nonArtifactStats[i] + (i < len ? statTotals[i] : 0);
-      }
-    };
-
-    const readPanelAttr = (index: number): number => {
-      const res = panelEvaluator.evaluateAttribute(panelAttrRefs[index], options.actorId);
-      return res.state === 'known' && res.value.kind === 'quantity' ? res.value.value : NaN;
-    };
-
-    const passesConstraints = (constraints?: OptimizerStatConstraints): boolean => {
+  return {
+    readPanel(): PanelStats {
+      boundPanel.reset();
+      return {
+        hp: readPanelAttr(0),
+        attack: readPanelAttr(1),
+        defense: readPanelAttr(2),
+        elementalMastery: readPanelAttr(3),
+        energyRecharge: readPanelAttr(4),
+        critRate: readPanelAttr(5),
+        critDamage: readPanelAttr(6),
+      };
+    },
+    passesConstraints(constraints?: OptimizerStatConstraints): boolean {
       if (!constraints) return true;
       const { minHp, minAttack, minDefense, minElementalMastery, minEnergyRecharge, minCritRate, minCritDamage } = constraints;
       if (
@@ -282,7 +360,7 @@ export function createFastArtifactEvaluator(options: {
       ) {
         return true;
       }
-      panelEvaluator.reset();
+      boundPanel.reset();
       if (minHp !== undefined && !(readPanelAttr(0) >= minHp)) return false;
       if (minAttack !== undefined && !(readPanelAttr(1) >= minAttack)) return false;
       if (minDefense !== undefined && !(readPanelAttr(2) >= minDefense)) return false;
@@ -291,45 +369,270 @@ export function createFastArtifactEvaluator(options: {
       if (minCritRate !== undefined && !(readPanelAttr(5) >= minCritRate)) return false;
       if (minCritDamage !== undefined && !(readPanelAttr(6) >= minCritDamage)) return false;
       return true;
+    },
+  };
+}
+
+/**
+ * Create a high-frequency artifact evaluator bound to a timeline project, target actor, and one or more damage records.
+ * Pre-compiles set combinations into reusable trace-free evaluators for branch-and-bound optimization.
+ */
+export function createFastArtifactEvaluator(options: FastArtifactEvaluatorOptions): FastEvaluatorHandle | null {
+  const parsed = projectSchema.safeParse(options.project);
+  if (!parsed.success) return null;
+  const baseProject = parsed.data;
+
+  const targetRecordIds = resolveTargetRecordIds(options.recordId, options.recordIds);
+  const baseExpanded = expandProject(baseProject);
+  const baseRecords = resolveTargetRecords(baseExpanded, targetRecordIds);
+  if (!baseRecords) return null;
+
+  const actorEntry = baseProject.candidate.actors.find(actor => actor.id === options.actorId);
+  if (!actorEntry?.build) return null;
+  const nonArtifactStats = computeNonArtifactStats(actorEntry.build);
+  if (!nonArtifactStats) return null;
+
+  const overrideSpecs: ActorReplacementSpec[] = [];
+  if (options.actorOverrides) {
+    for (const [overrideActorId, override] of Object.entries(options.actorOverrides)) {
+      if (overrideActorId === options.actorId) continue;
+      const teammate = baseProject.candidate.actors.find(actor => actor.id === overrideActorId);
+      if (!teammate?.build) return null;
+      const teammateNonArt = computeNonArtifactStats(teammate.build);
+      if (!teammateNonArt) return null;
+      const normalized = normalizeSetCounts(override.setCounts);
+      if (!normalized) return null;
+      overrideSpecs.push({
+        actorId: overrideActorId,
+        entries: normalized.entries,
+        nonArtifactStats: teammateNonArt,
+        initialDelta: override.statTotals,
+      });
+    }
+  }
+
+  const availableSets = collectAvailableSets(baseProject, options.candidateSets);
+  const availableSetIds = new Set(availableSets.keys());
+  const hasNonMonotonicWarning = detectNonMonotonicWarning(baseExpanded, options.candidateSets, baseRecords);
+  const panelConstraintMode: PanelConstraintMode = options.panelConstraintMode ?? 'hit';
+  const comboCache = new Map<string, SetComboEvaluator | null>();
+
+  const prepareSetCombo = (setCounts: Readonly<Record<string, number>>): SetComboEvaluator | null => {
+    const normalized = normalizeSetCounts(setCounts);
+    if (!normalized) return null;
+    if (comboCache.has(normalized.key)) return comboCache.get(normalized.key)!;
+
+    const replacements: ActorReplacementSpec[] = [
+      { actorId: options.actorId, entries: normalized.entries, nonArtifactStats },
+      ...overrideSpecs,
+    ];
+    const shared = prepareSharedComboRuntime(
+      baseProject,
+      replacements,
+      targetRecordIds,
+      options.forceCritMode,
+      availableSets,
+    );
+    if (!shared) {
+      comboCache.set(normalized.key, null);
+      return null;
+    }
+
+    const panelBinding = prepareActorPanelBinding(shared, options.actorId, panelConstraintMode);
+    const statValueSlots = shared.slotsByActorId.get(options.actorId);
+    if (!panelBinding || !statValueSlots) {
+      comboCache.set(normalized.key, null);
+      return null;
+    }
+
+    const reusablePieceStats = new Float64Array(STAT_COUNT);
+    const damageEvaluators = shared.damageEvaluators;
+
+    const injectStats = (statTotals: Float64Array): void => {
+      const len = statTotals.length;
+      for (let i = 0; i < STAT_COUNT; i++) {
+        statValueSlots[i].value = nonArtifactStats[i] + (i < len ? statTotals[i] : 0);
+      }
     };
 
     const evaluateStats = (statTotals: Float64Array, constraints?: OptimizerStatConstraints): { pass: boolean; score: number } => {
       injectStats(statTotals);
-      if (!passesConstraints(constraints)) return { pass: false, score: 0 };
-      const score = evaluateDamage();
-      if (score === null || !Number.isFinite(score)) return { pass: false, score: 0 };
-      return { pass: true, score };
+      if (!panelBinding.passesConstraints(constraints)) return { pass: false, score: 0 };
+      let totalScore = 0;
+      for (let i = 0; i < damageEvaluators.length; i++) {
+        const score = damageEvaluators[i]();
+        if (score === null || !Number.isFinite(score)) return { pass: false, score: 0 };
+        totalScore += score;
+      }
+      if (!Number.isFinite(totalScore)) return { pass: false, score: 0 };
+      return { pass: true, score: totalScore };
     };
 
     const evaluator: SetComboEvaluator = {
       evaluateStats,
       evaluatePieces(pieces: readonly FastArtifactPiece[], constraints?: OptimizerStatConstraints): { pass: boolean; score: number } {
-        reusablePieceStats.fill(0);
-        for (let i = 0; i < pieces.length; i++) {
-          const piece = pieces[i];
-          const mainIdx = STAT_INDEX_MAP[piece.mainStat];
-          if (mainIdx !== undefined) reusablePieceStats[mainIdx] += piece.mainValue;
-          const subs = piece.substats;
-          for (let j = 0; j < subs.length; j++) {
-            const sub = subs[j];
-            const subIdx = STAT_INDEX_MAP[sub.stat];
-            if (subIdx !== undefined) reusablePieceStats[subIdx] += sub.value;
-          }
-        }
+        accumulatePieces(pieces, reusablePieceStats);
         return evaluateStats(reusablePieceStats, constraints);
       },
-      readPanel(statTotals: Float64Array) {
+      readPanel(statTotals: Float64Array): PanelStats {
         injectStats(statTotals);
-        panelEvaluator.reset();
-        return {
-          hp: readPanelAttr(0),
-          attack: readPanelAttr(1),
-          defense: readPanelAttr(2),
-          elementalMastery: readPanelAttr(3),
-          energyRecharge: readPanelAttr(4),
-          critRate: readPanelAttr(5),
-          critDamage: readPanelAttr(6),
-        };
+        return panelBinding.readPanel();
+      },
+    };
+
+    comboCache.set(normalized.key, evaluator);
+    return evaluator;
+  };
+
+  return {
+    prepareSetCombo,
+    statKeys,
+    nonArtifactStats,
+    availableSetIds,
+    hasNonMonotonicWarning,
+  };
+}
+
+/**
+ * Create a high-frequency multi-actor artifact evaluator sharing a single compiled ProjectRuntime.
+ * Evaluates simultaneous artifact changes across participating team members to capture exact cross-actor synergy.
+ */
+export function createFastTeamArtifactEvaluator(options: FastTeamArtifactEvaluatorOptions): FastTeamEvaluatorHandle | null {
+  const parsed = projectSchema.safeParse(options.project);
+  if (!parsed.success) return null;
+  const baseProject = parsed.data;
+
+  const actorIds = [...new Set(options.actorIds)];
+  if (!actorIds.length) return null;
+
+  const targetRecordIds = resolveTargetRecordIds(undefined, options.recordIds);
+  const baseExpanded = expandProject(baseProject);
+  const baseRecords = resolveTargetRecords(baseExpanded, targetRecordIds);
+  if (!baseRecords) return null;
+
+  const nonArtifactStatsByActor: Record<string, Float64Array> = {};
+  const nonArtifactList: Float64Array[] = [];
+  for (const actorId of actorIds) {
+    const actorEntry = baseProject.candidate.actors.find(actor => actor.id === actorId);
+    if (!actorEntry?.build) return null;
+    const stats = computeNonArtifactStats(actorEntry.build);
+    if (!stats) return null;
+    nonArtifactStatsByActor[actorId] = stats;
+    nonArtifactList.push(stats);
+  }
+
+  const availableSets = collectAvailableSets(baseProject, options.candidateSets);
+  const availableSetIds = new Set(availableSets.keys());
+  const hasNonMonotonicWarning = detectNonMonotonicWarning(baseExpanded, options.candidateSets, baseRecords);
+  const panelConstraintMode: PanelConstraintMode = options.panelConstraintMode ?? 'static';
+  const comboCache = new Map<string, TeamComboEvaluator | null>();
+
+  const prepareTeamSetCombos = (
+    setCountsByActor: Readonly<Record<string, Readonly<Record<string, number>>>>,
+  ): TeamComboEvaluator | null => {
+    const replacements: ActorReplacementSpec[] = [];
+    const keyParts: string[] = [];
+
+    for (let a = 0; a < actorIds.length; a++) {
+      const actorId = actorIds[a];
+      const normalized = normalizeSetCounts(setCountsByActor[actorId] ?? {});
+      if (!normalized) return null;
+      keyParts.push(`${actorId}=${normalized.key}`);
+      replacements.push({
+        actorId,
+        entries: normalized.entries,
+        nonArtifactStats: nonArtifactList[a],
+      });
+    }
+
+    const comboKey = keyParts.join(';;');
+    if (comboCache.has(comboKey)) return comboCache.get(comboKey)!;
+
+    const shared = prepareSharedComboRuntime(
+      baseProject,
+      replacements,
+      targetRecordIds,
+      options.forceCritMode,
+      availableSets,
+    );
+    if (!shared) {
+      comboCache.set(comboKey, null);
+      return null;
+    }
+
+    const slotsPerActor: Extract<Value, { kind: 'quantity' }>[][] = [];
+    const panelsPerActor: ActorPanelBinding[] = [];
+    for (let a = 0; a < actorIds.length; a++) {
+      const actorId = actorIds[a];
+      const slots = shared.slotsByActorId.get(actorId);
+      const panelBinding = prepareActorPanelBinding(shared, actorId, panelConstraintMode);
+      if (!slots || !panelBinding) {
+        comboCache.set(comboKey, null);
+        return null;
+      }
+      slotsPerActor.push(slots);
+      panelsPerActor.push(panelBinding);
+    }
+
+    const damageEvaluators = shared.damageEvaluators;
+    const reusableBuffers = actorIds.map(() => new Float64Array(STAT_COUNT));
+
+    const injectActorStats = (actorIndex: number, statTotals: Float64Array): void => {
+      const slots = slotsPerActor[actorIndex];
+      const base = nonArtifactList[actorIndex];
+      const len = statTotals.length;
+      for (let i = 0; i < STAT_COUNT; i++) {
+        slots[i].value = base[i] + (i < len ? statTotals[i] : 0);
+      }
+    };
+
+    const evaluateTeamStats = (
+      statsByActor: readonly Float64Array[],
+      constraintsByActor?: readonly (OptimizerStatConstraints | undefined)[],
+    ): { pass: boolean; score: number } => {
+      if (statsByActor.length !== actorIds.length) return { pass: false, score: 0 };
+      for (let a = 0; a < actorIds.length; a++) {
+        injectActorStats(a, statsByActor[a]);
+      }
+      if (constraintsByActor) {
+        for (let a = 0; a < actorIds.length; a++) {
+          if (!panelsPerActor[a].passesConstraints(constraintsByActor[a])) {
+            return { pass: false, score: 0 };
+          }
+        }
+      }
+      let totalScore = 0;
+      for (let i = 0; i < damageEvaluators.length; i++) {
+        const score = damageEvaluators[i]();
+        if (score === null || !Number.isFinite(score)) return { pass: false, score: 0 };
+        totalScore += score;
+      }
+      if (!Number.isFinite(totalScore)) return { pass: false, score: 0 };
+      return { pass: true, score: totalScore };
+    };
+
+    const evaluator: TeamComboEvaluator = {
+      actorIds,
+      evaluateTeamStats,
+      evaluateTeamPieces(
+        piecesByActor: readonly (readonly FastArtifactPiece[])[],
+        constraintsByActor?: readonly (OptimizerStatConstraints | undefined)[],
+      ): { pass: boolean; score: number } {
+        if (piecesByActor.length !== actorIds.length) return { pass: false, score: 0 };
+        for (let a = 0; a < actorIds.length; a++) {
+          accumulatePieces(piecesByActor[a], reusableBuffers[a]);
+        }
+        return evaluateTeamStats(reusableBuffers, constraintsByActor);
+      },
+      readActorPanel(actorIndex: number, statTotals: Float64Array): PanelStats {
+        injectActorStats(actorIndex, statTotals);
+        return panelsPerActor[actorIndex].readPanel();
+      },
+      readTeamPanels(statsByActor: readonly Float64Array[]): PanelStats[] {
+        for (let a = 0; a < actorIds.length; a++) {
+          if (statsByActor[a]) injectActorStats(a, statsByActor[a]);
+        }
+        return panelsPerActor.map(binding => binding.readPanel());
       },
     };
 
@@ -338,9 +641,11 @@ export function createFastArtifactEvaluator(options: {
   };
 
   return {
-    prepareSetCombo,
+    prepareTeamSetCombos,
+    actorIds,
     statKeys,
-    nonArtifactStats,
+    nonArtifactStatsByActor,
+    availableSetIds,
     hasNonMonotonicWarning,
   };
 }

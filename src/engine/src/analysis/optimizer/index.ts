@@ -1,4 +1,5 @@
 export { optimizeArtifacts } from './bnb-search';
+export { inferFixedSetConstraint, optimizeTeamArtifacts } from './team-search';
 export type {
   OptimizerSetConstraint,
   OptimizerSearchMode,
@@ -6,4 +7,9 @@ export type {
   OptimizerCandidate,
   ArtifactOptimizeRequest,
   ArtifactOptimizeResult,
+  TeamActorOptimizeSpec,
+  TeamArtifactOptimizeRequest,
+  TeamActorLoadoutCandidate,
+  TeamOptimizerCandidate,
+  TeamArtifactOptimizeResult,
 } from './types';

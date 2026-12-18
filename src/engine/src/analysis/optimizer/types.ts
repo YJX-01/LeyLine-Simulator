@@ -4,9 +4,12 @@ import type {
   Project,
   StatKey,
 } from '@leyline/schema';
+import type { AnalysisCritMode } from '../damage';
 import type {
+  FastActorStatOverride,
   FastArtifactPiece,
   OptimizerStatConstraints,
+  PanelConstraintMode,
   SetComboEvaluator,
 } from '../fast-evaluator';
 
@@ -16,7 +19,9 @@ export type PanelKey = keyof PanelStats;
 
 export type OptimizerSetConstraint =
   | { mode: 'set4'; setId: string }
-  | { mode: 'set22'; pairs: readonly (readonly [string, string])[] };
+  | { mode: 'set22'; pairs: readonly (readonly [string, string])[] }
+  | { mode: 'set2'; setId: string }
+  | { mode: 'any' };
 
 export type OptimizerSearchMode = 'exact-bnb' | 'heuristic-prefilter';
 
@@ -39,11 +44,20 @@ export interface OptimizerCandidate {
 export interface ArtifactOptimizeRequest {
   project: Project;
   actorId: string;
-  recordId: string;
+  /** Single target damage record ID (kept for backwards compatibility). */
+  recordId?: string;
+  /** Target damage record IDs evaluated and summed on a shared runtime. */
+  recordIds?: readonly string[];
   candidateSets: readonly ArtifactSetDefinition[];
   inventory: readonly FastArtifactPiece[];
   setConstraint: OptimizerSetConstraint;
   statConstraints?: OptimizerStatConstraints;
+  /** Override crit mode across all target hits (e.g. 'expected' for dynamic timeline optimization). */
+  forceCritMode?: AnalysisCritMode;
+  /** Panel evaluation mode for constraints and output panels: 'hit' (default) or 'static'. */
+  panelConstraintMode?: PanelConstraintMode;
+  /** Optional stat/set overrides for other actors in the team (used during joint optimization). */
+  actorOverrides?: Readonly<Record<string, FastActorStatOverride>>;
   searchMode?: OptimizerSearchMode;
   prefilterLimitPerBucket?: number;
   topK?: number;
@@ -60,6 +74,62 @@ export interface ArtifactOptimizeResult {
     elapsedMs: number;
     usPerEval: number;
     patternCount: number;
+  };
+  hasNonMonotonicWarning: boolean;
+  message?: string;
+}
+
+export interface TeamActorOptimizeSpec {
+  actorId: string;
+  /** Optional explicit set constraint; when omitted under fixed-existing-sets preset, derived from current build. */
+  setConstraint?: OptimizerSetConstraint;
+  /** Panel lower-bound constraints for this actor. */
+  statConstraints?: OptimizerStatConstraints;
+}
+
+export interface TeamArtifactOptimizeRequest {
+  project: Project;
+  actors: readonly TeamActorOptimizeSpec[];
+  recordIds: readonly string[];
+  candidateSets: readonly ArtifactSetDefinition[];
+  inventory: readonly FastArtifactPiece[];
+  /** Default 'fixed-existing-sets': derives fixed 2pc/4pc set constraints from each actor's current build. */
+  setPreset?: 'fixed-existing-sets' | 'custom';
+  /** Crit mode override across target hits (defaults to 'expected'). */
+  forceCritMode?: AnalysisCritMode;
+  /** Panel constraint mode (defaults to 'static'). */
+  panelConstraintMode?: PanelConstraintMode;
+  searchMode?: OptimizerSearchMode;
+  prefilterLimitPerBucket?: number;
+  topK?: number;
+  perActorPoolSize?: number;
+  maxCoordinateRounds?: number;
+  onProgress?: (progress: OptimizerProgress) => void;
+  shouldAbort?: () => boolean;
+}
+
+export interface TeamActorLoadoutCandidate {
+  actorId: string;
+  pieces: readonly FastArtifactPiece[];
+  setCounts: Record<string, number>;
+  panel: PanelStats;
+}
+
+export interface TeamOptimizerCandidate {
+  score: number;
+  actors: readonly TeamActorLoadoutCandidate[];
+}
+
+export interface TeamArtifactOptimizeResult {
+  status: 'completed' | 'aborted' | 'infeasible' | 'unsupported';
+  candidates: TeamOptimizerCandidate[];
+  resolvedConstraints: Readonly<Record<string, OptimizerSetConstraint>>;
+  stats: {
+    evaluated: number;
+    pruned: number;
+    elapsedMs: number;
+    usPerEval: number;
+    rounds: number;
   };
   hasNonMonotonicWarning: boolean;
   message?: string;
@@ -123,12 +193,21 @@ export interface SlotBucket {
   groupByMainStat: Map<StatKey, MainStatGroup>;
 }
 
+export type LeafMatchFn = (
+  f0: FastArtifactPiece,
+  f1: FastArtifactPiece,
+  f2: FastArtifactPiece,
+  f3: FastArtifactPiece,
+  f4: FastArtifactPiece,
+) => boolean;
+
 export interface PhysicalCombo {
   key: string;
   evaluator: SetComboEvaluator;
   weights: Float64Array;
   panelSensitivities: Partial<Record<PanelKey, Float64Array>>;
   unmetConstraints: { panelKey: PanelKey; deficit: number }[];
+  matchesLeaf?: LeafMatchFn;
 }
 
 export interface SearchPattern {

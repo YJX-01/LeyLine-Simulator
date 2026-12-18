@@ -220,6 +220,10 @@ function runPieceLevelBnb(
             const key = `${f0.id}\0${f1.id}\0${f2.id}\0${f3.id}\0${f4.id}`;
 
             state.completedSpace += 1;
+            if (combo.matchesLeaf && !combo.matchesLeaf(f0, f1, f2, f3, f4)) {
+              state.pruned++;
+              continue;
+            }
             if (globalEvaluatedKeys.has(key) || heap.has(key)) {
               continue;
             }
@@ -365,7 +369,11 @@ export function optimizeArtifacts(request: ArtifactOptimizeRequest): ArtifactOpt
     project: request.project,
     actorId: request.actorId,
     recordId: request.recordId,
+    recordIds: request.recordIds,
     candidateSets: request.candidateSets,
+    forceCritMode: request.forceCritMode,
+    panelConstraintMode: request.panelConstraintMode,
+    actorOverrides: request.actorOverrides,
   });
   if (!handle) {
     return makeResult('unsupported', [], 0, 0, 0, false, '当前目标伤害记录暂不支持快速圣遗物优化。');

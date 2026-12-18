@@ -1,4 +1,7 @@
 import {
+  DEFAULT_COMBAT_BASELINE,
+  buildSetCounts,
+  combatContextSchema,
   definitionKey,
   findBuildHit,
   hitEventFactIssues,
@@ -8,6 +11,7 @@ import {
   type ArtifactSetDefinition,
   type AttributePanel,
   type BoundFormula,
+  type Build,
   type CalculationBinding,
   type CalculationBundle,
   type CalculationFact,
@@ -18,11 +22,14 @@ import {
   type Project,
   type QuantityUnit,
   type StatKey,
+  type TimelineBuff,
+  type Value,
 } from '@leyline/schema';
 import { authoredHit, ordinaryHitInvocation } from '@leyline/schema/hit-bindings';
 import { onFieldActor } from '../../calculation/build/build-context';
-import { calculationBudgets, type CompiledData } from '../../calculation/core/compile';
+import { calculationBudgets, compiledData, type CompiledData } from '../../calculation/core/compile';
 import {
+  prepareProjectRuntime,
   resolveSnapshotCaptures,
   type ProjectRuntime,
 } from '../../calculation/project/project';
@@ -32,9 +39,13 @@ import { evaluateBoundAggregate } from '../../calculation/runtime/bound-aggregat
 import {
   evaluateCombatBindings,
   prepareBoundEvaluator,
+  type PreparedBoundEvaluation,
 } from '../../calculation/runtime/context';
-import type { validateContextDefinitions } from '../../calculation/runtime/context-validation';
+import { validateContextDefinitions } from '../../calculation/runtime/context-validation';
+import { effectUnlocked } from '../../calculation/runtime/effects';
 import { resolveCombatHitElement } from '../../calculation/runtime/party-infusion';
+import { spawnBuffsForRecords } from '../../timeline/buff-spawner';
+import type { AnalysisCritMode } from '../damage';
 import type { RecordEntry } from './types';
 
 export const STAT_COUNT = statKeys.length;
@@ -77,6 +88,258 @@ function emptyPanel(): AttributePanel {
 
 export function expandProject(project: Project): Project {
   return project;
+}
+
+export function applyForcedCritMode(record: RecordEntry, mode: AnalysisCritMode | undefined): RecordEntry {
+  if (!mode) return record;
+  if (record.damage) {
+    if (record.damage.crit === mode) return record;
+    return {
+      ...record,
+      damage: {
+        ...record.damage,
+        crit: mode,
+      },
+    };
+  }
+  if (record.reactionEvent) {
+    const reaction = record.reactionEvent;
+    if (mode === 'expected' && reaction.jointCrit && reaction.contributors.every(owner => owner.crit === 'expected')) {
+      return record;
+    }
+    if (!reaction.jointCrit && reaction.contributors.every(owner => owner.crit === mode)) return record;
+    return {
+      ...record,
+      reactionEvent: {
+        ...reaction,
+        jointCrit: undefined,
+        contributors: reaction.contributors.map(owner => ({ ...owner, crit: mode })),
+      },
+    };
+  }
+  return record;
+}
+
+export function computeNonArtifactStats(build: Build): Float64Array | null {
+  const promotion = build.character.progression.promotion[build.ascension];
+  if (!promotion) return null;
+  const nonArtifactStats = new Float64Array(STAT_COUNT);
+  nonArtifactStats[STAT_INDEX_MAP.critRate] += build.character.attributes.base.critRate;
+  nonArtifactStats[STAT_INDEX_MAP.critDamage] += build.character.attributes.base.critDamage;
+  nonArtifactStats[STAT_INDEX_MAP.energyRecharge] += 1;
+  if (build.character.attributes.base.elementalMastery) {
+    nonArtifactStats[STAT_INDEX_MAP.elementalMastery] += build.character.attributes.base.elementalMastery;
+  }
+  nonArtifactStats[STAT_INDEX_MAP[build.character.attributes.specialized]] += promotion.specialized;
+  if (build.weapon) {
+    const curveVal = build.weapon.statCurve[build.weaponLevel];
+    if (curveVal === undefined || !Number.isFinite(curveVal)) return null;
+    nonArtifactStats[STAT_INDEX_MAP[build.weapon.stat]] += build.weapon.baseStat * curveVal;
+  }
+  for (let i = 0; i < STAT_COUNT; i++) {
+    if (!Number.isFinite(nonArtifactStats[i])) return null;
+  }
+  return nonArtifactStats;
+}
+
+function needsCombatContextForStaticPanel(binding: CalculationBinding): boolean {
+  switch (binding.kind) {
+    case 'constant':
+    case 'refinement-parameter':
+      return false;
+    case 'attribute':
+      if (binding.at.kind !== 'current') return true;
+      return binding.actor.role !== 'owner' && binding.actor.role !== 'recipient';
+    case 'actor-state':
+    case 'talent-parameter':
+      return binding.actor.role !== 'owner' && binding.actor.role !== 'recipient';
+    case 'formula':
+      return Object.values(binding.inputs).some(needsCombatContextForStaticPanel);
+    default:
+      return true;
+  }
+}
+
+/**
+ * Compile a fast static equipment panel evaluator matching `resolveEquipmentPanel` semantics
+ * (permanent character/weapon/set passives only, excluding temporary timeline/combat buffs),
+ * sharing the exact mutable `statValueSlots` array with the combat runtime.
+ */
+export function buildStaticPanelEvaluator(
+  build: Build,
+  statValueSlots: readonly Extract<Value, { kind: 'quantity' }>[],
+): PreparedBoundEvaluation | null {
+  const queryRecord: RecordEntry = {
+    id: 'static-panel-query',
+    actor: 'owner',
+    kind: 'capture',
+    definition: 'query',
+    timeMs: 0,
+    order: 0,
+  };
+  const prepared = prepareProjectRuntime({
+    combatBaseline: { ...DEFAULT_COMBAT_BASELINE, mode: 'strict' },
+    candidate: {
+      id: 'static-panel-query',
+      actors: [{ id: 'owner', character: 'character', weapon: 'weapon', inputs: {}, build }],
+    },
+    timeline: [queryRecord],
+  });
+  if (!prepared.ok) return null;
+  const { runtime } = prepared;
+  const data = compiledData(runtime.team.program);
+  if (!data) return null;
+
+  for (const actor of runtime.context.actors) {
+    actor.effects = actor.effects.filter(reference => {
+      const effect = data.effects.get(definitionKey(reference));
+      return Boolean(
+        effect
+        && effect.trigger.kind === 'permanent'
+        && effect.application === 'always'
+        && !Object.keys(effect.appliesTo).length
+        && effect.recipient.role !== 'fact-actor'
+        && (!effect.predicate || !needsCombatContextForStaticPanel(effect.predicate))
+        && !needsCombatContextForStaticPanel(effect.value),
+      );
+    });
+  }
+
+  const parsedContext = combatContextSchema.safeParse(runtime.context);
+  if (!parsedContext.success) return null;
+  runtime.context = parsedContext.data;
+  const validation = validateContextDefinitions(data, runtime.context);
+  if (validation.diagnostics.length) return null;
+
+  const ownerActor = runtime.context.actors.find(actor => actor.id === 'owner');
+  if (!ownerActor) return null;
+  for (let i = 0; i < STAT_COUNT; i++) {
+    const inputKey = STAT_INPUT_KEYS[i];
+    const prevFact = ownerActor.inputs[inputKey];
+    ownerActor.inputs[inputKey] = {
+      value: statValueSlots[i],
+      provenance: prevFact?.provenance ?? 'derived',
+      sourceRefs: prevFact?.sourceRefs ?? [],
+    };
+  }
+
+  const frame = buildCombatFrame(runtime, 'owner', queryRecord, {}, undefined, 'before');
+  const panelAttrRefs = PANEL_STAT_KEYS.map(
+    key => build.character.attributes.outputs[key] ?? { namespace: 'builtin' as const, id: `attribute.${key}` },
+  );
+  return prepareBoundEvaluator(
+    runtime.team.program,
+    runtime.context,
+    null,
+    frame,
+    { limits: { trace: calculationBudgets.trace - 2 }, checkAttributes: panelAttrRefs },
+    validation,
+  );
+}
+
+function activeSetSignature(setCounts: Readonly<Record<string, number>>): string {
+  return Object.entries(setCounts)
+    .filter(([setId, count]) => setId !== 'none' && count >= 2)
+    .map(([setId, count]) => `${setId}:${count >= 4 ? 4 : 2}`)
+    .sort()
+    .join('|');
+}
+
+function collectAllSetBuffKeys(sets: readonly ArtifactSetDefinition[]): Set<string> {
+  const keys = new Set<string>();
+  for (const set of sets) {
+    for (const effect of set.calculation.bundle.effects) {
+      keys.add(definitionKey(effect.buff ?? effect.identity));
+    }
+    for (const piece of set.metadata.effects) {
+      for (const buff of piece.buffs ?? []) {
+        keys.add(definitionKey({ namespace: set.namespace, id: buff.id }));
+      }
+    }
+  }
+  return keys;
+}
+
+function collectActiveSetBuffKeys(build: Build): Set<string> {
+  const keys = new Set<string>();
+  const setCounts = buildSetCounts(build);
+  const unlock = {
+    ascension: build.ascension,
+    constellation: build.constellation,
+    refinement: build.refinement,
+    setCounts,
+    identity: {
+      element: build.character.identity.element,
+      weaponType: build.character.identity.weaponType,
+      gameId: build.character.identity.gameId,
+    },
+  };
+  for (const set of build.sets) {
+    const count = setCounts[set.id] ?? 0;
+    for (const effect of set.calculation.bundle.effects) {
+      if (effectUnlocked(effect.activation, unlock)) {
+        keys.add(definitionKey(effect.buff ?? effect.identity));
+      }
+    }
+    for (const piece of set.metadata.effects) {
+      if (count < piece.pieces) continue;
+      for (const buff of piece.buffs ?? []) {
+        keys.add(definitionKey({ namespace: set.namespace, id: buff.id }));
+      }
+    }
+  }
+  return keys;
+}
+
+/**
+ * When evaluating a timeline project with explicit `project.buffs`, prune stale artifact-set buffs
+ * and spawn newly active artifact-set buffs ONLY for actors whose active 2pc/4pc bonuses changed.
+ */
+export function syncReplacedActorSetBuffs(
+  baseProject: Project,
+  comboProject: Project,
+  replacedActors: readonly { actorId: string; origBuild: Build; nextBuild: Build }[],
+): TimelineBuff[] | undefined {
+  if (baseProject.buffs === undefined) return undefined;
+  const changed = replacedActors.filter(
+    item => activeSetSignature(buildSetCounts(item.origBuild)) !== activeSetSignature(buildSetCounts(item.nextBuild)),
+  );
+  if (changed.length === 0) return baseProject.buffs;
+
+  const removeByActor = new Map<string, Set<string>>();
+  const activeByActor = new Map<string, Set<string>>();
+  for (const { actorId, origBuild, nextBuild } of changed) {
+    const oldKeys = collectAllSetBuffKeys(origBuild.sets);
+    const nextKeys = collectActiveSetBuffKeys(nextBuild);
+    const staleKeys = new Set<string>();
+    for (const key of oldKeys) {
+      if (!nextKeys.has(key)) staleKeys.add(key);
+    }
+    if (staleKeys.size) removeByActor.set(actorId, staleKeys);
+    if (nextKeys.size) activeByActor.set(actorId, nextKeys);
+  }
+
+  const nextBuffs = baseProject.buffs.filter(interval => {
+    const stale = removeByActor.get(interval.actorId);
+    if (!stale) return true;
+    return !stale.has(definitionKey(interval.buff));
+  });
+
+  if (activeByActor.size > 0) {
+    const actionIds = comboProject.timeline
+      .filter(record => record.kind === 'action' && activeByActor.has(record.actor))
+      .map(record => record.id);
+    if (actionIds.length > 0) {
+      const scratch: Project = { ...comboProject, buffs: [...nextBuffs] };
+      const spawned = spawnBuffsForRecords(scratch, actionIds).filter(interval => {
+        const active = activeByActor.get(interval.actorId);
+        return Boolean(active && active.has(definitionKey(interval.buff)));
+      });
+      nextBuffs.push(...spawned);
+    }
+  }
+
+  return nextBuffs;
 }
 
 function checkHitOutcome(record: RecordEntry): 'proceed' | 'zero' | 'unknown' {
@@ -269,7 +532,7 @@ function bindingMayBreakMonotonicity(
 export function detectNonMonotonicWarning(
   project: Project,
   candidateSets: readonly ArtifactSetDefinition[],
-  record?: RecordEntry,
+  recordOrRecords?: RecordEntry | readonly RecordEntry[],
 ): boolean {
   const bundles: CalculationBundle[] = [];
   for (const actor of project.candidate.actors) {
@@ -300,7 +563,14 @@ export function detectNonMonotonicWarning(
     }
   }
 
-  if (record?.damage) {
+  const records = !recordOrRecords
+    ? []
+    : Array.isArray(recordOrRecords)
+      ? recordOrRecords
+      : [recordOrRecords];
+
+  for (const record of records) {
+    if (!record?.damage) continue;
     const actor = project.candidate.actors.find(entry => entry.id === record.actor);
     const hit = findBuildHit(actor?.build, record.damage.hit)?.hit;
     if (hit) {
@@ -456,10 +726,27 @@ export function buildScoreEvaluator(
     ? ordinaryHitInvocation({ ...hit, element }, output.predicate)
     : output;
   const dealingActor = dealer?.id ?? record.actor;
+  let evalContext = runtime.context;
   if (hit.coordinated && dealer && dealer.id !== record.actor) {
-    const event = runtime.context.events.find(entry => entry.id === requestFrame.eventId && entry.actorId === record.actor);
-    if (event) event.actorId = dealer.id;
+    const currentEvent = evalContext.events.find(entry => entry.id === requestFrame.eventId);
+    if (currentEvent && currentEvent.actorId !== dealer.id && (currentEvent.actorId === record.actor || currentEvent.actorId === null)) {
+      evalContext = {
+        ...evalContext,
+        events: evalContext.events.map(entry =>
+          entry.id === requestFrame.eventId ? { ...entry, actorId: dealer.id } : entry,
+        ),
+      };
+    }
   }
+
+  const critFact: CalculationFact = hit.critical === 'always'
+    ? { value: { kind: 'enum', value: 'critical' }, provenance: 'derived', sourceRefs: hit.sources }
+    : damage.crit === null
+      ? { value: { kind: 'enum', value: 'expected' }, provenance: 'preset', sourceRefs: [] }
+      : { value: { kind: 'enum', value: damage.crit }, provenance: 'explicit', sourceRefs: [] };
+  const reactionFact: CalculationFact = reactionMode === null
+    ? { value: { kind: 'enum', value: 'none' }, provenance: 'preset', sourceRefs: [] }
+    : { value: { kind: 'enum', value: reactionMode }, provenance: 'explicit', sourceRefs: [] };
 
   const resolvedFrame: CombatFrame = {
     ...requestFrame,
@@ -468,14 +755,8 @@ export function buildScoreEvaluator(
     contributorId: hit.coordinated ? record.actor : null,
     facts: {
       ...requestFrame.facts,
-      critMode: hit.critical === 'always'
-        ? { value: { kind: 'enum', value: 'critical' }, provenance: 'derived', sourceRefs: hit.sources }
-        : { value: damage.crit === null ? null : { kind: 'enum', value: damage.crit }, provenance: 'explicit', sourceRefs: [] },
-      reactionMode: {
-        value: reactionMode === null ? null : { kind: 'enum', value: reactionMode },
-        provenance: 'explicit',
-        sourceRefs: [],
-      },
+      critMode: critFact,
+      reactionMode: reactionFact,
     },
     hit: {
       skillId: skill?.id ?? null,
@@ -488,7 +769,7 @@ export function buildScoreEvaluator(
     },
   };
 
-  const event = runtime.context.events.find(entry => entry.id === resolvedFrame.eventId);
+  const event = evalContext.events.find(entry => entry.id === resolvedFrame.eventId);
   if (
     !event
     || (event.targetIds !== null && !event.targetIds.includes(resolvedFrame.targetId))
@@ -505,7 +786,7 @@ export function buildScoreEvaluator(
 
   const preparedEval = prepareBoundEvaluator(
     runtime.team.program,
-    runtime.context,
+    evalContext,
     invocation,
     resolvedFrame,
     { limits: { trace: calculationBudgets.trace - 2 } },

@@ -22,14 +22,21 @@ export type {
   MultiplierDiffResult,
   CritBalanceSummary,
 } from './damage';
-export { createFastArtifactEvaluator } from './fast-evaluator';
+export { createFastArtifactEvaluator, createFastTeamArtifactEvaluator } from './fast-evaluator';
 export type {
+  FastActorStatOverride,
+  FastArtifactEvaluatorOptions,
   FastArtifactPiece,
-  OptimizerStatConstraints,
-  SetComboEvaluator,
   FastEvaluatorHandle,
+  FastTeamArtifactEvaluatorOptions,
+  FastTeamEvaluatorHandle,
+  OptimizerStatConstraints,
+  PanelConstraintMode,
+  PanelStats,
+  SetComboEvaluator,
+  TeamComboEvaluator,
 } from './fast-evaluator';
-export { optimizeArtifacts } from './optimizer';
+export { inferFixedSetConstraint, optimizeArtifacts, optimizeTeamArtifacts } from './optimizer';
 export type {
   OptimizerSetConstraint,
   OptimizerSearchMode,
@@ -37,4 +44,9 @@ export type {
   OptimizerCandidate,
   ArtifactOptimizeRequest,
   ArtifactOptimizeResult,
+  TeamActorOptimizeSpec,
+  TeamArtifactOptimizeRequest,
+  TeamActorLoadoutCandidate,
+  TeamOptimizerCandidate,
+  TeamArtifactOptimizeResult,
 } from './optimizer';

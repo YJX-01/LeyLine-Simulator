@@ -5,6 +5,7 @@ import {
   PANEL_CONSTRAINT_MAPPING,
   WARM_START_COOLDOWN_DEPTH,
   type BoundSearchState,
+  type LeafMatchFn,
   type OptimizerSearchMode,
   type PanelKey,
   type PhysicalCombo,
@@ -52,6 +53,7 @@ export function computePhysicalCombo(
   comboCounts: Readonly<Record<string, number>>,
   comboKey: string,
   statConstraints: OptimizerStatConstraints | undefined,
+  matchesLeaf?: LeafMatchFn,
 ): PhysicalCombo | null {
   const evaluator = handle.prepareSetCombo(comboCounts);
   if (!evaluator) return null;
@@ -131,6 +133,7 @@ export function computePhysicalCombo(
     weights,
     panelSensitivities,
     unmetConstraints,
+    ...(matchesLeaf ? { matchesLeaf } : {}),
   };
 }
 
@@ -221,6 +224,7 @@ export function runWarmStart(
       const f2 = pieces[2].piece;
       const f3 = pieces[3].piece;
       const f4 = pieces[4].piece;
+      if (combo.matchesLeaf && !combo.matchesLeaf(f0, f1, f2, f3, f4)) return null;
       const key = `${f0.id}\0${f1.id}\0${f2.id}\0${f3.id}\0${f4.id}`;
       if (globalEvaluatedKeys.has(key)) return null;
       globalEvaluatedKeys.add(key);

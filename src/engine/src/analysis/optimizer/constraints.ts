@@ -304,6 +304,273 @@ function generateSet22Patterns(
   return patterns;
 }
 
+function generateSet2Patterns(
+  combo: PhysicalCombo,
+  bySlot: PreparedPiece[][],
+  setId: string,
+  statCount: number,
+  searchMode: OptimizerSearchMode,
+  prefilterLimit: number,
+): SearchPattern[] {
+  const targetBuckets: (SlotBucket | null)[] = [];
+  const offBuckets: (SlotBucket | null)[] = [];
+  for (let s = 0; s < 5; s++) {
+    const targetPieces = bySlot[s].filter(item => item.piece.setId === setId);
+    const offPieces = bySlot[s].filter(item => item.piece.setId !== setId);
+    targetBuckets.push(buildSlotBucket(s, targetPieces, combo, statCount, searchMode, prefilterLimit));
+    offBuckets.push(buildSlotBucket(s, offPieces, combo, statCount, searchMode, prefilterLimit));
+  }
+
+  const patterns: SearchPattern[] = [];
+  const pushIfValid = (tuple: (SlotBucket | null)[]): void => {
+    for (let s = 0; s < 5; s++) {
+      if (tuple[s] === null) return;
+    }
+    const b = tuple as [SlotBucket, SlotBucket, SlotBucket, SlotBucket, SlotBucket];
+    patterns.push({
+      combo,
+      buckets: b,
+      upperBound: Infinity,
+      totalLeaves: b[0].pieces.length * b[1].pieces.length * b[2].pieces.length * b[3].pieces.length * b[4].pieces.length,
+    });
+  };
+
+  // 10 patterns of (2 target, 3 off)
+  for (let i = 0; i < 5; i++) {
+    for (let j = i + 1; j < 5; j++) {
+      const tuple: (SlotBucket | null)[] = new Array(5);
+      for (let s = 0; s < 5; s++) {
+        tuple[s] = s === i || s === j ? targetBuckets[s] : offBuckets[s];
+      }
+      pushIfValid(tuple);
+    }
+  }
+
+  // 10 patterns of (3 target, 2 off)
+  for (let i = 0; i < 5; i++) {
+    for (let j = i + 1; j < 5; j++) {
+      for (let k = j + 1; k < 5; k++) {
+        const tuple: (SlotBucket | null)[] = new Array(5);
+        for (let s = 0; s < 5; s++) {
+          tuple[s] = s === i || s === j || s === k ? targetBuckets[s] : offBuckets[s];
+        }
+        pushIfValid(tuple);
+      }
+    }
+  }
+
+  return patterns;
+}
+
+function generateAnyPatterns(
+  combo: PhysicalCombo,
+  bySlot: PreparedPiece[][],
+  statCount: number,
+  searchMode: OptimizerSearchMode,
+  prefilterLimit: number,
+): SearchPattern[] {
+  const buckets: (SlotBucket | null)[] = [];
+  for (let s = 0; s < 5; s++) {
+    buckets.push(buildSlotBucket(s, bySlot[s], combo, statCount, searchMode, prefilterLimit));
+  }
+  if (buckets.some(bucket => bucket === null)) return [];
+  const b = buckets as [SlotBucket, SlotBucket, SlotBucket, SlotBucket, SlotBucket];
+  return [{
+    combo,
+    buckets: b,
+    upperBound: Infinity,
+    totalLeaves: b[0].pieces.length * b[1].pieces.length * b[2].pieces.length * b[3].pieces.length * b[4].pieces.length,
+  }];
+}
+
+function collectSlotPresenceBySet(
+  bySlot: PreparedPiece[][],
+  availableSetIds: ReadonlySet<string>,
+): {
+  slotMaskBySet: Map<string, number>;
+  twoCapableSetIds: string[];
+  fourCapableSetIds: string[];
+  twoCapableSet: Set<string>;
+} {
+  const slotMaskBySet = new Map<string, number>();
+  for (let s = 0; s < 5; s++) {
+    const bit = 1 << s;
+    const slotPieces = bySlot[s];
+    for (let i = 0; i < slotPieces.length; i++) {
+      const setId = slotPieces[i].piece.setId;
+      if (!availableSetIds.has(setId)) continue;
+      slotMaskBySet.set(setId, (slotMaskBySet.get(setId) ?? 0) | bit);
+    }
+  }
+  const twoCapableSetIds: string[] = [];
+  const fourCapableSetIds: string[] = [];
+  for (const [setId, mask] of slotMaskBySet.entries()) {
+    let bits = 0;
+    for (let s = 0; s < 5; s++) {
+      if ((mask & (1 << s)) !== 0) bits++;
+    }
+    if (bits >= 2) twoCapableSetIds.push(setId);
+    if (bits >= 4) fourCapableSetIds.push(setId);
+  }
+  twoCapableSetIds.sort();
+  fourCapableSetIds.sort();
+  return {
+    slotMaskBySet,
+    twoCapableSetIds,
+    fourCapableSetIds,
+    twoCapableSet: new Set(twoCapableSetIds),
+  };
+}
+
+function canFormSet4(bySlot: PreparedPiece[][], setId: string): boolean {
+  let targetCount = 0;
+  const hasTarget = [false, false, false, false, false];
+  const hasOff = [false, false, false, false, false];
+  for (let s = 0; s < 5; s++) {
+    const list = bySlot[s];
+    for (let i = 0; i < list.length; i++) {
+      if (list[i].piece.setId === setId) hasTarget[s] = true;
+      else hasOff[s] = true;
+    }
+    if (hasTarget[s]) targetCount++;
+  }
+  if (targetCount === 5) return true;
+  if (targetCount < 4) return false;
+  for (let offSlot = 0; offSlot < 5; offSlot++) {
+    if (!hasOff[offSlot]) continue;
+    let ok = true;
+    for (let s = 0; s < 5; s++) {
+      if (s !== offSlot && !hasTarget[s]) {
+        ok = false;
+        break;
+      }
+    }
+    if (ok) return true;
+  }
+  return false;
+}
+
+function canFormSet22(bySlot: PreparedPiece[][], setA: string, setB: string): boolean {
+  const hasA = [false, false, false, false, false];
+  const hasB = [false, false, false, false, false];
+  const hasOff = [false, false, false, false, false];
+  for (let s = 0; s < 5; s++) {
+    const list = bySlot[s];
+    for (let i = 0; i < list.length; i++) {
+      const id = list[i].piece.setId;
+      if (id === setA) hasA[s] = true;
+      else if (id === setB) hasB[s] = true;
+      else hasOff[s] = true;
+    }
+  }
+  // (3A, 2B)
+  for (let i = 0; i < 5; i++) {
+    for (let j = i + 1; j < 5; j++) {
+      for (let k = j + 1; k < 5; k++) {
+        let ok = true;
+        for (let s = 0; s < 5; s++) {
+          if (!(s === i || s === j || s === k ? hasA[s] : hasB[s])) {
+            ok = false;
+            break;
+          }
+        }
+        if (ok) return true;
+      }
+    }
+  }
+  // (2A, 3B)
+  for (let i = 0; i < 5; i++) {
+    for (let j = i + 1; j < 5; j++) {
+      let ok = true;
+      for (let s = 0; s < 5; s++) {
+        if (!(s === i || s === j ? hasA[s] : hasB[s])) {
+          ok = false;
+          break;
+        }
+      }
+      if (ok) return true;
+    }
+  }
+  // (2A, 2B, 1 off)
+  for (let offSlot = 0; offSlot < 5; offSlot++) {
+    if (!hasOff[offSlot]) continue;
+    const rem: number[] = [];
+    for (let s = 0; s < 5; s++) if (s !== offSlot) rem.push(s);
+    for (let a1 = 0; a1 < 4; a1++) {
+      for (let a2 = a1 + 1; a2 < 4; a2++) {
+        const sA1 = rem[a1];
+        const sA2 = rem[a2];
+        let ok = true;
+        for (let s = 0; s < 5; s++) {
+          if (s === offSlot) continue;
+          if (!(s === sA1 || s === sA2 ? hasA[s] : hasB[s])) {
+            ok = false;
+            break;
+          }
+        }
+        if (ok) return true;
+      }
+    }
+  }
+  return false;
+}
+
+function canFormSet2(bySlot: PreparedPiece[][], setId: string): boolean {
+  const hasTarget = [false, false, false, false, false];
+  const hasOff = [false, false, false, false, false];
+  for (let s = 0; s < 5; s++) {
+    const list = bySlot[s];
+    for (let i = 0; i < list.length; i++) {
+      if (list[i].piece.setId === setId) hasTarget[s] = true;
+      else hasOff[s] = true;
+    }
+  }
+  for (let i = 0; i < 5; i++) {
+    for (let j = i + 1; j < 5; j++) {
+      let ok2 = true;
+      for (let s = 0; s < 5; s++) {
+        if (!(s === i || s === j ? hasTarget[s] : hasOff[s])) {
+          ok2 = false;
+          break;
+        }
+      }
+      if (ok2) return true;
+      for (let k = j + 1; k < 5; k++) {
+        let ok3 = true;
+        for (let s = 0; s < 5; s++) {
+          if (!(s === i || s === j || s === k ? hasTarget[s] : hasOff[s])) {
+            ok3 = false;
+            break;
+          }
+        }
+        if (ok3) return true;
+      }
+    }
+  }
+  return false;
+}
+
+function hasNoDisallowedSet2(
+  f0: FastArtifactPiece,
+  f1: FastArtifactPiece,
+  f2: FastArtifactPiece,
+  f3: FastArtifactPiece,
+  f4: FastArtifactPiece,
+  trackedSetIds: ReadonlySet<string>,
+  allowedSetId?: string,
+): boolean {
+  const s0 = f0.setId;
+  const s1 = f1.setId;
+  const s2 = f2.setId;
+  const s3 = f3.setId;
+  const s4 = f4.setId;
+  if (s0 !== allowedSetId && trackedSetIds.has(s0) && (s0 === s1 || s0 === s2 || s0 === s3 || s0 === s4)) return false;
+  if (s1 !== allowedSetId && trackedSetIds.has(s1) && (s1 === s2 || s1 === s3 || s1 === s4)) return false;
+  if (s2 !== allowedSetId && trackedSetIds.has(s2) && (s2 === s3 || s2 === s4)) return false;
+  if (s3 !== allowedSetId && trackedSetIds.has(s3) && s3 === s4) return false;
+  return true;
+}
+
 export function buildCandidatePatterns(
   handle: FastEvaluatorHandle,
   bySlot: PreparedPiece[][],
@@ -325,6 +592,96 @@ export function buildCandidatePatterns(
     supportedCombos++;
     candidatePatterns.push(
       ...generateSet4Patterns(combo, bySlot, setId, statCount, searchMode, prefilterLimit),
+    );
+  } else if (setConstraint.mode === 'set2') {
+    const setId = setConstraint.setId;
+    const { twoCapableSetIds, twoCapableSet } = collectSlotPresenceBySet(bySlot, handle.availableSetIds);
+    const otherActiveSets = twoCapableSetIds.filter(id => id !== setId);
+    const hasOtherActive = otherActiveSets.length > 0;
+    const strictMatches = hasOtherActive
+      ? (f0: FastArtifactPiece, f1: FastArtifactPiece, f2: FastArtifactPiece, f3: FastArtifactPiece, f4: FastArtifactPiece) =>
+          hasNoDisallowedSet2(f0, f1, f2, f3, f4, twoCapableSet, setId)
+      : undefined;
+
+    const baseCombo = computePhysicalCombo(handle, { [setId]: 2 }, `set2:${setId}`, statConstraints, strictMatches);
+    if (!baseCombo) {
+      return { ok: false, status: 'unsupported', message: `套装 ${setId} 缺少定义或不支持二件套。` };
+    }
+    supportedCombos++;
+
+    // Partition all >=2pc setId loadouts into mutually exclusive physical set-bonus combos:
+    // (1) >=4pc setId, (2) 2pc setId + 2pc other, (3) strictly 2..3pc setId + off pieces without another 2pc.
+    if (canFormSet4(bySlot, setId)) {
+      const combo4 = computePhysicalCombo(handle, { [setId]: 4 }, `set4:${setId}`, statConstraints);
+      if (combo4) {
+        candidatePatterns.push(
+          ...generateSet4Patterns(combo4, bySlot, setId, statCount, searchMode, prefilterLimit),
+        );
+      }
+    }
+    for (const otherId of otherActiveSets) {
+      if (!canFormSet22(bySlot, setId, otherId)) continue;
+      const [a, b] = setId <= otherId ? [setId, otherId] : [otherId, setId];
+      const combo22 = computePhysicalCombo(handle, { [a]: 2, [b]: 2 }, `set22:${a}\0${b}`, statConstraints);
+      if (!combo22) continue;
+      candidatePatterns.push(
+        ...generateSet22Patterns(combo22, bySlot, setId, otherId, statCount, searchMode, prefilterLimit),
+      );
+    }
+    if (canFormSet2(bySlot, setId)) {
+      candidatePatterns.push(
+        ...generateSet2Patterns(baseCombo, bySlot, setId, statCount, searchMode, prefilterLimit),
+      );
+    }
+  } else if (setConstraint.mode === 'any') {
+    const { twoCapableSetIds, fourCapableSetIds, twoCapableSet } = collectSlotPresenceBySet(bySlot, handle.availableSetIds);
+    const strictRainbow = twoCapableSet.size > 0
+      ? (f0: FastArtifactPiece, f1: FastArtifactPiece, f2: FastArtifactPiece, f3: FastArtifactPiece, f4: FastArtifactPiece) =>
+          hasNoDisallowedSet2(f0, f1, f2, f3, f4, twoCapableSet)
+      : undefined;
+    const baseCombo = computePhysicalCombo(handle, {}, 'any', statConstraints, strictRainbow);
+    if (!baseCombo) {
+      return { ok: false, status: 'unsupported', message: '当前目标不支持散件圣遗物组合评估。' };
+    }
+    supportedCombos++;
+
+    // Partition all 5-piece loadouts into exact active-set equivalence classes:
+    // (1) >=4pc A, (2) 2pc A + 2pc B, (3) strictly 2..3pc A, (4) strictly 0 active sets.
+    for (const setId of fourCapableSetIds) {
+      if (!canFormSet4(bySlot, setId)) continue;
+      const combo4 = computePhysicalCombo(handle, { [setId]: 4 }, `set4:${setId}`, statConstraints);
+      if (!combo4) continue;
+      candidatePatterns.push(
+        ...generateSet4Patterns(combo4, bySlot, setId, statCount, searchMode, prefilterLimit),
+      );
+    }
+    for (let i = 0; i < twoCapableSetIds.length; i++) {
+      const a = twoCapableSetIds[i];
+      for (let j = i + 1; j < twoCapableSetIds.length; j++) {
+        const b = twoCapableSetIds[j];
+        if (!canFormSet22(bySlot, a, b)) continue;
+        const combo22 = computePhysicalCombo(handle, { [a]: 2, [b]: 2 }, `set22:${a}\0${b}`, statConstraints);
+        if (!combo22) continue;
+        candidatePatterns.push(
+          ...generateSet22Patterns(combo22, bySlot, a, b, statCount, searchMode, prefilterLimit),
+        );
+      }
+    }
+    for (const setId of twoCapableSetIds) {
+      if (!canFormSet2(bySlot, setId)) continue;
+      const hasOther = twoCapableSetIds.length > 1;
+      const strict2 = hasOther
+        ? (f0: FastArtifactPiece, f1: FastArtifactPiece, f2: FastArtifactPiece, f3: FastArtifactPiece, f4: FastArtifactPiece) =>
+            hasNoDisallowedSet2(f0, f1, f2, f3, f4, twoCapableSet, setId)
+        : undefined;
+      const combo2 = computePhysicalCombo(handle, { [setId]: 2 }, `set2:${setId}`, statConstraints, strict2);
+      if (!combo2) continue;
+      candidatePatterns.push(
+        ...generateSet2Patterns(combo2, bySlot, setId, statCount, searchMode, prefilterLimit),
+      );
+    }
+    candidatePatterns.push(
+      ...generateAnyPatterns(baseCombo, bySlot, statCount, searchMode, prefilterLimit),
     );
   } else {
     const rawPairs = setConstraint.pairs;

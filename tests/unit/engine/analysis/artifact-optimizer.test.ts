@@ -93,6 +93,12 @@ function matchesSetConstraint(
   if (constraint.mode === 'set4') {
     return (counts[constraint.setId] ?? 0) >= 4;
   }
+  if (constraint.mode === 'set2') {
+    return (counts[constraint.setId] ?? 0) >= 2 && (counts[constraint.setId] ?? 0) < 4;
+  }
+  if (constraint.mode === 'any') {
+    return true;
+  }
   return constraint.pairs.some(([a, b]) => {
     if (a === b) return (counts[a] ?? 0) >= 4;
     return (counts[a] ?? 0) >= 2 && (counts[b] ?? 0) >= 2;

@@ -63,11 +63,11 @@ function collectRequiredSetIds(
   inventory: readonly AccountArtifact[],
 ): string[] {
   const ids = new Set<string>();
-  if (setConstraint.mode === 'set4') {
+  if (setConstraint.mode === 'set4' || setConstraint.mode === 'set2') {
     if (setConstraint.setId && setConstraint.setId !== 'none') {
       ids.add(setConstraint.setId);
     }
-  } else {
+  } else if (setConstraint.mode === 'set22') {
     for (const [a, b] of setConstraint.pairs) {
       if (a && a !== 'none') ids.add(a);
       if (b && b !== 'none') ids.add(b);
