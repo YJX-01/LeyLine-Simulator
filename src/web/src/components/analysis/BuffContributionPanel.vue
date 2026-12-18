@@ -45,10 +45,20 @@ function resolveEntryTone(entry: EffectAttributionResult['entries'][number]): Pa
   return 'neutral';
 }
 
+type AttributionEntry = EffectAttributionResult['entries'][number];
+
+function isFullContribution(entry: AttributionEntry): boolean {
+  return entry.withoutDamage <= 0 && entry.damageDelta > 0;
+}
+
 const sortedEntries = computed(() => {
   const entries = props.result?.entries ?? [];
-  return [...entries].sort((a, b) => b.gainRatio - a.gainRatio);
+  return [...entries].sort(
+    (a, b) => b.damageDelta - a.damageDelta || b.shareRatio - a.shareRatio || b.gainRatio - a.gainRatio,
+  );
 });
+
+const hasFullContribution = computed(() => sortedEntries.value.some(isFullContribution));
 
 const maxPositiveGain = computed(() => {
   let max = 0;
@@ -60,22 +70,46 @@ const maxPositiveGain = computed(() => {
   return max;
 });
 
-function barWidth(gainRatio: number): string {
-  if (!Number.isFinite(gainRatio) || gainRatio <= 0 || maxPositiveGain.value <= 0) return '0%';
-  return `${Math.max(0, Math.min(100, (gainRatio / maxPositiveGain.value) * 100))}%`;
+const maxPositiveShare = computed(() => {
+  let max = 0;
+  for (const entry of sortedEntries.value) {
+    if (Number.isFinite(entry.shareRatio) && entry.shareRatio > max) {
+      max = entry.shareRatio;
+    }
+  }
+  return max;
+});
+
+function barWidth(entry: AttributionEntry): string {
+  if (isFullContribution(entry)) return '100%';
+  if (hasFullContribution.value) {
+    if (!Number.isFinite(entry.shareRatio) || entry.shareRatio <= 0 || maxPositiveShare.value <= 0) return '0%';
+    return `${Math.max(0, Math.min(100, (entry.shareRatio / maxPositiveShare.value) * 100))}%`;
+  }
+  if (!Number.isFinite(entry.gainRatio) || entry.gainRatio <= 0 || maxPositiveGain.value <= 0) return '0%';
+  return `${Math.max(0, Math.min(100, (entry.gainRatio / maxPositiveGain.value) * 100))}%`;
 }
 
-function formatGainRatio(value: number): string {
-  if (!Number.isFinite(value)) return '—';
-  const pct = value * 100;
+function formatGainLabel(entry: AttributionEntry): string {
+  if (isFullContribution(entry)) return '100% 占比';
+  if (!Number.isFinite(entry.gainRatio)) return '—';
+  const pct = entry.gainRatio * 100;
   const normalized = Math.abs(pct) < 0.005 ? 0 : pct;
   const sign = normalized >= 0 ? '+' : '';
   return `${sign}${normalized.toFixed(2)}%`;
 }
 
+const isMultiRecord = computed(() => (props.result?.recordCount ?? 1) > 1);
+
+function coverageText(entry: EffectAttributionResult['entries'][number]): string {
+  if (!isMultiRecord.value || entry.affectedRecordCount == null || entry.totalRecordCount == null) return '';
+  return `覆盖 ${entry.affectedRecordCount}/${entry.totalRecordCount} 段`;
+}
+
 function entryTooltip(entry: EffectAttributionResult['entries'][number]): string {
   const deltaSign = entry.damageDelta >= 0 ? '+' : '';
-  return `撤除后伤害：${damageNumber(entry.withoutDamage)} / 贡献：${deltaSign}${damageNumber(entry.damageDelta)}`;
+  const cov = coverageText(entry);
+  return `撤除后伤害：${damageNumber(entry.withoutDamage)} / 贡献：${deltaSign}${damageNumber(entry.damageDelta)}${cov ? ` / ${cov}` : ''}`;
 }
 </script>
 
@@ -88,7 +122,7 @@ function entryTooltip(entry: EffectAttributionResult['entries'][number]): string
     </header>
 
     <p v-if="!sortedEntries.length" class="analysis-empty" :role="loading ? 'status' : undefined">
-      {{ loading ? '正在计算…' : '当前命中无额外增益' }}
+      {{ loading ? '正在计算…' : (isMultiRecord ? '当前选区无额外增益' : '当前命中无额外增益') }}
     </p>
 
     <ul v-else class="buff-list">
@@ -102,14 +136,15 @@ function entryTooltip(entry: EffectAttributionResult['entries'][number]): string
         <div class="buff-meta">
           <span class="buff-label">{{ entry.label }}</span>
           <span v-if="entry.source" class="source-pill">{{ entry.source }}</span>
+          <span v-if="coverageText(entry)" class="coverage-pill">{{ coverageText(entry) }}</span>
         </div>
         <span class="buff-track" aria-hidden="true">
-          <i :style="{ width: barWidth(entry.gainRatio) }" />
+          <i :style="{ width: barWidth(entry) }" />
         </span>
         <strong
           class="buff-gain"
-          :class="{ 'is-negative': entry.gainRatio < 0 }"
-        >{{ formatGainRatio(entry.gainRatio) }}</strong>
+          :class="{ 'is-negative': entry.damageDelta < 0 }"
+        >{{ formatGainLabel(entry) }}</strong>
       </li>
     </ul>
   </section>
@@ -224,6 +259,21 @@ function entryTooltip(entry: EffectAttributionResult['entries'][number]): string
   font-size: var(--font-body);
   font-weight: 600;
   overflow-wrap: anywhere;
+}
+
+.coverage-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 7px;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  background: var(--surface-subtle);
+  color: var(--muted);
+  font-size: var(--font-body);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .buff-track {

@@ -6,10 +6,13 @@ export type {
 } from './shared';
 export {
   buildTimelineDamageDiagnosis,
+  buildTimelineRecordFormulaTree,
   resolveDamageRecordIdsInRange,
   resolveSelectedDamageRecordIds,
   summarizeTimelineDamageSelection,
   type TimelineDamageSelectionActorRow,
+  type TimelineDamageSelectionHitRow,
+  type TimelineDamageSelectionSkillRow,
   type TimelineDamageSelectionSummary,
 } from './hit-diagnosis';
 export {

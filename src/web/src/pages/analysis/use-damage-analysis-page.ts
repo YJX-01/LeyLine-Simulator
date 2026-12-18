@@ -22,6 +22,7 @@ import { buildDamageFormulaTree } from '../../domain/calculator/factors';
 import { realElementLabel, recordLabel } from '../../domain/shared/workbench-labels';
 import {
   buildTimelineDamageDiagnosis,
+  buildTimelineRecordFormulaTree,
   resolveDamageRecordIdsInRange,
   resolveSelectedDamageRecordIds,
   stripSeparatorDot,
@@ -197,6 +198,30 @@ export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDam
     const point = axisResult.value?.points.find(entry => entry.id === record.id);
     return buildTimelineDamageDiagnosis(project, axisResult.value, record, point);
   });
+
+  const inspectedHitId = ref<string | null>(null);
+  watch(timelineRecordIds, ids => {
+    if (inspectedHitId.value && !ids.includes(inspectedHitId.value)) {
+      inspectedHitId.value = null;
+    }
+  });
+
+  const inspectedHitFormulaTree = computed(() => {
+    if (!isTimelineSource.value || timelineRecordIds.value.length <= 1 || !inspectedHitId.value) return null;
+    const project = axisProject.value;
+    if (!project) return null;
+    const record = project.timeline.find(entry => entry.id === inspectedHitId.value);
+    if (!record) return null;
+    const point = axisResult.value?.points.find(entry => entry.id === record.id);
+    return buildTimelineRecordFormulaTree(project, record, point);
+  });
+
+  const timelineTimeUnit = computed(() => axisEditorStore.value?.timeUnit ?? 's');
+  const timelineFps = computed(() => axisEditorStore.value?.fps ?? 60);
+
+  function selectInspectedHit(recordId: string | null) {
+    inspectedHitId.value = inspectedHitId.value === recordId ? null : recordId;
+  }
 
   function resolveAutoFallbackScope() {
     if (timelineScope.value === 'selection' && !timelineScopeCounts.value.selection) {
@@ -836,6 +861,10 @@ export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDam
     timelineScopeCounts,
     timelineRecordIds,
     timelineSummary,
+    inspectedHitId,
+    inspectedHitFormulaTree,
+    timelineTimeUnit,
+    timelineFps,
     activeTimeRange,
     timelineDurationBoundsMs,
     hasAnalyzableTarget,
@@ -872,6 +901,7 @@ export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDam
     setAnalysisSource,
     setTimelineScope,
     updateTimelineRange,
+    selectInspectedHit,
     compareCandidate,
     exitPreviewComparison,
     applyCandidate,

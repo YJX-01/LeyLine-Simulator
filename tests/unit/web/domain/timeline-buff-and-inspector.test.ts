@@ -22,6 +22,7 @@ import {
   buildTimelineBuffChoices,
   buildTimelineBuffInspection,
   buildTimelineDamageDiagnosis,
+  buildTimelineRecordFormulaTree,
   cloneTimelineSelection,
   copyTimelineRecords,
   createProjectFromTeam,
@@ -1775,12 +1776,43 @@ describe('Inspector structural blockers and action group editing', () => {
     expect(summary.byActor.find(row => row.actorId === kaeyaId)!.expectedDamage).toBeCloseTo(expKaeya, 6);
     expect(summary.byActor.find(row => row.actorId === bennettId)!.knownCount).toBe(1);
     expect(summary.byActor.find(row => row.actorId === kaeyaId)!.knownCount).toBe(1);
+    expect(summary.bySkill).toHaveLength(2);
+    expect(summary.bySkill.reduce((sum, row) => sum + row.share, 0)).toBeCloseTo(1, 9);
+    expect(summary.bySkill.every(row => row.knownCount === 1)).toBe(true);
+    expect(summary.hits.map(hit => hit.recordId)).toEqual([bennettHit, kaeyaHit]);
+    expect(summary.hits[0].expectedDamage).toBeCloseTo(expBennett, 6);
+    expect(summary.hits[1].expectedDamage).toBeCloseTo(expKaeya, 6);
+    expect(summary.hits[0].evaluatedCritMode).toBe('critical');
+    expect(summary.hits[1].evaluatedCritMode).toBe('noncritical');
+
+    // Lightweight formula tree helper matches full diagnosis tree and handles missing point.real.
+    const bennettPoint = evalResult.points.find(p => p.id === bennettHit);
+    const fullTree = buildTimelineDamageDiagnosis(project, evalResult, bennettRec, bennettPoint).formulaTree;
+    const quickTree = buildTimelineRecordFormulaTree(project, bennettRec, bennettPoint);
+    expect(quickTree).not.toBeNull();
+    expect(fullTree).not.toBeNull();
+    expect(quickTree!.id).toBe(fullTree!.id);
+    expect(quickTree!.value).not.toBeNull();
+    expect(quickTree!.value!).toBeCloseTo(fullTree!.value!, 6);
+    expect(buildTimelineRecordFormulaTree(project, bennettRec, undefined)).toBeNull();
+
+    // Leading actor name prefix is stripped from hit labels when delimited, avoiding "角色 角色 ..." duplication.
+    const prefixedProject: Project = JSON.parse(JSON.stringify(project));
+    const bennettActor = prefixedProject.candidate.actors.find(a => a.id === bennettId)!;
+    const bennettSkillTalent = bennettActor.build!.character.talents.find(t => t.id === 'bennett.skill')!;
+    const origSkillName = bennettSkillTalent.name;
+    bennettSkillTalent.name = `${bennettActor.name} ${origSkillName}`;
+    const prefixedSummary = summarizeTimelineDamageSelection(prefixedProject, evalResult, [bennettHit]);
+    expect(prefixedSummary.bySkill[0].label.startsWith(`${bennettActor.name} `)).toBe(false);
+    expect(prefixedSummary.bySkill[0].label).toBe(origSkillName);
+    expect(prefixedSummary.hits[0].label.startsWith(`${bennettActor.name} `)).toBe(false);
+    expect(prefixedSummary.hits[0].label).toContain(origSkillName);
 
     // Reversed range normalizes and includes closed endpoints; zero-width returns empty.
     expect(resolveDamageRecordIdsInRange(project, { startMs: 3200, endMs: 1200 })).toEqual([bennettHit, kaeyaHit]);
     expect(resolveDamageRecordIdsInRange(project, { startMs: 1200, endMs: 1200 })).toEqual([]);
 
-    // Partial unknown evaluation tracks per-actor knownCount separately from hitCount.
+    // Partial unknown evaluation tracks per-actor and per-skill knownCount separately from hitCount.
     const partialResult = {
       ...evalResult,
       points: evalResult.points.map(point => (point.id === kaeyaHit ? { ...point, value: null, real: undefined } : point)),
@@ -1794,5 +1826,14 @@ describe('Inspector structural blockers and action group editing', () => {
     expect(kaeyaPartial.knownCount).toBe(0);
     expect(kaeyaPartial.expectedDamage).toBe(0);
     expect(kaeyaPartial.share).toBe(0);
+    const kaeyaSkillPartial = partialSummary.bySkill.find(row => row.actorId === kaeyaId)!;
+    expect(kaeyaSkillPartial.hitCount).toBe(1);
+    expect(kaeyaSkillPartial.knownCount).toBe(0);
+    expect(kaeyaSkillPartial.expectedDamage).toBe(0);
+    expect(kaeyaSkillPartial.share).toBe(0);
+    const kaeyaHitPartial = partialSummary.hits.find(hit => hit.recordId === kaeyaHit)!;
+    expect(kaeyaHitPartial.expectedDamage).toBeNull();
+    expect(kaeyaHitPartial.share).toBe(0);
+    expect(kaeyaHitPartial.evaluatedCritMode).toBeNull();
   });
 });

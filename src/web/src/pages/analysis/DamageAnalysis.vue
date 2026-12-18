@@ -47,6 +47,10 @@ const {
   timelineScope,
   timelineScopeCounts,
   timelineSummary,
+  inspectedHitId,
+  inspectedHitFormulaTree,
+  timelineTimeUnit,
+  timelineFps,
   activeTimeRange,
   timelineDurationBoundsMs,
   hasAnalyzableTarget,
@@ -82,6 +86,7 @@ const {
   setAnalysisSource,
   setTimelineScope,
   updateTimelineRange,
+  selectInspectedHit,
   compareCandidate,
   exitPreviewComparison,
   applyCandidate,
@@ -208,6 +213,7 @@ useErrorToast(
           v-model:tier="rollTier"
           v-model:crit-mode="analysisCritMode"
           :result="analysisResult?.marginal"
+          :actor-breakdowns="analysisResult?.marginalsByActor"
           :loading="analysisLoading"
           hide-crit-mode
         />
@@ -216,12 +222,18 @@ useErrorToast(
           :loading="analysisLoading"
         />
         <MultiplierDiffPanel
-          v-if="analysisResult?.critBalance || formulaTree"
+          v-if="analysisLoading || analysisResult?.critBalance || formulaTree || (timelineSummary && timelineSummary.hitCount > 1)"
           :crit-balance="analysisResult?.critBalance"
           :damage-visual="activeDamageVisual"
           :diff="analysisResult?.multiplierDiff"
           :formula-tree="formulaTree"
+          :composition="timelineSummary"
+          :inspected-record-id="inspectedHitId"
+          :inspected-formula-tree="inspectedHitFormulaTree"
+          :time-unit="timelineTimeUnit"
+          :fps="timelineFps"
           :loading="analysisLoading"
+          @select-record="selectInspectedHit"
         />
       </div>
       <LibraryEmptyState

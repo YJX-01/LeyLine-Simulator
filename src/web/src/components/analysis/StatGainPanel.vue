@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import type { MarginalStatKey, RollTierMode, SubstatMarginalResult } from '@leyline/engine';
+import { computed, ref, watch } from 'vue';
+import type { MarginalStatKey, RollTierMode, SubstatMarginalEntry, SubstatMarginalResult } from '@leyline/engine';
+import type { ActorMarginalBreakdown } from '../../domain/analysis/types';
 import ChoiceGroup from '../ui/ChoiceGroup.vue';
 import StatGainCurveChart from './StatGainCurveChart.vue';
 import {
@@ -15,14 +16,38 @@ import {
   type StatGainCritMode,
 } from './stat-gain-chart';
 
+const TEAM_VIEW_ID = '__team__';
+const TEAM_RANK_LIMIT = 12;
+
+function pickDefaultCurveActorId(list: readonly ActorMarginalBreakdown[]): string {
+  let bestActorId = '';
+  let bestGain = Number.NEGATIVE_INFINITY;
+  let bestDelta = Number.NEGATIVE_INFINITY;
+  for (const item of list) {
+    for (const entry of item.marginal.entries) {
+      if (
+        entry.singleRollGain > bestGain
+        || (entry.singleRollGain === bestGain && entry.singleRollDelta > bestDelta)
+      ) {
+        bestGain = entry.singleRollGain;
+        bestDelta = entry.singleRollDelta;
+        bestActorId = item.actorId;
+      }
+    }
+  }
+  return bestActorId || list.find(item => item.marginal.entries.length > 0)?.actorId || list[0]?.actorId || '';
+}
+
 const props = withDefaults(defineProps<{
   result?: SubstatMarginalResult | null;
+  actorBreakdowns?: readonly ActorMarginalBreakdown[] | null;
   loading?: boolean;
   tier: RollTierMode;
   critMode: StatGainCritMode;
   hideCritMode?: boolean;
 }>(), {
   result: null,
+  actorBreakdowns: null,
   loading: false,
   hideCritMode: false,
 });
@@ -42,10 +67,101 @@ const critModeOptions = [
   { value: 'critical', label: '暴击' },
 ];
 
+const hasMultiActor = computed(() => (props.actorBreakdowns?.length ?? 0) > 1);
+const selectedView = ref<string>(TEAM_VIEW_ID);
+const curveActorId = ref<string>('');
+const teamRankExpanded = ref(false);
+
+watch(
+  () => props.actorBreakdowns,
+  list => {
+    if (!list || list.length <= 1) {
+      selectedView.value = TEAM_VIEW_ID;
+      curveActorId.value = list?.[0]?.actorId ?? '';
+      teamRankExpanded.value = false;
+      return;
+    }
+    const ids = new Set(list.map(item => item.actorId));
+    if (selectedView.value !== TEAM_VIEW_ID && !ids.has(selectedView.value)) {
+      selectedView.value = TEAM_VIEW_ID;
+    }
+    if (!curveActorId.value || !ids.has(curveActorId.value)) {
+      curveActorId.value = pickDefaultCurveActorId(list);
+    }
+  },
+  { immediate: true },
+);
+
+function onSelectView(next: string) {
+  selectedView.value = next;
+  if (next !== TEAM_VIEW_ID) {
+    curveActorId.value = next;
+  }
+}
+
+const actorViewOptions = computed(() => {
+  const list = props.actorBreakdowns ?? [];
+  return [
+    { value: TEAM_VIEW_ID, label: '全队排行' },
+    ...list.map(item => ({ value: item.actorId, label: item.actorName })),
+  ];
+});
+
+const isTeamOverview = computed(() => hasMultiActor.value && selectedView.value === TEAM_VIEW_ID);
+
+const activeActorBreakdown = computed<ActorMarginalBreakdown | undefined>(() => {
+  const list = props.actorBreakdowns ?? [];
+  if (!list.length) return undefined;
+  const targetId = isTeamOverview.value ? curveActorId.value : selectedView.value;
+  return list.find(item => item.actorId === targetId) ?? list[0];
+});
+
+const activeSingleResult = computed<SubstatMarginalResult | null>(() => {
+  if (hasMultiActor.value) return activeActorBreakdown.value?.marginal ?? props.result;
+  return props.result;
+});
+
 const sortedEntries = computed(() => {
-  const entries = props.result?.entries ?? [];
+  const entries = activeSingleResult.value?.entries ?? [];
   return [...entries].sort((a, b) => b.singleRollGain - a.singleRollGain);
 });
+
+interface TeamRankRow {
+  key: string;
+  actorId: string;
+  actorName: string;
+  entry: SubstatMarginalEntry;
+  teamRatio: number;
+}
+
+const allTeamRankRows = computed<TeamRankRow[]>(() => {
+  const list = props.actorBreakdowns ?? [];
+  const flat: { actorId: string; actorName: string; entry: SubstatMarginalEntry }[] = [];
+  for (const item of list) {
+    for (const entry of item.marginal.entries) {
+      flat.push({ actorId: item.actorId, actorName: item.actorName, entry });
+    }
+  }
+  flat.sort((a, b) => b.entry.singleRollGain - a.entry.singleRollGain || b.entry.singleRollDelta - a.entry.singleRollDelta);
+  const topGain = flat[0]?.entry.singleRollGain ?? 0;
+  return flat.map(row => ({
+    key: `${row.actorId}:${row.entry.stat}`,
+    actorId: row.actorId,
+    actorName: row.actorName,
+    entry: row.entry,
+    teamRatio: topGain > 0 ? row.entry.singleRollGain / topGain : 0,
+  }));
+});
+
+const teamRankRows = computed(() =>
+  teamRankExpanded.value ? allTeamRankRows.value : allTeamRankRows.value.slice(0, TEAM_RANK_LIMIT),
+);
+
+const hasHiddenTeamRows = computed(() => allTeamRankRows.value.length > TEAM_RANK_LIMIT);
+
+const hasVisibleRows = computed(() =>
+  isTeamOverview.value ? teamRankRows.value.length > 0 : sortedEntries.value.length > 0,
+);
 
 const topChartEntries = computed(() => sortedEntries.value.slice(0, 6));
 
@@ -55,6 +171,13 @@ const statToneMap = computed(() =>
 
 function statTone(stat: MarginalStatKey): ElementTone {
   return statToneMap.value.get(stat) ?? preferredTone[stat];
+}
+
+function teamRowTone(row: TeamRankRow): ElementTone {
+  if (row.actorId === activeActorBreakdown.value?.actorId) {
+    return statTone(row.entry.stat);
+  }
+  return preferredTone[row.entry.stat];
 }
 </script>
 
@@ -66,6 +189,16 @@ function statTone(stat: MarginalStatKey): ElementTone {
         <span v-if="loading" class="library-page-status" role="status">计算中</span>
       </div>
       <div class="head-controls">
+        <ChoiceGroup
+          v-if="hasMultiActor"
+          joined
+          small
+          tone="hydro"
+          label="角色视角"
+          :model-value="selectedView"
+          :options="actorViewOptions"
+          @update:model-value="onSelectView(String($event))"
+        />
         <ChoiceGroup
           joined
           small
@@ -88,14 +221,49 @@ function statTone(stat: MarginalStatKey): ElementTone {
       </div>
     </header>
 
-    <p v-if="!sortedEntries.length" class="analysis-empty" :role="loading ? 'status' : undefined">
-      {{ loading ? '正在计算…' : '暂无有效词条收益' }}
+    <p v-if="!hasVisibleRows" class="analysis-empty" :role="loading ? 'status' : undefined">
+      {{ loading ? '正在计算…' : (isTeamOverview ? '暂无有效词条收益' : '当前角色暂无有效词条收益') }}
     </p>
 
     <div v-else class="stat-gain-grid">
       <div class="rank-column">
-        <h3 class="subblock-title">+1 词条排行</h3>
-        <ul class="rank-list">
+        <div class="subblock-head">
+          <h3 class="subblock-title">
+            {{ isTeamOverview ? '全队 +1 词条排行' : '+1 词条排行' }}
+          </h3>
+          <button
+            v-if="isTeamOverview && hasHiddenTeamRows"
+            type="button"
+            class="rank-expand-btn"
+            @click="teamRankExpanded = !teamRankExpanded"
+          >
+            {{ teamRankExpanded ? `收起至前 ${TEAM_RANK_LIMIT} 项` : `展开全部 ${allTeamRankRows.length} 项` }}
+          </button>
+        </div>
+        <ul v-if="isTeamOverview" class="rank-list">
+          <li v-for="row in teamRankRows" :key="row.key" class="rank-item">
+            <button
+              type="button"
+              class="rank-row team-rank-row"
+              :class="[`tone-${teamRowTone(row)}`, { 'is-active': row.actorId === activeActorBreakdown?.actorId }]"
+              :title="`${row.actorName} ${rankRowTooltip(row.entry)}`"
+              :aria-pressed="row.actorId === activeActorBreakdown?.actorId"
+              @click="curveActorId = row.actorId"
+            >
+              <span class="actor-pill">{{ row.actorName }}</span>
+              <span class="rank-stat">{{ statLabel(row.entry.stat) }}</span>
+              <span class="rank-track" aria-hidden="true">
+                <i :style="{ width: barWidth(row.teamRatio) }" />
+              </span>
+              <strong
+                class="rank-gain"
+                :class="{ 'is-negative': row.entry.singleRollGain < 0 }"
+              >{{ formatSignedPercent(row.entry.singleRollGain) }}</strong>
+              <span class="weight-pill">{{ formatWeight(row.teamRatio) }}</span>
+            </button>
+          </li>
+        </ul>
+        <ul v-else class="rank-list">
           <li
             v-for="entry in sortedEntries"
             :key="entry.stat"
@@ -116,11 +284,16 @@ function statTone(stat: MarginalStatKey): ElementTone {
         </ul>
       </div>
 
-      <StatGainCurveChart
-        :entries="topChartEntries"
-        :max-steps="result?.maxSteps"
-        :tone-map="statToneMap"
-      />
+      <div class="curve-column">
+        <h3 v-if="hasMultiActor && activeActorBreakdown" class="subblock-title">
+          {{ activeActorBreakdown.actorName }} 词条收益曲线
+        </h3>
+        <StatGainCurveChart
+          :entries="topChartEntries"
+          :max-steps="activeSingleResult?.maxSteps"
+          :tone-map="statToneMap"
+        />
+      </div>
     </div>
   </section>
 </template>
@@ -195,11 +368,19 @@ function statTone(stat: MarginalStatKey): ElementTone {
   border-top: 1px solid var(--line);
 }
 
-.rank-column {
+.rank-column,
+.curve-column {
   display: grid;
   align-content: start;
   gap: 10px;
   min-width: 0;
+}
+
+.subblock-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .subblock-title {
@@ -209,12 +390,32 @@ function statTone(stat: MarginalStatKey): ElementTone {
   font-weight: 700;
 }
 
+.rank-expand-btn {
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: var(--font-body);
+  cursor: pointer;
+}
+
+.rank-expand-btn:hover {
+  border-color: var(--element-anemo-primary);
+  color: var(--ink);
+}
+
 .rank-list {
   display: grid;
   gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
+  min-width: 0;
+}
+
+.rank-item {
   min-width: 0;
 }
 
@@ -228,6 +429,41 @@ function statTone(stat: MarginalStatKey): ElementTone {
   border: 1px solid var(--line);
   border-radius: var(--control-radius);
   background: var(--surface);
+}
+
+.team-rank-row {
+  width: 100%;
+  grid-template-columns: minmax(56px, auto) 60px minmax(44px, 1fr) 70px 48px;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.team-rank-row:hover {
+  border-color: var(--element-anemo-primary);
+}
+
+.team-rank-row.is-active {
+  border-color: var(--element-hydro-primary);
+  background: color-mix(in srgb, var(--element-hydro-light) 35%, var(--surface));
+}
+
+.actor-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  max-width: 92px;
+  padding: 0 7px;
+  border-radius: var(--control-radius);
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: var(--font-body);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .rank-stat {
@@ -287,11 +523,15 @@ function statTone(stat: MarginalStatKey): ElementTone {
   }
 }
 
-@media (max-width: 420px) {
+@media (max-width: 480px) {
   .rank-row {
     grid-template-columns: 60px minmax(40px, 1fr) 68px 48px;
     gap: 6px;
     padding: 6px;
+  }
+
+  .team-rank-row {
+    grid-template-columns: minmax(48px, auto) 56px minmax(36px, 1fr) 64px 44px;
   }
 }
 
