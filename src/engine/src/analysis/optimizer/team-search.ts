@@ -11,7 +11,7 @@ import {
   type PanelConstraintMode,
 } from '../fast-evaluator';
 import { optimizeArtifacts } from './bnb-search';
-import { countSets, hasAnyConstraint } from './constraints';
+import { buildPreparedPieces, canSatisfySetConstraint, countSets, hasAnyConstraint } from './constraints';
 import {
   TeamTopKMinHeap,
   accumulatePiecesVec,
@@ -22,13 +22,16 @@ import {
   inferFixedSetConstraint,
   resolveActiveComboCounts,
   selectBoundedPoolItems,
+  type CandidateProtectionLevel,
   type PooledActorCandidate,
 } from './team-search-helpers';
 import {
   BOUND_TOLERANCE,
   DEFAULT_TOP_K,
   PROGRESS_INTERVAL_MASK,
+  SLOT_INDEX_MAP,
   type OptimizerCandidate,
+  type OptimizerProgress,
   type OptimizerSetConstraint,
   type TeamArtifactOptimizeRequest,
   type TeamArtifactOptimizeResult,
@@ -39,6 +42,15 @@ export { inferFixedSetConstraint };
 
 const DEFAULT_TEAM_TOP_K = 5;
 const DEFAULT_COORDINATE_ROUNDS = 2;
+
+function hasAllFiveSlots(pieces: readonly FastArtifactPiece[]): boolean {
+  let mask = 0;
+  for (let i = 0; i < pieces.length; i++) {
+    const slotIdx = SLOT_INDEX_MAP[pieces[i].slot];
+    if (slotIdx !== undefined) mask |= 1 << slotIdx;
+  }
+  return mask === 0b11111;
+}
 
 /**
  * Jointly optimize non-overlapping 5-piece artifact loadouts across multiple team members
@@ -181,6 +193,42 @@ export function optimizeTeamArtifacts(request: TeamArtifactOptimizeRequest): Tea
   const availableSetIds = teamHandle.availableSetIds;
   const hasNonMonotonicWarning = teamHandle.hasNonMonotonicWarning;
 
+  const preparedBySlot = buildPreparedPieces(request.inventory, statKeys);
+  for (let s = 0; s < 5; s++) {
+    if (preparedBySlot[s].length < actorCount) {
+      return makeResult(
+        'infeasible',
+        [],
+        0,
+        0,
+        0,
+        hasNonMonotonicWarning,
+        '库存圣遗物数量不足以同时为所选队员分配不冲突的完整五件套。',
+      );
+    }
+  }
+  for (const spec of uniqueSpecs) {
+    if (!canSatisfySetConstraint(preparedBySlot, spec.setConstraint)) {
+      return makeResult(
+        'infeasible',
+        [],
+        0,
+        0,
+        0,
+        hasNonMonotonicWarning,
+        `角色 ${spec.actorId} 的可用圣遗物不足以满足指定套装要求。`,
+      );
+    }
+  }
+
+  let maxProgressRatio = 0;
+  const emitProgress = (progress: OptimizerProgress): void => {
+    if (!request.onProgress) return;
+    const nextRatio = Number.isFinite(progress.ratio) ? Math.min(1, progress.ratio) : maxProgressRatio;
+    maxProgressRatio = Math.max(maxProgressRatio, nextRatio);
+    request.onProgress({ ...progress, ratio: maxProgressRatio });
+  };
+
   const defaultPoolSize = actorCount === 2 ? 24 : actorCount === 3 ? 16 : 12;
   const perActorPoolSize = Math.max(
     Math.min(Math.max(topK, 8), 32),
@@ -201,7 +249,7 @@ export function optimizeTeamArtifacts(request: TeamArtifactOptimizeRequest): Tea
   const mergeCandidates = (
     actorIdx: number,
     candidates: readonly OptimizerCandidate[],
-    isProtected = false,
+    protectionLevel: CandidateProtectionLevel = 0,
   ): PooledActorCandidate[] => {
     const pool = pools[actorIdx];
     const merged: PooledActorCandidate[] = [];
@@ -211,7 +259,7 @@ export function optimizeTeamArtifacts(request: TeamArtifactOptimizeRequest): Tea
       const existing = pool.get(key);
       if (existing) {
         if (cand.score > existing.phase1Score) existing.phase1Score = cand.score;
-        if (isProtected) existing.protected = true;
+        if (protectionLevel > existing.protectionLevel) existing.protectionLevel = protectionLevel;
         merged.push(existing);
         continue;
       }
@@ -226,7 +274,7 @@ export function optimizeTeamArtifacts(request: TeamArtifactOptimizeRequest): Tea
         comboKey: comboCountsKey(comboCounts),
         vec: accumulatePiecesVec(cand.pieces, statIndexByKey, statCount),
         phase1Score: cand.score,
-        protected: isProtected,
+        protectionLevel,
       };
       pool.set(key, entry);
       merged.push(entry);
@@ -262,7 +310,7 @@ export function optimizeTeamArtifacts(request: TeamArtifactOptimizeRequest): Tea
     stepStartRatio: number,
     stepSpanRatio: number,
     phaseLabel: string,
-    isProtected = false,
+    protectionLevel: CandidateProtectionLevel = 0,
   ): { status: TeamArtifactOptimizeResult['status']; candidates: PooledActorCandidate[]; message?: string } => {
     const spec = uniqueSpecs[actorIdx];
     const res = optimizeArtifacts({
@@ -282,7 +330,7 @@ export function optimizeTeamArtifacts(request: TeamArtifactOptimizeRequest): Tea
       shouldAbort: request.shouldAbort,
       onProgress: request.onProgress
         ? progress => {
-            request.onProgress!({
+            emitProgress({
               evaluated: totalEvaluated + progress.evaluated,
               pruned: totalPruned + progress.pruned,
               estimatedTotal: Math.max(1, totalEvaluated + progress.estimatedTotal),
@@ -304,7 +352,7 @@ export function optimizeTeamArtifacts(request: TeamArtifactOptimizeRequest): Tea
     }
     return {
       status: res.status,
-      candidates: mergeCandidates(actorIdx, res.candidates, isProtected),
+      candidates: mergeCandidates(actorIdx, res.candidates, protectionLevel),
       message: res.message,
     };
   };
@@ -378,7 +426,7 @@ export function optimizeTeamArtifacts(request: TeamArtifactOptimizeRequest): Tea
             stepStart + phase1StepSpan * 0.75,
             phase1StepSpan * 0.25,
             `coordinate-fallback-${round + 1}`,
-            true,
+            1,
           );
           if (aborted) break;
           bestDisjoint = fallback.candidates[0];
@@ -416,6 +464,8 @@ export function optimizeTeamArtifacts(request: TeamArtifactOptimizeRequest): Tea
         if (collidingTeammates.length === 0) continue;
 
         const yieldOverrides = buildOverridesFrom(unconstrainedBest, currentBest, i);
+        const primaryYieldTopK = Math.max(2, Math.min(Math.max(topK, 4), perActorPoolSize, 8));
+        const supplementaryYieldTopK = Math.max(2, Math.min(topK, 4));
         let disjointAllCount = 0;
         for (const cand of pools[i].values()) {
           if (!hasPieceCollision(cand.pieces, allOtherBestIds)) disjointAllCount++;
@@ -426,17 +476,79 @@ export function optimizeTeamArtifacts(request: TeamArtifactOptimizeRequest): Tea
             runSingleActorPass(
               i,
               filteredAll,
-              Math.max(topK, Math.min(perActorPoolSize, DEFAULT_TOP_K)),
+              primaryYieldTopK,
               yieldOverrides,
               0.36,
               0.04,
               'contention-yield',
-              true,
+              1,
             );
             if (aborted) break;
           }
         }
         if (actorCount >= 3) {
+          const allOtherCurrentIds = new Set<string>();
+          for (let j = 0; j < actorCount; j++) {
+            if (j === i || !currentBest[j]) continue;
+            for (const id of currentBest[j]!.pieceIds) allOtherCurrentIds.add(id);
+          }
+          if (allOtherCurrentIds.size > 0) {
+            let disjointCurrentCount = 0;
+            for (const cand of pools[i].values()) {
+              if (!hasPieceCollision(cand.pieces, allOtherCurrentIds)) disjointCurrentCount++;
+            }
+            if (disjointCurrentCount < yieldMinCount) {
+              const filteredCurrent = request.inventory.filter(piece => !allOtherCurrentIds.has(piece.id));
+              if (hasAllFiveSlots(filteredCurrent)) {
+                runSingleActorPass(
+                  i,
+                  filteredCurrent,
+                  supplementaryYieldTopK,
+                  buildOverridesFrom(currentBest, unconstrainedBest, i),
+                  0.37,
+                  0.02,
+                  'contention-yield',
+                  1,
+                );
+                if (aborted) break;
+              }
+            }
+          }
+
+          const peelForbidden = new Set<string>(allOtherBestIds);
+          for (let tier = 1; tier < actorCount - 1 && !aborted; tier++) {
+            let tierChoice: PooledActorCandidate | undefined;
+            for (const cand of pools[i].values()) {
+              if (!hasPieceCollision(cand.pieces, peelForbidden)) {
+                if (!tierChoice || cand.phase1Score > tierChoice.phase1Score) {
+                  tierChoice = cand;
+                }
+              }
+            }
+            if (!tierChoice) break;
+            for (const id of tierChoice.pieceIds) peelForbidden.add(id);
+            let disjointTierCount = 0;
+            for (const cand of pools[i].values()) {
+              if (!hasPieceCollision(cand.pieces, peelForbidden)) disjointTierCount++;
+            }
+            if (disjointTierCount < yieldMinCount) {
+              const filteredTier = request.inventory.filter(piece => !peelForbidden.has(piece.id));
+              if (hasAllFiveSlots(filteredTier)) {
+                runSingleActorPass(
+                  i,
+                  filteredTier,
+                  supplementaryYieldTopK,
+                  yieldOverrides,
+                  0.38,
+                  0.02,
+                  'contention-yield',
+                  1,
+                );
+              }
+            }
+          }
+          if (aborted) break;
+
           for (const j of collidingTeammates) {
             const singleOtherIds = new Set(unconstrainedBest[j]!.pieceIds);
             let disjointSingleCount = 0;
@@ -449,12 +561,12 @@ export function optimizeTeamArtifacts(request: TeamArtifactOptimizeRequest): Tea
               runSingleActorPass(
                 i,
                 filteredSingle,
-                Math.max(topK, 6),
+                supplementaryYieldTopK,
                 yieldOverrides,
                 0.38,
                 0.02,
                 'contention-yield',
-                true,
+                1,
               );
               if (aborted) break;
             }
@@ -470,7 +582,9 @@ export function optimizeTeamArtifacts(request: TeamArtifactOptimizeRequest): Tea
   }
 
   // Phase 2 helper: Exact disjoint branch-and-bound over per-actor candidate pools.
-  const maxPoolPerCombo = Math.max(perActorPoolSize * 2, 32);
+  const maxPoolPerCombo = actorCount >= 4
+    ? Math.min(Math.max(perActorPoolSize * 2, 20), 24)
+    : Math.max(perActorPoolSize * 2, 32);
   const leafConstraints = panelConstraintMode === 'hit'
     ? uniqueSpecs.map(spec => spec.statConstraints)
     : undefined;
@@ -533,7 +647,7 @@ export function optimizeTeamArtifacts(request: TeamArtifactOptimizeRequest): Tea
       if ((dfsSteps & PROGRESS_INTERVAL_MASK) !== 0) return;
       if (request.onProgress) {
         const ratio = 0.75 + 0.25 * (totalSpace > 0 ? Math.min(1, completedSpace / totalSpace) : 1);
-        request.onProgress({
+        emitProgress({
           evaluated: totalEvaluated,
           pruned: totalPruned,
           estimatedTotal: Math.max(1, totalEvaluated + Math.max(0, totalSpace - completedSpace)),
@@ -582,7 +696,7 @@ export function optimizeTeamArtifacts(request: TeamArtifactOptimizeRequest): Tea
           return;
         }
 
-        if (canPruneByBounds && heap.size >= topK && depth > 0) {
+        if (canPruneByBounds && heap.size >= topK) {
           for (let k = 0; k < depth; k++) {
             const idx = order[k];
             boundStats[idx] = chosenStats[idx];
@@ -667,7 +781,7 @@ export function optimizeTeamArtifacts(request: TeamArtifactOptimizeRequest): Tea
         0.75,
         0.1,
         'reverse-disjoint-fallback',
-        true,
+        2,
       );
       if (aborted || pass.candidates.length === 0) break;
       reverseBest[i] = pass.candidates[0];
@@ -691,7 +805,7 @@ export function optimizeTeamArtifacts(request: TeamArtifactOptimizeRequest): Tea
   }
 
   const candidates = heap.toSortedDescending(actorIds);
-  request.onProgress?.({
+  emitProgress({
     evaluated: totalEvaluated,
     pruned: totalPruned,
     estimatedTotal: Math.max(1, totalEvaluated),

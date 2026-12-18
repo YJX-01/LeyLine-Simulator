@@ -1,5 +1,6 @@
 export {
   STANDARD_FIVE_STAR_ROLL_STEPS,
+  applyForcedCritMode,
   createDamageAnalysisSession,
   computeSubstatMarginalGains,
   computeEffectAttributions,

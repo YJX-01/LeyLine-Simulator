@@ -846,4 +846,390 @@ describe('multi-hit fast evaluator & team joint artifact optimizer', () => {
     });
     expect(abortedRes.status).toBe('aborted');
   });
+
+  it('honors shielded stateOverrides, hit.elementBy absorption, and Raiden burst applyHitInputDefaults in fast-evaluator', async () => {
+    const [jean, kazuha, raiden, bolide, mainTable] = await Promise.all([
+      makeBuild('jean', 'favoniussword'),
+      makeBuild('kaedeharakazuha', 'ironsting'),
+      makeBuild('raidenshogun', 'favoniuslance'),
+      getArtifactSet('retracingbolide'),
+      getArtifactMain(),
+    ]);
+
+    const bolidePieces: FastArtifactPiece[] = [
+      makePiece(mainTable, 'bol-fl', bolide.id, 'flower', 'hp', [{ stat: 'critRate', value: 0.066 }]),
+      makePiece(mainTable, 'bol-pl', bolide.id, 'plume', 'attack', [{ stat: 'critDamage', value: 0.14 }]),
+      makePiece(mainTable, 'bol-sa', bolide.id, 'sands', 'attackPercent', []),
+      makePiece(mainTable, 'bol-go', bolide.id, 'goblet', 'physicalBonus', []),
+      makePiece(mainTable, 'bol-ci', bolide.id, 'circlet', 'critRate', []),
+    ];
+    jean.sets = [bolide];
+    jean.artifacts = toBuildArtifacts(bolidePieces);
+
+    const project = createEmptyProject();
+    project.enemy = {
+      ...defaultEnemy(),
+      resistances: { ...defaultEnemy().resistances, pyro: 0.5, hydro: 0.1 },
+    };
+    const jeanId = addActorFromBuild(project, jean);
+    const kazuhaId = addActorFromBuild(project, kazuha);
+    const raidenId = addActorFromBuild(project, raiden);
+
+    const jeanNormalId = addSkillHit(project, jeanId, 'jean.normal', 0, 500, { crit: 'expected', reaction: 'none' });
+    const kazuhaBurstCastId = addSkillAction(project, kazuhaId, 'kaedeharakazuha.burst', 1000);
+    project.timeline.find(entry => entry.id === kazuhaBurstCastId)!.facts = {
+      absorbedElement: { value: { kind: 'enum', value: 'pyro' }, provenance: 'explicit', sourceRefs: [] },
+    };
+    const absorbedHitIdx = kazuha.character.talents
+      .find(t => t.id === 'kaedeharakazuha.burst')!
+      .hits.findIndex(h => h.id === 'kaedeharakazuha.burst.param3');
+    const kazuhaAbsorbedId = addSkillHit(project, kazuhaId, 'kaedeharakazuha.burst', absorbedHitIdx, 1500, {
+      crit: 'expected',
+      reaction: 'none',
+    });
+    project.timeline.find(entry => entry.id === kazuhaAbsorbedId)!.derivedFrom = {
+      actionRecordId: kazuhaBurstCastId,
+      slotKey: 'hit:0',
+      ordinal: 0,
+    };
+    const raidenBurstId = addSkillHit(project, raidenId, 'raidenshogun.burst', 0, 2000, {
+      crit: 'expected',
+      reaction: 'none',
+    });
+    project.stateOverrides = [
+      { id: 'bolide-shield', actor: jeanId, stateKey: 'shielded', startMs: 0, endMs: 5000, value: { kind: 'boolean', value: true } },
+    ];
+
+    const slowEval = evaluateTimeline(project);
+    const slowTotal = [jeanNormalId, kazuhaAbsorbedId, raidenBurstId]
+      .reduce((sum, id) => sum + slowEval.points.find(p => p.id === id)!.value!, 0);
+
+    const handle = createFastArtifactEvaluator({
+      project,
+      actorId: jeanId,
+      recordIds: [jeanNormalId, kazuhaAbsorbedId, raidenBurstId],
+      candidateSets: [bolide],
+      panelConstraintMode: 'static',
+    })!;
+    expect(handle).not.toBeNull();
+    const combo = handle.prepareSetCombo({ [bolide.id]: 4 })!;
+    expect(combo).not.toBeNull();
+    const fastRes = combo.evaluatePieces(bolidePieces);
+    expect(fastRes.pass).toBe(true);
+    expectRelClose(fastRes.score, slowTotal, 'stateOverrides + absorption + Raiden burst defaults');
+  });
+
+  it('excludes offPanel effects from static panels and non-anchor hit panels matching resolveEquipmentPanel', async () => {
+    const [kaeya, rosaria, blizzard, mainTable] = await Promise.all([
+      makeBuild('kaeya', 'favoniussword'),
+      makeBuild('rosaria', 'favoniuslance'),
+      getArtifactSet('blizzardstrayer'),
+      getArtifactMain(),
+    ]);
+
+    const pieces: FastArtifactPiece[] = [
+      makePiece(mainTable, 'bliz-fl', blizzard.id, 'flower', 'hp', [{ stat: 'critRate', value: 0.066 }]),
+      makePiece(mainTable, 'bliz-pl', blizzard.id, 'plume', 'attack', [{ stat: 'critDamage', value: 0.14 }]),
+      makePiece(mainTable, 'bliz-sa', blizzard.id, 'sands', 'attackPercent', []),
+      makePiece(mainTable, 'bliz-go', blizzard.id, 'goblet', 'cryoBonus', []),
+      makePiece(mainTable, 'bliz-ci', blizzard.id, 'circlet', 'critDamage', []),
+    ];
+    kaeya.sets = [blizzard];
+    kaeya.artifacts = toBuildArtifacts(pieces);
+
+    const project = createEmptyProject();
+    project.enemy = defaultEnemy();
+    const kaeyaId = addActorFromBuild(project, kaeya);
+    const rosariaId = addActorFromBuild(project, rosaria);
+    // Full 4-member team activates Cryo Resonance (offPanel: true).
+    project.candidate.actors.push({ id: 'fill-geo', element: 'geo', inputs: {} });
+    project.candidate.actors.push({ id: 'fill-anemo', element: 'anemo', inputs: {} });
+    const hitId = addSkillHit(project, kaeyaId, 'kaeya.skill', 0, 500, {
+      crit: 'expected',
+      reaction: 'none',
+      facts: [
+        {
+          subject: { kind: 'target', id: 'target' },
+          values: {
+            'aura.cryo': { value: { kind: 'boolean', value: true }, provenance: 'explicit', sourceRefs: [] },
+          },
+        },
+      ],
+    });
+
+    const refKaeyaPanel = resolveEquipmentPanel(kaeya);
+    const refRosariaPanel = resolveEquipmentPanel(rosaria);
+
+    const teamStatic = createFastTeamArtifactEvaluator({
+      project,
+      actorIds: [kaeyaId, rosariaId],
+      recordIds: [hitId],
+      candidateSets: [blizzard],
+      panelConstraintMode: 'static',
+    })!;
+    const staticEval = teamStatic.prepareTeamSetCombos({
+      [kaeyaId]: { [blizzard.id]: 4 },
+      [rosariaId]: {},
+    })!;
+    const staticPanels = staticEval.readTeamPanels([
+      (() => {
+        const v = new Float64Array(teamStatic.statKeys.length);
+        const idx = new Map(teamStatic.statKeys.map((k, i) => [k, i]));
+        for (const p of pieces) {
+          v[idx.get(p.mainStat)!] += p.mainValue;
+          for (const s of p.substats) v[idx.get(s.stat)!] += s.value;
+        }
+        return v;
+      })(),
+      new Float64Array(teamStatic.statKeys.length),
+    ]);
+    expectRelClose(staticPanels[0].critRate, refKaeyaPanel.stats.critRate!, 'static panel excludes Blizzard 4pc + Cryo Resonance offPanel critRate');
+    expectRelClose(staticPanels[1].critRate, refRosariaPanel.stats.critRate!, 'static panel excludes Cryo Resonance offPanel critRate for teammate');
+
+    // In hit mode, Kaeya (anchor) receives offPanel critRate while non-anchor Rosaria (no hit in recordIds) excludes offPanel critRate.
+    const teamHit = createFastTeamArtifactEvaluator({
+      project,
+      actorIds: [kaeyaId, rosariaId],
+      recordIds: [hitId],
+      candidateSets: [blizzard],
+      panelConstraintMode: 'hit',
+    })!;
+    const hitEval = teamHit.prepareTeamSetCombos({
+      [kaeyaId]: { [blizzard.id]: 4 },
+      [rosariaId]: {},
+    })!;
+    const kaeyaVec = new Float64Array(teamHit.statKeys.length);
+    const idx = new Map(teamHit.statKeys.map((k, i) => [k, i]));
+    for (const p of pieces) {
+      kaeyaVec[idx.get(p.mainStat)!] += p.mainValue;
+      for (const s of p.substats) kaeyaVec[idx.get(s.stat)!] += s.value;
+    }
+    const hitPanels = hitEval.readTeamPanels([kaeyaVec, new Float64Array(teamHit.statKeys.length)]);
+    expect(hitPanels[0].critRate).toBeGreaterThan(refKaeyaPanel.stats.critRate! + 0.3);
+    expectRelClose(hitPanels[1].critRate, refRosariaPanel.stats.critRate!, 'non-anchor hit panel excludes offPanel critRate');
+  });
+
+  it('aborts promptly inside mode: any pattern building and exits infeasible early on undersized team inventory', async () => {
+    const [jean, bennett, glad, shime, emblem, noblesse, mainTable] = await Promise.all([
+      makeBuild('jean', 'primordialjadecutter'),
+      makeBuild('bennett', 'aquilafavonia'),
+      getArtifactSet('gladiatorsfinale'),
+      getArtifactSet('shimenawasreminiscence'),
+      getArtifactSet('emblemofseveredfate'),
+      getArtifactSet('noblesseoblige'),
+      getArtifactMain(),
+    ]);
+    const allSets = [glad, shime, emblem, noblesse];
+    const project = createEmptyProject();
+    project.enemy = defaultEnemy();
+    const jeanId = addActorFromBuild(project, jean);
+    const bennettId = addActorFromBuild(project, bennett);
+    const jHit = addSkillHit(project, jeanId, 'jean.skill', 0, 500, { crit: 'expected', reaction: 'none' });
+    const bHit = addSkillHit(project, bennettId, 'bennett.skill', 0, 1000, { crit: 'expected', reaction: 'none' });
+
+    const multiSetInventory: FastArtifactPiece[] = allSets.flatMap(set =>
+      SLOTS.map((slot, idx) =>
+        makePiece(mainTable, `ab-${set.id}-${idx}`, set.id, slot, DEFAULT_MAIN_BY_SLOT[slot], [{ stat: 'critRate', value: 0.05 }]),
+      ),
+    );
+
+    let checks = 0;
+    const aborted = optimizeArtifacts({
+      project,
+      actorId: jeanId,
+      recordIds: [jHit],
+      candidateSets: allSets,
+      inventory: multiSetInventory,
+      setConstraint: { mode: 'any' },
+      shouldAbort: () => {
+        checks++;
+        return checks >= 3;
+      },
+    });
+    expect(aborted.status).toBe('aborted');
+    expect(aborted.stats.patternCount).toBe(0);
+
+    // Undersized inventory for 2 actors (only 1 flower in inventory) -> immediate infeasible with 0 evaluations.
+    const oneFlowerInventory: FastArtifactPiece[] = [
+      makePiece(mainTable, 'only-fl', glad.id, 'flower', 'hp', []),
+      ...(['plume', 'sands', 'goblet', 'circlet'] as const).flatMap(slot => [
+        makePiece(mainTable, `p1-${slot}`, glad.id, slot, DEFAULT_MAIN_BY_SLOT[slot], []),
+        makePiece(mainTable, `p2-${slot}`, glad.id, slot, DEFAULT_MAIN_BY_SLOT[slot], []),
+      ]),
+    ];
+    const infeasibleTeam = optimizeTeamArtifacts({
+      project,
+      actors: [{ actorId: jeanId }, { actorId: bennettId }],
+      recordIds: [jHit, bHit],
+      candidateSets: [glad],
+      inventory: oneFlowerInventory,
+      setPreset: 'custom',
+    });
+    expect(infeasibleTeam.status).toBe('infeasible');
+    expect(infeasibleTeam.stats.evaluated).toBe(0);
+    expect(infeasibleTeam.stats.rounds).toBe(0);
+  });
+
+  it('finds exact disjoint optimum under 3-actor contention with monotonic progress', async () => {
+    const [jean, bennett, rosaria, glad, mainTable] = await Promise.all([
+      makeBuild('jean', 'primordialjadecutter'),
+      makeBuild('bennett', 'aquilafavonia'),
+      makeBuild('rosaria', 'primordialjadewingedspear'),
+      getArtifactSet('gladiatorsfinale'),
+      getArtifactMain(),
+    ]);
+    const initPieces = SLOTS.map((slot, i) =>
+      makePiece(mainTable, `t3-init-${i}`, glad.id, slot, DEFAULT_MAIN_BY_SLOT[slot], []),
+    );
+    jean.sets = [glad];
+    jean.artifacts = toBuildArtifacts(initPieces);
+    bennett.sets = [glad];
+    bennett.artifacts = toBuildArtifacts(initPieces);
+    rosaria.sets = [glad];
+    rosaria.artifacts = toBuildArtifacts(initPieces);
+
+    const project = createEmptyProject();
+    project.enemy = defaultEnemy();
+    const jeanId = addActorFromBuild(project, jean);
+    const bennettId = addActorFromBuild(project, bennett);
+    const rosariaId = addActorFromBuild(project, rosaria);
+
+    // 1 Bennett hit, 2 Rosaria hits, 3 Jean hits -> optimal tier order gives strong->Jean, med->Rosaria, weak->Bennett!
+    const hB = addSkillHit(project, bennettId, 'bennett.skill', 0, 500, { crit: 'expected', reaction: 'none' });
+    const hR1 = addSkillHit(project, rosariaId, 'rosaria.skill', 0, 1000, { crit: 'expected', reaction: 'none' });
+    const hR2 = addSkillHit(project, rosariaId, 'rosaria.skill', 0, 1200, { crit: 'expected', reaction: 'none' });
+    const hJ1 = addSkillHit(project, jeanId, 'jean.skill', 0, 1500, { crit: 'expected', reaction: 'none' });
+    const hJ2 = addSkillHit(project, jeanId, 'jean.skill', 0, 1800, { crit: 'expected', reaction: 'none' });
+    const hJ3 = addSkillHit(project, jeanId, 'jean.skill', 0, 2100, { crit: 'expected', reaction: 'none' });
+    const targetIds = [hB, hR1, hR2, hJ1, hJ2, hJ3];
+
+    const tier1 = SLOTS.map((slot, i) =>
+      makePiece(mainTable, `t1-${i}`, glad.id, slot, DEFAULT_MAIN_BY_SLOT[slot], [{ stat: 'critRate', value: 0.14 }, { stat: 'critDamage', value: 0.28 }]),
+    );
+    const tier2 = SLOTS.map((slot, i) =>
+      makePiece(mainTable, `t2-${i}`, glad.id, slot, DEFAULT_MAIN_BY_SLOT[slot], [{ stat: 'critRate', value: 0.08 }, { stat: 'critDamage', value: 0.16 }]),
+    );
+    const tier3 = SLOTS.map((slot, i) =>
+      makePiece(mainTable, `t3-${i}`, glad.id, slot, DEFAULT_MAIN_BY_SLOT[slot], [{ stat: 'defense', value: 18 }]),
+    );
+    const inventory = [...tier1, ...tier2, ...tier3];
+
+    // Exact brute-force over all 6 permutations of (tier1, tier2, tier3) per-actor assignments
+    const teamHandle = createFastTeamArtifactEvaluator({
+      project,
+      actorIds: [bennettId, rosariaId, jeanId],
+      recordIds: targetIds,
+      candidateSets: [glad],
+      forceCritMode: 'expected',
+      panelConstraintMode: 'static',
+    })!;
+    const teamEval = teamHandle.prepareTeamSetCombos({
+      [bennettId]: { [glad.id]: 4 },
+      [rosariaId]: { [glad.id]: 4 },
+      [jeanId]: { [glad.id]: 4 },
+    })!;
+    const tiers = [tier1, tier2, tier3];
+    let bruteBest = -Infinity;
+    for (let a = 0; a < 3; a++) {
+      for (let b = 0; b < 3; b++) {
+        if (b === a) continue;
+        const c = 3 - a - b;
+        const ev = teamEval.evaluateTeamPieces([tiers[a], tiers[b], tiers[c]]);
+        if (ev.pass && ev.score > bruteBest) bruteBest = ev.score;
+      }
+    }
+
+    const ratios: number[] = [];
+    // Put weakest actor (Bennett) first and strongest (Jean) last so greedy Round 1 gives Bennett tier1!
+    const res = optimizeTeamArtifacts({
+      project,
+      actors: [{ actorId: bennettId }, { actorId: rosariaId }, { actorId: jeanId }],
+      recordIds: targetIds,
+      candidateSets: [glad],
+      inventory,
+      setPreset: 'fixed-existing-sets',
+      forceCritMode: 'expected',
+      panelConstraintMode: 'static',
+      topK: 3,
+      onProgress: progress => ratios.push(progress.ratio),
+    });
+
+    expect(res.status).toBe('completed');
+    expect(res.candidates.length).toBeGreaterThan(0);
+    const allIds = res.candidates[0].actors.flatMap(a => a.pieces.map(p => p.id));
+    expect(new Set(allIds).size).toBe(15);
+    expectRelClose(res.candidates[0].score, bruteBest, '3-actor contention discovers exact disjoint optimum');
+
+    for (let i = 1; i < ratios.length; i++) {
+      expect(ratios[i]).toBeGreaterThanOrEqual(ratios[i - 1]);
+    }
+    expect(ratios.at(-1)).toBe(1);
+  });
+
+  it('keeps 4-actor heavy same-set contention bounded and finds 20 disjoint pieces cleanly', async () => {
+    const [bennett, rosaria, jean, kazuha, glad, mainTable] = await Promise.all([
+      makeBuild('bennett', 'favoniussword'),
+      makeBuild('rosaria', 'favoniuslance'),
+      makeBuild('jean', 'favoniussword'),
+      makeBuild('kaedeharakazuha', 'ironsting'),
+      getArtifactSet('gladiatorsfinale'),
+      getArtifactMain(),
+    ]);
+
+    const project = createEmptyProject();
+    project.enemy = defaultEnemy();
+    const a1 = addActorFromBuild(project, { ...bennett, sets: [glad] });
+    const a2 = addActorFromBuild(project, { ...rosaria, sets: [glad] });
+    const a3 = addActorFromBuild(project, { ...jean, sets: [glad] });
+    const a4 = addActorFromBuild(project, { ...kazuha, sets: [glad] });
+
+    const targetIds = [
+      addSkillHit(project, a1, 'bennett.skill', 0, 500, { crit: 'expected', reaction: 'none' }),
+      addSkillHit(project, a2, 'rosaria.skill', 0, 1000, { crit: 'expected', reaction: 'none' }),
+      addSkillHit(project, a3, 'jean.skill', 0, 1500, { crit: 'expected', reaction: 'none' }),
+      addSkillHit(project, a4, 'kaedeharakazuha.skill', 0, 2000, { crit: 'expected', reaction: 'none' }),
+    ];
+
+    // 5 pieces per slot all in the same 4pc set with descending quality -> heavy 4-actor contention
+    const inventory: FastArtifactPiece[] = [];
+    for (let tier = 0; tier < 5; tier++) {
+      const bonus = Math.max(0, 4 - tier);
+      for (let s = 0; s < SLOTS.length; s++) {
+        const slot = SLOTS[s];
+        inventory.push(
+          makePiece(
+            mainTable,
+            `q4-t${tier}-${s}`,
+            glad.id,
+            slot,
+            DEFAULT_MAIN_BY_SLOT[slot],
+            bonus > 0
+              ? [{ stat: 'critRate', value: 0.03 * bonus }, { stat: 'critDamage', value: 0.06 * bonus }]
+              : [{ stat: 'defense', value: 16 }],
+          ),
+        );
+      }
+    }
+
+    const res = optimizeTeamArtifacts({
+      project,
+      actors: [{ actorId: a1 }, { actorId: a2 }, { actorId: a3 }, { actorId: a4 }],
+      recordIds: targetIds,
+      candidateSets: [glad],
+      inventory,
+      setPreset: 'fixed-existing-sets',
+      forceCritMode: 'expected',
+      panelConstraintMode: 'static',
+      topK: 3,
+    });
+
+    expect(res.status).toBe('completed');
+    expect(res.candidates.length).toBeGreaterThan(0);
+    for (const cand of res.candidates) {
+      const pieceIds = cand.actors.flatMap(actor => actor.pieces.map(piece => piece.id));
+      expect(new Set(pieceIds).size).toBe(20);
+    }
+    // Bounded protected pool keeps Phase 2 well away from combinatorial explosion.
+    expect(res.stats.evaluated).toBeLessThan(150_000);
+  });
 });

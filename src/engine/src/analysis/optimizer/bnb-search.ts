@@ -378,6 +378,9 @@ export function optimizeArtifacts(request: ArtifactOptimizeRequest): ArtifactOpt
   if (!handle) {
     return makeResult('unsupported', [], 0, 0, 0, false, '当前目标伤害记录暂不支持快速圣遗物优化。');
   }
+  if (request.shouldAbort?.()) {
+    return makeResult('aborted', [], 0, 0, 0, handle.hasNonMonotonicWarning, '优化已取消。');
+  }
 
   const hasNonMonotonicWarning = handle.hasNonMonotonicWarning;
   const canPruneByBounds = !hasNonMonotonicWarning || searchMode === 'heuristic-prefilter';
@@ -399,6 +402,7 @@ export function optimizeArtifacts(request: ArtifactOptimizeRequest): ArtifactOpt
     statConstraints,
     searchMode,
     prefilterLimit,
+    request.shouldAbort,
   );
   if (!patternResult.ok) {
     return makeResult(patternResult.status, [], 0, 0, 0, hasNonMonotonicWarning, patternResult.message);

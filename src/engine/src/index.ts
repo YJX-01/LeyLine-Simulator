@@ -104,6 +104,7 @@ export {
 export { projectBuffContext } from './calculation/project/project';
 export {
   STANDARD_FIVE_STAR_ROLL_STEPS,
+  applyForcedCritMode,
   createDamageAnalysisSession,
   computeSubstatMarginalGains,
   computeEffectAttributions,
@@ -123,6 +124,7 @@ export type {
   RollTierMode,
   SubstatCurvePoint,
   SubstatMarginalEntry,
+  SubstatMarginalOptions,
   SubstatMarginalResult,
   EffectAttributionTarget,
   EffectAttributionEntry,

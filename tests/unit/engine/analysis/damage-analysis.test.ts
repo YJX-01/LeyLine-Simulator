@@ -22,6 +22,7 @@ import {
   computeEffectAttributions,
   computeMultiplierDiff,
   computeSubstatMarginalGains,
+  createDamageAnalysisSession,
   evaluateDamage,
   evaluateTimeline,
   type EffectAttributionTarget,
@@ -614,6 +615,120 @@ describe('computeSubstatMarginalGains', () => {
     kz.build!.artifacts[0].substats[0].value += STANDARD_FIVE_STAR_ROLL_STEPS.average.elementalMastery;
     const bumpedVal = evaluateTimeline(bumped).points.find(p => p.id === pyronadoHit)!.value!;
     expect(result!.entries[0].singleRollDamage).toBeCloseTo(bumpedVal, 9);
+  });
+
+  it('defaults null crit and reaction cleanly in computeSubstatMarginalGains and computeEffectAttributions', async () => {
+    const bennettBuild = await makeBuild('bennett', 'primordialjadecutter', {
+      setIds: ['gladiatorsfinale'],
+      artifacts: [
+        makeArtifact('null-fl', 'flower', 'gladiatorsfinale', 'hp', [
+          { stat: 'critRate', value: 0.066 },
+          { stat: 'critDamage', value: 0.14 },
+        ]),
+      ],
+    });
+    const amberBuild = await makeBuild('amber', 'favoniuswarbow');
+    const project = createEmptyProject();
+    project.enemy = hilichurl;
+    const bennettActor = addActorFromBuild(project, bennettBuild);
+    addActorFromBuild(project, amberBuild);
+    const nullHitId = addSkillHit(project, bennettActor, 'bennett.skill', 0, 500, {
+      crit: null,
+      reaction: null,
+    });
+
+    const evalRes = evaluateTimeline(project);
+    const expectedDamage = evalRes.points.find(p => p.id === nullHitId)!.value!;
+    expect(expectedDamage).toBeGreaterThan(0);
+
+    const marginal = computeSubstatMarginalGains(project, bennettActor, nullHitId, {
+      stats: ['critRate', 'critDamage', 'elementalMastery'],
+      maxSteps: 2,
+    });
+    expect(marginal).not.toBeNull();
+    expect(marginal!.baseDamage).toBeCloseTo(expectedDamage, 9);
+    // crit: null defaults to 'expected', so critRate must have positive marginal gain.
+    expect(marginal!.entries.map(e => e.stat)).toContain('critRate');
+    expect(marginal!.entries.map(e => e.stat)).toContain('critDamage');
+    // reaction: null defaults to 'none', so elementalMastery must have zero impact and be omitted.
+    expect(marginal!.entries.map(e => e.stat)).not.toContain('elementalMastery');
+
+    const weaponIds = (evalRes.effectInstances ?? [])
+      .filter(inst => inst.content?.entity === 'primordialjadecutter')
+      .map(inst => inst.id);
+    expect(weaponIds.length).toBeGreaterThan(0);
+    const attribution = computeEffectAttributions(project, nullHitId, [
+      { id: 'jade-cutter', label: '磐岩结绿', source: '武器', category: 'weapon', instanceIds: weaponIds },
+    ]);
+    expect(attribution).not.toBeNull();
+    expect(attribution!.baseDamage).toBeCloseTo(expectedDamage, 9);
+    expect(attribution!.entries).toHaveLength(1);
+    expect(attribution!.entries[0].damageDelta).toBeGreaterThan(0);
+  });
+
+  it('keeps multi-actor repeated queries isolated with zero state leakage in createDamageAnalysisSession', async () => {
+    const bennettBuild = await makeBuild('bennett', 'primordialjadecutter', {
+      setIds: ['gladiatorsfinale'],
+      artifacts: [
+        makeArtifact('sess-b-fl', 'flower', 'gladiatorsfinale', 'hp', [
+          { stat: 'critDamage', value: 0.14 },
+        ]),
+      ],
+    });
+    const kazuhaBuild = await makeBuild('kaedeharakazuha', 'ironsting', {
+      setIds: ['viridescentvenerer'],
+      artifacts: [
+        makeArtifact('sess-k-fl', 'flower', 'viridescentvenerer', 'hp', [
+          { stat: 'elementalMastery', value: 40 },
+        ]),
+        makeArtifact('sess-k-sa', 'sands', 'viridescentvenerer', 'elementalMastery'),
+      ],
+    });
+    const project = createEmptyProject();
+    project.enemy = hilichurl;
+    const bennettActor = addActorFromBuild(project, bennettBuild);
+    const kazuhaActor = addActorFromBuild(project, kazuhaBuild);
+    project.buffs = [
+      {
+        id: 'sess-kz-buff',
+        actorId: kazuhaActor,
+        buff: { namespace: 'builtin', id: 'kaedeharakazuha.a1.poetics-pyro' },
+        startMs: 0,
+        endMs: 8000,
+      },
+    ];
+    const hitId = addSkillHit(project, bennettActor, 'bennett.skill', 0, 1000, {
+      crit: 'expected',
+      reaction: 'none',
+    });
+
+    const evalRes = evaluateTimeline(project);
+    const kzInstances = (evalRes.effectInstances ?? [])
+      .filter(inst => inst.effect === 'kaedeharakazuha.a1.poetics-pyro')
+      .map(inst => inst.id);
+    const targets: EffectAttributionTarget[] = [
+      { id: 'kz-a4', label: '风物之诗咏', source: '枫原万叶', category: 'character', instanceIds: kzInstances },
+    ];
+
+    const session = createDamageAnalysisSession(project, [hitId]);
+    expect(session).not.toBeNull();
+    expect(session!.recordCount).toBe(1);
+
+    const b1 = session!.computeSubstatMarginals(bennettActor, { stats: ['critDamage', 'attackPercent'], maxSteps: 2 });
+    const k1 = session!.computeSubstatMarginals(kazuhaActor, { stats: ['elementalMastery'], maxSteps: 2 });
+    const attr1 = session!.computeEffectAttributions(targets);
+    const b2 = session!.computeSubstatMarginals(bennettActor, { stats: ['critDamage', 'attackPercent'], maxSteps: 2 });
+    const k2 = session!.computeSubstatMarginals(kazuhaActor, { stats: ['elementalMastery'], maxSteps: 2 });
+    const attr2 = session!.computeEffectAttributions(targets);
+
+    expect(b1).not.toBeNull();
+    expect(k1).not.toBeNull();
+    expect(attr1).not.toBeNull();
+    expect(b2).toEqual(b1);
+    expect(k2).toEqual(k1);
+    expect(attr2).toEqual(attr1);
+    expect(b1!.baseDamage).toBeCloseTo(evalRes.points[0].value!, 9);
+    expect(k1!.baseDamage).toBeCloseTo(evalRes.points[0].value!, 9);
   });
 });
 

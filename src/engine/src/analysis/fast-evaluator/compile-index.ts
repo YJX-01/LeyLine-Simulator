@@ -4,19 +4,12 @@ import {
   combatContextSchema,
   definitionKey,
   findBuildHit,
-  hitEventFactIssues,
-  isTransformative,
   statKeys,
-  subjectFacts,
   type ArtifactSetDefinition,
-  type AttributePanel,
   type BoundFormula,
   type Build,
   type CalculationBinding,
   type CalculationBundle,
-  type CalculationFact,
-  type CombatConditions,
-  type CombatFrame,
   type EffectDefinition,
   type FormulaDefinition,
   type Project,
@@ -25,27 +18,17 @@ import {
   type TimelineBuff,
   type Value,
 } from '@leyline/schema';
-import { authoredHit, ordinaryHitInvocation } from '@leyline/schema/hit-bindings';
-import { onFieldActor } from '../../calculation/build/build-context';
-import { calculationBudgets, compiledData, type CompiledData } from '../../calculation/core/compile';
+import { grantBuffs } from '@leyline/schema/buffs';
+import { calculationBudgets, compiledData } from '../../calculation/core/compile';
+import { prepareProjectRuntime } from '../../calculation/project/project';
+import { buildProjectFrame } from '../../calculation/project/project-frame';
 import {
-  prepareProjectRuntime,
-  resolveSnapshotCaptures,
-  type ProjectRuntime,
-} from '../../calculation/project/project';
-import { reactionOccurrence } from '../../calculation/project/project-reaction';
-import { evaluateSceneHit } from '../../calculation/project/project-scene-hit';
-import { evaluateBoundAggregate } from '../../calculation/runtime/bound-aggregate';
-import {
-  evaluateCombatBindings,
   prepareBoundEvaluator,
   type PreparedBoundEvaluation,
 } from '../../calculation/runtime/context';
 import { validateContextDefinitions } from '../../calculation/runtime/context-validation';
 import { effectUnlocked } from '../../calculation/runtime/effects';
-import { resolveCombatHitElement } from '../../calculation/runtime/party-infusion';
 import { spawnBuffsForRecords } from '../../timeline/buff-spawner';
-import type { AnalysisCritMode } from '../damage';
 import type { RecordEntry } from './types';
 
 export const STAT_COUNT = statKeys.length;
@@ -57,68 +40,6 @@ export const STAT_UNITS: readonly QuantityUnit[] = statKeys.map(stat =>
   stat === 'hp' || stat === 'attack' || stat === 'defense' || stat === 'elementalMastery' ? stat : 'scalar',
 );
 export const PANEL_STAT_KEYS = ['hp', 'attack', 'defense', 'elementalMastery', 'energyRecharge', 'critRate', 'critDamage'] as const;
-
-function conditionsFacts(conditions: CombatConditions = {}): Record<string, CalculationFact> {
-  const result: Record<string, CalculationFact> = {};
-  for (const [key, value] of Object.entries(conditions)) {
-    if (value === undefined) continue;
-    result[key] = {
-      value: value === null
-        ? null
-        : typeof value === 'boolean'
-          ? { kind: 'boolean', value }
-          : { kind: 'quantity', unit: 'scalar', value },
-      provenance: 'explicit',
-      sourceRefs: [],
-    };
-  }
-  return result;
-}
-
-function emptyPanel(): AttributePanel {
-  return {
-    status: 'complete',
-    stats: Object.fromEntries(statKeys.map(key => [key, null])) as AttributePanel['stats'],
-    contributions: [],
-    categoryModifiers: [],
-    diagnostics: [],
-    issues: [],
-  };
-}
-
-export function expandProject(project: Project): Project {
-  return project;
-}
-
-export function applyForcedCritMode(record: RecordEntry, mode: AnalysisCritMode | undefined): RecordEntry {
-  if (!mode) return record;
-  if (record.damage) {
-    if (record.damage.crit === mode) return record;
-    return {
-      ...record,
-      damage: {
-        ...record.damage,
-        crit: mode,
-      },
-    };
-  }
-  if (record.reactionEvent) {
-    const reaction = record.reactionEvent;
-    if (mode === 'expected' && reaction.jointCrit && reaction.contributors.every(owner => owner.crit === 'expected')) {
-      return record;
-    }
-    if (!reaction.jointCrit && reaction.contributors.every(owner => owner.crit === mode)) return record;
-    return {
-      ...record,
-      reactionEvent: {
-        ...reaction,
-        jointCrit: undefined,
-        contributors: reaction.contributors.map(owner => ({ ...owner, crit: mode })),
-      },
-    };
-  }
-  return record;
-}
 
 export function computeNonArtifactStats(build: Build): Float64Array | null {
   const promotion = build.character.progression.promotion[build.ascension];
@@ -195,6 +116,7 @@ export function buildStaticPanelEvaluator(
       const effect = data.effects.get(definitionKey(reference));
       return Boolean(
         effect
+        && !effect.offPanel
         && effect.trigger.kind === 'permanent'
         && effect.application === 'always'
         && !Object.keys(effect.appliesTo).length
@@ -223,7 +145,7 @@ export function buildStaticPanelEvaluator(
     };
   }
 
-  const frame = buildCombatFrame(runtime, 'owner', queryRecord, {}, undefined, 'before');
+  const { frame } = buildProjectFrame(runtime, 'owner', queryRecord, {}, undefined, 'before');
   const panelAttrRefs = PANEL_STAT_KEYS.map(
     key => build.character.attributes.outputs[key] ?? { namespace: 'builtin' as const, id: `attribute.${key}` },
   );
@@ -232,7 +154,7 @@ export function buildStaticPanelEvaluator(
     runtime.context,
     null,
     frame,
-    { limits: { trace: calculationBudgets.trace - 2 }, checkAttributes: panelAttrRefs },
+    { limits: { trace: calculationBudgets.trace - 2 }, checkAttributes: panelAttrRefs, excludeOffPanel: true },
     validation,
   );
 }
@@ -310,13 +232,18 @@ export function syncReplacedActorSetBuffs(
   const activeByActor = new Map<string, Set<string>>();
   for (const { actorId, origBuild, nextBuild } of changed) {
     const oldKeys = collectAllSetBuffKeys(origBuild.sets);
+    const oldActiveKeys = collectActiveSetBuffKeys(origBuild);
     const nextKeys = collectActiveSetBuffKeys(nextBuild);
     const staleKeys = new Set<string>();
     for (const key of oldKeys) {
       if (!nextKeys.has(key)) staleKeys.add(key);
     }
+    const newlyActivatedKeys = new Set<string>();
+    for (const key of nextKeys) {
+      if (!oldActiveKeys.has(key)) newlyActivatedKeys.add(key);
+    }
     if (staleKeys.size) removeByActor.set(actorId, staleKeys);
-    if (nextKeys.size) activeByActor.set(actorId, nextKeys);
+    if (newlyActivatedKeys.size) activeByActor.set(actorId, newlyActivatedKeys);
   }
 
   const nextBuffs = baseProject.buffs.filter(interval => {
@@ -340,110 +267,6 @@ export function syncReplacedActorSetBuffs(
   }
 
   return nextBuffs;
-}
-
-function checkHitOutcome(record: RecordEntry): 'proceed' | 'zero' | 'unknown' {
-  if (!record.damage) return 'proceed';
-  const eventFacts = { ...record.facts, ...subjectFacts(record.damage.facts, { kind: 'event' }) };
-  const hitCount = eventFacts.targetsHit?.value;
-  const damaged = eventFacts.targetsDamaged?.value;
-  const zero = (hitCount?.kind === 'quantity' && hitCount.value === 0)
-    || (damaged?.kind === 'quantity' && damaged.value === 0);
-  if (zero) return 'zero';
-  const unknown = (eventFacts.targetsHit && hitCount === null && !(damaged?.kind === 'quantity' && damaged.value > 0))
-    || (eventFacts.targetsDamaged && damaged === null);
-  return unknown ? 'unknown' : 'proceed';
-}
-
-export function buildCombatFrame(
-  runtime: ProjectRuntime,
-  actorId: string,
-  record: RecordEntry,
-  conditions: CombatConditions = {},
-  query = record.damage,
-  phase: CombatFrame['phase'] = 'before',
-): CombatFrame {
-  const build = runtime.builds.get(actorId);
-  const source = record.actor === actorId ? undefined : findBuildHit(runtime.builds.get(record.actor), query?.hit);
-  const selected = findBuildHit(build, query?.hit) ?? (source?.hit.coordinated ? source : undefined);
-  const skill = selected?.talent;
-  const hit = selected?.hit;
-  const dealer = hit?.coordinated ? runtime.context.events.find(event => event.id === record.id)?.actorId : undefined;
-  const dealerElement = dealer ? runtime.builds.get(dealer)?.character.identity.element : undefined;
-  const rows = query?.facts ?? record.reactionEvent?.facts ?? [];
-  const factOverrides: CombatFrame['factOverrides'] = rows.flatMap(row =>
-    row.subject.kind === 'event' ? [] : [{ subject: row.subject, facts: { ...row.values } }],
-  );
-  const current = factOverrides.find(entry => entry.subject.kind === 'actor' && entry.subject.id === actorId);
-  const inherited = conditionsFacts(conditions);
-  if (current) current.facts = { ...inherited, ...current.facts };
-  else factOverrides.push({ subject: { kind: 'actor', id: actorId }, facts: inherited });
-
-  const captureSlots = hit ? [...hit.base.captures, ...Object.values(hit.damage).flatMap(branch => branch.captures)] : [];
-  const captures: CombatFrame['captures'] = Object.fromEntries(
-    captureSlots.flatMap(slot =>
-      record.damage?.capture?.recordId && record.damage.capture.phase
-        ? [[slot.id, { eventId: record.damage.capture.recordId, phase: record.damage.capture.phase }]]
-        : [],
-    ),
-  );
-  let sourceEventId: string | null = record.damage?.capture?.recordId ?? null;
-  if (hit) {
-    sourceEventId = resolveSnapshotCaptures(hit, actorId, runtime.context, record, captures).sourceEventId;
-  }
-  const facts = { ...subjectFacts(rows, { kind: 'event' }) };
-
-  const frame: CombatFrame = {
-    ownerId: actorId,
-    recipientId: actorId,
-    contributorId: null,
-    targetId: 'target',
-    eventId: record.id,
-    sourceEventId,
-    phase,
-    facts,
-    actorFacts: {},
-    captures,
-    applications: (record.damage?.effectApplications ?? record.reactionEvent?.effectApplications ?? [])
-      .filter(application => !runtime.projectApplications.has(application.instanceId)),
-    factOverrides,
-    hit: null,
-  };
-
-  if (hit) {
-    const owner = runtime.builds.get(record.actor)?.character;
-    const selector = authoredHit(owner?.metadata, skill?.id, hit.id)?.family;
-    const family = typeof selector === 'string' ? selector : Object.keys(hit.damage)[0] ?? 'ordinary';
-    frame.hit = {
-      skillId: skill?.id ?? null,
-      hitId: hit.id,
-      category: hit.category,
-      element: dealerElement ?? resolveCombatHitElement(
-        runtime.team.program,
-        runtime.context,
-        frame,
-        hit,
-        family,
-        skill?.category === 'normal',
-        build,
-        runtime.builds.values(),
-      ).element,
-      family,
-      origin: hit.origin,
-      reactionId: query?.reaction && query.reaction !== 'none' && query.reaction.trigger ? query.reaction.type : null,
-    };
-  } else if (record.reactionEvent) {
-    frame.hit = {
-      skillId: null,
-      hitId: null,
-      category: null,
-      element: record.reactionEvent.element,
-      origin: 'reaction',
-      family: isTransformative(record.reactionEvent.family) ? 'transformative' : record.reactionEvent.family,
-      reactionId: record.reactionEvent.family,
-    };
-  }
-  return frame;
 }
 
 function constantNumericValue(binding: CalculationBinding | undefined): number | undefined {
@@ -504,9 +327,14 @@ function bindingMayBreakMonotonicity(
       }
     } else if (t.id === 'condition-group') {
       if (t.negate && Object.values(binding.inputs).some(input => bindingDependsOnAttribute(input))) return true;
-    } else if (t.id === 'attribute-conversion' && t.conditionalRate) {
-      if (bindingDependsOnAttribute(binding.inputs[t.conditionalRate.input])
-        && ['lt', 'lte', 'eq'].includes(t.conditionalRate.relation)) return true;
+    } else if (t.id === 'attribute-conversion') {
+      if (inverseTarget) return true;
+      if (t.conditionalRate && bindingDependsOnAttribute(binding.inputs[t.conditionalRate.input])) {
+        if (['lt', 'lte', 'eq'].includes(t.conditionalRate.relation)) return true;
+        const condRate = constantNumericValue(binding.inputs[t.conditionalRate.rate]);
+        const baseRate = constantNumericValue(binding.inputs[t.rate]);
+        if (condRate === undefined || baseRate === undefined || condRate < baseRate) return true;
+      }
     } else if (t.id === 'stat-product') {
       const rateConst = constantNumericValue(binding.inputs.rate);
       const basisConst = constantNumericValue(binding.inputs.basis);
@@ -550,6 +378,23 @@ export function detectNonMonotonicWarning(
     for (const formula of bundle.formulas) formulas.set(definitionKey(formula.identity), formula);
     for (const effect of bundle.effects) effects.push(effect);
   }
+  for (const { definition } of project.sceneEffects ?? []) {
+    for (const { id, template } of definition.formulas ?? []) {
+      const formula: FormulaDefinition = {
+        identity: { namespace: definition.namespace, id },
+        sources: [definition.id],
+        template,
+      };
+      formulas.set(definitionKey(formula.identity), formula);
+    }
+    const sceneFacts = { ...definition.facts, [definition.id]: { scope: 'team' as const, type: { kind: 'boolean' as const } } };
+    const inScene = { fact: definition.id };
+    for (const buff of definition.buffs) {
+      const condition = buff.condition ? { call: 'condition.all', output: 'active', inputs: { term0: inScene, term1: buff.condition } } : inScene;
+      const grant = { ...buff, condition, ...(buff.trigger ? { trigger: { ...buff.trigger, duringTeamInterval: definition.id } } : {}) };
+      grantBuffs({ buffs: [grant] }, effects, [definition.id], sceneFacts);
+    }
+  }
 
   for (const effect of effects) {
     const inverseTarget = effect.target.kind === 'attribute'
@@ -584,218 +429,4 @@ export function detectNonMonotonicWarning(
     }
   }
   return false;
-}
-
-export function buildScoreEvaluator(
-  runtime: ProjectRuntime,
-  data: CompiledData,
-  record: RecordEntry,
-  conditions: CombatConditions,
-  validation: ReturnType<typeof validateContextDefinitions>,
-): (() => number | null) | null {
-  if (record.sceneHit) {
-    const sceneHit = record.sceneHit;
-    const timeMs = record.timeMs;
-    const panel = emptyPanel();
-    const fixed = evaluateSceneHit(runtime.sceneEffects, sceneHit, timeMs, panel).value;
-    if (fixed === null || !Number.isFinite(fixed)) return null;
-    return () => fixed;
-  }
-
-  const outcome = checkHitOutcome(record);
-  if (outcome === 'zero') return () => 0;
-  if (outcome === 'unknown') return null;
-
-  if (record.reactionEvent) {
-    const family = record.reactionEvent.family;
-    const supported = isTransformative(family)
-      ? data.attributes.has(definitionKey({ namespace: 'builtin', id: `attribute.reaction.${family}.coefficient` }))
-      : data.aggregates.has(definitionKey({ namespace: 'builtin', id: family }));
-    if (!supported) return null;
-    const output = reactionOccurrence(
-      record.id,
-      record.reactionEvent,
-      id => buildCombatFrame(runtime, id, record, id === record.actor ? conditions : {}),
-      id => data.attributes.has(definitionKey({ namespace: 'builtin', id: `attribute.${id}` })),
-    );
-    const computation = output.computation;
-    if (computation.kind === 'formula') {
-      const preparedEval = prepareBoundEvaluator(
-        runtime.team.program,
-        runtime.context,
-        computation.invocation,
-        computation.frame,
-        { limits: { trace: calculationBudgets.trace - 2 } },
-        validation,
-      );
-      if (!preparedEval) return null;
-      return () => {
-        const total = preparedEval.evaluateFormula();
-        return total.state === 'known' && total.value.kind === 'quantity' ? total.value.value : null;
-      };
-    }
-    if (computation.kind === 'bound-aggregate') {
-      return () => {
-        const result = evaluateBoundAggregate(
-          runtime.team.program,
-          runtime.context,
-          computation.request,
-          { limits: { trace: calculationBudgets.trace - 2 } },
-        );
-        return result.value.state === 'known' && result.value.value.kind === 'quantity'
-          ? result.value.value.value
-          : null;
-      };
-    }
-    return null;
-  }
-
-  const damage = record.damage;
-  const build = runtime.builds.get(record.actor);
-  if (!damage || !build) return null;
-
-  const selected = findBuildHit(build, damage.hit);
-  const skill = selected?.talent;
-  const hit = selected?.hit;
-  if (!hit) return null;
-
-  if (hit.snapshot?.sourceKind && damage.capture?.recordId) {
-    const source = runtime.context.events.find(event => event.id === damage.capture!.recordId);
-    const allowed = source && (hit.snapshot.sourceKind === 'capture-only'
-      ? source.kind === 'capture'
-      : source.kind === 'capture' || source.kind === 'action');
-    if (!allowed || source?.occurred === false || source?.occurred === null) return null;
-  }
-  if (damage.hitOrdinal !== undefined && damage.hitOrdinal > (hit.selection?.repetitions ?? 0)) return null;
-  if (skill?.noIndependentDamage && hit.origin !== 'triggered') return null;
-  const triggerPending = damage.reaction !== null && damage.reaction !== 'none' && damage.reaction.trigger === null;
-  if (triggerPending) return null;
-
-  const frame = buildCombatFrame(runtime, record.actor, record, conditions);
-  const { ownerId: _ownerId, recipientId: _recipientId, contributorId: _contributorId, hit: _metadata, ...requestFrame } = frame;
-  const reactionMode = damage.reaction === null ? null : damage.reaction === 'none' ? 'none' : damage.reaction.type;
-  if (Object.hasOwn(requestFrame.facts, 'critMode') || Object.hasOwn(requestFrame.facts, 'reactionMode')) return null;
-  if (hit.reactions === false && reactionMode && reactionMode !== 'none') return null;
-  if (hitEventFactIssues(selected.entity, skill, requestFrame.facts, build.constellation, runtime.builds.values()).length) return null;
-
-  const declaration = authoredHit(build.character.metadata, skill?.id, hit.id);
-  const family = declaration?.family;
-  const selectedFamily = typeof family === 'string' ? family : !skill ? Object.keys(hit.damage)[0] : 'ordinary';
-  let missingBranch: string | undefined;
-  const observedFrame: CombatFrame = {
-    ...requestFrame,
-    ownerId: record.actor,
-    recipientId: record.actor,
-    contributorId: null,
-    hit: null,
-  };
-  const dealer = hit.coordinated ? onFieldActor(runtime.team, runtime.context, requestFrame) : undefined;
-  if (hit.coordinated && !dealer?.identity) {
-    const ready = (requestFrame.facts[hit.coordinated.readyFact]
-      ?? runtime.context.events.find(event => event.id === requestFrame.eventId)?.facts[hit.coordinated.readyFact])?.value;
-    if (!(ready?.kind === 'boolean' && !ready.value)) missingBranch = 'onField';
-  }
-  const selection = resolveCombatHitElement(
-    runtime.team.program,
-    runtime.context,
-    observedFrame,
-    hit,
-    selectedFamily,
-    skill?.category === 'normal',
-    build,
-    runtime.builds.values(),
-  );
-  missingBranch ??= selection.missingInfusion;
-  if (selection.missing) {
-    const predicate = hit.damage.ordinary?.predicate;
-    const gate = predicate && evaluateCombatBindings(
-      runtime.team.program,
-      runtime.context,
-      { gate: predicate },
-      observedFrame,
-    ).outputs.gate;
-    if (!(gate?.state === 'known' && gate.value.kind === 'boolean' && !gate.value.value)) {
-      missingBranch = selection.missing;
-    }
-  }
-  const output = !missingBranch ? hit.damage[selectedFamily] : undefined;
-  if (!output || !data.damageFamilies.includes(selectedFamily)) return null;
-
-  const element = dealer?.identity?.element ?? selection.element;
-  const invocation = selectedFamily === 'ordinary' && element !== hit.element
-    ? ordinaryHitInvocation({ ...hit, element }, output.predicate)
-    : output;
-  const dealingActor = dealer?.id ?? record.actor;
-  let evalContext = runtime.context;
-  if (hit.coordinated && dealer && dealer.id !== record.actor) {
-    const currentEvent = evalContext.events.find(entry => entry.id === requestFrame.eventId);
-    if (currentEvent && currentEvent.actorId !== dealer.id && (currentEvent.actorId === record.actor || currentEvent.actorId === null)) {
-      evalContext = {
-        ...evalContext,
-        events: evalContext.events.map(entry =>
-          entry.id === requestFrame.eventId ? { ...entry, actorId: dealer.id } : entry,
-        ),
-      };
-    }
-  }
-
-  const critFact: CalculationFact = hit.critical === 'always'
-    ? { value: { kind: 'enum', value: 'critical' }, provenance: 'derived', sourceRefs: hit.sources }
-    : damage.crit === null
-      ? { value: { kind: 'enum', value: 'expected' }, provenance: 'preset', sourceRefs: [] }
-      : { value: { kind: 'enum', value: damage.crit }, provenance: 'explicit', sourceRefs: [] };
-  const reactionFact: CalculationFact = reactionMode === null
-    ? { value: { kind: 'enum', value: 'none' }, provenance: 'preset', sourceRefs: [] }
-    : { value: { kind: 'enum', value: reactionMode }, provenance: 'explicit', sourceRefs: [] };
-
-  const resolvedFrame: CombatFrame = {
-    ...requestFrame,
-    ownerId: dealingActor,
-    recipientId: dealingActor,
-    contributorId: hit.coordinated ? record.actor : null,
-    facts: {
-      ...requestFrame.facts,
-      critMode: critFact,
-      reactionMode: reactionFact,
-    },
-    hit: {
-      skillId: skill?.id ?? null,
-      hitId: hit.id,
-      element,
-      category: hit.category,
-      family: selectedFamily,
-      origin: hit.origin,
-      reactionId: reactionMode && reactionMode !== 'none' ? reactionMode : null,
-    },
-  };
-
-  const event = evalContext.events.find(entry => entry.id === resolvedFrame.eventId);
-  if (
-    !event
-    || (event.targetIds !== null && !event.targetIds.includes(resolvedFrame.targetId))
-    || (event.actorId !== null && event.actorId !== dealingActor)
-    || (event.reactionId !== undefined && event.reactionId !== resolvedFrame.hit?.reactionId)
-    || (resolvedFrame.hit?.origin !== 'reaction' && (
-      (event.skillId !== undefined && event.skillId !== resolvedFrame.hit?.skillId)
-      || (event.hitId !== undefined && event.hitId !== resolvedFrame.hit?.hitId)
-      || (event.category !== undefined && event.category !== resolvedFrame.hit?.category)
-    ))
-  ) {
-    return null;
-  }
-
-  const preparedEval = prepareBoundEvaluator(
-    runtime.team.program,
-    evalContext,
-    invocation,
-    resolvedFrame,
-    { limits: { trace: calculationBudgets.trace - 2 } },
-    validation,
-  );
-  if (!preparedEval) return null;
-
-  return () => {
-    const total = preparedEval.evaluateFormula();
-    return total.state === 'known' && total.value.kind === 'quantity' ? total.value.value : null;
-  };
 }

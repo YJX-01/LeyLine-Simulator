@@ -39,6 +39,9 @@ export function createDamageAnalysisSession(
   };
 }
 
+export {
+  applyForcedCritMode,
+} from '../shared/hit-evaluator';
 export type {
   AnalysisCritMode,
 } from './evaluation-harness';

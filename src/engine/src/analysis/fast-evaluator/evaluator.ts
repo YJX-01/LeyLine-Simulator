@@ -14,27 +14,27 @@ import {
   updateHitOccurrences,
   type ProjectRuntime,
 } from '../../calculation/project/project';
+import { buildProjectFrame } from '../../calculation/project/project-frame';
 import {
   prepareBoundEvaluator,
   type PreparedBoundEvaluation,
 } from '../../calculation/runtime/context';
 import { validateContextDefinitions } from '../../calculation/runtime/context-validation';
 import { collectEffectInstances } from '../../calculation/runtime/effects';
-import { createCombatStateReader } from '../../timeline/combat-state';
-import type { AnalysisCritMode } from '../damage';
+import {
+  applyForcedCritMode,
+  buildHitEvaluator,
+  type AnalysisCritMode,
+} from '../shared/hit-evaluator';
 import {
   PANEL_STAT_KEYS,
   STAT_COUNT,
   STAT_INDEX_MAP,
   STAT_INPUT_KEYS,
   STAT_UNITS,
-  applyForcedCritMode,
-  buildCombatFrame,
-  buildScoreEvaluator,
   buildStaticPanelEvaluator,
   computeNonArtifactStats,
   detectNonMonotonicWarning,
-  expandProject,
   syncReplacedActorSetBuffs,
 } from './compile-index';
 import type {
@@ -103,7 +103,7 @@ function assignTheoreticalSetSlots(
 }
 
 function resolveTargetRecordIds(recordId?: string, recordIds?: readonly string[]): string[] {
-  const raw = recordIds?.length ? recordIds : recordId ? [recordId] : [];
+  const raw = recordIds !== undefined ? recordIds : (recordId ? [recordId] : []);
   return [...new Set(raw)];
 }
 
@@ -158,9 +158,7 @@ interface ActorReplacementSpec {
 
 interface PreparedSharedCombo {
   runtime: ProjectRuntime;
-  expanded: Project;
   targetRecords: RecordEntry[];
-  readState: ReturnType<typeof createCombatStateReader>;
   validation: ReturnType<typeof validateContextDefinitions>;
   slotsByActorId: Map<string, Extract<Value, { kind: 'quantity' }>[]>;
   nextBuildByActorId: Map<string, Build>;
@@ -206,17 +204,16 @@ function prepareSharedComboRuntime(
     ? { ...draftProject, buffs: syncedBuffs }
     : draftProject;
 
-  const expanded = expandProject(comboProject);
-  const rawRecords = resolveTargetRecords(expanded, targetRecordIds);
+  const rawRecords = resolveTargetRecords(comboProject, targetRecordIds);
   if (!rawRecords) return null;
   const targetRecords = rawRecords.map(record => applyForcedCritMode(record, forceCritMode));
 
-  const prepared = prepareProjectRuntime(expanded);
+  const prepared = prepareProjectRuntime(comboProject);
   if (!prepared.ok) return null;
   const { runtime } = prepared;
-  if (expanded.actionStates?.length) {
-    evaluateProjectStates(runtime, expanded.actionStates);
-    updateHitOccurrences(runtime, expanded.timeline);
+  if (comboProject.actionStates?.length) {
+    evaluateProjectStates(runtime, comboProject.actionStates);
+    updateHitOccurrences(runtime, comboProject.timeline);
   }
 
   const data = compiledData(runtime.team.program);
@@ -262,20 +259,16 @@ function prepareSharedComboRuntime(
     nextBuildByActorId.set(actorId, nextBuild);
   }
 
-  const readState = createCombatStateReader(expanded);
   const damageEvaluators: (() => number | null)[] = [];
   for (const record of targetRecords) {
-    const hitConditions = readState(record.actor, record).conditions;
-    const evaluateDamage = buildScoreEvaluator(runtime, data, record, hitConditions, validation);
+    const evaluateDamage = buildHitEvaluator(runtime, data, record, validation);
     if (!evaluateDamage) return null;
     damageEvaluators.push(evaluateDamage);
   }
 
   return {
     runtime,
-    expanded,
     targetRecords,
-    readState,
     validation,
     slotsByActorId,
     nextBuildByActorId,
@@ -309,12 +302,11 @@ function prepareActorPanelBinding(
     panelActorId = 'owner';
   } else {
     const anchorRecord = shared.targetRecords.find(record => record.actor === actorId) ?? shared.targetRecords[0];
-    const panelConditions = shared.readState(actorId, anchorRecord).conditions;
-    const panelFrame = buildCombatFrame(
+    const { frame: panelFrame } = buildProjectFrame(
       shared.runtime,
       actorId,
       anchorRecord,
-      panelConditions,
+      {},
       actorId === anchorRecord.actor ? anchorRecord.damage : undefined,
       'before',
     );
@@ -323,7 +315,11 @@ function prepareActorPanelBinding(
       shared.runtime.context,
       null,
       panelFrame,
-      { limits: { trace: calculationBudgets.trace - 2 }, checkAttributes: panelAttrRefs },
+      {
+        limits: { trace: calculationBudgets.trace - 2 },
+        checkAttributes: panelAttrRefs,
+        excludeOffPanel: !panelFrame.hit,
+      },
       shared.validation,
     );
     panelActorId = actorId;
@@ -383,8 +379,7 @@ export function createFastArtifactEvaluator(options: FastArtifactEvaluatorOption
   const baseProject = parsed.data;
 
   const targetRecordIds = resolveTargetRecordIds(options.recordId, options.recordIds);
-  const baseExpanded = expandProject(baseProject);
-  const baseRecords = resolveTargetRecords(baseExpanded, targetRecordIds);
+  const baseRecords = resolveTargetRecords(baseProject, targetRecordIds);
   if (!baseRecords) return null;
 
   const actorEntry = baseProject.candidate.actors.find(actor => actor.id === options.actorId);
@@ -413,7 +408,7 @@ export function createFastArtifactEvaluator(options: FastArtifactEvaluatorOption
 
   const availableSets = collectAvailableSets(baseProject, options.candidateSets);
   const availableSetIds = new Set(availableSets.keys());
-  const hasNonMonotonicWarning = detectNonMonotonicWarning(baseExpanded, options.candidateSets, baseRecords);
+  const hasNonMonotonicWarning = detectNonMonotonicWarning(baseProject, options.candidateSets, baseRecords);
   const panelConstraintMode: PanelConstraintMode = options.panelConstraintMode ?? 'hit';
   const comboCache = new Map<string, SetComboEvaluator | null>();
 
@@ -506,8 +501,7 @@ export function createFastTeamArtifactEvaluator(options: FastTeamArtifactEvaluat
   if (!actorIds.length) return null;
 
   const targetRecordIds = resolveTargetRecordIds(undefined, options.recordIds);
-  const baseExpanded = expandProject(baseProject);
-  const baseRecords = resolveTargetRecords(baseExpanded, targetRecordIds);
+  const baseRecords = resolveTargetRecords(baseProject, targetRecordIds);
   if (!baseRecords) return null;
 
   const nonArtifactStatsByActor: Record<string, Float64Array> = {};
@@ -523,7 +517,7 @@ export function createFastTeamArtifactEvaluator(options: FastTeamArtifactEvaluat
 
   const availableSets = collectAvailableSets(baseProject, options.candidateSets);
   const availableSetIds = new Set(availableSets.keys());
-  const hasNonMonotonicWarning = detectNonMonotonicWarning(baseExpanded, options.candidateSets, baseRecords);
+  const hasNonMonotonicWarning = detectNonMonotonicWarning(baseProject, options.candidateSets, baseRecords);
   const panelConstraintMode: PanelConstraintMode = options.panelConstraintMode ?? 'static';
   const comboCache = new Map<string, TeamComboEvaluator | null>();
 
@@ -625,6 +619,9 @@ export function createFastTeamArtifactEvaluator(options: FastTeamArtifactEvaluat
         return evaluateTeamStats(reusableBuffers, constraintsByActor);
       },
       readActorPanel(actorIndex: number, statTotals: Float64Array): PanelStats {
+        if (!Number.isInteger(actorIndex) || actorIndex < 0 || actorIndex >= actorIds.length) {
+          throw new RangeError(`actorIndex ${actorIndex} out of bounds [0, ${actorIds.length})`);
+        }
         injectActorStats(actorIndex, statTotals);
         return panelsPerActor[actorIndex].readPanel();
       },

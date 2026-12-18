@@ -24,7 +24,7 @@ import { computeSuperVector } from './upper-bound';
 
 export type PatternBuildResult =
   | { ok: true; patterns: SearchPattern[] }
-  | { ok: false; status: 'infeasible' | 'unsupported'; message: string };
+  | { ok: false; status: 'infeasible' | 'unsupported' | 'aborted'; message: string };
 
 export function countSets(pieces: readonly FastArtifactPiece[]): Record<string, number> {
   const counts: Record<string, number> = {};
@@ -571,6 +571,34 @@ function hasNoDisallowedSet2(
   return true;
 }
 
+export function canSatisfySetConstraint(
+  bySlot: PreparedPiece[][],
+  setConstraint: OptimizerSetConstraint,
+): boolean {
+  for (let s = 0; s < 5; s++) {
+    if (bySlot[s].length === 0) return false;
+  }
+  if (setConstraint.mode === 'any') return true;
+  if (setConstraint.mode === 'set4') {
+    return canFormSet4(bySlot, setConstraint.setId);
+  }
+  if (setConstraint.mode === 'set2') {
+    let slotsWithSet = 0;
+    for (let s = 0; s < 5; s++) {
+      if (bySlot[s].some(item => item.piece.setId === setConstraint.setId)) {
+        slotsWithSet++;
+      }
+    }
+    return slotsWithSet >= 2;
+  }
+  for (const [rawA, rawB] of setConstraint.pairs) {
+    if (rawA === rawB ? canFormSet4(bySlot, rawA) : canFormSet22(bySlot, rawA, rawB)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 export function buildCandidatePatterns(
   handle: FastEvaluatorHandle,
   bySlot: PreparedPiece[][],
@@ -578,7 +606,11 @@ export function buildCandidatePatterns(
   statConstraints: OptimizerStatConstraints | undefined,
   searchMode: OptimizerSearchMode,
   prefilterLimit: number,
+  shouldAbort?: () => boolean,
 ): PatternBuildResult {
+  const abortedResult: PatternBuildResult = { ok: false, status: 'aborted', message: '优化已取消。' };
+  if (shouldAbort?.()) return abortedResult;
+
   const statCount = handle.statKeys.length;
   const candidatePatterns: SearchPattern[] = [];
   let supportedCombos = 0;
@@ -589,6 +621,7 @@ export function buildCandidatePatterns(
     if (!combo) {
       return { ok: false, status: 'unsupported', message: `套装 ${setId} 缺少定义或不支持四件套。` };
     }
+    if (shouldAbort?.()) return abortedResult;
     supportedCombos++;
     candidatePatterns.push(
       ...generateSet4Patterns(combo, bySlot, setId, statCount, searchMode, prefilterLimit),
@@ -603,6 +636,7 @@ export function buildCandidatePatterns(
           hasNoDisallowedSet2(f0, f1, f2, f3, f4, twoCapableSet, setId)
       : undefined;
 
+    if (shouldAbort?.()) return abortedResult;
     const baseCombo = computePhysicalCombo(handle, { [setId]: 2 }, `set2:${setId}`, statConstraints, strictMatches);
     if (!baseCombo) {
       return { ok: false, status: 'unsupported', message: `套装 ${setId} 缺少定义或不支持二件套。` };
@@ -612,6 +646,7 @@ export function buildCandidatePatterns(
     // Partition all >=2pc setId loadouts into mutually exclusive physical set-bonus combos:
     // (1) >=4pc setId, (2) 2pc setId + 2pc other, (3) strictly 2..3pc setId + off pieces without another 2pc.
     if (canFormSet4(bySlot, setId)) {
+      if (shouldAbort?.()) return abortedResult;
       const combo4 = computePhysicalCombo(handle, { [setId]: 4 }, `set4:${setId}`, statConstraints);
       if (combo4) {
         candidatePatterns.push(
@@ -620,6 +655,7 @@ export function buildCandidatePatterns(
       }
     }
     for (const otherId of otherActiveSets) {
+      if (shouldAbort?.()) return abortedResult;
       if (!canFormSet22(bySlot, setId, otherId)) continue;
       const [a, b] = setId <= otherId ? [setId, otherId] : [otherId, setId];
       const combo22 = computePhysicalCombo(handle, { [a]: 2, [b]: 2 }, `set22:${a}\0${b}`, statConstraints);
@@ -628,6 +664,7 @@ export function buildCandidatePatterns(
         ...generateSet22Patterns(combo22, bySlot, setId, otherId, statCount, searchMode, prefilterLimit),
       );
     }
+    if (shouldAbort?.()) return abortedResult;
     if (canFormSet2(bySlot, setId)) {
       candidatePatterns.push(
         ...generateSet2Patterns(baseCombo, bySlot, setId, statCount, searchMode, prefilterLimit),
@@ -639,6 +676,7 @@ export function buildCandidatePatterns(
       ? (f0: FastArtifactPiece, f1: FastArtifactPiece, f2: FastArtifactPiece, f3: FastArtifactPiece, f4: FastArtifactPiece) =>
           hasNoDisallowedSet2(f0, f1, f2, f3, f4, twoCapableSet)
       : undefined;
+    if (shouldAbort?.()) return abortedResult;
     const baseCombo = computePhysicalCombo(handle, {}, 'any', statConstraints, strictRainbow);
     if (!baseCombo) {
       return { ok: false, status: 'unsupported', message: '当前目标不支持散件圣遗物组合评估。' };
@@ -648,6 +686,7 @@ export function buildCandidatePatterns(
     // Partition all 5-piece loadouts into exact active-set equivalence classes:
     // (1) >=4pc A, (2) 2pc A + 2pc B, (3) strictly 2..3pc A, (4) strictly 0 active sets.
     for (const setId of fourCapableSetIds) {
+      if (shouldAbort?.()) return abortedResult;
       if (!canFormSet4(bySlot, setId)) continue;
       const combo4 = computePhysicalCombo(handle, { [setId]: 4 }, `set4:${setId}`, statConstraints);
       if (!combo4) continue;
@@ -656,8 +695,10 @@ export function buildCandidatePatterns(
       );
     }
     for (let i = 0; i < twoCapableSetIds.length; i++) {
+      if (shouldAbort?.()) return abortedResult;
       const a = twoCapableSetIds[i];
       for (let j = i + 1; j < twoCapableSetIds.length; j++) {
+        if (shouldAbort?.()) return abortedResult;
         const b = twoCapableSetIds[j];
         if (!canFormSet22(bySlot, a, b)) continue;
         const combo22 = computePhysicalCombo(handle, { [a]: 2, [b]: 2 }, `set22:${a}\0${b}`, statConstraints);
@@ -668,6 +709,7 @@ export function buildCandidatePatterns(
       }
     }
     for (const setId of twoCapableSetIds) {
+      if (shouldAbort?.()) return abortedResult;
       if (!canFormSet2(bySlot, setId)) continue;
       const hasOther = twoCapableSetIds.length > 1;
       const strict2 = hasOther
@@ -680,6 +722,7 @@ export function buildCandidatePatterns(
         ...generateSet2Patterns(combo2, bySlot, setId, statCount, searchMode, prefilterLimit),
       );
     }
+    if (shouldAbort?.()) return abortedResult;
     candidatePatterns.push(
       ...generateAnyPatterns(baseCombo, bySlot, statCount, searchMode, prefilterLimit),
     );
@@ -691,6 +734,7 @@ export function buildCandidatePatterns(
 
     const seenPairs = new Set<string>();
     for (let i = 0; i < rawPairs.length; i++) {
+      if (shouldAbort?.()) return abortedResult;
       const [rawA, rawB] = rawPairs[i];
       const [a, b] = rawA <= rawB ? [rawA, rawB] : [rawB, rawA];
       const pairKey = `${a}\0${b}`;

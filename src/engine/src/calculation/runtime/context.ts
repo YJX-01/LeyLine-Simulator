@@ -548,7 +548,11 @@ export function prepareBoundEvaluator(
   context: CombatContext,
   invocationInput: BoundFormula | null,
   frameInput: CombatFrame,
-  options: Pick<FormulaEvaluationOptions, 'limits'> & { attributeReader?: BoundAttributeReader; checkAttributes?: readonly DefinitionRef[] } = {},
+  options: Pick<FormulaEvaluationOptions, 'limits'> & {
+    attributeReader?: BoundAttributeReader;
+    checkAttributes?: readonly DefinitionRef[];
+    excludeOffPanel?: boolean;
+  } = {},
   validation?: ReturnType<typeof validateContextDefinitions>,
 ): PreparedBoundEvaluation | null {
   const data = compiledData(program);
@@ -574,7 +578,12 @@ export function prepareBoundEvaluator(
   if (!valid || session.diagnostics.length) return null;
   const evaluator = new BoundEvaluator(program, data, context, invocation, session, frame, options.attributeReader);
   if (validateRuntimeFrame(evaluator.context, evaluator.actors, evaluator.targets, evaluator.events, evaluator.instances, frame)) return null;
-  const initialReadFrame: RuntimeReadFrame = { ...frame, excluded: emptyExcluded, instance: null };
+  const initialReadFrame: RuntimeReadFrame = {
+    ...frame,
+    excluded: emptyExcluded,
+    instance: null,
+    ...(options.excludeOffPanel ? { excludeOffPanel: true } : {}),
+  };
   if (parsedInvocation && hasMultipleOnField(evaluator, context, initialReadFrame)) return null;
   const compiledFormula = parsedInvocation ? data.formulas.get(fastDefinitionKey(invocation.formula))! : undefined;
   const predicateOrigin = compiledFormula && invocation.predicate ? originOf(compiledFormula.definition, '/invocation/predicate') : undefined;

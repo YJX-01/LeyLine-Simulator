@@ -101,6 +101,8 @@ export function hasPieceCollision(pieces: readonly FastArtifactPiece[], usedIds:
   return false;
 }
 
+export type CandidateProtectionLevel = 0 | 1 | 2;
+
 export interface PooledActorCandidate {
   key: string;
   pieces: readonly FastArtifactPiece[];
@@ -110,7 +112,7 @@ export interface PooledActorCandidate {
   comboKey: string;
   vec: Float64Array;
   phase1Score: number;
-  protected: boolean;
+  protectionLevel: CandidateProtectionLevel;
 }
 
 export function selectBoundedPoolItems(
@@ -124,19 +126,31 @@ export function selectBoundedPoolItems(
     return items.slice().sort(byScoreDesc);
   }
 
-  const protectedItems: PooledActorCandidate[] = [];
+  const fallbackItems: PooledActorCandidate[] = [];
+  const yieldItems: PooledActorCandidate[] = [];
   const regularItems: PooledActorCandidate[] = [];
   for (let i = 0; i < items.length; i++) {
-    if (items[i].protected) protectedItems.push(items[i]);
+    const level = items[i].protectionLevel;
+    if (level === 2) fallbackItems.push(items[i]);
+    else if (level === 1) yieldItems.push(items[i]);
     else regularItems.push(items[i]);
   }
-  protectedItems.sort(byScoreDesc);
+  fallbackItems.sort(byScoreDesc);
+  yieldItems.sort(byScoreDesc);
   regularItems.sort(byScoreDesc);
 
-  const regularQuota = Math.max(0, maxPoolPerCombo - protectedItems.length);
+  const maxProtectedShare = Math.max(1, Math.floor(maxPoolPerCombo * 0.75));
+  const reservedRegular = Math.min(regularItems.length, Math.max(0, maxPoolPerCombo - maxProtectedShare));
+  const protectedQuota = Math.max(0, maxPoolPerCombo - reservedRegular);
+  const keptFallback = fallbackItems.slice(0, maxPoolPerCombo);
+  const yieldQuota = Math.max(0, protectedQuota - keptFallback.length);
+  const keptProtected = yieldQuota > 0
+    ? [...keptFallback, ...yieldItems.slice(0, yieldQuota)]
+    : keptFallback;
+  const regularQuota = Math.max(0, maxPoolPerCombo - keptProtected.length);
   const kept = regularQuota > 0
-    ? [...protectedItems, ...regularItems.slice(0, regularQuota)]
-    : protectedItems;
+    ? [...keptProtected, ...regularItems.slice(0, regularQuota)]
+    : keptProtected;
   return kept.sort(byScoreDesc);
 }
 
