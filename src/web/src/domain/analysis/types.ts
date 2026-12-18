@@ -84,6 +84,13 @@ export interface OptimizerInventoryFilter {
   mainStats?: MainStatFilterMap;
 }
 
+/** Per-actor configuration in team joint artifact optimization. */
+export interface TeamActorOptimizationOption {
+  actorId: string;
+  setConstraint?: OptimizerSetConstraint;
+  statConstraints?: OptimizerStatConstraints;
+}
+
 /** Options controlling expected-damage artifact loadout optimization. */
 export interface ArtifactOptimizationOptions {
   setConstraint: OptimizerSetConstraint;
@@ -92,6 +99,22 @@ export interface ArtifactOptimizationOptions {
   prefilterLimitPerBucket?: number;
   topK?: number;
   filter?: OptimizerInventoryFilter;
+  /** Single-actor (default) or multi-actor disjoint team joint optimization. */
+  mode?: 'single' | 'team';
+  /** Participating team actors when `mode === 'team'`. */
+  teamActors?: readonly TeamActorOptimizationOption[];
+  /** Team set preset (default `'fixed-existing-sets'`). */
+  teamSetPreset?: 'fixed-existing-sets' | 'custom';
+}
+
+/** Per-actor loadout slice inside a single-actor or team optimization candidate. */
+export interface OptimizationCandidateActorView {
+  actorId: string;
+  actorName: string;
+  pieces: readonly AccountArtifact[];
+  fastPieces: readonly FastArtifactPiece[];
+  setCounts: Record<string, number>;
+  panel: OptimizerCandidate['panel'];
 }
 
 /** Re-evaluated canonical optimization candidate ready for presentation and actions. */
@@ -107,6 +130,8 @@ export interface OptimizationCandidateView {
   deltaPercent: number | null;
   panel: OptimizerCandidate['panel'];
   multiplierDiff: MultiplierDiffResult | null;
+  /** Present when optimizing one or more actors against a timeline target (or team joint mode). */
+  actors?: readonly OptimizationCandidateActorView[];
 }
 
 /** Complete optimization result returned by the domain pipeline and worker. */
@@ -117,6 +142,9 @@ export interface ArtifactOptimizationResult {
   stats: ArtifactOptimizeResult['stats'];
   candidatePieceCount: number;
   hasNonMonotonicWarning: boolean;
+  mode?: 'single' | 'team';
+  recordCount?: number;
+  resolvedConstraints?: Readonly<Record<string, OptimizerSetConstraint>>;
   message?: string;
 }
 
@@ -274,7 +302,8 @@ export interface VisualizeWorkerRequest {
 export interface OptimizeWorkerRequest {
   taskId: number;
   kind: 'optimize';
-  document: DamageCalculatorDocument;
+  document?: DamageCalculatorDocument;
+  target?: VisualizationTargetInput;
   inventory: readonly AccountArtifact[];
   candidateSets: readonly ArtifactSetDefinition[];
   actorId?: string;

@@ -1,15 +1,21 @@
 import { toRaw } from 'vue';
+import { syncReplacedActorSetBuffs } from '@leyline/engine';
 import {
   createTalentRankReader,
   findBuildHit,
   type Build,
   type DamageCalculatorDocument,
+  type Project,
 } from '@leyline/schema';
 import type { AccountArtifact, AccountCharacter } from '../../domain/account/account';
 import { calculationArtifact, resolveBuildEquipment } from '../../domain/account/build-snapshot';
+import { collectEquippedOutsideTeamIds } from '../../domain/analysis/optimization';
 import type { OptimizationCandidateView } from '../../domain/analysis/types';
-import { calculatorHitChoices } from '../../domain/calculator';
+import { calculatorHitChoices, calculatorHitElement, calculatorOnFieldActor, resolveDamagePresentation } from '../../domain/calculator';
 import { damageFamilyLabel } from '../../domain/shared/workbench-labels';
+import { resolveDamageRecordIdsInRange, resolveSelectedDamageRecordIds } from '../../domain/timeline';
+import type { TimelineTimeRange } from '../../stores/axis-editor';
+import type { TimelineAnalysisScope } from '../../stores/calculator-session';
 
 type DocumentTimelineRecord = DamageCalculatorDocument['project']['timeline'][number];
 type DocumentActor = DamageCalculatorDocument['project']['candidate']['actors'][number];
@@ -150,4 +156,120 @@ export function nextUniqueLoadoutName(baseName: string, existingNames: ReadonlyS
     finalName = `${baseName} (${suffix++})`;
   }
   return finalName;
+}
+
+export { collectEquippedOutsideTeamIds };
+
+/** Build resolved `Build` snapshots for every actor included in a timeline optimization candidate. */
+export async function buildTimelineCandidateBuilds(
+  project: Project,
+  candidate: OptimizationCandidateView,
+  accountArtifacts: readonly AccountArtifact[],
+  accountId: string,
+): Promise<Map<string, Build>> {
+  const actorChoices = candidate.actors?.length
+    ? candidate.actors.map(entry => ({ actorId: entry.actorId, pieces: entry.pieces }))
+    : [];
+  const nextBuilds = new Map<string, Build>();
+  for (const choice of actorChoices) {
+    const baseBuild = project.candidate.actors.find(entry => entry.id === choice.actorId)?.build;
+    if (!baseBuild) continue;
+    nextBuilds.set(
+      choice.actorId,
+      await buildCandidateBuild(baseBuild, choice.pieces, accountArtifacts, accountId),
+    );
+  }
+  return nextBuilds;
+}
+
+/** Apply optimized builds onto a mutable timeline project draft and sync changed artifact-set buffs. */
+export function applyTimelineCandidateBuildsToDraft(
+  draft: Project,
+  nextBuildsByActorId: ReadonlyMap<string, Build>,
+): void {
+  const replacedActors: { actorId: string; origBuild: Build; nextBuild: Build }[] = [];
+  for (const actor of draft.candidate.actors) {
+    const nextBuild = nextBuildsByActorId.get(actor.id);
+    if (!nextBuild || !actor.build) continue;
+    replacedActors.push({ actorId: actor.id, origBuild: actor.build, nextBuild });
+    actor.build = nextBuild;
+    delete actor.accountSnapshot;
+  }
+
+  if (draft.buffs !== undefined && replacedActors.length > 0) {
+    const syncedBuffs = syncReplacedActorSetBuffs(draft, draft, replacedActors);
+    if (syncedBuffs !== undefined) {
+      draft.buffs = syncedBuffs;
+    }
+  }
+}
+
+/** Build a cloned preview Project for comparing a timeline optimization candidate before applying. */
+export function createTimelinePreviewProject(
+  project: Project,
+  nextBuildsByActorId: ReadonlyMap<string, Build>,
+): Project {
+  const cloned = JSON.parse(JSON.stringify(toRaw(project))) as Project;
+  applyTimelineCandidateBuildsToDraft(cloned, nextBuildsByActorId);
+  return cloned;
+}
+
+/** Build timeline damage record ID lists for each scope option (`selection`, `time-range`, `objective`, `all`). */
+export function resolveTimelineScopeRecordIds(
+  project: Project | undefined,
+  selectedIds: readonly string[],
+  pinnedIds: readonly string[],
+  timeRange: TimelineTimeRange | null,
+): Record<TimelineAnalysisScope, string[]> {
+  if (!project) return { selection: [], 'time-range': [], objective: [], all: [] };
+  const allIds = resolveSelectedDamageRecordIds(
+    project,
+    project.timeline.filter(entry => entry.kind === 'damage').map(entry => entry.id),
+  );
+  const liveSelectedIds = resolveSelectedDamageRecordIds(project, selectedIds);
+  const selectionIds = liveSelectedIds.length
+    ? liveSelectedIds
+    : resolveSelectedDamageRecordIds(project, pinnedIds);
+  const rangeIds = resolveDamageRecordIdsInRange(project, timeRange);
+  const objectiveIds = project.objective.damageIds
+    ? resolveSelectedDamageRecordIds(project, project.objective.damageIds)
+    : allIds;
+  return {
+    selection: selectionIds,
+    'time-range': rangeIds,
+    objective: objectiveIds,
+    all: allIds,
+  };
+}
+
+/** Compute the maximum timestamp across timeline records and buff intervals for range controls. */
+export function computeTimelineDurationBoundsMs(project: Project | undefined): number {
+  if (!project) return 0;
+  let maxMs = 0;
+  for (const rec of project.timeline) maxMs = Math.max(maxMs, rec.timeMs);
+  for (const buff of project.buffs ?? []) maxMs = Math.max(maxMs, buff.endMs);
+  return maxMs;
+}
+
+/** Resolve visual tone/element presentation for a calculator damage entry. */
+export function resolveCalculatorVisual(
+  doc: DamageCalculatorDocument | undefined,
+  record: DocumentTimelineRecord | undefined,
+  owner: DocumentActor | undefined,
+  request: NonNullable<DocumentTimelineRecord['damage']>,
+  selected: ReturnType<typeof findBuildHit>,
+  standalone: DocumentTimelineRecord['reactionEvent'],
+  real: Parameters<typeof resolveDamagePresentation>[0]['real'],
+) {
+  let resolvedElement = standalone?.element ?? selected?.hit.element;
+  if (!standalone && selected && doc && owner) {
+    const timeMs = record?.timeMs ?? 0;
+    if (selected.hit.coordinated) {
+      const dealer = calculatorOnFieldActor(doc.project, request, timeMs, record?.id);
+      resolvedElement = dealer?.build?.character.identity.element ?? dealer?.element ?? resolvedElement;
+    } else {
+      resolvedElement = calculatorHitElement(doc.project, request, selected, owner.id, timeMs, record?.id) ?? resolvedElement;
+    }
+  }
+  return resolveDamagePresentation({ element: resolvedElement, reaction: request.reaction, real, standalone });
 }

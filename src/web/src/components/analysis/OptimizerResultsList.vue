@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { Build } from '@leyline/schema';
-import type { ArtifactOptimizationResult, OptimizationCandidateView } from '../../domain/analysis/types';
+import type {
+  AnalysisSourceKind,
+  ArtifactOptimizationResult,
+  OptimizationCandidateView,
+} from '../../domain/analysis/types';
 import OptimizerCandidateCard from './OptimizerCandidateCard.vue';
 import { formatCount } from './optimizer-helpers';
 
@@ -10,6 +14,7 @@ const props = defineProps<{
   setNameMap: ReadonlyMap<string, string>;
   artifactMain?: Build['artifactMain'];
   favoriteLevels?: Readonly<Record<string, number>>;
+  source?: AnalysisSourceKind;
 }>();
 
 const emit = defineEmits<{
@@ -59,6 +64,7 @@ const emptyStateTitle = computed(() => {
         :set-name-map="setNameMap"
         :artifact-main="artifactMain"
         :favorite-levels="favoriteLevels"
+        :source="source"
         @compare="emit('compare', $event, result)"
         @apply="emit('apply', $event, result)"
         @save-combination="emit('save-combination', $event, result)"

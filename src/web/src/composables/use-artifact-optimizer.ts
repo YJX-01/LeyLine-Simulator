@@ -5,12 +5,15 @@ import type {
   AccountArtifact,
   ArtifactSetDefinition,
   DamageCalculatorDocument,
+  Project,
 } from '@leyline/schema';
 import type {
   AnalysisWorkerRequest,
   AnalysisWorkerResponse,
   ArtifactOptimizationOptions,
   ArtifactOptimizationResult,
+  TeamActorOptimizationOption,
+  VisualizationTargetInput,
 } from '../domain/analysis/types';
 
 export interface UseArtifactOptimizerOptions {
@@ -19,7 +22,8 @@ export interface UseArtifactOptimizerOptions {
 }
 
 export interface OptimizeArtifactsInput {
-  document: DamageCalculatorDocument;
+  document?: DamageCalculatorDocument;
+  target?: VisualizationTargetInput;
   inventory: readonly AccountArtifact[];
   options: ArtifactOptimizationOptions;
   actorId?: string;
@@ -58,11 +62,8 @@ function sanitizeStatConstraints(
   return hasAny ? next : undefined;
 }
 
-function collectRequiredSetIds(
-  setConstraint: OptimizerSetConstraint,
-  inventory: readonly AccountArtifact[],
-): string[] {
-  const ids = new Set<string>();
+function addSetIdsFromConstraint(setConstraint: OptimizerSetConstraint | undefined, ids: Set<string>): void {
+  if (!setConstraint) return;
   if (setConstraint.mode === 'set4' || setConstraint.mode === 'set2') {
     if (setConstraint.setId && setConstraint.setId !== 'none') {
       ids.add(setConstraint.setId);
@@ -72,6 +73,18 @@ function collectRequiredSetIds(
       if (a && a !== 'none') ids.add(a);
       if (b && b !== 'none') ids.add(b);
     }
+  }
+}
+
+function collectRequiredSetIds(
+  setConstraint: OptimizerSetConstraint,
+  teamActors: readonly TeamActorOptimizationOption[] | undefined,
+  inventory: readonly AccountArtifact[],
+): string[] {
+  const ids = new Set<string>();
+  addSetIdsFromConstraint(setConstraint, ids);
+  for (const actor of teamActors ?? []) {
+    addSetIdsFromConstraint(actor.setConstraint, ids);
   }
   for (const item of inventory) {
     const rawItem = toRaw(item);
@@ -140,22 +153,23 @@ export function useArtifactOptimizer(options?: UseArtifactOptimizerOptions) {
   }
 
   async function resolveCandidateSets(
-    document: DamageCalculatorDocument,
-    actorId: string,
+    project: Project,
     inventory: readonly AccountArtifact[],
     setConstraint: OptimizerSetConstraint,
+    teamActors: readonly TeamActorOptimizationOption[] | undefined,
     explicitSets?: readonly ArtifactSetDefinition[],
   ): Promise<ArtifactSetDefinition[]> {
     const setMap = new Map<string, ArtifactSetDefinition>();
-    const actor = document.project.candidate.actors.find(entry => entry.id === actorId);
-    for (const set of actor?.build?.sets ?? []) {
-      setMap.set(set.id, set);
+    for (const actor of project.candidate.actors) {
+      for (const set of actor.build?.sets ?? []) {
+        setMap.set(set.id, set);
+      }
     }
     for (const set of explicitSets ?? []) {
       setMap.set(set.id, set);
     }
 
-    const neededIds = collectRequiredSetIds(setConstraint, inventory).filter(id => !setMap.has(id));
+    const neededIds = collectRequiredSetIds(setConstraint, teamActors, inventory).filter(id => !setMap.has(id));
     if (neededIds.length > 0) {
       const settled = await Promise.allSettled(neededIds.map(id => loadArtifactSet(id)));
       for (let i = 0; i < settled.length; i++) {
@@ -174,7 +188,8 @@ export function useArtifactOptimizer(options?: UseArtifactOptimizerOptions) {
     if (inFlight) terminateWorker();
     resolvePending(null);
 
-    let serializedDocument: DamageCalculatorDocument;
+    let serializedDocument: DamageCalculatorDocument | undefined;
+    let serializedTarget: VisualizationTargetInput | undefined;
     let serializedInventory: AccountArtifact[];
     let serializedOptions: ArtifactOptimizationOptions;
     let serializedActorId: string | undefined;
@@ -183,10 +198,23 @@ export function useArtifactOptimizer(options?: UseArtifactOptimizerOptions) {
     let serializedExplicitSets: ArtifactSetDefinition[] | undefined;
 
     try {
-      serializedDocument = clonePlain(input.document);
+      serializedDocument = input.document ? clonePlain(input.document) : undefined;
+      serializedTarget = input.target ? clonePlain(input.target) : undefined;
+      if (!serializedDocument && !serializedTarget) {
+        throw new Error('缺少待优化的目标伤害数据。');
+      }
       serializedInventory = clonePlain([...toRaw(input.inventory)]);
       const rawOptions = toRaw(input.options);
       const statConstraints = sanitizeStatConstraints(rawOptions.statConstraints);
+      const teamActors = rawOptions.teamActors?.map(actor => {
+        const rawActor = toRaw(actor);
+        const actorConstraints = sanitizeStatConstraints(rawActor.statConstraints);
+        return {
+          actorId: rawActor.actorId,
+          ...(rawActor.setConstraint ? { setConstraint: clonePlain(rawActor.setConstraint) } : {}),
+          ...(actorConstraints ? { statConstraints: actorConstraints } : {}),
+        };
+      });
       serializedOptions = {
         setConstraint: clonePlain(rawOptions.setConstraint),
         ...(statConstraints ? { statConstraints } : {}),
@@ -196,6 +224,9 @@ export function useArtifactOptimizer(options?: UseArtifactOptimizerOptions) {
           : {}),
         ...(rawOptions.topK !== undefined ? { topK: rawOptions.topK } : {}),
         ...(rawOptions.filter ? { filter: clonePlain(rawOptions.filter) } : {}),
+        ...(rawOptions.mode ? { mode: rawOptions.mode } : {}),
+        ...(teamActors?.length ? { teamActors } : {}),
+        ...(rawOptions.teamSetPreset ? { teamSetPreset: rawOptions.teamSetPreset } : {}),
       };
       serializedActorId = input.actorId;
       serializedEquippedIds = input.equippedByOthersIds
@@ -230,12 +261,12 @@ export function useArtifactOptimizer(options?: UseArtifactOptimizerOptions) {
 
     let serializedSets: ArtifactSetDefinition[];
     try {
-      const targetActorId = serializedActorId ?? serializedDocument.actorId;
+      const sourceProject = serializedTarget?.project ?? serializedDocument!.project;
       const loadedSets = await resolveCandidateSets(
-        serializedDocument,
-        targetActorId,
+        sourceProject,
         serializedInventory,
         serializedOptions.setConstraint,
+        serializedOptions.teamActors,
         serializedExplicitSets,
       );
       serializedSets = clonePlain(loadedSets);
@@ -309,7 +340,8 @@ export function useArtifactOptimizer(options?: UseArtifactOptimizerOptions) {
       const request: AnalysisWorkerRequest = {
         taskId,
         kind: 'optimize',
-        document: serializedDocument,
+        ...(serializedDocument ? { document: serializedDocument } : {}),
+        ...(serializedTarget ? { target: serializedTarget } : {}),
         inventory: serializedInventory,
         candidateSets: serializedSets,
         ...(serializedActorId ? { actorId: serializedActorId } : {}),

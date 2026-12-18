@@ -111,6 +111,7 @@ export {
   computeCritBalance,
   createFastArtifactEvaluator,
   createFastTeamArtifactEvaluator,
+  syncReplacedActorSetBuffs,
   inferFixedSetConstraint,
   optimizeArtifacts,
   optimizeTeamArtifacts,

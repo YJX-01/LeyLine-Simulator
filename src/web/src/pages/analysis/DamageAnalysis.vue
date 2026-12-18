@@ -60,6 +60,10 @@ const {
   analysisError,
   analysisResult,
   previewCandidate,
+  activePreviewCandidate,
+  activeTimelineOptimizeTarget,
+  timelineTargetSignature,
+  timelineArtifactMain,
   actionFeedback,
   savedPickerOpen,
   loadedSaved,
@@ -208,40 +212,62 @@ useErrorToast(
         action="前往时间轴"
         @action="emit('navigate-timeline')"
       />
-      <div v-else-if="viewMode === 'visualization'" class="analysis-visualizations">
-        <StatGainPanel
-          v-model:tier="rollTier"
-          v-model:crit-mode="analysisCritMode"
-          :result="analysisResult?.marginal"
-          :actor-breakdowns="analysisResult?.marginalsByActor"
-          :loading="analysisLoading"
-          hide-crit-mode
+      <template v-else>
+        <div v-if="viewMode === 'visualization'" class="analysis-visualizations">
+          <AnalysisPreviewBanner
+            v-if="activePreviewCandidate"
+            :candidate="activePreviewCandidate"
+            apply-label="应用到时间轴"
+            @apply="applyCandidate"
+            @exit="exitPreviewComparison"
+          />
+
+          <StatGainPanel
+            v-model:tier="rollTier"
+            v-model:crit-mode="analysisCritMode"
+            :result="analysisResult?.marginal"
+            :actor-breakdowns="analysisResult?.marginalsByActor"
+            :loading="analysisLoading"
+            hide-crit-mode
+          />
+          <BuffContributionPanel
+            :result="analysisResult?.attributions"
+            :loading="analysisLoading"
+          />
+          <MultiplierDiffPanel
+            v-if="analysisLoading || analysisResult?.critBalance || formulaTree || (timelineSummary && timelineSummary.hitCount > 1)"
+            :crit-balance="analysisResult?.critBalance"
+            :damage-visual="activeDamageVisual"
+            :diff="analysisResult?.multiplierDiff ?? activePreviewCandidate?.multiplierDiff"
+            :formula-tree="formulaTree"
+            :composition="timelineSummary"
+            :inspected-record-id="inspectedHitId"
+            :inspected-formula-tree="inspectedHitFormulaTree"
+            :time-unit="timelineTimeUnit"
+            :fps="timelineFps"
+            :loading="analysisLoading"
+            @select-record="selectInspectedHit"
+          />
+        </div>
+        <ArtifactOptimizerPanel
+          v-show="viewMode === 'optimizer'"
+          :key="`timeline:${account.account.id}:${activeTimelineOptimizeTarget?.project.id ?? 'none'}`"
+          :timeline-target="activeTimelineOptimizeTarget"
+          :target-signature="timelineTargetSignature"
+          :preferred-actor-id="timelineSummary?.byActor[0]?.actorId"
+          :inventory="account.account.artifacts"
+          :account-characters="account.account.characters"
+          :equipped-by-others-ids="equippedByOthersIds"
+          :favorite-ids="favoriteIds"
+          :favorite-levels="favoriteLevelsMap"
+          :artifact-main="timelineArtifactMain"
+          :baseline-expected-damage="baselineExpectedDamage"
+          @compare="compareCandidate"
+          @apply="applyCandidate"
+          @save-combination="saveCandidateCombination"
+          @save-loadout="saveCandidateLoadout"
         />
-        <BuffContributionPanel
-          :result="analysisResult?.attributions"
-          :loading="analysisLoading"
-        />
-        <MultiplierDiffPanel
-          v-if="analysisLoading || analysisResult?.critBalance || formulaTree || (timelineSummary && timelineSummary.hitCount > 1)"
-          :crit-balance="analysisResult?.critBalance"
-          :damage-visual="activeDamageVisual"
-          :diff="analysisResult?.multiplierDiff"
-          :formula-tree="formulaTree"
-          :composition="timelineSummary"
-          :inspected-record-id="inspectedHitId"
-          :inspected-formula-tree="inspectedHitFormulaTree"
-          :time-unit="timelineTimeUnit"
-          :fps="timelineFps"
-          :loading="analysisLoading"
-          @select-record="selectInspectedHit"
-        />
-      </div>
-      <LibraryEmptyState
-        v-else
-        title="时间轴多伤害与队伍联合圣遗物优化即将接入"
-        action="切换静态计算器"
-        @action="setAnalysisSource('calculator')"
-      />
+      </template>
     </template>
 
     <LibraryEmptyState

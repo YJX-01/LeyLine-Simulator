@@ -22,7 +22,11 @@ export type {
   MultiplierDiffResult,
   CritBalanceSummary,
 } from './damage';
-export { createFastArtifactEvaluator, createFastTeamArtifactEvaluator } from './fast-evaluator';
+export {
+  createFastArtifactEvaluator,
+  createFastTeamArtifactEvaluator,
+  syncReplacedActorSetBuffs,
+} from './fast-evaluator';
 export type {
   FastActorStatOverride,
   FastArtifactEvaluatorOptions,

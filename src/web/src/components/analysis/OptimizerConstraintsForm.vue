@@ -22,6 +22,7 @@ defineProps<{
   availableSetChoices: readonly SetChoiceOption[];
   mainStatFilters: Readonly<Record<VariableMainSlot, readonly StatKey[]>>;
   statConstraintInputs: Readonly<Record<ConstraintFieldKey, string>>;
+  panelConstraintTitle?: string;
 }>();
 
 const emit = defineEmits<{
@@ -193,7 +194,7 @@ function readInputValue(event: Event): string {
 
   <section class="config-block" aria-label="面板下限约束">
     <div class="config-block-head">
-      <h3>面板下限</h3>
+      <h3>{{ panelConstraintTitle || '面板下限' }}</h3>
     </div>
     <div class="stat-constraints-grid">
       <label

@@ -1,3 +1,4 @@
+export { syncReplacedActorSetBuffs } from './compile-index';
 export { createFastArtifactEvaluator, createFastTeamArtifactEvaluator } from './evaluator';
 export type {
   FastActorStatOverride,

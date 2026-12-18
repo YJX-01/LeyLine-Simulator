@@ -12,6 +12,7 @@ import {
 } from './optimizer-helpers';
 
 const props = defineProps<{
+  objectiveLabel?: string;
   effectiveBaselineDisplay: number | null;
   hasResult: boolean;
   running: boolean;
@@ -61,6 +62,11 @@ const progressPhaseLabel = computed(() => {
   const phase = props.progress?.phase;
   if (phase === 'pre-check') return '预筛校验';
   if (phase === 'searching') return '分支搜索';
+  if (phase?.startsWith('coordinate-round')) return '坐标轮换采样';
+  if (phase?.startsWith('coordinate-fallback') || phase === 'contention-yield' || phase === 'reverse-disjoint-fallback') {
+    return '冲突让渡采样';
+  }
+  if (phase === 'team-joint-search') return '整队联合寻优';
   if (phase === 'completed') return '结果重评';
   return '准备中';
 });
@@ -78,7 +84,7 @@ function readNumericValue(event: Event): number {
   <header class="optimizer-head">
     <div class="optimizer-title-group">
       <h2>圣遗物优化</h2>
-      <span class="objective-badge">优化目标：期望伤害</span>
+      <span class="objective-badge">{{ objectiveLabel || '优化目标：期望伤害' }}</span>
       <span
         v-if="effectiveBaselineDisplay !== null"
         class="baseline-badge"

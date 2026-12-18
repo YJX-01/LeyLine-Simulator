@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import type { Build } from '@leyline/schema';
 import { accountSlotLabels } from '../../domain/account/account';
 import { formatGameStat } from '../../domain/account/account-presentation';
-import type { OptimizationCandidateView } from '../../domain/analysis/types';
+import type { AnalysisSourceKind, OptimizationCandidateView } from '../../domain/analysis/types';
 import { formatExpected } from '../../domain/calculator';
 import ArtifactPortrait from '../account/ArtifactPortrait.vue';
 import ArtifactSetSummary from '../account/ArtifactSetSummary.vue';
@@ -22,12 +23,17 @@ import {
   pieceSubTooltip,
 } from './optimizer-helpers';
 
-defineProps<{
+const props = withDefaults(defineProps<{
   candidate: OptimizationCandidateView;
   setNameMap: ReadonlyMap<string, string>;
   artifactMain?: Build['artifactMain'];
   favoriteLevels?: Readonly<Record<string, number>>;
-}>();
+  source?: AnalysisSourceKind;
+}>(), {
+  artifactMain: undefined,
+  favoriteLevels: undefined,
+  source: 'calculator',
+});
 
 const emit = defineEmits<{
   compare: [candidate: OptimizationCandidateView];
@@ -35,6 +41,15 @@ const emit = defineEmits<{
   'save-combination': [candidate: OptimizationCandidateView];
   'save-loadout': [candidate: OptimizationCandidateView];
 }>();
+
+const isTeamCandidate = computed(() => Boolean(props.candidate.actors && props.candidate.actors.length > 1));
+const singleActorName = computed(() =>
+  props.source === 'timeline' && props.candidate.actors?.length === 1
+    ? props.candidate.actors[0].actorName
+    : undefined,
+);
+const damageLabel = computed(() => (props.source === 'timeline' ? '目标期望总伤' : '期望伤害'));
+const applyLabel = computed(() => (props.source === 'timeline' ? '应用到时间轴' : '应用到计算器'));
 </script>
 
 <template>
@@ -45,15 +60,25 @@ const emit = defineEmits<{
     <header class="candidate-header">
       <div class="candidate-identity">
         <span class="rank-badge" :class="{ 'is-top1': candidate.rank === 1 }">第 {{ candidate.rank }} 名</span>
-        <ArtifactSetSummary :artifacts="candidate.pieces" :size="48" />
-        <div class="candidate-set-meta">
-          <strong class="candidate-set-name">{{ formatCandidateSetSummary(candidate.setCounts, setNameMap) }}</strong>
-        </div>
+        <template v-if="isTeamCandidate">
+          <div class="candidate-set-meta">
+            <strong class="candidate-set-name">整队联合方案（{{ candidate.actors!.length }} 名队员无冲突）</strong>
+          </div>
+        </template>
+        <template v-else>
+          <ArtifactSetSummary :artifacts="candidate.pieces" :size="48" />
+          <div class="candidate-set-meta">
+            <strong class="candidate-set-name">
+              <template v-if="singleActorName">{{ singleActorName }} </template>
+              {{ formatCandidateSetSummary(candidate.setCounts, setNameMap) }}
+            </strong>
+          </div>
+        </template>
       </div>
 
       <div class="candidate-damage-group">
         <div class="damage-readout">
-          <span class="readout-label">期望伤害</span>
+          <span class="readout-label">{{ damageLabel }}</span>
           <strong
             class="candidate-damage"
             :title="exactDamageTooltip(candidate.expectedDamage)"
@@ -70,56 +95,124 @@ const emit = defineEmits<{
       </div>
     </header>
 
-    <dl class="candidate-panel-stats" aria-label="关键面板摘要">
-      <div
-        v-for="statItem in panelStatOrder"
-        :key="statItem.key"
-        class="panel-stat-cell"
-        :title="exactStatTooltip(statItem.stat, candidate.panel[statItem.key])"
+    <div v-if="isTeamCandidate" class="team-candidate-actors">
+      <section
+        v-for="actorChoice in candidate.actors"
+        :key="actorChoice.actorId"
+        class="team-actor-block"
+        :aria-label="`${actorChoice.actorName} 圣遗物方案`"
       >
-        <dt>
-          <StatLabel :stat="statItem.stat" icon-only :size="16" />
-          <span>{{ statItem.label }}</span>
-        </dt>
-        <dd>{{ formatGameStat(statItem.stat, candidate.panel[statItem.key], false) }}</dd>
-      </div>
-    </dl>
-
-    <ul class="candidate-pieces" aria-label="五件圣遗物详情">
-      <li
-        v-for="piece in orderedPieces(candidate.pieces)"
-        :key="piece.id"
-        class="piece-item"
-      >
-        <div class="piece-top">
-          <ArtifactPortrait
-            :item="piece"
-            :size="56"
-            main
-            :favorite="favoriteLevels?.[piece.id] ?? 0"
-            transparent-badges
-          />
-          <div class="piece-main-info">
-            <span class="piece-slot-name">{{ accountSlotLabels[piece.slot] }}</span>
-            <div v-if="piece.real" class="piece-main-stat">
-              <StatLabel :stat="piece.real.mainStat" short />
-              <strong :title="pieceMainTooltip(piece, artifactMain)">{{ pieceMainText(piece, artifactMain) }}</strong>
-            </div>
-          </div>
+        <div class="team-actor-head">
+          <strong class="team-actor-name">{{ actorChoice.actorName }}</strong>
+          <ArtifactSetSummary :artifacts="actorChoice.pieces" :size="36" />
+          <span class="team-actor-set">{{ formatCandidateSetSummary(actorChoice.setCounts, setNameMap) }}</span>
         </div>
-        <ul v-if="piece.real?.substats.length" class="piece-substats">
-          <li
-            v-for="sub in piece.real.substats"
-            :key="sub.stat"
-            class="piece-sub-row"
-            :title="pieceSubTooltip(sub)"
+
+        <dl class="candidate-panel-stats" :aria-label="`${actorChoice.actorName} 静态面板摘要`">
+          <div
+            v-for="statItem in panelStatOrder"
+            :key="statItem.key"
+            class="panel-stat-cell"
+            :title="exactStatTooltip(statItem.stat, actorChoice.panel[statItem.key])"
           >
-            <StatLabel :stat="sub.stat" short />
-            <span>{{ formatGameStat(sub.stat, sub.value, false) }}</span>
+            <dt>
+              <StatLabel :stat="statItem.stat" icon-only :size="16" />
+              <span>{{ statItem.label }}</span>
+            </dt>
+            <dd>{{ formatGameStat(statItem.stat, actorChoice.panel[statItem.key], false) }}</dd>
+          </div>
+        </dl>
+
+        <ul class="candidate-pieces" :aria-label="`${actorChoice.actorName} 五件圣遗物详情`">
+          <li
+            v-for="piece in orderedPieces(actorChoice.pieces)"
+            :key="piece.id"
+            class="piece-item"
+          >
+            <div class="piece-top">
+              <ArtifactPortrait
+                :item="piece"
+                :size="52"
+                main
+                :favorite="favoriteLevels?.[piece.id] ?? 0"
+                transparent-badges
+              />
+              <div class="piece-main-info">
+                <span class="piece-slot-name">{{ accountSlotLabels[piece.slot] }}</span>
+                <div v-if="piece.real" class="piece-main-stat">
+                  <StatLabel :stat="piece.real.mainStat" short />
+                  <strong :title="pieceMainTooltip(piece, artifactMain)">{{ pieceMainText(piece, artifactMain) }}</strong>
+                </div>
+              </div>
+            </div>
+            <ul v-if="piece.real?.substats.length" class="piece-substats">
+              <li
+                v-for="sub in piece.real.substats"
+                :key="sub.stat"
+                class="piece-sub-row"
+                :title="pieceSubTooltip(sub)"
+              >
+                <StatLabel :stat="sub.stat" short />
+                <span>{{ formatGameStat(sub.stat, sub.value, false) }}</span>
+              </li>
+            </ul>
           </li>
         </ul>
-      </li>
-    </ul>
+      </section>
+    </div>
+
+    <template v-else>
+      <dl class="candidate-panel-stats" aria-label="关键面板摘要">
+        <div
+          v-for="statItem in panelStatOrder"
+          :key="statItem.key"
+          class="panel-stat-cell"
+          :title="exactStatTooltip(statItem.stat, candidate.panel[statItem.key])"
+        >
+          <dt>
+            <StatLabel :stat="statItem.stat" icon-only :size="16" />
+            <span>{{ statItem.label }}</span>
+          </dt>
+          <dd>{{ formatGameStat(statItem.stat, candidate.panel[statItem.key], false) }}</dd>
+        </div>
+      </dl>
+
+      <ul class="candidate-pieces" aria-label="五件圣遗物详情">
+        <li
+          v-for="piece in orderedPieces(candidate.pieces)"
+          :key="piece.id"
+          class="piece-item"
+        >
+          <div class="piece-top">
+            <ArtifactPortrait
+              :item="piece"
+              :size="56"
+              main
+              :favorite="favoriteLevels?.[piece.id] ?? 0"
+              transparent-badges
+            />
+            <div class="piece-main-info">
+              <span class="piece-slot-name">{{ accountSlotLabels[piece.slot] }}</span>
+              <div v-if="piece.real" class="piece-main-stat">
+                <StatLabel :stat="piece.real.mainStat" short />
+                <strong :title="pieceMainTooltip(piece, artifactMain)">{{ pieceMainText(piece, artifactMain) }}</strong>
+              </div>
+            </div>
+          </div>
+          <ul v-if="piece.real?.substats.length" class="piece-substats">
+            <li
+              v-for="sub in piece.real.substats"
+              :key="sub.stat"
+              class="piece-sub-row"
+              :title="pieceSubTooltip(sub)"
+            >
+              <StatLabel :stat="sub.stat" short />
+              <span>{{ formatGameStat(sub.stat, sub.value, false) }}</span>
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </template>
 
     <footer class="candidate-actions">
       <button
@@ -135,8 +228,9 @@ const emit = defineEmits<{
         data-accent="anemo"
         data-size="md"
         @click="emit('apply', candidate)"
-      >应用到计算器</button>
+      >{{ applyLabel }}</button>
       <button
+        v-if="!isTeamCandidate"
         type="button"
         class="ui-action soft"
         data-accent="anemo"
@@ -144,6 +238,7 @@ const emit = defineEmits<{
         @click="emit('save-combination', candidate)"
       >存为圣遗物组合</button>
       <button
+        v-if="!isTeamCandidate"
         type="button"
         class="ui-action soft"
         data-accent="electro"
@@ -384,6 +479,42 @@ const emit = defineEmits<{
   justify-content: flex-end;
   gap: 8px;
   min-width: 0;
+}
+
+.team-candidate-actors {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.team-actor-block {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  background: var(--surface-raised);
+  min-width: 0;
+}
+
+.team-actor-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  min-width: 0;
+}
+
+.team-actor-name {
+  font-size: var(--font-control);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.team-actor-set {
+  font-size: var(--font-body);
+  font-weight: 600;
+  color: var(--muted);
 }
 
 @media (max-width: 1080px) {

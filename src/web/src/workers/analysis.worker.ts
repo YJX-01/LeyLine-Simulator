@@ -45,6 +45,7 @@ self.onmessage = async (event: MessageEvent<AnalysisWorkerRequest>) => {
       const result = runArtifactOptimization(
         {
           document: payload.document,
+          target: payload.target,
           inventory: payload.inventory,
           candidateSets: payload.candidateSets,
           actorId: payload.actorId,

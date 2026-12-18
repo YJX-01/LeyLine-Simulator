@@ -26,6 +26,7 @@ export interface SetChoiceOption {
   name: string;
   rarity: number;
   count: number;
+  supports4pc?: boolean;
 }
 
 export type SetConstraintMode = 'set4' | 'set22';
@@ -302,4 +303,46 @@ export function deltaToneClass(delta: number | null): string {
   if (delta > 0) return 'is-positive';
   if (delta < 0) return 'is-negative';
   return 'is-neutral';
+}
+
+export function createEmptyStatConstraintInputs(): Record<ConstraintFieldKey, string> {
+  return {
+    minCritRate: '',
+    minCritDamage: '',
+    minEnergyRecharge: '',
+    minElementalMastery: '',
+    minHp: '',
+    minAttack: '',
+    minDefense: '',
+  };
+}
+
+export function countActiveStatConstraints(inputs: Readonly<Record<ConstraintFieldKey, string>> | undefined): number {
+  if (!inputs) return 0;
+  let count = 0;
+  for (const field of statConstraintFields) {
+    const raw = String(inputs[field.key] ?? '').trim();
+    if (!raw) continue;
+    const parsed = Number(raw);
+    if (Number.isFinite(parsed) && parsed >= 0) count++;
+  }
+  return count;
+}
+
+export function formatFixedSetConstraintSummary(
+  constraint: OptimizerSetConstraint,
+  setNameMap: ReadonlyMap<string, string>,
+): string {
+  if (constraint.mode === 'set4') {
+    return `${setNameMap.get(constraint.setId) ?? constraint.setId} 4件套`;
+  }
+  if (constraint.mode === 'set2') {
+    return `${setNameMap.get(constraint.setId) ?? constraint.setId} 2件 + 散件`;
+  }
+  if (constraint.mode === 'set22' && constraint.pairs.length > 0) {
+    const [a, b] = constraint.pairs[0];
+    if (a === b) return `${setNameMap.get(a) ?? a} 4件套`;
+    return `${setNameMap.get(a) ?? a} 2件 + ${setNameMap.get(b) ?? b} 2件`;
+  }
+  return '散件组合';
 }

@@ -4,6 +4,7 @@ import { formatExpected } from '../../domain/calculator';
 
 defineProps<{
   candidate: OptimizationCandidateView;
+  applyLabel?: string;
 }>();
 
 const emit = defineEmits<{
@@ -38,7 +39,7 @@ function formatPreviewDelta(candidate: OptimizationCandidateView): string {
         data-accent="anemo"
         data-size="md"
         @click="emit('apply', candidate)"
-      >应用到计算器</button>
+      >{{ applyLabel || '应用到计算器' }}</button>
       <button
         type="button"
         class="ui-action soft"

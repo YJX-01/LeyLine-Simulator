@@ -1,6 +1,6 @@
 import { computed, onActivated, onBeforeUnmount, onDeactivated, ref, shallowRef, watch } from 'vue';
-import type { RollTierMode } from '@leyline/engine';
-import { findBuildHit, type DamageCalculatorDocument, type Project, type StatKey } from '@leyline/schema';
+import { evaluateTimeline, type RollTierMode } from '@leyline/engine';
+import { findBuildHit, type DamageCalculatorDocument, type EvaluationResult, type Project, type StatKey } from '@leyline/schema';
 import { useCalculatorEvaluation } from '../../composables/use-calculator-evaluation';
 import { useDamageAnalysis } from '../../composables/use-damage-analysis';
 import type { AccountCharacter } from '../../domain/account/account';
@@ -12,9 +12,7 @@ import type {
 } from '../../domain/analysis/types';
 import { calculatorBuffChoices } from '../../domain/calculator/buffs';
 import {
-  calculatorHitElement,
   calculatorIntervals,
-  calculatorOnFieldActor,
   emptyDamageRequest,
   resolveDamagePresentation,
 } from '../../domain/calculator';
@@ -23,8 +21,6 @@ import { realElementLabel, recordLabel } from '../../domain/shared/workbench-lab
 import {
   buildTimelineDamageDiagnosis,
   buildTimelineRecordFormulaTree,
-  resolveDamageRecordIdsInRange,
-  resolveSelectedDamageRecordIds,
   stripSeparatorDot,
   summarizeTimelineDamageSelection,
 } from '../../domain/timeline';
@@ -37,12 +33,19 @@ import type { useAxisWorkspaceStore } from '../../stores/axis-workspace';
 import { useCalculatorSessionStore, type TimelineAnalysisScope } from '../../stores/calculator-session';
 import { useCharacterLoadoutsStore } from '../../stores/character-loadouts';
 import {
+  applyTimelineCandidateBuildsToDraft,
   buildCandidateBuild,
+  buildTimelineCandidateBuilds,
   collectEquippedByOthersIds,
+  collectEquippedOutsideTeamIds,
+  computeTimelineDurationBoundsMs,
   createCandidateComparisonDocument,
+  createTimelinePreviewProject,
   deriveSavedDamageContext,
   nextUniqueLoadoutName,
   resolveActiveAccountCharacter,
+  resolveCalculatorVisual,
+  resolveTimelineScopeRecordIds,
 } from './damage-analysis-helpers';
 
 export type AnalysisViewMode = 'visualization' | 'optimizer';
@@ -103,6 +106,11 @@ export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDam
   const analysisCritMode = ref<'expected' | 'critical'>('expected');
 
   const previewCandidate = shallowRef<PreviewCandidateState>();
+  const previewTimelineProject = shallowRef<{
+    candidate: OptimizationCandidateView;
+    project: Project;
+    evalResult: EvaluationResult;
+  }>();
   const actionFeedback = ref<ActionFeedback>();
 
   const savedPickerOpen = ref(false);
@@ -131,33 +139,14 @@ export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDam
   const axisProject = computed<Project | undefined>(() => axisStore.value?.project);
   const axisResult = computed(() => axisStore.value?.projectionResult);
 
-  function allDamageRecordIds(project: Project | undefined): string[] {
-    if (!project) return [];
-    return resolveSelectedDamageRecordIds(
-      project,
-      project.timeline.filter(entry => entry.kind === 'damage').map(entry => entry.id),
-    );
-  }
-
-  const timelineScopeRecordIds = computed<Record<TimelineAnalysisScope, string[]>>(() => {
-    const project = axisProject.value;
-    if (!project) return { selection: [], 'time-range': [], objective: [], all: [] };
-    const allIds = allDamageRecordIds(project);
-    const liveSelectedIds = resolveSelectedDamageRecordIds(project, axisEditorStore.value?.selectedIds ?? []);
-    const selectionIds = liveSelectedIds.length
-      ? liveSelectedIds
-      : resolveSelectedDamageRecordIds(project, pinnedTimelineRecordIds.value);
-    const rangeIds = resolveDamageRecordIdsInRange(project, axisEditorStore.value?.timeRange ?? null);
-    const objectiveIds = project.objective.damageIds
-      ? resolveSelectedDamageRecordIds(project, project.objective.damageIds)
-      : allIds;
-    return {
-      selection: selectionIds,
-      'time-range': rangeIds,
-      objective: objectiveIds,
-      all: allIds,
-    };
-  });
+  const timelineScopeRecordIds = computed<Record<TimelineAnalysisScope, string[]>>(() =>
+    resolveTimelineScopeRecordIds(
+      axisProject.value,
+      axisEditorStore.value?.selectedIds ?? [],
+      pinnedTimelineRecordIds.value,
+      axisEditorStore.value?.timeRange ?? null,
+    ),
+  );
 
   const timelineScopeCounts = computed<Record<TimelineAnalysisScope, number>>(() => ({
     selection: timelineScopeRecordIds.value.selection.length,
@@ -168,16 +157,17 @@ export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDam
 
   const timelineRecordIds = computed(() => timelineScopeRecordIds.value[timelineScope.value]);
   const activeTimeRange = computed(() => axisEditorStore.value?.timeRange ?? null);
-  const timelineDurationBoundsMs = computed(() => {
-    const project = axisProject.value;
-    if (!project) return 0;
-    let maxMs = 0;
-    for (const rec of project.timeline) maxMs = Math.max(maxMs, rec.timeMs);
-    for (const buff of project.buffs ?? []) maxMs = Math.max(maxMs, buff.endMs);
-    return maxMs;
-  });
+  const timelineDurationBoundsMs = computed(() => computeTimelineDurationBoundsMs(axisProject.value));
 
-  const timelineSummary = computed(() => {
+  const effectiveTimelineProject = computed<Project | undefined>(() =>
+    previewTimelineProject.value?.project ?? axisProject.value,
+  );
+  const effectiveTimelineResult = computed(() =>
+    previewTimelineProject.value?.evalResult ?? axisResult.value,
+  );
+  const timelineTargetSignature = computed(() => axisStore.value?.currentSignature ?? '');
+
+  const baseTimelineSummary = computed(() => {
     const project = axisProject.value;
     if (!project) return null;
     return summarizeTimelineDamageSelection(project, axisResult.value, timelineRecordIds.value, {
@@ -185,18 +175,27 @@ export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDam
     });
   });
 
+  const timelineSummary = computed(() => {
+    if (!previewTimelineProject.value) return baseTimelineSummary.value;
+    const project = effectiveTimelineProject.value;
+    if (!project) return null;
+    return summarizeTimelineDamageSelection(project, effectiveTimelineResult.value, timelineRecordIds.value, {
+      timeRange: timelineScope.value === 'time-range' ? activeTimeRange.value : null,
+    });
+  });
+
   const timelineSingleRecord = computed(() => {
     if (!isTimelineSource.value || timelineRecordIds.value.length !== 1) return undefined;
     const id = timelineRecordIds.value[0];
-    return axisProject.value?.timeline.find(entry => entry.id === id);
+    return effectiveTimelineProject.value?.timeline.find(entry => entry.id === id);
   });
 
   const timelineSingleDiagnosis = computed(() => {
-    const project = axisProject.value;
+    const project = effectiveTimelineProject.value;
     const record = timelineSingleRecord.value;
     if (!project || !record) return null;
-    const point = axisResult.value?.points.find(entry => entry.id === record.id);
-    return buildTimelineDamageDiagnosis(project, axisResult.value, record, point);
+    const point = effectiveTimelineResult.value?.points.find(entry => entry.id === record.id);
+    return buildTimelineDamageDiagnosis(project, effectiveTimelineResult.value, record, point);
   });
 
   const inspectedHitId = ref<string | null>(null);
@@ -208,11 +207,11 @@ export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDam
 
   const inspectedHitFormulaTree = computed(() => {
     if (!isTimelineSource.value || timelineRecordIds.value.length <= 1 || !inspectedHitId.value) return null;
-    const project = axisProject.value;
+    const project = effectiveTimelineProject.value;
     if (!project) return null;
     const record = project.timeline.find(entry => entry.id === inspectedHitId.value);
     if (!record) return null;
-    const point = axisResult.value?.points.find(entry => entry.id === record.id);
+    const point = effectiveTimelineResult.value?.points.find(entry => entry.id === record.id);
     return buildTimelineRecordFormulaTree(project, record, point);
   });
 
@@ -255,6 +254,7 @@ export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDam
     analysisSource.value = next;
     previewRequest++;
     previewCandidate.value = undefined;
+    previewTimelineProject.value = undefined;
     actionFeedback.value = undefined;
     lastAnalyzedKey = '';
     invalidateVisualization();
@@ -274,6 +274,7 @@ export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDam
 
   function setTimelineScope(scope: TimelineAnalysisScope) {
     timelineScope.value = scope;
+    previewTimelineProject.value = undefined;
     pendingScopeAutoFallback.value = false;
     if (scope === 'time-range' && axisEditorStore.value && !axisEditorStore.value.timeRange && timelineScopeCounts.value.all > 0) {
       axisEditorStore.value.setTimeRange({
@@ -285,6 +286,7 @@ export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDam
 
   function updateTimelineRange(range: TimelineTimeRange | null) {
     pendingAxisTimeRange.value = null;
+    previewTimelineProject.value = undefined;
     axisEditorStore.value?.setTimeRange(range);
   }
 
@@ -295,6 +297,7 @@ export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDam
     loadedSaved.value = undefined;
     previewRequest++;
     previewCandidate.value = undefined;
+    previewTimelineProject.value = undefined;
     actionFeedback.value = undefined;
     lastAnalyzedKey = '';
     invalidateVisualization();
@@ -450,6 +453,11 @@ export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDam
   });
 
   const baselineExpectedDamage = computed(() => {
+    if (isTimelineSource.value) {
+      return baseTimelineSummary.value && baseTimelineSummary.value.knownCount > 0
+        ? baseTimelineSummary.value.totalExpectedDamage
+        : null;
+    }
     const doc = loadedSaved.value?.document;
     if (doc?.recordId) {
       return localExpectedResult.value?.points.find(entry => entry.id === doc.recordId)?.value ?? null;
@@ -490,7 +498,7 @@ export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDam
   const activeDamageVisual = computed(() => {
     if (isTimelineSource.value) {
       if (!timelineSingleRecord.value || !timelineSingleDiagnosis.value) return undefined;
-      const point = axisResult.value?.points.find(entry => entry.id === timelineSingleRecord.value!.id);
+      const point = effectiveTimelineResult.value?.points.find(entry => entry.id === timelineSingleRecord.value!.id);
       return resolveDamagePresentation({
         element: timelineSingleDiagnosis.value.hitElement,
         reaction: timelineSingleRecord.value.damage?.reaction,
@@ -498,33 +506,15 @@ export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDam
         standalone: timelineSingleDiagnosis.value.standalone,
       });
     }
-    const doc = effectiveDisplayDocument.value;
-    const record = activeRecord.value;
-    const owner = activeHitOwner.value;
-    const selected = activeSelectedBinding.value;
-    let resolvedElement = activeStandalone.value?.element ?? selected?.hit.element;
-    if (!activeStandalone.value && selected && doc && owner) {
-      const timeMs = record?.timeMs ?? 0;
-      if (selected.hit.coordinated) {
-        const dealer = calculatorOnFieldActor(doc.project, activeDamageRequest.value, timeMs, record?.id);
-        resolvedElement = dealer?.build?.character.identity.element ?? dealer?.element ?? resolvedElement;
-      } else {
-        resolvedElement = calculatorHitElement(
-          doc.project,
-          activeDamageRequest.value,
-          selected,
-          owner.id,
-          timeMs,
-          record?.id,
-        ) ?? resolvedElement;
-      }
-    }
-    return resolveDamagePresentation({
-      element: resolvedElement,
-      reaction: activeDamageRequest.value.reaction,
-      real: activeCriticalPoint.value?.real ?? activeExpectedPoint.value?.real,
-      standalone: activeStandalone.value,
-    });
+    return resolveCalculatorVisual(
+      effectiveDisplayDocument.value,
+      activeRecord.value,
+      activeHitOwner.value,
+      activeDamageRequest.value,
+      activeSelectedBinding.value,
+      activeStandalone.value,
+      activeCriticalPoint.value?.real ?? activeExpectedPoint.value?.real,
+    );
   });
 
   const formulaTree = computed(() => {
@@ -545,17 +535,26 @@ export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDam
     });
   });
 
-  const activeTimelineTarget = computed<VisualizationTargetInput | undefined>(() => {
+  const activeTimelineOptimizeTarget = computed<VisualizationTargetInput | undefined>(() => {
     if (!isTimelineSource.value) return undefined;
     const project = axisProject.value;
     const ids = timelineRecordIds.value;
     if (!project || !ids.length) return undefined;
-    return {
-      source: 'timeline',
-      project,
-      recordIds: ids,
-    };
+    return { source: 'timeline', project, recordIds: ids };
   });
+
+  const activeTimelineTarget = computed<VisualizationTargetInput | undefined>(() => {
+    const base = activeTimelineOptimizeTarget.value;
+    if (!base) return undefined;
+    const preview = previewTimelineProject.value;
+    return preview
+      ? { source: 'timeline', project: preview.project, baseline: base.project, recordIds: base.recordIds }
+      : base;
+  });
+
+  const activePreviewCandidate = computed(() =>
+    isTimelineSource.value ? previewTimelineProject.value?.candidate : previewCandidate.value?.candidate,
+  );
 
   const hasAnalyzableTarget = computed(() =>
     isTimelineSource.value
@@ -586,6 +585,7 @@ export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDam
         const key = JSON.stringify({
           source: 'timeline',
           axisSig: axisSig ?? '',
+          previewKey: previewTimelineProject.value?.candidate.key ?? '',
           recordIds: timelineTarget.recordIds,
           tier,
         });
@@ -624,11 +624,17 @@ export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDam
   );
 
   const equippedByOthersIds = computed(() =>
-    collectEquippedByOthersIds(
-      account.account.characters,
-      activeAccountCharacter.value?.id,
-      baseActor.value?.build?.character.id,
-    ),
+    isTimelineSource.value
+      ? collectEquippedOutsideTeamIds(account.account.characters, axisProject.value)
+      : collectEquippedByOthersIds(
+          account.account.characters,
+          activeAccountCharacter.value?.id,
+          baseActor.value?.build?.character.id,
+        ),
+  );
+
+  const timelineArtifactMain = computed(() =>
+    axisProject.value?.candidate.actors.find(entry => entry.build)?.build?.artifactMain,
   );
 
   const favoriteLevelsMap = computed<Record<string, number>>(() => {
@@ -644,6 +650,27 @@ export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDam
   const favoriteIds = computed(() => Object.keys(favoriteLevelsMap.value));
 
   async function compareCandidate(candidate: OptimizationCandidateView) {
+    if (isTimelineSource.value) {
+      const project = axisProject.value;
+      if (!project) return;
+      const token = ++previewRequest;
+      actionFeedback.value = undefined;
+      try {
+        const nextBuilds = await buildTimelineCandidateBuilds(project, candidate, account.account.artifacts, account.account.id);
+        if (token !== previewRequest || !nextBuilds.size) return;
+        const nextProject = createTimelinePreviewProject(project, nextBuilds);
+        const evalResult = evaluateTimeline(nextProject);
+        previewTimelineProject.value = { candidate, project: nextProject, evalResult };
+        lastAnalyzedKey = '';
+        viewMode.value = 'visualization';
+        options?.onShowVisualization?.();
+      } catch (cause) {
+        if (token === previewRequest) {
+          actionFeedback.value = { kind: 'error', text: cause instanceof Error ? cause.message : '无法加载候选对比。' };
+        }
+      }
+      return;
+    }
     const doc = activeDocument.value;
     const targetBuild = baseActor.value?.build;
     if (!doc || !targetBuild) return;
@@ -686,6 +713,7 @@ export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDam
   async function exitPreviewComparison() {
     previewRequest++;
     previewCandidate.value = undefined;
+    previewTimelineProject.value = undefined;
     lastAnalyzedKey = '';
     const savedDoc = loadedSaved.value?.document;
     if (savedDoc?.recordId) {
@@ -706,6 +734,7 @@ export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDam
     loadingSaved.value = false;
     loadedSaved.value = undefined;
     previewCandidate.value = undefined;
+    previewTimelineProject.value = undefined;
     actionFeedback.value = undefined;
     loadError.value = '';
     lastAnalyzedKey = '';
@@ -714,6 +743,32 @@ export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDam
   }
 
   async function applyCandidate(candidate: OptimizationCandidateView) {
+    if (isTimelineSource.value) {
+      const store = axisStore.value;
+      const project = axisProject.value;
+      if (!store || !project) return;
+      try {
+        const nextBuilds = await buildTimelineCandidateBuilds(project, candidate, account.account.artifacts, account.account.id);
+        if (axisProject.value?.id !== project.id) return;
+        if (!nextBuilds.size) {
+          actionFeedback.value = { kind: 'error', text: '未找到可写回时间轴的角色配装。' };
+          return;
+        }
+        store.command(draft => applyTimelineCandidateBuildsToDraft(draft, nextBuilds), { skipSpawn: true });
+        previewRequest++;
+        previewTimelineProject.value = undefined;
+        lastAnalyzedKey = '';
+        actionFeedback.value = {
+          kind: 'success',
+          text: nextBuilds.size > 1
+            ? `已将第 ${candidate.rank} 名整队方案（${nextBuilds.size} 名队员）应用到时间轴（支持撤销）`
+            : `已将第 ${candidate.rank} 名方案应用到时间轴（支持撤销）`,
+        };
+      } catch (cause) {
+        actionFeedback.value = { kind: 'error', text: cause instanceof Error ? cause.message : '应用到时间轴失败。' };
+      }
+      return;
+    }
     const snapshot = liveSnapshot.value;
     const targetBuild = baseActor.value?.build;
     if (!targetBuild) return;
@@ -749,11 +804,14 @@ export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDam
   function saveCandidateCombination(candidate: OptimizationCandidateView) {
     try {
       const items = candidate.pieces.filter(item => Boolean(item.real));
-      const configured = liveSnapshot.value?.effectiveStats;
+      const configured = isTimelineSource.value ? undefined : liveSnapshot.value?.effectiveStats;
       const stats: StatKey[] = configured?.length
         ? [...configured]
         : ['critRate', 'critDamage', 'attackPercent', 'elementalMastery', 'energyRecharge'];
-      const refName = activeRoleName.value || baseActor.value?.build?.character.identity.name || '';
+      const refName = candidate.actors?.[0]?.actorName
+        || activeRoleName.value
+        || baseActor.value?.build?.character.identity.name
+        || '';
       const saved = artifactCombinations.save(account.account, items, stats, refName);
       actionFeedback.value = {
         kind: 'success',
@@ -768,7 +826,17 @@ export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDam
   }
 
   function saveCandidateLoadout(candidate: OptimizationCandidateView) {
-    const matched = activeAccountCharacter.value;
+    const timelineActorEntry = isTimelineSource.value && candidate.actors?.[0]
+      ? axisProject.value?.candidate.actors.find(entry => entry.id === candidate.actors![0].actorId)
+      : undefined;
+    const matched = isTimelineSource.value
+      ? resolveActiveAccountCharacter(
+          account.account.characters,
+          undefined,
+          timelineActorEntry?.build?.character.id,
+          candidate.actors?.[0]?.actorName,
+        )
+      : activeAccountCharacter.value;
     if (!matched) {
       actionFeedback.value = { kind: 'error', text: '当前账号角色列表中尚未添加该角色，请先在账号页收录角色后再保存角色配置。' };
       return;
@@ -779,7 +847,7 @@ export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDam
         equipment[piece.slot] = piece.id;
       }
       const updatedCharacter: AccountCharacter = { ...matched, equipment };
-      const roleLabel = activeRoleName.value || matched.name;
+      const roleLabel = candidate.actors?.[0]?.actorName || activeRoleName.value || matched.name;
       const existingNames = new Set(
         characterLoadouts.loadouts
           .filter(entry => entry.accountId === account.account.id && entry.characterId === matched.id)
@@ -795,6 +863,16 @@ export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDam
       };
     }
   }
+
+  watch(
+    () => axisStore.value?.currentSignature,
+    () => {
+      if (previewTimelineProject.value) {
+        previewTimelineProject.value = undefined;
+        lastAnalyzedKey = '';
+      }
+    },
+  );
 
   watch(
     [() => activeDocument.value?.actorId, () => activeDocument.value?.recordId],
@@ -874,6 +952,10 @@ export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDam
     analysisError,
     analysisResult,
     previewCandidate,
+    activePreviewCandidate,
+    activeTimelineOptimizeTarget,
+    timelineTargetSignature,
+    timelineArtifactMain,
     actionFeedback,
     savedPickerOpen,
     loadedSaved,

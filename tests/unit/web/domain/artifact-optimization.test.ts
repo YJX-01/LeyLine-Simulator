@@ -8,20 +8,23 @@ import {
   getCharacter,
   getWeapon,
 } from '@leyline/game-data';
-import { evaluateTimeline, type OptimizerProgress } from '@leyline/engine';
+import { evaluateTimeline, spawnBuffsForRecords, type OptimizerProgress } from '@leyline/engine';
 import {
   characterHitRef,
   type AccountArtifact,
   type ArtifactSetDefinition,
   type Build,
   type DamageCalculatorDocument,
+  type Project,
   type StatKey,
 } from '@leyline/schema';
 import { useArtifactOptimizer } from '../../../../src/web/src/composables/use-artifact-optimizer';
 import {
+  collectEquippedOutsideTeamIds,
   filterOptimizationCandidates,
   runArtifactOptimization,
 } from '../../../../src/web/src/domain/analysis/optimization';
+import { applyTimelineCandidateBuildsToDraft } from '../../../../src/web/src/pages/analysis/damage-analysis-helpers';
 import type {
   AnalysisWorkerRequest,
   AnalysisWorkerResponse,
@@ -31,7 +34,8 @@ import {
   createDamageCalculation,
   prepareCalculatorEvaluationProject,
 } from '../../../../src/web/src/domain/calculator';
-import { addActorFromBuild, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
+import { addActorFromBuild, addSkillAction, addSkillHit, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
+import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
 
 let artifactMain: Awaited<ReturnType<typeof getArtifactMain>>;
 let buildSources: Awaited<ReturnType<typeof getBuildSources>>;
@@ -685,5 +689,206 @@ describe('useArtifactOptimizer', () => {
     scope.stop();
     expect(workers[1].terminated).toBe(true);
     expect(await thirdRun).toBeNull();
+  });
+
+  it('runs dynamic timeline multi-hit single-actor and team joint optimization with fixed existing sets and zero piece overlap', async () => {
+    const [crimsonSet, vvSet, bennettBuild, kazuhaBuild] = await Promise.all([
+      getArtifactSet('crimsonwitchofflames'),
+      getArtifactSet('viridescentvenerer'),
+      makeBuild('bennett', 'primordialjadecutter'),
+      makeBuild('kaedeharakazuha', 'ironsting'),
+    ]);
+
+    const initCrimson = [
+      makeAccountArtifact('init-b-fl', 'flower', crimsonSet.id, 'hp'),
+      makeAccountArtifact('init-b-pl', 'plume', crimsonSet.id, 'attack'),
+      makeAccountArtifact('init-b-sa', 'sands', crimsonSet.id, 'attackPercent'),
+      makeAccountArtifact('init-b-go', 'goblet', crimsonSet.id, 'pyroBonus'),
+      makeAccountArtifact('init-b-ci', 'circlet', crimsonSet.id, 'critRate'),
+    ];
+    const initVv = [
+      makeAccountArtifact('init-k-fl', 'flower', vvSet.id, 'hp'),
+      makeAccountArtifact('init-k-pl', 'plume', vvSet.id, 'attack'),
+      makeAccountArtifact('init-k-sa', 'sands', vvSet.id, 'elementalMastery'),
+      makeAccountArtifact('init-k-go', 'goblet', vvSet.id, 'elementalMastery'),
+      makeAccountArtifact('init-k-ci', 'circlet', vvSet.id, 'elementalMastery'),
+    ];
+    bennettBuild.sets = [crimsonSet];
+    bennettBuild.artifacts = initCrimson.map(item => ({ ...item.real!, inventory: null, sourceRefs: [] }));
+    kazuhaBuild.sets = [vvSet];
+    kazuhaBuild.artifacts = initVv.map(item => ({ ...item.real!, inventory: null, sourceRefs: [] }));
+
+    const project = createEmptyProject();
+    project.enemy = defaultEnemy();
+    const bennettId = addActorFromBuild(project, bennettBuild);
+    const kazuhaId = addActorFromBuild(project, kazuhaBuild);
+    project.buffs = [
+      {
+        id: 'buff-kz-a4-pyro',
+        actorId: kazuhaId,
+        buff: { namespace: 'builtin', id: 'kaedeharakazuha.a1.poetics-pyro' },
+        startMs: 0,
+        endMs: 8000,
+      },
+    ];
+    const h1 = addSkillHit(project, bennettId, 'bennett.skill', 0, 1000, { crit: 'critical', reaction: 'none' });
+    const h2 = addSkillHit(project, bennettId, 'bennett.skill', 0, 2000, { crit: 'noncritical', reaction: 'none' });
+    const target = { source: 'timeline' as const, project, recordIds: [h1, h2] };
+
+    const inventory: AccountArtifact[] = [
+      makeAccountArtifact('cw-fl', 'flower', crimsonSet.id, 'hp', [{ stat: 'critRate', value: 0.1 }, { stat: 'critDamage', value: 0.2 }]),
+      makeAccountArtifact('cw-pl', 'plume', crimsonSet.id, 'attack', [{ stat: 'critRate', value: 0.09 }, { stat: 'critDamage', value: 0.18 }]),
+      makeAccountArtifact('cw-sa', 'sands', crimsonSet.id, 'attackPercent', [{ stat: 'critDamage', value: 0.2 }]),
+      makeAccountArtifact('cw-go', 'goblet', crimsonSet.id, 'pyroBonus', [{ stat: 'critRate', value: 0.08 }]),
+      makeAccountArtifact('cw-ci', 'circlet', crimsonSet.id, 'critDamage', [{ stat: 'critRate', value: 0.1 }]),
+
+      makeAccountArtifact('vv-fl', 'flower', vvSet.id, 'hp', [{ stat: 'elementalMastery', value: 78 }, { stat: 'energyRecharge', value: 0.11 }]),
+      makeAccountArtifact('vv-pl', 'plume', vvSet.id, 'attack', [{ stat: 'elementalMastery', value: 72 }, { stat: 'energyRecharge', value: 0.11 }]),
+      makeAccountArtifact('vv-sa-em', 'sands', vvSet.id, 'elementalMastery', [{ stat: 'energyRecharge', value: 0.16 }]),
+      makeAccountArtifact('vv-sa-atk', 'sands', vvSet.id, 'attackPercent', [{ stat: 'energyRecharge', value: 0.16 }]),
+      makeAccountArtifact('vv-go-em', 'goblet', vvSet.id, 'elementalMastery', [{ stat: 'energyRecharge', value: 0.12 }]),
+      makeAccountArtifact('vv-ci-em', 'circlet', vvSet.id, 'elementalMastery', [{ stat: 'energyRecharge', value: 0.12 }]),
+      makeAccountArtifact('off-fl-shared', 'flower', gladSet.id, 'hp', [
+        { stat: 'elementalMastery', value: 63 },
+        { stat: 'critRate', value: 0.07 },
+        { stat: 'critDamage', value: 0.14 },
+        { stat: 'energyRecharge', value: 0.058 },
+      ]),
+    ];
+
+    const teamRes = runArtifactOptimization({
+      target,
+      inventory,
+      candidateSets: [crimsonSet, vvSet, gladSet],
+      options: {
+        mode: 'team',
+        teamSetPreset: 'fixed-existing-sets',
+        teamActors: [
+          { actorId: bennettId, statConstraints: { minCritRate: 0.5 } },
+          { actorId: kazuhaId, statConstraints: { minEnergyRecharge: 1.4 } },
+        ],
+        setConstraint: { mode: 'any' },
+        topK: 5,
+      },
+    });
+
+    expect(teamRes.status).toBe('completed');
+    expect(teamRes.mode).toBe('team');
+    expect(teamRes.recordCount).toBe(2);
+    expect(teamRes.resolvedConstraints?.[bennettId]).toEqual({ mode: 'set4', setId: crimsonSet.id });
+    expect(teamRes.resolvedConstraints?.[kazuhaId]).toEqual({ mode: 'set4', setId: vvSet.id });
+    expect(teamRes.candidates.length).toBeGreaterThan(0);
+    expect(teamRes.baselineDamage).not.toBeNull();
+
+    const top = teamRes.candidates[0];
+    expect(top.actors).toHaveLength(2);
+    const allIds = top.actors!.flatMap(a => a.pieces.map(p => p.id));
+    expect(new Set(allIds).size).toBe(10);
+    expect(top.actors![1].pieces.some(p => p.id === 'vv-sa-em')).toBe(true);
+    expect(top.expectedDamage).toBeGreaterThan(teamRes.baselineDamage!);
+
+    const singleRes = runArtifactOptimization({
+      target,
+      actorId: bennettId,
+      inventory,
+      candidateSets: [crimsonSet, vvSet, gladSet],
+      options: {
+        mode: 'single',
+        setConstraint: { mode: 'set4', setId: crimsonSet.id },
+        statConstraints: { minCritRate: 0.5 },
+        topK: 3,
+      },
+    });
+    expect(singleRes.status).toBe('completed');
+    expect(singleRes.mode).toBe('single');
+    expect(singleRes.recordCount).toBe(2);
+    expect(singleRes.candidates[0].actors).toHaveLength(1);
+    expect(singleRes.candidates[0].actors![0].actorId).toBe(bennettId);
+  });
+
+  it('prunes stale 4pc buffs when swapping to 4pc+1pc off-set, isolates unrelated backpack sets from monotonicity checks, and scopes equipped-by-others to active actors', async () => {
+    const [noblesseSet, crimsonSet, berserkerSet, bennettBuild, jeanBuild] = await Promise.all([
+      getArtifactSet('noblesseoblige'),
+      getArtifactSet('crimsonwitchofflames'),
+      getArtifactSet('berserker'),
+      makeBuild('bennett', 'aquilafavonia'),
+      makeBuild('jean', 'primordialjadecutter'),
+    ]);
+
+    const initNoblesse = [
+      makeAccountArtifact('nb-init-fl', 'flower', noblesseSet.id, 'hp'),
+      makeAccountArtifact('nb-init-pl', 'plume', noblesseSet.id, 'attack'),
+      makeAccountArtifact('nb-init-sa', 'sands', noblesseSet.id, 'attackPercent'),
+      makeAccountArtifact('nb-init-go', 'goblet', noblesseSet.id, 'pyroBonus'),
+      makeAccountArtifact('nb-init-ci', 'circlet', noblesseSet.id, 'critRate'),
+    ];
+    bennettBuild.sets = [noblesseSet];
+    bennettBuild.artifacts = initNoblesse.map(item => ({ ...item.real!, inventory: null, sourceRefs: [] }));
+
+    const project = createEmptyProject();
+    project.enemy = defaultEnemy();
+    project.buffs = [];
+    const bennettId = addActorFromBuild(project, bennettBuild);
+    const jeanId = addActorFromBuild(project, jeanBuild);
+    const burstId = addSkillAction(project, bennettId, 'bennett.burst', 0);
+    const bennettHitId = addSkillHit(project, bennettId, 'bennett.skill', 0, 1000, { crit: 'expected', reaction: 'none' });
+    const jeanHitId = addSkillHit(project, jeanId, 'jean.skill', 0, 1500, { crit: 'expected', reaction: 'none' });
+    spawnBuffsForRecords(project, [burstId]);
+
+    expect(project.buffs.some(interval => interval.buff.id.includes('noblesse'))).toBe(true);
+
+    // Swap Bennett from 4pc Noblesse -> 4pc Crimson + 1pc Noblesse off-piece circlet!
+    // Also include an unrelated 1pc Berserker piece in inventory + candidateSets to verify monotonicity isolation.
+    const inventory: AccountArtifact[] = [
+      makeAccountArtifact('cw-fl-1', 'flower', crimsonSet.id, 'hp', [{ stat: 'critRate', value: 0.08 }]),
+      makeAccountArtifact('cw-pl-1', 'plume', crimsonSet.id, 'attack', [{ stat: 'critDamage', value: 0.14 }]),
+      makeAccountArtifact('cw-sa-1', 'sands', crimsonSet.id, 'attackPercent', [{ stat: 'critRate', value: 0.08 }]),
+      makeAccountArtifact('cw-go-1', 'goblet', crimsonSet.id, 'pyroBonus', [{ stat: 'critDamage', value: 0.14 }]),
+      makeAccountArtifact('nb-off-ci', 'circlet', noblesseSet.id, 'critRate', [{ stat: 'critDamage', value: 0.14 }]),
+      makeAccountArtifact('bsk-extra', 'flower', berserkerSet.id, 'hp', [{ stat: 'defense', value: 16 }]),
+    ];
+
+    const res = runArtifactOptimization({
+      target: { source: 'timeline', project, recordIds: [bennettHitId, jeanHitId] },
+      actorId: bennettId,
+      inventory,
+      candidateSets: [noblesseSet, crimsonSet, berserkerSet],
+      options: {
+        mode: 'single',
+        setConstraint: { mode: 'set4', setId: crimsonSet.id },
+        topK: 3,
+      },
+    });
+
+    expect(res.status).toBe('completed');
+    expect(res.hasNonMonotonicWarning).toBe(false);
+    expect(res.candidates).toHaveLength(1);
+    const chosen = res.candidates[0];
+    expect(chosen.pieces.some(piece => piece.id === 'nb-off-ci')).toBe(true);
+
+    // Canonical check: draft writeback removes stale Noblesse 4pc buff even though 1pc Noblesse remains in build.sets!
+    const draft: Project = structuredClone(project);
+    const nextBuild: Build = {
+      ...bennettBuild,
+      sets: [crimsonSet, noblesseSet],
+      artifacts: chosen.pieces.map(piece => ({ ...piece.real!, inventory: null, sourceRefs: [] })),
+    };
+    applyTimelineCandidateBuildsToDraft(draft, new Map([[bennettId, nextBuild]]));
+    expect(draft.buffs!.some(interval => interval.buff.id.includes('noblesse'))).toBe(false);
+    expect(draft.buffs!.some(interval => interval.buff.id.includes('bennett'))).toBe(true);
+
+    const canonicalSum = evaluateTimeline(draft).points
+      .filter(point => point.id === bennettHitId || point.id === jeanHitId)
+      .reduce((sum, point) => sum + (point.value ?? 0), 0);
+    expect(chosen.expectedDamage).toBeCloseTo(canonicalSum, 6);
+
+    // Equipped-by-others scoping: single-actor optimization excludes unoptimized teammates as well as outsiders.
+    const accountChars = [
+      { id: 'c-bennett', build: bennettBuild, equipment: { flower: 'art-bennett' } },
+      { id: 'c-jean', build: jeanBuild, equipment: { flower: 'art-jean' } },
+      { id: 'c-other', equipment: { flower: 'art-other' } },
+    ];
+    expect(collectEquippedOutsideTeamIds(accountChars, project, [bennettId]).sort()).toEqual(['art-jean', 'art-other']);
+    expect(collectEquippedOutsideTeamIds(accountChars, project, [bennettId, jeanId])).toEqual(['art-other']);
   });
 });
