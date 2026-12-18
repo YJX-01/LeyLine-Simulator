@@ -1,4 +1,9 @@
 import { storageKeyFor } from '@leyline/schema/version';
+import {
+  defaultAnalysisPanelOrder,
+  normalizeAnalysisPanelOrder,
+  type AnalysisPanelId,
+} from '../domain/analysis/panel-order';
 import { newAxisTiming } from '../domain/timeline/actions/project-timing';
 import {
   defaultTimelineShortcutBindings,
@@ -135,6 +140,23 @@ function readTimelineShortcuts(): TimelineShortcutSettings {
   return defaults;
 }
 
+function readAnalysisPanelOrder(): AnalysisPanelId[] {
+  const key = storageKeyFor('analysis-panel-order');
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw === null) return defaultAnalysisPanelOrder();
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) {
+      removeInvalidStorageKey(key);
+      return defaultAnalysisPanelOrder();
+    }
+    return normalizeAnalysisPanelOrder(parsed);
+  } catch {
+    removeInvalidStorageKey(key);
+    return defaultAnalysisPanelOrder();
+  }
+}
+
 export const useLibraryPreferencesStore = defineStore('library-preferences', () => {
   const rows = ref<LibraryPageRows>(readRows());
   const axisAutosave = ref<AxisAutosaveSettings>(readAxisAutosave());
@@ -142,6 +164,7 @@ export const useLibraryPreferencesStore = defineStore('library-preferences', () 
   const timelineTiming = ref<ProjectTimingSettings>(initialTiming.settings);
   const hasSavedTimelineTiming = ref<boolean>(initialTiming.hasSaved);
   const timelineShortcuts = ref<TimelineShortcutSettings>(readTimelineShortcuts());
+  const analysisPanelOrder = ref<AnalysisPanelId[]>(readAnalysisPanelOrder());
 
   watch(rows, value => {
     try { localStorage.setItem(storageKeyFor('library-page-rows'), JSON.stringify(value)); } catch { /* Keep the in-memory preference. */ }
@@ -152,6 +175,9 @@ export const useLibraryPreferencesStore = defineStore('library-preferences', () 
   watch(timelineShortcuts, value => {
     try { localStorage.setItem(storageKeyFor('timeline-shortcuts'), JSON.stringify(value)); } catch { /* Keep the in-memory preference. */ }
   }, { deep: true, flush: 'sync' });
+  watch(analysisPanelOrder, value => {
+    try { localStorage.setItem(storageKeyFor('analysis-panel-order'), JSON.stringify(value)); } catch { /* Keep the in-memory preference. */ }
+  }, { flush: 'sync' });
 
   function setTimelineTiming(next: ProjectTimingSettings) {
     const parsed = projectTimingSchema.parse(next);
@@ -182,6 +208,12 @@ export const useLibraryPreferencesStore = defineStore('library-preferences', () 
   }
   function resetRows() { rows.value = { ...libraryPageRowDefaults }; }
   function resetAxisAutosave() { axisAutosave.value = { ...axisAutosaveDefaults }; }
+  function setAnalysisPanelOrder(next: readonly AnalysisPanelId[]) {
+    analysisPanelOrder.value = normalizeAnalysisPanelOrder(next);
+  }
+  function resetAnalysisPanelOrder() {
+    analysisPanelOrder.value = defaultAnalysisPanelOrder();
+  }
 
   return {
     rows,
@@ -198,5 +230,8 @@ export const useLibraryPreferencesStore = defineStore('library-preferences', () 
     resetTimelineShortcuts,
     resetTimelineShortcutBindings,
     shortcutKeycap,
+    analysisPanelOrder,
+    setAnalysisPanelOrder,
+    resetAnalysisPanelOrder,
   };
 });

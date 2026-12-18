@@ -1,4 +1,5 @@
 import { copyGeneratedFile, pruneGeneratedFiles } from '../../lib/assets/generated-files.mjs';
+import { existsSync } from 'node:fs';
 import { readFile, writeFile, readdir, mkdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -63,10 +64,35 @@ if (process.argv.includes('--capture')) {
     for (const child of item.children) production(child);
   }
   for (const id of productionRoots) production(id);
+  const priorInventory = existsSync(resolve(canonical, 'dependencies.json'))
+    ? await json(resolve(canonical, 'dependencies.json')).catch(() => null)
+    : null;
+  const priorRecords = new Map((priorInventory?.packages ?? []).map(pkg => [pkg.id, pkg]));
+  const priorBlocks = new Map();
+  if (existsSync(resolve(canonical, 'npm-LICENSES.txt'))) {
+    const priorArchive = await readFile(resolve(canonical, 'npm-LICENSES.txt'), 'utf8');
+    const parts = priorArchive.split(/\n\n(?=========== )/);
+    for (const part of parts.slice(1)) {
+      const match = /^========== ([^ ]+) \/ /.exec(part);
+      if (!match) continue;
+      const list = priorBlocks.get(match[1]) ?? [];
+      list.push(`\n\n${part}`);
+      priorBlocks.set(match[1], list);
+    }
+  }
   const records = [];
   const blocks = ['Third-party npm licenses and notices. Original texts are preserved below.\nScope: installed dependency graph, including development and optional platform packages.\nActual browser modules are listed separately in bundled-packages.json.\n'];
   for (const item of [...packages.values()].sort((a,b) => a.id.localeCompare(b.id, 'en'))) {
-    const manifest = await json(resolve(item.directory, 'package.json'));
+    const manifestPath = resolve(item.directory, 'package.json');
+    if (!existsSync(manifestPath)) {
+      const reused = priorRecords.get(item.id);
+      if (reused) {
+        records.push({ ...reused, direct:item.direct, productionDependencyClosure:item.production });
+        for (const text of priorBlocks.get(item.id) ?? []) blocks.push(text);
+      }
+      continue;
+    }
+    const manifest = await json(manifestPath);
     const repo = typeof manifest.repository === 'string' ? manifest.repository : manifest.repository?.url;
     const record = {
       id:item.id, name:item.name, version:item.version, license:manifest.license ?? manifest.licenses ?? 'UNDECLARED',

@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "inputs": {
-    "lockfile": "be658e20f5998e8381d17805e329936d6206fb8467080e9adf1a4bf3660b9520",
+    "lockfile": "777c85459c72194688280ba0c1aef1667c075585efeeeb23cdc7198d58e2bb49",
     "manifests": [
       {
         "path": "package.json",
@@ -9,7 +9,7 @@
       },
       {
         "path": "src/web/package.json",
-        "sha256": "238ca99da02552c54b15800bf2b033f3edf12ea22e243a4d0a230e9b3dab9031"
+        "sha256": "809feef51c59ea6daf50542dfd62f6cfc379615669d8c6797ce2c3b97a29cbca"
       },
       {
         "path": "src/schema/package.json",
@@ -28,19 +28,20 @@
   },
   "scope": "pnpm installed dependency graph including development/optional platform packages; SPDX declarations from package.json; complete upstream notices are archived in npm-LICENSES.txt",
   "archives": {
-    "npm-LICENSES.txt": "2531f6f5b995d5a71199571ff377d780e7d4e52d58f5a832b1f4a0693b2a7676"
+    "npm-LICENSES.txt": "beb850c75a1c20e9fa279af5b0ac3972da851d30f2ee89f8353aa74756ea5c2e"
   },
   "summary": {
-    "packages": 196,
-    "directPackages": 12,
-    "productionClosure": 33,
+    "packages": 199,
+    "directPackages": 13,
+    "productionClosure": 36,
     "licenseDeclarations": {
       "MIT": 172,
       "BSD-2-Clause": 4,
-      "Apache-2.0": 7,
+      "Apache-2.0": 8,
       "BlueOak-1.0.0": 5,
       "ISC": 7,
-      "BSD-3-Clause": 1
+      "BSD-3-Clause": 2,
+      "0BSD": 1
     },
     "declarationOnly": [
       "err-code@2.0.3",
@@ -2687,6 +2688,36 @@
       "noticeStatus": "packaged-text"
     },
     {
+      "id": "echarts@6.1.0",
+      "name": "echarts",
+      "version": "6.1.0",
+      "license": "Apache-2.0",
+      "repository": "https://github.com/apache/echarts",
+      "author": null,
+      "direct": [
+        {
+          "importer": "src/web/package.json",
+          "group": "dependencies"
+        }
+      ],
+      "productionDependencyClosure": true,
+      "desktopRuntime": false,
+      "os": null,
+      "cpu": null,
+      "licenseFiles": [
+        {
+          "name": "LICENSE",
+          "sha256": "634293835b43a6dd2094fa39182a3d9a6b9ca43b7fdb9ac354e8037af2a3093a"
+        },
+        {
+          "name": "NOTICE",
+          "sha256": "d491d358344f842685c1b1585970999db65fe30ecf7ef3867af8814f4016c016"
+        }
+      ],
+      "modified": [],
+      "noticeStatus": "packaged-text"
+    },
+    {
       "id": "electron@45.2.3",
       "name": "electron",
       "version": "45.2.3",
@@ -4095,6 +4126,31 @@
       "noticeStatus": "packaged-text"
     },
     {
+      "id": "tslib@2.3.0",
+      "name": "tslib",
+      "version": "2.3.0",
+      "license": "0BSD",
+      "repository": "https://github.com/Microsoft/tslib",
+      "author": "Microsoft Corp.",
+      "direct": [],
+      "productionDependencyClosure": true,
+      "desktopRuntime": false,
+      "os": null,
+      "cpu": null,
+      "licenseFiles": [
+        {
+          "name": "CopyrightNotice.txt",
+          "sha256": "dd835e67a9a297da32f9467d7677a5d02c8e50e10f15da43b810147c79c04b9b"
+        },
+        {
+          "name": "LICENSE.txt",
+          "sha256": "210b19e543130388c68654b7497e967119ce17145f66ab7d85688fbd70f08751"
+        }
+      ],
+      "modified": [],
+      "noticeStatus": "packaged-text"
+    },
+    {
       "id": "typescript@5.9.3",
       "name": "typescript",
       "version": "5.9.3",
@@ -4517,6 +4573,27 @@
         {
           "name": "LICENSE",
           "sha256": "3f1189b28e3866e0d979968d466b78f813f76827cfdca1fbb124cc0a5c8841f8"
+        }
+      ],
+      "modified": [],
+      "noticeStatus": "packaged-text"
+    },
+    {
+      "id": "zrender@6.1.0",
+      "name": "zrender",
+      "version": "6.1.0",
+      "license": "BSD-3-Clause",
+      "repository": "https://github.com/ecomfe/zrender",
+      "author": null,
+      "direct": [],
+      "productionDependencyClosure": true,
+      "desktopRuntime": false,
+      "os": null,
+      "cpu": null,
+      "licenseFiles": [
+        {
+          "name": "LICENSE",
+          "sha256": "a681e9d183c72b4af4856935893805eb48c08f0f5a3f260203db7444c20fb98a"
         }
       ],
       "modified": [],

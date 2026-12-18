@@ -1,25 +1,14 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import type { MarginalStatKey, SubstatMarginalResult } from '@leyline/engine';
+import EChartCanvas from '../charts/EChartCanvas.vue';
+import { buildStatGainCurveOption } from '../charts/matrix-options';
 import {
-  buildSmoothPath,
   collectChartSteps,
-  computeGainY,
-  computeHitColumns,
-  computeStepX,
-  computeYAxis,
   formatSignedPercent,
-  PAD_LEFT,
-  PAD_RIGHT,
-  PAD_TOP,
-  PLOT_BOTTOM,
-  PLOT_HEIGHT,
   preferredTone,
   readoutTooltip,
   statLabel,
-  SVG_HEIGHT,
-  SVG_WIDTH,
-  type ChartPoint,
   type ElementTone,
 } from './stat-gain-chart';
 
@@ -31,8 +20,8 @@ const props = defineProps<{
 }>();
 
 const hiddenStats = ref<Set<MarginalStatKey>>(new Set());
-const hoveredStat = ref<MarginalStatKey | null>(null);
 const activeRoll = ref<number>(10);
+const chartRef = ref<InstanceType<typeof EChartCanvas> | null>(null);
 
 function statTone(stat: MarginalStatKey): ElementTone {
   return props.toneMap.get(stat) ?? preferredTone[stat];
@@ -55,15 +44,15 @@ watch(
   { immediate: true },
 );
 
-watch(
-  () => props.entries,
-  entries => {
-    const valid = new Set(entries.map(entry => entry.stat));
-    if (hoveredStat.value && !valid.has(hoveredStat.value)) {
-      hoveredStat.value = null;
-    }
-  },
-);
+function highlightStat(stat: MarginalStatKey) {
+  if (hiddenStats.value.has(stat)) return;
+  chartRef.value?.dispatchAction({ type: 'highlight', seriesName: statLabel(stat) });
+}
+
+function downplayStat(stat: MarginalStatKey) {
+  if (hiddenStats.value.has(stat)) return;
+  chartRef.value?.dispatchAction({ type: 'downplay', seriesName: statLabel(stat) });
+}
 
 function toggleLegend(stat: MarginalStatKey) {
   const next = new Set(hiddenStats.value);
@@ -75,44 +64,31 @@ function toggleLegend(stat: MarginalStatKey) {
   hiddenStats.value = next;
 }
 
-function stepX(roll: number): number {
-  return computeStepX(chartSteps.value, roll);
+const chartOption = computed(() =>
+  buildStatGainCurveOption(
+    visibleChartEntries.value,
+    chartSteps.value,
+    activeRoll.value,
+    props.toneMap,
+  ),
+);
+
+function onChartClick(params: Record<string, unknown>) {
+  const idx = params.dataIndex;
+  if (typeof idx === 'number' && chartSteps.value[idx] != null) {
+    activeRoll.value = chartSteps.value[idx];
+  }
 }
 
-const hitColumns = computed(() => computeHitColumns(chartSteps.value));
-const yAxis = computed(() => computeYAxis(visibleChartEntries.value));
-
-const seriesList = computed(() =>
-  visibleChartEntries.value.map(entry => {
-    const orderedPoints = [...entry.curve]
-      .sort((a, b) => a.rolls - b.rolls)
-      .map<ChartPoint>(point => ({
-        rolls: point.rolls,
-        x: stepX(point.rolls),
-        y: computeGainY(yAxis.value, point.cumulativeGain),
-        addedValue: point.addedValue,
-        damage: point.damage,
-        cumulativeGain: point.cumulativeGain,
-        marginalGain: point.marginalGain,
-      }));
-    return {
+const activeReadouts = computed(() =>
+  visibleChartEntries.value.flatMap(entry => {
+    const ordered = [...entry.curve].sort((a, b) => a.rolls - b.rolls);
+    const point = ordered.find(item => item.rolls === activeRoll.value) ?? ordered[ordered.length - 1];
+    if (!point) return [];
+    return [{
       stat: entry.stat,
       label: statLabel(entry.stat),
       tone: statTone(entry.stat),
-      points: orderedPoints,
-      path: buildSmoothPath(orderedPoints),
-    };
-  }),
-);
-
-const activeReadouts = computed(() =>
-  seriesList.value.flatMap(series => {
-    const point = series.points.find(item => item.rolls === activeRoll.value) ?? series.points[series.points.length - 1];
-    if (!point) return [];
-    return [{
-      stat: series.stat,
-      label: series.label,
-      tone: series.tone,
       point,
     }];
   }),
@@ -132,8 +108,8 @@ const activeReadouts = computed(() =>
           :class="[`tone-${statTone(entry.stat)}`, { 'is-hidden': hiddenStats.has(entry.stat) }]"
           :aria-pressed="!hiddenStats.has(entry.stat)"
           @click="toggleLegend(entry.stat)"
-          @mouseenter="hoveredStat = entry.stat"
-          @mouseleave="hoveredStat = null"
+          @mouseenter="highlightStat(entry.stat)"
+          @mouseleave="downplayStat(entry.stat)"
         >
           <span class="legend-swatch" aria-hidden="true" />
           <span>{{ statLabel(entry.stat) }}</span>
@@ -141,94 +117,13 @@ const activeReadouts = computed(() =>
       </div>
     </div>
 
-    <div class="chart-frame">
-      <svg
-        class="analysis-chart-svg"
-        :viewBox="`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`"
-        role="img"
-        aria-label="1至10条词条收益折线图"
-      >
-        <g class="chart-grid">
-          <template v-for="tick in yAxis.ticks" :key="tick.label">
-            <line
-              class="chart-grid-line"
-              :class="{ 'is-zero': tick.value === 0 }"
-              :x1="PAD_LEFT"
-              :x2="SVG_WIDTH - PAD_RIGHT"
-              :y1="tick.y"
-              :y2="tick.y"
-            />
-            <text
-              class="chart-axis-text"
-              :x="PAD_LEFT - 8"
-              :y="tick.y"
-              text-anchor="end"
-              dominant-baseline="middle"
-              font-size="14"
-            >{{ tick.label }}</text>
-          </template>
-        </g>
-
-        <g class="chart-x-axis">
-          <text
-            v-for="step in chartSteps"
-            :key="step"
-            class="chart-axis-text"
-            :class="{ 'is-active': step === activeRoll }"
-            :x="stepX(step)"
-            :y="SVG_HEIGHT - 8"
-            text-anchor="middle"
-            font-size="14"
-          >{{ step }}</text>
-        </g>
-
-        <line
-          class="chart-focus-line"
-          :x1="stepX(activeRoll)"
-          :x2="stepX(activeRoll)"
-          :y1="PAD_TOP"
-          :y2="PLOT_BOTTOM"
-        />
-
-        <g
-          v-for="series in seriesList"
-          :key="series.stat"
-          class="chart-series"
-          :class="[
-            `tone-${series.tone}`,
-            {
-              'is-dimmed': hoveredStat != null && hoveredStat !== series.stat,
-              'is-highlighted': hoveredStat === series.stat,
-            },
-          ]"
-        >
-          <path class="chart-series-line" :d="series.path" />
-          <circle
-            v-for="point in series.points"
-            :key="point.rolls"
-            class="chart-series-dot"
-            :class="{ 'is-active': point.rolls === activeRoll }"
-            :cx="point.x"
-            :cy="point.y"
-            :r="point.rolls === activeRoll ? 4.5 : 2.6"
-          />
-        </g>
-
-        <g class="chart-hit-layer">
-          <rect
-            v-for="col in hitColumns"
-            :key="col.step"
-            class="chart-hit-col"
-            :x="col.x"
-            :y="PAD_TOP"
-            :width="col.width"
-            :height="PLOT_HEIGHT"
-            @mouseenter="activeRoll = col.step"
-            @click="activeRoll = col.step"
-          />
-        </g>
-      </svg>
-    </div>
+    <EChartCanvas
+      ref="chartRef"
+      :option="chartOption"
+      :height="256"
+      label="1至10条词条收益折线图"
+      @chart-click="onChartClick"
+    />
 
     <div class="step-selector" role="group" aria-label="选择追加词条数">
       <button
@@ -338,90 +233,6 @@ const activeReadouts = computed(() =>
   background: var(--line);
 }
 
-.chart-frame {
-  min-width: 0;
-  padding: 8px;
-  border: 1px solid var(--line);
-  border-radius: var(--control-radius);
-  background: var(--surface);
-}
-
-.analysis-chart-svg {
-  display: block;
-  width: 100%;
-  max-width: 100%;
-  height: auto;
-  fill: none;
-  stroke: none;
-}
-
-.chart-grid-line {
-  stroke: var(--line);
-  stroke-width: 1;
-  stroke-dasharray: 3 3;
-}
-
-.chart-grid-line.is-zero {
-  stroke: color-mix(in srgb, var(--muted) 55%, var(--line));
-  stroke-dasharray: none;
-}
-
-.chart-focus-line {
-  stroke: color-mix(in srgb, var(--element-hydro-primary) 65%, var(--line));
-  stroke-width: 1.5;
-  stroke-dasharray: 4 3;
-}
-
-.analysis-chart-svg .chart-axis-text {
-  fill: var(--muted);
-  stroke: none;
-  font-size: var(--font-body);
-  font-variant-numeric: tabular-nums;
-}
-
-.analysis-chart-svg .chart-axis-text.is-active {
-  fill: var(--ink);
-  font-weight: 700;
-}
-
-.chart-series {
-  transition: opacity 140ms ease;
-}
-
-.chart-series.is-dimmed {
-  opacity: 0.25;
-}
-
-.chart-series-line {
-  fill: none;
-  stroke: var(--tone-primary);
-  stroke-width: 2.25;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.chart-series.is-highlighted .chart-series-line {
-  stroke-width: 3.25;
-}
-
-.chart-series-dot {
-  fill: var(--surface-raised);
-  stroke: var(--tone-primary);
-  stroke-width: 1.8;
-}
-
-.chart-series-dot.is-active {
-  fill: var(--tone-primary);
-  stroke: var(--surface-raised);
-  stroke-width: 2;
-}
-
-.chart-hit-col {
-  fill: transparent;
-  stroke: none;
-  cursor: pointer;
-}
-
 .step-selector {
   display: flex;
   flex-wrap: wrap;
@@ -496,11 +307,5 @@ const activeReadouts = computed(() =>
 .readout-value {
   color: var(--tone-deep);
   font-variant-numeric: tabular-nums;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .chart-series {
-    transition: none;
-  }
 }
 </style>

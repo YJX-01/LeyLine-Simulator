@@ -56,6 +56,13 @@ export default defineConfig({
     manifest: true,
     assetsInlineLimit: 1024,
     rollupOptions: {
+      output: {
+        manualChunks(id) {
+          const normalized = id.replaceAll('\\', '/');
+          if (normalized.includes('/node_modules/zrender/')) return 'viz-zrender';
+          return undefined;
+        },
+      },
       onwarn(warning, warn) {
         // Upstream zod@4.6.7 prose comments mention `@__PURE__`, triggering Rollup INVALID_ANNOTATION noise.
         if (

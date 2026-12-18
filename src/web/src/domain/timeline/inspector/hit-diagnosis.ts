@@ -8,6 +8,7 @@ import {
   type AttributePanel,
   type Build,
   type DamagePoint,
+  type Element,
   type Enemy,
   type EvaluationResult,
   type Project,
@@ -32,6 +33,7 @@ import {
   calculatorPersonalInfusion,
   calculatorSelectableRadiance,
   inputNames,
+  reactionNames,
   readCalculatorPersonalInfusion,
   readCalculatorRadiance,
   selectionFacts,
@@ -39,7 +41,7 @@ import {
 } from '../../calculator';
 import type { FormulaNode } from '../../shared/formula-tree';
 import { stripRichText } from '../../shared/rich-text';
-import { formatRecordLabel } from '../../shared/workbench-labels';
+import { damageFamilyLabel, formatRecordLabel, realElementLabel } from '../../shared/workbench-labels';
 import { defaultEnemy } from '../../workbench/axis-input';
 import { stripSeparatorDot } from '../nle/layers';
 import {
@@ -428,6 +430,7 @@ export function buildTimelineDamageDiagnosis(
 export interface TimelineDamageSelectionActorRow {
   actorId: string;
   actorName: string;
+  element?: Element;
   hitCount: number;
   knownCount: number;
   expectedDamage: number;
@@ -438,7 +441,18 @@ export interface TimelineDamageSelectionSkillRow {
   key: string;
   actorId: string;
   actorName: string;
+  element?: Element;
   label: string;
+  hitCount: number;
+  knownCount: number;
+  expectedDamage: number;
+  share: number;
+}
+
+export interface TimelineDamageSelectionBucketRow {
+  key: string;
+  label: string;
+  element?: Element;
   hitCount: number;
   knownCount: number;
   expectedDamage: number;
@@ -450,6 +464,11 @@ export interface TimelineDamageSelectionHitRow {
   timeMs: number;
   actorId: string;
   actorName: string;
+  skillKey?: string;
+  skillLabel?: string;
+  element?: Element;
+  reactionKey?: string;
+  reactionLabel?: string;
   label: string;
   expectedDamage: number | null;
   evaluatedCritMode: 'critical' | 'noncritical' | 'expected' | null;
@@ -467,6 +486,8 @@ export interface TimelineDamageSelectionSummary {
   dps: number | null;
   byActor: TimelineDamageSelectionActorRow[];
   bySkill: TimelineDamageSelectionSkillRow[];
+  byElement: TimelineDamageSelectionBucketRow[];
+  byReaction: TimelineDamageSelectionBucketRow[];
   hits: TimelineDamageSelectionHitRow[];
 }
 
@@ -531,11 +552,18 @@ export function summarizeTimelineDamageSelection(
   const pointMap = new Map((result?.points ?? []).map(point => [point.id, point]));
   const byActorMap = new Map<string, TimelineDamageSelectionActorRow>();
   const bySkillMap = new Map<string, TimelineDamageSelectionSkillRow>();
+  const byElementMap = new Map<string, TimelineDamageSelectionBucketRow>();
+  const byReactionMap = new Map<string, TimelineDamageSelectionBucketRow>();
   const rawHits: {
     recordId: string;
     timeMs: number;
     actorId: string;
     actorName: string;
+    skillKey: string;
+    skillLabel: string;
+    element?: Element;
+    reactionKey: string;
+    reactionLabel: string;
     label: string;
     expectedDamage: number | null;
     evaluatedCritMode: 'critical' | 'noncritical' | 'expected' | null;
@@ -548,17 +576,45 @@ export function summarizeTimelineDamageSelection(
     const primaryActorId = getHitRecipientActorIds(record)[0] ?? record.actor;
     const actor = actorMap.get(primaryActorId);
     const actorName = actor?.name ?? actor?.build?.character.identity.name ?? primaryActorId;
+    const actorElement = actor?.build?.character.identity.element ?? actor?.element;
     const point = pointMap.get(record.id);
     const selected = record.damage ? findBuildHit(actor?.build, record.damage.hit) : undefined;
     const headline = computeDamageHeadlineTotals(point, selected);
     const expected = headline.expectedDamage
       ?? (point?.value != null && Number.isFinite(point.value) ? point.value : null);
 
+    const resolvedElement: Element | undefined = record.reactionEvent?.element
+      ?? (record.damage && selected
+        ? calculatorHitElement(project, record.damage, selected, record.actor, record.timeMs, record.id)
+        : undefined)
+      ?? selected?.hit.element
+      ?? actorElement;
+
+    let reactionKey = 'direct';
+    let reactionLabel = '直伤';
+    if (record.reactionEvent) {
+      reactionKey = record.reactionEvent.family;
+      reactionLabel = damageFamilyLabel(record.reactionEvent.family);
+    } else if (record.damage?.reaction && record.damage.reaction !== 'none') {
+      const rType = typeof record.damage.reaction === 'string'
+        ? record.damage.reaction
+        : record.damage.reaction.type;
+      reactionKey = rType;
+      reactionLabel = (reactionNames as Record<string, string>)[rType] ?? damageFamilyLabel(rType);
+    } else {
+      const outputFamily = point?.real?.structured?.outputs[0]?.family;
+      if (outputFamily && outputFamily !== 'ordinary' && outputFamily !== 'resistance-only') {
+        reactionKey = outputFamily;
+        reactionLabel = damageFamilyLabel(outputFamily);
+      }
+    }
+
     let row = byActorMap.get(primaryActorId);
     if (!row) {
       row = {
         actorId: primaryActorId,
         actorName,
+        ...(actorElement ? { element: actorElement } : {}),
         hitCount: 0,
         knownCount: 0,
         expectedDamage: 0,
@@ -587,6 +643,7 @@ export function summarizeTimelineDamageSelection(
         key: skillKey,
         actorId: primaryActorId,
         actorName,
+        ...(resolvedElement ? { element: resolvedElement } : {}),
         label: skillLabel,
         hitCount: 0,
         knownCount: 0,
@@ -597,13 +654,48 @@ export function summarizeTimelineDamageSelection(
     }
     skillRow.hitCount++;
 
+    const elementKey = resolvedElement ?? 'physical';
+    let elementRow = byElementMap.get(elementKey);
+    if (!elementRow) {
+      elementRow = {
+        key: elementKey,
+        label: `${realElementLabel(elementKey)}伤害`,
+        element: elementKey,
+        hitCount: 0,
+        knownCount: 0,
+        expectedDamage: 0,
+        share: 0,
+      };
+      byElementMap.set(elementKey, elementRow);
+    }
+    elementRow.hitCount++;
+
+    let reactionRow = byReactionMap.get(reactionKey);
+    if (!reactionRow) {
+      reactionRow = {
+        key: reactionKey,
+        label: reactionLabel,
+        ...(resolvedElement ? { element: resolvedElement } : {}),
+        hitCount: 0,
+        knownCount: 0,
+        expectedDamage: 0,
+        share: 0,
+      };
+      byReactionMap.set(reactionKey, reactionRow);
+    }
+    reactionRow.hitCount++;
+
     if (expected !== null && Number.isFinite(expected)) {
       knownCount++;
       row.knownCount++;
       skillRow.knownCount++;
+      elementRow.knownCount++;
+      reactionRow.knownCount++;
       totalExpectedDamage += expected;
       row.expectedDamage += expected;
       skillRow.expectedDamage += expected;
+      elementRow.expectedDamage += expected;
+      reactionRow.expectedDamage += expected;
     }
 
     rawHits.push({
@@ -611,6 +703,11 @@ export function summarizeTimelineDamageSelection(
       timeMs: record.timeMs,
       actorId: primaryActorId,
       actorName,
+      skillKey,
+      skillLabel,
+      ...(resolvedElement ? { element: resolvedElement } : {}),
+      reactionKey,
+      reactionLabel,
       label: hitLabel,
       expectedDamage: expected !== null && Number.isFinite(expected) ? expected : null,
       evaluatedCritMode: headline.evaluatedCritMode,
@@ -631,6 +728,20 @@ export function summarizeTimelineDamageSelection(
     }))
     .sort((a, b) => b.expectedDamage - a.expectedDamage || b.hitCount - a.hitCount || a.label.localeCompare(b.label));
 
+  const byElement = [...byElementMap.values()]
+    .map(row => ({
+      ...row,
+      share: totalExpectedDamage > 0 ? row.expectedDamage / totalExpectedDamage : 0,
+    }))
+    .sort((a, b) => b.expectedDamage - a.expectedDamage || b.hitCount - a.hitCount || a.label.localeCompare(b.label));
+
+  const byReaction = [...byReactionMap.values()]
+    .map(row => ({
+      ...row,
+      share: totalExpectedDamage > 0 ? row.expectedDamage / totalExpectedDamage : 0,
+    }))
+    .sort((a, b) => b.expectedDamage - a.expectedDamage || b.hitCount - a.hitCount || a.label.localeCompare(b.label));
+
   const hits: TimelineDamageSelectionHitRow[] = rawHits.map(item => ({
     ...item,
     share: item.expectedDamage !== null && totalExpectedDamage > 0 ? item.expectedDamage / totalExpectedDamage : 0,
@@ -645,7 +756,9 @@ export function summarizeTimelineDamageSelection(
   const endMs = explicitRange
     ? explicitRange.endMs
     : records.length ? records[records.length - 1].timeMs : null;
-  const durationMs = startMs !== null && endMs !== null && endMs > startMs ? endMs - startMs : null;
+  const durationMs = startMs !== null && endMs !== null && Number.isFinite(startMs) && Number.isFinite(endMs) && endMs > startMs
+    ? endMs - startMs
+    : null;
   const dps = durationMs !== null && knownCount > 0 ? totalExpectedDamage / (durationMs / 1000) : null;
 
   return {
@@ -659,6 +772,8 @@ export function summarizeTimelineDamageSelection(
     dps,
     byActor,
     bySkill,
+    byElement,
+    byReaction,
     hits,
   };
 }

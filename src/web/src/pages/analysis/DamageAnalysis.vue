@@ -1,11 +1,15 @@
 <script setup lang="ts">
-import { defineAsyncComponent } from 'vue';
+import { defineAsyncComponent, ref, watch } from 'vue';
 import AnalysisContextBar from '../../components/analysis/AnalysisContextBar.vue';
+import AnalysisLayoutDialog from '../../components/analysis/AnalysisLayoutDialog.vue';
 import AnalysisPreviewBanner from '../../components/analysis/AnalysisPreviewBanner.vue';
 import ArtifactOptimizerPanel from '../../components/analysis/ArtifactOptimizerPanel.vue';
+import BuffChordPanel from '../../components/analysis/BuffChordPanel.vue';
 import BuffContributionPanel from '../../components/analysis/BuffContributionPanel.vue';
+import DamageCompositionPanel from '../../components/analysis/DamageCompositionPanel.vue';
 import MultiplierDiffPanel from '../../components/analysis/MultiplierDiffPanel.vue';
 import StatGainPanel from '../../components/analysis/StatGainPanel.vue';
+import TimelineEvolutionPanel from '../../components/analysis/TimelineEvolutionPanel.vue';
 import LibraryCornerOrnaments from '../../components/library/LibraryCornerOrnaments.vue';
 import LibraryEmptyState from '../../components/library/LibraryEmptyState.vue';
 import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';
@@ -13,6 +17,7 @@ import { useErrorToast } from '../../composables/use-error-toast';
 import type { AnalysisSourceKind } from '../../domain/analysis/types';
 import type { useAxisEditorStore } from '../../stores/axis-editor';
 import type { useAxisWorkspaceStore } from '../../stores/axis-workspace';
+import { useLibraryPreferencesStore } from '../../stores/library-preferences';
 import { useDamageAnalysisPage, type AnalysisViewMode } from './use-damage-analysis-page';
 
 const SavedDamageList = defineAsyncComponent(() => import('../../components/calculator/SavedDamageList.vue'));
@@ -120,6 +125,14 @@ useErrorToast(
     },
   },
 );
+
+const preferences = useLibraryPreferencesStore();
+const layoutDialogOpen = ref(false);
+
+const selectedCompositionActorId = ref<string | null>(null);
+watch([analysisSource, timelineScope, () => timelineSummary.value?.recordIds.join(',')], () => {
+  selectedCompositionActorId.value = null;
+});
 </script>
 
 <template>
@@ -139,6 +152,15 @@ useErrorToast(
         <span v-if="isViewingSaved" class="library-page-status">已存伤害快照</span>
       </div>
       <div class="library-page-actions">
+        <button
+          v-if="viewMode === 'visualization'"
+          type="button"
+          class="ui-action soft"
+          data-accent="anemo"
+          data-size="md"
+          aria-haspopup="dialog"
+          @click="layoutDialogOpen = true"
+        >区块顺序</button>
         <button
           v-if="isViewingSaved && liveSnapshot"
           type="button"
@@ -220,32 +242,60 @@ useErrorToast(
             @exit="exitPreviewComparison"
           />
 
-          <StatGainPanel
-            v-model:tier="rollTier"
-            v-model:crit-mode="analysisCritMode"
-            :result="analysisResult?.marginal"
-            :actor-breakdowns="analysisResult?.marginalsByActor"
-            :loading="analysisLoading"
-            hide-crit-mode
-          />
-          <BuffContributionPanel
-            :result="analysisResult?.attributions"
-            :loading="analysisLoading"
-          />
-          <MultiplierDiffPanel
-            v-if="analysisLoading || analysisResult?.critBalance || formulaTree || (timelineSummary && timelineSummary.hitCount > 1)"
-            :crit-balance="analysisResult?.critBalance"
-            :damage-visual="activeDamageVisual"
-            :diff="analysisResult?.multiplierDiff ?? activePreviewCandidate?.multiplierDiff"
-            :formula-tree="formulaTree"
-            :composition="timelineSummary"
-            :inspected-record-id="inspectedHitId"
-            :inspected-formula-tree="inspectedHitFormulaTree"
-            :time-unit="timelineTimeUnit"
-            :fps="timelineFps"
-            :loading="analysisLoading"
-            @select-record="selectInspectedHit"
-          />
+          <template v-for="panelId in preferences.analysisPanelOrder" :key="panelId">
+            <DamageCompositionPanel
+              v-if="panelId === 'composition'"
+              :composition="timelineSummary"
+              :formula-tree="formulaTree"
+              :attributions="analysisResult?.attributions"
+              :selected-actor-id="selectedCompositionActorId"
+              :loading="analysisLoading"
+              @select-actor="selectedCompositionActorId = $event"
+            />
+            <TimelineEvolutionPanel
+              v-else-if="panelId === 'evolution'"
+              :composition="timelineSummary"
+              :loading="analysisLoading"
+            />
+            <StatGainPanel
+              v-else-if="panelId === 'stat-gain'"
+              v-model:tier="rollTier"
+              v-model:crit-mode="analysisCritMode"
+              :result="analysisResult?.marginal"
+              :actor-breakdowns="analysisResult?.marginalsByActor"
+              :crit-balance="analysisResult?.critBalance"
+              :loading="analysisLoading"
+              hide-crit-mode
+            />
+            <BuffChordPanel
+              v-else-if="panelId === 'buff-chord'"
+              :result="analysisResult?.attributions"
+              :composition="timelineSummary"
+              :role-name="activeRoleName"
+              :loading="analysisLoading"
+            />
+            <BuffContributionPanel
+              v-else-if="panelId === 'buff-contribution'"
+              :result="analysisResult?.attributions"
+              :loading="analysisLoading"
+            />
+            <MultiplierDiffPanel
+              v-else-if="panelId === 'multiplier-diff' && (analysisLoading || analysisResult?.critBalance || formulaTree || (timelineSummary && timelineSummary.hitCount > 1))"
+              :crit-balance="analysisResult?.critBalance"
+              :damage-visual="activeDamageVisual"
+              :diff="analysisResult?.multiplierDiff ?? activePreviewCandidate?.multiplierDiff"
+              :formula-tree="formulaTree"
+              :composition="timelineSummary"
+              :selected-actor-id="selectedCompositionActorId"
+              :inspected-record-id="inspectedHitId"
+              :inspected-formula-tree="inspectedHitFormulaTree"
+              :time-unit="timelineTimeUnit"
+              :fps="timelineFps"
+              :loading="analysisLoading"
+              @select-record="selectInspectedHit"
+              @clear-actor-filter="selectedCompositionActorId = null"
+            />
+          </template>
         </div>
         <ArtifactOptimizerPanel
           v-show="viewMode === 'optimizer'"
@@ -297,23 +347,41 @@ useErrorToast(
           @exit="exitPreviewComparison"
         />
 
-        <StatGainPanel
-          v-model:tier="rollTier"
-          v-model:crit-mode="analysisCritMode"
-          :result="analysisResult?.marginal"
-          :loading="analysisLoading"
-        />
-        <BuffContributionPanel
-          :result="analysisResult?.attributions"
-          :loading="analysisLoading"
-        />
-        <MultiplierDiffPanel
-          :crit-balance="analysisResult?.critBalance"
-          :damage-visual="activeDamageVisual"
-          :diff="analysisResult?.multiplierDiff ?? previewCandidate?.candidate.multiplierDiff"
-          :formula-tree="formulaTree"
-          :loading="analysisLoading"
-        />
+        <template v-for="panelId in preferences.analysisPanelOrder" :key="panelId">
+          <DamageCompositionPanel
+            v-if="panelId === 'composition'"
+            :formula-tree="formulaTree"
+            :attributions="analysisResult?.attributions"
+            :loading="analysisLoading"
+          />
+          <StatGainPanel
+            v-else-if="panelId === 'stat-gain'"
+            v-model:tier="rollTier"
+            v-model:crit-mode="analysisCritMode"
+            :result="analysisResult?.marginal"
+            :crit-balance="analysisResult?.critBalance"
+            :loading="analysisLoading"
+          />
+          <BuffChordPanel
+            v-else-if="panelId === 'buff-chord'"
+            :result="analysisResult?.attributions"
+            :role-name="activeRoleName"
+            :loading="analysisLoading"
+          />
+          <BuffContributionPanel
+            v-else-if="panelId === 'buff-contribution'"
+            :result="analysisResult?.attributions"
+            :loading="analysisLoading"
+          />
+          <MultiplierDiffPanel
+            v-else-if="panelId === 'multiplier-diff'"
+            :crit-balance="analysisResult?.critBalance"
+            :damage-visual="activeDamageVisual"
+            :diff="analysisResult?.multiplierDiff ?? previewCandidate?.candidate.multiplierDiff"
+            :formula-tree="formulaTree"
+            :loading="analysisLoading"
+          />
+        </template>
       </div>
 
       <ArtifactOptimizerPanel
@@ -340,6 +408,15 @@ useErrorToast(
       @close="savedPickerOpen = false"
       @open="openSavedDamage"
       @deleted="onSavedDeleted"
+    />
+
+    <AnalysisLayoutDialog
+      v-if="layoutDialogOpen"
+      :order="preferences.analysisPanelOrder"
+      :is-timeline-source="isTimelineSource"
+      @update:order="preferences.setAnalysisPanelOrder"
+      @reset="preferences.resetAnalysisPanelOrder"
+      @close="layoutDialogOpen = false"
     />
   </section>
 </template>

@@ -20,6 +20,7 @@ const props = withDefaults(defineProps<{
   diff?: MultiplierDiffResult | null;
   formulaTree?: FormulaNode | null;
   composition?: TimelineDamageSelectionSummary | null;
+  selectedActorId?: string | null;
   inspectedRecordId?: string | null;
   inspectedFormulaTree?: FormulaNode | null;
   timeUnit?: TimeUnit;
@@ -30,6 +31,7 @@ const props = withDefaults(defineProps<{
   diff: null,
   formulaTree: null,
   composition: null,
+  selectedActorId: null,
   inspectedRecordId: null,
   inspectedFormulaTree: null,
   timeUnit: 's',
@@ -39,6 +41,7 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'select-record': [recordId: string | null];
+  'clear-actor-filter': [];
 }>();
 
 const formulaExpanded = ref(false);
@@ -66,6 +69,17 @@ watch(
 
 const isMultiHit = computed(() => (props.composition?.hitCount ?? 0) > 1);
 
+const filteredHits = computed(() => {
+  const hits = props.composition?.hits ?? [];
+  if (!props.selectedActorId) return hits;
+  return hits.filter(hit => hit.actorId === props.selectedActorId);
+});
+
+const selectedActorName = computed(() => {
+  if (!props.selectedActorId || !props.composition) return '';
+  return props.composition.byActor.find(a => a.actorId === props.selectedActorId)?.actorName ?? '';
+});
+
 const hasContent = computed(() =>
   isMultiHit.value || Boolean(props.critBalance || props.diff?.buckets.length || props.formulaTree),
 );
@@ -73,11 +87,6 @@ const hasContent = computed(() =>
 function formatShare(share: number): string {
   if (!Number.isFinite(share) || share <= 0) return '0%';
   return `${(share * 100).toFixed(1)}%`;
-}
-
-function shareWidth(share: number): string {
-  if (!Number.isFinite(share) || share <= 0) return '0%';
-  return `${Math.max(2, Math.min(100, share * 100))}%`;
 }
 
 function formulaCritNote(hit: TimelineDamageSelectionHitRow): string {
@@ -112,42 +121,22 @@ function formulaCritNote(hit: TimelineDamageSelectionHitRow): string {
     </p>
 
     <template v-else-if="isMultiHit && composition">
-      <div class="composition-grid">
-        <div class="composition-block">
-          <h3 class="subblock-title">按角色占比</h3>
-          <ul class="share-list">
-            <li v-for="row in composition.byActor" :key="row.actorId" class="share-row">
-              <span class="share-name">{{ row.actorName }}</span>
-              <span class="share-count">{{ row.hitCount }} 段</span>
-              <span class="share-track" aria-hidden="true">
-                <i class="is-anemo" :style="{ width: row.knownCount > 0 ? shareWidth(row.share) : '0%' }" />
-              </span>
-              <strong class="share-dmg">{{ row.knownCount > 0 ? formatExpected(row.expectedDamage) : '—' }}</strong>
-              <span class="share-pct">{{ row.knownCount > 0 ? formatShare(row.share) : '—' }}</span>
-            </li>
-          </ul>
-        </div>
-
-        <div class="composition-block">
-          <h3 class="subblock-title">按技能占比</h3>
-          <ul class="share-list">
-            <li v-for="row in composition.bySkill" :key="row.key" class="share-row">
-              <span class="share-name" :title="`${row.actorName} ${row.label}`">{{ row.actorName }} {{ row.label }}</span>
-              <span class="share-count">{{ row.hitCount }} 段</span>
-              <span class="share-track" aria-hidden="true">
-                <i class="is-hydro" :style="{ width: row.knownCount > 0 ? shareWidth(row.share) : '0%' }" />
-              </span>
-              <strong class="share-dmg">{{ row.knownCount > 0 ? formatExpected(row.expectedDamage) : '—' }}</strong>
-              <span class="share-pct">{{ row.knownCount > 0 ? formatShare(row.share) : '—' }}</span>
-            </li>
-          </ul>
-        </div>
-      </div>
-
       <div class="analysis-subblock">
-        <h3 class="subblock-title">逐条伤害明细</h3>
+        <div class="subblock-head">
+          <h3 class="subblock-title">
+            {{ selectedActorName ? `${selectedActorName} 逐条伤害明细 (${filteredHits.length} 段)` : '逐条伤害明细' }}
+          </h3>
+          <button
+            v-if="selectedActorId"
+            type="button"
+            class="ui-action soft"
+            data-accent="hydro"
+            data-size="sm"
+            @click="emit('clear-actor-filter')"
+          >显示全部角色</button>
+        </div>
         <ul class="hit-drill-list">
-          <li v-for="hit in composition.hits" :key="hit.recordId" class="hit-drill-item">
+          <li v-for="hit in filteredHits" :key="hit.recordId" class="hit-drill-item">
             <button
               type="button"
               class="hit-drill-trigger"
@@ -264,19 +253,12 @@ function formulaCritNote(hit: TimelineDamageSelectionHitRow): string {
   text-align: center;
 }
 
-.composition-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
-  min-width: 0;
-}
-
-.composition-block {
-  display: grid;
-  align-content: start;
-  gap: 10px;
+.subblock-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -287,7 +269,6 @@ function formulaCritNote(hit: TimelineDamageSelectionHitRow): string {
   font-weight: 700;
 }
 
-.share-list,
 .hit-drill-list {
   display: grid;
   gap: 8px;
@@ -297,29 +278,6 @@ function formulaCritNote(hit: TimelineDamageSelectionHitRow): string {
   min-width: 0;
 }
 
-.share-row {
-  display: grid;
-  grid-template-columns: minmax(72px, 1.15fr) auto minmax(52px, 1fr) auto 52px;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 10px;
-  border: 1px solid var(--line);
-  border-radius: var(--control-radius);
-  background: var(--surface);
-  font-variant-numeric: tabular-nums;
-  min-width: 0;
-}
-
-.share-name {
-  color: var(--ink);
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.share-count,
-.share-pct,
 .hit-time,
 .hit-pct {
   color: var(--muted);
@@ -327,29 +285,6 @@ function formulaCritNote(hit: TimelineDamageSelectionHitRow): string {
   white-space: nowrap;
 }
 
-.share-track {
-  height: 10px;
-  border-radius: 5px;
-  background: var(--surface-subtle);
-  overflow: hidden;
-  min-width: 0;
-}
-
-.share-track > i {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-}
-
-.share-track > i.is-anemo {
-  background: var(--element-anemo-primary);
-}
-
-.share-track > i.is-hydro {
-  background: var(--element-hydro-primary);
-}
-
-.share-dmg,
 .hit-dmg {
   color: var(--ink);
   font-weight: 700;
@@ -432,12 +367,6 @@ function formulaCritNote(hit: TimelineDamageSelectionHitRow): string {
 
 .formula-wrap {
   min-width: 0;
-}
-
-@media (max-width: 820px) {
-  .composition-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 @media (max-width: 560px) {

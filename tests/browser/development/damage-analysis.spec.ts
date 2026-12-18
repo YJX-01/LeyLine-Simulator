@@ -161,25 +161,44 @@ test('damage analysis renders substat marginals, buff attributions, crit balance
   });
   await expect(calc.getByTestId('calculator-expected')).toHaveText(/[1-9]/);
 
-  await expect(page.locator('.nav-group[data-domain="project"] button')).toHaveText(['时间轴', '伤害计算', '伤害分析', '圣遗物优化']);
+  await expect(page.locator('.nav-group[data-domain="project"] button')).toHaveText(['时间轴', '伤害计算', '伤害分析', '圣遗物优化', '伤害反推']);
   await page.getByTestId('workspace-nav-analysis').click();
   const analysis = page.getByRole('region', { name: '伤害分析', exact: true });
   await expect(analysis.getByRole('region', { name: '分析对象', exact: true })).toContainText('琴');
 
+  // Verify single-hit ECharts composition & flow panel (Sankey -> Donut -> Treemap)
+  const compositionPanel = analysis.getByRole('region', { name: '伤害构成与流向', exact: true });
+  await expect(compositionPanel).toBeVisible({ timeout: 20000 });
+  await expect(compositionPanel.locator('canvas').first()).toBeVisible({ timeout: 20000 });
+  if (await compositionPanel.getByRole('button', { name: '环形图', exact: true }).count()) {
+    await compositionPanel.getByRole('button', { name: '环形图', exact: true }).click();
+    await expect(compositionPanel.getByRole('img', { name: '乘区来源构成环形图', exact: true })).toBeVisible();
+    await compositionPanel.getByRole('button', { name: '矩形树图', exact: true }).click();
+    await expect(compositionPanel.getByRole('img', { name: '乘区来源矩形树图', exact: true })).toBeVisible();
+  }
+
   const statGain = analysis.getByRole('region', { name: '词条边际收益', exact: true });
   await expect(statGain.locator('.rank-row').first()).toBeVisible({ timeout: 20000 });
   await expect(statGain.getByRole('img', { name: '1至10条词条收益折线图', exact: true })).toBeVisible();
+  await expect(statGain.getByRole('img', { name: '1至10条词条收益折线图', exact: true }).locator('canvas').first()).toBeVisible();
   const initialFirstGain = await statGain.locator('.rank-row .rank-gain').first().textContent();
 
   await statGain.getByRole('button', { name: '最高档', exact: true }).click();
   await expect(statGain.locator('.rank-row .rank-gain').first()).not.toHaveText(initialFirstGain!);
   await statGain.getByRole('group', { name: '选择追加词条数', exact: true }).getByRole('button', { name: '5', exact: true }).click();
   await expect(statGain.locator('.readout-title')).toHaveText('追加 5 条');
+  await statGain.getByRole('button', { name: '双暴热力', exact: true }).click();
+  await expect(statGain.getByRole('img', { name: '双暴配比期望倍率热力方格图', exact: true }).locator('canvas').first()).toBeVisible();
+  await statGain.getByRole('button', { name: '收益曲线', exact: true }).click();
   await statGain.getByRole('button', { name: '暴击', exact: true }).click();
   await expect(statGain.locator('.rank-row').first()).toBeVisible();
 
+  const buffChordPanel = analysis.getByRole('region', { name: '增益作用和弦图', exact: true });
+  await expect(buffChordPanel.getByRole('img', { name: '增益作用关系和弦图', exact: true }).locator('canvas').first()).toBeVisible();
+
   const buffPanel = analysis.getByRole('region', { name: '增益边际贡献', exact: true });
   await expect(buffPanel.locator('.buff-row').first()).toBeVisible();
+  await expect(buffPanel.locator('canvas')).toHaveCount(0);
 
   const multiplierPanel = analysis.getByRole('region', { name: '乘区归因与双暴', exact: true });
   await expect(multiplierPanel.getByText('双暴配比与伤害区间', { exact: true })).toBeVisible();
@@ -187,6 +206,22 @@ test('damage analysis renders substat marginals, buff attributions, crit balance
   await expect(multiplierPanel.locator('.diff-row').first()).toBeVisible();
   await multiplierPanel.getByRole('button', { name: '展开乘区明细', exact: true }).click();
   await expect(multiplierPanel.locator('.formula-cascade')).toBeVisible();
+
+  // Verify panel order customization dialog & live reordering
+  await analysis.getByRole('button', { name: '区块顺序', exact: true }).click();
+  const layoutDialog = page.getByRole('dialog', { name: '分析区块顺序', exact: true });
+  await expect(layoutDialog).toBeVisible();
+  await layoutDialog.getByRole('button', { name: '上移词条边际收益', exact: true }).click();
+  await layoutDialog.getByRole('button', { name: '上移词条边际收益', exact: true }).click();
+  await layoutDialog.getByRole('button', { name: '完成', exact: true }).click();
+  await expect(layoutDialog).toHaveCount(0);
+  await expect(analysis.locator('.analysis-visualizations > section').first()).toHaveAttribute('aria-label', '词条边际收益');
+
+  await analysis.getByRole('button', { name: '区块顺序', exact: true }).click();
+  const layoutDialogReset = page.getByRole('dialog', { name: '分析区块顺序', exact: true });
+  await layoutDialogReset.getByRole('button', { name: '恢复默认', exact: true }).click();
+  await layoutDialogReset.getByRole('button', { name: '完成', exact: true }).click();
+  await expect(analysis.locator('.analysis-visualizations > section').first()).toHaveAttribute('aria-label', '伤害构成与流向');
 
   await expectAnalysisDesignContracts(page);
 

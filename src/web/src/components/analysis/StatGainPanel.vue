@@ -1,7 +1,16 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import type { MarginalStatKey, RollTierMode, SubstatMarginalEntry, SubstatMarginalResult } from '@leyline/engine';
+import type {
+  CritBalanceSummary,
+  MarginalStatKey,
+  RollTierMode,
+  SubstatMarginalEntry,
+  SubstatMarginalResult,
+} from '@leyline/engine';
+import { buildCritBalanceHeatmap, buildTeamStatHeatmap } from '../../domain/analysis/chart-data';
 import type { ActorMarginalBreakdown } from '../../domain/analysis/types';
+import EChartCanvas from '../charts/EChartCanvas.vue';
+import { buildCritHeatmapOption, buildTeamStatHeatmapOption } from '../charts/matrix-options';
 import ChoiceGroup from '../ui/ChoiceGroup.vue';
 import StatGainCurveChart from './StatGainCurveChart.vue';
 import {
@@ -41,6 +50,7 @@ function pickDefaultCurveActorId(list: readonly ActorMarginalBreakdown[]): strin
 const props = withDefaults(defineProps<{
   result?: SubstatMarginalResult | null;
   actorBreakdowns?: readonly ActorMarginalBreakdown[] | null;
+  critBalance?: CritBalanceSummary | null;
   loading?: boolean;
   tier: RollTierMode;
   critMode: StatGainCritMode;
@@ -48,6 +58,7 @@ const props = withDefaults(defineProps<{
 }>(), {
   result: null,
   actorBreakdowns: null,
+  critBalance: null,
   loading: false,
   hideCritMode: false,
 });
@@ -179,6 +190,42 @@ function teamRowTone(row: TeamRankRow): ElementTone {
   }
   return preferredTone[row.entry.stat];
 }
+
+type StatChartMode = 'curve' | 'heatmap';
+const chartMode = ref<StatChartMode>('curve');
+
+const teamHeatmap = computed(() =>
+  hasMultiActor.value ? buildTeamStatHeatmap(props.actorBreakdowns) : null,
+);
+
+const critHeatmap = computed(() =>
+  !hasMultiActor.value ? buildCritBalanceHeatmap(props.critBalance) : null,
+);
+
+const canShowHeatmap = computed(() =>
+  Boolean((teamHeatmap.value && teamHeatmap.value.cells.length > 0) || critHeatmap.value),
+);
+
+watch(canShowHeatmap, allowed => {
+  if (!allowed && chartMode.value === 'heatmap') {
+    chartMode.value = 'curve';
+  }
+});
+
+const chartModeOptions = computed(() => [
+  { value: 'curve', label: '收益曲线' },
+  { value: 'heatmap', label: hasMultiActor.value ? '热力方格' : '双暴热力' },
+]);
+
+const heatmapOption = computed(() => {
+  if (hasMultiActor.value && teamHeatmap.value?.cells.length) {
+    return buildTeamStatHeatmapOption(teamHeatmap.value);
+  }
+  if (critHeatmap.value) {
+    return buildCritHeatmapOption(critHeatmap.value);
+  }
+  return null;
+});
 </script>
 
 <template>
@@ -189,6 +236,16 @@ function teamRowTone(row: TeamRankRow): ElementTone {
         <span v-if="loading" class="library-page-status" role="status">计算中</span>
       </div>
       <div class="head-controls">
+        <ChoiceGroup
+          v-if="canShowHeatmap"
+          joined
+          small
+          tone="electro"
+          label="图表视图"
+          :model-value="chartMode"
+          :options="chartModeOptions"
+          @update:model-value="chartMode = $event as StatChartMode"
+        />
         <ChoiceGroup
           v-if="hasMultiActor"
           joined
@@ -284,7 +341,18 @@ function teamRowTone(row: TeamRankRow): ElementTone {
         </ul>
       </div>
 
+      <div v-if="chartMode === 'heatmap' && heatmapOption" class="curve-column">
+        <h3 class="subblock-title">
+          {{ hasMultiActor ? '全队词条边际热力方格' : '双暴配比期望倍率热力方格' }}
+        </h3>
+        <EChartCanvas
+          :option="heatmapOption"
+          :height="310"
+          :label="hasMultiActor ? '全队词条边际收益热力方格图' : '双暴配比期望倍率热力方格图'"
+        />
+      </div>
       <StatGainCurveChart
+        v-else
         :entries="topChartEntries"
         :max-steps="activeSingleResult?.maxSteps"
         :tone-map="statToneMap"

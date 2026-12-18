@@ -29,6 +29,10 @@ export interface EffectAttributionEntry {
   affectedRecordCount: number;
   /** Total number of target damage records evaluated. */
   totalRecordCount: number;
+  /** Exact IDs of target damage records whose damage changed when this effect group was disabled. */
+  affectedRecordIds?: string[];
+  /** Per-record damage deltas (`base - without`) for affected records. */
+  recordDeltas?: Record<string, number>;
 }
 
 export interface EffectAttributionResult {
@@ -84,9 +88,15 @@ export function computeEffectAttributionsWithPrepared(
       if (Math.abs(damageDelta) <= DELTA_EPSILON) continue;
 
       let affectedRecordCount = 0;
+      const affectedRecordIds: string[] = [];
+      const recordDeltas: Record<string, number> = {};
       for (let i = 0; i < totalRecordCount; i++) {
-        if (Math.abs(baseValues[i]! - withoutValues[i]!) > DELTA_EPSILON) {
+        const recordDelta = baseValues[i]! - withoutValues[i]!;
+        if (Math.abs(recordDelta) > DELTA_EPSILON) {
           affectedRecordCount++;
+          const recId = prepared.records[i].id;
+          affectedRecordIds.push(recId);
+          recordDeltas[recId] = recordDelta;
         }
       }
 
@@ -105,6 +115,8 @@ export function computeEffectAttributionsWithPrepared(
         shareRatio,
         affectedRecordCount,
         totalRecordCount,
+        affectedRecordIds,
+        recordDeltas,
       });
     } finally {
       prepared.setEffectRevisions(baseRevisions.length ? baseRevisions : undefined);

@@ -2,7 +2,7 @@
 
 由 `node tools/scripts/licenses/third-party-notices.mjs --capture` 从实际依赖树、package.json 和原始许可文本生成。生产依赖闭包与实际入包模块分别记录，构建产物提供 `bundled-packages.json`。
 
-共 196 个名称/版本组合，12 个直接依赖。
+共 199 个名称/版本组合，13 个直接依赖。
 
 | 包 / 版本 | 声明协议 | 使用情况 | 原始许可文本 |
 | --- | --- | --- | --- |
@@ -118,6 +118,7 @@
 | csstype@3.2.3 | MIT | 生产依赖闭包；间接依赖 | [许可与声明](npm-LICENSES.txt) |
 | debug@4.4.3 | MIT | 构建 / 测试 / 可选平台工具；间接依赖 | [许可与声明](npm-LICENSES.txt) |
 | deep-eql@5.0.2 | MIT | 构建 / 测试 / 可选平台工具；间接依赖 | [许可与声明](npm-LICENSES.txt) |
+| echarts@6.1.0 | Apache-2.0 | 生产依赖闭包；直接声明 | [许可与声明](npm-LICENSES.txt) |
 | electron@45.2.3 | MIT | 桌面运行时；直接声明 | [许可与声明](npm-LICENSES.txt) |
 | entities@7.0.1 | BSD-2-Clause | 生产依赖闭包；间接依赖 | [许可与声明](npm-LICENSES.txt) |
 | env-paths@3.0.0 | MIT | 构建 / 测试 / 可选平台工具；间接依赖 | [许可与声明](npm-LICENSES.txt) |
@@ -184,6 +185,7 @@
 | tinypool@1.1.1 | MIT | 构建 / 测试 / 可选平台工具；间接依赖 | [许可与声明](npm-LICENSES.txt) |
 | tinyrainbow@2.0.0 | MIT | 构建 / 测试 / 可选平台工具；间接依赖 | [许可与声明](npm-LICENSES.txt) |
 | tinyspy@4.0.6 | MIT | 构建 / 测试 / 可选平台工具；间接依赖 | [许可与声明](npm-LICENSES.txt) |
+| tslib@2.3.0 | 0BSD | 生产依赖闭包；间接依赖 | [许可与声明](npm-LICENSES.txt) |
 | typescript@5.9.3 | Apache-2.0 | 构建 / 测试工具；直接声明 | [许可与声明](npm-LICENSES.txt) |
 | undici-types@7.24.6 | MIT | 构建 / 测试 / 可选平台工具；间接依赖 | [许可与声明](npm-LICENSES.txt) |
 | undici@7.30.1 | MIT | 构建 / 测试 / 可选平台工具；间接依赖 | [许可与声明](npm-LICENSES.txt) |
@@ -202,3 +204,4 @@
 | xmlbuilder@15.1.1 | MIT | 构建 / 测试 / 可选平台工具；间接依赖 | [许可与声明](npm-LICENSES.txt) |
 | yargs-parser@22.0.0 | ISC | 构建 / 测试 / 可选平台工具；间接依赖 | [许可与声明](npm-LICENSES.txt) |
 | zod@4.6.7 | MIT | 生产依赖闭包；直接声明 | [许可与声明](npm-LICENSES.txt) |
+| zrender@6.1.0 | BSD-3-Clause | 生产依赖闭包；间接依赖 | [许可与声明](npm-LICENSES.txt) |

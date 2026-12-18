@@ -931,6 +931,8 @@ export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDam
     timelineScopeCounts,
     timelineRecordIds,
     timelineSummary,
+    effectiveTimelineProject,
+    effectiveTimelineResult,
     inspectedHitId,
     inspectedHitFormulaTree,
     timelineTimeUnit,
