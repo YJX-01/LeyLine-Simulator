@@ -3,6 +3,7 @@ import type { AnalysisWorkerRequest, AnalysisWorkerResponse } from '../domain/an
 let visualizationModule: Promise<typeof import('../domain/analysis/visualization')> | undefined;
 let optimizationModule: Promise<typeof import('../domain/analysis/optimization')> | undefined;
 let reverseModule: Promise<typeof import('../domain/analysis/reverse-damage')> | undefined;
+let projectionModule: Promise<typeof import('../domain/projection/runner')> | undefined;
 
 function loadVisualization() {
   return visualizationModule ??= import('../domain/analysis/visualization');
@@ -14,6 +15,10 @@ function loadOptimization() {
 
 function loadReverseDamage() {
   return reverseModule ??= import('../domain/analysis/reverse-damage');
+}
+
+function loadProjection() {
+  return projectionModule ??= import('../domain/projection/runner');
 }
 
 self.onmessage = async (event: MessageEvent<AnalysisWorkerRequest>) => {
@@ -96,6 +101,32 @@ self.onmessage = async (event: MessageEvent<AnalysisWorkerRequest>) => {
         taskId: payload.taskId,
         kind: 'reverse-result',
         error: cause instanceof Error ? cause.message : '伤害反推失败。',
+      };
+    }
+    self.postMessage(response);
+    return;
+  }
+
+  if (payload.kind === 'projection') {
+    let response: AnalysisWorkerResponse;
+    try {
+      const { runProjectionTask } = await loadProjection();
+      const result = runProjectionTask(payload.payload, {
+        onProgress: progress => {
+          const progressResponse: AnalysisWorkerResponse = {
+            taskId: payload.taskId,
+            kind: 'projection-progress',
+            progress,
+          };
+          self.postMessage(progressResponse);
+        },
+      });
+      response = { taskId: payload.taskId, kind: 'projection-result', result };
+    } catch (cause) {
+      response = {
+        taskId: payload.taskId,
+        kind: 'projection-result',
+        error: cause instanceof Error ? cause.message : '圣遗物推演计算失败。',
       };
     }
     self.postMessage(response);

@@ -10,7 +10,8 @@
     "./calculation-library": "./src/calculation-library.ts",
     "./link-content": "./src/link-content.ts",
     "./character-metadata": "./src/character-metadata.ts",
-    "./equipment-metadata": "./src/equipment-metadata.ts"
+    "./equipment-metadata": "./src/equipment-metadata.ts",
+    "./artifact-probability": "./src/artifact-probability.ts"
   },
   "dependencies": {
     "@leyline/schema": "workspace:*"

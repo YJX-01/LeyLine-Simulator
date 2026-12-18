@@ -48,6 +48,7 @@ export * from './protocol/task';
 export * from './protocol/loadout-comparison';
 export * from './content/calculation';
 export * from './content/artifact-rarity';
+export * from './content/artifact-probability';
 export * from './content/hit-ref';
 export * from './project/hit-facts';
 export * from './content/equipment-metadata';

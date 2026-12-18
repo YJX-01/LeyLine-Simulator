@@ -27,6 +27,7 @@
 | computeSubstatMarginalGains / computeEffectAttributions / computeMultiplierDiff / computeCritBalance | 词条边际收益与曲线、增益边际贡献、乘区差值及双暴配比参考 |
 | createFastArtifactEvaluator | 复用编译闭包与轻量求值会话（跳过追踪与热循环校验），快速评估五部位圣遗物组合 |
 | optimizeArtifacts | 面向期望伤害的指定 4 件与多组 2+2 分支定界圣遗物优化，支持启发式预筛、进度与取消 |
+| analyzeDustReroll / rankDustInventory / analyzeSanctifyingElixir / analyzeUpgradeDecision / simulateFarmingEvolution / compareFarmingRoi / generateArtifacts | 单角色真实伤害圣遗物推演（启圣之尘重塑、祝圣之霜合成、胚子强化止损、刷本成长演化、N 次刷本 ROI 对比与合法五星圣遗物生成） |
 
 角色、装备和公共效果在各自的授予处定义 Buff。修饰项从持有者、受益者、精炼、天赋参数和记录的战斗事实读取数值，触发器按项目中的动作或命中筛选事件。相加和比较要求单位相容，换算先统一来源单位再乘系数。
 
@@ -105,3 +106,12 @@ evaluateStateMachine使用event-state-v1，算法固定在state-machine.ts。每
 `analysis/fast-evaluator/` 复用编译后的公式、属性图索引（`instancesByAttr` / `instancesByPort`）和 `fast` 求值模式（`session.ts` / `interpret.ts` 跳过追踪、热循环 Zod 校验与对象冻结），仅在五部位圣遗物变化时重算角色与命中期望值，并与 `evaluateTimeline` 保持数值一致。
 
 `analysis/optimizer/` 仅优化期望伤害，套装约束限定为「指定 4 件（`set4`）」与「多组 2+2（`set22`）」。默认 `exact-bnb` 使用槽位 Super Artifact 上界剪枝、动态按候选数重排槽位并支持面板下限/上限约束；超大仓库可选 `heuristic-prefilter` 预筛模式。内层循环支持周期性进度回报与合作式取消（`shouldAbort`），检测到潜在非单调节点时返回告警标记。
+
+### 圣遗物推演
+
+`analysis/projection/` 基于 `createFastArtifactEvaluator` 与 `SetComboEvaluator` 提供单角色真实伤害圣遗物推演能力：
+
+- **概率与口径 1 基础词条分布**：`resolveConditionalBaseRollDistribution` 按口径 1 解析已有副词条的初始词条值分布（未强化词条锁定观测值，已强化词条依据 `tiers` 可交换分布展开，未知细节时回退四档均匀分布）；`computeSequentialGuaranteeDistribution` 通过精确 DP 计算 `G = 0/2/3/4` 顺序保底下的逐跳分配概率并卷积四档数值分布。
+- **重塑、定向合成与强化止损**：`analyzeDustReroll` 与 `rankDustInventory` 计算启圣之尘 6 组双副词条自选组合的期望提升、分位分布、变强概率与单位尘收益排行；`analyzeSanctifyingElixir` 通过精确 DP（`computeSequentialGuaranteeDistribution`）与四档卷积评估祝圣之霜各部位主/双副词条组合的单位霜收益；`analyzeUpgradeDecision` 通过精确强化阶段 DP 评估未满级五星胚子强化至 +20 的超越基准概率、达标概率、每万经验收益及 `+4/+8/+12/+16/+20` 止损检查点。
+- **刷本演化与 ROI 对比**：`simulateFarmingEvolution` 与 `compareFarmingRoi` 默认使用 `farming-analytic.ts` 的 FORM 精确解析求解器（`solver: 'analytic'`），基于局部线性边际权值、`Finish_Dis` / `Value_Dis` 五阶段策略阈值 $T$ 马尔可夫 DP、几何级数还圣闭式放大、顺序统计量 $F(v)^N$ 与五部位离散卷积直接给出零采样误差的成长演化曲线、狗粮经验账本、每千体力对比与五部位短板诊断；亦可通过 `solver: 'monte-carlo'` 切换至确定性种子的完整非线性蒙特卡洛路径仿真。
+- **合法五星圣遗物生成**：`generateArtifacts` 支持「标准词条预算（`budget-optimal`）」、「等价练度分位（`farming-quantile`）」与「真实概率抽样（`random-sample`）」三种模式，受限于五星合法主副词条池、单件初始词条数与强化上限，输出完整合法的五星圣遗物组合或单部位抽样。

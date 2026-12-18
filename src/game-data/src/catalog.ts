@@ -8,7 +8,20 @@ import reactions from '../data/calculation/reactions.json' with { type: 'json' }
 import { assembleCalculationLibrary } from './calculation-library';
 export { DATA_VERSION };
 export const stellarSwirlCoefficients = Object.freeze(stellarSwirl);
-import type { ArtifactItem, ArtifactMainTable, Build, CalculationBundle, CharacterActionsDefinition, CharacterDefinition, DefinitionRef, WeaponDefinition, ArtifactSetDefinition, StatKey, Element } from '@leyline/schema';
+import type {
+  ArtifactItem,
+  ArtifactMainTable,
+  Build,
+  CalculationBundle,
+  CharacterActionsDefinition,
+  CharacterDefinition,
+  DefinitionRef,
+  Element,
+  StatKey,
+  WeaponDefinition,
+  ArtifactSetDefinition,
+} from '@leyline/schema';
+export { getArtifactProbabilityTable, getFiveStarSubstatTiers } from './artifact-probability';
 export type { CharacterDefinition, WeaponDefinition, ArtifactSetDefinition, StatKey, Element, ContentSource, Support, Modifier } from '@leyline/schema';
 export interface GameCatalog {
   version: string;

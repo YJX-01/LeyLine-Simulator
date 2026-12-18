@@ -22,6 +22,7 @@ const AccountConfigurations = defineAsyncComponent(() => import('./account/Accou
 const CharacterDetailDialog = defineAsyncComponent(() => import('./characters/CharacterDetailDialog.vue'));
 const AccountLibrary = defineAsyncComponent(() => import('./account/AccountLibrary.vue'));
 const DamageAnalysis = defineAsyncComponent(() => import('./analysis/DamageAnalysis.vue'));
+const ArtifactProjection = defineAsyncComponent(() => import('./projection/ArtifactProjection.vue'));
 const DamageCalculator = defineAsyncComponent(() => import('./calculator/DamageCalculator.vue'));
 const DamageReverse = defineAsyncComponent(() => import('./analysis/DamageReverse.vue'));
 const TimelineAxisWorkspace = defineAsyncComponent(() => import('./timeline/TimelineAxisWorkspace.vue'));
@@ -124,7 +125,7 @@ useErrorToast(() => (needsAxis.value && !axisStore.value ? axisLoadError.value :
 });
 
 watch(page, current => {
-  if (needsAxis.value || current === 'calculator' || current === 'analysis' || current === 'optimizer' || current === 'reverse') window.scrollTo(0, 0);
+  if (needsAxis.value || current === 'calculator' || current === 'analysis' || current === 'optimizer' || current === 'projection' || current === 'reverse') window.scrollTo(0, 0);
 }, { flush: 'post' });
 
 let axisLoadPromise: Promise<void> | undefined;
@@ -167,7 +168,7 @@ watch(page, async () => {
 }, { immediate: true });
 
 const activeDomain = computed(() =>
-  ['timeline', 'calculator', 'analysis', 'optimizer', 'reverse'].includes(visiblePage.value)
+  ['timeline', 'calculator', 'analysis', 'optimizer', 'projection', 'reverse'].includes(visiblePage.value)
     ? 'project'
     : visiblePage.value === 'settings' ? 'settings' : 'account',
 );
@@ -182,6 +183,7 @@ const titles: Record<WorkspacePage, string> = {
   calculator: '伤害计算',
   analysis: '伤害分析',
   optimizer: '圣遗物优化',
+  projection: '圣遗物推演',
   reverse: '伤害反推',
   account: '账号',
   settings: '设置',
@@ -309,6 +311,18 @@ function focusClickedControl(event: MouseEvent) {
         />
       </KeepAlive>
       <KeepAlive :max="8">
+        <ArtifactProjection
+          v-if="page === 'projection' && activeAccountId"
+          :key="`projection:${projectSessionKey}`"
+          :account-id="activeAccountId"
+          :axis-store="axisStore"
+          :axis-editor-store="axisEditorStore"
+          @navigate-calculator="navigate('calculator')"
+          @navigate-timeline="navigate('timeline')"
+          @request-axis="ensureAxisLoaded"
+        />
+      </KeepAlive>
+      <KeepAlive :max="8">
         <DamageReverse
           v-if="page === 'reverse' && activeAccountId"
           :key="`reverse:${projectSessionKey}`"
@@ -316,7 +330,7 @@ function focusClickedControl(event: MouseEvent) {
           @open-in-calculator="openReverseInCalculator"
         />
       </KeepAlive>
-      <template v-if="page !== 'calculator' && page !== 'analysis' && page !== 'optimizer' && page !== 'reverse' && (axisStore || !needsAxis)">
+      <template v-if="page !== 'calculator' && page !== 'analysis' && page !== 'optimizer' && page !== 'projection' && page !== 'reverse' && (axisStore || !needsAxis)">
         <TeamLibrary v-if="page === 'team'" ref="teamWorkspace" @inspect="inspectTeamConfiguration" />
 
         <TimelineAxisWorkspace

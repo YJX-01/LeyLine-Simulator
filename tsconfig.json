@@ -58,6 +58,9 @@
       "@leyline/game-data/equipment-metadata": [
         "./src/game-data/src/equipment-metadata.ts"
       ],
+      "@leyline/game-data/artifact-probability": [
+        "./src/game-data/src/artifact-probability.ts"
+      ],
       "vue": [
         "./src/web/node_modules/vue"
       ],

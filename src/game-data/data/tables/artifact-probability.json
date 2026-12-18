@@ -1,0 +1,117 @@
+{
+  "mainStatWeights": {
+    "flower": {
+      "hp": 1
+    },
+    "plume": {
+      "attack": 1
+    },
+    "sands": {
+      "hpPercent": 8,
+      "attackPercent": 8,
+      "defensePercent": 8,
+      "energyRecharge": 3,
+      "elementalMastery": 3
+    },
+    "goblet": {
+      "hpPercent": 77,
+      "attackPercent": 77,
+      "defensePercent": 76,
+      "pyroBonus": 20,
+      "hydroBonus": 20,
+      "electroBonus": 20,
+      "cryoBonus": 20,
+      "anemoBonus": 20,
+      "geoBonus": 20,
+      "dendroBonus": 20,
+      "physicalBonus": 20,
+      "elementalMastery": 10
+    },
+    "circlet": {
+      "hpPercent": 22,
+      "attackPercent": 22,
+      "defensePercent": 22,
+      "critRate": 10,
+      "critDamage": 10,
+      "healingBonus": 10,
+      "elementalMastery": 4
+    }
+  },
+  "substatWeights": {
+    "hp": 6,
+    "attack": 6,
+    "defense": 6,
+    "hpPercent": 4,
+    "attackPercent": 4,
+    "defensePercent": 4,
+    "energyRecharge": 4,
+    "elementalMastery": 4,
+    "critRate": 3,
+    "critDamage": 3
+  },
+  "tierWeights": [
+    0.25,
+    0.25,
+    0.25,
+    0.25
+  ],
+  "initialFourLineProbability": {
+    "domain": 0.2,
+    "strongbox": 0.34,
+    "elixir": 0.2
+  },
+  "domainDrop": {
+    "resinPerRun": 20,
+    "fiveStarDropRate": 1.065,
+    "doubleFiveStarProbability": 0.065,
+    "targetSetProbability": 0.5,
+    "fourStarDropsPerRun": 2.48,
+    "threeStarDropsPerRun": 3.55,
+    "fodderExpPerRun": 10726
+  },
+  "enhancementExp": {
+    "fiveStarCheckpoints": {
+      "4": 16300,
+      "8": 44725,
+      "12": 87150,
+      "16": 153250,
+      "20": 270475
+    },
+    "fiveStarBaseFodderExp": 3780,
+    "fodderRecycleRatio": 0.8,
+    "expectedExpMultiplier": 1.18,
+    "moraPerExp": 1
+  },
+  "strongbox": {
+    "inputCount": 3,
+    "outputCount": 1
+  },
+  "elixir": {
+    "costBySlot": {
+      "flower": 1,
+      "plume": 1,
+      "sands": 2,
+      "goblet": 4,
+      "circlet": 3
+    },
+    "selectedSubstatCount": 2,
+    "guaranteedRolls": 2
+  },
+  "dustOfEnlightenment": {
+    "costBySlot": {
+      "flower": 1,
+      "plume": 1,
+      "sands": 2,
+      "goblet": 2,
+      "circlet": 2
+    },
+    "selectedSubstatCount": 2,
+    "guaranteeTiers": [
+      2,
+      3,
+      4
+    ],
+    "progressPerDust": 1,
+    "advancedProgressStep": 6
+  }
+}

@@ -28,6 +28,11 @@ import type {
   StatKey,
   Value,
 } from '@leyline/schema';
+import type {
+  ProjectionProgressPayload,
+  ProjectionTaskPayload,
+  ProjectionTaskResult,
+} from '../projection/types';
 import type { CalculatorBuff, CalculatorHitChoice, CardTone } from '../calculator/worker';
 import type { SingleContributorReaction } from '../workbench/real-project';
 
@@ -319,11 +324,19 @@ export interface ReverseWorkerRequest {
   input: ReverseDamageInput;
 }
 
+/** Worker request for streaming artifact projection analysis. */
+export interface ProjectionWorkerRequest {
+  taskId: number;
+  kind: 'projection';
+  payload: ProjectionTaskPayload;
+}
+
 /** Request payload posted to `analysis.worker.ts`. */
 export type AnalysisWorkerRequest =
   | VisualizeWorkerRequest
   | OptimizeWorkerRequest
-  | ReverseWorkerRequest;
+  | ReverseWorkerRequest
+  | ProjectionWorkerRequest;
 
 /** Worker response carrying damage visualization results. */
 export interface VisualizeWorkerResponse {
@@ -363,10 +376,27 @@ export interface ReverseResultWorkerResponse {
   error?: string;
 }
 
+/** Streaming worker progress event emitted during artifact projection. */
+export interface ProjectionProgressWorkerResponse {
+  taskId: number;
+  kind: 'projection-progress';
+  progress: ProjectionProgressPayload;
+}
+
+/** Final worker response carrying artifact projection result or error. */
+export interface ProjectionResultWorkerResponse {
+  taskId: number;
+  kind: 'projection-result';
+  result?: ProjectionTaskResult;
+  error?: string;
+}
+
 /** Response payload returned from `analysis.worker.ts`. */
 export type AnalysisWorkerResponse =
   | VisualizeWorkerResponse
   | OptimizeProgressWorkerResponse
   | OptimizeResultWorkerResponse
   | ReverseProgressWorkerResponse
-  | ReverseResultWorkerResponse;
+  | ReverseResultWorkerResponse
+  | ProjectionProgressWorkerResponse
+  | ProjectionResultWorkerResponse;

@@ -19,6 +19,7 @@ export default defineConfig({
       '@leyline/game-data/link-content': resolve('src/game-data/src/link-content.ts'),
       '@leyline/game-data/character-metadata': resolve('src/game-data/src/character-metadata.ts'),
       '@leyline/game-data/equipment-metadata': resolve('src/game-data/src/equipment-metadata.ts'),
+      '@leyline/game-data/artifact-probability': resolve('src/game-data/src/artifact-probability.ts'),
       '@leyline/game-data': resolve('src/game-data/src/index.ts'),
       '@leyline/engine': resolve('src/engine/src/index.ts'),
       vue: resolve('src/web/node_modules/vue'),
