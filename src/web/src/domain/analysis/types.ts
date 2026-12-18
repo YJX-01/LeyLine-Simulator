@@ -31,6 +31,24 @@ import type {
 import type { CalculatorBuff, CalculatorHitChoice, CardTone } from '../calculator/worker';
 import type { SingleContributorReaction } from '../workbench/real-project';
 
+export type AnalysisSourceKind = 'calculator' | 'timeline';
+
+/** Unified target for damage visualization analysis (static calculator is the 1-hit special case). */
+export interface VisualizationTargetInput {
+  source: AnalysisSourceKind;
+  project: Project;
+  recordIds: readonly string[];
+  baseline?: Project;
+  actorId?: string;
+}
+
+/** Per-actor substat marginal result measured against the entire target damage set. */
+export interface ActorMarginalBreakdown {
+  actorId: string;
+  actorName: string;
+  marginal: SubstatMarginalResult;
+}
+
 /** Options controlling substat marginal gain, attribution, and crit visualization evaluation. */
 export interface VisualizationOptions {
   tier: RollTierMode;
@@ -39,12 +57,15 @@ export interface VisualizationOptions {
   rollSteps?: Partial<Record<MarginalStatKey, number>>;
 }
 
-/** Aggregated visualization payload produced for a single calculator damage record. */
+/** Aggregated visualization payload produced for one or more target damage records. */
 export interface VisualizationAnalysisResult {
   marginal: SubstatMarginalResult | null;
+  marginalsByActor?: ActorMarginalBreakdown[];
   attributions: EffectAttributionResult | null;
   multiplierDiff: MultiplierDiffResult | null;
-  critBalance: CritBalanceSummary;
+  critBalance: CritBalanceSummary | null;
+  recordCount?: number;
+  totalExpectedDamage?: number | null;
 }
 
 /** Allowed main stats per variable artifact slot. */
@@ -244,7 +265,8 @@ export interface ReverseSearchEstimate {
 export interface VisualizeWorkerRequest {
   taskId: number;
   kind: 'visualize';
-  document: DamageCalculatorDocument;
+  document?: DamageCalculatorDocument;
+  target?: VisualizationTargetInput;
   options: VisualizationOptions;
 }
 

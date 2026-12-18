@@ -7,6 +7,7 @@ import type {
   AnalysisWorkerResponse,
   VisualizationAnalysisResult,
   VisualizationOptions,
+  VisualizationTargetInput,
 } from '../domain/analysis/types';
 
 const MARGINAL_STAT_KEYS: readonly MarginalStatKey[] = [
@@ -85,17 +86,23 @@ export function useDamageAnalysis(options?: UseDamageAnalysisOptions) {
 
   /** Run visualization analysis in the worker, superseding any earlier in-flight run. */
   function analyze(
-    document: DamageCalculatorDocument,
+    input: DamageCalculatorDocument | VisualizationTargetInput,
     visualizationOptions: VisualizationOptions,
   ): Promise<VisualizationAnalysisResult | null> {
     const taskId = ++activeTaskId;
     if (inFlight) terminateWorker();
     resolvePending(null);
 
-    let serializedDocument: DamageCalculatorDocument;
+    const isDoc = 'kind' in input && input.kind === 'damage-calculator';
+    let serializedDocument: DamageCalculatorDocument | undefined;
+    let serializedTarget: VisualizationTargetInput | undefined;
     let serializedOptions: VisualizationOptions;
     try {
-      serializedDocument = JSON.parse(JSON.stringify(toRaw(document))) as DamageCalculatorDocument;
+      if (isDoc) {
+        serializedDocument = JSON.parse(JSON.stringify(toRaw(input))) as DamageCalculatorDocument;
+      } else {
+        serializedTarget = JSON.parse(JSON.stringify(toRaw(input))) as VisualizationTargetInput;
+      }
       const rawOptions = toRaw(visualizationOptions);
       const rollSteps = rawOptions.rollSteps
         ? (JSON.parse(JSON.stringify(toRaw(rawOptions.rollSteps))) as Partial<Record<MarginalStatKey, number>>)
@@ -164,7 +171,8 @@ export function useDamageAnalysis(options?: UseDamageAnalysisOptions) {
       const request: AnalysisWorkerRequest = {
         taskId,
         kind: 'visualize',
-        document: serializedDocument,
+        ...(serializedDocument ? { document: serializedDocument } : {}),
+        ...(serializedTarget ? { target: serializedTarget } : {}),
         options: serializedOptions,
       };
       try {

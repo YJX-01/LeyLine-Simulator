@@ -20,9 +20,11 @@ const props = withDefaults(defineProps<{
   loading?: boolean;
   tier: RollTierMode;
   critMode: StatGainCritMode;
+  hideCritMode?: boolean;
 }>(), {
   result: null,
   loading: false,
+  hideCritMode: false,
 });
 
 const emit = defineEmits<{
@@ -74,6 +76,7 @@ function statTone(stat: MarginalStatKey): ElementTone {
           @update:model-value="emit('update:tier', $event as RollTierMode)"
         />
         <ChoiceGroup
+          v-if="!hideCritMode"
           joined
           small
           tone="hydro"

@@ -3,6 +3,7 @@ import {
   computeEffectAttributions,
   computeMultiplierDiff,
   computeSubstatMarginalGains,
+  createDamageAnalysisSession,
   evaluateTimeline,
   grantedBuildEffects,
   grantedGleamEffects,
@@ -32,7 +33,12 @@ import {
   type CalculatorBuff,
   type CardTone,
 } from '../calculator/worker';
-import type { VisualizationAnalysisResult, VisualizationOptions } from './types';
+import type {
+  ActorMarginalBreakdown,
+  VisualizationAnalysisResult,
+  VisualizationOptions,
+  VisualizationTargetInput,
+} from './types';
 
 type BuildGrant = ReturnType<typeof grantedBuildEffects>[number];
 
@@ -313,39 +319,7 @@ function buildEffectAttributionTargets(
     return targets;
   }
 
-  const buildGrantIndex = new Map<string, Map<string, BuildGrant>>();
-  for (const actor of prepared.candidate.actors) {
-    if (!actor.build) continue;
-    const map = new Map<string, BuildGrant>();
-    for (const grant of grantedBuildEffects(actor.build)) {
-      map.set(definitionKey(grant.effect.identity), grant);
-      if (grant.effect.buff && !map.has(definitionKey(grant.effect.buff))) {
-        map.set(definitionKey(grant.effect.buff), grant);
-      }
-    }
-    buildGrantIndex.set(actor.id, map);
-  }
-
-  const resonanceGrants = new Map<string, BuildGrant>();
-  const partyResonances = grantedResonances(prepared.candidate.actors);
-  for (const grant of partyResonances?.grants ?? []) {
-    resonanceGrants.set(definitionKey(grant.effect.identity), grant);
-    if (grant.effect.buff && !resonanceGrants.has(definitionKey(grant.effect.buff))) {
-      resonanceGrants.set(definitionKey(grant.effect.buff), grant);
-    }
-  }
-
-  const gleamGrants = new Map<string, Map<string, BuildGrant>>();
-  for (const [actorId, grants] of grantedGleamEffects(prepared.candidate.actors)) {
-    const map = new Map<string, BuildGrant>();
-    for (const grant of grants) {
-      map.set(definitionKey(grant.effect.identity), grant);
-      if (grant.effect.buff && !map.has(definitionKey(grant.effect.buff))) {
-        map.set(definitionKey(grant.effect.buff), grant);
-      }
-    }
-    gleamGrants.set(actorId, map);
-  }
+  const { buildGrantIndex, resonanceGrants, gleamGrants } = buildGrantMetadataIndexes(prepared);
 
   for (const node of uncoveredNodes) {
     const instanceId = node.context.effectInstanceId;
@@ -362,11 +336,294 @@ function buildEffectAttributionTargets(
   return targets;
 }
 
-/** Run the complete visualization suite (marginals, attributions, multiplier diff, crit balance) for one calculator record. */
-export function runVisualizationAnalysis(
-  document: DamageCalculatorDocument,
+function projectWithCritModes(
+  project: Project,
+  recordIds: readonly string[],
+  mode: 'critical' | 'expected' | 'noncritical',
+): Project {
+  const idSet = new Set(recordIds);
+  let changed = false;
+  const timeline = project.timeline.map(hit => {
+    if (!idSet.has(hit.id)) return hit;
+    if (hit.damage && hit.damage.crit !== mode) {
+      const build = project.candidate.actors.find(actor => actor.id === hit.actor)?.build;
+      if (findBuildHit(build, hit.damage.hit)?.hit.critical === 'always') return hit;
+      changed = true;
+      return { ...hit, damage: { ...hit.damage, crit: mode } };
+    }
+    if (hit.reactionEvent) {
+      const reaction = hit.reactionEvent;
+      if (mode === 'expected' && reaction.jointCrit && reaction.contributors.every(owner => owner.crit === 'expected')) {
+        return hit;
+      }
+      if (!reaction.jointCrit && reaction.contributors.every(owner => owner.crit === mode)) return hit;
+      changed = true;
+      return {
+        ...hit,
+        reactionEvent: {
+          ...reaction,
+          jointCrit: undefined,
+          contributors: reaction.contributors.map(owner => ({ ...owner, crit: mode })),
+        },
+      };
+    }
+    return hit;
+  });
+  return changed ? { ...project, timeline } : project;
+}
+
+function buildGrantMetadataIndexes(project: Project) {
+  const buildGrantIndex = new Map<string, Map<string, BuildGrant>>();
+  for (const actor of project.candidate.actors) {
+    if (!actor.build) continue;
+    const map = new Map<string, BuildGrant>();
+    for (const grant of grantedBuildEffects(actor.build)) {
+      map.set(definitionKey(grant.effect.identity), grant);
+      if (grant.effect.buff && !map.has(definitionKey(grant.effect.buff))) {
+        map.set(definitionKey(grant.effect.buff), grant);
+      }
+    }
+    buildGrantIndex.set(actor.id, map);
+  }
+
+  const resonanceGrants = new Map<string, BuildGrant>();
+  const partyResonances = grantedResonances(project.candidate.actors);
+  for (const grant of partyResonances?.grants ?? []) {
+    resonanceGrants.set(definitionKey(grant.effect.identity), grant);
+    if (grant.effect.buff && !resonanceGrants.has(definitionKey(grant.effect.buff))) {
+      resonanceGrants.set(definitionKey(grant.effect.buff), grant);
+    }
+  }
+
+  const gleamGrants = new Map<string, Map<string, BuildGrant>>();
+  for (const [actorId, grants] of grantedGleamEffects(project.candidate.actors)) {
+    const map = new Map<string, BuildGrant>();
+    for (const grant of grants) {
+      map.set(definitionKey(grant.effect.identity), grant);
+      if (grant.effect.buff && !map.has(definitionKey(grant.effect.buff))) {
+        map.set(definitionKey(grant.effect.buff), grant);
+      }
+    }
+    gleamGrants.set(actorId, map);
+  }
+
+  return { buildGrantIndex, resonanceGrants, gleamGrants };
+}
+
+function buildTimelineEffectAttributionTargets(
+  project: Project,
+  reals: readonly (DamageResult | undefined)[],
+): EffectAttributionTarget[] {
+  const { buildGrantIndex, resonanceGrants, gleamGrants } = buildGrantMetadataIndexes(project);
+  const grouped = new Map<string, EffectAttributionTarget & { instanceSet: Set<string> }>();
+
+  for (const real of reals) {
+    const traceNodes = real?.structured?.trace ?? [];
+    for (const node of traceNodes) {
+      if (node.kind !== 'effect') continue;
+      const instanceId = node.context?.effectInstanceId;
+      if (typeof instanceId !== 'string' || !instanceId.length) continue;
+
+      const parsed = parseEffectInstanceId(instanceId);
+      const ownerId = node.context?.actorId ?? parsed.ownerId ?? '';
+      const defKey = definitionKey(node.definition);
+      const buffKey = parsed.buffId
+        ? definitionKey({ namespace: parsed.namespace ?? node.definition.namespace, id: parsed.buffId })
+        : defKey;
+      const groupKey = `${ownerId}|${buffKey}`;
+
+      const existing = grouped.get(groupKey);
+      if (existing) {
+        if (!existing.instanceSet.has(instanceId)) {
+          existing.instanceSet.add(instanceId);
+          (existing.instanceIds as string[]).push(instanceId);
+        }
+        continue;
+      }
+
+      const meta = resolveTraceEffectMeta(node, instanceId, project, buildGrantIndex, resonanceGrants, gleamGrants);
+      grouped.set(groupKey, {
+        id: groupKey,
+        ...meta,
+        instanceIds: [instanceId],
+        instanceSet: new Set([instanceId]),
+      });
+    }
+  }
+
+  return [...grouped.values()].map(({ instanceSet: _omit, ...target }) => target);
+}
+
+function normalizeCritBalanceForRecord(
+  record: Project['timeline'][number] | undefined,
+  rawCritBalance: ReturnType<typeof computeCritBalance>,
+) {
+  return record?.reactionEvent
+    && isTransformative(record.reactionEvent.family)
+    && rawCritBalance.crittable
+    && (rawCritBalance.effectiveCritRate ?? 0) <= 0
+    && (rawCritBalance.critDamage ?? 0) <= 0
+    ? {
+      crittable: false,
+      guaranteedCrit: false,
+      critRate: null,
+      effectiveCritRate: null,
+      critDamage: null,
+      nonCritDamage: rawCritBalance.nonCritDamage ?? rawCritBalance.expectedDamage ?? rawCritBalance.critDamageValue,
+      expectedDamage: rawCritBalance.expectedDamage ?? rawCritBalance.critDamageValue,
+      critDamageValue: rawCritBalance.critDamageValue ?? rawCritBalance.expectedDamage,
+      critValueScore: null,
+      optimalCritRate: null,
+      optimalCritDamage: null,
+      efficiency: null,
+    }
+    : rawCritBalance;
+}
+
+function isDamageCalculatorDocument(
+  input: DamageCalculatorDocument | VisualizationTargetInput,
+): input is DamageCalculatorDocument {
+  return 'kind' in input && input.kind === 'damage-calculator';
+}
+
+function runTimelineVisualizationAnalysis(
+  target: VisualizationTargetInput,
   options: VisualizationOptions,
 ): VisualizationAnalysisResult {
+  const idSet = new Set(target.recordIds);
+  const records = target.project.timeline
+    .filter(entry => entry.kind === 'damage' && idSet.has(entry.id))
+    .sort((a, b) => a.timeMs - b.timeMs || a.order - b.order || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const recordIds = records.map(entry => entry.id);
+  if (!recordIds.length) {
+    throw new Error('缺少待分析的伤害记录。');
+  }
+
+  // Dynamic timeline analysis uniformly evaluates expected damage without calculator static assumptions.
+  const expectedProject = projectWithCritModes(target.project, recordIds, 'expected');
+  const evaluation = evaluateTimeline(expectedProject);
+  const pointById = new Map(evaluation.points.map(point => [point.id, point]));
+  const targetPoints = recordIds.map(id => pointById.get(id));
+  const targetReals = targetPoints.map(point => point?.real);
+
+  let totalExpectedDamage: number | null = 0;
+  const actorDamageTotals = new Map<string, number>();
+  for (let i = 0; i < records.length; i++) {
+    const val = targetPoints[i]?.value;
+    if (val === null || val === undefined || !Number.isFinite(val)) {
+      totalExpectedDamage = null;
+    } else if (totalExpectedDamage !== null) {
+      totalExpectedDamage += val;
+    }
+    const actorId = targetReals[i]?.structured?.outputs[0]?.actorId
+      ?? records[i].reactionEvent?.triggerActorId
+      ?? records[i].actor;
+    if (val !== null && val !== undefined && Number.isFinite(val)) {
+      actorDamageTotals.set(actorId, (actorDamageTotals.get(actorId) ?? 0) + val);
+    }
+  }
+
+  const session = createDamageAnalysisSession(target.project, recordIds, { forceCritMode: 'expected' });
+  const marginalsByActor: ActorMarginalBreakdown[] = [];
+  if (session) {
+    for (const actor of target.project.candidate.actors) {
+      if (!actor.build) continue;
+      const result = session.computeSubstatMarginals(actor.id, {
+        tier: options.tier,
+        maxSteps: options.maxSteps ?? 10,
+        ...(options.rollSteps ? { rollSteps: options.rollSteps } : {}),
+      });
+      if (result && result.entries.length > 0) {
+        marginalsByActor.push({
+          actorId: actor.id,
+          actorName: actor.name ?? actor.build.character.identity.name,
+          marginal: result,
+        });
+      }
+    }
+  }
+  marginalsByActor.sort((a, b) =>
+    (b.marginal.entries[0]?.singleRollGain ?? 0) - (a.marginal.entries[0]?.singleRollGain ?? 0)
+    || (actorDamageTotals.get(b.actorId) ?? 0) - (actorDamageTotals.get(a.actorId) ?? 0),
+  );
+
+  // Pick the highest-damage actor's marginal as default primary view (falling back to top marginal actor).
+  const topDamageActorId = [...actorDamageTotals.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+  const primaryMarginal = (topDamageActorId
+    ? marginalsByActor.find(entry => entry.actorId === topDamageActorId)?.marginal
+    : undefined)
+    ?? marginalsByActor[0]?.marginal
+    ?? null;
+
+  const attributionTargets = buildTimelineEffectAttributionTargets(expectedProject, targetReals);
+  const attributions = session ? session.computeEffectAttributions(attributionTargets) : null;
+
+  let critBalance: VisualizationAnalysisResult['critBalance'] = null;
+  let multiplierDiff: MultiplierDiffResult | null = null;
+  if (recordIds.length === 1) {
+    const singleId = recordIds[0];
+    const singleRecord = records[0];
+    const expectedReal = targetReals[0];
+    const criticalReal = evaluateRecordReal(projectWithCritModes(target.project, [singleId], 'critical'), singleId);
+    const ownerBuild = target.project.candidate.actors.find(actor => actor.id === singleRecord.actor)?.build;
+    const guaranteedCrit = Boolean(
+      !singleRecord.reactionEvent
+      && findBuildHit(ownerBuild, singleRecord.damage?.hit)?.hit.critical === 'always',
+    );
+    const nonCritReal = !guaranteedCrit
+      ? evaluateRecordReal(projectWithCritModes(target.project, [singleId], 'noncritical'), singleId)
+      : undefined;
+    const rawCritBalance = computeCritBalance({
+      critical: criticalReal,
+      expected: expectedReal,
+      ...(nonCritReal?.value != null ? { nonCriticalDamage: nonCritReal.value } : {}),
+      guaranteedCrit,
+    });
+    critBalance = normalizeCritBalanceForRecord(singleRecord, rawCritBalance);
+
+    if (target.baseline) {
+      const baselineExpected = projectWithCritModes(target.baseline, [singleId], 'expected');
+      const baselineReal = evaluateRecordReal(baselineExpected, singleId);
+      multiplierDiff = computeMultiplierDiff(baselineReal, expectedReal);
+    }
+  }
+
+  return {
+    marginal: primaryMarginal,
+    marginalsByActor,
+    attributions,
+    multiplierDiff,
+    critBalance,
+    recordCount: recordIds.length,
+    totalExpectedDamage,
+  };
+}
+
+/** Run the complete visualization suite (marginals, attributions, multiplier diff, crit balance) for static or dynamic targets. */
+export function runVisualizationAnalysis(
+  input: DamageCalculatorDocument | VisualizationTargetInput,
+  options: VisualizationOptions,
+): VisualizationAnalysisResult {
+  if (!isDamageCalculatorDocument(input)) {
+    if (input.source === 'timeline') {
+      return runTimelineVisualizationAnalysis(input, options);
+    }
+    if (!input.recordIds.length || !input.actorId) {
+      throw new Error('缺少待分析的伤害记录。');
+    }
+    return runVisualizationAnalysis(
+      {
+        kind: 'damage-calculator',
+        project: input.project,
+        actorId: input.actorId,
+        recordId: input.recordIds[0],
+        ...(input.baseline ? { baseline: input.baseline } : {}),
+      },
+      options,
+    );
+  }
+
+  const document = input;
   if (!document.recordId) {
     throw new Error('缺少待分析的伤害记录。');
   }
@@ -421,26 +678,7 @@ export function runVisualizationAnalysis(
 
   // Transformative reactions wire critRate/critDamage=0 nodes when evaluated under critical/expected modes;
   // treat them as non-crittable unless a transformative crit grant (e.g. Nahida C2) provides > 0 crit stats.
-  const critBalance = record?.reactionEvent
-    && isTransformative(record.reactionEvent.family)
-    && rawCritBalance.crittable
-    && (rawCritBalance.effectiveCritRate ?? 0) <= 0
-    && (rawCritBalance.critDamage ?? 0) <= 0
-    ? {
-      crittable: false,
-      guaranteedCrit: false,
-      critRate: null,
-      effectiveCritRate: null,
-      critDamage: null,
-      nonCritDamage: rawCritBalance.nonCritDamage ?? rawCritBalance.expectedDamage ?? rawCritBalance.critDamageValue,
-      expectedDamage: rawCritBalance.expectedDamage ?? rawCritBalance.critDamageValue,
-      critDamageValue: rawCritBalance.critDamageValue ?? rawCritBalance.expectedDamage,
-      critValueScore: null,
-      optimalCritRate: null,
-      optimalCritDamage: null,
-      efficiency: null,
-    }
-    : rawCritBalance;
+  const critBalance = normalizeCritBalanceForRecord(record, rawCritBalance);
 
   let multiplierDiff: MultiplierDiffResult | null = null;
   if (document.baseline) {
@@ -455,5 +693,7 @@ export function runVisualizationAnalysis(
     attributions,
     multiplierDiff,
     critBalance,
+    recordCount: 1,
+    totalExpectedDamage: expectedReal?.value ?? null,
   };
 }

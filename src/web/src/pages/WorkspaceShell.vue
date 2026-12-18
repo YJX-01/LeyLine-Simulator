@@ -127,31 +127,43 @@ watch(page, current => {
   if (needsAxis.value || current === 'calculator' || current === 'analysis' || current === 'optimizer' || current === 'reverse') window.scrollTo(0, 0);
 }, { flush: 'post' });
 
+let axisLoadPromise: Promise<void> | undefined;
+async function ensureAxisLoaded() {
+  if (axisStore.value && axisEditorStore.value && axisHelpers.value) return;
+  if (axisLoadPromise) return axisLoadPromise;
+  axisLoadPromise = (async () => {
+    try {
+      axisLoadError.value = '';
+      const [{ useAxisWorkspaceStore }, { useAxisEditorStore }, timelineDomain] = await Promise.all([
+        import('../stores/axis-workspace'),
+        import('../stores/axis-editor'),
+        import('../domain/timeline'),
+      ]);
+      axisHelpers.value = {
+        editProjectBuff: timelineDomain.editProjectBuff,
+        editTimelineRecord: timelineDomain.editTimelineRecord,
+        isRecordOnLockedLayer: timelineDomain.isRecordOnLockedLayer,
+        runBatchCloneSelection: timelineDomain.runBatchCloneSelection,
+        runBatchDeleteSelection: timelineDomain.runBatchDeleteSelection,
+        runBatchShiftSelection: timelineDomain.runBatchShiftSelection,
+        runDeleteRecord: timelineDomain.runDeleteRecord,
+        runMoveRecord: timelineDomain.runMoveRecord,
+        projectTimelineView: timelineDomain.projectTimelineView,
+      };
+      axisStore.value = useAxisWorkspaceStore(pinia);
+      axisEditorStore.value = useAxisEditorStore(pinia);
+    } catch {
+      axisLoadError.value = '轴项目未能加载，请重新打开该页面。';
+    } finally {
+      axisLoadPromise = undefined;
+    }
+  })();
+  return axisLoadPromise;
+}
+
 watch(page, async () => {
   if (!needsAxis.value || axisStore.value) return;
-  try {
-    axisLoadError.value = '';
-    const [{ useAxisWorkspaceStore }, { useAxisEditorStore }, timelineDomain] = await Promise.all([
-      import('../stores/axis-workspace'),
-      import('../stores/axis-editor'),
-      import('../domain/timeline'),
-    ]);
-    axisHelpers.value = {
-      editProjectBuff: timelineDomain.editProjectBuff,
-      editTimelineRecord: timelineDomain.editTimelineRecord,
-      isRecordOnLockedLayer: timelineDomain.isRecordOnLockedLayer,
-      runBatchCloneSelection: timelineDomain.runBatchCloneSelection,
-      runBatchDeleteSelection: timelineDomain.runBatchDeleteSelection,
-      runBatchShiftSelection: timelineDomain.runBatchShiftSelection,
-      runDeleteRecord: timelineDomain.runDeleteRecord,
-      runMoveRecord: timelineDomain.runMoveRecord,
-      projectTimelineView: timelineDomain.projectTimelineView,
-    };
-    axisStore.value = useAxisWorkspaceStore(pinia);
-    axisEditorStore.value = useAxisEditorStore(pinia);
-  } catch {
-    axisLoadError.value = '轴项目未能加载，请重新打开该页面。';
-  }
+  await ensureAxisLoaded();
 }, { immediate: true });
 
 const activeDomain = computed(() =>
@@ -288,8 +300,12 @@ function focusClickedControl(event: MouseEvent) {
           :key="`analysis:${projectSessionKey}`"
           :account-id="activeAccountId"
           :mode="page === 'optimizer' ? 'optimizer' : 'visualization'"
+          :axis-store="axisStore"
+          :axis-editor-store="axisEditorStore"
           @navigate-calculator="navigate('calculator')"
           @navigate-analysis="navigate('analysis')"
+          @navigate-timeline="navigate('timeline')"
+          @request-axis="ensureAxisLoaded"
         />
       </KeepAlive>
       <KeepAlive :max="8">

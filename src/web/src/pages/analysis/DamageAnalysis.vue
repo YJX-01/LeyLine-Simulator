@@ -8,22 +8,48 @@ import MultiplierDiffPanel from '../../components/analysis/MultiplierDiffPanel.v
 import StatGainPanel from '../../components/analysis/StatGainPanel.vue';
 import LibraryCornerOrnaments from '../../components/library/LibraryCornerOrnaments.vue';
 import LibraryEmptyState from '../../components/library/LibraryEmptyState.vue';
+import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';
 import { useErrorToast } from '../../composables/use-error-toast';
+import type { AnalysisSourceKind } from '../../domain/analysis/types';
+import type { useAxisEditorStore } from '../../stores/axis-editor';
+import type { useAxisWorkspaceStore } from '../../stores/axis-workspace';
 import { useDamageAnalysisPage, type AnalysisViewMode } from './use-damage-analysis-page';
 
 const SavedDamageList = defineAsyncComponent(() => import('../../components/calculator/SavedDamageList.vue'));
 
-const props = withDefaults(defineProps<{ accountId?: string; mode?: AnalysisViewMode }>(), {
+const props = withDefaults(defineProps<{
+  accountId?: string;
+  mode?: AnalysisViewMode;
+  axisStore?: ReturnType<typeof useAxisWorkspaceStore>;
+  axisEditorStore?: ReturnType<typeof useAxisEditorStore>;
+}>(), {
   mode: 'visualization',
+  axisStore: undefined,
+  axisEditorStore: undefined,
 });
 const emit = defineEmits<{
   'navigate-calculator': [];
   'navigate-analysis': [];
+  'navigate-timeline': [];
+  'request-axis': [];
 }>();
+
+const sourceOptions = [
+  { value: 'calculator', label: '静态计算器' },
+  { value: 'timeline', label: '时间轴' },
+];
 
 const {
   account,
   viewMode,
+  analysisSource,
+  isTimelineSource,
+  timelineScope,
+  timelineScopeCounts,
+  timelineSummary,
+  activeTimeRange,
+  timelineDurationBoundsMs,
+  hasAnalyzableTarget,
   rollTier,
   analysisCritMode,
   analysisLoading,
@@ -43,7 +69,7 @@ const {
   activeTeamName,
   standaloneElementLabel,
   activeWorking,
-  activeCriticalPoint,
+  activeCriticalDisplayValue,
   activeExpectedDisplayValue,
   activeDamageVisual,
   baselineExpectedDamage,
@@ -53,6 +79,9 @@ const {
   equippedByOthersIds,
   favoriteLevelsMap,
   favoriteIds,
+  setAnalysisSource,
+  setTimelineScope,
+  updateTimelineRange,
   compareCandidate,
   exitPreviewComparison,
   applyCandidate,
@@ -63,9 +92,12 @@ const {
   onSavedDeleted,
 } = useDamageAnalysisPage(props.accountId, {
   initialMode: props.mode,
+  getAxisStore: () => props.axisStore,
+  getAxisEditorStore: () => props.axisEditorStore,
   onShowVisualization: () => {
     if (props.mode !== 'visualization') emit('navigate-analysis');
   },
+  onRequestAxis: () => emit('request-axis'),
 });
 
 watch(
@@ -92,7 +124,18 @@ useErrorToast(
   <section class="damage-analysis panel library-page" :aria-label="viewMode === 'visualization' ? '伤害分析' : undefined">
     <LibraryCornerOrnaments />
     <header class="library-page-toolbar analysis-toolbar">
-      <span v-if="isViewingSaved" class="library-page-status">已存伤害快照</span>
+      <div class="toolbar-lead">
+        <ChoiceGroup
+          joined
+          small
+          tone="anemo"
+          label="分析来源"
+          :model-value="analysisSource"
+          :options="sourceOptions"
+          @update:model-value="setAnalysisSource($event as AnalysisSourceKind)"
+        />
+        <span v-if="isViewingSaved" class="library-page-status">已存伤害快照</span>
+      </div>
       <div class="library-page-actions">
         <button
           v-if="isViewingSaved && liveSnapshot"
@@ -109,6 +152,14 @@ useErrorToast(
           @click="savedPickerOpen = true"
         >已存伤害</button>
         <button
+          v-if="isTimelineSource"
+          type="button"
+          class="ui-action"
+          data-accent="anemo"
+          @click="emit('navigate-timeline')"
+        >前往时间轴</button>
+        <button
+          v-else
           type="button"
           class="ui-action"
           data-accent="anemo"
@@ -123,9 +174,66 @@ useErrorToast(
       role="status"
     >{{ actionFeedback.text }}</p>
 
-    <p v-if="loadingSaved && !activeDocument" class="library-page-status" role="status">正在读取…</p>
+    <p v-if="!isTimelineSource && loadingSaved && !activeDocument" class="library-page-status" role="status">正在读取…</p>
+
+    <template v-else-if="isTimelineSource">
+      <AnalysisContextBar
+        v-if="axisStore"
+        source="timeline"
+        :artifacts="artifacts"
+        :role-name="activeRoleName"
+        :team-name="activeTeamName"
+        :working="activeWorking"
+        :selected-label="activeSelectedLabel"
+        :standalone-element-label="standaloneElementLabel"
+        :critical-value="activeCriticalDisplayValue"
+        :expected-value="activeExpectedDisplayValue"
+        :damage-visual="activeDamageVisual"
+        :timeline-scope="timelineScope"
+        :timeline-scope-counts="timelineScopeCounts"
+        :timeline-summary="timelineSummary"
+        :time-range="activeTimeRange"
+        :timeline-max-ms="timelineDurationBoundsMs"
+        @update:timeline-scope="setTimelineScope"
+        @update:time-range="updateTimelineRange"
+      />
+      <LibraryEmptyState
+        v-if="!hasAnalyzableTarget"
+        :title="axisStore ? '当前选区暂无可分析的伤害' : '请先在时间轴中排轴或打开轴项目'"
+        action="前往时间轴"
+        @action="emit('navigate-timeline')"
+      />
+      <div v-else-if="viewMode === 'visualization'" class="analysis-visualizations">
+        <StatGainPanel
+          v-model:tier="rollTier"
+          v-model:crit-mode="analysisCritMode"
+          :result="analysisResult?.marginal"
+          :loading="analysisLoading"
+          hide-crit-mode
+        />
+        <BuffContributionPanel
+          :result="analysisResult?.attributions"
+          :loading="analysisLoading"
+        />
+        <MultiplierDiffPanel
+          v-if="analysisResult?.critBalance || formulaTree"
+          :crit-balance="analysisResult?.critBalance"
+          :damage-visual="activeDamageVisual"
+          :diff="analysisResult?.multiplierDiff"
+          :formula-tree="formulaTree"
+          :loading="analysisLoading"
+        />
+      </div>
+      <LibraryEmptyState
+        v-else
+        title="时间轴多伤害与队伍联合圣遗物优化即将接入"
+        action="切换静态计算器"
+        @action="setAnalysisSource('calculator')"
+      />
+    </template>
+
     <LibraryEmptyState
-      v-else-if="!activeDocument || !activeSelectedLabel"
+      v-else-if="!hasAnalyzableTarget"
       :title="activeDocument ? '请先选择伤害目标' : '暂无可分析的伤害'"
       action="前往伤害计算"
       @action="emit('navigate-calculator')"
@@ -133,13 +241,14 @@ useErrorToast(
 
     <template v-else>
       <AnalysisContextBar
+        source="calculator"
         :artifacts="artifacts"
         :role-name="activeRoleName"
         :team-name="activeTeamName"
         :working="activeWorking"
         :selected-label="activeSelectedLabel"
         :standalone-element-label="standaloneElementLabel"
-        :critical-value="activeCriticalPoint?.value"
+        :critical-value="activeCriticalDisplayValue"
         :expected-value="activeExpectedDisplayValue"
         :damage-visual="activeDamageVisual"
       />
@@ -205,6 +314,13 @@ useErrorToast(
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   min-width: 0;
+}
+
+.toolbar-lead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 
 .analysis-notice {

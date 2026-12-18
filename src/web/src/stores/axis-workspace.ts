@@ -848,7 +848,7 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
     notice.value = '项目已打开，并已按当前官方内容定义重新计算。';
   }
 
-  return { project, result, projectionResult, dirty, saveState, lastAutosaveAt, runAutosave, actorId, actor, selectedId, notice, error, unreadDocument, busy,
+  return { project, result, projectionResult, currentSignature, dirty, saveState, lastAutosaveAt, runAutosave, actorId, actor, selectedId, notice, error, unreadDocument, busy,
     replaceProject, importContent, createProject, saveProject, openNativeProject, inputFile,
     undo, redo, canUndo, canRedo, recover, recoveryAvailable, cancelRun, runState, run, command };
 });

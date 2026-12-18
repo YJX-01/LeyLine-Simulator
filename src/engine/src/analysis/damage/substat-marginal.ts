@@ -1,5 +1,10 @@
 import type { Project, QuantityUnit } from '@leyline/schema';
-import { DELTA_EPSILON, prepareExpandedHits, type AnalysisCritMode } from './evaluation-harness';
+import {
+  DELTA_EPSILON,
+  prepareExpandedHits,
+  type AnalysisCritMode,
+  type PreparedHitsContext,
+} from './evaluation-harness';
 
 export type MarginalStatKey =
   | 'critRate'
@@ -107,30 +112,23 @@ const STAT_UNIT_MAP: Readonly<Record<MarginalStatKey, QuantityUnit>> = {
   defense: 'defense',
 };
 
-/**
- * Evaluate 1..maxSteps artifact substat marginal gains on a prepared runtime without re-preparing builds
- * or computing full attribute panels on every roll step.
- * Supports either a single damage record ID or a multi-hit record ID list.
- */
-export function computeSubstatMarginalGains(
-  project: Project,
-  actorId: string,
-  recordIdOrIds: string | readonly string[],
-  options?: {
-    tier?: RollTierMode;
-    maxSteps?: number;
-    stats?: readonly MarginalStatKey[];
-    rollSteps?: Partial<Record<MarginalStatKey, number>>;
-    forceCritMode?: AnalysisCritMode;
-  },
-): SubstatMarginalResult | null {
-  const prepared = prepareExpandedHits(
-    project,
-    recordIdOrIds,
-    options?.forceCritMode ? { forceCritMode: options.forceCritMode } : undefined,
-  );
-  if (!prepared) return null;
+export interface SubstatMarginalOptions {
+  tier?: RollTierMode;
+  maxSteps?: number;
+  stats?: readonly MarginalStatKey[];
+  rollSteps?: Partial<Record<MarginalStatKey, number>>;
+  forceCritMode?: AnalysisCritMode;
+}
 
+/**
+ * Evaluate 1..maxSteps artifact substat marginal gains on an already-prepared hit context.
+ * Caller owns the prepared context; this function always restores mutated actor inputs.
+ */
+export function computeSubstatMarginalGainsWithPrepared(
+  prepared: PreparedHitsContext,
+  actorId: string,
+  options?: Omit<SubstatMarginalOptions, 'forceCritMode'>,
+): SubstatMarginalResult | null {
   if (!prepared.runtime.builds.has(actorId)) return null;
   const targetActor = prepared.runtime.context.actors.find(actor => actor.id === actorId);
   if (!targetActor) return null;
@@ -230,4 +228,24 @@ export function computeSubstatMarginalGains(
     maxSteps,
     entries,
   };
+}
+
+/**
+ * Evaluate 1..maxSteps artifact substat marginal gains on a prepared runtime without re-preparing builds
+ * or computing full attribute panels on every roll step.
+ * Supports either a single damage record ID or a multi-hit record ID list.
+ */
+export function computeSubstatMarginalGains(
+  project: Project,
+  actorId: string,
+  recordIdOrIds: string | readonly string[],
+  options?: SubstatMarginalOptions,
+): SubstatMarginalResult | null {
+  const prepared = prepareExpandedHits(
+    project,
+    recordIdOrIds,
+    options?.forceCritMode ? { forceCritMode: options.forceCritMode } : undefined,
+  );
+  if (!prepared) return null;
+  return computeSubstatMarginalGainsWithPrepared(prepared, actorId, options);
 }

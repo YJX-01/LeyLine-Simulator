@@ -37,7 +37,8 @@ import {
   prepareCalculatorEvaluationProject,
   resolveBuffSelection,
 } from '../../../../src/web/src/domain/calculator';
-import { addActorFromBuild, addSingleContributorReaction, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
+import { addActorFromBuild, addSingleContributorReaction, addSkillHit, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
+import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
 
 let artifactMain: Awaited<ReturnType<typeof getArtifactMain>>;
 let buildSources: Awaited<ReturnType<typeof getBuildSources>>;
@@ -257,14 +258,14 @@ describe('runVisualizationAnalysis', () => {
     expect(bucketProduct).toBeCloseTo(1 + result.multiplierDiff!.totalRatioChange, 8);
 
     // Crit balance is consistent across non-crit, expected, and critical readouts.
-    expect(result.critBalance.crittable).toBe(true);
-    expect(result.critBalance.guaranteedCrit).toBe(false);
-    expect(result.critBalance.expectedDamage).toBeCloseTo(directExpected.value!, 8);
-    expect(result.critBalance.critDamageValue).toBeCloseTo(directCritical.value!, 8);
-    expect(result.critBalance.nonCritDamage!).toBeLessThan(result.critBalance.expectedDamage!);
-    expect(result.critBalance.expectedDamage!).toBeLessThan(result.critBalance.critDamageValue!);
-    expect(result.critBalance.efficiency!).toBeGreaterThan(0);
-    expect(result.critBalance.efficiency!).toBeLessThanOrEqual(1);
+    expect(result.critBalance!.crittable).toBe(true);
+    expect(result.critBalance!.guaranteedCrit).toBe(false);
+    expect(result.critBalance!.expectedDamage).toBeCloseTo(directExpected.value!, 8);
+    expect(result.critBalance!.critDamageValue).toBeCloseTo(directCritical.value!, 8);
+    expect(result.critBalance!.nonCritDamage!).toBeLessThan(result.critBalance!.expectedDamage!);
+    expect(result.critBalance!.expectedDamage!).toBeLessThan(result.critBalance!.critDamageValue!);
+    expect(result.critBalance!.efficiency!).toBeGreaterThan(0);
+    expect(result.critBalance!.efficiency!).toBeLessThanOrEqual(1);
 
     // Switching critMode to 'critical' reuses critical evaluation and changes critRate marginal impact.
     const criticalModeResult = runVisualizationAnalysis(withBuffsDoc, {
@@ -275,8 +276,8 @@ describe('runVisualizationAnalysis', () => {
     expect(criticalModeResult.marginal!.baseDamage).toBeCloseTo(directCritical.value!, 8);
     expect(criticalModeResult.marginal!.maxSteps).toBe(5);
     expect(criticalModeResult.marginal!.entries.some(entry => entry.stat === 'critRate')).toBe(false);
-    expect(criticalModeResult.critBalance.expectedDamage).toBeCloseTo(directExpected.value!, 8);
-    expect(criticalModeResult.critBalance.critDamageValue).toBeCloseTo(directCritical.value!, 8);
+    expect(criticalModeResult.critBalance!.expectedDamage).toBeCloseTo(directExpected.value!, 8);
+    expect(criticalModeResult.critBalance!.critDamageValue).toBeCloseTo(directCritical.value!, 8);
   }, 20000);
 
   it('resolves uncovered teammate permanent passives from trace without duplicating instances', async () => {
@@ -345,12 +346,129 @@ describe('runVisualizationAnalysis', () => {
     });
 
     expect(result.marginal!.entries.map(entry => entry.stat)).toEqual(['elementalMastery']);
-    expect(result.critBalance.crittable).toBe(false);
-    expect(result.critBalance.guaranteedCrit).toBe(false);
+    expect(result.critBalance!.crittable).toBe(false);
+    expect(result.critBalance!.guaranteedCrit).toBe(false);
     expect(result.multiplierDiff).toBeNull();
 
     const noRecord: DamageCalculatorDocument = { ...doc, recordId: undefined };
     expect(() => runVisualizationAnalysis(noRecord, { tier: 'average', critMode: 'expected' })).toThrow('伤害记录');
+  });
+
+  it('evaluates dynamic timeline multi-hit target uniformly in expected mode with team marginals and grouped buff attributions', async () => {
+    const bennett = await makeBuild('bennett', 'primordialjadecutter', {
+      setIds: ['crimsonwitchofflames'],
+      artifacts: [
+        makeArtifact('ben-flower', 'flower', 'crimsonwitchofflames', 'hp', [
+          { stat: 'critDamage', value: 0.14 },
+        ]),
+      ],
+    });
+    const kazuha = await makeBuild('kaedeharakazuha', 'ironsting', {
+      setIds: ['viridescentvenerer'],
+      artifacts: [
+        makeArtifact('kz-sands', 'sands', 'viridescentvenerer', 'elementalMastery'),
+      ],
+    });
+
+    const project = createEmptyProject();
+    project.enemy = defaultEnemy();
+    const bennettId = addActorFromBuild(project, bennett);
+    const kazuhaId = addActorFromBuild(project, kazuha);
+    project.buffs = [
+      {
+        id: 'buff-kz-1',
+        actorId: kazuhaId,
+        buff: { namespace: 'builtin', id: 'kaedeharakazuha.a1.poetics-pyro' },
+        startMs: 0,
+        endMs: 8000,
+      },
+      {
+        id: 'buff-kz-2',
+        actorId: kazuhaId,
+        buff: { namespace: 'builtin', id: 'kaedeharakazuha.a1.poetics-pyro' },
+        startMs: 9000,
+        endMs: 15000,
+      },
+    ];
+    const hit1 = addSkillHit(project, bennettId, 'bennett.skill', 0, 1000, {
+      crit: 'critical',
+      reaction: 'none',
+    });
+    const hit2 = addSkillHit(project, bennettId, 'bennett.skill', 0, 10000, {
+      crit: 'noncritical',
+      reaction: 'none',
+    });
+
+    const expectedClone = structuredClone(project);
+    for (const entry of expectedClone.timeline) {
+      if (entry.damage) entry.damage.crit = 'expected';
+    }
+    const directPoints = evaluateTimeline(expectedClone).points;
+    const directTotal = directPoints.reduce((sum, point) => sum + (point.value ?? 0), 0);
+
+    // Multi-hit dynamic target: unified expected damage, grouped Kazuha A4 across both windows, team marginals include Kazuha EM.
+    const multi = runVisualizationAnalysis(
+      { source: 'timeline', project, recordIds: [hit1, hit2] },
+      { tier: 'average', critMode: 'critical', maxSteps: 3 },
+    );
+    expect(multi.recordCount).toBe(2);
+    expect(multi.totalExpectedDamage).toBeCloseTo(directTotal, 8);
+    expect(multi.critBalance).toBeNull();
+    expect(multi.multiplierDiff).toBeNull();
+    expect(multi.marginal!.baseDamage).toBeCloseTo(directTotal, 8);
+
+    const kazuhaMarginal = multi.marginalsByActor?.find(entry => entry.actorId === kazuhaId);
+    expect(kazuhaMarginal).toBeDefined();
+    expect(kazuhaMarginal!.marginal.entries.map(entry => entry.stat)).toEqual(['elementalMastery']);
+
+    const kazuhaAttr = multi.attributions?.entries.find(entry => entry.id.includes('kaedeharakazuha.a1.poetics-pyro'));
+    expect(kazuhaAttr).toBeDefined();
+    expect(kazuhaAttr!.affectedRecordCount).toBe(2);
+    expect(kazuhaAttr!.totalRecordCount).toBe(2);
+    expect(kazuhaAttr!.gainRatio).toBeGreaterThan(0);
+
+    // Single-hit dynamic target: preserves critBalance while still evaluating natively.
+    const single = runVisualizationAnalysis(
+      { source: 'timeline', project, recordIds: [hit1] },
+      { tier: 'average', critMode: 'expected', maxSteps: 3 },
+    );
+    expect(single.recordCount).toBe(1);
+    expect(single.critBalance).not.toBeNull();
+    expect(single.critBalance!.crittable).toBe(true);
+    expect(single.totalExpectedDamage).toBeCloseTo(directPoints.find(p => p.id === hit1)!.value!, 8);
+  });
+
+  it('deduplicates multi-modifier buffs sharing the same buff identity in dynamic timeline attributions', async () => {
+    const diluc = await makeBuild('diluc', 'athousandblazingsuns');
+    const project = createEmptyProject();
+    project.enemy = defaultEnemy();
+    const dilucId = addActorFromBuild(project, diluc);
+    // Scorching Brilliance grants both critDamage and attackPercent under one logical buff identity.
+    project.buffs = [
+      {
+        id: 'buff-sun-1',
+        actorId: dilucId,
+        buff: { namespace: 'builtin', id: 'athousandblazingsuns.scorching-brilliance' },
+        startMs: 0,
+        endMs: 6000,
+      },
+    ];
+    const hit1 = addSkillHit(project, dilucId, 'diluc.skill', 0, 1000, {
+      crit: 'expected',
+      reaction: 'none',
+    });
+
+    const result = runVisualizationAnalysis(
+      { source: 'timeline', project, recordIds: [hit1] },
+      { tier: 'average', critMode: 'expected', maxSteps: 2 },
+    );
+    const scorchingEntries = (result.attributions?.entries ?? []).filter(entry =>
+      entry.id.includes('athousandblazingsuns.scorching-brilliance'),
+    );
+    expect(scorchingEntries).toHaveLength(1);
+    expect(scorchingEntries[0].gainRatio).toBeGreaterThan(0);
+    expect(scorchingEntries[0].affectedRecordCount).toBe(1);
+    expect(scorchingEntries[0].totalRecordCount).toBe(1);
   });
 });
 

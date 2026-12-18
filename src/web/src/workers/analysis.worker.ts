@@ -23,7 +23,9 @@ self.onmessage = async (event: MessageEvent<AnalysisWorkerRequest>) => {
     let response: AnalysisWorkerResponse;
     try {
       const { runVisualizationAnalysis } = await loadVisualization();
-      const result = runVisualizationAnalysis(payload.document, payload.options);
+      const input = payload.target ?? payload.document;
+      if (!input) throw new Error('缺少可视化分析输入。');
+      const result = runVisualizationAnalysis(input, payload.options);
       response = { taskId: payload.taskId, kind: 'visualize', result };
     } catch (cause) {
       response = {

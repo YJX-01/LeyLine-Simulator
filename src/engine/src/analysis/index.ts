@@ -1,5 +1,6 @@
 export {
   STANDARD_FIVE_STAR_ROLL_STEPS,
+  createDamageAnalysisSession,
   computeSubstatMarginalGains,
   computeEffectAttributions,
   computeMultiplierDiff,
@@ -7,10 +8,12 @@ export {
 } from './damage';
 export type {
   AnalysisCritMode,
+  DamageAnalysisSession,
   MarginalStatKey,
   RollTierMode,
   SubstatCurvePoint,
   SubstatMarginalEntry,
+  SubstatMarginalOptions,
   SubstatMarginalResult,
   EffectAttributionTarget,
   EffectAttributionEntry,

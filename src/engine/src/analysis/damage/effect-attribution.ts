@@ -1,5 +1,10 @@
 import type { Project } from '@leyline/schema';
-import { DELTA_EPSILON, prepareExpandedHits, type AnalysisCritMode } from './evaluation-harness';
+import {
+  DELTA_EPSILON,
+  prepareExpandedHits,
+  type AnalysisCritMode,
+  type PreparedHitsContext,
+} from './evaluation-harness';
 
 export interface EffectAttributionTarget {
   id: string;
@@ -43,25 +48,11 @@ function sumValues(values: readonly (number | null)[]): number | null {
   return Number.isFinite(total) ? total : null;
 }
 
-/**
- * Measure each active effect group's marginal damage contribution by temporarily disabling its
- * valid runtime instances and re-evaluating the prepared hit(s).
- */
-export function computeEffectAttributions(
-  project: Project,
-  recordIdOrIds: string | readonly string[],
+/** Measure each active effect group's marginal damage contribution on an already-prepared hit context. */
+export function computeEffectAttributionsWithPrepared(
+  prepared: PreparedHitsContext,
   targets: readonly EffectAttributionTarget[],
-  options?: {
-    forceCritMode?: AnalysisCritMode;
-  },
 ): EffectAttributionResult | null {
-  const prepared = prepareExpandedHits(
-    project,
-    recordIdOrIds,
-    options?.forceCritMode ? { forceCritMode: options.forceCritMode } : undefined,
-  );
-  if (!prepared) return null;
-
   const baseValues = prepared.evaluateEach();
   const baseDamage = sumValues(baseValues);
   if (baseDamage === null) return null;
@@ -127,4 +118,25 @@ export function computeEffectAttributions(
     recordCount: totalRecordCount,
     entries,
   };
+}
+
+/**
+ * Measure each active effect group's marginal damage contribution by temporarily disabling its
+ * valid runtime instances and re-evaluating the prepared hit(s).
+ */
+export function computeEffectAttributions(
+  project: Project,
+  recordIdOrIds: string | readonly string[],
+  targets: readonly EffectAttributionTarget[],
+  options?: {
+    forceCritMode?: AnalysisCritMode;
+  },
+): EffectAttributionResult | null {
+  const prepared = prepareExpandedHits(
+    project,
+    recordIdOrIds,
+    options?.forceCritMode ? { forceCritMode: options.forceCritMode } : undefined,
+  );
+  if (!prepared) return null;
+  return computeEffectAttributionsWithPrepared(prepared, targets);
 }
