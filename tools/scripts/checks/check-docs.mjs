@@ -19,6 +19,7 @@ const packages = ['schema', 'game-data', 'engine', 'web'];
 const files = [...new Set([
   'README.md', 'AGENTS.md', 'assets/README.md', 'tests/README.md', 'tests/performance/README.md',
   ...documents,
+  ...(existsSync(resolve(root, '.agents/skills')) ? walk('.agents/skills').filter(file => file.endsWith('.md')) : []),
   ...walk('tools').filter(file => file.endsWith('.md') && !file.startsWith('tools/data/sources/')),
   ...packages.flatMap(name => readdirSync(resolve(root, 'src', name), { withFileTypes: true })
     .filter(entry => entry.isFile() && entry.name.endsWith('.md')).map(entry => `src/${name}/${entry.name}`)),

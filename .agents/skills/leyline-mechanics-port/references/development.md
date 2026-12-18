@@ -1,26 +1,27 @@
 # 日常开发与交付
 
-## 改动放在哪里
+## 改动放在哪里与硬门禁
 
-| 需求 | 维护入口和常见误区 |
+| 需求 | 维护入口、架构门禁与常见误区 |
 | --- | --- |
-| 共享身份、单位、文件格式、任务协议 | `src/schema` 同时维护类型与运行时校验。改契约时核对实际消费方、交换文件和已有资料。引擎与内容各自只依赖 schema，跨工作区使用公开的 `@leyline/*` 入口。 |
-| 角色、武器、圣遗物、动作和资源 | 正式输入在 `src/game-data/data`，独立证据在 `tools/data/sources`，未采用的上游材料放忽略的 `.references`。先审阅候选差异，保留身份、原始精度、单位和数组顺序。用 `tools/lib/content-source.mjs` 读写严格 JSON。图像与矢量的维护入口在 `assets`，资源生成的缓存不作为维护源。 |
-| 导入自定义角色 | `src/web/src/domain/imports/structured-character-import.ts` 负责准备、预览、应用与导出。核对精确身份、模板修订、参数单位和可达依赖。注册表变化时旧预览须重新准备；同一身份内容冲突不能覆盖本地定义。 |
-| UI 与平台差异 | 页面壳在 `src/web/src/pages/WorkspaceShell.vue`，队伍与轴内候选编辑在 `src/web/src/pages/teams/TeamWorkspace.vue`。先按 `docs/interface.md` 核对现有交互，再修改受影响控件。领域操作留在 `src/web/src/domain`，持久状态由 stores 管理。桌面文件和 IPC 查 `src/web/src/platform/desktop.ts`、`src/web/desktop`；网页 Enka 同源通道查 `src/web/server/enka.mjs`。静态托管需要相应同源通道。 |
-| 项目文档与证据 | 产品方向、跨模块规则分别放 `docs/product-direction.md` 和相关主题文档；命令、格式和操作细节归模块 README。依据 `docs/evidence-and-validation.md` 区分公式独立推导、软件运行和游戏观测。获授权原件缺失时，说明受影响的检查。 |
+| 共享契约与架构边界 | `src/schema` 同时维护 Zod 校验与推导类型，改契约须同步消费方与文件校验。`pnpm architecture:check`（[check-architecture.mjs](../../../../tools/scripts/checks/check-architecture.mjs)）强制校验：① `src/{schema,game-data,engine,web}/src` 单文件 **≤1000 行**且仅用 `.ts`/`.vue`；② 禁止在有子目录的目录中混放平铺业务文件；③ 跨工作区仅通过 `@leyline/*` 公开出口导入，`domain/` 不得依赖 `vue`/`pinia` 或非 domain 模块；④ `domain/timeline/` 与 `domain/analysis/` 须经 `domain/calculator` barrel 导入；⑤ 无运行期循环依赖，禁止退场 API 名称与生产代码引用 `.references` / `tools/data/sources`。 |
+| 角色、武器、套装、动作与资源 | 正式输入在 `src/game-data/data/`（含 `actions/`），独立证据在 `tools/data/sources/`，未采用上游材料放 `.references/`。先审阅候选差异，保留身份、原始精度、单位与数组顺序。用 [content-source.mjs](../../../../tools/lib/catalog/content-source.mjs) 读写严格 JSON，格式化元数据用 `tools/scripts/data/format-metadata.mjs`。图像与矢量真值在 `assets/`，`.cache/public/assets` 不作为维护源。 |
+| 导入自定义角色 | [structured-character-import.ts](../../../../src/web/src/domain/imports/structured-character-import.ts) 负责准备、预览、应用与导出。核对精确身份、固定 TS 模板、参数单位与可达依赖；注册表变化时旧预览失效；同身份内容冲突不能覆盖本地定义。 |
+| UI、样式与平台差异 | 页面壳在 [WorkspaceShell.vue](../../../../src/web/src/pages/WorkspaceShell.vue)，队伍与轴候选编辑在 [TeamWorkspace.vue](../../../../src/web/src/pages/teams/TeamWorkspace.vue)。改动前先核对 [docs/interface.md](../../../../docs/interface.md)（含禁用 `·`、去冗余说明、光学对齐与同心圆等原则）及 [src/web/README.md](../../../../src/web/README.md#已确认交互契约)。报错与提示统一使用顶层悬浮 Toast（`stores/toast.ts`、`composables/use-error-toast.ts`），不写入文档流；暴击/期望元素样式复用 [damage-style.ts](../../../../src/web/src/domain/calculator/presentation/damage-style.ts)。桌面文件与 IPC 查 [desktop.ts](../../../../src/web/src/platform/desktop.ts) 与 `src/web/desktop/`；网页 Enka 同源代理查 [enka.mjs](../../../../src/web/server/enka.mjs)。 |
+| 项目文档与证据 | 主题规范放 `docs/*.md`，模块命令与操作细节放对应 `README.md`。依据 [docs/evidence-and-validation.md](../../../../docs/evidence-and-validation.md) 区分公式独立推导、软件运行与游戏观测；获授权原件缺失时说明受影响检查。改文档后运行 `node tools/scripts/checks/check-docs.mjs`。 |
 
 ## 常用命令怎么选
 
-以下从仓库根运行，按任务取用。环境版本见[仓库开发约定](../../../../AGENTS.md#local-development)，脚本以 `package.json` 为准。
+以下从仓库根运行，按任务取用。环境版本见[仓库开发约定](../../../../AGENTS.md#local-development)，脚本以 [package.json](../../../../package.json) 为准。
 
 | 用途 | 入口 |
 | --- | --- |
-| 开发网页、查看现有构建 | `pnpm dev` 先准备资源；`pnpm preview --port=5175` 服务已有网页构建和本地 Enka 通道。 |
-| 排查图标或资源缓存 | `pnpm data:build` 离线生成资源，`node tools/scripts/assets/build.mjs --check` 对比缓存。前者会写缓存。正式角色数据直接从 JSON 装配。 |
-| 复现一个项目读数 | `node tools/scripts/data/evaluate-project.mjs <项目.json>` 接受已解包且符合当前契约的 Project，结果输出到标准输出。先检查输入是不是应用导出的文档外壳，以及是否有完整的队员、目标和事件条件。 |
-| 选择最小验证 | 领域逻辑查单个 Vitest 用例，内容或工具查单个 Node 用例。可从 `tests/unit/web/domain/mona-import.test.ts`、`tests/unit/web/domain/effective-rolls-real.test.ts` 找已有场景。浏览器与桌面用一个工作线程串行，实际范围和前置条件查 `tests/README.md`。即使传入单个文件也先看它是否枚举全目录。 |
-| 构建与本地交付 | 网页入口为 `pnpm build` 和 `pnpm build:check`，桌面入口为 `pnpm desktop:build`。本地验收时核对部署基址、Worker 与懒加载资源、桌面文件往返。正式交付须按 `tools/README.md` 使用匹配当前源码的证据，短验证只能报告它实际覆盖的范围。 |
-| 清理产物 | 按 `tools/README.md` 区分资源缓存、网页候选、桌面成功包和用户文件。需要清理时先用 `node tools/scripts/dev/prune-outputs.mjs --dry-run` 等对应预览入口，检查解析路径与保留版本。保护用户文件、浏览器存储、原件和运行中的包。 |
+| 开发网页、查看现有构建 | `pnpm dev` 先准备资源再起开发服；`pnpm preview --port=5175` 服务已有网页构建与本地 Enka 通道。 |
+| 资源、数据与动作集审计 | `pnpm data:build` 离线生成 `.cache/public/assets`；`pnpm data:check` 只读依次执行内容源、资源缓存、动作集与计算覆盖 4 项审计；`pnpm actions:audit` 单独输出动作集详细审计。 |
+| 架构、类型与文档检查 | `pnpm architecture:check`、`pnpm typecheck`、`node tools/scripts/checks/check-docs.mjs`。 |
+| 复现项目读数 / 生成基准账号 | `node tools/scripts/data/evaluate-project.mjs <项目.json>`（接受已解包 `Project`，结果写 stdout）；`pnpm account:benchmark` 生成离线测试 `.account.json`。 |
+| 选择最小验证 | 领域/引擎改单个 Vitest 用例，内容/工具改单个 Node 用例；浏览器与桌面必须串行单工作线程（`--project=chromium --workers=1`）。完整目录与前置条件见 [tests/README.md](../../../../tests/README.md)。即使传入单个文件也先确认其是否遍历全目录。 |
+| 构建与本地交付 | 网页：`pnpm build && pnpm build:check`；桌面：`pnpm desktop:build` 与 `node tests/desktop/workspace.mjs`。正式交付按 [tools/README.md](../../../../tools/README.md#构建托管与本地交付操作) 使用匹配当前源码的完整证据，短验证只报告实际覆盖范围。 |
+| 清理产物 | 按 [tools/README.md](../../../../tools/README.md#桌面与产物管理) 区分资源缓存、网页候选、桌面成功包与用户文件；清理前先跑 `node tools/scripts/dev/prune-outputs.mjs --dry-run` 或 `node tools/scripts/dev/clean.mjs --dry-run`，保护用户文件、浏览器存储、原件与运行中的包。 |
 
-遇到“换端后资料不见”先核对账号、文档类型和浏览器的域名、协议、端口。遇到“本地能开、子路径打不开”先核对构建基址、Worker 和分块的同源 URL、MIME 和缓存头。用户资料恢复和静态资源缓存是两条独立路径。
+遇到“换端后资料不见”先核对内置账号归属、文档类型与浏览器域名/协议/端口（以及 v0.6.0 旧版缓存清理规则）。遇到“本地能开、子路径打不开”先核对构建基址、Worker 与懒加载分块的同源 URL、MIME 和缓存头。用户资料恢复与静态资源缓存是两条独立路径。
