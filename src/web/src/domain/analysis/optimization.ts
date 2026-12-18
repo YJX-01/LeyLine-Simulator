@@ -1,4 +1,5 @@
 import {
+  applyForcedCritMode,
   computeMultiplierDiff,
   evaluateTimeline,
   inferFixedSetConstraint,
@@ -103,30 +104,15 @@ function resolveCandidatePanel(
   };
 }
 
-function forceExpectedCritProject(project: Project, targetRecordIds: readonly string[]): Project {
+/** Return a shallow-cloned project with the specified target records forced into `'expected'` crit mode. */
+export function forceExpectedCritProject(project: Project, targetRecordIds: readonly string[]): Project {
   const idSet = new Set(targetRecordIds);
   let changed = false;
   const timeline = project.timeline.map(record => {
     if (!idSet.has(record.id)) return record;
-    if (record.damage && record.damage.crit !== 'expected') {
-      changed = true;
-      return { ...record, damage: { ...record.damage, crit: 'expected' as const } };
-    }
-    if (record.reactionEvent) {
-      const reaction = record.reactionEvent;
-      if (reaction.jointCrit || reaction.contributors.some(owner => owner.crit !== 'expected')) {
-        changed = true;
-        return {
-          ...record,
-          reactionEvent: {
-            ...reaction,
-            jointCrit: undefined,
-            contributors: reaction.contributors.map(owner => ({ ...owner, crit: 'expected' as const })),
-          },
-        };
-      }
-    }
-    return record;
+    const next = applyForcedCritMode(record, 'expected');
+    if (next !== record) changed = true;
+    return next;
   });
   return changed ? { ...project, timeline } : project;
 }
@@ -248,11 +234,17 @@ export function collectEquippedOutsideTeamIds(
 ): string[] {
   const includedSet = includedActorIds ? new Set(includedActorIds) : null;
   const activeCharIds = new Set<string>();
+  const ids = new Set<string>();
   for (const actor of project?.candidate.actors ?? []) {
-    if (includedSet && !includedSet.has(actor.id)) continue;
+    if (includedSet && !includedSet.has(actor.id)) {
+      for (const piece of actor.build?.artifacts ?? []) {
+        const itemId = piece.inventory?.itemId ?? piece.id;
+        if (itemId) ids.add(itemId);
+      }
+      continue;
+    }
     if (actor.build?.character.id) activeCharIds.add(actor.build.character.id);
   }
-  const ids = new Set<string>();
   for (const character of characters) {
     const entryCharId = character.build?.character.id ?? character.showcase?.build.character.id ?? character.id;
     if (activeCharIds.has(entryCharId)) continue;

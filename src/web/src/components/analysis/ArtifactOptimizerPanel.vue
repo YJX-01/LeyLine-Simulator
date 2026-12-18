@@ -76,8 +76,8 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits<{
   compare: [candidate: OptimizationCandidateView, result: ArtifactOptimizationResult];
   apply: [candidate: OptimizationCandidateView, result: ArtifactOptimizationResult];
-  'save-combination': [candidate: OptimizationCandidateView, result: ArtifactOptimizationResult];
-  'save-loadout': [candidate: OptimizationCandidateView, result: ArtifactOptimizationResult];
+  'save-combination': [candidate: OptimizationCandidateView, result: ArtifactOptimizationResult, actorId?: string];
+  'save-loadout': [candidate: OptimizationCandidateView, result: ArtifactOptimizationResult, actorId?: string];
 }>();
 
 const {
@@ -652,13 +652,13 @@ async function startOptimization() {
 
         <div v-else class="team-joint-config">
           <div class="team-preset-row">
-            <label class="toggle-item">
+            <label class="toggle-item" title="推荐：节省算力且保持时间轴套装增益一致">
               <input
                 :checked="fixExistingTeamSets"
                 type="checkbox"
                 @change="fixExistingTeamSets = readChecked($event)"
               >
-              <span>按现有配队固定 2/4 件套效果（推荐，节省算力且保持时间轴套装增益一致）</span>
+              <span>按现有配队固定 2/4 件套</span>
             </label>
           </div>
 
@@ -770,8 +770,8 @@ async function startOptimization() {
       :source="isTimelineMode ? 'timeline' : 'calculator'"
       @compare="(candidate, res) => emit('compare', candidate, res)"
       @apply="(candidate, res) => emit('apply', candidate, res)"
-      @save-combination="(candidate, res) => emit('save-combination', candidate, res)"
-      @save-loadout="(candidate, res) => emit('save-loadout', candidate, res)"
+      @save-combination="(candidate, res, actorId) => emit('save-combination', candidate, res, actorId)"
+      @save-loadout="(candidate, res, actorId) => emit('save-loadout', candidate, res, actorId)"
     />
   </section>
 </template>

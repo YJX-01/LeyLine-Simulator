@@ -22,6 +22,7 @@ import { useArtifactOptimizer } from '../../../../src/web/src/composables/use-ar
 import {
   collectEquippedOutsideTeamIds,
   filterOptimizationCandidates,
+  forceExpectedCritProject,
   runArtifactOptimization,
 } from '../../../../src/web/src/domain/analysis/optimization';
 import { applyTimelineCandidateBuildsToDraft } from '../../../../src/web/src/pages/analysis/damage-analysis-helpers';
@@ -890,5 +891,112 @@ describe('useArtifactOptimizer', () => {
     ];
     expect(collectEquippedOutsideTeamIds(accountChars, project, [bennettId]).sort()).toEqual(['art-jean', 'art-other']);
     expect(collectEquippedOutsideTeamIds(accountChars, project, [bennettId, jeanId])).toEqual(['art-other']);
+    // When Jean is the active target, Bennett's timeline-worn artifacts (nb-init-*) are also excluded even if different from accountChars.
+    expect(collectEquippedOutsideTeamIds(accountChars, project, [jeanId]).sort()).toEqual([
+      'art-bennett',
+      'art-other',
+      'nb-init-ci',
+      'nb-init-fl',
+      'nb-init-go',
+      'nb-init-pl',
+      'nb-init-sa',
+    ]);
+  });
+
+  it('preserves reactionEvent.jointCrit in forceExpectedCritProject when all contributors are expected, and spawns newly activated 4pc buffs on draft writeback', async () => {
+    const [noblesseSet, crimsonSet, bennettBuild, jeanBuild] = await Promise.all([
+      getArtifactSet('noblesseoblige'),
+      getArtifactSet('crimsonwitchofflames'),
+      makeBuild('bennett', 'aquilafavonia'),
+      makeBuild('jean', 'primordialjadecutter'),
+    ]);
+
+    const initCrimson = [
+      makeAccountArtifact('cw-fl', 'flower', crimsonSet.id, 'hp'),
+      makeAccountArtifact('cw-pl', 'plume', crimsonSet.id, 'attack'),
+      makeAccountArtifact('cw-sa', 'sands', crimsonSet.id, 'attackPercent'),
+      makeAccountArtifact('cw-go', 'goblet', crimsonSet.id, 'pyroBonus'),
+      makeAccountArtifact('cw-ci', 'circlet', crimsonSet.id, 'critRate'),
+    ];
+    const nextNoblesse = [
+      makeAccountArtifact('nb-fl', 'flower', noblesseSet.id, 'hp'),
+      makeAccountArtifact('nb-pl', 'plume', noblesseSet.id, 'attack'),
+      makeAccountArtifact('nb-sa', 'sands', noblesseSet.id, 'attackPercent'),
+      makeAccountArtifact('nb-go', 'goblet', noblesseSet.id, 'pyroBonus'),
+      makeAccountArtifact('nb-ci', 'circlet', noblesseSet.id, 'critRate'),
+    ];
+    bennettBuild.sets = [crimsonSet];
+    bennettBuild.artifacts = initCrimson.map(item => ({ ...item.real!, inventory: null, sourceRefs: [] }));
+
+    const project = createEmptyProject();
+    project.enemy = defaultEnemy();
+    project.buffs = [];
+    const bennettId = addActorFromBuild(project, bennettBuild);
+    const jeanId = addActorFromBuild(project, jeanBuild);
+    const burstId = addSkillAction(project, bennettId, 'bennett.burst', 0);
+    spawnBuffsForRecords(project, [burstId]);
+    expect(project.buffs.some(interval => interval.buff.id.includes('noblesse'))).toBe(false);
+
+    // Joint-crit preservation parity with visualization/engine.
+    const jointCritStates = [
+      { id: 'both', probability: 0.25, critical: { [bennettId]: true, [jeanId]: true } },
+      { id: 'none', probability: 0.75, critical: { [bennettId]: false, [jeanId]: false } },
+    ];
+    const expectedReactionId = 'rec-joint-expected';
+    const mixedReactionId = 'rec-joint-mixed';
+    project.timeline.push(
+      {
+        id: expectedReactionId,
+        actor: bennettId,
+        kind: 'damage',
+        definition: `${bennettId}-reaction`,
+        timeMs: 1000,
+        order: 1,
+        reactionEvent: {
+          family: 'lunar-charged',
+          element: 'electro',
+          contributors: [
+            { actorId: bennettId, qualified: true, crit: 'expected' },
+            { actorId: jeanId, qualified: true, crit: 'expected' },
+          ],
+          jointCrit: jointCritStates,
+        },
+      },
+      {
+        id: mixedReactionId,
+        actor: bennettId,
+        kind: 'damage',
+        definition: `${bennettId}-reaction-mixed`,
+        timeMs: 1200,
+        order: 2,
+        reactionEvent: {
+          family: 'lunar-charged',
+          element: 'electro',
+          contributors: [
+            { actorId: bennettId, qualified: true, crit: 'critical' },
+            { actorId: jeanId, qualified: true, crit: 'expected' },
+          ],
+          jointCrit: jointCritStates,
+        },
+      },
+    );
+
+    const forced = forceExpectedCritProject(project, [expectedReactionId, mixedReactionId]);
+    const forcedExpectedRec = forced.timeline.find(entry => entry.id === expectedReactionId)!;
+    const forcedMixedRec = forced.timeline.find(entry => entry.id === mixedReactionId)!;
+    expect(forcedExpectedRec.reactionEvent?.jointCrit).toEqual(jointCritStates);
+    expect(forcedMixedRec.reactionEvent?.jointCrit).toBeUndefined();
+    expect(forcedMixedRec.reactionEvent?.contributors.every(c => c.crit === 'expected')).toBe(true);
+
+    // Swapping Crimson -> Noblesse spawns newly activated 4pc Noblesse buff on draft writeback.
+    const draft: Project = structuredClone(project);
+    const nextBuild: Build = {
+      ...bennettBuild,
+      sets: [noblesseSet],
+      artifacts: nextNoblesse.map(item => ({ ...item.real!, inventory: null, sourceRefs: [] })),
+    };
+    applyTimelineCandidateBuildsToDraft(draft, new Map([[bennettId, nextBuild]]));
+    expect(draft.buffs!.some(interval => interval.buff.id.includes('noblesse'))).toBe(true);
+    expect(draft.buffs!.some(interval => interval.buff.id.includes('bennett'))).toBe(true);
   });
 });

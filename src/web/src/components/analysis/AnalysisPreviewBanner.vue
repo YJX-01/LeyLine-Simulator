@@ -1,16 +1,33 @@
 <script setup lang="ts">
-import type { OptimizationCandidateView } from '../../domain/analysis/types';
+import { computed } from 'vue';
+import type { AnalysisSourceKind, OptimizationCandidateView } from '../../domain/analysis/types';
 import { formatExpected } from '../../domain/calculator';
 
-defineProps<{
+const props = withDefaults(defineProps<{
   candidate: OptimizationCandidateView;
   applyLabel?: string;
-}>();
+  source?: AnalysisSourceKind;
+  isTeam?: boolean;
+}>(), {
+  applyLabel: undefined,
+  source: 'calculator',
+  isTeam: undefined,
+});
 
 const emit = defineEmits<{
   apply: [candidate: OptimizationCandidateView];
   exit: [];
 }>();
+
+const isTeamCandidate = computed(() =>
+  props.isTeam ?? Boolean(props.candidate.actors && props.candidate.actors.length > 1),
+);
+const titleText = computed(() =>
+  isTeamCandidate.value
+    ? `正在对比第 ${props.candidate.rank} 名整队方案`
+    : `正在对比第 ${props.candidate.rank} 名候选方案`,
+);
+const damageLabel = computed(() => (props.source === 'timeline' ? '目标期望总伤' : '期望伤害'));
 
 function formatPreviewDelta(candidate: OptimizationCandidateView): string {
   if (candidate.delta == null || candidate.deltaPercent == null) return '';
@@ -24,9 +41,9 @@ function formatPreviewDelta(candidate: OptimizationCandidateView): string {
 <template>
   <section class="library-section preview-banner" aria-label="候选方案对比">
     <div class="preview-meta">
-      <strong class="preview-title">正在对比第 {{ candidate.rank }} 名候选方案</strong>
+      <strong class="preview-title">{{ titleText }}</strong>
       <span class="preview-stat">
-        期望伤害 {{ formatExpected(candidate.expectedDamage) }}
+        {{ damageLabel }} {{ formatExpected(candidate.expectedDamage) }}
         <template v-if="formatPreviewDelta(candidate)">
           {{ ' ' }}{{ formatPreviewDelta(candidate) }}
         </template>

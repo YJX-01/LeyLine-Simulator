@@ -120,6 +120,7 @@ const redoKey = computed(() =>
 
 const selectedBuffBar = computed<ProjectedBuffBar | undefined>(() => {
   const editor = props.axisEditorStore;
+  if (editor.selectedIds.length > 1) return undefined;
   const current = selected.value;
   // When an ordinary timeline record is active, always inspect that record instead of a stale Buff bar.
   if (current) return undefined;
@@ -149,6 +150,7 @@ const selectedBuffBar = computed<ProjectedBuffBar | undefined>(() => {
 
 const selectedStateItem = computed<ProjectedStateItem | undefined>(() => {
   const editor = props.axisEditorStore;
+  if (editor.selectedIds.length > 1) return undefined;
   if (selected.value || selectedBuffBar.value) return undefined;
   const stateId = editor.selectedStateItemId;
   if (!stateId) return undefined;

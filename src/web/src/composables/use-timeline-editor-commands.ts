@@ -397,9 +397,55 @@ export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOpti
     };
   }
 
+  function appendTimeRangeContextOptions(
+    menuOptions: ActiveContextMenu['options'],
+    activeRange: { startMs: number; endMs: number } | null,
+    rangeDamageIds: string[],
+  ) {
+    if (!activeRange || activeRange.endMs <= activeRange.startMs) return;
+    if (rangeDamageIds.length > 0) {
+      menuOptions.push({ id: 'range-select-damages', label: `选中区间伤害（${rangeDamageIds.length}）` });
+      if (onOpenAnalysis) {
+        menuOptions.push(
+          { id: 'range-analysis', label: '区间转到伤害分析', accent: 'anemo' },
+          { id: 'range-optimizer', label: '区间转到圣遗物优化', accent: 'anemo' },
+        );
+      }
+    }
+    menuOptions.push({ id: 'range-clear', label: '清除时间区间', danger: true });
+  }
+
+  function handleTimeRangeContextAction(
+    actionId: string,
+    activeRange: { startMs: number; endMs: number } | null,
+    rangeDamageIds: string[],
+  ): boolean {
+    if (actionId === 'range-select-damages' && rangeDamageIds.length > 0) {
+      editor.setSelection(rangeDamageIds);
+      axis.selectedId = rangeDamageIds[0];
+      statusHint.value = `已选中区间内 ${rangeDamageIds.length} 条伤害`;
+      return true;
+    }
+    if (actionId === 'range-analysis' && activeRange && rangeDamageIds.length > 0 && onOpenAnalysis) {
+      onOpenAnalysis('analysis', { scope: 'time-range', recordIds: rangeDamageIds, timeRange: { ...activeRange } });
+      return true;
+    }
+    if (actionId === 'range-optimizer' && activeRange && rangeDamageIds.length > 0 && onOpenAnalysis) {
+      onOpenAnalysis('optimizer', { scope: 'time-range', recordIds: rangeDamageIds, timeRange: { ...activeRange } });
+      return true;
+    }
+    if (actionId === 'range-clear') {
+      editor.clearTimeRange();
+      return true;
+    }
+    return false;
+  }
+
   function openLaneContextMenu(event: MouseEvent, actorId: string, layer: TimelineLayerId, timeMs: number) {
     const editableLayer: EditableLayerId | null = layer === 'auras' || layer === 'monster' ? null : layer;
     const locked = editableLayer ? editor.lockedLayers[editableLayer] : false;
+    const activeRange = editor.timeRange;
+    const rangeDamageIds = resolveDamageRecordIdsInRange(axis.project, activeRange);
     if (actorId === '__global__' && layer === 'buffs') {
       const globalOptions = buffChoicesBundle.value.all.filter(option => Boolean(option.globalKind));
       const menuOptions: ActiveContextMenu['options'] = [
@@ -415,12 +461,14 @@ export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOpti
         { id: 'marker', label: '在此添加时间标记' },
         { id: 'lock', label: locked ? '解锁当前图层' : '锁定当前图层' },
       ];
+      appendTimeRangeContextOptions(menuOptions, activeRange, rangeDamageIds);
       contextMenu.value = {
         x: event.clientX,
         y: event.clientY,
         label: '全局增益轨操作',
         options: menuOptions,
         onSelect: actionId => {
+          if (handleTimeRangeContextAction(actionId, activeRange, rangeDamageIds)) return;
           if (actionId === 'seek') { pause(); editor.setCursor(timeMs); }
           else if (actionId.startsWith('add-global:')) {
             const option = globalOptions[Number(actionId.slice('add-global:'.length))];
@@ -453,12 +501,14 @@ export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOpti
     if (editableLayer) {
       menuOptions.push({ id: 'lock', label: locked ? '解锁当前图层' : '锁定当前图层' });
     }
+    appendTimeRangeContextOptions(menuOptions, activeRange, rangeDamageIds);
     contextMenu.value = {
       x: event.clientX,
       y: event.clientY,
       label: '轨道快捷操作',
       options: menuOptions,
       onSelect: actionId => {
+        if (handleTimeRangeContextAction(actionId, activeRange, rangeDamageIds)) return;
         if (actionId === 'seek') { pause(); editor.setCursor(timeMs); }
         else if (actionId === 'open-buff-picker') {
           pause();
@@ -497,18 +547,7 @@ export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOpti
       { id: 'range-start', label: '设为时间区间起点', accent: 'anemo', disabled: clampedMs >= TIMELINE_MAX_MS },
       { id: 'range-end', label: '设为时间区间终点', accent: 'anemo', disabled: clampedMs <= 0 },
     ];
-    if (activeRange) {
-      if (rangeDamageIds.length > 0) {
-        menuOptions.push({ id: 'range-select-damages', label: `选中区间伤害（${rangeDamageIds.length}）` });
-        if (onOpenAnalysis) {
-          menuOptions.push(
-            { id: 'range-analysis', label: '区间转到伤害分析', accent: 'anemo' },
-            { id: 'range-optimizer', label: '区间转到圣遗物优化', accent: 'anemo' },
-          );
-        }
-      }
-      menuOptions.push({ id: 'range-clear', label: '清除时间区间', danger: true });
-    }
+    appendTimeRangeContextOptions(menuOptions, activeRange, rangeDamageIds);
     menuOptions.push(
       { id: 'unit-s', label: '标尺口径：秒' },
       { id: 'unit-ms', label: '标尺口径：毫秒' },
@@ -527,6 +566,7 @@ export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOpti
       label: '时间标尺操作',
       options: menuOptions,
       onSelect: actionId => {
+        if (handleTimeRangeContextAction(actionId, activeRange, rangeDamageIds)) return;
         if (actionId === 'marker') { editor.setCursor(clampedMs); editor.addOrJumpMarker(); }
         else if (actionId === 'range-start' && clampedMs < TIMELINE_MAX_MS) {
           const fallbackEnd = Math.min(
@@ -545,16 +585,6 @@ export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOpti
             const nextStart = editor.cursorMs < clampedMs ? editor.cursorMs : 0;
             focusTimeRange({ startMs: nextStart, endMs: clampedMs });
           }
-        } else if (actionId === 'range-select-damages' && rangeDamageIds.length > 0) {
-          editor.setSelection(rangeDamageIds);
-          axis.selectedId = rangeDamageIds[0];
-          statusHint.value = `已选中区间内 ${rangeDamageIds.length} 条伤害`;
-        } else if (actionId === 'range-analysis' && activeRange && rangeDamageIds.length > 0 && onOpenAnalysis) {
-          onOpenAnalysis('analysis', { scope: 'time-range', recordIds: rangeDamageIds, timeRange: { ...activeRange } });
-        } else if (actionId === 'range-optimizer' && activeRange && rangeDamageIds.length > 0 && onOpenAnalysis) {
-          onOpenAnalysis('optimizer', { scope: 'time-range', recordIds: rangeDamageIds, timeRange: { ...activeRange } });
-        } else if (actionId === 'range-clear') {
-          editor.clearTimeRange();
         }
         else if (actionId === 'unit-s') editor.setTimeUnit('s');
         else if (actionId === 'unit-ms') editor.setTimeUnit('ms');

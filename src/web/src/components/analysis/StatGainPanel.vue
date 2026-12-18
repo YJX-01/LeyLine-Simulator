@@ -284,16 +284,12 @@ function teamRowTone(row: TeamRankRow): ElementTone {
         </ul>
       </div>
 
-      <div class="curve-column">
-        <h3 v-if="hasMultiActor && activeActorBreakdown" class="subblock-title">
-          {{ activeActorBreakdown.actorName }} 词条收益曲线
-        </h3>
-        <StatGainCurveChart
-          :entries="topChartEntries"
-          :max-steps="activeSingleResult?.maxSteps"
-          :tone-map="statToneMap"
-        />
-      </div>
+      <StatGainCurveChart
+        :entries="topChartEntries"
+        :max-steps="activeSingleResult?.maxSteps"
+        :tone-map="statToneMap"
+        :title="hasMultiActor && activeActorBreakdown ? `${activeActorBreakdown.actorName} 词条收益曲线` : undefined"
+      />
     </div>
   </section>
 </template>
@@ -391,6 +387,9 @@ function teamRowTone(row: TeamRankRow): ElementTone {
 }
 
 .rank-expand-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height-sm);
   padding: 2px 8px;
   border: 1px solid var(--line);
   border-radius: var(--control-radius);

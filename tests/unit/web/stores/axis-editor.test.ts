@@ -2,7 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, disposePinia, setActivePinia } from 'pinia';
 import { storageKeyFor } from '@leyline/schema/version';
 import { DEFAULT_CYCLE_INPUT_MODES, INPUT_MODE_ORDER, useAxisEditorStore } from '../../../../src/web/src/stores/axis-editor';
+import { useAxisWorkspaceStore } from '../../../../src/web/src/stores/axis-workspace';
 import { useCalculatorSessionStore } from '../../../../src/web/src/stores/calculator-session';
+import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
 
 function createMemoryStorage(initial: Iterable<[string, string]> = []) {
   const map = new Map<string, string>(initial);
@@ -125,6 +127,43 @@ describe('axis-editor timeRange and timeline analysis handoff', () => {
 
     store.resetProjectScopedState({ projectId: 'proj-2' });
     expect(store.timeRange).toBeNull();
+  });
+
+  it('clears timeRange when startMs or endMs is NaN or non-finite instead of coercing to 0', () => {
+    const store = useAxisEditorStore();
+    store.setTimeRange({ startMs: 1000, endMs: 5000 });
+    expect(store.timeRange).toEqual({ startMs: 1000, endMs: 5000 });
+
+    store.setTimeRange({ startMs: Number.NaN, endMs: 4000 });
+    expect(store.timeRange).toBeNull();
+
+    store.setTimeRange({ startMs: 1000, endMs: 5000 });
+    store.setTimeRange({ startMs: 1000, endMs: Number.POSITIVE_INFINITY });
+    expect(store.timeRange).toBeNull();
+
+    store.setTimeRange({ startMs: 1000, endMs: 5000 });
+    store.setTimeRange({ startMs: Number.NEGATIVE_INFINITY, endMs: 3000 });
+    expect(store.timeRange).toBeNull();
+  });
+
+  it('preserves timeRange across command/undo/redo while resetting it on project replacement even with the same project id', () => {
+    vi.stubGlobal('Worker', undefined);
+    const axis = useAxisWorkspaceStore();
+    const editor = useAxisEditorStore();
+    const proj = createEmptyProject('same-proj-id');
+    axis.replaceProject(proj);
+
+    editor.setTimeRange({ startMs: 1500, endMs: 6500 });
+    axis.command(draft => { draft.name = 'edited'; });
+    expect(editor.timeRange).toEqual({ startMs: 1500, endMs: 6500 });
+    axis.undo();
+    expect(editor.timeRange).toEqual({ startMs: 1500, endMs: 6500 });
+    axis.redo();
+    expect(editor.timeRange).toEqual({ startMs: 1500, endMs: 6500 });
+
+    // Reopening/replacing a project with the identical id must clear stale project-scoped editor state.
+    axis.replaceProject(createEmptyProject('same-proj-id'));
+    expect(editor.timeRange).toBeNull();
   });
 
   it('queues and consumes account-scoped timeline analysis intents cleanly', () => {

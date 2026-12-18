@@ -722,6 +722,7 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
     run();
     if (!next.candidate.actors.some(entry => entry.id === actorId.value)) actorId.value = next.candidate.actors[0]?.id ?? '';
     if (!hasSelectionTarget(next, selectedId.value)) selectedId.value = next.timeline.find(record => record.kind === 'damage')?.id ?? next.timeline[0]?.id ?? '';
+    editor.resetProjectScopedState({ projectId: next.id, resetCursor: true });
     savedSnapshot.value = observedSig;
     autosavedSnapshot.value = null;
     lastAutosaveAt.value = null;

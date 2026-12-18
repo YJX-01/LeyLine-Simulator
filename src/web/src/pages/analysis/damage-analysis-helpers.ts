@@ -9,7 +9,7 @@ import {
 } from '@leyline/schema';
 import type { AccountArtifact, AccountCharacter } from '../../domain/account/account';
 import { calculationArtifact, resolveBuildEquipment } from '../../domain/account/build-snapshot';
-import { collectEquippedOutsideTeamIds } from '../../domain/analysis/optimization';
+import { collectEquippedOutsideTeamIds, forceExpectedCritProject } from '../../domain/analysis/optimization';
 import type { OptimizationCandidateView } from '../../domain/analysis/types';
 import { calculatorHitChoices, calculatorHitElement, calculatorOnFieldActor, resolveDamagePresentation } from '../../domain/calculator';
 import { damageFamilyLabel } from '../../domain/shared/workbench-labels';
@@ -158,7 +158,24 @@ export function nextUniqueLoadoutName(baseName: string, existingNames: ReadonlyS
   return finalName;
 }
 
-export { collectEquippedOutsideTeamIds };
+export { collectEquippedOutsideTeamIds, forceExpectedCritProject };
+
+/** Return whether a timeline damage/reaction record was authored in a non-expected crit mode. */
+export function recordNeedsExpectedReeval(
+  project: Project,
+  record: DocumentTimelineRecord,
+): boolean {
+  if (record.damage) {
+    if (record.damage.crit === 'expected' || record.damage.crit === null) return false;
+    const build = project.candidate.actors.find(entry => entry.id === record.actor)?.build;
+    if (findBuildHit(build, record.damage.hit)?.hit.critical === 'always') return false;
+    return true;
+  }
+  if (record.reactionEvent) {
+    return record.reactionEvent.contributors.some(owner => owner.crit !== 'expected');
+  }
+  return false;
+}
 
 /** Build resolved `Build` snapshots for every actor included in a timeline optimization candidate. */
 export async function buildTimelineCandidateBuilds(
@@ -218,8 +235,8 @@ export function createTimelinePreviewProject(
 export function resolveTimelineScopeRecordIds(
   project: Project | undefined,
   selectedIds: readonly string[],
-  pinnedIds: readonly string[],
-  timeRange: TimelineTimeRange | null,
+  pinnedIds: readonly string[] = [],
+  timeRange: TimelineTimeRange | null = null,
 ): Record<TimelineAnalysisScope, string[]> {
   if (!project) return { selection: [], 'time-range': [], objective: [], all: [] };
   const allIds = resolveSelectedDamageRecordIds(
@@ -227,7 +244,7 @@ export function resolveTimelineScopeRecordIds(
     project.timeline.filter(entry => entry.kind === 'damage').map(entry => entry.id),
   );
   const liveSelectedIds = resolveSelectedDamageRecordIds(project, selectedIds);
-  const selectionIds = liveSelectedIds.length
+  const selectionIds = selectedIds.length > 0
     ? liveSelectedIds
     : resolveSelectedDamageRecordIds(project, pinnedIds);
   const rangeIds = resolveDamageRecordIdsInRange(project, timeRange);

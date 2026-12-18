@@ -27,6 +27,7 @@ const props = defineProps<{
   entries: readonly SubstatMarginalResult['entries'][number][];
   maxSteps?: number;
   toneMap: ReadonlyMap<MarginalStatKey, ElementTone>;
+  title?: string;
 }>();
 
 const hiddenStats = ref<Set<MarginalStatKey>>(new Set());
@@ -121,7 +122,7 @@ const activeReadouts = computed(() =>
 <template>
   <div class="curve-column">
     <div class="curve-head">
-      <h3 class="subblock-title">1～10 条收益曲线</h3>
+      <h3 class="subblock-title">{{ title || '1～10 条收益曲线' }}</h3>
       <div class="legend-list" role="group" aria-label="曲线图例">
         <button
           v-for="entry in entries"

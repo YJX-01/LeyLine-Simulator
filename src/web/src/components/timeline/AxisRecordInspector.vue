@@ -114,9 +114,14 @@ const multiSelection = computed(() => {
   const ids = new Set(props.selectedIds ?? []);
   if (ids.size <= 1) return null;
   const rows = props.project.timeline.filter(entry => ids.has(entry.id));
-  if (rows.length <= 1) return null;
+  const buffRows = (props.project.buffs ?? []).filter(entry => ids.has(entry.id));
+  const matchedIds = new Set([
+    ...rows.map(entry => entry.id),
+    ...buffRows.map(entry => entry.id),
+  ]);
+  if (matchedIds.size <= 1) return null;
   const damageCount = rows.filter(entry => entry.kind === 'damage').length;
-  return { count: rows.length, damageCount };
+  return { count: matchedIds.size, damageCount };
 });
 
 const hasTimeRangeInspection = computed(() => Boolean(
@@ -322,8 +327,8 @@ function cleanText(value: string): string {
 
       <div class="head-actions">
         <template v-if="selected && selected.kind === 'damage' && !multiSelection && !buffInspection && !selectedStateItem">
-          <button type="button" class="ui-action soft" data-size="sm" data-accent="anemo" title="转到伤害分析" @click="emit('open-analysis', { scope: 'selection', recordIds: [selected.id] })">分析</button>
-          <button type="button" class="ui-action soft" data-size="sm" data-accent="anemo" title="转到圣遗物优化" @click="emit('open-optimizer', { scope: 'selection', recordIds: [selected.id] })">优化</button>
+          <button type="button" class="ui-action soft" data-size="sm" data-accent="anemo" aria-label="转到伤害分析" title="转到伤害分析" @click="emit('open-analysis', { scope: 'selection', recordIds: [selected.id] })">分析</button>
+          <button type="button" class="ui-action soft" data-size="sm" data-accent="anemo" aria-label="转到圣遗物优化" title="转到圣遗物优化" @click="emit('open-optimizer', { scope: 'selection', recordIds: [selected.id] })">优化</button>
         </template>
         <button v-if="buffInspection?.triggerRecordId" type="button" class="ui-action soft" data-size="sm" data-accent="anemo" @click="emit('jump-record', buffInspection.triggerRecordId)">定位上级</button>
         <template v-else-if="selected && !multiSelection && !buffInspection && selected.derivedFrom">

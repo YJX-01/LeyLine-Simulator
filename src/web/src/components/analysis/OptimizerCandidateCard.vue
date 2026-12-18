@@ -38,8 +38,8 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits<{
   compare: [candidate: OptimizationCandidateView];
   apply: [candidate: OptimizationCandidateView];
-  'save-combination': [candidate: OptimizationCandidateView];
-  'save-loadout': [candidate: OptimizationCandidateView];
+  'save-combination': [candidate: OptimizationCandidateView, actorId?: string];
+  'save-loadout': [candidate: OptimizationCandidateView, actorId?: string];
 }>();
 
 const isTeamCandidate = computed(() => Boolean(props.candidate.actors && props.candidate.actors.length > 1));
@@ -106,6 +106,24 @@ const applyLabel = computed(() => (props.source === 'timeline' ? '应用到时�
           <strong class="team-actor-name">{{ actorChoice.actorName }}</strong>
           <ArtifactSetSummary :artifacts="actorChoice.pieces" :size="36" />
           <span class="team-actor-set">{{ formatCandidateSetSummary(actorChoice.setCounts, setNameMap) }}</span>
+          <div class="team-actor-actions">
+            <button
+              type="button"
+              class="ui-action soft"
+              data-accent="anemo"
+              data-size="md"
+              :title="`将 ${actorChoice.actorName} 的 5 件圣遗物存为组合`"
+              @click="emit('save-combination', candidate, actorChoice.actorId)"
+            >存为组合</button>
+            <button
+              type="button"
+              class="ui-action soft"
+              data-accent="electro"
+              data-size="md"
+              :title="`将 ${actorChoice.actorName} 的方案存为角色配置`"
+              @click="emit('save-loadout', candidate, actorChoice.actorId)"
+            >存为配置</button>
+          </div>
         </div>
 
         <dl class="candidate-panel-stats" :aria-label="`${actorChoice.actorName} 静态面板摘要`">
@@ -238,13 +256,12 @@ const applyLabel = computed(() => (props.source === 'timeline' ? '应用到时�
         @click="emit('save-combination', candidate)"
       >存为圣遗物组合</button>
       <button
-        v-if="!isTeamCandidate"
         type="button"
         class="ui-action soft"
         data-accent="electro"
         data-size="md"
         @click="emit('save-loadout', candidate)"
-      >存为角色配置</button>
+      >{{ isTeamCandidate ? '整队存为角色配置' : '存为角色配置' }}</button>
     </footer>
   </li>
 </template>
@@ -255,7 +272,7 @@ const applyLabel = computed(() => (props.source === 'timeline' ? '应用到时�
   gap: 12px;
   padding: 12px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--control-radius);
   background: var(--surface);
   min-width: 0;
 }
@@ -515,6 +532,14 @@ const applyLabel = computed(() => (props.source === 'timeline' ? '应用到时�
   font-size: var(--font-body);
   font-weight: 600;
   color: var(--muted);
+}
+
+.team-actor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: auto;
 }
 
 @media (max-width: 1080px) {

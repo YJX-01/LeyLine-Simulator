@@ -37,8 +37,15 @@ import {
   prepareCalculatorEvaluationProject,
   resolveBuffSelection,
 } from '../../../../src/web/src/domain/calculator';
-import { addActorFromBuild, addSingleContributorReaction, addSkillHit, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
+import {
+  addActorFromBuild,
+  addSingleContributorReaction,
+  addSkillAction,
+  addSkillHit,
+  defaultEnemy,
+} from '../../../../src/web/src/domain/workbench/real-project';
 import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
+import { resolveTimelineScopeRecordIds } from '../../../../src/web/src/pages/analysis/damage-analysis-helpers';
 
 let artifactMain: Awaited<ReturnType<typeof getArtifactMain>>;
 let buildSources: Awaited<ReturnType<typeof getBuildSources>>;
@@ -574,5 +581,29 @@ describe('buildRollSteps & useDamageAnalysis', () => {
     scope.stop();
     expect(workers[2].terminated).toBe(true);
     expect(await finalPromise).toBeNull();
+  });
+});
+
+describe('resolveTimelineScopeRecordIds', () => {
+  it('does not resurrect cleared selection when pinnedIds is empty and only falls back when selectedIds is empty', async () => {
+    const bennett = await makeBuild('bennett', 'favoniussword');
+    const project = createEmptyProject();
+    project.enemy = defaultEnemy();
+    const bennettId = addActorFromBuild(project, bennett);
+    const actionId = addSkillAction(project, bennettId, 'bennett.burst', 0);
+    const hit1 = addSkillHit(project, bennettId, 'bennett.skill', 0, 1000, { crit: 'expected', reaction: 'none' });
+    const hit2 = addSkillHit(project, bennettId, 'bennett.skill', 0, 2500, { crit: 'expected', reaction: 'none' });
+
+    // 1. Live selection present.
+    expect(resolveTimelineScopeRecordIds(project, [hit1], [], null).selection).toEqual([hit1]);
+
+    // 2. Selection cleared and pinnedIds cleared -> no resurrection.
+    expect(resolveTimelineScopeRecordIds(project, [], [], null).selection).toEqual([]);
+
+    // 3. Before editor hydrates (selectedIds empty) with pending pinnedIds -> falls back cleanly.
+    expect(resolveTimelineScopeRecordIds(project, [], [hit2], null).selection).toEqual([hit2]);
+
+    // 4. Selecting a non-damage record in editor never resurrects pinnedIds.
+    expect(resolveTimelineScopeRecordIds(project, [actionId], [hit2], null).selection).toEqual([]);
   });
 });

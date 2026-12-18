@@ -20,8 +20,8 @@ const props = defineProps<{
 const emit = defineEmits<{
   compare: [candidate: OptimizationCandidateView, result: ArtifactOptimizationResult];
   apply: [candidate: OptimizationCandidateView, result: ArtifactOptimizationResult];
-  'save-combination': [candidate: OptimizationCandidateView, result: ArtifactOptimizationResult];
-  'save-loadout': [candidate: OptimizationCandidateView, result: ArtifactOptimizationResult];
+  'save-combination': [candidate: OptimizationCandidateView, result: ArtifactOptimizationResult, actorId?: string];
+  'save-loadout': [candidate: OptimizationCandidateView, result: ArtifactOptimizationResult, actorId?: string];
 }>();
 
 const emptyStateTitle = computed(() => {
@@ -30,6 +30,14 @@ const emptyStateTitle = computed(() => {
   if (props.result.status === 'unsupported') return '暂不支持当前优化目标';
   return '未找到满足条件的圣遗物组合';
 });
+
+function onSaveCombination(candidate: OptimizationCandidateView, actorId?: string) {
+  if (props.result) emit('save-combination', candidate, props.result, actorId);
+}
+
+function onSaveLoadout(candidate: OptimizationCandidateView, actorId?: string) {
+  if (props.result) emit('save-loadout', candidate, props.result, actorId);
+}
 </script>
 
 <template>
@@ -67,8 +75,8 @@ const emptyStateTitle = computed(() => {
         :source="source"
         @compare="emit('compare', $event, result)"
         @apply="emit('apply', $event, result)"
-        @save-combination="emit('save-combination', $event, result)"
-        @save-loadout="emit('save-loadout', $event, result)"
+        @save-combination="onSaveCombination"
+        @save-loadout="onSaveLoadout"
       />
     </ol>
   </section>

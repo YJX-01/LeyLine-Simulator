@@ -377,7 +377,16 @@ export function useTimelineCanvasInteraction(
     const current = source.timeRange;
     if (!current || current.endMs <= current.startMs) return;
     rulerGhost.value = null;
-    runEdgeResizeSession({
+    activeTimeRangeCleanup?.();
+    let sessionCleanup: (() => void) | null = null;
+    const wrappedCleanup = () => {
+      const fn = sessionCleanup;
+      sessionCleanup = null;
+      if (activeTimeRangeCleanup === wrappedCleanup) activeTimeRangeCleanup = null;
+      fn?.();
+    };
+    activeTimeRangeCleanup = wrappedCleanup;
+    sessionCleanup = runEdgeResizeSession({
       event,
       id: 'time-range',
       actorId: '',
@@ -397,6 +406,10 @@ export function useTimelineCanvasInteraction(
       snapGuidesRef: snapGuides,
       formatHud: (s, e, note) => `${formatTime(s)} – ${formatTime(e)} (${formatTime(e - s)})${note ? ` ${note}` : ''}`,
       onCommit: (nextStart, nextEnd) => callbacks.setTimeRange?.({ startMs: nextStart, endMs: nextEnd }),
+      onCleanup: () => {
+        sessionCleanup = null;
+        if (activeTimeRangeCleanup === wrappedCleanup) activeTimeRangeCleanup = null;
+      },
     });
   }
 

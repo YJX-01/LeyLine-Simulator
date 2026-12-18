@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { defineAsyncComponent, watch } from 'vue';
+import { defineAsyncComponent } from 'vue';
 import AnalysisContextBar from '../../components/analysis/AnalysisContextBar.vue';
 import AnalysisPreviewBanner from '../../components/analysis/AnalysisPreviewBanner.vue';
 import ArtifactOptimizerPanel from '../../components/analysis/ArtifactOptimizerPanel.vue';
@@ -101,6 +101,7 @@ const {
   onSavedDeleted,
 } = useDamageAnalysisPage(props.accountId, {
   initialMode: props.mode,
+  getMode: () => props.mode,
   getAxisStore: () => props.axisStore,
   getAxisEditorStore: () => props.axisEditorStore,
   onShowVisualization: () => {
@@ -108,14 +109,6 @@ const {
   },
   onRequestAxis: () => emit('request-axis'),
 });
-
-watch(
-  () => props.mode,
-  next => {
-    viewMode.value = next;
-  },
-  { immediate: true },
-);
 
 useErrorToast(loadError, { onDismiss: () => { loadError.value = ''; } });
 useErrorToast(analysisError);
@@ -151,12 +144,14 @@ useErrorToast(
           type="button"
           class="ui-action soft"
           data-accent="anemo"
+          data-size="md"
           @click="syncWithCalculator"
         >同步计算器</button>
         <button
           type="button"
           class="ui-action soft"
           data-accent="hydro"
+          data-size="md"
           aria-haspopup="dialog"
           @click="savedPickerOpen = true"
         >已存伤害</button>
@@ -165,6 +160,7 @@ useErrorToast(
           type="button"
           class="ui-action"
           data-accent="anemo"
+          data-size="md"
           @click="emit('navigate-timeline')"
         >前往时间轴</button>
         <button
@@ -172,6 +168,7 @@ useErrorToast(
           type="button"
           class="ui-action"
           data-accent="anemo"
+          data-size="md"
           @click="emit('navigate-calculator')"
         >前往伤害计算</button>
       </div>
@@ -217,6 +214,7 @@ useErrorToast(
           <AnalysisPreviewBanner
             v-if="activePreviewCandidate"
             :candidate="activePreviewCandidate"
+            source="timeline"
             apply-label="应用到时间轴"
             @apply="applyCandidate"
             @exit="exitPreviewComparison"
@@ -264,8 +262,8 @@ useErrorToast(
           :baseline-expected-damage="baselineExpectedDamage"
           @compare="compareCandidate"
           @apply="applyCandidate"
-          @save-combination="saveCandidateCombination"
-          @save-loadout="saveCandidateLoadout"
+          @save-combination="(candidate, _res, actorId) => saveCandidateCombination(candidate, actorId)"
+          @save-loadout="(candidate, _res, actorId) => saveCandidateLoadout(candidate, actorId)"
         />
       </template>
     </template>
@@ -331,8 +329,8 @@ useErrorToast(
         :baseline-expected-damage="baselineExpectedDamage"
         @compare="compareCandidate"
         @apply="applyCandidate"
-        @save-combination="saveCandidateCombination"
-        @save-loadout="saveCandidateLoadout"
+        @save-combination="(candidate, _res, actorId) => saveCandidateCombination(candidate, actorId)"
+        @save-loadout="(candidate, _res, actorId) => saveCandidateLoadout(candidate, actorId)"
       />
     </template>
 

@@ -168,12 +168,13 @@ export interface EdgeResizeSessionOptions {
   formatHud: (startMs: number, endMs: number, note: string) => string;
   onCommit: (nextStartMs: number, nextEndMs: number) => void;
   onMoved?: () => void;
+  onCleanup?: () => void;
 }
 
-export function runEdgeResizeSession(options: EdgeResizeSessionOptions): void {
+export function runEdgeResizeSession(options: EdgeResizeSessionOptions): () => void {
   const {
     event, id, actorId, initialStartMs, initialEndMs, minSpanMs, edge, orientation, scale, timeUnit, fps,
-    targets, gridTicksMs, scrollEl, previewRef, dragHudRef, snapGuidesRef, formatHud, onCommit, onMoved,
+    targets, gridTicksMs, scrollEl, previewRef, dragHudRef, snapGuidesRef, formatHud, onCommit, onMoved, onCleanup,
   } = options;
   event.preventDefault();
   event.stopPropagation();
@@ -244,6 +245,7 @@ export function runEdgeResizeSession(options: EdgeResizeSessionOptions): void {
     previewRef.value = null;
     dragHudRef.value = null;
     snapGuidesRef.value = [];
+    onCleanup?.();
   };
 
   const end = () => {
@@ -261,6 +263,7 @@ export function runEdgeResizeSession(options: EdgeResizeSessionOptions): void {
   window.addEventListener('pointermove', move);
   window.addEventListener('pointerup', end, { once: true });
   window.addEventListener('pointercancel', cancel, { once: true });
+  return cleanup;
 }
 
 export interface PlayheadScrubSessionOptions {

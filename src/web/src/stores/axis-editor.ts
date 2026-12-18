@@ -316,6 +316,10 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
       timeRange.value = null;
       return;
     }
+    if (!Number.isFinite(next.startMs) || !Number.isFinite(next.endMs)) {
+      timeRange.value = null;
+      return;
+    }
     const a = clampTimeMs(next.startMs);
     const b = clampTimeMs(next.endMs);
     const startMs = Math.min(a, b);

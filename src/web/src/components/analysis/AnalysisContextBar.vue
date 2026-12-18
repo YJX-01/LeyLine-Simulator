@@ -83,8 +83,15 @@ watch(
 );
 
 function commitRangeInputs() {
-  const startSec = Number(startSecInput.value);
-  const endSec = Number(endSecInput.value);
+  const startText = startSecInput.value.trim();
+  const endText = endSecInput.value.trim();
+  if (!startText || !endText) {
+    startSecInput.value = props.timeRange ? (props.timeRange.startMs / 1000).toFixed(2) : '';
+    endSecInput.value = props.timeRange ? (props.timeRange.endMs / 1000).toFixed(2) : '';
+    return;
+  }
+  const startSec = Number(startText);
+  const endSec = Number(endText);
   if (!Number.isFinite(startSec) || !Number.isFinite(endSec) || startSec < 0 || endSec <= startSec) {
     startSecInput.value = props.timeRange ? (props.timeRange.startMs / 1000).toFixed(2) : '';
     endSecInput.value = props.timeRange ? (props.timeRange.endMs / 1000).toFixed(2) : '';
@@ -287,7 +294,8 @@ function commitRangeInputs() {
 
 .range-field input {
   width: 78px;
-  height: var(--control-height-sm);
+  height: var(--control-height-md);
+  min-height: var(--control-height-md);
   padding: 0 8px;
   border: 1px solid var(--line);
   border-radius: var(--control-radius);

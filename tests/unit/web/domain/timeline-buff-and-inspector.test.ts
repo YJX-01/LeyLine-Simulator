@@ -1835,5 +1835,22 @@ describe('Inspector structural blockers and action group editing', () => {
     expect(kaeyaHitPartial.expectedDamage).toBeNull();
     expect(kaeyaHitPartial.share).toBe(0);
     expect(kaeyaHitPartial.evaluatedCritMode).toBeNull();
+
+    // Mixed confirmed buff + damage selection resolves only the damage record for analysis summary while keeping both ids selectable.
+    const ttdsChoices = buildTimelineBuffChoices(project, kaeyaId);
+    const firstBuff = ttdsChoices.all.find(choice => !choice.globalKind);
+    if (firstBuff) {
+      const buffId = addTimelineBuff(project, {
+        actorId: firstBuff.actorId,
+        ref: firstBuff.ref,
+        startMs: 800,
+        durationMs: 4000,
+      });
+      const mixedIds = [buffId, kaeyaHit];
+      expect(resolveSelectedDamageRecordIds(project, mixedIds)).toEqual([kaeyaHit]);
+      const mixedSummary = summarizeTimelineDamageSelection(project, evaluateTimeline(project), resolveSelectedDamageRecordIds(project, mixedIds));
+      expect(mixedSummary.hitCount).toBe(1);
+      expect(mixedSummary.recordIds).toEqual([kaeyaHit]);
+    }
   });
 });

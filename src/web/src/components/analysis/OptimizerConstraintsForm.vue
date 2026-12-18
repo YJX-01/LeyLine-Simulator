@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import type { StatKey } from '@leyline/schema';
 import ChoiceGroup from '../ui/ChoiceGroup.vue';
 import GameIcon from '../ui/GameIcon.vue';
@@ -15,7 +16,7 @@ import {
   type VariableMainSlot,
 } from './optimizer-helpers';
 
-defineProps<{
+const props = defineProps<{
   setMode: SetConstraintMode;
   set4Id: string;
   set22Pairs: readonly SetPairRow[];
@@ -24,6 +25,10 @@ defineProps<{
   statConstraintInputs: Readonly<Record<ConstraintFieldKey, string>>;
   panelConstraintTitle?: string;
 }>();
+
+const fourPieceSetChoices = computed(() =>
+  props.availableSetChoices.filter(choice => choice.supports4pc !== false),
+);
 
 const emit = defineEmits<{
   'update:setMode': [value: SetConstraintMode];
@@ -75,7 +80,7 @@ function readInputValue(event: Event): string {
         @change="emit('update:set4Id', readSelectValue($event))"
       >
         <option
-          v-for="choice in availableSetChoices"
+          v-for="choice in fourPieceSetChoices"
           :key="choice.id"
           :value="choice.id"
         >{{ setOptionLabel(choice) }}</option>
