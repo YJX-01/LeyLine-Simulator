@@ -129,10 +129,10 @@ export function buildEvolutionFanChartOption(
         return [
           `<strong>${escapeTooltipHtml(labels[idx])}</strong>（${pt.runs} 次，${Math.round(pt.resin)} 体力，约 ${pt.days.toFixed(1)} 天）`,
           `期望伤害：<strong>${formatExactInteger(pt.damage.mean)}</strong>（${gainPct}）`,
-          `P50 中位：${formatExactInteger(pt.damage.p50)}`,
-          `P25 ～ P75：${formatExactInteger(pt.damage.p25)} ～ ${formatExactInteger(pt.damage.p75)}`,
-          `P10 ～ P90：${formatExactInteger(pt.damage.p10)} ～ ${formatExactInteger(pt.damage.p90)}`,
-          `零提升概率：${formatSharePct(pt.zeroGainProbability)}`,
+          `中等运气：${formatExactInteger(pt.damage.p50)}`,
+          `常见波动（25%～75%）：${formatExactInteger(pt.damage.p25)} ～ ${formatExactInteger(pt.damage.p75)}`,
+          `较非～较欧（10%～90%）：${formatExactInteger(pt.damage.p10)} ～ ${formatExactInteger(pt.damage.p90)}`,
+          `白刷概率：${formatSharePct(pt.zeroGainProbability)}`,
         ].join('<br>');
       },
     },
@@ -140,7 +140,7 @@ export function buildEvolutionFanChartOption(
       top: 4,
       right: 12,
       textStyle: { color: chartNeutral.muted, fontSize: 13 },
-      data: ['期望伤害', 'P50 中位', '当前基准'],
+      data: ['期望伤害', '中等运气', '当前基准'],
     },
     grid: { left: 68, right: 20, top: 40, bottom: 34 },
     xAxis: {
@@ -162,7 +162,7 @@ export function buildEvolutionFanChartOption(
     },
     series: [
       {
-        name: 'P10基底',
+        name: '较非下限基底',
         type: 'line',
         stack: 'band90',
         symbol: 'none',
@@ -173,7 +173,7 @@ export function buildEvolutionFanChartOption(
         data: p10,
       },
       {
-        name: 'P10～P90区间',
+        name: '较非～较欧区间',
         type: 'line',
         stack: 'band90',
         symbol: 'none',
@@ -184,7 +184,7 @@ export function buildEvolutionFanChartOption(
         data: band90,
       },
       {
-        name: 'P25基底',
+        name: '常见下限基底',
         type: 'line',
         stack: 'band75',
         symbol: 'none',
@@ -195,7 +195,7 @@ export function buildEvolutionFanChartOption(
         data: p25,
       },
       {
-        name: 'P25～P75区间',
+        name: '常见波动区间',
         type: 'line',
         stack: 'band75',
         symbol: 'none',
@@ -216,7 +216,7 @@ export function buildEvolutionFanChartOption(
         data: mean,
       },
       {
-        name: 'P50 中位',
+        name: '中等运气',
         type: 'line',
         smooth: 0.25,
         symbol: 'none',
@@ -327,10 +327,10 @@ export function buildSlotWeaknessChartOption(
         if (!item) return '';
         return [
           `<strong>${escapeTooltipHtml(formatProjectionSlot(item.slot))}</strong>`,
-          `短板提升贡献占比：<strong>${formatSharePct(item.weaknessShare)}</strong>`,
-          `期末替换概率：${formatSharePct(item.replaceProbabilityAtEnd)}`,
-          `单部位边际期望提升：+${formatExactInteger(item.marginalSlotGain)}`,
-          `当前件等价分位：${formatSharePct(item.currentPercentile)}`,
+          `提伤潜力占比：<strong>${formatSharePct(item.weaknessShare)}</strong>`,
+          `换新概率：${formatSharePct(item.replaceProbabilityAtEnd)}`,
+          `单部位期望提伤：+${formatExactInteger(item.marginalSlotGain)}`,
+          `当前水平排名：${formatSharePct(item.currentPercentile)}`,
         ].join('<br>');
       },
     },
@@ -338,7 +338,7 @@ export function buildSlotWeaknessChartOption(
       top: 2,
       right: 10,
       textStyle: { color: chartNeutral.muted, fontSize: 12 },
-      data: ['短板贡献占比', '期末替换概率'],
+      data: ['提伤潜力占比', '换新概率'],
     },
     grid: { left: 64, right: 20, top: 34, bottom: 26 },
     xAxis: {
@@ -356,14 +356,14 @@ export function buildSlotWeaknessChartOption(
     },
     series: [
       {
-        name: '短板贡献占比',
+        name: '提伤潜力占比',
         type: 'bar',
         barMaxWidth: 14,
         itemStyle: { color: toneDeep('pyro'), borderRadius: [0, 4, 4, 0] },
         data: shares,
       },
       {
-        name: '期末替换概率',
+        name: '换新概率',
         type: 'bar',
         barMaxWidth: 14,
         itemStyle: { color: toneColor('hydro'), borderRadius: [0, 4, 4, 0] },
@@ -394,10 +394,10 @@ export function buildRoiCompareChartOption(
         if (!entry) return '';
         return [
           `<strong>${escapeTooltipHtml(entry.label)}</strong>`,
-          `每 1000 体力期望提升：<strong>${formatSignedGainPct(entry.gainRatioPer1000Resin)}</strong>`,
-          `累计期望提升：${formatSignedGainPct(entry.expectedGainRatio)}（${formatSignedExactDamage(entry.expectedGain)}）`,
-          `零提升概率：${formatSharePct(entry.zeroGainProbability)}`,
-          `提升 ≥2% / ≥5%：${formatSharePct(entry.probGainAtLeast2Pct)} / ${formatSharePct(entry.probGainAtLeast5Pct)}`,
+          `每1000体力期望提伤：<strong>${formatSignedGainPct(entry.gainRatioPer1000Resin)}</strong>`,
+          `累计期望提伤：${formatSignedGainPct(entry.expectedGainRatio)}（${formatSignedExactDamage(entry.expectedGain)}）`,
+          `白刷概率：${formatSharePct(entry.zeroGainProbability)}`,
+          `提伤 ≥2% / ≥5%：${formatSharePct(entry.probGainAtLeast2Pct)} / ${formatSharePct(entry.probGainAtLeast5Pct)}`,
         ].join('<br>');
       },
     },
@@ -405,7 +405,7 @@ export function buildRoiCompareChartOption(
       top: 4,
       right: 12,
       textStyle: { color: chartNeutral.muted, fontSize: 13 },
-      data: ['每千体力提升%', '总期望提升%'],
+      data: ['每1000体力提伤', '总期望提伤'],
     },
     grid: { left: 56, right: 20, top: 38, bottom: 34 },
     xAxis: {
@@ -421,18 +421,98 @@ export function buildRoiCompareChartOption(
     },
     series: [
       {
-        name: '每千体力提升%',
+        name: '每1000体力提伤',
         type: 'bar',
         barMaxWidth: 32,
         itemStyle: { color: toneDeep('anemo'), borderRadius: [4, 4, 0, 0] },
         data: per1k,
       },
       {
-        name: '总期望提升%',
+        name: '总期望提伤',
         type: 'bar',
         barMaxWidth: 32,
         itemStyle: { color: toneColor('hydro'), borderRadius: [4, 4, 0, 0] },
         data: totalGain,
+      },
+    ],
+  };
+}
+
+/** Build horizontal bar chart showing each teammate's share of total team damage gain potential. */
+export function buildTeamActorContributionChartOption(
+  items: readonly { actorName: string; expectedGain: number; expectedGainRatio: number; contributionShare: number }[],
+): ChartOption | null {
+  if (!items.length) return null;
+
+  const labels = items.map(item => item.actorName);
+  const shares = items.map(item => Number((item.contributionShare * 100).toFixed(1)));
+  const primary = toneColor('hydro');
+  const deep = toneDeep('anemo');
+
+  return {
+    tooltip: {
+      trigger: 'axis',
+      axisPointer: { type: 'shadow' },
+      ...baseTooltipStyle(),
+      formatter: (params: unknown) => {
+        const list = Array.isArray(params) ? params as { dataIndex?: number }[] : [];
+        const idx = list[0]?.dataIndex ?? 0;
+        const item = items[idx];
+        if (!item) return '';
+        return [
+          `<strong>${escapeTooltipHtml(item.actorName)}</strong>`,
+          `期望为全队提伤：<strong>${formatSignedExactDamage(item.expectedGain)}</strong> (${formatSignedGainPct(item.expectedGainRatio)})`,
+          `贡献占比：<strong>${formatSharePct(item.contributionShare)}</strong>`,
+        ].join('<br>');
+      },
+    },
+    legend: {
+      top: 2,
+      right: 10,
+      textStyle: { color: chartNeutral.muted, fontSize: 12 },
+      data: ['对全队提伤贡献占比'],
+    },
+    grid: { left: 88, right: 44, top: 34, bottom: 26 },
+    xAxis: {
+      type: 'value',
+      max: 100,
+      splitLine: { lineStyle: { color: hexWithAlpha(chartNeutral.line, 0.7), type: 'dashed' } },
+      axisLabel: { color: chartNeutral.muted, fontSize: 12, formatter: (v: number) => `${v}%` },
+    },
+    yAxis: {
+      type: 'category',
+      inverse: true,
+      data: labels,
+      axisLine: { lineStyle: { color: chartNeutral.line } },
+      axisLabel: { color: chartNeutral.ink, fontSize: 13 },
+    },
+    series: [
+      {
+        name: '对全队提伤贡献占比',
+        type: 'bar',
+        barMaxWidth: 20,
+        itemStyle: {
+          color: {
+            type: 'linear',
+            x: 0,
+            y: 0,
+            x2: 1,
+            y2: 0,
+            colorStops: [
+              { offset: 0, color: hexWithAlpha(deep, 0.75) },
+              { offset: 1, color: primary },
+            ],
+          },
+          borderRadius: [0, 4, 4, 0],
+        },
+        label: {
+          show: true,
+          position: 'right',
+          formatter: '{c}%',
+          color: chartNeutral.muted,
+          fontSize: 12,
+        },
+        data: shares,
       },
     ],
   };

@@ -292,6 +292,7 @@ function readInputValue(event: Event): string {
           class="ui-action soft"
           data-accent="hydro"
           data-size="md"
+          title="清除当前生成的圣遗物预览结果"
           @click="emit('clear')"
         >清空结果</button>
         <button
@@ -299,6 +300,7 @@ function readInputValue(event: Event): string {
           type="button"
           class="ui-action"
           data-accent="pyro"
+          title="中止当前的圣遗物生成计算"
           @click="emit('cancel')"
         >停止计算</button>
         <button
@@ -306,6 +308,7 @@ function readInputValue(event: Event): string {
           type="button"
           class="ui-action"
           data-accent="anemo"
+          title="按当前设定的模式、套装和词条规则生成圣遗物并试算伤害"
           :disabled="!canRun"
           @click="triggerRun"
         >生成圣遗物</button>
@@ -332,7 +335,7 @@ function readInputValue(event: Event): string {
       <section class="config-block" aria-label="生成模式与套装">
         <div class="config-row-split">
           <div class="field-group">
-            <span class="field-label">生成模式</span>
+            <span class="field-label" title="选择按词条预算寻优、按刷本运气水平模拟，或按游戏内掉率随机抽样">生成模式</span>
             <ChoiceGroup
               joined
               small
@@ -345,12 +348,12 @@ function readInputValue(event: Event): string {
           </div>
 
           <div class="field-group">
-            <span class="field-label">目标套装</span>
+            <span class="field-label" title="限制生成圣遗物需要满足的套装效果（4件套、2+2或不限套装）">套装约束</span>
             <ChoiceGroup
               joined
               small
               tone="hydro"
-              label="目标套装模式"
+              label="套装约束"
               :model-value="setMode"
               :options="setModeOptions"
               @update:model-value="setMode = $event as SetConstraintMode"
@@ -390,7 +393,7 @@ function readInputValue(event: Event): string {
       <section v-if="mode === 'budget-optimal'" class="config-block" aria-label="标准词条预算参数">
         <div class="config-row-split">
           <div class="field-group">
-            <span class="field-label">总有效词条数</span>
+            <span class="field-label" title="五件圣遗物合计的有效副词条总次数（含初始词条与强化命中），系统会自动分配到最优属性">总有效词条数</span>
             <div class="budget-control-row">
               <ChoiceGroup
                 joined
@@ -414,7 +417,7 @@ function readInputValue(event: Event): string {
           </div>
 
           <div class="field-group">
-            <span class="field-label">词条档位</span>
+            <span class="field-label" title="单次副词条的数值档位，游戏内每次强化会在 0.7 / 0.8 / 0.9 / 1.0 四档中随机">词条档位</span>
             <ChoiceGroup
               joined
               small
@@ -427,7 +430,7 @@ function readInputValue(event: Event): string {
           </div>
 
           <div class="field-group">
-            <span class="field-label">初始词条数</span>
+            <span class="field-label" title="初始 4 词条的圣遗物满级共 9 次词条（满套上限 45 条），初始 3 词条共 8 次（满套上限 40 条）">初始词条数</span>
             <ChoiceGroup
               joined
               small
@@ -446,7 +449,7 @@ function readInputValue(event: Event): string {
             :key="slotKey"
             class="field-group"
           >
-            <span class="field-label">{{ variableSlotLabels[slotKey] }}</span>
+            <span class="field-label" title="留空由系统自动挑选伤害最高的主词条，也可手动锁定主词条">{{ variableSlotLabels[slotKey] }}</span>
             <SingleSelectPicker
               :model-value="mainStats[slotKey]"
               :options="mainStatChoicesBySlot[slotKey]"
@@ -465,8 +468,8 @@ function readInputValue(event: Event): string {
             </SingleSelectPicker>
           </div>
 
-          <label class="field-group">
-            <span class="field-label">最低充能%</span>
+          <label class="field-group" title="面板下限：要求生成配装后的角色元素充能效率不低于此百分比，留空表示不限制">
+            <span class="field-label">面板下限：充能%</span>
             <span class="percent-input ui-control">
               <input
                 :value="minEnergyRechargePct"
@@ -482,8 +485,8 @@ function readInputValue(event: Event): string {
             </span>
           </label>
 
-          <label class="field-group">
-            <span class="field-label">最低暴击%</span>
+          <label class="field-group" title="面板下限：要求生成配装后的角色暴击率不低于此百分比，留空表示不限制">
+            <span class="field-label">面板下限：暴击%</span>
             <span class="percent-input ui-control">
               <input
                 :value="minCritRatePct"
@@ -501,10 +504,10 @@ function readInputValue(event: Event): string {
         </div>
       </section>
 
-      <section v-else-if="mode === 'farming-quantile'" class="config-block" aria-label="等价练度分位参数">
+      <section v-else-if="mode === 'farming-quantile'" class="config-block" aria-label="等价刷本水平参数">
         <div class="config-row-split">
           <div class="field-group">
-            <span class="field-label">等价刷本次数</span>
+            <span class="field-label" title="按每次消耗 20 原粹树脂计算，刷取指定次数秘境副本后的等效积累水平">等价刷本次数</span>
             <div class="budget-control-row">
               <ChoiceGroup
                 joined
@@ -528,12 +531,12 @@ function readInputValue(event: Event): string {
           </div>
 
           <div class="field-group">
-            <span class="field-label">目标分位</span>
+            <span class="field-label" title="在同等刷本次数下对应的运气高低，从偏非到欧皇依次提升">目标运气水平</span>
             <ChoiceGroup
               joined
               small
               tone="hydro"
-              label="目标练度分位"
+              label="目标运气水平"
               :model-value="targetQuantile"
               :options="quantileOptions"
               @update:model-value="targetQuantile = Number($event)"
@@ -542,10 +545,10 @@ function readInputValue(event: Event): string {
         </div>
       </section>
 
-      <section v-else class="config-block" aria-label="真实概率抽样参数">
+      <section v-else class="config-block" aria-label="随机掉落抽样参数">
         <div class="config-row-split">
           <div class="field-group">
-            <span class="field-label">获取来源</span>
+            <span class="field-label" title="不同获取途径的初始四词条概率与保底机制不同">获取来源</span>
             <ChoiceGroup
               joined
               small
@@ -558,7 +561,7 @@ function readInputValue(event: Event): string {
           </div>
 
           <div class="field-group slot-select-field">
-            <span class="field-label">抽样部位</span>
+            <span class="field-label" title="可一次性抽样整套 5 个部位，或单独抽取指定部位多件查看结果">抽样部位</span>
             <SingleSelectPicker
               :model-value="sampleSlot"
               :options="sampleSlotOptions"
@@ -585,7 +588,7 @@ function readInputValue(event: Event): string {
           </div>
 
           <div v-if="sampleSlot !== 'all'" class="field-group">
-            <span class="field-label">抽样数量</span>
+            <span class="field-label" title="单次模拟抽取指定部位的件数（1 至 10 件）">抽样数量</span>
             <NumberStepper
               class="compact-stepper"
               :model-value="sampleCount"
@@ -600,7 +603,7 @@ function readInputValue(event: Event): string {
 
         <div v-if="showElixirCraftInputs" class="elixir-sample-row">
           <div class="field-group">
-            <span class="field-label">祝圣之霜主词条</span>
+            <span class="field-label" title="使用祝圣之霜定向合成时指定的主词条">祝圣之霜主词条</span>
             <SingleSelectPicker
               :model-value="elixirMainStat"
               :options="elixirMainStatChoices"
@@ -617,7 +620,7 @@ function readInputValue(event: Event): string {
           </div>
 
           <div class="field-group">
-            <span class="field-label">自选副词条 1</span>
+            <span class="field-label" title="定向合成时自选的第一条副词条（与第二条合计保底命中 2 次）">自选副词条 1</span>
             <SingleSelectPicker
               :model-value="elixirSubstatA"
               :options="elixirSubstatAChoices"
@@ -634,7 +637,7 @@ function readInputValue(event: Event): string {
           </div>
 
           <div class="field-group">
-            <span class="field-label">自选副词条 2</span>
+            <span class="field-label" title="定向合成时自选的第二条副词条（与第一条合计保底命中 2 次）">自选副词条 2</span>
             <SingleSelectPicker
               :model-value="elixirSubstatB"
               :options="elixirSubstatBChoices"
@@ -656,7 +659,7 @@ function readInputValue(event: Event): string {
     <section v-if="result" class="result-section" aria-label="生成结果">
       <header class="result-summary-bar">
         <div class="summary-metrics">
-          <div class="summary-metric">
+          <div class="summary-metric" title="穿戴这套生成圣遗物后的期望伤害以及相对当前基准的提升幅度">
             <span class="metric-label">生成后期望伤害</span>
             <strong class="metric-value">
               {{ result.generatedDamage !== null ? formatExpected(result.generatedDamage) : '—' }}
@@ -667,12 +670,12 @@ function readInputValue(event: Event): string {
               >{{ formatSignedGainPct(result.damageGainRatio) }}</span>
             </strong>
           </div>
-          <div class="summary-metric">
+          <div class="summary-metric" title="所生成圣遗物中全部有效副词条的合计次数">
             <span class="metric-label">总有效词条数</span>
             <strong class="metric-value">{{ result.totalEffectiveRolls }} 条</strong>
           </div>
-          <div class="summary-metric">
-            <span class="metric-label">面板约束</span>
+          <div class="summary-metric" title="检查生成的配装是否满足设定的充能效率与暴击率下限要求">
+            <span class="metric-label">面板下限</span>
             <span
               class="constraint-status"
               :class="result.constraintsSatisfied ? 'is-pass' : 'is-warn'"
@@ -686,6 +689,7 @@ function readInputValue(event: Event): string {
             class="ui-action soft"
             data-accent="anemo"
             data-size="md"
+            title="将生成的 5 件圣遗物直接应用到当前伤害计算器配置中进行对比"
             :disabled="!canApplyToCalculator || !hasFullFiveSlots"
             @click="emit('apply-to-calculator', result)"
           >应用到计算器</button>
@@ -694,6 +698,7 @@ function readInputValue(event: Event): string {
             class="ui-action soft"
             data-accent="hydro"
             data-size="md"
+            title="将生成的 5 件圣遗物保存为一条可复用的圣遗物组合方案"
             :disabled="!hasFullFiveSlots"
             @click="emit('save-combination', result)"
           >存为圣遗物组合</button>
@@ -702,6 +707,7 @@ function readInputValue(event: Event): string {
             class="ui-action soft"
             data-accent="electro"
             data-size="md"
+            title="将当前生成的圣遗物写入账号圣遗物库中"
             :disabled="result.pieces.length === 0"
             @click="emit('import-to-inventory', result)"
           >加入圣遗物库</button>
@@ -753,7 +759,7 @@ function readInputValue(event: Event): string {
             </li>
           </ul>
 
-          <div class="piece-card-foot">
+          <div class="piece-card-foot" title="该件圣遗物的有效副词条总次数（含初始与强化命中）">
             <span>有效词条</span>
             <strong>{{ piece.effectiveRolls }} 条</strong>
           </div>

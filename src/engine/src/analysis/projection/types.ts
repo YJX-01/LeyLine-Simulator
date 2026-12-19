@@ -475,3 +475,153 @@ export interface ArtifactGenerateResult {
   constraintsSatisfied: boolean;
   summary: string;
 }
+
+/* ===========================
+ * 6. Team Joint Projection (全队联合推演)
+ * =========================== */
+
+export interface TeamProjectionActorSpec {
+  actorId: string;
+  actorName: string;
+  currentPieces: readonly FastArtifactPiece[];
+  setConstraint: OptimizerSetConstraint;
+  statConstraints?: OptimizerStatConstraints;
+  /** Optional +20 candidates (equipped + inventory) for cross-actor Dust ranking. */
+  dustCandidates?: readonly ProjectionArtifactInput[];
+}
+
+export interface TeamProjectionContext {
+  project: Project;
+  recordIds: readonly string[];
+  actors: readonly TeamProjectionActorSpec[];
+  candidateSets: readonly ArtifactSetDefinition[];
+  artifactMain: ArtifactMainTable;
+  probability: ArtifactProbabilityTable;
+  substatTiers: FiveStarSubstatTierTable;
+  forceCritMode?: AnalysisCritMode;
+  panelConstraintMode?: PanelConstraintMode;
+}
+
+export interface TeamFarmingEvolutionRequest extends TeamProjectionContext {
+  startMode: FarmingStartMode;
+  solver?: FarmingSolverMode;
+  initialInventory?: readonly FastArtifactPiece[];
+  channel: FarmingChannelConfig;
+  maxRuns: number;
+  checkpoints?: readonly number[];
+  resinPerDay?: number;
+  trials?: number;
+  seed?: number;
+  onProgress?: (progress: ProjectionProgress) => void;
+  shouldAbort?: () => boolean;
+}
+
+export interface TeamActorEvolutionBreakdown {
+  actorId: string;
+  actorName: string;
+  expectedGain: number;
+  expectedGainRatio: number;
+  /** Share of total summed team gain potential across actors (`0..1`). */
+  contributionShare: number;
+  replaceProbabilityAtEnd: number;
+  slotDiagnosis: SlotWeaknessDiagnosis[];
+  weakestSlot: ArtifactSlot | null;
+}
+
+export interface TeamFarmingEvolutionResult {
+  solverUsed: FarmingSolverMode;
+  baseDamage: number;
+  trials: number;
+  maxRuns: number;
+  resinPerDay: number;
+  points: FarmingCheckpointPoint[];
+  finalGainHistogram: DistributionBin[];
+  actorBreakdowns: TeamActorEvolutionBreakdown[];
+  elapsedMs: number;
+}
+
+export interface TeamFarmingRoiCompareRequest extends TeamProjectionContext {
+  startMode: FarmingStartMode;
+  solver?: FarmingSolverMode;
+  initialInventory?: readonly FastArtifactPiece[];
+  runs: number;
+  resinPerDay?: number;
+  channels: readonly FarmingChannelConfig[];
+  trials?: number;
+  seed?: number;
+  onProgress?: (progress: ProjectionProgress) => void;
+  shouldAbort?: () => boolean;
+}
+
+export interface TeamActorRoiContribution {
+  actorId: string;
+  actorName: string;
+  expectedGain: number;
+  expectedGainRatio: number;
+  contributionShare: number;
+}
+
+export interface TeamFarmingRoiCompareEntry {
+  channelId: string;
+  label: string;
+  runs: number;
+  resin: number;
+  days: number;
+  baseDamage: number;
+  damage: QuantileSummary;
+  expectedGain: number;
+  expectedGainRatio: number;
+  gainPer1000Resin: number;
+  gainRatioPer1000Resin: number;
+  zeroGainProbability: number;
+  probGainAtLeast2Pct: number;
+  probGainAtLeast5Pct: number;
+  netExpBalance: number;
+  actorContributions: TeamActorRoiContribution[];
+  gainHistogram: DistributionBin[];
+}
+
+export interface TeamFarmingRoiCompareResult {
+  solverUsed: FarmingSolverMode;
+  baseDamage: number;
+  runs: number;
+  resin: number;
+  entries: TeamFarmingRoiCompareEntry[];
+  elapsedMs: number;
+}
+
+export interface TeamDustRankRequest extends TeamProjectionContext {
+  guaranteeTier: DustGuaranteeTier;
+  topN?: number;
+  onProgress?: (progress: ProjectionProgress) => void;
+  shouldAbort?: () => boolean;
+}
+
+export interface TeamDustRankEntry extends DustInventoryRankEntry {
+  actorId: string;
+  actorName: string;
+}
+
+export interface TeamDustRankResult {
+  baseDamage: number;
+  guaranteeTier: DustGuaranteeTier;
+  scannedCount: number;
+  entries: TeamDustRankEntry[];
+}
+
+export interface TeamElixirAnalysisRequest extends TeamProjectionContext {
+  slots?: readonly ArtifactSlot[];
+  topN?: number;
+  onProgress?: (progress: ProjectionProgress) => void;
+  shouldAbort?: () => boolean;
+}
+
+export interface TeamElixirOptionResult extends ElixirOptionResult {
+  actorId: string;
+  actorName: string;
+}
+
+export interface TeamElixirAnalysisResult {
+  baseDamage: number;
+  entries: TeamElixirOptionResult[];
+}

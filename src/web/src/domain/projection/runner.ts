@@ -1,16 +1,22 @@
 import {
   analyzeDustReroll,
   analyzeSanctifyingElixir,
+  analyzeTeamSanctifyingElixir,
   analyzeUpgradeDecision,
   compareFarmingRoi,
+  compareTeamFarmingRoi,
   generateArtifacts,
   rankDustInventory,
+  rankTeamDustInventory,
   simulateFarmingEvolution,
+  simulateTeamFarmingEvolution,
   type FastArtifactPiece,
   type OptimizerStatConstraints,
   type ProjectionArtifactInput,
   type ProjectionEvaluationContext,
   type SubstatBaseRollInfo,
+  type TeamProjectionActorSpec,
+  type TeamProjectionContext,
   type WeightedValue,
 } from '@leyline/engine';
 import { getArtifactProbabilityTable, getFiveStarSubstatTiers } from '@leyline/game-data/artifact-probability';
@@ -32,6 +38,7 @@ import type {
   ProjectionTargetPayload,
   ProjectionTaskPayload,
   ProjectionTaskResult,
+  TeamActorInputOption,
 } from './types';
 
 const FACTORIAL = [1, 1, 2, 6, 24, 120, 720] as const;
@@ -205,19 +212,14 @@ export function toFastArtifactPiece(
   };
 }
 
-/**
- * Convert a 5-star `AccountArtifact` into a `ProjectionArtifactInput` with exact 口径 1
- * conditional base-roll distributions and posterior `initialFourLineProbability`.
- */
-export function toProjectionArtifactInput(
-  item: AccountArtifact,
+function convertRealArtifactToProjectionInput(
+  id: string,
+  real: ArtifactItem,
   artifactMain: ArtifactMainTable,
-  substatTiers: FiveStarSubstatTierTable = getFiveStarSubstatTiers(),
-  probability: ArtifactProbabilityTable = getArtifactProbabilityTable(),
+  substatTiers: FiveStarSubstatTierTable,
+  probability: ArtifactProbabilityTable,
 ): ProjectionArtifactInput | null {
-  if (item.mona?.setIdentityPending) return null;
-  const real = item.real;
-  if (!real || real.rarity !== 5) return null;
+  if (real.rarity !== 5) return null;
   const mainValue = artifactMain[5]?.[real.mainStat]?.[real.level];
   if (mainValue === undefined || !Number.isFinite(mainValue)) return null;
 
@@ -235,7 +237,7 @@ export function toProjectionArtifactInput(
   );
 
   return {
-    id: item.id,
+    id,
     setId: real.setId,
     slot: real.slot,
     level: real.level,
@@ -247,95 +249,106 @@ export function toProjectionArtifactInput(
 }
 
 /**
- * Resolve unified evaluation context (static calculator document or timeline target)
- * in strict expected-damage mode for artifact projection engines.
+ * Convert a 5-star `AccountArtifact` into a `ProjectionArtifactInput` with exact 口径 1
+ * conditional base-roll distributions and posterior `initialFourLineProbability`.
  */
-export function resolveEvaluationContext(payload: ProjectionTargetPayload): ResolvedProjectionContext {
-  let project: Project;
-  let actorId: string | undefined;
-  let recordId: string | undefined;
-  let recordIds: readonly string[] | undefined;
-  let panelConstraintMode: 'static' | undefined;
+export function toProjectionArtifactInput(
+  item: AccountArtifact,
+  artifactMain: ArtifactMainTable,
+  substatTiers: FiveStarSubstatTierTable = getFiveStarSubstatTiers(),
+  probability: ArtifactProbabilityTable = getArtifactProbabilityTable(),
+): ProjectionArtifactInput | null {
+  if (item.mona?.setIdentityPending) return null;
+  const real = item.real;
+  if (!real) return null;
+  return convertRealArtifactToProjectionInput(item.id, real, artifactMain, substatTiers, probability);
+}
 
+interface ExpectedProjectResolution {
+  project: Project;
+  recordIds: readonly string[];
+  recordId?: string;
+  resolvedActorId?: string;
+  panelConstraintMode?: 'static';
+  isTimeline: boolean;
+}
+
+function resolveExpectedProjectAndRecords(
+  payload: ProjectionTargetPayload,
+  fallbackActorId?: string,
+): ExpectedProjectResolution {
   if (payload.target?.source === 'timeline') {
     const uniqueIds = [...new Set(payload.target.recordIds)];
     if (!uniqueIds.length) {
       throw new Error('缺少待推演的目标伤害记录。');
     }
-    project = forceExpectedCritProject(payload.target.project, uniqueIds);
-    actorId = payload.actorId
-      ?? payload.target.actorId
-      ?? project.candidate.actors.find(entry => Boolean(entry.build))?.id
-      ?? project.candidate.actors[0]?.id;
-    recordIds = uniqueIds;
-    if (uniqueIds.length === 1) {
-      recordId = uniqueIds[0];
-    }
-    panelConstraintMode = 'static';
-  } else if (payload.document) {
-    const doc = payload.document;
-    const resolvedRecordId = doc.recordId ?? payload.target?.recordIds[0];
-    if (!resolvedRecordId) {
-      throw new Error('缺少待推演的目标伤害记录。');
-    }
-    actorId = payload.actorId
-      ?? doc.actorId
-      ?? payload.target?.actorId
-      ?? doc.project.candidate.actors.find(entry => Boolean(entry.build))?.id
-      ?? doc.project.candidate.actors[0]?.id;
-    if (!actorId) {
-      throw new Error('缺少目标角色信息。');
-    }
-    const expectedDoc = calculatorCritProject(doc.project, resolvedRecordId, 'expected');
-    const prepared = prepareCalculatorEvaluationProject(expectedDoc, actorId, resolvedRecordId);
-    project = calculatorCritProject(prepared, resolvedRecordId, 'expected');
-    recordId = resolvedRecordId;
-  } else if (payload.target) {
-    const resolvedRecordId = payload.target.recordIds[0];
-    if (!resolvedRecordId) {
-      throw new Error('缺少待推演的目标伤害记录。');
-    }
-    actorId = payload.actorId
-      ?? payload.target.actorId
-      ?? payload.target.project.candidate.actors.find(entry => Boolean(entry.build))?.id
-      ?? payload.target.project.candidate.actors[0]?.id;
-    if (!actorId) {
-      throw new Error('缺少目标角色信息。');
-    }
-    const expectedDoc = calculatorCritProject(payload.target.project, resolvedRecordId, 'expected');
-    const prepared = prepareCalculatorEvaluationProject(expectedDoc, actorId, resolvedRecordId);
-    project = calculatorCritProject(prepared, resolvedRecordId, 'expected');
-    recordId = resolvedRecordId;
-  } else {
-    throw new Error('缺少待推演的目标伤害数据。');
+    return {
+      project: forceExpectedCritProject(payload.target.project, uniqueIds),
+      recordIds: uniqueIds,
+      ...(uniqueIds.length === 1 ? { recordId: uniqueIds[0] } : {}),
+      ...(payload.target.actorId ? { resolvedActorId: payload.target.actorId } : {}),
+      panelConstraintMode: 'static',
+      isTimeline: true,
+    };
   }
 
-  if (!actorId) {
+  const sourceProject = payload.document?.project ?? payload.target?.project;
+  const resolvedRecordId = payload.document
+    ? (payload.document.recordId ?? payload.target?.recordIds[0])
+    : payload.target?.recordIds[0];
+
+  if (!sourceProject) {
+    throw new Error('缺少待推演的目标伤害数据。');
+  }
+  if (!resolvedRecordId) {
+    throw new Error('缺少待推演的目标伤害记录。');
+  }
+
+  const resolvedActorId = payload.actorId
+    ?? payload.document?.actorId
+    ?? payload.target?.actorId
+    ?? fallbackActorId
+    ?? sourceProject.candidate.actors.find(entry => Boolean(entry.build))?.id
+    ?? sourceProject.candidate.actors[0]?.id;
+  if (!resolvedActorId) {
     throw new Error('缺少目标角色信息。');
   }
 
-  const actor = project.candidate.actors.find(entry => entry.id === actorId);
-  const actorBuild = actor?.build;
-  if (!actorBuild) {
-    throw new Error('目标角色缺少可用配装数据。');
-  }
+  const expectedDoc = calculatorCritProject(sourceProject, resolvedRecordId, 'expected');
+  const prepared = prepareCalculatorEvaluationProject(expectedDoc, resolvedActorId, resolvedRecordId);
+  const project = calculatorCritProject(prepared, resolvedRecordId, 'expected');
 
-  const artifactMain = actorBuild.artifactMain;
+  return {
+    project,
+    recordIds: [resolvedRecordId],
+    recordId: resolvedRecordId,
+    resolvedActorId,
+    isTimeline: false,
+  };
+}
+
+function collectCandidateSets(
+  project: Project,
+  extraSets: readonly ArtifactSetDefinition[],
+): ArtifactSetDefinition[] {
   const setMap = new Map<string, ArtifactSetDefinition>();
   for (const entry of project.candidate.actors) {
     for (const set of entry.build?.sets ?? []) {
       setMap.set(set.id, set);
     }
   }
-  for (const set of actorBuild.sets) {
+  for (const set of extraSets) {
     setMap.set(set.id, set);
   }
-  for (const set of payload.candidateSets) {
-    setMap.set(set.id, set);
-  }
+  return [...setMap.values()];
+}
 
+function buildCurrentFastPieces(
+  artifacts: readonly ArtifactItem[],
+  artifactMain: ArtifactMainTable,
+): FastArtifactPiece[] {
   const currentPieces: FastArtifactPiece[] = [];
-  for (const piece of actorBuild.artifacts) {
+  for (const piece of artifacts) {
     const mainValue = artifactMain[piece.rarity]?.[piece.mainStat]?.[piece.level];
     if (mainValue === undefined || !Number.isFinite(mainValue)) continue;
     currentPieces.push({
@@ -347,20 +360,137 @@ export function resolveEvaluationContext(payload: ProjectionTargetPayload): Reso
       substats: piece.substats.map(sub => ({ stat: sub.stat, value: sub.value })),
     });
   }
+  return currentPieces;
+}
+
+/**
+ * Resolve unified evaluation context (static calculator document or timeline target)
+ * in strict expected-damage mode for artifact projection engines.
+ */
+export function resolveEvaluationContext(payload: ProjectionTargetPayload): ResolvedProjectionContext {
+  const resolved = resolveExpectedProjectAndRecords(payload);
+  const actorId = payload.actorId
+    ?? resolved.resolvedActorId
+    ?? resolved.project.candidate.actors.find(entry => Boolean(entry.build))?.id
+    ?? resolved.project.candidate.actors[0]?.id;
+
+  if (!actorId) {
+    throw new Error('缺少目标角色信息。');
+  }
+
+  const actor = resolved.project.candidate.actors.find(entry => entry.id === actorId);
+  const actorBuild = actor?.build;
+  if (!actorBuild) {
+    throw new Error('目标角色缺少可用配装数据。');
+  }
+
+  const artifactMain = actorBuild.artifactMain;
+  const candidateSets = collectCandidateSets(resolved.project, payload.candidateSets);
+  const currentPieces = buildCurrentFastPieces(actorBuild.artifacts, artifactMain);
 
   return {
-    project,
+    project: resolved.project,
     actorId,
-    ...(recordId !== undefined ? { recordId } : {}),
-    ...(recordIds !== undefined ? { recordIds } : {}),
-    candidateSets: [...setMap.values()],
+    ...(resolved.recordId !== undefined ? { recordId: resolved.recordId } : {}),
+    ...(resolved.isTimeline ? { recordIds: resolved.recordIds } : {}),
+    candidateSets,
     artifactMain,
     probability: getArtifactProbabilityTable(),
     substatTiers: getFiveStarSubstatTiers(),
     currentPieces,
     forceCritMode: 'expected',
-    ...(panelConstraintMode ? { panelConstraintMode } : {}),
+    ...(resolved.panelConstraintMode ? { panelConstraintMode: resolved.panelConstraintMode } : {}),
     ...(payload.statConstraints ? { statConstraints: payload.statConstraints } : {}),
+  };
+}
+
+/**
+ * Resolve multi-actor team evaluation context (timeline target or calculator document)
+ * in strict expected-damage mode, including optional 口径 1 +20 dust candidates per actor.
+ */
+export function resolveTeamContext(
+  payload: ProjectionTargetPayload,
+  actors: readonly TeamActorInputOption[],
+  inventory?: readonly AccountArtifact[],
+): TeamProjectionContext {
+  if (!actors.length) {
+    throw new Error('请至少选择一名参与全队推演的角色。');
+  }
+
+  const resolved = resolveExpectedProjectAndRecords(payload, actors[0].actorId);
+  const probability = getArtifactProbabilityTable();
+  const substatTiers = getFiveStarSubstatTiers();
+  const candidateSets = collectCandidateSets(resolved.project, payload.candidateSets);
+
+  const actorSpecs: TeamProjectionActorSpec[] = [];
+  let primaryArtifactMain: ArtifactMainTable | undefined;
+
+  for (const actorOpt of actors) {
+    const projectActor = resolved.project.candidate.actors.find(entry => entry.id === actorOpt.actorId);
+    const actorBuild = projectActor?.build;
+    if (!actorBuild) {
+      throw new Error(`角色 ${actorOpt.actorName || actorOpt.actorId} 缺少可用配装数据。`);
+    }
+    if (!primaryArtifactMain) {
+      primaryArtifactMain = actorBuild.artifactMain;
+    }
+
+    const currentPieces = buildCurrentFastPieces(actorBuild.artifacts, actorBuild.artifactMain);
+    let dustCandidates: ProjectionArtifactInput[] | undefined;
+
+    if (inventory !== undefined) {
+      dustCandidates = [];
+      const seen = new Set<string>();
+      for (const piece of actorBuild.artifacts) {
+        if (piece.rarity !== 5 || piece.level !== 20 || piece.substats.length !== 4) continue;
+        if (seen.has(piece.id)) continue;
+        const converted = convertRealArtifactToProjectionInput(
+          piece.id,
+          piece,
+          actorBuild.artifactMain,
+          substatTiers,
+          probability,
+        );
+        if (!converted) continue;
+        seen.add(piece.id);
+        dustCandidates.push(converted);
+      }
+      for (const item of inventory) {
+        if (seen.has(item.id)) continue;
+        if (!item.real || item.real.rarity !== 5 || item.real.level !== 20 || item.real.substats.length !== 4) {
+          continue;
+        }
+        const converted = toProjectionArtifactInput(item, actorBuild.artifactMain, substatTiers, probability);
+        if (!converted) continue;
+        seen.add(item.id);
+        dustCandidates.push(converted);
+      }
+    }
+
+    actorSpecs.push({
+      actorId: actorOpt.actorId,
+      actorName: actorOpt.actorName,
+      currentPieces,
+      setConstraint: actorOpt.setConstraint,
+      ...(actorOpt.statConstraints ? { statConstraints: actorOpt.statConstraints } : {}),
+      ...(dustCandidates !== undefined ? { dustCandidates } : {}),
+    });
+  }
+
+  if (!primaryArtifactMain) {
+    throw new Error('目标角色缺少可用配装数据。');
+  }
+
+  return {
+    project: resolved.project,
+    recordIds: resolved.recordIds,
+    actors: actorSpecs,
+    candidateSets,
+    artifactMain: primaryArtifactMain,
+    probability,
+    substatTiers,
+    forceCritMode: 'expected',
+    ...(resolved.panelConstraintMode ? { panelConstraintMode: resolved.panelConstraintMode } : {}),
   };
 }
 
@@ -399,11 +529,73 @@ function convertInventoryFastPieces(
   return pieces;
 }
 
-/** Dispatch any of the 7 artifact projection subkinds to `@leyline/engine`. */
+/** Dispatch any single-character or team artifact projection subkind to `@leyline/engine`. */
 export function runProjectionTask(
   payload: ProjectionTaskPayload,
   callbacks?: ProjectionTaskCallbacks,
 ): ProjectionTaskResult {
+  if (payload.subkind === 'team-evolution') {
+    const teamCtx = resolveTeamContext(payload, payload.actors);
+    const initialInventory = convertInventoryFastPieces(payload.inventory, teamCtx.artifactMain);
+    const data = simulateTeamFarmingEvolution({
+      ...teamCtx,
+      startMode: payload.startMode,
+      ...(payload.solver !== undefined ? { solver: payload.solver } : {}),
+      initialInventory,
+      channel: payload.channel,
+      maxRuns: payload.maxRuns,
+      resinPerDay: payload.resinPerDay,
+      trials: payload.trials,
+      ...(payload.seed !== undefined ? { seed: payload.seed } : {}),
+      ...(callbacks?.onProgress ? { onProgress: callbacks.onProgress } : {}),
+      ...(callbacks?.shouldAbort ? { shouldAbort: callbacks.shouldAbort } : {}),
+    });
+    return { subkind: 'team-evolution', data };
+  }
+
+  if (payload.subkind === 'team-roi') {
+    const teamCtx = resolveTeamContext(payload, payload.actors);
+    const initialInventory = convertInventoryFastPieces(payload.inventory, teamCtx.artifactMain);
+    const data = compareTeamFarmingRoi({
+      ...teamCtx,
+      startMode: payload.startMode,
+      ...(payload.solver !== undefined ? { solver: payload.solver } : {}),
+      initialInventory,
+      runs: payload.runs,
+      resinPerDay: payload.resinPerDay,
+      channels: payload.channels,
+      trials: payload.trials,
+      ...(payload.seed !== undefined ? { seed: payload.seed } : {}),
+      ...(callbacks?.onProgress ? { onProgress: callbacks.onProgress } : {}),
+      ...(callbacks?.shouldAbort ? { shouldAbort: callbacks.shouldAbort } : {}),
+    });
+    return { subkind: 'team-roi', data };
+  }
+
+  if (payload.subkind === 'team-dust-rank') {
+    const teamCtx = resolveTeamContext(payload, payload.actors, payload.inventory);
+    const data = rankTeamDustInventory({
+      ...teamCtx,
+      guaranteeTier: payload.guaranteeTier,
+      ...(payload.topN !== undefined ? { topN: payload.topN } : {}),
+      ...(callbacks?.onProgress ? { onProgress: callbacks.onProgress } : {}),
+      ...(callbacks?.shouldAbort ? { shouldAbort: callbacks.shouldAbort } : {}),
+    });
+    return { subkind: 'team-dust-rank', data };
+  }
+
+  if (payload.subkind === 'team-elixir') {
+    const teamCtx = resolveTeamContext(payload, payload.actors);
+    const data = analyzeTeamSanctifyingElixir({
+      ...teamCtx,
+      ...(payload.slots !== undefined ? { slots: payload.slots } : {}),
+      ...(payload.topN !== undefined ? { topN: payload.topN } : {}),
+      ...(callbacks?.onProgress ? { onProgress: callbacks.onProgress } : {}),
+      ...(callbacks?.shouldAbort ? { shouldAbort: callbacks.shouldAbort } : {}),
+    });
+    return { subkind: 'team-elixir', data };
+  }
+
   const ctx = resolveEvaluationContext(payload);
   const baseEval = toBaseEvaluationContext(ctx, payload.statConstraints);
 

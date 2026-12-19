@@ -19,6 +19,10 @@ import type {
   ProjectionTargetPayload,
   ProjectionTaskPayload,
   ProjectionTaskResult,
+  TeamDustRankResult,
+  TeamElixirAnalysisResult,
+  TeamFarmingEvolutionResult,
+  TeamFarmingRoiCompareResult,
   UpgradeDecisionResult,
 } from '../domain/projection/types';
 
@@ -102,6 +106,11 @@ function collectRequiredSetIds(input: ProjectionRunInput): string[] {
   if ('setConstraint' in input && input.setConstraint) {
     addSetIdsFromConstraint(input.setConstraint, ids);
   }
+  if ('actors' in input && input.actors) {
+    for (const actor of input.actors) {
+      addSetIdsFromConstraint(actor.setConstraint, ids);
+    }
+  }
   if ('channel' in input && input.channel) {
     addSetIdsFromChannel(input.channel, ids);
   }
@@ -129,8 +138,8 @@ function collectRequiredSetIds(input: ProjectionRunInput): string[] {
 }
 
 /**
- * Manage a dedicated streaming Web Worker for all 7 artifact projection engines,
- * deduplicated set-definition loading, immediate termination on cancel, and proxy-safe serialization.
+ * Manage a dedicated streaming Web Worker for all single-character and team artifact projection
+ * engines, deduplicated set-definition loading, immediate termination on cancel, and proxy-safe serialization.
  */
 export function useArtifactProjection(options?: UseArtifactProjectionOptions) {
   const createWorker = options?.createWorker
@@ -149,6 +158,10 @@ export function useArtifactProjection(options?: UseArtifactProjectionOptions) {
   const elixirResult = shallowRef<ElixirAnalysisResult | null>(null);
   const upgradeResult = shallowRef<UpgradeDecisionResult | null>(null);
   const generateResult = shallowRef<ArtifactGenerateResult | null>(null);
+  const teamEvolutionResult = shallowRef<TeamFarmingEvolutionResult | null>(null);
+  const teamRoiResult = shallowRef<TeamFarmingRoiCompareResult | null>(null);
+  const teamDustRankResult = shallowRef<TeamDustRankResult | null>(null);
+  const teamElixirResult = shallowRef<TeamElixirAnalysisResult | null>(null);
 
   let activeWorker: Worker | undefined;
   let inFlight = false;
@@ -192,6 +205,18 @@ export function useArtifactProjection(options?: UseArtifactProjectionOptions) {
       case 'generate':
         generateResult.value = result.data;
         break;
+      case 'team-evolution':
+        teamEvolutionResult.value = result.data;
+        break;
+      case 'team-roi':
+        teamRoiResult.value = result.data;
+        break;
+      case 'team-dust-rank':
+        teamDustRankResult.value = result.data;
+        break;
+      case 'team-elixir':
+        teamElixirResult.value = result.data;
+        break;
     }
   }
 
@@ -217,6 +242,18 @@ export function useArtifactProjection(options?: UseArtifactProjectionOptions) {
         break;
       case 'generate':
         generateResult.value = null;
+        break;
+      case 'team-evolution':
+        teamEvolutionResult.value = null;
+        break;
+      case 'team-roi':
+        teamRoiResult.value = null;
+        break;
+      case 'team-dust-rank':
+        teamDustRankResult.value = null;
+        break;
+      case 'team-elixir':
+        teamElixirResult.value = null;
         break;
     }
   }
@@ -250,6 +287,10 @@ export function useArtifactProjection(options?: UseArtifactProjectionOptions) {
     elixirResult.value = null;
     upgradeResult.value = null;
     generateResult.value = null;
+    teamEvolutionResult.value = null;
+    teamRoiResult.value = null;
+    teamDustRankResult.value = null;
+    teamElixirResult.value = null;
     resolvePending(null);
   }
 
@@ -314,6 +355,16 @@ export function useArtifactProjection(options?: UseArtifactProjectionOptions) {
         serializedBase.statConstraints = statConstraints;
       } else {
         delete serializedBase.statConstraints;
+      }
+      if ('actors' in serializedBase && Array.isArray(serializedBase.actors)) {
+        serializedBase.actors = serializedBase.actors.map(actor => {
+          const cleanConstraints = sanitizeStatConstraints(actor.statConstraints);
+          if (cleanConstraints) {
+            return { ...actor, statConstraints: cleanConstraints };
+          }
+          const { statConstraints: _removed, ...rest } = actor;
+          return rest;
+        });
       }
     } catch (cause) {
       inFlight = false;
@@ -449,6 +500,10 @@ export function useArtifactProjection(options?: UseArtifactProjectionOptions) {
     elixirResult,
     upgradeResult,
     generateResult,
+    teamEvolutionResult,
+    teamRoiResult,
+    teamDustRankResult,
+    teamElixirResult,
     run,
     cancel,
     clear,

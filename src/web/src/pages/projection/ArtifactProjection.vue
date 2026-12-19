@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onMounted, ref, shallowRef, toRaw, watch } from 'vue';
-import { syncReplacedActorSetBuffs } from '@leyline/engine';
+import {
+  inferFixedSetConstraint,
+  syncReplacedActorSetBuffs,
+  type OptimizerSetConstraint,
+} from '@leyline/engine';
 import { loadCatalog } from '@leyline/game-data';
 import type { ArtifactItem, DamageCalculatorDocument, Project, StatKey } from '@leyline/schema';
 import AnalysisContextBar from '../../components/analysis/AnalysisContextBar.vue';
@@ -26,8 +30,13 @@ import type {
   ElixirTaskPayload,
   EvolutionTaskPayload,
   GenerateArtifactsTaskPayload,
+  ProjectionScopeMode,
   ProjectionTabId,
   RoiCompareTaskPayload,
+  TeamDustRankTaskPayload,
+  TeamElixirTaskPayload,
+  TeamEvolutionTaskPayload,
+  TeamRoiCompareTaskPayload,
   UpgradeDecisionTaskPayload,
 } from '../../domain/projection/types';
 import { compareReleaseNewest, releaseMetadata } from '../../domain/shared/catalog-release';
@@ -65,15 +74,20 @@ const emit = defineEmits<{
 }>();
 
 const sourceOptions = [
-  { value: 'calculator', label: '静态计算器' },
-  { value: 'timeline', label: '时间轴' },
+  { value: 'calculator', label: '静态计算器', title: '以伤害计算器中的单次或已保存伤害为目标进行圣遗物推演' },
+  { value: 'timeline', label: '时间轴', title: '以时间轴选定范围内的队伍伤害总和为目标进行圣遗物推演，支持全队联合推演' },
 ];
 
-const tabOptions: { value: ProjectionTabId; label: string }[] = [
-  { value: 'evolution', label: '成长推演' },
-  { value: 'roi', label: '刷本收益' },
-  { value: 'reroll', label: '重塑与强化' },
-  { value: 'generator', label: '圣遗物生成' },
+const tabOptions: { value: ProjectionTabId; label: string; title: string }[] = [
+  { value: 'evolution', label: '成长推演', title: '预测未来多次刷本下的伤害成长曲线、词条缺口与五部位短板' },
+  { value: 'roi', label: '刷本收益', title: '对比不同圣遗物副本、还圣奥迹与定向合成组合的刷取效率' },
+  { value: 'reroll', label: '重塑与强化', title: '评估启圣之尘重塑排行、祝圣之霜定向合成收益与胚子强化止损' },
+  { value: 'generator', label: '圣遗物生成', title: '按词条预算、等价练度或真实掉落概率生成合法五星圣遗物并试算提升' },
+];
+
+const scopeOptions: { value: ProjectionScopeMode; label: string; title: string }[] = [
+  { value: 'single', label: '单人推演', title: '固定其他队友配装，专注推演单个角色的圣遗物提升' },
+  { value: 'team', label: '全队联合', title: '以整支队伍时间轴总伤为目标，评估同副本双套养多人、跨副本刷取收益以及全队道具分配总榜' },
 ];
 
 const {
@@ -126,6 +140,7 @@ const toast = useToastStore();
 
 const projection = useArtifactProjection();
 const activeTab = ref<ProjectionTabId>('evolution');
+const projectionScope = ref<ProjectionScopeMode>('single');
 const actionError = ref('');
 const importingToInventory = ref(false);
 const pendingImportResult = shallowRef<ArtifactGenerateResult | null>(null);
@@ -169,6 +184,28 @@ const timelineActorOptions = computed(() =>
     value: actor.id,
     label: actor.name ?? actor.build?.character.identity.name ?? actor.id,
   })),
+);
+
+const canTeamProject = computed(() => isTimelineSource.value && timelineBuiltActors.value.length >= 2);
+const isTeamMode = computed(() => canTeamProject.value && projectionScope.value === 'team');
+
+watch(canTeamProject, allowed => {
+  if (!allowed && projectionScope.value !== 'single') {
+    projectionScope.value = 'single';
+  }
+});
+
+const teamActorSpecs = computed(() =>
+  timelineBuiltActors.value.map(actor => {
+    const defaultSetConstraint: OptimizerSetConstraint = actor.build
+      ? inferFixedSetConstraint(actor.build)
+      : { mode: 'any' };
+    return {
+      actorId: actor.id,
+      actorName: actor.name ?? actor.build?.character.identity.name ?? actor.id,
+      defaultSetConstraint,
+    };
+  }),
 );
 
 const defaultTimelineActorId = computed(() => {
@@ -228,8 +265,7 @@ const defaultSetId = computed(() => {
   return bestId || fiveStarSets.value[0]?.id || '';
 });
 
-const equippedArtifacts = computed<AccountArtifact[]>(() => {
-  const build = targetActor.value?.build;
+function collectBuildFiveStarArtifacts(build: NonNullable<typeof targetActor.value>['build']): AccountArtifact[] {
   if (!build) return [];
   const list: AccountArtifact[] = [];
   for (const piece of build.artifacts) {
@@ -253,7 +289,11 @@ const equippedArtifacts = computed<AccountArtifact[]>(() => {
     });
   }
   return list;
-});
+}
+
+const equippedArtifacts = computed<AccountArtifact[]>(() =>
+  collectBuildFiveStarArtifacts(targetActor.value?.build),
+);
 
 const canRunProjection = computed(() =>
   hasAnalyzableTarget.value && Boolean(targetActorId.value) && Boolean(targetActor.value?.build),
@@ -263,22 +303,37 @@ const canApplyToCalculator = computed(() =>
   Boolean(targetActor.value?.build && (activeDocument.value || (isTimelineSource.value && effectiveTimelineProject.value))),
 );
 
-const evolutionRunning = computed(() => projection.running.value && projection.activeSubkind.value === 'evolution');
-const roiRunning = computed(() => projection.running.value && projection.activeSubkind.value === 'roi');
+const evolutionRunning = computed(() =>
+  projection.running.value
+  && (projection.activeSubkind.value === 'evolution' || projection.activeSubkind.value === 'team-evolution'),
+);
+const roiRunning = computed(() =>
+  projection.running.value
+  && (projection.activeSubkind.value === 'roi' || projection.activeSubkind.value === 'team-roi'),
+);
 const rerollRunning = computed(() =>
   projection.running.value && (
     projection.activeSubkind.value === 'dust-single'
     || projection.activeSubkind.value === 'dust-rank'
+    || projection.activeSubkind.value === 'team-dust-rank'
     || projection.activeSubkind.value === 'elixir'
+    || projection.activeSubkind.value === 'team-elixir'
     || projection.activeSubkind.value === 'upgrade'
   ),
 );
 const generatorRunning = computed(() => projection.running.value && projection.activeSubkind.value === 'generate');
 
+const SINGLE_PROJECTION_SUBKINDS = ['evolution', 'roi', 'dust-single', 'dust-rank', 'elixir', 'upgrade', 'generate'] as const;
+
+watch(targetActorId, () => {
+  for (const subkind of SINGLE_PROJECTION_SUBKINDS) {
+    projection.clear(subkind);
+  }
+});
+
 watch(
   [
     analysisSource,
-    targetActorId,
     () => loadedSaved.value?.id,
     () => activeDocument.value?.recordId,
     () => account.account.id,
@@ -354,25 +409,20 @@ function handleRunDustSingle(
   });
 }
 
+function mergeDustInventory(extraItems: readonly AccountArtifact[]): AccountArtifact[] {
+  const merged = new Map<string, AccountArtifact>();
+  for (const item of account.account.artifacts) merged.set(item.id, item);
+  for (const item of extraItems) merged.set(item.id, item);
+  return [...merged.values()];
+}
+
 function handleRunDustRank(
   options: Omit<DustRankTaskPayload, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets' | 'inventory'>,
 ) {
   if (!canRunProjection.value) return;
   const payload = buildTargetPayload();
   if (!payload) return;
-  const merged = new Map<string, AccountArtifact>();
-  for (const item of account.account.artifacts) {
-    merged.set(item.id, item);
-  }
-  for (const item of equippedArtifacts.value) {
-    merged.set(item.id, item);
-  }
-  void projection.run({
-    subkind: 'dust-rank',
-    ...payload,
-    ...options,
-    inventory: [...merged.values()],
-  });
+  void projection.run({ subkind: 'dust-rank', ...payload, ...options, inventory: mergeDustInventory(equippedArtifacts.value) });
 }
 
 function handleRunElixir(
@@ -412,6 +462,44 @@ function handleRunGenerator(
     ...payload,
     ...options,
   });
+}
+
+function resolveTeamTarget() {
+  if (!isTeamMode.value || !hasAnalyzableTarget.value) return null;
+  return activeTimelineOptimizeTarget.value ?? null;
+}
+
+function handleRunTeamEvolution(
+  options: Omit<TeamEvolutionTaskPayload, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets' | 'inventory'>,
+) {
+  const target = resolveTeamTarget();
+  if (!target) return;
+  void projection.run({ subkind: 'team-evolution', target, ...options, inventory: account.account.artifacts });
+}
+
+function handleRunTeamRoi(
+  options: Omit<TeamRoiCompareTaskPayload, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets' | 'inventory'>,
+) {
+  const target = resolveTeamTarget();
+  if (!target) return;
+  void projection.run({ subkind: 'team-roi', target, ...options, inventory: account.account.artifacts });
+}
+
+function handleRunTeamDustRank(
+  options: Omit<TeamDustRankTaskPayload, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets' | 'inventory'>,
+) {
+  const target = resolveTeamTarget();
+  if (!target) return;
+  const equipped = timelineBuiltActors.value.flatMap(actor => collectBuildFiveStarArtifacts(actor.build));
+  void projection.run({ subkind: 'team-dust-rank', target, ...options, inventory: mergeDustInventory(equipped) });
+}
+
+function handleRunTeamElixir(
+  options: Omit<TeamElixirTaskPayload, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets'>,
+) {
+  const target = resolveTeamTarget();
+  if (!target) return;
+  void projection.run({ subkind: 'team-elixir', target, ...options });
 }
 
 function toAccountArtifact(piece: ArtifactGenerateResult['pieces'][number], detached: boolean): AccountArtifact {
@@ -612,6 +700,7 @@ function confirmImportToInventory() {
           class="ui-action soft"
           data-accent="anemo"
           data-size="md"
+          title="退出已保存伤害快照，恢复联动伤害计算器的实时配装与结果"
           @click="syncWithCalculator"
         >返回实时计算器</button>
         <button
@@ -621,6 +710,7 @@ function confirmImportToInventory() {
           data-accent="hydro"
           data-size="md"
           aria-haspopup="dialog"
+          title="从当前账号已保存的伤害快照中选择目标进行圣遗物推演"
           @click="savedPickerOpen = true"
         >打开已保存伤害</button>
         <button
@@ -722,17 +812,29 @@ function confirmImportToInventory() {
           @update:model-value="activeTab = $event as ProjectionTabId"
         />
 
-        <div v-if="isTimelineSource && timelineActorOptions.length > 1" class="actor-picker-row">
-          <span class="actor-picker-label">推演角色</span>
+        <div v-if="canTeamProject" class="actor-picker-row">
+          <span class="actor-picker-label">推演范围</span>
           <ChoiceGroup
             joined
             small
-            tone="hydro"
-            label="推演角色"
-            :model-value="selectedTimelineActorId"
-            :options="timelineActorOptions"
-            @update:model-value="selectedTimelineActorId = String($event)"
+            tone="anemo"
+            label="推演范围"
+            :model-value="projectionScope"
+            :options="scopeOptions"
+            @update:model-value="projectionScope = $event as ProjectionScopeMode"
           />
+          <template v-if="!isTeamMode || activeTab === 'generator'">
+            <span class="actor-picker-label">推演角色</span>
+            <ChoiceGroup
+              joined
+              small
+              tone="hydro"
+              label="推演角色"
+              :model-value="selectedTimelineActorId"
+              :options="timelineActorOptions"
+              @update:model-value="selectedTimelineActorId = String($event)"
+            />
+          </template>
         </div>
       </div>
 
@@ -745,9 +847,13 @@ function confirmImportToInventory() {
         :progress="evolutionRunning ? projection.progress.value : null"
         :can-run="canRunProjection"
         :result="projection.evolutionResult.value"
+        :is-team-mode="isTeamMode"
+        :team-actors="teamActorSpecs"
+        :team-result="projection.teamEvolutionResult.value"
         @run="handleRunEvolution"
+        @run-team="handleRunTeamEvolution"
         @cancel="projection.cancel"
-        @clear="projection.clear('evolution')"
+        @clear="projection.clear(isTeamMode ? 'team-evolution' : 'evolution')"
       />
 
       <ProjectionRoiPanel
@@ -759,9 +865,13 @@ function confirmImportToInventory() {
         :progress="roiRunning ? projection.progress.value : null"
         :can-run="canRunProjection"
         :result="projection.roiResult.value"
+        :is-team-mode="isTeamMode"
+        :team-actors="teamActorSpecs"
+        :team-result="projection.teamRoiResult.value"
         @run="handleRunRoi"
+        @run-team="handleRunTeamRoi"
         @cancel="projection.cancel"
-        @clear="projection.clear('roi')"
+        @clear="projection.clear(isTeamMode ? 'team-roi' : 'roi')"
       />
 
       <ProjectionRerollPanel
@@ -778,10 +888,16 @@ function confirmImportToInventory() {
         :dust-rank-result="projection.dustRankResult.value"
         :elixir-result="projection.elixirResult.value"
         :upgrade-result="projection.upgradeResult.value"
+        :is-team-mode="isTeamMode"
+        :team-actors="teamActorSpecs"
+        :team-dust-rank-result="projection.teamDustRankResult.value"
+        :team-elixir-result="projection.teamElixirResult.value"
         @run-dust-single="handleRunDustSingle"
         @run-dust-rank="handleRunDustRank"
         @run-elixir="handleRunElixir"
         @run-upgrade="handleRunUpgrade"
+        @run-team-dust-rank="handleRunTeamDustRank"
+        @run-team-elixir="handleRunTeamElixir"
         @cancel="projection.cancel"
       />
 

@@ -29,6 +29,12 @@ export {
   compareFarmingRoi,
 } from './farming';
 export { generateArtifacts } from './generator';
+export {
+  simulateTeamFarmingEvolution,
+  compareTeamFarmingRoi,
+  rankTeamDustInventory,
+  analyzeTeamSanctifyingElixir,
+} from './team';
 export type {
   ArtifactSlot,
   ProjectionEvaluationContext,
@@ -70,4 +76,19 @@ export type {
   ArtifactGenerateRequest,
   GeneratedArtifactOutput,
   ArtifactGenerateResult,
+  TeamProjectionActorSpec,
+  TeamProjectionContext,
+  TeamFarmingEvolutionRequest,
+  TeamActorEvolutionBreakdown,
+  TeamFarmingEvolutionResult,
+  TeamFarmingRoiCompareRequest,
+  TeamActorRoiContribution,
+  TeamFarmingRoiCompareEntry,
+  TeamFarmingRoiCompareResult,
+  TeamDustRankRequest,
+  TeamDustRankEntry,
+  TeamDustRankResult,
+  TeamElixirAnalysisRequest,
+  TeamElixirOptionResult,
+  TeamElixirAnalysisResult,
 } from './types';

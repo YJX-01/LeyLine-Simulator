@@ -28,8 +28,16 @@
 .rank-controls-row { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 14px; min-width: 0; }
 .field-group { display: grid; gap: 6px; min-width: 0; }
 .grow-field { flex: 1 1 280px; }
-.field-label { color: var(--muted); font-size: var(--font-body); font-weight: 700; }
+.field-label { color: var(--muted); font-size: var(--font-body); font-weight: 700; justify-self: start; }
 .action-cell { display: flex; align-items: center; margin-inline-start: auto; }
+.team-elixir-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; min-width: 0; }
+.team-actor-set-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.team-actor-set-chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: var(--control-height-sm); padding: 2px 8px;
+  border: 1px solid var(--line); border-radius: 4px; background: var(--surface-raised); font-size: var(--font-body);
+}
+.team-actor-set-chip strong { color: var(--ink); font-weight: 700; }
+.team-actor-set-chip span { color: var(--muted); }
 .empty-inline-hint {
   display: flex; align-items: center; min-height: var(--control-height-lg); padding: 0 12px;
   border: 1px dashed var(--line); border-radius: var(--control-radius);
@@ -83,6 +91,7 @@
 .data-table th.num,
 .data-table td.num { text-align: right; }
 .data-table td.is-accent { color: var(--element-anemo-deep); font-weight: 700; }
+.data-table td.actor-cell { color: var(--ink); font-weight: 700; }
 .data-table tbody tr.is-clickable { cursor: pointer; }
 .data-table tbody tr.is-clickable:hover { background: var(--surface-subtle); }
 .data-table tbody tr.is-clickable:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }

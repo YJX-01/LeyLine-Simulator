@@ -108,33 +108,33 @@ function makeAccountArtifact(
   };
 }
 
-function makeEquippedBuildArtifacts(setId: string): AccountArtifact[] {
+function makeEquippedBuildArtifacts(setId: string, prefix = 'eq'): AccountArtifact[] {
   return [
-    makeAccountArtifact('eq-flower', 'flower', setId, 'hp', [
+    makeAccountArtifact(`${prefix}-flower`, 'flower', setId, 'hp', [
       { stat: 'critRate', value: 0.039, rolls: 1 },
       { stat: 'critDamage', value: 0.14, rolls: 2 },
       { stat: 'attackPercent', value: 0.099, rolls: 2 },
       { stat: 'hpPercent', value: 0.146, rolls: 3 },
     ]),
-    makeAccountArtifact('eq-plume', 'plume', setId, 'attack', [
+    makeAccountArtifact(`${prefix}-plume`, 'plume', setId, 'attack', [
       { stat: 'critRate', value: 0.066, rolls: 2 },
       { stat: 'critDamage', value: 0.078, rolls: 1 },
       { stat: 'defense', value: 58, rolls: 3 },
       { stat: 'hp', value: 478, rolls: 2 },
     ]),
-    makeAccountArtifact('eq-sands', 'sands', setId, 'attackPercent', [
+    makeAccountArtifact(`${prefix}-sands`, 'sands', setId, 'attackPercent', [
       { stat: 'critRate', value: 0.039, rolls: 1 },
       { stat: 'critDamage', value: 0.14, rolls: 2 },
       { stat: 'defensePercent', value: 0.197, rolls: 3 },
       { stat: 'hp', value: 538, rolls: 2 },
     ]),
-    makeAccountArtifact('eq-goblet', 'goblet', setId, 'anemoBonus', [
+    makeAccountArtifact(`${prefix}-goblet`, 'goblet', setId, 'anemoBonus', [
       { stat: 'critRate', value: 0.066, rolls: 2 },
       { stat: 'critDamage', value: 0.078, rolls: 1 },
       { stat: 'hpPercent', value: 0.152, rolls: 3 },
       { stat: 'defense', value: 42, rolls: 2 },
     ]),
-    makeAccountArtifact('eq-circlet', 'circlet', setId, 'critRate', [
+    makeAccountArtifact(`${prefix}-circlet`, 'circlet', setId, 'critRate', [
       { stat: 'critDamage', value: 0.14, rolls: 2 },
       { stat: 'attackPercent', value: 0.058, rolls: 1 },
       { stat: 'defensePercent', value: 0.197, rolls: 3 },
@@ -502,6 +502,150 @@ describe('runProjectionTask', () => {
       roiRes.data.entries[1].gainPer1000Resin - 1e-9,
     );
   });
+
+  it('runs team-evolution, team-roi, team-dust-rank, and team-elixir on a 2-actor timeline target', async () => {
+    const jeanEquipped = makeEquippedBuildArtifacts(gladSet.id, 'jean');
+    const bennettEquipped = makeEquippedBuildArtifacts(noblesseSet.id, 'bennett');
+    const jean = await makeBuild('jean', 'favoniussword', {
+      sets: [gladSet],
+      artifacts: jeanEquipped.map(item => ({ ...item.real!, inventory: null, sourceRefs: [] })),
+    });
+    const bennett = await makeBuild('bennett', 'aquilafavonia', {
+      sets: [noblesseSet],
+      artifacts: bennettEquipped.map(item => ({ ...item.real!, inventory: null, sourceRefs: [] })),
+    });
+
+    const project = createEmptyProject();
+    project.enemy = defaultEnemy();
+    const jeanId = addActorFromBuild(project, jean);
+    const bennettId = addActorFromBuild(project, bennett);
+    const jeanHitId = addSkillHit(project, jeanId, 'jean.skill', 0, 1000, { crit: 'critical', reaction: 'none' });
+    const bennettHitId = addSkillHit(project, bennettId, 'bennett.skill', 0, 1000, { crit: 'critical', reaction: 'none' });
+
+    const teamTarget = {
+      source: 'timeline' as const,
+      project,
+      recordIds: [jeanHitId, bennettHitId],
+    };
+    const teamActors = [
+      {
+        actorId: jeanId,
+        actorName: '琴',
+        setConstraint: { mode: 'set4' as const, setId: gladSet.id },
+      },
+      {
+        actorId: bennettId,
+        actorName: '班尼特',
+        setConstraint: { mode: 'set4' as const, setId: noblesseSet.id },
+      },
+    ];
+
+    const evoRes = runProjectionTask({
+      subkind: 'team-evolution',
+      target: teamTarget,
+      candidateSets: [gladSet, shimeSet, noblesseSet],
+      actors: teamActors,
+      startMode: 'current-build',
+      inventory: [],
+      channel: {
+        id: 'team-ch-1',
+        label: '角斗士+宗室',
+        domainSetId: gladSet.id,
+        companionSetId: shimeSet.id,
+        strongboxSetId: noblesseSet.id,
+        strategy: presetEnhanceStrategy('standard'),
+      },
+      maxRuns: 15,
+      resinPerDay: 180,
+      trials: 20,
+      seed: 20261219,
+    });
+    expect(evoRes.subkind).toBe('team-evolution');
+    if (evoRes.subkind !== 'team-evolution') return;
+    expect(evoRes.data.baseDamage).toBeGreaterThan(0);
+    expect(evoRes.data.points.length).toBeGreaterThan(1);
+    expect(evoRes.data.actorBreakdowns).toHaveLength(2);
+    const shareSum = evoRes.data.actorBreakdowns.reduce((sum, entry) => sum + entry.contributionShare, 0);
+    expect(shareSum).toBeCloseTo(1, 5);
+
+    const roiRes = runProjectionTask({
+      subkind: 'team-roi',
+      target: teamTarget,
+      candidateSets: [gladSet, shimeSet, noblesseSet],
+      actors: teamActors,
+      startMode: 'current-build',
+      inventory: [],
+      runs: 15,
+      resinPerDay: 180,
+      channels: [
+        {
+          id: 'roi-glad-noblesse',
+          label: '角斗士+宗室',
+          domainSetId: gladSet.id,
+          strongboxSetId: noblesseSet.id,
+          strategy: presetEnhanceStrategy('standard'),
+        },
+        {
+          id: 'roi-shime',
+          label: '追忆',
+          domainSetId: shimeSet.id,
+          strategy: presetEnhanceStrategy('standard'),
+        },
+      ],
+      trials: 20,
+      seed: 20261220,
+    });
+    expect(roiRes.subkind).toBe('team-roi');
+    if (roiRes.subkind !== 'team-roi') return;
+    expect(roiRes.data.entries).toHaveLength(2);
+    expect(roiRes.data.entries[0].actorContributions).toHaveLength(2);
+    expect(roiRes.data.entries[0].gainPer1000Resin).toBeGreaterThanOrEqual(
+      roiRes.data.entries[1].gainPer1000Resin - 1e-9,
+    );
+
+    const extraInventoryPiece = makeAccountArtifact('inv-noblesse-flower', 'flower', noblesseSet.id, 'hp', [
+      { stat: 'critRate', value: 0.039, rolls: 1 },
+      { stat: 'critDamage', value: 0.078, rolls: 1 },
+      { stat: 'defense', value: 69, rolls: 4 },
+      { stat: 'hpPercent', value: 0.146, rolls: 3 },
+    ]);
+    const dustRes = runProjectionTask({
+      subkind: 'team-dust-rank',
+      target: teamTarget,
+      candidateSets: [gladSet, noblesseSet],
+      actors: teamActors,
+      inventory: [extraInventoryPiece],
+      guaranteeTier: 2,
+      topN: 6,
+    });
+    expect(dustRes.subkind).toBe('team-dust-rank');
+    if (dustRes.subkind !== 'team-dust-rank') return;
+    expect(dustRes.data.baseDamage).toBeGreaterThan(0);
+    expect(dustRes.data.entries.length).toBeGreaterThan(0);
+    for (let i = 1; i < dustRes.data.entries.length; i++) {
+      expect(dustRes.data.entries[i - 1].gainPerDust).toBeGreaterThanOrEqual(
+        dustRes.data.entries[i].gainPerDust - 1e-9,
+      );
+    }
+
+    const elixirRes = runProjectionTask({
+      subkind: 'team-elixir',
+      target: teamTarget,
+      candidateSets: [gladSet, noblesseSet],
+      actors: teamActors,
+      slots: ['flower', 'sands'],
+      topN: 4,
+    });
+    expect(elixirRes.subkind).toBe('team-elixir');
+    if (elixirRes.subkind !== 'team-elixir') return;
+    expect(elixirRes.data.baseDamage).toBeGreaterThan(0);
+    expect(elixirRes.data.entries.length).toBeGreaterThan(0);
+    for (let i = 1; i < elixirRes.data.entries.length; i++) {
+      expect(elixirRes.data.entries[i - 1].gainPerElixir).toBeGreaterThanOrEqual(
+        elixirRes.data.entries[i].gainPerElixir - 1e-9,
+      );
+    }
+  });
 });
 
 class FakeProjectionWorker {
@@ -653,5 +797,57 @@ describe('useArtifactProjection', () => {
     scope.stop();
     expect(workers[1].terminated).toBe(true);
     expect(await thirdRun).toBeNull();
+  });
+
+  it('auto-loads team actor sets, stores team results, and clears team subkinds', async () => {
+    const jeanEquipped = makeEquippedBuildArtifacts(gladSet.id, 'team-j');
+    const jean = await makeBuild('jean', 'favoniussword', {
+      sets: [gladSet],
+      artifacts: jeanEquipped.map(item => ({ ...item.real!, inventory: null, sourceRefs: [] })),
+    });
+    const project = createEmptyProject();
+    project.enemy = defaultEnemy();
+    const jeanId = addActorFromBuild(project, jean);
+    const hitId = addSkillHit(project, jeanId, 'jean.skill', 0, 1000, { crit: 'expected', reaction: 'none' });
+
+    const loadedSetIds: string[] = [];
+    const workers: FakeProjectionWorker[] = [];
+    const scope = effectScope();
+    const proj = scope.run(() => useArtifactProjection({
+      loadArtifactSet: async id => {
+        loadedSetIds.push(id);
+        return getArtifactSet(id);
+      },
+      createWorker: () => {
+        const w = new FakeProjectionWorker();
+        workers.push(w);
+        return w as unknown as Worker;
+      },
+    }))!;
+
+    const runPromise = proj.run({
+      subkind: 'team-elixir',
+      target: { source: 'timeline', project, recordIds: [hitId] },
+      actors: [
+        {
+          actorId: jeanId,
+          actorName: '琴',
+          setConstraint: reactive({ mode: 'set4' as const, setId: noblesseSet.id }),
+        },
+      ],
+      slots: ['flower'],
+      topN: 2,
+    });
+
+    await new Promise(resolve => setTimeout(resolve, 20));
+    expect(loadedSetIds).toContain(noblesseSet.id);
+    workers[0].emitLatestResult();
+    const result = await runPromise;
+    expect(result?.subkind).toBe('team-elixir');
+    expect(proj.teamElixirResult.value).toEqual(result?.data);
+
+    proj.clear('team-elixir');
+    expect(proj.teamElixirResult.value).toBeNull();
+    scope.stop();
   });
 });

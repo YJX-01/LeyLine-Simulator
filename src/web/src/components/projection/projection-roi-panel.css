@@ -87,6 +87,66 @@
   color: var(--muted);
   font-size: var(--font-body);
   font-weight: 600;
+  justify-self: start;
+}
+
+.team-actors-block {
+  display: grid;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  min-width: 0;
+}
+
+.team-actors-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+
+.team-actor-card {
+  display: grid;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  background: var(--surface-raised);
+  min-width: 0;
+  transition: border-color 140ms ease, opacity 140ms ease;
+}
+
+.team-actor-card.is-active {
+  border-color: var(--element-anemo-primary);
+}
+
+.team-actor-card.is-inactive {
+  opacity: 0.65;
+}
+
+.team-actor-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--control-height-sm);
+  color: var(--ink);
+  font-size: var(--font-body);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.team-actor-check input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--element-anemo-deep);
+  cursor: pointer;
+}
+
+.team-actor-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .budget-inline {
@@ -471,7 +531,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .progress-track > i {
+  .progress-track > i,
+  .team-actor-card {
     transition: none;
   }
 }

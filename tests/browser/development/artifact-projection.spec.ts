@@ -143,7 +143,7 @@ test('artifact projection navigates from calculator, generates legal 5-star sets
   const maxRunsInput = evolutionPanel.getByRole('spinbutton', { name: '最大刷本次数', exact: true });
   await maxRunsInput.fill('30');
   await maxRunsInput.press('Enter');
-  await expect(evolutionPanel.getByRole('button', { name: '精确解析 (FORM)', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(evolutionPanel.getByRole('button', { name: '快速推算', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await evolutionPanel.getByRole('button', { name: '开始推演', exact: true }).click();
 
   await expect(evolutionPanel.locator('.kpi-grid .kpi-card')).toHaveCount(6, { timeout: 30000 });
