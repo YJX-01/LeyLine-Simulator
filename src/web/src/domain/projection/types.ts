@@ -29,7 +29,7 @@ import type {
   StatKey,
   SubstatStatKey,
 } from '@leyline/schema';
-import type { VisualizationTargetInput } from '../analysis/types';
+import type { VisualizationTargetInput } from '../analysis/target-types';
 
 export type ProjectionTabId = 'evolution' | 'roi' | 'reroll' | 'generator';
 export type ProjectionRerollSubtab = 'dust' | 'elixir' | 'upgrade';

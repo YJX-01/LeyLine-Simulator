@@ -25,13 +25,20 @@ export interface EffectInstance {
   until?: number;
 }
 
+export type EffectRecipientScope = 'owner' | 'team' | 'on-field' | 'target' | 'specific';
+
+type EventPosition = Pick<CalculationEvent, 'id' | 'order' | 'timeMs'>;
+
+// ---------------------------------------------------------------------------
+// Identity & deterministic ordering helpers
+// ---------------------------------------------------------------------------
+
 export function calculationEffectInstanceId(ownerId: string, definition: DefinitionRef, sourceEventId: string | null): string {
   return JSON.stringify([ownerId, definition.namespace, definition.id, sourceEventId]);
 }
 
 const pairKey = (a: string, b: string) => `${a.length}:${a}|${b}`;
 const compareString = (a: string, b: string) => a.localeCompare(b) || (a < b ? -1 : a > b ? 1 : 0);
-type EventPosition = Pick<CalculationEvent, 'id' | 'order' | 'timeMs'>;
 const comparePosition = (a: { timeMs: number; order: number }, b: { timeMs: number; order: number }) =>
   a.timeMs - b.timeMs || a.order - b.order;
 
@@ -40,6 +47,34 @@ export function eventOrder(a: EventPosition, b: EventPosition): number {
   const diff = comparePosition(a, b);
   if (diff !== 0) return Math.sign(diff);
   return Math.sign(compareString(a.id, b.id));
+}
+
+// ---------------------------------------------------------------------------
+// Activation & matching predicates
+// ---------------------------------------------------------------------------
+
+function matchesObservation(
+  observation: NonNullable<CalculationEventSelector['observation']>,
+  event: CalculationEvent,
+  ownerId: string,
+): boolean | null {
+  const { key, test } = observation;
+  if (key === 'leftField') {
+    return event.derivedStates?.before[ownerId]?.onField?.value?.value === true
+      && event.derivedStates?.after[ownerId]?.onField?.value?.value === false;
+  }
+  if (key === 'handoffFromOwner') {
+    if (event.facts.enteredField?.value?.value !== true || event.actorId === ownerId) return false;
+    const previous = event.derivedStates?.before[ownerId]?.onField?.value;
+    return previous?.kind === 'boolean' ? previous.value : null;
+  }
+  const fact = event.facts[key] ?? (observation.source === 'owner-before' ? event.derivedStates?.before[ownerId]?.[key] : undefined);
+  const value = fact?.value;
+  if (!fact) return false;
+  if (!value) return null;
+  return test === 'true'
+    ? value.kind === 'boolean' && value.value
+    : value.kind === 'quantity' && (test === 'increase' ? value.value > 0 : test === 'decrease' ? value.value < 0 : value.value !== 0);
 }
 
 export function eventMatches(selector: CalculationEventSelector, event: CalculationEvent, ownerId: string, targetId: string): boolean | null {
@@ -68,22 +103,7 @@ export function eventMatches(selector: CalculationEventSelector, event: Calculat
       : selector.reactionIds?.includes(event.reactionId) ?? false);
   }
   if (selector.actionIds) checks.push(event.actionId === undefined ? null : selector.actionIds.includes(event.actionId));
-  if (selector.observation) {
-    const { key, test } = selector.observation;
-    if (key === 'leftField') {
-      checks.push(event.derivedStates?.before[ownerId]?.onField?.value?.value === true
-        && event.derivedStates?.after[ownerId]?.onField?.value?.value === false);
-    } else if (key === 'handoffFromOwner') {
-      if (event.facts.enteredField?.value?.value !== true || event.actorId === ownerId) return false;
-      const previous = event.derivedStates?.before[ownerId]?.onField?.value;
-      checks.push(previous?.kind === 'boolean' ? previous.value : null);
-    } else {
-      const fact = event.facts[key] ?? (selector.observation.source === 'owner-before' ? event.derivedStates?.before[ownerId]?.[key] : undefined);
-      const value = fact?.value;
-      checks.push(!fact ? false : !value ? null : test === 'true' ? value.kind === 'boolean' && value.value
-        : value.kind === 'quantity' && (test === 'increase' ? value.value > 0 : test === 'decrease' ? value.value < 0 : value.value !== 0));
-    }
-  }
+  if (selector.observation) checks.push(matchesObservation(selector.observation, event, ownerId));
   return checks.includes(false) ? false : checks.includes(null) ? null : true;
 }
 
@@ -92,7 +112,68 @@ export function isFieldHandoff(effect: EffectDefinition): boolean {
     && effect.trigger.selector.observation?.key === 'handoffFromOwner';
 }
 
-export type EffectRecipientScope = 'owner' | 'team' | 'on-field' | 'target' | 'specific';
+export function hitMatches(selector: CalculationHitSelector, hit: CombatFrame['hit']): boolean | null {
+  if (!Object.keys(selector).length) return true;
+  if (!hit) return null;
+  return (!selector.skillIds || hit.skillId !== null && selector.skillIds.includes(hit.skillId))
+    && (!selector.hitIds || hit.hitId !== null && selector.hitIds.includes(hit.hitId))
+    && (!selector.excludeHitIds || hit.hitId === null || !selector.excludeHitIds.includes(hit.hitId))
+    && (!selector.elements || selector.elements.includes(hit.element))
+    && (!selector.categories || hit.category !== null && selector.categories.includes(hit.category))
+    && (!selector.families || selector.families.includes(hit.family))
+    && (!selector.origins || selector.origins.includes(hit.origin))
+    && (!selector.reactionIds || hit.reactionId !== null && selector.reactionIds.includes(hit.reactionId));
+}
+
+export function effectRecipientMatches(
+  recipient: EffectDefinition['recipient'],
+  ownerId: string,
+  recipientId: string,
+  identity?: Pick<NonNullable<CombatActor['identity']>, 'element' | 'weaponType' | 'suppliesMoonsign' | 'hexerei'>,
+  factActor?: string | null,
+): boolean | null {
+  if (recipient.role === 'owner') return ownerId === recipientId;
+  if (recipient.role === 'target') return true;
+  if (recipient.role === 'fact-actor') return factActor == null ? null : factActor === recipientId;
+  if (recipient.moonsign && identity?.suppliesMoonsign === false
+    || recipient.hexerei && identity?.hexerei === false
+    || recipient.excludeOwner && ownerId === recipientId
+    || recipient.elements && identity && !recipient.elements.includes(identity.element)
+    || recipient.weaponTypes && identity?.weaponType && !recipient.weaponTypes.includes(identity.weaponType)) return false;
+  return recipient.moonsign && identity?.suppliesMoonsign === undefined
+    || recipient.hexerei && identity?.hexerei === undefined
+    || recipient.elements && !identity || recipient.weaponTypes && !identity?.weaponType ? null : true;
+}
+
+export function effectUnlocked(
+  activation: EffectDefinition['activation'],
+  owner: Pick<CombatActor, 'ascension' | 'constellation' | 'refinement' | 'setCounts'> & { identity?: Pick<NonNullable<CombatActor['identity']>, 'element' | 'weaponType' | 'gameId'> },
+): boolean {
+  return owner.ascension !== null && owner.ascension >= (activation.ascension ?? 0)
+    && owner.constellation !== null && owner.constellation >= (activation.constellation ?? 0)
+    && owner.refinement !== null && owner.refinement >= (activation.refinement ?? 1)
+    && (!activation.weaponTypes || !!owner.identity?.weaponType && activation.weaponTypes.includes(owner.identity.weaponType))
+    && (!activation.characterGameIds || !!owner.identity?.gameId && activation.characterGameIds.includes(owner.identity.gameId))
+    && (!activation.elements || !!owner.identity && activation.elements.includes(owner.identity.element))
+    && (!activation.set || (owner.setCounts[activation.set.id] ?? 0) >= activation.set.pieces);
+}
+
+function sceneTriggerMatches(definition: EffectDefinition, event: CalculationEvent, ownerId: string, targetId: string): boolean | null {
+  if (definition.trigger.kind !== 'event') return false;
+  const { selector } = definition.trigger;
+  if (!Array.isArray(selector)) return eventMatches(selector, event, ownerId, targetId);
+  let unknown = false;
+  for (const branch of selector) {
+    const match = eventMatches(branch, event, ownerId, targetId);
+    if (match === true) return true;
+    if (match === null) unknown = true;
+  }
+  return unknown ? null : false;
+}
+
+// ---------------------------------------------------------------------------
+// Recipient scope projection
+// ---------------------------------------------------------------------------
 
 /** Classify an effect's recipient scope into normalized categories (`owner`, `team`, `on-field`, `target`, `specific`). */
 export function classifyEffectRecipientScope(
@@ -156,63 +237,93 @@ export function classifyEffectRecipientScope(
   return recipientOffField ? 'specific' : recipientOnField ? 'on-field' : recipientSpecificFact ? 'specific' : 'team';
 }
 
-export function hitMatches(selector: CalculationHitSelector, hit: CombatFrame['hit']): boolean | null {
-  if (!Object.keys(selector).length) return true;
-  if (!hit) return null;
-  return (!selector.skillIds || hit.skillId !== null && selector.skillIds.includes(hit.skillId))
-    && (!selector.hitIds || hit.hitId !== null && selector.hitIds.includes(hit.hitId))
-    && (!selector.excludeHitIds || hit.hitId === null || !selector.excludeHitIds.includes(hit.hitId))
-    && (!selector.elements || selector.elements.includes(hit.element))
-    && (!selector.categories || hit.category !== null && selector.categories.includes(hit.category))
-    && (!selector.families || selector.families.includes(hit.family))
-    && (!selector.origins || selector.origins.includes(hit.origin))
-    && (!selector.reactionIds || hit.reactionId !== null && selector.reactionIds.includes(hit.reactionId));
-}
+// ---------------------------------------------------------------------------
+// Grant collection & interval lifetime evaluation
+// ---------------------------------------------------------------------------
 
-export function effectRecipientMatches(
-  recipient: EffectDefinition['recipient'],
-  ownerId: string,
-  recipientId: string,
-  identity?: Pick<NonNullable<CombatActor['identity']>, 'element' | 'weaponType' | 'suppliesMoonsign' | 'hexerei'>,
-  factActor?: string | null,
-): boolean | null {
-  if (recipient.role === 'owner') return ownerId === recipientId;
-  if (recipient.role === 'target') return true;
-  if (recipient.role === 'fact-actor') return factActor == null ? null : factActor === recipientId;
-  if (recipient.moonsign && identity?.suppliesMoonsign === false
-    || recipient.hexerei && identity?.hexerei === false
-    || recipient.excludeOwner && ownerId === recipientId
-    || recipient.elements && identity && !recipient.elements.includes(identity.element)
-    || recipient.weaponTypes && identity?.weaponType && !recipient.weaponTypes.includes(identity.weaponType)) return false;
-  return recipient.moonsign && identity?.suppliesMoonsign === undefined
-    || recipient.hexerei && identity?.hexerei === undefined
-    || recipient.elements && !identity || recipient.weaponTypes && !identity?.weaponType ? null : true;
-}
-
-export function effectUnlocked(
-  activation: EffectDefinition['activation'],
-  owner: Pick<CombatActor, 'ascension' | 'constellation' | 'refinement' | 'setCounts'> & { identity?: Pick<NonNullable<CombatActor['identity']>, 'element' | 'weaponType' | 'gameId'> },
-): boolean {
-  return owner.ascension !== null && owner.ascension >= (activation.ascension ?? 0)
-    && owner.constellation !== null && owner.constellation >= (activation.constellation ?? 0)
-    && owner.refinement !== null && owner.refinement >= (activation.refinement ?? 1)
-    && (!activation.weaponTypes || !!owner.identity?.weaponType && activation.weaponTypes.includes(owner.identity.weaponType))
-    && (!activation.characterGameIds || !!owner.identity?.gameId && activation.characterGameIds.includes(owner.identity.gameId))
-    && (!activation.elements || !!owner.identity && activation.elements.includes(owner.identity.element))
-    && (!activation.set || (owner.setCounts[activation.set.id] ?? 0) >= activation.set.pieces);
-}
-
-function sceneTriggerMatches(definition: EffectDefinition, event: CalculationEvent, ownerId: string, targetId: string): boolean | null {
-  if (definition.trigger.kind !== 'event') return false;
-  const { selector } = definition.trigger;
-  if (!Array.isArray(selector)) return eventMatches(selector, event, ownerId, targetId);
-  let unknown = false;
-  for (const branch of selector) {
-    const match = eventMatches(branch, event, ownerId, targetId);
-    if (match === true) return true;
-    if (match === null) unknown = true;
+function indexBuffIntervals(context: CombatContext): {
+  buffsByOwnerBuff?: Map<string, TimelineBuff[]>;
+  eventsById?: Map<string, CalculationEvent>;
+} {
+  if (!context.buffs?.length) return {};
+  const buffsByOwnerBuff = new Map<string, TimelineBuff[]>();
+  let eventsById: Map<string, CalculationEvent> | undefined;
+  for (const interval of context.buffs) {
+    if (interval.parentId && !eventsById) {
+      eventsById = new Map(context.events.map(event => [event.id, event]));
+    }
+    const key = pairKey(interval.actorId, definitionKey(interval.buff));
+    const list = buffsByOwnerBuff.get(key);
+    if (list) list.push(interval);
+    else buffsByOwnerBuff.set(key, [interval]);
   }
-  return unknown ? null : false;
+  return { buffsByOwnerBuff, eventsById };
+}
+
+function resolveBuffIntervals(
+  buffsByOwnerBuff: Map<string, TimelineBuff[]> | undefined,
+  ownerId: string,
+  refKey: string,
+  buffKey: string,
+): TimelineBuff[] | undefined {
+  if (!buffsByOwnerBuff) return undefined;
+  const primary = buffsByOwnerBuff.get(pairKey(ownerId, buffKey));
+  const fallback = buffKey !== refKey ? buffsByOwnerBuff.get(pairKey(ownerId, refKey)) : undefined;
+  return primary && fallback ? [...primary, ...fallback] : primary ?? fallback;
+}
+
+function collectBuffIntervalInstances(
+  result: EffectInstance[],
+  owner: CombatActor,
+  definition: EffectDefinition,
+  buffRef: DefinitionRef,
+  intervals: TimelineBuff[],
+  eventsById: Map<string, CalculationEvent> | undefined,
+  visit: () => boolean,
+): boolean {
+  for (const interval of intervals) {
+    if (!visit()) return false;
+    const sourceEvent = interval.parentId ? eventsById?.get(interval.parentId) : undefined;
+    result.push({
+      id: calculationEffectInstanceId(owner.id, buffRef, interval.id),
+      owner,
+      definition,
+      source: null,
+      buffInterval: interval,
+      ...(sourceEvent && sourceEvent.timeMs === interval.startMs ? { afterSource: sourceEvent } : {}),
+      triggerKnown: true,
+    });
+  }
+  return true;
+}
+
+function collectDuringTeamIntervalInstances(
+  result: EffectInstance[],
+  context: CombatContext,
+  owner: CombatActor,
+  definition: EffectDefinition,
+  buffRef: DefinitionRef,
+  intervalKey: string,
+  targetId: string,
+  visit: () => boolean,
+): boolean {
+  const windows = context.factIntervals.filter(row => row.subject.kind === 'team' && row.facts[intervalKey]?.value?.value === true);
+  if (!windows.length) return true;
+  for (const source of context.events) {
+    if (!visit()) return false;
+    if (sceneTriggerMatches(definition, source, owner.id, targetId) !== true) continue;
+    const window = windows.find(row => row.startMs <= source.timeMs && source.timeMs < row.endMs);
+    if (!window) continue;
+    result.push({
+      id: calculationEffectInstanceId(owner.id, buffRef, source.id),
+      owner,
+      definition,
+      source,
+      triggerKnown: true,
+      until: window.endMs,
+    });
+  }
+  return true;
 }
 
 /**
@@ -223,68 +334,26 @@ function sceneTriggerMatches(definition: EffectDefinition, event: CalculationEve
  */
 export function collectEffectInstances(data: CompiledData, context: CombatContext, targetId: string, visit: () => boolean): EffectInstance[] {
   const result: EffectInstance[] = [];
-  let buffsByOwnerBuff: Map<string, TimelineBuff[]> | undefined;
-  let eventsById: Map<string, CalculationEvent> | undefined;
-  if (context.buffs?.length) {
-    buffsByOwnerBuff = new Map();
-    for (const interval of context.buffs) {
-      if (interval.parentId && !eventsById) {
-        eventsById = new Map(context.events.map(event => [event.id, event]));
+  const { buffsByOwnerBuff, eventsById } = indexBuffIntervals(context);
+  for (const owner of context.actors) {
+    for (const reference of owner.effects) {
+      if (!visit()) return result;
+      const refKey = definitionKey(reference);
+      const definition = data.effects.get(refKey)!;
+      if (!effectUnlocked(definition.activation, owner)) continue;
+      const buffRef = definition.buff ?? reference;
+      const buffKey = definition.buff ? definitionKey(buffRef) : refKey;
+      if (definition.trigger.kind === 'permanent' || definition.windowFact) {
+        result.push({ id: calculationEffectInstanceId(owner.id, buffRef, null), owner, definition, source: null, triggerKnown: true });
       }
-      const key = pairKey(interval.actorId, definitionKey(interval.buff));
-      const list = buffsByOwnerBuff.get(key);
-      if (list) list.push(interval);
-      else buffsByOwnerBuff.set(key, [interval]);
-    }
-  }
-  for (const owner of context.actors) for (const reference of owner.effects) {
-    if (!visit()) return result;
-    const definition = data.effects.get(definitionKey(reference))!;
-    if (!effectUnlocked(definition.activation, owner)) continue;
-    const buffRef = definition.buff ?? reference;
-    if (definition.trigger.kind === 'permanent' || definition.windowFact) {
-      result.push({ id: calculationEffectInstanceId(owner.id, buffRef, null), owner, definition, source: null, triggerKnown: true });
-    }
-    const primaryIntervals = buffsByOwnerBuff?.get(pairKey(owner.id, definitionKey(buffRef)));
-    const fallbackIntervals = definition.buff && definitionKey(reference) !== definitionKey(buffRef)
-      ? buffsByOwnerBuff?.get(pairKey(owner.id, definitionKey(reference)))
-      : undefined;
-    const buffIntervals = primaryIntervals && fallbackIntervals
-      ? [...primaryIntervals, ...fallbackIntervals]
-      : primaryIntervals ?? fallbackIntervals;
-    if (buffIntervals) {
-      for (const interval of buffIntervals) {
-        if (!visit()) return result;
-        const sourceEvent = interval.parentId ? eventsById?.get(interval.parentId) : undefined;
-        result.push({
-          id: calculationEffectInstanceId(owner.id, buffRef, interval.id),
-          owner,
-          definition,
-          source: null,
-          buffInterval: interval,
-          ...(sourceEvent && sourceEvent.timeMs === interval.startMs ? { afterSource: sourceEvent } : {}),
-          triggerKnown: true,
-        });
+      const buffIntervals = resolveBuffIntervals(buffsByOwnerBuff, owner.id, refKey, buffKey);
+      if (buffIntervals && !collectBuffIntervalInstances(result, owner, definition, buffRef, buffIntervals, eventsById, visit)) {
+        return result;
       }
-    }
-    if (definition.trigger.kind === 'event' && definition.trigger.duringTeamInterval) {
-      const key = definition.trigger.duringTeamInterval;
-      const windows = context.factIntervals.filter(row => row.subject.kind === 'team' && row.facts[key]?.value?.value === true);
-      if (!windows.length) continue;
-      for (const source of context.events) {
-        if (!visit()) return result;
-        const matches = sceneTriggerMatches(definition, source, owner.id, targetId);
-        if (matches !== true) continue;
-        const window = windows.find(w => w.startMs <= source.timeMs && source.timeMs < w.endMs);
-        if (!window) continue;
-        result.push({
-          id: calculationEffectInstanceId(owner.id, buffRef, source.id),
-          owner,
-          definition,
-          source,
-          triggerKnown: true,
-          until: window.endMs,
-        });
+      if (definition.trigger.kind === 'event' && definition.trigger.duringTeamInterval) {
+        if (!collectDuringTeamIntervalInstances(result, context, owner, definition, buffRef, definition.trigger.duringTeamInterval, targetId, visit)) {
+          return result;
+        }
       }
     }
   }

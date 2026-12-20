@@ -135,6 +135,8 @@ export function computeSelectionDragSpan(
   return { startMs: minStart, endMs: Math.max(minStart, maxEnd) };
 }
 
+const SELECTABLE_BOX_EDGE_TOLERANCE_PX = 4;
+
 export function collectSelectableBoxes(scroller: HTMLElement): SelectableItemBox[] {
   const items: SelectableItemBox[] = [];
   scroller.querySelectorAll<HTMLElement>('[data-record-id]').forEach(node => {
@@ -142,7 +144,13 @@ export function collectSelectableBoxes(scroller: HTMLElement): SelectableItemBox
     if (!id || id.startsWith('state:')) return;
     const rect = node.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return;
-    items.push({ id, left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom });
+    items.push({
+      id,
+      left: rect.left - SELECTABLE_BOX_EDGE_TOLERANCE_PX,
+      top: rect.top - SELECTABLE_BOX_EDGE_TOLERANCE_PX,
+      right: rect.right + SELECTABLE_BOX_EDGE_TOLERANCE_PX,
+      bottom: rect.bottom + SELECTABLE_BOX_EDGE_TOLERANCE_PX,
+    });
   });
   return items;
 }
@@ -283,13 +291,14 @@ export interface PlayheadScrubSessionOptions {
   immediate?: boolean;
   onSeek: (ms: number) => void;
   onEndWithoutDrag?: (ev: PointerEvent) => void;
+  onCleanup?: () => void;
 }
 
-export function runPlayheadScrubSession(options: PlayheadScrubSessionOptions): void {
+export function runPlayheadScrubSession(options: PlayheadScrubSessionOptions): () => void {
   const {
     event, container, captureTarget, orientation, scale, timeUnit, fps,
     targets, gridTicksMs, scrollEl, dragHudRef, snapGuidesRef, rulerGhostRef,
-    immediate = true, onSeek, onEndWithoutDrag,
+    immediate = true, onSeek, onEndWithoutDrag, onCleanup,
   } = options;
   event.preventDefault();
   clearNativeTextSelection();
@@ -361,6 +370,7 @@ export function runPlayheadScrubSession(options: PlayheadScrubSessionOptions): v
     dragHudRef.value = null;
     snapGuidesRef.value = [];
     if (rulerGhostRef) rulerGhostRef.value = null;
+    onCleanup?.();
   };
 
   const end = (ev: PointerEvent) => {
@@ -374,4 +384,5 @@ export function runPlayheadScrubSession(options: PlayheadScrubSessionOptions): v
   listenTarget.addEventListener('pointermove', move as EventListener);
   listenTarget.addEventListener('pointerup', end as EventListener, { once: true });
   listenTarget.addEventListener('pointercancel', cancel as EventListener, { once: true });
+  return cleanup;
 }

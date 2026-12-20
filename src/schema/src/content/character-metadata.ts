@@ -1,4 +1,4 @@
-import { commonCombatFacts, combatFactDeclaration } from '../calculation/buffs';
+import { commonCombatFacts, combatFactDeclaration } from '../calculation/combat-facts';
 import { z } from 'zod';
 import { finiteSchema, idSchema } from '../common/values';
 import { characterFieldsSchema } from './entity-fields';

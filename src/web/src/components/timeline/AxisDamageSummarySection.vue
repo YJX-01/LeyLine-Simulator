@@ -421,11 +421,11 @@ const formatNumber = (value: number | null | undefined) =>
             :class="diagnosis.criticalDamage != null ? 'damage-number-styled' : undefined"
             v-bind="diagnosis.criticalDamage != null ? damageVisualAttrs(damageVisual) : {}"
             :title="exactCriticalTitle"
-          >{{ formattedCriticalDamage }}</output>
+          ><strong>{{ formattedCriticalDamage }}</strong></output>
         </div>
         <div class="damage-total-cell expected-total" :class="{ 'inspector-damage': critMode !== 'critical' }">
           <span>期望伤害</span>
-          <output class="damage-expected-value" :title="exactExpectedTitle">{{ formattedExpectedDamage }}</output>
+          <output class="damage-expected-value" :title="exactExpectedTitle"><strong>{{ formattedExpectedDamage }}</strong></output>
         </div>
       </div>
       <div :id="`${idPrefix}-result-details`" v-show="resultExpanded" class="result-details">

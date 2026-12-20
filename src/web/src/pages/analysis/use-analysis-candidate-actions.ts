@@ -1,6 +1,6 @@
 import type { ComputedRef, Ref, ShallowRef } from 'vue';
 import { evaluateTimeline } from '@leyline/engine';
-import type { Build, DamageCalculatorDocument, EvaluationResult, Project, StatKey } from '@leyline/schema';
+import type { Build, DamageCalculatorDocument, Project, StatKey } from '@leyline/schema';
 import type { useCalculatorEvaluation } from '../../composables/use-calculator-evaluation';
 import type { AccountArtifact, AccountCharacter } from '../../domain/account/account';
 import type { OptimizationCandidateView } from '../../domain/analysis/types';
@@ -18,13 +18,15 @@ import {
   nextUniqueLoadoutName,
   resolveActiveAccountCharacter,
 } from './damage-analysis-helpers';
-import type { ActionFeedback, AnalysisViewMode, PreviewCandidateState } from './use-damage-analysis-page';
+import type {
+  ActionFeedback,
+  AnalysisViewMode,
+  LoadedSavedDamageState,
+  PreviewCandidateState,
+  PreviewTimelineProjectState,
+} from './damage-analysis-types';
 
-export interface PreviewTimelineProjectState {
-  candidate: OptimizationCandidateView;
-  project: Project;
-  evalResult: EvaluationResult;
-}
+export type { PreviewTimelineProjectState } from './damage-analysis-types';
 
 export interface UseAnalysisCandidateActionsDeps {
   account: ReturnType<typeof useAccountStore>;
@@ -36,7 +38,7 @@ export interface UseAnalysisCandidateActionsDeps {
   axisProject: ComputedRef<Project | undefined>;
   activeDocument: ComputedRef<DamageCalculatorDocument | undefined>;
   liveSnapshot: ComputedRef<CalculatorSessionSnapshot | undefined>;
-  loadedSaved: ShallowRef<{ id: string; document: DamageCalculatorDocument } | undefined>;
+  loadedSaved: ShallowRef<LoadedSavedDamageState | undefined>;
   baseActor: ComputedRef<{ id: string; build?: Build } | undefined>;
   activeAccountCharacter: ComputedRef<AccountCharacter | undefined>;
   activeRoleName: ComputedRef<string | undefined>;

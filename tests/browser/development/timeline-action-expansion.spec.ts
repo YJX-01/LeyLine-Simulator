@@ -72,7 +72,7 @@ test('Timeline one-shot action spawn, cleaned timing dialog, derived hit context
   await dmgDots.first().click();
   await expect(inspector.locator('.inspector-damage strong')).not.toHaveText('待确认');
   const timeInput = inspector.getByLabel('命中时刻（毫秒）', { exact: true });
-  await expect(timeInput).toHaveValue('280');
+  await expect(timeInput).toHaveValue('467');
   await timeInput.fill('360');
   await timeInput.press('Tab');
   await expect(timeInput).toHaveValue('360');
@@ -101,7 +101,7 @@ test('Timeline one-shot action spawn, cleaned timing dialog, derived hit context
   await timingDialog.getByRole('button', { name: '保存到当前轴', exact: true }).click();
   await expect(timingDialog).toHaveCount(0);
 
-  // 4. Sequentially insert 2nd Kaeya E -> lands at 460 + 800 = 1260ms and one-shot spawns 2nd damage dot
+  // 4. Sequentially insert 2nd Kaeya E -> lands at 883 + 800 = 1683ms and one-shot spawns 2nd damage dot
   await editor.getByRole('button', { name: /战技\s*E/ }).click();
   await expect(editor.locator('.desk-record.clip-action')).toHaveCount(2);
   await expect(dmgDots).toHaveCount(2);
@@ -112,7 +112,7 @@ test('Timeline one-shot action spawn, cleaned timing dialog, derived hit context
       .filter((r: { kind: string }) => r.kind === 'action')
       .map((r: { id: string; timeMs: number }) => ({ id: r.id, timeMs: r.timeMs }));
   });
-  expect(kaeyaActions.map((a: { timeMs: number }) => a.timeMs)).toEqual([0, 1260]);
+  expect(kaeyaActions.map((a: { timeMs: number }) => a.timeMs)).toEqual([0, 1683]);
 
   // 5. Right-click 2nd derived damage dot -> 「定位父动作」 selects 2nd Kaeya E and syncs playhead
   await dmgDots.nth(1).click({ button: 'right' });
@@ -132,7 +132,7 @@ test('Timeline one-shot action spawn, cleaned timing dialog, derived hit context
       cursorMs: useAxisEditorStore().cursorMs,
     };
   });
-  expect(located).toEqual({ selectedId: kaeyaActions[1].id, cursorMs: 1260 });
+  expect(located).toEqual({ selectedId: kaeyaActions[1].id, cursorMs: 1683 });
 
   // 6. Edit 2nd derived hit crit -> delete single derived hit -> stays deleted (no resurrection) -> undo restores it
   await dmgDots.nth(1).click();
@@ -194,10 +194,10 @@ test('Timeline one-shot action spawn, cleaned timing dialog, derived hit context
   await expect(editor.locator('.desk-record.clip-action')).toHaveCount(0);
   await expect(dmgDots).toHaveCount(1);
 
-  // 10. Switch to Bennett and insert Hold Skill (长E via 战技 popover) -> spawns variant-safe hold hits (not tap) and stays schema-valid
+  // 10. Switch to Bennett and insert Hold Skill (E2 via 战技 popover) -> spawns variant-safe hold hits (not tap) and stays schema-valid
   await editor.getByRole('button', { name: '2 班尼特', exact: true }).click();
   await editor.getByRole('button', { name: /战技\s*E/ }).click();
-  await editor.getByRole('menuitem', { name: /长E/ }).click();
+  await editor.getByRole('menuitem', { name: /^E2\b/ }).click();
   const bennettCheck = await page.evaluate(async () => {
     // @ts-expect-error Vite browser source URL.
     const { useAxisWorkspaceStore } = await import('/src/stores/axis-workspace.ts');

@@ -32,7 +32,10 @@ test('timeline saves a pending hit and evaluates its selected character damage',
   await page.getByLabel('导入轴项目文件').setInputFiles({ name: 'showcase-calculation.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(material.document)) });
   const editor = page.getByRole('region', { name: '剪辑式时间轴编辑' });
   const inspector = page.getByRole('complementary', { name: '所选记录详情' });
-  await editor.getByLabel('当前快捷输入模式', { exact: true }).selectOption('damage');
+  await editor.getByRole('button', { name: '当前快捷输入模式', exact: true }).click();
+  const modeMenu = editor.getByRole('group', { name: '快捷输入模式选项', exact: true });
+  await modeMenu.locator('.mode-option-btn[data-mode-id="damage"]').click();
+  await expect(modeMenu).toBeHidden();
   await editor.getByRole('button', { name: '更多伤害', exact: true }).click();
   const picker = page.getByRole('dialog', { name: '选择伤害', exact: true });
   await picker.getByRole('button', { name: '下落攻击', exact: true }).click();
@@ -282,7 +285,10 @@ test('recorded Xingqiu format project keeps actions and individually selected hi
   await page.locator('.skill-palette').getByRole('button').filter({ hasText: /^战技/ }).click();
   await expect(page.locator('.desk-record')).toHaveCount(1);
   await expect(page.locator('.desk-record.damage')).toHaveCount(0);
-  await page.getByLabel('当前快捷输入模式', { exact: true }).selectOption('damage');
+  await page.getByRole('button', { name: '当前快捷输入模式', exact: true }).click();
+  const modeMenu = page.getByRole('group', { name: '快捷输入模式选项', exact: true });
+  await modeMenu.locator('.mode-option-btn[data-mode-id="damage"]').click();
+  await expect(modeMenu).toBeHidden();
   await page.getByRole('button', { name: '时间刻度与帧率设置', exact: true }).click();
   await page.getByRole('button', { name: '毫秒', exact: true }).click();
   await page.getByRole('button', { name: '时间刻度与帧率设置', exact: true }).click();

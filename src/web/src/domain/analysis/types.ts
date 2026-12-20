@@ -33,19 +33,11 @@ import type {
   ProjectionTaskPayload,
   ProjectionTaskResult,
 } from '../projection/types';
+import type { AnalysisSourceKind, VisualizationTargetInput } from './target-types';
 import type { CalculatorBuff, CalculatorHitChoice, CardTone } from '../calculator/worker';
 import type { SingleContributorReaction } from '../workbench/real-project';
 
-export type AnalysisSourceKind = 'calculator' | 'timeline';
-
-/** Unified target for damage visualization analysis (static calculator is the 1-hit special case). */
-export interface VisualizationTargetInput {
-  source: AnalysisSourceKind;
-  project: Project;
-  recordIds: readonly string[];
-  baseline?: Project;
-  actorId?: string;
-}
+export type { AnalysisSourceKind, VisualizationTargetInput };
 
 /** Per-actor substat marginal result measured against the entire target damage set. */
 export interface ActorMarginalBreakdown {

@@ -798,7 +798,7 @@ button.ui-action.key-cap.has-combo-badge[data-size='md'] {
   border-radius: 3px;
   background: color-mix(in srgb, var(--element-hydro-primary) 22%, var(--surface-raised));
   color: var(--element-hydro-deep);
-  font-size: 10px;
+  font-size: var(--font-timeline-compact);
   font-weight: 700;
   line-height: 13px;
   text-align: center;
@@ -812,7 +812,7 @@ button.ui-action.key-cap.has-combo-badge[data-size='md'] {
 }
 
 .slot-caret {
-  font-size: 10px;
+  font-size: var(--font-timeline-compact);
   line-height: 1;
   opacity: 0.75;
   margin-inline-start: -1px;

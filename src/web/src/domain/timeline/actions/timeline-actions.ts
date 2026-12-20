@@ -13,24 +13,13 @@ import {
 } from '@leyline/schema';
 import { addFieldChange, addSkillAction } from '../../workbench/real-project';
 import { nextRecordId } from '../../workbench/workbench-project';
-import { countNormalComboSteps, formatActionDefinitionBadge, type CharacterActionDef } from './action-palette';
+import type { CharacterActionDef, QuickActionKind } from './timeline-action-types';
+import { countNormalComboSteps, formatActionDefinitionBadge } from './action-palette-helpers';
 import { clampTimeMs } from './timeline-scale';
 
 export const DEFAULT_SWAP_INTERVAL_MS = 200;
 
-export type QuickActionKind =
-  | 'entry'
-  | 'normal'
-  | 'charged'
-  | 'plunge'
-  | 'skill'
-  | 'skill-hold'
-  | 'special-skill'
-  | 'burst'
-  | 'special-burst'
-  | 'dash'
-  | 'jump'
-  | 'switch';
+export type { QuickActionKind } from './timeline-action-types';
 
 export interface ActionTimingEstimate {
   kind: ActionKind;
@@ -403,98 +392,125 @@ function findPrecedingActionAtCursor(
   return undefined;
 }
 
-export function addQuickAction(project: Project, params: AddQuickActionParams): QuickActionResult {
-  const actor = project.candidate.actors.find(entry => entry.id === params.actorId);
-  if (!actor) throw new Error('请先准备队伍并选择队员。');
-  const safeTime = clampTimeMs(params.timeMs);
-  const effectiveTiming: ProjectTimingSettings = params.timing ?? project.timing ?? {
+type TimelineActor = Project['candidate']['actors'][number];
+type TimelineActionState = NonNullable<Project['actionStates']>[number];
+type PrecedingActionMatch = { prev: Project['timeline'][number]; prevKind: ActionKind; cancelReadyMs: number };
+
+const ON_FIELD_QUICK_KINDS = new Set<QuickActionKind>([
+  'entry',
+  'normal',
+  'charged',
+  'plunge',
+  'skill',
+  'skill-hold',
+  'special-skill',
+  'burst',
+  'special-burst',
+  'dash',
+  'jump',
+]);
+
+const DEFAULT_VARIANT_BY_QUICK_KIND: Partial<Record<QuickActionKind, string>> = {
+  charged: 'charged',
+  plunge: 'plunge',
+  skill: 'tap',
+  'skill-hold': 'hold',
+  'special-skill': 'special-skill',
+  burst: 'burst',
+  'special-burst': 'special-burst',
+  entry: 'entry',
+};
+
+function resolveEffectiveTiming(project: Project, override?: ProjectTimingSettings): ProjectTimingSettings {
+  return override ?? project.timing ?? {
     ...DEFAULT_PROJECT_TIMING,
     delaysMs: { ...DEFAULT_PROJECT_TIMING.delaysMs },
   };
-  const projectSwapDelay = effectiveTiming.mode === 'optimal'
-    ? 0
-    : effectiveTiming.delaysMs.swap;
-  const swapInterval = Math.max(0, Math.round(params.swapIntervalMs ?? projectSwapDelay));
+}
 
-  const incomingKind = quickActionToActionKind(params.kind);
-  const needsOnField = ['entry', 'normal', 'charged', 'plunge', 'skill', 'skill-hold', 'special-skill', 'burst', 'special-burst', 'dash', 'jump'].includes(params.kind);
-  const autoSwap = params.smartSwitch !== false;
-  const currentOnField = autoSwap && needsOnField ? inferOnFieldActorAt(project, safeTime) : undefined;
-  const willSmartSwitch = Boolean(autoSwap && needsOnField && currentOnField && currentOnField !== actor.id);
+function insertFieldSwitchRecord(project: Project, actorId: string, switchTimeMs: number): string {
+  const switchId = addFieldChange(project, actorId, switchTimeMs, { mode: { crit: null, reaction: null } });
+  const switchRec = project.timeline.find(entry => entry.id === switchId)!;
+  switchRec.actionKind = 'swap';
+  return switchId;
+}
 
-  const preceding = params.explicitAnchor
-    ? undefined
-    : findPrecedingActionAtCursor(project, safeTime, willSmartSwitch ? 'swap' : incomingKind, effectiveTiming);
-
-  if (params.kind === 'switch') {
-    const switchTimeMs = preceding ? preceding.cancelReadyMs : safeTime;
-    const switchId = addFieldChange(project, actor.id, switchTimeMs, { mode: { crit: null, reaction: null } });
-    const switchRec = project.timeline.find(entry => entry.id === switchId)!;
-    switchRec.actionKind = 'swap';
+function resolveSmartSwitchTiming(
+  safeTime: number,
+  swapInterval: number,
+  preceding: PrecedingActionMatch | undefined,
+  explicitAnchor: boolean | undefined,
+): { switchTimeMs: number; actionTimeMs: number } {
+  if (explicitAnchor && swapInterval > 0 && safeTime >= swapInterval) {
     return {
-      recordId: switchId,
-      switchRecordId: switchId,
-      nextCursorMs: clampTimeMs(switchTimeMs + swapInterval),
-      nextComboStep: 1,
-      label: '切换上场',
+      switchTimeMs: clampTimeMs(safeTime - swapInterval),
+      actionTimeMs: safeTime,
     };
   }
+  const switchTimeMs = preceding ? preceding.cancelReadyMs : safeTime;
+  return {
+    switchTimeMs,
+    actionTimeMs: clampTimeMs(switchTimeMs + swapInterval),
+  };
+}
 
-  let switchRecordId: string | undefined;
-  let actionTimeMs = safeTime;
+function resolveNextCursorMs(
+  project: Project,
+  recordId: string,
+  created: Project['timeline'][number],
+  actionTimeMs: number,
+  effectiveTiming: ProjectTimingSettings,
+): number {
+  const queried = querySchedulerCancelReadyMs(project, recordId, effectiveTiming);
+  if (queried) return queried.cancelReadyMs;
+  const fallbackTiming = estimateActionTiming(project, created);
+  return clampTimeMs(actionTimeMs + fallbackTiming.windupMs);
+}
 
-  if (willSmartSwitch) {
-    let switchTimeMs: number;
-    if (params.explicitAnchor && swapInterval > 0 && safeTime >= swapInterval) {
-      switchTimeMs = clampTimeMs(safeTime - swapInterval);
-      actionTimeMs = safeTime;
-    } else {
-      switchTimeMs = preceding ? preceding.cancelReadyMs : safeTime;
-      actionTimeMs = clampTimeMs(switchTimeMs + swapInterval);
-    }
-    switchRecordId = addFieldChange(project, actor.id, switchTimeMs, { mode: { crit: null, reaction: null } });
-    const switchRec = project.timeline.find(entry => entry.id === switchRecordId)!;
-    switchRec.actionKind = 'swap';
-  } else if (preceding) {
-    const transitionDelayMs = computeTransitionDelayMs({
-      timing: effectiveTiming,
-      prevActorId: preceding.prev.actor,
-      prevKind: preceding.prevKind,
-      nextActorId: actor.id,
-      nextKind: incomingKind,
-    });
-    actionTimeMs = clampTimeMs(preceding.cancelReadyMs + transitionDelayMs);
+function createUtilityQuickAction(
+  project: Project,
+  actor: TimelineActor,
+  kind: 'dash' | 'jump',
+  actionTimeMs: number,
+  actionState: TimelineActionState | undefined,
+  params: AddQuickActionParams,
+  effectiveTiming: ProjectTimingSettings,
+  switchRecordId: string | undefined,
+): QuickActionResult {
+  const recordId = addUtilityAction(project, actor.id, kind, actionTimeMs);
+  const created = project.timeline.find(item => item.id === recordId)!;
+  created.actionKind = kind;
+  const utilityResolution = resolveCharacterActionDef(actionState?.actions.actions, {
+    actionId: params.actionId,
+    kind,
+    variant: params.actionVariant ?? kind,
+    ascension: actor.build?.ascension,
+    constellation: actor.build?.constellation,
+  });
+  if (utilityResolution.action) {
+    created.actionId = utilityResolution.action.id;
+    if (utilityResolution.action.skillId) created.skillId = utilityResolution.action.skillId;
+    created.actionVariant = utilityResolution.variantKey ?? utilityResolution.action.variant ?? kind;
   }
+  return {
+    recordId,
+    switchRecordId,
+    nextCursorMs: resolveNextCursorMs(project, recordId, created, actionTimeMs, effectiveTiming),
+    nextComboStep: 1,
+    label: kind === 'dash' ? '闪避' : '跳跃',
+  };
+}
 
-  const actionState = project.actionStates?.find(state => state.actorId === actor.id);
-
-  if (params.kind === 'dash' || params.kind === 'jump') {
-    const recordId = addUtilityAction(project, actor.id, params.kind, actionTimeMs);
-    const created = project.timeline.find(item => item.id === recordId)!;
-    created.actionKind = params.kind;
-    const utilityResolution = resolveCharacterActionDef(actionState?.actions.actions, {
-      actionId: params.actionId,
-      kind: params.kind,
-      variant: params.actionVariant ?? params.kind,
-      ascension: actor.build?.ascension,
-      constellation: actor.build?.constellation,
-    });
-    if (utilityResolution.action) {
-      created.actionId = utilityResolution.action.id;
-      if (utilityResolution.action.skillId) created.skillId = utilityResolution.action.skillId;
-      created.actionVariant = utilityResolution.variantKey ?? utilityResolution.action.variant ?? params.kind;
-    }
-    const queried = querySchedulerCancelReadyMs(project, recordId, effectiveTiming);
-    const fallbackTiming = estimateActionTiming(project, created);
-    return {
-      recordId,
-      switchRecordId,
-      nextCursorMs: queried ? queried.cancelReadyMs : clampTimeMs(actionTimeMs + fallbackTiming.windupMs),
-      nextComboStep: 1,
-      label: params.kind === 'dash' ? '闪避' : '跳跃',
-    };
-  }
-
+function resolveTalentAndVariant(
+  actor: TimelineActor,
+  actionState: TimelineActionState | undefined,
+  params: AddQuickActionParams,
+): {
+  explicitDef: CharacterActionDef | undefined;
+  talent: NonNullable<TimelineActor['build']>['character']['talents'][number];
+  requestedVariant: string | undefined;
+  nextComboStep: number;
+} {
   const explicitDef = params.actionId
     ? actionState?.actions.actions.find(entry => entry.id === params.actionId)
     : undefined;
@@ -512,34 +528,34 @@ export function addQuickAction(project: Project, params: AddQuickActionParams): 
     throw new Error('当前队员缺少对应技能定义，请先补全角色资料。');
   }
 
-  const recordId = addSkillAction(project, actor.id, talent.id, actionTimeMs);
-  const created = project.timeline.find(item => item.id === recordId)!;
-  created.actionKind = explicitDef?.kind ?? incomingKind;
-
   const maxSteps = Math.max(1, params.normalMaxSteps ?? countNormalComboSteps(actor));
   let nextComboStep = 1;
-  let notice: string | undefined;
   let requestedVariant: string | undefined = params.actionVariant;
-
   if (params.kind === 'normal') {
     const step = Math.max(1, Math.min(maxSteps, Math.round(params.comboStep) || 1));
     requestedVariant ??= `a${step}`;
     nextComboStep = step >= maxSteps ? 1 : step + 1;
   } else if (!requestedVariant) {
-    if (params.kind === 'charged') requestedVariant = 'charged';
-    else if (params.kind === 'plunge') requestedVariant = 'plunge';
-    else if (params.kind === 'skill') requestedVariant = 'tap';
-    else if (params.kind === 'skill-hold') requestedVariant = 'hold';
-    else if (params.kind === 'special-skill') requestedVariant = 'special-skill';
-    else if (params.kind === 'burst') requestedVariant = 'burst';
-    else if (params.kind === 'special-burst') requestedVariant = 'special-burst';
-    else if (params.kind === 'entry') requestedVariant = 'entry';
+    requestedVariant = DEFAULT_VARIANT_BY_QUICK_KIND[params.kind];
   }
+  return { explicitDef, talent, requestedVariant, nextComboStep };
+}
 
+function applySkillActionResolution(
+  created: Project['timeline'][number],
+  actor: TimelineActor,
+  actionState: TimelineActionState | undefined,
+  talentId: string,
+  actionId: string | undefined,
+  resolvedKind: ActionKind,
+  requestedVariant: string | undefined,
+  holdDurationMs: number | undefined,
+): string | undefined {
+  let notice: string | undefined;
   const actionResolution = resolveCharacterActionDef(actionState?.actions.actions, {
-    actionId: params.actionId,
-    skillId: talent.id,
-    kind: explicitDef?.kind ?? incomingKind,
+    actionId,
+    skillId: talentId,
+    kind: resolvedKind,
     variant: requestedVariant,
     ascension: actor.build?.ascension,
     constellation: actor.build?.constellation,
@@ -556,16 +572,85 @@ export function addQuickAction(project: Project, params: AddQuickActionParams): 
       notice = actionResolution.gapReason;
     }
   }
-  if (params.holdDurationMs !== undefined) {
-    created.holdDurationMs = clampTimeMs(params.holdDurationMs);
+  if (holdDurationMs !== undefined) {
+    created.holdDurationMs = clampTimeMs(holdDurationMs);
+  }
+  return notice;
+}
+
+export function addQuickAction(project: Project, params: AddQuickActionParams): QuickActionResult {
+  const actor = project.candidate.actors.find(entry => entry.id === params.actorId);
+  if (!actor) throw new Error('请先准备队伍并选择队员。');
+  const safeTime = clampTimeMs(params.timeMs);
+  const effectiveTiming = resolveEffectiveTiming(project, params.timing);
+  const projectSwapDelay = effectiveTiming.mode === 'optimal' ? 0 : effectiveTiming.delaysMs.swap;
+  const swapInterval = Math.max(0, Math.round(params.swapIntervalMs ?? projectSwapDelay));
+
+  const incomingKind = quickActionToActionKind(params.kind);
+  const needsOnField = ON_FIELD_QUICK_KINDS.has(params.kind);
+  const autoSwap = params.smartSwitch !== false;
+  const currentOnField = autoSwap && needsOnField ? inferOnFieldActorAt(project, safeTime) : undefined;
+  const willSmartSwitch = Boolean(autoSwap && needsOnField && currentOnField && currentOnField !== actor.id);
+
+  const preceding = params.explicitAnchor
+    ? undefined
+    : findPrecedingActionAtCursor(project, safeTime, willSmartSwitch ? 'swap' : incomingKind, effectiveTiming);
+
+  if (params.kind === 'switch') {
+    const switchTimeMs = preceding ? preceding.cancelReadyMs : safeTime;
+    const switchId = insertFieldSwitchRecord(project, actor.id, switchTimeMs);
+    return {
+      recordId: switchId,
+      switchRecordId: switchId,
+      nextCursorMs: clampTimeMs(switchTimeMs + swapInterval),
+      nextComboStep: 1,
+      label: '切换上场',
+    };
   }
 
-  const queried = querySchedulerCancelReadyMs(project, recordId, effectiveTiming);
-  const timing = estimateActionTiming(project, created);
+  let switchRecordId: string | undefined;
+  let actionTimeMs = safeTime;
+  if (willSmartSwitch) {
+    const swapTiming = resolveSmartSwitchTiming(safeTime, swapInterval, preceding, params.explicitAnchor);
+    actionTimeMs = swapTiming.actionTimeMs;
+    switchRecordId = insertFieldSwitchRecord(project, actor.id, swapTiming.switchTimeMs);
+  } else if (preceding) {
+    const transitionDelayMs = computeTransitionDelayMs({
+      timing: effectiveTiming,
+      prevActorId: preceding.prev.actor,
+      prevKind: preceding.prevKind,
+      nextActorId: actor.id,
+      nextKind: incomingKind,
+    });
+    actionTimeMs = clampTimeMs(preceding.cancelReadyMs + transitionDelayMs);
+  }
+
+  const actionState = project.actionStates?.find(state => state.actorId === actor.id);
+  if (params.kind === 'dash' || params.kind === 'jump') {
+    return createUtilityQuickAction(project, actor, params.kind, actionTimeMs, actionState, params, effectiveTiming, switchRecordId);
+  }
+
+  const { explicitDef, talent, requestedVariant, nextComboStep } = resolveTalentAndVariant(actor, actionState, params);
+  const recordId = addSkillAction(project, actor.id, talent.id, actionTimeMs);
+  const created = project.timeline.find(item => item.id === recordId)!;
+  const resolvedKind = explicitDef?.kind ?? incomingKind;
+  created.actionKind = resolvedKind;
+
+  const notice = applySkillActionResolution(
+    created,
+    actor,
+    actionState,
+    talent.id,
+    params.actionId,
+    resolvedKind,
+    requestedVariant,
+    params.holdDurationMs,
+  );
+
   return {
     recordId,
     switchRecordId,
-    nextCursorMs: queried ? queried.cancelReadyMs : clampTimeMs(actionTimeMs + timing.windupMs),
+    nextCursorMs: resolveNextCursorMs(project, recordId, created, actionTimeMs, effectiveTiming),
     nextComboStep,
     label: talent.name,
     notice,

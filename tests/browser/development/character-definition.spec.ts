@@ -94,7 +94,10 @@ test('recorded Xingqiu candidate retains custom metadata through cultivation edi
 
   // Record a hit for the UI round-trip via calculator-aligned Damage Picker.
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await timeline.getByLabel('当前快捷输入模式', { exact: true }).selectOption('damage');
+  await timeline.getByRole('button', { name: '当前快捷输入模式', exact: true }).click();
+  const modeMenu = timeline.getByRole('group', { name: '快捷输入模式选项', exact: true });
+  await modeMenu.locator('.mode-option-btn[data-mode-id="damage"]').click();
+  await expect(modeMenu).toBeHidden();
   await timeline.getByRole('button', { name: '更多伤害', exact: true }).click();
   const damagePicker = page.getByRole('dialog', { name: '选择伤害', exact: true });
   await damagePicker.getByRole('button', { name: '元素战技', exact: true }).click();

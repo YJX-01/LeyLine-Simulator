@@ -1,6 +1,19 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
+import { spawnActionChildren } from '@leyline/engine';
 import type { Build, Project } from '@leyline/schema';
 import { catalogSnapshotFields } from '../../helpers/catalog-snapshot-fields';
+
+async function selectInputMode(
+  editor: Locator,
+  modeId: 'action' | 'damage' | 'buffs' | 'energy' | 'monster' | 'state',
+) {
+  const trigger = editor.getByRole('button', { name: '当前快捷输入模式', exact: true });
+  await trigger.click();
+  const menu = editor.getByRole('group', { name: '快捷输入模式选项', exact: true });
+  await menu.locator(`.mode-option-btn[data-mode-id="${modeId}"]`).click();
+  await expect(menu).toBeHidden();
+  await expect(trigger).toHaveAttribute('data-value', modeId);
+}
 
 test('P1 NLE multi-track timeline supports keyboard flow, vertical parity, layer lock, clone, drawer, and narrow viewport', async ({ page }) => {
   test.setTimeout(90000);
@@ -663,25 +676,27 @@ test('P3-B3 F3 team/target buff projection, conditional buff picker, and inspect
   };
 
   await page.goto('/');
-  const { doc, kaeyaHitId } = await page.evaluate(async ({ bennettBuild, kaeyaBuild, kazuhaBuild }) => {
+  const { project, qId, kaeyaHitId } = await page.evaluate(async ({ bennettBuild, kaeyaBuild, kazuhaBuild }) => {
     // @ts-expect-error Vite browser source URL.
     const { createEmptyProject } = await import('/src/domain/workbench/workbench-project.ts');
     // @ts-expect-error Vite browser source URL.
     const { newAxisTiming } = await import('/src/domain/timeline/index.ts');
     // @ts-expect-error Vite browser source URL.
     const { addActorFromBuild, addSkillAction, addSkillHit } = await import('/src/domain/workbench/real-project.ts');
-    const { spawnActionChildren } = await import('@leyline/engine');
-    // @ts-expect-error Vite browser source URL.
-    const { packDocument } = await import('/src/domain/shared/content-document.ts');
     const project: Project = createEmptyProject(undefined, newAxisTiming());
     const bennettId = addActorFromBuild(project, bennettBuild, '班尼特');
     const kaeyaId = addActorFromBuild(project, kaeyaBuild, '凯亚');
     addActorFromBuild(project, kazuhaBuild, '万叶');
     const qId = addSkillAction(project, bennettId, 'bennett.burst', 0);
-    spawnActionChildren(project, [qId], { timing: project.timing, spawnBuffs: true });
     const kaeyaHitId = addSkillHit(project, kaeyaId, 'kaeya.skill', 0, 1500);
-    return { doc: packDocument('axis', project), kaeyaHitId };
+    return { project, qId, kaeyaHitId };
   }, { bennettBuild, kaeyaBuild, kazuhaBuild });
+  spawnActionChildren(project, [qId], { timing: project.timing, spawnBuffs: true });
+  const doc = await page.evaluate(async (p: Project) => {
+    // @ts-expect-error Vite browser source URL.
+    const { packDocument } = await import('/src/domain/shared/content-document.ts');
+    return packDocument('axis', p);
+  }, project);
 
   await page.getByTestId('workspace-nav-timeline').click();
   await page.getByLabel('导入轴项目文件', { exact: true }).setInputFiles({
@@ -856,7 +871,7 @@ test('P3-B3 F3 team/target buff projection, conditional buff picker, and inspect
   await expect(editor.getByRole('button', { name: '锁定增益层', exact: true }).first()).toBeVisible();
 
   // Open unified Damage Picker -> verify secondary filter dialog (筛选伤害) works with actor/type/origin/element filters
-  await editor.getByLabel('当前快捷输入模式', { exact: true }).selectOption('damage');
+  await selectInputMode(editor, 'damage');
   await editor.getByRole('button', { name: '更多伤害', exact: true }).click();
   const damageDialog = page.getByRole('dialog', { name: '选择伤害', exact: true });
   await expect(damageDialog).toBeVisible();
@@ -871,7 +886,7 @@ test('P3-B3 F3 team/target buff projection, conditional buff picker, and inspect
   await expect(damageDialog).toHaveCount(0);
 
   // Open unified Buff Picker -> filter by 已生效 and 常驻条件 via secondary filter dialog (筛选增益)
-  await editor.getByLabel('当前快捷输入模式', { exact: true }).selectOption('buffs');
+  await selectInputMode(editor, 'buffs');
   await editor.getByRole('button', { name: '更多增益', exact: true }).click();
   const buffDialog = page.getByRole('dialog', { name: '选择增益', exact: true });
   await expect(buffDialog).toBeVisible();
@@ -1003,11 +1018,13 @@ test('P3-B3 F3 team/target buff projection, conditional buff picker, and inspect
 
   // Regression: after selecting a Buff bar, switching to action mode and keyboard-entering an action ('e')
   // MUST immediately clear Buff selection and switch Inspector to the newly created action!
-  await editor.getByLabel('当前快捷输入模式', { exact: true }).selectOption('action');
+  await selectInputMode(editor, 'action');
   await teamBars.first().click();
   await expect(inspector).toContainText('增益信息');
   const actionCountBeforeKey = await editor.locator('.desk-record.clip-action').count();
   await editor.locator('.canvas-scroll').focus();
+  // Bennett has multi-variant E (E1/E2/E3): first 'e' opens variant popover, second 'e' commits E1.
+  await page.keyboard.press('e');
   await page.keyboard.press('e');
   await expect(editor.locator('.desk-record.clip-action')).toHaveCount(actionCountBeforeKey + 1);
   await expect(inspector).not.toContainText('增益信息');
@@ -1356,10 +1373,9 @@ test('Timeline shortcuts resist page scroll, sticky button focus, and repeated a
   await page.keyboard.press('Space');
   await expect(playBtn).toHaveAttribute('aria-pressed', 'false');
 
-  // Changing input mode <select> releases focus so Space still starts playback instead of reopening the dropdown.
-  const modeSelect = editor.getByLabel('当前快捷输入模式', { exact: true });
-  await modeSelect.selectOption('damage');
-  expect((await readState()).activeTag).not.toBe('SELECT');
+  // Changing input mode via custom dropdown releases focus so Space still starts playback instead of reopening the menu.
+  await selectInputMode(editor, 'damage');
+  expect((await readState()).activeTag).not.toBe('BUTTON');
   await page.keyboard.press('Space');
   await expect(playBtn).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Space');
