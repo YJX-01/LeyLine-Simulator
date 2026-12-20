@@ -172,6 +172,54 @@ html { scrollbar-gutter:stable; }
 
 .workspace-design button.ui-action[data-size=md][data-width=short] { min-width:var(--control-width-short); font-size:var(--font-control); font-weight:700; }
 
+/* Shared analysis panel headers keep the analysis family aligned across pages. */
+.workspace-design .analysis-panel-head {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px 12px;
+  min-width:0;
+}
+.workspace-design .analysis-panel-head h2 { margin:0; font-size:var(--font-control); font-weight:700; }
+.workspace-design .head-title-group {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+}
+.workspace-design .head-controls {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+  max-width:100%;
+}
+
+.workspace-design :is(.projection-panel, .generator-panel, .reroll-panel) .panel-head {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px 12px;
+  min-width:0;
+}
+.workspace-design :is(.projection-panel, .generator-panel, .reroll-panel) .panel-title-group {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px 10px;
+  min-width:0;
+}
+.workspace-design :is(.projection-panel, .generator-panel, .reroll-panel) .panel-title-group h2 {
+  margin:0;
+  color:var(--ink);
+  font-size:var(--font-control);
+  font-weight:700;
+}
+
 .workspace-design .workspace-body > .panel.library-page { margin:0 var(--library-page-margin); padding:var(--library-page-padding); min-width:0; }
 .workspace-design .library-page { container:library-page-layout / inline-size; }
 .workspace-design .library-page:has(.library-empty:not(dialog *)) :is(.character-library-list,.character-configuration-list,.artifact-browser):not(dialog *) .library-toolbar:not(dialog *) { min-height:40px; align-content:start; }

@@ -1,26 +1,11 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import LibraryNavIcon from '../library/LibraryNavIcon.vue';
-
-export type WorkspacePage =
-  | 'characters'
-  | 'artifacts'
-  | 'loadouts'
-  | 'combinations'
-  | 'team'
-  | 'timeline'
-  | 'calculator'
-  | 'analysis'
-  | 'optimizer'
-  | 'projection'
-  | 'reverse'
-  | 'account'
-  | 'settings';
+import { workspaceNavigationGroups, workspacePageTitles, type WorkspacePage } from '../../pages/workspace/workspace-pages';
 
 defineProps<{
   page: WorkspacePage;
   navPage: WorkspacePage;
-  titles: Record<WorkspacePage, string>;
   collapsed: boolean;
   narrow: boolean;
   mobileOpen: boolean;
@@ -34,31 +19,7 @@ const emit = defineEmits<{
 
 const sidebar = ref<HTMLElement>();
 
-const groups: { title: string; domain: string; items: { id: WorkspacePage; icon: string }[] }[] = [
-  {
-    title: '库',
-    domain: 'account',
-    items: [
-      { id: 'characters', icon: 'person' },
-      { id: 'loadouts', icon: 'equipment' },
-      { id: 'artifacts', icon: 'diamond' },
-      { id: 'combinations', icon: 'pieces' },
-      { id: 'team', icon: 'team' },
-    ],
-  },
-  {
-    title: '项目',
-    domain: 'project',
-    items: [
-      { id: 'timeline', icon: 'timeline' },
-      { id: 'calculator', icon: 'calculator' },
-      { id: 'analysis', icon: 'chart' },
-      { id: 'optimizer', icon: 'optimizer' },
-      { id: 'projection', icon: 'projection' },
-      { id: 'reverse', icon: 'reverse' },
-    ],
-  },
-];
+const groups = workspaceNavigationGroups;
 
 const icons: Record<string, string> = {
   calculator: 'M5 3h14v18H5Z M8 6h8v4H8Z M8 13h2 M14 13h2 M8 17h2 M14 17h2',
@@ -109,14 +70,14 @@ defineExpose({ focusFirstNav });
           :key="item.id"
           :class="{ active: navPage === item.id }"
           :aria-current="navPage === item.id ? 'page' : undefined"
-          :aria-label="`导航 ${titles[item.id]}`"
+          :aria-label="`导航 ${workspacePageTitles[item.id]}`"
           :data-testid="`workspace-nav-${item.id}`"
-          :title="titles[item.id]"
+          :title="workspacePageTitles[item.id]"
           @click="emit('navigate', item.id)"
         >
           <LibraryNavIcon v-if="group.domain === 'account'" :kind="item.icon" />
           <svg v-else viewBox="0 0 24 24" aria-hidden="true"><path :d="icons[item.icon]" /></svg>
-          <span class="nav-label">{{ titles[item.id] }}</span>
+          <span class="nav-label">{{ workspacePageTitles[item.id] }}</span>
         </button>
       </div>
     </div>
@@ -124,9 +85,9 @@ defineExpose({ focusFirstNav });
       <button
         class="sidebar-control"
         :class="{ active: page === 'account' }"
-        aria-label="导航 账号"
+        :aria-label="`导航 ${workspacePageTitles.account}`"
         data-testid="workspace-nav-account"
-        title="账号"
+        :title="workspacePageTitles.account"
         :aria-current="page === 'account' ? 'page' : undefined"
         @click="emit('navigate', 'account')"
       >
@@ -136,8 +97,9 @@ defineExpose({ focusFirstNav });
       <button
         class="sidebar-control"
         :class="{ active: page === 'settings' }"
-        aria-label="导航 设置"
-        title="设置"
+        :aria-label="`导航 ${workspacePageTitles.settings}`"
+        data-testid="workspace-nav-settings"
+        :title="workspacePageTitles.settings"
         :aria-current="page === 'settings' ? 'page' : undefined"
         @click="emit('navigate', 'settings')"
       >
@@ -158,97 +120,3 @@ defineExpose({ focusFirstNav });
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 7 12l8 7Z" /></svg>
   </button>
 </template>
-
-<style scoped>
-.workspace-design *,
-.workspace-design *::before,
-.workspace-design *::after {
-  box-sizing: border-box;
-}
-
-.design-sidebar {
-  display: flex;
-  flex-direction: column;
-  position: fixed;
-  width: 218px;
-  height: 100vh;
-  inset: 0 auto 0 0;
-  padding: 25px 15px 16px;
-  background: var(--neutral-canvas);
-  border-right: 1px solid var(--neutral-line);
-  z-index: 20;
-}
-
-.nav-groups {
-  flex: 1;
-  overflow-y: auto;
-}
-
-.nav-group {
-  margin-bottom: 24px;
-}
-
-.nav-group > p {
-  color: var(--element-cryo-deep);
-  padding: 0 14px;
-  font-size: var(--font-body);
-  margin: 0 0 9px;
-}
-
-.nav-group > button {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--neutral-muted);
-  padding: 11px 14px;
-  margin: 3px 0;
-  font-size: var(--font-body);
-  text-align: left;
-}
-
-.nav-group svg {
-  width: 17px;
-  height: 17px;
-  flex-shrink: 0;
-}
-
-.nav-group > button.active {
-  background: var(--neutral-line);
-  color: var(--element-anemo-deep);
-  border-color: var(--neutral-line);
-  font-weight: 600;
-}
-
-.drawer-shade {
-  display: none;
-}
-
-@media (max-width: 700px) {
-  .design-sidebar {
-    transform: translateX(-100%);
-    width: 218px;
-    padding-inline: 15px;
-    transition: transform .18s;
-  }
-
-  .mobile-open .design-sidebar {
-    transform: translateX(0);
-  }
-
-  .mobile-open .drawer-shade {
-    display: block;
-    position: fixed;
-    inset: 0;
-    background: color-mix(in srgb, var(--neutral-ink) 27.06%, transparent);
-    z-index: 19;
-    border: 0;
-    border-radius: 0;
-  }
-}
-</style>
-<style scoped src="../../styles/workspace-fantasy.css"></style>
-<style scoped src="../../styles/sidebar.css"></style>
-<style scoped src="../../styles/workspace-layout.css"></style>

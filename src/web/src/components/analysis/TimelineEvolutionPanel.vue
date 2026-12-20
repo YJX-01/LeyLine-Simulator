@@ -110,35 +110,7 @@ const chartOption = computed(() => {
   min-width: 0;
 }
 
-.analysis-panel-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 12px;
-  min-width: 0;
-}
 
-.head-title-group {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
 
-.analysis-panel-head h2 {
-  margin: 0;
-  font-size: var(--font-control);
-  font-weight: 700;
-}
 
-.head-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  max-width: 100%;
-}
 </style>

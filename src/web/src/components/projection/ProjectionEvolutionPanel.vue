@@ -435,7 +435,7 @@ function readInputValue(event: Event): string {
 <template>
   <section class="library-section projection-panel" aria-label="成长推演">
     <header class="panel-head">
-      <div class="head-title-group">
+      <div class="panel-title-group">
         <h2>{{ isTeamMode ? '全队成长推演' : '成长推演' }}</h2>
         <span
           v-if="baseDamage !== null"

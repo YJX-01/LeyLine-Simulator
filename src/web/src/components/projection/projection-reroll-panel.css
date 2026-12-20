@@ -1,7 +1,4 @@
 .reroll-panel { display: grid; gap: 14px; min-width: 0; }
-.panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 12px; min-width: 0; }
-.panel-title-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
-.panel-title-group h2 { margin: 0; font-size: var(--font-control); font-weight: 700; }
 .baseline-badge,
 .meta-pill {
   display: inline-flex; align-items: center; min-height: var(--control-height-sm); padding: 0 8px;

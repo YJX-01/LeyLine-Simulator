@@ -2,7 +2,8 @@
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, watch, type Component } from 'vue';
 import { getActivePinia } from 'pinia';
 import WorkbenchDialog from '../components/ui/WorkbenchDialog.vue';
-import WorkspaceSidebar, { type WorkspacePage } from '../components/ui/WorkspaceSidebar.vue';
+import WorkspaceSidebar from '../components/ui/WorkspaceSidebar.vue';
+import { workspacePageDefinition, workspacePageTitles, type WorkspacePage } from './workspace/workspace-pages';
 import { artifactReferenceNavigation, useArtifactReferenceNavigation } from '../composables/use-artifact-reference-navigation';
 import { useErrorToast } from '../composables/use-error-toast';
 import { useCalculatorSessionStore, type TimelineAnalysisScope } from '../stores/calculator-session';
@@ -11,6 +12,8 @@ import type { ArtifactReferenceTarget } from '../domain/account/artifact-referen
 import type { useAxisEditorStore } from '../stores/axis-editor';
 import type { useAxisWorkspaceStore } from '../stores/axis-workspace';
 import type { WorkspaceAxisHelpers } from './timeline/TimelineAxisWorkspace.vue';
+
+type LeaveGuard = { requestLeave: (action: () => void) => void };
 
 const AxisAutosaveSettings = defineAsyncComponent(() => import('../components/timeline/AxisAutosaveSettings.vue'));
 const TimelineShortcutSettings = defineAsyncComponent(() => import('../components/timeline/TimelineShortcutSettings.vue'));
@@ -118,14 +121,15 @@ function toggleNavigation() {
   if (mobileOpen.value) nextTick(() => sidebarRef.value?.focusFirstNav());
 }
 
-const isAxisPage = computed(() => page.value === 'timeline');
-const needsAxis = computed(() => isAxisPage.value);
+const currentPageDefinition = computed(() => workspacePageDefinition(page.value));
+const visiblePageDefinition = computed(() => workspacePageDefinition(visiblePage.value));
+const needsAxis = computed(() => currentPageDefinition.value.requiresAxis);
 useErrorToast(() => (needsAxis.value && !axisStore.value ? axisLoadError.value : ''), {
   onDismiss: () => { axisLoadError.value = ''; },
 });
 
 watch(page, current => {
-  if (needsAxis.value || current === 'calculator' || current === 'analysis' || current === 'optimizer' || current === 'projection' || current === 'reverse') window.scrollTo(0, 0);
+  if (workspacePageDefinition(current).scrollToTop) window.scrollTo(0, 0);
 }, { flush: 'post' });
 
 let axisLoadPromise: Promise<void> | undefined;
@@ -167,27 +171,7 @@ watch(page, async () => {
   await ensureAxisLoaded();
 }, { immediate: true });
 
-const activeDomain = computed(() =>
-  ['timeline', 'calculator', 'analysis', 'optimizer', 'projection', 'reverse'].includes(visiblePage.value)
-    ? 'project'
-    : visiblePage.value === 'settings' ? 'settings' : 'account',
-);
-
-const titles: Record<WorkspacePage, string> = {
-  characters: '角色',
-  loadouts: '角色配置',
-  artifacts: '圣遗物',
-  combinations: '圣遗物组合',
-  team: '队伍',
-  timeline: '时间轴',
-  calculator: '伤害计算',
-  analysis: '伤害分析',
-  optimizer: '圣遗物优化',
-  projection: '圣遗物推演',
-  reverse: '伤害反推',
-  account: '账号',
-  settings: '设置',
-};
+const activeDomain = computed(() => visiblePageDefinition.value.domain);
 
 async function openReference(target: ArtifactReferenceTarget, keepPage = false) {
   const source = Array.from(document.querySelectorAll<HTMLDialogElement>('dialog[open]')).at(-1);
@@ -222,12 +206,15 @@ function navigate(target: WorkspacePage, after?: () => void) {
     if (after) void nextTick(after);
   };
   if (axisHost.value?.requestLeave(apply)) return;
-  if (configurationEditor.value && target !== page.value) configurationEditor.value.requestLeave(apply);
-  else if (accountLibrary.value && target !== page.value) accountLibrary.value.requestLeave(apply);
-  else if (accountConfigurations.value) accountConfigurations.value.requestLeave(apply);
-  else if (teamWorkspace.value && target !== page.value) teamWorkspace.value.requestLeave(apply);
-  else if (calculator.value && target !== page.value) calculator.value.requestLeave(apply);
-  else apply();
+  const guards: Array<LeaveGuard | undefined> = target === page.value
+    ? [accountConfigurations.value]
+    : [configurationEditor.value, accountLibrary.value, accountConfigurations.value, teamWorkspace.value, calculator.value];
+  const guard = guards.find((entry): entry is LeaveGuard => Boolean(entry));
+  if (guard) {
+    guard.requestLeave(apply);
+    return;
+  }
+  apply();
 }
 
 function editAccountConfiguration(characterId: string, presetId: string) {
@@ -260,7 +247,7 @@ function openTimelineAnalysis(
 function focusClickedControl(event: MouseEvent) {
   const button = (event.target as Element).closest<HTMLButtonElement>('button');
   if (!button) return;
-  if (isAxisPage.value && !button.closest('dialog, [role="menu"]')) return;
+  if (needsAxis.value && !button.closest('dialog, [role="menu"]')) return;
   button.focus({ preventScroll: true });
 }
 </script>
@@ -272,7 +259,6 @@ function focusClickedControl(event: MouseEvent) {
       ref="sidebarRef"
       :page="page"
       :nav-page="navPage"
-      :titles="titles"
       :collapsed="collapsed"
       :narrow="narrow"
       :mobile-open="mobileOpen"
@@ -281,12 +267,12 @@ function focusClickedControl(event: MouseEvent) {
       @close-navigation="closeNavigation"
     />
 
-    <div id="workspace-main" class="workspace-body" role="main" tabindex="-1" :aria-label="titles[visiblePage]" :inert="narrow && mobileOpen">
+    <div id="workspace-main" class="workspace-body" role="main" tabindex="-1" :aria-label="workspacePageTitles[visiblePage]" :inert="narrow && mobileOpen">
       <header v-if="narrow" class="design-topbar">
         <button ref="menuButton" class="mobile-menu" aria-label="打开功能导航" :aria-expanded="mobileOpen" aria-controls="workspace-navigation" @click="toggleNavigation">☰</button>
-        <span class="mobile-page-label">{{ titles[visiblePage] }}</span>
+        <span class="mobile-page-label">{{ workspacePageTitles[visiblePage] }}</span>
       </header>
-      <h1 class="page-accessible-title">{{ titles[visiblePage] }}</h1>
+      <h1 class="page-accessible-title">{{ workspacePageTitles[visiblePage] }}</h1>
 
       <KeepAlive :max="8">
         <DamageCalculator
@@ -330,18 +316,18 @@ function focusClickedControl(event: MouseEvent) {
           @open-in-calculator="openReverseInCalculator"
         />
       </KeepAlive>
-      <template v-if="page !== 'calculator' && page !== 'analysis' && page !== 'optimizer' && page !== 'projection' && page !== 'reverse' && (axisStore || !needsAxis)">
+      <template v-if="!currentPageDefinition.keepAlive && (axisStore || !needsAxis)">
         <TeamLibrary v-if="page === 'team'" ref="teamWorkspace" @inspect="inspectTeamConfiguration" />
 
         <TimelineAxisWorkspace
-          v-else-if="axisStore && axisEditorStore && axisHelpers && isAxisPage"
+          v-else-if="axisStore && axisEditorStore && axisHelpers && needsAxis"
           :key="`${page}:${activeAccountId}`"
           ref="axisHost"
           :axis-store="axisStore"
           :axis-editor-store="axisEditorStore"
           :axis-helpers="axisHelpers"
           :narrow="narrow"
-          :title="titles[page]"
+          :title="workspacePageTitles[page]"
           @navigate-team="navigate('team')"
           @navigate-settings="openShortcutSettings"
           @open-analysis="openTimelineAnalysis"
@@ -403,164 +389,3 @@ function focusClickedControl(event: MouseEvent) {
     </div>
   </div>
 </template>
-
-<style scoped>
-.workspace-design {
-  display: grid;
-  grid-template-columns: 218px minmax(0, 1fr);
-  min-height: 100vh;
-  color: var(--ink);
-  font-family: var(--font-ui);
-  background: var(--surface);
-  font-size: var(--font-body);
-}
-
-.workspace-design *,
-.workspace-design *::before,
-.workspace-design *::after {
-  box-sizing: border-box;
-}
-
-.workspace-body {
-  grid-column: 2;
-  min-width: 0;
-}
-
-.design-topbar {
-  padding: 0 30px;
-  height: 65px;
-  border-bottom: 1px solid var(--line);
-  background: var(--neutral-surface);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-}
-
-.section-eyebrow {
-  font-size: var(--font-body);
-  color: var(--neutral-muted);
-  letter-spacing: 1.5px;
-  font-weight: 600;
-}
-
-.timeline-view-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.timeline-view-bar :deep(.choice-group) {
-  width: min(100%, 240px);
-}
-
-.workspace-design .settings-page {
-  margin: 0 30px;
-}
-
-.candidate-form {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
-}
-
-.candidate-form label {
-  font-size: var(--font-body);
-  color: var(--element-dendro-deep);
-}
-
-.candidate-form input,
-.candidate-form select {
-  font-size: var(--font-body);
-  padding: 11px 12px;
-  background: var(--neutral-surface);
-}
-
-.settings-page > h2 {
-  font-size: 21px;
-  margin: 18px 0;
-}
-
-.settings-page > p {
-  font-size: var(--font-body);
-  color: var(--element-cryo-deep);
-  line-height: 2;
-  max-width: 650px;
-}
-
-.settings-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 25px;
-  margin: 30px 0;
-}
-
-.settings-grid > div {
-  background: var(--neutral-canvas);
-  border: 1px solid var(--element-dendro-light);
-  padding: 20px;
-  border-radius: 7px;
-}
-
-.settings-grid h3 {
-  margin-bottom: 13px;
-  color: var(--element-dendro-deep);
-}
-
-.settings-grid p {
-  font-size: var(--font-body);
-  color: var(--element-cryo-deep);
-  line-height: 2;
-}
-
-.mobile-menu {
-  display: none;
-}
-
-@media (max-width: 700px) {
-  .workspace-design,
-  .workspace-design.compact {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .workspace-body {
-    grid-column: 1;
-  }
-
-  .workspace-design .mobile-menu {
-    display: block;
-    border: 0;
-    background: transparent;
-    padding: 5px 4px 5px 0;
-    font-size: 17px;
-    color: var(--neutral-muted);
-  }
-
-  .design-topbar {
-    height: 59px;
-    padding-inline: 16px;
-    gap: 5px;
-  }
-
-  .workspace-design .settings-page {
-    margin-inline: 15px;
-  }
-
-  .workspace-design .panel {
-    padding: 18px;
-  }
-
-  .candidate-form {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .settings-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-</style>
-<style scoped src="../styles/workspace-fantasy.css"></style>
-<style scoped src="../styles/sidebar.css"></style>
-<style scoped src="../styles/workspace-layout.css"></style>
