@@ -4,7 +4,7 @@ import {hasRecordedReference,readRecordedReference} from '../../../helpers/recor
 import {createAccount,parseAccount,equipArtifact} from '../../../../src/web/src/domain/account/account';
 import {previewEnkaImport,confirmEnkaImport} from '../../../../src/web/src/domain/imports/enka-import';
 import {artifactReferences,copyArtifact,removeInventoryArtifact} from '../../../../src/web/src/domain/account/artifact-references';
-import {useArtifactFavoritesStore} from '../../../../src/web/src/stores/artifact-favorites';
+import {useArtifactCombinationsStore} from '../../../../src/web/src/stores/artifact-combinations';
 const path='.references/enka/official-example.json';
 describe.skipIf(!hasRecordedReference(path))('recorded item metadata and reference operations',()=>{
   it('keeps actual numeric content and original identity while a deliberate copy receives a new identity',async()=>{
@@ -16,6 +16,6 @@ describe.skipIf(!hasRecordedReference(path))('recorded item metadata and referen
   });
   it('isolates three-level favorites by account and rolls back a failed deletion commit',async()=>{
     const memory=new Map<string,string>();vi.stubGlobal('localStorage',{getItem:(key:string)=>memory.get(key) ?? null,setItem:(key:string,value:string)=>memory.set(key,value)});
-    try{setActivePinia(createPinia());const store=useArtifactFavoritesStore(),account=createAccount(),preview=await previewEnkaImport(JSON.parse(readRecordedReference(path)),'618285856',account);confirmEnkaImport(account,preview,preview.rows.map(row=>row.character.id),true);const item=account.artifacts[0];for(const level of [1,2,3]){store.set(account.id,item.id,level);expect(store.level(account.id,item.id)).toBe(level);}expect(store.level('unrelated-account-format-boundary',item.id)).toBe(0);expect(()=>store.set(account.id,item.id,4)).toThrow('收藏等级无效');const before=memory.get('leyline-artifact-favorites-0.6.0');expect(()=>store.remove(account.id,item.id,()=>{throw new Error('write failed');})).toThrow('write failed');expect(store.level(account.id,item.id)).toBe(3);expect(memory.get('leyline-artifact-favorites-0.6.0')).toBe(before);setActivePinia(createPinia());expect(useArtifactFavoritesStore().level(account.id,item.id)).toBe(3);}finally{vi.unstubAllGlobals();}
+    try{setActivePinia(createPinia());const store=useArtifactCombinationsStore(),account=createAccount(),preview=await previewEnkaImport(JSON.parse(readRecordedReference(path)),'618285856',account);confirmEnkaImport(account,preview,preview.rows.map(row=>row.character.id),true);const item=account.artifacts[0];for(const level of [1,2,3]){store.setArtifactFavorite(account.id,item.id,level);expect(store.artifactFavoriteLevel(account.id,item.id)).toBe(level);}expect(store.artifactFavoriteLevel('unrelated-account-format-boundary',item.id)).toBe(0);expect(()=>store.setArtifactFavorite(account.id,item.id,4)).toThrow('收藏等级无效');const before=memory.get('leyline-artifact-favorites-0.6.0');expect(()=>store.removeArtifactFavorite(account.id,item.id,()=>{throw new Error('write failed');})).toThrow('write failed');expect(store.artifactFavoriteLevel(account.id,item.id)).toBe(3);expect(memory.get('leyline-artifact-favorites-0.6.0')).toBe(before);setActivePinia(createPinia());expect(useArtifactCombinationsStore().artifactFavoriteLevel(account.id,item.id)).toBe(3);}finally{vi.unstubAllGlobals();}
   });
 });

@@ -8,10 +8,20 @@ import { combinationSignature, normalizeEffectiveStats, type ArtifactCombination
 import { effectiveStatOptions } from '../domain/account/character-loadout-name';
 import { removeInvalidStorageKey } from '../platform/local-cache-cleanup';
 const key=storageKeyFor('artifact-combinations');
+const artifactFavoritesKey=storageKeyFor('artifact-favorites');
 export const useArtifactCombinationsStore=defineStore('artifact-combinations',()=>{
   const combinations=ref<ArtifactCombination[]>([]),error=ref('');
+  const artifactFavorites=ref<Record<string,number>>({});
   let stored:string|null=null;
   let mirrorSynchronized=true;
+  try {
+    const rawText=typeof localStorage==='undefined'?null:localStorage.getItem(artifactFavoritesKey);
+    if(rawText!==null){
+      const raw=JSON.parse(rawText);
+      if(!raw || typeof raw!=='object' || Array.isArray(raw))removeInvalidStorageKey(artifactFavoritesKey);
+      else for(const [id,value] of Object.entries(raw))if(Number.isInteger(value) && Number(value)>=1 && Number(value)<=3)artifactFavorites.value[id]=Number(value);
+    }
+  } catch { removeInvalidStorageKey(artifactFavoritesKey); }
   try {
     stored=typeof localStorage==='undefined'?null:localStorage.getItem(key);
     const raw=JSON.parse(stored ?? '[]');
@@ -84,6 +94,30 @@ export const useArtifactCombinationsStore=defineStore('artifact-combinations',()
     if(!combinations.value.some(item=>item.id===id && item.accountId===accountId))throw new Error('组合已不存在，请重新打开。');
     persist(combinations.value.map(item=>item.id===id && item.accountId===accountId?{...item,favorite:value}:item));
   }
+  function artifactFavoriteLevel(accountId:string,itemId:string){return artifactFavorites.value[`${accountId}/${itemId}`] ?? 0;}
+  function setArtifactFavorite(accountId:string,itemId:string,value:number){
+    if(!Number.isInteger(value) || value<0 || value>3)throw new Error('收藏等级无效。');
+    const next={...artifactFavorites.value},id=`${accountId}/${itemId}`;
+    if(value)next[id]=value;else delete next[id];
+    if(typeof localStorage!=='undefined')localStorage.setItem(artifactFavoritesKey,JSON.stringify(next));
+    artifactFavorites.value=next;
+  }
+  function removeArtifactFavorite(accountId:string,itemId:string,commit:()=>void){
+    const before=artifactFavorites.value;
+    setArtifactFavorite(accountId,itemId,0);
+    try{commit();}catch(cause){
+      if(typeof localStorage!=='undefined')localStorage.setItem(artifactFavoritesKey,JSON.stringify(before));
+      artifactFavorites.value=before;
+      throw cause;
+    }
+  }
+  function loadArtifactFavoritesSnapshot(next:Record<string,number>){
+    artifactFavorites.value=next;
+    if(typeof localStorage!=='undefined'){
+      try{localStorage.setItem(artifactFavoritesKey,JSON.stringify(next));}
+      catch{try{localStorage.removeItem(artifactFavoritesKey);}catch{/* ignore */}}
+    }
+  }
   function replaceAll(next:ArtifactCombination[],commit:()=>void){const before=combinations.value;persist(next);try{commit();}catch(cause){persist(before);throw cause;}}
-  return {combinations,error,save,remove,replaceAll,setFavorite,loadSnapshot};
+  return {combinations,error,artifactFavorites,save,remove,replaceAll,setFavorite,loadSnapshot,artifactFavoriteLevel,setArtifactFavorite,removeArtifactFavorite,loadArtifactFavoritesSnapshot};
 });

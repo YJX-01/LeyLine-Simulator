@@ -7,7 +7,7 @@ import {
   purgeStaleLocalStorage,
 } from '../../../../src/web/src/platform/local-cache-cleanup';
 import { useAccountStore } from '../../../../src/web/src/stores/account';
-import { useArtifactFavoritesStore } from '../../../../src/web/src/stores/artifact-favorites';
+import { useArtifactCombinationsStore } from '../../../../src/web/src/stores/artifact-combinations';
 import { useAxisEditorStore } from '../../../../src/web/src/stores/axis-editor';
 import { useCharacterLoadoutsStore } from '../../../../src/web/src/stores/character-loadouts';
 import { useLibraryPreferencesStore } from '../../../../src/web/src/stores/library-preferences';
@@ -125,7 +125,7 @@ describe('local cache version & corruption cleanup', () => {
     const accountStore = useAccountStore();
     const loadoutsStore = useCharacterLoadoutsStore();
     const teamsStore = useSavedTeamsStore();
-    const favoritesStore = useArtifactFavoritesStore();
+    const combinationsStore = useArtifactCombinationsStore();
     const editorStore = useAxisEditorStore();
     const preferencesStore = useLibraryPreferencesStore();
 
@@ -135,7 +135,7 @@ describe('local cache version & corruption cleanup', () => {
     expect(loadoutsStore.loadouts).toEqual([]);
     expect(teamsStore.error).toBe('');
     expect(teamsStore.teams).toEqual([]);
-    expect(favoritesStore.levels).toEqual({});
+    expect(combinationsStore.artifactFavorites).toEqual({});
     expect(editorStore.orientation).toBe('horizontal');
     expect(preferencesStore.rows.characters).toBe(5);
 

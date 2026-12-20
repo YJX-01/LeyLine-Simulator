@@ -22,6 +22,7 @@ import { useErrorToast } from '../../composables/use-error-toast';
 import { getDesktopBridge } from '../../platform/desktop';
 import { useAccountStore } from '../../stores/account';
 import { useAccountVaultStore } from '../../stores/account-vault';
+import { useLibraryPreferencesStore } from '../../stores/library-preferences';
 
 type LibraryTarget = 'characters' | 'loadouts' | 'artifacts' | 'combinations' | 'team';
 
@@ -31,6 +32,7 @@ const MonaImport = defineAsyncComponent(() => import('../imports/MonaImport.vue'
 const emit = defineEmits<{ navigate: [page: LibraryTarget] }>();
 const accountStore = useAccountStore();
 const vault = useAccountVaultStore();
+const libraryPreferences = useLibraryPreferencesStore();
 
 onMounted(() => {
   void vault.hydrate();
@@ -79,25 +81,7 @@ const allTotals = computed(() => vault.profiles.reduce((totals, entry) => {
 const deleteTarget = computed(() => vault.profiles.find(entry => entry.meta.id === deleteTargetId.value));
 
 function resetBrowserSelections() {
-  accountStore.selectedCharacterId = '';
-  accountStore.characterQuery = '';
-  accountStore.characterElement = [];
-  accountStore.characterWeapon = [];
-  accountStore.characterRarity = [];
-  accountStore.characterFavoriteFilter = [];
-  accountStore.characterSort = 'release';
-  accountStore.characterSortDirection = 'desc';
-  accountStore.inventoryQuery = '';
-  accountStore.inventorySlot = [];
-  accountStore.inventoryStat = [];
-  accountStore.inventoryOwner = [];
-  accountStore.inventoryFavoriteFilter = [];
-  accountStore.inventoryPage = 1;
-  accountStore.inventorySet = [];
-  accountStore.inventorySubstat = [];
-  accountStore.inventoryLevel = [];
-  accountStore.inventorySort = 'release';
-  accountStore.inventorySortDirection = 'desc';
+  libraryPreferences.resetFiltersForAccount(accountStore.account.id);
 }
 
 function setActionError(cause: unknown, fallback: string) {

@@ -32,8 +32,7 @@ import ConfirmationDialog from '../../components/ui/ConfirmationDialog.vue';
 import FavoriteMark from '../../components/library/FavoriteMark.vue';
 import { useLibraryScroll } from '../../composables/use-library-scroll';
 import { useGridPageSize } from '../../composables/use-grid-page-size';
-import { useLibraryPreferencesStore } from '../../stores/library-preferences';
-import { useLibraryViewStore } from '../../stores/library-view';
+import { bindLibraryFilter, useLibraryPreferencesStore } from '../../stores/library-preferences';
 import { characterListGroup } from '../../domain/shared/elemental-forms';
 import { teamArtifactEntries, teamMemberName, type TeamMember } from '../../domain/account/team-members';
 import { releaseMetadata, compareReleaseNewest } from '../../domain/shared/catalog-release';
@@ -48,17 +47,16 @@ const store = useAccountStore();
 useLibraryScroll(()=>props.page,!props.pick);
 const { account, error, notice } = storeToRefs(store);
 useErrorToast(error, { key: 'account-store-error', format: localDataErrorLabel });
-const context = storeToRefs(store);
-const characterId = context.selectedCharacterId;
-const query = props.pick ? ref('') : context.characterQuery;
-const elementFilter = props.pick ? ref<string[]>([]) : context.characterElement;
-const weaponFilter = props.pick ? ref<string[]>([]) : context.characterWeapon;
-const rarityFilter = props.pick ? ref<string[]>([]) : context.characterRarity;
-const sort = props.pick ? ref('release') : context.characterSort;
-const sortDirection = props.pick ? ref<'asc'|'desc'>('desc') : context.characterSortDirection;
 const preferences = useLibraryPreferencesStore();
-const views = useLibraryViewStore();
-const characterView = computed(() => views.forAccount(account.value.id));
+const filterView = computed(() => preferences.forAccount(account.value.id));
+const characterId = bindLibraryFilter(filterView, 'selectedCharacterId', Boolean(props.pick), '');
+const query = bindLibraryFilter(filterView, 'characterQuery', Boolean(props.pick), '');
+const elementFilter = bindLibraryFilter(filterView, 'characterElement', Boolean(props.pick), []);
+const weaponFilter = bindLibraryFilter(filterView, 'characterWeapon', Boolean(props.pick), []);
+const rarityFilter = bindLibraryFilter(filterView, 'characterRarity', Boolean(props.pick), []);
+const sort = bindLibraryFilter(filterView, 'characterSort', Boolean(props.pick), 'release');
+const sortDirection = bindLibraryFilter(filterView, 'characterSortDirection', Boolean(props.pick), 'desc');
+const characterView = computed(() => preferences.forAccount(account.value.id));
 const pickerCharacterOffset = ref(0);
 const characterOffset = computed({
   get: () => props.pick ? pickerCharacterOffset.value : characterView.value.characterOffset,
@@ -93,8 +91,7 @@ function deleteCharacter(){
   }catch(cause){error.value=cause instanceof Error?cause.message:'角色未删除。';deleteCharacterId.value='';}
 }
 const inventoryBrowser=ref<InstanceType<typeof ArtifactBrowser>>();
-const favoriteFilter=props.pick?ref<string[]>([]):context.characterFavoriteFilter;
-watch(()=>account.value.id,()=>{favoriteFilter.value=[];});
+const favoriteFilter = bindLibraryFilter(filterView, 'characterFavoriteFilter', Boolean(props.pick), []);
 
 const detail = shallowRef<{ id: string; presetId: string }>();
 const editor = ref<InstanceType<typeof CharacterDetailDialog>>();

@@ -26,7 +26,6 @@ import {
 import { loadSavedDamage } from '../../platform/saved-damage';
 import { useAccountStore } from '../../stores/account';
 import { useArtifactCombinationsStore } from '../../stores/artifact-combinations';
-import { useArtifactFavoritesStore } from '../../stores/artifact-favorites';
 import type { TimelineTimeRange, useAxisEditorStore } from '../../stores/axis-editor';
 import type { useAxisWorkspaceStore } from '../../stores/axis-workspace';
 import { useCalculatorSessionStore, type TimelineAnalysisScope } from '../../stores/calculator-session';
@@ -73,7 +72,6 @@ export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDam
   const account = useAccountStore();
   const ownerAccountId = scopedAccountId || account.account.id;
   const artifactCombinations = useArtifactCombinationsStore();
-  const artifactFavorites = useArtifactFavoritesStore();
   const calculatorSession = useCalculatorSessionStore();
   const characterLoadouts = useCharacterLoadoutsStore();
 
@@ -774,7 +772,7 @@ export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDam
     const map: Record<string, number> = {};
     const accountId = account.account.id;
     for (const item of account.account.artifacts) {
-      const level = artifactFavorites.level(accountId, item.id);
+      const level = artifactCombinations.artifactFavoriteLevel(accountId, item.id);
       if (level > 0) map[item.id] = level;
     }
     return map;

@@ -1,10 +1,10 @@
 import { nextTick, onBeforeUnmount, onMounted, watch } from 'vue';
 import { useAccountStore } from '../stores/account';
-import { useLibraryViewStore } from '../stores/library-view';
+import { useLibraryPreferencesStore } from '../stores/library-preferences';
 
 export function useLibraryScroll(key:()=>string, enabled=true) {
   if(!enabled)return;
-  const account=useAccountStore(),views=useLibraryViewStore();
+  const account=useAccountStore(),views=useLibraryPreferencesStore();
   let frame=0;
   const positions=()=>views.forAccount(account.account.id).scroll;
   async function restore() {

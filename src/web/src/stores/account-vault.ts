@@ -25,7 +25,6 @@ import {
 import { deleteSavedDamageByAccount } from '../platform/saved-damage';
 import { useAccountStore } from './account';
 import { useArtifactCombinationsStore } from './artifact-combinations';
-import { useArtifactFavoritesStore } from './artifact-favorites';
 import { useCalculatorSessionStore } from './calculator-session';
 import { useCharacterLoadoutsStore } from './character-loadouts';
 import { useSavedTeamsStore } from './saved-teams';
@@ -42,7 +41,6 @@ export const useAccountVaultStore = defineStore('account-vault', () => {
   const accountStore = useAccountStore();
   const loadoutsStore = useCharacterLoadoutsStore();
   const combinationsStore = useArtifactCombinationsStore();
-  const favoritesStore = useArtifactFavoritesStore();
   const calculatorSessionStore = useCalculatorSessionStore();
   const savedTeamsStore = useSavedTeamsStore();
 
@@ -85,7 +83,7 @@ export const useAccountVaultStore = defineStore('account-vault', () => {
       combinations: toRaw(combinationsStore.combinations).map(item => toRaw(item)),
       teams: savedTeamsStore.teamsForAccount(account.id).map(team => toRaw(team)),
       characterFavorites: toRaw(loadoutsStore.favorites),
-      artifactFavorites: toRaw(favoritesStore.levels),
+      artifactFavorites: toRaw(combinationsStore.artifactFavorites),
       effectiveStats: toRaw(loadoutsStore.effective),
     };
   }
@@ -108,7 +106,7 @@ export const useAccountVaultStore = defineStore('account-vault', () => {
         effective: record.extras.effectiveStats,
       });
       combinationsStore.loadSnapshot(record.extras.combinations);
-      favoritesStore.loadSnapshot(record.extras.artifactFavorites);
+      combinationsStore.loadArtifactFavoritesSnapshot(record.extras.artifactFavorites);
       savedTeamsStore.loadSnapshot(record.extras.teams.map(team => ({ ...team, accountId: record.account.id })));
       return mirror;
     } finally {
@@ -283,7 +281,7 @@ export const useAccountVaultStore = defineStore('account-vault', () => {
     [
       () => accountStore.revision, () => loadoutsStore.loadouts, () => loadoutsStore.favorites,
       () => loadoutsStore.effective, () => combinationsStore.combinations,
-      () => favoritesStore.levels, () => savedTeamsStore.teams,
+      () => combinationsStore.artifactFavorites, () => savedTeamsStore.teams,
     ],
     () => scheduleSync(),
     { flush: 'sync' },

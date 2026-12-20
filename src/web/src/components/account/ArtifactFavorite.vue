@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { useArtifactFavoritesStore } from '../../stores/artifact-favorites';
+import { useArtifactCombinationsStore } from '../../stores/artifact-combinations';
 import { useToastStore } from '../../stores/toast';
 import FavoriteControl from '../library/FavoriteControl.vue';
 
 const props = defineProps<{ accountId: string; itemId: string }>();
-const store = useArtifactFavoritesStore();
+const store = useArtifactCombinationsStore();
 const toast = useToastStore();
-const level = computed(() => store.level(props.accountId, props.itemId));
+const level = computed(() => store.artifactFavoriteLevel(props.accountId, props.itemId));
 function change(value: number) {
-  try { store.set(props.accountId, props.itemId, value); }
+  try { store.setArtifactFavorite(props.accountId, props.itemId, value); }
   catch { toast.show('收藏未保存，请检查本地存储。'); }
 }
 </script>

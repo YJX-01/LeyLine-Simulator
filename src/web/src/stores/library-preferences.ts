@@ -17,8 +17,58 @@ import {
 } from '../domain/timeline/actions/timeline-shortcuts';
 import { projectTimingSchema, type ProjectTimingSettings } from '@leyline/schema';
 import { defineStore } from 'pinia';
-import { ref, watch } from 'vue';
+import { computed, reactive, ref, watch, type Ref } from 'vue';
 import { removeInvalidStorageKey } from '../platform/local-cache-cleanup';
+
+export const configurationSortDefaults = { key: 'rolls', direction: 'desc' } as const;
+export const teamSortDefaults = { key: 'saved', direction: 'asc' } as const;
+
+export interface LibraryFilterAccountState {
+  selectedCharacterId: string;
+  characterQuery: string;
+  characterElement: string[];
+  characterWeapon: string[];
+  characterRarity: string[];
+  characterFavoriteFilter: string[];
+  characterSort: string;
+  characterSortDirection: 'asc' | 'desc';
+  inventoryQuery: string;
+  inventorySlot: string[];
+  inventoryStat: string[];
+  inventoryOwner: string[];
+  inventoryFavoriteFilter: string[];
+  inventoryPage: number;
+  inventoryPageSize: number;
+  inventorySet: string[];
+  inventorySubstat: string[];
+  inventorySubMatch: string;
+  inventoryLevel: string[];
+  inventorySort: string;
+  inventorySortDirection: 'asc' | 'desc';
+}
+
+export interface LibraryViewAccountState extends LibraryFilterAccountState {
+  characterId: string;
+  characterOffset: number;
+  query: string;
+  combinationOffset: number;
+  configurationQuery: string;
+  configurationOffset: number;
+  configurationFilter: string;
+  configurationSort: string;
+  configurationDirection: 'asc' | 'desc';
+  configurationDensity: 'relaxed' | 'compact';
+  configurationFavorites: string[];
+  teamQuery: string;
+  teamOffset: number;
+  teamMember: string;
+  teamFavorites: string[];
+  teamSort: string;
+  teamDirection: 'asc' | 'desc';
+  expandedConfigurations: string[];
+  expandedCombinations: string[];
+  scroll: Record<string, number>;
+}
 
 const libraryPageRowDefaults = {
   characters: 5,
@@ -29,6 +79,20 @@ const libraryPageRowDefaults = {
   combinations: 5,
   teams: 5,
 } as const;
+
+type InventoryDensity = 'relaxed' | 'compact';
+const inventoryDensityKey = storageKeyFor('inventory-density');
+
+function readInventoryDensity(): InventoryDensity {
+  try {
+    const saved = typeof localStorage === 'undefined' ? null : localStorage.getItem(inventoryDensityKey);
+    if (saved === 'relaxed') return 'relaxed';
+    if (saved !== null && saved !== 'compact') removeInvalidStorageKey(inventoryDensityKey);
+  } catch {
+    removeInvalidStorageKey(inventoryDensityKey);
+  }
+  return 'compact';
+}
 
 export type LibraryPageRows = { -readonly [Key in keyof typeof libraryPageRowDefaults]: number };
 export const maximumLibraryPageRows = 50;
@@ -44,6 +108,45 @@ const axisAutosaveDefaults: Readonly<AxisAutosaveSettings> = {
 };
 export const minAxisAutosaveSeconds = 60;
 export const maxAxisAutosaveSeconds = 3600;
+
+function createLibraryFilterState(): LibraryFilterAccountState {
+  return {
+    selectedCharacterId: '',
+    characterQuery: '',
+    characterElement: [],
+    characterWeapon: [],
+    characterRarity: [],
+    characterFavoriteFilter: [],
+    characterSort: 'release',
+    characterSortDirection: 'desc',
+    inventoryQuery: '',
+    inventorySlot: [],
+    inventoryStat: [],
+    inventoryOwner: [],
+    inventoryFavoriteFilter: [],
+    inventoryPage: 1,
+    inventoryPageSize: 30,
+    inventorySet: [],
+    inventorySubstat: [],
+    inventorySubMatch: 'all',
+    inventoryLevel: [],
+    inventorySort: 'release',
+    inventorySortDirection: 'desc',
+  };
+}
+
+export function bindLibraryFilter<K extends keyof LibraryFilterAccountState>(
+  view: { readonly value: LibraryFilterAccountState },
+  key: K,
+  pick: boolean,
+  initial: LibraryFilterAccountState[K],
+): Ref<LibraryFilterAccountState[K]> {
+  if (pick) return ref(initial) as Ref<LibraryFilterAccountState[K]>;
+  return computed<LibraryFilterAccountState[K]>({
+    get: () => view.value[key],
+    set: value => { view.value[key] = value; },
+  });
+}
 
 function readRows(): LibraryPageRows {
   const rows: LibraryPageRows = { ...libraryPageRowDefaults };
@@ -158,7 +261,9 @@ function readAnalysisPanelOrder(): AnalysisPanelId[] {
 }
 
 export const useLibraryPreferencesStore = defineStore('library-preferences', () => {
+  const accounts = reactive<Record<string, LibraryViewAccountState>>({});
   const rows = ref<LibraryPageRows>(readRows());
+  const inventoryDensity = ref<InventoryDensity>(readInventoryDensity());
   const axisAutosave = ref<AxisAutosaveSettings>(readAxisAutosave());
   const initialTiming = readTimelineTiming();
   const timelineTiming = ref<ProjectTimingSettings>(initialTiming.settings);
@@ -169,6 +274,11 @@ export const useLibraryPreferencesStore = defineStore('library-preferences', () 
   watch(rows, value => {
     try { localStorage.setItem(storageKeyFor('library-page-rows'), JSON.stringify(value)); } catch { /* Keep the in-memory preference. */ }
   }, { deep: true, flush: 'sync' });
+  watch(inventoryDensity, value => {
+    try {
+      if (typeof localStorage !== 'undefined') localStorage.setItem(inventoryDensityKey, value);
+    } catch { /* Display preferences never block editing. */ }
+  });
   watch(axisAutosave, value => {
     try { localStorage.setItem(storageKeyFor('axis-autosave'), JSON.stringify(value)); } catch { /* Keep the in-memory preference. */ }
   }, { deep: true, flush: 'sync' });
@@ -214,10 +324,25 @@ export const useLibraryPreferencesStore = defineStore('library-preferences', () 
   function resetAnalysisPanelOrder() {
     analysisPanelOrder.value = defaultAnalysisPanelOrder();
   }
+  function forAccount(id: string) {
+    accounts[id] ??= {
+      ...createLibraryFilterState(),
+      characterId: '', characterOffset: 0, query: '', combinationOffset: 0,
+      configurationQuery: '', configurationOffset: 0, configurationFilter: 'all', configurationFavorites: [],
+      configurationSort: configurationSortDefaults.key, configurationDirection: configurationSortDefaults.direction, configurationDensity: 'compact',
+      teamQuery: '', teamOffset: 0, teamMember: '', teamFavorites: [], teamSort: teamSortDefaults.key, teamDirection: teamSortDefaults.direction,
+      expandedConfigurations: [], expandedCombinations: [], scroll: {},
+    };
+    return accounts[id];
+  }
+  function resetFiltersForAccount(id: string) {
+    Object.assign(forAccount(id), createLibraryFilterState());
+  }
 
   return {
     rows,
     resetRows,
+    inventoryDensity,
     axisAutosave,
     resetAxisAutosave,
     timelineTiming,
@@ -233,5 +358,7 @@ export const useLibraryPreferencesStore = defineStore('library-preferences', () 
     analysisPanelOrder,
     setAnalysisPanelOrder,
     resetAnalysisPanelOrder,
+    forAccount,
+    resetFiltersForAccount,
   };
 });

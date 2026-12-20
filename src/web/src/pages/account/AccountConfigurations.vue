@@ -5,7 +5,7 @@ import CharacterSelectionDialog from '../../components/account/CharacterSelectio
 import {computed,ref,watch} from 'vue';
 import {useLibraryScroll} from '../../composables/use-library-scroll';
 import {useAccountStore} from '../../stores/account';
-import {useLibraryViewStore} from '../../stores/library-view';
+import {useLibraryPreferencesStore} from '../../stores/library-preferences';
 import CharacterConfigurationList from '../characters/CharacterConfigurationList.vue';
 import ArtifactCombinationLibrary from '../artifacts/ArtifactCombinationLibrary.vue';
 const combinations=ref<InstanceType<typeof ArtifactCombinationLibrary>>();
@@ -18,7 +18,7 @@ function requestLeave(action: () => void) {
 defineExpose({requestLeave});
 const props=defineProps<{mode:'characters'|'artifacts'}>();
 const emit=defineEmits<{edit:[characterId:string,presetId:string]}>();
-const account=useAccountStore(),views=useLibraryViewStore();
+const account=useAccountStore(),views=useLibraryPreferencesStore();
 const view=computed(()=>views.forAccount(account.account.id));
 const rolePickerOpen=ref(false), creatingConfiguration=ref(false);
 watch([()=>account.account.id,()=>props.mode],()=>{rolePickerOpen.value=false;creatingConfiguration.value=false;});

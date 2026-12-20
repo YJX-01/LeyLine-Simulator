@@ -16,8 +16,7 @@ import { useLibraryScroll } from '../../composables/use-library-scroll';
 import { useErrorToast } from '../../composables/use-error-toast';
 import { teamMemberName, teamMemberPortrait } from '../../domain/account/team-members';
 import { useAccountStore } from '../../stores/account';
-import { teamSortDefaults, useLibraryViewStore } from '../../stores/library-view';
-import { useLibraryPreferencesStore } from '../../stores/library-preferences';
+import { teamSortDefaults, useLibraryPreferencesStore } from '../../stores/library-preferences';
 import { useSavedTeamsStore, type SavedTeam } from '../../stores/saved-teams';
 
 const TeamEditorDialog = defineAsyncComponent(() => import('./TeamEditorDialog.vue'));
@@ -27,7 +26,7 @@ const library = ref<HTMLElement>();
 const saved = useSavedTeamsStore();
 useErrorToast(() => saved.error, { key: 'saved-teams-error' });
 const accounts = useAccountStore();
-const views = useLibraryViewStore();
+const views = useLibraryPreferencesStore();
 const accountTeams = computed(() => saved.teamsForAccount(accounts.account.id));
 const pickerView = reactive({ teamQuery: '', teamMember: '', teamFavorites: [] as string[], teamOffset: 0, teamSort: teamSortDefaults.key as string, teamDirection: teamSortDefaults.direction as 'asc' | 'desc' });
 const browse = computed(() => props.pick ? pickerView : views.forAccount(accounts.account.id));

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import GameIcon from '../../components/ui/GameIcon.vue';
 import ArtifactPortrait from '../../components/account/ArtifactPortrait.vue';
-import {useArtifactFavoritesStore} from '../../stores/artifact-favorites';
+import {useArtifactCombinationsStore} from '../../stores/artifact-combinations';
 import StatLabel from '../../components/ui/StatLabel.vue';
 import { computed, onMounted, shallowRef } from 'vue';
 import type { Build, StatKey } from '@leyline/schema';
@@ -10,8 +10,8 @@ import { accountSlotLabels } from '../../domain/account/account';
 import { useAccountStore } from '../../stores/account';
 import { artifactMainValue, formatExactStatValue, formatGameStat, loadAccountGameData } from '../../domain/account/account-presentation';
 const props=defineProps<{ item: AccountArtifact; account?: LocalAccount; variant?: 'relaxed' | 'compact'; effectiveStats?:readonly StatKey[]; wearers?: {name:string;id?:string;label?:string}[] }>();
-const store=useAccountStore(),favorites=useArtifactFavoritesStore();
-const favorite=computed(()=>favorites.level((props.account ?? store.account).id,props.item.id));
+const store=useAccountStore(),favorites=useArtifactCombinationsStore();
+const favorite=computed(()=>favorites.artifactFavoriteLevel((props.account ?? store.account).id,props.item.id));
 const effective=computed(()=>props.effectiveStats ?? []);
 const density=computed(()=>props.variant ?? 'compact');
 const wearers=computed(()=>{

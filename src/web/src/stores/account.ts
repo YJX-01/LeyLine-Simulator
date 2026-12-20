@@ -35,40 +35,6 @@ export const useAccountStore = defineStore('local-account', () => {
   const error = ref('');
   const notice = ref('');
   const busy = ref(false);
-  // Navigation context is session UI state, not part of the account file.
-  const selectedCharacterId = ref('');
-  const characterQuery = ref('');
-  const characterElement = ref<string[]>([]);
-  const characterWeapon = ref<string[]>([]);
-  const characterRarity = ref<string[]>([]);
-  const characterFavoriteFilter = ref<string[]>([]);
-  const characterSort = ref('release');
-  const characterSortDirection=ref<'asc'|'desc'>('desc');
-  const inventoryQuery = ref('');
-  const inventorySlot = ref<string[]>([]);
-  const inventoryStat = ref<string[]>([]);
-  const inventoryOwner = ref<string[]>([]);
-  const inventoryFavoriteFilter=ref<string[]>([]);
-  const inventoryPage = ref(1);
-  const inventoryPageSize = ref(30);
-  const inventorySet = ref<string[]>([]);
-  const inventorySubstat = ref<string[]>([]);
-  const inventorySubMatch = ref('all');
-  const inventoryLevel = ref<string[]>([]);
-  const inventorySort = ref('release');
-  const inventorySortDirection=ref<'asc'|'desc'>('desc');
-  const inventoryDensity = ref<'relaxed' | 'compact'>('compact');
-  const inventoryDensityKey = storageKeyFor('inventory-density');
-  try {
-    const savedDensity = typeof localStorage === 'undefined' ? null : localStorage.getItem(inventoryDensityKey);
-    if (savedDensity === 'relaxed') inventoryDensity.value = 'relaxed';
-    else if (savedDensity !== null && savedDensity !== 'compact') removeInvalidStorageKey(inventoryDensityKey);
-  } catch { removeInvalidStorageKey(inventoryDensityKey); }
-  watch(inventoryDensity, value => { try { localStorage.setItem(inventoryDensityKey, value); } catch { /* Display preferences never block editing. */ } });
-  watch(() => account.value.id, () => {
-    characterFavoriteFilter.value=[]; selectedCharacterId.value=''; characterQuery.value=''; characterElement.value=[]; characterWeapon.value=[]; characterRarity.value=[]; characterSort.value='release';characterSortDirection.value='desc';
-    inventoryFavoriteFilter.value=[];inventoryQuery.value=''; inventorySlot.value=[]; inventoryStat.value=[]; inventoryOwner.value=[]; inventoryPage.value=1;inventoryPageSize.value=30; inventorySet.value=[]; inventorySubstat.value=[];inventorySubMatch.value='all'; inventoryLevel.value=[]; inventorySort.value='release';inventorySortDirection.value='desc';
-  });
   const previous = ref<LocalAccount>();
   try {
     const content = typeof localStorage === 'undefined' ? null : localStorage.getItem(`${storageKey}-previous`);
@@ -237,6 +203,5 @@ export const useAccountStore = defineStore('local-account', () => {
     try { if (file.size > maximumBytes) throw new Error('文件过大'); importContent(await file.text()); }
     catch { error.value = '账号文件无效或读取失败，现有账号保持不变。'; }
   }
-  return { account, dirty, revision, error, notice, busy, create, save, open, importContent, inputFile, previous, restorePrevious, commitEdit, setPreferredConfiguration, setVaultManaged, loadAccountSnapshot, updateMetadata, writeMirror,
-    selectedCharacterId, characterQuery, characterElement, characterWeapon, characterRarity, characterFavoriteFilter, characterSort, characterSortDirection, inventoryQuery, inventorySlot, inventoryStat, inventoryOwner, inventoryFavoriteFilter, inventoryPage, inventoryPageSize, inventorySet, inventorySubstat, inventorySubMatch, inventoryLevel, inventorySort, inventorySortDirection, inventoryDensity };
+  return { account, dirty, revision, error, notice, busy, create, save, open, importContent, inputFile, previous, restorePrevious, commitEdit, setPreferredConfiguration, setVaultManaged, loadAccountSnapshot, updateMetadata, writeMirror };
 });
