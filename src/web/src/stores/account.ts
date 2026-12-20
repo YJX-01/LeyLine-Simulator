@@ -31,7 +31,6 @@ const storageKey = storageKeyFor('account');
 const maximumBytes = 8 * 1024 * 1024;
 export const useAccountStore = defineStore('local-account', () => {
   const account = ref<LocalAccount>(createAccount());
-  const saved = ref<string | null>(null);
   const error = ref('');
   const notice = ref('');
   const busy = ref(false);
@@ -54,8 +53,9 @@ export const useAccountStore = defineStore('local-account', () => {
   watch(account, value => markAccountDefinitionsRaw(toRaw(value)), { immediate: true, flush: 'sync' });
   const calculatorSession = useCalculatorSessionStore();
   watch(() => account.value.id, id => calculatorSession.setActiveAccountId(id), { immediate: true, flush: 'sync' });
-  const dirty = computed(() => saved.value !== JSON.stringify(account.value));
   const revision = ref(0);
+  const savedRevision = ref<number | null>(null);
+  const dirty = computed(() => savedRevision.value === null || savedRevision.value !== revision.value);
   let persistedReplacement: LocalAccount | undefined;
   let suppressMirrorWatch = false;
   let vaultManaged = false;
@@ -83,6 +83,8 @@ export const useAccountStore = defineStore('local-account', () => {
       const trimmed = patch.uid.trim();
       if (trimmed && !/^\d{9,10}$/.test(trimmed)) throw new Error('请输入 9 至 10 位数字 UID。');
     }
+    const previousName = account.value.name;
+    const previousUid = account.value.uid;
     suppressMirrorWatch = true;
     try {
       if (patch.name !== undefined) account.value.name = patch.name.trim();
@@ -94,6 +96,7 @@ export const useAccountStore = defineStore('local-account', () => {
     } finally {
       suppressMirrorWatch = false;
     }
+    if (previousName !== account.value.name || previousUid !== account.value.uid) revision.value++;
     if (typeof localStorage !== 'undefined') {
       try {
         const raw = localStorage.getItem(storageKey);
@@ -114,19 +117,20 @@ export const useAccountStore = defineStore('local-account', () => {
     const validated = parseAccount(next);
     error.value = '';
     if (options?.resetNotice) notice.value = '';
-    saved.value = options?.savedSnapshot === undefined ? null : options.savedSnapshot;
     const mirror = writeMirror(validated);
     persistedReplacement = validated;
-    try { account.value = validated; }
+    try { account.value = validated; revision.value++; }
     finally { persistedReplacement = undefined; }
+    savedRevision.value = options?.savedSnapshot == null ? null : revision.value;
     return mirror;
   }
   function persistEdit(next: LocalAccount) {
     try { writeMirror(next); }
     catch { throw new Error('本地保存失败，请检查存储空间；原配置保持不变，当前草稿仍保留。'); }
     // The synchronous autosave still handles subsequent in-place edits.
-    persistedReplacement = next;
-    try { account.value = next; }
+    const raw = toRaw(next);
+    persistedReplacement = raw;
+    try { account.value = raw; }
     finally { persistedReplacement = undefined; }
     revision.value++;
   }
@@ -147,22 +151,35 @@ export const useAccountStore = defineStore('local-account', () => {
   }
   watch(account, (value, previousValue) => {
     if (suppressMirrorWatch || (value !== previousValue && toRaw(value) === persistedReplacement)) return;
-    try { writeMirror(parseAccount(value)); revision.value++; }
+    try { writeMirror(parseAccount(toRaw(value))); }
     catch { error.value = '账号草稿未能自动保存，请检查输入并另存文件。'; }
+    finally { revision.value++; }
   }, { deep: true, flush: 'sync' });
   function backup() {
-    const snapshot = parseAccount(account.value);
+    const snapshot = parseAccount(toRaw(account.value));
     if (typeof localStorage !== 'undefined' && typeof localStorage.setItem === 'function') localStorage.setItem(`${storageKey}-previous`, JSON.stringify(packDocument('account', snapshot)));
     previous.value = snapshot;
   }
+  function replaceAccount(next: LocalAccount, markSaved: boolean): boolean {
+    const raw = toRaw(next);
+    let mirrorWritten = true;
+    try { writeMirror(raw); }
+    catch { mirrorWritten = false; }
+    persistedReplacement = raw;
+    try { account.value = raw; revision.value++; }
+    finally { persistedReplacement = undefined; }
+    savedRevision.value = markSaved ? revision.value : null;
+    error.value = mirrorWritten ? '' : '账号草稿未能自动保存，请检查输入并另存文件。';
+    return mirrorWritten;
+  }
   function restorePrevious() {
     if (!previous.value) return;
-    const next = previous.value;
-    try { backup(); account.value = next; saved.value = null; notice.value = '已恢复替换前的账号资料，请保存文件备份。'; error.value = ''; }
+    const next = toRaw(previous.value);
+    try { backup(); replaceAccount(next, false); notice.value = '已恢复替换前的账号资料，请保存文件备份。'; }
     catch { error.value = '无法保留当前账号备份，未执行恢复。请先保存文件。'; }
   }
   function create(name?: string) {
-    try { backup(); account.value = createAccount(name); saved.value = null; error.value = ''; notice.value = '已新建独立账号；可恢复替换前资料。'; }
+    try { backup(); replaceAccount(createAccount(name), false); notice.value = '已新建独立账号；可恢复替换前资料。'; }
     catch { error.value = '无法保留当前账号备份，未新建账号。请先保存文件。'; }
   }
   function importContent(content: string) {
@@ -170,20 +187,21 @@ export const useAccountStore = defineStore('local-account', () => {
     let input: unknown;
     try { input = unpackDocument('account', JSON.parse(content)); } catch { throw new Error('账号文件无法识别，现有账号保持不变。'); }
     const next = parseAccount(input);
-    backup();account.value=next;saved.value=JSON.stringify(next);error.value='';notice.value='账号已打开，当前轴保持原有快照。';
+    backup();replaceAccount(next, true);notice.value='账号已打开，当前轴保持原有快照。';
   }
   async function save(): Promise<boolean> {
     if (busy.value) return false;
     busy.value = true; error.value = '';
     try {
-      const next = parseAccount(account.value);
-      const snapshot = JSON.stringify(next);
+      const savingRevision = revision.value;
+      const next = parseAccount(toRaw(account.value));
       const portable = packDocument('account', next);
-      if (new TextEncoder().encode(formatJson(portable)).byteLength > maximumBytes) throw new Error('账号文件超过 8 MiB。');
+      const formatted = formatJson(portable);
+      if (new TextEncoder().encode(formatted).byteLength > maximumBytes) throw new Error('账号文件超过 8 MiB。');
       const bridge = getDesktopBridge();
-      if (bridge) { if (!await bridge.saveProject(formatJson(portable))) { notice.value = '已取消账号保存，当前编辑保留。'; return false; } }
+      if (bridge) { if (!await bridge.saveProject(formatted)) { notice.value = '已取消账号保存，当前编辑保留。'; return false; } }
       else downloadJson(portable, `${next.name}.account.json`);
-      saved.value = snapshot; notice.value = '账号文件已保存，轴项目未被修改。'; return true;
+      savedRevision.value = savingRevision; notice.value = '账号文件已保存，轴项目未被修改。'; return true;
     } catch { error.value = '账号保存失败，请检查角色、数值及装备归属；现有资料保持不变。'; return false; }
     finally { busy.value = false; }
   }

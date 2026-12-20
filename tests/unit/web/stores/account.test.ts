@@ -3,6 +3,7 @@ import { createPinia, disposePinia, setActivePinia } from 'pinia';
 import type { DesktopBridge } from '../../../../src/web/src/platform/desktop';
 import { useAccountStore } from '../../../../src/web/src/stores/account';
 import { createAccount } from '../../../../src/web/src/domain/account/account';
+import { packDocument } from '../../../../src/web/src/domain/shared/content-document';
 
 const adapters = vi.hoisted(() => ({ bridge: undefined as DesktopBridge | undefined, download: vi.fn() }));
 vi.mock('../../../../src/web/src/platform/desktop', () => ({ getDesktopBridge: () => adapters.bridge }));
@@ -55,6 +56,43 @@ describe('account repository', () => {
     store.account.name = '继续编辑';
     expect(setItem).toHaveBeenCalledTimes(2);
     expect(JSON.parse(setItem.mock.lastCall![1]).document.name).toBe('继续编辑');
+  });
+  it('tracks dirty state by revision without serializing on repeated reads', async () => {
+    vi.stubGlobal('localStorage', { getItem: () => null, setItem: vi.fn() });
+    const store = useAccountStore();
+    store.account.name = '已保存的账号';
+    await expect(store.save()).resolves.toBe(true);
+    expect(store.dirty).toBe(false);
+
+    const stringify = vi.spyOn(JSON, 'stringify');
+    store.account.name = '保存后的新编辑';
+    const writesAfterEdit = stringify.mock.calls.length;
+    expect(store.dirty).toBe(true);
+    expect(store.dirty).toBe(true);
+    expect(stringify).toHaveBeenCalledTimes(writesAfterEdit);
+
+    await expect(store.save()).resolves.toBe(true);
+    expect(store.dirty).toBe(false);
+    store.updateMetadata({ name: '元数据编辑' });
+    expect(store.dirty).toBe(true);
+  });
+  it('keeps mirror write errors visible during account replacement', () => {
+    const accountKey = 'leyline-account-0.6.0';
+    const memory = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => memory.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        if (key === accountKey) throw new Error('storage failure');
+        memory.set(key, value);
+      },
+      removeItem: (key: string) => memory.delete(key),
+    });
+    const store = useAccountStore();
+    store.create('镜像失败账号');
+    expect(store.error).toContain('自动保存');
+
+    store.importContent(JSON.stringify(packDocument('account', createAccount('导入失败账号'))));
+    expect(store.error).toContain('自动保存');
   });
   it('roundtrips an independent file and preserves existing account on invalid import', async () => {
     const store = useAccountStore();

@@ -107,7 +107,17 @@ export function formatByteSize(bytes: number): string {
   return `${mb.toFixed(2).replace(/\.?0+$/, '')} MB`;
 }
 
-export function summarizeAccountRecord(record: Pick<FullAccountRecord, 'account' | 'extras'>): AccountSummaryCounts {
+export function summarizeAccountRecord(record: {
+  account: LocalAccount;
+  extras: {
+    loadouts: readonly StoredCharacterLoadout[];
+    combinations: readonly ArtifactCombination[];
+    teams: readonly SavedTeam[];
+    characterFavorites: Readonly<Record<string, number>>;
+    artifactFavorites: Readonly<Record<string, number>>;
+    effectiveStats: Readonly<Record<string, readonly StatKey[]>>;
+  };
+}): AccountSummaryCounts {
   const { account, extras } = record;
   const visibleCharacters = account.characters.filter(entry =>
     hasCharacterInformation(entry) || extras.loadouts.some(item =>

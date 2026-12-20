@@ -151,12 +151,10 @@ export function summarizeSnapshotInput(
     extras: {
       loadouts: input.loadouts.filter(item => item.accountId === id),
       combinations: input.combinations.filter(item => item.accountId === id),
-      teams: [...input.teams],
-      characterFavorites: { ...input.characterFavorites },
-      artifactFavorites: { ...input.artifactFavorites },
-      effectiveStats: Object.fromEntries(
-        Object.entries(input.effectiveStats).map(([key, stats]) => [key, [...stats]]),
-      ),
+      teams: input.teams,
+      characterFavorites: input.characterFavorites,
+      artifactFavorites: input.artifactFavorites,
+      effectiveStats: input.effectiveStats,
     },
   });
 }
