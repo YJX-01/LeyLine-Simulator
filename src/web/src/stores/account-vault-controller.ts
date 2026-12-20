@@ -1,7 +1,7 @@
 import { contentHash } from '@leyline/schema';
 import { storageKeyFor } from '@leyline/schema/version';
-import { defineStore } from 'pinia';
-import { computed, ref, toRaw, watch } from 'vue';
+import { computed, ref, toRaw, watch, type Ref } from 'vue';
+import type { LocalAccount } from '../domain/account/account';
 import {
   clearAccountRecord, cloneAccountRecord, previewAccountBundleImport,
   type AccountImportConflictMode, type AccountImportPreview, type AccountProfileMeta,
@@ -12,7 +12,7 @@ import {
   createNewAccountRecord, markProfilesExported, nextProfileOrder, orderHydrationCandidates,
   overlayAllProfileMeta, overlayProfileMeta, planImportMerge, planImportReplaceAll,
   planProfileDeletion, reorderVaultProfiles, resolveFlushBaseMeta, sortVaultProfiles,
-  summarizeSnapshotInput, upsertProfileIndex, type ProfileMetaPatch,
+  upsertProfileIndex, type ProfileMetaPatch,
 } from '../domain/account/vault-helpers';
 import {
   clearVault, loadAllVaultRecords, loadVaultRecord, loadVaultRegistry, saveVaultBatch,
@@ -23,11 +23,11 @@ import {
   type MonaDownloadResult,
 } from '../platform/mona-export-io';
 import { deleteSavedDamageByAccount } from '../platform/saved-damage';
-import { useAccountStore } from './account';
 import { useArtifactCombinationsStore } from './artifact-combinations';
 import { useCalculatorSessionStore } from './calculator-session';
 import { useCharacterLoadoutsStore } from './character-loadouts';
 import { useSavedTeamsStore } from './saved-teams';
+import { createAccountContentSnapshotCoordinator } from './account-content-snapshot';
 
 export type { MonaDownloadResult };
 
@@ -37,19 +37,32 @@ function hashMirror(mirror: string | null): string | null {
   return mirror !== null ? contentHash(mirror) : null;
 }
 
-export const useAccountVaultStore = defineStore('account-vault', () => {
-  const accountStore = useAccountStore();
+export function createAccountVaultController(deps: {
+  account: Ref<LocalAccount>;
+  revision: Ref<number>;
+  setVaultManaged: (managed: boolean) => void;
+  loadAccountSnapshot: (next: LocalAccount, options?: { savedSnapshot?: string | null; resetNotice?: boolean }) => string | null;
+  updateMetadata: (patch: { name?: string; uid?: string }) => string | null;
+  writeMirror: (next: LocalAccount) => string | null;
+}) {
   const loadoutsStore = useCharacterLoadoutsStore();
   const combinationsStore = useArtifactCombinationsStore();
   const calculatorSessionStore = useCalculatorSessionStore();
   const savedTeamsStore = useSavedTeamsStore();
+  const contentSnapshot = createAccountContentSnapshotCoordinator({
+    account: deps.account,
+    loadAccountSnapshot: deps.loadAccountSnapshot,
+    loadouts: loadoutsStore,
+    combinations: combinationsStore,
+    teams: savedTeamsStore,
+  });
 
   const profiles = ref<VaultProfileIndex[]>([]);
-  const activeAccountId = ref(accountStore.account.id);
+  const activeAccountId = ref(deps.account.value.id);
   const hydrated = ref(false);
-  const busy = ref(false);
-  const error = ref('');
-  const notice = ref('');
+  const vaultBusy = ref(false);
+  const vaultError = ref('');
+  const vaultNotice = ref('');
 
   let mirrorHash: string | null = null;
   let applyingSnapshot = false;
@@ -75,21 +88,8 @@ export const useAccountVaultStore = defineStore('account-vault', () => {
     catch { return null; }
   }
 
-  function readLeafSnapshots() {
-    const account = toRaw(accountStore.account);
-    return {
-      account,
-      loadouts: toRaw(loadoutsStore.loadouts).map(item => toRaw(item)),
-      combinations: toRaw(combinationsStore.combinations).map(item => toRaw(item)),
-      teams: savedTeamsStore.teamsForAccount(account.id).map(team => toRaw(team)),
-      characterFavorites: toRaw(loadoutsStore.favorites),
-      artifactFavorites: toRaw(combinationsStore.artifactFavorites),
-      effectiveStats: toRaw(loadoutsStore.effective),
-    };
-  }
-
   function captureActiveRecord(baseMeta?: AccountProfileMeta): FullAccountRecord {
-    return assembleAccountRecord({ ...readLeafSnapshots(), baseMeta, fallbackOrder: profiles.value.length });
+    return assembleAccountRecord({ ...contentSnapshot.read(), baseMeta, fallbackOrder: profiles.value.length });
   }
 
   function applyRecordToLeafStores(
@@ -97,21 +97,8 @@ export const useAccountVaultStore = defineStore('account-vault', () => {
     options?: { savedSnapshot?: string | null; resetNotice?: boolean },
   ): string | null {
     applyingSnapshot = true;
-    try {
-      savedTeamsStore.setActiveAccountId(record.account.id);
-      const mirror = accountStore.loadAccountSnapshot(record.account, options);
-      loadoutsStore.loadSnapshot({
-        loadouts: record.extras.loadouts,
-        favorites: record.extras.characterFavorites,
-        effective: record.extras.effectiveStats,
-      });
-      combinationsStore.loadSnapshot(record.extras.combinations);
-      combinationsStore.loadArtifactFavoritesSnapshot(record.extras.artifactFavorites);
-      savedTeamsStore.loadSnapshot(record.extras.teams.map(team => ({ ...team, accountId: record.account.id })));
-      return mirror;
-    } finally {
-      applyingSnapshot = false;
-    }
+    try { return contentSnapshot.apply(record, options); }
+    finally { applyingSnapshot = false; }
   }
 
   function buildRegistry(nextActiveId: string, nextMirrorHash: string | null, nextProfiles: VaultProfileIndex[]): VaultRegistry {
@@ -155,11 +142,10 @@ export const useAccountVaultStore = defineStore('account-vault', () => {
     const mirror = applyRecordToLeafStores(record, { resetNotice: true });
     await persistBatch(record.meta.id, hashMirror(mirror), nextProfiles, upserts, deleteIds);
     activeRecordDirty = false;
-    notice.value = noticeText;
+    vaultNotice.value = noticeText;
   }
 
   function ensureLegacyTeamAccountIds(accountId: string): void {
-    savedTeamsStore.setActiveAccountId(accountId);
     if (!savedTeamsStore.error && savedTeamsStore.teams.some(team => !team.accountId)) {
       savedTeamsStore.assignMissingAccountIds(accountId, new Set([accountId]));
     }
@@ -173,7 +159,7 @@ export const useAccountVaultStore = defineStore('account-vault', () => {
   }
 
   async function seedFreshVault(): Promise<void> {
-    ensureLegacyTeamAccountIds(accountStore.account.id);
+    ensureLegacyTeamAccountIds(deps.account.value.id);
     const record = captureActiveRecord();
     const nextMirrorHash = hashMirror(readCurrentMirror());
     const index = buildProfileIndex(record);
@@ -187,8 +173,7 @@ export const useAccountVaultStore = defineStore('account-vault', () => {
   }
 
   async function performHydrate(): Promise<void> {
-    accountStore.setVaultManaged(true);
-    savedTeamsStore.setActiveAccountId(accountStore.account.id);
+    deps.setVaultManaged(true);
     const rawMirror = readCurrentMirror();
     const registry = await loadVaultRegistry();
 
@@ -199,7 +184,7 @@ export const useAccountVaultStore = defineStore('account-vault', () => {
     }
 
     if (registry.mirrorHash !== null && rawMirror !== null && contentHash(rawMirror) !== registry.mirrorHash) {
-      const externalId = accountStore.account.id;
+      const externalId = deps.account.value.id;
       ensureLegacyTeamAccountIds(externalId);
       const existingMeta = registry.profiles.find(profile => profile.meta.id === externalId)?.meta;
       const existingRecord = existingMeta ? await loadVaultRecord(externalId) : undefined;
@@ -253,10 +238,9 @@ export const useAccountVaultStore = defineStore('account-vault', () => {
     clearSyncTimer();
     if (!hydrated.value || (!force && !activeRecordDirty)) return;
     const existing = profiles.value.find(profile => profile.meta.id === activeAccountId.value);
-    const baseMeta = resolveFlushBaseMeta(profiles.value, activeAccountId.value, toRaw(accountStore.account).id);
+    const baseMeta = resolveFlushBaseMeta(profiles.value, activeAccountId.value, toRaw(deps.account.value).id);
     const record = captureActiveRecord(baseMeta);
-    savedTeamsStore.setActiveAccountId(record.meta.id);
-    const nextMirrorHash = hashMirror(readCurrentMirror() ?? accountStore.writeMirror(record.account));
+    const nextMirrorHash = hashMirror(readCurrentMirror() ?? deps.writeMirror(record.account));
     const nextProfiles = upsertProfileIndex(profiles.value, buildProfileIndex(record, existing?.byteSize ?? 0));
     await persistBatch(record.meta.id, nextMirrorHash, nextProfiles, [record]);
     activeRecordDirty = false;
@@ -279,7 +263,7 @@ export const useAccountVaultStore = defineStore('account-vault', () => {
 
   watch(
     [
-      () => accountStore.revision, () => loadoutsStore.loadouts, () => loadoutsStore.favorites,
+      () => deps.revision.value, () => loadoutsStore.loadouts, () => loadoutsStore.favorites,
       () => loadoutsStore.effective, () => combinationsStore.combinations,
       () => combinationsStore.artifactFavorites, () => savedTeamsStore.teams,
     ],
@@ -291,20 +275,20 @@ export const useAccountVaultStore = defineStore('account-vault', () => {
   const activeProfile = computed(() => profiles.value.find(profile => profile.meta.id === activeAccountId.value));
   const totalBytes = computed(() => profiles.value.reduce((sum, profile) => sum + profile.byteSize, 0));
   const currentSummary = computed(() => {
-    void accountStore.revision;
-    return summarizeSnapshotInput(readLeafSnapshots());
+    void deps.revision.value;
+    return contentSnapshot.summarize();
   });
 
   async function runExclusive<T>(task: () => Promise<T>): Promise<T> {
     await hydrate();
-    if (busy.value) throw new Error('正在处理其他账号操作，请稍候。');
-    busy.value = true;
-    error.value = '';
-    notice.value = '';
+    if (vaultBusy.value) throw new Error('正在处理其他账号操作，请稍候。');
+    vaultBusy.value = true;
+    vaultError.value = '';
+    vaultNotice.value = '';
     try {
       return await enqueueWrite(task);
     } finally {
-      busy.value = false;
+      vaultBusy.value = false;
     }
   }
 
@@ -329,7 +313,7 @@ export const useAccountVaultStore = defineStore('account-vault', () => {
       const nextMirrorHash = hashMirror(applyRecordToLeafStores(record, { resetNotice: true }));
       await persistRegistry(profiles.value, targetId, nextMirrorHash);
       activeRecordDirty = false;
-      notice.value = `已切换至账号「${record.meta.name}」。`;
+      vaultNotice.value = `已切换至账号「${record.meta.name}」。`;
     });
   }
 
@@ -341,7 +325,7 @@ export const useAccountVaultStore = defineStore('account-vault', () => {
 
       let nextMirrorHash = mirrorHash;
       if (accountId === activeAccountId.value && (patch.name !== undefined || patch.uid !== undefined)) {
-        const mirror = accountStore.updateMetadata({
+        const mirror = deps.updateMetadata({
           ...(patch.name !== undefined ? { name: nextMeta.name } : {}),
           ...(patch.uid !== undefined ? { uid: nextMeta.uid ?? '' } : {}),
         });
@@ -401,7 +385,7 @@ export const useAccountVaultStore = defineStore('account-vault', () => {
       await deleteSavedDamageByAccount(targetId).catch(() => {});
       calculatorSessionStore.evictAccount(targetId);
       activeRecordDirty = false;
-      notice.value = `已删除账号「${target.meta.name}」。`;
+      vaultNotice.value = `已删除账号「${target.meta.name}」。`;
     });
   }
 
@@ -425,11 +409,11 @@ export const useAccountVaultStore = defineStore('account-vault', () => {
       await flushActiveNow();
       const record = await loadRecordWithMeta(accountId, '未能读取目标账号资料。');
       if (!await saveAccountBundleFile([record], 'single', accountId, `${record.meta.name}.account.json`)) {
-        notice.value = '已取消导出，当前账号资料保留。';
+        vaultNotice.value = '已取消导出，当前账号资料保留。';
         return false;
       }
       await markExported([accountId]);
-      notice.value = `已导出账号「${record.meta.name}」完整备份，轴项目保持独立。`;
+      vaultNotice.value = `已导出账号「${record.meta.name}」完整备份，轴项目保持独立。`;
       return true;
     });
   }
@@ -442,11 +426,11 @@ export const useAccountVaultStore = defineStore('account-vault', () => {
       const records = overlayAllProfileMeta(loaded, profiles.value);
       const filename = `地脉全部账号备份-${new Date().toISOString().slice(0, 10)}.accounts.json`;
       if (!await saveAccountBundleFile(records, 'all', activeAccountId.value, filename)) {
-        notice.value = '已取消全部账号导出。';
+        vaultNotice.value = '已取消全部账号导出。';
         return false;
       }
       await markExported(records.map(entry => entry.meta.id));
-      notice.value = `已导出全部 ${records.length} 个账号完整备份。`;
+      vaultNotice.value = `已导出全部 ${records.length} 个账号完整备份。`;
       return true;
     });
   }
@@ -479,7 +463,7 @@ export const useAccountVaultStore = defineStore('account-vault', () => {
       }
       await persistBatch(nextActiveId, nextMirrorHash, plan.nextProfiles, plan.upserts);
       activeRecordDirty = false;
-      notice.value = `导入完成：新增 ${plan.added} 个账号${plan.updated ? `，更新 ${plan.updated} 个账号` : ''}。`;
+      vaultNotice.value = `导入完成：新增 ${plan.added} 个账号${plan.updated ? `，更新 ${plan.updated} 个账号` : ''}。`;
       return { added: plan.added, updated: plan.updated };
     });
   }
@@ -490,19 +474,19 @@ export const useAccountVaultStore = defineStore('account-vault', () => {
 
   async function exportCurrentMona(mode: 'download' | 'copy'): Promise<MonaDownloadResult> {
     if (!hydrated.value) await hydrate();
-    error.value = '';
-    notice.value = '';
-    const result = await exportMonaAccountJson(toRaw(accountStore.account), mode);
+    vaultError.value = '';
+    vaultNotice.value = '';
+    const result = await exportMonaAccountJson(toRaw(deps.account.value), mode);
     if (result.canceled) return result;
-    notice.value = formatMonaExportNotice(result, mode);
+    vaultNotice.value = formatMonaExportNotice(result, mode);
     return result;
   }
 
   return {
     profiles, sortedProfiles, activeAccountId, activeProfile, totalBytes, currentSummary,
-    hydrated, busy, error, notice, hydrate, preloadMonaExportData, flushActive, createProfile,
+    hydrated, vaultBusy, vaultError, vaultNotice, hydrate, preloadMonaExportData, flushActive, createProfile,
     switchAccount, updateProfileMeta, moveProfile, cloneProfile, clearCurrentAccount,
     deleteProfile, clearAllAccounts, exportAccount, exportAllAccounts, previewImport,
     applyImport, exportCurrentMona,
   };
-});
+}

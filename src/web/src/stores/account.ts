@@ -11,6 +11,7 @@ import { createAccount, parseAccount, type LocalAccount } from '../domain/accoun
 import { downloadJson } from '../domain/shared/download';
 import { getDesktopBridge } from '../platform/desktop';
 import { removeInvalidStorageKey } from '../platform/local-cache-cleanup';
+import { createAccountVaultController } from './account-vault-controller';
 
 // These revisioned definitions and data tables are replaced as a whole when equipment changes.
 // Cultivation, equipped slots and inventory items remain reactive.
@@ -221,5 +222,13 @@ export const useAccountStore = defineStore('local-account', () => {
     try { if (file.size > maximumBytes) throw new Error('文件过大'); importContent(await file.text()); }
     catch { error.value = '账号文件无效或读取失败，现有账号保持不变。'; }
   }
-  return { account, dirty, revision, error, notice, busy, create, save, open, importContent, inputFile, previous, restorePrevious, commitEdit, setPreferredConfiguration, setVaultManaged, loadAccountSnapshot, updateMetadata, writeMirror };
+  const vault = createAccountVaultController({
+    account,
+    revision,
+    setVaultManaged,
+    loadAccountSnapshot,
+    updateMetadata,
+    writeMirror,
+  });
+  return { account, dirty, revision, error, notice, busy, create, save, open, importContent, inputFile, previous, restorePrevious, commitEdit, setPreferredConfiguration, setVaultManaged, loadAccountSnapshot, updateMetadata, writeMirror, ...vault };
 });

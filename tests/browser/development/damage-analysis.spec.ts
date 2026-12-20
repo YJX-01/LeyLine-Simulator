@@ -161,7 +161,7 @@ test('damage analysis renders substat marginals, buff attributions, crit balance
   });
   await expect(calc.getByTestId('calculator-expected')).toHaveText(/[1-9]/);
 
-  await expect(page.locator('.nav-group[data-domain="project"] button')).toHaveText(['时间轴', '伤害计算', '伤害分析', '圣遗物优化', '伤害反推']);
+  await expect(page.locator('.nav-group[data-domain="project"] button')).toHaveText(['时间轴', '伤害计算', '伤害分析', '圣遗物优化', '圣遗物推演', '伤害反推']);
   await page.getByTestId('workspace-nav-analysis').click();
   const analysis = page.getByRole('region', { name: '伤害分析', exact: true });
   await expect(analysis.getByRole('region', { name: '分析对象', exact: true })).toContainText('琴');
@@ -206,6 +206,12 @@ test('damage analysis renders substat marginals, buff attributions, crit balance
   await expect(multiplierPanel.locator('.diff-row').first()).toBeVisible();
   await multiplierPanel.getByRole('button', { name: '展开乘区明细', exact: true }).click();
   await expect(multiplierPanel.locator('.formula-cascade')).toBeVisible();
+
+  // Shared analysis header styles are provided by the workspace design layer.
+  for (const panel of [compositionPanel, statGain, buffChordPanel, buffPanel, multiplierPanel]) {
+    await expect(panel.locator('.analysis-panel-head')).toHaveCSS('display', 'flex');
+    await expect(panel.locator('.analysis-panel-head h2')).toHaveCSS('margin-top', '0px');
+  }
 
   // Verify panel order customization dialog & live reordering
   await analysis.getByRole('button', { name: '区块顺序', exact: true }).click();

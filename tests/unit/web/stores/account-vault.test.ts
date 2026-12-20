@@ -8,7 +8,6 @@ import { createEmptyProject } from '../../../../src/web/src/domain/workbench/wor
 import { addActorFromBuild } from '../../../../src/web/src/domain/workbench/real-project';
 import { packDocument } from '../../../../src/web/src/domain/shared/content-document';
 import { useAccountStore } from '../../../../src/web/src/stores/account';
-import { useAccountVaultStore } from '../../../../src/web/src/stores/account-vault';
 import { useSavedTeamsStore } from '../../../../src/web/src/stores/saved-teams';
 
 const adapters = vi.hoisted(() => ({
@@ -46,7 +45,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('multi-account vault store', () => {
+describe('multi-account account store', () => {
   it('migrates localStorage data, assigns legacy team accountIds, and isolates teams per account', async () => {
     const [character, weapon, artifactMain, sources] = await Promise.all([
       getCharacter('amber'),
@@ -80,28 +79,36 @@ describe('multi-account vault store', () => {
     storage.map.set('leyline-saved-teams-0.6.0', JSON.stringify(packDocument('saved-teams', legacyTeams)));
     vi.stubGlobal('localStorage', storage.api);
 
-    const vault = useAccountVaultStore();
+    const store = useAccountStore();
     const savedTeams = useSavedTeamsStore();
-    const accountStore = useAccountStore();
 
-    await vault.hydrate();
-    expect(vault.profiles).toHaveLength(1);
+    // Before store hydration assigns legacy ownership, unowned teams remain visible
+    // to any account so existing local data is not hidden during migration.
+    expect(savedTeams.teamsForAccount(initialAccount.id)).toHaveLength(1);
+    expect(savedTeams.teamsForAccount('unmigrated-account')).toHaveLength(1);
+
+    await store.hydrate();
+    expect(store.profiles).toHaveLength(1);
+    expect(store.currentSummary).toEqual(store.profiles[0].summary);
     expect(savedTeams.teamsForAccount(initialAccount.id)).toHaveLength(1);
     expect(savedTeams.teams[0].accountId).toBe(initialAccount.id);
 
-    const secondId = await vault.createProfile({ name: '小号', uid: '800000001' });
-    expect(accountStore.account.id).toBe(secondId);
+    const secondId = await store.createProfile({ name: '小号', uid: '800000001' });
+    expect(store.account.id).toBe(secondId);
+    expect(store.activeAccountId).toBe(store.account.id);
     expect(savedTeams.teamsForAccount(secondId)).toHaveLength(0);
 
     savedTeams.save('小号队', project);
     expect(savedTeams.teamsForAccount(secondId)).toHaveLength(1);
 
-    await vault.switchAccount(initialAccount.id);
-    expect(accountStore.account.name).toBe('大号');
+    await store.switchAccount(initialAccount.id);
+    expect(store.account.name).toBe('大号');
+    expect(store.activeAccountId).toBe(store.account.id);
     expect(savedTeams.teamsForAccount(initialAccount.id).map(t => t.name)).toEqual(['旧队伍']);
 
-    await vault.switchAccount(secondId);
-    expect(accountStore.account.name).toBe('小号');
+    await store.switchAccount(secondId);
+    expect(store.account.name).toBe('小号');
+    expect(store.activeAccountId).toBe(store.account.id);
     expect(savedTeams.teamsForAccount(secondId).map(t => t.name)).toEqual(['小号队']);
   });
 
@@ -110,16 +117,15 @@ describe('multi-account vault store', () => {
     storage.map.set('leyline-library-page-rows-0.6.0', JSON.stringify({ characters: 8 }));
     vi.stubGlobal('localStorage', storage.api);
 
-    const vault = useAccountVaultStore();
-    const accountStore = useAccountStore();
-    await vault.hydrate();
-    const firstId = accountStore.account.id;
-    await vault.updateProfileMeta(firstId, { name: '账号一', note: '主号', pinned: false });
-    expect(vault.activeProfile?.meta.name).toBe('账号一');
+    const store = useAccountStore();
+    await store.hydrate();
+    const firstId = store.account.id;
+    await store.updateProfileMeta(firstId, { name: '账号一', note: '主号', pinned: false });
+    expect(store.activeProfile?.meta.name).toBe('账号一');
 
-    const secondId = await vault.createProfile({ name: '账号二', uid: '618285856' });
-    await vault.updateProfileMeta(secondId, { name: '账号二改', note: '新备注', pinned: true });
-    expect(accountStore.account.name).toBe('账号二改');
+    const secondId = await store.createProfile({ name: '账号二', uid: '618285856' });
+    await store.updateProfileMeta(secondId, { name: '账号二改', note: '新备注', pinned: true });
+    expect(store.account.name).toBe('账号二改');
     expect(JSON.parse(storage.map.get('leyline-account-0.6.0')!).document.name).toBe('账号二改');
 
     const artifact: AccountArtifact = {
@@ -137,44 +143,46 @@ describe('multi-account vault store', () => {
         substats: [{ stat: 'critRate', value: 0.07 }],
       },
     };
-    accountStore.commitEdit({ ...accountStore.account, artifacts: [artifact] });
-    await vault.flushActive();
+    store.commitEdit({ ...store.account, artifacts: [artifact] });
+    await store.flushActive();
 
-    await vault.updateProfileMeta(secondId, { pinned: true });
-    expect(vault.sortedProfiles.map(p => p.meta.id)).toEqual([secondId, firstId]);
+    await store.updateProfileMeta(secondId, { pinned: true });
+    expect(store.sortedProfiles.map(p => p.meta.id)).toEqual([secondId, firstId]);
 
-    const clonedId = await vault.cloneProfile(secondId);
-    expect(accountStore.account.id).toBe(clonedId);
-    expect(accountStore.account.uid).toBeUndefined();
-    expect(accountStore.account.artifacts).toHaveLength(1);
+    const clonedId = await store.cloneProfile(secondId);
+    expect(store.account.id).toBe(clonedId);
+    expect(store.activeAccountId).toBe(store.account.id);
+    expect(store.account.uid).toBeUndefined();
+    expect(store.account.artifacts).toHaveLength(1);
 
-    await vault.clearCurrentAccount({ artifacts: true, characters: false, showcase: false, combinations: false, teams: false });
-    expect(accountStore.account.artifacts).toEqual([]);
+    await store.clearCurrentAccount({ artifacts: true, characters: false, showcase: false, combinations: false, teams: false });
+    expect(store.account.artifacts).toEqual([]);
 
-    await vault.deleteProfile(clonedId);
-    expect(vault.profiles.some(p => p.meta.id === clonedId)).toBe(false);
+    await store.deleteProfile(clonedId);
+    expect(store.profiles.some(p => p.meta.id === clonedId)).toBe(false);
+    expect(store.activeAccountId).toBe(store.account.id);
 
-    await expect(vault.deleteProfile(secondId)).resolves.toBeUndefined();
-    await expect(vault.deleteProfile(firstId)).rejects.toThrow('至少保留一个账号');
+    await expect(store.deleteProfile(secondId)).resolves.toBeUndefined();
+    expect(store.activeAccountId).toBe(store.account.id);
+    await expect(store.deleteProfile(firstId)).rejects.toThrow('至少保留一个账号');
 
-    await vault.clearAllAccounts();
-    expect(vault.profiles).toHaveLength(1);
+    await store.clearAllAccounts();
+    expect(store.profiles).toHaveLength(1);
     expect(storage.map.get('leyline-library-page-rows-0.6.0')).toBe(JSON.stringify({ characters: 8 }));
   });
 
-  it('exports and imports single and full-vault bundles, exports Mona JSON, and reconciles external localStorage edits', async () => {
+  it('exports and imports single and full-store bundles, exports Mona JSON, and reconciles external localStorage edits', async () => {
     const storage = createMemoryStorage();
     vi.stubGlobal('localStorage', storage.api);
 
     const writeText = vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal('navigator', { clipboard: { writeText } });
 
-    const vault = useAccountVaultStore();
-    const accountStore = useAccountStore();
-    await vault.hydrate();
-    const firstId = accountStore.account.id;
-    accountStore.commitEdit({
-      ...accountStore.account,
+    const store = useAccountStore();
+    await store.hydrate();
+    const firstId = store.account.id;
+    store.commitEdit({
+      ...store.account,
       name: '导出号',
       artifacts: [
         {
@@ -194,29 +202,29 @@ describe('multi-account vault store', () => {
         },
       ],
     });
-    await vault.flushActive();
+    await store.flushActive();
 
-    const copyResult = await vault.exportCurrentMona('copy');
+    const copyResult = await store.exportCurrentMona('copy');
     expect(copyResult.exportedCount).toBe(1);
     expect(writeText).toHaveBeenCalledTimes(1);
     expect(JSON.parse(writeText.mock.calls[0][0]).flower).toHaveLength(1);
 
-    const downloadResult = await vault.exportCurrentMona('download');
+    const downloadResult = await store.exportCurrentMona('download');
     expect(downloadResult.canceled).toBe(false);
     expect(adapters.download).toHaveBeenCalledTimes(1);
 
-    await vault.createProfile({ name: '第二号' });
-    expect(await vault.exportAllAccounts()).toBe(true);
+    await store.createProfile({ name: '第二号' });
+    expect(await store.exportAllAccounts()).toBe(true);
     const fullBundleText = JSON.stringify(adapters.download.mock.calls[1][0]);
 
-    await vault.clearAllAccounts();
-    expect(vault.profiles).toHaveLength(1);
+    await store.clearAllAccounts();
+    expect(store.profiles).toHaveLength(1);
 
-    const preview = await vault.previewImport(fullBundleText);
+    const preview = await store.previewImport(fullBundleText);
     expect(preview.entries).toHaveLength(2);
-    await vault.applyImport(preview, { conflictMode: 'overwrite', replaceAll: true });
-    expect(vault.profiles).toHaveLength(2);
-    expect(vault.profiles.some(p => p.meta.id === firstId)).toBe(true);
+    await store.applyImport(preview, { conflictMode: 'overwrite', replaceAll: true });
+    expect(store.profiles).toHaveLength(2);
+    expect(store.profiles.some(p => p.meta.id === firstId)).toBe(true);
 
     // Simulate an external localStorage mutation before reload.
     const rawMirror = JSON.parse(storage.map.get('leyline-account-0.6.0')!);
@@ -227,7 +235,7 @@ describe('multi-account vault store', () => {
     pinia = createPinia();
     setActivePinia(pinia);
 
-    const reloadedVault = useAccountVaultStore();
+    const reloadedVault = useAccountStore();
     const reloadedAccount = useAccountStore();
     await reloadedVault.hydrate();
     expect(reloadedAccount.account.name).toBe('外部修改名');
@@ -238,11 +246,10 @@ describe('multi-account vault store', () => {
     const storage = createMemoryStorage();
     vi.stubGlobal('localStorage', storage.api);
 
-    const vault = useAccountVaultStore();
-    const accountStore = useAccountStore();
-    await Promise.all([vault.hydrate(), vault.preloadMonaExportData()]);
-    accountStore.commitEdit({
-      ...accountStore.account,
+    const store = useAccountStore();
+    await Promise.all([store.hydrate(), store.preloadMonaExportData()]);
+    store.commitEdit({
+      ...store.account,
       artifacts: [
         {
           id: 'item-mona-fallback',
@@ -291,7 +298,7 @@ describe('multi-account vault store', () => {
       execCommand,
     });
 
-    const syncCopyPromise = vault.exportCurrentMona('copy');
+    const syncCopyPromise = store.exportCurrentMona('copy');
     // Cached catalog/main-table ensures Clipboard API is invoked synchronously within the click tick.
     expect(writeText).toHaveBeenCalledTimes(1);
     const result = await syncCopyPromise;
@@ -303,7 +310,7 @@ describe('multi-account vault store', () => {
     expect(JSON.parse(textarea.value).flower).toHaveLength(1);
 
     execResult = false;
-    await expect(vault.exportCurrentMona('copy')).rejects.toThrow('导出圣遗物');
+    await expect(store.exportCurrentMona('copy')).rejects.toThrow('导出圣遗物');
 
     const writeClipboard = vi.fn().mockResolvedValue(undefined);
     adapters.bridge = {
@@ -311,8 +318,28 @@ describe('multi-account vault store', () => {
       saveProject: vi.fn(),
       writeClipboard,
     };
-    await vault.exportCurrentMona('copy');
+    await store.exportCurrentMona('copy');
     expect(writeClipboard).toHaveBeenCalledTimes(1);
     expect(JSON.parse(writeClipboard.mock.calls[0][0]).flower).toHaveLength(1);
+  });
+
+  it('keeps account state isolated between independent Pinia instances', () => {
+    const storage = createMemoryStorage();
+    vi.stubGlobal('localStorage', storage.api);
+
+    const first = useAccountStore();
+    const firstId = first.account.id;
+    const otherPinia = createPinia();
+    setActivePinia(otherPinia);
+    const second = useAccountStore();
+    try {
+      expect(second).not.toBe(first);
+      expect(second.account.id).not.toBe(firstId);
+      second.commitEdit({ ...second.account, name: '第二实例' });
+      expect(first.account.name).not.toBe('第二实例');
+    } finally {
+      disposePinia(otherPinia);
+      setActivePinia(pinia);
+    }
   });
 });

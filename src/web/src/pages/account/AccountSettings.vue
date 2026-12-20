@@ -21,7 +21,6 @@ import { localDataErrorLabel } from '../../domain/shared/workbench-labels';
 import { useErrorToast } from '../../composables/use-error-toast';
 import { getDesktopBridge } from '../../platform/desktop';
 import { useAccountStore } from '../../stores/account';
-import { useAccountVaultStore } from '../../stores/account-vault';
 import { useLibraryPreferencesStore } from '../../stores/library-preferences';
 
 type LibraryTarget = 'characters' | 'loadouts' | 'artifacts' | 'combinations' | 'team';
@@ -31,12 +30,11 @@ const MonaImport = defineAsyncComponent(() => import('../imports/MonaImport.vue'
 
 const emit = defineEmits<{ navigate: [page: LibraryTarget] }>();
 const accountStore = useAccountStore();
-const vault = useAccountVaultStore();
 const libraryPreferences = useLibraryPreferencesStore();
 
 onMounted(() => {
-  void vault.hydrate();
-  void vault.preloadMonaExportData().catch(() => {});
+  void accountStore.hydrate();
+  void accountStore.preloadMonaExportData().catch(() => {});
 });
 
 const fileInput = ref<HTMLInputElement>();
@@ -64,13 +62,13 @@ watch(() => accountStore.account.id, () => {
   monaExportWarning.value = '';
 });
 
-const isBusy = computed(() => vault.busy || accountStore.busy || monaBusy.value);
-const summary = computed(() => vault.currentSummary);
+const isBusy = computed(() => accountStore.vaultBusy || accountStore.busy || monaBusy.value);
+const summary = computed(() => accountStore.currentSummary);
 useErrorToast(actionError, { format: localDataErrorLabel, onDismiss: () => { actionError.value = ''; } });
-useErrorToast(() => vault.error, { key: 'account-vault-error', format: localDataErrorLabel });
+useErrorToast(() => accountStore.vaultError, { key: 'account-vault-error', format: localDataErrorLabel });
 useErrorToast(() => accountStore.error, { key: 'account-store-error', format: localDataErrorLabel });
 
-const allTotals = computed(() => vault.profiles.reduce((totals, entry) => {
+const allTotals = computed(() => accountStore.profiles.reduce((totals, entry) => {
   const counts = entry.meta.id === accountStore.account.id ? summary.value : entry.summary;
   totals.characters += counts.characters;
   totals.artifacts += counts.artifacts;
@@ -78,7 +76,7 @@ const allTotals = computed(() => vault.profiles.reduce((totals, entry) => {
   return totals;
 }, { characters: 0, artifacts: 0, teams: 0 }));
 
-const deleteTarget = computed(() => vault.profiles.find(entry => entry.meta.id === deleteTargetId.value));
+const deleteTarget = computed(() => accountStore.profiles.find(entry => entry.meta.id === deleteTargetId.value));
 
 function resetBrowserSelections() {
   libraryPreferences.resetFiltersForAccount(accountStore.account.id);
@@ -89,7 +87,7 @@ function setActionError(cause: unknown, fallback: string) {
 }
 
 async function saveProfileMeta(patch: ProfileMetaPatch) {
-  await vault.updateProfileMeta(accountStore.account.id, patch);
+  await accountStore.updateProfileMeta(accountStore.account.id, patch);
 }
 
 async function handleCreateAccount() {
@@ -97,7 +95,7 @@ async function handleCreateAccount() {
   actionError.value = '';
   profileCard.value?.clearFieldError();
   try {
-    await vault.createProfile();
+    await accountStore.createProfile();
     resetBrowserSelections();
     if (modal.value === 'accounts') modal.value = '';
   } catch (cause) {
@@ -114,7 +112,7 @@ async function handleSwitch(accountId: string) {
   actionError.value = '';
   profileCard.value?.clearFieldError();
   try {
-    await vault.switchAccount(accountId);
+    await accountStore.switchAccount(accountId);
     resetBrowserSelections();
     if (modal.value === 'accounts') modal.value = '';
   } catch (cause) {
@@ -126,7 +124,7 @@ async function handleClone(accountId: string) {
   if (isBusy.value) return;
   actionError.value = '';
   try {
-    await vault.cloneProfile(accountId);
+    await accountStore.cloneProfile(accountId);
     resetBrowserSelections();
     if (modal.value === 'accounts') modal.value = '';
   } catch (cause) {
@@ -137,7 +135,7 @@ async function handleClone(accountId: string) {
 async function handleTogglePin(accountId: string, pinned: boolean) {
   actionError.value = '';
   try {
-    await vault.updateProfileMeta(accountId, { pinned });
+    await accountStore.updateProfileMeta(accountId, { pinned });
   } catch (cause) {
     setActionError(cause, '账号操作失败。');
   }
@@ -146,7 +144,7 @@ async function handleTogglePin(accountId: string, pinned: boolean) {
 async function handleMoveProfile(accountId: string, direction: 'up' | 'down') {
   actionError.value = '';
   try {
-    await vault.moveProfile(accountId, direction);
+    await accountStore.moveProfile(accountId, direction);
   } catch (cause) {
     setActionError(cause, '账号操作失败。');
   }
@@ -156,7 +154,7 @@ async function handleExportAccount(accountId: string) {
   if (isBusy.value) return;
   actionError.value = '';
   try {
-    await vault.exportAccount(accountId);
+    await accountStore.exportAccount(accountId);
   } catch (cause) {
     setActionError(cause, '导出此账号失败。');
   }
@@ -166,7 +164,7 @@ async function handleExportAll() {
   if (isBusy.value) return;
   actionError.value = '';
   try {
-    await vault.exportAllAccounts();
+    await accountStore.exportAllAccounts();
   } catch (cause) {
     setActionError(cause, '导出全部账号失败。');
   }
@@ -178,7 +176,7 @@ async function handleMonaExport(mode: 'download' | 'copy') {
   monaExportWarning.value = '';
   monaBusy.value = true;
   try {
-    const result = await vault.exportCurrentMona(mode);
+    const result = await accountStore.exportCurrentMona(mode);
     if (!result.canceled && result.unmappedCount > 0) {
       monaExportWarning.value = `含 ${result.unmappedCount} 件莫娜未收录套装，已按原名或英文标识导出：${result.unmappedSetNames.join('、')}`;
     }
@@ -197,7 +195,7 @@ async function handleMonaExport(mode: 'download' | 'copy') {
 async function openImportPreviewFromText(content: string) {
   actionError.value = '';
   try {
-    importPreview.value = await vault.previewImport(content);
+    importPreview.value = await accountStore.previewImport(content);
     modal.value = 'import';
   } catch (cause) {
     setActionError(cause, '账号文件无效或格式不受支持，现有账号保持不变。');
@@ -246,7 +244,7 @@ async function confirmImportPreview(options: { conflictMode: AccountImportConfli
   actionError.value = '';
   try {
     const beforeId = accountStore.account.id;
-    await vault.applyImport(importPreview.value, options);
+    await accountStore.applyImport(importPreview.value, options);
     if (accountStore.account.id !== beforeId) resetBrowserSelections();
     closeImportPreview();
   } catch (cause) {
@@ -258,7 +256,7 @@ async function confirmClearCurrent(scope: ClearAccountScope) {
   if (isBusy.value) return;
   actionError.value = '';
   try {
-    await vault.clearCurrentAccount(scope);
+    await accountStore.clearCurrentAccount(scope);
     resetBrowserSelections();
     modal.value = '';
   } catch (cause) {
@@ -272,7 +270,7 @@ async function confirmDeleteAccount() {
   try {
     const targetId = deleteTargetId.value;
     const wasActive = targetId === accountStore.account.id;
-    await vault.deleteProfile(targetId);
+    await accountStore.deleteProfile(targetId);
     if (wasActive) resetBrowserSelections();
     deleteTargetId.value = '';
   } catch (cause) {
@@ -285,7 +283,7 @@ async function confirmClearAll() {
   if (isBusy.value) return;
   actionError.value = '';
   try {
-    await vault.clearAllAccounts();
+    await accountStore.clearAllAccounts();
     resetBrowserSelections();
     modal.value = '';
   } catch (cause) {
@@ -329,9 +327,9 @@ function confirmRepairSets() {
     <AccountProfileCard
       ref="profileCard"
       :account="accountStore.account"
-      :active-profile="vault.activeProfile"
+      :active-profile="accountStore.activeProfile"
       :summary="summary"
-      :profile-count="vault.sortedProfiles.length"
+      :profile-count="accountStore.sortedProfiles.length"
       :busy="isBusy"
       :checking-sets="checkingSets"
       :copied-mona="copiedMona"
@@ -354,11 +352,11 @@ function confirmRepairSets() {
       <header class="section-header">
         <div class="section-heading">
           <h3>全部账号</h3>
-          <span class="meta-chip">共 {{ vault.sortedProfiles.length }} 个账号</span>
+          <span class="meta-chip">共 {{ accountStore.sortedProfiles.length }} 个账号</span>
           <span class="meta-chip">{{ allTotals.characters }} 位角色</span>
           <span class="meta-chip">{{ allTotals.artifacts }} 件圣遗物</span>
           <span class="meta-chip">{{ allTotals.teams }} 支队伍</span>
-          <span class="meta-chip">{{ formatByteSize(vault.totalBytes) }}</span>
+          <span class="meta-chip">{{ formatByteSize(accountStore.totalBytes) }}</span>
         </div>
       </header>
       <div class="action-row">
@@ -371,10 +369,10 @@ function confirmRepairSets() {
 
     <AccountListDialog
       v-if="modal === 'accounts'"
-      :profiles="vault.sortedProfiles"
+      :profiles="accountStore.sortedProfiles"
       :current-account-id="accountStore.account.id"
       :current-summary="summary"
-      :total-bytes="vault.totalBytes"
+      :total-bytes="accountStore.totalBytes"
       :busy="isBusy"
       @close="modal = ''"
       @create="handleCreateAccount"
@@ -445,7 +443,7 @@ function confirmRepairSets() {
       @cancel="modal = ''"
       @confirm="confirmClearAll"
     >
-      <p>清空全部 {{ vault.sortedProfiles.length }} 个账号（{{ allTotals.characters }} 位角色、{{ allTotals.artifacts }} 件圣遗物、{{ allTotals.teams }} 支队伍）并重置为空白账号。</p>
+      <p>清空全部 {{ accountStore.sortedProfiles.length }} 个账号（{{ allTotals.characters }} 位角色、{{ allTotals.artifacts }} 件圣遗物、{{ allTotals.teams }} 支队伍）并重置为空白账号。</p>
       <p>独立伤害记录、轴项目与界面设置保持不变。</p>
     </ConfirmationDialog>
   </section>

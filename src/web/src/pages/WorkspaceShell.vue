@@ -86,17 +86,13 @@ let stopAccountIdWatch: (() => void) | undefined;
 onMounted(async () => {
   mobileQuery.addEventListener('change', updateViewport);
   try {
-    const [{ useAccountStore }, { useAccountVaultStore }] = await Promise.all([
-      import('../stores/account'),
-      import('../stores/account-vault'),
-    ]);
+    const { useAccountStore } = await import('../stores/account');
     if (disposed) return;
     const accountStore = useAccountStore(pinia);
-    const accountVault = useAccountVaultStore(pinia);
     stopAccountIdWatch = watch(() => accountStore.account.id, () => {
       invalidateReferences();
     });
-    await accountVault.hydrate();
+    await accountStore.hydrate();
   } catch { /* Keep shell interactive even if vault bootstrap is delayed. */ }
 });
 

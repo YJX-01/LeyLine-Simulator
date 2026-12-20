@@ -116,6 +116,8 @@ test('artifact projection navigates from calculator, generates legal 5-star sets
   await tabGenerator.click();
   const generatorPanel = projection.getByRole('region', { name: '圣遗物生成', exact: true });
   await expect(generatorPanel).toBeVisible();
+  await expect(generatorPanel.locator('.panel-head')).toHaveCSS('display', 'flex');
+  await expect(generatorPanel.locator('.panel-title-group')).toHaveCSS('display', 'flex');
   const budgetModeBtn = generatorPanel.getByRole('button', { name: '标准词条预算', exact: true });
   if ((await budgetModeBtn.getAttribute('aria-pressed')) !== 'true') {
     await budgetModeBtn.click();
@@ -135,11 +137,15 @@ test('artifact projection navigates from calculator, generates legal 5-star sets
   const elixirTable = rerollPanel.getByRole('table', { name: '祝圣之霜各部位收益对比', exact: true });
   await expect(elixirTable).toBeVisible({ timeout: 30000 });
   expect(await elixirTable.locator('tbody tr').count()).toBeGreaterThan(0);
+  await expect(rerollPanel.locator('.panel-head')).toHaveCSS('display', 'flex');
+  await expect(rerollPanel.locator('.panel-title-group')).toHaveCSS('display', 'flex');
 
   // f) Switch to 成长推演, verify default FORM analytic solver runs directly and KPI cards + ECharts canvas render
   await tabEvolution.click();
   const evolutionPanel = projection.getByRole('region', { name: '成长推演', exact: true });
   await expect(evolutionPanel).toBeVisible();
+  await expect(evolutionPanel.locator('.panel-head')).toHaveCSS('display', 'flex');
+  await expect(evolutionPanel.locator('.panel-title-group')).toHaveCSS('display', 'flex');
   const maxRunsInput = evolutionPanel.getByRole('spinbutton', { name: '最大刷本次数', exact: true });
   await maxRunsInput.fill('30');
   await maxRunsInput.press('Enter');

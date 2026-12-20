@@ -38,6 +38,11 @@ test('supports modal account switching, team isolation, full-vault backup/clear,
   await artifactDialog.getByRole('button', { name: '确认入库', exact: true }).click();
   await expect(page.locator('.inventory-card')).toHaveCount(1);
 
+  // Library filters are scoped to the active account and return with it.
+  const artifactSearch = page.getByLabel('搜索圣遗物', { exact: true });
+  await artifactSearch.fill('绝缘之旗印');
+  await expect(artifactSearch).toHaveValue('绝缘之旗印');
+
   await page.getByTestId('workspace-nav-team').click();
   await page.locator('.library-empty').getByRole('button', { name: '新建队伍', exact: true }).click();
   const teamDialog = page.getByRole('dialog', { name: '新建队伍', exact: true });
@@ -61,6 +66,8 @@ test('supports modal account switching, team isolation, full-vault backup/clear,
   await expect(accountNav).toHaveText('账号');
   await page.getByTestId('workspace-nav-team').click();
   await expect(page.locator('.team-row')).toHaveCount(0);
+  await page.getByTestId('workspace-nav-artifacts').click();
+  await expect(page.getByLabel('搜索圣遗物', { exact: true })).toHaveValue('');
 
   // Reload and verify IndexedDB multi-account state survives; switch via modal with search.
   await page.reload();

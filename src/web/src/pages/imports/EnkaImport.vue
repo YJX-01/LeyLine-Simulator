@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useAccountStore } from '../../stores/account';
-import { useAccountVaultStore } from '../../stores/account-vault';
 import { fetchEnka, enkaErrorLabel } from '../../platform/enka';
 import { previewEnkaImport, confirmEnkaImport, type EnkaPreview } from '../../domain/imports/enka-import';
 import { useInventoryHistoryMerge } from '../../composables/use-inventory-history-merge';
@@ -14,8 +13,7 @@ import LibraryToolbar from '../../components/library/LibraryToolbar.vue';
 
 const emit = defineEmits<{ close: []; imported: [id: string] }>();
 const store = useAccountStore();
-const vault = useAccountVaultStore();
-onMounted(() => { void vault.hydrate(); });
+onMounted(() => { void store.hydrate(); });
 
 const uid = ref(store.account.uid ?? '');
 const busy = ref(false);
@@ -31,7 +29,7 @@ let inventoryBaseline = '';
 const cleanUid = computed(() => uid.value.trim());
 const validUidFormat = computed(() => /^\d{9,10}$/.test(cleanUid.value));
 const matchedAccount = computed(() => validUidFormat.value
-  ? vault.sortedProfiles.find(profile => profile.meta.uid === cleanUid.value && profile.meta.id !== store.account.id)
+  ? store.sortedProfiles.find(profile => profile.meta.uid === cleanUid.value && profile.meta.id !== store.account.id)
   : undefined);
 const uidConflictCreate = computed(() => validUidFormat.value
   && !matchedAccount.value
@@ -85,10 +83,10 @@ async function query() {
 }
 
 async function switchAndQuery(targetId: string) {
-  if (busy.value || vault.busy) return;
+  if (busy.value || store.vaultBusy) return;
   error.value = '';
   try {
-    await vault.switchAccount(targetId);
+    await store.switchAccount(targetId);
     await query();
   } catch (cause) {
     error.value = enkaErrorLabel(cause);
@@ -96,11 +94,11 @@ async function switchAndQuery(targetId: string) {
 }
 
 async function createAccountAndQuery() {
-  if (busy.value || vault.busy) return;
+  if (busy.value || store.vaultBusy) return;
   error.value = '';
   const identifier = cleanUid.value;
   try {
-    await vault.createProfile({ name: `UID ${identifier}`, uid: identifier });
+    await store.createProfile({ name: `UID ${identifier}`, uid: identifier });
     await query();
   } catch (cause) {
     error.value = enkaErrorLabel(cause);
@@ -145,8 +143,8 @@ defineExpose({ confirm, confirmLabel, canConfirm, hasPreview: computed(() => !!p
     <div v-if="matchedAccount || uidConflictCreate" class="uid-account-guide" role="status">
       <span v-if="matchedAccount">该 UID 已绑定账号「{{ matchedAccount.meta.name }}」</span>
       <span v-else>当前账号已绑定 UID {{ store.account.uid }}</span>
-      <button v-if="matchedAccount" type="button" class="ui-action soft" data-accent="electro" data-size="md" :disabled="busy || vault.busy" @click="switchAndQuery(matchedAccount.meta.id)">切换并查询</button>
-      <button v-else type="button" class="ui-action soft" data-accent="electro" data-size="md" :disabled="busy || vault.busy" @click="createAccountAndQuery">新建账号并查询</button>
+      <button v-if="matchedAccount" type="button" class="ui-action soft" data-accent="electro" data-size="md" :disabled="busy || store.vaultBusy" @click="switchAndQuery(matchedAccount.meta.id)">切换并查询</button>
+      <button v-else type="button" class="ui-action soft" data-accent="electro" data-size="md" :disabled="busy || store.vaultBusy" @click="createAccountAndQuery">新建账号并查询</button>
     </div>
     <template v-if="preview">
       <div class="preview-title">

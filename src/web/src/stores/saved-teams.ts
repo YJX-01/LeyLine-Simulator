@@ -5,6 +5,7 @@ import { ref } from 'vue';
 import { projectSchema, type Project } from '@leyline/schema';
 import { parseSavedTeam, readTeamSlots, teamNameLimit, type SavedTeam, type TeamSlot } from '../domain/account/team-members';
 import { removeInvalidStorageKey } from '../platform/local-cache-cleanup';
+import { useCalculatorSessionStore } from './calculator-session';
 
 export { teamNameLimit, type SavedTeam };
 const key = storageKeyFor('saved-teams');
@@ -24,7 +25,6 @@ function inferTeamAccountId(roster?: readonly (TeamSlot | null)[], project?: Pro
 export const useSavedTeamsStore = defineStore('saved-teams', () => {
   const teams = ref<SavedTeam[]>([]);
   const error = ref('');
-  const activeAccountId = ref('');
   let stored: string | null = null;
   let mirrorSynchronized = true;
   try {
@@ -63,12 +63,9 @@ export const useSavedTeamsStore = defineStore('saved-teams', () => {
     writeMirror(next, true);
     teams.value = next;
   }
-  function setActiveAccountId(id: string) {
-    activeAccountId.value = id;
-  }
   function teamsForAccount(accountId: string) {
     return teams.value.filter(team =>
-      team.accountId === accountId || (!team.accountId && (!activeAccountId.value || activeAccountId.value === accountId)));
+      team.accountId === accountId || !team.accountId);
   }
   function assignMissingAccountIds(defaultAccountId: string, knownAccountIds?: ReadonlySet<string>) {
     let changed = false;
@@ -111,7 +108,8 @@ export const useSavedTeamsStore = defineStore('saved-teams', () => {
     snapshot.timeline = [];
     snapshot.objective = {};
     const slots = readTeamSlots(roster ?? original?.slots, snapshot);
-    const ownerAccountId = accountId ?? original?.accountId ?? inferTeamAccountId(slots, snapshot) ?? (activeAccountId.value || undefined);
+    const ownerAccountId = accountId ?? original?.accountId ?? inferTeamAccountId(slots, snapshot)
+      ?? (useCalculatorSessionStore().activeAccountId || undefined);
     return writeTeam({
       ...original,
       id: original?.id ?? crypto.randomUUID(),
@@ -129,5 +127,5 @@ export const useSavedTeamsStore = defineStore('saved-teams', () => {
     const index = teamIndex(team);
     persist(teams.value.filter((_, current) => current !== index));
   }
-  return { teams, error, setActiveAccountId, teamsForAccount, assignMissingAccountIds, loadSnapshot, save, setFavorite, remove };
+  return { teams, error, teamsForAccount, assignMissingAccountIds, loadSnapshot, save, setFavorite, remove };
 });
