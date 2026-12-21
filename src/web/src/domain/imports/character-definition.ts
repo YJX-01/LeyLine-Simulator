@@ -46,6 +46,15 @@ export function applyCharacterDefinition(project: Project, actorId: string, file
   for (const record of next.timeline) if (record.actor === actorId && record.damage && findCharacterHit(character, record.damage.hit)) {
     record.damage.hit = characterHitRef(definition, record.damage.hit.hitId);
   }
+  if (next.actionStates) {
+    for (const state of next.actionStates) {
+      if (state.actorId !== actorId) continue;
+      state.actions = {
+        ...state.actions,
+        character: { namespace: definition.namespace, id: definition.id },
+      };
+    }
+  }
   actor.build.character = definition; actor.name = definition.identity.name;
   return schema.parse(next);
 }

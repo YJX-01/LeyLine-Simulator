@@ -2,10 +2,12 @@ import { characterHitRef } from '@leyline/schema';
 import { exportCharacterSnapshot } from '../../../../src/web/src/domain/imports/structured-character-import';
 import { talentLevelBonus } from '@leyline/schema';
 import { describe, expect, it } from 'vitest';
-import { getCharacter, DATA_VERSION } from '@leyline/game-data';
+import { getArtifactMain, getCharacter, getCharacterActions, getWeapon, DATA_VERSION } from '@leyline/game-data';
+import { definitionKey } from '@leyline/schema';
 import { copyCharacterDefinition, parseCharacterDefinition, prepareCharacterDefinition, applyCharacterDefinition } from '../../../../src/web/src/domain/imports/character-definition';
-import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
+import { createEmptyProject, importProject } from '../../../../src/web/src/domain/workbench/workbench-project';
 import { addActorFromBuild } from '../../../../src/web/src/domain/workbench/real-project';
+import { packDocument } from '../../../../src/web/src/domain/shared/content-document';
 import { createAccount } from '../../../../src/web/src/domain/account/account';
 import { previewEnkaImport } from '../../../../src/web/src/domain/imports/enka-import';
 import { hasRecordedReference, readRecordedReference } from '../../../helpers/recorded-reference';
@@ -65,5 +67,97 @@ describe('portable real character metadata', () => {
     const incompatible = copyCharacterDefinition(await getCharacter('jean'), DATA_VERSION);
     expect(() => applyCharacterDefinition(project, actorId, incompatible)).toThrow('当前队员');
     expect(() => applyCharacterDefinition(project, actorId, { ...file, dataVersion: 'unavailable-version' })).toThrow('版本');
+  });
+
+  it('applies copied Xingqiu catalog definition and round-trips through packed axis import', async () => {
+    const character = await getCharacter('xingqiu');
+    const weapon = await getWeapon('favoniussword');
+    const artifactMain = await getArtifactMain();
+    const build = {
+      kind: 'calculation-build' as const,
+      dataVersion: character.dataVersion,
+      character,
+      weapon,
+      sets: [],
+      artifacts: [],
+      artifactMain,
+      level: 90,
+      ascension: 6,
+      constellation: 0,
+      talents: { normal: 1, skill: 1, burst: 1 },
+      weaponLevel: 90,
+      weaponAscension: 6,
+      refinement: 1,
+      sources: [{ id: 'main', kind: 'repo' as const, repository: 'Rafs-kk/LunaGC-6.6-res', commit: 'b0501c5d89767ead5f647869a2412521447f7682', path: 'ExcelBinOutput/ReliquaryLevelExcelConfigData.json' }],
+      artifactMainSourceRefs: ['main'],
+    };
+    const project = createEmptyProject();
+    const actorId = addActorFromBuild(project, build);
+    const copy = copyCharacterDefinition(character, build.dataVersion);
+    const next = applyCharacterDefinition(project, actorId, copy);
+    expect(next.candidate.actors[0].build!.character.id).toBe(copy.id);
+    expect(next.candidate.actors[0].build!.character.origin).toBe('custom');
+
+    const skill = copy.talents.find(entry => entry.category === 'skill')!;
+    const prepared = prepareCharacterDefinition(copy, { [JSON.stringify([skill.id, '0', '0'])]: '2.5' });
+    const withPrepared = applyCharacterDefinition(project, actorId, prepared);
+    expect(withPrepared.candidate.actors[0].build!.character.talents.find(entry => entry.id === skill.id)!.parameters[0].values[0]).toBe(2.5);
+
+    const packed = JSON.stringify(packDocument('axis', next));
+    const reimported = importProject(packed);
+    expect(reimported.candidate.actors[0].build!.character.id).toBe(copy.id);
+    expect(reimported.candidate.actors[0].name).toBe(copy.identity.name);
+  });
+
+  it('rebinds attached actionStates to the custom character snapshot when applying a copied definition', async () => {
+    const character = await getCharacter('xingqiu');
+    const weapon = await getWeapon('favoniussword');
+    const artifactMain = await getArtifactMain();
+    const actions = (await getCharacterActions(character))!;
+    expect(actions).not.toBeNull();
+    const smKey = definitionKey(actions.calculation.stateMachine);
+    const sm = actions.calculation.bundle.stateMachines.find(entry => definitionKey(entry.identity) === smKey);
+    const initial = Object.fromEntries(
+      (sm?.states ?? []).map(state => [state.key, { value: state.inactiveValue, expiresAtMs: null }]),
+    );
+    const build = {
+      kind: 'calculation-build' as const,
+      dataVersion: character.dataVersion,
+      character,
+      weapon,
+      sets: [],
+      artifacts: [],
+      artifactMain,
+      level: 90,
+      ascension: 6,
+      constellation: 0,
+      talents: { normal: 1, skill: 1, burst: 1 },
+      weaponLevel: 90,
+      weaponAscension: 6,
+      refinement: 1,
+      sources: [{ id: 'main', kind: 'repo' as const, repository: 'Rafs-kk/LunaGC-6.6-res', commit: 'b0501c5d89767ead5f647869a2412521447f7682', path: 'ExcelBinOutput/ReliquaryLevelExcelConfigData.json' }],
+      artifactMainSourceRefs: ['main'],
+    };
+    const project = createEmptyProject();
+    const actorId = addActorFromBuild(project, build);
+    project.actionStates = [{ actorId, startMs: 0, actions, initial }];
+    const beforeActionChar = project.actionStates[0].actions.character;
+    const copy = copyCharacterDefinition(character, build.dataVersion);
+
+    const next = applyCharacterDefinition(project, actorId, copy);
+    expect(next.candidate.actors[0].build!.character.id).toBe(copy.id);
+    expect(next.actionStates![0].actions.character).toEqual({
+      namespace: copy.namespace,
+      id: copy.id,
+    });
+    expect(project.actionStates[0].actions.character).toEqual(beforeActionChar);
+
+    const packed = JSON.stringify(packDocument('axis', next));
+    const reimported = importProject(packed);
+    expect(reimported.candidate.actors[0].build!.character.id).toBe(copy.id);
+    expect(reimported.actionStates![0].actions.character).toEqual({
+      namespace: copy.namespace,
+      id: copy.id,
+    });
   });
 });
