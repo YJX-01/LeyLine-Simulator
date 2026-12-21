@@ -1,13 +1,17 @@
-import { onActivated, onBeforeUnmount, onDeactivated, ref, shallowRef, watch } from 'vue';
+import { onActivated, onBeforeUnmount, onDeactivated, ref, shallowRef, watch, type ComputedRef } from 'vue';
 import type { RollTierMode } from '@leyline/engine';
+import type { DamageCalculatorDocument } from '@leyline/schema';
 import { useCalculatorEvaluation } from '../../composables/use-calculator-evaluation';
 import { useDamageAnalysis } from '../../composables/use-damage-analysis';
+import type { VisualizationAnalysisResult, VisualizationOptions, VisualizationTargetInput } from '../../domain/analysis/types';
 import { useAccountStore } from '../../stores/account';
 import { useArtifactCombinationsStore } from '../../stores/artifact-combinations';
 import { useCalculatorSessionStore } from '../../stores/calculator-session';
 import { useCharacterLoadoutsStore } from '../../stores/character-loadouts';
 import type {
   ActionFeedback,
+  AnalysisPageSession,
+  AnalysisTargetContext,
   AnalysisViewMode,
   PreviewCandidateState,
   PreviewTimelineProjectState,
@@ -16,7 +20,6 @@ import type {
 import { useAnalysisCandidateActions } from './use-analysis-candidate-actions';
 import { useAnalysisFormulaView } from './use-analysis-formula-view';
 import { useAnalysisTargetSource } from './use-analysis-target-source';
-import { useAnalysisVisualizationSync } from './use-analysis-visualization-sync';
 
 export type {
   ActionFeedback,
@@ -25,37 +28,89 @@ export type {
   UseDamageAnalysisPageOptions,
 } from './damage-analysis-types';
 
+type VisualizationRunner = (
+  target: DamageCalculatorDocument | VisualizationTargetInput,
+  options: VisualizationOptions,
+) => Promise<VisualizationAnalysisResult | null>;
+
+function bindVisualizationSync(
+  session: AnalysisPageSession,
+  target: AnalysisTargetContext,
+  activeTimelineTarget: ComputedRef<VisualizationTargetInput | undefined>,
+  runVisualization: VisualizationRunner,
+  keyState: { get: () => string; set: (key: string) => void },
+): void {
+  const { account, ownerAccountId } = session.stores;
+  const { isPageActive, viewMode, rollTier, critMode, preview } = session.ui;
+  const { viz } = session.services;
+  const { timeline, project, active, role } = target;
+  const resolveMode = () => session.getMode?.() ?? viewMode.value;
+
+  watch(timeline.targetKey, (next, prev) => {
+    if (next !== prev && (!isPageActive.value || resolveMode() !== 'visualization')) viz.reset();
+  });
+
+  watch(
+    [
+      isPageActive,
+      resolveMode,
+      timeline.isTimelineSource,
+      active.displayDocument,
+      role.selectedLabel,
+      activeTimelineTarget,
+      () => project.axisStore.value?.currentSignature,
+      rollTier,
+      critMode,
+    ],
+    ([isActive, mode, timelineMode, doc, label, timelineTarget, _axisSig, tier, crit]) => {
+      if (account.account.id !== ownerAccountId) return;
+      if (timelineMode) {
+        if (!timelineTarget) { viz.reset(); return; }
+        if (!isActive || mode !== 'visualization') { if (viz.loading.value) viz.reset(); return; }
+        const targetKey = timeline.targetKey.value;
+        const key = JSON.stringify({ targetKey, tier });
+        if (key === keyState.get() && (viz.result.value || viz.loading.value)) return;
+        keyState.set(key);
+        viz.analyzedTimelineKey.value = '';
+        void runVisualization(timelineTarget, { tier, critMode: 'expected' }).then(res => {
+          if (res && keyState.get() === key && timeline.targetKey.value === targetKey) {
+            viz.analyzedTimelineKey.value = targetKey;
+          }
+        });
+        return;
+      }
+      if (!doc?.recordId || !label) { viz.reset(); return; }
+      if (!isActive || mode !== 'visualization') { if (viz.loading.value) viz.reset(); return; }
+      const key = JSON.stringify({ doc, tier, critMode: crit });
+      if (key === keyState.get() && (viz.result.value || viz.loading.value)) return;
+      keyState.set(key);
+      viz.analyzedTimelineKey.value = '';
+      void runVisualization(doc, { tier, critMode: crit });
+    },
+    { immediate: true },
+  );
+
+  watch(
+    () => project.axisStore.value?.currentSignature,
+    () => {
+      preview.clear();
+      if (!isPageActive.value || resolveMode() !== 'visualization') viz.reset();
+      else viz.clearMatch();
+    },
+  );
+}
+
 /** Coordinate live calculator bridge, saved snapshot loading, visualization worker, and optimizer writeback actions. */
 export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDamageAnalysisPageOptions) {
   const account = useAccountStore();
   const ownerAccountId = scopedAccountId || account.account.id;
-  const artifactCombinations = useArtifactCombinationsStore();
-  const calculatorSession = useCalculatorSessionStore();
-  const characterLoadouts = useCharacterLoadoutsStore();
-
-  const {
-    working: localWorking,
-    criticalResult: localCriticalResult,
-    expectedResult: localExpectedResult,
-    disposeWorker,
-    invalidate,
-    evaluate,
-  } = useCalculatorEvaluation();
-
-  const {
-    loading: analysisLoading,
-    error: analysisError,
-    result: analysisResult,
-    analyze: runVisualization,
-    invalidate: invalidateVisualization,
-    dispose: disposeVisualization,
-  } = useDamageAnalysis();
+  const calcWorker = useCalculatorEvaluation();
+  const analysisWorker = useDamageAnalysis();
 
   const viewMode = ref<AnalysisViewMode>(options?.getMode?.() ?? options?.initialMode ?? 'visualization');
   const isPageActive = ref(true);
   const rollTier = ref<RollTierMode>('average');
   const analysisCritMode = ref<'expected' | 'critical'>('expected');
-
   const previewCandidate = shallowRef<PreviewCandidateState>();
   const previewTimelineProject = shallowRef<PreviewTimelineProjectState>();
   const actionFeedback = ref<ActionFeedback>();
@@ -65,160 +120,97 @@ export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDam
   let lastAnalyzedKey = '';
   let clearExpectedTimelineCache = () => {};
 
-  function clearPreview() {
+  const clearPreview = () => {
     previewRequest++;
     previewCandidate.value = undefined;
     previewTimelineProject.value = undefined;
     clearExpectedTimelineCache();
-  }
-
-  function clearVisualizationMatch() {
+  };
+  const clearVisualizationMatch = () => {
     lastAnalyzedKey = '';
     analyzedTimelineKey.value = '';
-  }
-
-  function resetVisualization() {
+  };
+  const resetVisualization = () => {
     clearVisualizationMatch();
-    invalidateVisualization();
-  }
+    analysisWorker.invalidate();
+  };
 
   if (options?.getMode) {
-    watch(
-      () => options.getMode!(),
-      next => {
-        viewMode.value = next;
-      },
-      { immediate: true, flush: 'sync' },
-    );
+    watch(() => options.getMode!(), next => { viewMode.value = next; }, { immediate: true, flush: 'sync' });
   }
 
-  const target = useAnalysisTargetSource({
-    account,
-    ownerAccountId,
-    artifactCombinations,
-    calculatorSession,
-    getAxisStore: options?.getAxisStore,
-    getAxisEditorStore: options?.getAxisEditorStore,
-    onRequestAxis: options?.onRequestAxis,
-    previewCandidate,
-    previewTimelineProject,
-    actionFeedback,
-    clearPreview,
-    resetVisualization,
-    invalidateCalculator: invalidate,
-    evaluateCalculator: evaluate,
+  const session: AnalysisPageSession = {
+    stores: {
+      account,
+      ownerAccountId,
+      combinations: useArtifactCombinationsStore(),
+      loadouts: useCharacterLoadoutsStore(),
+      calculatorSession: useCalculatorSessionStore(),
+    },
+    axis: {
+      getAxisStore: options?.getAxisStore,
+      getAxisEditorStore: options?.getAxisEditorStore,
+      onRequestAxis: options?.onRequestAxis,
+      onShowVisualization: options?.onShowVisualization,
+    },
+    ui: {
+      isPageActive,
+      viewMode,
+      rollTier,
+      critMode: analysisCritMode,
+      feedback: actionFeedback,
+      preview: {
+        candidate: previewCandidate,
+        timelineProject: previewTimelineProject,
+        clear: clearPreview,
+        nextToken: () => ++previewRequest,
+        isCurrentToken: token => token === previewRequest,
+      },
+    },
+    services: {
+      calc: {
+        working: calcWorker.working,
+        criticalResult: calcWorker.criticalResult,
+        expectedResult: calcWorker.expectedResult,
+        invalidate: calcWorker.invalidate,
+        evaluate: calcWorker.evaluate,
+      },
+      viz: {
+        loading: analysisWorker.loading,
+        result: analysisWorker.result,
+        analyzedTimelineKey,
+        clearMatch: clearVisualizationMatch,
+        reset: resetVisualization,
+      },
+    },
+    getMode: options?.getMode,
+  };
+
+  const target = useAnalysisTargetSource(session);
+  const formula = useAnalysisFormulaView({ session, target: target.context });
+  clearExpectedTimelineCache = formula.clearExpectedTimelineCache;
+  const candidateActions = useAnalysisCandidateActions({ session, target: target.context });
+
+  bindVisualizationSync(session, target.context, target.activeTimelineTarget, analysisWorker.analyze, {
+    get: () => lastAnalyzedKey,
+    set: key => { lastAnalyzedKey = key; },
   });
 
   onActivated(() => {
-    if (options?.getMode) {
-      viewMode.value = options.getMode();
-    }
+    if (options?.getMode) viewMode.value = options.getMode();
     isPageActive.value = true;
     target.applyPendingTimelineAnalysis();
   });
-
   onDeactivated(() => {
     isPageActive.value = false;
     target.savedPickerOpen.value = false;
     clearExpectedTimelineCache();
-    if (analysisLoading.value) {
-      resetVisualization();
-    }
+    if (analysisWorker.loading.value) resetVisualization();
   });
-
   onBeforeUnmount(() => {
     clearExpectedTimelineCache();
-    disposeWorker();
-    disposeVisualization();
-  });
-
-  const formula = useAnalysisFormulaView({
-    account,
-    isTimelineSource: target.isTimelineSource,
-    timelineScope: target.timelineScope,
-    timelineRecordIds: target.timelineRecordIds,
-    activeTimeRange: target.activeTimeRange,
-    timelineTargetSignature: target.timelineTargetSignature,
-    currentTimelineTargetKey: target.currentTimelineTargetKey,
-    axisStore: target.axisStore,
-    axisProject: target.axisProject,
-    axisResult: target.axisResult,
-    effectiveTimelineProject: target.effectiveTimelineProject,
-    effectiveTimelineResult: target.effectiveTimelineResult,
-    timelineSingleRecord: target.timelineSingleRecord,
-    liveSnapshot: target.liveSnapshot,
-    loadedSaved: target.loadedSaved,
-    loadingSaved: target.loadingSaved,
-    previewCandidate,
-    previewTimelineProject,
-    effectiveDisplayDocument: target.effectiveDisplayDocument,
-    activeRecord: target.activeRecord,
-    activeActor: target.activeActor,
-    activeHitOwner: target.activeHitOwner,
-    activeStandalone: target.activeStandalone,
-    localWorking,
-    localCriticalResult,
-    localExpectedResult,
-    analysisLoading,
-    analysisResult,
-    analyzedTimelineKey,
-  });
-
-  clearExpectedTimelineCache = formula.clearExpectedTimelineCache;
-
-  useAnalysisVisualizationSync({
-    account,
-    ownerAccountId,
-    isPageActive,
-    viewMode,
-    getMode: options?.getMode,
-    isTimelineSource: target.isTimelineSource,
-    effectiveDisplayDocument: target.effectiveDisplayDocument,
-    activeSelectedLabel: target.activeSelectedLabel,
-    activeTimelineTarget: target.activeTimelineTarget,
-    currentTimelineTargetKey: target.currentTimelineTargetKey,
-    axisStore: target.axisStore,
-    rollTier,
-    analysisCritMode,
-    analysisLoading,
-    analysisResult,
-    analyzedTimelineKey,
-    runVisualization,
-    clearPreview,
-    resetVisualization,
-    clearVisualizationMatch,
-    getLastAnalyzedKey: () => lastAnalyzedKey,
-    setLastAnalyzedKey: key => { lastAnalyzedKey = key; },
-  });
-
-  const candidateActions = useAnalysisCandidateActions({
-    account,
-    artifactCombinations,
-    characterLoadouts,
-    isTimelineSource: target.isTimelineSource,
-    isViewingSaved: target.isViewingSaved,
-    axisStore: target.axisStore,
-    axisProject: target.axisProject,
-    activeDocument: target.activeDocument,
-    liveSnapshot: target.liveSnapshot,
-    loadedSaved: target.loadedSaved,
-    baseActor: target.baseActor,
-    activeAccountCharacter: target.activeAccountCharacter,
-    activeRoleName: target.activeRoleName,
-    viewMode,
-    previewCandidate,
-    previewTimelineProject,
-    actionFeedback,
-    loadError: target.loadError,
-    nextPreviewToken: () => ++previewRequest,
-    isCurrentPreviewToken: token => token === previewRequest,
-    clearPreview,
-    clearVisualizationMatch,
-    resetVisualization,
-    invalidateCalculator: invalidate,
-    evaluateCalculator: evaluate,
-    syncWithCalculator: target.syncWithCalculator,
-    onShowVisualization: options?.onShowVisualization,
+    calcWorker.disposeWorker();
+    analysisWorker.dispose();
   });
 
   return {
@@ -241,9 +233,9 @@ export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDam
     hasAnalyzableTarget: target.hasAnalyzableTarget,
     rollTier,
     analysisCritMode,
-    analysisLoading,
-    analysisError,
-    analysisResult,
+    analysisLoading: analysisWorker.loading,
+    analysisError: analysisWorker.error,
+    analysisResult: analysisWorker.result,
     previewCandidate,
     activePreviewCandidate: target.activePreviewCandidate,
     activeTimelineOptimizeTarget: target.activeTimelineOptimizeTarget,

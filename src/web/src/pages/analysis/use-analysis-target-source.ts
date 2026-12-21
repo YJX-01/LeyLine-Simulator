@@ -1,15 +1,20 @@
 import { computed, ref, shallowRef, watch, type Ref, type ShallowRef } from 'vue';
 import type { Project } from '@leyline/schema';
-import type { useCalculatorEvaluation } from '../../composables/use-calculator-evaluation';
 import type { AnalysisSourceKind, VisualizationTargetInput } from '../../domain/analysis/types';
-import { realElementLabel, recordLabel } from '../../domain/shared/workbench-labels';
-import { stripSeparatorDot } from '../../domain/timeline';
+import { realElementLabel } from '../../domain/shared/workbench-labels';
 import { loadSavedDamage } from '../../platform/saved-damage';
-import type { useAccountStore } from '../../stores/account';
-import type { useArtifactCombinationsStore } from '../../stores/artifact-combinations';
-import type { TimelineTimeRange, useAxisEditorStore } from '../../stores/axis-editor';
-import type { useAxisWorkspaceStore } from '../../stores/axis-workspace';
-import type { TimelineAnalysisScope, useCalculatorSessionStore } from '../../stores/calculator-session';
+import type { TimelineTimeRange } from '../../stores/axis-editor';
+import type { TimelineAnalysisScope } from '../../stores/calculator-session';
+import {
+  buildTimelineTargetKey,
+  resolveActiveDocumentActors,
+  resolveAnalysisDisplayLabels,
+  resolveAutoFallbackTimelineScope,
+  resolveFavoriteLevelsMap,
+  resolvePendingTimelineHandoff,
+  resolveTimelineScopeCounts,
+  resolveTimelineTargetDisplay,
+} from './analysis-target-resolution';
 import {
   collectEquippedByOthersIds,
   collectEquippedOutsideTeamIds,
@@ -18,67 +23,25 @@ import {
   resolveActiveAccountCharacter,
   resolveTimelineScopeRecordIds,
 } from './damage-analysis-helpers';
-import type {
-  ActionFeedback,
-  LoadedSavedDamageState,
-  PreviewCandidateState,
-  PreviewTimelineProjectState,
-} from './damage-analysis-types';
+import type { AnalysisPageSession, AnalysisTargetContext, LoadedSavedDamageState } from './damage-analysis-types';
 
-export interface UseAnalysisTargetSourceOptions {
-  account: ReturnType<typeof useAccountStore>;
-  ownerAccountId: string;
-  artifactCombinations: ReturnType<typeof useArtifactCombinationsStore>;
-  calculatorSession: ReturnType<typeof useCalculatorSessionStore>;
-  getAxisStore?: () => ReturnType<typeof useAxisWorkspaceStore> | undefined;
-  getAxisEditorStore?: () => ReturnType<typeof useAxisEditorStore> | undefined;
-  onRequestAxis?: () => void;
-  previewCandidate: ShallowRef<PreviewCandidateState | undefined>;
-  previewTimelineProject: ShallowRef<PreviewTimelineProjectState | undefined>;
-  actionFeedback: Ref<ActionFeedback | undefined>;
-  clearPreview: () => void;
-  resetVisualization: () => void;
-  invalidateCalculator: () => void;
-  evaluateCalculator: ReturnType<typeof useCalculatorEvaluation>['evaluate'];
-}
-
-/**
- * Manage analysis source switching (live calculator, saved snapshot, or timeline scope),
- * pending axis selection/range handoff, saved document loading, and derived target metadata.
- */
-export function useAnalysisTargetSource(options: UseAnalysisTargetSourceOptions) {
-  const {
-    account,
-    ownerAccountId,
-    artifactCombinations,
-    calculatorSession,
-    previewCandidate,
-    previewTimelineProject,
-    actionFeedback,
-    clearPreview,
-    resetVisualization,
-    invalidateCalculator,
-    evaluateCalculator,
-  } = options;
-
-  const analysisSource = ref<AnalysisSourceKind>('calculator');
-  const timelineScope = ref<TimelineAnalysisScope>('all');
-  const pendingAxisSelection = ref<string[] | null>(null);
-  const pendingAxisTimeRange = ref<TimelineTimeRange | null>(null);
-  const pendingScopeAutoFallback = ref(false);
-
-  const savedPickerOpen = ref(false);
-  const loadedSaved = shallowRef<LoadedSavedDamageState>();
-  const loadingSaved = ref(false);
-  const loadError = ref('');
-
-  let loadRequest = 0;
+function createAnalysisTargetDerivers(
+  session: AnalysisPageSession,
+  state: {
+    analysisSource: Ref<AnalysisSourceKind>;
+    timelineScope: Ref<TimelineAnalysisScope>;
+    pendingAxisSelection: Ref<string[] | null>;
+    loadedSaved: ShallowRef<LoadedSavedDamageState | undefined>;
+  },
+) {
+  const { account, ownerAccountId, combinations: artifactCombinations, calculatorSession } = session.stores;
+  const { axis, ui } = session;
+  const { preview } = ui;
 
   const liveSnapshot = computed(() => calculatorSession.snapshotFor(ownerAccountId));
-
-  const axisStore = computed(() => options.getAxisStore?.());
-  const axisEditorStore = computed(() => options.getAxisEditorStore?.());
-  const isTimelineSource = computed(() => analysisSource.value === 'timeline');
+  const axisStore = computed(() => axis.getAxisStore?.());
+  const axisEditorStore = computed(() => axis.getAxisEditorStore?.());
+  const isTimelineSource = computed(() => state.analysisSource.value === 'timeline');
   const axisProject = computed<Project | undefined>(() => axisStore.value?.project);
   const axisResult = computed(() => axisStore.value?.projectionResult);
 
@@ -86,402 +49,118 @@ export function useAnalysisTargetSource(options: UseAnalysisTargetSourceOptions)
     resolveTimelineScopeRecordIds(
       axisProject.value,
       axisEditorStore.value?.selectedIds ?? [],
-      pendingAxisSelection.value ?? [],
+      state.pendingAxisSelection.value ?? [],
       axisEditorStore.value?.timeRange ?? null,
     ),
   );
-
-  const timelineScopeCounts = computed<Record<TimelineAnalysisScope, number>>(() => ({
-    selection: timelineScopeRecordIds.value.selection.length,
-    'time-range': timelineScopeRecordIds.value['time-range'].length,
-    objective: timelineScopeRecordIds.value.objective.length,
-    all: timelineScopeRecordIds.value.all.length,
-  }));
-
-  const timelineRecordIds = computed(() => timelineScopeRecordIds.value[timelineScope.value]);
+  const timelineScopeCounts = computed(() => resolveTimelineScopeCounts(timelineScopeRecordIds.value));
+  const timelineRecordIds = computed(() => timelineScopeRecordIds.value[state.timelineScope.value]);
   const activeTimeRange = computed(() => axisEditorStore.value?.timeRange ?? null);
   const timelineDurationBoundsMs = computed(() => computeTimelineDurationBoundsMs(axisProject.value));
-
-  const effectiveTimelineProject = computed<Project | undefined>(() =>
-    previewTimelineProject.value?.project ?? axisProject.value,
-  );
-  const effectiveTimelineResult = computed(() =>
-    previewTimelineProject.value?.evalResult ?? axisResult.value,
-  );
+  const effectiveTimelineProject = computed<Project | undefined>(() => preview.timelineProject.value?.project ?? axisProject.value);
+  const effectiveTimelineResult = computed(() => preview.timelineProject.value?.evalResult ?? axisResult.value);
   const timelineTargetSignature = computed(() => axisStore.value?.currentSignature ?? '');
   const timelineTimeUnit = computed(() => axisEditorStore.value?.timeUnit ?? 's');
   const timelineFps = computed(() => axisEditorStore.value?.fps ?? 60);
-
   const timelineSingleRecord = computed(() => {
     if (!isTimelineSource.value || timelineRecordIds.value.length !== 1) return undefined;
     const id = timelineRecordIds.value[0];
     return effectiveTimelineProject.value?.timeline.find(entry => entry.id === id);
   });
 
-  function resolveAutoFallbackScope() {
-    if (timelineScope.value === 'selection' && !timelineScopeCounts.value.selection) {
-      if (timelineScopeCounts.value['time-range'] > 0) timelineScope.value = 'time-range';
-      else if (timelineScopeCounts.value.objective > 0) timelineScope.value = 'objective';
-      else timelineScope.value = 'all';
-    }
-  }
-
-  function flushPendingAxisHandoff() {
-    const editor = axisEditorStore.value;
-    if (!editor) return;
-    if (pendingAxisSelection.value) {
-      editor.setSelection([...pendingAxisSelection.value]);
-      pendingAxisSelection.value = null;
-    }
-    if (pendingAxisTimeRange.value) {
-      editor.setTimeRange(pendingAxisTimeRange.value);
-      pendingAxisTimeRange.value = null;
-    }
-    if (pendingScopeAutoFallback.value && axisProject.value) {
-      pendingScopeAutoFallback.value = false;
-      resolveAutoFallbackScope();
-    }
-  }
-
-  watch([axisEditorStore, axisProject], flushPendingAxisHandoff, { immediate: true });
-
-  function setAnalysisSource(next: AnalysisSourceKind) {
-    if (analysisSource.value === next) return;
-    analysisSource.value = next;
-    clearPreview();
-    actionFeedback.value = undefined;
-    resetVisualization();
-    if (next === 'timeline') {
-      loadRequest++;
-      loadingSaved.value = false;
-      loadedSaved.value = undefined;
-      loadError.value = '';
-      invalidateCalculator();
-      options.onRequestAxis?.();
-      if (axisProject.value) {
-        pendingScopeAutoFallback.value = false;
-        resolveAutoFallbackScope();
-      } else {
-        pendingScopeAutoFallback.value = true;
-      }
-    } else {
-      pendingScopeAutoFallback.value = false;
-    }
-  }
-
-  function setTimelineScope(scope: TimelineAnalysisScope) {
-    timelineScope.value = scope;
-    clearPreview();
-    resetVisualization();
-    pendingScopeAutoFallback.value = false;
-    if (scope === 'time-range' && axisEditorStore.value && !axisEditorStore.value.timeRange && timelineScopeCounts.value.all > 0) {
-      axisEditorStore.value.setTimeRange({
-        startMs: 0,
-        endMs: Math.max(timelineDurationBoundsMs.value, 5000),
-      });
-    }
-  }
-
-  function updateTimelineRange(range: TimelineTimeRange | null) {
-    pendingAxisTimeRange.value = null;
-    clearPreview();
-    resetVisualization();
-    axisEditorStore.value?.setTimeRange(range);
-  }
-
-  function applyPendingTimelineAnalysis() {
-    const intent = calculatorSession.consumePendingTimelineAnalysis(ownerAccountId);
-    if (!intent) return;
-    options.onRequestAxis?.();
-    loadRequest++;
-    loadingSaved.value = false;
-    loadedSaved.value = undefined;
-    loadError.value = '';
-    invalidateCalculator();
-    clearPreview();
-    actionFeedback.value = undefined;
-    resetVisualization();
-    pendingScopeAutoFallback.value = false;
-    analysisSource.value = 'timeline';
-    timelineScope.value = intent.scope;
-    if (intent.scope === 'selection' && intent.recordIds?.length) {
-      if (axisEditorStore.value) {
-        axisEditorStore.value.setSelection([...intent.recordIds]);
-        pendingAxisSelection.value = null;
-      } else {
-        pendingAxisSelection.value = [...intent.recordIds];
-      }
-    } else {
-      pendingAxisSelection.value = null;
-    }
-    if (intent.timeRange) {
-      if (axisEditorStore.value) {
-        axisEditorStore.value.setTimeRange(intent.timeRange);
-        pendingAxisTimeRange.value = null;
-      } else {
-        pendingAxisTimeRange.value = { ...intent.timeRange };
-      }
-    } else {
-      pendingAxisTimeRange.value = null;
-    }
-  }
-
-  watch(() => calculatorSession.pendingTimelineAnalysis?.seq, applyPendingTimelineAnalysis, { immediate: true });
-
-  const isViewingSaved = computed(() => !isTimelineSource.value && Boolean(loadedSaved.value));
-  const activeDocument = computed(() => (isTimelineSource.value ? undefined : (loadedSaved.value?.document ?? liveSnapshot.value?.document)));
-  const effectiveDisplayDocument = computed(() => (isTimelineSource.value ? undefined : (previewCandidate.value?.document ?? activeDocument.value)));
-
-  const activeRecord = computed(() => {
-    const doc = effectiveDisplayDocument.value;
-    if (!doc?.recordId) return undefined;
-    return doc.project.timeline.find(entry => entry.id === doc.recordId);
-  });
-
-  const activeActor = computed(() => {
-    const doc = effectiveDisplayDocument.value;
-    if (!doc) return undefined;
-    return doc.project.candidate.actors.find(entry => entry.id === doc.actorId);
-  });
-
-  const activeHitOwner = computed(() => {
-    const doc = effectiveDisplayDocument.value;
-    if (!doc) return undefined;
-    const record = activeRecord.value;
-    return record ? doc.project.candidate.actors.find(entry => entry.id === record.actor) : activeActor.value;
-  });
+  const isViewingSaved = computed(() => !isTimelineSource.value && Boolean(state.loadedSaved.value));
+  const activeDocument = computed(() => (isTimelineSource.value ? undefined : (state.loadedSaved.value?.document ?? liveSnapshot.value?.document)));
+  const effectiveDisplayDocument = computed(() => (isTimelineSource.value ? undefined : (preview.candidate.value?.document ?? activeDocument.value)));
+  const activeActors = computed(() => resolveActiveDocumentActors(effectiveDisplayDocument.value));
+  const activeRecord = computed(() => activeActors.value.record);
+  const activeActor = computed(() => activeActors.value.actor);
+  const activeHitOwner = computed(() => activeActors.value.hitOwner);
 
   const savedDerivedContext = computed(() => {
-    const doc = loadedSaved.value?.document;
+    const doc = state.loadedSaved.value?.document;
     return doc ? deriveSavedDamageContext(doc, activeRecord.value, activeHitOwner.value, activeActor.value) : undefined;
   });
-
-  const activeSelectedLabel = computed(() => {
-    if (isTimelineSource.value) {
-      const project = axisProject.value;
-      if (!project || !timelineRecordIds.value.length) return '';
-      if (timelineSingleRecord.value) {
-        return stripSeparatorDot(recordLabel(project, timelineSingleRecord.value.id));
-      }
-      const scopeLabels: Record<TimelineAnalysisScope, string> = {
-        selection: '当前框选',
-        'time-range': '时间区间',
-        objective: '轴目标',
-        all: '全轴伤害',
-      };
-      return `${scopeLabels[timelineScope.value]} ${timelineRecordIds.value.length} 段伤害`;
-    }
-    return loadedSaved.value ? (savedDerivedContext.value?.selectedLabel ?? '') : (liveSnapshot.value?.selectedLabel ?? '');
-  });
-
-  const activeRoleName = computed(() => {
-    if (isTimelineSource.value) {
-      const project = axisProject.value;
-      if (!project) return undefined;
-      if (timelineSingleRecord.value) {
-        const actor = project.candidate.actors.find(entry => entry.id === timelineSingleRecord.value!.actor);
-        return actor?.name ?? actor?.build?.character.identity.name ?? project.name;
-      }
-      return project.name || '未命名轴项目';
-    }
-    return loadedSaved.value ? savedDerivedContext.value?.roleName : liveSnapshot.value?.roleName;
-  });
-
-  const activeTeamName = computed(() => {
-    if (isTimelineSource.value) {
-      const project = axisProject.value;
-      if (!project) return undefined;
-      return timelineSingleRecord.value ? (project.name || '时间轴') : undefined;
-    }
-    return loadedSaved.value ? savedDerivedContext.value?.teamName : liveSnapshot.value?.teamName;
-  });
-
+  const displayLabels = computed(() =>
+    resolveAnalysisDisplayLabels({
+      isTimelineSource: isTimelineSource.value,
+      timelineDisplay: resolveTimelineTargetDisplay({
+        project: axisProject.value,
+        singleRecord: timelineSingleRecord.value,
+        scope: state.timelineScope.value,
+        recordIds: timelineRecordIds.value,
+      }),
+      savedContext: savedDerivedContext.value,
+      liveSummary: liveSnapshot.value,
+      hasLoadedSaved: Boolean(state.loadedSaved.value),
+    }),
+  );
+  const activeSelectedLabel = computed(() => displayLabels.value.selectedLabel);
+  const activeRoleName = computed(() => displayLabels.value.roleName);
+  const activeTeamName = computed(() => displayLabels.value.teamName);
   const activeStandalone = computed(() =>
     isTimelineSource.value
       ? timelineSingleRecord.value?.reactionEvent
-      : loadedSaved.value ? savedDerivedContext.value?.standalone : liveSnapshot.value?.standalone,
+      : state.loadedSaved.value ? savedDerivedContext.value?.standalone : liveSnapshot.value?.standalone,
   );
-
   const standaloneElementLabel = computed(() =>
     activeStandalone.value?.family === 'swirl' ? realElementLabel(activeStandalone.value.element) : undefined,
   );
-
   const activeTimelineOptimizeTarget = computed<VisualizationTargetInput | undefined>(() => {
-    if (!isTimelineSource.value) return undefined;
-    const project = axisProject.value;
-    const ids = timelineRecordIds.value;
-    if (!project || !ids.length) return undefined;
-    return { source: 'timeline', project, recordIds: ids };
+    if (!isTimelineSource.value || !axisProject.value || !timelineRecordIds.value.length) return undefined;
+    return { source: 'timeline', project: axisProject.value, recordIds: timelineRecordIds.value };
   });
-
   const activeTimelineTarget = computed<VisualizationTargetInput | undefined>(() => {
     const base = activeTimelineOptimizeTarget.value;
     if (!base) return undefined;
-    const preview = previewTimelineProject.value;
-    return preview
-      ? { source: 'timeline', project: preview.project, baseline: base.project, recordIds: base.recordIds }
+    const previewProj = preview.timelineProject.value;
+    return previewProj
+      ? { source: 'timeline', project: previewProj.project, baseline: base.project, recordIds: base.recordIds }
       : base;
   });
-
   const currentTimelineTargetKey = computed(() => {
     const target = activeTimelineTarget.value;
     if (!isTimelineSource.value || !target) return '';
-    return JSON.stringify({
+    return buildTimelineTargetKey({
       projectId: target.project.id,
       axisSig: timelineTargetSignature.value,
-      previewKey: previewTimelineProject.value?.candidate.key ?? '',
-      scope: timelineScope.value,
-      startMs: timelineScope.value === 'time-range' ? (activeTimeRange.value?.startMs ?? null) : null,
-      endMs: timelineScope.value === 'time-range' ? (activeTimeRange.value?.endMs ?? null) : null,
+      previewKey: preview.timelineProject.value?.candidate.key ?? '',
+      scope: state.timelineScope.value,
+      activeTimeRange: activeTimeRange.value,
       recordIds: target.recordIds,
     });
   });
-
   const activePreviewCandidate = computed(() =>
-    isTimelineSource.value ? previewTimelineProject.value?.candidate : previewCandidate.value?.candidate,
+    isTimelineSource.value ? preview.timelineProject.value?.candidate : preview.candidate.value?.candidate,
   );
-
   const hasAnalyzableTarget = computed(() =>
     isTimelineSource.value
       ? Boolean(axisProject.value && timelineRecordIds.value.length > 0)
       : Boolean(activeDocument.value && activeSelectedLabel.value),
   );
-
-  const baseActor = computed(() => {
-    const doc = activeDocument.value;
-    if (!doc) return undefined;
-    return doc.project.candidate.actors.find(entry => entry.id === doc.actorId);
-  });
-
+  const baseActor = computed(() => activeDocument.value?.project.candidate.actors.find(entry => entry.id === activeDocument.value!.actorId));
   const activeAccountCharacter = computed(() =>
     resolveActiveAccountCharacter(
       account.account.characters,
-      !loadedSaved.value ? liveSnapshot.value?.linkedConfiguration?.characterId : undefined,
+      !state.loadedSaved.value ? liveSnapshot.value?.linkedConfiguration?.characterId : undefined,
       baseActor.value?.build?.character.id,
       activeRoleName.value,
     ),
   );
-
   const equippedByOthersIds = computed(() =>
     isTimelineSource.value
       ? collectEquippedOutsideTeamIds(account.account.characters, axisProject.value)
-      : collectEquippedByOthersIds(
-          account.account.characters,
-          activeAccountCharacter.value?.id,
-          baseActor.value?.build?.character.id,
-        ),
+      : collectEquippedByOthersIds(account.account.characters, activeAccountCharacter.value?.id, baseActor.value?.build?.character.id),
   );
-
-  const timelineArtifactMain = computed(() =>
-    axisProject.value?.candidate.actors.find(entry => entry.build)?.build?.artifactMain,
+  const timelineArtifactMain = computed(() => axisProject.value?.candidate.actors.find(entry => entry.build)?.build?.artifactMain);
+  const favoriteLevelsMap = computed(() =>
+    resolveFavoriteLevelsMap(
+      account.account.artifacts.map(item => item.id),
+      id => artifactCombinations.artifactFavoriteLevel(account.account.id, id),
+    ),
   );
-
-  const favoriteLevelsMap = computed<Record<string, number>>(() => {
-    const map: Record<string, number> = {};
-    const accountId = account.account.id;
-    for (const item of account.account.artifacts) {
-      const level = artifactCombinations.artifactFavoriteLevel(accountId, item.id);
-      if (level > 0) map[item.id] = level;
-    }
-    return map;
-  });
-
   const favoriteIds = computed(() => Object.keys(favoriteLevelsMap.value));
 
-  function syncWithCalculator() {
-    loadRequest++;
-    clearPreview();
-    analysisSource.value = 'calculator';
-    pendingAxisSelection.value = null;
-    pendingAxisTimeRange.value = null;
-    pendingScopeAutoFallback.value = false;
-    loadingSaved.value = false;
-    loadedSaved.value = undefined;
-    actionFeedback.value = undefined;
-    loadError.value = '';
-    invalidateCalculator();
-    resetVisualization();
-  }
-
-  watch(
-    () => axisProject.value?.id,
-    (nextId, prevId) => {
-      if (prevId && nextId !== prevId) {
-        pendingAxisSelection.value = null;
-        pendingAxisTimeRange.value = null;
-      }
-    },
-  );
-
-  watch(
-    () => timelineRecordIds.value.join(','),
-    (next, prev) => {
-      if (next !== prev) {
-        clearPreview();
-      }
-    },
-  );
-
-  watch(
-    [() => activeDocument.value?.actorId, () => activeDocument.value?.recordId],
-    ([actorId, recordId], [prevActorId, prevRecordId]) => {
-      if (actorId === prevActorId && recordId === prevRecordId) return;
-      clearPreview();
-      actionFeedback.value = undefined;
-      resetVisualization();
-    },
-  );
-
-  watch(() => account.account.id, () => {
-    savedPickerOpen.value = false;
-    syncWithCalculator();
-  });
-
-  async function openSavedDamage(id: string) {
-    savedPickerOpen.value = false;
-    analysisSource.value = 'calculator';
-    clearPreview();
-    actionFeedback.value = undefined;
-    resetVisualization();
-    const token = ++loadRequest;
-    loadingSaved.value = true;
-    loadError.value = '';
-    try {
-      const doc = await loadSavedDamage(id);
-      if (token !== loadRequest) return;
-      invalidateCalculator();
-      loadedSaved.value = { id, document: doc };
-      if (doc.recordId) {
-        await evaluateCalculator(doc, {
-          onMissingPresets: () => undefined,
-          onError: message => {
-            if (token === loadRequest) loadError.value = message;
-          },
-          onException: cause => {
-            if (token === loadRequest) loadError.value = cause instanceof Error ? cause.message : '伤害计算未完成。';
-          },
-        });
-      }
-    } catch (cause) {
-      if (token === loadRequest) {
-        loadError.value = cause instanceof Error ? cause.message : '无法读取已保存的伤害。';
-      }
-    } finally {
-      if (token === loadRequest) loadingSaved.value = false;
-    }
-  }
-
-  function onSavedDeleted(id: string) {
-    if (loadedSaved.value?.id === id) syncWithCalculator();
-  }
-
   return {
-    analysisSource,
-    timelineScope,
-    savedPickerOpen,
-    loadedSaved,
-    loadingSaved,
-    loadError,
     liveSnapshot,
     axisStore,
     axisEditorStore,
@@ -520,6 +199,238 @@ export function useAnalysisTargetSource(options: UseAnalysisTargetSourceOptions)
     timelineArtifactMain,
     favoriteLevelsMap,
     favoriteIds,
+  };
+}
+
+/**
+ * Manage analysis source switching (live calculator, saved snapshot, or timeline scope),
+ * pending axis selection/range handoff, saved document loading, and derived target metadata.
+ */
+export function useAnalysisTargetSource(session: AnalysisPageSession) {
+  const { account, ownerAccountId, calculatorSession } = session.stores;
+  const { axis, ui, services } = session;
+  const { preview, feedback: actionFeedback } = ui;
+  const { calc, viz } = services;
+
+  const analysisSource = ref<AnalysisSourceKind>('calculator');
+  const timelineScope = ref<TimelineAnalysisScope>('all');
+  const pendingAxisSelection = ref<string[] | null>(null);
+  const pendingAxisTimeRange = ref<TimelineTimeRange | null>(null);
+  const pendingScopeAutoFallback = ref(false);
+  const savedPickerOpen = ref(false);
+  const loadedSaved = shallowRef<LoadedSavedDamageState>();
+  const loadingSaved = ref(false);
+  const loadError = ref('');
+  let loadRequest = 0;
+
+  const derived = createAnalysisTargetDerivers(session, {
+    analysisSource,
+    timelineScope,
+    pendingAxisSelection,
+    loadedSaved,
+  });
+
+  function clearSavedState() {
+    loadRequest++;
+    loadingSaved.value = false;
+    loadedSaved.value = undefined;
+    loadError.value = '';
+    calc.invalidate();
+  }
+
+  function resolveAutoFallbackScope() {
+    timelineScope.value = resolveAutoFallbackTimelineScope(timelineScope.value, derived.timelineScopeCounts.value);
+  }
+
+  function flushPendingAxisHandoff() {
+    const editor = derived.axisEditorStore.value;
+    if (!editor) return;
+    if (pendingAxisSelection.value) {
+      editor.setSelection([...pendingAxisSelection.value]);
+      pendingAxisSelection.value = null;
+    }
+    if (pendingAxisTimeRange.value) {
+      editor.setTimeRange(pendingAxisTimeRange.value);
+      pendingAxisTimeRange.value = null;
+    }
+    if (pendingScopeAutoFallback.value && derived.axisProject.value) {
+      pendingScopeAutoFallback.value = false;
+      resolveAutoFallbackScope();
+    }
+  }
+
+  watch([derived.axisEditorStore, derived.axisProject], flushPendingAxisHandoff, { immediate: true });
+
+  function setAnalysisSource(next: AnalysisSourceKind) {
+    if (analysisSource.value === next) return;
+    analysisSource.value = next;
+    preview.clear();
+    actionFeedback.value = undefined;
+    viz.reset();
+    if (next === 'timeline') {
+      clearSavedState();
+      axis.onRequestAxis?.();
+      pendingScopeAutoFallback.value = !derived.axisProject.value;
+      if (derived.axisProject.value) resolveAutoFallbackScope();
+    } else {
+      pendingScopeAutoFallback.value = false;
+    }
+  }
+
+  function setTimelineScope(scope: TimelineAnalysisScope) {
+    timelineScope.value = scope;
+    preview.clear();
+    viz.reset();
+    pendingScopeAutoFallback.value = false;
+    if (scope === 'time-range' && derived.axisEditorStore.value && !derived.axisEditorStore.value.timeRange && derived.timelineScopeCounts.value.all > 0) {
+      derived.axisEditorStore.value.setTimeRange({ startMs: 0, endMs: Math.max(derived.timelineDurationBoundsMs.value, 5000) });
+    }
+  }
+
+  function updateTimelineRange(range: TimelineTimeRange | null) {
+    pendingAxisTimeRange.value = null;
+    preview.clear();
+    viz.reset();
+    derived.axisEditorStore.value?.setTimeRange(range);
+  }
+
+  function applyPendingTimelineAnalysis() {
+    const intent = calculatorSession.consumePendingTimelineAnalysis(ownerAccountId);
+    if (!intent) return;
+    axis.onRequestAxis?.();
+    clearSavedState();
+    preview.clear();
+    actionFeedback.value = undefined;
+    viz.reset();
+    pendingScopeAutoFallback.value = false;
+    analysisSource.value = 'timeline';
+    timelineScope.value = intent.scope;
+    const handoff = resolvePendingTimelineHandoff(intent);
+    const editor = derived.axisEditorStore.value;
+    if (handoff.selection && editor) editor.setSelection(handoff.selection);
+    pendingAxisSelection.value = editor ? null : handoff.selection;
+    if (handoff.timeRange && editor) editor.setTimeRange(handoff.timeRange);
+    pendingAxisTimeRange.value = editor ? null : handoff.timeRange;
+  }
+
+  function syncWithCalculator() {
+    preview.clear();
+    analysisSource.value = 'calculator';
+    pendingAxisSelection.value = null;
+    pendingAxisTimeRange.value = null;
+    pendingScopeAutoFallback.value = false;
+    actionFeedback.value = undefined;
+    clearSavedState();
+    viz.reset();
+  }
+
+  watch(() => calculatorSession.pendingTimelineAnalysis?.seq, applyPendingTimelineAnalysis, { immediate: true });
+  watch(() => derived.axisProject.value?.id, (nextId, prevId) => {
+    if (prevId && nextId !== prevId) { pendingAxisSelection.value = null; pendingAxisTimeRange.value = null; }
+  });
+  watch(() => derived.timelineRecordIds.value.join(','), (next, prev) => {
+    if (next !== prev) preview.clear();
+  });
+  watch([() => derived.activeDocument.value?.actorId, () => derived.activeDocument.value?.recordId], ([a, r], [pa, pr]) => {
+    if (a === pa && r === pr) return;
+    preview.clear();
+    actionFeedback.value = undefined;
+    viz.reset();
+  });
+  watch(() => account.account.id, () => { savedPickerOpen.value = false; syncWithCalculator(); });
+
+  async function openSavedDamage(id: string) {
+    savedPickerOpen.value = false;
+    analysisSource.value = 'calculator';
+    preview.clear();
+    actionFeedback.value = undefined;
+    viz.reset();
+    const token = ++loadRequest;
+    loadingSaved.value = true;
+    loadError.value = '';
+    try {
+      const doc = await loadSavedDamage(id);
+      if (token !== loadRequest) return;
+      calc.invalidate();
+      loadedSaved.value = { id, document: doc };
+      if (doc.recordId) {
+        await calc.evaluate(doc, {
+          onMissingPresets: () => undefined,
+          onError: message => { if (token === loadRequest) loadError.value = message; },
+          onException: cause => {
+            if (token === loadRequest) loadError.value = cause instanceof Error ? cause.message : '伤害计算未完成。';
+          },
+        });
+      }
+    } catch (cause) {
+      if (token === loadRequest) loadError.value = cause instanceof Error ? cause.message : '无法读取已保存的伤害。';
+    } finally {
+      if (token === loadRequest) loadingSaved.value = false;
+    }
+  }
+
+  function onSavedDeleted(id: string) {
+    if (loadedSaved.value?.id === id) syncWithCalculator();
+  }
+
+  const context: AnalysisTargetContext = {
+    timeline: {
+      isTimelineSource: derived.isTimelineSource,
+      scope: timelineScope,
+      recordIds: derived.timelineRecordIds,
+      activeTimeRange: derived.activeTimeRange,
+      targetSignature: derived.timelineTargetSignature,
+      targetKey: derived.currentTimelineTargetKey,
+    },
+    project: {
+      axisStore: derived.axisStore,
+      axisProject: derived.axisProject,
+      axisResult: derived.axisResult,
+      effectiveProject: derived.effectiveTimelineProject,
+      effectiveResult: derived.effectiveTimelineResult,
+      singleRecord: derived.timelineSingleRecord,
+    },
+    saved: { liveSnapshot: derived.liveSnapshot, loadedSaved, loadingSaved, isViewingSaved: derived.isViewingSaved, loadError, syncWithCalculator },
+    active: { document: derived.activeDocument, displayDocument: derived.effectiveDisplayDocument, record: derived.activeRecord, actor: derived.activeActor, hitOwner: derived.activeHitOwner, standalone: derived.activeStandalone },
+    role: { selectedLabel: derived.activeSelectedLabel, roleName: derived.activeRoleName, accountCharacter: derived.activeAccountCharacter, baseActor: derived.baseActor },
+  };
+
+  return {
+    context,
+    analysisSource,
+    timelineScope,
+    savedPickerOpen,
+    loadedSaved,
+    loadingSaved,
+    loadError,
+    liveSnapshot: derived.liveSnapshot,
+    axisStore: derived.axisStore,
+    isTimelineSource: derived.isTimelineSource,
+    timelineScopeCounts: derived.timelineScopeCounts,
+    timelineRecordIds: derived.timelineRecordIds,
+    activeTimeRange: derived.activeTimeRange,
+    timelineDurationBoundsMs: derived.timelineDurationBoundsMs,
+    effectiveTimelineProject: derived.effectiveTimelineProject,
+    effectiveTimelineResult: derived.effectiveTimelineResult,
+    timelineTargetSignature: derived.timelineTargetSignature,
+    timelineTimeUnit: derived.timelineTimeUnit,
+    timelineFps: derived.timelineFps,
+    isViewingSaved: derived.isViewingSaved,
+    activeDocument: derived.activeDocument,
+    activeSelectedLabel: derived.activeSelectedLabel,
+    activeRoleName: derived.activeRoleName,
+    activeTeamName: derived.activeTeamName,
+    standaloneElementLabel: derived.standaloneElementLabel,
+    activeTimelineOptimizeTarget: derived.activeTimelineOptimizeTarget,
+    activeTimelineTarget: derived.activeTimelineTarget,
+    currentTimelineTargetKey: derived.currentTimelineTargetKey,
+    activePreviewCandidate: derived.activePreviewCandidate,
+    hasAnalyzableTarget: derived.hasAnalyzableTarget,
+    baseActor: derived.baseActor,
+    equippedByOthersIds: derived.equippedByOthersIds,
+    timelineArtifactMain: derived.timelineArtifactMain,
+    favoriteLevelsMap: derived.favoriteLevelsMap,
+    favoriteIds: derived.favoriteIds,
     applyPendingTimelineAnalysis,
     setAnalysisSource,
     setTimelineScope,

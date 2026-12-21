@@ -1,5 +1,3 @@
-import type { ComputedRef, Ref, WritableComputedRef } from 'vue';
-import type { Project, ProjectTimingSettings } from '@leyline/schema';
 import { getReactionCalculationBundle, stellarSwirlCoefficients } from '@leyline/game-data';
 import { defaultTransformativeElement, type CalculatorHitChoice } from '../domain/calculator';
 import {
@@ -17,7 +15,6 @@ import {
   runPasteClipboard,
   runQuickAddAction,
   sortTimelineRecords,
-  type ActorActionPalette,
   type PaletteActionChoice,
   type QuickActionKind,
 } from '../domain/timeline';
@@ -27,57 +24,79 @@ import {
   singleContributorLunarElements,
   type SingleContributorReaction,
 } from '../domain/workbench/real-project';
-import type { useAxisEditorStore } from '../stores/axis-editor';
-import type { useAxisWorkspaceStore } from '../stores/axis-workspace';
+import {
+  resolveActionResizeBounds,
+  resolveNextActorStance,
+  resolveRangeSelectionIds,
+} from './timeline-editor-rules';
+import type { TimelineEditorRecordActionsContext } from './timeline-editor-types';
 
-export interface TimelineEditorBatchContext {
-  project: Project;
-  selectedIds: string[];
-  fallbackSelectedId: string;
-  lockedLayers: ReturnType<typeof useAxisEditorStore>['lockedLayers'];
-  customDurations: ReturnType<typeof useAxisEditorStore>['customDurations'];
-  timing: Project['timing'];
-  command: (edit: (draft: Project) => void, cmdOptions?: { skipSpawn?: boolean; skipBuffSpawn?: boolean }) => void;
-  setSelection: (ids: string[]) => void;
-  setSelectedId: (id: string) => void;
+export type { TimelineEditorRecordActionsContext } from './timeline-editor-types';
+
+function applyOutcomeFeedback(
+  ctx: TimelineEditorRecordActionsContext,
+  outcome: { status: string; message?: string },
+): void {
+  const { error, statusHint } = ctx.session.feedback;
+  if (outcome.status === 'conflict') error.value = outcome.message ?? '';
+  else if (outcome.status === 'applied') error.value = '';
+  if (outcome.message) statusHint.value = outcome.message;
 }
 
-export interface TimelineEditorRecordActionsContext {
-  axis: ReturnType<typeof useAxisWorkspaceStore>;
-  editor: ReturnType<typeof useAxisEditorStore>;
-  effectiveProjectTiming: ComputedRef<ProjectTimingSettings>;
-  activeActorActionPalette?: ComputedRef<ActorActionPalette | null>;
-  onFieldActorId: ComputedRef<string | undefined>;
-  selectedSkillId: Ref<string>;
-  hitIndex: Ref<number>;
-  error: Ref<string>;
-  statusHint: WritableComputedRef<string>;
-  batchContext: () => TimelineEditorBatchContext;
-  deleteSelectedStateOverride: () => boolean;
-}
+function createClipboardHandlers(ctx: TimelineEditorRecordActionsContext) {
+  const { axis, editor, feedback } = ctx.session;
+  const { error, statusHint } = feedback;
 
-export function createTimelineEditorRecordActions(ctx: TimelineEditorRecordActionsContext) {
-  const {
-    axis,
-    editor,
-    effectiveProjectTiming,
-    activeActorActionPalette,
-    onFieldActorId,
-    selectedSkillId,
-    hitIndex,
-    error,
-    statusHint,
-    batchContext,
-    deleteSelectedStateOverride,
-  } = ctx;
-
-  function selectActorSmart(actorId: string) {
-    editor.focusGlobalBuffs = false;
-    axis.actorId = actorId;
-    editor.comboStep = 1;
-    editor.pendingSmartSwitch = Boolean(onFieldActorId.value && onFieldActorId.value !== actorId);
-    statusHint.value = editor.pendingSmartSwitch ? '已切换目标队员，按下技能键时将自动衔接切人' : '';
+  function deleteActiveSelection(): boolean {
+    if (ctx.deleteSelectedStateOverride()) return true;
+    const outcome = runBatchDeleteSelection(ctx.batchContext());
+    if (outcome.status === 'applied') editor.clearBuffBarSelection();
+    applyOutcomeFeedback(ctx, outcome);
+    return outcome.status === 'applied';
   }
+
+  function cutActiveSelection(): boolean {
+    const outcome = runBatchDeleteSelection(ctx.batchContext(), 'cut');
+    if (outcome.status === 'applied') editor.clearBuffBarSelection();
+    applyOutcomeFeedback(ctx, outcome);
+    if (!outcome.clipboard) return false;
+    editor.clipboard = outcome.clipboard;
+    return true;
+  }
+
+  function copyActiveSelection(): boolean {
+    const activeIds = editor.selectedIds.length ? editor.selectedIds : axis.selectedId ? [axis.selectedId] : [];
+    const copied = copyTimelineRecords(axis.project, new Set(activeIds));
+    if (!copied) return false;
+    editor.clipboard = copied;
+    statusHint.value = `已复制 ${copied.records.length + (copied.buffs?.length ?? 0)} 条记录`;
+    return true;
+  }
+
+  function pasteClipboard(targetMs = editor.cursorMs) {
+    if (!editor.clipboard) return;
+    try {
+      applyOutcomeFeedback(ctx, runPasteClipboard(ctx.batchContext(), editor.clipboard, targetMs));
+    } catch (cause) {
+      error.value = cause instanceof Error ? cause.message : '粘贴失败。';
+    }
+  }
+
+  function cloneActiveSelection() {
+    try {
+      applyOutcomeFeedback(ctx, runBatchCloneSelection(ctx.batchContext()));
+    } catch (cause) {
+      error.value = cause instanceof Error ? cause.message : '克隆失败。';
+    }
+  }
+
+  return { deleteActiveSelection, cutActiveSelection, copyActiveSelection, pasteClipboard, cloneActiveSelection };
+}
+
+function createActionSubmissionHandlers(ctx: TimelineEditorRecordActionsContext) {
+  const { axis, editor, feedback } = ctx.session;
+  const { error, statusHint } = feedback;
+  const { effectiveProjectTiming, activeActorActionPalette, onFieldActorId, selectedSkillId, hitIndex } = ctx.selection;
 
   function syncActorStanceAfterAction(
     actorId: string,
@@ -86,42 +105,16 @@ export function createTimelineEditorRecordActions(ctx: TimelineEditorRecordActio
     previousOnFieldId: string | undefined,
     didSwitch: boolean,
   ) {
-    if (kind === 'switch') {
-      if (previousOnFieldId && previousOnFieldId !== actorId) {
-        editor.setActorStance(previousOnFieldId, null);
-      }
-      return;
-    }
-    if (didSwitch && previousOnFieldId && previousOnFieldId !== actorId) {
+    if ((kind === 'switch' || didSwitch) && previousOnFieldId && previousOnFieldId !== actorId) {
       editor.setActorStance(previousOnFieldId, null);
     }
-    if (!resolvedActionId) return;
+    if (kind === 'switch') return;
     const stances = axis.project.actionStates?.find(s => s.actorId === actorId)?.actions.stances ?? [];
-    if (!stances.length) return;
-    const currentStanceId = editor.actorStances[actorId] ?? null;
-    for (const stance of stances) {
-      if (stance.entersOnActionIds?.includes(resolvedActionId)) {
-        if (currentStanceId !== stance.id) {
-          editor.setActorStance(actorId, stance.id);
-          editor.comboStep = 1;
-        }
-        return;
-      }
+    const transition = resolveNextActorStance(stances, editor.actorStances[actorId] ?? null, resolvedActionId);
+    if (transition.changed) {
+      editor.setActorStance(actorId, transition.nextStanceId);
+      editor.comboStep = 1;
     }
-    if (currentStanceId) {
-      const activeStance = stances.find(s => s.id === currentStanceId);
-      if (activeStance?.exitsOnActionIds?.includes(resolvedActionId)) {
-        editor.setActorStance(actorId, null);
-        editor.comboStep = 1;
-      }
-    }
-  }
-
-  function handleToggleStance(stanceId: string | null) {
-    const actorId = axis.actor?.id;
-    if (!actorId) return;
-    editor.setActorStance(actorId, stanceId);
-    editor.comboStep = 1;
   }
 
   function submitQuickAction(params: {
@@ -144,7 +137,7 @@ export function createTimelineEditorRecordActions(ctx: TimelineEditorRecordActio
     }
     const previousOnFieldId = onFieldActorId.value;
     try {
-      const outcome = runQuickAddAction(batchContext(), {
+      const outcome = runQuickAddAction(ctx.batchContext(), {
         actorId,
         kind: params.kind,
         timeMs: params.atMs ?? editor.cursorMs,
@@ -157,16 +150,11 @@ export function createTimelineEditorRecordActions(ctx: TimelineEditorRecordActio
         timing: effectiveProjectTiming.value,
         explicitAnchor: Boolean(params.actorOverride),
       });
-      if (outcome.status === 'conflict') {
-        error.value = outcome.message;
-        statusHint.value = outcome.message;
-        return;
-      }
       if (outcome.status !== 'applied' || !outcome.result) {
-        if (outcome.message) statusHint.value = outcome.message;
+        applyOutcomeFeedback(ctx, outcome);
         return;
       }
-      const { recordId: createdId, switchRecordId, nextCursorMs: nextCursor, nextComboStep: nextCombo, notice = '' } = outcome.result;
+      const { recordId: createdId, switchRecordId, nextCursorMs, nextComboStep, notice = '' } = outcome.result;
       editor.setSelection([createdId]);
       axis.selectedId = createdId;
       const createdRecord = axis.project.timeline.find(entry => entry.id === createdId);
@@ -174,15 +162,9 @@ export function createTimelineEditorRecordActions(ctx: TimelineEditorRecordActio
         selectedSkillId.value = createdRecord.skillId;
         hitIndex.value = 0;
       }
-      editor.setCursor(nextCursor);
-      editor.comboStep = nextCombo;
-      syncActorStanceAfterAction(
-        actorId,
-        params.kind,
-        createdRecord?.actionId ?? params.actionId,
-        previousOnFieldId,
-        Boolean(switchRecordId),
-      );
+      editor.setCursor(nextCursorMs);
+      editor.comboStep = nextComboStep;
+      syncActorStanceAfterAction(actorId, params.kind, createdRecord?.actionId ?? params.actionId, previousOnFieldId, Boolean(switchRecordId));
       editor.pendingSmartSwitch = false;
       statusHint.value = notice;
       error.value = '';
@@ -191,35 +173,47 @@ export function createTimelineEditorRecordActions(ctx: TimelineEditorRecordActio
     }
   }
 
-  function handleQuickAction(kind: QuickActionKind, atMs = editor.cursorMs, actorOverride?: string) {
-    submitQuickAction({ kind, atMs, actorOverride });
+  return {
+    handleQuickAction: (kind: QuickActionKind, atMs = editor.cursorMs, actorOverride?: string) => {
+      submitQuickAction({ kind, atMs, actorOverride });
+    },
+    handleSelectPaletteAction: (choice: PaletteActionChoice, opts?: { holdDurationMs?: number }) => {
+      submitQuickAction({
+        kind: choice.quickKind,
+        actionId: choice.actionId,
+        actionVariant: choice.variant,
+        holdDurationMs: opts?.holdDurationMs,
+        normalMaxSteps: activeActorActionPalette?.value?.normalMaxSteps,
+      });
+    },
+  };
+}
+
+export function createTimelineEditorRecordActions(ctx: TimelineEditorRecordActionsContext) {
+  const { axis, editor, feedback } = ctx.session;
+  const { error, statusHint } = feedback;
+  const { onFieldActorId } = ctx.selection;
+
+  function selectActorSmart(actorId: string) {
+    editor.focusGlobalBuffs = false;
+    axis.actorId = actorId;
+    editor.comboStep = 1;
+    editor.pendingSmartSwitch = Boolean(onFieldActorId.value && onFieldActorId.value !== actorId);
+    statusHint.value = editor.pendingSmartSwitch ? '已切换目标队员，按下技能键时将自动衔接切人' : '';
   }
 
-  function handleSelectPaletteAction(choice: PaletteActionChoice, opts?: { holdDurationMs?: number }) {
-    submitQuickAction({
-      kind: choice.quickKind,
-      actionId: choice.actionId,
-      actionVariant: choice.variant,
-      holdDurationMs: opts?.holdDurationMs,
-      normalMaxSteps: activeActorActionPalette?.value?.normalMaxSteps,
-    });
+  function handleToggleStance(stanceId: string | null) {
+    if (!axis.actor?.id) return;
+    editor.setActorStance(axis.actor.id, stanceId);
+    editor.comboStep = 1;
   }
 
   function handleRecordDamageChoice(choice: CalculatorHitChoice, atMs = editor.cursorMs) {
-    if (editor.lockedLayers.damage) {
-      statusHint.value = '伤害层已锁定，解锁后再编辑';
-      return;
-    }
-    const owner = axis.actor;
-    if (!owner) {
-      error.value = '请先选择队员。';
-      return;
-    }
+    if (editor.lockedLayers.damage) { statusHint.value = '伤害层已锁定，解锁后再编辑'; return; }
+    if (!axis.actor) { error.value = '请先选择队员。'; return; }
     try {
       let id = '';
-      axis.command(draft => {
-        id = addSelectedHit(draft, owner.id, choice.ref, Math.round(atMs));
-      });
+      axis.command(draft => { id = addSelectedHit(draft, axis.actor!.id, choice.ref, Math.round(atMs)); });
       editor.setSelection([id]);
       axis.selectedId = id;
       editor.damagePickerOpen = false;
@@ -231,15 +225,9 @@ export function createTimelineEditorRecordActions(ctx: TimelineEditorRecordActio
   }
 
   async function handleRecordStandaloneReaction(family: SingleContributorReaction) {
-    if (editor.lockedLayers.damage) {
-      statusHint.value = '伤害层已锁定，解锁后再编辑';
-      return;
-    }
+    if (editor.lockedLayers.damage) { statusHint.value = '伤害层已锁定，解锁后再编辑'; return; }
     const owner = axis.actor;
-    if (!owner?.build) {
-      error.value = '请先选择队员。';
-      return;
-    }
+    if (!owner?.build) { error.value = '请先选择队员。'; return; }
     const projectId = axis.project.id;
     const ownerId = owner.id;
     const atMs = Math.round(editor.cursorMs);
@@ -253,9 +241,7 @@ export function createTimelineEditorRecordActions(ctx: TimelineEditorRecordActio
           : defaultTransformativeElement(axis.project.candidate.actors, family);
       const coefficient = family === 'stellar-swirl' ? stellarSwirlCoefficients.initialAnemo : undefined;
       let id = '';
-      axis.command(draft => {
-        id = addSingleContributorReaction(draft, ownerId, family, element, atMs, rules, undefined, coefficient);
-      });
+      axis.command(draft => { id = addSingleContributorReaction(draft, ownerId, family, element, atMs, rules, undefined, coefficient); });
       editor.setSelection([id]);
       axis.selectedId = id;
       editor.damagePickerOpen = false;
@@ -269,23 +255,16 @@ export function createTimelineEditorRecordActions(ctx: TimelineEditorRecordActio
     editor.focusGlobalBuffs = false;
     axis.actorId = actorId;
     if (range && axis.selectedId) {
-      const sorted = sortTimelineRecords(axis.project.timeline);
-      const startIdx = sorted.findIndex(item => item.id === axis.selectedId);
-      const endIdx = sorted.findIndex(item => item.id === id);
-      if (startIdx >= 0 && endIdx >= 0) {
-        const [lo, hi] = startIdx <= endIdx ? [startIdx, endIdx] : [endIdx, startIdx];
-        editor.setSelection(sorted.slice(lo, hi + 1).map(item => item.id));
+      const rangeIds = resolveRangeSelectionIds(sortTimelineRecords(axis.project.timeline).map(item => item.id), axis.selectedId, id);
+      if (rangeIds) {
+        editor.setSelection(rangeIds);
         axis.selectedId = id;
         return;
       }
     }
-    if (additive) {
-      editor.toggleSelection(id);
-      axis.selectedId = id;
-    } else {
-      editor.setSelection([id]);
-      axis.selectedId = id;
-    }
+    if (additive) editor.toggleSelection(id);
+    else editor.setSelection([id]);
+    axis.selectedId = id;
   }
 
   function handleSelectMany(ids: string[]) {
@@ -304,28 +283,18 @@ export function createTimelineEditorRecordActions(ctx: TimelineEditorRecordActio
   }
 
   function handleMoveRecord(id: string, nextMs: number) {
-    const outcome = runMoveRecord(batchContext(), id, nextMs);
-    if (outcome.status === 'conflict') error.value = outcome.message;
-    else if (outcome.status === 'applied') error.value = '';
-    if (outcome.message) statusHint.value = outcome.message;
+    applyOutcomeFeedback(ctx, runMoveRecord(ctx.batchContext(), id, nextMs));
   }
 
   function handleShiftSelection(deltaMs: number) {
-    const outcome = runBatchShiftSelection(batchContext(), deltaMs);
-    if (outcome.status === 'conflict') error.value = outcome.message;
-    else if (outcome.status === 'applied') error.value = '';
-    if (outcome.message) statusHint.value = outcome.message;
+    applyOutcomeFeedback(ctx, runBatchShiftSelection(ctx.batchContext(), deltaMs));
   }
 
   function handleResizeAction(actionId: string, nextStartMs: number, nextDurationMs: number) {
-    if (editor.lockedLayers.action) {
-      statusHint.value = '已取消操作：动作层已锁定';
-      return;
-    }
+    if (editor.lockedLayers.action) { statusHint.value = '已取消操作：动作层已锁定'; return; }
     const existing = axis.project.timeline.find(item => item.id === actionId);
     if (!existing || recordLayerOf(existing) !== 'action') return;
-    const duration = Math.max(50, Math.round(nextDurationMs));
-    const startMs = Math.max(0, Math.round(nextStartMs));
+    const { startMs, durationMs } = resolveActionResizeBounds(nextStartMs, nextDurationMs);
     if (startMs !== existing.timeMs) {
       const impact = planMoveOrShiftImpact(axis.project, new Map([[actionId, startMs]]), editor.lockedLayers);
       if (impact.blockedLayers.length > 0) {
@@ -335,10 +304,8 @@ export function createTimelineEditorRecordActions(ctx: TimelineEditorRecordActio
     }
     try {
       axis.command(draft => {
-        if (startMs !== existing.timeMs) {
-          moveTimelineRecord(draft, { recordId: actionId, nextTimeMs: startMs });
-        }
-        editTimelineRecord(draft, actionId, { field: 'durationOverrideMs', value: duration });
+        if (startMs !== existing.timeMs) moveTimelineRecord(draft, { recordId: actionId, nextTimeMs: startMs });
+        editTimelineRecord(draft, actionId, { field: 'durationOverrideMs', value: durationMs });
       }, { alreadyExpanded: true, skipSpawn: true, skipBuffSpawn: true });
       error.value = '';
     } catch (cause) {
@@ -346,76 +313,10 @@ export function createTimelineEditorRecordActions(ctx: TimelineEditorRecordActio
     }
   }
 
-  function deleteActiveSelection(): boolean {
-    if (deleteSelectedStateOverride()) return true;
-    const outcome = runBatchDeleteSelection(batchContext());
-    if (outcome.status === 'conflict') error.value = outcome.message;
-    else if (outcome.status === 'applied') {
-      editor.clearBuffBarSelection();
-      error.value = '';
-    }
-    if (outcome.message) statusHint.value = outcome.message;
-    return outcome.status === 'applied';
-  }
-
-  function cutActiveSelection(): boolean {
-    const outcome = runBatchDeleteSelection(batchContext(), 'cut');
-    if (outcome.status === 'conflict') error.value = outcome.message;
-    else if (outcome.status === 'applied') {
-      editor.clearBuffBarSelection();
-      error.value = '';
-    }
-    if (outcome.message) statusHint.value = outcome.message;
-    if (!outcome.clipboard) return false;
-    editor.clipboard = outcome.clipboard;
-    return true;
-  }
-
-  function copyActiveSelection(): boolean {
-    const activeIds = editor.selectedIds.length
-      ? editor.selectedIds
-      : axis.selectedId ? [axis.selectedId] : [];
-    const copied = copyTimelineRecords(axis.project, new Set(activeIds));
-    if (!copied) return false;
-    editor.clipboard = copied;
-    const totalCount = copied.records.length + (copied.buffs?.length ?? 0);
-    statusHint.value = `已复制 ${totalCount} 条记录`;
-    return true;
-  }
-
-  function pasteClipboard(targetMs = editor.cursorMs) {
-    const clipboard = editor.clipboard;
-    if (!clipboard) return;
-    try {
-      const outcome = runPasteClipboard(batchContext(), clipboard, targetMs);
-      if (outcome.status === 'conflict') {
-        error.value = outcome.message;
-        statusHint.value = outcome.message;
-        return;
-      }
-      if (outcome.message) statusHint.value = outcome.message;
-      if (outcome.status === 'applied') error.value = '';
-    } catch (cause) {
-      error.value = cause instanceof Error ? cause.message : '粘贴失败。';
-    }
-  }
-
-  function cloneActiveSelection() {
-    try {
-      const outcome = runBatchCloneSelection(batchContext());
-      if (outcome.status === 'conflict') error.value = outcome.message;
-      else if (outcome.status === 'applied') error.value = '';
-      if (outcome.message) statusHint.value = outcome.message;
-    } catch (cause) {
-      error.value = cause instanceof Error ? cause.message : '克隆失败。';
-    }
-  }
-
   return {
     selectActorSmart,
     handleToggleStance,
-    handleQuickAction,
-    handleSelectPaletteAction,
+    ...createActionSubmissionHandlers(ctx),
     handleRecordDamageChoice,
     handleRecordStandaloneReaction,
     handleSelectRecord,
@@ -425,10 +326,6 @@ export function createTimelineEditorRecordActions(ctx: TimelineEditorRecordActio
     handleMoveRecord,
     handleShiftSelection,
     handleResizeAction,
-    deleteActiveSelection,
-    cutActiveSelection,
-    copyActiveSelection,
-    pasteClipboard,
-    cloneActiveSelection,
+    ...createClipboardHandlers(ctx),
   };
 }

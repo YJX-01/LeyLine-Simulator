@@ -14,6 +14,11 @@ import type { useAxisWorkspaceStore } from '../stores/axis-workspace';
 import type { useLibraryPreferencesStore } from '../stores/library-preferences';
 import type { ActiveContextMenu } from './timeline-context-menu-builders';
 import { createTimelineContextMenuHandlers } from './timeline-context-menu-handlers';
+import type {
+  TimelineAnalysisOpener,
+  TimelineEditorCommandActions,
+  TimelineEditorSession,
+} from './timeline-editor-types';
 import {
   createTimelineKeydownHandler,
   handlePointerClickRelease,
@@ -51,99 +56,70 @@ export interface UseTimelineEditorCommandsOptions {
   copyActiveSelection: () => boolean;
   pasteClipboard: (targetMs?: number) => void;
   cloneActiveSelection: () => void;
-  onOpenAnalysis?: (
-    target: 'analysis' | 'optimizer',
-    payload: { scope: 'selection' | 'time-range'; recordIds: string[]; timeRange?: { startMs: number; endMs: number } },
-  ) => void;
+  onOpenAnalysis?: TimelineAnalysisOpener;
 }
 
 export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOptions) {
-  const {
-    axis,
-    editor,
-    preferences,
-    projection,
-    damageChoicesBundle,
-    buffChoicesBundle,
-    error,
-    statusHint,
-    pause,
-    togglePlay,
-    fitScale,
-    ensureCursorVisible,
-    locateRecord,
-    selectActorSmart,
-    handleQuickAction,
-    triggerActionSlotShortcut,
-    handleRecordDamageChoice,
-    handleRecordBuffChoice,
-    handleQuickStateChoice,
-    handleSelectBuffBar,
-    handleClearSelection,
-    isRecordLocked,
-    handleMoveRecord,
-    deleteActiveSelection,
-    cutActiveSelection,
-    copyActiveSelection,
-    pasteClipboard,
-    cloneActiveSelection,
-    onOpenAnalysis,
-  } = options;
-
   const contextMenu = ref<ActiveContextMenu | null>(null);
 
+  const session: TimelineEditorSession = {
+    axis: options.axis,
+    editor: options.editor,
+    preferences: options.preferences,
+    feedback: { error: options.error, statusHint: options.statusHint },
+  };
+
+  const actions: TimelineEditorCommandActions = {
+    records: {
+      selectActorSmart: options.selectActorSmart,
+      handleQuickAction: options.handleQuickAction,
+      triggerActionSlotShortcut: options.triggerActionSlotShortcut,
+      handleMoveRecord: options.handleMoveRecord,
+      isRecordLocked: options.isRecordLocked,
+      handleClearSelection: options.handleClearSelection,
+    },
+    inserts: {
+      recordDamageChoice: options.handleRecordDamageChoice,
+      recordBuffChoice: options.handleRecordBuffChoice,
+      quickStateChoice: options.handleQuickStateChoice,
+      selectBuffBar: options.handleSelectBuffBar,
+    },
+    clipboard: {
+      deleteSelection: options.deleteActiveSelection,
+      cutSelection: options.cutActiveSelection,
+      copySelection: options.copyActiveSelection,
+      pasteClipboard: options.pasteClipboard,
+      cloneSelection: options.cloneActiveSelection,
+    },
+  };
+
   const menuHandlers = createTimelineContextMenuHandlers({
-    axis,
-    editor,
-    projection,
-    buffChoicesBundle,
-    error,
-    statusHint,
+    session,
+    choices: { projection: options.projection, buffChoices: options.buffChoicesBundle },
     contextMenu,
-    pause,
-    fitScale,
-    locateRecord,
-    handleQuickAction,
-    handleRecordBuffChoice,
-    handleSelectBuffBar,
-    isRecordLocked,
-    handleMoveRecord,
-    deleteActiveSelection,
-    copyActiveSelection,
-    pasteClipboard,
-    cloneActiveSelection,
-    onOpenAnalysis,
+    transport: { pause: options.pause, fitScale: options.fitScale, locateRecord: options.locateRecord },
+    actions,
+    onOpenAnalysis: options.onOpenAnalysis,
   });
 
   const handleKeydown = createTimelineKeydownHandler({
-    axis,
-    editor,
-    preferences,
-    projection,
-    damageChoicesBundle,
-    buffChoicesBundle,
-    statusHint,
+    session,
+    choices: {
+      projection: options.projection,
+      damageChoices: options.damageChoicesBundle,
+      buffChoices: options.buffChoicesBundle,
+    },
+    transport: {
+      pause: options.pause,
+      togglePlay: options.togglePlay,
+      fitScale: options.fitScale,
+      ensureCursorVisible: options.ensureCursorVisible,
+    },
+    actions,
     clearContextMenu: () => { contextMenu.value = null; },
-    pause,
-    togglePlay,
-    fitScale,
-    ensureCursorVisible,
-    selectActorSmart,
-    handleQuickAction,
-    triggerActionSlotShortcut,
-    handleRecordDamageChoice,
-    handleRecordBuffChoice,
-    handleQuickStateChoice,
-    handleClearSelection,
-    deleteActiveSelection,
-    cutActiveSelection,
-    copyActiveSelection,
-    pasteClipboard,
-    cloneActiveSelection,
   });
 
   onMounted(() => {
-    // Release focus from pointer-clicked nav buttons so Space immediately starts playback.
     const active = document.activeElement;
     if (active instanceof HTMLElement && active.matches('button, [role="button"]') && !active.closest('dialog, [role="menu"]') && !isKeyboardFocusedControl(active)) {
       active.blur();
@@ -152,7 +128,7 @@ export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOpti
     window.addEventListener('click', handlePointerClickRelease, true);
   });
   onBeforeUnmount(() => {
-    pause();
+    options.pause();
     window.removeEventListener('keydown', handleKeydown);
     window.removeEventListener('click', handlePointerClickRelease, true);
   });

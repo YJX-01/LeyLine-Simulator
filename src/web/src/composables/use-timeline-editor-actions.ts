@@ -2,16 +2,15 @@ import type { ComputedRef, Ref, WritableComputedRef } from 'vue';
 import type { Project, ProjectTimingSettings } from '@leyline/schema';
 import type {
   ActorActionPalette,
+  TimelineBatchContext,
   TimelineProjection,
 } from '../domain/timeline';
 import type { useAxisEditorStore } from '../stores/axis-editor';
 import type { useAxisWorkspaceStore } from '../stores/axis-workspace';
 import type { useLibraryPreferencesStore } from '../stores/library-preferences';
-import {
-  createTimelineEditorRecordActions,
-  type TimelineEditorBatchContext,
-} from './timeline-editor-record-actions';
+import { createTimelineEditorRecordActions } from './timeline-editor-record-actions';
 import { createTimelineEditorStateBuffActions } from './timeline-editor-state-buff-actions';
+import type { TimelineEditorSession } from './timeline-editor-types';
 
 export type { TimelineBuffInsertOptions } from './timeline-editor-state-buff-actions';
 
@@ -44,7 +43,14 @@ export function useTimelineEditorActions(options: UseTimelineEditorActionsOption
     statusHint,
   } = options;
 
-  function batchContext(): TimelineEditorBatchContext {
+  const session: TimelineEditorSession = {
+    axis,
+    editor,
+    preferences,
+    feedback: { error, statusHint },
+  };
+
+  function batchContext(): TimelineBatchContext {
     return {
       project: axis.project,
       selectedIds: editor.selectedIds,
@@ -60,25 +66,20 @@ export function useTimelineEditorActions(options: UseTimelineEditorActionsOption
   }
 
   const stateBuffActions = createTimelineEditorStateBuffActions({
-    axis,
-    editor,
-    preferences,
+    session,
     projection,
-    error,
-    statusHint,
     batchContext,
   });
 
   const recordActions = createTimelineEditorRecordActions({
-    axis,
-    editor,
-    effectiveProjectTiming,
-    activeActorActionPalette,
-    onFieldActorId,
-    selectedSkillId,
-    hitIndex,
-    error,
-    statusHint,
+    session,
+    selection: {
+      effectiveProjectTiming,
+      activeActorActionPalette,
+      onFieldActorId,
+      selectedSkillId,
+      hitIndex,
+    },
     batchContext,
     deleteSelectedStateOverride: stateBuffActions.deleteSelectedStateOverride,
   });

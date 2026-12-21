@@ -1,9 +1,12 @@
+import type { Ref } from 'vue';
 import type { Project } from '@leyline/schema';
 import type {
   EditableLayerId,
   FocusLayerId,
   ProjectedBuffBar,
   ProjectedStateItem,
+  SnapGuide,
+  SnapTarget,
   TimelineLayerId,
   TimelineOrientation,
   TimelineProjection,
@@ -30,6 +33,44 @@ export interface DragHudState {
   y: number;
   snapped: boolean;
   bypassed: boolean;
+}
+
+export interface TimelineRangePreview {
+  id: string;
+  startMs: number;
+  endMs: number;
+}
+
+export interface TimelineCanvasPreviews {
+  dragHud: Ref<DragHudState | null>;
+  snapGuides: Ref<SnapGuide[]>;
+  drag: Ref<{ ids: Set<string>; deltaMs: number } | null>;
+  actionResize: Ref<TimelineRangePreview | null>;
+  intervalResize: Ref<TimelineRangePreview | null>;
+  buffResize: Ref<TimelineRangePreview | null>;
+  timeRange: Ref<TimelineRangePreview | null>;
+}
+
+export interface TimelineCanvasOverlayState {
+  rulerGhost: Ref<RulerGhostState | null>;
+  marquee: Ref<MarqueeState | null>;
+  marqueePreviewIds: Ref<Set<string>>;
+}
+
+export interface TimelineCanvasFormatters {
+  formatTime: (ms: number) => string;
+  formatDelta: (deltaMs: number) => string;
+  msFromClient: (container: HTMLElement, clientX: number, clientY: number) => number;
+  gridTicksMs: () => readonly number[];
+  buildSnapTargets: (options: { includePlayhead: boolean; excludeIds?: ReadonlySet<string> }) => SnapTarget[];
+}
+
+export interface CanvasInteractionState {
+  previews: TimelineCanvasPreviews;
+  overlay: TimelineCanvasOverlayState;
+  formatters: TimelineCanvasFormatters;
+  armSuppressClick: (id: string) => void;
+  trackCleanup: (cleanup: () => void) => () => void;
 }
 
 export interface TimelineCanvasInteractionSource {

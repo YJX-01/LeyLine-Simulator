@@ -16,6 +16,7 @@ import { formatSnapDelta } from './timeline-canvas-snap-helpers';
 import { createCanvasDragHandlers } from './timeline-canvas-drag';
 import { createCanvasMarqueeHandlers } from './timeline-canvas-marquee';
 import type {
+  CanvasInteractionState,
   DragHudState,
   MarqueeState,
   RulerGhostState,
@@ -177,40 +178,34 @@ export function useTimelineCanvasInteraction(
     callbacks.contextLane(event, actorId, layer, msFromClient(target, event.clientX, event.clientY));
   }
 
-  const marqueeHandlers = createCanvasMarqueeHandlers({
-    source,
-    scrollRef,
-    callbacks,
-    rulerGhost,
-    marquee,
-    marqueePreviewIds,
-    dragHud,
-    snapGuides,
-    timeRangePreview,
-    formatTime,
-    msFromClient,
-    gridTicksMs,
-    buildSnapTargets,
-    trackCleanup,
-  });
-
-  const dragHandlers = createCanvasDragHandlers({
-    source,
-    scrollRef,
-    callbacks,
-    dragHud,
-    snapGuides,
-    dragPreview,
-    actionResizePreview,
-    intervalResizePreview,
-    buffResizePreview,
-    formatTime,
-    formatDelta,
-    gridTicksMs,
-    buildSnapTargets,
+  const state: CanvasInteractionState = {
+    previews: {
+      dragHud,
+      snapGuides,
+      drag: dragPreview,
+      actionResize: actionResizePreview,
+      intervalResize: intervalResizePreview,
+      buffResize: buffResizePreview,
+      timeRange: timeRangePreview,
+    },
+    overlay: {
+      rulerGhost,
+      marquee,
+      marqueePreviewIds,
+    },
+    formatters: {
+      formatTime,
+      formatDelta,
+      msFromClient,
+      gridTicksMs,
+      buildSnapTargets,
+    },
     armSuppressClick,
     trackCleanup,
-  });
+  };
+
+  const marqueeHandlers = createCanvasMarqueeHandlers({ source, scrollRef, callbacks, state });
+  const dragHandlers = createCanvasDragHandlers({ source, scrollRef, callbacks, state });
 
   onBeforeUnmount(() => {
     marqueeHandlers.disposeTimeRangeSession();
