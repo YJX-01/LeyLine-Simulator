@@ -51,7 +51,8 @@ export function auditPublicScenes(entities, engine, verified = new Set()) {
           const binding = { kind: 'attribute', key: { namespace: 'builtin', id: target }, actor: { role: 'recipient' }, at: { kind: 'current', phase: 'same' } };
           const output = engine.evaluateCombatBindings(team.team.program, context, { value: binding }, { ...request.frame, ownerId: recipient, recipientId: recipient, contributorId: null, factOverrides, hit: null }).outputs.value;
           const eligible = timeMs >= 100 && timeMs < 300 && element === expectedElement && (recipient === 'actor' ? onField : !onField);
-          const expected = !eligible ? 0 : recipient === 'peer' ? rate : platform === null ? null : platform === expectedElement ? rate : 0;
+          // Under the unified default-evaluable contract, an unspecified platform fact falls back to 0 rather than unknown.
+          const expected = !eligible ? 0 : recipient === 'peer' ? rate : platform === expectedElement ? rate : 0;
           const value = output.state === 'known' ? output.value.value : null;
           const row = { entity: definition.id, field: '/buffs/0', probe: '所处平台', timeMs, platform, onField, recipient, target, value, expected };
           if (value !== expected) { row.issue = '场景贡献或到期不符'; gaps.push(row); }

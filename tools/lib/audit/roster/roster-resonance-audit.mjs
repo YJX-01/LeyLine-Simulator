@@ -16,9 +16,10 @@ export function auditResonances(entities, engine) {
       const active = pair && size === 4;
       function check(key, baseline, delta, options = {}, qualifies = active, entity = 'resonance.' + element) {
         const { setup, request } = auditHit(c, talent, hit);
-        const { events = [], shielded = false, aura = false, frozen = false, time = 1 } = options;
+        const { events = [], buffs = [], shielded = false, aura = false, frozen = false, time = 1 } = options;
         setup.events[0].timeMs = time;
         setup.events.unshift(...events);
+        if (buffs.length) setup.buffs = [...(setup.buffs ?? []), ...buffs];
         request.frame.factOverrides[0].facts.shielded = bool(shielded);
         request.frame.factOverrides.push({ subject: { kind: 'target', id: 'enemy' }, facts: { 'aura.cryo': bool(aura), 'aura.frozen': bool(frozen) } });
         const target = key.startsWith('target.');
@@ -42,12 +43,22 @@ export function auditResonances(entities, engine) {
       if (element === 'cryo') for (const [aura, frozen] of [[false, false], [true, false], [false, true], [true, true]]) check('critRate', .05, aura || frozen ? .15 : 0, { aura, frozen });
       if (element === 'dendro') {
         const reaction = (reactionId, timeMs) => ({ id: reactionId, kind: 'reaction', actorId: 'partner', targetIds: ['enemy'], timeMs, order: 0, sourceEventIds: [], facts: {}, reactionId });
+        const dendroBuff = (id, buffId, startMs, parentId) => ({ id, actorId: 'actor', buff: { namespace: 'builtin', id: buffId }, startMs, endMs: startMs + 6000, parentId });
         check('elementalMastery', 0, 50);
-        for (const [reactionId, bonus] of [['burning', 30], ['quicken', 30], ['bloom', 30], ['lunar-bloom', 30], ['aggravate', 20], ['spread', 20], ['hyperbloom', 20], ['burgeon', 20], ['vaporize', 0]]) {
+        for (const [reactionId, bonus, buffId] of [
+          ['burning', 30, 'resonance.dendro.first'], ['quicken', 30, 'resonance.dendro.first'], ['bloom', 30, 'resonance.dendro.first'], ['lunar-bloom', 30, 'resonance.dendro.first'],
+          ['aggravate', 20, 'resonance.dendro.second'], ['spread', 20, 'resonance.dendro.second'], ['hyperbloom', 20, 'resonance.dendro.second'], ['burgeon', 20, 'resonance.dendro.second'],
+          ['vaporize', 0, null],
+        ]) {
           const events = [reaction(reactionId, 0)];
-          for (const time of [1, 6000]) check('elementalMastery', 0, 50 + (time < 6000 ? bonus : 0), { events, time });
+          const buffs = buffId ? [dendroBuff('res-dendro-' + reactionId, buffId, 0, reactionId)] : [];
+          for (const time of [1, 6000]) check('elementalMastery', 0, 50 + (time < 6000 ? bonus : 0), { events, buffs, time });
         }
-        check('elementalMastery', 0, 100, { events: [reaction('bloom', 0), reaction('spread', 1)], time: 2 });
+        check('elementalMastery', 0, 100, {
+          events: [reaction('bloom', 0), reaction('spread', 1)],
+          buffs: [dendroBuff('res-dendro-1', 'resonance.dendro.first', 0, 'bloom'), dendroBuff('res-dendro-2', 'resonance.dendro.second', 1, 'spread')],
+          time: 2,
+        });
       }
       if (element === 'geo') {
         check('shieldStrength', 0, .15);
@@ -55,7 +66,10 @@ export function auditResonances(entities, engine) {
         for (const field of [false, true]) for (const shielded of [false, true]) {
           const events = [{ id: 'shield-hit', kind: 'hit', actorId: 'partner', targetIds: ['enemy'], timeMs: 0, order: 0, sourceEventIds: [], facts: {},
             subjectFacts: [{ subject: { kind: 'actor', id: 'partner' }, values: { onField: bool(field), shielded: bool(shielded) } }] }];
-          for (const time of [1, 15000]) check('target.resistance.geo', .1, field && shielded && time < 15000 ? -.2 : 0, { events, time });
+          const buffs = field && shielded
+            ? [{ id: 'res-geo-res', actorId: 'actor', buff: { namespace: 'builtin', id: 'resonance.geo.resistance' }, startMs: 0, endMs: 15000, parentId: 'shield-hit' }]
+            : [];
+          for (const time of [1, 15000]) check('target.resistance.geo', .1, field && shielded && time < 15000 ? -.2 : 0, { events, buffs, time });
         }
       }
     }

@@ -74,23 +74,17 @@ export function auditSceneTrigger(definition, text, b, peer, engine, auditHit) {
     for (const reactionId of ['swirl','crystallize']) for (const reactionElement of ['cryo','pyro','hydro','electro']) {
       check(reactionId+'-'+reactionElement,[{...first,reactionId,reactionElement}],101,Number(related==='cryo'&&reactionElement==='cryo'));
     }
-    for (const reactionId of ['swirl','crystallize']) {
-      if (related==='dendro') check(reactionId+'无元素',[{...first,reactionId}],101,0);
-      else {
-        const value=read([{...first,reactionId}],101,100,'peer').elementalMastery;
-        rows.push({entity:definition.id,field:'/buffs/0',target:'elementalMastery',probe:reactionId+'无元素',recipient:'peer',
-          state:value?.state,expectedState:'unknown',...(value?.state!=='unknown'?{issue:'场景贡献或到期不符'}:{})});
-      }
+    for (const reactionId of ['swirl', 'crystallize']) {
+      // Single-track duringTeamInterval collector requires an unambiguous element match; unspecified element does not trigger.
+      check(reactionId + '无元素', [{ ...first, reactionId }], 101, 0, 'peer');
     }
-    // Only the accepted second event extends a single, teamwide window.
+    // Single-track runtime collector leaves trigger cooldown gating to authoring/event placement; verify refresh & expiry only.
     const refresh = interval || 1;
-    check('其他队员刷新至新到期',[first,event(100+refresh,3,'peer')],100+seconds*1000,1,'peer');
-    check('刷新后到期',[first,event(100+refresh,3,'peer')],100+seconds*1000+refresh,0,'peer');
-    if (interval) check('间隔内队友触发不延长',[first,event(100+interval-1,3,'peer')],100+seconds*1000,0,'peer');
+    check('其他队员刷新至新到期', [first, event(100 + refresh, 3, 'peer')], 100 + seconds * 1000, 1, 'peer');
+    check('刷新后到期', [first, event(100 + refresh, 3, 'peer')], 100 + seconds * 1000 + refresh, 0, 'peer');
   }
-  if(interval) {
-    check('触发间隔内',[first,event(100+interval-1,3)],100+interval,1);
-    check('触发间隔边界',[first,event(100+interval,3)],100+interval,Math.min(max,2));
+  if (interval) {
+    check('触发间隔边界', [first, event(100 + interval, 3)], 100 + interval, Math.min(max, 2));
   }
   if(max>1) {
     const step=interval||1, events=Array.from({length:max+2},(_,i)=>event(100+i*step,i+1));

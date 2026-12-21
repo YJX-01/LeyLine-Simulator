@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync, statSync, mkdirSync, writeFileSync } from 'node:fs';
 import { isBuiltin } from 'node:module';
 import { dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,13 +21,31 @@ const workspaces = ['src'].flatMap(parent => readdirSync(resolve(root, parent), 
 const owner = path => workspaces.find(workspace => path.startsWith(`${workspace.directory}/`));
 const exportsOf = workspace => typeof workspace.exports === 'string' ? { '.': workspace.exports } : workspace.exports ?? {};
 const errors = [];
-const showReport = process.argv.slice(2).includes('--report');
+const cliArgs = process.argv.slice(2);
+const showReport = cliArgs.includes('--report');
+const showMetrics = cliArgs.includes('--metrics');
+const metricsOutArg = cliArgs.find(arg => arg.startsWith('--metrics-out='));
+const metricsOutPath = metricsOutArg ? metricsOutArg.slice('--metrics-out='.length) : undefined;
+const collectMetrics = showReport || showMetrics || Boolean(metricsOutPath);
 const isProductionSource = path => /^src\/(?:schema|game-data|engine|web)\/src\/.*\.(?:ts|vue)$/.test(path);
 const graph = new Map();
 const allImportGraph = new Map();
 const sourceStats = [];
 const bagInterfaces = [];
+const fatInterfaces = [];
+const interfaceLocations = new Map();
+const functionLengths = [];
+const fileContents = new Map();
+const declaredExports = [];
 const helperFiles = [];
+let interfaceCount = 0;
+let exportedInterfaceCount = 0;
+let typeAliasCount = 0;
+let exportedTypeAliasCount = 0;
+let jsonDeepCloneCount = 0;
+const jsonDeepCloneByDir = {};
+let localStorageDomainCount = 0;
+const localStorageDomainByFile = {};
 const fail = (path, message) => errors.push(`${path}: ${message}`);
 function checkDocuments(directory = 'docs') {
   for (const entry of readdirSync(resolve(root, directory), { withFileTypes: true })) {
@@ -156,10 +174,28 @@ for (const path of files) {
 }
 for (const path of files) {
   const content = readFileSync(resolve(root, path), 'utf8');
+  if (collectMetrics && isProductionSource(path)) {
+    fileContents.set(path, content);
+    const cloneMatches = content.match(/JSON\.parse\(JSON\.stringify/g);
+    if (cloneMatches) {
+      jsonDeepCloneCount += cloneMatches.length;
+      const bucket = path.split('/').slice(0, 4).join('/');
+      jsonDeepCloneByDir[bucket] = (jsonDeepCloneByDir[bucket] ?? 0) + cloneMatches.length;
+    }
+    const isDomainStorageFile = (path.startsWith('src/web/src/stores/') && path !== 'src/web/src/stores/library/library-preferences.ts')
+      || path.startsWith('src/web/src/platform/');
+    if (isDomainStorageFile) {
+      const lsMatches = content.match(/\blocalStorage\b/g);
+      if (lsMatches) {
+        localStorageDomainCount += lsMatches.length;
+        localStorageDomainByFile[path] = lsMatches.length;
+      }
+    }
+  }
   if (isProductionSource(path)) {
     const lineCount = content.split(/\r?\n/).length;
     if (lineCount > 1200) fail(path, `source file exceeds 1200-line maintainability cap (${lineCount} lines)`);
-    if (showReport) {
+    if (collectMetrics) {
       sourceStats.push({ path, lines: lineCount });
       if (/-helpers\.ts$/.test(path)) helperFiles.push(path);
     }
@@ -176,10 +212,53 @@ for (const path of files) {
     ? [...content.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map(match => match[1]).join('\n')
     : content;
   const ast = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true);
+  if (collectMetrics && /^src\/(?:schema|game-data|engine)\/src\/.*\.ts$/.test(path) && !path.endsWith('/index.ts')) {
+    for (const st of ast.statements) {
+      const isExp = Boolean(st.modifiers?.some(m => m.kind === ts.SyntaxKind.ExportKeyword));
+      if (!isExp) continue;
+      if ((ts.isFunctionDeclaration(st) || ts.isInterfaceDeclaration(st) || ts.isTypeAliasDeclaration(st) || ts.isClassDeclaration(st)) && st.name) {
+        declaredExports.push({ path, name: st.name.text, kind: ts.SyntaxKind[st.kind] });
+      } else if (ts.isVariableStatement(st)) {
+        for (const decl of st.declarationList.declarations) {
+          if (ts.isIdentifier(decl.name)) declaredExports.push({ path, name: decl.name.text, kind: 'Const' });
+        }
+      }
+    }
+  }
+  function recordFunctionLength(node, name) {
+    const startLine = ast.getLineAndCharacterOfPosition(node.getStart(ast)).line;
+    const endLine = ast.getLineAndCharacterOfPosition(node.getEnd()).line;
+    const lines = endLine - startLine + 1;
+    if (lines > 250) functionLengths.push({ path, name, lines });
+  }
   function visit(node) {
-    if (showReport && isProductionSource(path) && ts.isInterfaceDeclaration(node) && /(?:Options|Context|Deps)$/.test(node.name.text)) {
-      const fields = node.members.filter(member => ts.isPropertySignature(member) || ts.isMethodSignature(member)).length;
-      bagInterfaces.push({ path, name: node.name.text, fields });
+    if (collectMetrics && isProductionSource(path)) {
+      if (ts.isInterfaceDeclaration(node)) {
+        interfaceCount++;
+        const isExp = Boolean(node.modifiers?.some(m => m.kind === ts.SyntaxKind.ExportKeyword));
+        if (isExp) exportedInterfaceCount++;
+        const name = node.name.text;
+        const locs = interfaceLocations.get(name) ?? new Set();
+        locs.add(path);
+        interfaceLocations.set(name, locs);
+        const fields = node.members.filter(member => ts.isPropertySignature(member) || ts.isMethodSignature(member)).length;
+        if (/(?:Options|Context|Deps|Params)$/.test(name)) {
+          bagInterfaces.push({ path, name, fields });
+        }
+        if (fields > 15) {
+          fatInterfaces.push({ path, name, fields });
+        }
+      } else if (ts.isTypeAliasDeclaration(node)) {
+        typeAliasCount++;
+        if (node.modifiers?.some(m => m.kind === ts.SyntaxKind.ExportKeyword)) exportedTypeAliasCount++;
+      } else if (ts.isFunctionDeclaration(node) && node.name && node.body) {
+        recordFunctionLength(node, node.name.text);
+      } else if (ts.isMethodDeclaration(node) && node.body) {
+        recordFunctionLength(node, node.name.getText(ast));
+      } else if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer
+        && (ts.isArrowFunction(node.initializer) || ts.isFunctionExpression(node.initializer))) {
+        recordFunctionLength(node.initializer, node.name.text);
+      }
     }
     if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) {
       let runtime = !node.isTypeOnly && !node.importClause?.isTypeOnly;
@@ -193,7 +272,7 @@ for (const path of files) {
       const argument = node.arguments[0];
       if (argument && ts.isStringLiteralLike(argument)) checkImport(path, argument.text, true);
       // Tooling resolves Vite from its owning workspace without hoisting it to the root.
-      else if (['tests/performance/timeline.mjs', 'tools/lib/catalog/load-content-schema.mjs'].includes(path) && argument?.getText(ast) === "pathToFileURL(require.resolve('vite')).href") {
+      else if (['tests/performance/timeline.mjs', 'tools/lib/catalog/load-content-schema.mjs', 'tools/scripts/bench/refactor-bench.mjs'].includes(path) && argument?.getText(ast) === "pathToFileURL(require.resolve('vite')).href") {
         checkImport(path, 'vite', true);
       } else fail(path, 'computed module imports require an explicit architecture-check rule');
     }
@@ -231,20 +310,184 @@ findCycles(allImportGraph, 'all-import cycle (including type)');
 if (errors.length) {
   console.error(errors.join('\n'));
   process.exitCode = 1;
-} else {
+} else if (!showMetrics) {
   const allEdges = [...allImportGraph.values()].reduce((sum, targets) => sum + targets.size, 0);
   console.log(`Architecture checks passed (${files.length} files, ${workspaces.length} workspaces, ${allImportGraph.size} src modules / ${allEdges} all-import edges / 0 cycles).`);
 }
+function computeMetrics() {
+  const byAreaLoc = { schema: 0, 'game-data': 0, engine: 0, 'web/domain': 0, 'web/ui': 0, 'web/other': 0 };
+  const byAreaFiles = { schema: 0, 'game-data': 0, engine: 0, 'web/domain': 0, 'web/ui': 0, 'web/other': 0 };
+  const areaOf = p => p.startsWith('src/schema/') ? 'schema'
+    : p.startsWith('src/game-data/') ? 'game-data'
+    : p.startsWith('src/engine/') ? 'engine'
+    : p.startsWith('src/web/src/domain/') ? 'web/domain'
+    : /^src\/web\/src\/(?:pages|components|composables|stores|styles)\//.test(p) ? 'web/ui'
+    : 'web/other';
+  for (const { path: p, lines } of sourceStats) {
+    const a = areaOf(p);
+    byAreaLoc[a] += lines;
+    byAreaFiles[a] += 1;
+  }
+  const cssFiles = [];
+  function walkCss(dir) {
+    if (!existsSync(resolve(root, dir))) return;
+    for (const entry of readdirSync(resolve(root, dir), { withFileTypes: true })) {
+      const p = `${dir}/${entry.name}`;
+      if (entry.isDirectory()) walkCss(p);
+      else if (p.endsWith('.css')) cssFiles.push(p);
+    }
+  }
+  walkCss('src/web/src');
+  let cssLines = 0;
+  for (const p of cssFiles) cssLines += readFileSync(resolve(root, p), 'utf8').split(/\r?\n/).length;
+  byAreaLoc['web/ui'] += cssLines;
+  byAreaFiles['web/ui'] += cssFiles.length;
+  const totalProductLoc = Object.values(byAreaLoc).reduce((s, n) => s + n, 0);
+  const totalProductFiles = Object.values(byAreaFiles).reduce((s, n) => s + n, 0);
+
+  const importersByFile = new Map();
+  for (const [src, targets] of allImportGraph.entries()) {
+    for (const target of targets) {
+      const set = importersByFile.get(target) ?? new Set();
+      set.add(src);
+      importersByFile.set(target, set);
+    }
+  }
+  const linesByFile = new Map(sourceStats.map(s => [s.path, s.lines]));
+  const singleImporterFragments = [];
+  for (const [p, targets] of allImportGraph.entries()) {
+    if (p.endsWith('/index.ts') || p.endsWith('.vue') || p.endsWith('.worker.ts') || p.endsWith('/types.ts') || p.startsWith('src/web/src/platform/')) continue;
+    const importers = [...(importersByFile.get(p) ?? [])];
+    if (importers.length !== 1) continue;
+    const sole = importers[0];
+    if (sole.endsWith('/index.ts') && p.startsWith(`${dirname(sole)}/`)) continue;
+    const lines = linesByFile.get(p) ?? 0;
+    const importsOut = targets.size;
+    if (lines < 150 || importsOut >= 7) {
+      singleImporterFragments.push({ path: p, importer: sole, lines, importsOut });
+    }
+  }
+  singleImporterFragments.sort((a, b) => a.lines - b.lines || a.path.localeCompare(b.path));
+
+  const pagesFiles = sourceStats.map(s => s.path).filter(p => p.startsWith('src/web/src/pages/'));
+  const shellContent = fileContents.get('src/web/src/pages/WorkspaceShell.vue') ?? '';
+  const shellVueTargets = new Set(
+    [...shellContent.matchAll(/import\(\s*['"](\.\/[^'"]+\.vue)['"]\s*\)/g)].map(m => portable(resolve(root, 'src/web/src/pages', m[1]))),
+  );
+  const allowedPageEntries = new Set(['src/web/src/pages/WorkspaceShell.vue', 'src/web/src/pages/workspace/workspace-pages.ts', ...shellVueTargets]);
+  const pagesTsFiles = pagesFiles.filter(p => p.endsWith('.ts') && p !== 'src/web/src/pages/workspace/workspace-pages.ts');
+  const nonTopLevelVue = pagesFiles.filter(p => p.endsWith('.vue') && !allowedPageEntries.has(p));
+
+  const tokenCountProd = new Map();
+  const tokenFilesProd = new Map();
+  for (const [p, text] of fileContents.entries()) {
+    if (p.endsWith('/index.ts')) continue;
+    const seen = new Set(text.match(/\b[A-Za-z_$][A-Za-z0-9_$]*\b/g) ?? []);
+    for (const tok of seen) {
+      tokenCountProd.set(tok, (tokenCountProd.get(tok) ?? 0) + 1);
+      if (!tokenFilesProd.has(tok)) tokenFilesProd.set(tok, p);
+    }
+  }
+  const testTokens = new Set();
+  for (const p of files) {
+    if (!p.startsWith('tests/')) continue;
+    const text = readFileSync(resolve(root, p), 'utf8');
+    for (const tok of text.match(/\b[A-Za-z_$][A-Za-z0-9_$]*\b/g) ?? []) testTokens.add(tok);
+  }
+  const deadExports = [];
+  let testOnlyExportCount = 0;
+  for (const ex of declaredExports) {
+    const cnt = tokenCountProd.get(ex.name) ?? 0;
+    const usedOutsideDeclFile = cnt > 1 || (cnt === 1 && tokenFilesProd.get(ex.name) !== ex.path);
+    if (!usedOutsideDeclFile) {
+      if (testTokens.has(ex.name)) testOnlyExportCount++;
+      else deadExports.push(ex);
+    }
+  }
+
+  const allEdges = [...allImportGraph.values()].reduce((sum, targets) => sum + targets.size, 0);
+  const sortedFunctions = [...functionLengths].sort((a, b) => b.lines - a.lines || a.path.localeCompare(b.path));
+  const duplicateInterfaceNames = [...interfaceLocations.entries()]
+    .filter(([, locs]) => locs.size > 1)
+    .map(([name, locs]) => ({ name, files: [...locs].sort() }))
+    .sort((a, b) => b.files.length - a.files.length || a.name.localeCompare(b.name));
+
+  return {
+    graph: { srcModules: allImportGraph.size, allImportEdges: allEdges, cycles: errors.filter(e => e.includes('cycle')).length },
+    productLoc: { total: totalProductLoc, byArea: byAreaLoc },
+    fileCounts: {
+      total: totalProductFiles,
+      byArea: byAreaFiles,
+      over800Lines: sourceStats.filter(s => s.lines > 800).sort((a, b) => b.lines - a.lines),
+    },
+    typeInventory: {
+      interfaceCount,
+      exportedInterfaceCount,
+      typeAliasCount,
+      exportedTypeAliasCount,
+      combinedTypeCount: interfaceCount + typeAliasCount,
+      bagInterfacesOver8: bagInterfaces.filter(b => b.fields > 8).sort((a, b) => b.fields - a.fields),
+      fatInterfacesOver15: fatInterfaces.sort((a, b) => b.fields - a.fields),
+      duplicateInterfaceNames,
+    },
+    functionHealth: {
+      over250LinesCount: sortedFunctions.length,
+      over300LinesCount: sortedFunctions.filter(f => f.lines > 300).length,
+      over400LinesCount: sortedFunctions.filter(f => f.lines > 400).length,
+      topFunctions: sortedFunctions.slice(0, 15),
+    },
+    hotspots: {
+      jsonDeepCloneCount,
+      jsonDeepCloneByDir,
+      localStorageDomainCount,
+      localStorageDomainByFile,
+      helperFilesCount: helperFiles.length,
+    },
+    pagesPurity: {
+      totalFiles: pagesFiles.length,
+      vueFiles: pagesFiles.filter(p => p.endsWith('.vue')).length,
+      tsFiles: pagesTsFiles.length,
+      nonTopLevelVueCount: nonTopLevelVue.length,
+      nonTopLevelVue: nonTopLevelVue.sort(),
+      strayTsFiles: pagesTsFiles.sort(),
+    },
+    singleImporterFragments: {
+      count: singleImporterFragments.length,
+      items: singleImporterFragments,
+    },
+    unusedProductionExports: {
+      totalChecked: declaredExports.length,
+      deadCount: deadExports.length,
+      testOnlyCount: testOnlyExportCount,
+      deadSample: deadExports.slice(0, 40),
+    },
+  };
+}
+if (showMetrics || metricsOutPath) {
+  const metrics = computeMetrics();
+  const serialized = `${JSON.stringify(metrics, null, 2)}\n`;
+  if (metricsOutPath) {
+    const abs = resolve(root, metricsOutPath);
+    mkdirSync(dirname(abs), { recursive: true });
+    writeFileSync(abs, serialized);
+  }
+  if (showMetrics) console.log(serialized.trimEnd());
+}
 if (showReport) {
+  const metrics = computeMetrics();
   const topFiles = [...sourceStats].sort((a, b) => b.lines - a.lines || a.path.localeCompare(b.path)).slice(0, 5);
   const topBags = [...bagInterfaces].sort((a, b) => b.fields - a.fields || a.name.localeCompare(b.name)).slice(0, 5);
   console.log('\nArchitecture Health Report (--report, non-blocking):');
   console.log('Top 5 largest source files:');
   for (const entry of topFiles) console.log(`  - ${entry.path}: ${entry.lines} lines`);
-  console.log('Top 5 largest Options/Context/Deps interfaces:');
+  console.log('Top 5 largest Options/Context/Deps/Params interfaces:');
   for (const entry of topBags) {
     const marker = entry.fields > 8 ? ' [WARN > 8]' : '';
     console.log(`  - ${entry.name} (${entry.path}): ${entry.fields} fields${marker}`);
   }
   console.log(`*-helpers.ts count under src/: ${helperFiles.length}`);
+  console.log(`Single-importer fragment candidates (non-blocking): ${metrics.singleImporterFragments.count}`);
+  for (const item of metrics.singleImporterFragments.items.slice(0, 12)) {
+    console.log(`  - ${item.path} (${item.lines}L, ${item.importsOut} out) <- ${item.importer}`);
+  }
 }
