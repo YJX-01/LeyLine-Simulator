@@ -5,6 +5,17 @@ import { assembleHit } from './character-hits.ts';
 import type { CalculationBinding, CharacterMetadata, DefinitionRef, EffectDefinition } from '@leyline/schema';
 
 const ref = (id: string, namespace = 'builtin'): DefinitionRef => ({ namespace, id });
+function normalizeFormulaTemplate<T>(value: T): T {
+  if (!value || typeof value !== 'object') return value;
+  if (Array.isArray(value)) return value.map(normalizeFormulaTemplate) as T;
+  const record = value as Record<string, unknown>;
+  if (typeof record.id === 'string' && !('namespace' in record) && Object.keys(record).length === 1) {
+    return { namespace: 'builtin', id: record.id } as T;
+  }
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(record)) out[k] = normalizeFormulaTemplate(v);
+  return out as T;
+}
 const mapValues = <T, U>(object: Record<string, T>, convert: (value: T) => U): Record<string, U> => (
   Object.fromEntries(Object.entries(object).map(([key, value]) => [key, convert(value)]))
 );
@@ -144,12 +155,13 @@ export function assembleCharacter(
         formulas: localFormulas.map(({ id: formulaId, template }) => ({
           identity: ref(formulaId),
           sources,
-          template,
+          template: normalizeFormulaTemplate(template),
         })),
         effects,
       },
     },
   };
+  Object.defineProperty(definition.calculation.bundle, '__leylineNormalized', { value: true });
 
   if (namespace !== 'builtin') {
     const owned = new Set([...localFormulas.map(entry => entry.id), ...effects.map(entry => entry.identity.id)]);

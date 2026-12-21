@@ -3,9 +3,6 @@ import { DATA_VERSION } from './version';
 import loaders from 'virtual:leyline-catalog/loaders';
 import artifactMain from '../data/tables/artifact-main.json';
 import stellarSwirl from '../data/tables/stellar-swirl.json';
-import common from '../data/calculation/common.json' with { type: 'json' };
-import reactions from '../data/calculation/reactions.json' with { type: 'json' };
-import { assembleCalculationLibrary } from './calculation-library';
 export { DATA_VERSION };
 export const stellarSwirlCoefficients = Object.freeze(stellarSwirl);
 import type {
@@ -29,42 +26,83 @@ export interface GameCatalog {
   weapons: { id: string; name: string; weaponType: string; rarity: number }[];
   sets: { id: string; name: string; rarity: number; rarities: number[]; slots: ArtifactItem['slot'][] }[];
 }
-const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
+
+function deepFreeze<T>(value: T): T {
+  if (!value || typeof value !== 'object' || Object.isFrozen(value)) return value;
+  Object.freeze(value);
+  if (Array.isArray(value)) {
+    for (let i = 0; i < value.length; i++) {
+      const child = value[i];
+      if (child && typeof child === 'object') deepFreeze(child);
+    }
+    return value;
+  }
+  for (const child of Object.values(value as Record<string, unknown>)) {
+    if (child && typeof child === 'object') deepFreeze(child);
+  }
+  return value;
+}
+
+const frozenArtifactMain = deepFreeze(artifactMain as ArtifactMainTable);
+const frozenBuildSources: Pick<Build, 'sources' | 'artifactMainSourceRefs'> = deepFreeze({
+  sources: [{ id: 'content.artifact-main', kind: 'definition' }],
+  artifactMainSourceRefs: ['content.artifact-main'],
+});
+let cachedCatalog: GameCatalog | undefined;
+let cachedReactionBundle: CalculationBundle | undefined;
+const entityCache = new Map<string, unknown>();
+const actionsCache = new Map<string, CharacterActionsDefinition>();
+
 async function loadEntity<T>(kind: 'characters' | 'weapons' | 'sets', id: string): Promise<T> {
+  const cacheKey = `${kind}:${id}`;
+  const cached = entityCache.get(cacheKey);
+  if (cached !== undefined) return cached as T;
   const group = loaders[kind];
   if (!Object.hasOwn(group, id)) throw new Error('所选内容不存在，请重新选择。');
-  return clone((await group[id]()).default) as T;
+  const loaded = deepFreeze((await group[id]()).default) as T;
+  entityCache.set(cacheKey, loaded);
+  return loaded;
 }
-export async function loadCatalog(): Promise<GameCatalog> { return clone((await import('virtual:leyline-catalog/list')).default); }
+
+export async function loadCatalog(): Promise<GameCatalog> {
+  if (cachedCatalog) return cachedCatalog;
+  cachedCatalog = deepFreeze((await import('virtual:leyline-catalog/list')).default);
+  return cachedCatalog;
+}
 export async function getCharacter(id: string): Promise<CharacterDefinition> { return loadEntity('characters', id); }
 export async function getWeapon(id: string): Promise<WeaponDefinition> { return loadEntity('weapons', id); }
 export async function getArtifactSet(id: string): Promise<ArtifactSetDefinition> { return loadEntity('sets', id); }
 export async function getBuildSources(): Promise<Pick<Build, 'sources' | 'artifactMainSourceRefs'>> {
-  return { sources: [{ id: 'content.artifact-main', kind: 'definition' }], artifactMainSourceRefs: ['content.artifact-main'] };
+  return frozenBuildSources;
 }
 export async function getArtifactMain(): Promise<ArtifactMainTable> {
-  return clone(artifactMain as ArtifactMainTable);
+  return frozenArtifactMain;
 }
 export async function getReactionCalculationBundle(): Promise<CalculationBundle> {
-  return assembleCalculationLibrary(common, reactions, []);
+  if (cachedReactionBundle) return cachedReactionBundle;
+  cachedReactionBundle = deepFreeze((await loaders.reactionBundle()).default);
+  return cachedReactionBundle;
 }
 /** Optional companion for the specified character definition. */
 export async function getCharacterActions(character: DefinitionRef): Promise<CharacterActionsDefinition | null> {
-  if (!Object.hasOwn(loaders.actions, character.id)) return null;
-  const definition = (await loaders.actions[character.id]()).default as CharacterActionsDefinition;
-  return definition.character.namespace === character.namespace && definition.character.id === character.id ? clone(definition) : null;
+  let definition = actionsCache.get(character.id);
+  if (!definition) {
+    if (!Object.hasOwn(loaders.actions, character.id)) return null;
+    definition = deepFreeze((await loaders.actions[character.id]()).default as CharacterActionsDefinition);
+    actionsCache.set(character.id, definition);
+  }
+  return definition.character.namespace === character.namespace && definition.character.id === character.id ? definition : null;
 }
 
 export async function loadBattleScenes() {
-  const [{ default: definitions }, { attributeDefinitionSchema, definitionKey, sceneAttributeReferences, sceneDefinitionSchema }] = await Promise.all([
-    import('../data/calculation/battle-scenes.json'), import('@leyline/schema'),
+  const [{ default: definitions }, { definitionKey, sceneAttributeReferences, sceneDefinitionSchema }, reactionBundle] = await Promise.all([
+    import('../data/calculation/battle-scenes.json'), import('@leyline/schema'), getReactionCalculationBundle(),
   ]);
-  const parsedCommonAttributes = common.attributes.map(attribute => attributeDefinitionSchema.parse(attribute));
   return definitions.map(definition => {
     const refs = sceneAttributeReferences(definition.buffs);
     if (!refs.length) return sceneDefinitionSchema.parse(definition);
     const keys = new Set(refs.map(definitionKey));
-    const attributes = parsedCommonAttributes.filter(attribute => keys.has(definitionKey(attribute.identity)));
+    const attributes = reactionBundle.attributes.filter(attribute => keys.has(definitionKey(attribute.identity)));
     return sceneDefinitionSchema.parse({ ...definition, dependencies: { attributes } });
   });
 }

@@ -2,25 +2,15 @@ import { APP_VERSION } from '@leyline/schema/version';
 
 const LEYLINE_PREFIX = 'leyline-';
 
-/**
- * 判断一个 localStorage 键或 IndexedDB 库名是否属于当前版本（或非 LeyLine 管理的键）。
- * 匹配规则：
- * - `leyline-<domain>-<version>`
- * - `leyline-<domain>-<version>-previous`
- * - `leyline-<domain>-<version>:<accountId>`
- */
+/** 判断一个 UI 偏好键或 IndexedDB 库名是否属于当前版本（或非 LeyLine 管理）。 */
 export function isCurrentVersionStorageKey(key: string, version = APP_VERSION): boolean {
   if (!key.startsWith(LEYLINE_PREFIX)) return true;
-  const suffix = `-${version}`;
-  if (key.endsWith(suffix)) return true;
-  if (key.endsWith(`${suffix}-previous`)) return true;
-  if (key.includes(`${suffix}:`)) return true;
-  return false;
+  return key.endsWith(`-${version}`);
 }
 
-/** 清理 localStorage 中属于旧版本（非当前 APP_VERSION）的 `leyline-*` 缓存键。 */
+/** 清理浏览器键值存储中属于旧版本（非当前 APP_VERSION）的 `leyline-*` 偏好键。 */
 export function purgeStaleLocalStorage(
-  storage: Pick<Storage, 'length' | 'key' | 'removeItem'> | undefined = typeof localStorage === 'undefined' ? undefined : localStorage,
+  storage?: Pick<Storage, 'length' | 'key' | 'removeItem'>,
   version = APP_VERSION,
 ): string[] {
   if (!storage || typeof storage.length !== 'number' || typeof storage.key !== 'function' || typeof storage.removeItem !== 'function') {
@@ -77,10 +67,10 @@ export async function purgeStaleIndexedDatabases(version = APP_VERSION): Promise
   return removed;
 }
 
-/** 安全删除单个失效的 localStorage 缓存键。 */
+/** 安全删除单个失效的 UI 偏好缓存键。 */
 export function removeInvalidStorageKey(
   storageKey: string,
-  storage: Pick<Storage, 'removeItem'> | undefined = typeof localStorage === 'undefined' ? undefined : localStorage,
+  storage?: Pick<Storage, 'removeItem'>,
 ): void {
   if (!storage || typeof storage.removeItem !== 'function') return;
   try {
@@ -90,12 +80,15 @@ export function removeInvalidStorageKey(
   }
 }
 
-/** 启动时执行：同步清理旧版本 localStorage 键，并异步清理旧版本 IndexedDB 库。 */
-export function purgeStaleLocalCaches(version = APP_VERSION): {
+/** 启动时执行：异步清理旧版本 IndexedDB 数据库，并按需清理传入存储中的旧版本偏好键。 */
+export function purgeStaleLocalCaches(
+  version = APP_VERSION,
+  storage?: Pick<Storage, 'length' | 'key' | 'removeItem'>,
+): {
   localStorageKeys: string[];
   indexedDbCleanup: Promise<string[]>;
 } {
-  const localStorageKeys = purgeStaleLocalStorage(undefined, version);
+  const localStorageKeys = purgeStaleLocalStorage(storage, version);
   const indexedDbCleanup = purgeStaleIndexedDatabases(version).catch(() => []);
   return { localStorageKeys, indexedDbCleanup };
 }

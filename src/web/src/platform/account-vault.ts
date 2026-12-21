@@ -1,56 +1,225 @@
 import { storageKeyFor } from '@leyline/schema/version';
-import type { AccountProfileMeta, AccountSummaryCounts, FullAccountRecord } from '../domain/account/account-bundle';
-import { packDocument, unpackDocument } from '../domain/shared/content-document';
+import { toRaw } from 'vue';
+import type { Build, CalculationBundle, Project } from '@leyline/schema';
+import type { AccountCharacter, LocalAccount } from '../domain/account/account';
+import type { FullAccountRecord } from '../domain/account/account-bundle';
+import type { AccountVaultProfileIndex } from '../domain/account/vault-records';
 
-export interface VaultProfileIndex {
-  meta: AccountProfileMeta;
-  byteSize: number;
-  summary: AccountSummaryCounts;
-}
+export type VaultProfileIndex = AccountVaultProfileIndex;
 
 export interface VaultRegistry {
   activeAccountId: string;
-  mirrorHash: string | null;
   profiles: VaultProfileIndex[];
 }
 
-const encoder = new TextEncoder();
+type StoreName = 'meta' | 'records' | 'axes';
+type VaultDefs = { characters: Record<string, Build['character']>; weapons: Record<string, NonNullable<Build['weapon']>>; sets: Record<string, Build['sets'][number]>; mainStats: Record<string, Build['artifactMain']>; reactionRules?: CalculationBundle };
+
 const registryKey = 'registry';
+const dbVersion = 2;
 
 let memoryRegistry: VaultRegistry | undefined;
-const memoryRecords = new Map<string, unknown>();
+const memoryRecords = new Map<string, { kind: 'vault-record'; record: unknown; defs: VaultDefs }>();
+const memoryAxes = new Map<string, string>();
+const writtenAxesKeys = new Set<string>();
+let axisHydrated = false;
+let axisHydratePromise: Promise<void> | undefined;
 
 export function resetMemoryVaultForTests(): void {
   memoryRegistry = undefined;
   memoryRecords.clear();
+  memoryAxes.clear();
+  writtenAxesKeys.clear();
+  axisHydrated = false;
+  axisHydratePromise = undefined;
 }
 
-function hasIndexedDb(): boolean {
-  return typeof indexedDB !== 'undefined';
+function hasIndexedDb(): boolean { return typeof indexedDB !== 'undefined'; }
+
+function stripReactive<T>(value: T): T {
+  if (!value || typeof value !== 'object' || Object.isFrozen(value)) return value;
+  const raw = toRaw(value);
+  if (Array.isArray(raw)) {
+    let changed = raw !== value;
+    const out = raw.map(item => { const next = stripReactive(item); if (next !== item) changed = true; return next; });
+    return (changed ? out : raw) as T;
+  }
+  let changed = raw !== value;
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    const next = stripReactive(v);
+    if (next !== v) changed = true;
+    out[k] = next;
+  }
+  return (changed ? out : raw) as T;
 }
 
-function plainClone<T>(value: T): T {
-  return JSON.parse(JSON.stringify(value)) as T;
+function cloneRegistry(registry: VaultRegistry): VaultRegistry {
+  return structuredClone({
+    activeAccountId: registry.activeAccountId,
+    profiles: registry.profiles.map(p => ({ meta: { ...toRaw(p.meta) }, byteSize: p.byteSize, summary: { ...toRaw(p.summary) } })),
+  });
 }
 
-function serializeRecord(record: FullAccountRecord): { storable: unknown; byteSize: number } {
-  const packedText = JSON.stringify(packDocument('account-bundle', record));
+function sameReactionBundle(a: CalculationBundle, b: CalculationBundle): boolean {
+  if (a === b) return true;
+  if (a.sources.length !== b.sources.length || a.tables.length !== b.tables.length || a.formulas.length !== b.formulas.length || a.attributes.length !== b.attributes.length || a.effects.length !== b.effects.length || a.stateMachines.length !== b.stateMachines.length || a.aggregates.length !== b.aggregates.length || (a.damageFamilies?.length ?? 0) !== (b.damageFamilies?.length ?? 0)) return false;
+  return a.sources.every((s, i) => s.id === b.sources[i].id);
+}
+
+function dehydrateBuild(rawBuild: Build, defs: VaultDefs): unknown {
+  const { character, weapon, sets, artifactMain, ...rest } = toRaw(rawBuild);
+  const refOrRaw = <T extends { namespace?: string; id: string }>(item: T, map: Record<string, T>, tag: string, key = item.id) => {
+    const raw = toRaw(item);
+    if (raw.namespace !== 'builtin') return stripReactive(raw);
+    map[key] ??= stripReactive(raw);
+    return { $ref: tag, k: key };
+  };
+  defs.mainStats[rest.dataVersion] ??= stripReactive(toRaw(artifactMain));
   return {
-    storable: JSON.parse(packedText) as unknown,
-    byteSize: encoder.encode(packedText).byteLength,
+    ...stripReactive(rest),
+    character: refOrRaw(character, defs.characters, 'c', `${character.id}@${rest.dataVersion}`),
+    weapon: weapon ? refOrRaw(weapon, defs.weapons, 'w') : null,
+    sets: sets.map(entry => refOrRaw(entry, defs.sets, 's')),
+    artifactMain: { $ref: 'm', k: rest.dataVersion },
   };
 }
 
-function deserializeRecord(raw: unknown): FullAccountRecord {
-  return unpackDocument('account-bundle', raw) as FullAccountRecord;
+function rehydrateBuild(raw: Record<string, unknown>, defs: VaultDefs): Build {
+  const resolve = <T>(slot: unknown, map: Record<string, T>): T =>
+    slot && typeof slot === 'object' && '$ref' in slot && 'k' in slot && typeof slot.k === 'string' ? map[slot.k] : (slot as T);
+  return {
+    ...raw,
+    character: resolve(raw.character, defs.characters),
+    weapon: raw.weapon === null ? null : resolve(raw.weapon, defs.weapons),
+    sets: (raw.sets as unknown[]).map(slot => resolve(slot, defs.sets)),
+    artifactMain: resolve(raw.artifactMain, defs.mainStats),
+  } as Build;
+}
+
+function dehydrateAccount(rawAccount: LocalAccount, defs: VaultDefs): unknown {
+  const { characters, ...accountRest } = toRaw(rawAccount);
+  return {
+    ...stripReactive(accountRest),
+    characters: characters.map(entry => {
+      const { build, showcase, ...chRest } = toRaw(entry);
+      const rawShowcase = showcase ? toRaw(showcase) : undefined;
+      return {
+        ...stripReactive(chRest),
+        ...(build ? { build: dehydrateBuild(build, defs) } : {}),
+        ...(rawShowcase ? { showcase: { ...stripReactive(({ ...rawShowcase, build: undefined })), build: dehydrateBuild(rawShowcase.build, defs) } } : {}),
+      };
+    }),
+  };
+}
+
+function rehydrateAccount(raw: Record<string, unknown>, defs: VaultDefs): LocalAccount {
+  const characters = (raw.characters as Record<string, unknown>[]).map(ch => ({
+    ...ch,
+    ...(ch.build ? { build: rehydrateBuild(ch.build as Record<string, unknown>, defs) } : {}),
+    ...(ch.showcase ? { showcase: { ...(ch.showcase as Record<string, unknown>), build: rehydrateBuild((ch.showcase as { build: Record<string, unknown> }).build, defs) } } : {}),
+  })) as AccountCharacter[];
+  return { ...raw, characters } as LocalAccount;
+}
+
+function dehydrateProject(rawProject: Project, defs: VaultDefs): unknown {
+  const { candidate, reactionRules, ...rest } = toRaw(rawProject);
+  const { actors, ...sideRest } = toRaw(candidate);
+  const dehydratedCandidate = {
+    ...stripReactive(sideRest),
+    actors: actors.map(actor => {
+      const { build, ...actorRest } = toRaw(actor);
+      return { ...stripReactive(actorRest), ...(build ? { build: dehydrateBuild(build, defs) } : {}) };
+    }),
+  };
+  let reactionSlot: unknown;
+  if (reactionRules) {
+    const rawRules = toRaw(reactionRules);
+    if (!defs.reactionRules || sameReactionBundle(defs.reactionRules, rawRules)) {
+      defs.reactionRules ??= stripReactive(rawRules);
+      reactionSlot = { $ref: 'r' };
+    } else {
+      reactionSlot = stripReactive(rawRules);
+    }
+  }
+  return {
+    ...stripReactive(rest),
+    candidate: dehydratedCandidate,
+    ...(reactionSlot !== undefined ? { reactionRules: reactionSlot } : {}),
+  };
+}
+
+function rehydrateProject(raw: Record<string, unknown>, defs: VaultDefs): Project {
+  const mapActors = (actors: Record<string, unknown>[]) => actors.map(a => ({ ...a, ...(a.build ? { build: rehydrateBuild(a.build as Record<string, unknown>, defs) } : {}) }));
+  const candidate = raw.candidate as { actors: Record<string, unknown>[] };
+  const rr = raw.reactionRules;
+  const reactionRules = rr && typeof rr === 'object' && '$ref' in rr ? defs.reactionRules : rr;
+  return { ...raw, candidate: { ...candidate, actors: mapActors(candidate.actors) }, ...(reactionRules !== undefined ? { reactionRules } : {}) } as Project;
+}
+
+const frozenByteSizeCache = new WeakMap<object, number>();
+function estimateJsonBytes(value: unknown): number {
+  if (value === null || value === undefined) return 4;
+  if (typeof value === 'boolean') return value ? 4 : 5;
+  if (typeof value === 'number') return 8;
+  if (typeof value === 'string') return value.length + 2;
+  if (typeof value !== 'object') return 0;
+  const cached = frozenByteSizeCache.get(value);
+  if (cached !== undefined) return cached;
+  let total = 2;
+  if (Array.isArray(value)) { for (let i = 0; i < value.length; i++) total += estimateJsonBytes(value[i]) + (i > 0 ? 1 : 0); }
+  else { for (const [k, v] of Object.entries(value as Record<string, unknown>)) if (v !== undefined) total += k.length + 4 + estimateJsonBytes(v); }
+  if (Object.isFrozen(value)) frozenByteSizeCache.set(value, total);
+  return total;
+}
+
+function dehydrateRecord(record: FullAccountRecord) {
+  const defs: VaultDefs = { characters: {}, weapons: {}, sets: {}, mainStats: {} };
+  const raw = toRaw(record), extras = toRaw(raw.extras);
+  const dehydrated = {
+    meta: stripReactive(raw.meta),
+    account: dehydrateAccount(raw.account, defs),
+    extras: {
+      loadouts: extras.loadouts.map(item => { const { snapshot, ...rest } = toRaw(item); return { ...stripReactive(rest), snapshot: dehydrateAccount(snapshot, defs) }; }),
+      combinations: stripReactive(extras.combinations),
+      teams: extras.teams.map(team => { const { project, ...rest } = toRaw(team); return { ...stripReactive(rest), project: dehydrateProject(project, defs) }; }),
+      characterFavorites: stripReactive(extras.characterFavorites),
+      artifactFavorites: stripReactive(extras.artifactFavorites),
+      effectiveStats: stripReactive(extras.effectiveStats),
+    },
+  };
+  return { entry: { kind: 'vault-record' as const, record: dehydrated, defs }, byteSize: estimateJsonBytes(dehydrated) + estimateJsonBytes(defs) };
+}
+
+function rehydrateRecord(entry: unknown, cloneMutable: boolean): FullAccountRecord | undefined {
+  if (!entry || typeof entry !== 'object' || (entry as { kind?: unknown }).kind !== 'vault-record') return undefined;
+  const { defs, record } = entry as { record: unknown; defs: VaultDefs };
+  const src = (cloneMutable ? structuredClone(record) : record) as {
+    meta: FullAccountRecord['meta']; account: Record<string, unknown>;
+    extras: { loadouts: (Record<string, unknown> & { snapshot: Record<string, unknown> })[]; combinations: FullAccountRecord['extras']['combinations']; teams: (Record<string, unknown> & { project: Record<string, unknown> })[]; characterFavorites: FullAccountRecord['extras']['characterFavorites']; artifactFavorites: FullAccountRecord['extras']['artifactFavorites']; effectiveStats: FullAccountRecord['extras']['effectiveStats'] };
+  };
+  return {
+    meta: src.meta,
+    account: rehydrateAccount(src.account, defs),
+    extras: {
+      loadouts: src.extras.loadouts.map(l => ({ ...l, snapshot: rehydrateAccount(l.snapshot, defs) })) as FullAccountRecord['extras']['loadouts'],
+      combinations: src.extras.combinations,
+      teams: src.extras.teams.map(t => ({ ...t, project: rehydrateProject(t.project, defs) })) as FullAccountRecord['extras']['teams'],
+      characterFavorites: src.extras.characterFavorites,
+      artifactFavorites: src.extras.artifactFavorites,
+      effectiveStats: src.extras.effectiveStats,
+    },
+  };
 }
 
 async function withDatabase<T>(action: (db: IDBDatabase) => Promise<T>): Promise<T> {
   const db = await new Promise<IDBDatabase>((resolve, reject) => {
-    const open = indexedDB.open(storageKeyFor('account-vault'), 1);
+    const open = indexedDB.open(storageKeyFor('account-vault'), dbVersion);
     open.onupgradeneeded = () => {
-      if (!open.result.objectStoreNames.contains('meta')) open.result.createObjectStore('meta');
-      if (!open.result.objectStoreNames.contains('records')) open.result.createObjectStore('records');
+      const result = open.result;
+      if (!result.objectStoreNames.contains('meta')) result.createObjectStore('meta');
+      if (!result.objectStoreNames.contains('records')) result.createObjectStore('records');
+      if (!result.objectStoreNames.contains('axes')) result.createObjectStore('axes');
     };
     open.onsuccess = () => resolve(open.result);
     open.onerror = () => reject(open.error);
@@ -71,8 +240,8 @@ function readRequest<T>(request: IDBRequest<T>): Promise<T> {
 
 function writeTransaction(
   db: IDBDatabase,
-  stores: ('meta' | 'records')[],
-  update: (meta: IDBObjectStore, records: IDBObjectStore) => void,
+  stores: StoreName[],
+  update: (tx: IDBTransaction) => void,
 ): Promise<void> {
   return new Promise<void>((resolve, reject) => {
     const tx = db.transaction(stores, 'readwrite');
@@ -80,9 +249,7 @@ function writeTransaction(
     tx.onabort = () => reject(tx.error ?? new Error('账号仓库未能保存。'));
     tx.onerror = () => reject(tx.error ?? new Error('账号仓库写入失败。'));
     try {
-      const meta = stores.includes('meta') ? tx.objectStore('meta') : (undefined as unknown as IDBObjectStore);
-      const records = stores.includes('records') ? tx.objectStore('records') : (undefined as unknown as IDBObjectStore);
-      update(meta, records);
+      update(tx);
     } catch (cause) {
       tx.abort();
       reject(cause);
@@ -97,7 +264,7 @@ function isValidRegistryShape(raw: unknown): raw is VaultRegistry {
 }
 
 export async function loadVaultRegistry(): Promise<VaultRegistry | undefined> {
-  if (!hasIndexedDb()) return isValidRegistryShape(memoryRegistry) ? plainClone(memoryRegistry) : undefined;
+  if (!hasIndexedDb()) return isValidRegistryShape(memoryRegistry) ? cloneRegistry(memoryRegistry) : undefined;
   try {
     const raw = await withDatabase(db => readRequest<unknown>(db.transaction('meta').objectStore('meta').get(registryKey)));
     if (raw === undefined) return undefined;
@@ -105,20 +272,20 @@ export async function loadVaultRegistry(): Promise<VaultRegistry | undefined> {
       await clearVault().catch(() => {});
       return undefined;
     }
-    return plainClone(raw);
+    return cloneRegistry(raw);
   } catch {
     return undefined;
   }
 }
 
 export async function saveVaultRegistry(registry: VaultRegistry): Promise<void> {
-  const plain = plainClone(registry);
+  const plain = cloneRegistry(registry);
   if (!hasIndexedDb()) {
     memoryRegistry = plain;
     return;
   }
-  await withDatabase(db => writeTransaction(db, ['meta'], meta => {
-    meta.put(plain, registryKey);
+  await withDatabase(db => writeTransaction(db, ['meta'], tx => {
+    tx.objectStore('meta').put(plain, registryKey);
   }));
 }
 
@@ -126,24 +293,20 @@ export async function loadVaultRecord(accountId: string): Promise<FullAccountRec
   if (!hasIndexedDb()) {
     const raw = memoryRecords.get(accountId);
     if (raw === undefined) return undefined;
-    try {
-      return deserializeRecord(plainClone(raw));
-    } catch {
-      memoryRecords.delete(accountId);
-      return undefined;
-    }
+    const restored = rehydrateRecord(raw, true);
+    if (!restored) memoryRecords.delete(accountId);
+    return restored;
   }
   try {
     const raw = await withDatabase(db => readRequest<unknown>(db.transaction('records').objectStore('records').get(accountId)));
     if (raw === undefined) return undefined;
-    try {
-      return deserializeRecord(raw);
-    } catch {
-      await withDatabase(db => writeTransaction(db, ['records'], (_meta, records) => {
-        records.delete(accountId);
+    const restored = rehydrateRecord(raw, false);
+    if (!restored) {
+      await withDatabase(db => writeTransaction(db, ['records'], tx => {
+        tx.objectStore('records').delete(accountId);
       })).catch(() => {});
-      return undefined;
     }
+    return restored;
   } catch {
     return undefined;
   }
@@ -159,39 +322,96 @@ export async function saveVaultBatch(
   upserts: readonly FullAccountRecord[],
   deleteIds: readonly string[] = [],
 ): Promise<Map<string, number>> {
-  const serialized = upserts.map(record => ({ id: record.meta.id, ...serializeRecord(record) }));
-  const byteSizes = new Map(serialized.map(entry => [entry.id, entry.byteSize]));
-  const nextRegistry: VaultRegistry = {
-    ...plainClone(registry),
-    profiles: registry.profiles.map(profile => ({
-      ...plainClone(profile),
-      byteSize: byteSizes.get(profile.meta.id) ?? profile.byteSize,
-    })),
-  };
+  const prepared = upserts.map(record => ({ id: record.meta.id, ...dehydrateRecord(record) }));
+  const byteSizes = new Map(prepared.map(entry => [entry.id, entry.byteSize]));
+  const nextRegistry = cloneRegistry(registry);
+  for (const profile of nextRegistry.profiles) {
+    const nextSize = byteSizes.get(profile.meta.id);
+    if (nextSize !== undefined) profile.byteSize = nextSize;
+  }
 
   if (!hasIndexedDb()) {
     for (const id of deleteIds) memoryRecords.delete(id);
-    for (const entry of serialized) memoryRecords.set(entry.id, entry.storable);
+    for (const item of prepared) {
+      memoryRecords.set(item.id, { kind: 'vault-record', record: structuredClone(item.entry.record), defs: item.entry.defs });
+    }
     memoryRegistry = nextRegistry;
     return byteSizes;
   }
 
-  await withDatabase(db => writeTransaction(db, ['meta', 'records'], (meta, records) => {
+  await withDatabase(db => writeTransaction(db, ['meta', 'records'], tx => {
+    const meta = tx.objectStore('meta');
+    const records = tx.objectStore('records');
     for (const id of deleteIds) records.delete(id);
-    for (const entry of serialized) records.put(entry.storable, entry.id);
+    for (const item of prepared) records.put(item.entry, item.id);
     meta.put(nextRegistry, registryKey);
   }));
   return byteSizes;
 }
 
 export async function clearVault(): Promise<void> {
-  if (!hasIndexedDb()) {
-    memoryRegistry = undefined;
-    memoryRecords.clear();
-    return;
-  }
-  await withDatabase(db => writeTransaction(db, ['meta', 'records'], (meta, records) => {
-    meta.clear();
-    records.clear();
+  memoryRegistry = undefined;
+  memoryRecords.clear();
+  memoryAxes.clear();
+  writtenAxesKeys.clear();
+  if (!hasIndexedDb()) return;
+  await withDatabase(db => writeTransaction(db, ['meta', 'records', 'axes'], tx => {
+    tx.objectStore('meta').clear();
+    tx.objectStore('records').clear();
+    tx.objectStore('axes').clear();
   }));
+}
+
+export function hydrateAxisRecoveries(): Promise<void> {
+  if (axisHydrated) return Promise.resolve();
+  if (!hasIndexedDb()) {
+    axisHydrated = true;
+    return Promise.resolve();
+  }
+  if (!axisHydratePromise) {
+    axisHydratePromise = withDatabase(async db => {
+      const store = db.transaction('axes').objectStore('axes');
+      const [keys, values] = await Promise.all([readRequest<IDBValidKey[]>(store.getAllKeys()), readRequest<unknown[]>(store.getAll())]);
+      keys.forEach((key, index) => {
+        if (typeof key === 'string' && typeof values[index] === 'string' && !writtenAxesKeys.has(key)) {
+          memoryAxes.set(key, values[index] as string);
+        }
+      });
+    }).catch(() => {}).finally(() => {
+      axisHydrated = true;
+      axisHydratePromise = undefined;
+    });
+  }
+  return axisHydratePromise;
+}
+
+export function getAxisRecovery(accountId: string): string | null {
+  return memoryAxes.get(accountId) ?? null;
+}
+
+export function setAxisRecovery(accountId: string, content: string): void {
+  writtenAxesKeys.add(accountId);
+  memoryAxes.set(accountId, content);
+  if (!hasIndexedDb()) return;
+  void withDatabase(db => writeTransaction(db, ['axes'], tx => {
+    tx.objectStore('axes').put(content, accountId);
+  })).catch(() => {});
+}
+
+export function deleteAxisRecovery(accountId: string): void {
+  writtenAxesKeys.add(accountId);
+  memoryAxes.delete(accountId);
+  if (!hasIndexedDb()) return;
+  void withDatabase(db => writeTransaction(db, ['axes'], tx => {
+    tx.objectStore('axes').delete(accountId);
+  })).catch(() => {});
+}
+
+export function clearAxisRecoveries(): void {
+  memoryAxes.clear();
+  writtenAxesKeys.clear();
+  if (!hasIndexedDb()) return;
+  void withDatabase(db => writeTransaction(db, ['axes'], tx => {
+    tx.objectStore('axes').clear();
+  })).catch(() => {});
 }

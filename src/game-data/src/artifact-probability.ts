@@ -8,16 +8,24 @@ import {
   type SubstatStatKey,
 } from '@leyline/schema';
 
-const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
-const parsedArtifactProbability = artifactProbabilityTableSchema.parse(artifactProbability);
+function deepFreeze<T>(value: T): T {
+  if (!value || typeof value !== 'object' || Object.isFrozen(value)) return value;
+  Object.freeze(value);
+  for (const child of Object.values(value as Record<string, unknown>)) deepFreeze(child);
+  return value;
+}
 
-/** Return a fresh copy of the canonical 5-star artifact probability & mechanic table. */
+const parsedArtifactProbability = deepFreeze(artifactProbabilityTableSchema.parse(artifactProbability));
+let cachedFiveStarSubstatTiers: FiveStarSubstatTierTable | undefined;
+
+/** Return the frozen canonical 5-star artifact probability & mechanic table (zero-copy). */
 export function getArtifactProbabilityTable(): ArtifactProbabilityTable {
-  return clone(parsedArtifactProbability);
+  return parsedArtifactProbability;
 }
 
 /** Return the sorted 4-tier `[t7, t8, t9, t10]` substat roll table for 5-star artifacts. */
 export function getFiveStarSubstatTiers(): FiveStarSubstatTierTable {
+  if (cachedFiveStarSubstatTiers) return cachedFiveStarSubstatTiers;
   const buckets = Object.fromEntries(substatStatKeys.map(stat => [stat, [] as number[]])) as Record<SubstatStatKey, number[]>;
   for (const entry of Object.values(artifactRolls.affixes)) {
     if (entry.rarity !== 5) continue;
@@ -30,5 +38,6 @@ export function getFiveStarSubstatTiers(): FiveStarSubstatTierTable {
     if (sorted.length !== 4) throw new Error(`Missing 5-star substat tiers for ${stat}`);
     result[stat] = [sorted[0], sorted[1], sorted[2], sorted[3]];
   }
-  return result;
+  cachedFiveStarSubstatTiers = deepFreeze(result);
+  return cachedFiveStarSubstatTiers;
 }

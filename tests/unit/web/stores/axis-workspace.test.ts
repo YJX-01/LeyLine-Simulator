@@ -1,4 +1,3 @@
-import { storageKeyFor } from '@leyline/schema/version';
 import { DocumentReadError, packDocument } from '../../../../src/web/src/domain/shared/content-document';
 import { existsSync } from 'node:fs';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -7,15 +6,37 @@ import { evaluateTimeline } from '@leyline/engine';
 import { DEFAULT_PROJECT_TIMING, type Project } from '@leyline/schema';
 import { recordedProject } from '../../../helpers/recorded-project';
 import type { DesktopBridge } from '../../../../src/web/src/platform/desktop';
+import {
+  getAxisRecovery,
+  resetMemoryVaultForTests,
+  setAxisRecovery,
+} from '../../../../src/web/src/platform/account-vault';
+import { useAccountStore } from '../../../../src/web/src/stores/account/account';
 import { useAxisWorkspaceStore } from '../../../../src/web/src/stores/axis/axis-workspace';
 import { useLibraryPreferencesStore } from '../../../../src/web/src/stores/library/library-preferences';
 import { createEmptyProject, importProject } from '../../../../src/web/src/domain/workbench/workbench-project';
 import { hydrateProjectActionStates } from '../../../../src/web/src/domain/workbench/action-states-hydration';
 import type { AxisRequest, AxisResponse } from '../../../../src/web/src/domain/workbench/axis-task';
 
-const adapters = vi.hoisted(() => ({ bridge: undefined as DesktopBridge | undefined, download: vi.fn() }));
+const adapters = vi.hoisted(() => ({
+  bridge: undefined as DesktopBridge | undefined,
+  download: vi.fn(),
+  failAxisWrite: false,
+  axisWriteCount: 0,
+}));
 vi.mock('../../../../src/web/src/platform/desktop', () => ({ getDesktopBridge: () => adapters.bridge }));
 vi.mock('../../../../src/web/src/domain/shared/download', () => ({ downloadJson: adapters.download }));
+vi.mock('../../../../src/web/src/platform/account-vault', async importOriginal => {
+  const actual = await importOriginal<typeof import('../../../../src/web/src/platform/account-vault')>();
+  return {
+    ...actual,
+    setAxisRecovery: (accountId: string, content: string) => {
+      adapters.axisWriteCount++;
+      if (adapters.failAxisWrite) throw new Error('QuotaExceededError');
+      actual.setAxisRecovery(accountId, content);
+    },
+  };
+});
 let pinia: ReturnType<typeof createPinia>;
 let recorded: Project;
 let hydratedRecorded: Project;
@@ -51,10 +72,13 @@ it('preserves the serialized source of unreadable axis and calculator documents'
 
 describe('axis-workspace autosave draft protection', () => {
   beforeEach(() => {
+    resetMemoryVaultForTests();
     pinia = createPinia();
     setActivePinia(pinia);
     adapters.bridge = undefined;
     adapters.download.mockReset();
+    adapters.failAxisWrite = false;
+    adapters.axisWriteCount = 0;
   });
   afterEach(() => {
     disposePinia(pinia);
@@ -64,32 +88,21 @@ describe('axis-workspace autosave draft protection', () => {
 
   it('respects autosave interval, protects untouched old drafts, retries failed/invalid saves, and stops when disabled', () => {
     vi.useFakeTimers();
-    const recoveryKey = storageKeyFor('axis-recovery');
-    const data = new Map<string, string>();
-    let failWrites = false;
-    const setItem = vi.fn((key: string, value: string) => {
-      if (failWrites && key === recoveryKey) throw new Error('QuotaExceededError');
-      data.set(key, value);
-    });
-    const recoveryWrites = () => setItem.mock.calls.filter(([key]) => key === recoveryKey).length;
-    vi.stubGlobal('localStorage', {
-      getItem: (key: string) => data.get(key) ?? null,
-      setItem,
-      removeItem: (key: string) => data.delete(key),
-    });
-
+    const accountStore = useAccountStore();
+    const accountId = accountStore.account.id;
     const oldDraft = createEmptyProject('old-draft');
     oldDraft.name = '旧草稿';
-    data.set(recoveryKey, JSON.stringify(packDocument('axis-recovery', { project: oldDraft, savedProject: null })));
+    setAxisRecovery(accountId, JSON.stringify(packDocument('axis-recovery', { accountId, project: oldDraft, savedProject: null })));
+    adapters.axisWriteCount = 0;
 
     const prefs = useLibraryPreferencesStore();
     const store = useAxisWorkspaceStore();
     expect(store.recoveryAvailable).toBe(true);
-    expect(recoveryWrites()).toBe(0);
+    expect(adapters.axisWriteCount).toBe(0);
 
     // 1. Untouched empty axis must not overwrite old draft after a full interval
     vi.advanceTimersByTime(300_000);
-    expect(recoveryWrites()).toBe(0);
+    expect(adapters.axisWriteCount).toBe(0);
     expect(store.recover()).toBe(true);
     expect(store.project.id).toBe('old-draft');
     expect(store.project.name).toBe('旧草稿');
@@ -99,47 +112,47 @@ describe('axis-workspace autosave draft protection', () => {
     store.command(draft => { draft.name = '11'; });
     store.undo();
     store.redo();
-    expect(recoveryWrites()).toBe(0);
+    expect(adapters.axisWriteCount).toBe(0);
 
     vi.advanceTimersByTime(300_000);
-    expect(recoveryWrites()).toBe(1);
-    const written1 = JSON.parse(data.get(recoveryKey)!).document.project as Project;
+    expect(adapters.axisWriteCount).toBe(1);
+    const written1 = JSON.parse(getAxisRecovery(accountId)!).document.project as Project;
     expect(written1.name).toBe('11');
 
     // 3. Subsequent interval with no edits does not repeat writes
     vi.advanceTimersByTime(300_000);
-    expect(recoveryWrites()).toBe(1);
+    expect(adapters.axisWriteCount).toBe(1);
     expect(store.runAutosave()).toBe(false);
 
     // 4. Write failure preserves previous recovery and retries successfully on next tick
     store.command(draft => { draft.name = '12'; });
-    failWrites = true;
+    adapters.failAxisWrite = true;
     vi.advanceTimersByTime(300_000);
-    expect(recoveryWrites()).toBe(2);
-    expect((JSON.parse(data.get(recoveryKey)!).document.project as Project).name).toBe('11');
+    expect(adapters.axisWriteCount).toBe(2);
+    expect((JSON.parse(getAxisRecovery(accountId)!).document.project as Project).name).toBe('11');
 
-    failWrites = false;
+    adapters.failAxisWrite = false;
     vi.advanceTimersByTime(300_000);
-    expect(recoveryWrites()).toBe(3);
-    expect((JSON.parse(data.get(recoveryKey)!).document.project as Project).name).toBe('12');
+    expect(adapters.axisWriteCount).toBe(3);
+    expect((JSON.parse(getAxisRecovery(accountId)!).document.project as Project).name).toBe('12');
 
     // 5. Invalid draft preserves last valid recovery and retries once valid again
     store.project.id = '';
     vi.advanceTimersByTime(300_000);
-    expect(recoveryWrites()).toBe(3);
-    expect((JSON.parse(data.get(recoveryKey)!).document.project as Project).name).toBe('12');
+    expect(adapters.axisWriteCount).toBe(3);
+    expect((JSON.parse(getAxisRecovery(accountId)!).document.project as Project).name).toBe('12');
 
     store.project.id = 'old-draft';
     store.project.name = '恢复有效';
     vi.advanceTimersByTime(300_000);
-    expect(recoveryWrites()).toBe(4);
-    expect((JSON.parse(data.get(recoveryKey)!).document.project as Project).name).toBe('恢复有效');
+    expect(adapters.axisWriteCount).toBe(4);
+    expect((JSON.parse(getAxisRecovery(accountId)!).document.project as Project).name).toBe('恢复有效');
 
     // 6. Disabling autosave writes nothing on timer or manual runAutosave
     prefs.axisAutosave.enabled = false;
     store.command(draft => { draft.name = '13'; });
     vi.advanceTimersByTime(600_000);
-    expect(recoveryWrites()).toBe(4);
+    expect(adapters.axisWriteCount).toBe(4);
     expect(store.runAutosave()).toBe(false);
   });
 });
@@ -150,10 +163,13 @@ describe.skipIf(!existsSync('.references/enka/official-example.json'))('current 
     hydratedRecorded = await hydrateProjectActionStates(structuredClone(recorded));
   });
   beforeEach(() => {
+    resetMemoryVaultForTests();
     pinia = createPinia();
     setActivePinia(pinia);
     adapters.bridge = undefined;
     adapters.download.mockReset();
+    adapters.failAxisWrite = false;
+    adapters.axisWriteCount = 0;
   });
   afterEach(() => {
     disposePinia(pinia);
@@ -162,8 +178,7 @@ describe.skipIf(!existsSync('.references/enka/official-example.json'))('current 
   });
 
   it('recovers saved snapshots despite object ordering and auto-purges broken recovery', async () => {
-    const data = new Map<string, string>();
-    vi.stubGlobal('localStorage', { getItem: (key: string) => data.get(key) ?? null, setItem: (key: string, value: string) => data.set(key, value), removeItem: (key: string) => data.delete(key) });
+    const accountId = useAccountStore().account.id;
     const store = workspace();
     const { name, ...other } = store.project.candidate.actors[0];
     store.project.candidate.actors[0] = { ...other, name };
@@ -175,11 +190,9 @@ describe.skipIf(!existsSync('.references/enka/official-example.json'))('current 
     expect(store.project.candidate.actors[0].build).toEqual(recorded.candidate.actors[0].build);
     expect(store.project.timeline).toEqual([]);
     expect(store.dirty).toBe(false);
-    data.clear();
-    const recoveryKey = storageKeyFor('axis-recovery');
-    data.set(recoveryKey, '{');
+    setAxisRecovery(accountId, '{');
     expect(store.recover()).toBe(false);
-    expect(data.has(recoveryKey)).toBe(false);
+    expect(getAxisRecovery(accountId)).toBeNull();
     expect(store.recoveryAvailable).toBe(false);
     expect(store.project.id).toBe(recorded.id);
   });

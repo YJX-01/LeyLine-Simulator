@@ -53,7 +53,10 @@ describe('fixed real game snapshot', () => {
     expect(kaeya.talents.find(skill => skill.id === 'kaeya.skill')?.parameters[0].values[0]).toBe(1.912);
     expect(xingqiu.metadata.talents.find(skill => skill.id === 'xingqiu.skill')?.hits.map(hit => xingqiu.talents.find(skill=>skill.category==='skill')!.parameters.find(parameter=>Array.isArray(hit.base) && parameter.id===hit.base[0].parameter)!.values[0])).toEqual([1.68, 1.912]);
     expect(xingqiu.calculation.bundle.effects.find(effect => effect.identity.id === 'xingqiu.static-hydroBonus')).toMatchObject({ value: { value: { value: 0.2 } }, activation: { ascension: 4 } });
-    jean.attributes.base.attack = 999;
+    expect(Object.isFrozen(jean)).toBe(true);
+    expect(() => { jean.attributes.base.attack = 999; }).toThrow(TypeError);
+    const mutableJean = structuredClone(jean);
+    mutableJean.attributes.base.attack = 999;
     expect((await getCharacter('jean')).attributes.base.attack).toBe(18.62);
     expect(jean.talents.find(skill => skill.category === 'burst')?.hits.map(hit => hit.snapshot?.sourceSkillId ?? null)).toEqual([null, 'jean.burst']);
   });

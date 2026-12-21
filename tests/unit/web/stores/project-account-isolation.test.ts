@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, disposePinia, setActivePinia } from 'pinia';
 import { createAccount } from '../../../../src/web/src/domain/account/account';
 import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
+import { resetMemoryVaultForTests } from '../../../../src/web/src/platform/account-vault';
 import { useAccountStore } from '../../../../src/web/src/stores/account/account';
 import { useAxisEditorStore } from '../../../../src/web/src/stores/axis/axis-editor';
 import { useAxisWorkspaceStore } from '../../../../src/web/src/stores/axis/axis-workspace';
@@ -10,6 +11,7 @@ import { useCalculatorSessionStore } from '../../../../src/web/src/stores/worksp
 let pinia: ReturnType<typeof createPinia>;
 
 beforeEach(() => {
+  resetMemoryVaultForTests();
   pinia = createPinia();
   setActivePinia(pinia);
 });
@@ -21,13 +23,6 @@ afterEach(() => {
 
 describe('per-account project session isolation', () => {
   it('isolates timeline axis projects, undo stacks, editor state, and recovery across account switches', () => {
-    const storage = new Map<string, string>();
-    vi.stubGlobal('localStorage', {
-      getItem: (key: string) => storage.get(key) ?? null,
-      setItem: (key: string, value: string) => storage.set(key, value),
-      removeItem: (key: string) => storage.delete(key),
-    });
-
     const accountStore = useAccountStore();
     const accountA = createAccount('账号甲');
     const accountB = createAccount('账号乙');

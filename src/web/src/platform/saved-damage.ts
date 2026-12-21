@@ -119,7 +119,7 @@ export async function saveDamageSnapshot(info: Omit<SavedDamageSummary, 'id' | '
   const summary: SavedDamageSummary = { ...info, id: crypto.randomUUID(), savedAt: Date.now() };
   const packed = packDocument('damage-calculator', document);
   if (!hasIndexedDb()) {
-    memoryDocuments.set(summary.id, JSON.parse(JSON.stringify(packed)) as unknown);
+    memoryDocuments.set(summary.id, structuredClone(packed));
     memorySummaries.set(summary.id, { ...summary });
     return summary.id;
   }

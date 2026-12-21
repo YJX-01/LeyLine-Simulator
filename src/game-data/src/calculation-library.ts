@@ -6,6 +6,7 @@ const collections = ['sources', 'tables', 'formulas', 'attributes', 'effects', '
 type CollectionField = typeof collections[number];
 
 type BundleLike = {
+  __leylineNormalized?: boolean;
   damageFamilies?: readonly string[];
   sources?: readonly SourceRecord[];
   tables?: readonly CalculationBundle['tables'][number][];
@@ -15,40 +16,6 @@ type BundleLike = {
   stateMachines?: readonly CalculationBundle['stateMachines'][number][];
   aggregates?: readonly CalculationBundle['aggregates'][number][];
 };
-
-const refKeys = new Set(['identity', 'key', 'formula', 'table', 'calculation', 'amplifying', 'additive', 'mastery', 'attribute', 'itemFormula', 'buff']);
-function normalizeRefs<T>(value: T): T {
-  if (!value || typeof value !== 'object') return value;
-  if (Array.isArray(value)) return value.map(normalizeRefs) as T;
-  const out: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-    if (refKeys.has(k) && v && typeof v === 'object' && !Array.isArray(v) && typeof (v as Record<string, unknown>).id === 'string' && !('namespace' in v) && Object.keys(v).length === 1) {
-      out[k] = { namespace: 'builtin', id: (v as Record<string, unknown>).id };
-    } else if (k === 'attributes' && Array.isArray(v)) {
-      out[k] = v.map(item => (item && typeof item === 'object' && !Array.isArray(item) && typeof (item as Record<string, unknown>).id === 'string' && !('namespace' in item) && Object.keys(item).length === 1)
-        ? { namespace: 'builtin', id: (item as Record<string, unknown>).id }
-        : normalizeRefs(item));
-    } else {
-      out[k] = normalizeRefs(v);
-    }
-  }
-  return out as T;
-}
-
-function normalizeRawBundle(input: BundleLike): CalculationBundle {
-  const normalized = normalizeRefs(input);
-  const addSources = <T extends object>(list: readonly T[] | undefined) => (list ?? []).map(item => ('sources' in item ? item : { ...item, sources: [] }));
-  return {
-    damageFamilies: [...(normalized.damageFamilies ?? [])],
-    sources: [...(normalized.sources ?? [])],
-    tables: addSources(normalized.tables) as CalculationBundle['tables'],
-    formulas: addSources(normalized.formulas) as CalculationBundle['formulas'],
-    attributes: addSources(normalized.attributes) as CalculationBundle['attributes'],
-    effects: addSources(normalized.effects) as CalculationBundle['effects'],
-    stateMachines: addSources(normalized.stateMachines).map(m => ({ ...m, requirements: m.requirements ?? [] })) as CalculationBundle['stateMachines'],
-    aggregates: addSources(normalized.aggregates) as CalculationBundle['aggregates'],
-  };
-}
 
 type ReactionsLibraryLike = {
   calculation: BundleLike;
@@ -70,11 +37,60 @@ export interface CalculationLibraryOverlay {
   delta: CalculationBundle;
 }
 
-const key = (reference: { namespace?: string; id: string }): string => JSON.stringify([reference.namespace ?? 'builtin', reference.id]);
+const key = (reference: { namespace?: string; id: string }): string => `${reference.namespace ?? 'builtin'}\0${reference.id}`;
 const reactionLevelIdentity: DefinitionRef = { namespace: 'builtin', id: 'reaction-level' };
 const reactionLevelKey = key(reactionLevelIdentity);
-
+const refKeys = new Set(['identity', 'key', 'formula', 'table', 'calculation', 'amplifying', 'additive', 'mastery', 'attribute', 'itemFormula', 'buff']);
 const baseCache = new WeakMap<object, WeakMap<object, BaseLibraryEntry>>();
+
+function isBareRef(value: unknown): value is { id: string } {
+  return Boolean(value && typeof value === 'object' && !Array.isArray(value)
+    && typeof (value as Record<string, unknown>).id === 'string' && !('namespace' in value) && Object.keys(value).length === 1);
+}
+
+function normalizeUnpreparedRefs<T>(value: T): T {
+  if (!value || typeof value !== 'object') return value;
+  if (Array.isArray(value)) return value.map(normalizeUnpreparedRefs) as T;
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+    if (refKeys.has(k) && isBareRef(v)) out[k] = { namespace: 'builtin', id: v.id };
+    else if (k === 'attributes' && Array.isArray(v)) out[k] = v.map(item => isBareRef(item) ? { namespace: 'builtin', id: item.id } : normalizeUnpreparedRefs(item));
+    else out[k] = normalizeUnpreparedRefs(v);
+  }
+  return out as T;
+}
+
+function isAlreadyNormalized(input: BundleLike): input is CalculationBundle {
+  if (input.__leylineNormalized) return true;
+  if (!Array.isArray(input.sources) || !Array.isArray(input.tables) || !Array.isArray(input.formulas)
+    || !Array.isArray(input.attributes) || !Array.isArray(input.effects)
+    || !Array.isArray(input.stateMachines) || !Array.isArray(input.aggregates)) {
+    return false;
+  }
+  for (const field of ['tables', 'formulas', 'attributes', 'effects', 'stateMachines', 'aggregates'] as const) {
+    const first = input[field]?.[0] as { identity?: { namespace?: unknown }; sources?: unknown; requirements?: unknown } | undefined;
+    if (!first) continue;
+    if (typeof first.identity?.namespace !== 'string' || !Array.isArray(first.sources)) return false;
+    if (field === 'stateMachines' && !Array.isArray(first.requirements)) return false;
+  }
+  return true;
+}
+
+function ensureNormalizedBundle(input: BundleLike): CalculationBundle {
+  if (isAlreadyNormalized(input)) return input;
+  const normalized = normalizeUnpreparedRefs(input);
+  const addSources = <T extends object>(list: readonly T[] | undefined) => (list ?? []).map(item => ('sources' in item ? item : { ...item, sources: [] }));
+  return {
+    damageFamilies: [...(normalized.damageFamilies ?? [])],
+    sources: [...(normalized.sources ?? [])],
+    tables: addSources(normalized.tables) as CalculationBundle['tables'],
+    formulas: addSources(normalized.formulas) as CalculationBundle['formulas'],
+    attributes: addSources(normalized.attributes) as CalculationBundle['attributes'],
+    effects: addSources(normalized.effects) as CalculationBundle['effects'],
+    stateMachines: addSources(normalized.stateMachines).map(m => ({ ...m, requirements: m.requirements ?? [] })) as CalculationBundle['stateMachines'],
+    aggregates: addSources(normalized.aggregates) as CalculationBundle['aggregates'],
+  };
+}
 
 function deepFreeze<T>(value: T): T {
   if (!value || typeof value !== 'object' || Object.isFrozen(value)) return value;
@@ -83,10 +99,11 @@ function deepFreeze<T>(value: T): T {
   return value;
 }
 
-function collectClonedField<K extends CollectionField>(
+function collectOwnedField<K extends CollectionField>(
   field: K,
   bundles: readonly BundleLike[],
   seen: Set<string>,
+  baseOwned?: Set<string>,
 ): CalculationBundle[K] {
   const result: unknown[] = [];
   for (const entry of bundles) {
@@ -94,52 +111,33 @@ function collectClonedField<K extends CollectionField>(
       const identity = field === 'sources'
         ? (definition as SourceRecord).id
         : key((definition as { identity: DefinitionRef }).identity);
-      if (seen.has(identity)) throw new Error(`Duplicate authored ${field} ownership: ${identity}`);
-      seen.add(identity);
-      result.push(structuredClone(definition));
-    }
-  }
-  return result as CalculationBundle[K];
-}
-
-function collectDeltaField<K extends CollectionField>(
-  field: K,
-  entityBundles: readonly BundleLike[],
-  baseOwned: Set<string>,
-): CalculationBundle[K] {
-  const seen = new Set<string>();
-  const list: unknown[] = [];
-  for (const entry of entityBundles) {
-    for (const definition of entry[field] ?? []) {
-      const identity = field === 'sources'
-        ? (definition as SourceRecord).id
-        : key((definition as { identity: DefinitionRef }).identity);
       if (field === 'tables' && identity === reactionLevelKey) {
         throw new Error('reaction-level must derive from reactions.rules.levelMultipliers');
       }
-      if (baseOwned.has(identity) || seen.has(identity)) {
+      if (baseOwned?.has(identity) || seen.has(identity)) {
         throw new Error(`Duplicate authored ${field} ownership: ${identity}`);
       }
       seen.add(identity);
-      list.push(definition);
+      result.push(definition);
     }
   }
-  return list as CalculationBundle[K];
+  return result as CalculationBundle[K];
 }
 
 function getBasePublicLibrary(commonInput: unknown, reactionsInput: unknown): BaseLibraryEntry {
   const commonObj = commonInput as object;
   const reactionsObj = reactionsInput as object;
   let byReactions = baseCache.get(commonObj);
-  if (byReactions && byReactions.has(reactionsObj)) return byReactions.get(reactionsObj)!;
+  const hit = byReactions?.get(reactionsObj);
+  if (hit) return hit;
   if (!byReactions) {
     byReactions = new WeakMap();
     baseCache.set(commonObj, byReactions);
   }
 
-  const common = normalizeRawBundle(commonInput as BundleLike);
+  const common = ensureNormalizedBundle(commonInput as BundleLike);
   const reactions = reactionsInput as ReactionsLibraryLike;
-  const reactionsCalc = normalizeRawBundle(reactions.calculation);
+  const reactionsCalc = ensureNormalizedBundle(reactions.calculation);
   const publicSource: SourceRecord = { id: 'public.resonances', kind: 'definition' };
   const effects: EffectDefinition[] = [];
   for (const entry of resonanceData.resonances) grantBuffs(entry, effects, [publicSource.id], resonanceData.facts);
@@ -149,27 +147,19 @@ function getBasePublicLibrary(commonInput: unknown, reactionsInput: unknown): Ba
     reactionsCalc,
   ];
   const ownership: Record<CollectionField, Set<string>> = {
-    sources: new Set(),
-    tables: new Set(),
-    formulas: new Set(),
-    attributes: new Set(),
-    effects: new Set(),
-    stateMachines: new Set(),
-    aggregates: new Set(),
+    sources: new Set(), tables: new Set(), formulas: new Set(),
+    attributes: new Set(), effects: new Set(), stateMachines: new Set(), aggregates: new Set(),
   };
   const bundle: CalculationBundle = {
     damageFamilies: [...new Set(bundles.flatMap(entry => entry.damageFamilies ?? []))],
-    sources: collectClonedField('sources', bundles, ownership.sources),
-    tables: collectClonedField('tables', bundles, ownership.tables),
-    formulas: collectClonedField('formulas', bundles, ownership.formulas),
-    attributes: collectClonedField('attributes', bundles, ownership.attributes),
-    effects: collectClonedField('effects', bundles, ownership.effects),
-    stateMachines: collectClonedField('stateMachines', bundles, ownership.stateMachines),
-    aggregates: collectClonedField('aggregates', bundles, ownership.aggregates),
+    sources: collectOwnedField('sources', bundles, ownership.sources),
+    tables: collectOwnedField('tables', bundles, ownership.tables),
+    formulas: collectOwnedField('formulas', bundles, ownership.formulas),
+    attributes: collectOwnedField('attributes', bundles, ownership.attributes),
+    effects: collectOwnedField('effects', bundles, ownership.effects),
+    stateMachines: collectOwnedField('stateMachines', bundles, ownership.stateMachines),
+    aggregates: collectOwnedField('aggregates', bundles, ownership.aggregates),
   };
-  if (ownership.tables.has(reactionLevelKey)) {
-    throw new Error('reaction-level must derive from reactions.rules.levelMultipliers');
-  }
   bundle.tables.push({
     kind: 'integer',
     identity: reactionLevelIdentity,
@@ -192,16 +182,16 @@ export function createCalculationLibraryOverlay(
   entities: readonly unknown[],
 ): CalculationLibraryOverlay {
   const base = getBasePublicLibrary(common, reactions);
-  const entityBundles = (entities as readonly EntityWithBundleLike[]).flatMap(entity => entity.calculation ? [normalizeRawBundle(entity.calculation.bundle)] : []);
+  const entityBundles = (entities as readonly EntityWithBundleLike[]).flatMap(entity => entity.calculation ? [ensureNormalizedBundle(entity.calculation.bundle)] : []);
   const delta: CalculationBundle = {
     damageFamilies: [...new Set([...(base.bundle.damageFamilies ?? []), ...entityBundles.flatMap(entry => entry.damageFamilies ?? [])])],
-    sources: collectDeltaField('sources', entityBundles, base.ownership.sources),
-    tables: collectDeltaField('tables', entityBundles, base.ownership.tables),
-    formulas: collectDeltaField('formulas', entityBundles, base.ownership.formulas),
-    attributes: collectDeltaField('attributes', entityBundles, base.ownership.attributes),
-    effects: collectDeltaField('effects', entityBundles, base.ownership.effects),
-    stateMachines: collectDeltaField('stateMachines', entityBundles, base.ownership.stateMachines),
-    aggregates: collectDeltaField('aggregates', entityBundles, base.ownership.aggregates),
+    sources: collectOwnedField('sources', entityBundles, new Set(), base.ownership.sources),
+    tables: collectOwnedField('tables', entityBundles, new Set(), base.ownership.tables),
+    formulas: collectOwnedField('formulas', entityBundles, new Set(), base.ownership.formulas),
+    attributes: collectOwnedField('attributes', entityBundles, new Set(), base.ownership.attributes),
+    effects: collectOwnedField('effects', entityBundles, new Set(), base.ownership.effects),
+    stateMachines: collectOwnedField('stateMachines', entityBundles, new Set(), base.ownership.stateMachines),
+    aggregates: collectOwnedField('aggregates', entityBundles, new Set(), base.ownership.aggregates),
   };
   return { kind: 'calculation-library-overlay', base: base.bundle, delta };
 }
@@ -211,12 +201,12 @@ export function assembleCalculationLibrary(common: unknown, reactions: unknown, 
   const overlay = createCalculationLibraryOverlay(common, reactions, entities);
   return {
     damageFamilies: overlay.delta.damageFamilies,
-    sources: [...overlay.base.sources.map(definition => structuredClone(definition)), ...overlay.delta.sources.map(definition => structuredClone(definition))],
-    tables: [...overlay.base.tables.map(definition => structuredClone(definition)), ...overlay.delta.tables.map(definition => structuredClone(definition))],
-    formulas: [...overlay.base.formulas.map(definition => structuredClone(definition)), ...overlay.delta.formulas.map(definition => structuredClone(definition))],
-    attributes: [...overlay.base.attributes.map(definition => structuredClone(definition)), ...overlay.delta.attributes.map(definition => structuredClone(definition))],
-    effects: [...overlay.base.effects.map(definition => structuredClone(definition)), ...overlay.delta.effects.map(definition => structuredClone(definition))],
-    stateMachines: [...overlay.base.stateMachines.map(definition => structuredClone(definition)), ...overlay.delta.stateMachines.map(definition => structuredClone(definition))],
-    aggregates: [...overlay.base.aggregates.map(definition => structuredClone(definition)), ...overlay.delta.aggregates.map(definition => structuredClone(definition))],
+    sources: [...overlay.base.sources, ...overlay.delta.sources],
+    tables: [...overlay.base.tables, ...overlay.delta.tables],
+    formulas: [...overlay.base.formulas, ...overlay.delta.formulas],
+    attributes: [...overlay.base.attributes, ...overlay.delta.attributes],
+    effects: [...overlay.base.effects, ...overlay.delta.effects],
+    stateMachines: [...overlay.base.stateMachines, ...overlay.delta.stateMachines],
+    aggregates: [...overlay.base.aggregates, ...overlay.delta.aggregates],
   };
 }

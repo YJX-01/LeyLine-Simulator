@@ -1,14 +1,10 @@
-import { storageKeyFor } from '@leyline/schema/version';
-import { packDocument, unpackDocument } from '../../domain/shared/content-document';
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import { projectSchema, type Project } from '@leyline/schema';
-import { parseSavedTeam, readTeamSlots, teamNameLimit, type SavedTeam, type TeamSlot } from '../../domain/account/team-members';
-import { removeInvalidStorageKey } from '../../platform/local-cache-cleanup';
+import { readTeamSlots, teamNameLimit, type SavedTeam, type TeamSlot } from '../../domain/account/team-members';
 import { useCalculatorSessionStore } from '../workspace/calculator-session';
 
 export { teamNameLimit, type SavedTeam };
-const key = storageKeyFor('saved-teams');
 
 function inferTeamAccountId(roster?: readonly (TeamSlot | null)[], project?: Project): string | undefined {
   for (const slot of roster ?? []) {
@@ -25,47 +21,13 @@ function inferTeamAccountId(roster?: readonly (TeamSlot | null)[], project?: Pro
 export const useSavedTeamsStore = defineStore('saved-teams', () => {
   const teams = ref<SavedTeam[]>([]);
   const error = ref('');
-  let stored: string | null = null;
-  let mirrorSynchronized = true;
-  try {
-    stored = typeof localStorage === 'undefined' ? null : localStorage.getItem(key);
-    if (stored) {
-      const input: unknown = unpackDocument('saved-teams', JSON.parse(stored));
-      if (!Array.isArray(input) || input.length > 100) throw new Error();
-      teams.value = input.map(parseSavedTeam);
-    }
-  } catch {
-    removeInvalidStorageKey(key);
-    stored = null;
-    teams.value = [];
-  }
-  function writeMirror(next: SavedTeam[], checkWindowConflict = false) {
-    const content = JSON.stringify(packDocument('saved-teams', next));
-    if (typeof localStorage === 'undefined') {
-      stored = content;
-      return;
-    }
-    if (checkWindowConflict && mirrorSynchronized && localStorage.getItem(key) !== stored) {
-      throw new Error('队伍库已在其他窗口更新，请重新打开应用。');
-    }
-    try {
-      localStorage.setItem(key, content);
-      stored = content;
-      mirrorSynchronized = true;
-    } catch {
-      try { localStorage.removeItem(key); } catch { /* Keep IndexedDB authoritative when mirror quota is full. */ }
-      stored = null;
-      mirrorSynchronized = false;
-    }
-  }
-  function persist(next: SavedTeam[]) {
+
+  function updateTeams(next: SavedTeam[]) {
     if (error.value) throw new Error(error.value);
-    writeMirror(next, true);
     teams.value = next;
   }
   function teamsForAccount(accountId: string) {
-    return teams.value.filter(team =>
-      team.accountId === accountId || !team.accountId);
+    return teams.value.filter(team => team.accountId === accountId || !team.accountId);
   }
   function assignMissingAccountIds(defaultAccountId: string, knownAccountIds?: ReadonlySet<string>) {
     let changed = false;
@@ -76,17 +38,12 @@ export const useSavedTeamsStore = defineStore('saved-teams', () => {
       const owner = inferred && (!knownAccountIds || knownAccountIds.has(inferred)) ? inferred : defaultAccountId;
       return { ...team, accountId: owner };
     });
-    if (changed && !error.value) {
-      persist(next);
-    } else if (changed) {
-      teams.value = next;
-    }
+    if (changed) teams.value = next;
     return next;
   }
   function loadSnapshot(next: SavedTeam[]) {
     error.value = '';
     teams.value = next;
-    writeMirror(next, false);
   }
   function teamIndex(team: SavedTeam) {
     const index = teams.value.indexOf(team);
@@ -98,7 +55,7 @@ export const useSavedTeamsStore = defineStore('saved-teams', () => {
     const index = original ? teamIndex(original) : teams.value.length;
     const next = [...teams.value];
     next[index] = team;
-    persist(next);
+    updateTeams(next);
     return teams.value[index];
   }
   function save(name: string, project: Project, original?: SavedTeam, roster?: readonly (TeamSlot | null)[], accountId?: string): SavedTeam {
@@ -125,7 +82,7 @@ export const useSavedTeamsStore = defineStore('saved-teams', () => {
   }
   function remove(team: SavedTeam) {
     const index = teamIndex(team);
-    persist(teams.value.filter((_, current) => current !== index));
+    updateTeams(teams.value.filter((_, current) => current !== index));
   }
   return { teams, error, teamsForAccount, assignMissingAccountIds, loadSnapshot, save, setFavorite, remove };
 });

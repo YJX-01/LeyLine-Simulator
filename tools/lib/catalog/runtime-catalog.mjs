@@ -54,5 +54,6 @@ export async function createRuntimeCatalog(selection) {
     if (!checked.ok) throw new Error(JSON.stringify(checked.diagnostics));
     return linked;
   }
-  return { inventory, library, get };
+  const own = (group, id) => definitions.get('src/game-data/data/' + folders[group] + '/' + id + '.json');
+  return { inventory, library, get, own };
 }
