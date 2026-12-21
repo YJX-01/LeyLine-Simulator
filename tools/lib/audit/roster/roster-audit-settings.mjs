@@ -1,12 +1,12 @@
-import { combatFactDeclaration } from '../catalog/domain-modules.mjs';
-import { readContentSource } from '../catalog/content-source.mjs';
+import { combatFactDeclaration } from '../../catalog/domain-modules.mjs';
+import { readContentSource } from '../../catalog/content-source.mjs';
 
 export const fact = value => ({ value, provenance: 'explicit', sourceRefs: [] });
 export const number = (unit, value) => fact({ kind: 'quantity', unit, value });
 export const bool = value => fact({ kind: 'boolean', value });
 export const elements = ['physical', 'anemo', 'geo', 'electro', 'hydro', 'pyro', 'cryo', 'dendro'];
 export const subject = { kind: 'actor', id: 'actor' };
-const main = readContentSource(new URL('../../../src/game-data/data/tables/artifact-main.json', import.meta.url));
+const main = readContentSource(new URL('../../../../src/game-data/data/tables/artifact-main.json', import.meta.url));
 
 /** Independent, legal level-one calculation settings, with no inventory or combat recording. */
 export function auditBuild(character, weapon, sets = []) {

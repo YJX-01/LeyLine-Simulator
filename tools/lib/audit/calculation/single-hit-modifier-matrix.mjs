@@ -1,5 +1,5 @@
 import { auditOrdinaryHitProfiles } from './ordinary-hit-profiles.mjs';
-import { auditBuild, auditHit, bool, novice, number, setAuditDefaults, setGateFacts } from './roster-audit-settings.mjs';
+import { auditBuild, auditHit, bool, novice, number, setAuditDefaults, setGateFacts } from '../roster/roster-audit-settings.mjs';
 
 const categories = ['normal', 'charged', 'plunge', 'skill', 'burst'];
 const melee = new Set(['WEAPON_SWORD_ONE_HAND', 'WEAPON_CLAYMORE', 'WEAPON_POLE']);

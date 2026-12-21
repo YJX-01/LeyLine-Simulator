@@ -1,4 +1,4 @@
-import { auditBuild, auditHit } from './roster-evaluation.mjs';
+import { auditBuild, auditHit } from '../roster/roster-evaluation.mjs';
 
 const users = [
   ['kaeya', 'dullblade'], ['noelle', 'wastergreatsword'], ['xiangling', 'beginnersprotector'],

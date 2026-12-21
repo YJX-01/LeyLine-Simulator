@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readAuditJson } from '../../../tools/lib/audit/numeric-audit.mjs';
+import { readAuditJson } from '../../../tools/lib/audit/calculation/numeric-audit.mjs';
 import { assembleCalculationLibrary, readCalculationLibrary } from '../../../tools/lib/catalog/calculation-library.mjs';
 
 test('entity-owned calculation definitions assemble once, directly from maintained JSON', () => {

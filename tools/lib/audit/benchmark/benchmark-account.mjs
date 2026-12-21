@@ -7,11 +7,11 @@ import {
   SET_CR_BONUSES,
   resolveCharacterPreset,
 } from './benchmark-account-presets.mjs';
-import { displayData } from '../assets/display-data.mjs';
-import { loadContentSchema } from '../catalog/load-content-schema.mjs';
-import { createRuntimeCatalog } from '../catalog/runtime-catalog.mjs';
+import { displayData } from '../../assets/display-data.mjs';
+import { loadContentSchema } from '../../catalog/load-content-schema.mjs';
+import { createRuntimeCatalog } from '../../catalog/runtime-catalog.mjs';
 
-const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
+const ROOT = fileURLToPath(new URL('../../../../', import.meta.url));
 const DEFAULT_TIMESTAMP = '2026-01-01T00:00:00.000Z';
 
 export const BENCHMARK_ACCOUNT_ID = 'benchmark-full-c6-v1';

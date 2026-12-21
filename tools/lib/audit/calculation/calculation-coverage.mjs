@@ -1,9 +1,9 @@
-import { APP_VERSION, authoredHitEntries } from '../catalog/domain-modules.mjs';
+import { APP_VERSION, authoredHitEntries } from '../../catalog/domain-modules.mjs';
 import { combatRuleAudit, damagePathAudit } from './damage-path-audit.mjs';
-import { readContentSource } from '../catalog/content-source.mjs';
+import { readContentSource } from '../../catalog/content-source.mjs';
 
-const depotArchive = readContentSource(new URL('../../data/sources/anime-game-data/base-and-manekin.json', import.meta.url));
-const { equipmentLifecycleGaps, characterLifecycleGaps } = readContentSource(new URL('../../data/sources/catalog/combat-lifecycle.json', import.meta.url));
+const depotArchive = readContentSource(new URL('../../../data/sources/anime-game-data/base-and-manekin.json', import.meta.url));
+const { equipmentLifecycleGaps, characterLifecycleGaps } = readContentSource(new URL('../../../data/sources/catalog/combat-lifecycle.json', import.meta.url));
 const unranked = new Set(Object.entries(depotArchive.bindings).filter(([, binding]) => {
   const slots = depotArchive.skillDepots[binding.skillDepotId]?.talents;
   return slots?.length === 6 && slots.every(talentId => talentId === 0);
@@ -99,8 +99,8 @@ export function calculationCoverage(manifest, characters, weapons, sets, options
     if (complete.length && complete.every(Boolean)) { root.resolution = 'complete'; root.reason = '套装全部件数分支均已通过编译与结构校验。'; }
   }
   const actionGaps = (manifest.actions ?? []).flatMap(id => {
-    const actions = readContentSource(new URL('../../../src/game-data/data/actions/' + id + '.json', import.meta.url));
-    const fields = id === 'vesna' ? readContentSource(new URL('../../data/sources/calculation-hits/vesna-actions.json', import.meta.url)).fieldGaps : {};
+    const actions = readContentSource(new URL('../../../../src/game-data/data/actions/' + id + '.json', import.meta.url));
+    const fields = id === 'vesna' ? readContentSource(new URL('../../../data/sources/calculation-hits/vesna-actions.json', import.meta.url)).fieldGaps : {};
     return (actions.gaps ?? []).map((gap, index) => ({ kind: 'character', entity: actions.character.id, field: '/gaps/' + index,
       document: 'actions/' + id, area: gap.area, missing: [gap.id], reason: '正式动作库登记的未决条件。', ...fields?.[gap.id] }));
   });

@@ -8,7 +8,7 @@ import {
   loadGcsimFilesForCharacter,
   parseGcsimReference,
   stripGoComments,
-} from '../../lib/audit/gcsim-action-parser.mjs';
+} from '../../lib/audit/actions/gcsim-action-parser.mjs';
 
 const root = resolve(import.meta.dirname, '../../..');
 const args = process.argv.slice(2);

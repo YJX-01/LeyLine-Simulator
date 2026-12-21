@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { numericAudit, assertNumericAudit, readAuditJson } from '../../../tools/lib/audit/numeric-audit.mjs';
+import { numericAudit, assertNumericAudit, readAuditJson } from '../../../tools/lib/audit/calculation/numeric-audit.mjs';
 
 test('adopted current numeric fields match actual source tables without a hash inventory',async()=>{
   const report = await numericAudit();

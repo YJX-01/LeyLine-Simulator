@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { createRuntimeCatalog } from '../../lib/catalog/runtime-catalog.mjs';
 import { loadContentSchema } from '../../lib/catalog/load-content-schema.mjs';
 import { readContentSource } from '../../lib/catalog/content-source.mjs';
-import { loadGcsimFilesForCharacter, parseGcsimReference } from '../../lib/audit/gcsim-action-parser.mjs';
+import { loadGcsimFilesForCharacter, parseGcsimReference } from '../../lib/audit/actions/gcsim-action-parser.mjs';
 
 const root = resolve(import.meta.dirname, '../../..');
 const args = process.argv.slice(2);

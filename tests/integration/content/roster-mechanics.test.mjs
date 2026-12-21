@@ -5,9 +5,9 @@ import { createRuntimeCatalog } from '../../../tools/lib/catalog/runtime-catalog
 import { loadContentSchema } from '../../../tools/lib/catalog/load-content-schema.mjs';
 import { readContentSource } from '../../../tools/lib/catalog/content-source.mjs';
 import { catalogPlugin } from '../../../tools/scripts/build/catalog-plugin.mjs';
-import { auditSetConditions } from '../../../tools/lib/audit/set-condition-audit.mjs';
-import { auditBuild, auditHit } from '../../../tools/lib/audit/roster-evaluation.mjs';
-import { setAuditDefaults, setGateFacts } from '../../../tools/lib/audit/roster-audit-settings.mjs';
+import { auditSetConditions } from '../../../tools/lib/audit/calculation/set-condition-audit.mjs';
+import { auditBuild, auditHit } from '../../../tools/lib/audit/roster/roster-evaluation.mjs';
+import { setAuditDefaults, setGateFacts } from '../../../tools/lib/audit/roster/roster-audit-settings.mjs';
 
 const catalog = await createRuntimeCatalog(), engine = await loadContentSchema('/src/engine/src/index.ts');
 const fixtureModules = new Map();

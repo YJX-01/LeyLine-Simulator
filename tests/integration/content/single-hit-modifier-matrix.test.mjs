@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { auditSingleHitModifiers } from '../../../tools/lib/audit/single-hit-modifier-matrix.mjs';
+import { auditSingleHitModifiers } from '../../../tools/lib/audit/calculation/single-hit-modifier-matrix.mjs';
 import { createRuntimeCatalog } from '../../../tools/lib/catalog/runtime-catalog.mjs';
 import { loadContentSchema } from '../../../tools/lib/catalog/load-content-schema.mjs';
-import { auditBuild, auditHit, fact, novice, number, setAuditDefaults } from '../../../tools/lib/audit/roster-audit-settings.mjs';
+import { auditBuild, auditHit, fact, novice, number, setAuditDefaults } from '../../../tools/lib/audit/roster/roster-audit-settings.mjs';
 
 test('ordinary hits respect modifier scope, stacking, recipients, resistance and crit selection across the catalog', async t => {
   const catalog = await createRuntimeCatalog();

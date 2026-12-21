@@ -21,7 +21,13 @@ const workspaces = ['src'].flatMap(parent => readdirSync(resolve(root, parent), 
 const owner = path => workspaces.find(workspace => path.startsWith(`${workspace.directory}/`));
 const exportsOf = workspace => typeof workspace.exports === 'string' ? { '.': workspace.exports } : workspace.exports ?? {};
 const errors = [];
+const showReport = process.argv.slice(2).includes('--report');
+const isProductionSource = path => /^src\/(?:schema|game-data|engine|web)\/src\/.*\.(?:ts|vue)$/.test(path);
 const graph = new Map();
+const allImportGraph = new Map();
+const sourceStats = [];
+const bagInterfaces = [];
+const helperFiles = [];
 const fail = (path, message) => errors.push(`${path}: ${message}`);
 function checkDocuments(directory = 'docs') {
   for (const entry of readdirSync(resolve(root, directory), { withFileTypes: true })) {
@@ -133,18 +139,30 @@ function checkImport(from, specifier, runtime) {
     if (!test && source && source.name !== '@leyline/web' && (isBuiltin(specifier) || ['vue', 'pinia', 'echarts'].includes(name))) {
       fail(from, `shared packages cannot depend on platform or UI adapters: ${specifier}`);
     }
-    if (!test && from.startsWith('src/web/src/domain/') && ['vue', 'pinia'].includes(name)) fail(from, `domain modules cannot import ${name}`);
+    if (!test && from.startsWith('src/web/src/domain/') && (['vue', 'pinia'].includes(name) || specifier.startsWith('vue/') || specifier.startsWith('pinia/'))) {
+      fail(from, `domain modules cannot import ${specifier}`);
+    }
   }
-  if (runtime && target && !test && !/\.(test|spec)\.ts$/.test(target)) graph.get(from)?.add(target);
+  if (target && !test && !/\.(test|spec)\.ts$/.test(target)) {
+    if (runtime) graph.get(from)?.add(target);
+    if (isProductionSource(from) && isProductionSource(target)) allImportGraph.get(from)?.add(target);
+  }
 }
 
 const files = [...workspaces.flatMap(workspace => walk(`${workspace.directory}/src`)), ...walk('tools/scripts'), ...walk('tools/lib'), ...walk('src/web/desktop'), ...walk('src/web/server'), ...walk('tests')];
-for (const path of files) graph.set(path, new Set());
+for (const path of files) {
+  graph.set(path, new Set());
+  if (isProductionSource(path)) allImportGraph.set(path, new Set());
+}
 for (const path of files) {
   const content = readFileSync(resolve(root, path), 'utf8');
-  if (/^src\/(?:schema|game-data|engine|web)\/src\//.test(path) && /\.(ts|vue)$/.test(path)) {
+  if (isProductionSource(path)) {
     const lineCount = content.split(/\r?\n/).length;
     if (lineCount > 1200) fail(path, `source file exceeds 1200-line maintainability cap (${lineCount} lines)`);
+    if (showReport) {
+      sourceStats.push({ path, lines: lineCount });
+      if (/-helpers\.ts$/.test(path)) helperFiles.push(path);
+    }
   }
   if(path.startsWith('src/') && /\.(test|spec)\./.test(path))fail(path,'all tests belong under tests/');
   if(path.startsWith('src/') && /\b(?:evaluateP3|P3Read|P3EffectInstance|simulateTeam|simulateCombat|workbench-p3|workbench-v1)\b/.test(content))fail(path,'retired API or phase name in active source');
@@ -159,6 +177,10 @@ for (const path of files) {
     : content;
   const ast = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true);
   function visit(node) {
+    if (showReport && isProductionSource(path) && ts.isInterfaceDeclaration(node) && /(?:Options|Context|Deps)$/.test(node.name.text)) {
+      const fields = node.members.filter(member => ts.isPropertySignature(member) || ts.isMethodSignature(member)).length;
+      bagInterfaces.push({ path, name: node.name.text, fields });
+    }
     if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) {
       let runtime = !node.isTypeOnly && !node.importClause?.isTypeOnly;
       const bindings = node.importClause?.namedBindings ?? node.exportClause;
@@ -184,16 +206,45 @@ for (const path of files) {
   visit(ast);
 }
 
-const visited = new Set(), active = new Set(), stack = [];
-function visitGraph(path) {
-  if (active.has(path)) return fail(path, `runtime import cycle: ${[...stack.slice(stack.indexOf(path)), path].join(' -> ')}`);
-  if (visited.has(path)) return;
-  visited.add(path); active.add(path); stack.push(path);
-  for (const target of graph.get(path) ?? []) visitGraph(target);
-  stack.pop(); active.delete(path);
+const reportedCycles = new Set();
+function findCycles(targetGraph, label) {
+  const visited = new Set(), active = new Set(), stack = [];
+  function visitGraph(path) {
+    if (active.has(path)) {
+      const cycle = stack.slice(stack.indexOf(path));
+      const key = [...cycle].sort().join('|');
+      if (!reportedCycles.has(key)) {
+        reportedCycles.add(key);
+        fail(path, `${label}: ${[...cycle, path].join(' -> ')}`);
+      }
+      return;
+    }
+    if (visited.has(path)) return;
+    visited.add(path); active.add(path); stack.push(path);
+    for (const target of targetGraph.get(path) ?? []) visitGraph(target);
+    stack.pop(); active.delete(path);
+  }
+  for (const path of targetGraph.keys()) visitGraph(path);
 }
-for (const path of graph.keys()) visitGraph(path);
+findCycles(graph, 'runtime import cycle');
+findCycles(allImportGraph, 'all-import cycle (including type)');
 if (errors.length) {
   console.error(errors.join('\n'));
   process.exitCode = 1;
-} else console.log(`Architecture checks passed (${files.length} files, ${workspaces.length} workspaces).`);
+} else {
+  const allEdges = [...allImportGraph.values()].reduce((sum, targets) => sum + targets.size, 0);
+  console.log(`Architecture checks passed (${files.length} files, ${workspaces.length} workspaces, ${allImportGraph.size} src modules / ${allEdges} all-import edges / 0 cycles).`);
+}
+if (showReport) {
+  const topFiles = [...sourceStats].sort((a, b) => b.lines - a.lines || a.path.localeCompare(b.path)).slice(0, 5);
+  const topBags = [...bagInterfaces].sort((a, b) => b.fields - a.fields || a.name.localeCompare(b.name)).slice(0, 5);
+  console.log('\nArchitecture Health Report (--report, non-blocking):');
+  console.log('Top 5 largest source files:');
+  for (const entry of topFiles) console.log(`  - ${entry.path}: ${entry.lines} lines`);
+  console.log('Top 5 largest Options/Context/Deps interfaces:');
+  for (const entry of topBags) {
+    const marker = entry.fields > 8 ? ' [WARN > 8]' : '';
+    console.log(`  - ${entry.name} (${entry.path}): ${entry.fields} fields${marker}`);
+  }
+  console.log(`*-helpers.ts count under src/: ${helperFiles.length}`);
+}

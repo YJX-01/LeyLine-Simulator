@@ -24,13 +24,13 @@ import { defaultEffectiveStats, effectiveRollBreakdown } from '../../../src/web/
 import { buildRollBasis } from '../../../src/web/src/domain/account/effective-roll-basis';
 import { matchingTeamConfiguration } from '../../../src/web/src/domain/account/team-members';
 import { exportMonaArtifacts } from '../../../src/web/src/domain/imports/mona-export';
-import { BENCHMARK_TEAMS, SET_CR_BONUSES, resolveCharacterPreset } from '../../../tools/lib/audit/benchmark-account-presets.mjs';
+import { BENCHMARK_TEAMS, SET_CR_BONUSES, resolveCharacterPreset } from '../../../tools/lib/audit/benchmark/benchmark-account-presets.mjs';
 import {
   BENCHMARK_ACCOUNT_ID,
   BENCHMARK_ACCOUNT_NAME,
   BENCHMARK_ACCOUNT_NOTE,
   buildBenchmarkAccountRecord,
-} from '../../../tools/lib/audit/benchmark-account.mjs';
+} from '../../../tools/lib/audit/benchmark/benchmark-account.mjs';
 
 describe('full-C6 benchmark account generator', () => {
   let generatedRecord: FullAccountRecord;

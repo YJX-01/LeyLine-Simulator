@@ -1,8 +1,8 @@
 import { readCalculationData as read } from '../../../tools/lib/catalog/catalog-data.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { calculationCoverage } from '../../../tools/lib/audit/calculation-coverage.mjs';
-import { auditCharacterClauses } from '../../../tools/lib/audit/roster-evaluation.mjs';
+import { calculationCoverage } from '../../../tools/lib/audit/calculation/calculation-coverage.mjs';
+import { auditCharacterClauses } from '../../../tools/lib/audit/roster/roster-evaluation.mjs';
 import { loadContentSchema } from '../../../tools/lib/catalog/load-content-schema.mjs';
 import { createRuntimeCatalog } from '../../../tools/lib/catalog/runtime-catalog.mjs';
 

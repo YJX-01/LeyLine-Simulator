@@ -2,7 +2,7 @@ import { metadataAcquisitionPath } from '../../lib/catalog/domain-modules.mjs';
 import { readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { readContentSource } from '../../lib/catalog/content-source.mjs';
-import { numericAudit, assertNumericAudit } from '../../lib/audit/numeric-audit.mjs';
+import { numericAudit, assertNumericAudit } from '../../lib/audit/calculation/numeric-audit.mjs';
 import { displayData } from '../../lib/assets/display-data.mjs';
 import { checkCatalog } from './check-catalog.mjs';
 

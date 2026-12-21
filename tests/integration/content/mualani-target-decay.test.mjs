@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { readContentSource } from '../../../tools/lib/catalog/content-source.mjs';
 import { createRuntimeCatalog } from '../../../tools/lib/catalog/runtime-catalog.mjs';
 import { loadContentSchema } from '../../../tools/lib/catalog/load-content-schema.mjs';
-import { auditBuild, auditHit, setGateFacts } from '../../../tools/lib/audit/roster-audit-settings.mjs';
+import { auditBuild, auditHit, setGateFacts } from '../../../tools/lib/audit/roster/roster-audit-settings.mjs';
 
 test('Mualani bite applies target decay after base additions at C0 and C1', async () => {
   const source = readContentSource('src/game-data/data/characters/mualani.json');

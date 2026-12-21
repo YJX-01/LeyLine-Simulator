@@ -1,12 +1,12 @@
-import { APP_VERSION } from '../catalog/domain-modules.mjs';
-import { readCalculationData } from '../catalog/catalog-data.mjs';
+import { APP_VERSION } from '../../catalog/domain-modules.mjs';
+import { readCalculationData } from '../../catalog/catalog-data.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readCalculationLibrary } from '../catalog/calculation-library.mjs';
-import { loadContentSchema } from '../catalog/load-content-schema.mjs';
+import { readCalculationLibrary } from '../../catalog/calculation-library.mjs';
+import { loadContentSchema } from '../../catalog/load-content-schema.mjs';
 
-const root = fileURLToPath(new URL('../../../',import.meta.url));
+const root = fileURLToPath(new URL('../../../../',import.meta.url));
 const sourceRoot = 'tools/data/sources/anime-game-data/';
 export const readAuditJson = readCalculationData;
 

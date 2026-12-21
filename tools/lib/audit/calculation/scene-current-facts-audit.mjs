@@ -1,4 +1,4 @@
-import { auditBuild, auditHit } from './roster-audit-settings.mjs';
+import { auditBuild, auditHit } from '../roster/roster-audit-settings.mjs';
 
 const ref = id => ({ id, namespace: 'builtin' });
 const explicit = value => ({ value, provenance: 'explicit', sourceRefs: [] });

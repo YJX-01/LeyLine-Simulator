@@ -1,6 +1,6 @@
-import { authoredHitEntries } from '../catalog/domain-modules.mjs';
-import { auditBuild } from './roster-audit-settings.mjs';
-import { loadContentSchema } from '../catalog/load-content-schema.mjs';
+import { authoredHitEntries } from '../../catalog/domain-modules.mjs';
+import { auditBuild } from '../roster/roster-audit-settings.mjs';
+import { loadContentSchema } from '../../catalog/load-content-schema.mjs';
 
 /** Exercise the shipped selection and condition paths against the source inventory. */
 export async function auditCalculatorEntries(entities, results) {

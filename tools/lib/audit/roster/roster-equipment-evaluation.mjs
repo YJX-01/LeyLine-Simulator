@@ -1,8 +1,8 @@
 import { auditBuild, auditHit, bool, fact, number, novice, projectQuery, setAuditDefaults } from './roster-audit-settings.mjs';
-import { readContentSource } from '../catalog/content-source.mjs';
+import { readContentSource } from '../../catalog/content-source.mjs';
 
-const equipmentChecks = readContentSource(new URL('../../data/sources/catalog/equipment-modifier-checks.json', import.meta.url));
-const evidence = group => readContentSource(new URL('../../data/sources/anime-game-data/' + group + '.json', import.meta.url));
+const equipmentChecks = readContentSource(new URL('../../../data/sources/catalog/equipment-modifier-checks.json', import.meta.url));
+const evidence = group => readContentSource(new URL('../../../data/sources/anime-game-data/' + group + '.json', import.meta.url));
 
 const comparisons = { eq: (a, b) => a === b, lt: (a, b) => a < b, lte: (a, b) => a <= b, gt: (a, b) => a > b, gte: (a, b) => a >= b };
 
