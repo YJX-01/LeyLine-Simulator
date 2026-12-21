@@ -24,11 +24,12 @@ export function catalogInventory() {
 }
 
 /** Tools that evaluate calculations consume the same in-memory view as the application. */
+let cachedCurves;
 export function readCalculationData(path) {
   const file = path instanceof URL ? fileURLToPath(path) : resolve(root, path);
   const raw = readContentSource(file);
   if (raw.kind === 'weapon-definition' || raw.kind === 'artifact-set-definition') return assembleEquipment(raw);
   if (raw.kind !== 'character-definition') return raw;
-  const curves = readContentSource(resolve(root, 'src/game-data/data/tables/character-curves.json'));
-  return assembleCharacter(raw, curves, DATA_VERSION);
+  cachedCurves ??= readContentSource(resolve(root, 'src/game-data/data/tables/character-curves.json'));
+  return assembleCharacter(raw, cachedCurves, DATA_VERSION);
 }

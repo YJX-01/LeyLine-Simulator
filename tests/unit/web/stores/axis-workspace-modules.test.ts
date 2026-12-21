@@ -12,33 +12,25 @@ import {
   markHeavySubtreesRaw,
 } from '../../../../src/web/src/stores/axis/signature';
 import {
+  getAxisRecovery,
+  resetMemoryVaultForTests,
+  setAxisRecovery,
+} from '../../../../src/web/src/platform/account-vault';
+import {
   clearRecoveryFor,
   inspectRecoveryEnvelope,
   maxProjectBytes,
   parseRecoveryDocument,
   readRecoveryRaw,
-  recoveryKey,
-  recoveryKeyFor,
 } from '../../../../src/web/src/stores/axis/storage';
 import { createAxisHistoryController, maxHistoryDepth } from '../../../../src/web/src/stores/axis/history';
 import { createAxisWorkerController } from '../../../../src/web/src/stores/axis/worker';
 
 afterEach(() => {
+  resetMemoryVaultForTests();
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
-
-function createMemoryStorage() {
-  const map = new Map<string, string>();
-  return {
-    map,
-    api: {
-      getItem: (key: string) => map.get(key) ?? null,
-      setItem: (key: string, value: string) => { map.set(key, value); },
-      removeItem: (key: string) => { map.delete(key); },
-    },
-  };
-}
 
 describe('axis-workspace-signature', () => {
   it('matches fileSignature byte-for-byte across cached heavy subtrees and respects build guards', () => {
@@ -81,32 +73,31 @@ describe('axis-workspace-signature', () => {
 });
 
 describe('axis-workspace-storage', () => {
-  it('inspects, falls back, auto-cleans corrupt recovery keys, and protects other accounts', () => {
-    const storage = createMemoryStorage();
-    vi.stubGlobal('localStorage', storage.api);
+  it('inspects, isolates per account, and auto-cleans corrupt recovery entries in the vault axes store', () => {
+    resetMemoryVaultForTests();
 
     expect(inspectRecoveryEnvelope('{')).toEqual({ valid: false });
     expect(inspectRecoveryEnvelope(JSON.stringify(packDocument('axis', createEmptyProject('a'))))).toEqual({ valid: false });
 
     const docA = JSON.stringify(packDocument('axis-recovery', { accountId: 'acc-a', project: createEmptyProject('a'), savedProject: null }));
     const docB = JSON.stringify(packDocument('axis-recovery', { accountId: 'acc-b', project: createEmptyProject('b'), savedProject: null }));
-    storage.map.set(recoveryKey, docA);
-    storage.map.set(recoveryKeyFor('acc-b'), docB);
+    setAxisRecovery('acc-a', docA);
+    setAxisRecovery('acc-b', docB);
 
     expect(readRecoveryRaw('acc-a')).toBe(docA);
     expect(readRecoveryRaw('acc-b')).toBe(docB);
 
     clearRecoveryFor('acc-b');
-    expect(storage.map.has(recoveryKeyFor('acc-b'))).toBe(false);
-    expect(storage.map.get(recoveryKey)).toBe(docA);
+    expect(getAxisRecovery('acc-b')).toBeNull();
+    expect(getAxisRecovery('acc-a')).toBe(docA);
 
-    storage.map.set(recoveryKey, '{invalid');
+    setAxisRecovery('acc-a', '{invalid');
     expect(readRecoveryRaw('acc-a')).toBeNull();
-    expect(storage.map.has(recoveryKey)).toBe(false);
+    expect(getAxisRecovery('acc-a')).toBeNull();
 
-    storage.map.set(recoveryKeyFor('acc-c'), '{invalid');
+    setAxisRecovery('acc-c', '{invalid');
     expect(readRecoveryRaw('acc-c')).toBeNull();
-    expect(storage.map.has(recoveryKeyFor('acc-c'))).toBe(false);
+    expect(getAxisRecovery('acc-c')).toBeNull();
   });
 
   it('parses valid recovery documents and rejects oversized payloads', () => {

@@ -4,10 +4,9 @@ import { createPinia, disposePinia, setActivePinia } from 'pinia';
 import { getArtifactMain, getBuildSources, getCharacter, getWeapon } from '@leyline/game-data';
 import type { DesktopBridge } from '../../../../src/web/src/platform/desktop';
 import { resetMemoryVaultForTests } from '../../../../src/web/src/platform/account-vault';
-import { createAccount, type AccountArtifact } from '../../../../src/web/src/domain/account/account';
+import { type AccountArtifact } from '../../../../src/web/src/domain/account/account';
 import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
 import { addActorFromBuild } from '../../../../src/web/src/domain/workbench/real-project';
-import { packDocument } from '../../../../src/web/src/domain/shared/content-document';
 import { useAccountStore } from '../../../../src/web/src/stores/account/account';
 import { useSavedTeamsStore } from '../../../../src/web/src/stores/library/saved-teams';
 
@@ -47,14 +46,13 @@ afterEach(() => {
 });
 
 describe('multi-account account store', () => {
-  it('migrates localStorage data, assigns legacy team accountIds, and isolates teams per account', async () => {
+  it('hydrates single-source IndexedDB vault, assigns unowned teams, and isolates teams per account', async () => {
     const [character, weapon, artifactMain, sources] = await Promise.all([
       getCharacter('amber'),
       getWeapon('skywardharp'),
       getArtifactMain(),
       getBuildSources(),
     ]);
-    const initialAccount = createAccount('大号');
     const build = {
       kind: 'calculation-build' as const,
       ...sources,
@@ -74,25 +72,21 @@ describe('multi-account account store', () => {
     };
     const project = createEmptyProject();
     addActorFromBuild(project, build, '安柏');
-    const legacyTeams = [{ id: 'legacy-team', name: '旧队伍', project }];
-    const storage = createMemoryStorage();
-    storage.map.set(storageKeyFor('account'), JSON.stringify(packDocument('account', initialAccount)));
-    storage.map.set(storageKeyFor('saved-teams'), JSON.stringify(packDocument('saved-teams', legacyTeams)));
-    vi.stubGlobal('localStorage', storage.api);
 
     const store = useAccountStore();
     const savedTeams = useSavedTeamsStore();
+    const firstId = store.account.id;
+    store.updateMetadata({ name: '大号' });
+    savedTeams.loadSnapshot([{ id: 'legacy-team', name: '旧队伍', project }]);
 
-    // Before store hydration assigns legacy ownership, unowned teams remain visible
-    // to any account so existing local data is not hidden during migration.
-    expect(savedTeams.teamsForAccount(initialAccount.id)).toHaveLength(1);
-    expect(savedTeams.teamsForAccount('unmigrated-account')).toHaveLength(1);
+    expect(savedTeams.teamsForAccount(firstId)).toHaveLength(1);
+    expect(savedTeams.teamsForAccount('other-account')).toHaveLength(1);
 
     await store.hydrate();
     expect(store.profiles).toHaveLength(1);
     expect(store.currentSummary).toEqual(store.profiles[0].summary);
-    expect(savedTeams.teamsForAccount(initialAccount.id)).toHaveLength(1);
-    expect(savedTeams.teams[0].accountId).toBe(initialAccount.id);
+    expect(savedTeams.teamsForAccount(firstId)).toHaveLength(1);
+    expect(savedTeams.teams[0].accountId).toBe(firstId);
 
     const secondId = await store.createProfile({ name: '小号', uid: '800000001' });
     expect(store.account.id).toBe(secondId);
@@ -102,10 +96,10 @@ describe('multi-account account store', () => {
     savedTeams.save('小号队', project);
     expect(savedTeams.teamsForAccount(secondId)).toHaveLength(1);
 
-    await store.switchAccount(initialAccount.id);
+    await store.switchAccount(firstId);
     expect(store.account.name).toBe('大号');
     expect(store.activeAccountId).toBe(store.account.id);
-    expect(savedTeams.teamsForAccount(initialAccount.id).map(t => t.name)).toEqual(['旧队伍']);
+    expect(savedTeams.teamsForAccount(firstId).map(t => t.name)).toEqual(['旧队伍']);
 
     await store.switchAccount(secondId);
     expect(store.account.name).toBe('小号');
@@ -113,7 +107,7 @@ describe('multi-account account store', () => {
     expect(savedTeams.teamsForAccount(secondId).map(t => t.name)).toEqual(['小号队']);
   });
 
-  it('supports pinning, reordering, cloning, partial clearing, deleting, and full reset without touching unrelated storage', async () => {
+  it('supports pinning, reordering, cloning, partial clearing, deleting, and full reset without touching UI preferences', async () => {
     const storage = createMemoryStorage();
     storage.map.set(storageKeyFor('library-page-rows'), JSON.stringify({ characters: 8 }));
     vi.stubGlobal('localStorage', storage.api);
@@ -127,7 +121,7 @@ describe('multi-account account store', () => {
     const secondId = await store.createProfile({ name: '账号二', uid: '618285856' });
     await store.updateProfileMeta(secondId, { name: '账号二改', note: '新备注', pinned: true });
     expect(store.account.name).toBe('账号二改');
-    expect(JSON.parse(storage.map.get(storageKeyFor('account'))!).document.name).toBe('账号二改');
+    expect(storage.map.has(storageKeyFor('account'))).toBe(false);
 
     const artifact: AccountArtifact = {
       id: 'item-1',
@@ -172,10 +166,7 @@ describe('multi-account account store', () => {
     expect(storage.map.get(storageKeyFor('library-page-rows'))).toBe(JSON.stringify({ characters: 8 }));
   });
 
-  it('exports and imports single and full-store bundles, exports Mona JSON, and reconciles external localStorage edits', async () => {
-    const storage = createMemoryStorage();
-    vi.stubGlobal('localStorage', storage.api);
-
+  it('exports and imports single and full-store bundles, exports Mona JSON, and restores active profile from vault on reload', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal('navigator', { clipboard: { writeText } });
 
@@ -227,26 +218,21 @@ describe('multi-account account store', () => {
     expect(store.profiles).toHaveLength(2);
     expect(store.profiles.some(p => p.meta.id === firstId)).toBe(true);
 
-    // Simulate an external localStorage mutation before reload.
-    const rawMirror = JSON.parse(storage.map.get(storageKeyFor('account'))!);
-    rawMirror.document.name = '外部修改名';
-    storage.map.set(storageKeyFor('account'), JSON.stringify(rawMirror));
+    await store.updateProfileMeta(store.activeAccountId, { name: '重载保留名' });
+    await store.flushActive();
 
     disposePinia(pinia);
     pinia = createPinia();
     setActivePinia(pinia);
 
-    const reloadedVault = useAccountStore();
-    const reloadedAccount = useAccountStore();
-    await reloadedVault.hydrate();
-    expect(reloadedAccount.account.name).toBe('外部修改名');
-    expect(reloadedVault.activeProfile?.meta.name).toBe('外部修改名');
+    const reloaded = useAccountStore();
+    await reloaded.hydrate();
+    expect(reloaded.account.name).toBe('重载保留名');
+    expect(reloaded.activeProfile?.meta.name).toBe('重载保留名');
+    expect(reloaded.profiles).toHaveLength(2);
   });
 
   it('uses synchronous user activation, desktop clipboard IPC, and execCommand fallback when Clipboard API denies permission', async () => {
-    const storage = createMemoryStorage();
-    vi.stubGlobal('localStorage', storage.api);
-
     const store = useAccountStore();
     await Promise.all([store.hydrate(), store.preloadMonaExportData()]);
     store.commitEdit({
@@ -300,7 +286,6 @@ describe('multi-account account store', () => {
     });
 
     const syncCopyPromise = store.exportCurrentMona('copy');
-    // Cached catalog/main-table ensures Clipboard API is invoked synchronously within the click tick.
     expect(writeText).toHaveBeenCalledTimes(1);
     const result = await syncCopyPromise;
     expect(result.exportedCount).toBe(1);
@@ -325,9 +310,6 @@ describe('multi-account account store', () => {
   });
 
   it('keeps account state isolated between independent Pinia instances', () => {
-    const storage = createMemoryStorage();
-    vi.stubGlobal('localStorage', storage.api);
-
     const first = useAccountStore();
     const firstId = first.account.id;
     const otherPinia = createPinia();

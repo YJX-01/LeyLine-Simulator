@@ -18,7 +18,15 @@ import {
 import { projectTimingSchema, type ProjectTimingSettings } from '@leyline/schema';
 import { defineStore } from 'pinia';
 import { computed, reactive, ref, watch, type Ref } from 'vue';
-import { removeInvalidStorageKey } from '../../platform/local-cache-cleanup';
+import { purgeStaleLocalStorage, removeInvalidStorageKey } from '../../platform/local-cache-cleanup';
+
+function browserStorage(): Storage | undefined {
+  return typeof localStorage === 'undefined' ? undefined : localStorage;
+}
+
+function dropInvalidPreferenceKey(key: string): void {
+  removeInvalidStorageKey(key, browserStorage());
+}
 
 export const configurationSortDefaults = { key: 'rolls', direction: 'desc' } as const;
 export const teamSortDefaults = { key: 'saved', direction: 'asc' } as const;
@@ -85,11 +93,11 @@ const inventoryDensityKey = storageKeyFor('inventory-density');
 
 function readInventoryDensity(): InventoryDensity {
   try {
-    const saved = typeof localStorage === 'undefined' ? null : localStorage.getItem(inventoryDensityKey);
+    const saved = browserStorage()?.getItem(inventoryDensityKey) ?? null;
     if (saved === 'relaxed') return 'relaxed';
-    if (saved !== null && saved !== 'compact') removeInvalidStorageKey(inventoryDensityKey);
+    if (saved !== null && saved !== 'compact') dropInvalidPreferenceKey(inventoryDensityKey);
   } catch {
-    removeInvalidStorageKey(inventoryDensityKey);
+    dropInvalidPreferenceKey(inventoryDensityKey);
   }
   return 'compact';
 }
@@ -152,11 +160,11 @@ function readRows(): LibraryPageRows {
   const rows: LibraryPageRows = { ...libraryPageRowDefaults };
   const rowsKey = storageKeyFor('library-page-rows');
   try {
-    const raw = localStorage.getItem(rowsKey);
+    const raw = browserStorage()?.getItem(rowsKey) ?? null;
     if (raw === null) return rows;
     const saved: unknown = JSON.parse(raw);
     if (!saved || typeof saved !== 'object' || Array.isArray(saved)) {
-      removeInvalidStorageKey(rowsKey);
+      dropInvalidPreferenceKey(rowsKey);
       return rows;
     }
     for (const key of Object.keys(rows) as (keyof LibraryPageRows)[]) {
@@ -164,7 +172,7 @@ function readRows(): LibraryPageRows {
       if (typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= maximumLibraryPageRows) rows[key] = value;
     }
   } catch {
-    removeInvalidStorageKey(rowsKey);
+    dropInvalidPreferenceKey(rowsKey);
   }
   return rows;
 }
@@ -173,11 +181,11 @@ function readAxisAutosave(): AxisAutosaveSettings {
   const settings: AxisAutosaveSettings = { ...axisAutosaveDefaults };
   const autosaveKey = storageKeyFor('axis-autosave');
   try {
-    const raw = localStorage.getItem(autosaveKey);
+    const raw = browserStorage()?.getItem(autosaveKey) ?? null;
     if (raw === null) return settings;
     const saved: unknown = JSON.parse(raw);
     if (!saved || typeof saved !== 'object' || Array.isArray(saved)) {
-      removeInvalidStorageKey(autosaveKey);
+      dropInvalidPreferenceKey(autosaveKey);
       return settings;
     }
     const record = saved as Record<string, unknown>;
@@ -191,7 +199,7 @@ function readAxisAutosave(): AxisAutosaveSettings {
       settings.intervalSeconds = record.intervalSeconds;
     }
   } catch {
-    removeInvalidStorageKey(autosaveKey);
+    dropInvalidPreferenceKey(autosaveKey);
   }
   return settings;
 }
@@ -199,13 +207,13 @@ function readAxisAutosave(): AxisAutosaveSettings {
 function readTimelineTiming(): { settings: ProjectTimingSettings; hasSaved: boolean } {
   const timingKey = storageKeyFor('timeline-timing');
   try {
-    const raw = localStorage.getItem(timingKey);
+    const raw = browserStorage()?.getItem(timingKey);
     if (!raw) return { settings: newAxisTiming(), hasSaved: false };
     const parsed = projectTimingSchema.safeParse(JSON.parse(raw));
     if (parsed.success) return { settings: newAxisTiming(parsed.data), hasSaved: true };
-    removeInvalidStorageKey(timingKey);
+    dropInvalidPreferenceKey(timingKey);
   } catch {
-    removeInvalidStorageKey(timingKey);
+    dropInvalidPreferenceKey(timingKey);
   }
   return { settings: newAxisTiming(), hasSaved: false };
 }
@@ -214,11 +222,11 @@ function readTimelineShortcuts(): TimelineShortcutSettings {
   const defaults = defaultTimelineShortcutSettings();
   const shortcutsKey = storageKeyFor('timeline-shortcuts');
   try {
-    const raw = localStorage.getItem(shortcutsKey);
+    const raw = browserStorage()?.getItem(shortcutsKey);
     if (!raw) return defaults;
     const saved = JSON.parse(raw) as unknown;
     if (!saved || typeof saved !== 'object' || Array.isArray(saved)) {
-      removeInvalidStorageKey(shortcutsKey);
+      dropInvalidPreferenceKey(shortcutsKey);
       return defaults;
     }
     const record = saved as Record<string, unknown>;
@@ -238,7 +246,7 @@ function readTimelineShortcuts(): TimelineShortcutSettings {
       }
     }
   } catch {
-    removeInvalidStorageKey(shortcutsKey);
+    dropInvalidPreferenceKey(shortcutsKey);
   }
   return defaults;
 }
@@ -246,21 +254,22 @@ function readTimelineShortcuts(): TimelineShortcutSettings {
 function readAnalysisPanelOrder(): AnalysisPanelId[] {
   const key = storageKeyFor('analysis-panel-order');
   try {
-    const raw = localStorage.getItem(key);
+    const raw = browserStorage()?.getItem(key) ?? null;
     if (raw === null) return defaultAnalysisPanelOrder();
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) {
-      removeInvalidStorageKey(key);
+      dropInvalidPreferenceKey(key);
       return defaultAnalysisPanelOrder();
     }
     return normalizeAnalysisPanelOrder(parsed);
   } catch {
-    removeInvalidStorageKey(key);
+    dropInvalidPreferenceKey(key);
     return defaultAnalysisPanelOrder();
   }
 }
 
 export const useLibraryPreferencesStore = defineStore('library-preferences', () => {
+  purgeStaleLocalStorage(browserStorage());
   const accounts = reactive<Record<string, LibraryViewAccountState>>({});
   const rows = ref<LibraryPageRows>(readRows());
   const inventoryDensity = ref<InventoryDensity>(readInventoryDensity());

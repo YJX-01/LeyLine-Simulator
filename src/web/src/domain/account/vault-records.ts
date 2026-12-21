@@ -28,7 +28,7 @@ export interface ProfileMetaPatch {
   pinned?: boolean;
 }
 
-export interface SnapshotCaptureInput {
+type SnapshotCaptureInput = {
   account: LocalAccount;
   loadouts: readonly StoredCharacterLoadout[];
   combinations: readonly ArtifactCombination[];
@@ -39,24 +39,7 @@ export interface SnapshotCaptureInput {
   baseMeta?: AccountProfileMeta;
   fallbackOrder: number;
   now?: string;
-}
-
-export interface PlannedReplaceAllImport {
-  records: FullAccountRecord[];
-  targetRecord: FullAccountRecord;
-  deleteIds: string[];
-  nextProfiles: AccountVaultProfileIndex[];
-  added: number;
-  updated: number;
-}
-
-export interface PlannedMergeImport {
-  nextProfiles: AccountVaultProfileIndex[];
-  upserts: FullAccountRecord[];
-  targetRecordToActivate?: FullAccountRecord;
-  added: number;
-  updated: number;
-}
+};
 
 export function isSameAccountKey(key: string, accountId: string): boolean {
   if (key.startsWith(`${accountId}/`)) return true;
@@ -121,42 +104,6 @@ export function overlayAllProfileMeta(
 ): FullAccountRecord[] {
   const metaById = new Map(profiles.map(profile => [profile.meta.id, profile.meta]));
   return records.map(entry => overlayProfileMeta(entry, metaById.get(entry.meta.id)));
-}
-
-export function orderHydrationCandidates<T extends AccountVaultProfileIndex>(
-  profiles: readonly T[],
-  preferredId: string,
-): T[] {
-  const preferred = profiles.find(profile => profile.meta.id === preferredId);
-  return preferred
-    ? [preferred, ...profiles.filter(profile => profile.meta.id !== preferredId)]
-    : [...profiles];
-}
-
-export function resolveFlushBaseMeta(
-  profiles: readonly AccountVaultProfileIndex[],
-  activeAccountId: string,
-  currentId: string,
-): AccountProfileMeta | undefined {
-  const targetId = currentId === activeAccountId ? activeAccountId : currentId;
-  return profiles.find(profile => profile.meta.id === targetId)?.meta;
-}
-
-export function summarizeSnapshotInput(
-  input: Omit<SnapshotCaptureInput, 'baseMeta' | 'fallbackOrder' | 'now'>,
-): AccountSummaryCounts {
-  const id = input.account.id;
-  return summarizeAccountRecord({
-    account: input.account,
-    extras: {
-      loadouts: input.loadouts.filter(item => item.accountId === id),
-      combinations: input.combinations.filter(item => item.accountId === id),
-      teams: input.teams,
-      characterFavorites: input.characterFavorites,
-      artifactFavorites: input.artifactFavorites,
-      effectiveStats: input.effectiveStats,
-    },
-  });
 }
 
 export function sortVaultProfiles<T extends AccountVaultProfileIndex>(profiles: readonly T[]): T[] {
@@ -342,7 +289,7 @@ export function planProfileDeletion<T extends AccountVaultProfileIndex>(
 export function planImportReplaceAll(
   preview: AccountImportPreview,
   existingProfiles: readonly AccountVaultProfileIndex[],
-): PlannedReplaceAllImport {
+) {
   const records = preview.entries.map((entry, index) => ({
     ...entry.record,
     meta: { ...entry.record.meta, order: index },
@@ -361,7 +308,7 @@ export function planImportMerge(
   existingProfiles: readonly AccountVaultProfileIndex[],
   activeAccountId: string,
   conflictMode: AccountImportConflictMode,
-): PlannedMergeImport {
+) {
   const nextProfiles = [...existingProfiles];
   const upserts: FullAccountRecord[] = [];
   let nextOrder = nextProfiles.reduce((max, entry) => Math.max(max, entry.meta.order), -1) + 1;

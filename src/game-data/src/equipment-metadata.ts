@@ -40,6 +40,7 @@ export function assembleEquipment(metadata: EquipmentMetadata) {
     })),
     effects,
   };
+  Object.defineProperty(bundle, '__leylineNormalized', { value: true });
 
   if (metadata.kind === 'weapon-definition') {
     const {

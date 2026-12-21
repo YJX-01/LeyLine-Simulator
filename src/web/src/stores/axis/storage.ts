@@ -1,20 +1,22 @@
 import { evaluateTimeline } from '@leyline/engine';
 import { formatJson, projectSchema, type Project } from '@leyline/schema';
-import { storageKeyFor } from '@leyline/schema/version';
 import { ref, type Ref } from 'vue';
 import { packDocument, readWorkbenchDocument } from '../../domain/shared/content-document';
 import { downloadJson } from '../../domain/shared/download';
 import { fileSignature } from '../../domain/shared/file-signature';
 import { hydrateProjectActionStates, syncProjectBuiltinDefinitions } from '../../domain/workbench/action-states-hydration';
 import { importProject, validateProject } from '../../domain/workbench/workbench-project';
+import {
+  clearAxisRecoveries,
+  deleteAxisRecovery,
+  getAxisRecovery,
+  hydrateAxisRecoveries,
+  setAxisRecovery,
+} from '../../platform/account-vault';
 import { getDesktopBridge } from '../../platform/desktop';
-import { removeInvalidStorageKey } from '../../platform/local-cache-cleanup';
 
 export const maxProjectBytes = 8 * 1024 * 1024;
-export const recoveryKey = storageKeyFor('axis-recovery');
 export const recoveryWriteError = '本地恢复副本写入失败，请保存项目文件以保留修改。';
-
-export const recoveryKeyFor = (accountId: string) => `${recoveryKey}:${accountId}`;
 
 export function inspectRecoveryEnvelope(raw: string): { valid: boolean; accountId?: string } {
   try {
@@ -30,30 +32,13 @@ export function inspectRecoveryEnvelope(raw: string): { valid: boolean; accountI
 }
 
 export function readRecoveryRaw(accountId: string): string | null {
-  if (typeof localStorage === 'undefined') return null;
-  try {
-    const primary = localStorage.getItem(recoveryKey);
-    if (primary !== null) {
-      const info = inspectRecoveryEnvelope(primary);
-      if (!info.valid) {
-        removeInvalidStorageKey(recoveryKey);
-      } else if (info.accountId === undefined || info.accountId === accountId) {
-        return primary;
-      }
-    }
-    const scopedKey = recoveryKeyFor(accountId);
-    const scoped = localStorage.getItem(scopedKey);
-    if (scoped !== null) {
-      if (!inspectRecoveryEnvelope(scoped).valid) {
-        removeInvalidStorageKey(scopedKey);
-        return null;
-      }
-      return scoped;
-    }
-    return null;
-  } catch {
+  const raw = getAxisRecovery(accountId);
+  if (raw === null) return null;
+  if (!inspectRecoveryEnvelope(raw).valid) {
+    deleteAxisRecovery(accountId);
     return null;
   }
+  return raw;
 }
 
 export function hasRecoveryFor(accountId: string): boolean {
@@ -61,22 +46,11 @@ export function hasRecoveryFor(accountId: string): boolean {
 }
 
 export function clearRecoveryFor(accountId: string): void {
-  if (typeof localStorage === 'undefined' || typeof localStorage.removeItem !== 'function') return;
-  try {
-    localStorage.removeItem(recoveryKeyFor(accountId));
-    const primary = localStorage.getItem(recoveryKey);
-    if (primary !== null) {
-      const info = inspectRecoveryEnvelope(primary);
-      if (!info.valid || info.accountId === undefined || info.accountId === accountId) {
-        localStorage.removeItem(recoveryKey);
-      }
-    }
-  } catch { /* Ignore storage cleanup errors. */ }
+  deleteAxisRecovery(accountId);
 }
 
 export function clearPrimaryRecoveryKey(): void {
-  if (typeof localStorage === 'undefined' || typeof localStorage.removeItem !== 'function') return;
-  try { localStorage.removeItem(recoveryKey); } catch { /* ignore */ }
+  clearAxisRecoveries();
 }
 
 export function parseRecoveryDocument(content: string): { next: Project; previousSaved: string | null } {
@@ -182,12 +156,12 @@ export function createAxisRecoveryController(deps: {
     recoveryAvailable.value = hasRecoveryFor(accountId);
   }
 
+  void hydrateAxisRecoveries().then(() => refreshAvailability());
+
   function writeRecovery(markAutosaved: boolean): boolean {
-    // Invalid editor drafts stay in memory; never overwrite the last recoverable input.
     const parsed = projectSchema.safeParse(deps.project.value);
     if (!parsed.success) return false;
     try {
-      if (typeof localStorage === 'undefined') return false;
       const accountId = deps.getAccountId();
       const content = JSON.stringify(packDocument('axis-recovery', {
         accountId,
@@ -195,8 +169,7 @@ export function createAxisRecoveryController(deps: {
         savedProject: deps.savedSnapshot.value ? JSON.parse(deps.savedSnapshot.value) : null,
       }));
       if (new TextEncoder().encode(content).byteLength > maxProjectBytes) return false;
-      localStorage.setItem(recoveryKey, content);
-      try { localStorage.setItem(recoveryKeyFor(accountId), content); } catch { /* Secondary per-account copy is best-effort. */ }
+      setAxisRecovery(accountId, content);
       recoveryAvailable.value = true;
       deps.markPersisted();
       if (deps.error.value === recoveryWriteError) deps.error.value = '';

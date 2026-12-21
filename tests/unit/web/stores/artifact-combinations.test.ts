@@ -1,8 +1,9 @@
-import {storageKeyFor} from '@leyline/schema/version';
 import {preparePreferredConfiguration} from '../../../../src/web/src/domain/account/account-configurations';
 import { hasRecordedReference as existsSync, readRecordedReference } from '../../../helpers/recorded-reference';
-import { describe,it,expect,vi } from 'vitest';
+import { describe,it,expect } from 'vitest';
 import { createPinia,setActivePinia } from 'pinia';
+import { resetMemoryVaultForTests } from '../../../../src/web/src/platform/account-vault';
+import { useAccountStore } from '../../../../src/web/src/stores/account/account';
 import { useArtifactCombinationsStore } from '../../../../src/web/src/stores/library/artifact-combinations';
 import { createAccount,cloneAccount,parseAccount } from '../../../../src/web/src/domain/account/account';
 import { previewEnkaImport,confirmEnkaImport } from '../../../../src/web/src/domain/imports/enka-import';
@@ -55,81 +56,63 @@ describe.skipIf(!existsSync(path))('recorded showcase to independent local combi
   expect(()=>applyCombination(changed,character.id,combination)).toThrow('词条已变化');
  });
  it('keeps ordered physical references and rolls back a failed inventory commit',async()=>{
-  const memory=new Map<string,string>();
-  vi.stubGlobal('localStorage',{getItem:(key:string)=>memory.get(key) ?? null,setItem:(key:string,value:string)=>memory.set(key,value),removeItem:(key:string)=>memory.delete(key)});
-  try{
-    setActivePinia(createPinia());const store=useArtifactCombinationsStore();
-    const account=createAccount(),preview=await previewEnkaImport(JSON.parse(readRecordedReference(path)),'618285856',account);confirmEnkaImport(account,preview,preview.rows.map(row=>row.character.id));
-    const plan=planShowcaseInventory(account,account.characters),character=account.characters[0],items=plan.items[character.id],stats=defaultEffectiveStats(character.name);
-    const first=store.save(plan.next,items,stats,character.name,'',undefined,'安柏物伤组合');
-    expect(store.combinations[0].name).toBe('安柏物伤组合');
-    const combinationsKey=storageKeyFor('artifact-combinations');
-    const before=JSON.stringify(store.combinations),raw=memory.get(combinationsKey);
-    expect(store.save(plan.next,[...items].reverse(),[...stats].reverse(),character.name)).toEqual({id:first.id,duplicate:true});
-    expect(()=>store.save(plan.next,items,[...stats,'defense'],character.name,'',()=>{throw new Error('inventory write failed');})).toThrow('inventory write failed');
-    expect(JSON.stringify(store.combinations)).toBe(before);expect(memory.get(combinationsKey)).toBe(raw);
-    store.remove(plan.next.id,first.id);expect(store.combinations).toEqual([]);expect(plan.next.artifacts).toHaveLength(20);
-  }finally{vi.unstubAllGlobals();}
+  setActivePinia(createPinia());const store=useArtifactCombinationsStore();
+  const account=createAccount(),preview=await previewEnkaImport(JSON.parse(readRecordedReference(path)),'618285856',account);confirmEnkaImport(account,preview,preview.rows.map(row=>row.character.id));
+  const plan=planShowcaseInventory(account,account.characters),character=account.characters[0],items=plan.items[character.id],stats=defaultEffectiveStats(character.name);
+  const first=store.save(plan.next,items,stats,character.name,'',undefined,'安柏物伤组合');
+  expect(store.combinations[0].name).toBe('安柏物伤组合');
+  const before=JSON.stringify(store.combinations);
+  expect(store.save(plan.next,[...items].reverse(),[...stats].reverse(),character.name)).toEqual({id:first.id,duplicate:true});
+  expect(()=>store.save(plan.next,items,[...stats,'defense'],character.name,'',()=>{throw new Error('inventory write failed');})).toThrow('inventory write failed');
+  expect(JSON.stringify(store.combinations)).toBe(before);
+  store.remove(plan.next.id,first.id);expect(store.combinations).toEqual([]);expect(plan.next.artifacts).toHaveLength(20);
  });
 
- it('persists combination favorite levels independently of item edits, copies and inventory',async()=>{
-  const memory=new Map<string,string>();
-  vi.stubGlobal('localStorage',{getItem:(key:string)=>memory.get(key) ?? null,setItem:(key:string,value:string)=>memory.set(key,value),removeItem:(key:string)=>memory.delete(key)});
-  try{
-    setActivePinia(createPinia());let store=useArtifactCombinationsStore();
-    const account=createAccount(),preview=await previewEnkaImport(JSON.parse(readRecordedReference(path)),'618285856',account);
-    confirmEnkaImport(account,preview,preview.rows.map(row=>row.character.id));
-    const plan=planShowcaseInventory(account,account.characters),character=account.characters[0],items=plan.items[character.id],stats=defaultEffectiveStats(character.name),inventory=JSON.stringify(plan.next);
-    const original=store.save(plan.next,items,stats,character.name).id;
-    expect(store.combinations[0].favorite ?? 0).toBe(0);
-    setActivePinia(createPinia());store=useArtifactCombinationsStore();
-    expect(store.error).toBe('');expect(store.combinations[0].favorite ?? 0).toBe(0);
-    for(const level of [1,2,3])store.setFavorite(account.id,original,level);
-    setActivePinia(createPinia());store=useArtifactCombinationsStore();
-    expect(store.error).toBe('');expect(store.combinations[0].favorite).toBe(3);
-    store.save(plan.next,items,stats,character.name,original,undefined,'安柏收藏组合');
-    expect(store.combinations[0].favorite).toBe(3);
-    const copy=store.save(plan.next,items,stats,character.name,original,undefined,undefined,undefined,true).id;
-    expect(store.combinations.find(item=>item.id===copy)?.favorite ?? 0).toBe(0);
-    const combinationsKey=storageKeyFor('artifact-combinations');
-    const before=JSON.stringify(store.combinations),raw=memory.get(combinationsKey);
-    expect(()=>store.setFavorite('another-account',original,1)).toThrow('组合已不存在');
-    expect(()=>store.setFavorite(account.id,original,4)).toThrow('收藏等级无效');
-    // Cross-window localStorage modification rejects writes and rolls back state.
-    memory.set(combinationsKey,'[]');
-    expect(()=>store.setFavorite(account.id,original,0)).toThrow('其他窗口更新');
-    expect(JSON.stringify(store.combinations)).toBe(before);
-    memory.set(combinationsKey,raw!);
-    // When localStorage quota throws, store degrades gracefully to in-memory/IndexedDB authority and clears stale mirror.
-    vi.spyOn(localStorage,'setItem').mockImplementationOnce(()=>{throw new Error('storage full');});
-    expect(()=>store.setFavorite(account.id,original,0)).not.toThrow();
-    expect(store.combinations.find(item=>item.id===original)?.favorite).toBe(0);
-    store.setFavorite(account.id,original,0);expect(store.combinations.find(item=>item.id===original)?.favorite).toBe(0);
-    expect(JSON.stringify(plan.next)).toBe(inventory);
-    const invalid=JSON.parse(memory.get(combinationsKey)!);invalid[0].favorite=4;
-    memory.set(combinationsKey,JSON.stringify(invalid));setActivePinia(createPinia());store=useArtifactCombinationsStore();
-    expect(store.error).toBe('');expect(store.combinations).toEqual([]);
-    expect(memory.has(combinationsKey)).toBe(false);
-    expect(store.save(plan.next,items,stats,character.name).duplicate).toBe(false);
-  }finally{vi.restoreAllMocks();vi.unstubAllGlobals();}
+ it('persists combination favorite levels via vault independently of item edits, copies and inventory',async()=>{
+  resetMemoryVaultForTests();
+  setActivePinia(createPinia());
+  let accountStore=useAccountStore();
+  await accountStore.hydrate();
+  let store=useArtifactCombinationsStore();
+  const preview=await previewEnkaImport(JSON.parse(readRecordedReference(path)),'618285856',accountStore.account);
+  confirmEnkaImport(accountStore.account,preview,preview.rows.map(row=>row.character.id));
+  const plan=planShowcaseInventory(accountStore.account,accountStore.account.characters);
+  const character=plan.next.characters[0],items=plan.items[character.id],stats=defaultEffectiveStats(character.name),inventory=JSON.stringify(plan.next);
+  accountStore.commitEdit(plan.next);
+  const original=store.save(plan.next,items,stats,character.name).id;
+  expect(store.combinations[0].favorite ?? 0).toBe(0);
+  await accountStore.flushActive();
+
+  setActivePinia(createPinia());accountStore=useAccountStore();await accountStore.hydrate();store=useArtifactCombinationsStore();
+  expect(store.error).toBe('');expect(store.combinations[0].favorite ?? 0).toBe(0);
+  for(const level of [1,2,3])store.setFavorite(accountStore.account.id,original,level);
+  await accountStore.flushActive();
+
+  setActivePinia(createPinia());accountStore=useAccountStore();await accountStore.hydrate();store=useArtifactCombinationsStore();
+  expect(store.error).toBe('');expect(store.combinations[0].favorite).toBe(3);
+  store.save(plan.next,items,stats,character.name,original,undefined,'安柏收藏组合');
+  expect(store.combinations[0].favorite).toBe(3);
+  const copy=store.save(plan.next,items,stats,character.name,original,undefined,undefined,undefined,true).id;
+  expect(store.combinations.find(item=>item.id===copy)?.favorite ?? 0).toBe(0);
+  expect(()=>store.setFavorite('another-account',original,1)).toThrow('组合已不存在');
+  expect(()=>store.setFavorite(accountStore.account.id,original,4)).toThrow('收藏等级无效');
+  store.setFavorite(accountStore.account.id,original,0);
+  expect(store.combinations.find(item=>item.id===original)?.favorite).toBe(0);
+  expect(JSON.stringify(plan.next)).toBe(inventory);
  });
 
  it('explicit Save As preserves the original; clearing or changing the reference stays independent',async()=>{
-  const memory=new Map<string,string>();
-  vi.stubGlobal('localStorage',{getItem:(key:string)=>memory.get(key) ?? null,setItem:(key:string,value:string)=>memory.set(key,value),removeItem:(key:string)=>memory.delete(key)});
-  try{
-    setActivePinia(createPinia());const store=useArtifactCombinationsStore();
-    const account=createAccount(),preview=await previewEnkaImport(JSON.parse(readRecordedReference(path)),'618285856',account);confirmEnkaImport(account,preview,preview.rows.map(row=>row.character.id));
-    const plan=planShowcaseInventory(account,account.characters),character=account.characters[0],items=plan.items[character.id],stats=defaultEffectiveStats(character.name),inventory=JSON.stringify(plan.next);
-    const original=store.save(plan.next,items,stats,character.name).id,before=JSON.stringify(store.combinations[0]);
-    const copied=store.save(plan.next,items,stats,character.name,original,undefined,undefined,undefined,true);
-    expect(copied.duplicate).toBe(false);expect(copied.id).not.toBe(original);expect(store.combinations).toHaveLength(2);expect(JSON.stringify(store.combinations[0])).toBe(before);
-    store.save(plan.next,items,stats,character.name,original,undefined,'保留原件的名称');
-    expect(store.combinations.find(item=>item.id===original)!.name).toBe('保留原件的名称');expect(store.combinations.find(item=>item.id===copied.id)!.name).toBeUndefined();
-    const anonymous=store.save(plan.next,items,stats,'');expect(anonymous.duplicate).toBe(false);expect(store.combinations.find(item=>item.id===anonymous.id)!.referenceName).toBe('');
-    const snapshot=JSON.stringify(store.combinations);
-    expect(()=>store.save(plan.next,items,stats,'',original,()=>{throw new Error('write failed');},undefined,undefined,true)).toThrow('write failed');
-    expect(JSON.stringify(store.combinations)).toBe(snapshot);expect(JSON.stringify(plan.next)).toBe(inventory);
-  }finally{vi.unstubAllGlobals();}
+  setActivePinia(createPinia());const store=useArtifactCombinationsStore();
+  const account=createAccount(),preview=await previewEnkaImport(JSON.parse(readRecordedReference(path)),'618285856',account);confirmEnkaImport(account,preview,preview.rows.map(row=>row.character.id));
+  const plan=planShowcaseInventory(account,account.characters),character=account.characters[0],items=plan.items[character.id],stats=defaultEffectiveStats(character.name),inventory=JSON.stringify(plan.next);
+  const original=store.save(plan.next,items,stats,character.name).id,before=JSON.stringify(store.combinations[0]);
+  const copied=store.save(plan.next,items,stats,character.name,original,undefined,undefined,undefined,true);
+  expect(copied.duplicate).toBe(false);expect(copied.id).not.toBe(original);expect(store.combinations).toHaveLength(2);expect(JSON.stringify(store.combinations[0])).toBe(before);
+  store.save(plan.next,items,stats,character.name,original,undefined,'保留原件的名称');
+  expect(store.combinations.find(item=>item.id===original)!.name).toBe('保留原件的名称');expect(store.combinations.find(item=>item.id===copied.id)!.name).toBeUndefined();
+  const anonymous=store.save(plan.next,items,stats,'');expect(anonymous.duplicate).toBe(false);expect(store.combinations.find(item=>item.id===anonymous.id)!.referenceName).toBe('');
+  const snapshot=JSON.stringify(store.combinations);
+  expect(()=>store.save(plan.next,items,stats,'',original,()=>{throw new Error('write failed');},undefined,undefined,true)).toThrow('write failed');
+  expect(JSON.stringify(store.combinations)).toBe(snapshot);expect(JSON.stringify(plan.next)).toBe(inventory);
  });
 });
