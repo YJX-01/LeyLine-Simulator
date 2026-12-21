@@ -67,8 +67,8 @@ function spawnAllActions(project: Project) {
   return { project: clone, schedule: summarizeTimelineSchedule(clone), spawned };
 }
 
-describe('Batch 1 character-actions compilation & timeline expansion regressions', () => {
-  it('compiles all 18 Batch 1 character-actions cleanly and verifies all spawnsBuffs references exist', async () => {
+describe('off-field and carry roster character-actions compilation and timeline expansion', () => {
+  it('compiles all 18 off-field and carry character-actions cleanly and verifies all spawnsBuffs references exist', async () => {
     for (const id of BATCH_1_IDS) {
       const character = await getCharacter(id);
       const actions = await getCharacterActions(character);
@@ -95,7 +95,7 @@ describe('Batch 1 character-actions compilation & timeline expansion regressions
   }, 30000);
 
   it('expands off-field summons, particles, and buffs for Xiangling + Xingqiu + Fischl + Sucrose', async () => {
-    const project = createTestProject('batch1-offfield-core');
+    const project = createTestProject('offfield-core-rotation');
     project.timing = { ...DEFAULT_PROJECT_TIMING, mode: 'optimal', delaysMs: { ...OPTIMAL_ACTION_DELAYS_MS }, autoExpand: true };
     const [xiangling, xingqiu, fischl, sucrose] = await Promise.all([
       addConfiguredActor(project, 'xiangling'),

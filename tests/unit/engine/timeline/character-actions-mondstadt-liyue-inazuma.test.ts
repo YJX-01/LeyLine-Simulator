@@ -71,8 +71,8 @@ function spawnAllActions(project: Project) {
   return { project: clone, schedule: summarizeTimelineSchedule(clone), spawned };
 }
 
-describe('Batch 4 & 5 character-actions compilation & timeline expansion regressions', () => {
-  it('compiles all 39 Batch 4 & 5 character-actions cleanly and verifies all spawnsBuffs references exist', async () => {
+describe('Mondstadt, Liyue, and Inazuma roster character-actions compilation and timeline expansion', () => {
+  it('compiles all 39 Mondstadt, Liyue, and Inazuma character-actions cleanly and verifies all spawnsBuffs references exist', async () => {
     for (const id of BATCH_4_5_IDS) {
       const character = await getCharacter(id);
       const actions = await getCharacterActions(character);
@@ -99,7 +99,7 @@ describe('Batch 4 & 5 character-actions compilation & timeline expansion regress
   }, 45000);
 
   it('expands Inazuma summons, multi-hit bursts, and evict-oldest totems (Ayaka + Kokomi + Yae + Ayato)', async () => {
-    const project = createTestProject('batch4-inazuma');
+    const project = createTestProject('inazuma-summon-rotation');
     project.timing = { ...DEFAULT_PROJECT_TIMING, mode: 'optimal', delaysMs: { ...OPTIMAL_ACTION_DELAYS_MS }, autoExpand: true };
     const [ayaka, kokomi, yae, ayato] = await Promise.all([
       addConfiguredActor(project, 'kamisatoayaka'),

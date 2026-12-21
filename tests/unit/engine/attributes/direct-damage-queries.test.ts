@@ -26,7 +26,7 @@ async function setting(id: string, weapon: string, constellation: number): Promi
     level: 90, ascension: 6, constellation, talents: { normal: 9, skill: 9, burst: 9 }, weaponLevel: 70, weaponAscension: 4, refinement: 1, artifacts: [], sets: [] };
 }
 
-describe('R3 reviewed direct queries, without broad support flag changes', () => {
+describe('direct damage queries for Noelle, Xinyan, Razor, and Barbara without broad support flag changes', () => {
   for (const entry of cases) for (let constellation = 0; constellation <= entry.max; constellation++) {
     it(`${entry.id} C${constellation}: every reviewed hit uses formal graph, file, domain candidate and independent expectation`, async () => {
       const build = await setting(entry.id, entry.weapon, constellation);

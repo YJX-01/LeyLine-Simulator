@@ -29,7 +29,7 @@ function collectFormulaHits(character: CharacterDefinition) {
   return hits;
 }
 
-describe('Phase 1 unified default resolution across all characters', () => {
+describe('unified default resolution for manual hits across all canonical characters', () => {
   it('evaluates every formula-backed hit across all 154 characters as a standalone manual hit', async () => {
     const [catalog, artifactMain, buildSources] = await Promise.all([
       loadCatalog(),

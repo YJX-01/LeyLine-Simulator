@@ -67,8 +67,8 @@ function spawnAllActions(project: Project) {
   return { project: clone, schedule: summarizeTimelineSchedule(clone), spawned };
 }
 
-describe('Batch 2 character-actions compilation & timeline expansion regressions', () => {
-  it('compiles all 14 Batch 2 character-actions cleanly and verifies all spawnsBuffs references exist', async () => {
+describe('Natlan and Fontaine roster character-actions compilation and timeline expansion', () => {
+  it('compiles all 14 Natlan and Fontaine character-actions cleanly and verifies all spawnsBuffs references exist', async () => {
     for (const id of BATCH_2_IDS) {
       const character = await getCharacter(id);
       const actions = await getCharacterActions(character);
@@ -95,7 +95,7 @@ describe('Batch 2 character-actions compilation & timeline expansion regressions
   }, 30000);
 
   it('expands Natlan Nightsoul & Burning team (Kinich + Emilie + Ororon + Varesa) with exact summons, particles, and special burst', async () => {
-    const project = createTestProject('batch2-natlan-core');
+    const project = createTestProject('natlan-burning-rotation');
     project.timing = { ...DEFAULT_PROJECT_TIMING, mode: 'optimal', delaysMs: { ...OPTIMAL_ACTION_DELAYS_MS }, autoExpand: true };
     const [kinich, emilie, ororon, varesa] = await Promise.all([
       addConfiguredActor(project, 'kinich'),

@@ -8,8 +8,8 @@ import { addQuickAction } from '../../../../src/web/src/domain/timeline';
 import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
 import { firstHitId, loadTestBuild, makeCustomActionsDef } from '../../../helpers/timeline-action-fixture';
 
-describe('Timeline P2 Group 2: quick-input cancel sync, cancel-matrix fallback, and hitlag extension', () => {
-  it('Item 3: Bennett sequential N1->N2 under optimal + hitlag matches scheduler cancelReadyMs (366ms) and respects real-time attack speed & explicit anchors', async () => {
+describe('quick-input cancel synchronization, cancel-matrix fallback, and hitlag extension', () => {
+  it('Bennett sequential N1->N2 under optimal + hitlag matches scheduler cancelReadyMs (366ms) and respects real-time attack speed and explicit anchors', async () => {
     const bennett = await loadTestBuild('bennett', 'skywardblade');
     const project = createEmptyProject();
     project.enemy = defaultEnemy();
@@ -82,7 +82,7 @@ describe('Timeline P2 Group 2: quick-input cancel sync, cancel-matrix fallback, 
     expect(sn2Rec.timeMs).toBe(sn1Summary.cancelReadyMs);
   }, 15000);
 
-  it('Item 4: cancel-matrix omits nextKind -> falls back to anim (Furina CA->CA ~4217ms), preserves legacy cancelAfterMs, and never treats null as 0', async () => {
+  it('cancel-matrix omitting nextKind falls back to anim (Furina CA->CA ~4217ms), preserves legacy cancelAfterMs, and never treats null as 0', async () => {
     const furina = await loadTestBuild('furina', 'splendoroftranquilwaters');
     const project = createEmptyProject();
     project.enemy = defaultEnemy();
@@ -154,7 +154,7 @@ describe('Timeline P2 Group 2: quick-input cancel sync, cancel-matrix fallback, 
     expect(nullResolved.timingSource).toBe('estimated');
   }, 15000);
 
-  it('Item 5: hitlag extends personal stance/buff windows for hits landing in the extended slice while leaving deployable summons untouched', async () => {
+  it('hitlag extends personal stance/buff windows for hits landing in the extended slice while leaving deployable summons untouched', async () => {
     const ayato = await loadTestBuild('kamisatoayato', 'favoniussword');
     const buildScenario = (enableHitlag: boolean) => {
       const project = createEmptyProject();

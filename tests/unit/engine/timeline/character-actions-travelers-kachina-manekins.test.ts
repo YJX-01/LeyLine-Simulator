@@ -69,8 +69,8 @@ function spawnAllActions(project: Project) {
   return { project: clone, schedule: summarizeTimelineSchedule(clone), spawned };
 }
 
-describe('Batch 6 character-actions (Travelers + Kachina + Mannequins) compilation & expansion regressions', () => {
-  it('compiles all 33 Batch 6 character-actions cleanly and verifies all spawnsBuffs references exist', async () => {
+describe('Travelers, Kachina, and Manekin character-actions compilation and timeline expansion', () => {
+  it('compiles all 33 Traveler, Kachina, and Manekin character-actions cleanly and verifies all spawnsBuffs references exist', async () => {
     for (const id of BATCH_6_IDS) {
       const character = await getCharacter(id);
       const actions = await getCharacterActions(character);
@@ -97,7 +97,7 @@ describe('Batch 6 character-actions (Travelers + Kachina + Mannequins) compilati
   }, 45000);
 
   it('preserves distinct Aether vs Lumine gender normal-attack frames and expands Kachina + Travelers + Manekin cleanly', async () => {
-    const project = createTestProject('batch6-traveler-kachina-manekin');
+    const project = createTestProject('traveler-kachina-manekin-rotation');
     project.timing = { ...DEFAULT_PROJECT_TIMING, mode: 'optimal', delaysMs: { ...OPTIMAL_ACTION_DELAYS_MS }, autoExpand: true };
     const [kachina, aetherDendro, lumineAnemo, manekinPyro] = await Promise.all([
       addConfiguredActor(project, 'kachina'),

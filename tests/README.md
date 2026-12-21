@@ -28,6 +28,13 @@
 
 Playwright 辅助代码的运行时映射在 `browser/playwright-runtime.json`，类型检查使用仓库根 `tsconfig.json`。
 
+## 命名与示例规范
+
+- **文件名**：全部使用 `kebab-case`，描述被测能力或用户流程，格式为 `<domain-feature>.test.ts`（Vitest / Node）或 `<user-journey>.spec.ts`（Playwright）。禁止使用开发阶段/批次/修补代号（如 `p1..p5`、`r1..r3`、`batch1..6`、`fixes`、`redesign`、`refinements`、`current-format`）或失去区分意义的 `-real` 后缀。
+- **用例标题**：`describe` / `it` / `test` 标题遵循「`<具体角色/机制场景> <触发条件或动作> -> <可验证契约结果>`」，禁止在标题中保留 `P1..P5`、`R1..R3`、`Batch N`、`Item N`、`Group N`、`Phase N` 等内部排期代号。
+- **测试示例与角色标识**：变量与夹具优先使用表达角色机制含义的命名（如 `bennettNoblesseSupport`、`kaeyaFavoniusCryoSkill`、`furinaSalonSummoner`），并始终保留正式规范角色 ID（注意 `vesna` 薇斯纳 与 `varesa` 瓦雷莎 是两名不同的正式角色，不可混用或互改）。
+- **本地存储键**：浏览器用例读取或断言 `localStorage` 时优先通过 `storageKeyFor(...)`（来自 `@leyline/schema/version`）动态生成键名，避免硬编码过期版本键。
+
 ## 伤害计算器回归
 
 [全目录测试](unit/web/domain/calculator-catalog-defaults.test.ts)随正式数据扩展，检查增益在初始和启用时的取值、计数的合法范围，以及已有的零值和“否”能否保留。伤害数值另用独立公式核对，具体案例见[计算支持与验证资料](../tools/data/README.md#计算支持与验证资料)。

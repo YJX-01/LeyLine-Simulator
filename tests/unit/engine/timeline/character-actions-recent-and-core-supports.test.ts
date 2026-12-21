@@ -79,7 +79,7 @@ const STRUCTURAL_ERROR_CODES = new Set([
   'stale-revision',
 ]);
 
-describe('P2-B character-actions batch compilation & latest-team timeline regressions', () => {
+describe('recent and core support character-actions compilation and timeline expansion', () => {
   it('restarts custom summon clocks from a renamed mode and interleaves their declared slot ordinals', async () => {
     const project = createTestProject();
     const build = await loadTestBuild('furina');

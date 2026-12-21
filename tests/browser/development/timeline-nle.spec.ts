@@ -15,7 +15,7 @@ async function selectInputMode(
   await expect(trigger).toHaveAttribute('data-value', modeId);
 }
 
-test('P1 NLE multi-track timeline supports keyboard flow, vertical parity, layer lock, clone, drawer, and narrow viewport', async ({ page }) => {
+test('multi-track timeline editor supports keyboard flow, vertical parity, layer lock, clone, drawer, and narrow viewport', async ({ page }) => {
   test.setTimeout(90000);
   const kaeyaBuild: Build = {
     ...await catalogSnapshotFields('kaeya', 'favoniussword'),
@@ -47,7 +47,7 @@ test('P1 NLE multi-track timeline supports keyboard flow, vertical parity, layer
 
   await page.getByTestId('workspace-nav-timeline').click();
   await page.getByLabel('导入轴项目文件', { exact: true }).setInputFiles({
-    name: 'p1-nle-test.json',
+    name: 'multi-track-nle-test.json',
     mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify(doc)),
   });
@@ -632,7 +632,7 @@ test('P1 NLE multi-track timeline supports keyboard flow, vertical parity, layer
   expect(wrongSizes).toEqual([]);
 });
 
-test('P3-B3 F3 team/target buff projection, conditional buff picker, and inspector damage/buff diagnosis', async ({ page }) => {
+test('team/target buff tracks (Noblesse 4pc + VV) project with conditional buff picker and inspector damage/buff diagnosis', async ({ page }) => {
   test.setTimeout(90000);
   const { createRuntimeCatalog } = await import('../../../tools/lib/catalog/runtime-catalog.mjs');
   const runtime = await createRuntimeCatalog();

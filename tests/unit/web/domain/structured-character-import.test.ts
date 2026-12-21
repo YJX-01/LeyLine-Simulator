@@ -49,7 +49,7 @@ describe('current self-contained character import transactions', () => {
     if (conflict.ok) { expect(conflict.prepared.conflicts.some(conflict => conflict.kind === 'calculation')).toBe(true); expect(() => applyCharacterImport([original], conflict.prepared)).toThrow('冲突'); }
   });
 
-  it('refuses stale preparation and invalid current-format derivatives without mutating the registry', () => {
+  it('refuses stale preparation and invalid slim-schema derivatives without mutating the registry', () => {
     const current = [structuredClone(original)], before = format(current), valid = prepareResolvedCharacterImport(custom(), current); expect(valid.ok).toBe(true); if (!valid.ok) return;
     current[0].identity.name += ' changed';
     expect(() => applyCharacterImport(current, valid.prepared)).toThrow('变化');

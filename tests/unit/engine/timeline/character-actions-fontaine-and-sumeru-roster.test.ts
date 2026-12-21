@@ -68,8 +68,8 @@ function spawnAllActions(project: Project) {
   return { project: clone, schedule: summarizeTimelineSchedule(clone), spawned };
 }
 
-describe('Batch 3 character-actions compilation & timeline expansion regressions', () => {
-  it('compiles all 20 Batch 3 character-actions cleanly and verifies all spawnsBuffs references exist', async () => {
+describe('Fontaine and Sumeru roster character-actions compilation and timeline expansion', () => {
+  it('compiles all 20 Fontaine and Sumeru character-actions cleanly and verifies all spawnsBuffs references exist', async () => {
     for (const id of BATCH_3_IDS) {
       const character = await getCharacter(id);
       const actions = await getCharacterActions(character);
@@ -96,7 +96,7 @@ describe('Batch 3 character-actions compilation & timeline expansion regressions
   }, 30000);
 
   it('expands Fontaine team (Lyney + Lynette + Wriothesley + Charlotte) summons, particles, and Arkhe hits', async () => {
-    const project = createTestProject('batch3-fontaine');
+    const project = createTestProject('fontaine-arkhe-rotation');
     project.timing = { ...DEFAULT_PROJECT_TIMING, mode: 'optimal', delaysMs: { ...OPTIMAL_ACTION_DELAYS_MS }, autoExpand: true };
     const [lyney, lynette, wriothesley, charlotte] = await Promise.all([
       addConfiguredActor(project, 'lyney'),

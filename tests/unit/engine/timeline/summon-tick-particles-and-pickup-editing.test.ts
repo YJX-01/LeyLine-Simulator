@@ -8,8 +8,8 @@ import { projectTimelineView } from '../../../../src/web/src/domain/timeline';
 import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
 import { loadTestBuild } from '../../../helpers/timeline-action-fixture';
 
-describe('Timeline P2 Group 3: tick particles, non-uniform distributions, Furina Salon members, and editable derived pickups', () => {
-  it('Item 6: binds sourceKind=tick particles to actual summon ticks (Ineffa 10 ticks -> 6.6 expected particles) with replacement, expiry, ICD, and unified combatChanges', async () => {
+describe('summon tick particles, non-uniform particle distributions, Furina Salon members, and editable derived pickups', () => {
+  it('binds sourceKind=tick particles to actual summon ticks (Ineffa 10 ticks -> 6.6 expected particles) with replacement, expiry, ICD, and unified combatChanges', async () => {
     const ineffa = await loadTestBuild('ineffa', 'favoniuslance');
     const project = createEmptyProject();
     project.enemy = defaultEnemy();
@@ -50,7 +50,7 @@ describe('Timeline P2 Group 3: tick particles, non-uniform distributions, Furina
     expect(e1ParticlesAfterReplace.reduce((sum, p) => sum + p.expectedCount, 0)).toBeCloseTo(3 * 0.66, 6);
   }, 20000);
 
-  it('Item 7: computes exact non-uniform particle expectations (Bennett 2.25, Columbina 1.33, Lauma 1.30, Nefer 2.66, Illuga 4.50) from source distributions', async () => {
+  it('computes exact non-uniform particle expectations (Bennett 2.25, Columbina 1.33, Lauma 1.30, Nefer 2.66, Illuga 4.50) from source distributions', async () => {
     const [bennett, columbina, lauma, nefer, illuga] = await Promise.all([
       loadTestBuild('bennett', 'favoniussword'),
       loadTestBuild('columbina', 'favoniuscodex'),
@@ -85,7 +85,7 @@ describe('Timeline P2 Group 3: tick particles, non-uniform distributions, Furina
     }
   }, 25000);
 
-  it('Item 8: Furina Ousia E expands all 3 Salon Solitaire members individually and replaces all 3 on recast', async () => {
+  it('Furina Ousia E expands all 3 Salon Solitaire members individually and replaces all 3 on recast', async () => {
     const furina = await loadTestBuild('furina', 'splendoroftranquilwaters');
     const project = createEmptyProject();
     project.enemy = defaultEnemy();
@@ -145,7 +145,7 @@ describe('Timeline P2 Group 3: tick particles, non-uniform distributions, Furina
     expect(hitsOf(recastProject.timeline, re2, 'furina.skill.param5')).toHaveLength(6);
   }, 20000);
 
-  it('Item 9: materializes editable derived pickup records, preserves override across parent move & save/reopen, and changes real energy attribution when dragged across a swap', async () => {
+  it('materializes editable derived pickup records, preserves override across parent move and save/reopen, and changes real energy attribution when dragged across a swap', async () => {
     const [bennett, xiangling] = await Promise.all([
       loadTestBuild('bennett', 'favoniussword'),
       loadTestBuild('xiangling', 'favoniuslance'),

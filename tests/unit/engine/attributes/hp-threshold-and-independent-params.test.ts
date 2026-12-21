@@ -6,7 +6,7 @@ import type { Build } from '@leyline/schema';
 
 // Explicit legal calculation settings, not player builds or recorded combat.
 // T9 skill coefficients independently cross-checked against pinned KQM character tables.
-describe('P5 first-batch independent parameter and HP-condition calculations', () => {
+describe('Harbinger of Dawn HP-threshold passive and independent T9 skill parameter bindings', () => {
   it.each([
     ['jean', 0, 4.964, 18.62 * 8.739 + 76.4582, 0],
     ['kaeya', 0, 3.2504, 18.6984 * 8.349 + 66.90411, 0],

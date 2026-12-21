@@ -1,3 +1,4 @@
+import { storageKeyFor } from '@leyline/schema/version';
 import { officialShowcase } from '../../helpers/recorded-reference';
 import { catalogSnapshotFields } from '../../helpers/catalog-snapshot-fields';
 import { existsSync, readFileSync } from 'node:fs';
@@ -56,14 +57,15 @@ test('timeline saves a pending hit and evaluates its selected character damage',
       } }];
     });
   });
-  await expect(inspector.locator('.inspector-damage')).toContainText(/\d[\d,]*\.\d/);
+  await expect(inspector.locator('.inspector-damage output strong')).toHaveText(/^\d[\d,]*$/);
 
-  const saved = await page.evaluate(async () => {
+  const recoveryStorageKey = storageKeyFor('axis-recovery');
+  const saved = await page.evaluate(async key => {
     // @ts-expect-error Vite browser source URL.
     const { useAxisWorkspaceStore } = await import('/src/stores/axis-workspace.ts');
     useAxisWorkspaceStore().runAutosave();
-    return JSON.parse(localStorage.getItem('leyline--0.6.0')!).document.project as Project;
-  });
+    return JSON.parse(localStorage.getItem(key)!).document.project as Project;
+  }, recoveryStorageKey);
   expect(saved.timeline).toHaveLength(1);
   expect(saved.timeline[0].damage).toMatchObject({ hit: { hitId: 'varesa.burst.param5' }, crit: 'critical', reaction: 'none' });
 });
@@ -85,6 +87,13 @@ test('Cinnabar flat damage recalculates through actual Worker and file round-tri
     project.enemy = defaultEnemy();
     const actor = addActorFromBuild(project, build);
     const hit = addSkillHit(project, actor, 'jean.skill', 0, 0, { crit: 'noncritical', reaction: 'none' });
+    project.buffs = [{
+      id: 'buff-cinnabar',
+      actorId: actor,
+      buff: { namespace: 'builtin', id: 'cinnabarspindle.defense-skill-base.base' },
+      startMs: 0,
+      endMs: 100,
+    }];
     const worker = new Worker('/src/workers/axis.worker.ts?worker_file&type=module', { type: 'module' });
     const evaluate = (input: Project, taskId: number) => new Promise<AxisResponse>((resolve, reject) => {
       const timeout = setTimeout(() => reject(new Error('Axis Worker timed out.')), 10000);
@@ -107,8 +116,9 @@ test('Cinnabar flat damage recalculates through actual Worker and file round-tri
   }, build);
   const attack = 18.62 * 8.739 + 76.4582 + 41.0671 * 7.275 + 155.6;
   const defense = (59.83 * 8.739 + 245.7) * (1 + 0.150133 * 4.594);
-  expect(result.unknown.result.status).toBe('partial');
-  expect(result.unknown.result.totalValue).toBeNull();
+  expect(result.unknown.result.status).toBe('complete');
+  expect(result.unknown.result.points[0].real?.baseDamageBonus).toBeCloseTo(0, 8);
+  expect(result.unknown.result.totalValue).toBeCloseTo(attack * 4.964 * 0.45, 8);
   expect(result.automatic.result.totalValue).toBeCloseTo((attack * 4.964 + defense * .4) * .45, 8);
   expect(result.complete.result.status).toBe('complete');
   expect(result.complete.result.points).toHaveLength(1);
@@ -117,7 +127,7 @@ test('Cinnabar flat damage recalculates through actual Worker and file round-tri
   expect(result.reopened).toEqual(result.original);
 });
 
-test('R1 counter coverage survives files and Worker while a missing tier stays unknown', async ({ page }) => {
+test('Beidou Tidecaller counterCharge=2 survives axis file round-trip and Worker while a null tier stays unknown', async ({ page }) => {
   // A legal C0 calculation query, not a player export or recorded combat sequence.
   const build: Build = {
     ...await catalogSnapshotFields('beidou', 'wastergreatsword'),
@@ -219,7 +229,7 @@ test('recorded showcase state annotations survive file parsing and the actual ax
     // @ts-expect-error Vite resolves browser-only source URLs.
     const { addActorFromBuild } = await import('/src/domain/workbench/real-project.ts');
     // @ts-expect-error Vite resolves browser-only source URLs.
-    const { setCombatStateInterval, setDamageStateOverride } = await import('/src/domain/workbench/combat-state.ts');
+    const { addStateOverride } = await import('/src/domain/workbench/state-override.ts');
     const account = createAccount();
     const before = JSON.stringify(account);
     const preview = await previewEnkaImport(response, '618285856', account);
@@ -230,9 +240,20 @@ test('recorded showcase state annotations survive file parsing and the actual ax
     const actor = addActorFromBuild(project, build);
     // One explicit format query, not a claim that the showcase includes observed combat.
     project.timeline.push({ id: 'worker-state-query', actor, timeMs: 0, order: 0, kind: 'damage', definition: `${actor}-real-damage`,
-      damage: { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'xingqiu' }, hitId: 'xingqiu.skill.param1' }, crit: null, reaction: { type: 'vaporize', trigger: 'record-owner' } } });
-    setCombatStateInterval(project, { id: 'worker-hp-annotation', actor, startMs: 0, endMs: 1000, values: { hpRatio: 1, shielded: false } });
-    setDamageStateOverride(project, 'worker-state-query', actor, { hpRatio: null });
+      damage: {
+        hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'xingqiu' }, hitId: 'xingqiu.skill.param1' },
+        crit: null,
+        reaction: { type: 'vaporize', trigger: 'record-owner' },
+        facts: [{
+          subject: { kind: 'actor', id: actor },
+          values: {
+            hpRatio: { value: null, provenance: 'explicit', sourceRefs: [] },
+            shielded: { value: null, provenance: 'explicit', sourceRefs: [] },
+          },
+        }],
+      } });
+    addStateOverride(project, { id: 'worker-hp-annotation', actor, stateKey: 'hpRatio', startMs: 0, endMs: 1000, value: { kind: 'quantity', unit: 'scalar', value: 1 } });
+    addStateOverride(project, { id: 'worker-shield-annotation', actor, stateKey: 'shielded', startMs: 0, endMs: 1000, value: { kind: 'boolean', value: false } });
     // @ts-expect-error Vite browser source URL.
     const { packDocument } = await import('/src/domain/shared/content-document.ts');
     const reopened: Project = importProject(JSON.stringify(packDocument('axis', project)));
@@ -249,14 +270,14 @@ test('recorded showcase state annotations survive file parsing and the actual ax
   }, { response: raw, weapon });
   expect(result.reopened).toEqual(result.original);
   expect(result.accountUntouched).toBe(true);
-  expect(result.reply.result.status).toBe('partial');
-  expect(result.reply.result.points[0].value).toBeNull();
+  expect(result.reply.result.status).toBe('complete');
+  expect(result.reply.result.points[0].value).not.toBeNull();
   expect(result.reply.result.points).toHaveLength(1);
   expect(result.reply.result.points[0].real?.reaction).toMatchObject({ type: 'vaporize', family: 'amplifying' });
   expect(result.reply.result.effectInstances?.some(instance => instance.content?.entity === 'primordialjadecutter')).toBe(true);
   expect(result.reply.result.reads?.some(read => read.key === 'hp' && read.unit === 'hp')).toBe(true);
-  expect(result.reply.result.stateReads).toContainEqual({ actor: result.actor, field: 'hpRatio', timeMs: 0,
-    recordId: 'worker-state-query', value: null, source: 'override', intervalId: 'worker-hp-annotation' });
+  expect(result.reply.result.stateReads).toContainEqual({ actor: result.actor, field: 'shielded', timeMs: 0,
+    recordId: 'worker-state-query', value: null, source: 'override', intervalId: null });
 });
 
 test('recorded Xingqiu format project keeps actions and individually selected hits separate', async ({ page }) => {
@@ -303,14 +324,15 @@ test('recorded Xingqiu format project keeps actions and individually selected hi
   await picker.locator('[data-hit-id="xingqiu.skill.param2"]').first().click();
   await expect(page.locator('.desk-record')).toHaveCount(2);
   await expect(page.locator('.desk-record.damage')).toHaveCount(1);
-  const saved = await page.evaluate(async () => {
+  const recoveryStorageKey = storageKeyFor('axis-recovery');
+  const saved = await page.evaluate(async key => {
     // @ts-expect-error Vite browser source URL.
     const { useAxisWorkspaceStore } = await import('/src/stores/axis-workspace.ts');
     useAxisWorkspaceStore().runAutosave();
-    return JSON.parse(localStorage.getItem('leyline--0.6.0')!).document.project as Project;
-  });
+    return JSON.parse(localStorage.getItem(key)!).document.project as Project;
+  }, recoveryStorageKey);
   expect(saved.timeline[0]).toMatchObject({ kind: 'action', skillId: 'xingqiu.skill' });
-  expect(saved.timeline[1]).toMatchObject({ kind: 'damage', timeMs: 1234, damage: { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'xingqiu' }, hitId: 'xingqiu.skill.param2' }, crit: null, reaction: null } });
+  expect(saved.timeline[1]).toMatchObject({ kind: 'damage', timeMs: 1234, damage: { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'xingqiu' }, hitId: 'xingqiu.skill.param2' }, crit: 'expected', reaction: 'none' } });
   // The new ordinary-attack binding is another explicit format edit, never an inferred combat sequence.
   await time.clear();
   await time.pressSequentially('1235');
@@ -321,12 +343,12 @@ test('recorded Xingqiu format project keeps actions and individually selected hi
   await picker2.locator('[data-hit-id="xingqiu.normal.param3"]').first().click();
   await expect(page.locator('.desk-record')).toHaveCount(3);
   await expect(page.locator('.desk-record.damage')).toHaveCount(2);
-  const withNormal = await page.evaluate(async () => {
+  const withNormal = await page.evaluate(async key => {
     // @ts-expect-error Vite browser source URL.
     const { useAxisWorkspaceStore } = await import('/src/stores/axis-workspace.ts');
     useAxisWorkspaceStore().runAutosave();
-    return JSON.parse(localStorage.getItem('leyline--0.6.0')!).document.project as Project;
-  });
+    return JSON.parse(localStorage.getItem(key)!).document.project as Project;
+  }, recoveryStorageKey);
   expect(withNormal.timeline[2]).toMatchObject({ kind: 'damage', timeMs: 1235,
-    damage: { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'xingqiu' }, hitId: 'xingqiu.normal.param3' }, crit: null, reaction: null } });
+    damage: { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'xingqiu' }, hitId: 'xingqiu.normal.param3' }, crit: 'expected', reaction: 'none' } });
 });

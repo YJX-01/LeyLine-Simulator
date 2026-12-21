@@ -94,7 +94,7 @@ function timelineFingerprint(result: ReturnType<typeof runStaticSpawn>): string 
   return createHash('sha256').update(JSON.stringify(payload)).digest('hex').slice(0, 16);
 }
 
-describe('Timeline P2 Item 10: expansion scale performance & deterministic equivalence', () => {
+describe('timeline expansion scale performance and deterministic equivalence', () => {
   it('measures repeatable scale growth (10/30/60/120 actions) and preserves exact same-ms order, derived hits, and overrides', async () => {
     for (const withSpeedBuff of [false, true]) {
       const rows: string[] = [];
