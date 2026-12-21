@@ -9,11 +9,17 @@ import {
   type Value,
 } from '@leyline/schema';
 import {
+  collectMatchedGrants,
+  resolveBuffQueryContext,
+} from '../../../../src/web/src/domain/calculator/buffs/choice-context';
+import {
   materializeIntervalCurrent,
   mergeEffectiveIntervalFacts,
 } from '../../../../src/web/src/domain/calculator/buffs/choice-instances';
 import { buildGrantPresentation } from '../../../../src/web/src/domain/calculator/buffs/choice-presentation';
-import { setCalculatorFact } from '../../../../src/web/src/domain/calculator/hits';
+import { calculatorIntervals, setCalculatorFact } from '../../../../src/web/src/domain/calculator/hits';
+import { addActorFromBuild, addSelectedHit } from '../../../../src/web/src/domain/workbench/real-project';
+import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
 
 const boolVal = (value: boolean): Value => ({ kind: 'boolean', value });
 const countVal = (value: number): Value => ({ kind: 'quantity', value, unit: 'count' });
@@ -147,18 +153,22 @@ describe('buildGrantPresentation', () => {
       getBuildSources(),
     ]);
     const build: Build = {
+      ...sources,
+      dataVersion: character.dataVersion,
+      kind: 'calculation-build',
       character,
       weapon,
+      artifactMain,
       level: 90,
       ascension: 6,
+      weaponLevel: 70,
+      weaponAscension: 4,
       constellation: 1,
       refinement: 1,
       talents: { normal: 9, skill: 9, burst: 9 },
       artifacts: [],
       sets: [],
-      mainStats: artifactMain,
-      sources,
-    } as unknown as Build;
+    };
     const rank = createTalentRankReader([{ build }]);
     const grants = grantedBuildEffects(build);
     expect(grants.length).toBeGreaterThan(0);
@@ -196,5 +206,52 @@ describe('buildGrantPresentation', () => {
     expect(resPresentation.category).toBe('resonance');
     expect(resPresentation.originTag).toBe('共鸣');
     expect(resPresentation.icon).toEqual({ kind: 'elements', id: 'pyro' });
+  }, 20000);
+});
+
+describe('resolveBuffQueryContext', () => {
+  it('organizes query state into 5 bounded sub-objects with <= 6 fields each', async () => {
+    const [character, weapon, artifactMain, sources] = await Promise.all([
+      getCharacter('bennett'),
+      getWeapon('dullblade'),
+      getArtifactMain(),
+      getBuildSources(),
+    ]);
+    const build: Build = {
+      ...sources,
+      dataVersion: character.dataVersion,
+      kind: 'calculation-build',
+      character,
+      weapon,
+      artifactMain,
+      level: 90,
+      ascension: 6,
+      weaponLevel: 70,
+      weaponAscension: 4,
+      constellation: 1,
+      refinement: 1,
+      talents: { normal: 9, skill: 9, burst: 9 },
+      artifacts: [],
+      sets: [],
+    };
+    const project = createEmptyProject();
+    const actorId = addActorFromBuild(project, build);
+    const firstHit = character.talents[0].hits[0];
+    const recordId = addSelectedHit(project, actorId, {
+      definition: { group: 'characters', namespace: character.namespace, id: character.id },
+      hitId: firstHit.id,
+    }, 0);
+    const damage = project.timeline.find(item => item.id === recordId)!.damage!;
+    const intervals = calculatorIntervals(project, actorId, 0, recordId);
+
+    const query = resolveBuffQueryContext(project, actorId, damage, 0, recordId, intervals);
+    expect(query).not.toBeNull();
+    expect(Object.keys(query!).sort()).toEqual(['facts', 'hit', 'party', 'target', 'timeline']);
+    expect(Object.keys(query!.target).length).toBeLessThanOrEqual(6);
+    expect(Object.keys(query!.hit).length).toBeLessThanOrEqual(6);
+    expect(Object.keys(query!.facts).length).toBeLessThanOrEqual(6);
+    expect(Object.keys(query!.party).length).toBeLessThanOrEqual(6);
+    expect(Object.keys(query!.timeline).length).toBeLessThanOrEqual(6);
+    expect(collectMatchedGrants(project, query!).length).toBeGreaterThan(0);
   }, 20000);
 });

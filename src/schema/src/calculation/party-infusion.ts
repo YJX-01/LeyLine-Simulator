@@ -1,9 +1,8 @@
 import type { StructuredCharacterDefinition } from '../content/structured-content';
+import { partyInfusionElements, partyInfusionFact, type PartyInfusionElement } from './combat-facts.ts';
 import type { Value } from './values';
 
-export const partyInfusionFact = 'partyInfusion' as const;
-export const partyInfusionElements = ['pyro', 'hydro', 'cryo'] as const;
-export type PartyInfusionElement = typeof partyInfusionElements[number];
+export { partyInfusionElements, partyInfusionFact, type PartyInfusionElement };
 
 type TalentHit = StructuredCharacterDefinition['talents'][number]['hits'][number];
 type Hit = Pick<TalentHit, 'element' | 'origin' | 'damage' | 'elementBy' | 'coordinated' | 'infusion'> & { category: TalentHit['category'] | null };

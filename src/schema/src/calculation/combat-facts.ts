@@ -5,10 +5,11 @@ export type FactDeclarations = Readonly<Record<string, FactDeclaration>>;
 
 const actorFlag: FactDeclaration = { scope: 'owner', type: { kind: 'boolean' } };
 const targetFlag: FactDeclaration = { scope: 'target', type: { kind: 'boolean' } };
-// Kept local to avoid indirect type cycles through hit-bindings/party-infusion -> character-metadata.
+// Kept local to avoid indirect type cycles through hit-bindings -> character-metadata.
 const absorbedElements = ['pyro', 'hydro', 'electro', 'cryo'] as const;
-const partyInfusionFact = 'partyInfusion' as const;
-const partyInfusionElements = ['pyro', 'hydro', 'cryo'] as const;
+export const partyInfusionFact = 'partyInfusion' as const;
+export const partyInfusionElements = ['pyro', 'hydro', 'cryo'] as const;
+export type PartyInfusionElement = typeof partyInfusionElements[number];
 
 export const commonCombatFacts: Readonly<Record<string, FactDeclaration>> = Object.freeze({
   onField: actorFlag,

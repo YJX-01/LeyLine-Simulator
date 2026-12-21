@@ -2,8 +2,7 @@ import { z } from 'zod';
 import { idSchema, finiteSchema } from '../common/values';
 import { elements } from './stats';
 import { calculationQuantityTypeSchema } from '../calculation/values';
-import type { CharacterMetadata } from './character-metadata';
-import { partyInfusionElements } from '../calculation/party-infusion';
+import { partyInfusionElements } from '../calculation/combat-facts';
 export const damageScalingStatSchema = z.enum(['attack', 'hp', 'defense', 'elementalMastery']);
 export type DamageScalingStat = z.infer<typeof damageScalingStatSchema>;
 export const parameterSchema = z.object({ id: idSchema, unit: z.enum(['ratio','scalar','seconds','energy','stamina','staminaPerSecond','pointsPerSecond','hp','attack','defense','elementalMastery','count','unknown']), values: z.array(finiteSchema).min(1).max(30) }).strict();
@@ -34,7 +33,7 @@ export const constellationSchema = z.object({ rank:z.number().int().min(1).max(6
   extraSkillCharge:z.literal(1).optional(),
   partyInfusion: z.enum(partyInfusionElements).optional(),
   talentBonuses: z.array(talentBonus).max(3).optional() }).strict();
-export type Talent = CharacterMetadata['talents'][number];
+export type Talent = z.infer<typeof talentFieldsSchema>;
 
 export function talentInputMaximum(input: NonNullable<Talent['inputs']>[number], constellation: number): number {
   return (input.constellationLimits ?? []).reduce((current, limit) => limit.rank <= constellation && limit.rank > current.rank ? limit : current, {rank:0,max:input.max}).max;
@@ -50,14 +49,22 @@ export function talentInputIssues(talent: Pick<Talent, 'inputs'>, values: Record
   });
 }
 
-export function talentLevelBonus(character: { constellations: { rank: number; talentBonuses?: { category: Talent['category']; levels: number }[] }[] }, category: Talent['category'], constellation: number): number {
+export function talentLevelBonus(character: { constellations: readonly { rank: number; talentBonuses?: readonly { category: Talent['category']; levels: number }[] }[] }, category: Talent['category'], constellation: number): number {
   return character.constellations.filter(item => item.rank <= constellation).flatMap(item => item.talentBonuses ?? [])
     .filter(item => item.category === category).reduce((total, item) => total + item.levels, 0);
 }
 
 export interface TalentRank { level: number; upperLevel?: number }
+interface TalentOwnerCharacter {
+  namespace: string;
+  id: string;
+  identity: { element: typeof elements[number] };
+  passives: readonly Pick<z.infer<typeof passiveSchema>, 'id' | 'unlockAscension' | 'talentBonuses'>[];
+  constellations: readonly Pick<z.infer<typeof constellationSchema>, 'rank' | 'talentBonuses'>[];
+  sources: readonly string[];
+}
 interface TalentOwner {
-  character: Pick<CharacterMetadata, 'namespace' | 'id' | 'identity' | 'passives' | 'constellations'> & { sources: readonly string[] };
+  character: TalentOwnerCharacter;
   ascension: number;
   constellation: number;
   talents: Record<Talent['category'], number>;

@@ -46,32 +46,55 @@ export type MatchedGrant = GrantedEffect & {
   interval?: NonNullable<Project['sceneEffects']>[number];
 };
 
-export interface BuffQueryContext {
-  members: Project['candidate']['actors'];
-  rank: ReturnType<typeof createTalentRankReader>;
-  builds: Map<string, Build | undefined>;
-  context: RuntimeBuffContext;
+export interface BuffQueryTarget {
+  sourceId: string;
+  recipientId: string;
   selected: ReturnType<typeof findBuildHit>;
   reaction: ProjectReaction | undefined;
+  dealer: ReturnType<typeof calculatorOnFieldActor>;
+  hasQueryTarget: boolean;
+}
+
+export interface BuffQueryHit {
   skill: NonNullable<ReturnType<typeof findBuildHit>>['talent'] | undefined;
   hit: NonNullable<ReturnType<typeof findBuildHit>>['hit'] | undefined;
-  dealer: ReturnType<typeof calculatorOnFieldActor>;
-  recipientId: string;
-  current: DamageRequest;
   family: string | undefined;
   frame: CombatFrame['hit'];
-  hasQueryTarget: boolean;
-  hitFactValues: Map<string, boolean | number | string>;
-  order: number;
+  targets: Set<string>;
   skillRankActors: Set<string>;
-  readTalentParameter: (binding: TalentParameterBinding, ownerId?: string) => void;
-  hitTargets: Set<string>;
-  disabled: Set<string>;
-  applications: Map<string, boolean | null>;
-  event: RuntimeBuffContext['events'][number] | undefined;
+}
+
+export interface BuffQueryFactLookup {
+  hitFactValues: Map<string, boolean | number | string>;
   derived: Record<string, Record<string, CalculationFact>> | undefined;
   inherited: Map<string, Record<string, CalculationFact>>;
+  readTalentParameter: (binding: TalentParameterBinding, ownerId?: string) => void;
   hasExplicitFact: (factKey: string, defaultOwner: string, subject?: CalculatorBuff['fields'][number]['subject']) => boolean;
+}
+
+export interface BuffQueryParty {
+  members: Project['candidate']['actors'];
+  builds: Map<string, Build | undefined>;
+  rank: ReturnType<typeof createTalentRankReader>;
+  context: RuntimeBuffContext;
+  current: DamageRequest;
+}
+
+export interface BuffQueryTimeline {
+  timeMs: number;
+  recordId: string | undefined;
+  order: number;
+  event: RuntimeBuffContext['events'][number] | undefined;
+  disabled: Set<string>;
+  applications: Map<string, boolean | null>;
+}
+
+export interface BuffQueryContext {
+  target: BuffQueryTarget;
+  hit: BuffQueryHit;
+  facts: BuffQueryFactLookup;
+  party: BuffQueryParty;
+  timeline: BuffQueryTimeline;
 }
 
 /** Resolve target hit/reaction, frame, recipient, inherited facts, and query helpers for buff choice lookup. */
@@ -146,31 +169,11 @@ export function resolveBuffQueryContext(
   };
 
   return {
-    members,
-    rank,
-    builds,
-    context,
-    selected,
-    reaction,
-    skill,
-    hit,
-    dealer,
-    recipientId,
-    current,
-    family,
-    frame,
-    hasQueryTarget,
-    hitFactValues,
-    order,
-    skillRankActors,
-    readTalentParameter,
-    hitTargets,
-    disabled,
-    applications,
-    event,
-    derived,
-    inherited,
-    hasExplicitFact,
+    target: { sourceId, recipientId, selected, reaction, dealer, hasQueryTarget },
+    hit: { skill, hit, family, frame, targets: hitTargets, skillRankActors },
+    facts: { hitFactValues, derived, inherited, readTalentParameter, hasExplicitFact },
+    party: { members, builds, rank, context, current },
+    timeline: { timeMs, recordId, order, event, disabled, applications },
   };
 }
 
@@ -178,9 +181,11 @@ export function resolveBuffQueryContext(
 export function collectMatchedGrants(
   project: Project,
   query: BuffQueryContext,
-  timeMs: number,
+  timeMs = query.timeline.timeMs,
 ): MatchedGrant[] {
-  const { members, builds, context, recipientId, frame, family } = query;
+  const { members, builds, context } = query.party;
+  const { recipientId } = query.target;
+  const { frame, family } = query.hit;
   const publicBuffs = grantedResonances(members);
   const polarField = grantedPolarFieldEffects(members);
   const gleamGrants = grantedGleamEffects(members);

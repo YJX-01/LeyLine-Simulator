@@ -46,31 +46,17 @@ export interface BuffModifierSpec {
   part: BuffEffectPart;
 }
 
-export interface CalculatorBuff {
+export interface CalculatorBuffEvaluationEntry {
   id: string;
   ownerId: string;
   effect: DefinitionRef;
-  source: string;
-  name: string;
-  alias?: string;
-  code?: string;
-  intro?: string;
-  category?: 'character' | 'weapon' | 'artifact' | 'resonance' | 'gleam' | 'scene';
-  originTag?: string;
-  recipientScope?: BuffRecipientScope;
-  autoNote?: string;
   relevant?: boolean;
   inherent?: boolean;
-  description: string;
-  note?: string;
   target: string;
   modifiers: { id: string; target: string }[];
-  modifierSpecs?: BuffModifierSpec[];
-  effectParts?: BuffEffectPart[];
   priority?: number;
   stacking?: { group: string; retain: string; maxStacks: number };
   nonDamageWhenUnused?: boolean;
-  icon: { kind: 'characters' | 'weapons' | 'artifacts' | 'skills' | 'constellations' | 'elements' | 'buffs'; id: string };
   checked: boolean;
   explicit: boolean;
   toggleFact?: string;
@@ -99,12 +85,29 @@ export interface CalculatorBuff {
   timing?: { durationMs: number; maxLayers: number; source?: string; remainingMs?: number };
 }
 
+export interface CalculatorBuff extends CalculatorBuffEvaluationEntry {
+  source: string;
+  name: string;
+  alias?: string;
+  code?: string;
+  intro?: string;
+  category?: 'character' | 'weapon' | 'artifact' | 'resonance' | 'gleam' | 'scene';
+  originTag?: string;
+  recipientScope?: BuffRecipientScope;
+  autoNote?: string;
+  description: string;
+  note?: string;
+  modifierSpecs?: BuffModifierSpec[];
+  effectParts?: BuffEffectPart[];
+  icon: { kind: 'characters' | 'weapons' | 'artifacts' | 'skills' | 'constellations' | 'elements' | 'buffs'; id: string };
+}
+
 export type BuffEntity = Build['character'] | NonNullable<Build['weapon']> | Build['sets'][number];
 
-export type BuffFactSource = Pick<CalculatorBuff, 'ownerId' | 'derivedFacts' | 'derivedTeamFacts' | 'intervalFacts'>;
+export type BuffFactSource = Pick<CalculatorBuffEvaluationEntry, 'ownerId' | 'derivedFacts' | 'derivedTeamFacts' | 'intervalFacts'>;
 
 export type BuffSelection = Pick<
-  CalculatorBuff,
+  CalculatorBuffEvaluationEntry,
   | 'id'
   | 'disabled'
   | 'triggerSkill'

@@ -32,7 +32,7 @@ import {
 } from '../hits';
 import { withoutAutoExpand } from '../hits/conditions';
 import { buffFactValue, calculatorBuffChecked, buffConditionsMet, calculatorEffectControls } from './controls';
-import type { BuffSelection, CalculatorBuff, RuntimeBuffContext, RuntimeEffectInstance } from './types';
+import type { BuffSelection, CalculatorBuffEvaluationEntry, RuntimeBuffContext, RuntimeEffectInstance } from './types';
 
 /** Apply the same selection defaults to a new calculation and to the picker. */
 export function resolveBuffSelection(
@@ -65,7 +65,7 @@ export function resolveBuffSelection(
       setCalculatorFact(damage, { key: item.stacks.key, subject: item.stacks.subject, value: { kind: 'quantity', unit: 'count', value: 0 } }, item.ownerId, provenance);
     }
     if (!item.explicit) {
-      for (const field of 'fields' in item ? (item as Pick<CalculatorBuff, 'fields'>).fields : []) {
+      for (const field of 'fields' in item ? (item as Pick<CalculatorBuffEvaluationEntry, 'fields'>).fields : []) {
         if (field.fromTrigger || field.inherited || field.key === 'hpRatio' || field.subject?.kind === 'event') continue;
         if (field.subject?.kind === 'team' && derivedTeamFactKeys.has(field.key)) continue;
         if (!absent(field.key, field.subject)) continue;
@@ -73,7 +73,7 @@ export function resolveBuffSelection(
       }
       const latest = withCurrentConditions(damage, intervals, actorId);
       const toggleHandlesDisable = Boolean(item.toggleFact && buffFactValue(item, latest, item.toggleFact, item.toggleSubject) === false);
-      const fields = 'fields' in item ? (item as Pick<CalculatorBuff, 'fields'>).fields : [];
+      const fields = 'fields' in item ? (item as Pick<CalculatorBuffEvaluationEntry, 'fields'>).fields : [];
       const allFactsDefined = fields.every(field => field.fromTrigger
         || (field.subject?.kind === 'team' && derivedTeamFactKeys.has(field.key))
         || buffFactValue(item, latest, field.key, field.subject) !== undefined);
@@ -88,7 +88,7 @@ export function resolveBuffSelection(
 export function applyCalculatorBuffs(
   input: Project,
   damage: DamageRequest,
-  choices: CalculatorBuff[],
+  choices: readonly CalculatorBuffEvaluationEntry[],
   changes: ReadonlyMap<string, boolean>,
   time: number,
   recordId?: string,
@@ -110,7 +110,7 @@ export function applyCalculatorBuffs(
   };
   const upsertProjectBuff = (
     ownerId: string,
-    buffRef: CalculatorBuff['effect'],
+    buffRef: CalculatorBuffEvaluationEntry['effect'],
     durationMs: number,
     existingBuffId?: string,
   ): string => {

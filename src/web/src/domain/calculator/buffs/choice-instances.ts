@@ -18,10 +18,10 @@ import { bindingFactFields, setCalculatorFact } from '../hits';
 import type { MatchedGrant } from './choice-context';
 import { buffConditionsMet } from './controls';
 import { sourceAttributes } from './describe';
-import type { CalculatorBuff, RuntimeBuffContext, RuntimeEffectInstance } from './types';
+import type { CalculatorBuffEvaluationEntry, RuntimeBuffContext, RuntimeEffectInstance } from './types';
 
 type Skill = Build['character']['talents'][number];
-type ChoiceCommon = Omit<CalculatorBuff, 'id' | 'checked' | 'disabled' | 'inherent' | 'guaranteedTrigger'>;
+type EvaluationCommon = Omit<CalculatorBuffEvaluationEntry, 'id' | 'checked' | 'disabled' | 'inherent' | 'guaranteedTrigger'>;
 
 export interface CastTriggerContext {
   castSelectors: ReturnType<typeof buffEventSelectors>;
@@ -80,66 +80,67 @@ export function selectActiveEffectSources(
     : rawSources;
 }
 
-export interface TriggerableChoiceParams {
-  choiceCommon: ChoiceCommon;
-  ownerId: string;
-  effect: EffectDefinition;
-  sources: readonly RuntimeEffectInstance[];
-  nextLayer: CalculatorBuff['timing'] | undefined;
-  castContext: CastTriggerContext;
-  teammate: boolean;
-  skill: Skill | undefined;
+export interface ChoiceFactFlags {
   hasPredicateFact: boolean;
   hasValueFact: boolean;
+  predicateFactsExplicit?: boolean;
+  valueFields?: ReturnType<typeof bindingFactFields>;
+}
+
+export interface TriggerableCastMeta {
+  context: CastTriggerContext;
+  teammate: boolean;
+  skill: Skill | undefined;
+  nextLayer: CalculatorBuffEvaluationEntry['timing'] | undefined;
+}
+
+export interface TriggerableChoiceState {
+  flags: ChoiceFactFlags;
   disabled: ReadonlySet<string>;
   current: DamageRequest;
 }
 
-/** Build a triggerable or confirm-before-hit candidate choice when an event buff still has open layers. */
-export function buildTriggerableChoice(params: TriggerableChoiceParams): CalculatorBuff | undefined {
-  const {
-    choiceCommon,
-    ownerId,
-    effect,
-    sources,
-    nextLayer,
-    castContext,
-    teammate,
-    skill,
-    hasPredicateFact,
-    hasValueFact,
-    disabled,
-    current,
-  } = params;
-  const { castSelectors, matchedCastSkills, matchedCastSkill, castCategoryLabels } = castContext;
+export interface TriggerableChoiceParams {
+  common: EvaluationCommon;
+  grant: Pick<MatchedGrant, 'ownerId' | 'effect'>;
+  sources: readonly RuntimeEffectInstance[];
+  cast: TriggerableCastMeta;
+  state: TriggerableChoiceState;
+}
+
+/** Build a triggerable or confirm-before-hit candidate evaluation entry when an event buff still has open layers. */
+export function buildTriggerableChoice(params: TriggerableChoiceParams): CalculatorBuffEvaluationEntry | undefined {
+  const { common, grant, sources, cast, state } = params;
+  const { ownerId, effect } = grant;
+  const { context: castContext, teammate, skill, nextLayer } = cast;
+  const { flags, disabled, current } = state;
+  const { castSelectors, matchedCastSkill } = castContext;
   const { trigger } = effect;
 
   if ((!sources.length || nextLayer) && castSelectors.length) {
     if (!matchedCastSkill) return undefined;
     const id = calculationEffectInstanceId(ownerId, effect.buff ?? effect.identity, null);
     const guaranteedTrigger = Boolean(
-      !sources.length && !teammate && skill && matchedCastSkill.id === skill.id && !choiceCommon.explicit
-      && !choiceCommon.toggleFact && !choiceCommon.requirements.length && !choiceCommon.anyRequirements?.length
-      && !choiceCommon.hp && !choiceCommon.stacks
-      && !hasPredicateFact && !hasValueFact && !effect.windowFact,
+      !sources.length && !teammate && skill && matchedCastSkill.id === skill.id && !common.explicit
+      && !common.toggleFact && !common.requirements.length && !common.anyRequirements?.length
+      && !common.hp && !common.stacks
+      && !flags.hasPredicateFact && !flags.hasValueFact && !effect.windowFact,
     );
-    const triggerLabel = matchedCastSkills.length === 1 ? matchedCastSkill.name : castCategoryLabels.join('或');
     return {
-      ...choiceCommon,
+      ...common,
       id,
-      checked: guaranteedTrigger && !disabled.has(id) && buffConditionsMet(choiceCommon, current),
+      checked: guaranteedTrigger && !disabled.has(id) && buffConditionsMet(common, current),
       disabled: disabled.has(id),
       triggerSkill: matchedCastSkill.id,
       guaranteedTrigger,
       inherent: false,
       timing: nextLayer,
-      note: '施放' + triggerLabel + '后' + (effect.lifetime.kind === 'interval' ? '持续' + effect.lifetime.durationMs / 1000 + '秒' : '生效'),
     };
   }
 
   if (nextLayer && trigger.kind === 'event' && effect.lifetime.kind === 'interval') {
     return {
-      ...choiceCommon,
+      ...common,
       id: calculationEffectInstanceId(ownerId, effect.buff ?? effect.identity, null),
       checked: false,
       disabled: false,
@@ -147,7 +148,6 @@ export function buildTriggerableChoice(params: TriggerableChoiceParams): Calcula
       guaranteedTrigger: false,
       inherent: false,
       timing: nextLayer,
-      note: '确认命中前已触发，持续' + effect.lifetime.durationMs / 1000 + '秒',
     };
   }
 
@@ -163,14 +163,14 @@ export function materializeIntervalCurrent(
   buffInterval: NonNullable<RuntimeEffectInstance['buffInterval']>,
   ownerId: string,
   recipientId: string,
-  fields: readonly CalculatorBuff['fields'][number][],
+  fields: readonly CalculatorBuffEvaluationEntry['fields'][number][],
   confirmedDefaults?: ReadonlyMap<string, Value>,
 ): DamageRequest {
   const cloned: DamageRequest = {
     ...current,
     facts: current.facts ? current.facts.map(row => ({ subject: row.subject, values: { ...row.values } })) : [],
   };
-  const hasExplicit = (subj: NonNullable<CalculatorBuff['fields'][number]['subject']>, key: string) => {
+  const hasExplicit = (subj: NonNullable<CalculatorBuffEvaluationEntry['fields'][number]['subject']>, key: string) => {
     const existing = subjectFacts(cloned.facts, subj)?.[key];
     return existing !== undefined && existing.provenance !== 'preset' && existing.value != null;
   };
@@ -241,48 +241,40 @@ export function mergeEffectiveIntervalFacts(
   return Object.keys(merged).length ? merged : undefined;
 }
 
-export interface ActiveInstanceChoiceParams {
-  instance: RuntimeEffectInstance;
-  grant: MatchedGrant;
-  choiceCommon: ChoiceCommon;
+export interface InstanceTimingInput {
   recipientId: string;
   timeMs: number;
-  timing: CalculatorBuff['timing'] | undefined;
+  timing: CalculatorBuffEvaluationEntry['timing'] | undefined;
+}
+
+export interface InstanceRuntimeState {
   current: DamageRequest;
   disabled: ReadonlySet<string>;
   applications: ReadonlyMap<string, boolean | null>;
-  predicateFactsExplicit: boolean;
-  hasPredicateFact: boolean;
-  hasValueFact: boolean;
-  valueFields: ReturnType<typeof bindingFactFields>;
-  hasExplicitFact: (factKey: string, defaultOwner: string, subject?: CalculatorBuff['fields'][number]['subject']) => boolean;
+  flags: ChoiceFactFlags;
+  hasExplicitFact: (factKey: string, defaultOwner: string, subject?: CalculatorBuffEvaluationEntry['fields'][number]['subject']) => boolean;
 }
 
-/** Build a choice entry for one active runtime instance (permanent, action-triggered, or BuffInterval). */
-export function buildActiveInstanceChoice(params: ActiveInstanceChoiceParams): CalculatorBuff {
-  const {
-    instance,
-    grant,
-    choiceCommon,
-    recipientId,
-    timeMs,
-    timing,
-    current,
-    disabled,
-    applications,
-    predicateFactsExplicit,
-    hasPredicateFact,
-    hasValueFact,
-    valueFields,
-    hasExplicitFact,
-  } = params;
+export interface ActiveInstanceChoiceParams {
+  instance: RuntimeEffectInstance;
+  grant: MatchedGrant;
+  common: EvaluationCommon;
+  target: InstanceTimingInput;
+  runtime: InstanceRuntimeState;
+}
+
+/** Build an evaluation entry for one active runtime instance (permanent, action-triggered, or BuffInterval). */
+export function buildActiveInstanceChoice(params: ActiveInstanceChoiceParams): CalculatorBuffEvaluationEntry {
+  const { instance, grant, common, target, runtime } = params;
+  const { recipientId, timeMs, timing } = target;
+  const { current, disabled, applications, flags, hasExplicitFact } = runtime;
   const { ownerId, entity, effect } = grant;
   const sourceEvent = instance.source;
   const buffInterval = instance.buffInterval;
   const sourceKey = buffInterval?.id ?? sourceEvent?.id ?? null;
   const captured = sourceEvent?.kind === 'action' ? sourceAttributes(effect.value) : [];
   const endMs = buffInterval ? buffInterval.endMs : buffEndMs(effect, sourceEvent, instance.until);
-  const explicit = choiceCommon.explicit;
+  const explicit = common.explicit;
   const id = calculationEffectInstanceId(ownerId, effect.buff ?? effect.identity, sourceKey);
   const isDisabled = disabled.has(id) || Boolean(buffInterval?.disabled);
   const intervalFacts = buffInterval?.facts;
@@ -295,38 +287,39 @@ export function buildActiveInstanceChoice(params: ActiveInstanceChoiceParams): C
       )
     : undefined;
   const instanceCurrent = buffInterval
-    ? materializeIntervalCurrent(current, buffInterval, ownerId, recipientId, choiceCommon.fields, confirmedDefaults)
+    ? materializeIntervalCurrent(current, buffInterval, ownerId, recipientId, common.fields, confirmedDefaults)
     : current;
   const instanceFields = intervalFacts && Object.keys(intervalFacts).length
-    ? choiceCommon.fields.map(field => Object.hasOwn(intervalFacts, field.key)
+    ? common.fields.map(field => Object.hasOwn(intervalFacts, field.key)
         ? { ...field, inherited: intervalFacts[field.key] }
         : field)
-    : choiceCommon.fields;
-  const instanceValueFactsActive = !hasValueFact || valueFields.every(field =>
+    : common.fields;
+  const valueFields = flags.valueFields ?? [];
+  const instanceValueFactsActive = !flags.hasValueFact || valueFields.every(field =>
     (intervalFacts && Object.hasOwn(intervalFacts, field.key))
     || hasExplicitFact(field.key, ownerId, field.subject),
   );
   const checked = !isDisabled
-    && (explicit ? applications.get(id) === true : (Boolean(buffInterval) || predicateFactsExplicit) && instanceValueFactsActive)
-    && buffConditionsMet(choiceCommon, instanceCurrent);
+    && (explicit ? applications.get(id) === true : (Boolean(buffInterval) || Boolean(flags.predicateFactsExplicit)) && instanceValueFactsActive)
+    && buffConditionsMet(common, instanceCurrent);
   const inherent = Boolean(
     !sourceEvent
     && !buffInterval
     && effect.trigger.kind === 'permanent'
     && !explicit
-    && !hasPredicateFact
-    && !hasValueFact
-    && !choiceCommon.toggleFact
-    && !choiceCommon.stacks
-    && !choiceCommon.hp
+    && !flags.hasPredicateFact
+    && !flags.hasValueFact
+    && !common.toggleFact
+    && !common.stacks
+    && !common.hp
     && !effect.windowFact
-    && buffConditionsMet(choiceCommon, instanceCurrent),
+    && buffConditionsMet(common, instanceCurrent),
   );
   const effectiveIntervalFacts = buffInterval
     ? mergeEffectiveIntervalFacts(confirmedDefaults, intervalFacts)
     : undefined;
   return {
-    ...choiceCommon,
+    ...common,
     fields: instanceFields,
     ...(effectiveIntervalFacts ? { intervalFacts: effectiveIntervalFacts } : {}),
     id,
@@ -341,6 +334,5 @@ export function buildActiveInstanceChoice(params: ActiveInstanceChoiceParams): C
       ? { timing: { ...timing, maxLayers: 1, source: buffInterval.id, remainingMs: Math.max(1, endMs - timeMs) } }
       : {}),
     ...(sourceEvent && captured.length ? { capturedStats: { recordId: sourceEvent.id, attributes: captured } } : {}),
-    note: (buffInterval || sourceEvent) && timing ? '剩余' + (endMs - timeMs) / 1000 + '秒' : undefined,
   };
 }

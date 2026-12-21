@@ -6,10 +6,11 @@ import { addAttributeCapture } from '../../workbench/real-project';
 import {
   applyCalculatorBuffs,
   calculatorBuffChecked,
-  calculatorBuffChoices,
+  evaluateCalculatorBuffChoices,
   effectInstanceInRuntime,
   reconcileTeammateCalculatorEffects,
   resolveBuffSelection,
+  type CalculatorBuffEvaluationEntry,
 } from '../buffs';
 import {
   calculatorFactPreset,
@@ -89,14 +90,14 @@ function pruneStaleEffectRevisions(project: Project) {
   project.effectRevisions = kept.length ? kept : undefined;
 }
 
-function pruneStaleEffectApplications(damage: DamageRequest, choices: ReturnType<typeof calculatorBuffChoices>) {
+function pruneStaleEffectApplications(damage: DamageRequest, choices: readonly CalculatorBuffEvaluationEntry[]) {
   if (!damage.effectApplications?.length) return;
   const applicable = new Set(choices.filter(option => option.explicit && !option.triggerSkill && !option.confirmTrigger).map(option => option.id));
   const kept = damage.effectApplications.filter(entry => applicable.has(entry.instanceId));
   damage.effectApplications = kept.length ? kept : undefined;
 }
 
-function presetEnabledBuffFields(choices: ReturnType<typeof calculatorBuffChoices>, damage: DamageRequest, actorId: string) {
+function presetEnabledBuffFields(choices: readonly CalculatorBuffEvaluationEntry[], damage: DamageRequest, actorId: string) {
   for (const choice of choices) {
     if (choice.disabled || !calculatorBuffChecked(choice, damage)) continue;
     for (const field of choice.fields) {
@@ -210,7 +211,7 @@ function applyHitPremiseDefaults(
 function applyChangesAndRefreshChoices(
   project: Project,
   damage: DamageRequest,
-  choices: ReturnType<typeof calculatorBuffChoices>,
+  choices: readonly CalculatorBuffEvaluationEntry[],
   changes: ReadonlyMap<string, boolean>,
   actorId: string,
   timeMs: number,
@@ -218,7 +219,7 @@ function applyChangesAndRefreshChoices(
   intervals: ReturnType<typeof calculatorIntervals>,
   syncRecordDamage: boolean,
 ) {
-  if (!changes.size) return { project, choices };
+  if (!changes.size) return { project, choices: [...choices] };
   const applied = applyCalculatorBuffs(project, damage, choices, changes, timeMs, recordId);
   damage.effectApplications = applied.applications;
   if (syncRecordDamage && recordId) {
@@ -227,14 +228,14 @@ function applyChangesAndRefreshChoices(
   }
   return {
     project: applied.project,
-    choices: calculatorBuffChoices(applied.project, actorId, damage, timeMs, recordId, intervals),
+    choices: evaluateCalculatorBuffChoices(applied.project, actorId, damage, timeMs, recordId, intervals),
   };
 }
 
 function finalizeBuffPresetAndTeammates(
   project: Project,
   damage: DamageRequest,
-  choices: ReturnType<typeof calculatorBuffChoices>,
+  choices: readonly CalculatorBuffEvaluationEntry[],
   primaryRecipientId: string,
   timeMs: number,
   recordId: string,
@@ -258,7 +259,7 @@ function prepareReactionEvaluation(project: Project, record: Project['timeline']
   };
   const intervals = calculatorIntervals(project, record.actor, record.timeMs, record.id);
   presetActorDefaults(reactionDamage, record.actor, intervals, true);
-  let choices = calculatorBuffChoices(project, record.actor, reactionDamage, record.timeMs, record.id, intervals);
+  let choices = evaluateCalculatorBuffChoices(project, record.actor, reactionDamage, record.timeMs, record.id, intervals);
   pruneStaleEffectApplications(reactionDamage, choices);
   const selectedChanges = resolveBuffSelection(choices, reactionDamage, intervals, record.actor, new Map());
   const next = applyChangesAndRefreshChoices(project, reactionDamage, choices, selectedChanges, record.actor, record.timeMs, record.id, intervals, false);
@@ -307,7 +308,7 @@ function reconcileState(inputProject: Project, actorId: string, inputDamage: Dam
   const build = project.candidate.actors.find(entry => entry.id === actorId)?.build;
   const selected = findBuildHit(build, damage.hit);
   const intervals = calculatorIntervals(project, actorId, timeMs, recordId);
-  if (!selected) return { project, damage, choices: [] as ReturnType<typeof calculatorBuffChoices>, intervals };
+  if (!selected) return { project, damage, choices: [] as CalculatorBuffEvaluationEntry[], intervals };
 
   project.timeline = project.timeline.filter(entry =>
     !entry.id.startsWith('calc-window-')
@@ -323,7 +324,7 @@ function reconcileState(inputProject: Project, actorId: string, inputDamage: Dam
   if (existingRecord) existingRecord.damage = damage;
   pruneStaleEffectRevisions(project);
 
-  const choices = calculatorBuffChoices(project, actorId, damage, timeMs, recordId, intervals);
+  const choices = evaluateCalculatorBuffChoices(project, actorId, damage, timeMs, recordId, intervals);
   pruneStaleEffectApplications(damage, choices);
 
   const selectedChanges = resolveBuffSelection(choices, damage, intervals, actorId, new Map());
