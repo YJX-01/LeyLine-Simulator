@@ -18,7 +18,6 @@ import {
   type Build,
   type CalculationTraceNode,
   type DamageCalculatorDocument,
-  type DamageRequest,
   type DamageResult,
   type EffectDefinition,
   type Project,
@@ -26,9 +25,7 @@ import {
 import {
   buffDisplayName,
   buffOriginTone,
-  calculatorBuffChoices,
   calculatorCritProject,
-  calculatorIntervals,
   prepareCalculatorEvaluationProject,
   type CalculatorBuff,
   type CardTone,
@@ -99,20 +96,6 @@ function projectWithCritMode(
 
 function evaluateRecordReal(project: Project, recordId: string): DamageResult | undefined {
   return evaluateTimeline(project).points.find(point => point.id === recordId)?.real;
-}
-
-function reactionDamageRequest(
-  record: NonNullable<Project['timeline'][number]>,
-  critMode: 'expected' | 'critical',
-): DamageRequest | undefined {
-  if (!record.reactionEvent) return undefined;
-  return {
-    hit: { definition: { group: 'characters', namespace: 'builtin', id: '' }, hitId: '' },
-    crit: record.reactionEvent.contributors[0]?.crit ?? critMode,
-    reaction: 'none',
-    ...(record.reactionEvent.facts ? { facts: record.reactionEvent.facts } : {}),
-    ...(record.reactionEvent.effectApplications ? { effectApplications: record.reactionEvent.effectApplications } : {}),
-  };
 }
 
 function resonanceElement(effectId: string): string | undefined {
@@ -277,51 +260,20 @@ function resolveTraceEffectMeta(
 
 function buildEffectAttributionTargets(
   prepared: Project,
-  record: Project['timeline'][number] | undefined,
-  recordId: string,
-  critMode: 'expected' | 'critical',
   candidateReal: DamageResult | undefined,
 ): EffectAttributionTarget[] {
   const targets: EffectAttributionTarget[] = [];
   const coveredInstanceIds = new Set<string>();
-
-  if (record) {
-    const damageRequest = record.damage ?? reactionDamageRequest(record, critMode);
-    if (damageRequest) {
-      const hitOwnerId = record.actor;
-      const intervals = calculatorIntervals(prepared, hitOwnerId, record.timeMs, recordId);
-      const choices = calculatorBuffChoices(prepared, hitOwnerId, damageRequest, record.timeMs, recordId, intervals);
-      for (const choice of choices) {
-        if (!choice.checked || choice.disabled) continue;
-        if (coveredInstanceIds.has(choice.id)) continue;
-        coveredInstanceIds.add(choice.id);
-        targets.push({
-          id: choice.id,
-          label: buffDisplayName(choice),
-          source: choice.source,
-          category: choice.category,
-          tone: buffOriginTone(choice),
-          instanceIds: [choice.id],
-        });
-      }
-    }
-  }
-
   const traceNodes = candidateReal?.structured?.trace ?? [];
-  const uncoveredNodes = traceNodes.filter((node): node is CalculationTraceNode & { context: { effectInstanceId: string } } =>
+  const effectNodes = traceNodes.filter((node): node is CalculationTraceNode & { context: { effectInstanceId: string } } =>
     node.kind === 'effect'
     && typeof node.context?.effectInstanceId === 'string'
-    && node.context.effectInstanceId.length > 0
-    && !coveredInstanceIds.has(node.context.effectInstanceId),
+    && node.context.effectInstanceId.length > 0,
   );
-
-  if (!uncoveredNodes.length) {
-    return targets;
-  }
+  if (!effectNodes.length) return targets;
 
   const { buildGrantIndex, resonanceGrants, gleamGrants } = buildGrantMetadataIndexes(prepared);
-
-  for (const node of uncoveredNodes) {
+  for (const node of effectNodes) {
     const instanceId = node.context.effectInstanceId;
     if (coveredInstanceIds.has(instanceId)) continue;
     coveredInstanceIds.add(instanceId);
@@ -647,7 +599,7 @@ export function runVisualizationAnalysis(
     ...(options.rollSteps ? { rollSteps: options.rollSteps } : {}),
   });
 
-  const targets = buildEffectAttributionTargets(prepared, record, recordId, options.critMode, candidateReal);
+  const targets = buildEffectAttributionTargets(prepared, candidateReal);
   const attributions = computeEffectAttributions(critProject, recordId, targets);
 
   const oppositeMode = options.critMode === 'expected' ? 'critical' : 'expected';

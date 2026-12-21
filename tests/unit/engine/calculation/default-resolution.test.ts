@@ -22,7 +22,7 @@ import {
   collectConfirmedPredicateDefaults,
   safeFactFallback,
 } from '../../../../src/engine/src/calculation/runtime/default-resolution';
-import { compareContribution, type Contribution } from '../../../../src/engine/src/calculation/runtime/contribution-merge';
+import { compareContribution, type RuntimeEffectContribution } from '../../../../src/engine/src/calculation/runtime/contribution-merge';
 import {
   evaluateRuntimeHit,
   prepareProjectRuntime,
@@ -100,11 +100,11 @@ describe('calculation runtime default-resolution and contribution-merge', () => 
   it('orders contributions deterministically by priority, recency, and instance id', () => {
     const owner = { id: 'a', inputs: {}, facts: {}, actorFacts: {}, ascension: 6, constellation: 0, refinement: 1, setCounts: {}, effects: [], talents: [] } as CombatActor;
     const knownVal = { state: 'known' as const, value: quantity('attack', 10), traceId: '' };
-    const high: Contribution = {
+    const high: RuntimeEffectContribution = {
       instance: { id: 'high', owner, definition: makeEffect('e1', 2), source: null, triggerKnown: true },
       value: knownVal,
     };
-    const later: Contribution = {
+    const later: RuntimeEffectContribution = {
       instance: {
         id: 'later',
         owner,
@@ -114,7 +114,7 @@ describe('calculation runtime default-resolution and contribution-merge', () => 
       },
       value: knownVal,
     };
-    const earlier: Contribution = {
+    const earlier: RuntimeEffectContribution = {
       instance: {
         id: 'earlier',
         owner,
@@ -124,7 +124,7 @@ describe('calculation runtime default-resolution and contribution-merge', () => 
       },
       value: knownVal,
     };
-    const untimed: Contribution = {
+    const untimed: RuntimeEffectContribution = {
       instance: { id: 'untimed', owner, definition: makeEffect('e4', 1), source: null, triggerKnown: true },
       value: knownVal,
     };

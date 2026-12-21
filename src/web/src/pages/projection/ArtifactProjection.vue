@@ -46,8 +46,8 @@ import type { useAxisWorkspaceStore } from '../../stores/axis/axis-workspace';
 import { useCalculatorSessionStore } from '../../stores/workspace/calculator-session';
 import { useCharacterLoadoutsStore } from '../../stores/library/character-loadouts';
 import { useToastStore } from '../../stores/workspace/toast';
-import { buildCandidateBuild, resolveActiveAccountCharacter } from '../analysis/analysis-target-derivation';
-import { useDamageAnalysisPage } from '../analysis/use-damage-analysis-page';
+import { buildCandidateBuild, resolveActiveAccountCharacter } from '../../domain/analysis/target-derivation';
+import { useDamageAnalysisPage } from '../../composables/analysis/use-damage-analysis-page';
 
 const SavedDamageList = defineAsyncComponent(() => import('../../components/calculator/SavedDamageList.vue'));
 

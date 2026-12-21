@@ -1,4 +1,4 @@
-import type { AnalysisWorkerRequest, AnalysisWorkerResponse } from '../domain/analysis/types';
+import type { AnalysisWorkerRequest, AnalysisWorkerResponse } from '../domain/analysis/worker-protocol';
 
 let visualizationModule: Promise<typeof import('../domain/analysis/visualization')> | undefined;
 let optimizationModule: Promise<typeof import('../domain/analysis/optimization')> | undefined;

@@ -1,4 +1,4 @@
-import { computed, getCurrentInstance, getCurrentScope, onBeforeUnmount, onScopeDispose, ref, shallowRef, toRaw } from 'vue';
+import { computed, getCurrentInstance, getCurrentScope, onBeforeUnmount, onScopeDispose, ref, shallowRef, toRaw, type ComputedRef, type Ref, type ShallowRef } from 'vue';
 import { getReactionCalculationBundle, stellarSwirlCoefficients } from '@leyline/game-data';
 import {
   createTalentRankReader,
@@ -40,8 +40,6 @@ import {
 } from '../../domain/calculator';
 import { collectTeamReverseBuffCards, estimateReverseSearchSpace } from '../../domain/analysis/reverse-damage';
 import type {
-  AnalysisWorkerRequest,
-  AnalysisWorkerResponse,
   ReverseBuffConstraint,
   ReverseCritFilter,
   ReverseDamageGroupFilter,
@@ -53,6 +51,7 @@ import type {
   ReverseOrdinaryReaction,
   ReverseSearchEstimate,
 } from '../../domain/analysis/types';
+import type { AnalysisWorkerRequest, AnalysisWorkerResponse } from '../../domain/analysis/worker-protocol';
 import { defaultEnemy, singleContributorLunarElements, type SingleContributorReaction } from '../../domain/workbench/real-project';
 import { useAccountStore } from '../../stores/account/account';
 import { useCalculatorSessionStore } from '../../stores/workspace/calculator-session';
@@ -63,36 +62,106 @@ import { useCalculatorSources } from '../calculator/use-calculator-sources';
 const ALL_ORDINARY_REACTIONS: readonly ReverseOrdinaryReaction[] = ['none', 'vaporize', 'melt', 'aggravate', 'spread'];
 const ELEMENT_ORDER: readonly Element[] = ['pyro', 'hydro', 'anemo', 'electro', 'dendro', 'cryo', 'geo', 'physical'];
 
-/** Manage reverse-damage state, shared calculator sources, constraints, live estimation, and streaming Worker. */
-export function useDamageReverse(accountId?: string) {
-  const account = useAccountStore();
-  const loadouts = useCharacterLoadoutsStore();
-  const calculatorSession = useCalculatorSessionStore();
-  const ownerAccountId = accountId || account.account.id;
+function clonePlain<T>(value: T): T {
+  return structuredClone(toRaw(value));
+}
 
-  const document = shallowRef<DamageCalculatorDocument>();
-  const picker = ref<CalculatorPicker>();
-  const error = ref('');
-  const hitTime = ref(0);
-  let sourceRead = 0;
+function parseTargetDamageInput(raw: string | number): number {
+  if (typeof raw === 'number') return Number.isFinite(raw) && raw > 0 ? raw : NaN;
+  const trimmed = String(raw ?? '').replace(/,/g, '').trim();
+  if (!trimmed) return NaN;
+  const n = Number(trimmed);
+  return Number.isFinite(n) && n > 0 ? n : NaN;
+}
 
-  // Target & constraints
-  const targetDamageInput = ref<string | number>('');
-  const critFilter = ref<ReverseCritFilter>('any');
-  const damageGroups = ref<ReverseDamageGroupFilter[]>([]);
-  const includeStandaloneReactions = ref(true);
-  const lockedHit = shallowRef<ReverseLockedHit>();
-  const lockedHitDamage = ref<DamageRequest>(emptyDamageRequest());
-  const reactions = ref<ReverseOrdinaryReaction[]>([]);
-  const elements = ref<Element[]>([]);
-  const partyInfusion = ref<'any' | 'none' | PartyInfusionElement>('any');
-  const personalInfusion = ref<'any' | 'true' | 'false'>('any');
-  const absorbedElement = ref<'any' | 'none' | Element>('any');
-  const buffConstraints = ref<Record<string, ReverseBuffConstraint>>({});
-  const enableBinarySearchStacks = ref(true);
-  const enemy = ref<Enemy>(defaultEnemy(100));
+function computeAvailableInfusionOptions(
+  project: Project | undefined,
+  actor: Project['candidate']['actors'][number] | undefined,
+  selectedBinding: ReturnType<typeof findBuildHit>,
+  hitChoices: readonly CalculatorHitChoice[],
+) {
+  if (!project || !actor?.build) {
+    return {
+      party: [] as [PartyInfusionElement, string[]][],
+      personal: undefined as ReturnType<typeof calculatorPersonalInfusion>,
+      absorbed: undefined as ReturnType<typeof calculatorAbsorbedElementSpec>,
+    };
+  }
+  const bindings = selectedBinding
+    ? [selectedBinding]
+    : hitChoices.filter(c => c.available && !c.teamRequirement).map(c => findBuildHit(actor.build, c.ref)).filter((e): e is NonNullable<typeof e> => Boolean(e));
+  const partyMap = new Map<PartyInfusionElement, string[]>();
+  let personal: ReturnType<typeof calculatorPersonalInfusion>;
+  let absorbed: ReturnType<typeof calculatorAbsorbedElementSpec>;
+  for (const binding of bindings) {
+    for (const [el, srcs] of calculatorPartyInfusionOptions(project, emptyDamageRequest(), binding, actor.id, 0)) {
+      if (!partyMap.has(el)) partyMap.set(el, srcs);
+    }
+    if (!personal) {
+      const spec = calculatorPersonalInfusion(binding, actor.build.constellation, actor.id);
+      if (spec && !spec.defaultValue) personal = spec;
+    }
+    if (!absorbed) absorbed = calculatorAbsorbedElementSpec(binding, project.candidate.actors, actor.id);
+  }
+  return { party: [...partyMap.entries()], personal, absorbed };
+}
 
-  // Streaming worker state
+function computeAvailableElements(
+  actor: Project['candidate']['actors'][number] | undefined,
+  hitChoices: readonly CalculatorHitChoice[],
+  infusions: ReturnType<typeof computeAvailableInfusionOptions>,
+  includeStandalone: boolean,
+): Element[] {
+  if (!actor?.build) return [];
+  const present = new Set<Element>();
+  for (const c of hitChoices) if (c.available && c.element) present.add(c.element as Element);
+  for (const [el] of infusions.party) present.add(el);
+  if (infusions.personal) present.add(infusions.personal.element as Element);
+  for (const el of infusions.absorbed?.options ?? []) present.add(el);
+  if (includeStandalone) for (const el of ELEMENT_ORDER) present.add(el);
+  return ELEMENT_ORDER.filter(el => present.has(el));
+}
+
+function computeAvailableReactions(
+  actor: Project['candidate']['actors'][number] | undefined,
+  selectedBinding: ReturnType<typeof findBuildHit>,
+  hitChoices: readonly CalculatorHitChoice[],
+  availableElements: readonly Element[],
+): ReverseOrdinaryReaction[] {
+  if (!actor?.build) return ['none'];
+  const allowed = new Set<ReverseOrdinaryReaction>(['none']);
+  const bindings = selectedBinding
+    ? [selectedBinding]
+    : hitChoices.filter(c => c.available && !c.teamRequirement).map(c => findBuildHit(actor.build, c.ref)).filter((e): e is NonNullable<typeof e> => Boolean(e));
+  for (const b of bindings) {
+    for (const r of hitOrdinaryReactions(b.hit, b.hit.element)) allowed.add(r as ReverseOrdinaryReaction);
+    if (b.hit.element === 'physical' || b.hit.elementBy) {
+      for (const el of availableElements) for (const r of hitOrdinaryReactions(b.hit, el)) allowed.add(r as ReverseOrdinaryReaction);
+    }
+  }
+  return ALL_ORDINARY_REACTIONS.filter(r => allowed.has(r));
+}
+
+function summarizeReverseBuffConstraints(
+  cards: ReturnType<typeof collectTeamReverseBuffCards>['cards'],
+  constraints: Readonly<Record<string, ReverseBuffConstraint>>,
+) {
+  let lockedOn = 0;
+  let lockedOff = 0;
+  let unknown = 0;
+  const lockedOnIcons: { id: string; icon: ReturnType<typeof collectTeamReverseBuffCards>['cards'][number]['primary']['icon']; tone: ReturnType<typeof buffOriginTone>; label: string }[] = [];
+  for (const card of cards) {
+    const c = constraints[card.key];
+    if (c?.state === 'on' || (!c && card.locked)) {
+      lockedOn++;
+      lockedOnIcons.push({ id: card.key, icon: card.primary.icon, tone: buffOriginTone(card.primary), label: `${card.source} ${card.title}` });
+    } else if (c?.state === 'off') lockedOff++;
+    else if (card.relevant) unknown++;
+  }
+  return { lockedOn, lockedOff, unknown, lockedOnIcons };
+}
+
+function createReverseWorkerRunner() {
   const running = ref(false);
   const progress = shallowRef<ReverseDamageProgress | null>(null);
   const workerError = ref('');
@@ -120,119 +189,54 @@ export function useDamageReverse(accountId?: string) {
     result.value = null;
   }
 
+  function run(payloadInput: ReverseDamageInput) {
+    const taskId = ++activeTaskId;
+    if (running.value) terminateWorker();
+    running.value = true;
+    workerError.value = '';
+    progress.value = { phase: 'preparing', hitsTotal: 0, hitsScanned: 0, hitsPruned: 0, stageDone: 0, stageTotal: 0, currentLabel: '正在整理候选分段与增益', evaluated: 0, pruned: 0, matchesFound: 0, ratio: 0 };
+
+    const worker = activeWorker ?? (activeWorker = new Worker(new URL('../../workers/analysis.worker.ts', import.meta.url), { type: 'module' }));
+    worker.onmessage = (event: MessageEvent<AnalysisWorkerResponse>) => {
+      if (activeWorker !== worker || event.data.taskId !== activeTaskId) return;
+      if (event.data.kind === 'reverse-progress') { progress.value = event.data.progress; return; }
+      if (event.data.kind !== 'reverse-result') return;
+      running.value = false;
+      if (event.data.error || !event.data.result) {
+        workerError.value = event.data.error ?? '伤害反推未返回结果。';
+        result.value = null;
+      } else {
+        workerError.value = '';
+        result.value = event.data.result;
+      }
+    };
+    worker.onmessageerror = worker.onerror = () => {
+      if (activeWorker !== worker || taskId !== activeTaskId) return;
+      terminateWorker();
+      progress.value = null;
+      workerError.value = '伤害反推进程未完成，请重试。';
+      result.value = null;
+    };
+    const request: AnalysisWorkerRequest = { taskId, kind: 'reverse', input: payloadInput };
+    worker.postMessage(request);
+  }
+
   if (getCurrentInstance()) onBeforeUnmount(cancelReverse);
   else if (getCurrentScope()) onScopeDispose(cancelReverse);
 
-  const project = computed(() => document.value?.project);
-  const actorId = computed(() => document.value?.actorId ?? '');
-  const actor = computed(() => document.value?.project.candidate.actors.find(entry => entry.id === document.value!.actorId));
-  const queryCharacter = computed(() => actor.value?.build?.character);
-  const character = computed<AccountCharacter | undefined>(() => (actor.value?.build ? {
-    id: actor.value.id,
-    name: actor.value.build.character.identity.name,
-    attack: 0,
-    weapon: actor.value.build.weapon?.name ?? '',
-    equipment: {},
-    build: actor.value.build,
-  } : undefined));
+  return { running, progress, workerError, result, cancelReverse, clearResult, run };
+}
 
-  function resetCharacterConstraints() {
-    damageGroups.value = [];
-    lockedHit.value = undefined;
-    lockedHitDamage.value = emptyDamageRequest();
-    reactions.value = [];
-    elements.value = [];
-    partyInfusion.value = 'any';
-    personalInfusion.value = 'any';
-    absorbedElement.value = 'any';
-    buffConstraints.value = {};
-    clearResult();
-  }
-
-  function installDocument(next: DamageCalculatorDocument) {
-    const clonedProject = JSON.parse(JSON.stringify(toRaw(next.project))) as Project;
-    clonedProject.timeline = [];
-    clonedProject.buffs = [];
-    clonedProject.effectRevisions = undefined;
-    document.value = {
-      kind: 'damage-calculator',
-      ...(next.team ? { team: { ...next.team } } : {}),
-      project: clonedProject,
-      actorId: next.actorId,
-    };
-    enemy.value = clonedProject.enemy ? JSON.parse(JSON.stringify(clonedProject.enemy)) as Enemy : defaultEnemy(100);
-    error.value = '';
-    resetCharacterConstraints();
-  }
-
-  function clearSourceDocument() {
-    document.value = undefined;
-    enemy.value = defaultEnemy(100);
-    error.value = '';
-    resetCharacterConstraints();
-  }
-
-  const sources = useCalculatorSources({
-    stores: { account, loadouts },
-    draft: { document, damage: lockedHitDamage, hitTime },
-    feedback: { error, picker },
-    target: { actor, hitOwner: actor, queryCharacter, selectedLabel: computed(() => '') },
-    persistence: {
-      requestLeave: action => { void action(); },
-      bumpSourceRead: () => ++sourceRead,
-      getSourceRead: () => sourceRead,
-    },
-    actions: {
-      prepareDocument: () => document.value,
-      install: next => installDocument(next),
-      clearCalculation: () => { sources.clearPendingTeam(); clearSourceDocument(); },
-      calculate: async () => { clearResult(); },
-      showError: cause => { error.value = cause instanceof Error ? cause.message : '操作失败。'; },
-    },
-  });
-
-  function resetAll() {
-    sourceRead++;
-    sources.clearSourceState();
-    targetDamageInput.value = '';
-    critFilter.value = 'any';
-    includeStandaloneReactions.value = true;
-    enableBinarySearchStacks.value = true;
-    clearSourceDocument();
-  }
-
-  const liveCalculatorSnapshot = computed(() => calculatorSession.snapshotFor(ownerAccountId));
-  function loadFromCalculator() {
-    const snap = liveCalculatorSnapshot.value;
-    if (!snap) return;
-    sources.clearSourceState();
-    installDocument(snap.document);
-  }
-
-  const entries = computed(() => teamArtifactEntries(actor.value?.build, account.account));
-  const basis = computed(() => buildRollBasis(actor.value?.build));
-  const configurationName = computed(() => {
-    const build = actor.value?.build;
-    return build && equipmentConfigurationLabel(
-      entries.value.flatMap(entry => entry.item ?? []),
-      sources.effectiveStats(build.character.identity.name),
-      build.sets,
-      basis.value,
-      build.weapon?.name ?? '未配武器',
-    );
-  });
-
-  const hitChoices = computed<CalculatorHitChoice[]>(() => {
-    if (!queryCharacter.value || !project.value) return [];
-    return calculatorHitChoices(
-      queryCharacter.value,
-      actor.value?.build,
-      createTalentRankReader(project.value.candidate.actors),
-      queryCharacter.value.metadata.calculator,
-      project.value.candidate.actors,
-      actor.value?.id,
-    );
-  });
+function createLockedHitState(
+  document: ShallowRef<DamageCalculatorDocument | undefined>,
+  project: ComputedRef<Project | undefined>,
+  actorId: ComputedRef<string>,
+  actor: ComputedRef<Project['candidate']['actors'][number] | undefined>,
+  hitChoices: ComputedRef<CalculatorHitChoice[]>,
+  picker: Ref<CalculatorPicker | undefined>,
+) {
+  const lockedHit = shallowRef<ReverseLockedHit>();
+  const lockedHitDamage = ref<DamageRequest>(emptyDamageRequest());
 
   const lockedHitChoice = computed(() => {
     const locked = lockedHit.value;
@@ -266,133 +270,11 @@ export function useDamageReverse(accountId?: string) {
   });
   const lockedStellarStage = computed(() => stellarStages.find(s => s.element === lockedStandalone.value?.element && stellarSwirlCoefficients[s.id] === lockedStandalone.value.coefficient));
 
-  const availableInfusionOptions = computed(() => {
-    if (!project.value || !actor.value?.build) {
-      return { party: [] as [PartyInfusionElement, string[]][], personal: undefined as ReturnType<typeof calculatorPersonalInfusion>, absorbed: undefined as ReturnType<typeof calculatorAbsorbedElementSpec> };
-    }
-    const bindings = selectedBinding.value
-      ? [selectedBinding.value]
-      : hitChoices.value.filter(c => c.available && !c.teamRequirement).map(c => findBuildHit(actor.value?.build, c.ref)).filter((e): e is NonNullable<typeof e> => Boolean(e));
-    const partyMap = new Map<PartyInfusionElement, string[]>();
-    let personal: ReturnType<typeof calculatorPersonalInfusion>;
-    let absorbed: ReturnType<typeof calculatorAbsorbedElementSpec>;
-    for (const binding of bindings) {
-      for (const [el, srcs] of calculatorPartyInfusionOptions(project.value, emptyDamageRequest(), binding, actor.value.id, 0)) if (!partyMap.has(el)) partyMap.set(el, srcs);
-      if (!personal) {
-        const spec = calculatorPersonalInfusion(binding, actor.value.build.constellation, actor.value.id);
-        if (spec && !spec.defaultValue) personal = spec;
-      }
-      if (!absorbed) absorbed = calculatorAbsorbedElementSpec(binding, project.value.candidate.actors, actor.value.id);
-    }
-    return { party: [...partyMap.entries()], personal, absorbed };
-  });
-
-  const availableElements = computed<Element[]>(() => {
-    if (!actor.value?.build) return [];
-    const present = new Set<Element>();
-    for (const c of hitChoices.value) if (c.available && c.element) present.add(c.element as Element);
-    for (const [el] of availableInfusionOptions.value.party) present.add(el);
-    if (availableInfusionOptions.value.personal) present.add(availableInfusionOptions.value.personal.element as Element);
-    for (const el of availableInfusionOptions.value.absorbed?.options ?? []) present.add(el);
-    if (includeStandaloneReactions.value) for (const el of ELEMENT_ORDER) present.add(el);
-    return ELEMENT_ORDER.filter(el => present.has(el));
-  });
-
-  const availableReactions = computed<ReverseOrdinaryReaction[]>(() => {
-    if (!actor.value?.build) return ['none'];
-    const allowed = new Set<ReverseOrdinaryReaction>(['none']);
-    const bindings = selectedBinding.value
-      ? [selectedBinding.value]
-      : hitChoices.value.filter(c => c.available && !c.teamRequirement).map(c => findBuildHit(actor.value?.build, c.ref)).filter((e): e is NonNullable<typeof e> => Boolean(e));
-    for (const b of bindings) {
-      for (const r of hitOrdinaryReactions(b.hit, b.hit.element)) allowed.add(r as ReverseOrdinaryReaction);
-      if (b.hit.element === 'physical' || b.hit.elementBy) {
-        for (const el of availableElements.value) for (const r of hitOrdinaryReactions(b.hit, el)) allowed.add(r as ReverseOrdinaryReaction);
-      }
-    }
-    return ALL_ORDINARY_REACTIONS.filter(r => allowed.has(r));
-  });
-
-  const buffCardsBundle = computed(() => (project.value && actorId.value
-    ? collectTeamReverseBuffCards(project.value, actorId.value, lockedHit.value, lockedHit.value?.kind === 'hit' ? lockedHitDamage.value : undefined)
-    : { groups: [], cards: [], choices: [], actorNames: new Map<string, string>() }));
-
-  const buffSummary = computed(() => {
-    let lockedOn = 0;
-    let lockedOff = 0;
-    let unknown = 0;
-    const lockedOnIcons: { id: string; icon: ReturnType<typeof collectTeamReverseBuffCards>['cards'][number]['primary']['icon']; tone: ReturnType<typeof buffOriginTone>; label: string }[] = [];
-    for (const card of buffCardsBundle.value.cards) {
-      const c = buffConstraints.value[card.key];
-      if (c?.state === 'on' || (!c && card.locked)) {
-        lockedOn++;
-        lockedOnIcons.push({ id: card.key, icon: card.primary.icon, tone: buffOriginTone(card.primary), label: `${card.source} ${card.title}` });
-      } else if (c?.state === 'off') lockedOff++;
-      else if (card.relevant) unknown++;
-    }
-    return { lockedOn, lockedOff, unknown, lockedOnIcons };
-  });
-
-  const targetDamageNumber = computed(() => {
-    const raw = targetDamageInput.value;
-    if (typeof raw === 'number') return Number.isFinite(raw) && raw > 0 ? raw : NaN;
-    const trimmed = String(raw ?? '').replace(/,/g, '').trim();
-    if (!trimmed) return NaN;
-    const n = Number(trimmed);
-    return Number.isFinite(n) && n > 0 ? n : NaN;
-  });
-
-  function buildConstraintOptions(): Omit<ReverseDamageOptions, 'targetDamage'> {
-    return {
-      critFilter: critFilter.value,
-      includeStandaloneReactions: includeStandaloneReactions.value,
-      ...(damageGroups.value.length ? { damageGroups: [...damageGroups.value] } : {}),
-      ...(lockedHit.value ? { lockedHit: lockedHit.value } : {}),
-      ...(lockedHit.value?.kind === 'hit' ? { lockedHitDamage: lockedHitDamage.value } : {}),
-      ...(reactions.value.length ? { reactions: [...reactions.value] } : {}),
-      ...(elements.value.length ? { elements: [...elements.value] } : {}),
-      partyInfusion: partyInfusion.value,
-      personalInfusion: personalInfusion.value,
-      absorbedElement: absorbedElement.value,
-      buffConstraints: buffConstraints.value,
-      enableBinarySearchStacks: enableBinarySearchStacks.value,
-      stellarSwirlCoefficients: { ...stellarSwirlCoefficients },
-      maxResults: 6,
-      maxEvaluations: 25_000,
-    };
-  }
-
-  function buildReverseOptions(): ReverseDamageOptions {
-    return {
-      targetDamage: Number.isFinite(targetDamageNumber.value) ? targetDamageNumber.value : 0,
-      ...buildConstraintOptions(),
-    };
-  }
-
-  const searchEstimate = computed<ReverseSearchEstimate>(() => (project.value && actorId.value
-    ? estimateReverseSearchSpace(
-      {
-        project: project.value,
-        actorId: actorId.value,
-        team: document.value?.team,
-        options: { targetDamage: 0, ...buildConstraintOptions() },
-      },
-      buffCardsBundle.value.cards,
-    )
-    : { candidateHits: 0, scenarioCount: 0, unknownBuffCount: 0, lockedOnCount: 0, lockedOffCount: 0, estimatedCombinations: 0 }));
-
-  const canStart = computed(() => Boolean(project.value && actor.value?.build && Number.isFinite(targetDamageNumber.value) && targetDamageNumber.value > 0 && !running.value));
-  const activeHighlightElement = computed<Element | null>(() => {
-    if (lockedStandalone.value) return lockedStandalone.value.element as Element;
-    if (selectedBinding.value && project.value && actor.value) return calculatorHitElement(project.value, lockedHitDamage.value, selectedBinding.value, actor.value.id, 0) as Element;
-    return elements.value.length === 1 ? elements.value[0] : null;
-  });
-
   function selectLockedHit(choice: CalculatorHitChoice) {
     if (!choice.available || !project.value || !actorId.value) return;
     picker.value = undefined;
     lockedHit.value = { kind: 'hit', hitRef: choice.ref, hitId: choice.hitId };
-    const draft = { ...emptyDamageRequest(), hit: JSON.parse(JSON.stringify(choice.ref)) };
+    const draft = { ...emptyDamageRequest(), hit: clonePlain(choice.ref) };
     lockedHitDamage.value = reconcileCalculatorHitState(project.value, actorId.value, draft, 0).damage;
   }
 
@@ -451,67 +333,205 @@ export function useDamageReverse(accountId?: string) {
     if (stage) lockedHit.value = { ...lockedHit.value, element: stage.element, coefficient: stellarSwirlCoefficients[stage.id] };
   }
 
+  return {
+    lockedHit, lockedHitChoice, lockedStandalone, lockedHitDamage, selectedBinding, hitInputs, extraEventFields,
+    selectableRadianceSpec, lockedRadianceMode, lockedStellarStage,
+    selectLockedHit, selectLockedReaction, clearLockedHit,
+    setLockedInput, setLockedExtraEventField, setLockedReactionElement, setLockedStellarStage,
+  };
+}
+
+/** Manage reverse-damage state, shared calculator sources, constraints, live estimation, and streaming Worker. */
+export function useDamageReverse(accountId?: string) {
+  const account = useAccountStore();
+  const loadouts = useCharacterLoadoutsStore();
+  const calculatorSession = useCalculatorSessionStore();
+  const ownerAccountId = accountId || account.account.id;
+
+  const document = shallowRef<DamageCalculatorDocument>();
+  const picker = ref<CalculatorPicker>();
+  const error = ref('');
+  const hitTime = ref(0);
+  let sourceRead = 0;
+
+  const targetDamageInput = ref<string | number>('');
+  const critFilter = ref<ReverseCritFilter>('any');
+  const damageGroups = ref<ReverseDamageGroupFilter[]>([]);
+  const includeStandaloneReactions = ref(true);
+  const reactions = ref<ReverseOrdinaryReaction[]>([]);
+  const elements = ref<Element[]>([]);
+  const partyInfusion = ref<'any' | 'none' | PartyInfusionElement>('any');
+  const personalInfusion = ref<'any' | 'true' | 'false'>('any');
+  const absorbedElement = ref<'any' | 'none' | Element>('any');
+  const buffConstraints = ref<Record<string, ReverseBuffConstraint>>({});
+  const enableBinarySearchStacks = ref(true);
+  const enemy = ref<Enemy>(defaultEnemy(100));
+
+  const worker = createReverseWorkerRunner();
+
+  const project = computed(() => document.value?.project);
+  const actorId = computed(() => document.value?.actorId ?? '');
+  const actor = computed(() => document.value?.project.candidate.actors.find(entry => entry.id === document.value!.actorId));
+  const queryCharacter = computed(() => actor.value?.build?.character);
+  const character = computed<AccountCharacter | undefined>(() => (actor.value?.build ? {
+    id: actor.value.id,
+    name: actor.value.build.character.identity.name,
+    attack: 0,
+    weapon: actor.value.build.weapon?.name ?? '',
+    equipment: {},
+    build: actor.value.build,
+  } : undefined));
+
+  const hitChoices = computed<CalculatorHitChoice[]>(() => {
+    if (!queryCharacter.value || !project.value) return [];
+    return calculatorHitChoices(
+      queryCharacter.value,
+      actor.value?.build,
+      createTalentRankReader(project.value.candidate.actors),
+      queryCharacter.value.metadata.calculator,
+      project.value.candidate.actors,
+      actor.value?.id,
+    );
+  });
+
+  const locked = createLockedHitState(document, project, actorId, actor, hitChoices, picker);
+
+  function resetCharacterConstraints() {
+    damageGroups.value = [];
+    locked.clearLockedHit();
+    reactions.value = [];
+    elements.value = [];
+    partyInfusion.value = 'any';
+    personalInfusion.value = 'any';
+    absorbedElement.value = 'any';
+    buffConstraints.value = {};
+    worker.clearResult();
+  }
+
+  function installDocument(next: DamageCalculatorDocument) {
+    const clonedProject = clonePlain(next.project);
+    clonedProject.timeline = [];
+    clonedProject.buffs = [];
+    clonedProject.effectRevisions = undefined;
+    document.value = {
+      kind: 'damage-calculator',
+      ...(next.team ? { team: { ...next.team } } : {}),
+      project: clonedProject,
+      actorId: next.actorId,
+    };
+    enemy.value = clonedProject.enemy ? clonePlain(clonedProject.enemy) : defaultEnemy(100);
+    error.value = '';
+    resetCharacterConstraints();
+  }
+
+  function clearSourceDocument() {
+    document.value = undefined;
+    enemy.value = defaultEnemy(100);
+    error.value = '';
+    resetCharacterConstraints();
+  }
+
+  const sources = useCalculatorSources({
+    stores: { account, loadouts },
+    draft: { document, damage: locked.lockedHitDamage, hitTime },
+    feedback: { error, picker },
+    target: { actor, hitOwner: actor, queryCharacter, selectedLabel: computed(() => '') },
+    persistence: { requestLeave: action => { void action(); }, bumpSourceRead: () => ++sourceRead, getSourceRead: () => sourceRead },
+    actions: {
+      prepareDocument: () => document.value,
+      install: next => installDocument(next),
+      clearCalculation: () => { sources.clearPendingTeam(); clearSourceDocument(); },
+      calculate: async () => { worker.clearResult(); },
+      showError: cause => { error.value = cause instanceof Error ? cause.message : '操作失败。'; },
+    },
+  });
+
+  const liveCalculatorSnapshot = computed(() => calculatorSession.snapshotFor(ownerAccountId));
+  const entries = computed(() => teamArtifactEntries(actor.value?.build, account.account));
+  const basis = computed(() => buildRollBasis(actor.value?.build));
+  const configurationName = computed(() => {
+    const build = actor.value?.build;
+    return build && equipmentConfigurationLabel(entries.value.flatMap(e => e.item ?? []), sources.effectiveStats(build.character.identity.name), build.sets, basis.value, build.weapon?.name ?? '未配武器');
+  });
+
+  const availableInfusionOptions = computed(() => computeAvailableInfusionOptions(project.value, actor.value, locked.selectedBinding.value, hitChoices.value));
+  const availableElements = computed(() => computeAvailableElements(actor.value, hitChoices.value, availableInfusionOptions.value, includeStandaloneReactions.value));
+  const availableReactions = computed(() => computeAvailableReactions(actor.value, locked.selectedBinding.value, hitChoices.value, availableElements.value));
+
+  const buffCardsBundle = computed(() => (project.value && actorId.value
+    ? collectTeamReverseBuffCards(project.value, actorId.value, locked.lockedHit.value, locked.lockedHit.value?.kind === 'hit' ? locked.lockedHitDamage.value : undefined)
+    : { groups: [], cards: [], choices: [], actorNames: new Map<string, string>() }));
+  const buffSummary = computed(() => summarizeReverseBuffConstraints(buffCardsBundle.value.cards, buffConstraints.value));
+  const targetDamageNumber = computed(() => parseTargetDamageInput(targetDamageInput.value));
+
+  const buildInput = (targetDamage: number, baseProject: Project): ReverseDamageInput => {
+    const lockedHitPayload: ReverseLockedHit | undefined = locked.lockedHit.value?.kind === 'hit'
+      ? { ...locked.lockedHit.value, damage: locked.lockedHitDamage.value }
+      : locked.lockedHit.value;
+    const options: ReverseDamageOptions = {
+      targetDamage,
+      critFilter: critFilter.value,
+      includeStandaloneReactions: includeStandaloneReactions.value,
+      ...(damageGroups.value.length ? { damageGroups: [...damageGroups.value] } : {}),
+      ...(reactions.value.length ? { reactions: [...reactions.value] } : {}),
+      ...(elements.value.length ? { elements: [...elements.value] } : {}),
+      buffConstraints: buffConstraints.value,
+      enableBinarySearchStacks: enableBinarySearchStacks.value,
+    };
+    return {
+      project: baseProject,
+      actorId: actorId.value,
+      ...(document.value?.team ? { team: { id: document.value.team.id, name: document.value.team.name } } : {}),
+      options,
+      ...(lockedHitPayload ? { lockedHit: lockedHitPayload } : {}),
+      infusion: { party: partyInfusion.value, personal: personalInfusion.value, absorbed: absorbedElement.value },
+      maxResults: 6,
+      maxEvaluations: 25_000,
+    };
+  };
+
+  const searchEstimate = computed<ReverseSearchEstimate>(() => (project.value && actorId.value
+    ? estimateReverseSearchSpace(buildInput(0, project.value), buffCardsBundle.value.cards)
+    : { candidateHits: 0, scenarioCount: 0, unknownBuffCount: 0, lockedOnCount: 0, lockedOffCount: 0, estimatedCombinations: 0 }));
+
+  const canStart = computed(() => Boolean(project.value && actor.value?.build && Number.isFinite(targetDamageNumber.value) && targetDamageNumber.value > 0 && !worker.running.value));
+  const activeHighlightElement = computed<Element | null>(() => {
+    if (locked.lockedStandalone.value) return locked.lockedStandalone.value.element as Element;
+    if (locked.selectedBinding.value && project.value && actor.value) return calculatorHitElement(project.value, locked.lockedHitDamage.value, locked.selectedBinding.value, actor.value.id, 0) as Element;
+    return elements.value.length === 1 ? elements.value[0] : null;
+  });
+
   async function startReverse() {
     if (!document.value || !actorId.value || !Number.isFinite(targetDamageNumber.value)) return;
     error.value = '';
-    const baseProject = JSON.parse(JSON.stringify(toRaw(document.value.project))) as Project;
-    baseProject.enemy = JSON.parse(JSON.stringify(toRaw(enemy.value))) as Enemy;
-    if (!baseProject.reactionRules && (includeStandaloneReactions.value || lockedHit.value?.kind === 'reaction')) {
+    const baseProject = clonePlain(document.value.project);
+    baseProject.enemy = clonePlain(enemy.value);
+    if (!baseProject.reactionRules && (includeStandaloneReactions.value || locked.lockedHit.value?.kind === 'reaction')) {
       try {
         baseProject.reactionRules = await getReactionCalculationBundle();
         document.value = { ...document.value, project: { ...document.value.project, reactionRules: baseProject.reactionRules } };
       } catch { /* ignore */ }
     }
-    const payloadInput: ReverseDamageInput = {
-      project: baseProject,
-      actorId: actorId.value,
-      ...(document.value.team ? { team: { id: document.value.team.id, name: document.value.team.name } } : {}),
-      options: JSON.parse(JSON.stringify(toRaw(buildReverseOptions()))) as ReverseDamageOptions,
-    };
-
-    const taskId = ++activeTaskId;
-    if (running.value) terminateWorker();
-    running.value = true;
-    workerError.value = '';
-    progress.value = { phase: 'preparing', hitsTotal: 0, hitsScanned: 0, hitsPruned: 0, stageDone: 0, stageTotal: 0, currentLabel: '正在整理候选分段与增益', evaluated: 0, pruned: 0, matchesFound: 0, ratio: 0 };
-
-    const worker = activeWorker ?? (activeWorker = new Worker(new URL('../../workers/analysis.worker.ts', import.meta.url), { type: 'module' }));
-    worker.onmessage = (event: MessageEvent<AnalysisWorkerResponse>) => {
-      if (activeWorker !== worker || event.data.taskId !== activeTaskId) return;
-      if (event.data.kind === 'reverse-progress') { progress.value = event.data.progress; return; }
-      if (event.data.kind !== 'reverse-result') return;
-      running.value = false;
-      if (event.data.error || !event.data.result) {
-        workerError.value = event.data.error ?? '伤害反推未返回结果。';
-        result.value = null;
-      } else {
-        workerError.value = '';
-        result.value = event.data.result;
-      }
-    };
-    worker.onmessageerror = worker.onerror = () => {
-      if (activeWorker !== worker || taskId !== activeTaskId) return;
-      terminateWorker();
-      progress.value = null;
-      workerError.value = '伤害反推进程未完成，请重试。';
-      result.value = null;
-    };
-    const request: AnalysisWorkerRequest = { taskId, kind: 'reverse', input: payloadInput };
-    worker.postMessage(request);
+    worker.run(clonePlain(buildInput(targetDamageNumber.value, baseProject)));
   }
 
   return {
     account, document, project, actorId, actor, character, queryCharacter, configurationName, entries, basis,
     sources, picker, error, liveCalculatorSnapshot, hitChoices, targetDamageInput, targetDamageNumber,
     critFilter, damageGroups, includeStandaloneReactions,
-    lockedHit, lockedHitChoice, lockedStandalone, lockedHitDamage, hitInputs, extraEventFields,
-    selectableRadianceSpec, lockedRadianceMode, lockedStellarStage, reactions, elements,
-    partyInfusion, personalInfusion, absorbedElement, buffConstraints, enableBinarySearchStacks, enemy,
+    lockedHit: locked.lockedHit, lockedHitChoice: locked.lockedHitChoice, lockedStandalone: locked.lockedStandalone,
+    lockedHitDamage: locked.lockedHitDamage, hitInputs: locked.hitInputs, extraEventFields: locked.extraEventFields,
+    selectableRadianceSpec: locked.selectableRadianceSpec, lockedRadianceMode: locked.lockedRadianceMode, lockedStellarStage: locked.lockedStellarStage,
+    reactions, elements, partyInfusion, personalInfusion, absorbedElement, buffConstraints, enableBinarySearchStacks, enemy,
     availableInfusionOptions, availableElements, availableReactions, buffCardsBundle, buffSummary,
-    searchEstimate, activeHighlightElement, canStart, running, progress, workerError, result,
-    startReverse, cancelReverse, clearResult, resetAll, loadFromCalculator,
-    selectLockedHit, selectLockedReaction, clearLockedHit,
-    setLockedInput, setLockedExtraEventField, setLockedReactionElement, setLockedStellarStage,
+    searchEstimate, activeHighlightElement, canStart,
+    running: worker.running, progress: worker.progress, workerError: worker.workerError, result: worker.result,
+    startReverse, cancelReverse: worker.cancelReverse, clearResult: worker.clearResult,
+    resetAll: () => { sourceRead++; sources.clearSourceState(); targetDamageInput.value = ''; critFilter.value = 'any'; includeStandaloneReactions.value = true; enableBinarySearchStacks.value = true; clearSourceDocument(); },
+    loadFromCalculator: () => { const snap = liveCalculatorSnapshot.value; if (snap) { sources.clearSourceState(); installDocument(snap.document); } },
+    selectLockedHit: locked.selectLockedHit, selectLockedReaction: locked.selectLockedReaction, clearLockedHit: locked.clearLockedHit,
+    setLockedInput: locked.setLockedInput, setLockedExtraEventField: locked.setLockedExtraEventField,
+    setLockedReactionElement: locked.setLockedReactionElement, setLockedStellarStage: locked.setLockedStellarStage,
     applyBuffConstraints: (next: Record<string, ReverseBuffConstraint>) => { buffConstraints.value = next; picker.value = undefined; },
     onEnemyChange: (nextEnemy: Enemy) => { enemy.value = nextEnemy; },
   };

@@ -14,49 +14,23 @@ import { eventOrder } from './effects';
 const skillLevelBonus = { namespace: 'builtin', id: 'attribute.skillTalentLevelBonus' } as const;
 export const skillLevelBonusKey = definitionKey(skillLevelBonus);
 
-export interface TeamAttributeReaderHost {
+export interface BindingReaderHost {
   readonly context: CombatContext;
   readonly data: CompiledData;
+  readonly actors: ReadonlyMap<string, CombatContext['actors'][number]>;
+  readonly events: ReadonlyMap<string, CombatContext['events'][number]>;
+  readonly invocation: BoundFormula;
   readonly session: CalculationSession;
+  readonly hasSkillLevelBonus: boolean;
+  actor(selector: CalculationActorSelector, frame: RuntimeReadFrame, origin: TraceOrigin): string | EvaluatedValue;
+  missing(origin: TraceOrigin, key: string, type: ValueType, scope: string, silent?: boolean): EvaluatedValue;
+  readFact(origin: TraceOrigin, key: string, type: ValueType, scope: string, fact: CalculationFact | undefined, silent?: boolean): EvaluatedValue;
+  scopedFact(subject: CombatContext['factIntervals'][number]['subject'], key: string, frame: RuntimeReadFrame): CalculationFact | undefined;
   time(at: CalculationReadTime, frame: RuntimeReadFrame, origin: TraceOrigin, attribute: DefinitionRef, actorId: string): RuntimeReadFrame | EvaluatedValue;
   attribute(reference: DefinitionRef, actorId: string, frame: RuntimeReadFrame, depth: number, excludeNonConvertible?: boolean): EvaluatedValue;
 }
 
-export interface TeamCountReaderHost {
-  readonly context: CombatContext;
-  readonly actors: ReadonlyMap<string, CombatContext['actors'][number]>;
-  readonly session: CalculationSession;
-  missing(origin: TraceOrigin, key: string, type: ValueType, scope: string, silent?: boolean): EvaluatedValue;
-}
-
-export interface TalentParameterOps {
-  actor(selector: CalculationActorSelector, frame: RuntimeReadFrame, origin: TraceOrigin): string | EvaluatedValue;
-  missing(origin: TraceOrigin, key: string, type: ValueType, scope: string, silent?: boolean): EvaluatedValue;
-  readFact(origin: TraceOrigin, key: string, type: ValueType, scope: string, fact: CalculationFact | undefined, silent?: boolean): EvaluatedValue;
-  attribute(reference: DefinitionRef, actorId: string, frame: RuntimeReadFrame, depth: number, excludeNonConvertible?: boolean): EvaluatedValue;
-}
-
-export interface TalentParameterReaderHost {
-  readonly context: CombatContext;
-  readonly actors: ReadonlyMap<string, CombatContext['actors'][number]>;
-  readonly hasSkillLevelBonus: boolean;
-  readonly session: CalculationSession;
-  readonly ops: TalentParameterOps;
-}
-
-export interface ReadTimeHost {
-  readonly events: ReadonlyMap<string, CombatContext['events'][number]>;
-  readonly invocation: BoundFormula;
-  readonly session: CalculationSession;
-  missing(origin: TraceOrigin, key: string, type: ValueType, scope: string, silent?: boolean): EvaluatedValue;
-  scopedFact(subject: CombatContext['factIntervals'][number]['subject'], key: string, frame: RuntimeReadFrame): CalculationFact | undefined;
-}
-
-export interface OnFieldCheckHost {
-  scopedFact(subject: CombatContext['factIntervals'][number]['subject'], key: string, frame: RuntimeReadFrame): CalculationFact | undefined;
-}
-
-function validateCaptureOrder(host: ReadTimeHost, origin: TraceOrigin, slot: string, event: CombatContext['events'][number], current: CombatContext['events'][number], capturePhase: RuntimeReadFrame['phase'], framePhase: RuntimeReadFrame['phase']): EvaluatedValue | null {
+function validateCaptureOrder(host: Pick<BindingReaderHost, 'session'>, origin: TraceOrigin, slot: string, event: CombatContext['events'][number], current: CombatContext['events'][number], capturePhase: RuntimeReadFrame['phase'], framePhase: RuntimeReadFrame['phase']): EvaluatedValue | null {
   const order = eventOrder(event, current);
   if (order > 0 || order === 0 && capturePhase === 'after' && framePhase === 'before') {
     return host.session.invalid(origin, slot, '/frame/captures', '不得读取未来捕获。', 'invalid-range');
@@ -64,7 +38,7 @@ function validateCaptureOrder(host: ReadTimeHost, origin: TraceOrigin, slot: str
   return null;
 }
 
-export function resolveSourceTime(host: ReadTimeHost, frame: RuntimeReadFrame, origin: TraceOrigin, phase: RuntimeReadFrame['phase']): RuntimeReadFrame | EvaluatedValue {
+export function resolveSourceTime(host: Pick<BindingReaderHost, 'events' | 'session' | 'missing'>, frame: RuntimeReadFrame, origin: TraceOrigin, phase: RuntimeReadFrame['phase']): RuntimeReadFrame | EvaluatedValue {
   const silent = Boolean(frame.instance !== null || frame.ignorePresets);
   if (!frame.sourceEventId) {
     const interval = frame.instance?.buffInterval;
@@ -89,7 +63,7 @@ export function resolveSourceTime(host: ReadTimeHost, frame: RuntimeReadFrame, o
   return { ...frame, eventId: source.id, phase };
 }
 
-export function resolveReadTime(host: ReadTimeHost, at: CalculationReadTime, frame: RuntimeReadFrame, origin: TraceOrigin, attribute: DefinitionRef, actorId: string): RuntimeReadFrame | EvaluatedValue {
+export function resolveReadTime(host: Pick<BindingReaderHost, 'events' | 'invocation' | 'session' | 'missing' | 'scopedFact'>, at: CalculationReadTime, frame: RuntimeReadFrame, origin: TraceOrigin, attribute: DefinitionRef, actorId: string): RuntimeReadFrame | EvaluatedValue {
   if (at.kind === 'current') {
     if (frame.phase === 'before' && at.phase === 'after') return host.session.invalid(origin, 'phase', '/frame/phase', '当前阶段不得读取事件之后的属性。', 'invalid-range');
     return { ...frame, phase: at.phase === 'same' ? frame.phase : at.phase };
@@ -129,7 +103,7 @@ export function resolveReadTime(host: ReadTimeHost, at: CalculationReadTime, fra
 }
 
 export function readTeamAttribute(
-  host: TeamAttributeReaderHost,
+  host: Pick<BindingReaderHost, 'context' | 'data' | 'session' | 'time' | 'attribute'>,
   binding: Extract<CalculationBinding, { kind: 'team-attribute' }>,
   frame: RuntimeReadFrame,
   origin: TraceOrigin,
@@ -153,7 +127,7 @@ export function readTeamAttribute(
 }
 
 export function readTeamCountOrRegion(
-  host: TeamCountReaderHost,
+  host: Pick<BindingReaderHost, 'context' | 'actors' | 'session' | 'missing'>,
   binding: Extract<CalculationBinding, { kind: 'team-count' | 'team-region' }>,
   frame: RuntimeReadFrame,
   origin: TraceOrigin,
@@ -205,17 +179,17 @@ export function readTeamCountOrRegion(
 }
 
 export function readTalentParameter(
-  host: TalentParameterReaderHost,
+  host: BindingReaderHost,
   binding: Extract<CalculationBinding, { kind: 'talent-parameter' }>,
   frame: RuntimeReadFrame,
   origin: TraceOrigin,
   depth: number,
   silentMissing: boolean,
 ): EvaluatedValue {
-  const actorId = host.ops.actor(binding.actor, frame, origin);
+  const actorId = host.actor(binding.actor, frame, origin);
   if (typeof actorId !== 'string') return actorId;
   const actor = host.actors.get(actorId)!;
-  if (actor.ascension === null && !actor.talents.length) return host.ops.missing(origin, binding.parameterId, binding.type, 'actor-build', silentMissing);
+  if (actor.ascension === null && !actor.talents.length) return host.missing(origin, binding.parameterId, binding.type, 'actor-build', silentMissing);
   const talent = actor.talents.find(candidate => candidate.id === binding.skillId);
   const parameter = talent?.parameters.find(candidate => candidate.id === binding.parameterId);
   const pointer = () => '/context/actors/' + host.context.actors.findIndex(entry => entry.id === actorId) + '/talents';
@@ -227,7 +201,7 @@ export function readTalentParameter(
   }
   let rank: Pick<typeof talent, 'level' | 'upperLevel'> = talent;
   if (talent.category === 'skill' && host.hasSkillLevelBonus) {
-    const bonus = host.ops.attribute(skillLevelBonus, actorId, frame, depth + 1);
+    const bonus = host.attribute(skillLevelBonus, actorId, frame, depth + 1);
     if (bonus.state !== 'known') return bonus;
     if (bonus.value.kind !== 'quantity' || !Number.isInteger(bonus.value.value)) {
       return host.session.invalid(origin, binding.parameterId, pointer(), '临时天赋加级必须为整数。', 'invalid-range');
@@ -236,12 +210,12 @@ export function readTalentParameter(
     if (offset) rank = { level: talent.level + offset, upperLevel: talent.upperLevel === undefined ? undefined : talent.upperLevel + offset };
   }
   const value = talentCurveValue(parameter.values, rank, (a, b) => a?.kind === b?.kind && a?.value === b?.value);
-  if (value === undefined && rank.upperLevel) return host.ops.missing(origin, binding.skillId + '.teamTalentLevel', binding.type, actorId, silentMissing);
-  if (value == null || !parameter?.type) return host.ops.missing(origin, binding.skillId + '.' + binding.parameterId, binding.type, actorId, silentMissing);
-  return host.ops.readFact(origin, binding.parameterId, binding.type, actorId, { value, provenance: 'derived', sourceRefs: talent.sourceRefs }, silentMissing);
+  if (value === undefined && rank.upperLevel) return host.missing(origin, binding.skillId + '.teamTalentLevel', binding.type, actorId, silentMissing);
+  if (value == null || !parameter?.type) return host.missing(origin, binding.skillId + '.' + binding.parameterId, binding.type, actorId, silentMissing);
+  return host.readFact(origin, binding.parameterId, binding.type, actorId, { value, provenance: 'derived', sourceRefs: talent.sourceRefs }, silentMissing);
 }
 
-export function hasMultipleOnField(evaluator: OnFieldCheckHost, context: CombatContext, frame: RuntimeReadFrame): boolean {
+export function hasMultipleOnField(evaluator: Pick<BindingReaderHost, 'scopedFact'>, context: CombatContext, frame: RuntimeReadFrame): boolean {
   return context.actors.filter(actor => {
     const value = evaluator.scopedFact({ kind: 'actor', id: actor.id }, 'onField', frame)?.value;
     return value?.kind === 'boolean' && value.value;

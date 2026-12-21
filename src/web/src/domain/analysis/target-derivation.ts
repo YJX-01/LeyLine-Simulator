@@ -1,4 +1,3 @@
-import { toRaw } from 'vue';
 import { syncReplacedActorSetBuffs } from '@leyline/engine';
 import {
   createTalentRankReader,
@@ -7,21 +6,49 @@ import {
   type DamageCalculatorDocument,
   type Project,
 } from '@leyline/schema';
-import type { AccountArtifact, AccountCharacter } from '../../domain/account/account';
-import { calculationArtifact, resolveBuildEquipment } from '../../domain/account/build-snapshot';
-import { collectEquippedOutsideTeamIds, forceExpectedCritProject } from '../../domain/analysis/optimization';
-import type { OptimizationCandidateView } from '../../domain/analysis/types';
-import { calculatorHitChoices, calculatorHitElement, calculatorOnFieldActor, resolveDamagePresentation } from '../../domain/calculator';
-import { damageFamilyLabel } from '../../domain/shared/workbench-labels';
-import { resolveDamageRecordIdsInRange, resolveSelectedDamageRecordIds } from '../../domain/timeline';
-import type { TimelineTimeRange } from '../../stores/axis/axis-editor';
-import type { TimelineAnalysisScope } from '../../stores/workspace/calculator-session';
+import type { AccountArtifact, AccountCharacter } from '../account/account';
+import { calculationArtifact, resolveBuildEquipment } from '../account/build-snapshot';
+import { calculatorHitChoices, calculatorHitElement, calculatorOnFieldActor, resolveDamagePresentation } from '../calculator';
+import { damageFamilyLabel, recordLabel } from '../shared/workbench-labels';
+import { resolveDamageRecordIdsInRange, resolveSelectedDamageRecordIds, stripSeparatorDot } from '../timeline';
+import { collectEquippedOutsideTeamIds, forceExpectedCritProject } from './optimization';
+import type { OptimizationCandidateView, TimelineAnalysisScope, TimelineAnalysisTimeRange } from './types';
+
+export { collectEquippedOutsideTeamIds, forceExpectedCritProject };
 
 type DocumentTimelineRecord = DamageCalculatorDocument['project']['timeline'][number];
 type DocumentActor = DamageCalculatorDocument['project']['candidate']['actors'][number];
 
-function cloneRawDocument(doc: DamageCalculatorDocument): DamageCalculatorDocument {
-  return JSON.parse(JSON.stringify(toRaw(doc))) as DamageCalculatorDocument;
+const TIMELINE_SCOPE_LABELS: Record<TimelineAnalysisScope, string> = {
+  selection: '当前框选',
+  'time-range': '时间区间',
+  objective: '轴目标',
+  all: '全轴伤害',
+};
+
+export interface AnalysisContextSummary {
+  selectedLabel: string;
+  roleName?: string;
+  teamName?: string;
+  standalone?: DocumentTimelineRecord['reactionEvent'];
+}
+
+export interface ActiveDocumentActors {
+  record: DocumentTimelineRecord | undefined;
+  actor: DocumentActor | undefined;
+  hitOwner: DocumentActor | undefined;
+}
+
+/** Proxy-safe plain JSON-value recursive clone (zero Vue dependency, zero JSON stringify roundtrip). */
+function cloneData<T>(value: T): T {
+  if (value === null || typeof value !== 'object') return value;
+  if (Array.isArray(value)) return value.map(item => cloneData(item)) as unknown as T;
+  const out: Record<string, unknown> = {};
+  for (const key of Object.keys(value as Record<string, unknown>)) {
+    const v = (value as Record<string, unknown>)[key];
+    if (v !== undefined) out[key] = cloneData(v);
+  }
+  return out as T;
 }
 
 export function deriveSavedDamageContext(
@@ -29,7 +56,7 @@ export function deriveSavedDamageContext(
   record: DocumentTimelineRecord | undefined,
   owner: DocumentActor | undefined,
   activeActor: DocumentActor | undefined,
-) {
+): AnalysisContextSummary {
   const queryCharacter = owner?.build?.character;
   const standalone = !record?.damage?.hit.hitId ? record?.reactionEvent : undefined;
   let selectedLabel = '';
@@ -111,12 +138,12 @@ export async function buildCandidateBuild(
   accountArtifacts: readonly AccountArtifact[],
   accountId: string,
 ): Promise<Build> {
-  const rawBase = JSON.parse(JSON.stringify(toRaw(baseBuild))) as Build;
+  const rawBase = cloneData(baseBuild);
   const calcArtifacts: Build['artifacts'] = [];
   for (const piece of pieces) {
     if (!piece.real) throw new Error('候选取件缺少数值属性记录。');
     const source = accountArtifacts.find(entry => entry.id === piece.id) ?? piece;
-    calcArtifacts.push(calculationArtifact(toRaw(source.real!), accountId));
+    calcArtifacts.push(calculationArtifact(cloneData(source.real!), accountId));
   }
   const resolved = await resolveBuildEquipment(calcArtifacts, { sets: rawBase.sets });
   const nextBuild: Build = {
@@ -132,8 +159,8 @@ export function createCandidateComparisonDocument(
   doc: DamageCalculatorDocument,
   nextBuild: Build,
 ): DamageCalculatorDocument {
-  const rawDoc = cloneRawDocument(doc);
-  const baselineProject = cloneRawDocument(doc).project;
+  const rawDoc = cloneData(doc);
+  const baselineProject = cloneData(doc.project);
   return {
     ...rawDoc,
     project: {
@@ -157,8 +184,6 @@ export function nextUniqueLoadoutName(baseName: string, existingNames: ReadonlyS
   }
   return finalName;
 }
-
-export { collectEquippedOutsideTeamIds, forceExpectedCritProject };
 
 /** Return whether a timeline damage/reaction record was authored in a non-expected crit mode. */
 export function recordNeedsExpectedReeval(
@@ -226,7 +251,7 @@ export function createTimelinePreviewProject(
   project: Project,
   nextBuildsByActorId: ReadonlyMap<string, Build>,
 ): Project {
-  const cloned = JSON.parse(JSON.stringify(toRaw(project))) as Project;
+  const cloned = cloneData(project);
   applyTimelineCandidateBuildsToDraft(cloned, nextBuildsByActorId);
   return cloned;
 }
@@ -236,7 +261,7 @@ export function resolveTimelineScopeRecordIds(
   project: Project | undefined,
   selectedIds: readonly string[],
   pinnedIds: readonly string[] = [],
-  timeRange: TimelineTimeRange | null = null,
+  timeRange: TimelineAnalysisTimeRange | null = null,
 ): Record<TimelineAnalysisScope, string[]> {
   if (!project) return { selection: [], 'time-range': [], objective: [], all: [] };
   const allIds = resolveSelectedDamageRecordIds(
@@ -289,4 +314,136 @@ export function resolveCalculatorVisual(
     }
   }
   return resolveDamagePresentation({ element: resolvedElement, reaction: request.reaction, real, standalone });
+}
+
+export function resolveTimelineScopeCounts(
+  recordIds: Record<TimelineAnalysisScope, readonly string[]>,
+): Record<TimelineAnalysisScope, number> {
+  return {
+    selection: recordIds.selection.length,
+    'time-range': recordIds['time-range'].length,
+    objective: recordIds.objective.length,
+    all: recordIds.all.length,
+  };
+}
+
+export function resolveAutoFallbackTimelineScope(
+  currentScope: TimelineAnalysisScope,
+  counts: Record<TimelineAnalysisScope, number>,
+): TimelineAnalysisScope {
+  if (currentScope !== 'selection' || counts.selection > 0) return currentScope;
+  if (counts['time-range'] > 0) return 'time-range';
+  if (counts.objective > 0) return 'objective';
+  return 'all';
+}
+
+export function resolveActiveDocumentActors(
+  doc: DamageCalculatorDocument | undefined,
+): ActiveDocumentActors {
+  if (!doc) return { record: undefined, actor: undefined, hitOwner: undefined };
+  const record = doc.recordId
+    ? doc.project.timeline.find(entry => entry.id === doc.recordId)
+    : undefined;
+  const actor = doc.project.candidate.actors.find(entry => entry.id === doc.actorId);
+  const hitOwner = record
+    ? doc.project.candidate.actors.find(entry => entry.id === record.actor)
+    : actor;
+  return { record, actor, hitOwner };
+}
+
+export function resolveTimelineTargetDisplay(input: {
+  project: Project | undefined;
+  singleRecord: DocumentTimelineRecord | undefined;
+  scope: TimelineAnalysisScope;
+  recordIds: readonly string[];
+}): { selectedLabel: string; roleName: string | undefined; teamName: string | undefined } {
+  const { project, singleRecord, scope, recordIds } = input;
+  if (!project) return { selectedLabel: '', roleName: undefined, teamName: undefined };
+
+  const selectedLabel = !recordIds.length
+    ? ''
+    : singleRecord
+      ? stripSeparatorDot(recordLabel(project, singleRecord.id))
+      : `${TIMELINE_SCOPE_LABELS[scope]} ${recordIds.length} 段伤害`;
+
+  const roleName = singleRecord
+    ? (() => {
+        const actor = project.candidate.actors.find(entry => entry.id === singleRecord.actor);
+        return actor?.name ?? actor?.build?.character.identity.name ?? project.name;
+      })()
+    : project.name || '未命名轴项目';
+
+  const teamName = singleRecord ? (project.name || '时间轴') : undefined;
+  return { selectedLabel, roleName, teamName };
+}
+
+export function resolveAnalysisDisplayLabels(input: {
+  isTimelineSource: boolean;
+  timelineDisplay: { selectedLabel: string; roleName: string | undefined; teamName: string | undefined };
+  savedContext: AnalysisContextSummary | undefined;
+  liveSummary: AnalysisContextSummary | undefined;
+  hasLoadedSaved: boolean;
+}): {
+  selectedLabel: string;
+  roleName: string | undefined;
+  teamName: string | undefined;
+} {
+  if (input.isTimelineSource) return input.timelineDisplay;
+  if (input.hasLoadedSaved) {
+    return {
+      selectedLabel: input.savedContext?.selectedLabel ?? '',
+      roleName: input.savedContext?.roleName,
+      teamName: input.savedContext?.teamName,
+    };
+  }
+  return {
+    selectedLabel: input.liveSummary?.selectedLabel ?? '',
+    roleName: input.liveSummary?.roleName,
+    teamName: input.liveSummary?.teamName,
+  };
+}
+
+export function buildTimelineTargetKey(input: {
+  projectId: string;
+  axisSig: string;
+  previewKey: string;
+  scope: TimelineAnalysisScope;
+  activeTimeRange: TimelineAnalysisTimeRange | null;
+  recordIds: readonly string[];
+}): string {
+  return JSON.stringify({
+    projectId: input.projectId,
+    axisSig: input.axisSig,
+    previewKey: input.previewKey,
+    scope: input.scope,
+    startMs: input.scope === 'time-range' ? (input.activeTimeRange?.startMs ?? null) : null,
+    endMs: input.scope === 'time-range' ? (input.activeTimeRange?.endMs ?? null) : null,
+    recordIds: input.recordIds,
+  });
+}
+
+export function resolveFavoriteLevelsMap(
+  artifactIds: readonly string[],
+  getFavoriteLevel: (artifactId: string) => number,
+): Record<string, number> {
+  const map: Record<string, number> = {};
+  for (const id of artifactIds) {
+    const level = getFavoriteLevel(id);
+    if (level > 0) map[id] = level;
+  }
+  return map;
+}
+
+export function resolvePendingTimelineHandoff(intent: {
+  scope: TimelineAnalysisScope;
+  recordIds?: readonly string[];
+  timeRange?: TimelineAnalysisTimeRange;
+}): {
+  selection: string[] | null;
+  timeRange: TimelineAnalysisTimeRange | null;
+} {
+  return {
+    selection: intent.scope === 'selection' && intent.recordIds?.length ? [...intent.recordIds] : null,
+    timeRange: intent.timeRange ? { ...intent.timeRange } : null,
+  };
 }

@@ -26,8 +26,9 @@ import { runVisualizationAnalysis } from '../../../../src/web/src/domain/analysi
 import type {
   AnalysisWorkerRequest,
   AnalysisWorkerResponse,
-  VisualizeWorkerRequest,
-} from '../../../../src/web/src/domain/analysis/types';
+} from '../../../../src/web/src/domain/analysis/worker-protocol';
+
+type VisualizeWorkerRequest = Extract<AnalysisWorkerRequest, { kind: 'visualize' }>;
 import {
   applyCalculatorBuffs,
   calculatorBuffChoices,
@@ -45,7 +46,7 @@ import {
   defaultEnemy,
 } from '../../../../src/web/src/domain/workbench/real-project';
 import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
-import { resolveTimelineScopeRecordIds } from '../../../../src/web/src/pages/analysis/analysis-target-derivation';
+import { resolveTimelineScopeRecordIds } from '../../../../src/web/src/domain/analysis/target-derivation';
 
 let artifactMain: Awaited<ReturnType<typeof getArtifactMain>>;
 let buildSources: Awaited<ReturnType<typeof getBuildSources>>;

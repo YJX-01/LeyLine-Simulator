@@ -2,25 +2,24 @@ import { computed, ref, watch } from 'vue';
 import { evaluateTimeline } from '@leyline/engine';
 import { findBuildHit, type EvaluationResult, type Project } from '@leyline/schema';
 import { teamArtifactEntries } from '../../domain/account/team-members';
-import { calculatorIntervals, emptyDamageRequest, resolveDamagePresentation } from '../../domain/calculator';
-import { calculatorBuffChoices } from '../../domain/calculator/buffs';
-import { buildDamageFormulaTree } from '../../domain/calculator/factors';
+import {
+  forceExpectedCritProject,
+  recordNeedsExpectedReeval,
+  resolveCalculatorVisual,
+} from '../../domain/analysis/target-derivation';
+import {
+  buildDamageFormulaTree,
+  calculatorBuffChoices,
+  calculatorIntervals,
+  emptyDamageRequest,
+  resolveDamagePresentation,
+} from '../../domain/calculator';
 import {
   buildTimelineDamageDiagnosis,
   buildTimelineRecordFormulaTree,
   summarizeTimelineDamageSelection,
 } from '../../domain/timeline';
-import {
-  forceExpectedCritProject,
-  recordNeedsExpectedReeval,
-  resolveCalculatorVisual,
-} from './analysis-target-derivation';
 import type { AnalysisPageSession, AnalysisTargetContext } from './damage-analysis-types';
-
-export interface UseAnalysisFormulaViewOptions {
-  session: AnalysisPageSession;
-  target: AnalysisTargetContext;
-}
 
 interface ExpectedTimelineCache {
   project: Project;
@@ -34,7 +33,7 @@ interface ExpectedTimelineCache {
  * Derive formula trees, buff lists, single-hit diagnostics, timeline damage summaries,
  * display values, and expected-crit timeline snapshot caching for the analysis page.
  */
-export function useAnalysisFormulaView({ session, target }: UseAnalysisFormulaViewOptions) {
+export function useAnalysisFormulaView({ session, target }: { session: AnalysisPageSession; target: AnalysisTargetContext }) {
   const { account } = session.stores;
   const { preview } = session.ui;
   const { calc, viz } = session.services;

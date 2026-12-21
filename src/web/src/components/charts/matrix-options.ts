@@ -3,7 +3,7 @@ import type {
   BuffChordGraphData,
   CritHeatmapData,
   TeamStatHeatmapData,
-} from '../../domain/analysis/chart-data';
+} from '../../domain/analysis/chart-series';
 import type { ChartOption } from './echarts-engine';
 import {
   baseTooltipStyle,

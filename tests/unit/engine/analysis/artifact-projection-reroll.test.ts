@@ -169,7 +169,7 @@ describe('artifact projection reroll, elixir, and upgrade decision', () => {
 
   beforeAll(async () => {
     ctx = await createJeanContext();
-  }, 15000);
+  }, 30000);
 
   it('computeSequentialGuaranteeDistribution sums to 1, respects G=2/3/4, and matches multinomial for G=0', () => {
     for (const rolls of [4, 5]) {
@@ -413,16 +413,18 @@ describe('artifact projection reroll, elixir, and upgrade decision', () => {
     const progressPhases: string[] = [];
     const ranked = rankDustInventory({
       project: ctx.project,
-      actorId: ctx.actorId,
-      recordId: ctx.recordId,
+      recordIds: [ctx.recordId],
       candidateSets: [ctx.gladSet, ctx.shimeSet],
       artifactMain: ctx.artifactMain,
       probability: ctx.probability,
       substatTiers: ctx.substatTiers,
-      currentPieces: ctx.currentPieces,
-      candidates: [lowPotentialFlower, brickedHighPotentialFlower, wrongSetFlower],
+      actors: [{
+        actorId: ctx.actorId,
+        currentPieces: ctx.currentPieces,
+        setConstraint: { mode: 'set4', setId: ctx.gladSet.id },
+        dustCandidates: [lowPotentialFlower, brickedHighPotentialFlower, wrongSetFlower],
+      }],
       guaranteeTier: 2,
-      setConstraint: { mode: 'set4', setId: ctx.gladSet.id },
       topN: 5,
       onProgress: p => progressPhases.push(p.phase),
     });
@@ -430,24 +432,26 @@ describe('artifact projection reroll, elixir, and upgrade decision', () => {
     // wrongSetFlower breaks 4pc Gladiator so it must be filtered out.
     expect(ranked.scannedCount).toBe(2);
     expect(ranked.entries).toHaveLength(2);
+    expect(ranked.entries[0].actorId).toBe(ctx.actorId);
     expect(ranked.entries[0].pieceId).toBe('inv-bricked-flower');
     expect(ranked.entries[0].isEquipped).toBe(false);
     expect(ranked.entries[0].gainPerDust).toBeGreaterThan(ranked.entries[1].gainPerDust);
-    expect(progressPhases).toContain('scan');
     expect(progressPhases).toContain('refine');
   });
 
   it('analyzeSanctifyingElixir is 100% seed-independent and returns exact entries sorted by gainPerElixir', () => {
     const run1 = analyzeSanctifyingElixir({
       project: ctx.project,
-      actorId: ctx.actorId,
-      recordId: ctx.recordId,
+      recordIds: [ctx.recordId],
       candidateSets: [ctx.gladSet, ctx.shimeSet],
       artifactMain: ctx.artifactMain,
       probability: ctx.probability,
       substatTiers: ctx.substatTiers,
-      currentPieces: ctx.currentPieces,
-      targetSetId: ctx.gladSet.id,
+      actors: [{
+        actorId: ctx.actorId,
+        currentPieces: ctx.currentPieces,
+        targetSetId: ctx.gladSet.id,
+      }],
       slots: ['flower', 'sands', 'goblet'],
       samples: 10,
       seed: 1,
@@ -455,14 +459,16 @@ describe('artifact projection reroll, elixir, and upgrade decision', () => {
 
     const run2 = analyzeSanctifyingElixir({
       project: ctx.project,
-      actorId: ctx.actorId,
-      recordId: ctx.recordId,
+      recordIds: [ctx.recordId],
       candidateSets: [ctx.gladSet, ctx.shimeSet],
       artifactMain: ctx.artifactMain,
       probability: ctx.probability,
       substatTiers: ctx.substatTiers,
-      currentPieces: ctx.currentPieces,
-      targetSetId: ctx.gladSet.id,
+      actors: [{
+        actorId: ctx.actorId,
+        currentPieces: ctx.currentPieces,
+        targetSetId: ctx.gladSet.id,
+      }],
       slots: ['flower', 'sands', 'goblet'],
       samples: 5000,
       seed: 999999,

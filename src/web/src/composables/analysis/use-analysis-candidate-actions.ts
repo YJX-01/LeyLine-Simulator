@@ -1,7 +1,6 @@
 import { evaluateTimeline } from '@leyline/engine';
 import type { StatKey } from '@leyline/schema';
 import type { AccountArtifact, AccountCharacter } from '../../domain/account/account';
-import type { OptimizationCandidateView } from '../../domain/analysis/types';
 import {
   applyTimelineCandidateBuildsToDraft,
   buildCandidateBuild,
@@ -10,15 +9,11 @@ import {
   createTimelinePreviewProject,
   nextUniqueLoadoutName,
   resolveActiveAccountCharacter,
-} from './analysis-target-derivation';
+} from '../../domain/analysis/target-derivation';
+import type { OptimizationCandidateView } from '../../domain/analysis/types';
 import type { AnalysisPageSession, AnalysisTargetContext } from './damage-analysis-types';
 
 export type { PreviewTimelineProjectState } from './damage-analysis-types';
-
-export interface UseAnalysisCandidateActionsDeps {
-  session: AnalysisPageSession;
-  target: AnalysisTargetContext;
-}
 
 function errorMessage(cause: unknown, fallback: string): string {
   return cause instanceof Error ? cause.message : fallback;
@@ -104,7 +99,7 @@ function saveTeamCandidateLoadouts(
 }
 
 /** Candidate preview comparison, timeline/calculator writeback, and account combination/loadout saving. */
-export function useAnalysisCandidateActions({ session, target }: UseAnalysisCandidateActionsDeps) {
+export function useAnalysisCandidateActions({ session, target }: { session: AnalysisPageSession; target: AnalysisTargetContext }) {
   const { account, combinations } = session.stores;
   const { viewMode, feedback, preview } = session.ui;
   const { calc, viz } = session.services;

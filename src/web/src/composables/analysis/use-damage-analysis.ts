@@ -3,12 +3,14 @@ import type { MarginalStatKey, RollTierMode } from '@leyline/engine';
 import type { DamageCalculatorDocument } from '@leyline/schema';
 import { tierValues } from '../../domain/account/artifact-rolls';
 import type {
-  AnalysisWorkerRequest,
-  AnalysisWorkerResponse,
   VisualizationAnalysisResult,
   VisualizationOptions,
   VisualizationTargetInput,
 } from '../../domain/analysis/types';
+import type {
+  AnalysisWorkerRequest,
+  AnalysisWorkerResponse,
+} from '../../domain/analysis/worker-protocol';
 
 const MARGINAL_STAT_KEYS: readonly MarginalStatKey[] = [
   'critRate',
@@ -98,14 +100,25 @@ export function useDamageAnalysis(options?: UseDamageAnalysisOptions) {
     let serializedTarget: VisualizationTargetInput | undefined;
     let serializedOptions: VisualizationOptions;
     try {
-      if (isDoc) {
-        serializedDocument = JSON.parse(JSON.stringify(toRaw(input))) as DamageCalculatorDocument;
+      const clonePlain = <T>(value: T): T => {
+        const raw = toRaw(value);
+        if (raw === null || typeof raw !== 'object') return raw;
+        if (Array.isArray(raw)) return raw.map(item => clonePlain(item)) as unknown as T;
+        const out: Record<string, unknown> = {};
+        for (const key of Object.keys(raw as Record<string, unknown>)) {
+          const v = (raw as Record<string, unknown>)[key];
+          if (v !== undefined) out[key] = clonePlain(v);
+        }
+        return out as T;
+      };
+      if ('kind' in input) {
+        serializedDocument = clonePlain(input);
       } else {
-        serializedTarget = JSON.parse(JSON.stringify(toRaw(input))) as VisualizationTargetInput;
+        serializedTarget = clonePlain(input);
       }
       const rawOptions = toRaw(visualizationOptions);
       const rollSteps = rawOptions.rollSteps
-        ? (JSON.parse(JSON.stringify(toRaw(rawOptions.rollSteps))) as Partial<Record<MarginalStatKey, number>>)
+        ? clonePlain(rawOptions.rollSteps)
         : buildRollSteps(rawOptions.tier);
       serializedOptions = {
         tier: rawOptions.tier,

@@ -29,11 +29,6 @@ export const DELTA_EPSILON = 1e-6;
 
 export type { AnalysisCritMode, RecordEntry };
 
-export interface PrepareHitsOptions {
-  /** Override crit mode across all prepared hits (e.g. 'expected' for dynamic timeline analysis). */
-  forceCritMode?: AnalysisCritMode;
-}
-
 export interface PreparedHitsContext {
   expanded: Project;
   records: readonly RecordEntry[];
@@ -45,10 +40,6 @@ export interface PreparedHitsContext {
   evaluate: () => number | null;
 }
 
-export interface PreparedHitContext extends PreparedHitsContext {
-  record: RecordEntry;
-}
-
 function normalizeRecordIds(recordIdOrIds: string | readonly string[]): string[] {
   if (typeof recordIdOrIds === 'string') return [recordIdOrIds];
   return [...new Set(recordIdOrIds)];
@@ -57,7 +48,7 @@ function normalizeRecordIds(recordIdOrIds: string | readonly string[]): string[]
 export function prepareExpandedHits(
   project: Project,
   recordIdOrIds: string | readonly string[],
-  options?: PrepareHitsOptions,
+  options?: { forceCritMode?: AnalysisCritMode },
 ): PreparedHitsContext | null {
   const parsed = projectSchema.safeParse(project);
   if (!parsed.success) return null;
@@ -152,19 +143,6 @@ export function prepareExpandedHits(
     setEffectRevisions,
     evaluateEach,
     evaluate,
-  };
-}
-
-export function prepareExpandedHit(
-  project: Project,
-  recordId: string,
-  options?: PrepareHitsOptions,
-): PreparedHitContext | null {
-  const prepared = prepareExpandedHits(project, [recordId], options);
-  if (!prepared) return null;
-  return {
-    ...prepared,
-    record: prepared.records[0],
   };
 }
 

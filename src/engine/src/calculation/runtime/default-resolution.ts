@@ -19,7 +19,7 @@ import {
 } from '@leyline/schema';
 import type { CompiledFormula } from '../core/compile';
 import type { CalculationSession, TraceOrigin } from '../core/session';
-import { eventOrder, type EffectInstance } from './effects';
+import { eventOrder, type RuntimeEffectInstance } from './effects';
 
 export type FormulaTemplateLookup = (ref: DefinitionRef) => CompiledFormula['configuration']['template'] | undefined;
 
@@ -111,8 +111,8 @@ export function collectConfirmedPredicateDefaults(
 }
 
 export function computeConfirmedPredicateDefaults(
-  instances: readonly EffectInstance[],
-  instance: EffectInstance,
+  instances: readonly RuntimeEffectInstance[],
+  instance: RuntimeEffectInstance,
   buffKey: string,
   lookup: FormulaTemplateLookup,
   keyOf: (ref: DefinitionRef) => string,
@@ -360,7 +360,7 @@ export interface FactResolutionFrame extends CombatFrame {
   evaluatingStage?: 'predicate' | 'value';
   ignorePresets?: boolean;
   excluded: ReadonlySet<string>;
-  instance: EffectInstance | null;
+  instance: RuntimeEffectInstance | null;
   confirmedPredicateDefaults?: ReadonlyMap<string, Value>;
 }
 

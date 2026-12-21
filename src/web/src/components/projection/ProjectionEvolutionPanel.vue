@@ -8,7 +8,6 @@ import {
   type FarmingStartMode,
   type OptimizerSetConstraint,
   type OptimizerStatConstraints,
-  type TeamFarmingEvolutionResult,
 } from '@leyline/engine';
 import type {
   EvolutionTaskPayload,
@@ -33,23 +32,15 @@ import {
   formatSignedGainPct,
   PROJECTION_SLOT_ORDER,
   type EvolutionXAxisMode,
+  type SetEntry,
+  type TeamActorLocalState,
+  type TeamActorOptionInput,
 } from './projection-charts';
 
 type TargetSetMode = 'set4' | 'set22' | 'any';
 
-interface TeamActorOptionInput {
-  actorId: string;
-  actorName: string;
-  defaultSetConstraint: OptimizerSetConstraint;
-}
-
-interface TeamActorLocalState {
-  included: boolean;
-  targetSetId: string;
-}
-
 const props = defineProps<{
-  sets: readonly { id: string; name: string; rarities: number[] }[];
+  sets: readonly SetEntry[];
   defaultSetId: string;
   baseDamage: number | null;
   running: boolean;
@@ -58,7 +49,7 @@ const props = defineProps<{
   result: FarmingEvolutionResult | null;
   isTeamMode?: boolean;
   teamActors?: readonly TeamActorOptionInput[];
-  teamResult?: TeamFarmingEvolutionResult | null;
+  teamResult?: FarmingEvolutionResult | null;
 }>();
 
 const emit = defineEmits<{

@@ -22,7 +22,7 @@ import { useArtifactProjection } from '../../../../src/web/src/composables/analy
 import type {
   AnalysisWorkerRequest,
   AnalysisWorkerResponse,
-} from '../../../../src/web/src/domain/analysis/types';
+} from '../../../../src/web/src/domain/analysis/worker-protocol';
 import { createDamageCalculation } from '../../../../src/web/src/domain/calculator';
 import {
   runProjectionTask,

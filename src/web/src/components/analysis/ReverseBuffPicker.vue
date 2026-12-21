@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useId } from 'vue';
+import { computed, ref, toRaw, useId } from 'vue';
 import type { Value } from '@leyline/schema';
 import {
   buffOriginTone,
@@ -43,7 +43,14 @@ const term = computed(() => query.value.trim().toLowerCase());
 const selectedGroupIds = ref<string[]>([]);
 const stateFilter = ref<'all' | ReverseBuffLockState>('all');
 const collapsedGroups = ref(new Set<string>());
-const draft = ref<Record<string, ReverseBuffConstraint>>(JSON.parse(JSON.stringify(props.constraints)));
+const draft = ref<Record<string, ReverseBuffConstraint>>(
+  Object.fromEntries(
+    Object.entries(toRaw(props.constraints)).map(([k, v]) => {
+      const raw = toRaw(v);
+      return [k, { ...raw, ...(raw.factOverrides ? { factOverrides: structuredClone(toRaw(raw.factOverrides)) } : {}) }];
+    }),
+  ),
+);
 
 const stateOptions: { value: ReverseBuffLockState; label: string }[] = [
   { value: 'unknown', label: '未知' },
