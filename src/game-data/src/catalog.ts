@@ -2,9 +2,8 @@
 import { DATA_VERSION } from './version';
 import loaders from 'virtual:leyline-catalog/loaders';
 import artifactMain from '../data/tables/artifact-main.json';
-import stellarSwirl from '../data/tables/stellar-swirl.json';
 export { DATA_VERSION };
-export const stellarSwirlCoefficients = Object.freeze(stellarSwirl);
+export { stellarSwirlCoefficients } from './calculation-library';
 import type {
   ArtifactItem,
   ArtifactMainTable,

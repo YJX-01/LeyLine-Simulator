@@ -1,14 +1,17 @@
-import { APP_VERSION, storageKeyFor } from '@leyline/schema/version';
+import { APP_VERSION } from '@leyline/schema/version';
 import { packDocument, unpackDocument } from '../../../src/web/src/domain/shared/content-document';
 import { exportCharacterSnapshot } from '../../../src/web/src/domain/imports/structured-character-import';
 import { existsSync, readFileSync } from 'node:fs';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createPinia, disposePinia, setActivePinia } from 'pinia';
 import { createAccount, parseAccount } from '../../../src/web/src/domain/account/account';
+import { emptyAccountExtras } from '../../../src/web/src/domain/account/account-record';
+import { buildProfileIndex } from '../../../src/web/src/domain/account/vault-records';
 import { previewEnkaImport } from '../../../src/web/src/domain/imports/enka-import';
 import { createEmptyProject, importProject } from '../../../src/web/src/domain/workbench/workbench-project';
 import { addActorFromBuild } from '../../../src/web/src/domain/workbench/real-project';
 import { parseCharacterDefinition } from '../../../src/web/src/domain/imports/character-definition';
+import { resetMemoryVaultForTests, saveVaultBatch, setAxisRecovery } from '../../../src/web/src/platform/account-vault';
 import { useAccountStore } from '../../../src/web/src/stores/account/account';
 import { useCharacterLoadoutsStore } from '../../../src/web/src/stores/library/character-loadouts';
 import { useSavedTeamsStore } from '../../../src/web/src/stores/library/saved-teams';
@@ -73,18 +76,22 @@ it.skipIf(!existsSync('.references/enka/official-example.json'))('ignores retire
   } finally {disposePinia(pinia);}
 });
 
-it.skipIf(!existsSync('.references/enka/official-example.json'))('restores current account, configuration, team and recovery snapshots directly', async () => {
+it.skipIf(!existsSync('.references/enka/official-example.json'))('restores current account, configuration, team and recovery snapshots directly from the single vault', async () => {
+  resetMemoryVaultForTests();
   const {account,project}=await recordedDocuments(),character=account.characters[0];
   const configurations=[{id:character.id,name:character.name,accountId:account.id,characterId:character.id,snapshot:{...account,characters:[character]}}];
-  const teams=[{id:project.id,name:character.name,project}];
-  const memory=new Map([
-    [storageKeyFor('account'),JSON.stringify(packDocument('account',account))],[storageKeyFor('character-loadouts'),JSON.stringify(packDocument('character-loadouts',configurations))],
-    [storageKeyFor('saved-teams'),JSON.stringify(packDocument('saved-teams',teams))],
-    [storageKeyFor('axis-recovery'),JSON.stringify(packDocument('axis-recovery',{project,savedProject:null}))],
-  ]);
-  vi.stubGlobal('localStorage',{getItem:(key:string)=>memory.get(key)??null,setItem:(key:string,value:string)=>memory.set(key,value)});
+  const teams=[{id:project.id,name:character.name,accountId:account.id,project}];
+  const now=new Date().toISOString();
+  const fullRecord={
+    meta:{id:account.id,name:account.name,order:0,createdAt:now,updatedAt:now},
+    account,
+    extras:{...emptyAccountExtras(),loadouts:configurations,teams},
+  };
+  await saveVaultBatch({activeAccountId:account.id,profiles:[buildProfileIndex(fullRecord)]},[fullRecord]);
+  setAxisRecovery(account.id,JSON.stringify(packDocument('axis-recovery',{project,savedProject:null})));
   const pinia=createPinia();setActivePinia(pinia);
   try {
+    await useAccountStore().hydrate();
     expect(useAccountStore().account).toEqual(account);
     expect(useCharacterLoadoutsStore().loadouts).toEqual(configurations);
     expect(useSavedTeamsStore().teams).toEqual(teams);

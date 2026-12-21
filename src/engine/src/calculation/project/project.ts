@@ -691,6 +691,10 @@ export function createSingleHitScalarEvaluator(baseProject: Project): SingleHitS
         attachFieldPresenceStates({ ...baseWorld, timeline: [record], buffs, effectRevisions }, context);
       }
       const evalRuntime: Runtime = { ...baseRuntime, context };
+      if (baseProject.actionStates?.length) {
+        evaluateProjectStates(evalRuntime, baseProject.actionStates);
+        updateHitOccurrences(evalRuntime, [record]);
+      }
 
       if (record.sceneHit) {
         const res = evaluateRuntimeHit(evalRuntime, record.actor, record);

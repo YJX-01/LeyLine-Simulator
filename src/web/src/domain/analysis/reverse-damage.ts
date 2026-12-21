@@ -13,7 +13,7 @@ import {
   type ReverseSearchMatch,
   type ReverseSearchProgress,
 } from '@leyline/engine';
-import { stellarSwirlCoefficients } from '@leyline/game-data';
+import { stellarSwirlCoefficients } from '@leyline/game-data/calculation-library';
 import {
   DEFAULT_COMBAT_BASELINE,
   createTalentRankReader,
@@ -74,33 +74,6 @@ import type {
   ReverseOrdinaryReaction,
   ReverseSearchEstimate,
 } from './types';
-
-type LegacyReverseExtras = {
-  lockedHit?: ReverseLockedHit;
-  lockedHitDamage?: DamageRequest;
-  partyInfusion?: 'any' | 'none' | 'pyro' | 'cryo' | 'hydro';
-  personalInfusion?: 'any' | 'true' | 'false';
-  absorbedElement?: 'any' | 'none' | Element;
-  stellarSwirlCoefficients?: Readonly<Record<string, number>>;
-  maxResults?: number;
-  maxEvaluations?: number;
-};
-
-function resolveReverseInputs(input: ReverseDamageInput) {
-  const legacy = input.options as ReverseDamageInput['options'] & LegacyReverseExtras;
-  const lockedHit = input.lockedHit ?? legacy.lockedHit;
-  const lockedHitDamage = (lockedHit?.kind === 'hit' ? lockedHit.damage : undefined) ?? legacy.lockedHitDamage;
-  return {
-    lockedHit,
-    lockedHitDamage,
-    partyInfusion: input.infusion?.party ?? legacy.partyInfusion,
-    personalInfusion: input.infusion?.personal ?? legacy.personalInfusion,
-    absorbedElement: input.infusion?.absorbed ?? legacy.absorbedElement,
-    stellarSwirlCoefficients: legacy.stellarSwirlCoefficients ?? stellarSwirlCoefficients,
-    maxResults: input.maxResults ?? legacy.maxResults,
-    maxEvaluations: input.maxEvaluations ?? legacy.maxEvaluations,
-  };
-}
 
 export interface ReverseDamageHooks {
   onProgress?: (progress: ReverseSearchProgress) => void;
@@ -313,8 +286,8 @@ export function collectTeamReverseBuffCards(
 }
 
 function buildScenarios(input: ReverseDamageInput, teamChoiceIds: ReadonlySet<string>): ScenarioMeta[] {
-  const { project, actorId, options } = input;
-  const resolved = resolveReverseInputs(input);
+  const { project, actorId, options, lockedHit: locked, infusion } = input;
+  const lockedHitDamage = locked?.kind === 'hit' ? locked.damage : undefined;
   const actor = project.candidate.actors.find(entry => entry.id === actorId);
   if (!actor?.build) return [];
   const build = actor.build;
@@ -322,7 +295,6 @@ function buildScenarios(input: ReverseDamageInput, teamChoiceIds: ReadonlySet<st
   const allChoices = calculatorHitChoices(character, build, createTalentRankReader(project.candidate.actors), character.metadata.calculator, project.candidate.actors, actorId);
   const scenarios: ScenarioMeta[] = [];
   const allowedCrit: ('critical' | 'noncritical')[] = options.critFilter === 'any' ? ['critical', 'noncritical'] : [options.critFilter];
-  const locked = resolved.lockedHit;
 
   if (locked?.kind !== 'reaction') {
     const candidateHits = locked?.kind === 'hit'
@@ -334,8 +306,8 @@ function buildScenarios(input: ReverseDamageInput, teamChoiceIds: ReadonlySet<st
       if (!selected) continue;
       const baseProject = makeBaseProject(project);
       const recordId = 'rev-hit';
-      const initialDamage: DamageRequest = locked?.kind === 'hit' && resolved.lockedHitDamage
-        ? cloneDamage(resolved.lockedHitDamage)
+      const initialDamage: DamageRequest = lockedHitDamage
+        ? cloneDamage(lockedHitDamage)
         : emptyDamageRequest();
       initialDamage.hit = { ...choice.ref, definition: { ...choice.ref.definition } };
       baseProject.timeline.push({ id: recordId, actor: actorId, kind: 'damage', timeMs: 0, order: 0, damage: initialDamage });
@@ -354,7 +326,7 @@ function buildScenarios(input: ReverseDamageInput, teamChoiceIds: ReadonlySet<st
 
       let elVariants: { damage: DamageRequest; infusionLabel?: string }[] = [{ damage: cloneDamage(recDamage) }];
       if (partyOpts.size > 0) {
-        const vals = resolved.partyInfusion && resolved.partyInfusion !== 'any' ? [resolved.partyInfusion] : ['none', ...partyOpts.keys()];
+        const vals = infusion?.party && infusion.party !== 'any' ? [infusion.party] : ['none', ...partyOpts.keys()];
         elVariants = elVariants.flatMap(v => vals.map(val => {
           const next = cloneDamage(v.damage);
           putHitFact(next.facts ??= [], { kind: 'event' }, partyInfusionFact, { kind: 'enum', value: val });
@@ -362,7 +334,7 @@ function buildScenarios(input: ReverseDamageInput, teamChoiceIds: ReadonlySet<st
         }));
       }
       if (selectablePersonal) {
-        const vals = resolved.personalInfusion === 'true' ? [true] : resolved.personalInfusion === 'false' ? [false] : [false, true];
+        const vals = infusion?.personal === 'true' ? [true] : infusion?.personal === 'false' ? [false] : [false, true];
         elVariants = elVariants.flatMap(v => vals.map(val => {
           const next = cloneDamage(v.damage);
           writeCalculatorPersonalInfusion(next, actorId, selectablePersonal.key, val);
@@ -371,7 +343,7 @@ function buildScenarios(input: ReverseDamageInput, teamChoiceIds: ReadonlySet<st
       }
       if (absorbedSpec) {
         const allAbs = [...(absorbedSpec.allowNone ? ['none'] : []), ...absorbedSpec.options];
-        const vals = resolved.absorbedElement && resolved.absorbedElement !== 'any' ? (allAbs.includes(resolved.absorbedElement) ? [resolved.absorbedElement] : []) : allAbs;
+        const vals = infusion?.absorbed && infusion.absorbed !== 'any' ? (allAbs.includes(infusion.absorbed) ? [infusion.absorbed] : []) : allAbs;
         elVariants = elVariants.flatMap(v => vals.map(val => {
           const next = cloneDamage(v.damage);
           putHitFact(next.facts ??= [], { kind: 'event' }, 'absorbedElement', { kind: 'enum', value: val });
@@ -449,7 +421,7 @@ function buildScenarios(input: ReverseDamageInput, teamChoiceIds: ReadonlySet<st
 
   const rules: CalculationBundle | undefined = project.reactionRules;
   if (rules && (locked?.kind === 'reaction' || options.includeStandaloneReactions)) {
-    const coeffs = resolved.stellarSwirlCoefficients;
+    const coeffs = stellarSwirlCoefficients;
     const pushStandalone = (family: SingleContributorReaction, element: ProjectReaction['element'], coefficient: number | undefined, stageName: string | undefined, critModes: ('critical' | 'noncritical')[]) => {
       if (options.elements?.length && !options.elements.includes(element as Element)) return;
       for (const crit of critModes) {
@@ -619,8 +591,8 @@ function makeMatch(
 
 /** Compute a fast (<1ms) live search-space estimate for UI feedback as the user locks known conditions. */
 export function estimateReverseSearchSpace(input: ReverseDamageInput, precomputedCards?: readonly CalculatorBuffCard[]): ReverseSearchEstimate {
-  const { project, actorId, options } = input;
-  const resolved = resolveReverseInputs(input);
+  const { project, actorId, options, lockedHit } = input;
+  const lockedHitDamage = lockedHit?.kind === 'hit' ? lockedHit.damage : undefined;
   const actor = project.candidate.actors.find(entry => entry.id === actorId);
   if (!actor?.build) return { candidateHits: 0, scenarioCount: 0, unknownBuffCount: 0, lockedOnCount: 0, lockedOffCount: 0, estimatedCombinations: 0 };
   const build = actor.build;
@@ -629,8 +601,8 @@ export function estimateReverseSearchSpace(input: ReverseDamageInput, precompute
   let candidateHits = 0;
   let scenarioCount = 0;
 
-  if (resolved.lockedHit?.kind === 'hit') {
-    const locked = resolved.lockedHit;
+  if (lockedHit?.kind === 'hit') {
+    const locked = lockedHit;
     const choice = allChoices.find(i => i.hitId === locked.hitId && definitionKey(i.ref.definition) === definitionKey(locked.hitRef.definition));
     if (choice) {
       candidateHits = 1;
@@ -639,9 +611,9 @@ export function estimateReverseSearchSpace(input: ReverseDamageInput, precompute
       const rxCount = options.reactions?.length ? Math.max(1, legalRx.filter(r => options.reactions!.includes(r)).length) : legalRx.length;
       scenarioCount = rxCount * (sel?.hit.critical === 'always' ? (options.critFilter === 'noncritical' ? 0 : 1) : critMul);
     }
-  } else if (resolved.lockedHit?.kind === 'reaction') {
+  } else if (lockedHit?.kind === 'reaction') {
     candidateHits = 1;
-    scenarioCount = isTransformative(resolved.lockedHit.family) ? 1 : critMul;
+    scenarioCount = isTransformative(lockedHit.family) ? 1 : critMul;
   } else {
     for (const choice of allChoices) {
       if (!choice.available || choice.teamRequirement || !matchesGroup(choice.group, options.damageGroups)) continue;
@@ -661,7 +633,7 @@ export function estimateReverseSearchSpace(input: ReverseDamageInput, precompute
     }
   }
 
-  const cards = precomputedCards ?? collectTeamReverseBuffCards(project, actorId, resolved.lockedHit, resolved.lockedHitDamage).cards;
+  const cards = precomputedCards ?? collectTeamReverseBuffCards(project, actorId, lockedHit, lockedHitDamage).cards;
   const atoms = cardsToAtoms(cards, project);
   const effective = resolveLinkedAtomLocks(atoms, options.buffConstraints);
   let lockedOnCount = 0;
@@ -681,9 +653,9 @@ export function estimateReverseSearchSpace(input: ReverseDamageInput, precompute
 
 /** Reverse-infer the closest hit types, reactions, crit states, and buff combinations ranked by distance to target damage. */
 export function runReverseDamageSearch(input: ReverseDamageInput, hooks?: ReverseDamageHooks): ReverseDamageResult {
-  const resolved = resolveReverseInputs(input);
   const target = input.options.targetDamage;
-  const maxResults = Math.max(1, resolved.maxResults ?? 6);
+  const maxResults = Math.max(1, input.maxResults ?? 6);
+  const lockedHitDamage = input.lockedHit?.kind === 'hit' ? input.lockedHit.damage : undefined;
   if (!Number.isFinite(target) || target <= 0) {
     return { status: 'completed', matches: [], stats: { candidateHits: 0, survivingHits: 0, evaluated: 0, pruned: 0, elapsedMs: 0, truncated: false }, message: '请填写大于 0 的目标伤害值。' };
   }
@@ -696,8 +668,8 @@ export function runReverseDamageSearch(input: ReverseDamageInput, hooks?: Revers
   const { cards, choices } = collectTeamReverseBuffCards(
     normalizedInput.project,
     normalizedInput.actorId,
-    resolved.lockedHit,
-    resolved.lockedHitDamage,
+    normalizedInput.lockedHit,
+    lockedHitDamage,
   );
   const teamAtoms = cardsToAtoms(cards, normalizedInput.project);
   const teamChoiceIds = new Set(choices.map(c => c.id));
@@ -715,7 +687,7 @@ export function runReverseDamageSearch(input: ReverseDamageInput, hooks?: Revers
       enableBinarySearchStacks: normalizedInput.options.enableBinarySearchStacks,
       locks: normalizedInput.options.buffConstraints as Readonly<Record<string, ReverseBuffLock>>,
       maxResults,
-      maxEvaluations: resolved.maxEvaluations,
+      maxEvaluations: normalizedInput.maxEvaluations,
     },
     hooks,
   );

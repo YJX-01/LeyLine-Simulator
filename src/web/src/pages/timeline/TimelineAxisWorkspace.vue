@@ -667,7 +667,18 @@ defineExpose({ requestLeave, closeCandidateTeam });
 </template>
 
 <style scoped>
-.axis-save-status { padding-inline: 8px; font-size: var(--font-timeline-compact); }
-.axis-status-hint { max-width: min(100%, 28ch); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--font-timeline-compact); }
-.axis-float-toggle[aria-pressed='true'] { border-color: var(--element-anemo-primary); }
+.axis-save-status {
+  padding-inline: 8px;
+  font-size: var(--font-timeline-compact);
+}
+.axis-status-hint {
+  max-width: min(100%, 28ch);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-timeline-compact);
+}
+.axis-float-toggle[aria-pressed='true'] {
+  border-color: var(--element-anemo-primary);
+}
 </style>

@@ -19,7 +19,7 @@ const creditsOpen = ref(false);
     <AxisAutosaveSettings />
     <TimelineShortcutSettings />
     <details class="theme-settings">
-      <summary>界面配色 · 七元素三阶</summary>
+      <summary>界面配色（七元素三阶）</summary>
       <ThemePalette />
     </details>
     <details class="settings-about">

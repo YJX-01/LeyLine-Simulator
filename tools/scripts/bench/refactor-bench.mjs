@@ -314,6 +314,8 @@ async function runSuite() {
       const res = reverseDamage.runReverseDamageSearch({
         project: revProject,
         actorId: revXlId,
+        maxResults: 6,
+        maxEvaluations: 300,
         options: {
           targetDamage,
           critFilter: 'any',
@@ -322,8 +324,6 @@ async function runSuite() {
           includeStandaloneReactions: false,
           buffConstraints: {},
           enableBinarySearchStacks: true,
-          maxResults: 6,
-          maxEvaluations: 300,
         },
       });
       if ((res.status !== 'completed' && res.status !== 'budget-reached') || !res.matches.length) {

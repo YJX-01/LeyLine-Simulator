@@ -631,7 +631,26 @@ button.reverse-team { container-type: inline-size; grid-template-columns: minmax
 .buff-chip-name { font-weight: 600; }
 .buff-chip-meta { font-weight: 700; color: var(--element-hydro-deep); font-variant-numeric: tabular-nums; }
 .match-factors { padding: 12px; border-top: 1px solid var(--line); background: var(--surface-raised); }
-@container reverse (max-width: 820px) { .target-grid { grid-template-columns: minmax(0, 1fr); } .slot-pair :deep(.configuration-body > .effective-roll-summary.inline.readonly.stacked) { display: none; } }
-@media (max-width: 680px) { .slot-pair, .progress-metrics { grid-template-columns: minmax(0, 1fr); } .slot-pair { grid-auto-rows: 114px; } }
-@media (prefers-reduced-motion: reduce) { .progress-track > i { transition: none; } }
+@container reverse (max-width: 820px) {
+  .target-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .slot-pair :deep(.configuration-body > .effective-roll-summary.inline.readonly.stacked) {
+    display: none;
+  }
+}
+@media (max-width: 680px) {
+  .slot-pair,
+  .progress-metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .slot-pair {
+    grid-auto-rows: 114px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .progress-track > i {
+    transition: none;
+  }
+}
 </style>

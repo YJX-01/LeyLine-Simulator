@@ -1,6 +1,9 @@
 import resonanceData from '../data/calculation/resonances.json' with { type: 'json' };
+import stellarSwirl from '../data/tables/stellar-swirl.json' with { type: 'json' };
 import { grantBuffs } from '@leyline/schema/buffs';
 import type { CalculationBundle, DefinitionRef, EffectDefinition, SourceRecord } from '@leyline/schema';
+
+export const stellarSwirlCoefficients = Object.freeze(stellarSwirl);
 
 const collections = ['sources', 'tables', 'formulas', 'attributes', 'effects', 'stateMachines', 'aggregates'] as const;
 type CollectionField = typeof collections[number];
@@ -60,19 +63,23 @@ function normalizeUnpreparedRefs<T>(value: T): T {
   return out as T;
 }
 
+const normalizedBundles = new WeakSet<object>();
+
 function isAlreadyNormalized(input: BundleLike): input is CalculationBundle {
-  if (input.__leylineNormalized) return true;
+  if (input.__leylineNormalized || normalizedBundles.has(input)) return true;
   if (!Array.isArray(input.sources) || !Array.isArray(input.tables) || !Array.isArray(input.formulas)
     || !Array.isArray(input.attributes) || !Array.isArray(input.effects)
     || !Array.isArray(input.stateMachines) || !Array.isArray(input.aggregates)) {
     return false;
   }
   for (const field of ['tables', 'formulas', 'attributes', 'effects', 'stateMachines', 'aggregates'] as const) {
-    const first = input[field]?.[0] as { identity?: { namespace?: unknown }; sources?: unknown; requirements?: unknown } | undefined;
-    if (!first) continue;
-    if (typeof first.identity?.namespace !== 'string' || !Array.isArray(first.sources)) return false;
-    if (field === 'stateMachines' && !Array.isArray(first.requirements)) return false;
+    for (const item of input[field] ?? []) {
+      const entry = item as { identity?: { namespace?: unknown }; sources?: unknown; requirements?: unknown };
+      if (typeof entry.identity?.namespace !== 'string' || !Array.isArray(entry.sources)) return false;
+      if (field === 'stateMachines' && !Array.isArray(entry.requirements)) return false;
+    }
   }
+  normalizedBundles.add(input);
   return true;
 }
 

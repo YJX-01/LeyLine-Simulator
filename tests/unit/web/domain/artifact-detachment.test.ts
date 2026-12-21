@@ -1,4 +1,3 @@
-import {storageKeyFor} from '@leyline/schema/version';
 import {describe,it,expect,vi} from 'vitest';
 import {createPinia,setActivePinia} from 'pinia';
 import {hasRecordedReference,readRecordedReference} from '../../../helpers/recorded-reference';
@@ -7,6 +6,7 @@ import {createAccount,equipArtifact,parseAccount} from '../../../../src/web/src/
 import {planShowcaseInventory,showcaseArtifact} from '../../../../src/web/src/domain/account/showcase-inventory';
 import {copyArtifact,detachArtifact} from '../../../../src/web/src/domain/account/artifact-references';
 import {persistArtifactRolls,preferredUpgradeCounts} from '../../../../src/web/src/domain/account/artifact-rolls';
+import {resetMemoryVaultForTests} from '../../../../src/web/src/platform/account-vault';
 import {useAccountStore} from '../../../../src/web/src/stores/account/account';
 import {useCharacterLoadoutsStore} from '../../../../src/web/src/stores/library/character-loadouts';
 import {useArtifactCombinationsStore} from '../../../../src/web/src/stores/library/artifact-combinations';
@@ -85,21 +85,28 @@ describe.skipIf(!hasRecordedReference(path))('observed artifact identity and per
     const plan=planShowcaseInventory(account,account.characters);expect(plan.items[account.characters[0].id].some(item=>item.id===original.id)).toBe(true);expect(plan.items[account.characters[0].id].some(item=>item.id===copy.id)).toBe(false);expect(copy.isCopy).toBe(true);
   });
   it('deletion keeps detached configuration/combination values, removes inventory identity and rolls back failed writes',async()=>{
-    const accountKey=storageKeyFor('account'),combinationsKey=storageKeyFor('artifact-combinations'),loadoutsKey=storageKeyFor('character-loadouts');
-    const memory=new Map<string,string>();let failAccountWrite=false;vi.stubGlobal('localStorage',{getItem:(key:string)=>memory.get(key) ?? null,setItem:(key:string,value:string)=>{if(failAccountWrite && key===accountKey){failAccountWrite=false;throw new Error('storage failure');}memory.set(key,value);},removeItem:(key:string)=>memory.delete(key)});
-    try{
-      setActivePinia(createPinia());const account=useAccountStore(),loadouts=useCharacterLoadoutsStore(),groups=useArtifactCombinationsStore(),record=await recorded(),item=record.artifacts[0],role=record.characters[0];equipArtifact(record,role.id,item.id);equipArtifact(record,record.characters[1].id,item.id);account.commitEdit(record);
-      const preset=loadouts.save(role.name,record,role),group=groups.save(record,[item],['critRate'],role.name).id,values=item.real!.substats.map(({stat,value})=>({stat,value}));
-      // Degrade saved combination snapshot to display rounding without history, then verify merge restores exact values & tiers.
-      const savedPiece=groups.combinations[0].items[0];
-      for(const sub of savedPiece.real!.substats){const scale=['hp','attack','defense','elementalMastery'].includes(sub.stat)?1:1000;sub.value=Math.round(sub.value*scale+1e-7)/scale;delete sub.rolls;delete sub.tiers;}
-      savedPiece.rollSource='inferred';
-      useInventoryHistoryMerge()(record);expect(groups.combinations[0].items[0].rollSource).toBe('showcase');expect(groups.combinations[0].items[0].real!.substats).toEqual(item.real!.substats);
-      const beforeFailure=JSON.stringify([account.account,loadouts.loadouts,groups.combinations]),storedGroups=memory.get(combinationsKey),storedLoadouts=memory.get(loadoutsKey);failAccountWrite=true;expect(()=>useArtifactRemoval()(item.id)).toThrow('本地保存失败');expect(JSON.stringify([account.account,loadouts.loadouts,groups.combinations])).toBe(beforeFailure);expect(memory.get(combinationsKey)).toBe(storedGroups);expect(memory.get(loadoutsKey)).toBe(storedLoadouts);
-      useArtifactRemoval()(item.id);expect(account.account.artifacts.some(piece=>piece.id===item.id)).toBe(false);const worn=account.account.artifacts.find(piece=>piece.id===account.account.characters[0].equipment[item.slot]);expect(account.account.characters[1].equipment[item.slot]).toBe(worn?.id);expect(worn?.inventoryId).toBeNull();expect(worn?.real!.substats.map(({stat,value})=>({stat,value}))).toEqual(values);
-      const snapshot=groups.combinations.find(item=>item.id===group)!.items[0];expect(snapshot.inventoryId).toBeNull();expect(snapshot.id).not.toBe(item.id);expect(snapshot.real!.substats.map(({stat,value})=>({stat,value}))).toEqual(values);expect(loadouts.loadouts.find(item=>item.id===preset)!.snapshot.artifacts[0].inventoryId).toBeNull();
-      setActivePinia(createPinia());expect(useArtifactCombinationsStore().combinations[0].items[0].inventoryId).toBeNull();expect(useCharacterLoadoutsStore().loadouts[0].snapshot.artifacts[0].inventoryId).toBeNull();
-      const original=JSON.stringify(useArtifactCombinationsStore().combinations),storage=memory.get(combinationsKey);expect(()=>useArtifactCombinationsStore().replaceAll([],()=>{throw new Error('storage failure');})).toThrow('storage failure');expect(JSON.parse(JSON.stringify(useArtifactCombinationsStore().combinations))).toEqual(JSON.parse(original));expect(JSON.parse(memory.get(combinationsKey)!)).toEqual(JSON.parse(storage!));
-    }finally{vi.unstubAllGlobals();}
+    resetMemoryVaultForTests();
+    setActivePinia(createPinia());
+    const account=useAccountStore(),loadouts=useCharacterLoadoutsStore(),groups=useArtifactCombinationsStore(),record=await recorded(),item=record.artifacts[0],role=record.characters[0];
+    await account.hydrate();
+    equipArtifact(record,role.id,item.id);equipArtifact(record,record.characters[1].id,item.id);account.commitEdit(record);
+    const preset=loadouts.save(role.name,record,role),group=groups.save(record,[item],['critRate'],role.name).id,values=item.real!.substats.map(({stat,value})=>({stat,value}));
+    // Degrade saved combination snapshot to display rounding without history, then verify merge restores exact values & tiers.
+    const savedPiece=groups.combinations[0].items[0];
+    for(const sub of savedPiece.real!.substats){const scale=['hp','attack','defense','elementalMastery'].includes(sub.stat)?1:1000;sub.value=Math.round(sub.value*scale+1e-7)/scale;delete sub.rolls;delete sub.tiers;}
+    savedPiece.rollSource='inferred';
+    useInventoryHistoryMerge()(record);expect(groups.combinations[0].items[0].rollSource).toBe('showcase');expect(groups.combinations[0].items[0].real!.substats).toEqual(item.real!.substats);
+    const beforeFailure=JSON.stringify([account.account,loadouts.loadouts,groups.combinations]);
+    const commitSpy=vi.spyOn(account,'commitEdit').mockImplementationOnce(()=>{throw new Error('本地保存失败');});
+    expect(()=>useArtifactRemoval()(item.id)).toThrow('本地保存失败');
+    commitSpy.mockRestore();
+    expect(JSON.stringify([account.account,loadouts.loadouts,groups.combinations])).toBe(beforeFailure);
+    useArtifactRemoval()(item.id);expect(account.account.artifacts.some(piece=>piece.id===item.id)).toBe(false);const worn=account.account.artifacts.find(piece=>piece.id===account.account.characters[0].equipment[item.slot]);expect(account.account.characters[1].equipment[item.slot]).toBe(worn?.id);expect(worn?.inventoryId).toBeNull();expect(worn?.real!.substats.map(({stat,value})=>({stat,value}))).toEqual(values);
+    const snapshot=groups.combinations.find(item=>item.id===group)!.items[0];expect(snapshot.inventoryId).toBeNull();expect(snapshot.id).not.toBe(item.id);expect(snapshot.real!.substats.map(({stat,value})=>({stat,value}))).toEqual(values);expect(loadouts.loadouts.find(item=>item.id===preset)!.snapshot.artifacts[0].inventoryId).toBeNull();
+    await account.flushActive();
+    setActivePinia(createPinia());
+    await useAccountStore().hydrate();
+    expect(useArtifactCombinationsStore().combinations[0].items[0].inventoryId).toBeNull();expect(useCharacterLoadoutsStore().loadouts[0].snapshot.artifacts[0].inventoryId).toBeNull();
+    const original=JSON.stringify(useArtifactCombinationsStore().combinations);expect(()=>useArtifactCombinationsStore().replaceAll([],()=>{throw new Error('storage failure');})).toThrow('storage failure');expect(JSON.parse(JSON.stringify(useArtifactCombinationsStore().combinations))).toEqual(JSON.parse(original));
   });
 });

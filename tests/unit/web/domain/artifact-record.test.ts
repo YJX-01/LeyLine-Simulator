@@ -1,10 +1,11 @@
-import {storageKeyFor} from '@leyline/schema/version';
-import {describe,it,expect,vi} from 'vitest';
+import {describe,it,expect} from 'vitest';
 import {createPinia,setActivePinia} from 'pinia';
 import {hasRecordedReference,readRecordedReference} from '../../../helpers/recorded-reference';
 import {createAccount,parseAccount,equipArtifact} from '../../../../src/web/src/domain/account/account';
 import {previewEnkaImport,confirmEnkaImport} from '../../../../src/web/src/domain/imports/enka-import';
 import {artifactReferences,copyArtifact,removeInventoryArtifact} from '../../../../src/web/src/domain/account/artifact-references';
+import {resetMemoryVaultForTests} from '../../../../src/web/src/platform/account-vault';
+import {useAccountStore} from '../../../../src/web/src/stores/account/account';
 import {useArtifactCombinationsStore} from '../../../../src/web/src/stores/library/artifact-combinations';
 const path='.references/enka/official-example.json';
 describe.skipIf(!hasRecordedReference(path))('recorded item metadata and reference operations',()=>{
@@ -16,7 +17,21 @@ describe.skipIf(!hasRecordedReference(path))('recorded item metadata and referen
     const beforeAccount=JSON.stringify(account),removed=removeInventoryArtifact(account,item.id);expect(removed.artifacts.some(artifact=>artifact.id===item.id)).toBe(false);const worn=removed.artifacts.find(piece=>piece.id===removed.characters.find(character=>character.id===role.id)!.equipment[item.slot]);expect(worn?.inventoryId).toBeNull();expect(worn?.real?.substats).toEqual(item.real!.substats);expect(JSON.stringify(account)).toBe(beforeAccount);expect(combination.items[0].id).toBe(item.id);
   });
   it('isolates three-level favorites by account and rolls back a failed deletion commit',async()=>{
-    const memory=new Map<string,string>();vi.stubGlobal('localStorage',{getItem:(key:string)=>memory.get(key) ?? null,setItem:(key:string,value:string)=>memory.set(key,value)});
-    try{setActivePinia(createPinia());const favoritesKey=storageKeyFor('artifact-favorites'),store=useArtifactCombinationsStore(),account=createAccount(),preview=await previewEnkaImport(JSON.parse(readRecordedReference(path)),'618285856',account);confirmEnkaImport(account,preview,preview.rows.map(row=>row.character.id),true);const item=account.artifacts[0];for(const level of [1,2,3]){store.setArtifactFavorite(account.id,item.id,level);expect(store.artifactFavoriteLevel(account.id,item.id)).toBe(level);}expect(store.artifactFavoriteLevel('unrelated-account-format-boundary',item.id)).toBe(0);expect(()=>store.setArtifactFavorite(account.id,item.id,4)).toThrow('收藏等级无效');const before=memory.get(favoritesKey);expect(()=>store.removeArtifactFavorite(account.id,item.id,()=>{throw new Error('write failed');})).toThrow('write failed');expect(store.artifactFavoriteLevel(account.id,item.id)).toBe(3);expect(memory.get(favoritesKey)).toBe(before);setActivePinia(createPinia());expect(useArtifactCombinationsStore().artifactFavoriteLevel(account.id,item.id)).toBe(3);}finally{vi.unstubAllGlobals();}
+    resetMemoryVaultForTests();
+    setActivePinia(createPinia());
+    const accountStore=useAccountStore(),store=useArtifactCombinationsStore(),account=createAccount(),preview=await previewEnkaImport(JSON.parse(readRecordedReference(path)),'618285856',account);
+    confirmEnkaImport(account,preview,preview.rows.map(row=>row.character.id),true);
+    await accountStore.hydrate();
+    accountStore.commitEdit(account);
+    const item=account.artifacts[0];
+    for(const level of [1,2,3]){store.setArtifactFavorite(account.id,item.id,level);expect(store.artifactFavoriteLevel(account.id,item.id)).toBe(level);}
+    expect(store.artifactFavoriteLevel('unrelated-account-format-boundary',item.id)).toBe(0);
+    expect(()=>store.setArtifactFavorite(account.id,item.id,4)).toThrow('收藏等级无效');
+    expect(()=>store.removeArtifactFavorite(account.id,item.id,()=>{throw new Error('write failed');})).toThrow('write failed');
+    expect(store.artifactFavoriteLevel(account.id,item.id)).toBe(3);
+    await accountStore.flushActive();
+    setActivePinia(createPinia());
+    await useAccountStore().hydrate();
+    expect(useArtifactCombinationsStore().artifactFavoriteLevel(account.id,item.id)).toBe(3);
   });
 });

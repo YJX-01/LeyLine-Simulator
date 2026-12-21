@@ -91,11 +91,7 @@ export const useCharacterLoadoutsStore = defineStore('character-loadouts', () =>
     }
     delete nextFavorites[preferenceId];
     delete nextEffective[preferenceId];
-    try {
-      commit();
-    } catch (cause) {
-      throw cause;
-    }
+    commit();
     loadouts.value = nextLoadouts;
     favorites.value = nextFavorites;
     effective.value = nextEffective;
