@@ -4,7 +4,7 @@ import type {StatKey} from '@leyline/schema';
 import type {AccountArtifact,AccountSlot,LocalAccount} from '../../../domain/account/account';
 import {accountSlotLabels} from '../../../domain/account/account';
 import WorkbenchDialog from '../../ui/WorkbenchDialog.vue';
-import ArtifactBrowser from '../../../pages/artifacts/ArtifactBrowser.vue';
+import ArtifactBrowser from './ArtifactBrowser.vue';
 defineProps<{slot:AccountSlot;account:LocalAccount;current?:AccountArtifact;effectiveStats?:readonly StatKey[]}>();
 const emit=defineEmits<{close:[];select:[item:AccountArtifact];remove:[]}>();
 const browser=ref<InstanceType<typeof ArtifactBrowser>>();

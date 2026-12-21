@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, watch, type Component } from 'vue';
 import { getActivePinia } from 'pinia';
-import WorkbenchDialog from '../components/ui/WorkbenchDialog.vue';
 import WorkspaceSidebar from '../components/ui/WorkspaceSidebar.vue';
 import { workspacePageDefinition, workspacePageTitles, type WorkspacePage } from './workspace/workspace-pages';
 import { artifactReferenceNavigation, useArtifactReferenceNavigation } from '../composables/ui/use-artifact-reference-navigation';
@@ -15,14 +14,10 @@ import type { WorkspaceAxisHelpers } from './timeline/TimelineAxisWorkspace.vue'
 
 type LeaveGuard = { requestLeave: (action: () => void) => void };
 
-const AxisAutosaveSettings = defineAsyncComponent(() => import('../components/timeline/toolbar/AxisAutosaveSettings.vue'));
-const TimelineShortcutSettings = defineAsyncComponent(() => import('../components/timeline/toolbar/TimelineShortcutSettings.vue'));
-const LibraryPageSettings = defineAsyncComponent(() => import('../components/library/LibraryPageSettings.vue'));
-const ThirdPartyCredits = defineAsyncComponent(() => import('./settings/ThirdPartyCredits.vue'));
-const ThemePalette = defineAsyncComponent(() => import('./settings/ThemePalette.vue'));
+const AppSettings = defineAsyncComponent(() => import('./settings/AppSettings.vue'));
 const AccountSettings = defineAsyncComponent(() => import('./account/AccountSettings.vue'));
 const AccountConfigurations = defineAsyncComponent(() => import('./account/AccountConfigurations.vue'));
-const CharacterDetailDialog = defineAsyncComponent(() => import('./characters/CharacterDetailDialog.vue'));
+const CharacterDetailDialog = defineAsyncComponent(() => import('../components/account/characters/CharacterDetailDialog.vue'));
 const AccountLibrary = defineAsyncComponent(() => import('./account/AccountLibrary.vue'));
 const DamageAnalysis = defineAsyncComponent(() => import('./analysis/DamageAnalysis.vue'));
 const ArtifactProjection = defineAsyncComponent(() => import('./projection/ArtifactProjection.vue'));
@@ -31,8 +26,6 @@ const DamageReverse = defineAsyncComponent(() => import('./analysis/DamageRevers
 const TimelineAxisWorkspace = defineAsyncComponent(() => import('./timeline/TimelineAxisWorkspace.vue'));
 const TeamLibrary = defineAsyncComponent(() => import('./teams/TeamLibrary.vue'));
 
-const geoEmblem = `${import.meta.env.BASE_URL}assets/game/elements/geo.webp`;
-const creditsOpen = ref(false);
 function focusMainContent() { document.getElementById('workspace-main')?.focus(); }
 
 const teamWorkspace = ref<{ requestLeave: (action: () => void) => void }>();
@@ -173,7 +166,7 @@ async function openReference(target: ArtifactReferenceTarget, keepPage = false) 
   const source = Array.from(document.querySelectorAll<HTMLDialogElement>('dialog[open]')).at(-1);
   const request = ++referenceRequest;
   try {
-    if (!ReferenceDetail.value) ReferenceDetail.value = (await import('./characters/ReferenceDetail.vue')).default;
+    if (!ReferenceDetail.value) ReferenceDetail.value = (await import('../components/account/characters/ReferenceDetail.vue')).default;
     if (request === referenceRequest && source?.isConnected && source.open) await follow(target, keepPage);
   } catch {
     // The source stays open if the linked editor fails to load.
@@ -194,7 +187,6 @@ function navigate(target: WorkspacePage, after?: () => void) {
   const apply = () => {
     referenceRequest++;
     clearReferences();
-    creditsOpen.value = false;
     axisHost.value?.closeCandidateTeam();
     activeConfiguration.value = undefined;
     page.value = target;
@@ -343,33 +335,7 @@ function focusClickedControl(event: MouseEvent) {
         />
 
         <AccountSettings v-else-if="page === 'account'" @navigate="navigate" />
-        <section v-else class="panel settings-page">
-          <LibraryPageSettings />
-          <AxisAutosaveSettings />
-          <TimelineShortcutSettings />
-          <details class="theme-settings">
-            <summary>界面配色 · 七元素三阶</summary>
-            <ThemePalette />
-          </details>
-          <details class="settings-about">
-            <summary>关于与支持范围</summary>
-            <img :src="geoEmblem" alt="" width="40" height="40" class="library-emblem">
-            <span class="section-eyebrow">地脉工作台</span>
-            <h2>支持范围</h2>
-            <div class="settings-grid">
-              <div>
-                <h3>当前支持</h3>
-                <p>普通伤害、候选配装重求值、明确/未知条件、区间效果、记录编辑与目标选择、账号管理、空轴创作、撤销重做、恢复、后台计算及文件保存重开；首批真实角色配装验算、莫娜圣遗物导入与 Enka UID 公开展柜预览导入；属性转换、来源修订、属性捕获、历史累计与计数。</p>
-              </div>
-              <div>
-                <h3>后续能力</h3>
-                <p>米游社／HoYoLAB 全账号导入、视频、概率和配装搜索。</p>
-              </div>
-            </div>
-            <button class="ui-action soft" data-accent="anemo" @click="creditsOpen = true">开源许可与鸣谢</button>
-            <p>原神游戏内容 © miHoYo / HoYoverse。</p>
-          </details>
-        </section>
+        <AppSettings v-else />
       </template>
 
       <CharacterDetailDialog v-if="activeConfiguration" ref="configurationEditor" v-bind="activeConfiguration" configuration-detail @close="activeConfiguration = undefined" />
@@ -381,7 +347,6 @@ function focusClickedControl(event: MouseEvent) {
         @close="closeReference(layer.id)"
         @account-changed="invalidateReferences"
       />
-      <WorkbenchDialog v-if="creditsOpen" title="开源许可与鸣谢" @close="creditsOpen = false"><ThirdPartyCredits /></WorkbenchDialog>
     </div>
   </div>
 </template>

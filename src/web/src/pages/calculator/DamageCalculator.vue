@@ -25,11 +25,11 @@ import CalculatorEnemySettings from '../../components/calculator/CalculatorEnemy
 import CalculatorHitConditions from '../../components/calculator/CalculatorHitConditions.vue';
 import CalculatorPickerDialogs from '../../components/calculator/CalculatorPickerDialogs.vue';
 import CalculatorResultSection from '../../components/calculator/CalculatorResultSection.vue';
-import LibraryCornerOrnaments from '../../components/library/LibraryCornerOrnaments.vue';
+import WorkspacePageLayout from '../../components/layout/WorkspacePageLayout.vue';
 import ContextMenu from '../../components/ui/ContextMenu.vue';
 import StatusBadge from '../../components/ui/StatusBadge.vue';
 
-const ArtifactDetail = defineAsyncComponent(() => import('../artifacts/ArtifactDetail.vue'));
+const ArtifactDetail = defineAsyncComponent(() => import('../../components/account/artifacts/ArtifactDetailDialog.vue'));
 
 const props = defineProps<{ accountId?: string }>();
 const account = useAccountStore();
@@ -339,10 +339,9 @@ defineExpose({ requestLeave: leaveCalculator });
 </script>
 
 <template>
-  <section class="damage-calculator panel library-page" aria-label="伤害计算">
-    <LibraryCornerOrnaments />
-    <header class="library-page-toolbar damage-toolbar">
-      <div class="damage-toolbar-left">
+  <WorkspacePageLayout variant="workbench" container-name="calculator" class="damage-calculator" label="伤害计算">
+    <template #toolbar>
+      <div class="workspace-page-toolbar-lead">
         <button type="button" class="ui-action soft" data-accent="hydro" aria-haspopup="dialog" @click="picker = 'list'">伤害列表</button>
         <StatusBadge
           v-if="persistence.dirty.value || document"
@@ -357,7 +356,7 @@ defineExpose({ requestLeave: leaveCalculator });
         <button type="button" class="ui-action" data-accent="anemo" :disabled="!selectedLabel || persistence.savingDamage.value || (persistence.listed.value?.signature === persistence.signature() && persistence.listed.value?.accountId === ownerAccountId)" @click="persistence.saveDamage">保存伤害</button>
         <button type="button" class="ui-action soft" aria-haspopup="menu" :aria-expanded="Boolean(moreMenu)" @click="openMoreMenu">更多</button>
       </div>
-    </header>
+    </template>
     <ContextMenu
       v-if="moreMenu"
       :x="moreMenu.x"
@@ -529,13 +528,5 @@ defineExpose({ requestLeave: leaveCalculator });
       @discard-changes="persistence.discardChanges"
       @save-and-leave="persistence.saveAndLeave(selectedLabel ? persistence.saveDamage : persistence.save)"
     />
-  </section>
+  </WorkspacePageLayout>
 </template>
-
-<style scoped>
-.damage-calculator { display:grid; grid-template-columns:minmax(0,1fr); min-width:0; gap:12px; container:calculator / inline-size; }
-.damage-toolbar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
-.damage-toolbar-left { display:flex; align-items:center; flex-wrap:wrap; gap:8px; min-width:0; }
-p,li { overflow-wrap:anywhere; }
-ul { margin:0; padding-left:20px; }
-</style>

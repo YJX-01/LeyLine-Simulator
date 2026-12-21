@@ -3,7 +3,7 @@ import type { StatKey } from '@leyline/schema';
 import type { AccountArtifact, AccountSlot, LocalAccount } from '../../../domain/account/account';
 import { accountSlotLabels } from '../../../domain/account/account';
 import CardReplaceMark from '../../ui/CardReplaceMark.vue';
-import ArtifactSummary from '../../../pages/artifacts/ArtifactSummary.vue';
+import ArtifactSummary from './ArtifactSummary.vue';
 import SlotPlaceholder from '../../ui/SlotPlaceholder.vue';
 import GameIcon from '../../ui/GameIcon.vue';
 withDefaults(defineProps<{ density?:'relaxed'|'compact'; entries:{slot:AccountSlot;item?:AccountArtifact}[]; account?:LocalAccount; effectiveStats?:readonly StatKey[]; readonly?:boolean; contextMenu?:boolean; busy?:boolean; wearers?:{name:string;id?:string;label?:string}[] }>(),{density:'compact'});

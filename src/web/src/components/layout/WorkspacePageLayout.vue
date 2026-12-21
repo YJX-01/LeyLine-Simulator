@@ -1,0 +1,76 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue';
+import LibraryCornerOrnaments from '../library/LibraryCornerOrnaments.vue';
+import './workspace-page-layout.css';
+
+const props = withDefaults(defineProps<{
+  variant: 'library' | 'workbench' | 'canvas' | 'settings';
+  label?: string;
+  ornaments?: boolean;
+  bare?: boolean;
+  compactSurface?: string;
+  containerName?: string;
+}>(), {
+  label: undefined,
+  ornaments: true,
+  bare: false,
+  compactSurface: undefined,
+  containerName: undefined,
+});
+
+const root = ref<HTMLElement>();
+const rootStyle = computed(() =>
+  props.containerName
+    ? { containerName: `library-page-layout ${props.containerName}` }
+    : undefined,
+);
+
+defineExpose({ root });
+</script>
+
+<template>
+  <section
+    ref="root"
+    class="workspace-page"
+    :class="[
+      `workspace-page--${variant}`,
+      bare ? 'workspace-page--bare' : 'panel library-page',
+    ]"
+    :data-page-variant="variant"
+    :data-compact-surface="compactSurface"
+    :aria-label="label"
+    :style="rootStyle"
+  >
+    <LibraryCornerOrnaments v-if="ornaments && !bare" />
+
+    <header v-if="$slots.header" class="workspace-page-header">
+      <slot name="header" />
+    </header>
+
+    <header v-if="$slots.toolbar" class="library-page-toolbar workspace-page-toolbar">
+      <slot name="toolbar" />
+    </header>
+
+    <div v-if="$slots.filters" class="workspace-page-filters">
+      <slot name="filters" />
+    </div>
+
+    <div v-if="$slots.status" class="workspace-page-status">
+      <slot name="status" />
+    </div>
+
+    <div v-if="$slots.aside" class="workspace-page-body workspace-page-body--with-aside">
+      <div class="workspace-page-main">
+        <slot />
+      </div>
+      <aside class="workspace-page-aside">
+        <slot name="aside" />
+      </aside>
+    </div>
+    <slot v-else />
+
+    <footer v-if="$slots.footer" class="workspace-page-footer">
+      <slot name="footer" />
+    </footer>
+  </section>
+</template>

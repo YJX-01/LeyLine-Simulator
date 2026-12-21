@@ -1,26 +1,27 @@
 <script setup lang="ts">
 import { computed, ref,inject,onMounted } from 'vue';
-import type { AccountArtifact, LocalAccount } from '../../domain/account/account';
-import { cloneAccount,accountSlotLabels } from '../../domain/account/account';
-import { applyAccountArtifact,loadAccountGameData } from '../../domain/account/account-presentation';
-import { useAccountStore } from '../../stores/account/account';
-import WorkbenchDialog from '../../components/ui/WorkbenchDialog.vue';
+import type { AccountArtifact, LocalAccount } from '../../../domain/account/account';
+import { cloneAccount,accountSlotLabels } from '../../../domain/account/account';
+import { applyAccountArtifact,loadAccountGameData } from '../../../domain/account/account-presentation';
+import { useAccountStore } from '../../../stores/account/account';
+import { clonePlain } from '../../layout/clone-plain';
+import WorkbenchDialog from '../../ui/WorkbenchDialog.vue';
 import ArtifactForm from './ArtifactForm.vue';
-import EditorActions from '../../components/ui/EditorActions.vue';
-import UnsavedChangesDialog from '../../components/ui/UnsavedChangesDialog.vue';
-import { useUnsavedChanges } from '../../composables/ui/use-unsaved-changes';
-import { useErrorToast } from '../../composables/ui/use-error-toast';
-import {useCharacterLoadoutsStore} from '../../stores/library/character-loadouts';
-import {useArtifactCombinationsStore} from '../../stores/library/artifact-combinations';
-import {accountConfigurations} from '../../domain/account/account-configurations';
-import {combinationName} from '../../domain/account/artifact-combinations';
-import {characterLoadoutLabel} from '../../domain/account/character-loadout-name';
-import {artifactReferences,copyArtifact,type ArtifactReferenceTarget} from '../../domain/account/artifact-references';
-import {artifactReferenceNavigation} from '../../composables/ui/use-artifact-reference-navigation';
-import ArtifactPortrait from '../../components/account/artifacts/ArtifactPortrait.vue';
-import ArtifactFavorite from '../../components/account/artifacts/ArtifactFavorite.vue';
-import ConfirmationDialog from '../../components/ui/ConfirmationDialog.vue';
-import {useArtifactRemoval} from '../../composables/ui/use-artifact-removal';
+import EditorActions from '../../ui/EditorActions.vue';
+import UnsavedChangesDialog from '../../ui/UnsavedChangesDialog.vue';
+import { useUnsavedChanges } from '../../../composables/ui/use-unsaved-changes';
+import { useErrorToast } from '../../../composables/ui/use-error-toast';
+import {useCharacterLoadoutsStore} from '../../../stores/library/character-loadouts';
+import {useArtifactCombinationsStore} from '../../../stores/library/artifact-combinations';
+import {accountConfigurations} from '../../../domain/account/account-configurations';
+import {combinationName} from '../../../domain/account/artifact-combinations';
+import {characterLoadoutLabel} from '../../../domain/account/character-loadout-name';
+import {artifactReferences,copyArtifact,type ArtifactReferenceTarget} from '../../../domain/account/artifact-references';
+import {artifactReferenceNavigation} from '../../../composables/ui/use-artifact-reference-navigation';
+import ArtifactPortrait from './ArtifactPortrait.vue';
+import ArtifactFavorite from './ArtifactFavorite.vue';
+import ConfirmationDialog from '../../ui/ConfirmationDialog.vue';
+import {useArtifactRemoval} from '../../../composables/ui/use-artifact-removal';
 const props=defineProps<{item:AccountArtifact;account?:LocalAccount;readonly?:boolean;referenceItemId?:string}>();
 const emit=defineEmits<{close:[]}>();
 const store=useAccountStore(),loadouts=useCharacterLoadoutsStore(),combinations=useArtifactCombinationsStore();
@@ -31,14 +32,14 @@ let deleteBaseline='';
 function requestDelete(){requestLeave(()=>{deleteBaseline=JSON.stringify(store.account);deleting.value=true;});}
 function remove(){try{if(JSON.stringify(store.account)!==deleteBaseline)throw new Error('库存已变化，请重新确认。');deleteArtifact(display.value.id);deleting.value=false;emit('close');}catch(cause){error.value=cause instanceof Error?cause.message:'未删除，请重试。';deleting.value=false;}}
 const form=ref<InstanceType<typeof ArtifactForm>>();
-const display=ref<AccountArtifact>(JSON.parse(JSON.stringify(props.item)));
+const display=ref<AccountArtifact>(clonePlain(props.item));
 const revision=ref(0),dirty=ref(false),busy=ref(false),error=ref('');
 useErrorToast(error, { onDismiss: () => { error.value = ''; } });
 const { discardOpen, requestLeave, cancelDiscard, discardChanges, saveAndLeave }=useUnsavedChanges(dirty);
 let baseline=JSON.stringify(props.item);
 const inventory=computed(()=>props.account ?? store.account);
 const accountId=inventory.value.id;
-function restore() { display.value=JSON.parse(JSON.stringify(props.item));baseline=JSON.stringify(props.item);revision.value++;dirty.value=false;error.value=''; }
+function restore() { display.value=clonePlain(props.item);baseline=JSON.stringify(props.item);revision.value++;dirty.value=false;error.value=''; }
 async function save(asCopy=false) {
   if(busy.value)return false;
   const item=form.value?.prepare();if(!item)return false;

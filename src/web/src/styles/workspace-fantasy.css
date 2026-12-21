@@ -1,46 +1,10 @@
-/* Shared desktop/web theme. Corner source and adaptation are recorded in licenses/sources.json. */
-.workspace-design {
-  --ink: var(--neutral-ink);
-  --muted: var(--neutral-muted);
-  --line: var(--neutral-line);
-  --green: var(--element-anemo-deep);
-  --surface: var(--neutral-surface);
-  --fantasy-gold: var(--element-geo-primary);
-  color: var(--ink);
-  background: radial-gradient(ellipse at 84% 0, color-mix(in srgb, var(--neutral-canvas) 36.86%, transparent) 0, transparent 45%), var(--surface);
-  font-size: var(--font-body);
-}
-
+/* Shared desktop/web visual accents. Corner source and adaptation are recorded in licenses/sources.json. */
 .workspace-design .library-emblem {
   float: right;
   width: 40px;
   height: 40px;
   object-fit: contain;
   margin: 0 12px 12px;
-}
-
-.workspace-design .shell-record-list {
-  padding: 16px 22px;
-  border-top: 1px solid var(--line);
-}
-
-.workspace-design .shell-record-list summary {
-  cursor: pointer;
-  margin-bottom: 12px;
-  color: var(--neutral-muted);
-}
-
-.workspace-design .shell-record-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  margin: 7px 0;
-}
-
-.workspace-design .shell-record-row > button:first-child {
-  flex: 1;
-  text-align: left;
-  overflow-wrap: anywhere;
 }
 
 .workspace-design .shell-diagnostics {
@@ -96,106 +60,9 @@
   pointer-events: none;
 }
 
-.workspace-design .section-eyebrow {
-  color: var(--neutral-muted);
-}
-
-/* A dark, quiet navigation rail, with gold only used for orientation and ornament. */
-.workspace-design .design-sidebar {
-  color: var(--muted);
-  background: linear-gradient(165deg, var(--neutral-ink) 0, var(--neutral-ink) 60%, var(--neutral-ink) 100%);
-  border-color: color-mix(in srgb, var(--element-geo-primary) 40.00%, transparent);
-  box-shadow: inset -1px 0 color-mix(in srgb, var(--neutral-raised) 3.14%, transparent);
-}
-
-.workspace-design .nav-group > p {
-  color: var(--element-geo-deep);
-  font-size: var(--font-body);
-  letter-spacing: .08em;
-}
-
-.workspace-design .nav-group > button {
-  color: var(--muted);
-  background: transparent;
-  border-color: transparent;
-  font-size: var(--font-body);
-}
-
-.workspace-design .nav-group > button:not(:disabled):hover {
-  color: var(--element-geo-light);
-  background: color-mix(in srgb, var(--neutral-line) 4.31%, transparent);
-  border-color: color-mix(in srgb, var(--element-geo-primary) 25.10%, transparent);
-}
-
-.workspace-design .nav-group > button.active {
-  color: var(--element-geo-light);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--element-geo-primary) 18.82%, transparent), color-mix(in srgb, var(--element-geo-primary) 4.31%, transparent));
-  border-color: color-mix(in srgb, var(--element-geo-primary) 47.84%, transparent);
-  box-shadow: inset 3px 0 var(--element-geo-primary);
-}
-
-.workspace-design .nav-group > button.active svg {
-  color: var(--element-geo-deep);
-}
-
-/* Paper surfaces and the approved Celtic vine corner. */
-.workspace-design .design-topbar {
-  background: var(--neutral-canvas);
-  border-color: var(--neutral-line);
-  box-shadow: 0 1px 0 var(--neutral-surface);
-  height: auto;
-  min-height: 72px;
-  flex-wrap: wrap;
-  padding-block: 12px;
-  gap: 12px;
-}
-
-.workspace-design .candidate-form label {
-  color: var(--neutral-muted);
-}
-
-.workspace-design .candidate-form input,
-.workspace-design .candidate-form select {
-  background: var(--neutral-surface);
-}
-
-.workspace-design .settings-page > p,
-.workspace-design .settings-grid p {
-  color: var(--neutral-muted);
-}
-
-.workspace-design .settings-grid > div {
-  background: var(--element-dendro-light);
-  border-color: var(--neutral-line);
-}
-
-.workspace-design .settings-grid h3 {
-  color: var(--neutral-muted);
-}
-
-.workspace-design .workspace-body {
-  min-width: 0;
-}
-
 @media (max-width: 700px) {
   .workspace-design .shell-diagnostics {
     margin-inline: 15px;
-  }
-
-  .workspace-design .design-topbar {
-    height: auto;
-    min-height: 59px;
-    flex-wrap: wrap;
-    padding-block: 10px;
-    padding-inline: 15px;
-  }
-
-  .workspace-design .shell-record-row {
-    flex-wrap: wrap;
-  }
-
-  .workspace-design .mobile-menu {
-    color: var(--element-cryo-deep);
   }
 
   .workspace-design .drawer-shade {

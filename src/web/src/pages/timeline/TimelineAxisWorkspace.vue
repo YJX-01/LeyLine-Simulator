@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from 'vue';
 import type { Project } from '@leyline/schema';
-import LibraryCornerOrnaments from '../../components/library/LibraryCornerOrnaments.vue';
+import WorkspacePageLayout from '../../components/layout/WorkspacePageLayout.vue';
 import ConfirmationDialog from '../../components/ui/ConfirmationDialog.vue';
 import ContextMenu from '../../components/ui/ContextMenu.vue';
 import StatusBadge from '../../components/ui/StatusBadge.vue';
@@ -29,8 +29,8 @@ import type { useAxisWorkspaceStore } from '../../stores/axis/axis-workspace';
 import { useLibraryPreferencesStore } from '../../stores/library/library-preferences';
 
 const AxisRecordInspector = defineAsyncComponent(() => import('../../components/timeline/inspector/AxisRecordInspector.vue'));
-const TimelineEditor = defineAsyncComponent(() => import('./TimelineEditor.vue'));
-const TeamWorkspace = defineAsyncComponent(() => import('../teams/TeamWorkspace.vue'));
+const TimelineEditor = defineAsyncComponent(() => import('../../components/timeline/editor/TimelineEditor.vue'));
+const TeamWorkspace = defineAsyncComponent(() => import('../../components/account/characters/TeamWorkspace.vue'));
 
 export interface WorkspaceAxisHelpers {
   editProjectBuff: typeof import('../../domain/timeline')['editProjectBuff'];
@@ -487,30 +487,31 @@ defineExpose({ requestLeave, closeCandidateTeam });
 </script>
 
 <template>
-  <section class="panel library-page axis-page" data-compact-surface="timeline" :aria-label="title">
-    <LibraryCornerOrnaments />
-    <header class="library-page-toolbar axis-unified-bar">
-      <input
-        v-model="axisName"
-        class="axis-name-input"
-        aria-label="轴名称"
-        name="axis-name"
-        autocomplete="off"
-        maxlength="160"
-        placeholder="未命名轴项目"
-      >
-      <StatusBadge
-        class="axis-save-status"
-        :label="saveBadgeText"
-        :state="saveBadgeState"
-        :tone="saveBadgeTone"
-        :description="saveBadgeTooltip"
-        :accessible-name="`保存状态：${saveBadgeText}`"
-      />
-      <span v-if="showBusyIndicator" class="library-page-status axis-status-hint" role="status">计算中…</span>
-      <span v-else-if="axisStore.runState === '已取消'" class="library-page-status axis-status-hint" role="status">已取消</span>
-      <span v-else-if="axisEditorStore.statusHint" class="library-page-status axis-status-hint" role="status" aria-live="polite" :title="axisEditorStore.statusHint">{{ axisEditorStore.statusHint }}</span>
-      <div class="library-page-actions">
+  <WorkspacePageLayout variant="canvas" compact-surface="timeline" class="axis-page" :label="title">
+    <template #toolbar>
+      <div class="workspace-page-toolbar-lead axis-unified-bar">
+        <input
+          v-model="axisName"
+          class="axis-name-input"
+          aria-label="轴名称"
+          name="axis-name"
+          autocomplete="off"
+          maxlength="160"
+          placeholder="未命名轴项目"
+        >
+        <StatusBadge
+          class="axis-save-status"
+          :label="saveBadgeText"
+          :state="saveBadgeState"
+          :tone="saveBadgeTone"
+          :description="saveBadgeTooltip"
+          :accessible-name="`保存状态：${saveBadgeText}`"
+        />
+        <span v-if="showBusyIndicator" class="library-page-status axis-status-hint" role="status">计算中…</span>
+        <span v-else-if="axisStore.runState === '已取消'" class="library-page-status axis-status-hint" role="status">已取消</span>
+        <span v-else-if="axisEditorStore.statusHint" class="library-page-status axis-status-hint" role="status" aria-live="polite" :title="axisEditorStore.statusHint">{{ axisEditorStore.statusHint }}</span>
+      </div>
+      <div class="library-page-actions axis-unified-bar">
         <button class="ui-action soft" data-size="md" data-accent="hydro" title="从队伍库载入整支队伍" @click="openTeamPicker">
           从队伍载入
         </button>
@@ -570,7 +571,7 @@ defineExpose({ requestLeave, closeCandidateTeam });
           更多
         </button>
       </div>
-    </header>
+    </template>
     <ContextMenu
       v-if="axisMoreMenu"
       :x="axisMoreMenu.x"
@@ -662,24 +663,11 @@ defineExpose({ requestLeave, closeCandidateTeam });
         </li>
       </ul>
     </section>
-  </section>
+  </WorkspacePageLayout>
 </template>
 
 <style scoped>
-.axis-save-status {
-  padding-inline: 8px;
-  font-size: var(--font-timeline-compact);
-}
-
-.axis-status-hint {
-  max-width: min(100%, 28ch);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: var(--font-timeline-compact);
-}
-
-.axis-float-toggle[aria-pressed='true'] {
-  border-color: var(--element-anemo-primary);
-}
+.axis-save-status { padding-inline: 8px; font-size: var(--font-timeline-compact); }
+.axis-status-hint { max-width: min(100%, 28ch); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--font-timeline-compact); }
+.axis-float-toggle[aria-pressed='true'] { border-color: var(--element-anemo-primary); }
 </style>

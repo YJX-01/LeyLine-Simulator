@@ -4,7 +4,7 @@ import FilterActions from '../../components/ui/FilterActions.vue';
 import FilterPanel from '../../components/ui/FilterPanel.vue';
 import FavoriteFilter from '../../components/library/FavoriteFilter.vue';
 import TeamCard from '../../components/account/characters/TeamCard.vue';
-import LibraryCornerOrnaments from '../../components/library/LibraryCornerOrnaments.vue';
+import WorkspacePageLayout from '../../components/layout/WorkspacePageLayout.vue';
 import LibraryEmptyState from '../../components/library/LibraryEmptyState.vue';
 import LibraryListHeader from '../../components/library/LibraryListHeader.vue';
 import LibraryPagination from '../../components/library/LibraryPagination.vue';
@@ -19,10 +19,10 @@ import { useAccountStore } from '../../stores/account/account';
 import { teamSortDefaults, useLibraryPreferencesStore } from '../../stores/library/library-preferences';
 import { useSavedTeamsStore, type SavedTeam } from '../../stores/library/saved-teams';
 
-const TeamEditorDialog = defineAsyncComponent(() => import('./TeamEditorDialog.vue'));
+const TeamEditorDialog = defineAsyncComponent(() => import('../../components/account/characters/TeamEditorDialog.vue'));
 const props = defineProps<{ pick?: boolean; selectedId?: string }>();
 const emit = defineEmits<{ inspect: [characterId: string, presetId: string]; select: [team: SavedTeam] }>();
-const library = ref<HTMLElement>();
+const library = ref<InstanceType<typeof WorkspacePageLayout>>();
 const saved = useSavedTeamsStore();
 useErrorToast(() => saved.error, { key: 'saved-teams-error' });
 const accounts = useAccountStore();
@@ -105,7 +105,7 @@ function resetSort() {
 }
 
 const activeTeam = shallowRef<SavedTeam | 'new'>();
-const editor = ref<InstanceType<typeof import('./TeamEditorDialog.vue')['default']>>();
+const editor = ref<InstanceType<typeof import('../../components/account/characters/TeamEditorDialog.vue')['default']>>();
 useLibraryScroll(() => 'teams', !props.pick);
 watch(() => accounts.account.id, () => {
   activeTeam.value = undefined;
@@ -122,13 +122,12 @@ defineExpose({ requestLeave });
 function closeDeleted() {
   activeTeam.value = undefined;
   page.value = page.value;
-  void nextTick(() => library.value?.querySelector<HTMLInputElement>('input[name=library-search]')?.focus({ preventScroll: true }));
+  void nextTick(() => library.value?.root?.querySelector<HTMLInputElement>('input[name=library-search]')?.focus({ preventScroll: true }));
 }
 </script>
 
 <template>
-  <section ref="library" class="team-library" :class="{ 'panel library-page': !pick }" aria-label="队伍">
-    <LibraryCornerOrnaments v-if="!pick" />
+  <WorkspacePageLayout ref="library" variant="library" :bare="Boolean(pick)" class="team-library" label="队伍">
     <LibraryToolbar v-model="query" label="搜索队伍" placeholder="搜索队伍名或队员名…"
       :filter-count="filterCount" :sorted="sorted" @filter="filterOpen = true" @sort="sortOpen = true" @reset="resetFilters(); resetSort()">
       <template #actions>
@@ -166,12 +165,10 @@ function closeDeleted() {
     </WorkbenchDialog>
     <TeamEditorDialog v-if="activeTeam" ref="editor" :team="activeTeam === 'new' ? undefined : activeTeam" @close="activeTeam = undefined"
       @inspect="(characterId, presetId) => emit('inspect', characterId, presetId)" @deleted="closeDeleted" />
-  </section>
+  </WorkspacePageLayout>
 </template>
 
 <style scoped>
-.team-library,.team-list { display:grid; gap:12px; min-width:0; }
-.team-list { list-style:none; padding:0; margin:0; }
-.team-library .team-pagination { margin-top:0; }
+.team-list { display:grid; gap:12px; min-width:0; list-style:none; padding:0; margin:0; }
 .team-member-filter :deep(.picker-menu) { position:static; margin-top:5px; min-width:0; }
 </style>

@@ -13,7 +13,7 @@ import { useInventoryHistoryMerge } from '../../../composables/ui/use-inventory-
 import ConfirmationDialog from '../../ui/ConfirmationDialog.vue';
 import ContextMenu from '../../ui/ContextMenu.vue';
 import ArtifactPickerDialog from '../artifacts/ArtifactPickerDialog.vue';
-import ArtifactDetail from '../../../pages/artifacts/ArtifactDetail.vue';
+import ArtifactDetail from '../artifacts/ArtifactDetailDialog.vue';
 
 export interface CharacterEquipmentEntry {
   slot: AccountSlot;

@@ -8,8 +8,8 @@ import { planShowcaseInventory } from '../../../domain/account/showcase-inventor
 import { useArtifactCombinationsStore } from '../../../stores/library/artifact-combinations';
 import ConfirmationDialog from '../../ui/ConfirmationDialog.vue';
 import WorkbenchDialog from '../../ui/WorkbenchDialog.vue';
-import ArtifactCombinationEditor from '../../../pages/artifacts/ArtifactCombinationEditor.vue';
-import ArtifactCombinationLibrary from '../../../pages/artifacts/ArtifactCombinationLibrary.vue';
+import ArtifactCombinationEditor from '../artifacts/ArtifactCombinationEditor.vue';
+import ArtifactCombinationLibrary from '../artifacts/ArtifactCombinationLibrary.vue';
 
 const props = defineProps<{
   account: LocalAccount;

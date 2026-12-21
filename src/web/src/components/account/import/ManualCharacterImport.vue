@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { ref, shallowRef } from 'vue';
-import CharacterCatalogBrowser from '../../components/library/CharacterCatalogBrowser.vue';
-import ImportActions from '../../components/ui/ImportActions.vue';
-import WorkbenchDialog from '../../components/ui/WorkbenchDialog.vue';
-import { useAccountStore } from '../../stores/account/account';
+import CharacterCatalogBrowser from '../../library/CharacterCatalogBrowser.vue';
+import ImportActions from '../../ui/ImportActions.vue';
+import WorkbenchDialog from '../../ui/WorkbenchDialog.vue';
+import { useAccountStore } from '../../../stores/account/account';
 import CharacterDetailDialog from '../characters/CharacterDetailDialog.vue';
 
 interface CatalogCharacter { id: string; name: string }

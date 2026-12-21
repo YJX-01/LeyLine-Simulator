@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { useAccountStore } from '../../stores/account/account';
-import { fetchEnka, enkaErrorLabel } from '../../platform/enka';
-import { previewEnkaImport, confirmEnkaImport, type EnkaPreview } from '../../domain/imports/enka-import';
-import { useInventoryHistoryMerge } from '../../composables/ui/use-inventory-history-merge';
-import { useErrorToast } from '../../composables/ui/use-error-toast';
-import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';
-import { cloneAccount } from '../../domain/account/account';
-import { planShowcaseInventory } from '../../domain/account/showcase-inventory';
-import CharacterEquipmentIcons from '../../components/account/characters/CharacterEquipmentIcons.vue';
-import LibraryToolbar from '../../components/library/LibraryToolbar.vue';
+import { useAccountStore } from '../../../stores/account/account';
+import { fetchEnka, enkaErrorLabel } from '../../../platform/enka';
+import { previewEnkaImport, confirmEnkaImport, type EnkaPreview } from '../../../domain/imports/enka-import';
+import { useInventoryHistoryMerge } from '../../../composables/ui/use-inventory-history-merge';
+import { useErrorToast } from '../../../composables/ui/use-error-toast';
+import ChoiceGroup from '../../ui/ChoiceGroup.vue';
+import { cloneAccount } from '../../../domain/account/account';
+import { planShowcaseInventory } from '../../../domain/account/showcase-inventory';
+import CharacterEquipmentIcons from '../characters/CharacterEquipmentIcons.vue';
+import LibraryToolbar from '../../library/LibraryToolbar.vue';
 
 const emit = defineEmits<{ close: []; imported: [id: string] }>();
 const store = useAccountStore();
