@@ -26,6 +26,31 @@ test('keeps workspace navigation metadata aligned on desktop and mobile', async 
   }
   await expect(page.getByTestId('workspace-nav-characters')).toHaveAttribute('aria-current', 'page');
 
+  const sidebar = page.locator('.design-sidebar');
+  await expect(sidebar).toHaveCSS('background-color', 'rgb(245, 247, 242)');
+  await expect(sidebar).toHaveCSS('color', 'rgb(40, 58, 54)');
+  await expect(sidebar).toHaveCSS('border-right-style', 'solid');
+  await expect(sidebar).toHaveCSS('border-right-width', '1px');
+
+  const activeAccountItem = page.locator('.nav-group[data-domain="account"] > button.active');
+  await expect(activeAccountItem).toHaveCSS('color', 'rgb(36, 107, 88)');
+  await expect(activeAccountItem).toHaveCSS('background-color', 'rgb(255, 254, 248)');
+  await expect(activeAccountItem).toHaveCSS('font-weight', '600');
+
+  await expect(page.locator('.sidebar-toggle')).toHaveCSS('color', 'rgb(40, 58, 54)');
+  await expect(page.getByTestId('workspace-nav-account')).toHaveCSS('color', 'rgb(40, 58, 54)');
+
+  const workspace = page.locator('.workspace-design');
+  const toggle = page.locator('.sidebar-toggle');
+  const edgeToggle = page.locator('.sidebar-edge-toggle');
+  await toggle.click();
+  await expect(workspace).toHaveClass(/compact/);
+  await expect.poll(async () => (await sidebar.boundingBox())?.width ?? 0).toBeCloseTo(76, 0);
+  await expect.poll(async () => (await edgeToggle.boundingBox())?.x ?? 0).toBeCloseTo(66, 0);
+  await toggle.click();
+  await expect(workspace).not.toHaveClass(/compact/);
+  await expect.poll(async () => (await sidebar.boundingBox())?.width ?? 0).toBeCloseTo(232, 0);
+
   await page.setViewportSize({ width: 390, height: 844 });
   const menu = page.getByRole('button', { name: '打开功能导航', exact: true });
   await expect(menu).toHaveAttribute('aria-expanded', 'false');

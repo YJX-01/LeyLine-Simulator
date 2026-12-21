@@ -1,7 +1,7 @@
 /* Both controls use the same state and preserve the navigation icon rail. */
 .workspace-design { --sidebar-width:232px; grid-template-columns:var(--sidebar-width) minmax(0,1fr); transition:grid-template-columns .18s ease; }
 .workspace-design.compact { --sidebar-width:76px; }
-.workspace-design .design-sidebar { position:fixed; inset:0 auto 0 0; z-index:20; box-sizing:border-box; width:var(--sidebar-width); height:100dvh; display:flex; flex-direction:column; padding:12px 12px; transition:width .18s ease,transform .18s ease; overflow:hidden; }
+.workspace-design .design-sidebar { position:fixed; inset:0 auto 0 0; z-index:20; box-sizing:border-box; width:var(--sidebar-width); height:100dvh; display:flex; flex-direction:column; padding:12px 12px; border-right:1px solid var(--nav-border); transition:width .18s ease,transform .18s ease; overflow:hidden; }
 .workspace-design .drawer-shade { display:none; }
 .workspace-design .sidebar-top { flex-shrink:0; }
 .workspace-design .nav-groups { flex:1; margin-top:12px; min-height:0; overflow-y:auto; overflow-x:hidden; }

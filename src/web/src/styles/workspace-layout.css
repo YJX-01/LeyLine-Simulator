@@ -41,7 +41,7 @@
 .workspace-design .nav-group > p { color:var(--group-ink); font-size:var(--font-body); letter-spacing:.04em; }
 .workspace-design .nav-group > button { color:var(--group-ink); background:transparent; border-color:transparent; }
 .workspace-design .nav-group > button:not(:disabled):hover { color:var(--group-ink); background:var(--nav-active); border-color:var(--group-border); }
-.workspace-design .nav-group > button.active { color:var(--group-ink); background:var(--nav-active); border-color:var(--group-border); box-shadow:inset 3px 0 var(--group-ink); }
+.workspace-design .nav-group > button.active { color:var(--group-ink); background:var(--nav-active); border-color:var(--group-border); box-shadow:inset 3px 0 var(--group-ink); font-weight:600; }
 .workspace-design .nav-group > button.active svg { color:var(--group-ink); }
 
 /* Content starts at the tools, rather than below a repeated page heading. */

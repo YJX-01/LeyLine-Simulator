@@ -8,9 +8,10 @@ import './styles/picker.css';
 import './styles/import-flow.css';
 import './styles/artifact-cards.css';
 import './styles/action-cards.css';
-import './styles/workspace-layout.css';
+/* Keep light workspace layout overrides after fantasy and sidebar base styles. */
 import './styles/workspace-fantasy.css';
 import './styles/sidebar.css';
+import './styles/workspace-layout.css';
 import { installPalette } from './styles/palette';
 import { purgeStaleLocalCaches } from './platform/local-cache-cleanup';
 purgeStaleLocalCaches();
