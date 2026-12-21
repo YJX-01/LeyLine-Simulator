@@ -1,21 +1,22 @@
 <script setup lang="ts">
 import {computed,onMounted,ref,watch,useId} from 'vue';
 import {artifactItemSchema,artifactMaxLevel,type ArtifactItem,type Build,type StatKey} from '@leyline/schema';
-import {accountSlots,accountSlotLabels,type AccountArtifact,type LocalAccount} from '../../domain/account/account';
-import {accountMainStats,accountSubstats,ratioStat,validateAccountArtifact} from '../../domain/account/account-real';
-import {applyAccountArtifact,loadAccountGameData,artifactMainValue,formatExactStatValue,formatGameStat} from '../../domain/account/account-presentation';
-import {useAccountStore} from '../../stores/account/account';
-import {useErrorToast} from '../../composables/ui/use-error-toast';
-import CatalogPicker from '../../components/library/CatalogPicker.vue';
+import {accountSlots,accountSlotLabels,type AccountArtifact,type LocalAccount} from '../../../domain/account/account';
+import {accountMainStats,accountSubstats,ratioStat,validateAccountArtifact} from '../../../domain/account/account-real';
+import {applyAccountArtifact,loadAccountGameData,artifactMainValue,formatExactStatValue,formatGameStat} from '../../../domain/account/account-presentation';
+import {useAccountStore} from '../../../stores/account/account';
+import {useErrorToast} from '../../../composables/ui/use-error-toast';
+import { clonePlain } from '../../layout/clone-plain';
+import CatalogPicker from '../../library/CatalogPicker.vue';
 import ArtifactSummary from './ArtifactSummary.vue';
-import CancelButton from '../../components/ui/CancelButton.vue';
-import NumberStepper from '../../components/ui/NumberStepper.vue';
-import StatPicker from '../../components/ui/StatPicker.vue';
-import SingleSelectPicker from '../../components/ui/SingleSelectPicker.vue';
-import {preferredUpgradeCounts,persistArtifactRolls,legalUpgradeHistories,cycleUpgradeHistory,maxSingleSubstatRolls,snapSubstatValue,reconstructArtifactDistributions,formatSubstatExactTooltip} from '../../domain/account/artifact-rolls';
+import CancelButton from '../../ui/CancelButton.vue';
+import NumberStepper from '../../ui/NumberStepper.vue';
+import StatPicker from '../../ui/StatPicker.vue';
+import SingleSelectPicker from '../../ui/SingleSelectPicker.vue';
+import {preferredUpgradeCounts,persistArtifactRolls,legalUpgradeHistories,cycleUpgradeHistory,maxSingleSubstatRolls,snapSubstatValue,reconstructArtifactDistributions,formatSubstatExactTooltip} from '../../../domain/account/artifact-rolls';
 const props=defineProps<{item?:AccountArtifact;inline?:boolean;targetAccount?:LocalAccount;details?:boolean}>();
 const emit=defineEmits<{close:[];dirtyChange:[dirty:boolean]}>(),store=useAccountStore(),levelInputId=useId(),originalAccount=props.targetAccount ?? store.account;
-const draft=ref<AccountArtifact>(props.item?JSON.parse(JSON.stringify(props.item)):{id:crypto.randomUUID(),name:'',slot:'flower',attack:0,real:{id:'',setId:'',slot:'flower',rarity:5,level:20,mainStat:'hp',substats:[]}});
+const draft=ref<AccountArtifact>(props.item?clonePlain(props.item):{id:crypto.randomUUID(),name:'',slot:'flower',attack:0,real:{id:'',setId:'',slot:'flower',rarity:5,level:20,mainStat:'hp',substats:[]}});
 if(!draft.value.real)draft.value.real={id:draft.value.id,setId:'',slot:draft.value.slot,rarity:5,level:20,mainStat:accountMainStats[draft.value.slot][0],substats:[]};
 type Sub=ArtifactItem['substats'][number];
 const subSlots=ref<(Sub|undefined)[]>(Array.from({length:4},(_,index)=>draft.value.real!.substats[index]));
@@ -76,7 +77,7 @@ function count(index:number){return subSlots.value[index]?counts.value[subIndex(
 function choices(index:number){return subSlots.value[index]?[...new Set(histories.value.map(row=>row[subIndex(index)]))].sort((a,b)=>a-b):[];}
 function countTitle(index:number){const legal=choices(index);return legal.length?`合法强化次数：${legal.join('、')}；${legal.length>1?'点击切换':'当前值唯一'}`:'当前数值没有合法强化组合';}
 function cycle(index:number){if(cycleUpgradeHistory(draft.value.real!,subIndex(index))){draft.value.rollSource='manual';subSlots.value=Array.from({length:4},(_,slot)=>subSlots.value[slot]);}}
-function reset(){resetting=true;editedSubSlots.clear();if(props.item)draft.value=JSON.parse(JSON.stringify(props.item));subSlots.value=Array.from({length:4},(_,index)=>draft.value.real!.substats[index]);subTexts.value=subSlots.value.map(formatSubInput);baseline.value=JSON.stringify(draft.value);preview.value=false;error.value='';resetting=false;emit('dirtyChange',false);}
+function reset(){resetting=true;editedSubSlots.clear();if(props.item)draft.value=clonePlain(props.item);subSlots.value=Array.from({length:4},(_,index)=>draft.value.real!.substats[index]);subTexts.value=subSlots.value.map(formatSubInput);baseline.value=JSON.stringify(draft.value);preview.value=false;error.value='';resetting=false;emit('dirtyChange',false);}
 function changeSlot(){draft.value.real!.slot=draft.value.slot;draft.value.real!.mainStat=available.value[0];clearHistory();}
 onMounted(async()=>{try{const data=await loadAccountGameData();sets.value=data.catalog.sets;main.value=data.main;}catch{error.value='套装目录加载失败，请重新打开。';}});
 function prepare():AccountArtifact|undefined{
@@ -88,7 +89,7 @@ function prepare():AccountArtifact|undefined{
     if(set ? !set.rarities.includes(draft.value.real.rarity)||!set.slots.includes(draft.value.slot) : !props.item?.mona?.setIdentityPending)throw new Error('所选套装不接受此星级或部位。');
     const alias=draft.value.alias?.trim();if(alias)draft.value.alias=alias;else delete draft.value.alias;
     draft.value.real.id=draft.value.id;validateAccountArtifact(draft.value.real);draft.value.real=artifactItemSchema.parse(draft.value.real);persistArtifactRolls(draft.value);
-    subSlots.value=Array.from({length:4},(_,index)=>draft.value.real!.substats[index]);subTexts.value=subSlots.value.map(formatSubInput);error.value='';return JSON.parse(JSON.stringify(draft.value));
+    subSlots.value=Array.from({length:4},(_,index)=>draft.value.real!.substats[index]);subTexts.value=subSlots.value.map(formatSubInput);error.value='';return clonePlain(draft.value);
   }catch(cause){error.value=cause instanceof Error && cause.name!=='ZodError'?cause.message:'请核对强化等级与词条数值。';return undefined;}
 }
 function check(){if(prepare())preview.value=true;}

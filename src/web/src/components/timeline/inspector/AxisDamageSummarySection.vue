@@ -38,7 +38,7 @@ import FormulaDrilldown from '../../calculator/FormulaDrilldown.vue';
 import DisclosureHeading from '../../ui/DisclosureHeading.vue';
 import AxisRecordFormSection from './AxisRecordFormSection.vue';
 
-const ArtifactDetail = defineAsyncComponent(() => import('../../../pages/artifacts/ArtifactDetail.vue'));
+const ArtifactDetail = defineAsyncComponent(() => import('../../account/artifacts/ArtifactDetailDialog.vue'));
 
 const props = withDefaults(defineProps<{
   project: Project;

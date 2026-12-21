@@ -10,7 +10,7 @@ import DamageCompositionPanel from '../../components/analysis/DamageCompositionP
 import MultiplierDiffPanel from '../../components/analysis/MultiplierDiffPanel.vue';
 import StatGainPanel from '../../components/analysis/StatGainPanel.vue';
 import TimelineEvolutionPanel from '../../components/analysis/TimelineEvolutionPanel.vue';
-import LibraryCornerOrnaments from '../../components/library/LibraryCornerOrnaments.vue';
+import WorkspacePageLayout from '../../components/layout/WorkspacePageLayout.vue';
 import LibraryEmptyState from '../../components/library/LibraryEmptyState.vue';
 import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';
 import { useErrorToast } from '../../composables/ui/use-error-toast';
@@ -136,10 +136,9 @@ watch([analysisSource, timelineScope, () => timelineSummary.value?.recordIds.joi
 </script>
 
 <template>
-  <section class="damage-analysis panel library-page" :aria-label="viewMode === 'visualization' ? '伤害分析' : undefined">
-    <LibraryCornerOrnaments />
-    <header class="library-page-toolbar analysis-toolbar">
-      <div class="toolbar-lead">
+  <WorkspacePageLayout variant="workbench" class="damage-analysis" :label="viewMode === 'visualization' ? '伤害分析' : undefined">
+    <template #toolbar>
+      <div class="workspace-page-toolbar-lead">
         <ChoiceGroup
           joined
           small
@@ -194,13 +193,11 @@ watch([analysisSource, timelineScope, () => timelineSummary.value?.recordIds.joi
           @click="emit('navigate-calculator')"
         >前往伤害计算</button>
       </div>
-    </header>
+    </template>
 
-    <p
-      v-if="actionFeedback?.kind === 'success'"
-      class="analysis-notice"
-      role="status"
-    >{{ actionFeedback.text }}</p>
+    <template v-if="actionFeedback?.kind === 'success'" #status>
+      <p class="workspace-page-notice" role="status">{{ actionFeedback.text }}</p>
+    </template>
 
     <p v-if="!isTimelineSource && loadingSaved && !activeDocument" class="library-page-status" role="status">正在读取…</p>
 
@@ -232,7 +229,7 @@ watch([analysisSource, timelineScope, () => timelineSummary.value?.recordIds.joi
         @action="emit('navigate-timeline')"
       />
       <template v-else>
-        <div v-if="viewMode === 'visualization'" class="analysis-visualizations">
+        <div v-if="viewMode === 'visualization'" class="workspace-page-stack">
           <AnalysisPreviewBanner
             v-if="activePreviewCandidate"
             :candidate="activePreviewCandidate"
@@ -339,7 +336,7 @@ watch([analysisSource, timelineScope, () => timelineSummary.value?.recordIds.joi
         :damage-visual="activeDamageVisual"
       />
 
-      <div v-if="viewMode === 'visualization'" class="analysis-visualizations">
+      <div v-if="viewMode === 'visualization'" class="workspace-page-stack">
         <AnalysisPreviewBanner
           v-if="previewCandidate"
           :candidate="previewCandidate.candidate"
@@ -418,38 +415,5 @@ watch([analysisSource, timelineScope, () => timelineSummary.value?.recordIds.joi
       @reset="preferences.resetAnalysisPanelOrder"
       @close="layoutDialogOpen = false"
     />
-  </section>
+  </WorkspacePageLayout>
 </template>
-
-<style scoped>
-.damage-analysis {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-  min-width: 0;
-}
-
-.toolbar-lead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.analysis-notice {
-  padding: 10px 12px;
-  border: 1px solid color-mix(in srgb, var(--element-anemo-primary) 40%, var(--line));
-  border-radius: var(--control-radius);
-  background: var(--element-anemo-light);
-  color: var(--element-anemo-deep);
-  font-size: var(--font-body);
-  overflow-wrap: anywhere;
-}
-
-.analysis-visualizations {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-  min-width: 0;
-}
-</style>

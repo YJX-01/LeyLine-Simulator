@@ -220,7 +220,6 @@ html { scrollbar-gutter:stable; }
   font-weight:700;
 }
 
-.workspace-design .workspace-body > .panel.library-page { margin:0 var(--library-page-margin); padding:var(--library-page-padding); min-width:0; }
 .workspace-design .library-page { container:library-page-layout / inline-size; }
 .workspace-design .library-page:has(.library-empty:not(dialog *)) :is(.character-library-list,.character-configuration-list,.artifact-browser):not(dialog *) .library-toolbar:not(dialog *) { min-height:40px; align-content:start; }
 .workspace-design .library-page:has(.library-empty:not(dialog *)) :is(.character-shortcut-row,.inventory-options,.configuration-shortcuts):not(dialog *) { min-height:40px; align-content:start; }
@@ -245,7 +244,6 @@ html { scrollbar-gutter:stable; }
 .workspace-design .library-page-toolbar > .library-page-actions { margin-inline-start:auto; }
 .workspace-design .library-page-status { color:var(--muted); font-size:var(--font-body); }
 .workspace-design .library-page .library-section { min-width:0; padding:16px; border:1px solid var(--line); border-radius:10px; background:var(--surface-raised); }
-@media(max-width:700px) { .workspace-design .workspace-body > .panel.library-page { --library-page-margin:6px; --library-page-padding:16px; } }
 
 /* Timeline workspace shared compact primitives (scoped strictly to .axis-page). */
 .workspace-design .axis-page { display:grid; gap:10px; font-size:var(--font-timeline-compact); }

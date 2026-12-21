@@ -17,7 +17,7 @@ import DisclosureHeading from '../../ui/DisclosureHeading.vue';
 import ArtifactEquipmentGrid from '../artifacts/ArtifactEquipmentGrid.vue';
 import ComparisonPanel from '../artifacts/ComparisonPanel.vue';
 import EffectiveRollSummary from '../artifacts/EffectiveRollSummary.vue';
-import CharacterStats from '../../../pages/characters/CharacterStats.vue';
+import CharacterStats from './CharacterStats.vue';
 import type { CharacterEquipmentEntry } from './CharacterDetailEquipmentDialogs.vue';
 
 const props = defineProps<{

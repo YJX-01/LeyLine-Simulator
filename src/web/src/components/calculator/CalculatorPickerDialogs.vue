@@ -37,7 +37,7 @@ import WorkbenchDialog from '../ui/WorkbenchDialog.vue';
 const SavedDamageList = defineAsyncComponent(() => import('./SavedDamageList.vue'));
 const TeamLibrary = defineAsyncComponent(() => import('../../pages/teams/TeamLibrary.vue'));
 const CharacterSelectionDialog = defineAsyncComponent(() => import('../account/characters/CharacterSelectionDialog.vue'));
-const CharacterDetailDialog = defineAsyncComponent(() => import('../../pages/characters/CharacterDetailDialog.vue'));
+const CharacterDetailDialog = defineAsyncComponent(() => import('../account/characters/CharacterDetailDialog.vue'));
 
 defineProps<{
   picker?: CalculatorPicker;

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import LibraryCornerOrnaments from '../../components/library/LibraryCornerOrnaments.vue';
+import WorkspacePageLayout from '../../components/layout/WorkspacePageLayout.vue';
 import { computed, defineAsyncComponent, nextTick, onMounted, ref, shallowRef, watch } from 'vue';
 import { storeToRefs } from 'pinia';
 import { cloneAccount, accountSlots, type AccountCharacter } from '../../domain/account/account';
@@ -7,7 +7,7 @@ import { buildRollBasis } from '../../domain/account/effective-roll-basis';
 import { effectiveRollBreakdown } from '../../domain/account/character-loadout-name';
 import { hasLocalConfiguration, hasCharacterInformation, localConfigurationComplete as configurationReady } from '../../domain/account/account-configurations';
 import { useCharacterLoadoutsStore } from '../../stores/library/character-loadouts';
-import CharacterDetailDialog from '../characters/CharacterDetailDialog.vue';
+import CharacterDetailDialog from '../../components/account/characters/CharacterDetailDialog.vue';
 import { useAccountStore } from '../../stores/account/account';
 import { useErrorToast } from '../../composables/ui/use-error-toast';
 import { localDataErrorLabel } from '../../domain/shared/workbench-labels';
@@ -15,12 +15,12 @@ import { loadAccountGameData } from '../../domain/account/account-presentation';
 import { showcaseArtifact } from '../../domain/imports/enka-import';
 import type { GameCatalog } from '@leyline/game-data';
 import { previewMonaSetRepairs, confirmMonaImport, type MonaImportPreview } from '../../domain/imports/mona-import';
-import ArtifactBrowser from '../artifacts/ArtifactBrowser.vue';
+import ArtifactBrowser from '../../components/account/artifacts/ArtifactBrowser.vue';
 import WorkbenchDialog from '../../components/ui/WorkbenchDialog.vue';
-import ManualCharacterImport from '../imports/ManualCharacterImport.vue';
+import ManualCharacterImport from '../../components/account/import/ManualCharacterImport.vue';
 import ImportActions from '../../components/ui/ImportActions.vue';
 import ContextMenu from '../../components/ui/ContextMenu.vue';
-import ArtifactForm from '../artifacts/ArtifactForm.vue';
+import ArtifactForm from '../../components/account/artifacts/ArtifactForm.vue';
 import CharacterCardPortraits from '../../components/account/characters/CharacterCardPortraits.vue';
 import CharacterLibraryTools from '../../components/library/CharacterLibraryTools.vue';
 import LibraryEmptyState from '../../components/library/LibraryEmptyState.vue';
@@ -36,9 +36,9 @@ import { bindLibraryFilter, useLibraryPreferencesStore } from '../../stores/libr
 import { characterListGroup } from '../../domain/shared/elemental-forms';
 import { teamArtifactEntries, teamMemberName, type TeamMember } from '../../domain/account/team-members';
 import { releaseMetadata, compareReleaseNewest } from '../../domain/shared/catalog-release';
-const EnkaImport = defineAsyncComponent(() => import('../imports/EnkaImport.vue'));
+const EnkaImport = defineAsyncComponent(() => import('../../components/account/import/EnkaImport.vue'));
 const enkaImport=ref<InstanceType<typeof EnkaImport>>();
-const MonaImport = defineAsyncComponent(() => import('../imports/MonaImport.vue'));
+const MonaImport = defineAsyncComponent(() => import('../../components/account/import/MonaImport.vue'));
 const monaImport=ref<InstanceType<typeof MonaImport>>();
 
 const props = defineProps<{ page: 'characters' | 'artifacts'; pick?:boolean; selectedId?:string; pickMembers?:readonly TeamMember[]; pickShowcase?:boolean }>();
@@ -190,8 +190,7 @@ function inventoryEquipment(entry: AccountCharacter) {
 </script>
 
 <template>
-  <section class="account-library panel" :class="{'pick-mode':props.pick,'library-page':!props.pick}">
-    <LibraryCornerOrnaments v-if="!props.pick" />
+  <WorkspacePageLayout variant="library" :bare="Boolean(props.pick)" class="account-library" :class="{'pick-mode':props.pick}" :label="page === 'characters' ? '角色' : '圣遗物'">
 
     <template v-if="page === 'characters'">
       <div class="character-library-list">
@@ -233,7 +232,7 @@ function inventoryEquipment(entry: AccountCharacter) {
     </template>
     <WorkbenchDialog v-if="modal === 'network'" title="从角色展柜导入" sticky-footer @close="modal = ''"><EnkaImport ref="enkaImport" @imported="showImportedCharacter" @close="modal = ''" /><template #footer><ImportActions tone="electro" :label="enkaImport?.confirmLabel" :ready="enkaImport?.canConfirm" :show-confirm="!!enkaImport?.hasPreview" :busy="enkaImport?.busy" @cancel="modal=''" @confirm="enkaImport?.confirm()" /></template></WorkbenchDialog>
     <WorkbenchDialog v-if="modal === 'import'" title="导入莫娜圣遗物" sticky-footer @close="modal = ''"><MonaImport ref="monaImport" automatic @imported="modal=''" /><template #footer><ImportActions tone="hydro" :label="monaImport?.confirmLabel" :ready="monaImport?.canConfirm" :show-confirm="!!monaImport?.hasPreview" :busy="monaImport?.busy" @cancel="modal=''" @confirm="monaImport?.confirm()" /></template></WorkbenchDialog>
-  </section>
+  </WorkspacePageLayout>
 </template>
 
 <style scoped>
@@ -250,49 +249,10 @@ function inventoryEquipment(entry: AccountCharacter) {
   --character-card-character-size:calc(var(--character-card-media-width) * 104 / 280);
   --character-card-media-columns:minmax(0,1fr) var(--character-card-character-size) minmax(0,1fr);
   container-type:inline-size; width:100%; max-width:360px; justify-self:center; display:flex; flex-direction:column;
-  align-items:flex-start; gap:6px; min-width:0; padding:10px 7px 12px; color:var(--ink); text-align:left;
-  background:var(--surface);
+  align-items:flex-start; gap:6px; min-width:0; padding:10px 7px 12px; color:var(--ink); text-align:left; background:var(--surface);
 }
-@media(max-width:550px){.character-cards { grid-template-columns:minmax(0,1fr); }:where(.character-cards) .character-card { padding:10px 7px 12px; }}
-
-.account-library { margin: 0 30px; color: var(--text, var(--ink)); }
-.account-toolbar { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
-.account-toolbar label { min-width: 160px; }.account-toolbar span, p { font-size:var(--font-body); line-height: 1.8; }
-label { font-size:var(--font-body); display: grid; gap: 7px; } input, select { min-width: 0; width: 100%; box-sizing: border-box; }
-
-.account-copy { border-top: 1px solid var(--line); padding-top: 16px; display: grid; gap: 12px; }
-.account-note { display:flex; gap:16px; align-items:center; flex-wrap:wrap; margin:0 0 16px; }.account-note strong { font-size:var(--font-body); }.account-note span { color:var(--muted); }
-.hidden-file { display: none; }.account-inventory { display: grid; grid-template-columns: repeat(auto-fit,minmax(190px,1fr)); gap: 16px; margin-top: 18px; }.account-inventory article { border: 1px solid var(--line); border-radius: 6px; padding: 16px; display: grid; gap: 12px; } details { font-size:var(--font-body); overflow-wrap: anywhere; }
-@media(max-width:700px) { .account-library { margin-inline:15px; }.account-editor { grid-template-columns:minmax(0,1fr); } }
-.account-editor { display:block; margin:0; }h2 { margin:0; font-size:var(--font-dialog); }h3 { font-size:var(--font-body); margin:0 0 14px; }.account-library { margin-inline:0; }
-@media(max-width:800px) {  }
-h2 { margin-top:7px; }.account-note { padding-bottom:16px; border-bottom:1px solid var(--line); }
-.account-toolbar > button:last-child:not(:first-child) { background:var(--surface); color:var(--muted); border-color:var(--line); }.account-library > [role=status] { color:var(--neutral-muted); font-size:var(--font-body); padding:8px 12px; background:var(--element-dendro-light); border-radius:8px; margin-top:0; }
-.account-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:32px; margin-bottom:18px; }.account-heading-info { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }.account-name { display:flex; align-items:center; gap:8px; padding:0; border:0; min-height:var(--control-height-md); color:var(--ink); background:transparent; font-size:var(--font-body); font-weight:600; }.account-name svg { width:18px; height:18px; stroke:var(--muted); stroke-width:1.6; fill:none; }.account-count { display:flex; align-items:center; gap:10px; font-size:var(--font-body); color:var(--muted); }.account-count > span { opacity:.5; }.account-feedback { position:relative; flex-shrink:0; font-size:var(--font-body); }.account-feedback > summary,.local-status { display:flex; align-items:center; gap:6px; color:var(--element-anemo-deep); cursor:pointer; list-style:none; font-size:var(--font-body); }.account-feedback summary::-webkit-details-marker { display:none; }.account-feedback summary > span { margin-left:5px; color:var(--muted); font-size:var(--font-body); }.account-feedback i,.local-status i { width:6px; height:6px; border-radius:50%; background:var(--element-anemo-primary); }.account-feedback > div { position:absolute; top:28px; right:0; width:min(320px,70vw); padding:14px; background:var(--surface-raised); border:1px solid var(--line); border-radius:10px; box-shadow:0 8px 24px color-mix(in srgb,var(--neutral-ink) 7.84%,transparent); z-index:5; }.account-feedback p { margin:0 0 10px; }.account-feedback button { font-size:var(--font-body); padding:6px 8px; margin-right:8px; }.character-toolbar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }.character-search { position:relative; flex:1; min-width:170px; max-width:320px; }.character-search > svg { position:absolute; width:16px; height:16px; top:12px; left:12px; stroke:var(--muted); stroke-width:1.6; fill:none; }.character-search input { height:40px; min-width:0; padding:0 12px 0 36px; background:var(--surface-raised); border-color:var(--line); font-size:var(--font-body); }.filter-trigger { height:40px; font-size:var(--font-body); padding:8px 12px; }.filter-trigger.applied { color:var(--element-anemo-deep); border-color:var(--element-anemo-primary); background:var(--element-anemo-light); }.filter-trigger > span { padding-left:6px; }.character-import-actions { margin-left:auto; display:flex; gap:8px; }.reset-filters { padding:0; border:0; background:none; color:inherit; font-size:var(--font-body); min-height:var(--control-height-md); }.reset-filters { padding:3px 7px; color:var(--muted); }.filter-options { display:flex; flex-wrap:wrap; gap:8px; }.filter-options button { height:var(--control-height-lg); padding:0 12px; --filter-light:var(--element-anemo-light); --filter-deep:var(--element-anemo-deep); color:var(--muted); background:var(--surface); border-color:var(--line); padding:9px 15px; font-size:var(--font-body); }.filter-options button.selected { background:var(--filter-light); color:var(--filter-deep); border-color:var(--filter-deep); }.filter-panel-actions { display:flex; justify-content:space-between; margin-top:24px; }.equipment-view-tabs { display:flex; gap:8px; align-items:center; margin-top:16px; }.equipment-view-tabs button { color:var(--muted); background:var(--surface); border-color:var(--line); padding:7px 12px; font-size:var(--font-body); }.equipment-view-tabs button.active { color:var(--element-hydro-deep); background:var(--element-hydro-light); border-color:var(--element-hydro-primary); }.equipment-view-tabs span { color:var(--muted); font-size:var(--font-body); }.snapshot-note { color:var(--element-hydro-deep); }
-@media(max-width:900px){}@media(max-width:620px){}
-@media(max-width:1000px){.character-import-actions { width:100%; margin-left:0; }.character-search { max-width:none; }}@media(max-width:550px){.account-heading { align-items:flex-start; }.account-heading-info { gap:3px; flex-direction:column; align-items:flex-start; }.account-feedback > summary > span { display:none; }.character-import-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }.character-import-actions .ui-action { padding:8px 6px; font-size:var(--font-body); gap:5px; }.character-import-actions svg { width:14px; height:14px; }.equipment-view-tabs { flex-wrap:wrap; }}
-.element-shortcuts { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin:10px 0 14px; }
-.element-shortcuts > button { display:inline-flex; align-items:center; justify-content:center; gap:4px; padding:4px 8px; height:var(--control-height-md); min-height:var(--control-height-md); border:1px solid transparent; border-radius:6px; background:transparent; color:var(--muted); font-size:var(--font-body); }
-.element-shortcuts > button[aria-pressed=true] { background:var(--filter-light,var(--element-anemo-light)); color:var(--filter-deep,var(--element-anemo-deep)); border-color:currentColor; }
-.filter-options button { display:inline-flex; align-items:center; gap:6px; }
-
-@media(max-width:550px) { .element-shortcuts { gap:4px; }.element-shortcuts > button { padding:4px 6px; } }
-
-.account-library.pick-mode { margin:0; padding:0; border:0; box-shadow:none; background:transparent; }.account-library.pick-mode::after { display:none; }
-@media(max-width:550px) { .character-card-header { grid-template-columns:minmax(88px,1fr) 104px minmax(88px,1fr); } }
-@container(max-width:295.99px) { .character-card-header { grid-template-columns:88px minmax(0,1fr) 88px; } }
 .card-favorite { grid-column:3; grid-row:1; justify-self:end; display:inline-flex; align-items:center; }
-.character-filter-panel { display:grid; gap:20px; }.character-filter-panel :deep(.filter-actions) { margin:0; }.character-filter-panel h3 { margin:0 0 10px; font-size:var(--font-control); font-weight:700; }.character-filter-panel .filter-options { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }.character-filter-panel .filter-options button { display:flex; align-items:center; justify-content:center; gap:5px; padding:0 6px; height:40px; font-size:var(--font-control); font-weight:700; }.character-filter-panel .filter-options svg { width:18px; height:18px; color:var(--element-geo-deep); }.character-filter-panel .filter-panel-actions { margin:0; }
-.character-filter-panel [aria-label=收藏] .filter-options { grid-template-columns:repeat(5,minmax(0,1fr)); }.character-filter-panel [aria-label=星级] .filter-options,.character-filter-panel [aria-label=武器类型] .filter-options { grid-template-columns:repeat(3,minmax(0,1fr)); }
-@media(max-width:500px) { .character-filter-panel .filter-options { grid-template-columns:repeat(3,minmax(0,1fr)); }.character-filter-panel [aria-label=收藏] .filter-options,.character-filter-panel [aria-label=武器类型] .filter-options { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+.manual-artifact-dialog :deep(.artifact-form) { width:100%; max-width:640px; margin-inline:auto; }
+@media(max-width:550px) { .character-cards { grid-template-columns:minmax(0,1fr); } .character-card-header { grid-template-columns:minmax(88px,1fr) 104px minmax(88px,1fr); } }
+@container(max-width:295.99px) { .character-card-header { grid-template-columns:88px minmax(0,1fr) 88px; } }
 </style>
-
-<style scoped>
-.character-shortcut-row { display:flex; align-items:center; flex-wrap:wrap; gap:12px; margin:12px 0; }.character-shortcut-row .reset-filters { font-size:var(--font-control); font-weight:700; }.character-header-tools { flex-wrap:wrap; }
-</style>
-
-<style scoped>
-.mona-import-footer .ui-action { font-size:var(--font-control); font-weight:700; }
-</style>
-
-<style scoped>.manual-artifact-dialog :deep(.artifact-form) { width:100%; max-width:640px; margin-inline:auto; }</style>

@@ -10,7 +10,7 @@ import WorkbenchDialog from '../../ui/WorkbenchDialog.vue';
 import EffectiveReferencePicker from './EffectiveReferencePicker.vue';
 import { useAccountStore } from '../../../stores/account/account';
 import { useCharacterLoadoutsStore } from '../../../stores/library/character-loadouts';
-import ArtifactSummary from '../../../pages/artifacts/ArtifactSummary.vue';
+import ArtifactSummary from './ArtifactSummary.vue';
 const props=defineProps<{sides:{title:string;items:AccountArtifact[];build?:Build;account?:LocalAccount;basis?:EffectiveRollBasis}[];stats:StatKey[];referenceName?:string;inline?:boolean}>();
 const emit=defineEmits<{close:[]}>();
 const account=useAccountStore(),loadouts=useCharacterLoadoutsStore();

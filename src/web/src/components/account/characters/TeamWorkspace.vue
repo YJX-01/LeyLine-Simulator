@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { computed, ref, shallowRef, toRaw } from 'vue';
+import { computed, ref, shallowRef } from 'vue';
 import type { Build, Project } from '@leyline/schema';
-import { accountConfigurations } from '../../domain/account/account-configurations';
-import { effectiveTotal } from '../../domain/account/artifact-combinations';
-import { defaultEffectiveStats, equipmentConfigurationLabel } from '../../domain/account/character-loadout-name';
-import { buildRollBasis } from '../../domain/account/effective-roll-basis';
+import { accountConfigurations } from '../../../domain/account/account-configurations';
+import { effectiveTotal } from '../../../domain/account/artifact-combinations';
+import { defaultEffectiveStats, equipmentConfigurationLabel } from '../../../domain/account/character-loadout-name';
+import { buildRollBasis } from '../../../domain/account/effective-roll-basis';
 import {
   matchingTeamConfiguration,
   teamArtifactEntries,
@@ -12,24 +12,25 @@ import {
   teamSize,
   type TeamConfigurationRef,
   type TeamSlot,
-} from '../../domain/account/team-members';
-import { localDataErrorLabel } from '../../domain/shared/workbench-labels';
-import { addActorFromBuild, commitTeamDraftActors } from '../../domain/workbench/real-project';
-import { hydrateProjectActionStates } from '../../domain/workbench/action-states-hydration';
-import { removeProjectActor } from '../../domain/workbench/workbench-project';
-import { useUnsavedChanges } from '../../composables/ui/use-unsaved-changes';
-import { useAccountStore } from '../../stores/account/account';
-import { useAxisEditorStore } from '../../stores/axis/axis-editor';
-import { useAxisWorkspaceStore } from '../../stores/axis/axis-workspace';
-import { useCharacterLoadoutsStore } from '../../stores/library/character-loadouts';
-import { teamNameLimit, useSavedTeamsStore, type SavedTeam } from '../../stores/library/saved-teams';
-import EditorActions from '../../components/ui/EditorActions.vue';
-import type { TeamMemberSlotItem } from '../../components/account/characters/TeamMemberSlots.vue';
-import TeamWorkspaceMemberEditor from '../../components/account/characters/TeamWorkspaceMemberEditor.vue';
-import TeamWorkspacePicker, { type TeamPickedMember } from '../../components/account/characters/TeamWorkspacePicker.vue';
-import TeamWorkspaceSlotsPanel from '../../components/account/characters/TeamWorkspaceSlotsPanel.vue';
-import UnsavedChangesDialog from '../../components/ui/UnsavedChangesDialog.vue';
-import WorkbenchDialog from '../../components/ui/WorkbenchDialog.vue';
+} from '../../../domain/account/team-members';
+import { localDataErrorLabel } from '../../../domain/shared/workbench-labels';
+import { addActorFromBuild, commitTeamDraftActors } from '../../../domain/workbench/real-project';
+import { hydrateProjectActionStates } from '../../../domain/workbench/action-states-hydration';
+import { removeProjectActor } from '../../../domain/workbench/workbench-project';
+import { useUnsavedChanges } from '../../../composables/ui/use-unsaved-changes';
+import { useAccountStore } from '../../../stores/account/account';
+import { useAxisEditorStore } from '../../../stores/axis/axis-editor';
+import { useAxisWorkspaceStore } from '../../../stores/axis/axis-workspace';
+import { useCharacterLoadoutsStore } from '../../../stores/library/character-loadouts';
+import { teamNameLimit, useSavedTeamsStore, type SavedTeam } from '../../../stores/library/saved-teams';
+import { clonePlain } from '../../layout/clone-plain';
+import EditorActions from '../../ui/EditorActions.vue';
+import type { TeamMemberSlotItem } from './TeamMemberSlots.vue';
+import TeamWorkspaceMemberEditor from './TeamWorkspaceMemberEditor.vue';
+import TeamWorkspacePicker, { type TeamPickedMember } from './TeamWorkspacePicker.vue';
+import TeamWorkspaceSlotsPanel from './TeamWorkspaceSlotsPanel.vue';
+import UnsavedChangesDialog from '../../ui/UnsavedChangesDialog.vue';
+import WorkbenchDialog from '../../ui/WorkbenchDialog.vue';
 
 const emit = defineEmits<{ close: []; 'team-library': [] }>();
 const accounts = useAccountStore();
@@ -38,18 +39,13 @@ const axis = useAxisWorkspaceStore();
 const axisEditor = useAxisEditorStore();
 const saved = useSavedTeamsStore();
 
-interface TeamDraft {
-  project: Project;
-  roster: (TeamSlot | null)[];
-}
-
 function resolveLinkedTeam(): SavedTeam | undefined {
   if (!axisEditor.linkedTeamId) return undefined;
   return saved.teamsForAccount(accounts.account.id).find(entry => entry.id === axisEditor.linkedTeamId);
 }
 
-function buildBaselineDraft(): TeamDraft {
-  const project = JSON.parse(JSON.stringify(toRaw(axis.project))) as Project;
+function buildBaselineDraft(): { project: Project; roster: (TeamSlot | null)[] } {
+  const project = clonePlain(axis.project) as Project;
   const actors = project.candidate.actors;
   const configurations = accountConfigurations(accounts.account, loadouts.loadouts);
   const roster: (TeamSlot | null)[] = Array.from({ length: Math.max(teamSize, actors.length) }, (_, index) => {
@@ -62,8 +58,8 @@ function buildBaselineDraft(): TeamDraft {
 }
 
 const linkedTeam = shallowRef<SavedTeam | undefined>(resolveLinkedTeam());
-const savedDraft = shallowRef<TeamDraft>(buildBaselineDraft());
-const draft = shallowRef<TeamDraft>(savedDraft.value);
+const savedDraft = shallowRef(buildBaselineDraft());
+const draft = shallowRef(savedDraft.value);
 const customName = ref<string | undefined>(linkedTeam.value?.name);
 
 const slotsPanelRef = ref<InstanceType<typeof TeamWorkspaceSlotsPanel>>();
@@ -174,11 +170,11 @@ function matchingCharacterId(entry: NonNullable<typeof slotEntries.value[number]
   })?.character.id;
 }
 
-function cloneDraftProject(current: TeamDraft): Project {
-  return JSON.parse(JSON.stringify(toRaw(current.project))) as Project;
+function cloneDraftProject(current: { project: Project; roster: (TeamSlot | null)[] }): Project {
+  return clonePlain(current.project) as Project;
 }
 
-function projectWithoutSlot(current: TeamDraft, index: number): Project {
+function projectWithoutSlot(current: { project: Project; roster: (TeamSlot | null)[] }, index: number): Project {
   const project = cloneDraftProject(current);
   const slot = current.roster[index];
   if (slot) removeProjectActor(project, slot.actorId);

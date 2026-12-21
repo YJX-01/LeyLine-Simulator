@@ -7,7 +7,7 @@ import { useErrorToast } from '../../../composables/ui/use-error-toast';
 import ConfirmationDialog from '../../ui/ConfirmationDialog.vue';
 import ContextMenu from '../../ui/ContextMenu.vue';
 import WorkbenchDialog from '../../ui/WorkbenchDialog.vue';
-import CharacterConfigurationList from '../../../pages/characters/CharacterConfigurationList.vue';
+import CharacterConfigurationList from './CharacterConfigurationList.vue';
 
 const props = defineProps<{
   account: LocalAccount;

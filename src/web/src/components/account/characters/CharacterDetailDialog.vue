@@ -6,28 +6,29 @@ import type { GameCatalog } from '@leyline/game-data';
 import {
   cloneAccount, parseAccount, accountSlots, equipArtifact,
   type AccountSlot, type AccountCharacter, type AccountArtifact, type LocalAccount,
-} from '../../domain/account/account';
-import { hasLocalConfiguration, planClearedConfiguration } from '../../domain/account/account-configurations';
-import { effectiveStatGroups, characterLoadoutName, equipmentConfigurationLabel } from '../../domain/account/character-loadout-name';
-import { artifactValueSignature } from '../../domain/account/showcase-inventory';
-import { buildRollBasis } from '../../domain/account/effective-roll-basis';
-import { markAccountDefinitionsRaw, useAccountStore } from '../../stores/account/account';
-import { localDataErrorLabel } from '../../domain/shared/workbench-labels';
-import { loadAccountGameData } from '../../domain/account/account-presentation';
-import { displaySnapshotArtifact, relinkSnapshotInventory } from '../../domain/calculator';
-import { showcaseArtifact } from '../../domain/imports/enka-import';
-import CharacterCombinationDialogs from '../../components/account/characters/CharacterCombinationDialogs.vue';
-import CharacterDetailBuildSections from '../../components/account/characters/CharacterDetailBuildSections.vue';
-import CharacterDetailConfigDialogs from '../../components/account/characters/CharacterDetailConfigDialogs.vue';
-import CharacterDetailEquipmentDialogs from '../../components/account/characters/CharacterDetailEquipmentDialogs.vue';
-import CharacterDetailHeaderSecondary from '../../components/account/characters/CharacterDetailHeaderSecondary.vue';
-import CharacterDetailHeaderTools from '../../components/account/characters/CharacterDetailHeaderTools.vue';
-import WorkbenchDialog from '../../components/ui/WorkbenchDialog.vue';
-import UnsavedChangesDialog from '../../components/ui/UnsavedChangesDialog.vue';
+} from '../../../domain/account/account';
+import { hasLocalConfiguration, planClearedConfiguration } from '../../../domain/account/account-configurations';
+import { effectiveStatGroups, characterLoadoutName, equipmentConfigurationLabel } from '../../../domain/account/character-loadout-name';
+import { artifactValueSignature } from '../../../domain/account/showcase-inventory';
+import { buildRollBasis } from '../../../domain/account/effective-roll-basis';
+import { markAccountDefinitionsRaw, useAccountStore } from '../../../stores/account/account';
+import { localDataErrorLabel } from '../../../domain/shared/workbench-labels';
+import { loadAccountGameData } from '../../../domain/account/account-presentation';
+import { displaySnapshotArtifact, relinkSnapshotInventory } from '../../../domain/calculator';
+import { showcaseArtifact } from '../../../domain/imports/enka-import';
+import CharacterCombinationDialogs from './CharacterCombinationDialogs.vue';
+import CharacterDetailBuildSections from './CharacterDetailBuildSections.vue';
+import CharacterDetailConfigDialogs from './CharacterDetailConfigDialogs.vue';
+import CharacterDetailEquipmentDialogs from './CharacterDetailEquipmentDialogs.vue';
+import CharacterDetailHeaderSecondary from './CharacterDetailHeaderSecondary.vue';
+import CharacterDetailHeaderTools from './CharacterDetailHeaderTools.vue';
+import { clonePlain } from '../../layout/clone-plain';
+import WorkbenchDialog from '../../ui/WorkbenchDialog.vue';
+import UnsavedChangesDialog from '../../ui/UnsavedChangesDialog.vue';
 import CharacterForm from './CharacterForm.vue';
-import { useUnsavedChanges } from '../../composables/ui/use-unsaved-changes';
-import { useErrorToast } from '../../composables/ui/use-error-toast';
-import { useCharacterLoadoutsStore, type CharacterLoadout } from '../../stores/library/character-loadouts';
+import { useUnsavedChanges } from '../../../composables/ui/use-unsaved-changes';
+import { useErrorToast } from '../../../composables/ui/use-error-toast';
+import { useCharacterLoadoutsStore, type CharacterLoadout } from '../../../stores/library/character-loadouts';
 
 const props = defineProps<{
   characterId: string;
@@ -273,7 +274,7 @@ function tryPreset(id: string) {
     const next = { ...source, characters: [...source.characters], artifacts: [...source.artifacts] };
     next.artifacts.push(...preset.snapshot.artifacts.filter(item => item.inventoryId === null && !next.artifacts.some(current => current.id === item.id)));
     const original = next.characters.find(item => item.id === entry.id)!;
-    const snapshot = JSON.parse(JSON.stringify(entry)) as AccountCharacter;
+    const snapshot = clonePlain(entry) as AccountCharacter;
     const equipment = { ...snapshot.equipment };
     snapshot.equipment = {};
     snapshot.showcase = original.showcase;

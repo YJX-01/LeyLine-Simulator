@@ -8,7 +8,8 @@ import {
 import { loadCatalog } from '@leyline/game-data';
 import type { ArtifactItem, DamageCalculatorDocument, Project, StatKey } from '@leyline/schema';
 import AnalysisContextBar from '../../components/analysis/AnalysisContextBar.vue';
-import LibraryCornerOrnaments from '../../components/library/LibraryCornerOrnaments.vue';
+import { clonePlain } from '../../components/layout/clone-plain';
+import WorkspacePageLayout from '../../components/layout/WorkspacePageLayout.vue';
 import LibraryEmptyState from '../../components/library/LibraryEmptyState.vue';
 import ProjectionEvolutionPanel from '../../components/projection/ProjectionEvolutionPanel.vue';
 import ProjectionGeneratorPanel from '../../components/projection/ProjectionGeneratorPanel.vue';
@@ -504,7 +505,7 @@ function handleRunTeamElixir(
 
 function toAccountArtifact(piece: ArtifactGenerateResult['pieces'][number], detached: boolean): AccountArtifact {
   const id = crypto.randomUUID();
-  const rawItem = JSON.parse(JSON.stringify(toRaw(piece.item))) as ArtifactItem;
+  const rawItem = clonePlain(piece.item) as ArtifactItem;
   rawItem.id = id;
   const setName = fiveStarSetNameMap.value.get(rawItem.setId) ?? rawItem.setId;
   return {
@@ -560,7 +561,7 @@ async function handleApplyToCalculator(result: ArtifactGenerateResult) {
 
     let importDoc: DamageCalculatorDocument;
     if (!isTimelineSource.value && activeDocument.value) {
-      const cloned = JSON.parse(JSON.stringify(toRaw(activeDocument.value))) as DamageCalculatorDocument;
+      const cloned = clonePlain(activeDocument.value) as DamageCalculatorDocument;
       delete cloned.baseline;
       cloned.project = {
         ...cloned.project,
@@ -573,7 +574,7 @@ async function handleApplyToCalculator(result: ArtifactGenerateResult) {
       };
       importDoc = cloned;
     } else if (isTimelineSource.value && effectiveTimelineProject.value) {
-      const clonedProject = JSON.parse(JSON.stringify(toRaw(effectiveTimelineProject.value))) as Project;
+      const clonedProject = clonePlain(effectiveTimelineProject.value) as Project;
       clonedProject.candidate = {
         ...clonedProject.candidate,
         actors: clonedProject.candidate.actors.map(actor => {
@@ -677,11 +678,9 @@ function confirmImportToInventory() {
 </script>
 
 <template>
-  <section class="artifact-projection panel library-page" aria-label="圣遗物推演">
-    <LibraryCornerOrnaments />
-
-    <header class="library-page-toolbar projection-toolbar">
-      <div class="toolbar-lead">
+  <WorkspacePageLayout variant="workbench" class="artifact-projection" label="圣遗物推演">
+    <template #toolbar>
+      <div class="workspace-page-toolbar-lead">
         <ChoiceGroup
           joined
           small
@@ -730,7 +729,7 @@ function confirmImportToInventory() {
           @click="emit('navigate-calculator')"
         >前往伤害计算</button>
       </div>
-    </header>
+    </template>
 
     <p v-if="!isTimelineSource && loadingSaved && !activeDocument" class="library-page-status" role="status">正在读取…</p>
 
@@ -801,7 +800,7 @@ function confirmImportToInventory() {
     />
 
     <template v-if="hasAnalyzableTarget">
-      <div class="projection-nav-bar">
+      <div class="workspace-page-header">
         <ChoiceGroup
           joined
           small
@@ -812,8 +811,8 @@ function confirmImportToInventory() {
           @update:model-value="activeTab = $event as ProjectionTabId"
         />
 
-        <div v-if="canTeamProject" class="actor-picker-row">
-          <span class="actor-picker-label">推演范围</span>
+        <div v-if="canTeamProject" class="workspace-page-row">
+          <span class="workspace-page-label">推演范围</span>
           <ChoiceGroup
             joined
             small
@@ -824,7 +823,7 @@ function confirmImportToInventory() {
             @update:model-value="projectionScope = $event as ProjectionScopeMode"
           />
           <template v-if="!isTeamMode || activeTab === 'generator'">
-            <span class="actor-picker-label">推演角色</span>
+            <span class="workspace-page-label">推演角色</span>
             <ChoiceGroup
               joined
               small
@@ -939,45 +938,5 @@ function confirmImportToInventory() {
     >
       <p>确认将生成的 {{ pendingImportResult.pieces.length }} 件五星圣遗物加入当前账号圣遗物库？</p>
     </ConfirmationDialog>
-  </section>
+  </WorkspacePageLayout>
 </template>
-
-<style scoped>
-.artifact-projection {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-  min-width: 0;
-}
-
-.toolbar-lead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.projection-nav-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 14px;
-  min-width: 0;
-}
-
-.actor-picker-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.actor-picker-label {
-  color: var(--muted);
-  font-size: var(--font-body);
-  font-weight: 700;
-  white-space: nowrap;
-}
-</style>

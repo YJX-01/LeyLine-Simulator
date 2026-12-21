@@ -6,7 +6,7 @@ import AccountListDialog from '../../components/account/settings/AccountListDial
 import AccountProfileCard from '../../components/account/settings/AccountProfileCard.vue';
 import ConfirmationDialog from '../../components/ui/ConfirmationDialog.vue';
 import ImportActions from '../../components/ui/ImportActions.vue';
-import LibraryCornerOrnaments from '../../components/library/LibraryCornerOrnaments.vue';
+import WorkspacePageLayout from '../../components/layout/WorkspacePageLayout.vue';
 import WorkbenchDialog from '../../components/ui/WorkbenchDialog.vue';
 import {
   formatByteSize,
@@ -25,8 +25,8 @@ import { useLibraryPreferencesStore } from '../../stores/library/library-prefere
 
 type LibraryTarget = 'characters' | 'loadouts' | 'artifacts' | 'combinations' | 'team';
 
-const EnkaImport = defineAsyncComponent(() => import('../imports/EnkaImport.vue'));
-const MonaImport = defineAsyncComponent(() => import('../imports/MonaImport.vue'));
+const EnkaImport = defineAsyncComponent(() => import('../../components/account/import/EnkaImport.vue'));
+const MonaImport = defineAsyncComponent(() => import('../../components/account/import/MonaImport.vue'));
 
 const emit = defineEmits<{ navigate: [page: LibraryTarget] }>();
 const accountStore = useAccountStore();
@@ -321,9 +321,7 @@ function confirmRepairSets() {
 </script>
 
 <template>
-  <section class="account-settings panel library-page" aria-label="账号管理">
-    <LibraryCornerOrnaments />
-
+  <WorkspacePageLayout variant="settings" class="account-settings" label="账号管理">
     <AccountProfileCard
       ref="profileCard"
       :account="accountStore.account"
@@ -348,18 +346,18 @@ function confirmRepairSets() {
       @request-delete="deleteTargetId = $event"
     />
 
-    <section class="library-section account-section" aria-label="全部账号备份">
-      <header class="section-header">
-        <div class="section-heading">
+    <section class="library-section workspace-page-stack workspace-page-stack--lg" aria-label="全部账号备份">
+      <header class="workspace-page-section-head">
+        <div class="workspace-page-row">
           <h3>全部账号</h3>
-          <span class="meta-chip">共 {{ accountStore.sortedProfiles.length }} 个账号</span>
-          <span class="meta-chip">{{ allTotals.characters }} 位角色</span>
-          <span class="meta-chip">{{ allTotals.artifacts }} 件圣遗物</span>
-          <span class="meta-chip">{{ allTotals.teams }} 支队伍</span>
-          <span class="meta-chip">{{ formatByteSize(accountStore.totalBytes) }}</span>
+          <span class="workspace-page-chip">共 {{ accountStore.sortedProfiles.length }} 个账号</span>
+          <span class="workspace-page-chip">{{ allTotals.characters }} 位角色</span>
+          <span class="workspace-page-chip">{{ allTotals.artifacts }} 件圣遗物</span>
+          <span class="workspace-page-chip">{{ allTotals.teams }} 支队伍</span>
+          <span class="workspace-page-chip">{{ formatByteSize(accountStore.totalBytes) }}</span>
         </div>
       </header>
-      <div class="action-row">
+      <div class="workspace-page-row">
         <button type="button" class="ui-action" data-accent="anemo" :disabled="isBusy" @click="handleOpenImport">导入账号</button>
         <button type="button" class="ui-action soft" data-accent="anemo" :disabled="isBusy" @click="handleExportAll">导出全部账号</button>
         <button type="button" class="ui-action" data-accent="pyro" :disabled="isBusy" @click="modal = 'clear-all'">清空全部账号</button>
@@ -399,7 +397,7 @@ function confirmRepairSets() {
     </WorkbenchDialog>
 
     <WorkbenchDialog v-if="modal === 'repair' && repairPreview" title="核对已导入套装" @close="modal = ''">
-      <div class="repair-list">
+      <div class="workspace-page-stack">
         <p v-for="update in repairPreview.updates" :key="update.item.id">{{ update.item.mona?.sourceSetName }} → {{ update.item.name }}</p>
         <p v-for="message in repairPreview.skipped" :key="message">{{ message }}</p>
         <p v-if="!repairPreview.updates.length">没有可以直接补全的物品。</p>
@@ -446,16 +444,5 @@ function confirmRepairSets() {
       <p>清空全部 {{ accountStore.sortedProfiles.length }} 个账号（{{ allTotals.characters }} 位角色、{{ allTotals.artifacts }} 件圣遗物、{{ allTotals.teams }} 支队伍）并重置为空白账号。</p>
       <p>独立伤害记录、轴项目与界面设置保持不变。</p>
     </ConfirmationDialog>
-  </section>
+  </WorkspacePageLayout>
 </template>
-
-<style scoped>
-.account-settings { position:relative; display:grid; gap:16px; margin:0 var(--library-page-margin); }
-.account-section { display:grid; gap:16px; min-width:0; }
-.section-header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
-.section-heading { display:flex; align-items:center; flex-wrap:wrap; gap:8px 10px; min-width:0; }
-.section-heading h3 { margin:0; font-size:var(--font-control); }
-.meta-chip { display:inline-flex; align-items:center; height:24px; padding:0 8px; border-radius:var(--control-radius); background:var(--neutral-canvas); border:1px solid var(--line); color:var(--muted); font-size:var(--font-body); font-weight:600; white-space:nowrap; }
-.action-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
-.repair-list { display:grid; gap:14px; }
-</style>

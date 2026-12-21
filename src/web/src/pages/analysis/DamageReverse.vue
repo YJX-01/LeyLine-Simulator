@@ -29,7 +29,7 @@ import CalculatorFactorCards from '../../components/calculator/CalculatorFactorC
 import CalculatorHitConditions from '../../components/calculator/CalculatorHitConditions.vue';
 import CalculatorReactionIcon from '../../components/calculator/CalculatorReactionIcon.vue';
 import CharacterCatalogBrowser from '../../components/library/CharacterCatalogBrowser.vue';
-import LibraryCornerOrnaments from '../../components/library/LibraryCornerOrnaments.vue';
+import WorkspacePageLayout from '../../components/layout/WorkspacePageLayout.vue';
 import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';
 import DisclosureHeading from '../../components/ui/DisclosureHeading.vue';
 import GameIcon from '../../components/ui/GameIcon.vue';
@@ -39,7 +39,7 @@ import WorkbenchDialog from '../../components/ui/WorkbenchDialog.vue';
 
 const TeamLibrary = defineAsyncComponent(() => import('../teams/TeamLibrary.vue'));
 const CharacterSelectionDialog = defineAsyncComponent(() => import('../../components/account/characters/CharacterSelectionDialog.vue'));
-const CharacterDetailDialog = defineAsyncComponent(() => import('../characters/CharacterDetailDialog.vue'));
+const CharacterDetailDialog = defineAsyncComponent(() => import('../../components/account/characters/CharacterDetailDialog.vue'));
 
 const props = defineProps<{ accountId?: string }>();
 const emit = defineEmits<{ 'open-in-calculator': [document: DamageCalculatorDocument] }>();
@@ -197,25 +197,23 @@ function matchTags(match: ReverseDamageMatch): { text: string; tone: string }[] 
 </script>
 
 <template>
-  <section class="damage-reverse panel library-page" aria-label="伤害反推">
-    <LibraryCornerOrnaments />
-
-    <header class="library-page-toolbar reverse-toolbar">
-      <div class="reverse-toolbar-left">
+  <WorkspacePageLayout variant="workbench" container-name="reverse" class="damage-reverse" label="伤害反推">
+    <template #toolbar>
+      <div class="workspace-page-toolbar-lead">
         <button v-if="state.liveCalculatorSnapshot.value" type="button" class="ui-action soft" data-accent="hydro" :disabled="state.running.value" @click="state.loadFromCalculator">从计算器载入</button>
       </div>
       <div class="library-page-actions">
         <button v-if="state.result.value && !state.running.value" type="button" class="ui-action soft" data-accent="hydro" @click="state.clearResult">清空结果</button>
         <button type="button" class="ui-action soft" :disabled="state.running.value" @click="state.resetAll">重置</button>
       </div>
-    </header>
+    </template>
 
     <!-- 基础信息 -->
-    <section class="library-section reverse-section" aria-labelledby="reverse-basics-title">
-      <header class="section-heading">
+    <section class="library-section workspace-page-stack workspace-page-stack--md" aria-labelledby="reverse-basics-title">
+      <header class="workspace-page-section-head">
         <DisclosureHeading title="基础信息" title-id="reverse-basics-title" controls="reverse-basics-body" :expanded="basicsExpanded" @toggle="basicsExpanded = !basicsExpanded" />
       </header>
-      <div id="reverse-basics-body" v-show="basicsExpanded" class="section-body">
+      <div id="reverse-basics-body" v-show="basicsExpanded" class="workspace-page-stack workspace-page-stack--md">
         <div class="slot-pair" aria-label="队伍、角色、伤害与增益选择">
           <TeamCard
             v-if="state.sources.selectedTeam.value && state.sources.teamProject.value"
@@ -263,12 +261,12 @@ function matchTags(match: ReverseDamageMatch): { text: string; tone: string }[] 
 
           <button type="button" class="selection-tile buff-summary-slot equipment-slot-card" data-density="compact" data-card-action="select" aria-label="配置增益约束" aria-haspopup="dialog" :disabled="!hasCharacter || state.running.value" @click="state.picker.value = 'buff'">
             <div v-if="hasCharacter" class="buff-constraint-summary">
-              <div class="buff-summary-counts">
-                <span class="count-pill" data-tone="anemo">生效 {{ state.buffSummary.value.lockedOn }}</span>
-                <span class="count-pill" data-tone="hydro">未知 {{ state.buffSummary.value.unknown }}</span>
-                <span class="count-pill" data-tone="pyro">排除 {{ state.buffSummary.value.lockedOff }}</span>
+              <div class="workspace-page-row workspace-page-row--tight">
+                <span class="workspace-page-chip" data-tone="anemo">生效 {{ state.buffSummary.value.lockedOn }}</span>
+                <span class="workspace-page-chip" data-tone="hydro">未知 {{ state.buffSummary.value.unknown }}</span>
+                <span class="workspace-page-chip" data-tone="pyro">排除 {{ state.buffSummary.value.lockedOff }}</span>
               </div>
-              <div v-if="state.buffSummary.value.lockedOnIcons.length" class="buff-icon-strip">
+              <div v-if="state.buffSummary.value.lockedOnIcons.length" class="workspace-page-row workspace-page-row--tight">
                 <span v-for="item in state.buffSummary.value.lockedOnIcons.slice(0, 10)" :key="item.id" class="buff-mini-icon" :title="item.label">
                   <GameIcon :kind="item.icon.kind" :id="item.icon.id" :monochrome="item.icon.kind === 'constellations' || item.icon.kind === 'buffs'" :size="24">
                     <template #fallback><GameIcon kind="stats" id="elementalMastery" :size="20" /></template>
@@ -311,12 +309,12 @@ function matchTags(match: ReverseDamageMatch): { text: string; tone: string }[] 
         />
 
         <div class="target-grid" role="group" aria-label="目标伤害设置">
-          <label class="target-field">
-            <span class="field-label">实测伤害值</span>
+          <label class="workspace-page-stack workspace-page-stack--tight">
+            <span class="workspace-page-label">实测伤害值</span>
             <input v-model="state.targetDamageInput.value" type="text" inputmode="decimal" autocomplete="off" class="ui-control target-damage-input" placeholder="输入游戏内伤害数字" aria-label="实测伤害值" :disabled="state.running.value" @keydown.enter.prevent="state.canStart.value && runSearch()">
           </label>
-          <div class="target-field">
-            <span class="field-label">暴击状态</span>
+          <div class="workspace-page-stack workspace-page-stack--tight">
+            <span class="workspace-page-label">暴击状态</span>
             <ChoiceGroup joined tone="electro" label="暴击状态" :disabled="state.running.value" :model-value="state.critFilter.value" :options="critOptions" @update:model-value="state.critFilter.value = $event as ReverseCritFilter" />
           </div>
           <div class="target-action">
@@ -328,8 +326,8 @@ function matchTags(match: ReverseDamageMatch): { text: string; tone: string }[] 
     </section>
 
     <!-- 反推结果 -->
-    <section v-if="state.running.value || state.result.value" class="library-section reverse-section" aria-labelledby="reverse-results-title">
-      <header class="section-heading">
+    <section v-if="state.running.value || state.result.value" class="library-section workspace-page-stack workspace-page-stack--md" aria-labelledby="reverse-results-title">
+      <header class="workspace-page-section-head">
         <DisclosureHeading title="反推结果" title-id="reverse-results-title" controls="reverse-results-body" :expanded="resultsExpanded" @toggle="resultsExpanded = !resultsExpanded" />
         <div v-if="state.result.value && !state.running.value" class="result-summary-bar">
           <span>候选分段 {{ state.result.value.stats.candidateHits }}</span>
@@ -338,7 +336,7 @@ function matchTags(match: ReverseDamageMatch): { text: string; tone: string }[] 
         </div>
       </header>
 
-      <div id="reverse-results-body" v-show="resultsExpanded" class="section-body">
+      <div id="reverse-results-body" v-show="resultsExpanded" class="workspace-page-stack workspace-page-stack--md">
         <section v-if="state.running.value" class="reverse-progress" aria-label="伤害反推进度">
           <div class="progress-head">
             <div class="progress-status" role="status">
@@ -356,11 +354,11 @@ function matchTags(match: ReverseDamageMatch): { text: string; tone: string }[] 
         </section>
 
         <template v-else-if="state.result.value">
-          <p v-if="state.result.value.message" class="result-warning" role="status">{{ state.result.value.message }}</p>
+          <p v-if="state.result.value.message" class="workspace-page-notice" data-tone="geo" role="status">{{ state.result.value.message }}</p>
           <div v-if="!bestMatch" class="empty-matches">当前条件下没有可计算的伤害分段，请检查角色或筛选条件。</div>
           <template v-else>
-            <div class="result-group">
-              <span class="field-label">最佳匹配</span>
+            <div class="workspace-page-stack workspace-page-stack--tight">
+              <span class="workspace-page-label">最佳匹配</span>
               <article class="match-card is-best">
                 <div class="match-header">
                   <button type="button" class="match-main-trigger" :aria-expanded="openMatchIds.has(bestMatch.id)" @click="toggleMatch(bestMatch.id)">
@@ -376,8 +374,8 @@ function matchTags(match: ReverseDamageMatch): { text: string; tone: string }[] 
                         <span v-if="bestMatch.code" class="hit-code">{{ bestMatch.code }}</span>
                         <strong class="hit-name">{{ bestMatch.label }}</strong>
                       </div>
-                      <div class="match-tags">
-                        <span v-for="tag in matchTags(bestMatch)" :key="tag.text" class="match-tag" :data-tone="tag.tone">{{ tag.text }}</span>
+                      <div class="workspace-page-row workspace-page-row--tight">
+                        <span v-for="tag in matchTags(bestMatch)" :key="tag.text" class="workspace-page-chip match-tag" :data-tone="tag.tone">{{ tag.text }}</span>
                       </div>
                     </div>
                     <div class="match-damage">
@@ -392,8 +390,8 @@ function matchTags(match: ReverseDamageMatch): { text: string; tone: string }[] 
                   <button type="button" class="ui-action" data-size="md" data-accent="anemo" @click="emit('open-in-calculator', bestMatch.document)">导入计算器</button>
                 </div>
                 <div class="match-buffs">
-                  <span class="buffs-caption">生效增益</span>
-                  <div v-if="bestMatch.activeBuffs.length" class="buff-chip-list">
+                  <span class="workspace-page-label">生效增益</span>
+                  <div v-if="bestMatch.activeBuffs.length" class="workspace-page-row workspace-page-row--tight">
                     <span v-for="buff in bestMatch.activeBuffs" :key="buff.cardKey" class="buff-chip" :data-locked="buff.lockedOn || undefined" :data-inherent="buff.inherent || undefined" :title="`${buff.source} ${buff.title} ${buff.valueText}`">
                       <GameIcon :kind="buff.icon.kind" :id="buff.icon.id" :monochrome="buff.icon.kind === 'constellations' || buff.icon.kind === 'buffs'" :size="18">
                         <template #fallback><GameIcon kind="stats" id="elementalMastery" :size="16" /></template>
@@ -410,7 +408,7 @@ function matchTags(match: ReverseDamageMatch): { text: string; tone: string }[] 
               </article>
             </div>
 
-            <div v-if="alternativeMatches.length" class="result-group">
+            <div v-if="alternativeMatches.length" class="workspace-page-stack workspace-page-stack--tight">
               <button
                 type="button"
                 class="alternatives-toggle"
@@ -418,7 +416,7 @@ function matchTags(match: ReverseDamageMatch): { text: string; tone: string }[] 
                 aria-controls="reverse-alternatives-list"
                 @click="alternativesExpanded = !alternativesExpanded"
               >
-                <span class="field-label">备选 Top {{ alternativeMatches.length }}</span>
+                <span class="workspace-page-label">备选 Top {{ alternativeMatches.length }}</span>
                 <span class="alternatives-toggle-hint">
                   {{ alternativesExpanded ? '收起' : '展开' }}
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
@@ -440,8 +438,8 @@ function matchTags(match: ReverseDamageMatch): { text: string; tone: string }[] 
                           <span v-if="match.code" class="hit-code">{{ match.code }}</span>
                           <strong class="hit-name">{{ match.label }}</strong>
                         </div>
-                        <div class="match-tags">
-                          <span v-for="tag in matchTags(match)" :key="tag.text" class="match-tag" :data-tone="tag.tone">{{ tag.text }}</span>
+                        <div class="workspace-page-row workspace-page-row--tight">
+                          <span v-for="tag in matchTags(match)" :key="tag.text" class="workspace-page-chip match-tag" :data-tone="tag.tone">{{ tag.text }}</span>
                         </div>
                       </div>
                       <div class="match-damage">
@@ -456,8 +454,8 @@ function matchTags(match: ReverseDamageMatch): { text: string; tone: string }[] 
                     <button type="button" class="ui-action soft" data-size="md" data-accent="anemo" @click="emit('open-in-calculator', match.document)">导入计算器</button>
                   </div>
                   <div class="match-buffs">
-                    <span class="buffs-caption">生效增益</span>
-                    <div v-if="match.activeBuffs.length" class="buff-chip-list">
+                    <span class="workspace-page-label">生效增益</span>
+                    <div v-if="match.activeBuffs.length" class="workspace-page-row workspace-page-row--tight">
                       <span v-for="buff in match.activeBuffs" :key="buff.cardKey" class="buff-chip" :data-locked="buff.lockedOn || undefined" :data-inherent="buff.inherent || undefined" :title="`${buff.source} ${buff.title} ${buff.valueText}`">
                         <GameIcon :kind="buff.icon.kind" :id="buff.icon.id" :monochrome="buff.icon.kind === 'constellations' || buff.icon.kind === 'buffs'" :size="18">
                           <template #fallback><GameIcon kind="stats" id="elementalMastery" :size="16" /></template>
@@ -480,52 +478,52 @@ function matchTags(match: ReverseDamageMatch): { text: string; tone: string }[] 
     </section>
 
     <!-- 缩小范围 -->
-    <section v-if="hasCharacter" class="library-section reverse-section" aria-labelledby="reverse-constraints-title">
-      <header class="section-heading">
+    <section v-if="hasCharacter" class="library-section workspace-page-stack workspace-page-stack--md" aria-labelledby="reverse-constraints-title">
+      <header class="workspace-page-section-head">
         <DisclosureHeading title="缩小范围" title-id="reverse-constraints-title" controls="reverse-constraints-body" :expanded="constraintsExpanded" @toggle="constraintsExpanded = !constraintsExpanded" />
-        <div class="estimate-badges">
-          <span class="meta-badge" data-tone="neutral">分段 {{ state.searchEstimate.value.candidateHits }}</span>
-          <span class="meta-badge" data-tone="neutral">未知增益 {{ state.searchEstimate.value.unknownBuffCount }}</span>
-          <span class="meta-badge" :data-tone="estimateTone">{{ estimateText }}</span>
+        <div class="workspace-page-row workspace-page-row--tight">
+          <span class="workspace-page-chip" data-tone="neutral">分段 {{ state.searchEstimate.value.candidateHits }}</span>
+          <span class="workspace-page-chip" data-tone="neutral">未知增益 {{ state.searchEstimate.value.unknownBuffCount }}</span>
+          <span class="workspace-page-chip" :data-tone="estimateTone">{{ estimateText }}</span>
         </div>
       </header>
-      <div id="reverse-constraints-body" v-show="constraintsExpanded" class="section-body">
-        <div class="constraint-rows">
-          <div v-if="!state.lockedHit.value" class="constraint-row">
-            <div class="row-head">
-              <span class="field-label">伤害分组</span>
+      <div id="reverse-constraints-body" v-show="constraintsExpanded" class="workspace-page-stack workspace-page-stack--md">
+        <div class="workspace-page-stack workspace-page-stack--md constraint-rows">
+          <div v-if="!state.lockedHit.value" class="workspace-page-stack workspace-page-stack--tight">
+            <div class="workspace-page-section-head">
+              <span class="workspace-page-label">伤害分组</span>
               <label class="inline-toggle"><input v-model="state.includeStandaloneReactions.value" type="checkbox" :disabled="state.running.value"><span>包含独立反应</span></label>
             </div>
             <ChoiceGroup small tone="hydro" label="限定伤害分组" :model-value="[...state.damageGroups.value]" :options="groupOptions" @update:model-value="state.damageGroups.value = $event as ReverseDamageGroupFilter[]" />
           </div>
 
-          <div v-if="state.availableReactions.value.length > 1 && state.lockedHit.value?.kind !== 'reaction'" class="constraint-row">
-            <span class="field-label">元素反应</span>
+          <div v-if="state.availableReactions.value.length > 1 && state.lockedHit.value?.kind !== 'reaction'" class="workspace-page-stack workspace-page-stack--tight">
+            <span class="workspace-page-label">元素反应</span>
             <ChoiceGroup small tone="anemo" label="限定元素反应" :model-value="[...state.reactions.value]" :options="reactionOptions" @update:model-value="state.reactions.value = $event as ReverseOrdinaryReaction[]" />
           </div>
 
-          <div v-if="state.availableElements.value.length > 1 && !state.lockedHit.value" class="constraint-row">
-            <span class="field-label">伤害元素</span>
+          <div v-if="state.availableElements.value.length > 1 && !state.lockedHit.value" class="workspace-page-stack workspace-page-stack--tight">
+            <span class="workspace-page-label">伤害元素</span>
             <ChoiceGroup small tone="electro" label="限定伤害元素" :model-value="[...state.elements.value]" :options="elementOptions" @update:model-value="state.elements.value = $event as Element[]" />
           </div>
 
           <div v-if="state.availableInfusionOptions.value.party.length || state.availableInfusionOptions.value.personal || state.availableInfusionOptions.value.absorbed" class="infusion-grid">
-            <div v-if="state.availableInfusionOptions.value.party.length" class="target-field">
-              <span class="field-label">队伍附魔</span>
+            <div v-if="state.availableInfusionOptions.value.party.length" class="workspace-page-stack workspace-page-stack--tight">
+              <span class="workspace-page-label">队伍附魔</span>
               <SingleSelectPicker label="队伍附魔" :model-value="state.partyInfusion.value" :options="partyInfusionOptions" :disabled="state.running.value" @update:model-value="state.partyInfusion.value = $event as 'any' | 'none' | PartyInfusionElement">
                 <template #selected-icon="{ option }"><GameIcon v-if="option?.icon" kind="elements" :id="option.icon" :name="option.name" :size="20" /></template>
                 <template #option-icon="{ option }"><GameIcon v-if="option.icon" kind="elements" :id="option.icon" :name="option.name" :size="20" /></template>
               </SingleSelectPicker>
             </div>
-            <div v-if="state.availableInfusionOptions.value.personal" class="target-field">
-              <span class="field-label">自身附魔</span>
+            <div v-if="state.availableInfusionOptions.value.personal" class="workspace-page-stack workspace-page-stack--tight">
+              <span class="workspace-page-label">自身附魔</span>
               <SingleSelectPicker label="自身附魔" :model-value="state.personalInfusion.value" :options="personalInfusionOptions" :disabled="state.running.value" @update:model-value="state.personalInfusion.value = $event as 'any' | 'true' | 'false'">
                 <template #selected-icon="{ option }"><GameIcon v-if="option?.icon" kind="elements" :id="option.icon" :name="option.name" :size="20" /></template>
                 <template #option-icon="{ option }"><GameIcon v-if="option.icon" kind="elements" :id="option.icon" :name="option.name" :size="20" /></template>
               </SingleSelectPicker>
             </div>
-            <div v-if="state.availableInfusionOptions.value.absorbed" class="target-field">
-              <span class="field-label">转化元素</span>
+            <div v-if="state.availableInfusionOptions.value.absorbed" class="workspace-page-stack workspace-page-stack--tight">
+              <span class="workspace-page-label">转化元素</span>
               <SingleSelectPicker label="转化元素" :model-value="state.absorbedElement.value" :options="absorbedOptions" :disabled="state.running.value" @update:model-value="state.absorbedElement.value = $event as 'any' | 'none' | Element">
                 <template #selected-icon="{ option }"><GameIcon v-if="option?.icon" kind="elements" :id="option.icon" :name="option.name" :size="20" /></template>
                 <template #option-icon="{ option }"><GameIcon v-if="option.icon" kind="elements" :id="option.icon" :name="option.name" :size="20" /></template>
@@ -564,16 +562,10 @@ function matchTags(match: ReverseDamageMatch): { text: string; tone: string }[] 
     </CalculatorDamagePicker>
     <ReverseBuffPicker v-if="state.picker.value === 'buff' && state.actorId.value" :groups="state.buffCardsBundle.value.groups" :actor-id="state.actorId.value" :constraints="state.buffConstraints.value" @close="state.picker.value = undefined" @apply="state.applyBuffConstraints" />
     <CharacterDetailDialog v-if="state.sources.editor.value" :character-id="state.sources.editor.value.characterId" :preset-id="state.sources.editor.value.presetId" :complete="state.sources.editor.value.complete" :detached="state.sources.editor.value.snapshot && { account: state.sources.editor.value.snapshot, effectiveStats: state.sources.effectiveStats(state.character.value?.name ?? ''), linked: state.sources.editor.value.linked, apply: state.sources.saveSnapshotDraft }" @configuration-saved="(characterId, presetId) => state.sources.useSavedConfiguration(characterId, presetId)" @close="state.sources.editor.value = undefined" />
-  </section>
+  </WorkspacePageLayout>
 </template>
 
 <style scoped>
-.damage-reverse { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 12px; container: reverse / inline-size; }
-.reverse-toolbar, .section-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
-.reverse-toolbar-left, .estimate-badges, .buff-summary-counts, .buff-icon-strip, .match-tags, .buff-chip-list { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
-.section-heading > :deep(.disclosure-heading):only-child { flex: 1; }
-.reverse-section, .section-body, .constraint-rows, .constraint-row, .target-field, .result-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
-.constraint-row, .target-field, .result-group { gap: 6px; }
 .slot-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 140px; gap: 8px; }
 .slot-pair > * { box-sizing: border-box; min-height: 0; }
 .selection-tile { box-sizing: border-box; display: flex; align-items: center; min-width: 0; width: 100%; height: 100%; }
@@ -584,17 +576,7 @@ button.reverse-team { container-type: inline-size; grid-template-columns: minmax
 .target-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; gap: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
 .target-action { display: flex; align-items: flex-end; }
 .start-reverse-btn { min-width: 124px; height: var(--control-height-lg); min-height: var(--control-height-lg); padding: 0 20px; }
-.field-label, .buffs-caption { font-size: var(--font-body); font-weight: 700; color: var(--muted); }
 .target-damage-input { height: var(--control-height-lg); min-height: var(--control-height-lg); padding: 0 12px; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.meta-badge, .count-pill { display: inline-flex; align-items: center; min-height: var(--control-height-sm); padding: 0 8px; border-radius: var(--control-radius); font-size: var(--font-body); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.meta-badge[data-tone='neutral'] { background: var(--surface); border: 1px solid var(--line); color: var(--muted); }
-.meta-badge[data-tone='anemo'], .count-pill[data-tone='anemo'], .match-tag[data-tone='anemo'] { background: var(--element-anemo-light); color: var(--element-anemo-deep); }
-.meta-badge[data-tone='hydro'], .count-pill[data-tone='hydro'], .match-tag[data-tone='hydro'] { background: var(--element-hydro-light); color: var(--element-hydro-deep); }
-.meta-badge[data-tone='geo'], .match-tag[data-tone='geo'] { background: var(--element-geo-light); color: var(--element-geo-deep); }
-.count-pill[data-tone='pyro'], .match-tag[data-tone='pyro'] { background: var(--element-pyro-light); color: var(--element-pyro-deep); }
-.match-tag[data-tone='electro'] { background: var(--element-electro-light); color: var(--element-electro-deep); }
-.match-tag[data-tone='dendro'] { background: var(--element-dendro-light); color: var(--element-dendro-deep); }
-.match-tag[data-tone='cryo'] { background: var(--element-cryo-light); color: var(--element-cryo-deep); }
 .damage-slot[data-empty=false] { display: grid; grid-template-rows: minmax(0, 1fr); align-items: stretch; padding: 0; border: 0 solid transparent; border-radius: 10px; background: transparent; }
 .damage-slot :deep(.choice-card.equipment-slot-card) { box-sizing: border-box; min-height: 0; padding: 12px; }
 .buff-summary-slot { flex-direction: column; align-items: stretch; justify-content: center; padding: 12px; text-align: left; }
@@ -602,7 +584,6 @@ button.reverse-team { container-type: inline-size; grid-template-columns: minmax
 .buff-mini-icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--control-radius); border: 1px solid var(--line); background: var(--surface); }
 .buff-more-count, .buff-summary-empty { font-size: var(--font-body); color: var(--muted); }
 .constraint-rows { padding-top: 4px; }
-.row-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
 .inline-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: var(--control-height-sm); font-size: var(--font-body); font-weight: 600; color: var(--ink); cursor: pointer; }
 .infusion-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 10px 12px; }
 .reverse-progress { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--element-hydro-primary); border-radius: var(--control-radius); background: var(--element-hydro-light); }
@@ -624,7 +605,6 @@ button.reverse-team { container-type: inline-size; grid-template-columns: minmax
 .progress-metric dd { margin: 0; font-size: var(--font-control); font-weight: 700; font-variant-numeric: tabular-nums; }
 .progress-metric dd.is-accent { color: var(--element-anemo-deep); }
 .result-summary-bar { display: flex; flex-wrap: wrap; gap: 8px 16px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
-.result-warning { margin: 0; padding: 10px 12px; border: 1px solid var(--element-geo-primary); border-radius: var(--control-radius); background: var(--element-geo-light); color: var(--element-geo-deep); }
 .empty-matches { padding: 16px; border: 1px dashed var(--line); border-radius: var(--control-radius); color: var(--muted); text-align: center; }
 .match-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .match-card { display: grid; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-raised); overflow: hidden; }
@@ -637,9 +617,8 @@ button.reverse-team { container-type: inline-size; grid-template-columns: minmax
 .match-icon { display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0; border-radius: var(--control-radius); background: var(--surface); border: 1px solid var(--line); }
 .match-info { flex: 1; display: grid; gap: 4px; min-width: 0; }
 .match-title-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.hit-code, .match-tag { display: inline-flex; align-items: center; min-height: 22px; padding: 0 6px; border-radius: 5px; font-size: var(--font-body); font-weight: 600; }
-.hit-code { background: var(--element-hydro-light); color: var(--element-hydro-deep); font-weight: 700; flex-shrink: 0; }
-.match-tag { background: var(--surface); color: var(--muted); }
+.hit-code { display: inline-flex; align-items: center; min-height: 22px; padding: 0 6px; border-radius: 5px; font-size: var(--font-body); background: var(--element-hydro-light); color: var(--element-hydro-deep); font-weight: 700; flex-shrink: 0; }
+.match-tag { min-height: 22px; padding: 0 6px; border-radius: 5px; font-weight: 600; }
 .hit-name { font-size: var(--font-control); font-weight: 700; overflow-wrap: anywhere; }
 .match-damage { display: grid; justify-items: end; gap: 2px; flex-shrink: 0; font-variant-numeric: tabular-nums; }
 .predicted-value { font-size: 20px; font-weight: 700; }
@@ -652,13 +631,7 @@ button.reverse-team { container-type: inline-size; grid-template-columns: minmax
 .buff-chip-name { font-weight: 600; }
 .buff-chip-meta { font-weight: 700; color: var(--element-hydro-deep); font-variant-numeric: tabular-nums; }
 .match-factors { padding: 12px; border-top: 1px solid var(--line); background: var(--surface-raised); }
-@container reverse (max-width: 820px) {
-  .target-grid { grid-template-columns: minmax(0, 1fr); }
-  .slot-pair :deep(.configuration-body > .effective-roll-summary.inline.readonly.stacked) { display: none; }
-}
-@media (max-width: 680px) {
-  .slot-pair, .progress-metrics { grid-template-columns: minmax(0, 1fr); }
-  .slot-pair { grid-auto-rows: 114px; }
-}
+@container reverse (max-width: 820px) { .target-grid { grid-template-columns: minmax(0, 1fr); } .slot-pair :deep(.configuration-body > .effective-roll-summary.inline.readonly.stacked) { display: none; } }
+@media (max-width: 680px) { .slot-pair, .progress-metrics { grid-template-columns: minmax(0, 1fr); } .slot-pair { grid-auto-rows: 114px; } }
 @media (prefers-reduced-motion: reduce) { .progress-track > i { transition: none; } }
 </style>

@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import GameIcon from '../../components/ui/GameIcon.vue';
-import ArtifactPortrait from '../../components/account/artifacts/ArtifactPortrait.vue';
-import {useArtifactCombinationsStore} from '../../stores/library/artifact-combinations';
-import StatLabel from '../../components/ui/StatLabel.vue';
+import GameIcon from '../../ui/GameIcon.vue';
+import ArtifactPortrait from './ArtifactPortrait.vue';
+import {useArtifactCombinationsStore} from '../../../stores/library/artifact-combinations';
+import StatLabel from '../../ui/StatLabel.vue';
 import { computed, onMounted, shallowRef } from 'vue';
 import type { Build, StatKey } from '@leyline/schema';
-import type { AccountArtifact, LocalAccount } from '../../domain/account/account';
-import { accountSlotLabels } from '../../domain/account/account';
-import { useAccountStore } from '../../stores/account/account';
-import { artifactMainValue, formatExactStatValue, formatGameStat, loadAccountGameData } from '../../domain/account/account-presentation';
+import type { AccountArtifact, LocalAccount } from '../../../domain/account/account';
+import { accountSlotLabels } from '../../../domain/account/account';
+import { useAccountStore } from '../../../stores/account/account';
+import { artifactMainValue, formatExactStatValue, formatGameStat, loadAccountGameData } from '../../../domain/account/account-presentation';
 const props=defineProps<{ item: AccountArtifact; account?: LocalAccount; variant?: 'relaxed' | 'compact'; effectiveStats?:readonly StatKey[]; wearers?: {name:string;id?:string;label?:string}[] }>();
 const store=useAccountStore(),favorites=useArtifactCombinationsStore();
 const favorite=computed(()=>favorites.artifactFavoriteLevel((props.account ?? store.account).id,props.item.id));
@@ -20,7 +20,7 @@ const wearers=computed(()=>{
   return local.length?local:props.item.mona?.equippedBy?[{name:props.item.mona.equippedBy,id:undefined,label:'原始穿戴备注'}]:[];
 });
 
-const rolls=shallowRef<typeof import('../../domain/account/artifact-rolls')>();
+const rolls=shallowRef<typeof import('../../../domain/account/artifact-rolls')>();
 const counts=computed(()=>props.item.real&&rolls.value?rolls.value.preferredUpgradeCounts(props.item.real):[]);
 const distributions=computed(()=>props.item.real&&rolls.value?rolls.value.reconstructArtifactDistributions(props.item.real):[]);
 function rollTitle(index:number) { const count=counts.value[index];return count?`强化+${count.min}次（${props.item.rollSource==='manual'?'手动选择':props.item.rollSource==='inferred'?'已保存推定':count.recorded?'展柜记录':'合法推定'}）`:'无合法强化组合'; }
@@ -33,7 +33,7 @@ const summaryTitle=computed(()=>{
 });
 const mainTitle=computed(()=>props.item.real?`精确值 ${formatExactStatValue(props.item.real.mainStat,artifactMainValue(props.item,main.value))}`:`旧版攻击增量 ${Math.round(props.item.attack)}`);
 function substatTitle(index:number){const sub=props.item.real?.substats[index];if(!sub || !props.item.real)return undefined;return rolls.value?.formatSubstatExactTooltip(sub.stat,sub.value,props.item.real.rarity,distributions.value[index]) ?? `保存值 ${formatExactStatValue(sub.stat,sub.value)}`;}
-onMounted(async () => { const [data,result]=await Promise.allSettled([loadAccountGameData(),import('../../domain/account/artifact-rolls')]);if(data.status==='fulfilled')main.value=data.value.main;if(result.status==='fulfilled')rolls.value=result.value; });
+onMounted(async () => { const [data,result]=await Promise.allSettled([loadAccountGameData(),import('../../../domain/account/artifact-rolls')]);if(data.status==='fulfilled')main.value=data.value.main;if(result.status==='fulfilled')rolls.value=result.value; });
 </script>
 <template>
   <div class="artifact-summary" :class="density" :title="summaryTitle">

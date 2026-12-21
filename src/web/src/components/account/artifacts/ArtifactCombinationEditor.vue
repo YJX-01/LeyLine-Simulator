@@ -1,37 +1,38 @@
 <script setup lang="ts">
-import {buildRollBasis,defaultRollBasis,type EffectiveRollBasis} from '../../domain/account/effective-roll-basis';
+import { clonePlain } from '../../layout/clone-plain';
+import {buildRollBasis,defaultRollBasis,type EffectiveRollBasis} from '../../../domain/account/effective-roll-basis';
 import { computed, ref, shallowRef, onMounted } from 'vue';
-import type { AccountArtifact, AccountSlot } from '../../domain/account/account';
-import { accountSlots, accountSlotLabels, cloneAccount } from '../../domain/account/account';
+import type { AccountArtifact, AccountSlot } from '../../../domain/account/account';
+import { accountSlots, accountSlotLabels, cloneAccount } from '../../../domain/account/account';
 import type { StatKey } from '@leyline/schema';
-import { defaultCombinationName, combinationName, usesAutomaticCombinationName, type ArtifactCombination } from '../../domain/account/artifact-combinations';
-import { fileSignature } from '../../domain/shared/file-signature';
-import { defaultEffectiveStats, effectiveStatGroups } from '../../domain/account/character-loadout-name';
-import { loadAccountGameData } from '../../domain/account/account-presentation';
-import { useAccountStore } from '../../stores/account/account';
-import { useCharacterLoadoutsStore } from '../../stores/library/character-loadouts';
-import { useArtifactCombinationsStore } from '../../stores/library/artifact-combinations';
-import { useUnsavedChanges } from '../../composables/ui/use-unsaved-changes';
-import { useErrorToast } from '../../composables/ui/use-error-toast';
-import WorkbenchDialog from '../../components/ui/WorkbenchDialog.vue';
-import EditorActions from '../../components/ui/EditorActions.vue';
-import EditorNameField from '../../components/ui/EditorNameField.vue';
-import FavoriteControl from '../../components/library/FavoriteControl.vue';
-import ArtifactEquipmentGrid from '../../components/account/artifacts/ArtifactEquipmentGrid.vue';
-import EffectiveRollSummary from '../../components/account/artifacts/EffectiveRollSummary.vue';
-import EffectiveReferencePicker from '../../components/account/artifacts/EffectiveReferencePicker.vue';
-import ConfirmationDialog from '../../components/ui/ConfirmationDialog.vue';
-import UnsavedChangesDialog from '../../components/ui/UnsavedChangesDialog.vue';
-import ComparisonPanel from '../../components/account/artifacts/ComparisonPanel.vue';
-import ArtifactDetail from './ArtifactDetail.vue';
-import ContextMenu from '../../components/ui/ContextMenu.vue';
-import ArtifactPickerDialog from '../../components/account/artifacts/ArtifactPickerDialog.vue';
+import { defaultCombinationName, combinationName, usesAutomaticCombinationName, type ArtifactCombination } from '../../../domain/account/artifact-combinations';
+import { fileSignature } from '../../../domain/shared/file-signature';
+import { defaultEffectiveStats, effectiveStatGroups } from '../../../domain/account/character-loadout-name';
+import { loadAccountGameData } from '../../../domain/account/account-presentation';
+import { useAccountStore } from '../../../stores/account/account';
+import { useCharacterLoadoutsStore } from '../../../stores/library/character-loadouts';
+import { useArtifactCombinationsStore } from '../../../stores/library/artifact-combinations';
+import { useUnsavedChanges } from '../../../composables/ui/use-unsaved-changes';
+import { useErrorToast } from '../../../composables/ui/use-error-toast';
+import WorkbenchDialog from '../../ui/WorkbenchDialog.vue';
+import EditorActions from '../../ui/EditorActions.vue';
+import EditorNameField from '../../ui/EditorNameField.vue';
+import FavoriteControl from '../../library/FavoriteControl.vue';
+import ArtifactEquipmentGrid from './ArtifactEquipmentGrid.vue';
+import EffectiveRollSummary from './EffectiveRollSummary.vue';
+import EffectiveReferencePicker from './EffectiveReferencePicker.vue';
+import ConfirmationDialog from '../../ui/ConfirmationDialog.vue';
+import UnsavedChangesDialog from '../../ui/UnsavedChangesDialog.vue';
+import ComparisonPanel from './ComparisonPanel.vue';
+import ArtifactDetail from './ArtifactDetailDialog.vue';
+import ContextMenu from '../../ui/ContextMenu.vue';
+import ArtifactPickerDialog from './ArtifactPickerDialog.vue';
 const props=defineProps<{combination?:ArtifactCombination;seed?:{items:AccountArtifact[];stats:StatKey[];referenceName:string;name?:string;basis?:EffectiveRollBasis};pendingArtifacts?:AccountArtifact[]}>();
 const emit=defineEmits<{close:[deleted?:boolean];saved:[id:string,duplicate:boolean]}>();
 const account=useAccountStore(),combinations=useArtifactCombinationsStore(),loadouts=useCharacterLoadoutsStore();
 const owner=account.account.id,inventoryBaseline=JSON.stringify(account.account);
 const initial={items:props.combination?.items ?? props.seed?.items ?? [],stats:props.combination?.stats ?? props.seed?.stats ?? [],referenceName:props.combination?.referenceName ?? props.seed?.referenceName ?? '',name:props.combination && !usesAutomaticCombinationName(props.combination)?props.combination.name:props.combination?undefined:props.seed?.name,basis:props.combination?.basis ?? props.seed?.basis ?? defaultRollBasis()};
-const draft=ref(JSON.parse(JSON.stringify(initial)) as typeof initial),baseline=JSON.stringify(initial),error=ref('');
+const draft=ref(clonePlain(initial)),baseline=JSON.stringify(initial),error=ref('');
 useErrorToast(error, { onDismiss: () => { error.value = ''; } });
 const sets=ref<{id:string;name:string}[]>([]),slot=ref<AccountSlot>('flower'),pickerOpen=ref(false);
 const detailItem=ref<AccountArtifact>(),equipmentMenu=ref<{slot:AccountSlot;x:number;y:number}>();
@@ -96,7 +97,7 @@ function save(confirmed=false,copy=false){
 }
 function confirmImport(){if(save(true,pendingCopy))guard.finishSave();else guard.cancelDiscard();}
 function cancelImport(){importOpen.value=false;guard.cancelDiscard();}
-function select(item:AccountArtifact){draft.value.items=[...draft.value.items.filter(entry=>entry.slot!==item.slot),JSON.parse(JSON.stringify(item))];pickerOpen.value=false;}
+function select(item:AccountArtifact){draft.value.items=[...draft.value.items.filter(entry=>entry.slot!==item.slot),clonePlain(item)];pickerOpen.value=false;}
 </script>
 <template>
   <WorkbenchDialog editor :title="combination?'编辑组合':seed?'保存组合':'新建组合'" :dirty="dirty" :before-close="guard.requestLeave" @close="emit('close')">

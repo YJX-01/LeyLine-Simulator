@@ -14,7 +14,7 @@ import { useAccountStore } from '../../../stores/account/account';
 import { useCharacterLoadoutsStore } from '../../../stores/library/character-loadouts';
 import type { TeamPickedMember } from './TeamWorkspacePicker.vue';
 
-const CharacterDetailDialog = defineAsyncComponent(() => import('../../../pages/characters/CharacterDetailDialog.vue'));
+const CharacterDetailDialog = defineAsyncComponent(() => import('./CharacterDetailDialog.vue'));
 
 const props = defineProps<{
   slotIndex: number;

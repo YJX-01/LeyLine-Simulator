@@ -12,9 +12,9 @@ import { useCharacterLoadoutsStore } from '../../../stores/library/character-loa
 import { useErrorToast } from '../../../composables/ui/use-error-toast';
 
 const CharacterCatalogBrowser = defineAsyncComponent(() => import('../../library/CharacterCatalogBrowser.vue'));
-const CharacterDetailDialog = defineAsyncComponent(() => import('../../../pages/characters/CharacterDetailDialog.vue'));
-const ManualCharacterImport = defineAsyncComponent(() => import('../../../pages/imports/ManualCharacterImport.vue'));
-const CharacterConfigurationList = defineAsyncComponent(() => import('../../../pages/characters/CharacterConfigurationList.vue'));
+const CharacterDetailDialog = defineAsyncComponent(() => import('./CharacterDetailDialog.vue'));
+const ManualCharacterImport = defineAsyncComponent(() => import('../import/ManualCharacterImport.vue'));
+const CharacterConfigurationList = defineAsyncComponent(() => import('./CharacterConfigurationList.vue'));
 
 export type TeamMemberSource = 'local' | 'catalog';
 
