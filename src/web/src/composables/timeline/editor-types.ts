@@ -115,3 +115,29 @@ export interface TimelineKeyboardShortcutsContext {
   actions: TimelineEditorCommandActions;
   clearContextMenu: () => void;
 }
+
+export interface TimelineEditorActionsView {
+  effectiveProjectTiming: ComputedRef<ProjectTimingSettings>;
+  activeActorActionPalette?: ComputedRef<ActorActionPalette | null>;
+  projection: ComputedRef<TimelineProjection>;
+}
+
+export interface TimelineEditorActionsSelection {
+  onFieldActorId: ComputedRef<string | undefined>;
+  selectedSkillId: Ref<string>;
+  hitIndex: Ref<number>;
+}
+
+export interface UseTimelineEditorActionsOptions {
+  session: TimelineEditorSession;
+  view: TimelineEditorActionsView;
+  selection: TimelineEditorActionsSelection;
+}
+
+export interface UseTimelineEditorCommandsOptions {
+  session: TimelineEditorSession;
+  choices: TimelineEditorChoices;
+  transport: TimelineEditorTransportControls;
+  actions: TimelineEditorCommandActions;
+  onOpenAnalysis?: TimelineAnalysisOpener;
+}

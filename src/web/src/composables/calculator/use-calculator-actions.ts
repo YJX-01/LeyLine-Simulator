@@ -1,4 +1,4 @@
-import { toRaw, type ComputedRef, type Ref, type ShallowRef, type WritableComputedRef } from 'vue';
+import { toRaw } from 'vue';
 import { getReactionCalculationBundle, stellarSwirlCoefficients } from '@leyline/game-data';
 import {
   damageCalculatorSchema,
@@ -7,12 +7,9 @@ import {
   projectSchema,
   putHitFact,
   subjectFacts,
-  type AxisResponse,
   type DamageCalculatorDocument,
   type DamageRequest,
   type Enemy,
-  type Project,
-  type ProjectReaction,
 } from '@leyline/schema';
 import {
   applyCalculatorBuffs,
@@ -21,8 +18,6 @@ import {
   missingCalculatorPresets,
   prepareCalculatorDocument,
   reconcileCalculatorHitState,
-  type CalculatorBuff,
-  type CalculatorFactField,
   type CalculatorHitChoice,
 } from '../../domain/calculator';
 import { DocumentReadError } from '../../domain/shared/content-document';
@@ -33,89 +28,20 @@ import {
   singleContributorLunarElements,
   type SingleContributorReaction,
 } from '../../domain/workbench/real-project';
-import type { CalculatorEvaluationHooks } from './use-calculator-evaluation';
-import type { BeforeDialogClose } from '../ui/use-workbench-dialog-close';
+import type { CalculatorPicker, UseCalculatorActionsOptions } from './calculator-types';
 
-export type CalculatorPicker = 'team' | 'character' | 'candidate' | 'damage' | 'buff' | 'list';
-
-type ResolvedHitBinding = NonNullable<ReturnType<typeof findBuildHit>>;
-type ResolvedSkill = ResolvedHitBinding['talent'];
-
-export interface UseCalculatorActionsOptions {
-  document: ShallowRef<DamageCalculatorDocument | undefined>;
-  damage: Ref<DamageRequest>;
-  enemy: Ref<Enemy>;
-  hitTime: Ref<number>;
-  error: Ref<string>;
-  unreadDocument: Ref<string>;
-  picker: Ref<CalculatorPicker | undefined>;
-  actor: ComputedRef<Project['candidate']['actors'][number] | undefined>;
-  hitOwner: ComputedRef<Project['candidate']['actors'][number] | undefined>;
-  skill: ComputedRef<ResolvedSkill | undefined>;
-  selectedHit: ComputedRef<ResolvedHitBinding['hit'] | undefined>;
-  hitInputs: ComputedRef<NonNullable<NonNullable<ResolvedSkill>['inputs']>>;
-  selectedChoice: ComputedRef<CalculatorHitChoice | undefined>;
-  standalone: ComputedRef<ProjectReaction | undefined>;
-  editableStandaloneCrit: ComputedRef<boolean>;
-  selectedLabel: ComputedRef<string>;
-  buffs: ComputedRef<CalculatorBuff[]>;
-  factFields: ComputedRef<(CalculatorFactField & { label: string })[]>;
-  reactionType: WritableComputedRef<string>;
-  reactionChoices: ComputedRef<readonly string[]>;
-  working: Ref<boolean>;
-  result: ComputedRef<AxisResponse['result'] | undefined>;
-  point: ComputedRef<AxisResponse['result']['points'][number] | undefined>;
-  disposeWorker: () => void;
-  invalidate: (options?: { preserveResults?: boolean }) => void;
-  evaluate: (next: DamageCalculatorDocument, hooks: CalculatorEvaluationHooks) => Promise<void>;
-  documentSignature: ComputedRef<string>;
-  signature: () => string;
-  requestLeave: BeforeDialogClose;
-  markReset: (saved?: boolean) => void;
-  markSaved: (saved: boolean) => void;
-  clearActorLink: () => void;
-  clearPendingTeam: () => void;
-  clearSourceState: () => void;
-}
+export type { CalculatorPicker, UseCalculatorActionsOptions };
 
 /** Coordinate document lifecycle, hit/reaction/buff selection, evaluation, and baseline comparison actions. */
 export function useCalculatorActions(options: UseCalculatorActionsOptions) {
-  const {
-    document,
-    damage,
-    enemy,
-    hitTime,
-    error,
-    unreadDocument,
-    picker,
-    actor,
-    hitOwner,
-    skill,
-    selectedHit,
-    hitInputs,
-    selectedChoice,
-    standalone,
-    editableStandaloneCrit,
-    selectedLabel,
-    buffs,
-    factFields,
-    reactionType,
-    reactionChoices,
-    working,
-    result,
-    point,
-    disposeWorker,
-    invalidate,
-    evaluate,
-    documentSignature,
-    signature,
-    requestLeave,
-    markReset,
-    markSaved,
-    clearActorLink,
-    clearPendingTeam,
-    clearSourceState,
-  } = options;
+  const { document, damage, enemy, hitTime } = options.draft;
+  const { error, unreadDocument, picker } = options.feedback;
+  const { actor, hitOwner, skill, selectedHit, hitInputs, selectedChoice } = options.selection.binding;
+  const { standalone, editableStandaloneCrit, selectedLabel, buffs, factFields } = options.selection.modifiers;
+  const { reactionType, reactionChoices } = options.selection.reaction;
+  const { working, result, point, disposeWorker, invalidate, evaluate } = options.evaluation;
+  const { documentSignature, signature, requestLeave, markReset, markSaved } = options.persistence;
+  const { clearActorLink, clearPendingTeam, clearSourceState } = options.sources;
 
   function showError(cause: unknown) {
     unreadDocument.value = cause instanceof DocumentReadError ? cause.original : '';

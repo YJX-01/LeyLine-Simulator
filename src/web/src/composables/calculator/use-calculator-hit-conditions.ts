@@ -1,18 +1,13 @@
-import { computed, type ComputedRef, type Ref } from 'vue';
+import { computed } from 'vue';
 import { stellarSwirlCoefficients } from '@leyline/game-data';
 import {
-  findBuildHit,
   isTransformative,
   partyInfusionFact,
   putHitFact,
   subjectFacts,
   talentInputMaximum,
   transformativeElements,
-  type DamageCalculatorDocument,
-  type DamageRequest,
-  type Project,
   type ProjectReaction,
-  type Talent,
 } from '@leyline/schema';
 import { hitOrdinaryReactions } from '@leyline/schema/hit-bindings';
 import {
@@ -28,37 +23,17 @@ import {
   readCalculatorRadiance,
   writeCalculatorPersonalInfusion,
   writeCalculatorRadiance,
+  stellarStages,
 } from '../../domain/calculator';
-import type { CalculatorHitChoice } from '../../domain/calculator';
-import { stellarStages } from '../../domain/calculator';
+import type { UseCalculatorHitConditionsOptions } from './calculator-types';
 
-export interface UseCalculatorHitConditionsOptions {
-  document: Ref<DamageCalculatorDocument | undefined>;
-  damage: Ref<DamageRequest>;
-  hitTime: Ref<number>;
-  hitOwner: ComputedRef<Project['candidate']['actors'][number] | undefined>;
-  selectedBinding: ComputedRef<ReturnType<typeof findBuildHit>>;
-  selectedHit: ComputedRef<NonNullable<ReturnType<typeof findBuildHit>>['hit'] | undefined>;
-  selectedChoice: ComputedRef<CalculatorHitChoice | undefined>;
-  hitInputs: ComputedRef<NonNullable<Talent['inputs']>>;
-  standalone: ComputedRef<ProjectReaction | undefined>;
-  onCalculate: () => void;
-}
+export type { UseCalculatorHitConditionsOptions };
 
 /** Manage hit-level condition controls (reactions, infusions, radiance, inputs, and special event parameters). */
 export function useCalculatorHitConditions(options: UseCalculatorHitConditionsOptions) {
-  const {
-    document,
-    damage,
-    hitTime,
-    hitOwner,
-    selectedBinding,
-    selectedHit,
-    selectedChoice,
-    hitInputs,
-    standalone,
-    onCalculate,
-  } = options;
+  const { document, damage, hitTime } = options.draft;
+  const { hitOwner, selectedBinding, selectedHit, selectedChoice, hitInputs, standalone } = options.selection;
+  const { onCalculate } = options;
 
   const hitElement = computed(() => {
     const selected = selectedBinding.value;

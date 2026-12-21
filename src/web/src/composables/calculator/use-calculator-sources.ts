@@ -1,16 +1,11 @@
-import { computed, ref, shallowRef, toRaw, type ComputedRef, type Ref, type ShallowRef } from 'vue';
+import { computed, ref, shallowRef, toRaw } from 'vue';
 import {
   DEFAULT_COMBAT_BASELINE,
   definitionKey,
   projectSchema,
   type Build,
-  type CharacterDefinition,
-  type DamageCalculatorDocument,
-  type DamageRequest,
-  type Project,
   type StatKey,
 } from '@leyline/schema';
-import { APP_VERSION } from '@leyline/schema/version';
 import { cloneAccount, type LocalAccount } from '../../domain/account/account';
 import { defaultEffectiveStats } from '../../domain/account/character-loadout-name';
 import type { TeamConfigurationRef } from '../../domain/account/team-members';
@@ -24,11 +19,10 @@ import { fileSignature } from '../../domain/shared/file-signature';
 import { syncProjectBuiltinDefinitions } from '../../domain/workbench/action-states-hydration';
 import { addActorFromBuild } from '../../domain/workbench/real-project';
 import { createEmptyProject } from '../../domain/workbench/workbench-project';
-import type { useAccountStore } from '../../stores/account/account';
-import type { useCharacterLoadoutsStore } from '../../stores/library/character-loadouts';
 import type { SavedTeam } from '../../stores/library/saved-teams';
-import type { CalculatorPicker } from './use-calculator-actions';
-import type { BeforeDialogClose } from '../ui/use-workbench-dialog-close';
+import type { UseCalculatorSourcesOptions } from './calculator-types';
+
+export type { UseCalculatorSourcesOptions };
 
 export type CalculatorCharacterSource = 'local' | 'showcase' | 'catalog';
 
@@ -47,51 +41,14 @@ export interface CalculatorCatalogSession {
   linked: boolean;
 }
 
-export interface UseCalculatorSourcesOptions {
-  account: ReturnType<typeof useAccountStore>;
-  loadouts: ReturnType<typeof useCharacterLoadoutsStore>;
-  document: ShallowRef<DamageCalculatorDocument | undefined>;
-  damage: Ref<DamageRequest>;
-  hitTime: Ref<number>;
-  error: Ref<string>;
-  picker: Ref<CalculatorPicker | undefined>;
-  actor: ComputedRef<Project['candidate']['actors'][number] | undefined>;
-  hitOwner: ComputedRef<Project['candidate']['actors'][number] | undefined>;
-  queryCharacter: ComputedRef<CharacterDefinition | undefined>;
-  selectedLabel: ComputedRef<string>;
-  requestLeave: BeforeDialogClose;
-  bumpSourceRead: () => number;
-  getSourceRead: () => number;
-  prepareDocument: () => DamageCalculatorDocument | undefined;
-  install: (next: DamageCalculatorDocument, saved?: boolean) => void;
-  clearCalculation: () => void;
-  calculate: () => Promise<void>;
-  showError: (cause: unknown) => void;
-}
-
 /** Coordinate team, character, catalog, saved configuration, and detached build snapshot sources. */
 export function useCalculatorSources(options: UseCalculatorSourcesOptions) {
-  const {
-    account,
-    loadouts,
-    document,
-    damage,
-    hitTime,
-    error,
-    picker,
-    actor,
-    hitOwner,
-    queryCharacter,
-    selectedLabel,
-    requestLeave,
-    bumpSourceRead,
-    getSourceRead,
-    prepareDocument,
-    install,
-    clearCalculation,
-    calculate,
-    showError,
-  } = options;
+  const { account, loadouts } = options.stores;
+  const { document, damage, hitTime } = options.draft;
+  const { error, picker } = options.feedback;
+  const { actor, hitOwner, queryCharacter, selectedLabel } = options.target;
+  const { requestLeave, bumpSourceRead, getSourceRead } = options.persistence;
+  const { prepareDocument, install, clearCalculation, calculate, showError } = options.actions;
 
   const source = ref('');
   const characterSource = ref<CalculatorCharacterSource>('local');

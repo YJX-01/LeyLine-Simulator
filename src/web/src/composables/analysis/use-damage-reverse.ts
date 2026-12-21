@@ -173,25 +173,22 @@ export function useDamageReverse(accountId?: string) {
   }
 
   const sources = useCalculatorSources({
-    account,
-    loadouts,
-    document,
-    damage: lockedHitDamage,
-    hitTime,
-    error,
-    picker,
-    actor,
-    hitOwner: actor,
-    queryCharacter,
-    selectedLabel: computed(() => ''),
-    requestLeave: action => { void action(); },
-    bumpSourceRead: () => ++sourceRead,
-    getSourceRead: () => sourceRead,
-    prepareDocument: () => document.value,
-    install: next => installDocument(next),
-    clearCalculation: () => { sources.clearPendingTeam(); clearSourceDocument(); },
-    calculate: async () => { clearResult(); },
-    showError: cause => { error.value = cause instanceof Error ? cause.message : '操作失败。'; },
+    stores: { account, loadouts },
+    draft: { document, damage: lockedHitDamage, hitTime },
+    feedback: { error, picker },
+    target: { actor, hitOwner: actor, queryCharacter, selectedLabel: computed(() => '') },
+    persistence: {
+      requestLeave: action => { void action(); },
+      bumpSourceRead: () => ++sourceRead,
+      getSourceRead: () => sourceRead,
+    },
+    actions: {
+      prepareDocument: () => document.value,
+      install: next => installDocument(next),
+      clearCalculation: () => { sources.clearPendingTeam(); clearSourceDocument(); },
+      calculate: async () => { clearResult(); },
+      showError: cause => { error.value = cause instanceof Error ? cause.message : '操作失败。'; },
+    },
   });
 
   function resetAll() {

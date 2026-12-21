@@ -1,119 +1,36 @@
-import { onBeforeUnmount, onMounted, ref, type ComputedRef, type Ref, type WritableComputedRef } from 'vue';
-import type { CalculatorHitChoice } from '../../domain/calculator';
-import type {
-  ActorStateVariableOption,
-  PaletteSlotId,
-  ProjectedBuffBar,
-  QuickActionKind,
-  TimelineProjection,
-  TimelineQuickBuffOption,
-  TimelineQuickDamageOption,
-} from '../../domain/timeline';
-import type { useAxisEditorStore } from '../../stores/axis/axis-editor';
-import type { useAxisWorkspaceStore } from '../../stores/axis/axis-workspace';
-import type { useLibraryPreferencesStore } from '../../stores/library/library-preferences';
+import { onBeforeUnmount, onMounted, ref } from 'vue';
 import type { ActiveContextMenu } from './context-menu-builders';
 import { createTimelineContextMenuHandlers } from './context-menu-handlers';
-import type {
-  TimelineAnalysisOpener,
-  TimelineEditorCommandActions,
-  TimelineEditorSession,
-} from './editor-types';
+import type { UseTimelineEditorCommandsOptions } from './editor-types';
 import {
   createTimelineKeydownHandler,
   handlePointerClickRelease,
   isKeyboardFocusedControl,
 } from './keyboard-shortcuts';
 
-export type { ActiveContextMenu };
-
-export interface UseTimelineEditorCommandsOptions {
-  axis: ReturnType<typeof useAxisWorkspaceStore>;
-  editor: ReturnType<typeof useAxisEditorStore>;
-  preferences: ReturnType<typeof useLibraryPreferencesStore>;
-  projection: ComputedRef<TimelineProjection>;
-  damageChoicesBundle: ComputedRef<{ quick: TimelineQuickDamageOption[] }>;
-  buffChoicesBundle: ComputedRef<{ all: TimelineQuickBuffOption[]; quick: TimelineQuickBuffOption[] }>;
-  error: Ref<string>;
-  statusHint: WritableComputedRef<string>;
-  pause: () => void;
-  togglePlay: () => void;
-  fitScale: () => void;
-  ensureCursorVisible?: () => void;
-  locateRecord: (targetId: string, fallbackActorId: string) => void;
-  selectActorSmart: (actorId: string) => void;
-  handleQuickAction: (kind: QuickActionKind, atMs?: number, actorOverride?: string) => void;
-  triggerActionSlotShortcut?: (slotId: PaletteSlotId) => boolean;
-  handleRecordDamageChoice: (choice: CalculatorHitChoice, atMs?: number) => void;
-  handleRecordBuffChoice: (option: TimelineQuickBuffOption, insertOptions?: { startMs?: number; durationMs?: number }) => void;
-  handleQuickStateChoice: (option: ActorStateVariableOption, insertOptions?: { actorId?: string; startMs?: number; durationMs?: number }) => void;
-  handleSelectBuffBar: (bar: ProjectedBuffBar, additive: boolean, range: boolean) => void;
-  handleClearSelection: () => void;
-  isRecordLocked: (record: ReturnType<typeof useAxisWorkspaceStore>['project']['timeline'][number]) => boolean;
-  handleMoveRecord: (id: string, nextMs: number) => void;
-  deleteActiveSelection: () => boolean;
-  cutActiveSelection: () => boolean;
-  copyActiveSelection: () => boolean;
-  pasteClipboard: (targetMs?: number) => void;
-  cloneActiveSelection: () => void;
-  onOpenAnalysis?: TimelineAnalysisOpener;
-}
+export type { ActiveContextMenu, UseTimelineEditorCommandsOptions };
 
 export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOptions) {
+  const { session, choices, transport, actions, onOpenAnalysis } = options;
   const contextMenu = ref<ActiveContextMenu | null>(null);
-
-  const session: TimelineEditorSession = {
-    axis: options.axis,
-    editor: options.editor,
-    preferences: options.preferences,
-    feedback: { error: options.error, statusHint: options.statusHint },
-  };
-
-  const actions: TimelineEditorCommandActions = {
-    records: {
-      selectActorSmart: options.selectActorSmart,
-      handleQuickAction: options.handleQuickAction,
-      triggerActionSlotShortcut: options.triggerActionSlotShortcut,
-      handleMoveRecord: options.handleMoveRecord,
-      isRecordLocked: options.isRecordLocked,
-      handleClearSelection: options.handleClearSelection,
-    },
-    inserts: {
-      recordDamageChoice: options.handleRecordDamageChoice,
-      recordBuffChoice: options.handleRecordBuffChoice,
-      quickStateChoice: options.handleQuickStateChoice,
-      selectBuffBar: options.handleSelectBuffBar,
-    },
-    clipboard: {
-      deleteSelection: options.deleteActiveSelection,
-      cutSelection: options.cutActiveSelection,
-      copySelection: options.copyActiveSelection,
-      pasteClipboard: options.pasteClipboard,
-      cloneSelection: options.cloneActiveSelection,
-    },
-  };
 
   const menuHandlers = createTimelineContextMenuHandlers({
     session,
-    choices: { projection: options.projection, buffChoices: options.buffChoicesBundle },
+    choices: { projection: choices.projection, buffChoices: choices.buffChoices },
     contextMenu,
-    transport: { pause: options.pause, fitScale: options.fitScale, locateRecord: options.locateRecord },
+    transport: { pause: transport.pause, fitScale: transport.fitScale, locateRecord: transport.locateRecord },
     actions,
-    onOpenAnalysis: options.onOpenAnalysis,
+    onOpenAnalysis,
   });
 
   const handleKeydown = createTimelineKeydownHandler({
     session,
-    choices: {
-      projection: options.projection,
-      damageChoices: options.damageChoicesBundle,
-      buffChoices: options.buffChoicesBundle,
-    },
+    choices,
     transport: {
-      pause: options.pause,
-      togglePlay: options.togglePlay,
-      fitScale: options.fitScale,
-      ensureCursorVisible: options.ensureCursorVisible,
+      pause: transport.pause,
+      togglePlay: transport.togglePlay,
+      fitScale: transport.fitScale,
+      ensureCursorVisible: transport.ensureCursorVisible,
     },
     actions,
     clearContextMenu: () => { contextMenu.value = null; },
@@ -128,7 +45,7 @@ export function useTimelineEditorCommands(options: UseTimelineEditorCommandsOpti
     window.addEventListener('click', handlePointerClickRelease, true);
   });
   onBeforeUnmount(() => {
-    options.pause();
+    transport.pause();
     window.removeEventListener('keydown', handleKeydown);
     window.removeEventListener('click', handlePointerClickRelease, true);
   });

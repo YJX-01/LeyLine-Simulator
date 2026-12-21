@@ -1,54 +1,17 @@
-import type { ComputedRef, Ref, WritableComputedRef } from 'vue';
-import type { Project, ProjectTimingSettings } from '@leyline/schema';
-import type {
-  ActorActionPalette,
-  TimelineBatchContext,
-  TimelineProjection,
-} from '../../domain/timeline';
-import type { useAxisEditorStore } from '../../stores/axis/axis-editor';
-import type { useAxisWorkspaceStore } from '../../stores/axis/axis-workspace';
-import type { useLibraryPreferencesStore } from '../../stores/library/library-preferences';
+import type { Project } from '@leyline/schema';
+import type { TimelineBatchContext } from '../../domain/timeline';
 import { createTimelineEditorRecordActions } from './editor-record-actions';
 import { createTimelineEditorStateBuffActions } from './editor-state-buff-actions';
-import type { TimelineEditorSession } from './editor-types';
+import type { UseTimelineEditorActionsOptions } from './editor-types';
 
 export type { TimelineBuffInsertOptions } from './editor-state-buff-actions';
-
-export interface UseTimelineEditorActionsOptions {
-  axis: ReturnType<typeof useAxisWorkspaceStore>;
-  editor: ReturnType<typeof useAxisEditorStore>;
-  preferences: ReturnType<typeof useLibraryPreferencesStore>;
-  effectiveProjectTiming: ComputedRef<ProjectTimingSettings>;
-  activeActorActionPalette?: ComputedRef<ActorActionPalette | null>;
-  projection: ComputedRef<TimelineProjection>;
-  onFieldActorId: ComputedRef<string | undefined>;
-  selectedSkillId: Ref<string>;
-  hitIndex: Ref<number>;
-  error: Ref<string>;
-  statusHint: WritableComputedRef<string>;
-}
+export type { UseTimelineEditorActionsOptions };
 
 export function useTimelineEditorActions(options: UseTimelineEditorActionsOptions) {
-  const {
-    axis,
-    editor,
-    preferences,
-    effectiveProjectTiming,
-    activeActorActionPalette,
-    projection,
-    onFieldActorId,
-    selectedSkillId,
-    hitIndex,
-    error,
-    statusHint,
-  } = options;
-
-  const session: TimelineEditorSession = {
-    axis,
-    editor,
-    preferences,
-    feedback: { error, statusHint },
-  };
+  const { session, view, selection } = options;
+  const { axis, editor } = session;
+  const { effectiveProjectTiming, activeActorActionPalette, projection } = view;
+  const { onFieldActorId, selectedSkillId, hitIndex } = selection;
 
   function batchContext(): TimelineBatchContext {
     return {
