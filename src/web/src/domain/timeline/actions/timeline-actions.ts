@@ -14,7 +14,7 @@ import {
 import { addFieldChange, addSkillAction } from '../../workbench/real-project';
 import { nextRecordId } from '../../workbench/workbench-project';
 import type { CharacterActionDef, QuickActionKind } from './timeline-action-types';
-import { countNormalComboSteps, formatActionDefinitionBadge } from './action-palette-helpers';
+import { countNormalComboSteps, formatActionDefinitionBadge } from './action-badge-format';
 import { clampTimeMs } from './timeline-scale';
 
 export const DEFAULT_SWAP_INTERVAL_MS = 200;
