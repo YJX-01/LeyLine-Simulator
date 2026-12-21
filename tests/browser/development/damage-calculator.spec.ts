@@ -1,3 +1,4 @@
+import { storageKeyFor } from '@leyline/schema/version';
 import { officialShowcase } from '../../helpers/recorded-reference';
 import { readDocument } from '../../helpers/browser-document';
 import { catalogSnapshotFields } from '../../helpers/catalog-snapshot-fields';
@@ -489,7 +490,8 @@ test('calculator shares the team and character pickers and retains a four-member
     useSavedTeamsStore().save(name,project);
     return name;
   }, { raw: JSON.parse(readFileSync(vesnaRecording,'utf8')), members });
-  const storage = () => page.evaluate(() => ['leyline--0.6.0','leyline--0.6.0','leyline--0.6.0'].map(key => localStorage.getItem(key)));
+  const storageKeys = [storageKeyFor('account'), storageKeyFor('saved-teams'), storageKeyFor('axis-recovery')];
+  const storage = () => page.evaluate(keys => keys.map(key => localStorage.getItem(key)), storageKeys);
   const before = await storage();
   const sizes = (card: Locator) => card.locator('.team-row-members > .game-icon').evaluateAll(nodes =>
     nodes.map(node => [node.getBoundingClientRect().width, node.getBoundingClientRect().height]));
@@ -1165,7 +1167,7 @@ test('missing-build derivative of the original account stays selectable and carr
   expect(copied.artifacts.map(item => item.id)).toEqual(Object.values(before.equipment));
   expect(copied.artifacts).toHaveLength(5);
   expect(copied.weapon?.id).toBe('dullblade');
-  const storedAccount = await page.evaluate(() => localStorage.getItem('leyline--0.6.0')!);
+  const storedAccount = await page.evaluate(key => localStorage.getItem(key)!, storageKeyFor('account'));
   const linked = (await readDocument<LocalAccount>(page, 'account', storedAccount)).characters[0];
   expect(linked.id).toBe(before.characterId);
   expect(linked.equipment).toEqual(before.equipment);

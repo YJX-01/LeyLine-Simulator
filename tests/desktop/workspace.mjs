@@ -19,7 +19,9 @@ const env={...process.env};delete env.ELECTRON_RUN_AS_NODE;
 const app=await electron.launch({executablePath:executable,args:['--smoke',`--user-data-dir=${userData}`],env,timeout:30000});
 try {
   const page=await app.firstWindow({ timeout: 30000 }),errors=[];
-  const readAccount = () => page.evaluate(() => JSON.parse(localStorage.getItem('leyline--0.6.0')).document);
+  const { version } = JSON.parse(await readFile(resolve('package.json'), 'utf8'));
+  const accountStorageKey = `leyline-account-${version}`;
+  const readAccount = () => page.evaluate(key => JSON.parse(localStorage.getItem(key)).document, accountStorageKey);
   page.setDefaultTimeout(15000);
   await app.evaluate(({ BrowserWindow }) => {
     for (const window of BrowserWindow.getAllWindows()) window.webContents.setBackgroundThrottling(false);

@@ -1,3 +1,4 @@
+import { storageKeyFor } from '@leyline/schema/version';
 import { existsSync, readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
@@ -58,7 +59,8 @@ test('empty library pages align shared controls without reserving a shortcut row
 
 test('row settings persist independently, normalize input and restore defaults without touching account data', async ({ page }, info) => {
   await page.goto('/');
-  const before = await page.evaluate(() => localStorage.getItem('leyline--0.6.0'));
+  const accountKey = storageKeyFor('account');
+  const before = await page.evaluate(key => localStorage.getItem(key), accountKey);
   await page.getByRole('button', { name: '导航 设置', exact: true }).click();
   const values = [
     ['角色每页行数', '5', '2'], ['角色配置疏松每页行数', '5', '3'], ['角色配置紧凑每页行数', '5', '4'],
@@ -84,7 +86,7 @@ test('row settings persist independently, normalize input and restore defaults w
   await expect(characterRows).toHaveValue('50');
   await page.getByRole('button', { name: '恢复默认行数', exact: true }).click();
   for (const [label, initial] of values) await expect(page.getByRole('spinbutton', { name: label, exact: true })).toHaveValue(initial);
-  expect(await page.evaluate(() => localStorage.getItem('leyline--0.6.0'))).toBe(before);
+  expect(await page.evaluate(key => localStorage.getItem(key), accountKey)).toBe(before);
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: info.outputPath('library-settings-mobile.png'), fullPage: true });
@@ -104,15 +106,16 @@ test('an empty library does not apply its reserved header space inside a selecti
 });
 
 test('invalid stored row preferences fall back without replacing the saved bytes', async ({ page }) => {
+  const rowsKey = storageKeyFor('library-page-rows');
   const invalid = '{"characters":0,"configurationRelaxed":3.5,"artifactCompact":51,"teams":4}';
-  await page.addInitScript(value => localStorage.setItem('leyline--0.6.0', value), invalid);
+  await page.addInitScript(({ key, value }) => localStorage.setItem(key, value), { key: rowsKey, value: invalid });
   await page.goto('/');
   await page.getByRole('button', { name: '导航 设置', exact: true }).click();
   await expect(page.getByRole('spinbutton', { name: '角色每页行数', exact: true })).toHaveValue('5');
   await expect(page.getByRole('spinbutton', { name: '角色配置疏松每页行数', exact: true })).toHaveValue('5');
   await expect(page.getByRole('spinbutton', { name: '圣遗物紧凑每页行数', exact: true })).toHaveValue('8');
   await expect(page.getByRole('spinbutton', { name: '队伍每页行数', exact: true })).toHaveValue('4');
-  expect(await page.evaluate(() => localStorage.getItem('leyline--0.6.0'))).toBe(invalid);
+  expect(await page.evaluate(key => localStorage.getItem(key), rowsKey)).toBe(invalid);
 });
 
 test('recorded library respects each page and density setting while retaining pagination behavior', async ({ page }) => {
@@ -139,7 +142,8 @@ test('recorded library respects each page and density setting while retaining pa
   await bottom.getByRole('button', { name: '下一页', exact: true }).click();
   await expect(page.locator('.character-card')).toHaveCount(2);
   await expect(page.getByLabel('顶部页码', { exact: true })).toHaveValue('3');
-  const accountBeforeSettings = await page.evaluate(() => localStorage.getItem('leyline--0.6.0'));
+  const accountKey = storageKeyFor('account');
+  const accountBeforeSettings = await page.evaluate(key => localStorage.getItem(key), accountKey);
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.getByRole('button', { name: '导航 设置', exact: true }).click();
@@ -149,7 +153,7 @@ test('recorded library respects each page and density setting while retaining pa
   ]) {
     await page.getByRole('spinbutton', { name: label, exact: true }).fill(value);
   }
-  expect(await page.evaluate(() => localStorage.getItem('leyline--0.6.0'))).toBe(accountBeforeSettings);
+  expect(await page.evaluate(key => localStorage.getItem(key), accountKey)).toBe(accountBeforeSettings);
   await navigate(page, 'characters');
   await expect(page.locator('.character-card')).toHaveCount(6);
   await top.getByRole('button', { name: '下一页', exact: true }).click();

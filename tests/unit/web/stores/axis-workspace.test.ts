@@ -1,3 +1,4 @@
+import { storageKeyFor } from '@leyline/schema/version';
 import { DocumentReadError, packDocument } from '../../../../src/web/src/domain/shared/content-document';
 import { existsSync } from 'node:fs';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -63,13 +64,14 @@ describe('axis-workspace autosave draft protection', () => {
 
   it('respects autosave interval, protects untouched old drafts, retries failed/invalid saves, and stops when disabled', () => {
     vi.useFakeTimers();
+    const recoveryKey = storageKeyFor('axis-recovery');
     const data = new Map<string, string>();
     let failWrites = false;
     const setItem = vi.fn((key: string, value: string) => {
-      if (failWrites && key === 'leyline-axis-recovery-0.6.0') throw new Error('QuotaExceededError');
+      if (failWrites && key === recoveryKey) throw new Error('QuotaExceededError');
       data.set(key, value);
     });
-    const recoveryWrites = () => setItem.mock.calls.filter(([key]) => key === 'leyline-axis-recovery-0.6.0').length;
+    const recoveryWrites = () => setItem.mock.calls.filter(([key]) => key === recoveryKey).length;
     vi.stubGlobal('localStorage', {
       getItem: (key: string) => data.get(key) ?? null,
       setItem,
@@ -78,7 +80,7 @@ describe('axis-workspace autosave draft protection', () => {
 
     const oldDraft = createEmptyProject('old-draft');
     oldDraft.name = '旧草稿';
-    data.set('leyline-axis-recovery-0.6.0', JSON.stringify(packDocument('axis-recovery', { project: oldDraft, savedProject: null })));
+    data.set(recoveryKey, JSON.stringify(packDocument('axis-recovery', { project: oldDraft, savedProject: null })));
 
     const prefs = useLibraryPreferencesStore();
     const store = useAxisWorkspaceStore();
@@ -101,7 +103,7 @@ describe('axis-workspace autosave draft protection', () => {
 
     vi.advanceTimersByTime(300_000);
     expect(recoveryWrites()).toBe(1);
-    const written1 = JSON.parse(data.get('leyline-axis-recovery-0.6.0')!).document.project as Project;
+    const written1 = JSON.parse(data.get(recoveryKey)!).document.project as Project;
     expect(written1.name).toBe('11');
 
     // 3. Subsequent interval with no edits does not repeat writes
@@ -114,24 +116,24 @@ describe('axis-workspace autosave draft protection', () => {
     failWrites = true;
     vi.advanceTimersByTime(300_000);
     expect(recoveryWrites()).toBe(2);
-    expect((JSON.parse(data.get('leyline-axis-recovery-0.6.0')!).document.project as Project).name).toBe('11');
+    expect((JSON.parse(data.get(recoveryKey)!).document.project as Project).name).toBe('11');
 
     failWrites = false;
     vi.advanceTimersByTime(300_000);
     expect(recoveryWrites()).toBe(3);
-    expect((JSON.parse(data.get('leyline-axis-recovery-0.6.0')!).document.project as Project).name).toBe('12');
+    expect((JSON.parse(data.get(recoveryKey)!).document.project as Project).name).toBe('12');
 
     // 5. Invalid draft preserves last valid recovery and retries once valid again
     store.project.id = '';
     vi.advanceTimersByTime(300_000);
     expect(recoveryWrites()).toBe(3);
-    expect((JSON.parse(data.get('leyline-axis-recovery-0.6.0')!).document.project as Project).name).toBe('12');
+    expect((JSON.parse(data.get(recoveryKey)!).document.project as Project).name).toBe('12');
 
     store.project.id = 'old-draft';
     store.project.name = '恢复有效';
     vi.advanceTimersByTime(300_000);
     expect(recoveryWrites()).toBe(4);
-    expect((JSON.parse(data.get('leyline-axis-recovery-0.6.0')!).document.project as Project).name).toBe('恢复有效');
+    expect((JSON.parse(data.get(recoveryKey)!).document.project as Project).name).toBe('恢复有效');
 
     // 6. Disabling autosave writes nothing on timer or manual runAutosave
     prefs.axisAutosave.enabled = false;
@@ -174,9 +176,10 @@ describe.skipIf(!existsSync('.references/enka/official-example.json'))('current 
     expect(store.project.timeline).toEqual([]);
     expect(store.dirty).toBe(false);
     data.clear();
-    data.set('leyline-axis-recovery-0.6.0', '{');
+    const recoveryKey = storageKeyFor('axis-recovery');
+    data.set(recoveryKey, '{');
     expect(store.recover()).toBe(false);
-    expect(data.has('leyline-axis-recovery-0.6.0')).toBe(false);
+    expect(data.has(recoveryKey)).toBe(false);
     expect(store.recoveryAvailable).toBe(false);
     expect(store.project.id).toBe(recorded.id);
   });

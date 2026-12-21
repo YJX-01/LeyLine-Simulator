@@ -1,3 +1,4 @@
+import {storageKeyFor} from '@leyline/schema/version';
 import {preparePreferredConfiguration} from '../../../../src/web/src/domain/account/account-configurations';
 import { hasRecordedReference as existsSync, readRecordedReference } from '../../../helpers/recorded-reference';
 import { describe,it,expect,vi } from 'vitest';
@@ -62,10 +63,11 @@ describe.skipIf(!existsSync(path))('recorded showcase to independent local combi
     const plan=planShowcaseInventory(account,account.characters),character=account.characters[0],items=plan.items[character.id],stats=defaultEffectiveStats(character.name);
     const first=store.save(plan.next,items,stats,character.name,'',undefined,'安柏物伤组合');
     expect(store.combinations[0].name).toBe('安柏物伤组合');
-    const before=JSON.stringify(store.combinations),raw=memory.get('leyline-artifact-combinations-0.6.0');
+    const combinationsKey=storageKeyFor('artifact-combinations');
+    const before=JSON.stringify(store.combinations),raw=memory.get(combinationsKey);
     expect(store.save(plan.next,[...items].reverse(),[...stats].reverse(),character.name)).toEqual({id:first.id,duplicate:true});
     expect(()=>store.save(plan.next,items,[...stats,'defense'],character.name,'',()=>{throw new Error('inventory write failed');})).toThrow('inventory write failed');
-    expect(JSON.stringify(store.combinations)).toBe(before);expect(memory.get('leyline-artifact-combinations-0.6.0')).toBe(raw);
+    expect(JSON.stringify(store.combinations)).toBe(before);expect(memory.get(combinationsKey)).toBe(raw);
     store.remove(plan.next.id,first.id);expect(store.combinations).toEqual([]);expect(plan.next.artifacts).toHaveLength(20);
   }finally{vi.unstubAllGlobals();}
  });
@@ -89,24 +91,25 @@ describe.skipIf(!existsSync(path))('recorded showcase to independent local combi
     expect(store.combinations[0].favorite).toBe(3);
     const copy=store.save(plan.next,items,stats,character.name,original,undefined,undefined,undefined,true).id;
     expect(store.combinations.find(item=>item.id===copy)?.favorite ?? 0).toBe(0);
-    const before=JSON.stringify(store.combinations),raw=memory.get('leyline-artifact-combinations-0.6.0');
+    const combinationsKey=storageKeyFor('artifact-combinations');
+    const before=JSON.stringify(store.combinations),raw=memory.get(combinationsKey);
     expect(()=>store.setFavorite('another-account',original,1)).toThrow('组合已不存在');
     expect(()=>store.setFavorite(account.id,original,4)).toThrow('收藏等级无效');
     // Cross-window localStorage modification rejects writes and rolls back state.
-    memory.set('leyline-artifact-combinations-0.6.0','[]');
+    memory.set(combinationsKey,'[]');
     expect(()=>store.setFavorite(account.id,original,0)).toThrow('其他窗口更新');
     expect(JSON.stringify(store.combinations)).toBe(before);
-    memory.set('leyline-artifact-combinations-0.6.0',raw!);
+    memory.set(combinationsKey,raw!);
     // When localStorage quota throws, store degrades gracefully to in-memory/IndexedDB authority and clears stale mirror.
     vi.spyOn(localStorage,'setItem').mockImplementationOnce(()=>{throw new Error('storage full');});
     expect(()=>store.setFavorite(account.id,original,0)).not.toThrow();
     expect(store.combinations.find(item=>item.id===original)?.favorite).toBe(0);
     store.setFavorite(account.id,original,0);expect(store.combinations.find(item=>item.id===original)?.favorite).toBe(0);
     expect(JSON.stringify(plan.next)).toBe(inventory);
-    const invalid=JSON.parse(memory.get('leyline-artifact-combinations-0.6.0')!);invalid[0].favorite=4;
-    memory.set('leyline-artifact-combinations-0.6.0',JSON.stringify(invalid));setActivePinia(createPinia());store=useArtifactCombinationsStore();
+    const invalid=JSON.parse(memory.get(combinationsKey)!);invalid[0].favorite=4;
+    memory.set(combinationsKey,JSON.stringify(invalid));setActivePinia(createPinia());store=useArtifactCombinationsStore();
     expect(store.error).toBe('');expect(store.combinations).toEqual([]);
-    expect(memory.has('leyline-artifact-combinations-0.6.0')).toBe(false);
+    expect(memory.has(combinationsKey)).toBe(false);
     expect(store.save(plan.next,items,stats,character.name).duplicate).toBe(false);
   }finally{vi.restoreAllMocks();vi.unstubAllGlobals();}
  });

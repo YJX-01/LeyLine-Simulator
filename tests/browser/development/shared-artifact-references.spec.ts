@@ -1,3 +1,4 @@
+import { storageKeyFor } from '@leyline/schema/version';
 import {existsSync,readFileSync} from 'node:fs';
 import {test,expect} from '@playwright/test';
 
@@ -9,8 +10,8 @@ test('shared local equipment survives combination use and selected showcase sync
   await page.setViewportSize({width:1440,height:1000});
   const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
   await page.route('**/api/enka/618285856',route=>route.fulfill({json:JSON.parse(readFileSync(source,'utf8'))}));
-  const account=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('leyline--0.6.0')!).document);
-  const combinations=()=>page.evaluate(()=>localStorage.getItem('leyline--0.6.0'));
+  const account=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)!).document,storageKeyFor('account'));
+  const combinations=()=>page.evaluate(key=>localStorage.getItem(key),storageKeyFor('artifact-combinations'));
   await page.goto('/');
   await page.getByRole('button',{name:'展柜导入',exact:true}).click();
   await page.getByLabel('游戏 UID',{exact:true}).pressSequentially('618285856');

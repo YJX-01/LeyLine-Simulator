@@ -1,3 +1,4 @@
+import { storageKeyFor } from '@leyline/schema/version';
 import { existsSync, readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import type { LocalAccount } from '@leyline/schema';
@@ -31,7 +32,7 @@ test('a team slot can create a recorded character from the catalog and reuse the
   const constellation = recording.talentIdList.length;
   const refinement = Number(Object.values(weapon.affixMap)[0]) + 1;
   const state = (key: string) => page.evaluate(key => localStorage.getItem(key), key);
-  const accountKey = 'leyline--0.6.0', teamKey = 'leyline--0.6.0';
+  const accountKey = storageKeyFor('account'), teamKey = storageKeyFor('saved-teams');
   await page.goto('/');
   await page.getByTestId('workspace-nav-team').click();
   const initialAccount = await state(accountKey), initialTeams = await state(teamKey);
@@ -117,7 +118,7 @@ test('an equipment-only local configuration opens its own editor and returns to 
   await page.getByLabel('游戏 UID', { exact: true }).fill('618285856');
   await page.getByRole('button', { name: '查询角色展柜', exact: true }).click();
   await page.getByRole('button', { name: '确认导入 4 位角色', exact: true }).click();
-  const content = (await page.evaluate(() => localStorage.getItem('leyline--0.6.0')))!;
+  const content = (await page.evaluate(key => localStorage.getItem(key), storageKeyFor('account')))!;
   const account = await readDocument<LocalAccount>(page, 'account', content);
   const amber = account.characters.find(entry => entry.build?.character.id === 'amber')!;
   const role = page.getByRole('dialog', { name: '安柏', exact: true });

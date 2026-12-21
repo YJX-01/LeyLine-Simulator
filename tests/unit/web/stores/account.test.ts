@@ -1,3 +1,4 @@
+import { storageKeyFor } from '@leyline/schema/version';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, disposePinia, setActivePinia } from 'pinia';
 import type { DesktopBridge } from '../../../../src/web/src/platform/desktop';
@@ -23,13 +24,15 @@ describe('account repository', () => {
     expect(() => store.importContent(old)).toThrow();
     store.create('当前账号');
     expect(memory.get('leyline-account-v2')).toBe(old);
-    expect(JSON.parse(memory.get('leyline-account-0.6.0')!).kind).toBe('account');
+    expect(JSON.parse(memory.get(storageKeyFor('account'))!).kind).toBe('account');
   });
   it('auto-purges unreadable local account cache and corrupt previous backup without blocking edits', () => {
+    const accountKey = storageKeyFor('account');
+    const previousKey = `${accountKey}-previous`;
     const raw = JSON.stringify({ ...createAccount(), schemaVersion: 1 });
     const memory = new Map([
-      ['leyline-account-0.6.0', raw],
-      ['leyline-account-0.6.0-previous', '{broken'],
+      [accountKey, raw],
+      [previousKey, '{broken'],
     ]);
     vi.stubGlobal('localStorage', {
       getItem: (key: string) => memory.get(key) ?? null,
@@ -39,13 +42,13 @@ describe('account repository', () => {
     const store = useAccountStore();
     expect(store.error).toBe('');
     expect(store.notice).toContain('已自动清理');
-    expect(memory.has('leyline-account-0.6.0')).toBe(false);
-    expect(memory.has('leyline-account-0.6.0-previous')).toBe(false);
+    expect(memory.has(accountKey)).toBe(false);
+    expect(memory.has(previousKey)).toBe(false);
     expect(store.account.kind).toBe('account');
     store.account.name = '继续编辑';
-    expect(JSON.parse(memory.get('leyline-account-0.6.0')!).document.name).toBe('继续编辑');
+    expect(JSON.parse(memory.get(accountKey)!).document.name).toBe('继续编辑');
     store.commitEdit({ ...store.account, name: '提交修改' });
-    expect(JSON.parse(memory.get('leyline-account-0.6.0')!).document.name).toBe('提交修改');
+    expect(JSON.parse(memory.get(accountKey)!).document.name).toBe('提交修改');
   });
   it('writes a committed replacement once and still autosaves later edits', () => {
     const setItem = vi.fn();
@@ -77,7 +80,7 @@ describe('account repository', () => {
     expect(store.dirty).toBe(true);
   });
   it('keeps mirror write errors visible during account replacement', () => {
-    const accountKey = 'leyline-account-0.6.0';
+    const accountKey = storageKeyFor('account');
     const memory = new Map<string, string>();
     vi.stubGlobal('localStorage', {
       getItem: (key: string) => memory.get(key) ?? null,

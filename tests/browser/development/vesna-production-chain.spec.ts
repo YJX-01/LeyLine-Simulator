@@ -1,3 +1,4 @@
+import { storageKeyFor } from '@leyline/schema/version';
 import { readDocument } from '../../helpers/browser-document';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from '../../helpers/calculator-browser';
@@ -21,7 +22,8 @@ test('recorded Vesna goes through showcase confirmation, Worker comparison, file
   await preview.getByRole('button', { name: '查询角色展柜', exact: true }).click();
   await preview.getByRole('button', { name: '清空选择', exact: true }).click();
   await preview.getByRole('button', { name: '导入薇斯纳', exact: true }).click();
-  const storage = () => page.evaluate(() => [localStorage.getItem('leyline--0.6.0'), localStorage.getItem('leyline--0.6.0')]);
+  const storageKeys = [storageKeyFor('account'), storageKeyFor('axis-recovery')];
+  const storage = () => page.evaluate(keys => keys.map(key => localStorage.getItem(key)), storageKeys);
   const pending = (await storage())[0];
   expect(pending ? JSON.parse(pending).document.characters : []).toHaveLength(0);
   await preview.getByRole('button', { name: '确认导入 1 位角色', exact: true }).click();

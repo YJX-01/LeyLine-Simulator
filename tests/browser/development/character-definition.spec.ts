@@ -109,7 +109,8 @@ test('recorded Xingqiu candidate retains custom metadata through cultivation edi
   await expect(record).toBeVisible();
   const inspector = timeline.getByRole('complementary', { name: '所选记录详情' });
   await expect(inspector).toBeVisible();
-  await expect(inspector).toContainText('古华剑·画雨笼山');
+  await expect(inspector).toContainText('第一剑');
+  await expect(inspector).toContainText('元素战技');
   const target = inspector.getByLabel('计入当前目标', { exact: true });
   await expect(target).toBeChecked();
   await target.uncheck();
