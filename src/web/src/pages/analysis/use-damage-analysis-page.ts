@@ -1,13 +1,13 @@
 import { onActivated, onBeforeUnmount, onDeactivated, ref, shallowRef, watch, type ComputedRef } from 'vue';
 import type { RollTierMode } from '@leyline/engine';
 import type { DamageCalculatorDocument } from '@leyline/schema';
-import { useCalculatorEvaluation } from '../../composables/use-calculator-evaluation';
-import { useDamageAnalysis } from '../../composables/use-damage-analysis';
+import { useCalculatorEvaluation } from '../../composables/calculator/use-calculator-evaluation';
+import { useDamageAnalysis } from '../../composables/analysis/use-damage-analysis';
 import type { VisualizationAnalysisResult, VisualizationOptions, VisualizationTargetInput } from '../../domain/analysis/types';
-import { useAccountStore } from '../../stores/account';
-import { useArtifactCombinationsStore } from '../../stores/artifact-combinations';
-import { useCalculatorSessionStore } from '../../stores/calculator-session';
-import { useCharacterLoadoutsStore } from '../../stores/character-loadouts';
+import { useAccountStore } from '../../stores/account/account';
+import { useArtifactCombinationsStore } from '../../stores/library/artifact-combinations';
+import { useCalculatorSessionStore } from '../../stores/workspace/calculator-session';
+import { useCharacterLoadoutsStore } from '../../stores/library/character-loadouts';
 import type {
   ActionFeedback,
   AnalysisPageSession,

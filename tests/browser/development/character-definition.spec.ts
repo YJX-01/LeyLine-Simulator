@@ -39,7 +39,7 @@ test('recorded Xingqiu candidate retains custom metadata through cultivation edi
   const content = await page.evaluate(async () => {
     const [{ useAxisWorkspaceStore }, { applyCharacterDefinition, copyCharacterDefinition }, { packDocument }] = await Promise.all([
       // @ts-expect-error Vite browser source URL.
-      import('/src/stores/axis-workspace.ts'),
+      import('/src/stores/axis/axis-workspace.ts'),
       // @ts-expect-error Vite browser source URL.
       import('/src/domain/imports/character-definition.ts'),
       // @ts-expect-error Vite browser source URL.
@@ -69,7 +69,7 @@ test('recorded Xingqiu candidate retains custom metadata through cultivation edi
   const recovered = async () => {
     const text = await page.evaluate(async key => {
       // @ts-expect-error Vite browser source URL.
-      const { useAxisWorkspaceStore } = await import('/src/stores/axis-workspace.ts');
+      const { useAxisWorkspaceStore } = await import('/src/stores/axis/axis-workspace.ts');
       useAxisWorkspaceStore().runAutosave();
       return localStorage.getItem(key);
     }, recoveryStorageKey);

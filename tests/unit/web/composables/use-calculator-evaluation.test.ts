@@ -4,7 +4,7 @@ import type { AxisResponse, DamageCalculatorDocument, Project, RequiredInput } f
 import { APP_VERSION } from '@leyline/schema/version';
 import type { AxisRequest } from '../../../../src/web/src/domain/workbench/axis-task';
 import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
-import { useCalculatorEvaluation } from '../../../../src/web/src/composables/use-calculator-evaluation';
+import { useCalculatorEvaluation } from '../../../../src/web/src/composables/calculator/use-calculator-evaluation';
 
 function sampleDocument(): DamageCalculatorDocument {
   const project: Project = createEmptyProject('calc-eval-test');

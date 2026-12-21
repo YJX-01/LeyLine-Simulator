@@ -1,0 +1,411 @@
+<script setup lang="ts">
+import type { Element } from '@leyline/schema';
+import CornerBadge from '../../ui/CornerBadge.vue';
+import TimelineVerticalTrackBlock from './TimelineVerticalTrackBlock.vue';
+
+defineProps<{
+  id: string;
+  kind: 'action' | 'damage' | 'energy';
+  orientation: 'horizontal' | 'vertical';
+  element: Element;
+  label: string;
+  damageText?: string;
+  hero?: boolean;
+  snapshot?: boolean;
+  variantBadge?: string;
+  actionRow?: number;
+  posPx: number;
+  topPx?: number;
+  leftPx?: number;
+  rightPx?: number;
+  widthPx?: number;
+  windupPx?: number;
+  activePx?: number;
+  heightPx?: number;
+  spanPx?: number;
+  selected: boolean;
+  estimated?: boolean;
+  hasWarning?: boolean;
+  tooltip: string;
+  locked: boolean;
+  accessibleLabel: string;
+}>();
+
+const emit = defineEmits<{
+  select: [event: MouseEvent];
+  dragstart: [event: PointerEvent];
+  resizestart: [event: PointerEvent, edge: 'start' | 'end'];
+  contextmenu: [event: MouseEvent];
+}>();
+</script>
+
+<template>
+  <button
+    v-if="orientation === 'horizontal' && kind === 'action'"
+    type="button"
+    class="desk-record clip-action"
+    :data-record-id="id"
+    :data-element="element"
+    :data-action-row="actionRow"
+    :class="{ selected, alert: hasWarning, locked, estimated }"
+    :style="{ left: `${posPx}px`, ...(topPx !== undefined ? { top: `${topPx}px` } : {}) }"
+    :aria-label="accessibleLabel"
+    :title="tooltip"
+    @click.stop="emit('select', $event)"
+    @pointerdown="emit('dragstart', $event)"
+    @contextmenu.prevent.stop="emit('contextmenu', $event)"
+    @dragstart.prevent
+  >
+    <span
+      class="clip-windup"
+      :class="{
+        compact: (windupPx ?? 48) < 62,
+        micro: (windupPx ?? 48) < 22,
+      }"
+      :style="{ width: `${Math.max(1, windupPx ?? 48)}px` }"
+    >
+      <span
+        v-if="!locked"
+        class="resize-handle left"
+        title="拖动调整开始时间"
+        @pointerdown.stop="emit('resizestart', $event, 'start')"
+      ></span>
+      <template v-if="(windupPx ?? 48) < 22">
+        <span class="sr-only">{{ label }}</span>
+      </template>
+      <template v-else-if="(windupPx ?? 48) < 62">
+        <span class="clip-title">{{ label }}</span>
+      </template>
+      <template v-else>
+        <span class="clip-title">{{ label }}</span>
+        <CornerBadge v-if="variantBadge" small>{{ variantBadge }}</CornerBadge>
+        <CornerBadge v-if="estimated" small transparent>通</CornerBadge>
+      </template>
+      <span
+        v-if="!locked"
+        class="resize-handle right"
+        title="拖动调整结束时间"
+        @pointerdown.stop="emit('resizestart', $event, 'end')"
+      ></span>
+    </span>
+    <span
+      v-if="activePx && activePx > 0"
+      class="clip-active"
+      :style="{ left: '100%', width: `${activePx}px` }"
+      aria-hidden="true"
+    ></span>
+  </button>
+
+  <button
+    v-else-if="orientation === 'horizontal' && kind === 'damage'"
+    type="button"
+    class="desk-record damage clip-damage-dot"
+    :data-record-id="id"
+    :data-element="element"
+    :data-snapshot="snapshot ? 'true' : undefined"
+    :class="{ selected, locked, hero, snapshot }"
+    :style="{ left: `${posPx}px`, ...(topPx !== undefined ? { top: `${topPx}px`, bottom: 'auto', height: '18px', justifyContent: 'center' } : {}) }"
+    :aria-label="accessibleLabel"
+    :title="tooltip"
+    @click.stop="emit('select', $event)"
+    @pointerdown="emit('dragstart', $event)"
+    @contextmenu.prevent.stop="emit('contextmenu', $event)"
+    @dragstart.prevent
+  >
+    <span class="dmg-diamond" aria-hidden="true"></span>
+    <span class="sr-only">{{ label }} {{ damageText ?? '' }}</span>
+  </button>
+
+  <button
+    v-else-if="orientation === 'horizontal' && kind === 'energy'"
+    type="button"
+    class="desk-record clip-energy"
+    :data-record-id="id"
+    :data-element="element"
+    :class="{ selected, locked }"
+    :style="{ left: `${posPx}px` }"
+    :aria-label="accessibleLabel"
+    :title="tooltip"
+    @click.stop="emit('select', $event)"
+    @pointerdown="emit('dragstart', $event)"
+    @contextmenu.prevent.stop="emit('contextmenu', $event)"
+    @dragstart.prevent
+  >
+    <span class="energy-dot" aria-hidden="true"></span>
+    <span class="clip-title">{{ label }}</span>
+  </button>
+
+  <TimelineVerticalTrackBlock
+    v-else
+    :id="id"
+    :kind="kind"
+    :element="element"
+    :label="label"
+    :damage-text="damageText"
+    :hero="hero"
+    :snapshot="snapshot"
+    :variant-badge="variantBadge"
+    :action-row="actionRow"
+    :pos-px="posPx"
+    :left-px="leftPx"
+    :right-px="rightPx"
+    :width-px="widthPx"
+    :windup-px="windupPx"
+    :active-px="activePx"
+    :span-px="spanPx"
+    :selected="selected"
+    :estimated="estimated"
+    :has-warning="hasWarning"
+    :tooltip="tooltip"
+    :locked="locked"
+    :accessible-label="accessibleLabel"
+    @select="emit('select', $event)"
+    @dragstart="emit('dragstart', $event)"
+    @resizestart="(ev, edge) => emit('resizestart', ev, edge)"
+    @contextmenu="emit('contextmenu', $event)"
+  />
+</template>
+
+<style scoped>
+.desk-record,
+.desk-record * {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.desk-record {
+  font-size: var(--font-timeline-compact);
+  line-height: 1;
+}
+
+.desk-record:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+  z-index: 8;
+}
+
+.clip-action {
+  position: absolute;
+  top: 4px;
+  height: 26px;
+  min-height: 26px;
+  display: inline-flex;
+  align-items: stretch;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  text-align: left;
+  overflow: visible;
+  touch-action: none;
+  cursor: grab;
+  z-index: 4;
+}
+
+.clip-action.selected {
+  z-index: 6;
+}
+
+.clip-action:active,
+.clip-damage-dot:active,
+.clip-energy:active {
+  cursor: grabbing;
+}
+
+.clip-action.locked,
+.clip-damage-dot.locked,
+.clip-energy.locked {
+  cursor: default;
+}
+
+.clip-windup {
+  height: 100%;
+  padding: 0 8px;
+  border-radius: 4px;
+  background: var(--el-light);
+  border: 1px solid var(--el-primary);
+  color: var(--el-deep);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+  position: relative;
+  z-index: 2;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 7%, transparent);
+}
+
+.clip-windup.compact {
+  padding: 0 4px;
+  justify-content: center;
+}
+
+.clip-windup.micro {
+  padding: 0;
+  justify-content: center;
+}
+
+.clip-windup.micro .resize-handle.left,
+.clip-windup.micro .resize-handle.right {
+  width: 3px;
+}
+
+.clip-action:hover {
+  z-index: 5;
+}
+
+.clip-action:hover .clip-windup .resize-handle,
+.clip-action.selected .clip-windup .resize-handle {
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+
+.clip-action:hover .clip-windup {
+  border-color: var(--el-deep);
+}
+
+.clip-action.selected .clip-windup {
+  box-shadow: 0 0 0 2px var(--element-hydro-deep);
+}
+
+.clip-action.alert .clip-windup {
+  border-color: var(--element-pyro-deep);
+  background: var(--element-pyro-light);
+  color: var(--element-pyro-deep);
+}
+
+.clip-action.estimated .clip-windup {
+  border-style: dashed;
+}
+
+.clip-active {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 14px;
+  background: color-mix(in srgb, var(--el-primary) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--el-primary) 42%, transparent);
+  border-left: 0;
+  border-radius: 0 4px 4px 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.clip-damage-dot {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  width: 20px;
+  min-height: 0;
+  transform: translateX(-50%);
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  touch-action: none;
+  cursor: grab;
+  z-index: 5;
+}
+
+.clip-damage-dot .dmg-diamond {
+  position: relative;
+  z-index: 2;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  background: var(--el-primary);
+  border: 1.5px solid var(--surface-raised);
+  box-shadow: 0 0 0 1px var(--el-deep), 0 1px 3px color-mix(in srgb, var(--ink) 22%, transparent);
+  flex-shrink: 0;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+  pointer-events: none;
+}
+
+.clip-damage-dot.hero .dmg-diamond {
+  width: 11px;
+  height: 11px;
+  box-shadow: 0 0 0 1.5px var(--el-deep), 0 0 7px color-mix(in srgb, var(--el-primary) 55%, transparent);
+}
+
+.clip-damage-dot:hover .dmg-diamond {
+  transform: rotate(45deg) scale(1.24);
+}
+
+.clip-damage-dot.selected {
+  z-index: 7;
+}
+
+.clip-damage-dot.selected .dmg-diamond {
+  background: var(--element-hydro-deep);
+  box-shadow: 0 0 0 2px var(--surface-raised), 0 0 0 4px var(--element-hydro-primary);
+}
+
+.clip-energy {
+  position: absolute;
+  top: 10px;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 11px;
+  border: 1px solid var(--el-primary);
+  background: var(--surface-raised);
+  color: var(--el-deep);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  touch-action: none;
+  cursor: grab;
+  z-index: 5;
+}
+
+.clip-energy.selected {
+  box-shadow: 0 0 0 2px var(--element-hydro-deep);
+  z-index: 6;
+}
+
+.energy-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--el-primary);
+  flex-shrink: 0;
+}
+
+.resize-handle {
+  position: absolute;
+  z-index: 2;
+}
+
+.resize-handle.left,
+.resize-handle.right {
+  top: 0;
+  bottom: 0;
+  width: 7px;
+  cursor: ew-resize;
+}
+
+.resize-handle.left { left: 0; }
+.resize-handle.right { right: 0; }
+
+.clip-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+</style>

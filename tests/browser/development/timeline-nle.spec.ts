@@ -138,9 +138,9 @@ test('multi-track timeline editor supports keyboard flow, vertical parity, layer
   // Action clip visual right edge aligns flush (0px gap) with playhead at its exact logical end time
   const prevCursorMs = await page.evaluate(async () => {
     // @ts-expect-error Vite browser source URL.
-    const { useAxisWorkspaceStore } = await import('/src/stores/axis-workspace.ts');
+    const { useAxisWorkspaceStore } = await import('/src/stores/axis/axis-workspace.ts');
     // @ts-expect-error Vite browser source URL.
-    const { useAxisEditorStore } = await import('/src/stores/axis-editor.ts');
+    const { useAxisEditorStore } = await import('/src/stores/axis/axis-editor.ts');
     // @ts-expect-error Vite browser source URL.
     const { estimateActionTiming } = await import('/src/domain/timeline/index.ts');
     const axis = useAxisWorkspaceStore();
@@ -158,7 +158,7 @@ test('multi-track timeline editor supports keyboard flow, vertical parity, layer
   expect(Math.abs((firstWindupBox!.x + firstWindupBox!.width) - (endPlayheadBox!.x + endPlayheadBox!.width / 2))).toBeLessThanOrEqual(0.5);
   await page.evaluate(async prev => {
     // @ts-expect-error Vite browser source URL.
-    const { useAxisEditorStore } = await import('/src/stores/axis-editor.ts');
+    const { useAxisEditorStore } = await import('/src/stores/axis/axis-editor.ts');
     useAxisEditorStore().setCursor(prev);
   }, prevCursorMs);
 
@@ -369,9 +369,9 @@ test('multi-track timeline editor supports keyboard flow, vertical parity, layer
   await editor.getByRole('button', { name: '充能层', exact: true }).click();
   const cascadeSetup = await page.evaluate(async () => {
     // @ts-expect-error Vite browser source URL.
-    const { useAxisWorkspaceStore } = await import('/src/stores/axis-workspace.ts');
+    const { useAxisWorkspaceStore } = await import('/src/stores/axis/axis-workspace.ts');
     // @ts-expect-error Vite browser source URL.
-    const { useAxisEditorStore } = await import('/src/stores/axis-editor.ts');
+    const { useAxisEditorStore } = await import('/src/stores/axis/axis-editor.ts');
     const axis = useAxisWorkspaceStore();
     const ed = useAxisEditorStore();
     const src = axis.project.timeline.find((entry: { kind: string }) => entry.kind === 'damage')!;
@@ -397,9 +397,9 @@ test('multi-track timeline editor supports keyboard flow, vertical parity, layer
   await page.keyboard.press('Delete');
   const afterLockedDelete = await page.evaluate(async () => {
     // @ts-expect-error Vite browser source URL.
-    const { useAxisWorkspaceStore } = await import('/src/stores/axis-workspace.ts');
+    const { useAxisWorkspaceStore } = await import('/src/stores/axis/axis-workspace.ts');
     // @ts-expect-error Vite browser source URL.
-    const { useAxisEditorStore } = await import('/src/stores/axis-editor.ts');
+    const { useAxisEditorStore } = await import('/src/stores/axis/axis-editor.ts');
     return {
       ids: useAxisWorkspaceStore().project.timeline.map((r: { id: string }) => r.id),
       hint: useAxisEditorStore().statusHint as string,
@@ -414,9 +414,9 @@ test('multi-track timeline editor supports keyboard flow, vertical parity, layer
   await page.keyboard.press('Delete');
   const afterUnlockedDelete = await page.evaluate(async () => {
     // @ts-expect-error Vite browser source URL.
-    const { useAxisWorkspaceStore } = await import('/src/stores/axis-workspace.ts');
+    const { useAxisWorkspaceStore } = await import('/src/stores/axis/axis-workspace.ts');
     // @ts-expect-error Vite browser source URL.
-    const { useAxisEditorStore } = await import('/src/stores/axis-editor.ts');
+    const { useAxisEditorStore } = await import('/src/stores/axis/axis-editor.ts');
     return {
       ids: useAxisWorkspaceStore().project.timeline.map((r: { id: string }) => r.id),
       hint: useAxisEditorStore().statusHint as string,
@@ -490,13 +490,13 @@ test('multi-track timeline editor supports keyboard flow, vertical parity, layer
   await page.mouse.move(rulerBox!.x + 125, rulerBox!.y + rulerBox!.height / 2, { steps: 2 });
   const cursorAfterNudge = await page.evaluate(async () => {
     // @ts-expect-error Vite browser source URL.
-    const { useAxisEditorStore } = await import('/src/stores/axis-editor.ts');
+    const { useAxisEditorStore } = await import('/src/stores/axis/axis-editor.ts');
     return useAxisEditorStore().cursorMs as number;
   });
   await page.mouse.move(rulerBox!.x + 150, rulerBox!.y + rulerBox!.height / 2, { steps: 4 });
   const cursorAfterScrub = await page.evaluate(async () => {
     // @ts-expect-error Vite browser source URL.
-    const { useAxisEditorStore } = await import('/src/stores/axis-editor.ts');
+    const { useAxisEditorStore } = await import('/src/stores/axis/axis-editor.ts');
     return useAxisEditorStore().cursorMs as number;
   });
   await page.mouse.up();
@@ -505,9 +505,9 @@ test('multi-track timeline editor supports keyboard flow, vertical parity, layer
   // Dragging the black playhead directly from empty lane space snaps onto a nearby action's start/end edge with no ruler arrow
   const snapTarget = await page.evaluate(async () => {
     // @ts-expect-error Vite browser source URL.
-    const { useAxisWorkspaceStore } = await import('/src/stores/axis-workspace.ts');
+    const { useAxisWorkspaceStore } = await import('/src/stores/axis/axis-workspace.ts');
     // @ts-expect-error Vite browser source URL.
-    const { useAxisEditorStore } = await import('/src/stores/axis-editor.ts');
+    const { useAxisEditorStore } = await import('/src/stores/axis/axis-editor.ts');
     const axis = useAxisWorkspaceStore();
     const ed = useAxisEditorStore();
     const targetRec = axis.project.timeline.find((r: { kind: string; timeMs: number }) => r.kind === 'action' && r.timeMs > 0)!;
@@ -527,7 +527,7 @@ test('multi-track timeline editor supports keyboard flow, vertical parity, layer
   await page.mouse.up();
   const snappedPlayheadMs = await page.evaluate(async () => {
     // @ts-expect-error Vite browser source URL.
-    const { useAxisEditorStore } = await import('/src/stores/axis-editor.ts');
+    const { useAxisEditorStore } = await import('/src/stores/axis/axis-editor.ts');
     return useAxisEditorStore().cursorMs as number;
   });
   expect(snappedPlayheadMs).toBe(snapTarget.targetMs);
@@ -554,9 +554,9 @@ test('multi-track timeline editor supports keyboard flow, vertical parity, layer
   // Loading a saved team preserves linkedTeamId so saving locally updates the original team (no duplicate created)
   const seededTeamCount = await page.evaluate(async ({ kaeyaBuild, jeanBuild }) => {
     // @ts-expect-error Vite browser source URL.
-    const { useSavedTeamsStore } = await import('/src/stores/saved-teams.ts');
+    const { useSavedTeamsStore } = await import('/src/stores/library/saved-teams.ts');
     // @ts-expect-error Vite browser source URL.
-    const { useAccountStore } = await import('/src/stores/account.ts');
+    const { useAccountStore } = await import('/src/stores/account/account.ts');
     // @ts-expect-error Vite browser source URL.
     const { createEmptyProject } = await import('/src/domain/workbench/workbench-project.ts');
     // @ts-expect-error Vite browser source URL.
@@ -593,9 +593,9 @@ test('multi-track timeline editor supports keyboard flow, vertical parity, layer
 
   const afterSaveTeams = await page.evaluate(async () => {
     // @ts-expect-error Vite browser source URL.
-    const { useSavedTeamsStore } = await import('/src/stores/saved-teams.ts');
+    const { useSavedTeamsStore } = await import('/src/stores/library/saved-teams.ts');
     // @ts-expect-error Vite browser source URL.
-    const { useAccountStore } = await import('/src/stores/account.ts');
+    const { useAccountStore } = await import('/src/stores/account/account.ts');
     return useSavedTeamsStore().teamsForAccount(useAccountStore().account.id).map((team: { name: string }) => team.name);
   });
   expect(afterSaveTeams).toHaveLength(seededTeamCount);
@@ -1315,7 +1315,7 @@ test('Timeline shortcuts resist page scroll, sticky button focus, and repeated a
 
   const readState = () => page.evaluate(async () => {
     // @ts-expect-error Vite browser source URL.
-    const { useAxisEditorStore } = await import('/src/stores/axis-editor.ts');
+    const { useAxisEditorStore } = await import('/src/stores/axis/axis-editor.ts');
     const scroller = document.querySelector<HTMLElement>('.canvas-scroll');
     return {
       cursorMs: useAxisEditorStore().cursorMs as number,
@@ -1384,7 +1384,7 @@ test('Timeline shortcuts resist page scroll, sticky button focus, and repeated a
   // 3. Holding ArrowRight / ArrowLeft moves the playhead continuously instead of scrolling the viewport.
   await page.evaluate(async () => {
     // @ts-expect-error Vite browser source URL.
-    const { useAxisEditorStore } = await import('/src/stores/axis-editor.ts');
+    const { useAxisEditorStore } = await import('/src/stores/axis/axis-editor.ts');
     const ed = useAxisEditorStore();
     ed.setScale(180);
     ed.setCursor(1000);
@@ -1458,7 +1458,7 @@ test('Timeline shortcuts resist page scroll, sticky button focus, and repeated a
 
   const scaleBeforeFit = await page.evaluate(async () => {
     // @ts-expect-error Vite browser source URL.
-    const { useAxisEditorStore } = await import('/src/stores/axis-editor.ts');
+    const { useAxisEditorStore } = await import('/src/stores/axis/axis-editor.ts');
     const ed = useAxisEditorStore();
     ed.setScale(240);
     return ed.scale as number;
@@ -1466,7 +1466,7 @@ test('Timeline shortcuts resist page scroll, sticky button focus, and repeated a
   await page.keyboard.press('l');
   const scaleAfterFit = await page.evaluate(async () => {
     // @ts-expect-error Vite browser source URL.
-    const { useAxisEditorStore } = await import('/src/stores/axis-editor.ts');
+    const { useAxisEditorStore } = await import('/src/stores/axis/axis-editor.ts');
     return useAxisEditorStore().scale as number;
   });
   expect(scaleAfterFit).toBeLessThan(scaleBeforeFit);

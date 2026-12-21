@@ -19,7 +19,7 @@ import {
   inferFixedSetConstraint,
   TeamTopKMinHeap,
   type PooledActorCandidate,
-} from './team-search-helpers';
+} from './team-search-scoring';
 import type {
   OptimizerProgress,
   OptimizerSetConstraint,

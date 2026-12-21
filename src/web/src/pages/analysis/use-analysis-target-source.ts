@@ -3,8 +3,8 @@ import type { Project } from '@leyline/schema';
 import type { AnalysisSourceKind, VisualizationTargetInput } from '../../domain/analysis/types';
 import { realElementLabel } from '../../domain/shared/workbench-labels';
 import { loadSavedDamage } from '../../platform/saved-damage';
-import type { TimelineTimeRange } from '../../stores/axis-editor';
-import type { TimelineAnalysisScope } from '../../stores/calculator-session';
+import type { TimelineTimeRange } from '../../stores/axis/axis-editor';
+import type { TimelineAnalysisScope } from '../../stores/workspace/calculator-session';
 import {
   buildTimelineTargetKey,
   resolveActiveDocumentActors,
@@ -22,7 +22,7 @@ import {
   deriveSavedDamageContext,
   resolveActiveAccountCharacter,
   resolveTimelineScopeRecordIds,
-} from './damage-analysis-helpers';
+} from './analysis-target-derivation';
 import type { AnalysisPageSession, AnalysisTargetContext, LoadedSavedDamageState } from './damage-analysis-types';
 
 function createAnalysisTargetDerivers(

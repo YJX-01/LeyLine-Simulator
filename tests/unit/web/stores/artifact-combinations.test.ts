@@ -2,7 +2,7 @@ import {preparePreferredConfiguration} from '../../../../src/web/src/domain/acco
 import { hasRecordedReference as existsSync, readRecordedReference } from '../../../helpers/recorded-reference';
 import { describe,it,expect,vi } from 'vitest';
 import { createPinia,setActivePinia } from 'pinia';
-import { useArtifactCombinationsStore } from '../../../../src/web/src/stores/artifact-combinations';
+import { useArtifactCombinationsStore } from '../../../../src/web/src/stores/library/artifact-combinations';
 import { createAccount,cloneAccount,parseAccount } from '../../../../src/web/src/domain/account/account';
 import { previewEnkaImport,confirmEnkaImport } from '../../../../src/web/src/domain/imports/enka-import';
 import { planShowcaseInventory } from '../../../../src/web/src/domain/account/showcase-inventory';

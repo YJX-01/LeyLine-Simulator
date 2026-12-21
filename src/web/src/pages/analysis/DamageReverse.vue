@@ -17,10 +17,10 @@ import type {
   ReverseOrdinaryReaction,
 } from '../../domain/analysis/types';
 import { realElementLabel } from '../../domain/shared/workbench-labels';
-import { useDamageReverse } from '../../composables/use-damage-reverse';
-import { useErrorToast } from '../../composables/use-error-toast';
-import CharacterConfigurationCard from '../../components/account/CharacterConfigurationCard.vue';
-import TeamCard from '../../components/account/TeamCard.vue';
+import { useDamageReverse } from '../../composables/analysis/use-damage-reverse';
+import { useErrorToast } from '../../composables/ui/use-error-toast';
+import CharacterConfigurationCard from '../../components/account/characters/CharacterConfigurationCard.vue';
+import TeamCard from '../../components/account/characters/TeamCard.vue';
 import ReverseBuffPicker from '../../components/analysis/ReverseBuffPicker.vue';
 import CalculatorDamageCard from '../../components/calculator/CalculatorDamageCard.vue';
 import CalculatorDamagePicker from '../../components/calculator/CalculatorDamagePicker.vue';
@@ -38,7 +38,7 @@ import SlotPlaceholder from '../../components/ui/SlotPlaceholder.vue';
 import WorkbenchDialog from '../../components/ui/WorkbenchDialog.vue';
 
 const TeamLibrary = defineAsyncComponent(() => import('../teams/TeamLibrary.vue'));
-const CharacterSelectionDialog = defineAsyncComponent(() => import('../../components/account/CharacterSelectionDialog.vue'));
+const CharacterSelectionDialog = defineAsyncComponent(() => import('../../components/account/characters/CharacterSelectionDialog.vue'));
 const CharacterDetailDialog = defineAsyncComponent(() => import('../characters/CharacterDetailDialog.vue'));
 
 const props = defineProps<{ accountId?: string }>();

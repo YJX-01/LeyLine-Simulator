@@ -52,7 +52,7 @@ import {
   summarizePairOutcomes,
   type BaseBuildContext,
   type UpgradeBranchDpResult,
-} from './reroll-helpers';
+} from './reroll-projection';
 import type {
   ArtifactSlot,
   DustGuaranteeTier,

@@ -11,23 +11,23 @@ import { hasLocalConfiguration, planClearedConfiguration } from '../../domain/ac
 import { effectiveStatGroups, characterLoadoutName, equipmentConfigurationLabel } from '../../domain/account/character-loadout-name';
 import { artifactValueSignature } from '../../domain/account/showcase-inventory';
 import { buildRollBasis } from '../../domain/account/effective-roll-basis';
-import { markAccountDefinitionsRaw, useAccountStore } from '../../stores/account';
+import { markAccountDefinitionsRaw, useAccountStore } from '../../stores/account/account';
 import { localDataErrorLabel } from '../../domain/shared/workbench-labels';
 import { loadAccountGameData } from '../../domain/account/account-presentation';
 import { displaySnapshotArtifact, relinkSnapshotInventory } from '../../domain/calculator';
 import { showcaseArtifact } from '../../domain/imports/enka-import';
-import CharacterCombinationDialogs from '../../components/account/CharacterCombinationDialogs.vue';
-import CharacterDetailBuildSections from '../../components/account/CharacterDetailBuildSections.vue';
-import CharacterDetailConfigDialogs from '../../components/account/CharacterDetailConfigDialogs.vue';
-import CharacterDetailEquipmentDialogs from '../../components/account/CharacterDetailEquipmentDialogs.vue';
-import CharacterDetailHeaderSecondary from '../../components/account/CharacterDetailHeaderSecondary.vue';
-import CharacterDetailHeaderTools from '../../components/account/CharacterDetailHeaderTools.vue';
+import CharacterCombinationDialogs from '../../components/account/characters/CharacterCombinationDialogs.vue';
+import CharacterDetailBuildSections from '../../components/account/characters/CharacterDetailBuildSections.vue';
+import CharacterDetailConfigDialogs from '../../components/account/characters/CharacterDetailConfigDialogs.vue';
+import CharacterDetailEquipmentDialogs from '../../components/account/characters/CharacterDetailEquipmentDialogs.vue';
+import CharacterDetailHeaderSecondary from '../../components/account/characters/CharacterDetailHeaderSecondary.vue';
+import CharacterDetailHeaderTools from '../../components/account/characters/CharacterDetailHeaderTools.vue';
 import WorkbenchDialog from '../../components/ui/WorkbenchDialog.vue';
 import UnsavedChangesDialog from '../../components/ui/UnsavedChangesDialog.vue';
 import CharacterForm from './CharacterForm.vue';
-import { useUnsavedChanges } from '../../composables/use-unsaved-changes';
-import { useErrorToast } from '../../composables/use-error-toast';
-import { useCharacterLoadoutsStore, type CharacterLoadout } from '../../stores/character-loadouts';
+import { useUnsavedChanges } from '../../composables/ui/use-unsaved-changes';
+import { useErrorToast } from '../../composables/ui/use-error-toast';
+import { useCharacterLoadoutsStore, type CharacterLoadout } from '../../stores/library/character-loadouts';
 
 const props = defineProps<{
   characterId: string;

@@ -1,7 +1,7 @@
 import { createPinia, disposePinia, setActivePinia } from 'pinia';
 import { computed, isReactive } from 'vue';
 import { afterEach, expect, it } from 'vitest';
-import { useLibraryPreferencesStore } from '../../../../src/web/src/stores/library-preferences';
+import { useLibraryPreferencesStore } from '../../../../src/web/src/stores/library/library-preferences';
 
 const pinia = createPinia();
 afterEach(() => disposePinia(pinia));

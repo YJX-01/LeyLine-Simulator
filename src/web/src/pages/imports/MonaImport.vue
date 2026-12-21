@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { loadCatalog, getArtifactMain } from '@leyline/game-data';
-import { useAccountStore } from '../../stores/account';
+import { useAccountStore } from '../../stores/account/account';
 import { previewMonaImport, confirmMonaImport, type MonaImportPreview } from '../../domain/imports/mona-import';
 import { localDataErrorLabel } from '../../domain/shared/workbench-labels';
-import { useErrorToast } from '../../composables/use-error-toast';
+import { useErrorToast } from '../../composables/ui/use-error-toast';
 import { accountSlots, accountSlotLabels } from '../../domain/account/account';
 import ArtifactSummary from '../artifacts/ArtifactSummary.vue';
 import LibraryToolbar from '../../components/library/LibraryToolbar.vue';

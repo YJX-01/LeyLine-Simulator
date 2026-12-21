@@ -3,7 +3,7 @@ export type {
   InspectorCaptureSpec,
   InspectorTalentInputEntry,
   TimelineDamageDiagnosis,
-} from './shared';
+} from './inspector-format';
 export {
   buildTimelineDamageDiagnosis,
   buildTimelineRecordFormulaTree,

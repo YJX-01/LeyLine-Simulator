@@ -13,7 +13,7 @@ import {
   panelStatKey,
   resolvedLinearCap,
   sourceAttributes,
-} from './describe-helpers';
+} from './describe-formatting';
 import { buffStatLabel, buffTargetLabel } from './labels';
 import type { BuffEntity, BuffEffectPart } from './types';
 

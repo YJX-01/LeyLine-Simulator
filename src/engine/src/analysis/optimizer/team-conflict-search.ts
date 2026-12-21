@@ -8,7 +8,7 @@ import {
   selectBoundedPoolItems,
   TeamTopKMinHeap,
   type PooledActorCandidate,
-} from './team-search-helpers';
+} from './team-search-scoring';
 import {
   BOUND_TOLERANCE,
   PROGRESS_INTERVAL_MASK,

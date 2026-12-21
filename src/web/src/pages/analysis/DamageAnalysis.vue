@@ -13,11 +13,11 @@ import TimelineEvolutionPanel from '../../components/analysis/TimelineEvolutionP
 import LibraryCornerOrnaments from '../../components/library/LibraryCornerOrnaments.vue';
 import LibraryEmptyState from '../../components/library/LibraryEmptyState.vue';
 import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';
-import { useErrorToast } from '../../composables/use-error-toast';
+import { useErrorToast } from '../../composables/ui/use-error-toast';
 import type { AnalysisSourceKind } from '../../domain/analysis/types';
-import type { useAxisEditorStore } from '../../stores/axis-editor';
-import type { useAxisWorkspaceStore } from '../../stores/axis-workspace';
-import { useLibraryPreferencesStore } from '../../stores/library-preferences';
+import type { useAxisEditorStore } from '../../stores/axis/axis-editor';
+import type { useAxisWorkspaceStore } from '../../stores/axis/axis-workspace';
+import { useLibraryPreferencesStore } from '../../stores/library/library-preferences';
 import { useDamageAnalysisPage, type AnalysisViewMode } from './use-damage-analysis-page';
 
 const SavedDamageList = defineAsyncComponent(() => import('../../components/calculator/SavedDamageList.vue'));

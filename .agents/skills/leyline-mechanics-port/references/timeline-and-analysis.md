@@ -9,20 +9,20 @@
 
 ## 时间轴 NLE 与同轴换装
 
-- **入口**：[TimelineAxisWorkspace.vue](../../../../src/web/src/pages/timeline/TimelineAxisWorkspace.vue)、[TimelineEditor.vue](../../../../src/web/src/pages/timeline/TimelineEditor.vue)、[TeamWorkspace.vue](../../../../src/web/src/pages/teams/TeamWorkspace.vue) → `src/web/src/domain/timeline/`（`actions/`、`editing/`、`inspector/`、`nle/`、`projection/`）与 `src/web/src/domain/workbench/`（`real-project.ts`、`axis-task.ts`、`state-override.ts`、`action-states-hydration.ts`）；持久与编辑器状态在 `src/web/src/stores/{axis-workspace,axis-editor}.ts`。
+- **入口**：[TimelineAxisWorkspace.vue](../../../../src/web/src/pages/timeline/TimelineAxisWorkspace.vue)、[TimelineEditor.vue](../../../../src/web/src/pages/timeline/TimelineEditor.vue)、[TeamWorkspace.vue](../../../../src/web/src/pages/teams/TeamWorkspace.vue) → `src/web/src/domain/timeline/`（`actions/`、`editing/`、`inspector/`、`nle/`、`projection/`）与 `src/web/src/domain/workbench/`（`real-project.ts`、`axis-task.ts`、`state-override.ts`、`action-states-hydration.ts`）；持久与编辑器状态在 `src/web/src/stores/axis/{axis-workspace,axis-editor}.ts`。
 - **单轨显式编排**：动作轨拆分为常规 / E / Q 三排并附冷却带与常驻智能磁吸。录入动作时一次性由 `spawnActionChildren` 与 `spawnBuffsForRecords` 生成派生命中、召唤节拍、产球（`derivedFrom`）与子增益（`parentId`，仅读动作 `spawnsBuffs` 与施放者自身装备 `onActionKinds`）；子项可独立调时、解组或删除且不复活，移父/删父整组联动。血量/治疗追踪、离场自动追击与旧版“补充观测”抽屉均已移除。
 - **默认可算、站场与冻结项**：未显式填写的战斗条件按五类默认规则回退，推定假设随 `DamageResult.assumptions` 返回供详情栏一键覆写，零回写伤害记录。站场按单点覆写、状态区间、显式 `fieldSwitch` 切人、开场首位四级解析，录入后台动作时自动显式插切人。能量与冷却模拟已冻结实施，仅在求值末尾只读输出充能曲线与可行性提示，不影响伤害或增益。
-- **轨道分工与光标实时面板**：增益轨（含全局增益轨）承载属性/减益，状态轨承载附魔、专属资源层数与形态；锁面板标识归属发生捕获的伤害点。未选中记录时默认浮窗 [AxisCursorInspector.vue](../../../../src/web/src/components/timeline/AxisCursorInspector.vue) 通过 `createTimelinePanelReader` / [cursor-snapshot.ts](../../../../src/web/src/domain/timeline/inspector/cursor-snapshot.ts) 展示当前时刻实时面板（自动排除 `offPanel` 与限命中 `appliesTo`）及生效定时/常驻增益。
+- **轨道分工与光标实时面板**：增益轨（含全局增益轨）承载属性/减益，状态轨承载附魔、专属资源层数与形态；锁面板标识归属发生捕获的伤害点。未选中记录时默认浮窗 [AxisCursorInspector.vue](../../../../src/web/src/components/timeline/inspector/AxisCursorInspector.vue) 通过 `createTimelinePanelReader` / [cursor-snapshot.ts](../../../../src/web/src/domain/timeline/inspector/cursor-snapshot.ts) 展示当前时刻实时面板（自动排除 `offPanel` 与限命中 `appliesTo`）及生效定时/常驻增益。
 - **同轴换装**：在 `TeamWorkspace.vue` 中固定原轴与时刻，直接替换候选队员完整配装快照后独立重算基准与候选。
 
 ## 伤害分析、圣遗物优化与伤害反推
 
 - **入口**：[DamageAnalysis.vue](../../../../src/web/src/pages/analysis/DamageAnalysis.vue)（伤害可视化 + 圣遗物优化）、[DamageReverse.vue](../../../../src/web/src/pages/analysis/DamageReverse.vue)（伤害反推）→ `src/web/src/domain/analysis/`（`visualization.ts`、`optimization.ts`、`reverse-damage.ts`、`reverse-search.ts`）与 `src/engine/src/analysis/`（`damage/`、`fast-evaluator/`、`optimizer/`）。
-- **跨页桥接与权威复算**：`DamageAnalysis.vue` 通过只读 [calculator-session.ts](../../../../src/web/src/stores/calculator-session.ts) 实时承接伤害计算当前命中上下文（亦可载入已保存记录）。圣遗物优化在搜索期使用快速求值器 + 分支定界/启发式预筛，收敛后 Top-K 方案必须经正式 `evaluateTimeline` 与 `computeMultiplierDiff` 复算权威数值，再执行显式回写（应用到计算器 / 存为组合 / 存为配置）。
+- **跨页桥接与权威复算**：`DamageAnalysis.vue` 通过只读 [calculator-session.ts](../../../../src/web/src/stores/workspace/calculator-session.ts) 实时承接伤害计算当前命中上下文（亦可载入已保存记录）。圣遗物优化在搜索期使用快速求值器 + 分支定界/启发式预筛，收敛后 Top-K 方案必须经正式 `evaluateTimeline` 与 `computeMultiplierDiff` 复算权威数值，再执行显式回写（应用到计算器 / 存为组合 / 存为配置）。
 
 ## 双 Worker 与结果过时排查
 
-- **计算器与时间轴**：沿 [axis-task.ts](../../../../src/web/src/domain/workbench/axis-task.ts)、[axis.worker.ts](../../../../src/web/src/workers/axis.worker.ts) 与 [axis-workspace.ts](../../../../src/web/src/stores/axis-workspace.ts) 核对请求、引擎读数与页面采纳结果。
+- **计算器与时间轴**：沿 [axis-task.ts](../../../../src/web/src/domain/workbench/axis-task.ts)、[axis.worker.ts](../../../../src/web/src/workers/axis.worker.ts) 与 [axis-workspace.ts](../../../../src/web/src/stores/axis/axis-workspace.ts) 核对请求、引擎读数与页面采纳结果。
 - **分析、优化与反推**：运行在独立 ES 模块 [analysis.worker.ts](../../../../src/web/src/workers/analysis.worker.ts)（按需懒加载，与 `axis.worker.ts` 解耦），支持流式进度与取消。
 - **排查要点**：遇到“编辑后闪跳或显示旧结果”，核对会话、任务与修订标识，确认编辑使旧结果失效、取消中止任务、迟到结果被丢弃。
 

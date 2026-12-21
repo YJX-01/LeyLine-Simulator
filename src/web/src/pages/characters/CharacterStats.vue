@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import CharacterStatPanel from '../../components/account/CharacterStatPanel.vue';
+import CharacterStatPanel from '../../components/account/characters/CharacterStatPanel.vue';
 import { resolveEquipmentPanel } from '@leyline/engine';
 import type { AttributePanel, Build, StatKey } from '@leyline/schema';
 import type { AccountCharacter, LocalAccount } from '../../domain/account/account';

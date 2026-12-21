@@ -4,19 +4,19 @@ import { getActivePinia } from 'pinia';
 import WorkbenchDialog from '../components/ui/WorkbenchDialog.vue';
 import WorkspaceSidebar from '../components/ui/WorkspaceSidebar.vue';
 import { workspacePageDefinition, workspacePageTitles, type WorkspacePage } from './workspace/workspace-pages';
-import { artifactReferenceNavigation, useArtifactReferenceNavigation } from '../composables/use-artifact-reference-navigation';
-import { useErrorToast } from '../composables/use-error-toast';
-import { useCalculatorSessionStore, type TimelineAnalysisScope } from '../stores/calculator-session';
+import { artifactReferenceNavigation, useArtifactReferenceNavigation } from '../composables/ui/use-artifact-reference-navigation';
+import { useErrorToast } from '../composables/ui/use-error-toast';
+import { useCalculatorSessionStore, type TimelineAnalysisScope } from '../stores/workspace/calculator-session';
 import type { DamageCalculatorDocument } from '@leyline/schema';
 import type { ArtifactReferenceTarget } from '../domain/account/artifact-references';
-import type { useAxisEditorStore } from '../stores/axis-editor';
-import type { useAxisWorkspaceStore } from '../stores/axis-workspace';
+import type { useAxisEditorStore } from '../stores/axis/axis-editor';
+import type { useAxisWorkspaceStore } from '../stores/axis/axis-workspace';
 import type { WorkspaceAxisHelpers } from './timeline/TimelineAxisWorkspace.vue';
 
 type LeaveGuard = { requestLeave: (action: () => void) => void };
 
-const AxisAutosaveSettings = defineAsyncComponent(() => import('../components/timeline/AxisAutosaveSettings.vue'));
-const TimelineShortcutSettings = defineAsyncComponent(() => import('../components/timeline/TimelineShortcutSettings.vue'));
+const AxisAutosaveSettings = defineAsyncComponent(() => import('../components/timeline/toolbar/AxisAutosaveSettings.vue'));
+const TimelineShortcutSettings = defineAsyncComponent(() => import('../components/timeline/toolbar/TimelineShortcutSettings.vue'));
 const LibraryPageSettings = defineAsyncComponent(() => import('../components/library/LibraryPageSettings.vue'));
 const ThirdPartyCredits = defineAsyncComponent(() => import('./settings/ThirdPartyCredits.vue'));
 const ThemePalette = defineAsyncComponent(() => import('./settings/ThemePalette.vue'));
@@ -86,7 +86,7 @@ let stopAccountIdWatch: (() => void) | undefined;
 onMounted(async () => {
   mobileQuery.addEventListener('change', updateViewport);
   try {
-    const { useAccountStore } = await import('../stores/account');
+    const { useAccountStore } = await import('../stores/account/account');
     if (disposed) return;
     const accountStore = useAccountStore(pinia);
     stopAccountIdWatch = watch(() => accountStore.account.id, () => {
@@ -136,8 +136,8 @@ async function ensureAxisLoaded() {
     try {
       axisLoadError.value = '';
       const [{ useAxisWorkspaceStore }, { useAxisEditorStore }, timelineDomain] = await Promise.all([
-        import('../stores/axis-workspace'),
-        import('../stores/axis-editor'),
+        import('../stores/axis/axis-workspace'),
+        import('../stores/axis/axis-editor'),
         import('../domain/timeline'),
       ]);
       axisHelpers.value = {

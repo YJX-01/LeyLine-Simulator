@@ -50,8 +50,8 @@ import {
   ungroupTimelineRecord,
 } from '../../../../src/web/src/domain/timeline';
 import { createEmptyProject, removeProjectActor } from '../../../../src/web/src/domain/workbench/workbench-project';
-import { useAxisEditorStore } from '../../../../src/web/src/stores/axis-editor';
-import { useAxisWorkspaceStore } from '../../../../src/web/src/stores/axis-workspace';
+import { useAxisEditorStore } from '../../../../src/web/src/stores/axis/axis-editor';
+import { useAxisWorkspaceStore } from '../../../../src/web/src/stores/axis/axis-workspace';
 import { loadTestBuild } from '../../../helpers/timeline-action-fixture';
 
 async function attachFourPieceSet(build: Build, setId: string): Promise<Build> {

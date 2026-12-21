@@ -1,8 +1,8 @@
 import type { DamageCalculatorDocument, Project } from '@leyline/schema';
 import { recordLabel } from '../../domain/shared/workbench-labels';
 import { stripSeparatorDot } from '../../domain/timeline';
-import type { TimelineTimeRange } from '../../stores/axis-editor';
-import type { TimelineAnalysisScope } from '../../stores/calculator-session';
+import type { TimelineTimeRange } from '../../stores/axis/axis-editor';
+import type { TimelineAnalysisScope } from '../../stores/workspace/calculator-session';
 
 type DocumentTimelineRecord = DamageCalculatorDocument['project']['timeline'][number];
 type DocumentActor = DamageCalculatorDocument['project']['candidate']['actors'][number];

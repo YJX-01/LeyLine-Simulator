@@ -9,7 +9,7 @@ import {effectiveRollBreakdown} from '../../../../src/web/src/domain/account/cha
 import {buildRollBasis,defaultRollBasis} from '../../../../src/web/src/domain/account/effective-roll-basis';
 import {effectiveTotal} from '../../../../src/web/src/domain/account/artifact-combinations';
 import {preferredUpgradeCounts,upgradeCounts,legalUpgradeHistories,cycleUpgradeHistory} from '../../../../src/web/src/domain/account/artifact-rolls';
-import {useArtifactCombinationsStore} from '../../../../src/web/src/stores/artifact-combinations';
+import {useArtifactCombinationsStore} from '../../../../src/web/src/stores/library/artifact-combinations';
 const path='.references/enka/uid-107590923.json';
 describe.skipIf(!hasRecordedReference(path))('weighted entries and legal inference from the recorded 12-character showcase',()=>{
   it('Flins attack is 8.3 entries after converting flat attack by actual character and weapon white stats',async()=>{

@@ -10,7 +10,7 @@ import {
   createTimelinePreviewProject,
   nextUniqueLoadoutName,
   resolveActiveAccountCharacter,
-} from './damage-analysis-helpers';
+} from './analysis-target-derivation';
 import type { AnalysisPageSession, AnalysisTargetContext } from './damage-analysis-types';
 
 export type { PreviewTimelineProjectState } from './damage-analysis-types';

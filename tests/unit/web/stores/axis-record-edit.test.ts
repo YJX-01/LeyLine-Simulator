@@ -15,8 +15,8 @@ import { projectTimelineView } from '../../../../src/web/src/domain/timeline';
 import { editableRecordDefinitions, editTimelineRecord, type TimelineRecordEdit } from '../../../../src/web/src/domain/timeline';
 import { newAxisTiming } from '../../../../src/web/src/domain/timeline';
 import { createEmptyProject, importProject } from '../../../../src/web/src/domain/workbench/workbench-project';
-import { useAxisEditorStore } from '../../../../src/web/src/stores/axis-editor';
-import { useAxisWorkspaceStore } from '../../../../src/web/src/stores/axis-workspace';
+import { useAxisEditorStore } from '../../../../src/web/src/stores/axis/axis-editor';
+import { useAxisWorkspaceStore } from '../../../../src/web/src/stores/axis/axis-workspace';
 import { loadTestBuild } from '../../../helpers/timeline-action-fixture';
 
 let kaeya: Awaited<ReturnType<typeof loadTestBuild>>;

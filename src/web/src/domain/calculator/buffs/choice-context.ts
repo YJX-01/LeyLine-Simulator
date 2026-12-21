@@ -33,7 +33,7 @@ import {
   collectHitTargets,
   collectInheritedFacts,
   type TalentParameterBinding,
-} from './choice-helpers';
+} from './choice-aggregation';
 import type { CalculatorBuff, RuntimeBuffContext } from './types';
 
 export type GrantedEffect = ReturnType<typeof grantedBuildEffects>[number];

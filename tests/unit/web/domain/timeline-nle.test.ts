@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { createPinia, disposePinia, setActivePinia } from 'pinia';
 import type { EvaluationResult, Project } from '@leyline/schema';
 import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
-import { formatGhostTime } from '../../../../src/web/src/composables/timeline-canvas-snap-helpers';
+import { formatGhostTime } from '../../../../src/web/src/composables/timeline/canvas-snap';
 import { formatRecordLabel, recordLabel } from '../../../../src/web/src/domain/shared/workbench-labels';
-import { useAxisEditorStore } from '../../../../src/web/src/stores/axis-editor';
+import { useAxisEditorStore } from '../../../../src/web/src/stores/axis/axis-editor';
 import {
   actionSubRowOf,
   addQuickAction,

@@ -11,8 +11,8 @@ import {
 } from '../../../../src/web/src/domain/timeline';
 import { projectTimelineView } from '../../../../src/web/src/domain/timeline';
 import { createEmptyProject, importProject, removeProjectActor } from '../../../../src/web/src/domain/workbench/workbench-project';
-import { useAxisWorkspaceStore } from '../../../../src/web/src/stores/axis-workspace';
-import { useLibraryPreferencesStore } from '../../../../src/web/src/stores/library-preferences';
+import { useAxisWorkspaceStore } from '../../../../src/web/src/stores/axis/axis-workspace';
+import { useLibraryPreferencesStore } from '../../../../src/web/src/stores/library/library-preferences';
 import { loadTestBuild } from '../../../helpers/timeline-action-fixture';
 
 describe('Pinia axis workspace action expansion & timing persistence', () => {

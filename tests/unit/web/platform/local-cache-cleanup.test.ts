@@ -6,12 +6,12 @@ import {
   purgeStaleIndexedDatabases,
   purgeStaleLocalStorage,
 } from '../../../../src/web/src/platform/local-cache-cleanup';
-import { useAccountStore } from '../../../../src/web/src/stores/account';
-import { useArtifactCombinationsStore } from '../../../../src/web/src/stores/artifact-combinations';
-import { useAxisEditorStore } from '../../../../src/web/src/stores/axis-editor';
-import { useCharacterLoadoutsStore } from '../../../../src/web/src/stores/character-loadouts';
-import { useLibraryPreferencesStore } from '../../../../src/web/src/stores/library-preferences';
-import { useSavedTeamsStore } from '../../../../src/web/src/stores/saved-teams';
+import { useAccountStore } from '../../../../src/web/src/stores/account/account';
+import { useArtifactCombinationsStore } from '../../../../src/web/src/stores/library/artifact-combinations';
+import { useAxisEditorStore } from '../../../../src/web/src/stores/axis/axis-editor';
+import { useCharacterLoadoutsStore } from '../../../../src/web/src/stores/library/character-loadouts';
+import { useLibraryPreferencesStore } from '../../../../src/web/src/stores/library/library-preferences';
+import { useSavedTeamsStore } from '../../../../src/web/src/stores/library/saved-teams';
 
 function createMemoryStorage(initial: Iterable<[string, string]> = []) {
   const map = new Map<string, string>(initial);

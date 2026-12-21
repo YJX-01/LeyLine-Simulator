@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import type { LocalAccount } from '@leyline/schema';
-import type { SavedTeam } from '../../../src/web/src/stores/saved-teams';
+import type { SavedTeam } from '../../../src/web/src/stores/library/saved-teams';
 import { readDocument } from '../../helpers/browser-document';
 
 test('all five empty library lists open their creation dialogs and restore focus on cancel', async ({ page }) => {

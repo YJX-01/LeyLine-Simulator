@@ -466,9 +466,9 @@ test('calculator shares the team and character pickers and retains a four-member
     // @ts-expect-error Vite browser source URL.
     const { previewEnkaImport,confirmEnkaImport } = await import('/src/domain/imports/enka-import.ts');
     // @ts-expect-error Vite browser source URL.
-    const { useAccountStore } = await import('/src/stores/account.ts');
+    const { useAccountStore } = await import('/src/stores/account/account.ts');
     // @ts-expect-error Vite browser source URL.
-    const { useSavedTeamsStore } = await import('/src/stores/saved-teams.ts');
+    const { useSavedTeamsStore } = await import('/src/stores/library/saved-teams.ts');
     // @ts-expect-error Vite browser source URL.
     const { createEmptyProject } = await import('/src/domain/workbench/workbench-project.ts');
     // @ts-expect-error Vite browser source URL.
@@ -667,9 +667,9 @@ test.describe('calculator character card on a touch-capable device', () => {
     const editor = buildEditor(calculator);
     const stored = () => page.evaluate(async () => {
       // @ts-expect-error Vite browser source URL.
-      const { useAccountStore } = await import('/src/stores/account.ts');
+      const { useAccountStore } = await import('/src/stores/account/account.ts');
       // @ts-expect-error Vite browser source URL.
-      const { useCharacterLoadoutsStore } = await import('/src/stores/character-loadouts.ts');
+      const { useCharacterLoadoutsStore } = await import('/src/stores/library/character-loadouts.ts');
       return {
         preferred: useAccountStore().account.characters.map((entry: { build?: Build }) => entry.build?.constellation),
         alternates: useCharacterLoadoutsStore().loadouts.map((entry: { snapshot: { characters: { build?: Build }[] } }) => entry.snapshot.characters[0].build?.constellation),
@@ -1086,9 +1086,9 @@ test('calculator reads the recorded public showcase explicitly without writing l
     // @ts-expect-error Vite browser source URL.
     const { previewEnkaImport, confirmEnkaImport } = await import('/src/domain/imports/enka-import.ts');
     // @ts-expect-error Vite browser source URL.
-    const { useAccountStore } = await import('/src/stores/account.ts');
+    const { useAccountStore } = await import('/src/stores/account/account.ts');
     // @ts-expect-error Vite browser source URL.
-    const { useAxisWorkspaceStore } = await import('/src/stores/axis-workspace.ts');
+    const { useAxisWorkspaceStore } = await import('/src/stores/axis/axis-workspace.ts');
     const next = createAccount();
     const preview = await previewEnkaImport(raw, '618285856', next);
     const selected = preview.rows.find((row: { character: { showcase: { build: Build } } }) => row.character.showcase.build.character.id === 'xingqiu');
@@ -1111,9 +1111,9 @@ test('calculator reads the recorded public showcase explicitly without writing l
   await expect(calculator.getByTestId('calculator-expected')).toHaveText(/^[1-9][\d,]*\.\d$/);
   const after = await page.evaluate(async () => {
     // @ts-expect-error Vite browser source URL.
-    const { useAccountStore } = await import('/src/stores/account.ts');
+    const { useAccountStore } = await import('/src/stores/account/account.ts');
     // @ts-expect-error Vite browser source URL.
-    const { useAxisWorkspaceStore } = await import('/src/stores/axis-workspace.ts');
+    const { useAxisWorkspaceStore } = await import('/src/stores/axis/axis-workspace.ts');
     return { account: JSON.stringify(useAccountStore().account), axis: JSON.stringify(useAxisWorkspaceStore().project) };
   });
   expect(after.account).toBe(before.account);
@@ -1132,7 +1132,7 @@ test('missing-build derivative of the original account stays selectable and carr
     // @ts-expect-error Vite browser source URL.
     const { previewEnkaImport, confirmEnkaImport } = await import('/src/domain/imports/enka-import.ts');
     // @ts-expect-error Vite browser source URL.
-    const { useAccountStore } = await import('/src/stores/account.ts');
+    const { useAccountStore } = await import('/src/stores/account/account.ts');
     const next = createAccount();
     const preview = await previewEnkaImport(raw, '618285856', next);
     const row = preview.rows.find((row: { character: { showcase: { build: Build } } }) => row.character.showcase.build.character.id === 'xingqiu');

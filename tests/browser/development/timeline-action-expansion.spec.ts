@@ -57,7 +57,7 @@ test('Timeline one-shot action spawn, cleaned timing dialog, derived hit context
 
   const initialState = await page.evaluate(async () => {
     // @ts-expect-error Vite browser source URL.
-    const { useAxisWorkspaceStore } = await import('/src/stores/axis-workspace.ts');
+    const { useAxisWorkspaceStore } = await import('/src/stores/axis/axis-workspace.ts');
     const store = useAxisWorkspaceStore();
     return {
       hasBuffsArray: Array.isArray(store.project.buffs),
@@ -107,7 +107,7 @@ test('Timeline one-shot action spawn, cleaned timing dialog, derived hit context
   await expect(dmgDots).toHaveCount(2);
   const kaeyaActions = await page.evaluate(async () => {
     // @ts-expect-error Vite browser source URL.
-    const { useAxisWorkspaceStore } = await import('/src/stores/axis-workspace.ts');
+    const { useAxisWorkspaceStore } = await import('/src/stores/axis/axis-workspace.ts');
     return useAxisWorkspaceStore().project.timeline
       .filter((r: { kind: string }) => r.kind === 'action')
       .map((r: { id: string; timeMs: number }) => ({ id: r.id, timeMs: r.timeMs }));
@@ -124,9 +124,9 @@ test('Timeline one-shot action spawn, cleaned timing dialog, derived hit context
 
   const located = await page.evaluate(async () => {
     // @ts-expect-error Vite browser source URL.
-    const { useAxisWorkspaceStore } = await import('/src/stores/axis-workspace.ts');
+    const { useAxisWorkspaceStore } = await import('/src/stores/axis/axis-workspace.ts');
     // @ts-expect-error Vite browser source URL.
-    const { useAxisEditorStore } = await import('/src/stores/axis-editor.ts');
+    const { useAxisEditorStore } = await import('/src/stores/axis/axis-editor.ts');
     return {
       selectedId: useAxisWorkspaceStore().selectedId,
       cursorMs: useAxisEditorStore().cursorMs,
@@ -151,7 +151,7 @@ test('Timeline one-shot action spawn, cleaned timing dialog, derived hit context
   await recordMenu.getByRole('menuitem', { name: '解除组合', exact: true }).click();
   const afterUngroup = await page.evaluate(async () => {
     // @ts-expect-error Vite browser source URL.
-    const { useAxisWorkspaceStore } = await import('/src/stores/axis-workspace.ts');
+    const { useAxisWorkspaceStore } = await import('/src/stores/axis/axis-workspace.ts');
     const hits = useAxisWorkspaceStore().project.timeline.filter((r: { kind: string }) => r.kind === 'damage');
     return hits.map((h: { derivedFrom?: unknown; provenance?: string }) => ({
       hasDerivedFrom: Boolean(h.derivedFrom),
@@ -173,7 +173,7 @@ test('Timeline one-shot action spawn, cleaned timing dialog, derived hit context
   await inspector.getByLabel('计入当前目标', { exact: true }).uncheck();
   const readResult = () => page.evaluate(async () => {
     // @ts-expect-error Vite browser source URL.
-    const { useAxisWorkspaceStore } = await import('/src/stores/axis-workspace.ts');
+    const { useAxisWorkspaceStore } = await import('/src/stores/axis/axis-workspace.ts');
     const { points, objectiveValue } = useAxisWorkspaceStore().result;
     return { points: points.length, objectiveValue };
   });
@@ -200,7 +200,7 @@ test('Timeline one-shot action spawn, cleaned timing dialog, derived hit context
   await editor.getByRole('menuitem', { name: /^E2\b/ }).click();
   const bennettCheck = await page.evaluate(async () => {
     // @ts-expect-error Vite browser source URL.
-    const { useAxisWorkspaceStore } = await import('/src/stores/axis-workspace.ts');
+    const { useAxisWorkspaceStore } = await import('/src/stores/axis/axis-workspace.ts');
     // @ts-expect-error Vite browser source URL.
     const { validateProject } = await import('/src/domain/workbench/workbench-project.ts');
     const store = useAxisWorkspaceStore();

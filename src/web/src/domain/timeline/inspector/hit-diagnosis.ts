@@ -53,7 +53,7 @@ import {
   type InspectorTalentInputEntry,
   type TimelineDamageDiagnosis,
   type TimelineRecord,
-} from './shared';
+} from './inspector-format';
 
 function resolveEffectiveEnemyAt(project: Project, timeMs: number): Enemy {
   const base = project.enemy ?? defaultEnemy(100);

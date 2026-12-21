@@ -18,7 +18,7 @@ import {
   type Build,
   type StatKey,
 } from '@leyline/schema';
-import { useArtifactProjection } from '../../../../src/web/src/composables/use-artifact-projection';
+import { useArtifactProjection } from '../../../../src/web/src/composables/analysis/use-artifact-projection';
 import type {
   AnalysisWorkerRequest,
   AnalysisWorkerResponse,

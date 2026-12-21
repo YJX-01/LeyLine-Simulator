@@ -7,8 +7,8 @@ import { createAccount, type AccountArtifact } from '../../../../src/web/src/dom
 import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
 import { addActorFromBuild } from '../../../../src/web/src/domain/workbench/real-project';
 import { packDocument } from '../../../../src/web/src/domain/shared/content-document';
-import { useAccountStore } from '../../../../src/web/src/stores/account';
-import { useSavedTeamsStore } from '../../../../src/web/src/stores/saved-teams';
+import { useAccountStore } from '../../../../src/web/src/stores/account/account';
+import { useSavedTeamsStore } from '../../../../src/web/src/stores/library/saved-teams';
 
 const adapters = vi.hoisted(() => ({
   bridge: undefined as DesktopBridge | undefined,

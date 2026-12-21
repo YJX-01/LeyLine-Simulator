@@ -3,7 +3,7 @@ import { computed, defineAsyncComponent, nextTick, reactive, ref, shallowRef, wa
 import FilterActions from '../../components/ui/FilterActions.vue';
 import FilterPanel from '../../components/ui/FilterPanel.vue';
 import FavoriteFilter from '../../components/library/FavoriteFilter.vue';
-import TeamCard from '../../components/account/TeamCard.vue';
+import TeamCard from '../../components/account/characters/TeamCard.vue';
 import LibraryCornerOrnaments from '../../components/library/LibraryCornerOrnaments.vue';
 import LibraryEmptyState from '../../components/library/LibraryEmptyState.vue';
 import LibraryListHeader from '../../components/library/LibraryListHeader.vue';
@@ -12,12 +12,12 @@ import LibraryToolbar from '../../components/library/LibraryToolbar.vue';
 import SingleSelectPicker from '../../components/ui/SingleSelectPicker.vue';
 import SortPanel from '../../components/ui/SortPanel.vue';
 import WorkbenchDialog from '../../components/ui/WorkbenchDialog.vue';
-import { useLibraryScroll } from '../../composables/use-library-scroll';
-import { useErrorToast } from '../../composables/use-error-toast';
+import { useLibraryScroll } from '../../composables/ui/use-library-scroll';
+import { useErrorToast } from '../../composables/ui/use-error-toast';
 import { teamMemberName, teamMemberPortrait } from '../../domain/account/team-members';
-import { useAccountStore } from '../../stores/account';
-import { teamSortDefaults, useLibraryPreferencesStore } from '../../stores/library-preferences';
-import { useSavedTeamsStore, type SavedTeam } from '../../stores/saved-teams';
+import { useAccountStore } from '../../stores/account/account';
+import { teamSortDefaults, useLibraryPreferencesStore } from '../../stores/library/library-preferences';
+import { useSavedTeamsStore, type SavedTeam } from '../../stores/library/saved-teams';
 
 const TeamEditorDialog = defineAsyncComponent(() => import('./TeamEditorDialog.vue'));
 const props = defineProps<{ pick?: boolean; selectedId?: string }>();

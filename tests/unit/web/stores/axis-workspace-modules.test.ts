@@ -10,7 +10,7 @@ import {
   cloneProjectShallowHeavy,
   fastProjectSignature,
   markHeavySubtreesRaw,
-} from '../../../../src/web/src/stores/axis-workspace-signature';
+} from '../../../../src/web/src/stores/axis/signature';
 import {
   clearRecoveryFor,
   inspectRecoveryEnvelope,
@@ -19,9 +19,9 @@ import {
   readRecoveryRaw,
   recoveryKey,
   recoveryKeyFor,
-} from '../../../../src/web/src/stores/axis-workspace-storage';
-import { createAxisHistoryController, maxHistoryDepth } from '../../../../src/web/src/stores/axis-workspace-history';
-import { createAxisWorkerController } from '../../../../src/web/src/stores/axis-workspace-worker';
+} from '../../../../src/web/src/stores/axis/storage';
+import { createAxisHistoryController, maxHistoryDepth } from '../../../../src/web/src/stores/axis/history';
+import { createAxisWorkerController } from '../../../../src/web/src/stores/axis/worker';
 
 afterEach(() => {
   vi.useRealTimers();

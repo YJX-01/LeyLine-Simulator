@@ -9,7 +9,7 @@ import {
   buildRulerContextMenu,
   buildStateContextMenu,
   handleTimeRangeContextAction,
-} from '../../../../src/web/src/composables/timeline-context-menu-builders';
+} from '../../../../src/web/src/composables/timeline/context-menu-builders';
 import {
   computeBuffResizeRange,
   computeStateMoveRange,
@@ -22,12 +22,12 @@ import {
   resolveNextActorStance,
   resolveRangeSelectionIds,
   resolveRecordDisplayName,
-} from '../../../../src/web/src/composables/timeline-editor-rules';
+} from '../../../../src/web/src/composables/timeline/editor-rules';
 import {
   createTimelineKeydownHandler,
   isSpaceYieldedToTarget,
-} from '../../../../src/web/src/composables/timeline-keyboard-shortcuts';
-import type { TimelineKeyboardShortcutsContext } from '../../../../src/web/src/composables/timeline-editor-types';
+} from '../../../../src/web/src/composables/timeline/keyboard-shortcuts';
+import type { TimelineKeyboardShortcutsContext } from '../../../../src/web/src/composables/timeline/editor-types';
 import { defaultTimelineShortcutSettings, type ProjectedBuffBar, type ProjectedStateItem, type TimelineProjection } from '../../../../src/web/src/domain/timeline';
 
 afterEach(() => {

@@ -58,9 +58,9 @@ test('configurations paginate by row, open in place, compare inside details, and
   // Compare tied scores, then count Amber's recorded crit damage while the other scores stay at zero.
   const selectEffectiveStats=(amber:boolean)=>page.evaluate(async(amber)=>{
     // @ts-expect-error Vite browser source URL.
-    const { useAccountStore }=await import('/src/stores/account.ts');
+    const { useAccountStore }=await import('/src/stores/account/account.ts');
     // @ts-expect-error Vite browser source URL.
-    const { useCharacterLoadoutsStore }=await import('/src/stores/character-loadouts.ts');
+    const { useCharacterLoadoutsStore }=await import('/src/stores/library/character-loadouts.ts');
     const { account }=useAccountStore();
     const loadouts=useCharacterLoadoutsStore();
     for(const character of account.characters)loadouts.setEffectiveStats(account.id,character.id,amber && character.name==='安柏'?['critDamage']:[]);

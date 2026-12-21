@@ -2,14 +2,14 @@
 import { computed } from 'vue';
 import type { OptimizerProgress, OptimizerSearchMode } from '@leyline/engine';
 import { formatExpected } from '../../domain/calculator';
-import { useErrorToast } from '../../composables/use-error-toast';
+import { useErrorToast } from '../../composables/ui/use-error-toast';
 import ChoiceGroup from '../ui/ChoiceGroup.vue';
 import {
   exactDamageTooltip,
   formatCount,
   minLevelOptions,
   searchModeOptions,
-} from './optimizer-helpers';
+} from './optimizer-view-model';
 
 const props = defineProps<{
   objectiveLabel?: string;

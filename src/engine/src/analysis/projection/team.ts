@@ -12,7 +12,7 @@ import {
   maskForMainStat, materializeCompactPiece, sampleCdfIndex, sampleSubstatFast, sampleTierRollValue,
   slotToIndex, tryUpdateBestFromNewPiece, type CompactPiece, type CompiledDropTables,
   type DropSimShared, type SensitivityProfile, type SetPatternTemplate, type TrajectoryBest, type TrialLedger,
-} from './farming-helpers';
+} from './farming-projection';
 import { buildHistogram, buildWeightedHistogram, createSeededRng, summarizeQuantiles, summarizeWeightedQuantiles } from './probability';
 import { analyzeSanctifyingElixir, rankDustInventory } from './reroll';
 import type {

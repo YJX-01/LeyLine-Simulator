@@ -1,7 +1,7 @@
 import { createPinia, setActivePinia } from 'pinia';
 import { expect, it, vi } from 'vitest';
 import { storageKeyFor } from '@leyline/schema/version';
-import { useCharacterLoadoutsStore } from '../../../../src/web/src/stores/character-loadouts';
+import { useCharacterLoadoutsStore } from '../../../../src/web/src/stores/library/character-loadouts';
 
 it.each([[1, 3], [3, 1]])('unifies a legacy character rating of %i with a preferred rating of %i', (role, preferred) => {
   const key = storageKeyFor('character-favorites');

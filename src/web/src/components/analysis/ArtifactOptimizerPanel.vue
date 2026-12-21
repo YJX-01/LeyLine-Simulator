@@ -6,7 +6,7 @@ import {
   type OptimizerSetConstraint,
 } from '@leyline/engine';
 import type { Build, DamageCalculatorDocument, StatKey } from '@leyline/schema';
-import { useArtifactOptimizer } from '../../composables/use-artifact-optimizer';
+import { useArtifactOptimizer } from '../../composables/analysis/use-artifact-optimizer';
 import type { AccountArtifact, AccountCharacter } from '../../domain/account/account';
 import { loadAccountGameData } from '../../domain/account/account-presentation';
 import { collectEquippedOutsideTeamIds, filterOptimizationCandidates } from '../../domain/analysis/optimization';
@@ -40,9 +40,9 @@ import {
   type SetConstraintMode,
   type SetPairRow,
   type VariableMainSlot,
-} from './optimizer-helpers';
+} from './optimizer-view-model';
 
-export type { OptimizerSetOption } from './optimizer-helpers';
+export type { OptimizerSetOption } from './optimizer-view-model';
 
 const props = withDefaults(defineProps<{
   document?: DamageCalculatorDocument | null;

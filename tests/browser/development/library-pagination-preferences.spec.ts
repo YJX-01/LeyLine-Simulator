@@ -205,9 +205,9 @@ test('recorded library respects each page and density setting while retaining pa
   // Reuse one recorded inventory piece for independent pagination copies.
   await page.evaluate(async () => {
     // @ts-expect-error Vite browser source URL.
-    const { useAccountStore } = await import('/src/stores/account.ts');
+    const { useAccountStore } = await import('/src/stores/account/account.ts');
     // @ts-expect-error Vite browser source URL.
-    const { useArtifactCombinationsStore } = await import('/src/stores/artifact-combinations.ts');
+    const { useArtifactCombinationsStore } = await import('/src/stores/library/artifact-combinations.ts');
     const account = useAccountStore().account;
     const store = useArtifactCombinationsStore();
     for (let index = 0; index < 5; index++) store.save(account, [account.artifacts[0]], ['critRate'], '', '', undefined, `分页组合 ${index}`, undefined, true);
@@ -234,7 +234,7 @@ test('recorded library respects each page and density setting while retaining pa
   await page.getByRole('dialog', { name: '队伍详情', exact: true }).getByRole('button', { name: '关闭队伍详情', exact: true }).click();
   await page.evaluate(async () => {
     // @ts-expect-error Vite browser source URL.
-    const { useSavedTeamsStore } = await import('/src/stores/saved-teams.ts');
+    const { useSavedTeamsStore } = await import('/src/stores/library/saved-teams.ts');
     const store = useSavedTeamsStore();
     const original = store.teams[0];
     for (let index = 0; index < 4; index++) store.save(`分页队伍 ${index}`, original.project);

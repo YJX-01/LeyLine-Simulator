@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, watch } from 'vue';
 import { DEFAULT_PROJECT_TIMING, definitionKey, type Project, type ProjectTimingSettings } from '@leyline/schema';
-import { useTimelineEditorActions } from '../../composables/use-timeline-editor-actions';
-import { useTimelineEditorCommands } from '../../composables/use-timeline-editor-commands';
-import { useErrorToast } from '../../composables/use-error-toast';
+import { useTimelineEditorActions } from '../../composables/timeline/use-timeline-editor-actions';
+import { useTimelineEditorCommands } from '../../composables/timeline/use-timeline-editor-commands';
+import { useErrorToast } from '../../composables/ui/use-error-toast';
 import { defaultEnemy } from '../../domain/workbench/axis-input';
 import {
   buildActorActionPalette,
@@ -13,22 +13,22 @@ import {
   listActorStateVariables,
   projectTimelineView,
 } from '../../domain/timeline';
-import { useAxisEditorStore } from '../../stores/axis-editor';
-import { useAxisWorkspaceStore } from '../../stores/axis-workspace';
-import { useLibraryPreferencesStore } from '../../stores/library-preferences';
+import { useAxisEditorStore } from '../../stores/axis/axis-editor';
+import { useAxisWorkspaceStore } from '../../stores/axis/axis-workspace';
+import { useLibraryPreferencesStore } from '../../stores/library/library-preferences';
 import CalculatorBuffPicker from '../../components/calculator/CalculatorBuffPicker.vue';
 import CalculatorDamagePicker from '../../components/calculator/CalculatorDamagePicker.vue';
 import CalculatorEnemySettings from '../../components/calculator/CalculatorEnemySettings.vue';
 import LibraryEmptyState from '../../components/library/LibraryEmptyState.vue';
 import ContextMenu from '../../components/ui/ContextMenu.vue';
 import WorkbenchDialog from '../../components/ui/WorkbenchDialog.vue';
-import TimelineCanvas from '../../components/timeline/TimelineCanvas.vue';
-import TimelineQuickBar from '../../components/timeline/TimelineQuickBar.vue';
-import TimelineSettingsDialog from '../../components/timeline/TimelineSettingsDialog.vue';
-import TimelineStateOverrideDialog from '../../components/timeline/TimelineStateOverrideDialog.vue';
-import TimelineTeamPickerDialog from '../../components/timeline/TimelineTeamPickerDialog.vue';
+import TimelineCanvas from '../../components/timeline/canvas/TimelineCanvas.vue';
+import TimelineQuickBar from '../../components/timeline/toolbar/TimelineQuickBar.vue';
+import TimelineSettingsDialog from '../../components/timeline/toolbar/TimelineSettingsDialog.vue';
+import TimelineStateOverrideDialog from '../../components/timeline/toolbar/TimelineStateOverrideDialog.vue';
+import TimelineTeamPickerDialog from '../../components/timeline/toolbar/TimelineTeamPickerDialog.vue';
 
-import type { TimelineTimeRange } from '../../stores/axis-editor';
+import type { TimelineTimeRange } from '../../stores/axis/axis-editor';
 
 const emit = defineEmits<{
   'navigate-team': [];

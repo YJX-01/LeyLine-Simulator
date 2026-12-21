@@ -5,8 +5,8 @@ import { accountSlotLabels } from '../../domain/account/account';
 import { formatGameStat } from '../../domain/account/account-presentation';
 import type { AnalysisSourceKind, OptimizationCandidateView } from '../../domain/analysis/types';
 import { formatExpected } from '../../domain/calculator';
-import ArtifactPortrait from '../account/ArtifactPortrait.vue';
-import ArtifactSetSummary from '../account/ArtifactSetSummary.vue';
+import ArtifactPortrait from '../account/artifacts/ArtifactPortrait.vue';
+import ArtifactSetSummary from '../account/artifacts/ArtifactSetSummary.vue';
 import StatLabel from '../ui/StatLabel.vue';
 import {
   deltaToneClass,
@@ -21,7 +21,7 @@ import {
   pieceMainText,
   pieceMainTooltip,
   pieceSubTooltip,
-} from './optimizer-helpers';
+} from './optimizer-view-model';
 
 const props = withDefaults(defineProps<{
   candidate: OptimizationCandidateView;

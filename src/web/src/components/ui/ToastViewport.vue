@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { useToastStore, type ToastItem } from '../../stores/toast';
+import { useToastStore, type ToastItem } from '../../stores/workspace/toast';
 
 const toast = useToastStore();
 const viewportEl = ref<HTMLElement>();

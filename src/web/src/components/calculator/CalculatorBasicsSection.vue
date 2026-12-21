@@ -5,10 +5,10 @@ import type { EffectiveRollBasis } from '../../domain/account/effective-roll-bas
 import type { CalculatorHitChoice } from '../../domain/calculator';
 import CalculatorBuffSummaryCard, { type CalculatorBuffIconSummary } from './CalculatorBuffSummaryCard.vue';
 import CalculatorDamageCard from './CalculatorDamageCard.vue';
-import CharacterConfigurationCard from '../account/CharacterConfigurationCard.vue';
+import CharacterConfigurationCard from '../account/characters/CharacterConfigurationCard.vue';
 import DisclosureHeading from '../ui/DisclosureHeading.vue';
 import SlotPlaceholder from '../ui/SlotPlaceholder.vue';
-import TeamCard from '../account/TeamCard.vue';
+import TeamCard from '../account/characters/TeamCard.vue';
 
 export type { CalculatorBuffIconSummary };
 

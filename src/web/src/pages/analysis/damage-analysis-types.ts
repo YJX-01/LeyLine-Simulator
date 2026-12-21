@@ -1,19 +1,19 @@
 import type { ComputedRef, Ref, ShallowRef } from 'vue';
 import type { RollTierMode } from '@leyline/engine';
 import type { AxisResponse, Build, DamageCalculatorDocument, EvaluationResult, Project } from '@leyline/schema';
-import type { useCalculatorEvaluation } from '../../composables/use-calculator-evaluation';
+import type { useCalculatorEvaluation } from '../../composables/calculator/use-calculator-evaluation';
 import type { AccountCharacter } from '../../domain/account/account';
 import type { OptimizationCandidateView, VisualizationAnalysisResult } from '../../domain/analysis/types';
-import type { useAccountStore } from '../../stores/account';
-import type { useArtifactCombinationsStore } from '../../stores/artifact-combinations';
-import type { TimelineTimeRange, useAxisEditorStore } from '../../stores/axis-editor';
-import type { useAxisWorkspaceStore } from '../../stores/axis-workspace';
+import type { useAccountStore } from '../../stores/account/account';
+import type { useArtifactCombinationsStore } from '../../stores/library/artifact-combinations';
+import type { TimelineTimeRange, useAxisEditorStore } from '../../stores/axis/axis-editor';
+import type { useAxisWorkspaceStore } from '../../stores/axis/axis-workspace';
 import type {
   CalculatorSessionSnapshot,
   TimelineAnalysisScope,
   useCalculatorSessionStore,
-} from '../../stores/calculator-session';
-import type { useCharacterLoadoutsStore } from '../../stores/character-loadouts';
+} from '../../stores/workspace/calculator-session';
+import type { useCharacterLoadoutsStore } from '../../stores/library/character-loadouts';
 
 type DocumentTimelineRecord = DamageCalculatorDocument['project']['timeline'][number];
 type DocumentActor = DamageCalculatorDocument['project']['candidate']['actors'][number];

@@ -6,11 +6,11 @@ import {createAccount,equipArtifact,parseAccount} from '../../../../src/web/src/
 import {planShowcaseInventory,showcaseArtifact} from '../../../../src/web/src/domain/account/showcase-inventory';
 import {copyArtifact,detachArtifact} from '../../../../src/web/src/domain/account/artifact-references';
 import {persistArtifactRolls,preferredUpgradeCounts} from '../../../../src/web/src/domain/account/artifact-rolls';
-import {useAccountStore} from '../../../../src/web/src/stores/account';
-import {useCharacterLoadoutsStore} from '../../../../src/web/src/stores/character-loadouts';
-import {useArtifactCombinationsStore} from '../../../../src/web/src/stores/artifact-combinations';
-import {useArtifactRemoval} from '../../../../src/web/src/composables/use-artifact-removal';
-import {useInventoryHistoryMerge} from '../../../../src/web/src/composables/use-inventory-history-merge';
+import {useAccountStore} from '../../../../src/web/src/stores/account/account';
+import {useCharacterLoadoutsStore} from '../../../../src/web/src/stores/library/character-loadouts';
+import {useArtifactCombinationsStore} from '../../../../src/web/src/stores/library/artifact-combinations';
+import {useArtifactRemoval} from '../../../../src/web/src/composables/ui/use-artifact-removal';
+import {useInventoryHistoryMerge} from '../../../../src/web/src/composables/ui/use-inventory-history-merge';
 import {loadAccountGameData} from '../../../../src/web/src/domain/account/account-presentation';
 import {previewMonaImport,confirmMonaImport} from '../../../../src/web/src/domain/imports/mona-import';
 const path='.references/enka/official-example.json';

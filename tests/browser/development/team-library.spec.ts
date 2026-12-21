@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { expect, test, type Locator } from '@playwright/test';
 import type { LocalAccount } from '@leyline/schema';
-import type { SavedTeam } from '../../../src/web/src/stores/saved-teams';
+import type { SavedTeam } from '../../../src/web/src/stores/library/saved-teams';
 import { readDocument } from '../../helpers/browser-document';
 
 test.use({ hasTouch: true });
@@ -313,7 +313,7 @@ test('recorded team library keeps slot positions and links saved character confi
   // Repeat the same recorded loadouts up to the pagination boundary.
   await page.evaluate(async () => {
     // @ts-expect-error Vite browser source URL.
-    const { useSavedTeamsStore } = await import('/src/stores/saved-teams.ts');
+    const { useSavedTeamsStore } = await import('/src/stores/library/saved-teams.ts');
     const store = useSavedTeamsStore();
     const team = store.teams[0];
     for (let copy = 1; copy <= 4; copy++) store.save(`${team.name} ${copy}`, team.project);

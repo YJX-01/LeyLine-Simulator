@@ -20,13 +20,13 @@ import {
   type CalculatorHitChoice,
 } from '../../domain/calculator';
 import type { SingleContributorReaction } from '../../domain/workbench/real-project';
-import type { SavedTeam } from '../../stores/saved-teams';
-import type { CalculatorPicker } from '../../composables/use-calculator-actions';
+import type { SavedTeam } from '../../stores/library/saved-teams';
+import type { CalculatorPicker } from '../../composables/calculator/use-calculator-actions';
 import type {
   CalculatorCatalogSession,
   CalculatorCharacterSource,
   CalculatorEditorSession,
-} from '../../composables/use-calculator-sources';
+} from '../../composables/calculator/use-calculator-sources';
 import CalculatorBuffPicker from './CalculatorBuffPicker.vue';
 import CalculatorDamagePicker from './CalculatorDamagePicker.vue';
 import CharacterCatalogBrowser from '../library/CharacterCatalogBrowser.vue';
@@ -36,7 +36,7 @@ import WorkbenchDialog from '../ui/WorkbenchDialog.vue';
 
 const SavedDamageList = defineAsyncComponent(() => import('./SavedDamageList.vue'));
 const TeamLibrary = defineAsyncComponent(() => import('../../pages/teams/TeamLibrary.vue'));
-const CharacterSelectionDialog = defineAsyncComponent(() => import('../account/CharacterSelectionDialog.vue'));
+const CharacterSelectionDialog = defineAsyncComponent(() => import('../account/characters/CharacterSelectionDialog.vue'));
 const CharacterDetailDialog = defineAsyncComponent(() => import('../../pages/characters/CharacterDetailDialog.vue'));
 
 defineProps<{

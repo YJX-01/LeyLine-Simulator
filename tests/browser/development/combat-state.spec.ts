@@ -47,7 +47,7 @@ test('timeline saves a pending hit and evaluates its selected character damage',
   // Explicit scenario facts, not observations inferred from the showcase: no song or set window.
   await page.evaluate(async () => {
     // @ts-expect-error Vite browser source URL.
-    const { useAxisWorkspaceStore } = await import('/src/stores/axis-workspace.ts');
+    const { useAxisWorkspaceStore } = await import('/src/stores/axis/axis-workspace.ts');
     const axis = useAxisWorkspaceStore();
     axis.command((project: Project) => {
       const record = project.timeline.find(row => row.id === axis.selectedId)!;
@@ -62,7 +62,7 @@ test('timeline saves a pending hit and evaluates its selected character damage',
   const recoveryStorageKey = storageKeyFor('axis-recovery');
   const saved = await page.evaluate(async key => {
     // @ts-expect-error Vite browser source URL.
-    const { useAxisWorkspaceStore } = await import('/src/stores/axis-workspace.ts');
+    const { useAxisWorkspaceStore } = await import('/src/stores/axis/axis-workspace.ts');
     useAxisWorkspaceStore().runAutosave();
     return JSON.parse(localStorage.getItem(key)!).document.project as Project;
   }, recoveryStorageKey);
@@ -327,7 +327,7 @@ test('recorded Xingqiu format project keeps actions and individually selected hi
   const recoveryStorageKey = storageKeyFor('axis-recovery');
   const saved = await page.evaluate(async key => {
     // @ts-expect-error Vite browser source URL.
-    const { useAxisWorkspaceStore } = await import('/src/stores/axis-workspace.ts');
+    const { useAxisWorkspaceStore } = await import('/src/stores/axis/axis-workspace.ts');
     useAxisWorkspaceStore().runAutosave();
     return JSON.parse(localStorage.getItem(key)!).document.project as Project;
   }, recoveryStorageKey);
@@ -345,7 +345,7 @@ test('recorded Xingqiu format project keeps actions and individually selected hi
   await expect(page.locator('.desk-record.damage')).toHaveCount(2);
   const withNormal = await page.evaluate(async key => {
     // @ts-expect-error Vite browser source URL.
-    const { useAxisWorkspaceStore } = await import('/src/stores/axis-workspace.ts');
+    const { useAxisWorkspaceStore } = await import('/src/stores/axis/axis-workspace.ts');
     useAxisWorkspaceStore().runAutosave();
     return JSON.parse(localStorage.getItem(key)!).document.project as Project;
   }, recoveryStorageKey);

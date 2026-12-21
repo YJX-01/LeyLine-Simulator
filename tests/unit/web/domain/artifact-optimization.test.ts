@@ -18,14 +18,14 @@ import {
   type Project,
   type StatKey,
 } from '@leyline/schema';
-import { useArtifactOptimizer } from '../../../../src/web/src/composables/use-artifact-optimizer';
+import { useArtifactOptimizer } from '../../../../src/web/src/composables/analysis/use-artifact-optimizer';
 import {
   collectEquippedOutsideTeamIds,
   filterOptimizationCandidates,
   forceExpectedCritProject,
   runArtifactOptimization,
 } from '../../../../src/web/src/domain/analysis/optimization';
-import { applyTimelineCandidateBuildsToDraft } from '../../../../src/web/src/pages/analysis/damage-analysis-helpers';
+import { applyTimelineCandidateBuildsToDraft } from '../../../../src/web/src/pages/analysis/analysis-target-derivation';
 import type {
   AnalysisWorkerRequest,
   AnalysisWorkerResponse,

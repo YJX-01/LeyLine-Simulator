@@ -15,7 +15,7 @@ import {
   sortVaultProfiles,
   uniqueNewAccountName,
   upsertProfileIndex,
-} from '../../../../src/web/src/domain/account/vault-helpers';
+} from '../../../../src/web/src/domain/account/vault-records';
 
 function makeRecord(id: string, name: string, order: number, pinned?: boolean): FullAccountRecord {
   const account = createAccount(name);

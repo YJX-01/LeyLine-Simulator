@@ -4,8 +4,8 @@ import {artifactItemSchema,artifactMaxLevel,type ArtifactItem,type Build,type St
 import {accountSlots,accountSlotLabels,type AccountArtifact,type LocalAccount} from '../../domain/account/account';
 import {accountMainStats,accountSubstats,ratioStat,validateAccountArtifact} from '../../domain/account/account-real';
 import {applyAccountArtifact,loadAccountGameData,artifactMainValue,formatExactStatValue,formatGameStat} from '../../domain/account/account-presentation';
-import {useAccountStore} from '../../stores/account';
-import {useErrorToast} from '../../composables/use-error-toast';
+import {useAccountStore} from '../../stores/account/account';
+import {useErrorToast} from '../../composables/ui/use-error-toast';
 import CatalogPicker from '../../components/library/CatalogPicker.vue';
 import ArtifactSummary from './ArtifactSummary.vue';
 import CancelButton from '../../components/ui/CancelButton.vue';

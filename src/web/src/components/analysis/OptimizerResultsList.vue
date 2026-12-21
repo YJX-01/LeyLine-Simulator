@@ -7,7 +7,7 @@ import type {
   OptimizationCandidateView,
 } from '../../domain/analysis/types';
 import OptimizerCandidateCard from './OptimizerCandidateCard.vue';
-import { formatCount } from './optimizer-helpers';
+import { formatCount } from './optimizer-view-model';
 
 const props = defineProps<{
   result: ArtifactOptimizationResult | null;

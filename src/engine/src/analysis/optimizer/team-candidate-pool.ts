@@ -14,7 +14,7 @@ import {
   resolveActiveComboCounts,
   type CandidateProtectionLevel,
   type PooledActorCandidate,
-} from './team-search-helpers';
+} from './team-search-scoring';
 import {
   SLOT_INDEX_MAP,
   type OptimizerCandidate,

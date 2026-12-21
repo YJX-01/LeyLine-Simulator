@@ -1,18 +1,18 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, shallowRef, toRaw } from 'vue';
 import type { Project } from '@leyline/schema';
-import CharacterConfigurationCard from '../../components/account/CharacterConfigurationCard.vue';
+import CharacterConfigurationCard from '../../components/account/characters/CharacterConfigurationCard.vue';
 import ConfirmationDialog from '../../components/ui/ConfirmationDialog.vue';
 import ContextMenu from '../../components/ui/ContextMenu.vue';
 import EditorActions from '../../components/ui/EditorActions.vue';
 import EditorNameField from '../../components/ui/EditorNameField.vue';
 import FavoriteControl from '../../components/library/FavoriteControl.vue';
-import TeamMemberPicker, { type TeamMemberSource } from '../../components/account/TeamMemberPicker.vue';
-import TeamMemberSlots from '../../components/account/TeamMemberSlots.vue';
+import TeamMemberPicker, { type TeamMemberSource } from '../../components/account/characters/TeamMemberPicker.vue';
+import TeamMemberSlots from '../../components/account/characters/TeamMemberSlots.vue';
 import UnsavedChangesDialog from '../../components/ui/UnsavedChangesDialog.vue';
 import WorkbenchDialog from '../../components/ui/WorkbenchDialog.vue';
-import { useUnsavedChanges } from '../../composables/use-unsaved-changes';
-import { useErrorToast } from '../../composables/use-error-toast';
+import { useUnsavedChanges } from '../../composables/ui/use-unsaved-changes';
+import { useErrorToast } from '../../composables/ui/use-error-toast';
 import { accountConfigurations, hasLocalConfiguration } from '../../domain/account/account-configurations';
 import { effectiveTotal } from '../../domain/account/artifact-combinations';
 import { defaultEffectiveStats, equipmentConfigurationLabel } from '../../domain/account/character-loadout-name';
@@ -22,10 +22,10 @@ import { hydrateProjectActionStates } from '../../domain/workbench/action-states
 import { matchingTeamConfiguration, prepareTeamMember, teamArtifactEntries, teamMemberName, teamSize, type TeamSlot } from '../../domain/account/team-members';
 import { createEmptyProject, removeProjectActor } from '../../domain/workbench/workbench-project';
 import { localDataErrorLabel } from '../../domain/shared/workbench-labels';
-import { useAccountStore } from '../../stores/account';
-import { useCharacterLoadoutsStore } from '../../stores/character-loadouts';
-import { useLibraryPreferencesStore } from '../../stores/library-preferences';
-import { teamNameLimit, useSavedTeamsStore, type SavedTeam } from '../../stores/saved-teams';
+import { useAccountStore } from '../../stores/account/account';
+import { useCharacterLoadoutsStore } from '../../stores/library/character-loadouts';
+import { useLibraryPreferencesStore } from '../../stores/library/library-preferences';
+import { teamNameLimit, useSavedTeamsStore, type SavedTeam } from '../../stores/library/saved-teams';
 
 const props = defineProps<{ team?: SavedTeam }>();
 const emit = defineEmits<{ close: []; deleted: []; inspect: [characterId: string, presetId: string] }>();

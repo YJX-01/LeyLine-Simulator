@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import NumberStepper from '../ui/NumberStepper.vue';
-import { maximumLibraryPageRows, useLibraryPreferencesStore, type LibraryPageRows } from '../../stores/library-preferences';
+import { maximumLibraryPageRows, useLibraryPreferencesStore, type LibraryPageRows } from '../../stores/library/library-preferences';
 
 const preferences = useLibraryPreferencesStore();
 const groups: { title: string; fields: { key: keyof LibraryPageRows; label: string }[] }[] = [

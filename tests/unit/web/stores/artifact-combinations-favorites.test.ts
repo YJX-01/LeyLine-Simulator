@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, disposePinia, setActivePinia } from 'pinia';
-import { useArtifactCombinationsStore } from '../../../../src/web/src/stores/artifact-combinations';
+import { useArtifactCombinationsStore } from '../../../../src/web/src/stores/library/artifact-combinations';
 
 let pinia: ReturnType<typeof createPinia>;
 const memory = new Map<string, string>();

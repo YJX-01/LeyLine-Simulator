@@ -29,7 +29,7 @@ import {
   type SensitivityProfile,
   type TrajectoryBest,
   type TrialLedger,
-} from './farming-helpers';
+} from './farming-projection';
 import { compareFarmingRoiAnalytic, simulateFarmingEvolutionAnalytic } from './farming-analytic';
 import { buildHistogram, createSeededRng, summarizeQuantiles } from './probability';
 import type {

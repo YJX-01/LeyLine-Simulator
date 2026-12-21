@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import LibraryCornerOrnaments from '../../components/library/LibraryCornerOrnaments.vue';
 import ManualCharacterImport from '../imports/ManualCharacterImport.vue';
-import CharacterSelectionDialog from '../../components/account/CharacterSelectionDialog.vue';
+import CharacterSelectionDialog from '../../components/account/characters/CharacterSelectionDialog.vue';
 import {computed,ref,watch} from 'vue';
-import {useLibraryScroll} from '../../composables/use-library-scroll';
-import {useAccountStore} from '../../stores/account';
-import {useLibraryPreferencesStore} from '../../stores/library-preferences';
+import {useLibraryScroll} from '../../composables/ui/use-library-scroll';
+import {useAccountStore} from '../../stores/account/account';
+import {useLibraryPreferencesStore} from '../../stores/library/library-preferences';
 import CharacterConfigurationList from '../characters/CharacterConfigurationList.vue';
 import ArtifactCombinationLibrary from '../artifacts/ArtifactCombinationLibrary.vue';
 const combinations=ref<InstanceType<typeof ArtifactCombinationLibrary>>();

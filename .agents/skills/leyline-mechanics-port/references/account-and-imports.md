@@ -7,7 +7,7 @@
 | Enka 展柜导入 | 领域逻辑在 [enka-import.ts](../../../../src/web/src/domain/imports/enka-import.ts) 与 [showcase-inventory.ts](../../../../src/web/src/domain/account/showcase-inventory.ts)，页面在 [EnkaImport.vue](../../../../src/web/src/pages/imports/EnkaImport.vue)。查询、预览、勾选、确认分阶段进行，确认前复核账号与相关快照。默认“导入并合并”完整替换所选角色的五部位引用，缺槽清空，保留旧库存及其他引用；带已验证四档 `tiers` 时还原精确四档累加值并同步关联配置/组合。“仅快照”与单件入库各自隔离。 |
 | Mona 库存导入与导出 | [mona-import.ts](../../../../src/web/src/domain/imports/mona-import.ts)（`previewMonaImport` / `confirmMonaImport`，文件与粘贴共用）与 [mona-export.ts](../../../../src/web/src/domain/imports/mona-export.ts)。区分新增、重复、来源身份冲突与用户确认更新；保留 `equippedBy` 穿戴备注为来源信息。 |
 | 选装、配置、组合与删除实物 | 见 `src/web/src/domain/account/`（`account-configurations.ts`、`artifact-combinations.ts`、`artifact-references.ts`）。多份角色/配置/组合可共享引用同一实物；应用配置或组合只更新目标角色草稿；删除库存后，既有方案保留 `inventoryId: null` 的脱库快照，再次应用须显式入库或替换。 |
-| 多账号隔离、保存与缓存清理 | 文件与存储契约见 [src/schema/README.md](../../../../src/schema/README.md#文件与存储契约) 与 [docs/files-and-state.md](../../../../docs/files-and-state.md)。账号、轴项目、内容定义库分别持久化，跨域仅传独立快照。内置多账号由 IndexedDB（`stores/account.ts` 及其内部 `stores/account-vault-controller.ts`）管理；项目侧会话、本地恢复副本与已保存伤害均按账号隔离。v0.6.0 启动时通过 [local-cache-cleanup.ts](../../../../src/web/src/platform/local-cache-cleanup.ts) 自动清理旧版与无法解析的本地缓存。版本不匹配拒绝载入并保留当前编辑与磁盘原文件；异步保存仅确认实际写出的快照，写入期间的新编辑保持草稿。 |
+| 多账号隔离、保存与缓存清理 | 文件与存储契约见 [src/schema/README.md](../../../../src/schema/README.md#文件与存储契约) 与 [docs/files-and-state.md](../../../../docs/files-and-state.md)。账号、轴项目、内容定义库分别持久化，跨域仅传独立快照。内置多账号由 IndexedDB（`stores/account/account.ts` 及其内部 `stores/account/vault-controller.ts`）管理；项目侧会话、本地恢复副本与已保存伤害均按账号隔离。v0.6.0 启动时通过 [local-cache-cleanup.ts](../../../../src/web/src/platform/local-cache-cleanup.ts) 自动清理旧版与无法解析的本地缓存。版本不匹配拒绝载入并保留当前编辑与磁盘原文件；异步保存仅确认实际写出的快照，写入期间的新编辑保持草稿。 |
 
 ## 两个常见排查场景
 
@@ -17,6 +17,6 @@
 ## 短验证
 
 - 导入与去重：`pnpm exec vitest run tests/unit/web/domain/mona-import.test.ts`
-- 有效条数与脱库引用：`pnpm exec vitest run tests/unit/web/domain/effective-rolls-real.test.ts tests/unit/web/domain/artifact-detachment-real.test.ts`
+- 有效条数与脱库引用：`pnpm exec vitest run tests/unit/web/domain/effective-rolls.test.ts tests/unit/web/domain/artifact-detachment.test.ts`
 - 账号与项目隔离 / 缓存清理：`pnpm exec vitest run tests/unit/web/stores/project-account-isolation.test.ts tests/unit/web/platform/local-cache-cleanup.test.ts`
 - 真实库存浏览器回归：`pnpm exec playwright test tests/browser/development/inventory.spec.ts --project=chromium --workers=1`

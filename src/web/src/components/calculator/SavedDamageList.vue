@@ -4,7 +4,7 @@ import { deleteSavedDamage, listSavedDamage, type SavedDamageSummary } from '../
 import { damageNumber } from '../../domain/calculator/factors';
 import WorkbenchDialog from '../ui/WorkbenchDialog.vue';
 import ConfirmationDialog from '../ui/ConfirmationDialog.vue';
-import { useErrorToast } from '../../composables/use-error-toast';
+import { useErrorToast } from '../../composables/ui/use-error-toast';
 
 const props = defineProps<{ accountId: string }>();
 const emit = defineEmits<{ close: []; open: [id: string]; deleted: [id: string] }>();

@@ -10,9 +10,9 @@ import {
   type DamageNumberVisual,
 } from '../../domain/calculator';
 import { TIMELINE_MAX_MS, type TimelineDamageSelectionSummary } from '../../domain/timeline';
-import type { TimelineTimeRange } from '../../stores/axis-editor';
-import type { TimelineAnalysisScope } from '../../stores/calculator-session';
-import ArtifactSetSummary from '../account/ArtifactSetSummary.vue';
+import type { TimelineTimeRange } from '../../stores/axis/axis-editor';
+import type { TimelineAnalysisScope } from '../../stores/workspace/calculator-session';
+import ArtifactSetSummary from '../account/artifacts/ArtifactSetSummary.vue';
 import ChoiceGroup from '../ui/ChoiceGroup.vue';
 
 const props = withDefaults(defineProps<{

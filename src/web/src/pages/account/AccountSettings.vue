@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import AccountClearDialog from '../../components/account/AccountClearDialog.vue';
-import AccountImportDialog from '../../components/account/AccountImportDialog.vue';
-import AccountListDialog from '../../components/account/AccountListDialog.vue';
-import AccountProfileCard from '../../components/account/AccountProfileCard.vue';
+import AccountClearDialog from '../../components/account/settings/AccountClearDialog.vue';
+import AccountImportDialog from '../../components/account/import/AccountImportDialog.vue';
+import AccountListDialog from '../../components/account/settings/AccountListDialog.vue';
+import AccountProfileCard from '../../components/account/settings/AccountProfileCard.vue';
 import ConfirmationDialog from '../../components/ui/ConfirmationDialog.vue';
 import ImportActions from '../../components/ui/ImportActions.vue';
 import LibraryCornerOrnaments from '../../components/library/LibraryCornerOrnaments.vue';
@@ -15,13 +15,13 @@ import {
   type ClearAccountScope,
 } from '../../domain/account/account-bundle';
 import { loadAccountGameData } from '../../domain/account/account-presentation';
-import type { ProfileMetaPatch } from '../../domain/account/vault-helpers';
+import type { ProfileMetaPatch } from '../../domain/account/vault-records';
 import { confirmMonaImport, previewMonaSetRepairs, type MonaImportPreview } from '../../domain/imports/mona-import';
 import { localDataErrorLabel } from '../../domain/shared/workbench-labels';
-import { useErrorToast } from '../../composables/use-error-toast';
+import { useErrorToast } from '../../composables/ui/use-error-toast';
 import { getDesktopBridge } from '../../platform/desktop';
-import { useAccountStore } from '../../stores/account';
-import { useLibraryPreferencesStore } from '../../stores/library-preferences';
+import { useAccountStore } from '../../stores/account/account';
+import { useLibraryPreferencesStore } from '../../stores/library/library-preferences';
 
 type LibraryTarget = 'characters' | 'loadouts' | 'artifacts' | 'combinations' | 'team';
 

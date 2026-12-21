@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, disposePinia, setActivePinia } from 'pinia';
 import { effectScope, nextTick, ref } from 'vue';
-import { useToastStore } from '../../../../src/web/src/stores/toast';
-import { useErrorToast } from '../../../../src/web/src/composables/use-error-toast';
+import { useToastStore } from '../../../../src/web/src/stores/workspace/toast';
+import { useErrorToast } from '../../../../src/web/src/composables/ui/use-error-toast';
 
 let pinia: ReturnType<typeof createPinia>;
 

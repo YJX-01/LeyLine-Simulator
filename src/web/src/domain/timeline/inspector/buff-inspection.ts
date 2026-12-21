@@ -31,7 +31,7 @@ import { resolveBuildBuffDisplayName } from '../actions/timeline-quick-options';
 import { collectActorTimelineGrants, resolveTimelineBuff } from '../editing/buff-edit';
 import { stripSeparatorDot } from '../nle/layers';
 import type { ProjectedBuffBar } from '../projection/buff-bars';
-import { collectPointEffectValues, formatContributionAmount } from './shared';
+import { collectPointEffectValues, formatContributionAmount } from './inspector-format';
 
 export interface TimelineBuffCardView {
   name: string;

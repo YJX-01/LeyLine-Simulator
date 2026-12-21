@@ -1,7 +1,7 @@
 import {describe,it,expect,vi} from 'vitest';
 import {createPinia,setActivePinia} from 'pinia';
 import {hasRecordedReference,readRecordedReference} from '../../../helpers/recorded-reference';
-import {useCharacterLoadoutsStore} from '../../../../src/web/src/stores/character-loadouts';
+import {useCharacterLoadoutsStore} from '../../../../src/web/src/stores/library/character-loadouts';
 import {createAccount,cloneAccount,parseAccount} from '../../../../src/web/src/domain/account/account';
 import {previewEnkaImport,confirmEnkaImport} from '../../../../src/web/src/domain/imports/enka-import';
 const path='.references/enka/official-example.json';

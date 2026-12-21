@@ -1,7 +1,7 @@
 import type { DamageRequest, Project } from '@leyline/schema';
 import { calculatorIntervals } from '../hits';
 import { resolveEvaluatedGrantChoices, type EvaluatedGrantChoices, type EvaluatedInstanceItem } from './choice-evaluation';
-import { mergeBuffChoices } from './choice-helpers';
+import { mergeBuffChoices } from './choice-aggregation';
 import { buildGrantPresentation } from './choice-presentation';
 import type { CalculatorBuff } from './types';
 

@@ -4,7 +4,7 @@ import {
   computeSensitivityProfile, countActiveSets, dotProduct, evaluateComboArray, getReferenceComboEvaluator,
   insertIntoBucket, maskForMainStat, slotToIndex, tryUpdateBestFromNewPiece,
   type CompactPiece, type CompiledDropTables, type SensitivityProfile, type TrajectoryBest,
-} from './farming-helpers';
+} from './farming-projection';
 import { averageSubstatRollValue, buildWeightedHistogram, computeSequentialGuaranteeDistribution, summarizeWeightedQuantiles } from './probability';
 import type {
   ArtifactSlot, FarmingChannelConfig, FarmingCheckpointPoint, FarmingEvolutionRequest, FarmingEvolutionResult,

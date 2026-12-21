@@ -14,7 +14,7 @@ import {
   forceExpectedCritProject,
   recordNeedsExpectedReeval,
   resolveCalculatorVisual,
-} from './damage-analysis-helpers';
+} from './analysis-target-derivation';
 import type { AnalysisPageSession, AnalysisTargetContext } from './damage-analysis-types';
 
 export interface UseAnalysisFormulaViewOptions {

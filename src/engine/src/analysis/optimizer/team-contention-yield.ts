@@ -5,7 +5,7 @@ import {
   runSingleActorPoolPass,
   type TeamPoolPassContext,
 } from './team-candidate-pool';
-import { hasPieceCollision, type PooledActorCandidate } from './team-search-helpers';
+import { hasPieceCollision, type PooledActorCandidate } from './team-search-scoring';
 import { DEFAULT_TOP_K, type TeamArtifactOptimizeResult } from './types';
 
 export function countDisjointInPool(

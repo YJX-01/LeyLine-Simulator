@@ -9,10 +9,10 @@ import { previewEnkaImport } from '../../../src/web/src/domain/imports/enka-impo
 import { createEmptyProject, importProject } from '../../../src/web/src/domain/workbench/workbench-project';
 import { addActorFromBuild } from '../../../src/web/src/domain/workbench/real-project';
 import { parseCharacterDefinition } from '../../../src/web/src/domain/imports/character-definition';
-import { useAccountStore } from '../../../src/web/src/stores/account';
-import { useCharacterLoadoutsStore } from '../../../src/web/src/stores/character-loadouts';
-import { useSavedTeamsStore } from '../../../src/web/src/stores/saved-teams';
-import { useAxisWorkspaceStore } from '../../../src/web/src/stores/axis-workspace';
+import { useAccountStore } from '../../../src/web/src/stores/account/account';
+import { useCharacterLoadoutsStore } from '../../../src/web/src/stores/library/character-loadouts';
+import { useSavedTeamsStore } from '../../../src/web/src/stores/library/saved-teams';
+import { useAxisWorkspaceStore } from '../../../src/web/src/stores/axis/axis-workspace';
 
 afterEach(() => vi.unstubAllGlobals());
 

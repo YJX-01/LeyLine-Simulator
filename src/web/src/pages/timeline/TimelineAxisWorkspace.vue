@@ -7,7 +7,7 @@ import ContextMenu from '../../components/ui/ContextMenu.vue';
 import StatusBadge from '../../components/ui/StatusBadge.vue';
 import { downloadJsonText } from '../../domain/shared/download';
 import { diagnosticLabel, errorLabel } from '../../domain/shared/workbench-labels';
-import { useErrorToast } from '../../composables/use-error-toast';
+import { useErrorToast } from '../../composables/ui/use-error-toast';
 import {
   createOnFieldResolver,
   formatShortcutKeycap,
@@ -23,12 +23,12 @@ import {
   updateStateOverride,
   upsertStateOverrideInterval,
 } from '../../domain/workbench/state-override';
-import type { TimelineStateOverrideEdit } from '../../components/timeline/AxisStateInspector.vue';
-import type { TimelineTimeRange, useAxisEditorStore } from '../../stores/axis-editor';
-import type { useAxisWorkspaceStore } from '../../stores/axis-workspace';
-import { useLibraryPreferencesStore } from '../../stores/library-preferences';
+import type { TimelineStateOverrideEdit } from '../../components/timeline/inspector/AxisStateInspector.vue';
+import type { TimelineTimeRange, useAxisEditorStore } from '../../stores/axis/axis-editor';
+import type { useAxisWorkspaceStore } from '../../stores/axis/axis-workspace';
+import { useLibraryPreferencesStore } from '../../stores/library/library-preferences';
 
-const AxisRecordInspector = defineAsyncComponent(() => import('../../components/timeline/AxisRecordInspector.vue'));
+const AxisRecordInspector = defineAsyncComponent(() => import('../../components/timeline/inspector/AxisRecordInspector.vue'));
 const TimelineEditor = defineAsyncComponent(() => import('./TimelineEditor.vue'));
 const TeamWorkspace = defineAsyncComponent(() => import('../teams/TeamWorkspace.vue'));
 

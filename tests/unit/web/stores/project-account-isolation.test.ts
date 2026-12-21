@@ -2,10 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, disposePinia, setActivePinia } from 'pinia';
 import { createAccount } from '../../../../src/web/src/domain/account/account';
 import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
-import { useAccountStore } from '../../../../src/web/src/stores/account';
-import { useAxisEditorStore } from '../../../../src/web/src/stores/axis-editor';
-import { useAxisWorkspaceStore } from '../../../../src/web/src/stores/axis-workspace';
-import { useCalculatorSessionStore } from '../../../../src/web/src/stores/calculator-session';
+import { useAccountStore } from '../../../../src/web/src/stores/account/account';
+import { useAxisEditorStore } from '../../../../src/web/src/stores/axis/axis-editor';
+import { useAxisWorkspaceStore } from '../../../../src/web/src/stores/axis/axis-workspace';
+import { useCalculatorSessionStore } from '../../../../src/web/src/stores/workspace/calculator-session';
 
 let pinia: ReturnType<typeof createPinia>;
 

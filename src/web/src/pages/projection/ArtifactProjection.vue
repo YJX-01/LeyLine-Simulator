@@ -16,8 +16,8 @@ import ProjectionRerollPanel from '../../components/projection/ProjectionRerollP
 import ProjectionRoiPanel from '../../components/projection/ProjectionRoiPanel.vue';
 import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';
 import ConfirmationDialog from '../../components/ui/ConfirmationDialog.vue';
-import { useArtifactProjection } from '../../composables/use-artifact-projection';
-import { useErrorToast } from '../../composables/use-error-toast';
+import { useArtifactProjection } from '../../composables/analysis/use-artifact-projection';
+import { useErrorToast } from '../../composables/ui/use-error-toast';
 import { accountSlotLabels, cloneAccount, type AccountArtifact } from '../../domain/account/account';
 import { physicalArtifact } from '../../domain/account/build-snapshot';
 import { defaultEffectiveStats } from '../../domain/account/character-loadout-name';
@@ -40,13 +40,13 @@ import type {
   UpgradeDecisionTaskPayload,
 } from '../../domain/projection/types';
 import { compareReleaseNewest, releaseMetadata } from '../../domain/shared/catalog-release';
-import { useArtifactCombinationsStore } from '../../stores/artifact-combinations';
-import type { useAxisEditorStore } from '../../stores/axis-editor';
-import type { useAxisWorkspaceStore } from '../../stores/axis-workspace';
-import { useCalculatorSessionStore } from '../../stores/calculator-session';
-import { useCharacterLoadoutsStore } from '../../stores/character-loadouts';
-import { useToastStore } from '../../stores/toast';
-import { buildCandidateBuild, resolveActiveAccountCharacter } from '../analysis/damage-analysis-helpers';
+import { useArtifactCombinationsStore } from '../../stores/library/artifact-combinations';
+import type { useAxisEditorStore } from '../../stores/axis/axis-editor';
+import type { useAxisWorkspaceStore } from '../../stores/axis/axis-workspace';
+import { useCalculatorSessionStore } from '../../stores/workspace/calculator-session';
+import { useCharacterLoadoutsStore } from '../../stores/library/character-loadouts';
+import { useToastStore } from '../../stores/workspace/toast';
+import { buildCandidateBuild, resolveActiveAccountCharacter } from '../analysis/analysis-target-derivation';
 import { useDamageAnalysisPage } from '../analysis/use-damage-analysis-page';
 
 const SavedDamageList = defineAsyncComponent(() => import('../../components/calculator/SavedDamageList.vue'));

@@ -14,7 +14,7 @@ import {
   type SetConstraintMode,
   type SetPairRow,
   type VariableMainSlot,
-} from './optimizer-helpers';
+} from './optimizer-view-model';
 
 const props = defineProps<{
   setMode: SetConstraintMode;

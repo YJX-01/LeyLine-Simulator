@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { useAccountStore } from '../../stores/account';
+import { useAccountStore } from '../../stores/account/account';
 import { fetchEnka, enkaErrorLabel } from '../../platform/enka';
 import { previewEnkaImport, confirmEnkaImport, type EnkaPreview } from '../../domain/imports/enka-import';
-import { useInventoryHistoryMerge } from '../../composables/use-inventory-history-merge';
-import { useErrorToast } from '../../composables/use-error-toast';
+import { useInventoryHistoryMerge } from '../../composables/ui/use-inventory-history-merge';
+import { useErrorToast } from '../../composables/ui/use-error-toast';
 import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';
 import { cloneAccount } from '../../domain/account/account';
 import { planShowcaseInventory } from '../../domain/account/showcase-inventory';
-import CharacterEquipmentIcons from '../../components/account/CharacterEquipmentIcons.vue';
+import CharacterEquipmentIcons from '../../components/account/characters/CharacterEquipmentIcons.vue';
 import LibraryToolbar from '../../components/library/LibraryToolbar.vue';
 
 const emit = defineEmits<{ close: []; imported: [id: string] }>();

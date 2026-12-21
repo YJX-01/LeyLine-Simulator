@@ -5,7 +5,7 @@ import { actorLabel, definitionLabel, formatRecordLabel, realElementLabel } from
 import { resolveBuildBuffDisplayName } from '../actions/timeline-quick-options';
 import { resolveTimelineBuff } from '../editing/buff-edit';
 import { stripSeparatorDot } from '../nle/layers';
-import type { TimelineRecord } from './shared';
+import type { TimelineRecord } from './inspector-format';
 
 export interface ActionGroupDerivedHit {
   id: string;

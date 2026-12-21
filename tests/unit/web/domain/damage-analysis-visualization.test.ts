@@ -21,7 +21,7 @@ import {
   type DamageCalculatorDocument,
   type StatKey,
 } from '@leyline/schema';
-import { buildRollSteps, useDamageAnalysis } from '../../../../src/web/src/composables/use-damage-analysis';
+import { buildRollSteps, useDamageAnalysis } from '../../../../src/web/src/composables/analysis/use-damage-analysis';
 import { runVisualizationAnalysis } from '../../../../src/web/src/domain/analysis/visualization';
 import type {
   AnalysisWorkerRequest,
@@ -45,7 +45,7 @@ import {
   defaultEnemy,
 } from '../../../../src/web/src/domain/workbench/real-project';
 import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
-import { resolveTimelineScopeRecordIds } from '../../../../src/web/src/pages/analysis/damage-analysis-helpers';
+import { resolveTimelineScopeRecordIds } from '../../../../src/web/src/pages/analysis/analysis-target-derivation';
 
 let artifactMain: Awaited<ReturnType<typeof getArtifactMain>>;
 let buildSources: Awaited<ReturnType<typeof getBuildSources>>;

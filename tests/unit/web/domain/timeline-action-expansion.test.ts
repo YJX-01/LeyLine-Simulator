@@ -35,8 +35,8 @@ import {
   updateActionDurationOverride,
 } from '../../../../src/web/src/domain/timeline';
 import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
-import { useAxisEditorStore } from '../../../../src/web/src/stores/axis-editor';
-import { useAxisWorkspaceStore } from '../../../../src/web/src/stores/axis-workspace';
+import { useAxisEditorStore } from '../../../../src/web/src/stores/axis/axis-editor';
+import { useAxisWorkspaceStore } from '../../../../src/web/src/stores/axis/axis-workspace';
 import { loadTestBuild } from '../../../helpers/timeline-action-fixture';
 
 describe('Timeline workbench one-shot spawn, NLE parent-child groups & ungroup', () => {

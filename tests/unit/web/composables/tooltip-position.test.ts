@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeTooltipPosition } from '../../../../src/web/src/composables/tooltip-position';
+import { computeTooltipPosition } from '../../../../src/web/src/composables/ui/tooltip-position';
 
 describe('computeTooltipPosition', () => {
   it('centers tooltip above the anchor by default', () => {

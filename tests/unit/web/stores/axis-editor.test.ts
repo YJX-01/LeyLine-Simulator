@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, disposePinia, setActivePinia } from 'pinia';
 import { storageKeyFor } from '@leyline/schema/version';
-import { DEFAULT_CYCLE_INPUT_MODES, INPUT_MODE_ORDER, useAxisEditorStore } from '../../../../src/web/src/stores/axis-editor';
-import { useAxisWorkspaceStore } from '../../../../src/web/src/stores/axis-workspace';
-import { useCalculatorSessionStore } from '../../../../src/web/src/stores/calculator-session';
+import { DEFAULT_CYCLE_INPUT_MODES, INPUT_MODE_ORDER, useAxisEditorStore } from '../../../../src/web/src/stores/axis/axis-editor';
+import { useAxisWorkspaceStore } from '../../../../src/web/src/stores/axis/axis-workspace';
+import { useCalculatorSessionStore } from '../../../../src/web/src/stores/workspace/calculator-session';
 import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
 
 function createMemoryStorage(initial: Iterable<[string, string]> = []) {

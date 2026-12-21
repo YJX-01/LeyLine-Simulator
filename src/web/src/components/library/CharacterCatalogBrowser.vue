@@ -2,7 +2,7 @@
 import { onMounted, ref, shallowRef } from 'vue';
 import { loadCatalog, type GameCatalog } from '@leyline/game-data';
 import CatalogBrowser from './CatalogBrowser.vue';
-import { useErrorToast } from '../../composables/use-error-toast';
+import { useErrorToast } from '../../composables/ui/use-error-toast';
 
 defineProps<{ selectedId?: string }>();
 type CatalogCharacter = GameCatalog['characters'][number];

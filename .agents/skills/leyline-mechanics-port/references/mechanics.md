@@ -22,7 +22,7 @@
 
 | 现象 | 如何区分 |
 | --- | --- |
-| 真实武器事件已记录，但离线探针所有精炼档都无加成 | 核对事件主体、种类及顺序，检查探针是否默认写入了 `windowFact=false`。验证事件触发时保持未指定，另用显式 true/false 验证手动覆盖。示例见 [roster-equipment-evaluation.mjs](../../../../tools/lib/audit/roster-equipment-evaluation.mjs)。 |
+| 真实武器事件已记录，但离线探针所有精炼档都无加成 | 核对事件主体、种类及顺序，检查探针是否默认写入了 `windowFact=false`。验证事件触发时保持未指定，另用显式 true/false 验证手动覆盖。示例见 [roster-equipment-evaluation.mjs](../../../../tools/lib/audit/roster/roster-equipment-evaluation.mjs)。 |
 | 新增队友 Buff 后，离线严格审计报未知，但时间轴/计算器有数值 | 区分底层严格探针与产品主路径：应用/时间轴按五类默认规则回退并输出 `DamageResult.assumptions`；离线审计仍按 `requiredInputs` 暴露缺口，在确属中性场景的一方显式填写未启用状态后再按原容差复算。 |
 | 增益在伤害页或时间轴快捷栏看不到，或错误计入角色面板 | 查所属属性 `domain`、`scope: "exploration"` 及 `isGrantVisibleInView` 视图过滤规则（含 `damage-conditional` 队伍转模门控）；核对是否漏标或误标 `offPanel: true`。 |
 | 一次命中运行失败或读数异常 | 查输入合法性（反应第二元素、效果限定角色本人、范围与整数约束）。保留无效输入的诊断，用合法输入重跑并核对实际面板、命座、反应、单位与独立期望。 |

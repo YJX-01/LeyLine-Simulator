@@ -20,7 +20,7 @@ import { countDisjointInPool } from '../../../../src/engine/src/analysis/optimiz
 import {
   TeamTopKMinHeap,
   type PooledActorCandidate,
-} from '../../../../src/engine/src/analysis/optimizer/team-search-helpers';
+} from '../../../../src/engine/src/analysis/optimizer/team-search-scoring';
 import type { OptimizerCandidate, PanelStats } from '../../../../src/engine/src/analysis/optimizer/types';
 
 function makePiece(id: string, slot: FastArtifactPiece['slot'], setId = 'emblem', atkValue = 100): FastArtifactPiece {

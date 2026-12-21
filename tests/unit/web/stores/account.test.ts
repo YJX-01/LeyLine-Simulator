@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, disposePinia, setActivePinia } from 'pinia';
 import type { DesktopBridge } from '../../../../src/web/src/platform/desktop';
-import { useAccountStore } from '../../../../src/web/src/stores/account';
+import { useAccountStore } from '../../../../src/web/src/stores/account/account';
 import { createAccount } from '../../../../src/web/src/domain/account/account';
 import { packDocument } from '../../../../src/web/src/domain/shared/content-document';
 

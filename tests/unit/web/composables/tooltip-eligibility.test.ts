@@ -4,7 +4,7 @@ import {
   isElementTruncated,
   normalizeTooltipText,
   shouldShowTooltip,
-} from '../../../../src/web/src/composables/tooltip-eligibility';
+} from '../../../../src/web/src/composables/ui/tooltip-eligibility';
 
 afterEach(() => {
   vi.unstubAllGlobals();

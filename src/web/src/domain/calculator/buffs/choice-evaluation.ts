@@ -8,7 +8,7 @@ import {
 } from '../hits';
 import { collectMatchedGrants, resolveBuffQueryContext, shouldSkipSharedResistanceGrant } from './choice-context';
 import type { BuffQueryContext, MatchedGrant } from './choice-context';
-import { collectConsumedStats, evalHitPredicate } from './choice-helpers';
+import { collectConsumedStats, evalHitPredicate } from './choice-aggregation';
 import {
   buildActiveInstanceChoice,
   buildTriggerableChoice,

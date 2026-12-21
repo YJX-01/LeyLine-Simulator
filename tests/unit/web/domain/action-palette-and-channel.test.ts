@@ -10,7 +10,7 @@ import {
   buildActorActionPalette,
   editTimelineRecord,
 } from '../../../../src/web/src/domain/timeline';
-import { useAxisEditorStore } from '../../../../src/web/src/stores/axis-editor';
+import { useAxisEditorStore } from '../../../../src/web/src/stores/axis/axis-editor';
 import { loadTestBuild } from '../../../helpers/timeline-action-fixture';
 
 async function createHydratedSingleActorProject(charId: string, weaponId: string, constellation = 6) {

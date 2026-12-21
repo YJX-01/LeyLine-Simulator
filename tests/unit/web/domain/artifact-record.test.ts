@@ -4,7 +4,7 @@ import {hasRecordedReference,readRecordedReference} from '../../../helpers/recor
 import {createAccount,parseAccount,equipArtifact} from '../../../../src/web/src/domain/account/account';
 import {previewEnkaImport,confirmEnkaImport} from '../../../../src/web/src/domain/imports/enka-import';
 import {artifactReferences,copyArtifact,removeInventoryArtifact} from '../../../../src/web/src/domain/account/artifact-references';
-import {useArtifactCombinationsStore} from '../../../../src/web/src/stores/artifact-combinations';
+import {useArtifactCombinationsStore} from '../../../../src/web/src/stores/library/artifact-combinations';
 const path='.references/enka/official-example.json';
 describe.skipIf(!hasRecordedReference(path))('recorded item metadata and reference operations',()=>{
   it('keeps actual numeric content and original identity while a deliberate copy receives a new identity',async()=>{

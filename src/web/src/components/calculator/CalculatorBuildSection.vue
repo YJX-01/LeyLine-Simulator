@@ -4,10 +4,10 @@ import type { AttributePanel, Build, StatKey } from '@leyline/schema';
 import type { AccountArtifact, AccountCharacter, AccountSlot } from '../../domain/account/account';
 import type { CalculatorBuff } from '../../domain/calculator/buffs';
 import type { EffectiveRollBasis } from '../../domain/account/effective-roll-basis';
-import ArtifactEquipmentGrid from '../account/ArtifactEquipmentGrid.vue';
-import CharacterStatPanel from '../account/CharacterStatPanel.vue';
+import ArtifactEquipmentGrid from '../account/artifacts/ArtifactEquipmentGrid.vue';
+import CharacterStatPanel from '../account/characters/CharacterStatPanel.vue';
 import DisclosureHeading from '../ui/DisclosureHeading.vue';
-import EffectiveRollSummary from '../account/EffectiveRollSummary.vue';
+import EffectiveRollSummary from '../account/artifacts/EffectiveRollSummary.vue';
 
 const props = defineProps<{
   character?: AccountCharacter;

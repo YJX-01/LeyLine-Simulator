@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import GameIcon from '../../components/ui/GameIcon.vue';
-import ArtifactPortrait from '../../components/account/ArtifactPortrait.vue';
-import {useArtifactCombinationsStore} from '../../stores/artifact-combinations';
+import ArtifactPortrait from '../../components/account/artifacts/ArtifactPortrait.vue';
+import {useArtifactCombinationsStore} from '../../stores/library/artifact-combinations';
 import StatLabel from '../../components/ui/StatLabel.vue';
 import { computed, onMounted, shallowRef } from 'vue';
 import type { Build, StatKey } from '@leyline/schema';
 import type { AccountArtifact, LocalAccount } from '../../domain/account/account';
 import { accountSlotLabels } from '../../domain/account/account';
-import { useAccountStore } from '../../stores/account';
+import { useAccountStore } from '../../stores/account/account';
 import { artifactMainValue, formatExactStatValue, formatGameStat, loadAccountGameData } from '../../domain/account/account-presentation';
 const props=defineProps<{ item: AccountArtifact; account?: LocalAccount; variant?: 'relaxed' | 'compact'; effectiveStats?:readonly StatKey[]; wearers?: {name:string;id?:string;label?:string}[] }>();
 const store=useAccountStore(),favorites=useArtifactCombinationsStore();
