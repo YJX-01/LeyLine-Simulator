@@ -15,31 +15,25 @@ export interface EffectAttributionTarget {
   instanceIds: readonly string[];
 }
 
-export interface EffectAttributionEntry {
-  id: string;
-  label: string;
-  source: string;
-  category?: string;
-  tone?: string;
-  withoutDamage: number;
-  damageDelta: number;
-  gainRatio: number;
-  shareRatio: number;
-  /** Number of target damage records whose damage changed when this effect group was disabled. */
-  affectedRecordCount: number;
-  /** Total number of target damage records evaluated. */
-  totalRecordCount: number;
-  /** Exact IDs of target damage records whose damage changed when this effect group was disabled. */
-  affectedRecordIds?: string[];
-  /** Per-record damage deltas (`base - without`) for affected records. */
-  recordDeltas?: Record<string, number>;
-}
-
 export interface EffectAttributionResult {
   baseDamage: number;
   /** Total number of target damage records evaluated. */
   recordCount: number;
-  entries: EffectAttributionEntry[];
+  entries: {
+    id: string;
+    label: string;
+    source: string;
+    category?: string;
+    tone?: string;
+    withoutDamage: number;
+    damageDelta: number;
+    gainRatio: number;
+    shareRatio: number;
+    affectedRecordCount: number;
+    totalRecordCount: number;
+    affectedRecordIds?: string[];
+    recordDeltas?: Record<string, number>;
+  }[];
 }
 
 function sumValues(values: readonly (number | null)[]): number | null {
@@ -66,7 +60,7 @@ export function computeEffectAttributionsWithPrepared(
     ? prepared.runtime.context.effectRevisions.map(revision => ({ ...revision }))
     : [];
 
-  const entries: EffectAttributionEntry[] = [];
+  const entries: EffectAttributionResult['entries'] = [];
 
   for (const target of targets) {
     const targetValidIds = [...new Set(target.instanceIds.filter(id => prepared.availableInstanceIds.has(id)))];

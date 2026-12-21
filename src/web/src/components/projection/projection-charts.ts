@@ -3,9 +3,27 @@ import type {
   DistributionBin,
   FarmingCheckpointPoint,
   FarmingRoiCompareEntry,
+  OptimizerSetConstraint,
   SlotWeaknessDiagnosis,
 } from '@leyline/engine';
 import type { StatKey } from '@leyline/schema';
+
+export interface SetEntry {
+  id: string;
+  name: string;
+  rarities: number[];
+}
+
+export interface TeamActorOptionInput {
+  actorId: string;
+  actorName: string;
+  defaultSetConstraint: OptimizerSetConstraint;
+}
+
+export interface TeamActorLocalState {
+  included: boolean;
+  targetSetId: string;
+}
 import type { ChartOption } from '../charts/echarts-engine';
 import {
   baseTooltipStyle,

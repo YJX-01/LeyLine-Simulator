@@ -8,13 +8,15 @@ import type {
   Project,
 } from '@leyline/schema';
 import type {
-  AnalysisWorkerRequest,
-  AnalysisWorkerResponse,
   ArtifactOptimizationOptions,
   ArtifactOptimizationResult,
   TeamActorOptimizationOption,
   VisualizationTargetInput,
 } from '../../domain/analysis/types';
+import type {
+  AnalysisWorkerRequest,
+  AnalysisWorkerResponse,
+} from '../../domain/analysis/worker-protocol';
 
 export interface UseArtifactOptimizerOptions {
   createWorker?: () => Worker;
@@ -33,7 +35,15 @@ export interface OptimizeArtifactsInput {
 }
 
 function clonePlain<T>(value: T): T {
-  return JSON.parse(JSON.stringify(toRaw(value))) as T;
+  const raw = toRaw(value);
+  if (raw === null || typeof raw !== 'object') return raw;
+  if (Array.isArray(raw)) return raw.map(item => clonePlain(item)) as unknown as T;
+  const out: Record<string, unknown> = {};
+  for (const key of Object.keys(raw as Record<string, unknown>)) {
+    const v = (raw as Record<string, unknown>)[key];
+    if (v !== undefined) out[key] = clonePlain(v);
+  }
+  return out as T;
 }
 
 function sanitizeStatConstraints(

@@ -1,8 +1,9 @@
 import type { Project } from '@leyline/schema';
-import { prepareExpandedHits, type PrepareHitsOptions } from './evaluation-harness';
+import { prepareExpandedHits, type AnalysisCritMode } from './evaluation-harness';
 import {
   computeSubstatMarginalGainsWithPrepared,
-  type SubstatMarginalOptions,
+  type MarginalStatKey,
+  type RollTierMode,
   type SubstatMarginalResult,
 } from './substat-marginal';
 import {
@@ -15,7 +16,12 @@ export interface DamageAnalysisSession {
   readonly recordCount: number;
   computeSubstatMarginals: (
     actorId: string,
-    options?: Omit<SubstatMarginalOptions, 'forceCritMode'>,
+    options?: {
+      tier?: RollTierMode;
+      maxSteps?: number;
+      stats?: readonly MarginalStatKey[];
+      rollSteps?: Partial<Record<MarginalStatKey, number>>;
+    },
   ) => SubstatMarginalResult | null;
   computeEffectAttributions: (targets: readonly EffectAttributionTarget[]) => EffectAttributionResult | null;
 }
@@ -27,7 +33,7 @@ export interface DamageAnalysisSession {
 export function createDamageAnalysisSession(
   project: Project,
   recordIdOrIds: string | readonly string[],
-  options?: PrepareHitsOptions,
+  options?: { forceCritMode?: AnalysisCritMode },
 ): DamageAnalysisSession | null {
   const prepared = prepareExpandedHits(project, recordIdOrIds, options);
   if (!prepared) return null;
@@ -39,31 +45,23 @@ export function createDamageAnalysisSession(
   };
 }
 
-export {
-  applyForcedCritMode,
-} from '../shared/hit-evaluator';
-export type {
-  AnalysisCritMode,
-} from './evaluation-harness';
+export { applyForcedCritMode } from '../shared/hit-evaluator';
+export type { AnalysisCritMode } from './evaluation-harness';
 export {
   STANDARD_FIVE_STAR_ROLL_STEPS,
   computeSubstatMarginalGains,
   type MarginalStatKey,
   type RollTierMode,
-  type SubstatCurvePoint,
   type SubstatMarginalEntry,
-  type SubstatMarginalOptions,
   type SubstatMarginalResult,
 } from './substat-marginal';
 export {
   computeEffectAttributions,
   type EffectAttributionTarget,
-  type EffectAttributionEntry,
   type EffectAttributionResult,
 } from './effect-attribution';
 export {
   computeMultiplierDiff,
-  type MultiplierBucketDiff,
   type MultiplierDiffResult,
 } from './multiplier-diff';
 export {

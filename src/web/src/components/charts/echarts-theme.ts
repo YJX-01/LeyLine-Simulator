@@ -1,4 +1,4 @@
-import type { ChartTone } from '../../domain/analysis/chart-data';
+import type { ChartTone } from '../../domain/analysis/chart-composition';
 import { elementPalette, neutralPalette } from '../../styles/palette';
 
 export interface ToneSwatch {

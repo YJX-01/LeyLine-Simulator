@@ -1,16 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import type { CritBalanceSummary, EffectAttributionResult } from '@leyline/engine';
 import {
-  buildBuffChordGraph,
-  buildCritBalanceHeatmap,
   buildSingleHitSankey,
   buildSingleHitZoneSlices,
-  buildTeamStatHeatmap,
   buildTimelineCompositionSlices,
-  buildTimelineEvolution,
   buildTimelineHierarchy,
   buildTimelineSankey,
-} from '../../../../src/web/src/domain/analysis/chart-data';
+} from '../../../../src/web/src/domain/analysis/chart-composition';
+import {
+  buildBuffChordGraph,
+  buildCritBalanceHeatmap,
+  buildTeamStatHeatmap,
+  buildTimelineEvolution,
+} from '../../../../src/web/src/domain/analysis/chart-series';
 import {
   defaultAnalysisPanelOrder,
   moveAnalysisPanel,

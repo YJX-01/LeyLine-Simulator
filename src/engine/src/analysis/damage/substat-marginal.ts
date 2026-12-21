@@ -20,14 +20,6 @@ export type MarginalStatKey =
 
 export type RollTierMode = 'average' | 'max';
 
-export interface SubstatCurvePoint {
-  rolls: number;
-  addedValue: number;
-  damage: number;
-  cumulativeGain: number;
-  marginalGain: number;
-}
-
 export interface SubstatMarginalEntry {
   stat: MarginalStatKey;
   stepValue: number;
@@ -35,7 +27,13 @@ export interface SubstatMarginalEntry {
   singleRollDelta: number;
   singleRollGain: number;
   equivalentRatio: number;
-  curve: SubstatCurvePoint[];
+  curve: {
+    rolls: number;
+    addedValue: number;
+    damage: number;
+    cumulativeGain: number;
+    marginalGain: number;
+  }[];
 }
 
 export interface SubstatMarginalResult {
@@ -112,22 +110,15 @@ const STAT_UNIT_MAP: Readonly<Record<MarginalStatKey, QuantityUnit>> = {
   defense: 'defense',
 };
 
-export interface SubstatMarginalOptions {
-  tier?: RollTierMode;
-  maxSteps?: number;
-  stats?: readonly MarginalStatKey[];
-  rollSteps?: Partial<Record<MarginalStatKey, number>>;
-  forceCritMode?: AnalysisCritMode;
-}
-
-/**
- * Evaluate 1..maxSteps artifact substat marginal gains on an already-prepared hit context.
- * Caller owns the prepared context; this function always restores mutated actor inputs.
- */
 export function computeSubstatMarginalGainsWithPrepared(
   prepared: PreparedHitsContext,
   actorId: string,
-  options?: Omit<SubstatMarginalOptions, 'forceCritMode'>,
+  options?: {
+    tier?: RollTierMode;
+    maxSteps?: number;
+    stats?: readonly MarginalStatKey[];
+    rollSteps?: Partial<Record<MarginalStatKey, number>>;
+  },
 ): SubstatMarginalResult | null {
   if (!prepared.runtime.builds.has(actorId)) return null;
   const targetActor = prepared.runtime.context.actors.find(actor => actor.id === actorId);
@@ -175,7 +166,7 @@ export function computeSubstatMarginalGainsWithPrepared(
         continue;
       }
 
-      const curve: SubstatCurvePoint[] = [];
+      const curve: SubstatMarginalEntry['curve'] = [];
       let prevDamage = baseDamage;
       let validCurve = true;
 
@@ -239,7 +230,13 @@ export function computeSubstatMarginalGains(
   project: Project,
   actorId: string,
   recordIdOrIds: string | readonly string[],
-  options?: SubstatMarginalOptions,
+  options?: {
+    tier?: RollTierMode;
+    maxSteps?: number;
+    stats?: readonly MarginalStatKey[];
+    rollSteps?: Partial<Record<MarginalStatKey, number>>;
+    forceCritMode?: AnalysisCritMode;
+  },
 ): SubstatMarginalResult | null {
   const prepared = prepareExpandedHits(
     project,

@@ -194,13 +194,13 @@ describe('reverse damage solver', () => {
     const result = runReverseDamageSearch({
       project,
       actorId: xlId,
+      maxResults: 6,
       options: {
         targetDamage: observedDamage,
         critFilter: 'any',
         includeStandaloneReactions: false,
         buffConstraints: {},
         enableBinarySearchStacks: true,
-        maxResults: 6,
       },
     });
 
@@ -227,6 +227,7 @@ describe('reverse damage solver', () => {
     const approxResult = runReverseDamageSearch({
       project,
       actorId: xlId,
+      maxResults: 6,
       options: {
         targetDamage: observedDamage + 350,
         critFilter: 'critical',
@@ -235,7 +236,6 @@ describe('reverse damage solver', () => {
         reactions: ['vaporize'],
         buffConstraints: {},
         enableBinarySearchStacks: true,
-        maxResults: 6,
       },
     });
     expect(approxResult.matches.length).toBeGreaterThan(0);
@@ -349,11 +349,11 @@ describe('reverse damage solver', () => {
     const reverseResult = runReverseDamageSearch({
       project,
       actorId: furinaId,
+      lockedHit: { kind: 'hit', hitRef: ref, hitId: hit.id },
       options: {
         targetDamage: Math.round(gtValue),
         critFilter: 'critical',
         includeStandaloneReactions: false,
-        lockedHit: { kind: 'hit', hitRef: ref, hitId: hit.id },
         reactions: ['none'],
         buffConstraints: constraints,
         enableBinarySearchStacks: true,
@@ -429,13 +429,13 @@ describe('reverse damage solver', () => {
       {
         project,
         actorId: xlId,
+        maxResults: 6,
         options: {
           targetDamage: 48_000,
           critFilter: 'any',
           includeStandaloneReactions: true,
           buffConstraints: {},
           enableBinarySearchStacks: true,
-          maxResults: 6,
         },
       },
       { onProgress: p => ratios.push(p.ratio) },
@@ -524,13 +524,13 @@ describe('reverse damage solver', () => {
     const search = runReverseDamageSearch({
       project,
       actorId: odetteId,
+      maxResults: 6,
       options: {
         targetDamage: Math.round(gtVal),
         critFilter: 'any',
         includeStandaloneReactions: true,
         buffConstraints: {},
         enableBinarySearchStacks: true,
-        maxResults: 6,
       },
     });
     expect(search.matches.length).toBeGreaterThan(0);
@@ -594,14 +594,14 @@ describe('reverse damage solver', () => {
     const search = runReverseDamageSearch({
       project,
       actorId: odetteId,
+      maxResults: 6,
+      lockedHit: { kind: 'hit', hitRef: c1Ref, hitId: 'odette.c1.finale-conduct' },
       options: {
         targetDamage: Math.round(gtVal),
         critFilter: 'critical',
         includeStandaloneReactions: false,
-        lockedHit: { kind: 'hit', hitRef: c1Ref, hitId: 'odette.c1.finale-conduct' },
         buffConstraints: {},
         enableBinarySearchStacks: true,
-        maxResults: 6,
       },
     });
 

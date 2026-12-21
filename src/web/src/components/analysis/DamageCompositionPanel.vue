@@ -8,7 +8,7 @@ import {
   buildTimelineHierarchy,
   buildTimelineSankey,
   type TimelineCompositionDimension,
-} from '../../domain/analysis/chart-data';
+} from '../../domain/analysis/chart-composition';
 import { formatExpected } from '../../domain/calculator';
 import type { FormulaNode } from '../../domain/shared/formula-tree';
 import type { TimelineDamageSelectionSummary } from '../../domain/timeline';

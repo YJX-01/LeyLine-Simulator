@@ -19,7 +19,7 @@ import {
   hitMatches,
   instanceActive,
   isFieldHandoff,
-  type EffectInstance,
+  type RuntimeEffectInstance,
 } from './effects';
 import {
   assumeCrossOwnerStackingFallback,
@@ -31,8 +31,8 @@ import {
   hasRecordedActivation,
 } from './default-resolution';
 
-export interface Contribution {
-  instance: EffectInstance;
+export interface RuntimeEffectContribution {
+  instance: RuntimeEffectInstance;
   value: EvaluatedValue;
 }
 
@@ -42,7 +42,7 @@ export interface RuntimeReadFrame extends CombatFrame {
   ignorePresets?: boolean;
   excludeOffPanel?: boolean;
   excluded: ReadonlySet<string>;
-  instance: EffectInstance | null;
+  instance: RuntimeEffectInstance | null;
   confirmedPredicateDefaults?: ReadonlyMap<string, Value>;
 }
 
@@ -56,7 +56,7 @@ export interface ContributionHost {
   missing(origin: TraceOrigin, key: string, type: ValueType, scope: string, silent?: boolean): EvaluatedValue;
   readFact(origin: TraceOrigin, key: string, type: ValueType, scope: string, fact: CalculationFact | undefined, silent?: boolean): EvaluatedValue;
   scopedFact(subject: CombatContext['factIntervals'][number]['subject'], key: string, frame: RuntimeReadFrame): CalculationFact | undefined;
-  confirmedPredicateDefaults(instance: EffectInstance): ReadonlyMap<string, Value>;
+  confirmedPredicateDefaults(instance: RuntimeEffectInstance): ReadonlyMap<string, Value>;
   binding(binding: CalculationBinding, frame: RuntimeReadFrame, origin: TraceOrigin, depth: number, bounds?: { min?: number; max?: number }): EvaluatedValue;
   keyOf(reference: DefinitionRef): string;
 }
@@ -98,7 +98,7 @@ export function getModifierPortMap(
   return map;
 }
 
-const emptyContributions: Contribution[] = [];
+const emptyContributions: RuntimeEffectContribution[] = [];
 
 const booleanType: ValueType = { kind: 'boolean' };
 const emptyDeps: string[] = [];
@@ -117,7 +117,7 @@ const hasOwnKeys = (record: Record<string, unknown>): boolean => {
 const quantityValue = (value: EvaluatedValue) =>
   ((value as Extract<EvaluatedValue, { state: 'known' }>).value as Extract<Value, { kind: 'quantity' }>).value;
 
-export function compareContribution(a: Contribution, b: Contribution): number {
+export function compareContribution(a: RuntimeEffectContribution, b: RuntimeEffectContribution): number {
   const priority = b.instance.definition.priority - a.instance.definition.priority;
   if (priority) return priority;
   const sa = a.instance.source, sb = b.instance.source;
@@ -132,9 +132,9 @@ export function compareContribution(a: Contribution, b: Contribution): number {
 }
 
 export function computeExcludedInstances(
-  instances: readonly EffectInstance[],
+  instances: readonly RuntimeEffectInstance[],
   frameExcluded: ReadonlySet<string>,
-  frameInstance: EffectInstance | null,
+  frameInstance: RuntimeEffectInstance | null,
   actorId: string,
   options: {
     excludeCurrentEffect?: boolean;
@@ -158,7 +158,7 @@ export function computeExcludedInstances(
 }
 
 function collectOverriddenPermanentEffects(
-  candidates: readonly EffectInstance[],
+  candidates: readonly RuntimeEffectInstance[],
   eventTimeMs: number,
   frame: Pick<RuntimeReadFrame, 'excluded' | 'recipientId' | 'applications'>,
   effectRevisions: ReadonlyMap<string, NonNullable<CombatContext['effectRevisions']>[number]>,
@@ -188,11 +188,11 @@ export function collectEffectContributions(
   frame: RuntimeReadFrame,
   origin: TraceOrigin,
   depth: number,
-  candidates: readonly EffectInstance[],
+  candidates: readonly RuntimeEffectInstance[],
   excludeNonConvertible = false,
-): Contribution[] {
+): RuntimeEffectContribution[] {
   if (!candidates.length) return emptyContributions;
-  let groups: Map<string, Contribution[]> | undefined;
+  let groups: Map<string, RuntimeEffectContribution[]> | undefined;
   const { session } = host;
   const fast = session.fast;
   const event = host.events.get(frame.eventId)!;
@@ -279,14 +279,14 @@ export function collectEffectContributions(
     }
     const scope = effect.stacking.scope === 'owner' ? instance.owner.id : effect.stacking.scope === 'recipient' ? frame.recipientId : 'team';
     const key = `${part(effect.stacking.group)}|${part(scope)}`;
-    if (!groups) groups = new Map<string, Contribution[]>();
+    if (!groups) groups = new Map<string, RuntimeEffectContribution[]>();
     let group = groups.get(key);
     if (!group) { group = []; groups.set(key, group); }
     group.push({ instance, value });
   }
   if (!groups) return emptyContributions;
   if (groups.size === 1) return stackContributions(groups.values().next().value!, origin, host);
-  const stacked: Contribution[] = [];
+  const stacked: RuntimeEffectContribution[] = [];
   for (const group of groups.values()) {
     const items = stackContributions(group, origin, host);
     for (let i = 0; i < items.length; i++) stacked.push(items[i]);
@@ -295,10 +295,10 @@ export function collectEffectContributions(
 }
 
 function stackContributions(
-  group: Contribution[],
+  group: RuntimeEffectContribution[],
   origin: TraceOrigin,
   host: Pick<ContributionHost, 'session' | 'context' | 'missing'>,
-): Contribution[] {
+): RuntimeEffectContribution[] {
   const { stacking } = group[0].instance.definition;
   const { session } = host;
   if (group.length > stacking.maxStacks && stacking.retain === 'unverified') {
@@ -309,7 +309,7 @@ function stackContributions(
     group = [...group].sort(compareContribution).slice(0, stacking.maxStacks);
     assumeStackingOrderFallback(session, stacking.group, group[0].instance.id, true);
   } else if (group.length > stacking.maxStacks) {
-    const compare = (a: Contribution, b: Contribution): number | null => {
+    const compare = (a: RuntimeEffectContribution, b: RuntimeEffectContribution): number | null => {
       if (stacking.retain === 'highest-priority') return a.instance.definition.priority === b.instance.definition.priority ? null : b.instance.definition.priority - a.instance.definition.priority;
       const ta = a.instance.source?.timeMs ?? a.instance.buffInterval?.startMs;
       const tb = b.instance.source?.timeMs ?? b.instance.buffInterval?.startMs;
@@ -341,12 +341,12 @@ function stackContributions(
 export function combineReplaceContributions(
   origin: TraceOrigin,
   id: string,
-  contributions: Contribution[],
+  contributions: RuntimeEffectContribution[],
   type: ValueType,
   host: Pick<ContributionHost, 'session' | 'context' | 'missing'>,
 ): EvaluatedValue {
   let priority = -Infinity;
-  const tied: Contribution[] = [];
+  const tied: RuntimeEffectContribution[] = [];
   for (const item of contributions) {
     const p = item.instance.definition.priority;
     if (p > priority) { priority = p; tied.length = 0; tied.push(item); }
@@ -363,7 +363,7 @@ export function combineContributions(
   origin: TraceOrigin,
   id: string,
   baseInput: EvaluatedValue | (() => EvaluatedValue),
-  contributions: Contribution[],
+  contributions: RuntimeEffectContribution[],
   policy: AttributeDefinition['combine'],
   type: ValueType,
   host: Pick<ContributionHost, 'session' | 'context' | 'missing'>,

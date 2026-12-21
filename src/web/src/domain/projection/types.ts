@@ -1,13 +1,18 @@
 import type {
+  ActorEvolutionBreakdown,
+  ActorRoiContribution,
   ArtifactGenerateResult,
   ArtifactSlot,
   DustGuaranteeTier,
+  DustInventoryRankEntry,
   DustInventoryRankResult,
   DustRerollResult,
   ElixirAnalysisResult,
+  ElixirOptionResult,
   EnhanceStrategyConfig,
   FarmingChannelConfig,
   FarmingEvolutionResult,
+  FarmingRoiCompareEntry,
   FarmingRoiCompareResult,
   FarmingSolverMode,
   FarmingStartMode,
@@ -15,11 +20,8 @@ import type {
   GeneratorRollTierPolicy,
   OptimizerSetConstraint,
   OptimizerStatConstraints,
+  ProjectionActorSpec,
   ProjectionProgress,
-  TeamDustRankResult,
-  TeamElixirAnalysisResult,
-  TeamFarmingEvolutionResult,
-  TeamFarmingRoiCompareResult,
   UpgradeDecisionResult,
 } from '@leyline/engine';
 import type {
@@ -29,7 +31,7 @@ import type {
   StatKey,
   SubstatStatKey,
 } from '@leyline/schema';
-import type { VisualizationTargetInput } from '../analysis/target-types';
+import type { VisualizationTargetInput } from '../analysis/types';
 
 export type ProjectionTabId = 'evolution' | 'roi' | 'reroll' | 'generator';
 export type ProjectionRerollSubtab = 'dust' | 'elixir' | 'upgrade';
@@ -40,47 +42,6 @@ export interface TeamActorInputOption {
   actorName: string;
   setConstraint: OptimizerSetConstraint;
   statConstraints?: OptimizerStatConstraints;
-}
-
-export interface TeamEvolutionTaskPayload extends ProjectionTargetPayload {
-  subkind: 'team-evolution';
-  actors: readonly TeamActorInputOption[];
-  startMode: FarmingStartMode;
-  solver?: FarmingSolverMode;
-  inventory: readonly AccountArtifact[];
-  channel: FarmingChannelConfig;
-  maxRuns: number;
-  resinPerDay: number;
-  trials: number;
-  seed?: number;
-}
-
-export interface TeamRoiCompareTaskPayload extends ProjectionTargetPayload {
-  subkind: 'team-roi';
-  actors: readonly TeamActorInputOption[];
-  startMode: FarmingStartMode;
-  solver?: FarmingSolverMode;
-  inventory: readonly AccountArtifact[];
-  runs: number;
-  resinPerDay: number;
-  channels: readonly FarmingChannelConfig[];
-  trials: number;
-  seed?: number;
-}
-
-export interface TeamDustRankTaskPayload extends ProjectionTargetPayload {
-  subkind: 'team-dust-rank';
-  actors: readonly TeamActorInputOption[];
-  inventory: readonly AccountArtifact[];
-  guaranteeTier: DustGuaranteeTier;
-  topN?: number;
-}
-
-export interface TeamElixirTaskPayload extends ProjectionTargetPayload {
-  subkind: 'team-elixir';
-  actors: readonly TeamActorInputOption[];
-  slots?: readonly ArtifactSlot[];
-  topN?: number;
 }
 
 export interface ProjectionTargetPayload {
@@ -104,12 +65,38 @@ export interface EvolutionTaskPayload extends ProjectionTargetPayload {
   seed?: number;
 }
 
+export interface TeamEvolutionTaskPayload extends ProjectionTargetPayload {
+  subkind: 'team-evolution';
+  actors: readonly TeamActorInputOption[];
+  startMode: FarmingStartMode;
+  solver?: FarmingSolverMode;
+  inventory: readonly AccountArtifact[];
+  channel: FarmingChannelConfig;
+  maxRuns: number;
+  resinPerDay: number;
+  trials: number;
+  seed?: number;
+}
+
 export interface RoiCompareTaskPayload extends ProjectionTargetPayload {
   subkind: 'roi';
   startMode: FarmingStartMode;
   solver?: FarmingSolverMode;
   inventory: readonly AccountArtifact[];
   setConstraint: OptimizerSetConstraint;
+  runs: number;
+  resinPerDay: number;
+  channels: readonly FarmingChannelConfig[];
+  trials: number;
+  seed?: number;
+}
+
+export interface TeamRoiCompareTaskPayload extends ProjectionTargetPayload {
+  subkind: 'team-roi';
+  actors: readonly TeamActorInputOption[];
+  startMode: FarmingStartMode;
+  solver?: FarmingSolverMode;
+  inventory: readonly AccountArtifact[];
   runs: number;
   resinPerDay: number;
   channels: readonly FarmingChannelConfig[];
@@ -134,6 +121,14 @@ export interface DustRankTaskPayload extends ProjectionTargetPayload {
   topN?: number;
 }
 
+export interface TeamDustRankTaskPayload extends ProjectionTargetPayload {
+  subkind: 'team-dust-rank';
+  actors: readonly TeamActorInputOption[];
+  inventory: readonly AccountArtifact[];
+  guaranteeTier: DustGuaranteeTier;
+  topN?: number;
+}
+
 export interface ElixirTaskPayload extends ProjectionTargetPayload {
   subkind: 'elixir';
   targetSetId: string;
@@ -142,6 +137,13 @@ export interface ElixirTaskPayload extends ProjectionTargetPayload {
   selectedSubstats?: readonly [SubstatStatKey, SubstatStatKey];
   samples?: number;
   seed?: number;
+}
+
+export interface TeamElixirTaskPayload extends ProjectionTargetPayload {
+  subkind: 'team-elixir';
+  actors: readonly TeamActorInputOption[];
+  slots?: readonly ArtifactSlot[];
+  topN?: number;
 }
 
 export interface UpgradeDecisionTaskPayload extends ProjectionTargetPayload {
@@ -192,23 +194,28 @@ export type ProjectionTaskResult =
   | { subkind: 'elixir'; data: ElixirAnalysisResult }
   | { subkind: 'upgrade'; data: UpgradeDecisionResult }
   | { subkind: 'generate'; data: ArtifactGenerateResult }
-  | { subkind: 'team-evolution'; data: TeamFarmingEvolutionResult }
-  | { subkind: 'team-roi'; data: TeamFarmingRoiCompareResult }
-  | { subkind: 'team-dust-rank'; data: TeamDustRankResult }
-  | { subkind: 'team-elixir'; data: TeamElixirAnalysisResult };
+  | { subkind: 'team-evolution'; data: FarmingEvolutionResult }
+  | { subkind: 'team-roi'; data: FarmingRoiCompareResult }
+  | { subkind: 'team-dust-rank'; data: DustInventoryRankResult }
+  | { subkind: 'team-elixir'; data: ElixirAnalysisResult };
 
 export type ProjectionProgressPayload = ProjectionProgress;
 
 export type {
+  ActorEvolutionBreakdown,
+  ActorRoiContribution,
   ArtifactGenerateResult,
   ArtifactSlot,
   DustGuaranteeTier,
+  DustInventoryRankEntry,
   DustInventoryRankResult,
   DustRerollResult,
   ElixirAnalysisResult,
+  ElixirOptionResult,
   EnhanceStrategyConfig,
   FarmingChannelConfig,
   FarmingEvolutionResult,
+  FarmingRoiCompareEntry,
   FarmingRoiCompareResult,
   FarmingSolverMode,
   FarmingStartMode,
@@ -216,9 +223,6 @@ export type {
   GeneratorRollTierPolicy,
   OptimizerSetConstraint,
   OptimizerStatConstraints,
-  TeamDustRankResult,
-  TeamElixirAnalysisResult,
-  TeamFarmingEvolutionResult,
-  TeamFarmingRoiCompareResult,
+  ProjectionActorSpec,
   UpgradeDecisionResult,
 };

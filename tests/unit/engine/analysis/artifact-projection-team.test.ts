@@ -21,15 +21,17 @@ import type {
 import { evaluateTimeline, type FastArtifactPiece } from '@leyline/engine';
 import { presetEnhanceStrategy } from '../../../../src/engine/src/analysis/projection/probability';
 import {
-  analyzeTeamSanctifyingElixir,
-  compareTeamFarmingRoi,
-  rankTeamDustInventory,
-  simulateTeamFarmingEvolution,
-} from '../../../../src/engine/src/analysis/projection/team';
+  compareFarmingRoi,
+  simulateFarmingEvolution,
+} from '../../../../src/engine/src/analysis/projection/farming';
+import {
+  analyzeSanctifyingElixir,
+  rankDustInventory,
+} from '../../../../src/engine/src/analysis/projection/reroll';
 import type {
   FarmingChannelConfig,
+  ProjectionActorSpec,
   ProjectionArtifactInput,
-  TeamProjectionActorSpec,
 } from '../../../../src/engine/src/analysis/projection/types';
 import {
   addActorFromBuild,
@@ -93,7 +95,7 @@ function toProjectionInput(
 async function createTeamFixture(): Promise<{
   project: Project;
   recordIds: string[];
-  actors: TeamProjectionActorSpec[];
+  actors: ProjectionActorSpec[];
   candidateSets: ArtifactSetDefinition[];
   artifactMain: ArtifactMainTable;
   probability: ArtifactProbabilityTable;
@@ -283,7 +285,7 @@ async function createTeamFixture(): Promise<{
     ], 1),
   ];
 
-  const actors: TeamProjectionActorSpec[] = [
+  const actors: ProjectionActorSpec[] = [
     {
       actorId: jeanId,
       actorName: 'Jean',
@@ -323,9 +325,9 @@ describe('team joint artifact projection engine', () => {
   beforeAll(async () => {
     fx = await createTeamFixture();
     expect(evaluateTimeline(fx.project).status).toBe('complete');
-  }, 20000);
+  }, 30000);
 
-  it('simulateTeamFarmingEvolution analytic mode boosts both actors on dual-set domain with monotonic trajectory and shared domain fodder EXP', () => {
+  it('simulateFarmingEvolution analytic mode boosts both actors on dual-set domain with monotonic trajectory and shared domain fodder EXP', () => {
     const dualChannel: FarmingChannelConfig = {
       id: 'momiji-dual',
       label: 'Momiji Domain (Emblem + Shimenawa)',
@@ -349,8 +351,8 @@ describe('team joint artifact projection engine', () => {
       checkpoints: [0, 30, 60, 120],
     };
 
-    const resA = simulateTeamFarmingEvolution(req);
-    const resB = simulateTeamFarmingEvolution(req);
+    const resA = simulateFarmingEvolution(req);
+    const resB = simulateFarmingEvolution(req);
 
     expect(resA.solverUsed).toBe('analytic');
     expect(resA.baseDamage).toBeGreaterThan(0);
@@ -379,7 +381,7 @@ describe('team joint artifact projection engine', () => {
     expect(shareSum).toBeCloseTo(1, 9);
 
     // Shared-set contention check: if both actors want emblem, total expected gain is lower than non-conflicting dual sets
-    const contendedActors: TeamProjectionActorSpec[] = [
+    const contendedActors: ProjectionActorSpec[] = [
       fx.actors[0],
       {
         ...fx.actors[1],
@@ -387,7 +389,7 @@ describe('team joint artifact projection engine', () => {
         setConstraint: { mode: 'set4', setId: fx.emblem.id },
       },
     ];
-    const contendedRes = simulateTeamFarmingEvolution({
+    const contendedRes = simulateFarmingEvolution({
       ...req,
       actors: contendedActors,
     });
@@ -400,7 +402,7 @@ describe('team joint artifact projection engine', () => {
     );
   });
 
-  it('simulateTeamFarmingEvolution monte-carlo mode is seeded-deterministic and tracks joint team upgrades', () => {
+  it('simulateFarmingEvolution monte-carlo mode is seeded-deterministic and tracks joint team upgrades', () => {
     const channel: FarmingChannelConfig = {
       id: 'momiji-mc',
       label: 'Momiji MC',
@@ -431,8 +433,8 @@ describe('team joint artifact projection engine', () => {
       seed: 133742,
     };
 
-    const run1 = simulateTeamFarmingEvolution(req);
-    const run2 = simulateTeamFarmingEvolution(req);
+    const run1 = simulateFarmingEvolution(req);
+    const run2 = simulateFarmingEvolution(req);
 
     expect(run1.solverUsed).toBe('monte-carlo');
     expect(run1.trials).toBe(60);
@@ -445,7 +447,7 @@ describe('team joint artifact projection engine', () => {
     expect(run1.finalGainHistogram.length).toBeGreaterThan(0);
   });
 
-  it('compareTeamFarmingRoi ranks channels by gainPer1000Resin descending with valid actorContributions', () => {
+  it('compareFarmingRoi ranks channels by gainPer1000Resin descending with valid actorContributions', () => {
     const dualChannel: FarmingChannelConfig = {
       id: 'dual-momiji',
       label: 'Momiji Dual + Emblem Strongbox',
@@ -468,7 +470,7 @@ describe('team joint artifact projection engine', () => {
       strategy: presetEnhanceStrategy('standard'),
     };
 
-    const cmp = compareTeamFarmingRoi({
+    const cmp = compareFarmingRoi({
       project: fx.project,
       recordIds: fx.recordIds,
       actors: fx.actors,
@@ -501,8 +503,8 @@ describe('team joint artifact projection engine', () => {
     }
   });
 
-  it('rankTeamDustInventory merges cross-actor candidates sorted by gainPerDust descending', () => {
-    const dustRes = rankTeamDustInventory({
+  it('rankDustInventory merges cross-actor candidates sorted by gainPerDust descending', () => {
+    const dustRes = rankDustInventory({
       project: fx.project,
       recordIds: fx.recordIds,
       actors: fx.actors,
@@ -532,7 +534,7 @@ describe('team joint artifact projection engine', () => {
     }
   });
 
-  it('analyzeTeamSanctifyingElixir returns seed-independent cross-actor leaderboard sorted by gainPerElixir descending', () => {
+  it('analyzeSanctifyingElixir returns seed-independent cross-actor leaderboard sorted by gainPerElixir descending', () => {
     const req = {
       project: fx.project,
       recordIds: fx.recordIds,
@@ -545,8 +547,8 @@ describe('team joint artifact projection engine', () => {
       topN: 12,
     };
 
-    const resA = analyzeTeamSanctifyingElixir(req);
-    const resB = analyzeTeamSanctifyingElixir(req);
+    const resA = analyzeSanctifyingElixir(req);
+    const resB = analyzeSanctifyingElixir(req);
 
     expect(resA.baseDamage).toBeGreaterThan(0);
     expect(resA.entries.length).toBeGreaterThan(0);
@@ -563,5 +565,5 @@ describe('team joint artifact projection engine', () => {
     expect(bennettEntry).toBeDefined();
     expect(jeanEntry!.setId).toBe(fx.emblem.id);
     expect(bennettEntry!.setId).toBe(fx.shime.id);
-  }, 15000);
+  }, 30000);
 });

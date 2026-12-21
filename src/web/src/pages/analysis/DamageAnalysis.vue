@@ -18,7 +18,7 @@ import type { AnalysisSourceKind } from '../../domain/analysis/types';
 import type { useAxisEditorStore } from '../../stores/axis/axis-editor';
 import type { useAxisWorkspaceStore } from '../../stores/axis/axis-workspace';
 import { useLibraryPreferencesStore } from '../../stores/library/library-preferences';
-import { useDamageAnalysisPage, type AnalysisViewMode } from './use-damage-analysis-page';
+import { useDamageAnalysisPage, type AnalysisViewMode } from '../../composables/analysis/use-damage-analysis-page';
 
 const SavedDamageList = defineAsyncComponent(() => import('../../components/calculator/SavedDamageList.vue'));
 

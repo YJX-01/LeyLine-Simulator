@@ -25,11 +25,11 @@ import {
   forceExpectedCritProject,
   runArtifactOptimization,
 } from '../../../../src/web/src/domain/analysis/optimization';
-import { applyTimelineCandidateBuildsToDraft } from '../../../../src/web/src/pages/analysis/analysis-target-derivation';
+import { applyTimelineCandidateBuildsToDraft } from '../../../../src/web/src/domain/analysis/target-derivation';
 import type {
   AnalysisWorkerRequest,
   AnalysisWorkerResponse,
-} from '../../../../src/web/src/domain/analysis/types';
+} from '../../../../src/web/src/domain/analysis/worker-protocol';
 import {
   calculatorCritProject,
   createDamageCalculation,

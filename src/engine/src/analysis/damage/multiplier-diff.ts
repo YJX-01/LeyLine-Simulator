@@ -6,20 +6,18 @@ import {
   traceNodeNumeric,
 } from './evaluation-harness';
 
-export interface MultiplierBucketDiff {
-  id: string;
-  label: string;
-  tone: 'base' | 'bonus' | 'crit' | 'defense' | 'resistance' | 'reaction' | 'elevation';
-  baselineValue: number;
-  candidateValue: number;
-  ratioChange: number;
-}
-
 export interface MultiplierDiffResult {
   baselineDamage: number;
   candidateDamage: number;
   totalRatioChange: number;
-  buckets: MultiplierBucketDiff[];
+  buckets: {
+    id: string;
+    label: string;
+    tone: 'base' | 'bonus' | 'crit' | 'defense' | 'resistance' | 'reaction' | 'elevation';
+    baselineValue: number;
+    candidateValue: number;
+    ratioChange: number;
+  }[];
 }
 
 function stageNumeric(output: StructuredDamageOutput, id: string): number | null {
@@ -100,12 +98,12 @@ export function computeMultiplierDiff(
   if (!bOut || !cOut) return null;
 
   const totalRatioChange = computeRatioChange(baselineDamage, candidateDamage);
-  const buckets: MultiplierBucketDiff[] = [];
+  const buckets: MultiplierDiffResult['buckets'] = [];
 
   const pushBucket = (
     id: string,
     label: string,
-    tone: MultiplierBucketDiff['tone'],
+    tone: MultiplierDiffResult['buckets'][number]['tone'],
     baselineValue: number | null,
     candidateValue: number | null,
   ) => {

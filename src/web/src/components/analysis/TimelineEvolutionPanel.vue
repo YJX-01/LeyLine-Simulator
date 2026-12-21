@@ -3,7 +3,7 @@ import { computed, ref } from 'vue';
 import {
   buildTimelineEvolution,
   type TimelineEvolutionGroupBy,
-} from '../../domain/analysis/chart-data';
+} from '../../domain/analysis/chart-series';
 import type { TimelineDamageSelectionSummary } from '../../domain/timeline';
 import EChartCanvas from '../charts/EChartCanvas.vue';
 import {

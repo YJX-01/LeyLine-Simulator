@@ -7,7 +7,7 @@ import type {
   SubstatMarginalEntry,
   SubstatMarginalResult,
 } from '@leyline/engine';
-import { buildCritBalanceHeatmap, buildTeamStatHeatmap } from '../../domain/analysis/chart-data';
+import { buildCritBalanceHeatmap, buildTeamStatHeatmap } from '../../domain/analysis/chart-series';
 import type { ActorMarginalBreakdown } from '../../domain/analysis/types';
 import EChartCanvas from '../charts/EChartCanvas.vue';
 import { buildCritHeatmapOption, buildTeamStatHeatmapOption } from '../charts/matrix-options';

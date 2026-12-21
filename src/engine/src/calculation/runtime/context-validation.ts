@@ -2,7 +2,7 @@ import { calculationJsonPointer, definitionKey, valueMatchesType, type Calculati
 import type { CompiledData } from '../core/compile';
 import type { FormulaEvaluationOptions } from '../core/interpret';
 import type { CalculationSession } from '../core/session';
-import { effectRecipientMatches, eventOrder, hitMatches, instanceActive, type EffectInstance } from './effects';
+import { effectRecipientMatches, eventOrder, hitMatches, instanceActive, type RuntimeEffectInstance } from './effects';
 import { validateCalculationEvents } from './events';
 
 const firstOwn = <T>(primary: Record<string, T>, secondary: Record<string, T>, key: string): T | undefined =>
@@ -88,7 +88,7 @@ export function validateRuntimeFrame(
   actors: ReadonlyMap<string, CombatContext['actors'][number]>,
   targets: ReadonlyMap<string, CombatContext['targets'][number]>,
   events: ReadonlyMap<string, CombatContext['events'][number]>,
-  instances: readonly EffectInstance[],
+  instances: readonly RuntimeEffectInstance[],
   frame: CombatFrame,
 ): string | null {
   if (frame.factOverrides.some(override => override.subject.kind !== 'team' && !(override.subject.kind === 'actor' ? actors : targets).has(override.subject.id))) {

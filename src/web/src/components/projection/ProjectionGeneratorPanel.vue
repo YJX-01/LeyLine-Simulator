@@ -23,6 +23,7 @@ import StatLabel from '../ui/StatLabel.vue';
 import {
   formatProjectionSlot,
   formatSignedGainPct,
+  type SetEntry,
 } from './projection-charts';
 import {
   GENERATOR_BUDGET_PRESETS as budgetPresets,
@@ -39,12 +40,6 @@ import {
   statPickerOptions,
   type VariableMainSlot,
 } from './projection-generator-options';
-
-interface SetEntry {
-  id: string;
-  name: string;
-  rarities: number[];
-}
 
 type SetConstraintMode = 'set4' | 'set22' | 'any';
 

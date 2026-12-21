@@ -20,11 +20,9 @@ import type { OptimizerSetConstraint } from '../optimizer';
 
 export type ArtifactSlot = ArtifactItem['slot'];
 
-/** Common evaluation context shared by all single-character artifact projection engines. */
+/** Shared evaluation context across all single- and multi-actor artifact projection engines (<= 8 fields). */
 export interface ProjectionEvaluationContext {
   project: Project;
-  actorId: string;
-  recordId?: string;
   recordIds?: readonly string[];
   candidateSets: readonly ArtifactSetDefinition[];
   artifactMain: ArtifactMainTable;
@@ -32,7 +30,23 @@ export interface ProjectionEvaluationContext {
   substatTiers: FiveStarSubstatTierTable;
   forceCritMode?: AnalysisCritMode;
   panelConstraintMode?: PanelConstraintMode;
+}
+
+/** Unified per-actor specification for single-actor (`actors.length === 1`) and team projection. */
+export interface ProjectionActorSpec {
+  actorId: string;
+  actorName?: string;
+  currentPieces: readonly FastArtifactPiece[];
+  setConstraint?: OptimizerSetConstraint;
   statConstraints?: OptimizerStatConstraints;
+  /** Optional +20 candidates (equipped + inventory) for Dust reroll ranking. */
+  dustCandidates?: readonly ProjectionArtifactInput[];
+  /** Optional target set ID for Sanctifying Elixir crafting (inferred from setConstraint/equipped if omitted). */
+  targetSetId?: string;
+  /** Optional explicit main stats per variable slot for Elixir crafting. */
+  mainStatsBySlot?: Partial<Record<ArtifactSlot, readonly StatKey[]>>;
+  /** Optional fixed 2 substats for Elixir crafting. */
+  selectedSubstats?: readonly [SubstatStatKey, SubstatStatKey];
 }
 
 /** Deterministic seeded PRNG interface. */
@@ -77,11 +91,8 @@ export interface QuantileSummary {
 export interface SubstatBaseRollInfo {
   stat: SubstatStatKey;
   observedValue: number;
-  /** Recorded or reconstructed total roll count if unambiguous. */
   rolls?: number;
-  /** Recorded or reconstructed 4-tier counts `[t7, t8, t9, t10]` when known. */
   tiers?: ArtifactRollTiers;
-  /** Explicit discrete distribution of the original base roll (sums to 1). */
   baseRollDistribution?: readonly WeightedValue[];
 }
 
@@ -94,7 +105,6 @@ export interface ProjectionArtifactInput {
   mainStat: StatKey;
   mainValue: number;
   substats: readonly SubstatBaseRollInfo[];
-  /** Explicit probability of initial 4-line start (`0` = 3-line, `1` = 4-line, intermediate = posterior). */
   initialFourLineProbability?: number;
 }
 
@@ -113,19 +123,15 @@ export interface ProjectionProgress {
 export type DustGuaranteeTier = 2 | 3 | 4;
 
 export interface DustRerollRequest extends ProjectionEvaluationContext {
-  /** Current 5-slot (or partial) equipped build for the target actor. */
+  actorId: string;
+  recordId?: string;
+  statConstraints?: OptimizerStatConstraints;
   currentPieces: readonly FastArtifactPiece[];
-  /** Target +20 artifact to reshape (may be equipped or from inventory). */
   targetPiece: ProjectionArtifactInput;
-  /** Guarantee tier: 2 (normal), 3 (advanced), 4 (decreed). */
   guaranteeTier: DustGuaranteeTier;
-  /** Optional override for initial substat line count (`3` or `4`). */
   initialLinesOverride?: 3 | 4;
-  /** Optional explicit selection of 2 substats; when omitted, evaluates all 6 pairs and ranks them. */
   selectedPair?: readonly [SubstatStatKey, SubstatStatKey];
-  /** Whether to evaluate all 4-tier roll convolutions (`'exact'`) or average upgrade tier (`'average'`). Default `'exact'`. */
   tierPrecision?: 'exact' | 'average';
-  /** Number of histogram bins for gain distribution (default 20). */
   histogramBins?: number;
 }
 
@@ -153,21 +159,20 @@ export interface DustRerollResult {
   baseDamage: number;
   bestOption: DustPairOptionResult;
   allOptions: DustPairOptionResult[];
-  /** Optional estimate of equivalent domain runs if computed. */
   equivalentDomainRuns?: number;
 }
 
 export interface DustInventoryRankRequest extends ProjectionEvaluationContext {
-  currentPieces: readonly FastArtifactPiece[];
-  candidates: readonly ProjectionArtifactInput[];
+  actors: readonly ProjectionActorSpec[];
   guaranteeTier: DustGuaranteeTier;
-  setConstraint?: OptimizerSetConstraint;
   topN?: number;
   onProgress?: (progress: ProjectionProgress) => void;
   shouldAbort?: () => boolean;
 }
 
 export interface DustInventoryRankEntry {
+  actorId: string;
+  actorName: string;
   pieceId: string;
   slot: ArtifactSlot;
   setId: string;
@@ -195,21 +200,18 @@ export interface DustInventoryRankResult {
  * =========================== */
 
 export interface ElixirAnalysisRequest extends ProjectionEvaluationContext {
-  currentPieces: readonly FastArtifactPiece[];
-  /** Target set ID to craft (defaults to the actor's primary set). */
-  targetSetId: string;
-  /** Optional slot filter (defaults to all 5 slots). */
+  actors: readonly ProjectionActorSpec[];
   slots?: readonly ArtifactSlot[];
-  /** Optional explicit main stats per variable slot; when omitted, auto-selects top relevant main stats. */
-  mainStatsBySlot?: Partial<Record<ArtifactSlot, readonly StatKey[]>>;
-  /** Optional fixed 2 substats per slot; when omitted, auto-picks top marginal substats. */
-  selectedSubstats?: readonly [SubstatStatKey, SubstatStatKey];
-  /** Number of Monte Carlo samples per candidate recipe (default 1500, seeded). */
+  topN?: number;
   samples?: number;
   seed?: number;
+  onProgress?: (progress: ProjectionProgress) => void;
+  shouldAbort?: () => boolean;
 }
 
 export interface ElixirOptionResult {
+  actorId: string;
+  actorName: string;
   slot: ArtifactSlot;
   setId: string;
   mainStat: StatKey;
@@ -228,7 +230,7 @@ export interface ElixirOptionResult {
 
 export interface ElixirAnalysisResult {
   baseDamage: number;
-  targetSetId: string;
+  targetSetId?: string;
   entries: ElixirOptionResult[];
 }
 
@@ -237,14 +239,13 @@ export interface ElixirAnalysisResult {
  * =========================== */
 
 export interface UpgradeDecisionRequest extends ProjectionEvaluationContext {
+  actorId: string;
+  recordId?: string;
+  statConstraints?: OptimizerStatConstraints;
   currentPieces: readonly FastArtifactPiece[];
-  /** Unfinished 5-star artifact (+0..+16). */
   candidatePiece: ProjectionArtifactInput;
-  /** Target damage threshold; defaults to `baseDamage` (i.e. beating current equipped build). */
   targetDamage?: number;
-  /** Optional custom target gain ratio (e.g. `0.02` for +2% over baseline). */
   targetGainRatio?: number;
-  /** Monte Carlo samples when missing 4th substat or >=4 remaining rolls (default 2000, seeded). */
   samples?: number;
   seed?: number;
 }
@@ -288,11 +289,8 @@ export type EnhanceStrategyPreset = 'strict' | 'standard' | 'relaxed';
 
 export interface EnhanceStrategyConfig {
   preset: EnhanceStrategyPreset;
-  /** Minimum effective substats required on a +0 piece to test/level it. */
   minUsefulInitialSubstats: number;
-  /** Whether a 3-line piece with (minUsefulInitialSubstats - 1) useful lines is leveled to +4 to check the 4th line. */
   gambleThreeLineToPlus4: boolean;
-  /** Minimum total useful rolls required at +8 / +12 / +16 to continue leveling. */
   checkpointMinUsefulRolls: {
     '8': number;
     '12': number;
@@ -303,15 +301,10 @@ export interface EnhanceStrategyConfig {
 export interface FarmingChannelConfig {
   id: string;
   label: string;
-  /** Target set being farmed in domain (or primary 4pc set). */
   domainSetId: string;
-  /** Secondary set dropped in the same domain (optional; useful for 2+2). */
   companionSetId?: string;
-  /** Probability that a 5-star drop belongs to `domainSetId` (default 0.5). */
   targetSetProbability?: number;
-  /** Feed rejected 5-star drops into Strongbox (3 -> 1) for this set ID. */
   strongboxSetId?: string;
-  /** Optional Sanctifying Elixir crafts applied periodically during farming. */
   elixirSchedule?: {
     everyRuns: number;
     slot: ArtifactSlot | 'auto-weakest';
@@ -322,20 +315,15 @@ export interface FarmingChannelConfig {
 }
 
 export interface FarmingEvolutionRequest extends ProjectionEvaluationContext {
+  actors: readonly ProjectionActorSpec[];
   startMode: FarmingStartMode;
   /** Solver algorithm: `'analytic'` (FORM exact distribution / order statistics, default) or `'monte-carlo'` (full nonlinear trajectory sim). */
   solver?: FarmingSolverMode;
-  currentPieces: readonly FastArtifactPiece[];
   initialInventory?: readonly FastArtifactPiece[];
-  setConstraint: OptimizerSetConstraint;
   channel: FarmingChannelConfig;
-  /** Maximum domain runs to simulate (20 resin/run). */
   maxRuns: number;
-  /** Explicit checkpoint run numbers (auto-generated if omitted). */
   checkpoints?: readonly number[];
-  /** Daily resin used to convert runs -> days (default 180). */
   resinPerDay?: number;
-  /** Parallel seeded trajectories (default 800). */
   trials?: number;
   seed?: number;
   onProgress?: (progress: ProjectionProgress) => void;
@@ -361,16 +349,24 @@ export interface SlotWeaknessDiagnosis {
   slot: ArtifactSlot;
   currentPieceId: string | null;
   replaceProbabilityAtEnd: number;
-  /** Expected damage gain if this single slot were replaced by an end-of-horizon farmed piece. */
   marginalSlotGain: number;
-  /** Share of total single-slot improvement potential (`0..1`). */
   weaknessShare: number;
-  /** Approximate percentile of current piece among end-of-horizon farmed pieces (`0..1`). */
   currentPercentile: number;
 }
 
+export interface ActorEvolutionBreakdown {
+  actorId: string;
+  actorName: string;
+  expectedGain: number;
+  expectedGainRatio: number;
+  contributionShare: number;
+  replaceProbabilityAtEnd: number;
+  slotDiagnosis: SlotWeaknessDiagnosis[];
+  weakestSlot: ArtifactSlot | null;
+}
+
 export interface FarmingEvolutionResult {
-  solverUsed?: FarmingSolverMode;
+  solverUsed: FarmingSolverMode;
   baseDamage: number;
   trials: number;
   maxRuns: number;
@@ -379,16 +375,15 @@ export interface FarmingEvolutionResult {
   finalGainHistogram: DistributionBin[];
   slotDiagnosis: SlotWeaknessDiagnosis[];
   offPieceSlotRate: Readonly<Record<ArtifactSlot, number>>;
+  actorBreakdowns: ActorEvolutionBreakdown[];
   elapsedMs: number;
 }
 
 export interface FarmingRoiCompareRequest extends ProjectionEvaluationContext {
+  actors: readonly ProjectionActorSpec[];
   startMode: FarmingStartMode;
-  /** Solver algorithm: `'analytic'` (FORM exact distribution, default) or `'monte-carlo'` (full nonlinear trajectory sim). */
   solver?: FarmingSolverMode;
-  currentPieces: readonly FastArtifactPiece[];
   initialInventory?: readonly FastArtifactPiece[];
-  setConstraint: OptimizerSetConstraint;
   runs: number;
   resinPerDay?: number;
   channels: readonly FarmingChannelConfig[];
@@ -396,6 +391,14 @@ export interface FarmingRoiCompareRequest extends ProjectionEvaluationContext {
   seed?: number;
   onProgress?: (progress: ProjectionProgress) => void;
   shouldAbort?: () => boolean;
+}
+
+export interface ActorRoiContribution {
+  actorId: string;
+  actorName: string;
+  expectedGain: number;
+  expectedGainRatio: number;
+  contributionShare: number;
 }
 
 export interface FarmingRoiCompareEntry {
@@ -416,11 +419,12 @@ export interface FarmingRoiCompareEntry {
   netExpBalance: number;
   slotReplaceRate: Readonly<Record<ArtifactSlot, number>>;
   offPieceSlotRate: Readonly<Record<ArtifactSlot, number>>;
+  actorContributions: ActorRoiContribution[];
   gainHistogram: DistributionBin[];
 }
 
 export interface FarmingRoiCompareResult {
-  solverUsed?: FarmingSolverMode;
+  solverUsed: FarmingSolverMode;
   baseDamage: number;
   runs: number;
   resin: number;
@@ -436,20 +440,17 @@ export type GeneratorMode = 'budget-optimal' | 'farming-quantile' | 'random-samp
 export type GeneratorRollTierPolicy = 'average' | 'high' | 'max' | 'random';
 
 export interface ArtifactGenerateRequest extends ProjectionEvaluationContext {
+  actorId: string;
+  recordId?: string;
+  statConstraints?: OptimizerStatConstraints;
   mode: GeneratorMode;
   setConstraint: OptimizerSetConstraint;
-  /** Explicit main stats for sands/goblet/circlet (auto-chosen for max damage if omitted). */
   mainStats?: Partial<Record<'sands' | 'goblet' | 'circlet', StatKey>>;
-  /** Budget mode: total effective substat rolls across all 5 pieces (e.g. 20, 24, 28, 32). */
   totalEffectiveRolls?: number;
-  /** Budget mode: roll tier quality policy. */
   rollTierPolicy?: GeneratorRollTierPolicy;
-  /** Budget mode: initial substat line count per piece (`3` or `4`, default `4`). */
   initialLines?: 3 | 4;
-  /** Farming quantile mode: target domain runs & percentile (`0.25` | `0.5` | `0.75` | `0.9`). */
   targetRuns?: number;
   targetQuantile?: number;
-  /** Random sample mode: source channel, target slot (or `'all'` for 5-piece set), count, and optional elixir choices. */
   sampleSource?: 'domain' | 'strongbox' | 'elixir';
   sampleSlot?: ArtifactSlot | 'all';
   sampleCount?: number;
@@ -474,154 +475,4 @@ export interface ArtifactGenerateResult {
   totalEffectiveRolls: number;
   constraintsSatisfied: boolean;
   summary: string;
-}
-
-/* ===========================
- * 6. Team Joint Projection (全队联合推演)
- * =========================== */
-
-export interface TeamProjectionActorSpec {
-  actorId: string;
-  actorName: string;
-  currentPieces: readonly FastArtifactPiece[];
-  setConstraint: OptimizerSetConstraint;
-  statConstraints?: OptimizerStatConstraints;
-  /** Optional +20 candidates (equipped + inventory) for cross-actor Dust ranking. */
-  dustCandidates?: readonly ProjectionArtifactInput[];
-}
-
-export interface TeamProjectionContext {
-  project: Project;
-  recordIds: readonly string[];
-  actors: readonly TeamProjectionActorSpec[];
-  candidateSets: readonly ArtifactSetDefinition[];
-  artifactMain: ArtifactMainTable;
-  probability: ArtifactProbabilityTable;
-  substatTiers: FiveStarSubstatTierTable;
-  forceCritMode?: AnalysisCritMode;
-  panelConstraintMode?: PanelConstraintMode;
-}
-
-export interface TeamFarmingEvolutionRequest extends TeamProjectionContext {
-  startMode: FarmingStartMode;
-  solver?: FarmingSolverMode;
-  initialInventory?: readonly FastArtifactPiece[];
-  channel: FarmingChannelConfig;
-  maxRuns: number;
-  checkpoints?: readonly number[];
-  resinPerDay?: number;
-  trials?: number;
-  seed?: number;
-  onProgress?: (progress: ProjectionProgress) => void;
-  shouldAbort?: () => boolean;
-}
-
-export interface TeamActorEvolutionBreakdown {
-  actorId: string;
-  actorName: string;
-  expectedGain: number;
-  expectedGainRatio: number;
-  /** Share of total summed team gain potential across actors (`0..1`). */
-  contributionShare: number;
-  replaceProbabilityAtEnd: number;
-  slotDiagnosis: SlotWeaknessDiagnosis[];
-  weakestSlot: ArtifactSlot | null;
-}
-
-export interface TeamFarmingEvolutionResult {
-  solverUsed: FarmingSolverMode;
-  baseDamage: number;
-  trials: number;
-  maxRuns: number;
-  resinPerDay: number;
-  points: FarmingCheckpointPoint[];
-  finalGainHistogram: DistributionBin[];
-  actorBreakdowns: TeamActorEvolutionBreakdown[];
-  elapsedMs: number;
-}
-
-export interface TeamFarmingRoiCompareRequest extends TeamProjectionContext {
-  startMode: FarmingStartMode;
-  solver?: FarmingSolverMode;
-  initialInventory?: readonly FastArtifactPiece[];
-  runs: number;
-  resinPerDay?: number;
-  channels: readonly FarmingChannelConfig[];
-  trials?: number;
-  seed?: number;
-  onProgress?: (progress: ProjectionProgress) => void;
-  shouldAbort?: () => boolean;
-}
-
-export interface TeamActorRoiContribution {
-  actorId: string;
-  actorName: string;
-  expectedGain: number;
-  expectedGainRatio: number;
-  contributionShare: number;
-}
-
-export interface TeamFarmingRoiCompareEntry {
-  channelId: string;
-  label: string;
-  runs: number;
-  resin: number;
-  days: number;
-  baseDamage: number;
-  damage: QuantileSummary;
-  expectedGain: number;
-  expectedGainRatio: number;
-  gainPer1000Resin: number;
-  gainRatioPer1000Resin: number;
-  zeroGainProbability: number;
-  probGainAtLeast2Pct: number;
-  probGainAtLeast5Pct: number;
-  netExpBalance: number;
-  actorContributions: TeamActorRoiContribution[];
-  gainHistogram: DistributionBin[];
-}
-
-export interface TeamFarmingRoiCompareResult {
-  solverUsed: FarmingSolverMode;
-  baseDamage: number;
-  runs: number;
-  resin: number;
-  entries: TeamFarmingRoiCompareEntry[];
-  elapsedMs: number;
-}
-
-export interface TeamDustRankRequest extends TeamProjectionContext {
-  guaranteeTier: DustGuaranteeTier;
-  topN?: number;
-  onProgress?: (progress: ProjectionProgress) => void;
-  shouldAbort?: () => boolean;
-}
-
-export interface TeamDustRankEntry extends DustInventoryRankEntry {
-  actorId: string;
-  actorName: string;
-}
-
-export interface TeamDustRankResult {
-  baseDamage: number;
-  guaranteeTier: DustGuaranteeTier;
-  scannedCount: number;
-  entries: TeamDustRankEntry[];
-}
-
-export interface TeamElixirAnalysisRequest extends TeamProjectionContext {
-  slots?: readonly ArtifactSlot[];
-  topN?: number;
-  onProgress?: (progress: ProjectionProgress) => void;
-  shouldAbort?: () => boolean;
-}
-
-export interface TeamElixirOptionResult extends ElixirOptionResult {
-  actorId: string;
-  actorName: string;
-}
-
-export interface TeamElixirAnalysisResult {
-  baseDamage: number;
-  entries: TeamElixirOptionResult[];
 }

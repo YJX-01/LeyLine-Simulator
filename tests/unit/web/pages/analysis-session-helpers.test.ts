@@ -9,7 +9,7 @@ import {
   resolvePendingTimelineHandoff,
   resolveTimelineScopeCounts,
   resolveTimelineTargetDisplay,
-} from '../../../../src/web/src/pages/analysis/analysis-target-resolution';
+} from '../../../../src/web/src/domain/analysis/target-derivation';
 
 describe('analysis-target-resolution', () => {
   it('computes timeline scope counts and applies fallback priority cleanly', () => {

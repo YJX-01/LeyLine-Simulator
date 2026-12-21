@@ -41,23 +41,23 @@ import {
   type FactResolutionHost,
 } from './default-resolution';
 import { emptyDeps, emptyExcluded, emptyInputs, emptyReasons, fastDefinitionKey, fastDefinitionPartKey, firstOwn, originOf, own, part, stateFrameKey, subjectKey } from './definition-cache';
-import { collectEffectInstances, type EffectInstance } from './effects';
+import { collectEffectInstances, type RuntimeEffectInstance } from './effects';
 import { readExplicitFact, readIntervalStateFact, readScopedFact, readTargetInputAt, type FactLookupStore } from './fact-readers';
 
 export { emptyExcluded, fastDefinitionKey, hasMultipleOnField, originOf };
 
 export type BoundAttributeReader = (actorId: string, key: DefinitionRef, eventId: string, phase: CombatFrame['phase']) => Value | null | undefined;
 
-const emptyInstances: readonly EffectInstance[] = [];
+const emptyInstances: readonly RuntimeEffectInstance[] = [];
 
 /** All reads and memo entries belong to this invocation, including hypothetical candidate evaluations. */
 export class BoundEvaluator implements ContributionHost, FactResolutionHost {
   readonly actors: Map<string, CombatContext['actors'][number]>;
   readonly targets: Map<string, CombatContext['targets'][number]>;
   readonly events: Map<string, CombatContext['events'][number]>;
-  readonly instances: EffectInstance[];
-  readonly instancesByAttr = new Map<string, EffectInstance[]>();
-  readonly instancesByPort = new Map<string, EffectInstance[]>();
+  readonly instances: RuntimeEffectInstance[];
+  readonly instancesByAttr = new Map<string, RuntimeEffectInstance[]>();
+  readonly instancesByPort = new Map<string, RuntimeEffectInstance[]>();
   readonly effectRevisions = new Map<string, NonNullable<CombatContext['effectRevisions']>[number]>();
   readonly intervals = new Map<string, CombatContext['factIntervals']>();
   readonly overrides = new Map<string, CalculationFact>();
@@ -69,7 +69,7 @@ export class BoundEvaluator implements ContributionHost, FactResolutionHost {
   readonly subjectKey = subjectKey;
   readonly templateOf = (ref: DefinitionRef) => this.data.formulas.get(fastDefinitionKey(ref))?.configuration.template;
   private readonly factStore: FactLookupStore;
-  private readonly talentOps;
+  readonly hasSkillLevelBonus: boolean;
 
   constructor(
     readonly program: CompiledCalculation,
@@ -126,12 +126,7 @@ export class BoundEvaluator implements ContributionHost, FactResolutionHost {
       initialEventId: initialFrame.eventId,
       subjects: { team: context.team, actors: this.actors, targets: this.targets },
     };
-    this.talentOps = {
-      actor: this.actor.bind(this),
-      missing: this.missing.bind(this),
-      readFact: this.readFact.bind(this),
-      attribute: this.attribute.bind(this),
-    };
+    this.hasSkillLevelBonus = this.instancesByAttr.has(skillLevelBonusKey);
   }
 
   silent(frame: RuntimeReadFrame): boolean {
@@ -176,7 +171,7 @@ export class BoundEvaluator implements ContributionHost, FactResolutionHost {
     return readIntervalStateFact(this.factStore, subject, key, frame);
   }
 
-  confirmedPredicateDefaults(instance: EffectInstance): ReadonlyMap<string, Value> {
+  confirmedPredicateDefaults(instance: RuntimeEffectInstance): ReadonlyMap<string, Value> {
     const buffKey = fastDefinitionKey(instance.definition.buff ?? instance.definition.identity);
     const cacheKey = `${part(instance.owner.id)}|${part(buffKey)}`;
     const cached = this.confirmedPredicateCache.get(cacheKey);
@@ -253,10 +248,7 @@ export class BoundEvaluator implements ContributionHost, FactResolutionHost {
       return this.session.known(origin, 'refinement', { kind: 'quantity', unit: binding.type.unit, value: binding.values[actor.refinement - 1] }, [], binding.type);
     }
     if (binding.kind === 'talent-parameter') {
-      return readTalentParameter(
-        { context: this.context, actors: this.actors, hasSkillLevelBonus: this.instancesByAttr.has(skillLevelBonusKey), session: this.session, ops: this.talentOps },
-        binding, frame, origin, depth, silentMissing,
-      );
+      return readTalentParameter(this, binding, frame, origin, depth, silentMissing);
     }
     if (binding.kind === 'fact') return evaluateFactBinding(this, binding, frame, origin, silentMissing, bounds);
     return this.evalAttributeOrEnemyBinding(binding, frame, origin, depth);

@@ -1,3 +1,4 @@
+import { authoredHit, ordinaryHitInvocation } from '@leyline/schema/hit-bindings';
 import {
   DEFAULT_COMBAT_BASELINE,
   buildSchema,
@@ -7,6 +8,7 @@ import {
   definitionKey,
   elements,
   findBuildHit,
+  isTransformative,
   resolveStateOverrideSpans,
   subjectFacts,
   type AttributePanel,
@@ -17,8 +19,10 @@ import {
   type CalculationIssue,
   type CombatConditions,
   type CombatContext,
+  type CombatFrame,
   type DamageRequest,
   type DamageResult,
+  type EffectInstance,
   type Enemy,
   type EvaluationResult,
   type Project,
@@ -27,17 +31,23 @@ import {
 } from '@leyline/schema';
 import {
   createStructuredCombatContext,
+  evaluateStructuredReaction,
   grantedSceneEffects,
   onFieldActor,
   prepareStructuredBuilds,
   structuredTeamFeasibility,
 } from '../build/build-context';
 import { compiledData } from '../core/compile';
-import { calculationEffectInstanceId, collectEffectInstances, type EffectInstance as RuntimeEffectInstance } from '../runtime/effects';
+import { CalculationSession } from '../core/session';
+import { BoundEvaluator, emptyExcluded, originOf } from '../runtime/bound-evaluator';
+import type { RuntimeReadFrame } from '../runtime/contribution-merge';
+import { resolveInvocationPredicateGate } from '../runtime/default-resolution';
+import { calculationEffectInstanceId, collectEffectInstances, type RuntimeEffectInstance } from '../runtime/effects';
 import { compileCharacterActions } from './actions';
 import { resolveRecordedAction, type CharacterActionEntry } from './action-resolution';
 import { evaluateStateMachine } from './state-machine';
-import { type ProjectRuntime } from './project-frame';
+import { buildProjectFrame, type ProjectRuntime } from './project-frame';
+import { reactionOccurrence } from './project-reaction';
 import {
   emptyPanel,
   evaluateRuntimeHit,
@@ -534,5 +544,216 @@ export function projectBuffContext(project: Project, includeInstances = false) {
     teamFacts: prepared.runtime.context.team.facts,
     stateFrames: prepared.runtime.context.stateFrames,
     sceneGrants: grantedSceneEffects(prepared.runtime.team),
+  };
+}
+
+export interface SingleHitEvalRequest {
+  project: Project;
+  actorId: string;
+  recordId: string;
+  includeEffects?: boolean;
+}
+
+export interface SingleHitEvalResult {
+  status: DamageResult['status'];
+  value: number | null;
+  real: DamageResult;
+  effectInstances?: EffectInstance[];
+}
+
+function applyHitTargetCountOverride(record: RecordEntry, real: DamageResult): { value: number | null; real: DamageResult } {
+  if (!record.damage) return { value: real.value, real };
+  const facts = { ...record.facts, ...subjectFacts(record.damage.facts, { kind: 'event' }) };
+  const hit = facts.targetsHit?.value;
+  const damaged = facts.targetsDamaged?.value;
+  const zero = (hit?.kind === 'quantity' && hit.value === 0) || (damaged?.kind === 'quantity' && damaged.value === 0);
+  if (zero) {
+    return {
+      value: 0,
+      real: {
+        ...real,
+        value: 0,
+        diagnostics: [...real.diagnostics, '已记录未命中或没有目标受到伤害；上方公式保留理论单次命中值。'],
+      },
+    };
+  }
+  const unknown = (facts.targetsHit && hit === null && !(damaged?.kind === 'quantity' && damaged.value > 0))
+    || (facts.targetsDamaged && damaged === null);
+  if (unknown) {
+    return {
+      value: null,
+      real: { ...real, status: real.status === 'complete' ? 'partial' : real.status, value: null },
+    };
+  }
+  return { value: real.value, real };
+}
+
+/**
+ * Lightweight single-hit evaluator for calculator and point queries.
+ * Skips timeline sorting, full trace-to-reads projection, and cross-timeline objective checks.
+ */
+export function evaluateSingleHit(input: SingleHitEvalRequest): SingleHitEvalResult {
+  const prepared = prepareProjectRuntime(input.project);
+  if (!prepared.ok) {
+    const panel = emptyPanel(prepared.issues);
+    const real: DamageResult = {
+      status: prepared.issues.some(item => item.code === 'invalid-input') ? 'invalid' : 'partial',
+      value: null,
+      panel,
+      parts: { attack: null, multiplier: null, bonus: null, crit: null, defense: null, resistance: null },
+      baseDamage: null,
+      scaling: [],
+      diagnostics: prepared.issues.map(item => item.message),
+      issues: prepared.issues,
+    };
+    return { status: real.status, value: null, real };
+  }
+  const { runtime } = prepared;
+  if (input.project.actionStates?.length) {
+    evaluateProjectStates(runtime, input.project.actionStates);
+    updateHitOccurrences(runtime, input.project.timeline);
+  }
+  const record = input.project.timeline.find(entry => entry.id === input.recordId);
+  if (!record) {
+    const missingIssue = issue('unknown', `未找到伤害记录：${input.recordId}`);
+    const real: DamageResult = {
+      status: 'partial',
+      value: null,
+      panel: emptyPanel([missingIssue]),
+      parts: { attack: null, multiplier: null, bonus: null, crit: null, defense: null, resistance: null },
+      baseDamage: null,
+      scaling: [],
+      diagnostics: [missingIssue.message],
+      issues: [missingIssue],
+    };
+    return { status: 'partial', value: null, real };
+  }
+  const rawReal = evaluateRuntimeHit(runtime, input.actorId, record);
+  const { value, real } = applyHitTargetCountOverride(record, rawReal);
+  const effectInstances = input.includeEffects ? runtimeEffectViews(runtime, () => true) : undefined;
+  return {
+    status: real.status,
+    value: value !== null && Number.isFinite(value) ? value : null,
+    real,
+    ...(effectInstances ? { effectInstances } : {}),
+  };
+}
+
+export interface SingleHitScalarEvaluator {
+  evaluateScalar(
+    record: RecordEntry,
+    buffs?: Project['buffs'],
+    effectRevisions?: Project['effectRevisions'],
+  ): number | null;
+}
+
+/**
+ * Trace-free, panel-free scalar single-hit evaluator that compiles the team once and
+ * reuses the validated CombatContext across rapid buff/fact mutations (e.g. reverse damage search).
+ */
+export function createSingleHitScalarEvaluator(baseProject: Project): SingleHitScalarEvaluator | null {
+  const baseWorld: World = {
+    combatBaseline: baseProject.combatBaseline, candidate: baseProject.candidate, timeline: [],
+    stateOverrides: baseProject.stateOverrides, buffs: [], enemy: baseProject.enemy,
+    enemySegments: baseProject.enemySegments, reactionRules: baseProject.reactionRules,
+    actionStates: baseProject.actionStates, sceneEffects: baseProject.sceneEffects,
+  };
+  const prepared = prepareProjectRuntime(baseWorld);
+  if (!prepared.ok) return null;
+  const baseRuntime = prepared.runtime, data = compiledData(baseRuntime.team.program);
+  if (!data) return null;
+
+  return {
+    evaluateScalar(record, buffs, effectRevisions): number | null {
+      if (record.damage) {
+        const facts = { ...record.facts, ...subjectFacts(record.damage.facts, { kind: 'event' }) };
+        const hitVal = facts.targetsHit?.value, dmgVal = facts.targetsDamaged?.value;
+        if ((hitVal?.kind === 'quantity' && hitVal.value === 0) || (dmgVal?.kind === 'quantity' && dmgVal.value === 0)) return 0;
+        if ((facts.targetsHit && hitVal === null && !(dmgVal?.kind === 'quantity' && dmgVal.value > 0)) || (facts.targetsDamaged && dmgVal === null)) return null;
+      }
+
+      const build = baseRuntime.builds.get(record.actor);
+      const event = projectCalculationEvent(record, build, undefined, baseProject.combatBaseline);
+      const normalizedRevisions = effectRevisions?.length
+        ? effectRevisions.map(({ instanceId, disabled, value }) => ({ instanceId, disabled, ...(value ? { value: { kind: 'quantity' as const, ...value } } : {}) }))
+        : undefined;
+      const context: CombatContext = { ...baseRuntime.context, events: [event], buffs: buffs ?? [], effectRevisions: normalizedRevisions };
+      if (!baseProject.stateOverrides?.length && !record.fieldSwitch) {
+        const observations = (record.damage?.facts ?? record.reactionEvent?.facts)?.filter(row => row.values.onField?.provenance !== 'preset');
+        const before: Record<string, Record<string, CalculationFact>> = {}, after: Record<string, Record<string, CalculationFact>> = {};
+        for (const actorId of baseRuntime.builds.keys()) {
+          const obs = observations?.find(row => row.subject.kind === 'actor' && row.subject.id === actorId)?.values.onField;
+          const factEntry: CalculationFact = { value: { kind: 'boolean', value: obs?.value?.kind === 'boolean' ? obs.value.value : actorId === record.actor }, provenance: obs ? 'derived' : 'preset', sourceRefs: [] };
+          before[actorId] = { onField: factEntry }; after[actorId] = { onField: factEntry };
+        }
+        event.derivedStates = { before, after };
+      } else {
+        attachFieldPresenceStates({ ...baseWorld, timeline: [record], buffs, effectRevisions }, context);
+      }
+      const evalRuntime: Runtime = { ...baseRuntime, context };
+
+      if (record.sceneHit) {
+        const res = evaluateRuntimeHit(evalRuntime, record.actor, record);
+        return res.value !== null && Number.isFinite(res.value) ? res.value : null;
+      }
+      if (record.reactionEvent) {
+        const family = record.reactionEvent.family, builtinRef = (id: string) => ({ namespace: 'builtin' as const, id });
+        if (isTransformative(family) ? !data.attributes.has(definitionKey(builtinRef('attribute.reaction.' + family + '.coefficient'))) : !data.aggregates.has(definitionKey(builtinRef(family)))) return null;
+        const output = reactionOccurrence(record.id, record.reactionEvent, id => buildProjectFrame(evalRuntime, id, record).frame, id => data.attributes.has(definitionKey(builtinRef('attribute.' + id))));
+        const total = evaluateStructuredReaction(baseRuntime.team, context, output).totals.all;
+        return total.state === 'known' && total.value.kind === 'quantity' && Number.isFinite(total.value.value) ? total.value.value : null;
+      }
+
+      const damage = record.damage;
+      if (!damage || !build) return null;
+      const selected = findBuildHit(build, damage.hit);
+      if (!selected) return null;
+      const { talent, hit } = selected;
+      if (hit.coordinated || (damage.hitOrdinal !== undefined && damage.hitOrdinal > (hit.selection?.repetitions ?? 0)) || (talent?.noIndependentDamage && hit.origin !== 'triggered') || (hit.snapshot?.sourceKind && damage.capture?.recordId)) {
+        const res = evaluateRuntimeHit(evalRuntime, record.actor, record);
+        return res.value !== null && Number.isFinite(res.value) ? res.value : null;
+      }
+      if (damage.reaction !== null && damage.reaction !== 'none' && damage.reaction.trigger === null) return null;
+      const reactionMode = damage.reaction === null ? null : damage.reaction === 'none' ? 'none' : damage.reaction.type;
+      if (hit.reactions === false && reactionMode && reactionMode !== 'none') return null;
+
+      const { frame } = buildProjectFrame(evalRuntime, record.actor, record);
+      const family = authoredHit(build.character.metadata, talent?.id, hit.id)?.family;
+      const selectedFamily = typeof family === 'string' ? family : !talent ? Object.keys(hit.damage)[0] : 'ordinary';
+      const output = hit.damage[selectedFamily];
+      if (!output) return null;
+      const element = frame.hit?.element ?? hit.element;
+      const invocation = selectedFamily === 'ordinary' && element !== hit.element ? ordinaryHitInvocation({ ...hit, element }, output.predicate) : output;
+      const critFact: CalculationFact = hit.critical === 'always'
+        ? { value: { kind: 'enum', value: 'critical' }, provenance: 'derived', sourceRefs: hit.sources }
+        : damage.crit === null
+          ? { value: { kind: 'enum', value: 'expected' }, provenance: 'preset', sourceRefs: [] }
+          : { value: { kind: 'enum', value: damage.crit }, provenance: 'explicit', sourceRefs: [] };
+      const reactionFact: CalculationFact = reactionMode === null
+        ? { value: { kind: 'enum', value: 'none' }, provenance: 'preset', sourceRefs: [] }
+        : { value: { kind: 'enum', value: reactionMode }, provenance: 'explicit', sourceRefs: [] };
+      const evalFrame: CombatFrame = {
+        ...frame, ownerId: record.actor, recipientId: record.actor, contributorId: null,
+        facts: { ...frame.facts, critMode: critFact, reactionMode: reactionFact },
+        hit: { skillId: talent?.id ?? null, hitId: hit.id, element, category: hit.category, family: selectedFamily, origin: hit.origin, reactionId: reactionMode && reactionMode !== 'none' ? reactionMode : null },
+      };
+
+      const session = new CalculationSession(invocation.formula, true);
+      const evaluator = new BoundEvaluator(baseRuntime.team.program, data, context, invocation, session, evalFrame);
+      const readFrame: RuntimeReadFrame = { ...evalFrame, excluded: emptyExcluded, instance: null };
+      if (invocation.predicate) {
+        const compiled = data.formulas.get(definitionKey(invocation.formula));
+        if (!compiled) return null;
+        const gate = resolveInvocationPredicateGate(evaluator.binding(invocation.predicate, { ...readFrame, ignorePresets: true }, originOf(compiled.definition, '/invocation/predicate'), 0), session);
+        if (gate.kind === 'passthrough') return gate.value.state === 'known' && gate.value.value.kind === 'quantity' && Number.isFinite(gate.value.value.value) ? gate.value.value.value : null;
+        if (gate.kind === 'invalid-type') return null;
+        if (gate.kind === 'excluded') {
+          const outType = compiled.definition.outputs[invocation.output]?.type;
+          return outType?.kind === 'quantity' && outType.unit === 'damage' ? 0 : null;
+        }
+      }
+      const out = evaluator.formula(invocation.formula, invocation.bindings, invocation.output, readFrame, 0, true).outputs[invocation.output];
+      return out?.state === 'known' && out.value.kind === 'quantity' && Number.isFinite(out.value.value) ? out.value.value : null;
+    },
   };
 }

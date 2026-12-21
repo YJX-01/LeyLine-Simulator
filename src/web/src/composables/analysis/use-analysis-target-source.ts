@@ -1,28 +1,29 @@
 import { computed, ref, shallowRef, watch, type Ref, type ShallowRef } from 'vue';
 import type { Project } from '@leyline/schema';
-import type { AnalysisSourceKind, VisualizationTargetInput } from '../../domain/analysis/types';
-import { realElementLabel } from '../../domain/shared/workbench-labels';
-import { loadSavedDamage } from '../../platform/saved-damage';
-import type { TimelineTimeRange } from '../../stores/axis/axis-editor';
-import type { TimelineAnalysisScope } from '../../stores/workspace/calculator-session';
 import {
   buildTimelineTargetKey,
+  collectEquippedByOthersIds,
+  collectEquippedOutsideTeamIds,
+  computeTimelineDurationBoundsMs,
+  deriveSavedDamageContext,
+  resolveActiveAccountCharacter,
   resolveActiveDocumentActors,
   resolveAnalysisDisplayLabels,
   resolveAutoFallbackTimelineScope,
   resolveFavoriteLevelsMap,
   resolvePendingTimelineHandoff,
   resolveTimelineScopeCounts,
-  resolveTimelineTargetDisplay,
-} from './analysis-target-resolution';
-import {
-  collectEquippedByOthersIds,
-  collectEquippedOutsideTeamIds,
-  computeTimelineDurationBoundsMs,
-  deriveSavedDamageContext,
-  resolveActiveAccountCharacter,
   resolveTimelineScopeRecordIds,
-} from './analysis-target-derivation';
+  resolveTimelineTargetDisplay,
+} from '../../domain/analysis/target-derivation';
+import type {
+  AnalysisSourceKind,
+  TimelineAnalysisScope,
+  TimelineAnalysisTimeRange,
+  VisualizationTargetInput,
+} from '../../domain/analysis/types';
+import { realElementLabel } from '../../domain/shared/workbench-labels';
+import { loadSavedDamage } from '../../platform/saved-damage';
 import type { AnalysisPageSession, AnalysisTargetContext, LoadedSavedDamageState } from './damage-analysis-types';
 
 function createAnalysisTargetDerivers(
@@ -215,7 +216,7 @@ export function useAnalysisTargetSource(session: AnalysisPageSession) {
   const analysisSource = ref<AnalysisSourceKind>('calculator');
   const timelineScope = ref<TimelineAnalysisScope>('all');
   const pendingAxisSelection = ref<string[] | null>(null);
-  const pendingAxisTimeRange = ref<TimelineTimeRange | null>(null);
+  const pendingAxisTimeRange = ref<TimelineAnalysisTimeRange | null>(null);
   const pendingScopeAutoFallback = ref(false);
   const savedPickerOpen = ref(false);
   const loadedSaved = shallowRef<LoadedSavedDamageState>();
@@ -287,7 +288,7 @@ export function useAnalysisTargetSource(session: AnalysisPageSession) {
     }
   }
 
-  function updateTimelineRange(range: TimelineTimeRange | null) {
+  function updateTimelineRange(range: TimelineAnalysisTimeRange | null) {
     pendingAxisTimeRange.value = null;
     preview.clear();
     viz.reset();

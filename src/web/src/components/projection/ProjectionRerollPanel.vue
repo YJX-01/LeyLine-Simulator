@@ -2,10 +2,9 @@
 import { computed, ref, watch } from 'vue';
 import type {
   ArtifactSlot,
+  DustInventoryRankEntry,
   DustPairOptionResult,
   ElixirOptionResult,
-  TeamDustRankEntry,
-  TeamElixirOptionResult,
 } from '@leyline/engine';
 import type { StatKey, SubstatStatKey } from '@leyline/schema';
 import { accountSlotLabels, type AccountArtifact } from '../../domain/account/account';
@@ -23,9 +22,7 @@ import type {
   ProjectionProgressPayload,
   ProjectionRerollSubtab,
   TeamActorInputOption,
-  TeamDustRankResult,
   TeamDustRankTaskPayload,
-  TeamElixirAnalysisResult,
   TeamElixirTaskPayload,
   UpgradeDecisionResult,
   UpgradeDecisionTaskPayload,
@@ -44,13 +41,9 @@ import {
   formatProjectionStat,
   formatSignedDamage,
   formatSignedGainPct,
+  type SetEntry,
+  type TeamActorOptionInput,
 } from './projection-charts';
-
-interface SetEntry {
-  id: string;
-  name: string;
-  rarities: number[];
-}
 
 const props = defineProps<{
   sets: readonly SetEntry[];
@@ -66,9 +59,9 @@ const props = defineProps<{
   elixirResult: ElixirAnalysisResult | null;
   upgradeResult: UpgradeDecisionResult | null;
   isTeamMode?: boolean;
-  teamActors?: readonly { actorId: string; actorName: string; defaultSetConstraint: OptimizerSetConstraint }[];
-  teamDustRankResult?: TeamDustRankResult | null;
-  teamElixirResult?: TeamElixirAnalysisResult | null;
+  teamActors?: readonly TeamActorOptionInput[];
+  teamDustRankResult?: DustInventoryRankResult | null;
+  teamElixirResult?: ElixirAnalysisResult | null;
 }>();
 
 const emit = defineEmits<{
@@ -306,7 +299,7 @@ watch(activeElixirResult, () => {
   selectedElixirIndex.value = 0;
 });
 
-const selectedElixirEntry = computed<ElixirOptionResult | TeamElixirOptionResult | null>(() => {
+const selectedElixirEntry = computed<ElixirOptionResult | null>(() => {
   const entries = activeElixirResult.value?.entries ?? [];
   if (!entries.length) return null;
   return entries[selectedElixirIndex.value] ?? entries[0];
@@ -507,12 +500,12 @@ function runElixir() {
   });
 }
 
-function teamActorOfDust(entry: unknown): string {
-  return (entry as TeamDustRankEntry).actorName ?? '';
+function teamActorOfDust(entry: DustInventoryRankEntry): string {
+  return entry.actorName;
 }
 
-function teamActorOfElixir(entry: unknown): string {
-  return (entry as TeamElixirOptionResult).actorName ?? '';
+function teamActorOfElixir(entry: ElixirOptionResult): string {
+  return entry.actorName;
 }
 
 function runUpgrade() {
@@ -848,7 +841,7 @@ function handleRowKeydown(event: KeyboardEvent, action: () => void) {
           <h3 :title="isTeamMode ? '跨全队所有角色对比祝圣之霜定制收益，按全队每颗霜提伤从高到低排列' : '对比五个部位定制圣遗物的性价比，按每颗霜提伤从高到低排列'">
             {{ isTeamMode ? '全队定制总榜（按每颗霜提伤排序）' : '各部位定向合成收益排行' }}
           </h3>
-          <span v-if="!isTeamMode && elixirResult" class="meta-pill">
+          <span v-if="!isTeamMode && elixirResult?.targetSetId" class="meta-pill">
             {{ setNameMap.get(elixirResult.targetSetId) ?? elixirResult.targetSetId }}
           </span>
           <span v-else class="meta-pill" title="已综合对比全队角色各部位定制方案">共 {{ activeElixirResult.entries.length }} 项推荐</span>

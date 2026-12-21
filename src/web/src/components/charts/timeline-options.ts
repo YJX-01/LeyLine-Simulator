@@ -1,4 +1,4 @@
-import type { TimelineEvolutionData } from '../../domain/analysis/chart-data';
+import type { TimelineEvolutionData } from '../../domain/analysis/chart-series';
 import type { ChartOption } from './echarts-engine';
 import {
   baseTooltipStyle,

@@ -2,7 +2,7 @@ import type {
   CompositionSlice,
   HierarchyActorNode,
   SankeyGraphData,
-} from '../../domain/analysis/chart-data';
+} from '../../domain/analysis/chart-composition';
 import type { FormulaFormat } from '../../domain/shared/formula-tree';
 import type { ChartOption } from './echarts-engine';
 import {

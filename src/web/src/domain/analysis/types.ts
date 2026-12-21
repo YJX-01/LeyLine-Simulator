@@ -6,16 +6,15 @@ import type {
   MarginalStatKey,
   MultiplierDiffResult,
   OptimizerCandidate,
-  OptimizerProgress,
   OptimizerSearchMode,
   OptimizerSetConstraint,
   OptimizerStatConstraints,
+  ReverseSearchProgress,
   RollTierMode,
   SubstatMarginalResult,
 } from '@leyline/engine';
 import type {
   AccountArtifact,
-  ArtifactSetDefinition,
   CalculatorDamageGroup,
   DamageCalculatorDocument,
   DamageRequest,
@@ -28,16 +27,24 @@ import type {
   StatKey,
   Value,
 } from '@leyline/schema';
-import type {
-  ProjectionProgressPayload,
-  ProjectionTaskPayload,
-  ProjectionTaskResult,
-} from '../projection/types';
-import type { AnalysisSourceKind, VisualizationTargetInput } from './target-types';
 import type { CalculatorBuff, CalculatorHitChoice, CardTone } from '../calculator/worker';
 import type { SingleContributorReaction } from '../workbench/real-project';
 
-export type { AnalysisSourceKind, VisualizationTargetInput };
+export type AnalysisSourceKind = 'calculator' | 'timeline';
+export type TimelineAnalysisScope = 'selection' | 'time-range' | 'objective' | 'all';
+
+export interface TimelineAnalysisTimeRange {
+  startMs: number;
+  endMs: number;
+}
+
+export interface VisualizationTargetInput {
+  source: AnalysisSourceKind;
+  project: Project;
+  recordIds: readonly string[];
+  actorId?: string;
+  baseline?: Project;
+}
 
 /** Per-actor substat marginal result measured against the entire target damage set. */
 export interface ActorMarginalBreakdown {
@@ -88,7 +95,7 @@ export interface TeamActorOptimizationOption {
   statConstraints?: OptimizerStatConstraints;
 }
 
-/** Options controlling expected-damage artifact loadout optimization. */
+/** Options controlling expected-damage artifact loadout optimization (P-07: untouched). */
 export interface ArtifactOptimizationOptions {
   setConstraint: OptimizerSetConstraint;
   statConstraints?: OptimizerStatConstraints;
@@ -96,11 +103,8 @@ export interface ArtifactOptimizationOptions {
   prefilterLimitPerBucket?: number;
   topK?: number;
   filter?: OptimizerInventoryFilter;
-  /** Single-actor (default) or multi-actor disjoint team joint optimization. */
   mode?: 'single' | 'team';
-  /** Participating team actors when `mode === 'team'`. */
   teamActors?: readonly TeamActorOptimizationOption[];
-  /** Team set preset (default `'fixed-existing-sets'`). */
   teamSetPreset?: 'fixed-existing-sets' | 'custom';
 }
 
@@ -127,7 +131,6 @@ export interface OptimizationCandidateView {
   deltaPercent: number | null;
   panel: OptimizerCandidate['panel'];
   multiplierDiff: MultiplierDiffResult | null;
-  /** Present when optimizing one or more actors against a timeline target (or team joint mode). */
   actors?: readonly OptimizationCandidateActorView[];
 }
 
@@ -171,27 +174,19 @@ export type ReverseOrdinaryReaction = 'none' | 'vaporize' | 'melt' | 'aggravate'
 
 /** Optional user-locked specific hit or standalone reaction. */
 export type ReverseLockedHit =
-  | { kind: 'hit'; hitRef: HitRef; hitId: string }
+  | { kind: 'hit'; hitRef: HitRef; hitId: string; damage?: DamageRequest }
   | { kind: 'reaction'; family: SingleContributorReaction; element?: ProjectReaction['element']; coefficient?: number };
 
-/** Input options controlling reverse damage inference. */
+/** Core filter options controlling reverse damage inference (<= 8 fields). */
 export interface ReverseDamageOptions {
   targetDamage: number;
   critFilter: ReverseCritFilter;
   includeStandaloneReactions: boolean;
   damageGroups?: readonly ReverseDamageGroupFilter[];
-  lockedHit?: ReverseLockedHit;
-  lockedHitDamage?: DamageRequest;
   reactions?: readonly ReverseOrdinaryReaction[];
   elements?: readonly Element[];
-  partyInfusion?: 'any' | 'none' | PartyInfusionElement;
-  personalInfusion?: 'any' | 'true' | 'false';
-  absorbedElement?: 'any' | 'none' | Element;
   buffConstraints: Readonly<Record<string, ReverseBuffConstraint>>;
   enableBinarySearchStacks: boolean;
-  stellarSwirlCoefficients?: Readonly<Record<string, number>>;
-  maxResults?: number;
-  maxEvaluations?: number;
 }
 
 /** Input payload for running reverse damage search. */
@@ -200,23 +195,18 @@ export interface ReverseDamageInput {
   actorId: string;
   team?: { id: string; name: string };
   options: ReverseDamageOptions;
+  lockedHit?: ReverseLockedHit;
+  infusion?: {
+    party?: 'any' | 'none' | PartyInfusionElement;
+    personal?: 'any' | 'true' | 'false';
+    absorbed?: 'any' | 'none' | Element;
+  };
+  maxResults?: number;
+  maxEvaluations?: number;
 }
 
 /** Live progress event emitted during reverse damage search. */
-export interface ReverseDamageProgress {
-  phase: 'preparing' | 'scanning-hits' | 'searching-buffs' | 'refining-matches' | 'completed';
-  hitsTotal: number;
-  hitsScanned: number;
-  hitsPruned: number;
-  stageDone: number;
-  stageTotal: number;
-  currentLabel?: string;
-  evaluated: number;
-  pruned: number;
-  matchesFound: number;
-  bestAbsDelta?: number;
-  ratio: number;
-}
+export type ReverseDamageProgress = ReverseSearchProgress;
 
 /** Concise active buff summary attached to a reverse damage match. */
 export interface ReverseActiveBuffSummary {
@@ -285,110 +275,3 @@ export interface ReverseSearchEstimate {
   lockedOffCount: number;
   estimatedCombinations: number;
 }
-
-/** Worker request for damage visualization analysis. */
-export interface VisualizeWorkerRequest {
-  taskId: number;
-  kind: 'visualize';
-  document?: DamageCalculatorDocument;
-  target?: VisualizationTargetInput;
-  options: VisualizationOptions;
-}
-
-/** Worker request for streaming artifact optimization. */
-export interface OptimizeWorkerRequest {
-  taskId: number;
-  kind: 'optimize';
-  document?: DamageCalculatorDocument;
-  target?: VisualizationTargetInput;
-  inventory: readonly AccountArtifact[];
-  candidateSets: readonly ArtifactSetDefinition[];
-  actorId?: string;
-  equippedByOthersIds?: readonly string[];
-  favoriteIds?: readonly string[];
-  options: ArtifactOptimizationOptions;
-}
-
-/** Worker request for streaming reverse damage inference. */
-export interface ReverseWorkerRequest {
-  taskId: number;
-  kind: 'reverse';
-  input: ReverseDamageInput;
-}
-
-/** Worker request for streaming artifact projection analysis. */
-export interface ProjectionWorkerRequest {
-  taskId: number;
-  kind: 'projection';
-  payload: ProjectionTaskPayload;
-}
-
-/** Request payload posted to `analysis.worker.ts`. */
-export type AnalysisWorkerRequest =
-  | VisualizeWorkerRequest
-  | OptimizeWorkerRequest
-  | ReverseWorkerRequest
-  | ProjectionWorkerRequest;
-
-/** Worker response carrying damage visualization results. */
-export interface VisualizeWorkerResponse {
-  taskId: number;
-  kind: 'visualize';
-  result?: VisualizationAnalysisResult;
-  error?: string;
-}
-
-/** Streaming worker progress event emitted during artifact optimization. */
-export interface OptimizeProgressWorkerResponse {
-  taskId: number;
-  kind: 'optimize-progress';
-  progress: OptimizerProgress;
-}
-
-/** Final worker response carrying artifact optimization results or error. */
-export interface OptimizeResultWorkerResponse {
-  taskId: number;
-  kind: 'optimize-result';
-  result?: ArtifactOptimizationResult;
-  error?: string;
-}
-
-/** Streaming worker progress event emitted during reverse damage inference. */
-export interface ReverseProgressWorkerResponse {
-  taskId: number;
-  kind: 'reverse-progress';
-  progress: ReverseDamageProgress;
-}
-
-/** Final worker response carrying reverse damage inference results or error. */
-export interface ReverseResultWorkerResponse {
-  taskId: number;
-  kind: 'reverse-result';
-  result?: ReverseDamageResult;
-  error?: string;
-}
-
-/** Streaming worker progress event emitted during artifact projection. */
-export interface ProjectionProgressWorkerResponse {
-  taskId: number;
-  kind: 'projection-progress';
-  progress: ProjectionProgressPayload;
-}
-
-/** Final worker response carrying artifact projection result or error. */
-export interface ProjectionResultWorkerResponse {
-  taskId: number;
-  kind: 'projection-result';
-  result?: ProjectionTaskResult;
-  error?: string;
-}
-
-/** Response payload returned from `analysis.worker.ts`. */
-export type AnalysisWorkerResponse =
-  | VisualizeWorkerResponse
-  | OptimizeProgressWorkerResponse
-  | OptimizeResultWorkerResponse
-  | ReverseProgressWorkerResponse
-  | ReverseResultWorkerResponse
-  | ProjectionProgressWorkerResponse
-  | ProjectionResultWorkerResponse;

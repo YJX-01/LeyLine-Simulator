@@ -14,7 +14,7 @@ import {
 } from '@leyline/schema';
 import type { CompiledData } from '../core/compile';
 
-export interface EffectInstance {
+export interface RuntimeEffectInstance {
   id: string;
   owner: CombatActor;
   definition: EffectDefinition;
@@ -273,7 +273,7 @@ function resolveBuffIntervals(
 }
 
 function collectBuffIntervalInstances(
-  result: EffectInstance[],
+  result: RuntimeEffectInstance[],
   owner: CombatActor,
   definition: EffectDefinition,
   buffRef: DefinitionRef,
@@ -298,7 +298,7 @@ function collectBuffIntervalInstances(
 }
 
 function collectDuringTeamIntervalInstances(
-  result: EffectInstance[],
+  result: RuntimeEffectInstance[],
   context: CombatContext,
   owner: CombatActor,
   definition: EffectDefinition,
@@ -332,8 +332,8 @@ function collectDuringTeamIntervalInstances(
  * - Event-triggered effects are driven solely by explicit `context.buffs` (TimelineBuff) intervals
  *   (plus scene-level `duringTeamInterval` triggers when an active battle scene interval exists).
  */
-export function collectEffectInstances(data: CompiledData, context: CombatContext, targetId: string, visit: () => boolean): EffectInstance[] {
-  const result: EffectInstance[] = [];
+export function collectEffectInstances(data: CompiledData, context: CombatContext, targetId: string, visit: () => boolean): RuntimeEffectInstance[] {
+  const result: RuntimeEffectInstance[] = [];
   const { buffsByOwnerBuff, eventsById } = indexBuffIntervals(context);
   for (const owner of context.actors) {
     for (const reference of owner.effects) {
@@ -369,7 +369,7 @@ export function buffEndMs(
   return Math.min(until, source.timeMs + definition.lifetime.durationMs);
 }
 
-export function instanceActive(instance: EffectInstance, event: EventPosition, phase: CombatFrame['phase']): boolean | null {
+export function instanceActive(instance: RuntimeEffectInstance, event: EventPosition, phase: CombatFrame['phase']): boolean | null {
   if (instance.buffInterval) {
     if (event.timeMs < instance.buffInterval.startMs || event.timeMs >= instance.buffInterval.endMs) return false;
     if (instance.afterSource && event.timeMs === instance.afterSource.timeMs) {

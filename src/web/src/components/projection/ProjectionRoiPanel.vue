@@ -2,7 +2,6 @@
 import { computed, ref, watch } from 'vue';
 import {
   presetEnhanceStrategy,
-  type ArtifactSlot,
   type EnhanceStrategyPreset,
   type FarmingChannelConfig,
   type FarmingRoiCompareEntry,
@@ -10,8 +9,6 @@ import {
   type FarmingSolverMode,
   type FarmingStartMode,
   type OptimizerSetConstraint,
-  type TeamFarmingRoiCompareEntry,
-  type TeamFarmingRoiCompareResult,
 } from '@leyline/engine';
 import type {
   ProjectionProgressPayload,
@@ -33,20 +30,12 @@ import {
   formatSignedDamage,
   formatSignedGainPct,
   PROJECTION_SLOT_ORDER,
+  type SetEntry,
+  type TeamActorLocalState,
+  type TeamActorOptionInput,
 } from './projection-charts';
 
 type TargetSetMode = 'set4' | 'set22' | 'any';
-
-interface TeamActorOptionInput {
-  actorId: string;
-  actorName: string;
-  defaultSetConstraint: OptimizerSetConstraint;
-}
-
-interface TeamActorLocalState {
-  included: boolean;
-  targetSetId: string;
-}
 
 interface EditableChannel {
   id: string;
@@ -62,16 +51,8 @@ interface EditableChannel {
 const RESIN_PER_RUN = 20;
 const DEFAULT_RESIN_PER_DAY = 180;
 
-const EMPTY_SLOT_RATES: Readonly<Record<ArtifactSlot, number>> = {
-  flower: 0,
-  plume: 0,
-  sands: 0,
-  goblet: 0,
-  circlet: 0,
-};
-
 const props = defineProps<{
-  sets: readonly { id: string; name: string; rarities: number[] }[];
+  sets: readonly SetEntry[];
   defaultSetId: string;
   baseDamage: number | null;
   running: boolean;
@@ -80,7 +61,7 @@ const props = defineProps<{
   result: FarmingRoiCompareResult | null;
   isTeamMode?: boolean;
   teamActors?: readonly TeamActorOptionInput[];
-  teamResult?: TeamFarmingRoiCompareResult | null;
+  teamResult?: FarmingRoiCompareResult | null;
 }>();
 
 const emit = defineEmits<{
@@ -263,13 +244,13 @@ const singleRankedEntries = computed<FarmingRoiCompareEntry[]>(() => {
   return [...entries].sort((a, b) => b.gainRatioPer1000Resin - a.gainRatioPer1000Resin);
 });
 
-const teamRankedEntries = computed<TeamFarmingRoiCompareEntry[]>(() => {
+const teamRankedEntries = computed<FarmingRoiCompareEntry[]>(() => {
   if (!props.isTeamMode) return [];
   const entries = props.teamResult?.entries ?? [];
   return [...entries].sort((a, b) => b.gainRatioPer1000Resin - a.gainRatioPer1000Resin);
 });
 
-const activeRankedEntries = computed<(FarmingRoiCompareEntry | TeamFarmingRoiCompareEntry)[]>(() =>
+const activeRankedEntries = computed<FarmingRoiCompareEntry[]>(() =>
   props.isTeamMode ? teamRankedEntries.value : singleRankedEntries.value,
 );
 
@@ -433,14 +414,7 @@ function handleRun() {
 
 const compareOption = computed(() => {
   if (activeRankedEntries.value.length < 2) return null;
-  const chartEntries: FarmingRoiCompareEntry[] = props.isTeamMode
-    ? teamRankedEntries.value.map(entry => ({
-        ...entry,
-        slotReplaceRate: EMPTY_SLOT_RATES,
-        offPieceSlotRate: EMPTY_SLOT_RATES,
-      }))
-    : singleRankedEntries.value;
-  return buildRoiCompareChartOption(chartEntries);
+  return buildRoiCompareChartOption(activeRankedEntries.value);
 });
 
 const selectedSingleEntry = computed<FarmingRoiCompareEntry | null>(() => {
@@ -449,7 +423,7 @@ const selectedSingleEntry = computed<FarmingRoiCompareEntry | null>(() => {
   return list.find(entry => entry.channelId === selectedChannelId.value) ?? list[0];
 });
 
-const selectedTeamEntry = computed<TeamFarmingRoiCompareEntry | null>(() => {
+const selectedTeamEntry = computed<FarmingRoiCompareEntry | null>(() => {
   const list = teamRankedEntries.value;
   if (!list.length) return null;
   return list.find(entry => entry.channelId === selectedChannelId.value) ?? list[0];

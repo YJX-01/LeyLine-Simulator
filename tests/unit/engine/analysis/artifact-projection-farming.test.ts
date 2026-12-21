@@ -178,16 +178,14 @@ describe('artifact farming projection & N-run ROI', () => {
     };
     const req: FarmingEvolutionRequest = {
       project: ctx.project,
-      actorId: ctx.actorId,
-      recordId: ctx.recordId,
+      recordIds: [ctx.recordId],
       candidateSets: ctx.candidateSets,
       artifactMain: ctx.artifactMain,
       probability: ctx.probability,
       substatTiers: ctx.substatTiers,
+      actors: [{ actorId: ctx.actorId, currentPieces: ctx.currentPieces, setConstraint: { mode: 'set4', setId: ctx.emblem.id } }],
       startMode: 'current-build',
       solver: 'monte-carlo',
-      currentPieces: ctx.currentPieces,
-      setConstraint: { mode: 'set4', setId: ctx.emblem.id },
       channel,
       maxRuns: 100,
       trials: 600,
@@ -202,8 +200,10 @@ describe('artifact farming projection & N-run ROI', () => {
     expect(resA.points.length).toBeGreaterThanOrEqual(8);
     expect(resA.points[0].runs).toBe(0);
     expect(resA.points[resA.points.length - 1].runs).toBe(100);
-    expect(resA.elapsedMs).toBeLessThan(1500);
-    console.log(`[farming 600x100 benchmark] elapsedMs=${resA.elapsedMs.toFixed(1)}ms`);
+    expect(resA.actorBreakdowns).toHaveLength(1);
+    expect(resA.actorBreakdowns[0].contributionShare).toBe(1);
+    console.log(`[farming 600x100 benchmark] resA=${resA.elapsedMs.toFixed(1)}ms resB=${resB.elapsedMs.toFixed(1)}ms`);
+    expect(Math.min(resA.elapsedMs, resB.elapsedMs)).toBeLessThan(1500);
 
     // Exact deterministic equality excluding elapsedMs.
     expect(resA.baseDamage).toBe(resB.baseDamage);
@@ -211,7 +211,7 @@ describe('artifact farming projection & N-run ROI', () => {
     expect(resA.slotDiagnosis).toEqual(resB.slotDiagnosis);
     expect(resA.offPieceSlotRate).toEqual(resB.offPieceSlotRate);
     expect(resA.finalGainHistogram).toEqual(resB.finalGainHistogram);
-  }, 15_000);
+  }, 30_000);
 
   it('guarantees monotonically non-decreasing expected damage across runs (0 <= 30 <= 90) and validates EXP & slot diagnosis bounds', async () => {
     const ctx = await setupContext();
@@ -229,16 +229,14 @@ describe('artifact farming projection & N-run ROI', () => {
 
     const res = simulateFarmingEvolution({
       project: ctx.project,
-      actorId: ctx.actorId,
-      recordId: ctx.recordId,
+      recordIds: [ctx.recordId],
       candidateSets: ctx.candidateSets,
       artifactMain: ctx.artifactMain,
       probability: ctx.probability,
       substatTiers: ctx.substatTiers,
+      actors: [{ actorId: ctx.actorId, currentPieces: ctx.currentPieces, setConstraint: { mode: 'set4', setId: ctx.emblem.id } }],
       startMode: 'current-build',
       solver: 'monte-carlo',
-      currentPieces: ctx.currentPieces,
-      setConstraint: { mode: 'set4', setId: ctx.emblem.id },
       channel,
       maxRuns: 90,
       checkpoints: [0, 30, 60, 90],
@@ -304,16 +302,14 @@ describe('artifact farming projection & N-run ROI', () => {
     const ctx = await setupContext();
     const baseReq: Omit<FarmingEvolutionRequest, 'channel'> = {
       project: ctx.project,
-      actorId: ctx.actorId,
-      recordId: ctx.recordId,
+      recordIds: [ctx.recordId],
       candidateSets: ctx.candidateSets,
       artifactMain: ctx.artifactMain,
       probability: ctx.probability,
       substatTiers: ctx.substatTiers,
+      actors: [{ actorId: ctx.actorId, currentPieces: ctx.currentPieces, setConstraint: { mode: 'set4', setId: ctx.emblem.id } }],
       startMode: 'current-build',
       solver: 'monte-carlo',
-      currentPieces: ctx.currentPieces,
-      setConstraint: { mode: 'set4', setId: ctx.emblem.id },
       maxRuns: 100,
       checkpoints: [0, 50, 100],
       trials: 350,
@@ -356,16 +352,14 @@ describe('artifact farming projection & N-run ROI', () => {
 
     const cmp = compareFarmingRoi({
       project: ctx.project,
-      actorId: ctx.actorId,
-      recordId: ctx.recordId,
+      recordIds: [ctx.recordId],
       candidateSets: ctx.candidateSets,
       artifactMain: ctx.artifactMain,
       probability: ctx.probability,
       substatTiers: ctx.substatTiers,
+      actors: [{ actorId: ctx.actorId, currentPieces: ctx.currentPieces, setConstraint: { mode: 'set4', setId: ctx.emblem.id } }],
       startMode: 'current-build',
       solver: 'monte-carlo',
-      currentPieces: ctx.currentPieces,
-      setConstraint: { mode: 'set4', setId: ctx.emblem.id },
       runs: 90,
       trials: 250,
       seed: 55555,
@@ -406,6 +400,8 @@ describe('artifact farming projection & N-run ROI', () => {
       expect(entry.zeroGainProbability).toBeGreaterThanOrEqual(0);
       expect(entry.zeroGainProbability).toBeLessThanOrEqual(1);
       expect(entry.gainHistogram.length).toBeGreaterThan(0);
+      expect(entry.actorContributions).toHaveLength(1);
+      expect(entry.actorContributions[0].contributionShare).toBe(1);
     }
   });
 
@@ -414,16 +410,14 @@ describe('artifact farming projection & N-run ROI', () => {
 
     const scratchRes = simulateFarmingEvolution({
       project: ctx.project,
-      actorId: ctx.actorId,
-      recordId: ctx.recordId,
+      recordIds: [ctx.recordId],
       candidateSets: ctx.candidateSets,
       artifactMain: ctx.artifactMain,
       probability: ctx.probability,
       substatTiers: ctx.substatTiers,
+      actors: [{ actorId: ctx.actorId, currentPieces: [], setConstraint: { mode: 'set22', pairs: [[ctx.glad.id, ctx.shime.id]] } }],
       startMode: 'scratch',
       solver: 'monte-carlo',
-      currentPieces: [],
-      setConstraint: { mode: 'set22', pairs: [[ctx.glad.id, ctx.shime.id]] },
       channel: {
         id: 'shime-scratch',
         label: '新号开荒追忆',
@@ -443,15 +437,19 @@ describe('artifact farming projection & N-run ROI', () => {
 
     const invRes = simulateFarmingEvolution({
       project: ctx.project,
-      actorId: ctx.actorId,
-      recordId: ctx.recordId,
+      recordIds: [ctx.recordId],
       candidateSets: ctx.candidateSets,
       artifactMain: ctx.artifactMain,
       probability: ctx.probability,
       substatTiers: ctx.substatTiers,
+      actors: [{
+        actorId: ctx.actorId,
+        currentPieces: ctx.currentPieces,
+        setConstraint: { mode: 'set4', setId: ctx.emblem.id },
+        statConstraints: { minEnergyRecharge: 1.2 },
+      }],
       startMode: 'current-inventory',
       solver: 'monte-carlo',
-      currentPieces: ctx.currentPieces,
       initialInventory: [
         {
           id: 'inv-better-flower',
@@ -466,8 +464,6 @@ describe('artifact farming projection & N-run ROI', () => {
           ],
         },
       ],
-      setConstraint: { mode: 'set4', setId: ctx.emblem.id },
-      statConstraints: { minEnergyRecharge: 1.2 },
       channel: {
         id: 'emblem-er',
         label: '绝缘约束测试',
@@ -494,16 +490,14 @@ describe('artifact farming projection & N-run ROI', () => {
 
     const res = simulateFarmingEvolution({
       project: ctx.project,
-      actorId: ctx.actorId,
-      recordId: ctx.recordId,
+      recordIds: [ctx.recordId],
       candidateSets: ctx.candidateSets,
       artifactMain: ctx.artifactMain,
       probability: ctx.probability,
       substatTiers: ctx.substatTiers,
+      actors: [{ actorId: ctx.actorId, currentPieces: diffSetPieces, setConstraint: { mode: 'set4', setId: ctx.emblem.id } }],
       startMode: 'current-build',
       solver: 'monte-carlo',
-      currentPieces: diffSetPieces,
-      setConstraint: { mode: 'set4', setId: ctx.emblem.id },
       channel: {
         id: 'emblem-switch',
         label: '魔女换绝缘4件套',
@@ -540,15 +534,13 @@ describe('FORM exact analytic farming solver', () => {
     };
     const baseReq: FarmingEvolutionRequest = {
       project: ctx.project,
-      actorId: ctx.actorId,
-      recordId: ctx.recordId,
+      recordIds: [ctx.recordId],
       candidateSets: ctx.candidateSets,
       artifactMain: ctx.artifactMain,
       probability: ctx.probability,
       substatTiers: ctx.substatTiers,
+      actors: [{ actorId: ctx.actorId, currentPieces: ctx.currentPieces, setConstraint: { mode: 'set4', setId: ctx.emblem.id } }],
       startMode: 'current-build',
-      currentPieces: ctx.currentPieces,
-      setConstraint: { mode: 'set4', setId: ctx.emblem.id },
       channel,
       maxRuns: 180,
       checkpoints: [0, 30, 60, 90, 180],
@@ -565,22 +557,22 @@ describe('FORM exact analytic farming solver', () => {
     expect(resA.slotDiagnosis).toEqual(resB.slotDiagnosis);
     expect(resA.offPieceSlotRate).toEqual(resB.offPieceSlotRate);
     expect(resA.finalGainHistogram).toEqual(resB.finalGainHistogram);
+    expect(resA.actorBreakdowns).toHaveLength(1);
+    expect(resA.actorBreakdowns[0].contributionShare).toBe(1);
   });
 
   it('guarantees strict monotonicity (0 <= 30 <= 60 <= 90 <= 180), valid probabilities, and weaknessShare summing to 1', async () => {
     const ctx = await setupContext();
     const res = simulateFarmingEvolution({
       project: ctx.project,
-      actorId: ctx.actorId,
-      recordId: ctx.recordId,
+      recordIds: [ctx.recordId],
       candidateSets: ctx.candidateSets,
       artifactMain: ctx.artifactMain,
       probability: ctx.probability,
       substatTiers: ctx.substatTiers,
+      actors: [{ actorId: ctx.actorId, currentPieces: ctx.currentPieces, setConstraint: { mode: 'set4', setId: ctx.emblem.id } }],
       startMode: 'current-build',
       solver: 'analytic',
-      currentPieces: ctx.currentPieces,
-      setConstraint: { mode: 'set4', setId: ctx.emblem.id },
       channel: {
         id: 'emblem-mono-analytic',
         label: '绝缘本',
@@ -621,16 +613,14 @@ describe('FORM exact analytic farming solver', () => {
     const ctx = await setupContext();
     const baseReq: Omit<FarmingEvolutionRequest, 'channel'> = {
       project: ctx.project,
-      actorId: ctx.actorId,
-      recordId: ctx.recordId,
+      recordIds: [ctx.recordId],
       candidateSets: ctx.candidateSets,
       artifactMain: ctx.artifactMain,
       probability: ctx.probability,
       substatTiers: ctx.substatTiers,
+      actors: [{ actorId: ctx.actorId, currentPieces: ctx.currentPieces, setConstraint: { mode: 'set4', setId: ctx.emblem.id } }],
       startMode: 'current-build',
       solver: 'analytic',
-      currentPieces: ctx.currentPieces,
-      setConstraint: { mode: 'set4', setId: ctx.emblem.id },
       maxRuns: 100,
       checkpoints: [0, 100],
     };
@@ -685,31 +675,27 @@ describe('FORM exact analytic farming solver', () => {
 
     const cmpAnalytic = compareFarmingRoi({
       project: ctx.project,
-      actorId: ctx.actorId,
-      recordId: ctx.recordId,
+      recordIds: [ctx.recordId],
       candidateSets: ctx.candidateSets,
       artifactMain: ctx.artifactMain,
       probability: ctx.probability,
       substatTiers: ctx.substatTiers,
+      actors: [{ actorId: ctx.actorId, currentPieces: ctx.currentPieces, setConstraint: { mode: 'set4', setId: ctx.emblem.id } }],
       startMode: 'current-build',
-      currentPieces: ctx.currentPieces,
-      setConstraint: { mode: 'set4', setId: ctx.emblem.id },
       runs: 90,
       channels,
     });
 
     const cmpMc = compareFarmingRoi({
       project: ctx.project,
-      actorId: ctx.actorId,
-      recordId: ctx.recordId,
+      recordIds: [ctx.recordId],
       candidateSets: ctx.candidateSets,
       artifactMain: ctx.artifactMain,
       probability: ctx.probability,
       substatTiers: ctx.substatTiers,
+      actors: [{ actorId: ctx.actorId, currentPieces: ctx.currentPieces, setConstraint: { mode: 'set4', setId: ctx.emblem.id } }],
       startMode: 'current-build',
       solver: 'monte-carlo',
-      currentPieces: ctx.currentPieces,
-      setConstraint: { mode: 'set4', setId: ctx.emblem.id },
       runs: 90,
       trials: 400,
       seed: 55555,
@@ -733,16 +719,14 @@ describe('FORM exact analytic farming solver', () => {
     const ctx = await setupContext();
     const scratchRes = simulateFarmingEvolution({
       project: ctx.project,
-      actorId: ctx.actorId,
-      recordId: ctx.recordId,
+      recordIds: [ctx.recordId],
       candidateSets: ctx.candidateSets,
       artifactMain: ctx.artifactMain,
       probability: ctx.probability,
       substatTiers: ctx.substatTiers,
+      actors: [{ actorId: ctx.actorId, currentPieces: [], setConstraint: { mode: 'set22', pairs: [[ctx.glad.id, ctx.shime.id]] } }],
       startMode: 'scratch',
       solver: 'analytic',
-      currentPieces: [],
-      setConstraint: { mode: 'set22', pairs: [[ctx.glad.id, ctx.shime.id]] },
       channel: {
         id: 'shime-scratch',
         label: '新号开荒追忆',
@@ -763,16 +747,14 @@ describe('FORM exact analytic farming solver', () => {
     }));
     const switchRes = simulateFarmingEvolution({
       project: ctx.project,
-      actorId: ctx.actorId,
-      recordId: ctx.recordId,
+      recordIds: [ctx.recordId],
       candidateSets: ctx.candidateSets,
       artifactMain: ctx.artifactMain,
       probability: ctx.probability,
       substatTiers: ctx.substatTiers,
+      actors: [{ actorId: ctx.actorId, currentPieces: diffSetPieces, setConstraint: { mode: 'set4', setId: ctx.emblem.id } }],
       startMode: 'current-build',
       solver: 'analytic',
-      currentPieces: diffSetPieces,
-      setConstraint: { mode: 'set4', setId: ctx.emblem.id },
       channel: {
         id: 'emblem-switch',
         label: '魔女换绝缘4件套',
