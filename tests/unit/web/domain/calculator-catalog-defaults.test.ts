@@ -353,12 +353,12 @@ it('applies default-on and default-off buff policies consistently in resolveBuff
     const iceDoc = createDamageCalculation(build, { hit: characterHitRef(build.character, 'aloy.normal.ice-1'), crit: 'critical', reaction: 'none' }, defaultEnemy());
     const preparedIce = prepareCalculatorEvaluationProject(iceDoc.project, iceDoc.actorId, iceDoc.recordId!);
     const iceChoices = calculatorBuffChoices(preparedIce, iceDoc.actorId, preparedIce.timeline[0].damage!, 0, iceDoc.recordId);
-    expect(iceChoices.find(c => c.effect.id === 'aloy.rushing-ice-bonus')).toMatchObject({ hitSatisfied: true, checked: true });
+    expect(iceChoices.find(c => c.effect.id === 'aloy.rushing-ice-bonus')).toMatchObject({ checked: true, disabled: false });
 
     const cryoSkillDoc = createDamageCalculation(build, { hit: characterHitRef(build.character, 'aloy.skill.param1'), crit: 'critical', reaction: 'none' }, defaultEnemy());
     const preparedSkill = prepareCalculatorEvaluationProject(cryoSkillDoc.project, cryoSkillDoc.actorId, cryoSkillDoc.recordId!);
     const skillChoices = calculatorBuffChoices(preparedSkill, cryoSkillDoc.actorId, preparedSkill.timeline[0].damage!, 0, cryoSkillDoc.recordId);
-    expect(skillChoices.find(c => c.effect.id === 'aloy.rushing-ice-bonus')).toMatchObject({ hitSatisfied: false, checked: false });
+    expect(skillChoices.find(c => c.effect.id === 'aloy.rushing-ice-bonus')).toMatchObject({ checked: false });
   }
 
   // 3. Guaranteed-on-cast self buff -> ON for matching skill hit; OFF for other-skill hit.

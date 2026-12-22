@@ -287,11 +287,12 @@ describe('Engine unified buffs[] object model and NLE parent-child groups', () =
   });
 
   it('activates permanent conditional buffs (Xilonen RES shred) and explicit-application buffs inside interval while respecting objective conditions', async () => {
-    const [kaeya, bennett, xilonen] = await Promise.all([
+    const [kaeyaRaw, bennett, xilonen] = await Promise.all([
       loadTestBuild('kaeya', 'favoniussword'),
       loadTestBuild('bennett', 'favoniussword'),
       loadTestBuild('xilonen', 'favoniussword', { talents: { normal: 9, skill: 10, burst: 9 } }),
     ]);
+    const kaeya = structuredClone(kaeyaRaw);
 
     // Attach a custom permanent explicit-application buff (+20% DMG bonus) on Kaeya to test explicit application intervals.
     const sourceId = kaeya.character.calculation.bundle.sources[0].id;

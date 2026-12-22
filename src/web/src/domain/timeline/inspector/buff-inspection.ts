@@ -167,7 +167,11 @@ function resolveGrantCardMeta(
   const autoNote = formulaHint && !autoNoteBase.includes(formulaHint) ? (autoNoteBase ? `${formulaHint}；${autoNoteBase}` : formulaHint) : autoNoteBase;
   note = metaCard?.note || autoNote || undefined;
   icon = resolveGrantIcon(primary, character, isGlobal, bar.globalKind, ref.id);
-  const resolvedScope = isGlobal ? bar.scope : isMixedOwnerAndTeammates ? 'specific' : resolveBuffRecipientScope(primary.effect, primary.entity.calculation.bundle);
+  const resolvedScope = isGlobal
+    ? bar.scope
+    : isMixedOwnerAndTeammates
+      ? 'specific'
+      : resolveBuffRecipientScope(primary.effect, primary.entity.calculation.bundle);
   scope = buffScopeInfo(resolvedScope);
   const target = primary.effect.target.kind === 'attribute' ? primary.effect.target.attribute.id : primary.effect.target.port;
   originTone = buffOriginTone({ category: bar.category, originTag, icon });
@@ -190,7 +194,11 @@ function resolveRecipientSummary(
   if (bar.scope === 'on-field') return bar.meta.recipientName || actorLabel(project, bar.recipientId) || '前台角色';
   if (bar.scope === 'team' || bar.scope === 'specific') {
     const eligible = project.candidate.actors.filter(actor =>
-      !matchedGrants.length || matchedGrants.some(g => effectRecipientMatches(g.effect.recipient, bar.ownerId, actor.id, buildRecipientIdentity(actor.build)) !== false));
+      !matchedGrants.length
+      || matchedGrants.some(g =>
+        effectRecipientMatches(g.effect.recipient, bar.ownerId, actor.id, buildRecipientIdentity(actor.build)) !== false,
+      ),
+    );
     if (bar.scope === 'team' && eligible.length === project.candidate.actors.length) return '全队';
     if (bar.scope === 'specific' && bar.meta.recipientName) return bar.meta.recipientName;
     return eligible.map(a => actorLabel(project, a.id)).join('、') || (bar.scope === 'team' ? '全队' : '特定队员');
@@ -242,7 +250,8 @@ export function buildTimelineBuffInspection(
   const matchedGrants = resolvedBuff?.grants ?? collectActorTimelineGrants(project, bar.ownerId)
     .filter(({ grant }) => {
       const ref = grant.effect.buff ?? grant.effect.identity;
-      return (bar.meta.effectRef && (definitionKey(ref) === definitionKey(bar.meta.effectRef) || definitionKey(grant.effect.identity) === definitionKey(bar.meta.effectRef)))
+      const refKey = bar.meta.effectRef ? definitionKey(bar.meta.effectRef) : undefined;
+      return (refKey && (definitionKey(ref) === refKey || definitionKey(grant.effect.identity) === refKey))
         || bar.instanceIds.some(id => id.includes(JSON.stringify(ref.id)) || id.includes(JSON.stringify(grant.effect.identity.id)));
     })
     .map(entry => entry.grant);
@@ -257,7 +266,11 @@ export function buildTimelineBuffInspection(
     const raw = buffEntry.facts?.[resolvedBuff.stackControl.key];
     stackSpec = {
       key: resolvedBuff.stackControl.key,
-      label: stripSeparatorDot(entityFactLabel(project.candidate.actors, resolvedBuff.stackControl.key, owner) ?? buffFactNames[resolvedBuff.stackControl.key] ?? '层数'),
+      label: stripSeparatorDot(
+        entityFactLabel(project.candidate.actors, resolvedBuff.stackControl.key, owner)
+        ?? buffFactNames[resolvedBuff.stackControl.key]
+        ?? '层数',
+      ),
       max: resolvedBuff.stackControl.max,
       value: raw?.kind === 'quantity' ? raw.value : (resolvedBuff.stackControl.defaultValue ?? resolvedBuff.stackControl.max),
     };
@@ -268,7 +281,14 @@ export function buildTimelineBuffInspection(
     const excludeOwner = Boolean(resolvedBuff?.isHandoff || matchedGrants.some(g => g.effect.recipient.role === 'team' && g.effect.recipient.excludeOwner));
     const filtered = project.candidate.actors.filter(actor =>
       !(excludeOwner && actor.id === bar.ownerId)
-      && (bar.scope !== 'specific' || !matchedGrants.length || matchedGrants.some(g => effectRecipientMatches(g.effect.recipient, bar.ownerId, actor.id, buildRecipientIdentity(actor.build)) !== false)));
+      && (
+        bar.scope !== 'specific'
+        || !matchedGrants.length
+        || matchedGrants.some(g =>
+          effectRecipientMatches(g.effect.recipient, bar.ownerId, actor.id, buildRecipientIdentity(actor.build)) !== false,
+        )
+      ),
+    );
     const candidates = (filtered.length ? filtered : project.candidate.actors).map(actor => ({ id: actor.id, name: actorLabel(project, actor.id) }));
     if (candidates.length) {
       recipientSpec = {

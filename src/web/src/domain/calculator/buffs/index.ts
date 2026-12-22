@@ -29,6 +29,9 @@ export {
   buffShortName,
   buffStatLabel,
   buffTargetLabel,
+  inputNames,
+} from './labels';
+export {
   buildGrantPresentation,
   calculatorBuffChoices,
   describeBuffAutoNote,
@@ -36,7 +39,6 @@ export {
   describeBuffEffectPart,
   formatBuffTargetAmount,
   formatMergedEffectParts,
-  inputNames,
 } from './describe';
 export {
   applyBuffCardFieldValue,

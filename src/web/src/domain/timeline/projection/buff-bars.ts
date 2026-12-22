@@ -152,7 +152,10 @@ function evaluateStaticPermanentPredicate(
   const template = formulaTemplateOf(bundle, binding.formula);
   if (!template) return undefined;
   if (template.id === 'condition-group') {
-    return reduceConditionGroup(template.operator, template.negate, Object.values(binding.inputs).map(term => evaluateStaticPermanentPredicate(term, bundle, ownerId, actors, teamFacts)));
+    const terms = Object.values(binding.inputs).map(term =>
+      evaluateStaticPermanentPredicate(term, bundle, ownerId, actors, teamFacts),
+    );
+    return reduceConditionGroup(template.operator, template.negate, terms);
   }
   if ((template.id === 'threshold-condition' || template.id === 'quantity-condition') && template.threshold !== undefined) {
     const num = evaluateStaticNumericInput(binding.inputs[template.input], ownerId, actors);
@@ -195,22 +198,52 @@ function resolveEffectCategory(project: Project, instance: EffectInstance, match
   const ownerName = owner?.name ?? owner?.build?.character.identity.name ?? instance.owner;
   const entityId = instance.content?.entity;
 
-  if (instance.globalKind === 'resonance') return { category: 'resonance', label: stripSeparatorDot(instance.globalLabel || instance.effect), ownerName: '元素共鸣', effectRef: { namespace: 'builtin', id: instance.content?.rule ?? instance.effect } };
-  if (instance.globalKind === 'gleam') return { category: 'gleam', label: stripSeparatorDot(instance.globalLabel || instance.effect), ownerName: '月兆满辉', effectRef: { namespace: 'builtin', id: instance.content?.rule ?? instance.effect } };
+  if (instance.globalKind === 'resonance') {
+    return {
+      category: 'resonance',
+      label: stripSeparatorDot(instance.globalLabel || instance.effect),
+      ownerName: '元素共鸣',
+      effectRef: { namespace: 'builtin', id: instance.content?.rule ?? instance.effect },
+    };
+  }
+  if (instance.globalKind === 'gleam') {
+    return {
+      category: 'gleam',
+      label: stripSeparatorDot(instance.globalLabel || instance.effect),
+      ownerName: '月兆满辉',
+      effectRef: { namespace: 'builtin', id: instance.content?.rule ?? instance.effect },
+    };
+  }
   if (instance.globalKind === 'field') {
     const isSuperconduct = instance.effect === 'reaction.superconduct.physical-resistance';
     return {
-      category: 'scene', label: stripSeparatorDot(instance.globalLabel || '极星辉域'),
+      category: 'scene',
+      label: stripSeparatorDot(instance.globalLabel || '极星辉域'),
       ownerName: isSuperconduct ? '超导' : '星超导',
-      effectRef: { namespace: 'builtin', id: isSuperconduct ? 'reaction.superconduct.physical-resistance' : 'reaction.stellar-conduct.polar-field' },
+      effectRef: {
+        namespace: 'builtin',
+        id: isSuperconduct ? 'reaction.superconduct.physical-resistance' : 'reaction.stellar-conduct.polar-field',
+      },
     };
   }
-  if (instance.globalKind === 'scene') return { category: 'scene', label: stripSeparatorDot(instance.globalLabel || instance.effect), ownerName: '场景效果', effectRef: { namespace: 'builtin', id: instance.content?.rule ?? instance.effect } };
+  if (instance.globalKind === 'scene') {
+    return {
+      category: 'scene',
+      label: stripSeparatorDot(instance.globalLabel || instance.effect),
+      ownerName: '场景效果',
+      effectRef: { namespace: 'builtin', id: instance.content?.rule ?? instance.effect },
+    };
+  }
 
   if (owner?.build) {
     if (matched) {
       const info = resolveBuildBuffDisplayName(matched, ownerName);
-      return { category: info.originKind === 'set' ? 'artifact' : info.originKind, label: stripSeparatorDot(info.label), ownerName, effectRef: matched.effect.buff ?? matched.effect.identity };
+      return {
+        category: info.originKind === 'set' ? 'artifact' : info.originKind,
+        label: stripSeparatorDot(info.label),
+        ownerName,
+        effectRef: matched.effect.buff ?? matched.effect.identity,
+      };
     }
     if (entityId) {
       if (owner.build.character.id === entityId) return { category: 'character', label: `${ownerName} 增益`, ownerName };
@@ -221,7 +254,8 @@ function resolveEffectCategory(project: Project, instance: EffectInstance, match
   }
   const scene = project.sceneEffects?.find(entry => entry.definition.id === entityId || entry.definition.id === instance.definition);
   if (scene) return { category: 'scene', label: stripSeparatorDot(scene.definition.name), ownerName: '场景效果' };
-  return { category: instance.slot === 'weapon' ? 'weapon' : instance.slot === 'artifact' ? 'artifact' : 'character', label: stripSeparatorDot(instance.effect), ownerName };
+  const fallbackCategory = instance.slot === 'weapon' ? 'weapon' : instance.slot === 'artifact' ? 'artifact' : 'character';
+  return { category: fallbackCategory, label: stripSeparatorDot(instance.effect), ownerName };
 }
 
 function isTargetDebuffInstance(instance: EffectInstance, matched?: BuildGrant): boolean {
@@ -239,7 +273,11 @@ function isMixedOwnerAndTeammateFieldGrants(matchedList: readonly BuildGrant[]):
     });
 }
 
-function resolveInstanceScope(instance: EffectInstance, matchedList: readonly BuildGrant[] = [], buffEntry?: NonNullable<Project['buffs']>[number]): ProjectedBuffScope {
+function resolveInstanceScope(
+  instance: EffectInstance,
+  matchedList: readonly BuildGrant[] = [],
+  buffEntry?: NonNullable<Project['buffs']>[number],
+): ProjectedBuffScope {
   const matched = matchedList[0];
   if (isTargetDebuffInstance(instance, matched)) return 'target';
   if (isMixedOwnerAndTeammateFieldGrants(matchedList) && !buffEntry?.recipientId) return 'specific';
@@ -284,7 +322,14 @@ function readBuffStacks(resolved: ResolvedTimelineBuffResult | null, buffEntry?:
   };
 }
 
-function mergeIntoExistingBar(last: ProjectedBuffBar, endMs: number, instanceId: string, disabled: boolean, unconfirmed: boolean, requiresApplication: boolean): void {
+function mergeIntoExistingBar(
+  last: ProjectedBuffBar,
+  endMs: number,
+  instanceId: string,
+  disabled: boolean,
+  unconfirmed: boolean,
+  requiresApplication: boolean,
+): void {
   last.endMs = Math.max(last.endMs, endMs);
   if (!last.instanceIds.includes(instanceId)) last.instanceIds.push(instanceId);
   last.disabled = last.disabled && disabled;
@@ -319,10 +364,17 @@ export function projectGlobalBuffBars(
         if (!isConfirmed) {
           const modifierIds = instance.modifiers?.length ? instance.modifiers.map(m => m.definition) : [instance.content?.rule ?? instance.effect];
           const matchedGlobal = modifierIds.flatMap(id => globalGrantsByKey.get(`${instance.owner}|${id}`) ?? []);
-          if (matchedGlobal.length && !matchedGlobal.some(grant =>
-            !isPermanentConditionalGrant(grant, instance.owner)
-            && evaluateStaticPermanentPredicate(grant.effect.predicate, grant.entity.calculation.bundle, instance.owner, project.candidate.actors, staticTeamFacts) !== false,
-          )) return false;
+          if (matchedGlobal.length && !matchedGlobal.some(grant => {
+            if (isPermanentConditionalGrant(grant, instance.owner)) return false;
+            const verdict = evaluateStaticPermanentPredicate(
+              grant.effect.predicate,
+              grant.entity.calculation.bundle,
+              instance.owner,
+              project.candidate.actors,
+              staticTeamFacts,
+            );
+            return verdict !== false;
+          })) return false;
         }
         return isConfirmed || isGlobalInstanceCombatVisible(instance, consumedConditionalTargets);
       }
@@ -345,7 +397,15 @@ export function projectGlobalBuffBars(
     const revDisabled = revisionDisabledById.get(instance.id);
     const disabled = buffEntry ? Boolean(buffEntry.disabled || buffMeta?.disabled || revDisabled) : Boolean(revDisabled ?? instance.disabled);
     const { stacks, maxStacks } = readBuffStacks(buffMeta, buffEntry);
-    const key = buffEntry ? `buff|${buffEntry.id}` : [globalKind, info.label, scope, isPermanent ? 'perm' : (instance.action ?? `${startMs}-${endMs}`), disabled ? 'off' : 'on'].join('|');
+    const key = buffEntry
+      ? `buff|${buffEntry.id}`
+      : [
+        globalKind,
+        info.label,
+        scope,
+        isPermanent ? 'perm' : (instance.action ?? `${startMs}-${endMs}`),
+        disabled ? 'off' : 'on',
+      ].join('|');
 
     const list = grouped.get(key) ?? [];
     const last = list[list.length - 1];
@@ -382,7 +442,11 @@ export function projectGlobalBuffBars(
     if (!resolved?.globalKind) continue;
     const { stacks, maxStacks } = readBuffStacks(resolved, buff);
     const category: ProjectedBuffBar['category'] = resolved.globalKind === 'resonance' ? 'resonance' : resolved.globalKind === 'gleam' ? 'gleam' : 'scene';
-    const ownerName = resolved.globalKind === 'resonance' ? '元素共鸣' : resolved.globalKind === 'gleam' ? '月兆满辉' : resolved.globalKind === 'field' ? '星超导' : '场景效果';
+    const ownerName = resolved.globalKind === 'resonance'
+      ? '元素共鸣'
+      : resolved.globalKind === 'gleam'
+        ? '月兆满辉'
+        : resolved.globalKind === 'field' ? '星超导' : '场景效果';
     grouped.set(`buff|${buff.id}`, [{
       id: `global::buff-${buff.id}`, laneId: 'global', instanceIds: resolved.instanceIds, recordId: buff.id,
       ownerId: resolved.ownerId, recipientId: resolved.scope === 'target' ? 'target' : 'team',
@@ -489,7 +553,13 @@ export function mergeBuffInstances(
     stateKeysByActor.set(state.actorId, new Set((sm?.states ?? []).map(item => item.key)));
   }
   const revisionDisabledById = new Map((project.effectRevisions ?? []).map(rev => [rev.instanceId, rev.disabled]));
-  const relevant: { instance: EffectInstance; scope: ProjectedBuffScope; isMixedField?: boolean; matched?: BuildGrant; buffEntry?: NonNullable<Project['buffs']>[number] }[] = [];
+  const relevant: {
+    instance: EffectInstance;
+    scope: ProjectedBuffScope;
+    isMixedField?: boolean;
+    matched?: BuildGrant;
+    buffEntry?: NonNullable<Project['buffs']>[number];
+  }[] = [];
 
   for (const instance of instances) {
     if (isGlobalEffectInstance(project, instance)) continue;
@@ -502,13 +572,25 @@ export function mergeBuffInstances(
       if (!showPermanent || instance.requiresApplication || !matched) continue;
       const ownerStateKeys = stateKeysByActor.get(ownerId);
       const activeStatic = matchedList.filter(grant => {
-        const isStateDrivenPassive = !grant.effect.predicate && grant.effect.application !== 'explicit' && !grant.effect.windowFact && Boolean(ownerStateKeys?.size);
-        return (!isPermanentConditionalGrant(grant, ownerId) || isStateDrivenPassive)
-          && evaluateStaticPermanentPredicate(grant.effect.predicate, grant.entity.calculation.bundle, ownerId, project.candidate.actors, staticTeamFacts) !== false;
+        const isStateDrivenPassive = !grant.effect.predicate
+          && grant.effect.application !== 'explicit'
+          && !grant.effect.windowFact
+          && Boolean(ownerStateKeys?.size);
+        const predicateVerdict = evaluateStaticPermanentPredicate(
+          grant.effect.predicate,
+          grant.entity.calculation.bundle,
+          ownerId,
+          project.candidate.actors,
+          staticTeamFacts,
+        );
+        return (!isPermanentConditionalGrant(grant, ownerId) || isStateDrivenPassive) && predicateVerdict !== false;
       });
       if (!activeStatic.length || !activeStatic.some(grant => isGrantVisibleInView(grant, 'timeline-combat', consumedConditionalTargets))) continue;
       const scope = resolveInstanceScope(instance, activeStatic, buffEntry);
-      if (scope === 'specific' ? effectRecipientMatches(activeStatic[0].effect.recipient, ownerId, laneActorId, laneIdentity) === false : !isOwnedLane(ownerId)) continue;
+      const matchesLane = scope === 'specific'
+        ? effectRecipientMatches(activeStatic[0].effect.recipient, ownerId, laneActorId, laneIdentity) !== false
+        : isOwnedLane(ownerId);
+      if (!matchesLane) continue;
       relevant.push({ instance, scope, matched: activeStatic[0], buffEntry });
       continue;
     }
@@ -517,11 +599,17 @@ export function mergeBuffInstances(
     const scope = resolveInstanceScope(instance, matchedList, buffEntry);
     const isMixedField = isMixedOwnerAndTeammateFieldGrants(matchedList);
     const recipientLaneScope = (!isMixedField && (scope === 'on-field' || scope === 'specific')) || Boolean(buffEntry?.recipientId);
-    if (recipientLaneScope ? (buffEntry?.recipientId ?? (actorIds.has(instance.recipient) ? instance.recipient : ownerId)) !== laneActorId : !isOwnedLane(ownerId)) continue;
+    const targetLaneId = buffEntry?.recipientId ?? (actorIds.has(instance.recipient) ? instance.recipient : ownerId);
+    if (recipientLaneScope ? targetLaneId !== laneActorId : !isOwnedLane(ownerId)) continue;
     relevant.push({ instance, scope, isMixedField, matched, buffEntry });
   }
 
-  relevant.sort((a, b) => (a.instance.permanent ? 1 : 0) - (b.instance.permanent ? 1 : 0) || a.instance.startMs - b.instance.startMs || a.instance.endMs - b.instance.endMs || a.instance.id.localeCompare(b.instance.id));
+  relevant.sort((a, b) =>
+    (a.instance.permanent ? 1 : 0) - (b.instance.permanent ? 1 : 0)
+    || a.instance.startMs - b.instance.startMs
+    || a.instance.endMs - b.instance.endMs
+    || a.instance.id.localeCompare(b.instance.id),
+  );
 
   const representedSources = new Set<string>();
   const grouped = new Map<string, ProjectedBuffBar[]>();
@@ -529,7 +617,17 @@ export function mergeBuffInstances(
     if (instance.action) representedSources.add(instance.action);
     const isPermanent = Boolean(instance.permanent && !buffEntry);
     const buffId = matched?.effect.buff?.id ?? instance.content?.rule ?? instance.effect;
-    const key = buffEntry ? `buff|${buffEntry.id}` : [instance.owner, instance.slot, instance.content?.entity ?? instance.definition, buffId, scope, isPermanent ? 'perm' : 'evt', instance.disabled ? 'off' : 'on'].join('|');
+    const key = buffEntry
+      ? `buff|${buffEntry.id}`
+      : [
+        instance.owner,
+        instance.slot,
+        instance.content?.entity ?? instance.definition,
+        buffId,
+        scope,
+        isPermanent ? 'perm' : 'evt',
+        instance.disabled ? 'off' : 'on',
+      ].join('|');
     const info = resolveEffectCategory(project, instance, matched);
     const startMs = isPermanent ? 0 : clampTimeMs(buffEntry ? buffEntry.startMs : instance.startMs);
     const endMs = isPermanent ? safeDurationMs : clampTimeMs(buffEntry ? Math.max(startMs + 1, buffEntry.endMs) : instance.endMs);
@@ -547,7 +645,9 @@ export function mergeBuffInstances(
     } else {
       const explicitRecipientId = buffMeta?.recipientId ?? buffEntry?.recipientId;
       const effectiveRecipientId = explicitRecipientId ?? laneActorId;
-      const supportsRecipient = Boolean(isConfirmedRecord && (buffMeta?.supportsRecipient ?? (!isMixedField && (scope === 'on-field' || scope === 'specific'))));
+      const supportsRecipient = Boolean(
+        isConfirmedRecord && (buffMeta?.supportsRecipient ?? (!isMixedField && (scope === 'on-field' || scope === 'specific'))),
+      );
       list.push({
         id: buffEntry ? `${laneActorId}::buff-${buffEntry.id}` : `${laneActorId}::${instance.id}`,
         laneId: laneActorId, instanceIds: [instance.id], recordId: sourceRecordId,

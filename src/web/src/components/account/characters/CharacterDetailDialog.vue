@@ -14,7 +14,7 @@ import { buildRollBasis } from '../../../domain/account/effective-roll-basis';
 import { markAccountDefinitionsRaw, useAccountStore } from '../../../stores/account/account';
 import { localDataErrorLabel } from '../../../domain/shared/workbench-labels';
 import { loadAccountGameData } from '../../../domain/account/account-presentation';
-import { displaySnapshotArtifact, relinkSnapshotInventory } from '../../../domain/calculator';
+import { displaySnapshotArtifact, relinkSnapshotInventory } from '../../../domain/account/calculator-snapshot';
 import { showcaseArtifact } from '../../../domain/imports/enka-import';
 import CharacterCombinationDialogs from './CharacterCombinationDialogs.vue';
 import CharacterDetailBuildSections from './CharacterDetailBuildSections.vue';

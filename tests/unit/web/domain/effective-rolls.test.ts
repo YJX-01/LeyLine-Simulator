@@ -36,7 +36,9 @@ describe.skipIf(!hasRecordedReference(path))('weighted entries and legal inferen
       const saved=store.combinations.find(item=>item.id===id)!;expect(saved.basis).toEqual(basis);expect(effectiveTotal(saved.items,saved.stats,saved.basis)).toBeCloseTo(total,5);
       expect(store.save(account,items,[...stats],flins.name,'',undefined,undefined,basis)).toEqual({id,duplicate:true});
       expect(store.save(account,items,[...stats],flins.name,'',undefined,undefined,trial).duplicate).toBe(false);
-      setActivePinia(createPinia());expect(useArtifactCombinationsStore().combinations.find(item=>item.id===id)!.basis).toEqual(basis);
+      const snapshot=JSON.parse(JSON.stringify(store.combinations));
+      setActivePinia(createPinia());const reloaded=useArtifactCombinationsStore();reloaded.loadSnapshot(snapshot);
+      expect(reloaded.combinations.find(item=>item.id===id)!.basis).toEqual(basis);
       expect(defaultRollBasis()).toEqual({hp:14000,attack:750,defense:700,source:'default'});expect(effectiveTotal(items,[...stats])).toBeCloseTo((.3615+52.52/750)/.04955+.7692/.06605+.3344/.03305+67.6/19.815+.1619/.05505,6);
     }finally{vi.unstubAllGlobals();}
   });

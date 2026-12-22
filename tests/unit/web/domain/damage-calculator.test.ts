@@ -6,26 +6,27 @@ import { describe, expect, it } from 'vitest';
 import { createAccount } from '../../../../src/web/src/domain/account/account';
 import { previewEnkaImport, confirmEnkaImport } from '../../../../src/web/src/domain/imports/enka-import';
 import {
+  calculatorSnapshotDraft,
+  displaySnapshotArtifact,
+  readCalculatorSource,
+  relinkSnapshotInventory,
+} from '../../../../src/web/src/domain/account/calculator-snapshot';
+import {
   applyCalculatorBuffs,
   calculatorBuffChecked,
   calculatorBuffChoices,
   calculatorCritProject,
   calculatorHitChoices,
   calculatorIntervals,
-  calculatorSnapshotDraft,
   calculatorWorkerRequest,
   createDamageCalculation,
-  displaySnapshotArtifact,
   enableCalculatorBuff,
-  openDamageCalculatorFile,
   parseDamageCalculator,
   prepareCalculatorEvaluationProject,
-  readCalculatorSource,
-  relinkSnapshotInventory,
   resolveBuffSelection,
   setCalculatorCondition,
-  syncCalculatorDocumentBuiltins,
 } from '../../../../src/web/src/domain/calculator';
+import { openDamageCalculatorFile, syncCalculatorDocumentBuiltins } from '../../../../src/web/src/domain/workbench/action-states-hydration';
 import { packDocument } from '../../../../src/web/src/domain/shared/content-document';
 import { projectSchema, putHitFact, subjectFacts, type Build, type DamageCalculatorDocument, type Project } from '@leyline/schema';
 import { recordedVaresaPlunge, vesnaRecording } from '../../../helpers/recorded-vesna';

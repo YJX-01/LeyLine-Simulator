@@ -161,24 +161,47 @@ function appendGlobalTimelineBuffChoices(
   consumedConditionalTargets: ReturnType<typeof collectTeamConsumedConditionalTargets>,
 ): void {
   const members = project.candidate.actors;
-  const globalSources: { ownerId: string; grant: ReturnType<typeof grantedBuildEffects>[number]; globalKind: 'resonance' | 'gleam' | 'field'; label: string }[] = [];
+  const globalSources: {
+    ownerId: string;
+    grant: ReturnType<typeof grantedBuildEffects>[number];
+    globalKind: 'resonance' | 'gleam' | 'field';
+    label: string;
+  }[] = [];
   const resonances = grantedResonances(members);
   if (resonances) {
     for (const grant of resonances.grants) {
-      globalSources.push({ ownerId: resonances.ownerId, grant, globalKind: 'resonance', label: resolveGlobalBuffLabel((grant.effect.buff ?? grant.effect.identity).id, grant.resonance ?? '元素共鸣', undefined, 'resonance') });
+      const refId = (grant.effect.buff ?? grant.effect.identity).id;
+      globalSources.push({
+        ownerId: resonances.ownerId,
+        grant,
+        globalKind: 'resonance',
+        label: resolveGlobalBuffLabel(refId, grant.resonance ?? '元素共鸣', undefined, 'resonance'),
+      });
     }
   }
   const polarField = grantedPolarFieldEffects(members);
   if (polarField) {
     for (const grant of polarField.grants) {
-      globalSources.push({ ownerId: polarField.ownerId, grant, globalKind: 'field', label: resolveGlobalBuffLabel((grant.effect.buff ?? grant.effect.identity).id, grant.field ?? '极星辉域', undefined, 'field') });
+      const refId = (grant.effect.buff ?? grant.effect.identity).id;
+      globalSources.push({
+        ownerId: polarField.ownerId,
+        grant,
+        globalKind: 'field',
+        label: resolveGlobalBuffLabel(refId, grant.field ?? '极星辉域', undefined, 'field'),
+      });
     }
   }
   for (const [ownerId, grants] of grantedGleamEffects(members)) {
     const ownerActor = members.find(member => member.id === ownerId);
     const ownerName = ownerActor?.name ?? ownerActor?.build?.character.identity.name ?? ownerId;
     for (const grant of grants) {
-      globalSources.push({ ownerId, grant, globalKind: 'gleam', label: resolveGlobalBuffLabel((grant.effect.buff ?? grant.effect.identity).id, grant.gleam ?? '月兆满辉', ownerName, 'gleam') });
+      const refId = (grant.effect.buff ?? grant.effect.identity).id;
+      globalSources.push({
+        ownerId,
+        grant,
+        globalKind: 'gleam',
+        label: resolveGlobalBuffLabel(refId, grant.gleam ?? '月兆满辉', ownerName, 'gleam'),
+      });
     }
   }
 
@@ -222,16 +245,39 @@ function appendGlobalTimelineBuffChoices(
     const icon: CalculatorBuff['icon'] = globalKind === 'field'
       ? { kind: 'elements', id: 'cryo' }
       : globalKind === 'resonance' && resElement ? { kind: 'elements', id: resElement } : { kind: 'buffs', id: 'crystal-link-all' };
-    const originTag = globalKind === 'field' ? (ref.id === 'reaction.superconduct.physical-resistance' ? '反应' : '领域') : globalKind === 'resonance' ? '共鸣' : '满辉';
-    const originLabel = globalKind === 'field' ? (ref.id === 'reaction.superconduct.physical-resistance' ? '超导' : '星超导') : globalKind === 'resonance' ? '元素共鸣' : '月兆满辉';
+    const originTag = globalKind === 'field'
+      ? (ref.id === 'reaction.superconduct.physical-resistance' ? '反应' : '领域')
+      : globalKind === 'resonance' ? '共鸣' : '满辉';
+    const originLabel = globalKind === 'field'
+      ? (ref.id === 'reaction.superconduct.physical-resistance' ? '超导' : '星超导')
+      : globalKind === 'resonance' ? '元素共鸣' : '月兆满辉';
 
     grouped.set(key, {
       option: {
-        key, actorId: ownerId, actorName: originLabel, ref, effectIdentity: effect.identity, label: globalName,
-        globalKind, triggerKind: isEvent ? 'event' : 'conditional', recipientScope: scope,
-        durationMs, defaultDurationMs: durationMs ?? DEFAULT_CONDITIONAL_BUFF_DURATION_MS,
+        key,
+        actorId: ownerId,
+        actorName: originLabel,
+        ref,
+        effectIdentity: effect.identity,
+        label: globalName,
+        globalKind,
+        triggerKind: isEvent ? 'event' : 'conditional',
+        recipientScope: scope,
+        durationMs,
+        defaultDurationMs: durationMs ?? DEFAULT_CONDITIONAL_BUFF_DURATION_MS,
         ...(controls.stacks ? { stacks: { key: controls.stacks.key, max: controls.stacks.max } } : {}),
-        display: { name: globalName, ...(note ? { note } : {}), target, effectParts: [part], icon, originLabel, originTag, originKind: 'public', valueText: '', summary: '' },
+        display: {
+          name: globalName,
+          ...(note ? { note } : {}),
+          target,
+          effectParts: [part],
+          icon,
+          originLabel,
+          originTag,
+          originKind: 'public',
+          valueText: '',
+          summary: '',
+        },
       },
       parts: [part],
     });
@@ -266,7 +312,11 @@ export function buildTimelineBuffChoices(
       const scope = resolveBuffRecipientScope(effect, entity.calculation.bundle);
       if (!isOwner) {
         if (scope === 'owner' || effect.recipient.role === 'owner') continue;
-        if (effect.recipient.role !== 'target' && activeIdentity && effectRecipientMatches(effect.recipient, actor.id, effectiveActorId, activeIdentity) === false) continue;
+        if (
+          effect.recipient.role !== 'target'
+          && activeIdentity
+          && effectRecipientMatches(effect.recipient, actor.id, effectiveActorId, activeIdentity) === false
+        ) continue;
       }
       if (!isGrantVisibleInView(grant, profile, consumedConditionalTargets)) continue;
 
@@ -283,7 +333,12 @@ export function buildTimelineBuffChoices(
         ? buffEventSelectors(effect.trigger.selector).filter(branch => branch.kinds.includes('action') && !branch.observation)
         : [];
       const matchedCastSkills = castSelectors.length
-        ? character.talents.filter(t => castSelectors.some(branch => (!branch.skillIds || branch.skillIds.includes(t.id)) && (!branch.categories || branch.categories.includes(t.category))))
+        ? character.talents.filter(t =>
+          castSelectors.some(branch =>
+            (!branch.skillIds || branch.skillIds.includes(t.id))
+            && (!branch.categories || branch.categories.includes(t.category)),
+          ),
+        )
         : [];
       const castCategoryLabels = [...new Set(matchedCastSkills.map(t => ({ normal: '普通攻击', skill: '元素战技', burst: '元素爆发' }[t.category])))];
       const autoNoteBase = describeBuffAutoNote(effect, entity, {
@@ -351,16 +406,23 @@ export function buildTimelineBuffChoices(
     const timingText = option.durationMs ? `${(option.durationMs / 1000).toFixed(1).replace(/\.0$/, '')}s` : undefined;
     const stackText = option.stacks ? `至多${option.stacks.max}层` : undefined;
     option.display.valueText = [effectDesc || undefined, timingText, stackText].filter(Boolean).join(' / ');
-    option.display.summary = [`${option.actorName} ${option.display.originTag}`, effectDesc || undefined, [timingText, scopeTextMap[option.recipientScope], stackText].filter(Boolean).join(' ')].filter(Boolean).join(' / ');
+    const metaSuffix = [timingText, scopeTextMap[option.recipientScope], stackText].filter(Boolean).join(' ');
+    option.display.summary = [`${option.actorName} ${option.display.originTag}`, effectDesc || undefined, metaSuffix]
+      .filter(Boolean)
+      .join(' / ');
     list.push(option);
   }
 
   const preferGlobal = Boolean(options.preferGlobal);
   list.sort((a, b) => {
-    const aGlobal = a.globalKind ? 1 : 0, bGlobal = b.globalKind ? 1 : 0;
+    const aGlobal = a.globalKind ? 1 : 0;
+    const bGlobal = b.globalKind ? 1 : 0;
     if (aGlobal !== bGlobal) return preferGlobal ? (bGlobal - aGlobal) : (aGlobal - bGlobal);
-    const aOwn = !aGlobal && a.actorId === effectiveActorId ? 1 : 0, bOwn = !bGlobal && b.actorId === effectiveActorId ? 1 : 0;
-    return (bOwn - aOwn) || ((b.triggerKind === 'event' ? 1 : 0) - (a.triggerKind === 'event' ? 1 : 0)) || ((b.recipientScope !== 'owner' ? 1 : 0) - (a.recipientScope !== 'owner' ? 1 : 0));
+    const aOwn = !aGlobal && a.actorId === effectiveActorId ? 1 : 0;
+    const bOwn = !bGlobal && b.actorId === effectiveActorId ? 1 : 0;
+    return (bOwn - aOwn)
+      || ((b.triggerKind === 'event' ? 1 : 0) - (a.triggerKind === 'event' ? 1 : 0))
+      || ((b.recipientScope !== 'owner' ? 1 : 0) - (a.recipientScope !== 'owner' ? 1 : 0));
   });
 
   const quickPool = preferGlobal ? list.filter(item => Boolean(item.globalKind)) : list;

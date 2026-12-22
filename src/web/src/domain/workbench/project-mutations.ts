@@ -11,6 +11,7 @@ import {
   damageRequestSchema,
   findBuildHit,
   hitEventFactIssues,
+  idSchema,
   millisecondsSchema,
   projectReactionSchema,
   projectSchema,
@@ -42,6 +43,8 @@ const EVENT_FACT_WHITELIST = new Set([
   'chrysosShieldDamage', 'recoveryOrbBaseHealing', 'recoveryOrbBaseStamina', 'frostglow',
 ]);
 
+const MAX_TIMELINE_RECORDS = 10000;
+
 function nextOrder(project: Project): number {
   let max = -1;
   for (const entry of project.timeline) if (entry.order > max) max = entry.order;
@@ -52,6 +55,18 @@ function assertValidTimeMs(timeMs: number, message = '时间必须为 0 至 3600
   const parsed = millisecondsSchema.safeParse(timeMs);
   if (!parsed.success) throw new Error(message);
   return parsed.data;
+}
+
+function assertTimelineCapacity(project: Project): void {
+  if (project.timeline.length >= MAX_TIMELINE_RECORDS) {
+    throw new Error(`时间轴记录数量不能超过 ${MAX_TIMELINE_RECORDS} 条。`);
+  }
+}
+
+function findBuildActor(project: Project, actorId: string, message: string) {
+  const actor = project.candidate.actors.find(entry => entry.id === actorId);
+  if (!actor?.build) throw new Error(message);
+  return actor as Project['candidate']['actors'][number] & { build: Build };
 }
 
 export function collectBuildFactKeys(build: Build): Set<string> {
@@ -258,17 +273,28 @@ export function commitTeamDraftActors(
   return orderedIds;
 }
 
-export function addCombatObservation(project: Project, actorId: string, timeMs: number, field: CombatObservation, reading: number | boolean): string {
-  const actor = project.candidate.actors.find(entry => entry.id === actorId);
-  if (!actor?.build) throw new Error('请选择有配装的队员。');
+export function addCombatObservation(
+  project: Project,
+  actorId: string,
+  timeMs: number,
+  field: CombatObservation,
+  reading: number | boolean,
+): string {
+  findBuildActor(project, actorId, '请选择有配装的队员。');
   assertValidTimeMs(timeMs);
+  assertTimelineCapacity(project);
   const unit = combatObservationUnits[field];
   if (unit === 'boolean' ? typeof reading !== 'boolean' : typeof reading !== 'number' || !Number.isFinite(reading)) {
     throw new Error('记录值与战斗事件类型不符。');
   }
-  const value = unit === 'boolean' ? { kind: 'boolean' as const, value: Boolean(reading) } : { kind: 'quantity' as const, unit, value: Number(reading) };
+  const isMs = (unit as string) === 'milliseconds';
+  if (unit !== 'boolean' && (Number(reading) < 0 || (isMs && !Number.isSafeInteger(reading)))) {
+    throw new Error(isMs ? '时间类战斗事件须填写非负整数毫秒。' : '数值不能为负。');
+  }
+  const value = unit === 'boolean'
+    ? { kind: 'boolean' as const, value: Boolean(reading) }
+    : { kind: 'quantity' as const, unit, value: Number(reading) };
   const fact = calculationFactSchema.parse({ value, provenance: 'explicit', sourceRefs: [] });
-  if (unit !== 'boolean' && Number(reading) < 0) throw new Error('数值不能为负。');
   const id = nextRecordId(project);
   project.timeline.push({ id, actor: actorId, timeMs, order: nextOrder(project), kind: 'state-change', facts: { [field]: fact } });
   return id;
@@ -278,19 +304,30 @@ export function addParticlePickup(project: Project, actorId: string, source: str
   const actor = project.candidate.actors.find(entry => entry.id === actorId);
   const sourceRecord = project.timeline.find(entry => entry.id === source);
   const order = nextOrder(project);
-  if (effect !== undefined && !effect.trim()) throw new Error('微粒效果标识不能为空。');
+  if (effect !== undefined && !idSchema.safeParse(effect).success) throw new Error('微粒效果标识无效。');
   if (!actor || project.timeline.some(r => r.particleSource === source && r.particleEffect === effect)) {
     throw new Error('请选择队员和未拾取的微粒来源。');
   }
   assertValidTimeMs(timeMs);
-  if (!sourceRecord || (sourceRecord.kind !== 'damage' && !sourceRecord.observedReaction)
-    || sourceRecord.timeMs > timeMs || (sourceRecord.timeMs === timeMs && sourceRecord.order >= order)) {
+  assertTimelineCapacity(project);
+  if (
+    !sourceRecord
+    || (sourceRecord.kind !== 'damage' && !sourceRecord.observedReaction)
+    || sourceRecord.timeMs > timeMs
+    || (sourceRecord.timeMs === timeMs && sourceRecord.order >= order)
+  ) {
     throw new Error('拾取微粒须引用此前的产球命中。');
   }
   const id = nextRecordId(project);
   project.timeline.push({
-    id, actor: actorId, timeMs, order, kind: 'state-change',
-    sourceEventIds: [source], particleSource: source, ...(effect ? { particleEffect: effect } : {}),
+    id,
+    actor: actorId,
+    timeMs,
+    order,
+    kind: 'state-change',
+    sourceEventIds: [source],
+    particleSource: source,
+    ...(effect ? { particleEffect: effect } : {}),
   });
   return id;
 }
@@ -302,25 +339,30 @@ export function addReactionObservation(
   reaction: NonNullable<TimelineRecord['observedReaction']>,
   crystalElement?: TimelineRecord['crystalElement'],
 ): string {
-  const actor = project.candidate.actors.find(member => member.id === actorId);
-  if (!actor?.build) throw new Error('请选择触发反应的队员。');
+  findBuildActor(project, actorId, '请选择触发反应的队员。');
   assertValidTimeMs(timeMs);
+  assertTimelineCapacity(project);
   if (!OBSERVED_REACTIONS.has(reaction)) throw new Error('无效的观测反应类型。');
   if (crystalElement !== undefined && (reaction !== 'crystallize' || !CRYSTAL_ELEMENTS.has(crystalElement))) {
     throw new Error('结晶元素须与结晶反应一同记录。');
   }
   const id = nextRecordId(project);
   project.timeline.push({
-    id, actor: actorId, timeMs, order: nextOrder(project), kind: 'state-change',
-    observedReaction: reaction, ...(crystalElement ? { crystalElement } : {}),
+    id,
+    actor: actorId,
+    timeMs,
+    order: nextOrder(project),
+    kind: 'state-change',
+    observedReaction: reaction,
+    ...(crystalElement ? { crystalElement } : {}),
   });
   return id;
 }
 
 export function addAuraObservation(project: Project, actor: string, timeMs: number, aura: NonNullable<TimelineRecord['aura']>): string {
-  const member = project.candidate.actors.find(entry => entry.id === actor);
-  if (!member?.build) throw new Error('请选择受到元素附着的队员。');
+  findBuildActor(project, actor, '请选择受到元素附着的队员。');
   assertValidTimeMs(timeMs);
+  assertTimelineCapacity(project);
   const parsedAura = auraObservationSchema.parse(aura);
   const id = nextRecordId(project);
   project.timeline.push({ id, actor, kind: 'state-change', timeMs, order: nextOrder(project), aura: parsedAura });
@@ -336,15 +378,28 @@ export function addFieldChange(
   const actor = project.candidate.actors.find(entry => entry.id === actorId);
   if (!actor || (!change.mode && change.energy === undefined)) throw new Error('请选择队员和要记录的换人或能量。');
   assertValidTimeMs(timeMs);
+  assertTimelineCapacity(project);
   if (change.energy !== undefined && (!Number.isFinite(change.energy) || change.energy < 0)) {
     throw new Error('能量须为非负数值。');
   }
-  if (change.mode?.crit !== undefined) damageRequestSchema.shape.crit.parse(change.mode.crit);
-  if (change.mode?.reaction !== undefined) damageRequestSchema.shape.reaction.parse(change.mode.reaction);
+  let fieldSwitch: NonNullable<TimelineRecord['fieldSwitch']> | undefined;
+  if (change.mode) {
+    for (const key of Object.keys(change.mode)) {
+      if (key !== 'crit' && key !== 'reaction') throw new Error(`换人模式包含无效字段：${key}`);
+    }
+    fieldSwitch = {
+      ...(change.mode.crit !== undefined ? { crit: damageRequestSchema.shape.crit.parse(change.mode.crit) } : {}),
+      ...(change.mode.reaction !== undefined ? { reaction: damageRequestSchema.shape.reaction.parse(change.mode.reaction) } : {}),
+    };
+  }
   const id = nextRecordId(project);
   project.timeline.push({
-    id, actor: actorId, timeMs, order: nextOrder(project), kind: 'state-change',
-    ...(change.mode ? { fieldSwitch: change.mode } : {}),
+    id,
+    actor: actorId,
+    timeMs,
+    order: nextOrder(project),
+    kind: 'state-change',
+    ...(fieldSwitch ? { fieldSwitch } : {}),
     ...(change.energy === undefined ? {} : {
       facts: { currentEnergy: { value: { kind: 'quantity', unit: 'energy', value: change.energy }, provenance: 'explicit', sourceRefs: [] } },
     }),
@@ -366,22 +421,27 @@ export function addSingleContributorReaction(
   project: Project, actorId: string, family: SingleContributorReaction, element: ProjectReaction['element'],
   timeMs: number, rules: CalculationBundle, replaceId?: string, coefficient?: number,
 ): string {
-  const actor = project.candidate.actors.find(entry => entry.id === actorId);
-  if (!actor?.build) throw new Error('请选择触发反应的队员。');
+  findBuildActor(project, actorId, '请选择触发反应的队员。');
   const previous = replaceId ? project.timeline.find(r => r.id === replaceId) : undefined;
   if (replaceId && (!previous || previous.kind !== 'damage' || previous.actor !== actorId)) {
     throw new Error('反应引用的伤害记录已失效。');
   }
   assertValidTimeMs(timeMs);
+  if (!previous) assertTimelineCapacity(project);
+  const id = previous?.id ?? nextRecordId(project);
+  const order = previous?.order ?? nextOrder(project);
+  if (previous) {
+    const brokenPickup = project.timeline.find(
+      entry => entry.particleSource === id && (timeMs > entry.timeMs || (timeMs === entry.timeMs && order >= entry.order)),
+    );
+    if (brokenPickup) throw new Error('拾取微粒须引用此前的产球命中。');
+  }
   const reactionEvent = projectReactionSchema.parse({
     family, element, triggerActorId: actorId, coefficient,
     contributors: [{ actorId, qualified: true, crit: 'noncritical' }],
   });
   const checkedRules = project.reactionRules === rules ? rules : calculationBundleSchema.parse(rules);
-  const id = previous?.id ?? nextRecordId(project);
-  const record: TimelineRecord = {
-    id, actor: actorId, timeMs, order: previous?.order ?? nextOrder(project), kind: 'damage', reactionEvent,
-  };
+  const record: TimelineRecord = { id, actor: actorId, timeMs, order, kind: 'damage', reactionEvent };
   project.reactionRules = checkedRules;
   if (previous) project.timeline = project.timeline.map(r => (r.id === id ? record : r));
   else {
@@ -393,9 +453,11 @@ export function addSingleContributorReaction(
 
 export function addSkillAction(project: Project, actorId: string, skillId: string, timeMs: number): string {
   const build = project.candidate.actors.find(entry => entry.id === actorId)?.build;
-  if (!build || !build.character.talents.some(entry => entry.id === skillId) || !Number.isInteger(timeMs) || timeMs < 0 || timeMs > 3600000) {
+  if (!build?.character.talents.some(entry => entry.id === skillId)) {
     throw new Error('请选择队员、技能和合法的整数毫秒时间。');
   }
+  assertValidTimeMs(timeMs, '请选择队员、技能和合法的整数毫秒时间。');
+  assertTimelineCapacity(project);
   const id = nextRecordId(project);
   project.timeline.push({ id, actor: actorId, kind: 'action', skillId, timeMs, order: nextOrder(project) });
   return id;
@@ -404,9 +466,11 @@ export function addSkillAction(project: Project, actorId: string, skillId: strin
 /** An explicitly supplied read anchor, independent of casts, hits and effect triggers. */
 export function addAttributeCapture(project: Project, actorId: string, skillId: string, timeMs: number): string {
   const actor = project.candidate.actors.find(entry => entry.id === actorId);
-  if (!actor?.build?.character.talents.some(skill => skill.id === skillId) || !Number.isInteger(timeMs) || timeMs < 0 || timeMs > 3600000) {
+  if (!actor?.build?.character.talents.some(skill => skill.id === skillId)) {
     throw new Error('请选择来源技能，并填写合法的捕获时刻。');
   }
+  assertValidTimeMs(timeMs, '请选择来源技能，并填写合法的捕获时刻。');
+  assertTimelineCapacity(project);
   const id = nextRecordId(project);
   project.timeline.push({ id, actor: actorId, kind: 'capture', skillId, timeMs, order: nextOrder(project) });
   return id;
@@ -418,9 +482,8 @@ export function addSkillHit(
 ): string {
   const actor = project.candidate.actors.find(entry => entry.id === actorId);
   const skill = actor?.build?.character.talents.find(entry => entry.id === skillId);
-  if (!actor || !skill || !Number.isInteger(timeMs) || timeMs < 0 || timeMs > 3600000) {
-    throw new Error('请选择队员、技能和合法的整数毫秒时间。');
-  }
+  if (!actor || !skill) throw new Error('请选择队员、技能和合法的整数毫秒时间。');
+  assertValidTimeMs(timeMs, '请选择队员、技能和合法的整数毫秒时间。');
   const selectedHit = skill.hits[hitIndex];
   if (!Number.isInteger(hitIndex) || !selectedHit) throw new Error('请选择此技能已绑定的命中。');
   return addSelectedHit(project, actor.id, characterHitRef(actor.build!.character, selectedHit.id), timeMs, choices);
@@ -434,9 +497,21 @@ export function addSelectedHit(
   const found = findBuildHit(actor?.build, hit);
   if (!actor || !found) throw new Error('此配装未授予所选命中。');
   assertValidTimeMs(timeMs, '请选择合法的整数毫秒时间。');
+  assertTimelineCapacity(project);
   const parsedDamage = damageRequestSchema.parse({ ...choices, hit });
   if (parsedDamage.hitOrdinal !== undefined && parsedDamage.hitOrdinal > (found.hit.selection?.repetitions ?? 0)) {
     throw new Error('命中序号须在所选单击的重复次数内。');
+  }
+  if (parsedDamage.facts?.length) {
+    const actorIds = new Set(project.candidate.actors.map(entry => entry.id));
+    for (const row of parsedDamage.facts) {
+      if (row.subject.kind === 'actor' && !actorIds.has(row.subject.id)) {
+        throw new Error('命中条件引用的队员不存在。');
+      }
+      if (row.subject.kind === 'target' && row.subject.id !== 'target') {
+        throw new Error('命中条件的目标主体标识无效。');
+      }
+    }
   }
   const partyBuilds = project.candidate.actors.flatMap(entry => (entry.build ? [entry.build] : []));
   const factIssues = hitEventFactIssues(found.entity, found.talent, subjectFacts(parsedDamage.facts, { kind: 'event' }) ?? {}, actor.build!.constellation, partyBuilds);

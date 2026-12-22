@@ -16,9 +16,9 @@ import type { TeamConfigurationRef } from '../../domain/account/team-members';
 import {
   calculatorSnapshotDraft,
   readCalculatorSource,
-  reconcileCalculatorHitState,
   resolveSnapshotDraftBuild as resolveDetachedSnapshotBuild,
-} from '../../domain/calculator';
+} from '../../domain/account/calculator-snapshot';
+import { reconcileCalculatorHitState } from '../../domain/calculator';
 import { fileSignature } from '../../domain/shared/file-signature';
 import { syncProjectBuiltinDefinitions } from '../../domain/workbench/action-states-hydration';
 import { addActorFromBuild, createEmptyProject } from '../../domain/workbench/project-mutations';

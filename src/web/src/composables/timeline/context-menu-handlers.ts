@@ -85,7 +85,14 @@ function alignStateItemToCursor(ctx: TimelineContextMenuHandlersContext, item: P
       let createdId = '';
       axis.command(draft => {
         createdId = nextStateOverrideId(draft);
-        upsertStateOverrideInterval(draft, { id: createdId, actor: item.actorId, stateKey: item.variable.key, startMs: nextStart, endMs: nextStart + durationMs, value: val });
+        upsertStateOverrideInterval(draft, {
+          id: createdId,
+          actor: item.actorId,
+          stateKey: item.variable.key,
+          startMs: nextStart,
+          endMs: nextStart + durationMs,
+          value: val,
+        });
       }, { skipSpawn: true, skipBuffSpawn: true });
       if (createdId) editor.selectStateItem(`state-override:${createdId}`);
     }
@@ -120,17 +127,31 @@ function createLaneContextMenu(
       else if (actionId.startsWith('add-global:')) {
         const option = globalOptions[Number(actionId.slice('add-global:'.length))];
         if (option) inserts.recordBuffChoice(option, { startMs: timeMs });
-      } else if (actionId === 'open-global-picker') { pause(); editor.setCursor(timeMs); editor.setFocusLayer('buffs', { global: true }); editor.buffPickerOpen = true; }
-      else if (actionId === 'paste') clipboard.pasteClipboard(timeMs);
+      } else if (actionId === 'open-global-picker') {
+        pause();
+        editor.setCursor(timeMs);
+        editor.setFocusLayer('buffs', { global: true });
+        editor.buffPickerOpen = true;
+      } else if (actionId === 'paste') clipboard.pasteClipboard(timeMs);
       else if (actionId === 'marker') { editor.setCursor(timeMs); editor.addOrJumpMarker(); }
       else if (actionId === 'lock') editor.toggleLayerLock('buffs');
     });
   }
   return buildActorLaneContextMenu(pos, { actorId, layer, editableLayer, locked, canPaste: Boolean(editor.clipboard), range }, actionId => {
     if (actionId === 'seek') { pause(); editor.setCursor(timeMs); }
-    else if (actionId === 'open-buff-picker') { pause(); editor.setCursor(timeMs); if (actorId) axis.actorId = actorId; editor.setFocusLayer('buffs'); editor.buffPickerOpen = true; }
-    else if (actionId === 'open-state-picker') { pause(); editor.setCursor(timeMs); if (actorId) axis.actorId = actorId; editor.setFocusLayer('state'); editor.openStateOverrideDialog({ actorId, startMs: timeMs }); }
-    else if (actionId === 'add-skill') records.handleQuickAction('skill', timeMs, actorId);
+    else if (actionId === 'open-buff-picker') {
+      pause();
+      editor.setCursor(timeMs);
+      if (actorId) axis.actorId = actorId;
+      editor.setFocusLayer('buffs');
+      editor.buffPickerOpen = true;
+    } else if (actionId === 'open-state-picker') {
+      pause();
+      editor.setCursor(timeMs);
+      if (actorId) axis.actorId = actorId;
+      editor.setFocusLayer('state');
+      editor.openStateOverrideDialog({ actorId, startMs: timeMs });
+    } else if (actionId === 'add-skill') records.handleQuickAction('skill', timeMs, actorId);
     else if (actionId === 'add-burst') records.handleQuickAction('burst', timeMs, actorId);
     else if (actionId === 'add-normal') records.handleQuickAction('normal', timeMs, actorId);
     else if (actionId === 'add-swap') records.handleQuickAction('switch', timeMs, actorId);

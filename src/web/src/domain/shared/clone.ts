@@ -1,4 +1,9 @@
-/** Fast pure plain-object deep clone that also safely unwraps Vue reactive proxies without JSON serialization. */
+/**
+ * Fast deep clone for JSON-plain domain objects (Project, TimelineBuff, TimelineClipboard, etc.)
+ * that also safely unwraps Vue reactive proxies without JSON serialization.
+ * Contract: inputs must be plain JSON-compatible values (primitives, plain objects, arrays);
+ * special runtime objects (Date, Map, Set, RegExp) are not supported.
+ */
 export function clonePlain<T>(value: T): T {
   if (value === null || typeof value !== 'object') return value;
   if (Array.isArray(value)) return value.map(item => clonePlain(item)) as unknown as T;

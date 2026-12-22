@@ -8,7 +8,7 @@ import {
   calculatorSnapshotDraft,
   readCalculatorSource,
   resolveSnapshotDraftBuild,
-} from '../../../domain/calculator';
+} from '../../../domain/account/calculator-snapshot';
 import { localDataErrorLabel } from '../../../domain/shared/workbench-labels';
 import { useAccountStore } from '../../../stores/account/account';
 import { useCharacterLoadoutsStore } from '../../../stores/library/character-loadouts';

@@ -1,6 +1,7 @@
 import { computed, ref } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { DamageCalculatorDocument } from '@leyline/schema';
+import { createTimelineContextMenuHandlers } from '../../../../src/web/src/composables/timeline/context-menu-handlers';
 import {
   buildActorLaneContextMenu,
   buildBuffContextMenu,
@@ -255,8 +256,6 @@ describe('timeline-keyboard-shortcuts', () => {
 
 describe('timeline-context-menu-builders', () => {
   it('builds record menu options and dispatches edit, analysis, and delete callbacks', () => {
-    const onEditDamage = vi.fn();
-    const onOpenAnalysis = vi.fn();
     const onSelect = vi.fn();
 
     const menu = buildRecordContextMenu(
@@ -364,6 +363,125 @@ describe('timeline-context-menu-builders', () => {
     );
     rulerMenu.onSelect('unit-frame');
     expect(onRulerSelect).toHaveBeenCalledWith('unit-frame');
+  });
+
+  it('dispatches record, buff, and lock-guarded actions via createTimelineContextMenuHandlers', () => {
+    const contextMenu = ref<ReturnType<typeof buildRecordContextMenu> | null>(null);
+    const error = ref('');
+    const statusHint = ref('');
+    const commands: unknown[] = [];
+    const onOpenAnalysis = vi.fn();
+    const deleteSelection = vi.fn();
+    const handleMoveRecord = vi.fn();
+    const selectBuffBar = vi.fn();
+    const lockedLayers = { action: false, damage: true, buffs: false, energy: false, state: false };
+
+    const handlers = createTimelineContextMenuHandlers({
+      session: {
+        axis: {
+          project: {
+            candidate: { actors: [{ id: 'a1', name: '班尼特' }, { id: 'a2', name: '香菱' }] },
+            timeline: [{
+              id: 'd1',
+              actor: 'a1',
+              kind: 'damage',
+              timeMs: 1000,
+              order: 0,
+              derivedFrom: { actionRecordId: 'act1', kind: 'hit' },
+              damage: { crit: 'expected', reaction: 'none' },
+            }],
+            buffs: [{ id: 'b1', actorId: 'a1', recipientId: 'a1', startMs: 0, endMs: 4000 }],
+            objective: {},
+          },
+          actorId: 'a1',
+          selectedId: 'd1',
+          projectionResult: undefined,
+          command: (fn: (draft: unknown) => void) => { commands.push(fn); },
+        } as never,
+        editor: {
+          cursorMs: 2000,
+          timeUnit: 's',
+          fps: 60,
+          selectedIds: ['d1'],
+          lockedLayers,
+          timeRange: null,
+          clipboard: null,
+          selectedStateItemId: '',
+          setSelection: vi.fn(),
+          selectBuffBar: vi.fn(),
+          selectStateItem: vi.fn(),
+          clearStateItemSelection: vi.fn(),
+          clearTimeRange: vi.fn(),
+          setTimeRange: vi.fn(),
+          setCursor: vi.fn(),
+          setTimeUnit: vi.fn(),
+          setFocusLayer: vi.fn(),
+          toggleLayerLock: vi.fn(),
+          addOrJumpMarker: vi.fn(),
+          openStateOverrideDialog: vi.fn(),
+          buffPickerOpen: false,
+          inspectorOpen: false,
+        } as never,
+        feedback: { error, statusHint } as never,
+        preferences: {} as never,
+      },
+      choices: {
+        projection: ref({ byActor: new Map() }) as never,
+        buffChoices: ref({ all: [] }) as never,
+      },
+      contextMenu,
+      transport: { pause: vi.fn(), fitScale: vi.fn(), locateRecord: vi.fn() },
+      actions: {
+        records: {
+          isRecordLocked: () => false,
+          handleMoveRecord,
+          handleQuickAction: vi.fn(),
+        } as never,
+        inserts: { selectBuffBar, recordBuffChoice: vi.fn() } as never,
+        clipboard: { copySelection: vi.fn(), cloneSelection: vi.fn(), deleteSelection, pasteClipboard: vi.fn() } as never,
+      },
+      onOpenAnalysis,
+    });
+
+    const mouseEvent = { clientX: 10, clientY: 20 } as MouseEvent;
+    handlers.openRecordContextMenu(mouseEvent, 'd1');
+    // Locked damage layer blocks crit mutation with statusHint instead of invoking axis.command.
+    handlers.handleContextMenuSelect('crit-critical');
+    expect(commands).toHaveLength(0);
+    expect(statusHint.value).toContain('伤害层已锁定');
+
+    lockedLayers.damage = false;
+    handlers.openRecordContextMenu(mouseEvent, 'd1');
+    handlers.handleContextMenuSelect('crit-critical');
+    expect(commands).toHaveLength(1);
+
+    handlers.openRecordContextMenu(mouseEvent, 'd1');
+    handlers.handleContextMenuSelect('ungroup');
+    expect(commands).toHaveLength(2);
+    expect(statusHint.value).toContain('解除');
+
+    handlers.openRecordContextMenu(mouseEvent, 'd1');
+    handlers.handleContextMenuSelect('open-analysis');
+    expect(onOpenAnalysis).toHaveBeenCalledWith('analysis', { scope: 'selection', recordIds: ['d1'] });
+
+    handlers.openRecordContextMenu(mouseEvent, 'd1');
+    handlers.handleContextMenuSelect('delete');
+    expect(deleteSelection).toHaveBeenCalledTimes(1);
+
+    handlers.openBuffContextMenu(mouseEvent, {
+      id: 'a1::buff-b1',
+      recordId: 'b1',
+      ownerId: 'a1',
+      recipientId: 'a1',
+      startMs: 0,
+      endMs: 4000,
+      disabled: false,
+      instanceIds: ['inst-1'],
+      meta: { isConfirmedRecord: true, supportsRecipient: true, ownerName: '班尼特' },
+    } as unknown as ProjectedBuffBar);
+    handlers.handleContextMenuSelect('split:a2');
+    expect(selectBuffBar).toHaveBeenCalledTimes(1);
+    expect(commands).toHaveLength(3);
   });
 });
 

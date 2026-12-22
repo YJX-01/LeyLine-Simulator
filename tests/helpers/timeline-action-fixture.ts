@@ -188,6 +188,9 @@ export function attachTimedEffect(
     stacking: { group: params.id, scope: 'owner', policy: 'replace', maxStacks: 1, retain: 'latest' },
     value: { kind: 'constant', value: { kind: 'quantity', unit: 'scalar', value: params.value } },
   };
+  if (Object.isFrozen(build.character)) {
+    build.character = structuredClone(build.character);
+  }
   build.character.calculation.bundle.effects.push(effect);
   build.character.calculation.ruleIds.push(effect.identity);
 }

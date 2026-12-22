@@ -157,7 +157,9 @@ function createRecordDragStarter(ctx: TimelineCanvasDragContext) {
     scrollRef.value?.focus({ preventScroll: true });
 
     const isSelected = source.selectedIds.includes(id);
-    if (!isSelected && !event.ctrlKey && !event.metaKey && !event.shiftKey) onCanvasEvent({ type: 'select-record', id, actorId, additive: false, range: false });
+    if (!isSelected && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+      onCanvasEvent({ type: 'select-record', id, actorId, additive: false, range: false });
+    }
     const multiDrag = isSelected && source.selectedIds.length > 1;
     const seedIds = multiDrag ? [...source.selectedIds] : [id];
     const { excludeIds, previewIds } = collectDragGroupIds(source.project, seedIds, source.lockedLayers);
@@ -282,8 +284,10 @@ function createBuffDragStarter(ctx: TimelineCanvasDragContext) {
         previews.snapGuides.value = frame.guides;
         const actorHint = canSwitchActor && targetActorId && targetActorId !== bar.laneId && targetActorName ? ` → ${targetActorName}` : '';
         const pos = clampHudPos(clientX, clientY, 276);
+        const rangeText = `${formatters.formatTime(moved.startMs)} – ${formatters.formatTime(moved.startMs + moved.durationMs)}`;
+        const noteText = frame.note ? ` ${frame.note}` : '';
         previews.dragHud.value = {
-          text: `${formatters.formatTime(moved.startMs)} – ${formatters.formatTime(moved.startMs + moved.durationMs)} Δ${formatters.formatDelta(deltaMs)}${frame.note ? ` ${frame.note}` : ''}${actorHint}`,
+          text: `${rangeText} Δ${formatters.formatDelta(deltaMs)}${noteText}${actorHint}`,
           x: pos.x,
           y: pos.y,
           snapped: frame.snapped,
@@ -354,8 +358,10 @@ function createStateDragStarter(ctx: TimelineCanvasDragContext) {
         previews.intervalResize.value = { id: previewKey, startMs: moved.startMs, endMs: moved.endMs };
         previews.snapGuides.value = frame.guides;
         const pos = clampHudPos(clientX, clientY, 260);
+        const rangeText = `${formatters.formatTime(moved.startMs)} – ${formatters.formatTime(moved.endMs)}`;
+        const noteText = frame.note ? ` ${frame.note}` : '';
         previews.dragHud.value = {
-          text: `${formatters.formatTime(moved.startMs)} – ${formatters.formatTime(moved.endMs)} Δ${formatters.formatDelta(deltaMs)}${frame.note ? ` ${frame.note}` : ''}`,
+          text: `${rangeText} Δ${formatters.formatDelta(deltaMs)}${noteText}`,
           x: pos.x,
           y: pos.y,
           snapped: frame.snapped,
@@ -403,7 +409,12 @@ export function createCanvasDragHandlers(ctx: TimelineCanvasDragContext) {
       refs: { preview: previews.actionResize, dragHud: previews.dragHud, snapGuides: previews.snapGuides },
       handlers: {
         formatHud: formatResizeHud,
-        onCommit: (nextStart, nextEnd) => onCanvasEvent({ type: 'resize-action', actionId: id, nextStartMs: nextStart, nextDurationMs: Math.max(50, nextEnd - nextStart) }),
+        onCommit: (nextStart, nextEnd) => onCanvasEvent({
+          type: 'resize-action',
+          actionId: id,
+          nextStartMs: nextStart,
+          nextDurationMs: Math.max(50, nextEnd - nextStart),
+        }),
         onMoved: () => armSuppressClick(id),
         onCleanup: () => untrack(),
       },
@@ -415,7 +426,15 @@ export function createCanvasDragHandlers(ctx: TimelineCanvasDragContext) {
     const buffId = bar.recordId;
     let untrack = () => {};
     untrack = trackCleanup(runEdgeResizeSession({
-      target: { event, id: buffId, actorId: bar.laneId !== 'global' ? bar.laneId : undefined, initialStartMs: bar.startMs, initialEndMs: bar.endMs, minSpanMs: 10, edge },
+      target: {
+        event,
+        id: buffId,
+        actorId: bar.laneId !== 'global' ? bar.laneId : undefined,
+        initialStartMs: bar.startMs,
+        initialEndMs: bar.endMs,
+        minSpanMs: 10,
+        edge,
+      },
       viewport: baseViewport(new Set([buffId])),
       refs: { preview: previews.buffResize, dragHud: previews.dragHud, snapGuides: previews.snapGuides },
       handlers: {

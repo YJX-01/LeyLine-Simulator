@@ -1,6 +1,13 @@
 import { clonePlain } from '../../shared/clone';
-import { clampFps, clampTimeMs, DEFAULT_FPS, type TimelineOrientation, type TimeUnit } from '../actions/timeline-scale';
-import type { FocusLayerId, TimelineLayerId } from '../nle/layers';
+import {
+  clampFps,
+  clampTimeMs,
+  DEFAULT_FPS,
+  DEFAULT_SCALE_PX,
+  type TimelineOrientation,
+  type TimeUnit,
+} from '../actions/timeline-scale';
+import type { EditableLayerId, FocusLayerId, TimelineLayerId } from '../nle/layers';
 import type { TimelineClipboard } from '../nle/clipboard';
 
 export type TimelineMarker = { id: string; timeMs: number; label: string };
@@ -147,4 +154,71 @@ export function updateActorStanceMap(
 
 export function cloneTimelineClipboard(clipboard: TimelineClipboard | null): TimelineClipboard | null {
   return clipboard ? clonePlain(clipboard) : null;
+}
+
+export function createDefaultVisibleLayers(): Record<TimelineLayerId, boolean> {
+  return {
+    action: true,
+    damage: true,
+    buffs: true,
+    energy: false,
+    auras: false,
+    monster: false,
+    state: false,
+  };
+}
+
+export function createDefaultLockedLayers(): Record<EditableLayerId, boolean> {
+  return {
+    action: false,
+    damage: false,
+    buffs: false,
+    energy: false,
+    state: false,
+  };
+}
+
+export function cloneAxisEditorSessionSnapshot(
+  snapshot: AxisEditorSessionSnapshot,
+  fallbackProjectId = '',
+): AxisEditorSessionSnapshot {
+  return {
+    cursorMs: snapshot.cursorMs,
+    scale: snapshot.scale,
+    collapsedActors: { ...snapshot.collapsedActors },
+    selectedIds: [...snapshot.selectedIds],
+    selectedBuffBarId: snapshot.selectedBuffBarId,
+    selectedStateItemId: snapshot.selectedStateItemId ?? '',
+    timeRange: snapshot.timeRange ? { ...snapshot.timeRange } : null,
+    customDurations: { ...snapshot.customDurations },
+    markers: snapshot.markers.map(marker => ({ ...marker })),
+    clipboard: cloneTimelineClipboard(snapshot.clipboard),
+    comboStep: snapshot.comboStep,
+    actorStances: { ...(snapshot.actorStances ?? {}) },
+    pendingSmartSwitch: snapshot.pendingSmartSwitch,
+    linkedTeamId: snapshot.linkedTeamId,
+    statusHint: snapshot.statusHint,
+    syncedProjectId: snapshot.syncedProjectId || fallbackProjectId,
+  };
+}
+
+export function createDefaultAxisEditorSessionSnapshot(projectId = ''): AxisEditorSessionSnapshot {
+  return {
+    cursorMs: 0,
+    scale: DEFAULT_SCALE_PX,
+    collapsedActors: {},
+    selectedIds: [],
+    selectedBuffBarId: '',
+    selectedStateItemId: '',
+    timeRange: null,
+    customDurations: {},
+    markers: [],
+    clipboard: null,
+    comboStep: 1,
+    actorStances: {},
+    pendingSmartSwitch: false,
+    linkedTeamId: undefined,
+    statusHint: '',
+    syncedProjectId: projectId,
+  };
 }

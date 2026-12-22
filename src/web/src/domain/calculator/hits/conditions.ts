@@ -1,25 +1,76 @@
 import {
-  bindingFactFields, bindingSubject, buildRecipientIdentity, calculatorFactPreset, calculatorHitFactFields,
-  calculatorHitRadiance, calculatorPersonalInfusion, compareNumericRelation, createCombatStateReader,
-  effectRecipientMatches, formulaTemplateOf, grantedBuildEffects, hitMatches, isHexerei, selectionFacts,
-  stackChoice, suppliesMoonsign,
-  type CalculatorFactSetting, type CalculatorFactField, type NumericRelation,
+  bindingFactFields,
+  bindingSubject,
+  buildRecipientIdentity,
+  calculatorFactPreset,
+  calculatorHitFactFields,
+  calculatorHitRadiance,
+  calculatorPersonalInfusion,
+  compareNumericRelation,
+  createCombatStateReader,
+  effectRecipientMatches,
+  formulaTemplateOf,
+  grantedBuildEffects,
+  hitMatches,
+  isHexerei,
+  selectionFacts,
+  stackChoice,
+  suppliesMoonsign,
+  type CalculatorFactField,
+  type CalculatorFactSetting,
+  type NumericRelation,
 } from '@leyline/engine';
-export {
-  bindingFactFields, bindingSubject, calculatorAbsorbedElementSpec, calculatorApplicableHitInputs,
-  calculatorFactPreset, calculatorHitFactFields, calculatorHitRadiance, calculatorPersonalInfusion,
-  calculatorSelectableRadiance, compareNumericRelation, derivedTeamFactKeys, formulaTemplateOf,
-  hitBaseRequiredCountFacts, hitPremiseFacts, presetCalculatorHitInputs, reduceConditionGroup,
-  selectedHitBranchPredicate, selectionFacts, stackChoice, staticRankSatisfied,
-  type CalculatorAbsorbedElementSpec, type CalculatorFactField, type CalculatorFactSetting,
-  type CalculatorPersonalInfusionSpec, type CalculatorRadianceSpec, type HitPremiseOptions, type NumericRelation,
-} from '@leyline/engine';
+import {
+  partyInfusionFact,
+  partyInfusionOptions,
+  putHitFact,
+  subjectFacts,
+  type Build,
+  type CalculationBinding,
+  type CalculationBundle,
+  type CalculationFact,
+  type CombatConditions,
+  type DamageRequest,
+  type FactSubject,
+  type findBuildHit,
+  type PartyInfusionElement,
+  type Project,
+  type RequiredInput,
+  type Value,
+} from '@leyline/schema';
 import { effectiveHitElement } from '@leyline/schema/hit-bindings';
-import type { findBuildHit } from '@leyline/schema';
-import { putHitFact, subjectFacts, partyInfusionFact, partyInfusionOptions, type FactSubject, type CalculationBinding, type CalculationBundle, type CombatConditions, type DamageRequest, type PartyInfusionElement, type Project, type RequiredInput, type Value } from '@leyline/schema';
 import { realElementLabel } from '../../shared/workbench-labels';
 import { nextRecordId } from '../../workbench/project-mutations';
-import type { Build, CalculationFact } from '@leyline/schema';
+
+export {
+  bindingFactFields,
+  bindingSubject,
+  calculatorAbsorbedElementSpec,
+  calculatorApplicableHitInputs,
+  calculatorFactPreset,
+  calculatorHitFactFields,
+  calculatorHitRadiance,
+  calculatorPersonalInfusion,
+  calculatorSelectableRadiance,
+  compareNumericRelation,
+  derivedTeamFactKeys,
+  formulaTemplateOf,
+  hitBaseRequiredCountFacts,
+  hitPremiseFacts,
+  presetCalculatorHitInputs,
+  reduceConditionGroup,
+  selectedHitBranchPredicate,
+  selectionFacts,
+  stackChoice,
+  staticRankSatisfied,
+  type CalculatorAbsorbedElementSpec,
+  type CalculatorFactField,
+  type CalculatorFactSetting,
+  type CalculatorPersonalInfusionSpec,
+  type CalculatorRadianceSpec,
+  type HitPremiseOptions,
+  type NumericRelation,
+} from '@leyline/engine';
 
 /** Return a shallow copy of a project with timeline auto-expansion disabled for single-hit evaluation. */
 export function withoutAutoExpand(project: Project): Project {
@@ -28,26 +79,55 @@ export function withoutAutoExpand(project: Project): Project {
 }
 
 /** Fill only editable facts the evaluator actually needs, preserving recorded and inferred values. */
-export function missingCalculatorPresets(facts: DamageRequest['facts'], fields: CalculatorFactField[], inputs: RequiredInput[], actorId: string) {
+export function missingCalculatorPresets(
+  facts: DamageRequest['facts'],
+  fields: CalculatorFactField[],
+  inputs: RequiredInput[],
+  actorId: string,
+) {
   return fields.flatMap(field => {
     const { subject, key } = field;
     if (!subject || subjectFacts(facts, subject)?.[key]?.value != null) return [];
     const scope = subject.kind === 'event' ? 'query' : subject.kind === 'actor' ? subject.id : subject.kind;
-    const missing = inputs.some(input => input.key === key && input.requiredBy.length
-      && (input.scope === scope || input.scope.endsWith(':' + scope)
-        || (subject.kind === 'actor' && subject.id === actorId && (input.scope === 'owner' || input.scope === 'recipient'))));
+    const missing = inputs.some(
+      input => input.key === key
+        && input.requiredBy.length
+        && (
+          input.scope === scope
+          || input.scope.endsWith(':' + scope)
+          || (subject.kind === 'actor' && subject.id === actorId && (input.scope === 'owner' || input.scope === 'recipient'))
+        ),
+    );
     return missing ? [{ key, subject, value: calculatorFactPreset(field, actorId) }] : [];
   });
 }
 
-export function calculatorIntervals(project: Project, actor: string, timeMs: number, recordId?: string): CombatConditions {
+export function calculatorIntervals(
+  project: Project,
+  actor: string,
+  timeMs: number,
+  recordId?: string,
+): CombatConditions {
   if (!project.timeline.some(r => r.fieldSwitch)) return {};
   const order = project.timeline.find(r => r.id === recordId)?.order;
-  const { reads } = createCombatStateReader(project)(actor, { actor, id: recordId ?? nextRecordId(project), order, timeMs, kind: 'damage' });
-  return Object.fromEntries(reads.filter(read => read.source === 'switch')
-    .map(read => [read.field, read.value]));
+  const { reads } = createCombatStateReader(project)(actor, {
+    actor,
+    id: recordId ?? nextRecordId(project),
+    order,
+    timeMs,
+    kind: 'damage',
+  });
+  return Object.fromEntries(
+    reads.filter(read => read.source === 'switch').map(read => [read.field, read.value]),
+  );
 }
-export function calculatorOnFieldActor(project: Project, damage: DamageRequest, timeMs: number, recordId?: string) {
+
+export function calculatorOnFieldActor(
+  project: Project,
+  damage: DamageRequest,
+  timeMs: number,
+  recordId?: string,
+) {
   const active = project.candidate.actors.filter(member => {
     const explicit = subjectFacts(damage.facts, { kind: 'actor', id: member.id })?.onField;
     if (explicit && explicit.provenance !== 'preset') return explicit.value?.value === true;
@@ -56,14 +136,28 @@ export function calculatorOnFieldActor(project: Project, damage: DamageRequest, 
   });
   return active.length === 1 ? active[0] : undefined;
 }
-export function withCurrentConditions(damage: DamageRequest, intervals: CombatConditions, actorId: string): DamageRequest {
-  const copy: DamageRequest = { ...damage, facts: damage.facts?.map(row => ({ ...row, values: { ...row.values } })) ?? [] };
+
+export function withCurrentConditions(
+  damage: DamageRequest,
+  intervals: CombatConditions,
+  actorId: string,
+): DamageRequest {
+  const copy: DamageRequest = {
+    ...damage,
+    facts: damage.facts?.map(row => ({ ...row, values: { ...row.values } })) ?? [],
+  };
   const own = subjectFacts(copy.facts, { kind: 'actor', id: actorId });
-  for (const key of ['hpRatio', 'onField', 'shielded'] as const) if (intervals[key] !== undefined && (!Object.hasOwn(own ?? {}, key) || own?.[key]?.provenance === 'preset')) {
-    setCalculatorCondition(copy, actorId, key, intervals[key]!);
+  for (const key of ['hpRatio', 'onField', 'shielded'] as const) {
+    if (
+      intervals[key] !== undefined
+      && (!Object.hasOwn(own ?? {}, key) || own?.[key]?.provenance === 'preset')
+    ) {
+      setCalculatorCondition(copy, actorId, key, intervals[key]!);
+    }
   }
   return copy;
 }
+
 /** Collect `maxInput` bounds for editable facts referenced by `quantity-condition` or `linear-bonus` formulas. */
 export function bindingFactMaxes(
   binding: CalculationBinding | undefined,
@@ -92,7 +186,12 @@ export function bindingFactMaxes(
   return maxes;
 }
 
-export function healingBonusFactFields(members: Project['candidate']['actors'], healerId: string, recipientId: string, healingBasis?: 'hp') {
+export function healingBonusFactFields(
+  members: Project['candidate']['actors'],
+  healerId: string,
+  recipientId: string,
+  healingBasis?: 'hp',
+) {
   const fields: (CalculatorFactField & { max?: number })[] = [];
   for (const owner of members) {
     if (!owner.build) continue;
@@ -108,7 +207,11 @@ export function healingBonusFactFields(members: Project['candidate']['actors'], 
         if (!binding) continue;
         const stack = stackChoice(binding, entity.calculation.bundle, beneficiary);
         for (const field of bindingFactFields(binding, owner.id, beneficiary)) {
-          fields.push({ ...field, label: entity.metadata.facts?.[field.key]?.label, ...(stack?.key === field.key && { max: stack.max }) });
+          fields.push({
+            ...field,
+            label: entity.metadata.facts?.[field.key]?.label,
+            ...(stack?.key === field.key && { max: stack.max }),
+          });
         }
       }
     }
@@ -117,7 +220,13 @@ export function healingBonusFactFields(members: Project['candidate']['actors'], 
 }
 
 /** Choose a valid value only when a single enum condition excludes one value. */
-export function selectionEnumFallback(binding: CalculationBinding | undefined, bundle: CalculationBundle, fields: CalculatorFactField[], facts: DamageRequest['facts'], actorId: string): CalculatorFactSetting[] {
+export function selectionEnumFallback(
+  binding: CalculationBinding | undefined,
+  bundle: CalculationBundle,
+  fields: CalculatorFactField[],
+  facts: DamageRequest['facts'],
+  actorId: string,
+): CalculatorFactSetting[] {
   function singleCondition(term: CalculationBinding | undefined): boolean {
     if (term?.kind !== 'formula') return false;
     const template = formulaTemplateOf(bundle, term.formula);
@@ -129,20 +238,36 @@ export function selectionEnumFallback(binding: CalculationBinding | undefined, b
   const excluded = selectionFacts(binding, bundle, false);
   if (excluded.length !== 1 || excluded[0].value.kind !== 'enum') return [];
   const setting = excluded[0];
-  const field = fields.find(candidate => candidate.key === setting.key && candidate.subject?.kind === 'actor'
-    && candidate.subject.id === actorId && candidate.type.kind === 'enum');
+  const field = fields.find(
+    candidate => candidate.key === setting.key
+      && candidate.subject?.kind === 'actor'
+      && candidate.subject.id === actorId
+      && candidate.type.kind === 'enum',
+  );
   if (!field || field.type.kind !== 'enum') return [];
-  const valid = (value: Value | undefined) => value?.kind === 'enum' && field.type.kind === 'enum'
-    && field.type.values.includes(value.value) && value.value !== setting.value.value;
+  const valid = (value: Value | undefined) => value?.kind === 'enum'
+    && field.type.kind === 'enum'
+    && field.type.values.includes(value.value)
+    && value.value !== setting.value.value;
   const current = subjectFacts(facts, field.subject!)?.[field.key]?.value ?? undefined;
   if (valid(current)) return [];
-  const value = valid(field.inherited) ? field.inherited : field.type.values.find(candidate => candidate !== setting.value.value);
-  return value === undefined ? [] : [{ key: field.key, subject: field.subject,
-    value: typeof value === 'string' ? { kind: 'enum', value } : value! }];
+  const value = valid(field.inherited)
+    ? field.inherited
+    : field.type.values.find(candidate => candidate !== setting.value.value);
+  if (value === undefined) return [];
+  return [{
+    key: field.key,
+    subject: field.subject,
+    value: typeof value === 'string' ? { kind: 'enum', value } : value!,
+  }];
 }
 
 /** Keep an entered HP value when it already activates the selected rule. */
-export function hpChoice(binding: CalculationBinding | undefined, bundle: CalculationBundle, recipient?: string): {
+export function hpChoice(
+  binding: CalculationBinding | undefined,
+  bundle: CalculationBundle,
+  recipient?: string,
+): {
   relation: NumericRelation;
   threshold: number;
   preset: number;
@@ -163,11 +288,29 @@ export function hpChoice(binding: CalculationBinding | undefined, bundle: Calcul
   if (input?.kind !== 'fact' || input.key !== 'hpRatio') return;
   if (input.scope !== 'owner' && !(input.scope === 'recipient' && Boolean(recipient))) return;
   if (rule.id === 'conditional-bonus' && (rule.otherwise !== 0 || rule.value === 0)) return;
-  if (rule.id !== 'threshold-condition' && rule.id !== 'quantity-condition' && rule.id !== 'conditional-bonus' && rule.id !== 'bounded-stat-bonus') return;
+  if (
+    rule.id !== 'threshold-condition'
+    && rule.id !== 'quantity-condition'
+    && rule.id !== 'conditional-bonus'
+    && rule.id !== 'bounded-stat-bonus'
+  ) {
+    return;
+  }
   if (rule.threshold === undefined) return;
   const relation = rule.id === 'bounded-stat-bonus' ? 'gt' : rule.relation;
-  const preset = relation === 'gt' || relation === 'gte' ? 1 : relation === 'lt' ? rule.threshold / 2 : rule.threshold;
-  if (preset < 0 || preset > 1 || relation === 'gt' && preset <= rule.threshold || relation === 'lt' && preset >= rule.threshold) return;
+  const preset = relation === 'gt' || relation === 'gte'
+    ? 1
+    : relation === 'lt'
+      ? rule.threshold / 2
+      : rule.threshold;
+  if (
+    preset < 0
+    || preset > 1
+    || (relation === 'gt' && preset <= rule.threshold)
+    || (relation === 'lt' && preset >= rule.threshold)
+  ) {
+    return;
+  }
   return {
     relation,
     threshold: rule.threshold,
@@ -176,7 +319,10 @@ export function hpChoice(binding: CalculationBinding | undefined, bundle: Calcul
   };
 }
 
-export function hpMatches(choice: NonNullable<ReturnType<typeof hpChoice>>, value: ReturnType<typeof calculatorFactValue>) {
+export function hpMatches(
+  choice: NonNullable<ReturnType<typeof hpChoice>>,
+  value: ReturnType<typeof calculatorFactValue>,
+) {
   return typeof value === 'number' && compareNumericRelation(value, choice.relation, choice.threshold);
 }
 
@@ -184,20 +330,52 @@ export function calculatorFactValue(damage: DamageRequest, key: string, actorId:
   const fact = subjectFacts(damage.facts, subject ?? { kind: 'actor', id: actorId })?.[key];
   return fact ? fact.value?.value ?? null : undefined;
 }
-export function setCalculatorCondition(damage: DamageRequest, actorId: string, field: keyof CombatConditions, value: number | boolean | null) {
-  putHitFact(damage.facts ??= [], { kind: 'actor', id: actorId }, field, value === null ? null : typeof value === 'number'
-    ? { kind: 'quantity', unit: 'scalar', value } : { kind: 'boolean', value });
+
+export function setCalculatorCondition(
+  damage: DamageRequest,
+  actorId: string,
+  field: keyof CombatConditions,
+  value: number | boolean | null,
+) {
+  const wrappedValue = value === null
+    ? null
+    : typeof value === 'number'
+      ? { kind: 'quantity' as const, unit: 'scalar' as const, value }
+      : { kind: 'boolean' as const, value };
+  putHitFact(damage.facts ??= [], { kind: 'actor', id: actorId }, field, wrappedValue);
 }
-export function setCalculatorFact(damage: DamageRequest, { key, value, subject }: CalculatorFactSetting, actorId: string, provenance: CalculationFact['provenance'] = 'explicit') {
+
+export function setCalculatorFact(
+  damage: DamageRequest,
+  { key, value, subject }: CalculatorFactSetting,
+  actorId: string,
+  provenance: CalculationFact['provenance'] = 'explicit',
+) {
   putHitFact(damage.facts ??= [], subject ?? { kind: 'actor', id: actorId }, key, value, provenance);
 }
-export function calculatorInfusion(_project: Project, damage: DamageRequest, actor: string, fact: string, _time: number, _record?: string) {
+
+export function calculatorInfusion(
+  _project: Project,
+  damage: DamageRequest,
+  actor: string,
+  fact: string,
+  _time: number,
+  _record?: string,
+) {
   const selected = subjectFacts(damage.facts, { kind: 'actor', id: actor })?.[fact];
-  return selected ? selected.value?.kind === 'boolean' ? selected.value.value : null : undefined;
+  return selected ? (selected.value?.kind === 'boolean' ? selected.value.value : null) : undefined;
 }
 
 type SelectedHit = NonNullable<ReturnType<typeof findBuildHit>>;
-function personalInfusion(project: Project, damage: DamageRequest, selected: SelectedHit, actor: string, timeMs: number, recordId?: string) {
+
+function personalInfusion(
+  project: Project,
+  damage: DamageRequest,
+  selected: SelectedHit,
+  actor: string,
+  timeMs: number,
+  recordId?: string,
+) {
   const { infusion } = selected.hit;
   if (!infusion) return;
   const build = project.candidate.actors.find(member => member.id === actor)?.build;
@@ -205,24 +383,46 @@ function personalInfusion(project: Project, damage: DamageRequest, selected: Sel
     && calculatorInfusion(project, damage, actor, infusion.fact, timeMs, recordId);
 }
 
-export function calculatorPartyInfusionOptions(project: Project, damage: DamageRequest, selected: SelectedHit, actor: string,
-  timeMs: number, recordId?: string, own = personalInfusion(project, damage, selected, actor, timeMs, recordId)) {
+export function calculatorPartyInfusionOptions(
+  project: Project,
+  damage: DamageRequest,
+  selected: SelectedHit,
+  actor: string,
+  timeMs: number,
+  recordId?: string,
+  own = personalInfusion(project, damage, selected, actor, timeMs, recordId),
+) {
   if (selected.talent?.category !== 'normal') return new Map<PartyInfusionElement, string[]>();
-  const builds = project.candidate.actors.flatMap(member => member.build ? [member.build] : []);
+  const builds = project.candidate.actors.flatMap(member => (member.build ? [member.build] : []));
   const weapon = project.candidate.actors.find(member => member.id === actor)?.build?.weapon;
   return partyInfusionOptions(selected.hit, weapon?.weaponType, builds, own);
 }
 
-export function calculatorHitElement(project: Project, damage: DamageRequest, selected: SelectedHit, actor: string, timeMs: number, recordId?: string, family = 'ordinary') {
+export function calculatorHitElement(
+  project: Project,
+  damage: DamageRequest,
+  selected: SelectedHit,
+  actor: string,
+  timeMs: number,
+  recordId?: string,
+  family = 'ordinary',
+) {
   const { hit } = selected;
   const event = subjectFacts(damage.facts, { kind: 'event' });
   const observations = project.timeline.find(record => record.id === recordId)?.facts;
   const own = personalInfusion(project, damage, selected, actor, timeMs, recordId);
   const infusion = family === 'ordinary' && (event?.[partyInfusionFact] ?? observations?.[partyInfusionFact])?.value;
-  const party = infusion && infusion.kind === 'enum' ? [...calculatorPartyInfusionOptions(project, damage, selected, actor, timeMs, recordId, own).keys()]
-    .find(element => element === infusion.value) : undefined;
-  return effectiveHitElement(hit, hit.elementBy ? (event?.[hit.elementBy] ?? observations?.[hit.elementBy])?.value : undefined,
-    project.candidate.actors.map(member => member.build?.character.identity.element ?? member.element), own, party);
+  const party = infusion && infusion.kind === 'enum'
+    ? [...calculatorPartyInfusionOptions(project, damage, selected, actor, timeMs, recordId, own).keys()]
+      .find(element => element === infusion.value)
+    : undefined;
+  const elementByValue = hit.elementBy
+    ? (event?.[hit.elementBy] ?? observations?.[hit.elementBy])?.value
+    : undefined;
+  const actorElements = project.candidate.actors.map(
+    member => member.build?.character.identity.element ?? member.element,
+  );
+  return effectiveHitElement(hit, elementByValue, actorElements, own, party);
 }
 
 export function readCalculatorRadiance(damage: DamageRequest, actorId: string): string | undefined {
@@ -230,16 +430,31 @@ export function readCalculatorRadiance(damage: DamageRequest, actorId: string): 
   return value?.kind === 'enum' ? value.value : undefined;
 }
 
-export function writeCalculatorRadiance(damage: DamageRequest, actorId: string, value: string, provenance: CalculationFact['provenance'] = 'explicit') {
+export function writeCalculatorRadiance(
+  damage: DamageRequest,
+  actorId: string,
+  value: string,
+  provenance: CalculationFact['provenance'] = 'explicit',
+) {
   setCalculatorFact(damage, { key: 'radiance', value: { kind: 'enum', value } }, actorId, provenance);
 }
 
-export function readCalculatorPersonalInfusion(damage: DamageRequest, actorId: string, key: string): boolean | undefined {
+export function readCalculatorPersonalInfusion(
+  damage: DamageRequest,
+  actorId: string,
+  key: string,
+): boolean | undefined {
   const value = subjectFacts(damage.facts, { kind: 'actor', id: actorId })?.[key]?.value;
   return value?.kind === 'boolean' ? value.value : undefined;
 }
 
-export function writeCalculatorPersonalInfusion(damage: DamageRequest, actorId: string, key: string, value: boolean, provenance: CalculationFact['provenance'] = 'explicit') {
+export function writeCalculatorPersonalInfusion(
+  damage: DamageRequest,
+  actorId: string,
+  key: string,
+  value: boolean,
+  provenance: CalculationFact['provenance'] = 'explicit',
+) {
   setCalculatorFact(damage, { key, value: { kind: 'boolean', value } }, actorId, provenance);
 }
 
@@ -272,7 +487,14 @@ export function calculatorMainPageEventFields(
   const occupied = baseMainPageFactKeys(selected, constellation);
   const unique = new Map<string, CalculatorMainPageEventField>();
   for (const field of calculatorHitFactFields(selected, ownerId, ownerId, constellation)) {
-    if (field.subject?.kind !== 'event' || field.type.kind === 'boolean' || occupied.has(field.key) || unique.has(field.key)) continue;
+    if (
+      field.subject?.kind !== 'event'
+      || field.type.kind === 'boolean'
+      || occupied.has(field.key)
+      || unique.has(field.key)
+    ) {
+      continue;
+    }
     const bounds = eventFieldBounds[field.key];
     unique.set(field.key, {
       ...field,
@@ -296,8 +518,6 @@ export type TeamPremiseActor = {
 };
 
 const TEAM_ELEMENT_ORDER = ['pyro', 'hydro', 'electro', 'cryo', 'anemo', 'geo', 'dendro'] as const;
-
-/** Require at least 1 stack when every term of an authored damage base multiplies by a count fact. */
 
 function countActorsMatching(
   binding: Extract<CalculationBinding, { kind: 'team-count' }>,
@@ -330,12 +550,18 @@ function formatTeamCountRequirement(
   actors: readonly TeamPremiseActor[],
   ownerId?: string,
 ): string {
-  const needed = relation === 'gt' ? Math.floor(threshold) + 1 : relation === 'gte' ? Math.ceil(threshold) : undefined;
+  const needed = relation === 'gt'
+    ? Math.floor(threshold) + 1
+    : relation === 'gte'
+      ? Math.ceil(threshold)
+      : undefined;
   const owner = ownerId ? actors.find(actor => actor.id === ownerId) : undefined;
   const ownerElement = owner?.build?.character.identity.element ?? owner?.element;
+  const elementOrderIndex = (el: string) =>
+    TEAM_ELEMENT_ORDER.indexOf(el as typeof TEAM_ELEMENT_ORDER[number]);
   const targetElements = binding.elements === 'owner'
     ? (ownerElement && ownerElement !== 'physical' ? [ownerElement] : [])
-    : [...binding.elements].sort((a, b) => TEAM_ELEMENT_ORDER.indexOf(a as typeof TEAM_ELEMENT_ORDER[number]) - TEAM_ELEMENT_ORDER.indexOf(b as typeof TEAM_ELEMENT_ORDER[number]));
+    : [...binding.elements].sort((a, b) => elementOrderIndex(a) - elementOrderIndex(b));
   if (binding.match === 'include' && targetElements.length && (relation === 'gt' || relation === 'gte')) {
     const labels = targetElements.map(realElementLabel).join('/');
     const roleLabel = binding.excludeOwner ? '队友' : '角色';
@@ -394,6 +620,8 @@ export function hitUnmetTeamPremise(
   if (!selected) return undefined;
   const branches = Object.values(selected.hit.damage);
   if (!branches.length) return undefined;
-  const reasons = branches.map(branch => unmetTeamBindingReason(branch.predicate, selected.entity.calculation.bundle, actors, ownerId));
+  const reasons = branches.map(
+    branch => unmetTeamBindingReason(branch.predicate, selected.entity.calculation.bundle, actors, ownerId),
+  );
   return reasons.every(Boolean) ? reasons[0] : undefined;
 }

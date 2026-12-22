@@ -68,7 +68,8 @@ export function actionTooltip(actorName: string, clip: ProjectedActionClip, fps:
   const lines = [
     `${actorName} ${clip.label}${clip.variantBadge ? ` ${clip.variantBadge}` : ''}`,
     formatTimelineTime(clip.timeMs, unit, fps),
-    `前摇 ${formatTimelineTime(clip.windupMs, unit, fps)}（${sourceLabel}）${clip.activeMs ? ` 持续 ${formatTimelineTime(clip.activeMs, unit, fps)}` : ''}${cooldownText}`,
+    `前摇 ${formatTimelineTime(clip.windupMs, unit, fps)}（${sourceLabel}）`
+    + `${clip.activeMs ? ` 持续 ${formatTimelineTime(clip.activeMs, unit, fps)}` : ''}${cooldownText}`,
   ];
   if (clip.warningText) lines.push(`告警 ${clip.warningText}`);
   lines.push('拖拽移动或拖动边缘调时长 (Alt 精确 1ms) 右键菜单');
@@ -219,7 +220,8 @@ export function useTimelineCanvasViewport(
     if (scroller) {
       const rect = scroller.getBoundingClientRect();
       const horizontal = source.orientation === 'horizontal';
-      const pointerInTrackView = Math.max(0, Math.min(trackViewportSpanPx.value, (horizontal ? event.clientX - rect.left : event.clientY - rect.top) - stickyLeadPx.value));
+      const offsetPx = (horizontal ? event.clientX - rect.left : event.clientY - rect.top) - stickyLeadPx.value;
+      const pointerInTrackView = Math.max(0, Math.min(trackViewportSpanPx.value, offsetPx));
       const currentScroll = horizontal ? scroller.scrollLeft : scroller.scrollTop;
       pendingZoomAnchor = { anchorMs: pxToTime(currentScroll + pointerInTrackView, source.scale, TRACK_LEAD_PX), viewportOffsetPx: pointerInTrackView };
     }
@@ -249,17 +251,27 @@ export function useTimelineCanvasViewport(
 
   function laneDynamicStyle(actorId: string, subId: TimelineLayerId): Record<string, string> | undefined {
     if (subId === 'action') return { height: `${ACTION_LANE_HEIGHT_PX}px` };
-    if (subId === 'buffs') { const lane = source.projection.byActor.get(actorId); return { height: `${rowLaneHeight(lane?.buffRowCount ?? 1, Boolean(lane?.buffs.length))}px` }; }
-    if (subId === 'state') { const lane = source.projection.byActor.get(actorId); return { height: `${rowLaneHeight(lane?.stateRowCount ?? 1, Boolean(lane?.states.length))}px` }; }
+    if (subId === 'buffs') {
+      const lane = source.projection.byActor.get(actorId);
+      return { height: `${rowLaneHeight(lane?.buffRowCount ?? 1, Boolean(lane?.buffs.length))}px` };
+    }
+    if (subId === 'state') {
+      const lane = source.projection.byActor.get(actorId);
+      return { height: `${rowLaneHeight(lane?.stateRowCount ?? 1, Boolean(lane?.states.length))}px` };
+    }
     if (subId === 'damage') {
       const layout = damageLayoutByActor.value.get(actorId);
-      const h = !layout || !layout.items.length || layout.rowCount <= 1 ? HORIZONTAL_SUB_TRACK_HEIGHT_PX : Math.max(HORIZONTAL_SUB_TRACK_HEIGHT_PX, layout.rowCount * 24 + 14);
+      const h = !layout || !layout.items.length || layout.rowCount <= 1
+        ? HORIZONTAL_SUB_TRACK_HEIGHT_PX
+        : Math.max(HORIZONTAL_SUB_TRACK_HEIGHT_PX, layout.rowCount * 24 + 14);
       return { height: `${h}px` };
     }
     return undefined;
   }
 
-  const globalBuffLaneStyle = computed(() => ({ height: `${rowLaneHeight(source.projection.globalBuffRowCount, Boolean(source.projection.globalBuffs.length))}px` }));
+  const globalBuffLaneStyle = computed(() => ({
+    height: `${rowLaneHeight(source.projection.globalBuffRowCount, Boolean(source.projection.globalBuffs.length))}px`,
+  }));
   const globalBuffVerticalWidth = computed(() => Math.max(VERTICAL_BASE_LANE_WIDTH_PX, 12 + Math.max(1, source.projection.globalBuffRowCount) * 30));
 
   function verticalLaneWidth(actorId: string, subId: TimelineLayerId): number {

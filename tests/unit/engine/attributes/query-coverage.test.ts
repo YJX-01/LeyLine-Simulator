@@ -5,7 +5,8 @@ import { describe, expect, it } from 'vitest';
 import { DATA_VERSION, getArtifactMain, getBuildSources, getCharacter, getWeapon } from '@leyline/game-data';
 import type { Build, DamageRequest } from '@leyline/schema';
 import { compareTimelineLoadouts, evaluateDamage, evaluateTimeline, resolveBuild } from '@leyline/engine';
-import { calculatorRequest, createDamageCalculation, parseDamageCalculator, syncCalculatorDocumentBuiltins } from '../../../../src/web/src/domain/calculator';
+import { calculatorRequest, createDamageCalculation, parseDamageCalculator } from '../../../../src/web/src/domain/calculator';
+import { syncCalculatorDocumentBuiltins } from '../../../../src/web/src/domain/workbench/action-states-hydration';
 import { evaluateLoadoutComparison } from '../../../../src/web/src/domain/account/loadout-comparison';
 import { copyCharacterDefinition } from '../../../../src/web/src/domain/imports/character-definition';
 import { addAttributeCapture, defaultEnemy } from '../../../../src/web/src/domain/workbench/project-mutations';
@@ -55,11 +56,15 @@ describe('source-backed query coverage preserves all other guards', () => {
   });
 
   it('automatically aligns built-in definitions on main and baseline projects while preserving custom definitions', async () => {
-    const build = await buildFor('kaeya', 'dullblade', 3);
+    const build = structuredClone(await buildFor('kaeya', 'dullblade', 3));
     // An earlier current-format snapshot with older halved Kaeya skill multipliers.
+    const halvedParams = new Set<object>();
     for (const group of [build.character.talents, build.character.metadata.talents]) {
       const param = group.find(talent => talent.id === 'kaeya.skill')?.parameters.find(item => item.id === 'param1');
-      if (param) param.values = param.values.map(value => value * 0.5);
+      if (param && !halvedParams.has(param)) {
+        halvedParams.add(param);
+        param.values = param.values.map(value => value * 0.5);
+      }
     }
     const document = createDamageCalculation(build, request(build), defaultEnemy());
     expect(document.project.combatBaseline).toBeDefined();

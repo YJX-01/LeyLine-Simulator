@@ -6,7 +6,7 @@ import WorkbenchDialog from '../../ui/WorkbenchDialog.vue';
 import { cloneAccount, type LocalAccount } from '../../../domain/account/account';
 import { hasLocalConfiguration } from '../../../domain/account/account-configurations';
 import { defaultEffectiveStats } from '../../../domain/account/character-loadout-name';
-import { resolveSnapshotDraftBuild } from '../../../domain/calculator';
+import { resolveSnapshotDraftBuild } from '../../../domain/account/calculator-snapshot';
 import { useAccountStore } from '../../../stores/account/account';
 import { useCharacterLoadoutsStore } from '../../../stores/library/character-loadouts';
 import { useErrorToast } from '../../../composables/ui/use-error-toast';

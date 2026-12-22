@@ -6,7 +6,10 @@ import {
   clampFps,
   clampScale,
   clampTimeMs,
-  cloneTimelineClipboard,
+  cloneAxisEditorSessionSnapshot,
+  createDefaultAxisEditorSessionSnapshot,
+  createDefaultLockedLayers,
+  createDefaultVisibleLayers,
   DEFAULT_CYCLE_INPUT_MODES,
   DEFAULT_FPS,
   DEFAULT_SCALE_PX,
@@ -20,6 +23,7 @@ import {
   toggleMarkerAtCursor,
   toggleSelectionId,
   updateActorStanceMap,
+  type AxisEditorPrefs,
   type AxisEditorSessionSnapshot,
   type EditableLayerId,
   type FocusLayerId,
@@ -37,7 +41,7 @@ export type { AxisEditorSessionSnapshot, TimelineMarker, TimelineTimeRange };
 
 const prefsKey = storageKeyFor('axis-editor-prefs');
 
-function readPrefs() {
+function readPrefs(): AxisEditorPrefs {
   try {
     if (typeof localStorage === 'undefined') return {};
     const raw = localStorage.getItem(prefsKey);
@@ -51,136 +55,246 @@ function readPrefs() {
   }
 }
 
-export const useAxisEditorStore = defineStore('axis-editor', () => {
-  const saved = readPrefs();
-  const cursorMs = ref(0);
-  const scale = ref(DEFAULT_SCALE_PX);
-  const orientation = ref<TimelineOrientation>(saved.orientation ?? 'horizontal');
-  const showPermanentBuffs = ref(false);
-  const timeUnit = ref<TimeUnit>(saved.timeUnit ?? 's');
-  const fps = ref<number>(saved.fps ?? DEFAULT_FPS);
-  const focusLayer = ref<FocusLayerId>('action');
-  const focusGlobalBuffs = ref(false);
-  const cycleInputModes = ref<FocusLayerId[]>(saved.cycleInputModes ?? [...DEFAULT_CYCLE_INPUT_MODES]);
-  const visibleLayers = ref<Record<TimelineLayerId, boolean>>({ action: true, damage: true, buffs: true, energy: false, auras: false, monster: false, state: false });
-  const lockedLayers = ref<Record<EditableLayerId, boolean>>({ action: false, damage: false, buffs: false, energy: false, state: false });
-  const collapsedActors = ref<Record<string, boolean>>({});
-  const selectedIds = ref<string[]>([]);
-  const selectedBuffBarId = ref('');
-  const selectedStateItemId = ref('');
-  const timeRange = ref<TimelineTimeRange | null>(null);
-  const customDurations = ref<Record<string, number>>({});
-  const markers = ref<TimelineMarker[]>([]);
-  const clipboard = ref<TimelineClipboard | null>(null);
-  const comboStep = ref(1);
-  const actorStances = ref<Record<string, string | null>>({});
-  const pendingSmartSwitch = ref(false);
-  const linkedTeamId = ref<string | undefined>();
-  const statusHint = ref('');
-  let syncedProjectId = '';
-  const stateOverrideDialogOpen = ref(false);
-  const stateOverrideDialogStartMs = ref<number | undefined>(undefined);
-  const stateOverrideDialogActorId = ref<string | undefined>(undefined);
-  const settingsOpen = ref(false);
-  const settingsTab = ref<'delay' | 'shortcuts'>('delay');
-  const teamPickerOpen = ref(false);
-  const damagePickerOpen = ref(false);
-  const buffPickerOpen = ref(false);
-  const monsterEditorOpen = ref(false);
-  const dockCollapsed = ref(false);
-  const inspectorPosition = ref<FloatingPanelPosition | null>(saved.inspectorPosition ?? null);
-  const inspectorOpen = ref(false);
+function writePrefs(prefs: AxisEditorPrefs): void {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    localStorage.setItem(prefsKey, JSON.stringify(prefs));
+  } catch {
+    /* Ignore quota errors for UI preferences. */
+  }
+}
 
-  const savePrefs = () => {
-    try {
-      if (typeof localStorage === 'undefined') return;
-      localStorage.setItem(prefsKey, JSON.stringify({
-        orientation: orientation.value, timeUnit: timeUnit.value, fps: fps.value,
-        inspectorPosition: inspectorPosition.value, cycleInputModes: cycleInputModes.value,
-      }));
-    } catch { /* Ignore quota errors for UI preferences. */ }
+function createEditorRefs(saved: AxisEditorPrefs) {
+  return {
+    cursorMs: ref(0),
+    scale: ref(DEFAULT_SCALE_PX),
+    orientation: ref<TimelineOrientation>(saved.orientation ?? 'horizontal'),
+    showPermanentBuffs: ref(false),
+    timeUnit: ref<TimeUnit>(saved.timeUnit ?? 's'),
+    fps: ref<number>(saved.fps ?? DEFAULT_FPS),
+    focusLayer: ref<FocusLayerId>('action'),
+    focusGlobalBuffs: ref(false),
+    cycleInputModes: ref<FocusLayerId[]>(saved.cycleInputModes ?? [...DEFAULT_CYCLE_INPUT_MODES]),
+    visibleLayers: ref<Record<TimelineLayerId, boolean>>(createDefaultVisibleLayers()),
+    lockedLayers: ref<Record<EditableLayerId, boolean>>(createDefaultLockedLayers()),
+    collapsedActors: ref<Record<string, boolean>>({}),
+    selectedIds: ref<string[]>([]),
+    selectedBuffBarId: ref(''),
+    selectedStateItemId: ref(''),
+    timeRange: ref<TimelineTimeRange | null>(null),
+    customDurations: ref<Record<string, number>>({}),
+    markers: ref<TimelineMarker[]>([]),
+    clipboard: ref<TimelineClipboard | null>(null),
+    comboStep: ref(1),
+    actorStances: ref<Record<string, string | null>>({}),
+    pendingSmartSwitch: ref(false),
+    linkedTeamId: ref<string | undefined>(),
+    statusHint: ref(''),
+    stateOverrideDialogOpen: ref(false),
+    stateOverrideDialogStartMs: ref<number | undefined>(undefined),
+    stateOverrideDialogActorId: ref<string | undefined>(undefined),
+    settingsOpen: ref(false),
+    settingsTab: ref<'delay' | 'shortcuts'>('delay'),
+    teamPickerOpen: ref(false),
+    damagePickerOpen: ref(false),
+    buffPickerOpen: ref(false),
+    monsterEditorOpen: ref(false),
+    dockCollapsed: ref(false),
+    inspectorPosition: ref<FloatingPanelPosition | null>(saved.inspectorPosition ?? null),
+    inspectorOpen: ref(false),
   };
+}
+
+type EditorRefs = ReturnType<typeof createEditorRefs>;
+
+function applySessionSnapshot(refs: EditorRefs, next: AxisEditorSessionSnapshot): void {
+  refs.cursorMs.value = next.cursorMs;
+  refs.scale.value = next.scale;
+  refs.collapsedActors.value = next.collapsedActors;
+  refs.selectedIds.value = next.selectedIds;
+  refs.selectedBuffBarId.value = next.selectedBuffBarId;
+  refs.selectedStateItemId.value = next.selectedStateItemId ?? '';
+  refs.timeRange.value = next.timeRange ?? null;
+  refs.customDurations.value = next.customDurations;
+  refs.markers.value = next.markers;
+  refs.clipboard.value = next.clipboard;
+  refs.comboStep.value = next.comboStep;
+  refs.actorStances.value = next.actorStances ?? {};
+  refs.pendingSmartSwitch.value = next.pendingSmartSwitch;
+  refs.linkedTeamId.value = next.linkedTeamId;
+  refs.statusHint.value = next.statusHint;
+}
+
+function readSessionSnapshot(refs: EditorRefs, syncedProjectId: string): AxisEditorSessionSnapshot {
+  return cloneAxisEditorSessionSnapshot({
+    cursorMs: refs.cursorMs.value,
+    scale: refs.scale.value,
+    collapsedActors: refs.collapsedActors.value,
+    selectedIds: refs.selectedIds.value,
+    selectedBuffBarId: refs.selectedBuffBarId.value,
+    selectedStateItemId: refs.selectedStateItemId.value,
+    timeRange: refs.timeRange.value,
+    customDurations: refs.customDurations.value,
+    markers: refs.markers.value,
+    clipboard: refs.clipboard.value,
+    comboStep: refs.comboStep.value,
+    actorStances: refs.actorStances.value,
+    pendingSmartSwitch: refs.pendingSmartSwitch.value,
+    linkedTeamId: refs.linkedTeamId.value,
+    statusHint: refs.statusHint.value,
+    syncedProjectId,
+  });
+}
+
+export const useAxisEditorStore = defineStore('axis-editor', () => {
+  const refs = createEditorRefs(readPrefs());
+  let syncedProjectId = '';
+
+  const savePrefs = () => writePrefs({
+    orientation: refs.orientation.value,
+    timeUnit: refs.timeUnit.value,
+    fps: refs.fps.value,
+    inspectorPosition: refs.inspectorPosition.value,
+    cycleInputModes: refs.cycleInputModes.value,
+  });
 
   const setFocusLayer = (layer: FocusLayerId, options?: { global?: boolean }) => {
-    visibleLayers.value[layer] = true;
-    focusLayer.value = layer;
-    focusGlobalBuffs.value = layer === 'buffs' && Boolean(options?.global);
+    refs.visibleLayers.value[layer] = true;
+    refs.focusLayer.value = layer;
+    refs.focusGlobalBuffs.value = layer === 'buffs' && Boolean(options?.global);
   };
   const setLayerVisible = (layer: TimelineLayerId, visible: boolean) => {
-    const next = resolveLayerVisibilityFocus(visibleLayers.value, layer, visible, focusLayer.value, focusGlobalBuffs.value);
-    focusLayer.value = next.focusLayer;
-    focusGlobalBuffs.value = next.focusGlobalBuffs;
+    const next = resolveLayerVisibilityFocus(
+      refs.visibleLayers.value,
+      layer,
+      visible,
+      refs.focusLayer.value,
+      refs.focusGlobalBuffs.value,
+    );
+    refs.focusLayer.value = next.focusLayer;
+    refs.focusGlobalBuffs.value = next.focusGlobalBuffs;
   };
   const setSelection = (ids: string[], options?: { preserveBuffBar?: boolean; preserveStateItem?: boolean }) => {
-    selectedIds.value = [...new Set(ids)];
-    if (!options?.preserveBuffBar) selectedBuffBarId.value = '';
-    if (!options?.preserveStateItem) selectedStateItemId.value = '';
+    refs.selectedIds.value = [...new Set(ids)];
+    if (!options?.preserveBuffBar) refs.selectedBuffBarId.value = '';
+    if (!options?.preserveStateItem) refs.selectedStateItemId.value = '';
   };
   const resetProjectScopedState = (options?: { projectId?: string; linkedTeamId?: string; resetCursor?: boolean }) => {
     if (options?.projectId !== undefined) syncedProjectId = options.projectId;
-    selectedIds.value = []; selectedBuffBarId.value = ''; selectedStateItemId.value = '';
-    timeRange.value = null; customDurations.value = {}; markers.value = [];
-    comboStep.value = 1; actorStances.value = {}; pendingSmartSwitch.value = false;
-    linkedTeamId.value = options?.linkedTeamId; statusHint.value = '';
-    if (options?.resetCursor) cursorMs.value = 0;
+    refs.selectedIds.value = [];
+    refs.selectedBuffBarId.value = '';
+    refs.selectedStateItemId.value = '';
+    refs.timeRange.value = null;
+    refs.customDurations.value = {};
+    refs.markers.value = [];
+    refs.comboStep.value = 1;
+    refs.actorStances.value = {};
+    refs.pendingSmartSwitch.value = false;
+    refs.linkedTeamId.value = options?.linkedTeamId;
+    refs.statusHint.value = '';
+    if (options?.resetCursor) refs.cursorMs.value = 0;
   };
   const closeAllDialogs = () => {
-    stateOverrideDialogOpen.value = settingsOpen.value = teamPickerOpen.value = damagePickerOpen.value = buffPickerOpen.value = monsterEditorOpen.value = inspectorOpen.value = false;
+    refs.stateOverrideDialogOpen.value = false;
+    refs.settingsOpen.value = false;
+    refs.teamPickerOpen.value = false;
+    refs.damagePickerOpen.value = false;
+    refs.buffPickerOpen.value = false;
+    refs.monsterEditorOpen.value = false;
+    refs.inspectorOpen.value = false;
   };
 
   return {
-    cursorMs, scale, orientation, showPermanentBuffs, timeUnit, fps, focusLayer, focusGlobalBuffs, cycleInputModes,
-    visibleLayers, lockedLayers, collapsedActors, selectedIds, selectedBuffBarId, selectedStateItemId, timeRange,
-    customDurations, markers, clipboard, comboStep, actorStances, pendingSmartSwitch, linkedTeamId, statusHint,
-    stateOverrideDialogOpen, stateOverrideDialogStartMs, stateOverrideDialogActorId, settingsOpen, settingsTab,
-    teamPickerOpen, damagePickerOpen, buffPickerOpen, monsterEditorOpen, dockCollapsed, inspectorPosition, inspectorOpen,
-    setCycleInputModes: (next: readonly FocusLayerId[]) => { cycleInputModes.value = normalizeCycleInputModes(next) ?? []; savePrefs(); },
-    toggleCycleInputMode: (layer: FocusLayerId) => { cycleInputModes.value = toggleCycleInputModeList(cycleInputModes.value, layer); savePrefs(); },
-    cycleFocusLayer: () => { const next = nextCycledFocusLayer(cycleInputModes.value, focusLayer.value); if (next) setFocusLayer(next); return next; },
-    setInspectorPosition: (next: FloatingPanelPosition | null) => { inspectorPosition.value = next ? { x: Math.round(next.x), y: Math.round(next.y) } : null; savePrefs(); },
-    setCursor: (ms: number) => { cursorMs.value = clampTimeMs(ms); },
-    setFps: (next: number) => { fps.value = clampFps(next); savePrefs(); },
-    setScale: (next: number) => { scale.value = clampScale(next); },
-    setTimeUnit: (next: TimeUnit) => { timeUnit.value = next; savePrefs(); },
-    setOrientation: (next: TimelineOrientation) => { orientation.value = next; savePrefs(); },
-    toggleShowPermanentBuffs: () => { showPermanentBuffs.value = !showPermanentBuffs.value; },
-    setLayerVisible, setFocusLayer,
-    toggleLayerChip: (layer: TimelineLayerId) => setLayerVisible(layer, !visibleLayers.value[layer]),
-    toggleLayerLock: (layer: EditableLayerId) => { lockedLayers.value[layer] = !lockedLayers.value[layer]; },
-    toggleActorCollapse: (actorId: string) => { collapsedActors.value[actorId] = !collapsedActors.value[actorId]; },
+    ...refs,
+    setCycleInputModes: (next: readonly FocusLayerId[]) => {
+      refs.cycleInputModes.value = normalizeCycleInputModes(next) ?? [];
+      savePrefs();
+    },
+    toggleCycleInputMode: (layer: FocusLayerId) => {
+      refs.cycleInputModes.value = toggleCycleInputModeList(refs.cycleInputModes.value, layer);
+      savePrefs();
+    },
+    cycleFocusLayer: () => {
+      const next = nextCycledFocusLayer(refs.cycleInputModes.value, refs.focusLayer.value);
+      if (next) setFocusLayer(next);
+      return next;
+    },
+    setInspectorPosition: (next: FloatingPanelPosition | null) => {
+      refs.inspectorPosition.value = next ? { x: Math.round(next.x), y: Math.round(next.y) } : null;
+      savePrefs();
+    },
+    setCursor: (ms: number) => { refs.cursorMs.value = clampTimeMs(ms); },
+    setFps: (next: number) => {
+      refs.fps.value = clampFps(next);
+      savePrefs();
+    },
+    setScale: (next: number) => { refs.scale.value = clampScale(next); },
+    setTimeUnit: (next: TimeUnit) => {
+      refs.timeUnit.value = next;
+      savePrefs();
+    },
+    setOrientation: (next: TimelineOrientation) => {
+      refs.orientation.value = next;
+      savePrefs();
+    },
+    toggleShowPermanentBuffs: () => { refs.showPermanentBuffs.value = !refs.showPermanentBuffs.value; },
+    setLayerVisible,
+    setFocusLayer,
+    toggleLayerChip: (layer: TimelineLayerId) => setLayerVisible(layer, !refs.visibleLayers.value[layer]),
+    toggleLayerLock: (layer: EditableLayerId) => { refs.lockedLayers.value[layer] = !refs.lockedLayers.value[layer]; },
+    toggleActorCollapse: (actorId: string) => { refs.collapsedActors.value[actorId] = !refs.collapsedActors.value[actorId]; },
     setSelection,
-    selectBuffBar: (barId: string, recordIds: string[] = []) => { selectedBuffBarId.value = barId; selectedStateItemId.value = ''; selectedIds.value = [...new Set(recordIds)]; },
-    clearBuffBarSelection: () => { selectedBuffBarId.value = ''; },
-    selectStateItem: (itemId: string) => { selectedStateItemId.value = itemId; selectedBuffBarId.value = ''; selectedIds.value = []; },
-    clearStateItemSelection: () => { selectedStateItemId.value = ''; },
-    setTimeRange: (next: TimelineTimeRange | null) => { timeRange.value = normalizeTimeRange(next); },
-    clearTimeRange: () => { timeRange.value = null; },
-    openStateOverrideDialog: (options?: { actorId?: string; startMs?: number }) => { stateOverrideDialogActorId.value = options?.actorId; stateOverrideDialogStartMs.value = options?.startMs; stateOverrideDialogOpen.value = true; },
-    toggleSelection: (id: string, options?: { preserveBuffBar?: boolean }) => { selectedIds.value = toggleSelectionId(selectedIds.value, id); if (!options?.preserveBuffBar) selectedBuffBarId.value = ''; },
-    addOrJumpMarker: () => { const res = toggleMarkerAtCursor(markers.value, cursorMs.value); markers.value = res.markers; return res.action; },
-    toggleDockCollapsed: () => { dockCollapsed.value = !dockCollapsed.value; },
-    setActorStance: (actorId: string, stanceId: string | null) => { const next = updateActorStanceMap(actorStances.value, actorId, stanceId); if (next) actorStances.value = next; },
+    selectBuffBar: (barId: string, recordIds: string[] = []) => {
+      refs.selectedBuffBarId.value = barId;
+      refs.selectedStateItemId.value = '';
+      refs.selectedIds.value = [...new Set(recordIds)];
+    },
+    clearBuffBarSelection: () => { refs.selectedBuffBarId.value = ''; },
+    selectStateItem: (itemId: string) => {
+      refs.selectedStateItemId.value = itemId;
+      refs.selectedBuffBarId.value = '';
+      refs.selectedIds.value = [];
+    },
+    clearStateItemSelection: () => { refs.selectedStateItemId.value = ''; },
+    setTimeRange: (next: TimelineTimeRange | null) => { refs.timeRange.value = normalizeTimeRange(next); },
+    clearTimeRange: () => { refs.timeRange.value = null; },
+    openStateOverrideDialog: (options?: { actorId?: string; startMs?: number }) => {
+      refs.stateOverrideDialogActorId.value = options?.actorId;
+      refs.stateOverrideDialogStartMs.value = options?.startMs;
+      refs.stateOverrideDialogOpen.value = true;
+    },
+    toggleSelection: (id: string, options?: { preserveBuffBar?: boolean }) => {
+      refs.selectedIds.value = toggleSelectionId(refs.selectedIds.value, id);
+      if (!options?.preserveBuffBar) refs.selectedBuffBarId.value = '';
+    },
+    addOrJumpMarker: () => {
+      const res = toggleMarkerAtCursor(refs.markers.value, refs.cursorMs.value);
+      refs.markers.value = res.markers;
+      return res.action;
+    },
+    toggleDockCollapsed: () => { refs.dockCollapsed.value = !refs.dockCollapsed.value; },
+    setActorStance: (actorId: string, stanceId: string | null) => {
+      const next = updateActorStanceMap(refs.actorStances.value, actorId, stanceId);
+      if (next) refs.actorStances.value = next;
+    },
     resetProjectScopedState,
-    syncProject: (projectId: string, options?: { linkedTeamId?: string; resetCursor?: boolean }) => { if (syncedProjectId !== projectId) resetProjectScopedState({ projectId, linkedTeamId: options?.linkedTeamId, resetCursor: options?.resetCursor }); },
-    openSettings: (tab: 'delay' | 'shortcuts' = 'delay') => { settingsTab.value = tab; settingsOpen.value = true; },
-    captureSessionState: (): AxisEditorSessionSnapshot => ({
-      cursorMs: cursorMs.value, scale: scale.value, collapsedActors: { ...collapsedActors.value }, selectedIds: [...selectedIds.value],
-      selectedBuffBarId: selectedBuffBarId.value, selectedStateItemId: selectedStateItemId.value,
-      timeRange: timeRange.value ? { ...timeRange.value } : null, customDurations: { ...customDurations.value },
-      markers: markers.value.map(marker => ({ ...marker })), clipboard: cloneTimelineClipboard(clipboard.value),
-      comboStep: comboStep.value, actorStances: { ...actorStances.value }, pendingSmartSwitch: pendingSmartSwitch.value,
-      linkedTeamId: linkedTeamId.value, statusHint: statusHint.value, syncedProjectId,
-    }),
+    syncProject: (projectId: string, options?: { linkedTeamId?: string; resetCursor?: boolean }) => {
+      if (syncedProjectId !== projectId) {
+        resetProjectScopedState({ projectId, linkedTeamId: options?.linkedTeamId, resetCursor: options?.resetCursor });
+      }
+    },
+    openSettings: (tab: 'delay' | 'shortcuts' = 'delay') => {
+      refs.settingsTab.value = tab;
+      refs.settingsOpen.value = true;
+    },
+    captureSessionState: () => readSessionSnapshot(refs, syncedProjectId),
     restoreSessionState: (snapshot?: AxisEditorSessionSnapshot, projectId = '') => {
       closeAllDialogs();
-      if (!snapshot) { cursorMs.value = 0; scale.value = DEFAULT_SCALE_PX; collapsedActors.value = {}; clipboard.value = null; resetProjectScopedState({ projectId, linkedTeamId: undefined, resetCursor: true }); return; }
-      cursorMs.value = snapshot.cursorMs; scale.value = snapshot.scale; collapsedActors.value = { ...snapshot.collapsedActors };
-      selectedIds.value = [...snapshot.selectedIds]; selectedBuffBarId.value = snapshot.selectedBuffBarId; selectedStateItemId.value = snapshot.selectedStateItemId ?? '';
-      timeRange.value = snapshot.timeRange ? { ...snapshot.timeRange } : null; customDurations.value = { ...snapshot.customDurations };
-      markers.value = snapshot.markers.map(marker => ({ ...marker })); clipboard.value = cloneTimelineClipboard(snapshot.clipboard);
-      comboStep.value = snapshot.comboStep; actorStances.value = { ...(snapshot.actorStances ?? {}) };
-      pendingSmartSwitch.value = snapshot.pendingSmartSwitch; linkedTeamId.value = snapshot.linkedTeamId;
-      statusHint.value = snapshot.statusHint; syncedProjectId = snapshot.syncedProjectId || projectId;
+      const next = snapshot
+        ? cloneAxisEditorSessionSnapshot(snapshot, projectId)
+        : createDefaultAxisEditorSessionSnapshot(projectId);
+      applySessionSnapshot(refs, next);
+      syncedProjectId = next.syncedProjectId;
     },
   };
 });

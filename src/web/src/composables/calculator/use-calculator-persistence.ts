@@ -1,9 +1,7 @@
 import { computed, ref, shallowRef, type ComputedRef, type Ref, type ShallowRef } from 'vue';
 import type { AxisResponse, DamageCalculatorDocument, DamageRequest, Enemy, ProjectReaction } from '@leyline/schema';
-import {
-  calculatorRequest,
-  openDamageCalculatorFile,
-} from '../../domain/calculator';
+import { calculatorRequest } from '../../domain/calculator';
+import { openDamageCalculatorFile } from '../../domain/workbench/action-states-hydration';
 import { packDocument } from '../../domain/shared/content-document';
 import { downloadJson } from '../../domain/shared/download';
 import { realElementLabel } from '../../domain/shared/workbench-labels';

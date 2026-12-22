@@ -9,6 +9,7 @@ import {
 import { getArtifactSet, getCharacter, getCharacterActions, getWeapon } from '@leyline/game-data';
 import { clonePlain } from '../shared/clone';
 import { loadAccountGameData } from '../account/account-presentation';
+import { calculatorRequest, parseDamageCalculator } from '../calculator';
 import { collectBuildFactKeys, pruneObsoleteProjectFacts } from './project-mutations';
 
 type AccountGameData = Awaited<ReturnType<typeof loadAccountGameData>>;
@@ -107,6 +108,14 @@ export async function syncCalculatorDocumentBuiltins(
     updated: true,
     prunedFacts,
   };
+}
+
+/** Parse a saved calculation file and align its built-in definitions to the current catalog. */
+export async function openDamageCalculatorFile(content: string): Promise<DamageCalculatorDocument> {
+  const parsed = parseDamageCalculator(content);
+  const { document } = await syncCalculatorDocumentBuiltins(parsed);
+  calculatorRequest(document, 0);
+  return document;
 }
 
 /**

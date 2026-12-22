@@ -1,5 +1,13 @@
 import { classifyEffectRecipientScope, formulaTemplateOf } from '@leyline/engine';
-import { subjectFacts, type CalculationBinding, type CalculationBundle, type CombatConditions, type DamageRequest, type EffectDefinition, type FactSubject } from '@leyline/schema';
+import {
+  subjectFacts,
+  type CalculationBinding,
+  type CalculationBundle,
+  type CombatConditions,
+  type DamageRequest,
+  type EffectDefinition,
+  type FactSubject,
+} from '@leyline/schema';
 import {
   bindingFactFields,
   bindingFactMaxes,
@@ -16,7 +24,14 @@ import {
   withCurrentConditions,
   type CalculatorFactSetting,
 } from '../hits';
-import type { BuffControlSpec, BuffFactSource, BuffRecipientScope, BuffSelection, BuffTriggerMeta, CalculatorBuffEvaluationEntry } from './types';
+import type {
+  BuffControlSpec,
+  BuffFactSource,
+  BuffRecipientScope,
+  BuffSelection,
+  BuffTriggerMeta,
+  CalculatorBuffEvaluationEntry,
+} from './types';
 
 /** Stable lookup key for a buff fact field (`[subject, key]`). */
 export function calculatorFieldKey(field: { key: string; subject?: FactSubject }): string {
@@ -142,18 +157,34 @@ export function calculatorEffectControls(
     && (predicate.scope !== 'owner' || !['onField', 'shielded'].includes(predicate.key))
     ? bindingSubject(predicate.scope, owner, recipient, contributor)
     : undefined;
-  const toggleFact = predicate?.kind === 'fact' && toggleSubject && !isDerivedTeamFact(predicate.key, toggleSubject) ? predicate.key : undefined;
+  const toggleFact = predicate?.kind === 'fact' && toggleSubject && !isDerivedTeamFact(predicate.key, toggleSubject)
+    ? predicate.key
+    : undefined;
   const requirements = selectionFacts(predicate, bundle, true, recipient);
   const anyRequirements = extractAnyBooleanBranches(predicate, bundle, recipient);
-  const fields = [...bindingFactFields(predicate, owner, recipient, contributor), ...bindingFactFields(effect.value, owner, recipient, contributor)];
+  const fields = [
+    ...bindingFactFields(predicate, owner, recipient, contributor),
+    ...bindingFactFields(effect.value, owner, recipient, contributor),
+  ];
   const target = effect.target.kind === 'attribute' ? effect.target.attribute.id : effect.target.port;
   if (toggleFact && toggleSubject) addUniqueBooleanRequirement(requirements, toggleFact, toggleSubject);
-  if ((target.startsWith('attribute.aimCharge') || effect.buff?.id === 'chasca.c6.fatal-round-crit')
-    && predicate?.kind === 'fact' && predicate.type.kind === 'boolean' && (predicate.scope === 'query' || predicate.scope === 'recipient')) {
+  if (
+    (target.startsWith('attribute.aimCharge') || effect.buff?.id === 'chasca.c6.fatal-round-crit')
+    && predicate?.kind === 'fact'
+    && predicate.type.kind === 'boolean'
+    && (predicate.scope === 'query' || predicate.scope === 'recipient')
+  ) {
     const field = fields.find(entry => entry.key === predicate.key);
     if (field?.subject) addUniqueBooleanRequirement(requirements, field.key, field.subject);
   }
-  if (effect.windowFact) fields.push({ fromTrigger: true, key: effect.windowFact, type: { kind: 'boolean' }, subject: { kind: 'actor', id: owner } });
+  if (effect.windowFact) {
+    fields.push({
+      fromTrigger: true,
+      key: effect.windowFact,
+      type: { kind: 'boolean' },
+      subject: { kind: 'actor', id: owner },
+    });
+  }
   const fieldMaxes = bindingFactMaxes(predicate, bundle, owner, recipient, contributor);
   for (const [id, max] of Object.entries(bindingFactMaxes(effect.value, bundle, owner, recipient, contributor))) {
     fieldMaxes[id] = fieldMaxes[id] === undefined ? max : Math.max(fieldMaxes[id], max);
@@ -207,7 +238,9 @@ export function enableCalculatorBuff(
   for (const setting of requirements) applyRequirement(setting);
   for (const setting of optionalRequirements ?? []) applyRequirement(setting);
   for (const group of anyRequirements ?? []) {
-    const matchedBranch = group.find(branch => branch.every(({ key, value, subject }) => buffFactValue(item, current, key, subject) === value.value));
+    const matchedBranch = group.find(
+      branch => branch.every(({ key, value, subject }) => buffFactValue(item, current, key, subject) === value.value),
+    );
     if (matchedBranch) {
       for (const setting of matchedBranch) {
         const subject = setting.subject ?? { kind: 'actor', id: item.ownerId };
@@ -249,7 +282,10 @@ const genericCombatFactKeys = new Set(['targetHpRatio', 'nearbyEnemies', 'target
 
 /** Return true for shared combat/team conditions that should not bind unrelated buff cards into one toggle group. */
 export function isGenericBuffFact(key: string, subject?: FactSubject): boolean {
-  return protectedActorConditions.has(key) || genericCombatFactKeys.has(key) || derivedTeamFactKeys.has(key) || isDerivedTeamFact(key, subject);
+  return protectedActorConditions.has(key)
+    || genericCombatFactKeys.has(key)
+    || derivedTeamFactKeys.has(key)
+    || isDerivedTeamFact(key, subject);
 }
 
 function allCardRequirements(controls: BuffControlSpec): CalculatorFactSetting[] {
@@ -287,9 +323,11 @@ export function disableCalculatorBuff(
     if (protectedActorConditions.has(key) || isDerivedTeamFact(key, subject)) return;
     const id = factKey(key, subject, item.ownerId);
     if (protectedFacts.has(id)) return;
-    if (type === 'boolean') setCalculatorFact(damage, { key, subject, value: { kind: 'boolean', value: false } }, item.ownerId);
-    else if (type === 'quantity') setCalculatorFact(damage, { key, subject, value: { kind: 'quantity', unit: 'count', value: 0 } }, item.ownerId);
-    else {
+    if (type === 'boolean') {
+      setCalculatorFact(damage, { key, subject, value: { kind: 'boolean', value: false } }, item.ownerId);
+    } else if (type === 'quantity') {
+      setCalculatorFact(damage, { key, subject, value: { kind: 'quantity', unit: 'count', value: 0 } }, item.ownerId);
+    } else {
       const field = item.controls.fields.find(f => factKey(f.key, f.subject, item.ownerId) === id);
       if (field?.type.kind !== 'enum' || !field.type.values.includes('none')) return;
       setCalculatorFact(damage, { key, subject, value: { kind: 'enum', value: 'none' } }, item.ownerId);

@@ -63,7 +63,7 @@ describe('current self-contained character import transactions', () => {
   });
 
   it.each(['missing', 'unit'] as const)('rejects a %s Yun Jin effect parameter before import can be applied', async change => {
-    const yunjin = await getCharacter('yunjin');
+    const yunjin = structuredClone(await getCharacter('yunjin'));
     const current = [yunjin], before = format(current), file = custom(yunjin);
     const burst = file.talents.find(talent => talent.id === 'yunjin.burst')!;
     // Transparent error derivatives of Flying Cloud's real param2 binding; no player data is constructed.
@@ -85,7 +85,7 @@ describe('current self-contained character import transactions', () => {
     expect(invalid.ok).toBe(false);
     expect(invalid.diagnostics).toContainEqual(expect.objectContaining({ code: 'missing-dependency', jsonPointer: expect.stringMatching(/^\/calculation\/bundle\/attributes\/\d+\/base\/parameterId$/) }));
 
-    const yunjin = await getCharacter('yunjin');
+    const yunjin = structuredClone(await getCharacter('yunjin'));
     const effect = yunjin.calculation.bundle.effects.find(effect => effect.identity.id === 'yunjin.flying-cloud-base.base')!;
     if (effect.value.kind !== 'formula') throw new Error('Expected adopted Flying Cloud formula.');
     effect.value.inputs.rate = { kind: 'talent-parameter', actor: { role: 'recipient' }, skillId: 'kaeya.skill', parameterId: 'param1', type: { kind: 'quantity', unit: 'scalar' } };
