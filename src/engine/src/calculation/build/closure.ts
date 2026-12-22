@@ -4,7 +4,7 @@ import { calculationClosureRequestSchema, calculationJsonPointer, definitionKey,
 import { compileCalculation, compileCalculationOverlay, compiledData, type CompiledCalculation } from '../core/compile';
 import { compileStructuredCharacter } from './character';
 
-export type CalculationClosureResult = { ok: true; bundle: CalculationBundle; diagnostics: CalculationDiagnostic[] } | { ok: false; diagnostics: CalculationDiagnostic[] };
+type CalculationClosureResult = { ok: true; bundle: CalculationBundle; diagnostics: CalculationDiagnostic[] } | { ok: false; diagnostics: CalculationDiagnostic[] };
 
 function isCalculationOverlay(value: unknown): value is { kind: 'calculation-library-overlay'; base: unknown; delta: unknown } {
   return Boolean(value && typeof value === 'object' && (value as { kind?: unknown }).kind === 'calculation-library-overlay');

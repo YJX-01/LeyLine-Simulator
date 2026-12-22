@@ -18,7 +18,7 @@ import {
 } from './scheduler-types';
 
 /** Per-run summon lifecycle state. Always instantiated per spawnActionChildren call. */
-export interface SummonScheduleState {
+interface SummonScheduleState {
   readonly activeSummons: Map<string, ActiveSummonInstance[]>;
   readonly activeSummonModes: Set<string>;
   tokenSeq: number;
@@ -32,7 +32,7 @@ export function createSummonState(): SummonScheduleState {
   };
 }
 
-export function summonHitSlot(cadence: ActionSummonCadence, ordinal: number) {
+function summonHitSlot(cadence: ActionSummonCadence, ordinal: number) {
   const shared = cadence.sharedSlot;
   return {
     slotKey: `summon:${shared?.key ?? cadence.id}`,
@@ -40,7 +40,7 @@ export function summonHitSlot(cadence: ActionSummonCadence, ordinal: number) {
   };
 }
 
-export function stepSummonInterval(
+function stepSummonInterval(
   cadenceId: string,
   currentTickMs: number,
   nextOrdinal: number,

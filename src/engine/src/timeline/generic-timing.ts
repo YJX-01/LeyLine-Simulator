@@ -1,15 +1,15 @@
 import type { ActionKind, CancelActionKind, HitlagDeclaration, TimingSource } from '@leyline/schema';
 import { mergeActionVariantSpec, type CharacterActionEntry } from '../calculation/project/action-resolution';
 
-export type WeaponTimingCategory = 'sword' | 'claymore' | 'polearm' | 'bow' | 'catalyst';
+type WeaponTimingCategory = 'sword' | 'claymore' | 'polearm' | 'bow' | 'catalyst';
 
-export interface GenericTimingEntry {
+interface GenericTimingEntry {
   readonly animMs: number;
   readonly cancelMs: number;
   readonly hitOffsetMs: number | null;
 }
 
-export interface WeaponGenericTimingProfile {
+interface WeaponGenericTimingProfile {
   readonly normal: readonly GenericTimingEntry[];
   readonly charged: GenericTimingEntry;
   readonly plunge: GenericTimingEntry;
@@ -106,7 +106,7 @@ export const GENERIC_REFERENCE_TIMING_TABLE: Readonly<Record<WeaponTimingCategor
   },
 });
 
-export const GENERIC_UTILITY_TIMING_MS: Readonly<Record<'dash' | 'jump' | 'walk' | 'swap' | 'other', GenericTimingEntry>> = Object.freeze({
+const GENERIC_UTILITY_TIMING_MS: Readonly<Record<'dash' | 'jump' | 'walk' | 'swap' | 'other', GenericTimingEntry>> = Object.freeze({
   dash: { animMs: 320, cancelMs: 320, hitOffsetMs: null },
   jump: { animMs: 380, cancelMs: 380, hitOffsetMs: null },
   walk: { animMs: 100, cancelMs: 100, hitOffsetMs: null },
@@ -119,7 +119,7 @@ export function framesToMs(frames: number, fps = 60): number {
   return Math.max(0, Math.round(frames * 1000 / safeFps));
 }
 
-export function normalizeWeaponTimingCategory(weaponType?: string): WeaponTimingCategory {
+function normalizeWeaponTimingCategory(weaponType?: string): WeaponTimingCategory {
   if (!weaponType) return 'sword';
   const normalized = weaponType.trim().toLowerCase();
   if (normalized === 'claymore' || normalized === 'weapon_claymore') return 'claymore';
@@ -129,7 +129,7 @@ export function normalizeWeaponTimingCategory(weaponType?: string): WeaponTiming
   return 'sword';
 }
 
-export interface ResolvedGenericTiming {
+interface ResolvedGenericTiming {
   durationMs: number;
   cancelAfterMs: number;
   hitOffsetMs: number | null;

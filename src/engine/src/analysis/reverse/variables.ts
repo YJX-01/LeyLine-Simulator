@@ -6,8 +6,8 @@ import type {
   ReverseBuffLock,
 } from './types';
 
-export const SMALL_TIER_MAX = 4;
-export const SMALL_STACK_MAX = 6;
+const SMALL_TIER_MAX = 4;
+const SMALL_STACK_MAX = 6;
 
 const GENERIC_BUFF_FACTS = new Set([
   'onField',
@@ -37,7 +37,7 @@ export interface ReverseBuffVariable {
   nonMonotonic: boolean;
 }
 
-export function reverseFieldKey(field: { key: string; subject?: FactSubject }): string {
+function reverseFieldKey(field: { key: string; subject?: FactSubject }): string {
   return JSON.stringify([field.subject, field.key]);
 }
 
@@ -47,7 +47,7 @@ function isGenericBuffFact(key: string, subject?: FactSubject): boolean {
   return false;
 }
 
-export function resolveReverseFactMax(
+function resolveReverseFactMax(
   atom: ReverseBuffAtom,
   field: { key: string; subject?: FactSubject },
 ): number | undefined {

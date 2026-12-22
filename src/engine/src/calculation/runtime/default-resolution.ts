@@ -21,7 +21,7 @@ import type { CompiledFormula } from '../core/compile';
 import type { CalculationSession, TraceOrigin } from '../core/session';
 import { eventOrder, type RuntimeEffectInstance } from './effects';
 
-export type FormulaTemplateLookup = (ref: DefinitionRef) => CompiledFormula['configuration']['template'] | undefined;
+type FormulaTemplateLookup = (ref: DefinitionRef) => CompiledFormula['configuration']['template'] | undefined;
 
 const baselineOneFacts = new Set(['hpRatio', 'targetHpRatio', 'targetsHit', 'targetsDamaged', 'nearbyEnemies']);
 const inactiveEnumLabels = new Set(['none', '无效果', '未生效', '未触发']);
@@ -335,7 +335,7 @@ export function assumeCrossOwnerStackingFallback(session: CalculationSession, id
   });
 }
 
-export type PredicateGateResolution =
+type PredicateGateResolution =
   | { kind: 'allow' }
   | { kind: 'excluded' }
   | { kind: 'invalid-type' }
@@ -355,7 +355,7 @@ export function resolveInvocationPredicateGate(
   return { kind: 'allow' };
 }
 
-export interface FactResolutionFrame extends CombatFrame {
+interface FactResolutionFrame extends CombatFrame {
   optionalActivation?: 'predicate' | 'permanent';
   evaluatingStage?: 'predicate' | 'value';
   ignorePresets?: boolean;

@@ -46,11 +46,6 @@ export function grantedBuildEffects(build: Build, counts?: Record<string, number
     });
   });
 }
-export function grantedDamageChanges(build: Build) {
-  return contentOwners(build).owners.flatMap(({ entity, buffs }) => (buffs ?? []).flatMap(buff => buff.onDamage
-    ? [{ entity, id: buff.id, rule: buff.onDamage }] : []));
-}
-
 export function suppliesMoonsign(build:Build) {
   return build.character.passives.some(p=>p.moonsignLevel===1 && build.ascension>=(p.unlockAscension??0));
 }
@@ -83,7 +78,7 @@ const POLAR_FIELD_EFFECT_IDS = new Set([
 ]);
 const SUPERCONDUCT_SHRED_ID = 'reaction.superconduct.physical-resistance';
 
-export function suppliesStellarConduct(build: Build): boolean {
+function suppliesStellarConduct(build: Build): boolean {
   return build.character.calculation.bundle.effects.some(
     effect => effect.target.kind === 'attribute' && effect.target.attribute.id === 'attribute.reaction.stellar-conduct.baseBonus',
   );

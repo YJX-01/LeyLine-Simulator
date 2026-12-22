@@ -7,10 +7,6 @@ import { evaluateFormula } from '../core/interpret';
 type Override = { contributorId: string; input: string; value: Value };
 interface Outcome { id: string; probability: number; bindings: Override[] }
 export interface AggregateEvaluationOptions { limits?: { visits?: number; depth?: number; trace?: number; probabilityStates?: number } }
-export interface AggregateItemRuntime {
-  evaluate(contributorId: string, inputs: Record<string, Value | null>, outputs: string[], rank: boolean,
-    limits: { visits: number; depth: number; trace: number }): FormulaEvaluation;
-}
 
 /** Rank inside each admissible probability outcome, then sum probabilities. No expected-value ranking shortcut. */
 export function evaluateAggregate(program: CompiledCalculation, input: unknown, options: AggregateEvaluationOptions = {}): AggregateEvaluation {
@@ -18,7 +14,15 @@ export function evaluateAggregate(program: CompiledCalculation, input: unknown, 
 }
 
 /** Internal binding bridge. Runtime callbacks belong to engine code and are never read from JSON. */
-export function interpretAggregate(program: CompiledCalculation, input: unknown, options: AggregateEvaluationOptions = {}, runtime?: AggregateItemRuntime): AggregateEvaluation {
+export function interpretAggregate(
+  program: CompiledCalculation,
+  input: unknown,
+  options: AggregateEvaluationOptions = {},
+  runtime?: {
+    evaluate(contributorId: string, inputs: Record<string, Value | null>, outputs: string[], rank: boolean,
+      limits: { visits: number; depth: number; trace: number }): FormulaEvaluation;
+  },
+): AggregateEvaluation {
   const structuralIssues = inspectCalculationStructure(input);
   const parsed = aggregateRequestSchema.safeParse(structuralIssues.length ? undefined : input);
   const data = compiledData(program);

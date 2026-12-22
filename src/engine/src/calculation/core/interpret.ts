@@ -14,7 +14,7 @@ interface Frame {
   input: (key: string, spec: FormulaInput, depth: number) => EvaluatedValue;
 }
 
-export interface FormulaRuntime {
+interface FormulaRuntime {
   session: CalculationSession;
   depth: number;
   resolveInput: (key: string, spec: FormulaInput, depth: number) => EvaluatedValue | undefined;

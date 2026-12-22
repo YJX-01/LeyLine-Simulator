@@ -25,7 +25,7 @@ const quantity = (unit: Extract<Value, { kind: 'quantity' }>['unit'], value: num
 const fact = (value: Value | null): CalculationFact => ({ value, provenance: 'explicit', sourceRefs: [] });
 const preset = (value: Value | null): CalculationFact => ({ value, provenance: 'preset', sourceRefs: [] });
 
-export const conditionsFacts = (conditions: CombatConditions = {}): Record<string, CalculationFact> =>
+const conditionsFacts = (conditions: CombatConditions = {}): Record<string, CalculationFact> =>
   Object.fromEntries(
     Object.entries(conditions)
       .filter(([, value]) => value !== undefined)

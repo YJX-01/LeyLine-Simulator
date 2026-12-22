@@ -34,7 +34,7 @@ type BaseLibraryEntry = {
   ownership: Record<CollectionField, Set<string>>;
 };
 
-export interface CalculationLibraryOverlay {
+interface CalculationLibraryOverlay {
   kind: 'calculation-library-overlay';
   base: CalculationBundle;
   delta: CalculationBundle;

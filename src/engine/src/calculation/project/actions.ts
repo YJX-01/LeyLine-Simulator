@@ -4,7 +4,7 @@ import { compileStructuredCharacter } from '../build/character';
 import { compiledData, deduplicateCalculationBundle, type CompiledCalculation } from '../core/compile';
 import { collectCalculationRoots } from '../build/closure';
 
-export type CompiledCharacterActions = { ok: true; actions: CharacterActionsDefinition; character: StructuredCharacterDefinition;
+type CompiledCharacterActions = { ok: true; actions: CharacterActionsDefinition; character: StructuredCharacterDefinition;
   bundle: CalculationBundle; program: CompiledCalculation; diagnostics: CalculationDiagnostic[] } | { ok: false; diagnostics: CalculationDiagnostic[] };
 
 const compiledActionsRefCache = new WeakMap<object, WeakMap<object, CompiledCharacterActions>>();

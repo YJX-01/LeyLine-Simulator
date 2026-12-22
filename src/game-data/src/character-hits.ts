@@ -10,7 +10,7 @@ import type {
 
 type FormulaBinding = Extract<CalculationBinding, { kind: 'formula' }>;
 
-export type HitScalingTerm = {
+type HitScalingTerm = {
   stat: string;
   parameter?: string;
   skill?: string;
@@ -20,13 +20,13 @@ export type HitScalingTerm = {
   formula?: string;
 };
 
-export type NamedHitBase = {
+type NamedHitBase = {
   template: string;
   inputs: Record<string, BuffExpression>;
   output?: string;
 };
 
-export type HitAssemblyInput = {
+type HitAssemblyInput = {
   id: string;
   element: Element;
   origin?: 'talent' | 'triggered';
@@ -36,7 +36,7 @@ export type HitAssemblyInput = {
   base: readonly HitScalingTerm[] | NamedHitBase;
 };
 
-export type HitAssemblyBranch = {
+type HitAssemblyBranch = {
   family: string;
   condition?: CalculationBinding;
 };

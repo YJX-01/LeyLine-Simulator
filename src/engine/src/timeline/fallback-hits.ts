@@ -5,12 +5,12 @@ type CharacterDef = Build['character'];
 type CharacterTalent = CharacterDef['talents'][number];
 type TalentHit = CharacterTalent['hits'][number];
 
-export interface FallbackHitResolution {
+interface FallbackHitResolution {
   hitIds: string[];
   gapReason?: string;
 }
 
-export interface ActionCandidateHit {
+interface ActionCandidateHit {
   skillId: string;
   hitId: string;
   name: string;

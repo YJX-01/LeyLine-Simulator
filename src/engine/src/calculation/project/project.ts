@@ -75,7 +75,7 @@ const fact = (value: Value | null): CalculationFact => ({ value, provenance: 'ex
 const preset = (value: Value | null): CalculationFact => ({ value, provenance: 'preset', sourceRefs: [] });
 const issue = (code: CalculationIssue['code'], message: string): CalculationIssue => ({ code, message });
 
-export function projectCalculationEvent(record: RecordEntry, build?: Build, actions?: readonly CharacterActionEntry[], baseline?: Project['combatBaseline']): CalculationEvent {
+function projectCalculationEvent(record: RecordEntry, build?: Build, actions?: readonly CharacterActionEntry[], baseline?: Project['combatBaseline']): CalculationEvent {
   // Keep a frame for the query while excluding the independent scene hit from character triggers.
   if (record.sceneHit) {
     return {
@@ -340,7 +340,7 @@ function directWorld(build: Build, damage?: DamageRequest, enemy?: Enemy): { wor
   };
 }
 
-export function readBuildPanel(input: unknown, conditions: CombatConditions = {}, query?: DamageRequest): AttributePanel {
+export function resolveBuild(input: unknown, conditions: CombatConditions = {}, query?: DamageRequest): AttributePanel {
   const build = buildSchema.safeParse(input);
   if (!build.success || !combatConditionsSchema.safeParse(conditions).success) return emptyPanel([issue('invalid-input', '配装或战斗条件格式无效。')]);
   const { world, record } = directWorld(build.data, query);
@@ -368,14 +368,14 @@ export function resolveEquipmentPanel(input: unknown): AttributePanel {
   return readRuntimePanel(runtime, 'owner', record);
 }
 
-export function evaluateBuildHit(input: unknown, damageInput: unknown, enemy?: Enemy): DamageResult {
+export function evaluateDamage(input: unknown, damageInput: unknown, enemy?: Enemy): DamageResult {
   const build = buildSchema.safeParse(input);
   const damage = damageRequestSchema.safeParse(damageInput);
   if (!build.success || !damage.success) {
     return {
       status: 'invalid',
       value: null,
-      panel: readBuildPanel(input),
+      panel: resolveBuild(input),
       parts: { attack: null, multiplier: null, bonus: null, crit: null, defense: null, resistance: null },
       baseDamage: null,
       scaling: [],
@@ -398,10 +398,6 @@ export function evaluateBuildHit(input: unknown, damageInput: unknown, enemy?: E
     };
   }
   return evaluateRuntimeHit(prepared.runtime, 'owner', record);
-}
-
-export interface TimelinePanelReader {
-  readAt(actorId: string, timeMs: number): AttributePanel;
 }
 
 function buildProbeStateFrames(
@@ -445,7 +441,7 @@ function buildProbeStateFrames(
  * Prepare a reusable per-project reader for evaluating an actor's in-game character panel
  * at arbitrary timeline timestamps without recompiling the team bundle on every cursor move.
  */
-export function createTimelinePanelReader(project: Project): TimelinePanelReader {
+export function createTimelinePanelReader(project: Project): { readAt(actorId: string, timeMs: number): AttributePanel } {
   if (!project.candidate.actors.some(actor => actor.build)) {
     return { readAt: () => emptyPanel([issue('unknown', '角色配装尚未明确。')]) };
   }
@@ -547,7 +543,7 @@ export function projectBuffContext(project: Project, includeInstances = false) {
   };
 }
 
-export interface SingleHitEvalRequest {
+interface SingleHitEvalRequest {
   project: Project;
   actorId: string;
   recordId: string;

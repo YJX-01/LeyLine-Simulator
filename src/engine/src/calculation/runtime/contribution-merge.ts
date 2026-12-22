@@ -61,7 +61,7 @@ export interface ContributionHost {
   keyOf(reference: DefinitionRef): string;
 }
 
-export type ModifierPortEntry = {
+type ModifierPortEntry = {
   portId: string;
   portKey: string;
   neutralId: string;

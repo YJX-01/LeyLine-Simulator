@@ -31,7 +31,7 @@ export interface MergedActionSpec {
   spawnsBuffs: ActionBuffSpawn[];
 }
 
-export interface ActionDefQuery {
+interface ActionDefQuery {
   actionId?: string;
   skillId?: string;
   kind?: ActionKind;
@@ -40,7 +40,7 @@ export interface ActionDefQuery {
   constellation?: number;
 }
 
-export interface UnmetActionActivation {
+interface UnmetActionActivation {
   requiredAscension?: number;
   currentAscension?: number;
   requiredConstellation?: number;
@@ -56,7 +56,7 @@ export interface ActionDefResolution {
   gapReason?: string;
 }
 
-export type ResolvedActionParticle =
+type ResolvedActionParticle =
   | {
       ok: true;
       countMin: number;

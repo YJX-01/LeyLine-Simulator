@@ -417,7 +417,7 @@ export function evaluateStructuredReaction(team: PreparedStructuredTeam, context
     { limits: { trace: calculationBudgets.trace - 2 }, attributeReader });
 }
 type FieldFrame = Pick<CombatFrame, 'eventId' | 'targetId' | 'phase'> & Partial<Pick<CombatFrame, 'factOverrides'>>;
-export function actorIsOnField(team: PreparedStructuredTeam, context: CombatContext, frame: FieldFrame, actorId: string) {
+function actorIsOnField(team: PreparedStructuredTeam, context: CombatContext, frame: FieldFrame, actorId: string) {
   const reading = evaluateCombatBindings(team.program, context, { active: { kind: 'fact', key: 'onField', scope: 'owner', type: { kind: 'boolean' } } },
     { facts: {}, actorFacts: {}, factOverrides: [], applications: [], captures: {}, ...frame, ownerId: actorId, recipientId: actorId, contributorId: null, sourceEventId: null, hit: null });
   const active = reading.outputs.active?.state === 'known' ? reading.outputs.active.value : null;

@@ -4,8 +4,6 @@ export {
   getAtomStackField,
   linkedBuffAtomKeys,
   resolveLinkedAtomLocks,
-  resolveReverseFactMax,
-  reverseFieldKey,
 } from './variables';
 export type {
   ReverseBuffAssignment,

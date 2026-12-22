@@ -9,7 +9,7 @@ export const ClockBand = {
 } as const;
 export type ClockBand = (typeof ClockBand)[keyof typeof ClockBand];
 
-export type ClockTask = () => void;
+type ClockTask = () => void;
 
 interface HeapNode {
   timeMs: number;

@@ -14,7 +14,7 @@ import { eventOrder } from './effects';
 const skillLevelBonus = { namespace: 'builtin', id: 'attribute.skillTalentLevelBonus' } as const;
 export const skillLevelBonusKey = definitionKey(skillLevelBonus);
 
-export interface BindingReaderHost {
+interface BindingReaderHost {
   readonly context: CombatContext;
   readonly data: CompiledData;
   readonly actors: ReadonlyMap<string, CombatContext['actors'][number]>;

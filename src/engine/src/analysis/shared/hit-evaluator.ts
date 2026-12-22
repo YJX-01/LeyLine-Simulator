@@ -31,10 +31,6 @@ export type RecordEntry = Project['timeline'][number];
 
 export type AnalysisCritMode = 'expected' | 'critical' | 'noncritical';
 
-export interface BuildHitEvaluatorOptions {
-  boundEvaluators?: PreparedBoundEvaluation[];
-}
-
 export function emptyPanel(): AttributePanel {
   return {
     status: 'complete',
@@ -99,7 +95,7 @@ export function buildHitEvaluator(
   data: CompiledData,
   record: RecordEntry,
   validation: ReturnType<typeof validateContextDefinitions> | null,
-  options?: BuildHitEvaluatorOptions,
+  options?: { boundEvaluators?: PreparedBoundEvaluation[] },
 ): (() => number | null) | null {
   if (record.sceneHit) {
     const fixed = evaluateSceneHit(runtime.sceneEffects, record.sceneHit, record.timeMs, emptyPanel()).value;

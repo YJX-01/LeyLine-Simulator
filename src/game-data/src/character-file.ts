@@ -21,7 +21,7 @@ import standardCurves from '../data/tables/character-curves.json' with { type: '
 import common from '../data/calculation/common.json' with { type: 'json' };
 import reactions from '../data/calculation/reactions.json' with { type: 'json' };
 
-export type CollectCalculationRootsFn = (
+type CollectCalculationRootsFn = (
   library: unknown,
   input: unknown,
 ) =>

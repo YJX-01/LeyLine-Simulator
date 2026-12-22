@@ -32,12 +32,12 @@ import type {
 
 export const CHECKPOINT_LEVELS: readonly (4 | 8 | 12 | 16 | 20)[] = [4, 8, 12, 16, 20];
 export const IMPROVE_EPSILON = 1e-6;
-export const SENSITIVITY_EPSILON = 1e-12;
+const SENSITIVITY_EPSILON = 1e-12;
 export const EXACT_MAIN_OUTCOME_STATES = 18;
 export const EXACT_TAIL_OUTCOME_STATES = 4;
 export const EXACT_ELIXIR_MAIN_OUTCOME_STATES = 8;
 export const EXACT_ELIXIR_TAIL_OUTCOME_STATES = 2;
-export const EXACT_UPGRADE_OUTCOME_STATES = 16;
+const EXACT_UPGRADE_OUTCOME_STATES = 16;
 export const EXACT_TAIL_PROB_THRESHOLD = 0.01;
 export const DEFAULT_HISTOGRAM_BINS = 20;
 export const DEFAULT_RANK_TOP_N = 15;
@@ -105,7 +105,7 @@ export function computeWeightedMean(dist: readonly WeightedValue[]): number {
   return totalProb > 0 ? sum / totalProb : 0;
 }
 
-export function compressDistribution(dist: readonly WeightedValue[], maxBuckets: number): readonly WeightedValue[] {
+function compressDistribution(dist: readonly WeightedValue[], maxBuckets: number): readonly WeightedValue[] {
   if (dist.length <= maxBuckets) return dist;
   if (maxBuckets <= 1) return [{ value: computeWeightedMean(dist), probability: 1 }];
   const totalProb = dist.reduce((acc, item) => acc + item.probability, 0);
@@ -126,7 +126,7 @@ export function compressDistribution(dist: readonly WeightedValue[], maxBuckets:
   return result;
 }
 
-export function chooseBucketLimits(
+function chooseBucketLimits(
   dists: readonly (readonly WeightedValue[])[], preferredIndices: readonly [number, number], maxStates: number,
 ): [number, number, number, number] {
   const limits: [number, number, number, number] = [dists[0].length, dists[1].length, dists[2].length, dists[3].length];

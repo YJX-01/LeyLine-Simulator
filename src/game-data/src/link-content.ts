@@ -9,14 +9,14 @@ import type {
   StructuredWeaponDefinition,
 } from '@leyline/schema';
 
-export interface ContentLinkerSchemas {
+interface ContentLinkerSchemas {
   definitionKey: (reference: DefinitionRef) => string;
   structuredCharacterDefinitionSchema: { parse: (input: unknown) => StructuredCharacterDefinition };
   structuredWeaponDefinitionSchema: { parse: (input: unknown) => StructuredWeaponDefinition };
   structuredArtifactSetDefinitionSchema: { parse: (input: unknown) => StructuredArtifactSetDefinition };
 }
 
-export type CollectCalculationRootsResult =
+type CollectCalculationRootsResult =
   | { ok: true; bundle: CalculationBundle; diagnostics?: CalculationDiagnostic[] }
   | { ok: false; diagnostics: CalculationDiagnostic[] };
 

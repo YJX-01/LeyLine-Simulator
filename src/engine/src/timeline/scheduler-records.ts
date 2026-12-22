@@ -7,9 +7,9 @@ import {
   type TimelineTimingGap,
   type TimingSource,
 } from '@leyline/schema';
-import { declaredHitTimings } from './direct-hit-timing';
+import type { MergedActionSpec } from '../calculation/project/action-resolution';
 import { resolveFallbackHits } from './fallback-hits';
-import { type ResolvedActionTiming } from './generic-timing';
+import { framesToMs, type ResolvedActionTiming } from './generic-timing';
 import {
   boundedId,
   byTimelineOrder,
@@ -21,7 +21,34 @@ import {
   type TimelineRecord,
 } from './scheduler-types';
 
-export interface DirectHitSlot {
+interface DirectHitTiming {
+  hitId: string;
+  ordinal: number;
+  offsetMs: number;
+  timingSource: TimingSource;
+}
+
+function declaredHitTimings(
+  spec: MergedActionSpec,
+  timing: ResolvedActionTiming,
+  durationMs: number,
+): DirectHitTiming[] {
+  let cursor = 0;
+  return spec.hits.flatMap(hit => hit.offsetsMs.map((offset, ordinal) => {
+    const frame = spec.frames?.lands?.[cursor] ?? (cursor === 0 ? spec.frames?.hit : undefined);
+    cursor++;
+    const measured = offset ?? (typeof frame === 'number' ? framesToMs(frame, timing.fps) : undefined);
+    const fallback = (timing.genericHitOffsetMs ?? Math.round(durationMs / 2)) + ordinal * 120;
+    return {
+      hitId: hit.hitId,
+      ordinal,
+      offsetMs: Math.max(0, Math.round(measured ?? fallback)),
+      timingSource: measured === undefined ? 'estimated' : 'measured',
+    };
+  }));
+}
+
+interface DirectHitSlot {
   slotKey: string;
   hitId: string;
   ordinal: number;

@@ -11,7 +11,7 @@ declare const compiledBrand: unique symbol;
 export interface CompiledCalculation { readonly [compiledBrand]: true; readonly runtimeVersion: typeof APP_VERSION; readonly formulaCount: number }
 const programs = new WeakMap<CompiledCalculation, CompiledData>();
 export function compiledData(program: CompiledCalculation): CompiledData | undefined { return programs.get(program); }
-export type CompileResult = { ok: true; program: CompiledCalculation; diagnostics: CalculationDiagnostic[] }
+type CompileResult = { ok: true; program: CompiledCalculation; diagnostics: CalculationDiagnostic[] }
   | { ok: false; diagnostics: CalculationDiagnostic[] };
 
 interface CompiledBaseRecord {

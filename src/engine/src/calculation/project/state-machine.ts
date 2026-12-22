@@ -7,7 +7,7 @@ import { validateContextDefinitions } from '../runtime/context-validation';
 import { eventMatches } from '../runtime/effects';
 import { CalculationSession } from '../core/session';
 
-export interface StateMachineEvaluation extends FormulaEvaluation {
+interface StateMachineEvaluation extends FormulaEvaluation {
   stateFrames: CalculationFactFrame[];
   variables: ActionStateVariableInfo[];
   segments: ActionStateSegment[];

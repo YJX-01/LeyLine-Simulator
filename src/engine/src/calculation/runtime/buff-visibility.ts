@@ -15,11 +15,11 @@ type VisibilityGrant = Pick<
   'effect' | 'entity' | 'scene' | 'resonance' | 'gleam' | 'field'
 >;
 
-export function effectTargetId(effect: EffectDefinition): string {
+function effectTargetId(effect: EffectDefinition): string {
   return effect.target.kind === 'attribute' ? effect.target.attribute.id : effect.target.port;
 }
 
-export function collectAttributeReads(binding: CalculationBinding | undefined, out: Set<string>): void {
+function collectAttributeReads(binding: CalculationBinding | undefined, out: Set<string>): void {
   if (!binding) return;
   if (binding.kind === 'attribute' || binding.kind === 'team-attribute' || binding.kind === 'enemy') {
     out.add(binding.key.id);

@@ -25,7 +25,7 @@ export interface RuntimeEffectInstance {
   until?: number;
 }
 
-export type EffectRecipientScope = 'owner' | 'team' | 'on-field' | 'target' | 'specific';
+type EffectRecipientScope = 'owner' | 'team' | 'on-field' | 'target' | 'specific';
 
 type EventPosition = Pick<CalculationEvent, 'id' | 'order' | 'timeMs'>;
 

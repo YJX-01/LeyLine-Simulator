@@ -2,7 +2,7 @@ import { calculationJsonPointer, definitionKey, inspectCalculationStructure, str
 import { calculationBudgets, compileCalculation, compiledData, type CompiledCalculation, type CompiledData } from '../core/compile';
 import { validateBoundFormula, type BindingReporter } from '../core/binding-validation';
 
-export type CompiledStructuredCharacter = { ok: true; character: StructuredCharacterDefinition; program: CompiledCalculation; diagnostics: CalculationDiagnostic[] }
+type CompiledStructuredCharacter = { ok: true; character: StructuredCharacterDefinition; program: CompiledCalculation; diagnostics: CalculationDiagnostic[] }
   | { ok: false; diagnostics: CalculationDiagnostic[] };
 
 /** Validate the complete owned character snapshot without any catalog or registry lookup. */
