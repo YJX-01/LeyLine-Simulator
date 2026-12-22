@@ -15,7 +15,7 @@ export const calculationHitSelectorSchema = z.object({
   reactionIds: z.array(idSchema).min(1).max(1000).optional(),
 }).strict();
 
-export const attributeDomains = [
+const attributeDomains = [
   'damage',
   'damage-conditional',
   'resource',
@@ -24,8 +24,8 @@ export const attributeDomains = [
   'combat-geometry',
   'exploration',
 ] as const;
-export type AttributeDomain = typeof attributeDomains[number];
-export const attributeDomainSchema = z.enum(attributeDomains);
+const attributeDomainSchema = z.enum(attributeDomains);
+export type AttributeDomain = z.infer<typeof attributeDomainSchema>;
 
 export const attributeDefinitionSchema = z.object({
   identity: definitionRefSchema, type: calculationValueTypeSchema,

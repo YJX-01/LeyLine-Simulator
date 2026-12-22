@@ -6,10 +6,10 @@ import type { AttackType } from '../content/effects';
 import type { HitReactionType } from '../content/reactions';
 import type { Element, StatKey } from '../content/stats';
 import type { DamageScalingStat } from '../content/talent';
-export type CalculationStatus = 'complete' | 'partial' | 'invalid';
+type CalculationStatus = 'complete' | 'partial' | 'invalid';
 export interface CalculationIssue { code: 'unknown' | 'unsupported' | 'invalid-input'; message: string; affects?: { stat: StatKey; category?: AttackType }[] }
-export interface Contribution { source: string; stat: StatKey; value: number; category?: AttackType }
-export interface PanelArtifactPiece { slot: ArtifactItem['slot']; kind: 'main' | 'sub'; stat: StatKey; value: number }
+interface Contribution { source: string; stat: StatKey; value: number; category?: AttackType }
+interface PanelArtifactPiece { slot: ArtifactItem['slot']; kind: 'main' | 'sub'; stat: StatKey; value: number }
 export interface PanelStaticBreakdown {
   white: {
     hp: { characterBase: number; promotion: number };
@@ -21,7 +21,7 @@ export interface PanelStaticBreakdown {
   weaponSubstat: { name: string; stat: StatKey; value: number } | null;
   artifacts: PanelArtifactPiece[];
 }
-export interface PanelTraceSnapshot {
+interface PanelTraceSnapshot {
   outputs: Partial<Record<StatKey, string>>;
   trace: CalculationTraceNode[];
 }

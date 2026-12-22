@@ -16,7 +16,7 @@ const sources = z.array(idSchema).max(1000).default([]);
 const profile = z.object({ bundle: calculationBundleSchema, ruleIds: refs }).strict();
 const resonanceParticles = z.object({ id: idSchema, element: z.enum(elements), count: z.number().int().positive(),
   cooldownMs: z.number().int().nonnegative(), reactions: z.array(idSchema).min(1), swirlElements: z.array(z.enum(elements)) }).strict();
-export const structuredTalentSchema = talentFieldsSchema.extend({
+const structuredTalentSchema = talentFieldsSchema.extend({
   hits: z.array(structuredHitSchema).max(1000), sources, ruleIds: refs,
 }).strict();
 const structuredPassiveSchema = passiveSchema.extend({ ruleIds: refs }).strict();

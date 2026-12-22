@@ -4,7 +4,7 @@ import type { DamageResult } from './damage-result';
 import type { CombatStateField } from '../project/combat-state';
 import type { ActionKind } from '../content/actions';
 import type { TimingMode, TimingSource } from '../project/timing';
-export interface DamagePointSourceRef {
+interface DamagePointSourceRef {
   kind: 'preset' | 'user';
   reference: string;
   verified: boolean;
@@ -120,7 +120,7 @@ export interface ScheduledParticleEvent {
   sourceKind: 'cast' | 'hit' | 'tick' | 'reaction' | 'passive';
 }
 
-export type TimelineConflictField =
+type TimelineConflictField =
   | 'particleSource'
   | 'sourceEventIds'
   | 'damage.capture.recordId'

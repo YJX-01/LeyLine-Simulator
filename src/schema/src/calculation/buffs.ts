@@ -3,7 +3,6 @@ export { commonCombatFacts, combatFactDeclaration, type FactDeclaration, type Fa
 import type { CalculationBinding } from './binding';
 import type { CalculationHitSelector, EffectDefinition } from './effect';
 import type { DefinitionRef } from './values';
-import type { CharacterMetadata } from '../content/character-metadata';
 import type { CombatExpression } from '../content/combat-expression';
 
 export type BuffExpression =
@@ -54,7 +53,7 @@ const mapValues = <T, U>(object: Record<string, T>, convert: (value: T) => U): R
 );
 const permanent = { kind: 'permanent' } as const;
 
-export function conditionFactInputs(
+function conditionFactInputs(
   condition: CombatExpression | undefined,
   facts?: FactDeclarations,
 ): { key: string; scope: FactDeclaration['scope']; type: FactDeclaration['type'] }[] {
@@ -67,16 +66,6 @@ export function conditionFactInputs(
     return Object.values(condition.inputs).flatMap(input => conditionFactInputs(input, facts));
   }
   return [];
-}
-
-/** Compile a raw character expression using the same local formula ownership as its bundle. */
-export function characterExpression(value: CombatExpression, metadata: CharacterMetadata): CalculationBinding {
-  const formulaRef = (id: string): DefinitionRef => (
-    metadata.formulas?.some(formula => formula.id === id)
-      ? { namespace: metadata.namespace, id }
-      : ref(id)
-  );
-  return expression(value, metadata.facts, formulaRef);
 }
 
 export function expression(

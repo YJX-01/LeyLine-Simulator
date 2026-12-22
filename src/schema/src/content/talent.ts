@@ -5,8 +5,8 @@ import { calculationQuantityTypeSchema } from '../calculation/values';
 import { partyInfusionElements } from '../calculation/combat-facts';
 export const damageScalingStatSchema = z.enum(['attack', 'hp', 'defense', 'elementalMastery']);
 export type DamageScalingStat = z.infer<typeof damageScalingStatSchema>;
-export const parameterSchema = z.object({ id: idSchema, unit: z.enum(['ratio','scalar','seconds','energy','stamina','staminaPerSecond','pointsPerSecond','hp','attack','defense','elementalMastery','count','unknown']), values: z.array(finiteSchema).min(1).max(30) }).strict();
-export const talentInputSchema = z.object({
+const parameterSchema = z.object({ id: idSchema, unit: z.enum(['ratio','scalar','seconds','energy','stamina','staminaPerSecond','pointsPerSecond','hp','attack','defense','elementalMastery','count','unknown']), values: z.array(finiteSchema).min(1).max(30) }).strict();
+const talentInputSchema = z.object({
   id: idSchema, type: calculationQuantityTypeSchema, min: finiteSchema.nonnegative(), max: finiteSchema.nonnegative(), integer: z.boolean(),
   constellationLimits: z.array(z.object({ rank: z.number().int().min(1).max(6), max: finiteSchema.nonnegative() }).strict()).max(6).optional(),
 }).strict().refine(input => input.max >= input.min && (!input.integer || (Number.isInteger(input.min) && Number.isInteger(input.max)))
@@ -54,7 +54,7 @@ export function talentLevelBonus(character: { constellations: readonly { rank: n
     .filter(item => item.category === category).reduce((total, item) => total + item.levels, 0);
 }
 
-export interface TalentRank { level: number; upperLevel?: number }
+interface TalentRank { level: number; upperLevel?: number }
 interface TalentOwnerCharacter {
   namespace: string;
   id: string;

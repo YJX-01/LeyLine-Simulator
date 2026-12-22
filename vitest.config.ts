@@ -11,7 +11,6 @@ export default defineConfig({
       '@leyline/schema/buffs': resolve('src/schema/src/calculation/buffs.ts'),
       '@leyline/schema/hit-bindings': resolve('src/schema/src/calculation/hit-bindings.ts'),
       '@leyline/schema/party-infusion': resolve('src/schema/src/calculation/party-infusion.ts'),
-      '@leyline/schema/enka': resolve('src/schema/src/exchange/enka.ts'),
       '@leyline/schema': resolve('src/schema/src/index.ts'),
       '@leyline/game-data/version': resolve('src/game-data/src/version.ts'),
       '@leyline/game-data/character-file': resolve('src/game-data/src/character-file.ts'),

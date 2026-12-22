@@ -1,10 +1,8 @@
 import { z } from 'zod';
 import { attackTypeSchema } from './effects';
-import { calculationBundleSchema } from '../calculation/bundle';
-import { reactionRulesSchema } from './reactions';
 import { contentSourceSchema, idSchema } from '../common/values';
 import { elements, statSchema } from './stats';
-import { boundFormulaSchema, calculationBindingSchema } from '../calculation/binding';
+import { boundFormulaSchema } from '../calculation/binding';
 
 export const structuredHitSchema = z.object({
   id: idSchema, name: idSchema, element: z.enum(elements), category: attackTypeSchema,
@@ -26,8 +24,3 @@ export const structuredHitSchema = z.object({
 }).strict();
 
 export const equipmentHitSchema = structuredHitSchema.extend({ category: structuredHitSchema.shape.category.nullable() });
-
-export const reactionLibrarySchema = z.object({
-  rules: reactionRulesSchema,
-  calculation: calculationBundleSchema,
-}).strict();

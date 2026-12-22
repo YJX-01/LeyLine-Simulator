@@ -4,7 +4,7 @@ import { elements } from '../content/stats';
 import { calculationValueSchema, calculationValueTypeSchema, definitionRefSchema, valueMatchesType } from './values';
 
 /** Signatures are produced by fixed TS templates, never supplied by imported JSON. */
-export const formulaInputSchema = z.object({
+const formulaInputSchema = z.object({
   type: calculationValueTypeSchema, required: z.boolean(), min: finiteSchema.optional(), max: finiteSchema.optional(), default: calculationValueSchema.optional(),
 }).strict().superRefine((input, context) => {
   if (input.min !== undefined && input.max !== undefined && input.min > input.max) context.addIssue({ code: 'custom', message: '输入上界小于下界。' });
@@ -18,7 +18,7 @@ const template = <T extends string>(id: T) => ({ id: z.literal(id) });
 const terms = z.array(z.object({ stat, attribute: idSchema, ratio: idSchema, count: idSchema.optional(), countUnit: z.literal('scalar').optional() }).strict()
   .refine(term => !term.countUnit || term.count !== undefined, '计数单位必须对应明确的计数输入。')).min(1).max(9);
 const channels = z.array(z.object({ output: idSchema, rate: finiteSchema.nonnegative(), cap: finiteSchema.nonnegative() }).strict()).min(1).max(10);
-export const calculationTemplateSchema = z.discriminatedUnion('id', [
+const calculationTemplateSchema = z.discriminatedUnion('id', [
   z.object({ ...template('scaled-damage'), terms, output: idSchema }).strict(),
   z.object({ ...template('damage-sum'), terms: z.number().int().min(2).max(9) }).strict(),
   z.object({ ...template('panel-base'), stat: z.enum(['hp', 'attack', 'defense']) }).strict(),
@@ -92,5 +92,4 @@ export const formulaDefinitionSchema = z.object({
 }).strict();
 export const calculationTemplateIds = Object.freeze(calculationTemplateSchema.options.map(option => option.shape.id.value));
 export type FormulaDefinition = z.infer<typeof formulaDefinitionSchema>;
-export type CalculationTemplate = z.infer<typeof calculationTemplateSchema>;
 export type FormulaInput = z.infer<typeof formulaInputSchema>;

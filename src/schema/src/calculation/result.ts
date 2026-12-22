@@ -24,7 +24,7 @@ export interface RequiredInput {
   max?: number;
   sourceRefs: string[];
 }
-export type CalculationAssumptionCategory = 'hit-setup' | 'actor-state' | 'hit-premise' | 'buff-fallback';
+type CalculationAssumptionCategory = 'hit-setup' | 'actor-state' | 'hit-premise' | 'buff-fallback';
 export interface CalculationAssumption {
   category: CalculationAssumptionCategory;
   subject: string;

@@ -4,7 +4,7 @@ import { elements } from '../content/stats';
 import { calculationFactSchema } from '../calculation/binding';
 import { damageRequestSchema } from './damage';
 
-export const aggregateReactionFamilies = ['lunar-charged', 'lunar-crystallize', 'stellar-swirl'] as const;
+const aggregateReactionFamilies = ['lunar-charged', 'lunar-crystallize', 'stellar-swirl'] as const;
 export const transformativeFamilies = ['burning','superconduct','swirl','electro-charged','shatter','overloaded','bloom','burgeon','hyperbloom'] as const;
 export type TransformativeFamily = typeof transformativeFamilies[number];
 export const transformativeElements: Record<TransformativeFamily, readonly typeof elements[number][]> = {

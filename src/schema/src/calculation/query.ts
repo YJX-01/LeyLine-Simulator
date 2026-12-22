@@ -9,7 +9,7 @@ export const calculationSelectionSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('output'), eventId: idSchema, outputId: idSchema }).strict(),
   z.object({ kind: z.literal('event-total'), eventId: idSchema }).strict(),
 ]);
-export const inventoryAllocationSchema = z.object({ actorId: idSchema, artifacts: z.array(z.object({
+const inventoryAllocationSchema = z.object({ actorId: idSchema, artifacts: z.array(z.object({
   slot: z.enum(['flower', 'plume', 'sands', 'goblet', 'circlet']), inventoryAccountId: idSchema.nullable(), inventoryItemId: idSchema.nullable(),
 }).strict()).max(5) }).strict().superRefine((allocation, validation) => {
   if (new Set(allocation.artifacts.map(item => item.slot)).size !== allocation.artifacts.length) validation.addIssue({ code: 'custom', path: ['artifacts'], message: '同一队员装备部位重复。' });
@@ -19,7 +19,7 @@ export const inventoryAllocationSchema = z.object({ actorId: idSchema, artifacts
 export const inventoryAllocationsSchema = z.array(inventoryAllocationSchema).max(1000)
   .refine(allocations => new Set(allocations.map(allocation => allocation.actorId)).size === allocations.length, '装备占用队员身份重复。');
 
-export const damageOccurrenceSchema = z.object({
+const damageOccurrenceSchema = z.object({
   eventId: idSchema, outputId: idSchema, actorId: idSchema.nullable(), contributorIds: z.array(idSchema).max(10000), family: idSchema,
   computation: z.discriminatedUnion('kind', [
     z.object({ kind: z.literal('formula'), invocation: boundFormulaSchema, frame: combatFrameSchema }).strict(),
@@ -46,7 +46,6 @@ export const damageQuerySchema = z.discriminatedUnion('kind', [
       if (new Set(query.outputs.map(output => output.outputId)).size !== query.outputs.length || query.outputs.some(output => output.eventId !== query.eventId)) validation.addIssue({ code: 'custom', path: ['outputs'], message: '事件输出须有唯一身份，且属于该事件。' });
     }),
 ]);
-export type CalculationSelection = z.infer<typeof calculationSelectionSchema>;
 export type InventoryAllocation = z.infer<typeof inventoryAllocationSchema>;
 export type DamageOccurrence = z.infer<typeof damageOccurrenceSchema>;
 export type DamageQuery = z.infer<typeof damageQuerySchema>;

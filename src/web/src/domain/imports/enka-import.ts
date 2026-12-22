@@ -1,4 +1,4 @@
-import { enkaAvatarSchema, enkaResponseSchema } from '@leyline/schema/enka';
+import { enkaAvatarSchema, enkaResponseSchema } from '@leyline/schema';
 import { weaponRefinementLimit, type ArtifactItem, type StatKey } from '@leyline/schema';
 import { getCharacter, getWeapon, getArtifactSet } from '@leyline/game-data';
 import mapping from 'virtual:leyline-display/enka-catalog';

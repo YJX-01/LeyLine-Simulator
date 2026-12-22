@@ -10,8 +10,7 @@
     "./metadata-fields": "./src/content/metadata-fields.ts",
     "./buffs": "./src/calculation/buffs.ts",
     "./hit-bindings": "./src/calculation/hit-bindings.ts",
-    "./party-infusion": "./src/calculation/party-infusion.ts",
-    "./enka": "./src/exchange/enka.ts"
+    "./party-infusion": "./src/calculation/party-infusion.ts"
   },
   "dependencies": {
     "zod": "^4.1.0"

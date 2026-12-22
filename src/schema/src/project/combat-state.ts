@@ -1,7 +1,6 @@
 import { subjectFacts, type HitFacts } from './hit-facts';
 import { z } from 'zod';
 import type { StructuredBuild } from '../account/structured-build';
-import { idSchema } from '../common/values';
 import type { HitRef } from '../content/hit-ref';
 
 export const combatBaselineSchema = z.object({
@@ -13,20 +12,6 @@ export const DEFAULT_COMBAT_BASELINE = { mode: 'standard', shielded: false, targ
 
 export const combatStateFields = ['onField', 'shielded'] as const;
 export type CombatStateField = typeof combatStateFields[number];
-const stateValuesSchema = z.object({
-  onField: z.boolean().nullable().optional(),
-  shielded: z.boolean().nullable().optional(),
-}).strict().refine(
-  values => combatStateFields.some(field => values[field] !== undefined),
-  '状态标注必须至少提供一个字段；未知请显式填写null。',
-);
-
-export const combatStateOverrideSchema = z.object({
-  actor: idSchema,
-  values: stateValuesSchema,
-}).strict();
-
-export type CombatStateOverride = z.infer<typeof combatStateOverrideSchema>;
 
 interface StateProject {
   candidate: { actors: { id: string; build?: StructuredBuild }[] };

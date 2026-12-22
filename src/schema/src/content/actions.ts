@@ -4,21 +4,21 @@ import { calculationBundleSchema } from '../calculation/bundle';
 import { definitionRefSchema } from '../calculation/values';
 import { elements } from './stats';
 
-export const actionKinds = ['normal', 'charged', 'plunge', 'skill', 'burst', 'dash', 'jump', 'walk', 'swap', 'aim', 'other'] as const;
+const actionKinds = ['normal', 'charged', 'plunge', 'skill', 'burst', 'dash', 'jump', 'walk', 'swap', 'aim', 'other'] as const;
 export const actionKindSchema = z.enum(actionKinds);
 export type ActionKind = z.infer<typeof actionKindSchema>;
 
-export const actionLayers = ['L1', 'L2', 'L3', 'L4'] as const;
-export const actionLayerSchema = z.enum(actionLayers);
+const actionLayers = ['L1', 'L2', 'L3', 'L4'] as const;
+const actionLayerSchema = z.enum(actionLayers);
 export type ActionLayer = z.infer<typeof actionLayerSchema>;
 
-export const cancelActionKinds = ['normal', 'charged', 'plunge', 'skill', 'burst', 'dash', 'jump', 'walk', 'swap', 'aim'] as const;
-export const cancelActionKindSchema = z.enum(cancelActionKinds);
+const cancelActionKinds = ['normal', 'charged', 'plunge', 'skill', 'burst', 'dash', 'jump', 'walk', 'swap', 'aim'] as const;
+const cancelActionKindSchema = z.enum(cancelActionKinds);
 export type CancelActionKind = z.infer<typeof cancelActionKindSchema>;
 
 const frameCountSchema = z.number().int().nonnegative().max(3600000);
 
-export const hitlagDeclarationSchema = z.object({
+const hitlagDeclarationSchema = z.object({
   haltFrames: finiteSchema.nonnegative().max(3600000).nullable(),
   factor: finiteSchema.min(0).max(1).nullable(),
   canBeDefenseHalted: z.boolean().nullable(),
@@ -26,7 +26,7 @@ export const hitlagDeclarationSchema = z.object({
 }).strict();
 export type HitlagDeclaration = z.infer<typeof hitlagDeclarationSchema>;
 
-export const actionCancelMatrixSchema = z.object({
+const actionCancelMatrixSchema = z.object({
   normal: frameCountSchema.nullable().optional(),
   charged: frameCountSchema.nullable().optional(),
   plunge: frameCountSchema.nullable().optional(),
@@ -38,10 +38,9 @@ export const actionCancelMatrixSchema = z.object({
   swap: frameCountSchema.nullable().optional(),
   aim: frameCountSchema.nullable().optional(),
 }).strict();
-export type ActionCancelMatrix = z.infer<typeof actionCancelMatrixSchema>;
 
 /** Frame timing matrix; unmeasured values must be explicit null and never 0. */
-export const actionFramesSchema = z.object({
+const actionFramesSchema = z.object({
   fps: z.number().int().min(1).max(1000).optional(),
   anim: frameCountSchema.nullable(),
   hit: frameCountSchema.nullable().optional(),
@@ -53,7 +52,7 @@ export const actionFramesSchema = z.object({
 }).strict();
 export type ActionFrames = z.infer<typeof actionFramesSchema>;
 
-export const actionBehaviorSchema = z.object({
+const actionBehaviorSchema = z.object({
   cooldownStartOffsetMs: millisecondsSchema.nullable().optional(),
   energyDrainOffsetMs: millisecondsSchema.nullable().optional(),
   snapshotOffsetMs: millisecondsSchema.nullable().optional(),
@@ -65,13 +64,12 @@ export const actionBehaviorSchema = z.object({
 }).strict();
 export type ActionBehavior = z.infer<typeof actionBehaviorSchema>;
 
-export const actionParticleDistributionEntrySchema = z.object({
+const actionParticleDistributionEntrySchema = z.object({
   count: finiteSchema.nonnegative().max(100),
   probability: finiteSchema.min(0).max(1),
 }).strict();
-export type ActionParticleDistributionEntry = z.infer<typeof actionParticleDistributionEntrySchema>;
 
-export const actionParticleDeclarationSchema = z.object({
+const actionParticleDeclarationSchema = z.object({
   element: z.enum([...elements, 'clear']),
   countMin: finiteSchema.nonnegative().max(100).nullable(),
   countMax: finiteSchema.nonnegative().max(100).nullable(),
@@ -85,7 +83,7 @@ export const actionParticleDeclarationSchema = z.object({
 }).strict();
 export type ActionParticleDeclaration = z.infer<typeof actionParticleDeclarationSchema>;
 
-export const actionApplicationDeclarationSchema = z.object({
+const actionApplicationDeclarationSchema = z.object({
   offsetMs: millisecondsSchema.nullable(),
   element: z.enum(elements),
   units: finiteSchema.nonnegative().max(10).nullable(),
@@ -95,7 +93,7 @@ export const actionApplicationDeclarationSchema = z.object({
 }).strict();
 export type ActionApplicationDeclaration = z.infer<typeof actionApplicationDeclarationSchema>;
 
-export const actionSummonCadenceSchema = z.object({
+const actionSummonCadenceSchema = z.object({
   id: idSchema,
   spawnOffsetMs: millisecondsSchema.nullable(),
   firstTickOffsetMs: millisecondsSchema.nullable(),
@@ -123,7 +121,7 @@ export const actionSummonCadenceSchema = z.object({
 });
 export type ActionSummonCadence = z.infer<typeof actionSummonCadenceSchema>;
 
-export const actionHitSchema = z.object({
+const actionHitSchema = z.object({
   hitId: idSchema,
   offsetsMs: z.array(millisecondsSchema.nullable()).min(1).max(1000),
   snapshotOffsetMs: millisecondsSchema.nullable().optional(),
@@ -131,7 +129,7 @@ export const actionHitSchema = z.object({
 }).strict();
 export type ActionHitDeclaration = z.infer<typeof actionHitSchema>;
 
-export const actionBuffSpawnSchema = z.object({
+const actionBuffSpawnSchema = z.object({
   buff: definitionRefSchema,
   offsetMs: millisecondsSchema.optional(),
   durationMs: millisecondsSchema.positive(),
@@ -144,7 +142,7 @@ export const actionBuffSpawnSchema = z.object({
 }).strict();
 export type ActionBuffSpawn = z.infer<typeof actionBuffSpawnSchema>;
 
-export const actionChannelSchema = z.object({
+const actionChannelSchema = z.object({
   defaultDurationMs: millisecondsSchema.positive().default(1000),
   minDurationMs: millisecondsSchema.optional(),
   maxDurationMs: millisecondsSchema.positive().optional(),
@@ -161,7 +159,7 @@ export const actionChannelSchema = z.object({
 });
 export type ActionChannelDeclaration = z.infer<typeof actionChannelSchema>;
 
-export const characterStanceSchema = z.object({
+const characterStanceSchema = z.object({
   id: idSchema,
   role: z.enum(['enhanced', 'alt']).default('enhanced'),
   entersOnActionIds: z.array(idSchema).max(32).optional(),
@@ -171,9 +169,8 @@ export const characterStanceSchema = z.object({
     constellation: z.number().int().min(0).max(6).optional(),
   }).strict().optional(),
 }).strict();
-export type CharacterStanceDeclaration = z.infer<typeof characterStanceSchema>;
 
-export const actionVariantOverrideSchema = z.object({
+const actionVariantOverrideSchema = z.object({
   durationMs: millisecondsSchema.nullable().optional(),
   cancelAfterMs: millisecondsSchema.nullable().optional(),
   frames: actionFramesSchema.optional(),

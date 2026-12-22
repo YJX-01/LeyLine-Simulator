@@ -1,17 +1,13 @@
 import { z } from 'zod';
-import { finiteSchema, idSchema, quantityUnitSchema, type QuantityUnit } from '../common/values';
+import { finiteSchema, idSchema, quantityUnitSchema } from '../common/values';
 import { sourceAttributeTimeSchema, teamCountSchema } from '../calculation/binding';
 
-export type CombatExpression = number | { amount: number; unit: QuantityUnit } | { refinement: number[]; unit: QuantityUnit }
-  | { stat: string; actor?: 'owner' | 'recipient' | 'contributor'; at?: z.infer<typeof sourceAttributeTimeSchema>;
-    excludeCurrentEffect?: true; excludeExtraAttack?: true; excludeOwnerBuffs?: string[]; excludeNonConvertible?: true }
-  | { state: 'ascension' | 'constellation' | 'refinement' }
-  | { parameter: string; skill: string; unit?: QuantityUnit } | { fact: string; of?: 'owner' | 'recipient' | 'event-actor'; at?: 'source-event' | 'last-observation' | 'hit' }
-  | { teamStat: 'elementalMastery' | 'energyCapacity'; aggregate: 'max' | 'sum'; at?: z.infer<typeof sourceAttributeTimeSchema>; excludeNonConvertible?: true }
-  | { teamCount: z.infer<typeof teamCountSchema> }
-  | { teamRegion: string; excludeOwner?: true; match?: 'exclude' }
-  | { call: string; inputs: Record<string, CombatExpression>; output?: string };
-export const combatExpressionSchema: z.ZodType<CombatExpression> = z.lazy(() => z.union([finiteSchema,
+const callExpressionSchema = z.object({
+  call: idSchema,
+  get inputs() { return z.record(idSchema, combatExpressionSchema); },
+  output: idSchema.optional(),
+}).strict();
+export const combatExpressionSchema = z.union([finiteSchema,
   z.object({ amount: finiteSchema, unit: quantityUnitSchema }).strict(), z.object({ refinement: z.array(finiteSchema).length(5), unit: quantityUnitSchema }).strict(),
   z.object({ stat: idSchema, actor: z.enum(['owner', 'recipient', 'contributor']).optional(),
     at: sourceAttributeTimeSchema.optional(), excludeCurrentEffect: z.literal(true).optional(),
@@ -25,5 +21,6 @@ export const combatExpressionSchema: z.ZodType<CombatExpression> = z.lazy(() => 
     .refine(read => !read.excludeNonConvertible || read.teamStat === 'elementalMastery', '只有队伍元素精通可按转化来源筛选。'),
   z.object({ teamCount: teamCountSchema }).strict(),
   z.object({teamRegion:idSchema, excludeOwner:z.literal(true).optional(), match:z.literal('exclude').optional()}).strict(),
-  z.object({ call: idSchema, inputs: z.record(idSchema, combatExpressionSchema), output: idSchema.optional() }).strict(),
-]));
+  callExpressionSchema,
+]);
+export type CombatExpression = z.infer<typeof combatExpressionSchema>;

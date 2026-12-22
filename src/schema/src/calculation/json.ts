@@ -1,8 +1,8 @@
 import { calculationJsonPointer, type CalculationDiagnostic } from './diagnostic';
 
-export const calculationJsonLimits = Object.freeze({ bytes: 8 * 1024 * 1024, depth: 128, values: 100000 });
+const calculationJsonLimits = Object.freeze({ bytes: 8 * 1024 * 1024, depth: 128, values: 100000 });
 export const calculationLibraryValueLimit = 500000;
-export type CalculationJsonResult = { ok: true; value: unknown } | { ok: false; diagnostics: CalculationDiagnostic[] };
+type CalculationJsonResult = { ok: true; value: unknown } | { ok: false; diagnostics: CalculationDiagnostic[] };
 
 /** Object callers must obey the same finite tree boundary as serialized documents. */
 export function inspectCalculationStructure(input: unknown, valueLimit: number = calculationJsonLimits.values): CalculationDiagnostic[] {

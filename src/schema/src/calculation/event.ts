@@ -20,7 +20,6 @@ export function validateCombatObservations(kind:string, facts:Record<string,Calc
   }
 }
 export const auraObservationSchema = z.object({ element:z.enum(['pyro','hydro','cryo','electro']), baseDurationMs:millisecondsSchema }).strict();
-export type AuraObservation = z.infer<typeof auraObservationSchema>;
 export const calculationEventSchema = z.object({
   id: idSchema, kind: z.enum(['action', 'hit', 'reaction', 'capture', 'state-change']),
   occurred: z.boolean().nullable().optional(),

@@ -25,7 +25,7 @@ const reactions: Record<Hit['element'], readonly OrdinaryReaction[]> = {
 };
 const allElements: readonly Hit['element'][] = ['physical', 'anemo', 'geo', 'cryo', 'pyro', 'hydro', 'electro', 'dendro'];
 
-export function ordinaryReactions(element?: string): readonly OrdinaryReaction[] {
+function ordinaryReactions(element?: string): readonly OrdinaryReaction[] {
   return element && Object.hasOwn(reactions, element) ? reactions[element as Hit['element']] : [];
 }
 

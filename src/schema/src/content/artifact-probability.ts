@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import { finiteSchema } from '../common/values';
-import { artifactSlotSchema } from './artifact-rarity';
 import { statSchema, type StatKey } from './stats';
 
 export const substatStatKeys = [
@@ -16,7 +15,7 @@ export const substatStatKeys = [
   'critDamage',
 ] as const;
 
-export const substatStatSchema = z.enum(substatStatKeys);
+const substatStatSchema = z.enum(substatStatKeys);
 export type SubstatStatKey = z.infer<typeof substatStatSchema>;
 
 export type FiveStarSubstatTierTuple = readonly [number, number, number, number];
@@ -93,8 +92,6 @@ export const artifactProbabilityTableSchema = z.object({
 }).strict();
 
 export type ArtifactProbabilityTable = z.infer<typeof artifactProbabilityTableSchema>;
-
-export const artifactSlotOrder = artifactSlotSchema.options;
 
 export function isSubstatStatKey(stat: StatKey): stat is SubstatStatKey {
   return (substatStatKeys as readonly string[]).includes(stat);

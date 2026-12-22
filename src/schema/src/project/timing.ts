@@ -1,19 +1,19 @@
 import { z } from 'zod';
 import { idSchema, millisecondsSchema } from '../common/values';
 
-export const timingModes = ['optimal', 'practical'] as const;
-export const timingModeSchema = z.enum(timingModes);
+const timingModes = ['optimal', 'practical'] as const;
+const timingModeSchema = z.enum(timingModes);
 export type TimingMode = z.infer<typeof timingModeSchema>;
 
-export const timingSources = ['measured', 'estimated', 'override'] as const;
+const timingSources = ['measured', 'estimated', 'override'] as const;
 export const timingSourceSchema = z.enum(timingSources);
 export type TimingSource = z.infer<typeof timingSourceSchema>;
 
-export const actionDelayKeys = ['swap', 'skill', 'burst', 'attack', 'charge', 'aim', 'dash', 'jump'] as const;
+const actionDelayKeys = ['swap', 'skill', 'burst', 'attack', 'charge', 'aim', 'dash', 'jump'] as const;
 export type ActionDelayKey = (typeof actionDelayKeys)[number];
 
 /** Integer millisecond action/swap delays following gcsim info.Delays granularity. */
-export const actionDelaysMsSchema = z.object({
+const actionDelaysMsSchema = z.object({
   swap: millisecondsSchema,
   skill: millisecondsSchema,
   burst: millisecondsSchema,
@@ -23,7 +23,7 @@ export const actionDelaysMsSchema = z.object({
   dash: millisecondsSchema,
   jump: millisecondsSchema,
 }).strict();
-export type ActionDelaysMs = z.infer<typeof actionDelaysMsSchema>;
+type ActionDelaysMs = z.infer<typeof actionDelaysMsSchema>;
 
 export const OPTIMAL_ACTION_DELAYS_MS: Readonly<ActionDelaysMs> = Object.freeze({
   swap: 0,
@@ -85,7 +85,6 @@ export const derivedFromSchema = z.object({
 export type DerivedRecordSource = z.infer<typeof derivedFromSchema>;
 
 export const recordProvenanceSchema = z.enum(['manual', 'derived']);
-export type RecordProvenance = z.infer<typeof recordProvenanceSchema>;
 
 export function derivedSourceKey(source: DerivedRecordSource): string {
   return JSON.stringify([source.actionRecordId, source.slotKey, source.ordinal]);

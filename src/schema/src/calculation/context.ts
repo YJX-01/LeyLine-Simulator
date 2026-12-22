@@ -18,11 +18,11 @@ const stateFacts = facts.superRefine((values, validation) => {
       || ['onField', 'shielded'].includes(key) && fact.value.kind !== 'boolean') validation.addIssue({ code: 'custom', path: [key], message: '战斗状态类型或范围不匹配。' });
   }
 });
-export const calculationFactIntervalSchema = z.object({ id: idSchema, subject: factSubject,
+const calculationFactIntervalSchema = z.object({ id: idSchema, subject: factSubject,
   startMs: millisecondsSchema, endMs: millisecondsSchema, facts: stateFacts.refine(values => Object.keys(values).length > 0, '状态区间不得为空。') }).strict()
   .refine(interval => interval.endMs > interval.startMs, '状态区间必须为非空左闭右开区间。');
-export const calculationFactOverrideSchema = z.object({ subject: factSubject, facts: stateFacts }).strict();
-export const calculationFactFrameSchema = z.object({ id: idSchema, subject: factSubject, eventId: idSchema,
+const calculationFactOverrideSchema = z.object({ subject: factSubject, facts: stateFacts }).strict();
+const calculationFactFrameSchema = z.object({ id: idSchema, subject: factSubject, eventId: idSchema,
   phase: z.enum(['before', 'after']), facts: stateFacts.refine(values => Object.keys(values).length > 0, '事件状态不得为空。') }).strict();
 export const combatActorSchema = z.object({
   id: idSchema, inputs: facts, facts: stateFacts, actorFacts,
@@ -35,7 +35,7 @@ export const combatActorSchema = z.object({
   }).strict().refine(talent => talent.upperLevel === undefined || talent.upperLevel > talent.level, '可能的天赋等级上限须高于已确定等级。')).max(1000),
 }).strict().refine(actor => !actor.effects.length || actor.ascension !== null && actor.constellation !== null && actor.refinement !== null,
   '启用配装效果需要对应的突破、命座和精炼。');
-export const targetInputIntervalSchema = z.object({
+const targetInputIntervalSchema = z.object({
   id: idSchema,
   startMs: millisecondsSchema,
   endMs: millisecondsSchema,

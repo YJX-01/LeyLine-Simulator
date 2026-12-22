@@ -5,7 +5,7 @@ import type { AttributeDefinition, AttributeDomain } from '../calculation/effect
 export const calculatorDamageGroups = ['skill', 'burst', 'normal', 'charged', 'plunge', 'other', 'weapon', 'set', 'reaction', 'scene'] as const;
 export type CalculatorDamageGroup = typeof calculatorDamageGroups[number];
 
-export const buffViewProfiles = ['damage-hit', 'timeline-combat', 'timeline-observation', 'all-combat'] as const;
+const buffViewProfiles = ['damage-hit', 'timeline-combat', 'timeline-observation', 'all-combat'] as const;
 export type BuffViewProfile = typeof buffViewProfiles[number];
 
 const card = z.object({ code: idSchema.optional(), alias: idSchema.optional(), note: z.string().trim().min(1).optional() }).strict();
@@ -207,10 +207,6 @@ export function isBuffModifierVisibleInView(
     case 'all-combat':
       return true;
   }
-}
-
-export function isCalculatorCombatModifier(target: string, card?: { scope?: 'exploration' }, attributes?: AttributeLookup): boolean {
-  return isBuffModifierVisibleInView(target, 'all-combat', { card, attributes });
 }
 
 export function isCalculatorDamageModifier(target: string, card?: { scope?: 'exploration' }, attributes?: AttributeLookup): boolean {

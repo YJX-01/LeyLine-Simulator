@@ -7,7 +7,7 @@ export type AccountSlot = typeof accountSlots[number];
 const text = z.string().min(1).max(160).refine(value=>!!value.trim());
 const attack = z.number().finite().nonnegative();
 const uid = z.string().regex(/^\d{9,10}$/);
-export const accountArtifactSchema = z.object({
+const accountArtifactSchema = z.object({
   id: text, inventoryId: z.null().optional(), isCopy: z.literal(true).optional(),
   rollSource: z.enum(['inferred', 'showcase', 'manual']).optional(),
   name: text, alias: text.optional(), slot: z.enum(accountSlots), attack,
@@ -16,7 +16,7 @@ export const accountArtifactSchema = z.object({
 }).strict().superRefine((item, ctx) => {
   if (item.real && (item.id !== item.real.id || item.slot !== item.real.slot)) ctx.addIssue({ code: 'custom', message: '库存与数值快照身份不一致。' });
 });
-export const accountCharacterSchema = z.object({
+const accountCharacterSchema = z.object({
   id: text, name: text, attack, weapon: z.string().max(160),
   equipment: z.partialRecord(z.enum(accountSlots), text), build: buildSchema.optional(),
   showcase: z.object({ uid, avatarId: z.number().int(), fetchedAt: z.string().refine(value => Number.isFinite(Date.parse(value))), rawHash: z.string().regex(/^[a-f0-9]{64}$/), build: buildSchema.extend({ weapon: buildSchema.shape.weapon.unwrap() }) }).strict().optional(),

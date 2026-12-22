@@ -16,7 +16,7 @@ export const stateOverrideSchema = z.object({
 
 export type StateOverride = z.infer<typeof stateOverrideSchema>;
 
-export interface ResolvedStateOverrideSpan {
+interface ResolvedStateOverrideSpan {
   override: StateOverride;
   kind: 'point' | 'interval';
   startMs: number;

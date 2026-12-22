@@ -8,7 +8,7 @@ import { calculationSourceSchema } from './source';
 import { stateMachineDefinitionSchema } from './state-machine';
 export { calculationSourceSchema, type SourceRecord } from './source';
 
-export const calculationTableSchema = z.discriminatedUnion('kind', [
+const calculationTableSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('integer'), identity: definitionRefSchema, start: z.number().int().nonnegative().safe(),
     valueType: calculationValueTypeSchema, values: z.array(calculationValueSchema.nullable()).min(1).max(10000), sources: z.array(idSchema).max(1000).default([]) }).strict(),
   z.object({ kind: z.literal('enum'), identity: definitionRefSchema, keys: z.array(idSchema).min(1).max(10000),

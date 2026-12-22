@@ -1,9 +1,9 @@
 import { z } from 'zod';
-import { idSchema, finiteSchema, contentSourceSchema, supportSchema } from '../common/values';
+import { idSchema, finiteSchema } from '../common/values';
 import { statSchema } from '../content/stats';
 import { artifactRaritySchema, artifactMaxLevel, artifactInitialSubstatCounts, type ArtifactRarity } from '../content/artifact-rarity';
 const tierCountSchema = z.number().int().min(0).max(6);
-export const artifactRollTiersSchema = z.tuple([tierCountSchema, tierCountSchema, tierCountSchema, tierCountSchema]);
+const artifactRollTiersSchema = z.tuple([tierCountSchema, tierCountSchema, tierCountSchema, tierCountSchema]);
 export type ArtifactRollTiers = z.infer<typeof artifactRollTiersSchema>;
 export function validateArtifactEnhancement(artifact: { rarity: ArtifactRarity; level: number; substats: { rolls?: number; tiers?: ArtifactRollTiers }[] }, context: z.RefinementCtx): void {
   if (artifact.level > artifactMaxLevel(artifact.rarity)) context.addIssue({ code: 'custom', path: ['level'], message: '强化等级超出所选星级上限。' });

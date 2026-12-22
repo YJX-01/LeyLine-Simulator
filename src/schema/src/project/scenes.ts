@@ -127,7 +127,7 @@ export type SceneDefinition = z.infer<typeof sceneDefinitionSchema>;
 export type SceneSelection = z.infer<typeof sceneSelectionsSchema>[number];
 export type SceneHitRequest = z.infer<typeof sceneHitRequestSchema>;
 
-export function sceneDomain(id: string) { return id.replace(/\.\d+$/, ''); }
+function sceneDomain(id: string) { return id.replace(/\.\d+$/, ''); }
 
 export function matchingSceneHits(selections: readonly SceneSelection[] | undefined, scene: SceneHitRequest['scene']) {
   return (selections ?? []).filter(entry => entry.definition.hits?.length && definitionKey(entry.definition) === definitionKey(scene));

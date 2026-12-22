@@ -31,9 +31,6 @@
       "@leyline/schema/party-infusion": [
         "./src/schema/src/calculation/party-infusion.ts"
       ],
-      "@leyline/schema/enka": [
-        "./src/schema/src/exchange/enka.ts"
-      ],
       "@leyline/engine": [
         "./src/engine/src/index.ts"
       ],
