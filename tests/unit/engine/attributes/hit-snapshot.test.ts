@@ -52,7 +52,7 @@ describe('hit attribute captures reuse the existing event dependency graph', () 
     expect(evaluateTimeline(project).points).toEqual([]);
   });
   it.each(['duplicate-attribute', 'missing-skill'] as const)('rejects the %s derivative of the actual capture definition', async variant => {
-    const character = await getCharacter('kaeya');
+    const character = structuredClone(await getCharacter('kaeya'));
     const capture = character.talents.find(talent => talent.category === 'burst')!.hits[0].snapshot!;
     if (variant === 'duplicate-attribute') capture.attributes.push('attack');
     else capture.sourceSkillId = 'deleted-source-skill';

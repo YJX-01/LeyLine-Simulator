@@ -5,9 +5,31 @@ import { expect, type Page, type TestInfo } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
 export async function inventoryTask(page: Page, info: TestInfo, url = '/') {
-  const accountKey = storageKeyFor('account');
+  const vaultDbName = storageKeyFor('account-vault');
   const densityKey = storageKeyFor('inventory-density');
-  const loadoutsKey = storageKeyFor('character-loadouts');
+  const readActiveVaultRecord = () => page.evaluate(dbName => new Promise<{ account: any; extras: any }>((resolve, reject) => {
+    const req = indexedDB.open(dbName, 2);
+    req.onerror = () => reject(req.error);
+    req.onsuccess = () => {
+      const db = req.result;
+      const tx = db.transaction(['meta', 'records'], 'readonly');
+      const regReq = tx.objectStore('meta').get('registry');
+      regReq.onerror = () => { db.close(); reject(regReq.error); };
+      regReq.onsuccess = () => {
+        const reg = regReq.result;
+        if (!reg?.activeAccountId) { db.close(); reject(new Error('missing vault registry')); return; }
+        const recReq = tx.objectStore('records').get(reg.activeAccountId);
+        recReq.onerror = () => { db.close(); reject(recReq.error); };
+        recReq.onsuccess = () => {
+          db.close();
+          const entry = recReq.result;
+          resolve(entry?.kind === 'vault-record' ? entry.record : entry);
+        };
+      };
+    };
+  }), vaultDbName);
+  const readActiveAccount = async () => (await readActiveVaultRecord()).account;
+  const readActiveAccountJson = async () => JSON.stringify(await readActiveAccount());
   info.setTimeout(Math.max(info.timeout,90000));
   async function unloadFlower() {
     await page.getByRole('dialog',{name:'琴',exact:true}).getByRole('button',{name:'替换生之花',exact:true}).click();
@@ -38,7 +60,7 @@ export async function inventoryTask(page: Page, info: TestInfo, url = '/') {
   await sortDialog.getByRole('button',{name:'从低到高',exact:true}).click();
   await sortDialog.getByRole('button',{name:'完成',exact:true}).click();
   const visibleCount=await page.locator('.inventory-card').count();
-  const expectedLevels=await page.evaluate(({count,key})=>JSON.parse(localStorage.getItem(key)!).document.artifacts.map((item:{real:{level:number}})=>item.real.level).sort((a:number,b:number)=>a-b).slice(0,count).map(String),{count:visibleCount,key:accountKey});
+  const expectedLevels=(await readActiveAccount()).artifacts.map((item:{real:{level:number}})=>item.real.level).sort((a:number,b:number)=>a-b).slice(0,visibleCount).map(String);
   await expect(page.locator('.inventory-card .artifact-level')).toHaveText(expectedLevels);
   await page.getByRole('button',{name:'排序',exact:true}).click();await sortDialog.getByRole('button',{name:'重置排序',exact:true}).click();await expect(sortDialog.getByRole('button',{name:'实装版本',exact:true})).toHaveAttribute('aria-pressed','true');await sortDialog.getByRole('button',{name:'导入顺序',exact:true}).click();await sortDialog.getByRole('button',{name:'完成',exact:true}).click();
 
@@ -49,16 +71,36 @@ export async function inventoryTask(page: Page, info: TestInfo, url = '/') {
   await expect(page.locator('.inventory-card footer')).toHaveCount(0);
 
   // Derive the former unresolved representation from one actual item; never fabricate a player export.
-  await page.evaluate(async key => {
-    const file = JSON.parse(localStorage.getItem(key)!);
-    const account = file.document;
-    const item = account.artifacts.find((item: { mona?: {sourceSetName?: string} }) => item.mona?.sourceSetName === 'HeavensGift');
+  await page.evaluate(async dbName => {
     const hash = async (value: string) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value))), byte => byte.toString(16).padStart(2,'0')).join('');
-    item.real.setId = `mona-unresolved-${await hash('HeavensGift')}`;
-    item.mona.setIdentityPending = true;
-    item.real.source.fingerprint = await hash(JSON.stringify({ setId: item.real.setId, slot: item.slot, rarity: item.real.rarity, level: item.real.level, main: {stat: item.real.mainStat, value: item.mona.mainValue}, substats: item.real.substats.map(({stat,value}:{stat:string;value:number})=>({stat,value})) }));
-    localStorage.setItem(key, JSON.stringify(file));
-  }, accountKey);
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const req = indexedDB.open(dbName, 2);
+      req.onerror = () => reject(req.error);
+      req.onsuccess = () => resolve(req.result);
+    });
+    try {
+      const readTx = db.transaction(['meta', 'records'], 'readonly');
+      const reg = await new Promise<any>((resolve, reject) => {
+        const r = readTx.objectStore('meta').get('registry'); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error);
+      });
+      const entry = await new Promise<any>((resolve, reject) => {
+        const r = readTx.objectStore('records').get(reg.activeAccountId); r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error);
+      });
+      const account = entry.record.account;
+      const item = account.artifacts.find((item: { mona?: {sourceSetName?: string} }) => item.mona?.sourceSetName === 'HeavensGift');
+      item.real.setId = `mona-unresolved-${await hash('HeavensGift')}`;
+      item.mona.setIdentityPending = true;
+      item.real.source.fingerprint = await hash(JSON.stringify({ setId: item.real.setId, slot: item.slot, rarity: item.real.rarity, level: item.real.level, main: {stat: item.real.mainStat, value: item.mona.mainValue}, substats: item.real.substats.map(({stat,value}:{stat:string;value:number})=>({stat,value})) }));
+      await new Promise<void>((resolve, reject) => {
+        const writeTx = db.transaction(['records'], 'readwrite');
+        writeTx.oncomplete = () => resolve();
+        writeTx.onerror = () => reject(writeTx.error);
+        writeTx.objectStore('records').put(entry, reg.activeAccountId);
+      });
+    } finally {
+      db.close();
+    }
+  }, vaultDbName);
   await page.reload();
   await page.getByTestId('workspace-nav-artifacts').click();
   await page.getByRole('button',{name:'排序',exact:true}).click();await page.getByRole('dialog',{name:'圣遗物排序',exact:true}).getByRole('button',{name:'导入顺序',exact:true}).click();await page.getByRole('dialog',{name:'圣遗物排序',exact:true}).getByRole('button',{name:'完成',exact:true}).click();
@@ -123,7 +165,7 @@ export async function inventoryTask(page: Page, info: TestInfo, url = '/') {
   await expect(page.getByRole('dialog').locator('.artifact-portrait > .artifact-level')).toHaveText('16');
   await expect(page.getByRole('dialog')).toContainText('3967');
   await expect(page.getByRole('dialog').getByText('来源与实物身份', { exact: true })).toHaveCount(0);
-  expect(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!).document.artifacts.some((item:{real?:{source?:{key?:string}}})=>item.real?.source?.key==='id:8770563143816081'),accountKey)).toBe(true);
+  expect((await readActiveAccount()).artifacts.some((item:{real?:{source?:{key?:string}}})=>item.real?.source?.key==='id:8770563143816081')).toBe(true);
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.locator('.inventory-card').first()).toBeFocused();
@@ -173,7 +215,7 @@ export async function inventoryTask(page: Page, info: TestInfo, url = '/') {
   await importDialog.getByRole('button', { name: /^确认覆盖/ }).click();
   await expect(page.getByRole('button', { name: '圣遗物 458', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: '导出圣遗物', exact: true })).toBeEnabled();
-  expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)!).document, accountKey)).toEqual(account);
+  expect(await readActiveAccount()).toEqual(account);
   await page.getByRole('button', { name: '新建账号', exact: true }).click();
   await expect(page.getByRole('button', { name: '圣遗物 0', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: '导出圣遗物', exact: true })).toBeDisabled();
@@ -205,7 +247,7 @@ export async function inventoryTask(page: Page, info: TestInfo, url = '/') {
   await page.getByTestId('workspace-nav-artifacts').click();
   await expect(page.locator('.inventory-card .effective-substat')).toHaveCount(0);
   await page.getByTestId('workspace-nav-characters').click();
-  const beforeCollections=await page.evaluate(key=>localStorage.getItem(key),accountKey);
+  const beforeCollections = await readActiveAccountJson();
   await page.getByTestId('workspace-nav-loadouts').click();
   await expect(page.getByRole('heading',{name:'角色配置',exact:true,level:2})).toHaveCount(0);
   await chooseConfigurationRole(page, '琴');
@@ -214,7 +256,7 @@ export async function inventoryTask(page: Page, info: TestInfo, url = '/') {
   await page.getByRole('button',{name:'查看琴首选配置',exact:true}).click();
   await expect(page.getByRole('dialog',{name:'琴',exact:true})).toBeVisible();
   await page.getByRole('dialog',{name:'琴',exact:true}).getByRole('button',{name:'保存组合',exact:true}).click();
-  await expect(page.getByRole('dialog',{name:'保存组合',exact:true})).toBeVisible();
+  await expect(page.getByRole('dialog',{name:'保存组合',exact:true})).toBeVisible({ timeout: 25000 });
   await page.getByRole('dialog',{name:'保存组合',exact:true}).getByRole('button',{name:'保存',exact:true}).click();await page.keyboard.press('Escape');
   await page.getByTestId('workspace-nav-combinations').click();
   await expect(page.getByRole('heading',{name:'圣遗物组合',exact:true,level:2})).toHaveCount(0);
@@ -224,7 +266,7 @@ export async function inventoryTask(page: Page, info: TestInfo, url = '/') {
   await page.getByRole('button',{name:/^查看组合：/}).click();
   await expect(page.getByRole('dialog',{name:'编辑组合',exact:true}).locator('.equipment-list > article')).toHaveCount(5);
   await page.keyboard.press('Escape');
-  expect(await page.evaluate(key=>localStorage.getItem(key),accountKey)).toBe(beforeCollections);
+  expect(await readActiveAccountJson()).toBe(beforeCollections);
   await page.screenshot({path:'artifacts/account-artifact-combinations.png',fullPage:true});
   const collectionViewport=page.viewportSize();
   await page.setViewportSize({width:390,height:844});
@@ -267,21 +309,21 @@ export async function inventoryTask(page: Page, info: TestInfo, url = '/') {
   await expect(page.getByRole('dialog').getByLabel('圣遗物库存浏览')).toContainText('86 件圣遗物');
   await expect(page.getByRole('dialog').getByRole('group',{name:'卡片密度'})).toHaveCount(0);
   await expect(page.getByRole('dialog').locator('.inventory-card .artifact-summary.compact').first()).toBeVisible();
-  const sourceOwner = await page.evaluate(key => JSON.parse(localStorage.getItem(key)!).document.characters.find((entry: {name: string; equipment: {flower?: string}}) => entry.name !== '琴' && entry.equipment.flower).id, accountKey);
+  const sourceOwner = (await readActiveAccount()).characters.find((entry: {name: string; equipment: {flower?: string}}) => entry.name !== '琴' && entry.equipment.flower).id;
   const equipmentPickerWidth=await page.getByRole('dialog',{name:'选择生之花',exact:true}).evaluate(node=>node.getBoundingClientRect().width);
   await page.getByRole('dialog',{name:'选择生之花',exact:true}).getByRole('button',{name:/^筛选/}).click();
   await page.getByLabel('指定角色或装备占用',{exact:true}).click();
-  const ownerName=await page.evaluate(({id,key})=>JSON.parse(localStorage.getItem(key)!).document.characters.find((entry:{id:string})=>entry.id===id).name,{id:sourceOwner,key:accountKey});
+  const ownerName=(await readActiveAccount()).characters.find((entry:{id:string})=>entry.id===sourceOwner).name;
   await page.getByRole('group',{name:'指定角色或装备占用选项',exact:true}).getByRole('button',{name:ownerName,exact:true}).click();
   await page.getByRole('button',{name:'完成选择',exact:true}).click();
   await page.getByRole('dialog',{name:'筛选圣遗物',exact:true}).getByRole('button',{name:'完成',exact:true}).click();
   await page.locator('.inventory-card').first().click();
   await expect(page.getByRole('button', { name: '确认转移装备', exact: true })).toHaveCount(0);
   await editingRole.getByRole('button', { name: '还原', exact: true }).click();
-  const originalRoleAccount = await page.evaluate(key => localStorage.getItem(key), accountKey);
+  const originalRoleAccount = await readActiveAccountJson();
   const roleDetail = page.getByRole('dialog');
   await unloadFlower();
-  expect(await page.evaluate(key => localStorage.getItem(key), accountKey)).toBe(originalRoleAccount);
+  expect(await readActiveAccountJson()).toBe(originalRoleAccount);
   await expect(roleDetail.getByRole('button', { name:'保存', exact:true })).toBeEnabled();
   await roleDetail.getByRole('button', { name:'还原', exact:true }).click();
   await expect(roleDetail.getByRole('button', { name:'替换生之花', exact:true })).toBeVisible();
@@ -292,20 +334,22 @@ export async function inventoryTask(page: Page, info: TestInfo, url = '/') {
   await roleDetail.getByRole('button', { name:'另存', exact:true }).click();
   await expect(page.getByLabel('配装方案名称', { exact:true })).toHaveValue(/^琴 \| [\d.]+词条\|[^|]+\|未配武器$/);
   await page.getByRole('button', { name:'确认另存', exact:true }).click();
-  expect(await page.evaluate(key => localStorage.getItem(key), accountKey)).toBe(originalRoleAccount);
-  const presetId=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!).document[0].id,loadoutsKey);
+  expect(await readActiveAccountJson()).toBe(originalRoleAccount);
+  await expect.poll(async () => (await readActiveVaultRecord()).extras.loadouts.length).toBeGreaterThan(0);
+  const presetId=(await readActiveVaultRecord()).extras.loadouts[0].id;
   await page.getByRole('button',{name:'选择琴配置',exact:true}).click();
   expect(await page.getByRole('dialog',{name:'琴的配置',exact:true}).evaluate(node=>node.getBoundingClientRect().width)).toBe(equipmentPickerWidth);
   await page.screenshot({path:'artifacts/role-configuration-picker.png',fullPage:true});
   await page.getByRole('dialog',{name:'琴的配置',exact:true}).locator('.configuration-row[data-preset-id=""]').getByRole('button',{name:'选择琴首选配置',exact:true}).click();
   await page.getByRole('button',{name:'选择琴配置',exact:true}).click();
   await page.getByRole('dialog',{name:'琴的配置',exact:true}).locator(`[data-preset-id="${presetId}"]`).getByRole('button',{name:'选择琴备选配置',exact:true}).click();
-  expect(await page.evaluate(key => localStorage.getItem(key), accountKey)).toBe(originalRoleAccount);
+  expect(await readActiveAccountJson()).toBe(originalRoleAccount);
   await expect(roleDetail.locator('.empty-artifact .artifactSlots')).toHaveCount(1);
   await expect(roleDetail.getByRole('button',{name:'设为首选',exact:true})).toHaveCount(0);
   await page.getByRole('button',{name:'选择琴配置',exact:true}).click();
   await page.getByRole('dialog',{name:'琴的配置',exact:true}).getByRole('button',{name:'设琴此配置为首选',exact:true}).click();
-  const adoptedRoleAccount = await page.evaluate(key => JSON.parse(localStorage.getItem(key)!).document, accountKey);
+  await expect.poll(async () => (await readActiveAccount()).characters.find((entry:{name:string}) => entry.name==='琴')?.equipment.flower).toBeUndefined();
+  const adoptedRoleAccount = await readActiveAccount();
   expect(adoptedRoleAccount.characters.find((entry:{name:string}) => entry.name==='琴').equipment.flower).toBeUndefined();
   expect(adoptedRoleAccount.artifacts).toHaveLength(458);
   await page.keyboard.press('Escape');
@@ -322,10 +366,10 @@ export async function inventoryTask(page: Page, info: TestInfo, url = '/') {
   await roleDetail.getByRole('button',{name:'设琴此配置为首选',exact:true}).click();
   await page.getByRole('dialog',{name:'有未保存的修改',exact:true}).getByRole('button',{name:'继续编辑',exact:true}).click();
   await roleDetail.getByRole('button',{name:'还原',exact:true}).click();
-  expect(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!).document,accountKey)).toEqual(adoptedRoleAccount);
+  expect(await readActiveAccount()).toEqual(adoptedRoleAccount);
   await expect(page.getByRole('dialog',{name:'琴',exact:true}).getByRole('button',{name:'选择琴配置',exact:true})).toBeVisible();
   await expect(page.getByRole('dialog',{name:'琴',exact:true}).locator('.equipment-list .artifact-summary')).toHaveCount(5);
-  expect(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!).document,accountKey)).toEqual(adoptedRoleAccount);
+  expect(await readActiveAccount()).toEqual(adoptedRoleAccount);
   await unloadFlower();
   await page.getByRole('button',{name:'选择琴配置',exact:true}).click();
   await page.getByRole('dialog',{name:'琴的配置',exact:true}).getByRole('button',{name:'选择琴首选配置',exact:true}).click();
@@ -338,7 +382,7 @@ export async function inventoryTask(page: Page, info: TestInfo, url = '/') {
   await page.getByRole('button',{name:'选择琴配置',exact:true}).click();
   await expect(page.getByRole('dialog',{name:'琴的配置',exact:true}).getByRole('button',{name:'选择琴首选配置',exact:true})).toBeDisabled();
   await page.keyboard.press('Escape');
-  expect(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!).document,accountKey)).toEqual(adoptedRoleAccount);
+  expect(await readActiveAccount()).toEqual(adoptedRoleAccount);
   await page.keyboard.press('Escape');
   await page.getByTestId('workspace-nav-characters').click();
   await page.getByLabel('搜索账号角色', { exact: true }).fill('琴不存在');

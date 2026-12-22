@@ -17,8 +17,8 @@ export async function auditCalculatorEntries(entities, results) {
   for (const character of entities.characters) {
     const minimum = auditBuild(character, weapons.get(character.identity.weaponType));
     const maximum = { ...minimum, level: 90, ascension: 6, constellation: 6 };
-    const available = new Map(calculatorHitChoices(character, maximum).map(choice => [choice.hitId, choice]));
-    const initial = new Map(calculatorHitChoices(character, minimum).map(choice => [choice.hitId, choice]));
+    const available = new Map(calculatorHitChoices(character, maximum).map(choice => [choice.ref.hitId, choice]));
+    const initial = new Map(calculatorHitChoices(character, minimum).map(choice => [choice.ref.hitId, choice]));
     for (const talent of character.talents) for (const { hit, field, unlock } of authoredHitEntries(character.metadata, talent.id)) {
       const maxChoice = available.get(hit.id), minChoice = initial.get(hit.id);
       const replacedAtMax = maxChoice?.available === false && maxChoice.requirement === '已由高阶效果替代';
@@ -50,7 +50,7 @@ export async function auditCalculatorEntries(entities, results) {
     const choices = calculatorHitChoices(build.character, build);
     const locked = below && calculatorHitChoices(below.character, below);
     for (const [index, hit] of (part.hits ?? []).entries()) {
-      const choice = choices.find(row => row.ref.definition.id === entity.id && row.hitId === hit.id);
+      const choice = choices.find(row => row.ref.definition.id === entity.id && row.ref.hitId === hit.id);
       const found = choice && findBuildHit(build, choice.ref);
       const pointer = field + '/' + index;
       const checks = equipmentChecks.filter(check => check.entity === entity.id && (check.field === '/hits/' + hit.id || check.settings?.hit === hit.id));
@@ -58,7 +58,7 @@ export async function auditCalculatorEntries(entities, results) {
       const comparison = sample ? { value: sample.value, expected: sample.expected, rank: sample.rank ?? sample.settings?.refinement, field: sample.field } : undefined;
       const row = { entity: entity.id, field: pointer, hit: hit.id, comparison,
         selected: !!found && !!choice.available, inputs: calculatorHitFactFields(found, 'owner'), source: entity.sources };
-      if (!row.selected || locked?.some(row => row.ref.definition.id === entity.id && row.hitId === hit.id)) row.issue = '装备命中的配装授予或选择失败';
+      if (!row.selected || locked?.some(row => row.ref.definition.id === entity.id && row.ref.hitId === hit.id)) row.issue = '装备命中的配装授予或选择失败';
       equipmentHits.push(row);
       if (row.issue) failures.push(row);
     }

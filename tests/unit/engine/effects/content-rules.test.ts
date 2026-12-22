@@ -102,10 +102,11 @@ describe('existing passive effects through the current panel', () => {
     expect(resolveBuild(build, { hpRatio: 1 }).stats.hydroBonus).toBe(0);
     build.ascension = 4;
     expect(resolveBuild(build, { hpRatio: 1 }).stats.hydroBonus).toBeCloseTo(0.3, 12);
-    const effect = build.character.calculation.bundle.effects.find(effect => effect.identity.id === 'neuvillette.ascension-four.hydro-bonus')!;
+    const mutatedCharacter = structuredClone(build.character);
+    const effect = mutatedCharacter.calculation.bundle.effects.find(effect => effect.identity.id === 'neuvillette.ascension-four.hydro-bonus')!;
     if (effect.value.kind !== 'formula') throw new Error('Expected adopted A4 formula');
     effect.value.formula.id = 'missing';
-    expect(compileStructuredCharacter(build.character).ok).toBe(false);
+    expect(compileStructuredCharacter(mutatedCharacter).ok).toBe(false);
   });
 
   it('evaluates HP-dependent hydro bonus at default full HP while keeping unrelated physical bonus at zero', async () => {

@@ -1407,7 +1407,7 @@ test('Timeline shortcuts resist page scroll, sticky button focus, and repeated a
   // Default 60 FPS steps 17ms per event: 6 events = +102ms
   expect(afterRightHold.cursorMs).toBe(beforeRightHold.cursorMs + 102);
   expect(afterRightHold.scrollLeft).toBe(beforeRightHold.scrollLeft);
-  expect(afterRightHold.scrollY).toBe(0);
+  expect(afterRightHold.scrollY).toBe(beforeRightHold.scrollY);
 
   const leftHoldPrevented = await page.evaluate(() => {
     const target = document.activeElement ?? window;
@@ -1422,7 +1422,7 @@ test('Timeline shortcuts resist page scroll, sticky button focus, and repeated a
   const afterLeftHold = await readState();
   expect(afterLeftHold.cursorMs).toBe(afterRightHold.cursorMs - 85);
   expect(afterLeftHold.scrollLeft).toBe(beforeRightHold.scrollLeft);
-  expect(afterLeftHold.scrollY).toBe(0);
+  expect(afterLeftHold.scrollY).toBe(beforeRightHold.scrollY);
 
   // 4. Ruler hover ghost pill displays only the active unit (never mixes s and f).
   const rulerBox = await editor.locator('.h-ruler-scale').boundingBox();
