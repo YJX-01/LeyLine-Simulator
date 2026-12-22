@@ -21,7 +21,7 @@
 | 架构、格式、类型与文档检查 | `pnpm check`（一键串行 `architecture:check` + `check-docs.mjs` + `typecheck`）；`pnpm format -- --changed` / `pnpm format:check -- --changed`（修改代码后必跑，也可通过 `git config core.hooksPath .githooks` 启用本地提交前防回潮钩子）。 |
 | 性能基准回归比对 | `pnpm bench:compare`（对比离线微基准与 `.references/plans/refactor/baseline-metrics.json`，改动求值/加载/存储热路径后运行）。 |
 | 复现项目读数 / 生成基准账号 | `node tools/scripts/data/evaluate-project.mjs <项目.json>`（接受已解包 `Project`，结果写 stdout）；`pnpm account:benchmark` 生成离线测试 `.account.json`。 |
-| 选择最小验证 | 领域/引擎改单个 Vitest 用例，内容/工具改单个 Node 用例；浏览器与桌面必须串行单工作线程（`--project=chromium --workers=1`）。完整目录与前置条件见 [tests/README.md](../../../../tests/README.md)。即使传入单个文件也先确认其是否遍历全目录。 |
+| 选择最小验证 | 领域/引擎改单个 Vitest 用例，内容/工具改单个 Node 用例；浏览器与桌面必须独占 CPU 串行单工作线程（`--project=chromium --workers=1`），定位失败用例优先加 `-g` 与 `--reporter=line` 并防 Windows 沙箱 `webServer` teardown 挂起（详见 [refactoring-and-verification.md](refactoring-and-verification.md#playwright-webserver-与-windows-沙箱防卡死指南)）。完整目录与前置条件见 [tests/README.md](../../../../tests/README.md)。即使传入单个文件也先确认其是否遍历全目录。 |
 | 构建与本地交付 | 网页：`pnpm build && pnpm build:check`；桌面：`pnpm desktop:build` 与 `node tests/desktop/workspace.mjs`。正式交付按 [tools/README.md](../../../../tools/README.md#构建托管与本地交付操作) 使用匹配当前源码的完整证据，短验证只报告实际覆盖范围。 |
 | 清理产物 | 按 [tools/README.md](../../../../tools/README.md#桌面与产物管理) 区分资源缓存、网页候选、桌面成功包与用户文件；清理前先跑 `node tools/scripts/dev/prune-outputs.mjs --dry-run` 或 `node tools/scripts/dev/clean.mjs --dry-run`，保护用户文件、浏览器存储、原件与运行中的包。 |
 

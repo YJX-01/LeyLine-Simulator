@@ -15,6 +15,7 @@ description: 用于 LeyLine-Simulator 的功能开发、故障定位和阶段复
 | 展柜重复入库、Mona 导入冲突、组合应用后条数变了、保存/取消或账号隔离异常 | [账号、导入与配装](references/account-and-imports.md) |
 | 独立计算器、时间轴编排/增益与状态轨/光标面板、伤害分析/圣遗物优化/伤害反推、Worker 结果过时 | [计算器、时间轴与分析](references/timeline-and-analysis.md) |
 | 共享契约与架构门禁、正式数据或图标、自定义角色导入、改 UI 或平台差异、命令与交付 | [日常开发与交付](references/development.md) |
+| 大范围重构、防假装重构铁律、多代理并行编排、Playwright `webServer` 与 Windows 沙箱避坑 | [重构纪律、并发编排与验证避坑](references/refactoring-and-verification.md) |
 
 项目核心覆盖正式目录单次命中、单轨显式时间轴、伤害分析、圣遗物优化与伤害反推；时间轴采用默认可算语义与 `DamageResult.assumptions` 推定回退，能量与冷却模拟已冻结为末尾只读提示，多段暴击联合组合与元素附着自动推演暂缓。当前边界以 [product-direction.md](../../../docs/product-direction.md) 与 [calculation.md](../../../docs/calculation.md) 为准。指南中的项目路径从仓库根目录解析。
 
@@ -26,6 +27,6 @@ description: 用于 LeyLine-Simulator 的功能开发、故障定位和阶段复
 
 ## 验证和汇报
 
-按[仓库测试约定](../../../AGENTS.md#testing)选择验证范围。每次代码改动收尾前须执行 `pnpm format -- --changed` 与 `pnpm check`（覆盖架构边界、反压行棘轮、文档链接与类型检查），涉及求值/加载/存储热路径时补跑 `pnpm bench:compare`。估时要计入初始化和目录扫描，例如 `pnpm data:check` 会依次执行内容源、资源缓存、动作集审计与计算覆盖审计四项检查。命令工具的异步等待超时只决定何时返回进度，不代表任务已结束。
+按[仓库测试约定](../../../AGENTS.md#testing)选择验证范围。每次代码改动收尾前须执行 `pnpm format -- --changed` 与 `pnpm check`（覆盖架构边界、反压行棘轮、文档链接与类型检查），涉及求值/加载/存储热路径时补跑 `pnpm bench:compare`，涉及跨域导出或 Worker 路径时补跑 `pnpm build && pnpm build:check`。严禁横向压行、单行 CSS 压缩、“包娃式”拆接口、`interface → type` 刷指标或静默删除/弱化测试断言（详见[重构纪律与验证避坑](references/refactoring-and-verification.md)）。估时要计入初始化和目录扫描，例如 `pnpm data:check` 会依次执行内容源、资源缓存、动作集审计与计算覆盖审计四项检查；浏览器回归须独占 CPU 串行执行并防 Windows 沙箱 `webServer` teardown 挂起。命令工具的异步等待超时只决定何时返回进度，不代表任务已结束。
 
 先汇报用户新增能做什么，再分别列新增证据、恢复的旧行为或读数、仍需确认的范围。交付需要的完整验收与当前短验证分别记录；报告中断、缺失或早于最后改动时，标明未验证部分。
