@@ -1,4 +1,5 @@
 import type { StatKey } from '@leyline/schema';
+import { clonePlain } from '../shared/clone';
 import { createAccount, parseAccount, type LocalAccount } from './account';
 import { hasCharacterInformation, hasLocalConfiguration, localConfigurationComplete } from './account-configurations';
 import type { ArtifactCombination } from './artifact-combinations';
@@ -207,7 +208,7 @@ export function remapAccountRecordId(
   const now = new Date().toISOString();
   const nextName = (options?.name ?? source.account.name).trim() || source.account.name;
 
-  const account = JSON.parse(JSON.stringify(source.account)) as LocalAccount;
+  const account = clonePlain(source.account);
   account.id = newId;
   account.name = nextName;
   if (options?.clearUid) delete account.uid;
@@ -216,7 +217,7 @@ export function remapAccountRecordId(
   const loadouts: StoredCharacterLoadout[] = source.extras.loadouts.map(entry => {
     const nextLoadoutId = crypto.randomUUID();
     loadoutIdMap.set(entry.id, nextLoadoutId);
-    const snapshot = JSON.parse(JSON.stringify(entry.snapshot)) as LocalAccount;
+    const snapshot = clonePlain(entry.snapshot);
     snapshot.id = newId;
     snapshot.name = nextName;
     if (options?.clearUid) delete snapshot.uid;
@@ -224,13 +225,13 @@ export function remapAccountRecordId(
   });
 
   const combinations: ArtifactCombination[] = source.extras.combinations.map(entry => ({
-    ...JSON.parse(JSON.stringify(entry)) as ArtifactCombination,
+    ...clonePlain(entry),
     id: crypto.randomUUID(),
     accountId: newId,
   }));
 
   const teams: SavedTeam[] = source.extras.teams.map(entry => {
-    const team = JSON.parse(JSON.stringify(entry)) as SavedTeam;
+    const team = clonePlain(entry);
     team.id = crypto.randomUUID();
     team.accountId = newId;
     if (team.slots) {
@@ -344,11 +345,11 @@ export function clearAccountRecord(record: FullAccountRecord, scope: ClearAccoun
     };
   }
 
-  const account = JSON.parse(JSON.stringify(record.account)) as LocalAccount;
+  const account = clonePlain(record.account);
   const extras: AccountExtras = {
-    loadouts: JSON.parse(JSON.stringify(record.extras.loadouts)) as StoredCharacterLoadout[],
-    combinations: JSON.parse(JSON.stringify(record.extras.combinations)) as ArtifactCombination[],
-    teams: JSON.parse(JSON.stringify(record.extras.teams)) as SavedTeam[],
+    loadouts: clonePlain(record.extras.loadouts),
+    combinations: clonePlain(record.extras.combinations),
+    teams: clonePlain(record.extras.teams),
     characterFavorites: { ...record.extras.characterFavorites },
     artifactFavorites: { ...record.extras.artifactFavorites },
     effectiveStats: Object.fromEntries(Object.entries(record.extras.effectiveStats).map(([k, v]) => [k, [...v]])),

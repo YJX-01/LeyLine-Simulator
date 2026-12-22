@@ -1,3 +1,4 @@
+import { clonePlain } from '../shared/clone';
 import {persistArtifactRolls} from '../account/artifact-rolls';
 import { artifactItemSchema, artifactMaxLevel, type ArtifactMainTable, type ArtifactRarity, type StatKey } from '@leyline/schema';
 import { accountSlotLabels, cloneAccount, parseAccount, type AccountArtifact, type AccountSlot, type LocalAccount } from '../account/account';
@@ -163,12 +164,12 @@ export function confirmMonaImport(account: LocalAccount, preview: MonaImportPrev
       if (existing.real?.source?.fingerprint === item.real?.source?.fingerprint && (realContent(existing.real) === realContent(item.real) || (item.real && matchesShowcaseExact(existing, item.real)))) continue;
       throw new Error('预览后库存已变化，请重新预览，现有物品保持不变。');
     }
-    next.artifacts.push(JSON.parse(JSON.stringify(item)) as AccountArtifact);
+    next.artifacts.push(clonePlain(item));
   }
   if (allowUpdates) for (const update of preview.updates) {
     const index = next.artifacts.findIndex(item => item.id === update.item.id);
     if (index < 0 || JSON.stringify(next.artifacts[index]) !== update.before) throw new Error('预览后库存已变化，请重新预览，现有物品保持不变。');
-    next.artifacts[index] = JSON.parse(JSON.stringify(update.item)) as AccountArtifact;
+    next.artifacts[index] = clonePlain(update.item);
   }
   for(const item of next.artifacts)persistArtifactRolls(item);
   parseAccount(next);

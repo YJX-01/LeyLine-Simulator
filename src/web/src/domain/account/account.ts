@@ -1,9 +1,10 @@
 import { accountSchema, type AccountSlot, type LocalAccount, type AccountCharacter } from '@leyline/schema';
+import { clonePlain } from '../shared/clone';
 import { validateAccountArtifact } from './account-real';
 
 export { accountSlots, type AccountSlot, type AccountArtifact, type AccountCharacter, type LocalAccount } from '@leyline/schema';
 export const accountSlotLabels: Record<AccountSlot,string>={flower:'生之花',plume:'死之羽',sands:'时之沙',goblet:'空之杯',circlet:'理之冠'};
-export const cloneAccount = (value: LocalAccount): LocalAccount => JSON.parse(JSON.stringify(value)) as LocalAccount;
+export const cloneAccount = (value: LocalAccount): LocalAccount => clonePlain(value);
 export function createAccount(name = '我的本地账号'): LocalAccount {
   return { kind: 'account', id: crypto.randomUUID(), name, characters: [], artifacts: [] };
 }

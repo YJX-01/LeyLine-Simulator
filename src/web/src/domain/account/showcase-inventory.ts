@@ -1,3 +1,4 @@
+import { clonePlain } from '../shared/clone';
 import { accountSlots, accountSlotLabels, cloneAccount, parseAccount, type AccountArtifact, type AccountCharacter, type LocalAccount } from './account';
 import {persistArtifactRolls} from './artifact-rolls';
 import type { Build, StatKey } from '@leyline/schema';
@@ -77,7 +78,7 @@ export function planShowcaseInventory(account:LocalAccount, characters:readonly 
       }
       else {
         const id=`local-showcase-${crypto.randomUUID()}`;
-        physical={...JSON.parse(JSON.stringify(source)),id,real:{...source.real,id}};
+        physical = { ...clonePlain(source), id, ...(source.real ? { real: { ...clonePlain(source.real), id } } : {}) };
         persistArtifactRolls(physical!);next.artifacts.push(physical!);added++;
       }
       items[character.id].push(physical!);

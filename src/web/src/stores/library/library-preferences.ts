@@ -5,6 +5,7 @@ import {
   type AnalysisPanelId,
 } from '../../domain/analysis/panel-order';
 import { newAxisTiming } from '../../domain/timeline/actions/project-timing';
+import { parseAxisEditorPrefs, type AxisEditorPrefs } from '../../domain/timeline/editing/editor-state';
 import {
   defaultTimelineShortcutBindings,
   defaultTimelineShortcutSettings,
@@ -26,6 +27,31 @@ function browserStorage(): Storage | undefined {
 
 function dropInvalidPreferenceKey(key: string): void {
   removeInvalidStorageKey(key, browserStorage());
+}
+
+const axisEditorPrefsKey = storageKeyFor('axis-editor-prefs');
+
+export function readAxisEditorPrefs(): AxisEditorPrefs {
+  try {
+    const storage = browserStorage();
+    if (!storage) return {};
+    const raw = storage.getItem(axisEditorPrefsKey);
+    if (!raw) return {};
+    const parsed = parseAxisEditorPrefs(raw);
+    if (!parsed.valid) dropInvalidPreferenceKey(axisEditorPrefsKey);
+    return parsed.prefs;
+  } catch {
+    dropInvalidPreferenceKey(axisEditorPrefsKey);
+    return {};
+  }
+}
+
+export function writeAxisEditorPrefs(prefs: AxisEditorPrefs): void {
+  try {
+    browserStorage()?.setItem(axisEditorPrefsKey, JSON.stringify(prefs));
+  } catch {
+    /* Ignore quota errors for UI preferences. */
+  }
 }
 
 export const configurationSortDefaults = { key: 'rolls', direction: 'desc' } as const;

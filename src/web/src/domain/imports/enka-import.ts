@@ -1,12 +1,13 @@
 import { enkaAvatarSchema, enkaResponseSchema } from '@leyline/schema/enka';
-import { buildSchema, weaponRefinementLimit, type ArtifactItem, type StatKey } from '@leyline/schema';
+import { weaponRefinementLimit, type ArtifactItem, type StatKey } from '@leyline/schema';
 import { getCharacter, getWeapon, getArtifactSet } from '@leyline/game-data';
 import mapping from 'virtual:leyline-display/enka-catalog';
 import { loadAccountGameData } from '../account/account-presentation';
-import { accountSlotLabels, cloneAccount, parseAccount, type LocalAccount, type AccountCharacter, type AccountSlot } from '../account/account';
+import { cloneAccount, parseAccount, type LocalAccount, type AccountCharacter, type AccountSlot } from '../account/account';
 import { planShowcaseInventory } from '../account/showcase-inventory';
 import { ratioStat, validateAccountArtifact } from '../account/account-real';
 import { createBuildSnapshot } from '../account/build-snapshot';
+import { clonePlain } from '../shared/clone';
 
 const stats: Record<string,StatKey> = { HP:'hp',HP_PERCENT:'hpPercent',ATTACK:'attack',ATTACK_PERCENT:'attackPercent',DEFENSE:'defense',DEFENSE_PERCENT:'defensePercent',CRITICAL:'critRate',CRITICAL_HURT:'critDamage',CHARGE_EFFICIENCY:'energyRecharge',ELEMENT_MASTERY:'elementalMastery',HEAL_ADD:'healingBonus',PHYSICAL_ADD_HURT:'physicalBonus',FIRE_ADD_HURT:'pyroBonus',ELEC_ADD_HURT:'electroBonus',WATER_ADD_HURT:'hydroBonus',GRASS_ADD_HURT:'dendroBonus',WIND_ADD_HURT:'anemoBonus',ROCK_ADD_HURT:'geoBonus',ICE_ADD_HURT:'cryoBonus' };
 const slots: Record<string,AccountSlot> = { EQUIP_BRACER:'flower',EQUIP_NECKLACE:'plume',EQUIP_SHOES:'sands',EQUIP_RING:'goblet',EQUIP_DRESS:'circlet' };
@@ -95,7 +96,7 @@ export function confirmEnkaImport(account:LocalAccount,preview:EnkaPreview,selec
   for(const row of preview.rows.filter(row=>selectedIds.includes(row.character.id))) {
     const index=next.characters.findIndex(item=>item.id===row.character.id);
     if (row.before ? index<0||JSON.stringify(next.characters[index])!==row.before : index>=0||next.characters.some(item=>item.name===row.character.name)) throw new Error('预览后角色资料已变化，请重新查询。');
-    const character=JSON.parse(JSON.stringify(row.character)) as AccountCharacter;
+    const character = clonePlain(row.character) as AccountCharacter;
     if (index>=0) next.characters[index]=character;else next.characters.push(character);count++;
   }
   if (!count) throw new Error('请先选择要导入的角色。');

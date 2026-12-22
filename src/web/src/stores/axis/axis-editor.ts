@@ -1,7 +1,7 @@
-import { storageKeyFor } from '@leyline/schema/version';
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import type { FloatingPanelPosition } from '../../composables/ui/use-floating-panel-drag';
+import { readAxisEditorPrefs, writeAxisEditorPrefs } from '../library/library-preferences';
 import {
   clampFps,
   clampScale,
@@ -17,7 +17,6 @@ import {
   nextCycledFocusLayer,
   normalizeCycleInputModes,
   normalizeTimeRange,
-  parseAxisEditorPrefs,
   resolveLayerVisibilityFocus,
   toggleCycleInputModeList,
   toggleMarkerAtCursor,
@@ -34,35 +33,12 @@ import {
   type TimelineTimeRange,
   type TimeUnit,
 } from '../../domain/timeline';
-import { removeInvalidStorageKey } from '../../platform/local-cache-cleanup';
 
 export { DEFAULT_CYCLE_INPUT_MODES, INPUT_MODE_ORDER };
 export type { AxisEditorSessionSnapshot, TimelineMarker, TimelineTimeRange };
 
-const prefsKey = storageKeyFor('axis-editor-prefs');
-
-function readPrefs(): AxisEditorPrefs {
-  try {
-    if (typeof localStorage === 'undefined') return {};
-    const raw = localStorage.getItem(prefsKey);
-    if (!raw) return {};
-    const parsed = parseAxisEditorPrefs(raw);
-    if (!parsed.valid) removeInvalidStorageKey(prefsKey);
-    return parsed.prefs;
-  } catch {
-    removeInvalidStorageKey(prefsKey);
-    return {};
-  }
-}
-
-function writePrefs(prefs: AxisEditorPrefs): void {
-  try {
-    if (typeof localStorage === 'undefined') return;
-    localStorage.setItem(prefsKey, JSON.stringify(prefs));
-  } catch {
-    /* Ignore quota errors for UI preferences. */
-  }
-}
+const readPrefs = readAxisEditorPrefs;
+const writePrefs = writeAxisEditorPrefs;
 
 function createEditorRefs(saved: AxisEditorPrefs) {
   return {
