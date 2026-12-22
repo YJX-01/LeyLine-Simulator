@@ -1,6 +1,6 @@
 # web
 
-Vue页面按业务域分置于 `src/pages/{account,analysis,artifacts,calculator,characters,imports,settings,teams,timeline}`（根入口为 `WorkspaceShell.vue`），共享控件按域分置于 `src/components/{account,analysis,calculator,library,timeline,ui}`；`domain/{account,analysis,calculator,imports,shared,timeline,workbench}` 提供无响应式依赖的纯操作，`stores` 管理持久状态与命令，`composables` 维护扁平组合式逻辑。`platform` 与 `workers` 负责平台、求值边界，`desktop` 是 Electron 主进程与 preload，`server` 提供共用本地 Enka 服务。Vite 按正式输入提供运行投影，资源真值位于根 `assets`。
+Vue 顶层路由页按业务域分置于 `src/pages/{account,analysis,calculator,projection,settings,teams,timeline,workspace}`（根入口为 `WorkspaceShell.vue`，顶层页统一接入 `src/components/layout/WorkspacePageLayout.vue`），共享控件与业务弹窗/子表单按域分置于 `src/components/{account,analysis,calculator,charts,layout,library,projection,settings,timeline,ui}`；`domain/{account,analysis,calculator,imports,projection,shared,timeline,workbench}` 提供无响应式依赖的纯操作（其中项目编辑操作收敛于 `domain/workbench/project-mutations.ts`），`stores` 管理单一 IndexedDB 持久化状态与命令（`localStorage` 仅由 `stores/library/library-preferences.ts` 保存轻量 UI 偏好），`composables` 维护扁平组合式逻辑。`platform` 与 `workers` 负责平台、求值边界，`desktop` 是 Electron 主进程与 preload，`server` 提供共用本地 Enka 服务。Vite 按正式输入提供运行投影，资源真值位于根 `assets`。
 
 - [地脉工作台使用说明](#地脉工作台使用说明)
 - [已确认交互契约](#已确认交互契约)
@@ -30,7 +30,7 @@ applyCharacterImport 返回新的独立数组。exportCharacterSnapshot 检查�
 
 桌面双击artifacts/desktop/Start-LeyLine.cmd；开发网页在仓库根执行pnpm dev。网页与桌面使用同一工作区。
 
-账号资料、队伍、轴项目和独立伤害计算分别保存。应用内置多账号管理，由 IndexedDB 持久化全账号资料（角色、备选配置、圣遗物库存、圣遗物组合、队伍与收藏设置），并在账号页提供「账号列表」弹窗筛选与切换账号；「项目」下的伤害计算、伤害分析与时间轴会话及本地恢复副本同样按账号隔离，切账号即时切换对应草稿、切回可续编辑，删除或全量清空账号时同步清理。浏览器草稿和镜像用于兼容恢复，站点域名、协议或端口变化前请通过账号页导出备份文件。
+账号资料、队伍、轴项目和独立伤害计算分别保存。应用内置多账号管理，由 IndexedDB 单一真相源持久化全账号资料（角色、备选配置、圣遗物库存、圣遗物组合、队伍、收藏设置与时间轴本地恢复副本），并在账号页提供「账号列表」弹窗筛选与切换账号；「项目」下的伤害计算、伤害分析与时间轴会话同样按账号隔离，切账号即时切换对应草稿、切回可续编辑，删除或全量清空账号时同步清理。`localStorage` 仅保留轻量 UI 偏好，站点域名、协议或端口变化前请通过账号页导出备份文件。
 
 ### 角色与装备
 
@@ -203,7 +203,7 @@ Line凯尔特三角用于圣遗物库，组合版叠交织内圆与完整外圆�
 
 ### Enka公开展柜
 
-协议依据为 https://github.com/EnkaNetwork/API-docs/blob/master/api.md 及其docs/gi/api.md。固定元数据与技能顺序采用 `AnimeGameData` 提取表 [enka-ids.json](../../tools/data/sources/anime-game-data/enka-ids.json)，运行时映射表在 `src/game-data/data/tables/enka-catalog.json`。网络契约公开入口为 `@leyline/schema/enka`。
+协议依据为 https://github.com/EnkaNetwork/API-docs/blob/master/api.md 及其docs/gi/api.md。固定元数据与技能顺序采用 `AnimeGameData` 提取表 [enka-ids.json](../../tools/data/sources/anime-game-data/enka-ids.json)，运行时映射表在 `src/game-data/data/tables/enka-catalog.json`。外部 Enka 响应校验由 `domain/imports/enka-import.ts` 承接。
 
 UID为9至10位数字。桌面通过固定主机IPC查询，网页开发和本地预览提供同源/api/enka/:uid，子路径按应用base处理；静态托管需配置同源通道。查询使用自定义User-Agent，按服务TTL缓存，合并同UID进行中请求，上限16个UID；响应上限2MiB，超时15秒。取消中止网页请求或丢弃桌面迟到结果，400/404/424/429及服务异常就近反馈。
 

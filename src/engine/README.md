@@ -6,7 +6,7 @@
 | --- | --- |
 | resolveStaticBuild | 成长、装备与静态修饰 |
 | resolveBuild | 通过共同依赖图求属性 |
-| evaluateDamage | 独立单点上下文与共同伤害公式 |
+| evaluateDamage / evaluateSingleHit / createSingleHitScalarEvaluator | 独立单点上下文、轻量单段伤害求值与标量复用求值器 |
 | evaluateTimeline / evaluateNativeTimeline | 校验项目并统一走原生结构化求值（无壳 `definitions`；遇到退场的旧自定义公式/定义效果时返回显式 `unsupported` 诊断），并投影只读排程摘要与资源告警 |
 | spawnActionChildren / spawnBuffsForRecords / summarizeTimelineSchedule | 纯静态一次性生成新增动作的子命中、召唤节拍、产球与组合增益（原生模式不写壳定义）；纯只读汇总动作时长与取消点 |
 | resolveFallbackHits / listActionCandidateHits | 无动作帧表角色的确定性主命中降级与动作候选命中列表查询 |
@@ -27,8 +27,8 @@
 | computeSubstatMarginalGains / computeEffectAttributions / computeMultiplierDiff / computeCritBalance | 词条边际收益与曲线、增益边际贡献、乘区差值及双暴配比参考 |
 | createFastArtifactEvaluator | 复用编译闭包与轻量求值会话（跳过追踪与热循环校验），快速评估五部位圣遗物组合 |
 | optimizeArtifacts | 面向期望伤害的指定 4 件与多组 2+2 分支定界圣遗物优化，支持启发式预筛、进度与取消 |
-| analyzeDustReroll / rankDustInventory / analyzeSanctifyingElixir / analyzeUpgradeDecision / simulateFarmingEvolution / compareFarmingRoi / generateArtifacts | 单角色真实伤害圣遗物推演（启圣之尘重塑、祝圣之霜合成、胚子强化止损、刷本成长演化、N 次刷本 ROI 对比与合法五星圣遗物生成） |
-| simulateTeamFarmingEvolution / compareTeamFarmingRoi / rankTeamDustInventory / analyzeTeamSanctifyingElixir | 全队联合圣遗物推演（基于多角色共享 `TeamComboEvaluator` 与背包互斥分配，评估全队时间轴刷本演化、跨副本 ROI 对比及启圣之尘/祝圣之霜全队收益总榜） |
+| runReverseSearch / buildGroupedBuffVariables | 伤害反推引擎与 Buff 变量分组剪枝搜索（纯算法内核，无 UI 卡片依赖） |
+| analyzeDustReroll / rankDustInventory / analyzeSanctifyingElixir / analyzeUpgradeDecision / simulateFarmingEvolution / compareFarmingRoi / generateArtifacts | 统一多角色圣遗物推演内核（单人即 `actors.length === 1` 特例；覆盖启圣之尘重塑、祝圣之霜合成、胚子强化止损、刷本成长演化、N 次刷本 ROI 对比与合法五星圣遗物生成） |
 
 角色、装备和公共效果在各自的授予处定义 Buff。修饰项从持有者、受益者、精炼、天赋参数和记录的战斗事实读取数值，触发器按项目中的动作或命中筛选事件。相加和比较要求单位相容，换算先统一来源单位再乘系数。
 
@@ -108,11 +108,13 @@ evaluateStateMachine使用event-state-v1，算法固定在state-machine.ts。每
 
 `analysis/optimizer/` 仅优化期望伤害，套装约束限定为「指定 4 件（`set4`）」与「多组 2+2（`set22`）」。默认 `exact-bnb` 使用槽位 Super Artifact 上界剪枝、动态按候选数重排槽位并支持面板下限/上限约束；超大仓库可选 `heuristic-prefilter` 预筛模式。内层循环支持周期性进度回报与合作式取消（`shouldAbort`），检测到潜在非单调节点时返回告警标记。
 
-### 圣遗物推演
+### 圣遗物推演与伤害反推
 
-`analysis/projection/` 基于 `createFastArtifactEvaluator` 与 `SetComboEvaluator` 提供单角色真实伤害圣遗物推演，并基于 `createFastTeamArtifactEvaluator` 与 `TeamComboEvaluator` 提供全队联合圣遗物推演能力：
+`analysis/reverse/` 提供与 UI 解耦的纯引擎伤害反推求解器（`runReverseSearch`、`buildGroupedBuffVariables`），直接基于单段求值上下文对候选命中与 Buff 状态空间进行剪枝搜索。
+
+`analysis/projection/` 基于 `createFastArtifactEvaluator` 与统一多角色组合求值器提供单角色与全队联合圣遗物推演（单人即 `actors.length === 1` 的统一特例）：
 
 - **概率与口径 1 基础词条分布**：`resolveConditionalBaseRollDistribution` 按口径 1 解析已有副词条的初始词条值分布（未强化词条锁定观测值，已强化词条依据 `tiers` 可交换分布展开，未知细节时回退四档均匀分布）；`computeSequentialGuaranteeDistribution` 通过精确 DP 计算 `G = 0/2/3/4` 顺序保底下的逐跳分配概率并卷积四档数值分布。
-- **重塑、定向合成与强化止损**：`analyzeDustReroll` 与 `rankDustInventory` 计算启圣之尘 6 组双副词条自选组合的期望提升、分位分布、变强概率与单位尘收益排行；`analyzeSanctifyingElixir` 通过精确 DP（`computeSequentialGuaranteeDistribution`）与四档卷积评估祝圣之霜各部位主/双副词条组合的单位霜收益；`analyzeUpgradeDecision` 通过精确强化阶段 DP 评估未满级五星胚子强化至 +20 的超越基准概率、达标概率、每万经验收益及 `+4/+8/+12/+16/+20` 止损检查点。全队模式下，`rankTeamDustInventory` 与 `analyzeTeamSanctifyingElixir` 在整队时间轴目标与背包互斥占用约束下输出跨角色统一排行的启圣之尘重塑总榜与祝圣之霜定向合成总榜。
-- **刷本演化与 ROI 对比**：`simulateFarmingEvolution` 与 `compareFarmingRoi` 默认使用 `farming-analytic.ts` 的 FORM 精确解析求解器（`solver: 'analytic'`），基于局部线性边际权值、`Finish_Dis` / `Value_Dis` 五阶段策略阈值 $T$ 马尔可夫 DP、几何级数还圣闭式放大、顺序统计量 $F(v)^N$ 与五部位离散卷积直接给出零采样误差的成长演化曲线、狗粮经验账本、每千体力对比与五部位短板诊断；亦可通过 `solver: 'monte-carlo'` 切换至确定性种子的完整非线性蒙特卡洛路径仿真。全队模式下，`simulateTeamFarmingEvolution` 与 `compareTeamFarmingRoi` 支持评估同副本双套养多人、跨副本刷取收益与全队总伤提升曲线（含各队员独立边际权值、策略阈值与同卡池/背包不重叠分配）。
+- **重塑、定向合成与强化止损**：`analyzeDustReroll` 与 `rankDustInventory` 计算启圣之尘 6 组双副词条自选组合的期望提升、分位分布、变强概率与单位尘收益排行（支持单人及全队背包互斥联合总榜）；`analyzeSanctifyingElixir` 通过精确 DP（`computeSequentialGuaranteeDistribution`）与四档卷积评估祝圣之霜各部位主/双副词条组合的单位霜收益（支持单人及全队总榜）；`analyzeUpgradeDecision` 通过精确强化阶段 DP 评估未满级五星胚子强化至 +20 的超越基准概率、达标概率、每万经验收益及 `+4/+8/+12/+16/+20` 止损检查点。
+- **刷本演化与 ROI 对比**：`simulateFarmingEvolution` 与 `compareFarmingRoi` 同时保留 `farming-analytic.ts` 的 FORM 精确解析求解器（`solver: 'analytic'`，默认）与确定性种子的完整非线性蒙特卡洛路径仿真（`solver: 'monte-carlo'`），支持单角色与全队联合评估（同副本双套养多人、跨副本刷取收益与全队总伤提升曲线，含各队员独立边际权值、策略阈值与背包不重叠分配）。
 - **合法五星圣遗物生成**：`generateArtifacts` 支持「标准词条预算（`budget-optimal`）」、「等价练度分位（`farming-quantile`）」与「真实概率抽样（`random-sample`）」三种模式，受限于五星合法主副词条池、单件初始词条数与强化上限，输出完整合法的五星圣遗物组合或单部位抽样。

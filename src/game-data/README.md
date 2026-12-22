@@ -4,7 +4,7 @@
 
 角色维护与交换共用[角色元数据契约](../schema/README.md#结构化内容与配装契约)与[最小事实声明](../../docs/content.md#最小事实声明)。天赋 `parameters` 保存各级数值，`hits.scaling` 绑定属性、倍率及可选计数，`outputs` 指定伤害族和条件。`progression.curveIds` 引用共同成长曲线，`support` 描述已采用的计算范围。`src/character-metadata.ts` 和 `src/character-hits.ts` 负责装配。
 
-Vite 的 `catalog-plugin.mjs` 向列表提供索引字段，按需加载所选实体。`src/link-content.ts` 以完整身份解析依赖，离线工具使用同一加载路径。`pnpm data:check` 编译正式目录并直接核对来源数值。`node tools/scripts/data/audit-calculation-coverage.mjs --json` 输出逐条覆盖范围、来源、缺口、命中绑定和效果。支持输出需有已采用的证书及可达依赖。`--require-complete` 用于检查正式目录是否全部闭合。
+Vite 的 `catalog-plugin.mjs` 在构建与开发期预归一化引用并向列表提供索引字段，按需加载所选只读冻结实体。`src/link-content.ts` 以完整身份解析依赖，离线工具使用同一加载路径。`pnpm data:check` 编译正式目录并直接核对来源数值。`node tools/scripts/data/audit-calculation-coverage.mjs --json` 输出逐条覆盖范围、来源、缺口、命中绑定和效果。支持输出需有已采用的证书及可达依赖。`--require-complete` 用于检查正式目录是否全部闭合。
 
 角色专属模板和规则写入角色文件的 `formulas`、`effects`，装备专属定义维护在各自的 `calculation.bundle`，由 `ruleIds` 引用。跨实体的模板配置、反应参数、等级表和来源集中在 `data/calculation/common.json` 和 `reactions.json`，由 `tools/lib/catalog/calculation-library.mjs` 装配。算法及固定常数由引擎的 TypeScript 模板维护。独立反应按需读取等级或精通，直接月星分支使用各自参数。
 
