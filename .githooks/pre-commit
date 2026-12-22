@@ -1,0 +1,7 @@
+#!/usr/bin/env sh
+set -eu
+
+# Fast local anti-regression guard. Enable once per clone via:
+#   git config core.hooksPath .githooks
+node tools/scripts/checks/format-code.mjs --check --changed
+node tools/scripts/checks/check-architecture.mjs

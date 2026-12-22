@@ -17,6 +17,8 @@
     "test:content": "node --test tests/integration/content/*.test.mjs",
     "test:e2e": "playwright test",
     "architecture:check": "node tools/scripts/checks/check-architecture.mjs",
+    "check": "pnpm architecture:check && node tools/scripts/checks/check-docs.mjs && pnpm typecheck",
+    "bench:compare": "node tools/scripts/bench/refactor-bench.mjs --compare",
     "format": "node tools/scripts/checks/format-code.mjs --write",
     "format:check": "node tools/scripts/checks/format-code.mjs --check",
     "data:build": "node tools/scripts/assets/build.mjs",

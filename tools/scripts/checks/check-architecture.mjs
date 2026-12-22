@@ -35,13 +35,10 @@ const FROZEN_OPTIMIZER_BAG_EXEMPT = new Set([
   'src/web/src/domain/analysis/types.ts:ArtifactOptimizationOptions',
 ]);
 const FROZEN_OPTIMIZER_DEAD_EXPORT_PREFIX = 'src/engine/src/analysis/optimizer/';
+const MAX_FAT_INTERFACES_OVER_15 = 7;
+const MAX_OVER_300_LINE_FUNCTIONS = 3;
 // Zero-regression anti-packing baseline by area (calibrated against untouched legacy code).
-// New packing in clean areas fails immediately; legacy areas cannot increase above baseline.
-const LEGACY_MINIFIED_CSS_CEILING = {
-  'src/web/src/components': 445,
-  'src/web/src/pages': 57,
-  'src/web/src/styles': 95,
-};
+// Minified single-line CSS is strictly banned (0 everywhere). Legacy TS areas cannot regress.
 const LEGACY_MULTI_STMT_CEILING = {
   'src/schema/src': 26,
   'src/engine/src': 293,
@@ -52,6 +49,14 @@ const LEGACY_MULTI_STMT_CEILING = {
   'src/web/src/platform': 2,
   'src/web/src/stores': 58,
   'src/web/src/styles': 1,
+};
+const LEGACY_LONG_LINE_CEILING = {
+  'src/schema/src': 34,
+  'src/engine/src': 59,
+  'src/web/src/components': 48,
+  'src/web/src/composables': 2,
+  'src/web/src/domain': 23,
+  'src/web/src/pages': 4,
 };
 const formattingAreaOf = path => path.startsWith('src/engine/src/analysis/optimizer/')
   ? 'src/engine/src/analysis/optimizer'
@@ -99,6 +104,7 @@ let linesOver200 = 0;
 let linesOver220 = 0;
 const minifiedCssByArea = {};
 const multiStmtByArea = {};
+const longLineByArea = {};
 const cssFiles = [];
 function collectCssFiles(dir) {
   if (!existsSync(resolve(root, dir))) return;
@@ -121,9 +127,15 @@ const recordFormatting = (path, content) => {
   linesOver220 += result.metrics.linesOver220;
   if (result.metrics.minifiedCssLines > 0) {
     minifiedCssByArea[area] = (minifiedCssByArea[area] ?? 0) + result.metrics.minifiedCssLines;
+    for (const issue of result.minifiedCssIssues) {
+      fail(`${path}:${issue.line}`, `[${issue.rule}] ${issue.message}; run pnpm format to expand`);
+    }
   }
   if (result.metrics.packedMultiStmtLines > 0) {
     multiStmtByArea[area] = (multiStmtByArea[area] ?? 0) + result.metrics.packedMultiStmtLines;
+  }
+  if (result.longLineIssues.length > 0) {
+    longLineByArea[area] = (longLineByArea[area] ?? 0) + result.longLineIssues.length;
   }
   for (const issue of result.hygieneIssues) {
     fail(`${path}:${issue.line}`, `[${issue.rule}] ${issue.message}`);
@@ -349,11 +361,11 @@ for (const path of files) {
         if (fields > 15) {
           fatInterfaces.push({ path, name, fields });
         }
-      } else if (collectMetrics && ts.isFunctionDeclaration(node) && node.name && node.body) {
+      } else if (ts.isFunctionDeclaration(node) && node.name && node.body) {
         recordFunctionLength(node, node.name.text);
-      } else if (collectMetrics && ts.isMethodDeclaration(node) && node.body) {
+      } else if (ts.isMethodDeclaration(node) && node.body) {
         recordFunctionLength(node, node.name.getText(ast));
-      } else if (collectMetrics && ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer
+      } else if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer
         && (ts.isArrowFunction(node.initializer) || ts.isFunctionExpression(node.initializer))) {
         recordFunctionLength(node.initializer, node.name.text);
       }
@@ -411,17 +423,24 @@ for (const cssPath of cssFiles) {
   cssTotalLines += cssContent.split(/\r?\n/).length;
   recordFormatting(cssPath, cssContent);
 }
-for (const [area, count] of Object.entries(minifiedCssByArea)) {
-  const ceiling = LEGACY_MINIFIED_CSS_CEILING[area] ?? 0;
-  if (count > ceiling) {
-    fail(area, `minified CSS lines increased to ${count} (ceiling ${ceiling}); run pnpm format or expand to multi-line CSS`);
-  }
-}
 for (const [area, count] of Object.entries(multiStmtByArea)) {
   const ceiling = LEGACY_MULTI_STMT_CEILING[area] ?? 0;
   if (count > ceiling) {
     fail(area, `packed multi-statement TS lines increased to ${count} (ceiling ${ceiling}); run pnpm format:check for exact lines`);
   }
+}
+for (const [area, count] of Object.entries(longLineByArea)) {
+  const ceiling = LEGACY_LONG_LINE_CEILING[area] ?? 0;
+  if (count > ceiling) {
+    fail(area, `packed >220-char code lines increased to ${count} (ceiling ${ceiling}); run pnpm format:check for exact lines`);
+  }
+}
+if (fatInterfaces.length > MAX_FAT_INTERFACES_OVER_15) {
+  fail('src/', `giant >15-field interfaces/types increased to ${fatInterfaces.length} (ceiling ${MAX_FAT_INTERFACES_OVER_15}): ${fatInterfaces.map(f => `${f.path}:${f.name}(${f.fields})`).join(', ')}`);
+}
+const over300Functions = functionLengths.filter(fn => fn.lines > 300);
+if (over300Functions.length > MAX_OVER_300_LINE_FUNCTIONS) {
+  fail('src/', `functions >300 lines increased to ${over300Functions.length} (ceiling ${MAX_OVER_300_LINE_FUNCTIONS}): ${over300Functions.map(fn => `${fn.path}:${fn.name}(${fn.lines}L)`).join(', ')}`);
 }
 
 // Default blocking architecture gates upgraded in R4 Track 5.
@@ -437,6 +456,12 @@ for (const p of pagesFilesAll) {
   }
   if (p.endsWith('.vue') && !allowedPageEntriesAll.has(p)) {
     fail(p, 'pages/ must contain only WorkspaceShell.vue and top-level route pages; move subviews/dialogs to components/');
+  }
+  if (shellVueTargetsAll.has(p)) {
+    const pageContent = fileContents.get(p) ?? '';
+    if (!/\bWorkspacePageLayout\b/.test(pageContent)) {
+      fail(p, 'top-level route pages under pages/ must use WorkspacePageLayout for unified layout');
+    }
   }
 }
 for (const [name, locs] of interfaceLocations.entries()) {
