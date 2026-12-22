@@ -40,11 +40,6 @@ import GameIcon from '../ui/GameIcon.vue';
 import { clonePlain } from '../../domain/shared/clone';
 import WorkbenchDialog from '../ui/WorkbenchDialog.vue';
 
-export type TimelineBuffInsertOptions = {
-  startMs?: number;
-  durationMs?: number;
-};
-
 const props = withDefaults(defineProps<{
   mode?: 'calculator' | 'timeline';
   title?: string;
@@ -88,7 +83,7 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   apply: [changes: Map<string, boolean>, damage: DamageRequest];
-  'select-timeline': [choice: TimelineQuickBuffOption, options?: TimelineBuffInsertOptions];
+  'select-timeline': [choice: TimelineQuickBuffOption, options?: { startMs?: number; durationMs?: number }];
   close: [];
 }>();
 

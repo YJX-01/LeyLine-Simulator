@@ -1,11 +1,8 @@
 import { computeBuildStaticBreakdown } from '@leyline/engine';
 import type { CalculationTraceNode, PanelStaticBreakdown, StatKey } from '@leyline/schema';
-import type { FormulaFormat, FormulaNode } from '../../shared/formula-tree';
+import type { FormulaFormat, FormulaNode, FormulaTone } from '../../shared/formula-tree';
 import { realStatLabels } from '../../shared/workbench-labels';
-import {
-  extractEffectFormulaChildrenWithBreakdown,
-  type ExtractEffectFormulaChildrenOptions,
-} from './effect-children';
+import { extractEffectFormulaChildrenWithBreakdown } from './effect-children';
 import {
   buildArtifactGroupNode,
   collectDirectEffects,
@@ -13,8 +10,54 @@ import {
   resolveEffectMeta,
   traceNumeric,
   type BuildStatBreakdownOptions,
-  type EffectNodesToFormulaNodesOptions,
+  type PanelBreakdownContext,
 } from './effect-meta';
+
+function buildWhiteGroup(
+  id: string,
+  label: string,
+  base: number,
+  promo: number,
+  baseLabel: string,
+  promoLabel: string,
+  tone: FormulaTone,
+  source?: string,
+): FormulaNode | undefined {
+  const total = base + promo;
+  if (total === 0) return undefined;
+  const subs: FormulaNode[] = [];
+  if (base) subs.push({ id: `${id}-base`, label: baseLabel, kind: 'leaf', value: base, format: 'number', operator: '+' });
+  if (promo) subs.push({ id: `${id}-promo`, label: promoLabel, kind: 'leaf', value: promo, format: 'number', operator: '+' });
+  return {
+    id,
+    label,
+    ...(source ? { source } : {}),
+    kind: subs.length > 1 ? 'sum' : 'leaf',
+    tone,
+    value: total,
+    format: 'number',
+    operator: '+',
+    ...(subs.length > 1 ? { children: subs } : {}),
+  };
+}
+
+function appendStaticSubSources(
+  children: FormulaNode[],
+  staticData: PanelStaticBreakdown | undefined,
+  stat: StatKey,
+  format: FormulaFormat,
+  idPrefix: string,
+): void {
+  if (!staticData) return;
+  if (staticData.specialized?.stat === stat && staticData.specialized.value) {
+    children.push({ id: `${idPrefix}:spec`, label: '角色突破', kind: 'leaf', value: staticData.specialized.value, format, operator: '+' });
+  }
+  if (staticData.weaponSubstat?.stat === stat && staticData.weaponSubstat.value) {
+    children.push({ id: `${idPrefix}:weapon`, label: '武器副属性', source: staticData.weaponSubstat.name, kind: 'leaf', value: staticData.weaponSubstat.value, format, operator: '+' });
+  }
+  const artifactGroup = buildArtifactGroupNode(staticData.artifacts, stat, format, idPrefix);
+  if (artifactGroup) children.push(artifactGroup);
+}
 
 function buildCompositeStatBreakdown(
   stat: 'hp' | 'attack' | 'defense',
@@ -25,18 +68,15 @@ function buildCompositeStatBreakdown(
   traceById: ReadonlyMap<string, CalculationTraceNode>,
   staticData: PanelStaticBreakdown | undefined,
   visitedStats: ReadonlySet<string>,
-  options: BuildStatBreakdownOptions,
+  context: PanelBreakdownContext,
 ): FormulaNode {
-  const { panel, build, buffs, buildsByActorId } = options;
-  const percentKey = (stat + 'Percent') as StatKey;
-  const whiteAttrId = 'attribute.white' + stat[0].toUpperCase() + stat.slice(1);
-  const percentAttrId = 'attribute.' + percentKey;
-  const flatAttrId = 'attribute.flat' + stat[0].toUpperCase() + stat.slice(1);
-
+  const cap = stat[0].toUpperCase() + stat.slice(1);
+  const percentKey = `${stat}Percent` as StatKey;
+  const whiteAttrId = `attribute.white${cap}`;
   const isWhiteOnlyRoot = rootNode?.nodeId === whiteAttrId;
   const whiteNode = isWhiteOnlyRoot ? rootNode : findChildAttribute(rootTraceId, whiteAttrId, traceById);
-  const percentNode = isWhiteOnlyRoot ? undefined : findChildAttribute(rootTraceId, percentAttrId, traceById);
-  const flatNode = isWhiteOnlyRoot ? undefined : findChildAttribute(rootTraceId, flatAttrId, traceById);
+  const percentNode = isWhiteOnlyRoot ? undefined : findChildAttribute(rootTraceId, `attribute.${percentKey}`, traceById);
+  const flatNode = isWhiteOnlyRoot ? undefined : findChildAttribute(rootTraceId, `attribute.flat${cap}`, traceById);
 
   const directEffects = isWhiteOnlyRoot ? [] : collectDirectEffects(rootTraceId, traceById, { stopAtAttributes: true });
   const whiteEffects = collectDirectEffects(whiteNode?.id, traceById);
@@ -46,143 +86,22 @@ function buildCompositeStatBreakdown(
   const whiteChildren: FormulaNode[] = [];
   if (staticData) {
     const whiteData = staticData.white[stat];
-    const charBase = whiteData.characterBase ?? 0;
-    const charPromo = whiteData.promotion ?? 0;
-    const charTotal = charBase + charPromo;
-    if (charTotal !== 0) {
-      const subs: FormulaNode[] = [];
-      if (charBase) {
-        subs.push({
-          id: `${stat}:white:char-base`,
-          label: '角色等级基础',
-          kind: 'leaf',
-          value: charBase,
-          format: 'number',
-          operator: '+',
-        });
-      }
-      if (charPromo) {
-        subs.push({
-          id: `${stat}:white:char-promo`,
-          label: '角色突破',
-          kind: 'leaf',
-          value: charPromo,
-          format: 'number',
-          operator: '+',
-        });
-      }
-      whiteChildren.push({
-        id: `${stat}:white:char`,
-        label: '角色基础',
-        kind: subs.length > 1 ? 'sum' : 'leaf',
-        tone: 'base',
-        value: charTotal,
-        format: 'number',
-        operator: '+',
-        ...(subs.length > 1 ? { children: subs } : {}),
-      });
-    }
+    const charNode = buildWhiteGroup(`${stat}:white:char`, '角色基础', whiteData.characterBase ?? 0, whiteData.promotion ?? 0, '角色等级基础', '角色突破', 'base');
+    if (charNode) whiteChildren.push(charNode);
     if (stat === 'attack') {
-      const atkWhite = whiteData as PanelStaticBreakdown['white']['attack'];
-      const weapBase = atkWhite.weaponBase ?? 0;
-      const weapPromo = atkWhite.weaponPromotion ?? 0;
-      const weapTotal = weapBase + weapPromo;
-      if (weapTotal !== 0) {
-        const subs: FormulaNode[] = [];
-        if (weapBase) {
-          subs.push({
-            id: `${stat}:white:weapon-base`,
-            label: '武器等级基础',
-            kind: 'leaf',
-            value: weapBase,
-            format: 'number',
-            operator: '+',
-          });
-        }
-        if (weapPromo) {
-          subs.push({
-            id: `${stat}:white:weapon-promo`,
-            label: '武器突破',
-            kind: 'leaf',
-            value: weapPromo,
-            format: 'number',
-            operator: '+',
-          });
-        }
-        whiteChildren.push({
-          id: `${stat}:white:weapon`,
-          label: '武器基础',
-          source: build?.weapon?.name,
-          kind: subs.length > 1 ? 'sum' : 'leaf',
-          tone: 'authority',
-          value: weapTotal,
-          format: 'number',
-          operator: '+',
-          ...(subs.length > 1 ? { children: subs } : {}),
-        });
-      }
+      const atk = whiteData as PanelStaticBreakdown['white']['attack'];
+      const weapNode = buildWhiteGroup(`${stat}:white:weapon`, '武器基础', atk.weaponBase ?? 0, atk.weaponPromotion ?? 0, '武器等级基础', '武器突破', 'authority', context.build?.weapon?.name);
+      if (weapNode) whiteChildren.push(weapNode);
     }
   }
-  whiteChildren.push(
-    ...effectNodesToFormulaNodes(whiteEffects, traceById, {
-      format: 'number',
-      panel,
-      build,
-      buffs,
-      buildsByActorId,
-      visitedStats,
-      idPrefix: `${stat}:white`,
-    }),
-  );
-  const whiteTotal = traceNumeric(whiteNode)
-    ?? (whiteChildren.length ? whiteChildren.reduce((s, n) => s + (n.value ?? 0), 0) : null);
-  const resolvedWhiteChildren = whiteChildren.length === 1 && whiteChildren[0].children?.length
-    ? whiteChildren[0].children
-    : whiteChildren;
+  whiteChildren.push(...effectNodesToFormulaNodes(whiteEffects, traceById, `${stat}:white`, 'number', context, '+', visitedStats));
+  const whiteTotal = traceNumeric(whiteNode) ?? (whiteChildren.length ? whiteChildren.reduce((s, n) => s + (n.value ?? 0), 0) : null);
+  const resolvedWhiteChildren = whiteChildren.length === 1 && whiteChildren[0].children?.length ? whiteChildren[0].children : whiteChildren;
 
-  const percentChildren: FormulaNode[] = [
-    { id: `${stat}:percent:base`, label: '基础', kind: 'leaf', value: 1, format: 'percent', operator: '+' },
-  ];
-  if (staticData?.specialized?.stat === percentKey && staticData.specialized.value) {
-    percentChildren.push({
-      id: `${stat}:percent:spec`,
-      label: '角色突破',
-      kind: 'leaf',
-      value: staticData.specialized.value,
-      format: 'percent',
-      operator: '+',
-    });
-  }
-  if (staticData?.weaponSubstat?.stat === percentKey && staticData.weaponSubstat.value) {
-    percentChildren.push({
-      id: `${stat}:percent:weapon`,
-      label: '武器副属性',
-      source: staticData.weaponSubstat.name,
-      kind: 'leaf',
-      value: staticData.weaponSubstat.value,
-      format: 'percent',
-      operator: '+',
-    });
-  }
-  if (staticData) {
-    const art = buildArtifactGroupNode(staticData.artifacts, percentKey, 'percent', `${stat}:percent`);
-    if (art) percentChildren.push(art);
-  }
-  percentChildren.push(
-    ...effectNodesToFormulaNodes(percentEffects, traceById, {
-      format: 'percent',
-      panel,
-      build,
-      buffs,
-      buildsByActorId,
-      visitedStats,
-      idPrefix: `${stat}:percent`,
-    }),
-  );
-  const percentFactor = 1 + (
-    traceNumeric(percentNode)
-    ?? percentChildren.slice(1).reduce((s, n) => s + (n.value ?? 0), 0)
-  );
+  const percentChildren: FormulaNode[] = [{ id: `${stat}:percent:base`, label: '基础', kind: 'leaf', value: 1, format: 'percent', operator: '+' }];
+  appendStaticSubSources(percentChildren, staticData, percentKey, 'percent', `${stat}:percent`);
+  percentChildren.push(...effectNodesToFormulaNodes(percentEffects, traceById, `${stat}:percent`, 'percent', context, '+', visitedStats));
+  const percentFactor = 1 + (traceNumeric(percentNode) ?? percentChildren.slice(1).reduce((s, n) => s + (n.value ?? 0), 0));
 
   const flatChildren: FormulaNode[] = [];
   if (staticData) {
@@ -190,41 +109,15 @@ function buildCompositeStatBreakdown(
     if (art) flatChildren.push(art);
   }
   flatChildren.push(
-    ...effectNodesToFormulaNodes(flatEffects, traceById, {
-      format: 'number',
-      panel,
-      build,
-      buffs,
-      buildsByActorId,
-      visitedStats,
-      idPrefix: `${stat}:flat`,
-    }),
-    ...effectNodesToFormulaNodes(directEffects, traceById, {
-      format: 'number',
-      panel,
-      build,
-      buffs,
-      buildsByActorId,
-      visitedStats,
-      idPrefix: `${stat}:direct`,
-    }),
+    ...effectNodesToFormulaNodes(flatEffects, traceById, `${stat}:flat`, 'number', context, '+', visitedStats),
+    ...effectNodesToFormulaNodes(directEffects, traceById, `${stat}:direct`, 'number', context, '+', visitedStats),
   );
-  const artifactFlatSum = staticData
-    ? staticData.artifacts.filter(p => p.stat === stat).reduce((s, p) => s + p.value, 0)
-    : 0;
-  const flatTotal = (traceNumeric(flatNode) ?? artifactFlatSum)
-    + directEffects.reduce((sum, node) => sum + (traceNumeric(node) ?? 0), 0);
+  const artifactFlatSum = staticData ? staticData.artifacts.filter(p => p.stat === stat).reduce((s, p) => s + p.value, 0) : 0;
+  const flatTotal = (traceNumeric(flatNode) ?? artifactFlatSum) + directEffects.reduce((sum, node) => sum + (traceNumeric(node) ?? 0), 0);
   const scaledValue = whiteTotal != null ? whiteTotal * percentFactor : null;
   const expectedTotal = scaledValue != null ? scaledValue + flatTotal : total;
   if (total != null && expectedTotal != null && Math.abs(total - expectedTotal) > 1e-4) {
-    flatChildren.push({
-      id: `${stat}:delta`,
-      label: '其他加成',
-      kind: 'leaf',
-      value: total - expectedTotal,
-      format: 'number',
-      operator: '+',
-    });
+    flatChildren.push({ id: `${stat}:delta`, label: '其他加成', kind: 'leaf', value: total - expectedTotal, format: 'number', operator: '+' });
   }
   const finalFlat = total != null && scaledValue != null ? total - scaledValue : flatTotal;
   const hasFlat = Math.abs(finalFlat) > 1e-6 || flatChildren.length > 0;
@@ -237,36 +130,10 @@ function buildCompositeStatBreakdown(
     value: total,
     format: 'number',
     children: [
-      {
-        id: `${stat}:white`,
-        label: '基础白值',
-        kind: 'sum',
-        tone: 'white',
-        value: whiteTotal,
-        format: 'number',
-        children: resolvedWhiteChildren,
-      },
-      {
-        id: `${stat}:percent-factor`,
-        label: '百分比加成',
-        kind: 'sum',
-        tone: 'percent',
-        value: percentFactor,
-        format: 'multiplier',
-        operator: '×',
-        children: percentChildren,
-      },
+      { id: `${stat}:white`, label: '基础白值', kind: 'sum', tone: 'white', value: whiteTotal, format: 'number', children: resolvedWhiteChildren },
+      { id: `${stat}:percent-factor`, label: '百分比加成', kind: 'sum', tone: 'percent', value: percentFactor, format: 'multiplier', operator: '×', children: percentChildren },
       ...(hasFlat
-        ? [{
-          id: `${stat}:flat`,
-          label: '固定值加成',
-          kind: 'sum' as const,
-          tone: 'flat' as const,
-          value: finalFlat,
-          format: 'number' as const,
-          operator: '+' as const,
-          children: flatChildren,
-        }]
+        ? [{ id: `${stat}:flat`, label: '固定值加成', kind: 'sum' as const, tone: 'flat' as const, value: finalFlat, format: 'number' as const, operator: '+' as const, children: flatChildren }]
         : []),
     ],
   };
@@ -280,128 +147,58 @@ function buildAdditiveStatBreakdown(
   traceById: ReadonlyMap<string, CalculationTraceNode>,
   staticData: PanelStaticBreakdown | undefined,
   visitedStats: ReadonlySet<string>,
-  options: BuildStatBreakdownOptions,
+  context: PanelBreakdownContext,
 ): FormulaNode {
-  const { panel, build, buffs, buildsByActorId } = options;
   const format: FormulaFormat = stat === 'elementalMastery' ? 'number' : 'percent';
   const children: FormulaNode[] = [];
   if (staticData) {
-    const baseVal = stat === 'critRate'
-      ? staticData.characterBase.critRate
-      : stat === 'critDamage'
-        ? staticData.characterBase.critDamage
-        : stat === 'energyRecharge'
-          ? staticData.characterBase.energyRecharge
-          : stat === 'elementalMastery'
-            ? staticData.characterBase.elementalMastery
-            : 0;
-    if (baseVal) {
-      children.push({
-        id: `${stat}:base`,
-        label: '角色基础',
-        kind: 'leaf',
-        value: baseVal,
-        format,
-        operator: '+',
-      });
-    }
-    if (staticData.specialized?.stat === stat && staticData.specialized.value) {
-      children.push({
-        id: `${stat}:spec`,
-        label: '角色突破',
-        kind: 'leaf',
-        value: staticData.specialized.value,
-        format,
-        operator: '+',
-      });
-    }
-    if (staticData.weaponSubstat?.stat === stat && staticData.weaponSubstat.value) {
-      children.push({
-        id: `${stat}:weapon`,
-        label: '武器副属性',
-        source: staticData.weaponSubstat.name,
-        kind: 'leaf',
-        value: staticData.weaponSubstat.value,
-        format,
-        operator: '+',
-      });
-    }
-    const artifactGroup = buildArtifactGroupNode(staticData.artifacts, stat, format, stat);
-    if (artifactGroup) children.push(artifactGroup);
+    const baseVal = stat === 'critRate' || stat === 'critDamage' || stat === 'energyRecharge' || stat === 'elementalMastery'
+      ? staticData.characterBase[stat]
+      : 0;
+    if (baseVal) children.push({ id: `${stat}:base`, label: '角色基础', kind: 'leaf', value: baseVal, format, operator: '+' });
+    appendStaticSubSources(children, staticData, stat, format, stat);
   }
-  children.push(
-    ...effectNodesToFormulaNodes(collectDirectEffects(rootTraceId, traceById), traceById, {
-      format,
-      panel,
-      build,
-      buffs,
-      buildsByActorId,
-      visitedStats,
-      idPrefix: stat,
-    }),
-  );
+  children.push(...effectNodesToFormulaNodes(collectDirectEffects(rootTraceId, traceById), traceById, stat, format, context, '+', visitedStats));
   const sum = children.reduce((acc, child) => acc + (child.value ?? 0), 0);
   if (total != null && Math.abs(total - sum) > 1e-6) {
-    children.push({
-      id: `${stat}:other`,
-      label: children.length ? '其他加成' : '面板值',
-      kind: 'leaf',
-      value: total - sum,
-      format,
-      operator: '+',
-    });
+    children.push({ id: `${stat}:other`, label: children.length ? '其他加成' : '面板值', kind: 'leaf', value: total - sum, format, operator: '+' });
   }
-  return {
-    id: `stat:${stat}`,
-    label: statLabel,
-    statKey: stat,
-    kind: 'sum',
-    tone: 'stat',
-    value: total,
-    format,
-    children,
-  };
+  return { id: `stat:${stat}`, label: statLabel, statKey: stat, kind: 'sum', tone: 'stat', value: total, format, children };
 }
 
 export function extractEffectFormulaChildren(
   effectNode: CalculationTraceNode,
   traceById: ReadonlyMap<string, CalculationTraceNode>,
-  options: Omit<ExtractEffectFormulaChildrenOptions, 'resolveStatBreakdown'> = {},
+  context?: PanelBreakdownContext,
+  format?: FormulaFormat,
+  visitedStats?: ReadonlySet<string>,
 ): { children: FormulaNode[]; badge?: string } {
-  return extractEffectFormulaChildrenWithBreakdown(effectNode, traceById, {
-    ...options,
-    resolveStatBreakdown: buildStatBreakdown,
-  });
+  return extractEffectFormulaChildrenWithBreakdown(effectNode, traceById, context, format, visitedStats, undefined, buildStatBreakdown);
 }
 
 export function effectNodesToFormulaNodes(
   effects: readonly CalculationTraceNode[],
   traceById: ReadonlyMap<string, CalculationTraceNode>,
-  options: Omit<EffectNodesToFormulaNodesOptions, 'resolveStatBreakdown'>,
+  idPrefix: string,
+  format: FormulaFormat,
+  context?: PanelBreakdownContext,
+  operator: '×' | '+' = '+',
+  visitedStats?: ReadonlySet<string>,
 ): FormulaNode[] {
-  const operator = options.operator ?? '+';
   const rows: FormulaNode[] = [];
   for (const node of effects) {
     const val = traceNumeric(node);
     if (val === 0 || (operator === '×' && val === 1)) continue;
-    const meta = resolveEffectMeta(node, options.buffs, options.build, options.buildsByActorId);
-    const sub = extractEffectFormulaChildrenWithBreakdown(node, traceById, {
-      format: options.format,
-      panel: options.panel,
-      build: options.build,
-      buffs: options.buffs,
-      buildsByActorId: options.buildsByActorId,
-      visitedStats: options.visitedStats,
-      resolveStatBreakdown: buildStatBreakdown,
-    });
+    const meta = resolveEffectMeta(node, context);
+    const sub = extractEffectFormulaChildrenWithBreakdown(node, traceById, context, format, visitedStats, undefined, buildStatBreakdown);
     rows.push({
-      id: `${options.idPrefix}:${node.id}`,
+      id: `${idPrefix}:${node.id}`,
       label: meta.name,
       source: meta.source && meta.source !== meta.name ? meta.source : undefined,
       kind: sub.children.length ? 'product' : 'leaf',
       tone: 'buff',
       value: val,
-      format: options.format,
+      format,
       operator,
       ...(sub.badge ? { badge: sub.badge } : {}),
       ...(sub.children.length ? { children: sub.children } : {}),
@@ -410,30 +207,25 @@ export function effectNodesToFormulaNodes(
   return rows;
 }
 
-export function buildStatBreakdown(options: BuildStatBreakdownOptions): FormulaNode {
-  const { stat, panel, build, hitTrace, hitTraceId, totalOverride } = options;
+export function buildStatBreakdown(
+  options: BuildStatBreakdownOptions,
+  hitTrace?: readonly CalculationTraceNode[],
+  hitTraceId?: string,
+  visitedStats?: ReadonlySet<string>,
+): FormulaNode {
+  const { stat, panel, build, buffs, buildsByActorId, totalOverride } = options;
+  const context: PanelBreakdownContext = { panel, build, buffs, buildsByActorId };
   const staticData = panel?.staticBreakdown ?? (build ? computeBuildStaticBreakdown(build) : undefined);
   const activeTrace = hitTraceId ? (hitTrace ?? panel?.panelTrace?.trace ?? []) : (panel?.panelTrace?.trace ?? []);
   const traceById = new Map(activeTrace.map(node => [node.id, node]));
   const rootTraceId = hitTraceId ?? panel?.panelTrace?.outputs[stat];
   const rootNode = rootTraceId ? traceById.get(rootTraceId) : undefined;
   const total = totalOverride ?? traceNumeric(rootNode) ?? panel?.stats[stat] ?? null;
-  const visitedStats = options.visitedStats ?? new Set<string>([stat]);
+  const visited = visitedStats ?? new Set<string>([stat]);
   const statLabel = realStatLabels[stat] ?? stat;
-  if (stat === 'hp' || stat === 'attack' || stat === 'defense') {
-    return buildCompositeStatBreakdown(
-      stat,
-      total,
-      statLabel,
-      rootTraceId,
-      rootNode,
-      traceById,
-      staticData,
-      visitedStats,
-      options,
-    );
-  }
-  return buildAdditiveStatBreakdown(stat, total, statLabel, rootTraceId, traceById, staticData, visitedStats, options);
+  return stat === 'hp' || stat === 'attack' || stat === 'defense'
+    ? buildCompositeStatBreakdown(stat, total, statLabel, rootTraceId, rootNode, traceById, staticData, visited, context)
+    : buildAdditiveStatBreakdown(stat, total, statLabel, rootTraceId, traceById, staticData, visited, context);
 }
 
 export {
@@ -447,7 +239,5 @@ export {
   traceNumeric,
   type BuildStatBreakdownOptions,
   type EffectMeta,
-  type EffectNodesToFormulaNodesOptions,
-  type StatBreakdownResolver,
-  type TraceLabelContext,
+  type PanelBreakdownContext,
 } from './effect-meta';

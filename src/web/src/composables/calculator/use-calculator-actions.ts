@@ -5,7 +5,6 @@ import {
   damageCalculatorSchema,
   findBuildHit,
   isTransformative,
-  projectSchema,
   putHitFact,
   subjectFacts,
   type AxisResponse,
@@ -257,7 +256,9 @@ export function useCalculatorActions(options: {
 
   async function pinBaseline() {
     if (!document.value?.recordId || point.value?.value == null) return;
-    document.value = { ...document.value, baseline: projectSchema.parse(document.value.project) };
+    const synced = prepareDocument();
+    if (!synced?.recordId) return;
+    document.value = { ...synced, baseline: clonePlain(synced.project) };
     await calculate();
   }
 

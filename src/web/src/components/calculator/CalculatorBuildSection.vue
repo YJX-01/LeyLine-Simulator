@@ -22,6 +22,7 @@ const props = defineProps<{
   basis: EffectiveRollBasis;
   entries: { slot: AccountSlot; item?: AccountArtifact }[];
   effectiveStats: readonly StatKey[];
+  bodyId?: string;
 }>();
 
 const emit = defineEmits<{
@@ -30,17 +31,18 @@ const emit = defineEmits<{
   'inspect-artifact': [slot: AccountSlot];
 }>();
 
-const bodyId = useId();
+const fallbackBodyId = useId();
+const resolvedBodyId = computed(() => props.bodyId ?? fallbackBodyId);
 const artifactItems = computed(() => props.entries.flatMap(entry => entry.item ?? []));
 </script>
 
 <template>
   <section v-if="character?.build" class="library-section calculator-build" aria-label="角色配置">
     <header class="result-heading">
-      <DisclosureHeading title="角色配置" :controls="bodyId" :expanded="expanded" @toggle="emit('toggle-expanded')" />
+      <DisclosureHeading title="角色配置" :controls="resolvedBodyId" :expanded="expanded" @toggle="emit('toggle-expanded')" />
       <button v-if="showCandidatePicker" class="ui-action soft" data-size="md" @click="emit('open-candidate')">试配队员</button>
     </header>
-    <div :id="bodyId" v-show="expanded" class="calculator-build-body">
+    <div :id="resolvedBodyId" v-show="expanded" class="calculator-build-body">
       <CharacterStatPanel
         v-if="candidatePanel"
         title="实时角色面板"

@@ -455,6 +455,7 @@ defineExpose({ requestLeave: leaveCalculator });
       @calculate="actions.calculate"
     />
     <CalculatorBuildSection
+      body-id="calculator-build-body"
       :character="character"
       :expanded="buildExpanded"
       :show-candidate-picker="Boolean(document && !document.team && document.project.candidate.actors.length > 1)"

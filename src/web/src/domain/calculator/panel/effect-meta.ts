@@ -14,17 +14,13 @@ import { realElementLabel, realStatLabels } from '../../shared/workbench-labels'
 import { buffFactNames, buffShortName, buffTargetLabel, type CalculatorBuff } from '../buffs';
 import type { BuffEntity } from '../buffs/types';
 
-export type EffectMeta = {
-  name: string;
-  source: string;
-  target?: string;
-};
+export type EffectMeta = { name: string; source: string; target?: string };
 
-export type TraceLabelContext = {
-  effectNode?: CalculationTraceNode;
+export type PanelBreakdownContext = {
+  panel?: AttributePanel;
   build?: Build;
-  buildsByActorId?: ReadonlyMap<string, Build>;
   buffs?: readonly CalculatorBuff[];
+  buildsByActorId?: ReadonlyMap<string, Build>;
 };
 
 export type BuildStatBreakdownOptions = {
@@ -33,24 +29,7 @@ export type BuildStatBreakdownOptions = {
   build?: Build;
   buffs?: readonly CalculatorBuff[];
   buildsByActorId?: ReadonlyMap<string, Build>;
-  hitTrace?: readonly CalculationTraceNode[];
-  hitTraceId?: string;
   totalOverride?: number | null;
-  visitedStats?: ReadonlySet<string>;
-};
-
-export type StatBreakdownResolver = (options: BuildStatBreakdownOptions) => FormulaNode;
-
-export type EffectNodesToFormulaNodesOptions = {
-  format: FormulaFormat;
-  operator?: '×' | '+';
-  panel?: AttributePanel;
-  build?: Build;
-  buffs?: readonly CalculatorBuff[];
-  buildsByActorId?: ReadonlyMap<string, Build>;
-  visitedStats?: ReadonlySet<string>;
-  idPrefix: string;
-  resolveStatBreakdown?: StatBreakdownResolver;
 };
 
 export const artifactSlotLabels: Record<ArtifactItem['slot'], string> = {
@@ -69,16 +48,17 @@ export const slotOrder: Record<ArtifactItem['slot'], number> = {
   circlet: 4,
 };
 
-const builtinEffectNames: Record<string, { name: string; source: string }> = {
-  'resonance.pyro': { name: '热诚之火', source: '元素共鸣' },
-  'resonance.hydro': { name: '愈疗之水', source: '元素共鸣' },
-  'resonance.cryo': { name: '粉碎之冰', source: '元素共鸣' },
-  'resonance.dendro': { name: '蔓生之草', source: '元素共鸣' },
-  'resonance.dendro.first': { name: '蔓生之草', source: '元素共鸣' },
-  'resonance.dendro.second': { name: '蔓生之草', source: '元素共鸣' },
-  'resonance.geo': { name: '坚定之岩', source: '元素共鸣' },
-  'resonance.anemo': { name: '迅捷之风', source: '元素共鸣' },
-  'resonance.electro': { name: '强能之雷', source: '元素共鸣' },
+const BUILTIN_RESONANCES: Record<string, string> = {
+  pyro: '热诚之火',
+  hydro: '愈疗之水',
+  cryo: '粉碎之冰',
+  dendro: '蔓生之草',
+  geo: '坚定之岩',
+  anemo: '迅捷之风',
+  electro: '强能之雷',
+};
+
+const BUILTIN_EFFECT_NAMES: Record<string, EffectMeta> = {
   'reaction.superconduct.physical-resistance': { name: '超导减物抗', source: '超导' },
   'reaction.stellar-conduct.polar-field': { name: '极星辉域', source: '星超导' },
   'reaction.stellar-conduct.polar-field-bonus': { name: '极星辉域', source: '星超导' },
@@ -86,7 +66,7 @@ const builtinEffectNames: Record<string, { name: string; source: string }> = {
   'reaction.stellar-conduct.physical-resistance': { name: '极星辉域', source: '星超导' },
 };
 
-const runtimeNodeLabels: Record<string, string> = {
+const RUNTIME_NODE_LABELS: Record<string, string> = {
   constellation: '命座等级',
   refinement: '武器精炼等级',
   level: '角色等级',
@@ -94,6 +74,14 @@ const runtimeNodeLabels: Record<string, string> = {
   friendship: '好感等级',
   'team-count': '队伍人数',
   constant: '基础值',
+};
+
+const UNIT_FALLBACK_LABELS: Record<string, string> = {
+  count: '计入层数',
+  scalar: '换算基数',
+  energy: '元素能量',
+  milliseconds: '持续时间',
+  stamina: '体力值',
 };
 
 const buildEffectCache = new WeakMap<Build, {
@@ -104,6 +92,13 @@ const buildEffectCache = new WeakMap<Build, {
 
 const cleanFactLabel = (raw: string) => raw.replace(/（[^）]*）/g, '').trim();
 const isTechnicalIdentifier = (label: string) => /^[A-Za-z0-9_$.:-]+$/.test(label.trim());
+
+function lookupBuiltinEffect(id: string): EffectMeta | undefined {
+  if (BUILTIN_EFFECT_NAMES[id]) return BUILTIN_EFFECT_NAMES[id];
+  const resMatch = /^resonance\.([a-z]+)(?:\.(?:first|second))?$/.exec(id);
+  const name = resMatch ? BUILTIN_RESONANCES[resMatch[1]] : undefined;
+  return name ? { name, source: '元素共鸣' } : undefined;
+}
 
 function buildEffectCatalog(build: Build) {
   const cached = buildEffectCache.get(build);
@@ -123,9 +118,7 @@ function buildEffectCatalog(build: Build) {
     const target = grant.effect.target.kind === 'attribute'
       ? grant.effect.target.attribute.id
       : grant.effect.target.port;
-    const entityName = grant.entity.kind === 'character-definition'
-      ? grant.entity.identity.name
-      : grant.entity.name;
+    const entityName = grant.entity.kind === 'character-definition' ? grant.entity.identity.name : grant.entity.name;
     const source = grant.set
       ? `${entityName} ${grant.set.pieces}件套`
       : grant.entity.kind === 'weapon-definition'
@@ -137,24 +130,16 @@ function buildEffectCatalog(build: Build) {
     grants.set(id, { entity: grant.entity, effect: grant.effect });
     if (grant.effect.buff) {
       meta.set(grant.effect.buff.id, { name, source, target });
-      if (!grants.has(grant.effect.buff.id)) {
-        grants.set(grant.effect.buff.id, { entity: grant.entity, effect: grant.effect });
-      }
+      if (!grants.has(grant.effect.buff.id)) grants.set(grant.effect.buff.id, { entity: grant.entity, effect: grant.effect });
     }
   }
   for (const grant of grantedResonances([{ id: 'owner', build }])?.grants ?? []) {
-    meta.set(grant.effect.identity.id, {
-      name: grant.resonance ?? grant.effect.identity.id,
-      source: '元素共鸣',
-    });
+    meta.set(grant.effect.identity.id, { name: grant.resonance ?? grant.effect.identity.id, source: '元素共鸣' });
     grants.set(grant.effect.identity.id, { entity: grant.entity, effect: grant.effect });
   }
   for (const list of grantedGleamEffects([{ id: 'owner', build }]).values()) {
     for (const grant of list) {
-      meta.set(grant.effect.identity.id, {
-        name: grant.gleam ?? grant.effect.identity.id,
-        source: '月兆',
-      });
+      meta.set(grant.effect.identity.id, { name: grant.gleam ?? grant.effect.identity.id, source: '月兆' });
       grants.set(grant.effect.identity.id, { entity: grant.entity, effect: grant.effect });
     }
   }
@@ -167,18 +152,11 @@ export function traceNumeric(node?: CalculationTraceNode): number | null {
   return node?.state === 'known' && node.value?.kind === 'quantity' ? node.value.value : null;
 }
 
-export function resolveEffectMeta(
-  node: CalculationTraceNode,
-  buffs?: readonly CalculatorBuff[],
-  build?: Build,
-  buildsByActorId?: ReadonlyMap<string, Build>,
-): EffectMeta {
+export function resolveEffectMeta(node: CalculationTraceNode, context?: PanelBreakdownContext): EffectMeta {
+  const { buffs, build, buildsByActorId } = context ?? {};
   const instanceId = node.context?.effectInstanceId;
-  const byInstance = instanceId ? buffs?.find(buff => buff.id === instanceId) : undefined;
-  const byModifier = byInstance ?? buffs?.find(
-    buff => buff.modifiers.some(modifier => modifier.id === node.nodeId)
-      && (!node.context?.actorId || buff.ownerId === node.context.actorId),
-  );
+  const byModifier = (instanceId ? buffs?.find(b => b.id === instanceId) : undefined)
+    ?? buffs?.find(b => b.modifiers.some(m => m.id === node.nodeId) && (!node.context?.actorId || b.ownerId === node.context.actorId));
   if (byModifier) {
     return {
       name: buffShortName(byModifier),
@@ -192,8 +170,9 @@ export function resolveEffectMeta(
     const hit = catalog.meta.get(node.definition.id) ?? catalog.meta.get(node.nodeId);
     if (hit) return hit;
   }
-  const builtin = builtinEffectNames[node.definition.id] ?? builtinEffectNames[node.nodeId];
-  return builtin ?? { name: node.definition.id, source: node.context?.actorId ?? '' };
+  return lookupBuiltinEffect(node.definition.id)
+    ?? lookupBuiltinEffect(node.nodeId)
+    ?? { name: node.definition.id, source: node.context?.actorId ?? '' };
 }
 
 function attributeLabel(rawId: string): string {
@@ -205,9 +184,9 @@ function attributeLabel(rawId: string): string {
   return realStatLabels[raw] ?? buffTargetLabel(raw);
 }
 
-function lookupFactLabel(key: string, context?: TraceLabelContext): string | undefined {
-  const ownerBuild = (context?.effectNode?.context?.actorId
-    ? context.buildsByActorId?.get(context.effectNode.context.actorId)
+function lookupFactLabel(key: string, context?: PanelBreakdownContext, effectNode?: CalculationTraceNode): string | undefined {
+  const ownerBuild = (effectNode?.context?.actorId
+    ? context?.buildsByActorId?.get(effectNode.context.actorId)
     : undefined) ?? context?.build;
   if (ownerBuild) {
     const label = buildEffectCatalog(ownerBuild).facts.get(key);
@@ -224,77 +203,68 @@ function lookupFactLabel(key: string, context?: TraceLabelContext): string | und
   return Object.hasOwn(buffFactNames, key) ? cleanFactLabel(buffFactNames[key]) : undefined;
 }
 
-function resolveKnownKeyLabel(key: string, context?: TraceLabelContext): string | undefined {
+function resolveKnownKeyLabel(key: string, context?: PanelBreakdownContext, effectNode?: CalculationTraceNode): string | undefined {
   if (key.startsWith('attribute.') || key.startsWith('target.resistance.')) {
     const label = attributeLabel(key);
     if (!isTechnicalIdentifier(label)) return label;
   }
-  const factLabel = lookupFactLabel(key, context);
-  if (factLabel) return factLabel;
-  if (Object.hasOwn(realStatLabels, key)) return realStatLabels[key];
-  if (Object.hasOwn(runtimeNodeLabels, key)) return runtimeNodeLabels[key];
-  return undefined;
+  return lookupFactLabel(key, context, effectNode)
+    ?? (Object.hasOwn(realStatLabels, key) ? realStatLabels[key] : undefined)
+    ?? (Object.hasOwn(RUNTIME_NODE_LABELS, key) ? RUNTIME_NODE_LABELS[key] : undefined);
 }
 
 function describeBindingLabel(
   binding: CalculationBinding,
   entity: BuffEntity | undefined,
-  context?: TraceLabelContext,
+  context?: PanelBreakdownContext,
+  effectNode?: CalculationTraceNode,
 ): string | undefined {
-  if (binding.kind === 'attribute' || binding.kind === 'enemy') return attributeLabel(binding.key.id);
-  if (binding.kind === 'team-attribute') {
-    return '队伍' + (binding.aggregate === 'max' ? '最高' : '总') + attributeLabel(binding.key.id);
-  }
-  if (binding.kind === 'fact') {
-    const declaredLabel = entity?.metadata.facts?.[binding.key]?.label;
-    return (declaredLabel ? cleanFactLabel(declaredLabel) : undefined) ?? lookupFactLabel(binding.key, context);
-  }
-  if (binding.kind === 'team-count') {
-    if (binding.elements === 'owner') {
-      return (binding.match === 'include' ? '同元素' : '异元素') + '队员人数';
+  switch (binding.kind) {
+    case 'attribute':
+    case 'enemy':
+      return attributeLabel(binding.key.id);
+    case 'team-attribute':
+      return '队伍' + (binding.aggregate === 'max' ? '最高' : '总') + attributeLabel(binding.key.id);
+    case 'fact': {
+      const declared = entity?.metadata.facts?.[binding.key]?.label;
+      return (declared ? cleanFactLabel(declared) : undefined) ?? lookupFactLabel(binding.key, context, effectNode);
     }
-    const prefix = binding.match === 'exclude' ? '非' : '';
-    const elements = binding.elements.map(realElementLabel).join('、');
-    const suffix = binding.distinctElements ? '元素种数' : '元素队员人数';
-    return prefix + elements + suffix;
-  }
-  if (binding.kind === 'team-region') {
-    return (binding.match === 'exclude' ? '非' : '') + binding.region + '队员人数';
-  }
-  if (binding.kind === 'actor-state') return runtimeNodeLabels[binding.property];
-  if (binding.kind === 'refinement-parameter') return '精炼基准值';
-  if (binding.kind === 'talent-parameter') return '技能参数';
-  if (binding.kind === 'formula') {
-    const labels = [
-      ...new Set(
+    case 'team-count': {
+      if (binding.elements === 'owner') return (binding.match === 'include' ? '同元素' : '异元素') + '队员人数';
+      const prefix = binding.match === 'exclude' ? '非' : '';
+      return prefix + binding.elements.map(realElementLabel).join('、') + (binding.distinctElements ? '元素种数' : '元素队员人数');
+    }
+    case 'team-region':
+      return (binding.match === 'exclude' ? '非' : '') + binding.region + '队员人数';
+    case 'actor-state':
+      return RUNTIME_NODE_LABELS[binding.property];
+    case 'refinement-parameter':
+      return '精炼基准值';
+    case 'talent-parameter':
+      return '技能参数';
+    case 'formula': {
+      const labels = [...new Set(
         Object.values(binding.inputs)
           .filter(i => i.kind !== 'constant')
-          .map(i => describeBindingLabel(i, entity, context))
+          .map(i => describeBindingLabel(i, entity, context, effectNode))
           .filter((l): l is string => Boolean(l)),
-      ),
-    ];
-    if (labels.length === 1) {
-      if (binding.output === 'excess') return `${labels[0]}超出部分`;
-      if (binding.output === 'factor') return `${labels[0]}换算系数`;
-      return labels[0];
+      )];
+      const suffix = binding.output === 'excess' ? '超出部分' : binding.output === 'factor' ? '换算系数' : '';
+      return labels.length === 1 ? `${labels[0]}${suffix}` : (suffix || undefined);
     }
-    if (binding.output === 'factor') return '换算系数';
-    if (binding.output === 'excess') return '超出部分';
-    return undefined;
+    default:
+      return undefined;
   }
-  return undefined;
 }
 
 function resolveEffectInputBinding(
-  context: TraceLabelContext | undefined,
+  context: PanelBreakdownContext | undefined,
+  effectNode: CalculationTraceNode | undefined,
   paramKey: string,
 ): { binding: CalculationBinding; entity: BuffEntity } | undefined {
-  const effectNode = context?.effectNode;
   if (!effectNode) return undefined;
   const candidateBuilds: Build[] = [];
-  const ownerBuild = (effectNode.context?.actorId
-    ? context?.buildsByActorId?.get(effectNode.context.actorId)
-    : undefined) ?? context?.build;
+  const ownerBuild = (effectNode.context?.actorId ? context?.buildsByActorId?.get(effectNode.context.actorId) : undefined) ?? context?.build;
   if (ownerBuild) candidateBuilds.push(ownerBuild);
   for (const b of context?.buildsByActorId?.values() ?? []) {
     if (!candidateBuilds.includes(b)) candidateBuilds.push(b);
@@ -312,7 +282,8 @@ function resolveEffectInputBinding(
 function resolveTraceLabel(
   node: CalculationTraceNode,
   traceById: ReadonlyMap<string, CalculationTraceNode>,
-  context: TraceLabelContext | undefined,
+  context: PanelBreakdownContext | undefined,
+  effectNode: CalculationTraceNode | undefined,
   visited: Set<string>,
 ): string | undefined {
   if (visited.has(node.id)) return undefined;
@@ -320,34 +291,32 @@ function resolveTraceLabel(
   if (node.kind === 'attribute') return attributeLabel(node.nodeId);
   if (node.kind === 'capture') {
     const dep = node.dependencies[0] ? traceById.get(node.dependencies[0]) : undefined;
-    return dep ? resolveTraceLabel(dep, traceById, context, visited) : undefined;
+    return dep ? resolveTraceLabel(dep, traceById, context, effectNode, visited) : undefined;
   }
   if (node.kind === 'read') {
     const dep = node.dependencies.length === 1 ? traceById.get(node.dependencies[0]) : undefined;
     if (dep?.kind === 'attribute' || dep?.kind === 'capture') {
-      const fromAttr = resolveTraceLabel(dep, traceById, context, visited);
+      const fromAttr = resolveTraceLabel(dep, traceById, context, effectNode, visited);
       if (fromAttr) return fromAttr;
     }
-    const bound = resolveEffectInputBinding(context, node.nodeId);
+    const bound = resolveEffectInputBinding(context, effectNode, node.nodeId);
     if (bound) {
-      const fromBinding = describeBindingLabel(bound.binding, bound.entity, context);
+      const fromBinding = describeBindingLabel(bound.binding, bound.entity, context, effectNode);
       if (fromBinding) return fromBinding;
     }
     if (dep) {
-      const fromDep = resolveTraceLabel(dep, traceById, context, visited);
+      const fromDep = resolveTraceLabel(dep, traceById, context, effectNode, visited);
       if (fromDep) return fromDep;
     }
-    return resolveKnownKeyLabel(node.nodeId, context);
+    return resolveKnownKeyLabel(node.nodeId, context, effectNode);
   }
-  const direct = resolveKnownKeyLabel(node.nodeId, context);
+  const direct = resolveKnownKeyLabel(node.nodeId, context, effectNode);
   if (direct) return direct;
   const found: string[] = [];
   for (const depId of node.dependencies) {
     const dep = traceById.get(depId);
-    if (!dep || dep.kind === 'effect' || (dep.nodeId.startsWith('$') && dep.dependencies.length === 0)) {
-      continue;
-    }
-    const label = resolveTraceLabel(dep, traceById, context, visited);
+    if (!dep || dep.kind === 'effect' || (dep.nodeId.startsWith('$') && dep.dependencies.length === 0)) continue;
+    const label = resolveTraceLabel(dep, traceById, context, effectNode, visited);
     if (label && !isTechnicalIdentifier(label) && !found.includes(label)) found.push(label);
   }
   return found.length === 1 ? found[0] : undefined;
@@ -356,17 +325,14 @@ function resolveTraceLabel(
 export function traceNodeStatLabel(
   node: CalculationTraceNode,
   traceById: ReadonlyMap<string, CalculationTraceNode>,
-  context?: TraceLabelContext,
+  context?: PanelBreakdownContext,
+  effectNode?: CalculationTraceNode,
 ): string {
-  const resolved = resolveTraceLabel(node, traceById, context, new Set());
+  const resolved = resolveTraceLabel(node, traceById, context, effectNode, new Set());
   if (resolved && !isTechnicalIdentifier(resolved)) return resolved;
   const unit = node.value?.kind === 'quantity' ? node.value.unit : undefined;
   if (!unit) return '计算基数';
-  if (unit === 'count') return '计入层数';
-  if (unit === 'scalar') return '换算基数';
-  if (unit === 'energy') return '元素能量';
-  if (unit === 'milliseconds') return '持续时间';
-  if (unit === 'stamina') return '体力值';
+  if (UNIT_FALLBACK_LABELS[unit]) return UNIT_FALLBACK_LABELS[unit];
   const target = realStatLabels[unit] ?? buffTargetLabel(unit);
   return isTechnicalIdentifier(target) ? '计算基数' : target;
 }
@@ -394,13 +360,9 @@ export function collectDirectEffects(
       }
       return;
     }
-    const allDepsAreEffects = node.kind === 'node'
-      && node.dependencies.length > 1
-      && node.dependencies.every(depId => traceById.get(depId)?.kind === 'effect');
-    if (allDepsAreEffects) {
+    if (node.kind === 'node' && node.dependencies.length > 1 && node.dependencies.every(d => traceById.get(d)?.kind === 'effect')) {
       const target = traceNumeric(node);
-      const winningDep = node.dependencies.find(depId => traceNumeric(traceById.get(depId)) === target)
-        ?? node.dependencies[0];
+      const winningDep = node.dependencies.find(d => traceNumeric(traceById.get(d)) === target) ?? node.dependencies[0];
       visit(winningDep, false);
       return;
     }
