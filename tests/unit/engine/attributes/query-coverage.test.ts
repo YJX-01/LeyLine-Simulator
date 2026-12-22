@@ -8,7 +8,7 @@ import { compareTimelineLoadouts, evaluateDamage, evaluateTimeline, resolveBuild
 import { calculatorRequest, createDamageCalculation, parseDamageCalculator, syncCalculatorDocumentBuiltins } from '../../../../src/web/src/domain/calculator';
 import { evaluateLoadoutComparison } from '../../../../src/web/src/domain/account/loadout-comparison';
 import { copyCharacterDefinition } from '../../../../src/web/src/domain/imports/character-definition';
-import { addAttributeCapture, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
+import { addAttributeCapture, defaultEnemy } from '../../../../src/web/src/domain/workbench/project-mutations';
 
 // Independent legal calculation settings from pinned genshin-db and KQM. No player build/observed axis.
 async function buildFor(id: string, weapon: string, constellation = 0): Promise<Build> {

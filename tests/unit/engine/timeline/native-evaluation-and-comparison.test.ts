@@ -23,9 +23,9 @@ import {
   addSingleContributorReaction,
   addSkillAction,
   addSkillHit,
-} from '../../../../src/web/src/domain/workbench/real-project';
+} from '../../../../src/web/src/domain/workbench/project-mutations';
 import { addQuickAction } from '../../../../src/web/src/domain/timeline';
-import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
+import { createEmptyProject } from '../../../../src/web/src/domain/workbench/project-mutations';
 import { loadTestBuild } from '../../../helpers/timeline-action-fixture';
 
 function makeFourPieceArtifacts(setId: string, prefix: string): Build['artifacts'] {

@@ -8,7 +8,7 @@ import {
   resolveDamagePresentation,
 } from '../../domain/calculator';
 import { downloadJsonText } from '../../domain/shared/download';
-import { defaultEnemy } from '../../domain/workbench/real-project';
+import { defaultEnemy } from '../../domain/workbench/project-mutations';
 import { useAccountStore } from '../../stores/account/account';
 import { useCalculatorSessionStore } from '../../stores/workspace/calculator-session';
 import { useCharacterLoadoutsStore } from '../../stores/library/character-loadouts';
@@ -206,8 +206,8 @@ const actions = useCalculatorActions({
   draft: { document, damage, enemy, hitTime },
   feedback: { error, unreadDocument, picker },
   selection: {
-    binding: { actor, hitOwner, skill, selectedHit, hitInputs, selectedChoice },
-    modifiers: { standalone, editableStandaloneCrit, selectedLabel, buffs, factFields },
+    binding: { actor, hitOwner, skill, hitInputs, selectedChoice },
+    modifiers: { standalone, selectedLabel, buffs, factFields },
     reaction: { reactionType, reactionChoices },
   },
   evaluation: { working, result, point, disposeWorker, invalidate, evaluate },

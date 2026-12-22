@@ -19,7 +19,7 @@ import {
   type CalculatorFactSetting,
   type CalculatorHitChoice,
 } from '../../domain/calculator';
-import type { SingleContributorReaction } from '../../domain/workbench/real-project';
+import type { SingleContributorReaction } from '../../domain/workbench/project-mutations';
 import type { SavedTeam } from '../../stores/library/saved-teams';
 import type { CalculatorPicker } from '../../composables/calculator/use-calculator-actions';
 import type {

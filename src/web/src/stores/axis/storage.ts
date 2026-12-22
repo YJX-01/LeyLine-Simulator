@@ -5,7 +5,7 @@ import { packDocument, readWorkbenchDocument } from '../../domain/shared/content
 import { downloadJson } from '../../domain/shared/download';
 import { fileSignature } from '../../domain/shared/file-signature';
 import { hydrateProjectActionStates, syncProjectBuiltinDefinitions } from '../../domain/workbench/action-states-hydration';
-import { importProject, validateProject } from '../../domain/workbench/workbench-project';
+import { importProject, validateProject } from '../../domain/workbench/project-mutations';
 import {
   clearAxisRecoveries,
   deleteAxisRecovery,
@@ -109,13 +109,12 @@ export async function readBrowserProjectContent(file: File): Promise<string> {
   return file.text();
 }
 
-export type SaveProjectFileResult =
+export async function writeProjectFile(project: Project): Promise<
   | { status: 'saved'; snapshot: string; notice: string }
   | { status: 'cancelled'; notice: string }
   | { status: 'invalid'; error: string }
-  | { status: 'oversized'; error: string };
-
-export async function writeProjectFile(project: Project): Promise<SaveProjectFileResult> {
+  | { status: 'oversized'; error: string }
+> {
   const parsed = projectSchema.safeParse(project);
   if (!parsed.success || evaluateTimeline(parsed.data).status === 'invalid') {
     return { status: 'invalid', error: '请先修正非法数值、引用或计算规则再保存；未知条件可以保留。' };

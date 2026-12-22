@@ -29,7 +29,7 @@ import {
   prepareCalculatorEvaluationProject,
   type CalculatorBuff,
   type CardTone,
-} from '../calculator/worker';
+} from '../calculator';
 import type {
   ActorMarginalBreakdown,
   VisualizationAnalysisResult,

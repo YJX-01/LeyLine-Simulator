@@ -75,7 +75,7 @@ export function deriveSavedDamageContext(
       choice.ref.definition.group === record.damage!.hit.definition.group
       && choice.ref.definition.namespace === record.damage!.hit.definition.namespace
       && choice.ref.definition.id === record.damage!.hit.definition.id
-      && choice.hitId === record.damage!.hit.hitId,
+      && choice.ref.hitId === record.damage!.hit.hitId,
     );
     if (matched) {
       const name = matched.alias && matched.alias !== matched.name ? `${matched.alias}（${matched.name}）` : matched.name;

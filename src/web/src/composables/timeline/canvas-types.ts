@@ -8,72 +8,45 @@ import type {
   SnapGuide,
   SnapTarget,
   TimelineLayerId,
+  TimelineMarker,
   TimelineOrientation,
   TimelineProjection,
+  TimelineTimeRange,
   TimeUnit,
 } from '../../domain/timeline';
-import type { TimelineMarker, TimelineTimeRange } from '../../stores/axis/axis-editor';
 
-export interface RulerGhostState {
-  posPx: number;
-  label: string;
-  snapped?: boolean;
-}
+export type RulerGhostState = { posPx: number; label: string; snapped?: boolean };
+export type MarqueeState = { x: number; y: number; w: number; h: number };
+export type DragHudState = { text: string; x: number; y: number; snapped: boolean; bypassed: boolean };
+export type TimelineRangePreview = { id: string; startMs: number; endMs: number };
 
-export interface MarqueeState {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
-
-export interface DragHudState {
-  text: string;
-  x: number;
-  y: number;
-  snapped: boolean;
-  bypassed: boolean;
-}
-
-export interface TimelineRangePreview {
-  id: string;
-  startMs: number;
-  endMs: number;
-}
-
-export interface TimelineCanvasPreviews {
-  dragHud: Ref<DragHudState | null>;
-  snapGuides: Ref<SnapGuide[]>;
-  drag: Ref<{ ids: Set<string>; deltaMs: number } | null>;
-  actionResize: Ref<TimelineRangePreview | null>;
-  intervalResize: Ref<TimelineRangePreview | null>;
-  buffResize: Ref<TimelineRangePreview | null>;
-  timeRange: Ref<TimelineRangePreview | null>;
-}
-
-export interface TimelineCanvasOverlayState {
-  rulerGhost: Ref<RulerGhostState | null>;
-  marquee: Ref<MarqueeState | null>;
-  marqueePreviewIds: Ref<Set<string>>;
-}
-
-export interface TimelineCanvasFormatters {
-  formatTime: (ms: number) => string;
-  formatDelta: (deltaMs: number) => string;
-  msFromClient: (container: HTMLElement, clientX: number, clientY: number) => number;
-  gridTicksMs: () => readonly number[];
-  buildSnapTargets: (options: { includePlayhead: boolean; excludeIds?: ReadonlySet<string> }) => SnapTarget[];
-}
-
-export interface CanvasInteractionState {
-  previews: TimelineCanvasPreviews;
-  overlay: TimelineCanvasOverlayState;
-  formatters: TimelineCanvasFormatters;
+export type CanvasInteractionState = {
+  previews: {
+    dragHud: Ref<DragHudState | null>;
+    snapGuides: Ref<SnapGuide[]>;
+    drag: Ref<{ ids: Set<string>; deltaMs: number } | null>;
+    actionResize: Ref<TimelineRangePreview | null>;
+    intervalResize: Ref<TimelineRangePreview | null>;
+    buffResize: Ref<TimelineRangePreview | null>;
+    timeRange: Ref<TimelineRangePreview | null>;
+  };
+  overlay: {
+    rulerGhost: Ref<RulerGhostState | null>;
+    marquee: Ref<MarqueeState | null>;
+    marqueePreviewIds: Ref<Set<string>>;
+  };
+  formatters: {
+    formatTime: (ms: number) => string;
+    formatDelta: (deltaMs: number) => string;
+    msFromClient: (container: HTMLElement, clientX: number, clientY: number) => number;
+    gridTicksMs: () => readonly number[];
+    buildSnapTargets: (options: { includePlayhead: boolean; excludeIds?: ReadonlySet<string> }) => SnapTarget[];
+  };
   armSuppressClick: (id: string) => void;
   trackCleanup: (cleanup: () => void) => () => void;
-}
+};
 
-export interface TimelineCanvasInteractionSource {
+export type TimelineCanvasInteractionSource = {
   project: Project;
   projection: TimelineProjection;
   orientation: TimelineOrientation;
@@ -88,24 +61,29 @@ export interface TimelineCanvasInteractionSource {
   scale: number;
   timeUnit: TimeUnit;
   fps: number;
-}
+};
 
-export interface TimelineCanvasInteractionCallbacks {
-  seek: (ms: number) => void;
-  selectRecord: (id: string, actorId: string, additive: boolean, range: boolean) => void;
-  selectBuff: (bar: ProjectedBuffBar, additive: boolean, range: boolean) => void;
-  selectState: (item: ProjectedStateItem) => void;
-  selectMany: (ids: string[]) => void;
-  clearSelection: () => void;
-  moveRecord: (id: string, nextMs: number) => void;
-  moveStateOverride: (item: ProjectedStateItem, nextStartMs: number) => void;
-  moveBuffToActor?: (buffId: string, nextStartMs: number, recipientId: string) => void;
-  shiftSelection: (deltaMs: number) => void;
-  resizeAction: (actionId: string, nextStartMs: number, nextDurationMs: number) => void;
-  resizeInterval: (item: ProjectedStateItem, edge: 'start' | 'end', nextMs: number) => void;
-  resizeBuff: (buffId: string, edge: 'start' | 'end', nextMs: number) => void;
-  setTimeRange?: (range: TimelineTimeRange | null) => void;
-  contextLane: (event: MouseEvent, actorId: string, layer: TimelineLayerId, timeMs: number) => void;
-  contextRuler: (event: MouseEvent, timeMs: number) => void;
+export type CanvasInteractionEvent =
+  | { type: 'seek'; ms: number }
+  | { type: 'select-record'; id: string; actorId: string; additive: boolean; range: boolean }
+  | { type: 'select-buff'; bar: ProjectedBuffBar; additive: boolean; range: boolean }
+  | { type: 'select-state'; item: ProjectedStateItem }
+  | { type: 'select-many'; ids: string[] }
+  | { type: 'clear-selection' }
+  | { type: 'move-record'; id: string; nextMs: number }
+  | { type: 'move-state-override'; item: ProjectedStateItem; nextStartMs: number }
+  | { type: 'move-buff-to-actor'; buffId: string; nextStartMs: number; recipientId: string }
+  | { type: 'shift-selection'; deltaMs: number }
+  | { type: 'resize-action'; actionId: string; nextStartMs: number; nextDurationMs: number }
+  | { type: 'resize-interval'; item: ProjectedStateItem; edge: 'start' | 'end'; nextMs: number }
+  | { type: 'resize-buff'; buffId: string; edge: 'start' | 'end'; nextMs: number }
+  | { type: 'set-time-range'; range: TimelineTimeRange | null }
+  | { type: 'context-lane'; event: MouseEvent; actorId: string; layer: TimelineLayerId; timeMs: number }
+  | { type: 'context-ruler'; event: MouseEvent; timeMs: number };
+
+export type CanvasInteractionOptions = {
+  onCanvasEvent: (event: CanvasInteractionEvent) => void;
+  canMoveBuffToActor?: boolean;
+  canSetTimeRange?: boolean;
   getGridTicksMs?: () => readonly number[];
-}
+};

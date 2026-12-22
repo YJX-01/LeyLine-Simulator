@@ -54,7 +54,7 @@ const selectedSet = computed(() => new Set(props.selectedIds));
 
 function isBuffSelected(bar: ProjectedBuffBar): boolean {
   if (props.selectedBuffBarId) return props.selectedBuffBarId === bar.id;
-  return Boolean(bar.isConfirmedRecord && bar.recordId && selectedSet.value.has(bar.recordId));
+  return Boolean(bar.meta.isConfirmedRecord && bar.recordId && selectedSet.value.has(bar.recordId));
 }
 
 function barRange(bar: ProjectedBuffBar): { startMs: number; endMs: number } {
@@ -179,7 +179,7 @@ const energyConnectorsV = computed(() =>
         `scope-${bar.scope}`,
         {
           disabled: bar.disabled,
-          permanent: bar.permanent,
+          permanent: bar.meta.permanent,
           unconfirmed: isBarPending(bar),
           selected: isBuffSelected(bar),
           editable: canEditBar(bar),
@@ -190,8 +190,8 @@ const energyConnectorsV = computed(() =>
       ]"
       :data-buff-id="bar.id"
       :data-buff-scope="bar.scope"
-      :data-buff-permanent="bar.permanent ? 'true' : undefined"
-      :data-record-id="bar.isConfirmedRecord ? bar.recordId : undefined"
+      :data-buff-permanent="bar.meta.permanent ? 'true' : undefined"
+      :data-record-id="bar.meta.isConfirmedRecord ? bar.recordId : undefined"
       :style="{
         left: `${posPx(barRange(bar).startMs)}px`,
         width: `${buffSpanPx(bar)}px`,
@@ -215,7 +215,7 @@ const energyConnectorsV = computed(() =>
         @pointerdown.stop="emit('buff-resizestart', $event, bar, 'start')"
       ></span>
       <span
-        v-if="bar.permanent"
+        v-if="bar.meta.permanent"
         class="buff-badge perm-tag"
         data-ui-badge="mini"
       >常驻</span>
@@ -226,7 +226,7 @@ const energyConnectorsV = computed(() =>
         data-ui-badge="mini"
       >{{ scopeBadge(bar)!.label }}</span>
       <span class="buff-label">{{ barDisplayLabel(bar) }}</span>
-      <span v-if="bar.stacks !== undefined" class="buff-badge" data-ui-badge="mini">×{{ bar.stacks }}</span>
+      <span v-if="bar.meta.stacks !== undefined" class="buff-badge" data-ui-badge="mini">×{{ bar.meta.stacks }}</span>
       <span v-if="bar.disabled" class="buff-badge off-tag" data-ui-badge="mini">禁用</span>
       <span v-else-if="isBarPending(bar)" class="buff-badge" data-ui-badge="mini">未启用</span>
       <span
@@ -286,7 +286,7 @@ const energyConnectorsV = computed(() =>
         `scope-${bar.scope}`,
         {
           disabled: bar.disabled,
-          permanent: bar.permanent,
+          permanent: bar.meta.permanent,
           unconfirmed: isBarPending(bar),
           selected: isBuffSelected(bar),
           editable: canEditBar(bar),
@@ -297,8 +297,8 @@ const energyConnectorsV = computed(() =>
       ]"
       :data-buff-id="bar.id"
       :data-buff-scope="bar.scope"
-      :data-buff-permanent="bar.permanent ? 'true' : undefined"
-      :data-record-id="bar.isConfirmedRecord ? bar.recordId : undefined"
+      :data-buff-permanent="bar.meta.permanent ? 'true' : undefined"
+      :data-record-id="bar.meta.isConfirmedRecord ? bar.recordId : undefined"
       :style="{
         top: `${posPx(barRange(bar).startMs)}px`,
         height: `${buffSpanPx(bar)}px`,
@@ -322,7 +322,7 @@ const energyConnectorsV = computed(() =>
         @pointerdown.stop="emit('buff-resizestart', $event, bar, 'start')"
       ></span>
       <span
-        v-if="bar.permanent"
+        v-if="bar.meta.permanent"
         class="buff-badge perm-tag v-buff-scope"
         data-ui-badge="mini"
       >常驻</span>

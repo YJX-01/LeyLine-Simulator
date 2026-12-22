@@ -21,6 +21,7 @@ import { equipmentConfigurationLabel } from '../../domain/account/character-load
 import { buildRollBasis } from '../../domain/account/effective-roll-basis';
 import { teamArtifactEntries } from '../../domain/account/team-members';
 import {
+  buffDisplayName,
   buffOriginTone,
   calculatorAbsorbedElementSpec,
   calculatorApplicableHitInputs,
@@ -32,6 +33,7 @@ import {
   calculatorSelectableRadiance,
   defaultTransformativeElement,
   emptyDamageRequest,
+  isBuffCardLocked,
   readCalculatorRadiance,
   reconcileCalculatorHitState,
   stellarStages,
@@ -52,7 +54,7 @@ import type {
   ReverseSearchEstimate,
 } from '../../domain/analysis/types';
 import type { AnalysisWorkerRequest, AnalysisWorkerResponse } from '../../domain/analysis/worker-protocol';
-import { defaultEnemy, singleContributorLunarElements, type SingleContributorReaction } from '../../domain/workbench/real-project';
+import { defaultEnemy, singleContributorLunarElements, type SingleContributorReaction } from '../../domain/workbench/project-mutations';
 import { useAccountStore } from '../../stores/account/account';
 import { useCalculatorSessionStore } from '../../stores/workspace/calculator-session';
 import { useCharacterLoadoutsStore } from '../../stores/library/character-loadouts';
@@ -152,9 +154,9 @@ function summarizeReverseBuffConstraints(
   const lockedOnIcons: { id: string; icon: ReturnType<typeof collectTeamReverseBuffCards>['cards'][number]['primary']['icon']; tone: ReturnType<typeof buffOriginTone>; label: string }[] = [];
   for (const card of cards) {
     const c = constraints[card.key];
-    if (c?.state === 'on' || (!c && card.locked)) {
+    if (c?.state === 'on' || (!c && isBuffCardLocked(card))) {
       lockedOn++;
-      lockedOnIcons.push({ id: card.key, icon: card.primary.icon, tone: buffOriginTone(card.primary), label: `${card.source} ${card.title}` });
+      lockedOnIcons.push({ id: card.key, icon: card.primary.icon, tone: buffOriginTone(card.primary), label: `${card.primary.source} ${buffDisplayName(card.primary)}` });
     } else if (c?.state === 'off') lockedOff++;
     else if (card.relevant) unknown++;
   }
@@ -241,7 +243,7 @@ function createLockedHitState(
   const lockedHitChoice = computed(() => {
     const locked = lockedHit.value;
     if (!locked || locked.kind !== 'hit') return undefined;
-    return hitChoices.value.find(c => c.hitId === locked.hitId && definitionKey(c.ref.definition) === definitionKey(locked.hitRef.definition));
+    return hitChoices.value.find(c => c.ref.hitId === locked.hitId && definitionKey(c.ref.definition) === definitionKey(locked.hitRef.definition));
   });
 
   const lockedStandalone = computed<ProjectReaction | undefined>(() => {
@@ -273,7 +275,7 @@ function createLockedHitState(
   function selectLockedHit(choice: CalculatorHitChoice) {
     if (!choice.available || !project.value || !actorId.value) return;
     picker.value = undefined;
-    lockedHit.value = { kind: 'hit', hitRef: choice.ref, hitId: choice.hitId };
+    lockedHit.value = { kind: 'hit', hitRef: choice.ref, hitId: choice.ref.hitId };
     const draft = { ...emptyDamageRequest(), hit: clonePlain(choice.ref) };
     lockedHitDamage.value = reconcileCalculatorHitState(project.value, actorId.value, draft, 0).damage;
   }

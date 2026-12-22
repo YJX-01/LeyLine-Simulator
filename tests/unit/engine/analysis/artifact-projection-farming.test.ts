@@ -29,8 +29,8 @@ import {
   addActorFromBuild,
   addSkillHit,
   defaultEnemy,
-} from '../../../../src/web/src/domain/workbench/real-project';
-import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
+} from '../../../../src/web/src/domain/workbench/project-mutations';
+import { createEmptyProject } from '../../../../src/web/src/domain/workbench/project-mutations';
 
 const DATA_ROOT = resolve(process.cwd(), 'src/game-data/data');
 const cloneJson = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;

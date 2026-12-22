@@ -74,7 +74,7 @@ function isSelected(item: ProjectedStateItem): boolean {
 }
 
 function showValueBadge(item: ProjectedStateItem): boolean {
-  return item.valueType.kind !== 'boolean' || item.value?.value !== true;
+  return item.variable.type.kind !== 'boolean' || item.value?.value !== true;
 }
 
 function itemTooltip(item: ProjectedStateItem): string {
@@ -123,7 +123,7 @@ function itemTooltip(item: ProjectedStateItem): string {
         title="拖动调整开始时间"
         @pointerdown.stop="emit('state-resizestart', $event, item, 'start')"
       ></span>
-      <span class="state-label">{{ item.stateLabel }}</span>
+      <span class="state-label">{{ item.variable.label }}</span>
       <span
         v-if="showValueBadge(item) && spanPx(item) >= 48"
         class="state-badge"

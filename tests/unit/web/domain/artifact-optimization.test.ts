@@ -35,8 +35,8 @@ import {
   createDamageCalculation,
   prepareCalculatorEvaluationProject,
 } from '../../../../src/web/src/domain/calculator';
-import { addActorFromBuild, addSkillAction, addSkillHit, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
-import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
+import { addActorFromBuild, addSkillAction, addSkillHit, defaultEnemy } from '../../../../src/web/src/domain/workbench/project-mutations';
+import { createEmptyProject } from '../../../../src/web/src/domain/workbench/project-mutations';
 
 let artifactMain: Awaited<ReturnType<typeof getArtifactMain>>;
 let buildSources: Awaited<ReturnType<typeof getBuildSources>>;

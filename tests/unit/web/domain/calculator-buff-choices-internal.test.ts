@@ -10,16 +10,14 @@ import {
 } from '@leyline/schema';
 import {
   collectMatchedGrants,
-  resolveBuffQueryContext,
-} from '../../../../src/web/src/domain/calculator/buffs/choice-context';
-import {
   materializeIntervalCurrent,
   mergeEffectiveIntervalFacts,
-} from '../../../../src/web/src/domain/calculator/buffs/choice-instances';
-import { buildGrantPresentation } from '../../../../src/web/src/domain/calculator/buffs/choice-presentation';
+  resolveBuffQueryContext,
+} from '../../../../src/web/src/domain/calculator/buffs/evaluate';
+import { buildGrantPresentation } from '../../../../src/web/src/domain/calculator/buffs/describe';
 import { calculatorIntervals, setCalculatorFact } from '../../../../src/web/src/domain/calculator/hits';
-import { addActorFromBuild, addSelectedHit } from '../../../../src/web/src/domain/workbench/real-project';
-import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
+import { addActorFromBuild, addSelectedHit } from '../../../../src/web/src/domain/workbench/project-mutations';
+import { createEmptyProject } from '../../../../src/web/src/domain/workbench/project-mutations';
 
 const boolVal = (value: boolean): Value => ({ kind: 'boolean', value });
 const countVal = (value: number): Value => ({ kind: 'quantity', value, unit: 'count' });
@@ -246,12 +244,9 @@ describe('resolveBuffQueryContext', () => {
 
     const query = resolveBuffQueryContext(project, actorId, damage, 0, recordId, intervals);
     expect(query).not.toBeNull();
-    expect(Object.keys(query!).sort()).toEqual(['facts', 'hit', 'party', 'target', 'timeline']);
-    expect(Object.keys(query!.target).length).toBeLessThanOrEqual(6);
-    expect(Object.keys(query!.hit).length).toBeLessThanOrEqual(6);
-    expect(Object.keys(query!.facts).length).toBeLessThanOrEqual(6);
-    expect(Object.keys(query!.party).length).toBeLessThanOrEqual(6);
-    expect(Object.keys(query!.timeline).length).toBeLessThanOrEqual(6);
+    expect(query!.sourceId).toBe(actorId);
+    expect(query!.recipientId).toBe(actorId);
+    expect(query!.hasQueryTarget).toBe(true);
     expect(collectMatchedGrants(project, query!).length).toBeGreaterThan(0);
   }, 20000);
 });

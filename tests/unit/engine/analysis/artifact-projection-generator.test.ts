@@ -20,8 +20,8 @@ import {
   addActorFromBuild,
   addSkillHit,
   defaultEnemy,
-} from '../../../../src/web/src/domain/workbench/real-project';
-import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
+} from '../../../../src/web/src/domain/workbench/project-mutations';
+import { createEmptyProject } from '../../../../src/web/src/domain/workbench/project-mutations';
 import artifactMainJson from '../../../../src/game-data/data/tables/artifact-main.json' with { type: 'json' };
 import artifactProbabilityJson from '../../../../src/game-data/data/tables/artifact-probability.json' with { type: 'json' };
 import artifactRollsJson from '../../../../src/game-data/data/tables/artifact-rolls.json' with { type: 'json' };

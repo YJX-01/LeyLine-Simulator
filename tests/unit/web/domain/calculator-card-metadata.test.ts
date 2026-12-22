@@ -8,10 +8,10 @@ import { calculatorHitChoices } from '../../../../src/web/src/domain/calculator'
 it('keeps the damage category independent of the casting talent and the curated pin order', async () => {
   const character = await getCharacter('varesa');
   const hits = calculatorHitChoices(character);
-  expect(hits.filter(hit => hit.common).map(hit => hit.hitId)).toEqual(['varesa.burst.param5', 'varesa.normal.param16']);
+  expect(hits.filter(hit => hit.common).map(hit => hit.ref.hitId)).toEqual(['varesa.burst.param5', 'varesa.normal.param16']);
   expect(hits[0]).toMatchObject({ code: '小q', group: 'plunge', source: '元素爆发' });
   const plunges = hits.filter(hit => hit.skillId === 'varesa.normal' && hit.group === 'plunge');
-  expect(Object.fromEntries(plunges.map(hit => [hit.hitId, hit.code]))).toEqual({
+  expect(Object.fromEntries(plunges.map(hit => [hit.ref.hitId, hit.code]))).toEqual({
     'varesa.normal.param6': 'x1', 'varesa.normal.param7': 'x2', 'varesa.normal.param8': 'x3',
     'varesa.normal.param14': 'x4', 'varesa.normal.param15': 'x5', 'varesa.normal.param16': 'x6',
   });
@@ -19,7 +19,7 @@ it('keeps the damage category independent of the casting talent and the curated 
   expect(characterMetadataSchema.safeParse(metadata).success).toBe(true);
   const legacy = calculatorHitChoices({ ...character, metadata });
   expect(legacy.some(hit => hit.common)).toBe(false);
-  expect(new Set(legacy.map(hit => hit.hitId))).toEqual(new Set(hits.map(hit => hit.hitId)));
+  expect(new Set(legacy.map(hit => hit.ref.hitId))).toEqual(new Set(hits.map(hit => hit.ref.hitId)));
 });
 
 it('rejects orphaned card references and repeated pins or types before adopting metadata', async () => {
@@ -47,7 +47,7 @@ it('curates Odette E > Q pinned hits, unique codes, slang aliases, and constella
     'odette.burst.param2', 'odette.burst.param1',
   ];
   const unequipped = calculatorHitChoices(character);
-  expect(unequipped.filter(hit => hit.common).map(hit => hit.hitId)).toEqual(expectedPinned);
+  expect(unequipped.filter(hit => hit.common).map(hit => hit.ref.hitId)).toEqual(expectedPinned);
   const skillHits = unequipped.filter(hit => hit.group === 'skill');
   const burstHits = unequipped.filter(hit => hit.group === 'burst');
   expect(skillHits).toHaveLength(12);
@@ -55,7 +55,7 @@ it('curates Odette E > Q pinned hits, unique codes, slang aliases, and constella
   expect(new Set(skillHits.map(hit => hit.code)).size).toBe(12);
   expect(new Set(burstHits.map(hit => hit.code)).size).toBe(4);
   expect(skillHits.some(hit => hit.code === '超导e')).toBe(false);
-  expect(Object.fromEntries(skillHits.map(hit => [hit.hitId, [hit.code, hit.alias]]))).toEqual({
+  expect(Object.fromEntries(skillHits.map(hit => [hit.ref.hitId, [hit.code, hit.alias]]))).toEqual({
     'odette.skill.param1': ['e1', 'e冰伤'],
     'odette.skill.param2': ['e2', '强化E冰伤'],
     'odette.skill.param3': ['e3', '强化E星超导'],
@@ -69,17 +69,17 @@ it('curates Odette E > Q pinned hits, unique codes, slang aliases, and constella
     'odette.c1.finale-conduct': ['1命e3', '一命额外强化E星超导'],
     'odette.c1.finale-swirl': ['1命e4', '一命额外强化E星扩散'],
   });
-  expect(Object.fromEntries(burstHits.map(hit => [hit.hitId, [hit.code, hit.alias]]))).toEqual({
+  expect(Object.fromEntries(burstHits.map(hit => [hit.ref.hitId, [hit.code, hit.alias]]))).toEqual({
     'odette.burst.param1': ['q1', 'Q冰伤'],
     'odette.burst.param2': ['q2', 'Q冰伤尾段'],
     'odette.c4.coordinated-conduct': ['4命协同1', '四命协同星超导'],
     'odette.c4.coordinated-swirl': ['4命协同2', '四命协同星扩散'],
   });
   for (const hit of [...skillHits, ...burstHits]) {
-    expect(hit.note, hit.hitId).toBeTruthy();
+    expect(hit.note, hit.ref.hitId).toBeTruthy();
   }
-  expect(unequipped.find(hit => hit.hitId === 'odette.burst.param1')?.note).toContain('<b>元素爆发</b>的<b>前3段</b>冰伤');
-  expect(unequipped.find(hit => hit.hitId === 'odette.burst.param1')?.note).toContain('单击，共3击');
+  expect(unequipped.find(hit => hit.ref.hitId === 'odette.burst.param1')?.note).toContain('<b>元素爆发</b>的<b>前3段</b>冰伤');
+  expect(unequipped.find(hit => hit.ref.hitId === 'odette.burst.param1')?.note).toContain('单击，共3击');
 
   const baseBuild: Build = {
     ...sources, character, weapon, artifactMain, dataVersion: character.dataVersion,
@@ -87,26 +87,26 @@ it('curates Odette E > Q pinned hits, unique codes, slang aliases, and constella
     weaponLevel: 1, weaponAscension: 0, refinement: 1, talents: { normal: 1, skill: 1, burst: 1 },
   };
   const c0Hits = calculatorHitChoices(character, baseBuild);
-  expect(c0Hits.filter(hit => hit.common).map(hit => hit.hitId)).toEqual([
+  expect(c0Hits.filter(hit => hit.common).map(hit => hit.ref.hitId)).toEqual([
     'odette.skill.param3', 'odette.skill.param4',
     'odette.skill.param6', 'odette.skill.param7',
     'odette.skill.param9', 'odette.skill.param10',
     'odette.burst.param2', 'odette.burst.param1',
   ]);
   for (const id of ['odette.c1.finale-conduct', 'odette.c1.finale-swirl']) {
-    expect(c0Hits.find(hit => hit.hitId === id)).toMatchObject({ available: false, common: false, requirement: '需要命座 1' });
+    expect(c0Hits.find(hit => hit.ref.hitId === id)).toMatchObject({ available: false, common: false, requirement: '需要命座 1' });
   }
-  expect(c0Hits.find(hit => hit.hitId === 'odette.c1.finale-conduct')?.note).toContain('<b>一命</b>，额外强化E，共舞结束额外触发，视为<b>星超导</b>反应伤害');
-  expect(c0Hits.find(hit => hit.hitId === 'odette.c1.finale-conduct')?.note).toContain('需要命座 1');
+  expect(c0Hits.find(hit => hit.ref.hitId === 'odette.c1.finale-conduct')?.note).toContain('<b>一命</b>，额外强化E，共舞结束额外触发，视为<b>星超导</b>反应伤害');
+  expect(c0Hits.find(hit => hit.ref.hitId === 'odette.c1.finale-conduct')?.note).toContain('需要命座 1');
 
   const staleCharacter = { ...character, metadata: { ...character.metadata, calculator: undefined } };
   const overlaid = calculatorHitChoices(staleCharacter, baseBuild, createTalentRankReader([{ build: baseBuild }]), character.metadata.calculator);
   expect(overlaid).toEqual(c0Hits);
 
   const c1Hits = calculatorHitChoices(character, { ...baseBuild, constellation: 1 });
-  expect(c1Hits.filter(hit => hit.common).map(hit => hit.hitId)).toEqual(expectedPinned);
+  expect(c1Hits.filter(hit => hit.common).map(hit => hit.ref.hitId)).toEqual(expectedPinned);
   for (const id of ['odette.c1.finale-conduct', 'odette.c1.finale-swirl']) {
-    expect(c1Hits.find(hit => hit.hitId === id)).toMatchObject({ available: true, common: true });
+    expect(c1Hits.find(hit => hit.ref.hitId === id)).toMatchObject({ available: true, common: true });
   }
 });
 
@@ -126,7 +126,7 @@ it('curates Stellar-system calculator groups, pinned hits, unique codes, and ric
     expect(curatedBuffs.length, id).toBeGreaterThan(0);
 
     const choices = calculatorHitChoices(character);
-    const choicesById = new Map(choices.map(choice => [choice.hitId, choice]));
+    const choicesById = new Map(choices.map(choice => [choice.ref.hitId, choice]));
     const curatedGroups = new Set(calculator!.groups!.map(group => group.type));
     const codesByGroup = new Map<string, Set<string>>();
     for (const choice of choices.filter(item => curatedGroups.has(item.group))) {
@@ -246,7 +246,7 @@ it('curates groups, pins, hits, and combat buffs across all 154 characters clean
     assertCleanCalculatorStrings(calc!, character.id);
 
     const choices = calculatorHitChoices(character);
-    const choiceIds = new Set(choices.map(choice => choice.hitId));
+    const choiceIds = new Set(choices.map(choice => choice.ref.hitId));
     for (const pinnedId of calc!.pinnedHits!) {
       expect(choiceIds.has(pinnedId), `${character.id}: pinned hit ${pinnedId} missing in choices`).toBe(true);
     }
@@ -259,9 +259,9 @@ it('curates groups, pins, hits, and combat buffs across all 154 characters clean
       expect(seen.has(choice.code), `${character.id}: duplicate code "${choice.code}" in ${choice.group}`).toBe(false);
       seen.add(choice.code);
       codesByGroup.set(choice.group, seen);
-      const entry = calc!.hits?.[choice.hitId];
-      expect(entry?.alias?.trim(), `${character.id}: hit ${choice.hitId} missing alias`).toBeTruthy();
-      expect(entry?.note?.trim(), `${character.id}: hit ${choice.hitId} missing note`).toBeTruthy();
+      const entry = calc!.hits?.[choice.ref.hitId];
+      expect(entry?.alias?.trim(), `${character.id}: hit ${choice.ref.hitId} missing alias`).toBeTruthy();
+      expect(entry?.note?.trim(), `${character.id}: hit ${choice.ref.hitId} missing note`).toBeTruthy();
     }
 
     const meta = character.metadata;
@@ -397,7 +397,7 @@ it('offers Fontaine Arkhe hits without reactions and checks the curated card tex
     const hitId = `${id}.${suffix}`;
     const hits = character.talents.flatMap(talent => talent.hits);
     const choices = calculatorHitChoices(character);
-    expect(choices.find(choice => choice.hitId === hitId), hitId).toMatchObject({ available: true, group: category });
+    expect(choices.find(choice => choice.ref.hitId === hitId), hitId).toMatchObject({ available: true, group: category });
     expect(hits.find(hit => hit.id === hitId), hitId).toMatchObject({ category, reactions: false });
 
     const controlSuffix = reactionControls[id];
@@ -406,7 +406,7 @@ it('offers Fontaine Arkhe hits without reactions and checks the curated card tex
       const control = hits.find(hit => hit.id === controlId);
       expect(control, controlId).toBeDefined();
       expect(control?.reactions, controlId).not.toBe(false);
-      expect(choices.find(choice => choice.hitId === controlId)?.available, controlId).toBe(true);
+      expect(choices.find(choice => choice.ref.hitId === controlId)?.available, controlId).toBe(true);
     }
 
     assertRefinedCharacterCards(character);
@@ -449,8 +449,8 @@ it('offers each Sumeru character’s main hit with the curated category, aliases
     const hitId = id + '.' + suffix;
     assertRefinedCharacterCards(character);
     const choices = calculatorHitChoices(character);
-    expect(choices.find(choice => choice.hitId === hitId), id).toMatchObject({ group, available: true, common: true });
-    expect(choices.filter(row => row.common).map(row => row.hitId)).toEqual(character.metadata.calculator!.pinnedHits);
+    expect(choices.find(choice => choice.ref.hitId === hitId), id).toMatchObject({ group, available: true, common: true });
+    expect(choices.filter(row => row.common).map(row => row.ref.hitId)).toEqual(character.metadata.calculator!.pinnedHits);
   }
 }, 15000);
 

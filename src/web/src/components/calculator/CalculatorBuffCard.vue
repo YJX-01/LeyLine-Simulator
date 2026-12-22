@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import {
+  buffDisplayName,
   buffOriginTone,
   buffScopeInfo,
   buffValueTone,
   calculatorFieldKey,
+  isBuffCardLocked,
   resolveCalculatorFactMax,
   type BuffCardTier,
   type CalculatorBuffCard,
@@ -48,7 +50,7 @@ function fieldInputId(field: CalculatorBuffCardField) {
 }
 
 function cardScope() {
-  return buffScopeInfo(props.card.recipientScope);
+  return buffScopeInfo(props.card.primary.recipientScope ?? 'owner');
 }
 
 function cardValueTone(relevant: boolean) {
@@ -62,7 +64,7 @@ function cardValueTone(relevant: boolean) {
 }
 
 function checkboxLabel(): string {
-  return [props.card.source, props.card.title, props.card.valueText].filter(Boolean).join(' / ');
+  return [props.card.primary.source, buffDisplayName(props.card.primary), props.card.valueText].filter(Boolean).join(' / ');
 }
 </script>
 
@@ -73,10 +75,10 @@ function checkboxLabel(): string {
         :name="card.primary.name"
         :alias="card.primary.alias"
         :code="card.primary.code"
-        :origin-tag="card.originTag"
+        :origin-tag="card.primary.originTag"
         :origin-tone="card.relevant ? buffOriginTone(card.primary) : 'neutral'"
         :portrait-tone="card.relevant ? buffOriginTone(card.primary) : 'neutral'"
-        :source="card.source"
+        :source="card.primary.source"
         :scope-tag="cardScope()?.label"
         :scope-tone="card.relevant ? cardScope()?.tone : 'neutral'"
         :note="note"
@@ -97,7 +99,7 @@ function checkboxLabel(): string {
         </template>
         <template #trailing>
           <button
-            v-if="card.locked"
+            v-if="isBuffCardLocked(card)"
             type="button"
             class="buff-lock-icon"
             :class="{ 'is-unlocked': unlocked }"

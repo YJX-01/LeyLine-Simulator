@@ -32,7 +32,7 @@ import { stripSeparatorDot } from '../nle/layers';
 
 export type TimelineRecord = Project['timeline'][number];
 
-export interface InspectorTalentInputEntry {
+export type InspectorTalentInputEntry = {
   id: string;
   label: string;
   min: number;
@@ -41,23 +41,23 @@ export interface InspectorTalentInputEntry {
   unit: QuantityUnit;
   value: number | null | undefined;
   isCounterCharge?: boolean;
-}
+};
 
-export interface InspectorCaptureSpec {
+export type InspectorCaptureSpec = {
   sourceSkillId: string;
   sourceKind: 'action-or-capture' | 'capture-only';
   recordId: string | null | undefined;
   phase: 'before' | 'after' | null | undefined;
   candidates: { id: string; timeMs: number; label: string; kind: 'action' | 'capture' }[];
-}
+};
 
-export interface InspectorBuffIconSummary {
+export type InspectorBuffIconSummary = {
   id: string;
   icon: CalculatorBuff['icon'];
   tone?: CardTone;
   label: string;
   rows: readonly (readonly [string, string])[];
-}
+};
 
 export interface TimelineDamageDiagnosis {
   criticalDamage: number | null;
@@ -66,45 +66,40 @@ export interface TimelineDamageDiagnosis {
   activeBuffIcons: InspectorBuffIconSummary[];
   buffs: CalculatorBuff[];
   damageRequest: DamageRequest | null;
-  intervals: CombatConditions;
-  factFields: (CalculatorFactField & { label: string })[];
-  hitFacts: CalculatorFactSetting[];
-  mainPageFactKeys: Set<string>;
-  actorNames: ReadonlyMap<string, string>;
-  actorPanels: ReadonlyMap<string, AttributePanel>;
-  buildsByActorId: ReadonlyMap<string, Build>;
-  effectiveEnemy: Enemy;
-  hitElement?: Element;
-  guaranteedCrit: boolean;
-  standalone?: ProjectReaction;
-  hasCoordinatedDealer: boolean;
-  coordinatedDealerId: string;
   blockingErrors: string[];
   talentInputs: InspectorTalentInputEntry[];
-  hitInputs: NonNullable<Talent['inputs']>;
-  constellation: number;
-  queryFacts?: CharacterDefinition['metadata']['facts'];
-  reactionChoices: (keyof typeof reactionNames)[];
-  hitOrdinalSpec?: { repetitions: number; value?: number };
-  partyInfusionSpec?: { options: [PartyInfusionElement, string[]][]; value: string };
-  personalInfusionSpec?: {
-    spec: CalculatorPersonalInfusionSpec;
-    key: string;
-    element: string;
-    label: string;
-    value: boolean;
+  standalone?: ProjectReaction;
+  hitElement?: Element;
+  effectiveEnemy: Enemy;
+  context: {
+    intervals: CombatConditions;
+    factFields: (CalculatorFactField & { label: string })[];
+    hitFacts: CalculatorFactSetting[];
+    mainPageFactKeys: Set<string>;
+    actorNames: ReadonlyMap<string, string>;
+    actorPanels: ReadonlyMap<string, AttributePanel>;
+    buildsByActorId: ReadonlyMap<string, Build>;
+    coordinatedDealerId: string;
+    constellation: number;
   };
-  absorbedElementSpec?: {
-    spec: CalculatorAbsorbedElementSpec;
-    value: string;
+  controls: {
+    hitInputs: NonNullable<Talent['inputs']>;
+    queryFacts?: CharacterDefinition['metadata']['facts'];
+    reactionChoices: (keyof typeof reactionNames)[];
+    hitOrdinalSpec?: { repetitions: number; value?: number };
+    partyInfusionSpec?: { options: [PartyInfusionElement, string[]][]; value: string };
+    personalInfusionSpec?: {
+      spec: CalculatorPersonalInfusionSpec;
+      key: string;
+      element: string;
+      label: string;
+      value: boolean;
+    };
+    absorbedElementSpec?: { spec: CalculatorAbsorbedElementSpec; value: string };
+    radianceSpec?: { spec: CalculatorRadianceSpec; options: readonly string[]; value: string };
+    extraEventFields: (CalculatorMainPageEventField & { label: string; value: Value | null | undefined })[];
+    captureSpec?: InspectorCaptureSpec;
   };
-  radianceSpec?: {
-    spec: CalculatorRadianceSpec;
-    options: readonly string[];
-    value: string;
-  };
-  extraEventFields: (CalculatorMainPageEventField & { label: string; value: Value | null | undefined })[];
-  captureSpec?: InspectorCaptureSpec;
 }
 
 export function getHitRecipientActorIds(record: TimelineRecord): string[] {

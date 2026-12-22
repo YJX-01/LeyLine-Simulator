@@ -18,7 +18,7 @@ import { effectiveHitElement } from '@leyline/schema/hit-bindings';
 import type { findBuildHit } from '@leyline/schema';
 import { putHitFact, subjectFacts, partyInfusionFact, partyInfusionOptions, type FactSubject, type CalculationBinding, type CalculationBundle, type CombatConditions, type DamageRequest, type PartyInfusionElement, type Project, type RequiredInput, type Value } from '@leyline/schema';
 import { realElementLabel } from '../../shared/workbench-labels';
-import { nextRecordId } from '../../workbench/workbench-project';
+import { nextRecordId } from '../../workbench/project-mutations';
 import type { Build, CalculationFact } from '@leyline/schema';
 
 /** Return a shallow copy of a project with timeline auto-expansion disabled for single-hit evaluation. */

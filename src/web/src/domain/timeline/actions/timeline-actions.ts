@@ -3,7 +3,6 @@ import {
   createFieldPresenceReader,
   createTalentRankReader,
   DEFAULT_PROJECT_TIMING,
-  projectSchema,
   talentParameterAt,
   type ActionKind,
   type CancelActionKind,
@@ -11,8 +10,8 @@ import {
   type ProjectTimingSettings,
   type TimingSource,
 } from '@leyline/schema';
-import { addFieldChange, addSkillAction } from '../../workbench/real-project';
-import { nextRecordId } from '../../workbench/workbench-project';
+import { addFieldChange, addSkillAction } from '../../workbench/project-mutations';
+import { nextRecordId } from '../../workbench/project-mutations';
 import type { CharacterActionDef, QuickActionKind } from './timeline-action-types';
 import { countNormalComboSteps, formatActionDefinitionBadge } from './action-badge-format';
 import { clampTimeMs } from './timeline-scale';
@@ -21,7 +20,7 @@ export const DEFAULT_SWAP_INTERVAL_MS = 200;
 
 export type { QuickActionKind } from './timeline-action-types';
 
-export interface ActionTimingEstimate {
+export type ActionTimingEstimate = {
   kind: ActionKind;
   windupMs: number;
   activeMs: number;
@@ -30,28 +29,20 @@ export interface ActionTimingEstimate {
   estimated: boolean;
   timingSource: TimingSource;
   gapReason?: string;
-}
+};
 
-export interface QuickActionResult {
+export type QuickActionResult = {
   recordId: string;
   switchRecordId?: string;
   nextCursorMs: number;
   nextComboStep: number;
   label: string;
   notice?: string;
-}
+};
 
 export type FieldPresenceReader = ReturnType<typeof createFieldPresenceReader>;
-
-export interface OnFieldResolution {
-  actorId: string | undefined;
-  source: 'switch' | 'interval' | 'default' | 'override' | 'none';
-}
-
-export interface OnFieldResolver {
-  readonly boundaryTimesMs: readonly number[];
-  resolveAt(timeMs: number, record?: Project['timeline'][number]): OnFieldResolution;
-}
+export type OnFieldResolution = { actorId: string | undefined; source: 'switch' | 'interval' | 'default' | 'override' | 'none' };
+export type OnFieldResolver = { readonly boundaryTimesMs: readonly number[]; resolveAt(timeMs: number, record?: Project['timeline'][number]): OnFieldResolution };
 
 /**
  * Unified on-field resolver shared by both timeline canvas spans and explicit swap insertion.
@@ -297,8 +288,7 @@ function addUtilityAction(
     timeMs: clampTimeMs(timeMs),
     order: Math.max(-1, ...project.timeline.map(entry => entry.order)) + 1,
   };
-  const parsed = projectSchema.parse({ ...project, timeline: [...project.timeline, record] });
-  project.timeline.push(parsed.timeline[parsed.timeline.length - 1]);
+  project.timeline.push(record);
   return id;
 }
 
@@ -310,7 +300,7 @@ export function formatActionVariantBadge(
   return formatActionDefinitionBadge(actionDef, variant, holdDurationMs);
 }
 
-export interface AddQuickActionParams {
+export type AddQuickActionParams = {
   actorId: string;
   kind: QuickActionKind;
   timeMs: number;
@@ -322,9 +312,8 @@ export interface AddQuickActionParams {
   smartSwitch?: boolean;
   swapIntervalMs?: number;
   timing?: ProjectTimingSettings;
-  /** True when user explicitly clicked/placed at a chosen timestamp rather than continuing from cursor. */
   explicitAnchor?: boolean;
-}
+};
 
 function quickActionToActionKind(kind: QuickActionKind): ActionKind {
   if (kind === 'switch') return 'swap';

@@ -25,8 +25,8 @@ import {
   editProjectBuff,
   projectTimelineView,
 } from '../../../../src/web/src/domain/timeline';
-import { addActorFromBuild, addSelectedHit, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
-import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
+import { addActorFromBuild, addSelectedHit, defaultEnemy } from '../../../../src/web/src/domain/workbench/project-mutations';
+import { createEmptyProject } from '../../../../src/web/src/domain/workbench/project-mutations';
 
 it('presets Mavuika C4 to the minimum cast cost while allowing her pre-C4 buff to decay to zero', () => {
   const type = { kind: 'quantity', unit: 'scalar' } as const;
@@ -221,7 +221,7 @@ describe('polar field global buff and timeline global buff editing', () => {
     expect(polar).toBeDefined();
     expect(polar?.name).toBe('极星辉域');
     expect(polar?.originTag).toBe('领域');
-    expect(polar?.stacks).toMatchObject({ key: 'stellarAttachments', max: 12 });
+    expect(polar?.controls.stacks).toMatchObject({ key: 'stellarAttachments', max: 12 });
 
     // Without polar field enabled, direct stellar-conduct coefficient is 1.0
     const offRes = evaluateTimeline(prepareCalculatorEvaluationProject(doc.project, doc.actorId, record.id));
@@ -282,7 +282,7 @@ describe('polar field global buff and timeline global buff editing', () => {
     expect(cryoRes?.globalKind).toBe('resonance');
     expect(polarField).toBeDefined();
     expect(polarField?.globalKind).toBe('field');
-    expect(polarField?.maxStacks).toBe(12);
+    expect(polarField?.stacks?.max).toBe(12);
 
     // Adding Polar Field without explicit stacks defaults to 0 layers (not 12).
     const defaultPolarId = addTimelineBuff(project, { actorId: polarField!.actorId, ref: polarField!.ref, startMs: 0, durationMs: 7000 });
@@ -306,12 +306,12 @@ describe('polar field global buff and timeline global buff editing', () => {
     // Both confirmed global buffs appear on globalBuffs (editable) and NOT duplicated on actor lanes
     const globalCryoBar = view.globalBuffs.find(bar => bar.recordId === cryoBuffId);
     const globalPolarBar = view.globalBuffs.find(bar => bar.recordId === polarBuffId);
-    expect(globalCryoBar?.isConfirmedRecord).toBe(true);
+    expect(globalCryoBar?.meta.isConfirmedRecord).toBe(true);
     expect(globalCryoBar?.globalKind).toBe('resonance');
-    expect(globalPolarBar?.isConfirmedRecord).toBe(true);
+    expect(globalPolarBar?.meta.isConfirmedRecord).toBe(true);
     expect(globalPolarBar?.globalKind).toBe('field');
-    expect(globalPolarBar?.stacks).toBe(6);
-    expect(globalPolarBar?.maxStacks).toBe(12);
+    expect(globalPolarBar?.meta.stacks).toBe(6);
+    expect(globalPolarBar?.meta.maxStacks).toBe(12);
     for (const lane of view.byActor.values()) {
       expect(lane.buffs.some(bar => bar.recordId === cryoBuffId || bar.recordId === polarBuffId)).toBe(false);
     }
@@ -376,7 +376,7 @@ describe('polar field global buff and timeline global buff editing', () => {
     const geoResult = evaluateTimeline(geoDendroProject);
     expect(geoResult.points.find(p => p.id === geoIn)!.value!).toBeGreaterThan(geoResult.points.find(p => p.id === geoOut)!.value!);
     const geoView = projectTimelineView(geoDendroProject, geoResult);
-    expect(geoView.globalBuffs.find(bar => bar.recordId === geoResBuffId)?.isConfirmedRecord).toBe(true);
+    expect(geoView.globalBuffs.find(bar => bar.recordId === geoResBuffId)?.meta.isConfirmedRecord).toBe(true);
 
     // 2. Full Moonsign + Superconduct team: 2 Moonsign (Flins + Columbina) + Cryo (Kaeya) + Electro (Fischl)
     const [flins, columbina, kaeya, fischl] = await Promise.all([

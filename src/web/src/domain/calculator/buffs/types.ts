@@ -2,6 +2,8 @@ import type { projectBuffContext } from '@leyline/engine';
 import type { Build, CalculationFact, DefinitionRef, FactSubject, Value } from '@leyline/schema';
 import type { CalculatorFactField, CalculatorFactSetting, hpChoice } from '../hits';
 
+export type BuffRecipientScope = 'owner' | 'team' | 'on-field' | 'target' | 'specific';
+
 export interface BuffAutoScale {
   kind: 'linear' | 'capped' | 'product';
   statKey: 'attack' | 'whiteAttack' | 'hp' | 'whiteHp' | 'defense' | 'whiteDefense' | 'elementalMastery' | 'energyRecharge';
@@ -22,8 +24,6 @@ export interface BuffAutoScale {
   };
 }
 
-export type BuffRecipientScope = 'owner' | 'team' | 'on-field' | 'target' | 'specific';
-
 export interface BuffEffectPart {
   target: string;
   scope: BuffRecipientScope;
@@ -39,50 +39,53 @@ export interface BuffEffectPart {
   autoScale?: BuffAutoScale;
 }
 
-export interface BuffModifierSpec {
+export type BuffModifierSpec = {
   id: string;
   target: string;
   requirements: CalculatorFactSetting[];
   part: BuffEffectPart;
-}
+};
+
+export type BuffControlSpec = {
+  fields: CalculatorFactField[];
+  fieldMaxes?: Record<string, number>;
+  toggleFact?: string;
+  toggleSubject?: FactSubject;
+  requirements: CalculatorFactSetting[];
+  optionalRequirements?: CalculatorFactSetting[];
+  anyRequirements?: CalculatorFactSetting[][][];
+  stacks?: { key: string; max: number; subject?: FactSubject; allowZero?: boolean; defaultValue?: number };
+  hp?: ReturnType<typeof hpChoice>;
+};
+
+export type BuffTriggerMeta = {
+  skill?: string;
+  confirm?: boolean;
+  guaranteed?: boolean;
+  timing?: { durationMs: number; maxLayers: number; source?: string; remainingMs?: number };
+};
+
+export type BuffRuntimeFacts = {
+  derived?: Record<string, CalculationFact>;
+  team?: Record<string, CalculationFact>;
+  interval?: Record<string, Value>;
+};
 
 export interface CalculatorBuffEvaluationEntry {
   id: string;
   ownerId: string;
   effect: DefinitionRef;
-  relevant?: boolean;
-  inherent?: boolean;
   target: string;
   modifiers: { id: string; target: string }[];
-  priority?: number;
-  stacking?: { group: string; retain: string; maxStacks: number };
-  nonDamageWhenUnused?: boolean;
   checked: boolean;
   explicit: boolean;
-  toggleFact?: string;
-  toggleSubject?: FactSubject;
-  guaranteedTrigger?: boolean;
-  hasPredicateFact?: boolean;
-  hasValueFact?: boolean;
-  hitSatisfied?: boolean;
-  teammate?: boolean;
-  derivedTeamFacts?: Record<string, CalculationFact>;
-  requirements: CalculatorFactSetting[];
-  optionalRequirements?: CalculatorFactSetting[];
-  anyRequirements?: CalculatorFactSetting[][][];
-  derivedFacts?: Record<string, CalculationFact>;
-  intervalFacts?: Record<string, Value>;
-  fields: CalculatorFactField[];
-  fieldMaxes?: Record<string, number>;
-  stacks?: { key: string; max: number; subject?: FactSubject; allowZero?: boolean; defaultValue?: number };
-  hp?: ReturnType<typeof hpChoice>;
   disabled: boolean;
-  triggerSkill?: string;
-  confirmTrigger?: boolean;
-  unknownExpiry?: boolean;
-  triggerTime?: number;
-  capturedStats?: { recordId: string; attributes: string[] };
-  timing?: { durationMs: number; maxLayers: number; source?: string; remainingMs?: number };
+  relevant?: boolean;
+  inherent?: boolean;
+  exclusive?: { group: string; priority: number };
+  trigger?: BuffTriggerMeta;
+  facts?: BuffRuntimeFacts;
+  controls: BuffControlSpec;
 }
 
 export interface CalculatorBuff extends CalculatorBuffEvaluationEntry {
@@ -104,28 +107,12 @@ export interface CalculatorBuff extends CalculatorBuffEvaluationEntry {
 
 export type BuffEntity = Build['character'] | NonNullable<Build['weapon']> | Build['sets'][number];
 
-export type BuffFactSource = Pick<CalculatorBuffEvaluationEntry, 'ownerId' | 'derivedFacts' | 'derivedTeamFacts' | 'intervalFacts'>;
+export type BuffFactSource = Pick<CalculatorBuffEvaluationEntry, 'ownerId' | 'facts'>;
 
 export type BuffSelection = Pick<
   CalculatorBuffEvaluationEntry,
-  | 'id'
-  | 'disabled'
-  | 'triggerSkill'
-  | 'confirmTrigger'
-  | 'explicit'
-  | 'checked'
-  | 'requirements'
-  | 'anyRequirements'
-  | 'stacks'
-  | 'hp'
-  | 'toggleFact'
-  | 'toggleSubject'
-  | 'guaranteedTrigger'
-  | 'hasPredicateFact'
-  | 'hasValueFact'
-  | 'hitSatisfied'
-  | 'teammate'
-> & BuffFactSource;
+  'id' | 'ownerId' | 'disabled' | 'explicit' | 'checked' | 'trigger' | 'facts' | 'controls'
+>;
 
 export type RuntimeBuffContext = NonNullable<ReturnType<typeof projectBuffContext>>;
 export type RuntimeEffectInstance = RuntimeBuffContext['instances'] extends Map<string, (infer V)[]> ? V : never;

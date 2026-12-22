@@ -61,25 +61,25 @@ const overrideRecord = computed(() =>
 const actorName = computed(() => actorLabel(props.project, props.item.actorId));
 const variables = computed(() => listActorStateVariables(props.project, props.result, props.item.actorId));
 const currentVariable = computed(() =>
-  variables.value.find(entry => entry.key === (overrideRecord.value?.stateKey ?? props.item.stateKey)),
+  variables.value.find(entry => entry.key === (overrideRecord.value?.stateKey ?? props.item.variable.key)),
 );
 
 const startMs = computed(() => overrideRecord.value?.startMs ?? props.item.startMs);
 const endMs = computed(() => overrideRecord.value?.endMs ?? props.item.endMs);
 const durationMs = computed(() => Math.max(1, endMs.value - startMs.value));
-const defaultDurationMs = computed(() => currentVariable.value?.defaultDurationMs ?? props.item.defaultDurationMs);
+const defaultDurationMs = computed(() => currentVariable.value?.defaultDurationMs ?? props.item.variable.defaultDurationMs);
 
-const isRatio = computed(() => currentVariable.value?.isRatio ?? props.item.isRatio);
-const capacity = computed(() => currentVariable.value?.capacity ?? props.item.capacity);
-const valueType = computed(() => currentVariable.value?.type ?? props.item.valueType);
+const isRatio = computed(() => currentVariable.value?.isRatio ?? props.item.variable.isRatio);
+const capacity = computed(() => currentVariable.value?.capacity ?? props.item.variable.capacity);
+const valueType = computed(() => currentVariable.value?.type ?? props.item.variable.type);
 
 const stateCard = computed(() =>
   buildTimelineStateCardView(
     props.project,
     props.item.actorId,
     {
-      key: props.item.stateKey,
-      label: props.item.stateLabel,
+      key: props.item.variable.key,
+      label: props.item.variable.label,
       type: valueType.value,
       capacity: capacity.value,
       isRatio: isRatio.value,
@@ -137,7 +137,7 @@ const maxDisplayValue = computed(() => {
 
 const quickPresets = computed(() =>
   stateValueQuickPresets({
-    key: props.item.stateKey,
+    key: props.item.variable.key,
     type: valueType.value,
     capacity: capacity.value,
     isRatio: isRatio.value,
@@ -159,7 +159,7 @@ function commitChange(patch: { startMs?: number; endMs?: number; value?: Value }
   emit('state-edit', {
     kind: 'create',
     actor: props.item.actorId,
-    stateKey: props.item.stateKey,
+    stateKey: props.item.variable.key,
     startMs: nextStart,
     endMs: nextEnd,
     value: patch.value ?? currentValue.value,
@@ -297,7 +297,7 @@ function commitNumericRaw(rawDisplay: number) {
               <div class="state-field-row">
                 <span class="state-field-label">{{ isRatio ? '当前比例（%）' : '当前层数 / 数值' }}</span>
                 <NumberStepper
-                  :label="isRatio ? `${item.stateLabel}（%）` : item.stateLabel"
+                  :label="isRatio ? `${item.variable.label}（%）` : item.variable.label"
                   :model-value="numericDisplayValue"
                   :minimum="0"
                   :maximum="maxDisplayValue"

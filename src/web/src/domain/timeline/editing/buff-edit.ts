@@ -7,7 +7,7 @@ import {
 } from '@leyline/engine';
 import {
   definitionKey,
-  projectSchema,
+  timelineBuffSchema,
   type DefinitionRef,
   type FactSubject,
   type Project,
@@ -15,6 +15,7 @@ import {
   type TimelineBuff,
   type Value,
 } from '@leyline/schema';
+import { clonePlain } from '../../shared/clone';
 import {
   calculatorEffectControls,
   resolveBuffRecipientScope,
@@ -84,29 +85,6 @@ export type TimelineProjectBuffEdit =
   | { kind: 'split'; id: string; splitMs: number; recipientId: string }
   | { kind: 'ungroup'; id: string };
 
-export interface ResolvedTimelineBuff {
-  buff: TimelineBuff;
-  ownerId: string;
-  ref: DefinitionRef;
-  grants: BuildGrant[];
-  globalKind?: TimelineGlobalBuffKind;
-  globalLabel?: string;
-  scope: BuffRecipientScope;
-  supportsRecipient: boolean;
-  isEvent: boolean;
-  isPermanent: boolean;
-  isHandoff: boolean;
-  explicit: boolean;
-  startMs: number;
-  endMs: number;
-  maxDurationMs?: number;
-  disabled: boolean;
-  instanceIds: string[];
-  stackControl?: { key: string; max: number; subject?: FactSubject; allowZero?: boolean; defaultValue?: number };
-  parentId?: string;
-  recipientId?: string;
-}
-
 function isMixedOwnerAndTeammateFieldBuff(grants: readonly BuildGrant[]): boolean {
   return grants.some(grant => grant.effect.recipient.role === 'owner')
     && grants.some(grant => {
@@ -126,18 +104,6 @@ function aggregateGrantScope(grants: readonly BuildGrant[]): BuffRecipientScope 
   return 'owner';
 }
 
-export interface AddTimelineBuffParams {
-  actorId: string;
-  ref: DefinitionRef;
-  startMs: number;
-  endMs?: number;
-  durationMs?: number;
-  parentId?: string;
-  stacks?: number;
-  recipientId?: string;
-  facts?: Record<string, Value>;
-}
-
 export function nextTimelineBuffId(project: Project): string {
   const used = new Set<string>([
     ...project.timeline.map(record => record.id),
@@ -148,10 +114,7 @@ export function nextTimelineBuffId(project: Project): string {
   return `buff-${index}`;
 }
 
-export function resolveTimelineBuff(
-  project: Project,
-  buff: TimelineBuff,
-): ResolvedTimelineBuff | null {
+export function resolveTimelineBuff(project: Project, buff: TimelineBuff) {
   const targetKey = definitionKey(buff.buff);
   const matchedEntries = collectActorTimelineGrants(project, buff.actorId).filter(({ grant }) =>
     definitionKey(grant.effect.buff ?? grant.effect.identity) === targetKey
@@ -242,7 +205,20 @@ export function resolveTimelineBuff(
  * Adds a buff object directly to `project.buffs` without touching
  * `project.timeline` or any damage record facts/applications.
  */
-export function addTimelineBuff(project: Project, params: AddTimelineBuffParams): string {
+export function addTimelineBuff(
+  project: Project,
+  params: {
+    actorId: string;
+    ref: DefinitionRef;
+    startMs: number;
+    endMs?: number;
+    durationMs?: number;
+    parentId?: string;
+    stacks?: number;
+    recipientId?: string;
+    facts?: Record<string, Value>;
+  },
+): string {
   const actor = project.candidate.actors.find(entry => entry.id === params.actorId);
   if (!actor?.build) throw new Error('请选择持有增益的队员。');
 
@@ -353,8 +329,7 @@ export function addTimelineBuff(project: Project, params: AddTimelineBuffParams)
     ...(Object.keys(facts).length ? { facts } : {}),
   };
 
-  (project.buffs ??= []).push(entry);
-  projectSchema.parse(project);
+  (project.buffs ??= []).push(timelineBuffSchema.parse(entry));
   return id;
 }
 
@@ -382,10 +357,9 @@ export function splitTimelineBuff(
     recipientId,
     ...(entry.parentId ? { parentId: entry.parentId } : {}),
     ...(entry.disabled ? { disabled: true } : {}),
-    ...(entry.facts ? { facts: JSON.parse(JSON.stringify(entry.facts)) as Record<string, Value> } : {}),
+    ...(entry.facts ? { facts: clonePlain(entry.facts) } : {}),
   };
-  (project.buffs ??= []).push(tail);
-  projectSchema.parse(project);
+  (project.buffs ??= []).push(timelineBuffSchema.parse(tail));
   return nextId;
 }
 

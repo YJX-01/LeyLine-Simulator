@@ -61,7 +61,6 @@ defineProps<{
   previewIntervalRange: (intervalId: string | undefined, baseStartMs: number, baseEndMs: number) => { startMs: number; endMs: number };
   previewBuffRange: (recordId: string | undefined, baseStartMs: number, baseEndMs: number) => { startMs: number; endMs: number };
   visibleSubTracks: (actorId: string) => SubTrackSpec[];
-  isSlimLane: (actorId: string, subId: TimelineLayerId) => boolean;
   laneDynamicStyle: (actorId: string, subId: TimelineLayerId) => Record<string, string> | undefined;
   globalBuffLaneStyle: Record<string, string>;
 }>();
@@ -293,7 +292,7 @@ function handleSubLanePointerDown(event: PointerEvent, actorId: string) {
               v-for="sub in visibleSubTracks(actor.id)"
               :key="`${actor.id}-head-${sub.id}`"
               class="h-sub-head"
-              :class="[{ focused: actor.id === activeActorId && focusLayer === sub.id && !(sub.id === 'buffs' && focusGlobalBuffs), slim: isSlimLane(actor.id, sub.id) }, `head-${sub.id}`]"
+              :class="[{ focused: actor.id === activeActorId && focusLayer === sub.id && !(sub.id === 'buffs' && focusGlobalBuffs) }, `head-${sub.id}`]"
               :style="laneDynamicStyle(actor.id, sub.id)"
               @click="emit('focus-layer', sub.id as FocusLayerId, actor.id)"
             >
@@ -327,7 +326,6 @@ function handleSubLanePointerDown(event: PointerEvent, actorId: string) {
             :class="[
               `lane-${sub.id}`,
               {
-                slim: isSlimLane(actor.id, sub.id),
                 focused: actor.id === activeActorId && focusLayer === sub.id && !(sub.id === 'buffs' && focusGlobalBuffs),
                 locked: sub.editable && lockedLayers[sub.id as EditableLayerId],
               },

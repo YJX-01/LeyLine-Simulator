@@ -27,8 +27,8 @@ import type {
   StatKey,
   Value,
 } from '@leyline/schema';
-import type { CalculatorBuff, CalculatorHitChoice, CardTone } from '../calculator/worker';
-import type { SingleContributorReaction } from '../workbench/real-project';
+import type { CalculatorBuff, CalculatorHitChoice, CardTone } from '../calculator';
+import type { SingleContributorReaction } from '../workbench/project-mutations';
 
 export type AnalysisSourceKind = 'calculator' | 'timeline';
 export type TimelineAnalysisScope = 'selection' | 'time-range' | 'objective' | 'all';

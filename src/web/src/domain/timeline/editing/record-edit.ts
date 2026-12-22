@@ -8,7 +8,7 @@ import {
   type Value,
 } from '@leyline/schema';
 import { setDamageSelected } from '../../workbench/axis-input';
-import { addAttributeCapture } from '../../workbench/real-project';
+import { addAttributeCapture } from '../../workbench/project-mutations';
 import { editProjectBuff, ungroupTimelineBuff } from './buff-edit';
 import {
   appendActionDerivedHit,

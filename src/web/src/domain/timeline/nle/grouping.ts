@@ -4,9 +4,8 @@ import {
   type Project,
   type ProjectTimingSettings,
   type TimelineBuff,
-  type TimelineExpansionConflict,
-  type TimelineScheduleReport,
 } from '@leyline/schema';
+import { clonePlain } from '../../shared/clone';
 import { hydrateProjectActionStates, syncProjectBuiltinDefinitions } from '../../workbench/action-states-hydration';
 import { collectCascadeDeletedRecordIds, defaultEnemy } from '../../workbench/axis-input';
 import { newAxisTiming } from '../actions/project-timing';
@@ -24,14 +23,6 @@ import {
 
 export { hydrateProjectActionStates } from '../../workbench/action-states-hydration';
 
-export interface UpdateTimingOutcome {
-  status: BatchCommandStatus;
-  schedule?: TimelineScheduleReport;
-  blockedLayers: EditableLayerId[];
-  conflicts?: TimelineExpansionConflict[];
-  message: string;
-}
-
 export function shouldAutoExpandProject(
   project: Pick<Project, 'timing'>,
   timingOverride?: ProjectTimingSettings,
@@ -44,7 +35,7 @@ export function createProjectFromTeam(
   teamProject: Project,
   defaultTiming?: ProjectTimingSettings,
 ): Project {
-  const next = JSON.parse(JSON.stringify(teamProject)) as Project;
+  const next = clonePlain(teamProject);
   next.id = crypto.randomUUID();
   next.name = `${teamName} 新轴`;
   next.candidate.id = `${next.id}-candidate`;
@@ -284,7 +275,7 @@ function applyTimingOverride(
   id: string,
   edit: Extract<TimelineRecordEdit, { field: 'durationOverrideMs' | 'resetTimeOverride' }>,
 ) {
-  const draft: Project = JSON.parse(JSON.stringify(project));
+  const draft: Project = clonePlain(project);
   editTimelineRecord(draft, id, edit);
   applyTimelineSnapshot(project, projectSchema.parse(draft));
   return true;
@@ -310,14 +301,14 @@ export function resetDerivedTimeOverride(project: Project, recordId: string): bo
 export function runUpdateProjectTiming(
   ctx: Pick<TimelineBatchContext, 'project' | 'lockedLayers' | 'command'>,
   next: ProjectTimingSettings,
-): UpdateTimingOutcome {
+) {
   const nextTiming: ProjectTimingSettings = { ...next, delaysMs: { ...next.delaysMs } };
   ctx.command(draft => {
     draft.timing = nextTiming;
   }, { skipSpawn: true, skipBuffSpawn: true });
   return {
-    status: 'applied',
-    blockedLayers: [],
+    status: 'applied' as BatchCommandStatus,
+    blockedLayers: [] as EditableLayerId[],
     message: `已保存当前轴操作延迟设置（${next.mode === 'optimal' ? '理论 0ms' : '实战延迟'}）`,
   };
 }

@@ -36,6 +36,7 @@ import {
 } from '@leyline/schema';
 import { authoredHit, hitOrdinaryReactions } from '@leyline/schema/hit-bindings';
 import {
+  buffDisplayName,
   buffOriginTone,
   buildCalculatorBuffCards,
   buildCalculatorFactFields,
@@ -51,6 +52,7 @@ import {
   calculatorPersonalInfusion,
   damageGroupNames,
   emptyDamageRequest,
+  isBuffCardLocked,
   prepareCalculatorEvaluationProject,
   reactionNames,
   reconcileCalculatorHitState,
@@ -61,8 +63,8 @@ import {
   type CalculatorBuff,
   type CalculatorBuffCard,
   type CalculatorHitChoice,
-} from '../calculator/worker';
-import { addSingleContributorReaction, singleContributorLunarElements, type SingleContributorReaction } from '../workbench/real-project';
+} from '../calculator';
+import { addSingleContributorReaction, singleContributorLunarElements, type SingleContributorReaction } from '../workbench/project-mutations';
 import { damageFamilyLabel, realElementLabel } from '../shared/workbench-labels';
 import type {
   ReverseActiveBuffSummary,
@@ -137,27 +139,28 @@ const projectWithCrit = (project: Project, recordId: string, crit: 'critical' | 
   calculatorCritProject(project, recordId, crit as Parameters<typeof calculatorCritProject>[2]);
 
 function toReverseChoice(choice: CalculatorBuff): ReverseBuffChoice {
-  const triggerKind = choice.guaranteedTrigger
+  const triggerKind = choice.trigger?.guaranteed
     ? 'guaranteed'
-    : choice.triggerSkill
+    : choice.trigger?.skill
       ? 'skill'
-      : choice.confirmTrigger
+      : choice.trigger?.confirm
         ? 'confirm'
         : undefined;
+  const { controls, trigger } = choice;
   return {
     id: choice.id,
     ownerId: choice.ownerId,
     effect: choice.effect,
     explicit: choice.explicit,
     ...(triggerKind ? { triggerKind } : {}),
-    ...(choice.timing?.durationMs !== undefined ? { durationMs: choice.timing.durationMs } : {}),
-    ...(choice.toggleFact ? { toggleKey: choice.toggleFact, toggleSubject: choice.toggleSubject } : {}),
-    requirements: choice.requirements,
-    ...(choice.anyRequirements?.length ? { anyRequirements: choice.anyRequirements } : {}),
-    fields: choice.fields,
-    ...(choice.stacks ? { stacks: choice.stacks } : {}),
-    ...(choice.fieldMaxes ? { fieldMaxes: choice.fieldMaxes } : {}),
-    ...(choice.hp ? { hp: choice.hp } : {}),
+    ...(trigger?.timing?.durationMs !== undefined ? { durationMs: trigger.timing.durationMs } : {}),
+    ...(controls.toggleFact ? { toggleKey: controls.toggleFact, toggleSubject: controls.toggleSubject } : {}),
+    requirements: controls.requirements,
+    ...(controls.anyRequirements?.length ? { anyRequirements: controls.anyRequirements } : {}),
+    fields: controls.fields,
+    ...(controls.stacks ? { stacks: controls.stacks } : {}),
+    ...(controls.fieldMaxes ? { fieldMaxes: controls.fieldMaxes } : {}),
+    ...(controls.hp ? { hp: controls.hp } : {}),
     checked: choice.checked,
   };
 }
@@ -191,7 +194,7 @@ function cardsToAtoms(cards: readonly CalculatorBuffCard[], project: Project): R
       primary,
       items,
       relevant: card.relevant,
-      locked: card.locked,
+      locked: isBuffCardLocked(card),
       ...(card.tiers?.length
         ? {
             tiers: card.tiers.map(t => ({
@@ -221,7 +224,7 @@ export function linkedBuffCards(
     primary: toReverseChoice(c.primary),
     items: c.items.map(toReverseChoice),
     relevant: c.relevant,
-    locked: c.locked,
+    locked: isBuffCardLocked(c),
     ...(c.tiers?.length ? { tiers: c.tiers.map(t => ({ id: t.id, label: t.label, activeIds: t.activeItems.map(i => i.id), inactiveIds: t.inactiveItems.map(i => i.id), facts: t.facts })) } : {}),
   }));
   const keys = new Set(linkedBuffAtomKeys(atoms, card.key));
@@ -298,7 +301,7 @@ function buildScenarios(input: ReverseDamageInput, teamChoiceIds: ReadonlySet<st
 
   if (locked?.kind !== 'reaction') {
     const candidateHits = locked?.kind === 'hit'
-      ? allChoices.filter(c => c.hitId === locked.hitId && definitionKey(c.ref.definition) === definitionKey(locked.hitRef.definition))
+      ? allChoices.filter(c => c.ref.hitId === locked.hitId && definitionKey(c.ref.definition) === definitionKey(locked.hitRef.definition))
       : allChoices.filter(c => c.available && !c.teamRequirement && matchesGroup(c.group, options.damageGroups));
 
     for (const choice of candidateHits) {
@@ -351,7 +354,7 @@ function buildScenarios(input: ReverseDamageInput, teamChoiceIds: ReadonlySet<st
         }));
       }
 
-      const sourceLabel = choice.iconKind === 'weapons' ? '武器' : choice.iconKind === 'artifacts' ? '圣遗物' : (damageGroupNames[choice.group] ?? choice.source);
+      const sourceLabel = choice.icon.kind === 'weapons' ? '武器' : choice.icon.kind === 'artifacts' ? '圣遗物' : (damageGroupNames[choice.group] ?? choice.source);
       const label = choice.alias ? `${choice.alias}（${choice.name}）` : choice.name;
       for (const elVar of elVariants) {
         const effectiveElement = calculatorHitElement(recProject, elVar.damage, selected, actorId, 0, recordId) as Element;
@@ -387,7 +390,7 @@ function buildScenarios(input: ReverseDamageInput, teamChoiceIds: ReadonlySet<st
               sDamage.reaction = reaction === 'none' ? 'none' : { type: reaction, trigger: 'record-owner' };
               const recEntry = sProject.timeline.find(e => e.id === recordId);
               if (recEntry) recEntry.damage = sDamage;
-              const id = `hit:${definitionKey(choice.ref.definition)}:${choice.hitId}:${effectiveElement}:${elVar.infusionLabel ?? ''}:${summary ?? ''}:${reaction}:${crit}`;
+              const id = `hit:${definitionKey(choice.ref.definition)}:${choice.ref.hitId}:${effectiveElement}:${elVar.infusionLabel ?? ''}:${summary ?? ''}:${reaction}:${crit}`;
               const hitFrame: CombatFrame['hit'] = {
                 skillId: selected.talent?.id ?? null,
                 hitId: selected.hit.id,
@@ -513,9 +516,9 @@ function makeMatch(
   const pushCard = (card: CalculatorBuffCard, opts: { lockedOn: boolean; inherent: boolean; tierLabel?: string; stackSummary?: string }) => {
     activeBuffs.push({
       cardKey: card.key,
-      title: card.title,
-      source: card.source,
-      originTag: card.originTag,
+      title: buffDisplayName(card.primary),
+      source: card.primary.source,
+      originTag: card.primary.originTag,
       icon: card.primary.icon,
       tone: buffOriginTone(card.primary),
       valueText: card.valueText,
@@ -603,7 +606,7 @@ export function estimateReverseSearchSpace(input: ReverseDamageInput, precompute
 
   if (lockedHit?.kind === 'hit') {
     const locked = lockedHit;
-    const choice = allChoices.find(i => i.hitId === locked.hitId && definitionKey(i.ref.definition) === definitionKey(locked.hitRef.definition));
+    const choice = allChoices.find(i => i.ref.hitId === locked.hitId && definitionKey(i.ref.definition) === definitionKey(locked.hitRef.definition));
     if (choice) {
       candidateHits = 1;
       const sel = findBuildHit(build, choice.ref);
@@ -706,7 +709,7 @@ export function runReverseDamageSearch(input: ReverseDamageInput, hooks?: Revers
   const seenCanon = new Set<string>();
   for (const m of rawMatches) {
     const buffSig = m.activeBuffs.filter(b => !b.inherent).map(b => `${b.cardKey}:${b.tierLabel ?? ''}:${b.stackSummary ?? ''}`).sort().join('|');
-    const key = `${m.hitKind}|${m.hitChoice?.hitId ?? m.standalone?.family ?? ''}|${m.element}|${m.crit}|${m.reaction}|${Math.round(m.predictedDamage * 100)}|${buffSig}`;
+    const key = `${m.hitKind}|${m.hitChoice?.ref.hitId ?? m.standalone?.family ?? ''}|${m.element}|${m.crit}|${m.reaction}|${Math.round(m.predictedDamage * 100)}|${buffSig}`;
     if (seenCanon.has(key)) continue;
     seenCanon.add(key);
     matches.push(m);

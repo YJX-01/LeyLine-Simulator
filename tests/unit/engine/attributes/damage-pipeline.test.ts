@@ -4,8 +4,8 @@ import { DATA_VERSION, getArtifactMain, getBuildSources, getCharacter, getWeapon
 import { characterDefinitionSchema, elements, type Build, type Enemy } from '@leyline/schema';
 import { evaluateDamage, evaluateTimeline, resolveBuild } from '@leyline/engine';
 import { evaluateCatalogBase, catalogBaseValue } from '../../../helpers/catalog-calculation';
-import { addActorFromBuild } from '../../../../src/web/src/domain/workbench/real-project';
-import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
+import { addActorFromBuild } from '../../../../src/web/src/domain/workbench/project-mutations';
+import { createEmptyProject } from '../../../../src/web/src/domain/workbench/project-mutations';
 import { talentBonus } from '../../../../src/web/src/domain/shared/character-info';
 
 // Independent legal calculation settings, never presented as player equipment or observed combat.

@@ -120,7 +120,7 @@ describe('mechanism state machine segments, manual overrides, and state track pr
     expect(overriddenEval.points[0].value!).toBeGreaterThan(baseHit.value!);
 
     const view = projectTimelineView(project, overriddenEval);
-    const bolItems = view.byActor.get('arlecchino')!.states.filter(item => item.stateKey === 'arlecchino.bondOfLifeRatio');
+    const bolItems = view.byActor.get('arlecchino')!.states.filter(item => item.variable.key === 'arlecchino.bondOfLifeRatio');
     expect(bolItems.map(item => [item.kind, item.startMs, item.endMs, item.valueText])).toEqual([
       ['derived', 5000, 5500, '130%'],
       ['override', 5500, 8000, '180%'],
@@ -170,9 +170,9 @@ describe('mechanism state machine segments, manual overrides, and state track pr
     const lane = view.byActor.get('raiden')!;
     // Only Resolve has calculation effect on Raiden; Eye is a Buff and Musou Isshin was a placeholder.
     expect(lane.stateRowCount).toBe(1);
-    expect(lane.states.some(item => item.stateKey === 'raidenshogun.eyeActive')).toBe(false);
-    expect(lane.states.some(item => item.stateKey === 'raidenshogun.musouIsshin')).toBe(false);
-    expect(lane.states.some(item => item.stateKey === 'resolve' && item.kind === 'override' && item.valueText === '60/60')).toBe(true);
+    expect(lane.states.some(item => item.variable.key === 'raidenshogun.eyeActive')).toBe(false);
+    expect(lane.states.some(item => item.variable.key === 'raidenshogun.musouIsshin')).toBe(false);
+    expect(lane.states.some(item => item.variable.key === 'resolve' && item.kind === 'override' && item.valueText === '60/60')).toBe(true);
 
     // Formula drilldown merges Raiden's attack base + resolve bonus into a single multiplier zone (no duplicate '攻击力缩放').
     const burstRecord = project.timeline.find(entry => entry.kind === 'damage')!;
@@ -270,8 +270,8 @@ describe('mechanism state machine segments, manual overrides, and state track pr
       const view = projectTimelineView(project, evaluated);
       const lane = view.byActor.get('arlecchino')!;
       expect(lane.states.length).toBeGreaterThanOrEqual(2);
-      expect(lane.states.some(item => item.stateKey === 'arlecchino.masqueRedDeath' && item.value?.kind === 'boolean' && item.value.value)).toBe(true);
-      expect(lane.states.some(item => item.stateKey === 'arlecchino.bondOfLifeRatio' && item.value?.kind === 'quantity' && item.value.value === 1.3)).toBe(true);
+      expect(lane.states.some(item => item.variable.key === 'arlecchino.masqueRedDeath' && item.value?.kind === 'boolean' && item.value.value)).toBe(true);
+      expect(lane.states.some(item => item.variable.key === 'arlecchino.bondOfLifeRatio' && item.value?.kind === 'quantity' && item.value.value === 1.3)).toBe(true);
       expect(lane.states.every(item => item.value !== null && !item.valueText.includes('待确认'))).toBe(true);
       expect(lane.buffs.every(bar => !isBuffBarPending(bar))).toBe(true);
 
@@ -318,7 +318,7 @@ describe('mechanism state machine segments, manual overrides, and state track pr
         expect(qPoint.value!).toBeGreaterThan(zeroBolQPoint.value! * 1.5);
 
         const permView = projectTimelineView(project, evaluated, undefined, undefined, { showPermanentBuffs: true });
-        expect(permView.byActor.get('arlecchino')!.buffs.some(bar => bar.effectRef?.id === 'arlecchino.c6.burst-bond')).toBe(true);
+        expect(permView.byActor.get('arlecchino')!.buffs.some(bar => bar.meta.effectRef?.id === 'arlecchino.c6.burst-bond')).toBe(true);
       }
 
       for (const record of project.timeline) {
@@ -382,10 +382,9 @@ describe('mechanism state machine segments, manual overrides, and state track pr
 
     // Projects as 1 clean specific-scope ("特定") bar on Kazuha's Buff lane
     const view = projectTimelineView(project, evaluated);
-    const c2Bars = view.byActor.get('kazuha')!.buffs.filter(b => b.effectRef?.id === 'kaedeharakazuha.c2.autumn-em');
+    const c2Bars = view.byActor.get('kazuha')!.buffs.filter(b => b.meta.effectRef?.id === 'kaedeharakazuha.c2.autumn-em');
     expect(c2Bars).toHaveLength(1);
     expect(c2Bars[0].scope).toBe('specific');
-    expect(c2Bars[0].snapshot).toBe(false);
 
     // Quick presets for Arlecchino Bond of Life include common breakpoints
     await attachOfficialActionState(project, 'arlecchino');

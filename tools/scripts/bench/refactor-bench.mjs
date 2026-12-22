@@ -104,8 +104,7 @@ async function runSuite() {
     const schema = await server.ssrLoadModule('/src/schema/src/index.ts');
     const engine = await server.ssrLoadModule('/src/engine/src/index.ts');
     const calculator = await server.ssrLoadModule('/src/web/src/domain/calculator/index.ts');
-    const workbenchProject = await server.ssrLoadModule('/src/web/src/domain/workbench/workbench-project.ts');
-    const realProject = await server.ssrLoadModule('/src/web/src/domain/workbench/real-project.ts');
+    const projectMutations = await server.ssrLoadModule('/src/web/src/domain/workbench/project-mutations.ts');
     const reverseDamage = await server.ssrLoadModule('/src/web/src/domain/analysis/reverse-damage.ts');
     const projectionRunner = await server.ssrLoadModule('/src/web/src/domain/projection/runner.ts');
     const accountDomain = await server.ssrLoadModule('/src/web/src/domain/account/account.ts');
@@ -202,14 +201,14 @@ async function runSuite() {
       makeBuild('kaeya', 'favoniussword', { setIds: ['blizzardstrayer'], constellation: 6, refinement: 5 }),
     ]);
 
-    const baseProject = workbenchProject.createEmptyProject('bench-proj');
+    const baseProject = projectMutations.createEmptyProject('bench-proj');
     baseProject.combatBaseline = { ...schema.DEFAULT_COMBAT_BASELINE };
-    baseProject.enemy = realProject.defaultEnemy(100);
+    baseProject.enemy = projectMutations.defaultEnemy(100);
     baseProject.reactionRules = reactionRules;
-    const xlId = realProject.addActorFromBuild(baseProject, xianglingBuild);
-    const bnId = realProject.addActorFromBuild(baseProject, bennettBuild);
-    const scId = realProject.addActorFromBuild(baseProject, sucroseBuild);
-    const kyId = realProject.addActorFromBuild(baseProject, kaeyaBuild);
+    const xlId = projectMutations.addActorFromBuild(baseProject, xianglingBuild);
+    const bnId = projectMutations.addActorFromBuild(baseProject, bennettBuild);
+    const scId = projectMutations.addActorFromBuild(baseProject, sucroseBuild);
+    const kyId = projectMutations.addActorFromBuild(baseProject, kaeyaBuild);
 
     const burstTalent = xianglingBuild.character.talents.find(t => t.category === 'burst');
     const pyronadoHit = burstTalent.hits.find(h => h.name.includes('旋火轮')) ?? burstTalent.hits.at(-1);
@@ -276,12 +275,12 @@ async function runSuite() {
     });
 
     // Bench 4a: Reverse damage search (2-actor Xiangling + Bennett observed damage)
-    const revProject = workbenchProject.createEmptyProject('bench-rev');
+    const revProject = projectMutations.createEmptyProject('bench-rev');
     revProject.combatBaseline = { ...schema.DEFAULT_COMBAT_BASELINE };
-    revProject.enemy = realProject.defaultEnemy(100);
+    revProject.enemy = projectMutations.defaultEnemy(100);
     revProject.reactionRules = reactionRules;
-    const revXlId = realProject.addActorFromBuild(revProject, xianglingBuild);
-    realProject.addActorFromBuild(revProject, bennettBuild);
+    const revXlId = projectMutations.addActorFromBuild(revProject, xianglingBuild);
+    projectMutations.addActorFromBuild(revProject, bennettBuild);
     const gtProj = structuredClone(revProject);
     const gtDmg = calculator.emptyDamageRequest();
     gtDmg.hit = xlHitRef;
@@ -362,7 +361,7 @@ async function runSuite() {
     const projDoc = calculator.createDamageCalculation(
       jeanBuild,
       { hit: schema.characterHitRef(jeanBuild.character, 'jean.skill.param1'), crit: 'expected', reaction: 'none' },
-      realProject.defaultEnemy(),
+      projectMutations.defaultEnemy(),
     );
     const bench4b_projectionDust = await measure('Bench 4b: Artifact projection dust-rank (5 pieces, x1)', () => {
       const res = projectionRunner.runProjectionTask({

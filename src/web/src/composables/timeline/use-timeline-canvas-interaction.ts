@@ -16,27 +16,30 @@ import { formatSnapDelta } from './canvas-snap';
 import { createCanvasDragHandlers } from './canvas-drag';
 import { createCanvasMarqueeHandlers } from './canvas-marquee';
 import type {
+  CanvasInteractionEvent,
+  CanvasInteractionOptions,
   CanvasInteractionState,
   DragHudState,
   MarqueeState,
   RulerGhostState,
-  TimelineCanvasInteractionCallbacks,
   TimelineCanvasInteractionSource,
 } from './canvas-types';
 
 export type {
+  CanvasInteractionEvent,
+  CanvasInteractionOptions,
   DragHudState,
   MarqueeState,
   RulerGhostState,
-  TimelineCanvasInteractionCallbacks,
   TimelineCanvasInteractionSource,
 } from './canvas-types';
 
 export function useTimelineCanvasInteraction(
   source: TimelineCanvasInteractionSource,
   scrollRef: Ref<HTMLElement | undefined>,
-  callbacks: TimelineCanvasInteractionCallbacks,
+  options: CanvasInteractionOptions,
 ) {
+  const { onCanvasEvent } = options;
   const rulerGhost = ref<RulerGhostState | null>(null);
   const marquee = ref<MarqueeState | null>(null);
   const marqueePreviewIds = ref<Set<string>>(new Set());
@@ -96,7 +99,7 @@ export function useTimelineCanvasInteraction(
 
   const formatTime = (ms: number) => formatTimelineTime(ms, source.timeUnit, source.fps);
   const formatDelta = (deltaMs: number) => formatSnapDelta(deltaMs, source.timeUnit, source.fps);
-  const gridTicksMs = () => callbacks.getGridTicksMs?.() ?? [];
+  const gridTicksMs = () => options.getGridTicksMs?.() ?? [];
 
   function previewTimeMs(id: string, baseMs: number): number {
     const preview = dragPreview.value;
@@ -154,28 +157,28 @@ export function useTimelineCanvasInteraction(
 
   function handleRecordClick(id: string, actorId: string, additive: boolean, range: boolean) {
     if (consumeSuppressedClick(id)) return;
-    callbacks.selectRecord(id, actorId, additive, range);
+    onCanvasEvent({ type: 'select-record', id, actorId, additive, range });
   }
 
   function handleBuffClick(bar: ProjectedBuffBar, additive: boolean, range: boolean) {
     if (bar.recordId && consumeSuppressedClick(bar.recordId)) return;
-    callbacks.selectBuff(bar, additive, range);
+    onCanvasEvent({ type: 'select-buff', bar, additive, range });
   }
 
   function handleStateClick(item: ProjectedStateItem) {
     if (consumeSuppressedClick(item.overrideId ?? item.id)) return;
-    callbacks.selectState(item);
+    onCanvasEvent({ type: 'select-state', item });
   }
 
   function handleRulerContext(event: MouseEvent, targetOverride?: HTMLElement) {
     const target = targetOverride ?? (event.currentTarget as HTMLElement);
-    callbacks.contextRuler(event, msFromClient(target, event.clientX, event.clientY));
+    onCanvasEvent({ type: 'context-ruler', event, timeMs: msFromClient(target, event.clientX, event.clientY) });
   }
 
   function handleLaneContext(event: MouseEvent, actorId: string, layer: TimelineLayerId, targetOverride?: HTMLElement) {
     if ((event.target as HTMLElement).closest('[data-record-id], [data-buff-id], [data-state-id]')) return;
     const target = targetOverride ?? (event.currentTarget as HTMLElement);
-    callbacks.contextLane(event, actorId, layer, msFromClient(target, event.clientX, event.clientY));
+    onCanvasEvent({ type: 'context-lane', event, actorId, layer, timeMs: msFromClient(target, event.clientX, event.clientY) });
   }
 
   const state: CanvasInteractionState = {
@@ -204,8 +207,8 @@ export function useTimelineCanvasInteraction(
     trackCleanup,
   };
 
-  const marqueeHandlers = createCanvasMarqueeHandlers({ source, scrollRef, callbacks, state });
-  const dragHandlers = createCanvasDragHandlers({ source, scrollRef, callbacks, state });
+  const marqueeHandlers = createCanvasMarqueeHandlers({ source, scrollRef, options, state });
+  const dragHandlers = createCanvasDragHandlers({ source, scrollRef, options, state });
 
   onBeforeUnmount(() => {
     marqueeHandlers.disposeTimeRangeSession();

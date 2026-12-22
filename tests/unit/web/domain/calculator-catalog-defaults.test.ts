@@ -29,8 +29,8 @@ import {
   setCalculatorFact,
   type CalculatorFactField,
 } from '../../../../src/web/src/domain/calculator';
-import { addActorFromBuild, addSkillHit, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
-import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
+import { addActorFromBuild, addSkillHit, defaultEnemy } from '../../../../src/web/src/domain/workbench/project-mutations';
+import { createEmptyProject } from '../../../../src/web/src/domain/workbench/project-mutations';
 
 let library: ReturnType<typeof readCalculationLibrary>;
 beforeAll(() => { library = readCalculationLibrary(); });
@@ -71,21 +71,25 @@ it('provides initial and enabled card values for every modifier in the calculati
     const id = effect.identity.id;
     const damage: DamageRequest = { hit, crit: 'critical', reaction: 'none' };
     const controls = calculatorEffectControls(effect, library, 'owner', 'recipient', 'contributor');
-    const card = { ...controls, id, ownerId: 'owner', disabled: false, checked: false,
-      explicit: effect.application === 'explicit', confirmTrigger: effect.trigger.kind === 'event' };
-    expect(calculatorBuffChecked(card, damage), id).toBe(!card.explicit && !card.confirmTrigger
-      && !controls.requirements.length && !controls.anyRequirements.length && !controls.hp && !controls.stacks);
+    const card = {
+      id, ownerId: 'owner', disabled: false, checked: !effect.application || effect.application !== 'explicit',
+      explicit: effect.application === 'explicit',
+      ...(effect.trigger.kind === 'event' ? { trigger: { confirm: true } } : {}),
+      controls,
+    };
+    expect(calculatorBuffChecked(card, damage), id).toBe(!card.explicit && !card.trigger?.confirm
+      && !controls.requirements.length && !(controls.anyRequirements?.length) && !controls.hp && !controls.stacks);
     for (const binding of [effect.predicate, effect.value]) {
       for (const expected of editableFacts(binding)) expect(controls.fields, id).toContainEqual(expected);
     }
     for (const field of controls.fields) checkField(field, id);
     const initial = resolveBuffSelection([card], damage, {}, 'owner', new Map());
-    if (card.explicit && !card.confirmTrigger) {
+    if (card.explicit && !card.trigger?.confirm) {
       expect(initial.get(id), id).toBe(false);
       const reopened = { ...damage, effectApplications: [{ instanceId: id, active: null }] };
       expect(resolveBuffSelection([card], reopened, {}, 'owner', new Map()).get(id), id).toBe(false);
     }
-    if (card.confirmTrigger) expect(initial.has(id), id).toBe(false);
+    if (card.trigger?.confirm) expect(initial.has(id), id).toBe(false);
     enableCalculatorBuff(card, damage, {}, 'owner');
     for (const field of controls.fields) {
       if (field.fromTrigger || (field.subject?.kind === 'team' && derivedTeamFactKeys.has(field.key))) continue;
@@ -93,14 +97,14 @@ it('provides initial and enabled card values for every modifier in the calculati
       expect(saved && valueMatchesType(saved, field.type), id + '/' + field.key).toBe(true);
     }
     const derivedTeamFacts: Record<string, { value: import('@leyline/schema').Value; provenance: 'derived'; sourceRefs: [] }> = {};
-    for (const req of [...controls.requirements, ...controls.anyRequirements.flat(2)]) {
+    for (const req of [...controls.requirements, ...(controls.anyRequirements?.flat(2) ?? [])]) {
       if (req.subject?.kind === 'team' && derivedTeamFactKeys.has(req.key)) {
         derivedTeamFacts[req.key] = { value: req.value, provenance: 'derived', sourceRefs: [] };
       }
     }
-    const checkedCard = Object.keys(derivedTeamFacts).length ? { ...card, derivedTeamFacts } : card;
+    const checkedCard = Object.keys(derivedTeamFacts).length ? { ...card, facts: { team: derivedTeamFacts } } : card;
     expect(calculatorBuffChecked(checkedCard, damage, true), id).toBe(true);
-    if (card.stacks) expect(subjectFacts(damage.facts, card.stacks.subject ?? { kind: 'actor', id: 'owner' })?.[card.stacks.key]?.value?.value, id).toBe(card.stacks.defaultValue ?? card.stacks.max);
+    if (controls.stacks) expect(subjectFacts(damage.facts, controls.stacks.subject ?? { kind: 'actor', id: 'owner' })?.[controls.stacks.key]?.value?.value, id).toBe(controls.stacks.defaultValue ?? controls.stacks.max);
     if (effect.lifetime.kind === 'interval') {
       const seconds = calculatorLayerSeconds({ durationMs: effect.lifetime.durationMs, maxLayers: effect.stacking.maxStacks });
       expect(seconds * 1000, id).toBeCloseTo(effect.lifetime.durationMs);
@@ -409,7 +413,7 @@ it('applies default-on and default-off buff policies consistently in resolveBuff
       const initialTarget = initialChoices.find(c => c.effect.id === effectId);
       expect(initialTarget?.checked, effectId).toBe(false);
       const resolved = resolveBuffSelection(initialChoices, initialDamage, calculatorIntervals(doc.project, doc.actorId, 0, doc.recordId), doc.actorId, new Map());
-      if (initialTarget?.explicit && !initialTarget.triggerSkill && !initialTarget.confirmTrigger) {
+      if (initialTarget?.explicit && !initialTarget.trigger?.skill && !initialTarget.trigger?.confirm) {
         expect(resolved.get(initialTarget.id), effectId).toBe(false);
       }
 
@@ -418,7 +422,7 @@ it('applies default-on and default-off buff policies consistently in resolveBuff
       const choices = calculatorBuffChoices(prepared, doc.actorId, hitRecord.damage!, 0, doc.recordId);
       const targetChoice = choices.find(c => c.effect.id === effectId);
       expect(targetChoice?.checked, effectId).toBe(false);
-      if (targetChoice?.explicit && !targetChoice.triggerSkill && !targetChoice.confirmTrigger) {
+      if (targetChoice?.explicit && !targetChoice.trigger?.skill && !targetChoice.trigger?.confirm) {
         expect(hitRecord.damage!.effectApplications?.find(entry => entry.instanceId === targetChoice.id)?.active, effectId).toBe(false);
       }
     }
@@ -435,7 +439,7 @@ it('applies default-on and default-off buff policies consistently in resolveBuff
     const teammateBuffs = teamChoices.filter(c => c.ownerId === supporterId || c.ownerId === yunjinId);
     expect(teammateBuffs.length).toBeGreaterThan(0);
     for (const buff of teammateBuffs) {
-      expect(buff.teammate, buff.effect.id).toBe(true);
+      expect(buff.ownerId !== dealerId, buff.effect.id).toBe(true);
       expect(buff.checked, buff.effect.id).toBe(false);
     }
   }
@@ -541,14 +545,14 @@ it('evaluates every catalog hit with positive damage and team premise detection'
         continue;
       }
       if (constellation === 6) {
-        for (const choice of availableHits) c6AvailableIds.add(choice.hitId);
+        for (const choice of availableHits) c6AvailableIds.add(choice.ref.hitId);
       }
       const classified = availableHits.map(choice => ({ choice, ...isSpecialHit(build, choice) }));
       const selectedHits = constellation === 6
         ? availableHits
         : (() => {
             const picked = classified
-              .filter(row => !c6AvailableIds.has(row.choice.hitId) || (row.special && row.differsByConstellation))
+              .filter(row => !c6AvailableIds.has(row.choice.ref.hitId) || (row.special && row.differsByConstellation))
               .map(row => row.choice);
             if (!classified.some(row => row.special) || c0RepresentativeIds.has(characterId)) {
               const rep = classified.find(row => !row.special)?.choice ?? availableHits[0];
@@ -562,17 +566,17 @@ it('evaluates every catalog hit with positive damage and team premise detection'
       baseProject.enemy = enemy;
       const actorId = addActorFromBuild(baseProject, build);
       for (const hitChoice of selectedHits) {
-        evaluatedHitIds.add(hitChoice.hitId);
+        evaluatedHitIds.add(hitChoice.ref.hitId);
         const { recordId, prepared, outcomes } = evaluatePreparedHit(baseProject, actorId, hitChoice.ref);
         const choices = calculatorBuffChoices(prepared, actorId, prepared.timeline.find(r => r.id === recordId)!.damage!, 0, recordId);
         for (const buff of choices) {
           for (const mod of buff.modifiers) {
             if (!isCalculatorDamageModifier(mod.target)) {
-              failures.push(`${characterId}@C${constellation}/${hitChoice.hitId}: non-damage modifier ${buff.effect.id} -> ${mod.target}`);
+              failures.push(`${characterId}@C${constellation}/${hitChoice.ref.hitId}: non-damage modifier ${buff.effect.id} -> ${mod.target}`);
             }
           }
         }
-        checkEvaluation(`${characterId}@C${constellation}/${hitChoice.hitId}`, recordId, outcomes, Boolean(hitChoice.teamRequirement));
+        checkEvaluation(`${characterId}@C${constellation}/${hitChoice.ref.hitId}`, recordId, outcomes, Boolean(hitChoice.teamRequirement));
 
         if (hitChoice.teamRequirement) {
           const teamProject = createEmptyProject();
@@ -586,12 +590,12 @@ it('evaluates every catalog hit with positive damage and team premise detection'
             character.metadata.calculator,
             teamProject.candidate.actors,
             teamActorId,
-          ).find(choice => choice.hitId === hitChoice.hitId);
+          ).find(choice => choice.ref.hitId === hitChoice.ref.hitId);
           if (teamChoice?.teamRequirement) {
-            failures.push(`${characterId}@C${constellation}/${hitChoice.hitId}: unexpected teamRequirement after adding teammate: ${teamChoice.teamRequirement}`);
+            failures.push(`${characterId}@C${constellation}/${hitChoice.ref.hitId}: unexpected teamRequirement after adding teammate: ${teamChoice.teamRequirement}`);
           }
           const teamResult = evaluatePreparedHit(teamProject, teamActorId, hitChoice.ref);
-          checkEvaluation(`${characterId}@C${constellation}/${hitChoice.hitId}+team`, teamResult.recordId, teamResult.outcomes, false);
+          checkEvaluation(`${characterId}@C${constellation}/${hitChoice.ref.hitId}+team`, teamResult.recordId, teamResult.outcomes, false);
         }
       }
     }
@@ -618,7 +622,7 @@ it('handles team premises, castWindow actions, preset min fallbacks, base count 
     const build = makeBuild(character, spec.constellation);
     const soloChoices = calculatorHitChoices(character, build);
     for (const hitId of spec.hitIds) {
-      const soloChoice = soloChoices.find(choice => choice.hitId === hitId);
+      const soloChoice = soloChoices.find(choice => choice.ref.hitId === hitId);
       expect(soloChoice?.teamRequirement).toContain(spec.snippet);
       const soloProject = createEmptyProject();
       soloProject.enemy = enemy;
@@ -641,7 +645,7 @@ it('handles team premises, castWindow actions, preset min fallbacks, base count 
         character.metadata.calculator,
         teamProject.candidate.actors,
         teamOwnerId,
-      ).find(choice => choice.hitId === hitId);
+      ).find(choice => choice.ref.hitId === hitId);
       expect(teamChoice?.teamRequirement).toBeUndefined();
       const team = evaluatePreparedHit(teamProject, teamOwnerId, soloChoice!.ref);
       if (spec.id === 'chasca') {
@@ -675,7 +679,7 @@ it('handles team premises, castWindow actions, preset min fallbacks, base count 
     const character = await getCharacter(spec.id);
     const build = makeBuild(character, spec.constellation);
     for (const hitId of spec.hitIds) {
-      const choice = calculatorHitChoices(character, build).find(row => row.hitId === hitId);
+      const choice = calculatorHitChoices(character, build).find(row => row.ref.hitId === hitId);
       expect(choice?.available).toBe(true);
       const project = createEmptyProject();
       project.enemy = enemy;
@@ -687,7 +691,7 @@ it('handles team premises, castWindow actions, preset min fallbacks, base count 
 
   const nefer = await getCharacter('nefer');
   const neferC0Build = makeBuild(nefer, 0);
-  const neferC0Choice = calculatorHitChoices(nefer, neferC0Build).find(row => row.hitId === 'nefer.skill.param7');
+  const neferC0Choice = calculatorHitChoices(nefer, neferC0Build).find(row => row.ref.hitId === 'nefer.skill.param7');
   expect(neferC0Choice).toMatchObject({ available: true, common: true });
   const neferProject = createEmptyProject();
   neferProject.enemy = enemy;
@@ -695,12 +699,12 @@ it('handles team premises, castWindow actions, preset min fallbacks, base count 
   const neferEval = evaluatePreparedHit(neferProject, neferId, neferC0Choice!.ref);
   for (const { point } of neferEval.outcomes) expect(point?.value).toBeGreaterThan(0);
 
-  const neferC6Choice = calculatorHitChoices(nefer, makeBuild(nefer, 6)).find(row => row.hitId === 'nefer.skill.param7');
-  expect(neferC6Choice).toMatchObject({ available: false, common: false, requirement: '已由高阶效果替代' });
+  const neferC6Choice = calculatorHitChoices(nefer, makeBuild(nefer, 6)).find(row => row.ref.hitId === 'nefer.skill.param7');
+  expect(neferC6Choice).toMatchObject({ available: false, common: false });
 
   const ayato = await getCharacter('kamisatoayato');
   const ayatoBuild = makeBuild(ayato, 6);
-  const ayatoChoice = calculatorHitChoices(ayato, ayatoBuild).find(row => row.hitId === 'kamisatoayato.skill.param1');
+  const ayatoChoice = calculatorHitChoices(ayato, ayatoBuild).find(row => row.ref.hitId === 'kamisatoayato.skill.param1');
   expect(ayatoChoice?.available).toBe(true);
   const ayatoProject = createEmptyProject();
   ayatoProject.enemy = enemy;

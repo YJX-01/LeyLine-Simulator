@@ -136,7 +136,7 @@ function checkImport(from, specifier, runtime) {
     if (!test && from.startsWith('src/web/src/domain/') && target.startsWith('src/web/src/') && !target.startsWith('src/web/src/domain/')) {
       fail(from, `domain modules cannot depend on UI, state, or lifecycle modules: ${specifier}`);
     }
-    if (!test && (from.startsWith('src/web/src/domain/timeline/') || from.startsWith('src/web/src/domain/analysis/')) && target.startsWith('src/web/src/domain/calculator/') && !['src/web/src/domain/calculator/index.ts', 'src/web/src/domain/calculator/worker/index.ts'].includes(target)) {
+    if (!test && (from.startsWith('src/web/src/domain/timeline/') || from.startsWith('src/web/src/domain/analysis/')) && target.startsWith('src/web/src/domain/calculator/') && target !== 'src/web/src/domain/calculator/index.ts') {
       fail(from, `cross-subdomain import must use domain/calculator barrel instead of private path: ${specifier}`);
     }
   } else {

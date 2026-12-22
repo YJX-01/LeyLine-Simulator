@@ -74,7 +74,7 @@ test('artifact projection navigates from calculator, generates legal 5-star sets
     // @ts-expect-error Vite browser source URL.
     const { createDamageCalculation } = await import('/src/domain/calculator/index.ts');
     // @ts-expect-error Vite browser source URL.
-    const { defaultEnemy } = await import('/src/domain/workbench/real-project.ts');
+    const { defaultEnemy } = await import('/src/domain/workbench/project-mutations.ts');
     // @ts-expect-error Vite browser source URL.
     const { packDocument } = await import('/src/domain/shared/content-document.ts');
     const hit = { definition: { group: 'characters', id: 'jean', namespace: 'builtin' }, hitId: 'jean.normal.param1' };

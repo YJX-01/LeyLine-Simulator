@@ -155,7 +155,7 @@ export function collectSelectableBoxes(scroller: HTMLElement): SelectableItemBox
   return items;
 }
 
-export interface CanvasSessionViewport {
+export type CanvasSessionViewport = {
   orientation: TimelineOrientation;
   scale: number;
   timeUnit: TimeUnit;
@@ -163,39 +163,23 @@ export interface CanvasSessionViewport {
   targets: readonly SnapTarget[];
   gridTicksMs: readonly number[];
   scrollEl: HTMLElement | undefined;
-}
+};
 
-export interface EdgeResizeTarget {
-  event: PointerEvent;
-  id: string;
-  actorId?: string;
-  initialStartMs: number;
-  initialEndMs: number;
-  minSpanMs: number;
-  edge: 'start' | 'end';
-}
-
-export interface EdgeResizeRefs {
-  preview: Ref<{ id: string; startMs: number; endMs: number } | null>;
-  dragHud: Ref<{ text: string; x: number; y: number; snapped: boolean; bypassed: boolean } | null>;
-  snapGuides: Ref<SnapGuide[]>;
-}
-
-export interface EdgeResizeHandlers {
-  formatHud: (startMs: number, endMs: number, note: string) => string;
-  onCommit: (nextStartMs: number, nextEndMs: number) => void;
-  onMoved?: () => void;
-  onCleanup?: () => void;
-}
-
-export interface EdgeResizeSessionOptions {
-  target: EdgeResizeTarget;
+export function runEdgeResizeSession(options: {
+  target: { event: PointerEvent; id: string; actorId?: string; initialStartMs: number; initialEndMs: number; minSpanMs: number; edge: 'start' | 'end' };
   viewport: CanvasSessionViewport;
-  refs: EdgeResizeRefs;
-  handlers: EdgeResizeHandlers;
-}
-
-export function runEdgeResizeSession(options: EdgeResizeSessionOptions): () => void {
+  refs: {
+    preview: Ref<{ id: string; startMs: number; endMs: number } | null>;
+    dragHud: Ref<{ text: string; x: number; y: number; snapped: boolean; bypassed: boolean } | null>;
+    snapGuides: Ref<SnapGuide[]>;
+  };
+  handlers: {
+    formatHud: (startMs: number, endMs: number, note: string) => string;
+    onCommit: (nextStartMs: number, nextEndMs: number) => void;
+    onMoved?: () => void;
+    onCleanup?: () => void;
+  };
+}): () => void {
   const { event, id, actorId, initialStartMs, initialEndMs, minSpanMs, edge } = options.target;
   const { orientation, scale, timeUnit, fps, targets, gridTicksMs, scrollEl } = options.viewport;
   const { preview: previewRef, dragHud: dragHudRef, snapGuides: snapGuidesRef } = options.refs;
@@ -230,9 +214,7 @@ export function runEdgeResizeSession(options: EdgeResizeSessionOptions): () => v
       gridTicksMs,
       activeActorId: actorId,
       previousSnapMs: altKey ? null : lastSnapMs,
-      minMs,
-      maxMs,
-    });
+    }, { minMs, maxMs });
     lastSnapMs = altKey || snapped.snappedTo === 'exact' ? null : snapped.timeMs;
 
     nextStart = edge === 'start' ? Math.min(snapped.timeMs, initialEndMs - minSpanMs) : initialStartMs;
@@ -290,33 +272,20 @@ export function runEdgeResizeSession(options: EdgeResizeSessionOptions): () => v
   return cleanup;
 }
 
-export interface PlayheadScrubTarget {
-  event: PointerEvent;
-  container: HTMLElement;
-  captureTarget?: HTMLElement;
-  immediate?: boolean;
-}
-
-export interface PlayheadScrubRefs {
-  dragHud: Ref<{ text: string; x: number; y: number; snapped: boolean; bypassed: boolean } | null>;
-  snapGuides: Ref<SnapGuide[]>;
-  rulerGhost?: Ref<{ posPx: number; label: string; snapped?: boolean } | null>;
-}
-
-export interface PlayheadScrubHandlers {
-  onSeek: (ms: number) => void;
-  onEndWithoutDrag?: (ev: PointerEvent) => void;
-  onCleanup?: () => void;
-}
-
-export interface PlayheadScrubSessionOptions {
-  target: PlayheadScrubTarget;
+export function runPlayheadScrubSession(options: {
+  target: { event: PointerEvent; container: HTMLElement; captureTarget?: HTMLElement; immediate?: boolean };
   viewport: CanvasSessionViewport;
-  refs: PlayheadScrubRefs;
-  handlers: PlayheadScrubHandlers;
-}
-
-export function runPlayheadScrubSession(options: PlayheadScrubSessionOptions): () => void {
+  refs: {
+    dragHud: Ref<{ text: string; x: number; y: number; snapped: boolean; bypassed: boolean } | null>;
+    snapGuides: Ref<SnapGuide[]>;
+    rulerGhost?: Ref<{ posPx: number; label: string; snapped?: boolean } | null>;
+  };
+  handlers: {
+    onSeek: (ms: number) => void;
+    onEndWithoutDrag?: (ev: PointerEvent) => void;
+    onCleanup?: () => void;
+  };
+}): () => void {
   const { event, container, captureTarget, immediate = true } = options.target;
   const { orientation, scale, timeUnit, fps, targets, gridTicksMs, scrollEl } = options.viewport;
   const { dragHud: dragHudRef, snapGuides: snapGuidesRef, rulerGhost: rulerGhostRef } = options.refs;

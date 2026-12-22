@@ -1,9 +1,13 @@
-import { computed, ref, shallowRef, toRaw } from 'vue';
+import { computed, ref, shallowRef, toRaw, type ComputedRef, type Ref, type ShallowRef } from 'vue';
 import {
   DEFAULT_COMBAT_BASELINE,
   definitionKey,
   projectSchema,
   type Build,
+  type CharacterDefinition,
+  type DamageCalculatorDocument,
+  type DamageRequest,
+  type Project,
   type StatKey,
 } from '@leyline/schema';
 import { cloneAccount, type LocalAccount } from '../../domain/account/account';
@@ -17,32 +21,50 @@ import {
 } from '../../domain/calculator';
 import { fileSignature } from '../../domain/shared/file-signature';
 import { syncProjectBuiltinDefinitions } from '../../domain/workbench/action-states-hydration';
-import { addActorFromBuild } from '../../domain/workbench/real-project';
-import { createEmptyProject } from '../../domain/workbench/workbench-project';
+import { addActorFromBuild, createEmptyProject } from '../../domain/workbench/project-mutations';
+import type { useAccountStore } from '../../stores/account/account';
+import type { useCharacterLoadoutsStore } from '../../stores/library/character-loadouts';
 import type { SavedTeam } from '../../stores/library/saved-teams';
-import type { UseCalculatorSourcesOptions } from './calculator-types';
-
-export type { UseCalculatorSourcesOptions };
+import type { BeforeDialogClose } from '../ui/use-workbench-dialog-close';
+import type { CalculatorPicker } from './use-calculator-actions';
 
 export type CalculatorCharacterSource = 'local' | 'showcase' | 'catalog';
 
-export interface CalculatorEditorSession {
+export type CalculatorEditorSession = {
   characterId: string;
   presetId?: string;
   complete?: boolean;
   snapshot?: LocalAccount;
   linked?: boolean;
-}
+};
 
-export interface CalculatorCatalogSession {
+export type CalculatorCatalogSession = {
   character: { id: string; name: string };
   characterId: string;
   snapshot: LocalAccount;
   linked: boolean;
-}
+};
 
 /** Coordinate team, character, catalog, saved configuration, and detached build snapshot sources. */
-export function useCalculatorSources(options: UseCalculatorSourcesOptions) {
+export function useCalculatorSources(options: {
+  stores: { account: ReturnType<typeof useAccountStore>; loadouts: ReturnType<typeof useCharacterLoadoutsStore> };
+  draft: { document: ShallowRef<DamageCalculatorDocument | undefined>; damage: Ref<DamageRequest>; hitTime: Ref<number> };
+  feedback: { error: Ref<string>; picker: Ref<CalculatorPicker | undefined> };
+  target: {
+    actor: ComputedRef<Project['candidate']['actors'][number] | undefined>;
+    hitOwner: ComputedRef<Project['candidate']['actors'][number] | undefined>;
+    queryCharacter: ComputedRef<CharacterDefinition | undefined>;
+    selectedLabel: ComputedRef<string>;
+  };
+  persistence: { requestLeave: BeforeDialogClose; bumpSourceRead: () => number; getSourceRead: () => number };
+  actions: {
+    prepareDocument: () => DamageCalculatorDocument | undefined;
+    install: (next: DamageCalculatorDocument, saved?: boolean) => void;
+    clearCalculation: () => void;
+    calculate: () => Promise<void>;
+    showError: (cause: unknown) => void;
+  };
+}) {
   const { account, loadouts } = options.stores;
   const { document, damage, hitTime } = options.draft;
   const { error, picker } = options.feedback;

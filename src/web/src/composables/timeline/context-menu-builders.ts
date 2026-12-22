@@ -5,43 +5,43 @@ import {
   type ProjectedStateItem,
   type TimelineLayerId,
   type TimelineQuickBuffOption,
-  type TimelineRecordEdit,
-  type TimeUnit,
+  type TimelineTimeRange,
 } from '../../domain/timeline';
 
-export interface ContextMenuOption {
+export type ContextMenuOption = {
   id: string;
   label: string;
   danger?: boolean;
   disabled?: boolean;
   accent?: 'anemo';
-}
+};
 
-export interface ActiveContextMenu {
+export type ActiveContextMenu = {
   x: number;
   y: number;
   label: string;
   options: ContextMenuOption[];
   onSelect: (actionId: string) => void;
-}
+};
 
-export interface TimeRangeContextValue {
-  startMs: number;
-  endMs: number;
-}
-
-export interface TimeRangeContextHandlers {
+export type TimeRangeContextHandlers = {
   selectDamages: (damageIds: string[]) => void;
   openAnalysis?: (
     target: 'analysis' | 'optimizer',
-    payload: { scope: 'time-range'; recordIds: string[]; timeRange: TimeRangeContextValue },
+    payload: { scope: 'time-range'; recordIds: string[]; timeRange: TimelineTimeRange },
   ) => void;
   clearTimeRange: () => void;
-}
+};
+
+export type MenuRangeState = {
+  activeRange: TimelineTimeRange | null;
+  rangeDamageIds: string[];
+  handlers: TimeRangeContextHandlers;
+};
 
 export function appendTimeRangeContextOptions(
   menuOptions: ContextMenuOption[],
-  activeRange: TimeRangeContextValue | null,
+  activeRange: TimelineTimeRange | null,
   rangeDamageIds: string[],
   hasOpenAnalysis: boolean,
 ): void {
@@ -60,14 +60,11 @@ export function appendTimeRangeContextOptions(
 
 export function handleTimeRangeContextAction(
   actionId: string,
-  activeRange: TimeRangeContextValue | null,
+  activeRange: TimelineTimeRange | null,
   rangeDamageIds: string[],
   handlers: TimeRangeContextHandlers,
 ): boolean {
-  if (actionId === 'range-select-damages' && rangeDamageIds.length > 0) {
-    handlers.selectDamages(rangeDamageIds);
-    return true;
-  }
+  if (actionId === 'range-select-damages' && rangeDamageIds.length > 0) { handlers.selectDamages(rangeDamageIds); return true; }
   if (actionId === 'range-analysis' && activeRange && rangeDamageIds.length > 0 && handlers.openAnalysis) {
     handlers.openAnalysis('analysis', { scope: 'time-range', recordIds: rangeDamageIds, timeRange: { ...activeRange } });
     return true;
@@ -76,47 +73,31 @@ export function handleTimeRangeContextAction(
     handlers.openAnalysis('optimizer', { scope: 'time-range', recordIds: rangeDamageIds, timeRange: { ...activeRange } });
     return true;
   }
-  if (actionId === 'range-clear') {
-    handlers.clearTimeRange();
-    return true;
-  }
+  if (actionId === 'range-clear') { handlers.clearTimeRange(); return true; }
   return false;
 }
 
-export interface RecordContextMenuParams {
-  x: number;
-  y: number;
-  locked: boolean;
-  hasDerivedFrom: boolean;
-  hasParentRecord: boolean;
-  hasDamage: boolean;
-  inObjective: boolean;
-  selectedDamageIds: string[];
-  hasOpenAnalysis: boolean;
-  onCopy: () => void;
-  onClone: () => void;
-  onAlign: () => void;
-  onJumpParent: () => void;
-  onUngroup: () => void;
-  onEditDamage: (edit: TimelineRecordEdit) => void;
-  onOpenAnalysis: (target: 'analysis' | 'optimizer', recordIds: string[]) => void;
-  onDelete: () => void;
-}
-
-export function buildRecordContextMenu(params: RecordContextMenuParams): ActiveContextMenu {
-  const {
-    x, y, locked, hasDerivedFrom, hasParentRecord, hasDamage, inObjective,
-    selectedDamageIds, hasOpenAnalysis,
-  } = params;
+export function buildRecordContextMenu(
+  pos: { x: number; y: number },
+  state: {
+    locked: boolean;
+    hasDerivedFrom: boolean;
+    hasParentRecord: boolean;
+    hasDamage: boolean;
+    inObjective: boolean;
+    selectedDamageIds: string[];
+    hasOpenAnalysis: boolean;
+  },
+  onSelect: (actionId: string) => void,
+): ActiveContextMenu {
+  const { locked, hasDerivedFrom, hasParentRecord, hasDamage, inObjective, selectedDamageIds, hasOpenAnalysis } = state;
   const options: ContextMenuOption[] = [
     { id: 'copy', label: '复制' },
     { id: 'clone', label: '紧接末尾克隆', accent: 'anemo', disabled: locked },
     { id: 'align', label: '对齐至播放头', disabled: locked },
   ];
   if (hasDerivedFrom) {
-    if (hasParentRecord) {
-      options.push({ id: 'jump-parent', label: '定位父动作' });
-    }
+    if (hasParentRecord) options.push({ id: 'jump-parent', label: '定位父动作' });
     options.push({ id: 'ungroup', label: '解除组合', disabled: locked });
   }
   if (hasDamage) {
@@ -134,140 +115,62 @@ export function buildRecordContextMenu(params: RecordContextMenuParams): ActiveC
     );
   }
   options.push({ id: 'delete', label: '删除', danger: true, disabled: locked });
-
-  return {
-    x,
-    y,
-    label: '记录快捷操作',
-    options,
-    onSelect: actionId => {
-      if (actionId === 'copy') params.onCopy();
-      else if (actionId === 'clone') params.onClone();
-      else if (actionId === 'align') params.onAlign();
-      else if (actionId === 'jump-parent' && hasParentRecord) params.onJumpParent();
-      else if (actionId === 'ungroup') params.onUngroup();
-      else if (actionId === 'crit-expected') params.onEditDamage({ field: 'crit', value: 'expected' });
-      else if (actionId === 'crit-critical') params.onEditDamage({ field: 'crit', value: 'critical' });
-      else if (actionId === 'toggle-target') params.onEditDamage({ field: 'target', value: !inObjective });
-      else if (actionId === 'open-analysis' && hasOpenAnalysis) params.onOpenAnalysis('analysis', selectedDamageIds);
-      else if (actionId === 'open-optimizer' && hasOpenAnalysis) params.onOpenAnalysis('optimizer', selectedDamageIds);
-      else if (actionId === 'delete') params.onDelete();
-    },
-  };
+  return { x: pos.x, y: pos.y, label: '记录快捷操作', options, onSelect };
 }
 
-export interface BuffContextMenuParams {
-  x: number;
-  y: number;
-  bar: ProjectedBuffBar;
-  locked: boolean;
-  splitTargets: readonly { id: string; name: string }[];
-  onToggleDisable: () => void;
-  onJumpTrigger: () => void;
-  onUngroup: () => void;
-  onSplit: (targetRecipientId: string) => void;
-  onAlign: () => void;
-  onDelete: () => void;
-}
-
-export function buildBuffContextMenu(params: BuffContextMenuParams): ActiveContextMenu {
-  const { x, y, bar, locked, splitTargets } = params;
-  const options: ContextMenuOption[] = [
-    {
-      id: 'toggle-disable',
-      label: bar.disabled ? '启用此增益' : '禁用此增益',
-      accent: bar.disabled ? 'anemo' : undefined,
-      danger: !bar.disabled,
-      disabled: locked,
-    },
-  ];
-  if (bar.parentId) {
-    options.push(
-      { id: 'jump-trigger', label: '定位父记录' },
-      { id: 'ungroup', label: '解除组合', disabled: locked },
-    );
-  } else if (bar.recordId && !bar.isConfirmedRecord) {
+export function buildBuffContextMenu(
+  pos: { x: number; y: number },
+  state: { bar: ProjectedBuffBar; locked: boolean; splitTargets: readonly { id: string; name: string }[] },
+  onSelect: (actionId: string) => void,
+): ActiveContextMenu {
+  const { bar, locked, splitTargets } = state;
+  const options: ContextMenuOption[] = [{
+    id: 'toggle-disable',
+    label: bar.disabled ? '启用此增益' : '禁用此增益',
+    accent: bar.disabled ? 'anemo' : undefined,
+    danger: !bar.disabled,
+    disabled: locked,
+  }];
+  if (bar.meta.parentId) {
+    options.push({ id: 'jump-trigger', label: '定位父记录' }, { id: 'ungroup', label: '解除组合', disabled: locked });
+  } else if (bar.recordId && !bar.meta.isConfirmedRecord) {
     options.push({ id: 'jump-trigger', label: '定位触发动作' });
   }
-  if (bar.isConfirmedRecord && bar.recordId) {
+  if (bar.meta.isConfirmedRecord && bar.recordId) {
     for (const target of splitTargets) {
-      options.push({
-        id: `split:${target.id}`,
-        label: `拆分后半段给 ${target.name}`,
-        accent: 'anemo',
-        disabled: locked,
-      });
+      options.push({ id: `split:${target.id}`, label: `拆分后半段给 ${target.name}`, accent: 'anemo', disabled: locked });
     }
     options.push(
       { id: 'align', label: '对齐至播放头', disabled: locked },
       { id: 'delete', label: '删除增益记录', danger: true, disabled: locked },
     );
   }
+  return { x: pos.x, y: pos.y, label: '增益快捷操作', options, onSelect };
+}
+
+export function buildStateContextMenu(
+  pos: { x: number; y: number },
+  state: { item: ProjectedStateItem; locked: boolean },
+  onSelect: (actionId: string) => void,
+): ActiveContextMenu {
+  const { item, locked } = state;
+  const options: ContextMenuOption[] = [{ id: 'align', label: '对齐至播放头', disabled: locked }];
+  if (item.overrideId) options.push({ id: 'delete-override', label: '删除状态', danger: true, disabled: locked });
   return {
-    x,
-    y,
-    label: '增益快捷操作',
+    x: pos.x,
+    y: pos.y,
+    label: item.variable.label,
     options,
-    onSelect: actionId => {
-      if (actionId === 'toggle-disable') params.onToggleDisable();
-      else if (actionId === 'jump-trigger' && (bar.parentId || bar.recordId)) params.onJumpTrigger();
-      else if (actionId === 'ungroup' && bar.recordId) params.onUngroup();
-      else if (actionId.startsWith('split:') && bar.recordId) params.onSplit(actionId.slice('split:'.length));
-      else if (actionId === 'align' && bar.recordId) params.onAlign();
-      else if (actionId === 'delete' && bar.recordId) params.onDelete();
-    },
+    onSelect: actionId => { if (!locked) onSelect(actionId); },
   };
 }
 
-export interface StateContextMenuParams {
-  x: number;
-  y: number;
-  item: ProjectedStateItem;
-  locked: boolean;
-  onAlign: () => void;
-  onDeleteOverride: () => void;
-}
-
-export function buildStateContextMenu(params: StateContextMenuParams): ActiveContextMenu {
-  const { x, y, item, locked } = params;
-  const options: ContextMenuOption[] = [
-    { id: 'align', label: '对齐至播放头', disabled: locked },
-  ];
-  if (item.overrideId) {
-    options.push({ id: 'delete-override', label: '删除状态', danger: true, disabled: locked });
-  }
-  return {
-    x,
-    y,
-    label: item.stateLabel,
-    options,
-    onSelect: actionId => {
-      if (locked) return;
-      if (actionId === 'align') params.onAlign();
-      else if (actionId === 'delete-override' && item.overrideId) params.onDeleteOverride();
-    },
-  };
-}
-
-export interface GlobalBuffLaneContextMenuParams {
-  x: number;
-  y: number;
-  locked: boolean;
-  canPaste: boolean;
-  globalOptions: readonly TimelineQuickBuffOption[];
-  activeRange: TimeRangeContextValue | null;
-  rangeDamageIds: string[];
-  timeRangeHandlers: TimeRangeContextHandlers;
-  onSeek: () => void;
-  onAddGlobalOption: (option: TimelineQuickBuffOption) => void;
-  onOpenGlobalPicker: () => void;
-  onPaste: () => void;
-  onAddMarker: () => void;
-  onToggleLock: () => void;
-}
-
-export function buildGlobalBuffLaneContextMenu(params: GlobalBuffLaneContextMenuParams): ActiveContextMenu {
-  const { x, y, locked, canPaste, globalOptions, activeRange, rangeDamageIds, timeRangeHandlers } = params;
+export function buildGlobalBuffLaneContextMenu(
+  pos: { x: number; y: number },
+  state: { locked: boolean; canPaste: boolean; globalOptions: readonly TimelineQuickBuffOption[]; range: MenuRangeState },
+  onSelect: (actionId: string) => void,
+): ActiveContextMenu {
+  const { locked, canPaste, globalOptions, range } = state;
   const options: ContextMenuOption[] = [
     { id: 'seek', label: '定位播放头至此' },
     ...globalOptions.slice(0, 6).map((option, index) => ({
@@ -281,108 +184,62 @@ export function buildGlobalBuffLaneContextMenu(params: GlobalBuffLaneContextMenu
     { id: 'marker', label: '在此添加时间标记' },
     { id: 'lock', label: locked ? '解锁当前图层' : '锁定当前图层' },
   ];
-  appendTimeRangeContextOptions(options, activeRange, rangeDamageIds, Boolean(timeRangeHandlers.openAnalysis));
+  appendTimeRangeContextOptions(options, range.activeRange, range.rangeDamageIds, Boolean(range.handlers.openAnalysis));
   return {
-    x,
-    y,
+    x: pos.x,
+    y: pos.y,
     label: '全局增益轨操作',
     options,
     onSelect: actionId => {
-      if (handleTimeRangeContextAction(actionId, activeRange, rangeDamageIds, timeRangeHandlers)) return;
-      if (actionId === 'seek') params.onSeek();
-      else if (actionId.startsWith('add-global:')) {
-        const option = globalOptions[Number(actionId.slice('add-global:'.length))];
-        if (option) params.onAddGlobalOption(option);
-      } else if (actionId === 'open-global-picker') params.onOpenGlobalPicker();
-      else if (actionId === 'paste') params.onPaste();
-      else if (actionId === 'marker') params.onAddMarker();
-      else if (actionId === 'lock') params.onToggleLock();
+      if (handleTimeRangeContextAction(actionId, range.activeRange, range.rangeDamageIds, range.handlers)) return;
+      onSelect(actionId);
     },
   };
 }
 
-export interface ActorLaneContextMenuParams {
-  x: number;
-  y: number;
-  actorId: string;
-  layer: TimelineLayerId;
-  editableLayer: EditableLayerId | null;
-  locked: boolean;
-  canPaste: boolean;
-  activeRange: TimeRangeContextValue | null;
-  rangeDamageIds: string[];
-  timeRangeHandlers: TimeRangeContextHandlers;
-  onSeek: () => void;
-  onOpenBuffPicker: () => void;
-  onOpenStatePicker: () => void;
-  onQuickAction: (kind: 'skill' | 'burst' | 'normal' | 'switch') => void;
-  onPaste: () => void;
-  onAddMarker: () => void;
-  onToggleLock: (layer: EditableLayerId) => void;
-}
-
-export function buildActorLaneContextMenu(params: ActorLaneContextMenuParams): ActiveContextMenu {
-  const { x, y, actorId, layer, editableLayer, locked, canPaste, activeRange, rangeDamageIds, timeRangeHandlers } = params;
+export function buildActorLaneContextMenu(
+  pos: { x: number; y: number },
+  state: { actorId: string; layer: TimelineLayerId; editableLayer: EditableLayerId | null; locked: boolean; canPaste: boolean; range: MenuRangeState },
+  onSelect: (actionId: string) => void,
+): ActiveContextMenu {
+  const { actorId, layer, editableLayer, locked, canPaste, range } = state;
   const options: ContextMenuOption[] = [
     { id: 'seek', label: '定位播放头至此' },
     ...(layer === 'buffs' ? [{ id: 'open-buff-picker', label: '在此添加增益…', accent: 'anemo' as const, disabled: locked || !actorId }] : []),
-    ...(layer === 'state' ? [
-      { id: 'open-state-picker', label: '在此添加状态…', accent: 'anemo' as const, disabled: locked || !actorId },
-    ] : []),
+    ...(layer === 'state' ? [{ id: 'open-state-picker', label: '在此添加状态…', accent: 'anemo' as const, disabled: locked || !actorId }] : []),
     { id: 'add-skill', label: '在此插入战技 E', accent: 'anemo', disabled: !actorId },
     { id: 'add-burst', label: '在此插入爆发 Q', accent: 'anemo', disabled: !actorId },
-    { id: 'add-normal', label: '在此插入普攻 A', disabled: !actorId },
+    { id: 'add-normal', label: '在此插入普攻 A', accent: 'anemo', disabled: !actorId },
     { id: 'add-swap', label: '在此插入切人', disabled: !actorId },
     { id: 'paste', label: '在此粘贴', disabled: !canPaste },
     { id: 'marker', label: '在此添加时间标记' },
   ];
-  if (editableLayer) {
-    options.push({ id: 'lock', label: locked ? '解锁当前图层' : '锁定当前图层' });
-  }
-  appendTimeRangeContextOptions(options, activeRange, rangeDamageIds, Boolean(timeRangeHandlers.openAnalysis));
+  if (editableLayer) options.push({ id: 'lock', label: locked ? '解锁当前图层' : '锁定当前图层' });
+  appendTimeRangeContextOptions(options, range.activeRange, range.rangeDamageIds, Boolean(range.handlers.openAnalysis));
   return {
-    x,
-    y,
+    x: pos.x,
+    y: pos.y,
     label: '轨道快捷操作',
     options,
     onSelect: actionId => {
-      if (handleTimeRangeContextAction(actionId, activeRange, rangeDamageIds, timeRangeHandlers)) return;
-      if (actionId === 'seek') params.onSeek();
-      else if (actionId === 'open-buff-picker') params.onOpenBuffPicker();
-      else if (actionId === 'open-state-picker') params.onOpenStatePicker();
-      else if (actionId === 'add-skill') params.onQuickAction('skill');
-      else if (actionId === 'add-burst') params.onQuickAction('burst');
-      else if (actionId === 'add-normal') params.onQuickAction('normal');
-      else if (actionId === 'add-swap') params.onQuickAction('switch');
-      else if (actionId === 'paste') params.onPaste();
-      else if (actionId === 'marker') params.onAddMarker();
-      else if (actionId === 'lock' && editableLayer) params.onToggleLock(editableLayer);
+      if (handleTimeRangeContextAction(actionId, range.activeRange, range.rangeDamageIds, range.handlers)) return;
+      onSelect(actionId);
     },
   };
 }
 
-export interface RulerContextMenuParams {
-  x: number;
-  y: number;
-  clampedMs: number;
-  activeRange: TimeRangeContextValue | null;
-  rangeDamageIds: string[];
-  timeRangeHandlers: TimeRangeContextHandlers;
-  onAddMarker: () => void;
-  onSetRangeStart: () => void;
-  onSetRangeEnd: () => void;
-  onSetTimeUnit: (unit: TimeUnit) => void;
-  onFitScale: () => void;
-}
-
-export function buildRulerContextMenu(params: RulerContextMenuParams): ActiveContextMenu {
-  const { x, y, clampedMs, activeRange, rangeDamageIds, timeRangeHandlers } = params;
+export function buildRulerContextMenu(
+  pos: { x: number; y: number },
+  state: { clampedMs: number; range: MenuRangeState },
+  onSelect: (actionId: string) => void,
+): ActiveContextMenu {
+  const { clampedMs, range } = state;
   const options: ContextMenuOption[] = [
     { id: 'marker', label: '在此添加时间标记', accent: 'anemo' },
     { id: 'range-start', label: '设为时间区间起点', accent: 'anemo', disabled: clampedMs >= TIMELINE_MAX_MS },
     { id: 'range-end', label: '设为时间区间终点', accent: 'anemo', disabled: clampedMs <= 0 },
   ];
-  appendTimeRangeContextOptions(options, activeRange, rangeDamageIds, Boolean(timeRangeHandlers.openAnalysis));
+  appendTimeRangeContextOptions(options, range.activeRange, range.rangeDamageIds, Boolean(range.handlers.openAnalysis));
   options.push(
     { id: 'unit-s', label: '标尺口径：秒' },
     { id: 'unit-ms', label: '标尺口径：毫秒' },
@@ -390,19 +247,13 @@ export function buildRulerContextMenu(params: RulerContextMenuParams): ActiveCon
     { id: 'fit', label: '全览' },
   );
   return {
-    x,
-    y,
+    x: pos.x,
+    y: pos.y,
     label: '时间标尺操作',
     options,
     onSelect: actionId => {
-      if (handleTimeRangeContextAction(actionId, activeRange, rangeDamageIds, timeRangeHandlers)) return;
-      if (actionId === 'marker') params.onAddMarker();
-      else if (actionId === 'range-start' && clampedMs < TIMELINE_MAX_MS) params.onSetRangeStart();
-      else if (actionId === 'range-end' && clampedMs > 0) params.onSetRangeEnd();
-      else if (actionId === 'unit-s') params.onSetTimeUnit('s');
-      else if (actionId === 'unit-ms') params.onSetTimeUnit('ms');
-      else if (actionId === 'unit-frame') params.onSetTimeUnit('frame');
-      else if (actionId === 'fit') params.onFitScale();
+      if (handleTimeRangeContextAction(actionId, range.activeRange, range.rangeDamageIds, range.handlers)) return;
+      onSelect(actionId);
     },
   };
 }

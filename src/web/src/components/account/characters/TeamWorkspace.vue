@@ -14,9 +14,9 @@ import {
   type TeamSlot,
 } from '../../../domain/account/team-members';
 import { localDataErrorLabel } from '../../../domain/shared/workbench-labels';
-import { addActorFromBuild, commitTeamDraftActors } from '../../../domain/workbench/real-project';
+import { addActorFromBuild, commitTeamDraftActors } from '../../../domain/workbench/project-mutations';
 import { hydrateProjectActionStates } from '../../../domain/workbench/action-states-hydration';
-import { removeProjectActor } from '../../../domain/workbench/workbench-project';
+import { removeProjectActor } from '../../../domain/workbench/project-mutations';
 import { useUnsavedChanges } from '../../../composables/ui/use-unsaved-changes';
 import { useAccountStore } from '../../../stores/account/account';
 import { useAxisEditorStore } from '../../../stores/axis/axis-editor';

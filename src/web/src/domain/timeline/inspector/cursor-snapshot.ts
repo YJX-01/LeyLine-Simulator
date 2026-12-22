@@ -89,7 +89,7 @@ export function collectActiveBuffSnapshotsAt(
     seen.add(bar.id);
     if (bar.disabled) continue;
 
-    if (bar.permanent) {
+    if (bar.meta.permanent) {
       const inspection = buildTimelineBuffInspection(project, result, bar);
       permanent.push({
         bar,

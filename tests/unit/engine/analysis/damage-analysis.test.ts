@@ -34,8 +34,8 @@ import {
   addSingleContributorReaction,
   addSkillAction,
   addSkillHit,
-} from '../../../../src/web/src/domain/workbench/real-project';
-import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
+} from '../../../../src/web/src/domain/workbench/project-mutations';
+import { createEmptyProject } from '../../../../src/web/src/domain/workbench/project-mutations';
 
 const hilichurl: Enemy = {
   level: 90,

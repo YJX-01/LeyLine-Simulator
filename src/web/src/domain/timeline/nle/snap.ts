@@ -32,31 +32,19 @@ export type SemanticSnapKind =
 
 export type SnapKind = SemanticSnapKind | 'grid' | 'exact';
 
-export interface SnapTarget {
+export type SnapTarget = {
   timeMs: number;
   kind: SemanticSnapKind;
   sourceId?: string;
   actorId?: string;
   label?: string;
-}
+};
 
-export interface SnapGuide {
+export type SnapGuide = {
   timeMs: number;
   kind: Exclude<SnapKind, 'exact'>;
   label?: string;
-}
-
-export interface CollectSnapTargetsOptions {
-  projection: TimelineProjection;
-  visibleLayers: Readonly<Record<TimelineLayerId, boolean>>;
-  collapsedActors?: Readonly<Record<string, boolean>>;
-  focusLayer?: FocusLayerId;
-  /** Pass undefined when moving the playhead itself so it never self-snaps. */
-  cursorMs?: number;
-  markers?: readonly { id: string; timeMs: number; label: string }[];
-  excludeIds?: ReadonlySet<string>;
-  includeOrigin?: boolean;
-}
+};
 
 export interface SnapPointOptions {
   bypass?: boolean;
@@ -66,41 +54,7 @@ export interface SnapPointOptions {
   targets: readonly SnapTarget[];
   gridTicksMs?: readonly number[];
   activeActorId?: string;
-  thresholdPx?: number;
-  gridThresholdPx?: number;
-  maxThresholdMs?: number;
-  maxGridThresholdMs?: number;
   previousSnapMs?: number | null;
-  minMs?: number;
-  maxMs?: number;
-}
-
-export interface SnapPointResult {
-  timeMs: number;
-  snappedTo: SnapKind;
-  label?: string;
-  targetId?: string;
-  guides: SnapGuide[];
-}
-
-export interface SnapRangeOptions extends Omit<SnapPointOptions, 'minMs' | 'maxMs'> {
-  baseStartMs: number;
-  baseEndMs: number;
-  rawDeltaMs: number;
-  minStartMs?: number;
-  maxEndMs?: number;
-}
-
-export interface SnapRangeResult {
-  deltaMs: number;
-  startMs: number;
-  endMs: number;
-  snappedTo: SnapKind;
-  snappedAnchor: 'start' | 'end' | null;
-  guideMs: number | null;
-  label?: string;
-  targetId?: string;
-  guides: SnapGuide[];
 }
 
 const DEFAULT_SEMANTIC_THRESHOLD_PX = 9;
@@ -157,7 +111,16 @@ function visibleSubTrackIdsForActor(
   return new Set(enabled);
 }
 
-export function collectTimelineSnapTargets(options: CollectSnapTargetsOptions): SnapTarget[] {
+export function collectTimelineSnapTargets(options: {
+  projection: TimelineProjection;
+  visibleLayers: Readonly<Record<TimelineLayerId, boolean>>;
+  collapsedActors?: Readonly<Record<string, boolean>>;
+  focusLayer?: FocusLayerId;
+  cursorMs?: number;
+  markers?: readonly { id: string; timeMs: number; label: string }[];
+  excludeIds?: ReadonlySet<string>;
+  includeOrigin?: boolean;
+}): SnapTarget[] {
   const {
     projection,
     visibleLayers,
@@ -202,7 +165,7 @@ export function collectTimelineSnapTargets(options: CollectSnapTargetsOptions): 
 
   if (visibleLayers.buffs) {
     for (const bar of projection.globalBuffs) {
-      if (bar.permanent) continue;
+      if (bar.meta.permanent) continue;
       const id = bar.recordId ?? bar.id;
       if (excludeIds?.has(id)) continue;
       targets.push({ timeMs: clampTimeMs(bar.startMs), kind: 'buff-edge', sourceId: id, label: '增益起点' });
@@ -232,10 +195,11 @@ export function collectTimelineSnapTargets(options: CollectSnapTargetsOptions): 
         if (endMs > startMs) {
           targets.push({ timeMs: endMs, kind: 'action-edge', sourceId: clip.id, actorId, label: `${name}末尾` });
         }
-        if (clip.cooldownReadyMs !== undefined && clip.cooldownReadyMs > startMs) {
+        const cooldownReadyMs = clip.cooldownMs > 0 ? clampTimeMs(clip.timeMs + clip.cooldownStartOffsetMs + clip.cooldownMs) : undefined;
+        if (cooldownReadyMs !== undefined && cooldownReadyMs > startMs) {
           const cdLabel = clip.kind === 'skill' ? 'E冷却就绪' : clip.kind === 'burst' ? 'Q冷却就绪' : `${name}冷却就绪`;
           targets.push({
-            timeMs: clampTimeMs(clip.cooldownReadyMs),
+            timeMs: cooldownReadyMs,
             kind: 'cooldown-ready',
             sourceId: clip.id,
             actorId,
@@ -254,7 +218,7 @@ export function collectTimelineSnapTargets(options: CollectSnapTargetsOptions): 
 
     if (shown.has('buffs')) {
       for (const bar of lane.buffs) {
-        if (bar.permanent) continue;
+        if (bar.meta.permanent) continue;
         const id = bar.recordId ?? bar.id;
         if (excludeIds?.has(id)) continue;
         targets.push({ timeMs: clampTimeMs(bar.startMs), kind: 'buff-edge', sourceId: id, actorId, label: '增益起点' });
@@ -273,9 +237,9 @@ export function collectTimelineSnapTargets(options: CollectSnapTargetsOptions): 
       for (const item of lane.states) {
         const id = item.overrideId ?? item.id;
         if (excludeIds?.has(item.id) || excludeIds?.has(id)) continue;
-        targets.push({ timeMs: clampTimeMs(item.startMs), kind: 'state-edge', sourceId: id, actorId, label: `${item.stateLabel}起点` });
+        targets.push({ timeMs: clampTimeMs(item.startMs), kind: 'state-edge', sourceId: id, actorId, label: `${item.variable.label}起点` });
         if (!item.openEnded) {
-          targets.push({ timeMs: clampTimeMs(item.endMs), kind: 'state-edge', sourceId: id, actorId, label: `${item.stateLabel}末尾` });
+          targets.push({ timeMs: clampTimeMs(item.endMs), kind: 'state-edge', sourceId: id, actorId, label: `${item.variable.label}末尾` });
         }
       }
     }
@@ -320,14 +284,14 @@ export function collectDragGroupIds(
   return { excludeIds, previewIds };
 }
 
-interface ScoredCandidate {
+type ScoredCandidate = {
   timeMs: number;
   kind: Exclude<SnapKind, 'exact'>;
   scorePx: number;
   distMs: number;
   label?: string;
   sourceId?: string;
-}
+};
 
 function evaluateBestCandidate(
   rawMs: number,
@@ -336,20 +300,15 @@ function evaluateBestCandidate(
   maxMs: number,
 ): ScoredCandidate | null {
   const safeScale = clampScale(options.scalePxPerSec);
-  const thresholdPx = options.thresholdPx ?? DEFAULT_SEMANTIC_THRESHOLD_PX;
-  const gridThresholdPx = options.gridThresholdPx ?? DEFAULT_GRID_THRESHOLD_PX;
-  const maxSemanticMs = options.maxThresholdMs ?? DEFAULT_MAX_SEMANTIC_MS;
-  const maxGridMs = options.maxGridThresholdMs ?? DEFAULT_MAX_GRID_MS;
-
-  const baseSemanticMs = Math.max(12, Math.min(maxSemanticMs, Math.round((thresholdPx / safeScale) * 1000)));
+  const baseSemanticMs = Math.max(12, Math.min(DEFAULT_MAX_SEMANTIC_MS, Math.round((DEFAULT_SEMANTIC_THRESHOLD_PX / safeScale) * 1000)));
   const stickySemanticMs = Math.max(
     baseSemanticMs,
-    Math.min(maxSemanticMs + 40, Math.round(((thresholdPx + HYSTERESIS_SEMANTIC_PX) / safeScale) * 1000)),
+    Math.min(DEFAULT_MAX_SEMANTIC_MS + 40, Math.round(((DEFAULT_SEMANTIC_THRESHOLD_PX + HYSTERESIS_SEMANTIC_PX) / safeScale) * 1000)),
   );
-  const baseGridMs = Math.max(8, Math.min(maxGridMs, Math.round((gridThresholdPx / safeScale) * 1000)));
+  const baseGridMs = Math.max(8, Math.min(DEFAULT_MAX_GRID_MS, Math.round((DEFAULT_GRID_THRESHOLD_PX / safeScale) * 1000)));
   const stickyGridMs = Math.max(
     baseGridMs,
-    Math.min(maxGridMs + 24, Math.round(((gridThresholdPx + HYSTERESIS_GRID_PX) / safeScale) * 1000)),
+    Math.min(DEFAULT_MAX_GRID_MS + 24, Math.round(((DEFAULT_GRID_THRESHOLD_PX + HYSTERESIS_GRID_PX) / safeScale) * 1000)),
   );
 
   let best: ScoredCandidate | null = null;
@@ -411,9 +370,13 @@ function evaluateBestCandidate(
   return best;
 }
 
-export function snapTimeMs(rawMs: number, options: SnapPointOptions): SnapPointResult {
-  const minMs = clampTimeMs(options.minMs ?? 0);
-  const maxMs = clampTimeMs(options.maxMs ?? TIMELINE_MAX_MS);
+export function snapTimeMs(
+  rawMs: number,
+  options: SnapPointOptions,
+  bounds?: { minMs?: number; maxMs?: number },
+): { timeMs: number; snappedTo: SnapKind; label?: string; targetId?: string; guides: SnapGuide[] } {
+  const minMs = clampTimeMs(bounds?.minMs ?? 0);
+  const maxMs = clampTimeMs(bounds?.maxMs ?? TIMELINE_MAX_MS);
   const clampedRaw = Math.max(minMs, Math.min(maxMs, clampTimeMs(rawMs)));
 
   if (options.bypass) {
@@ -446,7 +409,19 @@ function findExactSemanticTarget(targets: readonly SnapTarget[], timeMs: number)
   return undefined;
 }
 
-export function snapRangeDeltaMs(options: SnapRangeOptions): SnapRangeResult {
+export function snapRangeDeltaMs(
+  options: SnapPointOptions & { baseStartMs: number; baseEndMs: number; rawDeltaMs: number; minStartMs?: number; maxEndMs?: number },
+): {
+  deltaMs: number;
+  startMs: number;
+  endMs: number;
+  snappedTo: SnapKind;
+  snappedAnchor: 'start' | 'end' | null;
+  guideMs: number | null;
+  label?: string;
+  targetId?: string;
+  guides: SnapGuide[];
+} {
   const baseStartMs = clampTimeMs(options.baseStartMs);
   const baseEndMs = Math.max(baseStartMs, clampTimeMs(options.baseEndMs));
   const spanMs = baseEndMs - baseStartMs;

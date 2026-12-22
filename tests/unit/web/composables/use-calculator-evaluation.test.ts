@@ -3,7 +3,7 @@ import { effectScope } from 'vue';
 import type { AxisResponse, DamageCalculatorDocument, Project, RequiredInput } from '@leyline/schema';
 import { APP_VERSION } from '@leyline/schema/version';
 import type { AxisRequest } from '../../../../src/web/src/domain/workbench/axis-task';
-import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
+import { createEmptyProject } from '../../../../src/web/src/domain/workbench/project-mutations';
 import { useCalculatorEvaluation } from '../../../../src/web/src/composables/calculator/use-calculator-evaluation';
 
 function sampleDocument(): DamageCalculatorDocument {

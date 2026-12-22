@@ -22,7 +22,7 @@ import {
 } from '../../../../src/web/src/domain/calculator';
 import type { FormulaNode } from '../../../../src/web/src/domain/shared/formula-tree';
 import { buildStatBreakdown } from '../../../../src/web/src/domain/calculator/panel';
-import { addActorFromBuild, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
+import { addActorFromBuild, defaultEnemy } from '../../../../src/web/src/domain/workbench/project-mutations';
 
 function findNode(root: FormulaNode, id: string): FormulaNode | undefined {
   if (root.id === id) return root;

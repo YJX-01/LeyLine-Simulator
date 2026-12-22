@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { createCombatStateReader, evaluateTimeline, resolveFallbackHits, spawnActionChildren, summarizeTimelineSchedule } from '@leyline/engine';
 import { characterHitRef, DEFAULT_COMBAT_BASELINE, projectSchema, putHitFact } from '@leyline/schema';
 import { createOnFieldResolver } from '../../../../src/web/src/domain/timeline';
-import { addSelectedHit } from '../../../../src/web/src/domain/workbench/real-project';
+import { addSelectedHit } from '../../../../src/web/src/domain/workbench/project-mutations';
 import { addTestAction, addTestActor, addTestFieldSwitch, addTestHit, createTestProject, loadTestBuild, makeCustomActionsDef } from '../../../helpers/timeline-action-fixture';
 
 it('reads the opening actor, ordered switches and explicit unknowns consistently', async () => {

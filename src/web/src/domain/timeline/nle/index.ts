@@ -31,7 +31,6 @@ export {
   runUpdateProjectTiming,
   shouldAutoExpandProject,
   updateActionDurationOverride,
-  type UpdateTimingOutcome,
 } from './grouping';
 export {
   cloneTimelineSelection,
@@ -39,8 +38,6 @@ export {
   pasteTimelineRecords,
   runBatchCloneSelection,
   runPasteClipboard,
-  type BatchCloneOutcome,
-  type BatchPasteOutcome,
   type TimelineClipboard,
 } from './clipboard';
 export {
@@ -52,11 +49,6 @@ export {
   runMoveRecord,
   runQuickAddAction,
   shiftSelectionRecords,
-  type BatchDeleteOutcome,
-  type BatchMoveOutcome,
-  type DeleteRecordsParams,
-  type MoveRecordParams,
-  type QuickAddOutcome,
 } from './selection-ops';
 export {
   collectDragGroupIds,
@@ -64,13 +56,9 @@ export {
   freePlacementMs,
   snapRangeDeltaMs,
   snapTimeMs,
-  type CollectSnapTargetsOptions,
   type SemanticSnapKind,
   type SnapGuide,
   type SnapKind,
   type SnapPointOptions,
-  type SnapPointResult,
-  type SnapRangeOptions,
-  type SnapRangeResult,
   type SnapTarget,
 } from './snap';

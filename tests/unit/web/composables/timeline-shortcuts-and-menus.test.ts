@@ -26,8 +26,8 @@ import {
 import {
   createTimelineKeydownHandler,
   isSpaceYieldedToTarget,
+  type TimelineKeyboardShortcutsContext,
 } from '../../../../src/web/src/composables/timeline/keyboard-shortcuts';
-import type { TimelineKeyboardShortcutsContext } from '../../../../src/web/src/composables/timeline/editor-types';
 import { defaultTimelineShortcutSettings, type ProjectedBuffBar, type ProjectedStateItem, type TimelineProjection } from '../../../../src/web/src/domain/timeline';
 
 afterEach(() => {
@@ -257,81 +257,62 @@ describe('timeline-context-menu-builders', () => {
   it('builds record menu options and dispatches edit, analysis, and delete callbacks', () => {
     const onEditDamage = vi.fn();
     const onOpenAnalysis = vi.fn();
-    const onDelete = vi.fn();
-    const onUngroup = vi.fn();
+    const onSelect = vi.fn();
 
-    const menu = buildRecordContextMenu({
-      x: 10,
-      y: 20,
-      locked: false,
-      hasDerivedFrom: true,
-      hasParentRecord: true,
-      hasDamage: true,
-      inObjective: false,
-      selectedDamageIds: ['d1', 'd2'],
-      hasOpenAnalysis: true,
-      onCopy: vi.fn(),
-      onClone: vi.fn(),
-      onAlign: vi.fn(),
-      onJumpParent: vi.fn(),
-      onUngroup,
-      onEditDamage,
-      onOpenAnalysis,
-      onDelete,
-    });
+    const menu = buildRecordContextMenu(
+      { x: 10, y: 20 },
+      {
+        locked: false,
+        hasDerivedFrom: true,
+        hasParentRecord: true,
+        hasDamage: true,
+        inObjective: false,
+        selectedDamageIds: ['d1', 'd2'],
+        hasOpenAnalysis: true,
+      },
+      onSelect,
+    );
 
     expect(menu.options.map(o => o.id)).toContain('jump-parent');
     expect(menu.options.find(o => o.id === 'toggle-target')?.label).toBe('计入目标伤害');
     expect(menu.options.find(o => o.id === 'open-analysis')?.label).toBe('所选 2 段转到伤害分析');
 
     menu.onSelect('crit-critical');
-    expect(onEditDamage).toHaveBeenCalledWith({ field: 'crit', value: 'critical' });
     menu.onSelect('toggle-target');
-    expect(onEditDamage).toHaveBeenCalledWith({ field: 'target', value: true });
     menu.onSelect('open-optimizer');
-    expect(onOpenAnalysis).toHaveBeenCalledWith('optimizer', ['d1', 'd2']);
     menu.onSelect('ungroup');
-    expect(onUngroup).toHaveBeenCalledTimes(1);
     menu.onSelect('delete');
-    expect(onDelete).toHaveBeenCalledTimes(1);
+    expect(onSelect.mock.calls.map(c => c[0])).toEqual(['crit-critical', 'toggle-target', 'open-optimizer', 'ungroup', 'delete']);
   });
 
   it('handles buff split, state lock guard, lane menus, and time-range context actions', () => {
-    const onSplit = vi.fn();
-    const buffMenu = buildBuffContextMenu({
-      x: 0,
-      y: 0,
-      bar: {
-        id: 'b1',
-        recordId: 'r1',
-        parentId: 'p1',
-        isConfirmedRecord: true,
-        disabled: false,
-        instanceIds: ['i1'],
-      } as ProjectedBuffBar,
-      locked: false,
-      splitTargets: [{ id: 'a2', name: '香菱' }],
-      onToggleDisable: vi.fn(),
-      onJumpTrigger: vi.fn(),
-      onUngroup: vi.fn(),
-      onSplit,
-      onAlign: vi.fn(),
-      onDelete: vi.fn(),
-    });
+    const onBuffSelect = vi.fn();
+    const buffMenu = buildBuffContextMenu(
+      { x: 0, y: 0 },
+      {
+        bar: {
+          id: 'b1',
+          recordId: 'r1',
+          disabled: false,
+          instanceIds: ['i1'],
+          meta: { ownerName: 'a1', parentId: 'p1', isConfirmedRecord: true },
+        } as ProjectedBuffBar,
+        locked: false,
+        splitTargets: [{ id: 'a2', name: '香菱' }],
+      },
+      onBuffSelect,
+    );
     buffMenu.onSelect('split:a2');
-    expect(onSplit).toHaveBeenCalledWith('a2');
+    expect(onBuffSelect).toHaveBeenCalledWith('split:a2');
 
-    const onAlign = vi.fn();
-    const lockedState = buildStateContextMenu({
-      x: 0,
-      y: 0,
-      item: { stateLabel: '护盾', overrideId: 'ov1' } as ProjectedStateItem,
-      locked: true,
-      onAlign,
-      onDeleteOverride: vi.fn(),
-    });
+    const onStateSelect = vi.fn();
+    const lockedState = buildStateContextMenu(
+      { x: 0, y: 0 },
+      { item: { variable: { label: '护盾' }, overrideId: 'ov1' } as ProjectedStateItem, locked: true },
+      onStateSelect,
+    );
     lockedState.onSelect('align');
-    expect(onAlign).not.toHaveBeenCalled();
+    expect(onStateSelect).not.toHaveBeenCalled();
 
     const selectDamages = vi.fn();
     const openAnalysis = vi.fn();
@@ -344,66 +325,45 @@ describe('timeline-context-menu-builders', () => {
     expect(handleTimeRangeContextAction('range-clear', { startMs: 0, endMs: 2000 }, ['d1'], rangeHandlers)).toBe(true);
     expect(clearTimeRange).toHaveBeenCalledTimes(1);
 
-    const onAddGlobalOption = vi.fn();
-    const globalMenu = buildGlobalBuffLaneContextMenu({
-      x: 0,
-      y: 0,
-      locked: false,
-      canPaste: true,
-      globalOptions: [{ label: '双火共鸣' } as never],
-      activeRange: { startMs: 0, endMs: 1000 },
-      rangeDamageIds: ['d1'],
-      timeRangeHandlers: rangeHandlers,
-      onSeek: vi.fn(),
-      onAddGlobalOption,
-      onOpenGlobalPicker: vi.fn(),
-      onPaste: vi.fn(),
-      onAddMarker: vi.fn(),
-      onToggleLock: vi.fn(),
-    });
+    const onGlobalSelect = vi.fn();
+    const globalMenu = buildGlobalBuffLaneContextMenu(
+      { x: 0, y: 0 },
+      {
+        locked: false,
+        canPaste: true,
+        globalOptions: [{ label: '双火共鸣' } as never],
+        range: { activeRange: { startMs: 0, endMs: 1000 }, rangeDamageIds: ['d1'], handlers: rangeHandlers },
+      },
+      onGlobalSelect,
+    );
     globalMenu.onSelect('add-global:0');
-    expect(onAddGlobalOption).toHaveBeenCalledTimes(1);
+    expect(onGlobalSelect).toHaveBeenCalledWith('add-global:0');
 
-    const onQuickAction = vi.fn();
-    const actorMenu = buildActorLaneContextMenu({
-      x: 0,
-      y: 0,
-      actorId: 'a1',
-      layer: 'state',
-      editableLayer: 'state',
-      locked: false,
-      canPaste: false,
-      activeRange: null,
-      rangeDamageIds: [],
-      timeRangeHandlers: rangeHandlers,
-      onSeek: vi.fn(),
-      onOpenBuffPicker: vi.fn(),
-      onOpenStatePicker: vi.fn(),
-      onQuickAction,
-      onPaste: vi.fn(),
-      onAddMarker: vi.fn(),
-      onToggleLock: vi.fn(),
-    });
+    const onActorSelect = vi.fn();
+    const actorMenu = buildActorLaneContextMenu(
+      { x: 0, y: 0 },
+      {
+        actorId: 'a1',
+        layer: 'state',
+        editableLayer: 'state',
+        locked: false,
+        canPaste: false,
+        range: { activeRange: null, rangeDamageIds: [], handlers: rangeHandlers },
+      },
+      onActorSelect,
+    );
     expect(actorMenu.options.some(o => o.id === 'open-state-picker')).toBe(true);
     actorMenu.onSelect('add-burst');
-    expect(onQuickAction).toHaveBeenCalledWith('burst');
+    expect(onActorSelect).toHaveBeenCalledWith('add-burst');
 
-    const onSetTimeUnit = vi.fn();
-    const rulerMenu = buildRulerContextMenu({
-      x: 0,
-      y: 0,
-      clampedMs: 500,
-      activeRange: null,
-      rangeDamageIds: [],
-      timeRangeHandlers: rangeHandlers,
-      onAddMarker: vi.fn(),
-      onSetRangeStart: vi.fn(),
-      onSetRangeEnd: vi.fn(),
-      onSetTimeUnit,
-      onFitScale: vi.fn(),
-    });
+    const onRulerSelect = vi.fn();
+    const rulerMenu = buildRulerContextMenu(
+      { x: 0, y: 0 },
+      { clampedMs: 500, range: { activeRange: null, rangeDamageIds: [], handlers: rangeHandlers } },
+      onRulerSelect,
+    );
     rulerMenu.onSelect('unit-frame');
-    expect(onSetTimeUnit).toHaveBeenCalledWith('frame');
+    expect(onRulerSelect).toHaveBeenCalledWith('unit-frame');
   });
 });
 
@@ -441,9 +401,9 @@ describe('timeline-editor-rules', () => {
     expect(computeStateResizeRange(200, 700, 'end', 205)).toEqual({ startMs: 200, endMs: 210 });
     expect(computeStateResizeRange(200, 700, 'start', 200)).toBeNull();
 
-    expect(fallbackStateOverrideValue({ value: null, valueType: { kind: 'boolean' }, capacity: null })).toEqual({ kind: 'boolean', value: true });
-    expect(fallbackStateOverrideValue({ value: null, valueType: { kind: 'quantity', unit: 'count' }, capacity: 3 })).toEqual({ kind: 'quantity', unit: 'count', value: 3 });
-    expect(fallbackStateOverrideValue({ value: null, valueType: { kind: 'enum', values: ['high', 'low'] }, capacity: null })).toEqual({ kind: 'enum', value: 'high' });
+    expect(fallbackStateOverrideValue({ value: null, variable: { key: 's', label: 's', kind: 'value', type: { kind: 'boolean' }, capacity: null, isRatio: false } })).toEqual({ kind: 'boolean', value: true });
+    expect(fallbackStateOverrideValue({ value: null, variable: { key: 's', label: 's', kind: 'value', type: { kind: 'quantity', unit: 'count' }, capacity: 3, isRatio: false } })).toEqual({ kind: 'quantity', unit: 'count', value: 3 });
+    expect(fallbackStateOverrideValue({ value: null, variable: { key: 's', label: 's', kind: 'value', type: { kind: 'enum', values: ['high', 'low'] }, capacity: null, isRatio: false } })).toEqual({ kind: 'enum', value: 'high' });
 
     expect(resolveBuffSelectionActorId(actors, { laneId: 'global', ownerId: 'a1' })).toEqual({ focusGlobal: true });
     expect(resolveBuffSelectionActorId(actors, { laneId: 'a2', ownerId: 'a1' })).toEqual({ focusGlobal: false, actorId: 'a2' });

@@ -24,7 +24,7 @@ import {
   type StatKey,
 } from '@leyline/schema';
 import type { AccountCharacter } from '../account/account';
-import { calculatorCritProject, prepareCalculatorEvaluationProject } from '../calculator/worker';
+import { calculatorCritProject, prepareCalculatorEvaluationProject } from '../calculator';
 import type {
   ArtifactOptimizationOptions,
   ArtifactOptimizationResult,

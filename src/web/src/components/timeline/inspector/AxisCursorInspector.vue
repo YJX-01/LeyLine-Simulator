@@ -98,7 +98,7 @@ function formatRemaining(ms: number | undefined): string {
 
 function buffMetaTag(entry: TimelineCursorBuffEntry): string | undefined {
   const parts: string[] = [];
-  if (entry.bar.stacks !== undefined) parts.push(`${entry.bar.stacks}层`);
+  if (entry.bar.meta.stacks !== undefined) parts.push(`${entry.bar.meta.stacks}层`);
   if (entry.bar.scope !== 'owner') parts.push(`→ ${entry.inspection.recipientSummary}`);
   return parts.length ? parts.join(' ') : undefined;
 }

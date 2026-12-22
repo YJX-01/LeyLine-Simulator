@@ -14,7 +14,7 @@ import {
 import { useAccountStore } from '../../../../src/web/src/stores/account/account';
 import { useAxisWorkspaceStore } from '../../../../src/web/src/stores/axis/axis-workspace';
 import { useLibraryPreferencesStore } from '../../../../src/web/src/stores/library/library-preferences';
-import { createEmptyProject, importProject } from '../../../../src/web/src/domain/workbench/workbench-project';
+import { createEmptyProject, importProject } from '../../../../src/web/src/domain/workbench/project-mutations';
 import { hydrateProjectActionStates } from '../../../../src/web/src/domain/workbench/action-states-hydration';
 import type { AxisRequest, AxisResponse } from '../../../../src/web/src/domain/workbench/axis-task';
 

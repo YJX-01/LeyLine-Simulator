@@ -1,7 +1,7 @@
 import { storageKeyFor } from '@leyline/schema/version';
 import { damageCalculatorSchema, type DamageCalculatorDocument } from '@leyline/schema';
 import { syncCalculatorDocumentBuiltins } from '../domain/workbench/action-states-hydration';
-import { pruneObsoleteProjectFacts } from '../domain/workbench/workbench-project';
+import { pruneObsoleteProjectFacts } from '../domain/workbench/project-mutations';
 import { packDocument, readWorkbenchDocument } from '../domain/shared/content-document';
 
 export interface SavedDamageSummary {

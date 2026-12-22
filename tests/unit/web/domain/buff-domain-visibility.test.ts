@@ -23,14 +23,14 @@ import reactionsData from '../../../../src/game-data/data/calculation/reactions.
 import {
   addActorFromBuild,
   addSkillAction,
-} from '../../../../src/web/src/domain/workbench/real-project';
+} from '../../../../src/web/src/domain/workbench/project-mutations';
 import {
   addTimelineBuff,
   buildTimelineBuffChoices,
   newAxisTiming,
   projectTimelineView,
 } from '../../../../src/web/src/domain/timeline';
-import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
+import { createEmptyProject } from '../../../../src/web/src/domain/workbench/project-mutations';
 import { loadTestBuild } from '../../../helpers/timeline-action-fixture';
 
 async function attachArtifactPieces(build: Build, setId: string, pieces: 2 | 4): Promise<Build> {
@@ -106,10 +106,10 @@ describe('attribute domain contract and unified buff view visibility', () => {
     expect(evaluated.status).not.toBe('invalid');
 
     const view = projectTimelineView(project, evaluated, undefined, undefined, { showPermanentBuffs: true });
-    const yaePermanentIds = view.byActor.get(yaeId)!.buffs.map(bar => bar.effectRef?.id ?? bar.label);
-    const amberPermanentIds = view.byActor.get(amberId)!.buffs.map(bar => bar.effectRef?.id ?? bar.label);
-    const kazuhaPermanentIds = view.byActor.get(kazuhaId)!.buffs.map(bar => bar.effectRef?.id ?? bar.label);
-    const globalPermanentIds = view.globalBuffs.map(bar => bar.effectRef?.id ?? bar.label);
+    const yaePermanentIds = view.byActor.get(yaeId)!.buffs.map(bar => bar.meta.effectRef?.id ?? bar.label);
+    const amberPermanentIds = view.byActor.get(amberId)!.buffs.map(bar => bar.meta.effectRef?.id ?? bar.label);
+    const kazuhaPermanentIds = view.byActor.get(kazuhaId)!.buffs.map(bar => bar.meta.effectRef?.id ?? bar.label);
+    const globalPermanentIds = view.globalBuffs.map(bar => bar.meta.effectRef?.id ?? bar.label);
 
     expect(yaePermanentIds).not.toContain('yaemiko.c2.sesshou-sakura-range');
     expect(amberPermanentIds).not.toContain('amber.stamina-glide');
@@ -155,7 +155,7 @@ describe('attribute domain contract and unified buff view visibility', () => {
     const plainEval = evaluateTimeline(plainProject);
     expect(plainEval.status).not.toBe('invalid');
     const plainView = projectTimelineView(plainProject, plainEval, undefined, undefined, { showPermanentBuffs: true });
-    expect(plainView.byActor.get(bennettPlainId)!.buffs.some(bar => bar.effectRef?.id === 'emblemofseveredfate.static-energyRecharge')).toBe(false);
+    expect(plainView.byActor.get(bennettPlainId)!.buffs.some(bar => bar.meta.effectRef?.id === 'emblemofseveredfate.static-energyRecharge')).toBe(false);
 
     const raidenProject: Project = createEmptyProject(undefined, newAxisTiming());
     const kaeyaRaidenId = addActorFromBuild(raidenProject, kaeyaXiphos, '凯亚');
@@ -167,7 +167,7 @@ describe('attribute domain contract and unified buff view visibility', () => {
     const raidenEval = evaluateTimeline(raidenProject);
     expect(raidenEval.status).not.toBe('invalid');
     const raidenView = projectTimelineView(raidenProject, raidenEval, undefined, undefined, { showPermanentBuffs: true });
-    expect(raidenView.byActor.get(bennettRaidenId)!.buffs.some(bar => bar.effectRef?.id === 'emblemofseveredfate.static-energyRecharge')).toBe(true);
+    expect(raidenView.byActor.get(bennettRaidenId)!.buffs.some(bar => bar.meta.effectRef?.id === 'emblemofseveredfate.static-energyRecharge')).toBe(true);
   }, 20000);
 
   it('does not auto-spawn pure non-damage buffs on action cast while still spawning mixed damage buffs and keeping legacy saved buffs', async () => {
@@ -232,15 +232,15 @@ describe('attribute domain contract and unified buff view visibility', () => {
     const cryoGeoView = projectTimelineView(cryoGeoProject, cryoGeoEval, undefined, undefined, { showPermanentBuffs: true });
 
     // Conditional resonances MUST NOT show up as permanent bars.
-    expect(cryoGeoView.globalBuffs.some(bar => bar.permanent && bar.effectRef?.id === 'resonance.cryo')).toBe(false);
-    expect(cryoGeoView.globalBuffs.some(bar => bar.permanent && bar.effectRef?.id === 'resonance.geo.damage')).toBe(false);
+    expect(cryoGeoView.globalBuffs.some(bar => bar.meta.permanent && bar.meta.effectRef?.id === 'resonance.cryo')).toBe(false);
+    expect(cryoGeoView.globalBuffs.some(bar => bar.meta.permanent && bar.meta.effectRef?.id === 'resonance.geo.damage')).toBe(false);
 
     // Unmet static team predicate (Fjords requires 3 distinct elements, team only has Cryo + Geo) MUST NOT show as permanent.
-    const zhongliPermIds = cryoGeoView.byActor.get(zhongliId)!.buffs.filter(bar => bar.permanent).map(bar => bar.effectRef?.id);
+    const zhongliPermIds = cryoGeoView.byActor.get(zhongliId)!.buffs.filter(bar => bar.meta.permanent).map(bar => bar.meta.effectRef?.id);
     expect(zhongliPermIds).not.toContain('balladofthefjords.team-elements');
 
     // Exclusive static team-count tiers (The First Great Magic) MUST only show the matching tier (2 Cryo -> gimmick-2).
-    const ganyuPermIds = cryoGeoView.byActor.get(ganyuId)!.buffs.filter(bar => bar.permanent).map(bar => bar.effectRef?.id);
+    const ganyuPermIds = cryoGeoView.byActor.get(ganyuId)!.buffs.filter(bar => bar.meta.permanent).map(bar => bar.meta.effectRef?.id);
     expect(ganyuPermIds).toContain('thefirstgreatmagic.gimmick-2');
     expect(ganyuPermIds).not.toContain('thefirstgreatmagic.gimmick-1');
     expect(ganyuPermIds).not.toContain('thefirstgreatmagic.gimmick-3');
@@ -255,8 +255,8 @@ describe('attribute domain contract and unified buff view visibility', () => {
     const pyro3Eval = evaluateTimeline(pyro3Project);
     expect(pyro3Eval.status).not.toBe('invalid');
     const pyro3View = projectTimelineView(pyro3Project, pyro3Eval, undefined, undefined, { showPermanentBuffs: true });
-    expect(pyro3View.globalBuffs.some(bar => bar.permanent && bar.effectRef?.id === 'resonance.pyro')).toBe(true);
-    expect(pyro3View.byActor.get(zhongli3Id)!.buffs.some(bar => bar.permanent && bar.effectRef?.id === 'balladofthefjords.team-elements')).toBe(true);
+    expect(pyro3View.globalBuffs.some(bar => bar.meta.permanent && bar.meta.effectRef?.id === 'resonance.pyro')).toBe(true);
+    expect(pyro3View.byActor.get(zhongli3Id)!.buffs.some(bar => bar.meta.permanent && bar.meta.effectRef?.id === 'balladofthefjords.team-elements')).toBe(true);
   }, 20000);
 
   it('requires explicit domain on attribute definitions in strict calculation bundles', async () => {

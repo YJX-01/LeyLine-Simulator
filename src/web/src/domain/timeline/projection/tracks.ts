@@ -40,7 +40,6 @@ export function actionSubRowOf(kind: ActionKind): ActionSubRow {
 
 export interface ProjectedActionClip {
   id: string;
-  actorId: string;
   kind: ActionKind;
   row: ActionSubRow;
   label: string;
@@ -51,10 +50,7 @@ export interface ProjectedActionClip {
   activeMs: number;
   cooldownMs: number;
   cooldownStartOffsetMs: number;
-  cooldownReadyMs?: number;
-  estimated: boolean;
   timingSource: TimingSource;
-  isSwitch: boolean;
   hasWarning: boolean;
   warningText: string;
   order: number;
@@ -62,7 +58,6 @@ export interface ProjectedActionClip {
 
 export interface ProjectedDamageClip {
   id: string;
-  actorId: string;
   label: string;
   shortLabel: string;
   timeMs: number;
@@ -126,9 +121,9 @@ export interface ProjectedEnemySegment {
   segmentId?: string;
 }
 
-export interface TimelineProjectionOptions {
+export type TimelineProjectionOptions = {
   showPermanentBuffs?: boolean;
-}
+};
 
 export interface TimelineProjection {
   durationMs: number;
@@ -401,12 +396,8 @@ export function projectTimelineView(
       const matchedActionDef = record.actionId
         ? project.actionStates?.find(state => state.actorId === record.actor)?.actions.actions.find(item => item.id === record.actionId)
         : undefined;
-      const cooldownReadyMs = timing.cooldownMs > 0
-        ? clampTimeMs(record.timeMs + timing.cooldownStartOffsetMs + timing.cooldownMs)
-        : undefined;
       lane.actions.push({
         id: record.id,
-        actorId: record.actor,
         kind: timing.kind,
         row: actionSubRowOf(timing.kind),
         label: stripSeparatorDot(formatRecordLabel(project, record, fallbackIndex)),
@@ -417,10 +408,7 @@ export function projectTimelineView(
         activeMs: timing.activeMs,
         cooldownMs: timing.cooldownMs,
         cooldownStartOffsetMs: timing.cooldownStartOffsetMs,
-        ...(cooldownReadyMs !== undefined ? { cooldownReadyMs } : {}),
-        estimated: resolvedSource === 'estimated',
         timingSource: resolvedSource,
-        isSwitch: Boolean(record.fieldSwitch),
         hasWarning,
         warningText,
         order: record.order,
@@ -454,7 +442,6 @@ export function projectTimelineView(
         : undefined;
       lane.damages.push({
         id: record.id,
-        actorId: record.actor,
         label: fullLabel,
         shortLabel,
         timeMs: record.timeMs,

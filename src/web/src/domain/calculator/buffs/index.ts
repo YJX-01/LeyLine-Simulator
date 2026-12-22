@@ -1,7 +1,12 @@
-export type { BuffEffectPart, BuffRecipientScope, CalculatorBuff, CalculatorBuffEvaluationEntry } from './types';
-export { buffDisplayName, buffFactNames, buffShortName, buffStatLabel, buffTargetLabel } from './labels';
-export { describeBuffEffect, describeBuffEffectPart, formatMergedEffectParts } from './describe';
-export { describeBuffAutoNote } from './note';
+export type {
+  BuffControlSpec,
+  BuffEffectPart,
+  BuffRecipientScope,
+  BuffRuntimeFacts,
+  BuffTriggerMeta,
+  CalculatorBuff,
+  CalculatorBuffEvaluationEntry,
+} from './types';
 export {
   CALCULATOR_FACT_MAXIMUMS,
   buffConditionsMet,
@@ -17,16 +22,31 @@ export {
   resolveBuffRecipientScope,
   resolveCalculatorFactMax,
 } from './controls';
-export { evaluateCalculatorBuffChoices } from './choice-evaluation';
-export { calculatorBuffChoices } from './choices';
+export { evaluateCalculatorBuffChoices, mergeEvaluationChoices } from './evaluate';
+export {
+  buffDisplayName,
+  buffFactNames,
+  buffShortName,
+  buffStatLabel,
+  buffTargetLabel,
+  buildGrantPresentation,
+  calculatorBuffChoices,
+  describeBuffAutoNote,
+  describeBuffEffect,
+  describeBuffEffectPart,
+  formatBuffTargetAmount,
+  formatMergedEffectParts,
+  inputNames,
+} from './describe';
 export {
   applyBuffCardFieldValue,
   applyBuffCardTier,
   applyBuffCardToggle,
   buffCardDuration,
   buffCardOrigin,
-  buildCalculatorBuffCards,
   buffFieldDraftValue,
+  buildCalculatorBuffCards,
+  isBuffCardLocked,
   type BuffCardTier,
   type BuffDurationFilter,
   type BuffFieldWithLabel,

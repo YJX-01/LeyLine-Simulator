@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { createPinia, disposePinia, setActivePinia } from 'pinia';
 import { OPTIMAL_ACTION_DELAYS_MS, projectSchema } from '@leyline/schema';
 import { spawnActionChildren, summarizeTimelineSchedule } from '@leyline/engine';
-import { addActorFromBuild, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
+import { addActorFromBuild, defaultEnemy } from '../../../../src/web/src/domain/workbench/project-mutations';
 import { hydrateProjectActionStates } from '../../../../src/web/src/domain/workbench/action-states-hydration';
-import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
+import { createEmptyProject } from '../../../../src/web/src/domain/workbench/project-mutations';
 import {
   addQuickAction,
   buildActorActionPalette,

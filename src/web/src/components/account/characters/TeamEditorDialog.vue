@@ -17,10 +17,10 @@ import { accountConfigurations, hasLocalConfiguration } from '../../../domain/ac
 import { effectiveTotal } from '../../../domain/account/artifact-combinations';
 import { defaultEffectiveStats, equipmentConfigurationLabel } from '../../../domain/account/character-loadout-name';
 import { buildRollBasis } from '../../../domain/account/effective-roll-basis';
-import { addActorFromBuild } from '../../../domain/workbench/real-project';
+import { addActorFromBuild } from '../../../domain/workbench/project-mutations';
 import { hydrateProjectActionStates } from '../../../domain/workbench/action-states-hydration';
 import { matchingTeamConfiguration, prepareTeamMember, teamArtifactEntries, teamMemberName, teamSize, type TeamSlot } from '../../../domain/account/team-members';
-import { createEmptyProject, removeProjectActor } from '../../../domain/workbench/workbench-project';
+import { createEmptyProject, removeProjectActor } from '../../../domain/workbench/project-mutations';
 import { localDataErrorLabel } from '../../../domain/shared/workbench-labels';
 import { useAccountStore } from '../../../stores/account/account';
 import { useCharacterLoadoutsStore } from '../../../stores/library/character-loadouts';

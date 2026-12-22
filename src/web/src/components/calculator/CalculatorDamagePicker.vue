@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, shallowRef, useId, watch } from 'vue';
-import { damageGroupNames, hitSearchText, type CalculatorHitChoice } from '../../domain/calculator';
+import { damageGroupNames, hitChoiceOrder, hitSearchText, type CalculatorHitChoice } from '../../domain/calculator';
 import { damageFamilyLabel, realElementLabel } from '../../domain/shared/workbench-labels';
-import { singleContributorLunarElements, type SingleContributorReaction } from '../../domain/workbench/real-project';
+import { singleContributorLunarElements, type SingleContributorReaction } from '../../domain/workbench/project-mutations';
 import { calculatorDamageGroups, definitionKey, type ProjectReaction, transformativeElements, transformativeFamilies, type CharacterMetadata, type CalculatorDamageGroup, type CalculationBundle } from '@leyline/schema';
 import { getReactionCalculationBundle } from '@leyline/game-data';
 import CalculatorDamageCard from './CalculatorDamageCard.vue';
@@ -177,7 +177,7 @@ const groups = computed(() => {
     hits.set(choice.group, rows);
   }
   for (const [id, rows] of hits) {
-    if (id !== 'common') rows.sort((a, b) => a.order - b.order);
+    if (id !== 'common') rows.sort((a, b) => hitChoiceOrder(a) - hitChoiceOrder(b));
   }
   const activeFilter = filterCount.value > 0;
   const visible = groupOrder.value
@@ -250,8 +250,8 @@ function resetFilters() {
           {{ groupNames[group.id] }} <span class="count">{{ group.count }}</span>
         </button></h3>
         <div v-show="group.expanded" :id="panelId + '-' + group.id" class="hit-options">
-          <button v-for="row in group.rows" :key="definitionKey(row.ref.definition) + '/' + row.hitId" type="button" data-card-action="select" :disabled="!row.available"
-            :data-hit-id="row.hitId" :data-skill-id="row.skillId" :aria-pressed="row.available && selected === row" @click="emit('select',row)">
+          <button v-for="row in group.rows" :key="definitionKey(row.ref.definition) + '/' + row.ref.hitId" type="button" data-card-action="select" :disabled="!row.available"
+            :data-hit-id="row.ref.hitId" :data-skill-id="row.skillId" :aria-pressed="row.available && selected === row" @click="emit('select',row)">
             <CalculatorDamageCard :hit="row" />
           </button>
           <button v-for="family in group.familyChoices" :key="family" type="button" data-card-action="select" :data-reaction="family"

@@ -2,20 +2,14 @@ import { computed, getCurrentInstance, getCurrentScope, onBeforeUnmount, onScope
 import type { AxisResponse, DamageCalculatorDocument, Project, RequiredInput } from '@leyline/schema';
 import { calculatorCritProject, calculatorWorkerRequest, prepareCalculatorEvaluationProject } from '../../domain/calculator';
 
-export interface CalculatorEvaluationHooks {
+export type CalculatorEvaluationHooks = {
   onMissingPresets: (missing: RequiredInput[]) => Promise<void> | undefined;
   onError: (message: string) => void;
   onException: (cause: unknown) => void;
-}
-
-export interface UseCalculatorEvaluationOptions {
-  createWorker?: () => Worker;
-}
-
-type EvalSlot = 'candidateCritical' | 'candidateExpected' | 'baselineCritical' | 'baselineExpected';
+};
 
 /** Orchestrate warm-worker damage evaluation runs and automatic cancellation on edits. */
-export function useCalculatorEvaluation(options?: UseCalculatorEvaluationOptions) {
+export function useCalculatorEvaluation(options?: { createWorker?: () => Worker }) {
   const createWorker = options?.createWorker
     ?? (() => new Worker(new URL('../../workers/axis.worker.ts', import.meta.url), { type: 'module' }));
 
@@ -76,12 +70,12 @@ export function useCalculatorEvaluation(options?: UseCalculatorEvaluationOptions
       const recordId = next.recordId!;
       const candidateBase = prepareCalculatorEvaluationProject(next.project, next.actorId, recordId);
       const baselineBase = next.baseline ? prepareCalculatorEvaluationProject(next.baseline, next.actorId, recordId) : undefined;
-      const slots: [EvalSlot, Project][] = [
+      const slots: [string, Project][] = [
         ['candidateCritical', calculatorCritProject(candidateBase, recordId, 'critical')],
         ['candidateExpected', calculatorCritProject(candidateBase, recordId, 'expected')],
         ...(baselineBase ? [
-          ['baselineCritical', calculatorCritProject(baselineBase, recordId, 'critical')] as [EvalSlot, Project],
-          ['baselineExpected', calculatorCritProject(baselineBase, recordId, 'expected')] as [EvalSlot, Project],
+          ['baselineCritical', calculatorCritProject(baselineBase, recordId, 'critical')] as [string, Project],
+          ['baselineExpected', calculatorCritProject(baselineBase, recordId, 'expected')] as [string, Project],
         ] : []),
       ];
       abortInFlight();
@@ -90,9 +84,9 @@ export function useCalculatorEvaluation(options?: UseCalculatorEvaluationOptions
       const runId = ++activeRunId;
       const worker = activeWorker ?? (activeWorker = createWorker());
       calculationFinished = new Promise<void>(resolve => { finishCalculation = resolve; });
-      const results = new Map<EvalSlot, AxisResponse['result']>();
-      const tasks = new Map<number, EvalSlot[]>();
-      const byProject = new Map<Project, EvalSlot[]>();
+      const results = new Map<string, AxisResponse['result']>();
+      const tasks = new Map<number, string[]>();
+      const byProject = new Map<Project, string[]>();
       for (const [slot, project] of slots) {
         const list = byProject.get(project) ?? [];
         list.push(slot);
@@ -145,7 +139,7 @@ export function useCalculatorEvaluation(options?: UseCalculatorEvaluationOptions
       for (const [project, assigned] of byProject) {
         const id = ++taskId;
         tasks.set(id, assigned);
-        worker.postMessage({ taskId: id, session: 1, revision: id, project });
+        worker.postMessage({ taskId: id, session: 1, revision: id, project, singleHit: { actorId: next.actorId, recordId } });
       }
       await calculationFinished;
       await retry;

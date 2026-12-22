@@ -23,11 +23,11 @@ test('Timeline one-shot action spawn, cleaned timing dialog, derived hit context
   await page.goto('/');
   const doc = await page.evaluate(async ({ kaeyaBuild, bennettBuild }) => {
     // @ts-expect-error Vite browser source URL.
-    const { createEmptyProject } = await import('/src/domain/workbench/workbench-project.ts');
+    const { createEmptyProject } = await import('/src/domain/workbench/project-mutations.ts');
     // @ts-expect-error Vite browser source URL.
     const { newAxisTiming } = await import('/src/domain/timeline/index.ts');
     // @ts-expect-error Vite browser source URL.
-    const { addActorFromBuild, defaultEnemy } = await import('/src/domain/workbench/real-project.ts');
+    const { addActorFromBuild, defaultEnemy } = await import('/src/domain/workbench/project-mutations.ts');
     // @ts-expect-error Vite browser source URL.
     const { packDocument } = await import('/src/domain/shared/content-document.ts');
     const project: Project = createEmptyProject(undefined, newAxisTiming());
@@ -202,7 +202,7 @@ test('Timeline one-shot action spawn, cleaned timing dialog, derived hit context
     // @ts-expect-error Vite browser source URL.
     const { useAxisWorkspaceStore } = await import('/src/stores/axis/axis-workspace.ts');
     // @ts-expect-error Vite browser source URL.
-    const { validateProject } = await import('/src/domain/workbench/workbench-project.ts');
+    const { validateProject } = await import('/src/domain/workbench/project-mutations.ts');
     const store = useAxisWorkspaceStore();
     validateProject(JSON.parse(JSON.stringify(store.project)));
     const bennett = store.project.candidate.actors.find((a: { name?: string }) => a.name === '班尼特')!;

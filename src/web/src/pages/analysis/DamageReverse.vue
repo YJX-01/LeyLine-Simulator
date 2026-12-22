@@ -364,7 +364,7 @@ function matchTags(match: ReverseDamageMatch): { text: string; tone: string }[] 
                   <button type="button" class="match-main-trigger" :aria-expanded="openMatchIds.has(bestMatch.id)" @click="toggleMatch(bestMatch.id)">
                     <span class="match-rank is-best">最佳</span>
                     <span class="match-icon" aria-hidden="true">
-                      <GameIcon v-if="bestMatch.hitKind === 'hit' && bestMatch.hitChoice" :kind="bestMatch.hitChoice.iconKind ?? 'skills'" :id="bestMatch.hitChoice.icon" :size="36">
+                      <GameIcon v-if="bestMatch.hitKind === 'hit' && bestMatch.hitChoice" :kind="bestMatch.hitChoice.icon.kind" :id="bestMatch.hitChoice.icon.id" :size="36">
                         <template #fallback><GameIcon kind="stats" id="attack" :size="28" /></template>
                       </GameIcon>
                       <CalculatorReactionIcon v-else-if="bestMatch.standalone" :family="bestMatch.standalone.family" :element="bestMatch.standalone.element" />
@@ -428,7 +428,7 @@ function matchTags(match: ReverseDamageMatch): { text: string; tone: string }[] 
                     <button type="button" class="match-main-trigger" :aria-expanded="openMatchIds.has(match.id)" @click="toggleMatch(match.id)">
                       <span class="match-rank">{{ index + 1 }}</span>
                       <span class="match-icon" aria-hidden="true">
-                        <GameIcon v-if="match.hitKind === 'hit' && match.hitChoice" :kind="match.hitChoice.iconKind ?? 'skills'" :id="match.hitChoice.icon" :size="36">
+                        <GameIcon v-if="match.hitKind === 'hit' && match.hitChoice" :kind="match.hitChoice.icon.kind" :id="match.hitChoice.icon.id" :size="36">
                           <template #fallback><GameIcon kind="stats" id="attack" :size="28" /></template>
                         </GameIcon>
                         <CalculatorReactionIcon v-else-if="match.standalone" :family="match.standalone.family" :element="match.standalone.element" />

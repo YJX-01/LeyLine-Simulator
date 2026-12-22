@@ -7,14 +7,14 @@ import { defaultEnemy } from '../../../../src/web/src/domain/workbench/axis-inpu
 import { hydrateProjectActionStates } from '../../../../src/web/src/domain/workbench/action-states-hydration';
 import {
   addActorFromBuild, addAttributeCapture, addFieldChange, addParticlePickup, addSelectedHit, addSkillAction, addSkillHit,
-} from '../../../../src/web/src/domain/workbench/real-project';
+} from '../../../../src/web/src/domain/workbench/project-mutations';
 import {
   assertTimelineLayersUnlocked, copyTimelineRecords, createProjectFromTeam, pasteTimelineRecords, runBatchShiftSelection,
 } from '../../../../src/web/src/domain/timeline';
 import { projectTimelineView } from '../../../../src/web/src/domain/timeline';
 import { editableRecordDefinitions, editTimelineRecord, type TimelineRecordEdit } from '../../../../src/web/src/domain/timeline';
 import { newAxisTiming } from '../../../../src/web/src/domain/timeline';
-import { createEmptyProject, importProject } from '../../../../src/web/src/domain/workbench/workbench-project';
+import { createEmptyProject, importProject } from '../../../../src/web/src/domain/workbench/project-mutations';
 import { useAxisEditorStore } from '../../../../src/web/src/stores/axis/axis-editor';
 import { useAxisWorkspaceStore } from '../../../../src/web/src/stores/axis/axis-workspace';
 import { loadTestBuild } from '../../../helpers/timeline-action-fixture';
@@ -193,7 +193,7 @@ it('keeps locked actions untouched while shifting an unlocked hit', () => {
   const locks = { action: true, damage: false, buffs: false, energy: false, state: false };
   const outcome = runBatchShiftSelection({
     project, selectedIds: [action.id, hit], lockedLayers: locks,
-    command: edit => edit(project), setSelection: () => {}, setSelectedId: () => {},
+    command: edit => edit(project), applySelection: () => {},
   }, 300);
   expect(outcome).toMatchObject({ status: 'applied', count: 1, cascadedCount: 0 });
   const unchanged = project.timeline.find(row => row.id === action.id)!;

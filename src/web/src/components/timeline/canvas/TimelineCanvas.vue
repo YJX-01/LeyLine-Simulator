@@ -97,23 +97,29 @@ const {
   startStateDrag,
   startIntervalResize,
 } = useTimelineCanvasInteraction(props, scrollRef, {
-  seek: ms => emit('seek', ms),
-  selectRecord: (id, actorId, additive, range) => emit('select-record', id, actorId, additive, range),
-  selectBuff: (bar, additive, range) => emit('select-buff', bar, additive, range),
-  selectState: item => emit('select-state', item),
-  selectMany: ids => emit('select-many', ids),
-  clearSelection: () => emit('clear-selection'),
-  moveRecord: (id, nextMs) => emit('move-record', id, nextMs),
-  moveStateOverride: (item, nextStartMs) => emit('move-state-override', item, nextStartMs),
-  moveBuffToActor: (buffId, nextStartMs, recipientId) => emit('move-buff-to-actor', buffId, nextStartMs, recipientId),
-  shiftSelection: deltaMs => emit('shift-selection', deltaMs),
-  resizeAction: (actionId, nextStartMs, nextDurationMs) => emit('resize-action', actionId, nextStartMs, nextDurationMs),
-  resizeInterval: (item, edge, nextMs) => emit('resize-interval', item, edge, nextMs),
-  resizeBuff: (buffId, edge, nextMs) => emit('resize-buff', buffId, edge, nextMs),
-  setTimeRange: range => emit('set-time-range', range),
-  contextLane: (event, actorId, layer, timeMs) => emit('context-lane', event, actorId, layer, timeMs),
-  contextRuler: (event, timeMs) => emit('context-ruler', event, timeMs),
+  canMoveBuffToActor: true,
+  canSetTimeRange: true,
   getGridTicksMs: () => gridTicks.value.map(tick => tick.timeMs),
+  onCanvasEvent: ev => {
+    switch (ev.type) {
+      case 'seek': emit('seek', ev.ms); break;
+      case 'select-record': emit('select-record', ev.id, ev.actorId, ev.additive, ev.range); break;
+      case 'select-buff': emit('select-buff', ev.bar, ev.additive, ev.range); break;
+      case 'select-state': emit('select-state', ev.item); break;
+      case 'select-many': emit('select-many', ev.ids); break;
+      case 'clear-selection': emit('clear-selection'); break;
+      case 'move-record': emit('move-record', ev.id, ev.nextMs); break;
+      case 'move-state-override': emit('move-state-override', ev.item, ev.nextStartMs); break;
+      case 'move-buff-to-actor': emit('move-buff-to-actor', ev.buffId, ev.nextStartMs, ev.recipientId); break;
+      case 'shift-selection': emit('shift-selection', ev.deltaMs); break;
+      case 'resize-action': emit('resize-action', ev.actionId, ev.nextStartMs, ev.nextDurationMs); break;
+      case 'resize-interval': emit('resize-interval', ev.item, ev.edge, ev.nextMs); break;
+      case 'resize-buff': emit('resize-buff', ev.buffId, ev.edge, ev.nextMs); break;
+      case 'set-time-range': emit('set-time-range', ev.range); break;
+      case 'context-lane': emit('context-lane', ev.event, ev.actorId, ev.layer, ev.timeMs); break;
+      case 'context-ruler': emit('context-ruler', ev.event, ev.timeMs); break;
+    }
+  },
 });
 
 const {
@@ -129,7 +135,6 @@ const {
   computeFitScale,
   ensureCursorVisible,
   visibleSubTracks,
-  isSlimLane,
   damageLayoutByActor,
   laneDynamicStyle,
   globalBuffLaneStyle,
@@ -187,7 +192,6 @@ defineExpose({ computeFitScale, ensureCursorVisible });
         :preview-interval-range="previewIntervalRange"
         :preview-buff-range="previewBuffRange"
         :visible-sub-tracks="visibleSubTracks"
-        :is-slim-lane="isSlimLane"
         :lane-dynamic-style="laneDynamicStyle"
         :global-buff-lane-style="globalBuffLaneStyle"
         @focus-layer="(layer, actorId) => emit('focus-layer', layer, actorId)"

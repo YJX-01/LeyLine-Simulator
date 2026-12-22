@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineComponent, h, ref, useId, watch } from 'vue';
+import { computed, defineComponent, h, ref, toRaw, useId, watch } from 'vue';
 import type { AttributePanel, CombatConditions, DamageRequest, DamageResult, Value } from '@leyline/schema';
 import {
   applyBuffCardFieldValue,
@@ -37,12 +37,13 @@ import ChoiceGroup from '../ui/ChoiceGroup.vue';
 import FilterActions from '../ui/FilterActions.vue';
 import FilterPanel from '../ui/FilterPanel.vue';
 import GameIcon from '../ui/GameIcon.vue';
+import { clonePlain } from '../../domain/shared/clone';
 import WorkbenchDialog from '../ui/WorkbenchDialog.vue';
 
-export interface TimelineBuffInsertOptions {
+export type TimelineBuffInsertOptions = {
   startMs?: number;
   durationMs?: number;
-}
+};
 
 const props = withDefaults(defineProps<{
   mode?: 'calculator' | 'timeline';
@@ -127,10 +128,10 @@ watch(() => props.cursorMs, ms => {
 // Calculator mode state
 const changes = ref(new Map<string, boolean>());
 const unlockedCards = ref(new Set<string>());
-const draft = ref<DamageRequest>(props.damage ? JSON.parse(JSON.stringify(props.damage)) : emptyDamageRequest());
+const draft = ref<DamageRequest>(props.damage ? clonePlain(props.damage) : emptyDamageRequest());
 watch(() => props.damage, next => {
   if (props.readonly && next) {
-    draft.value = JSON.parse(JSON.stringify(next));
+    draft.value = clonePlain(next);
   }
 });
 const current = computed(() => withCurrentConditions(draft.value, props.intervals, props.actorId));
@@ -223,8 +224,8 @@ const allTimelineGroups = computed<TimelineBuffGroup[]>(() => {
 });
 
 function timelineItemOrigin(item: TimelineQuickBuffOption): BuffOriginFilter {
-  if (item.originKind === 'public') return 'public';
-  return item.originKind === 'set' ? 'artifact' : item.originKind;
+  if (item.display.originKind === 'public') return 'public';
+  return item.display.originKind === 'set' ? 'artifact' : item.display.originKind;
 }
 
 function timelineItemDuration(item: TimelineQuickBuffOption): BuffDurationFilter {
@@ -260,7 +261,7 @@ const originOptions = computed<{ value: BuffOriginFilter; label: string }[]>(() 
     { value: 'weapon', label: '武器' },
     { value: 'artifact', label: '圣遗物' },
   ];
-  if (isTimelineMode.value && props.timelineChoices.some(item => item.originKind === 'public')) {
+  if (isTimelineMode.value && props.timelineChoices.some(item => item.display.originKind === 'public')) {
     base.push({ value: 'public', label: '共鸣与领域' });
   } else if (!isTimelineMode.value && allCalcGroups.value.some(g => g.cards.some(c => buffCardOrigin(c) === 'public'))) {
     base.push({ value: 'public', label: '共鸣与场景' });
@@ -275,7 +276,8 @@ const scopeOptions = computed<{ value: BuffRecipientScope; label: string }[]>(()
   } else {
     for (const group of allCalcGroups.value) {
       for (const card of group.cards) {
-        if (card.recipientScope) present.add(card.recipientScope);
+        const scope = card.primary.recipientScope ?? 'owner';
+        present.add(scope);
       }
     }
   }
@@ -334,7 +336,7 @@ const visibleCalcGroups = computed(() => isTimelineMode.value ? [] : allCalcGrou
   .filter(group => !selectedGroups.value.length || selectedGroups.value.includes(group.id))
   .map(group => ({
     ...group,
-    cards: group.cards.filter(card => matchesFilter(card.checked, buffCardOrigin(card), buffCardDuration(card), card.recipientScope, card.searchText)),
+    cards: group.cards.filter(card => matchesFilter(card.checked, buffCardOrigin(card), buffCardDuration(card), card.primary.recipientScope ?? 'owner', card.searchText)),
     expanded: isGroupExpanded(group.id, group.defaultExpanded),
   }))
   .filter(group => group.cards.length > 0));
@@ -348,7 +350,7 @@ const visibleTimelineGroups = computed(() => !isTimelineMode.value ? [] : allTim
       timelineItemOrigin(item),
       timelineItemDuration(item),
       item.recipientScope,
-      `${item.label} ${item.name} ${item.alias ?? ''} ${item.actorName} ${item.originLabel} ${item.summary}`.toLowerCase(),
+      `${item.label} ${item.display.name} ${item.display.alias ?? ''} ${item.actorName} ${item.display.originLabel} ${item.display.summary}`.toLowerCase(),
     )),
     expanded: isGroupExpanded(group.id, true),
   }))
@@ -405,15 +407,15 @@ function selectTimelineChoice(item: TimelineQuickBuffOption) {
 
 function timelineOriginTone(item: TimelineQuickBuffOption) {
   return buffOriginTone({
-    category: item.originKind === 'public' ? (item.globalKind === 'resonance' ? 'resonance' : item.globalKind === 'gleam' ? 'gleam' : 'scene')
-      : item.originKind === 'set' ? 'artifact' : item.originKind,
-    originTag: item.originTag,
-    icon: item.icon,
+    category: item.display.originKind === 'public' ? (item.globalKind === 'resonance' ? 'resonance' : item.globalKind === 'gleam' ? 'gleam' : 'scene')
+      : item.display.originKind === 'set' ? 'artifact' : item.display.originKind,
+    originTag: item.display.originTag,
+    icon: item.display.icon,
   });
 }
 
 function timelineValueTone(item: TimelineQuickBuffOption) {
-  return buffValueTone({ target: item.target, modifiers: [], effectParts: item.effectParts }, true);
+  return buffValueTone({ target: item.display.target, modifiers: [], effectParts: item.display.effectParts }, true);
 }
 
 function mutationContext(): BuffPickerMutationContext {
@@ -486,7 +488,7 @@ function toggleCard(card: CalculatorBuffCard, checked: boolean) {
 function cardNoteWithHints(card: CalculatorBuffCard): string | undefined {
   const parts: string[] = [];
   if (card.note) parts.push(card.note);
-  const hp = card.primary.hp;
+  const hp = card.primary.controls.hp;
   if (!props.readonly && hp && !hpMatches(hp, calculatorFactValue(current.value, 'hpRatio', card.primary.ownerId, hp.subject)) && !card.checked) {
     parts.push(`勾选自动设为 ${Math.round(hp.preset * 100)}% 生命`);
   }
@@ -583,26 +585,26 @@ function apply() {
               @click="selectTimelineChoice(item)"
             >
               <CalculatorChoiceCard
-                :name="item.name"
-                :alias="item.alias ?? (item.label !== item.name ? item.label : undefined)"
-                :code="item.code"
-                :origin-tag="item.originTag"
+                :name="item.display.name"
+                :alias="item.display.alias ?? (item.label !== item.display.name ? item.label : undefined)"
+                :code="item.display.code"
+                :origin-tag="item.display.originTag"
                 :origin-tone="timelineOriginTone(item)"
                 :portrait-tone="timelineOriginTone(item)"
                 :source="item.actorName"
                 :scope-tag="buffScopeInfo(item.recipientScope)?.label"
                 :scope-tone="buffScopeInfo(item.recipientScope)?.tone"
-                :note="item.note"
+                :note="item.display.note"
                 :note-tone="timelineValueTone(item)"
-                :value="item.valueText"
+                :value="item.display.valueText"
                 :value-tone="timelineValueTone(item)"
               >
                 <template #icon>
                   <GameIcon
-                    :kind="item.icon.kind"
-                    :id="item.icon.id"
-                    :monochrome="item.icon.kind === 'constellations' || item.icon.kind === 'buffs'"
-                    :size="item.icon.kind === 'elements' ? 28 : 38"
+                    :kind="item.display.icon.kind"
+                    :id="item.display.icon.id"
+                    :monochrome="item.display.icon.kind === 'constellations' || item.display.icon.kind === 'buffs'"
+                    :size="item.display.icon.kind === 'elements' ? 28 : 38"
                   >
                     <template #fallback><GameIcon kind="stats" id="elementalMastery" :size="30" /></template>
                   </GameIcon>

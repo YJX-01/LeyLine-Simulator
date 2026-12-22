@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, disposePinia, setActivePinia } from 'pinia';
 import { createAccount } from '../../../../src/web/src/domain/account/account';
-import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
+import { createEmptyProject } from '../../../../src/web/src/domain/workbench/project-mutations';
 import { resetMemoryVaultForTests } from '../../../../src/web/src/platform/account-vault';
 import { useAccountStore } from '../../../../src/web/src/stores/account/account';
 import { useAxisEditorStore } from '../../../../src/web/src/stores/axis/axis-editor';

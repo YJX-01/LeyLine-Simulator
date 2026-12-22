@@ -1,5 +1,6 @@
-import { toRaw } from 'vue';
+import type { ComputedRef, Ref, ShallowRef, WritableComputedRef } from 'vue';
 import { getReactionCalculationBundle, stellarSwirlCoefficients } from '@leyline/game-data';
+import { clonePlain } from '../../domain/shared/clone';
 import {
   damageCalculatorSchema,
   findBuildHit,
@@ -7,9 +8,12 @@ import {
   projectSchema,
   putHitFact,
   subjectFacts,
+  type AxisResponse,
   type DamageCalculatorDocument,
   type DamageRequest,
   type Enemy,
+  type Project,
+  type ProjectReaction,
 } from '@leyline/schema';
 import {
   applyCalculatorBuffs,
@@ -18,6 +22,9 @@ import {
   missingCalculatorPresets,
   prepareCalculatorDocument,
   reconcileCalculatorHitState,
+  syncCalculatorDocumentDraft,
+  type CalculatorBuff,
+  type CalculatorFactField,
   type CalculatorHitChoice,
 } from '../../domain/calculator';
 import { DocumentReadError } from '../../domain/shared/content-document';
@@ -27,17 +34,53 @@ import {
   defaultEnemy,
   singleContributorLunarElements,
   type SingleContributorReaction,
-} from '../../domain/workbench/real-project';
-import type { CalculatorPicker, UseCalculatorActionsOptions } from './calculator-types';
+} from '../../domain/workbench/project-mutations';
+import type { BeforeDialogClose } from '../ui/use-workbench-dialog-close';
+import type { CalculatorEvaluationHooks } from './use-calculator-evaluation';
 
-export type { CalculatorPicker, UseCalculatorActionsOptions };
+export type CalculatorPicker = 'team' | 'character' | 'candidate' | 'damage' | 'buff' | 'list';
 
 /** Coordinate document lifecycle, hit/reaction/buff selection, evaluation, and baseline comparison actions. */
-export function useCalculatorActions(options: UseCalculatorActionsOptions) {
+export function useCalculatorActions(options: {
+  draft: { document: ShallowRef<DamageCalculatorDocument | undefined>; damage: Ref<DamageRequest>; enemy: Ref<Enemy>; hitTime: Ref<number> };
+  feedback: { error: Ref<string>; unreadDocument: Ref<string>; picker: Ref<CalculatorPicker | undefined> };
+  selection: {
+    binding: {
+      actor: ComputedRef<Project['candidate']['actors'][number] | undefined>;
+      hitOwner: ComputedRef<Project['candidate']['actors'][number] | undefined>;
+      skill: ComputedRef<NonNullable<ReturnType<typeof findBuildHit>>['talent'] | undefined>;
+      hitInputs: ComputedRef<NonNullable<NonNullable<NonNullable<ReturnType<typeof findBuildHit>>['talent']>['inputs']>>;
+      selectedChoice: ComputedRef<CalculatorHitChoice | undefined>;
+    };
+    modifiers: {
+      standalone: ComputedRef<ProjectReaction | undefined>;
+      selectedLabel: ComputedRef<string>;
+      buffs: ComputedRef<CalculatorBuff[]>;
+      factFields: ComputedRef<(CalculatorFactField & { label: string })[]>;
+    };
+    reaction: { reactionType: WritableComputedRef<string>; reactionChoices: ComputedRef<readonly string[]> };
+  };
+  evaluation: {
+    working: Ref<boolean>;
+    result: ComputedRef<AxisResponse['result'] | undefined>;
+    point: ComputedRef<AxisResponse['result']['points'][number] | undefined>;
+    disposeWorker: () => void;
+    invalidate: (options?: { preserveResults?: boolean }) => void;
+    evaluate: (next: DamageCalculatorDocument, hooks: CalculatorEvaluationHooks) => Promise<void>;
+  };
+  persistence: {
+    documentSignature: ComputedRef<string>;
+    signature: () => string;
+    requestLeave: BeforeDialogClose;
+    markReset: (saved?: boolean) => void;
+    markSaved: (saved: boolean) => void;
+  };
+  sources: { clearActorLink: () => void; clearPendingTeam: () => void; clearSourceState: () => void };
+}) {
   const { document, damage, enemy, hitTime } = options.draft;
   const { error, unreadDocument, picker } = options.feedback;
-  const { actor, hitOwner, skill, selectedHit, hitInputs, selectedChoice } = options.selection.binding;
-  const { standalone, editableStandaloneCrit, selectedLabel, buffs, factFields } = options.selection.modifiers;
+  const { actor, hitOwner, skill, hitInputs, selectedChoice } = options.selection.binding;
+  const { standalone, selectedLabel, buffs, factFields } = options.selection.modifiers;
   const { reactionType, reactionChoices } = options.selection.reaction;
   const { working, result, point, disposeWorker, invalidate, evaluate } = options.evaluation;
   const { documentSignature, signature, requestLeave, markReset, markSaved } = options.persistence;
@@ -48,44 +91,26 @@ export function useCalculatorActions(options: UseCalculatorActionsOptions) {
     error.value = cause instanceof Error ? cause.message : '计算未完成。';
   }
 
+  /** Validated document build for persistence/export/compare boundaries. */
   function prepareDocument() {
     const current = document.value;
     if (!current) return undefined;
-    return prepareCalculatorDocument({
-      document: current,
-      damage: damage.value,
-      enemy: enemy.value,
-      hitTimeSec: hitTime.value,
-      hitOwner: hitOwner.value,
-      hitInputs: hitInputs.value,
-      selectedHit: selectedHit.value,
-      skill: skill.value,
-      standalone: standalone.value,
-      editableStandaloneCrit: editableStandaloneCrit.value,
-    });
+    return prepareCalculatorDocument({ document: current, damage: damage.value, enemy: enemy.value, hitTimeSec: hitTime.value });
   }
 
+  /** Lightweight interactive draft sync without full Zod document re-parsing. */
   function prepareSessionDocument(): DamageCalculatorDocument | undefined {
     const current = document.value;
     if (!current) return undefined;
     const clonedDocument: DamageCalculatorDocument = {
       ...current,
-      project: {
-        ...current.project,
-        timeline: current.project.timeline.map(entry => ({ ...entry })),
-      },
+      project: { ...current.project, timeline: current.project.timeline.map(entry => ({ ...entry })) },
     };
-    return prepareCalculatorDocument({
+    return syncCalculatorDocumentDraft({
       document: clonedDocument,
-      damage: JSON.parse(JSON.stringify(damage.value)) as DamageRequest,
-      enemy: JSON.parse(JSON.stringify(enemy.value)) as Enemy,
+      damage: clonePlain(damage.value),
+      enemy: clonePlain(enemy.value),
       hitTimeSec: hitTime.value,
-      hitOwner: hitOwner.value,
-      hitInputs: hitInputs.value,
-      selectedHit: selectedHit.value,
-      skill: skill.value,
-      standalone: standalone.value,
-      editableStandaloneCrit: editableStandaloneCrit.value,
     });
   }
 
@@ -105,15 +130,15 @@ export function useCalculatorActions(options: UseCalculatorActionsOptions) {
     invalidate({ preserveResults: Boolean(keepsActor && parsed.recordId && document.value?.recordId) });
     clearPendingTeam();
     document.value = parsed;
-    damage.value = record?.damage ? JSON.parse(JSON.stringify(record.damage)) : emptyDamageRequest();
+    damage.value = record?.damage ? clonePlain(record.damage) : emptyDamageRequest();
     if (record?.reactionEvent) {
-      const reaction = structuredClone(toRaw(record.reactionEvent));
+      const reaction = clonePlain(record.reactionEvent);
       const contributor = reaction.contributors.length === 1 && !reaction.jointCrit ? reaction.contributors[0] : undefined;
       const crit = isTransformative(reaction.family) ? contributor?.crit ?? 'noncritical' : contributor?.crit ?? null;
       damage.value = { ...damage.value, crit, facts: reaction.facts, effectApplications: reaction.effectApplications };
     }
     hitTime.value = (record?.timeMs ?? 0) / 1000;
-    enemy.value = parsed.project.enemy ? JSON.parse(JSON.stringify(parsed.project.enemy)) : defaultEnemy(100);
+    enemy.value = parsed.project.enemy ? clonePlain(parsed.project.enemy) : defaultEnemy(100);
     error.value = '';
     markSaved(saved);
   }
@@ -143,7 +168,7 @@ export function useCalculatorActions(options: UseCalculatorActionsOptions) {
     const previousInputs = hitInputs.value;
     const previousSkill = skill.value?.id;
     const previousReaction = reactionType.value;
-    const draft: DamageRequest = standalone.value ? emptyDamageRequest() : JSON.parse(JSON.stringify(damage.value));
+    const draft: DamageRequest = standalone.value ? emptyDamageRequest() : clonePlain(damage.value);
     draft.hit = choice.ref;
     delete draft.capture;
     delete draft.hitOrdinal;
@@ -156,13 +181,10 @@ export function useCalculatorActions(options: UseCalculatorActionsOptions) {
     if (current && owner && !current.baseline) {
       const nextHit = findBuildHit(owner.build, choice.ref);
       if (nextHit?.hit.critical === 'always') draft.crit = 'critical';
-      const timeMs = Math.round(hitTime.value * 1000);
-      const reconciled = reconcileCalculatorHitState(current.project, owner.id, draft, timeMs, current.recordId);
+      const reconciled = reconcileCalculatorHitState(current.project, owner.id, draft, Math.round(hitTime.value * 1000), current.recordId);
       damage.value = reconciled.damage;
       document.value = { ...current, project: reconciled.project };
-      if (previousReaction && !reactionChoices.value.some(kind => kind === previousReaction)) {
-        damage.value.reaction = 'none';
-      }
+      if (previousReaction && !reactionChoices.value.some(kind => kind === previousReaction)) damage.value.reaction = 'none';
     } else {
       damage.value = draft;
     }
@@ -183,13 +205,7 @@ export function useCalculatorActions(options: UseCalculatorActionsOptions) {
       if (before !== signature()) return;
       const next = prepareDocument()!;
       next.recordId = addSingleContributorReaction(
-        next.project,
-        owner,
-        family,
-        element,
-        Math.round(hitTime.value * 1000),
-        rules,
-        next.recordId,
+        next.project, owner, family, element, Math.round(hitTime.value * 1000), rules, next.recordId,
         family === 'stellar-swirl' ? stellarSwirlCoefficients.initialAnemo : undefined,
       );
       install(next);
@@ -212,8 +228,14 @@ export function useCalculatorActions(options: UseCalculatorActionsOptions) {
   async function calculate() {
     error.value = '';
     try {
-      const next = prepareDocument();
-      if (!next) return;
+      const current = document.value;
+      if (!current) return;
+      const next = syncCalculatorDocumentDraft({
+        document: current,
+        damage: clonePlain(damage.value),
+        enemy: clonePlain(enemy.value),
+        hitTimeSec: hitTime.value,
+      });
       if (!next.recordId) throw new Error('请选择伤害。');
       if (JSON.stringify(next) !== documentSignature.value) document.value = next;
       await evaluate(next, {
@@ -222,7 +244,7 @@ export function useCalculatorActions(options: UseCalculatorActionsOptions) {
           if (!owner || next.baseline) return undefined;
           const presets = missingCalculatorPresets(damage.value.facts, factFields.value, missing, owner);
           if (!presets.length) return undefined;
-          const draft: DamageRequest = JSON.parse(JSON.stringify(damage.value));
+          const draft: DamageRequest = clonePlain(damage.value);
           for (const preset of presets) putHitFact(draft.facts ??= [], preset.subject, preset.key, preset.value, 'preset');
           damage.value = draft;
           return calculate();
@@ -251,18 +273,7 @@ export function useCalculatorActions(options: UseCalculatorActionsOptions) {
   }
 
   return {
-    showError,
-    prepareDocument,
-    prepareSessionDocument,
-    install,
-    clearCalculation,
-    newCalculation,
-    selectDamage,
-    selectReaction,
-    applyBuffs,
-    calculate,
-    pinBaseline,
-    endComparison,
-    switchActor,
+    showError, prepareDocument, prepareSessionDocument, install, clearCalculation, newCalculation,
+    selectDamage, selectReaction, applyBuffs, calculate, pinBaseline, endComparison, switchActor,
   };
 }

@@ -51,9 +51,9 @@ test('shared real-character editor protects team drafts and keeps account indepe
   const project=await page.evaluate(async accountText=>{
     const [{createEmptyProject},{addActorFromBuild},{packDocument,unpackDocument}]=await Promise.all([
       // @ts-expect-error Resolved by Vite in the browser.
-      import('/src/domain/workbench/workbench-project.ts'),
+      import('/src/domain/workbench/project-mutations.ts'),
       // @ts-expect-error Resolved by Vite in the browser.
-      import('/src/domain/workbench/real-project.ts'),
+      import('/src/domain/workbench/project-mutations.ts'),
       // @ts-expect-error Resolved by Vite in the browser.
       import('/src/domain/shared/content-document.ts'),
     ]);

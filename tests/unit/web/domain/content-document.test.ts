@@ -6,7 +6,7 @@ import { createAccount, parseAccount } from '../../../../src/web/src/domain/acco
 import { collectCalculationRoots } from '@leyline/engine';
 import { linkCharacterFile } from '@leyline/game-data/character-file';
 import { createDamageCalculation, parseDamageCalculator } from '../../../../src/web/src/domain/calculator';
-import { defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
+import { defaultEnemy } from '../../../../src/web/src/domain/workbench/project-mutations';
 
 async function sampleBuild(): Promise<Build> {
   return {

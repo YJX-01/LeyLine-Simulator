@@ -13,7 +13,7 @@ import {
   addSkillAction,
   addSkillHit,
   addTransformativeReaction,
-} from '../../../../src/web/src/domain/workbench/real-project';
+} from '../../../../src/web/src/domain/workbench/project-mutations';
 import {
   addTimelineBuff,
   appendActionDerivedHit,
@@ -49,7 +49,7 @@ import {
   ungroupTimelineBuff,
   ungroupTimelineRecord,
 } from '../../../../src/web/src/domain/timeline';
-import { createEmptyProject, removeProjectActor } from '../../../../src/web/src/domain/workbench/workbench-project';
+import { createEmptyProject, removeProjectActor } from '../../../../src/web/src/domain/workbench/project-mutations';
 import { useAxisEditorStore } from '../../../../src/web/src/stores/axis/axis-editor';
 import { useAxisWorkspaceStore } from '../../../../src/web/src/stores/axis/axis-workspace';
 import { loadTestBuild } from '../../../helpers/timeline-action-fixture';
@@ -146,7 +146,7 @@ describe('Unified project.buffs CRUD, zero-write isolation, projection, and insp
 
     const choices = buildTimelineBuffChoices(project, xiaoId);
     const ttdsChoice = choices.all.find(c => c.actorId === barbaraId && c.isHandoff)!;
-    const stackChoiceOpt = choices.all.find(c => c.actorId === xiaoId && c.maxStacks !== undefined)!;
+    const stackChoiceOpt = choices.all.find(c => c.actorId === xiaoId && c.stacks !== undefined)!;
     const furinaChoice = choices.all.find(c => c.actorId === furinaId && c.ref.id === 'furina.fanfare')!;
     const xilonenChoice = choices.all.find(c => c.actorId === xilonenId && c.ref.id === 'xilonen.t1.converted-samples-resistance')!;
 
@@ -193,7 +193,7 @@ describe('Unified project.buffs CRUD, zero-write isolation, projection, and insp
 
     // Stacks & counter written cleanly as Value in interval.facts
     const stackInterval = project.buffs!.find(b => b.id === stackId)!;
-    expect(stackInterval.facts?.[stackChoiceOpt.stackKey!]).toEqual({ kind: 'quantity', unit: 'count', value: 2 });
+    expect(stackInterval.facts?.[stackChoiceOpt.stacks!.key]).toEqual({ kind: 'quantity', unit: 'count', value: 2 });
 
     const counterInterval = project.buffs!.find(b => b.id === counterId)!;
     expect(counterInterval.facts?.['furina.fanfarePoints']).toEqual({ kind: 'quantity', unit: 'scalar', value: 250 });
@@ -216,10 +216,10 @@ describe('Unified project.buffs CRUD, zero-write isolation, projection, and insp
     editProjectBuff(project, {
       kind: 'set-fact',
       id: stackId,
-      key: stackChoiceOpt.stackKey!,
+      key: stackChoiceOpt.stacks!.key,
       value: { kind: 'quantity', unit: 'count', value: 3 },
     });
-    expect(stackInterval.facts?.[stackChoiceOpt.stackKey!]).toEqual({ kind: 'quantity', unit: 'count', value: 3 });
+    expect(stackInterval.facts?.[stackChoiceOpt.stacks!.key]).toEqual({ kind: 'quantity', unit: 'count', value: 3 });
 
     editProjectBuff(project, { kind: 'set-fact', id: counterId, key: 'furina.fanfarePoints', value: undefined });
     expect(counterInterval.facts?.['furina.fanfarePoints']).toBeUndefined();
@@ -297,7 +297,7 @@ describe('Unified project.buffs CRUD, zero-write isolation, projection, and insp
       recipientId: kaeyaId,
     });
 
-    const stackChoiceOpt = choices.all.find(c => c.actorId === xiaoId && c.maxStacks !== undefined)!;
+    const stackChoiceOpt = choices.all.find(c => c.actorId === xiaoId && c.stacks !== undefined)!;
     const stackId = addTimelineBuff(project, {
       actorId: xiaoId,
       ref: stackChoiceOpt.ref,
@@ -319,7 +319,7 @@ describe('Unified project.buffs CRUD, zero-write isolation, projection, and insp
     const pendingView = projectTimelineView(project, pendingResult);
     const pendingVvOnKazuha = pendingView.byActor.get(kazuhaId)!.buffs.find(b => b.recordId === vvId);
     expect(pendingVvOnKazuha).toBeDefined();
-    expect(pendingVvOnKazuha!.isConfirmedRecord).toBe(true);
+    expect(pendingVvOnKazuha!.meta.isConfirmedRecord).toBe(true);
     expect(pendingVvOnKazuha!.scope).toBe('target');
     expect(pendingVvOnKazuha!.startMs).toBe(1000);
     expect(pendingVvOnKazuha!.endMs).toBe(11000);
@@ -332,8 +332,8 @@ describe('Unified project.buffs CRUD, zero-write isolation, projection, and insp
 
     // Stack bar exposes stacks & maxStacks directly from project.buffs and has owner scope (no prefix displayed)
     const stackBar = pendingView.byActor.get(xiaoId)!.buffs.find(b => b.recordId === stackId)!;
-    expect(stackBar.stacks).toBe(2);
-    expect(stackBar.maxStacks).toBe(stackChoiceOpt.maxStacks);
+    expect(stackBar.meta.stacks).toBe(2);
+    expect(stackBar.meta.maxStacks).toBe(stackChoiceOpt.stacks?.max);
     expect(stackBar.scope).toBe('owner');
 
     // Inspect each buff directly via buildTimelineBuffInspection
@@ -341,25 +341,24 @@ describe('Unified project.buffs CRUD, zero-write isolation, projection, and insp
     expect(ttdsBar.scope).toBe('specific');
     expect(ttdsBar.ownerId).toBe(barbaraId);
     expect(ttdsBar.recipientId).toBe(kaeyaId);
-    expect(ttdsBar.recipientName).toBe('凯亚');
+    expect(ttdsBar.meta.recipientName).toBe('凯亚');
     const ttdsInfo = buildTimelineBuffInspection(project, pendingResult, ttdsBar);
-    expect(ttdsInfo.isConfirmedRecord).toBe(true);
-    expect(ttdsInfo.handoffSpec?.recipientId).toBe(kaeyaId);
+    expect(ttdsInfo.bar.meta.isConfirmedRecord).toBe(true);
     expect(ttdsInfo.recipientSpec?.recipientId).toBe(kaeyaId);
     expect(ttdsInfo.recipientSummary).toBe('凯亚');
     expect(ttdsInfo.canToggleDisable).toBe(true);
-    expect(ttdsInfo.parentRecordId).toBeUndefined();
+    expect(ttdsInfo.bar.meta.parentId).toBeUndefined();
     expect(ttdsInfo.triggerRecordId).toBeUndefined();
     expect(ttdsInfo.card.originTag).toBe('武器');
     expect(ttdsInfo.card.icon.kind).toBe('weapons');
 
     const stackInfo = buildTimelineBuffInspection(project, pendingResult, stackBar);
     expect(stackInfo.stackSpec?.value).toBe(2);
-    expect(stackInfo.stackSpec?.max).toBe(stackChoiceOpt.maxStacks);
+    expect(stackInfo.stackSpec?.max).toBe(stackChoiceOpt.stacks?.max);
 
     const counterBar = pendingView.byActor.get(furinaId)!.buffs.find(b => b.recordId === counterId)!;
     const counterInfo = buildTimelineBuffInspection(project, pendingResult, counterBar);
-    expect(counterInfo.isConfirmedRecord).toBe(true);
+    expect(counterInfo.bar.meta.isConfirmedRecord).toBe(true);
 
     // Merge with engine effectInstances (instance.action === buff.id) -> deduplicated & stable bar.id
     const evaluated = evaluateTimeline(project);
@@ -396,7 +395,7 @@ describe('Unified project.buffs CRUD, zero-write isolation, projection, and insp
     const bennettNoblesseBar = mergedView.byActor.get(bennettId)!.buffs.find(b => b.category === 'artifact' && b.scope === 'team');
     const bennettFieldBar = mergedView.byActor.get(bennettId)!.buffs.find(b => b.category === 'character' && b.scope === 'on-field');
     expect(bennettNoblesseBar).toBeDefined();
-    expect(bennettNoblesseBar!.parentId).toBe(bennettQId);
+    expect(bennettNoblesseBar!.meta.parentId).toBe(bennettQId);
     expect(bennettFieldBar).toBeDefined();
     expect(mergedView.byActor.get(kaeyaId)!.buffs.some(b => b.category === 'artifact' && b.scope === 'team')).toBe(false);
 
@@ -405,13 +404,11 @@ describe('Unified project.buffs CRUD, zero-write isolation, projection, and insp
     const viewDisabled = projectTimelineView(project, pendingResult);
     const disabledVv = viewDisabled.byActor.get(kazuhaId)!.buffs.find(b => b.recordId === vvId)!;
     expect(disabledVv.disabled).toBe(true);
-    expect(disabledVv.active).toBe(false);
 
     editProjectBuff(project, { kind: 'toggle-revision', instanceIds: disabledVv.instanceIds, disabled: false, recordId: vvId });
     const viewEnabled = projectTimelineView(project, pendingResult);
     const enabledVv = viewEnabled.byActor.get(kazuhaId)!.buffs.find(b => b.recordId === vvId)!;
     expect(enabledVv.disabled).toBe(false);
-    expect(enabledVv.active).toBe(true);
   });
 
   it('prevents owner-only explicit buffs from polluting teammate damage and preserves valid expansion', async () => {
@@ -631,7 +628,7 @@ describe('Unified project.buffs CRUD, zero-write isolation, projection, and insp
 
     const choices = buildTimelineBuffChoices(project, kaeyaId);
     expect(choices.all.some(c => c.triggerKind === 'conditional')).toBe(true);
-    expect(choices.all.every(c => !c.label.includes('·') && !c.summary.includes('·'))).toBe(true);
+    expect(choices.all.every(c => !c.label.includes('·') && !c.display.summary.includes('·'))).toBe(true);
     expect(choices.all.some(c => c.actorId !== kaeyaId && c.recipientScope === 'owner')).toBe(false);
     const ownCount = choices.all.filter(c => c.actorId === kaeyaId).length;
     if (ownCount > 0) {
@@ -697,9 +694,8 @@ describe('Unified project.buffs CRUD, zero-write isolation, projection, and insp
     expect(view.byActor.get(kaeyaId)!.buffs).toHaveLength(0);
     const bennettNoblesseBar = view.byActor.get(bennettId)!.buffs.find(b => b.category === 'artifact' && b.scope === 'team');
     const jeanC2Bar = view.byActor.get(jeanId)!.buffs.find(b => b.recordId === jeanC2Id);
-    expect(bennettNoblesseBar?.snapshot).toBe(false);
-    expect(jeanC2Bar?.snapshot).toBe(false);
-    expect(view.globalBuffs.every(b => !b.snapshot)).toBe(true);
+    expect(bennettNoblesseBar).toBeDefined();
+    expect(jeanC2Bar).toBeDefined();
 
     // Snapshot belongs on the snapshotting damage clip itself, with source timestamp & label.
     const kaeyaDamages = view.byActor.get(kaeyaId)!.damages;
@@ -944,9 +940,9 @@ describe('NLE parent-child buff grouping lifecycle', () => {
     // Inspector shows parentRecordId & parentRecordLabel before ungroup (on owner Bennett's lane)
     const viewBefore = projectTimelineView(axis.project, axis.result);
     const barBefore = viewBefore.byActor.get(bennettId)!.buffs.find(b => b.recordId === noblesse.id)!;
-    expect(barBefore.parentId).toBe(bennettQId);
+    expect(barBefore.meta.parentId).toBe(bennettQId);
     const infoBefore = buildTimelineBuffInspection(axis.project, axis.result, barBefore);
-    expect(infoBefore.parentRecordId).toBe(bennettQId);
+    expect(infoBefore.bar.meta.parentId).toBe(bennettQId);
     expect(infoBefore.parentRecordLabel).toBeTruthy();
 
     // 1. Delete ONLY the Noblesse child buff -> parent Bennett Q survives, damage drops, and Noblesse never resurrects!
@@ -1015,8 +1011,8 @@ describe('NLE parent-child buff grouping lifecycle', () => {
     // Inspector no longer shows parentRecordId after ungroup (on owner Bennett's lane)
     const viewUngrouped = projectTimelineView(axis.project, axis.result);
     const barUngrouped = viewUngrouped.byActor.get(bennettId)!.buffs.find(b => b.recordId === noblesse3.id)!;
-    expect(barUngrouped.parentId).toBeUndefined();
-    expect(buildTimelineBuffInspection(axis.project, axis.result, barUngrouped).parentRecordId).toBeUndefined();
+    expect(barUngrouped.meta.parentId).toBeUndefined();
+    expect(buildTimelineBuffInspection(axis.project, axis.result, barUngrouped).bar.meta.parentId).toBeUndefined();
 
     // Moving and deleting former parent Q3 does NOT move or delete the ungrouped buff
     axis.command(draft => {
@@ -1047,15 +1043,13 @@ describe('NLE parent-child buff grouping lifecycle', () => {
 
     const makeCtx = () => ({
       project: axis.project,
-      selectedIds: editor.selectedIds,
-      fallbackSelectedId: axis.selectedId,
+      selectedIds: editor.selectedIds.length ? editor.selectedIds : axis.selectedId ? [axis.selectedId] : [],
       lockedLayers: editor.lockedLayers,
       customDurations: editor.customDurations,
       timing: axis.project.timing,
       command: (edit: (draft: Project) => void, options?: { skipBuffSpawn?: boolean }) =>
         axis.command(edit, { alreadyExpanded: true, ...options }),
-      setSelection: editor.setSelection,
-      setSelectedId: (id: string) => { axis.selectedId = id; },
+      applySelection: (ids: string[], activeId?: string) => { editor.setSelection(ids); axis.selectedId = activeId ?? ids[0] ?? ''; },
     });
 
     // Quick-add Bennett Q at 1000ms -> spawns Noblesse 4pc child buff
@@ -1172,7 +1166,7 @@ describe('Inspector structural blockers and action group editing', () => {
     expect(kaeyaPoint.value).toBeGreaterThan(0);
     const kaeyaDiag = buildTimelineDamageDiagnosis(project, evaluated, kaeyaRecord, kaeyaPoint);
     expect(kaeyaDiag.blockingErrors).toEqual([]);
-    expect(kaeyaDiag.captureSpec?.recordId).toBeUndefined();
+    expect(kaeyaDiag.controls.captureSpec?.recordId).toBeUndefined();
     editTimelineRecord(project, kaeyaBurstHitId, { field: 'createAndBindCapture' });
     const afterCaptureEval = evaluateTimeline(project);
     const kaeyaDiagAfter = buildTimelineDamageDiagnosis(
@@ -1181,7 +1175,7 @@ describe('Inspector structural blockers and action group editing', () => {
       project.timeline.find(r => r.id === kaeyaBurstHitId)!,
       afterCaptureEval.points.find(p => p.id === kaeyaBurstHitId),
     );
-    expect(kaeyaDiagAfter.captureSpec?.recordId).toBeTruthy();
+    expect(kaeyaDiagAfter.controls.captureSpec?.recordId).toBeTruthy();
 
     // Hard structural failure 1: missing actor build
     const missingBuildProject: Project = createEmptyProject(undefined, newAxisTiming());
@@ -1410,8 +1404,7 @@ describe('Inspector structural blockers and action group editing', () => {
         commandCalls++;
         edit(project);
       },
-      setSelection: () => {},
-      setSelectedId: () => {},
+      applySelection: () => {},
     };
 
     const moveRes = runMoveRecord(ctx, secondId, 7000);
@@ -1492,8 +1485,8 @@ describe('Inspector structural blockers and action group editing', () => {
     const defaultView = projectTimelineView(project, evaluated);
     expect(defaultView.byActor.get(bennettId)!.buffs.some(b => b.recordId === bennettField.id)).toBe(true);
     expect(defaultView.byActor.get(xianglingId)!.buffs.some(b => b.recordId === splitTail.id)).toBe(true);
-    expect(defaultView.byActor.get(kaeyaId)!.buffs.some(b => b.permanent)).toBe(false);
-    expect(defaultView.globalBuffs.some(b => b.permanent)).toBe(false);
+    expect(defaultView.byActor.get(kaeyaId)!.buffs.some(b => b.meta.permanent)).toBe(false);
+    expect(defaultView.globalBuffs.some(b => b.meta.permanent)).toBe(false);
     expect(defaultView.enemySegments).toHaveLength(1);
     expect(defaultView.enemySegments[0]).toMatchObject({ isBase: true, startMs: 0, endMs: defaultView.durationMs });
 
@@ -1501,8 +1494,8 @@ describe('Inspector structural blockers and action group editing', () => {
     // - Kaeya's permanent 2pc Golden Troupe shows on Kaeya's lane as a full-span permanent bar
     // - Pyro Resonance shows ONLY in globalBuffs (never on Bennett's actor lane)
     const permView = projectTimelineView(project, evaluated, undefined, undefined, { showPermanentBuffs: true });
-    expect(permView.byActor.get(kaeyaId)!.buffs.some(b => b.permanent && b.category === 'artifact')).toBe(true);
-    expect(permView.globalBuffs.some(b => b.permanent && b.globalKind === 'resonance')).toBe(true);
+    expect(permView.byActor.get(kaeyaId)!.buffs.some(b => b.meta.permanent && b.category === 'artifact')).toBe(true);
+    expect(permView.globalBuffs.some(b => b.meta.permanent && b.globalKind === 'resonance')).toBe(true);
     expect(permView.byActor.get(bennettId)!.buffs.some(b => b.globalKind === 'resonance')).toBe(false);
 
     // Configure mid-timeline enemySegments -> partitions [0, durationMs] into 3 segments
@@ -1683,13 +1676,13 @@ describe('Inspector structural blockers and action group editing', () => {
     // Readonly CalculatorBuffCards (used by activeOnly embedded buff popup) MUST also keep tearsong checked
     const onFieldCards = buildCalculatorBuffCards({
       choices: onFieldDiag.buffs,
-      current: withCurrentConditions(onFieldDiag.damageRequest!, onFieldDiag.intervals, kaeyaId),
+      current: withCurrentConditions(onFieldDiag.damageRequest!, onFieldDiag.context.intervals, kaeyaId),
       changes: new Map(),
-      fields: onFieldDiag.factFields,
+      fields: onFieldDiag.context.factFields,
       hitOwnerId: kaeyaId,
-      actorNames: onFieldDiag.actorNames,
+      actorNames: onFieldDiag.context.actorNames,
       realResult: onFieldPoint.real,
-      actorPanels: onFieldDiag.actorPanels,
+      actorPanels: onFieldDiag.context.actorPanels,
       readonly: true,
     }).flatMap(g => g.cards);
     const tearsongCard = onFieldCards.find(c => c.primary.effect.id === 'vodyanitsa.a4.tearsong');
@@ -1697,6 +1690,7 @@ describe('Inspector structural blockers and action group editing', () => {
 
     // Stale built-in actionStates from older saved projects MUST refresh on hydrateProjectActionStates
     const staleState = project.actionStates!.find(s => s.actorId === vodyId)!;
+    staleState.actions = structuredClone(staleState.actions);
     const staleSkill = staleState.actions.actions.find(a => a.id === 'vodyanitsa.skill')!;
     staleSkill.spawnsBuffs = [];
     await hydrateProjectActionStates(project);

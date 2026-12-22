@@ -66,9 +66,9 @@ test('team candidate Save on exit persists only the project and follows the requ
       // @ts-expect-error Vite browser URL.
       import('/src/domain/account/account.ts'),
       // @ts-expect-error Vite browser URL.
-      import('/src/domain/workbench/workbench-project.ts'),
+      import('/src/domain/workbench/project-mutations.ts'),
       // @ts-expect-error Vite browser URL.
-      import('/src/domain/workbench/real-project.ts'),
+      import('/src/domain/workbench/project-mutations.ts'),
       // @ts-expect-error Vite browser URL.
       import('/src/domain/shared/content-document.ts'),
     ]);

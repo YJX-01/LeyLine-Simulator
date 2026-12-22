@@ -18,11 +18,11 @@ async function compareReopenedQueries(page: Page, cases: ReopenedCase[]) {
     // @ts-expect-error Vite browser source URL.
     const { createDamageCalculation, parseDamageCalculator, calculatorWorkerRequest } = await import('/src/domain/calculator/index.ts');
     // @ts-expect-error Vite browser source URL.
-    const { defaultEnemy, addActorFromBuild, addAttributeCapture, addCombatObservation, addFieldChange, addReactionObservation, addSkillAction, addSkillHit, addTransformativeReaction } = await import('/src/domain/workbench/real-project.ts');
+    const { defaultEnemy, addActorFromBuild, addAttributeCapture, addCombatObservation, addFieldChange, addReactionObservation, addSkillAction, addSkillHit, addTransformativeReaction } = await import('/src/domain/workbench/project-mutations.ts');
     // @ts-expect-error Vite browser source URL.
     const { packDocument } = await import('/src/domain/shared/content-document.ts');
     // @ts-expect-error Vite browser source URL.
-    const { importProject } = await import('/src/domain/workbench/workbench-project.ts');
+    const { importProject } = await import('/src/domain/workbench/project-mutations.ts');
     const worker = new Worker('/src/workers/axis.worker.ts?worker_file&type=module', { type: 'module' });
     const evaluate = (request: AxisRequest) => new Promise<AxisResponse>((resolve, reject) => {
       worker.onmessage = event => resolve(event.data); worker.onerror = event => reject(Error(event.message)); worker.postMessage(request);
@@ -457,11 +457,11 @@ test('continuous scene attributes apply and expire after saving a calculator or 
       // @ts-expect-error Vite browser source URL.
       const { createDamageCalculation, parseDamageCalculator, calculatorWorkerRequest } = await import('/src/domain/calculator/index.ts');
       // @ts-expect-error Vite browser source URL.
-      const { defaultEnemy, addActorFromBuild } = await import('/src/domain/workbench/real-project.ts');
+      const { defaultEnemy, addActorFromBuild } = await import('/src/domain/workbench/project-mutations.ts');
       // @ts-expect-error Vite browser source URL.
       const { packDocument } = await import('/src/domain/shared/content-document.ts');
       // @ts-expect-error Vite browser source URL.
-      const { importProject } = await import('/src/domain/workbench/workbench-project.ts');
+      const { importProject } = await import('/src/domain/workbench/project-mutations.ts');
       const worker = new Worker('/src/workers/axis.worker.ts?worker_file&type=module', { type: 'module' });
       const issues = [];
       const evaluate = (request: AxisRequest) => new Promise<AxisResponse>((resolve, reject) => {
@@ -556,11 +556,11 @@ test('reaction and event-driven fields replay their source and expiry in the cal
       // @ts-expect-error Vite browser source URL.
       const { createDamageCalculation, parseDamageCalculator, calculatorWorkerRequest } = await import('/src/domain/calculator/index.ts');
       // @ts-expect-error Vite browser source URL.
-      const { defaultEnemy, addTransformativeReaction, addCombatObservation, addSkillHit, addReactionObservation } = await import('/src/domain/workbench/real-project.ts');
+      const { defaultEnemy, addTransformativeReaction, addCombatObservation, addSkillHit, addReactionObservation } = await import('/src/domain/workbench/project-mutations.ts');
       // @ts-expect-error Vite browser source URL.
       const { packDocument } = await import('/src/domain/shared/content-document.ts');
       // @ts-expect-error Vite browser source URL.
-      const { importProject } = await import('/src/domain/workbench/workbench-project.ts');
+      const { importProject } = await import('/src/domain/workbench/project-mutations.ts');
       const worker = new Worker('/src/workers/axis.worker.ts?worker_file&type=module', { type: 'module' });
       const evaluate = (request: AxisRequest) => new Promise<AxisResponse>((resolve, reject) => {
         worker.onmessage = e => resolve(e.data); worker.onerror = e => reject(Error(e.message)); worker.postMessage(request);

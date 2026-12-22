@@ -4,7 +4,7 @@ import { sceneDefinitionSchema, type Build, type CalculationBundle } from '@leyl
 import { expect, it } from 'vitest';
 import { packDocument } from '../../../../src/web/src/domain/shared/content-document';
 import { calculatorRequest, createDamageCalculation, parseDamageCalculator } from '../../../../src/web/src/domain/calculator';
-import { addTransformativeReaction, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
+import { addTransformativeReaction, defaultEnemy } from '../../../../src/web/src/domain/workbench/project-mutations';
 import { selectCatalogHit } from '../../../helpers/catalog-calculation';
 
 const range = 'attribute.reaction.electro-charged.rangeBonus';

@@ -4,11 +4,11 @@ import { existsSync } from 'node:fs';
 import { getCharacter, getWeapon, getArtifactMain, getBuildSources, DATA_VERSION } from '@leyline/game-data';
 import { evaluateTimeline } from '@leyline/engine';
 import { projectSchema, type Build } from '@leyline/schema';
-import { addActorFromBuild, addSkillAction, addSkillHit, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
+import { addActorFromBuild, addSkillAction, addSkillHit, defaultEnemy } from '../../../../src/web/src/domain/workbench/project-mutations';
 import { recordedProject } from '../../../helpers/recorded-project';
 
 async function build(): Promise<Build> {
-  return { kind: 'calculation-build', ...await getBuildSources(), dataVersion: DATA_VERSION, character: await getCharacter('jean'), weapon: await getWeapon('favoniussword'),
+  return { kind: 'calculation-build', ...await getBuildSources(), dataVersion: DATA_VERSION, character: structuredClone(await getCharacter('jean')), weapon: await getWeapon('favoniussword'),
     artifactMain: await getArtifactMain(), sets: [], level: 90, ascension: 6, constellation: 0, talents: { normal: 9, skill: 9, burst: 9 },
     weaponLevel: 90, weaponAscension: 6, refinement: 1, artifacts: [] };
 }

@@ -3,14 +3,14 @@ import { createPinia, disposePinia, setActivePinia } from 'pinia';
 import { spawnActionChildren } from '@leyline/engine';
 import { DEFAULT_PRACTICAL_DELAYS_MS, DEFAULT_PROJECT_TIMING, OPTIMAL_ACTION_DELAYS_MS, projectSchema } from '@leyline/schema';
 import { packDocument } from '../../../../src/web/src/domain/shared/content-document';
-import { addActorFromBuild, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
+import { addActorFromBuild, defaultEnemy } from '../../../../src/web/src/domain/workbench/project-mutations';
 import { addQuickAction } from '../../../../src/web/src/domain/timeline';
 import {
   moveTimelineRecord,
   runBatchDeleteSelection,
 } from '../../../../src/web/src/domain/timeline';
 import { projectTimelineView } from '../../../../src/web/src/domain/timeline';
-import { createEmptyProject, importProject, removeProjectActor } from '../../../../src/web/src/domain/workbench/workbench-project';
+import { createEmptyProject, importProject, removeProjectActor } from '../../../../src/web/src/domain/workbench/project-mutations';
 import { useAxisWorkspaceStore } from '../../../../src/web/src/stores/axis/axis-workspace';
 import { useLibraryPreferencesStore } from '../../../../src/web/src/stores/library/library-preferences';
 import { loadTestBuild } from '../../../helpers/timeline-action-fixture';
@@ -72,8 +72,7 @@ describe('Pinia axis workspace action expansion & timing persistence', () => {
       selectedIds: [actionId],
       lockedLayers: { action: false, damage: false, buffs: false, energy: false, state: false },
       command: edit => store.command(edit),
-      setSelection: () => {},
-      setSelectedId: () => {},
+      applySelection: () => {},
     });
     expect(del.status).toBe('applied');
     expect(store.project.timeline).toHaveLength(0);
@@ -103,8 +102,7 @@ describe('Pinia axis workspace action expansion & timing persistence', () => {
       selectedIds: [hit.id],
       lockedLayers: { action: false, damage: false, buffs: false, energy: false, state: false },
       command: edit => store.command(edit),
-      setSelection: () => {},
-      setSelectedId: () => {},
+      applySelection: () => {},
     });
     expect(store.project.timeline.filter(r => r.kind === 'damage')).toHaveLength(0);
     expect(store.result.points).toHaveLength(0);

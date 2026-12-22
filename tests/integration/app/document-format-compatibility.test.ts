@@ -8,8 +8,8 @@ import { createAccount, parseAccount } from '../../../src/web/src/domain/account
 import { emptyAccountExtras } from '../../../src/web/src/domain/account/account-record';
 import { buildProfileIndex } from '../../../src/web/src/domain/account/vault-records';
 import { previewEnkaImport } from '../../../src/web/src/domain/imports/enka-import';
-import { createEmptyProject, importProject } from '../../../src/web/src/domain/workbench/workbench-project';
-import { addActorFromBuild } from '../../../src/web/src/domain/workbench/real-project';
+import { createEmptyProject, importProject } from '../../../src/web/src/domain/workbench/project-mutations';
+import { addActorFromBuild } from '../../../src/web/src/domain/workbench/project-mutations';
 import { parseCharacterDefinition } from '../../../src/web/src/domain/imports/character-definition';
 import { resetMemoryVaultForTests, saveVaultBatch, setAxisRecovery } from '../../../src/web/src/platform/account-vault';
 import { useAccountStore } from '../../../src/web/src/stores/account/account';

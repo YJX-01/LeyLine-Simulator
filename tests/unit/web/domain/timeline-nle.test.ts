@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createPinia, disposePinia, setActivePinia } from 'pinia';
 import type { EvaluationResult, Project } from '@leyline/schema';
-import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
+import { createEmptyProject } from '../../../../src/web/src/domain/workbench/project-mutations';
 import { formatGhostTime } from '../../../../src/web/src/composables/timeline/canvas-snap';
 import { formatRecordLabel, recordLabel } from '../../../../src/web/src/domain/shared/workbench-labels';
 import { useAxisEditorStore } from '../../../../src/web/src/stores/axis/axis-editor';
@@ -510,7 +510,7 @@ describe('timeline-projection', () => {
     // Specific buff owned by a2 targeting a1 now renders directly on recipient track (a1)
     expect(lane.buffs).toHaveLength(1);
     expect(ownerLane.buffs).toHaveLength(0);
-    expect(lane.buffs[0]).toMatchObject({ startMs: 1000, endMs: 9000, unconfirmed: true, ownerId: 'a2', recipientId: 'a1' });
+    expect(lane.buffs[0]).toMatchObject({ startMs: 1000, endMs: 9000, ownerId: 'a2', recipientId: 'a1', meta: { unconfirmed: true } });
     // confirmedBuff must not duplicate as a state-layer event
     expect(lane.states).toHaveLength(0);
     expect(lane.actions[0].hasWarning).toBe(true);
@@ -554,12 +554,10 @@ describe('timeline-projection', () => {
     let selectedId = 'act-1';
     const ctx = () => ({
       project,
-      selectedIds,
-      fallbackSelectedId: selectedId,
+      selectedIds: selectedIds.length ? selectedIds : selectedId ? [selectedId] : [],
       lockedLayers: { action: true, damage: false, buffs: false, energy: false, state: false },
       command: (edit: (draft: Project) => void) => edit(project),
-      setSelection: (ids: string[]) => { selectedIds = ids; },
-      setSelectedId: (id: string) => { selectedId = id; },
+      applySelection: (ids: string[], activeId?: string) => { selectedIds = ids; selectedId = activeId ?? ids[0] ?? ''; },
     });
 
     // Action layer locked -> only unlocked damage shifts, clones, and deletes
@@ -605,15 +603,13 @@ describe('timeline-projection', () => {
     const lockedLayers = { action: false, damage: false, buffs: false, energy: true, state: false };
     const ctx = () => ({
       project,
-      selectedIds,
-      fallbackSelectedId: selectedId,
+      selectedIds: selectedIds.length ? selectedIds : selectedId ? [selectedId] : [],
       lockedLayers,
       command: (edit: (draft: Project) => void) => {
         commandCalls++;
         edit(project);
       },
-      setSelection: (ids: string[]) => { selectedIds = ids; },
-      setSelectedId: (id: string) => { selectedId = id; },
+      applySelection: (ids: string[], activeId?: string) => { selectedIds = ids; selectedId = activeId ?? ids[0] ?? ''; },
     });
 
     // 1. Delete source action while energy layer is locked -> blocked completely, zero mutation, zero command call
@@ -711,13 +707,13 @@ describe('timeline-projection', () => {
     const view = projectTimelineView(project, result);
     const a1Lane = view.byActor.get('a1')!;
     expect(a1Lane.stateRowCount).toBe(2);
-    const mirrorItems = a1Lane.states.filter(item => item.stateKey === 'alhaitham.chiselLightMirrorCount');
+    const mirrorItems = a1Lane.states.filter(item => item.variable.key === 'alhaitham.chiselLightMirrorCount');
     expect(mirrorItems.map(item => [item.kind, item.startMs, item.endMs, item.valueText])).toEqual([
       ['derived', 1000, 3000, '3/3'],
       ['override', 3000, 6000, '1/3'],
       ['derived', 6000, 9000, '3/3'],
     ]);
-    const infusionItems = a1Lane.states.filter(item => item.stateKey === 'alhaitham.chiselLightMirror');
+    const infusionItems = a1Lane.states.filter(item => item.variable.key === 'alhaitham.chiselLightMirror');
     expect(infusionItems).toHaveLength(1);
     expect(infusionItems[0]).toMatchObject({ row: 1, label: '草元素附魔', startMs: 1000, endMs: 9000 });
 
@@ -726,7 +722,7 @@ describe('timeline-projection', () => {
     expect(a2Lane.states[0]).toMatchObject({
       kind: 'override',
       openEnded: true,
-      stateKey: 'resolve',
+      variable: { key: 'resolve' },
       label: '愿力 60',
       startMs: 2000,
     });
@@ -873,20 +869,19 @@ describe('timeline-projection', () => {
     const burstClip = actions.find(item => item.id === 'act-burst')!;
 
     expect(normalClip).toMatchObject({ row: 0, cooldownMs: 0, cooldownStartOffsetMs: 0 });
-    expect(normalClip.cooldownReadyMs).toBeUndefined();
 
     expect(skillClip).toMatchObject({
       row: 1,
       cooldownMs: 6000,
       cooldownStartOffsetMs: 280,
-      cooldownReadyMs: 7280,
     });
+    expect(skillClip.timeMs + skillClip.cooldownStartOffsetMs + skillClip.cooldownMs).toBe(7280);
     expect(burstClip).toMatchObject({
       row: 2,
       cooldownMs: 15000,
       cooldownStartOffsetMs: 0,
-      cooldownReadyMs: 17000,
     });
+    expect(burstClip.timeMs + burstClip.cooldownStartOffsetMs + burstClip.cooldownMs).toBe(17000);
 
     const visibleLayers = { action: true, damage: false, buffs: false, energy: false, auras: false, monster: false, state: false };
     const targets = collectTimelineSnapTargets({

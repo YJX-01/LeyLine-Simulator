@@ -4,9 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { spawnActionChildren, summarizeTimelineSchedule } from '@leyline/engine';
 import { OPTIMAL_ACTION_DELAYS_MS, projectSchema, type Project } from '@leyline/schema';
 import { hydrateProjectActionStates } from '../../../../src/web/src/domain/workbench/action-states-hydration';
-import { addActorFromBuild, addSkillAction, addSkillHit, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
+import { addActorFromBuild, addSkillAction, addSkillHit, defaultEnemy } from '../../../../src/web/src/domain/workbench/project-mutations';
 import { moveTimelineRecord } from '../../../../src/web/src/domain/timeline';
-import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
+import { createEmptyProject } from '../../../../src/web/src/domain/workbench/project-mutations';
 import { loadTestBuild } from '../../../helpers/timeline-action-fixture';
 
 async function buildScaleProject(actionCount: number, withSpeedBuff: boolean) {

@@ -129,13 +129,13 @@ export function computeStateResizeRange(
   return { startMs, endMs };
 }
 
-export function fallbackStateOverrideValue(item: Pick<ProjectedStateItem, 'value' | 'valueType' | 'capacity'>): Value {
+export function fallbackStateOverrideValue(item: Pick<ProjectedStateItem, 'value' | 'variable'>): Value {
   if (item.value) return item.value;
-  if (item.valueType.kind === 'boolean') return { kind: 'boolean', value: true };
-  if (item.valueType.kind === 'quantity') {
-    return { kind: 'quantity', unit: item.valueType.unit, value: item.capacity ?? 1 };
+  if (item.variable.type.kind === 'boolean') return { kind: 'boolean', value: true };
+  if (item.variable.type.kind === 'quantity') {
+    return { kind: 'quantity', unit: item.variable.type.unit, value: item.variable.capacity ?? 1 };
   }
-  return { kind: 'enum', value: item.valueType.values[0] ?? 'default' };
+  return { kind: 'enum', value: item.variable.type.values[0] ?? 'default' };
 }
 
 export function resolveBuffSelectionActorId(

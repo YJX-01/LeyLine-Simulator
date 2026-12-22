@@ -3,7 +3,7 @@ import { safeParseProjectEdit, type Project } from '@leyline/schema';
 import { defineStore } from 'pinia';
 import { computed, ref, watch, onScopeDispose } from 'vue';
 import { spawnActionChildren } from '@leyline/engine';
-import { createEmptyProject, importProject } from '../../domain/workbench/workbench-project';
+import { createEmptyProject, importProject } from '../../domain/workbench/project-mutations';
 import { fileSignature } from '../../domain/shared/file-signature';
 import { assertTimelineLayersUnlocked, removeTimelineBuffsForActor } from '../../domain/timeline';
 import { useAccountStore } from '../account/account';

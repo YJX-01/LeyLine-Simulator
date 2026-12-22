@@ -7,8 +7,8 @@ import {
   TRACK_LEAD_PX,
 } from '../../domain/timeline';
 import type {
+  CanvasInteractionOptions,
   CanvasInteractionState,
-  TimelineCanvasInteractionCallbacks,
   TimelineCanvasInteractionSource,
 } from './canvas-types';
 import {
@@ -23,12 +23,12 @@ import {
   type CanvasSessionViewport,
 } from './canvas-snap';
 
-export interface TimelineCanvasMarqueeContext {
+type TimelineCanvasMarqueeContext = {
   source: TimelineCanvasInteractionSource;
   scrollRef: Ref<HTMLElement | undefined>;
-  callbacks: TimelineCanvasInteractionCallbacks;
+  options: CanvasInteractionOptions;
   state: CanvasInteractionState;
-}
+};
 
 function buildViewport(
   ctx: TimelineCanvasMarqueeContext,
@@ -53,7 +53,7 @@ function runRulerTimeRangeDrag(
   target: HTMLElement,
   onClearActive: (cleanup: () => void) => void,
 ): () => void {
-  const { source, scrollRef, callbacks, state } = ctx;
+  const { source, scrollRef, options: { onCanvasEvent }, state } = ctx;
   const { dragHud, snapGuides, timeRange: timeRangePreview } = state.previews;
   const { rulerGhost } = state.overlay;
   const { formatTime, msFromClient, gridTicksMs, buildSnapTargets } = state.formatters;
@@ -131,7 +131,7 @@ function runRulerTimeRangeDrag(
     const s = Math.min(anchorMs, curMs);
     const e = Math.max(anchorMs, curMs);
     cleanup();
-    if (didDrag && e - s >= 10) callbacks.setTimeRange?.({ startMs: s, endMs: e });
+    if (didDrag && e - s >= 10) onCanvasEvent({ type: 'set-time-range', range: { startMs: s, endMs: e } });
   };
   const cancel = () => { cleanup(); };
   window.addEventListener('pointermove', move);
@@ -147,7 +147,7 @@ function attachLaneMarqueeSession(
   scroller: HTMLElement,
   additive: boolean,
 ): void {
-  const { source, callbacks, state } = ctx;
+  const { source, options: { onCanvasEvent }, state } = ctx;
   const { marquee, marqueePreviewIds } = state.overlay;
   const { msFromClient, gridTicksMs, buildSnapTargets } = state.formatters;
   const initialSelection = additive ? [...source.selectedIds] : [];
@@ -191,16 +191,16 @@ function attachLaneMarqueeSession(
         targets: buildSnapTargets({ includePlayhead: false }),
         gridTicksMs: gridTicksMs(),
       });
-      callbacks.seek(snapped.timeMs);
-      if (!additive) callbacks.clearSelection();
+      onCanvasEvent({ type: 'seek', ms: snapped.timeMs });
+      if (!additive) onCanvasEvent({ type: 'clear-selection' });
       return;
     }
     const box = { left: Math.min(startX, ev.clientX), right: Math.max(startX, ev.clientX), top: Math.min(startY, ev.clientY), bottom: Math.max(startY, ev.clientY) };
     const hit = selectIdsInBox(collectSelectableBoxes(scroller), box);
     const merged = additive ? [...new Set([...initialSelection, ...hit])] : hit;
     cleanup();
-    if (merged.length) callbacks.selectMany(merged);
-    else if (!additive) callbacks.clearSelection();
+    if (merged.length) onCanvasEvent({ type: 'select-many', ids: merged });
+    else if (!additive) onCanvasEvent({ type: 'clear-selection' });
   };
 
   const cancel = () => { cleanup(); };
@@ -211,7 +211,7 @@ function attachLaneMarqueeSession(
 }
 
 export function createCanvasMarqueeHandlers(ctx: TimelineCanvasMarqueeContext) {
-  const { source, scrollRef, callbacks, state } = ctx;
+  const { source, scrollRef, options: { onCanvasEvent, canSetTimeRange }, state } = ctx;
   const { dragHud, snapGuides, timeRange: timeRangePreview } = state.previews;
   const { rulerGhost } = state.overlay;
   const { formatTime, gridTicksMs, buildSnapTargets } = state.formatters;
@@ -252,7 +252,7 @@ export function createCanvasMarqueeHandlers(ctx: TimelineCanvasMarqueeContext) {
   function handleRulerPointerDown(event: PointerEvent, targetOverride?: HTMLElement) {
     if (event.button !== 0) return;
     const target = targetOverride ?? (event.currentTarget as HTMLElement);
-    if (event.shiftKey && callbacks.setTimeRange) {
+    if (event.shiftKey && canSetTimeRange) {
       activeTimeRangeCleanup?.();
       activeTimeRangeCleanup = runRulerTimeRangeDrag(ctx, event, target, fn => {
         if (activeTimeRangeCleanup === fn) activeTimeRangeCleanup = null;
@@ -264,12 +264,12 @@ export function createCanvasMarqueeHandlers(ctx: TimelineCanvasMarqueeContext) {
       target: { event, container: target, captureTarget: target, immediate: true },
       viewport: buildViewport(ctx, false, scrollRef.value),
       refs: { dragHud, snapGuides, rulerGhost },
-      handlers: { onSeek: callbacks.seek, onCleanup: () => untrack() },
+      handlers: { onSeek: ms => onCanvasEvent({ type: 'seek', ms }), onCleanup: () => untrack() },
     }));
   }
 
   function startTimeRangeResize(event: PointerEvent, edge: 'start' | 'end') {
-    if (event.button !== 0 || !callbacks.setTimeRange) return;
+    if (event.button !== 0 || !canSetTimeRange) return;
     const current = source.timeRange;
     if (!current || current.endMs <= current.startMs) return;
     rulerGhost.value = null;
@@ -288,7 +288,7 @@ export function createCanvasMarqueeHandlers(ctx: TimelineCanvasMarqueeContext) {
       refs: { preview: timeRangePreview, dragHud, snapGuides },
       handlers: {
         formatHud: (s, e, note) => `${formatTime(s)} – ${formatTime(e)} (${formatTime(e - s)})${note ? ` ${note}` : ''}`,
-        onCommit: (nextStart, nextEnd) => callbacks.setTimeRange?.({ startMs: nextStart, endMs: nextEnd }),
+        onCommit: (nextStart, nextEnd) => onCanvasEvent({ type: 'set-time-range', range: { startMs: nextStart, endMs: nextEnd } }),
         onCleanup: () => {
           sessionCleanup = null;
           if (activeTimeRangeCleanup === wrappedCleanup) activeTimeRangeCleanup = null;
@@ -318,7 +318,11 @@ export function createCanvasMarqueeHandlers(ctx: TimelineCanvasMarqueeContext) {
         target: { event, container: lane, immediate: false },
         viewport: buildViewport(ctx, false, scroller),
         refs: { dragHud, snapGuides },
-        handlers: { onSeek: callbacks.seek, onEndWithoutDrag: () => callbacks.clearSelection(), onCleanup: () => untrack() },
+        handlers: {
+          onSeek: ms => onCanvasEvent({ type: 'seek', ms }),
+          onEndWithoutDrag: () => onCanvasEvent({ type: 'clear-selection' }),
+          onCleanup: () => untrack(),
+        },
       }));
       return;
     }

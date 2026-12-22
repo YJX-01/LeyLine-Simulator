@@ -11,40 +11,26 @@ export type FocusLayerId = EditableLayerId | 'monster';
 export type DerivedLayerId = 'auras' | 'monster';
 export type TimelineLayerId = EditableLayerId | DerivedLayerId;
 
-export interface BoxBounds {
-  left: number;
-  top: number;
-  right: number;
-  bottom: number;
-}
+export type BoxBounds = { left: number; top: number; right: number; bottom: number };
+export type SelectableItemBox = BoxBounds & { id: string };
 
-export interface SelectableItemBox {
-  id: string;
-  left: number;
-  top: number;
-  right: number;
-  bottom: number;
-}
-
-export interface TimelineEditImpact {
+export type TimelineEditImpact = {
   deletedIds: Set<string>;
   movedIds: Set<string>;
   rewrittenIds: Set<string>;
   blockedIds: Set<string>;
   blockedLayers: EditableLayerId[];
   conflicts?: TimelineExpansionConflict[];
-}
+};
 
 export interface TimelineBatchContext {
   project: Project;
   selectedIds: readonly string[];
-  fallbackSelectedId?: string;
   lockedLayers: Readonly<Record<EditableLayerId, boolean>>;
   customDurations?: Readonly<Record<string, number>>;
   timing?: ProjectTimingSettings;
   command: (edit: (draft: Project) => void, options?: { skipSpawn?: boolean; skipBuffSpawn?: boolean }) => void;
-  setSelection: (ids: string[]) => void;
-  setSelectedId: (id: string) => void;
+  applySelection: (ids: string[], activeId?: string) => void;
 }
 
 export type BatchCommandStatus = 'empty' | 'noop' | 'locked' | 'conflict' | 'applied';

@@ -29,8 +29,8 @@ import {
   addSkillAction,
   addSkillHit,
   defaultEnemy,
-} from '../../../../src/web/src/domain/workbench/real-project';
-import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
+} from '../../../../src/web/src/domain/workbench/project-mutations';
+import { createEmptyProject } from '../../../../src/web/src/domain/workbench/project-mutations';
 
 type ArtifactSlot = Build['artifacts'][number]['slot'];
 const SLOTS: readonly ArtifactSlot[] = ['flower', 'plume', 'sands', 'goblet', 'circlet'];

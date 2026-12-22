@@ -24,18 +24,18 @@ const tone = computed<CardTone>(() => {
 const hitSourceLabel = computed(() => {
   const hit = props.hit;
   if (!hit) return undefined;
-  if (hit.iconKind === 'weapons') return '武器';
-  if (hit.iconKind === 'artifacts') return '圣遗物';
+  if (hit.icon.kind === 'weapons') return '武器';
+  if (hit.icon.kind === 'artifacts') return '圣遗物';
   return damageGroupNames[hit.group] ?? hit.source;
 });
 </script>
 <template>
   <CalculatorChoiceCard v-if="hit" :code="hit.code" :code-tone="tone" :portrait-tone="tone"
-    :portrait-title="hit.skillName"
+    :portrait-title="hit.icon.title"
     :source="hitSourceLabel"
     :name="hit.name" :alias="hit.alias" :note="hit.note" :note-tone="tone"
     :value="hit.scaling ?? '倍率随命中条件计算'" :value-tone="tone">
-    <template #icon><GameIcon :kind="hit.iconKind ?? 'skills'" :id="hit.icon" :size="38">
+    <template #icon><GameIcon :kind="hit.icon.kind" :id="hit.icon.id" :size="38">
       <template #fallback><GameIcon kind="stats" id="attack" :size="30" /></template>
     </GameIcon></template>
   </CalculatorChoiceCard>

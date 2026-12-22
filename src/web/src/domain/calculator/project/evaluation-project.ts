@@ -1,17 +1,19 @@
 import { findBuildHit, putHitFact, subjectFacts, type DamageRequest, type Project } from '@leyline/schema';
 import { hitSupportsOrdinaryReaction } from '@leyline/schema/hit-bindings';
-import { eligibleAbsorbedElements, projectBuffContext } from '@leyline/engine';
+import { eligibleAbsorbedElements, evaluateSingleHit, projectBuffContext, type SingleHitEvalResult } from '@leyline/engine';
 import { withoutAutoExpand } from '../hits/conditions';
-import { addAttributeCapture } from '../../workbench/real-project';
+import { clonePlain } from '../../shared/clone';
+import { addAttributeCapture } from '../../workbench/project-mutations';
 import {
   applyCalculatorBuffs,
   calculatorBuffChecked,
-  evaluateCalculatorBuffChoices,
   effectInstanceInRuntime,
+  evaluateCalculatorBuffChoices,
   reconcileTeammateCalculatorEffects,
   resolveBuffSelection,
   type CalculatorBuffEvaluationEntry,
 } from '../buffs';
+import type { RuntimeBuffContext } from '../buffs/types';
 import {
   calculatorFactPreset,
   calculatorHitFactFields,
@@ -30,6 +32,20 @@ import {
   writeCalculatorPersonalInfusion,
   writeCalculatorRadiance,
 } from '../hits';
+
+function cloneMutableProject(input: Project): Project {
+  const base = withoutAutoExpand(input);
+  return {
+    ...base,
+    timeline: base.timeline.map(record => ({
+      ...record,
+      ...(record.damage ? { damage: clonePlain(record.damage) } : {}),
+      ...(record.reactionEvent ? { reactionEvent: clonePlain(record.reactionEvent) } : {}),
+    })),
+    ...(base.buffs ? { buffs: base.buffs.map(buff => ({ ...buff })) } : {}),
+    ...(base.effectRevisions ? { effectRevisions: base.effectRevisions.map(rev => ({ ...rev })) } : {}),
+  };
+}
 
 export function addCalculatorCapture(project: Project, actor: string, skill: string, timeMs: number, hitId?: string) {
   const id = addAttributeCapture(project, actor, skill, timeMs);
@@ -55,44 +71,28 @@ export function calculatorCritProject(project: Project, recordId: string, mode: 
     variant = { ...hit, damage: { ...hit.damage, crit: mode } };
   } else if (hit.reactionEvent) {
     const reaction = hit.reactionEvent;
-    // The supplied joint distribution already covers exactly the contributors using expectation.
     if (mode === 'expected' && reaction.jointCrit || reaction.contributors.every(owner => owner.crit === mode)) return project;
-    variant = {
-      ...hit,
-      reactionEvent: {
-        ...reaction,
-        jointCrit: undefined,
-        contributors: reaction.contributors.map(owner => ({ ...owner, crit: mode })),
-      },
-    };
+    variant = { ...hit, reactionEvent: { ...reaction, jointCrit: undefined, contributors: reaction.contributors.map(owner => ({ ...owner, crit: mode })) } };
   }
   if (variant === hit) return project;
   return { ...project, timeline: project.timeline.map(record => record === hit ? variant : record) };
 }
 
-function validEffectInstanceIds(project: Project): Set<string> | undefined {
-  const context = projectBuffContext(project, true);
-  if (!context) return undefined;
-  const ids = new Set<string>();
-  for (const group of context.instances.values()) {
-    for (const instance of group) {
-      if (effectInstanceInRuntime(instance, context)) ids.add(instance.id);
-    }
-  }
-  return ids;
-}
-
-function pruneStaleEffectRevisions(project: Project) {
+function pruneStaleEffectRevisions(project: Project, context?: RuntimeBuffContext) {
   if (!project.effectRevisions?.length) return;
-  const validIds = validEffectInstanceIds(project);
-  if (!validIds) return;
+  const ctx = context ?? projectBuffContext(project, true);
+  if (!ctx) return;
+  const validIds = new Set<string>();
+  for (const group of ctx.instances.values()) {
+    for (const instance of group) if (effectInstanceInRuntime(instance, ctx)) validIds.add(instance.id);
+  }
   const kept = project.effectRevisions.filter(entry => validIds.has(entry.instanceId));
   project.effectRevisions = kept.length ? kept : undefined;
 }
 
 function pruneStaleEffectApplications(damage: DamageRequest, choices: readonly CalculatorBuffEvaluationEntry[]) {
   if (!damage.effectApplications?.length) return;
-  const applicable = new Set(choices.filter(option => option.explicit && !option.triggerSkill && !option.confirmTrigger).map(option => option.id));
+  const applicable = new Set(choices.filter(option => option.explicit && !option.trigger?.skill && !option.trigger?.confirm).map(option => option.id));
   const kept = damage.effectApplications.filter(entry => applicable.has(entry.instanceId));
   damage.effectApplications = kept.length ? kept : undefined;
 }
@@ -100,7 +100,7 @@ function pruneStaleEffectApplications(damage: DamageRequest, choices: readonly C
 function presetEnabledBuffFields(choices: readonly CalculatorBuffEvaluationEntry[], damage: DamageRequest, actorId: string) {
   for (const choice of choices) {
     if (choice.disabled || !calculatorBuffChecked(choice, damage)) continue;
-    for (const field of choice.fields) {
+    for (const field of choice.controls.fields) {
       if (field.fromTrigger || field.inherited || !field.subject) continue;
       if (field.subject.kind === 'team' && derivedTeamFactKeys.has(field.key)) continue;
       if (field.subject.kind === 'event' && ['critMode', 'reactionMode'].includes(field.key)) continue;
@@ -112,8 +112,7 @@ function presetEnabledBuffFields(choices: readonly CalculatorBuffEvaluationEntry
 
 function presetActorDefaults(damage: DamageRequest, targetActorId: string, intervals: ReturnType<typeof calculatorIntervals>, onFieldDefault: boolean) {
   const target = { kind: 'actor' as const, id: targetActorId };
-  const existing = subjectFacts(damage.facts, target);
-  if (intervals.onField === undefined && existing?.onField?.value == null) {
+  if (intervals.onField === undefined && subjectFacts(damage.facts, target)?.onField?.value == null) {
     putHitFact(damage.facts ??= [], target, 'onField', { kind: 'boolean', value: onFieldDefault }, 'preset');
   }
 }
@@ -141,19 +140,13 @@ function applyHitPremiseDefaults(
     }
   }
 
-  const branchPredicate = selectedHitBranchPredicate(selected);
-  for (const setting of hitPremiseFacts(branchPredicate, selected.entity.calculation.bundle, {
-    constellation: build?.constellation ?? 0,
-    ascension: build?.ascension ?? 6,
-    hitInputs: selected.talent?.inputs,
-    recipient: actorId,
+  for (const setting of hitPremiseFacts(selectedHitBranchPredicate(selected), selected.entity.calculation.bundle, {
+    constellation: build?.constellation ?? 0, ascension: build?.ascension ?? 6, hitInputs: selected.talent?.inputs, recipient: actorId,
   })) {
     if (radiance && setting.key === 'radiance') continue;
     const subject = setting.subject ?? { kind: 'actor' as const, id: actorId };
     const existing = subjectFacts(damage.facts, subject)?.[setting.key];
-    if (existing?.value == null || existing.provenance === 'preset') {
-      putHitFact(damage.facts ??= [], subject, setting.key, setting.value, 'preset');
-    }
+    if (existing?.value == null || existing.provenance === 'preset') putHitFact(damage.facts ??= [], subject, setting.key, setting.value, 'preset');
   }
 
   for (const setting of hitBaseRequiredCountFacts(selected, actorId, build?.constellation ?? 0)) {
@@ -189,126 +182,104 @@ function applyHitPremiseDefaults(
     const eligible = eligibleAbsorbedElements(project.candidate.actors, actorId);
     const chosen = prior?.value?.kind === 'enum' ? prior.value.value : undefined;
     const provenance = prior?.value?.kind === 'enum' ? prior.provenance : 'preset';
-    const value = eligible.find(element => element === chosen) ?? (provenance === 'preset' ? eligible[0] ?? 'none' : 'none');
-    putHitFact(damage.facts ??= [], subject, 'absorbedElement', { kind: 'enum', value }, provenance);
+    putHitFact(damage.facts ??= [], subject, 'absorbedElement', { kind: 'enum', value: eligible.find(e => e === chosen) ?? (provenance === 'preset' ? eligible[0] ?? 'none' : 'none') }, provenance);
   }
   for (const branch of Object.values(selected.hit.damage)) {
     for (const setting of selectionEnumFallback(branch.predicate, selected.entity.calculation.bundle, hitFields, damage.facts, dealerId)) {
       const subject = setting.subject ?? { kind: 'actor' as const, id: dealerId };
-      if (subjectFacts(damage.facts, subject)?.[setting.key]?.value == null) {
-        putHitFact(damage.facts ??= [], subject, setting.key, setting.value, 'preset');
-      }
+      if (subjectFacts(damage.facts, subject)?.[setting.key]?.value == null) putHitFact(damage.facts ??= [], subject, setting.key, setting.value, 'preset');
     }
   }
   for (const field of hitFields) {
-    if (!field.subject || field.subject.kind === 'team' && derivedTeamFactKeys.has(field.key)) continue;
+    if (!field.subject || (field.subject.kind === 'team' && derivedTeamFactKeys.has(field.key))) continue;
     if (field.subject.kind === 'event' && ['critMode', 'reactionMode'].includes(field.key)) continue;
     if (subjectFacts(damage.facts, field.subject)?.[field.key]?.value != null) continue;
     putHitFact(damage.facts ??= [], field.subject, field.key, calculatorFactPreset(field, actorId), 'preset');
   }
 }
 
-function applyChangesAndRefreshChoices(
-  project: Project,
-  damage: DamageRequest,
-  choices: readonly CalculatorBuffEvaluationEntry[],
-  changes: ReadonlyMap<string, boolean>,
-  actorId: string,
-  timeMs: number,
-  recordId: string | undefined,
-  intervals: ReturnType<typeof calculatorIntervals>,
-  syncRecordDamage: boolean,
+function applyChangesAndRefresh(
+  project: Project, damage: DamageRequest, choices: readonly CalculatorBuffEvaluationEntry[],
+  changes: ReadonlyMap<string, boolean>, actorId: string, timeMs: number, recordId: string | undefined,
+  intervals: ReturnType<typeof calculatorIntervals>, syncRecordDamage: boolean, context?: RuntimeBuffContext,
 ) {
-  if (!changes.size) return { project, choices: [...choices] };
+  if (!changes.size) return { project, choices: [...choices], context };
   const applied = applyCalculatorBuffs(project, damage, choices, changes, timeMs, recordId);
   damage.effectApplications = applied.applications;
   if (syncRecordDamage && recordId) {
     const target = applied.project.timeline.find(entry => entry.id === recordId);
     if (target) target.damage = damage;
   }
+  const nextContext = projectBuffContext(applied.project, true);
   return {
     project: applied.project,
-    choices: evaluateCalculatorBuffChoices(applied.project, actorId, damage, timeMs, recordId, intervals),
+    choices: evaluateCalculatorBuffChoices(applied.project, actorId, damage, timeMs, recordId, intervals, nextContext),
+    context: nextContext,
   };
 }
 
 function finalizeBuffPresetAndTeammates(
-  project: Project,
-  damage: DamageRequest,
-  choices: readonly CalculatorBuffEvaluationEntry[],
-  primaryRecipientId: string,
-  timeMs: number,
-  recordId: string,
+  project: Project, damage: DamageRequest, choices: readonly CalculatorBuffEvaluationEntry[],
+  primaryRecipientId: string, timeMs: number, recordId: string, precomputedContext?: RuntimeBuffContext,
 ) {
   presetEnabledBuffFields(choices, damage, primaryRecipientId);
-  const enabledPrimaryIds = new Set(
-    choices.filter(choice => !choice.disabled && calculatorBuffChecked(choice, damage)).map(choice => choice.id),
-  );
-  reconcileTeammateCalculatorEffects(project, damage, primaryRecipientId, enabledPrimaryIds, timeMs, recordId);
+  const enabledPrimaryIds = new Set(choices.filter(c => !c.disabled && calculatorBuffChecked(c, damage)).map(c => c.id));
+  reconcileTeammateCalculatorEffects(project, damage, primaryRecipientId, enabledPrimaryIds, timeMs, recordId, precomputedContext);
 }
 
 function prepareReactionEvaluation(project: Project, record: Project['timeline'][number]): Project {
-  pruneStaleEffectRevisions(project);
+  const ctx = projectBuffContext(project, true);
+  pruneStaleEffectRevisions(project, ctx);
   if (!record.reactionEvent) return project;
   const reactionDamage: DamageRequest = {
     hit: { definition: { group: 'characters', namespace: 'builtin', id: '' }, hitId: '' },
     crit: record.reactionEvent.contributors[0]?.crit ?? 'critical',
     reaction: 'none',
-    ...(record.reactionEvent.facts ? { facts: JSON.parse(JSON.stringify(record.reactionEvent.facts)) } : {}),
-    ...(record.reactionEvent.effectApplications ? { effectApplications: JSON.parse(JSON.stringify(record.reactionEvent.effectApplications)) } : {}),
+    ...(record.reactionEvent.facts ? { facts: clonePlain(record.reactionEvent.facts) } : {}),
+    ...(record.reactionEvent.effectApplications ? { effectApplications: clonePlain(record.reactionEvent.effectApplications) } : {}),
   };
   const intervals = calculatorIntervals(project, record.actor, record.timeMs, record.id);
   presetActorDefaults(reactionDamage, record.actor, intervals, true);
-  let choices = evaluateCalculatorBuffChoices(project, record.actor, reactionDamage, record.timeMs, record.id, intervals);
+  let choices = evaluateCalculatorBuffChoices(project, record.actor, reactionDamage, record.timeMs, record.id, intervals, ctx);
   pruneStaleEffectApplications(reactionDamage, choices);
   const selectedChanges = resolveBuffSelection(choices, reactionDamage, intervals, record.actor, new Map());
-  const next = applyChangesAndRefreshChoices(project, reactionDamage, choices, selectedChanges, record.actor, record.timeMs, record.id, intervals, false);
+  const next = applyChangesAndRefresh(project, reactionDamage, choices, selectedChanges, record.actor, record.timeMs, record.id, intervals, false, ctx);
   project = next.project;
   choices = next.choices;
-  finalizeBuffPresetAndTeammates(project, reactionDamage, choices, record.actor, record.timeMs, record.id);
+  finalizeBuffPresetAndTeammates(project, reactionDamage, choices, record.actor, record.timeMs, record.id, next.context);
   const targetRecord = project.timeline.find(entry => entry.id === record.id);
   if (targetRecord?.reactionEvent) {
-    if (reactionDamage.facts?.length) targetRecord.reactionEvent.facts = reactionDamage.facts;
-    else delete targetRecord.reactionEvent.facts;
-    if (reactionDamage.effectApplications?.length) targetRecord.reactionEvent.effectApplications = reactionDamage.effectApplications;
-    else delete targetRecord.reactionEvent.effectApplications;
+    if (reactionDamage.facts?.length) targetRecord.reactionEvent.facts = reactionDamage.facts; else delete targetRecord.reactionEvent.facts;
+    if (reactionDamage.effectApplications?.length) targetRecord.reactionEvent.effectApplications = reactionDamage.effectApplications; else delete targetRecord.reactionEvent.effectApplications;
   }
   return project;
 }
 
 function sanitizeExplicitCapture(
-  project: Project,
-  hitRecord: Project['timeline'][number] | undefined,
-  damage: DamageRequest,
-  actorId: string,
-  ownerBuild: Project['candidate']['actors'][number]['build'],
-  selected: ReturnType<typeof findBuildHit>,
+  project: Project, hitRecord: Project['timeline'][number] | undefined, damage: DamageRequest,
+  actorId: string, ownerBuild: Project['candidate']['actors'][number]['build'], selected: ReturnType<typeof findBuildHit>,
 ) {
   if (!hitRecord || !damage.capture?.recordId) return;
   const snapshot = selected?.hit.snapshot;
   const allowedCapture = (entry: Project['timeline'][number]) => Boolean(snapshot)
     && entry.actor === actorId
     && (snapshot?.sourceKind === 'capture-only' ? entry.kind === 'capture'
-      : snapshot?.sourceKind === 'action-or-capture' ? entry.kind === 'capture' || entry.kind === 'action'
-      : true)
+      : snapshot?.sourceKind === 'action-or-capture' ? entry.kind === 'capture' || entry.kind === 'action' : true)
     && (entry.kind === 'damage' ? findBuildHit(ownerBuild, entry.damage?.hit)?.talent?.id : entry.skillId) === snapshot?.sourceSkillId;
   const current = project.timeline.find(entry => entry.id === damage.capture?.recordId);
-  const ordered = current && (current.timeMs < hitRecord.timeMs || current.timeMs === hitRecord.timeMs
-    && (current.order < hitRecord.order || current.id === hitRecord.id && (damage.capture.phase ?? 'before') === 'before'));
-  if (!current || !ordered || !allowedCapture(current)) {
-    delete damage.capture;
-  } else {
-    damage.capture.phase ??= 'before';
-  }
+  const ordered = current && (current.timeMs < hitRecord.timeMs || (current.timeMs === hitRecord.timeMs
+    && (current.order < hitRecord.order || (current.id === hitRecord.id && (damage.capture.phase ?? 'before') === 'before'))));
+  if (!current || !ordered || !allowedCapture(current)) delete damage.capture;
+  else damage.capture.phase ??= 'before';
 }
 
-function reconcileState(inputProject: Project, actorId: string, inputDamage: DamageRequest, timeMs = 0, recordId?: string) {
-  let project: Project = JSON.parse(JSON.stringify(withoutAutoExpand(inputProject)));
-  const damage: DamageRequest = JSON.parse(JSON.stringify(inputDamage));
+function reconcileState(inputProject: Project, actorId: string, inputDamage: DamageRequest, timeMs = 0, recordId?: string, precloned = false) {
+  let project = precloned ? inputProject : cloneMutableProject(inputProject);
+  const damage: DamageRequest = precloned ? inputDamage : clonePlain(inputDamage);
   const build = project.candidate.actors.find(entry => entry.id === actorId)?.build;
   const selected = findBuildHit(build, damage.hit);
   const intervals = calculatorIntervals(project, actorId, timeMs, recordId);
-  if (!selected) return { project, damage, choices: [] as CalculatorBuffEvaluationEntry[], intervals };
+  if (!selected) return { project, damage, choices: [] as CalculatorBuffEvaluationEntry[], intervals, context: undefined as RuntimeBuffContext | undefined };
 
   project.timeline = project.timeline.filter(entry =>
     !entry.id.startsWith('calc-window-')
@@ -320,22 +291,27 @@ function reconcileState(inputProject: Project, actorId: string, inputDamage: Dam
 
   const existingRecord = recordId ? project.timeline.find(entry => entry.id === recordId) : undefined;
   applyHitPremiseDefaults(project, damage, selected, actorId, build, timeMs, recordId, intervals, existingRecord, inputDamage);
-
   if (existingRecord) existingRecord.damage = damage;
-  pruneStaleEffectRevisions(project);
 
-  const choices = evaluateCalculatorBuffChoices(project, actorId, damage, timeMs, recordId, intervals);
+  const context = projectBuffContext(project, true);
+  pruneStaleEffectRevisions(project, context);
+  const choices = evaluateCalculatorBuffChoices(project, actorId, damage, timeMs, recordId, intervals, context);
   pruneStaleEffectApplications(damage, choices);
 
   const selectedChanges = resolveBuffSelection(choices, damage, intervals, actorId, new Map());
-  const applied = applyCalculatorBuffs(project, damage, choices, selectedChanges, timeMs, recordId);
-  project = applied.project;
-  damage.effectApplications = applied.applications;
-  if (existingRecord) {
-    const updatedRecord = project.timeline.find(entry => entry.id === recordId);
-    if (updatedRecord) updatedRecord.damage = damage;
+  let activeContext = context;
+  if (selectedChanges.size) {
+    const applied = applyCalculatorBuffs(project, damage, choices, selectedChanges, timeMs, recordId);
+    const buffsChanged = (applied.project.buffs?.length ?? 0) !== (project.buffs?.length ?? 0);
+    project = applied.project;
+    damage.effectApplications = applied.applications;
+    if (existingRecord) {
+      const updatedRecord = project.timeline.find(entry => entry.id === recordId);
+      if (updatedRecord) updatedRecord.damage = damage;
+    }
+    if (buffsChanged) activeContext = undefined;
   }
-  return { project, damage, choices, intervals };
+  return { project, damage, choices, intervals, context: activeContext };
 }
 
 /** Reconcile hit inputs, premise facts, stale revisions/applications, and default buff selection for a single damage query. */
@@ -344,50 +320,57 @@ export function reconcileCalculatorHitState(inputProject: Project, actorId: stri
   return { project, damage };
 }
 
-/**
- * Reconcile single-hit calculator built-in assumptions onto a cloned Project before invoking the shared
- * native timeline evaluator (`evaluateNativeTimeline` + `combatBaseline` L3 default resolution):
- * - Stance/cast-window premise for directly selected stance hits (since single-hit mode has no action track)
- * - Default on-field actor (dealer for coordinated hits, hit owner otherwise)
- * - Panel buff toggle switches and teammate effect defaults
- * - Dual critical / expected headline variants (`calculatorCritProject`)
- */
-export function prepareCalculatorEvaluationProject(inputProject: Project, actorId: string, recordId: string): Project {
-  let project: Project = JSON.parse(JSON.stringify(withoutAutoExpand(inputProject)));
+/** Reconcile single-hit calculator built-in assumptions onto a lightweight project clone before evaluation. */
+export function prepareCalculatorEvaluationProject(inputProject: Project, _actorId: string, recordId: string): Project {
+  let project = cloneMutableProject(inputProject);
   const record = project.timeline.find(entry => entry.id === recordId);
   if (!record?.damage?.hit.hitId) {
     return record ? prepareReactionEvaluation(project, record) : (pruneStaleEffectRevisions(project), project);
   }
 
-  const reconciled = reconcileState(project, record.actor, record.damage, record.timeMs, record.id);
+  const reconciled = reconcileState(project, record.actor, record.damage, record.timeMs, record.id, true);
   project = reconciled.project;
   const damage = reconciled.damage;
   const intervals = reconciled.intervals;
   let choices = reconciled.choices;
+  let activeContext = reconciled.context;
 
   const guaranteed = new Map<string, boolean>();
   for (const choice of choices) {
-    if (choice.guaranteedTrigger && calculatorBuffChecked(choice, damage)) guaranteed.set(choice.id, true);
+    if (choice.trigger?.guaranteed && calculatorBuffChecked(choice, damage)) guaranteed.set(choice.id, true);
   }
   if (guaranteed.size) {
-    const afterGuaranteed = applyChangesAndRefreshChoices(project, damage, choices, guaranteed, record.actor, record.timeMs, record.id, intervals, true);
+    const afterGuaranteed = applyChangesAndRefresh(project, damage, choices, guaranteed, record.actor, record.timeMs, record.id, intervals, true, activeContext);
     project = afterGuaranteed.project;
     choices = afterGuaranteed.choices;
+    activeContext = afterGuaranteed.context;
     const postSelected = resolveBuffSelection(choices, damage, intervals, record.actor, new Map());
-    const afterPost = applyChangesAndRefreshChoices(project, damage, choices, postSelected, record.actor, record.timeMs, record.id, intervals, false);
+    const afterPost = applyChangesAndRefresh(project, damage, choices, postSelected, record.actor, record.timeMs, record.id, intervals, false, activeContext);
     project = afterPost.project;
     choices = afterPost.choices;
+    activeContext = afterPost.context;
   }
 
   const ownerBuild = project.candidate.actors.find(entry => entry.id === record.actor)?.build;
   const selected = findBuildHit(ownerBuild, damage.hit);
   const dealer = selected?.hit.coordinated ? calculatorOnFieldActor(project, damage, record.timeMs, record.id) : undefined;
-  finalizeBuffPresetAndTeammates(project, damage, choices, dealer?.id ?? record.actor, record.timeMs, record.id);
+  finalizeBuffPresetAndTeammates(project, damage, choices, dealer?.id ?? record.actor, record.timeMs, record.id, activeContext);
 
   const hitRecord = project.timeline.find(entry => entry.id === record.id);
   if (hitRecord) hitRecord.damage = damage;
-  // Clear only stale/out-of-order explicit captures; engine L3 resolves missing captures via virtual instant capture.
   sanitizeExplicitCapture(project, hitRecord, damage, record.actor, ownerBuild, selected);
-
   return project;
+}
+
+/** Direct single-point calculator evaluation backed by `@leyline/engine`'s lightweight `evaluateSingleHit`. */
+export function evaluateCalculatorSingleHit(
+  inputProject: Project,
+  actorId: string,
+  recordId: string,
+  critMode?: 'critical' | 'expected',
+  includeEffects = false,
+): SingleHitEvalResult {
+  const prepared = prepareCalculatorEvaluationProject(inputProject, actorId, recordId);
+  const target = critMode ? calculatorCritProject(prepared, recordId, critMode) : prepared;
+  return evaluateSingleHit({ project: target, actorId, recordId, includeEffects });
 }

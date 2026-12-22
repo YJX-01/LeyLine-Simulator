@@ -169,7 +169,7 @@ const selectedDamageSnapshotHint = computed<string | null>(() => {
   const record = props.selected;
   if (!record || record.kind !== 'damage') return null;
   const captureNode = props.selectedResult?.real?.structured?.trace.find(node => node.kind === 'capture');
-  const isSnap = Boolean(captureNode || damageDiagnosis.value?.captureSpec || record.damage?.capture?.recordId);
+  const isSnap = Boolean(captureNode || damageDiagnosis.value?.controls.captureSpec || record.damage?.capture?.recordId);
   if (!isSnap) return null;
   const srcId = record.damage?.capture?.recordId
     ?? (captureNode?.context?.eventId && captureNode.context.eventId !== record.id ? captureNode.context.eventId : undefined);
@@ -308,7 +308,7 @@ function cleanText(value: string): string {
         </button>
 
         <StatusBadge v-if="multiSelection" class="subtle-tag" :label="`已选 ${multiSelection.count} 项`" state="complete" tone="hydro" description="当前批量选中的记录数量" :accessible-name="`已选 ${multiSelection.count} 项`" />
-        <StatusBadge v-else-if="buffInspection" class="subtle-tag" label="增益" :state="buffInspection.disabled ? 'missing' : 'complete'" description="所选增益条" accessible-name="增益" />
+        <StatusBadge v-else-if="buffInspection" class="subtle-tag" label="增益" :state="buffInspection.bar.disabled ? 'missing' : 'complete'" description="所选增益条" accessible-name="增益" />
         <StatusBadge v-else-if="selectedStateItem" class="subtle-tag" label="状态" state="complete" tone="hydro" :description="selectedStateItem.label" accessible-name="状态" />
         <template v-else-if="selected">
           <StatusBadge class="subtle-tag" :label="selectedTypeLabel" state="complete" tone="hydro" :description="`记录类型：${selectedTypeLabel}`" :accessible-name="selectedTypeLabel" />
@@ -336,7 +336,7 @@ function cleanText(value: string): string {
           <button type="button" class="ui-action soft" data-size="sm" data-accent="hydro" :disabled="locked" aria-label="移出组" title="解除与上级的联动，改为独立记录" @click="submit({ field: 'ungroup' })">移出组</button>
         </template>
         <button
-          v-if="buffInspection?.isConfirmedRecord && buffInspection.bar.recordId"
+          v-if="buffInspection?.bar.meta.isConfirmedRecord && buffInspection.bar.recordId"
           type="button"
           class="ui-action soft head-del-btn"
           data-size="sm"
@@ -575,13 +575,13 @@ function cleanText(value: string): string {
             :choices="damageDiagnosis.buffs"
             :damage="damageDiagnosis.damageRequest"
             :actor-id="damagePrimaryActorId"
-            :actor-names="damageDiagnosis.actorNames"
-            :intervals="damageDiagnosis.intervals"
-            :fields="damageDiagnosis.factFields"
-            :hit-facts="damageDiagnosis.hitFacts"
-            :main-page-fact-keys="damageDiagnosis.mainPageFactKeys"
+            :actor-names="damageDiagnosis.context.actorNames"
+            :intervals="damageDiagnosis.context.intervals"
+            :fields="damageDiagnosis.context.factFields"
+            :hit-facts="damageDiagnosis.context.hitFacts"
+            :main-page-fact-keys="damageDiagnosis.context.mainPageFactKeys"
             :real-result="selectedResult?.real"
-            :actor-panels="damageDiagnosis.actorPanels"
+            :actor-panels="damageDiagnosis.context.actorPanels"
             @close="buffsPanelOpen = false"
           />
         </div>

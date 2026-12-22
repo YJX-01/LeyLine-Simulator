@@ -51,8 +51,8 @@ import {
   setCalculatorFact,
   type CalculatorBuff,
 } from '../../../../src/web/src/domain/calculator';
-import { addActorFromBuild, addSelectedHit, addTransformativeReaction, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
-import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
+import { addActorFromBuild, addSelectedHit, addTransformativeReaction, defaultEnemy } from '../../../../src/web/src/domain/workbench/project-mutations';
+import { createEmptyProject } from '../../../../src/web/src/domain/workbench/project-mutations';
 import { stripRichText } from '../../../../src/web/src/domain/shared/rich-text';
 
 const defaultWeaponIds: Record<CharacterDefinition['identity']['weaponType'], string> = {
@@ -111,7 +111,7 @@ function makeProjectWithHit(builds: Build[], ownerIndex = 0, hitId?: string): {
   const ownerId = actorIds[ownerIndex];
   const ownerBuild = builds[ownerIndex];
   const chosenHit = hitId
-    ? calculatorHitChoices(ownerBuild.character, ownerBuild).find(h => h.hitId === hitId)
+    ? calculatorHitChoices(ownerBuild.character, ownerBuild).find(h => h.ref.hitId === hitId)
     : calculatorHitChoices(ownerBuild.character, ownerBuild).find(h => h.available);
   if (!chosenHit) throw new Error(`Missing hit ${hitId ?? '(default)'} on ${ownerBuild.character.id}`);
   const recordId = addSelectedHit(project, ownerId, chosenHit.ref, 0, { crit: 'critical', reaction: 'none' });
@@ -168,7 +168,7 @@ describe('calculator buff cards & normalization', () => {
       expect(bonus.relevant).toBe(true);
       enableCalculatorBuff(bonus, damage, {}, ownerId);
       const waterMoon = damageAt(recordId)!;
-      const burst = calculatorHitChoices(build.character, build).find(hit => hit.hitId === 'nilou.burst.param1')!;
+      const burst = calculatorHitChoices(build.character, build).find(hit => hit.ref.hitId === 'nilou.burst.param1')!;
       const burstId = addSelectedHit(project, ownerId, burst.ref, 1000, { crit: 'critical', reaction: 'none' });
       if (withC4) {
         project.buffs = [{ id: 'buff-nilou-c4', actorId: ownerId, buff: { namespace: 'builtin', id: 'nilou.c4.fricative-pulse' }, startMs: 0, endMs: 8000 }];
@@ -216,7 +216,7 @@ describe('calculator buff cards & normalization', () => {
     project.enemy = defaultEnemy();
     const buffs = calculatorBuffChoices(project, ownerId, damage, 0, recordId);
     const deficitBonus = buffs.find(item => item.effect.id === 'wanderer.c2.kugen-burst')!;
-    expect(deficitBonus.fields.some(field => field.key === 'wanderer.kugoryokuDepletion')).toBe(true);
+    expect(deficitBonus.controls.fields.some(field => field.key === 'wanderer.kugoryokuDepletion')).toBe(true);
     enableCalculatorBuff(deficitBonus, damage, {}, ownerId);
     const read = () => evaluateTimeline(prepareCalculatorEvaluationProject(project, ownerId, recordId))
       .points.find(point => point.id === recordId)?.value;
@@ -341,8 +341,8 @@ describe('calculator buff cards & normalization', () => {
       expect(Boolean(jahodaCrit)).toBe(expectedMoonsign);
       expect(Boolean(linneaOther)).toBe(expectedMoonsign);
       if (expectedMoonsign) {
-        expect(jahodaCrit?.recipientScope).toBe('specific');
-        expect(linneaOther?.recipientScope).toBe('specific');
+        expect(jahodaCrit?.primary.recipientScope).toBe('specific');
+        expect(linneaOther?.primary.recipientScope).toBe('specific');
       }
     }
 
@@ -508,8 +508,8 @@ describe('calculator buff cards & normalization', () => {
       expect(card.checked).toBe(false);
       const shred = card.primary;
       expect(shred.modifiers.map(modifier => modifier.target)).toEqual([`target.resistance.${element}`]);
-      expect(shred.requirements.map(requirement => requirement.key)).toEqual([fact]);
-      expect(shred.toggleFact).toBe(fact);
+      expect(shred.controls.requirements.map(requirement => requirement.key)).toEqual([fact]);
+      expect(shred.controls.toggleFact).toBe(fact);
 
       const baseline = readDamage();
       expect(baseline).toBeGreaterThan(0);
@@ -595,7 +595,7 @@ describe('calculator buff cards & normalization', () => {
     expect(odetteStellarGroup.cards.some(c => c.key === mistsplitterTiered?.key)).toBe(true);
 
     // Switch to Odette Cryo direct hit (param1): Blizzard Strayer & Mistsplitter become relevant!
-    const cryoHit = calculatorHitChoices(odette, odetteActor).find(h => h.hitId === 'odette.skill.param1')!;
+    const cryoHit = calculatorHitChoices(odette, odetteActor).find(h => h.ref.hitId === 'odette.skill.param1')!;
     const cryoDamage: DamageRequest = { hit: cryoHit.ref, crit: 'critical', reaction: 'none' };
     const cryoChoices = overlayBuiltinBuffNotes(calculatorBuffChoices(project, ownerId, cryoDamage, 0, recordId), project);
     const cryoGroups = buildCalculatorBuffCards({
@@ -644,7 +644,7 @@ describe('calculator buff cards & normalization', () => {
 
     // Shenhe's Icy Quill applies to Cryo hits and uses condition.any (`shenhe.quillTap` OR `shenhe.quillHold`).
     const quill = choices.find(c => c.effect.id === 'shenhe.icy-quill')!;
-    expect(quill.anyRequirements?.length).toBeGreaterThan(0);
+    expect(quill.controls.anyRequirements?.length).toBeGreaterThan(0);
     expect(buffConditionsMet(quill, damage)).toBe(false);
 
     enableCalculatorBuff(quill, damage, {}, ownerId);
@@ -679,7 +679,7 @@ describe('calculator buff cards & normalization', () => {
   it('exposes polar field as a global buff card with 0..12 stellarAttachments stacks instead of a main-page event field', async () => {
     const [odette, dullBlade] = await Promise.all([getCharacter('odette'), getWeapon('dullblade')]);
     const odetteActor = await buildActor(odette, dullBlade, { constellation: 6 });
-    const stellarHit = calculatorHitChoices(odette, odetteActor).find(h => h.hitId === 'odette.skill.param6')!;
+    const stellarHit = calculatorHitChoices(odette, odetteActor).find(h => h.ref.hitId === 'odette.skill.param6')!;
     const doc = createDamageCalculation(
       odetteActor,
       { hit: stellarHit.ref, crit: 'critical', reaction: 'none' },
@@ -711,7 +711,7 @@ describe('calculator buff cards & normalization', () => {
     const polarCard = sceneGroup!.cards.find(c => c.primary.effect.id === 'reaction.stellar-conduct.polar-field');
     expect(polarCard).toBeDefined();
     expect(polarCard!.relevant).toBe(true);
-    expect(polarCard!.primary.stacks).toMatchObject({ key: 'stellarAttachments', max: 12, allowZero: true, defaultValue: 0 });
+    expect(polarCard!.primary.controls.stacks).toMatchObject({ key: 'stellarAttachments', max: 12, allowZero: true, defaultValue: 0 });
     expect(polarCard!.fields.some(f => f.key === 'stellarAttachments')).toBe(false);
 
     // Enabling 极星辉域 defaults to 0 layers (not 12), stays checked at 0 layers, fixes radiance='stellar-conduct', and hides any radiance dropdown.
@@ -1055,21 +1055,21 @@ describe('calculator buff cards & normalization', () => {
     }).flatMap(g => g.cards);
     const c4SharedCard = vesnaOdetteCards.find(c => c.primary.effect.id === 'odette.c4.swan-dream-shared')!;
 
-    expect(a1Card.originTag).toBe('天赋');
-    expect(c2Card.originTag).toBe('命座');
-    expect(blizzardScopeCard.originTag).toBe('圣遗物');
-    expect(bennettQCard.recipientScope).toBe('on-field');
-    expect(c2Card.recipientScope).toBe('target');
-    expect(c4SharedCard.recipientScope).toBe('specific');
-    expect(splendorReactionCard.recipientScope).toBe('specific');
-    expect(splendorAttackCard.recipientScope).toBe('specific');
-    expect(splendorElevationCard.recipientScope).toBe('specific');
-    expect(blessingTeamCard.recipientScope).toBe('team');
+    expect(a1Card.primary.originTag).toBe('天赋');
+    expect(c2Card.primary.originTag).toBe('命座');
+    expect(blizzardScopeCard.primary.originTag).toBe('圣遗物');
+    expect(bennettQCard.primary.recipientScope).toBe('on-field');
+    expect(c2Card.primary.recipientScope).toBe('target');
+    expect(c4SharedCard.primary.recipientScope).toBe('specific');
+    expect(splendorReactionCard.primary.recipientScope).toBe('specific');
+    expect(splendorAttackCard.primary.recipientScope).toBe('specific');
+    expect(splendorElevationCard.primary.recipientScope).toBe('specific');
+    expect(blessingTeamCard.primary.recipientScope).toBe('team');
     expect(a1Card.inherent).toBe(true);
-    expect(a1Card.locked).toBe(true);
-    expect(pjcLockedCard.locked).toBe(true);
-    expect(blizzardScopeCard.locked).toBe(false);
-    expect(bennettQCard.locked).toBe(false);
+    expect((a1Card.inherent && a1Card.checked)).toBe(true);
+    expect((pjcLockedCard.inherent && pjcLockedCard.checked)).toBe(true);
+    expect((blizzardScopeCard.inherent && blizzardScopeCard.checked)).toBe(false);
+    expect((bennettQCard.inherent && bennettQCard.checked)).toBe(false);
 
     const disabledA1Card = buildCalculatorBuffCards({
       choices: scopeChoices,
@@ -1081,7 +1081,7 @@ describe('calculator buff cards & normalization', () => {
     }).flatMap(g => g.cards).find(c => c.primary.effect.id === 'odette.a1.overstreamed-attack')!;
     expect(disabledA1Card.inherent).toBe(true);
     expect(disabledA1Card.checked).toBe(false);
-    expect(disabledA1Card.locked).toBe(false);
+    expect((disabledA1Card.inherent && disabledA1Card.checked)).toBe(false);
 
     const reenabledA1Card = buildCalculatorBuffCards({
       choices: scopeChoices,
@@ -1093,7 +1093,7 @@ describe('calculator buff cards & normalization', () => {
     }).flatMap(g => g.cards).find(c => c.primary.effect.id === 'odette.a1.overstreamed-attack')!;
     expect(reenabledA1Card.inherent).toBe(true);
     expect(reenabledA1Card.checked).toBe(true);
-    expect(reenabledA1Card.locked).toBe(true);
+    expect((reenabledA1Card.inherent && reenabledA1Card.checked)).toBe(true);
 
     for (const choice of vChoices) {
       expect(choice.description, choice.id).not.toContain('+每层');
@@ -1196,7 +1196,7 @@ describe('calculator buff cards & normalization', () => {
       [c6Init.primary.id, true],
     ]);
     const stackFieldKey = JSON.stringify([{ kind: 'actor', id: c6Proj.ownerId }, 'alyosha.hunterPrecisionStacks']);
-    expect(t1Init.primary.fieldMaxes?.[stackFieldKey]).toBe(2);
+    expect(t1Init.primary.controls.fieldMaxes?.[stackFieldKey]).toBe(2);
 
     const tier2Cards = buildCalculatorBuffCards({
       choices: c6Choices,
@@ -1323,7 +1323,7 @@ describe('calculator buff cards & normalization', () => {
     const a4Card = selfActorGroup.cards[a4Index];
     expect(a4Card.primary.alias).toBe('充能转EQ增伤');
     expect(a4Card.inherent).toBe(true);
-    expect(a4Card.locked).toBe(true);
+    expect((a4Card.inherent && a4Card.checked)).toBe(true);
   });
 
   it('resolves hover readouts for guaranteed-trigger 4pc Noblesse Oblige alongside 2pc Noblesse on burst hits', async () => {
@@ -1340,7 +1340,7 @@ describe('calculator buff cards & normalization', () => {
     const noblesse2 = rawBuffs.find(b => b.effect.id === 'noblesseoblige.burst-bonus.bonus');
     const noblesse4 = rawBuffs.find(b => b.effect.id === 'noblesseoblige.burst-team-attack.team-attack');
     expect(noblesse2).toMatchObject({ checked: true, alias: '2宗室爆发增伤' });
-    expect(noblesse4).toMatchObject({ checked: true, guaranteedTrigger: true, alias: '4宗室全队加攻' });
+    expect(noblesse4).toMatchObject({ checked: true, trigger: { guaranteed: true }, alias: '4宗室全队加攻' });
 
     const prepared = prepareCalculatorEvaluationProject(burstProj.project, burstProj.ownerId, burstProj.recordId);
     const evaluated = evaluateTimeline(prepared);
@@ -1388,7 +1388,7 @@ describe('calculator buff cards & normalization', () => {
     const mityaChoices = calculatorBuffChoices(mityaProj.project, mityaProj.ownerId, mityaProj.damage, 0, mityaProj.recordId);
     const torchCrit = mityaChoices.find(c => c.effect.id === 'starsealededict.torch-crit')!;
     const steadyMastery = mityaChoices.find(c => c.effect.id === 'mitya.a0.steady-mastery')!;
-    expect(torchCrit.stacks).toEqual({ key: 'starsealededict.torchLayers', max: 3 });
+    expect(torchCrit.controls.stacks).toEqual({ key: 'starsealededict.torchLayers', max: 3 });
     expect(torchCrit.description).toContain('每层 暴击伤害 +12%');
     expect(torchCrit.description).toContain('上限 36%');
     enableCalculatorBuff(torchCrit, mityaProj.damage, {}, mityaProj.ownerId);
@@ -1421,7 +1421,7 @@ describe('calculator buff cards & normalization', () => {
       hitOwnerId: vSwirlProj.ownerId,
       actorNames: makeActorNames(vSwirlProj.project),
     }).flatMap(g => g.cards);
-    expect(vCards.filter(c => c.primary.stacking?.group === 'vesna.party-composition')).toHaveLength(1);
+    expect(vCards.filter(c => c.primary.exclusive?.group === 'vesna.party-composition')).toHaveLength(1);
 
     // 3. Vodyanitsa Q baseMultiplier description + C6 relevant-only stellar-swirl card description.
     const vC6Song = vSwirlChoices.find(c => c.effect.id === 'vodyanitsa.c6-song-bonus')!;
@@ -1451,7 +1451,7 @@ describe('calculator buff cards & normalization', () => {
     const qiqiSoloProj = makeProjectWithHit([qiqiActor, dionaActor], 0);
     const qChoices = calculatorBuffChoices(qiqiSoloProj.project, qiqiSoloProj.ownerId, qiqiSoloProj.damage, 0, qiqiSoloProj.recordId);
     const qiqiC2 = qChoices.find(c => c.effect.id === 'qiqi.c2.stellar-attack')!;
-    expect(qiqiC2.anyRequirements?.length).toBeGreaterThan(0);
+    expect(qiqiC2.controls.anyRequirements?.length).toBeGreaterThan(0);
     enableCalculatorBuff(qiqiC2, qiqiSoloProj.damage, {}, qiqiSoloProj.ownerId);
     expect(calculatorBuffChecked(qiqiC2, qiqiSoloProj.damage, true)).toBe(true);
     disableCalculatorBuff(qiqiC2, qiqiSoloProj.damage, {}, qiqiSoloProj.ownerId, qChoices, new Map([[qiqiC2.id, false]]), new Set([qiqiC2.id]), []);
@@ -1460,7 +1460,7 @@ describe('calculator buff cards & normalization', () => {
     const cynoDionaProj = makeProjectWithHit([cynoActor, dionaActor], 0, 'cyno.skill.param1');
     const dionaChoices = calculatorBuffChoices(cynoDionaProj.project, cynoDionaProj.ownerId, cynoDionaProj.damage, 0, cynoDionaProj.recordId);
     const dionaC6 = dionaChoices.find(c => c.effect.id === 'diona.c6.signature-mix')!;
-    expect(dionaC6.hp?.subject).toEqual({ kind: 'actor', id: cynoDionaProj.ownerId });
+    expect(dionaC6.controls.hp?.subject).toEqual({ kind: 'actor', id: cynoDionaProj.ownerId });
     putHitFact(cynoDionaProj.damage.facts ??= [], { kind: 'actor', id: cynoDionaProj.ownerId }, 'hpRatio', { kind: 'quantity', unit: 'scalar', value: 0.8 }, 'explicit');
     enableCalculatorBuff(dionaC6, cynoDionaProj.damage, {}, cynoDionaProj.ownerId);
     expect(calculatorBuffChecked(dionaC6, cynoDionaProj.damage, true)).toBe(true);
@@ -1504,7 +1504,7 @@ describe('calculator buff cards & normalization', () => {
     const ownerBuff = yaeChoices.find(c => c.effect.id === 'yaemiko.c2.mastery-owner')!;
     expect(ownerBuff).toBeDefined();
     expect(ownerBuff.modifierSpecs).toHaveLength(4);
-    expect(ownerBuff.anyRequirements).toHaveLength(1);
+    expect(ownerBuff.controls.anyRequirements).toHaveLength(1);
 
     const initialCards = buildCalculatorBuffCards({
       choices: yaeChoices,
@@ -1576,7 +1576,7 @@ describe('calculator buff cards & normalization', () => {
     const teamBuff = teamChoices.find(c => c.effect.id === 'yaemiko.c2.mastery-team')!;
     const yaeTeamMemberId = teamProj.actorIds[1];
     expect(teamBuff.modifierSpecs).toHaveLength(4);
-    expect(teamBuff.requirements).toEqual([
+    expect(teamBuff.controls.requirements).toEqual([
       { key: 'onField', subject: { kind: 'actor', id: teamProj.ownerId }, value: { kind: 'boolean', value: true } },
     ]);
     const teamCards = buildCalculatorBuffCards({

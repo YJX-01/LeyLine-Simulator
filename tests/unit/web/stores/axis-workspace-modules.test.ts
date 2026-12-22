@@ -4,7 +4,7 @@ import type { Project } from '@leyline/schema';
 import { evaluateTimeline } from '@leyline/engine';
 import { packDocument } from '../../../../src/web/src/domain/shared/content-document';
 import { fileSignature } from '../../../../src/web/src/domain/shared/file-signature';
-import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
+import { createEmptyProject } from '../../../../src/web/src/domain/workbench/project-mutations';
 import type { AxisRequest, AxisResponse } from '../../../../src/web/src/domain/workbench/axis-task';
 import {
   cloneProjectShallowHeavy,

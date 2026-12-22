@@ -158,19 +158,19 @@ const stellarStage = computed(() => {
 });
 
 const hasHitConditions = computed(() => {
-  const diag = props.diagnosis;
+  const controls = props.diagnosis?.controls;
   if (props.selected.reactionEvent) {
     return props.selected.reactionEvent.family === 'swirl' || props.selected.reactionEvent.family === 'stellar-swirl';
   }
-  if (!props.selected.damage || !diag) return false;
+  if (!props.selected.damage || !controls) return false;
   return Boolean(
-    diag.reactionChoices.length > 1
-    || (diag.partyInfusionSpec?.options.length ?? 0) > 0
-    || diag.personalInfusionSpec
-    || diag.absorbedElementSpec
-    || diag.radianceSpec
-    || diag.hitInputs.length > 0
-    || diag.extraEventFields.length > 0,
+    controls.reactionChoices.length > 1
+    || (controls.partyInfusionSpec?.options.length ?? 0) > 0
+    || controls.personalInfusionSpec
+    || controls.absorbedElementSpec
+    || controls.radianceSpec
+    || controls.hitInputs.length > 0
+    || controls.extraEventFields.length > 0,
   );
 });
 
@@ -183,7 +183,7 @@ function changeReaction(value: string) {
     submit({ field: 'reaction', value: 'none' });
     return;
   }
-  const matched = props.diagnosis.reactionChoices.find(reaction => reaction === value && reaction !== 'none');
+  const matched = props.diagnosis.controls.reactionChoices.find(reaction => reaction === value && reaction !== 'none');
   if (matched && matched !== 'none') {
     submit({ field: 'reaction', value: { type: matched, trigger: 'record-owner' } });
   }
@@ -202,16 +202,16 @@ function handleStellarStage(stageId: string) {
 }
 
 function handleConditionInput(id: string, rawValue: number) {
-  const input = props.diagnosis.hitInputs.find(item => item.id === id);
+  const input = props.diagnosis.controls.hitInputs.find(item => item.id === id);
   if (!input || !Number.isFinite(rawValue)) return;
-  const max = talentInputMaximum(input, props.diagnosis.constellation);
+  const max = talentInputMaximum(input, props.diagnosis.context.constellation);
   let value = Math.max(input.min, Math.min(max, rawValue));
   if (input.integer || input.type.unit === 'count') value = Math.round(value);
   submit({ field: 'hitFact', subject: { kind: 'event' }, key: id, value: { kind: 'quantity', unit: input.type.unit, value } });
 }
 
 function handleExtraEventField(key: string, rawValue: string | number) {
-  const field = props.diagnosis.extraEventFields.find(item => item.key === key);
+  const field = props.diagnosis.controls.extraEventFields.find(item => item.key === key);
   if (!field) return;
   if (field.type.kind === 'enum') {
     submit({ field: 'hitFact', subject: { kind: 'event' }, key, value: { kind: 'enum', value: String(rawValue) } });
@@ -314,30 +314,30 @@ const formatNumber = (value: number | null | undefined) =>
             :visible="hasHitConditions"
             :disabled="Boolean(locked)"
             :damage="diagnosis.damageRequest"
-            :infusion-choices="diagnosis.partyInfusionSpec?.options ?? []"
-            :personal-infusion-spec="diagnosis.personalInfusionSpec?.spec"
-            :radiance-spec="diagnosis.radianceSpec?.spec"
-            :absorbed-element-spec="diagnosis.absorbedElementSpec?.spec"
+            :infusion-choices="diagnosis.controls.partyInfusionSpec?.options ?? []"
+            :personal-infusion-spec="diagnosis.controls.personalInfusionSpec?.spec"
+            :radiance-spec="diagnosis.controls.radianceSpec?.spec"
+            :absorbed-element-spec="diagnosis.controls.absorbedElementSpec?.spec"
             :standalone="standalone"
             :stellar-stage="stellarStage"
             :has-selected-choice="Boolean(matchedHitChoice)"
-            :reaction-choices="diagnosis.reactionChoices"
-            :hit-inputs="diagnosis.hitInputs"
+            :reaction-choices="diagnosis.controls.reactionChoices"
+            :hit-inputs="diagnosis.controls.hitInputs"
             :resolved-inputs="resolvedInputs"
-            :extra-event-fields="diagnosis.extraEventFields"
+            :extra-event-fields="diagnosis.controls.extraEventFields"
             :has-coordinated-dealer="false"
-            :coordinated-dealer-id="diagnosis.coordinatedDealerId"
+            :coordinated-dealer-id="diagnosis.context.coordinatedDealerId"
             :actors="project.candidate.actors"
-            :constellation="diagnosis.constellation"
-            :query-facts="diagnosis.queryFacts"
-            :party-infusion="diagnosis.partyInfusionSpec?.value ?? 'none'"
-            :personal-infusion="diagnosis.personalInfusionSpec?.value ?? false"
-            :absorbed-element="diagnosis.absorbedElementSpec?.value ?? 'none'"
-            :radiance-mode="diagnosis.radianceSpec?.value ?? ''"
+            :constellation="diagnosis.context.constellation"
+            :query-facts="diagnosis.controls.queryFacts"
+            :party-infusion="diagnosis.controls.partyInfusionSpec?.value ?? 'none'"
+            :personal-infusion="diagnosis.controls.personalInfusionSpec?.value ?? false"
+            :absorbed-element="diagnosis.controls.absorbedElementSpec?.value ?? 'none'"
+            :radiance-mode="diagnosis.controls.radianceSpec?.value ?? ''"
             :reaction-type="reactionValue || 'none'"
             @update:reaction-type="changeReaction"
             @update:party-infusion="submit({ field: 'hitFact', subject: { kind: 'event' }, key: partyInfusionFact, value: { kind: 'enum', value: $event } })"
-            @update:personal-infusion="diagnosis.personalInfusionSpec && submit({ field: 'hitFact', subject: { kind: 'actor', id: selected.actor }, key: diagnosis.personalInfusionSpec.key, value: { kind: 'boolean', value: $event } })"
+            @update:personal-infusion="diagnosis.controls.personalInfusionSpec && submit({ field: 'hitFact', subject: { kind: 'actor', id: selected.actor }, key: diagnosis.controls.personalInfusionSpec.key, value: { kind: 'boolean', value: $event } })"
             @update:absorbed-element="submit({ field: 'hitFact', subject: { kind: 'event' }, key: 'absorbedElement', value: { kind: 'enum', value: $event } })"
             @update:radiance-mode="submit({ field: 'hitFact', subject: { kind: 'actor', id: selected.actor }, key: 'radiance', value: { kind: 'enum', value: $event } })"
             @set-reaction-element="handleReactionElement"
@@ -474,7 +474,7 @@ const formatNumber = (value: number | null | undefined) =>
         :candidate-build="actorBuild"
         :hit-owner-build="actorBuild"
         :buffs="diagnosis.buffs"
-        :builds-by-actor-id="diagnosis.buildsByActorId"
+        :builds-by-actor-id="diagnosis.context.buildsByActorId"
         :basis="basis"
         :entries="entries"
         :effective-stats="effectiveStats"

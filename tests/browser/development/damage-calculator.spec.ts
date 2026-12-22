@@ -20,7 +20,7 @@ async function openSingleBuild(page: Page, build: Build, castSkill?: string, obs
     // @ts-expect-error Vite browser source URL.
     const { createDamageCalculation } = await import('/src/domain/calculator/index.ts');
     // @ts-expect-error Vite browser source URL.
-    const { defaultEnemy, addSkillAction } = await import('/src/domain/workbench/real-project.ts');
+    const { defaultEnemy, addSkillAction } = await import('/src/domain/workbench/project-mutations.ts');
     // @ts-expect-error Vite browser source URL.
     const { packDocument } = await import('/src/domain/shared/content-document.ts');
     const { id, namespace } = build.character;
@@ -471,9 +471,9 @@ test('calculator shares the team and character pickers and retains a four-member
     // @ts-expect-error Vite browser source URL.
     const { useSavedTeamsStore } = await import('/src/stores/library/saved-teams.ts');
     // @ts-expect-error Vite browser source URL.
-    const { createEmptyProject } = await import('/src/domain/workbench/workbench-project.ts');
+    const { createEmptyProject } = await import('/src/domain/workbench/project-mutations.ts');
     // @ts-expect-error Vite browser source URL.
-    const { addActorFromBuild } = await import('/src/domain/workbench/real-project.ts');
+    const { addActorFromBuild } = await import('/src/domain/workbench/project-mutations.ts');
     const account = createAccount();
     const preview = await previewEnkaImport(raw,String(raw.uid),account);
     const rows = preview.rows.filter((row: { character: { showcase: { build: Build } } }) =>
@@ -1053,7 +1053,7 @@ test('actual comparison Worker recomputes Kaeya C3 after current document serial
     // @ts-expect-error Vite browser source URL.
     const { createDamageCalculation, calculatorRequest, parseDamageCalculator } = await import('/src/domain/calculator/index.ts');
     // @ts-expect-error Vite browser source URL.
-    const { defaultEnemy } = await import('/src/domain/workbench/real-project.ts');
+    const { defaultEnemy } = await import('/src/domain/workbench/project-mutations.ts');
     const document = createDamageCalculation(build, { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'kaeya' }, hitId: 'kaeya.skill.param1' }, crit: 'noncritical', reaction: 'none' }, defaultEnemy());
     document.baseline = JSON.parse(JSON.stringify(document.project));
     const candidate = document.project.candidate.actors[0].build;
@@ -1189,7 +1189,7 @@ test('old saved built-in content automatically aligns to the latest official def
     // @ts-expect-error Vite browser source URL.
     const { createDamageCalculation } = await import('/src/domain/calculator/index.ts');
     // @ts-expect-error Vite browser source URL.
-    const { defaultEnemy } = await import('/src/domain/workbench/real-project.ts');
+    const { defaultEnemy } = await import('/src/domain/workbench/project-mutations.ts');
     // @ts-expect-error Vite browser source URL.
     const { packDocument } = await import('/src/domain/shared/content-document.ts');
     return JSON.stringify(packDocument('damage-calculator', createDamageCalculation(build, { hit: { definition: { group: 'characters' as const, namespace: 'builtin', id: 'kaeya' }, hitId: 'kaeya.skill.param1' }, crit: 'noncritical', reaction: 'none' }, defaultEnemy())));
@@ -1279,7 +1279,7 @@ test('Nicole’s on-field dealer determines the projection damage, reaction choi
     // @ts-expect-error Vite browser source URL.
     const { createDamageCalculation } = await import('/src/domain/calculator/index.ts');
     // @ts-expect-error Vite browser source URL.
-    const { defaultEnemy, addActorFromBuild } = await import('/src/domain/workbench/real-project.ts');
+    const { defaultEnemy, addActorFromBuild } = await import('/src/domain/workbench/project-mutations.ts');
     // @ts-expect-error Vite browser source URL.
     const { packDocument } = await import('/src/domain/shared/content-document.ts');
     const enemy = defaultEnemy(); enemy.level = 1; enemy.resistances.cryo = .35; enemy.resistances.pyro = .7;
@@ -1328,7 +1328,7 @@ test('party infusion changes Kaeya’s resistance and reaction choices and survi
     // @ts-expect-error Vite browser source URL.
     const { createDamageCalculation } = await import('/src/domain/calculator/index.ts');
     // @ts-expect-error Vite browser source URL.
-    const { defaultEnemy, addActorFromBuild } = await import('/src/domain/workbench/real-project.ts');
+    const { defaultEnemy, addActorFromBuild } = await import('/src/domain/workbench/project-mutations.ts');
     // @ts-expect-error Vite browser source URL.
     const { packDocument } = await import('/src/domain/shared/content-document.ts');
     const enemy = defaultEnemy();
@@ -1377,7 +1377,7 @@ test('a standalone swirl replaces the selected hit and reopens as one Worker occ
     // @ts-expect-error Vite browser source URL.
     const {createDamageCalculation}=await import('/src/domain/calculator/index.ts');
     // @ts-expect-error Vite browser source URL.
-    const {defaultEnemy}=await import('/src/domain/workbench/real-project.ts');
+    const {defaultEnemy}=await import('/src/domain/workbench/project-mutations.ts');
     // @ts-expect-error Vite browser source URL.
     const {packDocument}=await import('/src/domain/shared/content-document.ts');
     const enemy=defaultEnemy();enemy.resistances.pyro=.2;enemy.level=1;
@@ -1493,7 +1493,7 @@ test('Nahida C2 marked Bloom keeps its target condition and expected crit in a r
     // @ts-expect-error Vite browser source URL.
     const { createDamageCalculation } = await import('/src/domain/calculator/index.ts');
     // @ts-expect-error Vite browser source URL.
-    const { defaultEnemy } = await import('/src/domain/workbench/real-project.ts');
+    const { defaultEnemy } = await import('/src/domain/workbench/project-mutations.ts');
     // @ts-expect-error Vite browser source URL.
     const { packDocument } = await import('/src/domain/shared/content-document.ts');
     const { id, namespace } = build.character;
@@ -1741,7 +1741,7 @@ test('Vourukasha counts damage taken separately from an HP cost and expires in t
     // @ts-expect-error Vite browser source URL.
     const {createDamageCalculation}=await import('/src/domain/calculator/index.ts');
     // @ts-expect-error Vite browser source URL.
-    const {addCombatObservation,defaultEnemy}=await import('/src/domain/workbench/real-project.ts');
+    const {addCombatObservation,defaultEnemy}=await import('/src/domain/workbench/project-mutations.ts');
     // @ts-expect-error Vite browser source URL.
     const {packDocument}=await import('/src/domain/shared/content-document.ts');
     const {id,namespace}=build.character,enemy=defaultEnemy();
@@ -1782,7 +1782,7 @@ test('Ayato C6 keeps both independently timed slashes after reopening and exclud
     // @ts-expect-error Vite browser source URL.
     const {createDamageCalculation}=await import('/src/domain/calculator/index.ts');
     // @ts-expect-error Vite browser source URL.
-    const {addSkillAction,addSkillHit,defaultEnemy}=await import('/src/domain/workbench/real-project.ts');
+    const {addSkillAction,addSkillHit,defaultEnemy}=await import('/src/domain/workbench/project-mutations.ts');
     // @ts-expect-error Vite browser source URL.
     const {packDocument}=await import('/src/domain/shared/content-document.ts');
     const enemy=defaultEnemy();enemy.level=1;enemy.resistances.hydro=.1;

@@ -32,8 +32,8 @@ import {
   reconcileCalculatorHitState,
   resolveBuffSelection,
 } from '../../../../src/web/src/domain/calculator';
-import { addActorFromBuild, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
-import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
+import { addActorFromBuild, defaultEnemy } from '../../../../src/web/src/domain/workbench/project-mutations';
+import { createEmptyProject } from '../../../../src/web/src/domain/workbench/project-mutations';
 
 let artifactMain: Awaited<ReturnType<typeof getArtifactMain>>;
 let buildSources: Awaited<ReturnType<typeof getBuildSources>>;
@@ -212,7 +212,7 @@ describe('reverse damage solver', () => {
     }
 
     const best = result.matches[0];
-    expect(best.hitChoice?.hitId).toBe(pyronadoHit.id);
+    expect(best.hitChoice?.ref.hitId).toBe(pyronadoHit.id);
     expect(best.reaction).toBe('vaporize');
     expect(best.crit).toBe('critical');
     expect(best.activeBuffs.some(b => b.source === '班尼特')).toBe(true);
@@ -257,7 +257,7 @@ describe('reverse damage solver', () => {
       },
     });
     const { cards } = collectTeamReverseBuffCards(project, xlId);
-    const bnCard = cards.find(c => c.source === '班尼特' && c.primary.category === 'character');
+    const bnCard = cards.find(c => c.primary.source === '班尼特' && c.primary.category === 'character');
     expect(bnCard).toBeDefined();
     const constrained = estimateReverseSearchSpace({
       project,
@@ -306,7 +306,7 @@ describe('reverse damage solver', () => {
 
     // Find Furina's burst fanfare buff card (max 300 points).
     const { cards } = collectTeamReverseBuffCards(project, furinaId, { kind: 'hit', hitRef: ref, hitId: hit.id });
-    const fanfareCard = cards.find(c => c.primary.fields.some(f => f.key === 'furina.fanfarePoints'));
+    const fanfareCard = cards.find(c => c.primary.controls.fields.some(f => f.key === 'furina.fanfarePoints'));
     expect(fanfareCard).toBeDefined();
 
     // Generate ground truth with exact Fanfare = 173 points and all other unknown buffs OFF.
@@ -341,7 +341,7 @@ describe('reverse damage solver', () => {
     // Lock all other non-inherent cards OFF so we specifically test binary search of Fanfare points!
     const constraints: Record<string, { cardKey: string; state: 'off' | 'on' | 'unknown' }> = {};
     for (const card of cards) {
-      if (card.key !== fanfareCard!.key && !card.locked) {
+      if (card.key !== fanfareCard!.key && !(card.inherent && card.checked)) {
         constraints[card.key] = { cardKey: card.key, state: 'off' };
       }
     }

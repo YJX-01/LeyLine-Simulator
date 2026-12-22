@@ -2,12 +2,14 @@
 import { computed, ref, toRaw, useId } from 'vue';
 import type { Value } from '@leyline/schema';
 import {
+  buffDisplayName,
   buffOriginTone,
   buffScopeInfo,
   buffValueTone,
   calculatorFactPreset,
   calculatorFieldKey,
   derivedTeamFactKeys,
+  isBuffCardLocked,
   resolveCalculatorFactMax,
   type BuffCardTier,
   type CalculatorBuffCard,
@@ -60,7 +62,7 @@ const stateOptions: { value: ReverseBuffLockState; label: string }[] = [
 
 function effectiveState(card: CalculatorBuffCard): ReverseBuffLockState {
   const existing = draft.value[card.key];
-  return existing ? existing.state : card.locked ? 'on' : 'unknown';
+  return existing ? existing.state : isBuffCardLocked(card) ? 'on' : 'unknown';
 }
 
 const allCards = computed(() => props.groups.flatMap(g => g.cards));
@@ -68,9 +70,10 @@ const allCards = computed(() => props.groups.flatMap(g => g.cards));
 function setCardState(card: CalculatorBuffCard, state: ReverseBuffLockState) {
   const next = { ...draft.value };
   for (const target of linkedBuffCards(allCards.value, card)) {
-    if (state === 'unknown' && !target.locked) {
+    const targetLocked = isBuffCardLocked(target);
+    if (state === 'unknown' && !targetLocked) {
       delete next[target.key];
-    } else if (state === 'on' && target.locked && !next[target.key]?.activeTierId && !next[target.key]?.factOverrides) {
+    } else if (state === 'on' && targetLocked && !next[target.key]?.activeTierId && !next[target.key]?.factOverrides) {
       delete next[target.key];
     } else {
       const prev = next[target.key];
@@ -105,10 +108,10 @@ function editableFieldsForCard(card: CalculatorBuffCard): EditableField[] {
   if (card.fields.length) return card.fields;
   const seen = new Set<string>();
   const out: EditableField[] = [];
-  for (const field of card.primary.fields) {
+  for (const field of card.primary.controls.fields) {
     if (field.fromTrigger) continue;
     if (field.subject?.kind === 'team' && derivedTeamFactKeys.has(field.key)) continue;
-    if (card.primary.toggleFact && field.key === card.primary.toggleFact) continue;
+    if (card.primary.controls.toggleFact && field.key === card.primary.controls.toggleFact) continue;
     const key = calculatorFieldKey(field);
     if (seen.has(key)) continue;
     seen.add(key);
@@ -234,12 +237,12 @@ function cardValueTone(card: CalculatorBuffCard) {
                 :name="card.primary.name"
                 :alias="card.primary.alias"
                 :code="card.primary.code"
-                :origin-tag="card.originTag"
+                :origin-tag="card.primary.originTag"
                 :origin-tone="card.relevant ? buffOriginTone(card.primary) : 'neutral'"
                 :portrait-tone="card.relevant ? buffOriginTone(card.primary) : 'neutral'"
-                :source="card.source"
-                :scope-tag="buffScopeInfo(card.recipientScope)?.label"
-                :scope-tone="card.relevant ? buffScopeInfo(card.recipientScope)?.tone : 'neutral'"
+                :source="card.primary.source"
+                :scope-tag="buffScopeInfo(card.primary.recipientScope ?? 'owner')?.label"
+                :scope-tone="card.relevant ? buffScopeInfo(card.primary.recipientScope ?? 'owner')?.tone : 'neutral'"
                 :note="card.note"
                 :note-tone="card.relevant ? cardValueTone(card) : 'neutral'"
                 :value="card.valueText"
@@ -258,7 +261,7 @@ function cardValueTone(card: CalculatorBuffCard) {
                 joined
                 small
                 :tone="effectiveState(card) === 'on' ? 'anemo' : effectiveState(card) === 'off' ? 'electro' : 'hydro'"
-                :label="`${card.title}状态`"
+                :label="`${buffDisplayName(card.primary)}状态`"
                 :model-value="effectiveState(card)"
                 :options="stateOptions"
                 @update:model-value="setCardState(card, $event as ReverseBuffLockState)"

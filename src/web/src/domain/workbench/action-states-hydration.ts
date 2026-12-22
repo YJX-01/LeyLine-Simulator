@@ -7,8 +7,9 @@ import {
   type Project,
 } from '@leyline/schema';
 import { getArtifactSet, getCharacter, getCharacterActions, getWeapon } from '@leyline/game-data';
+import { clonePlain } from '../shared/clone';
 import { loadAccountGameData } from '../account/account-presentation';
-import { collectBuildFactKeys, pruneObsoleteProjectFacts } from './workbench-project';
+import { collectBuildFactKeys, pruneObsoleteProjectFacts } from './project-mutations';
 
 type AccountGameData = Awaited<ReturnType<typeof loadAccountGameData>>;
 
@@ -70,7 +71,7 @@ export async function syncProjectBuiltinDefinitions(
   );
   if (!hasAnyBuiltin) return { project: input, updated: false, prunedFacts: [] };
   const data = await loadAccountGameData();
-  const project: Project = JSON.parse(JSON.stringify(input));
+  const project: Project = clonePlain(input);
   let updated = false;
   const removedFactKeys = new Set<string>();
 
@@ -111,7 +112,7 @@ export async function syncCalculatorDocumentBuiltins(
 /**
  * Automatically attaches official `character-actions` definitions from `@leyline/game-data`
  * into `project.actionStates` for actors whose characters provide them and are not yet attached.
- * Kept separate from `real-project.ts` so Web Workers never pull in the Vite catalog virtual module.
+ * Kept separate from `project-mutations.ts` so Web Workers never pull in the Vite catalog virtual module.
  */
 export async function hydrateProjectActionStates(
   project: Project,

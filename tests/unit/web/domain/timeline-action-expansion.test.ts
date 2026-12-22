@@ -16,7 +16,7 @@ import {
   addSkillHit,
   commitTeamDraftActors,
   defaultEnemy,
-} from '../../../../src/web/src/domain/workbench/real-project';
+} from '../../../../src/web/src/domain/workbench/project-mutations';
 import {
   addQuickAction,
   addTimelineBuff,
@@ -34,7 +34,7 @@ import {
   ungroupTimelineRecord,
   updateActionDurationOverride,
 } from '../../../../src/web/src/domain/timeline';
-import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
+import { createEmptyProject } from '../../../../src/web/src/domain/workbench/project-mutations';
 import { useAxisEditorStore } from '../../../../src/web/src/stores/axis/axis-editor';
 import { useAxisWorkspaceStore } from '../../../../src/web/src/stores/axis/axis-workspace';
 import { loadTestBuild } from '../../../helpers/timeline-action-fixture';
@@ -140,15 +140,13 @@ describe('Timeline workbench one-shot spawn, NLE parent-child groups & ungroup',
 
     const makeCtx = () => ({
       project: store.project,
-      selectedIds: editor.selectedIds,
-      fallbackSelectedId: store.selectedId,
+      selectedIds: editor.selectedIds.length ? editor.selectedIds : store.selectedId ? [store.selectedId] : [],
       lockedLayers: editor.lockedLayers,
       customDurations: editor.customDurations,
       timing: store.project.timing,
       command: (edit: (draft: Project) => void, options?: { skipSpawn?: boolean; skipBuffSpawn?: boolean }) =>
         store.command(edit, options),
-      setSelection: editor.setSelection,
-      setSelectedId: (id: string) => { store.selectedId = id; },
+      applySelection: (ids: string[], activeId?: string) => { editor.setSelection(ids); store.selectedId = activeId ?? ids[0] ?? ''; },
     });
 
     // Rule 1: Dragging child hit or child buff alone only adjusts its own spacing; parent stays put
@@ -317,8 +315,7 @@ describe('Timeline workbench one-shot spawn, NLE parent-child groups & ungroup',
         commandCalls++;
         edit(project);
       },
-      setSelection: () => {},
-      setSelectedId: () => {},
+      applySelection: () => {},
     };
 
     // Locked damage layer blocks moving, deleting, cloning, and pasting a parent group containing a derived hit
@@ -355,15 +352,13 @@ describe('Timeline workbench one-shot spawn, NLE parent-child groups & ungroup',
 
     const makeCtx = () => ({
       project: store.project,
-      selectedIds: editor.selectedIds,
-      fallbackSelectedId: store.selectedId,
+      selectedIds: editor.selectedIds.length ? editor.selectedIds : store.selectedId ? [store.selectedId] : [],
       lockedLayers: editor.lockedLayers,
       customDurations: editor.customDurations,
       timing: store.project.timing,
       command: (edit: (draft: Project) => void, options?: { skipSpawn?: boolean; skipBuffSpawn?: boolean }) =>
         store.command(edit, options),
-      setSelection: editor.setSelection,
-      setSelectedId: (id: string) => { store.selectedId = id; },
+      applySelection: (ids: string[], activeId?: string) => { editor.setSelection(ids); store.selectedId = activeId ?? ids[0] ?? ''; },
     });
 
     // 1. Quick-add action spawns derived children once at creation time

@@ -30,7 +30,8 @@ import { stripRichText } from '../../domain/shared/rich-text';
 import { damageFamilyLabel } from '../../domain/shared/workbench-labels';
 import type { useAccountStore } from '../../stores/account/account';
 
-export interface UseCalculatorStateOptions {
+/** Derive actor, hit binding, buff, evaluation point, panel, and artifact state for DamageCalculator. */
+export function useCalculatorState(options: {
   account: ReturnType<typeof useAccountStore>;
   document: ShallowRef<DamageCalculatorDocument | undefined>;
   damage: Ref<DamageRequest>;
@@ -39,10 +40,7 @@ export interface UseCalculatorStateOptions {
   expectedResult: ShallowRef<AxisResponse['result'] | undefined>;
   baselineCriticalResult: ShallowRef<AxisResponse['result'] | undefined>;
   baselineExpectedResult: ShallowRef<AxisResponse['result'] | undefined>;
-}
-
-/** Derive actor, hit binding, buff, evaluation point, panel, and artifact state for DamageCalculator. */
-export function useCalculatorState(options: UseCalculatorStateOptions) {
+}) {
   const {
     account,
     document,
@@ -89,7 +87,7 @@ export function useCalculatorState(options: UseCalculatorStateOptions) {
   ) : []);
   const selectedChoice = computed(() => hitChoices.value.find(choice => choice.ref.definition.group === damage.value.hit.definition.group
     && choice.ref.definition.namespace === damage.value.hit.definition.namespace
-    && choice.ref.definition.id === damage.value.hit.definition.id && choice.hitId === damage.value.hit.hitId));
+    && choice.ref.definition.id === damage.value.hit.definition.id && choice.ref.hitId === damage.value.hit.hitId));
   const standalone = computed(() => !damage.value.hit.hitId
     ? document.value?.project.timeline.find(row => row.id === document.value?.recordId)?.reactionEvent
     : undefined);

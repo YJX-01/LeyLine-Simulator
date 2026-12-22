@@ -4,7 +4,7 @@ import { storageKeyFor } from '@leyline/schema/version';
 import { DEFAULT_CYCLE_INPUT_MODES, INPUT_MODE_ORDER, useAxisEditorStore } from '../../../../src/web/src/stores/axis/axis-editor';
 import { useAxisWorkspaceStore } from '../../../../src/web/src/stores/axis/axis-workspace';
 import { useCalculatorSessionStore } from '../../../../src/web/src/stores/workspace/calculator-session';
-import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
+import { createEmptyProject } from '../../../../src/web/src/domain/workbench/project-mutations';
 
 function createMemoryStorage(initial: Iterable<[string, string]> = []) {
   const map = new Map<string, string>(initial);

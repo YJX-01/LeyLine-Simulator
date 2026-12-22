@@ -2,10 +2,10 @@ import { spawnActionChildren, spawnBuffsForRecords } from '@leyline/engine';
 import {
   projectSchema,
   type Project,
-  type TimelineExpansionConflict,
 } from '@leyline/schema';
+import { clonePlain } from '../../shared/clone';
 import { removeTimelineRecord } from '../../workbench/axis-input';
-import { addQuickAction, type AddQuickActionParams, type QuickActionResult } from '../actions/timeline-actions';
+import { addQuickAction } from '../actions/timeline-actions';
 import { clampTimeMs, TIMELINE_MAX_MS } from '../actions/timeline-scale';
 import { moveTimelineBuff, removeTimelineBuff } from '../editing/buff-edit';
 import { copyTimelineRecords, type TimelineClipboard } from './clipboard';
@@ -29,44 +29,7 @@ import {
   type TimelineBatchContext,
 } from './layers';
 
-export interface MoveRecordParams {
-  recordId: string;
-  nextTimeMs: number;
-}
-
-export interface DeleteRecordsParams {
-  recordIds: ReadonlySet<string>;
-}
-
-export interface BatchMoveOutcome {
-  status: BatchCommandStatus;
-  count: number;
-  cascadedCount: number;
-  blockedLayers: EditableLayerId[];
-  conflicts?: TimelineExpansionConflict[];
-  message: string;
-}
-
-export interface BatchDeleteOutcome {
-  status: BatchCommandStatus;
-  clipboard?: TimelineClipboard;
-  count: number;
-  cascadedCount: number;
-  rewrittenCount: number;
-  blockedLayers: EditableLayerId[];
-  conflicts?: TimelineExpansionConflict[];
-  message: string;
-}
-
-export interface QuickAddOutcome {
-  status: BatchCommandStatus;
-  result?: QuickActionResult;
-  blockedLayers: EditableLayerId[];
-  conflicts?: TimelineExpansionConflict[];
-  message: string;
-}
-
-export function moveTimelineRecord(project: Project, params: MoveRecordParams): boolean {
+export function moveTimelineRecord(project: Project, params: { recordId: string; nextTimeMs: number }): boolean {
   if (project.buffs?.some(entry => entry.id === params.recordId)) {
     return moveTimelineBuff(project, params.recordId, params.nextTimeMs);
   }
@@ -190,7 +153,7 @@ export function shiftSelectionRecords(
   return true;
 }
 
-export function deleteTimelineRecords(project: Project, params: DeleteRecordsParams): number {
+export function deleteTimelineRecords(project: Project, params: { recordIds: ReadonlySet<string> }): number {
   const beforeTimeline = project.timeline.length;
   const beforeBuffs = project.buffs?.length ?? 0;
   if (!params.recordIds.size || (beforeTimeline === 0 && beforeBuffs === 0)) return 0;
@@ -206,7 +169,7 @@ export function runMoveRecord(
   ctx: Pick<TimelineBatchContext, 'project' | 'lockedLayers' | 'timing' | 'command'>,
   recordId: string,
   nextTimeMs: number,
-): BatchMoveOutcome {
+) {
   const buffTarget = ctx.project.buffs?.find(entry => entry.id === recordId);
   if (buffTarget) {
     if (ctx.lockedLayers.buffs) {
@@ -270,12 +233,11 @@ export function runMoveRecord(
 export function runBatchShiftSelection(
   ctx: TimelineBatchContext,
   deltaMs: number,
-): BatchMoveOutcome {
+) {
   const { activeCount, unlockedIds, lockedSelectionLayers } = resolveUnlockedSelectionIds(
     ctx.project,
     ctx.selectedIds,
     ctx.lockedLayers,
-    ctx.fallbackSelectedId,
   );
   if (!activeCount) return { status: 'empty', count: 0, cascadedCount: 0, blockedLayers: [], message: '' };
   if (!unlockedIds.size) {
@@ -339,12 +301,11 @@ export function runBatchShiftSelection(
 export function runBatchDeleteSelection(
   ctx: TimelineBatchContext,
   mode: 'delete' | 'cut' = 'delete',
-): BatchDeleteOutcome {
+) {
   const { activeCount, unlockedIds, lockedSelectionLayers } = resolveUnlockedSelectionIds(
     ctx.project,
     ctx.selectedIds,
     ctx.lockedLayers,
-    ctx.fallbackSelectedId,
   );
   if (!activeCount) {
     return { status: 'empty', count: 0, cascadedCount: 0, rewrittenCount: 0, blockedLayers: [], message: '' };
@@ -381,8 +342,7 @@ export function runBatchDeleteSelection(
     deleteTimelineRecords(draft, { recordIds: impact.deletedIds });
     nextSelectedId = draft.timeline[0]?.id ?? '';
   }, { skipSpawn: true, skipBuffSpawn: true });
-  ctx.setSelection([]);
-  ctx.setSelectedId(nextSelectedId);
+  ctx.applySelection([], nextSelectedId);
   const directDeletedCount = [...unlockedIds].filter(id => impact.deletedIds.has(id)).length;
   const cascadedCount = Math.max(0, actualDeleted - directDeletedCount);
   const parts: string[] = [];
@@ -402,8 +362,8 @@ export function runBatchDeleteSelection(
 
 export function runQuickAddAction(
   ctx: Pick<TimelineBatchContext, 'project' | 'lockedLayers' | 'timing' | 'command'>,
-  params: AddQuickActionParams,
-): QuickAddOutcome {
+  params: Parameters<typeof addQuickAction>[1],
+) {
   if (ctx.lockedLayers.action) {
     return {
       status: 'locked',
@@ -412,7 +372,7 @@ export function runQuickAddAction(
     };
   }
   const effectiveTiming = params.timing ?? ctx.timing;
-  const snapshot = JSON.parse(JSON.stringify(ctx.project)) as Project;
+  const snapshot = clonePlain(ctx.project);
   const result = addQuickAction(snapshot, { ...params, timing: effectiveTiming });
   const createdRecord = snapshot.timeline.find(entry => entry.id === result.recordId);
   const spawnDisabled = (effectiveTiming ?? snapshot.timing)?.autoExpand === false;
@@ -453,10 +413,9 @@ export function runQuickAddAction(
 export function runDeleteRecord(
   ctx: TimelineBatchContext,
   recordId: string,
-): BatchDeleteOutcome {
+) {
   return runBatchDeleteSelection({
     ...ctx,
     selectedIds: [recordId],
-    fallbackSelectedId: undefined,
   });
 }

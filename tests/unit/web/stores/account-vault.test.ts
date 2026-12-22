@@ -5,8 +5,8 @@ import { getArtifactMain, getBuildSources, getCharacter, getWeapon } from '@leyl
 import type { DesktopBridge } from '../../../../src/web/src/platform/desktop';
 import { resetMemoryVaultForTests } from '../../../../src/web/src/platform/account-vault';
 import { type AccountArtifact } from '../../../../src/web/src/domain/account/account';
-import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
-import { addActorFromBuild } from '../../../../src/web/src/domain/workbench/real-project';
+import { createEmptyProject } from '../../../../src/web/src/domain/workbench/project-mutations';
+import { addActorFromBuild } from '../../../../src/web/src/domain/workbench/project-mutations';
 import { useAccountStore } from '../../../../src/web/src/stores/account/account';
 import { useSavedTeamsStore } from '../../../../src/web/src/stores/library/saved-teams';
 

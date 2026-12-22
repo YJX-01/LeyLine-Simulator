@@ -304,37 +304,37 @@ function handleCapturePhaseChange(event: Event) {
     </label>
 
     <template v-if="isDamage && diagnosis">
-      <label v-if="diagnosis.hitOrdinalSpec">
+      <label v-if="diagnosis.controls.hitOrdinalSpec">
         本次命中序号
-        <select class="axis-compact-select" :value="diagnosis.hitOrdinalSpec.value ?? ''" @change="handleHitOrdinalChange">
+        <select class="axis-compact-select" :value="diagnosis.controls.hitOrdinalSpec.value ?? ''" @change="handleHitOrdinalChange">
           <option value="">未指定</option>
-          <option v-for="ord in diagnosis.hitOrdinalSpec.repetitions" :key="ord" :value="ord">第{{ ord }}击</option>
+          <option v-for="ord in diagnosis.controls.hitOrdinalSpec.repetitions" :key="ord" :value="ord">第{{ ord }}击</option>
         </select>
       </label>
 
       <!-- Snapshot Capture Source Editor -->
-      <div v-if="diagnosis.captureSpec" class="capture-block">
+      <div v-if="diagnosis.controls.captureSpec" class="capture-block">
         <div class="axis-two-col">
           <label>
             锁面板来源
             <select
               class="axis-compact-select"
               aria-label="锁面板来源"
-              :value="diagnosis.captureSpec.recordId ?? '__unset__'"
+              :value="diagnosis.controls.captureSpec.recordId ?? '__unset__'"
               @change="handleCaptureRecordChange"
             >
               <option value="__unset__">自动按施放锁面板</option>
-              <option v-for="cand in diagnosis.captureSpec.candidates" :key="cand.id" :value="cand.id">
+              <option v-for="cand in diagnosis.controls.captureSpec.candidates" :key="cand.id" :value="cand.id">
                 {{ formatTimelineTime(cand.timeMs, timeUnit, fps) }} {{ cand.label }}
               </option>
             </select>
           </label>
-          <label v-if="diagnosis.captureSpec.recordId">
+          <label v-if="diagnosis.controls.captureSpec.recordId">
             锁面板时机
             <select
               class="axis-compact-select"
               aria-label="锁面板时机"
-              :value="diagnosis.captureSpec.phase ?? 'after'"
+              :value="diagnosis.controls.captureSpec.phase ?? 'after'"
               @change="handleCapturePhaseChange"
             >
               <option value="before">施放前</option>
@@ -343,7 +343,7 @@ function handleCapturePhaseChange(event: Event) {
           </label>
         </div>
         <button
-          v-if="!diagnosis.captureSpec.candidates.length || diagnosis.captureSpec.sourceKind === 'capture-only'"
+          v-if="!diagnosis.controls.captureSpec.candidates.length || diagnosis.controls.captureSpec.sourceKind === 'capture-only'"
           type="button"
           class="ui-action soft"
           data-size="sm"

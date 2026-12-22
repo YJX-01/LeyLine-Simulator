@@ -345,7 +345,7 @@ export function buildTimelineDamageDiagnosis(
   const hitElement = record.damage && selected
     ? calculatorHitElement(project, record.damage, selected, record.actor, record.timeMs, record.id)
     : selected?.hit.element ?? build?.character.identity.element ?? actor?.element;
-  const reactionChoices: TimelineDamageDiagnosis['reactionChoices'] = record.damage
+  const reactionChoices: TimelineDamageDiagnosis['controls']['reactionChoices'] = record.damage
     ? ['none', ...hitOrdinaryReactions(selected?.hit, hitElement)]
     : [];
   const hitInputs = record.damage ? calculatorApplicableHitInputs(selected, build) : [];
@@ -398,58 +398,38 @@ export function buildTimelineDamageDiagnosis(
     activeBuffIcons,
     buffs: buffChoices,
     damageRequest: damageReq,
-    intervals,
-    factFields,
-    hitFacts,
-    mainPageFactKeys,
-    actorNames,
-    actorPanels,
-    buildsByActorId,
-    effectiveEnemy,
-    hitElement: record.reactionEvent?.element ?? hitElement,
-    guaranteedCrit,
-    standalone: record.reactionEvent,
-    hasCoordinatedDealer,
-    coordinatedDealerId,
     blockingErrors,
     talentInputs,
-    hitInputs,
-    constellation,
-    queryFacts: build?.character.metadata.facts,
-    reactionChoices,
-    hitOrdinalSpec,
-    partyInfusionSpec,
-    personalInfusionSpec,
-    absorbedElementSpec,
-    radianceSpec,
-    extraEventFields,
-    captureSpec,
+    standalone: record.reactionEvent,
+    hitElement: record.reactionEvent?.element ?? hitElement,
+    effectiveEnemy,
+    context: {
+      intervals,
+      factFields,
+      hitFacts,
+      mainPageFactKeys,
+      actorNames,
+      actorPanels,
+      buildsByActorId,
+      coordinatedDealerId,
+      constellation,
+    },
+    controls: {
+      hitInputs,
+      queryFacts: build?.character.metadata.facts,
+      reactionChoices,
+      hitOrdinalSpec,
+      partyInfusionSpec,
+      personalInfusionSpec,
+      absorbedElementSpec,
+      radianceSpec,
+      extraEventFields,
+      captureSpec,
+    },
   };
 }
 
-export interface TimelineDamageSelectionActorRow {
-  actorId: string;
-  actorName: string;
-  element?: Element;
-  hitCount: number;
-  knownCount: number;
-  expectedDamage: number;
-  share: number;
-}
-
-export interface TimelineDamageSelectionSkillRow {
-  key: string;
-  actorId: string;
-  actorName: string;
-  element?: Element;
-  label: string;
-  hitCount: number;
-  knownCount: number;
-  expectedDamage: number;
-  share: number;
-}
-
-export interface TimelineDamageSelectionBucketRow {
+export type TimelineDamageSelectionBucketRow = {
   key: string;
   label: string;
   element?: Element;
@@ -457,9 +437,19 @@ export interface TimelineDamageSelectionBucketRow {
   knownCount: number;
   expectedDamage: number;
   share: number;
-}
+};
 
-export interface TimelineDamageSelectionHitRow {
+export type TimelineDamageSelectionActorRow = Omit<TimelineDamageSelectionBucketRow, 'key' | 'label'> & {
+  actorId: string;
+  actorName: string;
+};
+
+export type TimelineDamageSelectionSkillRow = TimelineDamageSelectionBucketRow & {
+  actorId: string;
+  actorName: string;
+};
+
+export type TimelineDamageSelectionHitRow = {
   recordId: string;
   timeMs: number;
   actorId: string;
@@ -473,9 +463,9 @@ export interface TimelineDamageSelectionHitRow {
   expectedDamage: number | null;
   evaluatedCritMode: 'critical' | 'noncritical' | 'expected' | null;
   share: number;
-}
+};
 
-export interface TimelineDamageSelectionSummary {
+export type TimelineDamageSelectionSummary = {
   recordIds: string[];
   hitCount: number;
   knownCount: number;
@@ -489,7 +479,7 @@ export interface TimelineDamageSelectionSummary {
   byElement: TimelineDamageSelectionBucketRow[];
   byReaction: TimelineDamageSelectionBucketRow[];
   hits: TimelineDamageSelectionHitRow[];
-}
+};
 
 function stripLeadingActorPrefix(label: string, prefixes: readonly (string | undefined)[]): string {
   const trimmed = label.trim();

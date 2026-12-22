@@ -48,18 +48,19 @@ function toggleRevision(instanceIds: readonly string[], disabled: boolean, recor
 
 function ungroupBuff() {
   if (props.locked) return;
-  const info = props.inspection;
-  if (!info.parentRecordId || !info.bar.recordId) return;
-  emit('buff-edit', { kind: 'ungroup', id: info.bar.recordId });
+  const bar = props.inspection.bar;
+  if (!bar.meta.parentId || !bar.recordId) return;
+  emit('buff-edit', { kind: 'ungroup', id: bar.recordId });
 }
 
 const unitName = computed(() => timeUnitLabel(props.timeUnit));
 const timeStep = computed(() => cursorInputStep(props.timeUnit));
 const timeMax = computed(() => timelineInputMax(props.timeUnit, props.fps));
 const minPositive = computed(() => timelineMinPositiveInput(props.timeUnit));
-const formattedStart = computed(() => formatCursorInputValue(props.inspection.startMs, props.timeUnit, props.fps));
-const formattedEnd = computed(() => formatCursorInputValue(props.inspection.endMs, props.timeUnit, props.fps));
-const formattedDuration = computed(() => formatCursorInputValue(props.inspection.durationMs, props.timeUnit, props.fps));
+const durationMs = computed(() => Math.max(0, props.inspection.bar.endMs - props.inspection.bar.startMs));
+const formattedStart = computed(() => formatCursorInputValue(props.inspection.bar.startMs, props.timeUnit, props.fps));
+const formattedEnd = computed(() => formatCursorInputValue(props.inspection.bar.endMs, props.timeUnit, props.fps));
+const formattedDuration = computed(() => formatCursorInputValue(durationMs.value, props.timeUnit, props.fps));
 const minEndInput = computed(() => {
   const startVal = Number(formattedStart.value);
   return Number.isFinite(startVal) ? Number((startVal + minPositive.value).toFixed(2)) : minPositive.value;
@@ -67,48 +68,48 @@ const minEndInput = computed(() => {
 
 function updateBuffStart(event: Event) {
   if (props.locked) return;
-  const info = props.inspection;
+  const bar = props.inspection.bar;
   const val = parseInputNumber(event);
-  if (!info.isConfirmedRecord || !info.bar.recordId || !Number.isFinite(val) || val < 0) return;
-  emit('move-time', info.bar.recordId, parseCursorInputValue(val, props.timeUnit, props.fps));
+  if (!bar.meta.isConfirmedRecord || !bar.recordId || !Number.isFinite(val) || val < 0) return;
+  emit('move-time', bar.recordId, parseCursorInputValue(val, props.timeUnit, props.fps));
 }
 
 function updateBuffEnd(event: Event) {
   if (props.locked) return;
-  const info = props.inspection;
+  const bar = props.inspection.bar;
   const val = parseInputNumber(event);
-  if (!info.isConfirmedRecord || !info.bar.recordId || !Number.isFinite(val) || val < 0) return;
-  const nextEndMs = Math.max(info.startMs + 1, parseCursorInputValue(val, props.timeUnit, props.fps));
-  emit('buff-edit', { kind: 'set-range', id: info.bar.recordId, endMs: nextEndMs });
+  if (!bar.meta.isConfirmedRecord || !bar.recordId || !Number.isFinite(val) || val < 0) return;
+  const nextEndMs = Math.max(bar.startMs + 1, parseCursorInputValue(val, props.timeUnit, props.fps));
+  emit('buff-edit', { kind: 'set-range', id: bar.recordId, endMs: nextEndMs });
 }
 
 function updateBuffDuration(event: Event) {
   if (props.locked) return;
-  const info = props.inspection;
-  if (!info.isConfirmedRecord || !info.bar.recordId) return;
+  const bar = props.inspection.bar;
+  if (!bar.meta.isConfirmedRecord || !bar.recordId) return;
   const raw = (event.target as HTMLInputElement).value.trim();
   if (!raw) {
-    emit('buff-edit', { kind: 'set-range', id: info.bar.recordId, durationMs: undefined });
+    emit('buff-edit', { kind: 'set-range', id: bar.recordId, durationMs: undefined });
     return;
   }
   const val = Number(raw);
   if (!Number.isFinite(val) || val <= 0) return;
   emit('buff-edit', {
     kind: 'set-range',
-    id: info.bar.recordId,
+    id: bar.recordId,
     durationMs: Math.max(1, parseCursorInputValue(val, props.timeUnit, props.fps)),
   });
 }
 
 function updateBuffStack(key: string, max: number, event: Event) {
   if (props.locked) return;
-  const info = props.inspection;
+  const bar = props.inspection.bar;
   const val = parseInputNumber(event);
-  if (!info.isConfirmedRecord || !info.bar.recordId || !Number.isFinite(val)) return;
+  if (!bar.meta.isConfirmedRecord || !bar.recordId || !Number.isFinite(val)) return;
   const clamped = Math.max(0, Math.min(max, Math.round(val)));
   emit('buff-edit', {
     kind: 'set-fact',
-    id: info.bar.recordId,
+    id: bar.recordId,
     key,
     value: { kind: 'quantity', unit: 'count', value: clamped },
   });
@@ -120,13 +121,9 @@ const revisionInputId = useId();
 const infoExpanded = ref(true);
 const timelineExpanded = ref(true);
 
-const activeRecipientSpec = computed(() => props.inspection.recipientSpec ?? (
-  props.inspection.handoffSpec
-    ? { ...props.inspection.handoffSpec, label: '接力受益队员', canSplit: false }
-    : undefined
-));
+const activeRecipientSpec = computed(() => props.inspection.recipientSpec);
 
-const isConfirmedEditable = computed(() => Boolean(props.inspection.isConfirmedRecord && props.inspection.bar.recordId));
+const isConfirmedEditable = computed(() => Boolean(props.inspection.bar.meta.isConfirmedRecord && props.inspection.bar.recordId));
 
 const hasSecondaryControls = computed(() => Boolean(
   (isConfirmedEditable.value && (props.inspection.stackSpec || activeRecipientSpec.value))
@@ -137,23 +134,24 @@ const hasEditControls = computed(() => isConfirmedEditable.value || Boolean(prop
 
 const metaItems = computed<readonly { label: string; value: string }[]>(() => {
   const info = props.inspection;
+  const bar = info.bar;
   const items: { label: string; value: string }[] = [
     { label: '来源', value: info.sourceLabel },
     { label: '受益者', value: info.recipientSummary },
     {
       label: '覆盖区间',
-      value: info.bar.permanent
+      value: bar.meta.permanent
         ? '常驻生效（全轴覆盖）'
-        : formatTimelineRange(info.startMs, info.endMs, props.timeUnit, props.fps),
+        : formatTimelineRange(bar.startMs, bar.endMs, props.timeUnit, props.fps),
     },
   ];
-  if (!info.bar.permanent) {
+  if (!bar.meta.permanent) {
     items.push({
       label: '持续时长',
-      value: `${formatTimelineTime(info.durationMs, props.timeUnit, props.fps)}${info.maxDurationMs ? `（默认 ${formatTimelineTime(info.maxDurationMs, props.timeUnit, props.fps)}）` : ''}`,
+      value: `${formatTimelineTime(durationMs.value, props.timeUnit, props.fps)}${info.maxDurationMs ? `（默认 ${formatTimelineTime(info.maxDurationMs, props.timeUnit, props.fps)}）` : ''}`,
     });
   }
-  if (info.parentRecordId && info.parentRecordLabel) {
+  if (bar.meta.parentId && info.parentRecordLabel) {
     items.push({ label: '所属组合', value: info.parentRecordLabel });
   }
   return items;
@@ -172,13 +170,13 @@ watch(activeRecipientSpec, spec => {
 
 function splitBuffToTeammate() {
   if (props.locked) return;
-  const info = props.inspection;
+  const bar = props.inspection.bar;
   const target = splitTargetId.value;
-  if (!info.isConfirmedRecord || !info.bar.recordId || !target) return;
-  const splitMs = Math.round((info.startMs + info.endMs) / 2);
+  if (!bar.meta.isConfirmedRecord || !bar.recordId || !target) return;
+  const splitMs = Math.round((bar.startMs + bar.endMs) / 2);
   emit('buff-edit', {
     kind: 'split',
-    id: info.bar.recordId,
+    id: bar.recordId,
     splitMs,
     recipientId: target,
   });
@@ -186,11 +184,11 @@ function splitBuffToTeammate() {
 
 function updateBuffRecipient(event: Event) {
   if (props.locked) return;
-  const info = props.inspection;
-  if (!info.isConfirmedRecord || !info.bar.recordId) return;
+  const bar = props.inspection.bar;
+  if (!bar.meta.isConfirmedRecord || !bar.recordId) return;
   const val = (event.target as HTMLSelectElement).value;
   if (!val) return;
-  emit('buff-edit', { kind: 'set-recipient', id: info.bar.recordId, recipientId: val });
+  emit('buff-edit', { kind: 'set-recipient', id: bar.recordId, recipientId: val });
 }
 
 function updateRevisionValue(instanceId: string, unit: Extract<Value, { kind: 'quantity' }>['unit'], event: Event) {
@@ -218,24 +216,24 @@ function updateRevisionValue(instanceId: string, unit: Extract<Value, { kind: 'q
           :expanded="infoExpanded"
           @toggle="infoExpanded = !infoExpanded"
         />
-        <div v-if="inspection.canToggleDisable || (inspection.parentRecordId && inspection.bar.recordId)" class="inspector-section-actions">
+        <div v-if="inspection.canToggleDisable || (inspection.bar.meta.parentId && inspection.bar.recordId)" class="inspector-section-actions">
           <button
             v-if="inspection.canToggleDisable"
             type="button"
             class="ui-action soft buff-head-btn"
             data-size="sm"
-            :data-accent="inspection.disabled ? 'anemo' : 'pyro'"
+            :data-accent="inspection.bar.disabled ? 'anemo' : 'pyro'"
             :disabled="locked"
             @click="toggleRevision(
               inspection.bar.instanceIds,
-              !inspection.disabled,
-              inspection.isConfirmedRecord ? inspection.bar.recordId : undefined,
+              !inspection.bar.disabled,
+              inspection.bar.meta.isConfirmedRecord ? inspection.bar.recordId : undefined,
             )"
           >
-            {{ inspection.disabled ? '启用增益' : '禁用增益' }}
+            {{ inspection.bar.disabled ? '启用增益' : '禁用增益' }}
           </button>
           <button
-            v-if="inspection.parentRecordId && inspection.bar.recordId"
+            v-if="inspection.bar.meta.parentId && inspection.bar.recordId"
             type="button"
             class="ui-action soft buff-head-btn"
             data-size="sm"
@@ -250,7 +248,7 @@ function updateRevisionValue(instanceId: string, unit: Extract<Value, { kind: 'q
       </header>
 
       <div :id="`${idPrefix}-info-body`" v-show="infoExpanded" class="inspector-section-body">
-        <div class="buff-card-shell" :class="{ chosen: !inspection.disabled, muted: inspection.disabled }">
+        <div class="buff-card-shell" :class="{ chosen: !inspection.bar.disabled, muted: inspection.bar.disabled }">
           <CalculatorChoiceCard
             :name="inspection.card.name"
             :alias="inspection.card.alias"
@@ -265,7 +263,7 @@ function updateRevisionValue(instanceId: string, unit: Extract<Value, { kind: 'q
             :note-tone="inspection.card.valueTone"
             :value="inspection.card.valueText"
             :value-tone="inspection.card.valueTone"
-            :muted="inspection.disabled"
+            :muted="inspection.bar.disabled"
           >
             <template #icon>
               <GameIcon
@@ -281,13 +279,13 @@ function updateRevisionValue(instanceId: string, unit: Extract<Value, { kind: 'q
               <input
                 type="checkbox"
                 class="buff-check-input"
-                :checked="!inspection.disabled"
+                :checked="!inspection.bar.disabled"
                 :disabled="locked"
-                :aria-label="inspection.disabled ? '启用增益' : '禁用增益'"
+                :aria-label="inspection.bar.disabled ? '启用增益' : '禁用增益'"
                 @change="toggleRevision(
                   inspection.bar.instanceIds,
                   !($event.target as HTMLInputElement).checked,
-                  inspection.isConfirmedRecord ? inspection.bar.recordId : undefined,
+                  inspection.bar.meta.isConfirmedRecord ? inspection.bar.recordId : undefined,
                 )"
               >
             </template>

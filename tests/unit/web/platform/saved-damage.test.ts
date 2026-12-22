@@ -3,7 +3,7 @@ import { getArtifactMain, getArtifactSet, getBuildSources, getCharacter, getWeap
 import { APP_VERSION } from '@leyline/schema/version';
 import type { Build, DamageCalculatorDocument } from '@leyline/schema';
 import { createDamageCalculation } from '../../../../src/web/src/domain/calculator';
-import { defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
+import { defaultEnemy } from '../../../../src/web/src/domain/workbench/project-mutations';
 import {
   deleteSavedDamage,
   deleteSavedDamageByAccount,

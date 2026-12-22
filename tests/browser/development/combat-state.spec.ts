@@ -16,9 +16,9 @@ test('timeline saves a pending hit and evaluates its selected character damage',
     // @ts-expect-error Vite browser source URL.
     const { createAccount } = await import('/src/domain/account/account.ts');
     // @ts-expect-error Vite browser source URL.
-    const { createEmptyProject } = await import('/src/domain/workbench/workbench-project.ts');
+    const { createEmptyProject } = await import('/src/domain/workbench/project-mutations.ts');
     // @ts-expect-error Vite browser source URL.
-    const { addActorFromBuild, defaultEnemy } = await import('/src/domain/workbench/real-project.ts');
+    const { addActorFromBuild, defaultEnemy } = await import('/src/domain/workbench/project-mutations.ts');
     // @ts-expect-error Vite browser source URL.
     const { packDocument } = await import('/src/domain/shared/content-document.ts');
     const preview = await previewEnkaImport(raw, String(raw.uid), createAccount());
@@ -80,9 +80,9 @@ test('Cinnabar flat damage recalculates through actual Worker and file round-tri
   await page.goto('/');
   const result = await page.evaluate(async build => {
     // @ts-expect-error Vite browser source URL.
-    const { createEmptyProject, importProject } = await import('/src/domain/workbench/workbench-project.ts');
+    const { createEmptyProject, importProject } = await import('/src/domain/workbench/project-mutations.ts');
     // @ts-expect-error Vite browser source URL.
-    const { addActorFromBuild, addSkillHit, setDamageEffectApplication, defaultEnemy } = await import('/src/domain/workbench/real-project.ts');
+    const { addActorFromBuild, addSkillHit, setDamageEffectApplication, defaultEnemy } = await import('/src/domain/workbench/project-mutations.ts');
     const project: Project = createEmptyProject();
     project.enemy = defaultEnemy();
     const actor = addActorFromBuild(project, build);
@@ -137,9 +137,9 @@ test('Beidou Tidecaller counterCharge=2 survives axis file round-trip and Worker
   await page.goto('/');
   const result = await page.evaluate(async build => {
     // @ts-expect-error Vite browser source URL.
-    const { createEmptyProject, importProject } = await import('/src/domain/workbench/workbench-project.ts');
+    const { createEmptyProject, importProject } = await import('/src/domain/workbench/project-mutations.ts');
     // @ts-expect-error Vite browser source URL.
-    const { addActorFromBuild } = await import('/src/domain/workbench/real-project.ts');
+    const { addActorFromBuild } = await import('/src/domain/workbench/project-mutations.ts');
     const project: Project = createEmptyProject();
     const actor = addActorFromBuild(project, build);
     project.enemy = { level: 90, resistances: { physical: 0.1, anemo: 0.1, geo: 0.1, electro: 0.1, hydro: 0.1, pyro: 0.1, cryo: 0.1, dendro: 0.1 }, defenseReduction: 0, defenseIgnore: 0 };
@@ -184,9 +184,9 @@ test('source-backed Kaeya burst capture survives file parsing and the actual Wor
   await page.goto('/');
   const result = await page.evaluate(async build => {
     // @ts-expect-error Vite browser source URL.
-    const { createEmptyProject, importProject } = await import('/src/domain/workbench/workbench-project.ts');
+    const { createEmptyProject, importProject } = await import('/src/domain/workbench/project-mutations.ts');
     // @ts-expect-error Vite browser source URL.
-    const { addActorFromBuild, addSkillAction, addSkillHit } = await import('/src/domain/workbench/real-project.ts');
+    const { addActorFromBuild, addSkillAction, addSkillHit } = await import('/src/domain/workbench/project-mutations.ts');
     const project: Project = createEmptyProject();
     const actor = addActorFromBuild(project, build);
     project.enemy = { level: 90, resistances: { physical: 0.1, anemo: 0.1, geo: 0.1, electro: 0.1, hydro: 0.1, pyro: 0.1, cryo: 0.1, dendro: 0.1 }, defenseReduction: 0, defenseIgnore: 0 };
@@ -225,9 +225,9 @@ test('recorded showcase state annotations survive file parsing and the actual ax
     // @ts-expect-error Vite resolves browser-only source URLs.
     const { createAccount } = await import('/src/domain/account/account.ts');
     // @ts-expect-error Vite resolves browser-only source URLs.
-    const { createEmptyProject, importProject } = await import('/src/domain/workbench/workbench-project.ts');
+    const { createEmptyProject, importProject } = await import('/src/domain/workbench/project-mutations.ts');
     // @ts-expect-error Vite resolves browser-only source URLs.
-    const { addActorFromBuild } = await import('/src/domain/workbench/real-project.ts');
+    const { addActorFromBuild } = await import('/src/domain/workbench/project-mutations.ts');
     // @ts-expect-error Vite resolves browser-only source URLs.
     const { addStateOverride } = await import('/src/domain/workbench/state-override.ts');
     const account = createAccount();
@@ -289,9 +289,9 @@ test('recorded Xingqiu format project keeps actions and individually selected hi
     // @ts-expect-error Vite browser source URL.
     const { createAccount } = await import('/src/domain/account/account.ts');
     // @ts-expect-error Vite browser source URL.
-    const { createEmptyProject } = await import('/src/domain/workbench/workbench-project.ts');
+    const { createEmptyProject } = await import('/src/domain/workbench/project-mutations.ts');
     // @ts-expect-error Vite browser source URL.
-    const { addActorFromBuild } = await import('/src/domain/workbench/real-project.ts');
+    const { addActorFromBuild } = await import('/src/domain/workbench/project-mutations.ts');
     const preview = await previewEnkaImport(response, '618285856', createAccount());
     const row = preview.rows.find((row: { character: { showcase: { build: { character: { id: string } } } } }) => row.character.showcase.build.character.id === 'xingqiu');
     const project = createEmptyProject();

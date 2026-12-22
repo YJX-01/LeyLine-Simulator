@@ -41,7 +41,7 @@ import {
   addActorFromBuild,
   addSingleContributorReaction,
   defaultEnemy,
-} from '../../../../src/web/src/domain/workbench/real-project';
+} from '../../../../src/web/src/domain/workbench/project-mutations';
 
 function findNode(root: FormulaNode | null | undefined, id: string): FormulaNode | undefined {
   if (!root) return undefined;

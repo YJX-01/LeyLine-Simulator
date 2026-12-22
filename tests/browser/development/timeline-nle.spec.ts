@@ -33,9 +33,9 @@ test('multi-track timeline editor supports keyboard flow, vertical parity, layer
   await page.goto('/');
   const doc = await page.evaluate(async ({ kaeyaBuild, jeanBuild }) => {
     // @ts-expect-error Vite browser source URL.
-    const { createEmptyProject } = await import('/src/domain/workbench/workbench-project.ts');
+    const { createEmptyProject } = await import('/src/domain/workbench/project-mutations.ts');
     // @ts-expect-error Vite browser source URL.
-    const { addActorFromBuild, defaultEnemy } = await import('/src/domain/workbench/real-project.ts');
+    const { addActorFromBuild, defaultEnemy } = await import('/src/domain/workbench/project-mutations.ts');
     // @ts-expect-error Vite browser source URL.
     const { packDocument } = await import('/src/domain/shared/content-document.ts');
     const project: Project = createEmptyProject();
@@ -558,9 +558,9 @@ test('multi-track timeline editor supports keyboard flow, vertical parity, layer
     // @ts-expect-error Vite browser source URL.
     const { useAccountStore } = await import('/src/stores/account/account.ts');
     // @ts-expect-error Vite browser source URL.
-    const { createEmptyProject } = await import('/src/domain/workbench/workbench-project.ts');
+    const { createEmptyProject } = await import('/src/domain/workbench/project-mutations.ts');
     // @ts-expect-error Vite browser source URL.
-    const { addActorFromBuild, defaultEnemy } = await import('/src/domain/workbench/real-project.ts');
+    const { addActorFromBuild, defaultEnemy } = await import('/src/domain/workbench/project-mutations.ts');
     const saved = useSavedTeamsStore();
     const account = useAccountStore().account;
     const teamProject = createEmptyProject();
@@ -678,11 +678,11 @@ test('team/target buff tracks (Noblesse 4pc + VV) project with conditional buff 
   await page.goto('/');
   const { project, qId, kaeyaHitId } = await page.evaluate(async ({ bennettBuild, kaeyaBuild, kazuhaBuild }) => {
     // @ts-expect-error Vite browser source URL.
-    const { createEmptyProject } = await import('/src/domain/workbench/workbench-project.ts');
+    const { createEmptyProject } = await import('/src/domain/workbench/project-mutations.ts');
     // @ts-expect-error Vite browser source URL.
     const { newAxisTiming } = await import('/src/domain/timeline/index.ts');
     // @ts-expect-error Vite browser source URL.
-    const { addActorFromBuild, addSkillAction, addSkillHit } = await import('/src/domain/workbench/real-project.ts');
+    const { addActorFromBuild, addSkillAction, addSkillHit } = await import('/src/domain/workbench/project-mutations.ts');
     const project: Project = createEmptyProject(undefined, newAxisTiming());
     const bennettId = addActorFromBuild(project, bennettBuild, '班尼特');
     const kaeyaId = addActorFromBuild(project, kaeyaBuild, '凯亚');
@@ -1266,9 +1266,9 @@ test('Timeline shortcuts resist page scroll, sticky button focus, and repeated a
   await page.goto('/');
   const doc = await page.evaluate(async ({ kaeyaBuild, jeanBuild }) => {
     // @ts-expect-error Vite browser source URL.
-    const { createEmptyProject } = await import('/src/domain/workbench/workbench-project.ts');
+    const { createEmptyProject } = await import('/src/domain/workbench/project-mutations.ts');
     // @ts-expect-error Vite browser source URL.
-    const { addActorFromBuild, defaultEnemy } = await import('/src/domain/workbench/real-project.ts');
+    const { addActorFromBuild, defaultEnemy } = await import('/src/domain/workbench/project-mutations.ts');
     // @ts-expect-error Vite browser source URL.
     const { packDocument } = await import('/src/domain/shared/content-document.ts');
     const project: Project = createEmptyProject();
@@ -1509,9 +1509,9 @@ test('timeline toolbar polish and persistent stylized input mode cycle dropdown'
   await page.goto('/');
   const doc = await page.evaluate(async ({ kaeyaBuild, jeanBuild }) => {
     // @ts-expect-error Vite browser source URL.
-    const { createEmptyProject } = await import('/src/domain/workbench/workbench-project.ts');
+    const { createEmptyProject } = await import('/src/domain/workbench/project-mutations.ts');
     // @ts-expect-error Vite browser source URL.
-    const { addActorFromBuild, defaultEnemy } = await import('/src/domain/workbench/real-project.ts');
+    const { addActorFromBuild, defaultEnemy } = await import('/src/domain/workbench/project-mutations.ts');
     // @ts-expect-error Vite browser source URL.
     const { packDocument } = await import('/src/domain/shared/content-document.ts');
     const project: Project = createEmptyProject();

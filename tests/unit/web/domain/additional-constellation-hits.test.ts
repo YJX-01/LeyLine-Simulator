@@ -5,7 +5,7 @@ import { putHitFact, type Build } from '@leyline/schema';
 import { calculatorHitChoices } from '../../../../src/web/src/domain/calculator';
 import { packDocument } from '../../../../src/web/src/domain/shared/content-document';
 import { calculatorWorkerRequest, createDamageCalculation, parseDamageCalculator } from '../../../../src/web/src/domain/calculator';
-import { addAttributeCapture, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
+import { addAttributeCapture, defaultEnemy } from '../../../../src/web/src/domain/workbench/project-mutations';
 
 it.each([
   ['aether-geo', 'aether-geo.c2.rockcore-meltdown', 'geo'],
@@ -22,10 +22,10 @@ it.each([
     kind: 'calculation-build', sets: [], artifacts: [], constellation: 2, ascension: sprout ? 1 : 0, level: sprout ? 20 : 1,
     weaponLevel: 1, weaponAscension: 0, refinement: 1, talents: { normal: 1, skill: 1, burst: 1 },
   };
-  const choice = calculatorHitChoices(character, build).find(hit => hit.hitId === hitId)!;
+  const choice = calculatorHitChoices(character, build).find(hit => hit.ref.hitId === hitId)!;
   const captures = sprout || element === 'geo';
   expect(choice.available).toBe(true);
-  expect(calculatorHitChoices(character, { ...build, constellation: sprout ? 2 : 1, ascension: 0 }).find(hit => hit.hitId === hitId)?.available).toBe(false);
+  expect(calculatorHitChoices(character, { ...build, constellation: sprout ? 2 : 1, ascension: 0 }).find(hit => hit.ref.hitId === hitId)?.available).toBe(false);
   const enemy = { ...defaultEnemy(), level: build.level };
   enemy.resistances[element] = 0.3;
   const selected = createDamageCalculation(build, { hit: choice.ref, crit: 'noncritical', reaction: 'none', facts: [] }, enemy);
@@ -52,7 +52,7 @@ it.each([
   const saved = reopened.project.timeline.find(record => record.id === reopened.recordId)!.damage;
   expect(saved).toEqual(damage);
   const reopenedBuild = reopened.project.candidate.actors.find(actor => actor.id === reopened.actorId)!.build!;
-  expect(calculatorHitChoices(reopenedBuild.character, reopenedBuild).find(hit => hit.hitId === hitId)).toMatchObject({ available: true, ref: choice.ref });
+  expect(calculatorHitChoices(reopenedBuild.character, reopenedBuild).find(hit => hit.ref.hitId === hitId)).toMatchObject({ available: true, ref: choice.ref });
   const point = evaluateTimeline(calculatorWorkerRequest(reopened, 1).project).points.find(point => point.id === reopened.recordId);
   expect(point?.value, point?.real?.diagnostics.join(' / ')).toBeGreaterThan(0);
 });

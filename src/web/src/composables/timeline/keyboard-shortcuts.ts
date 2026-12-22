@@ -1,16 +1,66 @@
+import type { ComputedRef, Ref, WritableComputedRef } from 'vue';
+import type { CalculatorHitChoice } from '../../domain/calculator';
 import {
   clampScale,
   listActorStateVariables,
   matchesShortcutEvent,
   stepMsForNavigation,
+  type ActorStateVariableOption,
   type PaletteSlotId,
+  type ProjectedBuffBar,
   type QuickActionKind,
   type TimelineLayerId,
+  type TimelineProjection,
+  type TimelineQuickBuffOption,
+  type TimelineQuickDamageOption,
   type TimelineShortcutActionId,
 } from '../../domain/timeline';
-import type { TimelineKeyboardShortcutsContext } from './editor-types';
+import type { useAxisEditorStore } from '../../stores/axis/axis-editor';
+import type { useAxisWorkspaceStore } from '../../stores/axis/axis-workspace';
+import type { useLibraryPreferencesStore } from '../../stores/library/library-preferences';
 
-export type { TimelineKeyboardShortcutsContext } from './editor-types';
+export type TimelineEditorSession = {
+  axis: ReturnType<typeof useAxisWorkspaceStore>;
+  editor: ReturnType<typeof useAxisEditorStore>;
+  preferences: ReturnType<typeof useLibraryPreferencesStore>;
+  feedback: { error: Ref<string>; statusHint: WritableComputedRef<string> };
+};
+
+export type TimelineEditorCommandActions = {
+  records: {
+    selectActorSmart: (actorId: string) => void;
+    handleQuickAction: (kind: QuickActionKind, atMs?: number, actorOverride?: string) => void;
+    triggerActionSlotShortcut?: (slotId: PaletteSlotId) => boolean;
+    handleMoveRecord: (id: string, nextMs: number) => void;
+    isRecordLocked: (record: ReturnType<typeof useAxisWorkspaceStore>['project']['timeline'][number]) => boolean;
+    handleClearSelection: () => void;
+  };
+  inserts: {
+    recordDamageChoice: (choice: CalculatorHitChoice, atMs?: number) => void;
+    recordBuffChoice: (option: TimelineQuickBuffOption, insertOptions?: { startMs?: number; durationMs?: number }) => void;
+    quickStateChoice: (option: ActorStateVariableOption, insertOptions?: { actorId?: string; startMs?: number; durationMs?: number }) => void;
+    selectBuffBar: (bar: ProjectedBuffBar, additive: boolean, range: boolean) => void;
+  };
+  clipboard: {
+    deleteSelection: () => boolean;
+    cutSelection: () => boolean;
+    copySelection: () => boolean;
+    pasteClipboard: (targetMs?: number) => void;
+    cloneSelection: () => void;
+  };
+};
+
+export type TimelineKeyboardShortcutsContext = {
+  session: TimelineEditorSession;
+  choices: {
+    projection: ComputedRef<TimelineProjection>;
+    damageChoices: ComputedRef<{ quick: TimelineQuickDamageOption[] }>;
+    buffChoices: ComputedRef<{ all: TimelineQuickBuffOption[]; quick: TimelineQuickBuffOption[] }>;
+  };
+  transport: { pause: () => void; togglePlay: () => void; fitScale: () => void; ensureCursorVisible?: () => void };
+  actions: TimelineEditorCommandActions;
+  clearContextMenu: () => void;
+};
 
 const LAYER_SHORTCUT_ENTRIES: readonly [TimelineShortcutActionId, TimelineLayerId][] = [
   ['layerAction', 'action'],

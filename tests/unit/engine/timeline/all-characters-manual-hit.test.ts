@@ -13,8 +13,8 @@ import {
   type WeaponDefinition,
 } from '@leyline/schema';
 import { DATA_VERSION, getArtifactMain, getBuildSources, getCharacter, getWeapon, loadCatalog } from '@leyline/game-data';
-import { addActorFromBuild, addSelectedHit, addSkillAction } from '../../../../src/web/src/domain/workbench/real-project';
-import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
+import { addActorFromBuild, addSelectedHit, addSkillAction } from '../../../../src/web/src/domain/workbench/project-mutations';
+import { createEmptyProject } from '../../../../src/web/src/domain/workbench/project-mutations';
 import { addTestAction, addTestActor, addTestFieldSwitch, addTestHit, createTestProject, loadTestBuild } from '../../../helpers/timeline-action-fixture';
 
 function collectFormulaHits(character: CharacterDefinition) {

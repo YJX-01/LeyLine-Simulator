@@ -29,8 +29,8 @@ import {
 import { packDocument } from '../../../../src/web/src/domain/shared/content-document';
 import { projectSchema, putHitFact, subjectFacts, type Build, type DamageCalculatorDocument, type Project } from '@leyline/schema';
 import { recordedVaresaPlunge, vesnaRecording } from '../../../helpers/recorded-vesna';
-import { addActorFromBuild, addSingleContributorReaction, addSkillHit, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
-import { createEmptyProject, nextRecordId } from '../../../../src/web/src/domain/workbench/workbench-project';
+import { addActorFromBuild, addSingleContributorReaction, addSkillHit, defaultEnemy } from '../../../../src/web/src/domain/workbench/project-mutations';
+import { createEmptyProject, nextRecordId } from '../../../../src/web/src/domain/workbench/project-mutations';
 import { evaluateTimeline } from '@leyline/engine';
 import { DATA_VERSION, getArtifactMain, getArtifactSet, getBuildSources, getCharacter, getReactionCalculationBundle, getWeapon, stellarSwirlCoefficients } from '@leyline/game-data';
 
@@ -149,12 +149,12 @@ it.skipIf(!existsSync(officialShowcase))('Harbinger trial uses the actual HP thr
   const id = addSkillHit(project, actor, 'xingqiu.skill', 0, 1000, { crit: 'expected', reaction: 'none' });
   const damage = project.timeline[0].damage!;
   const option = () => calculatorBuffChoices(project, actor, damage, 1000, id).find(choice => choice.effect.id === 'harbingerofdawn.static-critRate')!;
-  expect(option()).toMatchObject({ checked: false, hp: { threshold: 0.9, relation: 'gt', preset: 1 } });
+  expect(option()).toMatchObject({ checked: false, controls: { hp: { threshold: 0.9, relation: 'gt', preset: 1 } } });
   damage.facts = hpFacts(actor, 0.9);
   expect(option().checked).toBe(false);
   const rate = () => evaluateTimeline(project).points[0].real!.panel.stats.critRate!;
   const before = rate();
-  setCalculatorCondition(damage, actor, 'hpRatio', option().hp!.preset);
+  setCalculatorCondition(damage, actor, 'hpRatio', option().controls.hp!.preset);
   expect(option().checked).toBe(true);
   expect(rate() - before).toBeCloseTo(0.14, 10);
   expect(damage.facts[0].values.hpRatio.value?.value).toBe(1);
@@ -208,8 +208,8 @@ it('exposes new character hits and explicit weapon windows in calculator control
       weaponLevel: 1, weaponAscension: 0, refinement: 1, talents: { normal: 1, skill: 1, burst: 1 } };
   };
   const mualaniBuild = await makeBuild('mualani', 'apprenticesnotes');
-  expect(calculatorHitChoices(mualani, mualaniBuild).find(row => row.hitId === 'mualani.skill.param1')?.available).toBe(true);
-  expect(calculatorHitChoices(mualani, mualaniBuild).some(row => row.hitId === 'mualani.skill.shark-missile')).toBe(true);
+  expect(calculatorHitChoices(mualani, mualaniBuild).find(row => row.ref.hitId === 'mualani.skill.param1')?.available).toBe(true);
+  expect(calculatorHitChoices(mualani, mualaniBuild).some(row => row.ref.hitId === 'mualani.skill.shark-missile')).toBe(true);
   expect(mualani.talents.find(row => row.id === 'mualani.skill')?.inputs?.find(field => field.id === 'mualani.biteTargets')).toMatchObject({ min: 1, max: 3, integer: true });
   for (const [characterId, weaponId, key] of [
     ['kaeya', 'athameartis', 'athameartis.daybreakWindow'],
@@ -220,7 +220,7 @@ it('exposes new character hits and explicit weapon windows in calculator control
     const talent = build.character.talents.find(row => row.category === (characterId === 'neuvillette' ? 'skill' : 'normal') && row.hits.length)!;
     const id = addSkillHit(project, actor, talent.id, 0, 1000, { crit: 'noncritical', reaction: 'none' });
     const request = project.timeline.find(row => row.id === id)!.damage!;
-    const fields = calculatorBuffChoices(project, actor, request, 1000, id).filter(row => row.effect.id.startsWith(weaponId + '.')).flatMap(row => row.fields);
+    const fields = calculatorBuffChoices(project, actor, request, 1000, id).filter(row => row.effect.id.startsWith(weaponId + '.')).flatMap(row => row.controls.fields);
     expect(fields).toContainEqual(expect.objectContaining({ key, fromTrigger: true, subject: { kind: 'actor', id: actor } }));
   }
 });

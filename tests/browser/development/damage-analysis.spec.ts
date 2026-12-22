@@ -141,7 +141,7 @@ test('damage analysis renders substat marginals, buff attributions, crit balance
     // @ts-expect-error Vite browser source URL.
     const { createDamageCalculation } = await import('/src/domain/calculator/index.ts');
     // @ts-expect-error Vite browser source URL.
-    const { defaultEnemy } = await import('/src/domain/workbench/real-project.ts');
+    const { defaultEnemy } = await import('/src/domain/workbench/project-mutations.ts');
     // @ts-expect-error Vite browser source URL.
     const { packDocument } = await import('/src/domain/shared/content-document.ts');
     const hit = { definition: { group: 'characters', id: 'jean', namespace: 'builtin' }, hitId: 'jean.normal.param1' };
@@ -408,7 +408,7 @@ test('artifact optimizer runs set4 and multi-pair 2+2 searches, compares multipl
     // @ts-expect-error Vite browser source URL.
     const { createDamageCalculation } = await import('/src/domain/calculator/index.ts');
     // @ts-expect-error Vite browser source URL.
-    const { defaultEnemy } = await import('/src/domain/workbench/real-project.ts');
+    const { defaultEnemy } = await import('/src/domain/workbench/project-mutations.ts');
     // @ts-expect-error Vite browser source URL.
     const { packDocument } = await import('/src/domain/shared/content-document.ts');
     const hit = { definition: { group: 'characters', id: 'jean', namespace: 'builtin' }, hitId: 'jean.skill.param1' };
@@ -523,7 +523,7 @@ test('reverse target fields split evenly and damage totals render element colors
     // @ts-expect-error Vite browser source URL.
     const { createDamageCalculation } = await import('/src/domain/calculator/index.ts');
     // @ts-expect-error Vite browser source URL.
-    const { defaultEnemy } = await import('/src/domain/workbench/real-project.ts');
+    const { defaultEnemy } = await import('/src/domain/workbench/project-mutations.ts');
     // @ts-expect-error Vite browser source URL.
     const { packDocument } = await import('/src/domain/shared/content-document.ts');
     const hit = { definition: { group: 'characters', id: 'kaeya', namespace: 'builtin' }, hitId: 'kaeya.skill.param1' };

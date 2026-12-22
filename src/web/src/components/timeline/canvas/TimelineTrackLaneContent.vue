@@ -285,7 +285,7 @@ const actionCooldownBands = computed<ActionCooldownBand[]>(() => {
       :windup-px="actionWindupPx(clip.id, clip.timeMs, clip.windupMs)"
       :active-px="clip.activeMs > 0 ? spanPx(clip.activeMs) : 0"
       :selected="selectedSet.has(clip.id)"
-      :estimated="clip.estimated"
+      :estimated="clip.timingSource === 'estimated'"
       :has-warning="clip.hasWarning"
       :tooltip="actionTooltip(actorName, clip, fps, timeUnit)"
       :locked="lockedLayers.action"

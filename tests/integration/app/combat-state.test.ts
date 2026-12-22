@@ -5,8 +5,8 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { projectSchema, putHitFact, type Project } from '@leyline/schema';
 import { evaluateDamage, evaluateTimeline } from '@leyline/engine';
 import { createCombatStateReader } from '../../../src/engine/src/timeline/combat-state';
-import { addActorFromBuild } from '../../../src/web/src/domain/workbench/real-project';
-import { importProject, removeProjectActor } from '../../../src/web/src/domain/workbench/workbench-project';
+import { addActorFromBuild } from '../../../src/web/src/domain/workbench/project-mutations';
+import { importProject, removeProjectActor } from '../../../src/web/src/domain/workbench/project-mutations';
 import { addStateOverride } from '../../../src/web/src/domain/workbench/state-override';
 import { recordedProject, recordedShowcaseBuild } from '../../helpers/recorded-project';
 

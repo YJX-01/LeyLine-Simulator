@@ -3,9 +3,9 @@ import { evaluateTimeline, resolveActionTiming, spawnActionChildren, summarizeTi
 import { prepareProjectRuntime } from '../../../../src/engine/src/calculation/project/project';
 import { OPTIMAL_ACTION_DELAYS_MS } from '@leyline/schema';
 import { hydrateProjectActionStates } from '../../../../src/web/src/domain/workbench/action-states-hydration';
-import { addActorFromBuild, addSkillAction, addSkillHit, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
+import { addActorFromBuild, addSkillAction, addSkillHit, defaultEnemy } from '../../../../src/web/src/domain/workbench/project-mutations';
 import { addQuickAction } from '../../../../src/web/src/domain/timeline';
-import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
+import { createEmptyProject } from '../../../../src/web/src/domain/workbench/project-mutations';
 import { firstHitId, loadTestBuild, makeCustomActionsDef } from '../../../helpers/timeline-action-fixture';
 
 describe('quick-input cancel synchronization, cancel-matrix fallback, and hitlag extension', () => {

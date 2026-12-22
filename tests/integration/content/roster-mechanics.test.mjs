@@ -118,8 +118,8 @@ test('Moonsign buffs follow the actual recipient and current on-field character 
     + linnea.character.progression.promotion[6].defense;
   for (const [id, weapon, moon] of [['kaeya', 'dullblade', false], ['aino', 'wastergreatsword', true]]) {
     const dealer = await build(id, weapon);
-    const {createEmptyProject} = await loadFixtureModule('/src/web/src/domain/workbench/workbench-project.ts');
-    const {addActorFromBuild, addSkillHit, defaultEnemy} = await loadFixtureModule('/src/web/src/domain/workbench/real-project.ts');
+    const {createEmptyProject} = await loadFixtureModule('/src/web/src/domain/workbench/project-mutations.ts');
+    const {addActorFromBuild, addSkillHit, defaultEnemy} = await loadFixtureModule('/src/web/src/domain/workbench/project-mutations.ts');
     const {calculatorBuffChoices} = await loadFixtureModule('/src/web/src/domain/calculator/buffs/index.ts');
     const project = createEmptyProject();
     project.enemy = defaultEnemy();
@@ -590,9 +590,9 @@ test('Nicole projections use the dealer’s ATK, level, element and crit, and Ni
 test('all nine transformative reactions use the owner level and EM, the damage element and the field’s reaction filter', async () => {
   const { assembleCalculationLibrary } = await loadFixtureModule('/src/game-data/src/calculation-library.ts');
   const local = name => readContentSource(new URL('../../../src/game-data/data/calculation/' + name + '.json',import.meta.url));
-  const { createEmptyProject, importProject } = await loadFixtureModule('/src/web/src/domain/workbench/workbench-project.ts');
+  const { createEmptyProject, importProject } = await loadFixtureModule('/src/web/src/domain/workbench/project-mutations.ts');
   const { packDocument } = await loadFixtureModule('/src/web/src/domain/shared/content-document.ts');
-  const { addActorFromBuild, addTransformativeReaction, defaultEnemy } = await loadFixtureModule('/src/web/src/domain/workbench/real-project.ts');
+  const { addActorFromBuild, addTransformativeReaction, defaultEnemy } = await loadFixtureModule('/src/web/src/domain/workbench/project-mutations.ts');
   const p = createEmptyProject(), rules = assembleCalculationLibrary(local('common'),local('reactions'),[]);
   p.enemy = defaultEnemy();
   p.enemy.resistances.hydro = .4; p.enemy.resistances.dendro = .2;
@@ -874,8 +874,8 @@ test('Cyno C6 Jackal bolts choose the variant by Together We Rise', async () => 
 });
 
 test('Rosaria ice lance uses the burst cast snapshot and standalone preview supplies a capture', async () => {
-  const { createEmptyProject } = await loadFixtureModule('/src/web/src/domain/workbench/workbench-project.ts');
-  const { addActorFromBuild, addSkillAction, addSkillHit, defaultEnemy } = await loadFixtureModule('/src/web/src/domain/workbench/real-project.ts');
+  const { createEmptyProject } = await loadFixtureModule('/src/web/src/domain/workbench/project-mutations.ts');
+  const { addActorFromBuild, addSkillAction, addSkillHit, defaultEnemy } = await loadFixtureModule('/src/web/src/domain/workbench/project-mutations.ts');
   const { prepareCalculatorEvaluationProject } = await loadContentSchema('/src/web/src/domain/calculator/index.ts', [catalogPlugin()]);
   const rosaria = await build('rosaria', 'beginnersprotector');
   const read = (index, useAction) => {
@@ -907,8 +907,8 @@ test('Rosaria ice lance uses the burst cast snapshot and standalone preview supp
 });
 
 test('Skirk C6 follow-ups expose three equal single hits and require Sevenfold Flash', async () => {
-  const { createEmptyProject } = await loadFixtureModule('/src/web/src/domain/workbench/workbench-project.ts');
-  const { addActorFromBuild, addSkillHit, defaultEnemy } = await loadFixtureModule('/src/web/src/domain/workbench/real-project.ts');
+  const { createEmptyProject } = await loadFixtureModule('/src/web/src/domain/workbench/project-mutations.ts');
+  const { addActorFromBuild, addSkillHit, defaultEnemy } = await loadFixtureModule('/src/web/src/domain/workbench/project-mutations.ts');
   const { prepareCalculatorEvaluationProject } = await loadContentSchema('/src/web/src/domain/calculator/index.ts', [catalogPlugin()]);
   const skirk = { ...await build('skirk', 'dullblade'), constellation: 6 };
   const skill = skirk.character.talents.find(talent => talent.id === 'skirk.skill');

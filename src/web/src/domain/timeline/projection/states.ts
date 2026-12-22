@@ -24,15 +24,10 @@ export interface ProjectedStateItem {
   id: string;
   kind: 'derived' | 'override';
   actorId: string;
-  stateKey: string;
-  stateLabel: string;
+  variable: ActorStateVariableOption;
   label: string;
   valueText: string;
   value: Value | null;
-  valueType: ValueType;
-  capacity: number | null;
-  isRatio: boolean;
-  defaultDurationMs?: number;
   startMs: number;
   endMs: number;
   openEnded?: boolean;
@@ -317,10 +312,15 @@ export function projectActorStates(
 
   for (const [stateKey, segments] of derivedByKey.entries()) {
     const info = variableByKey.get(stateKey);
-    const stateLabel = info?.label ?? fallbackStateLabel(stateKey);
     const valueType: ValueType = info?.type ?? { kind: 'boolean' };
-    const capacity = info?.capacity ?? null;
-    const isRatio = info?.isRatio ?? isRatioStateKey(stateKey, valueType);
+    const variable: ActorStateVariableOption = info ?? {
+      key: stateKey,
+      label: fallbackStateLabel(stateKey),
+      kind: 'value',
+      type: valueType,
+      capacity: null,
+      isRatio: isRatioStateKey(stateKey, valueType),
+    };
     const row = rowByKey.get(stateKey) ?? 0;
     const cuts = cutsByKey.get(stateKey) ?? [];
 
@@ -331,23 +331,18 @@ export function projectActorStates(
       const rawEnd = clampTimeMs(seg.endMs ?? Math.max(durationMs, rawStart + 1000));
       if (rawEnd <= rawStart) return;
       const pieces = cuts.length ? clipDerivedRange(rawStart, rawEnd, cuts) : [{ startMs: rawStart, endMs: rawEnd }];
-      const valueText = formatStateValueText(seg.value, valueType, capacity, isRatio);
-      const label = stateBarLabel(stateLabel, seg.value, valueText);
+      const valueText = formatStateValueText(seg.value, variable.type, variable.capacity, variable.isRatio);
+      const label = stateBarLabel(variable.label, seg.value, valueText);
 
       pieces.forEach((piece, pieceIndex) => {
         items.push({
           id: `state-derived:${actorId}:${stateKey}:${segIndex}:${pieceIndex}`,
           kind: 'derived',
           actorId,
-          stateKey,
-          stateLabel,
+          variable,
           label,
           valueText,
           value: seg.value,
-          valueType,
-          capacity,
-          isRatio,
-          ...(info?.defaultDurationMs !== undefined ? { defaultDurationMs: info.defaultDurationMs } : {}),
           startMs: piece.startMs,
           endMs: piece.endMs,
           openEnded: openEnded && piece.endMs === rawEnd,
@@ -360,7 +355,6 @@ export function projectActorStates(
   for (const span of resolvedOverrides) {
     const { override } = span;
     const info = variableByKey.get(override.stateKey);
-    const stateLabel = info?.label ?? fallbackStateLabel(override.stateKey);
     const valueType: ValueType = info?.type ?? (
       override.value.kind === 'boolean'
         ? { kind: 'boolean' }
@@ -368,11 +362,17 @@ export function projectActorStates(
           ? { kind: 'enum', values: [override.value.value] }
           : { kind: 'quantity', unit: override.value.unit }
     );
-    const capacity = info?.capacity ?? null;
-    const isRatio = info?.isRatio ?? isRatioStateKey(override.stateKey, valueType);
+    const variable: ActorStateVariableOption = info ?? {
+      key: override.stateKey,
+      label: fallbackStateLabel(override.stateKey),
+      kind: 'value',
+      type: valueType,
+      capacity: null,
+      isRatio: isRatioStateKey(override.stateKey, valueType),
+    };
     const row = rowByKey.get(override.stateKey) ?? 0;
-    const valueText = formatStateValueText(override.value, valueType, capacity, isRatio);
-    const label = stateBarLabel(stateLabel, override.value, valueText);
+    const valueText = formatStateValueText(override.value, variable.type, variable.capacity, variable.isRatio);
+    const label = stateBarLabel(variable.label, override.value, valueText);
     const startMs = clampTimeMs(span.startMs);
     const endMs = clampTimeMs(Math.max(startMs + 1, span.endMs));
 
@@ -380,15 +380,10 @@ export function projectActorStates(
       id: `state-override:${override.id}`,
       kind: 'override',
       actorId,
-      stateKey: override.stateKey,
-      stateLabel,
+      variable,
       label,
       valueText,
       value: override.value,
-      valueType,
-      capacity,
-      isRatio,
-      ...(info?.defaultDurationMs !== undefined ? { defaultDurationMs: info.defaultDurationMs } : {}),
       startMs,
       endMs,
       openEnded: span.openEnded,

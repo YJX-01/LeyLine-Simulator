@@ -6,19 +6,17 @@ import {
   grantedGleamEffects,
   grantedPolarFieldEffects,
   grantedResonances,
-  instanceActive,
   inactiveBuffControl,
+  instanceActive,
   projectBuffContext,
 } from '@leyline/engine';
 import {
-  projectSchema,
   putHitFact,
   subjectFacts,
   type CombatConditions,
   type DamageRequest,
   type Project,
   type TimelineBuff,
-  type Value,
 } from '@leyline/schema';
 import {
   bindingFactFields,
@@ -31,8 +29,8 @@ import {
   type CalculatorFactSetting,
 } from '../hits';
 import { withoutAutoExpand } from '../hits/conditions';
-import { buffFactValue, calculatorBuffChecked, buffConditionsMet, calculatorEffectControls } from './controls';
-import type { BuffSelection, CalculatorBuffEvaluationEntry, RuntimeBuffContext, RuntimeEffectInstance } from './types';
+import { buffConditionsMet, buffFactValue, calculatorBuffChecked, calculatorEffectControls } from './controls';
+import type { BuffControlSpec, BuffSelection, CalculatorBuffEvaluationEntry, RuntimeBuffContext, RuntimeEffectInstance } from './types';
 
 /** Apply the same selection defaults to a new calculation and to the picker. */
 export function resolveBuffSelection(
@@ -45,75 +43,70 @@ export function resolveBuffSelection(
   const selected = new Map(changes);
   const current = withCurrentConditions(damage, intervals, actorId);
   for (const item of choices) {
+    const { controls, trigger } = item;
     const absent = (key: string, subject?: CalculatorFactSetting['subject']) => buffFactValue(item, current, key, subject) === undefined;
     const isChecked = selected.has(item.id)
       ? Boolean(selected.get(item.id) && buffConditionsMet(item, current))
       : calculatorBuffChecked(item, current);
     if (isChecked) continue;
-    if (item.triggerSkill || item.confirmTrigger || item.disabled) {
-      if (item.guaranteedTrigger && selected.get(item.id) === false) selected.set(item.id, false);
+    if (trigger?.skill || trigger?.confirm || item.disabled) {
+      if (trigger?.guaranteed && selected.get(item.id) === false) selected.set(item.id, false);
       continue;
     }
     if (item.explicit && !damage.effectApplications?.some(entry => entry.instanceId === item.id && entry.active != null) && !selected.has(item.id)) {
       selected.set(item.id, false);
     }
     const provenance = changes.has(item.id) ? 'explicit' : 'preset';
-    if (item.toggleFact && absent(item.toggleFact, item.toggleSubject)) {
-      setCalculatorFact(damage, { key: item.toggleFact, subject: item.toggleSubject, value: { kind: 'boolean', value: false } }, item.ownerId, provenance);
+    if (controls.toggleFact && absent(controls.toggleFact, controls.toggleSubject)) {
+      setCalculatorFact(damage, { key: controls.toggleFact, subject: controls.toggleSubject, value: { kind: 'boolean', value: false } }, item.ownerId, provenance);
     }
-    if (item.stacks && !item.stacks.allowZero && absent(item.stacks.key, item.stacks.subject)) {
-      setCalculatorFact(damage, { key: item.stacks.key, subject: item.stacks.subject, value: { kind: 'quantity', unit: 'count', value: 0 } }, item.ownerId, provenance);
+    if (controls.stacks && !controls.stacks.allowZero && absent(controls.stacks.key, controls.stacks.subject)) {
+      setCalculatorFact(damage, { key: controls.stacks.key, subject: controls.stacks.subject, value: { kind: 'quantity', unit: 'count', value: 0 } }, item.ownerId, provenance);
     }
     if (!item.explicit) {
-      for (const field of 'fields' in item ? (item as Pick<CalculatorBuffEvaluationEntry, 'fields'>).fields : []) {
+      for (const field of controls.fields) {
         if (field.fromTrigger || field.inherited || field.key === 'hpRatio' || field.subject?.kind === 'event') continue;
         if (field.subject?.kind === 'team' && derivedTeamFactKeys.has(field.key)) continue;
         if (!absent(field.key, field.subject)) continue;
         setCalculatorFact(damage, { key: field.key, subject: field.subject, value: inactiveBuffControl(field.key, field.type) ?? calculatorFactPreset(field, actorId) }, item.ownerId, provenance);
       }
       const latest = withCurrentConditions(damage, intervals, actorId);
-      const toggleHandlesDisable = Boolean(item.toggleFact && buffFactValue(item, latest, item.toggleFact, item.toggleSubject) === false);
-      const fields = 'fields' in item ? (item as Pick<CalculatorBuffEvaluationEntry, 'fields'>).fields : [];
-      const allFactsDefined = fields.every(field => field.fromTrigger
+      const toggleHandlesDisable = Boolean(controls.toggleFact && buffFactValue(item, latest, controls.toggleFact, controls.toggleSubject) === false);
+      const allFactsDefined = controls.fields.every(field => field.fromTrigger
         || (field.subject?.kind === 'team' && derivedTeamFactKeys.has(field.key))
         || buffFactValue(item, latest, field.key, field.subject) !== undefined);
-      const conditionHandlesDisable = toggleHandlesDisable || (allFactsDefined && !buffConditionsMet(item, latest));
-      if (!conditionHandlesDisable) selected.set(item.id, false);
+      if (!(toggleHandlesDisable || (allFactsDefined && !buffConditionsMet(item, latest)))) selected.set(item.id, false);
     }
   }
   return selected;
 }
 
-/** Apply the selected effects to the calculator copy with their source records and event order. */
+/** Apply selected buff changes onto a lightweight shallow copy of the project without full Zod re-parsing. */
 export function applyCalculatorBuffs(
   input: Project,
   damage: DamageRequest,
   choices: readonly CalculatorBuffEvaluationEntry[],
   changes: ReadonlyMap<string, boolean>,
   time: number,
-  recordId?: string,
+  _recordId?: string,
   durations: ReadonlyMap<string, readonly number[]> = new Map(),
 ) {
   const singleHitProject = withoutAutoExpand(input);
   if (!changes.size) return { project: singleHitProject, applications: damage.effectApplications };
-  const project = projectSchema.parse(singleHitProject);
-  const projectBuffs: TimelineBuff[] = (project.buffs ??= []);
-  let applications = [...damage.effectApplications ?? []];
+  const projectBuffs: TimelineBuff[] = (singleHitProject.buffs ?? []).map(entry => ({ ...entry }));
+  const project: Project = {
+    ...singleHitProject,
+    buffs: projectBuffs,
+    ...(singleHitProject.effectRevisions ? { effectRevisions: singleHitProject.effectRevisions.map(entry => ({ ...entry })) } : {}),
+  };
+  let applications = [...(damage.effectApplications ?? [])];
   const allocateBuffId = (): string => {
-    const used = new Set<string>([
-      ...project.timeline.map(record => record.id),
-      ...projectBuffs.map(buff => buff.id),
-    ]);
+    const used = new Set<string>([...project.timeline.map(r => r.id), ...projectBuffs.map(b => b.id)]);
     let index = projectBuffs.length + 1;
     while (used.has(`buff-${index}`)) index++;
     return `buff-${index}`;
   };
-  const upsertProjectBuff = (
-    ownerId: string,
-    buffRef: CalculatorBuffEvaluationEntry['effect'],
-    durationMs: number,
-    existingBuffId?: string,
-  ): string => {
+  const upsertProjectBuff = (ownerId: string, buffRef: CalculatorBuffEvaluationEntry['effect'], durationMs: number, existingBuffId?: string): string => {
     const startMs = Math.max(0, Math.min(3599999, Math.round(time)));
     const endMs = Math.max(startMs + 1, Math.min(3600000, startMs + Math.max(1, Math.round(durationMs))));
     if (existingBuffId) {
@@ -124,26 +117,19 @@ export function applyCalculatorBuffs(
       return existing.id;
     }
     const buffId = allocateBuffId();
-    const entry: TimelineBuff = {
-      id: buffId,
-      actorId: ownerId,
-      buff: { ...buffRef },
-      startMs,
-      endMs,
-    };
-    projectBuffs.push(entry);
+    projectBuffs.push({ id: buffId, actorId: ownerId, buff: { ...buffRef }, startMs, endMs });
     return buffId;
   };
+
   for (const option of choices) {
     const enabled = changes.get(option.id);
     if (enabled === undefined) continue;
     let id = option.id;
     const layers = enabled ? durations.get(id) : undefined;
-    const existingBuff = projectBuffs.find(entry =>
-      calculationEffectInstanceId(entry.actorId, entry.buff, entry.id) === option.id,
-    );
+    const existingBuff = projectBuffs.find(entry => calculationEffectInstanceId(entry.actorId, entry.buff, entry.id) === option.id);
+    const { trigger, controls } = option;
     if (layers?.length) {
-      const timing = option.timing;
+      const timing = trigger?.timing;
       if (!timing || layers.length > timing.maxLayers || layers.some(ms => !Number.isSafeInteger(ms) || ms <= 0 || ms > timing.durationMs)) {
         throw new Error('请按增益的时长和层数范围填写剩余时间。');
       }
@@ -152,13 +138,11 @@ export function applyCalculatorBuffs(
         id = calculationEffectInstanceId(option.ownerId, option.effect, buffId);
         if (option.explicit) applications = [...applications.filter(entry => entry.instanceId !== id), { instanceId: id, active: true }];
       });
-    } else if ((option.triggerSkill || option.confirmTrigger) && enabled) {
-      const durationMs = option.timing?.durationMs ?? 12000;
-      const buffId = upsertProjectBuff(option.ownerId, option.effect, durationMs);
+    } else if ((trigger?.skill || trigger?.confirm) && enabled) {
+      const buffId = upsertProjectBuff(option.ownerId, option.effect, trigger.timing?.durationMs ?? 12000);
       id = calculationEffectInstanceId(option.ownerId, option.effect, buffId);
-    } else if (option.guaranteedTrigger && !enabled && !existingBuff) {
-      const durationMs = option.timing?.durationMs ?? 12000;
-      const buffId = upsertProjectBuff(option.ownerId, option.effect, durationMs);
+    } else if (trigger?.guaranteed && !enabled && !existingBuff) {
+      const buffId = upsertProjectBuff(option.ownerId, option.effect, trigger.timing?.durationMs ?? 12000);
       const created = projectBuffs.find(entry => entry.id === buffId);
       if (created) created.disabled = true;
       continue;
@@ -179,9 +163,9 @@ export function applyCalculatorBuffs(
       delete existingBuff.disabled;
     }
     if (option.explicit) applications = [...applications.filter(entry => entry.instanceId !== id), { instanceId: id, active: enabled }];
-    const toggleFalse = option.toggleFact && calculatorFactValue(damage, option.toggleFact, option.ownerId, option.toggleSubject) === false;
-    const untriggered = (option.triggerSkill || option.confirmTrigger) && !enabled && !option.guaranteedTrigger;
-    if (enabled || !option.explicit && !toggleFalse && !untriggered) {
+    const toggleFalse = controls.toggleFact && calculatorFactValue(damage, controls.toggleFact, option.ownerId, controls.toggleSubject) === false;
+    const untriggered = (trigger?.skill || trigger?.confirm) && !enabled && !trigger?.guaranteed;
+    if (enabled || (!option.explicit && !toggleFalse && !untriggered)) {
       const revisions = project.effectRevisions ?? [];
       const revision = revisions.find(entry => entry.instanceId === id);
       if (revision) {
@@ -201,19 +185,15 @@ export function effectInstanceInRuntime(instance: RuntimeEffectInstance, context
   const window = instance.definition.windowFact;
   if (!instance.source && window) {
     const subject = { kind: 'actor' as const, id: instance.owner.id };
-    const observed = instance.owner.facts[window] || context.events.some(event =>
-      subjectFacts(event.subjectFacts, subject)?.[window] || event.derivedStates?.before[subject.id]?.[window] || event.derivedStates?.after[subject.id]?.[window])
-      || [...context.factIntervals, ...(context.stateFrames ?? [])].some(entry =>
-        entry.subject.kind === 'actor' && entry.subject.id === subject.id && entry.facts[window]);
+    const observed = instance.owner.facts[window]
+      || context.events.some(event => subjectFacts(event.subjectFacts, subject)?.[window] || event.derivedStates?.before[subject.id]?.[window] || event.derivedStates?.after[subject.id]?.[window])
+      || [...context.factIntervals, ...(context.stateFrames ?? [])].some(entry => entry.subject.kind === 'actor' && entry.subject.id === subject.id && entry.facts[window]);
     if (!observed) return false;
   }
   return true;
 }
 
-/**
- * Reconcile actor condition defaults and conditional/stacked/explicit effects matching non-primary teammates
- * on the evaluation clone so teammate attribute reads never trigger missing-fact or stale-switch errors.
- */
+/** Reconcile non-primary teammate defaults and conditional effects on the evaluation clone. */
 export function reconcileTeammateCalculatorEffects(
   project: Project,
   damage: DamageRequest,
@@ -221,8 +201,9 @@ export function reconcileTeammateCalculatorEffects(
   enabledPrimaryIds: ReadonlySet<string>,
   timeMs: number,
   recordId?: string,
+  precomputedContext?: RuntimeBuffContext,
 ): void {
-  const context = projectBuffContext(project, true);
+  const context = precomputedContext ?? projectBuffContext(project, true);
   if (!context) return;
   const members = project.candidate.actors;
   const order = project.timeline.find(record => record.id === recordId)?.order ?? Infinity;
@@ -235,20 +216,13 @@ export function reconcileTeammateCalculatorEffects(
     if (member.id === primaryRecipientId) continue;
     const teammateIntervals = calculatorIntervals(project, member.id, timeMs, recordId);
     const subject = { kind: 'actor' as const, id: member.id };
-    const existing = subjectFacts(damage.facts, subject);
-    if (teammateIntervals.onField === undefined && existing?.onField?.value == null) {
+    if (teammateIntervals.onField === undefined && subjectFacts(damage.facts, subject)?.onField?.value == null) {
       putHitFact(damage.facts ??= [], subject, 'onField', { kind: 'boolean', value: false }, 'preset');
     }
   }
 
-  interface TeammateEffectEntry {
-    ownerId: string;
-    controls: ReturnType<typeof calculatorEffectControls>;
-    sceneId?: string;
-    hasConditionOrInput: boolean;
-    isUnconditionalPermanent: boolean;
-  }
-  const grouped = new Map<string, TeammateEffectEntry[]>();
+  type Entry = { ownerId: string; controls: BuffControlSpec; sceneId?: string; hasConditionOrInput: boolean; isUnconditionalPermanent: boolean };
+  const grouped = new Map<string, Entry[]>();
 
   for (const { id: ownerId, build } of members) {
     if (!build) continue;
@@ -259,31 +233,24 @@ export function reconcileTeammateCalculatorEffects(
       ...(gleamGrants.get(ownerId) ?? []),
       ...(context.sceneGrants.get(ownerId) ?? []),
     ]) {
-      const interval = scene && project.sceneEffects?.find(s => s.definition.id === scene.id && s.startMs <= timeMs && timeMs < s.endMs);
-      if (scene && !interval) continue;
+      if (scene && !project.sceneEffects?.some(s => s.definition.id === scene.id && s.startMs <= timeMs && timeMs < s.endMs)) continue;
       const instances = (context.instances.get(calculationEffectInstanceId(ownerId, effect.identity, null)) ?? [])
-        .filter(instance => effectInstanceInRuntime(instance, context)
-          && instanceActive(instance, position, 'before') !== false);
+        .filter(instance => effectInstanceInRuntime(instance, context) && instanceActive(instance, position, 'before') !== false);
       if (!instances.length) continue;
 
       for (const member of members) {
         if (member.id === primaryRecipientId) continue;
         if (effectRecipientMatches(effect.recipient, ownerId, member.id, buildRecipientIdentity(member.build)) === false) continue;
         const controls = calculatorEffectControls(effect, entity.calculation.bundle, ownerId, member.id, primaryRecipientId);
-        const nonDerivedPredicateFields = bindingFactFields(effect.predicate, ownerId, member.id, primaryRecipientId)
-          .filter(field => !field.fromTrigger && field.key !== scene?.id && !(field.subject?.kind === 'team' && derivedTeamFactKeys.has(field.key)));
-        const valueFields = bindingFactFields(effect.value, ownerId, member.id, primaryRecipientId)
-          .filter(field => !field.fromTrigger && field.key !== 'hpRatio' && field.key !== scene?.id && field.subject?.kind !== 'event'
+        const nonDerivedPredicate = bindingFactFields(effect.predicate, ownerId, member.id, primaryRecipientId)
+          .some(field => !field.fromTrigger && field.key !== scene?.id && !(field.subject?.kind === 'team' && derivedTeamFactKeys.has(field.key)));
+        const hasValue = bindingFactFields(effect.value, ownerId, member.id, primaryRecipientId)
+          .some(field => !field.fromTrigger && field.key !== 'hpRatio' && field.key !== scene?.id && field.subject?.kind !== 'event'
             && !(field.subject?.kind === 'team' && derivedTeamFactKeys.has(field.key)));
+        const hasConditionOrInput = effect.application === 'explicit' || Boolean(effect.windowFact) || nonDerivedPredicate
+          || Boolean(controls.hp) || Boolean(controls.stacks) || hasValue || effect.recipient.role === 'fact-actor';
+        const isUnconditionalPermanent = effect.trigger.kind === 'permanent' && !hasConditionOrInput;
         for (const instance of instances) {
-          const hasConditionOrInput = effect.application === 'explicit'
-            || Boolean(effect.windowFact)
-            || nonDerivedPredicateFields.length > 0
-            || Boolean(controls.hp)
-            || Boolean(controls.stacks)
-            || valueFields.length > 0
-            || effect.recipient.role === 'fact-actor';
-          const isUnconditionalPermanent = effect.trigger.kind === 'permanent' && !hasConditionOrInput;
           const list = grouped.get(instance.id) ?? [];
           list.push({ ownerId, controls, sceneId: scene?.id, hasConditionOrInput, isUnconditionalPermanent });
           grouped.set(instance.id, list);
@@ -303,15 +270,15 @@ export function reconcileTeammateCalculatorEffects(
     }
     for (const { ownerId, controls, sceneId } of entries) {
       if (controls.toggleFact && controls.toggleFact !== sceneId) {
-        const targetSubject = controls.toggleSubject ?? { kind: 'actor' as const, id: ownerId };
-        if (subjectFacts(damage.facts, targetSubject)?.[controls.toggleFact]?.value == null) {
-          putHitFact(damage.facts ??= [], targetSubject, controls.toggleFact, { kind: 'boolean', value: false }, 'preset');
+        const subj = controls.toggleSubject ?? { kind: 'actor' as const, id: ownerId };
+        if (subjectFacts(damage.facts, subj)?.[controls.toggleFact]?.value == null) {
+          putHitFact(damage.facts ??= [], subj, controls.toggleFact, { kind: 'boolean', value: false }, 'preset');
         }
       }
       if (controls.stacks) {
-        const stackSubject = controls.stacks.subject ?? { kind: 'actor' as const, id: ownerId };
-        if (subjectFacts(damage.facts, stackSubject)?.[controls.stacks.key]?.value == null) {
-          putHitFact(damage.facts ??= [], stackSubject, controls.stacks.key, { kind: 'quantity', unit: 'count', value: 0 }, 'preset');
+        const subj = controls.stacks.subject ?? { kind: 'actor' as const, id: ownerId };
+        if (subjectFacts(damage.facts, subj)?.[controls.stacks.key]?.value == null) {
+          putHitFact(damage.facts ??= [], subj, controls.stacks.key, { kind: 'quantity', unit: 'count', value: 0 }, 'preset');
         }
       }
       for (const field of controls.fields) {

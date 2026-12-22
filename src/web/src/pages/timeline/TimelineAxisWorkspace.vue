@@ -143,7 +143,7 @@ const selectedBuffBar = computed<ProjectedBuffBar | undefined>(() => {
     if (exact) return exact;
   }
   if (buffEntry) {
-    return allBars.find(bar => bar.isConfirmedRecord && bar.recordId === buffEntry.id);
+    return allBars.find(bar => bar.meta.isConfirmedRecord && bar.recordId === buffEntry.id);
   }
   return undefined;
 });
@@ -195,7 +195,7 @@ function closeFloatingInspector() {
 
 function selectCursorBuff(bar: ProjectedBuffBar) {
   props.axisEditorStore.setLayerVisible('buffs', true);
-  if (bar.isConfirmedRecord && bar.recordId) {
+  if (bar.meta.isConfirmedRecord && bar.recordId) {
     selectedId.value = bar.recordId;
     props.axisEditorStore.selectBuffBar(bar.id, [bar.recordId]);
   } else {
@@ -395,15 +395,16 @@ function batchContext(): TimelineBatchContext {
   const editor = props.axisEditorStore;
   return {
     project: store.project,
-    selectedIds: editor.selectedIds,
-    fallbackSelectedId: store.selectedId,
+    selectedIds: editor.selectedIds.length ? editor.selectedIds : store.selectedId ? [store.selectedId] : [],
     lockedLayers: editor.lockedLayers,
     customDurations: editor.customDurations,
     timing: store.project.timing,
     command: (edit: (draft: Project) => void, options?: { skipBuffSpawn?: boolean }) =>
       store.command(edit, { alreadyExpanded: true, ...options }),
-    setSelection: editor.setSelection,
-    setSelectedId: (id: string) => { selectedId.value = id; },
+    applySelection: (ids: string[], activeId?: string) => {
+      editor.setSelection(ids);
+      selectedId.value = activeId ?? ids[0] ?? '';
+    },
   };
 }
 
@@ -434,7 +435,7 @@ function jumpToRecord(id: string) {
     const view = props.axisHelpers.projectTimelineView(project.value, props.axisStore.projectionResult, editor.customDurations);
     const bar = [...view.byActor.values()]
       .flatMap(lane => lane.buffs)
-      .find(entry => entry.isConfirmedRecord && entry.recordId === buff.id);
+      .find(entry => entry.meta.isConfirmedRecord && entry.recordId === buff.id);
     editor.setLayerVisible('buffs', true);
     if (bar) editor.selectBuffBar(bar.id, [buff.id]);
     else editor.setSelection([buff.id]);

@@ -5,8 +5,8 @@ import { createAccount, cloneAccount, parseAccount, equipArtifact, artifactOwner
 import { previewEnkaImport, confirmEnkaImport } from '../../../src/web/src/domain/imports/enka-import';
 import { getWeapon } from '@leyline/game-data';
 import { resolveBuild, evaluateDamage, evaluateTimeline } from '@leyline/engine';
-import { addActorFromBuild, addSkillHit, defaultEnemy } from '../../../src/web/src/domain/workbench/real-project';
-import { createEmptyProject } from '../../../src/web/src/domain/workbench/workbench-project';
+import { addActorFromBuild, addSkillHit, defaultEnemy } from '../../../src/web/src/domain/workbench/project-mutations';
+import { createEmptyProject } from '../../../src/web/src/domain/workbench/project-mutations';
 const path='.references/enka/official-example.json';
 describe.skipIf(!existsSync(path))('Enka official documented public showcase (actual response)',()=>{
   it('preserves observed cultivation and isolates equipment snapshots from physical inventory',async()=>{

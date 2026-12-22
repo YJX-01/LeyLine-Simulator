@@ -2,9 +2,9 @@ import {
   projectSchema,
   type Project,
   type TimelineBuff,
-  type TimelineExpansionConflict,
 } from '@leyline/schema';
-import { nextRecordId } from '../../workbench/workbench-project';
+import { clonePlain } from '../../shared/clone';
+import { nextRecordId } from '../../workbench/project-mutations';
 import { estimateActionTiming } from '../actions/timeline-actions';
 import { clampTimeMs, TIMELINE_MAX_MS } from '../actions/timeline-scale';
 import { nextTimelineBuffId } from '../editing/buff-edit';
@@ -35,22 +35,6 @@ export interface TimelineClipboard {
   objectiveSelectedIds?: string[];
 }
 
-export interface BatchCloneOutcome {
-  status: BatchCommandStatus;
-  clonedIds: string[];
-  blockedLayers: EditableLayerId[];
-  conflicts?: TimelineExpansionConflict[];
-  message: string;
-}
-
-export interface BatchPasteOutcome {
-  status: BatchCommandStatus;
-  pastedIds: string[];
-  blockedLayers: EditableLayerId[];
-  conflicts?: TimelineExpansionConflict[];
-  message: string;
-}
-
 export function copyTimelineRecords(project: Project, recordIds: ReadonlySet<string>): TimelineClipboard | null {
   const directTimelineIds = new Set(
     project.timeline.filter(entry => recordIds.has(entry.id)).map(entry => entry.id),
@@ -68,8 +52,8 @@ export function copyTimelineRecords(project: Project, recordIds: ReadonlySet<str
   const included = project.objective.damageIds && new Set(project.objective.damageIds);
   return {
     originMs,
-    records: selected.map(entry => JSON.parse(JSON.stringify(entry)) as Project['timeline'][number]),
-    ...(selectedBuffs.length ? { buffs: selectedBuffs.map(entry => JSON.parse(JSON.stringify(entry)) as TimelineBuff) } : {}),
+    records: selected.map(entry => clonePlain(entry)),
+    ...(selectedBuffs.length ? { buffs: selectedBuffs.map(entry => clonePlain(entry)) } : {}),
     objectiveSelectedIds: selected.filter(entry => entry.kind === 'damage' && (!included || included.has(entry.id))).map(entry => entry.id),
   };
 }
@@ -115,7 +99,7 @@ export function pasteTimelineRecords(
   const clones: Project['timeline'][number][] = [];
 
   for (const source of eligible) {
-    const clone = JSON.parse(JSON.stringify(source)) as Project['timeline'][number];
+    const clone = clonePlain(source);
     const newId = idMap.get(source.id)!;
     clone.id = newId;
     clone.timeMs = clampTimeMs(safeTarget + (source.timeMs - clipboard.originMs));
@@ -175,7 +159,7 @@ export function pasteTimelineRecords(
 
   const buffClones: TimelineBuff[] = [];
   for (const source of eligibleBuffs) {
-    const clone = JSON.parse(JSON.stringify(source)) as TimelineBuff;
+    const clone = clonePlain(source);
     const durationMs = Math.max(1, source.endMs - source.startMs);
     const maxStart = Math.max(0, TIMELINE_MAX_MS - durationMs);
     const startMs = Math.max(0, Math.min(maxStart, Math.round(safeTarget + (source.startMs - clipboard.originMs))));
@@ -249,101 +233,99 @@ export function cloneTimelineSelection(
 
 export function runBatchCloneSelection(
   ctx: TimelineBatchContext,
-): BatchCloneOutcome {
+) {
   const { activeCount, unlockedIds, lockedSelectionLayers } = resolveUnlockedSelectionIds(
     ctx.project,
     ctx.selectedIds,
     ctx.lockedLayers,
-    ctx.fallbackSelectedId,
   );
-  if (!activeCount) return { status: 'empty', clonedIds: [], blockedLayers: [], message: '' };
+  if (!activeCount) return { status: 'empty' as BatchCommandStatus, clonedIds: [] as string[], blockedLayers: [] as EditableLayerId[], message: '' };
   if (!unlockedIds.size) {
     return {
-      status: 'locked',
-      clonedIds: [],
+      status: 'locked' as BatchCommandStatus,
+      clonedIds: [] as string[],
       blockedLayers: lockedSelectionLayers,
       message: formatLockedLayerMessage(lockedSelectionLayers, false),
     };
   }
   const clipboard = copyTimelineRecords(ctx.project, unlockedIds);
   if (!clipboard) {
-    return { status: 'noop', clonedIds: [], blockedLayers: [], message: '' };
+    return { status: 'noop' as BatchCommandStatus, clonedIds: [] as string[], blockedLayers: [] as EditableLayerId[], message: '' };
   }
   const lockedCloneLayers = editableLayerOrder.filter(layer =>
     ctx.lockedLayers[layer] && clipboard.records.some(rec => recordLayerOf(rec) === layer),
   );
   if (lockedCloneLayers.length > 0) {
     return {
-      status: 'locked',
-      clonedIds: [],
+      status: 'locked' as BatchCommandStatus,
+      clonedIds: [] as string[],
       blockedLayers: lockedCloneLayers,
       message: formatLockedLayerMessage(lockedCloneLayers, true),
     };
   }
-  const snapshot = JSON.parse(JSON.stringify(ctx.project)) as Project;
+  const snapshot = clonePlain(ctx.project);
   const clonedIds = cloneTimelineSelection(snapshot, unlockedIds, ctx.customDurations);
   if (!clonedIds.length) {
-    return { status: 'noop', clonedIds: [], blockedLayers: [], message: '' };
+    return { status: 'noop' as BatchCommandStatus, clonedIds: [] as string[], blockedLayers: [] as EditableLayerId[], message: '' };
   }
   const impact = emptyImpact();
   collectTimelineDiffAgainstLocks(ctx.project, snapshot, ctx.lockedLayers, impact);
   if (impact.blockedIds.size > 0) {
     return {
-      status: 'locked',
-      clonedIds: [],
+      status: 'locked' as BatchCommandStatus,
+      clonedIds: [] as string[],
       blockedLayers: impact.blockedLayers,
       message: formatLockedLayerMessage(impact.blockedLayers, true),
     };
   }
   ctx.command(draft => applyTimelineSnapshot(draft, snapshot), { skipSpawn: true, skipBuffSpawn: true });
-  ctx.setSelection(clonedIds);
-  ctx.setSelectedId(clonedIds[0]);
+  ctx.applySelection(clonedIds, clonedIds[0]);
   return {
-    status: 'applied',
+    status: 'applied' as BatchCommandStatus,
     clonedIds,
-    blockedLayers: [],
+    blockedLayers: [] as EditableLayerId[],
     message: `已克隆 ${clonedIds.length} 条记录`,
   };
 }
 
 export function runPasteClipboard(
-  ctx: Pick<TimelineBatchContext, 'project' | 'lockedLayers' | 'timing' | 'command' | 'setSelection' | 'setSelectedId'>,
+  ctx: Pick<TimelineBatchContext, 'project' | 'lockedLayers' | 'timing' | 'command' | 'applySelection'>,
   clipboard: TimelineClipboard,
   targetMs: number,
-): BatchPasteOutcome {
+) {
   const lockedClipboardLayers = editableLayerOrder.filter(layer =>
     ctx.lockedLayers[layer] && clipboard.records.some(rec => recordLayerOf(rec) === layer),
   );
   if (lockedClipboardLayers.length > 0) {
     const allLocked = clipboard.records.every(rec => isRecordOnLockedLayer(rec, ctx.lockedLayers)) && !clipboard.buffs?.length;
     return {
-      status: 'locked',
-      pastedIds: [],
+      status: 'locked' as BatchCommandStatus,
+      pastedIds: [] as string[],
       blockedLayers: lockedClipboardLayers,
       message: formatLockedLayerMessage(lockedClipboardLayers, !allLocked),
     };
   }
-  const snapshot = JSON.parse(JSON.stringify(ctx.project)) as Project;
+  const snapshot = clonePlain(ctx.project);
   const pastedIds = pasteTimelineRecords(snapshot, clipboard, targetMs);
   if (!pastedIds.length) {
-    return { status: 'noop', pastedIds: [], blockedLayers: [], message: '' };
+    return { status: 'noop' as BatchCommandStatus, pastedIds: [] as string[], blockedLayers: [] as EditableLayerId[], message: '' };
   }
   const impact = emptyImpact();
   collectTimelineDiffAgainstLocks(ctx.project, snapshot, ctx.lockedLayers, impact);
   if (impact.blockedIds.size > 0) {
     return {
-      status: 'locked',
-      pastedIds: [],
+      status: 'locked' as BatchCommandStatus,
+      pastedIds: [] as string[],
       blockedLayers: impact.blockedLayers,
       message: formatLockedLayerMessage(impact.blockedLayers, true),
     };
   }
   ctx.command(draft => applyTimelineSnapshot(draft, snapshot), { skipSpawn: true, skipBuffSpawn: true });
-  ctx.setSelectedId(pastedIds[0]);
+  ctx.applySelection([pastedIds[0]], pastedIds[0]);
   return {
-    status: 'applied',
+    status: 'applied' as BatchCommandStatus,
     pastedIds,
-    blockedLayers: [],
+    blockedLayers: [] as EditableLayerId[],
     message: `已粘贴 ${pastedIds.length} 条记录`,
   };
 }

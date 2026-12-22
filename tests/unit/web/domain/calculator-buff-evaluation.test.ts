@@ -4,11 +4,11 @@ import type { Build, DamageRequest, Value } from '@leyline/schema';
 import {
   calculatorBuffChoices,
   evaluateCalculatorBuffChoices,
+  mergeEvaluationChoices,
   type CalculatorBuffEvaluationEntry,
 } from '../../../../src/web/src/domain/calculator/buffs';
-import { mergeEvaluationChoices } from '../../../../src/web/src/domain/calculator/buffs/choice-evaluation';
-import { addActorFromBuild, addSelectedHit } from '../../../../src/web/src/domain/workbench/real-project';
-import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
+import { addActorFromBuild, addSelectedHit } from '../../../../src/web/src/domain/workbench/project-mutations';
+import { createEmptyProject } from '../../../../src/web/src/domain/workbench/project-mutations';
 
 const DISPLAY_KEYS = [
   'source',
@@ -40,8 +40,7 @@ function makeEntry(overrides: Partial<CalculatorBuffEvaluationEntry> = {}): Calc
     checked: true,
     explicit: false,
     disabled: false,
-    requirements: [],
-    fields: [],
+    controls: { requirements: [], fields: [] },
     ...overrides,
   };
 }
@@ -51,13 +50,13 @@ describe('mergeEvaluationChoices', () => {
     const baseReq = { key: 'flagA', subject: { kind: 'actor' as const, id: 'owner-1' }, value: boolVal(true) };
     const extraReq = { key: 'flagB', subject: { kind: 'actor' as const, id: 'owner-1' }, value: boolVal(true) };
     const first = makeEntry({
-      requirements: [baseReq],
+      controls: { requirements: [baseReq], fields: [] },
       modifiers: [{ id: 'mod-1', target: 'attribute.attackPercent' }],
       checked: true,
       inherent: true,
     });
     const second = makeEntry({
-      requirements: [baseReq, extraReq],
+      controls: { requirements: [baseReq, extraReq], fields: [] },
       modifiers: [{ id: 'mod-2', target: 'attribute.critRate' }],
       checked: false,
       inherent: false,
@@ -65,31 +64,31 @@ describe('mergeEvaluationChoices', () => {
 
     const merged = mergeEvaluationChoices([first, second]);
     expect(merged).toHaveLength(1);
-    expect(merged[0].requirements).toEqual([baseReq]);
-    expect(merged[0].optionalRequirements).toEqual([extraReq]);
+    expect(merged[0].controls.requirements).toEqual([baseReq]);
+    expect(merged[0].controls.optionalRequirements).toEqual([extraReq]);
     expect(merged[0].modifiers).toHaveLength(2);
     expect(merged[0].checked).toBe(true);
     expect(merged[0].inherent).toBe(false);
     // Input entries must remain untouched.
     expect(first.modifiers).toHaveLength(1);
-    expect(first.requirements).toEqual([baseReq]);
+    expect(first.controls.requirements).toEqual([baseReq]);
   });
 
   it('collapses distinct count tiers into descending anyRequirements', () => {
     const commonReq = { key: 'active', subject: { kind: 'actor' as const, id: 'owner-1' }, value: boolVal(true) };
     const tier1 = makeEntry({
-      requirements: [commonReq, { key: 'stacks', subject: { kind: 'actor', id: 'owner-1' }, value: countVal(1) }],
+      controls: { requirements: [commonReq, { key: 'stacks', subject: { kind: 'actor', id: 'owner-1' }, value: countVal(1) }], fields: [] },
       checked: false,
     });
     const tier3 = makeEntry({
-      requirements: [commonReq, { key: 'stacks', subject: { kind: 'actor', id: 'owner-1' }, value: countVal(3) }],
+      controls: { requirements: [commonReq, { key: 'stacks', subject: { kind: 'actor', id: 'owner-1' }, value: countVal(3) }], fields: [] },
       checked: true,
     });
 
     const merged = mergeEvaluationChoices([tier1, tier3]);
     expect(merged).toHaveLength(1);
-    expect(merged[0].requirements).toEqual([commonReq]);
-    expect(merged[0].anyRequirements).toEqual([
+    expect(merged[0].controls.requirements).toEqual([commonReq]);
+    expect(merged[0].controls.anyRequirements).toEqual([
       [
         [{ key: 'stacks', subject: { kind: 'actor', id: 'owner-1' }, value: countVal(3) }],
         [{ key: 'stacks', subject: { kind: 'actor', id: 'owner-1' }, value: countVal(1) }],
@@ -157,11 +156,8 @@ describe('evaluateCalculatorBuffChoices', () => {
       expect(pure.inherent).toBe(full.inherent);
       expect(pure.relevant).toBe(full.relevant);
       expect(pure.modifiers).toEqual(full.modifiers);
-      expect(pure.requirements).toEqual(full.requirements);
-      expect(pure.optionalRequirements).toEqual(full.optionalRequirements);
-      expect(pure.anyRequirements).toEqual(full.anyRequirements);
-      expect(pure.fields).toEqual(full.fields);
-      expect(pure.timing).toEqual(full.timing);
+      expect(pure.controls).toEqual(full.controls);
+      expect(pure.trigger).toEqual(full.trigger);
     }
   }, 20000);
 });

@@ -1,8 +1,15 @@
 <script setup lang="ts">
-import { computed, ref, shallowRef, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import { DEFAULT_PROJECT_TIMING, definitionKey, type Project, type ProjectTimingSettings } from '@leyline/schema';
-import { useTimelineEditorActions } from '../../../composables/timeline/use-timeline-editor-actions';
-import { useTimelineEditorCommands } from '../../../composables/timeline/use-timeline-editor-commands';
+import type { ActiveContextMenu } from '../../../composables/timeline/context-menu-builders';
+import { createTimelineContextMenuHandlers } from '../../../composables/timeline/context-menu-handlers';
+import { createTimelineEditorRecordActions } from '../../../composables/timeline/editor-record-actions';
+import { createTimelineEditorStateBuffActions } from '../../../composables/timeline/editor-state-buff-actions';
+import {
+  createTimelineKeydownHandler,
+  handlePointerClickRelease,
+  isKeyboardFocusedControl,
+} from '../../../composables/timeline/keyboard-shortcuts';
 import { useErrorToast } from '../../../composables/ui/use-error-toast';
 import { defaultEnemy } from '../../../domain/workbench/axis-input';
 import {
@@ -12,6 +19,7 @@ import {
   createOnFieldResolver,
   listActorStateVariables,
   projectTimelineView,
+  type TimelineBatchContext,
 } from '../../../domain/timeline';
 import { useAxisEditorStore } from '../../../stores/axis/axis-editor';
 import { useAxisWorkspaceStore } from '../../../stores/axis/axis-workspace';
@@ -153,17 +161,17 @@ const activeBuffKeysAtCursor = computed(() => {
   for (const lane of projection.value.byActor.values()) {
     for (const bar of lane.buffs) {
       if (bar.disabled || bar.startMs > at || bar.endMs < at) continue;
-      if (bar.effectRef) {
-        active.add(`${bar.ownerId}/${definitionKey(bar.effectRef)}`);
-        recordActiveId(bar.ownerId, bar.effectRef.id);
+      if (bar.meta.effectRef) {
+        active.add(`${bar.ownerId}/${definitionKey(bar.meta.effectRef)}`);
+        recordActiveId(bar.ownerId, bar.meta.effectRef.id);
       }
     }
   }
   for (const bar of projection.value.globalBuffs) {
     if (bar.disabled || bar.startMs > at || bar.endMs < at) continue;
-    if (bar.effectRef) {
-      active.add(`${bar.ownerId}/${definitionKey(bar.effectRef)}`);
-      recordActiveId(bar.ownerId, bar.effectRef.id);
+    if (bar.meta.effectRef) {
+      active.add(`${bar.ownerId}/${definitionKey(bar.meta.effectRef)}`);
+      recordActiveId(bar.ownerId, bar.meta.effectRef.id);
     }
   }
   for (const entry of axis.project.buffs ?? []) {
@@ -213,59 +221,43 @@ function fitScale() {
   }
 }
 
-const {
-  selectActorSmart,
-  handleQuickAction,
-  handleSelectPaletteAction,
-  handleToggleStance,
-  handleRecordDamageChoice,
-  handleRecordStandaloneReaction,
-  handleRecordBuffChoice,
-  handleUpdateEnemy,
-  openMonsterEditor,
-  handleParticlePickup,
-  handleEnergyReading,
-  handleSelectRecord,
-  handleSelectBuffBar,
-  handleSelectStateItem,
-  handleQuickStateChoice,
-  handleMoveStateOverride,
-  handleSelectMany,
-  handleClearSelection,
-  isRecordLocked,
-  handleMoveRecord,
-  handleMoveBuffToActor,
-  handleShiftSelection,
-  handleResizeAction,
-  handleResizeInterval,
-  handleResizeBuff,
-  deleteActiveSelection,
-  cutActiveSelection,
-  copyActiveSelection,
-  pasteClipboard,
-  cloneActiveSelection,
-  handleSaveProjectTiming,
-  handleSaveDefaultTiming,
-  handleResetDefaultTiming,
-  loadSavedTeam,
-} = useTimelineEditorActions({
-  session: {
-    axis,
-    editor,
-    preferences,
-    feedback: { error, statusHint },
-  },
-  view: {
-    effectiveProjectTiming,
-    activeActorActionPalette,
-    projection,
-  },
-  selection: {
-    onFieldActorId,
-    selectedSkillId,
-    hitIndex,
-  },
+const session = { axis, editor, preferences, feedback: { error, statusHint } };
+
+function batchContext(): TimelineBatchContext {
+  return {
+    project: axis.project,
+    selectedIds: editor.selectedIds.length ? editor.selectedIds : axis.selectedId ? [axis.selectedId] : [],
+    lockedLayers: editor.lockedLayers,
+    customDurations: editor.customDurations,
+    timing: axis.project.timing,
+    command: (edit: (draft: Project) => void, cmdOptions?: { skipSpawn?: boolean; skipBuffSpawn?: boolean }) =>
+      axis.command(edit, { alreadyExpanded: true, ...cmdOptions }),
+    applySelection: (ids: string[], activeId?: string) => {
+      editor.setSelection(ids);
+      axis.selectedId = activeId ?? ids[0] ?? '';
+    },
+  };
+}
+
+const stateBuffActions = createTimelineEditorStateBuffActions({ session, projection, batchContext });
+const recordActions = createTimelineEditorRecordActions({
+  session,
+  selection: { effectiveProjectTiming, activeActorActionPalette, onFieldActorId, selectedSkillId, hitIndex },
+  batchContext,
+  deleteSelectedStateOverride: stateBuffActions.deleteSelectedStateOverride,
 });
+const {
+  selectActorSmart, handleQuickAction, handleSelectPaletteAction, handleToggleStance,
+  handleRecordDamageChoice, handleRecordStandaloneReaction, handleSelectRecord, handleSelectMany,
+  handleClearSelection, isRecordLocked, handleMoveRecord, handleShiftSelection, handleResizeAction,
+  deleteActiveSelection, cutActiveSelection, copyActiveSelection, pasteClipboard, cloneActiveSelection,
+} = recordActions;
+const {
+  handleRecordBuffChoice, handleUpdateEnemy, openMonsterEditor, handleParticlePickup, handleEnergyReading,
+  handleSelectBuffBar, handleSelectStateItem, handleQuickStateChoice, handleMoveStateOverride,
+  handleMoveBuffToActor, handleResizeInterval, handleResizeBuff, handleSaveProjectTiming,
+  handleSaveDefaultTiming, handleResetDefaultTiming, loadSavedTeam,
+} = stateBuffActions;
 
 function locateRecord(targetId: string, fallbackActorId: string) {
   const targetRecord = axis.project.timeline.find(entry => entry.id === targetId);
@@ -281,57 +273,68 @@ function locateRecord(targetId: string, fallbackActorId: string) {
   root?.querySelector<HTMLElement>(`[data-record-id="${escaped}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 
+const contextMenu = ref<ActiveContextMenu | null>(null);
+const commandActions = {
+  records: {
+    selectActorSmart,
+    handleQuickAction,
+    triggerActionSlotShortcut: (slotId: Parameters<NonNullable<InstanceType<typeof TimelineQuickBar>['triggerSlotByShortcut']>>[0]) =>
+      quickBarRef.value?.triggerSlotByShortcut(slotId) ?? false,
+    handleMoveRecord,
+    isRecordLocked,
+    handleClearSelection,
+  },
+  inserts: {
+    recordDamageChoice: handleRecordDamageChoice,
+    recordBuffChoice: handleRecordBuffChoice,
+    quickStateChoice: handleQuickStateChoice,
+    selectBuffBar: handleSelectBuffBar,
+  },
+  clipboard: {
+    deleteSelection: deleteActiveSelection,
+    cutSelection: cutActiveSelection,
+    copySelection: copyActiveSelection,
+    pasteClipboard,
+    cloneSelection: cloneActiveSelection,
+  },
+};
+
 const {
-  contextMenu,
   openRecordContextMenu,
   openBuffContextMenu,
   openStateContextMenu,
   openLaneContextMenu,
   openRulerContextMenu,
   handleContextMenuSelect,
-} = useTimelineEditorCommands({
-  session: {
-    axis,
-    editor,
-    preferences,
-    feedback: { error, statusHint },
-  },
-  choices: {
-    projection,
-    damageChoices: damageChoicesBundle,
-    buffChoices: buffChoicesBundle,
-  },
-  transport: {
-    pause,
-    togglePlay,
-    fitScale,
-    ensureCursorVisible: () => canvasRef.value?.ensureCursorVisible(),
-    locateRecord,
-  },
-  actions: {
-    records: {
-      selectActorSmart,
-      handleQuickAction,
-      triggerActionSlotShortcut: slotId => quickBarRef.value?.triggerSlotByShortcut(slotId) ?? false,
-      handleMoveRecord,
-      isRecordLocked,
-      handleClearSelection,
-    },
-    inserts: {
-      recordDamageChoice: handleRecordDamageChoice,
-      recordBuffChoice: handleRecordBuffChoice,
-      quickStateChoice: handleQuickStateChoice,
-      selectBuffBar: handleSelectBuffBar,
-    },
-    clipboard: {
-      deleteSelection: deleteActiveSelection,
-      cutSelection: cutActiveSelection,
-      copySelection: copyActiveSelection,
-      pasteClipboard,
-      cloneSelection: cloneActiveSelection,
-    },
-  },
+} = createTimelineContextMenuHandlers({
+  session,
+  choices: { projection, buffChoices: buffChoicesBundle },
+  contextMenu,
+  transport: { pause, fitScale, locateRecord },
+  actions: commandActions,
   onOpenAnalysis: (target, payload) => emit('open-analysis', target, payload),
+});
+
+const handleKeydown = createTimelineKeydownHandler({
+  session,
+  choices: { projection, damageChoices: damageChoicesBundle, buffChoices: buffChoicesBundle },
+  transport: { pause, togglePlay, fitScale, ensureCursorVisible: () => canvasRef.value?.ensureCursorVisible() },
+  actions: commandActions,
+  clearContextMenu: () => { contextMenu.value = null; },
+});
+
+onMounted(() => {
+  const active = document.activeElement;
+  if (active instanceof HTMLElement && active.matches('button, [role="button"]') && !active.closest('dialog, [role="menu"]') && !isKeyboardFocusedControl(active)) {
+    active.blur();
+  }
+  window.addEventListener('keydown', handleKeydown);
+  window.addEventListener('click', handlePointerClickRelease, true);
+});
+onBeforeUnmount(() => {
+  pause();
+  window.removeEventListener('keydown', handleKeydown);
+  window.removeEventListener('click', handlePointerClickRelease, true);
 });
 </script>
 

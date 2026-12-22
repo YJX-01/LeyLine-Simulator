@@ -12,15 +12,17 @@ import {
   type ProjectReaction,
   type Talent,
 } from '@leyline/schema';
-import { buffFactNames } from '../../domain/calculator/buffs/labels';
-import type {
-  CalculatorAbsorbedElementSpec,
-  CalculatorMainPageEventField,
-  CalculatorPersonalInfusionSpec,
-  CalculatorRadianceSpec,
+import {
+  buffFactNames,
+  inputNames,
+  radianceLabels,
+  reactionNames,
+  stellarStages,
+  type CalculatorAbsorbedElementSpec,
+  type CalculatorMainPageEventField,
+  type CalculatorPersonalInfusionSpec,
+  type CalculatorRadianceSpec,
 } from '../../domain/calculator';
-import { reactionNames } from '../../domain/calculator/factors';
-import { inputNames, radianceLabels, stellarStages } from '../../domain/calculator';
 import { realElementLabel } from '../../domain/shared/workbench-labels';
 import GameIcon from '../ui/GameIcon.vue';
 import NumberStepper from '../ui/NumberStepper.vue';

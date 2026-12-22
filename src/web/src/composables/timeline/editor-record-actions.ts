@@ -1,3 +1,5 @@
+import type { ComputedRef, Ref } from 'vue';
+import type { ProjectTimingSettings } from '@leyline/schema';
 import { getReactionCalculationBundle, stellarSwirlCoefficients } from '@leyline/game-data';
 import { defaultTransformativeElement, type CalculatorHitChoice } from '../../domain/calculator';
 import {
@@ -15,23 +17,36 @@ import {
   runPasteClipboard,
   runQuickAddAction,
   sortTimelineRecords,
+  type ActorActionPalette,
   type PaletteActionChoice,
   type QuickActionKind,
+  type TimelineBatchContext,
 } from '../../domain/timeline';
 import {
   addSelectedHit,
   addSingleContributorReaction,
   singleContributorLunarElements,
   type SingleContributorReaction,
-} from '../../domain/workbench/real-project';
+} from '../../domain/workbench/project-mutations';
 import {
   resolveActionResizeBounds,
   resolveNextActorStance,
   resolveRangeSelectionIds,
 } from './editor-rules';
-import type { TimelineEditorRecordActionsContext } from './editor-types';
+import type { TimelineEditorSession } from './keyboard-shortcuts';
 
-export type { TimelineEditorRecordActionsContext } from './editor-types';
+export type TimelineEditorRecordActionsContext = {
+  session: TimelineEditorSession;
+  selection: {
+    effectiveProjectTiming: ComputedRef<ProjectTimingSettings>;
+    activeActorActionPalette?: ComputedRef<ActorActionPalette | null>;
+    onFieldActorId: ComputedRef<string | undefined>;
+    selectedSkillId: Ref<string>;
+    hitIndex: Ref<number>;
+  };
+  batchContext: () => TimelineBatchContext;
+  deleteSelectedStateOverride: () => boolean;
+};
 
 function applyOutcomeFeedback(
   ctx: TimelineEditorRecordActionsContext,
@@ -59,7 +74,7 @@ function createClipboardHandlers(ctx: TimelineEditorRecordActionsContext) {
     const outcome = runBatchDeleteSelection(ctx.batchContext(), 'cut');
     if (outcome.status === 'applied') editor.clearBuffBarSelection();
     applyOutcomeFeedback(ctx, outcome);
-    if (!outcome.clipboard) return false;
+    if (!('clipboard' in outcome) || !outcome.clipboard) return false;
     editor.clipboard = outcome.clipboard;
     return true;
   }

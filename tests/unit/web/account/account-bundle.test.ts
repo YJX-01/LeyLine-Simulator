@@ -12,8 +12,8 @@ import {
   type FullAccountRecord,
 } from '../../../../src/web/src/domain/account/account-bundle';
 import { buildRollBasis } from '../../../../src/web/src/domain/account/effective-roll-basis';
-import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
-import { addActorFromBuild } from '../../../../src/web/src/domain/workbench/real-project';
+import { createEmptyProject } from '../../../../src/web/src/domain/workbench/project-mutations';
+import { addActorFromBuild } from '../../../../src/web/src/domain/workbench/project-mutations';
 import { packDocument } from '../../../../src/web/src/domain/shared/content-document';
 
 describe('account bundle domain operations', () => {

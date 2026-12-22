@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { evaluateTimeline, spawnActionChildren, summarizeTimelineSchedule } from '@leyline/engine';
 import { OPTIMAL_ACTION_DELAYS_MS, projectSchema } from '@leyline/schema';
 import { hydrateProjectActionStates } from '../../../../src/web/src/domain/workbench/action-states-hydration';
-import { addActorFromBuild, addFieldChange, addSkillAction, defaultEnemy } from '../../../../src/web/src/domain/workbench/real-project';
+import { addActorFromBuild, addFieldChange, addSkillAction, defaultEnemy } from '../../../../src/web/src/domain/workbench/project-mutations';
 import { moveTimelineRecord } from '../../../../src/web/src/domain/timeline';
 import { projectTimelineView } from '../../../../src/web/src/domain/timeline';
-import { createEmptyProject } from '../../../../src/web/src/domain/workbench/workbench-project';
+import { createEmptyProject } from '../../../../src/web/src/domain/workbench/project-mutations';
 import { loadTestBuild } from '../../../helpers/timeline-action-fixture';
 
 describe('summon tick particles, non-uniform particle distributions, Furina Salon members, and editable derived pickups', () => {

@@ -1,5 +1,6 @@
 import type { Project } from '@leyline/schema';
 import { markRaw, toRaw } from 'vue';
+import { clonePlain } from '../../domain/shared/clone';
 import { fileSignature } from '../../domain/shared/file-signature';
 
 const heavyCanonicalCache = new WeakMap<object, { guard: string; json: string }>();
@@ -76,7 +77,7 @@ export function markHeavySubtreesRaw<T extends Project>(input: T): T {
 
 function clonePlainLight<T>(value: T): T {
   if (value === undefined) return value;
-  return JSON.parse(JSON.stringify(value)) as T;
+  return clonePlain(toRaw(value));
 }
 
 /**

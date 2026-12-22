@@ -333,7 +333,7 @@ function slotKeycap(index: number, fallback?: string): string {
 
 function damageOptionTooltip(option: TimelineQuickDamageOption, index: number): string {
   const key = slotKeycap(index, option.shortcutKey);
-  const lines = [`${option.choice.skillName} ${option.choice.name}`];
+  const lines = [`${option.choice.icon.title} ${option.choice.name}`];
   if (key) lines.push(`快捷键 ${key}`);
   if (option.choice.scaling) lines.push(`倍率 ${option.choice.scaling}`);
   if (option.choice.note) lines.push(option.choice.note);
@@ -342,7 +342,7 @@ function damageOptionTooltip(option: TimelineQuickDamageOption, index: number): 
 
 function buffOptionTooltip(option: TimelineQuickBuffOption, index: number): string {
   const key = slotKeycap(index, option.shortcutKey);
-  return `${option.label}${key ? `\n快捷键 ${key}` : ''}\n${option.summary}`;
+  return `${option.label}${key ? `\n快捷键 ${key}` : ''}\n${option.display.summary}`;
 }
 
 function stateOptionTooltip(option: ActorStateVariableOption, index: number): string {
@@ -609,7 +609,7 @@ function submitEnergy() {
         <template v-if="project.candidate.actors.length">
           <button
             v-for="(option, index) in quickDamages"
-            :key="`${option.choice.skillId}-${option.choice.hitId}`"
+            :key="`${option.choice.skillId}-${option.choice.ref.hitId}`"
             type="button"
             class="ui-action soft quick-choice-btn"
             data-size="md"

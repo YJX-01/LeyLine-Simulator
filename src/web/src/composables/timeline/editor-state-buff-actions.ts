@@ -1,3 +1,4 @@
+import type { ComputedRef } from 'vue';
 import type { Enemy, ProjectTimingSettings, Value } from '@leyline/schema';
 import {
   addTimelineBuff,
@@ -9,6 +10,8 @@ import {
   type ActorStateVariableOption,
   type ProjectedBuffBar,
   type ProjectedStateItem,
+  type TimelineBatchContext,
+  type TimelineProjection,
   type TimelineQuickBuffOption,
 } from '../../domain/timeline';
 import {
@@ -17,7 +20,7 @@ import {
   updateStateOverride,
   upsertStateOverrideInterval,
 } from '../../domain/workbench/state-override';
-import { addFieldChange, addParticlePickup } from '../../domain/workbench/real-project';
+import { addFieldChange, addParticlePickup } from '../../domain/workbench/project-mutations';
 import type { SavedTeam } from '../../stores/library/saved-teams';
 import {
   computeBuffResizeRange,
@@ -30,14 +33,13 @@ import {
   resolveRangeSelectionIds,
   resolveRecordDisplayName,
 } from './editor-rules';
-import type { TimelineEditorStateBuffActionsContext } from './editor-types';
+import type { TimelineEditorSession } from './keyboard-shortcuts';
 
-export type { TimelineEditorStateBuffActionsContext } from './editor-types';
-
-export interface TimelineBuffInsertOptions {
-  startMs?: number;
-  durationMs?: number;
-}
+export type TimelineEditorStateBuffActionsContext = {
+  session: TimelineEditorSession;
+  projection: ComputedRef<TimelineProjection>;
+  batchContext: () => TimelineBatchContext;
+};
 
 function createEnergyAndTimingHandlers(ctx: TimelineEditorStateBuffActionsContext) {
   const { axis, editor, preferences, feedback } = ctx.session;
@@ -114,7 +116,7 @@ export function createTimelineEditorStateBuffActions(ctx: TimelineEditorStateBuf
   const { error, statusHint } = feedback;
   const { projection } = ctx;
 
-  function handleRecordBuffChoice(option: TimelineQuickBuffOption, insertOptions?: TimelineBuffInsertOptions) {
+  function handleRecordBuffChoice(option: TimelineQuickBuffOption, insertOptions?: { startMs?: number; durationMs?: number }) {
     if (editor.lockedLayers.buffs) { statusHint.value = '增益层已锁定，解锁后再编辑'; return; }
     try {
       let id = '';
@@ -150,7 +152,7 @@ export function createTimelineEditorStateBuffActions(ctx: TimelineEditorStateBuf
       editor.focusGlobalBuffs = false;
       if (target.actorId) axis.actorId = target.actorId;
     }
-    if (!bar.isConfirmedRecord || !bar.recordId) {
+    if (!bar.meta.isConfirmedRecord || !bar.recordId) {
       editor.selectBuffBar(bar.id, []);
       axis.selectedId = '';
       return;
@@ -259,7 +261,7 @@ export function createTimelineEditorStateBuffActions(ctx: TimelineEditorStateBuf
       }
       return;
     }
-    handleCreateStateOverride({ actor: item.actorId, stateKey: item.stateKey, ...range, value: fallbackStateOverrideValue(item) });
+    handleCreateStateOverride({ actor: item.actorId, stateKey: item.variable.key, ...range, value: fallbackStateOverrideValue(item) });
   }
 
   function handleMoveStateOverride(item: ProjectedStateItem, nextStartMs: number) {

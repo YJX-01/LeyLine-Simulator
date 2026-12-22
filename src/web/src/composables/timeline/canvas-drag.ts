@@ -10,8 +10,8 @@ import {
   type SnapTarget,
 } from '../../domain/timeline';
 import type {
+  CanvasInteractionOptions,
   CanvasInteractionState,
-  TimelineCanvasInteractionCallbacks,
   TimelineCanvasInteractionSource,
 } from './canvas-types';
 import {
@@ -25,14 +25,14 @@ import {
   runEdgeResizeSession,
 } from './canvas-snap';
 
-export interface TimelineCanvasDragContext {
+type TimelineCanvasDragContext = {
   source: TimelineCanvasInteractionSource;
   scrollRef: Ref<HTMLElement | undefined>;
-  callbacks: TimelineCanvasInteractionCallbacks;
+  options: CanvasInteractionOptions;
   state: CanvasInteractionState;
-}
+};
 
-interface RangeDragFrame {
+type RangeDragFrame = {
   deltaMs: number;
   nextSnapMs: number | null;
   startMs: number;
@@ -40,7 +40,7 @@ interface RangeDragFrame {
   guides: ReturnType<typeof snapRangeDeltaMs>['guides'];
   note: string;
   snapped: boolean;
-}
+};
 
 function computeMovedItemRange(baseStartMs: number, baseEndMs: number, deltaMs: number, minDurationMs: number) {
   const durationMs = Math.max(minDurationMs, baseEndMs - baseStartMs);
@@ -140,7 +140,7 @@ function attachDragLifecycle(params: {
 }
 
 function createRecordDragStarter(ctx: TimelineCanvasDragContext) {
-  const { source, scrollRef, callbacks, state } = ctx;
+  const { source, scrollRef, options: { onCanvasEvent }, state } = ctx;
   const { previews, formatters, armSuppressClick, trackCleanup } = state;
   return function startRecordDrag(
     event: PointerEvent,
@@ -157,7 +157,7 @@ function createRecordDragStarter(ctx: TimelineCanvasDragContext) {
     scrollRef.value?.focus({ preventScroll: true });
 
     const isSelected = source.selectedIds.includes(id);
-    if (!isSelected && !event.ctrlKey && !event.metaKey && !event.shiftKey) callbacks.selectRecord(id, actorId, false, false);
+    if (!isSelected && !event.ctrlKey && !event.metaKey && !event.shiftKey) onCanvasEvent({ type: 'select-record', id, actorId, additive: false, range: false });
     const multiDrag = isSelected && source.selectedIds.length > 1;
     const seedIds = multiDrag ? [...source.selectedIds] : [id];
     const { excludeIds, previewIds } = collectDragGroupIds(source.project, seedIds, source.lockedLayers);
@@ -217,18 +217,18 @@ function createRecordDragStarter(ctx: TimelineCanvasDragContext) {
         if (!didMove) return;
         armSuppressClick(id);
         if (deltaMs === 0) return;
-        if (multiDrag) callbacks.shiftSelection(deltaMs);
-        else callbacks.moveRecord(id, clampTimeMs(startTimeMs + deltaMs));
+        if (multiDrag) onCanvasEvent({ type: 'shift-selection', deltaMs });
+        else onCanvasEvent({ type: 'move-record', id, nextMs: clampTimeMs(startTimeMs + deltaMs) });
       },
     });
   };
 }
 
 function createBuffDragStarter(ctx: TimelineCanvasDragContext) {
-  const { source, scrollRef, callbacks, state } = ctx;
+  const { source, scrollRef, options: { onCanvasEvent, canMoveBuffToActor }, state } = ctx;
   const { previews, formatters, armSuppressClick, trackCleanup } = state;
   return function startBuffDrag(event: PointerEvent, bar: ProjectedBuffBar) {
-    if (event.button !== 0 || source.lockedLayers.buffs || !bar.isConfirmedRecord || !bar.recordId) return;
+    if (event.button !== 0 || source.lockedLayers.buffs || !bar.meta.isConfirmedRecord || !bar.recordId) return;
     if ((event.target as HTMLElement | null)?.closest('.buff-resize-handle')) return;
     event.preventDefault();
     event.stopPropagation();
@@ -237,7 +237,7 @@ function createBuffDragStarter(ctx: TimelineCanvasDragContext) {
 
     const buffId = bar.recordId;
     const isSelected = source.selectedIds.includes(buffId);
-    if (!isSelected && !event.ctrlKey && !event.metaKey && !event.shiftKey) callbacks.selectBuff(bar, false, false);
+    if (!isSelected && !event.ctrlKey && !event.metaKey && !event.shiftKey) onCanvasEvent({ type: 'select-buff', bar, additive: false, range: false });
     const multiDrag = isSelected && source.selectedIds.length > 1;
     const seedIds = multiDrag ? [...source.selectedIds] : [buffId];
     const { excludeIds, previewIds } = collectDragGroupIds(source.project, seedIds, source.lockedLayers);
@@ -248,7 +248,7 @@ function createBuffDragStarter(ctx: TimelineCanvasDragContext) {
     const targets = formatters.buildSnapTargets({ includePlayhead: true, excludeIds });
     const ticks = formatters.gridTicksMs();
     const startAxis = source.orientation === 'horizontal' ? event.clientX : event.clientY;
-    const canSwitchActor = Boolean(bar.supportsRecipient && !multiDrag && callbacks.moveBuffToActor);
+    const canSwitchActor = Boolean(bar.meta.supportsRecipient && !multiDrag && canMoveBuffToActor);
     let deltaMs = 0;
     let lastSnapMs: number | null = null;
     let targetActorId: string | undefined = bar.laneId !== 'global' ? bar.laneId : undefined;
@@ -299,11 +299,11 @@ function createBuffDragStarter(ctx: TimelineCanvasDragContext) {
         if (!didMove) return;
         armSuppressClick(buffId);
         const moved = computeMovedItemRange(bar.startMs, bar.endMs, deltaMs, 1);
-        if (canSwitchActor && targetActorId && targetActorId !== bar.laneId && callbacks.moveBuffToActor) {
-          callbacks.moveBuffToActor(buffId, moved.startMs, targetActorId);
+        if (canSwitchActor && targetActorId && targetActorId !== bar.laneId) {
+          onCanvasEvent({ type: 'move-buff-to-actor', buffId, nextStartMs: moved.startMs, recipientId: targetActorId });
         } else if (deltaMs !== 0) {
-          if (multiDrag) callbacks.shiftSelection(deltaMs);
-          else callbacks.moveRecord(buffId, moved.startMs);
+          if (multiDrag) onCanvasEvent({ type: 'shift-selection', deltaMs });
+          else onCanvasEvent({ type: 'move-record', id: buffId, nextMs: moved.startMs });
         }
       },
     });
@@ -311,7 +311,7 @@ function createBuffDragStarter(ctx: TimelineCanvasDragContext) {
 }
 
 function createStateDragStarter(ctx: TimelineCanvasDragContext) {
-  const { source, scrollRef, callbacks, state } = ctx;
+  const { source, scrollRef, options: { onCanvasEvent }, state } = ctx;
   const { previews, formatters, armSuppressClick, trackCleanup } = state;
   return function startStateDrag(event: PointerEvent, item: ProjectedStateItem) {
     if (event.button !== 0 || source.lockedLayers.state) return;
@@ -322,7 +322,7 @@ function createStateDragStarter(ctx: TimelineCanvasDragContext) {
     scrollRef.value?.focus({ preventScroll: true });
 
     const previewKey = item.overrideId ?? item.id;
-    callbacks.selectState(item);
+    onCanvasEvent({ type: 'select-state', item });
     const excludeIds = new Set(item.overrideId ? [item.id, item.overrideId] : [item.id]);
     const targets = formatters.buildSnapTargets({ includePlayhead: true, excludeIds });
     const ticks = formatters.gridTicksMs();
@@ -371,14 +371,14 @@ function createStateDragStarter(ctx: TimelineCanvasDragContext) {
         if (!didMove) return;
         armSuppressClick(previewKey);
         const moved = computeMovedItemRange(item.startMs, item.endMs, deltaMs, 10);
-        if (moved.startMs !== item.startMs) callbacks.moveStateOverride(item, moved.startMs);
+        if (moved.startMs !== item.startMs) onCanvasEvent({ type: 'move-state-override', item, nextStartMs: moved.startMs });
       },
     });
   };
 }
 
 export function createCanvasDragHandlers(ctx: TimelineCanvasDragContext) {
-  const { source, scrollRef, callbacks, state } = ctx;
+  const { source, scrollRef, options: { onCanvasEvent }, state } = ctx;
   const { previews, formatters, armSuppressClick, trackCleanup } = state;
 
   const baseViewport = (excludeIds: ReadonlySet<string>) => ({
@@ -403,7 +403,7 @@ export function createCanvasDragHandlers(ctx: TimelineCanvasDragContext) {
       refs: { preview: previews.actionResize, dragHud: previews.dragHud, snapGuides: previews.snapGuides },
       handlers: {
         formatHud: formatResizeHud,
-        onCommit: (nextStart, nextEnd) => callbacks.resizeAction(id, nextStart, Math.max(50, nextEnd - nextStart)),
+        onCommit: (nextStart, nextEnd) => onCanvasEvent({ type: 'resize-action', actionId: id, nextStartMs: nextStart, nextDurationMs: Math.max(50, nextEnd - nextStart) }),
         onMoved: () => armSuppressClick(id),
         onCleanup: () => untrack(),
       },
@@ -411,7 +411,7 @@ export function createCanvasDragHandlers(ctx: TimelineCanvasDragContext) {
   }
 
   function startBuffResize(event: PointerEvent, bar: ProjectedBuffBar, edge: 'start' | 'end') {
-    if (event.button !== 0 || source.lockedLayers.buffs || !bar.isConfirmedRecord || !bar.recordId) return;
+    if (event.button !== 0 || source.lockedLayers.buffs || !bar.meta.isConfirmedRecord || !bar.recordId) return;
     const buffId = bar.recordId;
     let untrack = () => {};
     untrack = trackCleanup(runEdgeResizeSession({
@@ -420,7 +420,7 @@ export function createCanvasDragHandlers(ctx: TimelineCanvasDragContext) {
       refs: { preview: previews.buffResize, dragHud: previews.dragHud, snapGuides: previews.snapGuides },
       handlers: {
         formatHud: formatResizeHud,
-        onCommit: (nextStart, nextEnd) => callbacks.resizeBuff(buffId, edge, edge === 'start' ? nextStart : nextEnd),
+        onCommit: (nextStart, nextEnd) => onCanvasEvent({ type: 'resize-buff', buffId, edge, nextMs: edge === 'start' ? nextStart : nextEnd }),
         onMoved: () => armSuppressClick(buffId),
         onCleanup: () => untrack(),
       },
@@ -438,7 +438,7 @@ export function createCanvasDragHandlers(ctx: TimelineCanvasDragContext) {
       refs: { preview: previews.intervalResize, dragHud: previews.dragHud, snapGuides: previews.snapGuides },
       handlers: {
         formatHud: formatResizeHud,
-        onCommit: (nextStart, nextEnd) => callbacks.resizeInterval(item, edge, edge === 'start' ? nextStart : nextEnd),
+        onCommit: (nextStart, nextEnd) => onCanvasEvent({ type: 'resize-interval', item, edge, nextMs: edge === 'start' ? nextStart : nextEnd }),
         onMoved: () => armSuppressClick(previewKey),
         onCleanup: () => untrack(),
       },
