@@ -14,6 +14,61 @@ const editBuild = (calculator: Locator) => calculator.locator('.calculator-selec
 const saveBuild = (calculator: Locator) => buildEditor(calculator).getByRole('button', { name: '暂存', exact: true }).click();
 const saveCatalogCharacter = (calculator: Locator, name: string) => calculator.getByRole('dialog', { name, exact: true }).getByRole('button', { name: '保存到本地', exact: true }).click();
 
+async function exportCalculationFile(calculator: Locator, page: Page) {
+  const downloadPromise = page.waitForEvent('download');
+  await calculator.getByRole('button', { name: '更多', exact: true }).click();
+  await page.getByRole('menu', { name: '更多计算操作', exact: true }).getByRole('menuitem', { name: '导出计算文件', exact: true }).click();
+  return await downloadPromise;
+}
+
+const pickerTrigger = (scope: Locator, label: string) =>
+  scope.locator(`details.single-select-picker > summary[aria-label="${label}"]`);
+
+async function selectPickerOption(scope: Locator, label: string, optionName: string | RegExp) {
+  await pickerTrigger(scope, label).click();
+  const options = scope.getByRole('group', { name: `${label}选项`, exact: true });
+  await options.getByRole('button', typeof optionName === 'string' ? { name: optionName, exact: true } : { name: optionName }).click();
+}
+
+const expectPickerText = (scope: Locator, label: string, expected: string | RegExp) =>
+  expect(pickerTrigger(scope, label)).toHaveAttribute('aria-description', expected);
+
+const expectPickerDisabled = (scope: Locator, label: string) =>
+  expect(pickerTrigger(scope, label)).toHaveAttribute('aria-disabled', 'true');
+
+async function expectPickerHasOption(scope: Locator, page: Page, label: string, optionName: string | RegExp, present: boolean) {
+  await pickerTrigger(scope, label).click();
+  const options = scope.getByRole('group', { name: `${label}选项`, exact: true });
+  await expect(options.getByRole('button', typeof optionName === 'string' ? { name: optionName, exact: true } : { name: optionName })).toHaveCount(present ? 1 : 0);
+  await page.keyboard.press('Escape');
+}
+
+async function readActiveAccountFromVault(page: Page): Promise<LocalAccount> {
+  const vaultDbName = storageKeyFor('account-vault');
+  return page.evaluate(dbName => new Promise<LocalAccount>((resolve, reject) => {
+    const req = indexedDB.open(dbName, 2);
+    req.onerror = () => reject(req.error);
+    req.onsuccess = () => {
+      const db = req.result;
+      const tx = db.transaction(['meta', 'records'], 'readonly');
+      const regReq = tx.objectStore('meta').get('registry');
+      regReq.onerror = () => { db.close(); reject(regReq.error); };
+      regReq.onsuccess = () => {
+        const reg = regReq.result;
+        if (!reg?.activeAccountId) { db.close(); reject(new Error('missing vault registry')); return; }
+        const recReq = tx.objectStore('records').get(reg.activeAccountId);
+        recReq.onerror = () => { db.close(); reject(recReq.error); };
+        recReq.onsuccess = () => {
+          db.close();
+          const entry = recReq.result;
+          const record = entry?.kind === 'vault-record' ? entry.record : entry;
+          resolve(record.account);
+        };
+      };
+    };
+  }), vaultDbName);
+}
+
 async function openSingleBuild(page: Page, build: Build, castSkill?: string, observedRadiance = false) {
   await page.goto('/');
   const content = await page.evaluate(async ({ build, castSkill, observedRadiance }) => {
@@ -71,13 +126,13 @@ for (const id of ['odette', 'sandrone']) test(id + ' shows the active radiance h
   if (odette) await selectHitById(calc, 'odette.skill.param5');
   const cascade = calc.locator('.formula-cascade');
   if (!odette) {
-    await selectHit(calc, 'sandrone.burst', 1);
+    await selectHitById(calc, 'sandrone.burst.param2', '元素爆发');
     await cascade.locator('[data-depth="0"] .formula-card', { hasText: '基础伤害区' }).click();
     await expect(cascade.locator('[data-depth="1"]')).toContainText('330.8%');
   }
-  for (const [mode, hitId, hitIndex] of [['stellar-conduct', 'odette.skill.param6', 2], ['stellar-swirl', 'odette.skill.param7', 3]] as const) {
+  for (const [mode, hitId, sandroneHitId] of [['stellar-conduct', 'odette.skill.param6', 'sandrone.burst.param3'], ['stellar-swirl', 'odette.skill.param7', 'sandrone.burst.param6']] as const) {
     if (odette) await selectHitById(calc, hitId);
-    else await selectHit(calc, 'sandrone.burst', hitIndex);
+    else await selectHitById(calc, sandroneHitId, '元素爆发');
     if (odette) {
       await expect(calc.getByTestId('calculator-radiance')).toHaveCount(0);
       await expect(calc.getByTestId('calculator-critical')).toHaveText(/[1-9]/);
@@ -163,7 +218,7 @@ test('odette damage picker supports multi-select quick filters and shows common 
   await expect(common.locator('.hit-options button').first().locator('.note strong')).toHaveText(['星超导']);
   await expect(common.locator('.hit-options button').nth(2)).toContainText('倒影小踢星超导');
   await expect(common.locator('.hit-options button').nth(6)).toContainText('Q冰伤尾段');
-  await expect(common.locator('.hit-options button').nth(6)).toContainText('施放元素爆发的第4段冰伤');
+  await expect(common.locator('.hit-options button').nth(6)).toContainText('元素爆发的第4段冰伤');
   await expect(common.locator('.hit-options button').nth(6).locator('.note strong')).toHaveText(['元素爆发', '第4段']);
 
   const skill = picker.getByRole('region', { name: '元素战技', exact: true });
@@ -215,15 +270,13 @@ test('personal infusion switches directly on the main page without opening the b
   const build: Build = { ...await catalogSnapshotFields('noelle', 'wastergreatsword'), level: 1, ascension: 0, constellation: 0,
     weaponLevel: 1, weaponAscension: 0, refinement: 1, talents: { normal: 1, skill: 1, burst: 1 }, artifacts: [], sets: [] };
   const { calc } = await openSingleBuild(page, build);
-  const infusion = calc.getByRole('combobox', { name: '自身附魔', exact: true });
-  await expect(infusion).toHaveValue('false');
+  await expectPickerText(calc, '自身附魔', '无');
   const monster = calc.getByRole('region', { name: '怪物属性' });
   await expect(monster.getByLabel('物理基础抗性（%）')).toBeVisible();
   await expect(monster.locator('.stat-entry[data-active="true"]')).toContainText('物理抗性');
   const geoRes = monster.getByLabel('岩基础抗性（%）');
   await geoRes.fill('-20');
   await geoRes.press('Tab');
-  await calc.getByRole('button', { name: '计算伤害', exact: true }).click();
   const baseDamage = () => expect.poll(async () => Number(await calc.getByTestId('calculator-critical').getAttribute('data-exact-value')));
   await baseDamage().toBeGreaterThan(0);
   const physicalDamage = Number(await calc.getByTestId('calculator-critical').getAttribute('data-exact-value'));
@@ -233,7 +286,7 @@ test('personal infusion switches directly on the main page without opening the b
   await expect(picker.getByLabel(/大扫除的武器岩元素转化持续中/)).toHaveCount(0);
   await page.keyboard.press('Escape');
 
-  await infusion.selectOption('true');
+  await selectPickerOption(calc, '自身附魔', '岩元素');
   await expect(monster.locator('.stat-entry[data-active="true"]')).toContainText('岩抗性');
   await baseDamage().toBeGreaterThan(physicalDamage);
 });
@@ -403,7 +456,6 @@ test('Xinyan’s two burst hits keep their own crit rules through the buff picke
   await expect(c2Entry.locator('.buff-lock-icon')).toHaveCount(0);
   await expect(c2Entry.getByRole('checkbox')).not.toBeChecked();
   await picker.getByRole('button', { name: '应用增益' }).click();
-  await calc.getByRole('button', { name: '计算伤害', exact: true }).click();
   await check('param1', .05);
   await expect(factor).toHaveText('1.031');
 
@@ -415,7 +467,6 @@ test('Xinyan’s two burst hits keep their own crit rules through the buff picke
   await expect(c2Entry.locator('.buff-lock-icon')).not.toHaveClass(/is-unlocked/);
   await expect(c2Entry.getByRole('checkbox')).toHaveCount(0);
   await picker.getByRole('button', { name: '应用增益' }).click();
-  await calc.getByRole('button', { name: '计算伤害', exact: true }).click();
   await check('param1', 1);
   await expect(factor).toHaveText('1.62');
   if (await critCard.getAttribute('aria-expanded') !== 'true') await critCard.click();
@@ -430,10 +481,8 @@ test('Xinyan’s two burst hits keep their own crit rules through the buff picke
   await dmgCard.click();
   await expect(cascade.locator('[data-depth="2"] .formula-card', { hasText: '开场即兴段' })).toHaveCount(0);
   await cascade.screenshot({ path: info.outputPath('critical-breakdown.png') });
-  const downloading = page.waitForEvent('download');
-  await calc.getByRole('button', { name: '导出计算文件', exact: true }).click();
   const file = info.outputPath('xinyan-crit.json');
-  await (await downloading).saveAs(file);
+  await (await exportCalculationFile(calc, page)).saveAs(file);
   await open.setInputFiles(file);
   await check('param1', 1);
   await selectHit(calc, 'xinyan.burst', 1);
@@ -490,8 +539,8 @@ test('calculator shares the team and character pickers and retains a four-member
     useSavedTeamsStore().save(name,project);
     return name;
   }, { raw: JSON.parse(readFileSync(vesnaRecording,'utf8')), members });
-  const storageKeys = [storageKeyFor('account'), storageKeyFor('saved-teams'), storageKeyFor('axis-recovery')];
-  const storage = () => page.evaluate(keys => keys.map(key => localStorage.getItem(key)), storageKeys);
+  const storageKeys = [storageKeyFor('saved-teams'), storageKeyFor('axis-recovery')];
+  const storage = async () => [JSON.stringify(await readActiveAccountFromVault(page)), ...await page.evaluate(keys => keys.map(key => localStorage.getItem(key)), storageKeys)];
   const before = await storage();
   const sizes = (card: Locator) => card.locator('.team-row-members > .game-icon').evaluateAll(nodes =>
     nodes.map(node => [node.getBoundingClientRect().width, node.getBoundingClientRect().height]));
@@ -597,9 +646,7 @@ test('calculator shares the team and character pickers and retains a four-member
   await saveBuild(calculator);
   await button('保存伤害').click();
   await expect(button('保存伤害')).toBeDisabled();
-  const download = page.waitForEvent('download');
-  await button('导出计算文件').click();
-  const content = readFileSync((await (await download).path())!, 'utf8');
+  const content = readFileSync((await (await exportCalculationFile(calculator, page)).path())!, 'utf8');
   const file = await readDocument<DamageCalculatorDocument>(page,'damage-calculator',content);
   expect(file.team?.name).toBe(teamName);
   expect(file.project.candidate.actors.map(member => member.build!.character.id)).toEqual(members);
@@ -860,15 +907,13 @@ test('calculator uses formal Beidou damage, isolated candidates and saved-file W
   await saveCatalogCharacter(calculator, '北斗');
   await selectHit(calculator, 'beidou.skill');
   await expect(calculator.getByRole('combobox', { name: '暴击', exact: true })).toHaveCount(0);
-  await calculator.getByRole('combobox', { name: '反应', exact: true }).selectOption('none');
-  await calculator.getByRole('button', { name: '计算伤害', exact: true }).click();
+  await selectPickerOption(calculator, '反应', '无反应');
   const uncharged = (18.87648 * 8.349 + 67.54129 + 23.245 * 5.968 + 46.7) * 2.0672 * 1.24 * (190 / 390) * 0.9;
   await expect.poll(async () => Number(await calculator.getByTestId('calculator-critical').getAttribute('data-exact-value'))).toBeCloseTo(uncharged * 1.5, 5);
-  const charge = calculator.getByRole('combobox', { name: '反击档位', exact: true });
-  await expect(charge).toHaveValue('0');
-  await expect(charge.getByText('待确认')).toHaveCount(0);
-  await calculator.getByRole('combobox', { name: '反击档位', exact: true }).selectOption('2');
-  await calculator.getByRole('button', { name: '计算伤害', exact: true }).click();
+  const charge = pickerTrigger(calculator, '反击档位');
+  await expectPickerText(calculator, '反击档位', '0 档（无反击加成）');
+  await expect(charge).not.toContainText('待确认');
+  await selectPickerOption(calculator, '反击档位', '2 档（满档 / 完美反击）');
   const attack = 18.87648 * 8.349 + 67.54129 + 23.245 * 5.968 + 46.7;
   const expected = attack * 7.5072 * 1.24 * (190 / 390) * 0.9;
   await expect.poll(async () => Number(await calculator.getByTestId('calculator-critical').getAttribute('data-exact-value'))).toBeCloseTo(expected * 1.5, 5);
@@ -908,22 +953,19 @@ test('calculator uses formal Beidou damage, isolated candidates and saved-file W
   await cascade.locator('[data-depth="1"] .formula-card', { hasText: '目标等级 + 100' }).click();
   await expect(cascade.locator('[data-depth="2"] .formula-card', { hasText: '目标等级' }).locator('.card-value')).toHaveText('100');
   await calculator.getByRole('button', { name: '设为比较基准', exact: true }).click();
-  await expect(calculator.getByRole('combobox', { name: '反击档位', exact: true })).toBeDisabled();
+  await expectPickerDisabled(calculator, '反击档位');
   await expect(calculator.locator('.calculator-selections .card-replace-mark')).toHaveCount(0);
   await editBuild(calculator);
   await calculator.getByRole('button', { name: '更换武器', exact: true }).click();
   await weapons.getByLabel('搜索装备武器', { exact: true }).pressSequentially('佣兵重剑');
   await weapons.getByRole('button', { name: '佣兵重剑', exact: true }).click();
   await saveBuild(calculator);
-  await calculator.getByRole('button', { name: '重算候选', exact: true }).click();
   const candidateAttack = 18.87648 * 8.349 + 67.54129 + 32.93 * 5.968 + 46.7;
   await expect(calculator.locator('.calculator-build [data-stat-value="attack"]')).toHaveText(String(Math.round(candidateAttack)));
   const expectedAfter = (18.87648 * 8.349 + 67.54129 + 32.93 * 5.968 + 46.7) * 7.5072 * 1.24 * (190 / 390) * 0.9;
   await expect.poll(async () => Number((await calculator.getByTestId('calculator-critical-delta').textContent())?.replaceAll(',', ''))).toBe(Math.round((expectedAfter - expected) * 1.5));
   await expect.poll(async () => Number((await calculator.getByTestId('calculator-expected-delta').textContent())?.replaceAll(',', ''))).toBe(Number(((expectedAfter - expected) * 1.025).toFixed(1)));
-  const downloadPromise = page.waitForEvent('download');
-  await calculator.getByRole('button', { name: '导出计算文件', exact: true }).click();
-  const download = await downloadPromise;
+  const download = await exportCalculationFile(calculator, page);
   const content = readFileSync((await download.path())!, 'utf8');
   const savedDocument: DamageCalculatorDocument = await readDocument(page, 'damage-calculator', content);
   expect(savedDocument.project.candidate.actors[0].build!.weapon?.id).toBe('oldmercspal');
@@ -968,8 +1010,7 @@ test('snapshot hits like Kaeya burst and Xiangling burst compute directly with z
   await expect(calculator.getByRole('button', { name: '添加属性捕获点' })).toHaveCount(0);
   await expect(calculator.getByRole('combobox', { name: /捕获时点|属性捕获来源|暴击/ })).toHaveCount(0);
   await expect(calculator.getByText(/模型估算|计算条件与支持范围|补充增益条件|复制当前轴|技能治疗|场景效果|角色元素附着|反应记录与微粒拾取/)).toHaveCount(0);
-  await calculator.getByRole('combobox', { name: '反应', exact: true }).selectOption('none');
-  await calculator.getByRole('button', { name: '计算伤害', exact: true }).click();
+  await selectPickerOption(calculator, '反应', '无反应');
   const expected = (18.6984 * 8.349 + 66.90411 + 23.245 * 5.968 + 46.7) * 1.3192 * (190 / 390) * 0.9;
   await expect.poll(async () => Number(await calculator.getByTestId('calculator-critical').getAttribute('data-exact-value'))).toBeCloseTo(expected * 1.5, 5);
   await expect(calculator.getByTestId('calculator-critical')).toHaveText(Math.round(expected * 1.5).toLocaleString('zh-CN', { useGrouping: false }));
@@ -980,13 +1021,10 @@ test('snapshot hits like Kaeya burst and Xiangling burst compute directly with z
   await weapons.getByLabel('搜索装备武器', { exact: true }).pressSequentially('银剑');
   await weapons.getByRole('button', { name: '银剑', exact: true }).click();
   await saveBuild(calculator);
-  await calculator.getByRole('button', { name: '重算候选', exact: true }).click();
   const changed = (18.6984 * 8.349 + 66.90411 + 32.93 * 5.968 + 46.7) * 1.3192 * (190 / 390) * 0.9;
   await expect.poll(async () => Number((await calculator.getByTestId('calculator-critical-delta').textContent())?.replaceAll(',', ''))).toBe(Math.round((changed - expected) * 1.5));
   await expect.poll(async () => Number((await calculator.getByTestId('calculator-expected-delta').textContent())?.replaceAll(',', ''))).toBe(Number(((changed - expected) * 1.025).toFixed(1)));
-  const downloadPromise = page.waitForEvent('download');
-  await calculator.getByRole('button', { name: '导出计算文件', exact: true }).click();
-  const savedFile = readFileSync((await (await downloadPromise).path())!, 'utf8');
+  const savedFile = readFileSync((await (await exportCalculationFile(calculator, page)).path())!, 'utf8');
   const saved = await readDocument<DamageCalculatorDocument>(page, 'damage-calculator', savedFile);
   expect(saved.project.timeline.filter(record => record.kind === 'action')).toHaveLength(0);
   expect(saved.project.timeline.filter(record => record.kind === 'capture')).toHaveLength(1);
@@ -1031,8 +1069,7 @@ test('Kaeya C3 sequential talent editing, dirty navigation and formal Worker res
   await expect(talent).toHaveValue('12');
   await saveCatalogCharacter(calculator, '凯亚');
   await selectHit(calculator, 'kaeya.skill');
-  await calculator.getByRole('combobox', { name: '反应', exact: true }).selectOption('none');
-  await calculator.getByRole('button', { name: '计算伤害', exact: true }).click();
+  await selectPickerOption(calculator, '反应', '无反应');
   const expected = (18.6984 * 8.349 + 66.90411 + 23.245 * 5.968 + 46.7) * 3.824 * (190 / 390) * 0.9;
   await expect.poll(async () => Number(await calculator.getByTestId('calculator-critical').getAttribute('data-exact-value'))).toBeCloseTo(expected * 1.5, 5);
   await calculator.getByRole('button', { name: '选择增益', exact: true }).click();
@@ -1106,8 +1143,7 @@ test('calculator reads the recorded public showcase explicitly without writing l
   await calculator.getByRole('button', { name: '选择行秋', exact: true }).click();
   await selectHit(calculator, 'xingqiu.skill');
   await expect(calculator.getByRole('combobox', { name: '暴击', exact: true })).toHaveCount(0);
-  await calculator.getByRole('combobox', { name: '反应', exact: true }).selectOption('none');
-  await calculator.getByRole('button', { name: '计算伤害', exact: true }).click();
+  await selectPickerOption(calculator, '反应', '无反应');
   await expect(calculator.getByText(/模型估算|计算条件与支持范围|补充增益条件|复制当前轴/)).toHaveCount(0);
   await expect(calculator.getByTestId('calculator-critical')).toHaveText(/^[1-9][\d,]*$/);
   await expect(calculator.getByTestId('calculator-expected')).toHaveText(/^[1-9][\d,]*\.\d$/);
@@ -1157,18 +1193,14 @@ test('missing-build derivative of the original account stays selectable and carr
   await calculator.getByRole('button', { name: '武器等级 70', exact: true }).click();
   await saveBuild(calculator);
   await selectHit(calculator, 'xingqiu.skill');
-  await calculator.getByRole('combobox', { name: '反应', exact: true }).selectOption('none');
-  await calculator.getByRole('button', { name: '计算伤害', exact: true }).click();
+  await selectPickerOption(calculator, '反应', '无反应');
   await expect(calculator.getByTestId('calculator-critical')).toHaveText(/^[1-9][\d,]*$/);
-  const downloadPromise = page.waitForEvent('download');
-  await calculator.getByRole('button', { name: '导出计算文件', exact: true }).click();
-  const saved: DamageCalculatorDocument = await readDocument(page, 'damage-calculator', readFileSync((await (await downloadPromise).path())!, 'utf8'));
+  const saved: DamageCalculatorDocument = await readDocument(page, 'damage-calculator', readFileSync((await (await exportCalculationFile(calculator, page)).path())!, 'utf8'));
   const copied = saved.project.candidate.actors[0].build!;
   expect(copied.artifacts.map(item => item.id)).toEqual(Object.values(before.equipment));
   expect(copied.artifacts).toHaveLength(5);
   expect(copied.weapon?.id).toBe('dullblade');
-  const storedAccount = await page.evaluate(key => localStorage.getItem(key)!, storageKeyFor('account'));
-  const linked = (await readDocument<LocalAccount>(page, 'account', storedAccount)).characters[0];
+  const linked = (await readActiveAccountFromVault(page)).characters[0];
   expect(linked.id).toBe(before.characterId);
   expect(linked.equipment).toEqual(before.equipment);
   expect(linked.build?.weapon?.id).toBe('dullblade');
@@ -1243,8 +1275,8 @@ for (const entry of [
   await saveCatalogCharacter(calculator, entry.name);
   await selectHit(calculator, `${entry.id}.${entry.skill}`, entry.hitIndex);
   await expect(calculator.getByRole('combobox', { name: '暴击', exact: true })).toHaveCount(0);
-  await calculator.getByRole('combobox', { name: '反应', exact: true }).selectOption('none');
-  await calculator.getByRole('button', { name: '计算伤害', exact: true }).click();
+  if (entry.id === 'noelle') await expect(pickerTrigger(calculator, '反应')).toHaveCount(0);
+  else await selectPickerOption(calculator, '反应', '无反应');
   await expect.poll(async () => Number(await calculator.getByTestId('calculator-critical').getAttribute('data-exact-value'))).toBeCloseTo(entry.expected * 1.5, 5);
   await calculator.getByRole('button', { name: '设为比较基准', exact: true }).click();
   await editBuild(calculator);
@@ -1252,12 +1284,9 @@ for (const entry of [
   await weapons.getByLabel('搜索装备武器', { exact: true }).pressSequentially(entry.candidate);
   await weapons.getByRole('button', { name: entry.candidate, exact: true }).click();
   await saveBuild(calculator);
-  await calculator.getByRole('button', { name: '重算候选', exact: true }).click();
   await expect.poll(async () => Number(await calculator.getByTestId('calculator-critical-delta').textContent())).toBe(Math.round(entry.delta * 1.5));
   await expect.poll(async () => Number(await calculator.getByTestId('calculator-expected-delta').textContent())).toBe(Number((entry.delta * 1.025).toFixed(1)));
-  const downloadPromise = page.waitForEvent('download');
-  await calculator.getByRole('button', { name: '导出计算文件', exact: true }).click();
-  const content = readFileSync((await (await downloadPromise).path())!, 'utf8');
+  const content = readFileSync((await (await exportCalculationFile(calculator, page)).path())!, 'utf8');
   const saved = await readDocument<DamageCalculatorDocument>(page, 'damage-calculator', content);
   expect(saved.project.timeline).toHaveLength(1);
   await calculator.getByLabel('打开伤害计算文件', { exact: true }).setInputFiles({ name: `${entry.name}单次计算.json`, mimeType: 'application/json', buffer: Buffer.from(content) });
@@ -1301,20 +1330,17 @@ test('Nicole’s on-field dealer determines the projection damage, reaction choi
   const shown = () => calculator.getByTestId('calculator-critical').getAttribute('data-exact-value');
   await expect.poll(async () => Number(await shown())).toBeCloseTo(expected * 1.5, 5);
   await expect.poll(async () => Number(await calculator.getByTestId('calculator-expected').textContent())).toBe(Number((expected * 1.025).toFixed(1)));
-  const reactions = calculator.getByRole('combobox', { name: '反应', exact: true });
-  await expect(reactions.locator('option[value="melt"]')).toHaveCount(1);
-  await expect(reactions.locator('option[value="vaporize"]')).toHaveCount(0);
-  const dealerSelect = calculator.getByRole('combobox', { name: '当前站场角色', exact: true });
+  await expectPickerHasOption(calculator, page, '反应', '融化', true);
+  await expectPickerHasOption(calculator, page, '反应', '蒸发', false);
+  const dealerSelect = pickerTrigger(calculator, '当前站场角色');
   await expect(dealerSelect).toBeVisible();
-  await expect(dealerSelect.locator('option:checked')).toHaveText('凯亚');
-  await dealerSelect.selectOption({ label: '尼可' });
-  await expect(reactions.locator('option[value="vaporize"]')).toHaveCount(1);
-  await calculator.getByRole('button', { name: '计算伤害', exact: true }).click();
+  await expectPickerText(calculator, '当前站场角色', '凯亚');
+  await selectPickerOption(calculator, '当前站场角色', '尼可');
+  await expectPickerHasOption(calculator, page, '反应', '蒸发', true);
   await expect.poll(async () => Number(await shown())).toBeGreaterThan(expected * 1.5);
-  await dealerSelect.selectOption({ label: '凯亚' });
-  await expect(reactions.locator('option[value="melt"]')).toHaveCount(1);
-  await expect(reactions.locator('option[value="vaporize"]')).toHaveCount(0);
-  await calculator.getByRole('button', { name: '计算伤害', exact: true }).click();
+  await selectPickerOption(calculator, '当前站场角色', '凯亚');
+  await expectPickerHasOption(calculator, page, '反应', '融化', true);
+  await expectPickerHasOption(calculator, page, '反应', '蒸发', false);
   await expect.poll(async () => Number(await shown())).toBeCloseTo(expected * 1.5, 5);
 });
 
@@ -1344,8 +1370,6 @@ test('party infusion changes Kaeya’s resistance and reaction choices and survi
   const calc = page.getByRole('region', { name: '伤害计算', exact: true });
   const open = calc.getByLabel('打开伤害计算文件', { exact: true });
   await open.setInputFiles({ name: '队伍附魔.json', mimeType: 'application/json', buffer: Buffer.from(content) });
-  const infusion = calc.getByLabel('本击队伍附魔');
-  const reaction = calc.getByRole('combobox', { name: '反应', exact: true });
   const baseDamage = (members[0].character.attributes.base.attack + members[0].weapon!.baseAttack) * .5375 * .5;
   const verify = async (factor: number) => {
     await expect.poll(async () => Number(await calc.getByTestId('calculator-critical').getAttribute('data-exact-value')))
@@ -1353,19 +1377,16 @@ test('party infusion changes Kaeya’s resistance and reaction choices and survi
     await expect.poll(async () => Number(await calc.getByTestId('calculator-expected').textContent()))
       .toBe(Number((baseDamage * factor * 1.025).toFixed(1)));
   };
-  for (const [element, factor] of [['none', .9], ['hydro', .7], ['cryo', .6]] as const) {
-    await infusion.selectOption(element);
-    await calc.getByRole('button', { name: '计算伤害', exact: true }).click();
+  for (const [element, optionLabel, factor] of [['none', '无', .9], ['hydro', /^水元素（/, .7], ['cryo', /^冰元素（/, .6]] as const) {
+    await selectPickerOption(calc, '队伍附魔', optionLabel);
     await verify(factor);
-    await expect(reaction.locator('option[value="vaporize"]')).toHaveCount(element === 'hydro' ? 1 : 0);
-    await expect(reaction.locator('option[value="melt"]')).toHaveCount(element === 'cryo' ? 1 : 0);
+    await expectPickerHasOption(calc, page, '反应', '蒸发', element === 'hydro');
+    await expectPickerHasOption(calc, page, '反应', '融化', element === 'cryo');
   }
-  const waiting = page.waitForEvent('download');
-  await calc.getByRole('button', { name: '导出计算文件', exact: true }).click();
   const file = info.outputPath('infusion.json');
-  await (await waiting).saveAs(file);
+  await (await exportCalculationFile(calc, page)).saveAs(file);
   await open.setInputFiles(file);
-  await expect(infusion).toHaveValue('cryo');
+  await expectPickerText(calc, '队伍附魔', /^冰元素（/);
   await verify(.6);
 });
 
@@ -1411,11 +1432,10 @@ test('a standalone swirl replaces the selected hit and reopens as one Worker occ
   await search.scrollIntoViewIfNeeded();
   await picker.screenshot({ path: info.outputPath('reaction-cards.png') });
   await chooseDamageCard(swirl);
-  const element = calc.getByRole('combobox', { name: '扩散元素', exact: true });
-  await expect(element).toHaveValue('pyro');
+  await expectPickerText(calc, '扩散元素', '火');
   const monster = calc.getByRole('region', { name: '怪物属性' });
   await expect(monster.getByLabel('火基础抗性（%）')).toHaveValue('20');
-  await element.selectOption('hydro');
+  await selectPickerOption(calc, '扩散元素', '水');
   await expect(monster.getByLabel('水基础抗性（%）')).toBeVisible();
   const homeCard = calc.getByRole('button', { name: '选择伤害', exact: true });
   await expect(homeCard.locator('[data-element="hydro"]')).toBeVisible();
@@ -1425,13 +1445,11 @@ test('a standalone swirl replaces the selected hit and reopens as one Worker occ
   await expect(swirl.locator('[data-element="hydro"]')).toBeVisible();
   await swirl.click();
   await expect.poll(async () => Number(await calc.getByTestId('calculator-critical').getAttribute('data-exact-value'))).toBeCloseTo(17.165606 * .6 * .9, 5);
-  await element.selectOption('pyro');
+  await selectPickerOption(calc, '扩散元素', '火');
   const check=()=>expect.poll(async()=>Number(await calc.getByTestId('calculator-critical').getAttribute('data-exact-value'))).toBeCloseTo(17.165606*.6*.8,5);
   await check();
-  const waiting=page.waitForEvent('download');
-  await calc.getByRole('button',{name:'导出计算文件',exact:true}).click();
   const file=info.outputPath('reaction-calculation.json');
-  await (await waiting).saveAs(file);
+  await (await exportCalculationFile(calc, page)).saveAs(file);
   const saved=await readDocument<DamageCalculatorDocument>(page,'damage-calculator',readFileSync(file,'utf8'));
   expect(saved.project.timeline.filter(r=>r.kind==='damage')).toHaveLength(1);
   expect(saved.project.timeline[0].reactionEvent).toMatchObject({family:'swirl',element:'pyro',triggerActorId:saved.actorId});
@@ -1445,7 +1463,6 @@ test('single-contributor Lunar and Stellar reactions compute critical and expect
     weaponLevel: 1, weaponAscension: 0, refinement: 1, talents: { normal: 1, skill: 1, burst: 1 }, artifacts: [], sets: [] };
   const { calc, open } = await openSingleBuild(page, build);
   const levelMultiplier = 17.165606;
-  const recalculate = calc.getByRole('button', { name: '计算伤害', exact: true });
   const output = calc.getByTestId('calculator-critical');
   const expectedOutput = calc.getByTestId('calculator-expected');
   await expect(calc.getByRole('combobox', { name: '暴击', exact: true })).toHaveCount(0);
@@ -1461,27 +1478,20 @@ test('single-contributor Lunar and Stellar reactions compute critical and expect
     await chooseDamageCard(group.locator(`button[data-reaction="${family}"]`));
     await check(coefficient);
   }
-  const download = page.waitForEvent('download');
-  await calc.getByRole('button', { name: '导出计算文件', exact: true }).click();
-  const saved = readFileSync((await (await download).path())!);
+  const saved = readFileSync((await (await exportCalculationFile(calc, page)).path())!);
   await open.setInputFiles({ name: 'lunar-crystallize.json', mimeType: 'application/json', buffer: saved });
-  await recalculate.click();
   await check(1.6);
   await calc.getByRole('button', { name: '选择伤害', exact: true }).click();
   await chooseDamageCard(calc.locator('button[data-reaction="stellar-swirl"]'));
-  const stage = calc.getByRole('combobox', { name: '星扩散伤害段' });
-  await expect(stage).toHaveValue('initialAnemo');
+  await expectPickerText(calc, '星扩散伤害段', '反应星扩散（风） × 0.75');
   await check(0.75);
-  await stage.selectOption('cryoLevel1');
+  await selectPickerOption(calc, '星扩散伤害段', '风旋爆炸（冰，1～2阶） × 2');
   await check(2);
-  await stage.selectOption('cryoLevel2');
+  await selectPickerOption(calc, '星扩散伤害段', '风旋爆炸（冰，3～6阶） × 3');
   await check(3);
-  const stellarDownload = page.waitForEvent('download');
-  await calc.getByRole('button', { name: '导出计算文件', exact: true }).click();
-  const stellar = readFileSync((await (await stellarDownload).path())!);
+  const stellar = readFileSync((await (await exportCalculationFile(calc, page)).path())!);
   await open.setInputFiles({ name: 'stellar.json', mimeType: 'application/json', buffer: stellar });
-  await expect(stage).toHaveValue('cryoLevel2');
-  await recalculate.click();
+  await expectPickerText(calc, '星扩散伤害段', '风旋爆炸（冰，3～6阶） × 3');
   await check(3);
 });
 
@@ -1515,7 +1525,6 @@ test('Nahida C2 marked Bloom keeps its target condition and expected crit in a r
     await marks.first().selectOption(mark);
     for (const field of await marks.all()) await expect(field).toHaveValue(mark);
     await dialog.getByRole('button', { name: '应用增益' }).click();
-    await calc.getByRole('button', { name: '计算伤害', exact: true }).click();
     await expect.poll(async () => Number(await calc.getByTestId('calculator-critical').getAttribute('data-exact-value'))).toBeCloseTo(17.165606 * 2 * .9 * critFactor, 4);
     await expect.poll(async () => Number(await calc.getByTestId('calculator-expected').textContent())).toBe(Number((17.165606 * 2 * .9 * expFactor).toFixed(1)));
     const cascade = calc.locator('.formula-cascade');
@@ -1525,10 +1534,8 @@ test('Nahida C2 marked Bloom keeps its target condition and expected crit in a r
     await expect(cascade.locator('[data-depth="1"] .formula-card', { hasText: '暴击率' }).locator('.card-value')).toHaveText(mark === 'true' ? '20%' : '0%');
     await expect(cascade.locator('[data-depth="1"] .formula-card', { hasText: '暴击伤害' }).locator('.card-value')).toHaveText(mark === 'true' ? '100%' : '0%');
   }
-  const waiting = page.waitForEvent('download');
-  await calc.getByRole('button', { name: '导出计算文件', exact: true }).click();
   const file = info.outputPath('marked-bloom.json');
-  await (await waiting).saveAs(file);
+  await (await exportCalculationFile(calc, page)).saveAs(file);
   const saved = await readDocument<DamageCalculatorDocument>(page, 'damage-calculator', readFileSync(file, 'utf8'));
   const reaction = saved.project.timeline.find(row => row.id === saved.recordId)?.reactionEvent;
   expect(reaction?.facts?.find(row => row.subject.kind === 'target')?.values['nahida.seedMark']?.value?.value).toBe(true);
@@ -1557,10 +1564,8 @@ for (const weapon of [
       await picker.getByRole('button', { name: '应用增益' }).click();
       await expect(values.locator('b', { hasText: expected })).toHaveText(expected);
     }
-    const downloading = page.waitForEvent('download');
-    await calc.getByRole('button', { name: '导出计算文件', exact: true }).click();
     const file = info.outputPath(weapon.id + '.json');
-    await (await downloading).saveAs(file);
+    await (await exportCalculationFile(calc, page)).saveAs(file);
     await open.setInputFiles(file);
     await expect(values.locator('b', { hasText: weapon.inputs[1][1] })).toHaveText(weapon.inputs[1][1]);
   });
@@ -1634,8 +1639,7 @@ test('Cool Steel reads either aura on the current enemy and applies the damage b
       await checkbox.uncheck();
     }
     await picker.getByRole('button', { name: '应用增益' }).click();
-    await expect(calc.getByRole('button', { name: '计算伤害', exact: true })).toBeEnabled();
-    await expect(value).toHaveAttribute('data-exact-value', /^[\d.]+$/);
+    await expect(value).toHaveAttribute('data-exact-value', /^\d+(?:\.\d+)?$/);
     return Number(await value.getAttribute('data-exact-value'));
   }
   const baseline = await setCoolSteel();
@@ -1653,28 +1657,20 @@ test('Xiangling saves the ordinal of a repeated hit and replays its single-hit a
     await chooseDamageCard(page.getByRole('dialog', { name: '选择伤害' }).locator('button[data-hit-id="' + id + '"]'));
   };
   await choose('xiangling.normal.param4');
-  const ordinal = calc.getByRole('combobox', { name: '本次命中序号' });
-  await ordinal.selectOption('1');
-  const calculate = calc.getByRole('button', { name: '计算伤害', exact: true });
-  await calculate.click();
+  // Single-hit ordinal dropdown was removed from the calculator UI in e5f8a16c because it does not affect single-hit damage.
+  await expect(calc.getByLabel('本次命中序号')).toHaveCount(0);
   const value = calc.getByTestId('calculator-critical');
   await expect.poll(async () => Number(await value.getAttribute('data-exact-value'))).toBeGreaterThan(0);
   const first = (await value.getAttribute('data-exact-value'))!;
-  await ordinal.selectOption('4');
-  await calculate.click();
-  await expect(value).toHaveAttribute('data-exact-value', first);
-  const download = page.waitForEvent('download');
-  await calc.getByRole('button', { name: '导出计算文件', exact: true }).click();
   const path = info.outputPath('xiangling-fourth-strike.json');
-  await (await download).saveAs(path);
+  await (await exportCalculationFile(calc, page)).saveAs(path);
   await open.setInputFiles(path);
-  await expect(ordinal).toHaveValue('4');
+  await expect(calc.getByLabel('本次命中序号')).toHaveCount(0);
   await expect(value).toHaveAttribute('data-exact-value', first);
   await choose('xiangling.normal.param3');
-  await expect(ordinal).toHaveValue('1');
-  await expect(ordinal.getByRole('option')).toHaveCount(3);
+  await expect(calc.getByLabel('本次命中序号')).toHaveCount(0);
   await choose('xiangling.normal.param1');
-  await expect(ordinal).toHaveCount(0);
+  await expect(calc.getByLabel('本次命中序号')).toHaveCount(0);
 });
 
 test('Amber includes the crit rate of Fiery Rain while excluding non-damage range modifiers', async ({ page }) => {
@@ -1714,7 +1710,7 @@ test('Ifa sends the entered team Nightsoul and beneficiary to a saved Swirl reac
   const { calc, open } = await openSingleBuild(page, build);
   await calc.getByRole('button', { name: '选择伤害', exact: true }).click();
   await chooseDamageCard(calc.locator('button[data-reaction="swirl"]'));
-  await calc.getByRole('combobox', { name: '扩散元素', exact: true }).selectOption('pyro');
+  await selectPickerOption(calc, '扩散元素', '火');
   await calc.getByRole('button', { name: '选择增益', exact: true }).click();
   const picker = page.getByRole('dialog', { name: '选择增益' });
   await picker.getByRole('checkbox', { name: /场中医者视野/ }).check();
@@ -1723,10 +1719,8 @@ test('Ifa sends the entered team Nightsoul and beneficiary to a saved Swirl reac
   const expected = 80.58478 * .6 * .9 * (1 + 80 * .015);
   const read = () => expect.poll(async () => Number(await calc.getByTestId('calculator-critical').getAttribute('data-exact-value'))).toBeCloseTo(expected, 5);
   await read();
-  const download = page.waitForEvent('download');
-  await calc.getByRole('button', { name: '导出计算文件', exact: true }).click();
   const file = info.outputPath('ifa-swirl.json');
-  await (await download).saveAs(file);
+  await (await exportCalculationFile(calc, page)).saveAs(file);
   await open.setInputFiles(file);
   await read();
 });
@@ -1757,9 +1751,7 @@ test('Vourukasha counts damage taken separately from an HP cost and expires in t
   await calculator.getByLabel('打开伤害计算文件',{exact:true}).setInputFiles({name:'花海甘露.json',mimeType:'application/json',buffer:Buffer.from(content)});
   const base=(18.6984+build.weapon!.baseAttack)*1.912*.45;
   await expect.poll(async()=>Number(await calculator.getByTestId('calculator-critical').getAttribute('data-exact-value'))).toBeCloseTo(base*1.18*1.5,5);
-  const saving=page.waitForEvent('download');
-  await calculator.getByRole('button',{name:'导出计算文件',exact:true}).click();
-  const file=info.outputPath('glow-calculation.json');await (await saving).saveAs(file);
+  const file=info.outputPath('glow-calculation.json');await (await exportCalculationFile(calculator, page)).saveAs(file);
   const result=await page.evaluate(async text=>{
     // @ts-expect-error Vite browser source URL.
     const {parseDamageCalculator}=await import('/src/domain/calculator/index.ts');
@@ -1801,9 +1793,7 @@ test('Ayato C6 keeps both independently timed slashes after reopening and exclud
   await calculator.getByLabel('打开伤害计算文件',{exact:true}).setInputFiles({name:'瞬水剑.json',mimeType:'application/json',buffer:Buffer.from(fileText)});
   const expected=(build.character.attributes.base.attack+build.weapon!.baseAttack)*4.5*.45;
   await expect.poll(async()=>Number(await calculator.getByTestId('calculator-critical').getAttribute('data-exact-value'))).toBeCloseTo(expected*1.5,5);
-  const download=page.waitForEvent('download');
-  await calculator.getByRole('button',{name:'导出计算文件',exact:true}).click();
-  const file=info.outputPath('ayato-follow-up.json');await(await download).saveAs(file);
+  const file=info.outputPath('ayato-follow-up.json');await(await exportCalculationFile(calculator, page)).saveAs(file);
   const results=await page.evaluate(async text=>{
     // @ts-expect-error Vite browser source URL.
     const {parseDamageCalculator}=await import('/src/domain/calculator/index.ts');
@@ -1855,7 +1845,6 @@ test('monster settings and Shenhe’s quill feed separate parts of the same save
   const ice = monster.getByLabel('冰基础抗性（%）');
   await ice.fill('-20');
   await ice.press('Tab');
-  await calc.getByRole('button', { name: '计算伤害', exact: true }).click();
   const expected = attack * (1.392 + .45656) * 101 / 301 * 1.1;
   const value = calc.getByTestId('calculator-critical');
   await expect(value).toHaveAttribute('data-exact-value', formatted(expected * 1.5));
@@ -1875,10 +1864,8 @@ test('monster settings and Shenhe’s quill feed separate parts of the same save
     await expect(cascade.locator('[data-depth="2"] .formula-card', { hasText: '攻击力倍率' }).locator('.card-value')).toHaveText('139.2%');
     await grid.screenshot({ path: info.outputPath('factors-' + width + '.png') });
   }
-  const downloading = page.waitForEvent('download');
-  await calc.getByRole('button', { name: '导出计算文件', exact: true }).click();
   const file = info.outputPath('shenhe-negative-resistance.json');
-  await (await downloading).saveAs(file);
+  await (await exportCalculationFile(calc, page)).saveAs(file);
   await open.setInputFiles(file);
   await expect(ice).toHaveValue('-20');
   await expect(monster.getByLabel('怪物等级')).toHaveValue('100');
@@ -2009,7 +1996,7 @@ test('layout optimizations: fuller margins, Celtic scrollbar, basics & 4-section
 
   // Verify home damage slot renders rich-text bold and matches picker padding (12px).
   const homeDamageCard = calc.locator('.damage-slot .choice-card');
-  await expect(homeDamageCard.locator('.note strong')).toHaveText(['召唤物拂羽舞步', '星超导']);
+  await expect(homeDamageCard.locator('.note strong')).toHaveText(['辉映星超导', '召唤物拂羽舞步', '星超导']);
   expect(await homeDamageCard.evaluate(node => getComputedStyle(node).paddingTop)).toBe('12px');
 
   // Verify Buff picker equal row heights, dimmed irrelevant cards inside owner group (no "其他" group), curated Odette notes, and zero middle dots.
@@ -2054,16 +2041,15 @@ test('layout optimizations: fuller margins, Celtic scrollbar, basics & 4-section
   await monster.screenshot({ path: info.outputPath('calculator-monster-1280.png') });
 
   // Verify all 4 sections can collapse and expand.
-  for (const [title, bodySelector] of [
-    ['基础信息', '#calculator-basics-body'],
-    ['伤害结果', '#calculator-result-details'],
-    ['角色配置', '#calculator-build-body'],
-    ['怪物属性', '#calculator-monster-body'],
-  ] as const) {
-    await calc.getByRole('button', { name: `收起${title}`, exact: true }).click();
-    await expect(calc.locator(bodySelector)).toBeHidden();
+  for (const title of ['基础信息', '伤害结果', '角色配置', '怪物属性'] as const) {
+    const collapseButton = calc.getByRole('button', { name: `收起${title}`, exact: true });
+    const controlsId = await collapseButton.getAttribute('aria-controls');
+    expect(controlsId).toBeTruthy();
+    const body = calc.locator(`#${controlsId}`);
+    await collapseButton.click();
+    await expect(body).toBeHidden();
     await calc.getByRole('button', { name: `展开${title}`, exact: true }).click();
-    await expect(calc.locator(bodySelector)).toBeVisible();
+    await expect(body).toBeVisible();
   }
 
   // Mobile check (390px): tighter margin (6px) and zero horizontal overflow.
@@ -2268,7 +2254,6 @@ test('standalone stellar-swirl renders bound-aggregate formula ribbon and expand
   const { calc } = await openSingleBuild(page, build);
   await calc.getByRole('button', { name: '选择伤害', exact: true }).click();
   await chooseDamageCard(calc.locator('button[data-reaction="stellar-swirl"]'));
-  await calc.getByRole('button', { name: '计算伤害', exact: true }).click();
 
   const cascade = calc.locator('.factor-grid .formula-cascade');
   await expect(calc.locator('details.factor-card')).toHaveCount(0);
