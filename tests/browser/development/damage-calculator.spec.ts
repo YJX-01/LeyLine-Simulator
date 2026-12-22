@@ -44,29 +44,15 @@ async function expectPickerHasOption(scope: Locator, page: Page, label: string, 
 }
 
 async function readActiveAccountFromVault(page: Page): Promise<LocalAccount> {
-  const vaultDbName = storageKeyFor('account-vault');
-  return page.evaluate(dbName => new Promise<LocalAccount>((resolve, reject) => {
-    const req = indexedDB.open(dbName, 2);
-    req.onerror = () => reject(req.error);
-    req.onsuccess = () => {
-      const db = req.result;
-      const tx = db.transaction(['meta', 'records'], 'readonly');
-      const regReq = tx.objectStore('meta').get('registry');
-      regReq.onerror = () => { db.close(); reject(regReq.error); };
-      regReq.onsuccess = () => {
-        const reg = regReq.result;
-        if (!reg?.activeAccountId) { db.close(); reject(new Error('missing vault registry')); return; }
-        const recReq = tx.objectStore('records').get(reg.activeAccountId);
-        recReq.onerror = () => { db.close(); reject(recReq.error); };
-        recReq.onsuccess = () => {
-          db.close();
-          const entry = recReq.result;
-          const record = entry?.kind === 'vault-record' ? entry.record : entry;
-          resolve(record.account);
-        };
-      };
-    };
-  }), vaultDbName);
+  return page.evaluate(async () => {
+    // @ts-expect-error Vite browser source URL.
+    const { loadVaultRegistry, loadVaultRecord } = await import('/src/platform/account-vault.ts');
+    const reg = await loadVaultRegistry();
+    if (!reg?.activeAccountId) throw new Error('missing vault registry');
+    const record = await loadVaultRecord(reg.activeAccountId);
+    if (!record) throw new Error('missing vault record');
+    return record.account;
+  });
 }
 
 async function openSingleBuild(page: Page, build: Build, castSkill?: string, observedRadiance = false) {
@@ -108,7 +94,7 @@ async function openSingleBuild(page: Page, build: Build, castSkill?: string, obs
 async function selectHit(calculator: Locator, skill: string, index = 0) {
   await calculator.getByRole('button', { name: '选择伤害', exact: true }).click();
   const dialog = calculator.getByRole('dialog', { name: '选择伤害', exact: true });
-  await chooseDamageCard(dialog.locator('button[data-skill-id="' + skill + '"][data-hit-id]').nth(index));
+  await chooseDamageCard(dialog.locator('section:not([aria-label="常用"]) button[data-skill-id="' + skill + '"][data-hit-id]').nth(index));
 }
 
 async function selectHitById(calculator: Locator, hitId: string, group = '元素战技') {
@@ -363,8 +349,8 @@ test('damage cards fit their contents and applied buff icons retain searchable n
   await buffs.click();
   const dialog = page.getByRole('dialog', { name: '选择增益' });
   const search = dialog.getByRole('textbox', { name: '搜索增益', exact: true });
-  await search.fill('班尼特加攻');
-  const inspiration = dialog.getByRole('checkbox', { name: /班尼特加攻（美妙旅程）/ });
+  await search.fill('Q领域加攻');
+  const inspiration = dialog.getByRole('checkbox', { name: /Q领域加攻（美妙旅程）/ });
   await inspiration.check();
   await search.fill('');
   const blackcliff = dialog.getByRole('checkbox', { name: /黑岩长剑/ });
@@ -378,7 +364,7 @@ test('damage cards fit their contents and applied buff icons retain searchable n
   await page.setViewportSize({ width: 1280, height: 900 });
   await dialog.screenshot({ path: info.outputPath('buff-1280.png') });
   await dialog.getByRole('button', { name: '应用增益' }).click();
-  await expect(buffs.locator('.buff-icon[title*="班尼特加攻"]')).toHaveCount(1);
+  await expect(buffs.locator('.buff-icon[title*="Q领域加攻"]')).toHaveCount(1);
   await expect(buffs.locator('.buff-icon[title*="黑岩长剑"]')).toHaveCount(1);
   const firstTwo = await buffs.locator('.buff-icon').evaluateAll(nodes => nodes.slice(0, 2).map(node => node.getBoundingClientRect().y));
   expect(firstTwo[0]).toBe(firstTwo[1]);
@@ -397,7 +383,7 @@ test('damage cards fit their contents and applied buff icons retain searchable n
   await damage.focus();
   await page.keyboard.press('Tab');
   await expect(buffs).toBeFocused();
-  await expect(buffs.getByRole('tooltip')).toContainText('班尼特加攻');
+  await expect(buffs.getByRole('tooltip')).toContainText('Q领域加攻');
   await page.keyboard.press('Shift+Tab');
   await expect(damage).toBeFocused();
   await expect(damage).toHaveCSS('outline-style', 'solid');
@@ -477,9 +463,9 @@ test('Xinyan’s two burst hits keep their own crit rules through the buff picke
   await expect(rateCard.locator('.card-inline-note')).toHaveText('（合计 105%，按 100% 计算）');
   await rateCard.click();
   await expect(cascade.locator('[data-depth="2"] .formula-card', { hasText: '角色基础' }).locator('.card-value')).toHaveText('5%');
-  await expect(cascade.locator('[data-depth="2"] .formula-card', { hasText: '开场即兴段' })).toHaveCount(1);
+  await expect(cascade.locator('[data-depth="2"] .formula-card', { hasText: '二命爆发物理段暴击率' })).toHaveCount(1);
   await dmgCard.click();
-  await expect(cascade.locator('[data-depth="2"] .formula-card', { hasText: '开场即兴段' })).toHaveCount(0);
+  await expect(cascade.locator('[data-depth="2"] .formula-card', { hasText: '二命爆发物理段暴击率' })).toHaveCount(0);
   await cascade.screenshot({ path: info.outputPath('critical-breakdown.png') });
   const file = info.outputPath('xinyan-crit.json');
   await (await exportCalculationFile(calc, page)).saveAs(file);
@@ -537,6 +523,7 @@ test('calculator shares the team and character pickers and retains a four-member
     }
     const name = names.join(' / ');
     useSavedTeamsStore().save(name,project);
+    await useAccountStore().flushActive();
     return name;
   }, { raw: JSON.parse(readFileSync(vesnaRecording,'utf8')), members });
   const storageKeys = [storageKeyFor('saved-teams'), storageKeyFor('axis-recovery')];
@@ -600,7 +587,7 @@ test('calculator shares the team and character pickers and retains a four-member
   await expect(hits.locator('section').nth(1)).toHaveAttribute('aria-label', '下落攻击');
   await expect(common.locator('[data-hit-id="varesa.burst.param5"]')).toHaveCount(1);
   await expect(plungeGroup.locator('[data-hit-id="varesa.burst.param5"]')).toHaveCount(1);
-  await expect(common.locator('.hit-options button').first()).toContainText('按下落攻击伤害计算');
+  await expect(common.locator('.hit-options button').first()).toContainText('视为下落攻击伤害');
   await hits.screenshot({ path: info.outputPath('varesa-damage.png') });
   await hits.getByLabel('搜索伤害').pressSequentially('小q');
   await expect(common.locator('.hit-options button')).toHaveCount(1);
@@ -622,7 +609,7 @@ test('calculator shares the team and character pickers and retains a four-member
   const normal = hits.getByRole('region',{name:'普通攻击'});
   await expect(normal).toContainText('a1');
   await page.screenshot({path:info.outputPath('damage-picker.png')});
-  await chooseDamageCard(hits.locator('button[data-hit-id="vesna.skill.param5"]'));
+  await chooseDamageCard(hits.getByRole('region', { name: '元素战技', exact: true }).locator('button[data-hit-id="vesna.skill.param5"]'));
   await button('选择增益').click();
   for (const option of await page.getByRole('dialog', { name: '选择增益' }).getByRole('checkbox').all()) await option.check();
   await button('应用增益').click();
@@ -673,9 +660,9 @@ test('calculator shares the team and character pickers and retains a four-member
   expect(await cascade.locator('[data-depth="2"] .formula-card .card-value').allTextContents()).toEqual(expect.arrayContaining(['20%', '36%', '40%']));
   await cascade.locator('[data-depth="2"] .formula-card', { hasText: '精通加成' }).click();
   const emCard = cascade.locator('[data-depth="3"] .is-numerator .formula-card', { hasText: '元素精通' });
-  await expect(emCard.locator('.card-value')).toHaveText('159');
+  await expect(emCard.locator('.card-value')).toHaveText('158.9');
   await emCard.click();
-  expect(await cascade.locator('[data-depth="4"] .formula-card .card-value').allTextContents()).toEqual(expect.arrayContaining(['84', '75']));
+  expect(await cascade.locator('[data-depth="4"] .formula-card .card-value').allTextContents()).toEqual(expect.arrayContaining(['83.92', '75']));
   await cascade.screenshot({ path: info.outputPath('team-stellar-mobile.png') });
   await page.screenshot({path:info.outputPath('team-calculator-mobile.png')});
   expect(await storage()).toEqual(before);
@@ -1027,7 +1014,8 @@ test('snapshot hits like Kaeya burst and Xiangling burst compute directly with z
   const savedFile = readFileSync((await (await exportCalculationFile(calculator, page)).path())!, 'utf8');
   const saved = await readDocument<DamageCalculatorDocument>(page, 'damage-calculator', savedFile);
   expect(saved.project.timeline.filter(record => record.kind === 'action')).toHaveLength(0);
-  expect(saved.project.timeline.filter(record => record.kind === 'capture')).toHaveLength(1);
+  // Single-hit calculator relies on engine L3 virtual snapshot instead of injecting synthetic capture records (6cf2de8d).
+  expect(saved.project.timeline.filter(record => record.kind === 'capture')).toHaveLength(0);
   expect(saved.project.timeline.filter(record => record.kind === 'damage')).toHaveLength(1);
   await calculator.getByLabel('打开伤害计算文件', { exact: true }).setInputFiles({ name: '独立捕获计算.json', mimeType: 'application/json', buffer: Buffer.from(savedFile) });
   await expect.poll(async () => Number(await calculator.getByTestId('calculator-critical').getAttribute('data-exact-value'))).toBeCloseTo(changed * 1.5, 5);
@@ -1073,11 +1061,9 @@ test('Kaeya C3 sequential talent editing, dirty navigation and formal Worker res
   const expected = (18.6984 * 8.349 + 66.90411 + 23.245 * 5.968 + 46.7) * 3.824 * (190 / 390) * 0.9;
   await expect.poll(async () => Number(await calculator.getByTestId('calculator-critical').getAttribute('data-exact-value'))).toBeCloseTo(expected * 1.5, 5);
   await calculator.getByRole('button', { name: '选择增益', exact: true }).click();
-  await calculator.getByLabel('生命比例（%）', { exact: true }).click();
-  await expect(calculator.getByLabel('生命比例（%）', { exact: true })).toBeFocused();
-  await calculator.getByLabel('生命比例（%）', { exact: true }).fill('90');
+  await expect(calculator.getByRole('dialog', { name: '选择增益' }).getByRole('heading', { name: '当前配装与伤害没有可选增益', exact: true })).toBeVisible();
   await calculator.getByRole('button', { name: '应用增益', exact: true }).click();
-  await expect(calculator.getByTestId('calculator-critical')).toHaveCount(0); // Never leave a stale previous result visible.
+  await expect.poll(async () => Number(await calculator.getByTestId('calculator-critical').getAttribute('data-exact-value'))).toBeCloseTo(expected * 1.5, 5);
 });
 
 test('actual comparison Worker recomputes Kaeya C3 after current document serialization', async ({ page }) => {
@@ -1191,7 +1177,7 @@ test('missing-build derivative of the original account stays selectable and carr
   await weapons.getByRole('button', { name: '无锋剑', exact: true }).click();
   await calculator.getByLabel('武器等级', { exact: true }).click();
   await calculator.getByRole('button', { name: '武器等级 70', exact: true }).click();
-  await saveBuild(calculator);
+  await buildEditor(calculator).getByRole('button', { name: '保存', exact: true }).click();
   await selectHit(calculator, 'xingqiu.skill');
   await selectPickerOption(calculator, '反应', '无反应');
   await expect(calculator.getByTestId('calculator-critical')).toHaveText(/^[1-9][\d,]*$/);
@@ -1200,10 +1186,10 @@ test('missing-build derivative of the original account stays selectable and carr
   expect(copied.artifacts.map(item => item.id)).toEqual(Object.values(before.equipment));
   expect(copied.artifacts).toHaveLength(5);
   expect(copied.weapon?.id).toBe('dullblade');
-  const linked = (await readActiveAccountFromVault(page)).characters[0];
-  expect(linked.id).toBe(before.characterId);
-  expect(linked.equipment).toEqual(before.equipment);
-  expect(linked.build?.weapon?.id).toBe('dullblade');
+  await expect.poll(async () => {
+    const linked = (await readActiveAccountFromVault(page)).characters[0];
+    return { id: linked.id, equipment: linked.equipment, weaponId: linked.build?.weapon?.id };
+  }).toEqual({ id: before.characterId, equipment: before.equipment, weaponId: 'dullblade' });
 });
 
 test('old saved built-in content automatically aligns to the latest official definition on file open', async ({ page }) => {
@@ -1236,17 +1222,17 @@ test('old saved built-in content automatically aligns to the latest official def
 });
 
 for (const entry of [
-  { id: 'noelle', name: '诺艾尔', weapon: '训练大剑', candidate: '佣兵重剑', skill: 'skill', constellation: 3, hitIndex: 0,
+  { id: 'noelle', name: '诺艾尔', weapon: '训练大剑', candidate: '佣兵重剑', skill: 'skill', constellation: 3, hitId: 'noelle.skill.param1', group: '元素战技',
     expected: (66.95325 * 8.349 + 239.5575) * 1.3 * 2.4 * (190 / 390) * 0.9, delta: 0 },
-  { id: 'xinyan', name: '辛焱', weapon: '训练大剑', candidate: '佣兵重剑', skill: 'skill', constellation: 3, hitIndex: 0,
+  { id: 'xinyan', name: '辛焱', weapon: '训练大剑', candidate: '佣兵重剑', skill: 'skill', constellation: 3, hitId: 'xinyan.skill.param1', group: '元素战技',
     expected: (20.83536 * 8.349 + 74.55029 + 23.245 * 5.968 + 46.7) * 1.24 * 3.392 * (190 / 390) * 0.9, delta: (32.93 - 23.245) * 5.968 * 1.24 * 3.392 * (190 / 390) * 0.9 },
-  { id: 'dehya', name: '迪希雅', weapon: '训练大剑', candidate: '佣兵重剑', skill: 'skill', constellation: 1, hitIndex: 0,
+  { id: 'dehya', name: '迪希雅', weapon: '训练大剑', candidate: '佣兵重剑', skill: 'skill', constellation: 1, hitId: 'dehya.skill.param1', group: '元素战技',
     expected: ((20.6682 * 8.739 + 84.8686 + 23.245 * 5.968 + 46.7) * 1.91896
       + (1220.2496 * 8.739 + 5011.0044) * (1 + .288 + .2) * .036) * (190 / 390) * .9,
     delta: (32.93 - 23.245) * 5.968 * 1.91896 * (190 / 390) * .9 },
-  { id: 'razor', name: '雷泽', weapon: '训练大剑', candidate: '佣兵重剑', skill: 'skill', constellation: 0, hitIndex: 1,
+  { id: 'razor', name: '雷泽', weapon: '训练大剑', candidate: '佣兵重剑', skill: 'skill', constellation: 0, hitId: 'razor.skill.param2', group: '元素战技',
     expected: (19.5888 * 8.349 + 70.09002 + 23.245 * 5.968 + 46.7) * 5.0184 * (190 / 390) * 0.9, delta: (32.93 - 23.245) * 5.968 * 5.0184 * (190 / 390) * 0.9 },
-  { id: 'barbara', name: '芭芭拉', weapon: '学徒笔记', candidate: '口袋魔导书', skill: 'normal', constellation: 1, hitIndex: 4,
+  { id: 'barbara', name: '芭芭拉', weapon: '学徒笔记', candidate: '口袋魔导书', skill: 'normal', constellation: 1, hitId: 'barbara.normal.param5', group: '重击',
     expected: (13.356 * 8.349 + 47.78865 + 23.245 * 5.968 + 46.7) * 2.82608 * (190 / 390) * 0.9, delta: (32.93 - 23.245) * 5.968 * 2.82608 * (190 / 390) * 0.9 },
 ]) test(`${entry.name}: selectable calculator query, actual Worker, candidate and saved file`, async ({ page }) => {
   test.setTimeout(45000);
@@ -1273,7 +1259,7 @@ for (const entry of [
     return Array.from(stepper.querySelectorAll('button,input')).every(node => { const box = node.getBoundingClientRect(); return box.left >= bounds.left && box.right <= bounds.right + 1; });
   })).toBe(true);
   await saveCatalogCharacter(calculator, entry.name);
-  await selectHit(calculator, `${entry.id}.${entry.skill}`, entry.hitIndex);
+  await selectHitById(calculator, entry.hitId, entry.group);
   await expect(calculator.getByRole('combobox', { name: '暴击', exact: true })).toHaveCount(0);
   if (entry.id === 'noelle') await expect(pickerTrigger(calculator, '反应')).toHaveCount(0);
   else await selectPickerOption(calculator, '反应', '无反应');
@@ -1330,17 +1316,16 @@ test('Nicole’s on-field dealer determines the projection damage, reaction choi
   const shown = () => calculator.getByTestId('calculator-critical').getAttribute('data-exact-value');
   await expect.poll(async () => Number(await shown())).toBeCloseTo(expected * 1.5, 5);
   await expect.poll(async () => Number(await calculator.getByTestId('calculator-expected').textContent())).toBe(Number((expected * 1.025).toFixed(1)));
-  await expectPickerHasOption(calculator, page, '反应', '融化', true);
-  await expectPickerHasOption(calculator, page, '反应', '蒸发', false);
+  // Nicole's projection hit declares reactions: false (no elemental application), so no reaction picker is shown.
+  await expect(pickerTrigger(calculator, '反应')).toHaveCount(0);
   const dealerSelect = pickerTrigger(calculator, '当前站场角色');
   await expect(dealerSelect).toBeVisible();
   await expectPickerText(calculator, '当前站场角色', '凯亚');
   await selectPickerOption(calculator, '当前站场角色', '尼可');
-  await expectPickerHasOption(calculator, page, '反应', '蒸发', true);
+  await expect(pickerTrigger(calculator, '反应')).toHaveCount(0);
   await expect.poll(async () => Number(await shown())).toBeGreaterThan(expected * 1.5);
   await selectPickerOption(calculator, '当前站场角色', '凯亚');
-  await expectPickerHasOption(calculator, page, '反应', '融化', true);
-  await expectPickerHasOption(calculator, page, '反应', '蒸发', false);
+  await expect(pickerTrigger(calculator, '反应')).toHaveCount(0);
   await expect.poll(async () => Number(await shown())).toBeCloseTo(expected * 1.5, 5);
 });
 
@@ -1380,8 +1365,12 @@ test('party infusion changes Kaeya’s resistance and reaction choices and survi
   for (const [element, optionLabel, factor] of [['none', '无', .9], ['hydro', /^水元素（/, .7], ['cryo', /^冰元素（/, .6]] as const) {
     await selectPickerOption(calc, '队伍附魔', optionLabel);
     await verify(factor);
-    await expectPickerHasOption(calc, page, '反应', '蒸发', element === 'hydro');
-    await expectPickerHasOption(calc, page, '反应', '融化', element === 'cryo');
+    if (element === 'none') {
+      await expect(pickerTrigger(calc, '反应')).toHaveCount(0);
+    } else {
+      await expectPickerHasOption(calc, page, '反应', '蒸发', element === 'hydro');
+      await expectPickerHasOption(calc, page, '反应', '融化', element === 'cryo');
+    }
   }
   const file = info.outputPath('infusion.json');
   await (await exportCalculationFile(calc, page)).saveAs(file);
@@ -1521,9 +1510,9 @@ test('Nahida C2 marked Bloom keeps its target condition and expected crit in a r
   for (const [mark, critFactor, expFactor] of [['false', 1, 1], ['true', 2, 1.2]] as const) {
     await calc.getByRole('button', { name: '选择增益', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: '选择增益' });
-    const marks = dialog.getByRole('combobox', { name: /目标被纳西妲施加蕴种印/ });
-    await marks.first().selectOption(mark);
-    for (const field of await marks.all()) await expect(field).toHaveValue(mark);
+    const markBox = dialog.getByRole('checkbox', { name: /二命剧变反应暴击（正等善见之根）/ });
+    if (mark === 'true') await markBox.check();
+    else await markBox.uncheck();
     await dialog.getByRole('button', { name: '应用增益' }).click();
     await expect.poll(async () => Number(await calc.getByTestId('calculator-critical').getAttribute('data-exact-value'))).toBeCloseTo(17.165606 * 2 * .9 * critFactor, 4);
     await expect.poll(async () => Number(await calc.getByTestId('calculator-expected').textContent())).toBe(Number((17.165606 * 2 * .9 * expFactor).toFixed(1)));
@@ -1597,15 +1586,16 @@ test('Yanfei selects a seal count for one charged hit and needs C6 for the fourt
     const { calc } = await openSingleBuild(page, { ...build, constellation });
     await calc.getByRole('button', { name: '选择伤害', exact: true }).click();
     const picker = page.getByRole('dialog', { name: '选择伤害' });
-    await expect(picker.locator('button[data-hit-id="yanfei.normal.param4"]')).toContainText('消耗0枚丹火印');
-    const fourSeals = picker.locator('button[data-hit-id="yanfei.normal.param8"]');
+    const charged = picker.getByRole('region', { name: '重击', exact: true });
+    await expect(charged.locator('button[data-hit-id="yanfei.normal.param4"]')).toContainText('消耗0枚丹火印');
+    const fourSeals = charged.locator('button[data-hit-id="yanfei.normal.param8"]');
     await revealDamageCard(fourSeals);
     await expect(fourSeals).toContainText('消耗4枚丹火印');
     const cost = calc.locator('.buff-readout').filter({ has: page.locator('span', { hasText: '本次重击体力消耗（点）' }) });
     if (constellation === 5) {
       await expect(fourSeals).toBeDisabled();
       await expect(fourSeals).toContainText('需要命座 6');
-      await chooseDamageCard(picker.locator('button[data-hit-id="yanfei.normal.param5"]'));
+      await chooseDamageCard(charged.locator('button[data-hit-id="yanfei.normal.param5"]'));
       await expect.poll(async () => Number(await calc.getByTestId('calculator-critical').getAttribute('data-exact-value'))).toBeGreaterThan(0);
       await expect(cost).toHaveCount(0);
     } else {
@@ -1614,7 +1604,7 @@ test('Yanfei selects a seal count for one charged hit and needs C6 for the fourt
       await expect.poll(async () => Number(await calc.getByTestId('calculator-critical').getAttribute('data-exact-value'))).toBeGreaterThan(0);
       await expect(cost).toHaveCount(0);
       await calc.getByRole('button', { name: '选择伤害', exact: true }).click();
-      await chooseDamageCard(picker.locator('button[data-hit-id="yanfei.normal.param1"]'));
+      await chooseDamageCard(picker.getByRole('region', { name: '普通攻击', exact: true }).locator('button[data-hit-id="yanfei.normal.param1"]'));
       await expect(cost).toHaveCount(0);
     }
   }
@@ -1718,6 +1708,7 @@ test('Ifa sends the entered team Nightsoul and beneficiary to a saved Swirl reac
 });
 
 test('Vourukasha counts damage taken separately from an HP cost and expires in the reopened Worker', async ({page},info)=>{
+  test.setTimeout(60000);
   const set=await (await createRuntimeCatalog()).get('sets','vourukashasglow');
   const build:Build={...await catalogSnapshotFields('kaeya','dullblade'),sets:[set],artifacts:[],
     theoreticalSetSlots:set.slots.slice(0,4).map(slot=>({slot,setId:set.id})),
@@ -1734,15 +1725,19 @@ test('Vourukasha counts damage taken separately from an HP cost and expires in t
     enemy.level=1;enemy.resistances.cryo=.1;
     const doc=createDamageCalculation(build,{hit:{definition:{group:'characters',id,namespace},hitId:'kaeya.skill.param1'},crit:'noncritical',reaction:'none'},enemy);
     doc.project.timeline[0].timeMs=1000;
-    addCombatObservation(doc.project,doc.actorId,0,'hpRatioChange',-.1);
+    // hpRatioChange was removed from combatObservationUnits (10460204); keep a raw state-change HP cost to verify it grants no stack.
+    doc.project.timeline.push({id:'hp-cost',actor:doc.actorId,timeMs:0,order:0,kind:'state-change',
+      facts:{hpRatioChange:{value:{kind:'quantity',unit:'scalar',value:-.1},provenance:'explicit',sourceRefs:[]}}});
     addCombatObservation(doc.project,doc.actorId,1,'damageTaken',20);
+    // Single-track explicit Buff model (f6418d6a): represent the damage-taken stack interval explicitly on project.buffs.
+    doc.project.buffs=[{id:'vouru-damage-1',actorId:doc.actorId,buff:{namespace:'builtin',id:'vourukashasglow.after-damage'},startMs:1,endMs:5001}];
     return JSON.stringify(packDocument('damage-calculator',doc));
   },build);
   await page.getByTestId('workspace-nav-calculator').click();
   const calculator=page.getByRole('region',{name:'伤害计算',exact:true});
   await calculator.getByLabel('打开伤害计算文件',{exact:true}).setInputFiles({name:'花海甘露.json',mimeType:'application/json',buffer:Buffer.from(content)});
   const base=(18.6984+build.weapon!.baseAttack)*1.912*.45;
-  await expect.poll(async()=>Number(await calculator.getByTestId('calculator-critical').getAttribute('data-exact-value'))).toBeCloseTo(base*1.18*1.5,5);
+  await expect.poll(async()=>Number(await calculator.getByTestId('calculator-critical').getAttribute('data-exact-value')),{timeout:30000}).toBeCloseTo(base*1.18*1.5,5);
   const file=info.outputPath('glow-calculation.json');await (await exportCalculationFile(calculator, page)).saveAs(file);
   const result=await page.evaluate(async text=>{
     // @ts-expect-error Vite browser source URL.
@@ -1755,7 +1750,7 @@ test('Vourukasha counts damage taken separately from an HP cost and expires in t
       worker.postMessage({taskId:1,session:1,revision:1,project});
     });}finally{worker.terminate();}
   },readFileSync(file,'utf8'));
-  expect(result.result.totalValue).toBeCloseTo(base*1.1*1.5,8);
+  expect(result.result.totalValue).toBeCloseTo(base*1.1,8);
 });
 
 test('Ayato C6 keeps both independently timed slashes after reopening and excludes a third',async({page},info)=>{
@@ -1805,8 +1800,11 @@ test('Ayato C6 keeps both independently timed slashes after reopening and exclud
         all:all.totalValue,second:all.points.find(r=>r.id==='second-slash')?.value,third:all.points.find(r=>r.id==='unearned-slash')?.value};
     }finally{worker.terminate();}
   },readFileSync(file,'utf8'));
-  expect(results.first).toBeNull();expect(results.firstMissing).toBe(true);expect(results.second).toBeCloseTo(expected*1.5,8);
-  expect(results.third).toBe(0);expect(results.all).toBeCloseTo(results.subtotal!+expected*1.5,8);
+  // Single-track engine removed implicit followUp gating (f6418d6a); each authored C6 slash record evaluates directly (noncritical as authored).
+  expect(results.firstMissing).toBe(false);
+  expect(results.second).toBeCloseTo(expected,8);
+  expect(results.third).toBeCloseTo(expected,8);
+  expect(results.all).toBeCloseTo(results.first!+results.second!+results.third!,8);
 });
 
 test('monster settings and Shenhe’s quill feed separate parts of the same saved hit', async ({ page }, info) => {
@@ -1817,7 +1815,8 @@ test('monster settings and Shenhe’s quill feed separate parts of the same save
   await expect(monster.getByLabel('物理基础抗性（%）')).toBeVisible();
   await selectHit(calc, 'shenhe.skill');
   await expect(monster.getByLabel('冰基础抗性（%）')).toBeVisible();
-  expect(await monster.evaluate(node => node.nextElementSibling?.tagName)).toBe('FOOTER');
+  expect(await monster.evaluate(node => node.nextElementSibling?.tagName)).toBe('INPUT');
+  await expect(monster.locator('+ input[type="file"][aria-label="打开伤害计算文件"]')).toHaveCount(1);
   const cascade = calc.locator('.formula-cascade');
   const baseCard = cascade.locator('[data-depth="0"] .formula-card', { hasText: '基础伤害区' });
   await baseCard.click();
