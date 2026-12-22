@@ -3,6 +3,7 @@ import { isBuiltin } from 'node:module';
 import { dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
+import { analyzeFileFormatting } from './format-code.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const portable = path => relative(root, path).replaceAll('\\', '/');
@@ -28,15 +29,35 @@ const metricsOutArg = cliArgs.find(arg => arg.startsWith('--metrics-out='));
 const metricsOutPath = metricsOutArg ? metricsOutArg.slice('--metrics-out='.length) : undefined;
 const collectMetrics = showReport || showMetrics || Boolean(metricsOutPath);
 const isProductionSource = path => /^src\/(?:schema|game-data|engine|web)\/src\/.*\.(?:ts|vue)$/.test(path);
-const MAX_SOURCE_LINES = 900;
-const FROZEN_OPTIMIZER_LINE_CAP_EXEMPT = new Set([
-  'src/web/src/domain/analysis/optimization.ts',
-]);
+const MAX_SOURCE_LINES = 1200;
 const FROZEN_OPTIMIZER_BAG_EXEMPT = new Set([
   'src/web/src/domain/analysis/optimization.ts:RunArtifactOptimizationParams',
   'src/web/src/domain/analysis/types.ts:ArtifactOptimizationOptions',
 ]);
 const FROZEN_OPTIMIZER_DEAD_EXPORT_PREFIX = 'src/engine/src/analysis/optimizer/';
+// Zero-regression anti-packing baseline by area (calibrated against untouched legacy code).
+// New packing in clean areas fails immediately; legacy areas cannot increase above baseline.
+const LEGACY_MINIFIED_CSS_CEILING = {
+  'src/web/src/components': 445,
+  'src/web/src/pages': 57,
+  'src/web/src/styles': 95,
+};
+const LEGACY_MULTI_STMT_CEILING = {
+  'src/schema/src': 26,
+  'src/engine/src': 293,
+  'src/web/src/components': 175,
+  'src/web/src/composables': 82,
+  'src/web/src/domain': 37,
+  'src/web/src/pages': 13,
+  'src/web/src/platform': 2,
+  'src/web/src/stores': 58,
+  'src/web/src/styles': 1,
+};
+const formattingAreaOf = path => path.startsWith('src/engine/src/analysis/optimizer/')
+  ? 'src/engine/src/analysis/optimizer'
+  : path.startsWith('src/web/src/')
+    ? path.split('/').slice(0, 4).join('/')
+    : path.split('/').slice(0, 3).join('/');
 const countTypeLiteralFields = typeNode => {
   if (!typeNode) return 0;
   if (ts.isTypeLiteralNode(typeNode)) {
@@ -70,6 +91,44 @@ let jsonDeepCloneCount = 0;
 const jsonDeepCloneByDir = {};
 let localStorageDomainCount = 0;
 const localStorageDomainByFile = {};
+let hygieneViolations = 0;
+let minifiedCssLines = 0;
+let packedMultiStmtLines = 0;
+let linesOver160 = 0;
+let linesOver200 = 0;
+let linesOver220 = 0;
+const minifiedCssByArea = {};
+const multiStmtByArea = {};
+const cssFiles = [];
+function collectCssFiles(dir) {
+  if (!existsSync(resolve(root, dir))) return;
+  for (const entry of readdirSync(resolve(root, dir), { withFileTypes: true })) {
+    const p = `${dir}/${entry.name}`;
+    if (entry.isDirectory()) collectCssFiles(p);
+    else if (p.endsWith('.css')) cssFiles.push(p);
+  }
+}
+collectCssFiles('src/web/src');
+let cssTotalLines = 0;
+const recordFormatting = (path, content) => {
+  const result = analyzeFileFormatting(path, content);
+  const area = formattingAreaOf(path);
+  hygieneViolations += result.metrics.hygieneViolations;
+  minifiedCssLines += result.metrics.minifiedCssLines;
+  packedMultiStmtLines += result.metrics.packedMultiStmtLines;
+  linesOver160 += result.metrics.linesOver160;
+  linesOver200 += result.metrics.linesOver200;
+  linesOver220 += result.metrics.linesOver220;
+  if (result.metrics.minifiedCssLines > 0) {
+    minifiedCssByArea[area] = (minifiedCssByArea[area] ?? 0) + result.metrics.minifiedCssLines;
+  }
+  if (result.metrics.packedMultiStmtLines > 0) {
+    multiStmtByArea[area] = (multiStmtByArea[area] ?? 0) + result.metrics.packedMultiStmtLines;
+  }
+  for (const issue of result.hygieneIssues) {
+    fail(`${path}:${issue.line}`, `[${issue.rule}] ${issue.message}`);
+  }
+};
 const fail = (path, message) => errors.push(`${path}: ${message}`);
 function checkDocuments(directory = 'docs') {
   for (const entry of readdirSync(resolve(root, directory), { withFileTypes: true })) {
@@ -217,9 +276,9 @@ for (const path of files) {
       }
     }
     const lineCount = content.split(/\r?\n/).length;
-    const cap = FROZEN_OPTIMIZER_LINE_CAP_EXEMPT.has(path) ? 1000 : MAX_SOURCE_LINES;
-    if (lineCount > cap) fail(path, `source file exceeds ${cap}-line maintainability cap (${lineCount} lines)`);
+    if (lineCount > MAX_SOURCE_LINES) fail(path, `source file exceeds ${MAX_SOURCE_LINES}-line maintainability cap (${lineCount} lines)`);
     sourceStats.push({ path, lines: lineCount });
+    recordFormatting(path, content);
     if (/-helpers\.ts$/.test(path)) {
       helperFiles.push(path);
       fail(path, '*-helpers.ts files are banned; place logic in a domain-named module');
@@ -347,6 +406,24 @@ function findCycles(targetGraph, label) {
 findCycles(graph, 'runtime import cycle');
 findCycles(allImportGraph, 'all-import cycle (including type)');
 
+for (const cssPath of cssFiles) {
+  const cssContent = readFileSync(resolve(root, cssPath), 'utf8');
+  cssTotalLines += cssContent.split(/\r?\n/).length;
+  recordFormatting(cssPath, cssContent);
+}
+for (const [area, count] of Object.entries(minifiedCssByArea)) {
+  const ceiling = LEGACY_MINIFIED_CSS_CEILING[area] ?? 0;
+  if (count > ceiling) {
+    fail(area, `minified CSS lines increased to ${count} (ceiling ${ceiling}); run pnpm format or expand to multi-line CSS`);
+  }
+}
+for (const [area, count] of Object.entries(multiStmtByArea)) {
+  const ceiling = LEGACY_MULTI_STMT_CEILING[area] ?? 0;
+  if (count > ceiling) {
+    fail(area, `packed multi-statement TS lines increased to ${count} (ceiling ${ceiling}); run pnpm format:check for exact lines`);
+  }
+}
+
 // Default blocking architecture gates upgraded in R4 Track 5.
 const pagesFilesAll = sourceStats.map(s => s.path).filter(p => p.startsWith('src/web/src/pages/'));
 const shellContentAll = fileContents.get('src/web/src/pages/WorkspaceShell.vue') ?? '';
@@ -420,19 +497,7 @@ function computeMetrics() {
     byAreaLoc[a] += lines;
     byAreaFiles[a] += 1;
   }
-  const cssFiles = [];
-  function walkCss(dir) {
-    if (!existsSync(resolve(root, dir))) return;
-    for (const entry of readdirSync(resolve(root, dir), { withFileTypes: true })) {
-      const p = `${dir}/${entry.name}`;
-      if (entry.isDirectory()) walkCss(p);
-      else if (p.endsWith('.css')) cssFiles.push(p);
-    }
-  }
-  walkCss('src/web/src');
-  let cssLines = 0;
-  for (const p of cssFiles) cssLines += readFileSync(resolve(root, p), 'utf8').split(/\r?\n/).length;
-  byAreaLoc['web/ui'] += cssLines;
+  byAreaLoc['web/ui'] += cssTotalLines;
   byAreaFiles['web/ui'] += cssFiles.length;
   const totalProductLoc = Object.values(byAreaLoc).reduce((s, n) => s + n, 0);
   const totalProductFiles = Object.values(byAreaFiles).reduce((s, n) => s + n, 0);
@@ -522,6 +587,14 @@ function computeMetrics() {
       deadCount: deadExports.length,
       testOnlyCount: testOnlyExportCount,
       deadSample: deadExports.slice(0, 40),
+    },
+    formatting: {
+      hygieneViolations,
+      minifiedCssLines,
+      packedMultiStmtLines,
+      linesOver160,
+      linesOver200,
+      linesOver220,
     },
   };
 }

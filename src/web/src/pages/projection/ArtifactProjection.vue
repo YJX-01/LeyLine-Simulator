@@ -25,10 +25,20 @@ import { defaultEffectiveStats } from '../../domain/account/character-loadout-na
 import { buildRollBasis } from '../../domain/account/effective-roll-basis';
 import type { AnalysisSourceKind } from '../../domain/analysis/types';
 import type {
-  ArtifactGenerateResult, DustRankTaskPayload, DustSingleTaskPayload, ElixirTaskPayload,
-  EvolutionTaskPayload, GenerateArtifactsTaskPayload, ProjectionScopeMode, ProjectionTabId,
-  RoiCompareTaskPayload, TeamDustRankTaskPayload, TeamElixirTaskPayload, TeamEvolutionTaskPayload,
-  TeamRoiCompareTaskPayload, UpgradeDecisionTaskPayload,
+  ArtifactGenerateResult,
+  DustRankTaskPayload,
+  DustSingleTaskPayload,
+  ElixirTaskPayload,
+  EvolutionTaskPayload,
+  GenerateArtifactsTaskPayload,
+  ProjectionScopeMode,
+  ProjectionTabId,
+  RoiCompareTaskPayload,
+  TeamDustRankTaskPayload,
+  TeamElixirTaskPayload,
+  TeamEvolutionTaskPayload,
+  TeamRoiCompareTaskPayload,
+  UpgradeDecisionTaskPayload,
 } from '../../domain/projection/types';
 import { compareReleaseNewest, releaseMetadata } from '../../domain/shared/catalog-release';
 import { useArtifactCombinationsStore } from '../../stores/library/artifact-combinations';
@@ -82,13 +92,41 @@ const scopeOptions: { value: ProjectionScopeMode; label: string; title: string }
 ];
 
 const {
-  account, analysisSource, isTimelineSource, timelineScope, timelineScopeCounts, timelineSummary,
-  effectiveTimelineProject, activeTimeRange, timelineDurationBoundsMs, hasAnalyzableTarget,
-  activeTimelineOptimizeTarget, savedPickerOpen, loadedSaved, loadingSaved, loadError,
-  liveSnapshot, isViewingSaved, activeDocument, activeSelectedLabel, activeRoleName, activeTeamName,
-  standaloneElementLabel, activeWorking, activeCriticalDisplayValue, activeExpectedDisplayValue,
-  activeDamageVisual, baselineExpectedDamage, artifacts, baseActor, setAnalysisSource,
-  setTimelineScope, updateTimelineRange, syncWithCalculator, openSavedDamage, onSavedDeleted,
+  account,
+  analysisSource,
+  isTimelineSource,
+  timelineScope,
+  timelineScopeCounts,
+  timelineSummary,
+  effectiveTimelineProject,
+  activeTimeRange,
+  timelineDurationBoundsMs,
+  hasAnalyzableTarget,
+  activeTimelineOptimizeTarget,
+  savedPickerOpen,
+  loadedSaved,
+  loadingSaved,
+  loadError,
+  liveSnapshot,
+  isViewingSaved,
+  activeDocument,
+  activeSelectedLabel,
+  activeRoleName,
+  activeTeamName,
+  standaloneElementLabel,
+  activeWorking,
+  activeCriticalDisplayValue,
+  activeExpectedDisplayValue,
+  activeDamageVisual,
+  baselineExpectedDamage,
+  artifacts,
+  baseActor,
+  setAnalysisSource,
+  setTimelineScope,
+  updateTimelineRange,
+  syncWithCalculator,
+  openSavedDamage,
+  onSavedDeleted,
 } = useDamageAnalysisPage(props.accountId, {
   initialMode: 'optimizer',
   getAxisStore: () => props.axisStore,
@@ -342,18 +380,33 @@ function buildTargetPayload() {
   };
 }
 
-function dispatchSingle<T extends Omit<DustSingleTaskPayload | DustRankTaskPayload | ElixirTaskPayload | UpgradeDecisionTaskPayload | GenerateArtifactsTaskPayload | EvolutionTaskPayload | RoiCompareTaskPayload, 'document' | 'target' | 'actorId' | 'candidateSets'>>(
-  options: T,
-) {
+type SingleProjectionOption = Omit<
+  | DustSingleTaskPayload
+  | DustRankTaskPayload
+  | ElixirTaskPayload
+  | UpgradeDecisionTaskPayload
+  | GenerateArtifactsTaskPayload
+  | EvolutionTaskPayload
+  | RoiCompareTaskPayload,
+  'document' | 'target' | 'actorId' | 'candidateSets'
+>;
+
+type TeamProjectionOption = Omit<
+  | TeamEvolutionTaskPayload
+  | TeamRoiCompareTaskPayload
+  | TeamDustRankTaskPayload
+  | TeamElixirTaskPayload,
+  'document' | 'target' | 'actorId' | 'candidateSets'
+>;
+
+function dispatchSingle<T extends SingleProjectionOption>(options: T) {
   if (!canRunProjection.value) return;
   const payload = buildTargetPayload();
   if (!payload) return;
   void projection.run({ ...payload, ...options } as unknown as Parameters<typeof projection.run>[0]);
 }
 
-function dispatchTeam<T extends Omit<TeamEvolutionTaskPayload | TeamRoiCompareTaskPayload | TeamDustRankTaskPayload | TeamElixirTaskPayload, 'document' | 'target' | 'actorId' | 'candidateSets'>>(
-  options: T,
-) {
+function dispatchTeam<T extends TeamProjectionOption>(options: T) {
   const target = resolveTeamTarget();
   if (!target) return;
   void projection.run({ target, ...options } as unknown as Parameters<typeof projection.run>[0]);
@@ -573,14 +626,53 @@ function confirmImportToInventory() {
   <WorkspacePageLayout variant="workbench" class="artifact-projection" label="圣遗物推演">
     <template #toolbar>
       <div class="workspace-page-toolbar-lead">
-        <ChoiceGroup joined small tone="anemo" label="推演来源" :model-value="analysisSource" :options="sourceOptions" @update:model-value="setAnalysisSource($event as AnalysisSourceKind)" />
+        <ChoiceGroup
+          joined
+          small
+          tone="anemo"
+          label="推演来源"
+          :model-value="analysisSource"
+          :options="sourceOptions"
+          @update:model-value="setAnalysisSource($event as AnalysisSourceKind)"
+        />
         <span v-if="isViewingSaved" class="library-page-status">已存伤害快照</span>
       </div>
       <div class="library-page-actions">
-        <button v-if="!isTimelineSource && isViewingSaved && liveSnapshot" type="button" class="ui-action soft" data-accent="anemo" data-size="md" title="退出已保存伤害快照，恢复联动伤害计算器的实时配装与结果" @click="syncWithCalculator">返回实时计算器</button>
-        <button v-if="!isTimelineSource" type="button" class="ui-action soft" data-accent="hydro" data-size="md" aria-haspopup="dialog" title="从当前账号已保存的伤害快照中选择目标进行圣遗物推演" @click="savedPickerOpen = true">打开已保存伤害</button>
-        <button v-if="isTimelineSource" type="button" class="ui-action" data-accent="anemo" data-size="md" @click="emit('navigate-timeline')">前往时间轴</button>
-        <button v-else type="button" class="ui-action" data-accent="anemo" data-size="md" @click="emit('navigate-calculator')">前往伤害计算</button>
+        <button
+          v-if="!isTimelineSource && isViewingSaved && liveSnapshot"
+          type="button"
+          class="ui-action soft"
+          data-accent="anemo"
+          data-size="md"
+          title="退出已保存伤害快照，恢复联动伤害计算器的实时配装与结果"
+          @click="syncWithCalculator"
+        >返回实时计算器</button>
+        <button
+          v-if="!isTimelineSource"
+          type="button"
+          class="ui-action soft"
+          data-accent="hydro"
+          data-size="md"
+          aria-haspopup="dialog"
+          title="从当前账号已保存的伤害快照中选择目标进行圣遗物推演"
+          @click="savedPickerOpen = true"
+        >打开已保存伤害</button>
+        <button
+          v-if="isTimelineSource"
+          type="button"
+          class="ui-action"
+          data-accent="anemo"
+          data-size="md"
+          @click="emit('navigate-timeline')"
+        >前往时间轴</button>
+        <button
+          v-else
+          type="button"
+          class="ui-action"
+          data-accent="anemo"
+          data-size="md"
+          @click="emit('navigate-calculator')"
+        >前往伤害计算</button>
       </div>
     </template>
 
@@ -599,13 +691,35 @@ function confirmImportToInventory() {
         @update:timeline-scope="setTimelineScope"
         @update:time-range="updateTimelineRange"
       />
-      <LibraryEmptyState v-if="!hasAnalyzableTarget" :title="axisStore ? '当前选区暂无可推演的伤害' : '请先在时间轴中排轴或打开轴项目'" action="前往时间轴" @action="emit('navigate-timeline')">
-        <button type="button" class="ui-action soft" data-accent="hydro" data-size="md" @click="emit('navigate-calculator')">前往伤害计算</button>
+      <LibraryEmptyState
+        v-if="!hasAnalyzableTarget"
+        :title="axisStore ? '当前选区暂无可推演的伤害' : '请先在时间轴中排轴或打开轴项目'"
+        action="前往时间轴"
+        @action="emit('navigate-timeline')"
+      >
+        <button
+          type="button"
+          class="ui-action soft"
+          data-accent="hydro"
+          data-size="md"
+          @click="emit('navigate-calculator')"
+        >前往伤害计算</button>
       </LibraryEmptyState>
     </template>
 
-    <LibraryEmptyState v-else-if="!hasAnalyzableTarget" :title="activeDocument ? '请先选择伤害目标' : '暂无可推演的伤害'" action="前往伤害计算" @action="emit('navigate-calculator')">
-      <button type="button" class="ui-action soft" data-accent="hydro" data-size="md" @click="emit('navigate-timeline')">前往时间轴</button>
+    <LibraryEmptyState
+      v-else-if="!hasAnalyzableTarget"
+      :title="activeDocument ? '请先选择伤害目标' : '暂无可推演的伤害'"
+      action="前往伤害计算"
+      @action="emit('navigate-calculator')"
+    >
+      <button
+        type="button"
+        class="ui-action soft"
+        data-accent="hydro"
+        data-size="md"
+        @click="emit('navigate-timeline')"
+      >前往时间轴</button>
     </LibraryEmptyState>
 
     <AnalysisContextBar v-else source="calculator" v-bind="contextBarProps" />

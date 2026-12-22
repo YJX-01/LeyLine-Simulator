@@ -84,7 +84,9 @@ function buildLinearOrBoundedChildren(
   const inputNode = (diffNode?.kind === 'read' ? diffNode : undefined)
     ?? byNodeId.get('basis')
     ?? byNodeId.get('input')
-    ?? subgraph.find(n => n.kind === 'read' && n.value?.kind === 'quantity' && n.nodeId !== 'cap' && n.nodeId !== 'rate');
+    ?? subgraph.find(
+      n => n.kind === 'read' && n.value?.kind === 'quantity' && n.nodeId !== 'cap' && n.nodeId !== 'rate',
+    );
   const thresholdVal = traceNumeric(byNodeId.get('$threshold'));
   const rateVal = traceNumeric(byNodeId.get('$rate') ?? byNodeId.get('$rate0'));
   const offsetVal = traceNumeric(byNodeId.get('$offset'));
@@ -94,7 +96,13 @@ function buildLinearOrBoundedChildren(
   const needsParens = Boolean(basisNode && thresholdVal != null && thresholdVal !== 0 && rateVal != null);
   const children: FormulaNode[] = [];
   if (offsetVal != null && offsetVal !== 0 && outputFormat === 'multiplier') {
-    children.push({ id: `${effectNode.id}:offset`, label: '基础', kind: 'leaf', value: offsetVal, format: 'number' });
+    children.push({
+      id: `${effectNode.id}:offset`,
+      label: '基础',
+      kind: 'leaf',
+      value: offsetVal,
+      format: 'number',
+    });
   }
   appendBasisAndThreshold(children, effectNode.id, basisNode, thresholdVal, needsParens);
   if (rateVal != null) {
@@ -109,7 +117,14 @@ function buildLinearOrBoundedChildren(
     });
   }
   if (offsetVal != null && offsetVal !== 0 && outputFormat !== 'multiplier') {
-    children.push({ id: `${effectNode.id}:offset`, label: '基础保底', kind: 'leaf', value: offsetVal, format: outputFormat, operator: '+' });
+    children.push({
+      id: `${effectNode.id}:offset`,
+      label: '基础保底',
+      kind: 'leaf',
+      value: offsetVal,
+      format: outputFormat,
+      operator: '+',
+    });
   }
   return {
     children,
@@ -129,16 +144,35 @@ function buildCappedConversionChildren(
   const rateVal = traceNumeric(byNodeId.get('rate'));
   const capVal = traceNumeric(byNodeId.get('cap'));
   const scaledVal = traceNumeric(byNodeId.get('$scaled'));
-  const needsParens = Boolean(basisNode && thresholdVal != null && thresholdVal !== 0 && ((divisorVal != null && divisorVal !== 1) || rateVal != null));
+  const needsParens = Boolean(
+    basisNode && thresholdVal != null && thresholdVal !== 0 && ((divisorVal != null && divisorVal !== 1) || rateVal != null),
+  );
   const children: FormulaNode[] = [];
   appendBasisAndThreshold(children, effectNode.id, basisNode, thresholdVal, needsParens);
   if (divisorVal != null && divisorVal !== 1) {
-    children.push({ id: `${effectNode.id}:divisor`, label: '计入步长', kind: 'leaf', value: divisorVal, format: basisNode?.format ?? 'number', operator: '/' });
+    children.push({
+      id: `${effectNode.id}:divisor`,
+      label: '计入步长',
+      kind: 'leaf',
+      value: divisorVal,
+      format: basisNode?.format ?? 'number',
+      operator: '/',
+    });
   }
   if (rateVal != null) {
-    children.push({ id: `${effectNode.id}:rate`, label: '每档增益', kind: 'leaf', value: rateVal, format: outputFormat, operator: '×' });
+    children.push({
+      id: `${effectNode.id}:rate`,
+      label: '每档增益',
+      kind: 'leaf',
+      value: rateVal,
+      format: outputFormat,
+      operator: '×',
+    });
   }
-  return { children, badge: formatCapBadge(capVal, scaledVal, outputFormat) };
+  return {
+    children,
+    badge: formatCapBadge(capVal, scaledVal, outputFormat),
+  };
 }
 
 function buildAttributeConversionChildren(
@@ -151,7 +185,9 @@ function buildAttributeConversionChildren(
   const baseMulNode = byNodeId.get('$base');
   if (byNodeId.has('$healing') || !baseMulNode || baseMulNode.dependencies.length < 2) return undefined;
   const firstDep = traceById.get(baseMulNode.dependencies[0]);
-  const rawBasis = firstDep?.nodeId === '$normalized' && firstDep.dependencies[0] ? traceById.get(firstDep.dependencies[0]) : firstDep;
+  const rawBasis = firstDep?.nodeId === '$normalized' && firstDep.dependencies[0]
+    ? traceById.get(firstDep.dependencies[0])
+    : firstDep;
   const basisNode = makeBasis(rawBasis, 'attribute');
   const rateVal = traceNumeric(traceById.get(baseMulNode.dependencies[1]));
   const bonusVal = traceNumeric(byNodeId.get('$bonus'));
@@ -170,14 +206,42 @@ function buildAttributeConversionChildren(
         format: 'percent',
         operator: '×',
         children: [
-          { id: `${effectNode.id}:rate`, label: '基础转化倍率', kind: 'leaf', value: rateVal, format: 'percent', operator: '+' },
-          { id: `${effectNode.id}:low-rate`, label: '额外转化倍率', kind: 'leaf', value: lowRateVal, format: 'percent', operator: '+' },
+          {
+            id: `${effectNode.id}:rate`,
+            label: '基础转化倍率',
+            kind: 'leaf',
+            value: rateVal,
+            format: 'percent',
+            operator: '+',
+          },
+          {
+            id: `${effectNode.id}:low-rate`,
+            label: '额外转化倍率',
+            kind: 'leaf',
+            value: lowRateVal,
+            format: 'percent',
+            operator: '+',
+          },
         ],
       });
     } else {
-      children.push({ id: `${effectNode.id}:rate`, label: '转化倍率', kind: 'leaf', value: rateVal, format: 'percent', operator: '×' });
+      children.push({
+        id: `${effectNode.id}:rate`,
+        label: '转化倍率',
+        kind: 'leaf',
+        value: rateVal,
+        format: 'percent',
+        operator: '×',
+      });
       if (bonusVal != null && bonusVal !== 0) {
-        children.push({ id: `${effectNode.id}:conditional`, label: '额外转化加成', kind: 'leaf', value: bonusVal, format: outputFormat, operator: '+' });
+        children.push({
+          id: `${effectNode.id}:conditional`,
+          label: '额外转化加成',
+          kind: 'leaf',
+          value: bonusVal,
+          format: outputFormat,
+          operator: '+',
+        });
       }
     }
   }
@@ -217,7 +281,9 @@ export function extractEffectFormulaChildrenWithBreakdown(
     stack.push(...current.dependencies);
   }
   const byNodeId = new Map<string, CalculationTraceNode>();
-  for (const item of subgraph) if (!byNodeId.has(item.nodeId)) byNodeId.set(item.nodeId, item);
+  for (const item of subgraph) {
+    if (!byNodeId.has(item.nodeId)) byNodeId.set(item.nodeId, item);
+  }
 
   const outputFormat = format ?? (isScalar(rootDep) ? 'percent' : 'number');
   const hasStaticSource = Boolean(context?.build || context?.panel?.staticBreakdown);
@@ -253,18 +319,40 @@ export function extractEffectFormulaChildrenWithBreakdown(
     const readFormat: FormulaFormat = isScalar(readNode) ? 'percent' : 'number';
     const directDep = readNode.dependencies.length === 1 ? traceById.get(readNode.dependencies[0]) : undefined;
     const depDefKey = directDep ? definitionKey(directDep.definition) : undefined;
-    if (!depAttr && directDep && depDefKey && depDefKey !== targetDefKey && directDep.kind === 'node'
-      && directDep.dependencies.length > 0 && !visitedDefinitions.has(depDefKey)) {
+    const canRecurse = !depAttr
+      && directDep
+      && depDefKey
+      && depDefKey !== targetDefKey
+      && directDep.kind === 'node'
+      && directDep.dependencies.length > 0
+      && !visitedDefinitions.has(depDefKey);
+    if (canRecurse) {
       const nextVisitedDefs = new Set(visitedDefinitions);
       nextVisitedDefs.add(targetDefKey);
       nextVisitedDefs.add(depDefKey);
       const sub = extractEffectFormulaChildrenWithBreakdown(
-        readNode, traceById, context, readFormat, visitedStats, nextVisitedDefs, resolveStatBreakdown,
+        readNode,
+        traceById,
+        context,
+        readFormat,
+        visitedStats,
+        nextVisitedDefs,
+        resolveStatBreakdown,
       );
-      const isIdentityClamp = sub.children.length === 2 && sub.children[1].id.endsWith(':rate') && sub.children[1].value === 1;
+      const isIdentityClamp = sub.children.length === 2
+        && sub.children[1].id.endsWith(':rate')
+        && sub.children[1].value === 1;
       const badge = sub.badge ? { badge: sub.badge } : {};
       return sub.children.length > 0 && !isIdentityClamp
-        ? { id: `${effectNode.id}:${idSuffix}`, label, kind: 'product', value: val, format: readFormat, ...badge, children: sub.children }
+        ? {
+          id: `${effectNode.id}:${idSuffix}`,
+          label,
+          kind: 'product',
+          value: val,
+          format: readFormat,
+          ...badge,
+          children: sub.children,
+        }
         : { id: `${effectNode.id}:${idSuffix}`, label, kind: 'leaf', value: val, format: readFormat, ...badge };
     }
     return { id: `${effectNode.id}:${idSuffix}`, label, kind: 'leaf', value: val, format: readFormat };
@@ -278,7 +366,14 @@ export function extractEffectFormulaChildrenWithBreakdown(
       return {
         children: [
           basisNode,
-          { id: `${effectNode.id}:rate`, label: '转化倍率', kind: 'leaf', value: rateVal, format: isScalar(rateNode) ? 'percent' : 'number', operator: '×' },
+          {
+            id: `${effectNode.id}:rate`,
+            label: '转化倍率',
+            kind: 'leaf',
+            value: rateVal,
+            format: isScalar(rateNode) ? 'percent' : 'number',
+            operator: '×',
+          },
         ],
       };
     }
@@ -295,7 +390,15 @@ export function extractEffectFormulaChildrenWithBreakdown(
   if (byNodeId.has('$coefficient') && byNodeId.has('count')) {
     const countNode = byNodeId.get('count')!;
     return {
-      children: [{ id: `${effectNode.id}:count`, label: traceNodeStatLabel(countNode, traceById, context, effectNode), kind: 'leaf', value: traceNumeric(countNode), format: 'integer' }],
+      children: [
+        {
+          id: `${effectNode.id}:count`,
+          label: traceNodeStatLabel(countNode, traceById, context, effectNode),
+          kind: 'leaf',
+          value: traceNumeric(countNode),
+          format: 'integer',
+        },
+      ],
     };
   }
   return { children: [] };

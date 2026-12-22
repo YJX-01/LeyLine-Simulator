@@ -626,48 +626,118 @@ async function startOptimization() {
       <section v-if="isTimelineMode" class="config-block" aria-label="时间轴优化方式">
         <div class="config-block-head">
           <h3>优化方式</h3>
-          <ChoiceGroup joined small tone="anemo" label="优化方式" :model-value="optimizationMode" :options="optimizationModeOptions" @update:model-value="optimizationMode = $event as 'single' | 'team'" />
+          <ChoiceGroup
+            joined
+            small
+            tone="anemo"
+            label="优化方式"
+            :model-value="optimizationMode"
+            :options="optimizationModeOptions"
+            @update:model-value="optimizationMode = $event as 'single' | 'team'"
+          />
         </div>
 
         <div v-if="optimizationMode === 'single'" class="timeline-single-actor-row">
           <span class="field-label">目标优化角色</span>
-          <ChoiceGroup joined small tone="hydro" label="目标优化角色" :model-value="targetActorId ?? ''" :options="timelineActorChoiceOptions" @update:model-value="selectedTimelineActorId = String($event)" />
+          <ChoiceGroup
+            joined
+            small
+            tone="hydro"
+            label="目标优化角色"
+            :model-value="targetActorId ?? ''"
+            :options="timelineActorChoiceOptions"
+            @update:model-value="selectedTimelineActorId = String($event)"
+          />
         </div>
 
         <div v-else class="team-joint-config">
           <div class="team-preset-row">
             <label class="toggle-item" title="推荐：节省算力且保持时间轴套装增益一致">
-              <input :checked="fixExistingTeamSets" type="checkbox" @change="fixExistingTeamSets = readChecked($event)">
+              <input
+                :checked="fixExistingTeamSets"
+                type="checkbox"
+                @change="fixExistingTeamSets = readChecked($event)"
+              >
               <span>按现有配队固定 2/4 件套</span>
             </label>
           </div>
+
           <div class="team-members-grid" role="group" aria-label="参与联合优化的队员">
-            <div v-for="actor in timelineBuiltActors" :key="actor.id" class="team-member-card" :class="{ 'is-checked': selectedTeamActorIds.includes(actor.id) }">
+            <div
+              v-for="actor in timelineBuiltActors"
+              :key="actor.id"
+              class="team-member-card"
+              :class="{ 'is-checked': selectedTeamActorIds.includes(actor.id) }"
+            >
               <label class="team-member-check">
-                <input type="checkbox" :checked="selectedTeamActorIds.includes(actor.id)" :disabled="selectedTeamActorIds.includes(actor.id) && selectedTeamActorIds.length <= 1" @change="toggleTeamActor(actor.id, readChecked($event))">
+                <input
+                  type="checkbox"
+                  :checked="selectedTeamActorIds.includes(actor.id)"
+                  :disabled="selectedTeamActorIds.includes(actor.id) && selectedTeamActorIds.length <= 1"
+                  @change="toggleTeamActor(actor.id, readChecked($event))"
+                >
                 <strong>{{ actor.name ?? actor.build?.character.identity.name ?? actor.id }}</strong>
               </label>
-              <span v-if="fixExistingTeamSets" class="fixed-set-pill">{{ actorFixedSetLabel(actor.build) }}</span>
-              <select v-else :value="customTeamSet4ByActor[actor.id] ?? '__fixed__'" class="ui-control team-set-select" :aria-label="`${actor.name ?? actor.id} 套装限定`" @change="customTeamSet4ByActor[actor.id] = readSelectValue($event)">
+
+              <span v-if="fixExistingTeamSets" class="fixed-set-pill">
+                {{ actorFixedSetLabel(actor.build) }}
+              </span>
+              <select
+                v-else
+                :value="customTeamSet4ByActor[actor.id] ?? '__fixed__'"
+                class="ui-control team-set-select"
+                :aria-label="`${actor.name ?? actor.id} 套装限定`"
+                @change="customTeamSet4ByActor[actor.id] = readSelectValue($event)"
+              >
                 <option value="__fixed__">保持现有（{{ actorFixedSetLabel(actor.build) }}）</option>
                 <option value="__any__">不限套装（散件）</option>
-                <option v-for="choice in fourPieceSetChoices" :key="choice.id" :value="choice.id">{{ setOptionLabel(choice) }} 4件套</option>
+                <option
+                  v-for="choice in fourPieceSetChoices"
+                  :key="choice.id"
+                  :value="choice.id"
+                >{{ setOptionLabel(choice) }} 4件套</option>
               </select>
             </div>
           </div>
         </div>
       </section>
 
-      <section v-if="isTeamOptimizationActive && teamActorConstraintTabOptions.length" class="config-block" aria-label="队员静态面板下限">
+      <section
+        v-if="isTeamOptimizationActive && teamActorConstraintTabOptions.length"
+        class="config-block"
+        aria-label="队员静态面板下限"
+      >
         <div class="config-block-head">
           <h3>静态面板下限（不含临时增益）</h3>
-          <ChoiceGroup joined small tone="hydro" label="切换配置下限的队员" :model-value="activeTeamConstraintActorId" :options="teamActorConstraintTabOptions" @update:model-value="activeTeamConstraintActorId = String($event)" />
+          <ChoiceGroup
+            joined
+            small
+            tone="hydro"
+            label="切换配置下限的队员"
+            :model-value="activeTeamConstraintActorId"
+            :options="teamActorConstraintTabOptions"
+            @update:model-value="activeTeamConstraintActorId = String($event)"
+          />
         </div>
+
         <div class="stat-constraints-grid">
-          <label v-for="field in statConstraintFields" :key="field.key" class="constraint-field">
+          <label
+            v-for="field in statConstraintFields"
+            :key="field.key"
+            class="constraint-field"
+          >
             <span class="constraint-label">{{ field.label }}</span>
             <span class="constraint-input-box ui-control">
-              <input :value="activeTeamConstraintInputs[field.key]" type="number" min="0" step="any" placeholder="不限" autocomplete="off" :aria-label="`${field.label}下限`" @input="updateTeamStatConstraint(activeTeamConstraintActorId, field.key, readInputValue($event))">
+              <input
+                :value="activeTeamConstraintInputs[field.key]"
+                type="number"
+                min="0"
+                step="any"
+                placeholder="不限"
+                autocomplete="off"
+                :aria-label="`${field.label}下限`"
+                @input="updateTeamStatConstraint(activeTeamConstraintActorId, field.key, readInputValue($event))"
+              >
               <b v-if="field.unit" class="constraint-unit" aria-hidden="true">{{ field.unit }}</b>
             </span>
           </label>
@@ -707,26 +777,179 @@ async function startOptimization() {
 </template>
 
 <style scoped>
-.optimizer-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
-.config-block { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: var(--control-radius); background: var(--surface); min-width: 0; }
-.config-block-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; min-width: 0; }
-.config-block-head h3 { margin: 0; color: var(--ink); font-size: var(--font-body); font-weight: 700; }
-.timeline-single-actor-row, .team-preset-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-.field-label, .constraint-label { color: var(--muted); font-size: var(--font-body); font-weight: 600; }
-.team-joint-config { display: grid; gap: 10px; min-width: 0; }
-.toggle-item { display: inline-flex; align-items: center; gap: 8px; min-height: var(--control-height-md); color: var(--ink); font-size: var(--font-body); font-weight: 600; cursor: pointer; }
-.team-members-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 8px 10px; min-width: 0; }
-.team-member-card { display: grid; gap: 6px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--control-radius); background: var(--surface-raised); min-width: 0; }
-.team-member-card.is-checked { border-color: color-mix(in srgb, var(--element-anemo-primary) 55%, var(--line)); }
-.team-member-check { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-size: var(--font-body); cursor: pointer; }
-.fixed-set-pill { color: var(--muted); font-size: var(--font-body); overflow-wrap: anywhere; }
-.team-set-select { width: 100%; min-width: 0; }
-.stat-constraints-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 148px), 1fr)); gap: 8px 10px; min-width: 0; }
-.constraint-field { display: grid; gap: 5px; min-width: 0; }
-.constraint-input-box { display: flex; align-items: center; gap: 4px; height: var(--control-height-lg); min-height: var(--control-height-lg); padding: 0 10px; background: var(--surface-raised); }
-.constraint-input-box:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: -2px; }
-.constraint-input-box input { min-width: 0; width: 100%; height: 36px; min-height: 0; padding: 0; border: 0; background: transparent; color: var(--ink); font-size: var(--font-control); font-weight: 700; font-variant-numeric: tabular-nums; appearance: textfield; }
-.constraint-input-box input:focus-visible { outline: none; }
-.constraint-input-box input::-webkit-inner-spin-button, .constraint-input-box input::-webkit-outer-spin-button { appearance: none; }
-.constraint-unit { flex: none; color: var(--muted); font-size: var(--font-body); font-weight: 700; }
+.optimizer-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
+}
+
+.config-block {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  min-width: 0;
+}
+
+.config-block-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  min-width: 0;
+}
+
+.config-block-head h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--font-body);
+  font-weight: 700;
+}
+
+.timeline-single-actor-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.field-label {
+  color: var(--muted);
+  font-size: var(--font-body);
+  font-weight: 600;
+}
+
+.team-joint-config {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.team-preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.toggle-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--control-height-md);
+  color: var(--ink);
+  font-size: var(--font-body);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.team-members-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 8px 10px;
+  min-width: 0;
+}
+
+.team-member-card {
+  display: grid;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  background: var(--surface-raised);
+  min-width: 0;
+}
+
+.team-member-card.is-checked {
+  border-color: color-mix(in srgb, var(--element-anemo-primary) 55%, var(--line));
+}
+
+.team-member-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-size: var(--font-body);
+  cursor: pointer;
+}
+
+.fixed-set-pill {
+  color: var(--muted);
+  font-size: var(--font-body);
+  overflow-wrap: anywhere;
+}
+
+.team-set-select {
+  width: 100%;
+  min-width: 0;
+}
+
+.stat-constraints-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 148px), 1fr));
+  gap: 8px 10px;
+  min-width: 0;
+}
+
+.constraint-field {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.constraint-label {
+  color: var(--muted);
+  font-size: var(--font-body);
+  font-weight: 600;
+}
+
+.constraint-input-box {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: var(--control-height-lg);
+  min-height: var(--control-height-lg);
+  padding: 0 10px;
+  background: var(--surface-raised);
+}
+
+.constraint-input-box:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.constraint-input-box input {
+  min-width: 0;
+  width: 100%;
+  height: 36px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--font-control);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+}
+
+.constraint-input-box input:focus-visible {
+  outline: none;
+}
+
+.constraint-input-box input::-webkit-inner-spin-button,
+.constraint-input-box input::-webkit-outer-spin-button {
+  appearance: none;
+}
+
+.constraint-unit {
+  flex: none;
+  color: var(--muted);
+  font-size: var(--font-body);
+  font-weight: 700;
+}
 </style>

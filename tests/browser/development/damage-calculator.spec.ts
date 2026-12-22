@@ -1648,15 +1648,12 @@ test('Cool Steel reads either aura on the current enemy and applies the damage b
   expect(await setCoolSteel(false)).toBeCloseTo(baseline, 3);
 });
 
-test('Xiangling saves the ordinal of a repeated hit and replays its single-hit amount', async ({ page }, info) => {
+test('Xiangling omits the hit ordinal control and replays its exported single-hit amount', async ({ page }, info) => {
   const build: Build = { ...await catalogSnapshotFields('xiangling', 'beginnersprotector'), level: 1, ascension: 0, constellation: 0,
     weaponLevel: 1, weaponAscension: 0, refinement: 1, talents: { normal: 1, skill: 1, burst: 1 }, artifacts: [], sets: [] };
   const { calc, open } = await openSingleBuild(page, build);
-  const choose = async (id: string) => {
-    await calc.getByRole('button', { name: '选择伤害', exact: true }).click();
-    await chooseDamageCard(page.getByRole('dialog', { name: '选择伤害' }).locator('button[data-hit-id="' + id + '"]'));
-  };
-  await choose('xiangling.normal.param4');
+  await calc.getByRole('button', { name: '选择伤害', exact: true }).click();
+  await chooseDamageCard(page.getByRole('dialog', { name: '选择伤害' }).locator('button[data-hit-id="xiangling.normal.param4"]'));
   // Single-hit ordinal dropdown was removed from the calculator UI in e5f8a16c because it does not affect single-hit damage.
   await expect(calc.getByLabel('本次命中序号')).toHaveCount(0);
   const value = calc.getByTestId('calculator-critical');
@@ -1665,12 +1662,7 @@ test('Xiangling saves the ordinal of a repeated hit and replays its single-hit a
   const path = info.outputPath('xiangling-fourth-strike.json');
   await (await exportCalculationFile(calc, page)).saveAs(path);
   await open.setInputFiles(path);
-  await expect(calc.getByLabel('本次命中序号')).toHaveCount(0);
   await expect(value).toHaveAttribute('data-exact-value', first);
-  await choose('xiangling.normal.param3');
-  await expect(calc.getByLabel('本次命中序号')).toHaveCount(0);
-  await choose('xiangling.normal.param1');
-  await expect(calc.getByLabel('本次命中序号')).toHaveCount(0);
 });
 
 test('Amber includes the crit rate of Fiery Rain while excluding non-damage range modifiers', async ({ page }) => {

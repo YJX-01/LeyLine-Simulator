@@ -242,9 +242,32 @@ function pctWidth(ratio: number): string {
         </span>
       </div>
       <div class="head-actions">
-        <button v-if="activeResult && !running" type="button" class="ui-action soft" data-accent="hydro" data-size="md" title="清除当前展示的推演结果" @click="emit('clear')">清空结果</button>
-        <button v-if="running" type="button" class="ui-action" data-accent="pyro" title="中止正在进行的推演计算" @click="emit('cancel')">停止计算</button>
-        <button v-else type="button" class="ui-action" data-accent="anemo" :disabled="!canStart" :title="isTeamMode ? '按全队配置与共同刷本策略开始成长推演' : '按当前参数开始圣遗物成长推演'" @click="handleRun">开始推演</button>
+        <button
+          v-if="activeResult && !running"
+          type="button"
+          class="ui-action soft"
+          data-accent="hydro"
+          data-size="md"
+          title="清除当前展示的推演结果"
+          @click="emit('clear')"
+        >清空结果</button>
+        <button
+          v-if="running"
+          type="button"
+          class="ui-action"
+          data-accent="pyro"
+          title="中止正在进行的推演计算"
+          @click="emit('cancel')"
+        >停止计算</button>
+        <button
+          v-else
+          type="button"
+          class="ui-action"
+          data-accent="anemo"
+          :disabled="!canStart"
+          :title="isTeamMode ? '按全队配置与共同刷本策略开始成长推演' : '按当前参数开始圣遗物成长推演'"
+          @click="handleRun"
+        >开始推演</button>
       </div>
     </header>
 
@@ -253,15 +276,42 @@ function pctWidth(ratio: number): string {
         <div class="control-row">
           <div class="field-group">
             <span class="field-label" title="决定推演开始时已穿戴和备选的圣遗物基础">推演起点</span>
-            <ChoiceGroup joined small tone="anemo" label="推演起点" :model-value="startMode" :options="PROJECTION_START_MODE_OPTIONS" :disabled="running" @update:model-value="startMode = $event as FarmingStartMode" />
+            <ChoiceGroup
+              joined
+              small
+              tone="anemo"
+              label="推演起点"
+              :model-value="startMode"
+              :options="PROJECTION_START_MODE_OPTIONS"
+              :disabled="running"
+              @update:model-value="startMode = $event as FarmingStartMode"
+            />
           </div>
           <div class="field-group">
             <span class="field-label" title="决定什么胚子值得强化以及强化中途的止损标准">强化策略</span>
-            <ChoiceGroup joined small tone="hydro" label="强化策略" :model-value="strategyPreset" :options="PROJECTION_STRATEGY_OPTIONS" :disabled="running" @update:model-value="strategyPreset = $event as EnhanceStrategyPreset" />
+            <ChoiceGroup
+              joined
+              small
+              tone="hydro"
+              label="强化策略"
+              :model-value="strategyPreset"
+              :options="PROJECTION_STRATEGY_OPTIONS"
+              :disabled="running"
+              @update:model-value="strategyPreset = $event as EnhanceStrategyPreset"
+            />
           </div>
           <div class="field-group">
             <span class="field-label" title="是否在刷本过程中定期消耗祝圣之霜定向制造短板部位">叠加祝圣之霜</span>
-            <ChoiceGroup joined small tone="electro" label="叠加祝圣之霜" :model-value="elixirMode" :options="PROJECTION_ELIXIR_OPTIONS" :disabled="running" @update:model-value="elixirMode = $event as 'off' | 'every90'" />
+            <ChoiceGroup
+              joined
+              small
+              tone="electro"
+              label="叠加祝圣之霜"
+              :model-value="elixirMode"
+              :options="PROJECTION_ELIXIR_OPTIONS"
+              :disabled="running"
+              @update:model-value="elixirMode = $event as 'off' | 'every90'"
+            />
           </div>
         </div>
 
@@ -280,33 +330,95 @@ function pctWidth(ratio: number): string {
           <template v-if="isTeamMode">
             <div class="field-group picker-field">
               <span class="field-label" title="选择主要刷取的圣遗物副本，系统按游戏掉率分配该副本两套圣遗物的产出">刷取副本主套装</span>
-              <SingleSelectPicker :model-value="domainSetId" :options="setPickerOptions" label="选择刷取副本主套装" image-kind="artifacts" :disabled="running || setPickerOptions.length === 0" @update:model-value="domainSetId = $event" />
+              <SingleSelectPicker
+                :model-value="domainSetId"
+                :options="setPickerOptions"
+                label="选择刷取副本主套装"
+                image-kind="artifacts"
+                :disabled="running || setPickerOptions.length === 0"
+                @update:model-value="domainSetId = $event"
+              />
             </div>
             <div class="field-group picker-field">
               <span class="field-label" title="同一副本会同时掉落两套圣遗物，若队里两人分别需要这两套，将会同时受益！">同副本另一套装</span>
-              <SingleSelectPicker :model-value="companionSetId" :options="setPickerOptions" label="选择同副本另一套装" allow-empty empty-label="不指定" image-kind="artifacts" :disabled="running || setPickerOptions.length === 0" @update:model-value="companionSetId = $event" @clear="companionSetId = ''" />
+              <SingleSelectPicker
+                :model-value="companionSetId"
+                :options="setPickerOptions"
+                label="选择同副本另一套装"
+                allow-empty
+                empty-label="不指定"
+                image-kind="artifacts"
+                :disabled="running || setPickerOptions.length === 0"
+                @update:model-value="companionSetId = $event"
+                @clear="companionSetId = ''"
+              />
             </div>
             <div class="field-group picker-field">
               <span class="field-label" title="将刷本淘汰的五星圣遗物 3 合 1 转化为指定套装，额外加快成型">还圣奥迹目标套装</span>
-              <SingleSelectPicker :model-value="strongboxSetId" :options="setPickerOptions" label="选择还圣奥迹目标套装" allow-empty empty-label="不开启" image-kind="artifacts" :disabled="running || setPickerOptions.length === 0" @update:model-value="strongboxSetId = $event" @clear="strongboxSetId = ''" />
+              <SingleSelectPicker
+                :model-value="strongboxSetId"
+                :options="setPickerOptions"
+                label="选择还圣奥迹目标套装"
+                allow-empty
+                empty-label="不开启"
+                image-kind="artifacts"
+                :disabled="running || setPickerOptions.length === 0"
+                @update:model-value="strongboxSetId = $event"
+                @clear="strongboxSetId = ''"
+              />
             </div>
           </template>
           <template v-else>
             <div class="field-group">
               <span class="field-label" title="限制最终毕业配装需要激活的套装件数形式">目标套装</span>
-              <ChoiceGroup joined small tone="anemo" label="目标套装" :model-value="setMode" :options="PROJECTION_SET_MODE_OPTIONS" :disabled="running" @update:model-value="setMode = $event as ProjectionTargetSetMode" />
+              <ChoiceGroup
+                joined
+                small
+                tone="anemo"
+                label="目标套装"
+                :model-value="setMode"
+                :options="PROJECTION_SET_MODE_OPTIONS"
+                :disabled="running"
+                @update:model-value="setMode = $event as ProjectionTargetSetMode"
+              />
             </div>
             <div class="field-group picker-field">
-              <span class="field-label" title="选择刷取哪个圣遗物秘境，每次消耗 20 体力并按游戏概率产出五星圣遗物">{{ setMode === 'set22' ? '副本主套装' : '目标副本套装' }}</span>
-              <SingleSelectPicker :model-value="domainSetId" :options="setPickerOptions" label="选择目标副本套装" image-kind="artifacts" :disabled="running || setPickerOptions.length === 0" @update:model-value="domainSetId = $event" />
+              <span class="field-label" title="选择刷取哪个圣遗物秘境，每次消耗 20 体力并按游戏概率产出五星圣遗物">
+                {{ setMode === 'set22' ? '副本主套装' : '目标副本套装' }}
+              </span>
+              <SingleSelectPicker
+                :model-value="domainSetId"
+                :options="setPickerOptions"
+                label="选择目标副本套装"
+                image-kind="artifacts"
+                :disabled="running || setPickerOptions.length === 0"
+                @update:model-value="domainSetId = $event"
+              />
             </div>
             <div v-if="setMode === 'set22'" class="field-group picker-field">
               <span class="field-label" title="2+2 配装所需的第二套圣遗物，若与主套装同副本掉落会自动计入陪跑收益">同副本陪跑套装</span>
-              <SingleSelectPicker :model-value="secondSetId" :options="setPickerOptions" label="选择同副本陪跑套装" image-kind="artifacts" :disabled="running || setPickerOptions.length === 0" @update:model-value="secondSetId = $event" />
+              <SingleSelectPicker
+                :model-value="secondSetId"
+                :options="setPickerOptions"
+                label="选择同副本陪跑套装"
+                image-kind="artifacts"
+                :disabled="running || setPickerOptions.length === 0"
+                @update:model-value="secondSetId = $event"
+              />
             </div>
             <div class="field-group picker-field">
               <span class="field-label" title="将刷本淘汰的五星圣遗物 3 合 1 转化为指定套装，额外加快成型">还圣奥迹</span>
-              <SingleSelectPicker :model-value="strongboxSetId" :options="setPickerOptions" label="选择还圣奥迹套装" allow-empty empty-label="不开启" image-kind="artifacts" :disabled="running || setPickerOptions.length === 0" @update:model-value="strongboxSetId = $event" @clear="strongboxSetId = ''" />
+              <SingleSelectPicker
+                :model-value="strongboxSetId"
+                :options="setPickerOptions"
+                label="选择还圣奥迹套装"
+                allow-empty
+                empty-label="不开启"
+                image-kind="artifacts"
+                :disabled="running || setPickerOptions.length === 0"
+                @update:model-value="strongboxSetId = $event"
+                @clear="strongboxSetId = ''"
+              />
             </div>
           </template>
         </div>
@@ -314,38 +426,97 @@ function pctWidth(ratio: number): string {
         <div class="control-row numeric-row">
           <div class="field-group stepper-field">
             <span class="field-label" title="推演结束时累计刷取秘境的总次数，每 1 次消耗 20 点体力">最大刷本次数</span>
-            <NumberStepper :model-value="maxRuns" :minimum="10" :maximum="2000" :step="30" :disabled="running" label="最大刷本次数" @update:model-value="maxRuns = $event" />
+            <NumberStepper
+              :model-value="maxRuns"
+              :minimum="10"
+              :maximum="2000"
+              :step="30"
+              :disabled="running"
+              label="最大刷本次数"
+              @update:model-value="maxRuns = $event"
+            />
           </div>
           <div class="field-group stepper-field">
             <span class="field-label" title="每天投入该副本的体力，用于将刷本次数换算为现实自然天数">日均体力</span>
-            <NumberStepper :model-value="resinPerDay" :minimum="20" :maximum="720" :step="20" :disabled="running" label="日均体力" @update:model-value="resinPerDay = $event" />
+            <NumberStepper
+              :model-value="resinPerDay"
+              :minimum="20"
+              :maximum="720"
+              :step="20"
+              :disabled="running"
+              label="日均体力"
+              @update:model-value="resinPerDay = $event"
+            />
           </div>
           <div class="field-group">
             <span class="field-label" title="选择采用概率快速推算还是逐次模拟真实刷本过程">推算方式</span>
-            <ChoiceGroup joined small tone="electro" label="推算方式" :model-value="solver" :options="PROJECTION_SOLVER_OPTIONS" :disabled="running" @update:model-value="solver = $event as FarmingSolverMode" />
+            <ChoiceGroup
+              joined
+              small
+              tone="electro"
+              label="推算方式"
+              :model-value="solver"
+              :options="PROJECTION_SOLVER_OPTIONS"
+              :disabled="running"
+              @update:model-value="solver = $event as FarmingSolverMode"
+            />
           </div>
           <div v-if="solver === 'monte-carlo'" class="field-group">
             <span class="field-label" title="精细模拟时重复运行的随机刷本轨迹数量，越多曲线越平稳">模拟轮数</span>
-            <ChoiceGroup joined small tone="hydro" label="模拟轮数" :model-value="trials" :options="PROJECTION_TRIALS_OPTIONS" :disabled="running" @update:model-value="trials = Number($event)" />
+            <ChoiceGroup
+              joined
+              small
+              tone="hydro"
+              label="模拟轮数"
+              :model-value="trials"
+              :options="PROJECTION_TRIALS_OPTIONS"
+              :disabled="running"
+              @update:model-value="trials = Number($event)"
+            />
           </div>
         </div>
 
         <div v-if="!isTeamMode" class="constraints-collapse">
           <div class="constraints-head" title="要求换装后的配装必须满足的最低充能或暴击率，未达标的新件不会替换">
-            <DisclosureHeading title="面板下限" :expanded="constraintsExpanded" controls="evo-panel-constraints" @toggle="constraintsExpanded = !constraintsExpanded" />
+            <DisclosureHeading
+              title="面板下限"
+              :expanded="constraintsExpanded"
+              controls="evo-panel-constraints"
+              @toggle="constraintsExpanded = !constraintsExpanded"
+            />
           </div>
           <div v-show="constraintsExpanded" id="evo-panel-constraints" class="constraints-grid">
             <label class="constraint-field" title="限定换装后角色元素充能效率必须达到的最低百分比">
               <span class="field-label">最低充能%</span>
               <span class="constraint-input-box ui-control">
-                <input :value="minErInput" type="number" min="0" step="any" placeholder="不限" autocomplete="off" :disabled="running" aria-label="最低充能百分比" @input="minErInput = readInputValue($event)">
+                <input
+                  :value="minErInput"
+                  type="number"
+                  min="0"
+                  step="any"
+                  placeholder="不限"
+                  autocomplete="off"
+                  :disabled="running"
+                  aria-label="最低充能百分比"
+                  @input="minErInput = readInputValue($event)"
+                >
                 <b class="constraint-unit" aria-hidden="true">%</b>
               </span>
             </label>
             <label class="constraint-field" title="限定换装后角色暴击率必须达到的最低百分比">
               <span class="field-label">最低暴击%</span>
               <span class="constraint-input-box ui-control">
-                <input :value="minCrInput" type="number" min="0" step="any" placeholder="不限" autocomplete="off" :disabled="running" aria-label="最低暴击百分比" @input="minCrInput = readInputValue($event)">
+                <input
+                  :value="minCrInput"
+                  type="number"
+                  min="0"
+                  step="any"
+                  placeholder="不限"
+                  autocomplete="off"
+                  :disabled="running"
+                  aria-label="最低暴击百分比"
+                  @input="minCrInput = readInputValue($event)"
+                >
                 <b class="constraint-unit" aria-hidden="true">%</b>
               </span>
             </label>
@@ -392,7 +563,15 @@ function pctWidth(ratio: number): string {
       <div v-if="fanOption" class="chart-card">
         <div class="subblock-head">
           <h3 title="展示随着刷本次数增加，伤害期望与常见运气波动区间的变化趋势">成长演化曲线</h3>
-          <ChoiceGroup joined small tone="hydro" label="横轴单位" :model-value="axisMode" :options="axisOptions" @update:model-value="axisMode = $event as EvolutionXAxisMode" />
+          <ChoiceGroup
+            joined
+            small
+            tone="hydro"
+            label="横轴单位"
+            :model-value="axisMode"
+            :options="axisOptions"
+            @update:model-value="axisMode = $event as EvolutionXAxisMode"
+          />
         </div>
         <EChartCanvas :option="fanOption" :height="320" label="圣遗物成长演化曲线" />
       </div>
@@ -400,7 +579,12 @@ function pctWidth(ratio: number): string {
       <div class="bottom-grid">
         <div v-if="isTeamMode && teamResult" class="subpanel">
           <h3 title="对比各队员在共同刷本期间为全队总伤害带来的期望提升与贡献比例">各队员提伤贡献</h3>
-          <EChartCanvas v-if="teamContributionOption" :option="teamContributionOption" :height="240" label="各队员对全队提伤贡献占比图" />
+          <EChartCanvas
+            v-if="teamContributionOption"
+            :option="teamContributionOption"
+            :height="240"
+            label="各队员对全队提伤贡献占比图"
+          />
           <div class="table-wrap">
             <table class="data-table">
               <thead>
@@ -415,7 +599,12 @@ function pctWidth(ratio: number): string {
               <tbody>
                 <tr v-for="item in teamResult.actorBreakdowns" :key="item.actorId">
                   <td>{{ item.actorName }}</td>
-                  <td class="num"><span class="val-stack"><strong>{{ formatSignedDamage(item.expectedGain) }}</strong><span class="pct-tag">{{ formatSignedGainPct(item.expectedGainRatio) }}</span></span></td>
+                  <td class="num">
+                    <span class="val-stack">
+                      <strong>{{ formatSignedDamage(item.expectedGain) }}</strong>
+                      <span class="pct-tag">{{ formatSignedGainPct(item.expectedGainRatio) }}</span>
+                    </span>
+                  </td>
                   <td class="num">{{ formatSharePct(item.contributionShare) }}</td>
                   <td class="num">{{ formatSharePct(item.replaceProbabilityAtEnd) }}</td>
                   <td>{{ item.weakestSlot ? formatProjectionSlot(item.weakestSlot) : '—' }}</td>
@@ -427,7 +616,12 @@ function pctWidth(ratio: number): string {
 
         <div v-else-if="result" class="subpanel">
           <h3 title="诊断五件圣遗物分别还有多少提伤空间与被替换概率">五部位提伤诊断</h3>
-          <EChartCanvas v-if="weaknessOption" :option="weaknessOption" :height="240" label="五部位提伤潜力柱状图" />
+          <EChartCanvas
+            v-if="weaknessOption"
+            :option="weaknessOption"
+            :height="240"
+            label="五部位提伤潜力柱状图"
+          />
           <div class="table-wrap">
             <table class="data-table">
               <thead>
@@ -454,7 +648,12 @@ function pctWidth(ratio: number): string {
           <h3 :title="isTeamMode ? '刷满设定次数后，全队总伤害增幅落在各个区间的概率分布' : '刷满设定次数后，伤害增幅落在各个区间的概率分布'">
             {{ isTeamMode ? '期末全队提伤分布' : '期末收益分布' }}
           </h3>
-          <EChartCanvas v-if="histogramOption" :option="histogramOption" :height="240" :label="isTeamMode ? '期末全队提伤分布直方图' : '期末伤害收益分布直方图'" />
+          <EChartCanvas
+            v-if="histogramOption"
+            :option="histogramOption"
+            :height="240"
+            :label="isTeamMode ? '期末全队提伤分布直方图' : '期末伤害收益分布直方图'"
+          />
           <div v-if="!isTeamMode" class="offpiece-block">
             <span class="field-label" title="4+1 配装中，最终用作散件的通常是哪个部位">散件位置分布</span>
             <div class="offpiece-bars">

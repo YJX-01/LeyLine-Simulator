@@ -37,9 +37,6 @@ import {
 export { DEFAULT_CYCLE_INPUT_MODES, INPUT_MODE_ORDER };
 export type { AxisEditorSessionSnapshot, TimelineMarker, TimelineTimeRange };
 
-const readPrefs = readAxisEditorPrefs;
-const writePrefs = writeAxisEditorPrefs;
-
 function createEditorRefs(saved: AxisEditorPrefs) {
   return {
     cursorMs: ref(0),
@@ -118,10 +115,10 @@ function readSessionSnapshot(refs: ReturnType<typeof createEditorRefs>): AxisEdi
 }
 
 export const useAxisEditorStore = defineStore('axis-editor', () => {
-  const refs = createEditorRefs(readPrefs());
+  const refs = createEditorRefs(readAxisEditorPrefs());
   let syncedProjectId = '';
 
-  const savePrefs = () => writePrefs({
+  const savePrefs = () => writeAxisEditorPrefs({
     orientation: refs.orientation.value,
     timeUnit: refs.timeUnit.value,
     fps: refs.fps.value,

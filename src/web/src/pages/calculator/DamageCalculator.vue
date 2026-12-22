@@ -330,7 +330,10 @@ function closeTransientDialogs() {
   inspectedArtifact.value = undefined;
 }
 function leaveCalculator(action: () => void) {
-  const proceed = () => { closeTransientDialogs(); action(); };
+  const proceed = () => {
+    closeTransientDialogs();
+    action();
+  };
   if (pickerDialogs.value) pickerDialogs.value.requestLeave(proceed);
   else proceed();
 }
@@ -455,7 +458,6 @@ defineExpose({ requestLeave: leaveCalculator });
       @calculate="actions.calculate"
     />
     <CalculatorBuildSection
-      body-id="calculator-build-body"
       :character="character"
       :expanded="buildExpanded"
       :show-candidate-picker="Boolean(document && !document.team && document.project.candidate.actors.length > 1)"

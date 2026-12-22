@@ -194,7 +194,10 @@ export function useCalculatorActions(options: {
     const current = document.value;
     const owner = hitOwner.value?.id;
     if (!current || !owner || current.baseline) return;
-    if (standalone.value?.family === family) { picker.value = undefined; return; }
+    if (standalone.value?.family === family) {
+      picker.value = undefined;
+      return;
+    }
     const element = isTransformative(family)
       ? defaultTransformativeElement(current.project.candidate.actors, family)
       : family === 'stellar-swirl' ? 'anemo' : singleContributorLunarElements[family];
@@ -251,15 +254,22 @@ export function useCalculatorActions(options: {
         onError: message => { error.value = message; },
         onException: showError,
       });
-    } catch (cause) { disposeWorker(); showError(cause); }
+    } catch (cause) {
+      disposeWorker();
+      showError(cause);
+    }
   }
 
   async function pinBaseline() {
     if (!document.value?.recordId || point.value?.value == null) return;
-    const synced = prepareDocument();
-    if (!synced?.recordId) return;
-    document.value = { ...synced, baseline: clonePlain(synced.project) };
-    await calculate();
+    try {
+      const synced = prepareDocument();
+      if (!synced?.recordId) return;
+      document.value = { ...synced, baseline: clonePlain(synced.project) };
+      await calculate();
+    } catch (cause) {
+      showError(cause);
+    }
   }
 
   function endComparison() {

@@ -20,11 +20,12 @@ Use Node.js 24+ and pnpm 11.3.0 from the repository root. CI uses Node.js 24.
 | `pnpm dev` | Prepare resources and start the web app. |
 | `pnpm data:build` / `pnpm data:check` | Generate resources offline / verify adopted data. |
 | `pnpm architecture:check` / `pnpm typecheck` | Check module boundaries / TypeScript and Vue types. |
+| `pnpm format` / `pnpm format:check` | Format source files (BOM/LF/whitespace/CSS blocks) / check anti-packing & style rules. |
 | `pnpm build` then `pnpm build:check` | Build and verify the production web bundle. |
 
 ## Code and data conventions
 
-Use strict TypeScript, two spaces, single quotes, and semicolons. Use PascalCase for Vue components, camelCase for functions, and kebab-case for other filenames. Preserve deterministic event order, seeded randomness, and per-run state.
+Use strict TypeScript, two spaces, single quotes, and semicolons (configured in `.editorconfig` and `.vscode/settings.json`; check with `pnpm format:check` and auto-format with `pnpm format`). Use PascalCase for Vue components, camelCase for functions, and kebab-case for other filenames. Preserve deterministic event order, seeded randomness, and per-run state.
 
 Use `CharacterMetadata` for built-in and custom characters. Preserve IDs, units, precision, and meaningful array order. Use shared strict JSON helpers and UTF-8 without BOM, two spaces, LF, and one final newline. Review captured data before adopting it into `src/game-data/data`. Keep operational details in module READMEs per the [documentation standard](docs/documentation.md).
 
