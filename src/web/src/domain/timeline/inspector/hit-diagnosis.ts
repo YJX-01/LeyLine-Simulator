@@ -439,16 +439,6 @@ export type TimelineDamageSelectionBucketRow = {
   share: number;
 };
 
-export type TimelineDamageSelectionActorRow = Omit<TimelineDamageSelectionBucketRow, 'key' | 'label'> & {
-  actorId: string;
-  actorName: string;
-};
-
-export type TimelineDamageSelectionSkillRow = TimelineDamageSelectionBucketRow & {
-  actorId: string;
-  actorName: string;
-};
-
 export type TimelineDamageSelectionHitRow = {
   recordId: string;
   timeMs: number;
@@ -474,12 +464,40 @@ export type TimelineDamageSelectionSummary = {
   endMs: number | null;
   durationMs: number | null;
   dps: number | null;
-  byActor: TimelineDamageSelectionActorRow[];
-  bySkill: TimelineDamageSelectionSkillRow[];
+  byActor: (Omit<TimelineDamageSelectionBucketRow, 'key' | 'label'> & { actorId: string; actorName: string })[];
+  bySkill: (TimelineDamageSelectionBucketRow & { actorId: string; actorName: string })[];
   byElement: TimelineDamageSelectionBucketRow[];
   byReaction: TimelineDamageSelectionBucketRow[];
   hits: TimelineDamageSelectionHitRow[];
 };
+
+function addBucketHit<T extends { hitCount: number; knownCount: number; expectedDamage: number; share: number }>(
+  map: Map<string, T>,
+  key: string,
+  create: () => T,
+  expected: number | null,
+): void {
+  let row = map.get(key);
+  if (!row) {
+    row = create();
+    map.set(key, row);
+  }
+  row.hitCount++;
+  if (expected !== null && Number.isFinite(expected)) {
+    row.knownCount++;
+    row.expectedDamage += expected;
+  }
+}
+
+function finalizeBuckets<T extends { hitCount: number; expectedDamage: number; share: number }>(
+  map: Map<string, T>,
+  total: number,
+  nameOf: (row: T) => string,
+): T[] {
+  return [...map.values()]
+    .map(row => ({ ...row, share: total > 0 ? row.expectedDamage / total : 0 }))
+    .sort((a, b) => b.expectedDamage - a.expectedDamage || b.hitCount - a.hitCount || nameOf(a).localeCompare(nameOf(b)));
+}
 
 function stripLeadingActorPrefix(label: string, prefixes: readonly (string | undefined)[]): string {
   const trimmed = label.trim();
@@ -540,24 +558,11 @@ export function summarizeTimelineDamageSelection(
 
   const actorMap = new Map(project.candidate.actors.map(actor => [actor.id, actor]));
   const pointMap = new Map((result?.points ?? []).map(point => [point.id, point]));
-  const byActorMap = new Map<string, TimelineDamageSelectionActorRow>();
-  const bySkillMap = new Map<string, TimelineDamageSelectionSkillRow>();
+  const byActorMap = new Map<string, TimelineDamageSelectionSummary['byActor'][number]>();
+  const bySkillMap = new Map<string, TimelineDamageSelectionSummary['bySkill'][number]>();
   const byElementMap = new Map<string, TimelineDamageSelectionBucketRow>();
   const byReactionMap = new Map<string, TimelineDamageSelectionBucketRow>();
-  const rawHits: {
-    recordId: string;
-    timeMs: number;
-    actorId: string;
-    actorName: string;
-    skillKey: string;
-    skillLabel: string;
-    element?: Element;
-    reactionKey: string;
-    reactionLabel: string;
-    label: string;
-    expectedDamage: number | null;
-    evaluatedCritMode: 'critical' | 'noncritical' | 'expected' | null;
-  }[] = [];
+  const rawHits: Omit<TimelineDamageSelectionHitRow, 'share'>[] = [];
 
   let knownCount = 0;
   let totalExpectedDamage = 0;
@@ -570,13 +575,11 @@ export function summarizeTimelineDamageSelection(
     const point = pointMap.get(record.id);
     const selected = record.damage ? findBuildHit(actor?.build, record.damage.hit) : undefined;
     const headline = computeDamageHeadlineTotals(point, selected);
-    const expected = headline.expectedDamage
-      ?? (point?.value != null && Number.isFinite(point.value) ? point.value : null);
+    const expected = headline.expectedDamage ?? (point?.value != null && Number.isFinite(point.value) ? point.value : null);
+    const finiteExpected = expected !== null && Number.isFinite(expected) ? expected : null;
 
     const resolvedElement: Element | undefined = record.reactionEvent?.element
-      ?? (record.damage && selected
-        ? calculatorHitElement(project, record.damage, selected, record.actor, record.timeMs, record.id)
-        : undefined)
+      ?? (record.damage && selected ? calculatorHitElement(project, record.damage, selected, record.actor, record.timeMs, record.id) : undefined)
       ?? selected?.hit.element
       ?? actorElement;
 
@@ -586,9 +589,7 @@ export function summarizeTimelineDamageSelection(
       reactionKey = record.reactionEvent.family;
       reactionLabel = damageFamilyLabel(record.reactionEvent.family);
     } else if (record.damage?.reaction && record.damage.reaction !== 'none') {
-      const rType = typeof record.damage.reaction === 'string'
-        ? record.damage.reaction
-        : record.damage.reaction.type;
+      const rType = typeof record.damage.reaction === 'string' ? record.damage.reaction : record.damage.reaction.type;
       reactionKey = rType;
       reactionLabel = (reactionNames as Record<string, string>)[rType] ?? damageFamilyLabel(rType);
     } else {
@@ -599,138 +600,42 @@ export function summarizeTimelineDamageSelection(
       }
     }
 
-    let row = byActorMap.get(primaryActorId);
-    if (!row) {
-      row = {
-        actorId: primaryActorId,
-        actorName,
-        ...(actorElement ? { element: actorElement } : {}),
-        hitCount: 0,
-        knownCount: 0,
-        expectedDamage: 0,
-        share: 0,
-      };
-      byActorMap.set(primaryActorId, row);
-    }
-    row.hitCount++;
-
-    const rawHitLabel = stripSeparatorDot(formatRecordLabel(project, record));
     const actorPrefixes = [actorName, actor?.build?.character.identity.name];
-    const hitLabel = stripLeadingActorPrefix(rawHitLabel, actorPrefixes);
-    const skillId = selected?.talent?.id
-      ?? (record.damage ? record.damage.hit.hitId : undefined)
-      ?? record.reactionEvent?.family
-      ?? record.sceneHit?.scene.id
-      ?? record.id;
-    const skillLabel = stripLeadingActorPrefix(
-      stripSeparatorDot(selected?.talent?.name ?? hitLabel),
-      actorPrefixes,
-    );
+    const hitLabel = stripLeadingActorPrefix(stripSeparatorDot(formatRecordLabel(project, record)), actorPrefixes);
+    const skillId = selected?.talent?.id ?? record.damage?.hit.hitId ?? record.reactionEvent?.family ?? record.sceneHit?.scene.id ?? record.id;
+    const skillLabel = stripLeadingActorPrefix(stripSeparatorDot(selected?.talent?.name ?? hitLabel), actorPrefixes);
     const skillKey = `${primaryActorId}|${skillId}`;
-    let skillRow = bySkillMap.get(skillKey);
-    if (!skillRow) {
-      skillRow = {
-        key: skillKey,
-        actorId: primaryActorId,
-        actorName,
-        ...(resolvedElement ? { element: resolvedElement } : {}),
-        label: skillLabel,
-        hitCount: 0,
-        knownCount: 0,
-        expectedDamage: 0,
-        share: 0,
-      };
-      bySkillMap.set(skillKey, skillRow);
-    }
-    skillRow.hitCount++;
-
     const elementKey = resolvedElement ?? 'physical';
-    let elementRow = byElementMap.get(elementKey);
-    if (!elementRow) {
-      elementRow = {
-        key: elementKey,
-        label: `${realElementLabel(elementKey)}伤害`,
-        element: elementKey,
-        hitCount: 0,
-        knownCount: 0,
-        expectedDamage: 0,
-        share: 0,
-      };
-      byElementMap.set(elementKey, elementRow);
-    }
-    elementRow.hitCount++;
 
-    let reactionRow = byReactionMap.get(reactionKey);
-    if (!reactionRow) {
-      reactionRow = {
-        key: reactionKey,
-        label: reactionLabel,
-        ...(resolvedElement ? { element: resolvedElement } : {}),
-        hitCount: 0,
-        knownCount: 0,
-        expectedDamage: 0,
-        share: 0,
-      };
-      byReactionMap.set(reactionKey, reactionRow);
-    }
-    reactionRow.hitCount++;
+    addBucketHit(byActorMap, primaryActorId, () => ({
+      actorId: primaryActorId, actorName, ...(actorElement ? { element: actorElement } : {}), hitCount: 0, knownCount: 0, expectedDamage: 0, share: 0,
+    }), finiteExpected);
+    addBucketHit(bySkillMap, skillKey, () => ({
+      key: skillKey, actorId: primaryActorId, actorName, ...(resolvedElement ? { element: resolvedElement } : {}), label: skillLabel, hitCount: 0, knownCount: 0, expectedDamage: 0, share: 0,
+    }), finiteExpected);
+    addBucketHit(byElementMap, elementKey, () => ({
+      key: elementKey, label: `${realElementLabel(elementKey)}伤害`, element: elementKey, hitCount: 0, knownCount: 0, expectedDamage: 0, share: 0,
+    }), finiteExpected);
+    addBucketHit(byReactionMap, reactionKey, () => ({
+      key: reactionKey, label: reactionLabel, ...(resolvedElement ? { element: resolvedElement } : {}), hitCount: 0, knownCount: 0, expectedDamage: 0, share: 0,
+    }), finiteExpected);
 
-    if (expected !== null && Number.isFinite(expected)) {
+    if (finiteExpected !== null) {
       knownCount++;
-      row.knownCount++;
-      skillRow.knownCount++;
-      elementRow.knownCount++;
-      reactionRow.knownCount++;
-      totalExpectedDamage += expected;
-      row.expectedDamage += expected;
-      skillRow.expectedDamage += expected;
-      elementRow.expectedDamage += expected;
-      reactionRow.expectedDamage += expected;
+      totalExpectedDamage += finiteExpected;
     }
 
     rawHits.push({
-      recordId: record.id,
-      timeMs: record.timeMs,
-      actorId: primaryActorId,
-      actorName,
-      skillKey,
-      skillLabel,
-      ...(resolvedElement ? { element: resolvedElement } : {}),
-      reactionKey,
-      reactionLabel,
-      label: hitLabel,
-      expectedDamage: expected !== null && Number.isFinite(expected) ? expected : null,
-      evaluatedCritMode: headline.evaluatedCritMode,
+      recordId: record.id, timeMs: record.timeMs, actorId: primaryActorId, actorName,
+      skillKey, skillLabel, ...(resolvedElement ? { element: resolvedElement } : {}),
+      reactionKey, reactionLabel, label: hitLabel, expectedDamage: finiteExpected, evaluatedCritMode: headline.evaluatedCritMode,
     });
   }
 
-  const byActor = [...byActorMap.values()]
-    .map(row => ({
-      ...row,
-      share: totalExpectedDamage > 0 ? row.expectedDamage / totalExpectedDamage : 0,
-    }))
-    .sort((a, b) => b.expectedDamage - a.expectedDamage || b.hitCount - a.hitCount || a.actorName.localeCompare(b.actorName));
-
-  const bySkill = [...bySkillMap.values()]
-    .map(row => ({
-      ...row,
-      share: totalExpectedDamage > 0 ? row.expectedDamage / totalExpectedDamage : 0,
-    }))
-    .sort((a, b) => b.expectedDamage - a.expectedDamage || b.hitCount - a.hitCount || a.label.localeCompare(b.label));
-
-  const byElement = [...byElementMap.values()]
-    .map(row => ({
-      ...row,
-      share: totalExpectedDamage > 0 ? row.expectedDamage / totalExpectedDamage : 0,
-    }))
-    .sort((a, b) => b.expectedDamage - a.expectedDamage || b.hitCount - a.hitCount || a.label.localeCompare(b.label));
-
-  const byReaction = [...byReactionMap.values()]
-    .map(row => ({
-      ...row,
-      share: totalExpectedDamage > 0 ? row.expectedDamage / totalExpectedDamage : 0,
-    }))
-    .sort((a, b) => b.expectedDamage - a.expectedDamage || b.hitCount - a.hitCount || a.label.localeCompare(b.label));
+  const byActor = finalizeBuckets(byActorMap, totalExpectedDamage, row => row.actorName);
+  const bySkill = finalizeBuckets(bySkillMap, totalExpectedDamage, row => row.label);
+  const byElement = finalizeBuckets(byElementMap, totalExpectedDamage, row => row.label);
+  const byReaction = finalizeBuckets(byReactionMap, totalExpectedDamage, row => row.label);
 
   const hits: TimelineDamageSelectionHitRow[] = rawHits.map(item => ({
     ...item,

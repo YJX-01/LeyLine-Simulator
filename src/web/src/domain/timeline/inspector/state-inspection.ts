@@ -17,13 +17,6 @@ import { formatTimelineTime } from '../actions/timeline-scale';
 import { stripSeparatorDot } from '../nle/layers';
 import type { ActorStateVariableOption } from '../projection/states';
 
-export interface TimelineStateBoundEffect {
-  kind: 'infusion' | 'scaling' | 'buff';
-  title: string;
-  summary: string;
-  lockedText?: string;
-}
-
 export interface TimelineStateCardView {
   name: string;
   source: string;
@@ -36,7 +29,7 @@ export interface TimelineStateCardView {
   valueText?: string;
   valueTone: CardTone;
   note?: string;
-  effects: TimelineStateBoundEffect[];
+  effects: { kind: 'infusion' | 'scaling' | 'buff'; title: string; summary: string; lockedText?: string }[];
   characterId?: string;
 }
 
@@ -93,9 +86,9 @@ function collectBoundEffects(
   project: Project,
   build: Build | undefined,
   stateKey: string,
-): { effects: TimelineStateBoundEffect[]; infusionElement?: Element } {
+): { effects: TimelineStateCardView['effects']; infusionElement?: Element } {
   if (!build) return { effects: [] };
-  const effects: TimelineStateBoundEffect[] = [];
+  const effects: TimelineStateCardView['effects'] = [];
   const character = build.character;
   const metaTalents = character.metadata.talents ?? [];
 

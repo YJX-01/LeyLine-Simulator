@@ -9,21 +9,13 @@ export const TRACK_LEAD_PX = 14;
 
 export type TimeUnit = 's' | 'ms' | 'frame';
 export type TimelineOrientation = 'horizontal' | 'vertical';
-export type RulerTickKind = 'major' | 'medium' | 'minor';
 
 export interface RulerTick {
   timeMs: number;
   posPx: number;
   label: string;
   major: boolean;
-  kind: RulerTickKind;
-}
-
-export interface RulerSpec {
-  majorStepMs: number;
-  minorStepMs: number;
-  mediumEvery: number;
-  majorEvery: number;
+  kind: 'major' | 'medium' | 'minor';
 }
 
 export function clampTimeMs(ms: number): number {
@@ -139,12 +131,7 @@ export function timelineMinPositiveInput(unit: TimeUnit): number {
   return unit === 's' ? 0.01 : 1;
 }
 
-interface MsStepCandidate {
-  majorMs: number;
-  subdivisions: readonly number[];
-}
-
-const MS_STEP_CANDIDATES: readonly MsStepCandidate[] = [
+const MS_STEP_CANDIDATES: readonly { majorMs: number; subdivisions: readonly number[] }[] = [
   { majorMs: 250, subdivisions: [5, 1] },
   { majorMs: 500, subdivisions: [5, 2, 1] },
   { majorMs: 1000, subdivisions: [10, 5, 4, 2, 1] },
@@ -297,37 +284,18 @@ export function fitScaleForDuration(durationMs: number, viewportSize: number): n
   return clampScale(usable / seconds);
 }
 
-export interface VisualClipSpanInput {
-  id: string;
-  row: number;
-  startPx: number;
-  endPx: number;
-}
-
-export interface VisualClipLayout {
-  spanPx: number;
-  flushStart: boolean;
-  flushEnd: boolean;
-}
-
-/**
- * Compute zero-gap, non-overlapping rendered pixel layouts along the time axis for clips grouped by row.
- * Preserves exact `endPx - startPx` alignment with snap lines and playhead (zero artificial gap),
- * clamps minimum-width inflation strictly to the next clip's start edge so zoomed-out clips never overlap,
- * and marks flush-touching seams (`flushStart` / `flushEnd`) so adjacent borders collapse into a crisp 1px hairline.
- */
 export function resolveClipVisualLayouts(
-  clips: readonly VisualClipSpanInput[],
+  clips: readonly { id: string; row: number; startPx: number; endPx: number }[],
   options: { minUnconstrainedPx: number; minCrowdedPx?: number },
-): Map<string, VisualClipLayout> {
+): Map<string, { spanPx: number; flushStart: boolean; flushEnd: boolean }> {
   const minCrowded = options.minCrowdedPx ?? 1;
-  const byRow = new Map<number, VisualClipSpanInput[]>();
+  const byRow = new Map<number, { id: string; row: number; startPx: number; endPx: number }[]>();
   for (const clip of clips) {
     const list = byRow.get(clip.row) ?? [];
     list.push(clip);
     byRow.set(clip.row, list);
   }
-  const result = new Map<string, VisualClipLayout>();
+  const result = new Map<string, { spanPx: number; flushStart: boolean; flushEnd: boolean }>();
   for (const list of byRow.values()) {
     list.sort((a, b) => a.startPx - b.startPx || a.endPx - b.endPx);
     const spans: number[] = [];
@@ -363,7 +331,7 @@ export function resolveClipVisualLayouts(
 }
 
 export function resolveClipVisualSpans(
-  clips: readonly VisualClipSpanInput[],
+  clips: readonly { id: string; row: number; startPx: number; endPx: number }[],
   options: { minUnconstrainedPx: number; minCrowdedPx?: number },
 ): Map<string, number> {
   const layouts = resolveClipVisualLayouts(clips, options);

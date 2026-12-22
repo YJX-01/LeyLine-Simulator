@@ -6,13 +6,10 @@ import {
 } from '@leyline/schema';
 
 export type EditableLayerId = 'action' | 'damage' | 'buffs' | 'energy' | 'state';
-export type RecordLayerId = EditableLayerId;
 export type FocusLayerId = EditableLayerId | 'monster';
-export type DerivedLayerId = 'auras' | 'monster';
-export type TimelineLayerId = EditableLayerId | DerivedLayerId;
+export type TimelineLayerId = FocusLayerId | 'auras';
 
-export type BoxBounds = { left: number; top: number; right: number; bottom: number };
-export type SelectableItemBox = BoxBounds & { id: string };
+export type SelectableItemBox = { id: string; left: number; top: number; right: number; bottom: number };
 
 export type TimelineEditImpact = {
   deletedIds: Set<string>;
@@ -56,7 +53,7 @@ export function nextStateOverrideId(project: Project): string {
   return `state-ovr-${index}`;
 }
 
-export function recordLayerOf(record: Project['timeline'][number]): RecordLayerId {
+export function recordLayerOf(record: Project['timeline'][number]): EditableLayerId {
   if (record.kind === 'damage') return 'damage';
   if (record.particleSource || record.derivedParticle || (record.kind === 'state-change' && Boolean(record.facts?.currentEnergy) && !record.fieldSwitch)) {
     return 'energy';
@@ -65,7 +62,7 @@ export function recordLayerOf(record: Project['timeline'][number]): RecordLayerI
   return 'state';
 }
 
-export function isEditableLayer(layer: TimelineLayerId | RecordLayerId): layer is EditableLayerId {
+export function isEditableLayer(layer: TimelineLayerId): layer is EditableLayerId {
   return layer === 'action' || layer === 'damage' || layer === 'buffs' || layer === 'energy' || layer === 'state';
 }
 
@@ -125,7 +122,10 @@ export function formatExpansionConflictMessage(conflicts: readonly TimelineExpan
   return `已取消操作：重展开会导致引用冲突——${first.message}${suffix}`;
 }
 
-export function selectIdsInBox(items: readonly SelectableItemBox[], box: BoxBounds): string[] {
+export function selectIdsInBox(
+  items: readonly SelectableItemBox[],
+  box: { left: number; top: number; right: number; bottom: number },
+): string[] {
   const left = Math.min(box.left, box.right);
   const right = Math.max(box.left, box.right);
   const top = Math.min(box.top, box.bottom);

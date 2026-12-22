@@ -1058,7 +1058,6 @@ describe('NLE parent-child buff grouping lifecycle', () => {
       kind: 'burst',
       timeMs: 1000,
       comboStep: 1,
-      timing: axis.project.timing,
       explicitAnchor: true,
     });
     expect(qa.status).toBe('applied');

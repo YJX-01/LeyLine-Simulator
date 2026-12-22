@@ -9,8 +9,6 @@ import {
   stateValueQuickPresets,
   stateValuesEqual,
   type ActorStateVariableOption,
-  type StateQuickPreset,
-  type TimelineStateCardView,
 } from '../../../domain/timeline';
 import { actorLabel } from '../../../domain/shared/workbench-labels';
 import CalculatorChoiceCard from '../../calculator/CalculatorChoiceCard.vue';
@@ -19,13 +17,6 @@ import LibraryToolbar from '../../library/LibraryToolbar.vue';
 import GameIcon from '../../ui/GameIcon.vue';
 import NumberStepper from '../../ui/NumberStepper.vue';
 import WorkbenchDialog from '../../ui/WorkbenchDialog.vue';
-
-export interface TimelineStateInsertOptions {
-  actorId: string;
-  startMs: number;
-  durationMs?: number;
-  value?: Value;
-}
 
 const props = withDefaults(defineProps<{
   project: Project;
@@ -38,7 +29,7 @@ const props = withDefaults(defineProps<{
 });
 
 const emit = defineEmits<{
-  select: [option: ActorStateVariableOption, options: TimelineStateInsertOptions];
+  select: [option: ActorStateVariableOption, options: { actorId: string; startMs: number; durationMs?: number; value?: Value }];
   close: [];
 }>();
 
@@ -53,21 +44,6 @@ const customDurationSec = ref<number | ''>('');
 watch(() => props.cursorMs, ms => {
   startSec.value = Number((ms / 1000).toFixed(2));
 });
-
-interface StateCardEntry {
-  key: string;
-  option: ActorStateVariableOption;
-  card: TimelineStateCardView;
-  presets: StateQuickPreset[];
-  hasInlineControls: boolean;
-  searchText: string;
-}
-
-interface StateGroup {
-  actorId: string;
-  actorName: string;
-  items: StateCardEntry[];
-}
 
 const draftValues = reactive<Record<string, Value>>({});
 
@@ -103,18 +79,18 @@ function setNumericDraft(actorId: string, option: ActorStateVariableOption, rawD
   setDraftValue(actorId, option, { kind: 'quantity', unit: option.type.unit, value });
 }
 
-const allGroups = computed<StateGroup[]>(() => {
+const allGroups = computed(() => {
   const ordered = [...props.project.candidate.actors].sort((a, b) => {
     if (a.id === props.activeActorId) return -1;
     if (b.id === props.activeActorId) return 1;
     return 0;
   });
-  const groups: StateGroup[] = [];
+  const groups = [];
   for (const actor of ordered) {
     const vars = listActorStateVariables(props.project, props.result, actor.id);
     if (!vars.length) continue;
     const actorName = actorLabel(props.project, actor.id);
-    const items: StateCardEntry[] = vars.map(option => {
+    const items = vars.map(option => {
       const currentVal = draftValueFor(actor.id, option);
       const currentValueText = option.type.kind === 'boolean'
         ? undefined
@@ -156,7 +132,7 @@ function toggleGroup(actorId: string, expanded: boolean) {
   collapsedGroups.value.set(actorId, expanded);
 }
 
-function selectState(group: StateGroup, option: ActorStateVariableOption) {
+function selectState(group: { actorId: string }, option: ActorStateVariableOption) {
   const parsedStart = Number.isFinite(startSec.value) && startSec.value >= 0
     ? Math.round(startSec.value * 1000)
     : Math.round(props.cursorMs);

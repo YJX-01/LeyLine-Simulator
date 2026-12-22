@@ -30,7 +30,6 @@ import { clampTimeMs } from '../actions/timeline-scale';
 import { resolveTimelineBuff } from '../editing/buff-edit';
 import { stripSeparatorDot } from '../nle/layers';
 
-export type ProjectedBuffScope = BuffRecipientScope;
 export type ProjectedGlobalBuffKind = 'resonance' | 'gleam' | 'scene' | 'field';
 
 export interface ProjectedBuffBar {
@@ -40,7 +39,7 @@ export interface ProjectedBuffBar {
   recordId?: string;
   ownerId: string;
   recipientId: string;
-  scope: ProjectedBuffScope;
+  scope: BuffRecipientScope;
   globalKind?: ProjectedGlobalBuffKind;
   label: string;
   category: 'character' | 'weapon' | 'artifact' | 'scene' | 'resonance' | 'gleam';
@@ -63,10 +62,7 @@ export interface ProjectedBuffBar {
   };
 }
 
-type BuildGrant = ReturnType<typeof grantedBuildEffects>[number];
-type ResolvedTimelineBuffResult = NonNullable<ReturnType<typeof resolveTimelineBuff>>;
-
-function findMatchedGrants(project: Project, instance: EffectInstance): BuildGrant[] {
+function findMatchedGrants(project: Project, instance: EffectInstance) {
   const owner = project.candidate.actors.find(actor => actor.id === instance.owner);
   if (!owner?.build) return [];
   const entityId = instance.content?.entity;
@@ -164,9 +160,9 @@ function evaluateStaticPermanentPredicate(
   return undefined;
 }
 
-function collectGlobalGrantsByInstance(project: Project): Map<string, BuildGrant[]> {
-  const map = new Map<string, BuildGrant[]>();
-  const add = (ownerId: string, grant: BuildGrant) => {
+function collectGlobalGrantsByInstance(project: Project) {
+  const map = new Map<string, ReturnType<typeof grantedBuildEffects>>();
+  const add = (ownerId: string, grant: ReturnType<typeof grantedBuildEffects>[number]) => {
     for (const key of new Set([`${ownerId}|${grant.effect.identity.id}`, ...(grant.effect.buff ? [`${ownerId}|${grant.effect.buff.id}`] : [])])) {
       const list = map.get(key) ?? [];
       if (!list.includes(grant)) list.push(grant);
@@ -188,7 +184,7 @@ function isGlobalEffectInstance(project: Project, instance: EffectInstance): boo
   return Boolean(project.sceneEffects?.some(entry => entry.definition.id === entityId || entry.definition.id === instance.definition));
 }
 
-function resolveEffectCategory(project: Project, instance: EffectInstance, matched?: BuildGrant): {
+function resolveEffectCategory(project: Project, instance: EffectInstance, matched?: ReturnType<typeof grantedBuildEffects>[number]): {
   category: ProjectedBuffBar['category'];
   label: string;
   ownerName: string;
@@ -258,14 +254,14 @@ function resolveEffectCategory(project: Project, instance: EffectInstance, match
   return { category: fallbackCategory, label: stripSeparatorDot(instance.effect), ownerName };
 }
 
-function isTargetDebuffInstance(instance: EffectInstance, matched?: BuildGrant): boolean {
+function isTargetDebuffInstance(instance: EffectInstance, matched?: ReturnType<typeof grantedBuildEffects>[number]): boolean {
   return instance.recipient === 'target'
     || matched?.effect.recipient.role === 'target'
     || instance.attribute.startsWith('target.')
     || Boolean(instance.modifiers?.some(mod => mod.attribute.startsWith('target.')));
 }
 
-function isMixedOwnerAndTeammateFieldGrants(matchedList: readonly BuildGrant[]): boolean {
+function isMixedOwnerAndTeammateFieldGrants(matchedList: readonly ReturnType<typeof grantedBuildEffects>[number][]): boolean {
   return matchedList.some(g => g.effect.recipient.role === 'owner')
     && matchedList.some(g => {
       const r = g.effect.recipient;
@@ -275,9 +271,9 @@ function isMixedOwnerAndTeammateFieldGrants(matchedList: readonly BuildGrant[]):
 
 function resolveInstanceScope(
   instance: EffectInstance,
-  matchedList: readonly BuildGrant[] = [],
+  matchedList: readonly ReturnType<typeof grantedBuildEffects>[number][] = [],
   buffEntry?: NonNullable<Project['buffs']>[number],
-): ProjectedBuffScope {
+): BuffRecipientScope {
   const matched = matchedList[0];
   if (isTargetDebuffInstance(instance, matched)) return 'target';
   if (isMixedOwnerAndTeammateFieldGrants(matchedList) && !buffEntry?.recipientId) return 'specific';
@@ -313,7 +309,7 @@ function isGlobalInstanceCombatVisible(instance: EffectInstance, consumedConditi
   return targets.some(target => isBuffModifierVisibleInView(target, 'timeline-combat', { consumedConditionalTargets }));
 }
 
-function readBuffStacks(resolved: ResolvedTimelineBuffResult | null, buffEntry?: NonNullable<Project['buffs']>[number]) {
+function readBuffStacks(resolved: ReturnType<typeof resolveTimelineBuff>, buffEntry?: NonNullable<Project['buffs']>[number]) {
   if (!resolved?.stackControl) return { stacks: undefined, maxStacks: undefined };
   const stored = buffEntry?.facts?.[resolved.stackControl.key];
   return {
@@ -390,7 +386,7 @@ export function projectGlobalBuffBars(
     const isConfirmedRecord = Boolean(buffEntry);
     const globalKind: ProjectedGlobalBuffKind = buffMeta?.globalKind ?? instance.globalKind ?? 'scene';
     const info = resolveEffectCategory(project, instance);
-    const scope: ProjectedBuffScope = buffMeta ? buffMeta.scope : (isTargetDebuffInstance(instance) ? 'target' : 'team');
+    const scope: BuffRecipientScope = buffMeta ? buffMeta.scope : (isTargetDebuffInstance(instance) ? 'target' : 'team');
     const isPermanent = !isConfirmedRecord && Boolean(instance.permanent);
     const startMs = isPermanent ? 0 : clampTimeMs(buffEntry ? buffEntry.startMs : instance.startMs);
     const endMs = isPermanent ? safeDurationMs : clampTimeMs(buffEntry ? Math.max(startMs + 1, buffEntry.endMs) : instance.endMs);
@@ -555,9 +551,9 @@ export function mergeBuffInstances(
   const revisionDisabledById = new Map((project.effectRevisions ?? []).map(rev => [rev.instanceId, rev.disabled]));
   const relevant: {
     instance: EffectInstance;
-    scope: ProjectedBuffScope;
+    scope: BuffRecipientScope;
     isMixedField?: boolean;
-    matched?: BuildGrant;
+    matched?: ReturnType<typeof grantedBuildEffects>[number];
     buffEntry?: NonNullable<Project['buffs']>[number];
   }[] = [];
 

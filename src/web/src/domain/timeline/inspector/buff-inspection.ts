@@ -66,15 +66,13 @@ export interface TimelineBuffInspection {
   revisionSpec?: { instanceId: string; unit: QuantityUnit; currentValue: number | undefined };
 }
 
-type TimelineGrant = ReturnType<typeof collectActorTimelineGrants>[number]['grant'];
-
 const CATEGORY_ORIGIN_TAGS: Record<string, string> = {
   weapon: '武器', artifact: '圣遗物', resonance: '共鸣', gleam: '满辉', scene: '场景',
 };
 const CAST_CATEGORY_LABELS = { normal: '普通攻击', skill: '元素战技', burst: '元素爆发' } as const;
 
 function resolveGrantIcon(
-  grant: TimelineGrant,
+  grant: ReturnType<typeof collectActorTimelineGrants>[number]['grant'],
   character: NonNullable<Project['candidate']['actors'][number]['build']>['character'],
   isGlobal: boolean,
   globalKind: ProjectedBuffBar['globalKind'],
@@ -98,7 +96,7 @@ function resolveGrantCardMeta(
   bar: ProjectedBuffBar,
   owner: Project['candidate']['actors'][number] | undefined,
   ownerName: string,
-  matchedGrants: readonly TimelineGrant[],
+  matchedGrants: readonly ReturnType<typeof collectActorTimelineGrants>[number]['grant'][],
   rank: ReturnType<typeof createTalentRankReader>,
   isMixedOwnerAndTeammates: boolean,
 ) {
@@ -183,7 +181,7 @@ function resolveRecipientSummary(
   project: Project,
   bar: ProjectedBuffBar,
   ownerName: string,
-  matchedGrants: readonly TimelineGrant[],
+  matchedGrants: readonly ReturnType<typeof collectActorTimelineGrants>[number]['grant'][],
   resolvedRecipientId: string | undefined,
   isMixedOwnerAndTeammates: boolean,
 ): string {
@@ -210,7 +208,7 @@ function collectEvaluatedValueText(
   project: Project,
   result: EvaluationResult | undefined,
   bar: ProjectedBuffBar,
-  matchedGrants: readonly TimelineGrant[],
+  matchedGrants: readonly ReturnType<typeof collectActorTimelineGrants>[number]['grant'][],
   effectInstancesById: ReadonlyMap<string, NonNullable<EvaluationResult['effectInstances']>[number]>,
   fallbackRuleDescription: string,
 ): string | undefined {

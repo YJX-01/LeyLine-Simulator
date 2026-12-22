@@ -78,10 +78,19 @@ const unitSuffix = computed(() => timeUnitLabel(props.timeUnit));
 const allSlots = computed<PaletteKeySlot[]>(() => {
   const pal = props.actionPalette;
   if (!pal) return [];
-  const list: PaletteKeySlot[] = [];
-  if (pal.l4Entry) list.push(pal.l4Entry);
-  list.push(...pal.l3Specials, ...pal.l2Core, ...pal.l1Utility);
-  return list;
+  return [...(pal.l4Entry ? [pal.l4Entry] : []), ...pal.l3Specials, ...pal.l2Core, ...pal.l1Utility];
+});
+
+type SlotGroup = { id: string; slots: PaletteKeySlot[]; isCore: boolean; hasOverlays: boolean; sepAfter: boolean };
+const actionSlotGroups = computed<SlotGroup[]>(() => {
+  const pal = props.actionPalette;
+  if (!pal) return [];
+  const groups: SlotGroup[] = [];
+  if (pal.l4Entry) groups.push({ id: 'l4', slots: [pal.l4Entry], isCore: false, hasOverlays: true, sepAfter: true });
+  if (pal.l3Specials.length) groups.push({ id: 'l3', slots: pal.l3Specials, isCore: false, hasOverlays: true, sepAfter: true });
+  groups.push({ id: 'l2', slots: pal.l2Core, isCore: true, hasOverlays: true, sepAfter: true });
+  groups.push({ id: 'l1', slots: pal.l1Utility, isCore: false, hasOverlays: false, sepAfter: false });
+  return groups;
 });
 
 const hasExtendedStance = computed(() => (props.actionPalette?.stances.length ?? 0) > 1);
@@ -358,6 +367,61 @@ function submitEnergy() {
   emit('record-energy', Number(energyReading.value));
   energyReading.value = '';
 }
+
+const quickLayerConfig = computed(() => {
+  if (props.focusLayer === 'damage') {
+    return {
+      accent: 'anemo',
+      emptyHint: '当前角色暂无可录伤害',
+      missingTeamHint: '载入队伍后即可录入伤害',
+      moreLabel: '更多伤害',
+      moreTitle: '打开完整伤害选择器（支持搜索、武器/圣遗物触发与独立反应）',
+      items: props.quickDamages.map((option, index) => ({
+        key: `${option.choice.skillId}-${option.choice.ref.hitId}`,
+        label: option.shortLabel,
+        keycap: slotKeycap(index, option.shortcutKey),
+        title: damageOptionTooltip(option, index),
+        onClick: () => emit('record-damage-choice', option),
+      })),
+      onMore: () => emit('open-damage-picker'),
+    };
+  }
+  if (props.focusLayer === 'buffs') {
+    return {
+      accent: 'electro',
+      emptyHint: props.focusGlobalBuffs ? '当前队伍暂无可手动添加的全局增益' : '当前队伍暂无可手动触发的限时增益',
+      missingTeamHint: '载入队伍后即可录入增益',
+      moreLabel: '更多增益',
+      moreTitle: '打开全部队伍增益选择器',
+      items: props.quickBuffs.map((option, index) => ({
+        key: option.key,
+        label: option.label,
+        keycap: slotKeycap(index, option.shortcutKey),
+        title: buffOptionTooltip(option, index),
+        onClick: () => emit('record-buff-choice', option),
+      })),
+      onMore: () => emit('open-buff-picker'),
+    };
+  }
+  if (props.focusLayer !== 'action' && props.focusLayer !== 'monster' && props.focusLayer !== 'energy') {
+    return {
+      accent: 'anemo',
+      emptyHint: '当前角色暂无特殊状态',
+      missingTeamHint: '载入队伍后即可录入状态',
+      moreLabel: '更多状态',
+      moreTitle: '打开全部角色状态选择器',
+      items: (props.quickStates ?? []).slice(0, 6).map((option, index) => ({
+        key: option.key,
+        label: option.label,
+        keycap: slotKeycap(index),
+        title: stateOptionTooltip(option, index),
+        onClick: () => emit('record-state-choice', option),
+      })),
+      onMore: () => emit('open-state-picker'),
+    };
+  }
+  return null;
+});
 </script>
 
 <template>
@@ -365,238 +429,55 @@ function submitEnergy() {
     <div class="action-strip skill-palette" role="group" aria-label="当前图层快捷操作">
       <template v-if="focusLayer === 'action'">
         <template v-if="project.candidate.actors.length && actionPalette">
-          <!-- L4: 出场（仅当前角色具备特殊出场动作时显示） -->
-          <template v-if="actionPalette.l4Entry">
+          <template v-for="group in actionSlotGroups" :key="group.id">
             <div
-              class="slot-anchor"
-              @mouseenter="handleSlotMouseEnter(actionPalette.l4Entry)"
-              @mouseleave="handleSlotMouseLeave(actionPalette.l4Entry)"
-            >
-              <button
-                type="button"
-                class="act-secondary"
-                :class="{ 'is-open': pinnedSlotId === actionPalette.l4Entry.slotId }"
-                :aria-haspopup="isMultiOptionSlot(actionPalette.l4Entry) ? 'menu' : undefined"
-                :aria-expanded="isMultiOptionSlot(actionPalette.l4Entry) ? isPopoverVisible(actionPalette.l4Entry) : undefined"
-                :title="slotTooltip(actionPalette.l4Entry)"
-                @click="handleSlotClick(actionPalette.l4Entry)"
-              >
-                <span>{{ actionPalette.l4Entry.label }}</span>
-                <kbd
-                  v-if="actionPalette.l4Entry.shortcutId && preferences.shortcutKeycap(actionPalette.l4Entry.shortcutId)"
-                  class="axis-kbd"
-                  data-ui-badge="normal"
-                >
-                  {{ preferences.shortcutKeycap(actionPalette.l4Entry.shortcutId) }}
-                </kbd>
-                <span v-if="hasSlotIndicator(actionPalette.l4Entry)" class="slot-caret" aria-hidden="true">▾</span>
-              </button>
-              <div v-if="isPopoverVisible(actionPalette.l4Entry)" class="slot-popover" role="menu">
-                <button
-                  v-for="opt in actionPalette.l4Entry.options"
-                  :key="opt.key"
-                  type="button"
-                  role="menuitem"
-                  class="slot-pop-item"
-                  @click="commitChoice(actionPalette.l4Entry.slotId, opt)"
-                >
-                  <span>{{ opt.shortLabel }}</span>
-                  <kbd v-if="opt.subKey" class="axis-kbd" data-ui-badge="normal">{{ opt.subKey }}</kbd>
-                </button>
-              </div>
-            </div>
-            <span class="deck-sep" aria-hidden="true"></span>
-          </template>
-
-          <!-- L3: 特E / 特Q（仅当前角色具备对应特殊技能时显示） -->
-          <template v-if="actionPalette.l3Specials.length">
-            <div
-              v-for="slot in actionPalette.l3Specials"
+              v-for="slot in group.slots"
               :key="slot.slotId"
               class="slot-anchor"
-              @mouseenter="handleSlotMouseEnter(slot)"
-              @mouseleave="handleSlotMouseLeave(slot)"
+              @mouseenter="group.hasOverlays ? handleSlotMouseEnter(slot) : undefined"
+              @mouseleave="group.hasOverlays ? handleSlotMouseLeave(slot) : undefined"
             >
               <button
                 type="button"
-                class="act-secondary"
-                :class="{
-                  'is-stance': slot.isStanceModified,
-                  'is-open': pinnedSlotId === slot.slotId || channelPrompt?.slotId === slot.slotId,
-                }"
-                :aria-haspopup="isMultiOptionSlot(slot) ? 'menu' : undefined"
-                :aria-expanded="isMultiOptionSlot(slot) ? isPopoverVisible(slot) : undefined"
+                :class="group.isCore
+                  ? ['ui-action key-cap', { soft: !slot.prime, 'has-combo-badge': slot.slotId === 'normal', 'is-stance': slot.isStanceModified, 'is-open': pinnedSlotId === slot.slotId || channelPrompt?.slotId === slot.slotId }]
+                  : ['act-secondary', { 'is-stance': group.id !== 'l4' && slot.isStanceModified, 'is-open': group.hasOverlays && (pinnedSlotId === slot.slotId || (group.id === 'l3' && channelPrompt?.slotId === slot.slotId)) }]"
+                :data-size="group.isCore ? 'md' : undefined"
+                :data-accent="group.isCore ? (slot.isStanceModified ? 'electro' : (slot.prime ? 'anemo' : 'hydro')) : undefined"
+                :aria-haspopup="group.hasOverlays && isMultiOptionSlot(slot) ? 'menu' : undefined"
+                :aria-expanded="group.hasOverlays && isMultiOptionSlot(slot) ? isPopoverVisible(slot) : undefined"
                 :title="slotTooltip(slot)"
                 @click="handleSlotClick(slot)"
               >
-                <span>{{ slot.label }}</span>
-                <kbd
-                  v-if="slot.shortcutId && preferences.shortcutKeycap(slot.shortcutId)"
-                  class="axis-kbd"
-                  data-ui-badge="normal"
-                >
+                <span v-if="group.isCore && slot.slotId === 'normal'" class="combo-corner-badge" :class="{ 'is-stance': slot.isStanceModified }" aria-hidden="true">
+                  {{ Math.max(1, Math.min(actionPalette.normalMaxSteps, comboStep)) }}
+                </span>
+                <span :class="group.isCore ? 'key-cap-label' : undefined">{{ slot.label }}</span>
+                <kbd v-if="slot.shortcutId && preferences.shortcutKeycap(slot.shortcutId)" class="axis-kbd" :class="{ 'on-solid': group.isCore && slot.prime }" data-ui-badge="normal">
                   {{ preferences.shortcutKeycap(slot.shortcutId) }}
                 </kbd>
-                <span v-if="hasSlotIndicator(slot)" class="slot-caret" aria-hidden="true">▾</span>
+                <span v-if="group.hasOverlays && hasSlotIndicator(slot)" class="slot-caret" aria-hidden="true">▾</span>
               </button>
-              <div v-if="isPopoverVisible(slot)" class="slot-popover" role="menu">
-                <button
-                  v-for="opt in slot.options"
-                  :key="opt.key"
-                  type="button"
-                  role="menuitem"
-                  class="slot-pop-item"
-                  @click="commitChoice(slot.slotId, opt)"
-                >
+              <div v-if="group.hasOverlays && isPopoverVisible(slot)" class="slot-popover" role="menu">
+                <button v-for="opt in slot.options" :key="opt.key" type="button" role="menuitem" class="slot-pop-item" @click="commitChoice(slot.slotId, opt)">
                   <span>{{ opt.shortLabel }}</span>
                   <kbd v-if="opt.subKey" class="axis-kbd" data-ui-badge="normal">{{ opt.subKey }}</kbd>
                 </button>
               </div>
-              <form
-                v-if="channelPrompt?.slotId === slot.slotId"
-                class="slot-popover channel-popover"
-                novalidate
-                @submit.prevent="confirmChannelPrompt"
-              >
+              <form v-if="(group.id === 'l3' || group.isCore) && channelPrompt?.slotId === slot.slotId" class="slot-popover channel-popover" novalidate @submit.prevent="confirmChannelPrompt">
                 <label class="channel-label">
                   <span>时长</span>
-                  <input
-                    ref="channelInputRef"
-                    v-model="channelPrompt.rawValue"
-                    class="axis-compact-input channel-input"
-                    type="number"
-                    :min="timeUnit === 's' ? 0.05 : 1"
-                    step="any"
-                    :aria-label="`持续时长（${unitSuffix}）`"
-                    @keydown.esc.stop.prevent="closeOverlays"
-                  >
+                  <input ref="channelInputRef" v-model="channelPrompt.rawValue" class="axis-compact-input channel-input" type="number" :min="timeUnit === 's' ? 0.05 : 1" step="any" :aria-label="`持续时长（${unitSuffix}）`" @keydown.esc.stop.prevent="closeOverlays">
                   <span class="channel-unit">{{ unitSuffix }}</span>
                 </label>
                 <button type="submit" class="ui-action" data-size="sm" data-accent="anemo">确定</button>
               </form>
             </div>
-            <span class="deck-sep" aria-hidden="true"></span>
+            <span v-if="group.sepAfter" class="deck-sep" aria-hidden="true"></span>
           </template>
-
-          <!-- L2: 普攻 / 重击 / E / Q / 下落 -->
-          <div
-            v-for="slot in actionPalette.l2Core"
-            :key="slot.slotId"
-            class="slot-anchor"
-            @mouseenter="handleSlotMouseEnter(slot)"
-            @mouseleave="handleSlotMouseLeave(slot)"
-          >
-            <button
-              type="button"
-              class="ui-action key-cap"
-              :class="[
-                slot.prime ? '' : 'soft',
-                slot.slotId === 'normal' ? 'has-combo-badge' : '',
-                slot.isStanceModified ? 'is-stance' : '',
-                (pinnedSlotId === slot.slotId || channelPrompt?.slotId === slot.slotId) ? 'is-open' : '',
-              ]"
-              data-size="md"
-              :data-accent="slot.isStanceModified ? 'electro' : (slot.prime ? 'anemo' : 'hydro')"
-              :aria-haspopup="isMultiOptionSlot(slot) ? 'menu' : undefined"
-              :aria-expanded="isMultiOptionSlot(slot) ? isPopoverVisible(slot) : undefined"
-              :title="slotTooltip(slot)"
-              @click="handleSlotClick(slot)"
-            >
-              <span
-                v-if="slot.slotId === 'normal'"
-                class="combo-corner-badge"
-                :class="{ 'is-stance': slot.isStanceModified }"
-                aria-hidden="true"
-              >
-                {{ Math.max(1, Math.min(actionPalette.normalMaxSteps, comboStep)) }}
-              </span>
-              <span class="key-cap-label">{{ slot.label }}</span>
-              <kbd
-                v-if="slot.shortcutId && preferences.shortcutKeycap(slot.shortcutId)"
-                class="axis-kbd"
-                :class="{ 'on-solid': slot.prime }"
-                data-ui-badge="normal"
-              >
-                {{ preferences.shortcutKeycap(slot.shortcutId) }}
-              </kbd>
-              <span v-if="hasSlotIndicator(slot)" class="slot-caret" aria-hidden="true">▾</span>
-            </button>
-
-            <div v-if="isPopoverVisible(slot)" class="slot-popover" role="menu">
-              <button
-                v-for="opt in slot.options"
-                :key="opt.key"
-                type="button"
-                role="menuitem"
-                class="slot-pop-item"
-                @click="commitChoice(slot.slotId, opt)"
-              >
-                <span>{{ opt.shortLabel }}</span>
-                <kbd v-if="opt.subKey" class="axis-kbd" data-ui-badge="normal">{{ opt.subKey }}</kbd>
-              </button>
-            </div>
-
-            <form
-              v-if="channelPrompt?.slotId === slot.slotId"
-              class="slot-popover channel-popover"
-              novalidate
-              @submit.prevent="confirmChannelPrompt"
-            >
-              <label class="channel-label">
-                <span>时长</span>
-                <input
-                  ref="channelInputRef"
-                  v-model="channelPrompt.rawValue"
-                  class="axis-compact-input channel-input"
-                  type="number"
-                  :min="timeUnit === 's' ? 0.05 : 1"
-                  step="any"
-                  :aria-label="`持续时长（${unitSuffix}）`"
-                  @keydown.esc.stop.prevent="closeOverlays"
-                >
-                <span class="channel-unit">{{ unitSuffix }}</span>
-              </label>
-              <button type="submit" class="ui-action" data-size="sm" data-accent="anemo">确定</button>
-            </form>
-          </div>
-
-          <span class="deck-sep" aria-hidden="true"></span>
-
-          <!-- L1: 切人 / 闪避 / 跳跃 -->
-          <div
-            v-for="slot in actionPalette.l1Utility"
-            :key="slot.slotId"
-            class="slot-anchor"
-          >
-            <button
-              type="button"
-              class="act-secondary"
-              :class="{ 'is-stance': slot.isStanceModified }"
-              :title="slotTooltip(slot)"
-              @click="handleSlotClick(slot)"
-            >
-              <span>{{ slot.label }}</span>
-              <kbd
-                v-if="slot.shortcutId && preferences.shortcutKeycap(slot.shortcutId)"
-                class="axis-kbd"
-                data-ui-badge="normal"
-              >
-                {{ preferences.shortcutKeycap(slot.shortcutId) }}
-              </kbd>
-            </button>
-          </div>
-
-          <!-- 最右：姿态切换按钮（仅多姿态角色显示） -->
           <template v-if="hasExtendedStance && currentStanceOption">
             <span class="deck-sep" aria-hidden="true"></span>
-            <button
-              type="button"
-              class="act-secondary stance-toggle-btn"
-              :class="{ 'is-stance': isInExtendedStance }"
-              :aria-pressed="isInExtendedStance"
-              :title="`当前姿态：${currentStanceOption.label}（点击切换）`"
-              @click="handleCycleStance"
-            >
+            <button type="button" class="act-secondary stance-toggle-btn" :class="{ 'is-stance': isInExtendedStance }" :aria-pressed="isInExtendedStance" :title="`当前姿态：${currentStanceOption.label}（点击切换）`" @click="handleCycleStance">
               <span>{{ currentStanceOption.label }}</span>
               <span class="stance-arrows" aria-hidden="true">⇄</span>
             </button>
@@ -605,70 +486,18 @@ function submitEnergy() {
         <span v-else class="strip-hint">载入队伍后即可快捷录入动作</span>
       </template>
 
-      <template v-else-if="focusLayer === 'damage'">
+      <template v-else-if="quickLayerConfig">
         <template v-if="project.candidate.actors.length">
-          <button
-            v-for="(option, index) in quickDamages"
-            :key="`${option.choice.skillId}-${option.choice.ref.hitId}`"
-            type="button"
-            class="ui-action soft quick-choice-btn"
-            data-size="md"
-            data-accent="anemo"
-            :title="damageOptionTooltip(option, index)"
-            @click="emit('record-damage-choice', option)"
-          >
-            <span class="choice-lbl">{{ option.shortLabel }}</span>
-            <kbd v-if="slotKeycap(index, option.shortcutKey)" class="axis-kbd" data-ui-badge="normal">
-              {{ slotKeycap(index, option.shortcutKey) }}
-            </kbd>
+          <button v-for="item in quickLayerConfig.items" :key="item.key" type="button" class="ui-action soft quick-choice-btn" data-size="md" :data-accent="quickLayerConfig.accent" :title="item.title" @click="item.onClick()">
+            <span class="choice-lbl">{{ item.label }}</span>
+            <kbd v-if="item.keycap" class="axis-kbd" data-ui-badge="normal">{{ item.keycap }}</kbd>
           </button>
-          <span v-if="!quickDamages.length" class="strip-hint">当前角色暂无可录伤害</span>
-          <button
-            type="button"
-            class="ui-action"
-            data-size="md"
-            data-accent="hydro"
-            title="打开完整伤害选择器（支持搜索、武器/圣遗物触发与独立反应）"
-            @click="emit('open-damage-picker')"
-          >
-            更多伤害
+          <span v-if="!quickLayerConfig.items.length" class="strip-hint">{{ quickLayerConfig.emptyHint }}</span>
+          <button type="button" class="ui-action" data-size="md" data-accent="hydro" :title="quickLayerConfig.moreTitle" @click="quickLayerConfig.onMore()">
+            {{ quickLayerConfig.moreLabel }}
           </button>
         </template>
-        <span v-else class="strip-hint">载入队伍后即可录入伤害</span>
-      </template>
-
-      <template v-else-if="focusLayer === 'buffs'">
-        <template v-if="project.candidate.actors.length">
-          <button
-            v-for="(option, index) in quickBuffs"
-            :key="option.key"
-            type="button"
-            class="ui-action soft quick-choice-btn"
-            data-size="md"
-            data-accent="electro"
-            :title="buffOptionTooltip(option, index)"
-            @click="emit('record-buff-choice', option)"
-          >
-            <span class="choice-lbl">{{ option.label }}</span>
-            <kbd v-if="slotKeycap(index, option.shortcutKey)" class="axis-kbd" data-ui-badge="normal">
-              {{ slotKeycap(index, option.shortcutKey) }}
-            </kbd>
-          </button>
-          <span v-if="!quickBuffs.length" class="strip-hint">
-            {{ focusGlobalBuffs ? '当前队伍暂无可手动添加的全局增益' : '当前队伍暂无可手动触发的限时增益' }}
-          </span>
-          <button
-            type="button"
-            class="ui-action"
-            data-size="md"
-            data-accent="hydro"
-            title="打开全部队伍增益选择器"
-            @click="emit('open-buff-picker')"
-          >
-            更多增益
-          </button>
-        </template>
-        <span v-else class="strip-hint">载入队伍后即可录入增益</span>
+        <span v-else class="strip-hint">{{ quickLayerConfig.missingTeamHint }}</span>
       </template>
 
       <template v-else-if="focusLayer === 'monster'">
@@ -680,63 +509,16 @@ function submitEnergy() {
           <span v-if="!monsterSummary.notable.length" class="strip-hint">全元素基础抗性 10%</span>
         </template>
         <span v-else class="strip-hint">目标未设置</span>
-        <button
-          type="button"
-          class="ui-action"
-          data-size="md"
-          data-accent="pyro"
-          title="调整怪物等级、减防、无视防御与各元素抗性"
-          @click="emit('open-monster-editor')"
-        >
+        <button type="button" class="ui-action" data-size="md" data-accent="pyro" title="调整怪物等级、减防、无视防御与各元素抗性" @click="emit('open-monster-editor')">
           调整怪物抗性
         </button>
       </template>
 
       <template v-else-if="focusLayer === 'energy'">
-        <input
-          v-model.number="energyReading"
-          class="axis-compact-input energy-input"
-          type="number"
-          min="0"
-          step="any"
-          aria-label="能量读数"
-          placeholder="能量"
-        >
+        <input v-model.number="energyReading" class="axis-compact-input energy-input" type="number" min="0" step="any" aria-label="能量读数" placeholder="能量">
         <button type="button" class="ui-action soft" data-size="md" :disabled="energyReading === ''" @click="submitEnergy">
           记录能量
         </button>
-      </template>
-
-      <template v-else>
-        <template v-if="project.candidate.actors.length">
-          <button
-            v-for="(option, index) in (quickStates ?? []).slice(0, 6)"
-            :key="option.key"
-            type="button"
-            class="ui-action soft quick-choice-btn"
-            data-size="md"
-            data-accent="anemo"
-            :title="stateOptionTooltip(option, index)"
-            @click="emit('record-state-choice', option)"
-          >
-            <span class="choice-lbl">{{ option.label }}</span>
-            <kbd v-if="slotKeycap(index)" class="axis-kbd" data-ui-badge="normal">
-              {{ slotKeycap(index) }}
-            </kbd>
-          </button>
-          <span v-if="!(quickStates ?? []).length" class="strip-hint">当前角色暂无特殊状态</span>
-          <button
-            type="button"
-            class="ui-action"
-            data-size="md"
-            data-accent="hydro"
-            title="打开全部角色状态选择器"
-            @click="emit('open-state-picker')"
-          >
-            更多状态
-          </button>
-        </template>
-        <span v-else class="strip-hint">载入队伍后即可录入状态</span>
       </template>
     </div>
   </div>

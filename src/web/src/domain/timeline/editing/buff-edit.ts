@@ -24,21 +24,12 @@ import {
 import { DEFAULT_CONDITIONAL_BUFF_DURATION_MS, isFieldHandoffEffect, resolveGlobalBuffLabel } from '../actions/timeline-quick-options';
 import { clampTimeMs, TIMELINE_MAX_MS } from '../actions/timeline-scale';
 
-type BuildGrant = ReturnType<typeof grantedBuildEffects>[number];
-export type TimelineGlobalBuffKind = 'resonance' | 'gleam' | 'scene' | 'field';
-
-interface ActorTimelineGrantEntry {
-  grant: BuildGrant;
-  globalKind?: TimelineGlobalBuffKind;
-  globalLabel?: string;
-}
-
-export function collectActorTimelineGrants(project: Project, actorId: string): ActorTimelineGrantEntry[] {
+export function collectActorTimelineGrants(project: Project, actorId: string) {
   const members = project.candidate.actors;
   const owner = members.find(actor => actor.id === actorId);
   if (!owner?.build) return [];
   const ownerName = owner.name ?? owner.build.character.identity.name;
-  const entries: ActorTimelineGrantEntry[] = grantedBuildEffects(owner.build).map(grant => ({ grant }));
+  const entries: { grant: ReturnType<typeof grantedBuildEffects>[number]; globalKind?: 'resonance' | 'gleam' | 'scene' | 'field'; globalLabel?: string }[] = grantedBuildEffects(owner.build).map(grant => ({ grant }));
   const resonances = grantedResonances(members);
   if (resonances?.ownerId === actorId) {
     for (const grant of resonances.grants) {
@@ -85,7 +76,7 @@ export type TimelineProjectBuffEdit =
   | { kind: 'split'; id: string; splitMs: number; recipientId: string }
   | { kind: 'ungroup'; id: string };
 
-function isMixedOwnerAndTeammateFieldBuff(grants: readonly BuildGrant[]): boolean {
+function isMixedOwnerAndTeammateFieldBuff(grants: readonly ReturnType<typeof grantedBuildEffects>[number][]): boolean {
   return grants.some(grant => grant.effect.recipient.role === 'owner')
     && grants.some(grant => {
       const r = grant.effect.recipient;
@@ -94,7 +85,7 @@ function isMixedOwnerAndTeammateFieldBuff(grants: readonly BuildGrant[]): boolea
     });
 }
 
-function aggregateGrantScope(grants: readonly BuildGrant[]): BuffRecipientScope {
+function aggregateGrantScope(grants: readonly ReturnType<typeof grantedBuildEffects>[number][]): BuffRecipientScope {
   if (isMixedOwnerAndTeammateFieldBuff(grants)) return 'specific';
   const scopes = grants.map(grant => resolveBuffRecipientScope(grant.effect, grant.entity.calculation.bundle));
   if (scopes.includes('target')) return 'target';

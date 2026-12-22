@@ -33,19 +33,7 @@ import {
 } from './context-menu-builders';
 import type { TimelineEditorCommandActions, TimelineEditorSession, TimelineKeyboardShortcutsContext } from './keyboard-shortcuts';
 
-export type TimelineContextMenuHandlersContext = {
-  session: TimelineEditorSession;
-  choices: Pick<TimelineKeyboardShortcutsContext['choices'], 'projection' | 'buffChoices'>;
-  contextMenu: Ref<ActiveContextMenu | null>;
-  transport: { pause: () => void; fitScale: () => void; locateRecord: (targetId: string, fallbackActorId: string) => void };
-  actions: TimelineEditorCommandActions;
-  onOpenAnalysis?: (
-    target: 'analysis' | 'optimizer',
-    payload: { scope: 'selection' | 'time-range'; recordIds: string[]; timeRange?: TimelineTimeRange },
-  ) => void;
-};
-
-function splitBuffToActor(ctx: TimelineContextMenuHandlersContext, bar: ProjectedBuffBar, targetRecipientId: string): void {
+function splitBuffToActor(ctx: Parameters<typeof createTimelineContextMenuHandlers>[0], bar: ProjectedBuffBar, targetRecipientId: string): void {
   const { axis, editor, feedback } = ctx.session;
   const splitMs = editor.cursorMs > bar.startMs && editor.cursorMs < bar.endMs
     ? editor.cursorMs
@@ -70,7 +58,7 @@ function splitBuffToActor(ctx: TimelineContextMenuHandlersContext, bar: Projecte
   }
 }
 
-function alignStateItemToCursor(ctx: TimelineContextMenuHandlersContext, item: ProjectedStateItem): void {
+function alignStateItemToCursor(ctx: Parameters<typeof createTimelineContextMenuHandlers>[0], item: ProjectedStateItem): void {
   const { axis, editor, feedback } = ctx.session;
   const nextStart = Math.max(0, Math.round(editor.cursorMs));
   const durationMs = Math.max(10, item.endMs - item.startMs);
@@ -103,7 +91,7 @@ function alignStateItemToCursor(ctx: TimelineContextMenuHandlersContext, item: P
 }
 
 function createLaneContextMenu(
-  ctx: TimelineContextMenuHandlersContext,
+  ctx: Parameters<typeof createTimelineContextMenuHandlers>[0],
   timeRangeHandlers: TimeRangeContextHandlers,
   target: { event: MouseEvent; actorId: string; layer: TimelineLayerId; timeMs: number },
 ): ActiveContextMenu {
@@ -161,7 +149,17 @@ function createLaneContextMenu(
   });
 }
 
-export function createTimelineContextMenuHandlers(ctx: TimelineContextMenuHandlersContext) {
+export function createTimelineContextMenuHandlers(ctx: {
+  session: TimelineEditorSession;
+  choices: Pick<TimelineKeyboardShortcutsContext['choices'], 'projection' | 'buffChoices'>;
+  contextMenu: Ref<ActiveContextMenu | null>;
+  transport: { pause: () => void; fitScale: () => void; locateRecord: (targetId: string, fallbackActorId: string) => void };
+  actions: TimelineEditorCommandActions;
+  onOpenAnalysis?: (
+    target: 'analysis' | 'optimizer',
+    payload: { scope: 'selection' | 'time-range'; recordIds: string[]; timeRange?: TimelineTimeRange },
+  ) => void;
+}) {
   const { axis, editor, feedback } = ctx.session;
   const { error, statusHint } = feedback;
   const { contextMenu, transport, actions, onOpenAnalysis } = ctx;

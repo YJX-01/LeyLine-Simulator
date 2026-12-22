@@ -151,11 +151,9 @@ const scopeTextMap: Record<BuffRecipientScope, string> = {
   owner: '自身', team: '全队', 'on-field': '前台', target: '怪物', specific: '特定',
 };
 
-type BuffAccumulator = { option: TimelineQuickBuffOption; parts: BuffEffectPart[] };
-
 function appendGlobalTimelineBuffChoices(
   project: Project,
-  grouped: Map<string, BuffAccumulator>,
+  grouped: Map<string, { option: TimelineQuickBuffOption; parts: BuffEffectPart[] }>,
   rank: ReturnType<typeof createTalentRankReader>,
   profile: BuffViewProfile,
   consumedConditionalTargets: ReturnType<typeof collectTeamConsumedConditionalTargets>,
@@ -289,7 +287,7 @@ export function buildTimelineBuffChoices(
   activeActorId: string,
   options: { preferGlobal?: boolean; profile?: BuffViewProfile } = {},
 ): { all: TimelineQuickBuffOption[]; quick: TimelineQuickBuffOption[] } {
-  const grouped = new Map<string, BuffAccumulator>();
+  const grouped = new Map<string, { option: TimelineQuickBuffOption; parts: BuffEffectPart[] }>();
   const rank = createTalentRankReader(project.candidate.actors);
   const profile: BuffViewProfile = options.profile ?? 'timeline-combat';
   const consumedConditionalTargets = collectTeamConsumedConditionalTargets(project.candidate.actors);

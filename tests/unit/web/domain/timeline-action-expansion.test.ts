@@ -65,11 +65,11 @@ describe('Timeline workbench one-shot spawn, NLE parent-child groups & ungroup',
     const kid = addActorFromBuild(project, kaeya, '凯亚');
 
     // N1 at 0ms -> N2 exempt (0 extra delay) -> C exempt (0 extra delay) -> E adds 100ms skill delay
-    const n1 = addQuickAction(project, { actorId: kid, kind: 'normal', timeMs: 0, comboStep: 1, timing: project.timing });
-    const n2 = addQuickAction(project, { actorId: kid, kind: 'normal', timeMs: n1.nextCursorMs, comboStep: n1.nextComboStep, timing: project.timing });
-    const ca = addQuickAction(project, { actorId: kid, kind: 'charged', timeMs: n2.nextCursorMs, comboStep: n2.nextComboStep, timing: project.timing });
-    const sk = addQuickAction(project, { actorId: kid, kind: 'skill', timeMs: ca.nextCursorMs, comboStep: ca.nextComboStep, timing: project.timing });
-    const anchored = addQuickAction(project, { actorId: kid, kind: 'skill', timeMs: 5000, comboStep: 1, timing: project.timing, explicitAnchor: true });
+    const n1 = addQuickAction(project, { actorId: kid, kind: 'normal', timeMs: 0, comboStep: 1 });
+    const n2 = addQuickAction(project, { actorId: kid, kind: 'normal', timeMs: n1.nextCursorMs, comboStep: n1.nextComboStep });
+    const ca = addQuickAction(project, { actorId: kid, kind: 'charged', timeMs: n2.nextCursorMs, comboStep: n2.nextComboStep });
+    const sk = addQuickAction(project, { actorId: kid, kind: 'skill', timeMs: ca.nextCursorMs, comboStep: ca.nextComboStep });
+    const anchored = addQuickAction(project, { actorId: kid, kind: 'skill', timeMs: 5000, comboStep: 1, explicitAnchor: true });
 
     const times = [n1, n2, ca, sk, anchored].map(res => project.timeline.find(r => r.id === res.recordId)!.timeMs);
     expect(times[0]).toBe(0);
@@ -367,7 +367,6 @@ describe('Timeline workbench one-shot spawn, NLE parent-child groups & ungroup',
       kind: 'skill',
       timeMs: 0,
       comboStep: 1,
-      timing: store.project.timing,
       explicitAnchor: true,
     });
     expect(qaRes.status).toBe('applied');
@@ -405,7 +404,6 @@ describe('Timeline workbench one-shot spawn, NLE parent-child groups & ungroup',
       kind: 'skill',
       timeMs: 4000,
       comboStep: 1,
-      timing: store.project.timing,
       explicitAnchor: true,
     });
     expect(blockedQa.status).toBe('locked');

@@ -101,12 +101,10 @@ describe('Character action-set palette, stances, channel duration & inspector ed
       actorId,
       kind: 'charged',
       actionId: chargedChoice.actionId,
-      actionVariant: chargedChoice.variant,
-      holdDurationMs: 1000,
       timeMs: 0,
       comboStep: 1,
       explicitAnchor: true,
-    });
+    }, 1000);
     spawnActionChildren(project, [added.recordId], { timing: project.timing });
     const hitsAt1s = project.timeline.filter(r => r.kind === 'damage' && r.derivedFrom?.actionRecordId === added.recordId);
     expect(hitsAt1s.map(h => h.timeMs)).toEqual([300, 600, 900]);

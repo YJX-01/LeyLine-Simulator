@@ -26,10 +26,7 @@ export type AxisEditorSessionSnapshot = {
   clipboard: TimelineClipboard | null;
   comboStep: number;
   actorStances?: Record<string, string | null>;
-  pendingSmartSwitch: boolean;
   linkedTeamId?: string;
-  statusHint: string;
-  syncedProjectId: string;
 };
 
 export type AxisEditorPrefs = {
@@ -180,7 +177,6 @@ export function createDefaultLockedLayers(): Record<EditableLayerId, boolean> {
 
 export function cloneAxisEditorSessionSnapshot(
   snapshot: AxisEditorSessionSnapshot,
-  fallbackProjectId = '',
 ): AxisEditorSessionSnapshot {
   return {
     cursorMs: snapshot.cursorMs,
@@ -195,14 +191,11 @@ export function cloneAxisEditorSessionSnapshot(
     clipboard: cloneTimelineClipboard(snapshot.clipboard),
     comboStep: snapshot.comboStep,
     actorStances: { ...(snapshot.actorStances ?? {}) },
-    pendingSmartSwitch: snapshot.pendingSmartSwitch,
     linkedTeamId: snapshot.linkedTeamId,
-    statusHint: snapshot.statusHint,
-    syncedProjectId: snapshot.syncedProjectId || fallbackProjectId,
   };
 }
 
-export function createDefaultAxisEditorSessionSnapshot(projectId = ''): AxisEditorSessionSnapshot {
+export function createDefaultAxisEditorSessionSnapshot(): AxisEditorSessionSnapshot {
   return {
     cursorMs: 0,
     scale: DEFAULT_SCALE_PX,
@@ -216,9 +209,6 @@ export function createDefaultAxisEditorSessionSnapshot(projectId = ''): AxisEdit
     clipboard: null,
     comboStep: 1,
     actorStances: {},
-    pendingSmartSwitch: false,
     linkedTeamId: undefined,
-    statusHint: '',
-    syncedProjectId: projectId,
   };
 }

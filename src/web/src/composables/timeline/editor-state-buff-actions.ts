@@ -35,13 +35,7 @@ import {
 } from './editor-rules';
 import type { TimelineEditorSession } from './keyboard-shortcuts';
 
-export type TimelineEditorStateBuffActionsContext = {
-  session: TimelineEditorSession;
-  projection: ComputedRef<TimelineProjection>;
-  batchContext: () => TimelineBatchContext;
-};
-
-function createEnergyAndTimingHandlers(ctx: TimelineEditorStateBuffActionsContext) {
+function createEnergyAndTimingHandlers(ctx: Parameters<typeof createTimelineEditorStateBuffActions>[0]) {
   const { axis, editor, preferences, feedback } = ctx.session;
   const { error, statusHint } = feedback;
 
@@ -111,7 +105,11 @@ function createEnergyAndTimingHandlers(ctx: TimelineEditorStateBuffActionsContex
   };
 }
 
-export function createTimelineEditorStateBuffActions(ctx: TimelineEditorStateBuffActionsContext) {
+export function createTimelineEditorStateBuffActions(ctx: {
+  session: TimelineEditorSession;
+  projection: ComputedRef<TimelineProjection>;
+  batchContext: () => TimelineBatchContext;
+}) {
   const { axis, editor, feedback } = ctx.session;
   const { error, statusHint } = feedback;
   const { projection } = ctx;

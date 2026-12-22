@@ -23,15 +23,13 @@ import {
   type CanvasSessionViewport,
 } from './canvas-snap';
 
-type TimelineCanvasMarqueeContext = {
-  source: TimelineCanvasInteractionSource;
-  scrollRef: Ref<HTMLElement | undefined>;
-  options: CanvasInteractionOptions;
-  state: CanvasInteractionState;
-};
-
 function buildViewport(
-  ctx: TimelineCanvasMarqueeContext,
+  ctx: {
+    source: TimelineCanvasInteractionSource;
+    scrollRef: Ref<HTMLElement | undefined>;
+    options: CanvasInteractionOptions;
+    state: CanvasInteractionState;
+  },
   includePlayhead: boolean,
   scrollEl: HTMLElement | undefined,
 ): CanvasSessionViewport {
@@ -48,7 +46,7 @@ function buildViewport(
 }
 
 function runRulerTimeRangeDrag(
-  ctx: TimelineCanvasMarqueeContext,
+  ctx: Parameters<typeof buildViewport>[0],
   event: PointerEvent,
   target: HTMLElement,
   onClearActive: (cleanup: () => void) => void,
@@ -141,7 +139,7 @@ function runRulerTimeRangeDrag(
 }
 
 function attachLaneMarqueeSession(
-  ctx: TimelineCanvasMarqueeContext,
+  ctx: Parameters<typeof buildViewport>[0],
   event: PointerEvent,
   lane: HTMLElement,
   scroller: HTMLElement,
@@ -210,7 +208,12 @@ function attachLaneMarqueeSession(
   window.addEventListener('pointercancel', cancel, { once: true });
 }
 
-export function createCanvasMarqueeHandlers(ctx: TimelineCanvasMarqueeContext) {
+export function createCanvasMarqueeHandlers(ctx: {
+  source: TimelineCanvasInteractionSource;
+  scrollRef: Ref<HTMLElement | undefined>;
+  options: CanvasInteractionOptions;
+  state: CanvasInteractionState;
+}) {
   const { source, scrollRef, options: { onCanvasEvent, canSetTimeRange }, state } = ctx;
   const { dragHud, snapGuides, timeRange: timeRangePreview } = state.previews;
   const { rulerGhost } = state.overlay;

@@ -1,4 +1,4 @@
-export type { ProjectedBuffBar, ProjectedBuffScope, ProjectedGlobalBuffKind } from './buff-bars';
+export type { ProjectedBuffBar, ProjectedGlobalBuffKind } from './buff-bars';
 export {
   buffBarDisplayLabel,
   buffBarScopeBadge,
@@ -25,10 +25,7 @@ export {
   type ActionSubRow,
   type ActorTimelineProjection,
   type ProjectedActionClip,
-  type ProjectedAuraItem,
   type ProjectedDamageClip,
   type ProjectedEnemySegment,
-  type ProjectedOnFieldSpan,
   type TimelineProjection,
-  type TimelineProjectionOptions,
 } from './tracks';

@@ -1,8 +1,6 @@
 import type { ActionKind, ActionLayer, Project } from '@leyline/schema';
 import type { CharacterActionDef } from './timeline-action-types';
 
-type TimelineActor = Project['candidate']['actors'][number];
-
 const CONSTELLATION_ONLY_VARIANT_RE = /^(?:c[1-6](?:[-_]|$)|(?:a|n)\d+-c[1-6]$|(?:burst|skill|charged|aim|hold-1)-c[1-6]$|windfavored-c[1-6]|shunsuiken-c[1-6]|multi-aim-\d+-c[1-6]|overcharged-c[1-6]|recast-c[1-6]|impale-c[1-6]|equitable-judgment-c[1-6]|tonic-shot-hold-c[1-6]|scalespiker-cannon-c[1-6]|rings-c[1-6]|phantasm-c[1-6]|c[1-6]-)/i;
 const CONSTELLATION_ONLY_ID_RE = /[._-]c[1-6](?:[._-]|$)/i;
 const ENTRY_ACTION_RE = /(?:^|[._-])(swap-wave|swap-in|entry|nightsoul-transmission)(?:[._-]|$)/i;
@@ -13,7 +11,7 @@ const STANCE_STEP_RE = /(\d+)$/;
 export const HOLD_SKILL_VARIANT_RE = /^(?:short-)?hold(?:-\d+)?$/i;
 export const BASE_NORMAL_VARIANT_RE = /^[an](\d+)$/i;
 
-export function countNormalComboSteps(actor: TimelineActor | undefined): number {
+export function countNormalComboSteps(actor: Project['candidate']['actors'][number] | undefined): number {
   const normal = actor?.build?.character.talents.find(talent => talent.category === 'normal');
   if (!normal) return 4;
   const count = normal.hits.filter(hit => hit.category === 'normal').length;

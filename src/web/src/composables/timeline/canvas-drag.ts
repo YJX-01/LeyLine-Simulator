@@ -25,23 +25,6 @@ import {
   runEdgeResizeSession,
 } from './canvas-snap';
 
-type TimelineCanvasDragContext = {
-  source: TimelineCanvasInteractionSource;
-  scrollRef: Ref<HTMLElement | undefined>;
-  options: CanvasInteractionOptions;
-  state: CanvasInteractionState;
-};
-
-type RangeDragFrame = {
-  deltaMs: number;
-  nextSnapMs: number | null;
-  startMs: number;
-  endMs: number;
-  guides: ReturnType<typeof snapRangeDeltaMs>['guides'];
-  note: string;
-  snapped: boolean;
-};
-
 function computeMovedItemRange(baseStartMs: number, baseEndMs: number, deltaMs: number, minDurationMs: number) {
   const durationMs = Math.max(minDurationMs, baseEndMs - baseStartMs);
   const maxStart = Math.max(0, TIMELINE_MAX_MS - durationMs);
@@ -58,7 +41,15 @@ function computeRangeDragFrame(params: {
   gridTicksMs: readonly number[];
   activeActorId?: string;
   previousSnapMs: number | null;
-}): RangeDragFrame {
+}): {
+  deltaMs: number;
+  nextSnapMs: number | null;
+  startMs: number;
+  endMs: number;
+  guides: ReturnType<typeof snapRangeDeltaMs>['guides'];
+  note: string;
+  snapped: boolean;
+} {
   const { source, span, rawDeltaMs, altKey, targets, gridTicksMs, activeActorId, previousSnapMs } = params;
   const snapped = snapRangeDeltaMs({
     baseStartMs: span.startMs,
@@ -139,7 +130,7 @@ function attachDragLifecycle(params: {
   listenTarget.addEventListener('pointercancel', cancel as EventListener, { once: true });
 }
 
-function createRecordDragStarter(ctx: TimelineCanvasDragContext) {
+function createRecordDragStarter(ctx: Parameters<typeof createCanvasDragHandlers>[0]) {
   const { source, scrollRef, options: { onCanvasEvent }, state } = ctx;
   const { previews, formatters, armSuppressClick, trackCleanup } = state;
   return function startRecordDrag(
@@ -226,7 +217,7 @@ function createRecordDragStarter(ctx: TimelineCanvasDragContext) {
   };
 }
 
-function createBuffDragStarter(ctx: TimelineCanvasDragContext) {
+function createBuffDragStarter(ctx: Parameters<typeof createCanvasDragHandlers>[0]) {
   const { source, scrollRef, options: { onCanvasEvent, canMoveBuffToActor }, state } = ctx;
   const { previews, formatters, armSuppressClick, trackCleanup } = state;
   return function startBuffDrag(event: PointerEvent, bar: ProjectedBuffBar) {
@@ -314,7 +305,7 @@ function createBuffDragStarter(ctx: TimelineCanvasDragContext) {
   };
 }
 
-function createStateDragStarter(ctx: TimelineCanvasDragContext) {
+function createStateDragStarter(ctx: Parameters<typeof createCanvasDragHandlers>[0]) {
   const { source, scrollRef, options: { onCanvasEvent }, state } = ctx;
   const { previews, formatters, armSuppressClick, trackCleanup } = state;
   return function startStateDrag(event: PointerEvent, item: ProjectedStateItem) {
@@ -383,7 +374,12 @@ function createStateDragStarter(ctx: TimelineCanvasDragContext) {
   };
 }
 
-export function createCanvasDragHandlers(ctx: TimelineCanvasDragContext) {
+export function createCanvasDragHandlers(ctx: {
+  source: TimelineCanvasInteractionSource;
+  scrollRef: Ref<HTMLElement | undefined>;
+  options: CanvasInteractionOptions;
+  state: CanvasInteractionState;
+}) {
   const { source, scrollRef, options: { onCanvasEvent }, state } = ctx;
   const { previews, formatters, armSuppressClick, trackCleanup } = state;
 

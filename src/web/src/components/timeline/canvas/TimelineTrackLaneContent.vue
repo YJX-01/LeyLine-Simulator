@@ -73,18 +73,6 @@ const emit = defineEmits<{
   'context-state': [event: MouseEvent, item: ProjectedStateItem];
 }>();
 
-interface ActionCooldownBand {
-  key: string;
-  clipId: string;
-  row: ActionSubRow;
-  startPx: number;
-  spanPx: number;
-  tuckPx: number;
-  showReadyTick: boolean;
-  conflict: boolean;
-  active: boolean;
-}
-
 const hoveredActionId = ref<string | null>(null);
 
 function rangePx(startMs: number, endMs: number): number {
@@ -116,7 +104,17 @@ function actionWindupPx(actionId: string, baseStartMs: number, baseWindupMs: num
   return rangePx(range.startMs, range.startMs + Math.max(1, range.windupMs));
 }
 
-const actionCooldownBands = computed<ActionCooldownBand[]>(() => {
+const actionCooldownBands = computed<{
+  key: string;
+  clipId: string;
+  row: ActionSubRow;
+  startPx: number;
+  spanPx: number;
+  tuckPx: number;
+  showReadyTick: boolean;
+  conflict: boolean;
+  active: boolean;
+}[]>(() => {
   if (props.subId !== 'action') return [];
   const actions = props.lane?.actions ?? [];
   if (!actions.length) return [];
@@ -149,7 +147,17 @@ const actionCooldownBands = computed<ActionCooldownBand[]>(() => {
     byRow.set(clip.row, bucket);
   }
 
-  const bands: ActionCooldownBand[] = [];
+  const bands: {
+    key: string;
+    clipId: string;
+    row: ActionSubRow;
+    startPx: number;
+    spanPx: number;
+    tuckPx: number;
+    showReadyTick: boolean;
+    conflict: boolean;
+    active: boolean;
+  }[] = [];
   for (const [row, items] of byRow.entries()) {
     items.sort((a, b) => a.startMs - b.startMs || a.clip.order - b.clip.order);
     for (let i = 0; i < items.length; i++) {

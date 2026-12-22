@@ -76,22 +76,6 @@ export interface ProjectedDamageClip {
 
 export type { ProjectedStateItem } from './states';
 
-export interface ProjectedAuraItem {
-  id: string;
-  actorId: string;
-  element: Element;
-  label: string;
-  startMs: number;
-  endMs: number;
-}
-
-export interface ProjectedOnFieldSpan {
-  actorId: string;
-  startMs: number;
-  endMs: number;
-  openEnded?: boolean;
-}
-
 export interface ActorTimelineProjection {
   actorId: string;
   element: Element;
@@ -105,7 +89,7 @@ export interface ActorTimelineProjection {
   buffRowCount: number;
   states: ProjectedStateItem[];
   stateRowCount: number;
-  onFieldSpans: ProjectedOnFieldSpan[];
+  onFieldSpans: { actorId: string; startMs: number; endMs: number; openEnded?: boolean }[];
 }
 
 export interface ProjectedEnemySegment {
@@ -121,10 +105,6 @@ export interface ProjectedEnemySegment {
   segmentId?: string;
 }
 
-export type TimelineProjectionOptions = {
-  showPermanentBuffs?: boolean;
-};
-
 export interface TimelineProjection {
   durationMs: number;
   activeSpanMs: number;
@@ -134,7 +114,7 @@ export interface TimelineProjection {
   actionCount: number;
   damageCount: number;
   warningCount: number;
-  auraItems: ProjectedAuraItem[];
+  auraItems: { id: string; actorId: string; element: Element; label: string; startMs: number; endMs: number }[];
   globalBuffs: ProjectedBuffBar[];
   globalBuffRowCount: number;
   enemySegments: ProjectedEnemySegment[];
@@ -156,14 +136,14 @@ const ACTION_SHORT_LABELS: Record<ActionKind, string> = {
   other: '动作',
 };
 
-function buildOnFieldSpans(resolver: OnFieldResolver, durationMs: number): ProjectedOnFieldSpan[] {
+function buildOnFieldSpans(resolver: OnFieldResolver, durationMs: number): ActorTimelineProjection['onFieldSpans'] {
   const boundarySet = new Set<number>([0, durationMs]);
   for (const ms of resolver.boundaryTimesMs) {
     if (ms >= 0 && ms <= durationMs) boundarySet.add(ms);
   }
   const boundaries = [...boundarySet].sort((a, b) => a - b);
 
-  const spans: ProjectedOnFieldSpan[] = [];
+  const spans: ActorTimelineProjection['onFieldSpans'] = [];
   for (let i = 0; i < boundaries.length - 1; i++) {
     const startMs = boundaries[i];
     const endMs = boundaries[i + 1];
@@ -272,7 +252,7 @@ export function projectTimelineView(
   result: EvaluationResult,
   customDurations?: Readonly<Record<string, number>>,
   cachedOnFieldResolver?: OnFieldResolver,
-  options: TimelineProjectionOptions = {},
+  options: { showPermanentBuffs?: boolean } = {},
 ): TimelineProjection {
   const sorted = sortTimelineRecords(project.timeline);
   const pointsById = new Map(result.points.map(point => [point.id, point]));
@@ -314,7 +294,7 @@ export function projectTimelineView(
   const actorsById = new Map(project.candidate.actors.map(actor => [actor.id, actor]));
   const byActor = new Map<string, ActorTimelineProjection>();
   const actionEdges = new Set<number>();
-  const auraItems: ProjectedAuraItem[] = [];
+  const auraItems: TimelineProjection['auraItems'] = [];
   const onFieldResolver = cachedOnFieldResolver ?? createOnFieldResolver(project);
   const allOnField = buildOnFieldSpans(onFieldResolver, durationMs);
   let warningCount = 0;

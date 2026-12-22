@@ -27,21 +27,18 @@ describe('quick-input cancel synchronization, cancel-matrix fallback, and hitlag
       kind: 'normal',
       timeMs: 0,
       comboStep: 1,
-      timing: project.timing,
     });
     const n2 = addQuickAction(project, {
       actorId: bid,
       kind: 'normal',
       timeMs: n1.nextCursorMs,
       comboStep: n1.nextComboStep,
-      timing: project.timing,
     });
     const explicitAnchor = addQuickAction(project, {
       actorId: bid,
       kind: 'skill',
       timeMs: 5000,
       comboStep: 1,
-      timing: project.timing,
       explicitAnchor: true,
     });
 
@@ -70,9 +67,9 @@ describe('quick-input cancel synchronization, cancel-matrix fallback, and hitlag
     const sbid = addActorFromBuild(speedProject, bennett, '班尼特');
     await hydrateProjectActionStates(speedProject);
 
-    const q = addQuickAction(speedProject, { actorId: sbid, kind: 'burst', timeMs: 0, comboStep: 1, timing: speedProject.timing });
-    const sn1 = addQuickAction(speedProject, { actorId: sbid, kind: 'normal', timeMs: q.nextCursorMs, comboStep: 1, timing: speedProject.timing });
-    const sn2 = addQuickAction(speedProject, { actorId: sbid, kind: 'normal', timeMs: sn1.nextCursorMs, comboStep: sn1.nextComboStep, timing: speedProject.timing });
+    const q = addQuickAction(speedProject, { actorId: sbid, kind: 'burst', timeMs: 0, comboStep: 1 });
+    const sn1 = addQuickAction(speedProject, { actorId: sbid, kind: 'normal', timeMs: q.nextCursorMs, comboStep: 1 });
+    const sn2 = addQuickAction(speedProject, { actorId: sbid, kind: 'normal', timeMs: sn1.nextCursorMs, comboStep: sn1.nextComboStep });
 
     const speedSchedule = summarizeTimelineSchedule(speedProject, { timing: speedProject.timing });
     const sn1Summary = speedSchedule.actions.find(a => a.actionRecordId === sn1.recordId)!;
@@ -109,8 +106,8 @@ describe('quick-input cancel synchronization, cancel-matrix fallback, and hitlag
     expect(caToSwap.cancelMs).toBe(550);
 
     // Sequential quick-input Furina CA -> CA places CA2 at 4217ms matching scheduler
-    const ca1 = addQuickAction(project, { actorId: fid, kind: 'charged', timeMs: 0, comboStep: 1, timing: project.timing });
-    const ca2 = addQuickAction(project, { actorId: fid, kind: 'charged', timeMs: ca1.nextCursorMs, comboStep: 1, timing: project.timing });
+    const ca1 = addQuickAction(project, { actorId: fid, kind: 'charged', timeMs: 0, comboStep: 1 });
+    const ca2 = addQuickAction(project, { actorId: fid, kind: 'charged', timeMs: ca1.nextCursorMs, comboStep: 1 });
     const ca2Rec = project.timeline.find(r => r.id === ca2.recordId)!;
     const schedule = summarizeTimelineSchedule(project, { timing: project.timing });
     const ca1Summary = schedule.actions.find(a => a.actionRecordId === ca1.recordId)!;
@@ -275,11 +272,11 @@ describe('quick-input cancel synchronization, cancel-matrix fallback, and hitlag
       const sid = addActorFromBuild(project, sandrone, '桑多涅');
       await hydrateProjectActionStates(project);
 
-      const e = addQuickAction(project, { actorId: sid, kind: 'skill', timeMs: 0, comboStep: 1, timing: project.timing });
+      const e = addQuickAction(project, { actorId: sid, kind: 'skill', timeMs: 0, comboStep: 1 });
       if (immediateChain) {
-        addQuickAction(project, { actorId: sid, kind: 'burst', timeMs: e.nextCursorMs, comboStep: 1, timing: project.timing });
+        addQuickAction(project, { actorId: sid, kind: 'burst', timeMs: e.nextCursorMs, comboStep: 1 });
       } else if (qTimeMs !== null) {
-        addQuickAction(project, { actorId: sid, kind: 'burst', timeMs: qTimeMs, comboStep: 1, timing: project.timing, explicitAnchor: true });
+        addQuickAction(project, { actorId: sid, kind: 'burst', timeMs: qTimeMs, comboStep: 1, explicitAnchor: true });
       }
       const schedule = summarizeTimelineSchedule(project, { timing: project.timing });
       return schedule.actions.find(a => a.actionRecordId === e.recordId)!;

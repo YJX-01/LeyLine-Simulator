@@ -18,17 +18,16 @@ import type {
 export type RulerGhostState = { posPx: number; label: string; snapped?: boolean };
 export type MarqueeState = { x: number; y: number; w: number; h: number };
 export type DragHudState = { text: string; x: number; y: number; snapped: boolean; bypassed: boolean };
-export type TimelineRangePreview = { id: string; startMs: number; endMs: number };
 
 export type CanvasInteractionState = {
   previews: {
     dragHud: Ref<DragHudState | null>;
     snapGuides: Ref<SnapGuide[]>;
     drag: Ref<{ ids: Set<string>; deltaMs: number } | null>;
-    actionResize: Ref<TimelineRangePreview | null>;
-    intervalResize: Ref<TimelineRangePreview | null>;
-    buffResize: Ref<TimelineRangePreview | null>;
-    timeRange: Ref<TimelineRangePreview | null>;
+    actionResize: Ref<{ id: string; startMs: number; endMs: number } | null>;
+    intervalResize: Ref<{ id: string; startMs: number; endMs: number } | null>;
+    buffResize: Ref<{ id: string; startMs: number; endMs: number } | null>;
+    timeRange: Ref<{ id: string; startMs: number; endMs: number } | null>;
   };
   overlay: {
     rulerGhost: Ref<RulerGhostState | null>;

@@ -12,10 +12,8 @@ import ChoiceGroup from '../../ui/ChoiceGroup.vue';
 import WorkbenchDialog from '../../ui/WorkbenchDialog.vue';
 import TimelineShortcutEditor from './TimelineShortcutEditor.vue';
 
-export type TimelineSettingsTab = 'delay' | 'shortcuts';
-
 const props = withDefaults(defineProps<{
-  initialTab?: TimelineSettingsTab;
+  initialTab?: 'delay' | 'shortcuts';
   projectTiming: ProjectTimingSettings;
   localDefaultTiming: ProjectTimingSettings;
   hasProjectTiming: boolean;
@@ -31,7 +29,7 @@ const emit = defineEmits<{
   close: [];
 }>();
 
-const activeTab = ref<TimelineSettingsTab>(props.initialTab);
+const activeTab = ref<'delay' | 'shortcuts'>(props.initialTab);
 watch(() => props.initialTab, next => { activeTab.value = next; });
 
 function cloneTiming(source: ProjectTimingSettings): ProjectTimingSettings {
@@ -114,7 +112,7 @@ function handleSaveDefault() {
         tone="anemo"
         :model-value="activeTab"
         :options="[{ value: 'delay', label: '操作延迟' }, { value: 'shortcuts', label: '快捷键' }]"
-        @update:model-value="activeTab = $event as TimelineSettingsTab"
+        @update:model-value="activeTab = $event as 'delay' | 'shortcuts'"
       />
 
       <div v-if="activeTab === 'delay'" class="timing-body">

@@ -35,21 +35,8 @@ import {
 } from './editor-rules';
 import type { TimelineEditorSession } from './keyboard-shortcuts';
 
-export type TimelineEditorRecordActionsContext = {
-  session: TimelineEditorSession;
-  selection: {
-    effectiveProjectTiming: ComputedRef<ProjectTimingSettings>;
-    activeActorActionPalette?: ComputedRef<ActorActionPalette | null>;
-    onFieldActorId: ComputedRef<string | undefined>;
-    selectedSkillId: Ref<string>;
-    hitIndex: Ref<number>;
-  };
-  batchContext: () => TimelineBatchContext;
-  deleteSelectedStateOverride: () => boolean;
-};
-
 function applyOutcomeFeedback(
-  ctx: TimelineEditorRecordActionsContext,
+  ctx: Parameters<typeof createTimelineEditorRecordActions>[0],
   outcome: { status: string; message?: string },
 ): void {
   const { error, statusHint } = ctx.session.feedback;
@@ -58,7 +45,7 @@ function applyOutcomeFeedback(
   if (outcome.message) statusHint.value = outcome.message;
 }
 
-function createClipboardHandlers(ctx: TimelineEditorRecordActionsContext) {
+function createClipboardHandlers(ctx: Parameters<typeof createTimelineEditorRecordActions>[0]) {
   const { axis, editor, feedback } = ctx.session;
   const { error, statusHint } = feedback;
 
@@ -108,10 +95,10 @@ function createClipboardHandlers(ctx: TimelineEditorRecordActionsContext) {
   return { deleteActiveSelection, cutActiveSelection, copyActiveSelection, pasteClipboard, cloneActiveSelection };
 }
 
-function createActionSubmissionHandlers(ctx: TimelineEditorRecordActionsContext) {
+function createActionSubmissionHandlers(ctx: Parameters<typeof createTimelineEditorRecordActions>[0]) {
   const { axis, editor, feedback } = ctx.session;
   const { error, statusHint } = feedback;
-  const { effectiveProjectTiming, activeActorActionPalette, onFieldActorId, selectedSkillId, hitIndex } = ctx.selection;
+  const { onFieldActorId, selectedSkillId, hitIndex } = ctx.selection;
 
   function syncActorStanceAfterAction(
     actorId: string,
@@ -137,9 +124,7 @@ function createActionSubmissionHandlers(ctx: TimelineEditorRecordActionsContext)
     atMs?: number;
     actorOverride?: string;
     actionId?: string;
-    actionVariant?: string;
     holdDurationMs?: number;
-    normalMaxSteps?: number;
   }) {
     if (editor.lockedLayers.action) {
       statusHint.value = '动作层已锁定，解锁后再编辑';
@@ -157,14 +142,9 @@ function createActionSubmissionHandlers(ctx: TimelineEditorRecordActionsContext)
         kind: params.kind,
         timeMs: params.atMs ?? editor.cursorMs,
         comboStep: editor.comboStep,
-        normalMaxSteps: params.normalMaxSteps ?? activeActorActionPalette?.value?.normalMaxSteps,
         actionId: params.actionId,
-        actionVariant: params.actionVariant,
-        holdDurationMs: params.holdDurationMs,
-        smartSwitch: true,
-        timing: effectiveProjectTiming.value,
         explicitAnchor: Boolean(params.actorOverride),
-      });
+      }, params.holdDurationMs);
       if (outcome.status !== 'applied' || !outcome.result) {
         applyOutcomeFeedback(ctx, outcome);
         return;
@@ -196,15 +176,24 @@ function createActionSubmissionHandlers(ctx: TimelineEditorRecordActionsContext)
       submitQuickAction({
         kind: choice.quickKind,
         actionId: choice.actionId,
-        actionVariant: choice.variant,
         holdDurationMs: opts?.holdDurationMs,
-        normalMaxSteps: activeActorActionPalette?.value?.normalMaxSteps,
       });
     },
   };
 }
 
-export function createTimelineEditorRecordActions(ctx: TimelineEditorRecordActionsContext) {
+export function createTimelineEditorRecordActions(ctx: {
+  session: TimelineEditorSession;
+  selection: {
+    effectiveProjectTiming: ComputedRef<ProjectTimingSettings>;
+    activeActorActionPalette?: ComputedRef<ActorActionPalette | null>;
+    onFieldActorId: ComputedRef<string | undefined>;
+    selectedSkillId: Ref<string>;
+    hitIndex: Ref<number>;
+  };
+  batchContext: () => TimelineBatchContext;
+  deleteSelectedStateOverride: () => boolean;
+}) {
   const { axis, editor, feedback } = ctx.session;
   const { error, statusHint } = feedback;
   const { onFieldActorId } = ctx.selection;

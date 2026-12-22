@@ -6,14 +6,8 @@ import type {
   TimelineQuickBuffOption,
 } from '../../domain/timeline';
 
-export interface StanceTransitionRule {
-  id: string;
-  entersOnActionIds?: readonly string[];
-  exitsOnActionIds?: readonly string[];
-}
-
 export function resolveNextActorStance(
-  stances: readonly StanceTransitionRule[],
+  stances: readonly { id: string; entersOnActionIds?: readonly string[]; exitsOnActionIds?: readonly string[] }[],
   currentStanceId: string | null,
   resolvedActionId: string | undefined,
 ): { nextStanceId: string | null; changed: boolean } {

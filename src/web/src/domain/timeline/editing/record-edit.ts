@@ -16,9 +16,7 @@ import {
   replaceActionDerivedHit,
   ungroupTimelineRecord,
 } from './derived-hit-edit';
-
-type TimelineRecord = Project['timeline'][number];
-type EditableHitTarget = NonNullable<TimelineRecord['damage']> | NonNullable<TimelineRecord['reactionEvent']>;
+import type { TimelineRecord } from '../inspector/inspector-format';
 
 export type TimelineRecordEdit =
   | { field: 'order'; value: number }
@@ -48,12 +46,12 @@ export type TimelineRecordEdit =
   | { field: 'reactionCoefficient'; coefficient: number }
   | { field: 'append-derived-hit'; hitId: string; offsetMs?: number };
 
-function getEditableHitTarget(record: TimelineRecord): EditableHitTarget | undefined {
+function getEditableHitTarget(record: TimelineRecord) {
   if (record.kind !== 'damage') return undefined;
   return record.damage ?? record.reactionEvent;
 }
 
-function deleteHitFact(target: EditableHitTarget, subject: FactSubject, key: string): void {
+function deleteHitFact(target: NonNullable<TimelineRecord['damage']> | NonNullable<TimelineRecord['reactionEvent']>, subject: FactSubject, key: string): void {
   if (!target.facts?.length) return;
   const row = subjectFacts(target.facts, subject);
   if (row) delete row[key];

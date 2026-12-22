@@ -268,6 +268,22 @@ const formatNumber = (value: number | null | undefined) =>
 function cleanText(value: string): string {
   return stripSeparatorDot(value);
 }
+
+const deleteAction = computed<{ label: string; run: () => void } | null>(() => {
+  if (buffInspection.value?.bar.meta.isConfirmedRecord && buffInspection.value.bar.recordId) {
+    const id = buffInspection.value.bar.recordId;
+    return { label: '删除所选增益记录', run: () => emit('remove', id) };
+  }
+  if (props.selectedStateItem?.overrideId) {
+    const id = props.selectedStateItem.overrideId;
+    return { label: '删除所选状态', run: () => emit('state-edit', { kind: 'delete', id }) };
+  }
+  if (props.selected && !multiSelection.value && !buffInspection.value) {
+    const id = props.selected.id;
+    return { label: '删除所选记录', run: () => emit('remove', id) };
+  }
+  return null;
+});
 </script>
 
 <template>
@@ -336,41 +352,15 @@ function cleanText(value: string): string {
           <button type="button" class="ui-action soft" data-size="sm" data-accent="hydro" :disabled="locked" aria-label="移出组" title="解除与上级的联动，改为独立记录" @click="submit({ field: 'ungroup' })">移出组</button>
         </template>
         <button
-          v-if="buffInspection?.bar.meta.isConfirmedRecord && buffInspection.bar.recordId"
+          v-if="deleteAction"
           type="button"
           class="ui-action soft head-del-btn"
           data-size="sm"
           data-accent="pyro"
           :disabled="locked"
-          aria-label="删除所选增益记录"
-          :title="`删除所选增益记录${deleteKey ? ` (${deleteKey})` : ''}`"
-          @click="emit('remove', buffInspection.bar.recordId)"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
-        </button>
-        <button
-          v-else-if="selectedStateItem?.overrideId"
-          type="button"
-          class="ui-action soft head-del-btn"
-          data-size="sm"
-          data-accent="pyro"
-          :disabled="locked"
-          aria-label="删除所选状态"
-          :title="`删除所选状态${deleteKey ? ` (${deleteKey})` : ''}`"
-          @click="emit('state-edit', { kind: 'delete', id: selectedStateItem.overrideId })"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
-        </button>
-        <button
-          v-else-if="selected && !multiSelection && !buffInspection"
-          type="button"
-          class="ui-action soft head-del-btn"
-          data-size="sm"
-          data-accent="pyro"
-          :disabled="locked"
-          aria-label="删除所选记录"
-          :title="`删除所选记录${deleteKey ? ` (${deleteKey})` : ''}`"
-          @click="emit('remove', selected.id)"
+          :aria-label="deleteAction.label"
+          :title="`${deleteAction.label}${deleteKey ? ` (${deleteKey})` : ''}`"
+          @click="deleteAction.run()"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
         </button>
@@ -387,78 +377,42 @@ function cleanText(value: string): string {
       <AxisMultiSelectInspector
         v-if="multiSelection || hasTimeRangeInspection"
         :mode="multiSelection ? 'selection' : 'time-range'"
-        :project="project"
-        :result="result"
-        :selected-ids="selectedIds"
-        :damage-count="multiSelection?.damageCount ?? 0"
-        :time-range="timeRange"
-        :time-unit="timeUnit"
-        :fps="fps"
-        :dock="dock"
+        :project="project" :result="result" :selected-ids="selectedIds"
+        :damage-count="multiSelection?.damageCount ?? 0" :time-range="timeRange"
+        :time-unit="timeUnit" :fps="fps" :dock="dock"
         @batch-shift="deltaMs => emit('batch-shift', deltaMs)"
-        @batch-clone="emit('batch-clone')"
-        @batch-delete="emit('batch-delete')"
+        @batch-clone="emit('batch-clone')" @batch-delete="emit('batch-delete')"
         @batch-target="checked => emit('batch-target', checked)"
         @open-analysis="payload => emit('open-analysis', payload)"
         @open-optimizer="payload => emit('open-optimizer', payload)"
         @select-range-damages="ids => emit('select-range-damages', ids)"
         @clear-time-range="emit('clear-time-range')"
       />
-
       <AxisBuffInspector
         v-else-if="buffInspection"
-        :inspection="buffInspection"
-        :time-unit="timeUnit"
-        :fps="fps"
-        :dock="dock"
-        :locked="locked"
-        @edit="(id, edit) => emit('edit', id, edit)"
-        @buff-edit="edit => emit('buff-edit', edit)"
+        :inspection="buffInspection" :time-unit="timeUnit" :fps="fps" :dock="dock" :locked="locked"
+        @edit="(id, edit) => emit('edit', id, edit)" @buff-edit="edit => emit('buff-edit', edit)"
         @move-time="(id, ms) => emit('move-time', id, ms)"
       />
-
       <AxisStateInspector
         v-else-if="selectedStateItem"
-        :project="project"
-        :result="result"
-        :item="selectedStateItem"
-        :time-unit="timeUnit"
-        :fps="fps"
-        :dock="dock"
-        :locked="locked"
+        :project="project" :result="result" :item="selectedStateItem"
+        :time-unit="timeUnit" :fps="fps" :dock="dock" :locked="locked"
         @state-edit="edit => emit('state-edit', edit)"
       />
-
       <div v-else-if="selected && selected.kind === 'damage' && damageDiagnosis" class="damage-inspector-stack">
         <AxisDamageSummarySection
-          :project="project"
-          :selected="selected"
-          :selected-result="selectedResult"
-          :diagnosis="damageDiagnosis"
-          :selected-target="selectedTarget"
-          :selected-derived-parent-label="selectedDerivedParentLabel"
-          :reaction-value="reactionValue"
-          :time-unit="timeUnit"
-          :fps="fps"
-          :locked="locked"
-          :busy="busy"
-          @edit="submit"
-          @move-time="moveSelectedTime"
-          @open-buffs="buffsPanelOpen = true"
+          :project="project" :selected="selected" :selected-result="selectedResult"
+          :diagnosis="damageDiagnosis" :selected-target="selectedTarget"
+          :selected-derived-parent-label="selectedDerivedParentLabel" :reaction-value="reactionValue"
+          :time-unit="timeUnit" :fps="fps" :locked="locked" :busy="busy"
+          @edit="submit" @move-time="moveSelectedTime" @open-buffs="buffsPanelOpen = true"
         />
       </div>
-
       <div v-else-if="selected" class="record-inspector-stack">
-        <!-- 1. 基础信息 -->
         <section class="library-section record-summary-card" :aria-labelledby="`${idPrefix}-record-info-title`">
           <header class="inspector-section-head">
-            <DisclosureHeading
-              title="基础信息"
-              :title-id="`${idPrefix}-record-info-title`"
-              :controls="`${idPrefix}-record-info-body`"
-              :expanded="recordInfoExpanded"
-              @toggle="recordInfoExpanded = !recordInfoExpanded"
-            />
+            <DisclosureHeading title="基础信息" :title-id="`${idPrefix}-record-info-title`" :controls="`${idPrefix}-record-info-body`" :expanded="recordInfoExpanded" @toggle="recordInfoExpanded = !recordInfoExpanded" />
             <span v-if="selectedActionTiming" class="summary-source-tag">
               {{ selectedActionTiming.timingSource === 'measured' ? '实测帧' : selectedActionTiming.timingSource === 'override' ? '已覆写' : '通用帧表' }}
             </span>
@@ -470,57 +424,23 @@ function cleanText(value: string): string {
             </div>
             <div v-if="recordMetaItems.length" class="inspector-meta-grid">
               <div v-for="item in recordMetaItems" :key="item.label" class="inspector-meta-item">
-                <span>{{ item.label }}</span>
-                <strong>{{ item.value }}</strong>
+                <span>{{ item.label }}</span><strong>{{ item.value }}</strong>
               </div>
             </div>
           </div>
         </section>
-
-        <!-- 2. 时间轴记录（与伤害/增益浮窗统一版式并排第二） -->
         <section class="library-section timeline-record-section" :aria-labelledby="`${idPrefix}-record-timeline-title`">
           <header class="inspector-section-head">
-            <DisclosureHeading
-              title="时间轴记录"
-              :title-id="`${idPrefix}-record-timeline-title`"
-              :controls="`${idPrefix}-record-timeline-body`"
-              :expanded="recordTimelineExpanded"
-              @toggle="recordTimelineExpanded = !recordTimelineExpanded"
-            />
-            <button
-              v-if="selected.provenance === 'derived' && selected.timeOverrideMs !== undefined"
-              type="button"
-              class="ui-action soft meta-act-btn"
-              data-size="sm"
-              data-accent="hydro"
-              :disabled="locked"
-              @click="submit({ field: 'resetTimeOverride' })"
-            >
-              恢复自动时刻
-            </button>
+            <DisclosureHeading title="时间轴记录" :title-id="`${idPrefix}-record-timeline-title`" :controls="`${idPrefix}-record-timeline-body`" :expanded="recordTimelineExpanded" @toggle="recordTimelineExpanded = !recordTimelineExpanded" />
+            <button v-if="selected.provenance === 'derived' && selected.timeOverrideMs !== undefined" type="button" class="ui-action soft meta-act-btn" data-size="sm" data-accent="hydro" :disabled="locked" @click="submit({ field: 'resetTimeOverride' })">恢复自动时刻</button>
           </header>
           <div :id="`${idPrefix}-record-timeline-body`" v-show="recordTimelineExpanded" class="inspector-section-body">
-            <AxisRecordFormSection
-              :project="project"
-              :selected="selected"
-              :action-timing="selectedActionTiming"
-              :definitions="definitions"
-              :time-unit="timeUnit"
-              :fps="fps"
-              :locked="locked"
-              @edit="submit"
-              @move-time="moveSelectedTime"
-            />
+            <AxisRecordFormSection :project="project" :selected="selected" :action-timing="selectedActionTiming" :definitions="definitions" :time-unit="timeUnit" :fps="fps" :locked="locked" @edit="submit" @move-time="moveSelectedTime" />
           </div>
         </section>
-
-        <!-- 3. 组合子项 -->
         <AxisActionGroupSection
           v-if="actionGroup"
-          :action-group="actionGroup"
-          :time-unit="timeUnit"
-          :fps="fps"
-          :locked="locked"
+          :action-group="actionGroup" :time-unit="timeUnit" :fps="fps" :locked="locked"
           @replace-derived-hit="(hitRecordId, hitId) => submit({ field: 'replace-derived-hit', hitRecordId, hitId })"
           @append-derived-hit="hitId => submit({ field: 'append-derived-hit', hitId })"
           @jump-record="id => emit('jump-record', id)"
@@ -528,60 +448,31 @@ function cleanText(value: string): string {
           @remove="id => emit('remove', id)"
         />
       </div>
-
       <AxisCursorInspector
         v-else
-        :project="project"
-        :result="result"
-        :cursor-ms="cursorMs"
-        :actor-id="actorId"
-        :on-field-actor-id="onFieldActorId"
-        :focus-layer="focusLayer"
-        :focus-global-buffs="focusGlobalBuffs"
-        :custom-durations="customDurations"
-        :time-unit="timeUnit"
-        :fps="fps"
+        :project="project" :result="result" :cursor-ms="cursorMs" :actor-id="actorId"
+        :on-field-actor-id="onFieldActorId" :focus-layer="focusLayer" :focus-global-buffs="focusGlobalBuffs"
+        :custom-durations="customDurations" :time-unit="timeUnit" :fps="fps"
         @select-buff="bar => emit('select-buff', bar)"
       />
     </div>
-
-    <div
-      v-if="buffsPanelOpen && selected?.kind === 'damage' && damageDiagnosis?.damageRequest"
-      class="inspector-embedded-backdrop"
-      @click.self="buffsPanelOpen = false"
-    >
-      <section
-        class="inspector-embedded-dialog"
-        role="dialog"
-        aria-modal="false"
-        aria-label="本击生效增益"
-      >
+    <div v-if="buffsPanelOpen && selected?.kind === 'damage' && damageDiagnosis?.damageRequest" class="inspector-embedded-backdrop" @click.self="buffsPanelOpen = false">
+      <section class="inspector-embedded-dialog" role="dialog" aria-modal="false" aria-label="本击生效增益">
         <header class="subpanel-head">
           <div class="subpanel-lead">
             <strong class="subpanel-title">本击生效增益</strong>
             <span class="subpanel-count">{{ damageDiagnosis.activeBuffIcons.length }} 项</span>
           </div>
-          <CloseButton
-            class="head-close"
-            label="关闭本击生效增益"
-            @click="buffsPanelOpen = false"
-          />
+          <CloseButton class="head-close" label="关闭本击生效增益" @click="buffsPanelOpen = false" />
         </header>
         <div class="subpanel-body">
           <CalculatorBuffPicker
-            inline
-            readonly
-            active-only
-            :choices="damageDiagnosis.buffs"
-            :damage="damageDiagnosis.damageRequest"
-            :actor-id="damagePrimaryActorId"
-            :actor-names="damageDiagnosis.context.actorNames"
-            :intervals="damageDiagnosis.context.intervals"
-            :fields="damageDiagnosis.context.factFields"
-            :hit-facts="damageDiagnosis.context.hitFacts"
-            :main-page-fact-keys="damageDiagnosis.context.mainPageFactKeys"
-            :real-result="selectedResult?.real"
-            :actor-panels="damageDiagnosis.context.actorPanels"
+            inline readonly active-only
+            :choices="damageDiagnosis.buffs" :damage="damageDiagnosis.damageRequest"
+            :actor-id="damagePrimaryActorId" :actor-names="damageDiagnosis.context.actorNames"
+            :intervals="damageDiagnosis.context.intervals" :fields="damageDiagnosis.context.factFields"
+            :hit-facts="damageDiagnosis.context.hitFacts" :main-page-fact-keys="damageDiagnosis.context.mainPageFactKeys"
+            :real-result="selectedResult?.real" :actor-panels="damageDiagnosis.context.actorPanels"
             @close="buffsPanelOpen = false"
           />
         </div>
@@ -591,357 +482,62 @@ function cleanText(value: string): string {
 </template>
 
 <style scoped>
-.record-inspector,
-.record-inspector * {
-  box-sizing: border-box;
-}
-
-.record-inspector.library-section {
-  position: relative;
-  padding: 8px 10px;
-  display: grid;
-  gap: 8px;
-  min-width: 0;
-  font-size: var(--font-timeline-compact);
-}
-
-.record-inspector :deep(.ui-action) {
-  font-size: var(--font-timeline-compact);
-  line-height: 1;
-}
-
+.record-inspector, .record-inspector * { box-sizing: border-box; }
+.record-inspector.library-section { position: relative; padding: 8px 10px; display: grid; gap: 8px; min-width: 0; font-size: var(--font-timeline-compact); }
+.record-inspector :deep(.ui-action) { font-size: var(--font-timeline-compact); line-height: 1; }
 .record-inspector.dock-floating {
-  position: fixed;
-  right: 16px;
-  bottom: 14px;
-  z-index: 35;
-  width: min(500px, calc(100vw - 24px));
-  max-height: min(64dvh, 480px);
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  padding: 0;
+  position: fixed; right: 16px; bottom: 14px; z-index: 35;
+  width: min(500px, calc(100vw - 24px)); max-height: min(64dvh, 480px);
+  display: flex; flex-direction: column; gap: 0; padding: 0;
   border: 1px solid color-mix(in srgb, var(--element-hydro-primary) 42%, var(--line));
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--surface-raised) 96%, var(--surface));
-  box-shadow: 0 12px 32px color-mix(in srgb, var(--ink) 20%, transparent);
-  overflow: hidden;
+  border-radius: 10px; background: color-mix(in srgb, var(--surface-raised) 96%, var(--surface));
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--ink) 20%, transparent); overflow: hidden;
 }
-
-.record-inspector.dock-floating.wide {
-  width: min(640px, calc(100vw - 24px));
-  max-height: min(64dvh, 580px);
-}
-
-.record-inspector.dock-floating.collapsed {
-  width: auto;
-  max-width: min(500px, calc(100vw - 24px));
-}
-
-.record-inspector.dock-floating.dragging {
-  user-select: none;
-  -webkit-user-select: none;
-  box-shadow: 0 16px 40px color-mix(in srgb, var(--ink) 26%, transparent);
-}
-
-.record-inspector.dock-floating .inspector-head {
-  padding: 6px 9px;
-  background: var(--surface-subtle);
-  flex-shrink: 0;
-}
-
-.record-inspector.dock-floating .inspector-body {
-  padding: 10px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  flex: 1 1 auto;
-}
-
-.record-inspector.dock-right {
-  align-self: start;
-  position: sticky;
-  top: 12px;
-}
-
-.record-inspector.library-section.dock-bottom.collapsed {
-  padding: 6px 12px;
-  gap: 0;
-}
-
-.inspector-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}
-
-.inspector-head.draggable {
-  cursor: grab;
-}
-
-.record-inspector.dragging .inspector-head.draggable {
-  cursor: grabbing;
-}
-
-.drag-grip {
-  color: var(--muted);
-  font-weight: 700;
-  letter-spacing: -1px;
-  line-height: 1;
-  user-select: none;
-}
-
-.head-lead,
-.head-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 5px;
-  min-width: 0;
-}
-
-.head-dmg-inline,
-.head-cursor-time {
-  color: var(--element-anemo-deep);
-  font-size: var(--font-timeline-compact);
-  font-weight: 700;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-
-.head-cursor-time {
-  color: var(--muted);
-}
-
-.record-inspector .inspector-head button.ui-action[data-size="sm"] {
-  font-size: var(--font-timeline-compact);
-  line-height: 1;
-  padding: 0 7px;
-}
-
+.record-inspector.dock-floating.wide { width: min(640px, calc(100vw - 24px)); max-height: min(64dvh, 580px); }
+.record-inspector.dock-floating.collapsed { width: auto; max-width: min(500px, calc(100vw - 24px)); }
+.record-inspector.dock-floating.dragging { user-select: none; -webkit-user-select: none; box-shadow: 0 16px 40px color-mix(in srgb, var(--ink) 26%, transparent); }
+.record-inspector.dock-floating .inspector-head { padding: 6px 9px; background: var(--surface-subtle); flex-shrink: 0; }
+.record-inspector.dock-floating .inspector-body { padding: 10px; overflow-y: auto; overscroll-behavior: contain; flex: 1 1 auto; }
+.record-inspector.dock-right { align-self: start; position: sticky; top: 12px; }
+.record-inspector.library-section.dock-bottom.collapsed { padding: 6px 12px; gap: 0; }
+.inspector-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+.inspector-head.draggable { cursor: grab; }
+.record-inspector.dragging .inspector-head.draggable { cursor: grabbing; }
+.drag-grip { color: var(--muted); font-weight: 700; letter-spacing: -1px; line-height: 1; user-select: none; }
+.head-lead, .head-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; min-width: 0; }
+.head-dmg-inline, .head-cursor-time { color: var(--element-anemo-deep); font-size: var(--font-timeline-compact); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.head-cursor-time { color: var(--muted); }
+.record-inspector .inspector-head button.ui-action[data-size="sm"] { font-size: var(--font-timeline-compact); line-height: 1; padding: 0 7px; }
 .record-inspector .inspector-head button.ui-action[data-size="sm"].head-ic,
-.record-inspector .inspector-head button.ui-action[data-size="sm"].head-del-btn {
-  width: var(--control-height-sm);
-  padding: 0;
-}
-
-.record-inspector .head-del-btn svg,
-.record-inspector .head-ic svg {
-  width: 13px;
-  height: 13px;
-}
-
-.record-inspector .head-close.head-close {
-  width: var(--control-height-sm);
-  height: var(--control-height-sm);
-  min-height: var(--control-height-sm);
-  padding: 4px;
-}
-
-.record-inspector .head-close :deep(.ui-close-mark) {
-  width: 16px;
-  height: 16px;
-}
-
-.record-body-title {
-  color: var(--ink);
-  font-size: var(--font-body);
-  font-weight: 700;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
-}
-
-.inspector-head :deep(.status-badge) {
-  padding-inline: 6px;
-  font-size: var(--font-timeline-compact);
-}
-
-.inspector-body {
-  border-top: 1px solid var(--neutral-line);
-  padding-top: 8px;
-  min-width: 0;
-}
-
-.damage-inspector-stack,
-.record-inspector-stack {
-  display: grid;
-  gap: 8px;
-  min-width: 0;
-}
-
-.record-inspector-stack :deep(.library-section) {
-  display: grid;
-  gap: 8px;
-  padding: 9px 11px;
-  border-radius: var(--control-radius);
-  font-size: var(--font-timeline-compact);
-  min-width: 0;
-}
-
-.record-inspector-stack :deep(.disclosure-heading h3) {
-  font-size: var(--font-body);
-  line-height: 22px;
-}
-
-.inspector-section-head {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 6px 8px;
-}
-
-.inspector-section-head > :deep(.disclosure-heading):only-child {
-  flex: 1;
-}
-
-.inspector-section-body {
-  display: grid;
-  gap: 8px;
-  min-width: 0;
-}
-
-.record-title-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px 8px;
-  min-width: 0;
-}
-
-.inspector-meta-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px 14px;
-  min-width: 0;
-}
-
-.inspector-meta-item {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 3px 0;
-  border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
-  font-variant-numeric: tabular-nums;
-  min-width: 0;
-}
-
-.inspector-meta-item > span {
-  color: var(--muted);
-  flex-shrink: 0;
-}
-
-.inspector-meta-item > strong {
-  color: var(--ink);
-  font-weight: 700;
-  text-align: right;
-  overflow-wrap: anywhere;
-}
-
-.inspector-embedded-backdrop {
-  position: absolute;
-  inset: 0;
-  z-index: 30;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  background: color-mix(in srgb, var(--ink) 28%, transparent);
-  backdrop-filter: blur(1.5px);
-}
-
-.inspector-embedded-dialog {
-  display: flex;
-  flex-direction: column;
-  width: min(100%, 440px);
-  max-height: 100%;
-  border: 1px solid color-mix(in srgb, var(--element-hydro-primary) 45%, var(--line));
-  border-radius: 10px;
-  background: var(--surface-raised);
-  box-shadow: 0 10px 28px color-mix(in srgb, var(--ink) 24%, transparent);
-  overflow: hidden;
-  min-width: 0;
-  min-height: 0;
-}
-
-.subpanel-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 7px 10px;
-  background: var(--surface-subtle);
-  border-bottom: 1px solid var(--neutral-line);
-  flex-shrink: 0;
-}
-
-.subpanel-lead {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  min-width: 0;
-}
-
-.subpanel-title {
-  color: var(--ink);
-  font-size: var(--font-body);
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-.subpanel-count,
-.summary-source-tag {
-  display: inline-flex;
-  align-items: center;
-  min-height: 20px;
-  padding: 0 7px;
-  border-radius: 5px;
-  background: var(--element-anemo-light);
-  color: var(--element-anemo-deep);
-  font-size: var(--font-timeline-compact);
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.subpanel-body {
-  padding: 10px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-@media (max-width: 480px) {
-  .inspector-meta-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.meta-act-btn {
-  padding-inline: 8px;
-}
-
-.def-name {
-  overflow-wrap: anywhere;
-}
-
+.record-inspector .inspector-head button.ui-action[data-size="sm"].head-del-btn { width: var(--control-height-sm); padding: 0; }
+.record-inspector .head-del-btn svg, .record-inspector .head-ic svg { width: 13px; height: 13px; }
+.record-inspector .head-close.head-close { width: var(--control-height-sm); height: var(--control-height-sm); min-height: var(--control-height-sm); padding: 4px; }
+.record-inspector .head-close :deep(.ui-close-mark) { width: 16px; height: 16px; }
+.record-body-title { color: var(--ink); font-size: var(--font-body); font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.inspector-head :deep(.status-badge) { padding-inline: 6px; font-size: var(--font-timeline-compact); }
+.inspector-body { border-top: 1px solid var(--neutral-line); padding-top: 8px; min-width: 0; }
+.damage-inspector-stack, .record-inspector-stack, .inspector-section-body { display: grid; gap: 8px; min-width: 0; }
+.record-inspector-stack :deep(.library-section) { display: grid; gap: 8px; padding: 9px 11px; border-radius: var(--control-radius); font-size: var(--font-timeline-compact); min-width: 0; }
+.record-inspector-stack :deep(.disclosure-heading h3) { font-size: var(--font-body); line-height: 22px; }
+.inspector-section-head { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 6px 8px; }
+.inspector-section-head > :deep(.disclosure-heading):only-child { flex: 1; }
+.record-title-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 8px; min-width: 0; }
+.inspector-meta-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; min-width: 0; }
+.inspector-meta-item { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 3px 0; border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent); font-variant-numeric: tabular-nums; min-width: 0; }
+.inspector-meta-item > span { color: var(--muted); flex-shrink: 0; }
+.inspector-meta-item > strong { color: var(--ink); font-weight: 700; text-align: right; overflow-wrap: anywhere; }
+.inspector-embedded-backdrop { position: absolute; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 16px; background: color-mix(in srgb, var(--ink) 28%, transparent); backdrop-filter: blur(1.5px); }
+.inspector-embedded-dialog { display: flex; flex-direction: column; width: min(100%, 440px); max-height: 100%; border: 1px solid color-mix(in srgb, var(--element-hydro-primary) 45%, var(--line)); border-radius: 10px; background: var(--surface-raised); box-shadow: 0 10px 28px color-mix(in srgb, var(--ink) 24%, transparent); overflow: hidden; min-width: 0; min-height: 0; }
+.subpanel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; background: var(--surface-subtle); border-bottom: 1px solid var(--neutral-line); flex-shrink: 0; }
+.subpanel-lead { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.subpanel-title { color: var(--ink); font-size: var(--font-body); font-weight: 700; line-height: 1.2; }
+.subpanel-count, .summary-source-tag { display: inline-flex; align-items: center; min-height: 20px; padding: 0 7px; border-radius: 5px; background: var(--element-anemo-light); color: var(--element-anemo-deep); font-size: var(--font-timeline-compact); font-weight: 700; white-space: nowrap; }
+.subpanel-body { padding: 10px; overflow-y: auto; overscroll-behavior: contain; flex: 1 1 auto; min-width: 0; }
+.meta-act-btn { padding-inline: 8px; }
+.def-name { overflow-wrap: anywhere; }
+@media (max-width: 480px) { .inspector-meta-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 700px) {
-  .record-inspector.dock-floating,
-  .record-inspector.dock-floating.wide,
-  .record-inspector.dock-floating.collapsed {
-    left: 6px;
-    right: 6px;
-    bottom: 6px;
-    top: auto;
-    width: auto;
-    max-width: none;
-    max-height: 54dvh;
-  }
-
-  .drag-grip {
-    display: none;
-  }
+  .record-inspector.dock-floating, .record-inspector.dock-floating.wide, .record-inspector.dock-floating.collapsed { left: 6px; right: 6px; bottom: 6px; top: auto; width: auto; max-width: none; max-height: 54dvh; }
+  .drag-grip { display: none; }
 }
 </style>

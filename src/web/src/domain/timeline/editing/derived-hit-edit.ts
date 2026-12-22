@@ -7,8 +7,7 @@ import {
   type Project,
 } from '@leyline/schema';
 import { clampTimeMs } from '../actions/timeline-scale';
-
-type TimelineRecord = Project['timeline'][number];
+import type { TimelineRecord } from '../inspector/inspector-format';
 
 export function ungroupTimelineRecord(project: Project, id: string): boolean {
   const record = project.timeline.find(entry => entry.id === id);

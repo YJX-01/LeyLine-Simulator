@@ -20,7 +20,6 @@ export type {
   PaletteKeySlot,
   PaletteSlotId,
   SelectableActorAction,
-  SelectableActorActionVariant,
 } from './timeline-action-types';
 
 export function buildActorActionPalette(

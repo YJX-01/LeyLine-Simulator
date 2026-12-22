@@ -363,6 +363,7 @@ export function runBatchDeleteSelection(
 export function runQuickAddAction(
   ctx: Pick<TimelineBatchContext, 'project' | 'lockedLayers' | 'timing' | 'command'>,
   params: Parameters<typeof addQuickAction>[1],
+  holdDurationMs?: number,
 ) {
   if (ctx.lockedLayers.action) {
     return {
@@ -371,9 +372,10 @@ export function runQuickAddAction(
       message: formatLockedLayerMessage(['action'], false),
     };
   }
-  const effectiveTiming = params.timing ?? ctx.timing;
+  const effectiveTiming = ctx.timing;
   const snapshot = clonePlain(ctx.project);
-  const result = addQuickAction(snapshot, { ...params, timing: effectiveTiming });
+  if (effectiveTiming) snapshot.timing = effectiveTiming;
+  const result = addQuickAction(snapshot, params, holdDurationMs);
   const createdRecord = snapshot.timeline.find(entry => entry.id === result.recordId);
   const spawnDisabled = (effectiveTiming ?? snapshot.timing)?.autoExpand === false;
   if (createdRecord?.kind === 'action' && !spawnDisabled) {

@@ -81,9 +81,7 @@ function createEditorRefs(saved: AxisEditorPrefs) {
   };
 }
 
-type EditorRefs = ReturnType<typeof createEditorRefs>;
-
-function applySessionSnapshot(refs: EditorRefs, next: AxisEditorSessionSnapshot): void {
+function applySessionSnapshot(refs: ReturnType<typeof createEditorRefs>, next: AxisEditorSessionSnapshot): void {
   refs.cursorMs.value = next.cursorMs;
   refs.scale.value = next.scale;
   refs.collapsedActors.value = next.collapsedActors;
@@ -96,12 +94,12 @@ function applySessionSnapshot(refs: EditorRefs, next: AxisEditorSessionSnapshot)
   refs.clipboard.value = next.clipboard;
   refs.comboStep.value = next.comboStep;
   refs.actorStances.value = next.actorStances ?? {};
-  refs.pendingSmartSwitch.value = next.pendingSmartSwitch;
+  refs.pendingSmartSwitch.value = false;
   refs.linkedTeamId.value = next.linkedTeamId;
-  refs.statusHint.value = next.statusHint;
+  refs.statusHint.value = '';
 }
 
-function readSessionSnapshot(refs: EditorRefs, syncedProjectId: string): AxisEditorSessionSnapshot {
+function readSessionSnapshot(refs: ReturnType<typeof createEditorRefs>): AxisEditorSessionSnapshot {
   return cloneAxisEditorSessionSnapshot({
     cursorMs: refs.cursorMs.value,
     scale: refs.scale.value,
@@ -115,10 +113,7 @@ function readSessionSnapshot(refs: EditorRefs, syncedProjectId: string): AxisEdi
     clipboard: refs.clipboard.value,
     comboStep: refs.comboStep.value,
     actorStances: refs.actorStances.value,
-    pendingSmartSwitch: refs.pendingSmartSwitch.value,
     linkedTeamId: refs.linkedTeamId.value,
-    statusHint: refs.statusHint.value,
-    syncedProjectId,
   });
 }
 
@@ -263,14 +258,14 @@ export const useAxisEditorStore = defineStore('axis-editor', () => {
       refs.settingsTab.value = tab;
       refs.settingsOpen.value = true;
     },
-    captureSessionState: () => readSessionSnapshot(refs, syncedProjectId),
+    captureSessionState: () => readSessionSnapshot(refs),
     restoreSessionState: (snapshot?: AxisEditorSessionSnapshot, projectId = '') => {
       closeAllDialogs();
       const next = snapshot
-        ? cloneAxisEditorSessionSnapshot(snapshot, projectId)
-        : createDefaultAxisEditorSessionSnapshot(projectId);
+        ? cloneAxisEditorSessionSnapshot(snapshot)
+        : createDefaultAxisEditorSessionSnapshot();
       applySessionSnapshot(refs, next);
-      syncedProjectId = next.syncedProjectId;
+      syncedProjectId = projectId;
     },
   };
 });

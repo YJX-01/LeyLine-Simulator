@@ -3,13 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId } from 'vue'
 import type { FocusLayerId } from '../../../domain/timeline';
 import GameIcon from '../../ui/GameIcon.vue';
 
-export interface InputModeOption {
-  id: FocusLayerId;
-  label: string;
-  statIcon: string;
-}
-
-const INPUT_MODE_OPTIONS: readonly InputModeOption[] = [
+const INPUT_MODE_OPTIONS: readonly { id: FocusLayerId; label: string; statIcon: string }[] = [
   { id: 'action', label: '动作输入', statIcon: 'attack' },
   { id: 'damage', label: '伤害输入', statIcon: 'critDamage' },
   { id: 'buffs', label: '增益输入', statIcon: 'attackPercent' },

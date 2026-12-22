@@ -7,45 +7,12 @@ import { resolveTimelineBuff } from '../editing/buff-edit';
 import { stripSeparatorDot } from '../nle/layers';
 import type { TimelineRecord } from './inspector-format';
 
-export interface ActionGroupDerivedHit {
-  id: string;
-  timeMs: number;
-  offsetMs: number;
-  hitId: string;
-  hitName: string;
-  damageValue: number | null;
-}
-
-export interface ActionGroupDerivedParticle {
-  id: string;
-  timeMs: number;
-  offsetMs: number;
-  label: string;
-}
-
-export interface ActionGroupChildBuff {
-  id: string;
-  startMs: number;
-  endMs: number;
-  label: string;
-  disabled: boolean;
-}
-
-export interface ActionGroupCandidateHit {
-  skillId: string;
-  hitId: string;
-  name: string;
-  category: string;
-  defaultOffsetMs: number;
-  isDefaultPrimary: boolean;
-}
-
 export interface ActionGroupInspection {
   actionId: string;
-  derivedHits: ActionGroupDerivedHit[];
-  derivedParticles: ActionGroupDerivedParticle[];
-  childBuffs: ActionGroupChildBuff[];
-  candidateHits: ActionGroupCandidateHit[];
+  derivedHits: { id: string; timeMs: number; offsetMs: number; hitId: string; hitName: string; damageValue: number | null }[];
+  derivedParticles: { id: string; timeMs: number; offsetMs: number; label: string }[];
+  childBuffs: { id: string; startMs: number; endMs: number; label: string; disabled: boolean }[];
+  candidateHits: { skillId: string; hitId: string; name: string; category: string; defaultOffsetMs: number; isDefaultPrimary: boolean }[];
 }
 
 export function buildActionGroupInspection(
@@ -57,7 +24,7 @@ export function buildActionGroupInspection(
   const build = actor?.build;
   const pointsById = new Map((result?.points ?? []).map(point => [point.id, point]));
 
-  const derivedHits: ActionGroupDerivedHit[] = project.timeline
+  const derivedHits: ActionGroupInspection['derivedHits'] = project.timeline
     .filter(entry => entry.kind === 'damage' && entry.derivedFrom?.actionRecordId === actionRecord.id)
     .sort((a, b) => a.timeMs - b.timeMs || a.order - b.order || a.id.localeCompare(b.id))
     .map(entry => {
@@ -74,7 +41,7 @@ export function buildActionGroupInspection(
       };
     });
 
-  const derivedParticles: ActionGroupDerivedParticle[] = project.timeline
+  const derivedParticles: ActionGroupInspection['derivedParticles'] = project.timeline
     .filter(entry =>
       entry.derivedFrom?.actionRecordId === actionRecord.id
       && Boolean(entry.derivedParticle || entry.particleSource),
@@ -100,7 +67,7 @@ export function buildActionGroupInspection(
       };
     });
 
-  const childBuffs: ActionGroupChildBuff[] = (project.buffs ?? [])
+  const childBuffs: ActionGroupInspection['childBuffs'] = (project.buffs ?? [])
     .filter(buff => buff.parentId === actionRecord.id)
     .sort((a, b) => a.startMs - b.startMs || a.id.localeCompare(b.id))
     .map(buff => {
@@ -119,7 +86,7 @@ export function buildActionGroupInspection(
       };
     });
 
-  let candidateHits: ActionGroupCandidateHit[] = [];
+  let candidateHits: ActionGroupInspection['candidateHits'] = [];
   if (build) {
     const talent = build.character.talents.find(entry => entry.id === actionRecord.skillId);
     const actionKind = inferActionKind({

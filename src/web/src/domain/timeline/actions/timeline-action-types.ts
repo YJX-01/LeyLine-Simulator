@@ -67,11 +67,6 @@ export interface PaletteKeySlot {
   options: PaletteActionChoice[];
 }
 
-export interface SelectableActorActionVariant {
-  key: string;
-  label: string;
-}
-
 export interface SelectableActorAction {
   actionId: string;
   skillId: string | null;
@@ -82,7 +77,7 @@ export interface SelectableActorAction {
   stanceId: string | null;
   defaultVariant?: string;
   channel: ActionChannelDeclaration | null;
-  variants: SelectableActorActionVariant[];
+  variants: { key: string; label: string }[];
 }
 
 export interface ActorActionPalette {

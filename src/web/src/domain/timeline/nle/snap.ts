@@ -284,21 +284,12 @@ export function collectDragGroupIds(
   return { excludeIds, previewIds };
 }
 
-type ScoredCandidate = {
-  timeMs: number;
-  kind: Exclude<SnapKind, 'exact'>;
-  scorePx: number;
-  distMs: number;
-  label?: string;
-  sourceId?: string;
-};
-
 function evaluateBestCandidate(
   rawMs: number,
   options: SnapPointOptions,
   minMs: number,
   maxMs: number,
-): ScoredCandidate | null {
+): { timeMs: number; kind: Exclude<SnapKind, 'exact'>; scorePx: number; distMs: number; label?: string; sourceId?: string } | null {
   const safeScale = clampScale(options.scalePxPerSec);
   const baseSemanticMs = Math.max(12, Math.min(DEFAULT_MAX_SEMANTIC_MS, Math.round((DEFAULT_SEMANTIC_THRESHOLD_PX / safeScale) * 1000)));
   const stickySemanticMs = Math.max(
@@ -311,8 +302,8 @@ function evaluateBestCandidate(
     Math.min(DEFAULT_MAX_GRID_MS + 24, Math.round(((DEFAULT_GRID_THRESHOLD_PX + HYSTERESIS_GRID_PX) / safeScale) * 1000)),
   );
 
-  let best: ScoredCandidate | null = null;
-  const consider = (candidate: ScoredCandidate) => {
+  let best: { timeMs: number; kind: Exclude<SnapKind, 'exact'>; scorePx: number; distMs: number; label?: string; sourceId?: string } | null = null;
+  const consider = (candidate: { timeMs: number; kind: Exclude<SnapKind, 'exact'>; scorePx: number; distMs: number; label?: string; sourceId?: string }) => {
     if (
       !best
       || candidate.scorePx < best.scorePx - 1e-6
@@ -447,13 +438,13 @@ export function snapRangeDeltaMs(
   const rawStartMs = baseStartMs + clampedRawDelta;
   const startBest = evaluateBestCandidate(rawStartMs, options, minStartMs, maxEndMs - spanMs);
 
-  let endBest: ScoredCandidate | null = null;
+  let endBest: ReturnType<typeof evaluateBestCandidate> = null;
   if (spanMs > 0) {
     const rawEndMs = baseEndMs + clampedRawDelta;
     endBest = evaluateBestCandidate(rawEndMs, options, minStartMs + spanMs, maxEndMs);
   }
 
-  let winner: { anchor: 'start' | 'end'; candidate: ScoredCandidate } | null = null;
+  let winner: { anchor: 'start' | 'end'; candidate: NonNullable<ReturnType<typeof evaluateBestCandidate>> } | null = null;
   if (startBest && endBest) {
     const startScore = startBest.scorePx + START_ANCHOR_TIE_BONUS_PX;
     if (startScore <= endBest.scorePx) {

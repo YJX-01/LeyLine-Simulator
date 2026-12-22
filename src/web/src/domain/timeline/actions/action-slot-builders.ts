@@ -7,11 +7,9 @@ import {
 import type { ActorStanceContext, StanceMatchResult } from './action-stance-rules';
 import type {
   CharacterActionDef, PaletteActionChoice, PaletteKeySlot, PaletteSlotId,
-  QuickActionKind, SelectableActorAction, SelectableActorActionVariant,
+  QuickActionKind, SelectableActorAction,
 } from './timeline-action-types';
 import type { TimelineShortcutActionId } from './timeline-shortcuts';
-
-type TimelineActor = Project['candidate']['actors'][number];
 
 function subKeyForIndex(primaryKey: string, index: number): string | undefined {
   return index === 0 ? primaryKey : index === 1 ? 'K' : index === 2 ? 'L' : String(index + 1);
@@ -75,7 +73,7 @@ export function buildL3SpecialSlots(stanceCtx: ActorStanceContext): PaletteKeySl
 }
 
 export function buildL2CoreSlots(
-  actor: TimelineActor | undefined, stanceCtx: ActorStanceContext, comboStep: number,
+  actor: Project['candidate']['actors'][number] | undefined, stanceCtx: ActorStanceContext, comboStep: number,
 ): { l2Core: PaletteKeySlot[]; normalMaxSteps: number } {
   const pickL2 = (match: (entry: CharacterActionDef) => boolean) =>
     stanceCtx.pickForActiveStance(entry => inferActionLayer(entry) === 'L2' && match(entry));
@@ -164,7 +162,7 @@ export function buildSelectableActions(
     const idx = Math.max(0, group.findIndex(item => item.id === entry.id));
     const stanceLabel = stId ? (stanceLabelById.get(stId) ?? '强化态') : null;
     const { label, shortLabel } = buildGenericInspectorLabel(entry, idx, group.length, stanceLabel);
-    const variants: SelectableActorActionVariant[] = Object.keys(entry.variants ?? {}).map(vKey => ({ key: vKey, label: vKey }));
+    const variants: SelectableActorAction['variants'] = Object.keys(entry.variants ?? {}).map(vKey => ({ key: vKey, label: vKey }));
     return { actionId: entry.id, skillId: entry.skillId, kind, layer, label, shortLabel, stanceId: stId, defaultVariant: entry.variant, channel: entry.channel ?? null, variants };
   });
 }

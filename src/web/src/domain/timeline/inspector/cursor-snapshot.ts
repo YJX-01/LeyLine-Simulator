@@ -18,13 +18,6 @@ export interface TimelineCursorBuffSnapshot {
   totalCount: number;
 }
 
-export interface CollectCursorBuffOptions {
-  actorId?: string;
-  onFieldActorId?: string;
-  focusGlobalBuffs?: boolean;
-  customDurations?: Readonly<Record<string, number>>;
-}
-
 function barAffectsActor(
   project: Project,
   bar: ProjectedBuffBar,
@@ -52,7 +45,7 @@ export function collectActiveBuffSnapshotsAt(
   project: Project,
   result: EvaluationResult | undefined,
   cursorMs: number,
-  options: CollectCursorBuffOptions = {},
+  options: { actorId?: string; onFieldActorId?: string; focusGlobalBuffs?: boolean; customDurations?: Readonly<Record<string, number>> } = {},
 ): TimelineCursorBuffSnapshot {
   const safeCursorMs = clampTimeMs(cursorMs);
   const effectiveResult: EvaluationResult = result ?? {
