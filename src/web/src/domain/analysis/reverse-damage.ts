@@ -580,11 +580,9 @@ function makeMatch(
     ...(meta.infusionLabel ? { infusionLabel: meta.infusionLabel } : {}),
     ...(meta.hitInputSummary ? { hitInputSummary: meta.hitInputSummary } : {}),
     predictedDamage: predicted,
-    roundedDamage: Math.round(predicted),
     delta,
     absDelta: Math.abs(delta),
     activeBuffs,
-    activeBuffCount: activeBuffs.filter(b => !b.inherent).length,
     real: canonicalReal,
     damage: finalDamage,
     buffs,
@@ -698,8 +696,9 @@ export function runReverseDamageSearch(input: ReverseDamageInput, hooks?: Revers
   const metaById = new Map(scenarios.map(s => [s.id, s]));
   const cardByKey = new Map(cards.map(c => [c.key, c]));
   const atomByKey = new Map(teamAtoms.map(a => [a.key, a]));
+  const nonInherentCount = (m: ReverseDamageMatch) => m.activeBuffs.filter(b => !b.inherent).length;
   const compareMatches = (a: ReverseDamageMatch, b: ReverseDamageMatch) =>
-    (Math.abs(a.absDelta - b.absDelta) > 1e-6 ? a.absDelta - b.absDelta : a.activeBuffCount - b.activeBuffCount || a.label.localeCompare(b.label, 'zh-CN'));
+    (Math.abs(a.absDelta - b.absDelta) > 1e-6 ? a.absDelta - b.absDelta : nonInherentCount(a) - nonInherentCount(b) || a.label.localeCompare(b.label, 'zh-CN'));
 
   const rawMatches = engineOut.matches
     .map(m => makeMatch(metaById.get(m.scenarioId)!, m, normalizedInput, cardByKey, atomByKey))

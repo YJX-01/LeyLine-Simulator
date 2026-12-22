@@ -240,11 +240,9 @@ export interface ReverseDamageMatch {
   infusionLabel?: string;
   hitInputSummary?: string;
   predictedDamage: number;
-  roundedDamage: number;
   delta: number;
   absDelta: number;
   activeBuffs: ReverseActiveBuffSummary[];
-  activeBuffCount: number;
   real: DamageResult;
   damage: DamageRequest;
   buffs: CalculatorBuff[];

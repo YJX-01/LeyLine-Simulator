@@ -1,0 +1,257 @@
+.projection-panel {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.baseline-badge,
+.meta-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height-sm);
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--font-body);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.control-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px 14px;
+  min-width: 0;
+}
+
+.field-group {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.field-label {
+  color: var(--muted);
+  font-size: var(--font-body);
+  font-weight: 600;
+  justify-self: start;
+}
+
+.picker-field {
+  flex: 1 1 200px;
+  max-width: 280px;
+  min-width: 170px;
+}
+
+.team-actors-block {
+  display: grid;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  min-width: 0;
+}
+
+.team-actors-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+
+.team-actor-card {
+  display: grid;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  background: var(--surface-raised);
+  min-width: 0;
+  transition: border-color 140ms ease, opacity 140ms ease;
+}
+
+.team-actor-card.is-active {
+  border-color: var(--element-anemo-primary);
+}
+
+.team-actor-card.is-inactive {
+  opacity: 0.65;
+}
+
+.team-actor-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--control-height-sm);
+  color: var(--ink);
+  font-size: var(--font-body);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.team-actor-check input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--element-anemo-deep);
+  cursor: pointer;
+}
+
+.team-actor-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.progress-card,
+.progress-banner {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--element-hydro-primary);
+  border-radius: var(--control-radius);
+  background: var(--element-hydro-light);
+  min-width: 0;
+}
+
+.progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--element-hydro-deep);
+  font-size: var(--font-body);
+  font-weight: 700;
+}
+
+.progress-percent,
+.progress-count {
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-track {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--surface-raised);
+  overflow: hidden;
+}
+
+.progress-track > i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--element-hydro-primary);
+  transition: width 140ms ease;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  gap: 8px;
+  margin: 0;
+  min-width: 0;
+}
+
+.kpi-card {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  min-width: 0;
+}
+
+.kpi-card.is-accent,
+.kpi-card.is-anemo {
+  border-color: var(--element-anemo-primary);
+  background: var(--element-anemo-light);
+}
+
+.kpi-card.is-hydro {
+  border-color: var(--element-hydro-primary);
+  background: var(--element-hydro-light);
+}
+
+.kpi-card dt {
+  color: var(--muted);
+  font-size: var(--font-body);
+  font-weight: 600;
+}
+
+.kpi-card dd {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--font-control);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.data-table th,
+.data-table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.data-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.data-table th {
+  background: var(--surface-subtle);
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.data-table th.num,
+.data-table td.num {
+  text-align: right;
+}
+
+.val-stack {
+  display: inline-grid;
+  justify-items: end;
+  gap: 2px;
+}
+
+.pct-tag {
+  color: var(--muted);
+  font-size: var(--font-badge);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress-track > i {
+    transition: none;
+  }
+}

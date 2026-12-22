@@ -505,11 +505,25 @@ export function runProjectionTask(
     return { subkind: 'upgrade', data };
   }
 
+  const mainStats = payload.mainStats !== undefined ? { ...payload.mainStats } : undefined;
+  const mergedMainStats = payload.sampleSource === 'elixir'
+    && payload.elixirMainStat !== undefined
+    && (payload.sampleSlot === 'sands' || payload.sampleSlot === 'goblet' || payload.sampleSlot === 'circlet')
+    ? { ...(mainStats ?? {}), [payload.sampleSlot]: payload.elixirMainStat }
+    : mainStats;
   const data = generateArtifacts({
-    ...singleCtx,
+    project: singleCtx.project,
+    recordIds: singleCtx.recordIds,
+    candidateSets: singleCtx.candidateSets,
+    artifactMain: singleCtx.artifactMain,
+    probability: singleCtx.probability,
+    substatTiers: singleCtx.substatTiers,
+    ...(singleCtx.panelConstraintMode !== undefined ? { panelConstraintMode: singleCtx.panelConstraintMode } : {}),
+    actorId: singleCtx.actorId,
+    ...(singleCtx.statConstraints ? { statConstraints: singleCtx.statConstraints } : {}),
     mode: payload.mode,
     setConstraint: payload.setConstraint,
-    ...(payload.mainStats !== undefined ? { mainStats: payload.mainStats } : {}),
+    ...(mergedMainStats !== undefined ? { mainStats: mergedMainStats } : {}),
     ...(payload.totalEffectiveRolls !== undefined ? { totalEffectiveRolls: payload.totalEffectiveRolls } : {}),
     ...(payload.rollTierPolicy !== undefined ? { rollTierPolicy: payload.rollTierPolicy } : {}),
     ...(payload.initialLines !== undefined ? { initialLines: payload.initialLines } : {}),
@@ -518,7 +532,6 @@ export function runProjectionTask(
     ...(payload.sampleSource !== undefined ? { sampleSource: payload.sampleSource } : {}),
     ...(payload.sampleSlot !== undefined ? { sampleSlot: payload.sampleSlot } : {}),
     ...(payload.sampleCount !== undefined ? { sampleCount: payload.sampleCount } : {}),
-    ...(payload.elixirMainStat !== undefined ? { elixirMainStat: payload.elixirMainStat } : {}),
     ...(payload.elixirSubstats !== undefined ? { elixirSubstats: payload.elixirSubstats } : {}),
     ...(payload.seed !== undefined ? { seed: payload.seed } : {}),
   });

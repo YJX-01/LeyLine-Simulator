@@ -27,6 +27,105 @@ const equal = (a: Value, b: Value) => a.kind === b.kind && a.value === b.value &
 const sameOptionalValue = (a: Value | null, b: Value | null) => a === null ? b === null : b !== null && equal(a, b);
 const evaluatedToValue = (v: EvaluatedValue): Value | null => v.state === 'known' ? v.value : null;
 
+function initStateMachineVariables(
+  machine: { states: readonly StateVariable[] },
+  definitions: ReadonlyMap<string, StateVariable>,
+  initialMap: Readonly<Record<string, { value: Value | null; expiresAtMs?: number | null; stackExpiries?: (number | null)[] }>>,
+  startMs: number,
+  session: CalculationSession,
+  origin: { definition: any; pointer: string },
+  states: Map<string, State>,
+  openSegments: Map<string, OpenSegment>,
+  variables: ActionStateVariableInfo[],
+  outputs: FormulaEvaluation['outputs'],
+  invalid: (code: CalculationDiagnosticCode, pointer: string, message: string) => StateMachineEvaluation,
+): StateMachineEvaluation | null {
+  for (const state of machine.states) {
+    const defaultDurationMs = state.duration?.kind === 'literal'
+      && state.duration.value.kind === 'quantity'
+      && state.duration.value.unit === 'milliseconds'
+      ? state.duration.value.value
+      : undefined;
+    variables.push({
+      key: state.key,
+      ...(state.label ? { label: state.label } : {}),
+      kind: state.kind,
+      type: state.type,
+      capacity: state.capacity,
+      ...(defaultDurationMs !== undefined && defaultDurationMs > 0 ? { defaultDurationMs } : {}),
+    });
+  }
+  if (Object.keys(initialMap).some(key => !definitions.has(key))) return invalid('invalid-range', '/initial', '初始状态包含未声明字段。');
+  for (const definition of machine.states) {
+    const initial = initialMap[definition.key], value = initial?.value;
+    const ptr = '/initial' + calculationJsonPointer([definition.key]);
+    if (definition.kind !== 'stacked' && initial?.stackExpiries !== undefined || definition.kind === 'stacked' && initial?.expiresAtMs != null) {
+      return invalid('invalid-range', ptr, '普通状态使用单一过期时刻；独立层数使用逐层过期记录。');
+    }
+    if (value != null && (!valueMatchesType(value, definition.type) || value.kind === 'quantity' && definition.capacity !== null && (value.value > definition.capacity || value.value < 0))) {
+      return invalid('invalid-range', ptr, '初始状态类型或上限不符。');
+    }
+    const inactive = value != null && equal(value, definition.inactiveValue);
+    const expiries = definition.kind === 'stacked' ? initial?.stackExpiries ?? (value?.kind === 'quantity' && value.value === 0 ? [] : null) : null;
+    if (definition.kind === 'stacked' && expiries && (value?.kind !== 'quantity' || expiries.length !== value.value || expiries.some(expiry => expiry !== null && expiry <= startMs))) {
+      return invalid('invalid-range', ptr, '初始层数与独立过期记录不符。');
+    }
+    if (!inactive && value != null && initial?.expiresAtMs !== null && initial?.expiresAtMs !== undefined && initial.expiresAtMs <= startMs) {
+      return invalid('invalid-range', ptr, '初始有效状态不能已经过期。');
+    }
+    const evaluated = value == null ? session.missing(origin, definition.key, definition.type, 'initial-state', ptr) : session.known(origin, definition.key, value);
+    states.set(definition.key, {
+      value: evaluated,
+      expiresAt: initial?.expiresAtMs ?? null,
+      expiries,
+      uncertainSince: definition.duration && !inactive && (definition.kind === 'stacked' ? !expiries || expiries.includes(null) : initial?.expiresAtMs == null) ? startMs : null,
+      certainEnd: null,
+    });
+    openSegments.set(definition.key, { startMs, value: evaluatedToValue(evaluated) });
+    outputs['initial:' + definition.key] = evaluated;
+  }
+  return null;
+}
+
+function closeStateMachineSegments(
+  stateDefs: readonly StateVariable[],
+  states: ReadonlyMap<string, State>,
+  openSegments: Map<string, OpenSegment>,
+  setSegmentValue: (definition: StateVariable, timeMs: number, nextValue: Value | null) => void,
+  emitIfActive: (definition: StateVariable, startMs: number, endMs: number | null, value: Value | null) => void,
+): void {
+  const cascadeEndByKey = new Map<string, number>();
+  for (const definition of stateDefs) {
+    const state = states.get(definition.key)!;
+    const explicitEnd = [state.expiresAt, state.certainEnd].filter((t): t is number => t !== null);
+    if (explicitEnd.length) {
+      const endMs = Math.min(...explicitEnd);
+      for (const update of definition.expireUpdates) {
+        const prev = cascadeEndByKey.get(update.state);
+        cascadeEndByKey.set(update.state, prev === undefined ? endMs : Math.min(prev, endMs));
+      }
+    }
+  }
+  for (const definition of stateDefs) {
+    const state = states.get(definition.key)!;
+    const open = openSegments.get(definition.key);
+    if (!open) continue;
+    if (definition.kind === 'stacked' && state.expiries && state.expiries.length && !state.expiries.includes(null)) {
+      const futurePoints = [...new Set(state.expiries.filter((expiry): expiry is number => expiry !== null && expiry > open.startMs))].sort((a, b) => a - b);
+      for (const expMs of futurePoints) {
+        const countAtExp = state.expiries.filter(expiry => expiry !== null && expiry > expMs).length;
+        setSegmentValue(definition, expMs, { kind: 'quantity', unit: 'count', value: countAtExp });
+      }
+      const finalOpen = openSegments.get(definition.key)!;
+      emitIfActive(definition, finalOpen.startMs, null, finalOpen.value);
+    } else {
+      const endCandidates = [state.expiresAt, state.certainEnd, cascadeEndByKey.get(definition.key) ?? null]
+        .filter((t): t is number => t !== null);
+      emitIfActive(definition, open.startMs, endCandidates.length ? Math.min(...endCandidates) : null, open.value);
+    }
+  }
+}
+
 /** Consume explicit events once. Timers, individual stack expiry and phase snapshots are owned by this run. */
 export function evaluateStateMachine(program: CompiledCalculation, contextInput: unknown, input: unknown,
   options: { limits?: { visits?: number; depth?: number; trace?: number } } = {}): StateMachineEvaluation {
@@ -83,37 +182,8 @@ export function evaluateStateMachine(program: CompiledCalculation, contextInput:
     }
     open.value = nextValue;
   };
-  for (const state of machine.states) {
-    const defaultDurationMs = state.duration?.kind === 'literal'
-      && state.duration.value.kind === 'quantity'
-      && state.duration.value.unit === 'milliseconds'
-      ? state.duration.value.value
-      : undefined;
-    variables.push({
-      key: state.key,
-      ...(state.label ? { label: state.label } : {}),
-      kind: state.kind,
-      type: state.type,
-      capacity: state.capacity,
-      ...(defaultDurationMs !== undefined && defaultDurationMs > 0 ? { defaultDurationMs } : {}),
-    });
-  }
-  if (Object.keys(request.initial).some(key => !definitions.has(key))) return invalid('invalid-range', '/initial', '初始状态包含未声明字段。');
-  for (const definition of machine.states) {
-    const initial = request.initial[definition.key], value = initial?.value;
-    if (definition.kind !== 'stacked' && initial?.stackExpiries !== undefined || definition.kind === 'stacked' && initial?.expiresAtMs != null) return invalid('invalid-range', '/initial' + calculationJsonPointer([definition.key]), '普通状态使用单一过期时刻；独立层数使用逐层过期记录。');
-    if (value != null && (!valueMatchesType(value, definition.type) || value.kind === 'quantity' && definition.capacity !== null && (value.value > definition.capacity || value.value < 0))) return invalid('invalid-range', '/initial' + calculationJsonPointer([definition.key]), '初始状态类型或上限不符。');
-    const inactive = value != null && equal(value, definition.inactiveValue);
-    const expiries = definition.kind === 'stacked' ? initial?.stackExpiries ?? (value?.kind === 'quantity' && value.value === 0 ? [] : null) : null;
-    if (definition.kind === 'stacked' && expiries && (value?.kind !== 'quantity' || expiries.length !== value.value || expiries.some(expiry => expiry !== null && expiry <= request.startMs))) return invalid('invalid-range', '/initial' + calculationJsonPointer([definition.key]), '初始层数与独立过期记录不符。');
-    if (!inactive && value != null && initial?.expiresAtMs !== null && initial?.expiresAtMs !== undefined && initial.expiresAtMs <= request.startMs) return invalid('invalid-range', '/initial' + calculationJsonPointer([definition.key]), '初始有效状态不能已经过期。');
-    const evaluated = value == null ? session.missing(origin, definition.key, definition.type, 'initial-state', '/initial' + calculationJsonPointer([definition.key])) : session.known(origin, definition.key, value);
-    states.set(definition.key, { value: evaluated, expiresAt: initial?.expiresAtMs ?? null, expiries,
-      uncertainSince: definition.duration && !inactive && (definition.kind === 'stacked' ? !expiries || expiries.includes(null) : initial?.expiresAtMs == null) ? request.startMs : null,
-      certainEnd: null });
-    openSegments.set(definition.key, { startMs: request.startMs, value: evaluatedToValue(evaluated) });
-    outputs['initial:' + definition.key] = evaluated;
-  }
+  const initError = initStateMachineVariables(machine, definitions, request.initial, request.startMs, session, origin, states, openSegments, variables, outputs, invalid);
+  if (initError) return initError;
   const ordered = [...context.events].sort((a, b) => a.timeMs - b.timeMs || a.order - b.order), seen = new Set<string>();
   const ambiguous = ordered.some(event => { const key = `${event.timeMs}:${event.order}`, duplicate = seen.has(key); seen.add(key); return duplicate; });
   const existing = new Set((context.stateFrames ?? []).flatMap(entry => Object.keys(entry.facts).map(key => JSON.stringify([entry.subject, entry.eventId, entry.phase, key]))));
@@ -298,37 +368,7 @@ export function evaluateStateMachine(program: CompiledCalculation, contextInput:
     }
   }
   if (!outputs.invalid && !session.budgetValue && !ambiguous) {
-    const cascadeEndByKey = new Map<string, number>();
-    for (const definition of machine.states) {
-      const state = states.get(definition.key)!;
-      const explicitEnd = [state.expiresAt, state.certainEnd].filter((t): t is number => t !== null);
-      if (explicitEnd.length) {
-        const endMs = Math.min(...explicitEnd);
-        for (const update of definition.expireUpdates) {
-          const prev = cascadeEndByKey.get(update.state);
-          cascadeEndByKey.set(update.state, prev === undefined ? endMs : Math.min(prev, endMs));
-        }
-      }
-    }
-    for (const definition of machine.states) {
-      const state = states.get(definition.key)!;
-      const open = openSegments.get(definition.key);
-      if (!open) continue;
-      if (definition.kind === 'stacked' && state.expiries && state.expiries.length && !state.expiries.includes(null)) {
-        const futurePoints = [...new Set(state.expiries.filter((expiry): expiry is number => expiry !== null && expiry > open.startMs))].sort((a, b) => a - b);
-        for (const expMs of futurePoints) {
-          const countAtExp = state.expiries.filter(expiry => expiry !== null && expiry > expMs).length;
-          setSegmentValue(definition, expMs, { kind: 'quantity', unit: 'count', value: countAtExp });
-        }
-        const finalOpen = openSegments.get(definition.key)!;
-        emitIfActive(definition, finalOpen.startMs, null, finalOpen.value);
-      } else {
-        const endCandidates = [state.expiresAt, state.certainEnd, cascadeEndByKey.get(definition.key) ?? null]
-          .filter((t): t is number => t !== null);
-        const endMs = endCandidates.length ? Math.min(...endCandidates) : null;
-        emitIfActive(definition, open.startMs, endMs, open.value);
-      }
-    }
+    closeStateMachineSegments(machine.states, states, openSegments, setSegmentValue, emitIfActive);
   }
   if (session.budgetValue) outputs.budget = session.budgetValue;
   return finish();

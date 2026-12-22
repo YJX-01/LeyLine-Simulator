@@ -2,30 +2,19 @@
 import { computed, ref, watch } from 'vue';
 import type {
   ArtifactSlot,
-  DustInventoryRankEntry,
   DustPairOptionResult,
   ElixirOptionResult,
 } from '@leyline/engine';
 import type { StatKey, SubstatStatKey } from '@leyline/schema';
-import { accountSlotLabels, type AccountArtifact } from '../../domain/account/account';
+import type { AccountArtifact } from '../../domain/account/account';
 import { formatGameStat } from '../../domain/account/account-presentation';
 import { formatExpected } from '../../domain/calculator';
 import type {
-  DustGuaranteeTier,
-  DustInventoryRankResult,
-  DustRankTaskPayload,
-  DustRerollResult,
-  DustSingleTaskPayload,
-  ElixirAnalysisResult,
-  ElixirTaskPayload,
-  OptimizerSetConstraint,
-  ProjectionProgressPayload,
-  ProjectionRerollSubtab,
-  TeamActorInputOption,
-  TeamDustRankTaskPayload,
-  TeamElixirTaskPayload,
-  UpgradeDecisionResult,
-  UpgradeDecisionTaskPayload,
+  DustGuaranteeTier, DustInventoryRankEntry, DustInventoryRankResult, DustRankTaskPayload,
+  DustRerollResult, DustSingleTaskPayload, ElixirAnalysisResult, ElixirTaskPayload,
+  OptimizerSetConstraint, ProjectionProgressPayload, ProjectionRerollSubtab,
+  TeamActorInputOption, TeamDustRankTaskPayload, TeamElixirTaskPayload,
+  UpgradeDecisionResult, UpgradeDecisionTaskPayload,
 } from '../../domain/projection/types';
 import { formatExactInteger, formatSharePct } from '../charts/echarts-theme';
 import EChartCanvas from '../charts/EChartCanvas.vue';
@@ -34,16 +23,14 @@ import GameIcon from '../ui/GameIcon.vue';
 import SingleSelectPicker from '../ui/SingleSelectPicker.vue';
 import StatLabel from '../ui/StatLabel.vue';
 import {
-  PROJECTION_SLOT_ORDER,
-  buildGainHistogramOption,
-  formatCompactExp,
-  formatProjectionSlot,
-  formatProjectionStat,
-  formatSignedDamage,
-  formatSignedGainPct,
-  type SetEntry,
-  type TeamActorOptionInput,
+  PROJECTION_SLOT_ORDER, buildGainHistogramOption, formatCompactExp, formatProjectionSlot,
+  formatSignedDamage, formatSignedGainPct, type SetEntry, type TeamActorOptionInput,
 } from './projection-charts';
+import {
+  formatSetConstraintText, formatSubstatPair, resolveArtifactSetName,
+  shortProjectionStat, substatPairKey,
+} from './projection-options';
+import ProjectionProgressBanner from './ProjectionProgressBanner.vue';
 
 const props = defineProps<{
   sets: readonly SetEntry[];
@@ -74,13 +61,12 @@ const emit = defineEmits<{
   cancel: [];
 }>();
 
-const SHORT_STAT_LABELS: Readonly<Record<StatKey, string>> = {
-  hp: '生命', hpPercent: '生命%', attack: '攻击', attackPercent: '攻击%',
-  defense: '防御', defensePercent: '防御%', critRate: '暴击', critDamage: '暴伤',
-  energyRecharge: '充能', elementalMastery: '精通', physicalBonus: '物理伤',
-  anemoBonus: '风伤', geoBonus: '岩伤', electroBonus: '雷伤', hydroBonus: '水伤',
-  pyroBonus: '火伤', cryoBonus: '冰伤', dendroBonus: '草伤', healingBonus: '治疗',
-};
+const setNameMap = computed(() => new Map(props.sets.map(item => [item.id, item.name])));
+const resolveSetName = (item: AccountArtifact) => resolveArtifactSetName(item, setNameMap.value);
+const shortStat = (stat: StatKey) => shortProjectionStat(stat);
+const pairKey = (pair: readonly [SubstatStatKey, SubstatStatKey]) => substatPairKey(pair);
+const formatPairText = (pair: readonly [SubstatStatKey, SubstatStatKey]) => formatSubstatPair(pair);
+const formatSetConstraint = (constraint: OptimizerSetConstraint) => formatSetConstraintText(constraint, setNameMap.value);
 
 const subtabOptions = [
   { value: 'dust', label: '启圣之尘', title: '重塑 +20 五星圣遗物的强化次数分配，保留原 4 条副词条种类，可在原结果与新结果中二选一' },
@@ -143,56 +129,11 @@ const upgradeSlotFilter = ref<ArtifactSlot | 'all'>('all');
 const selectedUpgradeArtifactId = ref('');
 const upgradeTargetRatio = ref<0 | 0.02 | 0.05>(0);
 
-const setNameMap = computed(() => {
-  const map = new Map<string, string>();
-  for (const item of props.sets) {
-    map.set(item.id, item.name);
-  }
-  return map;
-});
-
-function resolveSetName(item: AccountArtifact): string {
-  const setId = item.real?.setId;
-  if (setId && setNameMap.value.has(setId)) {
-    return setNameMap.value.get(setId)!;
-  }
-  const base = item.name.replace(/\s*\u00b7\s*/g, ' ').trim();
-  const suffix = accountSlotLabels[item.slot];
-  if (base.endsWith(suffix)) {
-    return base.slice(0, base.length - suffix.length).trim() || setId || base;
-  }
-  return item.mona?.sourceSetName || setId || '未知套装';
-}
-
-function shortStat(stat: StatKey): string {
-  return SHORT_STAT_LABELS[stat] ?? formatProjectionStat(stat);
-}
-
-function pairKey(pair: readonly [SubstatStatKey, SubstatStatKey]): string {
-  return `${pair[0]}:${pair[1]}`;
-}
-
-function formatPairText(pair: readonly [SubstatStatKey, SubstatStatKey]): string {
-  return `${shortStat(pair[0])} / ${shortStat(pair[1])}`;
-}
-
 function isEligibleDustArtifact(item: AccountArtifact): boolean {
-  return Boolean(
-    item.real
-    && !item.mona?.setIdentityPending
-    && item.real.rarity === 5
-    && item.real.level >= 20
-    && item.real.substats.length === 4,
-  );
+  return Boolean(item.real && !item.mona?.setIdentityPending && item.real.rarity === 5 && item.real.level >= 20 && item.real.substats.length === 4);
 }
-
 function isEligibleUpgradeArtifact(item: AccountArtifact): boolean {
-  return Boolean(
-    item.real
-    && !item.mona?.setIdentityPending
-    && item.real.rarity === 5
-    && item.real.level < 20,
-  );
+  return Boolean(item.real && !item.mona?.setIdentityPending && item.real.rarity === 5 && item.real.level < 20);
 }
 
 const equippedIdSet = computed(() => new Set(props.equippedArtifacts.map(item => item.id)));
@@ -216,203 +157,74 @@ const dustCandidateItems = computed<AccountArtifact[]>(() => {
   return list;
 });
 
-const dustPickerOptions = computed(() =>
-  dustCandidateItems.value.map(item => {
-    const equippedTag = equippedIdSet.value.has(item.id) ? '[已穿戴] ' : '';
-    const slotName = formatProjectionSlot(item.slot);
-    const setName = resolveSetName(item);
-    const mainName = shortStat(item.real!.mainStat);
-    const subText = item.real!.substats.map(sub => shortStat(sub.stat)).join('/');
-    return {
-      id: item.id,
-      name: `${equippedTag}${slotName} ${setName} ${mainName} (${subText})`,
-      icon: item.real ? `${item.real.setId}-${item.slot}` : undefined,
-    };
-  }),
-);
+function toArtifactPickerOption(item: AccountArtifact, prefix: string) {
+  const real = item.real!;
+  return {
+    id: item.id,
+    name: `${prefix}${formatProjectionSlot(item.slot)} ${resolveSetName(item)} ${shortStat(real.mainStat)} (${real.substats.map(sub => shortStat(sub.stat)).join('/')})`,
+    icon: `${real.setId}-${item.slot}`,
+  };
+}
 
-const selectedDustArtifact = computed<AccountArtifact | undefined>(() =>
-  dustCandidateItems.value.find(item => item.id === selectedDustArtifactId.value),
-);
+const dustPickerOptions = computed(() => dustCandidateItems.value.map(item => toArtifactPickerOption(item, equippedIdSet.value.has(item.id) ? '[已穿戴] ' : '')));
+const selectedDustArtifact = computed<AccountArtifact | undefined>(() => dustCandidateItems.value.find(item => item.id === selectedDustArtifactId.value));
 
-watch(
-  dustCandidateItems,
-  items => {
-    if (!items.length) {
-      selectedDustArtifactId.value = '';
-      return;
-    }
-    if (!items.some(item => item.id === selectedDustArtifactId.value)) {
-      selectedDustArtifactId.value = items[0].id;
-    }
-  },
-  { immediate: true },
-);
+watch(dustCandidateItems, items => {
+  if (!items.length) { selectedDustArtifactId.value = ''; return; }
+  if (!items.some(item => item.id === selectedDustArtifactId.value)) selectedDustArtifactId.value = items[0].id;
+}, { immediate: true });
 
-watch(
-  () => props.dustSingleResult,
-  res => {
-    selectedDustPairKey.value = res ? pairKey(res.bestOption.selectedStats) : '';
-  },
-  { immediate: true },
-);
+watch(() => props.dustSingleResult, res => { selectedDustPairKey.value = res ? pairKey(res.bestOption.selectedStats) : ''; }, { immediate: true });
 
 const selectedDustOption = computed<DustPairOptionResult | null>(() => {
   const res = props.dustSingleResult;
-  if (!res) return null;
-  return res.allOptions.find(opt => pairKey(opt.selectedStats) === selectedDustPairKey.value) ?? res.bestOption;
+  return res ? (res.allOptions.find(opt => pairKey(opt.selectedStats) === selectedDustPairKey.value) ?? res.bestOption) : null;
 });
-
-const dustHistogramOption = computed(() => {
-  const res = props.dustSingleResult;
-  const opt = selectedDustOption.value;
-  if (!res || !opt) return null;
-  return buildGainHistogramOption(opt.gainHistogram, res.baseDamage, 'hydro');
-});
-
+const dustHistogramOption = computed(() => (props.dustSingleResult && selectedDustOption.value) ? buildGainHistogramOption(selectedDustOption.value.gainHistogram, props.dustSingleResult.baseDamage, 'hydro') : null);
 const fiveStarSetOptions = computed(() => {
   const filtered = props.sets.filter(item => item.rarities.includes(5));
-  const source = filtered.length ? filtered : props.sets;
-  return source.map(item => ({ id: item.id, name: item.name, icon: item.id }));
+  return (filtered.length ? filtered : props.sets).map(item => ({ id: item.id, name: item.name, icon: item.id }));
 });
 
-watch(
-  [() => props.defaultSetId, fiveStarSetOptions],
-  ([defaultId, options]) => {
-    if (!options.length) {
-      elixirSetId.value = '';
-      return;
-    }
-    if (!elixirSetId.value || !options.some(opt => opt.id === elixirSetId.value)) {
-      const preferred = options.find(opt => opt.id === defaultId);
-      elixirSetId.value = preferred ? preferred.id : options[0].id;
-    }
+watch([() => props.defaultSetId, fiveStarSetOptions], ([defaultId, options]) => {
+  if (!options.length) { elixirSetId.value = ''; return; }
+  if (!elixirSetId.value || !options.some(opt => opt.id === elixirSetId.value)) {
+    elixirSetId.value = (options.find(opt => opt.id === defaultId) ?? options[0]).id;
+  }
   },
   { immediate: true },
 );
 
-const activeElixirResult = computed(() =>
-  props.isTeamMode ? (props.teamElixirResult ?? null) : props.elixirResult,
-);
-
-watch(activeElixirResult, () => {
-  selectedElixirIndex.value = 0;
-});
-
+const activeElixirResult = computed(() => props.isTeamMode ? (props.teamElixirResult ?? null) : props.elixirResult);
+watch(activeElixirResult, () => { selectedElixirIndex.value = 0; });
 const selectedElixirEntry = computed<ElixirOptionResult | null>(() => {
   const entries = activeElixirResult.value?.entries ?? [];
-  if (!entries.length) return null;
-  return entries[selectedElixirIndex.value] ?? entries[0];
+  return entries.length ? (entries[selectedElixirIndex.value] ?? entries[0]) : null;
 });
+const elixirHistogramOption = computed(() => (activeElixirResult.value && selectedElixirEntry.value) ? buildGainHistogramOption(selectedElixirEntry.value.gainHistogram, activeElixirResult.value.baseDamage, 'electro') : null);
 
-const elixirHistogramOption = computed(() => {
-  const res = activeElixirResult.value;
-  const entry = selectedElixirEntry.value;
-  if (!res || !entry) return null;
-  return buildGainHistogramOption(entry.gainHistogram, res.baseDamage, 'electro');
-});
+const activeDustRankResult = computed(() => props.isTeamMode ? (props.teamDustRankResult ?? null) : props.dustRankResult);
+const allUpgradeCandidates = computed(() => props.inventoryArtifacts.filter(isEligibleUpgradeArtifact));
+const filteredUpgradeCandidates = computed(() => upgradeSlotFilter.value === 'all' ? allUpgradeCandidates.value : allUpgradeCandidates.value.filter(item => item.slot === upgradeSlotFilter.value));
 
-const activeDustRankResult = computed(() =>
-  props.isTeamMode ? (props.teamDustRankResult ?? null) : props.dustRankResult,
-);
-
-function formatSetConstraintText(constraint: OptimizerSetConstraint): string {
-  if (constraint.mode === 'set4') {
-    return `${setNameMap.value.get(constraint.setId) ?? constraint.setId} 4件套`;
-  }
-  if (constraint.mode === 'set2') {
-    return `${setNameMap.value.get(constraint.setId) ?? constraint.setId} 2件套`;
-  }
-  if (constraint.mode === 'set22' && constraint.pairs.length > 0) {
-    const [a, b] = constraint.pairs[0];
-    return `${setNameMap.value.get(a) ?? a} + ${setNameMap.value.get(b) ?? b}`;
-  }
-  return '沿用当前套装';
-}
-
-const allUpgradeCandidates = computed(() =>
-  props.inventoryArtifacts.filter(isEligibleUpgradeArtifact),
-);
-
-const filteredUpgradeCandidates = computed(() => {
-  if (upgradeSlotFilter.value === 'all') return allUpgradeCandidates.value;
-  return allUpgradeCandidates.value.filter(item => item.slot === upgradeSlotFilter.value);
-});
-
-const upgradePickerOptions = computed(() =>
-  filteredUpgradeCandidates.value.map(item => {
-    const lvl = item.real!.level;
-    const slotName = formatProjectionSlot(item.slot);
-    const setName = resolveSetName(item);
-    const mainName = shortStat(item.real!.mainStat);
-    const subText = item.real!.substats.map(sub => shortStat(sub.stat)).join('/');
-    return {
-      id: item.id,
-      name: `+${lvl} ${slotName} ${setName} ${mainName} (${subText})`,
-      icon: item.real ? `${item.real.setId}-${item.slot}` : undefined,
-    };
-  }),
-);
-
-const selectedUpgradeArtifact = computed<AccountArtifact | undefined>(() =>
-  filteredUpgradeCandidates.value.find(item => item.id === selectedUpgradeArtifactId.value),
-);
-
-watch(
-  filteredUpgradeCandidates,
-  items => {
-    if (!items.length) {
-      selectedUpgradeArtifactId.value = '';
-      return;
-    }
-    if (!items.some(item => item.id === selectedUpgradeArtifactId.value)) {
-      selectedUpgradeArtifactId.value = items[0].id;
-    }
-  },
-  { immediate: true },
-);
-
-const upgradeHistogramOption = computed(() => {
-  const res = props.upgradeResult;
-  if (!res) return null;
-  return buildGainHistogramOption(res.gainHistogram, res.baseDamage, 'geo');
-});
+const upgradePickerOptions = computed(() => filteredUpgradeCandidates.value.map(item => toArtifactPickerOption(item, `+${item.real!.level} `)));
+const selectedUpgradeArtifact = computed<AccountArtifact | undefined>(() => filteredUpgradeCandidates.value.find(item => item.id === selectedUpgradeArtifactId.value));
+watch(filteredUpgradeCandidates, items => {
+  if (!items.length) { selectedUpgradeArtifactId.value = ''; return; }
+  if (!items.some(item => item.id === selectedUpgradeArtifactId.value)) selectedUpgradeArtifactId.value = items[0].id;
+}, { immediate: true });
+const upgradeHistogramOption = computed(() => props.upgradeResult ? buildGainHistogramOption(props.upgradeResult.gainHistogram, props.upgradeResult.baseDamage, 'geo') : null);
 
 const upgradeRecommendationMeta = computed(() => {
   const rec = props.upgradeResult?.recommendation;
-  if (rec === 'continue') {
-    return {
-      label: '继续强化',
-      tone: 'anemo',
-      title: '继续强化至 +20 的综合期望收益较高且达标概率良好，建议继续投入狗粮',
-    };
-  }
-  if (rec === 'gamble-next') {
-    return {
-      label: '赌下一跳',
-      tone: 'geo',
-      title: '建议先强化到下一个 4 级节点观察命中情况，若未命中关键词条再考虑止损',
-    };
-  }
-  return {
-    label: '建议止损',
-    tone: 'pyro',
-    title: '继续拉满超越目标的概率较低或经验性价比不佳，不建议继续投入狗粮',
-  };
-});
-
-const progressPercent = computed(() => {
-  const ratio = props.progress?.ratio ?? 0;
-  if (!Number.isFinite(ratio)) return 0;
-  return Math.max(0, Math.min(100, Math.round(ratio * 100)));
+  if (rec === 'continue') return { label: '继续强化', tone: 'anemo', title: '继续强化至 +20 的综合期望收益较高且达标概率良好，建议继续投入狗粮' };
+  if (rec === 'gamble-next') return { label: '赌下一跳', tone: 'geo', title: '建议先强化到下一个 4 级节点观察命中情况，若未命中关键词条再考虑止损' };
+  return { label: '建议止损', tone: 'pyro', title: '继续拉满超越目标的概率较低或经验性价比不佳，不建议继续投入狗粮' };
 });
 
 const progressPhaseLabel = computed(() => {
   const phase = props.progress?.phase;
-  if (phase === 'scan') return '初筛扫描';
-  if (phase === 'refine') return '精确重算';
-  if (phase === 'completed') return '整理结果';
-  return '推演计算中';
+  return phase === 'scan' ? '初筛扫描' : phase === 'refine' ? '精确重算' : phase === 'completed' ? '整理结果' : '推演计算中';
 });
 
 function inferEquippedSetConstraint(): OptimizerSetConstraint {
@@ -500,32 +312,16 @@ function runElixir() {
   });
 }
 
-function teamActorOfDust(entry: DustInventoryRankEntry): string {
-  return entry.actorName;
-}
-
-function teamActorOfElixir(entry: ElixirOptionResult): string {
-  return entry.actorName;
-}
-
 function runUpgrade() {
   const candidateArtifact = selectedUpgradeArtifact.value;
   if (!props.canRun || !candidateArtifact) return;
-  emit('run-upgrade', {
-    candidateArtifact,
-    ...(upgradeTargetRatio.value > 0 ? { targetGainRatio: upgradeTargetRatio.value } : {}),
-  });
+  emit('run-upgrade', { candidateArtifact, ...(upgradeTargetRatio.value > 0 ? { targetGainRatio: upgradeTargetRatio.value } : {}) });
 }
-
-function exactDamageTitle(value: number): string {
-  return `当前基准精确值：${formatExactInteger(value)}`;
-}
-
+const teamActorOfDust = (entry: DustInventoryRankEntry) => entry.actorName;
+const teamActorOfElixir = (entry: ElixirOptionResult) => entry.actorName;
+const exactDamageTitle = (value: number) => `当前基准精确值：${formatExactInteger(value)}`;
 function handleRowKeydown(event: KeyboardEvent, action: () => void) {
-  if (event.key === 'Enter' || event.key === ' ') {
-    event.preventDefault();
-    action();
-  }
+  if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); action(); }
 }
 </script>
 
@@ -549,24 +345,7 @@ function handleRowKeydown(event: KeyboardEvent, action: () => void) {
       />
     </header>
 
-    <section v-if="running" class="progress-banner" aria-label="推演计算进度">
-      <div class="progress-head">
-        <span class="progress-phase" role="status">{{ progressPhaseLabel }}</span>
-        <span class="progress-count">
-          <template v-if="progress && progress.total > 0">{{ progress.completed }} / {{ progress.total }} </template>
-          <strong>{{ progressPercent }}%</strong>
-        </span>
-      </div>
-      <div
-        class="progress-track"
-        role="progressbar"
-        :aria-valuenow="progressPercent"
-        aria-valuemin="0"
-        aria-valuemax="100"
-      >
-        <i :style="{ width: `${progressPercent}%` }" />
-      </div>
-    </section>
+    <ProjectionProgressBanner v-if="running" :progress="progress" :phase-label="progressPhaseLabel" variant="banner" label="推演计算进度" />
 
     <template v-if="activeSubtab === 'dust'">
       <section class="config-block" aria-label="启圣之尘配置">
@@ -659,30 +438,12 @@ function handleRowKeydown(event: KeyboardEvent, action: () => void) {
           </div>
 
           <dl class="kpi-grid">
-            <div class="kpi-card is-anemo" title="所有自选组合中每颗启圣之尘期望提伤最高的两条副词条">
-              <dt>最优自选 2 词条</dt>
-              <dd>{{ formatPairText(dustSingleResult.bestOption.selectedStats) }}</dd>
-            </div>
-            <div class="kpi-card" title="生之花与死之羽重塑固定消耗 1 颗尘，沙杯冠重塑消耗 2 颗尘">
-              <dt>消耗尘数</dt>
-              <dd>{{ dustSingleResult.dustCost }} 尘</dd>
-            </div>
-            <div class="kpi-card is-hydro" title="使用最优自选组合重塑并择优保留后，预期平均带来的伤害提升">
-              <dt>期望提升</dt>
-              <dd>{{ formatSignedDamage(dustSingleResult.bestOption.expectedGain) }} ({{ formatSignedGainPct(dustSingleResult.bestOption.expectedGainRatio) }})</dd>
-            </div>
-            <div class="kpi-card" title="按花羽耗 1 颗、沙杯冠耗 2 颗折算，平均每用 1 颗启圣之尘换来的期望提伤">
-              <dt>每颗尘提伤</dt>
-              <dd>{{ formatSignedGainPct(dustSingleResult.bestOption.gainRatioPerDust) }} / 尘</dd>
-            </div>
-            <div class="kpi-card" title="重塑后的最终伤害严格高于重塑前当前伤害的概率">
-              <dt>变强概率</dt>
-              <dd>{{ formatSharePct(dustSingleResult.bestOption.improveProbability) }}</dd>
-            </div>
-            <div class="kpi-card" title="重塑后最终伤害相比当前至少提升 2% 的概率">
-              <dt>提伤≥2%概率</dt>
-              <dd>{{ formatSharePct(dustSingleResult.bestOption.probGainAtLeast2Pct) }}</dd>
-            </div>
+            <div class="kpi-card is-anemo" title="所有自选组合中每颗启圣之尘期望提伤最高的两条副词条"><dt>最优自选 2 词条</dt><dd>{{ formatPairText(dustSingleResult.bestOption.selectedStats) }}</dd></div>
+            <div class="kpi-card" title="生之花与死之羽重塑固定消耗 1 颗尘，沙杯冠重塑消耗 2 颗尘"><dt>消耗尘数</dt><dd>{{ dustSingleResult.dustCost }} 尘</dd></div>
+            <div class="kpi-card is-hydro" title="使用最优自选组合重塑并择优保留后，预期平均带来的伤害提升"><dt>期望提升</dt><dd>{{ formatSignedDamage(dustSingleResult.bestOption.expectedGain) }} ({{ formatSignedGainPct(dustSingleResult.bestOption.expectedGainRatio) }})</dd></div>
+            <div class="kpi-card" title="按花羽耗 1 颗、沙杯冠耗 2 颗折算，平均每用 1 颗启圣之尘换来的期望提伤"><dt>每颗尘提伤</dt><dd>{{ formatSignedGainPct(dustSingleResult.bestOption.gainRatioPerDust) }} / 尘</dd></div>
+            <div class="kpi-card" title="重塑后的最终伤害严格高于重塑前当前伤害的概率"><dt>变强概率</dt><dd>{{ formatSharePct(dustSingleResult.bestOption.improveProbability) }}</dd></div>
+            <div class="kpi-card" title="重塑后最终伤害相比当前至少提升 2% 的概率"><dt>提伤≥2%概率</dt><dd>{{ formatSharePct(dustSingleResult.bestOption.probGainAtLeast2Pct) }}</dd></div>
           </dl>
 
           <div class="table-wrap">
@@ -702,24 +463,13 @@ function handleRowKeydown(event: KeyboardEvent, action: () => void) {
               </thead>
               <tbody>
                 <tr
-                  v-for="opt in dustSingleResult.allOptions"
-                  :key="pairKey(opt.selectedStats)"
-                  tabindex="0"
-                  class="is-clickable"
-                  :class="{
-                    'is-selected': selectedDustOption && pairKey(opt.selectedStats) === pairKey(selectedDustOption.selectedStats),
-                    'is-best': pairKey(opt.selectedStats) === pairKey(dustSingleResult.bestOption.selectedStats),
-                  }"
+                  v-for="opt in dustSingleResult.allOptions" :key="pairKey(opt.selectedStats)" tabindex="0" class="is-clickable"
+                  :class="{ 'is-selected': selectedDustOption && pairKey(opt.selectedStats) === pairKey(selectedDustOption.selectedStats), 'is-best': pairKey(opt.selectedStats) === pairKey(dustSingleResult.bestOption.selectedStats) }"
                   :aria-selected="selectedDustOption ? pairKey(opt.selectedStats) === pairKey(selectedDustOption.selectedStats) : false"
                   @click="selectedDustPairKey = pairKey(opt.selectedStats)"
                   @keydown="handleRowKeydown($event, () => { selectedDustPairKey = pairKey(opt.selectedStats); })"
                 >
-                  <td>
-                    <span class="pair-cell">
-                      <strong>{{ formatPairText(opt.selectedStats) }}</strong>
-                      <span v-if="pairKey(opt.selectedStats) === pairKey(dustSingleResult.bestOption.selectedStats)" class="mini-tag is-anemo">最优</span>
-                    </span>
-                  </td>
+                  <td><span class="pair-cell"><strong>{{ formatPairText(opt.selectedStats) }}</strong><span v-if="pairKey(opt.selectedStats) === pairKey(dustSingleResult.bestOption.selectedStats)" class="mini-tag is-anemo">最优</span></span></td>
                   <td class="num">{{ formatSignedDamage(opt.expectedGain) }}</td>
                   <td class="num">{{ formatSignedGainPct(opt.expectedGainRatio) }}</td>
                   <td class="num">{{ formatSignedGainPct(opt.gainRatioPerDust) }}</td>
@@ -811,9 +561,9 @@ function handleRowKeydown(event: KeyboardEvent, action: () => void) {
           <div class="field-group grow-field">
             <span class="field-label" title="全队定制总榜按各队员当前配装推断的目标套装分别评估五个部位，并按全队每颗霜提伤统一排行">全队定制总榜（各角色目标套装）</span>
             <ul v-if="teamActors?.length" class="team-actor-set-list">
-              <li v-for="actor in teamActors" :key="actor.actorId" class="team-actor-set-chip" :title="`${actor.actorName} 将按 ${formatSetConstraintText(actor.defaultSetConstraint)} 评估祝圣之霜合成收益`">
+              <li v-for="actor in teamActors" :key="actor.actorId" class="team-actor-set-chip" :title="`${actor.actorName} 将按 ${formatSetConstraint(actor.defaultSetConstraint)} 评估祝圣之霜合成收益`">
                 <strong>{{ actor.actorName }}</strong>
-                <span>{{ formatSetConstraintText(actor.defaultSetConstraint) }}</span>
+                <span>{{ formatSetConstraint(actor.defaultSetConstraint) }}</span>
               </li>
             </ul>
             <div v-else class="empty-inline-hint">暂无可评估的队伍角色</div>
@@ -867,14 +617,9 @@ function handleRowKeydown(event: KeyboardEvent, action: () => void) {
               </thead>
               <tbody>
                 <tr
-                  v-for="(entry, index) in activeElixirResult.entries"
-                  :key="isTeamMode ? `${teamActorOfElixir(entry)}-${entry.slot}-${entry.mainStat}-${index}` : `${entry.slot}-${entry.mainStat}`"
-                  tabindex="0"
-                  class="is-clickable"
-                  :class="{ 'is-selected': index === selectedElixirIndex }"
-                  :aria-selected="index === selectedElixirIndex"
-                  @click="selectedElixirIndex = index"
-                  @keydown="handleRowKeydown($event, () => { selectedElixirIndex = index; })"
+                  v-for="(entry, index) in activeElixirResult.entries" :key="isTeamMode ? `${teamActorOfElixir(entry)}-${entry.slot}-${entry.mainStat}-${index}` : `${entry.slot}-${entry.mainStat}`"
+                  tabindex="0" class="is-clickable" :class="{ 'is-selected': index === selectedElixirIndex }" :aria-selected="index === selectedElixirIndex"
+                  @click="selectedElixirIndex = index" @keydown="handleRowKeydown($event, () => { selectedElixirIndex = index; })"
                 >
                   <td v-if="isTeamMode" class="actor-cell">{{ teamActorOfElixir(entry) }}</td>
                   <td>{{ formatProjectionSlot(entry.slot) }}</td>
@@ -889,16 +634,10 @@ function handleRowKeydown(event: KeyboardEvent, action: () => void) {
               </tbody>
             </table>
           </div>
-
           <div v-if="elixirHistogramOption && selectedElixirEntry" class="chart-block">
             <div class="chart-head">
               <h3 title="展示当前选中定制方案强满至 +20 后的伤害提升概率分布">合成收益分布直方图</h3>
-              <span class="meta-pill">
-                <template v-if="isTeamMode">{{ teamActorOfElixir(selectedElixirEntry) }} </template>
-                {{ formatProjectionSlot(selectedElixirEntry.slot) }}
-                {{ shortStat(selectedElixirEntry.mainStat) }}
-                ({{ formatPairText(selectedElixirEntry.selectedSubstats) }})
-              </span>
+              <span class="meta-pill"><template v-if="isTeamMode">{{ teamActorOfElixir(selectedElixirEntry) }} </template>{{ formatProjectionSlot(selectedElixirEntry.slot) }} {{ shortStat(selectedElixirEntry.mainStat) }} ({{ formatPairText(selectedElixirEntry.selectedSubstats) }})</span>
             </div>
             <EChartCanvas :option="elixirHistogramOption" :height="260" label="祝圣之霜合成收益分布" />
           </div>
@@ -956,60 +695,30 @@ function handleRowKeydown(event: KeyboardEvent, action: () => void) {
         </div>
 
         <dl class="kpi-grid">
-          <div class="kpi-card is-anemo" title="强化到 +20 后，替换掉角色当前穿戴同部位能打出更高伤害的概率">
-            <dt>超越当前件概率</dt>
-            <dd>{{ formatSharePct(upgradeResult.beatBaselineProbability) }}</dd>
-          </div>
-          <div class="kpi-card is-hydro" title="强化到 +20 后达到上方所选达标阈值的概率">
-            <dt>达标概率</dt>
-            <dd>{{ formatSharePct(upgradeResult.reachTargetProbability) }}</dd>
-          </div>
-          <div class="kpi-card" title="该胚子直接拉满至 +20 后的平均最终伤害及相对当前的提升比例">
-            <dt>期望最终伤害</dt>
-            <dd>{{ formatExpected(upgradeResult.expectedFinalDamage) }} ({{ formatSignedGainPct(upgradeResult.expectedGainRatio) }})</dd>
-          </div>
-          <div class="kpi-card" title="从当前等级继续强满至 +20 所需的全部圣遗物经验与摩拉消耗">
-            <dt>剩余经验与摩拉</dt>
-            <dd>{{ formatCompactExp(upgradeResult.remainingExpCost) }} 经验 / {{ formatCompactExp(upgradeResult.remainingMoraCost) }} 摩拉</dd>
-          </div>
-          <div class="kpi-card" title="每继续投入 10000 点圣遗物经验预期换来的伤害提升">
-            <dt>每万经验提伤</dt>
-            <dd>
-              {{ formatSignedDamage(upgradeResult.gainPer10kExp) }}
-              <template v-if="upgradeResult.baseDamage > 0">({{ formatSignedGainPct(upgradeResult.gainPer10kExp / upgradeResult.baseDamage) }})</template>
-            </dd>
-          </div>
+          <div class="kpi-card is-anemo" title="强化到 +20 后，替换掉角色当前穿戴同部位能打出更高伤害的概率"><dt>超越当前件概率</dt><dd>{{ formatSharePct(upgradeResult.beatBaselineProbability) }}</dd></div>
+          <div class="kpi-card is-hydro" title="强化到 +20 后达到上方所选达标阈值的概率"><dt>达标概率</dt><dd>{{ formatSharePct(upgradeResult.reachTargetProbability) }}</dd></div>
+          <div class="kpi-card" title="该胚子直接拉满至 +20 后的平均最终伤害及相对当前的提升比例"><dt>期望最终伤害</dt><dd>{{ formatExpected(upgradeResult.expectedFinalDamage) }} ({{ formatSignedGainPct(upgradeResult.expectedGainRatio) }})</dd></div>
+          <div class="kpi-card" title="从当前等级继续强满至 +20 所需的全部圣遗物经验与摩拉消耗"><dt>剩余经验与摩拉</dt><dd>{{ formatCompactExp(upgradeResult.remainingExpCost) }} 经验 / {{ formatCompactExp(upgradeResult.remainingMoraCost) }} 摩拉</dd></div>
+          <div class="kpi-card" title="每继续投入 10000 点圣遗物经验预期换来的伤害提升"><dt>每万经验提伤</dt><dd>{{ formatSignedDamage(upgradeResult.gainPer10kExp) }} <template v-if="upgradeResult.baseDamage > 0">({{ formatSignedGainPct(upgradeResult.gainPer10kExp / upgradeResult.baseDamage) }})</template></dd></div>
         </dl>
 
         <div v-if="upgradeResult.checkpoints.length" class="table-wrap">
           <table class="data-table" aria-label="强化节点止损检查点">
             <thead>
-              <tr>
-                <th title="4 的倍数关键强化等级检查点">节点</th>
-                <th class="num" title="从上一阶段强化到该节点额外需要投入的经验">本阶段经验</th>
-                <th class="num" title="强化到该等级且仍有机会超越基准时，继续拉满至 +20 后成功超越基准的概率">达标概率</th>
-                <th class="num" title="若到达该节点后继续拉满至 +20 预期能带来的伤害提升">继续拉满期望提升</th>
-              </tr>
+              <tr><th title="4 的倍数关键强化等级检查点">节点</th><th class="num" title="从上一阶段强化到该节点额外需要投入的经验">本阶段经验</th><th class="num" title="强化到该等级且仍有机会超越基准时，继续拉满至 +20 后成功超越基准的概率">达标概率</th><th class="num" title="若到达该节点后继续拉满至 +20 预期能带来的伤害提升">继续拉满期望提升</th></tr>
             </thead>
             <tbody>
               <tr v-for="cp in upgradeResult.checkpoints" :key="cp.targetLevel">
                 <td><strong>+{{ cp.targetLevel }}</strong></td>
                 <td class="num">{{ formatCompactExp(cp.additionalExpCost) }}</td>
                 <td class="num">{{ formatSharePct(cp.beatBaselineProbability) }}</td>
-                <td class="num">
-                  {{ formatSignedDamage(cp.expectedGainIfContinue) }}
-                  <template v-if="upgradeResult.baseDamage > 0">({{ formatSignedGainPct(cp.expectedGainIfContinue / upgradeResult.baseDamage) }})</template>
-                </td>
+                <td class="num">{{ formatSignedDamage(cp.expectedGainIfContinue) }} <template v-if="upgradeResult.baseDamage > 0">({{ formatSignedGainPct(cp.expectedGainIfContinue / upgradeResult.baseDamage) }})</template></td>
               </tr>
             </tbody>
           </table>
         </div>
-
         <div v-if="upgradeHistogramOption" class="chart-block">
-          <div class="chart-head">
-            <h3 title="展示该胚子强满至 +20 后相对当前基准伤害的收益分布">满级提升分布直方图</h3>
-            <span class="meta-pill" title="该胚子升到 +20 还可以获得的副词条出现或强化次数">剩余 {{ upgradeResult.remainingRolls }} 次强化</span>
-          </div>
+          <div class="chart-head"><h3 title="展示该胚子强满至 +20 后相对当前基准伤害的收益分布">满级提升分布直方图</h3><span class="meta-pill" title="该胚子升到 +20 还可以获得的副词条出现或强化次数">剩余 {{ upgradeResult.remainingRolls }} 次强化</span></div>
           <EChartCanvas :option="upgradeHistogramOption" :height="260" label="胚子强化满级提升分布" />
         </div>
       </div>
@@ -1017,4 +726,5 @@ function handleRowKeydown(event: KeyboardEvent, action: () => void) {
   </section>
 </template>
 
+<style scoped src="./projection-shared.css"></style>
 <style scoped src="./projection-reroll-panel.css"></style>

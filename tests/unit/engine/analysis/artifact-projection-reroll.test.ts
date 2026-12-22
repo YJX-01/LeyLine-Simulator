@@ -586,8 +586,8 @@ describe('artifact projection reroll, elixir, and upgrade decision', () => {
       12,
     );
     expect(goodDecision.checkpoints[4].expectedGainIfContinue).toBeCloseTo(
-      goodDecision.expectedGain,
-      12,
+      goodDecision.expectedFinalDamage - goodDecision.baseDamage,
+      9,
     );
     for (let i = 0; i < 4; i++) {
       const cp = goodDecision.checkpoints[i];
@@ -596,7 +596,7 @@ describe('artifact projection reroll, elixir, and upgrade decision', () => {
       expect(cp.beatBaselineProbability).toBeGreaterThan(0);
       expect(cp.beatBaselineProbability).toBeLessThanOrEqual(goodDecision.beatBaselineProbability + 1e-12);
       expect(cp.expectedGainIfContinue).toBeGreaterThan(0);
-      expect(cp.expectedGainIfContinue).toBeGreaterThanOrEqual(goodDecision.expectedGain - 1e-12);
+      expect(cp.expectedGainIfContinue).toBeGreaterThanOrEqual((goodDecision.expectedFinalDamage - goodDecision.baseDamage) - 1e-9);
     }
     expect(goodDecision.recommendation).toBe('continue');
 
@@ -604,11 +604,11 @@ describe('artifact projection reroll, elixir, and upgrade decision', () => {
     expect(badDecision.checkpoints.map(c => c.targetLevel)).toEqual([20]);
     expect(badDecision.checkpoints[0].additionalExpCost).toBeCloseTo(badDecision.remainingExpCost, 6);
     expect(badDecision.beatBaselineProbability).toBe(0);
-    expect(badDecision.expectedGain).toBe(0);
+    expect(badDecision.expectedFinalDamage - badDecision.baseDamage).toBeCloseTo(0, 9);
     expect(badDecision.recommendation).toBe('stop');
 
     expect(goodDecision.beatBaselineProbability).toBeGreaterThan(badDecision.beatBaselineProbability);
-    expect(goodDecision.expectedGain).toBeGreaterThan(badDecision.expectedGain);
+    expect(goodDecision.expectedFinalDamage - goodDecision.baseDamage).toBeGreaterThan(badDecision.expectedFinalDamage - badDecision.baseDamage);
   });
 
   it('falls back to unconstrained baseDamage when currentPieces fails statConstraints', () => {
@@ -772,7 +772,7 @@ describe('artifact projection reroll, elixir, and upgrade decision', () => {
     expect(threeRun1.remainingRolls).toBe(5);
     expect(threeRun1.checkpoints.map(c => c.targetLevel)).toEqual([4, 8, 12, 16, 20]);
     expect(threeRun1.checkpoints[4].beatBaselineProbability).toBeCloseTo(threeRun1.beatBaselineProbability, 12);
-    expect(threeRun1.checkpoints[4].expectedGainIfContinue).toBeCloseTo(threeRun1.expectedGain, 12);
+    expect(threeRun1.checkpoints[4].expectedGainIfContinue).toBeCloseTo(threeRun1.expectedFinalDamage - threeRun1.baseDamage, 9);
   });
 
   it('analyzeUpgradeDecision matches exact closed-form rational probabilities at +16 (16 outcomes)', () => {

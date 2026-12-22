@@ -467,8 +467,8 @@ export function compareFarmingRoi(request: FarmingRoiCompareRequest): FarmingRoi
     }));
 
     entries.push({
-      channelId: channel.id, label: channel.label, runs, resin, days: finalPoint ? finalPoint.days : 0,
-      baseDamage: result.baseDamage, damage: finalPoint ? finalPoint.damage : summarizeQuantiles([]), expectedGain, expectedGainRatio,
+      channelId: channel.id, label: channel.label,
+      damage: finalPoint ? finalPoint.damage : summarizeQuantiles([]), expectedGain, expectedGainRatio,
       gainPer1000Resin: resin > 0 ? (expectedGain / resin) * 1000 : 0, gainRatioPer1000Resin: resin > 0 ? (expectedGainRatio / resin) * 1000 : 0,
       zeroGainProbability: finalPoint ? finalPoint.zeroGainProbability : 1,
       probGainAtLeast2Pct: Math.min(1, Math.max(0, prob2)), probGainAtLeast5Pct: Math.min(1, Math.max(0, prob5)),

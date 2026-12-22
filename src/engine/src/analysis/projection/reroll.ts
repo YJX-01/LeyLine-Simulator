@@ -514,7 +514,7 @@ function analyzeActorElixir(
       const summary = summarizeDamageOutcomes(outcomes, state.baseDamage, DEFAULT_HISTOGRAM_BINS);
       entries.push({
         actorId: actor.actorId, actorName, slot, setId: targetSetId, mainStat, selectedSubstats, elixirCost,
-        baseDamage: state.baseDamage, expectedDamage: summary.expectedDamage, expectedGain: summary.expectedGain,
+        baseDamage: state.baseDamage, expectedGain: summary.expectedGain,
         expectedGainRatio: summary.expectedGainRatio, gainPerElixir: elixirCost > 0 ? summary.expectedGain / elixirCost : 0,
         gainRatioPerElixir: elixirCost > 0 ? summary.expectedGainRatio / elixirCost : 0,
         improveProbability: summary.improveProbability, quantiles: summary.quantiles, gainHistogram: summary.gainHistogram,
@@ -584,9 +584,9 @@ export function analyzeUpgradeDecision(request: UpgradeDecisionRequest): Upgrade
     for (const sub of candidatePiece.substats) { const idx = state.statIndexMap.get(sub.stat); if (idx !== undefined) scratchStats[idx] += sub.observedValue; }
     const s = summarizeDamageOutcomes([{ candidateDamage: evaluateComboStats(combo, scratchStats, request.statConstraints), probability: 1 }], state.baseDamage, DEFAULT_HISTOGRAM_BINS, targetDamage);
     return {
-      pieceId: candidatePiece.id, slot: candidatePiece.slot, currentLevel: level, remainingRolls: 0, hasFourSubstats,
-      baseDamage: state.baseDamage, targetDamage, beatBaselineProbability: s.improveProbability, reachTargetProbability: s.reachTargetProbability,
-      expectedFinalDamage: s.expectedDamage, expectedGain: s.expectedGain, expectedGainRatio: s.expectedGainRatio,
+      currentLevel: level, remainingRolls: 0, hasFourSubstats,
+      baseDamage: state.baseDamage, beatBaselineProbability: s.improveProbability, reachTargetProbability: s.reachTargetProbability,
+      expectedFinalDamage: s.expectedDamage, expectedGainRatio: s.expectedGainRatio,
       remainingExpCost: 0, remainingMoraCost: 0, gainPer10kExp: 0, recommendation: classifyUpgradeRecommendation(s.improveProbability, s.expectedGainRatio),
       quantiles: s.quantiles, gainHistogram: s.gainHistogram, checkpoints: [],
     };
@@ -633,9 +633,9 @@ export function analyzeUpgradeDecision(request: UpgradeDecisionRequest): Upgrade
 
   const s = summarizeDamageOutcomes(finalOutcomes, state.baseDamage, DEFAULT_HISTOGRAM_BINS, targetDamage);
   return {
-    pieceId: candidatePiece.id, slot: candidatePiece.slot, currentLevel: level, remainingRolls, hasFourSubstats,
-    baseDamage: state.baseDamage, targetDamage, beatBaselineProbability: s.improveProbability, reachTargetProbability: s.reachTargetProbability,
-    expectedFinalDamage: s.expectedDamage, expectedGain: s.expectedGain, expectedGainRatio: s.expectedGainRatio,
+    currentLevel: level, remainingRolls, hasFourSubstats,
+    baseDamage: state.baseDamage, beatBaselineProbability: s.improveProbability, reachTargetProbability: s.reachTargetProbability,
+    expectedFinalDamage: s.expectedDamage, expectedGainRatio: s.expectedGainRatio,
     remainingExpCost, remainingMoraCost, gainPer10kExp: remainingExpCost > 0 ? (s.expectedGain / remainingExpCost) * 10000 : 0,
     recommendation: classifyUpgradeRecommendation(s.improveProbability, s.expectedGainRatio),
     quantiles: s.quantiles, gainHistogram: s.gainHistogram,

@@ -625,9 +625,7 @@ function generateRandomSample(req: ArtifactGenerateRequest, handle: FastEvaluato
   const statIndexMap = new Map<StatKey, number>(handle.statKeys.map((k, i) => [k, i]));
   const profile = analyzeUsefulStats(baseEval, handle.statKeys, req.substatTiers, req.statConstraints);
   const zero = new Float64Array(handle.statKeys.length), elixirSubs = source === 'elixir' ? (req.elixirSubstats ?? profile.usefulStats) : undefined;
-  const resolveMain = (slot: ArtifactSlot): StatKey | undefined => (
-    source === 'elixir' && req.elixirMainStat ? (slot === 'flower' ? 'hp' : slot === 'plume' ? 'attack' : req.elixirMainStat) : getRequestedMainStat(req, slot)
-  );
+  const resolveMain = (slot: ArtifactSlot): StatKey | undefined => getRequestedMainStat(req, slot);
 
   if (sampleSlot === 'all') {
     const outputs = ARTIFACT_SLOTS.map((slot, sIdx) => simPieceToOutput(
@@ -662,7 +660,8 @@ function generateRandomSample(req: ArtifactGenerateRequest, handle: FastEvaluato
 /** Generate 5-star +20 artifact loadouts or sampled pieces via budget-optimal, farming-quantile, or random-sample mode. */
 export function generateArtifacts(request: ArtifactGenerateRequest): ArtifactGenerateResult {
   const handle = createFastArtifactEvaluator({
-    project: request.project, actorId: request.actorId, recordId: request.recordId, recordIds: request.recordIds,
+    project: request.project, actorId: request.actorId,
+    recordId: request.recordIds?.length === 1 ? request.recordIds[0] : undefined, recordIds: request.recordIds,
     candidateSets: request.candidateSets, forceCritMode: request.forceCritMode, panelConstraintMode: request.panelConstraintMode,
   });
   if (!handle) throw new Error(`Unable to initialize fast artifact evaluator for actor "${request.actorId}".`);

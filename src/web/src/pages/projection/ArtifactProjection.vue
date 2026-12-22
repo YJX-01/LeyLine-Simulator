@@ -25,20 +25,10 @@ import { defaultEffectiveStats } from '../../domain/account/character-loadout-na
 import { buildRollBasis } from '../../domain/account/effective-roll-basis';
 import type { AnalysisSourceKind } from '../../domain/analysis/types';
 import type {
-  ArtifactGenerateResult,
-  DustRankTaskPayload,
-  DustSingleTaskPayload,
-  ElixirTaskPayload,
-  EvolutionTaskPayload,
-  GenerateArtifactsTaskPayload,
-  ProjectionScopeMode,
-  ProjectionTabId,
-  RoiCompareTaskPayload,
-  TeamDustRankTaskPayload,
-  TeamElixirTaskPayload,
-  TeamEvolutionTaskPayload,
-  TeamRoiCompareTaskPayload,
-  UpgradeDecisionTaskPayload,
+  ArtifactGenerateResult, DustRankTaskPayload, DustSingleTaskPayload, ElixirTaskPayload,
+  EvolutionTaskPayload, GenerateArtifactsTaskPayload, ProjectionScopeMode, ProjectionTabId,
+  RoiCompareTaskPayload, TeamDustRankTaskPayload, TeamElixirTaskPayload, TeamEvolutionTaskPayload,
+  TeamRoiCompareTaskPayload, UpgradeDecisionTaskPayload,
 } from '../../domain/projection/types';
 import { compareReleaseNewest, releaseMetadata } from '../../domain/shared/catalog-release';
 import { useArtifactCombinationsStore } from '../../stores/library/artifact-combinations';
@@ -92,41 +82,13 @@ const scopeOptions: { value: ProjectionScopeMode; label: string; title: string }
 ];
 
 const {
-  account,
-  analysisSource,
-  isTimelineSource,
-  timelineScope,
-  timelineScopeCounts,
-  timelineSummary,
-  effectiveTimelineProject,
-  activeTimeRange,
-  timelineDurationBoundsMs,
-  hasAnalyzableTarget,
-  activeTimelineOptimizeTarget,
-  savedPickerOpen,
-  loadedSaved,
-  loadingSaved,
-  loadError,
-  liveSnapshot,
-  isViewingSaved,
-  activeDocument,
-  activeSelectedLabel,
-  activeRoleName,
-  activeTeamName,
-  standaloneElementLabel,
-  activeWorking,
-  activeCriticalDisplayValue,
-  activeExpectedDisplayValue,
-  activeDamageVisual,
-  baselineExpectedDamage,
-  artifacts,
-  baseActor,
-  setAnalysisSource,
-  setTimelineScope,
-  updateTimelineRange,
-  syncWithCalculator,
-  openSavedDamage,
-  onSavedDeleted,
+  account, analysisSource, isTimelineSource, timelineScope, timelineScopeCounts, timelineSummary,
+  effectiveTimelineProject, activeTimeRange, timelineDurationBoundsMs, hasAnalyzableTarget,
+  activeTimelineOptimizeTarget, savedPickerOpen, loadedSaved, loadingSaved, loadError,
+  liveSnapshot, isViewingSaved, activeDocument, activeSelectedLabel, activeRoleName, activeTeamName,
+  standaloneElementLabel, activeWorking, activeCriticalDisplayValue, activeExpectedDisplayValue,
+  activeDamageVisual, baselineExpectedDamage, artifacts, baseActor, setAnalysisSource,
+  setTimelineScope, updateTimelineRange, syncWithCalculator, openSavedDamage, onSavedDeleted,
 } = useDamageAnalysisPage(props.accountId, {
   initialMode: 'optimizer',
   getAxisStore: () => props.axisStore,
@@ -141,6 +103,17 @@ const toast = useToastStore();
 
 const projection = useArtifactProjection();
 const activeTab = ref<ProjectionTabId>('evolution');
+const contextBarProps = computed(() => ({
+  artifacts: artifacts.value,
+  roleName: activeRoleName.value,
+  teamName: activeTeamName.value,
+  working: activeWorking.value,
+  selectedLabel: activeSelectedLabel.value,
+  standaloneElementLabel: standaloneElementLabel.value,
+  criticalValue: activeCriticalDisplayValue.value,
+  expectedValue: activeExpectedDisplayValue.value,
+  damageVisual: activeDamageVisual.value,
+}));
 const projectionScope = ref<ProjectionScopeMode>('single');
 const actionError = ref('');
 const importingToInventory = ref(false);
@@ -369,45 +342,21 @@ function buildTargetPayload() {
   };
 }
 
-function handleRunEvolution(
-  options: Omit<EvolutionTaskPayload, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets' | 'inventory'>,
+function dispatchSingle<T extends Omit<DustSingleTaskPayload | DustRankTaskPayload | ElixirTaskPayload | UpgradeDecisionTaskPayload | GenerateArtifactsTaskPayload | EvolutionTaskPayload | RoiCompareTaskPayload, 'document' | 'target' | 'actorId' | 'candidateSets'>>(
+  options: T,
 ) {
   if (!canRunProjection.value) return;
   const payload = buildTargetPayload();
   if (!payload) return;
-  void projection.run({
-    subkind: 'evolution',
-    ...payload,
-    ...options,
-    inventory: account.account.artifacts,
-  });
+  void projection.run({ ...payload, ...options } as unknown as Parameters<typeof projection.run>[0]);
 }
 
-function handleRunRoi(
-  options: Omit<RoiCompareTaskPayload, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets' | 'inventory'>,
+function dispatchTeam<T extends Omit<TeamEvolutionTaskPayload | TeamRoiCompareTaskPayload | TeamDustRankTaskPayload | TeamElixirTaskPayload, 'document' | 'target' | 'actorId' | 'candidateSets'>>(
+  options: T,
 ) {
-  if (!canRunProjection.value) return;
-  const payload = buildTargetPayload();
-  if (!payload) return;
-  void projection.run({
-    subkind: 'roi',
-    ...payload,
-    ...options,
-    inventory: account.account.artifacts,
-  });
-}
-
-function handleRunDustSingle(
-  options: Omit<DustSingleTaskPayload, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets'>,
-) {
-  if (!canRunProjection.value) return;
-  const payload = buildTargetPayload();
-  if (!payload) return;
-  void projection.run({
-    subkind: 'dust-single',
-    ...payload,
-    ...options,
-  });
+  const target = resolveTeamTarget();
+  if (!target) return;
+  void projection.run({ target, ...options } as unknown as Parameters<typeof projection.run>[0]);
 }
 
 function mergeDustInventory(extraItems: readonly AccountArtifact[]): AccountArtifact[] {
@@ -417,91 +366,34 @@ function mergeDustInventory(extraItems: readonly AccountArtifact[]): AccountArti
   return [...merged.values()];
 }
 
-function handleRunDustRank(
-  options: Omit<DustRankTaskPayload, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets' | 'inventory'>,
-) {
-  if (!canRunProjection.value) return;
-  const payload = buildTargetPayload();
-  if (!payload) return;
-  void projection.run({ subkind: 'dust-rank', ...payload, ...options, inventory: mergeDustInventory(equippedArtifacts.value) });
-}
-
-function handleRunElixir(
-  options: Omit<ElixirTaskPayload, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets'>,
-) {
-  if (!canRunProjection.value) return;
-  const payload = buildTargetPayload();
-  if (!payload) return;
-  void projection.run({
-    subkind: 'elixir',
-    ...payload,
-    ...options,
-  });
-}
-
-function handleRunUpgrade(
-  options: Omit<UpgradeDecisionTaskPayload, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets'>,
-) {
-  if (!canRunProjection.value) return;
-  const payload = buildTargetPayload();
-  if (!payload) return;
-  void projection.run({
-    subkind: 'upgrade',
-    ...payload,
-    ...options,
-  });
-}
-
-function handleRunGenerator(
-  options: Omit<GenerateArtifactsTaskPayload, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets'>,
-) {
-  if (!canRunProjection.value) return;
-  const payload = buildTargetPayload();
-  if (!payload) return;
-  void projection.run({
-    subkind: 'generate',
-    ...payload,
-    ...options,
-  });
-}
+const handleRunEvolution = (o: Omit<EvolutionTaskPayload, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets' | 'inventory'>) =>
+  dispatchSingle({ subkind: 'evolution', ...o, inventory: account.account.artifacts });
+const handleRunRoi = (o: Omit<RoiCompareTaskPayload, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets' | 'inventory'>) =>
+  dispatchSingle({ subkind: 'roi', ...o, inventory: account.account.artifacts });
+const handleRunDustSingle = (o: Omit<DustSingleTaskPayload, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets'>) =>
+  dispatchSingle({ subkind: 'dust-single', ...o });
+const handleRunDustRank = (o: Omit<DustRankTaskPayload, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets' | 'inventory'>) =>
+  dispatchSingle({ subkind: 'dust-rank', ...o, inventory: mergeDustInventory(equippedArtifacts.value) });
+const handleRunElixir = (o: Omit<ElixirTaskPayload, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets'>) =>
+  dispatchSingle({ subkind: 'elixir', ...o });
+const handleRunUpgrade = (o: Omit<UpgradeDecisionTaskPayload, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets'>) =>
+  dispatchSingle({ subkind: 'upgrade', ...o });
+const handleRunGenerator = (o: Omit<GenerateArtifactsTaskPayload, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets'>) =>
+  dispatchSingle({ subkind: 'generate', ...o });
 
 function resolveTeamTarget() {
   if (!isTeamMode.value || !hasAnalyzableTarget.value) return null;
   return activeTimelineOptimizeTarget.value ?? null;
 }
 
-function handleRunTeamEvolution(
-  options: Omit<TeamEvolutionTaskPayload, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets' | 'inventory'>,
-) {
-  const target = resolveTeamTarget();
-  if (!target) return;
-  void projection.run({ subkind: 'team-evolution', target, ...options, inventory: account.account.artifacts });
-}
-
-function handleRunTeamRoi(
-  options: Omit<TeamRoiCompareTaskPayload, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets' | 'inventory'>,
-) {
-  const target = resolveTeamTarget();
-  if (!target) return;
-  void projection.run({ subkind: 'team-roi', target, ...options, inventory: account.account.artifacts });
-}
-
-function handleRunTeamDustRank(
-  options: Omit<TeamDustRankTaskPayload, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets' | 'inventory'>,
-) {
-  const target = resolveTeamTarget();
-  if (!target) return;
-  const equipped = timelineBuiltActors.value.flatMap(actor => collectBuildFiveStarArtifacts(actor.build));
-  void projection.run({ subkind: 'team-dust-rank', target, ...options, inventory: mergeDustInventory(equipped) });
-}
-
-function handleRunTeamElixir(
-  options: Omit<TeamElixirTaskPayload, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets'>,
-) {
-  const target = resolveTeamTarget();
-  if (!target) return;
-  void projection.run({ subkind: 'team-elixir', target, ...options });
-}
+const handleRunTeamEvolution = (o: Omit<TeamEvolutionTaskPayload, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets' | 'inventory'>) =>
+  dispatchTeam({ subkind: 'team-evolution', ...o, inventory: account.account.artifacts });
+const handleRunTeamRoi = (o: Omit<TeamRoiCompareTaskPayload, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets' | 'inventory'>) =>
+  dispatchTeam({ subkind: 'team-roi', ...o, inventory: account.account.artifacts });
+const handleRunTeamDustRank = (o: Omit<TeamDustRankTaskPayload, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets' | 'inventory'>) =>
+  dispatchTeam({ subkind: 'team-dust-rank', ...o, inventory: mergeDustInventory(timelineBuiltActors.value.flatMap(actor => collectBuildFiveStarArtifacts(actor.build))) });
+const handleRunTeamElixir = (o: Omit<TeamElixirTaskPayload, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets'>) =>
+  dispatchTeam({ subkind: 'team-elixir', ...o });
 
 function toAccountArtifact(piece: ArtifactGenerateResult['pieces'][number], detached: boolean): AccountArtifact {
   const id = crypto.randomUUID();
@@ -681,53 +573,14 @@ function confirmImportToInventory() {
   <WorkspacePageLayout variant="workbench" class="artifact-projection" label="圣遗物推演">
     <template #toolbar>
       <div class="workspace-page-toolbar-lead">
-        <ChoiceGroup
-          joined
-          small
-          tone="anemo"
-          label="推演来源"
-          :model-value="analysisSource"
-          :options="sourceOptions"
-          @update:model-value="setAnalysisSource($event as AnalysisSourceKind)"
-        />
+        <ChoiceGroup joined small tone="anemo" label="推演来源" :model-value="analysisSource" :options="sourceOptions" @update:model-value="setAnalysisSource($event as AnalysisSourceKind)" />
         <span v-if="isViewingSaved" class="library-page-status">已存伤害快照</span>
       </div>
       <div class="library-page-actions">
-        <button
-          v-if="!isTimelineSource && isViewingSaved && liveSnapshot"
-          type="button"
-          class="ui-action soft"
-          data-accent="anemo"
-          data-size="md"
-          title="退出已保存伤害快照，恢复联动伤害计算器的实时配装与结果"
-          @click="syncWithCalculator"
-        >返回实时计算器</button>
-        <button
-          v-if="!isTimelineSource"
-          type="button"
-          class="ui-action soft"
-          data-accent="hydro"
-          data-size="md"
-          aria-haspopup="dialog"
-          title="从当前账号已保存的伤害快照中选择目标进行圣遗物推演"
-          @click="savedPickerOpen = true"
-        >打开已保存伤害</button>
-        <button
-          v-if="isTimelineSource"
-          type="button"
-          class="ui-action"
-          data-accent="anemo"
-          data-size="md"
-          @click="emit('navigate-timeline')"
-        >前往时间轴</button>
-        <button
-          v-else
-          type="button"
-          class="ui-action"
-          data-accent="anemo"
-          data-size="md"
-          @click="emit('navigate-calculator')"
-        >前往伤害计算</button>
+        <button v-if="!isTimelineSource && isViewingSaved && liveSnapshot" type="button" class="ui-action soft" data-accent="anemo" data-size="md" title="退出已保存伤害快照，恢复联动伤害计算器的实时配装与结果" @click="syncWithCalculator">返回实时计算器</button>
+        <button v-if="!isTimelineSource" type="button" class="ui-action soft" data-accent="hydro" data-size="md" aria-haspopup="dialog" title="从当前账号已保存的伤害快照中选择目标进行圣遗物推演" @click="savedPickerOpen = true">打开已保存伤害</button>
+        <button v-if="isTimelineSource" type="button" class="ui-action" data-accent="anemo" data-size="md" @click="emit('navigate-timeline')">前往时间轴</button>
+        <button v-else type="button" class="ui-action" data-accent="anemo" data-size="md" @click="emit('navigate-calculator')">前往伤害计算</button>
       </div>
     </template>
 
@@ -737,15 +590,7 @@ function confirmImportToInventory() {
       <AnalysisContextBar
         v-if="axisStore"
         source="timeline"
-        :artifacts="artifacts"
-        :role-name="activeRoleName"
-        :team-name="activeTeamName"
-        :working="activeWorking"
-        :selected-label="activeSelectedLabel"
-        :standalone-element-label="standaloneElementLabel"
-        :critical-value="activeCriticalDisplayValue"
-        :expected-value="activeExpectedDisplayValue"
-        :damage-visual="activeDamageVisual"
+        v-bind="contextBarProps"
         :timeline-scope="timelineScope"
         :timeline-scope-counts="timelineScopeCounts"
         :timeline-summary="timelineSummary"
@@ -754,50 +599,16 @@ function confirmImportToInventory() {
         @update:timeline-scope="setTimelineScope"
         @update:time-range="updateTimelineRange"
       />
-      <LibraryEmptyState
-        v-if="!hasAnalyzableTarget"
-        :title="axisStore ? '当前选区暂无可推演的伤害' : '请先在时间轴中排轴或打开轴项目'"
-        action="前往时间轴"
-        @action="emit('navigate-timeline')"
-      >
-        <button
-          type="button"
-          class="ui-action soft"
-          data-accent="hydro"
-          data-size="md"
-          @click="emit('navigate-calculator')"
-        >前往伤害计算</button>
+      <LibraryEmptyState v-if="!hasAnalyzableTarget" :title="axisStore ? '当前选区暂无可推演的伤害' : '请先在时间轴中排轴或打开轴项目'" action="前往时间轴" @action="emit('navigate-timeline')">
+        <button type="button" class="ui-action soft" data-accent="hydro" data-size="md" @click="emit('navigate-calculator')">前往伤害计算</button>
       </LibraryEmptyState>
     </template>
 
-    <LibraryEmptyState
-      v-else-if="!hasAnalyzableTarget"
-      :title="activeDocument ? '请先选择伤害目标' : '暂无可推演的伤害'"
-      action="前往伤害计算"
-      @action="emit('navigate-calculator')"
-    >
-      <button
-        type="button"
-        class="ui-action soft"
-        data-accent="hydro"
-        data-size="md"
-        @click="emit('navigate-timeline')"
-      >前往时间轴</button>
+    <LibraryEmptyState v-else-if="!hasAnalyzableTarget" :title="activeDocument ? '请先选择伤害目标' : '暂无可推演的伤害'" action="前往伤害计算" @action="emit('navigate-calculator')">
+      <button type="button" class="ui-action soft" data-accent="hydro" data-size="md" @click="emit('navigate-timeline')">前往时间轴</button>
     </LibraryEmptyState>
 
-    <AnalysisContextBar
-      v-else
-      source="calculator"
-      :artifacts="artifacts"
-      :role-name="activeRoleName"
-      :team-name="activeTeamName"
-      :working="activeWorking"
-      :selected-label="activeSelectedLabel"
-      :standalone-element-label="standaloneElementLabel"
-      :critical-value="activeCriticalDisplayValue"
-      :expected-value="activeExpectedDisplayValue"
-      :damage-visual="activeDamageVisual"
-    />
+    <AnalysisContextBar v-else source="calculator" v-bind="contextBarProps" />
 
     <template v-if="hasAnalyzableTarget">
       <div class="workspace-page-header">

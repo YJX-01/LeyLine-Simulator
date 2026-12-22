@@ -131,41 +131,27 @@ function applyAtomAssignment(
   changes: Map<string, boolean>,
   opts?: { tierId?: string; stackKey?: string; stackSubject?: FactSubject; stackUnit?: string; stackValue?: number; factOverrides?: Readonly<Record<string, Value>> },
 ): void {
-  if (mode === 'off') {
-    for (const item of atom.items) disableChoiceOnDraft(item, draft, changes);
-    return;
-  }
+  if (mode === 'off') { for (const item of atom.items) disableChoiceOnDraft(item, draft, changes); return; }
+  const facts = draft.facts ??= [];
+  const owner = { kind: 'actor' as const, id: atom.primary.ownerId };
   if (mode === 'tier' && atom.tiers?.length) {
     const tier = atom.tiers.find(e => e.id === opts?.tierId) ?? atom.tiers.find(e => e.id === atom.defaultTierId) ?? atom.tiers[atom.tiers.length - 1];
-    const activeIds = new Set(tier.activeIds);
-    const inactiveIds = new Set(tier.inactiveIds);
+    const activeIds = new Set(tier.activeIds), inactiveIds = new Set(tier.inactiveIds);
     for (const item of atom.items) if (inactiveIds.has(item.id)) disableChoiceOnDraft(item, draft, changes);
     for (const item of atom.items) if (activeIds.has(item.id)) enableChoiceOnDraft(item, draft, changes);
-    const facts = draft.facts ??= [];
-    for (const f of tier.facts) putHitFact(facts, f.subject ?? { kind: 'actor', id: atom.primary.ownerId }, f.key, f.value, 'explicit');
+    for (const f of tier.facts) putHitFact(facts, f.subject ?? owner, f.key, f.value, 'explicit');
   } else {
     for (const item of atom.items) enableChoiceOnDraft(item, draft, changes);
   }
   if (mode === 'stack' && opts?.stackKey && opts.stackValue !== undefined) {
-    putHitFact(
-      draft.facts ??= [],
-      opts.stackSubject ?? { kind: 'actor', id: atom.primary.ownerId },
-      opts.stackKey,
-      { kind: 'quantity', unit: (opts.stackUnit ?? 'count') as Extract<Value, { kind: 'quantity' }>['unit'], value: opts.stackValue },
-      'explicit',
-    );
+    putHitFact(facts, opts.stackSubject ?? owner, opts.stackKey, { kind: 'quantity', unit: (opts.stackUnit ?? 'count') as Extract<Value, { kind: 'quantity' }>['unit'], value: opts.stackValue }, 'explicit');
   }
   if (opts?.factOverrides) {
-    const facts = draft.facts ??= [];
     for (const [keySig, val] of Object.entries(opts.factOverrides)) {
       try {
         const parsed = JSON.parse(keySig) as [FactSubject | undefined, string];
-        if (Array.isArray(parsed) && typeof parsed[1] === 'string') {
-          putHitFact(facts, parsed[0] ?? { kind: 'actor', id: atom.primary.ownerId }, parsed[1], val, 'explicit');
-        }
-      } catch {
-        // Ignore malformed fact override keys.
-      }
+        if (Array.isArray(parsed) && typeof parsed[1] === 'string') putHitFact(facts, parsed[0] ?? owner, parsed[1], val, 'explicit');
+      } catch { /* ignore malformed override key */ }
     }
   }
 }
@@ -218,26 +204,18 @@ function buildEvaluatedScenario(
     } else if (existing && !enabled) {
       if (existing.parentId) existing.disabled = true;
       else {
-        const idx = projectBuffs.indexOf(existing);
-        if (idx >= 0) projectBuffs.splice(idx, 1);
-        applications = applications.filter(e => e.instanceId !== choice.id);
-        revisions = revisions.filter(e => e.instanceId !== choice.id);
+        const idx = projectBuffs.indexOf(existing); if (idx >= 0) projectBuffs.splice(idx, 1);
+        applications = applications.filter(e => e.instanceId !== choice.id); revisions = revisions.filter(e => e.instanceId !== choice.id);
       }
       continue;
-    } else if (existing && enabled && existing.disabled) {
-      delete existing.disabled;
-    }
+    } else if (existing && enabled && existing.disabled) delete existing.disabled;
     if (choice.explicit) applications = [...applications.filter(e => e.instanceId !== id), { instanceId: id, active: enabled }];
     const toggleFalse = choice.toggleKey && readDamageFact(draft, choice.toggleKey, choice.ownerId, choice.toggleSubject) === false;
     const untriggered = (choice.triggerKind === 'skill' || choice.triggerKind === 'confirm') && !enabled;
     if (enabled || (!choice.explicit && !toggleFalse && !untriggered)) {
       const rev = revisions.find(e => e.instanceId === id);
-      if (rev) {
-        rev.disabled = !enabled;
-        if (enabled && !rev.value) revisions = revisions.filter(e => e !== rev);
-      } else if (!enabled) {
-        revisions.push({ instanceId: id, disabled: true });
-      }
+      if (rev) { rev.disabled = !enabled; if (enabled && !rev.value) revisions = revisions.filter(e => e !== rev); }
+      else if (!enabled) revisions.push({ instanceId: id, disabled: true });
     }
   }
 
@@ -252,29 +230,13 @@ function buildEvaluatedScenario(
       putHitFact(nextDamage.facts ??= [], field.subject, field.key, calculatorFactPreset(field, scenario.actorId), 'preset');
     }
   }
-
   const baseRecord = scenario.project.timeline.find(e => e.id === scenario.recordId) ?? scenario.project.timeline[0];
   const evalRecord = baseRecord.reactionEvent
-    ? {
-        ...baseRecord,
-        reactionEvent: {
-          ...baseRecord.reactionEvent,
-          facts: nextDamage.facts,
-          effectApplications: nextDamage.effectApplications,
-          contributors: baseRecord.reactionEvent.contributors.map(c => ({ ...c, crit: scenario.crit })),
-        },
-      }
+    ? { ...baseRecord, reactionEvent: { ...baseRecord.reactionEvent, facts: nextDamage.facts, effectApplications: nextDamage.effectApplications, contributors: baseRecord.reactionEvent.contributors.map(c => ({ ...c, crit: scenario.crit })) } }
     : { ...baseRecord, damage: nextDamage };
-
   const effectRevisions = revisions.length ? revisions : undefined;
   const value = evaluator.evaluateScalar(evalRecord, projectBuffs, effectRevisions);
-  const preparedProject: Project = {
-    ...scenario.project,
-    timeline: scenario.project.timeline.map(e => (e.id === evalRecord.id ? evalRecord : e)),
-    buffs: projectBuffs,
-    effectRevisions,
-  };
-  return { value, project: preparedProject, damage: nextDamage };
+  return { value, project: { ...scenario.project, timeline: scenario.project.timeline.map(e => (e.id === evalRecord.id ? evalRecord : e)), buffs: projectBuffs, effectRevisions }, damage: nextDamage };
 }
 
 function prepareScenarioState(
@@ -328,48 +290,33 @@ class ReverseSearchRunner {
   private lastProgressAt = 0;
   private maxEmittedRatio = 0;
 
-  evaluatedCount = 0;
-  prunedCount = 0;
-  survivingHits = 0;
-  hitsPruned = 0;
-  budgetReached = false;
-  aborted = false;
-  scenarioEvals = 0;
-  scenarioCap = Infinity;
-  curPhase: ReverseSearchProgress['phase'] = 'scanning-hits';
-  curScanned = 0;
-  curRatio = 0;
-  stageBase = 0.25;
-  stageSpan = 0.45;
-  stageDone = 0;
-  stageTotal = 1;
-  curLabel = '';
+  evaluatedCount = 0; prunedCount = 0; survivingHits = 0; hitsPruned = 0; budgetReached = false; aborted = false;
+  scenarioEvals = 0; scenarioCap = Infinity; curPhase: ReverseSearchProgress['phase'] = 'scanning-hits';
+  curScanned = 0; curRatio = 0; stageBase = 0.25; stageSpan = 0.45; stageDone = 0; stageTotal = 1; curLabel = '';
 
   constructor(
-    readonly target: number,
-    readonly maxResults: number,
-    readonly maxEvaluations: number,
-    readonly deadline: number,
-    readonly hitsTotal: number,
-    readonly enableBinarySearchStacks: boolean,
+    readonly target: number, readonly maxResults: number, readonly maxEvaluations: number, readonly deadline: number,
+    readonly hitsTotal: number, readonly enableBinarySearchStacks: boolean,
     private readonly evaluator: SingleHitScalarEvaluator,
     private readonly hooks?: { onProgress?: (progress: ReverseSearchProgress) => void; shouldAbort?: () => boolean },
-  ) {
-    this.bufferLimit = maxResults + 4;
-  }
+  ) { this.bufferLimit = maxResults + 4; }
 
   canContinue(): boolean {
     if (this.hooks?.shouldAbort?.()) { this.aborted = true; return false; }
     if (this.evaluatedCount >= this.maxEvaluations || Date.now() >= this.deadline) { this.budgetReached = true; return false; }
     return true;
   }
-
-  canContinueScenario(): boolean {
-    return this.canContinue() && this.scenarioEvals < this.scenarioCap;
+  canContinueScenario(): boolean { return this.canContinue() && this.scenarioEvals < this.scenarioCap; }
+  dynamicBound(): number { return this.topList.length >= this.maxResults ? this.topList[this.maxResults - 1].absDelta + PRUNE_EPSILON : Infinity; }
+  evalAndRecord(state: ScenarioState, activeVars: readonly ReverseBuffVariable[], map: ReadonlyMap<string, ReverseBuffAssignment>): EvaluatedScalar | null {
+    const res = this.evalBudget(state, map); if (res) this.recordCandidate(state, activeVars, map, res); return res;
   }
-
-  dynamicBound(): number {
-    return this.topList.length >= this.maxResults ? this.topList[this.maxResults - 1].absDelta + PRUNE_EPSILON : Infinity;
+  withinMonotonicBounds(lo: number | null, hi: number | null): boolean {
+    const bound = this.dynamicBound();
+    return lo === null || hi === null || !Number.isFinite(bound) || (this.target >= lo - bound && this.target <= hi + bound);
+  }
+  productCap(vars: readonly ReverseBuffVariable[], cap = 100_000): number {
+    return vars.reduce((acc, v) => Math.min(cap, acc * v.options.length), 1);
   }
 
   emitProgress(phase: ReverseSearchProgress['phase'], scanned: number, ratio: number, done: number, total: number, label?: string, force = false): void {
@@ -380,18 +327,10 @@ class ReverseSearchRunner {
     const clamped = Math.max(this.maxEmittedRatio, Math.max(0, Math.min(1, ratio)));
     this.maxEmittedRatio = clamped;
     this.hooks.onProgress({
-      phase,
-      hitsTotal: this.hitsTotal,
-      hitsScanned: scanned,
-      hitsPruned: this.hitsPruned,
-      stageDone: done,
-      stageTotal: total,
-      ...(label ? { currentLabel: label } : {}),
-      evaluated: this.evaluatedCount,
-      pruned: this.prunedCount,
-      matchesFound: this.topList.length,
-      ...(this.topList.length ? { bestAbsDelta: this.topList[0].absDelta } : {}),
-      ratio: clamped,
+      phase, hitsTotal: this.hitsTotal, hitsScanned: scanned, hitsPruned: this.hitsPruned,
+      stageDone: done, stageTotal: total, ...(label ? { currentLabel: label } : {}),
+      evaluated: this.evaluatedCount, pruned: this.prunedCount, matchesFound: this.topList.length,
+      ...(this.topList.length ? { bestAbsDelta: this.topList[0].absDelta } : {}), ratio: clamped,
     });
   }
 
@@ -509,79 +448,55 @@ class ReverseSearchRunner {
     allMax: Map<string, ReverseBuffAssignment>; minState: EvaluatedScalar; maxState: EvaluatedScalar; lo: number; hi: number;
   }) {
     const { state, rawVars, allOff, allMax, minState, maxState, lo, hi } = item;
-    const coarseBound = this.dynamicBound();
-    if (minState.value !== null && maxState.value !== null && Number.isFinite(coarseBound)
-      && (this.target < lo * 0.8 - coarseBound || this.target > hi * 1.25 + coarseBound)) {
-      this.hitsPruned++;
-      this.prunedCount += Math.max(0, rawVars.reduce((acc, v) => Math.min(100_000, acc * v.options.length), 1) - 2);
-      return null;
+    if (!this.withinMonotonicBounds(minState.value !== null ? lo * 0.8 : null, maxState.value !== null ? hi * 1.25 : null)) {
+      this.hitsPruned++; this.prunedCount += Math.max(0, this.productCap(rawVars) - 2); return null;
     }
-
     const activeVars: ReverseBuffVariable[] = [];
-    const rMinById = new Map<string, number>();
-    const rMaxById = new Map<string, number>();
+    const rMinById = new Map<string, number>(), rMaxById = new Map<string, number>();
     const optRatiosById = new Map<string, Map<string, number>>();
     let hasNonMonotonic = false;
     const d0 = minState.value ?? 0, dMaxVal = maxState.value ?? 0;
-
     for (const v of rawVars) {
       if (!this.canContinueScenario()) break;
-      const withoutMax = this.evalBudget(state, withOverride(allMax, v, { kind: 'off' }));
-      if (!withoutMax) break;
+      const withoutMax = this.evalBudget(state, withOverride(allMax, v, { kind: 'off' })); if (!withoutMax) break;
       const dMax = dMaxVal && withoutMax.value !== null ? dMaxVal - withoutMax.value : 0;
-      const onlyMap = withOverride(allOff, v, maxOpt(v));
-      const onlyOn = this.evalBudget(state, onlyMap);
-      if (!onlyOn) break;
+      const onlyMap = withOverride(allOff, v, maxOpt(v)), onlyOn = this.evalBudget(state, onlyMap); if (!onlyOn) break;
       const dMin = d0 && onlyOn.value !== null ? onlyOn.value - d0 : 0;
-      let impact = Math.max(Math.abs(dMax), Math.abs(dMin));
-      let hasNeg = dMax < -ZERO_EPSILON || dMin < -ZERO_EPSILON;
+      let impact = Math.max(Math.abs(dMax), Math.abs(dMin)), hasNeg = dMax < -ZERO_EPSILON || dMin < -ZERO_EPSILON;
       if (Math.abs(dMin) > ZERO_EPSILON) this.recordCandidate(state, [v], onlyMap, onlyOn);
-
       if (v.options.some(o => o.kind === 'branch' || o.kind === 'tier') && v.options.length > 2) {
-        const oMap = new Map<string, number>();
-        const keptOpts: ReverseBuffAssignment[] = [v.options[0]];
+        const oMap = new Map<string, number>(), keptOpts: ReverseBuffAssignment[] = [v.options[0]];
         for (let i = 1; i < v.options.length; i++) {
           if (!this.canContinueScenario()) break;
-          const opt = v.options[i];
-          const midMap = i === v.options.length - 1 ? onlyMap : withOverride(allOff, v, opt);
-          const mid = i === v.options.length - 1 ? onlyOn : this.evalBudget(state, midMap);
+          const opt = v.options[i], isLast = i === v.options.length - 1;
+          const midMap = isLast ? onlyMap : withOverride(allOff, v, opt), mid = isLast ? onlyOn : this.evalBudget(state, midMap);
           if (!mid) break;
           const d = d0 && mid.value !== null ? mid.value - d0 : 0;
-          impact = Math.max(impact, Math.abs(d));
-          if (d < -ZERO_EPSILON) hasNeg = true;
+          impact = Math.max(impact, Math.abs(d)); if (d < -ZERO_EPSILON) hasNeg = true;
           const key = opt.tierId ?? opt.branchId;
           if (Math.abs(d) > ZERO_EPSILON) {
-            keptOpts.push(opt);
-            if (d0 > 0 && mid.value && key) oMap.set(key, mid.value / d0);
-            if (i !== v.options.length - 1) this.recordCandidate(state, [v], midMap, mid);
+            keptOpts.push(opt); if (d0 > 0 && mid.value && key) oMap.set(key, mid.value / d0);
+            if (!isLast) this.recordCandidate(state, [v], midMap, mid);
           }
         }
-        v.options = keptOpts;
-        optRatiosById.set(v.id, oMap);
+        v.options = keptOpts; optRatiosById.set(v.id, oMap);
       }
       if (v.rangeStack && v.rangeStack.min === 0 && d0 > 0 && this.canContinueScenario()) {
         const zSt = this.evalBudget(state, withOverride(allOff, v, makeStackOpt(v.rangeStack, 0)));
         if (zSt?.value != null && Math.abs(zSt.value - d0) <= ZERO_EPSILON) {
-          v.rangeStack = { ...v.rangeStack, min: 1 };
-          v.options = v.options.filter(o => !(o.kind === 'stack' && o.stackValue === 0));
+          v.rangeStack = { ...v.rangeStack, min: 1 }; v.options = v.options.filter(o => !(o.kind === 'stack' && o.stackValue === 0));
         }
       }
       if ((impact <= ZERO_EPSILON && minState.value !== null && maxState.value !== null) || v.options.length < 2) continue;
-      v.impact = impact;
-      v.nonMonotonic = v.nonMonotonic || hasNeg || (v.atom.tiers !== undefined && v.atom.tiers.length > 2);
+      v.impact = impact; v.nonMonotonic = v.nonMonotonic || hasNeg || (v.atom.tiers !== undefined && v.atom.tiers.length > 2);
       if (v.nonMonotonic) hasNonMonotonic = true;
       rMinById.set(v.id, d0 > 0 && onlyOn.value ? onlyOn.value / d0 : 1);
       rMaxById.set(v.id, withoutMax.value && withoutMax.value > 0 && dMaxVal > 0 ? dMaxVal / withoutMax.value : (d0 > 0 && onlyOn.value ? onlyOn.value / d0 : 1));
       activeVars.push(v);
     }
     if (!this.canContinue()) return null;
-
-    const exactBound = this.dynamicBound();
-    if (!activeVars.length || (!hasNonMonotonic && minState.value !== null && maxState.value !== null
-      && Number.isFinite(exactBound) && (this.target < minState.value - exactBound || this.target > maxState.value + exactBound))) {
-      this.hitsPruned++;
-      this.prunedCount += activeVars.reduce((acc, v) => Math.min(100_000, acc * v.options.length), 1);
-      return null;
+    if (!activeVars.length || (!hasNonMonotonic && !this.withinMonotonicBounds(minState.value, maxState.value))) {
+      this.hitsPruned++; this.prunedCount += this.productCap(activeVars); return null;
     }
 
     this.survivingHits++;
@@ -665,8 +580,7 @@ class ReverseSearchRunner {
     const byImpact = activeVars.map((_, i) => i).sort((a, b) => activeVars[b].impact - activeVars[a].impact);
     for (const seed of verifiedTop) {
       if (seed.dist <= 0.5 || !this.canContinueScenario()) continue;
-      const cur = [...seed.cur];
-      let curDist = seed.dist;
+      const cur = [...seed.cur]; let curDist = seed.dist;
       for (const idx of byImpact) {
         if (!this.canContinueScenario()) break;
         const v = activeVars[idx];
@@ -675,15 +589,12 @@ class ReverseSearchRunner {
           if (solved.bestDiff + 1e-4 < curDist) { curDist = solved.bestDiff; cur[idx] = solved.bestOpt; }
           continue;
         }
-        const curOpt = cur[idx];
-        let bestOpt = curOpt;
+        const curOpt = cur[idx]; let bestOpt = curOpt;
         for (const opt of v.options) {
           if (opt === curOpt || (opt.kind === curOpt.kind && opt.tierId === curOpt.tierId && opt.stackValue === curOpt.stackValue && opt.branchId === curOpt.branchId)) continue;
           cur[idx] = opt;
-          const map = buildVarMap(activeVars, cur);
-          const st = this.evalBudget(state, map);
+          const st = this.evalAndRecord(state, activeVars, buildVarMap(activeVars, cur));
           if (!st || st.value === null) break;
-          this.recordCandidate(state, activeVars, map, st);
           const d = Math.abs(st.value - this.target);
           if (d + 1e-4 < curDist) { curDist = d; bestOpt = opt; }
         }
@@ -691,17 +602,13 @@ class ReverseSearchRunner {
       }
       if (curDist < bestDist) bestDist = curDist;
     }
-
     return { item, activeVars, binVar, searchVars, hasNonMonotonic, bestDist };
   }
 
   refineDfs(entry: NonNullable<ReturnType<ReverseSearchRunner['probeAndMitm']>>): void {
     const { item: { state, minState, maxState }, activeVars, binVar, searchVars, hasNonMonotonic } = entry;
-    const bound = this.dynamicBound();
-    if (!hasNonMonotonic && minState.value !== null && maxState.value !== null
-      && Number.isFinite(bound) && (this.target < minState.value - bound || this.target > maxState.value + bound)) {
-      this.prunedCount += activeVars.reduce((acc, v) => Math.min(100_000, acc * v.options.length), 1);
-      return;
+    if (!hasNonMonotonic && !this.withinMonotonicBounds(minState.value, maxState.value)) {
+      this.prunedCount += this.productCap(activeVars); return;
     }
     const suffixMono = new Array<boolean>(searchVars.length + 1).fill(true);
     for (let i = searchVars.length - 1; i >= 0; i--) suffixMono[i] = suffixMono[i + 1] && !searchVars[i].nonMonotonic;
@@ -710,38 +617,22 @@ class ReverseSearchRunner {
       if (!this.canContinueScenario()) return;
       if (depth >= searchVars.length) {
         if (binVar?.rangeStack) { this.runBinaryStackLeaf(state, activeVars, searchVars, chosen, binVar); return; }
-        const map = buildVarMap(searchVars, chosen);
-        const st = this.evalBudget(state, map);
-        if (st) this.recordCandidate(state, activeVars, map, st);
-        return;
+        this.evalAndRecord(state, activeVars, buildVarMap(searchVars, chosen)); return;
       }
       if ((binVar || searchVars.length - depth >= 3) && suffixMono[depth]) {
-        const loMap = new Map<string, ReverseBuffAssignment>();
-        const hiMap = new Map<string, ReverseBuffAssignment>();
+        const loMap = new Map<string, ReverseBuffAssignment>(), hiMap = new Map<string, ReverseBuffAssignment>();
         for (let i = 0; i < depth; i++) { assignVar(loMap, searchVars[i], chosen[i]); assignVar(hiMap, searchVars[i], chosen[i]); }
         for (let i = depth; i < searchVars.length; i++) { assignVar(loMap, searchVars[i], { kind: 'off' }); assignVar(hiMap, searchVars[i], maxOpt(searchVars[i])); }
         if (binVar) { assignVar(loMap, binVar, { kind: 'off' }); assignVar(hiMap, binVar, maxOpt(binVar)); }
-        const loSt = this.evalBudget(state, loMap);
+        const loSt = this.evalAndRecord(state, activeVars, loMap);
         if (!loSt) return;
-        this.recordCandidate(state, activeVars, loMap, loSt);
-        if (loSt.value !== null && this.target < loSt.value - this.dynamicBound()) {
-          this.prunedCount += searchVars.slice(depth).reduce((acc, v) => Math.min(50_000, acc * v.options.length), 1);
-          return;
-        }
-        const hiSt = this.evalBudget(state, hiMap);
-        if (!hiSt) return;
-        this.recordCandidate(state, activeVars, hiMap, hiSt);
-        if (hiSt.value !== null && this.target > hiSt.value + this.dynamicBound()) {
-          this.prunedCount += searchVars.slice(depth).reduce((acc, v) => Math.min(50_000, acc * v.options.length), 1);
-          return;
+        const hiSt = loSt.value !== null && this.target < loSt.value - this.dynamicBound() ? null : this.evalAndRecord(state, activeVars, hiMap);
+        if (!hiSt || (hiSt.value !== null && this.target > hiSt.value + this.dynamicBound())) {
+          this.prunedCount += this.productCap(searchVars.slice(depth), 50_000); return;
         }
       }
       const opts = searchVars[depth].options;
-      for (let oi = opts.length - 1; oi >= 0; oi--) {
-        if (!this.canContinueScenario()) return;
-        chosen[depth] = opts[oi];
-        dfs(depth + 1);
-      }
+      for (let oi = opts.length - 1; oi >= 0; oi--) { if (!this.canContinueScenario()) return; chosen[depth] = opts[oi]; dfs(depth + 1); }
     };
     dfs(0);
   }
@@ -757,65 +648,47 @@ export function runReverseSearch(
   scenarios: readonly ReverseScenarioInput[],
   teamAtoms: readonly ReverseBuffAtom[],
   config: {
-    targetDamage: number;
-    enableBinarySearchStacks: boolean;
-    locks: Readonly<Record<string, ReverseBuffLock>>;
-    maxResults?: number;
-    maxEvaluations?: number;
-    maxTimeMs?: number;
+    targetDamage: number; enableBinarySearchStacks: boolean; locks: Readonly<Record<string, ReverseBuffLock>>;
+    maxResults?: number; maxEvaluations?: number; maxTimeMs?: number;
   },
-  hooks?: {
-    onProgress?: (progress: ReverseSearchProgress) => void;
-    shouldAbort?: () => boolean;
-  },
+  hooks?: { onProgress?: (progress: ReverseSearchProgress) => void; shouldAbort?: () => boolean },
 ): {
   status: 'completed' | 'budget-reached' | 'aborted';
   matches: ReverseSearchMatch[];
   stats: { candidateHits: number; survivingHits: number; evaluated: number; pruned: number; elapsedMs: number; truncated: boolean };
 } {
-  const startedAt = Date.now();
-  const target = config.targetDamage;
+  const startedAt = Date.now(), target = config.targetDamage;
   const maxResults = Math.max(1, config.maxResults ?? DEFAULT_MAX_RESULTS);
   const maxEvaluations = Math.max(100, config.maxEvaluations ?? DEFAULT_MAX_EVALUATIONS);
   const deadline = startedAt + (config.maxTimeMs ?? DEFAULT_MAX_TIME_MS);
   const emptyStats = () => ({ candidateHits: scenarios.length, survivingHits: 0, evaluated: 0, pruned: 0, elapsedMs: Date.now() - startedAt, truncated: false });
   if (!Number.isFinite(target) || target <= 0 || !scenarios.length) return { status: 'completed', matches: [], stats: emptyStats() };
-
   const evaluator = createSingleHitScalarEvaluator(baseProject);
   if (!evaluator) return { status: 'completed', matches: [], stats: emptyStats() };
 
   const runner = new ReverseSearchRunner(target, maxResults, maxEvaluations, deadline, scenarios.length, config.enableBinarySearchStacks, evaluator, hooks);
-
   const pending: (Parameters<ReverseSearchRunner['probeAndMitm']>[0] & { intervalDist: number })[] = [];
   let scanned = 0;
   for (const scenario of scenarios) {
     if (!runner.canContinue()) break;
-    runner.curPhase = 'scanning-hits';
-    runner.curScanned = scanned;
-    runner.curRatio = 0.25 * (scanned / runner.hitsTotal);
-    runner.curLabel = scenario.progressLabel;
-    const state = prepareScenarioState(scenario, teamAtoms, config.locks);
-    const rawVars = buildGroupedBuffVariables(state.unknown);
+    runner.curPhase = 'scanning-hits'; runner.curScanned = scanned; runner.curRatio = 0.25 * (scanned / runner.hitsTotal); runner.curLabel = scenario.progressLabel;
+    const state = prepareScenarioState(scenario, teamAtoms, config.locks), rawVars = buildGroupedBuffVariables(state.unknown);
     const allOff = buildVarMap(rawVars, rawVars.map(() => ({ kind: 'off' as const })));
     const minState = runner.evalBudget(state, allOff);
     if (!minState) break;
     runner.recordCandidate(state, rawVars, allOff, minState);
     if (!rawVars.length) {
-      runner.survivingHits++;
-      scanned++;
+      runner.survivingHits++; scanned++;
       runner.emitProgress('scanning-hits', scanned, 0.25 * (scanned / runner.hitsTotal), scanned, runner.hitsTotal, runner.curLabel);
       continue;
     }
-    const allMax = buildVarMap(rawVars, rawVars.map(v => maxOpt(v)));
-    const maxState = runner.evalBudget(state, allMax);
+    const allMax = buildVarMap(rawVars, rawVars.map(v => maxOpt(v))), maxState = runner.evalBudget(state, allMax);
     if (!maxState) break;
     const hasBounds = minState.value !== null && maxState.value !== null;
-    const lo = hasBounds ? Math.min(minState.value!, maxState.value!) : 0;
-    const hi = hasBounds ? Math.max(minState.value!, maxState.value!) : Infinity;
+    const lo = hasBounds ? Math.min(minState.value!, maxState.value!) : 0, hi = hasBounds ? Math.max(minState.value!, maxState.value!) : Infinity;
     const intervalDist = !hasBounds ? 0 : target < lo ? lo - target : target > hi ? target - hi : 0;
     pending.push({ state, rawVars, allOff, allMax, minState, maxState, lo, hi, intervalDist });
-    scanned++;
-    runner.emitProgress('scanning-hits', scanned, 0.25 * (scanned / runner.hitsTotal), scanned, runner.hitsTotal, runner.curLabel);
+    scanned++; runner.emitProgress('scanning-hits', scanned, 0.25 * (scanned / runner.hitsTotal), scanned, runner.hitsTotal, runner.curLabel);
   }
 
   const readyForDfs: NonNullable<ReturnType<ReverseSearchRunner['probeAndMitm']>>[] = [];
@@ -838,14 +711,10 @@ export function runReverseSearch(
     runner.curPhase = 'refining-matches'; runner.curScanned = runner.hitsTotal; runner.curLabel = entry.item.state.scenario.progressLabel;
     runner.scenarioEvals = 0;
     runner.scenarioCap = Math.max(400, Math.floor((maxEvaluations - runner.evaluatedCount) / Math.max(1, readyForDfs.length - runner.stageDone)));
-    runner.refineDfs(entry);
-    runner.scenarioCap = Infinity;
-    runner.stageDone++;
+    runner.refineDfs(entry); runner.scenarioCap = Infinity; runner.stageDone++;
     runner.emitProgress('refining-matches', runner.hitsTotal, runner.stageBase + runner.stageSpan * (runner.stageDone / runner.stageTotal), runner.stageDone, runner.stageTotal, runner.curLabel);
   }
-
   runner.emitProgress('completed', runner.hitsTotal, 1, runner.hitsTotal, runner.hitsTotal, '正在汇总匹配结果', true);
-
   return {
     status: runner.aborted ? 'aborted' : runner.budgetReached ? 'budget-reached' : 'completed',
     matches: runner.topList.map(c => ({
@@ -855,10 +724,6 @@ export function runReverseSearch(
       inherentKeys: c.state.inherent.map(a => a.key), unknownKeys: c.state.unknown.map(a => a.key),
       effectiveLocks: c.state.effectiveLocks,
     })),
-    stats: {
-      candidateHits: runner.hitsTotal, survivingHits: runner.survivingHits,
-      evaluated: runner.evaluatedCount, pruned: runner.prunedCount,
-      elapsedMs: Date.now() - startedAt, truncated: false,
-    },
+    stats: { candidateHits: runner.hitsTotal, survivingHits: runner.survivingHits, evaluated: runner.evaluatedCount, pruned: runner.prunedCount, elapsedMs: Date.now() - startedAt, truncated: false },
   };
 }

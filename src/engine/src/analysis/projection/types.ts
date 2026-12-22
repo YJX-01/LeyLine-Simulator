@@ -218,7 +218,6 @@ export interface ElixirOptionResult {
   selectedSubstats: readonly [SubstatStatKey, SubstatStatKey];
   elixirCost: number;
   baseDamage: number;
-  expectedDamage: number;
   expectedGain: number;
   expectedGainRatio: number;
   gainPerElixir: number;
@@ -258,17 +257,13 @@ export interface UpgradeCheckpointAdvice {
 }
 
 export interface UpgradeDecisionResult {
-  pieceId: string;
-  slot: ArtifactSlot;
   currentLevel: number;
   remainingRolls: number;
   hasFourSubstats: boolean;
   baseDamage: number;
-  targetDamage: number;
   beatBaselineProbability: number;
   reachTargetProbability: number;
   expectedFinalDamage: number;
-  expectedGain: number;
   expectedGainRatio: number;
   remainingExpCost: number;
   remainingMoraCost: number;
@@ -404,10 +399,6 @@ export interface ActorRoiContribution {
 export interface FarmingRoiCompareEntry {
   channelId: string;
   label: string;
-  runs: number;
-  resin: number;
-  days: number;
-  baseDamage: number;
   damage: QuantileSummary;
   expectedGain: number;
   expectedGainRatio: number;
@@ -441,7 +432,6 @@ export type GeneratorRollTierPolicy = 'average' | 'high' | 'max' | 'random';
 
 export interface ArtifactGenerateRequest extends ProjectionEvaluationContext {
   actorId: string;
-  recordId?: string;
   statConstraints?: OptimizerStatConstraints;
   mode: GeneratorMode;
   setConstraint: OptimizerSetConstraint;
@@ -454,7 +444,6 @@ export interface ArtifactGenerateRequest extends ProjectionEvaluationContext {
   sampleSource?: 'domain' | 'strongbox' | 'elixir';
   sampleSlot?: ArtifactSlot | 'all';
   sampleCount?: number;
-  elixirMainStat?: StatKey;
   elixirSubstats?: readonly [SubstatStatKey, SubstatStatKey];
   seed?: number;
 }
