@@ -15,7 +15,7 @@
 | `node tools/scripts/data/capture-anime-game-data.mjs --offline --verify` | 生成并交叉核对 `tools/data/sources/anime-game-data/` 主数据源快照 |
 | `node tools/scripts/data/capture-meropide.mjs` | 离线抓取 `https://meropide.cn/chs` 速查、全角色及 theorycraft 页面至 `.references/meropide/` |
 | `node tools/scripts/data/extract-gcsim-actions-draft.mjs` | 基于 `lib/audit/actions/gcsim-action-parser.mjs` 解析 gcsim 动作帧与依赖，生成角色动作草稿 |
-| `node tools/scripts/data/audit-character-actions.mjs --check`（或 `pnpm actions:audit`） | 核对正式角色动作帧、参数与 gcsim 参考实现的一致性 |
+| `node tools/scripts/data/audit-character-actions.mjs --check --verbose` | 核对正式角色动作帧、参数与 gcsim 参考实现的一致性 |
 | `node tools/scripts/data/format-metadata.mjs` | 按 `lib/catalog/metadata-order.mjs` 统一排序并清理角色、武器与圣遗物 JSON 元数据字段 |
 | `node tools/scripts/data/review-calculator-cards.mjs <角色 ID>` | 输出指定角色的计算器伤害分组与卡片绑定审阅表（Markdown） |
 | `node tools/scripts/data/convert-previous-file.mjs <旧文件.json> <新副本.json>` | `[legacy]` 上一版历史存档离线迁移工具 |
@@ -28,7 +28,7 @@
 | `node tools/scripts/checks/check-ui-assets.mjs` | 核对资源格式、来源、别名、预算和角色引用 |
 | `pnpm architecture:check`、`node tools/scripts/checks/check-architecture.mjs --report`、`node tools/scripts/checks/check-docs.mjs` | 核对模块边界、全量导入环（含类型导入）、纯领域约束、可选架构健康摘要、文档结构及链接 |
 | `node tools/scripts/data/evaluate-project.mjs <项目.json>` | 读取已解包的当前 `Project` JSON，将求值结果写到 stdout |
-| `pnpm account:benchmark`、`node tools/scripts/data/generate-benchmark-account.mjs` | 生成全角色满命与主流配队的离线测试 `.account.json` 备份文件 |
+| `node tools/scripts/data/generate-benchmark-account.mjs` | 生成全角色满命与主流配队的离线测试 `.account.json` 备份文件 |
 | `pnpm preview --port=5175` | 本地托管网页与 Enka 服务，支持 `--base` 和 `--dir` |
 | `node tools/scripts/licenses/third-party-notices.mjs --capture` | 读取安装依赖并更新许可原件与清单，元数据核验可联网 |
 | `node tools/scripts/licenses/third-party-notices.mjs`、`node tools/scripts/licenses/third-party-notices.mjs --check` | 离线复制分发许可或只读核对 |

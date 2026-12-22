@@ -27,6 +27,6 @@ description: 用于 LeyLine-Simulator 的功能开发、故障定位和阶段复
 
 ## 验证和汇报
 
-按[仓库测试约定](../../../AGENTS.md#testing)选择验证范围。每次代码改动收尾前须执行 `pnpm format -- --changed` 与 `pnpm check`（覆盖架构边界、反压行棘轮、文档链接与类型检查），涉及求值/加载/存储热路径时补跑 `pnpm bench:compare`，涉及跨域导出或 Worker 路径时补跑 `pnpm build && pnpm build:check`。严禁横向压行、单行 CSS 压缩、“包娃式”拆接口、`interface → type` 刷指标或静默删除/弱化测试断言（详见[重构纪律与验证避坑](references/refactoring-and-verification.md)）。估时要计入初始化和目录扫描，例如 `pnpm data:check` 会依次执行内容源、资源缓存、动作集审计与计算覆盖审计四项检查；浏览器回归须独占 CPU 串行执行并防 Windows 沙箱 `webServer` teardown 挂起。命令工具的异步等待超时只决定何时返回进度，不代表任务已结束。
+按[仓库测试约定](../../../AGENTS.md#testing)选择验证范围。每次代码改动收尾前须执行 `pnpm format -- --changed` 与 `pnpm check`（覆盖架构边界、反压行棘轮、文档链接与类型检查），涉及求值/加载/存储热路径时补跑 `node tools/scripts/bench/refactor-bench.mjs --compare`，涉及跨域导出或 Worker 路径时补跑 `pnpm build && pnpm build:check`。严禁横向压行、单行 CSS 压缩、“包娃式”拆接口、`interface → type` 刷指标或静默删除/弱化测试断言（详见[重构纪律与验证避坑](references/refactoring-and-verification.md)）。估时要计入初始化和目录扫描，例如 `pnpm data:check` 会依次执行内容源、资源缓存、动作集审计与计算覆盖审计四项检查；浏览器回归须独占 CPU 串行执行并防 Windows 沙箱 `webServer` teardown 挂起。命令工具的异步等待超时只决定何时返回进度，不代表任务已结束。
 
 先汇报用户新增能做什么，再分别列新增证据、恢复的旧行为或读数、仍需确认的范围。交付需要的完整验收与当前短验证分别记录；报告中断、缺失或早于最后改动时，标明未验证部分。

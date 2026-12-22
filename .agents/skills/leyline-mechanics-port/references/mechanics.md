@@ -16,7 +16,7 @@
 
 - **拆分与分层**：动画总帧数、前摇或取消帧表不同一律拆为独立 `actions[]`；`variants` 仅保留同帧表分支。按 L1–L4、`stances[]` 姿态、`comboStep` 与 `channel` 持续引导建模，不改变按键逻辑的效果与后台协同追击不进入动作栏。
 - **增益轨与状态轨严格分离**：修改面板属性或敌方减抗/减防的效果归增益轨（`project.buffs[]`，动作通过 `spawnsBuffs` 与行动者自身装备 `onActionKinds` 显式生成）；状态轨（`stateMachine` / `project.stateOverrides[]`）仅承载自身附魔、直接参与倍率/基础区缩放的专属资源层数与技能形态，不建纯占位状态，也不与增益轨重复建模。
-- **审计与草稿**：`pnpm actions:audit` 校验 `kind`、姿态引用、`slotOrder` 唯一性、普攻连段、异帧回流与 `channel.tickHitId`；从 gcsim 提取动作帧草稿可用 `node tools/scripts/data/extract-gcsim-actions-draft.mjs`。
+- **审计与草稿**：`node tools/scripts/data/audit-character-actions.mjs --check --verbose` 校验 `kind`、姿态引用、`slotOrder` 唯一性、普攻连段、异帧回流与 `channel.tickHitId`；从 gcsim 提取动作帧草稿可用 `node tools/scripts/data/extract-gcsim-actions-draft.mjs`。
 
 ## 容易误判的现象
 
@@ -32,4 +32,4 @@
 - 单机制离线集成：`node --test tests/integration/content/mualani-target-decay.test.mjs`
 - 全目录伤害与增益默认值：`pnpm exec vitest run tests/unit/web/domain/calculator-catalog-defaults.test.ts`
 - 属性分域可见性与非面板排除：`pnpm exec vitest run tests/unit/web/domain/buff-domain-visibility.test.ts tests/unit/engine/timeline/cursor-panel-and-offpanel.test.ts`
-- 动作集门禁：`pnpm actions:audit`
+- 动作集门禁：`node tools/scripts/data/audit-character-actions.mjs --check --verbose`

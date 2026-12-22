@@ -426,13 +426,13 @@ for (const cssPath of cssFiles) {
 for (const [area, count] of Object.entries(multiStmtByArea)) {
   const ceiling = LEGACY_MULTI_STMT_CEILING[area] ?? 0;
   if (count > ceiling) {
-    fail(area, `packed multi-statement TS lines increased to ${count} (ceiling ${ceiling}); run pnpm format:check for exact lines`);
+    fail(area, `packed multi-statement TS lines increased to ${count} (ceiling ${ceiling}); run pnpm format -- --check for exact lines`);
   }
 }
 for (const [area, count] of Object.entries(longLineByArea)) {
   const ceiling = LEGACY_LONG_LINE_CEILING[area] ?? 0;
   if (count > ceiling) {
-    fail(area, `packed >220-char code lines increased to ${count} (ceiling ${ceiling}); run pnpm format:check for exact lines`);
+    fail(area, `packed >220-char code lines increased to ${count} (ceiling ${ceiling}); run pnpm format -- --check for exact lines`);
   }
 }
 if (fatInterfaces.length > MAX_FAT_INTERFACES_OVER_15) {

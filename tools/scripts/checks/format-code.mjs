@@ -606,7 +606,7 @@ function resolveTargetFiles(args) {
 
 function runCli() {
   const args = process.argv.slice(2);
-  const writeMode = args.includes('--write');
+  const writeMode = args.includes('--write') && !args.includes('--check');
   const targetFiles = resolveTargetFiles(args);
 
   if (writeMode) {
