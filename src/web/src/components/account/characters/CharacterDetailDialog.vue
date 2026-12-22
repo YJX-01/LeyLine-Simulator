@@ -447,6 +447,21 @@ defineExpose({ requestLeave });
 </template>
 
 <style scoped>
-.character-detail-dialog { overflow-y:auto; scrollbar-gutter:stable both-edges; width:min(var(--dialog-width-editor),calc(100vw - 32px)); }
-.configuration-title { grid-column:2; grid-row:1; justify-self:center; display:flex; align-items:center; justify-content:center; min-width:0; min-height:var(--control-height-md); margin:0; line-height:1.2; }
+.character-detail-dialog {
+  overflow-y: auto;
+  scrollbar-gutter: stable both-edges;
+  width: min(var(--dialog-width-editor),calc(100vw - 32px));
+}
+.configuration-title {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: var(--control-height-md);
+  margin: 0;
+  line-height: 1.2;
+}
 </style>

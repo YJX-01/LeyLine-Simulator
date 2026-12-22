@@ -553,8 +553,18 @@ const energyConnectorsV = computed(() =>
   z-index: 3;
 }
 
-.buff-strip-v.unconfirmed { opacity: 0.65; border-style: dashed; background: var(--surface); }
-.buff-strip-v.disabled { background: var(--surface-subtle); border-color: var(--line); color: var(--muted); opacity: 0.72; border-style: dashed; }
+.buff-strip-v.unconfirmed {
+  opacity: 0.65;
+  border-style: dashed;
+  background: var(--surface);
+}
+.buff-strip-v.disabled {
+  background: var(--surface-subtle);
+  border-color: var(--line);
+  color: var(--muted);
+  opacity: 0.72;
+  border-style: dashed;
+}
 
 .v-buff-scope {
   writing-mode: vertical-rl;

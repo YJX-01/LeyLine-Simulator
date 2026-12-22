@@ -29,5 +29,10 @@ const emit = defineEmits<{ save: []; saveAs: []; restore: []; stage: [] }>();
   </div>
 </template>
 <style scoped>
-.editor-actions { display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
+.editor-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
 </style>

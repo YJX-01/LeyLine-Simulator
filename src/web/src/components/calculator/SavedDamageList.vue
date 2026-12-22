@@ -66,10 +66,35 @@ async function remove() {
 </template>
 
 <style scoped>
-.damage-list { display:grid; gap:8px; margin:0; padding:0; list-style:none; }
-.damage-list li { display:flex; align-items:center; gap:8px; min-width:0; }
-.damage-entry { flex:1; display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 12px; min-width:0; padding:12px; text-align:left; }
+.damage-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.damage-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.damage-entry {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  min-width: 0;
+  padding: 12px;
+  text-align: left;
+}
 .damage-entry strong { flex:1 1 auto; overflow-wrap:anywhere; }
-.damage-entry small { width:100%; color:var(--muted); font-size:var(--font-body); overflow-wrap:anywhere; }
+.damage-entry small {
+  width: 100%;
+  color: var(--muted);
+  font-size: var(--font-body);
+  overflow-wrap: anywhere;
+}
 .damage-entry span { font-variant-numeric:tabular-nums; }
 </style>

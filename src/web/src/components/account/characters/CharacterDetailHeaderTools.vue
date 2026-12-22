@@ -100,11 +100,44 @@ defineExpose({ focusLocalViewTab });
 </template>
 
 <style scoped>
-.character-header-tools { display:flex; align-items:center; flex-wrap:wrap; gap:8px; min-width:0; }
-.equipment-view-tabs { display:flex; flex:none; padding:2px; box-sizing:border-box; height:var(--control-height-md); border:1px solid var(--line); border-radius:var(--control-radius); background:var(--neutral-canvas); }
-.equipment-view-tabs button { height:26px; min-height:26px; padding:0 8px; border:0; border-radius:4px; background:transparent; color:var(--muted); font-size:var(--font-control); font-weight:700; }
-.equipment-view-tabs button.active[data-view=local] { background:var(--element-hydro-light); color:var(--element-hydro-deep); box-shadow:0 1px 3px #283a3620; }
-.equipment-view-tabs button.active[data-view=showcase] { background:var(--element-electro-light); color:var(--element-electro-deep); box-shadow:0 1px 3px #283a3620; }
+.character-header-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+.equipment-view-tabs {
+  display: flex;
+  flex: none;
+  padding: 2px;
+  box-sizing: border-box;
+  height: var(--control-height-md);
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  background: var(--neutral-canvas);
+}
+.equipment-view-tabs button {
+  height: 26px;
+  min-height: 26px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--font-control);
+  font-weight: 700;
+}
+.equipment-view-tabs button.active[data-view=local] {
+  background: var(--element-hydro-light);
+  color: var(--element-hydro-deep);
+  box-shadow: 0 1px 3px #283a3620;
+}
+.equipment-view-tabs button.active[data-view=showcase] {
+  background: var(--element-electro-light);
+  color: var(--element-electro-deep);
+  box-shadow: 0 1px 3px #283a3620;
+}
 .equipment-view-tabs button:focus-visible { outline:2px solid var(--element-hydro-deep); outline-offset:1px; }
 @media(max-width:400px) { .character-header-tools { gap:5px; } }
 </style>

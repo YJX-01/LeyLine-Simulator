@@ -138,13 +138,41 @@ const emit = defineEmits<{
 </template>
 
 <style scoped>
-[data-tone="anemo"] { --tone-light: var(--element-anemo-light); --tone-primary: var(--element-anemo-primary); --tone-deep: var(--element-anemo-deep); }
-[data-tone="geo"] { --tone-light: var(--element-geo-light); --tone-primary: var(--element-geo-primary); --tone-deep: var(--element-geo-deep); }
-[data-tone="electro"] { --tone-light: var(--element-electro-light); --tone-primary: var(--element-electro-primary); --tone-deep: var(--element-electro-deep); }
-[data-tone="dendro"] { --tone-light: var(--element-dendro-light); --tone-primary: var(--element-dendro-primary); --tone-deep: var(--element-dendro-deep); }
-[data-tone="hydro"] { --tone-light: var(--element-hydro-light); --tone-primary: var(--element-hydro-primary); --tone-deep: var(--element-hydro-deep); }
-[data-tone="pyro"] { --tone-light: var(--element-pyro-light); --tone-primary: var(--element-pyro-primary); --tone-deep: var(--element-pyro-deep); }
-[data-tone="cryo"] { --tone-light: var(--element-cryo-light); --tone-primary: var(--element-cryo-primary); --tone-deep: var(--element-cryo-deep); }
+[data-tone="anemo"] {
+  --tone-light: var(--element-anemo-light);
+  --tone-primary: var(--element-anemo-primary);
+  --tone-deep: var(--element-anemo-deep);
+}
+[data-tone="geo"] {
+  --tone-light: var(--element-geo-light);
+  --tone-primary: var(--element-geo-primary);
+  --tone-deep: var(--element-geo-deep);
+}
+[data-tone="electro"] {
+  --tone-light: var(--element-electro-light);
+  --tone-primary: var(--element-electro-primary);
+  --tone-deep: var(--element-electro-deep);
+}
+[data-tone="dendro"] {
+  --tone-light: var(--element-dendro-light);
+  --tone-primary: var(--element-dendro-primary);
+  --tone-deep: var(--element-dendro-deep);
+}
+[data-tone="hydro"] {
+  --tone-light: var(--element-hydro-light);
+  --tone-primary: var(--element-hydro-primary);
+  --tone-deep: var(--element-hydro-deep);
+}
+[data-tone="pyro"] {
+  --tone-light: var(--element-pyro-light);
+  --tone-primary: var(--element-pyro-primary);
+  --tone-deep: var(--element-pyro-deep);
+}
+[data-tone="cryo"] {
+  --tone-light: var(--element-cryo-light);
+  --tone-primary: var(--element-cryo-primary);
+  --tone-deep: var(--element-cryo-deep);
+}
 
 .selection-tile {
   box-sizing: border-box;
@@ -335,9 +363,21 @@ const emit = defineEmits<{
 }
 
 .buff-tooltip-corners .top-left { top: 0; left: 0; }
-.buff-tooltip-corners .top-right { top: 0; right: 0; transform: rotate(90deg); }
-.buff-tooltip-corners .bottom-right { bottom: 0; right: 0; transform: rotate(180deg); }
-.buff-tooltip-corners .bottom-left { bottom: 0; left: 0; transform: rotate(270deg); }
+.buff-tooltip-corners .top-right {
+  top: 0;
+  right: 0;
+  transform: rotate(90deg);
+}
+.buff-tooltip-corners .bottom-right {
+  bottom: 0;
+  right: 0;
+  transform: rotate(180deg);
+}
+.buff-tooltip-corners .bottom-left {
+  bottom: 0;
+  left: 0;
+  transform: rotate(270deg);
+}
 
 .buff-slot:focus-visible [role="tooltip"],
 .buff-slot.readonly-slot:hover [role="tooltip"] {

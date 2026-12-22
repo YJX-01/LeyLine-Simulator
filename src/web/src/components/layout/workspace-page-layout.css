@@ -161,13 +161,41 @@
   white-space: nowrap;
 }
 
-.workspace-design .workspace-page-chip[data-tone='anemo'] { border-color: transparent; background: var(--element-anemo-light); color: var(--element-anemo-deep); }
-.workspace-design .workspace-page-chip[data-tone='hydro'] { border-color: transparent; background: var(--element-hydro-light); color: var(--element-hydro-deep); }
-.workspace-design .workspace-page-chip[data-tone='geo'] { border-color: transparent; background: var(--element-geo-light); color: var(--element-geo-deep); }
-.workspace-design .workspace-page-chip[data-tone='pyro'] { border-color: transparent; background: var(--element-pyro-light); color: var(--element-pyro-deep); }
-.workspace-design .workspace-page-chip[data-tone='electro'] { border-color: transparent; background: var(--element-electro-light); color: var(--element-electro-deep); }
-.workspace-design .workspace-page-chip[data-tone='dendro'] { border-color: transparent; background: var(--element-dendro-light); color: var(--element-dendro-deep); }
-.workspace-design .workspace-page-chip[data-tone='cryo'] { border-color: transparent; background: var(--element-cryo-light); color: var(--element-cryo-deep); }
+.workspace-design .workspace-page-chip[data-tone='anemo'] {
+  border-color: transparent;
+  background: var(--element-anemo-light);
+  color: var(--element-anemo-deep);
+}
+.workspace-design .workspace-page-chip[data-tone='hydro'] {
+  border-color: transparent;
+  background: var(--element-hydro-light);
+  color: var(--element-hydro-deep);
+}
+.workspace-design .workspace-page-chip[data-tone='geo'] {
+  border-color: transparent;
+  background: var(--element-geo-light);
+  color: var(--element-geo-deep);
+}
+.workspace-design .workspace-page-chip[data-tone='pyro'] {
+  border-color: transparent;
+  background: var(--element-pyro-light);
+  color: var(--element-pyro-deep);
+}
+.workspace-design .workspace-page-chip[data-tone='electro'] {
+  border-color: transparent;
+  background: var(--element-electro-light);
+  color: var(--element-electro-deep);
+}
+.workspace-design .workspace-page-chip[data-tone='dendro'] {
+  border-color: transparent;
+  background: var(--element-dendro-light);
+  color: var(--element-dendro-deep);
+}
+.workspace-design .workspace-page-chip[data-tone='cryo'] {
+  border-color: transparent;
+  background: var(--element-cryo-light);
+  color: var(--element-cryo-deep);
+}
 
 @media (max-width: 960px) {
   .workspace-design .workspace-page-body--with-aside {

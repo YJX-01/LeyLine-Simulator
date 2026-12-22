@@ -41,12 +41,54 @@ const rows = computed(() => {
 </template>
 
 <style scoped>
-.card-portraits { display:grid; grid-template-columns:var(--character-card-media-columns); align-items:center; gap:var(--character-card-media-gap); width:100%; }
+.card-portraits {
+  display: grid;
+  grid-template-columns: var(--character-card-media-columns);
+  align-items: center;
+  gap: var(--character-card-media-gap);
+  width: 100%;
+}
 .character-card-sets { justify-self:start; }
-.card-weapon { display:grid; width:var(--character-card-equipment-size); aspect-ratio:1; justify-self:end; }
+.card-weapon {
+  display: grid;
+  width: var(--character-card-equipment-size);
+  aspect-ratio: 1;
+  justify-self: end;
+}
 .card-weapon :deep(.weapons > img) { width:88%; height:88%; }
-.card-talents { grid-column:1/-1; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:center; justify-self:center; width:210px; max-width:100%; gap:4px; color:var(--muted); }
-.talent-row { display:flex; justify-content:center; align-items:center; gap:6px; min-width:0; line-height:1; }
-.talent-row b { color:var(--ink); position:relative; font-size:var(--font-body); line-height:1; font-weight:700; font-variant-numeric:tabular-nums; }
-.talent-row sup { font-size:var(--font-badge-mini); position:absolute; top:-2px; left:100%; margin-left:1px; color:var(--element-electro-deep);  }
+.card-talents {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  align-items: center;
+  justify-self: center;
+  width: 210px;
+  max-width: 100%;
+  gap: 4px;
+  color: var(--muted);
+}
+.talent-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  line-height: 1;
+}
+.talent-row b {
+  color: var(--ink);
+  position: relative;
+  font-size: var(--font-body);
+  line-height: 1;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.talent-row sup {
+  font-size: var(--font-badge-mini);
+  position: absolute;
+  top: -2px;
+  left: 100%;
+  margin-left: 1px;
+  color: var(--element-electro-deep);
+}
 </style>

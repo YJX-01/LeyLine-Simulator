@@ -14,4 +14,8 @@ function change(value: number) {
 }
 </script>
 <template><span class="artifact-favorite"><FavoriteControl :level="level" label="设置圣遗物收藏" @change="change" /></span></template>
-<style scoped>.artifact-favorite { display:flex; align-items:center; gap:8px; }</style>
+<style scoped>.artifact-favorite {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}</style>

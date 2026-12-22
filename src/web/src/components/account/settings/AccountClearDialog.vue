@@ -75,6 +75,13 @@ function handleConfirm() {
 .clear-scope-dialog { display:grid; gap:14px; }
 .clear-scope-note { color:var(--element-pyro-deep); font-weight:600; }
 .clear-scope-list { display:grid; gap:10px; }
-.clear-scope-item { display:flex; align-items:center; gap:10px; font-size:var(--font-control); font-weight:600; cursor:pointer; }
+.clear-scope-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--font-control);
+  font-weight: 600;
+  cursor: pointer;
+}
 .clear-scope-item.disabled { opacity:.6; cursor:default; }
 </style>

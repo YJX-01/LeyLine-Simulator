@@ -169,6 +169,17 @@ function closeDeleted() {
 </template>
 
 <style scoped>
-.team-list { display:grid; gap:12px; min-width:0; list-style:none; padding:0; margin:0; }
-.team-member-filter :deep(.picker-menu) { position:static; margin-top:5px; min-width:0; }
+.team-list {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.team-member-filter :deep(.picker-menu) {
+  position: static;
+  margin-top: 5px;
+  min-width: 0;
+}
 </style>

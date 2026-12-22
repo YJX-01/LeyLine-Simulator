@@ -37,12 +37,32 @@ const groups: { title: string; fields: { key: keyof LibraryPageRows; label: stri
 
 <style scoped>
 .library-page-settings { display:grid; gap:16px; }
-.library-page-settings header { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:12px; }
+.library-page-settings header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+}
 .library-page-settings h2,.library-page-settings h3 { margin:0; font-size:var(--font-control); }
 .library-page-settings-rows { display:grid; gap:12px; }
-.library-page-settings-row { display:grid; grid-template-columns:minmax(100px,160px) minmax(0,1fr); align-items:center; gap:12px; }
-.library-page-settings-fields { display:flex; flex-wrap:wrap; gap:12px 24px; }
-.library-page-settings-field { display:flex; align-items:center; gap:8px; font-size:var(--font-control); }
+.library-page-settings-row {
+  display: grid;
+  grid-template-columns: minmax(100px,160px) minmax(0,1fr);
+  align-items: center;
+  gap: 12px;
+}
+.library-page-settings-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+.library-page-settings-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--font-control);
+}
 .library-page-settings-field :deep(.number-stepper) { width:120px; }
 @media(max-width:500px) { .library-page-settings-row { grid-template-columns:minmax(0,1fr); gap:8px; } }
 </style>

@@ -19,7 +19,11 @@
 .artifact-item-card[data-density='compact'],
 .workspace-design .equipment-slot-card[data-density='compact'] { padding:6px; }
 .workspace-design :is(.artifact-item-card, .equipment-slot-card)[data-empty='true'] { border-style:dashed; }
-.workspace-design .equipment-slot-card[data-empty='true'] { display:grid; place-items:center; min-height:80px; }
+.workspace-design .equipment-slot-card[data-empty='true'] {
+  display: grid;
+  place-items: center;
+  min-height: 80px;
+}
 .workspace-design .equipment-slot-card:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
 .workspace-design .equipment-slot-card[data-current='true'] { --card-rest-edge:var(--element-anemo-primary); }
 

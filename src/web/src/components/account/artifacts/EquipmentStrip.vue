@@ -16,13 +16,34 @@ defineProps<{effectiveStats?:readonly StatKey[];entries:{slot:AccountSlot;item?:
   </div></div>
 </template>
 <style scoped>
-.equipment-strip { container-type:inline-size; container-name:equipment-summary; min-width:0; }
-.equipment-strip-items { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); align-items:center; gap:8px; }
+.equipment-strip {
+  container-type: inline-size;
+  container-name: equipment-summary;
+  min-width: 0;
+}
+.equipment-strip-items {
+  display: grid;
+  grid-template-columns: repeat(5,minmax(0,1fr));
+  align-items: center;
+  gap: 8px;
+}
 .equipment-strip-items.with-leading { grid-template-columns:136px repeat(5,minmax(0,1fr)); }
-.equipment-strip-leading { display:flex; align-items:center; justify-content:center; gap:8px; min-width:0; }
+.equipment-strip-leading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+}
 .artifact-item-card { box-sizing:border-box; min-height:80px; }
 .artifact-item-card[data-empty=true] { border-style:dashed; }
-.equipment-strip-empty { display:flex; height:64px; align-items:center; justify-content:center; color:var(--muted); }
+.equipment-strip-empty {
+  display: flex;
+  height: 64px;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+}
 @container equipment-summary (max-width:1135px) { .equipment-strip-items.with-leading { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 @container equipment-summary (max-width:991px) { .equipment-strip-items { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 @container equipment-summary (max-width:591px) { .equipment-strip-items,.equipment-strip-items.with-leading { grid-template-columns:repeat(2,minmax(0,1fr)); } }

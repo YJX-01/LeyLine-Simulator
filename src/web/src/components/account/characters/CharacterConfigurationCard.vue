@@ -83,25 +83,72 @@ const items = computed(() => props.entries.flatMap(entry => entry.item ? [entry.
   position:relative; display:grid; grid-template-columns:minmax(0,1fr); gap:12px; min-width:0; padding:16px;
   border:1px solid var(--line); border-top:3px solid var(--card-rest-edge, var(--line)); border-radius:10px; background:var(--surface);
 }
-.configuration-top { display:flex; flex-wrap:wrap; align-items:center; gap:12px; min-height:var(--control-height-sm); }
-.configuration-heading { display:flex; align-items:baseline; flex-wrap:wrap; flex:1; min-width:0; gap:8px 12px; }
-.configuration-favorite { flex:none; align-self:flex-start; margin-inline-start:auto; }
-.configuration-cultivation { display:flex; flex-wrap:wrap; gap:4px 12px; color:var(--muted); font-size:var(--font-body); }
-.configuration-body { display:grid; gap:12px; min-width:0; }
+.configuration-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--control-height-sm);
+}
+.configuration-heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  flex: 1;
+  min-width: 0;
+  gap: 8px 12px;
+}
+.configuration-favorite {
+  flex: none;
+  align-self: flex-start;
+  margin-inline-start: auto;
+}
+.configuration-cultivation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--muted);
+  font-size: var(--font-body);
+}
+.configuration-body {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
 .configuration-row.compact { gap:8px; padding:10px; }
-.compact .configuration-body { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; align-self:start; }
-.configuration-portraits { position:relative; display:flex; align-items:center; gap:6px; }
+.compact .configuration-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  align-self: start;
+}
+.configuration-portraits {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
 .configuration-portraits.replace-portrait {
   z-index:2; align-self:stretch; padding:0; border:0; background:transparent;
 }
 .configuration-portraits.replace-portrait:enabled:hover > :deep(.card-replace-layer) { visibility:visible; }
 .compact .effective-roll-summary { flex:1 1 232px; min-width:0; }
 .configuration-open[aria-current="true"]:focus-visible { outline:2px solid var(--element-anemo-deep); outline-offset:-4px; }
-.slot-configuration { box-sizing:border-box; container-type:inline-size; min-height:0; }
+.slot-configuration {
+  box-sizing: border-box;
+  container-type: inline-size;
+  min-height: 0;
+}
 .slot-configuration.compact { align-content:center; gap:4px; }
 .slot-configuration .configuration-top { min-height:0; }
 .slot-configuration .configuration-body { flex-wrap:nowrap; }
-.slot-configuration :deep(.configuration-title > span:first-child) { flex:none; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
+.slot-configuration :deep(.configuration-title > span:first-child) {
+  flex: none;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .slot-configuration .configuration-portraits { min-width:0; --slot-portrait-size:min(48px,calc((100cqi - 12px) / 3)); }
 .slot-configuration .configuration-portraits > :is(.game-icon,.weapon-placeholder,.card-sets) { max-width:var(--slot-portrait-size); max-height:var(--slot-portrait-size); }
 .slot-configuration :deep(.effective-roll-summary.stacked > div) { line-height:18px; }

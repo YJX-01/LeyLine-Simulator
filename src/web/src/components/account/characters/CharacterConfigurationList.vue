@@ -202,13 +202,39 @@ function confirmDelete(){const configuration=deleting.value;if(!configuration)re
   </div>
 </template>
 <style scoped>
-.character-configuration-list { display:grid; gap:12px; min-width:0; container:configuration-list / inline-size; }
-.configuration-shortcuts { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.character-configuration-list {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  container: configuration-list / inline-size;
+}
+.configuration-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
 .configuration-role-picker { min-width:0; max-width:224px; }
-.configuration-role-picker > span:not(.game-icon) { min-width:0; overflow:hidden; text-overflow:ellipsis; }
-.configuration-role-picker > svg { flex:none; width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; }
+.configuration-role-picker > span:not(.game-icon) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.configuration-role-picker > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
 .configuration-density { margin-inline-start:auto; }
-.configuration-cards { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; min-width:0; }
+.configuration-cards {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 12px;
+  min-width: 0;
+}
 .configuration-cards.compact { gap:10px; }
 @container configuration-list (max-width:390px) {
   .configuration-role-picker { max-width:112px; }

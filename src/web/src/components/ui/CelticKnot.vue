@@ -65,5 +65,17 @@ const rimBridge='M18.2243 15.6192A7.2 7.2 0 0 1 16.2076 17.8426';
   </g>
 </template>
 <style scoped>
-.celtic-knot { stroke-linecap:round; stroke-linejoin:round; }.knot-ink { fill:currentColor; stroke:none; }.simple-ring,.outer-ring { fill:none; stroke:currentColor; stroke-width:1.2; }
+.celtic-knot {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.knot-ink {
+  fill: currentColor;
+  stroke: none;
+}
+.simple-ring, .outer-ring {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+}
 </style>

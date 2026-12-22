@@ -89,5 +89,67 @@ defineExpose({requestLeave});
   <UnsavedChangesDialog v-if="discardOpen" :busy="busy" @save="saveAndLeave(()=>save())" @continue="cancelDiscard" @discard="discardChanges" />
 </template>
 <style scoped>
-.artifact-edit-actions { display:flex; flex-wrap:wrap; gap:8px; }.artifact-detail-body { width:100%; max-width:640px; margin-inline:auto; }.artifact-portrait { margin:0 auto 20px; }.artifact-editor-fields { min-width:0; margin:0; padding:0; border:0; }.artifact-references { margin-top:24px; padding-top:16px; border-top:1px solid var(--line); }.artifact-references h3 { margin:0 0 12px; font-size:var(--font-control); }.reference-row { display:grid; grid-template-columns:88px minmax(0,1fr); align-items:start; gap:12px; padding:8px 0; }.reference-row h4 { font-size:var(--font-body); font-weight:700; line-height:32px; margin:0; color:var(--muted); }.reference-row > div { display:flex; flex-wrap:wrap; gap:8px; min-width:0; }.artifact-references button { max-width:100%; height:32px; min-height:32px; white-space:nowrap; text-align:left; }.artifact-references .reference-name { min-width:0; overflow:hidden; text-overflow:ellipsis; }.artifact-references button > svg { flex:none; }
+.artifact-edit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.artifact-detail-body {
+  width: 100%;
+  max-width: 640px;
+  margin-inline: auto;
+}
+.artifact-portrait {
+  margin: 0 auto 20px;
+}
+.artifact-editor-fields {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.artifact-references {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.artifact-references h3 {
+  margin: 0 0 12px;
+  font-size: var(--font-control);
+}
+.reference-row {
+  display: grid;
+  grid-template-columns: 88px minmax(0,1fr);
+  align-items: start;
+  gap: 12px;
+  padding: 8px 0;
+}
+.reference-row h4 {
+  font-size: var(--font-body);
+  font-weight: 700;
+  line-height: 32px;
+  margin: 0;
+  color: var(--muted);
+}
+.reference-row > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+.artifact-references button {
+  max-width: 100%;
+  height: 32px;
+  min-height: 32px;
+  white-space: nowrap;
+  text-align: left;
+}
+.artifact-references .reference-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.artifact-references button > svg {
+  flex: none;
+}
 </style>

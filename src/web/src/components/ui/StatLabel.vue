@@ -13,6 +13,12 @@ const element = computed(() => ['anemo', 'geo', 'electro', 'hydro', 'pyro', 'cry
   <span class="stat-label" :data-stat="stat" :title="description" :aria-label="description"><GameIcon v-if="iconOnly" :kind="element ? 'elements' : 'stats'" :id="element ?? stat" :size="size" /><span v-else>{{ label }}</span></span>
 </template>
 <style scoped>
-.stat-label { display:inline-flex; flex:none; align-items:center; vertical-align:middle; line-height:1; }
+.stat-label {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  vertical-align: middle;
+  line-height: 1;
+}
 .stat-label :deep(.stats) { color:inherit; }
 </style>

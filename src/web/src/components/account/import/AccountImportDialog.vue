@@ -94,12 +94,52 @@ function handleConfirm() {
 </template>
 
 <style scoped>
-.meta-chip { display:inline-flex; align-items:center; height:24px; padding:0 8px; border-radius:var(--control-radius); background:var(--neutral-canvas); border:1px solid var(--line); color:var(--muted); font-size:var(--font-body); font-weight:600; white-space:nowrap; }
+.meta-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: var(--control-radius);
+  background: var(--neutral-canvas);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--font-body);
+  font-weight: 600;
+  white-space: nowrap;
+}
 .import-preview-dialog { display:grid; gap:14px; }
-.import-strategy-row { display:flex; flex-wrap:wrap; gap:10px; }
+.import-strategy-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
 .import-danger-note { color:var(--element-pyro-deep); font-weight:600; }
-.import-account-list { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
-.import-account-item { display:grid; gap:8px; padding:12px 14px; border:1px solid var(--line); border-radius:10px; background:var(--surface-raised); }
-.import-account-title { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
-.import-account-counts { display:flex; flex-wrap:wrap; gap:8px 14px; color:var(--muted); font-size:var(--font-body); }
+.import-account-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.import-account-item {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-raised);
+}
+.import-account-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.import-account-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  color: var(--muted);
+  font-size: var(--font-body);
+}
 </style>

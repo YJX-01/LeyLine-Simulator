@@ -25,8 +25,21 @@ const elements = computed(() => {
   </span>
 </template>
 <style scoped>
-.reaction-icon { display:block; width:46px; height:46px; position:relative; }
-.seal { position:absolute; display:grid; place-items:center; width:29px; height:29px; border-radius:50%; outline:1.5px solid var(--surface-raised); }
+.reaction-icon {
+  display: block;
+  width: 46px;
+  height: 46px;
+  position: relative;
+}
+.seal {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  outline: 1.5px solid var(--surface-raised);
+}
 .seal:first-child { left:0; top:1px; }
 .seal:nth-child(2) { right:0; bottom:1px; }
 .seal :deep(.game-icon) { color:inherit; }

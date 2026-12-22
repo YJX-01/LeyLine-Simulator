@@ -19,5 +19,14 @@ const description = computed(() => {
   </div>
 </template>
 <style scoped>
-.character-equipment-icons { display:flex; flex:none; align-items:center; justify-content:flex-start; gap:12px; padding:3px 2px; width:max-content; max-width:100%; }
+.character-equipment-icons {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 3px 2px;
+  width: max-content;
+  max-width: 100%;
+}
 </style>

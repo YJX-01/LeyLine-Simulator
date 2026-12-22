@@ -161,14 +161,46 @@ function entryTooltip(entry: EffectAttributionResult['entries'][number]): string
   --tone-deep: var(--element-anemo-deep);
 }
 
-.tone-anemo { --tone-primary: var(--element-anemo-primary); --tone-light: var(--element-anemo-light); --tone-deep: var(--element-anemo-deep); }
-.tone-geo { --tone-primary: var(--element-geo-primary); --tone-light: var(--element-geo-light); --tone-deep: var(--element-geo-deep); }
-.tone-electro { --tone-primary: var(--element-electro-primary); --tone-light: var(--element-electro-light); --tone-deep: var(--element-electro-deep); }
-.tone-dendro { --tone-primary: var(--element-dendro-primary); --tone-light: var(--element-dendro-light); --tone-deep: var(--element-dendro-deep); }
-.tone-hydro { --tone-primary: var(--element-hydro-primary); --tone-light: var(--element-hydro-light); --tone-deep: var(--element-hydro-deep); }
-.tone-pyro { --tone-primary: var(--element-pyro-primary); --tone-light: var(--element-pyro-light); --tone-deep: var(--element-pyro-deep); }
-.tone-cryo { --tone-primary: var(--element-cryo-primary); --tone-light: var(--element-cryo-light); --tone-deep: var(--element-cryo-deep); }
-.tone-neutral { --tone-primary: var(--muted); --tone-light: var(--surface-subtle); --tone-deep: var(--ink); }
+.tone-anemo {
+  --tone-primary: var(--element-anemo-primary);
+  --tone-light: var(--element-anemo-light);
+  --tone-deep: var(--element-anemo-deep);
+}
+.tone-geo {
+  --tone-primary: var(--element-geo-primary);
+  --tone-light: var(--element-geo-light);
+  --tone-deep: var(--element-geo-deep);
+}
+.tone-electro {
+  --tone-primary: var(--element-electro-primary);
+  --tone-light: var(--element-electro-light);
+  --tone-deep: var(--element-electro-deep);
+}
+.tone-dendro {
+  --tone-primary: var(--element-dendro-primary);
+  --tone-light: var(--element-dendro-light);
+  --tone-deep: var(--element-dendro-deep);
+}
+.tone-hydro {
+  --tone-primary: var(--element-hydro-primary);
+  --tone-light: var(--element-hydro-light);
+  --tone-deep: var(--element-hydro-deep);
+}
+.tone-pyro {
+  --tone-primary: var(--element-pyro-primary);
+  --tone-light: var(--element-pyro-light);
+  --tone-deep: var(--element-pyro-deep);
+}
+.tone-cryo {
+  --tone-primary: var(--element-cryo-primary);
+  --tone-light: var(--element-cryo-light);
+  --tone-deep: var(--element-cryo-deep);
+}
+.tone-neutral {
+  --tone-primary: var(--muted);
+  --tone-light: var(--surface-subtle);
+  --tone-deep: var(--ink);
+}
 
 
 

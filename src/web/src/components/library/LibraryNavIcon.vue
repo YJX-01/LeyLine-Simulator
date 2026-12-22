@@ -11,5 +11,11 @@ defineProps<{kind:string}>();
   </svg>
 </template>
 <style scoped>
-.library-nav-icon { fill:none; stroke:currentColor; stroke-width:1.55; stroke-linecap:round; stroke-linejoin:round; }
+.library-nav-icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.55;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 </style>

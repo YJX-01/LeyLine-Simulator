@@ -129,5 +129,9 @@ const clearPreview = computed(() => {
 </template>
 
 <style scoped>
-.detail-feedback { margin-bottom:8px; color:var(--element-anemo-deep); font-size:var(--font-body); }
+.detail-feedback {
+  margin-bottom: 8px;
+  color: var(--element-anemo-deep);
+  font-size: var(--font-body);
+}
 </style>

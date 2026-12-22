@@ -52,5 +52,74 @@ onMounted(async () => {
   </section>
 </template>
 <style scoped>
-.third-party-credits { display:grid; gap:16px; }.third-party-credits > button { justify-self:start; }.credit-actions { display:flex; gap:8px; flex-wrap:wrap; }.credit-table { overflow:auto; max-height:40vh; }table { width:100%; border-collapse:collapse; text-align:left; }th,td { padding:8px; border-bottom:1px solid var(--line); }th { position:sticky; top:0; background:var(--surface); }small,code { display:block; color:var(--muted); }code { overflow-wrap:anywhere; font-size:var(--font-body); }article { display:grid; gap:6px; padding-block:10px; border-top:1px solid var(--line); }article button { justify-self:start; }.license-reader { border:1px solid var(--line); border-radius:8px; padding:12px; }.license-reader-heading { display:flex; justify-content:space-between; gap:12px; align-items:center; }pre { white-space:pre-wrap; overflow-wrap:anywhere; max-height:48vh; overflow:auto; font-size:var(--font-body); padding-block:12px; }.native-notices { color:var(--muted); font-size:var(--font-body); }
+.third-party-credits {
+  display: grid;
+  gap: 16px;
+}
+.third-party-credits > button {
+  justify-self: start;
+}
+.credit-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.credit-table {
+  overflow: auto;
+  max-height: 40vh;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+th, td {
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+}
+th {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+}
+small, code {
+  display: block;
+  color: var(--muted);
+}
+code {
+  overflow-wrap: anywhere;
+  font-size: var(--font-body);
+}
+article {
+  display: grid;
+  gap: 6px;
+  padding-block: 10px;
+  border-top: 1px solid var(--line);
+}
+article button {
+  justify-self: start;
+}
+.license-reader {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+}
+.license-reader-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 48vh;
+  overflow: auto;
+  font-size: var(--font-body);
+  padding-block: 12px;
+}
+.native-notices {
+  color: var(--muted);
+  font-size: var(--font-body);
+}
 </style>

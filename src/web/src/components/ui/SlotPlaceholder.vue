@@ -8,6 +8,23 @@ defineProps<{ label?: string }>();
   </span>
 </template>
 <style scoped>
-.slot-placeholder { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-width:0; width:100%; color:var(--muted); }
-.slot-caption { display:flex; align-items:center; justify-content:center; gap:2px; font-size:var(--font-body); font-weight:700; color:var(--ink); }
+.slot-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  width: 100%;
+  color: var(--muted);
+}
+.slot-caption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: var(--font-body);
+  font-weight: 700;
+  color: var(--ink);
+}
 </style>

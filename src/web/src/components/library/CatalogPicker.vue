@@ -21,4 +21,47 @@ defineExpose({show,focus});
     </component>
   </div>
 </template>
-<style scoped>.catalog-picker { display:grid; gap:7px; min-width:0; font-size:var(--font-control); font-weight:700; }.catalog-picker.triggerless { display:contents; }.catalog-trigger { --button-hover-border:var(--element-hydro-primary); height:40px; font-size:var(--font-control); font-weight:700; justify-content:flex-start; gap:8px; min-width:0; padding:0 30px 0 10px; background:var(--surface-raised); }.catalog-trigger[aria-invalid=true] { --button-hover-border:var(--element-pyro-primary); border-color:var(--element-pyro-primary); background:var(--element-pyro-light); outline:2px solid var(--element-pyro-primary); outline-offset:3px; }.catalog-trigger > span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }.catalog-trigger > svg { flex:none; margin-left:auto; }.catalog-choice { grid-column:1/-1; }.catalog-back { margin:0 0 12px auto; }</style>
+<style scoped>.catalog-picker {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  font-size: var(--font-control);
+  font-weight: 700;
+}
+.catalog-picker.triggerless {
+  display: contents;
+}
+.catalog-trigger {
+  --button-hover-border: var(--element-hydro-primary);
+  height: 40px;
+  font-size: var(--font-control);
+  font-weight: 700;
+  justify-content: flex-start;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 30px 0 10px;
+  background: var(--surface-raised);
+}
+.catalog-trigger[aria-invalid=true] {
+  --button-hover-border: var(--element-pyro-primary);
+  border-color: var(--element-pyro-primary);
+  background: var(--element-pyro-light);
+  outline: 2px solid var(--element-pyro-primary);
+  outline-offset: 3px;
+}
+.catalog-trigger > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.catalog-trigger > svg {
+  flex: none;
+  margin-left: auto;
+}
+.catalog-choice {
+  grid-column: 1/-1;
+}
+.catalog-back {
+  margin: 0 0 12px auto;
+}</style>

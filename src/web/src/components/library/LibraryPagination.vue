@@ -11,8 +11,30 @@ const emit=defineEmits<{'update:page':[page:number]}>();
   </nav>
 </template>
 <style scoped>
-.library-pagination { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:12px; margin-top:20px; font-size:var(--font-control); font-weight:700; font-variant-numeric:tabular-nums; }
+.library-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+  font-size: var(--font-control);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
 .library-pagination > button { font-size:var(--font-control); font-weight:700; }
-.library-pagination :deep(.number-stepper) { --control-height:32px; width:120px; height:32px; min-height:32px; }.library-pagination :deep(.number-stepper button) { font-size:20px; font-weight:700; }.library-pagination :deep(input) { font-size:16px; }
+.library-pagination :deep(.number-stepper) {
+  --control-height: 32px;
+  width: 120px;
+  height: 32px;
+  min-height: 32px;
+}
+.library-pagination :deep(.number-stepper button) {
+  font-size: 20px;
+  font-weight: 700;
+}
+.library-pagination :deep(input) {
+  font-size: 16px;
+}
 @media(max-width:500px) { .library-pagination { gap:6px; }.library-pagination :deep(.number-stepper) { width:104px; } }
 </style>

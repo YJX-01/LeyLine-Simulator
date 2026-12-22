@@ -639,7 +639,11 @@ function handleSubLanePointerDown(event: PointerEvent, actorId: string) {
 .h-sub-head:hover .head-icon-btn,
 .head-icon-btn:focus-visible,
 .head-icon-btn[aria-pressed='true'] { opacity: 1; }
-.head-icon-btn:hover { background: var(--surface-subtle); border-color: var(--line); color: var(--ink); }
+.head-icon-btn:hover {
+  background: var(--surface-subtle);
+  border-color: var(--line);
+  color: var(--ink);
+}
 .head-icon-btn[aria-pressed='true'] {
   --button-hover-border: var(--element-pyro-primary);
   background: var(--element-pyro-light);

@@ -14,5 +14,17 @@ const emit=defineEmits<{save:[];continue:[];discard:[]}>();
   </WorkbenchDialog>
 </template>
 <style scoped>
-p { margin:0; }.unsaved-actions .ui-action { font-size:var(--font-control); font-weight:700; }.unsaved-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; }
+p {
+  margin: 0;
+}
+.unsaved-actions .ui-action {
+  font-size: var(--font-control);
+  font-weight: 700;
+}
+.unsaved-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
 </style>

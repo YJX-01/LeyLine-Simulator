@@ -123,5 +123,29 @@ function select(item:AccountArtifact){draft.value.items=[...draft.value.items.fi
   </WorkbenchDialog>
 </template>
 <style scoped>
-.combination-name-row { margin-bottom:20px; }.combination-effective { display:grid; gap:12px; margin-top:20px; border-top:1px solid var(--line); padding-top:16px; }.combination-rolls { display:grid; gap:8px; border-top:1px solid var(--line); padding-top:16px; }.combination-effective h3 { font-size:var(--font-control); margin:0; }
-.combination-reference-row { display:flex; align-items:center; flex-wrap:wrap; gap:8px 16px; }</style>
+.combination-name-row {
+  margin-bottom: 20px;
+}
+.combination-effective {
+  display: grid;
+  gap: 12px;
+  margin-top: 20px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.combination-rolls {
+  display: grid;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.combination-effective h3 {
+  font-size: var(--font-control);
+  margin: 0;
+}
+.combination-reference-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}</style>

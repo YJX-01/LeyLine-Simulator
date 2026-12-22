@@ -304,7 +304,11 @@ function removeTeam() {
 </template>
 
 <style scoped>
-.team-form { display:grid; gap:16px; min-width:0; }
+.team-form {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
 @media(max-width:850px) {
   .team-editor > :deep(header) { grid-template-columns:72px minmax(0,1fr) 72px; }
   .team-editor > :deep(header .dialog-trailing) { display:flex; }

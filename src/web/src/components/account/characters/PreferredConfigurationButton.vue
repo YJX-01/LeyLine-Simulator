@@ -15,5 +15,12 @@ button.preferred-pin {
   border:0; border-radius:4px; color:var(--muted); background:transparent;
 }
 button.preferred-pin:is(:hover,:focus-visible) { color:var(--element-anemo-deep); background:var(--element-anemo-light); }
-svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linejoin:round; }
+svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
 </style>

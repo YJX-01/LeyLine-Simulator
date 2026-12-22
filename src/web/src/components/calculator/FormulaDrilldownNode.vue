@@ -232,22 +232,86 @@ function cardInlineMeta(item: FormulaNode): string | undefined {
 </template>
 
 <style scoped>
-.tone-base { --tone-primary: var(--element-anemo-primary); --tone-light: var(--element-anemo-light); --tone-deep: var(--element-anemo-deep, var(--ink)); }
-.tone-bonus { --tone-primary: var(--element-pyro-primary); --tone-light: var(--element-pyro-light); --tone-deep: var(--element-pyro-deep, var(--ink)); }
-.tone-crit { --tone-primary: var(--element-geo-primary); --tone-light: var(--element-geo-light); --tone-deep: var(--element-geo-deep, var(--ink)); }
-.tone-defense { --tone-primary: var(--element-hydro-primary); --tone-light: var(--element-hydro-light); --tone-deep: var(--element-hydro-deep, var(--ink)); }
-.tone-resistance { --tone-primary: var(--element-cryo-primary); --tone-light: var(--element-cryo-light); --tone-deep: var(--element-cryo-deep, var(--ink)); }
-.tone-reaction { --tone-primary: var(--element-electro-primary); --tone-light: var(--element-electro-light); --tone-deep: var(--element-electro-deep, var(--ink)); }
-.tone-elevation { --tone-primary: var(--element-dendro-primary); --tone-light: var(--element-dendro-light); --tone-deep: var(--element-dendro-deep, var(--ink)); }
-.tone-stat { --tone-primary: #5D76B8; --tone-light: #EAEFF9; --tone-deep: #344B87; }
-.tone-white { --tone-primary: #4E8A8E; --tone-light: #E4F2F2; --tone-deep: #295D61; }
-.tone-percent { --tone-primary: #C8844E; --tone-light: #FBF0E4; --tone-deep: #8C5123; }
-.tone-flat { --tone-primary: #BE6E86; --tone-light: #F9EBF0; --tone-deep: #863D55; }
-.tone-artifact { --tone-primary: #A66BA8; --tone-light: #F5EBF6; --tone-deep: #6E3A70; }
-.tone-mastery { --tone-primary: #6D7AC7; --tone-light: #ECEEFA; --tone-deep: #414D91; }
-.tone-authority { --tone-primary: #B5893D; --tone-light: #F8F0DC; --tone-deep: #745218; }
-.tone-buff { --tone-primary: #63966F; --tone-light: #E8F3EB; --tone-deep: #356341; }
-.tone-neutral { --tone-primary: #7B8B84; --tone-light: #EEF2EE; --tone-deep: #4A5A54; }
+.tone-base {
+  --tone-primary: var(--element-anemo-primary);
+  --tone-light: var(--element-anemo-light);
+  --tone-deep: var(--element-anemo-deep, var(--ink));
+}
+.tone-bonus {
+  --tone-primary: var(--element-pyro-primary);
+  --tone-light: var(--element-pyro-light);
+  --tone-deep: var(--element-pyro-deep, var(--ink));
+}
+.tone-crit {
+  --tone-primary: var(--element-geo-primary);
+  --tone-light: var(--element-geo-light);
+  --tone-deep: var(--element-geo-deep, var(--ink));
+}
+.tone-defense {
+  --tone-primary: var(--element-hydro-primary);
+  --tone-light: var(--element-hydro-light);
+  --tone-deep: var(--element-hydro-deep, var(--ink));
+}
+.tone-resistance {
+  --tone-primary: var(--element-cryo-primary);
+  --tone-light: var(--element-cryo-light);
+  --tone-deep: var(--element-cryo-deep, var(--ink));
+}
+.tone-reaction {
+  --tone-primary: var(--element-electro-primary);
+  --tone-light: var(--element-electro-light);
+  --tone-deep: var(--element-electro-deep, var(--ink));
+}
+.tone-elevation {
+  --tone-primary: var(--element-dendro-primary);
+  --tone-light: var(--element-dendro-light);
+  --tone-deep: var(--element-dendro-deep, var(--ink));
+}
+.tone-stat {
+  --tone-primary: #5D76B8;
+  --tone-light: #EAEFF9;
+  --tone-deep: #344B87;
+}
+.tone-white {
+  --tone-primary: #4E8A8E;
+  --tone-light: #E4F2F2;
+  --tone-deep: #295D61;
+}
+.tone-percent {
+  --tone-primary: #C8844E;
+  --tone-light: #FBF0E4;
+  --tone-deep: #8C5123;
+}
+.tone-flat {
+  --tone-primary: #BE6E86;
+  --tone-light: #F9EBF0;
+  --tone-deep: #863D55;
+}
+.tone-artifact {
+  --tone-primary: #A66BA8;
+  --tone-light: #F5EBF6;
+  --tone-deep: #6E3A70;
+}
+.tone-mastery {
+  --tone-primary: #6D7AC7;
+  --tone-light: #ECEEFA;
+  --tone-deep: #414D91;
+}
+.tone-authority {
+  --tone-primary: #B5893D;
+  --tone-light: #F8F0DC;
+  --tone-deep: #745218;
+}
+.tone-buff {
+  --tone-primary: #63966F;
+  --tone-light: #E8F3EB;
+  --tone-deep: #356341;
+}
+.tone-neutral {
+  --tone-primary: #7B8B84;
+  --tone-light: #EEF2EE;
+  --tone-deep: #4A5A54;
+}
 
 .cascade-layer {
   display: grid;

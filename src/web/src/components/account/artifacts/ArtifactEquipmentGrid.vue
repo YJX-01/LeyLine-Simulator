@@ -24,12 +24,53 @@ function keyboard(event:KeyboardEvent,slot:AccountSlot,enabled?:boolean){if(enab
   </article></div></div>
 </template>
 <style scoped>
-.equipment-grid { container-type:inline-size; container-name:equipment; min-width:0; width:100%; }
-.equipment-list { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:12px; max-width:864px; margin-inline:auto; }.equipment-list article { grid-column:span 2; position:relative; min-height:132px; box-sizing:border-box; }.equipment-list article:nth-child(4) { grid-column:2/span 2; }.equipment-list article:nth-child(5) { grid-column:4/span 2; }
-.empty-artifact { display:flex; align-items:center; justify-content:center; width:100%; min-height:112px; height:112px; padding:0; border:0; background:transparent; color:var(--muted); }.empty-artifact:disabled { opacity:.6; }
+.equipment-grid {
+  container-type: inline-size;
+  container-name: equipment;
+  min-width: 0;
+  width: 100%;
+}
+.equipment-list {
+  display: grid;
+  grid-template-columns: repeat(6,minmax(0,1fr));
+  gap: 12px;
+  max-width: 864px;
+  margin-inline: auto;
+}
+.equipment-list article {
+  grid-column: span 2;
+  position: relative;
+  min-height: 132px;
+  box-sizing: border-box;
+}
+.equipment-list article:nth-child(4) {
+  grid-column: 2/span 2;
+}
+.equipment-list article:nth-child(5) {
+  grid-column: 4/span 2;
+}
+.empty-artifact {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 112px;
+  height: 112px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+.empty-artifact:disabled {
+  opacity: .6;
+}
 @container equipment (max-width:863px) { .equipment-list { grid-template-columns:repeat(2,minmax(0,1fr)); max-width:572px; }.equipment-list article,.equipment-list article:nth-child(4),.equipment-list article:nth-child(5) { grid-column:auto; } }
 @container equipment (max-width:571px) { .equipment-list { grid-template-columns:minmax(0,1fr); max-width:280px; } }
-.equipment-grid.compact > .equipment-list { grid-template-columns:repeat(5,minmax(0,1fr)); max-width:none; gap:8px; }
+.equipment-grid.compact > .equipment-list {
+  grid-template-columns: repeat(5,minmax(0,1fr));
+  max-width: none;
+  gap: 8px;
+}
 .equipment-grid.compact > .equipment-list > article { grid-column:auto; min-height:80px; }
 .equipment-grid.compact .empty-artifact { height:64px; min-height:64px; }
 @container equipment (max-width:991px) { .equipment-grid.compact > .equipment-list { grid-template-columns:repeat(3,minmax(0,1fr)); } }

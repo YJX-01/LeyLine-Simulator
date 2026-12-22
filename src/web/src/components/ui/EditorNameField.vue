@@ -22,6 +22,17 @@ const emit = defineEmits<{ 'update:modelValue': [value: string]; generate: [] }>
 </template>
 
 <style scoped>
-.editor-name-row { display:flex; flex-wrap:wrap; align-items:end; gap:8px 12px; min-width:0; }
-.editor-name-row > label { flex:1 1 240px; min-width:0; font-size:var(--font-control); font-weight:700; }
+.editor-name-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px 12px;
+  min-width: 0;
+}
+.editor-name-row > label {
+  flex: 1 1 240px;
+  min-width: 0;
+  font-size: var(--font-control);
+  font-weight: 700;
+}
 </style>

@@ -156,20 +156,97 @@ function handleCardMenuSelect(action: string) {
 </template>
 
 <style scoped>
-.meta-chip { display:inline-flex; align-items:center; height:24px; padding:0 8px; border-radius:var(--control-radius); background:var(--neutral-canvas); border:1px solid var(--line); color:var(--muted); font-size:var(--font-body); font-weight:600; white-space:nowrap; }
+.meta-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: var(--control-radius);
+  background: var(--neutral-canvas);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--font-body);
+  font-weight: 600;
+  white-space: nowrap;
+}
 .account-picker-dialog { display:grid; gap:14px; }
-.account-cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr)); gap:12px; min-width:0; }
-.account-card { position:relative; display:grid; align-content:start; gap:10px; padding:14px; background:var(--surface); min-width:0; }
+.account-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill,minmax(min(100%,260px),1fr));
+  gap: 12px;
+  min-width: 0;
+}
+.account-card {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 14px;
+  background: var(--surface);
+  min-width: 0;
+}
 .account-card:has(> .card-detail-target:focus-visible) { outline:2px solid var(--focus); outline-offset:2px; }
 .account-card[data-current=true] { background:var(--element-anemo-light); }
-.account-card-top { display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; }
-.account-card-title { display:flex; align-items:center; flex-wrap:wrap; gap:6px; min-width:0; }
-.account-card-title strong { font-size:var(--font-control); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:152px; }
-.card-menu-trigger { position:relative; z-index:2; flex-shrink:0; }
-.account-card-meta { display:flex; align-items:center; justify-content:space-between; gap:8px; color:var(--muted); font-size:var(--font-body); }
-.account-card-note { color:var(--element-geo-deep); background:var(--element-geo-light); border-radius:var(--control-radius); padding:4px 8px; font-size:var(--font-body); overflow-wrap:anywhere; }
-.account-card-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin:0; padding-top:8px; border-top:1px solid var(--line); }
-.account-card-stats > div { display:grid; gap:2px; min-width:0; }
+.account-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.account-card-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+.account-card-title strong {
+  font-size: var(--font-control);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 152px;
+}
+.card-menu-trigger {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+}
+.account-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  font-size: var(--font-body);
+}
+.account-card-note {
+  color: var(--element-geo-deep);
+  background: var(--element-geo-light);
+  border-radius: var(--control-radius);
+  padding: 4px 8px;
+  font-size: var(--font-body);
+  overflow-wrap: anywhere;
+}
+.account-card-stats {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 6px;
+  margin: 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.account-card-stats > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
 .account-card-stats dt { color:var(--muted); font-size:var(--font-body); }
-.account-card-stats dd { margin:0; font-size:var(--font-control); font-weight:700; font-variant-numeric:tabular-nums; }
+.account-card-stats dd {
+  margin: 0;
+  font-size: var(--font-control);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
 </style>

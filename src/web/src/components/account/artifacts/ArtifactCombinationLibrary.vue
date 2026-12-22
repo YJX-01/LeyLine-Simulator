@@ -92,7 +92,48 @@ function closeEditor(deleted=false){creating.value=false;editor.value=undefined;
   </section>
 </template>
 <style scoped>
-.combination-library { display:grid; gap:12px; min-width:0; }.combination-list { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; }.combination-row { position:relative; display:grid; gap:12px; min-width:0; padding:16px; background:var(--surface); }.combination-heading { display:flex; flex-wrap:wrap; align-items:center; gap:12px; }.combination-heading h3 { flex:1; min-width:0; font-size:var(--font-control); margin:0; overflow-wrap:anywhere; }.combination-heading > span,.pick-reference { font-size:var(--font-body); }.stale { color:var(--element-pyro-deep); }.combination-reference { display:flex; align-items:center; margin-left:auto; }
+.combination-library {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.combination-list {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 12px;
+}
+.combination-row {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  background: var(--surface);
+}
+.combination-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.combination-heading h3 {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--font-control);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.combination-heading > span, .pick-reference {
+  font-size: var(--font-body);
+}
+.stale {
+  color: var(--element-pyro-deep);
+}
+.combination-reference {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
 .combination-open:disabled { opacity:1; }
 @media(max-width:600px) { .combination-row { padding:12px; } }
 </style>

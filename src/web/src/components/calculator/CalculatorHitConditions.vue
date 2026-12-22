@@ -342,8 +342,31 @@ function numericStep(min: number, max: number | undefined, integer: boolean | un
 </template>
 
 <style scoped>
-.calculator-conditions { display:grid; grid-template-columns:minmax(0,1fr); min-width:0; padding-top:12px; border-top:1px solid var(--line); }
-.calculator-fields { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr)); gap:10px 12px; align-items:end; }
-.condition-field { display:grid; gap:6px; min-width:0; }
-.condition-label { font-size:var(--font-body); font-weight:700; color:var(--muted); line-height:1.3; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.calculator-conditions {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  min-width: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.calculator-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill,minmax(min(100%,210px),1fr));
+  gap: 10px 12px;
+  align-items: end;
+}
+.condition-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.condition-label {
+  font-size: var(--font-body);
+  font-weight: 700;
+  color: var(--muted);
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 </style>
