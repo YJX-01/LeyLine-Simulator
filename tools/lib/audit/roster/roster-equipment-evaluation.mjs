@@ -98,7 +98,7 @@ function triggerEvent(selector, build, observationUnits) {
     : number(observationUnits[observation.key] ?? 'scalar', observation.test === 'decrease' ? -.1 : .1) } : {};
   const fields = { category: selector.categories?.[0] ?? skill?.category, skillId: selector.skillIds?.[0] ?? skill?.id,
     hitId: selector.hitIds?.[0], actionId: selector.actionIds?.[0], reactionId, reactionElement };
-  return { id: 'trigger', kind: selector.kinds[0], actorId: 'actor', targetIds: selector.target === 'any' ? [] : ['enemy'], timeMs: 0, order: 0,
+  return { id: 'trigger', kind: selector.kinds[0], actorId: 'actor', targetIds: selector.target === 'any' ? [] : ['enemy'], timeMs: 0, order: -1,
     sourceEventIds: [], facts, ...Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== undefined)) };
 }
 
@@ -168,11 +168,12 @@ function evaluateEquipmentCase(engine, build, owner, row, expectedWhite, holderC
     const input = { kind: target ? 'enemy' : 'attribute', key: effect.target.attribute, at: { kind: 'current', phase: 'same' }, ...(target ? {} : { actor: { role: 'recipient' } }) };
     const evaluate = (world, applications, active = true, setConditions = true) => {
       const current = { ...frame, facts: { ...frame.facts }, factOverrides: structuredClone(frame.factOverrides), applications };
-      // This probe supplies an actual trigger event and checks its expiry. A
-      // defaulted manual window fact would override that event in the engine.
-      if (effect.windowFact) {
-        const ownerFacts = current.factOverrides.find(row => row.subject.kind === 'actor' && row.subject.id === 'actor')?.facts;
-        if (ownerFacts) delete ownerFacts[effect.windowFact];
+      // This probe supplies an explicit TimelineBuff interval and checks its expiry.
+      // Explicitly disable the manual windowFact override so interval expiry is tested faithfully.
+      if (effect.windowFact && effect.trigger.kind === 'event') {
+        let ownerRow = current.factOverrides.find(row => row.subject.kind === 'actor' && row.subject.id === 'actor');
+        if (!ownerRow) current.factOverrides.push(ownerRow = { subject: { kind: 'actor', id: 'actor' }, facts: {} });
+        ownerRow.facts[effect.windowFact] = bool(false);
       }
       const trigger = world.events.find(event => event.id === 'trigger'), source = trigger && structuredClone(trigger);
       if (source) world = { ...world, events: world.events.map(event => event === trigger ? source : event) };
@@ -185,7 +186,7 @@ function evaluateEquipmentCase(engine, build, owner, row, expectedWhite, holderC
           current.hit={...current.hit,skillId:burst.id,hitId:hit.id,element:hit.element};
         }
         const real=engine.createStructuredCombatContext(sample.team,setup);
-        return engine.evaluateCombatBindings(sample.team.program,{...real,events:world.events,effectRevisions:world.effectRevisions},{value:input},current);
+        return engine.evaluateCombatBindings(sample.team.program,{...real,events:world.events,buffs:world.buffs,effectRevisions:world.effectRevisions},{value:input},current);
       }
       return engine.evaluateCombatBindings(probeTeam.program, world, { value: input }, current);
     };
@@ -194,8 +195,16 @@ function evaluateEquipmentCase(engine, build, owner, row, expectedWhite, holderC
     let activeContext = probeWorld, sourceId = null;
     if (trigger) {
       const event = triggerEvent(trigger, build, observationUnits);
-      activeContext = { ...probeWorld, events: [event, ...probeWorld.events] };
-      sourceId = event.id;
+      const buffInterval = {
+        id: 'trigger-buff',
+        actorId: 'actor',
+        buff: effect.buff ?? effect.identity,
+        startMs: 0,
+        endMs: effect.lifetime.kind === 'interval' ? effect.lifetime.durationMs : 3600000,
+        parentId: event.id,
+      };
+      activeContext = { ...probeWorld, events: [event, ...probeWorld.events], buffs: [...(probeWorld.buffs ?? []), buffInterval] };
+      sourceId = buffInterval.id;
     }
     const instanceId = engine.calculationEffectInstanceId('actor', effect.buff ?? effect.identity, sourceId);
     const on = evaluate(activeContext, effect.application === 'explicit' ? [{ instanceId, active: true }] : []);

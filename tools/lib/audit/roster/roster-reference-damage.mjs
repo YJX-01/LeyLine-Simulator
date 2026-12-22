@@ -162,7 +162,10 @@ export function referenceDamage(build, talent, hit, setup, request, party, withB
       ? 1 - .14 * (valueOfFact('mualani.biteTargets') - 1) : 1;
     return (base * multiplier * steadyCore + flat) * attackLevel / (attackLevel + enemyLevel * (1 - defenseReduction)) * resistanceFactor * (1 + damageBonus) * strideFactor * biteFactor;
   }
-  const coefficient = family === 'stellar-conduct' ? attachmentRates[valueOfFact('stellarAttachments')]
+  // e5f8a16c moved stellar-conduct attachment scaling into the explicit polar-field buff; base coefficient is 1.
+  const polarFieldActive = (setup.buffs ?? []).some(buff => buff.buff?.id === 'reaction.stellar-conduct.polar-field');
+  const coefficient = family === 'stellar-conduct'
+    ? (polarFieldActive ? attachmentRates[valueOfFact('stellarAttachments')] : 1)
     : reactionConstants.find(entry => entry.formula === family + '-direct' && entry.node === 'reactionCoefficient')?.value;
   const mastery = stats.elementalMastery;
   const blessing = blessings.get(character.id);

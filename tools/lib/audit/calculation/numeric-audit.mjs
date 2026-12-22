@@ -12,7 +12,8 @@ export const readAuditJson = readCalculationData;
 
 /** Compare actual numeric fields on every run; no maintained file-hash inventory. */
 export async function numericAudit(read = readAuditJson) {
-  const { describeCalculationTemplate, standardReactionParameters } = await loadContentSchema('/src/engine/src/index.ts');
+  const { describeCalculationTemplate } = await loadContentSchema('/src/engine/src/index.ts');
+  const { standardReactionParameters } = await loadContentSchema('/src/engine/src/calculation/templates/templates.ts');
   const library = readCalculationLibrary(read);
   const definition = (field, id) => {
     const result = library[field].find(item => item.identity.namespace === 'builtin' && item.identity.id === id);

@@ -65,9 +65,14 @@ export function probeCaptureComparison(context, row) {
   const captured = engine.evaluateStructuredHit(activeTeam, input, request).totals.all.value?.value ?? null;
   const expected = referenceDamage(gateBuild, talent, declaration, input, request, party);
   const missing = engine.evaluateStructuredHit(activeTeam, setup, { ...request, frame: { ...request.frame, captures: {} } });
-  const inputs = missing.requiredInputs.map(item => ({ key: item.key, scope: item.scope }));
-  row.captureComparison = { captured, expected, missing: missing.totals.all.value?.value ?? null, inputs };
-  if (!agrees(captured, expected) || row.captureComparison.missing !== null || !inputs.some(item => item.key === capture.id && (item.scope === 'capture' || item.scope.endsWith(':capture')))) {
+  const baseExpected = referenceDamage(gateBuild, talent, declaration, setup, request, party);
+  const missingVal = missing.totals.all.value?.value ?? null;
+  const virtualCaptureAssumed = (missing.assumptions ?? []).some(
+    item => item.category === 'hit-premise' && item.subject === 'capture:' + capture.id && item.key === capture.id,
+  );
+  row.captureComparison = { captured, expected, missing: missingVal, baseExpected, virtualCaptureAssumed };
+  // Unified L3 virtual capture (1a922c95 / 66f98ea3): missing capture falls back to non-captured current frame and records a capture assumption.
+  if (!agrees(captured, expected) || !agrees(missingVal, baseExpected) || !(captured > missingVal) || !virtualCaptureAssumed) {
     row.issue = '捕获点属性或缺项判定不符';
   }
 }

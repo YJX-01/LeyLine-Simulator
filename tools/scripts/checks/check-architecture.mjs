@@ -28,6 +28,30 @@ const metricsOutArg = cliArgs.find(arg => arg.startsWith('--metrics-out='));
 const metricsOutPath = metricsOutArg ? metricsOutArg.slice('--metrics-out='.length) : undefined;
 const collectMetrics = showReport || showMetrics || Boolean(metricsOutPath);
 const isProductionSource = path => /^src\/(?:schema|game-data|engine|web)\/src\/.*\.(?:ts|vue)$/.test(path);
+const MAX_SOURCE_LINES = 900;
+const FROZEN_OPTIMIZER_LINE_CAP_EXEMPT = new Set([
+  'src/web/src/domain/analysis/optimization.ts',
+]);
+const FROZEN_OPTIMIZER_BAG_EXEMPT = new Set([
+  'src/web/src/domain/analysis/optimization.ts:RunArtifactOptimizationParams',
+  'src/web/src/domain/analysis/types.ts:ArtifactOptimizationOptions',
+]);
+const FROZEN_OPTIMIZER_DEAD_EXPORT_PREFIX = 'src/engine/src/analysis/optimizer/';
+const countTypeLiteralFields = typeNode => {
+  if (!typeNode) return 0;
+  if (ts.isTypeLiteralNode(typeNode)) {
+    return typeNode.members.filter(member => ts.isPropertySignature(member) || ts.isMethodSignature(member)).length;
+  }
+  if (ts.isIntersectionTypeNode(typeNode)) {
+    return typeNode.types.reduce((sum, part) => sum + countTypeLiteralFields(part), 0);
+  }
+  return 0;
+};
+const isPureBarrelIndex = (path, content) => {
+  if (!path.endsWith('/index.ts')) return false;
+  const ast = ts.createSourceFile(path, content, ts.ScriptTarget.Latest, true);
+  return ast.statements.every(st => ts.isExportDeclaration(st));
+};
 const graph = new Map();
 const allImportGraph = new Map();
 const sourceStats = [];
@@ -174,30 +198,31 @@ for (const path of files) {
 }
 for (const path of files) {
   const content = readFileSync(resolve(root, path), 'utf8');
-  if (collectMetrics && isProductionSource(path)) {
+  if (isProductionSource(path)) {
     fileContents.set(path, content);
     const cloneMatches = content.match(/JSON\.parse\(JSON\.stringify/g);
     if (cloneMatches) {
       jsonDeepCloneCount += cloneMatches.length;
       const bucket = path.split('/').slice(0, 4).join('/');
       jsonDeepCloneByDir[bucket] = (jsonDeepCloneByDir[bucket] ?? 0) + cloneMatches.length;
+      fail(path, `production code must not use JSON.parse(JSON.stringify) (${cloneMatches.length} occurrences); use clonePlain or structuredClone`);
     }
-    const isDomainStorageFile = (path.startsWith('src/web/src/stores/') && path !== 'src/web/src/stores/library/library-preferences.ts')
-      || path.startsWith('src/web/src/platform/');
-    if (isDomainStorageFile) {
+    const isWebStorageRestricted = path.startsWith('src/web/src/') && path !== 'src/web/src/stores/library/library-preferences.ts';
+    if (isWebStorageRestricted) {
       const lsMatches = content.match(/\blocalStorage\b/g);
       if (lsMatches) {
         localStorageDomainCount += lsMatches.length;
         localStorageDomainByFile[path] = lsMatches.length;
+        fail(path, `localStorage access is restricted to stores/library/library-preferences.ts (${lsMatches.length} occurrences)`);
       }
     }
-  }
-  if (isProductionSource(path)) {
     const lineCount = content.split(/\r?\n/).length;
-    if (lineCount > 1200) fail(path, `source file exceeds 1200-line maintainability cap (${lineCount} lines)`);
-    if (collectMetrics) {
-      sourceStats.push({ path, lines: lineCount });
-      if (/-helpers\.ts$/.test(path)) helperFiles.push(path);
+    const cap = FROZEN_OPTIMIZER_LINE_CAP_EXEMPT.has(path) ? 1000 : MAX_SOURCE_LINES;
+    if (lineCount > cap) fail(path, `source file exceeds ${cap}-line maintainability cap (${lineCount} lines)`);
+    sourceStats.push({ path, lines: lineCount });
+    if (/-helpers\.ts$/.test(path)) {
+      helperFiles.push(path);
+      fail(path, '*-helpers.ts files are banned; place logic in a domain-named module');
     }
   }
   if(path.startsWith('src/') && /\.(test|spec)\./.test(path))fail(path,'all tests belong under tests/');
@@ -212,7 +237,7 @@ for (const path of files) {
     ? [...content.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map(match => match[1]).join('\n')
     : content;
   const ast = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true);
-  if (collectMetrics && /^src\/(?:schema|game-data|engine)\/src\/.*\.ts$/.test(path) && !path.endsWith('/index.ts')) {
+  if (/^src\/(?:schema|game-data|engine)\/src\/.*\.ts$/.test(path) && !path.endsWith('/index.ts')) {
     for (const st of ast.statements) {
       const isExp = Boolean(st.modifiers?.some(m => m.kind === ts.SyntaxKind.ExportKeyword));
       if (!isExp) continue;
@@ -232,7 +257,7 @@ for (const path of files) {
     if (lines > 250) functionLengths.push({ path, name, lines });
   }
   function visit(node) {
-    if (collectMetrics && isProductionSource(path)) {
+    if (isProductionSource(path)) {
       if (ts.isInterfaceDeclaration(node)) {
         interfaceCount++;
         const isExp = Boolean(node.modifiers?.some(m => m.kind === ts.SyntaxKind.ExportKeyword));
@@ -244,6 +269,9 @@ for (const path of files) {
         const fields = node.members.filter(member => ts.isPropertySignature(member) || ts.isMethodSignature(member)).length;
         if (/(?:Options|Context|Deps|Params)$/.test(name)) {
           bagInterfaces.push({ path, name, fields });
+          if (fields > 8 && !FROZEN_OPTIMIZER_BAG_EXEMPT.has(`${path}:${name}`)) {
+            fail(path, `parameter-bag interface ${name} exceeds 8 fields (${fields})`);
+          }
         }
         if (fields > 15) {
           fatInterfaces.push({ path, name, fields });
@@ -251,11 +279,22 @@ for (const path of files) {
       } else if (ts.isTypeAliasDeclaration(node)) {
         typeAliasCount++;
         if (node.modifiers?.some(m => m.kind === ts.SyntaxKind.ExportKeyword)) exportedTypeAliasCount++;
-      } else if (ts.isFunctionDeclaration(node) && node.name && node.body) {
+        const name = node.name.text;
+        const fields = countTypeLiteralFields(node.type);
+        if (fields > 0 && /(?:Options|Context|Deps|Params)$/.test(name)) {
+          bagInterfaces.push({ path, name, fields });
+          if (fields > 8 && !FROZEN_OPTIMIZER_BAG_EXEMPT.has(`${path}:${name}`)) {
+            fail(path, `parameter-bag type ${name} exceeds 8 fields (${fields})`);
+          }
+        }
+        if (fields > 15) {
+          fatInterfaces.push({ path, name, fields });
+        }
+      } else if (collectMetrics && ts.isFunctionDeclaration(node) && node.name && node.body) {
         recordFunctionLength(node, node.name.text);
-      } else if (ts.isMethodDeclaration(node) && node.body) {
+      } else if (collectMetrics && ts.isMethodDeclaration(node) && node.body) {
         recordFunctionLength(node, node.name.getText(ast));
-      } else if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer
+      } else if (collectMetrics && ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer
         && (ts.isArrowFunction(node.initializer) || ts.isFunctionExpression(node.initializer))) {
         recordFunctionLength(node.initializer, node.name.text);
       }
@@ -307,6 +346,59 @@ function findCycles(targetGraph, label) {
 }
 findCycles(graph, 'runtime import cycle');
 findCycles(allImportGraph, 'all-import cycle (including type)');
+
+// Default blocking architecture gates upgraded in R4 Track 5.
+const pagesFilesAll = sourceStats.map(s => s.path).filter(p => p.startsWith('src/web/src/pages/'));
+const shellContentAll = fileContents.get('src/web/src/pages/WorkspaceShell.vue') ?? '';
+const shellVueTargetsAll = new Set(
+  [...shellContentAll.matchAll(/import\(\s*['"](\.\/[^'"]+\.vue)['"]\s*\)/g)].map(m => portable(resolve(root, 'src/web/src/pages', m[1]))),
+);
+const allowedPageEntriesAll = new Set(['src/web/src/pages/WorkspaceShell.vue', 'src/web/src/pages/workspace/workspace-pages.ts', ...shellVueTargetsAll]);
+for (const p of pagesFilesAll) {
+  if (p.endsWith('.ts') && p !== 'src/web/src/pages/workspace/workspace-pages.ts') {
+    fail(p, 'pages/ must not contain business logic .ts files; move to domain/ or composables/');
+  }
+  if (p.endsWith('.vue') && !allowedPageEntriesAll.has(p)) {
+    fail(p, 'pages/ must contain only WorkspaceShell.vue and top-level route pages; move subviews/dialogs to components/');
+  }
+}
+for (const [name, locs] of interfaceLocations.entries()) {
+  if (locs.size > 1) {
+    fail([...locs].sort()[0], `duplicate cross-file interface name ${name} declared in: ${[...locs].sort().join(', ')}`);
+  }
+}
+const prodTokenCount = new Map();
+const prodTokenFirstFile = new Map();
+for (const [p, text] of fileContents.entries()) {
+  if (isPureBarrelIndex(p, text)) continue;
+  const seen = new Set(text.match(/\b[A-Za-z_$][A-Za-z0-9_$]*\b/g) ?? []);
+  for (const tok of seen) {
+    prodTokenCount.set(tok, (prodTokenCount.get(tok) ?? 0) + 1);
+    if (!prodTokenFirstFile.has(tok)) prodTokenFirstFile.set(tok, p);
+  }
+}
+const testTokenSet = new Set();
+for (const p of files) {
+  if (!p.startsWith('tests/')) continue;
+  const text = readFileSync(resolve(root, p), 'utf8');
+  for (const tok of text.match(/\b[A-Za-z_$][A-Za-z0-9_$]*\b/g) ?? []) testTokenSet.add(tok);
+}
+const blockingDeadExports = [];
+let globalTestOnlyExportCount = 0;
+for (const ex of declaredExports) {
+  const cnt = prodTokenCount.get(ex.name) ?? 0;
+  const usedOutsideDeclFile = cnt > 1 || (cnt === 1 && prodTokenFirstFile.get(ex.name) !== ex.path);
+  if (!usedOutsideDeclFile) {
+    if (testTokenSet.has(ex.name)) globalTestOnlyExportCount++;
+    else {
+      blockingDeadExports.push(ex);
+      if (!ex.path.startsWith(FROZEN_OPTIMIZER_DEAD_EXPORT_PREFIX)) {
+        fail(ex.path, `unused production export ${ex.name} (${ex.kind})`);
+      }
+    }
+  }
+}
+
 if (errors.length) {
   console.error(errors.join('\n'));
   process.exitCode = 1;
@@ -369,41 +461,11 @@ function computeMetrics() {
   }
   singleImporterFragments.sort((a, b) => a.lines - b.lines || a.path.localeCompare(b.path));
 
-  const pagesFiles = sourceStats.map(s => s.path).filter(p => p.startsWith('src/web/src/pages/'));
-  const shellContent = fileContents.get('src/web/src/pages/WorkspaceShell.vue') ?? '';
-  const shellVueTargets = new Set(
-    [...shellContent.matchAll(/import\(\s*['"](\.\/[^'"]+\.vue)['"]\s*\)/g)].map(m => portable(resolve(root, 'src/web/src/pages', m[1]))),
-  );
-  const allowedPageEntries = new Set(['src/web/src/pages/WorkspaceShell.vue', 'src/web/src/pages/workspace/workspace-pages.ts', ...shellVueTargets]);
+  const pagesFiles = pagesFilesAll;
   const pagesTsFiles = pagesFiles.filter(p => p.endsWith('.ts') && p !== 'src/web/src/pages/workspace/workspace-pages.ts');
-  const nonTopLevelVue = pagesFiles.filter(p => p.endsWith('.vue') && !allowedPageEntries.has(p));
-
-  const tokenCountProd = new Map();
-  const tokenFilesProd = new Map();
-  for (const [p, text] of fileContents.entries()) {
-    if (p.endsWith('/index.ts')) continue;
-    const seen = new Set(text.match(/\b[A-Za-z_$][A-Za-z0-9_$]*\b/g) ?? []);
-    for (const tok of seen) {
-      tokenCountProd.set(tok, (tokenCountProd.get(tok) ?? 0) + 1);
-      if (!tokenFilesProd.has(tok)) tokenFilesProd.set(tok, p);
-    }
-  }
-  const testTokens = new Set();
-  for (const p of files) {
-    if (!p.startsWith('tests/')) continue;
-    const text = readFileSync(resolve(root, p), 'utf8');
-    for (const tok of text.match(/\b[A-Za-z_$][A-Za-z0-9_$]*\b/g) ?? []) testTokens.add(tok);
-  }
-  const deadExports = [];
-  let testOnlyExportCount = 0;
-  for (const ex of declaredExports) {
-    const cnt = tokenCountProd.get(ex.name) ?? 0;
-    const usedOutsideDeclFile = cnt > 1 || (cnt === 1 && tokenFilesProd.get(ex.name) !== ex.path);
-    if (!usedOutsideDeclFile) {
-      if (testTokens.has(ex.name)) testOnlyExportCount++;
-      else deadExports.push(ex);
-    }
-  }
+  const nonTopLevelVue = pagesFiles.filter(p => p.endsWith('.vue') && !allowedPageEntriesAll.has(p));
+  const deadExports = blockingDeadExports;
+  const testOnlyExportCount = globalTestOnlyExportCount;
 
   const allEdges = [...allImportGraph.values()].reduce((sum, targets) => sum + targets.size, 0);
   const sortedFunctions = [...functionLengths].sort((a, b) => b.lines - a.lines || a.path.localeCompare(b.path));
