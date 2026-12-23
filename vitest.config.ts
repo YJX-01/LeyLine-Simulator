@@ -1,6 +1,7 @@
-import { catalogPlugin } from './tools/scripts/build/catalog-plugin.mjs';
-import { defineConfig } from 'vitest/config';
 import { resolve } from 'node:path';
+import { defineConfig } from 'vitest/config';
+import { catalogPlugin } from './tools/lib/build/catalog-plugin.mjs';
+
 export default defineConfig({
   plugins: [catalogPlugin()],
   resolve: {

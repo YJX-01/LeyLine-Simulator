@@ -1,10 +1,10 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
 import { readCalculationLibrary } from '../../../tools/lib/catalog/calculation-library.mjs';
 import { readCalculationData } from '../../../tools/lib/catalog/catalog-data.mjs';
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
-import { loadContentSchema } from '../../../tools/lib/catalog/load-content-schema.mjs';
+import { loadWorkspaceModule } from '../../../tools/lib/shared/module-loader.mjs';
 
-const engine = await loadContentSchema('/src/engine/src/index.ts');
+const engine = await loadWorkspaceModule('/src/engine/src/index.ts');
 const sourceLibrary = readCalculationLibrary();
 
 function closureFor(library, roots) {
@@ -35,15 +35,18 @@ test('a real Nahida formula closure compiles and evaluates after an offline JSON
   assert.equal(compiled.ok, true);
   const nahida = readCalculationData('src/game-data/data/characters/nahida.json');
   const result = engine.evaluateFormula(compiled.program, reference, {
-    attack: { kind: 'quantity', unit: 'attack', value: nahida.attributes.base.attack }, em: { kind: 'quantity', unit: 'elementalMastery', value: 0 },
-    attackRate: { kind: 'quantity', unit: 'scalar', value: 1.032 }, emRate: { kind: 'quantity', unit: 'scalar', value: 2.064 },
+    attack: { kind: 'quantity', unit: 'attack', value: nahida.attributes.base.attack },
+    em: { kind: 'quantity', unit: 'elementalMastery', value: 0 },
+    attackRate: { kind: 'quantity', unit: 'scalar', value: 1.032 },
+    emRate: { kind: 'quantity', unit: 'scalar', value: 2.064 },
   });
   assert.equal(result.execution, 'complete');
   assert.equal(result.outputs.base.value.value, nahida.attributes.base.attack * 1.032);
 });
 
 test('Jade Cutter effect roots retain their exact transitive HP and ATK attribute dependencies offline', () => {
-  const roots = ['primordialjadecutter.static-hpPercent', 'primordialjadecutter.hp-to-attack.attack'].map(id => ({ namespace: 'builtin', id }));
+  const roots = ['primordialjadecutter.static-hpPercent', 'primordialjadecutter.hp-to-attack.attack']
+    .map(id => ({ namespace: 'builtin', id }));
   const closure = closureFor(sourceLibrary, roots);
   assert.equal(closure.effects.length, 2);
   assert.ok(closure.attributes.some(attribute => attribute.identity.id === 'attribute.whiteHp'));

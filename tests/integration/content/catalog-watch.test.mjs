@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { resolve } from 'node:path';
 import { test } from 'node:test';
-import { catalogPlugin } from '../../../tools/scripts/build/catalog-plugin.mjs';
+import { catalogPlugin } from '../../../tools/lib/build/catalog-plugin.mjs';
 
 test('canonical changes invalidate virtual catalog dependencies with client hot reload disabled', () => {
   const watcher = Object.assign(new EventEmitter(), { add() {} });
@@ -11,7 +11,9 @@ test('canonical changes invalidate virtual catalog dependencies with client hot 
   const invalidated = [];
   const moduleGraph = {
     idToModuleMap: new Map(sources.map(id => [id, { id }])),
-    invalidateModule(module) { invalidated.push(module.id); },
+    invalidateModule(module) {
+      invalidated.push(module.id);
+    },
   };
   catalogPlugin().configureServer({ watcher, moduleGraph, config: { server: { hmr: false } } });
   watcher.emit('change', resolve('src/web/src/pages/calculator/DamageCalculator.vue'));

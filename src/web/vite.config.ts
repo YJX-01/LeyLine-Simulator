@@ -1,8 +1,8 @@
-import { catalogPlugin } from '../../tools/scripts/build/catalog-plugin.mjs';
+import { catalogPlugin } from '../../tools/lib/build/catalog-plugin.mjs';
 import { defineConfig, type Plugin } from 'vite';
 import { serveEnka } from './server/enka.mjs';
 import vue from '@vitejs/plugin-vue';
-import { thirdPartyBundle } from '../../tools/scripts/build/third-party-bundle.mjs';
+import { thirdPartyBundle } from '../../tools/lib/build/third-party-bundle.mjs';
 
 const staticJsonImportWithAttrs = /(from\s+['"][^'"]+\.json['"])\s+with\s*\{\s*type\s*:\s*['"]json['"]\s*\}/g;
 

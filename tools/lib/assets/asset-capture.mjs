@@ -1,12 +1,18 @@
 import { readFileSync } from 'node:fs';
+import { readJson, repoPath } from '../shared/repo.mjs';
 
-const root = new URL('../../data/sources/asset-capture/', import.meta.url);
+const captureDir = 'tools/data/sources/asset-capture';
+
 export function readAssetCapture() {
-  const [header, ...lines] = readFileSync(new URL('inputs.tsv', root), 'utf8').trimEnd().split(/\r?\n/);
+  const raw = readFileSync(repoPath(captureDir, 'inputs.tsv'), 'utf8').trimEnd();
+  const [header, ...lines] = raw.split(/\r?\n/);
   const keys = header.split('\t');
-  const inputs = new Map(lines.map(line => {
-    const row = Object.fromEntries(line.split('\t').map((value, index) => [keys[index], value]));
-    return [row.file, row];
-  }));
-  return { inputs, ...JSON.parse(readFileSync(new URL('settings.json', root), 'utf8')) };
+  const inputs = new Map(
+    lines.map(line => {
+      const cells = line.split('\t');
+      const row = Object.fromEntries(cells.map((value, index) => [keys[index], value]));
+      return [row.file, row];
+    }),
+  );
+  return { inputs, ...readJson(repoPath(captureDir, 'settings.json')) };
 }
