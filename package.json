@@ -20,8 +20,9 @@
     "typecheck": "tsc --noEmit && vue-tsc --noEmit -p src/web/tsconfig.json",
     "format": "node tools/scripts/checks/format-code.mjs --write",
     "test": "vitest run",
-    "test:content": "node --test tests/integration/content/*.test.mjs",
-    "test:e2e": "playwright test"
+    "test:content": "node --test tests/content/*.test.mjs",
+    "test:e2e": "playwright test --project=chromium --workers=1",
+    "test:e2e:prod": "playwright test --config playwright.production.config.ts"
   },
   "devDependencies": {
     "@electron/packager": "^20.3.0",

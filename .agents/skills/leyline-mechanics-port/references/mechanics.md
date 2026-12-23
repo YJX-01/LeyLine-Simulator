@@ -29,7 +29,7 @@
 
 ## 短验证
 
-- 单机制离线集成：`node --test tests/integration/content/mualani-target-decay.test.mjs`
-- 全目录伤害与增益默认值：`pnpm exec vitest run tests/unit/web/domain/calculator-catalog-defaults.test.ts`
-- 属性分域可见性与非面板排除：`pnpm exec vitest run tests/unit/web/domain/buff-domain-visibility.test.ts tests/unit/engine/timeline/cursor-panel-and-offpanel.test.ts`
+- 单机制离线修正矩阵：`node --test tests/content/modifier-matrix.test.mjs`
+- 全目录伤害计算、默认值与条件：`pnpm exec vitest run tests/workflows/damage-calculator.test.ts`
+- Buff、条件与非面板面板读取：`pnpm exec vitest run tests/engine/buffs-and-conditions.test.ts tests/engine/timeline-buffs-and-state.test.ts tests/workflows/formula-and-panel.test.ts`
 - 动作集门禁：`node tools/scripts/checks/audit-character-actions.mjs --check --verbose`

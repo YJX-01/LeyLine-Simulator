@@ -13,7 +13,7 @@
 
 ## Playwright `webServer` 与 Windows 沙箱防卡死指南
 
-1. **严禁与重负载并发**：运行 Playwright 浏览器回归、性能敏感单测（如 `artifact-projection-farming.test.ts`）或 `node tools/scripts/dev/refactor-bench.mjs --compare` 时，必须**独占 CPU 串行执行**，禁止与 `pnpm typecheck`、`pnpm build` 或其他测试并发，否则 Vite 首次冷启动易导致首个 `page.goto('/')` 撞上 90s 超时，或导致性能断言抖动。
+1. **严禁与重负载并发**：运行 Playwright 浏览器回归（`pnpm test:e2e`）、性能基准（`tests/performance/*`）或 `node tools/scripts/dev/refactor-bench.mjs --compare` 时，必须**独占 CPU 串行执行**，禁止与 `pnpm typecheck`、`pnpm build` 或其他测试并发，否则 Vite 首次冷启动易导致首个 `page.goto('/')` 撞上超时，或导致性能断言抖动。
 2. **防止 Playwright `webServer` 清理阶段假死**：在 Windows 沙箱下，Playwright 跑完最后一条用例后，其拉起的 Vite `webServer` 子进程偶发不自动释放句柄，导致命令行不返回 EOF（此时 `artifacts/playwright/results.json` 可能尚未刷新，后台任务会一直挂起）。
    - **排查与定位失败用例**：优先用 `--project=chromium --workers=1 --reporter=line -g "关键词"` 小批定向运行，避免反复全量 50 条耗时过长。
    - **超时保护与及时止损**：为 Playwright 后台命令设置明确 `NotificationTimeoutSeconds`（如 120–300s）；查看日志确认最后一条用例已打印结果却长期无进展时，直接终止残留进程，依据已打印结果或 `test-results/development/*/error-context.md` 继续排查。
@@ -22,7 +22,7 @@
    - `pnpm install` / 变更依赖须在非沙箱下执行，离线重装优先用 `--prefer-offline`（避免缓存缺包时 `--offline` 报错）。
    - `git commit` / `git merge` / `git worktree` 写 `.git/index.lock` 在沙箱遇 `Permission denied` 时，仅对单条 git 写命令提权，不要连带整条命令链提权。
    - 本地起的预览或开发服务在 Windows 沙箱内仅同命令可见；如需用户浏览器直接访问，单条启动命令需非沙箱运行。
-   - `calculator-catalog-defaults.test.ts` 含全目录同步遍历（单用例约 60s），单跑时适当给足 `--testTimeout=30000` 以上并避开并发负载。
+   - 重构后的 `tests/engine/**` 与 `tests/workflows/**` 全局 `testTimeout: 10000` 且严禁单测显式写入 `>=10000` 超时；重负载性能测量已迁至 `tests/performance/`（独立手动运行）。
 
 ## 多代理并行重构与编排技巧
 

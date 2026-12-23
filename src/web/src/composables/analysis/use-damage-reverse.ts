@@ -65,7 +65,15 @@ const ALL_ORDINARY_REACTIONS: readonly ReverseOrdinaryReaction[] = ['none', 'vap
 const ELEMENT_ORDER: readonly Element[] = ['pyro', 'hydro', 'anemo', 'electro', 'dendro', 'cryo', 'geo', 'physical'];
 
 function clonePlain<T>(value: T): T {
-  return structuredClone(toRaw(value));
+  const raw = toRaw(value);
+  if (raw === null || typeof raw !== 'object') return raw;
+  if (Array.isArray(raw)) return raw.map(item => clonePlain(item)) as unknown as T;
+  const out: Record<string, unknown> = {};
+  for (const key of Object.keys(raw as Record<string, unknown>)) {
+    const v = (raw as Record<string, unknown>)[key];
+    if (v !== undefined) out[key] = clonePlain(v);
+  }
+  return out as T;
 }
 
 function parseTargetDamageInput(raw: string | number): number {
@@ -201,7 +209,10 @@ function createReverseWorkerRunner() {
     const worker = activeWorker ?? (activeWorker = new Worker(new URL('../../workers/analysis.worker.ts', import.meta.url), { type: 'module' }));
     worker.onmessage = (event: MessageEvent<AnalysisWorkerResponse>) => {
       if (activeWorker !== worker || event.data.taskId !== activeTaskId) return;
-      if (event.data.kind === 'reverse-progress') { progress.value = event.data.progress; return; }
+      if (event.data.kind === 'reverse-progress') {
+        progress.value = event.data.progress;
+        return;
+      }
       if (event.data.kind !== 'reverse-result') return;
       running.value = false;
       if (event.data.error || !event.data.result) {
@@ -442,7 +453,10 @@ export function useDamageReverse(accountId?: string) {
     actions: {
       prepareDocument: () => document.value,
       install: next => installDocument(next),
-      clearCalculation: () => { sources.clearPendingTeam(); clearSourceDocument(); },
+      clearCalculation: () => {
+        sources.clearPendingTeam();
+        clearSourceDocument();
+      },
       calculate: async () => { worker.clearResult(); },
       showError: cause => { error.value = cause instanceof Error ? cause.message : '操作失败。'; },
     },
@@ -529,12 +543,29 @@ export function useDamageReverse(accountId?: string) {
     searchEstimate, activeHighlightElement, canStart,
     running: worker.running, progress: worker.progress, workerError: worker.workerError, result: worker.result,
     startReverse, cancelReverse: worker.cancelReverse, clearResult: worker.clearResult,
-    resetAll: () => { sourceRead++; sources.clearSourceState(); targetDamageInput.value = ''; critFilter.value = 'any'; includeStandaloneReactions.value = true; enableBinarySearchStacks.value = true; clearSourceDocument(); },
-    loadFromCalculator: () => { const snap = liveCalculatorSnapshot.value; if (snap) { sources.clearSourceState(); installDocument(snap.document); } },
+    resetAll: () => {
+      sourceRead++;
+      sources.clearSourceState();
+      targetDamageInput.value = '';
+      critFilter.value = 'any';
+      includeStandaloneReactions.value = true;
+      enableBinarySearchStacks.value = true;
+      clearSourceDocument();
+    },
+    loadFromCalculator: () => {
+      const snap = liveCalculatorSnapshot.value;
+      if (snap) {
+        sources.clearSourceState();
+        installDocument(snap.document);
+      }
+    },
     selectLockedHit: locked.selectLockedHit, selectLockedReaction: locked.selectLockedReaction, clearLockedHit: locked.clearLockedHit,
     setLockedInput: locked.setLockedInput, setLockedExtraEventField: locked.setLockedExtraEventField,
     setLockedReactionElement: locked.setLockedReactionElement, setLockedStellarStage: locked.setLockedStellarStage,
-    applyBuffConstraints: (next: Record<string, ReverseBuffConstraint>) => { buffConstraints.value = next; picker.value = undefined; },
+    applyBuffConstraints: (next: Record<string, ReverseBuffConstraint>) => {
+      buffConstraints.value = next;
+      picker.value = undefined;
+    },
     onEnemyChange: (nextEnemy: Enemy) => { enemy.value = nextEnemy; },
   };
 }

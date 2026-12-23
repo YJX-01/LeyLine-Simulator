@@ -3,6 +3,7 @@ import { isBuiltin } from 'node:module';
 import { dirname, resolve } from 'node:path';
 import ts from 'typescript';
 import { analyzeFileFormatting } from '../../lib/checks/formatting.mjs';
+import { checkTestAstNode, checkTestFileGates } from '../../lib/checks/test-gates.mjs';
 import { portablePath, readJson, REPO_ROOT, repoPath, walkFiles } from '../../lib/shared/repo.mjs';
 
 const ALLOWED_WORKSPACE_DEPS = {
@@ -24,7 +25,9 @@ const FROZEN_OPTIMIZER_DEAD_EXPORT_PREFIX = 'src/engine/src/analysis/optimizer/'
 const COMPUTED_IMPORT_ALLOWLIST = new Set(['tools/lib/shared/module-loader.mjs']);
 const RETIRED_ROOT_DIRS = ['apps', 'packages', 'scripts', 'patches', 'fixtures', 'tests/fixtures', 'tools/desktop', 'src/web/public', '.patch-work', '.pnpm-store'];
 const RETIRED_TOOLS_DIRS = ['tools/scripts/assets', 'tools/scripts/bench', 'tools/scripts/data', 'tools/scripts/licenses', 'tools/scripts/release', 'tools/lib/python', 'tools/lib/audit/benchmark'];
-const ALLOWED_MIXED_ENTRIES = new Set(['index.ts', 'App.vue', 'main.ts', 'WorkspaceShell.vue', 'vite.config.ts']);
+const ALLOWED_MIXED_ENTRIES = new Set([
+  'index.ts', 'App.vue', 'main.ts', 'WorkspaceShell.vue', 'vite.config.ts', 'playwright-runtime.json',
+]);
 const LEGACY_MULTI_STMT_CEILING = {
   'src/schema/src': 26, 'src/engine/src': 293, 'src/web/src/components': 175, 'src/web/src/composables': 82,
   'src/web/src/domain': 37, 'src/web/src/pages': 13, 'src/web/src/platform': 2, 'src/web/src/stores': 58, 'src/web/src/styles': 1,
@@ -157,7 +160,10 @@ function runDirectoryChecks() {
   checkDirectoryFiles('tools/lib', path => {
     if (/\.ts$/.test(path) && !path.endsWith('.d.ts')) fail(path, 'tools/lib must stay .mjs/.py without mixed .ts files');
   }, name => name === '__pycache__');
-  const mixedRoots = [...domainDirs, 'tools/lib', 'tools/scripts', 'tests/unit', 'tests/integration'];
+  const mixedRoots = [
+    ...domainDirs, 'tools/lib', 'tools/scripts',
+    'tests/engine', 'tests/workflows', 'tests/e2e', 'tests/content',
+  ];
   for (const directory of mixedRoots) checkMixedDirectory(directory);
   checkDirectoryFiles('docs', path => {
     if (!path.endsWith('.md')) fail(path, 'docs contains documentation only; move non-markdown files to their owning dir');
@@ -289,7 +295,6 @@ function recordFormatting(path, content) {
     fail(`${path}:${issue.line}`, `[${issue.rule}] ${issue.message}`);
   }
 }
-
 function recordToolsFormatting(path, content) {
   const result = analyzeFileFormatting(path, content);
   toolsState.packedMultiStmtLines += result.metrics.packedMultiStmtLines;
@@ -392,6 +397,7 @@ function scanSourceFile(path, configFiles) {
   const isProd = isProductionSource(path);
   const isTool = isToolsMjs(path);
   if (isProd) recordProductionChecks(path, content);
+  checkTestFileGates(path, content, fail);
   if (isTool) {
     const lineCount = content.split(/\r?\n/).length;
     toolsState.maxFileLines = Math.max(toolsState.maxFileLines, lineCount);
@@ -439,6 +445,7 @@ function scanSourceFile(path, configFiles) {
         recordFnLen(node.initializer, node.name.text);
       }
     }
+    checkTestAstNode(path, node, ast, fail);
     if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node))
       && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) {
       let runtime = !node.isTypeOnly && !node.importClause?.isTypeOnly;

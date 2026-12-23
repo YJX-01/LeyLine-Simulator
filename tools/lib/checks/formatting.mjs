@@ -8,6 +8,7 @@ export const SOURCE_DIRS = [
   'src/web/src',
   'tools/scripts',
   'tools/lib',
+  'tests',
 ];
 
 export const MAX_CODE_LINE_LENGTH = 220;
@@ -16,7 +17,8 @@ export function isFormattingTarget(relPath) {
   const normalized = relPath.replaceAll('\\', '/');
   if (normalized.endsWith('.d.ts') || normalized.endsWith('.d.mts')) return false;
   return /^src\/(?:schema|game-data|engine|web)\/src\/.*\.(?:ts|vue|css)$/.test(normalized)
-    || /^tools\/(?:scripts|lib)\/.*\.mjs$/.test(normalized);
+    || /^tools\/(?:scripts|lib)\/.*\.mjs$/.test(normalized)
+    || /^tests\/.*\.(?:ts|mjs)$/.test(normalized);
 }
 
 export function isSupportedExplicitFile(relPath) {

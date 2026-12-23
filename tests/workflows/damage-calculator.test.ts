@@ -1,0 +1,721 @@
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { effectScope } from 'vue';
+import { compareTimelineLoadouts, evaluateDamage, evaluateTimeline } from '@leyline/engine';
+import {
+  DATA_VERSION,
+  getArtifactMain,
+  getArtifactSet,
+  getBuildSources,
+  getCharacter,
+  getCharacterActions,
+  getReactionCalculationBundle,
+  getWeapon,
+  stellarSwirlCoefficients,
+} from '@leyline/game-data';
+import {
+  OPTIMAL_ACTION_DELAYS_MS,
+  characterHitRef,
+  findBuildHit,
+  projectSchema,
+  putHitFact,
+  subjectFacts,
+  type ArtifactMainTable,
+  type ArtifactSetDefinition,
+  type AxisResponse,
+  type Build,
+  type CalculationBundle,
+  type DamageCalculatorDocument,
+  type DamageRequest,
+  type Project,
+  type RequiredInput,
+} from '@leyline/schema';
+import { hitOrdinaryReactions } from '@leyline/schema/hit-bindings';
+import { useCalculatorEvaluation } from '../../src/web/src/composables/calculator/use-calculator-evaluation';
+import { createAccount } from '../../src/web/src/domain/account/account';
+import {
+  calculatorSnapshotDraft,
+  displaySnapshotArtifact,
+  relinkSnapshotInventory,
+} from '../../src/web/src/domain/account/calculator-snapshot';
+import {
+  applyCalculatorBuffs,
+  calculatorAbsorbedElementSpec,
+  calculatorApplicableHitInputs,
+  calculatorBuffChecked,
+  calculatorBuffChoices,
+  calculatorCritProject,
+  calculatorFactPreset,
+  calculatorHitChoices,
+  calculatorMainPageEventFields,
+  calculatorRequest,
+  calculatorSelectableRadiance,
+  calculatorWorkerRequest,
+  createDamageCalculation,
+  enableCalculatorBuff,
+  evaluateCalculatorBuffChoices,
+  parseDamageCalculator,
+  prepareCalculatorEvaluationProject,
+  presetCalculatorHitInputs,
+  reconcileCalculatorHitState,
+  resolveBuffSelection,
+  setCalculatorCondition,
+} from '../../src/web/src/domain/calculator';
+import { packDocument } from '../../src/web/src/domain/shared/content-document';
+import { openDamageCalculatorFile, syncCalculatorDocumentBuiltins } from '../../src/web/src/domain/workbench/action-states-hydration';
+import type { AxisRequest } from '../../src/web/src/domain/workbench/axis-task';
+import {
+  addActorFromBuild,
+  addSingleContributorReaction,
+  addSkillHit,
+  createEmptyProject,
+  defaultEnemy,
+  nextRecordId,
+  removeProjectActor,
+} from '../../src/web/src/domain/workbench/project-mutations';
+import { addStateOverride } from '../../src/web/src/domain/workbench/state-override';
+import {
+  deleteSavedDamage,
+  deleteSavedDamageByAccount,
+  listSavedDamage,
+  loadSavedDamage,
+  resetMemorySavedDamageForTests,
+  saveDamageSnapshot,
+} from '../../src/web/src/platform/saved-damage';
+import { createLegalArtifact } from '../helpers/test-fixtures';
+import { hpFacts } from '../helpers/timeline-fixtures';
+
+let artifactMain: ArtifactMainTable;
+let sources: Pick<Build, 'sources' | 'artifactMainSourceRefs'>;
+let reactionRules: CalculationBundle;
+let noblesseSet: ArtifactSetDefinition;
+let gladSet: ArtifactSetDefinition;
+
+const buildCache = new Map<string, Build>();
+
+async function cachedBuild(
+  characterId: string,
+  weaponId: string,
+  options: { constellation?: number; refinement?: number; setId?: string; setPieces?: number; level?: number; ascension?: number; weaponLevel?: number; weaponAscension?: number } = {},
+): Promise<Build> {
+  const key = JSON.stringify([characterId, weaponId, options]);
+  const existing = buildCache.get(key);
+  if (existing) return structuredClone(existing);
+  const [character, weapon, set] = await Promise.all([
+    getCharacter(characterId),
+    getWeapon(weaponId),
+    options.setId ? getArtifactSet(options.setId) : Promise.resolve(undefined),
+  ]);
+  const pieces = options.setPieces ?? (set ? 4 : 0);
+  const built: Build = {
+    kind: 'calculation-build',
+    ...structuredClone(sources),
+    dataVersion: character.dataVersion,
+    character,
+    weapon,
+    sets: set ? [set] : [],
+    artifacts: [],
+    artifactMain,
+    level: options.level ?? 90,
+    ascension: options.ascension ?? 6,
+    constellation: options.constellation ?? 0,
+    talents: { normal: 10, skill: 10, burst: 10 },
+    weaponLevel: options.weaponLevel ?? (weapon.rarity >= 3 ? 90 : 70),
+    weaponAscension: options.weaponAscension ?? (weapon.rarity >= 3 ? 6 : 4),
+    refinement: options.refinement ?? 1,
+    ...(set && pieces > 0 ? { theoreticalSetSlots: set.slots.slice(0, pieces).map(slot => ({ slot, setId: set.id })) } : {}),
+  };
+  buildCache.set(key, built);
+  return structuredClone(built);
+}
+
+function enableEffects(project: Project, actorId: string, recordId: string, effectIds: readonly string[]): Project {
+  const record = project.timeline.find(entry => entry.id === recordId)!;
+  const damage = structuredClone(record.damage!);
+  const choices = calculatorBuffChoices(project, actorId, damage, record.timeMs, recordId);
+  const changes = new Map<string, boolean>();
+  for (const id of effectIds) {
+    const choice = choices.find(entry => entry.effect.id === id);
+    expect(choice, `missing buff ${id}`).toBeDefined();
+    enableCalculatorBuff(choice!, damage, {}, actorId);
+    expect(calculatorBuffChecked(choice!, damage, true)).toBe(true);
+    changes.set(choice!.id, true);
+  }
+  const selected = resolveBuffSelection(choices, damage, {}, actorId, changes);
+  const applied = applyCalculatorBuffs(project, damage, choices, selected, record.timeMs, recordId);
+  applied.project.timeline.find(entry => entry.id === recordId)!.damage = { ...damage, effectApplications: applied.applications };
+  return applied.project;
+}
+
+function evalModes(project: Project, actorId: string, recordId: string) {
+  const prepared = prepareCalculatorEvaluationProject(project, actorId, recordId);
+  const critRes = evaluateTimeline(calculatorCritProject(prepared, recordId, 'critical'));
+  const expRes = evaluateTimeline(calculatorCritProject(prepared, recordId, 'expected'));
+  const critical = critRes.points.find(p => p.id === recordId)?.value ?? NaN;
+  const expected = expRes.points.find(p => p.id === recordId)?.value ?? NaN;
+  expect(Number.isFinite(critical) && critical > 0).toBe(true);
+  expect(Number.isFinite(expected) && expected > 0).toBe(true);
+  return { prepared, critical, expected, critRes, expRes };
+}
+
+beforeAll(async () => {
+  [artifactMain, sources, reactionRules, noblesseSet, gladSet] = await Promise.all([
+    getArtifactMain(),
+    getBuildSources(),
+    getReactionCalculationBundle(),
+    getArtifactSet('noblesseoblige'),
+    getArtifactSet('gladiatorsfinale'),
+  ]);
+});
+
+beforeEach(() => {
+  resetMemorySavedDamageForTests();
+});
+
+describe('calculator workflow, conditions, and pinned baseline', () => {
+  it('evaluates Harbinger HP threshold, Bennett Q + Noblesse unified buffs, and clean toggle-off', async () => {
+    const [xingqiu, bennett] = await Promise.all([
+      cachedBuild('xingqiu', 'harbingerofdawn', { refinement: 1 }),
+      cachedBuild('bennett', 'dullblade', { constellation: 1, setId: 'noblesseoblige', setPieces: 4 }),
+    ]);
+    const doc = createDamageCalculation(
+      xingqiu,
+      { hit: characterHitRef(xingqiu.character, 'xingqiu.skill.param1'), crit: 'expected', reaction: 'none' },
+      defaultEnemy(),
+    );
+    const hitId = doc.recordId!;
+    const damage = doc.project.timeline[0].damage!;
+    const critOption = () => calculatorBuffChoices(doc.project, doc.actorId, damage, 0, hitId)
+      .find(choice => choice.effect.id === 'harbingerofdawn.static-critRate')!;
+    expect(critOption().checked).toBe(false);
+    damage.facts = hpFacts(doc.actorId, 0.9);
+    expect(critOption().checked).toBe(false);
+    const beforeRate = evaluateTimeline(doc.project).points[0].real!.panel.stats.critRate!;
+    setCalculatorCondition(damage, doc.actorId, 'hpRatio', critOption().controls.hp!.preset);
+    expect(critOption().checked).toBe(true);
+    const afterRate = evaluateTimeline(doc.project).points[0].real!.panel.stats.critRate!;
+    expect(afterRate - beforeRate).toBeCloseTo(0.14, 10);
+
+    // Unified project.buffs[] with zero synthetic action/capture records.
+    const bennettDoc = createDamageCalculation(
+      await cachedBuild('xiangling', 'beginnersprotector', { constellation: 4 }),
+      { hit: characterHitRef((await cachedBuild('xiangling', 'beginnersprotector')).character, 'xiangling.burst.param4'), crit: 'expected', reaction: 'none' },
+      defaultEnemy(),
+    );
+    addActorFromBuild(bennettDoc.project, bennett);
+    bennettDoc.project.timing = {
+      ...bennettDoc.project.timing,
+      mode: 'optimal',
+      delaysMs: { ...OPTIMAL_ACTION_DELAYS_MS },
+      autoExpand: true,
+    };
+    const req = calculatorWorkerRequest(bennettDoc, 1);
+    expect(req.project.timing?.autoExpand).toBe(false);
+    const baseEval = evalModes(bennettDoc.project, bennettDoc.actorId, bennettDoc.recordId!);
+
+    const buffed = enableEffects(bennettDoc.project, bennettDoc.actorId, bennettDoc.recordId!, [
+      'bennett.inspiration',
+      'noblesseoblige.burst-team-attack.team-attack',
+    ]);
+    expect(buffed.buffs).toHaveLength(2);
+    expect(buffed.timeline).toHaveLength(1);
+    expect(buffed.timeline.some(r => r.kind === 'action' || r.kind === 'capture')).toBe(false);
+    const buffedEval = evalModes(buffed, bennettDoc.actorId, bennettDoc.recordId!);
+    expect(buffedEval.expected).toBeGreaterThan(baseEval.expected * 1.4);
+
+    // Toggle both OFF restores exact baseline.
+    const afterChoices = calculatorBuffChoices(buffed, bennettDoc.actorId, buffed.timeline[0].damage!, 0, bennettDoc.recordId);
+    const activeBennett = afterChoices.find(c => c.effect.id === 'bennett.inspiration' && c.checked)!;
+    const activeNoblesse = afterChoices.find(c => c.effect.id === 'noblesseoblige.burst-team-attack.team-attack' && c.checked)!;
+    const off = applyCalculatorBuffs(
+      buffed,
+      buffed.timeline[0].damage!,
+      afterChoices,
+      new Map([[activeBennett.id, false], [activeNoblesse.id, false]]),
+      0,
+      bennettDoc.recordId,
+    );
+    expect(off.project.buffs).toEqual([]);
+    off.project.timeline[0].damage = { ...buffed.timeline[0].damage!, effectApplications: off.applications };
+    expect(evalModes(off.project, bennettDoc.actorId, bennettDoc.recordId!).expected).toBeCloseTo(baseEval.expected, 6);
+  });
+
+  it('evaluates representative builds, pinned baselines, standalone reactions, and party buffs', async () => {
+    // 1. Hu Tao Beginner -> Staff of Homa C6 baseline comparison & roundtrip.
+    const huTaoBase = await cachedBuild('hutao', 'beginnersprotector', { constellation: 0, weaponLevel: 70, weaponAscension: 4 });
+    const huTaoCand = await cachedBuild('hutao', 'staffofhoma', { constellation: 6, weaponLevel: 90, weaponAscension: 6 });
+    const doc = createDamageCalculation(
+      huTaoBase,
+      { hit: characterHitRef(huTaoBase.character, 'hutao.normal.param1'), crit: 'critical', reaction: 'none' },
+      defaultEnemy(),
+    );
+    doc.baseline = projectSchema.parse(doc.project);
+    doc.project.candidate.actors[0].build = huTaoCand;
+    const reopened = parseDamageCalculator(JSON.stringify(packDocument('damage-calculator', doc)));
+    const baseEval = evalModes(reopened.baseline!, reopened.actorId, reopened.recordId!);
+    const candEval = evalModes(reopened.project, reopened.actorId, reopened.recordId!);
+    expect(candEval.critical).toBeGreaterThan(baseEval.critical);
+    expect(candEval.expected).toBeGreaterThan(baseEval.expected);
+
+    // 2. Odette C6 + Vesna + Lisa TTDS + Fischl 4-member party (direct hit, standalone stellar-swirl, TTDS + C2).
+    const [odette, vesna, lisa, fischl] = await Promise.all([
+      cachedBuild('odette', 'dullblade', { constellation: 6 }),
+      cachedBuild('vesna', 'favoniussword', { constellation: 6 }),
+      cachedBuild('lisa', 'thrillingtalesofdragonslayers', { refinement: 5, setId: 'noblesseoblige', setPieces: 4 }),
+      cachedBuild('fischl', 'thestringless', { constellation: 6, setId: 'tenacityofthemillelith', setPieces: 4 }),
+    ]);
+    const partyDoc = createDamageCalculation(
+      odette,
+      { hit: characterHitRef(odette.character, 'odette.skill.param6'), crit: 'critical', reaction: 'none' },
+      defaultEnemy(),
+    );
+    addActorFromBuild(partyDoc.project, vesna);
+    addActorFromBuild(partyDoc.project, lisa);
+    addActorFromBuild(partyDoc.project, fischl);
+    const partyBase = evalModes(partyDoc.project, partyDoc.actorId, partyDoc.recordId!);
+    const partyBuffed = enableEffects(partyBase.prepared, partyDoc.actorId, partyDoc.recordId!, [
+      'thrillingtalesofdragonslayers.handoff-attack',
+      'odette.c2.splendor-attack',
+    ]);
+    expect(evalModes(partyBuffed, partyDoc.actorId, partyDoc.recordId!).critical).toBeGreaterThan(partyBase.critical);
+
+    const swirlId = addSingleContributorReaction(
+      partyDoc.project,
+      partyDoc.actorId,
+      'stellar-swirl',
+      'anemo',
+      0,
+      reactionRules,
+      partyDoc.recordId,
+      stellarSwirlCoefficients.initialAnemo,
+    );
+    evalModes(partyDoc.project, partyDoc.actorId, swirlId);
+
+    // 3. Polar field global buff 0 -> 12 stacks doubles direct stellar-conduct damage.
+    const polarDoc = createDamageCalculation(
+      odette,
+      { hit: characterHitRef(odette.character, 'odette.skill.param6'), crit: 'expected', reaction: 'none' },
+      defaultEnemy(),
+    );
+    const polarOff = evalModes(polarDoc.project, polarDoc.actorId, polarDoc.recordId!).expected;
+    const polarChoice = calculatorBuffChoices(polarDoc.project, polarDoc.actorId, polarDoc.project.timeline[0].damage!, 0, polarDoc.recordId)
+      .find(c => c.effect.id === 'reaction.stellar-conduct.polar-field')!;
+    expect(calculatorMainPageEventFields(findBuildHit(odette, polarDoc.project.timeline[0].damage!.hit), polarDoc.actorId, 6)
+      .map(f => f.key)).not.toContain('stellarAttachments');
+    const polarDraft = structuredClone(polarDoc.project.timeline[0].damage!);
+    polarDraft.facts = [{ subject: { kind: 'event' }, values: { stellarAttachments: { value: { kind: 'quantity', unit: 'count', value: 12 }, provenance: 'explicit', sourceRefs: [] } } }];
+    const polarApplied = applyCalculatorBuffs(polarDoc.project, polarDraft, [polarChoice], new Map([[polarChoice.id, true]]), 0, polarDoc.recordId);
+    polarApplied.project.timeline[0].damage = { ...polarDraft, effectApplications: polarApplied.applications };
+    expect(evalModes(polarApplied.project, polarDoc.actorId, polarDoc.recordId!).expected / polarOff).toBeCloseTo(2, 4);
+
+    // 4. Lisa holding TTDS respects excludeOwner; Nahida A1 team max-EM scales param3.
+    const lisaDoc = createDamageCalculation(
+      lisa,
+      { hit: characterHitRef(lisa.character, 'lisa.skill.param1'), crit: 'critical', reaction: 'none' },
+      defaultEnemy(),
+    );
+    addActorFromBuild(lisaDoc.project, vesna);
+    expect(calculatorBuffChoices(lisaDoc.project, lisaDoc.actorId, lisaDoc.project.timeline[0].damage!, 0, lisaDoc.recordId)
+      .some(c => c.effect.id === 'thrillingtalesofdragonslayers.handoff-attack')).toBe(false);
+
+    const [nahida, kuki] = await Promise.all([
+      cachedBuild('nahida', 'thewidsith', { constellation: 2 }),
+      cachedBuild('kukishinobu', 'ironsting', { constellation: 6, setId: 'gildeddreams', setPieces: 4 }),
+    ]);
+    const nahidaDoc = createDamageCalculation(
+      nahida,
+      { hit: characterHitRef(nahida.character, 'nahida.skill.param3'), crit: 'expected', reaction: 'none' },
+      defaultEnemy(),
+    );
+    addActorFromBuild(nahidaDoc.project, kuki);
+    const nahidaBase = evalModes(nahidaDoc.project, nahidaDoc.actorId, nahidaDoc.recordId!).expected;
+    const nahidaShrine = enableEffects(nahidaDoc.project, nahidaDoc.actorId, nahidaDoc.recordId!, ['nahida.compassion']);
+    expect(evalModes(nahidaShrine, nahidaDoc.actorId, nahidaDoc.recordId!).expected).toBeGreaterThan(nahidaBase);
+
+    // 5. Vesna action-state stance derivation + compareTimelineLoadouts.
+    const vesnaActions = (await getCharacterActions(vesna.character))!;
+    const vesnaDoc = createDamageCalculation(
+      vesna,
+      { hit: characterHitRef(vesna.character, 'vesna.skill.param5'), crit: 'expected', reaction: 'none' },
+      defaultEnemy(),
+    );
+    vesnaDoc.project.timeline[0].timeMs = 1000;
+    const beforeStance = evaluateTimeline(vesnaDoc.project).points[0].value!;
+    const initial = Object.fromEntries(vesnaActions.calculation.bundle.stateMachines[0].states.map(s => [s.key, { value: s.inactiveValue, expiresAtMs: null }]));
+    vesnaDoc.project.actionStates = [{ actorId: vesnaDoc.actorId, startMs: 0, actions: vesnaActions, initial }];
+    const enter = vesnaActions.actions.find(a => a.id === 'vesna.skill-enter')!;
+    vesnaDoc.project.timeline.push({
+      id: nextRecordId(vesnaDoc.project),
+      kind: 'action',
+      actor: vesnaDoc.actorId,
+      definition: vesnaDoc.project.candidate.actors[0].character,
+      skillId: enter.skillId!,
+      actionId: enter.id,
+      timeMs: 0,
+      order: 0,
+    });
+    const withStance = evaluateTimeline(vesnaDoc.project);
+    expect(withStance.actionStateRuns?.[0].status).toBe('complete');
+    expect(withStance.points[0].value!).toBeGreaterThanOrEqual(beforeStance);
+    vesnaDoc.baseline = structuredClone(vesnaDoc.project);
+    vesnaDoc.project.candidate.actors[0].build!.refinement = 2;
+    const evalReq = calculatorRequest(vesnaDoc, 2);
+    expect(compareTimelineLoadouts(evalReq.project, evalReq.candidates!).candidates[0].points).toHaveLength(1);
+
+    // 6. Direct Lunar-Charged multi-contributor aggregation preserves jointCrit on expected mode.
+    const [flins, columbina] = await Promise.all([
+      cachedBuild('flins', 'beginnersprotector'),
+      cachedBuild('columbina', 'apprenticesnotes'),
+    ]);
+    const lunarProj = createEmptyProject();
+    lunarProj.enemy = defaultEnemy();
+    lunarProj.reactionRules = reactionRules;
+    const flinsId = addActorFromBuild(lunarProj, flins);
+    const columbinaId = addActorFromBuild(lunarProj, columbina);
+    lunarProj.timeline.push({
+      id: 'lc-hit',
+      actor: flinsId,
+      kind: 'damage',
+      timeMs: 0,
+      order: 0,
+      reactionEvent: {
+        family: 'lunar-charged',
+        element: 'electro',
+        contributors: [
+          { actorId: flinsId, qualified: true, crit: 'expected' },
+          { actorId: columbinaId, qualified: true, crit: 'expected' },
+        ],
+      },
+    });
+    const lcEval = evaluateTimeline(lunarProj);
+    expect(lcEval.points[0].value).toBeGreaterThan(0);
+    expect(lcEval.points[0].real?.structured?.outputs[0].aggregation?.states).toHaveLength(4);
+
+    // Joint-crit preservation when switching crit mode.
+    const jcProj = createEmptyProject();
+    jcProj.timeline.push({
+      id: 'jc',
+      actor: 'first',
+      kind: 'damage',
+      timeMs: 0,
+      order: 0,
+      reactionEvent: {
+        family: 'lunar-charged',
+        element: 'electro',
+        contributors: [
+          { actorId: 'first', qualified: true, crit: 'expected' },
+          { actorId: 'second', qualified: true, crit: 'noncritical' },
+        ],
+        jointCrit: [
+          { id: 'on', probability: 0.25, critical: { first: true } },
+          { id: 'off', probability: 0.75, critical: { first: false } },
+        ],
+      },
+    });
+    expect(calculatorCritProject(jcProj, 'jc', 'expected')).toBe(jcProj);
+    expect(calculatorCritProject(jcProj, 'jc', 'critical').timeline[0].reactionEvent!.jointCrit).toBeUndefined();
+  });
+
+  it('enforces presets, constellation input gating, absorbed elements, radiance rules, and pure buff choice parity', async () => {
+    expect(calculatorFactPreset({ key: 'mavuika.initialKiongoziSpirit', type: { kind: 'quantity', unit: 'scalar' } }, 'owner').value).toBe(100);
+    const mualaniInput = { id: 'mualani.biteTargets', type: { kind: 'quantity' as const, unit: 'count' as const }, min: 1, max: 3, integer: true };
+    const req: DamageRequest = {
+      hit: { definition: { group: 'characters', namespace: 'builtin', id: 'mualani' }, hitId: 'mualani.skill.param1' },
+      facts: [{ subject: { kind: 'event' }, values: { 'mualani.biteTargets': { value: { kind: 'quantity', unit: 'count', value: 0 }, provenance: 'preset', sourceRefs: [] } } }],
+      crit: 'critical',
+      reaction: 'none',
+    };
+    presetCalculatorHitInputs(req, [mualaniInput]);
+    expect(req.facts![0].values['mualani.biteTargets'].value?.value).toBe(1);
+
+    const [eula, monaC0, monaC6, chasca, venti, mitya, bennett] = await Promise.all([
+      cachedBuild('eula', 'wastergreatsword'),
+      cachedBuild('mona', 'apprenticesnotes', { constellation: 0 }),
+      cachedBuild('mona', 'apprenticesnotes', { constellation: 6 }),
+      cachedBuild('chasca', 'huntersbow'),
+      cachedBuild('venti', 'huntersbow'),
+      cachedBuild('mitya', 'apprenticesnotes', { constellation: 6 }),
+      cachedBuild('bennett', 'dullblade', { constellation: 1 }),
+    ]);
+    expect(calculatorApplicableHitInputs(findBuildHit(eula, characterHitRef(eula.character, 'eula.burst.param2')), eula).map(i => i.id)).toEqual(['lightfallEnergy']);
+    expect(calculatorApplicableHitInputs(findBuildHit(monaC0, characterHitRef(monaC0.character, 'mona.normal.param5')), monaC0)).toEqual([]);
+    expect(calculatorApplicableHitInputs(findBuildHit(monaC6, characterHitRef(monaC6.character, 'mona.normal.param5')), monaC6).map(i => i.id)).toEqual(['mona.c6SlideSeconds']);
+
+    const chascaSel = findBuildHit(chasca, characterHitRef(chasca.character, 'chasca.skill.param4'));
+    expect(calculatorAbsorbedElementSpec(chascaSel, [{ id: 'chasca', element: 'anemo', build: chasca, inputs: {} }, { id: 'p', element: 'pyro', inputs: {} }], 'chasca')).toBeUndefined();
+    expect(calculatorAbsorbedElementSpec(chascaSel, [{ id: 'chasca', element: 'anemo', build: chasca, inputs: {} }, { id: 'p', element: 'pyro', inputs: {} }, { id: 'e', element: 'electro', inputs: {} }], 'chasca'))
+      .toEqual({ options: ['pyro', 'electro'], allowNone: false });
+    expect(calculatorAbsorbedElementSpec(findBuildHit(venti, characterHitRef(venti.character, 'venti.burst.param2')), [{ id: 'venti', element: 'anemo', build: venti, inputs: {} }], 'venti'))
+      .toEqual({ options: ['pyro', 'hydro', 'electro', 'cryo'], allowNone: true });
+
+    const e4 = findBuildHit(mitya, characterHitRef(mitya.character, 'mitya.skill.param4'))!;
+    expect(hitOrdinaryReactions(e4.hit, e4.hit.element)).toEqual([]);
+    expect(calculatorSelectableRadiance(e4, mitya)).toBeUndefined();
+    const staleDoc = createDamageCalculation(
+      mitya,
+      { hit: characterHitRef(mitya.character, 'mitya.skill.param4'), crit: 'critical', reaction: { type: 'aggravate', trigger: 'record-owner' } },
+      defaultEnemy(),
+    );
+    expect(reconcileCalculatorHitState(staleDoc.project, staleDoc.actorId, staleDoc.project.timeline[0].damage!, 0, staleDoc.recordId).damage.reaction).toBe('none');
+
+    // Pure evaluation choices match full choices on IDs & mechanics.
+    const benDoc = createDamageCalculation(
+      bennett,
+      { hit: characterHitRef(bennett.character, 'bennett.skill.param1'), crit: 'expected', reaction: 'none' },
+      defaultEnemy(),
+    );
+    const pure = evaluateCalculatorBuffChoices(benDoc.project, benDoc.actorId, benDoc.project.timeline[0].damage!, 0, benDoc.recordId);
+    const full = calculatorBuffChoices(benDoc.project, benDoc.actorId, benDoc.project.timeline[0].damage!, 0, benDoc.recordId);
+    expect(pure.map(c => c.id)).toEqual(full.map(c => c.id));
+  });
+
+  it('syncs stale built-ins, relinks showcase inventory, and validates stateOverrides atomically', async () => {
+    const [sandrone, latestWgs] = await Promise.all([getCharacter('sandrone'), getWeapon('wolfsgravestone')]);
+    const staleSandrone = structuredClone(sandrone);
+    staleSandrone.metadata.facts = {
+      ...(staleSandrone.metadata.facts ?? {}),
+      'sandrone.clusterLaserReady': { scope: 'query', type: { kind: 'boolean' }, label: '旧门锁' },
+    };
+    const staleWeapon = structuredClone(latestWgs);
+    staleWeapon.metadata.calculator!.buffs!['wolfsgravestone.attackPercent'].alias = '旧加攻';
+    const staleSet = structuredClone(gladSet);
+    staleSet.metadata.calculator!.buffs!['gladiatorsfinale.static-attackPercent'].alias = '旧套装';
+    const staleBuild: Build = {
+      kind: 'calculation-build',
+      ...structuredClone(sources),
+      dataVersion: DATA_VERSION,
+      character: staleSandrone,
+      weapon: staleWeapon,
+      sets: [staleSet],
+      artifacts: [],
+      artifactMain,
+      level: 90,
+      ascension: 6,
+      constellation: 6,
+      talents: { normal: 9, skill: 9, burst: 9 },
+      weaponLevel: 70,
+      weaponAscension: 4,
+      refinement: 1,
+    };
+    const staleDoc = createDamageCalculation(staleBuild, {
+      hit: characterHitRef(staleSandrone, staleSandrone.talents[1].hits[0].id),
+      crit: 'critical',
+      reaction: 'none',
+      facts: [{ subject: { kind: 'event' }, values: { 'sandrone.clusterLaserReady': { value: { kind: 'boolean', value: true }, provenance: 'explicit', sourceRefs: [] } } }],
+    }, defaultEnemy());
+    const synced = await syncCalculatorDocumentBuiltins(staleDoc);
+    expect(synced.updated).toBe(true);
+    expect(synced.prunedFacts).toContain('sandrone.clusterLaserReady');
+    expect(synced.document.project.candidate.actors[0].build?.weapon?.metadata.calculator?.buffs?.['wolfsgravestone.attackPercent']?.alias).toBe('狼末加攻');
+    expect(synced.document.project.candidate.actors[0].build?.sets[0]?.metadata.calculator?.buffs?.['gladiatorsfinale.static-attackPercent']?.alias).toBe('2角斗加攻');
+    const reopened = await openDamageCalculatorFile(JSON.stringify(packDocument('damage-calculator', staleDoc)));
+    expect(reopened.project.timeline[0].damage?.facts).toBeUndefined();
+
+    // Showcase snapshot relinking.
+    const account = createAccount('大号');
+    const flowerReal = createLegalArtifact({ id: 'inv-fl', setId: noblesseSet.id, slot: 'flower', seed: 11 });
+    const plumeReal = createLegalArtifact({ id: 'showcase:pl', setId: noblesseSet.id, slot: 'plume', seed: 12 });
+    account.artifacts.push({ id: flowerReal.id, name: '宗室花', slot: 'flower', attack: 0, real: flowerReal });
+    const kaeya = await cachedBuild('kaeya', 'dullblade', { setId: 'noblesseoblige', setPieces: 0 });
+    kaeya.sets = [noblesseSet];
+    kaeya.artifacts = [
+      { ...flowerReal, id: 'showcase:fl', inventory: null, sourceRefs: [] },
+      { ...plumeReal, inventory: null, sourceRefs: [] },
+    ];
+    const draft = calculatorSnapshotDraft(account, kaeya);
+    const flItem = draft.account.artifacts.find(a => a.id === draft.character.equipment.flower)!;
+    const plItem = draft.account.artifacts.find(a => a.id === draft.character.equipment.plume)!;
+    expect(displaySnapshotArtifact(flItem, account, kaeya.artifactMain).inventoryId).toBeUndefined();
+    expect(displaySnapshotArtifact(plItem, account, kaeya.artifactMain).inventoryId).toBeNull();
+    relinkSnapshotInventory(draft.account, draft.character.id, kaeya.artifactMain);
+    expect(draft.character.equipment.flower).toBe(flowerReal.id);
+
+    // State overrides atomic validation and actor cleanup.
+    const stateProj = createEmptyProject();
+    const actorA = addActorFromBuild(stateProj, kaeya);
+    const actorB = addActorFromBuild(stateProj, await cachedBuild('bennett', 'dullblade'));
+    stateProj.timeline.push({
+      id: 'st-hit',
+      actor: actorA,
+      timeMs: 1000,
+      order: 0,
+      kind: 'damage',
+      damage: { hit: characterHitRef(kaeya.character, 'kaeya.skill.param1'), crit: null, reaction: null },
+    });
+    const baseOverride = {
+      id: 'ovr-1',
+      actor: actorA,
+      stateKey: 'shielded',
+      startMs: 1000,
+      endMs: 2000,
+      value: { kind: 'boolean' as const, value: true },
+    };
+    stateProj.stateOverrides = [baseOverride];
+    expect(() => addStateOverride(stateProj, { ...baseOverride, id: 'overlap', startMs: 1500, endMs: 2500 })).toThrow();
+    expect(() => addStateOverride(stateProj, { ...baseOverride, id: 'missing', actor: 'no-actor' })).toThrow();
+    putHitFact(stateProj.timeline[0].damage!.facts ??= [], { kind: 'actor', id: actorB }, 'onField', { kind: 'boolean', value: true });
+    expect(evaluateDamage(kaeya, stateProj.timeline[0].damage, undefined).status).toBe('invalid');
+    expect(subjectFacts(stateProj.timeline[0].damage!.facts, { kind: 'actor', id: actorB })?.onField?.value).toEqual({ kind: 'boolean', value: true });
+    removeProjectActor(stateProj, actorA);
+    expect(stateProj.stateOverrides).toEqual([]);
+  });
+});
+
+class FakeCalcWorker {
+  onmessage: ((event: MessageEvent<AxisResponse>) => void) | null = null;
+  onmessageerror: (() => void) | null = null;
+  onerror: (() => void) | null = null;
+  requests: AxisRequest[] = [];
+  terminated = false;
+  private delivered = 0;
+
+  postMessage(request: AxisRequest) {
+    this.requests.push(request);
+  }
+
+  terminate() {
+    this.terminated = true;
+  }
+
+  flush(values: [number | null, number | null], requiredInputs: RequiredInput[] = []) {
+    const batch = this.requests.slice(this.delivered);
+    this.delivered = this.requests.length;
+    batch.forEach((request, idx) => {
+      const value = values[idx] ?? values[0];
+      this.onmessage?.({
+        data: {
+          taskId: request.taskId,
+          session: request.session,
+          revision: request.revision,
+          result: {
+            status: value == null ? 'partial' : 'complete',
+            totalValue: value,
+            diagnostics: [],
+            points: [{
+              id: 'hit-1',
+              timeMs: 0,
+              value,
+              issues: [],
+              diagnostics: [],
+              real: {
+                status: 'complete',
+                value,
+                issues: [],
+                scaling: [],
+                panel: { element: 'pyro', stats: {}, modifiers: [] },
+                diagnostics: [],
+                structured: { outputs: [], trace: [], requiredInputs },
+              },
+            }],
+          } as unknown as AxisResponse['result'],
+        },
+      } as MessageEvent<AxisResponse>);
+    });
+  }
+
+  fail(error: string) {
+    const request = this.requests.at(-1)!;
+    this.onmessage?.({
+      data: { taskId: request.taskId, session: request.session, revision: request.revision, error, result: { status: 'invalid', totalValue: null, diagnostics: [], points: [] } as unknown as AxisResponse['result'] },
+    } as MessageEvent<AxisResponse>);
+  }
+}
+
+describe('calculator worker evaluation and saved-damage persistence', () => {
+  it('reuses idle workers, preempts/cancels cleanly, retries missing presets, and preserves results on soft invalidation', async () => {
+    const workers: FakeCalcWorker[] = [];
+    const scope = effectScope();
+    const state = scope.run(() => useCalculatorEvaluation({
+      createWorker: () => {
+        const w = new FakeCalcWorker();
+        workers.push(w);
+        return w as unknown as Worker;
+      },
+    }))!;
+    const project = createEmptyProject('calc-worker');
+    project.candidate.actors.push({ id: 'actor-1', name: 'Tester', character: 'c', weapon: 'w', element: 'pyro', inputs: {} });
+    project.timeline.push({
+      id: 'hit-1',
+      actor: 'actor-1',
+      timeMs: 0,
+      order: 0,
+      kind: 'damage',
+      damage: {
+        hit: { definition: { group: 'characters', namespace: 'builtin', id: 'c' }, hitId: 'h' },
+        crit: 'critical',
+        reaction: 'none',
+      },
+    });
+    const doc: DamageCalculatorDocument = { kind: 'damage-calculator', project, actorId: 'actor-1', recordId: 'hit-1' };
+    const onError = vi.fn();
+    const hooks = { onMissingPresets: () => undefined, onError, onException: vi.fn() };
+
+    const r1 = state.evaluate(doc, hooks);
+    workers[0].flush([1200, 900]);
+    await r1;
+    expect(state.criticalResult.value?.totalValue).toBe(1200);
+    expect(workers[0].terminated).toBe(false);
+
+    const r2 = state.evaluate(doc, hooks);
+    expect(workers).toHaveLength(1);
+    workers[0].fail('boom');
+    await r2;
+    expect(onError).toHaveBeenCalledWith('boom');
+    expect(workers[0].terminated).toBe(true);
+
+    let retried = false;
+    const retryHooks = {
+      onMissingPresets: (): Promise<void> | undefined => {
+        if (retried) return undefined;
+        retried = true;
+        state.invalidate();
+        const next = state.evaluate(doc, retryHooks);
+        workers[1].flush([3200, 2400]);
+        return next;
+      },
+      onError,
+      onException: vi.fn(),
+    };
+    const r3 = state.evaluate(doc, retryHooks);
+    workers[1].flush([null, null], [{ key: 'hpRatio', type: { kind: 'quantity', unit: 'scalar' }, scope: 'owner', requiredBy: ['hit'], sourceRefs: [] }]);
+    await r3;
+    expect(retried).toBe(true);
+    state.invalidate({ preserveResults: true });
+    expect(state.criticalResult.value?.totalValue).toBe(3200);
+    scope.stop();
+    expect(workers[1].terminated).toBe(true);
+  });
+
+  it('isolates saved damage snapshots by account, backfills legacy entries, and deletes per account', async () => {
+    const alyosha = await cachedBuild('alyosha', 'favoniuslance', { setId: 'noblesseoblige', setPieces: 0 });
+    const makeDoc = (snapshotAccountId?: string, artifactAccountId?: string): DamageCalculatorDocument => {
+      const b = structuredClone(alyosha);
+      if (artifactAccountId) {
+        b.sets = [noblesseSet];
+        b.artifacts = [{ ...createLegalArtifact({ id: 'fl-1', setId: noblesseSet.id, slot: 'flower', seed: 9 }), inventory: { accountId: artifactAccountId, itemId: 'inv-1' }, sourceRefs: [] }];
+      }
+      const doc = createDamageCalculation(b, { hit: characterHitRef(b.character, 'alyosha.burst.param1'), crit: 'critical', reaction: 'none' }, defaultEnemy());
+      if (snapshotAccountId) {
+        doc.project.candidate.actors[0].accountSnapshot = { accountId: snapshotAccountId, characterId: b.character.id, weapon: b.weapon!.name, artifacts: [] };
+      }
+      return doc;
+    };
+
+    const aId = await saveDamageSnapshot({ accountId: 'acc-a', name: 'A显式', value: 100 }, makeDoc());
+    const aLegacy = await saveDamageSnapshot({ name: 'A旧快照', value: 200 }, makeDoc('acc-a'));
+    const bInv = await saveDamageSnapshot({ name: 'B旧配装', value: 300 }, makeDoc(undefined, 'acc-b'));
+    const catalogOnly = await saveDamageSnapshot({ name: '图鉴', value: 400 }, makeDoc());
+
+    expect((await listSavedDamage('acc-a')).map(item => item.id)).toEqual(expect.arrayContaining([aId, aLegacy, catalogOnly]));
+    expect((await listSavedDamage('acc-a')).some(item => item.id === bInv)).toBe(false);
+    expect((await listSavedDamage('acc-b')).map(item => item.id)).toEqual(expect.arrayContaining([bInv, catalogOnly]));
+    expect((await loadSavedDamage(aId)).actorId).toBeTruthy();
+
+    await deleteSavedDamageByAccount('acc-a');
+    expect((await listSavedDamage('acc-a')).map(item => item.id)).toEqual([catalogOnly]);
+    await expect(loadSavedDamage(aId)).rejects.toThrow('已被删除');
+    await expect(loadSavedDamage(aLegacy)).rejects.toThrow('已被删除');
+
+    await deleteSavedDamage(bInv);
+    await expect(loadSavedDamage(bInv)).rejects.toThrow('已被删除');
+  });
+});

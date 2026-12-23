@@ -28,7 +28,7 @@
 
 ## 短验证
 
-- 计算器条件与卡片：`pnpm exec vitest run tests/unit/web/domain/damage-calculator.test.ts tests/unit/web/domain/calculator-conditions.test.ts`
-- 时间轴 NLE、增益与光标面板：`pnpm exec vitest run tests/unit/web/domain/timeline-nle.test.ts tests/unit/web/domain/timeline-cursor-snapshot.test.ts tests/unit/engine/timeline/cursor-panel-and-offpanel.test.ts`
-- 伤害分析、优化与反推：`pnpm exec vitest run tests/unit/engine/analysis/fast-evaluator.test.ts tests/unit/engine/analysis/artifact-optimizer.test.ts tests/unit/web/domain/damage-analysis-visualization.test.ts tests/unit/web/domain/artifact-optimization.test.ts tests/unit/web/domain/reverse-damage.test.ts`
-- 浏览器回归（串行单 worker）：`pnpm exec playwright test tests/browser/development/timeline-nle.spec.ts --project=chromium --workers=1` 或 `damage-analysis.spec.ts`
+- 计算器条件与卡片：`pnpm exec vitest run tests/workflows/damage-calculator.test.ts tests/workflows/formula-and-panel.test.ts`
+- 时间轴 NLE、增益与光标面板：`pnpm exec vitest run tests/workflows/timeline-editing.test.ts tests/engine/timeline-buffs-and-state.test.ts tests/engine/timeline-scheduler.test.ts`
+- 伤害分析、优化、推演与反推：`pnpm exec vitest run tests/engine/damage-analysis.test.ts tests/engine/fast-evaluator.test.ts tests/engine/artifact-optimizer.test.ts tests/engine/team-artifact-optimizer.test.ts tests/engine/artifact-projection.test.ts tests/engine/reverse-damage.test.ts tests/workflows/analysis-and-optimization.test.ts tests/workflows/projection-and-reverse.test.ts`
+- 浏览器回归（串行单 worker）：`pnpm exec playwright test tests/e2e/dev/timeline-nle.spec.ts --project=chromium --workers=1 --reporter=line` 或 `tests/e2e/dev/analysis-and-optimizer.spec.ts`
