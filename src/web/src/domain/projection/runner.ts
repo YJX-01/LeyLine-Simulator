@@ -39,7 +39,7 @@ import type {
 
 const FACTORIAL = [1, 1, 2, 6, 24, 120, 720] as const;
 
-export interface ProjectionTaskCallbacks {
+interface ProjectionTaskCallbacks {
   onProgress?: (progress: ProjectionProgressPayload) => void;
   shouldAbort?: () => boolean;
 }
@@ -156,7 +156,7 @@ function resolveSubstatBaseRollInfo(
 }
 
 /** Convert an `AccountArtifact` into a numeric `FastArtifactPiece` for 5-star pieces. */
-export function toFastArtifactPiece(item: AccountArtifact, artifactMain: ArtifactMainTable): FastArtifactPiece | null {
+function toFastArtifactPiece(item: AccountArtifact, artifactMain: ArtifactMainTable): FastArtifactPiece | null {
   if (item.mona?.setIdentityPending) return null;
   const real = item.real;
   if (!real || real.rarity !== 5) return null;
@@ -319,14 +319,20 @@ function buildActorSpecs(
         for (const piece of build.artifacts) {
           if (piece.rarity !== 5 || piece.level !== 20 || piece.substats.length !== 4 || seen.has(piece.id)) continue;
           const converted = convertRealArtifactToProjectionInput(piece.id, piece, build.artifactMain, base.substatTiers, base.probability);
-          if (converted) { seen.add(piece.id); dustCandidates.push(converted); }
+          if (converted) {
+            seen.add(piece.id);
+            dustCandidates.push(converted);
+          }
         }
       }
       for (const item of dustInventory) {
         if (seen.has(item.id)) continue;
         if (includeEquippedInDust && (!item.real || item.real.rarity !== 5 || item.real.level !== 20 || item.real.substats.length !== 4)) continue;
         const converted = toProjectionArtifactInput(item, build.artifactMain, base.substatTiers, base.probability);
-        if (converted) { seen.add(item.id); dustCandidates.push(converted); }
+        if (converted) {
+          seen.add(item.id);
+          dustCandidates.push(converted);
+        }
       }
     }
 

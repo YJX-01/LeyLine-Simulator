@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue';
 import { substatStatKeys, type StatKey, type SubstatStatKey } from '@leyline/schema';
-import { formatGameStat } from '../../domain/account/account-presentation';
+import { formatAnalysisProgressPhase } from '../../composables/analysis/use-analysis-worker';
 import { accountMainStats } from '../../domain/account/account-real';
+import { artifactItemToDisplayArtifact } from '../../domain/account/artifact-display';
 import { formatExpected } from '../../domain/calculator';
 import type {
   ArtifactGenerateResult,
@@ -14,17 +15,14 @@ import type {
   OptimizerStatConstraints,
   ProjectionProgressPayload,
 } from '../../domain/projection/types';
+import ArtifactSummary from '../account/artifacts/ArtifactSummary.vue';
 import { formatExactInteger } from '../charts/echarts-theme';
 import ChoiceGroup from '../ui/ChoiceGroup.vue';
 import GameIcon from '../ui/GameIcon.vue';
 import NumberStepper from '../ui/NumberStepper.vue';
 import SingleSelectPicker from '../ui/SingleSelectPicker.vue';
 import StatLabel from '../ui/StatLabel.vue';
-import {
-  formatProjectionSlot,
-  formatSignedGainPct,
-  type SetEntry,
-} from './projection-charts';
+import { formatSignedGainPct, type SetEntry } from './projection-charts';
 import {
   GENERATOR_BUDGET_PRESETS as budgetPresets,
   GENERATOR_INITIAL_LINES_OPTIONS as initialLinesOptions,
@@ -37,9 +35,11 @@ import {
   GENERATOR_SAMPLE_SOURCE_OPTIONS as sampleSourceOptions,
   GENERATOR_SET_MODE_OPTIONS as setModeOptions,
   GENERATOR_VARIABLE_SLOT_LABELS as variableSlotLabels,
+  readInputValue,
   statPickerOptions,
   type VariableMainSlot,
-} from './projection-generator-options';
+} from './projection-options';
+import ProjectionProgressBanner from './ProjectionProgressBanner.vue';
 
 type SetConstraintMode = 'set4' | 'set22' | 'any';
 
@@ -77,6 +77,7 @@ const maxBudgetRolls = computed(() => (initialLines.value === 3 ? 40 : 45));
 watch(initialLines, () => {
   totalEffectiveRolls.value = Math.min(totalEffectiveRolls.value, maxBudgetRolls.value);
 });
+
 const mainStats = reactive<Record<VariableMainSlot, StatKey | ''>>({
   sands: '',
   goblet: '',
@@ -95,18 +96,11 @@ const elixirMainStat = ref<StatKey>('attackPercent');
 const elixirSubstatA = ref<SubstatStatKey>('critRate');
 const elixirSubstatB = ref<SubstatStatKey>('critDamage');
 
-const setNameMap = computed(() => {
-  const map = new Map<string, string>();
-  for (const item of props.sets) {
-    map.set(item.id, item.name);
-  }
-  return map;
-});
+const setNameMap = computed(() => new Map(props.sets.map(item => [item.id, item.name])));
 
 const fiveStarSetOptions = computed(() => {
   const filtered = props.sets.filter(item => item.rarities.includes(5));
-  const source = filtered.length ? filtered : props.sets;
-  return source.map(item => ({ id: item.id, name: item.name, icon: item.id }));
+  return (filtered.length ? filtered : props.sets).map(item => ({ id: item.id, name: item.name, icon: item.id }));
 });
 
 watch(
@@ -120,23 +114,16 @@ watch(
     }
     const preferred = options.find(opt => opt.id === defaultId)?.id ?? options[0].id;
     const secondary = options.find(opt => opt.id !== preferred)?.id ?? preferred;
-    if (!set4Id.value || !options.some(opt => opt.id === set4Id.value)) {
-      set4Id.value = preferred;
-    }
-    if (!set2a.value || !options.some(opt => opt.id === set2a.value)) {
-      set2a.value = preferred;
-    }
-    if (!set2b.value || !options.some(opt => opt.id === set2b.value)) {
-      set2b.value = secondary;
-    }
+    if (!set4Id.value || !options.some(opt => opt.id === set4Id.value)) set4Id.value = preferred;
+    if (!set2a.value || !options.some(opt => opt.id === set2a.value)) set2a.value = preferred;
+    if (!set2b.value || !options.some(opt => opt.id === set2b.value)) set2b.value = secondary;
   },
   { immediate: true },
 );
 
-const elixirMainStatChoices = computed(() => {
-  if (sampleSlot.value === 'all') return [];
-  return statPickerOptions(accountMainStats[sampleSlot.value]);
-});
+const elixirMainStatChoices = computed(() =>
+  sampleSlot.value === 'all' ? [] : statPickerOptions(accountMainStats[sampleSlot.value]),
+);
 
 const elixirSubstatAChoices = computed(() =>
   statPickerOptions(substatStatKeys.filter(stat => stat !== elixirMainStat.value && stat !== elixirSubstatB.value)),
@@ -180,16 +167,24 @@ const showElixirCraftInputs = computed(
   () => mode.value === 'random-sample' && sampleSource.value === 'elixir' && sampleSlot.value !== 'all',
 );
 
-const progressPercent = computed(() => {
-  const ratio = props.progress?.ratio ?? 0;
-  if (!Number.isFinite(ratio)) return 0;
-  return Math.max(0, Math.min(100, Math.round(ratio * 100)));
-});
+const progressPhaseLabel = computed(() =>
+  formatAnalysisProgressPhase(props.progress?.phase, { fallback: '推演生成中' }),
+);
+
+const displayPieces = computed(() =>
+  (props.result?.pieces ?? []).map(piece => ({
+    id: piece.item.id,
+    effectiveRolls: piece.effectiveRolls,
+    artifact: artifactItemToDisplayArtifact(
+      piece.item,
+      setNameMap.value.get(piece.item.setId),
+      { id: piece.item.id, inventoryId: null },
+    ),
+  })),
+);
 
 function resolveSetConstraint(): OptimizerSetConstraint {
-  if (setMode.value === 'set4' && set4Id.value) {
-    return { mode: 'set4', setId: set4Id.value };
-  }
+  if (setMode.value === 'set4' && set4Id.value) return { mode: 'set4', setId: set4Id.value };
   if (setMode.value === 'set22' && set2a.value && set2b.value) {
     return { mode: 'set22', pairs: [[set2a.value, set2b.value]] };
   }
@@ -259,28 +254,20 @@ function triggerRun() {
 }
 
 const hasFullFiveSlots = computed(() =>
-  Boolean(props.result && props.result.pieces.length === 5 && new Set(props.result.pieces.map(p => p.item.slot)).size === 5),
+  Boolean(props.result && props.result.pieces.length === 5 && new Set(props.result.pieces.map(piece => piece.item.slot)).size === 5),
 );
-
-function exactDamageTitle(value: number): string {
-  return `当前基准精确值：${formatExactInteger(value)}`;
-}
-
-function readInputValue(event: Event): string {
-  return (event.target as HTMLInputElement).value;
-}
 </script>
 
 <template>
-  <section class="library-section generator-panel" aria-label="圣遗物生成">
-    <header class="panel-head">
-      <div class="panel-title-group">
+  <section class="library-section projection-panel" aria-label="圣遗物生成">
+    <header class="ui-panel-head">
+      <div class="ui-panel-title-group">
         <h2>圣遗物生成</h2>
-        <span v-if="baseDamage !== null" class="baseline-badge" :title="exactDamageTitle(baseDamage)">
+        <span v-if="baseDamage !== null" class="ui-meta-pill" :title="`当前基准精确值：${formatExactInteger(baseDamage)}`">
           当前基准 {{ formatExpected(baseDamage) }}
         </span>
       </div>
-      <div class="panel-actions">
+      <div class="ui-panel-controls">
         <button
           v-if="result && !running"
           type="button"
@@ -310,27 +297,19 @@ function readInputValue(event: Event): string {
       </div>
     </header>
 
-    <section v-if="running" class="progress-banner" aria-label="生成计算进度">
-      <div class="progress-head">
-        <span class="progress-phase" role="status">推演生成中</span>
-        <strong class="progress-percent">{{ progressPercent }}%</strong>
-      </div>
-      <div
-        class="progress-track"
-        role="progressbar"
-        :aria-valuenow="progressPercent"
-        aria-valuemin="0"
-        aria-valuemax="100"
-      >
-        <i :style="{ width: `${progressPercent}%` }" />
-      </div>
-    </section>
+    <ProjectionProgressBanner
+      v-if="running"
+      :progress="progress"
+      :phase-label="progressPhaseLabel"
+      variant="banner"
+      label="生成计算进度"
+    />
 
     <div class="config-stack">
-      <section class="config-block" aria-label="生成模式与套装">
+      <section class="config-card" aria-label="生成模式与套装">
         <div class="config-row-split">
-          <div class="field-group">
-            <span class="field-label" title="选择按词条预算寻优、按刷本运气水平模拟，或按游戏内掉率随机抽样">生成模式</span>
+          <div class="ui-field-group">
+            <span class="ui-field-label" title="选择按词条预算寻优、按刷本运气水平模拟，或按游戏内掉率随机抽样">生成模式</span>
             <ChoiceGroup
               joined
               small
@@ -342,8 +321,8 @@ function readInputValue(event: Event): string {
             />
           </div>
 
-          <div class="field-group">
-            <span class="field-label" title="限制生成圣遗物需要满足的套装效果（4件套、2+2或不限套装）">套装约束</span>
+          <div class="ui-field-group">
+            <span class="ui-field-label" title="限制生成圣遗物需要满足的套装效果（4件套、2+2或不限套装）">套装约束</span>
             <ChoiceGroup
               joined
               small
@@ -385,11 +364,11 @@ function readInputValue(event: Event): string {
         </div>
       </section>
 
-      <section v-if="mode === 'budget-optimal'" class="config-block" aria-label="标准词条预算参数">
+      <section v-if="mode === 'budget-optimal'" class="config-card" aria-label="标准词条预算参数">
         <div class="config-row-split">
-          <div class="field-group">
-            <span class="field-label" title="五件圣遗物合计的有效副词条总次数（含初始词条与强化命中），系统会自动分配到最优属性">总有效词条数</span>
-            <div class="budget-control-row">
+          <div class="ui-field-group">
+            <span class="ui-field-label" title="五件圣遗物合计的有效副词条总次数（含初始词条与强化命中），系统会自动分配到最优属性">总有效词条数</span>
+            <div class="budget-inline">
               <ChoiceGroup
                 joined
                 small
@@ -411,8 +390,8 @@ function readInputValue(event: Event): string {
             </div>
           </div>
 
-          <div class="field-group">
-            <span class="field-label" title="单次副词条的数值档位，游戏内每次强化会在 0.7 / 0.8 / 0.9 / 1.0 四档中随机">词条档位</span>
+          <div class="ui-field-group">
+            <span class="ui-field-label" title="单次副词条的数值档位，游戏内每次强化会在 0.7 / 0.8 / 0.9 / 1.0 四档中随机">词条档位</span>
             <ChoiceGroup
               joined
               small
@@ -424,8 +403,8 @@ function readInputValue(event: Event): string {
             />
           </div>
 
-          <div class="field-group">
-            <span class="field-label" title="初始 4 词条的圣遗物满级共 9 次词条（满套上限 45 条），初始 3 词条共 8 次（满套上限 40 条）">初始词条数</span>
+          <div class="ui-field-group">
+            <span class="ui-field-label" title="初始 4 词条的圣遗物满级共 9 次词条（满套上限 45 条），初始 3 词条共 8 次（满套上限 40 条）">初始词条数</span>
             <ChoiceGroup
               joined
               small
@@ -442,9 +421,9 @@ function readInputValue(event: Event): string {
           <div
             v-for="slotKey in (['sands', 'goblet', 'circlet'] as const)"
             :key="slotKey"
-            class="field-group"
+            class="ui-field-group"
           >
-            <span class="field-label" title="留空由系统自动挑选伤害最高的主词条，也可手动锁定主词条">{{ variableSlotLabels[slotKey] }}</span>
+            <span class="ui-field-label" title="留空由系统自动挑选伤害最高的主词条，也可手动锁定主词条">{{ variableSlotLabels[slotKey] }}</span>
             <SingleSelectPicker
               :model-value="mainStats[slotKey]"
               :options="mainStatChoicesBySlot[slotKey]"
@@ -463,8 +442,8 @@ function readInputValue(event: Event): string {
             </SingleSelectPicker>
           </div>
 
-          <label class="field-group" title="面板下限：要求生成配装后的角色元素充能效率不低于此百分比，留空表示不限制">
-            <span class="field-label">面板下限：充能%</span>
+          <label class="ui-field-group" title="面板下限：要求生成配装后的角色元素充能效率不低于此百分比，留空表示不限制">
+            <span class="ui-field-label">面板下限：充能%</span>
             <span class="percent-input ui-control">
               <input
                 :value="minEnergyRechargePct"
@@ -480,8 +459,8 @@ function readInputValue(event: Event): string {
             </span>
           </label>
 
-          <label class="field-group" title="面板下限：要求生成配装后的角色暴击率不低于此百分比，留空表示不限制">
-            <span class="field-label">面板下限：暴击%</span>
+          <label class="ui-field-group" title="面板下限：要求生成配装后的角色暴击率不低于此百分比，留空表示不限制">
+            <span class="ui-field-label">面板下限：暴击%</span>
             <span class="percent-input ui-control">
               <input
                 :value="minCritRatePct"
@@ -499,11 +478,11 @@ function readInputValue(event: Event): string {
         </div>
       </section>
 
-      <section v-else-if="mode === 'farming-quantile'" class="config-block" aria-label="等价刷本水平参数">
+      <section v-else-if="mode === 'farming-quantile'" class="config-card" aria-label="等价刷本水平参数">
         <div class="config-row-split">
-          <div class="field-group">
-            <span class="field-label" title="按每次消耗 20 原粹树脂计算，刷取指定次数秘境副本后的等效积累水平">等价刷本次数</span>
-            <div class="budget-control-row">
+          <div class="ui-field-group">
+            <span class="ui-field-label" title="按每次消耗 20 原粹树脂计算，刷取指定次数秘境副本后的等效积累水平">等价刷本次数</span>
+            <div class="budget-inline">
               <ChoiceGroup
                 joined
                 small
@@ -525,8 +504,8 @@ function readInputValue(event: Event): string {
             </div>
           </div>
 
-          <div class="field-group">
-            <span class="field-label" title="在同等刷本次数下对应的运气高低，从偏非到欧皇依次提升">目标运气水平</span>
+          <div class="ui-field-group">
+            <span class="ui-field-label" title="在同等刷本次数下对应的运气高低，从偏非到欧皇依次提升">目标运气水平</span>
             <ChoiceGroup
               joined
               small
@@ -540,10 +519,10 @@ function readInputValue(event: Event): string {
         </div>
       </section>
 
-      <section v-else class="config-block" aria-label="随机掉落抽样参数">
+      <section v-else class="config-card" aria-label="随机掉落抽样参数">
         <div class="config-row-split">
-          <div class="field-group">
-            <span class="field-label" title="不同获取途径的初始四词条概率与保底机制不同">获取来源</span>
+          <div class="ui-field-group">
+            <span class="ui-field-label" title="不同获取途径的初始四词条概率与保底机制不同">获取来源</span>
             <ChoiceGroup
               joined
               small
@@ -555,8 +534,8 @@ function readInputValue(event: Event): string {
             />
           </div>
 
-          <div class="field-group slot-select-field">
-            <span class="field-label" title="可一次性抽样整套 5 个部位，或单独抽取指定部位多件查看结果">抽样部位</span>
+          <div class="ui-field-group slot-select-field">
+            <span class="ui-field-label" title="可一次性抽样整套 5 个部位，或单独抽取指定部位多件查看结果">抽样部位</span>
             <SingleSelectPicker
               :model-value="sampleSlot"
               :options="sampleSlotOptions"
@@ -564,26 +543,16 @@ function readInputValue(event: Event): string {
               @update:model-value="sampleSlot = $event as ArtifactSlot | 'all'"
             >
               <template #selected-icon="{ option }">
-                <GameIcon
-                  v-if="option && option.icon"
-                  kind="artifactSlots"
-                  :id="option.icon"
-                  :size="18"
-                />
+                <GameIcon v-if="option && option.icon" kind="artifactSlots" :id="option.icon" :size="18" />
               </template>
               <template #option-icon="{ option }">
-                <GameIcon
-                  v-if="option.icon"
-                  kind="artifactSlots"
-                  :id="option.icon"
-                  :size="18"
-                />
+                <GameIcon v-if="option.icon" kind="artifactSlots" :id="option.icon" :size="18" />
               </template>
             </SingleSelectPicker>
           </div>
 
-          <div v-if="sampleSlot !== 'all'" class="field-group">
-            <span class="field-label" title="单次模拟抽取指定部位的件数（1 至 10 件）">抽样数量</span>
+          <div v-if="sampleSlot !== 'all'" class="ui-field-group">
+            <span class="ui-field-label" title="单次模拟抽取指定部位的件数（1 至 10 件）">抽样数量</span>
             <NumberStepper
               class="compact-stepper"
               :model-value="sampleCount"
@@ -597,8 +566,8 @@ function readInputValue(event: Event): string {
         </div>
 
         <div v-if="showElixirCraftInputs" class="elixir-sample-row">
-          <div class="field-group">
-            <span class="field-label" title="使用祝圣之霜定向合成时指定的主词条">祝圣之霜主词条</span>
+          <div class="ui-field-group">
+            <span class="ui-field-label" title="使用祝圣之霜定向合成时指定的主词条">祝圣之霜主词条</span>
             <SingleSelectPicker
               :model-value="elixirMainStat"
               :options="elixirMainStatChoices"
@@ -614,8 +583,8 @@ function readInputValue(event: Event): string {
             </SingleSelectPicker>
           </div>
 
-          <div class="field-group">
-            <span class="field-label" title="定向合成时自选的第一条副词条（与第二条合计保底命中 2 次）">自选副词条 1</span>
+          <div class="ui-field-group">
+            <span class="ui-field-label" title="定向合成时自选的第一条副词条（与第二条合计保底命中 2 次）">自选副词条 1</span>
             <SingleSelectPicker
               :model-value="elixirSubstatA"
               :options="elixirSubstatAChoices"
@@ -631,8 +600,8 @@ function readInputValue(event: Event): string {
             </SingleSelectPicker>
           </div>
 
-          <div class="field-group">
-            <span class="field-label" title="定向合成时自选的第二条副词条（与第一条合计保底命中 2 次）">自选副词条 2</span>
+          <div class="ui-field-group">
+            <span class="ui-field-label" title="定向合成时自选的第二条副词条（与第一条合计保底命中 2 次）">自选副词条 2</span>
             <SingleSelectPicker
               :model-value="elixirSubstatB"
               :options="elixirSubstatBChoices"
@@ -660,8 +629,7 @@ function readInputValue(event: Event): string {
               {{ result.generatedDamage !== null ? formatExpected(result.generatedDamage) : '—' }}
               <span
                 v-if="result.damageGainRatio !== null"
-                class="metric-delta"
-                :class="result.damageGainRatio >= 0 ? 'is-up' : 'is-down'"
+                :class="result.damageGainRatio >= 0 ? 'is-positive' : 'is-negative'"
               >{{ formatSignedGainPct(result.damageGainRatio) }}</span>
             </strong>
           </div>
@@ -678,7 +646,7 @@ function readInputValue(event: Event): string {
           </div>
         </div>
 
-        <div class="writeback-actions">
+        <div class="ui-panel-controls">
           <button
             type="button"
             class="ui-action soft"
@@ -710,58 +678,23 @@ function readInputValue(event: Event): string {
       </header>
 
       <ul class="pieces-grid" aria-label="生成的圣遗物列表">
-        <li v-for="piece in result.pieces" :key="piece.item.id" class="piece-card">
-          <div class="piece-card-top">
-            <GameIcon
-              kind="artifacts"
-              :id="`${piece.item.setId}-${piece.item.slot}`"
-              :size="44"
-              :rarity="piece.item.rarity"
-            />
-            <div class="piece-card-title">
-              <div class="piece-slot-line">
-                <span class="piece-slot-tag">{{ formatProjectionSlot(piece.item.slot) }}</span>
-                <span class="piece-level-tag">+{{ piece.item.level }}</span>
+        <li
+          v-for="entry in displayPieces"
+          :key="entry.id"
+          class="artifact-item-card"
+          :data-rarity="entry.artifact.real?.rarity ?? 5"
+          data-density="relaxed"
+        >
+          <ArtifactSummary :item="entry.artifact" variant="relaxed" hide-wearers :favorite="0">
+            <template #footer>
+              <div class="piece-card-foot" title="该件圣遗物的有效副词条总次数（含初始与强化命中）">
+                <span>有效词条</span>
+                <strong>{{ entry.effectiveRolls }} 条</strong>
               </div>
-              <strong class="piece-set-name">
-                {{ setNameMap.get(piece.item.setId) ?? piece.item.setId }}
-              </strong>
-            </div>
-          </div>
-
-          <div class="piece-main-row">
-            <span class="piece-main-label">
-              <StatLabel :stat="piece.item.mainStat" short />
-            </span>
-            <strong class="piece-main-val">
-              {{ formatGameStat(piece.item.mainStat, piece.fastPiece.mainValue, false) }}
-            </strong>
-          </div>
-
-          <ul class="piece-sub-list">
-            <li v-for="sub in piece.item.substats" :key="sub.stat" class="piece-sub-item">
-              <span class="sub-left">
-                <span class="roll-slot">
-                  <span
-                    v-if="(sub.rolls ?? 1) > 1"
-                    class="roll-badge"
-                    :title="`强化 +${(sub.rolls ?? 1) - 1} 次`"
-                  >+{{ (sub.rolls ?? 1) - 1 }}</span>
-                </span>
-                <StatLabel :stat="sub.stat" short />
-              </span>
-              <span class="sub-val">{{ formatGameStat(sub.stat, sub.value, false) }}</span>
-            </li>
-          </ul>
-
-          <div class="piece-card-foot" title="该件圣遗物的有效副词条总次数（含初始与强化命中）">
-            <span>有效词条</span>
-            <strong>{{ piece.effectiveRolls }} 条</strong>
-          </div>
+            </template>
+          </ArtifactSummary>
         </li>
       </ul>
     </section>
   </section>
 </template>
-
-<style scoped src="./projection-generator-panel.css"></style>

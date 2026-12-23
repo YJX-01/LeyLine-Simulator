@@ -1,6 +1,4 @@
 import type {
-  ActorEvolutionBreakdown,
-  ActorRoiContribution,
   ArtifactGenerateResult,
   ArtifactSlot,
   DustGuaranteeTier,
@@ -9,7 +7,6 @@ import type {
   DustRerollResult,
   ElixirAnalysisResult,
   ElixirOptionResult,
-  EnhanceStrategyConfig,
   FarmingChannelConfig,
   FarmingEvolutionResult,
   FarmingRoiCompareEntry,
@@ -20,7 +17,6 @@ import type {
   GeneratorRollTierPolicy,
   OptimizerSetConstraint,
   OptimizerStatConstraints,
-  ProjectionActorSpec,
   ProjectionProgress,
   UpgradeDecisionResult,
 } from '@leyline/engine';
@@ -202,8 +198,6 @@ export type ProjectionTaskResult =
 export type ProjectionProgressPayload = ProjectionProgress;
 
 export type {
-  ActorEvolutionBreakdown,
-  ActorRoiContribution,
   ArtifactGenerateResult,
   ArtifactSlot,
   DustGuaranteeTier,
@@ -212,7 +206,6 @@ export type {
   DustRerollResult,
   ElixirAnalysisResult,
   ElixirOptionResult,
-  EnhanceStrategyConfig,
   FarmingChannelConfig,
   FarmingEvolutionResult,
   FarmingRoiCompareEntry,
@@ -223,6 +216,5 @@ export type {
   GeneratorRollTierPolicy,
   OptimizerSetConstraint,
   OptimizerStatConstraints,
-  ProjectionActorSpec,
   UpgradeDecisionResult,
 };

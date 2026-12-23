@@ -10,6 +10,7 @@ import {
   type FarmingStartMode,
   type OptimizerSetConstraint,
 } from '@leyline/engine';
+import { formatAnalysisProgressPhase } from '../../composables/analysis/use-analysis-worker';
 import type {
   ProjectionProgressPayload,
   RoiCompareTaskPayload,
@@ -22,6 +23,7 @@ import ChoiceGroup from '../ui/ChoiceGroup.vue';
 import NumberStepper from '../ui/NumberStepper.vue';
 import SingleSelectPicker from '../ui/SingleSelectPicker.vue';
 import {
+  PROJECTION_SLOT_ORDER,
   buildGainHistogramOption,
   buildRoiCompareChartOption,
   buildTeamActorContributionChartOption,
@@ -29,7 +31,6 @@ import {
   formatProjectionSlot,
   formatSignedDamage,
   formatSignedGainPct,
-  PROJECTION_SLOT_ORDER,
   type SetEntry,
   type TeamActorLocalState,
   type TeamActorOptionInput,
@@ -203,12 +204,10 @@ const canStart = computed(() => {
 
 const progressPhaseLabel = computed(() => {
   const phase = props.progress?.phase ?? '';
-  if (phase.startsWith('comparing:')) {
-    const channelId = phase.slice('comparing:'.length);
-    const match = channels.value.find(item => item.id === channelId);
-    return match ? `正在评估：${match.label || '对比方案'}` : '正在评估对比方案';
-  }
-  return '准备中';
+  const channelLabel = phase.startsWith('comparing:')
+    ? (channels.value.find(item => item.id === phase.slice('comparing:'.length))?.label || '对比方案')
+    : undefined;
+  return formatAnalysisProgressPhase(phase, { channelLabel, fallback: '准备中' });
 });
 
 function setActorIncluded(actorId: string, included: boolean) {
@@ -288,7 +287,9 @@ function handleRun() {
   else emit('run', { setConstraint: buildSetConstraint(), ...shared });
 }
 
-const compareOption = computed(() => activeRankedEntries.value.length >= 2 ? buildRoiCompareChartOption(activeRankedEntries.value) : null);
+const compareOption = computed(() =>
+  activeRankedEntries.value.length >= 2 ? buildRoiCompareChartOption(activeRankedEntries.value) : null,
+);
 const activeSelectedEntry = computed<FarmingRoiCompareEntry | null>(() => {
   const list = activeRankedEntries.value;
   return list.length ? (list.find(entry => entry.channelId === selectedChannelId.value) ?? list[0]) : null;
@@ -299,7 +300,9 @@ const selectedHistogramOption = computed(() => {
   return entry ? buildGainHistogramOption(entry.gainHistogram, base, 'anemo') : null;
 });
 const selectedTeamContributionOption = computed(() =>
-  props.isTeamMode && activeSelectedEntry.value ? buildTeamActorContributionChartOption(activeSelectedEntry.value.actorContributions) : null,
+  props.isTeamMode && activeSelectedEntry.value
+    ? buildTeamActorContributionChartOption(activeSelectedEntry.value.actorContributions)
+    : null,
 );
 const selectedSlotMetrics = computed(() => {
   const entry = !props.isTeamMode ? activeSelectedEntry.value : null;
@@ -316,10 +319,10 @@ const selectedSlotMetrics = computed(() => {
 
 <template>
   <section class="library-section projection-panel" aria-label="刷本收益">
-    <header class="panel-head">
-      <div class="panel-title-group">
+    <header class="ui-panel-head">
+      <div class="ui-panel-title-group">
         <h2>{{ isTeamMode ? '全队刷本收益' : '刷本收益' }}</h2>
-        <span v-if="baseDamage !== null" class="baseline-badge" :title="`当前精确基准值：${formatExactInteger(baseDamage)}`">
+        <span v-if="baseDamage !== null" class="ui-meta-pill" :title="`当前精确基准值：${formatExactInteger(baseDamage)}`">
           {{ isTeamMode ? '全队基准' : '当前基准' }} {{ formatCompactDamage(baseDamage) }}
         </span>
       </div>
@@ -356,8 +359,8 @@ const selectedSlotMetrics = computed(() => {
     <div class="config-stack">
       <div class="config-card">
         <div class="control-row">
-          <div class="field-group">
-            <span class="field-label" title="决定推演开始时已穿戴和备选的圣遗物基础">推演起点</span>
+          <div class="ui-field-group">
+            <span class="ui-field-label" title="决定推演开始时已穿戴和备选的圣遗物基础">推演起点</span>
             <ChoiceGroup
               joined
               small
@@ -369,8 +372,8 @@ const selectedSlotMetrics = computed(() => {
               @update:model-value="startMode = $event as FarmingStartMode"
             />
           </div>
-          <div class="field-group budget-group">
-            <span class="field-label" title="本次对比各方案时统一投入的副本刷取次数，右侧同步换算所需体力与天数">刷本次数</span>
+          <div class="ui-field-group">
+            <span class="ui-field-label" title="本次对比各方案时统一投入的副本刷取次数，右侧同步换算所需体力与天数">刷本次数</span>
             <div class="budget-inline">
               <div class="stepper-box">
                 <NumberStepper
@@ -387,8 +390,8 @@ const selectedSlotMetrics = computed(() => {
               <span class="budget-pill" title="按每天自然恢复 180 点体力折算的现实天数">约 {{ equivalentDays }} 天</span>
             </div>
           </div>
-          <div class="field-group">
-            <span class="field-label" title="选择采用概率快速推算还是逐次模拟真实刷本过程">推算方式</span>
+          <div class="ui-field-group">
+            <span class="ui-field-label" title="选择采用概率快速推算还是逐次模拟真实刷本过程">推算方式</span>
             <ChoiceGroup
               joined
               small
@@ -400,8 +403,8 @@ const selectedSlotMetrics = computed(() => {
               @update:model-value="solver = $event as FarmingSolverMode"
             />
           </div>
-          <div v-if="solver === 'monte-carlo'" class="field-group">
-            <span class="field-label" title="精细模拟时重复运行的随机刷本轨迹数量，越多曲线越平稳">模拟轮数</span>
+          <div v-if="solver === 'monte-carlo'" class="ui-field-group">
+            <span class="ui-field-label" title="精细模拟时重复运行的随机刷本轨迹数量，越多曲线越平稳">模拟轮数</span>
             <ChoiceGroup
               joined
               small
@@ -427,8 +430,8 @@ const selectedSlotMetrics = computed(() => {
         />
 
         <div v-else class="control-row">
-          <div class="field-group">
-            <span class="field-label" title="限制最终毕业配装需要激活的套装件数形式">目标套装</span>
+          <div class="ui-field-group">
+            <span class="ui-field-label" title="限制最终毕业配装需要激活的套装件数形式">目标套装</span>
             <ChoiceGroup
               joined
               small
@@ -440,8 +443,8 @@ const selectedSlotMetrics = computed(() => {
               @update:model-value="setMode = $event as ProjectionTargetSetMode"
             />
           </div>
-          <div v-if="setMode === 'set4'" class="field-group picker-field">
-            <span class="field-label" title="选择希望凑齐 4 件套效果的目标圣遗物套装">目标 4 件套</span>
+          <div v-if="setMode === 'set4'" class="ui-field-group picker-field">
+            <span class="ui-field-label" title="选择希望凑齐 4 件套效果的目标圣遗物套装">目标 4 件套</span>
             <SingleSelectPicker
               :model-value="targetSet4Id"
               :options="setPickerOptions"
@@ -452,8 +455,8 @@ const selectedSlotMetrics = computed(() => {
             />
           </div>
           <template v-else-if="setMode === 'set22'">
-            <div class="field-group picker-field">
-              <span class="field-label" title="2+2 配装所需的第一套圣遗物">套装 A（2 件）</span>
+            <div class="ui-field-group picker-field">
+              <span class="ui-field-label" title="2+2 配装所需的第一套圣遗物">套装 A（2 件）</span>
               <SingleSelectPicker
                 :model-value="set22FirstId"
                 :options="setPickerOptions"
@@ -463,8 +466,8 @@ const selectedSlotMetrics = computed(() => {
                 @update:model-value="set22FirstId = $event"
               />
             </div>
-            <div class="field-group picker-field">
-              <span class="field-label" title="2+2 配装所需的第二套圣遗物">套装 B（2 件）</span>
+            <div class="ui-field-group picker-field">
+              <span class="ui-field-label" title="2+2 配装所需的第二套圣遗物">套装 B（2 件）</span>
               <SingleSelectPicker
                 :model-value="set22SecondId"
                 :options="setPickerOptions"
@@ -517,9 +520,9 @@ const selectedSlotMetrics = computed(() => {
                 @click="removeChannel(index)"
               >移除</button>
             </div>
-            <div class="channel-controls">
-              <div class="field-group picker-field">
-                <span class="field-label" :title="isTeamMode ? '该方案主要刷取的圣遗物副本套装' : '选择该方案刷取的圣遗物副本套装'">
+            <div class="control-row">
+              <div class="ui-field-group picker-field">
+                <span class="ui-field-label" :title="isTeamMode ? '该方案主要刷取的圣遗物副本套装' : '选择该方案刷取的圣遗物副本套装'">
                   {{ isTeamMode ? '副本主套装' : '目标副本套装' }}
                 </span>
                 <SingleSelectPicker
@@ -531,8 +534,8 @@ const selectedSlotMetrics = computed(() => {
                   @update:model-value="ch.domainSetId = $event"
                 />
               </div>
-              <div v-if="isTeamMode" class="field-group picker-field">
-                <span class="field-label" title="同一副本会同时掉落两套圣遗物，若队里两人分别需要这两套，将会同时受益！">同副本另一套装</span>
+              <div v-if="isTeamMode" class="ui-field-group picker-field">
+                <span class="ui-field-label" title="同一副本会同时掉落两套圣遗物，若队里两人分别需要这两套，将会同时受益！">同副本另一套装</span>
                 <SingleSelectPicker
                   :model-value="ch.companionSetId"
                   :options="setPickerOptions"
@@ -545,8 +548,8 @@ const selectedSlotMetrics = computed(() => {
                   @clear="ch.companionSetId = ''"
                 />
               </div>
-              <div class="field-group picker-field">
-                <span class="field-label" title="将刷本淘汰的五星圣遗物 3 合 1 转化为指定套装，额外加快成型">还圣奥迹</span>
+              <div class="ui-field-group picker-field">
+                <span class="ui-field-label" title="将刷本淘汰的五星圣遗物 3 合 1 转化为指定套装，额外加快成型">还圣奥迹</span>
                 <SingleSelectPicker
                   :model-value="ch.strongboxSetId"
                   :options="setPickerOptions"
@@ -559,8 +562,8 @@ const selectedSlotMetrics = computed(() => {
                   @clear="ch.strongboxSetId = ''; ch.strongboxInitialized = true"
                 />
               </div>
-              <div class="field-group">
-                <span class="field-label" title="决定什么胚子值得强化以及强化中途的止损标准">强化策略</span>
+              <div class="ui-field-group">
+                <span class="ui-field-label" title="决定什么胚子值得强化以及强化中途的止损标准">强化策略</span>
                 <ChoiceGroup
                   joined
                   small
@@ -572,8 +575,8 @@ const selectedSlotMetrics = computed(() => {
                   @update:model-value="ch.strategyPreset = $event as EnhanceStrategyPreset"
                 />
               </div>
-              <div class="field-group">
-                <span class="field-label" title="是否在刷本过程中定期消耗祝圣之霜定向制造短板部位">叠加祝圣之霜</span>
+              <div class="ui-field-group">
+                <span class="ui-field-label" title="是否在刷本过程中定期消耗祝圣之霜定向制造短板部位">叠加祝圣之霜</span>
                 <ChoiceGroup
                   joined
                   small
@@ -601,8 +604,8 @@ const selectedSlotMetrics = computed(() => {
 
       <div class="result-card">
         <h3 title="按每 1000 体力期望提伤从高到低排序，点击任意方案可查看详情">每1000体力收益排行</h3>
-        <div class="table-wrap">
-          <table class="roi-table">
+        <div class="ui-data-table-wrap">
+          <table class="ui-data-table">
             <thead>
               <tr>
                 <th title="对比方案名称，点击任意一行可查看该方案的详细分布">方案</th>
@@ -620,6 +623,7 @@ const selectedSlotMetrics = computed(() => {
               <tr
                 v-for="(entry, rankIdx) in activeRankedEntries"
                 :key="entry.channelId"
+                class="is-clickable"
                 :class="{ 'is-selected': entry.channelId === activeSelectedEntry?.channelId }"
                 @click="selectedChannelId = entry.channelId"
               >
@@ -630,8 +634,8 @@ const selectedSlotMetrics = computed(() => {
                     :aria-pressed="entry.channelId === activeSelectedEntry?.channelId"
                     @click.stop="selectedChannelId = entry.channelId"
                   >
-                    <span v-if="rankIdx === 0" class="top-badge">最优</span>
-                    <span class="channel-name">{{ entry.label }}</span>
+                    <span v-if="rankIdx === 0" class="mini-tag is-anemo">最优</span>
+                    <span>{{ entry.label }}</span>
                   </button>
                 </td>
                 <td class="num">
@@ -640,7 +644,7 @@ const selectedSlotMetrics = computed(() => {
                     <span class="pct-tag">{{ formatSignedGainPct(entry.expectedGainRatio) }}</span>
                   </span>
                 </td>
-                <td class="num accent-cell">{{ formatSignedGainPct(entry.gainRatioPer1000Resin) }}</td>
+                <td class="num is-accent">{{ formatSignedGainPct(entry.gainRatioPer1000Resin) }}</td>
                 <td class="num">{{ formatExactInteger(entry.damage.p50) }}</td>
                 <td class="num">{{ formatExactInteger(entry.damage.p90) }}</td>
                 <td class="num">{{ formatSharePct(entry.zeroGainProbability) }}</td>
@@ -655,17 +659,17 @@ const selectedSlotMetrics = computed(() => {
         </div>
       </div>
 
-      <div v-if="activeSelectedEntry" class="result-card detail-card">
+      <div v-if="activeSelectedEntry" class="result-card">
         <div class="detail-head">
           <h3>方案详情：{{ activeSelectedEntry.label }}</h3>
           <div class="detail-pills">
-            <span class="detail-pill" title="该方案刷满设定次数后的期望总伤害">期望伤害 {{ formatExactInteger(activeSelectedEntry.damage.mean) }}</span>
-            <span class="detail-pill is-anemo" title="每投入 1000 点树脂（约 5.5 天自然体力），期望带来的伤害增幅">每1000体力 {{ formatSignedGainPct(activeSelectedEntry.gainRatioPer1000Resin) }}</span>
+            <span class="ui-meta-pill" title="该方案刷满设定次数后的期望总伤害">期望伤害 {{ formatExactInteger(activeSelectedEntry.damage.mean) }}</span>
+            <span class="ui-meta-pill" data-tone="anemo" title="每投入 1000 点树脂（约 5.5 天自然体力），期望带来的伤害增幅">每1000体力 {{ formatSignedGainPct(activeSelectedEntry.gainRatioPer1000Resin) }}</span>
           </div>
         </div>
         <div class="detail-grid">
           <div v-if="isTeamMode" class="detail-col">
-            <span class="field-label" title="该方案下每位队员为全队总伤害带来的期望提伤贡献占比">该方案各队员提伤贡献</span>
+            <span class="ui-field-label" title="该方案下每位队员为全队总伤害带来的期望提伤贡献占比">该方案各队员提伤贡献</span>
             <EChartCanvas
               v-if="selectedTeamContributionOption"
               :option="selectedTeamContributionOption"
@@ -674,7 +678,7 @@ const selectedSlotMetrics = computed(() => {
             />
           </div>
           <div class="detail-col">
-            <span v-if="isTeamMode" class="field-label" title="刷满设定次数后，全队总伤害增幅落在各个区间的概率分布">提伤分布直方图</span>
+            <span v-if="isTeamMode" class="ui-field-label" title="刷满设定次数后，全队总伤害增幅落在各个区间的概率分布">提伤分布直方图</span>
             <EChartCanvas
               v-if="selectedHistogramOption"
               :option="selectedHistogramOption"
@@ -683,7 +687,7 @@ const selectedSlotMetrics = computed(() => {
             />
           </div>
           <div v-if="!isTeamMode" class="detail-col">
-            <span class="field-label" title="展示各部位在期末成功换新件的概率，以及 4+1 配装中最终用作散件的通常是哪个部位">五部位换新概率与散件位置分布</span>
+            <span class="ui-field-label" title="展示各部位在期末成功换新件的概率，以及 4+1 配装中最终用作散件的通常是哪个部位">五部位换新概率与散件位置分布</span>
             <div class="slot-pill-list">
               <div v-for="item in selectedSlotMetrics" :key="item.slot" class="slot-metric-row">
                 <span class="slot-name">{{ item.label }}</span>
@@ -697,6 +701,3 @@ const selectedSlotMetrics = computed(() => {
     </template>
   </section>
 </template>
-
-<style scoped src="./projection-shared.css"></style>
-<style scoped src="./projection-roi-panel.css"></style>

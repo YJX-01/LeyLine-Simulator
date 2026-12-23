@@ -22,7 +22,7 @@ function onCheck(actorId: string, event: Event) {
 
 <template>
   <div class="team-actors-block">
-    <span class="field-label" :title="labelTitle">{{ label }}</span>
+    <span class="ui-field-label" :title="labelTitle">{{ label }}</span>
     <div class="team-actors-grid">
       <div
         v-for="actor in actors"
@@ -49,5 +49,3 @@ function onCheck(actorId: string, event: Event) {
     </div>
   </div>
 </template>
-
-<style scoped src="./projection-shared.css"></style>

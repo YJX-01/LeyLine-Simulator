@@ -6,7 +6,7 @@ import {
   type SubstatStatKey,
 } from '@leyline/schema';
 
-export interface ReconstructedTierCandidate {
+interface ReconstructedTierCandidate {
   rolls: number;
   tiers: ArtifactRollTiers;
   value: number;

@@ -6,7 +6,19 @@ import type {
   OptimizerSetConstraint,
   SlotWeaknessDiagnosis,
 } from '@leyline/engine';
-import type { StatKey } from '@leyline/schema';
+import type { ChartOption } from '../charts/echarts-engine';
+import {
+  baseTooltipStyle,
+  chartNeutral,
+  escapeTooltipHtml,
+  formatCompactDamage,
+  formatExactInteger,
+  formatSharePct,
+  hexWithAlpha,
+  toneColor,
+  toneDeep,
+  verticalGradient,
+} from '../charts/echarts-theme';
 
 export interface SetEntry {
   id: string;
@@ -24,23 +36,10 @@ export interface TeamActorLocalState {
   included: boolean;
   targetSetId: string;
 }
-import type { ChartOption } from '../charts/echarts-engine';
-import {
-  baseTooltipStyle,
-  chartNeutral,
-  escapeTooltipHtml,
-  formatCompactDamage,
-  formatExactInteger,
-  formatSharePct,
-  hexWithAlpha,
-  toneColor,
-  toneDeep,
-  verticalGradient,
-} from '../charts/echarts-theme';
 
 export const PROJECTION_SLOT_ORDER: readonly ArtifactSlot[] = ['flower', 'plume', 'sands', 'goblet', 'circlet'];
 
-export const PROJECTION_SLOT_LABELS: Readonly<Record<ArtifactSlot, string>> = {
+const PROJECTION_SLOT_LABELS: Readonly<Record<ArtifactSlot, string>> = {
   flower: '生之花',
   plume: '死之羽',
   sands: '时之沙',
@@ -48,33 +47,7 @@ export const PROJECTION_SLOT_LABELS: Readonly<Record<ArtifactSlot, string>> = {
   circlet: '理之冠',
 };
 
-export const PROJECTION_STAT_LABELS: Readonly<Record<StatKey, string>> = {
-  hp: '生命值',
-  hpPercent: '生命值%',
-  attack: '攻击力',
-  attackPercent: '攻击力%',
-  defense: '防御力',
-  defensePercent: '防御力%',
-  critRate: '暴击率',
-  critDamage: '暴击伤害',
-  energyRecharge: '元素充能效率',
-  elementalMastery: '元素精通',
-  physicalBonus: '物理伤害加成',
-  anemoBonus: '风元素伤害加成',
-  geoBonus: '岩元素伤害加成',
-  electroBonus: '雷元素伤害加成',
-  hydroBonus: '水元素伤害加成',
-  pyroBonus: '火元素伤害加成',
-  cryoBonus: '冰元素伤害加成',
-  dendroBonus: '草元素伤害加成',
-  healingBonus: '治疗加成',
-};
-
 export type EvolutionXAxisMode = 'runs' | 'days' | 'resin';
-
-export function formatProjectionStat(stat: StatKey): string {
-  return PROJECTION_STAT_LABELS[stat] ?? stat;
-}
 
 export function formatProjectionSlot(slot: ArtifactSlot): string {
   return PROJECTION_SLOT_LABELS[slot] ?? slot;

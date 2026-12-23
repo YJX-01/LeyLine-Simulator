@@ -9,6 +9,7 @@ import {
   type OptimizerSetConstraint,
   type OptimizerStatConstraints,
 } from '@leyline/engine';
+import { formatAnalysisProgressPhase } from '../../composables/analysis/use-analysis-worker';
 import type {
   EvolutionTaskPayload,
   ProjectionProgressPayload,
@@ -22,6 +23,7 @@ import DisclosureHeading from '../ui/DisclosureHeading.vue';
 import NumberStepper from '../ui/NumberStepper.vue';
 import SingleSelectPicker from '../ui/SingleSelectPicker.vue';
 import {
+  PROJECTION_SLOT_ORDER,
   buildEvolutionFanChartOption,
   buildGainHistogramOption,
   buildSlotWeaknessChartOption,
@@ -30,7 +32,6 @@ import {
   formatProjectionSlot,
   formatSignedDamage,
   formatSignedGainPct,
-  PROJECTION_SLOT_ORDER,
   type EvolutionXAxisMode,
   type SetEntry,
   type TeamActorLocalState,
@@ -138,11 +139,10 @@ const selectedTeamActors = computed<TeamActorInputOption[]>(() =>
 
 const effectiveDomainSetId = computed(() => domainSetId.value || props.defaultSetId || props.sets[0]?.id || '');
 const effectiveSecondSetId = computed(() => secondSetId.value || effectiveDomainSetId.value);
-const canStart = computed(() => Boolean(props.canRun && !props.running && effectiveDomainSetId.value && (!props.isTeamMode || selectedTeamActors.value.length > 0)));
-const progressPhaseLabel = computed(() => {
-  const phase = props.progress?.phase ?? '';
-  return phase === 'analytic' ? '正在快速推算' : phase === 'simulating' ? '正在精细模拟' : '准备中';
-});
+const canStart = computed(() =>
+  Boolean(props.canRun && !props.running && effectiveDomainSetId.value && (!props.isTeamMode || selectedTeamActors.value.length > 0)),
+);
+const progressPhaseLabel = computed(() => formatAnalysisProgressPhase(props.progress?.phase, { fallback: '准备中' }));
 
 function setActorIncluded(actorId: string, included: boolean) {
   const current = teamActorStates.value[actorId] ?? { included: true, targetSetId: '' };
@@ -165,7 +165,10 @@ function buildStatConstraints(): OptimizerStatConstraints | undefined {
   const minEnergyRecharge = parsePercentBound(minErInput.value);
   const minCritRate = parsePercentBound(minCrInput.value);
   if (minEnergyRecharge === undefined && minCritRate === undefined) return undefined;
-  return { ...(minEnergyRecharge !== undefined ? { minEnergyRecharge } : {}), ...(minCritRate !== undefined ? { minCritRate } : {}) };
+  return {
+    ...(minEnergyRecharge !== undefined ? { minEnergyRecharge } : {}),
+    ...(minCritRate !== undefined ? { minCritRate } : {}),
+  };
 }
 
 function buildSetConstraint(): OptimizerSetConstraint {
@@ -191,7 +194,11 @@ function handleRun() {
       actors: selectedTeamActors.value,
       startMode: startMode.value,
       solver: solver.value,
-      channel: { id: 'team-evolution-main', ...sharedChannel, companionSetId: companionSetId.value && companionSetId.value !== primaryId ? companionSetId.value : undefined },
+      channel: {
+        id: 'team-evolution-main',
+        ...sharedChannel,
+        companionSetId: companionSetId.value && companionSetId.value !== primaryId ? companionSetId.value : undefined,
+      },
       maxRuns: maxRuns.value,
       resinPerDay: resinPerDay.value,
       trials: trials.value,
@@ -205,7 +212,11 @@ function handleRun() {
     solver: solver.value,
     setConstraint: buildSetConstraint(),
     statConstraints: buildStatConstraints(),
-    channel: { id: 'evolution-main', ...sharedChannel, companionSetId: setMode.value === 'set22' && secondId && secondId !== primaryId ? secondId : undefined },
+    channel: {
+      id: 'evolution-main',
+      ...sharedChannel,
+      companionSetId: setMode.value === 'set22' && secondId && secondId !== primaryId ? secondId : undefined,
+    },
     maxRuns: maxRuns.value,
     resinPerDay: resinPerDay.value,
     trials: trials.value,
@@ -217,11 +228,21 @@ const lastPoint = computed(() => {
   const pts = activeResult.value?.points;
   return pts && pts.length > 0 ? pts[pts.length - 1] : null;
 });
-const fanOption = computed(() => activeResult.value ? buildEvolutionFanChartOption(activeResult.value.points, activeResult.value.baseDamage, axisMode.value) : null);
-const weaknessOption = computed(() => !props.isTeamMode && props.result ? buildSlotWeaknessChartOption(props.result.slotDiagnosis) : null);
-const orderedDiagnosis = computed(() => [...(props.result?.slotDiagnosis ?? [])].sort((a, b) => PROJECTION_SLOT_ORDER.indexOf(a.slot) - PROJECTION_SLOT_ORDER.indexOf(b.slot)));
-const teamContributionOption = computed(() => props.isTeamMode && props.teamResult ? buildTeamActorContributionChartOption(props.teamResult.actorBreakdowns) : null);
-const histogramOption = computed(() => activeResult.value ? buildGainHistogramOption(activeResult.value.finalGainHistogram, activeResult.value.baseDamage, 'hydro') : null);
+const fanOption = computed(() =>
+  activeResult.value ? buildEvolutionFanChartOption(activeResult.value.points, activeResult.value.baseDamage, axisMode.value) : null,
+);
+const weaknessOption = computed(() =>
+  !props.isTeamMode && props.result ? buildSlotWeaknessChartOption(props.result.slotDiagnosis) : null,
+);
+const orderedDiagnosis = computed(() =>
+  [...(props.result?.slotDiagnosis ?? [])].sort((a, b) => PROJECTION_SLOT_ORDER.indexOf(a.slot) - PROJECTION_SLOT_ORDER.indexOf(b.slot)),
+);
+const teamContributionOption = computed(() =>
+  props.isTeamMode && props.teamResult ? buildTeamActorContributionChartOption(props.teamResult.actorBreakdowns) : null,
+);
+const histogramOption = computed(() =>
+  activeResult.value ? buildGainHistogramOption(activeResult.value.finalGainHistogram, activeResult.value.baseDamage, 'hydro') : null,
+);
 const offPieceEntries = computed(() => {
   const rates = props.result?.offPieceSlotRate;
   return rates ? PROJECTION_SLOT_ORDER.map(slot => ({ slot, label: formatProjectionSlot(slot), rate: rates[slot] ?? 0 })) : [];
@@ -234,10 +255,10 @@ function pctWidth(ratio: number): string {
 
 <template>
   <section class="library-section projection-panel" aria-label="成长推演">
-    <header class="panel-head">
-      <div class="panel-title-group">
+    <header class="ui-panel-head">
+      <div class="ui-panel-title-group">
         <h2>{{ isTeamMode ? '全队成长推演' : '成长推演' }}</h2>
-        <span v-if="baseDamage !== null" class="baseline-badge" :title="`当前精确基准值：${formatExactInteger(baseDamage)}`">
+        <span v-if="baseDamage !== null" class="ui-meta-pill" :title="`当前精确基准值：${formatExactInteger(baseDamage)}`">
           {{ isTeamMode ? '全队基准' : '当前基准' }} {{ formatCompactDamage(baseDamage) }}
         </span>
       </div>
@@ -271,11 +292,11 @@ function pctWidth(ratio: number): string {
       </div>
     </header>
 
-    <div class="control-grid">
-      <div class="control-card">
+    <div class="config-stack">
+      <div class="config-card">
         <div class="control-row">
-          <div class="field-group">
-            <span class="field-label" title="决定推演开始时已穿戴和备选的圣遗物基础">推演起点</span>
+          <div class="ui-field-group">
+            <span class="ui-field-label" title="决定推演开始时已穿戴和备选的圣遗物基础">推演起点</span>
             <ChoiceGroup
               joined
               small
@@ -287,8 +308,8 @@ function pctWidth(ratio: number): string {
               @update:model-value="startMode = $event as FarmingStartMode"
             />
           </div>
-          <div class="field-group">
-            <span class="field-label" title="决定什么胚子值得强化以及强化中途的止损标准">强化策略</span>
+          <div class="ui-field-group">
+            <span class="ui-field-label" title="决定什么胚子值得强化以及强化中途的止损标准">强化策略</span>
             <ChoiceGroup
               joined
               small
@@ -300,8 +321,8 @@ function pctWidth(ratio: number): string {
               @update:model-value="strategyPreset = $event as EnhanceStrategyPreset"
             />
           </div>
-          <div class="field-group">
-            <span class="field-label" title="是否在刷本过程中定期消耗祝圣之霜定向制造短板部位">叠加祝圣之霜</span>
+          <div class="ui-field-group">
+            <span class="ui-field-label" title="是否在刷本过程中定期消耗祝圣之霜定向制造短板部位">叠加祝圣之霜</span>
             <ChoiceGroup
               joined
               small
@@ -326,10 +347,10 @@ function pctWidth(ratio: number): string {
           @update-set="setActorTargetSet"
         />
 
-        <div class="control-row set-row">
+        <div class="control-row">
           <template v-if="isTeamMode">
-            <div class="field-group picker-field">
-              <span class="field-label" title="选择主要刷取的圣遗物副本，系统按游戏掉率分配该副本两套圣遗物的产出">刷取副本主套装</span>
+            <div class="ui-field-group picker-field">
+              <span class="ui-field-label" title="选择主要刷取的圣遗物副本，系统按游戏掉率分配该副本两套圣遗物的产出">刷取副本主套装</span>
               <SingleSelectPicker
                 :model-value="domainSetId"
                 :options="setPickerOptions"
@@ -339,8 +360,8 @@ function pctWidth(ratio: number): string {
                 @update:model-value="domainSetId = $event"
               />
             </div>
-            <div class="field-group picker-field">
-              <span class="field-label" title="同一副本会同时掉落两套圣遗物，若队里两人分别需要这两套，将会同时受益！">同副本另一套装</span>
+            <div class="ui-field-group picker-field">
+              <span class="ui-field-label" title="同一副本会同时掉落两套圣遗物，若队里两人分别需要这两套，将会同时受益！">同副本另一套装</span>
               <SingleSelectPicker
                 :model-value="companionSetId"
                 :options="setPickerOptions"
@@ -353,8 +374,8 @@ function pctWidth(ratio: number): string {
                 @clear="companionSetId = ''"
               />
             </div>
-            <div class="field-group picker-field">
-              <span class="field-label" title="将刷本淘汰的五星圣遗物 3 合 1 转化为指定套装，额外加快成型">还圣奥迹目标套装</span>
+            <div class="ui-field-group picker-field">
+              <span class="ui-field-label" title="将刷本淘汰的五星圣遗物 3 合 1 转化为指定套装，额外加快成型">还圣奥迹目标套装</span>
               <SingleSelectPicker
                 :model-value="strongboxSetId"
                 :options="setPickerOptions"
@@ -369,8 +390,8 @@ function pctWidth(ratio: number): string {
             </div>
           </template>
           <template v-else>
-            <div class="field-group">
-              <span class="field-label" title="限制最终毕业配装需要激活的套装件数形式">目标套装</span>
+            <div class="ui-field-group">
+              <span class="ui-field-label" title="限制最终毕业配装需要激活的套装件数形式">目标套装</span>
               <ChoiceGroup
                 joined
                 small
@@ -382,8 +403,8 @@ function pctWidth(ratio: number): string {
                 @update:model-value="setMode = $event as ProjectionTargetSetMode"
               />
             </div>
-            <div class="field-group picker-field">
-              <span class="field-label" title="选择刷取哪个圣遗物秘境，每次消耗 20 体力并按游戏概率产出五星圣遗物">
+            <div class="ui-field-group picker-field">
+              <span class="ui-field-label" title="选择刷取哪个圣遗物秘境，每次消耗 20 体力并按游戏概率产出五星圣遗物">
                 {{ setMode === 'set22' ? '副本主套装' : '目标副本套装' }}
               </span>
               <SingleSelectPicker
@@ -395,8 +416,8 @@ function pctWidth(ratio: number): string {
                 @update:model-value="domainSetId = $event"
               />
             </div>
-            <div v-if="setMode === 'set22'" class="field-group picker-field">
-              <span class="field-label" title="2+2 配装所需的第二套圣遗物，若与主套装同副本掉落会自动计入陪跑收益">同副本陪跑套装</span>
+            <div v-if="setMode === 'set22'" class="ui-field-group picker-field">
+              <span class="ui-field-label" title="2+2 配装所需的第二套圣遗物，若与主套装同副本掉落会自动计入陪跑收益">同副本陪跑套装</span>
               <SingleSelectPicker
                 :model-value="secondSetId"
                 :options="setPickerOptions"
@@ -406,8 +427,8 @@ function pctWidth(ratio: number): string {
                 @update:model-value="secondSetId = $event"
               />
             </div>
-            <div class="field-group picker-field">
-              <span class="field-label" title="将刷本淘汰的五星圣遗物 3 合 1 转化为指定套装，额外加快成型">还圣奥迹</span>
+            <div class="ui-field-group picker-field">
+              <span class="ui-field-label" title="将刷本淘汰的五星圣遗物 3 合 1 转化为指定套装，额外加快成型">还圣奥迹</span>
               <SingleSelectPicker
                 :model-value="strongboxSetId"
                 :options="setPickerOptions"
@@ -423,9 +444,9 @@ function pctWidth(ratio: number): string {
           </template>
         </div>
 
-        <div class="control-row numeric-row">
-          <div class="field-group stepper-field">
-            <span class="field-label" title="推演结束时累计刷取秘境的总次数，每 1 次消耗 20 点体力">最大刷本次数</span>
+        <div class="control-row">
+          <div class="ui-field-group stepper-field">
+            <span class="ui-field-label" title="推演结束时累计刷取秘境的总次数，每 1 次消耗 20 点体力">最大刷本次数</span>
             <NumberStepper
               :model-value="maxRuns"
               :minimum="10"
@@ -436,8 +457,8 @@ function pctWidth(ratio: number): string {
               @update:model-value="maxRuns = $event"
             />
           </div>
-          <div class="field-group stepper-field">
-            <span class="field-label" title="每天投入该副本的体力，用于将刷本次数换算为现实自然天数">日均体力</span>
+          <div class="ui-field-group stepper-field">
+            <span class="ui-field-label" title="每天投入该副本的体力，用于将刷本次数换算为现实自然天数">日均体力</span>
             <NumberStepper
               :model-value="resinPerDay"
               :minimum="20"
@@ -448,8 +469,8 @@ function pctWidth(ratio: number): string {
               @update:model-value="resinPerDay = $event"
             />
           </div>
-          <div class="field-group">
-            <span class="field-label" title="选择采用概率快速推算还是逐次模拟真实刷本过程">推算方式</span>
+          <div class="ui-field-group">
+            <span class="ui-field-label" title="选择采用概率快速推算还是逐次模拟真实刷本过程">推算方式</span>
             <ChoiceGroup
               joined
               small
@@ -461,8 +482,8 @@ function pctWidth(ratio: number): string {
               @update:model-value="solver = $event as FarmingSolverMode"
             />
           </div>
-          <div v-if="solver === 'monte-carlo'" class="field-group">
-            <span class="field-label" title="精细模拟时重复运行的随机刷本轨迹数量，越多曲线越平稳">模拟轮数</span>
+          <div v-if="solver === 'monte-carlo'" class="ui-field-group">
+            <span class="ui-field-label" title="精细模拟时重复运行的随机刷本轨迹数量，越多曲线越平稳">模拟轮数</span>
             <ChoiceGroup
               joined
               small
@@ -486,9 +507,9 @@ function pctWidth(ratio: number): string {
             />
           </div>
           <div v-show="constraintsExpanded" id="evo-panel-constraints" class="constraints-grid">
-            <label class="constraint-field" title="限定换装后角色元素充能效率必须达到的最低百分比">
-              <span class="field-label">最低充能%</span>
-              <span class="constraint-input-box ui-control">
+            <label class="ui-field-group" title="限定换装后角色元素充能效率必须达到的最低百分比">
+              <span class="ui-field-label">最低充能%</span>
+              <span class="percent-input ui-control">
                 <input
                   :value="minErInput"
                   type="number"
@@ -500,12 +521,12 @@ function pctWidth(ratio: number): string {
                   aria-label="最低充能百分比"
                   @input="minErInput = readInputValue($event)"
                 >
-                <b class="constraint-unit" aria-hidden="true">%</b>
+                <b aria-hidden="true">%</b>
               </span>
             </label>
-            <label class="constraint-field" title="限定换装后角色暴击率必须达到的最低百分比">
-              <span class="field-label">最低暴击%</span>
-              <span class="constraint-input-box ui-control">
+            <label class="ui-field-group" title="限定换装后角色暴击率必须达到的最低百分比">
+              <span class="ui-field-label">最低暴击%</span>
+              <span class="percent-input ui-control">
                 <input
                   :value="minCrInput"
                   type="number"
@@ -517,7 +538,7 @@ function pctWidth(ratio: number): string {
                   aria-label="最低暴击百分比"
                   @input="minCrInput = readInputValue($event)"
                 >
-                <b class="constraint-unit" aria-hidden="true">%</b>
+                <b aria-hidden="true">%</b>
               </span>
             </label>
           </div>
@@ -528,39 +549,39 @@ function pctWidth(ratio: number): string {
     <ProjectionProgressBanner v-if="running" :progress="progress" :phase-label="progressPhaseLabel" label="推演进度" />
 
     <template v-if="activeResult && lastPoint">
-      <dl class="kpi-grid">
-        <div class="kpi-card" :title="isTeamMode ? '当前全队已装备圣遗物下的总期望伤害基准' : '当前已装备圣遗物下的基础期望伤害'">
-          <dt>{{ isTeamMode ? '当前全队基准' : '当前基准伤害' }}</dt>
-          <dd>{{ formatExactInteger(activeResult.baseDamage) }}</dd>
+      <dl class="ui-kpi-grid">
+        <div class="ui-kpi-card" :title="isTeamMode ? '当前全队已装备圣遗物下的总期望伤害基准' : '当前已装备圣遗物下的基础期望伤害'">
+          <dt class="ui-kpi-label">{{ isTeamMode ? '当前全队基准' : '当前基准伤害' }}</dt>
+          <dd class="ui-kpi-value">{{ formatExactInteger(activeResult.baseDamage) }}</dd>
         </div>
-        <div class="kpi-card is-accent" :title="isTeamMode ? '刷满设定次数后，全队所有队员平均可达到的期望总伤害与相对增幅' : '刷满设定次数后，全概率平均的期望伤害与相对增幅'">
-          <dt>{{ isTeamMode ? '期末全队期望' : '期末期望伤害' }}</dt>
-          <dd>
+        <div class="ui-kpi-card is-accent" :title="isTeamMode ? '刷满设定次数后，全队所有队员平均可达到的期望总伤害与相对增幅' : '刷满设定次数后，全概率平均的期望伤害与相对增幅'">
+          <dt class="ui-kpi-label">{{ isTeamMode ? '期末全队期望' : '期末期望伤害' }}</dt>
+          <dd class="ui-kpi-value">
             <span>{{ formatExactInteger(lastPoint.damage.mean) }}</span>
             <span class="gain-pill" :class="{ 'is-zero': lastPoint.expectedGainRatio <= 0 }">{{ formatSignedGainPct(lastPoint.expectedGainRatio) }}</span>
           </dd>
         </div>
-        <div class="kpi-card" title="一半情况下最终能达到或超过这个伤害，代表普通运气水平">
-          <dt>中等运气</dt>
-          <dd>{{ formatExactInteger(lastPoint.damage.p50) }}</dd>
+        <div class="ui-kpi-card" title="一半情况下最终能达到或超过这个伤害，代表普通运气水平">
+          <dt class="ui-kpi-label">中等运气</dt>
+          <dd class="ui-kpi-value">{{ formatExactInteger(lastPoint.damage.p50) }}</dd>
         </div>
-        <div class="kpi-card" title="刷完设定次数后，伤害完全没有获得正提升的概率">
-          <dt>白刷概率</dt>
-          <dd>{{ formatSharePct(lastPoint.zeroGainProbability) }}</dd>
+        <div class="ui-kpi-card" title="刷完设定次数后，伤害完全没有获得正提升的概率">
+          <dt class="ui-kpi-label">白刷概率</dt>
+          <dd class="ui-kpi-value">{{ formatSharePct(lastPoint.zeroGainProbability) }}</dd>
         </div>
-        <div class="kpi-card" :title="`累计产出 ${formatCompactExp(lastPoint.cumulativeFodderExpGained)}，累计消耗 ${formatCompactExp(lastPoint.cumulativeExpSpent)}；正数表示狗粮经验有盈余，负数表示需额外补充`">
-          <dt>净狗粮经验收支</dt>
-          <dd :class="{ 'is-positive': lastPoint.netExpBalance >= 0, 'is-negative': lastPoint.netExpBalance < 0 }">
+        <div class="ui-kpi-card" :title="`累计产出 ${formatCompactExp(lastPoint.cumulativeFodderExpGained)}，累计消耗 ${formatCompactExp(lastPoint.cumulativeExpSpent)}；正数表示狗粮经验有盈余，负数表示需额外补充`">
+          <dt class="ui-kpi-label">净狗粮经验收支</dt>
+          <dd class="ui-kpi-value" :class="{ 'is-positive': lastPoint.netExpBalance >= 0, 'is-negative': lastPoint.netExpBalance < 0 }">
             {{ lastPoint.netExpBalance >= 0 ? '+' : '' }}{{ formatCompactExp(lastPoint.netExpBalance) }}
           </dd>
         </div>
-        <div class="kpi-card" title="推演期间强化新胚子预计消耗的摩拉总量">
-          <dt>累计摩拉消耗</dt>
-          <dd>{{ formatCompactExp(lastPoint.cumulativeMoraSpent) }}</dd>
+        <div class="ui-kpi-card" title="推演期间强化新胚子预计消耗的摩拉总量">
+          <dt class="ui-kpi-label">累计摩拉消耗</dt>
+          <dd class="ui-kpi-value">{{ formatCompactExp(lastPoint.cumulativeMoraSpent) }}</dd>
         </div>
       </dl>
 
-      <div v-if="fanOption" class="chart-card">
+      <div v-if="fanOption" class="result-card">
         <div class="subblock-head">
           <h3 title="展示随着刷本次数增加，伤害期望与常见运气波动区间的变化趋势">成长演化曲线</h3>
           <ChoiceGroup
@@ -585,8 +606,8 @@ function pctWidth(ratio: number): string {
             :height="240"
             label="各队员对全队提伤贡献占比图"
           />
-          <div class="table-wrap">
-            <table class="data-table">
+          <div class="ui-data-table-wrap">
+            <table class="ui-data-table">
               <thead>
                 <tr>
                   <th title="参与本次全队推演的队员">队员</th>
@@ -622,8 +643,8 @@ function pctWidth(ratio: number): string {
             :height="240"
             label="五部位提伤潜力柱状图"
           />
-          <div class="table-wrap">
-            <table class="data-table">
+          <div class="ui-data-table-wrap">
+            <table class="ui-data-table">
               <thead>
                 <tr>
                   <th title="圣遗物穿戴部位">部位</th>
@@ -655,7 +676,7 @@ function pctWidth(ratio: number): string {
             :label="isTeamMode ? '期末全队提伤分布直方图' : '期末伤害收益分布直方图'"
           />
           <div v-if="!isTeamMode" class="offpiece-block">
-            <span class="field-label" title="4+1 配装中，最终用作散件的通常是哪个部位">散件位置分布</span>
+            <span class="ui-field-label" title="4+1 配装中，最终用作散件的通常是哪个部位">散件位置分布</span>
             <div class="offpiece-bars">
               <div v-for="entry in offPieceEntries" :key="entry.slot" class="offpiece-row">
                 <span class="offpiece-slot">{{ entry.label }}</span>
@@ -669,6 +690,3 @@ function pctWidth(ratio: number): string {
     </template>
   </section>
 </template>
-
-<style scoped src="./projection-shared.css"></style>
-<style scoped src="./projection-evolution-panel.css"></style>

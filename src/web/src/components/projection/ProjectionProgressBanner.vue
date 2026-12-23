@@ -17,7 +17,7 @@ const percent = computed(() => computeProgressPercent(props.progress?.ratio));
 </script>
 
 <template>
-  <section :class="variant === 'banner' ? 'progress-banner' : 'progress-card'" :aria-label="label">
+  <section class="progress-card" :aria-label="label">
     <div class="progress-head">
       <span class="progress-phase" role="status">{{ phaseLabel }}</span>
       <strong class="progress-percent">
@@ -36,5 +36,3 @@ const percent = computed(() => computeProgressPercent(props.progress?.ratio));
     </div>
   </section>
 </template>
-
-<style scoped src="./projection-shared.css"></style>
