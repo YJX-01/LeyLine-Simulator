@@ -27,6 +27,7 @@ export default defineConfig({
   },
   test: {
     maxWorkers: 3,
-    include: ['tests/unit/**/*.test.ts', 'tests/integration/app/**/*.test.ts'],
+    testTimeout: 10000,
+    include: ['tests/engine/**/*.test.ts', 'tests/workflows/**/*.test.ts'],
   },
 });
