@@ -30,7 +30,7 @@ function extractImplicitStancePrefixes(entries: readonly CharacterActionDef[]): 
   return [...prefixes];
 }
 
-export function inferImplicitStanceId(
+function inferImplicitStanceId(
   entry: CharacterActionDef,
   hasExplicitStances: boolean,
   hasImplicitEnhanced: boolean,

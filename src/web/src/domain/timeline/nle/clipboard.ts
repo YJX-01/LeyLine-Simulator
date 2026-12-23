@@ -6,7 +6,7 @@ import {
 import { clonePlain } from '../../shared/clone';
 import { nextRecordId } from '../../workbench/project-mutations';
 import { estimateActionTiming } from '../actions/timeline-actions';
-import { clampTimeMs, TIMELINE_MAX_MS } from '../actions/timeline-scale';
+import { clampBuffWindow, clampTimeMs } from '../actions/timeline-scale';
 import { nextTimelineBuffId } from '../editing/buff-edit';
 import {
   applyTimelineSnapshot,
@@ -160,10 +160,10 @@ export function pasteTimelineRecords(
   const buffClones: TimelineBuff[] = [];
   for (const source of eligibleBuffs) {
     const clone = clonePlain(source);
-    const durationMs = Math.max(1, source.endMs - source.startMs);
-    const maxStart = Math.max(0, TIMELINE_MAX_MS - durationMs);
-    const startMs = Math.max(0, Math.min(maxStart, Math.round(safeTarget + (source.startMs - clipboard.originMs))));
-    const endMs = clampTimeMs(Math.max(startMs + 1, startMs + durationMs));
+    const { startMs, endMs } = clampBuffWindow(
+      safeTarget + (source.startMs - clipboard.originMs),
+      source.endMs - source.startMs,
+    );
     let buffId = nextTimelineBuffId(project);
     let idx = existingIds.size + buffClones.length + 1;
     while (existingIds.has(buffId)) {
@@ -211,7 +211,7 @@ export function pasteTimelineRecords(
   return [...clones.map(entry => entry.id), ...buffClones.map(entry => entry.id)];
 }
 
-export function cloneTimelineSelection(
+function cloneTimelineSelection(
   project: Project,
   recordIds: ReadonlySet<string>,
   customDurations?: Readonly<Record<string, number>>,

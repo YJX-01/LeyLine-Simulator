@@ -6,7 +6,7 @@ import {
 import { clonePlain } from '../../shared/clone';
 import { removeTimelineRecord } from '../../workbench/axis-input';
 import { addQuickAction } from '../actions/timeline-actions';
-import { clampTimeMs, TIMELINE_MAX_MS } from '../actions/timeline-scale';
+import { clampBuffWindow, clampTimeMs, TIMELINE_MAX_MS } from '../actions/timeline-scale';
 import { moveTimelineBuff, removeTimelineBuff } from '../editing/buff-edit';
 import { copyTimelineRecords, type TimelineClipboard } from './clipboard';
 import {
@@ -24,10 +24,69 @@ import {
   isRecordOnLockedLayer,
   recordLayerOf,
   resolveUnlockedSelectionIds,
-  type BatchCommandStatus,
   type EditableLayerId,
   type TimelineBatchContext,
 } from './layers';
+
+function shiftDerivedParticle(record: Project['timeline'][number], deltaMs: number): void {
+  if (!record.derivedParticle) return;
+  record.derivedParticle = {
+    ...record.derivedParticle,
+    spawnMs: clampTimeMs(record.derivedParticle.spawnMs + deltaMs),
+  };
+}
+
+function clampSelectionDelta(
+  targets: readonly Project['timeline'][number][],
+  buffTargets: readonly NonNullable<Project['buffs']>[number][],
+  deltaMs: number,
+): number {
+  const minTime = Math.min(
+    ...targets.map(entry => entry.timeMs),
+    ...buffTargets.map(entry => entry.startMs),
+  );
+  const maxTime = Math.max(
+    ...targets.map(entry => entry.timeMs),
+    ...buffTargets.map(entry => entry.endMs),
+  );
+  return Math.max(-minTime, Math.min(TIMELINE_MAX_MS - maxTime, Math.round(deltaMs)));
+}
+
+function moveResult(
+  status: 'empty' | 'noop' | 'locked' | 'applied',
+  count = 0,
+  cascadedCount = 0,
+  blockedLayers: EditableLayerId[] = [],
+  message = '',
+) {
+  return { status, count, cascadedCount, blockedLayers, message };
+}
+
+function lockedMoveResult(blockedLayers: EditableLayerId[], cascaded: boolean) {
+  return moveResult('locked', 0, 0, blockedLayers, formatLockedLayerMessage(blockedLayers, cascaded));
+}
+
+function deleteResult(
+  status: 'empty' | 'noop' | 'locked' | 'applied',
+  extra?: {
+    count?: number;
+    cascadedCount?: number;
+    rewrittenCount?: number;
+    blockedLayers?: EditableLayerId[];
+    message?: string;
+    clipboard?: TimelineClipboard;
+  },
+) {
+  return {
+    status,
+    count: extra?.count ?? 0,
+    ...(extra?.clipboard ? { clipboard: extra.clipboard } : {}),
+    cascadedCount: extra?.cascadedCount ?? 0,
+    rewrittenCount: extra?.rewrittenCount ?? 0,
+    blockedLayers: extra?.blockedLayers ?? [],
+    message: extra?.message ?? '',
+  };
+}
 
 export function moveTimelineRecord(project: Project, params: { recordId: string; nextTimeMs: number }): boolean {
   if (project.buffs?.some(entry => entry.id === params.recordId)) {
@@ -53,12 +112,7 @@ export function moveTimelineRecord(project: Project, params: { recordId: string;
     if (child.timeOverrideMs !== undefined) {
       child.timeOverrideMs = clampTimeMs(child.timeOverrideMs + deltaMs);
     }
-    if (child.derivedParticle) {
-      child.derivedParticle = {
-        ...child.derivedParticle,
-        spawnMs: clampTimeMs(child.derivedParticle.spawnMs + deltaMs),
-      };
-    }
+    shiftDerivedParticle(child, deltaMs);
   }
 
   for (const buff of project.buffs ?? []) {
@@ -88,15 +142,7 @@ export function shiftSelectionRecords(
   const targets = project.timeline.filter(entry => recordIds.has(entry.id));
   const directBuffTargets = (project.buffs ?? []).filter(entry => recordIds.has(entry.id));
   if (!targets.length && !directBuffTargets.length) return false;
-  const minTime = Math.min(
-    ...targets.map(entry => entry.timeMs),
-    ...directBuffTargets.map(entry => entry.startMs),
-  );
-  const maxTime = Math.max(
-    ...targets.map(entry => entry.timeMs),
-    ...directBuffTargets.map(entry => entry.endMs),
-  );
-  const clampedDelta = Math.max(-minTime, Math.min(TIMELINE_MAX_MS - maxTime, Math.round(deltaMs)));
+  const clampedDelta = clampSelectionDelta(targets, directBuffTargets, deltaMs);
   if (clampedDelta === 0) return false;
 
   const movedRecordIds = collectDerivedDescendantRecordIds(
@@ -117,24 +163,12 @@ export function shiftSelectionRecords(
         if (entry.timeOverrideMs !== undefined) {
           entry.timeOverrideMs = clampTimeMs(entry.timeOverrideMs + clampedDelta);
         }
-        if (entry.derivedParticle) {
-          entry.derivedParticle = {
-            ...entry.derivedParticle,
-            spawnMs: clampTimeMs(entry.derivedParticle.spawnMs + clampedDelta),
-          };
-        }
+        shiftDerivedParticle(entry, clampedDelta);
       }
       touchedParentIds.add(entry.derivedFrom.actionRecordId);
     } else {
-      if (entry.derivedParticle) {
-        entry.derivedParticle = {
-          ...entry.derivedParticle,
-          spawnMs: clampTimeMs(entry.derivedParticle.spawnMs + clampedDelta),
-        };
-      }
-      if (isActionLike) {
-        touchedParentIds.add(entry.id);
-      }
+      shiftDerivedParticle(entry, clampedDelta);
+      if (isActionLike) touchedParentIds.add(entry.id);
     }
   }
 
@@ -172,54 +206,24 @@ export function runMoveRecord(
 ) {
   const buffTarget = ctx.project.buffs?.find(entry => entry.id === recordId);
   if (buffTarget) {
-    if (ctx.lockedLayers.buffs) {
-      return {
-        status: 'locked',
-        count: 0,
-        cascadedCount: 0,
-        blockedLayers: ['buffs'],
-        message: formatLockedLayerMessage(['buffs'], false),
-      };
-    }
-    const durationMs = Math.max(1, buffTarget.endMs - buffTarget.startMs);
-    const clampedStart = Math.max(0, Math.min(Math.max(0, TIMELINE_MAX_MS - durationMs), Math.round(nextTimeMs)));
-    if (clampedStart === buffTarget.startMs) {
-      return { status: 'noop', count: 0, cascadedCount: 0, blockedLayers: [], message: '' };
-    }
+    if (ctx.lockedLayers.buffs) return lockedMoveResult(['buffs'], false);
+    const { startMs: clampedStart } = clampBuffWindow(nextTimeMs, buffTarget.endMs - buffTarget.startMs);
+    if (clampedStart === buffTarget.startMs) return moveResult('noop');
     ctx.command(draft => {
       moveTimelineBuff(draft, recordId, clampedStart);
     }, { skipSpawn: true, skipBuffSpawn: true });
-    return { status: 'applied', count: 1, cascadedCount: 0, blockedLayers: [], message: '' };
+    return moveResult('applied', 1);
   }
   const target = ctx.project.timeline.find(entry => entry.id === recordId);
-  if (!target) return { status: 'empty', count: 0, cascadedCount: 0, blockedLayers: [], message: '' };
+  if (!target) return moveResult('empty');
   if (isRecordOnLockedLayer(target, ctx.lockedLayers)) {
-    const layer = recordLayerOf(target) as EditableLayerId;
-    return {
-      status: 'locked',
-      count: 0,
-      cascadedCount: 0,
-      blockedLayers: [layer],
-      message: formatLockedLayerMessage([layer], false),
-    };
+    return lockedMoveResult([recordLayerOf(target) as EditableLayerId], false);
   }
   const clampedNext = clampTimeMs(nextTimeMs);
-  if (clampedNext === target.timeMs) {
-    return { status: 'noop', count: 0, cascadedCount: 0, blockedLayers: [], message: '' };
-  }
+  if (clampedNext === target.timeMs) return moveResult('noop');
   const impact = planMoveOrShiftImpact(ctx.project, new Map([[recordId, clampedNext]]), ctx.lockedLayers);
-  if (impact.blockedIds.size > 0) {
-    return {
-      status: 'locked',
-      count: 0,
-      cascadedCount: 0,
-      blockedLayers: impact.blockedLayers,
-      message: formatLockedLayerMessage(impact.blockedLayers, true),
-    };
-  }
-  if (!impact.movedIds.size) {
-    return { status: 'noop', count: 0, cascadedCount: 0, blockedLayers: [], message: '' };
-  }
+  if (impact.blockedIds.size > 0) return lockedMoveResult(impact.blockedLayers, true);
+  if (!impact.movedIds.size) return moveResult('noop');
   ctx.command(draft => {
     moveTimelineRecord(draft, { recordId, nextTimeMs: clampedNext });
   }, { skipSpawn: true, skipBuffSpawn: true });
@@ -227,7 +231,7 @@ export function runMoveRecord(
   const message = cascadedCount > 0
     ? `已移动 ${impact.movedIds.size} 条记录（含 ${cascadedCount} 条联动依赖记录）`
     : '';
-  return { status: 'applied', count: impact.movedIds.size, cascadedCount, blockedLayers: [], message };
+  return moveResult('applied', impact.movedIds.size, cascadedCount, [], message);
 }
 
 export function runBatchShiftSelection(
@@ -239,51 +243,21 @@ export function runBatchShiftSelection(
     ctx.selectedIds,
     ctx.lockedLayers,
   );
-  if (!activeCount) return { status: 'empty', count: 0, cascadedCount: 0, blockedLayers: [], message: '' };
-  if (!unlockedIds.size) {
-    return {
-      status: 'locked',
-      count: 0,
-      cascadedCount: 0,
-      blockedLayers: lockedSelectionLayers,
-      message: formatLockedLayerMessage(lockedSelectionLayers, false),
-    };
-  }
+  if (!activeCount) return moveResult('empty');
+  if (!unlockedIds.size) return lockedMoveResult(lockedSelectionLayers, false);
   const targets = ctx.project.timeline.filter(entry => unlockedIds.has(entry.id));
   const buffTargets = (ctx.project.buffs ?? []).filter(entry => unlockedIds.has(entry.id));
-  if ((!targets.length && !buffTargets.length) || deltaMs === 0) {
-    return { status: 'noop', count: 0, cascadedCount: 0, blockedLayers: [], message: '' };
-  }
-  const minTime = Math.min(
-    ...targets.map(entry => entry.timeMs),
-    ...buffTargets.map(entry => entry.startMs),
-  );
-  const maxTime = Math.max(
-    ...targets.map(entry => entry.timeMs),
-    ...buffTargets.map(entry => entry.endMs),
-  );
-  const clampedDelta = Math.max(-minTime, Math.min(TIMELINE_MAX_MS - maxTime, Math.round(deltaMs)));
-  if (clampedDelta === 0) {
-    return { status: 'noop', count: 0, cascadedCount: 0, blockedLayers: [], message: '' };
-  }
+  if ((!targets.length && !buffTargets.length) || deltaMs === 0) return moveResult('noop');
+  const clampedDelta = clampSelectionDelta(targets, buffTargets, deltaMs);
+  if (clampedDelta === 0) return moveResult('noop');
   const directTimeById = new Map<string, number>();
   for (const entry of targets) {
     directTimeById.set(entry.id, clampTimeMs(entry.timeMs + clampedDelta));
   }
   const impact = planMoveOrShiftImpact(ctx.project, directTimeById, ctx.lockedLayers);
   for (const buff of buffTargets) impact.movedIds.add(buff.id);
-  if (impact.blockedIds.size > 0) {
-    return {
-      status: 'locked',
-      count: 0,
-      cascadedCount: 0,
-      blockedLayers: impact.blockedLayers,
-      message: formatLockedLayerMessage(impact.blockedLayers, true),
-    };
-  }
-  if (!impact.movedIds.size) {
-    return { status: 'noop', count: 0, cascadedCount: 0, blockedLayers: [], message: '' };
-  }
+  if (impact.blockedIds.size > 0) return lockedMoveResult(impact.blockedLayers, true);
+  if (!impact.movedIds.size) return moveResult('noop');
   ctx.command(draft => {
     shiftSelectionRecords(draft, unlockedIds, clampedDelta);
   }, { skipSpawn: true, skipBuffSpawn: true });
@@ -295,7 +269,7 @@ export function runBatchShiftSelection(
   const message = cascadedCount > 0
     ? `已平移 ${impact.movedIds.size} 条记录（含 ${cascadedCount} 条联动依赖记录）`
     : `已平移 ${impact.movedIds.size} 条记录`;
-  return { status: 'applied', count: impact.movedIds.size, cascadedCount, blockedLayers: [], message };
+  return moveResult('applied', impact.movedIds.size, cascadedCount, [], message);
 }
 
 export function runBatchDeleteSelection(
@@ -307,34 +281,22 @@ export function runBatchDeleteSelection(
     ctx.selectedIds,
     ctx.lockedLayers,
   );
-  if (!activeCount) {
-    return { status: 'empty', count: 0, cascadedCount: 0, rewrittenCount: 0, blockedLayers: [], message: '' };
-  }
+  if (!activeCount) return deleteResult('empty');
   if (!unlockedIds.size) {
-    return {
-      status: 'locked',
-      count: 0,
-      cascadedCount: 0,
-      rewrittenCount: 0,
+    return deleteResult('locked', {
       blockedLayers: lockedSelectionLayers,
       message: formatLockedLayerMessage(lockedSelectionLayers, false),
-    };
+    });
   }
   const impact = planDeleteRecordsImpact(ctx.project, unlockedIds, ctx.lockedLayers);
   if (impact.blockedIds.size > 0) {
     const cascaded = [...impact.blockedIds].some(id => !unlockedIds.has(id));
-    return {
-      status: 'locked',
-      count: 0,
-      cascadedCount: 0,
-      rewrittenCount: 0,
+    return deleteResult('locked', {
       blockedLayers: impact.blockedLayers,
       message: formatLockedLayerMessage(impact.blockedLayers, cascaded),
-    };
+    });
   }
-  if (!impact.deletedIds.size) {
-    return { status: 'noop', count: 0, cascadedCount: 0, rewrittenCount: 0, blockedLayers: [], message: '' };
-  }
+  if (!impact.deletedIds.size) return deleteResult('noop');
   let nextSelectedId = '';
   const actualDeleted = impact.deletedIds.size;
   const clipboard = mode === 'cut' ? copyTimelineRecords(ctx.project, impact.deletedIds) : undefined;
@@ -349,15 +311,13 @@ export function runBatchDeleteSelection(
   if (cascadedCount > 0) parts.push(`含 ${cascadedCount} 条联动依赖记录`);
   if (impact.rewrittenIds.size > 0) parts.push(`同步清理 ${impact.rewrittenIds.size} 条引用`);
   const suffix = parts.length ? `（${parts.join('，')}）` : '';
-  return {
-    status: 'applied',
+  return deleteResult('applied', {
     count: actualDeleted,
-    ...(clipboard ? { clipboard } : {}),
+    clipboard: clipboard ?? undefined,
     cascadedCount,
     rewrittenCount: impact.rewrittenIds.size,
-    blockedLayers: [],
     message: `已删除 ${actualDeleted} 条记录${suffix}`,
-  };
+  });
 }
 
 export function runQuickAddAction(

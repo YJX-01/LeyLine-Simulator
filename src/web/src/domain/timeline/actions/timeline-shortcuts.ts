@@ -1,4 +1,4 @@
-export type TimelineShortcutGroupId = 'layers' | 'transport' | 'squad' | 'actions' | 'editing';
+type TimelineShortcutGroupId = 'layers' | 'transport' | 'squad' | 'actions' | 'editing';
 
 export type TimelineShortcutActionId =
   | 'layerAction'
@@ -58,7 +58,7 @@ export interface TimelineShortcutDef {
   scope: 'global' | 'action' | 'quick-slot';
 }
 
-export interface TimelineShortcutGroupMeta {
+interface TimelineShortcutGroupMeta {
   id: TimelineShortcutGroupId;
   title: string;
 }
@@ -126,7 +126,7 @@ export const TIMELINE_SHORTCUT_DEFS: readonly TimelineShortcutDef[] = [
   { id: 'jumpEnd', group: 'editing', label: '跳至轴尾', defaultKey: 'End', scope: 'global' },
 ] as const;
 
-export type TimelineShortcutBindings = Record<TimelineShortcutActionId, string>;
+type TimelineShortcutBindings = Record<TimelineShortcutActionId, string>;
 
 export interface TimelineShortcutSettings {
   enabled: boolean;
@@ -173,7 +173,7 @@ const SPECIAL_KEY_NAMES: Readonly<Record<string, string>> = {
   insert: 'Insert',
 };
 
-export function normalizeBaseKey(rawKey: string, code = ''): string | null {
+function normalizeBaseKey(rawKey: string, code = ''): string | null {
   if (!rawKey || MODIFIER_ONLY_KEYS.has(rawKey)) return null;
   if (code === 'Space' || rawKey === ' ') return 'Space';
   const specialFromKey = SPECIAL_KEY_NAMES[rawKey.toLowerCase()];

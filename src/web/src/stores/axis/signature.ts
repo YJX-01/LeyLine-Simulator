@@ -91,7 +91,7 @@ export function cloneProjectShallowHeavy(source: Project): Project {
     const a = toRaw(actor);
     const { build, accountSnapshot, ...rest } = a;
     const cloned = clonePlainLight(rest) as Project['candidate']['actors'][number];
-    if (accountSnapshot !== undefined) cloned.accountSnapshot = clonePlainLight(toRaw(accountSnapshot));
+    if (accountSnapshot !== undefined) cloned.accountSnapshot = clonePlainLight(accountSnapshot);
     if (build !== undefined) cloned.build = markRaw(toRaw(build));
     return cloned;
   });
@@ -101,12 +101,12 @@ export function cloneProjectShallowHeavy(source: Project): Project {
     id: raw.id,
     ...(raw.name !== undefined ? { name: raw.name } : {}),
     candidate: { id: rawCandidate.id, actors },
-    ...(raw.effectRevisions !== undefined ? { effectRevisions: clonePlainLight(toRaw(raw.effectRevisions)) } : {}),
-    conditions: clonePlainLight(toRaw(raw.conditions)),
-    ...(raw.sceneEffects !== undefined ? { sceneEffects: clonePlainLight(toRaw(raw.sceneEffects)) } : {}),
+    ...(raw.effectRevisions !== undefined ? { effectRevisions: clonePlainLight(raw.effectRevisions) } : {}),
+    conditions: clonePlainLight(raw.conditions),
+    ...(raw.sceneEffects !== undefined ? { sceneEffects: clonePlainLight(raw.sceneEffects) } : {}),
     ...(raw.combatBaseline !== undefined ? { combatBaseline: markRaw(toRaw(raw.combatBaseline)) } : {}),
-    ...(raw.stateOverrides !== undefined ? { stateOverrides: clonePlainLight(toRaw(raw.stateOverrides)) } : {}),
-    ...(raw.buffs !== undefined ? { buffs: clonePlainLight(toRaw(raw.buffs)) } : {}),
+    ...(raw.stateOverrides !== undefined ? { stateOverrides: clonePlainLight(raw.stateOverrides) } : {}),
+    ...(raw.buffs !== undefined ? { buffs: clonePlainLight(raw.buffs) } : {}),
     ...(raw.reactionRules !== undefined ? { reactionRules: markRaw(toRaw(raw.reactionRules)) } : {}),
     ...(raw.actionStates !== undefined ? {
       actionStates: raw.actionStates.map(state => {
@@ -114,16 +114,16 @@ export function cloneProjectShallowHeavy(source: Project): Project {
         return {
           actorId: s.actorId,
           startMs: s.startMs,
-          initial: clonePlainLight(toRaw(s.initial)),
+          initial: clonePlainLight(s.initial),
           actions: markRaw(toRaw(s.actions)),
         };
       }),
     } : {}),
-    ...(raw.timing !== undefined ? { timing: clonePlainLight(toRaw(raw.timing)) } : {}),
-    ...(raw.enemy !== undefined ? { enemy: clonePlainLight(toRaw(raw.enemy)) } : {}),
-    ...(raw.enemySegments !== undefined ? { enemySegments: clonePlainLight(toRaw(raw.enemySegments)) } : {}),
-    timeline: clonePlainLight(toRaw(raw.timeline)),
-    objective: clonePlainLight(toRaw(raw.objective)),
+    ...(raw.timing !== undefined ? { timing: clonePlainLight(raw.timing) } : {}),
+    ...(raw.enemy !== undefined ? { enemy: clonePlainLight(raw.enemy) } : {}),
+    ...(raw.enemySegments !== undefined ? { enemySegments: clonePlainLight(raw.enemySegments) } : {}),
+    timeline: clonePlainLight(raw.timeline),
+    objective: clonePlainLight(raw.objective),
   };
   return next;
 }

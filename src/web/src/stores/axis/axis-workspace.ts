@@ -1,16 +1,16 @@
-import { DocumentReadError } from '../../domain/shared/content-document';
-import { safeParseProjectEdit, type Project } from '@leyline/schema';
+import { evaluateTimeline, spawnActionChildren } from '@leyline/engine';
+import { safeParseProjectEdit, type EvaluationResult, type Project } from '@leyline/schema';
 import { defineStore } from 'pinia';
-import { computed, ref, watch, onScopeDispose } from 'vue';
-import { spawnActionChildren } from '@leyline/engine';
-import { createEmptyProject, importProject } from '../../domain/workbench/project-mutations';
+import { computed, onScopeDispose, ref, shallowRef, watch, type Ref } from 'vue';
+import { DocumentReadError } from '../../domain/shared/content-document';
 import { fileSignature } from '../../domain/shared/file-signature';
 import { assertTimelineLayersUnlocked, removeTimelineBuffsForActor } from '../../domain/timeline';
+import { matchesAxisTask, pendingAxisResult, type AxisRequest, type AxisResponse } from '../../domain/workbench/axis-task';
+import { createEmptyProject, importProject } from '../../domain/workbench/project-mutations';
 import { useAccountStore } from '../account/account';
-import { useAxisEditorStore } from './axis-editor';
-import { useCalculatorSessionStore } from '../workspace/calculator-session';
 import { useLibraryPreferencesStore } from '../library/library-preferences';
-import { createAxisHistoryController, type AccountAxisSession } from './history';
+import { useCalculatorSessionStore } from '../workspace/calculator-session';
+import { useAxisEditorStore, type AxisEditorSessionSnapshot } from './axis-editor';
 import { cloneProjectShallowHeavy, fastProjectSignature, markHeavySubtreesRaw } from './signature';
 import {
   clearPrimaryRecoveryKey,
@@ -26,23 +26,219 @@ import {
   validateProjectReplacement,
   writeProjectFile,
 } from './storage';
-import { createAxisWorkerController } from './worker';
+
+const MAX_HISTORY_DEPTH = 100;
+
+interface AccountAxisSession {
+  project: Project;
+  savedSnapshot: string | null;
+  autosavedSnapshot: string | null;
+  lastAutosaveAt: number | null;
+  actorId: string;
+  selectedId: string;
+  notice: string;
+  error: string;
+  unreadDocument: string;
+  history: Project[];
+  future: Project[];
+  editVersion: number;
+  persistedVersion: number;
+  editor: AxisEditorSessionSnapshot;
+}
+
+function createAxisHistoryController() {
+  const history = shallowRef<Project[]>([]);
+  const future = shallowRef<Project[]>([]);
+  const canUndo = computed(() => history.value.length > 0);
+  const canRedo = computed(() => future.value.length > 0);
+
+  function push(snapshot: Project): void {
+    history.value = history.value.length >= MAX_HISTORY_DEPTH
+      ? [...history.value.slice(1), snapshot]
+      : [...history.value, snapshot];
+    future.value = [];
+  }
+
+  function popUndo(currentSnapshot: Project): Project | null {
+    if (!history.value.length) return null;
+    const previous = history.value[history.value.length - 1];
+    history.value = history.value.slice(0, -1);
+    future.value = [...future.value, currentSnapshot];
+    return previous;
+  }
+
+  function popRedo(currentSnapshot: Project): Project | null {
+    if (!future.value.length) return null;
+    const target = future.value[future.value.length - 1];
+    future.value = future.value.slice(0, -1);
+    history.value = [...history.value, currentSnapshot];
+    return target;
+  }
+
+  function clear(): void {
+    history.value = [];
+    future.value = [];
+  }
+
+  function capture(): { history: Project[]; future: Project[] } {
+    return {
+      history: [...history.value],
+      future: [...future.value],
+    };
+  }
+
+  function restore(entries: { history: Project[]; future: Project[] }): void {
+    history.value = [...entries.history];
+    future.value = [...entries.future];
+  }
+
+  return { history, future, canUndo, canRedo, push, popUndo, popRedo, clear, capture, restore };
+}
+
+function createAxisWorkerController(deps: {
+  project: Ref<Project>;
+  error: Ref<string>;
+  getSession: () => number;
+  getRevision: () => number;
+}) {
+  const workerEnabled = typeof Worker !== 'undefined';
+  const workerResult = shallowRef(pendingAxisResult());
+  const lastEvaluatedResult = shallowRef<EvaluationResult | null>(null);
+  const runState = ref('尚未计算');
+  let lastEvaluatedProjectId = '';
+  let taskId = 0;
+  let worker: Worker | undefined;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let currentRequest: AxisRequest | undefined;
+
+  const result = computed(() => (workerEnabled ? workerResult.value : evaluateTimeline(deps.project.value)));
+  const projectionResult = computed<EvaluationResult>(() => {
+    if (!workerEnabled) return result.value;
+    if (runState.value === '计算中' && lastEvaluatedResult.value && lastEvaluatedProjectId === deps.project.value.id) {
+      return lastEvaluatedResult.value;
+    }
+    return workerResult.value;
+  });
+
+  function terminate(): void {
+    if (timer !== undefined) clearTimeout(timer);
+    timer = undefined;
+    currentRequest = undefined;
+    worker?.terminate();
+    worker = undefined;
+  }
+
+  function resetEvaluationCache(): void {
+    lastEvaluatedResult.value = null;
+    lastEvaluatedProjectId = '';
+  }
+
+  function ensureWorker(): Worker {
+    if (worker) return worker;
+    const active = new Worker(new URL('../../workers/axis.worker.ts', import.meta.url), { type: 'module' });
+    active.onmessage = (event: MessageEvent<AxisResponse>) => {
+      if (worker !== active || !currentRequest || !matchesAxisTask(event.data, currentRequest)) return;
+      workerResult.value = event.data.result;
+      lastEvaluatedResult.value = event.data.result;
+      lastEvaluatedProjectId = deps.project.value.id;
+      runState.value = '计算完成';
+      currentRequest = undefined;
+    };
+    active.onerror = () => {
+      if (worker !== active) return;
+      terminate();
+      runState.value = '计算失败';
+      deps.error.value = '计算进程未能完成，请重新计算。当前编辑内容已保留。';
+    };
+    worker = active;
+    return active;
+  }
+
+  function run(): void {
+    if (timer !== undefined) {
+      clearTimeout(timer);
+      timer = undefined;
+    }
+    if (currentRequest !== undefined) terminate();
+    if (!workerEnabled) {
+      runState.value = '计算完成';
+      return;
+    }
+    workerResult.value = pendingAxisResult();
+    runState.value = '计算中';
+    timer = setTimeout(() => {
+      timer = undefined;
+      const request: AxisRequest = {
+        taskId: ++taskId,
+        session: deps.getSession(),
+        revision: deps.getRevision(),
+        project: cloneProjectShallowHeavy(deps.project.value),
+      };
+      currentRequest = request;
+      try {
+        const active = ensureWorker();
+        active.postMessage(request);
+      } catch {
+        terminate();
+        runState.value = '计算失败';
+        deps.error.value = '无法启动计算进程，请重新计算。当前编辑内容已保留。';
+      }
+    }, 0);
+  }
+
+  function cancelRun(): void {
+    terminate();
+    workerResult.value = pendingAxisResult();
+    resetEvaluationCache();
+    runState.value = '已取消';
+  }
+
+  return {
+    result,
+    projectionResult,
+    runState,
+    run,
+    cancelRun,
+    terminate,
+    resetEvaluationCache,
+    dispose: terminate,
+  };
+}
 
 function hasSelectionTarget(target: Project, id: string): boolean {
   return target.timeline.some(record => record.id === id)
     || Boolean(target.buffs?.some(buff => buff.id === id));
 }
 
-function resolveFallbackSelection(target: Project, actorId: string, selectedId: string): { actorId: string; selectedId: string; clearedSelected: boolean } {
-  const nextActorId = target.candidate.actors.some(entry => entry.id === actorId) ? actorId : (target.candidate.actors[0]?.id ?? '');
+function resolveFallbackSelection(
+  target: Project,
+  actorId: string,
+  selectedId: string,
+): { actorId: string; selectedId: string; clearedSelected: boolean } {
+  const nextActorId = target.candidate.actors.some(entry => entry.id === actorId)
+    ? actorId
+    : (target.candidate.actors[0]?.id ?? '');
   const clearedSelected = !hasSelectionTarget(target, selectedId);
-  const nextSelectedId = clearedSelected ? (target.timeline.find(record => record.kind === 'damage')?.id ?? target.timeline[0]?.id ?? '') : selectedId;
+  const nextSelectedId = clearedSelected
+    ? (target.timeline.find(record => record.kind === 'damage')?.id ?? target.timeline[0]?.id ?? '')
+    : selectedId;
   return { actorId: nextActorId, selectedId: nextSelectedId, clearedSelected };
 }
 
-function hasEditableProjectSession(project: Project, savedSnapshot: string | null, editVersion: number, historyLen: number, futureLen: number): boolean {
-  return editVersion > 0 || historyLen > 0 || futureLen > 0 || savedSnapshot !== null
-    || project.timeline.length > 0 || project.candidate.actors.length > 0 || Boolean(project.name);
+function hasEditableProjectSession(
+  project: Project,
+  savedSnapshot: string | null,
+  editVersion: number,
+  historyLen: number,
+  futureLen: number,
+): boolean {
+  return editVersion > 0
+    || historyLen > 0
+    || futureLen > 0
+    || savedSnapshot !== null
+    || project.timeline.length > 0
+    || project.candidate.actors.length > 0
+    || Boolean(project.name);
 }
 
 function cleanupOrphanedBuffs(prev: Project, draft: Project): void {
@@ -111,21 +307,36 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
   let persistedVersion = 0;
 
   const workerCtrl = createAxisWorkerController({
-    project, error, getSession: () => session, getRevision: () => revision,
+    project,
+    error,
+    getSession: () => session,
+    getRevision: () => revision,
   });
   const { result, projectionResult, runState, run, cancelRun } = workerCtrl;
   const recoveryCtrl = createAxisRecoveryController({
-    getAccountId: () => currentAccountId, project, savedSnapshot, autosavedSnapshot, lastAutosaveAt, error,
+    getAccountId: () => currentAccountId,
+    project,
+    savedSnapshot,
+    autosavedSnapshot,
+    lastAutosaveAt,
+    error,
     getAutosaveConfig: () => preferences.axisAutosave,
     isPersisted: () => editVersion === persistedVersion,
-    markPersisted: () => { persistedVersion = editVersion; },
+    markPersisted: () => {
+      persistedVersion = editVersion;
+    },
   });
   const { recoveryAvailable, runAutosave } = recoveryCtrl;
 
   function applyProjectValue(next: Project, suppressHist: boolean): void {
     if (suppressHist) suppressHistory = true;
     suppressWatch = true;
-    try { project.value = next; } finally { suppressWatch = false; if (suppressHist) suppressHistory = false; }
+    try {
+      project.value = next;
+    } finally {
+      suppressWatch = false;
+      if (suppressHist) suppressHistory = false;
+    }
     observedSnapshot = cloneProjectShallowHeavy(next);
     observedSig = fastProjectSignature(observedSnapshot);
     signatureRevision.value++;
@@ -142,51 +353,105 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
     if (suppressWatch) return;
     const nextSig = fastProjectSignature(project.value);
     if (nextSig === observedSig) return;
-    if (!suppressHistory) { historyCtrl.push(observedSnapshot); editVersion++; }
+    if (!suppressHistory) {
+      historyCtrl.push(observedSnapshot);
+      editVersion++;
+    }
     observedSnapshot = cloneProjectShallowHeavy(project.value);
-    observedSig = nextSig; signatureRevision.value++; revision++; run();
+    observedSig = nextSig;
+    signatureRevision.value++;
+    revision++;
+    run();
   }, { deep: true, flush: 'sync' });
   run();
 
   function switchAccountSession(nextAccountId: string, prevAccountId: string): void {
     if (!nextAccountId || nextAccountId === prevAccountId) return;
-    if (prevAccountId && hasEditableProjectSession(project.value, savedSnapshot.value, editVersion, historyCtrl.history.value.length, historyCtrl.future.value.length)) {
+    const hasSession = hasEditableProjectSession(
+      project.value,
+      savedSnapshot.value,
+      editVersion,
+      historyCtrl.history.value.length,
+      historyCtrl.future.value.length,
+    );
+    if (prevAccountId && hasSession) {
       accountSessions.set(prevAccountId, {
         project: cloneProjectShallowHeavy(project.value),
-        savedSnapshot: savedSnapshot.value, autosavedSnapshot: autosavedSnapshot.value, lastAutosaveAt: lastAutosaveAt.value,
-        actorId: actorId.value, selectedId: selectedId.value, notice: notice.value, error: error.value,
-        unreadDocument: unreadDocument.value, ...historyCtrl.capture(),
-        editVersion, persistedVersion, editor: editor.captureSessionState(),
+        savedSnapshot: savedSnapshot.value,
+        autosavedSnapshot: autosavedSnapshot.value,
+        lastAutosaveAt: lastAutosaveAt.value,
+        actorId: actorId.value,
+        selectedId: selectedId.value,
+        notice: notice.value,
+        error: error.value,
+        unreadDocument: unreadDocument.value,
+        ...historyCtrl.capture(),
+        editVersion,
+        persistedVersion,
+        editor: editor.captureSessionState(),
       });
     }
     currentAccountId = nextAccountId;
     const restored = accountSessions.get(nextAccountId);
-    if (!restored) { resetToBlankSession(); return; }
-    workerCtrl.terminate(); workerCtrl.resetEvaluationCache(); session++;
+    if (!restored) {
+      resetToBlankSession();
+      return;
+    }
+    workerCtrl.terminate();
+    workerCtrl.resetEvaluationCache();
+    session++;
     applyProjectValue(markHeavySubtreesRaw(cloneProjectShallowHeavy(restored.project)), true);
-    savedSnapshot.value = restored.savedSnapshot; autosavedSnapshot.value = restored.autosavedSnapshot; lastAutosaveAt.value = restored.lastAutosaveAt;
-    actorId.value = restored.actorId; selectedId.value = restored.selectedId;
-    notice.value = restored.notice; error.value = restored.error; unreadDocument.value = restored.unreadDocument; lastCommandError = '';
-    historyCtrl.restore(restored); editVersion = restored.editVersion; persistedVersion = restored.persistedVersion;
-    editor.restoreSessionState(restored.editor, project.value.id); recoveryCtrl.refreshAvailability(nextAccountId); run();
+    savedSnapshot.value = restored.savedSnapshot;
+    autosavedSnapshot.value = restored.autosavedSnapshot;
+    lastAutosaveAt.value = restored.lastAutosaveAt;
+    actorId.value = restored.actorId;
+    selectedId.value = restored.selectedId;
+    notice.value = restored.notice;
+    error.value = restored.error;
+    unreadDocument.value = restored.unreadDocument;
+    lastCommandError = '';
+    historyCtrl.restore(restored);
+    editVersion = restored.editVersion;
+    persistedVersion = restored.persistedVersion;
+    editor.restoreSessionState(restored.editor, project.value.id);
+    recoveryCtrl.refreshAvailability(nextAccountId);
+    run();
   }
 
-  watch(() => accountStore.account.id, (nextId, prevId) => switchAccountSession(nextId, prevId ?? currentAccountId), { flush: 'sync' });
+  watch(
+    () => accountStore.account.id,
+    (nextId, prevId) => switchAccountSession(nextId, prevId ?? currentAccountId),
+    { flush: 'sync' },
+  );
   watch(() => calculatorSession.evictedAccount, evicted => {
     if (!evicted) return;
-    accountSessions.delete(evicted.id); clearRecoveryFor(evicted.id);
+    accountSessions.delete(evicted.id);
+    clearRecoveryFor(evicted.id);
     if (evicted.id === currentAccountId) resetToBlankSession();
     else recoveryCtrl.refreshAvailability(currentAccountId);
   }, { flush: 'sync' });
   watch(() => calculatorSession.clearedAllSeq, () => {
     for (const id of accountSessions.keys()) clearRecoveryFor(id);
-    clearRecoveryFor(currentAccountId); accountSessions.clear(); clearPrimaryRecoveryKey(); resetToBlankSession();
+    clearRecoveryFor(currentAccountId);
+    accountSessions.clear();
+    clearPrimaryRecoveryKey();
+    resetToBlankSession();
   }, { flush: 'sync' });
-  watch(() => [preferences.axisAutosave.enabled, preferences.axisAutosave.intervalSeconds] as const, recoveryCtrl.restartAutosaveTimer, { immediate: true });
-  onScopeDispose(() => { workerCtrl.dispose(); recoveryCtrl.dispose(); });
+  watch(
+    () => [preferences.axisAutosave.enabled, preferences.axisAutosave.intervalSeconds] as const,
+    recoveryCtrl.restartAutosaveTimer,
+    { immediate: true },
+  );
+  onScopeDispose(() => {
+    workerCtrl.dispose();
+    recoveryCtrl.dispose();
+  });
 
   /** Publish only the validated final snapshot, giving history and the Worker one revision per edit. */
-  function command(edit: (draft: Project) => void, options?: { skipSpawn?: boolean; skipBuffSpawn?: boolean; alreadyExpanded?: boolean }): void {
+  function command(
+    edit: (draft: Project) => void,
+    options?: { skipSpawn?: boolean; skipBuffSpawn?: boolean; alreadyExpanded?: boolean },
+  ): void {
     const prev = observedSnapshot;
     const beforeSig = observedSig;
     const draft = cloneProjectShallowHeavy(prev);
@@ -198,22 +463,31 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
       expandAddedActions(prev, draft, editor.lockedLayers, options);
       const parsed = safeParseProjectEdit(prev, draft);
       if (!parsed.success) throw new Error(parsed.error.issues[0].message);
-      if (!suppressHistory) { historyCtrl.push(prev); editVersion++; }
+      if (!suppressHistory) {
+        historyCtrl.push(prev);
+        editVersion++;
+      }
       applyProjectValue(markHeavySubtreesRaw(parsed.data), false);
-      revision++; run();
+      revision++;
+      run();
       if (error.value === lastCommandError) error.value = '';
       lastCommandError = '';
     } catch (cause) {
       selectedId.value = previousSelection;
       lastCommandError = cause instanceof Error ? cause.message : '记录修改失败。';
-      error.value = lastCommandError; throw cause;
+      error.value = lastCommandError;
+      throw cause;
     }
   }
 
   function applyHistoryTarget(target: Project | null, message: string): void {
     if (!target) return;
     applyProjectValue(markHeavySubtreesRaw(cloneProjectShallowHeavy(target)), true);
-    repairSelection(); editVersion++; revision++; run(); notice.value = message;
+    repairSelection();
+    editVersion++;
+    revision++;
+    run();
+    notice.value = message;
   }
 
   const undo = () => applyHistoryTarget(historyCtrl.popUndo(observedSnapshot), '已撤销上一步编辑。');
@@ -222,23 +496,35 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
   function recover(): boolean {
     try {
       const content = readRecoveryRaw(currentAccountId);
-      if (!content) { recoveryAvailable.value = false; return false; }
+      if (!content) {
+        recoveryAvailable.value = false;
+        return false;
+      }
       const { next, previousSaved } = parseRecoveryDocument(content);
-      installProject(next); savedSnapshot.value = previousSaved;
+      installProject(next);
+      savedSnapshot.value = previousSaved;
       notice.value = '已恢复本地编辑副本，并重新计算；请保存项目文件。';
       const recoveredSession = session;
       void syncRecoveredProject(next).then(hydrated => {
         if (!hydrated || session !== recoveredSession) return;
-        applyProjectValue(markHeavySubtreesRaw(hydrated), true); revision++; run();
+        applyProjectValue(markHeavySubtreesRaw(hydrated), true);
+        revision++;
+        run();
       }, () => {});
       return true;
     } catch {
-      clearRecoveryFor(currentAccountId); recoveryAvailable.value = false; unreadDocument.value = '';
-      notice.value = '检测到失效的本地恢复缓存，已自动清理；当前项目保持不变。'; return false;
+      clearRecoveryFor(currentAccountId);
+      recoveryAvailable.value = false;
+      unreadDocument.value = '';
+      notice.value = '检测到失效的本地恢复缓存，已自动清理；当前项目保持不变。';
+      return false;
     }
   }
 
-  const currentSignature = computed(() => { void signatureRevision.value; return observedSig; });
+  const currentSignature = computed(() => {
+    void signatureRevision.value;
+    return observedSig;
+  });
   const dirty = computed(() => savedSnapshot.value === null || currentSignature.value !== savedSnapshot.value);
   const saveState = computed<'saved' | 'autosaved' | 'dirty'>(() => {
     const sig = currentSignature.value;
@@ -249,24 +535,44 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
   const actor = computed(() => project.value.candidate.actors.find(entry => entry.id === actorId.value));
 
   function resetToBlankSession(): void {
-    workerCtrl.terminate(); workerCtrl.resetEvaluationCache();
+    workerCtrl.terminate();
+    workerCtrl.resetEvaluationCache();
     const blank = markHeavySubtreesRaw(createEmptyProject(undefined, preferences.timelineTiming));
-    session++; applyProjectValue(blank, true);
-    savedSnapshot.value = null; autosavedSnapshot.value = null; lastAutosaveAt.value = null;
-    actorId.value = ''; selectedId.value = ''; notice.value = '当前为空轴，请先准备队伍并记录动作。';
-    error.value = ''; unreadDocument.value = ''; lastCommandError = '';
-    historyCtrl.clear(); editVersion = 0; persistedVersion = 0;
-    editor.restoreSessionState(undefined, blank.id); recoveryCtrl.refreshAvailability(currentAccountId); run();
+    session++;
+    applyProjectValue(blank, true);
+    savedSnapshot.value = null;
+    autosavedSnapshot.value = null;
+    lastAutosaveAt.value = null;
+    actorId.value = '';
+    selectedId.value = '';
+    notice.value = '当前为空轴，请先准备队伍并记录动作。';
+    error.value = '';
+    unreadDocument.value = '';
+    lastCommandError = '';
+    historyCtrl.clear();
+    editVersion = 0;
+    persistedVersion = 0;
+    editor.restoreSessionState(undefined, blank.id);
+    recoveryCtrl.refreshAvailability(currentAccountId);
+    run();
   }
 
   function installProject(input: Project): void {
     const next = markHeavySubtreesRaw(input);
     if (next.id !== project.value.id) workerCtrl.resetEvaluationCache();
-    unreadDocument.value = ''; session++; applyProjectValue(next, true);
-    historyCtrl.clear(); revision++; run(); repairSelection(false);
+    unreadDocument.value = '';
+    session++;
+    applyProjectValue(next, true);
+    historyCtrl.clear();
+    revision++;
+    run();
+    repairSelection(false);
     editor.resetProjectScopedState({ projectId: next.id, resetCursor: true });
-    savedSnapshot.value = observedSig; autosavedSnapshot.value = null; lastAutosaveAt.value = null;
-    persistedVersion = editVersion; error.value = '';
+    savedSnapshot.value = observedSig;
+    autosavedSnapshot.value = null;
+    lastAutosaveAt.value = null;
+    persistedVersion = editVersion;
+    error.value = '';
   }
 
   function replaceProject(input: unknown): void {
@@ -276,7 +582,9 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
 
   async function importWithSync(read: () => Promise<string | null>, fallbackError: string): Promise<boolean> {
     if (busy.value) return true;
-    error.value = ''; unreadDocument.value = ''; busy.value = true;
+    error.value = '';
+    unreadDocument.value = '';
+    busy.value = true;
     try {
       const content = await read();
       if (content !== null) {
@@ -288,32 +596,51 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
       if (cause instanceof DocumentReadError) unreadDocument.value = cause.original;
       error.value = cause instanceof Error ? cause.message : fallbackError;
       return true;
-    } finally { busy.value = false; }
+    } finally {
+      busy.value = false;
+    }
   }
 
   function createProject(id: string = crypto.randomUUID(), preserveRecovery = false): void {
     installProject(createEmptyProject(id, preferences.timelineTiming));
-    savedSnapshot.value = null; notice.value = '已新建空轴，尚未保存。请先从账号选择队伍，再记录动作与伤害。';
+    savedSnapshot.value = null;
+    notice.value = '已新建空轴，尚未保存。请先从账号选择队伍，再记录动作与伤害。';
     if (!preserveRecovery) recoveryCtrl.writeRecovery(false);
   }
 
   async function saveProject(): Promise<boolean> {
     if (busy.value) return false;
-    error.value = ''; const savingSession = session; busy.value = true;
+    error.value = '';
+    const savingSession = session;
+    busy.value = true;
     try {
       const outcome = await writeProjectFile(project.value);
-      if (outcome.status === 'invalid' || outcome.status === 'oversized') { error.value = outcome.error; return false; }
-      if (outcome.status === 'cancelled') { notice.value = outcome.notice; return false; }
+      if (outcome.status === 'invalid' || outcome.status === 'oversized') {
+        error.value = outcome.error;
+        return false;
+      }
+      if (outcome.status === 'cancelled') {
+        notice.value = outcome.notice;
+        return false;
+      }
       notice.value = outcome.notice;
       if (savingSession === session) {
-        savedSnapshot.value = outcome.snapshot; autosavedSnapshot.value = null; lastAutosaveAt.value = null;
-        if (preferences.axisAutosave.enabled) recoveryCtrl.writeRecovery(false);
-        else if (fileSignature(project.value) === outcome.snapshot) persistedVersion = editVersion;
+        savedSnapshot.value = outcome.snapshot;
+        autosavedSnapshot.value = null;
+        lastAutosaveAt.value = null;
+        if (preferences.axisAutosave.enabled) {
+          recoveryCtrl.writeRecovery(false);
+        } else if (fileSignature(project.value) === outcome.snapshot) {
+          persistedVersion = editVersion;
+        }
       }
       return true;
     } catch (cause) {
-      error.value = cause instanceof Error ? cause.message : '保存失败，当前项目保持不变。'; return false;
-    } finally { busy.value = false; }
+      error.value = cause instanceof Error ? cause.message : '保存失败，当前项目保持不变。';
+      return false;
+    } finally {
+      busy.value = false;
+    }
   }
 
   async function openNativeProject(): Promise<boolean> {
@@ -327,12 +654,46 @@ export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
   };
 
   function importContent(content: string): void {
-    try { installProject(importProject(content)); }
-    catch (cause) { unreadDocument.value = cause instanceof DocumentReadError ? cause.original : ''; throw cause; }
+    try {
+      installProject(importProject(content));
+    } catch (cause) {
+      unreadDocument.value = cause instanceof DocumentReadError ? cause.original : '';
+      throw cause;
+    }
     notice.value = '项目已打开，并已按当前官方内容定义重新计算。';
   }
 
-  return { project, result, projectionResult, currentSignature, dirty, saveState, lastAutosaveAt, runAutosave, actorId, actor, selectedId, notice, error, unreadDocument, busy,
-    replaceProject, importContent, createProject, saveProject, openNativeProject, inputFile,
-    undo, redo, canUndo, canRedo, recover, recoveryAvailable, cancelRun, runState, run, command };
+  return {
+    project,
+    result,
+    projectionResult,
+    currentSignature,
+    dirty,
+    saveState,
+    lastAutosaveAt,
+    runAutosave,
+    actorId,
+    actor,
+    selectedId,
+    notice,
+    error,
+    unreadDocument,
+    busy,
+    replaceProject,
+    importContent,
+    createProject,
+    saveProject,
+    openNativeProject,
+    inputFile,
+    undo,
+    redo,
+    canUndo,
+    canRedo,
+    recover,
+    recoveryAvailable,
+    cancelRun,
+    runState,
+    run,
+    command,
+  };
 });

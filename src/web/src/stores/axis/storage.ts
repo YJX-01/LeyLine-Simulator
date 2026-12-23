@@ -15,10 +15,10 @@ import {
 } from '../../platform/account-vault';
 import { getDesktopBridge } from '../../platform/desktop';
 
-export const maxProjectBytes = 8 * 1024 * 1024;
-export const recoveryWriteError = '本地恢复副本写入失败，请保存项目文件以保留修改。';
+const maxProjectBytes = 8 * 1024 * 1024;
+const recoveryWriteError = '本地恢复副本写入失败，请保存项目文件以保留修改。';
 
-export function inspectRecoveryEnvelope(raw: string): { valid: boolean; accountId?: string } {
+function inspectRecoveryEnvelope(raw: string): { valid: boolean; accountId?: string } {
   try {
     const parsed = JSON.parse(raw) as { kind?: unknown; document?: { accountId?: unknown } };
     if (!parsed || typeof parsed !== 'object' || parsed.kind !== 'axis-recovery') return { valid: false };
@@ -41,7 +41,7 @@ export function readRecoveryRaw(accountId: string): string | null {
   return raw;
 }
 
-export function hasRecoveryFor(accountId: string): boolean {
+function hasRecoveryFor(accountId: string): boolean {
   return readRecoveryRaw(accountId) !== null;
 }
 

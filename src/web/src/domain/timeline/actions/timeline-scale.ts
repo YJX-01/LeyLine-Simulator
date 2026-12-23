@@ -1,9 +1,9 @@
 export const TIMELINE_MAX_MS = 3600000;
-export const MIN_FPS = 1;
-export const MAX_FPS = 1000;
+const MIN_FPS = 1;
+const MAX_FPS = 1000;
 export const DEFAULT_FPS = 60;
-export const MIN_SCALE_PX = 24;
-export const MAX_SCALE_PX = 240;
+const MIN_SCALE_PX = 24;
+const MAX_SCALE_PX = 240;
 export const DEFAULT_SCALE_PX = 72;
 export const TRACK_LEAD_PX = 14;
 
@@ -21,6 +21,14 @@ export interface RulerTick {
 export function clampTimeMs(ms: number): number {
   if (!Number.isFinite(ms)) return 0;
   return Math.max(0, Math.min(TIMELINE_MAX_MS, Math.round(ms)));
+}
+
+export function clampBuffWindow(startMs: number, durationMs: number): { startMs: number; endMs: number } {
+  const safeDuration = Math.max(1, Math.round(durationMs));
+  const maxStart = Math.max(0, TIMELINE_MAX_MS - safeDuration);
+  const clampedStart = Math.max(0, Math.min(maxStart, Math.round(startMs)));
+  const clampedEnd = clampTimeMs(Math.max(clampedStart + 1, clampedStart + safeDuration));
+  return { startMs: clampedStart, endMs: clampedEnd };
 }
 
 export function clampFps(fps: number): number {
@@ -87,19 +95,12 @@ export function formatTimelineRange(startMs: number, endMs: number, unit: TimeUn
   return `${formatTimelineTime(startMs, unit, fps)} 至 ${formatTimelineTime(endMs, unit, fps)}`;
 }
 
-export function formatRulerTick(ms: number, unit: TimeUnit, fps: number, majorStepMs = 1000): string {
+function formatRulerTick(ms: number, unit: TimeUnit, fps: number): string {
   const safe = clampTimeMs(ms);
   if (unit === 'ms') return `${safe}ms`;
   if (unit === 'frame') return `${msToFrame(safe, fps)}f`;
   const seconds = safe / 1000;
-  if (Number.isInteger(seconds)) return `${seconds}s`;
-  if (majorStepMs < 100) return `${Number(seconds.toFixed(2))}s`;
-  return `${Number(seconds.toFixed(2))}s`;
-}
-
-export function formatHoverTime(ms: number, fps: number): string {
-  const safe = clampTimeMs(ms);
-  return `${(safe / 1000).toFixed(2)}s (${safe}ms / ${msToFrame(safe, fps)}f)`;
+  return Number.isInteger(seconds) ? `${seconds}s` : `${Number(seconds.toFixed(2))}s`;
 }
 
 export function formatCursorInputValue(ms: number, unit: TimeUnit, fps: number): string {
@@ -147,7 +148,7 @@ const MS_STEP_CANDIDATES: readonly { majorMs: number; subdivisions: readonly num
 
 function minMajorSpacingPx(unit: TimeUnit, orientation: TimelineOrientation, durationMs: number, fps: number): number {
   if (orientation === 'vertical') return 42;
-  const maxLabel = formatRulerTick(durationMs, unit, fps, 1000);
+  const maxLabel = formatRulerTick(durationMs, unit, fps);
   const estimatedWidth = maxLabel.length * 8 + 20;
   if (unit === 'ms') return Math.max(84, estimatedWidth);
   if (unit === 'frame') return Math.max(72, estimatedWidth);
@@ -244,28 +245,12 @@ export function buildRulerTicks(
     ticks.push({
       timeMs,
       posPx: timeToPx(timeMs, safeScale, leadPx),
-      label: major ? formatRulerTick(timeMs, unit, safeFps, chosen.majorMs) : '',
+      label: major ? formatRulerTick(timeMs, unit, safeFps) : '',
       major,
       kind: major ? 'major' : medium ? 'medium' : 'minor',
     });
   }
   return ticks;
-}
-
-export function zoomScrollOffset(
-  anchorMs: number,
-  oldScale: number,
-  newScale: number,
-  currentScroll: number,
-  viewportSize: number,
-): number {
-  const safeOld = clampScale(oldScale);
-  const safeNew = clampScale(newScale);
-  const anchorOldPx = (anchorMs / 1000) * safeOld;
-  const anchorNewPx = (anchorMs / 1000) * safeNew;
-  const screenOffset = anchorOldPx - currentScroll;
-  const clampedOffset = Math.max(0, Math.min(viewportSize, screenOffset));
-  return Math.max(0, Math.round(anchorNewPx - clampedOffset));
 }
 
 export function zoomScrollOffsetForAnchor(
@@ -284,7 +269,7 @@ export function fitScaleForDuration(durationMs: number, viewportSize: number): n
   return clampScale(usable / seconds);
 }
 
-export function resolveClipVisualLayouts(
+function resolveClipVisualLayouts(
   clips: readonly { id: string; row: number; startPx: number; endPx: number }[],
   options: { minUnconstrainedPx: number; minCrowdedPx?: number },
 ): Map<string, { spanPx: number; flushStart: boolean; flushEnd: boolean }> {

@@ -10,7 +10,6 @@ export type { ProjectedEnergyItem, ProjectedEnergyPoint } from './energy-series'
 export {
   defaultOverrideValueForVariable,
   formatStateValueText,
-  isRatioStateKey,
   listActorStateVariables,
   projectActorStates,
   stateValueQuickPresets,
@@ -20,7 +19,6 @@ export {
   type StateQuickPreset,
 } from './states';
 export {
-  actionSubRowOf,
   projectTimelineView,
   type ActionSubRow,
   type ActorTimelineProjection,

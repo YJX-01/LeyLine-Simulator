@@ -22,7 +22,7 @@ import {
   type BuffRecipientScope,
 } from '../../calculator';
 import { DEFAULT_CONDITIONAL_BUFF_DURATION_MS, isFieldHandoffEffect, resolveGlobalBuffLabel } from '../actions/timeline-quick-options';
-import { clampTimeMs, TIMELINE_MAX_MS } from '../actions/timeline-scale';
+import { clampBuffWindow, clampTimeMs, TIMELINE_MAX_MS } from '../actions/timeline-scale';
 
 export function collectActorTimelineGrants(project: Project, actorId: string) {
   const members = project.candidate.actors;
@@ -324,7 +324,7 @@ export function addTimelineBuff(
   return id;
 }
 
-export function splitTimelineBuff(
+function splitTimelineBuff(
   project: Project,
   id: string,
   splitMs: number,
@@ -357,10 +357,7 @@ export function splitTimelineBuff(
 export function moveTimelineBuff(project: Project, id: string, nextStartMs: number): boolean {
   const entry = project.buffs?.find(item => item.id === id);
   if (!entry) return false;
-  const durationMs = Math.max(1, entry.endMs - entry.startMs);
-  const maxStart = Math.max(0, TIMELINE_MAX_MS - durationMs);
-  const startMs = Math.max(0, Math.min(maxStart, Math.round(nextStartMs)));
-  const endMs = clampTimeMs(Math.max(startMs + 1, startMs + durationMs));
+  const { startMs, endMs } = clampBuffWindow(nextStartMs, entry.endMs - entry.startMs);
   if (startMs === entry.startMs && endMs === entry.endMs) return false;
   entry.startMs = startMs;
   entry.endMs = endMs;
@@ -405,7 +402,7 @@ export function removeTimelineBuffsForActor(project: Project, actorId: string): 
  * Updates `project.effectRevisions` for one or more engine effect instance IDs.
  * Removes redundant revisions when an instance is enabled with no numeric override.
  */
-export function applyEffectRevision(
+function applyEffectRevision(
   project: Project,
   instanceIds: readonly string[],
   patch: { disabled?: boolean; value?: { value: number; unit: QuantityUnit } | null },

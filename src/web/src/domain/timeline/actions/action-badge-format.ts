@@ -1,7 +1,17 @@
 import type { ActionKind, ActionLayer, Project } from '@leyline/schema';
 import type { CharacterActionDef } from './timeline-action-types';
 
-const CONSTELLATION_ONLY_VARIANT_RE = /^(?:c[1-6](?:[-_]|$)|(?:a|n)\d+-c[1-6]$|(?:burst|skill|charged|aim|hold-1)-c[1-6]$|windfavored-c[1-6]|shunsuiken-c[1-6]|multi-aim-\d+-c[1-6]|overcharged-c[1-6]|recast-c[1-6]|impale-c[1-6]|equitable-judgment-c[1-6]|tonic-shot-hold-c[1-6]|scalespiker-cannon-c[1-6]|rings-c[1-6]|phantasm-c[1-6]|c[1-6]-)/i;
+const CONSTELLATION_ONLY_VARIANT_RE = new RegExp(
+  [
+    '^c[1-6](?:[-_]|$)',
+    '^(?:a|n)\\d+-c[1-6]$',
+    '^(?:burst|skill|charged|aim|hold-1)-c[1-6]$',
+    '^(?:windfavored|shunsuiken|multi-aim-\\d+|overcharged|recast|impale(?:-tier-\\d+)?)-c[1-6]$',
+    '^(?:equitable-judgment|tonic-shot-hold|scalespiker-cannon|rings|phantasm)-c[1-6]$',
+    '^c[1-6]-',
+  ].join('|'),
+  'i',
+);
 const CONSTELLATION_ONLY_ID_RE = /[._-]c[1-6](?:[._-]|$)/i;
 const ENTRY_ACTION_RE = /(?:^|[._-])(swap-wave|swap-in|entry|nightsoul-transmission)(?:[._-]|$)/i;
 const SPECIAL_SKILL_VARIANT_RE = /^(?:special-skill|recast|overcharged|impale(?:-tier-\d+)?|e[2-9]|special-\d+)$/i;
@@ -87,9 +97,9 @@ export function genericSkillOptionLabel(entry: CharacterActionDef, index: number
   return `E${index + 1}`;
 }
 
-export function genericChargedOptionLabel(entry: CharacterActionDef, index: number, total: number): string {
+export function genericChargedOptionLabel(_entry: CharacterActionDef, index: number, total: number): string {
   if (total === 1) return '重击';
-  return entry.channel ? `重击${index + 1}` : `重击${index + 1}`;
+  return `重击${index + 1}`;
 }
 
 export function genericPlungeOptionLabel(index: number, total: number): string {

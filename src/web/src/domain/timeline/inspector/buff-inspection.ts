@@ -32,7 +32,7 @@ import { stripSeparatorDot } from '../nle/layers';
 import type { ProjectedBuffBar } from '../projection/buff-bars';
 import { collectPointEffectValues, formatContributionAmount } from './inspector-format';
 
-export interface TimelineBuffCardView {
+interface TimelineBuffCardView {
   name: string;
   alias?: string;
   code?: string;

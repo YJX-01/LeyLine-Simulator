@@ -16,11 +16,11 @@ import type { CharacterActionDef, QuickActionKind } from './timeline-action-type
 import { countNormalComboSteps, formatActionDefinitionBadge } from './action-badge-format';
 import { clampTimeMs } from './timeline-scale';
 
-export const DEFAULT_SWAP_INTERVAL_MS = 200;
+const DEFAULT_SWAP_INTERVAL_MS = 200;
 
 export type { QuickActionKind } from './timeline-action-types';
 
-export type ActionTimingEstimate = {
+type ActionTimingEstimate = {
   kind: ActionKind;
   windupMs: number;
   activeMs: number;
@@ -31,7 +31,7 @@ export type ActionTimingEstimate = {
   gapReason?: string;
 };
 
-export type QuickActionResult = {
+type QuickActionResult = {
   recordId: string;
   switchRecordId?: string;
   nextCursorMs: number;
@@ -117,7 +117,7 @@ function firstParamOf(details: readonly { label: string; template: string }[], m
   return hit ? extractDetailParamIds(hit.template)[0] : undefined;
 }
 
-export function resolveTalentCooldownParameterId(
+function resolveTalentCooldownParameterId(
   talent: { cooldownParameter?: string; details?: readonly { label: string; template: string }[] },
   variant?: string,
   actionId?: string,
@@ -144,7 +144,10 @@ export function resolveTalentCooldownParameterId(
   }
   return talent.cooldownParameter
     ?? firstParamOf(details, l => /点按冷却|基础冷却/.test(l))
-    ?? firstParamOf(details, l => { const t = l.trim(); return t === '技能冷却时间' || t === '技能冷却' || t === '冷却时间'; })
+    ?? firstParamOf(details, l => {
+      const t = l.trim();
+      return t === '技能冷却时间' || t === '技能冷却' || t === '冷却时间';
+    })
     ?? firstParamOf(details, () => true);
 }
 
@@ -275,7 +278,7 @@ export function formatActionVariantBadge(
   return formatActionDefinitionBadge(actionDef, variant, holdDurationMs);
 }
 
-export type AddQuickActionParams = {
+type AddQuickActionParams = {
   actorId: string;
   kind: QuickActionKind;
   timeMs: number;

@@ -17,7 +17,6 @@ import {
 import { clampTimeMs } from '../actions/timeline-scale';
 import { recordLayerOf, sortTimelineRecords, stripSeparatorDot } from '../nle/layers';
 import {
-  collectCapturedEffectInstancesByActor,
   mergeBuffInstances,
   projectGlobalBuffBars,
   type ProjectedBuffBar,
@@ -32,7 +31,7 @@ import { projectActorStates, type ProjectedStateItem } from './states';
 
 export type ActionSubRow = 0 | 1 | 2;
 
-export function actionSubRowOf(kind: ActionKind): ActionSubRow {
+function actionSubRowOf(kind: ActionKind): ActionSubRow {
   if (kind === 'skill') return 1;
   if (kind === 'burst') return 2;
   return 0;
@@ -247,17 +246,17 @@ function buildEnemySegments(project: Project, durationMs: number): ProjectedEnem
   return segments;
 }
 
-export function projectTimelineView(
-  project: Project,
-  result: EvaluationResult,
-  customDurations?: Readonly<Record<string, number>>,
-  cachedOnFieldResolver?: OnFieldResolver,
-  options: { showPermanentBuffs?: boolean } = {},
-): TimelineProjection {
-  const sorted = sortTimelineRecords(project.timeline);
-  const pointsById = new Map(result.points.map(point => [point.id, point]));
-  const scheduledActionsById = new Map((result.schedule?.actions ?? []).map(item => [item.actionRecordId, item]));
+type ScheduledActionEntry = NonNullable<NonNullable<EvaluationResult['schedule']>['actions']>[number];
+type DamagePointEntry = EvaluationResult['points'][number];
+type TimelineRecord = Project['timeline'][number];
 
+function computeTimelineBounds(
+  project: Project,
+  sorted: readonly TimelineRecord[],
+  scheduledActionsById: ReadonlyMap<string, ScheduledActionEntry>,
+  customDurations?: Readonly<Record<string, number>>,
+  actionStateRuns?: EvaluationResult['actionStateRuns'],
+): { activeSpanMs: number; durationMs: number } {
   let maxEventMs = 0;
   for (const record of sorted) {
     const timing = recordLayerOf(record) === 'action'
@@ -265,49 +264,28 @@ export function projectTimelineView(
       : 0;
     maxEventMs = Math.max(maxEventMs, record.timeMs + timing);
   }
-  for (const buff of project.buffs ?? []) {
-    maxEventMs = Math.max(maxEventMs, buff.endMs);
-  }
-  for (const override of project.stateOverrides ?? []) {
-    maxEventMs = Math.max(maxEventMs, override.endMs ?? override.startMs);
-  }
-  for (const run of result.actionStateRuns ?? []) {
+  for (const buff of project.buffs ?? []) maxEventMs = Math.max(maxEventMs, buff.endMs);
+  for (const override of project.stateOverrides ?? []) maxEventMs = Math.max(maxEventMs, override.endMs ?? override.startMs);
+  for (const run of actionStateRuns ?? []) {
     for (const seg of run.segments ?? []) {
       if (seg.endMs !== null) maxEventMs = Math.max(maxEventMs, seg.endMs);
     }
   }
-  for (const seg of project.enemySegments ?? []) {
-    maxEventMs = Math.max(maxEventMs, seg.endMs);
-  }
-  const activeSpanMs = maxEventMs;
-  const durationMs = clampTimeMs(Math.max(15000, maxEventMs + 3000));
-  const showPermanent = Boolean(options.showPermanentBuffs);
+  for (const seg of project.enemySegments ?? []) maxEventMs = Math.max(maxEventMs, seg.endMs);
+  return {
+    activeSpanMs: maxEventMs,
+    durationMs: clampTimeMs(Math.max(15000, maxEventMs + 3000)),
+  };
+}
 
-  const maxDamage = Math.max(0, ...result.points.map(point => point.value ?? 0));
-  const capturedInstancesByActor = collectCapturedEffectInstancesByActor(project, result);
-  const capturedAnyInstances = new Set<string>();
-  for (const set of capturedInstancesByActor.values()) {
-    for (const id of set) capturedAnyInstances.add(id);
-  }
-  const emptyCapturedSet: ReadonlySet<string> = new Set<string>();
-
-  const actorsById = new Map(project.candidate.actors.map(actor => [actor.id, actor]));
+function initActorProjections(
+  project: Project,
+  result: EvaluationResult,
+  allOnField: ActorTimelineProjection['onFieldSpans'],
+  durationMs: number,
+  showPermanent: boolean,
+): Map<string, ActorTimelineProjection> {
   const byActor = new Map<string, ActorTimelineProjection>();
-  const actionEdges = new Set<number>();
-  const auraItems: TimelineProjection['auraItems'] = [];
-  const onFieldResolver = cachedOnFieldResolver ?? createOnFieldResolver(project);
-  const allOnField = buildOnFieldSpans(onFieldResolver, durationMs);
-  let warningCount = 0;
-
-  const { bars: globalBuffs, rowCount: globalBuffRowCount } = projectGlobalBuffBars(
-    project,
-    result.effectInstances ?? [],
-    capturedAnyInstances,
-    durationMs,
-    showPermanent,
-  );
-  const enemySegments = buildEnemySegments(project, durationMs);
-
   for (const actor of project.candidate.actors) {
     const element: Element = actor.build?.character.identity.element ?? actor.element ?? 'anemo';
     const maxEnergy = actorBurstCapacity(project, actor);
@@ -315,16 +293,9 @@ export function projectTimelineView(
       project,
       result.effectInstances ?? [],
       actor.id,
-      capturedInstancesByActor.get(actor.id) ?? emptyCapturedSet,
-      capturedAnyInstances,
       { durationMs, showPermanent },
     );
-    const { items: states, rowCount: stateRowCount } = projectActorStates(
-      project,
-      result,
-      actor.id,
-      durationMs,
-    );
+    const { items: states, rowCount: stateRowCount } = projectActorStates(project, result, actor.id, durationMs);
     byActor.set(actor.id, {
       actorId: actor.id,
       element,
@@ -341,8 +312,182 @@ export function projectTimelineView(
       onFieldSpans: allOnField.filter(span => span.actorId === actor.id),
     });
   }
+  return byActor;
+}
 
+function projectActionClip(
+  project: Project,
+  record: TimelineRecord,
+  fallbackIndex: number | undefined,
+  scheduled: ScheduledActionEntry | undefined,
+  customDurations?: Readonly<Record<string, number>>,
+): { clip: ProjectedActionClip; hasWarning: boolean } {
+  const timing = estimateActionTiming(project, record, customDurations);
+  const schedWarn = scheduled?.warnings[0];
+  const hasWarning = Boolean(schedWarn);
+  const warningText = schedWarn?.kind === 'energy'
+    ? '能量不足'
+    : hasWarning ? '冷却中' : '';
+  const hasOverride = record.durationOverrideMs !== undefined;
+  const resolvedSource: TimingSource = hasOverride
+    ? 'override'
+    : (scheduled?.timingSource ?? record.timingSource ?? timing.timingSource);
+  const resolvedWindup = hasOverride
+    ? record.durationOverrideMs!
+    : (scheduled?.windupMs ?? timing.windupMs);
+  const matchedActionDef = record.actionId
+    ? project.actionStates?.find(state => state.actorId === record.actor)?.actions.actions.find(item => item.id === record.actionId)
+    : undefined;
+  return {
+    hasWarning,
+    clip: {
+      id: record.id,
+      kind: timing.kind,
+      row: actionSubRowOf(timing.kind),
+      label: stripSeparatorDot(formatRecordLabel(project, record, fallbackIndex)),
+      shortLabel: ACTION_SHORT_LABELS[timing.kind] ?? '动作',
+      variantBadge: formatActionVariantBadge(record.actionVariant, matchedActionDef, record.holdDurationMs),
+      timeMs: record.timeMs,
+      windupMs: resolvedWindup,
+      activeMs: timing.activeMs,
+      cooldownMs: timing.cooldownMs,
+      cooldownStartOffsetMs: timing.cooldownStartOffsetMs,
+      timingSource: resolvedSource,
+      hasWarning,
+      warningText,
+      order: record.order,
+    },
+  };
+}
+
+function projectDamageClip(
+  project: Project,
+  record: TimelineRecord,
+  fallbackIndex: number | undefined,
+  point: DamagePointEntry | undefined,
+  lookups: {
+    maxDamage: number;
+    fallbackElement: Element;
+    actorsById: ReadonlyMap<string, Project['candidate']['actors'][number]>;
+    recordsById: ReadonlyMap<string, TimelineRecord>;
+  },
+): ProjectedDamageClip {
+  const value = point?.value ?? null;
+  const share = lookups.maxDamage > 0 && value !== null ? Math.max(0.15, Math.min(1, value / lookups.maxDamage)) : 0.35;
+  const objectiveDamageIds = project.objective.damageIds;
+  const selectedInObjective = !objectiveDamageIds || objectiveDamageIds.includes(record.id);
+  const actor = lookups.actorsById.get(record.actor);
+  const selectedHit = record.damage ? findBuildHit(actor?.build, record.damage.hit) : undefined;
+  const fullLabel = stripSeparatorDot(formatRecordLabel(project, record, fallbackIndex));
+  const shortLabel = record.reactionEvent
+    ? damageFamilyLabel(record.reactionEvent.family)
+    : selectedHit
+      ? stripSeparatorDot(selectedHit.hit.name)
+      : fullLabel;
+  const hitElement: Element = record.reactionEvent?.element ?? (selectedHit?.hit.element ?? lookups.fallbackElement);
+  const captureNode = point?.real?.structured?.trace.find(node => node.kind === 'capture');
+  const isSnapshotHit = Boolean(captureNode || selectedHit?.hit.snapshot || record.damage?.capture?.recordId);
+  const captureSourceId = record.damage?.capture?.recordId
+    ?? (captureNode?.context?.eventId && captureNode.context.eventId !== record.id ? captureNode.context.eventId : undefined);
+  const captureSourceRecord = captureSourceId ? lookups.recordsById.get(captureSourceId) : undefined;
+  const snapshotSourceTimeMs = captureSourceRecord ? captureSourceRecord.timeMs : undefined;
+  const snapshotSourceLabel = isSnapshotHit
+    ? (captureSourceRecord ? stripSeparatorDot(formatRecordLabel(project, captureSourceRecord)) : '本击即时')
+    : undefined;
+  return {
+    id: record.id,
+    label: fullLabel,
+    shortLabel,
+    timeMs: record.timeMs,
+    value,
+    share,
+    selectedInObjective,
+    element: hitElement,
+    isDerived: Boolean(record.derivedFrom || record.provenance === 'derived'),
+    hasTimeOverride: record.timeOverrideMs !== undefined,
+    timingSource: record.timingSource,
+    ...(isSnapshotHit ? { snapshot: true } : {}),
+    ...(snapshotSourceTimeMs !== undefined ? { snapshotSourceTimeMs } : {}),
+    ...(snapshotSourceLabel ? { snapshotSourceLabel } : {}),
+    order: record.order,
+  };
+}
+
+function projectEnergyItem(
+  project: Project,
+  record: TimelineRecord,
+  fallbackIndex: number | undefined,
+  recordsById: ReadonlyMap<string, TimelineRecord>,
+  fallbackElement: Element,
+): ProjectedEnergyItem {
+  const source = record.particleSource
+    ? recordsById.get(record.particleSource)
+    : record.derivedFrom
+      ? recordsById.get(record.derivedFrom.actionRecordId)
+      : undefined;
+  const derivedParticle = record.derivedParticle;
+  const derivedLabel = derivedParticle
+    ? `${derivedParticle.element === 'clear' ? '无属性' : realElementLabel(derivedParticle.element)}微粒 ×${Number(derivedParticle.expectedCount.toFixed(2))}`
+    : undefined;
+  return {
+    id: record.id,
+    actorId: record.actor,
+    label: derivedLabel ?? stripSeparatorDot(formatRecordLabel(project, record, fallbackIndex)),
+    timeMs: record.timeMs,
+    sourceId: record.particleSource ?? record.derivedFrom?.actionRecordId,
+    sourceTimeMs: derivedParticle?.spawnMs ?? source?.timeMs,
+    element: derivedParticle && derivedParticle.element !== 'clear' ? derivedParticle.element : fallbackElement,
+    isDerived: Boolean(record.derivedFrom || record.provenance === 'derived'),
+    hasTimeOverride: record.timeOverrideMs !== undefined,
+    order: record.order,
+  };
+}
+
+function projectAuraItem(record: TimelineRecord): TimelineProjection['auraItems'][number] | null {
+  if (!record.aura) return null;
+  return {
+    id: record.id,
+    actorId: record.actor,
+    element: record.aura.element,
+    label: `${realElementLabel(record.aura.element)}附着观测`,
+    startMs: record.timeMs,
+    endMs: clampTimeMs(record.timeMs + Math.max(500, record.aura.baseDurationMs)),
+  };
+}
+
+export function projectTimelineView(
+  project: Project,
+  result: EvaluationResult,
+  customDurations?: Readonly<Record<string, number>>,
+  cachedOnFieldResolver?: OnFieldResolver,
+  options: { showPermanentBuffs?: boolean } = {},
+): TimelineProjection {
+  const sorted = sortTimelineRecords(project.timeline);
+  const pointsById = new Map(result.points.map(point => [point.id, point]));
+  const scheduledActionsById = new Map((result.schedule?.actions ?? []).map(item => [item.actionRecordId, item]));
+  const { activeSpanMs, durationMs } = computeTimelineBounds(
+    project,
+    sorted,
+    scheduledActionsById,
+    customDurations,
+    result.actionStateRuns,
+  );
+  const showPermanent = Boolean(options.showPermanentBuffs);
+  const maxDamage = Math.max(0, ...result.points.map(point => point.value ?? 0));
+  const actorsById = new Map(project.candidate.actors.map(actor => [actor.id, actor]));
   const recordsById = new Map(sorted.map(record => [record.id, record]));
+  const onFieldResolver = cachedOnFieldResolver ?? createOnFieldResolver(project);
+  const allOnField = buildOnFieldSpans(onFieldResolver, durationMs);
+
+  const { bars: globalBuffs, rowCount: globalBuffRowCount } = projectGlobalBuffBars(
+    project,
+    result.effectInstances ?? [],
+    durationMs,
+    showPermanent,
+  );
+  const enemySegments = buildEnemySegments(project, durationMs);
+  const byActor = initActorProjections(project, result, allOnField, durationMs, showPermanent);
+
   const kindIndexById = new Map<string, number>();
   const kindCounts = new Map<string, number>();
   for (const entry of project.timeline) {
@@ -351,6 +496,10 @@ export function projectTimelineView(
     kindCounts.set(entry.kind, idx + 1);
   }
 
+  const actionEdges = new Set<number>();
+  const auraItems: TimelineProjection['auraItems'] = [];
+  let warningCount = 0;
+
   for (const record of sorted) {
     const lane = byActor.get(record.actor);
     if (!lane) continue;
@@ -358,132 +507,28 @@ export function projectTimelineView(
     const fallbackIndex = kindIndexById.get(record.id);
 
     if (layer === 'action') {
-      const timing = estimateActionTiming(project, record, customDurations);
-      const scheduled = scheduledActionsById.get(record.id);
-      const schedWarn = scheduled?.warnings[0];
-      const hasWarning = Boolean(schedWarn);
+      const { clip, hasWarning } = projectActionClip(project, record, fallbackIndex, scheduledActionsById.get(record.id), customDurations);
       if (hasWarning) warningCount++;
-      const warningText = schedWarn?.kind === 'energy'
-        ? '能量不足'
-        : hasWarning ? '冷却中' : '';
-      const hasOverride = record.durationOverrideMs !== undefined;
-      const resolvedSource: TimingSource = hasOverride
-        ? 'override'
-        : (scheduled?.timingSource ?? record.timingSource ?? timing.timingSource);
-      const resolvedWindup = hasOverride
-        ? record.durationOverrideMs!
-        : (scheduled?.windupMs ?? timing.windupMs);
-      const matchedActionDef = record.actionId
-        ? project.actionStates?.find(state => state.actorId === record.actor)?.actions.actions.find(item => item.id === record.actionId)
-        : undefined;
-      lane.actions.push({
-        id: record.id,
-        kind: timing.kind,
-        row: actionSubRowOf(timing.kind),
-        label: stripSeparatorDot(formatRecordLabel(project, record, fallbackIndex)),
-        shortLabel: ACTION_SHORT_LABELS[timing.kind] ?? '动作',
-        variantBadge: formatActionVariantBadge(record.actionVariant, matchedActionDef, record.holdDurationMs),
-        timeMs: record.timeMs,
-        windupMs: resolvedWindup,
-        activeMs: timing.activeMs,
-        cooldownMs: timing.cooldownMs,
-        cooldownStartOffsetMs: timing.cooldownStartOffsetMs,
-        timingSource: resolvedSource,
-        hasWarning,
-        warningText,
-        order: record.order,
-      });
+      lane.actions.push(clip);
       actionEdges.add(record.timeMs);
-      actionEdges.add(clampTimeMs(record.timeMs + resolvedWindup));
+      actionEdges.add(clampTimeMs(record.timeMs + clip.windupMs));
     } else if (layer === 'damage') {
-      const point = pointsById.get(record.id);
-      const value = point?.value ?? null;
-      const share = maxDamage > 0 && value !== null ? Math.max(0.15, Math.min(1, value / maxDamage)) : 0.35;
-      const objectiveDamageIds = project.objective.damageIds;
-      const selectedInObjective = !objectiveDamageIds || objectiveDamageIds.includes(record.id);
-      const actor = actorsById.get(record.actor);
-      const selectedHit = record.damage ? findBuildHit(actor?.build, record.damage.hit) : undefined;
-      const fullLabel = stripSeparatorDot(formatRecordLabel(project, record, fallbackIndex));
-      const shortLabel = record.reactionEvent
-        ? damageFamilyLabel(record.reactionEvent.family)
-        : selectedHit
-          ? stripSeparatorDot(selectedHit.hit.name)
-          : fullLabel;
-      const hitElement: Element = record.reactionEvent?.element
-        ?? (selectedHit?.hit.element ?? lane.element);
-      const captureNode = point?.real?.structured?.trace.find(node => node.kind === 'capture');
-      const isSnapshotHit = Boolean(captureNode || selectedHit?.hit.snapshot || record.damage?.capture?.recordId);
-      const captureSourceId = record.damage?.capture?.recordId
-        ?? (captureNode?.context?.eventId && captureNode.context.eventId !== record.id ? captureNode.context.eventId : undefined);
-      const captureSourceRecord = captureSourceId ? recordsById.get(captureSourceId) : undefined;
-      const snapshotSourceTimeMs = captureSourceRecord ? captureSourceRecord.timeMs : undefined;
-      const snapshotSourceLabel = isSnapshotHit
-        ? (captureSourceRecord ? stripSeparatorDot(formatRecordLabel(project, captureSourceRecord)) : '本击即时')
-        : undefined;
-      lane.damages.push({
-        id: record.id,
-        label: fullLabel,
-        shortLabel,
-        timeMs: record.timeMs,
-        value,
-        share,
-        selectedInObjective,
-        element: hitElement,
-        isDerived: Boolean(record.derivedFrom || record.provenance === 'derived'),
-        hasTimeOverride: record.timeOverrideMs !== undefined,
-        timingSource: record.timingSource,
-        ...(isSnapshotHit ? { snapshot: true } : {}),
-        ...(snapshotSourceTimeMs !== undefined ? { snapshotSourceTimeMs } : {}),
-        ...(snapshotSourceLabel ? { snapshotSourceLabel } : {}),
-        order: record.order,
-      });
+      lane.damages.push(projectDamageClip(project, record, fallbackIndex, pointsById.get(record.id), {
+        maxDamage,
+        fallbackElement: lane.element,
+        actorsById,
+        recordsById,
+      }));
     } else if (layer === 'energy') {
-      const source = record.particleSource
-        ? recordsById.get(record.particleSource)
-        : record.derivedFrom
-          ? recordsById.get(record.derivedFrom.actionRecordId)
-          : undefined;
-      const derivedParticle = record.derivedParticle;
-      const derivedLabel = derivedParticle
-        ? `${derivedParticle.element === 'clear' ? '无属性' : realElementLabel(derivedParticle.element)}微粒 ×${Number(derivedParticle.expectedCount.toFixed(2))}`
-        : undefined;
-      lane.energyItems.push({
-        id: record.id,
-        actorId: record.actor,
-        label: derivedLabel ?? stripSeparatorDot(formatRecordLabel(project, record, fallbackIndex)),
-        timeMs: record.timeMs,
-        sourceId: record.particleSource ?? record.derivedFrom?.actionRecordId,
-        sourceTimeMs: derivedParticle?.spawnMs ?? source?.timeMs,
-        element: derivedParticle && derivedParticle.element !== 'clear' ? derivedParticle.element : lane.element,
-        isDerived: Boolean(record.derivedFrom || record.provenance === 'derived'),
-        hasTimeOverride: record.timeOverrideMs !== undefined,
-        order: record.order,
-      });
-    } else if (layer === 'buffs') {
-      // Explicit confirmedBuff records are projected on the Buffs layer via mergeBuffInstances.
-      continue;
-    } else {
-      if (record.aura) {
-        const endMs = clampTimeMs(record.timeMs + Math.max(500, record.aura.baseDurationMs));
-        auraItems.push({
-          id: record.id,
-          actorId: record.actor,
-          element: record.aura.element,
-          label: `${realElementLabel(record.aura.element)}附着观测`,
-          startMs: record.timeMs,
-          endMs,
-        });
-      }
+      lane.energyItems.push(projectEnergyItem(project, record, fallbackIndex, recordsById, lane.element));
+    } else if (layer !== 'buffs') {
+      const aura = projectAuraItem(record);
+      if (aura) auraItems.push(aura);
     }
   }
 
-  // Energy curves per actor from explicit readings
   for (const [actorId, lane] of byActor.entries()) {
-    const { energyCurve, energyWarnings } = buildActorEnergySeries(
-      actorId,
-      lane.maxEnergy,
-      sorted,
-    );
+    const { energyCurve, energyWarnings } = buildActorEnergySeries(actorId, lane.maxEnergy, sorted);
     lane.energyCurve = energyCurve;
     lane.energyWarnings = energyWarnings;
   }

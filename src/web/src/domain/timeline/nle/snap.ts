@@ -85,7 +85,7 @@ const GRID_PENALTY_PX = 1.8;
 const STICKY_BONUS_PX = -0.6;
 const START_ANCHOR_TIE_BONUS_PX = -0.15;
 
-export function freePlacementMs(rawMs: number, unit: TimeUnit, fps: number, bypass = false): number {
+function freePlacementMs(rawMs: number, unit: TimeUnit, fps: number, bypass = false): number {
   const exact = clampTimeMs(rawMs);
   if (bypass || unit === 'ms') return exact;
   if (unit === 'frame') {

@@ -74,7 +74,7 @@ export function isPermanentConditionalGrant(
   return nonDerivedFields.length > 0 || Boolean(controls.stacks) || Boolean(controls.hp) || Boolean(controls.toggleFact);
 }
 
-export const QUICK_SLOT_KEYS = ['5', '6', '7', '8', '9', '0'] as const;
+const QUICK_SLOT_KEYS = ['5', '6', '7', '8', '9', '0'] as const;
 
 export type TimelineQuickDamageOption = {
   choice: CalculatorHitChoice;

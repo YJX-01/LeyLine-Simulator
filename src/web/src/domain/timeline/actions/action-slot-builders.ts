@@ -90,7 +90,10 @@ export function buildL2CoreSlots(
     channel: currentNormalDef?.channel ?? null, isStanceModified: normalRes.isStanceModified,
   };
 
-  const chargedRes = pickL2(e => { const k = inferKindFromAction(e); return k === 'charged' || k === 'aim'; });
+  const chargedRes = pickL2(e => {
+    const k = inferKindFromAction(e);
+    return k === 'charged' || k === 'aim';
+  });
   const chargedOpts = chargedRes.entries.length > 0
     ? mapActionOptions(chargedRes.entries, 'Z', chargedRes.isStanceModified, (e, idx, total) => ({ kind: inferKindFromAction(e), quickKind: 'charged', label: genericChargedOptionLabel(e, idx, total) }))
     : [defaultChoice('charged-default', 'charged', 'charged', '重击')];
@@ -132,7 +135,17 @@ export function buildL1UtilitySlots(stanceCtx: ActorStanceContext): PaletteKeySl
     const def = res.entries[0];
     return {
       slotId, layer: 'L1', shortcutId, label, tip, isStanceModified: res.isStanceModified,
-      options: [{ key: def?.id ?? `${slotId}-default`, actionId: def?.id, variant: def?.variant ?? slotId, kind: slotId, quickKind: slotId, label, shortLabel: label, channel: def?.channel ?? null, isStanceModified: res.isStanceModified }],
+      options: [{
+        key: def?.id ?? `${slotId}-default`,
+        actionId: def?.id,
+        variant: def?.variant ?? slotId,
+        kind: slotId,
+        quickKind: slotId,
+        label,
+        shortLabel: label,
+        channel: def?.channel ?? null,
+        isStanceModified: res.isStanceModified,
+      }],
     };
   };
   return [

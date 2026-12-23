@@ -69,10 +69,11 @@ export function parseAxisEditorPrefs(raw: string): { valid: boolean; prefs: Axis
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return { valid: false, prefs: {} };
     const record = parsed as Record<string, unknown>;
     const pos = record.inspectorPosition;
-    const inspectorPosition = pos && typeof pos === 'object' && !Array.isArray(pos)
-      && typeof (pos as Record<string, unknown>).x === 'number' && typeof (pos as Record<string, unknown>).y === 'number'
-      && Number.isFinite((pos as Record<string, unknown>).x) && Number.isFinite((pos as Record<string, unknown>).y)
-      ? { x: Math.round((pos as Record<string, number>).x), y: Math.round((pos as Record<string, number>).y) }
+    const p = pos && typeof pos === 'object' && !Array.isArray(pos) ? pos as Record<string, unknown> : null;
+    const inspectorPosition = p
+      && typeof p.x === 'number' && typeof p.y === 'number'
+      && Number.isFinite(p.x) && Number.isFinite(p.y)
+      ? { x: Math.round(p.x), y: Math.round(p.y) }
       : null;
     return {
       valid: true,
@@ -149,7 +150,7 @@ export function updateActorStanceMap(
   return { ...current, [actorId]: stanceId };
 }
 
-export function cloneTimelineClipboard(clipboard: TimelineClipboard | null): TimelineClipboard | null {
+function cloneTimelineClipboard(clipboard: TimelineClipboard | null): TimelineClipboard | null {
   return clipboard ? clonePlain(clipboard) : null;
 }
 

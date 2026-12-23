@@ -1,6 +1,5 @@
 export {
   assertTimelineLayersUnlocked,
-  formatExpansionConflictMessage,
   formatLockedLayerMessage,
   isEditableLayer,
   isRecordOnLockedLayer,
@@ -24,13 +23,10 @@ export {
   planDeleteRecordsImpact,
   planMoveOrShiftImpact,
   prepareProjectFromTeam,
-  resetDerivedTimeOverride,
   runUpdateProjectTiming,
-  shouldAutoExpandProject,
   updateActionDurationOverride,
 } from './grouping';
 export {
-  cloneTimelineSelection,
   copyTimelineRecords,
   pasteTimelineRecords,
   runBatchCloneSelection,
@@ -50,7 +46,6 @@ export {
 export {
   collectDragGroupIds,
   collectTimelineSnapTargets,
-  freePlacementMs,
   snapRangeDeltaMs,
   snapTimeMs,
   type SemanticSnapKind,

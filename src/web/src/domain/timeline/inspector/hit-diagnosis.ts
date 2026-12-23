@@ -146,64 +146,24 @@ function computeDamageHeadlineTotals(
   };
 }
 
-/** Build only the formula drilldown tree for a single timeline damage record without full inspector diagnosis work. */
-export function buildTimelineRecordFormulaTree(
-  project: Project,
-  record: TimelineRecord,
-  point: DamagePoint | undefined,
-): FormulaNode | null {
-  if (!point?.real) return null;
-  const damageReq = syntheticDamageForReaction(record);
-  if (!damageReq) return null;
-  const primaryActorId = getHitRecipientActorIds(record)[0] ?? record.actor;
-  const actor = project.candidate.actors.find(entry => entry.id === primaryActorId);
-  const build = actor?.build;
-  const selected = record.damage ? findBuildHit(build, record.damage.hit) : undefined;
-  const intervals = calculatorIntervals(project, primaryActorId, record.timeMs, record.id);
-  const buffChoices = calculatorBuffChoices(project, primaryActorId, damageReq, record.timeMs, record.id, intervals);
-  const guaranteedCrit = Boolean(!record.reactionEvent && selected?.hit.critical === 'always');
-  return buildDamageFormulaTree({
-    real: point.real,
-    damage: damageReq,
-    buffs: buffChoices,
-    guaranteedCrit,
-    build,
-    actors: project.candidate.actors,
-  });
-}
-
-export function buildTimelineDamageDiagnosis(
-  project: Project,
-  result: EvaluationResult | undefined,
-  record: TimelineRecord,
-  point: DamagePoint | undefined,
-): TimelineDamageDiagnosis {
+function resolveDamageFormulaInputs(project: Project, record: TimelineRecord) {
   const primaryActorId = getHitRecipientActorIds(record)[0] ?? record.actor;
   const actor = project.candidate.actors.find(entry => entry.id === primaryActorId);
   const build = actor?.build;
   const damageReq = syntheticDamageForReaction(record);
   const selected = record.damage ? findBuildHit(build, record.damage.hit) : undefined;
-
   const intervals = calculatorIntervals(project, primaryActorId, record.timeMs, record.id);
   const buffChoices: CalculatorBuff[] = damageReq
     ? calculatorBuffChoices(project, primaryActorId, damageReq, record.timeMs, record.id, intervals)
     : [];
-
   const guaranteedCrit = Boolean(!record.reactionEvent && selected?.hit.critical === 'always');
-  const formulaTree = point?.real && damageReq
-    ? buildDamageFormulaTree({
-        real: point.real,
-        damage: damageReq,
-        buffs: buffChoices,
-        guaranteedCrit,
-        build,
-        actors: project.candidate.actors,
-      })
-    : null;
+  return { primaryActorId, actor, build, damageReq, selected, intervals, buffChoices, guaranteedCrit };
+}
 
+function buildActiveBuffIcons(point: DamagePoint | undefined, buffChoices: readonly CalculatorBuff[]): InspectorBuffIconSummary[] {
   // Align active buff summary strictly with DamageCalculator (`buff.checked` + `calculatorBuffReadouts`).
   const calculatorReadoutMap = calculatorBuffReadouts(point?.real, buffChoices);
-  const activeBuffIcons: InspectorBuffIconSummary[] = buffChoices
+  return buffChoices
     .filter(buff => buff.checked)
     .map(buff => {
       const detailText = buff.intro || buff.autoNote || buff.description;
@@ -215,7 +175,13 @@ export function buildTimelineDamageDiagnosis(
         rows: calculatorReadoutMap.get(buff.id) ?? [],
       };
     });
+}
 
+function buildActorDiagnosticContext(
+  project: Project,
+  primaryActorId: string,
+  point: DamagePoint | undefined,
+) {
   const actorNames = new Map<string, string>();
   const actorPanels = new Map<string, AttributePanel>();
   const buildsByActorId = new Map<string, Build>();
@@ -228,33 +194,72 @@ export function buildTimelineDamageDiagnosis(
       actorPanels.set(member.id, resolveEquipmentPanel(member.build));
     }
   }
+  return { actorNames, actorPanels, buildsByActorId };
+}
 
+function readStateTrackBooleanAt(
+  project: Project,
+  result: EvaluationResult | undefined,
+  actorId: string,
+  stateKey: string,
+  timeMs: number,
+): boolean | undefined {
+  const actorOverrides = (project.stateOverrides ?? []).filter(entry => entry.actor === actorId && entry.stateKey === stateKey);
+  const spans = resolveStateOverrideSpans(actorOverrides, Math.max(timeMs + 1, 600_000));
+  const matchedOverride = spans.find(span => span.startMs <= timeMs && timeMs < span.endMs);
+  if (matchedOverride?.override.value.kind === 'boolean') return matchedOverride.override.value.value;
+  const run = result?.actionStateRuns?.find(entry => entry.actorId === actorId);
+  const matchedSeg = run?.segments?.find(seg =>
+    seg.stateKey === stateKey && seg.startMs <= timeMs && (seg.endMs === null || timeMs < seg.endMs),
+  );
+  return matchedSeg?.value?.kind === 'boolean' ? matchedSeg.value.value : undefined;
+}
+
+function buildCaptureSpec(
+  project: Project,
+  record: TimelineRecord,
+  selected: ReturnType<typeof findBuildHit>,
+): InspectorCaptureSpec | undefined {
+  if (!record.damage || !selected?.hit.snapshot) return undefined;
+  const snap = selected.hit.snapshot;
+  const candidates: InspectorCaptureSpec['candidates'] = [];
+  for (const candidate of project.timeline) {
+    if (candidate.actor !== record.actor || candidate.id === record.id) continue;
+    if (candidate.timeMs > record.timeMs || (candidate.timeMs === record.timeMs && candidate.order >= record.order)) continue;
+    const validKind = snap.sourceKind === 'capture-only'
+      ? candidate.kind === 'capture'
+      : (candidate.kind === 'capture' || candidate.kind === 'action');
+    if (!validKind || candidate.skillId !== snap.sourceSkillId) continue;
+    candidates.push({
+      id: candidate.id,
+      timeMs: candidate.timeMs,
+      kind: candidate.kind as 'action' | 'capture',
+      label: stripSeparatorDot(formatRecordLabel(project, candidate)),
+    });
+  }
+  candidates.sort((a, b) => b.timeMs - a.timeMs);
+  return {
+    sourceSkillId: snap.sourceSkillId,
+    sourceKind: snap.sourceKind ?? 'action-or-capture',
+    recordId: record.damage.capture?.recordId,
+    phase: record.damage.capture?.phase,
+    candidates,
+  };
+}
+
+function buildDamageControlSpecs(
+  project: Project,
+  result: EvaluationResult | undefined,
+  record: TimelineRecord,
+  actor: Project['candidate']['actors'][number] | undefined,
+  selected: ReturnType<typeof findBuildHit>,
+) {
+  const build = actor?.build;
   const constellation = build?.constellation ?? 0;
-  const mainPageFactKeys = calculatorMainPageFactKeys(selected, constellation);
-  const selectedOutput = selected ? Object.values(selected.hit.damage)[0] : undefined;
-  const hitFacts = selected
-    ? selectionFacts(selectedOutput?.predicate, selected.entity.calculation.bundle)
-    : [];
-  const factFields = damageReq
-    ? buildCalculatorFactFields({
-        project,
-        selectedBinding: selected,
-        hitOwner: actor,
-        damage: damageReq,
-        hitTimeMs: record.timeMs,
-        recordId: record.id,
-        buffs: buffChoices,
-        mainPageFactKeys,
-      })
-    : [];
-  const effectiveEnemy = resolveEffectiveEnemyAt(project, record.timeMs);
-  const hasCoordinatedDealer = Boolean(record.damage && selected?.hit.coordinated && project.candidate.actors.length > 1);
-  const coordinatedDealerId = hasCoordinatedDealer && record.damage
-    ? (calculatorOnFieldActor(project, record.damage, record.timeMs, record.id)?.id ?? primaryActorId)
-    : '';
+  const eventFacts = record.damage ? subjectFacts(record.damage.facts, { kind: 'event' }) : undefined;
+
   const talentInputs: InspectorTalentInputEntry[] = [];
   if (record.damage && selected?.talent?.inputs) {
-    const eventFacts = subjectFacts(record.damage.facts, { kind: 'event' });
     for (const input of selected.talent.inputs) {
       const raw = eventFacts?.[input.id]?.value;
       talentInputs.push({
@@ -277,26 +282,10 @@ export function buildTimelineDamageDiagnosis(
   const partyInfusions = record.damage && selected
     ? [...calculatorPartyInfusionOptions(project, record.damage, selected, record.actor, record.timeMs, record.id).entries()]
     : [];
-  const partyInfusionVal = record.damage ? subjectFacts(record.damage.facts, { kind: 'event' })?.[partyInfusionFact]?.value : undefined;
+  const partyInfusionVal = eventFacts?.[partyInfusionFact]?.value;
   const partyInfusionSpec = partyInfusions.length
-    ? {
-        options: partyInfusions,
-        value: partyInfusionVal?.kind === 'enum' ? partyInfusionVal.value : 'none',
-      }
+    ? { options: partyInfusions, value: partyInfusionVal?.kind === 'enum' ? partyInfusionVal.value : 'none' }
     : undefined;
-
-  const stateTrackBooleanAt = (actorId: string, stateKey: string, timeMs: number): boolean | undefined => {
-    const actorOverrides = (project.stateOverrides ?? []).filter(entry => entry.actor === actorId && entry.stateKey === stateKey);
-    const spans = resolveStateOverrideSpans(actorOverrides, Math.max(timeMs + 1, 600_000));
-    const matchedOverride = spans.find(span => span.startMs <= timeMs && timeMs < span.endMs);
-    if (matchedOverride?.override.value.kind === 'boolean') return matchedOverride.override.value.value;
-    const run = result?.actionStateRuns?.find(entry => entry.actorId === actorId);
-    const matchedSeg = run?.segments?.find(seg =>
-      seg.stateKey === stateKey && seg.startMs <= timeMs && (seg.endMs === null || timeMs < seg.endMs),
-    );
-    if (matchedSeg?.value?.kind === 'boolean') return matchedSeg.value.value;
-    return undefined;
-  };
 
   const personalInfusionRaw = record.damage && selected
     ? calculatorPersonalInfusion(selected, constellation, record.actor)
@@ -309,7 +298,7 @@ export function buildTimelineDamageDiagnosis(
         element: personalInfusion.element,
         label: stripSeparatorDot(personalInfusion.label),
         value: readCalculatorPersonalInfusion(record.damage, record.actor, personalInfusion.key)
-          ?? stateTrackBooleanAt(record.actor, personalInfusion.key, record.timeMs)
+          ?? readStateTrackBooleanAt(project, result, record.actor, personalInfusion.key, record.timeMs)
           ?? personalInfusion.defaultValue,
       }
     : undefined;
@@ -317,9 +306,7 @@ export function buildTimelineDamageDiagnosis(
   const absorbedRaw = record.damage && selected
     ? calculatorAbsorbedElementSpec(selected, project.candidate.actors, record.actor)
     : undefined;
-  const absorbedVal = record.damage && absorbedRaw
-    ? subjectFacts(record.damage.facts, { kind: 'event' })?.absorbedElement?.value
-    : undefined;
+  const absorbedVal = absorbedRaw ? eventFacts?.absorbedElement?.value : undefined;
   const absorbedElementSpec = absorbedRaw
     ? {
         spec: absorbedRaw,
@@ -349,44 +336,93 @@ export function buildTimelineDamageDiagnosis(
     ? ['none', ...hitOrdinaryReactions(selected?.hit, hitElement)]
     : [];
   const hitInputs = record.damage ? calculatorApplicableHitInputs(selected, build) : [];
-
   const extraEventFields = record.damage && selected
     ? calculatorMainPageEventFields(selected, record.actor, constellation).map(field => ({
         ...field,
         label: stripSeparatorDot(field.label ?? selected.entity.metadata.facts?.[field.key]?.label ?? buffFactNames[field.key] ?? field.key),
-        value: subjectFacts(record.damage!.facts, { kind: 'event' })?.[field.key]?.value,
+        value: eventFacts?.[field.key]?.value,
       }))
     : [];
 
-  // Capture source spec (for snapshotting hits)
-  let captureSpec: InspectorCaptureSpec | undefined;
-  if (record.damage && selected?.hit.snapshot) {
-    const snap = selected.hit.snapshot;
-    const candidates: InspectorCaptureSpec['candidates'] = [];
-    for (const candidate of project.timeline) {
-      if (candidate.actor !== record.actor || candidate.id === record.id) continue;
-      if (candidate.timeMs > record.timeMs || (candidate.timeMs === record.timeMs && candidate.order >= record.order)) continue;
-      const validKind = snap.sourceKind === 'capture-only'
-        ? candidate.kind === 'capture'
-        : (candidate.kind === 'capture' || candidate.kind === 'action');
-      if (!validKind || candidate.skillId !== snap.sourceSkillId) continue;
-      candidates.push({
-        id: candidate.id,
-        timeMs: candidate.timeMs,
-        kind: candidate.kind as 'action' | 'capture',
-        label: stripSeparatorDot(formatRecordLabel(project, candidate)),
-      });
-    }
-    candidates.sort((a, b) => b.timeMs - a.timeMs);
-    captureSpec = {
-      sourceSkillId: snap.sourceSkillId,
-      sourceKind: snap.sourceKind ?? 'action-or-capture',
-      recordId: record.damage.capture?.recordId,
-      phase: record.damage.capture?.phase,
-      candidates,
-    };
-  }
+  return {
+    hitElement,
+    talentInputs,
+    controls: {
+      hitInputs,
+      queryFacts: build?.character.metadata.facts,
+      reactionChoices,
+      hitOrdinalSpec,
+      partyInfusionSpec,
+      personalInfusionSpec,
+      absorbedElementSpec,
+      radianceSpec,
+      extraEventFields,
+      captureSpec: buildCaptureSpec(project, record, selected),
+    },
+  };
+}
 
+/** Build only the formula drilldown tree for a single timeline damage record without full inspector diagnosis work. */
+export function buildTimelineRecordFormulaTree(
+  project: Project,
+  record: TimelineRecord,
+  point: DamagePoint | undefined,
+): FormulaNode | null {
+  if (!point?.real) return null;
+  const { build, damageReq, buffChoices, guaranteedCrit } = resolveDamageFormulaInputs(project, record);
+  if (!damageReq) return null;
+  return buildDamageFormulaTree({
+    real: point.real,
+    damage: damageReq,
+    buffs: buffChoices,
+    guaranteedCrit,
+    build,
+    actors: project.candidate.actors,
+  });
+}
+
+export function buildTimelineDamageDiagnosis(
+  project: Project,
+  result: EvaluationResult | undefined,
+  record: TimelineRecord,
+  point: DamagePoint | undefined,
+): TimelineDamageDiagnosis {
+  const { primaryActorId, actor, build, damageReq, selected, intervals, buffChoices, guaranteedCrit } = resolveDamageFormulaInputs(project, record);
+  const formulaTree = point?.real && damageReq
+    ? buildDamageFormulaTree({
+        real: point.real,
+        damage: damageReq,
+        buffs: buffChoices,
+        guaranteedCrit,
+        build,
+        actors: project.candidate.actors,
+      })
+    : null;
+  const activeBuffIcons = buildActiveBuffIcons(point, buffChoices);
+  const { actorNames, actorPanels, buildsByActorId } = buildActorDiagnosticContext(project, primaryActorId, point);
+
+  const constellation = build?.constellation ?? 0;
+  const mainPageFactKeys = calculatorMainPageFactKeys(selected, constellation);
+  const selectedOutput = selected ? Object.values(selected.hit.damage)[0] : undefined;
+  const hitFacts = selected ? selectionFacts(selectedOutput?.predicate, selected.entity.calculation.bundle) : [];
+  const factFields = damageReq
+    ? buildCalculatorFactFields({
+        project,
+        selectedBinding: selected,
+        hitOwner: actor,
+        damage: damageReq,
+        hitTimeMs: record.timeMs,
+        recordId: record.id,
+        buffs: buffChoices,
+        mainPageFactKeys,
+      })
+    : [];
+  const effectiveEnemy = resolveEffectiveEnemyAt(project, record.timeMs);
+  const hasCoordinatedDealer = Boolean(record.damage && selected?.hit.coordinated && project.candidate.actors.length > 1);
+  const coordinatedDealerId = hasCoordinatedDealer && record.damage
+    ? (calculatorOnFieldActor(project, record.damage, record.timeMs, record.id)?.id ?? primaryActorId)
+    : '';
+  const { hitElement, talentInputs, controls } = buildDamageControlSpecs(project, result, record, actor, selected);
   const hasNumericValue = point?.value !== null && point?.value !== undefined && Number.isFinite(point.value);
   const blockingErrors = buildBlockingErrors(result, record, point, build, selected, hasNumericValue);
   const { criticalDamage, expectedDamage } = computeDamageHeadlineTotals(point, selected);
@@ -414,22 +450,11 @@ export function buildTimelineDamageDiagnosis(
       coordinatedDealerId,
       constellation,
     },
-    controls: {
-      hitInputs,
-      queryFacts: build?.character.metadata.facts,
-      reactionChoices,
-      hitOrdinalSpec,
-      partyInfusionSpec,
-      personalInfusionSpec,
-      absorbedElementSpec,
-      radianceSpec,
-      extraEventFields,
-      captureSpec,
-    },
+    controls,
   };
 }
 
-export type TimelineDamageSelectionBucketRow = {
+type TimelineDamageSelectionBucketRow = {
   key: string;
   label: string;
   element?: Element;

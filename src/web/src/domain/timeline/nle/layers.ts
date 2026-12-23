@@ -115,13 +115,6 @@ export function formatLockedLayerMessage(blockedLayers: readonly EditableLayerId
     : `已取消操作：所选记录所在的${names}已锁定`;
 }
 
-export function formatExpansionConflictMessage(conflicts: readonly TimelineExpansionConflict[]): string {
-  if (!conflicts.length) return '';
-  const first = conflicts[0];
-  const suffix = conflicts.length > 1 ? `（另有 ${conflicts.length - 1} 处冲突）` : '';
-  return `已取消操作：重展开会导致引用冲突——${first.message}${suffix}`;
-}
-
 export function selectIdsInBox(
   items: readonly SelectableItemBox[],
   box: { left: number; top: number; right: number; bottom: number },

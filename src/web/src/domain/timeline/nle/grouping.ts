@@ -9,7 +9,7 @@ import { clonePlain } from '../../shared/clone';
 import { hydrateProjectActionStates, syncProjectBuiltinDefinitions } from '../../workbench/action-states-hydration';
 import { collectCascadeDeletedRecordIds, defaultEnemy } from '../../workbench/axis-input';
 import { newAxisTiming } from '../actions/project-timing';
-import { clampTimeMs, TIMELINE_MAX_MS } from '../actions/timeline-scale';
+import { clampBuffWindow, clampTimeMs } from '../actions/timeline-scale';
 import { editTimelineRecord, type TimelineRecordEdit } from '../editing/record-edit';
 import {
   collectBlockedLayers,
@@ -22,13 +22,6 @@ import {
 } from './layers';
 
 export { hydrateProjectActionStates } from '../../workbench/action-states-hydration';
-
-export function shouldAutoExpandProject(
-  project: Pick<Project, 'timing'>,
-  timingOverride?: ProjectTimingSettings,
-): boolean {
-  return Boolean((timingOverride ?? project.timing)?.autoExpand);
-}
 
 export function createProjectFromTeam(
   teamName: string,
@@ -137,10 +130,7 @@ export function collectDerivedDescendantRecordIds(
 }
 
 export function shiftBuffByDelta(buff: TimelineBuff, deltaMs: number): boolean {
-  const durationMs = Math.max(1, buff.endMs - buff.startMs);
-  const maxStart = Math.max(0, TIMELINE_MAX_MS - durationMs);
-  const nextStart = Math.max(0, Math.min(maxStart, Math.round(buff.startMs + deltaMs)));
-  const nextEnd = clampTimeMs(Math.max(nextStart + 1, nextStart + durationMs));
+  const { startMs: nextStart, endMs: nextEnd } = clampBuffWindow(buff.startMs + deltaMs, buff.endMs - buff.startMs);
   if (nextStart === buff.startMs && nextEnd === buff.endMs) return false;
   buff.startMs = nextStart;
   buff.endMs = nextEnd;
@@ -240,10 +230,7 @@ export function planMoveOrShiftImpact(
     if (buff.parentId === undefined) continue;
     const parentDelta = deltaByRecordId.get(buff.parentId);
     if (parentDelta !== undefined && parentDelta !== 0) {
-      const durationMs = Math.max(1, buff.endMs - buff.startMs);
-      const maxStart = Math.max(0, TIMELINE_MAX_MS - durationMs);
-      const nextStart = Math.max(0, Math.min(maxStart, Math.round(buff.startMs + parentDelta)));
-      const nextEnd = clampTimeMs(Math.max(nextStart + 1, nextStart + durationMs));
+      const { startMs: nextStart, endMs: nextEnd } = clampBuffWindow(buff.startMs + parentDelta, buff.endMs - buff.startMs);
       if (nextStart !== buff.startMs || nextEnd !== buff.endMs) {
         movedIds.add(buff.id);
       }
@@ -290,12 +277,6 @@ export function updateActionDurationOverride(
   if (!target || recordLayerOf(target) !== 'action') return false;
   const value = durationOverrideMs === undefined ? undefined : clampTimeMs(durationOverrideMs);
   return target.durationOverrideMs !== value && applyTimingOverride(project, recordId, { field: 'durationOverrideMs', value });
-}
-
-export function resetDerivedTimeOverride(project: Project, recordId: string): boolean {
-  const target = project.timeline.find(entry => entry.id === recordId);
-  if (!target?.derivedFrom || target.timeOverrideMs === undefined) return false;
-  return applyTimingOverride(project, recordId, { field: 'resetTimeOverride' });
 }
 
 export function runUpdateProjectTiming(

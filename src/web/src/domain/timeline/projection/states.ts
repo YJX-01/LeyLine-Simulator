@@ -39,7 +39,7 @@ function isBoilerplateActiveKey(key: string, label: string | undefined): boolean
   return !label && key.endsWith('.active');
 }
 
-export function isRatioStateKey(key: string, type: ValueType): boolean {
+function isRatioStateKey(key: string, type: ValueType): boolean {
   if (type.kind !== 'quantity' || type.unit !== 'scalar') return false;
   const lower = key.toLowerCase();
   return lower.includes('ratio') || lower.includes('bondoflife');
