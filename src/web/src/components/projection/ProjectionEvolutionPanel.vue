@@ -549,33 +549,33 @@ function pctWidth(ratio: number): string {
     <ProjectionProgressBanner v-if="running" :progress="progress" :phase-label="progressPhaseLabel" label="推演进度" />
 
     <template v-if="activeResult && lastPoint">
-      <dl class="ui-kpi-grid">
-        <div class="ui-kpi-card" :title="isTeamMode ? '当前全队已装备圣遗物下的总期望伤害基准' : '当前已装备圣遗物下的基础期望伤害'">
+      <dl class="ui-kpi-grid kpi-grid">
+        <div class="ui-kpi-card kpi-card" :title="isTeamMode ? '当前全队已装备圣遗物下的总期望伤害基准' : '当前已装备圣遗物下的基础期望伤害'">
           <dt class="ui-kpi-label">{{ isTeamMode ? '当前全队基准' : '当前基准伤害' }}</dt>
           <dd class="ui-kpi-value">{{ formatExactInteger(activeResult.baseDamage) }}</dd>
         </div>
-        <div class="ui-kpi-card is-accent" :title="isTeamMode ? '刷满设定次数后，全队所有队员平均可达到的期望总伤害与相对增幅' : '刷满设定次数后，全概率平均的期望伤害与相对增幅'">
+        <div class="ui-kpi-card kpi-card is-accent" :title="isTeamMode ? '刷满设定次数后，全队所有队员平均可达到的期望总伤害与相对增幅' : '刷满设定次数后，全概率平均的期望伤害与相对增幅'">
           <dt class="ui-kpi-label">{{ isTeamMode ? '期末全队期望' : '期末期望伤害' }}</dt>
           <dd class="ui-kpi-value">
             <span>{{ formatExactInteger(lastPoint.damage.mean) }}</span>
             <span class="gain-pill" :class="{ 'is-zero': lastPoint.expectedGainRatio <= 0 }">{{ formatSignedGainPct(lastPoint.expectedGainRatio) }}</span>
           </dd>
         </div>
-        <div class="ui-kpi-card" title="一半情况下最终能达到或超过这个伤害，代表普通运气水平">
+        <div class="ui-kpi-card kpi-card" title="一半情况下最终能达到或超过这个伤害，代表普通运气水平">
           <dt class="ui-kpi-label">中等运气</dt>
           <dd class="ui-kpi-value">{{ formatExactInteger(lastPoint.damage.p50) }}</dd>
         </div>
-        <div class="ui-kpi-card" title="刷完设定次数后，伤害完全没有获得正提升的概率">
+        <div class="ui-kpi-card kpi-card" title="刷完设定次数后，伤害完全没有获得正提升的概率">
           <dt class="ui-kpi-label">白刷概率</dt>
           <dd class="ui-kpi-value">{{ formatSharePct(lastPoint.zeroGainProbability) }}</dd>
         </div>
-        <div class="ui-kpi-card" :title="`累计产出 ${formatCompactExp(lastPoint.cumulativeFodderExpGained)}，累计消耗 ${formatCompactExp(lastPoint.cumulativeExpSpent)}；正数表示狗粮经验有盈余，负数表示需额外补充`">
+        <div class="ui-kpi-card kpi-card" :title="`累计产出 ${formatCompactExp(lastPoint.cumulativeFodderExpGained)}，累计消耗 ${formatCompactExp(lastPoint.cumulativeExpSpent)}；正数表示狗粮经验有盈余，负数表示需额外补充`">
           <dt class="ui-kpi-label">净狗粮经验收支</dt>
           <dd class="ui-kpi-value" :class="{ 'is-positive': lastPoint.netExpBalance >= 0, 'is-negative': lastPoint.netExpBalance < 0 }">
             {{ lastPoint.netExpBalance >= 0 ? '+' : '' }}{{ formatCompactExp(lastPoint.netExpBalance) }}
           </dd>
         </div>
-        <div class="ui-kpi-card" title="推演期间强化新胚子预计消耗的摩拉总量">
+        <div class="ui-kpi-card kpi-card" title="推演期间强化新胚子预计消耗的摩拉总量">
           <dt class="ui-kpi-label">累计摩拉消耗</dt>
           <dd class="ui-kpi-value">{{ formatCompactExp(lastPoint.cumulativeMoraSpent) }}</dd>
         </div>

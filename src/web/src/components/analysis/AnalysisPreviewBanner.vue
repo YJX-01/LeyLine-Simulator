@@ -39,7 +39,7 @@ function formatPreviewDelta(candidate: OptimizationCandidateView): string {
 </script>
 
 <template>
-  <section class="library-section an-preview-banner" aria-label="候选方案对比">
+  <section class="library-section an-preview-banner preview-banner" aria-label="候选方案对比">
     <div class="preview-meta">
       <strong class="preview-title">{{ titleText }}</strong>
       <span class="preview-stat">

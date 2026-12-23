@@ -681,7 +681,7 @@ const hasFullFiveSlots = computed(() =>
         <li
           v-for="entry in displayPieces"
           :key="entry.id"
-          class="artifact-item-card"
+          class="artifact-item-card piece-card"
           :data-rarity="entry.artifact.real?.rarity ?? 5"
           data-density="relaxed"
         >

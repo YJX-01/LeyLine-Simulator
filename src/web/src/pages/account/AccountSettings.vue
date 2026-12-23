@@ -112,10 +112,10 @@ async function handleSwitch(accountId: string) {
   }
   actionError.value = '';
   profileCard.value?.clearFieldError();
+  if (modal.value === 'accounts') modal.value = '';
   try {
     await accountStore.switchAccount(accountId);
     resetBrowserSelections();
-    if (modal.value === 'accounts') modal.value = '';
   } catch (cause) {
     setActionError(cause, '切换账号失败。');
   }
