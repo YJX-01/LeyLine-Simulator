@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { elementPalette, neutralPalette, contrastRatio } from '../../styles/palette';
+import '../../styles/domain-settings.css';
 const selected = ref<(typeof elementPalette)[number]>(elementPalette[0]);
 </script>
 <template>
@@ -12,79 +13,3 @@ const selected = ref<(typeof elementPalette)[number]>(elementPalette[0]);
     <p>色彩同时配合文字、图标和选中边框表达状态；不会仅凭颜色区分操作。深字／浅底、白字／深底均以 4.5 : 1 为验收线。</p>
   </section>
 </template>
-<style scoped>
-.palette {
-  background: transparent;
-  padding: 16px 0 0;
-}
-p {
-  font-size: var(--font-body);
-  color: var(--muted);
-  line-height: 1.7;
-}
-.palette-table {
-  overflow-x: auto;
-}
-.palette-labels, .palette-row {
-  display: grid;
-  grid-template-columns: 44px repeat(3,minmax(110px,1fr)) 100px;
-  align-items: center;
-  gap: 10px;
-  min-width: 540px;
-}
-.palette-labels {
-  padding: 10px;
-  font-size: var(--font-body);
-  color: var(--muted);
-}
-.palette-row {
-  width: 100%;
-  color: var(--ink);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  margin-bottom: 6px;
-  padding: 10px;
-  text-align: left;
-}
-.palette-row.selected {
-  outline: 2px solid var(--action);
-  outline-offset: -2px;
-}
-.palette-row > span, .neutral-swatches > span {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-i {
-  display: block;
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
-  border: 1px solid var(--line);
-  flex-shrink: 0;
-}
-code, b {
-  font-size: var(--font-body);
-}
-.palette-demo {
-  border: 1px solid;
-  border-radius: 10px;
-  margin: 16px 0;
-  padding: 18px;
-}
-.palette-demo p {
-  color: inherit;
-}
-.palette-demo button {
-  height: var(--control-height-lg);
-  min-height: var(--control-height-lg);
-  padding: 0 12px;
-  margin-right: 10px;
-  font-size: var(--font-body);
-}
-.neutral-swatches {
-  display: flex;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-</style>

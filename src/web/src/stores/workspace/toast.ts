@@ -12,7 +12,7 @@ export interface ToastItem {
   onAction?: () => void;
 }
 
-export interface ShowToastOptions {
+interface ShowToastOptions {
   key?: string;
   tone?: ToastTone;
   durationMs?: number;

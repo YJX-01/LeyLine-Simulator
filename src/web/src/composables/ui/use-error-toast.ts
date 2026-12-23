@@ -4,7 +4,7 @@ import { useToastStore, type ToastTone } from '../../stores/workspace/toast';
 let sourceSeq = 0;
 const sharedKeyOwners = new Map<string, number>();
 
-export interface ErrorToastOptions {
+interface ErrorToastOptions {
   key?: string;
   tone?: ToastTone;
   durationMs?: number;

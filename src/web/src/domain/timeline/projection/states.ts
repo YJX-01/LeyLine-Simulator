@@ -111,7 +111,7 @@ export function defaultOverrideValueForVariable(variable: ActorStateVariableOpti
   return { kind: 'quantity', unit: variable.type.unit, value: defaultNum };
 }
 
-export interface StateQuickPreset {
+interface StateQuickPreset {
   label: string;
   value: Value;
 }

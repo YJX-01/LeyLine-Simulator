@@ -57,7 +57,10 @@ export async function purgeStaleIndexedDatabases(version = APP_VERSION): Promise
   await Promise.all(staleNames.map(name => new Promise<void>(resolve => {
     try {
       const request = indexedDB.deleteDatabase(name);
-      request.onsuccess = () => { removed.push(name); resolve(); };
+      request.onsuccess = () => {
+        removed.push(name);
+        resolve();
+      };
       request.onerror = () => resolve();
       request.onblocked = () => resolve();
     } catch {

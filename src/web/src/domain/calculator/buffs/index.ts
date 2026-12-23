@@ -8,17 +8,14 @@ export type {
   CalculatorBuffEvaluationEntry,
 } from './types';
 export {
-  CALCULATOR_FACT_MAXIMUMS,
   buffConditionsMet,
   calculatorBuffChecked,
   calculatorEffectControls,
   calculatorFieldKey,
-  calculatorLayerSeconds,
   disableCalculatorBuff,
   enableCalculatorBuff,
   isGenericBuffFact,
   nullSourceInstanceId,
-  protectedActorConditions,
   resolveBuffRecipientScope,
   resolveCalculatorFactMax,
 } from './controls';
@@ -32,10 +29,8 @@ export {
   inputNames,
 } from './labels';
 export {
-  buildGrantPresentation,
   calculatorBuffChoices,
   describeBuffAutoNote,
-  describeBuffEffect,
   describeBuffEffectPart,
   formatBuffTargetAmount,
   formatMergedEffectParts,
@@ -51,7 +46,6 @@ export {
   isBuffCardLocked,
   type BuffCardTier,
   type BuffDurationFilter,
-  type BuffFieldWithLabel,
   type BuffOriginFilter,
   type BuffPickerMutationContext,
   type CalculatorBuffCard,

@@ -1,71 +1,75 @@
 /* Shared desktop/web visual accents. Corner source and adaptation are recorded in licenses/sources.json. */
-.workspace-design .library-emblem {
-  float: right;
-  width: 40px;
-  height: 40px;
-  object-fit: contain;
-  margin: 0 12px 12px;
-}
-
-.workspace-design .shell-diagnostics {
-  margin: 22px 30px;
-}
-
-.workspace-design .shell-diagnostics li {
-  margin: 12px 0;
-  line-height: 1.7;
-  overflow-wrap: anywhere;
-}
-
-.workspace-design .shell-diagnostics code {
-  display: block;
-  font-size: var(--font-body);
-}
-
-.workspace-design h1,
-.workspace-design h2,
-.workspace-design h3 {
-  color: var(--neutral-ink);
-}
-
-.workspace-design h1 {
-  letter-spacing: .05em;
-}
-
-.workspace-design a {
-  color: var(--element-cryo-deep);
-}
-
-.workspace-design .panel {
-  background: var(--neutral-surface);
-  border-color: var(--neutral-line);
-  box-shadow: 0 3px 12px color-mix(in srgb, var(--neutral-ink) 2.75%, transparent), inset 0 0 0 3px color-mix(in srgb, var(--element-geo-light) 36.86%, transparent);
-}
-
-.workspace-design .panel:not(.timeline-main) {
-  position: relative;
-}
-
-.workspace-design .panel:not(.timeline-main):not(.library-page)::after {
-  content: '';
-  position: absolute;
-  right: 7px;
-  top: 7px;
-  width: 25px;
-  height: 25px;
-  transform: rotate(90deg);
-  background: var(--fantasy-gold);
-  mask: url('../../../../assets/ui/ornaments/knot-corner.svg') center / contain no-repeat;
-  opacity: .32;
-  pointer-events: none;
-}
-
-@media (max-width: 700px) {
-  .workspace-design .shell-diagnostics {
-    margin-inline: 15px;
+@layer primitives {
+  .workspace-design .library-emblem {
+    float: right;
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    margin: 0 12px 12px;
   }
 
-  .workspace-design .drawer-shade {
-    background: color-mix(in srgb, var(--neutral-ink) 60.00%, transparent);
+  .workspace-design .shell-diagnostics {
+    margin: 22px 30px;
+  }
+
+  .workspace-design .shell-diagnostics li {
+    margin: 12px 0;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+
+  .workspace-design .shell-diagnostics code {
+    display: block;
+    font-size: var(--font-body);
+  }
+
+  .workspace-design h1,
+  .workspace-design h2,
+  .workspace-design h3 {
+    color: var(--neutral-ink);
+  }
+
+  .workspace-design h1 {
+    letter-spacing: 0.05em;
+  }
+
+  .workspace-design a {
+    color: var(--element-cryo-deep);
+  }
+
+  .workspace-design .panel {
+    background: var(--neutral-surface);
+    border-color: var(--neutral-line);
+    box-shadow:
+      0 3px 12px color-mix(in srgb, var(--neutral-ink) 2.75%, transparent),
+      inset 0 0 0 3px color-mix(in srgb, var(--element-geo-light) 36.86%, transparent);
+  }
+
+  .workspace-design .panel:not(.timeline-main) {
+    position: relative;
+  }
+
+  .workspace-design .panel:not(.timeline-main):not(.library-page)::after {
+    content: '';
+    position: absolute;
+    right: 7px;
+    top: 7px;
+    width: 25px;
+    height: 25px;
+    transform: rotate(90deg);
+    background: var(--fantasy-gold);
+    mask: url('../../../../assets/ui/ornaments/knot-corner.svg') center / contain no-repeat;
+    opacity: 0.32;
+    pointer-events: none;
+  }
+
+  @media (max-width: 700px) {
+    .workspace-design .shell-diagnostics {
+      margin-inline: 15px;
+    }
+
+    .workspace-design .drawer-shade {
+      background: color-mix(in srgb, var(--neutral-ink) 60%, transparent);
+    }
   }
 }

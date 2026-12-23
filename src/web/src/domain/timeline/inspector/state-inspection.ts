@@ -17,7 +17,7 @@ import { formatTimelineTime } from '../actions/timeline-scale';
 import { stripSeparatorDot } from '../nle/layers';
 import type { ActorStateVariableOption } from '../projection/states';
 
-export interface TimelineStateCardView {
+interface TimelineStateCardView {
   name: string;
   source: string;
   originTag: string;

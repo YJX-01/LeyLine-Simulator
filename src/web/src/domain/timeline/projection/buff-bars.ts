@@ -30,7 +30,7 @@ import { clampTimeMs } from '../actions/timeline-scale';
 import { resolveTimelineBuff } from '../editing/buff-edit';
 import { stripSeparatorDot } from '../nle/layers';
 
-export type ProjectedGlobalBuffKind = 'resonance' | 'gleam' | 'scene' | 'field';
+type ProjectedGlobalBuffKind = 'resonance' | 'gleam' | 'scene' | 'field';
 
 export interface ProjectedBuffBar {
   id: string;

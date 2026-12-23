@@ -53,8 +53,8 @@ const SCOPE_LABELS: Record<BuffRecipientScope, string> = {
 
 const SCOPE_ORDER: readonly BuffRecipientScope[] = ['owner', 'team', 'on-field', 'target', 'specific'];
 
-interface BuffPickerPropsLike {
-  mode: 'calculator' | 'timeline';
+interface CalculatorBuffPickerInput {
+  mode: 'calculator';
   readonly: boolean;
   activeOnly: boolean;
   choices: CalculatorBuff[];
@@ -67,12 +67,18 @@ interface BuffPickerPropsLike {
   mainPageFactKeys: Set<string>;
   realResult?: DamageResult;
   actorPanels?: ReadonlyMap<string, AttributePanel>;
+}
+
+interface TimelineBuffPickerInput {
+  mode: 'timeline';
   timelineChoices: readonly TimelineQuickBuffOption[];
   activeActorId: string;
   preferGlobal: boolean;
   cursorMs: number;
   activeBuffKeys: ReadonlySet<string>;
 }
+
+type BuffPickerSource = CalculatorBuffPickerInput | TimelineBuffPickerInput;
 
 const timelineItemOrigin = (item: TimelineQuickBuffOption): BuffOriginFilter =>
   item.display.originKind === 'public'
@@ -200,18 +206,18 @@ function useBuffPickerFilters() {
   };
 }
 
-function freezeInitialCardOrder(props: BuffPickerPropsLike, current: DamageRequest, fields: BuffPickerField[]) {
-  if (props.mode === 'timeline') return new Map<string, number>();
+function freezeInitialCardOrder(input: BuffPickerSource, current: DamageRequest, fields: BuffPickerField[]) {
+  if (input.mode === 'timeline') return new Map<string, number>();
   const initialGroups = buildCalculatorBuffCards({
-    choices: props.choices,
+    choices: input.choices,
     current,
     changes: new Map(),
     fields,
-    hitOwnerId: props.actorId,
-    actorNames: props.actorNames,
-    realResult: props.realResult,
-    actorPanels: props.actorPanels,
-    readonly: props.readonly,
+    hitOwnerId: input.actorId,
+    actorNames: input.actorNames,
+    realResult: input.realResult,
+    actorPanels: input.actorPanels,
+    readonly: input.readonly,
   });
   const map = new Map<string, number>();
   let index = 0;
@@ -222,75 +228,105 @@ function freezeInitialCardOrder(props: BuffPickerPropsLike, current: DamageReque
 }
 
 /** Shared filtering, grouping, ordering, and mutation logic for CalculatorBuffPicker (calculator + timeline modes). */
-export function useBuffPicker(props: BuffPickerPropsLike) {
-  const isTimelineMode = computed(() => props.mode === 'timeline');
+export function useBuffPicker(getSource: () => BuffPickerSource) {
+  const isTimelineMode = computed(() => getSource().mode === 'timeline');
   const filters = useBuffPickerFilters();
 
-  const startSec = ref(Number((props.cursorMs / 1000).toFixed(2)));
+  const initialSource = getSource();
+  const initialCursorMs = initialSource.mode === 'timeline' ? initialSource.cursorMs : 0;
+  const startSec = ref(Number((initialCursorMs / 1000).toFixed(2)));
   const customDurationSec = ref<number | ''>('');
-  watch(() => props.cursorMs, ms => {
+  watch(() => {
+    const src = getSource();
+    return src.mode === 'timeline' ? src.cursorMs : 0;
+  }, ms => {
     startSec.value = Number((ms / 1000).toFixed(2));
   });
 
   const changes = ref(new Map<string, boolean>());
   const unlockedCards = ref(new Set<string>());
-  const draft = ref<DamageRequest>(props.damage ? clonePlain(props.damage) : emptyDamageRequest());
-  watch(() => props.damage, next => {
-    if (props.readonly && next) draft.value = clonePlain(next);
+  const draft = ref<DamageRequest>(
+    initialSource.mode === 'calculator' && initialSource.damage ? clonePlain(initialSource.damage) : emptyDamageRequest(),
+  );
+  watch(() => {
+    const src = getSource();
+    return src.mode === 'calculator' && src.readonly ? src.damage : undefined;
+  }, next => {
+    if (next) draft.value = clonePlain(next);
   });
-  const current = computed(() => withCurrentConditions(draft.value, props.intervals, props.actorId));
-  const initialCheckedIds = new Set(props.choices.filter(item => item.checked).map(item => item.id));
-  const eligibleFields = computed(() => props.fields.filter(field => !(
-    props.mainPageFactKeys.has(field.key)
-    && (field.subject?.kind === 'event' || (field.subject?.kind === 'actor' && field.subject.id === props.actorId))
-  )));
+  const current = computed(() => {
+    const src = getSource();
+    return src.mode === 'calculator'
+      ? withCurrentConditions(draft.value, src.intervals, src.actorId)
+      : draft.value;
+  });
+  const initialCheckedIds = new Set(
+    initialSource.mode === 'calculator'
+      ? initialSource.choices.filter(item => item.checked).map(item => item.id)
+      : [],
+  );
+  const eligibleFields = computed(() => {
+    const src = getSource();
+    if (src.mode !== 'calculator') return [];
+    return src.fields.filter(field => !(
+      src.mainPageFactKeys.has(field.key)
+      && (field.subject?.kind === 'event' || (field.subject?.kind === 'actor' && field.subject.id === src.actorId))
+    ));
+  });
 
   // Freeze card ordering at open so toggling checkboxes never moves cards under the cursor.
-  const initialOrder = freezeInitialCardOrder(props, current.value, eligibleFields.value);
+  const initialOrder = freezeInitialCardOrder(initialSource, current.value, eligibleFields.value);
 
   const allCalcGroups = computed(() => {
-    if (isTimelineMode.value) return [];
+    const src = getSource();
+    if (src.mode !== 'calculator') return [];
     const groups = buildCalculatorBuffCards({
-      choices: props.choices,
+      choices: src.choices,
       current: current.value,
       changes: changes.value,
       fields: eligibleFields.value,
-      hitOwnerId: props.actorId,
-      actorNames: props.actorNames,
+      hitOwnerId: src.actorId,
+      actorNames: src.actorNames,
       initialOrder,
-      realResult: props.realResult,
-      actorPanels: props.actorPanels,
-      readonly: props.readonly,
+      realResult: src.realResult,
+      actorPanels: src.actorPanels,
+      readonly: src.readonly,
     });
-    if (!props.activeOnly) return groups;
+    if (!src.activeOnly) return groups;
     return groups
       .map(group => ({ ...group, cards: group.cards.filter(card => card.checked), defaultExpanded: true }))
       .filter(group => group.cards.length > 0);
   });
 
-  const allTimelineGroups = computed(() =>
-    isTimelineMode.value ? buildTimelineBuffGroups(props.timelineChoices, props.activeActorId, props.preferGlobal) : [],
-  );
-  const isTimelineItemActive = (item: TimelineQuickBuffOption) => props.activeBuffKeys.has(item.key);
+  const allTimelineGroups = computed(() => {
+    const src = getSource();
+    return src.mode === 'timeline' ? buildTimelineBuffGroups(src.timelineChoices, src.activeActorId, src.preferGlobal) : [];
+  });
+  const isTimelineItemActive = (item: TimelineQuickBuffOption) => {
+    const src = getSource();
+    return src.mode === 'timeline' && src.activeBuffKeys.has(item.key);
+  };
 
   const originOptions = computed<{ value: BuffOriginFilter; label: string }[]>(() => {
+    const src = getSource();
     const base: { value: BuffOriginFilter; label: string }[] = [
       { value: 'character', label: '角色' },
       { value: 'weapon', label: '武器' },
       { value: 'artifact', label: '圣遗物' },
     ];
-    if (isTimelineMode.value && props.timelineChoices.some(item => item.display.originKind === 'public')) {
+    if (src.mode === 'timeline' && src.timelineChoices.some(item => item.display.originKind === 'public')) {
       base.push({ value: 'public', label: '共鸣与领域' });
-    } else if (!isTimelineMode.value && allCalcGroups.value.some(g => g.cards.some(c => buffCardOrigin(c) === 'public'))) {
+    } else if (src.mode === 'calculator' && allCalcGroups.value.some(g => g.cards.some(c => buffCardOrigin(c) === 'public'))) {
       base.push({ value: 'public', label: '共鸣与场景' });
     }
     return base;
   });
 
   const scopeOptions = computed(() => {
+    const src = getSource();
     const present = new Set<BuffRecipientScope>();
-    if (isTimelineMode.value) {
-      for (const item of props.timelineChoices) present.add(item.recipientScope);
+    if (src.mode === 'timeline') {
+      for (const item of src.timelineChoices) present.add(item.recipientScope);
     } else {
       for (const group of allCalcGroups.value) {
         for (const card of group.cards) present.add(card.primary.recipientScope ?? 'owner');
@@ -305,11 +341,12 @@ export function useBuffPicker(props: BuffPickerPropsLike) {
       : allCalcGroups.value.map(group => ({ id: group.id, label: group.label, count: group.cards.length })),
   );
   const groupFilterOptions = computed(() => shortcuts.value.map(item => ({ value: item.id, label: item.label })));
-  const activeCount = computed(() =>
-    isTimelineMode.value
-      ? props.timelineChoices.filter(isTimelineItemActive).length
-      : allCalcGroups.value.reduce((total, group) => total + group.cards.filter(card => card.checked).length, 0),
-  );
+  const activeCount = computed(() => {
+    const src = getSource();
+    return src.mode === 'timeline'
+      ? src.timelineChoices.filter(item => src.activeBuffKeys.has(item.key)).length
+      : allCalcGroups.value.reduce((total, group) => total + group.cards.filter(card => card.checked).length, 0);
+  });
 
   const visibleCalcGroups = computed(() => isTimelineMode.value ? [] : allCalcGroups.value
     .filter(group => !filters.selectedGroups.value.length || filters.selectedGroups.value.includes(group.id))
@@ -349,9 +386,11 @@ export function useBuffPicker(props: BuffPickerPropsLike) {
   );
 
   function parseTimelineInterval() {
+    const src = getSource();
+    const fallbackMs = src.mode === 'timeline' ? src.cursorMs : 0;
     const startMs = Number.isFinite(startSec.value) && startSec.value >= 0
       ? Math.round(startSec.value * 1000)
-      : Math.round(props.cursorMs);
+      : Math.round(fallbackMs);
     const durationNum = Number(customDurationSec.value);
     const durationMs = customDurationSec.value !== '' && Number.isFinite(durationNum) && durationNum > 0
       ? Math.round(durationNum * 1000)
@@ -359,42 +398,55 @@ export function useBuffPicker(props: BuffPickerPropsLike) {
     return { startMs, ...(durationMs !== undefined ? { durationMs } : {}) };
   }
 
-  const mutationContext = (): BuffPickerMutationContext => ({
-    draft: draft.value,
-    current: current.value,
-    intervals: props.intervals,
-    actorId: props.actorId,
-    choices: props.choices,
-    changes: changes.value,
-    initialCheckedIds,
-    hitFacts: props.hitFacts,
-  });
+  const mutationContext = (): BuffPickerMutationContext | undefined => {
+    const src = getSource();
+    if (src.mode !== 'calculator') return undefined;
+    return {
+      draft: draft.value,
+      current: current.value,
+      intervals: src.intervals,
+      actorId: src.actorId,
+      choices: src.choices,
+      changes: changes.value,
+      initialCheckedIds,
+      hitFacts: src.hitFacts,
+    };
+  };
 
   function fieldValue(field: BuffPickerField): string | number | boolean {
-    const preset = calculatorFactPreset(field, props.actorId).value;
-    const val = buffFieldDraftValue(field, current.value, props.choices, props.actorId, preset);
+    const src = getSource();
+    if (src.mode !== 'calculator') return '';
+    const preset = calculatorFactPreset(field, src.actorId).value;
+    const val = buffFieldDraftValue(field, current.value, src.choices, src.actorId, preset);
     return val == null || val === '' ? (field.key === 'hpRatio' ? Number(preset) * 100 : preset) : val;
   }
 
   function setField(card: CalculatorBuffCard, field: BuffPickerField, event: Event) {
+    const src = getSource();
+    const ctx = mutationContext();
+    if (src.mode !== 'calculator' || !ctx) return;
     const input = event.target as HTMLInputElement;
     const raw = input.value;
     const type = field.type;
-    const value: Value = raw === '' ? calculatorFactPreset(field, props.actorId)
+    const value: Value = raw === '' ? calculatorFactPreset(field, src.actorId)
       : type.kind === 'quantity' ? { ...type, value: Number(raw) / (field.key === 'hpRatio' ? 100 : 1) }
         : type.kind === 'boolean' ? { kind: 'boolean', value: raw === 'true' }
           : { kind: 'enum', value: raw };
-    applyBuffCardFieldValue(card, field, value, mutationContext());
+    applyBuffCardFieldValue(card, field, value, ctx);
     if (raw === '') input.value = String(fieldValue(field));
   }
 
   function setCountField(card: CalculatorBuffCard, field: BuffPickerField, nextValue: number) {
-    if (field.type.kind === 'quantity') {
-      applyBuffCardFieldValue(card, field, { ...field.type, value: nextValue }, mutationContext());
+    const ctx = mutationContext();
+    if (ctx && field.type.kind === 'quantity') {
+      applyBuffCardFieldValue(card, field, { ...field.type, value: nextValue }, ctx);
     }
   }
 
-  const selectTier = (card: CalculatorBuffCard, tier: BuffCardTier) => applyBuffCardTier(card, tier, mutationContext());
+  const selectTier = (card: CalculatorBuffCard, tier: BuffCardTier) => {
+    const ctx = mutationContext();
+    if (ctx) applyBuffCardTier(card, tier, ctx);
+  };
   const isUnlocked = (card: CalculatorBuffCard) => unlockedCards.value.has(card.key);
 
   function clearUnlocked(key: string) {
@@ -405,8 +457,10 @@ export function useBuffPicker(props: BuffPickerPropsLike) {
   }
 
   function toggleCard(card: CalculatorBuffCard, checked: boolean) {
+    const ctx = mutationContext();
+    if (!ctx) return;
     clearUnlocked(card.key);
-    applyBuffCardToggle(card, checked, mutationContext());
+    applyBuffCardToggle(card, checked, ctx);
   }
 
   function handleLockClick(card: CalculatorBuffCard) {
@@ -420,20 +474,26 @@ export function useBuffPicker(props: BuffPickerPropsLike) {
   }
 
   function cardNoteWithHints(card: CalculatorBuffCard): string | undefined {
+    const src = getSource();
     const parts: string[] = [];
     if (card.note) parts.push(card.note);
     const hp = card.primary.controls.hp;
     const curHp = hp ? calculatorFactValue(current.value, 'hpRatio', card.primary.ownerId, hp.subject) : undefined;
-    if (!props.readonly && hp && !hpMatches(hp, curHp) && !card.checked) {
+    if (src.mode === 'calculator' && !src.readonly && hp && !hpMatches(hp, curHp) && !card.checked) {
       parts.push(`勾选自动设为 ${Math.round(hp.preset * 100)}% 生命`);
     }
     return parts.length ? parts.join('，') : undefined;
   }
 
-  const resolveApplyPayload = () => ({
-    selected: resolveBuffSelection(props.choices, draft.value, props.intervals, props.actorId, changes.value),
-    draft: draft.value,
-  });
+  const resolveApplyPayload = () => {
+    const src = getSource();
+    return {
+      selected: src.mode === 'calculator'
+        ? resolveBuffSelection(src.choices, draft.value, src.intervals, src.actorId, changes.value)
+        : new Map<string, boolean>(),
+      draft: draft.value,
+    };
+  };
 
   return {
     isTimelineMode,

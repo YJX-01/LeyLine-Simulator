@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
-import { computeTooltipPosition, type TooltipPoint, type TooltipPosition } from '../../composables/ui/tooltip-position';
-import { shouldShowTooltip } from '../../composables/ui/tooltip-eligibility';
+import {
+  computeTooltipPosition,
+  shouldShowTooltip,
+  type TooltipPoint,
+  type TooltipPosition,
+} from '../../composables/ui/tooltip-geometry';
 
 const OPEN_DELAY_MS = 220;
 const WARM_DELAY_MS = 30;

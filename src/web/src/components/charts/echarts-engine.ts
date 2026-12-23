@@ -2,7 +2,7 @@ import type { EChartsCoreOption, EChartsType } from 'echarts/core';
 
 export type ChartOption = EChartsCoreOption;
 export type ChartInstance = EChartsType;
-export type ChartEngineMode = 'basic' | 'advanced';
+type ChartEngineMode = 'basic' | 'advanced';
 
 interface LoadedECharts {
   init: typeof import('echarts/core')['init'];

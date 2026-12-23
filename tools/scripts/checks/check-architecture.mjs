@@ -4,6 +4,7 @@ import { dirname, resolve } from 'node:path';
 import ts from 'typescript';
 import { analyzeFileFormatting } from '../../lib/checks/formatting.mjs';
 import { checkTestAstNode, checkTestFileGates } from '../../lib/checks/test-gates.mjs';
+import { checkWebAstNode, checkWebCssFile, checkWebVueGates, createWebStyleState } from '../../lib/checks/web-gates.mjs';
 import { portablePath, readJson, REPO_ROOT, repoPath, walkFiles } from '../../lib/shared/repo.mjs';
 
 const ALLOWED_WORKSPACE_DEPS = {
@@ -15,12 +16,9 @@ const ALLOWED_WORKSPACE_DEPS = {
 const MAX_SOURCE_LINES = 1200;
 const MAX_TOOLS_FILE_LINES = 800;
 const MAX_TOOLS_FUNCTION_LINES = 250;
-const MAX_FAT_INTERFACES_OVER_15 = 7;
-const MAX_OVER_300_LINE_FUNCTIONS = 3;
-const FROZEN_OPTIMIZER_BAG_EXEMPT = new Set([
-  'src/web/src/domain/analysis/optimization.ts:RunArtifactOptimizationParams',
-  'src/web/src/domain/analysis/types.ts:ArtifactOptimizationOptions',
-]);
+const MAX_FAT_INTERFACES_OVER_15 = 2;
+const MAX_OVER_300_LINE_FUNCTIONS = 2;
+const FROZEN_OPTIMIZER_BAG_EXEMPT = new Set();
 const FROZEN_OPTIMIZER_DEAD_EXPORT_PREFIX = 'src/engine/src/analysis/optimizer/';
 const COMPUTED_IMPORT_ALLOWLIST = new Set(['tools/lib/shared/module-loader.mjs']);
 const RETIRED_ROOT_DIRS = ['apps', 'packages', 'scripts', 'patches', 'fixtures', 'tests/fixtures', 'tools/desktop', 'src/web/public', '.patch-work', '.pnpm-store'];
@@ -29,11 +27,10 @@ const ALLOWED_MIXED_ENTRIES = new Set([
   'index.ts', 'App.vue', 'main.ts', 'WorkspaceShell.vue', 'vite.config.ts', 'playwright-runtime.json',
 ]);
 const LEGACY_MULTI_STMT_CEILING = {
-  'src/schema/src': 26, 'src/engine/src': 293, 'src/web/src/components': 175, 'src/web/src/composables': 82,
-  'src/web/src/domain': 37, 'src/web/src/pages': 13, 'src/web/src/platform': 2, 'src/web/src/stores': 58, 'src/web/src/styles': 1,
+  'src/schema/src': 26, 'src/engine/src': 293,
 };
 const LEGACY_LONG_LINE_CEILING = {
-  'src/schema/src': 34, 'src/engine/src': 59, 'src/web/src/components': 48, 'src/web/src/composables': 2, 'src/web/src/domain': 23, 'src/web/src/pages': 4,
+  'src/schema/src': 34, 'src/engine/src': 59,
 };
 const RETIRED_API_PATTERN = /\b(?:evaluateP3|P3Read|P3EffectInstance|simulateTeam|simulateCombat|workbench-p3|workbench-v1)\b/;
 const INTERNAL_SOURCE_REF_PATTERN = /(?:(?<![.])\.references(?:[/\\'"`]|$)|tools[\\/]data[\\/]sources)/;
@@ -65,6 +62,7 @@ const formatting = { hygieneViolations: 0, minifiedCssLines: 0, packedMultiStmtL
 const typeStats = { interfaceCount: 0, exportedInterfaceCount: 0, typeAliasCount: 0, exportedTypeAliasCount: 0 };
 const hotspots = { jsonDeepCloneCount: 0, jsonDeepCloneByDir: {}, localStorageDomainCount: 0, localStorageDomainByFile: {} };
 const toolsState = { packedMultiStmtLines: 0, linesOver220: 0, maxFileLines: 0, maxFunctionLines: 0, scriptsToScriptsImports: 0, externalScriptsImports: 0, dirCycles: 0, orphanDmts: 0 };
+const webStyleState = createWebStyleState();
 
 const fail = (path, message) => errors.push(`${path}: ${message}`);
 const isProductionSource = path => /^src\/(?:schema|game-data|engine|web)\/src\/.*\.(?:ts|vue)$/.test(path);
@@ -326,7 +324,7 @@ function isJsonDeepCloneCall(node) {
 }
 
 function collectDeclaredExports(path, ast) {
-  if (!/^src\/(?:schema|game-data|engine)\/src\/.*\.ts$/.test(path) || path.endsWith('/index.ts')) return;
+  if (!/^src\/(?:schema|game-data|engine|web)\/src\/.*\.ts$/.test(path) || path.endsWith('/index.ts')) return;
   for (const st of ast.statements) {
     if (!st.modifiers?.some(m => m.kind === ts.SyntaxKind.ExportKeyword)) continue;
     if ((ts.isFunctionDeclaration(st) || ts.isInterfaceDeclaration(st)
@@ -382,6 +380,7 @@ function recordProductionChecks(path, content) {
       fail(path, `localStorage access is restricted to stores/library/library-preferences.ts (${lsMatches.length})`);
     }
   }
+  checkWebVueGates(path, content, webStyleState, fail);
   const lineCount = content.split(/\r?\n/).length;
   if (lineCount > MAX_SOURCE_LINES) fail(path, `source file exceeds ${MAX_SOURCE_LINES}-line cap (${lineCount} lines)`);
   sourceStats.push({ path, lines: lineCount });
@@ -399,7 +398,8 @@ function scanSourceFile(path, configFiles) {
   if (isProd) recordProductionChecks(path, content);
   checkTestFileGates(path, content, fail);
   if (isTool) {
-    const lineCount = content.split(/\r?\n/).length;
+    checkWebVueGates(path, content, webStyleState, fail);
+  const lineCount = content.split(/\r?\n/).length;
     toolsState.maxFileLines = Math.max(toolsState.maxFileLines, lineCount);
     if (lineCount > MAX_TOOLS_FILE_LINES) fail(path, `tools file exceeds ${MAX_TOOLS_FILE_LINES}-line cap (${lineCount} lines)`);
     if (/-helpers\.mjs$/.test(path)) fail(path, '*-helpers.mjs files are banned; place logic in a domain-named module');
@@ -436,6 +436,7 @@ function scanSourceFile(path, configFiles) {
   function visit(node) {
     if (isProd && ts.isInterfaceDeclaration(node)) recordTypeDeclaration(path, node, true);
     else if (isProd && ts.isTypeAliasDeclaration(node)) recordTypeDeclaration(path, node, false);
+    checkWebAstNode(path, node, webStyleState, fail);
     if (isTool && isJsonDeepCloneCall(node)) fail(path, 'tools code must not use JSON.parse(JSON.stringify)');
     if (isProd || isTool) {
       if (ts.isFunctionDeclaration(node) && node.name && node.body) recordFnLen(node, node.name.text);
@@ -522,10 +523,14 @@ function checkOrphanDmts(dMtsFiles) {
 function checkCssAndCeilings() {
   const cssFiles = walkFiles(repoPath('src/web/src'), { relativeTo: REPO_ROOT, filter: rel => rel.endsWith('.css') });
   let cssTotalLines = 0;
+  let cssTotalBytes = 0;
   for (const cssPath of cssFiles) {
-    const cssContent = readFileSync(repoPath(cssPath), 'utf8');
+    const cssBuffer = readFileSync(repoPath(cssPath));
+    const cssContent = cssBuffer.toString('utf8');
+    cssTotalBytes += cssBuffer.byteLength;
     cssTotalLines += cssContent.split(/\r?\n/).length;
     recordFormatting(cssPath, cssContent);
+    checkWebCssFile(cssPath, cssContent, webStyleState, fail);
   }
   for (const [area, count] of Object.entries(formatting.multiStmtByArea)) {
     const ceiling = LEGACY_MULTI_STMT_CEILING[area] ?? 0;
@@ -544,7 +549,7 @@ function checkCssAndCeilings() {
     const detail = over300Functions.map(fn => `${fn.path}:${fn.name}(${fn.lines}L)`).join(', ');
     fail('src/', `functions >300 lines increased to ${over300Functions.length} (ceiling ${MAX_OVER_300_LINE_FUNCTIONS}): ${detail}`);
   }
-  return { cssFiles, cssTotalLines };
+  return { cssFiles, cssTotalLines, cssTotalBytes };
 }
 
 function checkPagesPurity() {
@@ -647,7 +652,7 @@ function computeToolsHealth(inv) {
   };
 }
 
-function computeMetrics({ cssFiles, cssTotalLines, pagesInfo, exportInfo, toolsInventory }) {
+function computeMetrics({ cssFiles, cssTotalLines, cssTotalBytes, pagesInfo, exportInfo, toolsInventory }) {
   const byAreaLoc = { schema: 0, 'game-data': 0, engine: 0, 'web/domain': 0, 'web/ui': 0, 'web/other': 0 };
   const byAreaFiles = { schema: 0, 'game-data': 0, engine: 0, 'web/domain': 0, 'web/ui': 0, 'web/other': 0 };
   const areaOf = p => (p.startsWith('src/schema/') ? 'schema' : p.startsWith('src/game-data/') ? 'game-data'
@@ -700,6 +705,12 @@ function computeMetrics({ cssFiles, cssTotalLines, pagesInfo, exportInfo, toolsI
       packedMultiStmtLines: formatting.packedMultiStmtLines, linesOver160: formatting.linesOver160,
       linesOver200: formatting.linesOver200, linesOver220: formatting.linesOver220,
     },
+    webStyles: {
+      cssFiles: cssFiles.length,
+      cssTotalLines,
+      cssTotalBytes,
+      ...webStyleState,
+    },
     toolsHealth: computeToolsHealth(toolsInventory),
   };
 }
@@ -727,7 +738,7 @@ function main() {
   toolsState.dirCycles = findCycles(toolsDirGraph, 'tools/lib directory import cycle');
   checkOrphanDmts(toolsInventory.dMtsFiles);
 
-  const { cssFiles, cssTotalLines } = checkCssAndCeilings();
+  const { cssFiles, cssTotalLines, cssTotalBytes } = checkCssAndCeilings();
   const pagesInfo = checkPagesPurity();
   const exportInfo = checkInterfacesAndExports(files);
 
@@ -743,7 +754,7 @@ function main() {
     );
   }
   if (showMetrics || metricsOutPath || showReport) {
-    const metrics = computeMetrics({ cssFiles, cssTotalLines, pagesInfo, exportInfo, toolsInventory });
+    const metrics = computeMetrics({ cssFiles, cssTotalLines, cssTotalBytes, pagesInfo, exportInfo, toolsInventory });
     if (showMetrics || metricsOutPath) {
       const serialized = `${JSON.stringify(metrics, null, 2)}\n`;
       if (metricsOutPath) {

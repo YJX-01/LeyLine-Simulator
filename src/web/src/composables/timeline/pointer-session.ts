@@ -1,6 +1,6 @@
 import type { TimelineOrientation } from '../../domain/timeline';
 
-export function clearNativeTextSelection(): void {
+function clearNativeTextSelection(): void {
   if (typeof window === 'undefined') return;
   const sel = window.getSelection?.();
   if (sel && sel.rangeCount > 0) sel.removeAllRanges();
@@ -19,12 +19,12 @@ function attachAltKeyListener(onToggle: (altKey: boolean) => void): () => void {
   };
 }
 
-export type PointerActivation =
+type PointerActivation =
   | 'immediate'
   | number
   | ((deltaAxis: number, deltaCross: number, ev: PointerEvent) => boolean);
 
-export interface PointerSessionConfig {
+interface PointerSessionConfig {
   listenTarget: EventTarget;
   captureTarget?: HTMLElement;
   focusEl?: HTMLElement;
@@ -34,7 +34,7 @@ export interface PointerSessionConfig {
   listenAlt?: boolean;
 }
 
-export interface PointerSessionHandlers {
+interface PointerSessionHandlers {
   onFrame: (clientX: number, clientY: number, altKey: boolean) => void;
   onReset: () => void;
   onFinish?: (didMove: boolean, ev: PointerEvent) => void;

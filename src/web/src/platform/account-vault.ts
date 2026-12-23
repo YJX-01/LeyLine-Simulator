@@ -9,7 +9,7 @@ import { unpackDocument } from '../domain/shared/content-document';
 
 export type VaultProfileIndex = AccountVaultProfileIndex;
 
-export interface VaultRegistry {
+interface VaultRegistry {
   activeAccountId: string;
   profiles: VaultProfileIndex[];
 }

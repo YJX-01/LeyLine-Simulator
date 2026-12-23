@@ -39,7 +39,7 @@ export function calculatorFieldKey(field: { key: string; subject?: FactSubject }
 }
 
 /** Static maximums for editable buff facts whose bounds are not encoded directly on a formula template. */
-export const CALCULATOR_FACT_MAXIMUMS: Readonly<Record<string, number>> = {
+const CALCULATOR_FACT_MAXIMUMS: Readonly<Record<string, number>> = {
   'vesna.disciplineStacks': 6,
   'world.timeMinutes': 1439,
   'furina.excessFanfare': 400,
@@ -128,11 +128,6 @@ export function calculatorBuffChecked(item: BuffSelection, damage: DamageRequest
     !item.disabled && (item.trigger?.guaranteed || (!item.trigger?.skill && !item.trigger?.confirm && item.checked))
   );
   return Boolean(enabled) && buffConditionsMet(item, damage);
-}
-
-/** Convert remaining or total interval duration in milliseconds to seconds for display. */
-export function calculatorLayerSeconds(timing: NonNullable<BuffTriggerMeta['timing']>) {
-  return (timing.remainingMs ?? timing.durationMs) / 1000;
 }
 
 function addUniqueBooleanRequirement(requirements: CalculatorFactSetting[], key: string, subject: CalculatorFactSetting['subject']) {
@@ -277,7 +272,7 @@ export function enableCalculatorBuff(
   }
 }
 
-export const protectedActorConditions = new Set(['onField', 'hpRatio', 'shielded']);
+const protectedActorConditions = new Set(['onField', 'hpRatio', 'shielded']);
 const genericCombatFactKeys = new Set(['targetHpRatio', 'nearbyEnemies', 'targetsHit', 'targetsDamaged', 'critMode', 'reactionMode']);
 
 /** Return true for shared combat/team conditions that should not bind unrelated buff cards into one toggle group. */

@@ -1028,6 +1028,13 @@
     }
   }
 
+  @media (max-width: 600px) {
+    .level-picker .level-menu {
+      left: auto;
+      right: 0;
+    }
+  }
+
   .multi-select-picker {
     position: relative;
     min-width: 0;
@@ -1818,41 +1825,5 @@
         padding: 0 16px 16px;
       }
     }
-  }
-}
-
-/* Temporary unlayered override until picker.css enters @layer primitives in Track 2. */
-.multi-select-picker {
-  & > .picker-menu {
-    position: static;
-    margin-top: 5px;
-    scroll-margin-top: 88px;
-    scroll-margin-bottom: 88px;
-  }
-
-  & .picker-trigger {
-    justify-content: flex-start;
-    gap: 8px;
-    padding-left: 12px;
-  }
-}
-
-.single-select-picker {
-  & .picker-trigger {
-    justify-content: flex-start;
-    padding: 0 30px 0 10px;
-    gap: 8px;
-  }
-
-  &.slot-picker .picker-menu {
-    left: auto;
-    right: 0;
-  }
-}
-
-@media (max-width: 600px) {
-  .level-picker .level-menu {
-    left: auto;
-    right: 0;
   }
 }

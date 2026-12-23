@@ -24,7 +24,7 @@ import {
 export type ProjectionTargetSetMode = 'set4' | 'set22' | 'any';
 export type VariableMainSlot = 'sands' | 'goblet' | 'circlet';
 
-export interface ProjectionRerollSharedContext {
+interface ProjectionRerollSharedContext {
   sets: ComputedRef<readonly SetEntry[]>;
   defaultSetId: ComputedRef<string>;
   running: ComputedRef<boolean>;

@@ -1,7 +1,7 @@
 import { getCurrentInstance, getCurrentScope, onBeforeUnmount, onScopeDispose, ref, shallowRef, type Ref, type ShallowRef } from 'vue';
 import type { AnalysisWorkerRequest, AnalysisWorkerResponse } from '../../domain/analysis/worker-protocol';
 
-export interface AnalysisProgressLabelOptions {
+interface AnalysisProgressLabelOptions {
   channelLabel?: string;
   fallback?: string;
 }
@@ -43,7 +43,7 @@ export function formatAnalysisProgressPhase(
   return options?.fallback ?? '准备中';
 }
 
-export interface AnalysisWorkerSessionOptions<TRes, TProgress> {
+interface AnalysisWorkerSessionOptions<TRes, TProgress> {
   createWorker?: () => Worker;
   onProgress?: (event: AnalysisWorkerResponse, emit: (progress: TProgress | null) => void) => boolean;
   extractResult: (event: AnalysisWorkerResponse) => { matched: boolean; result?: TRes; error?: string };
@@ -53,7 +53,7 @@ export interface AnalysisWorkerSessionOptions<TRes, TProgress> {
   autoDispose?: boolean;
 }
 
-export interface AnalysisWorkerSession<TReq extends AnalysisWorkerRequest, TRes, TProgress> {
+interface AnalysisWorkerSession<TReq extends AnalysisWorkerRequest, TRes, TProgress> {
   running: Ref<boolean>;
   progress: ShallowRef<TProgress | null>;
   error: Ref<string>;

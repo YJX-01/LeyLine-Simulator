@@ -12,7 +12,7 @@ export interface TimelineCursorBuffEntry {
   affectsSelectedActor: boolean;
 }
 
-export interface TimelineCursorBuffSnapshot {
+interface TimelineCursorBuffSnapshot {
   timed: TimelineCursorBuffEntry[];
   permanent: TimelineCursorBuffEntry[];
   totalCount: number;

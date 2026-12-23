@@ -23,10 +23,8 @@ export {
 } from './buff-inspection';
 export {
   buildTimelineStateCardView,
-  type TimelineStateCardView,
 } from './state-inspection';
 export {
   collectActiveBuffSnapshotsAt,
   type TimelineCursorBuffEntry,
-  type TimelineCursorBuffSnapshot,
 } from './cursor-snapshot';

@@ -116,7 +116,32 @@ const {
   toggleCard,
   cardNoteWithHints,
   resolveApplyPayload,
-} = useBuffPicker(props);
+} = useBuffPicker(() => (
+  props.mode === 'timeline'
+    ? {
+        mode: 'timeline',
+        timelineChoices: props.timelineChoices,
+        activeActorId: props.activeActorId,
+        preferGlobal: props.preferGlobal,
+        cursorMs: props.cursorMs,
+        activeBuffKeys: props.activeBuffKeys,
+      }
+    : {
+        mode: 'calculator',
+        readonly: props.readonly,
+        activeOnly: props.activeOnly,
+        choices: props.choices,
+        damage: props.damage,
+        actorId: props.actorId,
+        actorNames: props.actorNames,
+        intervals: props.intervals,
+        fields: props.fields,
+        hitFacts: props.hitFacts,
+        mainPageFactKeys: props.mainPageFactKeys,
+        realResult: props.realResult,
+        actorPanels: props.actorPanels,
+      }
+));
 
 const visibleGroups = computed(() =>
   isTimelineMode.value

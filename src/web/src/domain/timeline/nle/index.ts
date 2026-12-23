@@ -48,9 +48,7 @@ export {
   collectTimelineSnapTargets,
   snapRangeDeltaMs,
   snapTimeMs,
-  type SemanticSnapKind,
   type SnapGuide,
   type SnapKind,
-  type SnapPointOptions,
   type SnapTarget,
 } from './snap';

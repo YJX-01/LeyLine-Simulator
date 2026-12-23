@@ -22,7 +22,7 @@ import { formatBuffTargetAmount, formatMergedEffectParts } from './describe';
 import { buffDisplayName, buffStatLabel } from './labels';
 import type { BuffAutoScale, CalculatorBuff } from './types';
 
-export type BuffFieldWithLabel = CalculatorFactField & { label: string };
+type BuffFieldWithLabel = CalculatorFactField & { label: string };
 export type BuffOriginFilter = 'character' | 'weapon' | 'artifact' | 'public';
 export type BuffDurationFilter = 'timed' | 'permanent';
 

@@ -5,7 +5,7 @@ export interface FloatingPanelPosition {
   y: number;
 }
 
-export interface UseFloatingPanelDragOptions {
+interface UseFloatingPanelDragOptions {
   initialPosition?: () => FloatingPanelPosition | null | undefined;
   onPositionChange?: (pos: FloatingPanelPosition) => void;
 }

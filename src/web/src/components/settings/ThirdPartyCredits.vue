@@ -2,6 +2,7 @@
 import { onMounted, ref } from 'vue';
 import CloseButton from '../ui/CloseButton.vue';
 import { useErrorToast } from '../../composables/ui/use-error-toast';
+import '../../styles/domain-settings.css';
 type Dependency = { id:string; license:string; productionDependencyClosure:boolean; desktopRuntime:boolean; direct:Array<{ importer:string; group:string }>; modified:string[]; noticeStatus:string };
 type Source = { id:string; name:string; url:string | null; license:string; usage:string };
 const packages = ref<Dependency[]>([]);
@@ -26,17 +27,27 @@ async function load(path: string) {
   return response;
 }
 async function showDocument(path: string, title: string) {
-  loading.value = true; error.value = '';
-  try { documentText.value = await (await load(path)).text(); documentTitle.value = title; }
-  catch (cause) { error.value = cause instanceof Error ? cause.message : '许可资料加载失败。'; }
-  finally { loading.value = false; }
+  loading.value = true;
+  error.value = '';
+  try {
+    documentText.value = await (await load(path)).text();
+    documentTitle.value = title;
+  } catch (cause) {
+    error.value = cause instanceof Error ? cause.message : '许可资料加载失败。';
+  } finally {
+    loading.value = false;
+  }
 }
 onMounted(async () => {
   try {
     const [dependencies, credits] = await Promise.all([load('dependencies.json').then(response => response.json()), load('sources.json').then(response => response.json())]);
     if (import.meta.env.PROD) bundled.value = (await (await load('bundled-packages.json')).json()).packages;
-    packages.value = dependencies.packages; directCount.value = dependencies.summary.directPackages; sources.value = credits.sources;
-  } catch (cause) { error.value = cause instanceof Error ? cause.message : '许可资料加载失败。'; }
+    packages.value = dependencies.packages;
+    directCount.value = dependencies.summary.directPackages;
+    sources.value = credits.sources;
+  } catch (cause) {
+    error.value = cause instanceof Error ? cause.message : '许可资料加载失败。';
+  }
 });
 </script>
 <template>
@@ -51,75 +62,3 @@ onMounted(async () => {
     <p class="native-notices">桌面组件声明位于应用目录的 LICENSE 和 LICENSES.chromium.html。</p>
   </section>
 </template>
-<style scoped>
-.third-party-credits {
-  display: grid;
-  gap: 16px;
-}
-.third-party-credits > button {
-  justify-self: start;
-}
-.credit-actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.credit-table {
-  overflow: auto;
-  max-height: 40vh;
-}
-table {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: left;
-}
-th, td {
-  padding: 8px;
-  border-bottom: 1px solid var(--line);
-}
-th {
-  position: sticky;
-  top: 0;
-  background: var(--surface);
-}
-small, code {
-  display: block;
-  color: var(--muted);
-}
-code {
-  overflow-wrap: anywhere;
-  font-size: var(--font-body);
-}
-article {
-  display: grid;
-  gap: 6px;
-  padding-block: 10px;
-  border-top: 1px solid var(--line);
-}
-article button {
-  justify-self: start;
-}
-.license-reader {
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 12px;
-}
-.license-reader-heading {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  align-items: center;
-}
-pre {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  max-height: 48vh;
-  overflow: auto;
-  font-size: var(--font-body);
-  padding-block: 12px;
-}
-.native-notices {
-  color: var(--muted);
-  font-size: var(--font-body);
-}
-</style>

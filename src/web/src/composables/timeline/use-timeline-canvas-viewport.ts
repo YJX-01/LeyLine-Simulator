@@ -43,7 +43,7 @@ const SUB_TRACK_ORDER = [
   { id: 'state' as TimelineLayerId, label: '状态', statIcon: 'cooldownReduction', editable: true },
 ] as const;
 
-export type SubTrackSpec = (typeof SUB_TRACK_ORDER)[number];
+type SubTrackSpec = (typeof SUB_TRACK_ORDER)[number];
 
 export type MonsterLaneInfo = {
   level: number;

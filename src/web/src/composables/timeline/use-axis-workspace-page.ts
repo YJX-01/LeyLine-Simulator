@@ -35,7 +35,7 @@ export interface WorkspaceAxisHelpers {
   projectTimelineView: typeof import('../../domain/timeline')['projectTimelineView'];
 }
 
-export interface AxisWorkspacePageProps {
+interface AxisWorkspacePageProps {
   axisStore: ReturnType<typeof useAxisWorkspaceStore>;
   axisEditorStore: ReturnType<typeof useAxisEditorStore>;
   axisHelpers: WorkspaceAxisHelpers;

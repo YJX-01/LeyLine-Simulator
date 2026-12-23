@@ -1,6 +1,6 @@
 import { computed, ref, toValue, watch, type ComputedRef, type MaybeRefOrGetter, type Ref, type WatchSource } from 'vue';
 
-export interface LibraryPaginationOptions<T> {
+interface LibraryPaginationOptions<T> {
   items: MaybeRefOrGetter<readonly T[]>;
   pageSize: Ref<number>;
   page?: Ref<number>;
@@ -8,7 +8,7 @@ export interface LibraryPaginationOptions<T> {
   syncOffsetOnResize?: boolean;
 }
 
-export interface LibraryPaginationState<T> {
+interface LibraryPaginationState<T> {
   page: ComputedRef<number> & { value: number };
   pages: ComputedRef<number>;
   total: ComputedRef<number>;

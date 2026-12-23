@@ -28,7 +28,10 @@ app.whenReady().then(() => {
     ...details.responseHeaders,
     'Content-Security-Policy': ["default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'"],
   } }));
-  ipcMain.handle('account:enka', async (event, uid) => { trusted(event); return lookupEnka(uid); });
+  ipcMain.handle('account:enka', async (event, uid) => {
+    trusted(event);
+    return lookupEnka(uid);
+  });
   ipcMain.handle('project:open', async event => {
     trusted(event);
     const result = await dialog.showOpenDialog(window, { title: '打开本地资料文件', filters: [{ name: '地脉资料', extensions: ['json'] }], properties: ['openFile'] });
@@ -82,4 +85,7 @@ app.whenReady().then(() => {
   createWindow();
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
   app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
-}).catch(error => { console.error(error); app.exit(1); });
+}).catch(error => {
+  console.error(error);
+  app.exit(1);
+});

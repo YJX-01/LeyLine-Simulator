@@ -6,7 +6,7 @@ export type AnalysisPanelId =
   | 'buff-contribution'
   | 'multiplier-diff';
 
-export interface AnalysisPanelDef {
+interface AnalysisPanelDef {
   id: AnalysisPanelId;
   label: string;
   timelineOnly?: boolean;

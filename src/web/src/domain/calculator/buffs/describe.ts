@@ -543,9 +543,6 @@ export function formatMergedEffectParts(parts: readonly BuffEffectPart[]): strin
   return [...lines, ...others].join('；');
 }
 
-export const describeBuffEffect = (effect: EffectDefinition, build: Build, entity: BuffEntity, rank: RankReader): string =>
-  describeBuffEffectPart(effect, build, entity, rank).text;
-
 function collectPredicateFacts(binding: CalculationBinding | undefined, entity: BuffEntity): { key: string; scope: string }[] {
   if (!binding) return [];
   if (binding.kind === 'fact') return [{ key: binding.key, scope: binding.scope }];
@@ -700,7 +697,7 @@ function resolveGrantMeta(grant: ReturnType<typeof grantedBuildEffects>[number] 
   };
 }
 
-export function buildGrantPresentation(
+function buildGrantPresentation(
   grant: ReturnType<typeof grantedBuildEffects>[number] & { build: Build },
   rank: RankReader,
   options: {

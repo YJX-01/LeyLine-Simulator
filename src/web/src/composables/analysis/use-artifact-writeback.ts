@@ -18,7 +18,7 @@ import {
 } from '../../stores/workspace/calculator-session';
 import { useToastStore } from '../../stores/workspace/toast';
 
-export interface ArtifactWritebackCalculatorInput {
+interface ArtifactWritebackCalculatorInput {
   targetBuild: Build;
   actorId: string;
   pieces: readonly AccountArtifact[];
@@ -32,7 +32,7 @@ export interface ArtifactWritebackCalculatorInput {
   isStillCurrent?: () => boolean;
 }
 
-export interface ArtifactWritebackCombinationInput {
+interface ArtifactWritebackCombinationInput {
   items: readonly AccountArtifact[];
   effectiveStats: readonly StatKey[];
   referenceName: string;
@@ -40,23 +40,23 @@ export interface ArtifactWritebackCombinationInput {
   alias?: string;
 }
 
-export interface ArtifactWritebackLoadoutInput {
+interface ArtifactWritebackLoadoutInput {
   character: AccountCharacter;
   pieces: readonly AccountArtifact[];
   baseName: string;
   extraUsedNames?: ReadonlySet<string>;
 }
 
-export interface ArtifactWritebackTimelineCommand {
+interface ArtifactWritebackTimelineCommand {
   command: (mutate: (draft: Project) => void, options?: { skipSpawn?: boolean }) => void;
 }
 
-export interface ArtifactWritebackInventoryInput {
+interface ArtifactWritebackInventoryInput {
   items: readonly AccountArtifact[];
   onCommit?: (nextAccount: LocalAccount) => void;
 }
 
-export type ArtifactWritebackDeps = {
+type ArtifactWritebackDeps = {
   account?: ReturnType<typeof useAccountStore>;
   combinations?: ReturnType<typeof useArtifactCombinationsStore>;
   loadouts?: ReturnType<typeof useCharacterLoadoutsStore>;

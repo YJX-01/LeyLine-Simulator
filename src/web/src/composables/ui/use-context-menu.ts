@@ -1,18 +1,18 @@
 import { nextTick, ref, shallowRef, watch, type MaybeRefOrGetter, type Ref, type ShallowRef } from 'vue';
 
-export interface ContextMenuState<T> {
+interface ContextMenuState<T> {
   target: T;
   x: number;
   y: number;
 }
 
-export interface UseContextMenuOptions {
+interface UseContextMenuOptions {
   accountId?: MaybeRefOrGetter<string>;
   restoreFocus?: boolean;
   keyboardOffset?: number;
 }
 
-export interface UseContextMenuReturn<T> {
+interface UseContextMenuReturn<T> {
   menu: ShallowRef<ContextMenuState<T> | undefined>;
   isOpen: Ref<boolean>;
   openAtEvent: (event: MouseEvent, target: T) => void;

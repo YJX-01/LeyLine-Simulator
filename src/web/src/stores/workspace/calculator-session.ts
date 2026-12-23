@@ -6,7 +6,7 @@ import type { CalculatorBuff } from '../../domain/calculator/buffs';
 
 export type TimelineAnalysisScope = 'selection' | 'time-range' | 'objective' | 'all';
 
-export interface PendingTimelineAnalysisIntent {
+interface PendingTimelineAnalysisIntent {
   accountId: string;
   scope: TimelineAnalysisScope;
   recordIds?: string[];

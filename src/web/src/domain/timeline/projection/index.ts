@@ -1,4 +1,4 @@
-export type { ProjectedBuffBar, ProjectedGlobalBuffKind } from './buff-bars';
+export type { ProjectedBuffBar } from './buff-bars';
 export {
   buffBarDisplayLabel,
   buffBarScopeBadge,
@@ -16,7 +16,6 @@ export {
   stateValuesEqual,
   type ActorStateVariableOption,
   type ProjectedStateItem,
-  type StateQuickPreset,
 } from './states';
 export {
   projectTimelineView,

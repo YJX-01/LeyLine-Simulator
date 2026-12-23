@@ -2,7 +2,7 @@ import type { AccountArtifact, ArtifactItem } from '@leyline/schema';
 import { accountSlotLabels } from './account';
 import { clonePlain } from '../shared/clone';
 
-export interface DisplayArtifactOptions {
+interface DisplayArtifactOptions {
   id?: string;
   inventoryId?: null;
   rollSource?: AccountArtifact['rollSource'];

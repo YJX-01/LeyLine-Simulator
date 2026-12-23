@@ -1,6 +1,4 @@
-export type WorkspacePageDomain = 'account' | 'project' | 'settings';
-
-export const workspacePageDefinitions = [
+const workspacePageDefinitions = [
   { id: 'characters', title: '角色', domain: 'account', group: 'library', icon: 'person', keepAlive: false, scrollToTop: false, requiresAxis: false },
   { id: 'loadouts', title: '角色配置', domain: 'account', group: 'library', icon: 'equipment', keepAlive: false, scrollToTop: false, requiresAxis: false },
   { id: 'artifacts', title: '圣遗物', domain: 'account', group: 'library', icon: 'diamond', keepAlive: false, scrollToTop: false, requiresAxis: false },
@@ -25,10 +23,6 @@ export function workspacePageDefinition(page: WorkspacePage) {
 export const workspacePageTitles = Object.fromEntries(
   workspacePageDefinitions.map(page => [page.id, page.title]),
 ) as Record<WorkspacePage, string>;
-
-export const workspacePageDomains = Object.fromEntries(
-  workspacePageDefinitions.map(page => [page.id, page.domain]),
-) as Record<WorkspacePage, WorkspacePageDomain>;
 
 export const workspaceNavigationGroups = [
   { title: '库', domain: 'account' as const, group: 'library' as const },

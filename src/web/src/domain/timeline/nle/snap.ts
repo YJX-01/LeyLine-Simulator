@@ -17,7 +17,7 @@ import {
   type TimelineLayerId,
 } from './layers';
 
-export type SemanticSnapKind =
+type SemanticSnapKind =
   | 'playhead'
   | 'marker'
   | 'action-edge'
@@ -46,7 +46,7 @@ export type SnapGuide = {
   label?: string;
 };
 
-export interface SnapPointOptions {
+interface SnapPointOptions {
   bypass?: boolean;
   unit: TimeUnit;
   fps: number;

@@ -10,14 +10,14 @@ import type { TimelineCanvasInteractionSource } from './canvas-types';
 import type { useTimelineCanvasInteraction } from './use-timeline-canvas-interaction';
 import type { useTimelineCanvasViewport } from './use-timeline-canvas-viewport';
 
-export interface TimelineCanvasSource extends TimelineCanvasInteractionSource {
+interface TimelineCanvasSource extends TimelineCanvasInteractionSource {
   activeActorId: string;
   focusGlobalBuffs?: boolean;
   selectedBuffBarId?: string;
   selectedStateItemId?: string;
 }
 
-export interface TimelineCanvasHostHandlers {
+interface TimelineCanvasHostHandlers {
   focusLayer: (layer: FocusLayerId, actorId?: string) => void;
   selectActor: (actorId: string) => void;
   toggleCollapse: (actorId: string) => void;
@@ -29,7 +29,7 @@ export interface TimelineCanvasHostHandlers {
   contextState: (event: MouseEvent, item: ProjectedStateItem) => void;
 }
 
-export interface TimelineCanvasContext {
+interface TimelineCanvasContext {
   props: Readonly<TimelineCanvasSource>;
   interaction: ReturnType<typeof useTimelineCanvasInteraction>;
   viewport: ReturnType<typeof useTimelineCanvasViewport>;

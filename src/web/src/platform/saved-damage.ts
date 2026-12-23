@@ -68,8 +68,12 @@ function write(db: IDBDatabase, update: (summaries: IDBObjectStore, documents: I
     const tx = db.transaction(['summaries', 'documents'], 'readwrite');
     tx.oncomplete = () => resolve();
     tx.onabort = () => reject(tx.error ?? new Error('伤害列表未能保存。'));
-    try { update(tx.objectStore('summaries'), tx.objectStore('documents')); }
-    catch (error) { tx.abort(); reject(error); }
+    try {
+      update(tx.objectStore('summaries'), tx.objectStore('documents'));
+    } catch (error) {
+      tx.abort();
+      reject(error);
+    }
   });
 }
 

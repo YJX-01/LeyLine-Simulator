@@ -1,7 +1,7 @@
 import metadata from 'virtual:leyline-display/catalog-release-metadata';
 import { elementalForm } from './elemental-forms';
 
-export type ReleaseMetadata = { name: string; version: string; gameId: number; rarity?: number };
+type ReleaseMetadata = { name: string; version: string; gameId: number; rarity?: number };
 export function releaseMetadata(group: 'characters' | 'weapons' | 'artifacts', id?: string, name?: string): ReleaseMetadata | undefined {
   const entries = metadata[group] as Record<string, ReleaseMetadata>;
   return (id ? entries[id] ?? entries[elementalForm(id)?.baseId ?? ''] : undefined) ?? (name ? Object.values(entries).find(entry => entry.name === name) : undefined);
