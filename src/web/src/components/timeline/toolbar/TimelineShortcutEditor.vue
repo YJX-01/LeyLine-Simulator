@@ -111,7 +111,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKeydown, tru
 
 <template>
   <div class="tl-shortcut-editor shortcut-editor" :class="{ compact }">
-    <div class="shortcut-controls-row">
+    <div class="ui-control-row shortcut-controls-row">
       <div class="control-item">
         <span class="control-lbl">快捷键响应</span>
         <ChoiceGroup
@@ -136,7 +136,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKeydown, tru
           @update:model-value="preferences.timelineShortcuts.showBadges = $event === 'on'"
         />
       </div>
-      <div class="control-actions">
+      <div class="ui-control-row control-actions">
         <input
           v-model="filterQuery"
           class="shortcut-search"
@@ -156,8 +156,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKeydown, tru
       </div>
     </div>
 
-    <div v-if="showDebugger" class="debug-panel" :class="{ active: debugActive }">
-      <div class="debug-head">
+    <div v-if="showDebugger" class="ui-panel-section debug-panel" :class="{ active: debugActive }">
+      <div class="ui-panel-head debug-head">
         <div class="debug-title-row">
           <strong>按键实时调试</strong>
           <button
@@ -176,7 +176,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKeydown, tru
           检测到 {{ conflicts.size }} 组键位冲突
         </span>
       </div>
-      <div class="debug-readout" role="status" aria-live="polite">
+      <div class="ui-control-row debug-readout" role="status" aria-live="polite">
         <template v-if="lastInspection">
           <span class="debug-chip">
             识别键位
@@ -195,9 +195,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKeydown, tru
     </div>
 
     <div class="shortcut-groups">
-      <section v-for="group in groupedDefs" :key="group.id" class="shortcut-group-card">
+      <section v-for="group in groupedDefs" :key="group.id" class="ui-panel-section shortcut-group-card">
         <h3>{{ group.title }}</h3>
-        <ul class="shortcut-list">
+        <ul class="ui-plain-list shortcut-list">
           <li
             v-for="def in group.items"
             :key="def.id"

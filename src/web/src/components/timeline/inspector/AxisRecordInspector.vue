@@ -302,11 +302,11 @@ const deleteAction = computed<{ label: string; run: () => void } | null>(() => {
     aria-label="所选记录详情"
   >
     <div
-      class="inspector-head"
+      class="ui-panel-head inspector-head"
       :class="{ draggable: dock === 'floating' }"
       @pointerdown="startPanelDrag"
     >
-      <div class="head-lead">
+      <div class="ui-control-row head-lead">
         <span v-if="dock === 'floating'" class="drag-grip" aria-hidden="true" title="拖动悬浮栏">⋮⋮</span>
         <button
           v-if="isCollapsible"
@@ -341,7 +341,7 @@ const deleteAction = computed<{ label: string; run: () => void } | null>(() => {
         </template>
       </div>
 
-      <div class="head-actions">
+      <div class="ui-control-row head-actions">
         <template v-if="selected && selected.kind === 'damage' && !multiSelection && !buffInspection && !selectedStateItem">
           <button type="button" class="ui-action soft" data-size="sm" data-accent="anemo" aria-label="转到伤害分析" title="转到伤害分析" @click="emit('open-analysis', { scope: 'selection', recordIds: [selected.id] })">分析</button>
           <button type="button" class="ui-action soft" data-size="sm" data-accent="anemo" aria-label="转到圣遗物优化" title="转到圣遗物优化" @click="emit('open-optimizer', { scope: 'selection', recordIds: [selected.id] })">优化</button>
@@ -441,7 +441,7 @@ const deleteAction = computed<{ label: string; run: () => void } | null>(() => {
       <div v-else-if="selected" class="record-inspector-stack">
         <!-- 1. 基础信息 -->
         <section class="library-section record-summary-card" :aria-labelledby="`${idPrefix}-record-info-title`">
-          <header class="inspector-section-head">
+          <header class="ui-panel-head inspector-section-head">
             <DisclosureHeading
               title="基础信息"
               :title-id="`${idPrefix}-record-info-title`"
@@ -454,7 +454,7 @@ const deleteAction = computed<{ label: string; run: () => void } | null>(() => {
             </span>
           </header>
           <div :id="`${idPrefix}-record-info-body`" v-show="recordInfoExpanded" class="inspector-section-body">
-            <div class="record-title-row">
+            <div class="ui-control-row record-title-row">
               <strong class="record-body-title">{{ cleanText(recordLabel(project, selected.id)) }}</strong>
               <span v-if="selected.definition" class="axis-muted def-name">{{ cleanText(definitionLabel(project, selected.definition)) }}</span>
             </div>
@@ -469,7 +469,7 @@ const deleteAction = computed<{ label: string; run: () => void } | null>(() => {
 
         <!-- 2. 时间轴记录（与伤害/增益浮窗统一版式并排第二） -->
         <section class="library-section timeline-record-section" :aria-labelledby="`${idPrefix}-record-timeline-title`">
-          <header class="inspector-section-head">
+          <header class="ui-panel-head inspector-section-head">
             <DisclosureHeading
               title="时间轴记录"
               :title-id="`${idPrefix}-record-timeline-title`"
@@ -542,11 +542,12 @@ const deleteAction = computed<{ label: string; run: () => void } | null>(() => {
     >
       <section
         class="inspector-embedded-dialog"
+        data-tone="hydro"
         role="dialog"
         aria-modal="false"
         aria-label="本击生效增益"
       >
-        <header class="subpanel-head">
+        <header class="ui-panel-head subpanel-head">
           <div class="subpanel-lead">
             <strong class="subpanel-title">本击生效增益</strong>
             <span class="subpanel-count">{{ damageDiagnosis.activeBuffIcons.length }} 项</span>

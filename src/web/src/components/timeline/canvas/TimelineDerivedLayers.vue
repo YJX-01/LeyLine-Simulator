@@ -67,6 +67,13 @@ const canEditBar = (bar: ProjectedBuffBar) => isBuffBarEditable(bar, props.locke
 const isBarPending = (bar: ProjectedBuffBar) => isBuffBarPending(bar);
 const scopeBadge = (bar: ProjectedBuffBar) => buffBarScopeBadge(bar);
 const barDisplayLabel = (bar: ProjectedBuffBar) => buffBarDisplayLabel(bar);
+function barTone(bar: ProjectedBuffBar): string {
+  if (bar.scope === 'target') return 'pyro';
+  if (bar.category === 'character' || bar.category === 'resonance') return 'anemo';
+  if (bar.category === 'weapon' || bar.category === 'gleam') return 'hydro';
+  if (bar.category === 'scene') return 'electro';
+  return 'geo';
+}
 const buffTooltip = (bar: ProjectedBuffBar) =>
   formatBuffBarTooltip(bar, barRange(bar), props.locked, props.timeUnit, props.fps);
 
@@ -190,6 +197,7 @@ const energyConnectorsV = computed(() =>
           micro: buffSpanPx(bar) < 22,
         },
       ]"
+      :data-tone="barTone(bar)"
       :data-buff-id="bar.id"
       :data-buff-scope="bar.scope"
       :data-buff-permanent="bar.meta.permanent ? 'true' : undefined"
@@ -225,6 +233,7 @@ const energyConnectorsV = computed(() =>
         v-if="scopeBadge(bar)"
         class="buff-badge scope-tag"
         :class="`scope-tone-${scopeBadge(bar)!.tone}`"
+        :data-tone="scopeBadge(bar)!.tone"
         data-ui-badge="mini"
       >{{ scopeBadge(bar)!.label }}</span>
       <span class="buff-label">{{ barDisplayLabel(bar) }}</span>
@@ -297,6 +306,7 @@ const energyConnectorsV = computed(() =>
           micro: buffSpanPx(bar) < 22,
         },
       ]"
+      :data-tone="barTone(bar)"
       :data-buff-id="bar.id"
       :data-buff-scope="bar.scope"
       :data-buff-permanent="bar.meta.permanent ? 'true' : undefined"
@@ -332,6 +342,7 @@ const energyConnectorsV = computed(() =>
         v-if="scopeBadge(bar)"
         class="buff-badge scope-tag v-buff-scope"
         :class="`scope-tone-${scopeBadge(bar)!.tone}`"
+        :data-tone="scopeBadge(bar)!.tone"
         data-ui-badge="mini"
       >{{ scopeBadge(bar)!.label }}</span>
       <span class="v-buff-label">{{ barDisplayLabel(bar) }}</span>

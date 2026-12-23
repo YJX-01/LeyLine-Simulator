@@ -100,22 +100,22 @@ const nonCritSingleDistinct = computed(() => {
 </script>
 
 <template>
-  <div class="an-subblock an-crit-summary">
+  <div class="ui-section-stack an-subblock an-crit-summary">
     <h3 class="subblock-title">双暴配比与伤害区间</h3>
 
     <template v-if="critBalance.crittable">
-      <dl class="crit-metrics">
-        <div class="crit-metric" :title="critPairTooltip">
-          <dt>当前双暴</dt>
-          <dd>{{ critPairText }}</dd>
+      <dl class="ui-kpi-grid crit-metrics">
+        <div class="ui-kpi-card crit-metric" :title="critPairTooltip">
+          <dt class="ui-kpi-label">当前双暴</dt>
+          <dd class="ui-kpi-value">{{ critPairText }}</dd>
         </div>
-        <div class="crit-metric" :title="optimalPairTooltip">
-          <dt>同分参考配比</dt>
-          <dd>{{ optimalPairText }}</dd>
+        <div class="ui-kpi-card crit-metric" :title="optimalPairTooltip">
+          <dt class="ui-kpi-label">同分参考配比</dt>
+          <dd class="ui-kpi-value">{{ optimalPairText }}</dd>
         </div>
-        <div class="crit-metric" :title="efficiencyTooltip">
-          <dt>配比效率</dt>
-          <dd class="is-accent">{{ efficiencyText }}</dd>
+        <div class="ui-kpi-card crit-metric" :title="efficiencyTooltip">
+          <dt class="ui-kpi-label">配比效率</dt>
+          <dd class="ui-kpi-value is-accent">{{ efficiencyText }}</dd>
         </div>
       </dl>
 
@@ -123,6 +123,7 @@ const nonCritSingleDistinct = computed(() => {
         <div class="crit-range-track" aria-hidden="true">
           <span
             class="crit-range-span"
+            data-tone="geo"
             :style="{
               left: `${critBarGeometry.spanStart}%`,
               width: `${critBarGeometry.spanWidth}%`,
@@ -165,21 +166,21 @@ const nonCritSingleDistinct = computed(() => {
       </div>
     </template>
 
-    <dl v-else class="crit-metrics is-noncrit-summary">
+    <dl v-else class="ui-kpi-grid crit-metrics is-noncrit-summary">
       <div
-        class="crit-metric"
+        class="ui-kpi-card crit-metric"
         :title="exactDamageTooltip(critBalance.expectedDamage ?? critBalance.critDamageValue)"
       >
-        <dt>期望伤害</dt>
-        <dd class="damage-expected-value">{{ formatExpected(critBalance.expectedDamage ?? critBalance.critDamageValue) }}</dd>
+        <dt class="ui-kpi-label">期望伤害</dt>
+        <dd class="ui-kpi-value damage-expected-value">{{ formatExpected(critBalance.expectedDamage ?? critBalance.critDamageValue) }}</dd>
       </div>
       <div
         v-if="nonCritSingleDistinct"
-        class="crit-metric"
+        class="ui-kpi-card crit-metric"
         :title="exactDamageTooltip(critBalance.critDamageValue)"
       >
-        <dt>命中伤害</dt>
-        <dd>{{ formatCritical(critBalance.critDamageValue) }}</dd>
+        <dt class="ui-kpi-label">命中伤害</dt>
+        <dd class="ui-kpi-value">{{ formatCritical(critBalance.critDamageValue) }}</dd>
       </div>
     </dl>
   </div>

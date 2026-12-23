@@ -39,8 +39,12 @@ function formatPreviewDelta(candidate: OptimizationCandidateView): string {
 </script>
 
 <template>
-  <section class="library-section an-preview-banner preview-banner" aria-label="候选方案对比">
-    <div class="preview-meta">
+  <section
+    class="library-section ui-status-banner an-preview-banner preview-banner"
+    data-tone="hydro"
+    aria-label="候选方案对比"
+  >
+    <div class="ui-control-row preview-meta">
       <strong class="preview-title">{{ titleText }}</strong>
       <span class="preview-stat">
         {{ damageLabel }} {{ formatExpected(candidate.expectedDamage) }}
@@ -49,7 +53,7 @@ function formatPreviewDelta(candidate: OptimizationCandidateView): string {
         </template>
       </span>
     </div>
-    <div class="preview-actions">
+    <div class="ui-control-row preview-actions">
       <button
         type="button"
         class="ui-action soft"

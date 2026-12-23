@@ -116,7 +116,7 @@ function handleSaveDefault() {
       />
 
       <div v-if="activeTab === 'delay'" class="timing-body">
-        <div class="timing-row">
+        <div class="ui-panel-head timing-row">
           <span class="timing-label">延迟模式</span>
           <ChoiceGroup
             joined
@@ -129,9 +129,9 @@ function handleSaveDefault() {
           />
         </div>
 
-        <div class="timing-row">
+        <div class="ui-panel-head timing-row">
           <span class="timing-label">预设模板</span>
-          <div class="preset-strip">
+          <div class="ui-control-row preset-strip">
             <button type="button" class="ui-action soft" data-size="md" @click="applyPreset('optimal')">理论 0ms</button>
             <button type="button" class="ui-action soft" data-size="md" data-accent="hydro" @click="applyPreset('standard')">常规实战</button>
             <button type="button" class="ui-action soft" data-size="md" data-accent="anemo" @click="applyPreset('fast')">紧凑手操</button>
@@ -140,7 +140,7 @@ function handleSaveDefault() {
         </div>
 
         <div class="delay-grid" :class="{ muted: draft.mode === 'optimal' }">
-          <label v-for="field in delayFields" :key="field.key" class="delay-field">
+          <label v-for="field in delayFields" :key="field.key" class="ui-field-group delay-field">
             <span>{{ field.label }} (ms)</span>
             <input
               type="number"
@@ -154,7 +154,7 @@ function handleSaveDefault() {
           </label>
         </div>
 
-        <div class="option-checks">
+        <div class="ui-section-stack option-checks">
           <label class="check-item" title="普攻连段（N→N 与 N→C）不额外叠加动作延迟">
             <input v-model="draft.inputBufferExemptions" type="checkbox">
             <span>启用普攻连段缓冲豁免</span>
@@ -168,15 +168,15 @@ function handleSaveDefault() {
     </div>
 
     <template #footer>
-      <div v-if="activeTab === 'delay'" class="tl-settings-dialog-foot settings-foot">
+      <div v-if="activeTab === 'delay'" class="ui-panel-head tl-settings-dialog-foot settings-foot">
         <span class="foot-note">{{ hasProjectTiming ? '当前轴已保存独立延迟' : '当前轴沿用默认延迟' }}</span>
-        <div class="foot-actions">
+        <div class="ui-control-row foot-actions">
           <button type="button" class="ui-action soft" data-size="md" @click="handleResetDefault">重置默认</button>
           <button type="button" class="ui-action soft" data-size="md" data-accent="hydro" @click="handleSaveDefault">设为默认并应用</button>
           <button type="button" class="ui-action" data-size="md" data-accent="anemo" @click="handleSaveProject">保存到当前轴</button>
         </div>
       </div>
-      <div v-else class="tl-settings-dialog-foot settings-foot shortcuts-foot">
+      <div v-else class="ui-panel-head tl-settings-dialog-foot settings-foot shortcuts-foot">
         <button
           type="button"
           class="ui-action soft"

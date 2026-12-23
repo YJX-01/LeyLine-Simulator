@@ -51,8 +51,8 @@ function readInputValue(event: Event): string {
 </script>
 
 <template>
-  <section class="config-block" aria-label="套装限定">
-    <div class="config-block-head">
+  <section class="ui-panel-section config-block" aria-label="套装限定">
+    <div class="ui-panel-head config-block-head">
       <h3>套装限定</h3>
       <ChoiceGroup
         joined
@@ -147,7 +147,7 @@ function readInputValue(event: Event): string {
           @click="emit('remove-pair', index)"
         >删除</button>
       </div>
-      <div class="set22-actions">
+      <div class="ui-control-row set22-actions">
         <button
           type="button"
           class="ui-action soft"
@@ -159,8 +159,8 @@ function readInputValue(event: Event): string {
     </div>
   </section>
 
-  <section class="config-block" aria-label="主词条筛选">
-    <div class="config-block-head">
+  <section class="ui-panel-section config-block" aria-label="主词条筛选">
+    <div class="ui-panel-head config-block-head">
       <h3>主词条筛选</h3>
     </div>
     <div class="main-filter-grid">
@@ -171,7 +171,7 @@ function readInputValue(event: Event): string {
       >
         <span class="slot-filter-label">{{ slotCfg.label }}</span>
         <div
-          class="main-chip-group"
+          class="ui-control-row main-chip-group"
           role="group"
           :aria-label="`${slotCfg.label}主词条`"
         >
@@ -197,15 +197,15 @@ function readInputValue(event: Event): string {
     </div>
   </section>
 
-  <section class="config-block" aria-label="面板下限约束">
-    <div class="config-block-head">
+  <section class="ui-panel-section config-block" aria-label="面板下限约束">
+    <div class="ui-panel-head config-block-head">
       <h3>{{ panelConstraintTitle || '面板下限' }}</h3>
     </div>
     <div class="stat-constraints-grid">
       <label
         v-for="field in statConstraintFields"
         :key="field.key"
-        class="constraint-field"
+        class="ui-field-group constraint-field"
       >
         <span class="constraint-label">{{ field.label }}</span>
         <span class="constraint-input-box ui-control">

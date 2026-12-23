@@ -84,8 +84,8 @@ function readChecked(event: Event): boolean {
 </script>
 
 <template>
-  <section class="config-block" aria-label="时间轴优化方式">
-    <div class="config-block-head">
+  <section class="ui-panel-section config-block" aria-label="时间轴优化方式">
+    <div class="ui-panel-head config-block-head">
       <h3>优化方式</h3>
       <ChoiceGroup
         joined
@@ -98,7 +98,7 @@ function readChecked(event: Event): boolean {
       />
     </div>
 
-    <div v-if="optimizationMode === 'single'" class="timeline-single-actor-row">
+    <div v-if="optimizationMode === 'single'" class="ui-control-row timeline-single-actor-row">
       <span class="field-label">目标优化角色</span>
       <ChoiceGroup
         joined
@@ -112,7 +112,7 @@ function readChecked(event: Event): boolean {
     </div>
 
     <div v-else class="team-joint-config">
-      <div class="team-preset-row">
+      <div class="ui-control-row team-preset-row">
         <label class="toggle-item" title="推荐：节省算力且保持时间轴套装增益一致">
           <input
             :checked="fixExistingTeamSets"
@@ -129,6 +129,7 @@ function readChecked(event: Event): boolean {
           :key="actor.id"
           class="team-member-card"
           :class="{ 'is-checked': selectedTeamActorIds.includes(actor.id) }"
+          :data-tone="selectedTeamActorIds.includes(actor.id) ? 'anemo' : undefined"
         >
           <label class="team-member-check">
             <input
@@ -165,10 +166,10 @@ function readChecked(event: Event): boolean {
 
   <section
     v-if="optimizationMode === 'team' && teamActorConstraintTabOptions.length"
-    class="config-block"
+    class="ui-panel-section config-block"
     aria-label="队员静态面板下限"
   >
-    <div class="config-block-head">
+    <div class="ui-panel-head config-block-head">
       <h3>静态面板下限（不含临时增益）</h3>
       <ChoiceGroup
         joined
@@ -185,7 +186,7 @@ function readChecked(event: Event): boolean {
       <label
         v-for="field in statConstraintFields"
         :key="field.key"
-        class="constraint-field"
+        class="ui-field-group constraint-field"
       >
         <span class="constraint-label">{{ field.label }}</span>
         <span class="constraint-input-box ui-control">

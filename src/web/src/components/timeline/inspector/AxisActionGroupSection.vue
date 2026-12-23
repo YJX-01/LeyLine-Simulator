@@ -89,7 +89,7 @@ function handleAppendDerivedHit() {
 
 <template>
   <section class="library-section action-group-panel" :aria-labelledby="`${idPrefix}-group-title`">
-    <header class="group-panel-head">
+    <header class="ui-panel-head group-panel-head">
       <DisclosureHeading
         title="组合子项"
         :title-id="`${idPrefix}-group-title`"
@@ -97,7 +97,7 @@ function handleAppendDerivedHit() {
         :expanded="groupExpanded"
         @toggle="groupExpanded = !groupExpanded"
       />
-      <span class="group-count-badge">
+      <span class="group-count-badge" data-tone="anemo">
         {{ actionGroup.derivedHits.length + actionGroup.derivedParticles.length + actionGroup.childBuffs.length }} 项
       </span>
     </header>
@@ -121,7 +121,7 @@ function handleAppendDerivedHit() {
           {{ appendOpen ? '收起' : '+ 追加' }}
         </button>
       </div>
-      <div v-if="appendOpen && actionGroup.candidateHits.length" class="group-append-row">
+      <div v-if="appendOpen && actionGroup.candidateHits.length" class="group-append-row" data-tone="anemo">
         <select
           v-model="appendHitId"
           class="axis-compact-select group-append-select"
@@ -167,7 +167,7 @@ function handleAppendDerivedHit() {
           >
             {{ formatCompactDamage(child.damageValue) }}
           </span>
-          <div class="group-row-actions">
+          <div class="ui-control-row group-row-actions">
             <button
               type="button"
               class="ui-action soft row-act-btn"
@@ -216,7 +216,7 @@ function handleAppendDerivedHit() {
             <span class="group-time">{{ formatOffset(particle.offsetMs) }}</span>
             <strong>{{ particle.label }}</strong>
           </div>
-          <div class="group-row-actions">
+          <div class="ui-control-row group-row-actions">
             <button
               type="button"
               class="ui-action soft row-act-btn"
@@ -266,7 +266,7 @@ function handleAppendDerivedHit() {
             <strong>{{ buff.label }}</strong>
             <StatusBadge v-if="buff.disabled" class="compact-badge" label="已禁用" state="missing" description="该增益已禁用" accessible-name="已禁用" />
           </div>
-          <div class="group-row-actions">
+          <div class="ui-control-row group-row-actions">
             <button
               type="button"
               class="ui-action soft row-act-btn"

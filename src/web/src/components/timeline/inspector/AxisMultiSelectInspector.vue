@@ -108,10 +108,10 @@ function shiftBy(sign: -1 | 1) {
 
 <template>
   <div class="multi-inspector-stack">
-    <section v-if="mode === 'time-range' || hasDamages" class="selection-summary-card" aria-label="选区伤害汇总">
-      <div v-if="mode === 'time-range' && rangeSpanLabel" class="range-head-row">
+    <section v-if="mode === 'time-range' || hasDamages" class="ui-panel-section selection-summary-card" aria-label="选区伤害汇总">
+      <div v-if="mode === 'time-range' && rangeSpanLabel" class="ui-panel-head range-head-row">
         <span class="range-text">{{ rangeSpanLabel }}</span>
-        <div class="range-head-actions">
+        <div class="ui-control-row range-head-actions">
           <button
             v-if="hasDamages"
             type="button"
@@ -130,25 +130,25 @@ function shiftBy(sign: -1 | 1) {
         </div>
       </div>
 
-      <div v-if="damageSummary && damageSummary.hitCount > 0" class="summary-metrics">
-        <div class="metric-cell">
+      <div v-if="damageSummary && damageSummary.hitCount > 0" class="ui-kpi-grid summary-metrics">
+        <div class="ui-kpi-card metric-cell">
           <span>期望总伤</span>
           <strong>{{ damageSummary.knownCount > 0 ? formatExpected(damageSummary.totalExpectedDamage) : '—' }}</strong>
         </div>
-        <div class="metric-cell">
+        <div class="ui-kpi-card metric-cell">
           <span>伤害段数</span>
           <strong>{{ damageSummary.knownCount < damageSummary.hitCount ? `${damageSummary.knownCount}/${damageSummary.hitCount} 段有效` : `${damageSummary.hitCount} 段` }}</strong>
         </div>
-        <div v-if="damageSummary.dps != null" class="metric-cell">
+        <div v-if="damageSummary.dps != null" class="ui-kpi-card metric-cell">
           <span>{{ mode === 'time-range' ? '区间 DPS' : '跨度 DPS' }}</span>
           <strong>{{ formatExpected(damageSummary.dps) }}/s</strong>
         </div>
       </div>
       <p v-else-if="mode === 'time-range'" class="summary-empty">当前区间内没有伤害点</p>
 
-      <ul v-if="damageSummary && damageSummary.byActor.length > 0" class="actor-share-list" aria-label="分角色期望占比">
+      <ul v-if="damageSummary && damageSummary.byActor.length > 0" class="ui-plain-list actor-share-list" aria-label="分角色期望占比">
         <li v-for="row in damageSummary.byActor" :key="row.actorId" class="actor-share-row">
-          <span class="actor-name">{{ row.actorName }}</span>
+          <span class="ui-truncate actor-name">{{ row.actorName }}</span>
           <span class="actor-hits">{{ row.hitCount }} 段</span>
           <span class="actor-bar" aria-hidden="true">
             <i :style="{ width: `${row.share > 0 ? Math.max(2, Math.min(100, row.share * 100)) : 0}%` }" />

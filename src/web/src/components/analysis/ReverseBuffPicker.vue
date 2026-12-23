@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, toRaw, useId } from 'vue';
+import { computed, ref, toRaw } from 'vue';
 import type { Value } from '@leyline/schema';
 import {
   buffDisplayName,
@@ -22,12 +22,10 @@ import { buffEnumLabel } from '../../domain/shared/workbench-labels';
 import { unwrapReactivePlain } from '../../composables/ui/clone-reactive';
 import '../../styles/domain-calculator.css';
 import CalculatorChoiceCard from '../calculator/CalculatorChoiceCard.vue';
-import LibraryEmptyState from '../library/LibraryEmptyState.vue';
-import LibraryToolbar from '../library/LibraryToolbar.vue';
 import ChoiceGroup from '../ui/ChoiceGroup.vue';
 import GameIcon from '../ui/GameIcon.vue';
+import GroupedPickerDialog from '../ui/GroupedPickerDialog.vue';
 import NumberStepper from '../ui/NumberStepper.vue';
-import WorkbenchDialog from '../ui/WorkbenchDialog.vue';
 
 const props = defineProps<{
   groups: readonly CalculatorBuffGroup[];
@@ -41,12 +39,10 @@ const emit = defineEmits<{
 }>();
 
 type EditableField = CalculatorFactField & { displayLabel: string };
-const panelId = useId();
 const query = ref('');
 const term = computed(() => query.value.trim().toLowerCase());
 const selectedGroupIds = ref<string[]>([]);
 const stateFilter = ref<'all' | ReverseBuffLockState>('all');
-const collapsedGroups = ref(new Set<string>());
 const draft = ref<Record<string, ReverseBuffConstraint>>(
   Object.fromEntries(
     Object.entries(toRaw(props.constraints)).map(([key, value]) => {
@@ -185,18 +181,15 @@ const counts = computed(() => {
 const visibleGroups = computed(() =>
   props.groups
     .filter(g => !selectedGroupIds.value.length || selectedGroupIds.value.includes(g.id))
-    .map(g => ({
-      ...g,
-      cards: g.cards.filter(c =>
+    .map(g => {
+      const items = g.cards.filter(c =>
         (stateFilter.value === 'all' || effectiveState(c) === stateFilter.value)
         && (!term.value || c.searchText.includes(term.value)),
-      ),
-      expanded: !collapsedGroups.value.has(g.id),
-    }))
-    .filter(g => g.cards.length > 0),
+      );
+      return { id: g.id, label: g.label, items, count: items.length };
+    })
+    .filter(g => g.items.length > 0),
 );
-
-const visibleTotal = computed(() => visibleGroups.value.reduce((sum, g) => sum + g.cards.length, 0));
 
 function toggleGroupShortcut(id: string) {
   selectedGroupIds.value = selectedGroupIds.value.includes(id)
@@ -204,11 +197,9 @@ function toggleGroupShortcut(id: string) {
     : [...selectedGroupIds.value, id];
 }
 
-function toggleGroupExpanded(id: string) {
-  const next = new Set(collapsedGroups.value);
-  if (next.has(id)) next.delete(id);
-  else next.add(id);
-  collapsedGroups.value = next;
+function clearFilters() {
+  selectedGroupIds.value = [];
+  stateFilter.value = 'all';
 }
 
 function cardValueTone(card: CalculatorBuffCard) {
@@ -224,184 +215,179 @@ function cardValueTone(card: CalculatorBuffCard) {
 </script>
 
 <template>
-  <WorkbenchDialog title="增益约束" center-title sticky-footer @close="emit('close')">
+  <GroupedPickerDialog
+    v-model:search="query"
+    title="增益约束"
+    sticky-footer
+    root-class="an-reverse-buff-picker"
+    shortcuts-class="buff-shortcuts"
+    shortcuts-label="筛选增益状态与来源"
+    group-class="buff-group"
+    grid-class="buff-options"
+    search-label="搜索增益"
+    search-placeholder="搜索增益名称、来源或效果…"
+    :groups="visibleGroups"
+    empty-title="当前队伍暂无可选增益"
+    empty-filtered-title="没有匹配的增益"
+    :has-active-filter="Boolean(term) || selectedGroupIds.length > 0 || stateFilter !== 'all'"
+    @clear-empty="clearFilters"
+    @close="emit('close')"
+  >
     <template #header-leading>
       <button type="button" class="ui-action soft" data-size="md" @click="draft = {}">全部重置</button>
     </template>
 
-    <div class="an-reverse-buff-picker">
-      <LibraryToolbar v-model="query" hide-sort hide-filter label="搜索增益" placeholder="搜索增益名称、来源或效果…" />
+    <template #shortcuts>
+      <button
+        type="button"
+        :aria-pressed="!selectedGroupIds.length && stateFilter === 'all'"
+        @click="clearFilters"
+      >全部</button>
+      <button
+        type="button"
+        class="state-shortcut"
+        data-state="on"
+        :aria-pressed="stateFilter === 'on'"
+        @click="stateFilter = stateFilter === 'on' ? 'all' : 'on'"
+      >生效 <span class="shortcut-count">{{ counts.on }}</span></button>
+      <button
+        type="button"
+        class="state-shortcut"
+        data-state="unknown"
+        data-tone="hydro"
+        :aria-pressed="stateFilter === 'unknown'"
+        @click="stateFilter = stateFilter === 'unknown' ? 'all' : 'unknown'"
+      >未知 <span class="shortcut-count">{{ counts.unknown }}</span></button>
+      <button
+        type="button"
+        class="state-shortcut"
+        data-state="off"
+        data-tone="pyro"
+        :aria-pressed="stateFilter === 'off'"
+        @click="stateFilter = stateFilter === 'off' ? 'all' : 'off'"
+      >未生效 <span class="shortcut-count">{{ counts.off }}</span></button>
+      <button
+        v-for="group in groups"
+        :key="group.id"
+        type="button"
+        :aria-pressed="selectedGroupIds.includes(group.id)"
+        @click="toggleGroupShortcut(group.id)"
+      >{{ group.label }} <span class="shortcut-count">{{ group.cards.length }}</span></button>
+    </template>
 
-      <div class="buff-shortcuts" role="group" aria-label="筛选增益状态与来源">
-        <button
-          type="button"
-          :aria-pressed="!selectedGroupIds.length && stateFilter === 'all'"
-          @click="selectedGroupIds = []; stateFilter = 'all'"
-        >全部</button>
-        <button
-          type="button"
-          class="state-shortcut"
-          data-state="on"
-          :aria-pressed="stateFilter === 'on'"
-          @click="stateFilter = stateFilter === 'on' ? 'all' : 'on'"
-        >生效 <span class="shortcut-count">{{ counts.on }}</span></button>
-        <button
-          type="button"
-          class="state-shortcut"
-          data-state="unknown"
-          :aria-pressed="stateFilter === 'unknown'"
-          @click="stateFilter = stateFilter === 'unknown' ? 'all' : 'unknown'"
-        >未知 <span class="shortcut-count">{{ counts.unknown }}</span></button>
-        <button
-          type="button"
-          class="state-shortcut"
-          data-state="off"
-          :aria-pressed="stateFilter === 'off'"
-          @click="stateFilter = stateFilter === 'off' ? 'all' : 'off'"
-        >未生效 <span class="shortcut-count">{{ counts.off }}</span></button>
-        <button
-          v-for="group in groups"
-          :key="group.id"
-          type="button"
-          :aria-pressed="selectedGroupIds.includes(group.id)"
-          @click="toggleGroupShortcut(group.id)"
-        >{{ group.label }} <span class="shortcut-count">{{ group.cards.length }}</span></button>
-      </div>
-
-      <section v-for="group in visibleGroups" :key="group.id" :aria-label="group.label" class="buff-group">
-        <h3>
-          <button
-            class="group-toggle"
-            type="button"
-            :aria-expanded="group.expanded"
-            :aria-controls="`${panelId}-${group.id}`"
-            @click="toggleGroupExpanded(group.id)"
+    <template #group-body="{ group, panelId }">
+      <div
+        v-for="card in group.items"
+        :key="card.key"
+        class="reverse-buff-card"
+        :data-state="effectiveState(card)"
+        :class="{ muted: !card.relevant }"
+      >
+        <div class="reverse-buff-head">
+          <CalculatorChoiceCard
+            :name="card.primary.name"
+            :alias="card.primary.alias"
+            :code="card.primary.code"
+            :origin-tag="card.primary.originTag"
+            :origin-tone="card.relevant ? buffOriginTone(card.primary) : 'neutral'"
+            :portrait-tone="card.relevant ? buffOriginTone(card.primary) : 'neutral'"
+            :source="card.primary.source"
+            :scope-tag="buffScopeInfo(card.primary.recipientScope ?? 'owner')?.label"
+            :scope-tone="card.relevant ? buffScopeInfo(card.primary.recipientScope ?? 'owner')?.tone : 'neutral'"
+            :note="card.note"
+            :note-tone="card.relevant ? cardValueTone(card) : 'neutral'"
+            :value="card.valueText"
+            :value-tone="cardValueTone(card)"
+            :muted="!card.relevant"
           >
-            <span class="chevron" aria-hidden="true" />
-            {{ group.label }} <span class="count">{{ group.cards.length }}</span>
-          </button>
-        </h3>
-        <div v-show="group.expanded" :id="`${panelId}-${group.id}`" class="buff-options">
+            <template #icon>
+              <GameIcon
+                :kind="card.primary.icon.kind"
+                :id="card.primary.icon.id"
+                :monochrome="card.primary.icon.kind === 'constellations' || card.primary.icon.kind === 'buffs'"
+                :size="card.primary.icon.kind === 'elements' ? 28 : 38"
+              >
+                <template #fallback><GameIcon kind="stats" id="elementalMastery" :size="30" /></template>
+              </GameIcon>
+            </template>
+          </CalculatorChoiceCard>
+        </div>
+        <div class="reverse-buff-footer">
+          <ChoiceGroup
+            joined
+            small
+            :tone="effectiveState(card) === 'on' ? 'anemo' : effectiveState(card) === 'off' ? 'electro' : 'hydro'"
+            :label="`${buffDisplayName(card.primary)}状态`"
+            :model-value="effectiveState(card)"
+            :options="stateOptions"
+            @update:model-value="setCardState(card, $event as ReverseBuffLockState)"
+          />
           <div
-            v-for="card in group.cards"
-            :key="card.key"
-            class="reverse-buff-card"
-            :data-state="effectiveState(card)"
-            :class="{ muted: !card.relevant }"
+            v-if="effectiveState(card) === 'on' && (card.tiers?.length || editableFieldsForCard(card).length)"
+            class="reverse-buff-controls"
           >
-            <div class="reverse-buff-head">
-              <CalculatorChoiceCard
-                :name="card.primary.name"
-                :alias="card.primary.alias"
-                :code="card.primary.code"
-                :origin-tag="card.primary.originTag"
-                :origin-tone="card.relevant ? buffOriginTone(card.primary) : 'neutral'"
-                :portrait-tone="card.relevant ? buffOriginTone(card.primary) : 'neutral'"
-                :source="card.primary.source"
-                :scope-tag="buffScopeInfo(card.primary.recipientScope ?? 'owner')?.label"
-                :scope-tone="card.relevant ? buffScopeInfo(card.primary.recipientScope ?? 'owner')?.tone : 'neutral'"
-                :note="card.note"
-                :note-tone="card.relevant ? cardValueTone(card) : 'neutral'"
-                :value="card.valueText"
-                :value-tone="cardValueTone(card)"
-                :muted="!card.relevant"
-              >
-                <template #icon>
-                  <GameIcon
-                    :kind="card.primary.icon.kind"
-                    :id="card.primary.icon.id"
-                    :monochrome="card.primary.icon.kind === 'constellations' || card.primary.icon.kind === 'buffs'"
-                    :size="card.primary.icon.kind === 'elements' ? 28 : 38"
-                  >
-                    <template #fallback><GameIcon kind="stats" id="elementalMastery" :size="30" /></template>
-                  </GameIcon>
-                </template>
-              </CalculatorChoiceCard>
+            <div v-if="card.tiers?.length" class="buff-tiers" role="group" aria-label="生效档位">
+              <button
+                v-for="tier in card.tiers"
+                :key="tier.id"
+                type="button"
+                class="buff-tier-btn"
+                :aria-pressed="activeTierId(card) === tier.id"
+                @click="selectTier(card, tier)"
+              >{{ tier.label }}</button>
             </div>
-            <div class="reverse-buff-footer">
-              <ChoiceGroup
-                joined
-                small
-                :tone="effectiveState(card) === 'on' ? 'anemo' : effectiveState(card) === 'off' ? 'electro' : 'hydro'"
-                :label="`${buffDisplayName(card.primary)}状态`"
-                :model-value="effectiveState(card)"
-                :options="stateOptions"
-                @update:model-value="setCardState(card, $event as ReverseBuffLockState)"
-              />
-              <div
-                v-if="effectiveState(card) === 'on' && (card.tiers?.length || editableFieldsForCard(card).length)"
-                class="reverse-buff-controls"
-              >
-                <div v-if="card.tiers?.length" class="buff-tiers" role="group" aria-label="生效档位">
-                  <button
-                    v-for="tier in card.tiers"
-                    :key="tier.id"
-                    type="button"
-                    class="buff-tier-btn"
-                    :aria-pressed="activeTierId(card) === tier.id"
-                    @click="selectTier(card, tier)"
-                  >{{ tier.label }}</button>
+            <div v-if="editableFieldsForCard(card).length" class="buff-fields">
+              <template v-for="field in editableFieldsForCard(card)" :key="calculatorFieldKey(field)">
+                <div v-if="field.type.kind === 'quantity' && field.type.unit === 'count'" class="buff-field">
+                  <label :for="`${panelId}-${card.key}-${field.key}`">{{ field.displayLabel }}</label>
+                  <NumberStepper
+                    :input-id="`${panelId}-${card.key}-${field.key}`"
+                    :label="field.displayLabel"
+                    :model-value="Number(readFieldValue(card, field)) || 0"
+                    :minimum="0"
+                    :maximum="fieldMax(card, field)"
+                    @update:model-value="field.type.kind === 'quantity' && setFieldValue(card, field, { ...field.type, value: $event })"
+                  />
                 </div>
-                <div v-if="editableFieldsForCard(card).length" class="buff-fields">
-                  <template v-for="field in editableFieldsForCard(card)" :key="calculatorFieldKey(field)">
-                    <div v-if="field.type.kind === 'quantity' && field.type.unit === 'count'" class="buff-field">
-                      <label :for="`${panelId}-${card.key}-${field.key}`">{{ field.displayLabel }}</label>
-                      <NumberStepper
-                        :input-id="`${panelId}-${card.key}-${field.key}`"
-                        :label="field.displayLabel"
-                        :model-value="Number(readFieldValue(card, field)) || 0"
-                        :minimum="0"
-                        :maximum="fieldMax(card, field)"
-                        @update:model-value="field.type.kind === 'quantity' && setFieldValue(card, field, { ...field.type, value: $event })"
-                      />
-                    </div>
-                    <label v-else class="buff-field">
-                      <span>{{ field.displayLabel }}</span>
-                      <select
-                        v-if="field.type.kind !== 'quantity'"
-                        :value="String(readFieldValue(card, field))"
-                        @change="onInputField(card, field, $event)"
-                      >
-                        <template v-if="field.type.kind === 'boolean'">
-                          <option value="true">是</option>
-                          <option value="false">否</option>
-                        </template>
-                        <template v-else>
-                          <option v-for="val in field.type.values" :key="val" :value="val">{{ buffEnumLabel(val) }}</option>
-                        </template>
-                      </select>
-                      <input
-                        v-else
-                        type="number"
-                        min="0"
-                        :max="fieldMax(card, field)"
-                        step="any"
-                        :value="readFieldValue(card, field)"
-                        @change="onInputField(card, field, $event)"
-                      >
-                    </label>
-                  </template>
-                </div>
-              </div>
+                <label v-else class="buff-field">
+                  <span>{{ field.displayLabel }}</span>
+                  <select
+                    v-if="field.type.kind !== 'quantity'"
+                    :value="String(readFieldValue(card, field))"
+                    @change="onInputField(card, field, $event)"
+                  >
+                    <template v-if="field.type.kind === 'boolean'">
+                      <option value="true">是</option>
+                      <option value="false">否</option>
+                    </template>
+                    <template v-else>
+                      <option v-for="val in field.type.values" :key="val" :value="val">{{ buffEnumLabel(val) }}</option>
+                    </template>
+                  </select>
+                  <input
+                    v-else
+                    type="number"
+                    min="0"
+                    :max="fieldMax(card, field)"
+                    step="any"
+                    :value="readFieldValue(card, field)"
+                    @change="onInputField(card, field, $event)"
+                  >
+                </label>
+              </template>
             </div>
           </div>
         </div>
-      </section>
-
-      <LibraryEmptyState
-        v-if="!visibleTotal"
-        title="当前队伍暂无可选增益"
-        filtered-title="没有匹配的增益"
-        :filtered="Boolean(term) || selectedGroupIds.length > 0 || stateFilter !== 'all'"
-        @clear="query = ''; selectedGroupIds = []; stateFilter = 'all'"
-      />
-    </div>
+      </div>
+    </template>
 
     <template #footer>
-      <div class="an-reverse-buff-footer">
-        <span class="buff-footer-count">生效 {{ counts.on }} 项 未知 {{ counts.unknown }} 项 排除 {{ counts.off }} 项</span>
+      <div class="ui-picker-footer an-reverse-buff-footer">
+        <span class="ui-picker-footer-count buff-footer-count">
+          生效 {{ counts.on }} 项 未知 {{ counts.unknown }} 项 排除 {{ counts.off }} 项
+        </span>
         <button type="button" class="ui-action" data-accent="anemo" @click="emit('apply', draft)">应用约束</button>
       </div>
     </template>
-  </WorkbenchDialog>
+  </GroupedPickerDialog>
 </template>

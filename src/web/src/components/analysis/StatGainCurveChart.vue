@@ -96,10 +96,10 @@ const activeReadouts = computed(() =>
 </script>
 
 <template>
-  <div class="an-curve-column an-tone-host">
-    <div class="curve-head">
+  <div class="an-curve-column">
+    <div class="ui-panel-head curve-head">
       <h3 class="subblock-title">{{ title || '1～10 条收益曲线' }}</h3>
-      <div class="legend-list" role="group" aria-label="曲线图例">
+      <div class="ui-control-row legend-list" role="group" aria-label="曲线图例">
         <button
           v-for="entry in entries"
           :key="entry.stat"
@@ -125,7 +125,7 @@ const activeReadouts = computed(() =>
       @chart-click="onChartClick"
     />
 
-    <div class="step-selector" role="group" aria-label="选择追加词条数">
+    <div class="ui-control-row step-selector" role="group" aria-label="选择追加词条数">
       <button
         v-for="step in chartSteps"
         :key="step"
@@ -136,9 +136,9 @@ const activeReadouts = computed(() =>
       >{{ step }}</button>
     </div>
 
-    <div class="chart-readout">
+    <div class="ui-control-row chart-readout">
       <span class="readout-title">追加 {{ activeRoll }} 条</span>
-      <div v-if="activeReadouts.length" class="readout-items">
+      <div v-if="activeReadouts.length" class="ui-control-row readout-items">
         <span
           v-for="item in activeReadouts"
           :key="item.stat"

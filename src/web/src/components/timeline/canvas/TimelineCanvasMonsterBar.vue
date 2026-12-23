@@ -87,6 +87,7 @@ function segmentTooltip(seg: ProjectedEnemySegment, index: number): string {
         orientation === 'horizontal' ? 'monster-res-bar' : 'v-monster-res-bar',
         { base: seg.isBase, custom: !seg.isBase },
       ]"
+      data-tone="pyro"
       :data-enemy-segment-id="seg.segmentId ?? seg.id"
       :style="orientation === 'horizontal'
         ? { left: `${pxAt(seg.startMs)}px`, width: `${Math.max(88, pxAt(segmentEndMs(seg, idx)) - pxAt(seg.startMs))}px` }

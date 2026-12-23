@@ -176,10 +176,10 @@ function numericStep(min: number, max: number | undefined, integer: boolean | un
 </script>
 
 <template>
-  <div v-if="visible" class="calculator-conditions" role="group" aria-label="本击设定">
+  <div v-if="visible" class="ui-section-stack calculator-conditions" role="group" aria-label="本击设定">
     <div class="calculator-fields">
-      <div v-if="hasSelectedChoice && !standalone && reactionChoices.length > 1" class="condition-field">
-        <span class="condition-label">反应</span>
+      <div v-if="hasSelectedChoice && !standalone && reactionChoices.length > 1" class="ui-field-group condition-field">
+        <span class="ui-truncate condition-label">反应</span>
         <SingleSelectPicker
           label="反应"
           :model-value="reactionType"
@@ -189,8 +189,8 @@ function numericStep(min: number, max: number | undefined, integer: boolean | un
         />
       </div>
 
-      <div v-if="standalone?.family === 'swirl'" class="condition-field">
-        <span class="condition-label">扩散元素</span>
+      <div v-if="standalone?.family === 'swirl'" class="ui-field-group condition-field">
+        <span class="ui-truncate condition-label">扩散元素</span>
         <SingleSelectPicker
           label="扩散元素"
           :model-value="standalone.element"
@@ -201,8 +201,8 @@ function numericStep(min: number, max: number | undefined, integer: boolean | un
         />
       </div>
 
-      <div v-if="standalone?.family === 'stellar-swirl'" class="condition-field">
-        <span class="condition-label">星扩散伤害段</span>
+      <div v-if="standalone?.family === 'stellar-swirl'" class="ui-field-group condition-field">
+        <span class="ui-truncate condition-label">星扩散伤害段</span>
         <SingleSelectPicker
           label="星扩散伤害段"
           :model-value="stellarStage?.id ?? ''"
@@ -213,8 +213,8 @@ function numericStep(min: number, max: number | undefined, integer: boolean | un
         />
       </div>
 
-      <div v-if="hasCoordinatedDealer && actors?.length" class="condition-field">
-        <span class="condition-label">当前站场角色</span>
+      <div v-if="hasCoordinatedDealer && actors?.length" class="ui-field-group condition-field">
+        <span class="ui-truncate condition-label">当前站场角色</span>
         <SingleSelectPicker
           label="当前站场角色"
           :model-value="coordinatedDealerId"
@@ -224,8 +224,8 @@ function numericStep(min: number, max: number | undefined, integer: boolean | un
         />
       </div>
 
-      <div v-if="infusionChoices.length" class="condition-field">
-        <span class="condition-label">队伍附魔</span>
+      <div v-if="infusionChoices.length" class="ui-field-group condition-field">
+        <span class="ui-truncate condition-label">队伍附魔</span>
         <SingleSelectPicker
           label="队伍附魔"
           :model-value="partyInfusion"
@@ -242,8 +242,8 @@ function numericStep(min: number, max: number | undefined, integer: boolean | un
         </SingleSelectPicker>
       </div>
 
-      <div v-if="personalInfusionSpec" class="condition-field">
-        <span class="condition-label">自身附魔</span>
+      <div v-if="personalInfusionSpec" class="ui-field-group condition-field">
+        <span class="ui-truncate condition-label">自身附魔</span>
         <SingleSelectPicker
           label="自身附魔"
           :model-value="String(personalInfusion)"
@@ -260,8 +260,8 @@ function numericStep(min: number, max: number | undefined, integer: boolean | un
         </SingleSelectPicker>
       </div>
 
-      <div v-if="absorbedElementSpec" class="condition-field">
-        <span class="condition-label">转化元素</span>
+      <div v-if="absorbedElementSpec" class="ui-field-group condition-field">
+        <span class="ui-truncate condition-label">转化元素</span>
         <SingleSelectPicker
           label="转化元素"
           :model-value="absorbedElement"
@@ -278,8 +278,8 @@ function numericStep(min: number, max: number | undefined, integer: boolean | un
         </SingleSelectPicker>
       </div>
 
-      <div v-if="radianceSpec" class="condition-field">
-        <span class="condition-label">星辉状态</span>
+      <div v-if="radianceSpec" class="ui-field-group condition-field">
+        <span class="ui-truncate condition-label">星辉状态</span>
         <SingleSelectPicker
           label="星辉状态"
           :model-value="radianceMode"
@@ -289,9 +289,9 @@ function numericStep(min: number, max: number | undefined, integer: boolean | un
         />
       </div>
 
-      <div v-for="input in hitInputs" :key="input.id" class="condition-field">
-        <label v-if="input.id !== 'counterCharge'" class="condition-label" :for="`${idPrefix}-input-${input.id}`">{{ inputLabel(input.id) }}</label>
-        <span v-else class="condition-label">{{ inputLabel(input.id) }}</span>
+      <div v-for="input in hitInputs" :key="input.id" class="ui-field-group condition-field">
+        <label v-if="input.id !== 'counterCharge'" class="ui-truncate condition-label" :for="`${idPrefix}-input-${input.id}`">{{ inputLabel(input.id) }}</label>
+        <span v-else class="ui-truncate condition-label">{{ inputLabel(input.id) }}</span>
         <SingleSelectPicker
           v-if="input.id === 'counterCharge'"
           :label="inputLabel(input.id)"
@@ -314,9 +314,9 @@ function numericStep(min: number, max: number | undefined, integer: boolean | un
         />
       </div>
 
-      <div v-for="field in extraEventFields" :key="field.key" class="condition-field">
-        <label v-if="field.type.kind !== 'enum'" class="condition-label" :for="`${idPrefix}-extra-${field.key}`">{{ extraFieldLabel(field) }}</label>
-        <span v-else class="condition-label">{{ extraFieldLabel(field) }}</span>
+      <div v-for="field in extraEventFields" :key="field.key" class="ui-field-group condition-field">
+        <label v-if="field.type.kind !== 'enum'" class="ui-truncate condition-label" :for="`${idPrefix}-extra-${field.key}`">{{ extraFieldLabel(field) }}</label>
+        <span v-else class="ui-truncate condition-label">{{ extraFieldLabel(field) }}</span>
         <SingleSelectPicker
           v-if="field.type.kind === 'enum'"
           :label="extraFieldLabel(field)"

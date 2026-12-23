@@ -244,7 +244,7 @@ const formatNumber = (value: number | null | undefined) =>
   <div class="timeline-damage-calculator">
     <!-- 1. 基础信息（伤害卡 + 生效增益卡 + 本击设定） -->
     <section class="library-section calculator-basics" :aria-labelledby="`${idPrefix}-basics-title`">
-      <header class="result-heading">
+      <header class="ui-panel-head result-heading">
         <DisclosureHeading
           title="基础信息"
           :title-id="`${idPrefix}-basics-title`"
@@ -329,7 +329,7 @@ const formatNumber = (value: number | null | undefined) =>
 
     <!-- 2. 时间轴记录（排第二块，与动作/增益浮窗统一） -->
     <section class="library-section timeline-record-section" :aria-labelledby="`${idPrefix}-timeline-title`">
-      <header class="result-heading">
+      <header class="ui-panel-head result-heading">
         <DisclosureHeading
           title="时间轴记录"
           :title-id="`${idPrefix}-timeline-title`"
@@ -338,7 +338,7 @@ const formatNumber = (value: number | null | undefined) =>
           @toggle="timelineExpanded = !timelineExpanded"
         />
         <div class="timeline-record-actions">
-          <span v-if="selectedDerivedParentLabel" class="derived-parent-chip" :title="`所属组合：${selectedDerivedParentLabel}`">
+          <span v-if="selectedDerivedParentLabel" class="ui-truncate derived-parent-chip" :title="`所属组合：${selectedDerivedParentLabel}`">
             {{ selectedDerivedParentLabel }}
           </span>
           <button
@@ -383,7 +383,7 @@ const formatNumber = (value: number | null | undefined) =>
 
     <!-- 3. 伤害结果（暴击/期望 + 乘区拆解） -->
     <section class="library-section calculator-result" :aria-labelledby="`${idPrefix}-result-title`">
-      <header class="result-heading">
+      <header class="ui-panel-head result-heading">
         <DisclosureHeading
           title="伤害结果"
           :title-id="`${idPrefix}-result-title`"
@@ -429,7 +429,8 @@ const formatNumber = (value: number | null | undefined) =>
         </div>
         <div
           v-if="selectedResult?.value == null && diagnosis.blockingErrors.length"
-          class="missing-panel"
+          class="ui-status-banner missing-panel"
+          data-tone="pyro"
           role="region"
           aria-label="计算阻断"
         >

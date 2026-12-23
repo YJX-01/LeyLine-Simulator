@@ -229,6 +229,7 @@ defineExpose({
             type="button"
             class="avatar-tile"
             :data-element="actor.build?.character.identity.element ?? actor.element ?? 'anemo'"
+            :data-tone="actor.build?.character.identity.element ?? actor.element ?? 'anemo'"
             :aria-pressed="!(focusLayer === 'buffs' && focusGlobalBuffs) && actorId === actor.id"
             :title="actorTitle(actor, index)"
             @click="emit('select-actor', actor.id)"
@@ -241,7 +242,7 @@ defineExpose({
             />
             <kbd v-if="actorShortcut(index)" class="axis-kbd squad-num" data-ui-badge="mini">{{ actorShortcut(index) }}</kbd>
             <span v-if="onFieldActorId === actor.id" class="onfield-dot" aria-hidden="true"></span>
-            <span class="axis-sr-only">{{ actor.name ?? actor.build?.character.identity.name ?? `队员${index + 1}` }}</span>
+            <span class="sr-only">{{ actor.name ?? actor.build?.character.identity.name ?? `队员${index + 1}` }}</span>
           </button>
         </div>
         <div v-else class="roster-empty">

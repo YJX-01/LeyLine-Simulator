@@ -58,7 +58,7 @@ const emit = defineEmits<{
     <template v-if="buffIcons.length">
       <span class="buff-slot-head">
         <strong>{{ heading }}</strong>
-        <span class="buff-count-badge">{{ buffIcons.length }} 项</span>
+        <span class="buff-count-badge" data-tone="anemo">{{ buffIcons.length }} 项</span>
       </span>
       <span class="buff-icons" aria-hidden="true">
         <span
@@ -78,7 +78,7 @@ const emit = defineEmits<{
           </GameIcon>
         </span>
       </span>
-      <span v-if="!hideTooltip" :id="tooltipId" role="tooltip">
+      <span v-if="!hideTooltip" :id="tooltipId" role="tooltip" data-tone="geo">
         <span class="buff-tooltip-corners" aria-hidden="true">
           <i v-for="corner in ['top-left', 'top-right', 'bottom-right', 'bottom-left']" :key="corner" :class="corner" />
         </span>
@@ -104,7 +104,7 @@ const emit = defineEmits<{
     <template v-if="buffIcons.length">
       <span class="buff-slot-head">
         <strong>{{ heading }}</strong>
-        <span class="buff-count-badge">{{ buffIcons.length }} 项</span>
+        <span class="buff-count-badge" data-tone="anemo">{{ buffIcons.length }} 项</span>
       </span>
       <span class="buff-icons" aria-hidden="true">
         <span
@@ -124,7 +124,7 @@ const emit = defineEmits<{
           </GameIcon>
         </span>
       </span>
-      <span v-if="!hideTooltip" :id="tooltipId" role="tooltip">
+      <span v-if="!hideTooltip" :id="tooltipId" role="tooltip" data-tone="geo">
         <span class="buff-tooltip-corners" aria-hidden="true">
           <i v-for="corner in ['top-left', 'top-right', 'bottom-right', 'bottom-left']" :key="corner" :class="corner" />
         </span>

@@ -19,10 +19,10 @@ const modifiedCount = computed(() =>
 </script>
 
 <template>
-  <section id="timeline-shortcut-settings" class="tl-shortcut-settings shortcut-settings" aria-labelledby="timeline-shortcut-settings-title">
-    <header>
+  <section id="timeline-shortcut-settings" class="ui-section-stack tl-shortcut-settings shortcut-settings" aria-labelledby="timeline-shortcut-settings-title">
+    <header class="ui-panel-head">
       <h2 id="timeline-shortcut-settings-title">时间轴快捷键</h2>
-      <div class="header-actions">
+      <div class="ui-control-row header-actions">
         <button
           type="button"
           class="ui-action soft"
@@ -72,7 +72,7 @@ const modifiedCount = computed(() =>
 
       <div class="shortcut-settings-row">
         <h3>自定义键位</h3>
-        <div class="shortcut-summary-line">
+        <div class="ui-control-row shortcut-summary-line">
           <span>{{ modifiedCount > 0 ? `已自定义 ${modifiedCount} 项键位` : '全部使用默认键位' }}</span>
           <button
             type="button"

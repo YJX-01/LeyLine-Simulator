@@ -114,29 +114,30 @@ function entryTooltip(entry: EffectAttributionResult['entries'][number]): string
 </script>
 
 <template>
-  <section class="library-section an-panel an-tone-host" aria-label="增益边际贡献">
+  <section class="library-section an-panel" aria-label="增益边际贡献">
     <header class="analysis-panel-head">
       <h2>增益边际贡献</h2>
       <span v-if="loading" class="library-page-status" role="status">计算中</span>
-      <span v-else-if="sortedEntries.length" class="analysis-badge">{{ sortedEntries.length }} 项生效</span>
+      <span v-else-if="sortedEntries.length" class="ui-meta-pill analysis-badge">{{ sortedEntries.length }} 项生效</span>
     </header>
 
-    <p v-if="!sortedEntries.length" class="analysis-empty" :role="loading ? 'status' : undefined">
+    <p v-if="!sortedEntries.length" class="ui-empty-banner analysis-empty" :role="loading ? 'status' : undefined">
       {{ loading ? '正在计算…' : (isMultiRecord ? '当前选区无额外增益' : '当前命中无额外增益') }}
     </p>
 
-    <ul v-else class="buff-list">
+    <ul v-else class="ui-plain-list buff-list">
       <li
         v-for="entry in sortedEntries"
         :key="entry.id"
         class="buff-row"
         :class="`tone-${resolveEntryTone(entry)}`"
+        :data-tone="resolveEntryTone(entry)"
         :title="entryTooltip(entry)"
       >
-        <div class="buff-meta">
+        <div class="ui-control-row buff-meta">
           <span class="buff-label">{{ entry.label }}</span>
           <span v-if="entry.source" class="source-pill">{{ entry.source }}</span>
-          <span v-if="coverageText(entry)" class="coverage-pill">{{ coverageText(entry) }}</span>
+          <span v-if="coverageText(entry)" class="ui-meta-pill coverage-pill">{{ coverageText(entry) }}</span>
         </div>
         <span class="buff-track" aria-hidden="true">
           <i :style="{ width: barWidth(entry) }" />

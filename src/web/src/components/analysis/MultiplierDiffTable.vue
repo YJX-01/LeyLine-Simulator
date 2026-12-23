@@ -63,24 +63,28 @@ function bucketTooltip(bucket: MultiplierDiffResult['buckets'][number]): string 
 </script>
 
 <template>
-  <div class="an-subblock an-diff-table an-tone-host">
-    <div class="subblock-head">
+  <div class="ui-section-stack an-subblock an-diff-table">
+    <div class="ui-panel-head subblock-head">
       <h3 class="subblock-title">乘区涨跌对比</h3>
       <span
-        class="analysis-badge"
-        :class="diff.totalRatioChange >= 0 ? 'is-anemo' : 'is-pyro'"
+        class="ui-tone-chip analysis-badge"
+        :data-tone="diff.totalRatioChange >= 0 ? 'anemo' : 'pyro'"
         :title="diffTotalTooltip(diff)"
       >总提升 {{ formatSignedPercent(diff.totalRatioChange) }}</span>
     </div>
 
-    <ul class="diff-list">
+    <ul class="ui-plain-list diff-list">
       <li
         v-for="bucket in diff.buckets"
         :key="bucket.id"
         class="diff-row"
         :title="bucketTooltip(bucket)"
       >
-        <span class="diff-label" :class="`tone-${bucketToneToElement[bucket.tone] ?? 'anemo'}`">
+        <span
+          class="diff-label"
+          :class="`tone-${bucketToneToElement[bucket.tone] ?? 'anemo'}`"
+          :data-tone="bucketToneToElement[bucket.tone] ?? 'anemo'"
+        >
           <span class="bucket-dot" aria-hidden="true" />
           <span>{{ bucket.label }}</span>
         </span>

@@ -333,7 +333,7 @@ function commitNumericRaw(rawDisplay: number) {
       </header>
       <div :id="`${idPrefix}-timeline-body`" v-show="timelineExpanded" class="inspector-section-body">
         <fieldset class="state-edit-fields" :disabled="locked">
-          <legend class="axis-sr-only">状态区间</legend>
+          <legend class="sr-only">状态区间</legend>
 
           <div class="state-time-grid">
             <label>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref, useId, watch } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import type { EvaluationResult, Project, Value } from '@leyline/schema';
 import {
   buildTimelineStateCardView,
@@ -12,11 +12,9 @@ import {
 } from '../../../domain/timeline';
 import { actorLabel } from '../../../domain/shared/workbench-labels';
 import CalculatorChoiceCard from '../../calculator/CalculatorChoiceCard.vue';
-import LibraryEmptyState from '../../library/LibraryEmptyState.vue';
-import LibraryToolbar from '../../library/LibraryToolbar.vue';
 import GameIcon from '../../ui/GameIcon.vue';
+import GroupedPickerDialog from '../../ui/GroupedPickerDialog.vue';
 import NumberStepper from '../../ui/NumberStepper.vue';
-import WorkbenchDialog from '../../ui/WorkbenchDialog.vue';
 
 const props = withDefaults(defineProps<{
   project: Project;
@@ -33,11 +31,9 @@ const emit = defineEmits<{
   close: [];
 }>();
 
-const panelId = useId();
 const query = ref('');
 const term = computed(() => query.value.trim().toLowerCase());
 const selectedActorId = ref('');
-const collapsedGroups = ref(new Map<string, boolean>());
 
 const startSec = ref(Number((props.cursorMs / 1000).toFixed(2)));
 const customDurationSec = ref<number | ''>('');
@@ -109,7 +105,7 @@ const allGroups = computed(() => {
         searchText: `${option.label} ${option.key} ${actorName} ${card.originTag} ${card.valueText ?? ''} ${card.note ?? ''}`.toLowerCase(),
       };
     });
-    groups.push({ actorId: actor.id, actorName, items });
+    groups.push({ id: actor.id, label: actorName, actorId: actor.id, actorName, items });
   }
   return groups;
 });
@@ -117,20 +113,14 @@ const allGroups = computed(() => {
 const visibleGroups = computed(() =>
   allGroups.value
     .filter(group => !selectedActorId.value || group.actorId === selectedActorId.value)
-    .map(group => ({
-      ...group,
-      items: group.items.filter(entry => !term.value || entry.searchText.includes(term.value)),
-      expanded: !(collapsedGroups.value.get(group.actorId) ?? false),
-    }))
+    .map(group => {
+      const items = group.items.filter(entry => !term.value || entry.searchText.includes(term.value));
+      return { ...group, items, count: items.length };
+    })
     .filter(group => group.items.length > 0),
 );
 
 const totalCount = computed(() => allGroups.value.reduce((sum, group) => sum + group.items.length, 0));
-const visibleCount = computed(() => visibleGroups.value.reduce((sum, group) => sum + group.items.length, 0));
-
-function toggleGroup(actorId: string, expanded: boolean) {
-  collapsedGroups.value.set(actorId, expanded);
-}
 
 function selectState(group: { actorId: string }, option: ActorStateVariableOption) {
   const parsedStart = Number.isFinite(startSec.value) && startSec.value >= 0
@@ -149,141 +139,117 @@ function selectState(group: { actorId: string }, option: ActorStateVariableOptio
 </script>
 
 <template>
-  <WorkbenchDialog
+  <GroupedPickerDialog
+    v-model:search="query"
     title="选择状态"
-    center-title
     sticky-footer
+    root-class="tl-state-picker state-picker"
+    shortcuts-class="state-shortcuts"
+    shortcuts-label="按角色筛选状态"
+    group-class="state-group"
+    grid-class="state-options"
+    search-only
+    search-label="搜索状态"
+    search-placeholder="搜索角色、状态名称或绑定效果…"
+    :groups="visibleGroups"
+    empty-title="当前队伍暂无可添加的角色状态"
+    empty-filtered-title="没有匹配的状态"
+    :has-active-filter="Boolean(term || selectedActorId)"
+    @clear-empty="selectedActorId = ''"
     @close="emit('close')"
   >
-    <div class="tl-state-picker state-picker">
-      <LibraryToolbar
-        v-model="query"
-        search-only
-        hide-sort
-        label="搜索状态"
-        placeholder="搜索角色、状态名称或绑定效果…"
-      />
+    <template v-if="allGroups.length > 1" #shortcuts>
+      <button
+        type="button"
+        :aria-pressed="selectedActorId === ''"
+        @click="selectedActorId = ''"
+      >
+        全部 <span class="shortcut-count">{{ totalCount }}</span>
+      </button>
+      <button
+        v-for="group in allGroups"
+        :key="group.actorId"
+        type="button"
+        :aria-pressed="selectedActorId === group.actorId"
+        @click="selectedActorId = selectedActorId === group.actorId ? '' : group.actorId"
+      >
+        {{ group.actorName }} <span class="shortcut-count">{{ group.items.length }}</span>
+      </button>
+    </template>
 
-      <div v-if="allGroups.length > 1" class="state-shortcuts" role="group" aria-label="按角色筛选状态">
+    <template #group-body="{ group }">
+      <div v-for="entry in group.items" :key="entry.key" class="state-entry" data-card-action="select">
         <button
           type="button"
-          :aria-pressed="selectedActorId === ''"
-          @click="selectedActorId = ''"
+          class="state-card-trigger"
+          @click="selectState(group, entry.option)"
         >
-          全部 <span class="shortcut-count">{{ totalCount }}</span>
+          <CalculatorChoiceCard
+            :name="entry.card.name"
+            :origin-tag="entry.card.originTag"
+            :origin-tone="entry.card.originTone"
+            :portrait-tone="entry.card.portraitTone"
+            :source="entry.card.source"
+            :scope-tag="entry.card.scopeTag"
+            :scope-tone="entry.card.scopeTone"
+            :meta-tag="entry.card.metaTag"
+            :note="entry.card.note"
+            :value="entry.card.valueText"
+            :value-tone="entry.card.valueTone"
+          >
+            <template #icon>
+              <GameIcon
+                kind="characters"
+                :id="entry.card.characterId"
+                :name="entry.card.source"
+                :size="38"
+              />
+            </template>
+          </CalculatorChoiceCard>
         </button>
-        <button
-          v-for="group in allGroups"
-          :key="group.actorId"
-          type="button"
-          :aria-pressed="selectedActorId === group.actorId"
-          @click="selectedActorId = selectedActorId === group.actorId ? '' : group.actorId"
-        >
-          {{ group.actorName }} <span class="shortcut-count">{{ group.items.length }}</span>
-        </button>
-      </div>
 
-      <section v-for="group in visibleGroups" :key="group.actorId" :aria-label="group.actorName" class="state-group">
-        <h3>
-          <button
-            class="group-toggle"
-            type="button"
-            :aria-expanded="group.expanded"
-            :aria-controls="`${panelId}-${group.actorId}`"
-            @click="toggleGroup(group.actorId, group.expanded)"
-          >
-            <span class="chevron" aria-hidden="true"></span>
-            {{ group.actorName }} <span class="count">{{ group.items.length }}</span>
-          </button>
-        </h3>
-        <div v-show="group.expanded" :id="`${panelId}-${group.actorId}`" class="state-options">
-          <div
-            v-for="entry in group.items"
-            :key="entry.key"
-            class="state-entry"
-            data-card-action="select"
-          >
+        <div v-if="entry.hasInlineControls" class="state-card-controls">
+          <div v-if="entry.presets.length" class="state-tiers" role="group" :aria-label="`${entry.option.label}常用数值`">
+            <button
+              v-for="preset in entry.presets"
+              :key="preset.label"
+              type="button"
+              class="state-tier-btn"
+              :aria-pressed="stateValuesEqual(draftValueFor(group.actorId, entry.option), preset.value)"
+              @click.stop="setDraftValue(group.actorId, entry.option, preset.value)"
+            >{{ preset.label }}</button>
+          </div>
+          <div v-if="entry.option.type.kind === 'quantity'" class="state-field-row">
+            <NumberStepper
+              :label="entry.option.isRatio ? `${entry.option.label}（%）` : entry.option.label"
+              :model-value="numericDisplayFor(group.actorId, entry.option)"
+              :minimum="0"
+              :maximum="maxDisplayFor(entry.option)"
+              :step="entry.option.isRatio ? 5 : 1"
+              :allow-decimal="!entry.option.type.integer && entry.option.type.unit !== 'count'"
+              @update:model-value="setNumericDraft(group.actorId, entry.option, $event)"
+            />
             <button
               type="button"
-              class="state-card-trigger"
-              @click="selectState(group, entry.option)"
-            >
-              <CalculatorChoiceCard
-                :name="entry.card.name"
-                :origin-tag="entry.card.originTag"
-                :origin-tone="entry.card.originTone"
-                :portrait-tone="entry.card.portraitTone"
-                :source="entry.card.source"
-                :scope-tag="entry.card.scopeTag"
-                :scope-tone="entry.card.scopeTone"
-                :meta-tag="entry.card.metaTag"
-                :note="entry.card.note"
-                :value="entry.card.valueText"
-                :value-tone="entry.card.valueTone"
-              >
-                <template #icon>
-                  <GameIcon
-                    kind="characters"
-                    :id="entry.card.characterId"
-                    :name="entry.card.source"
-                    :size="38"
-                  />
-                </template>
-              </CalculatorChoiceCard>
-            </button>
-
-            <div v-if="entry.hasInlineControls" class="state-card-controls">
-              <div v-if="entry.presets.length" class="state-tiers" role="group" :aria-label="`${entry.option.label}常用数值`">
-                <button
-                  v-for="preset in entry.presets"
-                  :key="preset.label"
-                  type="button"
-                  class="state-tier-btn"
-                  :aria-pressed="stateValuesEqual(draftValueFor(group.actorId, entry.option), preset.value)"
-                  @click.stop="setDraftValue(group.actorId, entry.option, preset.value)"
-                >{{ preset.label }}</button>
-              </div>
-              <div v-if="entry.option.type.kind === 'quantity'" class="state-field-row">
-                <NumberStepper
-                  :label="entry.option.isRatio ? `${entry.option.label}（%）` : entry.option.label"
-                  :model-value="numericDisplayFor(group.actorId, entry.option)"
-                  :minimum="0"
-                  :maximum="maxDisplayFor(entry.option)"
-                  :step="entry.option.isRatio ? 5 : 1"
-                  :allow-decimal="!entry.option.type.integer && entry.option.type.unit !== 'count'"
-                  @update:model-value="setNumericDraft(group.actorId, entry.option, $event)"
-                />
-                <button
-                  type="button"
-                  class="ui-action soft state-insert-btn"
-                  data-size="sm"
-                  data-accent="hydro"
-                  @click.stop="selectState(group, entry.option)"
-                >添加</button>
-              </div>
-            </div>
+              class="ui-action soft state-insert-btn"
+              data-size="sm"
+              data-accent="hydro"
+              @click.stop="selectState(group, entry.option)"
+            >添加</button>
           </div>
         </div>
-      </section>
-
-      <LibraryEmptyState
-        v-if="!visibleCount"
-        title="当前队伍暂无可添加的角色状态"
-        filtered-title="没有匹配的状态"
-        :filtered="Boolean(term || selectedActorId)"
-        @clear="query = ''; selectedActorId = ''"
-      />
-    </div>
+      </div>
+    </template>
 
     <template #footer>
-      <div class="tl-state-picker-footer state-actions timeline-footer">
-        <span class="state-footer-count">共 {{ totalCount }} 项状态</span>
-        <div class="interval-bar" role="group" aria-label="生效区间设置">
-          <label class="interval-field">
+      <div class="ui-picker-footer tl-state-picker-footer state-actions timeline-footer">
+        <span class="ui-picker-footer-count state-footer-count">共 {{ totalCount }} 项状态</span>
+        <div class="ui-picker-interval-bar interval-bar" role="group" aria-label="生效区间设置">
+          <label class="ui-picker-interval-field interval-field">
             <span>起始（秒）</span>
             <input
               v-model.number="startSec"
-              class="interval-input"
+              class="ui-picker-interval-input interval-input"
               type="number"
               min="0"
               max="3600"
@@ -291,11 +257,11 @@ function selectState(group: { actorId: string }, option: ActorStateVariableOptio
               aria-label="状态起始时间（秒）"
             >
           </label>
-          <label class="interval-field">
+          <label class="ui-picker-interval-field interval-field">
             <span>持续（秒）</span>
             <input
               v-model="customDurationSec"
-              class="interval-input"
+              class="ui-picker-interval-input interval-input"
               type="number"
               min="0.1"
               max="3600"
@@ -307,5 +273,5 @@ function selectState(group: { actorId: string }, option: ActorStateVariableOptio
         </div>
       </div>
     </template>
-  </WorkbenchDialog>
+  </GroupedPickerDialog>
 </template>

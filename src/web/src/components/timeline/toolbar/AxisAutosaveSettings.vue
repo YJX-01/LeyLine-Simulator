@@ -23,8 +23,8 @@ const intervalMinutes = computed({
 </script>
 
 <template>
-  <section class="tl-autosave-settings autosave-settings" aria-labelledby="axis-autosave-settings-title">
-    <header>
+  <section class="ui-section-stack tl-autosave-settings autosave-settings" aria-labelledby="axis-autosave-settings-title">
+    <header class="ui-panel-head">
       <h2 id="axis-autosave-settings-title">时间轴自动保存</h2>
       <button type="button" class="ui-action soft" data-size="md" @click="preferences.resetAxisAutosave()">
         恢复默认设置
@@ -45,7 +45,7 @@ const intervalMinutes = computed({
       </div>
       <div class="autosave-row">
         <h3>自动保存间隔</h3>
-        <div class="autosave-field">
+        <div class="ui-control-row autosave-field">
           <NumberStepper
             input-id="axis-autosave-interval"
             :model-value="intervalMinutes"

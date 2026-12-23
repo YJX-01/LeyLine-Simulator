@@ -43,7 +43,7 @@ function onSaveLoadout(candidate: OptimizationCandidateView, actorId?: string) {
 <template>
   <div
     v-if="result && result.status !== 'completed'"
-    class="optimizer-empty-state"
+    class="ui-empty-banner optimizer-empty-state"
     :role="result.status === 'unsupported' ? 'alert' : 'status'"
   >
     <h3>{{ emptyStateTitle }}</h3>
@@ -52,19 +52,19 @@ function onSaveLoadout(candidate: OptimizationCandidateView, actorId?: string) {
 
   <section
     v-else-if="result && result.status === 'completed' && result.candidates.length"
-    class="optimizer-results"
+    class="ui-section-stack optimizer-results"
     aria-label="优化结果列表"
   >
-    <div class="results-summary-bar">
+    <div class="ui-panel-head results-summary-bar">
       <h3>Top-{{ result.candidates.length }} 候选方案</h3>
-      <div class="results-stats">
-        <span class="stat-pill">耗时 {{ formatCount(result.stats.elapsedMs) }} ms</span>
-        <span class="stat-pill">求值 {{ formatCount(result.stats.evaluated) }} 次</span>
-        <span class="stat-pill">剪枝 {{ formatCount(result.stats.pruned) }} 次</span>
+      <div class="ui-control-row results-stats">
+        <span class="ui-meta-pill stat-pill">耗时 {{ formatCount(result.stats.elapsedMs) }} ms</span>
+        <span class="ui-meta-pill stat-pill">求值 {{ formatCount(result.stats.evaluated) }} 次</span>
+        <span class="ui-meta-pill stat-pill">剪枝 {{ formatCount(result.stats.pruned) }} 次</span>
       </div>
     </div>
 
-    <ol class="candidate-list">
+    <ol class="ui-plain-list candidate-list">
       <OptimizerCandidateCard
         v-for="candidate in result.candidates"
         :key="candidate.key"

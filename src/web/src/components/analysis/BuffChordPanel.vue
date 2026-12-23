@@ -62,7 +62,7 @@ const chartOption = computed(() =>
       </div>
     </header>
 
-    <p v-if="!hasContent" class="analysis-empty" :role="loading ? 'status' : undefined">
+    <p v-if="!hasContent" class="ui-empty-banner analysis-empty" :role="loading ? 'status' : undefined">
       {{ loading ? '正在计算…' : '暂无可绘制的增益作用关系' }}
     </p>
 

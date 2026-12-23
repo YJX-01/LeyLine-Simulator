@@ -71,17 +71,17 @@ function readNumericValue(event: Event): number {
 </script>
 
 <template>
-  <header class="optimizer-head">
-    <div class="optimizer-title-group">
+  <header class="ui-panel-head optimizer-head">
+    <div class="ui-panel-title-group optimizer-title-group">
       <h2>圣遗物优化</h2>
-      <span class="objective-badge">{{ objectiveLabel || '优化目标：期望伤害' }}</span>
+      <span class="ui-meta-pill objective-badge" data-tone="anemo">{{ objectiveLabel || '优化目标：期望伤害' }}</span>
       <span
         v-if="effectiveBaselineDisplay !== null"
-        class="baseline-badge"
+        class="ui-meta-pill baseline-badge"
         :title="exactDamageTooltip(effectiveBaselineDisplay)"
       >当前基准 {{ formatExpected(effectiveBaselineDisplay) }}</span>
     </div>
-    <div class="optimizer-head-actions">
+    <div class="ui-panel-controls optimizer-head-actions">
       <button
         v-if="hasResult && !running"
         type="button"
@@ -108,20 +108,21 @@ function readNumericValue(event: Event): number {
     </div>
   </header>
 
-  <div class="optimizer-config">
+  <div class="ui-section-stack optimizer-config">
     <slot />
 
-    <section class="config-block" aria-label="背包范围与搜索算法">
-      <div class="config-block-head">
+    <section class="ui-panel-section config-block" aria-label="背包范围与搜索算法">
+      <div class="ui-panel-head config-block-head">
         <h3>背包范围与搜索算法</h3>
         <span
-          class="candidate-count-badge"
+          class="ui-meta-pill candidate-count-badge"
           :class="{ 'is-low': previewCandidateCount < 5 }"
+          :data-tone="previewCandidateCount < 5 ? 'geo' : 'hydro'"
         >候选圣遗物 {{ formatCount(previewCandidateCount) }} 件</span>
       </div>
 
       <div class="scope-and-mode-grid">
-        <div class="scope-toggles" role="group" aria-label="背包过滤开关">
+        <div class="ui-control-row scope-toggles" role="group" aria-label="背包过滤开关">
           <label class="toggle-item">
             <input
               :checked="onlyMaxLevel"
@@ -157,7 +158,7 @@ function readNumericValue(event: Event): number {
         </div>
 
         <div class="scope-selects">
-          <label class="inline-select-field">
+          <label class="ui-field-group inline-select-field">
             <span>最低强化等级</span>
             <select
               :value="minLevelSelect"
@@ -174,9 +175,9 @@ function readNumericValue(event: Event): number {
             </select>
           </label>
 
-          <div class="search-mode-field">
+          <div class="ui-field-group search-mode-field">
             <span class="field-caption">搜索算法模式</span>
-            <div class="search-mode-controls">
+            <div class="ui-control-row search-mode-controls">
               <ChoiceGroup
                 joined
                 small
@@ -209,8 +210,8 @@ function readNumericValue(event: Event): number {
     </section>
   </div>
 
-  <section v-if="running" class="optimizer-progress" aria-label="优化计算进度">
-    <div class="progress-head">
+  <section v-if="running" class="ui-status-banner optimizer-progress" data-tone="hydro" aria-label="优化计算进度">
+    <div class="ui-panel-head progress-head">
       <span class="progress-phase" role="status">{{ progressPhaseLabel }}</span>
       <strong class="progress-percent">{{ progressPercent }}%</strong>
     </div>
@@ -223,18 +224,18 @@ function readNumericValue(event: Event): number {
     >
       <i :style="{ width: `${progressPercent}%` }" />
     </div>
-    <dl class="progress-metrics">
-      <div class="progress-metric">
-        <dt>已求值节点</dt>
-        <dd>{{ formatCount(progress?.evaluated ?? 0) }}</dd>
+    <dl class="ui-kpi-grid progress-metrics">
+      <div class="ui-kpi-card progress-metric">
+        <dt class="ui-kpi-label">已求值节点</dt>
+        <dd class="ui-kpi-value">{{ formatCount(progress?.evaluated ?? 0) }}</dd>
       </div>
-      <div class="progress-metric">
-        <dt>剪枝节点</dt>
-        <dd>{{ formatCount(progress?.pruned ?? 0) }}</dd>
+      <div class="ui-kpi-card progress-metric">
+        <dt class="ui-kpi-label">剪枝节点</dt>
+        <dd class="ui-kpi-value">{{ formatCount(progress?.pruned ?? 0) }}</dd>
       </div>
-      <div class="progress-metric">
-        <dt>当前最优期望</dt>
-        <dd class="is-accent">{{ progress?.bestScore ? formatExpected(progress.bestScore) : '—' }}</dd>
+      <div class="ui-kpi-card progress-metric">
+        <dt class="ui-kpi-label">当前最优期望</dt>
+        <dd class="ui-kpi-value is-accent">{{ progress?.bestScore ? formatExpected(progress.bestScore) : '—' }}</dd>
       </div>
     </dl>
   </section>

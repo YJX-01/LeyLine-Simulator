@@ -103,6 +103,7 @@ function checkboxLabel(): string {
             type="button"
             class="buff-lock-icon"
             :class="{ 'is-unlocked': unlocked }"
+            :data-tone="unlocked ? 'hydro' : 'geo'"
             :disabled="readonly"
             :aria-label="readonly ? `${checkboxLabel()}：固有生效` : unlocked ? `${checkboxLabel()}：已解锁，再次点击取消生效` : `${checkboxLabel()}：固有生效，点击解锁`"
             :title="readonly ? '固有生效' : unlocked ? '已解锁，再次点击取消生效' : '固有生效，点击解锁'"

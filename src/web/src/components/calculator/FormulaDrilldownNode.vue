@@ -27,8 +27,31 @@ const emit = defineEmits<{
   'select-state': [index: number];
 }>();
 
+const formulaToneMap: Record<FormulaTone, string> = {
+  base: 'anemo',
+  bonus: 'pyro',
+  crit: 'geo',
+  defense: 'hydro',
+  resistance: 'cryo',
+  reaction: 'electro',
+  elevation: 'dendro',
+  stat: 'hydro',
+  white: 'cryo',
+  percent: 'geo',
+  flat: 'pyro',
+  artifact: 'electro',
+  mastery: 'electro',
+  authority: 'geo',
+  buff: 'dendro',
+  neutral: 'neutral',
+};
+
 function toneClass(tone?: FormulaTone): string {
   return `tone-${tone ?? 'neutral'}`;
+}
+
+function toneAttr(tone?: FormulaTone): string {
+  return formulaToneMap[tone ?? 'neutral'] ?? 'neutral';
 }
 
 function isFractionNode(node: FormulaNode): boolean {
@@ -97,10 +120,11 @@ function cardInlineMeta(item: FormulaNode): string | undefined {
   <section
     class="cascade-layer"
     :class="[toneClass(tone), { 'is-root': depth === 0, 'is-compact': compact }]"
+    :data-tone="toneAttr(tone)"
     :data-depth="depth"
     :data-node-id="node.id"
   >
-    <header v-if="depth > 0 || showHeader" class="layer-header">
+    <header v-if="depth > 0 || showHeader" class="ui-panel-head layer-header">
       <div class="layer-title-group">
         <span class="layer-title">{{ node.label }}</span>
         <span class="layer-eq" aria-hidden="true">=</span>
@@ -142,6 +166,7 @@ function cardInlineMeta(item: FormulaNode): string | undefined {
         type="button"
         class="state-pill"
         :class="{ 'is-active': stateIndex === activeStateIndex }"
+        :data-tone="stateIndex === activeStateIndex ? 'electro' : undefined"
         :aria-pressed="stateIndex === activeStateIndex"
         :title="state.value != null && formatExactValue(state.value, node.format) !== formatCompactValue(state.value, node.format) ? `精确值：${formatExactValue(state.value, node.format)}` : undefined"
         @click="emit('select-state', stateIndex)"
@@ -176,6 +201,7 @@ function cardInlineMeta(item: FormulaNode): string | undefined {
                 toneClass(item.tone ?? tone),
                 { 'is-active': selectedChildId === item.id },
               ]"
+              :data-tone="toneAttr(item.tone ?? tone)"
               :aria-expanded="selectedChildId === item.id"
               :title="exactTooltip(item, itemIndex, node.kind)"
               @click="emit('select', item, depth)"
@@ -200,6 +226,7 @@ function cardInlineMeta(item: FormulaNode): string | undefined {
               v-else
               class="formula-card is-leaf"
               :class="toneClass(item.tone ?? tone)"
+              :data-tone="toneAttr(item.tone ?? tone)"
               :title="exactTooltip(item, itemIndex, node.kind)"
             >
               <span class="card-top">

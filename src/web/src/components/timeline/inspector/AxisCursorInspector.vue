@@ -154,7 +154,7 @@ function buffMetaTag(entry: TimelineCursorBuffEntry): string | undefined {
 
       <section
         v-if="buffSnapshot.permanent.length"
-        class="cursor-permanent-section"
+        class="ui-section-stack cursor-permanent-section"
         :aria-labelledby="`${idPrefix}-perm-title`"
       >
         <DisclosureHeading
@@ -219,7 +219,7 @@ function buffMetaTag(entry: TimelineCursorBuffEntry): string | undefined {
   <div v-else class="cursor-panel-view" data-testid="cursor-panel-view">
     <p v-if="!hasActors" class="cursor-empty">载入队伍后即可查看角色面板</p>
     <template v-else-if="activeActor">
-      <div class="cursor-actor-bar">
+      <div class="ui-panel-head cursor-actor-bar">
         <span class="actor-identity">
           <GameIcon
             kind="characters"
@@ -227,7 +227,7 @@ function buffMetaTag(entry: TimelineCursorBuffEntry): string | undefined {
             :name="activeActorName"
             :size="24"
           />
-          <strong class="actor-name">{{ activeActorName }}</strong>
+          <strong class="ui-truncate actor-name">{{ activeActorName }}</strong>
         </span>
         <StatusBadge
           class="field-badge"

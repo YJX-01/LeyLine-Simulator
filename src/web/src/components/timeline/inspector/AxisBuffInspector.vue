@@ -314,7 +314,7 @@ function updateRevisionValue(instanceId: string, unit: Extract<Value, { kind: 'q
       </header>
       <div :id="`${idPrefix}-timeline-body`" v-show="timelineExpanded" class="inspector-section-body">
         <fieldset v-if="hasEditControls" class="buff-edit-fields" :disabled="locked">
-      <legend class="axis-sr-only">状态与区间控制</legend>
+      <legend class="sr-only">状态与区间控制</legend>
 
       <div v-if="isConfirmedEditable" class="buff-time-grid">
         <label>

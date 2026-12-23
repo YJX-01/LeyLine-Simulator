@@ -70,7 +70,7 @@ function onDragEnd() {
 
 <template>
   <WorkbenchDialog title="分析区块顺序" size="filter" @close="emit('close')">
-    <ul class="an-layout-list" aria-label="伤害分析区块排序列表" @dragleave="onListDragLeave">
+    <ul class="ui-plain-list an-layout-list" aria-label="伤害分析区块排序列表" @dragleave="onListDragLeave">
       <li
         v-for="(item, index) in items"
         :key="item.id"
@@ -87,11 +87,11 @@ function onDragEnd() {
       >
         <span class="order-handle" aria-hidden="true">⋮⋮</span>
         <span class="order-index">{{ index + 1 }}</span>
-        <div class="order-title-group">
+        <div class="ui-control-row order-title-group">
           <span class="order-label">{{ item.label }}</span>
-          <span v-if="item.timelineOnly && !isTimelineSource" class="order-scope-tag">仅时间轴</span>
+          <span v-if="item.timelineOnly && !isTimelineSource" class="ui-meta-pill order-scope-tag">仅时间轴</span>
         </div>
-        <div class="order-actions">
+        <div class="ui-control-row order-actions">
           <button
             type="button"
             class="ui-action soft"
@@ -115,7 +115,7 @@ function onDragEnd() {
     </ul>
 
     <template #footer>
-      <div class="an-layout-footer">
+      <div class="ui-panel-head an-layout-footer">
         <button
           type="button"
           class="ui-muted-button"

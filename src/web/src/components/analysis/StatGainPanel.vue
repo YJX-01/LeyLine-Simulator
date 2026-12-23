@@ -229,7 +229,7 @@ const heatmapOption = computed(() => {
 </script>
 
 <template>
-  <section class="library-section an-panel an-panel--spacious an-tone-host" aria-label="词条边际收益">
+  <section class="library-section an-panel an-panel--spacious" aria-label="词条边际收益">
     <header class="analysis-panel-head">
       <div class="head-title-group">
         <h2>词条边际收益</h2>
@@ -278,13 +278,13 @@ const heatmapOption = computed(() => {
       </div>
     </header>
 
-    <p v-if="!hasVisibleRows" class="analysis-empty" :role="loading ? 'status' : undefined">
+    <p v-if="!hasVisibleRows" class="ui-empty-banner analysis-empty" :role="loading ? 'status' : undefined">
       {{ loading ? '正在计算…' : (isTeamOverview ? '暂无有效词条收益' : '当前角色暂无有效词条收益') }}
     </p>
 
     <div v-else class="stat-gain-grid">
       <div class="rank-column">
-        <div class="subblock-head">
+        <div class="ui-panel-head subblock-head">
           <h3 class="subblock-title">
             {{ isTeamOverview ? '全队 +1 词条排行' : '+1 词条排行' }}
           </h3>
@@ -297,7 +297,7 @@ const heatmapOption = computed(() => {
             {{ teamRankExpanded ? `收起至前 ${TEAM_RANK_LIMIT} 项` : `展开全部 ${allTeamRankRows.length} 项` }}
           </button>
         </div>
-        <ul v-if="isTeamOverview" class="rank-list">
+        <ul v-if="isTeamOverview" class="ui-plain-list rank-list">
           <li v-for="row in teamRankRows" :key="row.key" class="rank-item">
             <button
               type="button"
@@ -307,7 +307,7 @@ const heatmapOption = computed(() => {
               :aria-pressed="row.actorId === activeActorBreakdown?.actorId"
               @click="curveActorId = row.actorId"
             >
-              <span class="actor-pill">{{ row.actorName }}</span>
+              <span class="ui-truncate actor-pill">{{ row.actorName }}</span>
               <span class="rank-stat">{{ statLabel(row.entry.stat) }}</span>
               <span class="rank-track" aria-hidden="true">
                 <i :style="{ width: barWidth(row.teamRatio) }" />
@@ -320,7 +320,7 @@ const heatmapOption = computed(() => {
             </button>
           </li>
         </ul>
-        <ul v-else class="rank-list">
+        <ul v-else class="ui-plain-list rank-list">
           <li
             v-for="entry in sortedEntries"
             :key="entry.stat"

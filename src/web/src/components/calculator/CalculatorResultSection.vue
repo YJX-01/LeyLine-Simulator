@@ -71,7 +71,7 @@ const emit = defineEmits<{
 
 <template>
   <section class="library-section calculator-result" aria-label="计算结果">
-    <header class="result-heading">
+    <header class="ui-panel-head result-heading">
       <DisclosureHeading title="伤害结果" controls="calculator-result-details" :expanded="expanded" @toggle="emit('toggle-expanded')" />
       <div class="library-page-actions">
         <span v-if="showWorking" class="library-page-status" role="status">计算中…</span>

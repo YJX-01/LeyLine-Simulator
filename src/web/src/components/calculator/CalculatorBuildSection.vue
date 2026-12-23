@@ -37,7 +37,7 @@ const artifactItems = computed(() => props.entries.flatMap(entry => entry.item ?
 
 <template>
   <section v-if="character?.build" class="library-section calculator-build" aria-label="角色配置">
-    <header class="result-heading">
+    <header class="ui-panel-head result-heading">
       <DisclosureHeading title="角色配置" :controls="bodyId" :expanded="expanded" @toggle="emit('toggle-expanded')" />
       <button v-if="showCandidatePicker" class="ui-action soft" data-size="md" @click="emit('open-candidate')">试配队员</button>
     </header>

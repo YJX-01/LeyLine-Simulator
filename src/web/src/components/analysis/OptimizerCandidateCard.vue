@@ -49,10 +49,14 @@ const applyLabel = computed(() => (props.source === 'timeline' ? '应用到时�
 </script>
 
 <template>
-  <li class="candidate-card" :class="{ 'is-top1': candidate.rank === 1 }">
-    <header class="candidate-header">
-      <div class="candidate-identity">
-        <span class="rank-badge" :class="{ 'is-top1': candidate.rank === 1 }">第 {{ candidate.rank }} 名</span>
+  <li class="ui-panel-section candidate-card" :class="{ 'is-top1': candidate.rank === 1 }">
+    <header class="ui-panel-head candidate-header">
+      <div class="ui-control-row candidate-identity">
+        <span
+          class="ui-tone-chip rank-badge"
+          :class="{ 'is-top1': candidate.rank === 1 }"
+          :data-tone="candidate.rank === 1 ? 'anemo' : 'neutral'"
+        >第 {{ candidate.rank }} 名</span>
         <template v-if="isTeamCandidate">
           <div class="candidate-set-meta">
             <strong class="candidate-set-name">整队联合方案（{{ candidate.actors!.length }} 名队员无冲突）</strong>
@@ -69,16 +73,16 @@ const applyLabel = computed(() => (props.source === 'timeline' ? '应用到时�
         </template>
       </div>
 
-      <div class="candidate-damage-group">
+      <div class="ui-control-row candidate-damage-group">
         <div class="damage-readout">
-          <span class="readout-label">{{ damageLabel }}</span>
+          <span class="ui-kpi-meta readout-label">{{ damageLabel }}</span>
           <strong
             class="candidate-damage"
             :title="exactDamageTooltip(candidate.expectedDamage)"
           >{{ formatExpected(candidate.expectedDamage) }}</strong>
         </div>
         <div v-if="candidate.delta !== null && candidate.deltaPercent !== null" class="damage-readout">
-          <span class="readout-label">较当前基准</span>
+          <span class="ui-kpi-meta readout-label">较当前基准</span>
           <strong
             class="candidate-delta"
             :class="deltaToneClass(candidate.delta)"
@@ -92,14 +96,14 @@ const applyLabel = computed(() => (props.source === 'timeline' ? '应用到时�
       <section
         v-for="actorChoice in candidate.actors"
         :key="actorChoice.actorId"
-        class="team-actor-block"
+        class="ui-panel-section team-actor-block"
         :aria-label="`${actorChoice.actorName} 圣遗物方案`"
       >
-        <div class="team-actor-head">
+        <div class="ui-control-row team-actor-head">
           <strong class="team-actor-name">{{ actorChoice.actorName }}</strong>
           <ArtifactSetSummary :artifacts="actorChoice.pieces" :size="36" />
           <span class="team-actor-set">{{ formatCandidateSetSummary(actorChoice.setCounts, setNameMap) }}</span>
-          <div class="team-actor-actions">
+          <div class="ui-control-row team-actor-actions">
             <button
               type="button"
               class="ui-action soft"
@@ -169,7 +173,7 @@ const applyLabel = computed(() => (props.source === 'timeline' ? '应用到时�
       />
     </template>
 
-    <footer class="candidate-actions">
+    <footer class="ui-control-row candidate-actions">
       <button
         type="button"
         class="ui-action soft"

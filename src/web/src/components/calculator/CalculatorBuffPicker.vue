@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useId } from 'vue';
+import { computed, ref } from 'vue';
 import type { AttributePanel, CombatConditions, DamageRequest, DamageResult } from '@leyline/schema';
 import {
   buffScopeInfo,
@@ -7,6 +7,7 @@ import {
   type BuffOriginFilter,
   type BuffRecipientScope,
   type CalculatorBuff,
+  type CalculatorBuffCard,
   type CalculatorFactField,
   type CalculatorFactSetting,
 } from '../../domain/calculator';
@@ -22,13 +23,9 @@ import {
 import '../../styles/domain-calculator.css';
 import CalculatorBuffCardItem from './CalculatorBuffCard.vue';
 import CalculatorChoiceCard from './CalculatorChoiceCard.vue';
-import LibraryEmptyState from '../library/LibraryEmptyState.vue';
-import LibraryToolbar from '../library/LibraryToolbar.vue';
 import ChoiceGroup from '../ui/ChoiceGroup.vue';
-import FilterActions from '../ui/FilterActions.vue';
-import FilterPanel from '../ui/FilterPanel.vue';
 import GameIcon from '../ui/GameIcon.vue';
-import WorkbenchDialog from '../ui/WorkbenchDialog.vue';
+import GroupedPickerDialog from '../ui/GroupedPickerDialog.vue';
 
 const props = withDefaults(defineProps<{
   mode?: 'calculator' | 'timeline';
@@ -78,13 +75,6 @@ const emit = defineEmits<{
 }>();
 
 const dialogTitle = computed(() => props.title ?? (props.readonly ? '本击生效增益' : '选择增益'));
-const shellProps = computed(() =>
-  props.inline
-    ? { class: 'buff-picker-inline-shell' }
-    : { title: dialogTitle.value, centerTitle: true, stickyFooter: true },
-);
-const shellEvents = computed(() => (props.inline ? {} : { close: () => emit('close') }));
-const panelId = useId();
 const filterOpen = ref(false);
 
 const {
@@ -106,7 +96,6 @@ const {
   activeCount,
   visibleCalcGroups,
   visibleTimelineGroups,
-  visibleTotalCount,
   isTimelineItemActive,
   toggleShortcut,
   toggleGroup,
@@ -148,11 +137,21 @@ const {
       }
 ));
 
-const visibleGroups = computed(() =>
+const visibleGroups = computed(() => (
   isTimelineMode.value
-    ? visibleTimelineGroups.value.map(group => ({ id: group.id, label: group.label, expanded: group.expanded, count: group.items.length, timeline: group.items, calc: [] }))
-    : visibleCalcGroups.value.map(group => ({ id: group.id, label: group.label, expanded: group.expanded, count: group.cards.length, timeline: [], calc: group.cards })),
-);
+    ? visibleTimelineGroups.value.map(group => ({
+        id: group.id, label: group.label, expanded: group.expanded, count: group.items.length,
+        items: group.items as readonly (CalculatorBuffCard | TimelineQuickBuffOption)[],
+        timeline: group.items as readonly TimelineQuickBuffOption[], calc: [] as readonly CalculatorBuffCard[],
+      }))
+    : visibleCalcGroups.value.map(group => ({
+        id: group.id, label: group.label, expanded: group.expanded, count: group.cards.length,
+        items: group.cards as readonly (CalculatorBuffCard | TimelineQuickBuffOption)[],
+        timeline: [] as readonly TimelineQuickBuffOption[], calc: group.cards as readonly CalculatorBuffCard[],
+      }))
+));
+
+const showShortcuts = computed(() => shortcuts.value.length > 0 && (!props.activeOnly || shortcuts.value.length > 1));
 
 function clearGroupAndStateFilters() {
   selectedGroups.value = [];
@@ -170,141 +169,124 @@ function apply() {
 </script>
 
 <template>
-  <component :is="inline ? 'div' : WorkbenchDialog" v-bind="shellProps" v-on="shellEvents">
-    <div class="buff-picker" :class="{ 'is-inline': inline }">
-      <LibraryToolbar
-        v-model="query"
-        :search-only="inline"
-        hide-sort
-        :filter-count="filterCount"
-        label="搜索增益"
-        placeholder="搜索增益名称、别名、来源或效果…"
-        @filter="filterOpen = true"
-        @reset="resetFilters"
-      />
-      <div v-if="shortcuts.length && (!activeOnly || shortcuts.length > 1)" class="buff-shortcuts" role="group" aria-label="快捷定位增益来源">
-        <button type="button" :aria-pressed="!selectedGroups.length && activeStateFilter === 'all'" @click="clearGroupAndStateFilters">全部</button>
+  <GroupedPickerDialog
+    v-model:search="query"
+    v-model:filter-open="filterOpen"
+    :inline="inline"
+    :title="dialogTitle"
+    :sticky-footer="!inline"
+    :dialog-class="inline ? 'buff-picker-inline-shell' : undefined"
+    root-class="buff-picker"
+    shortcuts-class="buff-shortcuts"
+    shortcuts-label="快捷定位增益来源"
+    group-class="buff-group"
+    grid-class="buff-options"
+    search-label="搜索增益"
+    search-placeholder="搜索增益名称、别名、来源或效果…"
+    :search-only="inline"
+    :show-filter-toggle="!inline"
+    :filter-count="filterCount"
+    filter-title="筛选增益"
+    :groups="visibleGroups"
+    :empty-title="isTimelineMode ? '当前队伍暂无可记录增益' : '当前配装与伤害没有可选增益'"
+    empty-filtered-title="没有匹配的增益"
+    :has-active-filter="hasActiveFilter"
+    @toggle-group="toggleGroup"
+    @reset-filters="resetFilters"
+    @close="emit('close')"
+  >
+    <template v-if="showShortcuts" #shortcuts>
+      <button type="button" :aria-pressed="!selectedGroups.length && activeStateFilter === 'all'" @click="clearGroupAndStateFilters">全部</button>
+      <button v-if="!activeOnly" type="button" class="active-shortcut" data-tone="hydro" :aria-pressed="activeStateFilter === 'active'" @click="activeStateFilter = activeStateFilter === 'active' ? 'all' : 'active'">
+        已生效 <span class="shortcut-count">{{ activeCount }}</span>
+      </button>
+      <button v-for="item in shortcuts" :key="item.id" type="button" :data-group="item.id" :aria-pressed="selectedGroups.includes(item.id)" @click="toggleShortcut(item.id)">
+        {{ item.label }} <span class="shortcut-count">{{ item.count }}</span>
+      </button>
+    </template>
+
+    <template #group-body="{ group, panelId }">
+      <template v-if="!isTimelineMode">
+        <CalculatorBuffCardItem
+          v-for="card in group.calc"
+          :key="card.key"
+          :card="card"
+          :panel-id="panelId"
+          :unlocked="isUnlocked(card)"
+          :readonly="readonly"
+          :note="cardNoteWithHints(card)"
+          :field-value="fieldValue"
+          @lock-click="handleLockClick(card)"
+          @toggle="toggleCard(card, $event)"
+          @select-tier="selectTier(card, $event)"
+          @set-field="(field, event) => setField(card, field, event)"
+          @set-count-field="(field, value) => setCountField(card, field, value)"
+        />
+      </template>
+      <template v-else>
         <button
-          v-if="!activeOnly"
+          v-for="item in group.timeline"
+          :key="item.key"
           type="button"
-          class="active-shortcut"
-          :aria-pressed="activeStateFilter === 'active'"
-          @click="activeStateFilter = activeStateFilter === 'active' ? 'all' : 'active'"
+          class="ui-picker-card buff-card"
+          :class="{ chosen: isTimelineItemActive(item) }"
+          data-card-action="select"
+          @click="selectTimelineChoice(item)"
         >
-          已生效 <span class="shortcut-count">{{ activeCount }}</span>
-        </button>
-        <button v-for="item in shortcuts" :key="item.id" type="button" :data-group="item.id" :aria-pressed="selectedGroups.includes(item.id)" @click="toggleShortcut(item.id)">
-          {{ item.label }} <span class="shortcut-count">{{ item.count }}</span>
-        </button>
-      </div>
-
-      <section v-for="group in visibleGroups" :key="group.id" :aria-label="group.label" class="buff-group">
-        <h3>
-          <button
-            class="group-toggle"
-            type="button"
-            :aria-expanded="group.expanded"
-            :aria-controls="panelId + '-' + group.id"
-            @click="toggleGroup(group.id, group.expanded)"
+          <CalculatorChoiceCard
+            :name="item.display.name"
+            :alias="item.display.alias ?? (item.label !== item.display.name ? item.label : undefined)"
+            :code="item.display.code"
+            :origin-tag="item.display.originTag"
+            :origin-tone="timelineOriginTone(item)"
+            :portrait-tone="timelineOriginTone(item)"
+            :source="item.actorName"
+            :scope-tag="buffScopeInfo(item.recipientScope)?.label"
+            :scope-tone="buffScopeInfo(item.recipientScope)?.tone"
+            :note="item.display.note"
+            :note-tone="timelineValueTone(item)"
+            :value="item.display.valueText"
+            :value-tone="timelineValueTone(item)"
           >
-            <span class="chevron" aria-hidden="true"></span>
-            {{ group.label }} <span class="count">{{ group.count }}</span>
-          </button>
-        </h3>
-        <div v-show="group.expanded" :id="panelId + '-' + group.id" class="buff-options">
-          <template v-if="!isTimelineMode">
-            <CalculatorBuffCardItem
-              v-for="card in group.calc"
-              :key="card.key"
-              :card="card"
-              :panel-id="panelId"
-              :unlocked="isUnlocked(card)"
-              :readonly="readonly"
-              :note="cardNoteWithHints(card)"
-              :field-value="fieldValue"
-              @lock-click="handleLockClick(card)"
-              @toggle="toggleCard(card, $event)"
-              @select-tier="selectTier(card, $event)"
-              @set-field="(field, event) => setField(card, field, event)"
-              @set-count-field="(field, value) => setCountField(card, field, value)"
-            />
-          </template>
-          <template v-else>
-            <button
-              v-for="item in group.timeline"
-              :key="item.key"
-              type="button"
-              class="buff-card"
-              :class="{ chosen: isTimelineItemActive(item) }"
-              data-card-action="select"
-              @click="selectTimelineChoice(item)"
-            >
-              <CalculatorChoiceCard
-                :name="item.display.name"
-                :alias="item.display.alias ?? (item.label !== item.display.name ? item.label : undefined)"
-                :code="item.display.code"
-                :origin-tag="item.display.originTag"
-                :origin-tone="timelineOriginTone(item)"
-                :portrait-tone="timelineOriginTone(item)"
-                :source="item.actorName"
-                :scope-tag="buffScopeInfo(item.recipientScope)?.label"
-                :scope-tone="buffScopeInfo(item.recipientScope)?.tone"
-                :note="item.display.note"
-                :note-tone="timelineValueTone(item)"
-                :value="item.display.valueText"
-                :value-tone="timelineValueTone(item)"
+            <template #icon>
+              <GameIcon
+                :kind="item.display.icon.kind"
+                :id="item.display.icon.id"
+                :monochrome="item.display.icon.kind === 'constellations' || item.display.icon.kind === 'buffs'"
+                :size="item.display.icon.kind === 'elements' ? 28 : 38"
               >
-                <template #icon>
-                  <GameIcon
-                    :kind="item.display.icon.kind"
-                    :id="item.display.icon.id"
-                    :monochrome="item.display.icon.kind === 'constellations' || item.display.icon.kind === 'buffs'"
-                    :size="item.display.icon.kind === 'elements' ? 28 : 38"
-                  >
-                    <template #fallback><GameIcon kind="stats" id="elementalMastery" :size="30" /></template>
-                  </GameIcon>
-                </template>
-                <template v-if="isTimelineItemActive(item)" #trailing>
-                  <span class="buff-active-check" role="img" aria-label="已生效" title="当前播放头时刻已生效" />
-                </template>
-              </CalculatorChoiceCard>
-            </button>
-          </template>
-        </div>
-      </section>
-
-      <LibraryEmptyState
-        v-if="!visibleTotalCount"
-        :title="isTimelineMode ? '当前队伍暂无可记录增益' : '当前配装与伤害没有可选增益'"
-        filtered-title="没有匹配的增益"
-        :filtered="hasActiveFilter"
-        @clear="query = ''; resetFilters()"
-      />
-    </div>
+                <template #fallback><GameIcon kind="stats" id="elementalMastery" :size="30" /></template>
+              </GameIcon>
+            </template>
+            <template v-if="isTimelineItemActive(item)" #trailing>
+              <span class="buff-active-check" role="img" aria-label="已生效" title="当前播放头时刻已生效" />
+            </template>
+          </CalculatorChoiceCard>
+        </button>
+      </template>
+    </template>
 
     <template v-if="!inline" #footer>
-      <div v-if="!isTimelineMode" class="buff-picker-actions">
-        <span class="buff-footer-count">{{ readonly ? `本击已生效 ${activeCount} 项` : `已启用 ${activeCount} 项` }}</span>
+      <div v-if="!isTimelineMode" class="ui-picker-footer buff-picker-actions">
+        <span class="ui-picker-footer-count buff-footer-count">{{ readonly ? `本击已生效 ${activeCount} 项` : `已启用 ${activeCount} 项` }}</span>
         <button v-if="!readonly" type="button" class="ui-action" data-accent="anemo" @click="apply">应用增益</button>
       </div>
-      <div v-else class="buff-picker-actions timeline-footer">
-        <span class="buff-footer-count">当前时刻已生效 {{ activeCount }} 项</span>
-        <div class="interval-bar" role="group" aria-label="覆盖区间设置">
-          <label class="interval-field">
+      <div v-else class="ui-picker-footer buff-picker-actions timeline-footer">
+        <span class="ui-picker-footer-count buff-footer-count">当前时刻已生效 {{ activeCount }} 项</span>
+        <div class="ui-picker-interval-bar interval-bar" role="group" aria-label="覆盖区间设置">
+          <label class="ui-picker-interval-field interval-field">
             <span>起始（秒）</span>
-            <input v-model.number="startSec" class="interval-input" type="number" min="0" max="3600" step="0.1" aria-label="增益起始时间（秒）">
+            <input v-model.number="startSec" class="ui-picker-interval-input interval-input" type="number" min="0" max="3600" step="0.1" aria-label="增益起始时间（秒）">
           </label>
-          <label class="interval-field">
+          <label class="ui-picker-interval-field interval-field">
             <span>持续（秒）</span>
-            <input v-model="customDurationSec" class="interval-input" type="number" min="0.1" max="3600" step="0.5" placeholder="默认" aria-label="增益持续时长（秒）">
+            <input v-model="customDurationSec" class="ui-picker-interval-input interval-input" type="number" min="0.1" max="3600" step="0.5" placeholder="默认" aria-label="增益持续时长（秒）">
           </label>
         </div>
       </div>
     </template>
-  </component>
 
-  <WorkbenchDialog v-if="!inline && filterOpen" title="筛选增益" size="filter" @close="filterOpen = false">
-    <FilterPanel>
+    <template v-if="!inline" #filters>
       <section>
         <h3>生效状态</h3>
         <ChoiceGroup joined :model-value="activeStateFilter" :options="BUFF_ACTIVE_STATE_OPTIONS" label="筛选生效状态" tone="hydro" @update:model-value="activeStateFilter = $event as BuffPickerActiveStateFilter" />
@@ -325,7 +307,6 @@ function apply() {
         <h3>作用范围</h3>
         <ChoiceGroup :model-value="selectedScopes" :options="scopeOptions" label="筛选作用范围" @update:model-value="selectedScopes = $event as BuffRecipientScope[]" />
       </section>
-    </FilterPanel>
-    <template #footer><FilterActions flush @reset="resetFilters" @confirm="filterOpen = false" /></template>
-  </WorkbenchDialog>
+    </template>
+  </GroupedPickerDialog>
 </template>

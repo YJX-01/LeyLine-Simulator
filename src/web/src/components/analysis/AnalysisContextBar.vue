@@ -122,13 +122,13 @@ function commitRangeInputs() {
         :size="48"
       />
       <div class="context-meta">
-        <div class="context-heading">
+        <div class="ui-control-row context-heading">
           <h2 class="context-role">{{ roleName || (isTimeline ? '未命名轴项目' : '未命名角色') }}</h2>
-          <span v-if="teamName" class="context-team">{{ teamName }}</span>
+          <span v-if="teamName" class="ui-meta-pill context-team" data-tone="hydro">{{ teamName }}</span>
           <span v-if="working" class="library-page-status" role="status">计算中</span>
         </div>
 
-        <div v-if="isTimeline" class="timeline-scope-row">
+        <div v-if="isTimeline" class="ui-control-row timeline-scope-row">
           <ChoiceGroup
             joined
             small
@@ -169,10 +169,10 @@ function commitRangeInputs() {
           </div>
         </div>
 
-        <p v-if="selectedLabel" class="context-target">
+        <p v-if="selectedLabel" class="ui-control-row context-target">
           {{ selectedLabel }}<template v-if="standaloneElementLabel">（{{ standaloneElementLabel }}）</template>
           <template v-if="isMultiHit && timelineSummary?.byActor.length">
-            <span v-for="row in timelineSummary.byActor" :key="row.actorId" class="actor-chip">
+            <span v-for="row in timelineSummary.byActor" :key="row.actorId" class="ui-meta-pill actor-chip">
               {{ row.actorName }} {{ row.hitCount }} 段
             </span>
           </template>

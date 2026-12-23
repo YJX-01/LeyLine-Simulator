@@ -175,7 +175,7 @@ function handleCapturePhaseChange(event: Event) {
 
 <template>
   <fieldset class="axis-dock-col edit-fields" :disabled="locked">
-    <legend class="axis-sr-only">记录参数</legend>
+    <legend class="sr-only">记录参数</legend>
 
     <div v-if="isDamage" :class="selected.damage ? 'damage-primary-grid' : 'axis-two-col'">
       <label>

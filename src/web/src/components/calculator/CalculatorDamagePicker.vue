@@ -1,18 +1,23 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, shallowRef, useId, watch } from 'vue';
+import { computed, onMounted, ref, shallowRef, watch } from 'vue';
 import { damageGroupNames, hitChoiceOrder, hitSearchText, type CalculatorHitChoice } from '../../domain/calculator';
 import { damageFamilyLabel, realElementLabel } from '../../domain/shared/workbench-labels';
 import { singleContributorLunarElements, type SingleContributorReaction } from '../../domain/workbench/project-mutations';
-import { calculatorDamageGroups, definitionKey, type ProjectReaction, transformativeElements, transformativeFamilies, type CharacterMetadata, type CalculatorDamageGroup, type CalculationBundle } from '@leyline/schema';
+import {
+  calculatorDamageGroups,
+  definitionKey,
+  transformativeElements,
+  transformativeFamilies,
+  type CalculationBundle,
+  type CalculatorDamageGroup,
+  type CharacterMetadata,
+  type ProjectReaction,
+} from '@leyline/schema';
 import { getReactionCalculationBundle } from '@leyline/game-data';
 import CalculatorDamageCard from './CalculatorDamageCard.vue';
-import LibraryEmptyState from '../library/LibraryEmptyState.vue';
-import LibraryToolbar from '../library/LibraryToolbar.vue';
 import ChoiceGroup from '../ui/ChoiceGroup.vue';
-import FilterActions from '../ui/FilterActions.vue';
-import FilterPanel from '../ui/FilterPanel.vue';
+import GroupedPickerDialog from '../ui/GroupedPickerDialog.vue';
 import SingleSelectPicker from '../ui/SingleSelectPicker.vue';
-import WorkbenchDialog from '../ui/WorkbenchDialog.vue';
 import '../../styles/domain-calculator.css';
 
 export interface DamagePickerActorOption {
@@ -41,7 +46,6 @@ const emit = defineEmits<{
 
 const query = ref('');
 const term = computed(() => query.value.trim().toLowerCase());
-const panelId = useId();
 const filterOpen = ref(false);
 
 type Group = CalculatorDamageGroup | 'common' | 'lunar-reaction' | 'stellar-reaction';
@@ -188,7 +192,7 @@ const groups = computed(() => {
       const familyChoices: SingleContributorReaction[] = id === 'reaction' ? reactions.value : id === 'lunar-reaction' ? lunarReactions.value
         : id === 'stellar-reaction' ? stellarReactions.value : [];
       const count = rows.length + familyChoices.length;
-      return { id, rows, count, familyChoices };
+      return { id, label: groupNames[id], items: rows, rows, count, familyChoices };
     }).filter(group => group.count);
   const firstType = visible.find(group => group.id !== 'common')?.id;
   return visible.map(group => {
@@ -212,8 +216,8 @@ function toggleShortcut(id: Group) {
   filteredExpanded.value.set(id, true);
 }
 
-function toggle(group: Group, expanded: boolean) {
-  (filterCount.value ? filteredExpanded.value : term.value ? searching.value : browsing.value).set(group, !expanded);
+function toggle(group: string, expanded: boolean) {
+  (filterCount.value ? filteredExpanded.value : term.value ? searching.value : browsing.value).set(group as Group, !expanded);
 }
 
 function resetFilters() {
@@ -224,56 +228,76 @@ function resetFilters() {
   filteredExpanded.value.clear();
 }
 </script>
-<template>
-  <WorkbenchDialog title="选择伤害" center-title @close="emit('close')">
-    <template v-if="$slots['header-leading']" #header-leading><slot name="header-leading" /></template>
-    <div class="damage-picker">
-      <LibraryToolbar
-        v-model="query"
-        hide-sort
-        :filter-count="filterCount"
-        label="搜索伤害"
-        placeholder="搜索编号、伤害名称或别名…"
-        @filter="filterOpen = true"
-        @reset="resetFilters"
-      />
-      <div class="damage-shortcuts" role="group" aria-label="快捷定位伤害类型">
-        <button type="button" :aria-pressed="!selectedGroups.length" @click="selectAllGroups">全部</button>
-        <button v-for="id in shortcuts" :key="id" type="button" :data-group="id" :aria-pressed="selectedGroups.includes(id)" @click="toggleShortcut(id)">
-          <span v-if="id === 'common'" class="pin" aria-hidden="true">★</span>{{ groupNames[id] }}
-        </button>
-      </div>
-      <section v-for="group in groups" :key="group.id" :aria-label="groupNames[group.id]">
-        <h3><button class="group-toggle" type="button" :aria-expanded="group.expanded" :aria-controls="panelId + '-' + group.id"
-          @click="toggle(group.id, group.expanded)">
-          <span class="chevron" aria-hidden="true"></span>
-          <span v-if="group.id === 'common'" class="pin" aria-hidden="true">★</span>
-          {{ groupNames[group.id] }} <span class="count">{{ group.count }}</span>
-        </button></h3>
-        <div v-show="group.expanded" :id="panelId + '-' + group.id" class="hit-options">
-          <button v-for="row in group.rows" :key="definitionKey(row.ref.definition) + '/' + row.ref.hitId" type="button" data-card-action="select" :disabled="!row.available"
-            :data-hit-id="row.ref.hitId" :data-skill-id="row.skillId" :aria-pressed="row.available && selected === row" @click="emit('select',row)">
-            <CalculatorDamageCard :hit="row" />
-          </button>
-          <button v-for="family in group.familyChoices" :key="family" type="button" data-card-action="select" :data-reaction="family"
-            :aria-pressed="selectedReaction === family" @click="emit('reaction', family)">
-            <CalculatorDamageCard :family="family" :element="family === 'swirl' ? swirlElement : undefined" :rules="reactionRules ?? defaultRules" :single-contributor="true" />
-          </button>
-        </div>
-      </section>
-      <LibraryEmptyState
-        v-if="!groups.length"
-        title="没有可选伤害"
-        filtered-title="没有符合条件的伤害"
-        :clear-label="filterCount ? '查看全部伤害' : '清除搜索与筛选'"
-        :filtered="hasActiveFilter"
-        @clear="filterCount ? resetFilters() : (query = '')"
-      />
-    </div>
-  </WorkbenchDialog>
 
-  <WorkbenchDialog v-if="filterOpen" title="筛选伤害" size="filter" @close="filterOpen = false">
-    <FilterPanel>
+<template>
+  <GroupedPickerDialog
+    v-model:search="query"
+    v-model:filter-open="filterOpen"
+    title="选择伤害"
+    root-class="damage-picker"
+    shortcuts-class="damage-shortcuts"
+    shortcuts-label="快捷定位伤害类型"
+    grid-class="hit-options"
+    search-label="搜索伤害"
+    search-placeholder="搜索编号、伤害名称或别名…"
+    show-filter-toggle
+    :filter-count="filterCount"
+    filter-title="筛选伤害"
+    :groups="groups"
+    empty-title="没有可选伤害"
+    empty-filtered-title="没有符合条件的伤害"
+    :empty-clear-label="filterCount ? '查看全部伤害' : '清除搜索与筛选'"
+    :has-active-filter="hasActiveFilter"
+    @toggle-group="toggle"
+    @reset-filters="resetFilters"
+    @close="emit('close')"
+  >
+    <template v-if="$slots['header-leading']" #header-leading>
+      <slot name="header-leading" />
+    </template>
+
+    <template #shortcuts>
+      <button type="button" :aria-pressed="!selectedGroups.length" @click="selectAllGroups">全部</button>
+      <button v-for="id in shortcuts" :key="id" type="button" :data-group="id" :aria-pressed="selectedGroups.includes(id)" @click="toggleShortcut(id)">
+        <span v-if="id === 'common'" class="pin" aria-hidden="true">★</span>{{ groupNames[id] }}
+      </button>
+    </template>
+
+    <template #group-header="{ group, count }">
+      <span v-if="group.id === 'common'" class="pin" aria-hidden="true">★</span>
+      {{ group.label }} <span class="count">{{ count }}</span>
+    </template>
+
+    <template #group-body="{ group }">
+      <button
+        v-for="row in group.rows"
+        :key="definitionKey(row.ref.definition) + '/' + row.ref.hitId"
+        type="button"
+        class="ui-picker-card"
+        data-card-action="select"
+        :disabled="!row.available"
+        :data-hit-id="row.ref.hitId"
+        :data-skill-id="row.skillId"
+        :aria-pressed="row.available && selected === row"
+        @click="emit('select', row)"
+      >
+        <CalculatorDamageCard :hit="row" />
+      </button>
+      <button
+        v-for="family in group.familyChoices"
+        :key="family"
+        type="button"
+        class="ui-picker-card"
+        data-card-action="select"
+        :data-reaction="family"
+        :aria-pressed="selectedReaction === family"
+        @click="emit('reaction', family)"
+      >
+        <CalculatorDamageCard :family="family" :element="family === 'swirl' ? swirlElement : undefined" :rules="reactionRules ?? defaultRules" :single-contributor="true" />
+      </button>
+    </template>
+
+    <template #filters>
       <section v-if="actorPickerOptions.length > 1">
         <h3>归属角色</h3>
         <SingleSelectPicker
@@ -288,44 +312,20 @@ function resetFilters() {
       </section>
       <section>
         <h3>伤害类型</h3>
-        <ChoiceGroup
-          :model-value="selectedGroups"
-          :options="groupFilterOptions"
-          label="筛选伤害类型"
-          @update:model-value="selectedGroups = $event as Group[]"
-        />
+        <ChoiceGroup :model-value="selectedGroups" :options="groupFilterOptions" label="筛选伤害类型" @update:model-value="selectedGroups = $event as Group[]" />
       </section>
       <section>
         <h3>伤害来源</h3>
-        <ChoiceGroup
-          :model-value="selectedOrigins"
-          :options="originOptions"
-          label="筛选伤害来源"
-          tone="hydro"
-          @update:model-value="selectedOrigins = $event as DamageOrigin[]"
-        />
+        <ChoiceGroup :model-value="selectedOrigins" :options="originOptions" label="筛选伤害来源" tone="hydro" @update:model-value="selectedOrigins = $event as DamageOrigin[]" />
       </section>
       <section v-if="elementOptions.length > 1">
         <h3>元素属性</h3>
-        <ChoiceGroup
-          :model-value="selectedElements"
-          :options="elementOptions"
-          label="筛选元素属性"
-          tone="electro"
-          @update:model-value="selectedElements = $event as string[]"
-        />
+        <ChoiceGroup :model-value="selectedElements" :options="elementOptions" label="筛选元素属性" tone="electro" @update:model-value="selectedElements = $event as string[]" />
       </section>
       <section>
         <h3>解锁状态</h3>
-        <ChoiceGroup
-          joined
-          :model-value="availabilityFilter"
-          :options="availabilityOptions"
-          label="筛选解锁状态"
-          @update:model-value="availabilityFilter = $event as 'all' | 'available'"
-        />
+        <ChoiceGroup joined :model-value="availabilityFilter" :options="availabilityOptions" label="筛选解锁状态" @update:model-value="availabilityFilter = $event as 'all' | 'available'" />
       </section>
-    </FilterPanel>
-    <template #footer><FilterActions flush @reset="resetFilters" @confirm="filterOpen = false" /></template>
-  </WorkbenchDialog>
+    </template>
+  </GroupedPickerDialog>
 </template>

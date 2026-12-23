@@ -44,7 +44,7 @@ const emit = defineEmits<{
 
 <template>
   <section class="library-section calculator-basics" aria-labelledby="calculator-basics-title">
-    <header class="result-heading">
+    <header class="ui-panel-head result-heading">
       <DisclosureHeading title="基础信息" title-id="calculator-basics-title" controls="calculator-basics-body" :expanded="expanded" @toggle="emit('toggle-expanded')" />
     </header>
     <div id="calculator-basics-body" v-show="expanded" class="calculator-basics-body">

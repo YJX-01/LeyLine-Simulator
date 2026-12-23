@@ -46,7 +46,7 @@ async function remove() {
   <WorkbenchDialog title="伤害列表" center-title @close="emit('close')">
     <p v-if="!rows" role="status">正在读取…</p>
     <p v-else-if="!rows.length">还没有保存的伤害</p>
-    <ul v-if="rows?.length" class="damage-list calc-damage-list">
+    <ul v-if="rows?.length" class="ui-plain-list damage-list calc-damage-list">
       <li v-for="row in rows" :key="row.id">
         <button type="button" class="damage-entry" data-card-action="detail" @click="emit('open', row.id)">
           <strong>{{ row.name }}</strong>

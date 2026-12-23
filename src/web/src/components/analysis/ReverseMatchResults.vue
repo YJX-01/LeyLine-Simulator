@@ -144,7 +144,7 @@ function matchTags(match: ReverseDamageMatch): { text: string; tone: string }[] 
         :expanded="expanded"
         @toggle="emit('toggle')"
       />
-      <div v-if="result && !running" class="result-summary-bar">
+      <div v-if="result && !running" class="ui-control-row result-summary-bar">
         <span>候选分段 {{ result.stats.candidateHits }}</span>
         <span>求值 {{ result.stats.evaluated.toLocaleString('zh-CN') }} 次</span>
         <span>耗时 {{ result.stats.elapsedMs }} ms</span>
@@ -156,8 +156,8 @@ function matchTags(match: ReverseDamageMatch): { text: string; tone: string }[] 
       v-show="expanded"
       class="workspace-page-stack workspace-page-stack--md"
     >
-      <section v-if="running" class="reverse-progress" aria-label="伤害反推进度">
-        <div class="progress-head">
+      <section v-if="running" class="ui-status-banner reverse-progress" data-tone="hydro" aria-label="伤害反推进度">
+        <div class="ui-panel-head progress-head">
           <div class="progress-status" role="status">
             <span class="progress-phase">{{ progressPhaseLabel }}</span>
             <span v-if="progress?.currentLabel" class="progress-detail">{{ progress.currentLabel }}</span>
@@ -173,22 +173,22 @@ function matchTags(match: ReverseDamageMatch): { text: string; tone: string }[] 
         >
           <i :style="{ width: `${progressPercent}%` }" />
         </div>
-        <dl class="progress-metrics">
-          <div class="progress-metric">
-            <dt>{{ progressStageMetric.label }}</dt>
-            <dd>{{ progressStageMetric.value }}</dd>
+        <dl class="ui-kpi-grid progress-metrics">
+          <div class="ui-kpi-card progress-metric">
+            <dt class="ui-kpi-label">{{ progressStageMetric.label }}</dt>
+            <dd class="ui-kpi-value">{{ progressStageMetric.value }}</dd>
           </div>
-          <div class="progress-metric">
-            <dt>已求值 / 剪枝</dt>
-            <dd>
+          <div class="ui-kpi-card progress-metric">
+            <dt class="ui-kpi-label">已求值 / 剪枝</dt>
+            <dd class="ui-kpi-value">
               {{ (progress?.evaluated ?? 0).toLocaleString('zh-CN') }}
               /
               {{ (progress?.pruned ?? 0).toLocaleString('zh-CN') }}
             </dd>
           </div>
-          <div class="progress-metric">
-            <dt>当前最小差值</dt>
-            <dd class="is-accent">{{ formatAbsDelta(progress?.bestAbsDelta) }}</dd>
+          <div class="ui-kpi-card progress-metric">
+            <dt class="ui-kpi-label">当前最小差值</dt>
+            <dd class="ui-kpi-value is-accent">{{ formatAbsDelta(progress?.bestAbsDelta) }}</dd>
           </div>
         </dl>
       </section>
@@ -197,7 +197,7 @@ function matchTags(match: ReverseDamageMatch): { text: string; tone: string }[] 
         <p v-if="result.message" class="workspace-page-notice" data-tone="geo" role="status">
           {{ result.message }}
         </p>
-        <div v-if="!bestMatch" class="empty-matches">
+        <div v-if="!bestMatch" class="ui-empty-banner empty-matches">
           当前条件下没有可计算的伤害分段，请检查角色或筛选条件。
         </div>
         <template v-else>
@@ -208,7 +208,7 @@ function matchTags(match: ReverseDamageMatch): { text: string; tone: string }[] 
               :key="item.match.id"
               class="match-card is-best"
             >
-              <div class="match-header">
+              <div class="ui-panel-head match-header">
                 <button
                   type="button"
                   class="match-main-trigger"
@@ -233,7 +233,7 @@ function matchTags(match: ReverseDamageMatch): { text: string; tone: string }[] 
                   </span>
                   <div class="match-info">
                     <div class="match-title-row">
-                      <span v-if="item.match.hitChoice?.code" class="hit-code">
+                      <span v-if="item.match.hitChoice?.code" class="ui-meta-pill hit-code" data-tone="hydro">
                         {{ item.match.hitChoice.code }}
                       </span>
                       <strong class="hit-name">{{ item.match.label }}</strong>
@@ -253,7 +253,7 @@ function matchTags(match: ReverseDamageMatch): { text: string; tone: string }[] 
                       v-bind="damageVisualAttrs(matchVisual(item.match))"
                       :title="`理论精确值：${damageNumber(item.match.predictedDamage)}`"
                     >{{ formatCritical(item.match.predictedDamage) }}</strong>
-                    <span class="delta-value" :class="{ exact: item.match.absDelta <= 0.5 }">
+                    <span class="ui-kpi-meta delta-value" :class="{ exact: item.match.absDelta <= 0.5 }">
                       差值 {{ formatDelta(matchDelta(item.match)) }}
                     </span>
                   </div>
@@ -267,7 +267,7 @@ function matchTags(match: ReverseDamageMatch): { text: string; tone: string }[] 
                 >导入计算器</button>
               </div>
 
-              <div class="match-buffs">
+              <div class="ui-control-row match-buffs">
                 <span class="workspace-page-label">生效增益</span>
                 <div v-if="item.match.activeBuffs.length" class="workspace-page-row workspace-page-row--tight">
                   <span
@@ -323,9 +323,9 @@ function matchTags(match: ReverseDamageMatch): { text: string; tone: string }[] 
               </span>
             </button>
 
-            <ol v-show="alternativesExpanded" id="reverse-alternatives-list" class="match-list">
+            <ol v-show="alternativesExpanded" id="reverse-alternatives-list" class="ui-plain-list match-list">
               <li v-for="item in alternativeEntries" :key="item.match.id" class="match-card">
-                <div class="match-header">
+                <div class="ui-panel-head match-header">
                   <button
                     type="button"
                     class="match-main-trigger"
@@ -350,7 +350,7 @@ function matchTags(match: ReverseDamageMatch): { text: string; tone: string }[] 
                     </span>
                     <div class="match-info">
                       <div class="match-title-row">
-                        <span v-if="item.match.hitChoice?.code" class="hit-code">
+                        <span v-if="item.match.hitChoice?.code" class="ui-meta-pill hit-code" data-tone="hydro">
                           {{ item.match.hitChoice.code }}
                         </span>
                         <strong class="hit-name">{{ item.match.label }}</strong>
@@ -370,7 +370,7 @@ function matchTags(match: ReverseDamageMatch): { text: string; tone: string }[] 
                         v-bind="damageVisualAttrs(matchVisual(item.match))"
                         :title="`理论精确值：${damageNumber(item.match.predictedDamage)}`"
                       >{{ formatCritical(item.match.predictedDamage) }}</strong>
-                      <span class="delta-value" :class="{ exact: item.match.absDelta <= 0.5 }">
+                      <span class="ui-kpi-meta delta-value" :class="{ exact: item.match.absDelta <= 0.5 }">
                         差值 {{ formatDelta(matchDelta(item.match)) }}
                       </span>
                     </div>
@@ -384,7 +384,7 @@ function matchTags(match: ReverseDamageMatch): { text: string; tone: string }[] 
                   >导入计算器</button>
                 </div>
 
-                <div class="match-buffs">
+                <div class="ui-control-row match-buffs">
                   <span class="workspace-page-label">生效增益</span>
                   <div v-if="item.match.activeBuffs.length" class="workspace-page-row workspace-page-row--tight">
                     <span

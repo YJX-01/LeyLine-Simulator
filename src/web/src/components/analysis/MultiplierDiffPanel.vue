@@ -103,26 +103,26 @@ function formulaCritNote(hit: TimelineDamageSelectionHitRow): string {
   <section class="library-section an-panel an-panel--spacious" :aria-label="isMultiHit ? '伤害构成与单段明细' : '乘区归因与双暴'">
     <header class="analysis-panel-head">
       <h2>{{ isMultiHit ? '伤害构成与单段明细' : '乘区归因与双暴' }}</h2>
-      <div class="head-badges">
+      <div class="ui-control-row head-badges">
         <span v-if="loading" class="library-page-status" role="status">计算中</span>
-        <span v-if="isMultiHit && composition" class="analysis-badge is-hydro">{{ composition.hitCount }} 段伤害</span>
+        <span v-if="isMultiHit && composition" class="ui-tone-chip analysis-badge" data-tone="hydro">{{ composition.hitCount }} 段伤害</span>
         <template v-else>
-          <span v-if="diff?.buckets.length" class="analysis-badge is-hydro">对比基准已启用</span>
+          <span v-if="diff?.buckets.length" class="ui-tone-chip analysis-badge" data-tone="hydro">对比基准已启用</span>
           <template v-if="critBalance">
-            <span v-if="!critBalance.crittable" class="analysis-badge">不参与暴击</span>
-            <span v-else-if="critBalance.guaranteedCrit" class="analysis-badge is-geo">必定暴击</span>
+            <span v-if="!critBalance.crittable" class="ui-meta-pill analysis-badge">不参与暴击</span>
+            <span v-else-if="critBalance.guaranteedCrit" class="ui-tone-chip analysis-badge" data-tone="geo">必定暴击</span>
           </template>
         </template>
       </div>
     </header>
 
-    <p v-if="!hasContent" class="analysis-empty" :role="loading ? 'status' : undefined">
+    <p v-if="!hasContent" class="ui-empty-banner analysis-empty" :role="loading ? 'status' : undefined">
       {{ loading ? '正在计算…' : '暂无乘区归因数据' }}
     </p>
 
     <template v-else-if="isMultiHit && composition">
-      <div class="analysis-subblock">
-        <div class="subblock-head">
+      <div class="ui-section-stack analysis-subblock">
+        <div class="ui-panel-head subblock-head">
           <h3 class="subblock-title">
             {{ selectedActorName ? `${selectedActorName} 逐条伤害明细 (${filteredHits.length} 段)` : '逐条伤害明细' }}
           </h3>
@@ -135,18 +135,19 @@ function formulaCritNote(hit: TimelineDamageSelectionHitRow): string {
             @click="emit('clear-actor-filter')"
           >显示全部角色</button>
         </div>
-        <ul class="hit-drill-list">
+        <ul class="ui-plain-list hit-drill-list">
           <li v-for="hit in filteredHits" :key="hit.recordId" class="hit-drill-item">
             <button
               type="button"
               class="hit-drill-trigger"
               :class="{ 'is-expanded': inspectedRecordId === hit.recordId }"
+              :data-tone="inspectedRecordId === hit.recordId ? 'hydro' : undefined"
               :aria-expanded="inspectedRecordId === hit.recordId"
               @click="emit('select-record', hit.recordId)"
             >
               <span class="hit-time">{{ formatTimelineTime(hit.timeMs, timeUnit, fps) }}</span>
               <span class="hit-actor">{{ hit.actorName }}</span>
-              <span class="hit-label">{{ hit.label }}</span>
+              <span class="ui-truncate hit-label">{{ hit.label }}</span>
               <strong class="hit-dmg">{{ hit.expectedDamage != null ? formatExpected(hit.expectedDamage) : '—' }}</strong>
               <span class="hit-pct">{{ hit.expectedDamage != null ? formatShare(hit.share) : '—' }}</span>
               <span class="hit-chevron" aria-hidden="true">{{ inspectedRecordId === hit.recordId ? '▾' : '▸' }}</span>
@@ -158,7 +159,7 @@ function formulaCritNote(hit: TimelineDamageSelectionHitRow): string {
                 :node="inspectedFormulaTree"
                 v-model:selected-ids="drillSelectedIds"
               />
-              <p v-else class="analysis-empty">该伤害记录暂无可展开的乘区公式</p>
+              <p v-else class="ui-empty-banner analysis-empty">该伤害记录暂无可展开的乘区公式</p>
             </div>
           </li>
         </ul>
@@ -170,7 +171,7 @@ function formulaCritNote(hit: TimelineDamageSelectionHitRow): string {
 
       <MultiplierDiffTable v-if="diff?.buckets.length" :diff="diff" />
 
-      <div v-if="formulaTree" class="analysis-subblock">
+      <div v-if="formulaTree" class="ui-section-stack analysis-subblock">
         <DisclosureHeading
           title="乘区明细"
           controls="analysis-formula-tree"

@@ -263,25 +263,25 @@ const showDimensionSwitch = computed(() =>
       </div>
     </header>
 
-    <p v-if="!hasContent" class="analysis-empty" :role="loading ? 'status' : undefined">
+    <p v-if="!hasContent" class="ui-empty-banner analysis-empty" :role="loading ? 'status' : undefined">
       {{ loading ? '正在计算…' : '暂无可展示的伤害构成' }}
     </p>
 
     <template v-else-if="isMultiHit && multiView === 'list' && composition">
-      <div class="composition-list-wrap">
-        <ul class="share-list">
+      <div class="ui-section-stack composition-list-wrap">
+        <ul class="ui-plain-list share-list">
           <li v-for="slice in multiSlices" :key="slice.key" class="share-row">
             <button
               v-if="slice.actorId"
               type="button"
-              class="share-actor-btn"
+              class="ui-truncate share-actor-btn"
               :class="{ 'is-active': selectedActorId === slice.actorId }"
               @click="emit('select-actor', selectedActorId === slice.actorId ? null : slice.actorId)"
             >{{ slice.label }}</button>
-            <span v-else class="share-name">{{ slice.label }}</span>
+            <span v-else class="ui-truncate share-name">{{ slice.label }}</span>
             <span v-if="slice.hitCount != null" class="share-count">{{ slice.hitCount }} 段</span>
             <span class="share-track" aria-hidden="true">
-              <i :class="`tone-${slice.tone}`" :style="{ width: shareWidth(slice.share) }" />
+              <i :class="`tone-${slice.tone}`" :data-tone="slice.tone" :style="{ width: shareWidth(slice.share) }" />
             </span>
             <strong class="share-dmg">{{ formatExpected(slice.value) }}</strong>
             <span class="share-pct">{{ formatShare(slice.share) }}</span>
