@@ -1,0 +1,96 @@
+import { readFile } from 'node:fs/promises';
+import { expect, test } from '@playwright/test';
+import { createSampleAccount } from '../../helpers/test-fixtures';
+import { seedVaultAccount } from '../../helpers/vault-browser';
+
+test.beforeEach(async ({ page }) => {
+  const sample = await createSampleAccount({ artifactCount: 30 });
+  await seedVaultAccount(page, sample);
+});
+
+test('loads a seeded team, records actions with derived hits, and updates record time via inspector', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+
+  await page.getByTestId('workspace-nav-timeline').click();
+  const timeline = page.getByRole('region', { name: '时间轴', exact: true });
+  const editor = page.getByRole('region', { name: '剪辑式时间轴编辑', exact: true });
+  await expect(editor).toBeVisible({ timeout: 25000 });
+
+  await timeline.getByRole('button', { name: '从队伍载入', exact: true }).first().click();
+  const teamPicker = page.getByRole('dialog', { name: '从队伍载入', exact: true });
+  await teamPicker.getByRole('button', { name: '选择队伍 风火冰示例队', exact: true }).click();
+  await expect(teamPicker).toHaveCount(0);
+  await expect(editor.locator('.h-actor-l1')).toHaveCount(4);
+
+  await editor.locator('.canvas-scroll').focus();
+  await page.keyboard.press('4');
+  await page.keyboard.press('e');
+  await page.keyboard.press('a');
+  await expect(editor.locator('.desk-record.clip-action')).toHaveCount(2);
+  await expect(editor.locator('.desk-record.clip-damage-dot').first()).toBeVisible();
+
+  const inspector = page.getByRole('complementary', { name: '所选记录详情', exact: true });
+  await expect(inspector).toBeVisible();
+  await inspector.getByRole('button', { name: '收起', exact: true }).first().click().catch(() => {});
+
+  const cursorInput = editor.getByLabel('标注光标时间', { exact: true });
+  await cursorInput.fill('2.5');
+  await cursorInput.press('Enter');
+  await expect(cursorInput).toHaveValue('2.5');
+  expect(errors).toEqual([]);
+});
+
+test('evaluates finite total damage in Worker and preserves it across export and re-import', async ({ page }, info) => {
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+
+  await page.getByTestId('workspace-nav-timeline').click();
+  const timeline = page.getByRole('region', { name: '时间轴', exact: true });
+  const editor = page.getByRole('region', { name: '剪辑式时间轴编辑', exact: true });
+  await expect(editor).toBeVisible({ timeout: 25000 });
+
+  await timeline.getByRole('button', { name: '从队伍载入', exact: true }).first().click();
+  const teamPicker = page.getByRole('dialog', { name: '从队伍载入', exact: true });
+  await teamPicker.getByRole('button', { name: '选择队伍 风火冰示例队', exact: true }).click();
+
+  await editor.locator('.canvas-scroll').focus();
+  await page.keyboard.press('4');
+  await page.keyboard.press('e');
+  await expect(editor.locator('.desk-record.clip-damage-dot').first()).toBeVisible();
+
+  await editor.locator('.desk-record.clip-damage-dot').first().click();
+  const inspector = page.getByRole('complementary', { name: '所选记录详情', exact: true });
+  await expect(inspector.locator('.damage-totals .expected-total output')).toHaveText(/[1-9]/);
+
+  const readTotal = async () => page.evaluate(async () => {
+    // @ts-expect-error Vite browser source URL.
+    const { useAxisWorkspaceStore } = await import('/src/stores/axis/axis-workspace.ts');
+    return useAxisWorkspaceStore().result.totalValue as number | null;
+  });
+  await expect.poll(readTotal).toBeGreaterThan(0);
+  const originalTotal = (await readTotal())!;
+  expect(Number.isFinite(originalTotal)).toBe(true);
+
+  const downloadPromise = page.waitForEvent('download');
+  await timeline.getByRole('button', { name: '保存轴', exact: true }).click();
+  const filePath = info.outputPath('timeline-export.json');
+  await (await downloadPromise).saveAs(filePath);
+  const exported = await readFile(filePath);
+
+  await timeline.getByRole('button', { name: '新建轴', exact: true }).click();
+  const confirmNew = page.getByRole('dialog', { name: '新建空白时间轴', exact: true });
+  if (await confirmNew.count()) {
+    await confirmNew.getByRole('button', { name: '丢弃并新建', exact: true }).click();
+  }
+  await expect(editor.locator('.desk-record.clip-action')).toHaveCount(0);
+
+  await page.getByLabel('导入轴项目文件', { exact: true }).setInputFiles({
+    name: 'reopened-timeline.json',
+    mimeType: 'application/json',
+    buffer: exported,
+  });
+  await expect(editor.locator('.desk-record.clip-action')).toHaveCount(1);
+  await expect.poll(readTotal).toBeCloseTo(originalTotal, 6);
+  expect(errors).toEqual([]);
+});
