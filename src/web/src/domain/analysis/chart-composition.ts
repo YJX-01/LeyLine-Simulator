@@ -84,7 +84,7 @@ export function formulaToneToChartTone(tone?: FormulaTone | string, fallbackInde
   return TONE_CYCLE[Math.abs(fallbackIndex) % TONE_CYCLE.length];
 }
 
-export function reactionToChartTone(reactionKey?: string, element?: Element, fallbackIndex = 0): ChartTone {
+function reactionToChartTone(reactionKey?: string, element?: Element, fallbackIndex = 0): ChartTone {
   if (reactionKey && Object.hasOwn(REACTION_TONE_MAP, reactionKey)) return REACTION_TONE_MAP[reactionKey];
   return elementToChartTone(element, fallbackIndex);
 }
@@ -165,7 +165,7 @@ export function buildTimelineCompositionSlices(
     }));
 }
 
-export interface HierarchySkillNode {
+interface HierarchySkillNode {
   key: string;
   name: string;
   actorId: string;
@@ -237,7 +237,7 @@ export function buildTimelineHierarchy(
     });
 }
 
-export interface SankeyNodeDatum {
+interface SankeyNodeDatum {
   name: string;
   displayName: string;
   depth: number;
@@ -245,7 +245,7 @@ export interface SankeyNodeDatum {
   actorId?: string;
 }
 
-export interface SankeyLinkDatum {
+interface SankeyLinkDatum {
   source: string;
   target: string;
   value: number;
@@ -349,7 +349,7 @@ export function buildTimelineSankey(
   };
 }
 
-export interface SingleHitZoneBreakdown {
+interface SingleHitZoneBreakdown {
   id: string;
   label: string;
   tone: ChartTone;

@@ -33,7 +33,7 @@ export const preferredTone: Record<MarginalStatKey, ElementTone> = {
   defense: 'electro',
 };
 
-export interface ReadoutPoint {
+interface ReadoutPoint {
   rolls: number;
   addedValue: number;
   damage: number;

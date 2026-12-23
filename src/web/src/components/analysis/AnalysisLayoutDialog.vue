@@ -70,7 +70,7 @@ function onDragEnd() {
 
 <template>
   <WorkbenchDialog title="分析区块顺序" size="filter" @close="emit('close')">
-    <ul class="order-list" aria-label="伤害分析区块排序列表" @dragleave="onListDragLeave">
+    <ul class="an-layout-list" aria-label="伤害分析区块排序列表" @dragleave="onListDragLeave">
       <li
         v-for="(item, index) in items"
         :key="item.id"
@@ -115,7 +115,7 @@ function onDragEnd() {
     </ul>
 
     <template #footer>
-      <div class="order-footer">
+      <div class="an-layout-footer">
         <button
           type="button"
           class="ui-muted-button"
@@ -132,102 +132,3 @@ function onDragEnd() {
     </template>
   </WorkbenchDialog>
 </template>
-
-<style scoped>
-.order-list {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.order-row {
-  display: grid;
-  grid-template-columns: auto 24px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--control-radius);
-  background: var(--surface-raised);
-  cursor: grab;
-  transition: border-color 140ms ease, background-color 140ms ease, opacity 140ms ease;
-}
-
-.order-row:hover {
-  border-color: var(--element-anemo-primary);
-}
-
-.order-row.is-dragging {
-  opacity: 0.48;
-  cursor: grabbing;
-}
-
-.order-row.is-drop-target {
-  border-color: var(--element-hydro-primary);
-  background: var(--element-hydro-light);
-}
-
-.order-handle {
-  color: var(--muted);
-  font-weight: 700;
-  letter-spacing: -2px;
-  user-select: none;
-}
-
-.order-index {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  border-radius: var(--control-radius);
-  background: var(--surface-subtle);
-  color: var(--muted);
-  font-size: var(--font-body);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.order-title-group {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-}
-
-.order-label {
-  color: var(--ink);
-  font-size: var(--font-body);
-  font-weight: 700;
-  overflow-wrap: anywhere;
-}
-
-.order-scope-tag {
-  display: inline-flex;
-  align-items: center;
-  min-height: 24px;
-  padding: 0 7px;
-  border: 1px solid var(--line);
-  border-radius: var(--control-radius);
-  background: var(--surface-subtle);
-  color: var(--muted);
-  font-size: var(--font-body);
-  font-weight: 600;
-}
-
-.order-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.order-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-</style>

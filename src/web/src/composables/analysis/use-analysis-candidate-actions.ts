@@ -1,53 +1,24 @@
 import { evaluateTimeline } from '@leyline/engine';
-import type { StatKey } from '@leyline/schema';
-import type { AccountArtifact, AccountCharacter } from '../../domain/account/account';
 import {
-  applyTimelineCandidateBuildsToDraft,
   buildCandidateBuild,
   buildTimelineCandidateBuilds,
   createCandidateComparisonDocument,
   createTimelinePreviewProject,
-  nextUniqueLoadoutName,
   resolveActiveAccountCharacter,
 } from '../../domain/analysis/target-derivation';
 import type { OptimizationCandidateView } from '../../domain/analysis/types';
+import { useArtifactWriteback } from './use-artifact-writeback';
 import type { AnalysisPageSession, AnalysisTargetContext } from './damage-analysis-types';
-
-export type { PreviewTimelineProjectState } from './damage-analysis-types';
 
 function errorMessage(cause: unknown, fallback: string): string {
   return cause instanceof Error ? cause.message : fallback;
-}
-
-function saveSingleActorLoadout(
-  session: AnalysisPageSession,
-  matched: AccountCharacter,
-  pieces: readonly AccountArtifact[],
-  roleLabel: string,
-  rank: number,
-  extraUsedNames?: ReadonlySet<string>,
-): string {
-  const { account, loadouts } = session.stores;
-  const equipment: AccountCharacter['equipment'] = { ...matched.equipment };
-  for (const piece of pieces) equipment[piece.slot] = piece.id;
-  const updatedCharacter: AccountCharacter = { ...matched, equipment };
-  const existingNames = new Set(
-    loadouts.loadouts
-      .filter(entry => entry.accountId === account.account.id && entry.characterId === matched.id)
-      .map(entry => entry.name),
-  );
-  if (extraUsedNames) {
-    for (const name of extraUsedNames) existingNames.add(name);
-  }
-  const finalName = nextUniqueLoadoutName(`${roleLabel} 优化第${rank}名`, existingNames);
-  loadouts.save(finalName, account.account, updatedCharacter);
-  return finalName;
 }
 
 function saveTeamCandidateLoadouts(
   session: AnalysisPageSession,
   target: AnalysisTargetContext,
   candidate: OptimizationCandidateView,
+  writeback: ReturnType<typeof useArtifactWriteback>,
 ): void {
   const { feedback } = session.ui;
   let savedCount = 0;
@@ -71,14 +42,12 @@ function saveTeamCandidateLoadouts(
         extraNames = new Set<string>();
         addedNamesByCharId.set(matched.id, extraNames);
       }
-      const finalName = saveSingleActorLoadout(
-        session,
-        matched,
-        actorChoice.pieces,
-        actorChoice.actorName || matched.name,
-        candidate.rank,
-        extraNames,
-      );
+      const finalName = writeback.saveLoadout({
+        character: matched,
+        pieces: actorChoice.pieces,
+        baseName: `${actorChoice.actorName || matched.name} 优化第${candidate.rank}名`,
+        extraUsedNames: extraNames,
+      });
       extraNames.add(finalName);
       savedCount++;
     }
@@ -100,10 +69,11 @@ function saveTeamCandidateLoadouts(
 
 /** Candidate preview comparison, timeline/calculator writeback, and account combination/loadout saving. */
 export function useAnalysisCandidateActions({ session, target }: { session: AnalysisPageSession; target: AnalysisTargetContext }) {
-  const { account, combinations } = session.stores;
+  const { account, combinations, loadouts, calculatorSession } = session.stores;
   const { viewMode, feedback, preview } = session.ui;
   const { calc, viz } = session.services;
   const { timeline, project: proj, saved, active, role } = target;
+  const writeback = useArtifactWriteback({ account, combinations, loadouts, calculatorSession });
 
   async function compareTimelineCandidate(candidate: OptimizationCandidateView) {
     const project = proj.axisProject.value;
@@ -181,7 +151,7 @@ export function useAnalysisCandidateActions({ session, target }: { session: Anal
         feedback.value = { kind: 'error', text: '未找到可写回时间轴的角色配装。' };
         return;
       }
-      store.command(draft => applyTimelineCandidateBuildsToDraft(draft, nextBuilds), { skipSpawn: true });
+      writeback.applyBuildsToTimeline(store, nextBuilds);
       preview.clear();
       viz.reset();
       feedback.value = {
@@ -215,8 +185,13 @@ export function useAnalysisCandidateActions({ session, target }: { session: Anal
     try {
       const nextBuild = await buildCandidateBuild(targetBuild, candidate.pieces, account.account.artifacts, account.account.id);
       snapshot.applyBuild(nextBuild);
-      if (saved.isViewingSaved.value) saved.syncWithCalculator();
-      else { preview.clear(); viz.reset(); calc.invalidate(); }
+      if (saved.isViewingSaved.value) {
+        saved.syncWithCalculator();
+      } else {
+        preview.clear();
+        viz.reset();
+        calc.invalidate();
+      }
       feedback.value = { kind: 'success', text: `已将第 ${candidate.rank} 名方案应用到伤害计算器` };
     } catch (cause) {
       feedback.value = { kind: 'error', text: errorMessage(cause, '应用到伤害计算器失败。') };
@@ -227,13 +202,17 @@ export function useAnalysisCandidateActions({ session, target }: { session: Anal
     try {
       const actorChoice = actorId ? candidate.actors?.find(entry => entry.actorId === actorId) : undefined;
       if (actorId && !actorChoice) return;
-      const items = (actorChoice ? actorChoice.pieces : candidate.pieces).filter(item => Boolean(item.real));
       const configured = timeline.isTimelineSource.value ? undefined : saved.liveSnapshot.value?.effectiveStats;
-      const stats: StatKey[] = configured?.length
-        ? [...configured]
-        : ['critRate', 'critDamage', 'attackPercent', 'elementalMastery', 'energyRecharge'];
-      const refName = actorChoice?.actorName || candidate.actors?.[0]?.actorName || role.roleName.value || role.baseActor.value?.build?.character.identity.name || '';
-      const result = combinations.save(account.account, items, stats, refName);
+      const refName = actorChoice?.actorName
+        || candidate.actors?.[0]?.actorName
+        || role.roleName.value
+        || role.baseActor.value?.build?.character.identity.name
+        || '';
+      const result = writeback.saveCombination({
+        items: actorChoice ? actorChoice.pieces : candidate.pieces,
+        effectiveStats: configured ?? [],
+        referenceName: refName,
+      });
       feedback.value = {
         kind: 'success',
         text: result.duplicate
@@ -249,7 +228,7 @@ export function useAnalysisCandidateActions({ session, target }: { session: Anal
 
   function saveCandidateLoadout(candidate: OptimizationCandidateView, actorId?: string) {
     if (timeline.isTimelineSource.value && !actorId && candidate.actors && candidate.actors.length > 1) {
-      saveTeamCandidateLoadouts(session, target, candidate);
+      saveTeamCandidateLoadouts(session, target, candidate, writeback);
       return;
     }
     const targetChoice = actorId
@@ -268,7 +247,11 @@ export function useAnalysisCandidateActions({ session, target }: { session: Anal
     }
     try {
       const roleLabel = targetChoice?.actorName || role.roleName.value || matched.name;
-      const finalName = saveSingleActorLoadout(session, matched, targetChoice?.pieces ?? candidate.pieces, roleLabel, candidate.rank);
+      const finalName = writeback.saveLoadout({
+        character: matched,
+        pieces: targetChoice?.pieces ?? candidate.pieces,
+        baseName: `${roleLabel} 优化第${candidate.rank}名`,
+      });
       feedback.value = { kind: 'success', text: `已保存为角色配置「${finalName}」` };
     } catch (cause) {
       feedback.value = { kind: 'error', text: errorMessage(cause, '保存角色配置失败。') };

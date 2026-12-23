@@ -65,7 +65,7 @@ const chartOption = computed(() => {
 </script>
 
 <template>
-  <section v-if="hasContent" class="library-section analysis-panel" aria-label="时间演进与爆发节奏">
+  <section v-if="hasContent" class="library-section an-panel" aria-label="时间演进与爆发节奏">
     <header class="analysis-panel-head">
       <div class="head-title-group">
         <h2>时间演进与爆发节奏</h2>
@@ -101,16 +101,3 @@ const chartOption = computed(() => {
     />
   </section>
 </template>
-
-<style scoped>
-.analysis-panel {
-  display: grid;
-  gap: 12px;
-  align-content: start;
-  min-width: 0;
-}
-
-
-
-
-</style>

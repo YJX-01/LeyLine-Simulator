@@ -15,7 +15,7 @@ import {
 } from './chart-composition';
 import type { ActorMarginalBreakdown } from './types';
 
-export interface TimelineBucket {
+interface TimelineBucket {
   index: number;
   startMs: number;
   endMs: number;
@@ -27,7 +27,7 @@ export interface TimelineBucket {
   hitCount: number;
 }
 
-export interface TimelineEvolutionSeries {
+interface TimelineEvolutionSeries {
   key: string;
   name: string;
   tone: ChartTone;
@@ -291,13 +291,13 @@ export function buildCritBalanceHeatmap(critBalance: CritBalanceSummary | null |
 
 export type BuffChordMode = 'source' | 'buff';
 
-export interface BuffChordNode {
+interface BuffChordNode {
   name: string;
   tone: ChartTone;
   role: 'provider' | 'recipient' | 'both';
 }
 
-export interface BuffChordLink {
+interface BuffChordLink {
   source: string;
   target: string;
   value: number;

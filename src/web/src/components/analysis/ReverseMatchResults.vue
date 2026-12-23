@@ -1,0 +1,432 @@
+<script setup lang="ts">
+import { computed } from 'vue';
+import {
+  isTransformative,
+  type DamageCalculatorDocument,
+  type Project,
+} from '@leyline/schema';
+import { formatAnalysisProgressPhase } from '../../composables/analysis/use-analysis-worker';
+import type {
+  ReverseDamageMatch,
+  ReverseDamageProgress,
+  ReverseDamageResult,
+} from '../../domain/analysis/types';
+import {
+  damageGroupNames,
+  damageNumber,
+  damageVisualAttrs,
+  emptyDamageRequest,
+  formatCritical,
+  reactionNames,
+  resolveDamagePresentation,
+} from '../../domain/calculator';
+import { realElementLabel } from '../../domain/shared/workbench-labels';
+import CalculatorFactorCards from '../calculator/CalculatorFactorCards.vue';
+import CalculatorReactionIcon from '../calculator/CalculatorReactionIcon.vue';
+import DisclosureHeading from '../ui/DisclosureHeading.vue';
+import GameIcon from '../ui/GameIcon.vue';
+
+const props = defineProps<{
+  running: boolean;
+  progress: ReverseDamageProgress | null;
+  result: ReverseDamageResult | null;
+  targetDamage: number;
+  expanded: boolean;
+  alternativesExpanded: boolean;
+  openMatchIds: ReadonlySet<string>;
+  build?: Project['candidate']['actors'][number]['build'];
+  actors?: Project['candidate']['actors'];
+}>();
+
+const emit = defineEmits<{
+  toggle: [];
+  'toggle-alternatives': [];
+  'toggle-match': [id: string];
+  'open-in-calculator': [document: DamageCalculatorDocument];
+}>();
+
+const bestMatch = computed(() => props.result?.matches[0]);
+const alternativeMatches = computed(() => props.result?.matches.slice(1, 6) ?? []);
+const displayedMatches = computed(() => {
+  const list: { match: ReverseDamageMatch; isBest: boolean; rankText: string }[] = [];
+  if (bestMatch.value) list.push({ match: bestMatch.value, isBest: true, rankText: '最佳' });
+  return list;
+});
+const alternativeEntries = computed(() =>
+  alternativeMatches.value.map((match, idx) => ({ match, isBest: false, rankText: String(idx + 1) })),
+);
+
+const progressPercent = computed(() => {
+  const ratio = props.progress?.ratio ?? 0;
+  return Number.isFinite(ratio) ? Math.max(0, Math.min(100, Math.round(ratio * 100))) : 0;
+});
+const progressPhaseLabel = computed(() =>
+  formatAnalysisProgressPhase(props.progress?.phase, { fallback: '整理结果' }),
+);
+const progressStageMetric = computed(() => {
+  const prog = props.progress;
+  if (!prog || prog.phase === 'preparing') return { label: '候选分段', value: '准备中' };
+  if (prog.phase === 'scanning-hits') return { label: '初筛分段', value: `${prog.stageDone} / ${prog.stageTotal}` };
+  if (prog.phase === 'searching-buffs') return { label: '增益初排', value: `${prog.stageDone} / ${prog.stageTotal}` };
+  if (prog.phase === 'refining-matches') return { label: '精搜分段', value: `${prog.stageDone} / ${prog.stageTotal}` };
+  return { label: '已完成分段', value: `${prog.hitsTotal} / ${prog.hitsTotal}` };
+});
+
+function matchRecord(match: ReverseDamageMatch) {
+  return match.document.project.timeline.find(entry => entry.id === match.document.recordId);
+}
+
+function matchStandalone(match: ReverseDamageMatch) {
+  return matchRecord(match)?.reactionEvent;
+}
+
+function matchDamage(match: ReverseDamageMatch) {
+  return matchRecord(match)?.damage ?? emptyDamageRequest();
+}
+
+function matchDelta(match: ReverseDamageMatch): number {
+  return match.predictedDamage - props.targetDamage;
+}
+
+function formatDelta(delta: number): string {
+  const rounded = Number(delta.toFixed(1));
+  return Math.abs(rounded) < 0.05 ? '0' : `${rounded > 0 ? '+' : ''}${rounded}`;
+}
+
+function formatAbsDelta(absDelta?: number): string {
+  if (absDelta === undefined || !Number.isFinite(absDelta)) return '--';
+  const rounded = Number(absDelta.toFixed(1));
+  return rounded < 0.05 ? '0' : `${rounded}`;
+}
+
+function matchVisual(match: ReverseDamageMatch) {
+  return resolveDamagePresentation({
+    element: match.element,
+    reaction: match.reaction,
+    real: match.real,
+    standalone: matchStandalone(match),
+  });
+}
+
+function matchSourceLabel(match: ReverseDamageMatch): string {
+  if (match.hitChoice) {
+    if (match.hitChoice.icon.kind === 'weapons') return '武器';
+    if (match.hitChoice.icon.kind === 'artifacts') return '圣遗物';
+    return damageGroupNames[match.hitChoice.group] ?? match.hitChoice.source;
+  }
+  const standalone = matchStandalone(match);
+  return standalone && isTransformative(standalone.family) ? '剧变反应' : '独立反应';
+}
+
+function matchTags(match: ReverseDamageMatch): { text: string; tone: string }[] {
+  const tags: { text: string; tone: string }[] = [
+    { text: matchSourceLabel(match), tone: 'neutral' },
+    { text: realElementLabel(match.element), tone: match.element === 'physical' ? 'geo' : match.element },
+    { text: match.crit === 'critical' ? '暴击' : '未暴击', tone: match.crit === 'critical' ? 'pyro' : 'neutral' },
+  ];
+  if (match.reaction !== 'none') tags.push({ text: reactionNames[match.reaction], tone: 'anemo' });
+  if (match.infusionLabel) tags.push({ text: match.infusionLabel, tone: 'hydro' });
+  if (match.hitInputSummary) tags.push({ text: match.hitInputSummary, tone: 'neutral' });
+  return tags;
+}
+</script>
+
+<template>
+  <section
+    class="library-section workspace-page-stack workspace-page-stack--md"
+    aria-labelledby="reverse-results-title"
+  >
+    <header class="workspace-page-section-head">
+      <DisclosureHeading
+        title="反推结果"
+        title-id="reverse-results-title"
+        controls="reverse-results-body"
+        :expanded="expanded"
+        @toggle="emit('toggle')"
+      />
+      <div v-if="result && !running" class="result-summary-bar">
+        <span>候选分段 {{ result.stats.candidateHits }}</span>
+        <span>求值 {{ result.stats.evaluated.toLocaleString('zh-CN') }} 次</span>
+        <span>耗时 {{ result.stats.elapsedMs }} ms</span>
+      </div>
+    </header>
+
+    <div
+      id="reverse-results-body"
+      v-show="expanded"
+      class="workspace-page-stack workspace-page-stack--md"
+    >
+      <section v-if="running" class="reverse-progress" aria-label="伤害反推进度">
+        <div class="progress-head">
+          <div class="progress-status" role="status">
+            <span class="progress-phase">{{ progressPhaseLabel }}</span>
+            <span v-if="progress?.currentLabel" class="progress-detail">{{ progress.currentLabel }}</span>
+          </div>
+          <strong class="progress-percent">{{ progressPercent }}%</strong>
+        </div>
+        <div
+          class="progress-track"
+          role="progressbar"
+          :aria-valuenow="progressPercent"
+          aria-valuemin="0"
+          aria-valuemax="100"
+        >
+          <i :style="{ width: `${progressPercent}%` }" />
+        </div>
+        <dl class="progress-metrics">
+          <div class="progress-metric">
+            <dt>{{ progressStageMetric.label }}</dt>
+            <dd>{{ progressStageMetric.value }}</dd>
+          </div>
+          <div class="progress-metric">
+            <dt>已求值 / 剪枝</dt>
+            <dd>
+              {{ (progress?.evaluated ?? 0).toLocaleString('zh-CN') }}
+              /
+              {{ (progress?.pruned ?? 0).toLocaleString('zh-CN') }}
+            </dd>
+          </div>
+          <div class="progress-metric">
+            <dt>当前最小差值</dt>
+            <dd class="is-accent">{{ formatAbsDelta(progress?.bestAbsDelta) }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <template v-else-if="result">
+        <p v-if="result.message" class="workspace-page-notice" data-tone="geo" role="status">
+          {{ result.message }}
+        </p>
+        <div v-if="!bestMatch" class="empty-matches">
+          当前条件下没有可计算的伤害分段，请检查角色或筛选条件。
+        </div>
+        <template v-else>
+          <div class="workspace-page-stack workspace-page-stack--tight">
+            <span class="workspace-page-label">最佳匹配</span>
+            <article
+              v-for="item in displayedMatches"
+              :key="item.match.id"
+              class="match-card is-best"
+            >
+              <div class="match-header">
+                <button
+                  type="button"
+                  class="match-main-trigger"
+                  :aria-expanded="openMatchIds.has(item.match.id)"
+                  @click="emit('toggle-match', item.match.id)"
+                >
+                  <span class="match-rank is-best">{{ item.rankText }}</span>
+                  <span class="match-icon" aria-hidden="true">
+                    <GameIcon
+                      v-if="item.match.hitChoice"
+                      :kind="item.match.hitChoice.icon.kind"
+                      :id="item.match.hitChoice.icon.id"
+                      :size="36"
+                    >
+                      <template #fallback><GameIcon kind="stats" id="attack" :size="28" /></template>
+                    </GameIcon>
+                    <CalculatorReactionIcon
+                      v-else-if="matchStandalone(item.match)"
+                      :family="matchStandalone(item.match)!.family"
+                      :element="matchStandalone(item.match)!.element"
+                    />
+                  </span>
+                  <div class="match-info">
+                    <div class="match-title-row">
+                      <span v-if="item.match.hitChoice?.code" class="hit-code">
+                        {{ item.match.hitChoice.code }}
+                      </span>
+                      <strong class="hit-name">{{ item.match.label }}</strong>
+                    </div>
+                    <div class="workspace-page-row workspace-page-row--tight">
+                      <span
+                        v-for="tag in matchTags(item.match)"
+                        :key="tag.text"
+                        class="workspace-page-chip match-tag"
+                        :data-tone="tag.tone"
+                      >{{ tag.text }}</span>
+                    </div>
+                  </div>
+                  <div class="match-damage">
+                    <strong
+                      class="predicted-value damage-number-styled"
+                      v-bind="damageVisualAttrs(matchVisual(item.match))"
+                      :title="`理论精确值：${damageNumber(item.match.predictedDamage)}`"
+                    >{{ formatCritical(item.match.predictedDamage) }}</strong>
+                    <span class="delta-value" :class="{ exact: item.match.absDelta <= 0.5 }">
+                      差值 {{ formatDelta(matchDelta(item.match)) }}
+                    </span>
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  class="ui-action"
+                  data-size="md"
+                  data-accent="anemo"
+                  @click="emit('open-in-calculator', item.match.document)"
+                >导入计算器</button>
+              </div>
+
+              <div class="match-buffs">
+                <span class="workspace-page-label">生效增益</span>
+                <div v-if="item.match.activeBuffs.length" class="workspace-page-row workspace-page-row--tight">
+                  <span
+                    v-for="buff in item.match.activeBuffs"
+                    :key="buff.cardKey"
+                    class="buff-chip"
+                    :data-locked="buff.lockedOn || undefined"
+                    :data-inherent="buff.inherent || undefined"
+                    :title="`${buff.source} ${buff.title} ${buff.valueText}`"
+                  >
+                    <GameIcon
+                      :kind="buff.icon.kind"
+                      :id="buff.icon.id"
+                      :monochrome="buff.icon.kind === 'constellations' || buff.icon.kind === 'buffs'"
+                      :size="18"
+                    >
+                      <template #fallback><GameIcon kind="stats" id="elementalMastery" :size="16" /></template>
+                    </GameIcon>
+                    <span class="buff-chip-name">{{ buff.title }}</span>
+                    <span v-if="buff.tierLabel || buff.stackSummary" class="buff-chip-meta">
+                      {{ buff.tierLabel ?? buff.stackSummary }}
+                    </span>
+                  </span>
+                </div>
+                <span v-else class="buff-summary-empty">无额外增益</span>
+              </div>
+
+              <div v-if="openMatchIds.has(item.match.id)" class="match-factors">
+                <CalculatorFactorCards
+                  :real="item.match.real"
+                  :guaranteed-crit="item.match.crit === 'critical'"
+                  :damage="matchDamage(item.match)"
+                  :buffs="item.match.buffs"
+                  :build="build"
+                  :actors="actors"
+                />
+              </div>
+            </article>
+          </div>
+
+          <div v-if="alternativeEntries.length" class="workspace-page-stack workspace-page-stack--tight">
+            <button
+              type="button"
+              class="alternatives-toggle"
+              :aria-expanded="alternativesExpanded"
+              aria-controls="reverse-alternatives-list"
+              @click="emit('toggle-alternatives')"
+            >
+              <span class="workspace-page-label">备选 Top {{ alternativeEntries.length }}</span>
+              <span class="alternatives-toggle-hint">
+                {{ alternativesExpanded ? '收起' : '展开' }}
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+              </span>
+            </button>
+
+            <ol v-show="alternativesExpanded" id="reverse-alternatives-list" class="match-list">
+              <li v-for="item in alternativeEntries" :key="item.match.id" class="match-card">
+                <div class="match-header">
+                  <button
+                    type="button"
+                    class="match-main-trigger"
+                    :aria-expanded="openMatchIds.has(item.match.id)"
+                    @click="emit('toggle-match', item.match.id)"
+                  >
+                    <span class="match-rank">{{ item.rankText }}</span>
+                    <span class="match-icon" aria-hidden="true">
+                      <GameIcon
+                        v-if="item.match.hitChoice"
+                        :kind="item.match.hitChoice.icon.kind"
+                        :id="item.match.hitChoice.icon.id"
+                        :size="36"
+                      >
+                        <template #fallback><GameIcon kind="stats" id="attack" :size="28" /></template>
+                      </GameIcon>
+                      <CalculatorReactionIcon
+                        v-else-if="matchStandalone(item.match)"
+                        :family="matchStandalone(item.match)!.family"
+                        :element="matchStandalone(item.match)!.element"
+                      />
+                    </span>
+                    <div class="match-info">
+                      <div class="match-title-row">
+                        <span v-if="item.match.hitChoice?.code" class="hit-code">
+                          {{ item.match.hitChoice.code }}
+                        </span>
+                        <strong class="hit-name">{{ item.match.label }}</strong>
+                      </div>
+                      <div class="workspace-page-row workspace-page-row--tight">
+                        <span
+                          v-for="tag in matchTags(item.match)"
+                          :key="tag.text"
+                          class="workspace-page-chip match-tag"
+                          :data-tone="tag.tone"
+                        >{{ tag.text }}</span>
+                      </div>
+                    </div>
+                    <div class="match-damage">
+                      <strong
+                        class="predicted-value damage-number-styled"
+                        v-bind="damageVisualAttrs(matchVisual(item.match))"
+                        :title="`理论精确值：${damageNumber(item.match.predictedDamage)}`"
+                      >{{ formatCritical(item.match.predictedDamage) }}</strong>
+                      <span class="delta-value" :class="{ exact: item.match.absDelta <= 0.5 }">
+                        差值 {{ formatDelta(matchDelta(item.match)) }}
+                      </span>
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    class="ui-action soft"
+                    data-size="md"
+                    data-accent="anemo"
+                    @click="emit('open-in-calculator', item.match.document)"
+                  >导入计算器</button>
+                </div>
+
+                <div class="match-buffs">
+                  <span class="workspace-page-label">生效增益</span>
+                  <div v-if="item.match.activeBuffs.length" class="workspace-page-row workspace-page-row--tight">
+                    <span
+                      v-for="buff in item.match.activeBuffs"
+                      :key="buff.cardKey"
+                      class="buff-chip"
+                      :data-locked="buff.lockedOn || undefined"
+                      :data-inherent="buff.inherent || undefined"
+                      :title="`${buff.source} ${buff.title} ${buff.valueText}`"
+                    >
+                      <GameIcon
+                        :kind="buff.icon.kind"
+                        :id="buff.icon.id"
+                        :monochrome="buff.icon.kind === 'constellations' || buff.icon.kind === 'buffs'"
+                        :size="18"
+                      >
+                        <template #fallback><GameIcon kind="stats" id="elementalMastery" :size="16" /></template>
+                      </GameIcon>
+                      <span class="buff-chip-name">{{ buff.title }}</span>
+                      <span v-if="buff.tierLabel || buff.stackSummary" class="buff-chip-meta">
+                        {{ buff.tierLabel ?? buff.stackSummary }}
+                      </span>
+                    </span>
+                  </div>
+                  <span v-else class="buff-summary-empty">无额外增益</span>
+                </div>
+
+                <div v-if="openMatchIds.has(item.match.id)" class="match-factors">
+                  <CalculatorFactorCards
+                    :real="item.match.real"
+                    :guaranteed-crit="item.match.crit === 'critical'"
+                    :damage="matchDamage(item.match)"
+                    :buffs="item.match.buffs"
+                    :build="build"
+                    :actors="actors"
+                  />
+                </div>
+              </li>
+            </ol>
+          </div>
+        </template>
+      </template>
+    </div>
+  </section>
+</template>

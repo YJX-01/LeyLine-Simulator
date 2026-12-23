@@ -50,7 +50,6 @@ import {
   calculatorIntervals,
   calculatorPartyInfusionOptions,
   calculatorPersonalInfusion,
-  damageGroupNames,
   emptyDamageRequest,
   isBuffCardLocked,
   prepareCalculatorEvaluationProject,
@@ -77,7 +76,7 @@ import type {
   ReverseSearchEstimate,
 } from './types';
 
-export interface ReverseDamageHooks {
+interface ReverseDamageHooks {
   onProgress?: (progress: ReverseSearchProgress) => void;
   shouldAbort?: () => boolean;
 }
@@ -86,12 +85,9 @@ const LUNAR_FAMILIES = Object.keys(singleContributorLunarElements) as (keyof typ
 
 interface ScenarioMeta {
   id: string;
-  hitKind: 'hit' | 'reaction';
   hitChoice?: CalculatorHitChoice;
   standalone?: { family: SingleContributorReaction; element: ProjectReaction['element']; coefficient?: number; stageName?: string };
   label: string;
-  code?: string;
-  sourceLabel: string;
   element: Element;
   crit: 'critical' | 'noncritical';
   reaction: ReverseOrdinaryReaction;
@@ -354,7 +350,6 @@ function buildScenarios(input: ReverseDamageInput, teamChoiceIds: ReadonlySet<st
         }));
       }
 
-      const sourceLabel = choice.icon.kind === 'weapons' ? '武器' : choice.icon.kind === 'artifacts' ? '圣遗物' : (damageGroupNames[choice.group] ?? choice.source);
       const label = choice.alias ? `${choice.alias}（${choice.name}）` : choice.name;
       for (const elVar of elVariants) {
         const effectiveElement = calculatorHitElement(recProject, elVar.damage, selected, actorId, 0, recordId) as Element;
@@ -400,14 +395,11 @@ function buildScenarios(input: ReverseDamageInput, teamChoiceIds: ReadonlySet<st
                 origin: selected.hit.origin,
                 reactionId: reaction === 'none' ? null : reaction,
               };
-              const detail = [reaction === 'none' ? undefined : reactionNames[reaction], crit === 'critical' ? '暴击' : '未暴击'].filter(Boolean).join('·');
+              const detail = [reaction === 'none' ? undefined : reactionNames[reaction], crit === 'critical' ? '暴击' : '未暴击'].filter(Boolean).join(' ');
               scenarios.push({
                 id,
-                hitKind: 'hit',
                 hitChoice: choice,
                 label,
-                code: choice.code,
-                sourceLabel,
                 element: effectiveElement,
                 crit,
                 reaction,
@@ -448,10 +440,8 @@ function buildScenarios(input: ReverseDamageInput, teamChoiceIds: ReadonlySet<st
         };
         scenarios.push({
           id,
-          hitKind: 'reaction',
           standalone: { family, element, coefficient, stageName },
           label,
-          sourceLabel: isTransformative(family) ? '剧变反应' : '独立反应',
           element: element as Element,
           crit,
           reaction: 'none',
@@ -566,25 +556,17 @@ function makeMatch(
   };
   return {
     id: raw.sig,
-    actorId,
-    hitKind: meta.hitKind,
     ...(meta.hitChoice ? { hitChoice: meta.hitChoice } : {}),
-    ...(rec?.reactionEvent ? { standalone: rec.reactionEvent } : {}),
     label: meta.label,
-    ...(meta.code ? { code: meta.code } : {}),
-    sourceLabel: meta.sourceLabel,
     element: meta.element,
     crit: meta.crit,
     reaction: meta.reaction,
-    ...(meta.reaction !== 'none' ? { reactionLabel: reactionNames[meta.reaction] } : {}),
     ...(meta.infusionLabel ? { infusionLabel: meta.infusionLabel } : {}),
     ...(meta.hitInputSummary ? { hitInputSummary: meta.hitInputSummary } : {}),
     predictedDamage: predicted,
-    delta,
     absDelta: Math.abs(delta),
     activeBuffs,
     real: canonicalReal,
-    damage: finalDamage,
     buffs,
     document,
   };
@@ -628,9 +610,18 @@ export function estimateReverseSearchSpace(input: ReverseDamageInput, precompute
       scenarioCount += rxCount * (sel.hit.critical === 'always' ? (options.critFilter === 'noncritical' ? 0 : 1) : critMul);
     }
     if (options.includeStandaloneReactions) {
-      if (matchesGroup('reaction', options.damageGroups)) { candidateHits += transformativeFamilies.length; scenarioCount += transformativeFamilies.length + 3; }
-      if (matchesGroup('lunar-reaction', options.damageGroups)) { candidateHits += LUNAR_FAMILIES.length; scenarioCount += LUNAR_FAMILIES.length * critMul; }
-      if (matchesGroup('stellar-reaction', options.damageGroups)) { candidateHits += 1; scenarioCount += stellarStages.length * critMul; }
+      if (matchesGroup('reaction', options.damageGroups)) {
+        candidateHits += transformativeFamilies.length;
+        scenarioCount += transformativeFamilies.length + 3;
+      }
+      if (matchesGroup('lunar-reaction', options.damageGroups)) {
+        candidateHits += LUNAR_FAMILIES.length;
+        scenarioCount += LUNAR_FAMILIES.length * critMul;
+      }
+      if (matchesGroup('stellar-reaction', options.damageGroups)) {
+        candidateHits += 1;
+        scenarioCount += stellarStages.length * critMul;
+      }
     }
   }
 
@@ -708,7 +699,10 @@ export function runReverseDamageSearch(input: ReverseDamageInput, hooks?: Revers
   const seenCanon = new Set<string>();
   for (const m of rawMatches) {
     const buffSig = m.activeBuffs.filter(b => !b.inherent).map(b => `${b.cardKey}:${b.tierLabel ?? ''}:${b.stackSummary ?? ''}`).sort().join('|');
-    const key = `${m.hitKind}|${m.hitChoice?.ref.hitId ?? m.standalone?.family ?? ''}|${m.element}|${m.crit}|${m.reaction}|${Math.round(m.predictedDamage * 100)}|${buffSig}`;
+    const rec = m.document.project.timeline.find(entry => entry.id === m.document.recordId);
+    const hitKind = rec?.reactionEvent ? 'reaction' : 'hit';
+    const hitKey = m.hitChoice?.ref.hitId ?? rec?.reactionEvent?.family ?? '';
+    const key = `${hitKind}|${hitKey}|${m.element}|${m.crit}|${m.reaction}|${Math.round(m.predictedDamage * 100)}|${buffSig}`;
     if (seenCanon.has(key)) continue;
     seenCanon.add(key);
     matches.push(m);

@@ -1,7 +1,7 @@
 import type { OptimizerSetConstraint, OptimizerStatConstraints } from '@leyline/engine';
 import type { Build, StatKey } from '@leyline/schema';
 import { accountSlotLabels, accountSlots, type AccountArtifact, type AccountSlot } from '../../domain/account/account';
-import { artifactMainValue, formatExactStatValue, formatGameStat } from '../../domain/account/account-presentation';
+import { formatExactStatValue } from '../../domain/account/account-presentation';
 import { accountMainStats } from '../../domain/account/account-real';
 import type { OptimizationCandidateView } from '../../domain/analysis/types';
 import { damageNumber } from '../../domain/calculator/factors';
@@ -262,40 +262,9 @@ export function formatCandidateSetSummary(
   return '散件组合';
 }
 
-export function orderedPieces(pieces: readonly AccountArtifact[]): AccountArtifact[] {
+export function orderedEntries(pieces: readonly AccountArtifact[]): { slot: AccountSlot; item?: AccountArtifact }[] {
   const bySlot = new Map(pieces.map(piece => [piece.slot, piece]));
-  return accountSlots.flatMap(slot => {
-    const item = bySlot.get(slot);
-    return item ? [item] : [];
-  });
-}
-
-function pieceMainValue(
-  item: AccountArtifact,
-  artifactMain: Build['artifactMain'] | undefined,
-): number | undefined {
-  return item.real ? artifactMainValue(item, artifactMain) : undefined;
-}
-
-export function pieceMainText(
-  item: AccountArtifact,
-  artifactMain: Build['artifactMain'] | undefined,
-): string {
-  if (!item.real) return '—';
-  return formatGameStat(item.real.mainStat, pieceMainValue(item, artifactMain), false);
-}
-
-export function pieceMainTooltip(
-  item: AccountArtifact,
-  artifactMain: Build['artifactMain'] | undefined,
-): string | undefined {
-  if (!item.real) return undefined;
-  const val = pieceMainValue(item, artifactMain);
-  return val !== undefined ? `精确值：${formatExactStatValue(item.real.mainStat, val)}` : undefined;
-}
-
-export function pieceSubTooltip(sub: { stat: StatKey; value: number }): string | undefined {
-  return `精确值：${formatExactStatValue(sub.stat, sub.value)}`;
+  return accountSlots.map(slot => ({ slot, item: bySlot.get(slot) }));
 }
 
 export function deltaToneClass(delta: number | null): string {

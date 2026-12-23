@@ -45,7 +45,7 @@ function toCalculationArtifact(item: ArtifactItem): Build['artifacts'][number] {
 
 const MAX_TOP_K = 10;
 
-export interface FilterOptimizationCandidatesParams {
+interface FilterOptimizationCandidatesParams {
   inventory: readonly AccountArtifact[];
   artifactMain: Build['artifactMain'];
   filter?: OptimizerInventoryFilter;
@@ -53,12 +53,12 @@ export interface FilterOptimizationCandidatesParams {
   favoriteIds?: readonly string[];
 }
 
-export interface FilteredOptimizationCandidate {
+interface FilteredOptimizationCandidate {
   fastPiece: FastArtifactPiece;
   item: AccountArtifact;
 }
 
-export interface RunArtifactOptimizationParams {
+interface RunArtifactOptimizationParams {
   document?: DamageCalculatorDocument;
   target?: VisualizationTargetInput;
   inventory: readonly AccountArtifact[];
@@ -66,13 +66,35 @@ export interface RunArtifactOptimizationParams {
   actorId?: string;
   equippedByOthersIds?: readonly string[];
   favoriteIds?: readonly string[];
-  artifactMain?: Build['artifactMain'];
   options: ArtifactOptimizationOptions;
 }
 
-export interface ArtifactOptimizationCallbacks {
+interface ArtifactOptimizationCallbacks {
   onProgress?: (progress: OptimizerProgress) => void;
   shouldAbort?: () => boolean;
+}
+
+interface PreparedCandidatePieces {
+  pieces: AccountArtifact[];
+  calculationArtifacts: Build['artifacts'];
+  candidateSets: ArtifactSetDefinition[];
+}
+
+interface TimelineEvalContext {
+  expectedProject: Project;
+  recordIds: readonly string[];
+  singleRecordId?: string;
+  baselineDamage: number | null;
+  baselineSingleReal?: DamageResult;
+}
+
+interface TimelineRunContext {
+  params: RunArtifactOptimizationParams;
+  evalCtx: TimelineEvalContext;
+  filtered: FilteredOptimizationCandidate[];
+  setMap: ReadonlyMap<string, ArtifactSetDefinition>;
+  topK: number;
+  callbacks?: ArtifactOptimizationCallbacks;
 }
 
 function emptyStats(): ArtifactOptimizeResult['stats'] {
@@ -83,6 +105,11 @@ function emptyStats(): ArtifactOptimizeResult['stats'] {
     usPerEval: 0,
     patternCount: 0,
   };
+}
+
+function resolveTopK(rawTopK: number | undefined, fallback: number): number {
+  const value = Number.isFinite(rawTopK) ? (rawTopK as number) : fallback;
+  return Math.min(MAX_TOP_K, Math.max(1, Math.floor(value)));
 }
 
 function resolveCandidatePanel(
@@ -101,6 +128,83 @@ function resolveCandidatePanel(
     energyRecharge: read(stats.energyRecharge, fallback.energyRecharge),
     critRate: read(stats.critRate, fallback.critRate),
     critDamage: read(stats.critDamage, fallback.critDamage),
+  };
+}
+
+function buildOptimizationSetMap(
+  actors: Project['candidate']['actors'],
+  explicitSets: readonly ArtifactSetDefinition[],
+): Map<string, ArtifactSetDefinition> {
+  const setMap = new Map<string, ArtifactSetDefinition>();
+  for (const actor of actors) {
+    for (const set of actor.build?.sets ?? []) setMap.set(set.id, set);
+  }
+  for (const set of explicitSets) setMap.set(set.id, set);
+  return setMap;
+}
+
+function resolveCandidatePieces(
+  fastPieces: readonly FastArtifactPiece[],
+  itemById: ReadonlyMap<string, AccountArtifact>,
+  setMap: ReadonlyMap<string, ArtifactSetDefinition>,
+): PreparedCandidatePieces | null {
+  const pieces: AccountArtifact[] = [];
+  for (const fastPiece of fastPieces) {
+    const original = itemById.get(fastPiece.id);
+    if (!original?.real) return null;
+    pieces.push(original);
+  }
+  const calculationArtifacts = pieces.map(item => toCalculationArtifact(item.real!));
+  const candidateSetIds = [...new Set(fastPieces.map(piece => piece.setId).filter(id => id !== 'none'))];
+  const candidateSets = candidateSetIds.flatMap(id => {
+    const set = setMap.get(id);
+    return set ? [set] : [];
+  });
+  return { pieces, calculationArtifacts, candidateSets };
+}
+
+function computeCandidateDeltas(expectedDamage: number, baselineDamage: number | null) {
+  const delta = baselineDamage !== null ? expectedDamage - baselineDamage : null;
+  const deltaPercent = baselineDamage !== null && Math.abs(baselineDamage) > 1e-12
+    ? (expectedDamage - baselineDamage) / baselineDamage
+    : null;
+  return { delta, deltaPercent };
+}
+
+function sortAndRankCandidates(candidateViews: OptimizationCandidateView[]): void {
+  candidateViews.sort((a, b) =>
+    b.expectedDamage - a.expectedDamage
+    || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0),
+  );
+  for (let i = 0; i < candidateViews.length; i++) candidateViews[i].rank = i + 1;
+}
+
+function buildEmptyResult(
+  status: ArtifactOptimizationResult['status'],
+  message: string,
+  extra: Partial<Pick<ArtifactOptimizationResult, 'mode' | 'recordCount'>> = {},
+): ArtifactOptimizationResult {
+  return {
+    status,
+    baselineDamage: null,
+    candidates: [],
+    stats: emptyStats(),
+    candidatePieceCount: 0,
+    hasNonMonotonicWarning: false,
+    ...extra,
+    message,
+  };
+}
+
+function pickSearchOptions(options: ArtifactOptimizationOptions, topK: number, callbacks?: ArtifactOptimizationCallbacks) {
+  return {
+    ...(options.searchMode ? { searchMode: options.searchMode } : {}),
+    ...(options.prefilterLimitPerBucket !== undefined
+      ? { prefilterLimitPerBucket: options.prefilterLimitPerBucket }
+      : {}),
+    topK,
+    ...(callbacks?.onProgress ? { onProgress: callbacks.onProgress } : {}),
+    ...(callbacks?.shouldAbort ? { shouldAbort: callbacks.shouldAbort } : {}),
   };
 }
 
@@ -312,56 +416,254 @@ export function filterOptimizationCandidates(
   return candidates;
 }
 
+function buildTimelineCandidateView(
+  ctx: TimelineEvalContext,
+  replacements: ReadonlyMap<string, { artifacts: Build['artifacts']; sets: ArtifactSetDefinition[] }>,
+  actorViews: OptimizationCandidateActorView[],
+  scoreFallback: number,
+  key: string,
+): OptimizationCandidateView {
+  const candidateProject = applyTimelineReplacements(ctx.expectedProject, replacements);
+  const candidateEval = evaluateTimeline(candidateProject);
+  const expectedDamage = sumEvaluationPoints(candidateEval, ctx.recordIds) ?? scoreFallback;
+  const { delta, deltaPercent } = computeCandidateDeltas(expectedDamage, ctx.baselineDamage);
+  const candidateSingleReal = ctx.singleRecordId
+    ? candidateEval.points.find(point => point.id === ctx.singleRecordId)?.real
+    : undefined;
+  const multiplierDiff = ctx.singleRecordId ? computeMultiplierDiff(ctx.baselineSingleReal, candidateSingleReal) : null;
+  const primary = actorViews[0];
+
+  return {
+    rank: 0,
+    key,
+    pieces: primary.pieces,
+    fastPieces: primary.fastPieces,
+    setCounts: primary.setCounts,
+    expectedDamage,
+    baselineDamage: ctx.baselineDamage,
+    delta,
+    deltaPercent,
+    panel: primary.panel,
+    multiplierDiff,
+    actors: actorViews,
+  };
+}
+
+function resolveTeamConstraints(
+  expectedProject: Project,
+  teamSpecs: readonly TeamActorOptimizationOption[],
+  teamSetPreset: 'fixed-existing-sets' | 'custom',
+): OptimizerSetConstraint[] {
+  return teamSpecs.map(spec => {
+    if (spec.setConstraint) return spec.setConstraint;
+    if (teamSetPreset === 'fixed-existing-sets') {
+      const build = expectedProject.candidate.actors.find(entry => entry.id === spec.actorId)?.build;
+      return build ? inferFixedSetConstraint(build) : { mode: 'any' };
+    }
+    return { mode: 'any' };
+  });
+}
+
+function runTimelineTeamOptimization(ctx: TimelineRunContext): ArtifactOptimizationResult {
+  const { params, evalCtx, filtered, setMap, topK, callbacks } = ctx;
+  const filteredFastPieces = filtered.map(entry => entry.fastPiece);
+  const itemById = new Map(filtered.map(entry => [entry.item.id, entry.item]));
+  const builtActors = evalCtx.expectedProject.candidate.actors.filter(entry => Boolean(entry.build));
+  const teamSpecs: readonly TeamActorOptimizationOption[] = params.options.teamActors?.length
+    ? params.options.teamActors
+    : builtActors.map(actor => ({ actorId: actor.id }));
+  const teamSetPreset = params.options.teamSetPreset ?? 'fixed-existing-sets';
+  const engineCandidateSets = collectEngineCandidateSets(
+    setMap,
+    evalCtx.expectedProject,
+    filteredFastPieces,
+    resolveTeamConstraints(evalCtx.expectedProject, teamSpecs, teamSetPreset),
+  );
+
+  const teamResult = optimizeTeamArtifacts({
+    project: evalCtx.expectedProject,
+    actors: teamSpecs,
+    recordIds: evalCtx.recordIds,
+    candidateSets: engineCandidateSets,
+    inventory: filteredFastPieces,
+    setPreset: teamSetPreset,
+    forceCritMode: 'expected',
+    panelConstraintMode: 'static',
+    ...pickSearchOptions(params.options, topK, callbacks),
+  });
+
+  const stats: ArtifactOptimizeResult['stats'] = {
+    evaluated: teamResult.stats.evaluated,
+    pruned: teamResult.stats.pruned,
+    elapsedMs: teamResult.stats.elapsedMs,
+    usPerEval: teamResult.stats.usPerEval,
+    patternCount: teamResult.stats.rounds,
+  };
+
+  if (teamResult.status !== 'completed') {
+    return {
+      status: teamResult.status,
+      baselineDamage: evalCtx.baselineDamage,
+      candidates: [],
+      stats,
+      candidatePieceCount: filtered.length,
+      hasNonMonotonicWarning: teamResult.hasNonMonotonicWarning,
+      mode: 'team',
+      recordCount: evalCtx.recordIds.length,
+      resolvedConstraints: teamResult.resolvedConstraints,
+      ...(teamResult.message !== undefined ? { message: teamResult.message } : {}),
+    };
+  }
+
+  const candidateViews: OptimizationCandidateView[] = [];
+  for (const candidate of teamResult.candidates.slice(0, topK)) {
+    const actorViews: OptimizationCandidateActorView[] = [];
+    const replacements = new Map<string, { artifacts: Build['artifacts']; sets: ArtifactSetDefinition[] }>();
+    let valid = true;
+
+    for (const actorLoadout of candidate.actors) {
+      const resolved = resolveCandidatePieces(actorLoadout.pieces, itemById, setMap);
+      if (!resolved) {
+        valid = false;
+        break;
+      }
+      replacements.set(actorLoadout.actorId, {
+        artifacts: resolved.calculationArtifacts,
+        sets: resolved.candidateSets,
+      });
+      actorViews.push({
+        actorId: actorLoadout.actorId,
+        actorName: actorDisplayName(evalCtx.expectedProject, actorLoadout.actorId),
+        pieces: resolved.pieces,
+        fastPieces: actorLoadout.pieces,
+        setCounts: { ...actorLoadout.setCounts },
+        panel: { ...actorLoadout.panel },
+      });
+    }
+    if (!valid || !actorViews.length) continue;
+
+    const key = actorViews
+      .map(view => `${view.actorId}:${view.fastPieces.map(piece => piece.id).join(',')}`)
+      .join('|');
+    candidateViews.push(buildTimelineCandidateView(evalCtx, replacements, actorViews, candidate.score, key));
+  }
+
+  sortAndRankCandidates(candidateViews);
+  return {
+    status: candidateViews.length > 0 ? 'completed' : 'infeasible',
+    baselineDamage: evalCtx.baselineDamage,
+    candidates: candidateViews,
+    stats,
+    candidatePieceCount: filtered.length,
+    hasNonMonotonicWarning: teamResult.hasNonMonotonicWarning,
+    mode: 'team',
+    recordCount: evalCtx.recordIds.length,
+    resolvedConstraints: teamResult.resolvedConstraints,
+    ...(teamResult.message !== undefined ? { message: teamResult.message } : {}),
+  };
+}
+
+function runTimelineSingleOptimization(ctx: TimelineRunContext, actorId: string): ArtifactOptimizationResult {
+  const { params, evalCtx, filtered, setMap, topK, callbacks } = ctx;
+  const filteredFastPieces = filtered.map(entry => entry.fastPiece);
+  const itemById = new Map(filtered.map(entry => [entry.item.id, entry.item]));
+  const origActor = evalCtx.expectedProject.candidate.actors.find(entry => entry.id === actorId);
+  if (!origActor?.build) {
+    return {
+      ...buildEmptyResult('unsupported', '目标角色缺少配装数据。', { mode: 'single', recordCount: evalCtx.recordIds.length }),
+      baselineDamage: evalCtx.baselineDamage,
+      candidatePieceCount: filtered.length,
+    };
+  }
+
+  const engineCandidateSets = collectEngineCandidateSets(
+    setMap,
+    evalCtx.expectedProject,
+    filteredFastPieces,
+    [params.options.setConstraint],
+  );
+
+  const optimizeResult = optimizeArtifacts({
+    project: evalCtx.expectedProject,
+    actorId,
+    recordIds: evalCtx.recordIds,
+    candidateSets: engineCandidateSets,
+    inventory: filteredFastPieces,
+    setConstraint: params.options.setConstraint,
+    forceCritMode: 'expected',
+    panelConstraintMode: 'static',
+    ...(params.options.statConstraints ? { statConstraints: params.options.statConstraints } : {}),
+    ...pickSearchOptions(params.options, topK, callbacks),
+  });
+
+  if (optimizeResult.status !== 'completed') {
+    return {
+      status: optimizeResult.status,
+      baselineDamage: evalCtx.baselineDamage,
+      candidates: [],
+      stats: optimizeResult.stats,
+      candidatePieceCount: filtered.length,
+      hasNonMonotonicWarning: optimizeResult.hasNonMonotonicWarning,
+      mode: 'single',
+      recordCount: evalCtx.recordIds.length,
+      ...(optimizeResult.message !== undefined ? { message: optimizeResult.message } : {}),
+    };
+  }
+
+  const candidateViews: OptimizationCandidateView[] = [];
+  for (const candidate of optimizeResult.candidates.slice(0, topK)) {
+    const resolved = resolveCandidatePieces(candidate.pieces, itemById, setMap);
+    if (!resolved) continue;
+    const replacements = new Map([[actorId, {
+      artifacts: resolved.calculationArtifacts,
+      sets: resolved.candidateSets,
+    }]]);
+    const actorView: OptimizationCandidateActorView = {
+      actorId,
+      actorName: actorDisplayName(evalCtx.expectedProject, actorId),
+      pieces: resolved.pieces,
+      fastPieces: candidate.pieces,
+      setCounts: { ...candidate.setCounts },
+      panel: { ...candidate.panel },
+    };
+    const key = candidate.pieces.map(piece => piece.id).join('|');
+    candidateViews.push(buildTimelineCandidateView(evalCtx, replacements, [actorView], candidate.score, key));
+  }
+
+  sortAndRankCandidates(candidateViews);
+  return {
+    status: candidateViews.length > 0 ? 'completed' : 'infeasible',
+    baselineDamage: evalCtx.baselineDamage,
+    candidates: candidateViews,
+    stats: optimizeResult.stats,
+    candidatePieceCount: filtered.length,
+    hasNonMonotonicWarning: optimizeResult.hasNonMonotonicWarning,
+    mode: 'single',
+    recordCount: evalCtx.recordIds.length,
+    ...(optimizeResult.message !== undefined ? { message: optimizeResult.message } : {}),
+  };
+}
+
 function runTimelineArtifactOptimization(
   params: RunArtifactOptimizationParams,
   target: VisualizationTargetInput,
   callbacks?: ArtifactOptimizationCallbacks,
 ): ArtifactOptimizationResult {
   const recordIds = [...new Set(target.recordIds)];
-  const isTeamMode = params.options.mode === 'team';
+  const isTeamMode = Boolean(params.options.teamActors?.length);
+  const mode = isTeamMode ? 'team' : 'single';
 
   if (!recordIds.length) {
-    return {
-      status: 'unsupported',
-      baselineDamage: null,
-      candidates: [],
-      stats: emptyStats(),
-      candidatePieceCount: 0,
-      hasNonMonotonicWarning: false,
-      mode: isTeamMode ? 'team' : 'single',
-      recordCount: 0,
-      message: '缺少待优化的目标伤害记录。',
-    };
+    return buildEmptyResult('unsupported', '缺少待优化的目标伤害记录。', { mode, recordCount: 0 });
   }
-
   if (callbacks?.shouldAbort?.()) {
-    return {
-      status: 'aborted',
-      baselineDamage: null,
-      candidates: [],
-      stats: emptyStats(),
-      candidatePieceCount: 0,
-      hasNonMonotonicWarning: false,
-      mode: isTeamMode ? 'team' : 'single',
-      recordCount: recordIds.length,
-      message: '优化已取消。',
-    };
+    return buildEmptyResult('aborted', '优化已取消。', { mode, recordCount: recordIds.length });
   }
 
   const builtActors = target.project.candidate.actors.filter(entry => Boolean(entry.build));
   const firstBuilt = builtActors[0];
   if (!firstBuilt?.build) {
-    return {
-      status: 'unsupported',
-      baselineDamage: null,
-      candidates: [],
-      stats: emptyStats(),
-      candidatePieceCount: 0,
-      hasNonMonotonicWarning: false,
-      mode: isTeamMode ? 'team' : 'single',
-      recordCount: recordIds.length,
-      message: '时间轴项目缺少可用角色配装数据。',
-    };
+    return buildEmptyResult('unsupported', '时间轴项目缺少可用角色配装数据。', { mode, recordCount: recordIds.length });
   }
 
   const expectedProject = forceExpectedCritProject(target.project, recordIds);
@@ -372,314 +674,24 @@ function runTimelineArtifactOptimization(
     ? baselineEval.points.find(point => point.id === singleRecordId)?.real
     : undefined;
 
-  const artifactMain = params.artifactMain ?? firstBuilt.build.artifactMain;
   const filtered = filterOptimizationCandidates({
     inventory: params.inventory,
-    artifactMain,
+    artifactMain: firstBuilt.build.artifactMain,
     filter: params.options.filter,
     equippedByOthersIds: params.equippedByOthersIds,
     favoriteIds: params.favoriteIds,
   });
-
-  const setMap = new Map<string, ArtifactSetDefinition>();
-  for (const actor of builtActors) {
-    for (const set of actor.build?.sets ?? []) setMap.set(set.id, set);
-  }
-  for (const set of params.candidateSets) setMap.set(set.id, set);
-  const filteredFastPieces = filtered.map(entry => entry.fastPiece);
-
-  const rawTopK = params.options.topK;
-  const topK = Math.min(
-    MAX_TOP_K,
-    Math.max(1, Math.floor(Number.isFinite(rawTopK) ? (rawTopK as number) : (isTeamMode ? 5 : MAX_TOP_K))),
-  );
-  const itemById = new Map<string, AccountArtifact>(filtered.map(entry => [entry.item.id, entry.item]));
-
-  if (isTeamMode) {
-    const teamSpecs: readonly TeamActorOptimizationOption[] = params.options.teamActors?.length
-      ? params.options.teamActors
-      : builtActors.map(actor => ({ actorId: actor.id }));
-    const teamSetPreset = params.options.teamSetPreset ?? 'fixed-existing-sets';
-    const resolvedTeamConstraints: OptimizerSetConstraint[] = [];
-    for (const spec of teamSpecs) {
-      if (spec.setConstraint) {
-        resolvedTeamConstraints.push(spec.setConstraint);
-      } else if (teamSetPreset === 'fixed-existing-sets') {
-        const build = expectedProject.candidate.actors.find(entry => entry.id === spec.actorId)?.build;
-        resolvedTeamConstraints.push(build ? inferFixedSetConstraint(build) : { mode: 'any' });
-      } else {
-        resolvedTeamConstraints.push({ mode: 'any' });
-      }
-    }
-    const engineCandidateSets = collectEngineCandidateSets(
-      setMap,
-      expectedProject,
-      filteredFastPieces,
-      resolvedTeamConstraints,
-    );
-
-    const teamResult = optimizeTeamArtifacts({
-      project: expectedProject,
-      actors: teamSpecs,
-      recordIds,
-      candidateSets: engineCandidateSets,
-      inventory: filteredFastPieces,
-      setPreset: teamSetPreset,
-      forceCritMode: 'expected',
-      panelConstraintMode: 'static',
-      ...(params.options.searchMode ? { searchMode: params.options.searchMode } : {}),
-      ...(params.options.prefilterLimitPerBucket !== undefined
-        ? { prefilterLimitPerBucket: params.options.prefilterLimitPerBucket }
-        : {}),
-      topK,
-      ...(callbacks?.onProgress ? { onProgress: callbacks.onProgress } : {}),
-      ...(callbacks?.shouldAbort ? { shouldAbort: callbacks.shouldAbort } : {}),
-    });
-
-    const stats: ArtifactOptimizeResult['stats'] = {
-      evaluated: teamResult.stats.evaluated,
-      pruned: teamResult.stats.pruned,
-      elapsedMs: teamResult.stats.elapsedMs,
-      usPerEval: teamResult.stats.usPerEval,
-      patternCount: teamResult.stats.rounds,
-    };
-
-    if (teamResult.status !== 'completed') {
-      return {
-        status: teamResult.status,
-        baselineDamage,
-        candidates: [],
-        stats,
-        candidatePieceCount: filtered.length,
-        hasNonMonotonicWarning: teamResult.hasNonMonotonicWarning,
-        mode: 'team',
-        recordCount: recordIds.length,
-        resolvedConstraints: teamResult.resolvedConstraints,
-        ...(teamResult.message !== undefined ? { message: teamResult.message } : {}),
-      };
-    }
-
-    const candidateViews: OptimizationCandidateView[] = [];
-    for (const candidate of teamResult.candidates.slice(0, topK)) {
-      const actorViews: OptimizationCandidateActorView[] = [];
-      const replacements = new Map<string, { artifacts: Build['artifacts']; sets: ArtifactSetDefinition[] }>();
-      let valid = true;
-
-      for (const actorLoadout of candidate.actors) {
-        const pieces: AccountArtifact[] = [];
-        for (const fastPiece of actorLoadout.pieces) {
-          const original = itemById.get(fastPiece.id);
-          if (!original?.real) {
-            valid = false;
-            break;
-          }
-          pieces.push(original);
-        }
-        if (!valid) break;
-
-        const candidateArtifacts = pieces.map(item => toCalculationArtifact(item.real!));
-        const candidateSetIds = [...new Set(actorLoadout.pieces.map(piece => piece.setId).filter(id => id !== 'none'))];
-        const candidateSets = candidateSetIds.flatMap(id => {
-          const set = setMap.get(id);
-          return set ? [set] : [];
-        });
-        replacements.set(actorLoadout.actorId, { artifacts: candidateArtifacts, sets: candidateSets });
-        actorViews.push({
-          actorId: actorLoadout.actorId,
-          actorName: actorDisplayName(expectedProject, actorLoadout.actorId),
-          pieces,
-          fastPieces: actorLoadout.pieces,
-          setCounts: { ...actorLoadout.setCounts },
-          panel: { ...actorLoadout.panel },
-        });
-      }
-      if (!valid || !actorViews.length) continue;
-
-      const candidateProject = applyTimelineReplacements(expectedProject, replacements);
-      const candidateEval = evaluateTimeline(candidateProject);
-      const reEvaluated = sumEvaluationPoints(candidateEval, recordIds);
-      const expectedDamage = reEvaluated ?? candidate.score;
-      const delta = baselineDamage !== null ? expectedDamage - baselineDamage : null;
-      const deltaPercent = baselineDamage !== null && Math.abs(baselineDamage) > 1e-12
-        ? (expectedDamage - baselineDamage) / baselineDamage
-        : null;
-      const candidateSingleReal = singleRecordId
-        ? candidateEval.points.find(point => point.id === singleRecordId)?.real
-        : undefined;
-      const multiplierDiff = singleRecordId ? computeMultiplierDiff(baselineSingleReal, candidateSingleReal) : null;
-      const primary = actorViews[0];
-      const key = actorViews
-        .map(view => `${view.actorId}:${view.fastPieces.map(piece => piece.id).join(',')}`)
-        .join('|');
-
-      candidateViews.push({
-        rank: 0,
-        key,
-        pieces: primary.pieces,
-        fastPieces: primary.fastPieces,
-        setCounts: primary.setCounts,
-        expectedDamage,
-        baselineDamage,
-        delta,
-        deltaPercent,
-        panel: primary.panel,
-        multiplierDiff,
-        actors: actorViews,
-      });
-    }
-
-    candidateViews.sort((a, b) =>
-      b.expectedDamage - a.expectedDamage || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0),
-    );
-    for (let i = 0; i < candidateViews.length; i++) candidateViews[i].rank = i + 1;
-
-    return {
-      status: candidateViews.length > 0 ? 'completed' : 'infeasible',
-      baselineDamage,
-      candidates: candidateViews,
-      stats,
-      candidatePieceCount: filtered.length,
-      hasNonMonotonicWarning: teamResult.hasNonMonotonicWarning,
-      mode: 'team',
-      recordCount: recordIds.length,
-      resolvedConstraints: teamResult.resolvedConstraints,
-      ...(teamResult.message !== undefined ? { message: teamResult.message } : {}),
-    };
-  }
-
-  // Single-actor optimization against dynamic timeline target (1 or more hits, static panel constraints).
-  const actorId = params.actorId ?? target.actorId ?? firstBuilt.id;
-  const origActor = expectedProject.candidate.actors.find(entry => entry.id === actorId);
-  if (!origActor?.build) {
-    return {
-      status: 'unsupported',
-      baselineDamage,
-      candidates: [],
-      stats: emptyStats(),
-      candidatePieceCount: filtered.length,
-      hasNonMonotonicWarning: false,
-      mode: 'single',
-      recordCount: recordIds.length,
-      message: '目标角色缺少配装数据。',
-    };
-  }
-
-  const engineCandidateSets = collectEngineCandidateSets(
-    setMap,
-    expectedProject,
-    filteredFastPieces,
-    [params.options.setConstraint],
-  );
-
-  const optimizeResult = optimizeArtifacts({
-    project: expectedProject,
-    actorId,
-    recordIds,
-    candidateSets: engineCandidateSets,
-    inventory: filteredFastPieces,
-    setConstraint: params.options.setConstraint,
-    forceCritMode: 'expected',
-    panelConstraintMode: 'static',
-    ...(params.options.statConstraints ? { statConstraints: params.options.statConstraints } : {}),
-    ...(params.options.searchMode ? { searchMode: params.options.searchMode } : {}),
-    ...(params.options.prefilterLimitPerBucket !== undefined
-      ? { prefilterLimitPerBucket: params.options.prefilterLimitPerBucket }
-      : {}),
-    topK,
-    ...(callbacks?.onProgress ? { onProgress: callbacks.onProgress } : {}),
-    ...(callbacks?.shouldAbort ? { shouldAbort: callbacks.shouldAbort } : {}),
-  });
-
-  if (optimizeResult.status !== 'completed') {
-    return {
-      status: optimizeResult.status,
-      baselineDamage,
-      candidates: [],
-      stats: optimizeResult.stats,
-      candidatePieceCount: filtered.length,
-      hasNonMonotonicWarning: optimizeResult.hasNonMonotonicWarning,
-      mode: 'single',
-      recordCount: recordIds.length,
-      ...(optimizeResult.message !== undefined ? { message: optimizeResult.message } : {}),
-    };
-  }
-
-  const candidateViews: OptimizationCandidateView[] = [];
-  for (const candidate of optimizeResult.candidates.slice(0, topK)) {
-    const pieces: AccountArtifact[] = [];
-    let valid = true;
-    for (const fastPiece of candidate.pieces) {
-      const original = itemById.get(fastPiece.id);
-      if (!original?.real) {
-        valid = false;
-        break;
-      }
-      pieces.push(original);
-    }
-    if (!valid) continue;
-
-    const candidateArtifacts = pieces.map(item => toCalculationArtifact(item.real!));
-    const candidateSetIds = [...new Set(candidate.pieces.map(piece => piece.setId).filter(id => id !== 'none'))];
-    const candidateSets = candidateSetIds.flatMap(id => {
-      const set = setMap.get(id);
-      return set ? [set] : [];
-    });
-    const candidateProject = applyTimelineReplacements(
-      expectedProject,
-      new Map([[actorId, { artifacts: candidateArtifacts, sets: candidateSets }]]),
-    );
-    const candidateEval = evaluateTimeline(candidateProject);
-    const reEvaluated = sumEvaluationPoints(candidateEval, recordIds);
-    const expectedDamage = reEvaluated ?? candidate.score;
-    const delta = baselineDamage !== null ? expectedDamage - baselineDamage : null;
-    const deltaPercent = baselineDamage !== null && Math.abs(baselineDamage) > 1e-12
-      ? (expectedDamage - baselineDamage) / baselineDamage
-      : null;
-    const candidateSingleReal = singleRecordId
-      ? candidateEval.points.find(point => point.id === singleRecordId)?.real
-      : undefined;
-    const multiplierDiff = singleRecordId ? computeMultiplierDiff(baselineSingleReal, candidateSingleReal) : null;
-    const key = candidate.pieces.map(piece => piece.id).join('|');
-
-    candidateViews.push({
-      rank: 0,
-      key,
-      pieces,
-      fastPieces: candidate.pieces,
-      setCounts: { ...candidate.setCounts },
-      expectedDamage,
-      baselineDamage,
-      delta,
-      deltaPercent,
-      panel: { ...candidate.panel },
-      multiplierDiff,
-      actors: [{
-        actorId,
-        actorName: actorDisplayName(expectedProject, actorId),
-        pieces,
-        fastPieces: candidate.pieces,
-        setCounts: { ...candidate.setCounts },
-        panel: { ...candidate.panel },
-      }],
-    });
-  }
-
-  candidateViews.sort((a, b) =>
-    b.expectedDamage - a.expectedDamage || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0),
-  );
-  for (let i = 0; i < candidateViews.length; i++) candidateViews[i].rank = i + 1;
-
-  return {
-    status: candidateViews.length > 0 ? 'completed' : 'infeasible',
-    baselineDamage,
-    candidates: candidateViews,
-    stats: optimizeResult.stats,
-    candidatePieceCount: filtered.length,
-    hasNonMonotonicWarning: optimizeResult.hasNonMonotonicWarning,
-    mode: 'single',
-    recordCount: recordIds.length,
-    ...(optimizeResult.message !== undefined ? { message: optimizeResult.message } : {}),
+  const ctx: TimelineRunContext = {
+    params,
+    evalCtx: { expectedProject, recordIds, singleRecordId, baselineDamage, baselineSingleReal },
+    filtered,
+    setMap: buildOptimizationSetMap(builtActors, params.candidateSets),
+    topK: resolveTopK(params.options.topK, isTeamMode ? 5 : MAX_TOP_K),
+    callbacks,
   };
+
+  if (isTeamMode) return runTimelineTeamOptimization(ctx);
+  return runTimelineSingleOptimization(ctx, params.actorId ?? target.actorId ?? firstBuilt.id);
 }
 
 /**
@@ -696,80 +708,32 @@ export function runArtifactOptimization(
 
   const doc = params.document;
   const recordId = doc?.recordId ?? params.target?.recordIds[0];
-  if (!doc || !recordId) {
-    return {
-      status: 'unsupported',
-      baselineDamage: null,
-      candidates: [],
-      stats: emptyStats(),
-      candidatePieceCount: 0,
-      hasNonMonotonicWarning: false,
-      message: '缺少待优化的伤害记录。',
-    };
-  }
+  if (!doc || !recordId) return buildEmptyResult('unsupported', '缺少待优化的伤害记录。');
 
   const actorId = params.actorId ?? doc.actorId;
   const origActor = doc.project.candidate.actors.find(entry => entry.id === actorId);
   const origBuild = origActor?.build;
-  if (!origActor || !origBuild) {
-    return {
-      status: 'unsupported',
-      baselineDamage: null,
-      candidates: [],
-      stats: emptyStats(),
-      candidatePieceCount: 0,
-      hasNonMonotonicWarning: false,
-      message: '目标角色缺少配装数据。',
-    };
-  }
-
-  if (callbacks?.shouldAbort?.()) {
-    return {
-      status: 'aborted',
-      baselineDamage: null,
-      candidates: [],
-      stats: emptyStats(),
-      candidatePieceCount: 0,
-      hasNonMonotonicWarning: false,
-      message: '优化已取消。',
-    };
-  }
+  if (!origActor || !origBuild) return buildEmptyResult('unsupported', '目标角色缺少配装数据。');
+  if (callbacks?.shouldAbort?.()) return buildEmptyResult('aborted', '优化已取消。');
 
   // Strictly enforce expected-damage mode regardless of the calculator's current crit toggle.
   const expectedProject = calculatorCritProject(doc.project, recordId, 'expected');
-  const expectedDocument: DamageCalculatorDocument = {
-    ...doc,
-    project: expectedProject,
-    ...(doc.baseline
-      ? { baseline: calculatorCritProject(doc.baseline, recordId, 'expected') }
-      : {}),
-  };
-
-  const preparedBaseline = prepareCalculatorEvaluationProject(expectedDocument.project, actorId, recordId);
+  const preparedBaseline = prepareCalculatorEvaluationProject(expectedProject, actorId, recordId);
   const baselineProject = calculatorCritProject(preparedBaseline, recordId, 'expected');
-  const baselineEval = evaluateTimeline(baselineProject);
-  const baselinePoint = baselineEval.points.find(point => point.id === recordId);
+  const baselinePoint = evaluateTimeline(baselineProject).points.find(point => point.id === recordId);
   const baselineReal = baselinePoint?.real;
   const baselineDamage = baselinePoint?.value != null && Number.isFinite(baselinePoint.value)
     ? baselinePoint.value
     : null;
 
-  const artifactMain = params.artifactMain ?? origBuild.artifactMain;
   const filtered = filterOptimizationCandidates({
     inventory: params.inventory,
-    artifactMain,
+    artifactMain: origBuild.artifactMain,
     filter: params.options.filter,
     equippedByOthersIds: params.equippedByOthersIds,
     favoriteIds: params.favoriteIds,
   });
-
-  const setMap = new Map<string, ArtifactSetDefinition>();
-  for (const set of origBuild.sets) {
-    setMap.set(set.id, set);
-  }
-  for (const set of params.candidateSets) {
-    setMap.set(set.id, set);
-  }
+  const setMap = buildOptimizationSetMap([origActor], params.candidateSets);
   const filteredFastPieces = filtered.map(entry => entry.fastPiece);
   const engineCandidateSets = collectEngineCandidateSets(
     setMap,
@@ -777,12 +741,7 @@ export function runArtifactOptimization(
     filteredFastPieces,
     [params.options.setConstraint],
   );
-
-  const rawTopK = params.options.topK;
-  const topK = Math.min(
-    MAX_TOP_K,
-    Math.max(1, Math.floor(Number.isFinite(rawTopK) ? (rawTopK as number) : MAX_TOP_K)),
-  );
+  const topK = resolveTopK(params.options.topK, MAX_TOP_K);
 
   const optimizeResult = optimizeArtifacts({
     project: baselineProject,
@@ -792,13 +751,7 @@ export function runArtifactOptimization(
     inventory: filteredFastPieces,
     setConstraint: params.options.setConstraint,
     ...(params.options.statConstraints ? { statConstraints: params.options.statConstraints } : {}),
-    ...(params.options.searchMode ? { searchMode: params.options.searchMode } : {}),
-    ...(params.options.prefilterLimitPerBucket !== undefined
-      ? { prefilterLimitPerBucket: params.options.prefilterLimitPerBucket }
-      : {}),
-    topK,
-    ...(callbacks?.onProgress ? { onProgress: callbacks.onProgress } : {}),
-    ...(callbacks?.shouldAbort ? { shouldAbort: callbacks.shouldAbort } : {}),
+    ...pickSearchOptions(params.options, topK, callbacks),
   });
 
   if (optimizeResult.status !== 'completed') {
@@ -817,66 +770,33 @@ export function runArtifactOptimization(
   const candidateViews: OptimizationCandidateView[] = [];
 
   for (const candidate of optimizeResult.candidates.slice(0, topK)) {
-    const pieces: AccountArtifact[] = [];
-    let valid = true;
-    for (const fastPiece of candidate.pieces) {
-      const original = itemById.get(fastPiece.id);
-      if (!original?.real) {
-        valid = false;
-        break;
-      }
-      pieces.push(original);
-    }
-    if (!valid) continue;
-
-    const candidateArtifacts = pieces.map(item => toCalculationArtifact(item.real!));
-    const candidateSetIds = [...new Set(candidate.pieces.map(piece => piece.setId).filter(id => id !== 'none'))];
-    const candidateSets = candidateSetIds.flatMap(id => {
-      const set = setMap.get(id);
-      return set ? [set] : [];
-    });
-
+    const resolved = resolveCandidatePieces(candidate.pieces, itemById, setMap);
+    if (!resolved) continue;
     const candidateActors = baselineProject.candidate.actors.map(entry => {
       if (entry.id !== actorId || !entry.build) return entry;
       const { theoreticalSetSlots: _omitted, ...cleanBuild } = entry.build;
-      const nextBuild: Build = {
-        ...cleanBuild,
-        artifacts: candidateArtifacts,
-        sets: candidateSets,
-      };
       return {
         ...entry,
-        build: nextBuild,
+        build: { ...cleanBuild, artifacts: resolved.calculationArtifacts, sets: resolved.candidateSets },
       };
     });
-
     const rawCandidateProject: Project = {
       ...baselineProject,
-      candidate: {
-        ...baselineProject.candidate,
-        actors: candidateActors,
-      },
+      candidate: { ...baselineProject.candidate, actors: candidateActors },
     };
     const preparedCandidate = prepareCalculatorEvaluationProject(rawCandidateProject, actorId, recordId);
     const candidateProject = calculatorCritProject(preparedCandidate, recordId, 'expected');
-    const candidateEval = evaluateTimeline(candidateProject);
-    const candidatePoint = candidateEval.points.find(point => point.id === recordId);
+    const candidatePoint = evaluateTimeline(candidateProject).points.find(point => point.id === recordId);
     const candidateReal = candidatePoint?.real;
     const expectedDamage = candidatePoint?.value != null && Number.isFinite(candidatePoint.value)
       ? candidatePoint.value
       : candidate.score;
-
-    const delta = baselineDamage !== null ? expectedDamage - baselineDamage : null;
-    const deltaPercent = baselineDamage !== null && Math.abs(baselineDamage) > 1e-12
-      ? (expectedDamage - baselineDamage) / baselineDamage
-      : null;
-    const multiplierDiff = computeMultiplierDiff(baselineReal, candidateReal);
-    const key = candidate.pieces.map(piece => piece.id).join('|');
+    const { delta, deltaPercent } = computeCandidateDeltas(expectedDamage, baselineDamage);
 
     candidateViews.push({
       rank: 0,
-      key,
-      pieces,
+      key: candidate.pieces.map(piece => piece.id).join('|'),
+      pieces: resolved.pieces,
       fastPieces: candidate.pieces,
       setCounts: { ...candidate.setCounts },
       expectedDamage,
@@ -884,18 +804,11 @@ export function runArtifactOptimization(
       delta,
       deltaPercent,
       panel: resolveCandidatePanel(candidateReal, candidate.panel),
-      multiplierDiff,
+      multiplierDiff: computeMultiplierDiff(baselineReal, candidateReal),
     });
   }
 
-  candidateViews.sort((a, b) =>
-    b.expectedDamage - a.expectedDamage
-    || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0),
-  );
-  for (let i = 0; i < candidateViews.length; i++) {
-    candidateViews[i].rank = i + 1;
-  }
-
+  sortAndRankCandidates(candidateViews);
   return {
     status: candidateViews.length > 0 ? 'completed' : 'infeasible',
     baselineDamage,

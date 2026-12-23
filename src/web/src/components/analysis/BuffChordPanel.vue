@@ -43,7 +43,7 @@ const chartOption = computed(() =>
 </script>
 
 <template>
-  <section v-if="hasContent || loading" class="library-section analysis-panel" aria-label="增益作用和弦图">
+  <section v-if="hasContent || loading" class="library-section an-panel" aria-label="增益作用和弦图">
     <header class="analysis-panel-head">
       <div class="head-title-group">
         <h2>增益作用和弦图</h2>
@@ -68,33 +68,10 @@ const chartOption = computed(() =>
 
     <EChartCanvas
       v-else-if="chartOption"
+      advanced
       :option="chartOption"
       :height="360"
       label="增益作用关系和弦图"
     />
   </section>
 </template>
-
-<style scoped>
-.analysis-panel {
-  display: grid;
-  gap: 12px;
-  align-content: start;
-  min-width: 0;
-}
-
-
-
-
-
-.analysis-empty {
-  margin: 0;
-  padding: 16px;
-  border: 1px dashed var(--line);
-  border-radius: var(--control-radius);
-  background: var(--surface);
-  color: var(--muted);
-  font-size: var(--font-body);
-  text-align: center;
-}
-</style>

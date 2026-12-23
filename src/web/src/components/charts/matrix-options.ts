@@ -123,7 +123,12 @@ export function buildStatGainCurveOption(
             return { color: item.color ?? '', name: escapeTooltipHtml(item.seriesName ?? ''), val, text: `${sign}${val.toFixed(2)}%${dmg}` };
           })
           .sort((a, b) => b.val - a.val);
-        return `<div style="font-weight:700;margin-bottom:4px">追加 ${rollLabel} 条词条</div>${rows.map(r => `<div style="display:flex;align-items:center;justify-content:space-between;gap:14px"><span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${r.color};margin-right:6px"></i>${r.name}</span><strong>${r.text}</strong></div>`).join('')}`;
+        const body = rows.map(row => [
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:14px">',
+          `<span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${row.color};margin-right:6px"></i>${row.name}</span>`,
+          `<strong>${row.text}</strong></div>`,
+        ].join('')).join('');
+        return `<div style="font-weight:700;margin-bottom:4px">追加 ${rollLabel} 条词条</div>${body}`;
       },
     },
     grid: {
@@ -161,7 +166,12 @@ export function buildTeamStatHeatmapOption(matrix: TeamStatHeatmapData): ChartOp
         const p = raw as { data?: { actorName?: string; statLabel?: string; value?: [number, number, number]; delta?: number } };
         const gain = p.data?.value?.[2] ?? 0;
         const delta = p.data?.delta ?? 0;
-        return `<div style="font-weight:700;margin-bottom:4px">${escapeTooltipHtml(p.data?.actorName ?? '')} ${escapeTooltipHtml(p.data?.statLabel ?? '')}</div><div>+1 词条提升：<strong>${gain >= 0 ? '+' : ''}${gain.toFixed(2)}%</strong></div><div>绝对增量：${delta >= 0 ? '+' : ''}${formatExactInteger(delta)}</div>`;
+        const title = `${escapeTooltipHtml(p.data?.actorName ?? '')} ${escapeTooltipHtml(p.data?.statLabel ?? '')}`;
+        return [
+          `<div style="font-weight:700;margin-bottom:4px">${title}</div>`,
+          `<div>+1 词条提升：<strong>${gain >= 0 ? '+' : ''}${gain.toFixed(2)}%</strong></div>`,
+          `<div>绝对增量：${delta >= 0 ? '+' : ''}${formatExactInteger(delta)}</div>`,
+        ].join('');
       },
     },
     grid: {
@@ -236,7 +246,7 @@ export function buildTeamStatHeatmapOption(matrix: TeamStatHeatmapData): ChartOp
           statLabel: cell.statLabel,
           delta: cell.delta,
           label: {
-            color: cell.value > matrix.max * 0.55 ? '#FFFFFF' : chartNeutral.ink,
+            color: cell.value > matrix.max * 0.55 ? chartNeutral.raised : chartNeutral.ink,
           },
         })),
       },
@@ -257,7 +267,7 @@ export function buildCritHeatmapOption(data: CritHeatmapData): ChartOption {
       name: data.currentLabel,
       value: data.currentCoord,
       color: toneColor('pyro'),
-      border: '#FFFFFF',
+      border: chartNeutral.raised,
       labelPosition: 'top',
     });
   }
@@ -266,7 +276,7 @@ export function buildCritHeatmapOption(data: CritHeatmapData): ChartOption {
       name: data.optimalLabel,
       value: data.optimalCoord,
       color: toneDeep('geo'),
-      border: '#FFFFFF',
+      border: chartNeutral.raised,
       labelPosition: sameCell ? 'bottom' : 'top',
     });
   }
@@ -352,7 +362,7 @@ export function buildCritHeatmapOption(data: CritHeatmapData): ChartOption {
           critRate: cell.critRate,
           critDamage: cell.critDamage,
           label: {
-            color: cell.multiplier > (data.min + data.max) * 0.58 ? '#FFFFFF' : chartNeutral.ink,
+            color: cell.multiplier > (data.min + data.max) * 0.58 ? chartNeutral.raised : chartNeutral.ink,
           },
         })),
       },
@@ -414,8 +424,9 @@ export function buildBuffChordOption(graph: BuffChordGraphData): ChartOption {
           const pct = graph.totalFlow > 0 ? formatSharePct(val / graph.totalFlow, 1) : '—';
           const info = linkByPair.get(`${p.data.source ?? ''}=>${p.data.target ?? ''}`);
           const labels = info?.buffLabels ?? p.data.buffLabels ?? [];
+          const suffix = labels.length > 5 ? ` 等 ${labels.length} 项` : '';
           const buffsLine = labels.length
-            ? `<div style="margin-top:4px;color:#62726C">生效增益：${escapeTooltipHtml(labels.slice(0, 5).join('、'))}${labels.length > 5 ? ` 等 ${labels.length} 项` : ''}</div>`
+            ? `<div style="margin-top:4px;color:${chartNeutral.muted}">生效增益：${escapeTooltipHtml(labels.slice(0, 5).join('、'))}${suffix}</div>`
             : '';
           return `<div style="font-weight:700;margin-bottom:4px">${src} → ${dst}</div><div>增益贡献：<strong>+${formatExactInteger(val)}</strong>（占总贡献 ${pct}）</div>${buffsLine}`;
         }

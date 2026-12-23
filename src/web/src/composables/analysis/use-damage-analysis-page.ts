@@ -21,12 +21,7 @@ import { useAnalysisFormulaView } from './use-analysis-formula-view';
 import { useAnalysisTargetSource } from './use-analysis-target-source';
 import { useDamageAnalysis } from './use-damage-analysis';
 
-export type {
-  ActionFeedback,
-  AnalysisViewMode,
-  PreviewCandidateState,
-  UseDamageAnalysisPageOptions,
-} from './damage-analysis-types';
+export type { AnalysisViewMode } from './damage-analysis-types';
 
 type VisualizationRunner = (
   target: DamageCalculatorDocument | VisualizationTargetInput,
@@ -65,8 +60,14 @@ function bindVisualizationSync(
     ([isActive, mode, timelineMode, doc, label, timelineTarget, _axisSig, tier, crit]) => {
       if (account.account.id !== ownerAccountId) return;
       if (timelineMode) {
-        if (!timelineTarget) { viz.reset(); return; }
-        if (!isActive || mode !== 'visualization') { if (viz.loading.value) viz.reset(); return; }
+        if (!timelineTarget) {
+          viz.reset();
+          return;
+        }
+        if (!isActive || mode !== 'visualization') {
+          if (viz.loading.value) viz.reset();
+          return;
+        }
         const targetKey = timeline.targetKey.value;
         const key = JSON.stringify({ targetKey, tier });
         if (key === keyState.get() && (viz.result.value || viz.loading.value)) return;
@@ -79,8 +80,14 @@ function bindVisualizationSync(
         });
         return;
       }
-      if (!doc?.recordId || !label) { viz.reset(); return; }
-      if (!isActive || mode !== 'visualization') { if (viz.loading.value) viz.reset(); return; }
+      if (!doc?.recordId || !label) {
+        viz.reset();
+        return;
+      }
+      if (!isActive || mode !== 'visualization') {
+        if (viz.loading.value) viz.reset();
+        return;
+      }
       const key = JSON.stringify({ doc, tier, critMode: crit });
       if (key === keyState.get() && (viz.result.value || viz.loading.value)) return;
       keyState.set(key);

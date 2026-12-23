@@ -39,7 +39,7 @@ function formatPreviewDelta(candidate: OptimizationCandidateView): string {
 </script>
 
 <template>
-  <section class="library-section preview-banner" aria-label="候选方案对比">
+  <section class="library-section an-preview-banner" aria-label="候选方案对比">
     <div class="preview-meta">
       <strong class="preview-title">{{ titleText }}</strong>
       <span class="preview-stat">
@@ -67,40 +67,3 @@ function formatPreviewDelta(candidate: OptimizationCandidateView): string {
     </div>
   </section>
 </template>
-
-<style scoped>
-.preview-banner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 16px;
-  border-color: color-mix(in srgb, var(--element-hydro-primary) 45%, var(--line));
-  background: color-mix(in srgb, var(--element-hydro-light) 55%, var(--surface-raised));
-}
-
-.preview-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 14px;
-  min-width: 0;
-}
-
-.preview-title {
-  color: var(--element-hydro-deep);
-  font-size: var(--font-control);
-}
-
-.preview-stat {
-  color: var(--ink);
-  font-size: var(--font-body);
-  font-variant-numeric: tabular-nums;
-}
-
-.preview-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-</style>

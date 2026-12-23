@@ -327,7 +327,10 @@ export function useAnalysisTargetSource(session: AnalysisPageSession) {
 
   watch(() => calculatorSession.pendingTimelineAnalysis?.seq, applyPendingTimelineAnalysis, { immediate: true });
   watch(() => derived.axisProject.value?.id, (nextId, prevId) => {
-    if (prevId && nextId !== prevId) { pendingAxisSelection.value = null; pendingAxisTimeRange.value = null; }
+    if (prevId && nextId !== prevId) {
+      pendingAxisSelection.value = null;
+      pendingAxisTimeRange.value = null;
+    }
   });
   watch(() => derived.timelineRecordIds.value.join(','), (next, prev) => {
     if (next !== prev) preview.clear();
@@ -338,7 +341,10 @@ export function useAnalysisTargetSource(session: AnalysisPageSession) {
     actionFeedback.value = undefined;
     viz.reset();
   });
-  watch(() => account.account.id, () => { savedPickerOpen.value = false; syncWithCalculator(); });
+  watch(() => account.account.id, () => {
+    savedPickerOpen.value = false;
+    syncWithCalculator();
+  });
 
   async function openSavedDamage(id: string) {
     savedPickerOpen.value = false;
@@ -392,7 +398,14 @@ export function useAnalysisTargetSource(session: AnalysisPageSession) {
       singleRecord: derived.timelineSingleRecord,
     },
     saved: { liveSnapshot: derived.liveSnapshot, loadedSaved, loadingSaved, isViewingSaved: derived.isViewingSaved, loadError, syncWithCalculator },
-    active: { document: derived.activeDocument, displayDocument: derived.effectiveDisplayDocument, record: derived.activeRecord, actor: derived.activeActor, hitOwner: derived.activeHitOwner, standalone: derived.activeStandalone },
+    active: {
+      document: derived.activeDocument,
+      displayDocument: derived.effectiveDisplayDocument,
+      record: derived.activeRecord,
+      actor: derived.activeActor,
+      hitOwner: derived.activeHitOwner,
+      standalone: derived.activeStandalone,
+    },
     role: { selectedLabel: derived.activeSelectedLabel, roleName: derived.activeRoleName, accountCharacter: derived.activeAccountCharacter, baseActor: derived.baseActor },
   };
 

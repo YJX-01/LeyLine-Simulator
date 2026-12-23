@@ -1,7 +1,7 @@
 import type { ChartTone } from '../../domain/analysis/chart-composition';
 import { elementPalette, neutralPalette } from '../../styles/palette';
 
-export interface ToneSwatch {
+interface ToneSwatch {
   primary: string;
   light: string;
   deep: string;
@@ -22,7 +22,7 @@ paletteMap.set('neutral', {
 
 export const chartNeutral = neutralPalette;
 
-export function toneSwatch(tone: ChartTone): ToneSwatch {
+function toneSwatch(tone: ChartTone): ToneSwatch {
   return paletteMap.get(tone) ?? paletteMap.get('anemo')!;
 }
 

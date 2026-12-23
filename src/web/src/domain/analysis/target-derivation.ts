@@ -26,14 +26,14 @@ const TIMELINE_SCOPE_LABELS: Record<TimelineAnalysisScope, string> = {
   all: '全轴伤害',
 };
 
-export interface AnalysisContextSummary {
+interface AnalysisContextSummary {
   selectedLabel: string;
   roleName?: string;
   teamName?: string;
   standalone?: DocumentTimelineRecord['reactionEvent'];
 }
 
-export interface ActiveDocumentActors {
+interface ActiveDocumentActors {
   record: DocumentTimelineRecord | undefined;
   actor: DocumentActor | undefined;
   hitOwner: DocumentActor | undefined;

@@ -360,7 +360,7 @@ describe('artifact optimization and draft writeback', () => {
       actorId: benId,
       inventory: swapPool,
       candidateSets: [noblesseSet, crimsonSet],
-      options: { mode: 'single', setConstraint: { mode: 'set4', setId: crimsonSet.id }, topK: 3 },
+      options: { setConstraint: { mode: 'set4', setId: crimsonSet.id }, topK: 3 },
     });
     expect(opt.status).toBe('completed');
     const draft: Project = structuredClone(project);

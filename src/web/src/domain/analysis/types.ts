@@ -73,7 +73,7 @@ export interface VisualizationAnalysisResult {
 }
 
 /** Allowed main stats per variable artifact slot. */
-export interface MainStatFilterMap {
+interface MainStatFilterMap {
   sands?: readonly StatKey[];
   goblet?: readonly StatKey[];
   circlet?: readonly StatKey[];
@@ -95,7 +95,7 @@ export interface TeamActorOptimizationOption {
   statConstraints?: OptimizerStatConstraints;
 }
 
-/** Options controlling expected-damage artifact loadout optimization (P-07: untouched). */
+/** Options controlling expected-damage artifact loadout optimization (`teamActors` selects team joint mode). */
 export interface ArtifactOptimizationOptions {
   setConstraint: OptimizerSetConstraint;
   statConstraints?: OptimizerStatConstraints;
@@ -103,7 +103,6 @@ export interface ArtifactOptimizationOptions {
   prefilterLimitPerBucket?: number;
   topK?: number;
   filter?: OptimizerInventoryFilter;
-  mode?: 'single' | 'team';
   teamActors?: readonly TeamActorOptimizationOption[];
   teamSetPreset?: 'fixed-existing-sets' | 'custom';
 }
@@ -226,25 +225,17 @@ export interface ReverseActiveBuffSummary {
 /** Single matched hit + buff combination produced by reverse damage search. */
 export interface ReverseDamageMatch {
   id: string;
-  actorId: string;
-  hitKind: 'hit' | 'reaction';
   hitChoice?: CalculatorHitChoice;
-  standalone?: ProjectReaction;
   label: string;
-  code?: string;
-  sourceLabel: string;
   element: Element;
   crit: 'critical' | 'noncritical';
   reaction: ReverseOrdinaryReaction;
-  reactionLabel?: string;
   infusionLabel?: string;
   hitInputSummary?: string;
   predictedDamage: number;
-  delta: number;
   absDelta: number;
   activeBuffs: ReverseActiveBuffSummary[];
   real: DamageResult;
-  damage: DamageRequest;
   buffs: CalculatorBuff[];
   document: DamageCalculatorDocument;
 }

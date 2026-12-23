@@ -36,10 +36,12 @@ function formatWindowTooltip(
     .filter(row => row.val > 0)
     .sort((a, b) => b.val - a.val);
   const body = rows.length
-    ? rows
-        .map(row => `<div style="display:flex;align-items:center;justify-content:space-between;gap:14px"><span><i style="display:inline-block;width:8px;height:8px;border-radius:${markerRadius};background:${row.color};margin-right:6px"></i>${row.name}</span><strong>${formatExactInteger(row.val)}</strong></div>`)
-        .join('')
-    : '<div style="color:#62726C">该时段无伤害</div>';
+    ? rows.map(row => [
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:14px">',
+      `<span><i style="display:inline-block;width:8px;height:8px;border-radius:${markerRadius};background:${row.color};margin-right:6px"></i>${row.name}</span>`,
+      `<strong>${formatExactInteger(row.val)}</strong></div>`,
+    ].join('')).join('')
+    : `<div style="color:${chartNeutral.muted}">该时段无伤害</div>`;
   return `<div style="font-weight:700;margin-bottom:4px">${header}（${subtotalLabel} ${formatExactInteger(total)}）</div>${body}`;
 }
 
@@ -203,7 +205,11 @@ export function buildStackedAreaOption(data: TimelineEvolutionData): ChartOption
           const item = entry as { color?: string; seriesName?: string; value?: number };
           const isDps = item.seriesName === '窗口 DPS';
           const suffix = isDps ? '/s' : '';
-          return `<div style="display:flex;align-items:center;justify-content:space-between;gap:14px"><span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${item.color ?? ''};margin-right:6px"></i>${escapeTooltipHtml(item.seriesName ?? '')}</span><strong>${formatExactInteger(Number(item.value ?? 0))}${suffix}</strong></div>`;
+          return [
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:14px">',
+            `<span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${item.color ?? ''};margin-right:6px"></i>${escapeTooltipHtml(item.seriesName ?? '')}</span>`,
+            `<strong>${formatExactInteger(Number(item.value ?? 0))}${suffix}</strong></div>`,
+          ].join('');
         }).join('');
         return `<div style="font-weight:700;margin-bottom:4px">${head} 累计伤害</div>${rows}`;
       },

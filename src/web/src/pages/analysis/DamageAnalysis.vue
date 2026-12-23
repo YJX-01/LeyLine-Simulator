@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { defineAsyncComponent, ref, watch } from 'vue';
+import '../../styles/domain-analysis.css';
 import AnalysisContextBar from '../../components/analysis/AnalysisContextBar.vue';
 import AnalysisLayoutDialog from '../../components/analysis/AnalysisLayoutDialog.vue';
 import AnalysisPreviewBanner from '../../components/analysis/AnalysisPreviewBanner.vue';
@@ -115,7 +116,7 @@ const {
   onRequestAxis: () => emit('request-axis'),
 });
 
-useErrorToast(loadError, { onDismiss: () => { loadError.value = ''; } });
+useErrorToast(loadError);
 useErrorToast(analysisError);
 useErrorToast(
   () => (actionFeedback.value?.kind === 'error' ? actionFeedback.value.text : ''),

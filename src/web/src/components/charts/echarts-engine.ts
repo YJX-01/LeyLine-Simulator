@@ -2,25 +2,54 @@ import type { EChartsCoreOption, EChartsType } from 'echarts/core';
 
 export type ChartOption = EChartsCoreOption;
 export type ChartInstance = EChartsType;
+export type ChartEngineMode = 'basic' | 'advanced';
 
 interface LoadedECharts {
   init: typeof import('echarts/core')['init'];
 }
 
-let loaderPromise: Promise<LoadedECharts> | null = null;
+const ADVANCED_SERIES_TYPES = new Set(['chord', 'sankey', 'sunburst', 'treemap', 'heatmap']);
 
-/** Lazily load the tree-shaken ECharts chunks in parallel while keeping strict acyclic module order. */
-export function loadEChartsEngine(): Promise<LoadedECharts> {
-  if (!loaderPromise) {
-    loaderPromise = Promise.all([
-      import('./echarts-bundle'),
-      import('./echarts-advanced'),
-    ])
-      .then(([base]) => ({ init: base.init }))
+let basicPromise: Promise<LoadedECharts> | null = null;
+let advancedPromise: Promise<LoadedECharts> | null = null;
+
+/** Detect whether an ECharts option requires the lazily-loaded advanced series chunk. */
+export function optionNeedsAdvancedCharts(option: ChartOption | null | undefined): boolean {
+  if (!option || typeof option !== 'object') return false;
+  if ('visualMap' in option && option.visualMap) return true;
+  const series = (option as { series?: unknown }).series;
+  const list = Array.isArray(series) ? series : series ? [series] : [];
+  return list.some(item => {
+    if (!item || typeof item !== 'object') return false;
+    return ADVANCED_SERIES_TYPES.has(String((item as { type?: unknown }).type ?? ''));
+  });
+}
+
+function loadBasicEngine(): Promise<LoadedECharts> {
+  if (!basicPromise) {
+    basicPromise = import('./echarts-bundle')
+      .then(base => ({ init: base.init }))
       .catch(err => {
-        loaderPromise = null;
+        basicPromise = null;
         throw err;
       });
   }
-  return loaderPromise;
+  return basicPromise;
+}
+
+/**
+ * Lazily load the tree-shaken ECharts core bundle, pulling the advanced chart chunk
+ * (Chord / Sankey / Sunburst / Treemap / Heatmap / VisualMap) only when requested.
+ */
+export function loadEChartsEngine(mode: ChartEngineMode = 'basic'): Promise<LoadedECharts> {
+  if (mode === 'basic') return loadBasicEngine();
+  if (!advancedPromise) {
+    advancedPromise = Promise.all([loadBasicEngine(), import('./echarts-advanced')])
+      .then(([base]) => base)
+      .catch(err => {
+        advancedPromise = null;
+        throw err;
+      });
+  }
+  return advancedPromise;
 }

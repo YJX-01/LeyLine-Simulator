@@ -239,7 +239,7 @@ export function buildSunburstOption(hierarchy: readonly HierarchyActorNode[]): C
             r: '52%',
             label: {
               rotate: 'tangential',
-              color: '#FFFFFF',
+              color: chartNeutral.raised,
               fontSize: 13,
               fontWeight: 700,
               minAngle: 16,
@@ -362,7 +362,7 @@ export function buildTreemapOption(
         upperLabel: {
           show: hierarchy.length > 0,
           height: 24,
-          color: '#FFFFFF',
+          color: chartNeutral.raised,
           fontSize: 13,
           fontWeight: 700,
           padding: [0, 6],
@@ -371,7 +371,7 @@ export function buildTreemapOption(
           show: true,
           position: 'insideTopLeft',
           distance: 6,
-          color: '#FFFFFF',
+          color: chartNeutral.raised,
           fontSize: 13,
           fontWeight: 600,
           lineHeight: 18,
