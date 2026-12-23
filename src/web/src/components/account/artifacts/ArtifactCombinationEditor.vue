@@ -327,11 +327,11 @@ function select(item: AccountArtifact) {
       @menu="equipmentContext"
       @change="slot = $event; pickerOpen = true"
     />
-    <div class="combination-effective">
-      <div class="combination-reference-row">
+    <div class="ui-section-stack combination-effective">
+      <div class="ui-control-row combination-reference-row">
         <EffectiveReferencePicker :name="draft.referenceName" @select="chooseReference" />
       </div>
-      <section class="combination-rolls" aria-label="有效词条">
+      <section class="ui-section-stack combination-rolls" aria-label="有效词条">
         <h3>有效词条</h3>
         <EffectiveRollSummary :basis="draft.basis" :items="draft.items" :selected-stats="draft.stats" selectable @toggle="toggle" />
       </section>

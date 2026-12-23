@@ -5,7 +5,6 @@ import ChoiceGroup from '../../ui/ChoiceGroup.vue';
 import MultiSelectPicker from '../../ui/MultiSelectPicker.vue';
 import StatFilterChoices from '../../ui/StatFilterChoices.vue';
 import FilterActions from '../../ui/FilterActions.vue';
-import FilterPanel from '../../ui/FilterPanel.vue';
 import SortPanel from '../../ui/SortPanel.vue';
 import FavoriteFilter from '../../library/FavoriteFilter.vue';
 import ArtifactSetFilter from './ArtifactSetFilter.vue';
@@ -77,7 +76,7 @@ function resetSort() {
 
 <template>
   <WorkbenchDialog v-if="filterOpen" title="筛选圣遗物" size="filter" @close="emit('update:filterOpen', false)">
-    <FilterPanel class="artifact-filter-panel">
+    <div class="filter-panel artifact-filter-panel">
       <section>
         <h3>套装</h3>
         <ArtifactSetFilter
@@ -141,7 +140,7 @@ function resetSort() {
           @update:model-value="emit('update:ownerFilter', $event)"
         />
       </section>
-    </FilterPanel>
+    </div>
     <template #footer>
       <FilterActions flush @reset="emit('resetFilters')" @confirm="emit('update:filterOpen', false)" />
     </template>

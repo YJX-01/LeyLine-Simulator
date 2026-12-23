@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, ref } from 'vue';
+import { useDetailsDropdown } from '../../composables/ui/use-details-dropdown';
 import GameIcon from './GameIcon.vue';
 
 const props = defineProps<{
@@ -15,17 +16,10 @@ const emit = defineEmits<{
   'update:modelValue': [value: string[]];
 }>();
 
-const menu = ref<HTMLDetailsElement>();
+const { menuRef, close, onToggle, onEscape } = useDetailsDropdown({ selectedSelector: null });
 const search = ref('');
 const options = computed(() => props.options.filter(option => option.name.includes(search.value.trim())));
 const selected = computed(() => props.options.filter(option => props.modelValue.includes(option.id)));
-
-async function opened() {
-  if (menu.value?.open) {
-    await nextTick();
-    menu.value?.querySelector('.picker-menu')?.scrollIntoView({ block: 'nearest' });
-  }
-}
 
 function toggle(id: string) {
   emit(
@@ -35,32 +29,10 @@ function toggle(id: string) {
       : [...props.modelValue, id],
   );
 }
-
-function outside(event: MouseEvent) {
-  if (menu.value && !menu.value.contains(event.target as Node)) menu.value.open = false;
-}
-
-function close() {
-  if (menu.value) {
-    menu.value.open = false;
-    menu.value.querySelector('summary')?.focus();
-  }
-}
-
-function escape(event: KeyboardEvent) {
-  if (menu.value?.open) {
-    event.preventDefault();
-    event.stopPropagation();
-    close();
-  }
-}
-
-onMounted(() => document.addEventListener('click', outside));
-onBeforeUnmount(() => document.removeEventListener('click', outside));
 </script>
 
 <template>
-  <details ref="menu" class="multi-select-picker" @toggle="opened" @keydown.esc="escape">
+  <details ref="menuRef" class="multi-select-picker" @toggle="onToggle" @keydown.esc="onEscape">
     <summary class="picker-trigger ui-control" :aria-label="label">
       <GameIcon
         v-if="imageKind && selected.length === 1"
@@ -70,7 +42,7 @@ onBeforeUnmount(() => document.removeEventListener('click', outside));
         :rarity="selected[0].rarity"
         :size="24"
       />
-      <span>
+      <span class="ui-truncate">
         {{ selected.length ? (selected.length === 1 ? selected[0].name : `已选 ${selected.length} 项`) : (placeholder ?? '全部') }}
       </span>
       <svg class="picker-arrow" viewBox="0 0 16 16" aria-hidden="true">
@@ -110,7 +82,7 @@ onBeforeUnmount(() => document.removeEventListener('click', outside));
       </div>
       <div class="picker-actions">
         <button class="ui-action soft" data-size="md" @click="emit('update:modelValue', [])">清除</button>
-        <button class="ui-action" data-size="md" @click="close">完成选择</button>
+        <button class="ui-action" data-size="md" @click="close()">完成选择</button>
       </div>
     </div>
   </details>

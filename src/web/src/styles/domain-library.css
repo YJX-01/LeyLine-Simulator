@@ -23,11 +23,7 @@
         }
 
         & input {
-          height: 40px;
           padding: 0 38px 0 36px;
-          font-size: var(--font-control);
-          font-weight: 700;
-          background: var(--surface-raised);
         }
       }
 
@@ -50,9 +46,7 @@
         & svg {
           width: 16px;
           height: 16px;
-          stroke: currentColor;
           stroke-width: 2;
-          fill: none;
         }
 
         &:hover {
@@ -86,8 +80,6 @@
         & svg {
           width: 16px;
           height: 16px;
-          fill: none;
-          stroke: currentColor;
           stroke-width: 1.8;
         }
 
@@ -102,25 +94,14 @@
         justify-content: flex-end;
         gap: 8px;
         margin-left: auto;
-
-        & .ui-action {
-          font-size: var(--font-control);
-          font-weight: 700;
-        }
       }
     }
 
     & .library-list-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
       gap: 12px;
       margin: 0;
-      min-width: 0;
 
       & .library-result-count {
-        margin: 0;
         color: var(--muted);
         font-size: var(--font-control);
         font-weight: 700;
@@ -203,16 +184,9 @@
       padding: 32px 16px;
       text-align: center;
 
-      & h3 {
-        margin: 0;
-        font-size: var(--font-control);
-      }
-
       & p {
         max-width: 440px;
-        margin: 0;
         color: var(--muted);
-        font-size: var(--font-body);
         line-height: 1.6;
       }
     }
@@ -255,31 +229,9 @@
       }
     }
 
-    & .library-nav-icon {
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 1.55;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-
     & .library-page-settings {
       display: grid;
       gap: 16px;
-
-      & header {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        gap: 12px;
-      }
-
-      & h2,
-      & h3 {
-        margin: 0;
-        font-size: var(--font-control);
-      }
 
       & .library-page-settings-rows {
         display: grid;
@@ -294,8 +246,6 @@
       }
 
       & .library-page-settings-fields {
-        display: flex;
-        flex-wrap: wrap;
         gap: 12px 24px;
       }
 
@@ -323,15 +273,16 @@
       background: transparent;
     }
 
-    & .favorite-filter {
+    & .favorite-filter,
+    & .character-filter-panel .filter-options {
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 8px;
 
       & button {
         display: flex;
         align-items: center;
         justify-content: center;
+        gap: 5px;
         min-width: 0;
         height: 40px;
         min-height: 40px;
@@ -347,6 +298,10 @@
       }
     }
 
+    & .favorite-filter {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
     & .favorite-mark {
       display: block;
       flex: none;
@@ -356,11 +311,7 @@
       overflow: visible;
 
       & .favorite-corner {
-        fill: none;
-        stroke: currentColor;
         stroke-width: 1.35;
-        stroke-linecap: round;
-        stroke-linejoin: round;
 
         &.filled {
           fill: currentColor;
@@ -380,35 +331,13 @@
       }
     }
 
-    & .character-filter-panel {
-      & .filter-options {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 8px;
+    & .character-filter-panel .filter-options {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
 
-        & button {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 5px;
-          min-width: 0;
-          height: 40px;
-          padding: 0 6px;
-          font-size: var(--font-control);
-          font-weight: 700;
-
-          &[aria-pressed='true'] {
-            background: var(--element-anemo-light);
-            border-color: var(--element-anemo-primary);
-            color: var(--element-anemo-deep);
-          }
-        }
-
-        & svg {
-          width: 18px;
-          height: 18px;
-          color: var(--element-geo-deep);
-        }
+      & svg {
+        width: 18px;
+        height: 18px;
+        color: var(--element-geo-deep);
       }
     }
 
@@ -475,14 +404,10 @@
 
       & .catalog-trigger {
         --button-hover-border: var(--element-hydro-primary);
-        height: 40px;
-        font-size: var(--font-control);
-        font-weight: 700;
         justify-content: flex-start;
         gap: 8px;
         min-width: 0;
         padding: 0 30px 0 10px;
-        background: var(--surface-raised);
 
         &[aria-invalid='true'] {
           --button-hover-border: var(--element-pyro-primary);
@@ -490,13 +415,6 @@
           background: var(--element-pyro-light);
           outline: 2px solid var(--element-pyro-primary);
           outline-offset: 3px;
-        }
-
-        & > span {
-          min-width: 0;
-          overflow: hidden;
-          text-overflow: ellipsis;
-          white-space: nowrap;
         }
 
         & > svg {

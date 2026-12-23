@@ -149,7 +149,7 @@ defineExpose({requestLeave});
     @close="emit('close')"
   >
     <template #header-leading>
-      <div class="artifact-edit-actions">
+      <div class="ui-control-row">
         <EditorActions
           v-if="!readonly"
           :dirty="dirty"
@@ -189,7 +189,7 @@ defineExpose({requestLeave});
         />
       </fieldset>
     </div>
-    <section v-if="references.length" class="artifact-references" aria-label="引用关系">
+    <section v-if="references.length" class="ui-section-stack artifact-references" aria-label="引用关系">
       <h3>引用关系</h3>
       <div
         v-for="group in [
@@ -214,7 +214,7 @@ defineExpose({requestLeave});
             :disabled="!navigate"
             @click="jump(reference.target)"
           >
-            <span class="reference-name">{{ reference.name }}</span>
+            <span class="ui-truncate reference-name">{{ reference.name }}</span>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg>
           </button>
         </div>

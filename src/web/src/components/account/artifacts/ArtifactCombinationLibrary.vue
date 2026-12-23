@@ -28,7 +28,6 @@ import FavoriteFilter from '../../library/FavoriteFilter.vue';
 import FavoriteMark from '../../library/FavoriteMark.vue';
 import ContextMenu from '../../ui/ContextMenu.vue';
 import WorkbenchDialog from '../../ui/WorkbenchDialog.vue';
-import FilterPanel from '../../ui/FilterPanel.vue';
 import FilterActions from '../../ui/FilterActions.vue';
 import SortPanel from '../../ui/SortPanel.vue';
 import ConfirmationDialog from '../../ui/ConfirmationDialog.vue';
@@ -331,7 +330,7 @@ function closeEditor(deleted = false) {
       @select="menuAction"
     />
     <WorkbenchDialog v-if="filterOpen" title="筛选组合" size="filter" @close="filterOpen = false">
-      <FilterPanel>
+      <div class="filter-panel">
         <section>
           <h3>套装</h3>
           <ArtifactSetFilter v-model="selectedSets" label="组合套装" :options="sets" />
@@ -340,7 +339,7 @@ function closeEditor(deleted = false) {
           <h3>收藏</h3>
           <FavoriteFilter v-model="favoriteFilter" label="组合收藏等级" />
         </section>
-      </FilterPanel>
+      </div>
       <template #footer>
         <FilterActions flush @reset="selectedSets = []; favoriteFilter = []" @confirm="filterOpen = false" />
       </template>

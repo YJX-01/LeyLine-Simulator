@@ -347,7 +347,7 @@ function confirmRepairSets() {
       @request-delete="deleteTargetId = $event"
     />
 
-    <section class="library-section workspace-page-stack workspace-page-stack--lg" aria-label="全部账号备份">
+    <section class="ui-panel-section workspace-page-stack workspace-page-stack--lg" aria-label="全部账号备份">
       <header class="workspace-page-section-head">
         <div class="workspace-page-row">
           <h3>全部账号</h3>

@@ -113,9 +113,9 @@ function handleCardMenuSelect(action: string) {
             :aria-current="profile.meta.id === currentAccountId ? 'true' : undefined"
             @click="emit('switch', profile.meta.id)"
           />
-          <div class="account-card-top">
-            <div class="account-card-title">
-              <strong :title="profile.meta.name">{{ profile.meta.name }}</strong>
+          <div class="ui-panel-head account-card-top">
+            <div class="ui-control-row account-card-title">
+              <strong class="ui-truncate" :title="profile.meta.name">{{ profile.meta.name }}</strong>
               <StatusBadge v-if="profile.meta.id === currentAccountId" label="当前" state="complete" description="当前正在使用的账号" accessible-name="当前使用账号" />
               <StatusBadge v-if="profile.meta.pinned" label="置顶" state="pending" description="已置顶显示" accessible-name="已置顶" />
             </div>

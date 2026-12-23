@@ -9,7 +9,6 @@ import CharacterLibraryTools from './CharacterLibraryTools.vue';
 import SortPanel from '../ui/SortPanel.vue';
 import RarityFilter from '../ui/RarityFilter.vue';
 import FilterActions from '../ui/FilterActions.vue';
-import FilterPanel from '../ui/FilterPanel.vue';
 import WorkbenchDialog from '../ui/WorkbenchDialog.vue';
 
 interface CatalogOption {
@@ -138,12 +137,12 @@ function resetCatalogFilters() {
       />
     </WorkbenchDialog>
     <WorkbenchDialog v-if="filterOpen" center-title title="筛选目录" size="filter" @close="filterOpen = false">
-      <FilterPanel>
+      <div class="filter-panel">
         <section v-if="rarities.length" aria-label="星级">
           <h3>星级</h3>
           <RarityFilter v-model="rarity" :rarities="rarities" />
         </section>
-      </FilterPanel>
+      </div>
       <template #footer>
         <FilterActions flush @reset="rarity = []" @confirm="filterOpen = false" />
       </template>

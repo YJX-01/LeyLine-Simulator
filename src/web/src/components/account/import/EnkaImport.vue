@@ -156,14 +156,14 @@ defineExpose({ confirm, confirmLabel, canConfirm, hasPreview: computed(() => !!p
         {{ busy ? '正在查询…' : '查询角色展柜' }}
       </button>
     </form>
-    <div v-if="matchedAccount || uidConflictCreate" class="uid-account-guide" role="status">
+    <div v-if="matchedAccount || uidConflictCreate" class="ui-status-banner uid-account-guide" data-tone="electro" role="status">
       <span v-if="matchedAccount">该 UID 已绑定账号「{{ matchedAccount.meta.name }}」</span>
       <span v-else>当前账号已绑定 UID {{ store.account.uid }}</span>
       <button v-if="matchedAccount" type="button" class="ui-action soft" data-accent="electro" data-size="md" :disabled="busy || store.vaultBusy" @click="switchAndQuery(matchedAccount.meta.id)">切换并查询</button>
       <button v-else type="button" class="ui-action soft" data-accent="electro" data-size="md" :disabled="busy || store.vaultBusy" @click="createAccountAndQuery">新建账号并查询</button>
     </div>
     <template v-if="preview">
-      <div class="preview-title">
+      <div class="ui-control-row preview-title">
         <strong>{{ preview.nickname || '公开展柜' }}</strong>
         <span>UID {{ preview.uid }}</span>
         <strong class="selection-total">已选 {{ selected.length }} / {{ preview.rows.length }} 位</strong>

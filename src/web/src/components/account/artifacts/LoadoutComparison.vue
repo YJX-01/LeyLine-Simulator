@@ -83,7 +83,7 @@ function difference(left: number | undefined, right: number | undefined) {
     aria-label="配装比较"
     @close="emit('close')"
   >
-    <div v-if="!inline" class="comparison-reference">
+    <div v-if="!inline" class="ui-control-row comparison-reference">
       <EffectiveReferencePicker :name="reference" @select="chooseReference" />
       <span>临时统计口径，不修改已保存的方案。</span>
     </div>

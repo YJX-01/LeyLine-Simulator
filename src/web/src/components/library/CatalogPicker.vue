@@ -57,7 +57,7 @@ defineExpose({ show, focus });
           :replaceable="!disabled"
           :rarity="options.find(entry => entry.id === modelValue)?.rarity"
         />
-        <span :title="options.find(entry => entry.id === modelValue)?.name">
+        <span class="ui-truncate" :title="options.find(entry => entry.id === modelValue)?.name">
           {{ options.find(entry => entry.id === modelValue)?.name ?? '点击选择' }}
         </span>
         <svg class="picker-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>

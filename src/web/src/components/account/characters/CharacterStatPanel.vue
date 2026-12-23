@@ -73,7 +73,7 @@ const breakdowns = computed(() => {
       <ul
         v-for="(column, index) in columns"
         :key="index"
-        class="stats-list"
+        class="ui-plain-list stats-list"
         :data-column="index === 0 ? 'left' : 'right'"
       >
         <li

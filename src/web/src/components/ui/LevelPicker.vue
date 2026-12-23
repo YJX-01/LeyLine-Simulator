@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed } from 'vue';
+import { useDetailsDropdown } from '../../composables/ui/use-details-dropdown';
 import NumberStepper from './NumberStepper.vue';
 
 const props = withDefaults(defineProps<{
@@ -16,15 +17,10 @@ const emit = defineEmits<{
   change: [level: number, ascension: number];
 }>();
 
-const menu = ref<HTMLDetailsElement>();
+const { menuRef, close, onToggle, onSummaryClick, onEscape } = useDetailsDropdown({
+  disabled: () => props.disabled,
+});
 const boundaries = [20, 40, 50, 60, 70, 80];
-
-function closeOutside(event: PointerEvent) {
-  if (menu.value && !menu.value.contains(event.target as Node)) menu.value.open = false;
-}
-
-onMounted(() => document.addEventListener('pointerdown', closeOutside));
-onBeforeUnmount(() => document.removeEventListener('pointerdown', closeOutside));
 
 const ascended = computed(() =>
   boundaries.indexOf(props.level) >= 0 && props.ascension === boundaries.indexOf(props.level) + 1,
@@ -53,7 +49,7 @@ const presets = computed(() =>
 
 function choose(level: number, stage: number) {
   emit('change', level, stage);
-  if (menu.value) menu.value.open = false;
+  close();
 }
 
 function custom(level: number) {
@@ -73,16 +69,16 @@ function toggleAscension() {
 
 <template>
   <details
-    ref="menu"
+    ref="menuRef"
     class="level-picker"
-    @toggle="disabled && menu && (menu.open = false)"
-    @keydown.esc.prevent.stop="menu && (menu.open = false)"
+    @toggle="onToggle"
+    @keydown.esc="onEscape"
   >
     <summary
       class="ui-control picker-trigger"
       :aria-label="label"
       :aria-disabled="disabled"
-      @click="disabled && $event.preventDefault()"
+      @click="onSummaryClick"
     >
       <span class="level-value">{{ level }}{{ ascended ? '突破' : '' }}</span>
       <svg class="level-arrow picker-arrow" viewBox="0 0 16 16" aria-hidden="true">

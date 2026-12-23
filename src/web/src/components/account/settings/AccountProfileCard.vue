@@ -148,15 +148,15 @@ defineExpose({ clearFieldError });
 </script>
 
 <template>
-  <section class="library-section account-profile-section" aria-label="当前账号详情">
-    <header class="section-header">
-      <div class="section-heading">
+  <section class="ui-panel-section account-profile-section" aria-label="当前账号详情">
+    <header class="ui-panel-head">
+      <div class="ui-panel-title-group section-heading">
         <h2>{{ account.name }}</h2>
         <span class="ui-meta-pill">上次备份 {{ formatTimestamp(activeProfile?.meta.lastExportedAt) }}</span>
         <span v-if="summary.lastShowcaseSyncAt" class="ui-meta-pill" data-tone="electro">展柜同步 {{ formatTimestamp(summary.lastShowcaseSyncAt) }}</span>
         <span class="ui-meta-pill">{{ formatByteSize(activeProfile?.byteSize ?? 0) }}</span>
       </div>
-      <div class="header-actions">
+      <div class="ui-panel-controls header-actions">
         <button type="button" class="ui-action soft" data-accent="anemo" :disabled="busy" @click="emit('open-accounts')">
           切换账号（{{ profileCount }}）
         </button>
@@ -193,7 +193,7 @@ defineExpose({ clearFieldError });
       </button>
     </div>
 
-    <div v-if="summary.pendingMonaSets > 0 || summary.detachedReferences > 0" class="maintenance-bar" role="status">
+    <div v-if="summary.pendingMonaSets > 0 || summary.detachedReferences > 0" class="ui-status-banner maintenance-bar" data-tone="geo" role="status">
       <div v-if="summary.pendingMonaSets > 0" class="maintenance-item">
         <span>{{ summary.pendingMonaSets }} 件圣遗物套装待核对</span>
         <button type="button" class="ui-action soft" data-accent="hydro" data-size="md" :disabled="checkingSets" @click="emit('inspect-mona-sets')">核对套装</button>
@@ -207,14 +207,14 @@ defineExpose({ clearFieldError });
     <div class="account-operations" aria-label="当前账号操作">
       <div class="operation-row">
         <span class="operation-label">角色展柜</span>
-        <div class="action-row">
+        <div class="ui-control-row">
           <button type="button" class="ui-action soft" data-accent="electro" :disabled="busy" @click="emit('open-enka')">导入展柜</button>
         </div>
       </div>
       <div class="operation-row">
         <span class="operation-label">圣遗物库</span>
         <div class="operation-content">
-          <div class="action-row">
+          <div class="ui-control-row">
             <button type="button" class="ui-action soft" data-accent="hydro" :disabled="busy" @click="emit('open-mona')">导入圣遗物</button>
             <button type="button" class="ui-action soft" data-accent="hydro" :disabled="busy || summary.artifacts === 0" @click="emit('export-mona', 'download')">导出圣遗物</button>
             <button type="button" class="ui-action soft" data-accent="hydro" :disabled="busy || summary.artifacts === 0" aria-label="复制圣遗物" @click="emit('export-mona', 'copy')">{{ copiedMona ? '已复制' : '复制圣遗物' }}</button>
@@ -224,7 +224,7 @@ defineExpose({ clearFieldError });
       </div>
       <div class="operation-row">
         <span class="operation-label">当前账号</span>
-        <div class="action-row">
+        <div class="ui-control-row">
           <button type="button" class="ui-action soft" data-accent="anemo" :disabled="busy" @click="emit('export-account', account.id)">导出此账号</button>
           <button type="button" class="ui-action soft" data-accent="anemo" :disabled="busy" @click="emit('clone-account', account.id)">复制此账号</button>
           <button type="button" class="ui-action soft" data-accent="pyro" :disabled="busy" @click="emit('open-clear')">清空此账号</button>

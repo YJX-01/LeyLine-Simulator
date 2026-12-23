@@ -21,7 +21,7 @@ function onCheck(actorId: string, event: Event) {
 </script>
 
 <template>
-  <div class="team-actors-block">
+  <div class="ui-section-stack team-actors-block">
     <span class="ui-field-label" :title="labelTitle">{{ label }}</span>
     <div class="team-actors-grid">
       <div
@@ -32,7 +32,7 @@ function onCheck(actorId: string, event: Event) {
       >
         <label class="team-actor-check" title="勾选后将该队员计入全队伤害统计与圣遗物分配">
           <input type="checkbox" :checked="actor.state.included" :disabled="disabled" @change="onCheck(actor.actorId, $event)">
-          <span class="team-actor-name">{{ actor.actorName }}</span>
+          <span class="ui-truncate">{{ actor.actorName }}</span>
         </label>
         <SingleSelectPicker
           :model-value="actor.state.targetSetId"

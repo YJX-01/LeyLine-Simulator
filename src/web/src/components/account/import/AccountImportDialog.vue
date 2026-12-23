@@ -54,14 +54,14 @@ function handleConfirm() {
 <template>
   <WorkbenchDialog title="导入账号" sticky-footer @close="emit('close')">
     <div class="account-import-preview-dialog">
-      <div v-if="canReplaceAllOnImport" class="import-strategy-row">
+      <div v-if="canReplaceAllOnImport" class="ui-control-row">
         <ChoiceGroup
           v-model="importScopeMode"
           label="导入方式"
           :options="[{ value: 'merge', label: '合并到本地' }, { value: 'replace-all', label: '替换全部本地账号' }]"
         />
       </div>
-      <div v-if="hasImportConflicts && !(canReplaceAllOnImport && importScopeMode === 'replace-all')" class="import-strategy-row">
+      <div v-if="hasImportConflicts && !(canReplaceAllOnImport && importScopeMode === 'replace-all')" class="ui-control-row">
         <ChoiceGroup
           v-model="importConflictMode"
           label="同标识账号处理"
@@ -71,14 +71,14 @@ function handleConfirm() {
       <p v-if="canReplaceAllOnImport && importScopeMode === 'replace-all'" class="import-danger-note">
         确认后将清空当前全部本地账号并替换为备份中的 {{ preview.entries.length }} 个账号。
       </p>
-      <ul class="import-account-list">
-        <li v-for="entry in preview.entries" :key="entry.record.meta.id" class="import-account-item">
-          <div class="import-account-title">
+      <ul class="ui-plain-list import-account-list">
+        <li v-for="entry in preview.entries" :key="entry.record.meta.id" class="ui-panel-section import-account-item">
+          <div class="ui-control-row">
             <strong>{{ entry.record.meta.name }}</strong>
             <span v-if="entry.record.meta.uid" class="ui-meta-pill">UID {{ entry.record.meta.uid }}</span>
             <StatusBadge v-if="entry.conflictWith" label="已有同标识账号" state="pending" :description="`与现有账号「${entry.conflictWith.name}」标识相同`" accessible-name="标识冲突" />
           </div>
-          <div class="import-account-counts">
+          <div class="ui-control-row import-account-counts">
             <span>{{ entry.summary.characters }} 位角色</span>
             <span>{{ entry.summary.configurations }} 套配置</span>
             <span>{{ entry.summary.artifacts }} 件圣遗物</span>

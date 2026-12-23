@@ -10,7 +10,6 @@ import FilterActions from '../ui/FilterActions.vue';
 import GameIcon from '../ui/GameIcon.vue';
 import RarityFilter from '../ui/RarityFilter.vue';
 import FavoriteFilter from './FavoriteFilter.vue';
-import FilterPanel from '../ui/FilterPanel.vue';
 
 const props = defineProps<{
   query: string;
@@ -144,7 +143,7 @@ function resetSort() {
       />
     </div>
     <WorkbenchDialog v-if="filterOpen" title="筛选角色" size="filter" @close="filterOpen = false">
-      <FilterPanel class="character-filter-panel">
+      <div class="filter-panel character-filter-panel">
         <section v-for="group in groups" :key="group.id" :aria-label="group.title">
           <h3>{{ group.title }}</h3>
           <RarityFilter
@@ -176,7 +175,7 @@ function resetSort() {
             </button>
           </div>
         </section>
-      </FilterPanel>
+      </div>
       <template #footer>
         <FilterActions flush @reset="clear" @confirm="filterOpen = false" />
       </template>

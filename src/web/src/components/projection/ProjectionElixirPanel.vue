@@ -94,12 +94,12 @@ function runElixir() {
 <template>
   <div class="projection-panel">
     <section class="config-card" aria-label="祝圣之霜配置">
-      <div v-if="isTeamMode" class="team-elixir-row">
+      <div v-if="isTeamMode" class="ui-control-row team-elixir-row">
         <div class="ui-field-group grow-field">
           <span class="ui-field-label" title="全队定制总榜按各队员当前配装推断的目标套装分别评估五个部位，并按全队每颗霜提伤统一排行">
             全队定制总榜（各角色目标套装）
           </span>
-          <ul v-if="teamActors?.length" class="team-actor-set-list">
+          <ul v-if="teamActors?.length" class="ui-control-row team-actor-set-list">
             <li
               v-for="actor in teamActors"
               :key="actor.actorId"
@@ -110,7 +110,7 @@ function runElixir() {
               <span>{{ formatSetConstraintText(actor.defaultSetConstraint, setNameMap) }}</span>
             </li>
           </ul>
-          <div v-else class="empty-inline-hint">暂无可评估的队伍角色</div>
+          <div v-else class="ui-empty-banner">暂无可评估的队伍角色</div>
         </div>
         <div class="action-cell">
           <button
@@ -166,8 +166,8 @@ function runElixir() {
       </div>
     </section>
 
-    <div v-if="activeElixirResult" class="result-section">
-      <div class="result-subhead">
+    <div v-if="activeElixirResult" class="ui-section-stack">
+      <div class="ui-panel-head">
         <h3 :title="isTeamMode ? '跨全队所有角色对比祝圣之霜定制收益，按全队每颗霜提伤从高到低排列' : '对比五个部位定制圣遗物的性价比，按每颗霜提伤从高到低排列'">
           {{ isTeamMode ? '全队定制总榜（按每颗霜提伤排序）' : '各部位定向合成收益排行' }}
         </h3>
@@ -177,7 +177,7 @@ function runElixir() {
         <span v-else class="ui-meta-pill" title="已综合对比全队角色各部位定制方案">共 {{ activeElixirResult.entries.length }} 项推荐</span>
       </div>
 
-      <div v-if="!activeElixirResult.entries.length" class="empty-inline-hint">暂无可评估的祝圣之霜部位方案</div>
+      <div v-if="!activeElixirResult.entries.length" class="ui-empty-banner">暂无可评估的祝圣之霜部位方案</div>
 
       <template v-else>
         <div class="ui-data-table-wrap">
@@ -221,7 +221,7 @@ function runElixir() {
         </div>
 
         <div v-if="elixirHistogramOption && selectedElixirEntry" class="chart-block">
-          <div class="chart-head">
+          <div class="ui-panel-head chart-head">
             <h3 title="展示当前选中定制方案强满至 +20 后的伤害提升概率分布">合成收益分布直方图</h3>
             <span class="ui-meta-pill">
               <template v-if="isTeamMode">{{ selectedElixirEntry.actorName }} </template>

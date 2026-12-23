@@ -318,7 +318,7 @@ const selectedSlotMetrics = computed(() => {
 </script>
 
 <template>
-  <section class="library-section projection-panel" aria-label="刷本收益">
+  <section class="ui-panel-section projection-panel" aria-label="刷本收益">
     <header class="ui-panel-head">
       <div class="ui-panel-title-group">
         <h2>{{ isTeamMode ? '全队刷本收益' : '刷本收益' }}</h2>
@@ -326,7 +326,7 @@ const selectedSlotMetrics = computed(() => {
           {{ isTeamMode ? '全队基准' : '当前基准' }} {{ formatCompactDamage(baseDamage) }}
         </span>
       </div>
-      <div class="head-actions">
+      <div class="ui-panel-controls">
         <button
           v-if="hasActiveResult && !running"
           type="button"
@@ -356,7 +356,7 @@ const selectedSlotMetrics = computed(() => {
       </div>
     </header>
 
-    <div class="config-stack">
+    <div class="ui-section-stack">
       <div class="config-card">
         <div class="control-row">
           <div class="ui-field-group">
@@ -374,7 +374,7 @@ const selectedSlotMetrics = computed(() => {
           </div>
           <div class="ui-field-group">
             <span class="ui-field-label" title="本次对比各方案时统一投入的副本刷取次数，右侧同步换算所需体力与天数">刷本次数</span>
-            <div class="budget-inline">
+            <div class="ui-control-row">
               <div class="stepper-box">
                 <NumberStepper
                   :model-value="runs"
@@ -386,8 +386,8 @@ const selectedSlotMetrics = computed(() => {
                   @update:model-value="runs = $event"
                 />
               </div>
-              <span class="budget-pill" title="按每次刷本消耗 20 点原粹树脂计算">{{ equivalentResin }} 体力</span>
-              <span class="budget-pill" title="按每天自然恢复 180 点体力折算的现实天数">约 {{ equivalentDays }} 天</span>
+              <span class="ui-meta-pill" title="按每次刷本消耗 20 点原粹树脂计算">{{ equivalentResin }} 体力</span>
+              <span class="ui-meta-pill" title="按每天自然恢复 180 点体力折算的现实天数">约 {{ equivalentDays }} 天</span>
             </div>
           </div>
           <div class="ui-field-group">
@@ -482,7 +482,7 @@ const selectedSlotMetrics = computed(() => {
       </div>
 
       <div class="config-card">
-        <div class="channels-head">
+        <div class="ui-panel-head">
           <h3 title="最多同时配置 3 套刷本与合成策略进行横向回报率对比">对比方案（{{ channels.length }}/3）</h3>
           <button
             type="button"
@@ -498,7 +498,7 @@ const selectedSlotMetrics = computed(() => {
         <div class="channels-list">
           <article v-for="(ch, index) in channels" :key="ch.id" class="channel-row">
             <div class="channel-top">
-              <span class="channel-index">方案 {{ index + 1 }}</span>
+              <span class="ui-meta-pill channel-index" data-tone="hydro">方案 {{ index + 1 }}</span>
               <input
                 :value="ch.label"
                 type="text"
@@ -634,14 +634,14 @@ const selectedSlotMetrics = computed(() => {
                     :aria-pressed="entry.channelId === activeSelectedEntry?.channelId"
                     @click.stop="selectedChannelId = entry.channelId"
                   >
-                    <span v-if="rankIdx === 0" class="mini-tag is-anemo">最优</span>
+                    <span v-if="rankIdx === 0" class="ui-tone-chip" data-tone="anemo">最优</span>
                     <span>{{ entry.label }}</span>
                   </button>
                 </td>
                 <td class="num">
                   <span class="val-stack">
                     <strong>{{ formatSignedDamage(entry.expectedGain) }}</strong>
-                    <span class="pct-tag">{{ formatSignedGainPct(entry.expectedGainRatio) }}</span>
+                    <span class="ui-meta-pill" data-tone="hydro">{{ formatSignedGainPct(entry.expectedGainRatio) }}</span>
                   </span>
                 </td>
                 <td class="num is-accent">{{ formatSignedGainPct(entry.gainRatioPer1000Resin) }}</td>
@@ -660,9 +660,9 @@ const selectedSlotMetrics = computed(() => {
       </div>
 
       <div v-if="activeSelectedEntry" class="result-card">
-        <div class="detail-head">
+        <div class="ui-panel-head">
           <h3>方案详情：{{ activeSelectedEntry.label }}</h3>
-          <div class="detail-pills">
+          <div class="ui-control-row">
             <span class="ui-meta-pill" title="该方案刷满设定次数后的期望总伤害">期望伤害 {{ formatExactInteger(activeSelectedEntry.damage.mean) }}</span>
             <span class="ui-meta-pill" data-tone="anemo" title="每投入 1000 点树脂（约 5.5 天自然体力），期望带来的伤害增幅">每1000体力 {{ formatSignedGainPct(activeSelectedEntry.gainRatioPer1000Resin) }}</span>
           </div>
@@ -691,8 +691,8 @@ const selectedSlotMetrics = computed(() => {
             <div class="slot-pill-list">
               <div v-for="item in selectedSlotMetrics" :key="item.slot" class="slot-metric-row">
                 <span class="slot-name">{{ item.label }}</span>
-                <span class="slot-pill is-hydro" title="刷满设定次数后，该部位成功换上更强圣遗物的概率">换新 {{ formatSharePct(item.replaceRate) }}</span>
-                <span class="slot-pill is-geo" title="4+1 配装中，最终用作散件的通常是哪个部位">散件 {{ formatSharePct(item.offPieceRate) }}</span>
+                <span class="ui-meta-pill slot-pill" data-tone="hydro" title="刷满设定次数后，该部位成功换上更强圣遗物的概率">换新 {{ formatSharePct(item.replaceRate) }}</span>
+                <span class="ui-meta-pill slot-pill" data-tone="geo" title="4+1 配装中，最终用作散件的通常是哪个部位">散件 {{ formatSharePct(item.offPieceRate) }}</span>
               </div>
             </div>
           </div>

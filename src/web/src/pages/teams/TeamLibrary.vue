@@ -2,7 +2,6 @@
 import { computed, defineAsyncComponent, nextTick, reactive, ref, shallowRef, watch } from 'vue';
 import '../../styles/domain-account.css';
 import FilterActions from '../../components/ui/FilterActions.vue';
-import FilterPanel from '../../components/ui/FilterPanel.vue';
 import FavoriteFilter from '../../components/library/FavoriteFilter.vue';
 import TeamCard from '../../components/account/characters/TeamCard.vue';
 import WorkspacePageLayout from '../../components/layout/WorkspacePageLayout.vue';
@@ -182,7 +181,7 @@ function closeDeleted() {
       :total="accountTeams.length"
       unit="支队伍"
     />
-    <ul v-if="pagination.visible.value.length" class="team-list">
+    <ul v-if="pagination.visible.value.length" class="ui-plain-list team-list">
       <li v-for="team in pagination.visible.value" :key="team.id">
         <TeamCard
           :class="{ 'equipment-slot-card': pick }"
@@ -218,7 +217,7 @@ function closeDeleted() {
     />
 
     <WorkbenchDialog v-if="filterOpen" title="筛选队伍" size="filter" @close="filterOpen = false">
-      <FilterPanel>
+      <div class="filter-panel">
         <section>
           <h3>包含角色</h3>
           <SingleSelectPicker
@@ -236,7 +235,7 @@ function closeDeleted() {
           <h3>收藏</h3>
           <FavoriteFilter v-model="browse.favorites" label="队伍收藏等级" />
         </section>
-      </FilterPanel>
+      </div>
       <template #footer>
         <FilterActions flush @reset="resetFilters" @confirm="filterOpen = false" />
       </template>

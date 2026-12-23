@@ -259,7 +259,7 @@ const hasFullFiveSlots = computed(() =>
 </script>
 
 <template>
-  <section class="library-section projection-panel" aria-label="圣遗物生成">
+  <section class="ui-panel-section projection-panel" aria-label="圣遗物生成">
     <header class="ui-panel-head">
       <div class="ui-panel-title-group">
         <h2>圣遗物生成</h2>
@@ -305,7 +305,7 @@ const hasFullFiveSlots = computed(() =>
       label="生成计算进度"
     />
 
-    <div class="config-stack">
+    <div class="ui-section-stack">
       <section class="config-card" aria-label="生成模式与套装">
         <div class="config-row-split">
           <div class="ui-field-group">
@@ -368,7 +368,7 @@ const hasFullFiveSlots = computed(() =>
         <div class="config-row-split">
           <div class="ui-field-group">
             <span class="ui-field-label" title="五件圣遗物合计的有效副词条总次数（含初始词条与强化命中），系统会自动分配到最优属性">总有效词条数</span>
-            <div class="budget-inline">
+            <div class="ui-control-row">
               <ChoiceGroup
                 joined
                 small
@@ -482,7 +482,7 @@ const hasFullFiveSlots = computed(() =>
         <div class="config-row-split">
           <div class="ui-field-group">
             <span class="ui-field-label" title="按每次消耗 20 原粹树脂计算，刷取指定次数秘境副本后的等效积累水平">等价刷本次数</span>
-            <div class="budget-inline">
+            <div class="ui-control-row">
               <ChoiceGroup
                 joined
                 small
@@ -620,7 +620,7 @@ const hasFullFiveSlots = computed(() =>
       </section>
     </div>
 
-    <section v-if="result" class="result-section" aria-label="生成结果">
+    <section v-if="result" class="ui-section-stack" aria-label="生成结果">
       <header class="result-summary-bar">
         <div class="summary-metrics">
           <div class="summary-metric" title="穿戴这套生成圣遗物后的期望伤害以及相对当前基准的提升幅度">
@@ -640,8 +640,8 @@ const hasFullFiveSlots = computed(() =>
           <div class="summary-metric" title="检查生成的配装是否满足设定的充能效率与暴击率下限要求">
             <span class="metric-label">面板下限</span>
             <span
-              class="constraint-status"
-              :class="result.constraintsSatisfied ? 'is-pass' : 'is-warn'"
+              class="ui-tone-chip"
+              :data-tone="result.constraintsSatisfied ? 'anemo' : 'geo'"
             >{{ result.constraintsSatisfied ? '已达标' : '部分未达标' }}</span>
           </div>
         </div>
@@ -677,7 +677,7 @@ const hasFullFiveSlots = computed(() =>
         </div>
       </header>
 
-      <ul class="pieces-grid" aria-label="生成的圣遗物列表">
+      <ul class="ui-plain-list pieces-grid" aria-label="生成的圣遗物列表">
         <li
           v-for="entry in displayPieces"
           :key="entry.id"

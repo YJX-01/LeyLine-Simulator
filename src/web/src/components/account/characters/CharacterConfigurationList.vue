@@ -34,7 +34,6 @@ import FavoriteFilter from '../../library/FavoriteFilter.vue';
 import GameIcon from '../../ui/GameIcon.vue';
 import WorkbenchDialog from '../../ui/WorkbenchDialog.vue';
 import ChoiceGroup from '../../ui/ChoiceGroup.vue';
-import FilterPanel from '../../ui/FilterPanel.vue';
 import SortPanel from '../../ui/SortPanel.vue';
 import FilterActions from '../../ui/FilterActions.vue';
 import ContextMenu from '../../ui/ContextMenu.vue';
@@ -358,7 +357,7 @@ function confirmDelete() {
       @sort="sortOpen = true"
       @reset="resetConditions"
     />
-    <div v-if="!selectable" class="configuration-shortcuts">
+    <div v-if="!selectable" class="ui-control-row configuration-shortcuts">
       <LibraryShortcuts
         :model-value="selectedRole ? [selectedRole] : []"
         label="按角色筛选"
@@ -383,7 +382,7 @@ function confirmDelete() {
             :name="selectedCharacter.name"
             :size="24"
           />
-          <span>{{ selectedCharacter?.name ?? '选择角色' }}</span>
+          <span class="ui-truncate">{{ selectedCharacter?.name ?? '选择角色' }}</span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
         </button>
       </LibraryShortcuts>
@@ -463,7 +462,7 @@ function confirmDelete() {
       <p>圣遗物库存与展柜信息保留。</p>
     </ConfirmationDialog>
     <WorkbenchDialog v-if="filterOpen" title="筛选角色配置" size="filter" @close="filterOpen = false">
-      <FilterPanel>
+      <div class="filter-panel">
         <section>
           <h3>配置类型</h3>
           <ChoiceGroup
@@ -477,7 +476,7 @@ function confirmDelete() {
           <h3>收藏</h3>
           <FavoriteFilter v-model="favorites" label="配置收藏等级" />
         </section>
-      </FilterPanel>
+      </div>
       <template #footer>
         <FilterActions flush @reset="filter = 'all'; favorites = []" @confirm="filterOpen = false" />
       </template>

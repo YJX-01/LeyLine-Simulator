@@ -23,8 +23,8 @@ watch(
 </script>
 
 <template>
-  <section class="comparison-panel" :aria-label="`${kind}对比`">
-    <div class="comparison-panel-toolbar">
+  <section class="ui-section-stack comparison-panel" :aria-label="`${kind}对比`">
+    <div class="ui-control-row comparison-panel-toolbar">
       <h3>{{ kind }}对比</h3>
       <label>
         对比对象

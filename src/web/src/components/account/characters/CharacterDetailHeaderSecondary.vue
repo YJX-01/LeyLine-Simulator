@@ -44,7 +44,7 @@ const emit = defineEmits<{
       @keydown="emit('preferred-menu', $event)"
       @click="emit('open-picker')"
     >
-      <span>{{ draftLabel }}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+      <span class="ui-truncate">{{ draftLabel }}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
     </button>
   </div>
 </template>

@@ -17,7 +17,7 @@ const percent = computed(() => computeProgressPercent(props.progress?.ratio));
 </script>
 
 <template>
-  <section class="progress-card" :aria-label="label">
+  <section class="ui-status-banner progress-card" data-tone="hydro" :aria-label="label">
     <div class="progress-head">
       <span class="progress-phase" role="status">{{ phaseLabel }}</span>
       <strong class="progress-percent">

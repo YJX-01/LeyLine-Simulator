@@ -69,7 +69,7 @@ const talents = ref({ ...(sourceBuild.value?.talents ?? { normal: 10, skill: 10,
 const talentMaximum = computed(() => [1,1,2,4,6,8,10][ascension.value] ?? 10);
 const talentRows = computed(() => talentIcons.value.map(row => ({...row, bonus:row.constellations.filter(rank => rank <= constellation.value).length * 3})));
 const constellationPrefix = computed(() => talentIcons.value[0]?.icon.replace(/-combat1$/, '') ?? characterId.value);
-const elementStyle = computed(() => ({ '--constellation-tone': `var(--element-${character.value?.element ?? 'anemo'}-primary)`, '--constellation-light': `var(--element-${character.value?.element ?? 'anemo'}-light)`, '--constellation-ink': `var(--element-${character.value?.element ?? 'anemo'}-deep)` }));
+const constellationTone = computed(() => character.value?.element ?? 'anemo');
 watch(ascension, () => { for(const key of ['normal','skill','burst'] as const) talents.value[key]=Math.min(talents.value[key],talentMaximum.value); });
 function setCharacterLevel(nextLevel: number, nextAscension: number) {
   level.value = nextLevel;
@@ -184,7 +184,7 @@ defineExpose({ prepare, reset, canSave, draftBuild, rollBasis, getRollBasis });
           <LevelPicker :level="weaponLevel" :ascension="weaponAscension" label="武器等级" :disabled="showcase || !weaponId" :maximum="(weapons.find(item=>item.id===weaponId)?.rarity ?? 5) < 3 ? 70 : 90" @change="setWeaponLevel" />
 
         </fieldset>
-          <fieldset class="constellation-row" :disabled="showcase"><strong>命座</strong><div class="constellation-strip" role="group" aria-label="命座" :style="elementStyle">
+          <fieldset class="constellation-row" :disabled="showcase"><strong>命座</strong><div class="constellation-strip" role="group" aria-label="命座" :data-tone="constellationTone">
             <button v-for="rank in 7" :key="rank" :disabled="showcase" :aria-label="`${rank-1}命`" :aria-pressed="constellation===rank-1" :class="{lit:rank===1 ? constellation===0 : rank-1<=constellation}" @click="constellation=rank-1"><svg v-if="rank===1" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 1 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z"/></svg><GameIcon v-else kind="constellations" :id="`${constellationPrefix}-c${rank-1}`" :size="32" monochrome /><CornerBadge small transparent class="constellation-number">{{ rank-1 }}</CornerBadge></button>
           </div></fieldset>
           <fieldset class="refinement-field" aria-label="武器精炼" :disabled="showcase || !weaponId">

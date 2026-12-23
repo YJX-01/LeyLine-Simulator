@@ -260,7 +260,7 @@ function focusClickedControl(event: MouseEvent) {
         <button ref="menuButton" class="mobile-menu" aria-label="打开功能导航" :aria-expanded="mobileOpen" aria-controls="workspace-navigation" @click="toggleNavigation">☰</button>
         <span class="mobile-page-label">{{ workspacePageTitles[visiblePage] }}</span>
       </header>
-      <h1 class="page-accessible-title">{{ workspacePageTitles[visiblePage] }}</h1>
+      <h1 class="sr-only">{{ workspacePageTitles[visiblePage] }}</h1>
 
       <KeepAlive :max="8">
         <DamageCalculator

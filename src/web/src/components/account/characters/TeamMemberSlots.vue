@@ -40,7 +40,7 @@ const emptyBasis = buildRollBasis();
 </script>
 
 <template>
-  <ol class="team-slots" :aria-label="ariaLabel" role="list">
+  <ol class="ui-plain-list team-slots" :aria-label="ariaLabel" role="list">
     <li v-for="(slot, index) in slots" :key="index" :data-slot="index + 1" class="team-slot">
       <CharacterConfigurationCard
         v-if="slot"

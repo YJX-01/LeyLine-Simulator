@@ -254,7 +254,7 @@ function pctWidth(ratio: number): string {
 </script>
 
 <template>
-  <section class="library-section projection-panel" aria-label="成长推演">
+  <section class="ui-panel-section projection-panel" aria-label="成长推演">
     <header class="ui-panel-head">
       <div class="ui-panel-title-group">
         <h2>{{ isTeamMode ? '全队成长推演' : '成长推演' }}</h2>
@@ -262,7 +262,7 @@ function pctWidth(ratio: number): string {
           {{ isTeamMode ? '全队基准' : '当前基准' }} {{ formatCompactDamage(baseDamage) }}
         </span>
       </div>
-      <div class="head-actions">
+      <div class="ui-panel-controls">
         <button
           v-if="activeResult && !running"
           type="button"
@@ -292,7 +292,7 @@ function pctWidth(ratio: number): string {
       </div>
     </header>
 
-    <div class="config-stack">
+    <div class="ui-section-stack">
       <div class="config-card">
         <div class="control-row">
           <div class="ui-field-group">
@@ -497,7 +497,7 @@ function pctWidth(ratio: number): string {
           </div>
         </div>
 
-        <div v-if="!isTeamMode" class="constraints-collapse">
+        <div v-if="!isTeamMode" class="ui-section-stack constraints-collapse">
           <div class="constraints-head" title="要求换装后的配装必须满足的最低充能或暴击率，未达标的新件不会替换">
             <DisclosureHeading
               title="面板下限"
@@ -554,11 +554,11 @@ function pctWidth(ratio: number): string {
           <dt class="ui-kpi-label">{{ isTeamMode ? '当前全队基准' : '当前基准伤害' }}</dt>
           <dd class="ui-kpi-value">{{ formatExactInteger(activeResult.baseDamage) }}</dd>
         </div>
-        <div class="ui-kpi-card kpi-card is-accent" :title="isTeamMode ? '刷满设定次数后，全队所有队员平均可达到的期望总伤害与相对增幅' : '刷满设定次数后，全概率平均的期望伤害与相对增幅'">
+        <div class="ui-kpi-card kpi-card is-accent" data-tone="anemo" :title="isTeamMode ? '刷满设定次数后，全队所有队员平均可达到的期望总伤害与相对增幅' : '刷满设定次数后，全概率平均的期望伤害与相对增幅'">
           <dt class="ui-kpi-label">{{ isTeamMode ? '期末全队期望' : '期末期望伤害' }}</dt>
           <dd class="ui-kpi-value">
             <span>{{ formatExactInteger(lastPoint.damage.mean) }}</span>
-            <span class="gain-pill" :class="{ 'is-zero': lastPoint.expectedGainRatio <= 0 }">{{ formatSignedGainPct(lastPoint.expectedGainRatio) }}</span>
+            <span class="ui-meta-pill" :data-tone="lastPoint.expectedGainRatio <= 0 ? 'neutral' : 'anemo'">{{ formatSignedGainPct(lastPoint.expectedGainRatio) }}</span>
           </dd>
         </div>
         <div class="ui-kpi-card kpi-card" title="一半情况下最终能达到或超过这个伤害，代表普通运气水平">
@@ -582,7 +582,7 @@ function pctWidth(ratio: number): string {
       </dl>
 
       <div v-if="fanOption" class="result-card">
-        <div class="subblock-head">
+        <div class="ui-panel-head">
           <h3 title="展示随着刷本次数增加，伤害期望与常见运气波动区间的变化趋势">成长演化曲线</h3>
           <ChoiceGroup
             joined
@@ -623,7 +623,7 @@ function pctWidth(ratio: number): string {
                   <td class="num">
                     <span class="val-stack">
                       <strong>{{ formatSignedDamage(item.expectedGain) }}</strong>
-                      <span class="pct-tag">{{ formatSignedGainPct(item.expectedGainRatio) }}</span>
+                      <span class="ui-meta-pill" data-tone="hydro">{{ formatSignedGainPct(item.expectedGainRatio) }}</span>
                     </span>
                   </td>
                   <td class="num">{{ formatSharePct(item.contributionShare) }}</td>

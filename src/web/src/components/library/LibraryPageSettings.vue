@@ -31,14 +31,14 @@ const groups: { title: string; fields: { key: keyof LibraryPageRows; label: stri
 
 <template>
   <section class="library-page-settings" aria-labelledby="library-page-settings-title">
-    <header>
+    <header class="ui-panel-head">
       <h2 id="library-page-settings-title">库列表每页行数</h2>
       <button type="button" class="ui-action soft" data-size="md" @click="preferences.resetRows()">恢复默认行数</button>
     </header>
     <div class="library-page-settings-rows">
       <div v-for="group in groups" :key="group.title" class="library-page-settings-row">
         <h3>{{ group.title }}</h3>
-        <div class="library-page-settings-fields">
+        <div class="ui-control-row library-page-settings-fields">
           <div v-for="field in group.fields" :key="field.key" class="library-page-settings-field">
             <label :for="`library-rows-${field.key}`">{{ field.label }}</label>
             <NumberStepper

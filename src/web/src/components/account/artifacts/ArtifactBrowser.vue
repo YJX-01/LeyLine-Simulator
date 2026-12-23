@@ -323,7 +323,7 @@ watch(() => inventory.value.id, () => {
           <slot name="actions" />
         </template>
       </LibraryToolbar>
-      <div class="inventory-options">
+      <div class="ui-control-row inventory-options">
         <LibraryShortcuts
           v-if="!slot"
           v-model="slotFilter"

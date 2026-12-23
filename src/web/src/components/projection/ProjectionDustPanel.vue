@@ -305,7 +305,7 @@ function jumpToDustSingle(pieceId: string) {
                 image-kind="artifacts"
                 @update:model-value="selectedDustArtifactId = $event"
               />
-              <div v-else class="empty-inline-hint">暂无可用的满级五星圣遗物</div>
+              <div v-else class="ui-empty-banner">暂无可用的满级五星圣遗物</div>
             </div>
 
             <div class="ui-field-group">
@@ -403,8 +403,8 @@ function jumpToDustSingle(pieceId: string) {
     </section>
 
     <template v-if="!isTeamMode && dustMode === 'single' && dustSingleResult">
-      <div class="result-section">
-        <div class="result-subhead">
+      <div class="ui-section-stack">
+        <div class="ui-panel-head">
           <h3>重塑收益精算结果</h3>
           <span class="ui-meta-pill" title="根据当前数值推算这件圣遗物原本就是初始 4 词条（重塑时有 5 次强化）的概率">
             初始四词条概率 {{ formatSharePct(dustSingleResult.initialFourLineProbability, 0) }}
@@ -412,7 +412,7 @@ function jumpToDustSingle(pieceId: string) {
         </div>
 
         <dl class="ui-kpi-grid">
-          <div class="ui-kpi-card is-anemo" title="所有自选组合中每颗启圣之尘期望提伤最高的两条副词条">
+          <div class="ui-kpi-card is-anemo" data-tone="anemo" title="所有自选组合中每颗启圣之尘期望提伤最高的两条副词条">
             <dt class="ui-kpi-label">最优自选 2 词条</dt>
             <dd class="ui-kpi-value">{{ formatSubstatPair(dustSingleResult.bestOption.selectedStats) }}</dd>
           </div>
@@ -420,12 +420,10 @@ function jumpToDustSingle(pieceId: string) {
             <dt class="ui-kpi-label">消耗尘数</dt>
             <dd class="ui-kpi-value">{{ dustSingleResult.dustCost }} 尘</dd>
           </div>
-          <div class="ui-kpi-card is-hydro" title="使用最优自选组合重塑并择优保留后，预期平均带来的伤害提升">
+          <div class="ui-kpi-card is-hydro" data-tone="hydro" title="使用最优自选组合重塑并择优保留后，预期平均带来的伤害提升">
             <dt class="ui-kpi-label">期望提升</dt>
-            <dd class="ui-kpi-value">
-              {{ formatSignedDamage(dustSingleResult.bestOption.expectedGain) }}
-              ({{ formatSignedGainPct(dustSingleResult.bestOption.expectedGainRatio) }})
-            </dd>
+            <dd class="ui-kpi-value">{{ formatSignedDamage(dustSingleResult.bestOption.expectedGain) }}</dd>
+            <dd class="ui-kpi-meta">{{ formatSignedGainPct(dustSingleResult.bestOption.expectedGainRatio) }}</dd>
           </div>
           <div class="ui-kpi-card" title="按花羽耗 1 颗、沙杯冠耗 2 颗折算，平均每用 1 颗启圣之尘换来的期望提伤">
             <dt class="ui-kpi-label">每颗尘提伤</dt>
@@ -475,7 +473,8 @@ function jumpToDustSingle(pieceId: string) {
                     <strong>{{ formatSubstatPair(opt.selectedStats) }}</strong>
                     <span
                       v-if="substatPairKey(opt.selectedStats) === substatPairKey(dustSingleResult.bestOption.selectedStats)"
-                      class="mini-tag is-anemo"
+                      class="ui-tone-chip"
+                      data-tone="anemo"
                     >最优</span>
                   </span>
                 </td>
@@ -493,7 +492,7 @@ function jumpToDustSingle(pieceId: string) {
         </div>
 
         <div v-if="dustHistogramOption" class="chart-block">
-          <div class="chart-head">
+          <div class="ui-panel-head chart-head">
             <h3 title="展示所选双词条重塑方案在不同提伤幅度区间内的概率分布">收益分布直方图</h3>
             <span v-if="selectedDustOption" class="ui-meta-pill">{{ formatSubstatPair(selectedDustOption.selectedStats) }}</span>
           </div>
@@ -503,15 +502,15 @@ function jumpToDustSingle(pieceId: string) {
     </template>
 
     <template v-if="(isTeamMode || dustMode === 'rank') && activeDustRankResult">
-      <div class="result-section">
-        <div class="result-subhead">
+      <div class="ui-section-stack">
+        <div class="ui-panel-head">
           <h3 :title="isTeamMode ? '跨全队所有角色对比洗练性价比，按全队每颗尘提伤从高到低排列' : '扫描角色装备与库存候选，按每颗尘提伤从高到低排列'">
             {{ isTeamMode ? '全队洗练总榜（按每颗尘提伤排序）' : '全库洗练排行（按每颗尘提伤排序）' }}
           </h3>
           <span class="ui-meta-pill" title="本次扫描参与对比的满级五星圣遗物数量">已扫描 {{ activeDustRankResult.scannedCount }} 件</span>
         </div>
 
-        <div v-if="!activeDustRankResult.entries.length" class="empty-inline-hint">
+        <div v-if="!activeDustRankResult.entries.length" class="ui-empty-banner">
           {{ isTeamMode ? '当前队伍条件下无符合要求的满级五星圣遗物' : '当前条件下无符合要求的满级五星圣遗物' }}
         </div>
 
@@ -546,7 +545,7 @@ function jumpToDustSingle(pieceId: string) {
                 <td>{{ setNameMap.get(entry.setId) ?? entry.setId }}</td>
                 <td>{{ shortProjectionStat(entry.mainStat) }}</td>
                 <td>
-                  <span class="mini-tag" :class="entry.isEquipped ? 'is-anemo' : 'is-neutral'">
+                  <span class="ui-tone-chip" :data-tone="entry.isEquipped ? 'anemo' : 'neutral'">
                     {{ entry.isEquipped ? '已穿戴' : '库存' }}
                   </span>
                 </td>

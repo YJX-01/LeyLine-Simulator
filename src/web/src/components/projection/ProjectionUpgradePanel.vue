@@ -159,7 +159,7 @@ function runUpgrade() {
             image-kind="artifacts"
             @update:model-value="selectedUpgradeArtifactId = $event"
           />
-          <div v-else class="empty-inline-hint">
+          <div v-else class="ui-empty-banner">
             {{ allUpgradeCandidates.length ? '当前部位暂无未满级五星胚子，可切换上方部位筛选' : '圣遗物库中暂无未满级五星胚子' }}
           </div>
         </div>
@@ -195,29 +195,27 @@ function runUpgrade() {
       </div>
     </section>
 
-    <div v-if="upgradeResult" class="result-section">
-      <div class="result-subhead">
+    <div v-if="upgradeResult" class="ui-section-stack">
+      <div class="ui-panel-head">
         <h3>强化期望与止损评估</h3>
-        <span class="decision-badge" :data-tone="upgradeRecommendationMeta.tone" :title="upgradeRecommendationMeta.title">
+        <span class="ui-tone-chip decision-badge" :data-tone="upgradeRecommendationMeta.tone" :title="upgradeRecommendationMeta.title">
           {{ upgradeRecommendationMeta.label }}
         </span>
       </div>
 
       <dl class="ui-kpi-grid">
-        <div class="ui-kpi-card is-anemo" title="强化到 +20 后，替换掉角色当前穿戴同部位能打出更高伤害的概率">
+        <div class="ui-kpi-card is-anemo" data-tone="anemo" title="强化到 +20 后，替换掉角色当前穿戴同部位能打出更高伤害的概率">
           <dt class="ui-kpi-label">超越当前件概率</dt>
           <dd class="ui-kpi-value">{{ formatSharePct(upgradeResult.beatBaselineProbability) }}</dd>
         </div>
-        <div class="ui-kpi-card is-hydro" title="强化到 +20 后达到上方所选达标阈值的概率">
+        <div class="ui-kpi-card is-hydro" data-tone="hydro" title="强化到 +20 后达到上方所选达标阈值的概率">
           <dt class="ui-kpi-label">达标概率</dt>
           <dd class="ui-kpi-value">{{ formatSharePct(upgradeResult.reachTargetProbability) }}</dd>
         </div>
         <div class="ui-kpi-card" title="该胚子直接拉满至 +20 后的平均最终伤害及相对当前的提升比例">
           <dt class="ui-kpi-label">期望最终伤害</dt>
-          <dd class="ui-kpi-value">
-            {{ formatExpected(upgradeResult.expectedFinalDamage) }}
-            ({{ formatSignedGainPct(upgradeResult.expectedGainRatio) }})
-          </dd>
+          <dd class="ui-kpi-value">{{ formatExpected(upgradeResult.expectedFinalDamage) }}</dd>
+          <dd class="ui-kpi-meta">{{ formatSignedGainPct(upgradeResult.expectedGainRatio) }}</dd>
         </div>
         <div class="ui-kpi-card" title="从当前等级继续强满至 +20 所需的全部圣遗物经验与摩拉消耗">
           <dt class="ui-kpi-label">剩余经验与摩拉</dt>
@@ -228,11 +226,9 @@ function runUpgrade() {
         </div>
         <div class="ui-kpi-card" title="每继续投入 10000 点圣遗物经验预期换来的伤害提升">
           <dt class="ui-kpi-label">每万经验提伤</dt>
-          <dd class="ui-kpi-value">
-            {{ formatSignedDamage(upgradeResult.gainPer10kExp) }}
-            <template v-if="upgradeResult.baseDamage > 0">
-              ({{ formatSignedGainPct(upgradeResult.gainPer10kExp / upgradeResult.baseDamage) }})
-            </template>
+          <dd class="ui-kpi-value">{{ formatSignedDamage(upgradeResult.gainPer10kExp) }}</dd>
+          <dd v-if="upgradeResult.baseDamage > 0" class="ui-kpi-meta">
+            {{ formatSignedGainPct(upgradeResult.gainPer10kExp / upgradeResult.baseDamage) }}
           </dd>
         </div>
       </dl>
@@ -264,7 +260,7 @@ function runUpgrade() {
       </div>
 
       <div v-if="upgradeHistogramOption" class="chart-block">
-        <div class="chart-head">
+        <div class="ui-panel-head chart-head">
           <h3 title="展示该胚子强满至 +20 后相对当前基准伤害的收益分布">满级提升分布直方图</h3>
           <span class="ui-meta-pill" title="该胚子升到 +20 还可以获得的副词条出现或强化次数">
             剩余 {{ upgradeResult.remainingRolls }} 次强化

@@ -71,7 +71,7 @@ provide(PROJECTION_REROLL_CONTEXT_KEY, {
 </script>
 
 <template>
-  <section class="library-section projection-panel" aria-label="重塑与强化">
+  <section class="ui-panel-section projection-panel" aria-label="重塑与强化">
     <header class="ui-panel-head">
       <div class="ui-panel-title-group">
         <h2>重塑与强化</h2>

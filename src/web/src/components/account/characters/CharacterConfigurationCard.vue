@@ -6,7 +6,6 @@ import type { AccountArtifact, AccountSlot } from '../../../domain/account/accou
 import type { EffectiveRollBasis } from '../../../domain/account/effective-roll-basis';
 import ArtifactSetSummary from '../artifacts/ArtifactSetSummary.vue';
 import CardReplaceMark from '../../ui/CardReplaceMark.vue';
-import ConfigurationTitle from './ConfigurationTitle.vue';
 import EffectiveRollSummary from '../artifacts/EffectiveRollSummary.vue';
 import EquipmentStrip from '../artifacts/EquipmentStrip.vue';
 import GameIcon from '../../ui/GameIcon.vue';
@@ -37,7 +36,13 @@ const items = computed(() => props.entries.flatMap(entry => entry.item ? [entry.
   <article class="configuration-row" :data-card-action="openLabel ? action : undefined" :data-current="current || undefined" :class="{ compact }">
     <div class="configuration-top">
       <div class="configuration-heading">
-        <ConfigurationTitle :character-name="characterName" :name="configurationName" :truncate-name="truncateName" :preferred="preferred" />
+        <h3 class="configuration-title" :class="{ truncated: truncateName }">
+          <span>{{ characterName }}</span>
+          <span v-if="preferred !== undefined" class="configuration-kind" :class="preferred ? 'preferred' : 'alternate'">
+            {{ preferred ? '首选' : '备选' }}
+          </span>
+          <span v-if="configurationName" class="configuration-name">{{ configurationName }}</span>
+        </h3>
         <template v-if="!compact">
           <span v-if="build" class="configuration-cultivation">
             <span>{{ build.level }}级</span><span>{{ build.constellation }}命</span>

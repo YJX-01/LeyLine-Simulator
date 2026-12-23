@@ -208,7 +208,7 @@ defineExpose({ hasPreview, canConfirm, confirmLabel, confirmText, confirm, busy 
         @input="filename = ''; invalidate()"
       />
     </label>
-    <div v-if="content.trim()" class="input-tools">
+    <div v-if="content.trim()" class="ui-control-row">
       <button v-if="content.trim()" class="ui-action soft" data-accent="hydro" :disabled="busy" @click="inspect">
         {{ busy ? '检查中…' : '预览莫娜导入' }}
       </button>
@@ -249,7 +249,7 @@ defineExpose({ hasPreview, canConfirm, confirmLabel, confirmText, confirm, busy 
         </div>
       </details>
       <section class="preview-list" aria-label="待导入物品列表">
-        <div class="preview-heading">
+        <div class="ui-panel-head">
           <h3>物品预览</h3>
           <ChoiceGroup
             v-if="preview.updates.length"
@@ -297,7 +297,7 @@ defineExpose({ hasPreview, canConfirm, confirmLabel, confirmText, confirm, busy 
           >
             <h4 class="preview-item-name">{{ item.name }}</h4>
             <ArtifactSummary :item="item" :account="store.account" :wearers="[]" />
-            <div class="preview-item-notes">
+            <div class="ui-control-row preview-item-notes">
               <span>{{ item.mona?.equippedBy ? `穿戴备注：${item.mona.equippedBy}` : '无穿戴备注' }}</span>
               <span v-if="item.mona?.omit" class="preview-omitted">原文件标记忽略</span>
             </div>

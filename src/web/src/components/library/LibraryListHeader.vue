@@ -7,7 +7,7 @@ const emit = defineEmits<{ 'update:page': [page: number] }>();
 </script>
 
 <template>
-  <div class="library-list-header">
+  <div class="ui-panel-head library-list-header">
     <p class="library-result-count" role="status">
       {{ count }} {{ unit }}<span v-if="count !== total"> / 共 {{ total }} {{ unit }}</span>
     </p>
