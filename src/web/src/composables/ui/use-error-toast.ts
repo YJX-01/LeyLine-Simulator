@@ -31,9 +31,10 @@ export function useErrorToast(
   const key = options.key ?? `error-toast-${++sourceSeq}`;
   if (shared) sharedKeyOwners.set(key, (sharedKeyOwners.get(key) ?? 0) + 1);
 
-  const writableSource: { value: string | undefined | null } | undefined = options.autoClear !== false && isWritableRef(source)
-    ? (source as { value: string | undefined | null })
-    : undefined;
+  const writableSource: { value: string | undefined | null } | undefined =
+    (options.autoClear === true || (!shared && options.autoClear !== false)) && isWritableRef(source)
+      ? (source as { value: string | undefined | null })
+      : undefined;
   const dismissHandler = options.onDismiss
     ?? (writableSource
       ? () => {

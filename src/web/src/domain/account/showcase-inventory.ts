@@ -101,7 +101,14 @@ export function showcaseArtifact(character:AccountCharacter,slot:typeof accountS
   const piece=character.showcase?.build.artifacts.find(item=>item.slot===slot);
   if(!piece)return undefined;
   const real=physicalArtifact(piece);
-  const source:AccountArtifact={id:real.id,slot,attack:0,real,rollSource:real.substats.every(sub=>sub.rolls!==undefined)?'showcase' as const:undefined,name:`${character.showcase!.build.sets.find(set=>set.id===real.setId)?.name ?? '展柜装备'} · ${accountSlotLabels[slot]}`};
+  const source: AccountArtifact = {
+    id: real.id,
+    slot,
+    attack: 0,
+    real,
+    rollSource: real.substats.every(sub => sub.rolls !== undefined) ? 'showcase' as const : undefined,
+    name: `${character.showcase!.build.sets.find(set => set.id === real.setId)?.name ?? '展柜装备'} · ${accountSlotLabels[slot]}`,
+  };
   // Display status never adopts a local ID or changes the independent showcase snapshot.
   return inventory && !matchingInventoryArtifact(inventory,source,character.showcase!.build.artifactMain)?{...source,inventoryId:null}:source;
 }

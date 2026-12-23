@@ -20,6 +20,7 @@ import { linkedBuffCards } from '../../domain/analysis/reverse-damage';
 import type { ReverseBuffConstraint, ReverseBuffLockState } from '../../domain/analysis/types';
 import { buffEnumLabel } from '../../domain/shared/workbench-labels';
 import { unwrapReactivePlain } from '../../composables/ui/clone-reactive';
+import '../../styles/domain-calculator.css';
 import CalculatorChoiceCard from '../calculator/CalculatorChoiceCard.vue';
 import LibraryEmptyState from '../library/LibraryEmptyState.vue';
 import LibraryToolbar from '../library/LibraryToolbar.vue';

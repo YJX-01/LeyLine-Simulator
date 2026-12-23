@@ -398,8 +398,7 @@ function scanSourceFile(path, configFiles) {
   if (isProd) recordProductionChecks(path, content);
   checkTestFileGates(path, content, fail);
   if (isTool) {
-    checkWebVueGates(path, content, webStyleState, fail);
-  const lineCount = content.split(/\r?\n/).length;
+    const lineCount = content.split(/\r?\n/).length;
     toolsState.maxFileLines = Math.max(toolsState.maxFileLines, lineCount);
     if (lineCount > MAX_TOOLS_FILE_LINES) fail(path, `tools file exceeds ${MAX_TOOLS_FILE_LINES}-line cap (${lineCount} lines)`);
     if (/-helpers\.mjs$/.test(path)) fail(path, '*-helpers.mjs files are banned; place logic in a domain-named module');

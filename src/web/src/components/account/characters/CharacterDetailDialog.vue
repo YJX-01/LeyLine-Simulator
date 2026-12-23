@@ -47,7 +47,7 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ close: []; back: []; saved: [id: string]; configurationSaved: [id: string, presetId: string] }>();
 const store = useAccountStore();
-const { account, error } = storeToRefs(store);
+const { account } = storeToRefs(store);
 const characterId = computed(() => props.characterId);
 const loadouts = useCharacterLoadoutsStore();
 const catalog = shallowRef<GameCatalog>();
@@ -69,7 +69,7 @@ const formRevision = ref(0);
 const detailError = ref('');
 useErrorToast(detailError);
 useErrorToast(() => loadouts.error, { key: 'character-loadouts-error' });
-useErrorToast(error, { key: 'account-store-error', format: localDataErrorLabel });
+useErrorToast(() => store.error, { key: 'account-store-error', format: localDataErrorLabel });
 const detailBusy = ref(false);
 const saveAsOpen = ref(false);
 const configurationPickerOpen = ref(false);

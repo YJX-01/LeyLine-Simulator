@@ -1,4 +1,4 @@
-import { nextTick, ref, shallowRef, watch, type MaybeRefOrGetter, type Ref, type ShallowRef } from 'vue';
+import { nextTick, ref, shallowRef, toValue, watch, type MaybeRefOrGetter, type Ref, type ShallowRef } from 'vue';
 
 interface ContextMenuState<T> {
   target: T;
@@ -77,7 +77,7 @@ export function useContextMenu<T>(options: UseContextMenuOptions = {}): UseConte
 
   if (options.accountId !== undefined) {
     watch(
-      () => (typeof options.accountId === 'function' ? options.accountId() : options.accountId),
+      () => toValue(options.accountId),
       () => {
         lastTrigger = null;
         setMenu(undefined);

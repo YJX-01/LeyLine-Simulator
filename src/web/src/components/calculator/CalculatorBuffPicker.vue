@@ -21,7 +21,6 @@ import {
 } from '../../composables/calculator/use-buff-picker';
 import '../../styles/domain-calculator.css';
 import CalculatorBuffCardItem from './CalculatorBuffCard.vue';
-import CalculatorBuffPickerShell from './CalculatorBuffPickerShell.vue';
 import CalculatorChoiceCard from './CalculatorChoiceCard.vue';
 import LibraryEmptyState from '../library/LibraryEmptyState.vue';
 import LibraryToolbar from '../library/LibraryToolbar.vue';
@@ -79,6 +78,12 @@ const emit = defineEmits<{
 }>();
 
 const dialogTitle = computed(() => props.title ?? (props.readonly ? '本击生效增益' : '选择增益'));
+const shellProps = computed(() =>
+  props.inline
+    ? { class: 'buff-picker-inline-shell' }
+    : { title: dialogTitle.value, centerTitle: true, stickyFooter: true },
+);
+const shellEvents = computed(() => (props.inline ? {} : { close: () => emit('close') }));
 const panelId = useId();
 const filterOpen = ref(false);
 
@@ -165,7 +170,7 @@ function apply() {
 </script>
 
 <template>
-  <CalculatorBuffPickerShell :inline="inline" :title="dialogTitle" @close="emit('close')">
+  <component :is="inline ? 'div' : WorkbenchDialog" v-bind="shellProps" v-on="shellEvents">
     <div class="buff-picker" :class="{ 'is-inline': inline }">
       <LibraryToolbar
         v-model="query"
@@ -296,7 +301,7 @@ function apply() {
         </div>
       </div>
     </template>
-  </CalculatorBuffPickerShell>
+  </component>
 
   <WorkbenchDialog v-if="!inline && filterOpen" title="筛选增益" size="filter" @close="filterOpen = false">
     <FilterPanel>

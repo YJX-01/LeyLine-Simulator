@@ -52,5 +52,8 @@ export function checkWebCssFile(cssPath, cssContent, webStyleState, fail) {
     webStyleState.cssHexColors += hexMatches.length;
     fail(cssPath, `CSS must not hardcode hex colors (${hexMatches.length}: ${[...new Set(hexMatches)].join(', ')}); use palette.ts tokens`);
   }
-  if (!/@layer\b/.test(strippedCss)) webStyleState.unlayeredCssFiles += 1;
+  if (!/@layer\b/.test(strippedCss)) {
+    webStyleState.unlayeredCssFiles += 1;
+    fail(cssPath, 'CSS under src/web/src/styles/ must declare @layer');
+  }
 }
