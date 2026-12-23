@@ -11,6 +11,32 @@
     --surface-subtle: var(--neutral-canvas);
     --action: var(--element-anemo-deep);
     --focus: var(--element-hydro-deep);
+    --tone-primary: var(--element-anemo-primary);
+    --tone-light: var(--element-anemo-light);
+    --tone-deep: var(--element-anemo-deep);
+
+    /* Semantic mixed surface, border, elevation, and focus tokens.
+     * [data-theme='dark'] override contract:
+     * When dark mode is introduced, override --neutral-canvas/surface/raised/ink/muted/line
+     * in palette.ts and re-tune --surface-muted, --surface-hover, --surface-active,
+     * --surface-glass, --scrim-backdrop, --border-subtle/soft/strong, --shadow-sm/md/lg,
+     * and --tone-surface-soft under [data-theme='dark'] in @layer tokens. */
+    --surface-muted: color-mix(in srgb, var(--neutral-canvas) 72%, var(--surface-raised));
+    --surface-hover: color-mix(in srgb, var(--ink) 6%, transparent);
+    --surface-active: color-mix(in srgb, var(--ink) 14%, transparent);
+    --surface-glass: color-mix(in srgb, var(--surface-raised) 86%, transparent);
+    --surface-on-solid: color-mix(in srgb, var(--surface-raised) 22%, transparent);
+    --scrim-backdrop: color-mix(in srgb, var(--ink) 28%, transparent);
+    --border-subtle: color-mix(in srgb, var(--line) 56%, transparent);
+    --border-soft: color-mix(in srgb, var(--line) 82%, transparent);
+    --border-strong: color-mix(in srgb, var(--muted) 32%, var(--line));
+    --ink-secondary: color-mix(in srgb, var(--ink) 45%, var(--muted));
+    --shadow-sm: 0 2px 6px var(--surface-hover);
+    --shadow-md: 0 8px 24px var(--surface-active);
+    --shadow-lg: 0 16px 36px var(--scrim-backdrop);
+    --focus-ring-color: color-mix(in srgb, var(--focus) 26%, transparent);
+    --focus-ring: 0 0 0 2px var(--focus-ring-color);
+
     --font-body: 14px;
     --font-control: 16px;
     --font-dialog: 20px;
@@ -98,6 +124,87 @@
     --el-light: var(--neutral-canvas);
     --el-deep: var(--neutral-ink);
   }
+
+  /* Single source of truth for element/neutral tone tokens ([data-tone] + legacy .tone-* compatibility). */
+  :where(.ui-action) {
+    --tone-primary: var(--element-anemo-primary);
+    --tone-light: var(--element-anemo-light);
+    --tone-deep: var(--element-anemo-deep);
+  }
+
+  :where([data-tone='anemo'], .tone-anemo, [data-accent='anemo']) {
+    --tone-primary: var(--element-anemo-primary);
+    --tone-light: var(--element-anemo-light);
+    --tone-deep: var(--element-anemo-deep);
+  }
+
+  :where([data-tone='geo'], .tone-geo) {
+    --tone-primary: var(--element-geo-primary);
+    --tone-light: var(--element-geo-light);
+    --tone-deep: var(--element-geo-deep);
+  }
+
+  :where([data-tone='electro'], .tone-electro, [data-accent='electro']) {
+    --tone-primary: var(--element-electro-primary);
+    --tone-light: var(--element-electro-light);
+    --tone-deep: var(--element-electro-deep);
+  }
+
+  :where([data-tone='dendro'], .tone-dendro) {
+    --tone-primary: var(--element-dendro-primary);
+    --tone-light: var(--element-dendro-light);
+    --tone-deep: var(--element-dendro-deep);
+  }
+
+  :where([data-tone='hydro'], .tone-hydro, [data-accent='hydro']) {
+    --tone-primary: var(--element-hydro-primary);
+    --tone-light: var(--element-hydro-light);
+    --tone-deep: var(--element-hydro-deep);
+  }
+
+  :where([data-tone='pyro'], .tone-pyro, [data-accent='pyro']) {
+    --tone-primary: var(--element-pyro-primary);
+    --tone-light: var(--element-pyro-light);
+    --tone-deep: var(--element-pyro-deep);
+  }
+
+  :where([data-tone='cryo'], .tone-cryo) {
+    --tone-primary: var(--element-cryo-primary);
+    --tone-light: var(--element-cryo-light);
+    --tone-deep: var(--element-cryo-deep);
+  }
+
+  :where([data-tone='neutral'], .tone-neutral) {
+    --tone-primary: var(--muted);
+    --tone-light: var(--surface-subtle);
+    --tone-deep: var(--ink);
+  }
+
+  :root,
+  :where(
+    [data-tone],
+    [data-accent],
+    .ui-action,
+    .tone-anemo,
+    .tone-geo,
+    .tone-electro,
+    .tone-dendro,
+    .tone-hydro,
+    .tone-pyro,
+    .tone-cryo,
+    .tone-neutral
+  ) {
+    --tone-border: color-mix(in srgb, var(--tone-primary) 48%, var(--line));
+    --tone-border-strong: color-mix(in srgb, var(--tone-primary) 72%, var(--line));
+    --tone-surface-soft: color-mix(in srgb, var(--tone-light) 42%, var(--surface-raised));
+    --tone-ring: color-mix(in srgb, var(--tone-primary) 26%, transparent);
+    --tone-ring-shadow: 0 0 0 2px var(--tone-ring);
+  }
+
+  :where([data-tone='neutral'], .tone-neutral) {
+    --tone-border: var(--line);
+    --tone-border-strong: var(--border-strong);
+  }
 }
 
 @layer base {
@@ -153,8 +260,7 @@
     text-decoration: none;
   }
 
-  .workspace-design code,
-  .monospace {
+  .workspace-design code {
     font-family: var(--font-ui);
   }
 
@@ -319,7 +425,7 @@
   }
 
   .workspace-design .damage-label-styled[data-damage-element='physical'] {
-    color: color-mix(in srgb, var(--neutral-ink) 20%, var(--neutral-muted));
+    color: var(--ink-secondary);
   }
 
   .workspace-design .damage-number-styled {
@@ -535,7 +641,7 @@
   }
 
   .workspace-design button.ui-action:hover {
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-primary) 20%, transparent);
+    box-shadow: var(--tone-ring-shadow);
   }
 
   .workspace-design .ui-action svg {
@@ -611,9 +717,7 @@
     font-weight: 700;
   }
 
-  .workspace-design .element-shortcuts > button,
   .workspace-design .slot-tabs > button,
-  .workspace-design .inventory-count,
   .workspace-design .inventory-reset,
   .workspace-design .reset-filters {
     font-size: var(--font-control);
@@ -653,7 +757,7 @@
     max-width: 100%;
   }
 
-  .workspace-design :is(.projection-panel, .generator-panel, .reroll-panel) .panel-head {
+  .workspace-design .projection-panel .panel-head {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -662,7 +766,7 @@
     min-width: 0;
   }
 
-  .workspace-design :is(.projection-panel, .generator-panel, .reroll-panel) .panel-title-group {
+  .workspace-design .projection-panel .panel-title-group {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -670,7 +774,7 @@
     min-width: 0;
   }
 
-  .workspace-design :is(.projection-panel, .generator-panel, .reroll-panel) .panel-title-group h2 {
+  .workspace-design .projection-panel .panel-title-group h2 {
     margin: 0;
     color: var(--ink);
     font-size: var(--font-control);
@@ -800,11 +904,6 @@
     padding: 0;
   }
 
-  .workspace-design .axis-page .axis-kbd-btn {
-    padding: 0 8px;
-    gap: 5px;
-  }
-
   .workspace-design .axis-page .axis-kbd {
     display: inline-flex;
     align-items: center;
@@ -813,9 +912,9 @@
     min-width: 18px;
     height: 18px;
     padding: 0 4px;
-    border: 1px solid color-mix(in srgb, currentColor 34%, var(--line));
+    border: 1px solid var(--border-strong);
     border-radius: 4px;
-    background: color-mix(in srgb, var(--surface-raised) 88%, transparent);
+    background: var(--surface-glass);
     color: inherit;
     font-family: var(--font-ui);
     font-size: var(--font-badge);
@@ -823,7 +922,7 @@
     line-height: 1;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
-    box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--ink) 12%, transparent);
+    box-shadow: inset 0 -1px 0 var(--surface-active);
   }
 
   .workspace-design .axis-page .axis-kbd[data-ui-badge='mini'] {
@@ -835,8 +934,8 @@
   }
 
   .workspace-design .axis-page .axis-kbd.on-solid {
-    border-color: color-mix(in srgb, var(--surface-raised) 52%, transparent);
-    background: color-mix(in srgb, var(--surface-raised) 18%, transparent);
+    border-color: var(--surface-glass);
+    background: var(--surface-on-solid);
     color: var(--surface-raised);
     box-shadow: none;
   }
@@ -1068,8 +1167,7 @@
   }
 
   @media (max-width: 480px) {
-    .workspace-design .axis-page .axis-two-col,
-    .workspace-design .axis-page .axis-kv-grid.single-col-narrow {
+    .workspace-design .axis-page .axis-two-col {
       grid-template-columns: minmax(0, 1fr);
     }
   }

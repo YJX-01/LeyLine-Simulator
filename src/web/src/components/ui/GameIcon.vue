@@ -105,8 +105,7 @@ watch(
     :class="[kind, { placeholder: !source || failed, monochrome }]"
     :data-rarity="rarityValue"
     :style="{
-      width: `${size}px`,
-      height: `${size}px`,
+      '--game-icon-size': `${size}px`,
       '--portrait-background': `var(--rarity-${rarityValue}-background, var(--neutral-canvas))`,
       '--portrait-element': `var(--element-${entry?.element ?? 'anemo'}-primary)`,
     }"

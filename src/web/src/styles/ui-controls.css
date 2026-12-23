@@ -781,6 +781,8 @@
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
+    width: var(--game-icon-size, 48px);
+    height: var(--game-icon-size, 48px);
     vertical-align: middle;
     overflow: hidden;
     border-radius: 8px;
