@@ -165,7 +165,7 @@
     border-radius: 6px;
     color: var(--nav-muted);
     background: var(--nav-surface);
-    box-shadow: 0 2px 6px color-mix(in srgb, var(--neutral-ink) 7.06%, transparent);
+    box-shadow: var(--shadow-sm);
     transition: left 0.18s ease;
   }
 

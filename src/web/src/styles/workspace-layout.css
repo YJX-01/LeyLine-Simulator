@@ -10,7 +10,7 @@
     --nav-hover: var(--element-dendro-light);
     --nav-active: var(--neutral-surface);
     --account-surface: var(--element-anemo-light);
-    --library-canvas: color-mix(in srgb, var(--neutral-canvas) 85%, var(--element-anemo-light));
+    --library-canvas: var(--neutral-canvas);
     --account-ink: var(--element-anemo-deep);
     --account-border: var(--element-anemo-primary);
     --project-surface: var(--element-hydro-light);
@@ -30,17 +30,6 @@
     grid-column: 2;
     min-width: 0;
     padding-block: 8px;
-  }
-
-  .workspace-design .page-accessible-title {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    clip-path: inset(50%);
-    overflow: hidden;
-    white-space: nowrap;
   }
 
   .workspace-design .design-topbar {
@@ -68,7 +57,7 @@
     background: var(--nav-surface);
     color: var(--nav-ink);
     border-color: var(--nav-border);
-    box-shadow: inset -1px 0 color-mix(in srgb, var(--neutral-raised) 53.33%, transparent);
+    box-shadow: inset -1px 0 var(--surface-glass);
   }
 
   .workspace-design .nav-group {

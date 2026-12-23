@@ -19,14 +19,15 @@
      * [data-theme='dark'] override contract:
      * When dark mode is introduced, override --neutral-canvas/surface/raised/ink/muted/line
      * in palette.ts and re-tune --surface-muted, --surface-hover, --surface-active,
-     * --surface-glass, --scrim-backdrop, --border-subtle/soft/strong, --shadow-sm/md/lg,
-     * and --tone-surface-soft under [data-theme='dark'] in @layer tokens. */
+     * --surface-glass, --scrim-backdrop, --scrim-modal, --border-subtle/soft/strong,
+     * --shadow-sm/md/lg, and --tone-surface-soft under [data-theme='dark'] in @layer tokens. */
     --surface-muted: color-mix(in srgb, var(--neutral-canvas) 72%, var(--surface-raised));
     --surface-hover: color-mix(in srgb, var(--ink) 6%, transparent);
     --surface-active: color-mix(in srgb, var(--ink) 14%, transparent);
     --surface-glass: color-mix(in srgb, var(--surface-raised) 86%, transparent);
     --surface-on-solid: color-mix(in srgb, var(--surface-raised) 22%, transparent);
     --scrim-backdrop: color-mix(in srgb, var(--ink) 28%, transparent);
+    --scrim-modal: color-mix(in srgb, var(--ink) 64%, transparent);
     --border-subtle: color-mix(in srgb, var(--line) 56%, transparent);
     --border-soft: color-mix(in srgb, var(--line) 82%, transparent);
     --border-strong: color-mix(in srgb, var(--muted) 32%, var(--line));
@@ -951,17 +952,6 @@
   .workspace-design .axis-page .timeline-main {
     padding: 0;
     overflow: visible;
-  }
-
-  .workspace-design .axis-page .axis-sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
 
   .workspace-design .axis-page .axis-tool-btn {

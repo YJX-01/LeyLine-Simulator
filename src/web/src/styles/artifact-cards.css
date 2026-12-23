@@ -14,7 +14,7 @@
     border: 1px solid var(--line);
     border-top: 3px solid var(--card-rest-edge, var(--line));
     border-radius: 10px;
-    box-shadow: 0 2px 10px color-mix(in srgb, var(--neutral-ink) 2%, transparent);
+    box-shadow: var(--shadow-sm);
   }
 
   .artifact-item-card[data-rarity='5'] {

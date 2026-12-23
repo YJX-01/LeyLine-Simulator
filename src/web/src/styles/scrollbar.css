@@ -1,12 +1,12 @@
 /* Flat Celtic-inspired scrollbars. Standard properties stay inside @supports so Chromium retains ::-webkit-scrollbar. */
 @layer base {
   :root {
-    --scrollbar-track: color-mix(in srgb, var(--neutral-canvas) 96%, var(--neutral-line));
-    --scrollbar-border: color-mix(in srgb, var(--neutral-surface) 20%, var(--neutral-line));
+    --scrollbar-track: var(--neutral-canvas);
+    --scrollbar-border: var(--border-soft);
     --scrollbar-thumb: color-mix(in srgb, var(--neutral-muted) 15%, var(--element-geo-light));
-    --scrollbar-thumb-hover: color-mix(in srgb, var(--neutral-surface) 68%, var(--element-geo-deep));
-    --scrollbar-thumb-active: color-mix(in srgb, var(--element-geo-light) 63%, var(--element-geo-deep));
-    --scrollbar-button-hover: color-mix(in srgb, var(--neutral-surface) 87%, var(--element-geo-deep));
+    --scrollbar-thumb-hover: color-mix(in srgb, var(--element-geo-light) 63%, var(--element-geo-deep));
+    --scrollbar-thumb-active: var(--element-geo-primary);
+    --scrollbar-button-hover: var(--element-geo-light);
   }
 
   ::-webkit-scrollbar {
@@ -128,7 +128,7 @@
   }
 
   .workspace-design .nav-groups::-webkit-scrollbar-thumb {
-    background: color-mix(in srgb, var(--scrollbar-thumb) 28%, transparent);
+    background: var(--border-subtle);
     border: 1px solid transparent;
     background-clip: padding-box;
     border-radius: 4px;
@@ -137,13 +137,13 @@
   }
 
   .workspace-design .nav-groups::-webkit-scrollbar-thumb:hover {
-    background: color-mix(in srgb, var(--scrollbar-thumb) 48%, transparent);
+    background: var(--border-soft);
     border: 1px solid transparent;
     background-clip: padding-box;
   }
 
   .workspace-design .nav-groups::-webkit-scrollbar-thumb:active {
-    background: color-mix(in srgb, var(--scrollbar-thumb) 65%, transparent);
+    background: var(--border-strong);
     border: 1px solid transparent;
     background-clip: padding-box;
   }

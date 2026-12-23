@@ -4,7 +4,7 @@ import { dirname, resolve } from 'node:path';
 import ts from 'typescript';
 import { analyzeFileFormatting } from '../../lib/checks/formatting.mjs';
 import { checkTestAstNode, checkTestFileGates } from '../../lib/checks/test-gates.mjs';
-import { checkWebAstNode, checkWebCssFile, checkWebVueGates, createWebStyleState } from '../../lib/checks/web-gates.mjs';
+import { checkWebAstNode, checkWebCssFile, checkWebVueGates, createWebStyleState, finalizeWebStyleGates } from '../../lib/checks/web-gates.mjs';
 import { portablePath, readJson, REPO_ROOT, repoPath, walkFiles } from '../../lib/shared/repo.mjs';
 
 const ALLOWED_WORKSPACE_DEPS = {
@@ -531,6 +531,7 @@ function checkCssAndCeilings() {
     recordFormatting(cssPath, cssContent);
     checkWebCssFile(cssPath, cssContent, webStyleState, fail);
   }
+  finalizeWebStyleGates(fileContents, webStyleState, fail);
   for (const [area, count] of Object.entries(formatting.multiStmtByArea)) {
     const ceiling = LEGACY_MULTI_STMT_CEILING[area] ?? 0;
     if (count > ceiling) fail(area, `packed multi-statement TS lines increased to ${count} (ceiling ${ceiling})`);

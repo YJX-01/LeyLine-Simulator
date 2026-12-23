@@ -2,7 +2,60 @@ import ts from 'typescript';
 
 const CLONE_PLAIN_OWNER_PATH = 'src/web/src/domain/shared/clone.ts';
 const ARTIFACT_CARD_OWNER_PREFIX = 'src/web/src/components/account/artifacts/';
+const PANELS_CSS_PATH = 'src/web/src/styles/panels.css';
+const DOMAIN_CSS_PATTERN = /^src\/web\/src\/styles\/domain-[^/]+\.css$/;
 const CSS_HEX_COLOR_PATTERN = /(?<!url\()#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})\b/g;
+const CSS_IMPORTANT_PATTERN = /!\s*important\b/gi;
+const PANEL_UI_CLASS_PATTERN = /\.(ui-[a-z0-9-]+)/g;
+const MAX_UNIQUE_COLOR_MIX_RECIPES = 25;
+
+const internalStateMap = new WeakMap();
+
+function getInternalState(webStyleState) {
+  let state = internalStateMap.get(webStyleState);
+  if (!state) {
+    state = {
+      panelPrimitives: new Set(),
+      colorMixRecipes: new Set(),
+    };
+    internalStateMap.set(webStyleState, state);
+  }
+  return state;
+}
+
+function extractColorMixRecipes(strippedCss) {
+  const recipes = [];
+  const lower = strippedCss.toLowerCase();
+  const prefix = 'color-mix(';
+  let searchFrom = 0;
+  while (searchFrom < lower.length) {
+    const start = lower.indexOf(prefix, searchFrom);
+    if (start === -1) break;
+    const prevChar = start > 0 ? lower[start - 1] : '';
+    if (/[a-z0-9_-]/.test(prevChar)) {
+      searchFrom = start + prefix.length;
+      continue;
+    }
+    let depth = 0;
+    let end = -1;
+    for (let i = start + 'color-mix'.length; i < strippedCss.length; i += 1) {
+      const ch = strippedCss[i];
+      if (ch === '(') {
+        depth += 1;
+      } else if (ch === ')') {
+        depth -= 1;
+        if (depth === 0) {
+          end = i + 1;
+          break;
+        }
+      }
+    }
+    if (end === -1) break;
+    recipes.push(strippedCss.slice(start, end).replace(/\s+/g, ' ').trim());
+    searchFrom = end;
+  }
+  return recipes;
+}
 
 export function createWebStyleState() {
   return {
@@ -12,6 +65,10 @@ export function createWebStyleState() {
     unlayeredCssFiles: 0,
     handcraftedArtifactCards: 0,
     clonePlainDuplicateCount: 0,
+    domainImportantCount: 0,
+    unusedPanelPrimitives: [],
+    totalColorMixCount: 0,
+    uniqueColorMixCount: 0,
   };
 }
 
@@ -46,6 +103,7 @@ export function checkWebAstNode(path, node, webStyleState, fail) {
 
 export function checkWebCssFile(cssPath, cssContent, webStyleState, fail) {
   if (!cssPath.startsWith('src/web/src/styles/')) return;
+  const internal = getInternalState(webStyleState);
   const strippedCss = cssContent.replace(/\/\*[\s\S]*?\*\//g, '');
   const hexMatches = strippedCss.match(CSS_HEX_COLOR_PATTERN);
   if (hexMatches?.length) {
@@ -55,5 +113,51 @@ export function checkWebCssFile(cssPath, cssContent, webStyleState, fail) {
   if (!/@layer\b/.test(strippedCss)) {
     webStyleState.unlayeredCssFiles += 1;
     fail(cssPath, 'CSS under src/web/src/styles/ must declare @layer');
+  }
+  if (DOMAIN_CSS_PATTERN.test(cssPath)) {
+    const importantMatches = strippedCss.match(CSS_IMPORTANT_PATTERN);
+    if (importantMatches?.length) {
+      webStyleState.domainImportantCount += importantMatches.length;
+      fail(cssPath, `domain stylesheet must not use !important (${importantMatches.length})`);
+    }
+  }
+  if (cssPath === PANELS_CSS_PATH) {
+    for (const match of strippedCss.matchAll(PANEL_UI_CLASS_PATTERN)) {
+      internal.panelPrimitives.add(match[1]);
+    }
+  }
+  const colorMixes = extractColorMixRecipes(strippedCss);
+  webStyleState.totalColorMixCount += colorMixes.length;
+  for (const recipe of colorMixes) {
+    internal.colorMixRecipes.add(recipe);
+  }
+}
+
+export function finalizeWebStyleGates(fileContents, webStyleState, fail) {
+  const internal = getInternalState(webStyleState);
+  const webSourceTexts = [];
+  for (const [path, content] of fileContents.entries()) {
+    if (path.startsWith('src/web/src/') && (path.endsWith('.vue') || path.endsWith('.ts'))) {
+      webSourceTexts.push(content);
+    }
+  }
+  const unused = [];
+  for (const primitive of [...internal.panelPrimitives].sort()) {
+    const tokenPattern = new RegExp(`(?<![a-zA-Z0-9_-])${primitive}(?![a-zA-Z0-9_-])`);
+    if (!webSourceTexts.some(text => tokenPattern.test(text))) {
+      unused.push(primitive);
+    }
+  }
+  webStyleState.unusedPanelPrimitives = unused;
+  if (unused.length > 0) {
+    fail(PANELS_CSS_PATH, `unused .ui-* primitives (${unused.length}: ${unused.join(', ')}); consume or remove them`);
+  }
+  webStyleState.uniqueColorMixCount = internal.colorMixRecipes.size;
+  if (webStyleState.uniqueColorMixCount > MAX_UNIQUE_COLOR_MIX_RECIPES) {
+    fail(
+      'src/web/src/styles/',
+      `unique color-mix() recipes increased to ${webStyleState.uniqueColorMixCount} `
+      + `(ceiling ${MAX_UNIQUE_COLOR_MIX_RECIPES}); reuse semantic tokens from design-language.css`,
+    );
   }
 }

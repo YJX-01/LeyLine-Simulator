@@ -1412,7 +1412,7 @@
     box-shadow: 0 24px 90px var(--scrim-backdrop);
 
     &::backdrop {
-      background: color-mix(in srgb, var(--neutral-ink) 66%, transparent);
+      background: var(--scrim-modal);
       backdrop-filter: blur(3px);
     }
 

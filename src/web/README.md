@@ -8,13 +8,13 @@ Vue 顶层路由页按业务域分置于 `src/pages/{account,analysis,calculator
 - [结构化角色导入事务](#结构化角色导入事务)
 - [圣遗物统计口径](#圣遗物统计口径)
 
-色值真值唯一定义于 `src/styles/palette.ts`。全站样式集中收口于 `src/styles/` 下的原生三层级联体系 `@layer tokens, base, primitives, components, domains;`（共 19 个样式表），Vue 单文件组件禁止内置 `<style>` 块，样式文件禁止硬编码 hex 色值：
+色值真值唯一定义于 `src/styles/palette.ts`。全站样式集中收口于 `src/styles/` 下的原生三层级联体系 `@layer tokens, base, primitives, components, domains;`（共 19 个样式表），由架构门禁持续守护：Vue 单文件组件禁止内置 `<style>` 块，样式文件禁止硬编码 hex 色值且均须声明 `@layer`，`domain-*.css` 保持 0 `!important`（保留 `design-language.css` 无障碍 `prefers-reduced-motion` 例外），`panels.css` 中所有 `.ui-*` 原语均须被生产源码消费（0 僵尸类），全样式目录唯一 `color-mix()` 配方数上限 `≤ 25`：
 
-- **Layer 1（Tokens & Base）**：`palette.ts`（色板真值）、`base.css`（层顺序声明与基础排版）、`scrollbar.css`（全部经 `--neutral-*` / `--element-geo-*` + `color-mix()` 派生的滚动条语义色）；
-- **Layer 2（Global Primitives & Components）**：`design-language.css`、`panels.css`、`workspace-layout.css`、`sidebar.css`、`workspace-fantasy.css`、`action-cards.css`、`import-flow.css`、`picker.css`、`artifact-cards.css`、`ui-controls.css`；
+- **Layer 1（Tokens & Base）**：`palette.ts`（色板真值）、`base.css`（层顺序声明与基础排版）、`scrollbar.css`（全部经 `--neutral-*` / `--element-geo-*` 与语义 token 派生的滚动条样式）；
+- **Layer 2（Global Primitives & Components）**：`design-language.css`（集中定义 `--surface-*` / `--scrim-*` / `--border-*` / `--shadow-*` / `--focus-ring*` 与 `[data-tone]` 语义色 token 供后续深色主题统一覆写）、`panels.css`（`.ui-*` 面板/KPI/表格/横幅原语）、`workspace-layout.css`、`sidebar.css`、`workspace-fantasy.css`、`action-cards.css`、`import-flow.css`、`picker.css`、`artifact-cards.css`、`ui-controls.css`；
 - **Layer 3（Domain Stylesheets）**：`domain-account.css`、`domain-library.css`、`domain-calculator.css`、`domain-timeline.css`、`domain-analysis.css`、`domain-projection.css`、`domain-settings.css`，通过原生 CSS 嵌套挂在唯一根类名下，按路由按需导入。
 
-共享运行时基础设施统一收口：`domain/shared/clone.ts` 提供唯一 `clonePlain` 实现（Vue 响应式解包统一使用 `composables/ui/clone-reactive.ts` 的 `unwrapReactivePlain`）；`composables/analysis/use-analysis-worker.ts` 统一封装 `analysis.worker.ts` 任务令牌、抢占中止与进度阶段标签（供伤害分析、圣遗物优化、推演与伤害反推共用）；`composables/analysis/use-artifact-writeback.ts` 统一处理显式回写动作；`domain/account/artifact-display.ts` 提供纯快照转换 `artifactItemToDisplayArtifact` 供非账号域复用权威圣遗物卡片。
+共享运行时基础设施统一收口：`domain/shared/clone.ts` 提供唯一 `clonePlain` 实现（Vue 响应式解包统一使用 `composables/ui/clone-reactive.ts` 的 `unwrapReactivePlain`）；`composables/ui/use-details-dropdown.ts` 的 `useDetailsDropdown` 统一封装 `<details>` 下拉控件的失焦/外部点击/Esc 关合与焦点回退（供 `LevelPicker`、`SingleSelectPicker`、`MultiSelectPicker` 共用）；`components/ui/GroupedPickerDialog.vue` 统一承接按分组浏览、搜索与快捷筛选的选择弹窗底座；`composables/analysis/use-analysis-worker.ts` 统一封装 `analysis.worker.ts` 任务令牌、抢占中止与进度阶段标签（供伤害分析、圣遗物优化、推演与伤害反推共用）；`composables/analysis/use-artifact-writeback.ts` 统一处理显式回写动作；`domain/account/artifact-display.ts` 提供纯快照转换 `artifactItemToDisplayArtifact` 供非账号域复用权威圣遗物卡片。
 
 真实库存、样式和焦点检查见[测试入口](../../tests/README.md)。
 
@@ -118,7 +118,8 @@ palette.ts是21色及中性色真值，设置页仅预览所选色系。色板v1
 
 | 入口 | 职责与具体规格 |
 | --- | --- |
-| `styles/*.css`（`@layer` 三层体系） | 全部样式集中收口于 `src/styles/`（0 Vue 内置 `<style>`、0 硬编码 hex 色值，仅 `palette.ts` 定义色板真值）；域样式 `domain-*.css` 原生嵌套挂在唯一根类名下 |
+| `styles/*.css`（`@layer` 三层体系） | 全部样式集中收口于 `src/styles/`（0 Vue 内置 `<style>`、0 硬编码 hex 色值，仅 `palette.ts` 定义色板真值）；`design-language.css` 提供 `--surface-*`/`--scrim-*`/`--border-*`/`--shadow-*`/`--focus-ring*` 与 `[data-tone]` 语义 token；CI 门禁守护 `domain-*.css` 0 `!important`、`panels.css` 0 未消费 `.ui-*` 原语及全站唯一 `color-mix()` 配方 `≤ 25` |
+| `GroupedPickerDialog`、`useDetailsDropdown` | 分组搜索筛选弹窗共享底座（`components/ui/GroupedPickerDialog.vue`）与 `<details>` 下拉生命周期组合式（`composables/ui/use-details-dropdown.ts`） |
 | `ArtifactSummary`、`EquipmentStrip` | 全仓唯一权威圣遗物卡片与装备条（位于 `components/account/artifacts/`）；支持可选 `mainTable`、`favorite`、`hideWearers` 与 `#footer` 插槽，供账号库、优化器候选与推演生成/洗练页零副作用共用；禁止在其他目录手写 `kind="artifacts"` + `substats` 卡片 |
 | `use-analysis-worker`、`use-artifact-writeback` | 统一管理 `analysis.worker.ts` 任务生命周期与进度阶段标签，统一处理优化/推演的回写动作 |
 | `clonePlain`、`unwrapReactivePlain` | `domain/shared/clone.ts` 为 `clonePlain` 唯一真值；Vue 响应式对象解包统一使用 `composables/ui/clone-reactive.ts` |
