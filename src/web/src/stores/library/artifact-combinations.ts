@@ -40,7 +40,10 @@ export const useArtifactCombinationsStore = defineStore('artifact-combinations',
     const normalized = normalizeEffectiveStats(stats);
     const signature = combinationSignature(items, normalized, referenceBasis, referenceName);
     const duplicate = !id && !copy && combinations.value.find(entry => entry.accountId === account.id && entry.id !== id && combinationSignature(entry.items, entry.stats, entry.basis, entry.referenceName) === signature);
-    if (duplicate) { commit?.(); return { id: duplicate.id, duplicate: true }; }
+    if (duplicate) {
+      commit?.();
+      return { id: duplicate.id, duplicate: true };
+    }
     if (!id && combinations.value.length >= 200) throw new Error('组合已达200份，请先导出备份并整理。');
     const favorite = id ? combinations.value.find(entry => entry.id === id && entry.accountId === account.id)?.favorite : undefined;
     const entry = {
@@ -56,8 +59,12 @@ export const useArtifactCombinationsStore = defineStore('artifact-combinations',
     };
     const before = combinations.value;
     updateCombinations(id ? before.map(item => item.id === id ? entry : item) : [...before, entry]);
-    try { commit?.(); }
-    catch (cause) { combinations.value = before; throw cause; }
+    try {
+      commit?.();
+    } catch (cause) {
+      combinations.value = before;
+      throw cause;
+    }
     return { id: entry.id, duplicate: false };
   }
   function remove(accountId: string, id: string) {
@@ -76,14 +83,19 @@ export const useArtifactCombinationsStore = defineStore('artifact-combinations',
     if (!Number.isInteger(value) || value < 0 || value > 3) throw new Error('收藏等级无效。');
     const next = { ...artifactFavorites.value };
     const id = `${accountId}/${itemId}`;
-    if (value) next[id] = value; else delete next[id];
+    if (value) next[id] = value;
+    else delete next[id];
     artifactFavorites.value = next;
   }
   function removeArtifactFavorite(accountId: string, itemId: string, commit: () => void) {
     const before = artifactFavorites.value;
     setArtifactFavorite(accountId, itemId, 0);
-    try { commit(); }
-    catch (cause) { artifactFavorites.value = before; throw cause; }
+    try {
+      commit();
+    } catch (cause) {
+      artifactFavorites.value = before;
+      throw cause;
+    }
   }
   function loadArtifactFavoritesSnapshot(next: Record<string, number>) {
     artifactFavorites.value = next;
@@ -91,8 +103,12 @@ export const useArtifactCombinationsStore = defineStore('artifact-combinations',
   function replaceAll(next: ArtifactCombination[], commit: () => void) {
     const before = combinations.value;
     updateCombinations(next);
-    try { commit(); }
-    catch (cause) { combinations.value = before; throw cause; }
+    try {
+      commit();
+    } catch (cause) {
+      combinations.value = before;
+      throw cause;
+    }
   }
   return {
     combinations, error, artifactFavorites,

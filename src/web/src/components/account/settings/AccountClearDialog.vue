@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, watch } from 'vue';
+import '../../../styles/domain-account.css';
 import WorkbenchDialog from '../../ui/WorkbenchDialog.vue';
 import type { AccountSummaryCounts, ClearAccountScope } from '../../../domain/account/account-bundle';
 
@@ -70,18 +71,3 @@ function handleConfirm() {
     </div>
   </WorkbenchDialog>
 </template>
-
-<style scoped>
-.clear-scope-dialog { display:grid; gap:14px; }
-.clear-scope-note { color:var(--element-pyro-deep); font-weight:600; }
-.clear-scope-list { display:grid; gap:10px; }
-.clear-scope-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: var(--font-control);
-  font-weight: 600;
-  cursor: pointer;
-}
-.clear-scope-item.disabled { opacity:.6; cursor:default; }
-</style>

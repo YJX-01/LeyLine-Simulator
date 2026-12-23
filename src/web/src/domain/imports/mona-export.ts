@@ -5,12 +5,12 @@ import { ratioStat } from '../account/account-real';
 
 type MonaPosition = 'flower' | 'feather' | 'sand' | 'cup' | 'head';
 
-export interface MonaTag {
+interface MonaTag {
   name: string;
   value: number;
 }
 
-export interface MonaArtifactEntry {
+interface MonaArtifactEntry {
   setName: string;
   position: MonaPosition;
   mainTag: MonaTag;
@@ -20,7 +20,7 @@ export interface MonaArtifactEntry {
   star: number;
 }
 
-export interface MonaDocument {
+interface MonaDocument {
   version: '1';
   flower: MonaArtifactEntry[];
   feather: MonaArtifactEntry[];

@@ -25,8 +25,12 @@ export const useCharacterLoadoutsStore = defineStore('character-loadouts', () =>
   function writeFavorites(next: Record<string, number>, commit?: () => void) {
     const before = favorites.value;
     favorites.value = next;
-    try { commit?.(); }
-    catch (cause) { favorites.value = before; throw cause; }
+    try {
+      commit?.();
+    } catch (cause) {
+      favorites.value = before;
+      throw cause;
+    }
   }
   function setFavorite(accountId: string, characterId: string, level: number, presetId?: string) {
     if (!Number.isInteger(level) || level < 0 || level > 3) throw new Error('收藏等级无效。');
@@ -50,15 +54,23 @@ export const useCharacterLoadoutsStore = defineStore('character-loadouts', () =>
   function setEffectiveStats(accountId: string, characterId: string, stats: StatKey[], commit?: () => void) {
     const before = effective.value;
     effective.value = { ...before, [`${accountId}/${characterId}`]: [...new Set(stats.filter(stat => effectiveStatOptions.includes(stat)))] };
-    try { commit?.(); }
-    catch (cause) { effective.value = before; throw cause; }
+    try {
+      commit?.();
+    } catch (cause) {
+      effective.value = before;
+      throw cause;
+    }
   }
   function replaceAll(next: CharacterLoadout[], commit: () => void) {
     if (error.value) throw new Error(error.value);
     const before = loadouts.value;
     loadouts.value = next;
-    try { commit(); }
-    catch (cause) { loadouts.value = before; throw cause; }
+    try {
+      commit();
+    } catch (cause) {
+      loadouts.value = before;
+      throw cause;
+    }
   }
   function removeConfigurations(
     accountId: string,

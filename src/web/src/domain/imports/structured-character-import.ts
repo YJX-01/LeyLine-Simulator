@@ -4,9 +4,13 @@ import { linkCharacterFile } from '@leyline/game-data/character-file';
 import { canonicalJson, definitionKey, parseCalculationJson, type CalculationDiagnostic, type DefinitionRef, type StructuredCharacterDefinition } from '@leyline/schema';
 import { collectCalculationRoots, compileStructuredCharacter } from '@leyline/engine';
 
-export interface CharacterImportConflict { kind: 'builtin-claim' | 'character' | 'calculation' | 'source'; identity: string; message: string }
+interface CharacterImportConflict {
+  kind: 'builtin-claim' | 'character' | 'calculation' | 'source';
+  identity: string;
+  message: string;
+}
 declare const preparedBrand: unique symbol;
-export interface PreparedCharacterImport {
+interface PreparedCharacterImport {
   readonly [preparedBrand]: true;
   readonly identity: DefinitionRef;
   readonly name: string;
@@ -23,11 +27,31 @@ export function prepareCharacterImport(text: string, registry: readonly Structur
   const json = parseCalculationJson(text);
   if (!json.ok) return json;
   const parsed = schemas.characterMetadataSchema.safeParse(json.value);
-  if (!parsed.success) return { ok: false, diagnostics: parsed.error.issues.map(issue => ({ code: 'invalid-range', severity: 'error', jsonPointer: schemas.calculationJsonPointer(issue.path), message: issue.message, affectedOutputIds: [] })) };
+  if (!parsed.success) {
+    return {
+      ok: false,
+      diagnostics: parsed.error.issues.map(issue => ({
+        code: 'invalid-range',
+        severity: 'error',
+        jsonPointer: schemas.calculationJsonPointer(issue.path),
+        message: issue.message,
+        affectedOutputIds: [],
+      })),
+    };
+  }
   try {
     return prepareResolvedCharacterImport(linkCharacterFile(parsed.data, DATA_VERSION, collectCalculationRoots), registry);
   } catch (cause) {
-    return { ok: false, diagnostics: [{ code: 'missing-dependency', severity: 'error', jsonPointer: '/', message: cause instanceof Error ? cause.message : '角色依赖无效。', affectedOutputIds: [] }] };
+    return {
+      ok: false,
+      diagnostics: [{
+        code: 'missing-dependency',
+        severity: 'error',
+        jsonPointer: '/',
+        message: cause instanceof Error ? cause.message : '角色依赖无效。',
+        affectedOutputIds: [],
+      }],
+    };
   }
 }
 
@@ -40,7 +64,18 @@ export function prepareResolvedCharacterImport(value: unknown, registry: readonl
     const compiled = compileStructuredCharacter(entry);
     if (!compiled.ok) return compiled;
     const key = definitionKey(reference(compiled.character));
-    if (seenCharacters.has(key)) return { ok: false, diagnostics: [{ code: 'conflicting-definition', severity: 'error', jsonPointer: '/registry', message: '现有注册表角色完整身份重复。', affectedOutputIds: [] }] };
+    if (seenCharacters.has(key)) {
+      return {
+        ok: false,
+        diagnostics: [{
+          code: 'conflicting-definition',
+          severity: 'error',
+          jsonPointer: '/registry',
+          message: '现有注册表角色完整身份重复。',
+          affectedOutputIds: [],
+        }],
+      };
+    }
     seenCharacters.add(key);
     current.push(compiled.character);
   }
@@ -52,24 +87,62 @@ export function prepareResolvedCharacterImport(value: unknown, registry: readonl
   if (existing && !identical) conflicts.push({ kind: 'character', identity: key, message: '相同角色完整身份对应不同内容，须明确修改命名空间或修订后重新准备。' });
   const definitions = new Map<string, string>(), sources = new Map<string, string>();
   for (const entry of current) {
-    for (const kind of ['formulas', 'tables', 'attributes', 'effects', 'aggregates', 'stateMachines'] as const) for (const definition of entry.calculation.bundle[kind]) {
-      const id = definitionKey(definition.identity), content = canonicalJson({ kind, definition });
-      if (definitions.has(id) && definitions.get(id) !== content) return { ok: false, diagnostics: [{ code: 'conflicting-definition', severity: 'error', jsonPointer: '/registry', message: '现有注册表已有计算定义冲突。', affectedOutputIds: [] }] };
-      definitions.set(id, content);
+    for (const kind of ['formulas', 'tables', 'attributes', 'effects', 'aggregates', 'stateMachines'] as const) {
+      for (const definition of entry.calculation.bundle[kind]) {
+        const id = definitionKey(definition.identity);
+        const content = canonicalJson({ kind, definition });
+        if (definitions.has(id) && definitions.get(id) !== content) {
+          return {
+            ok: false,
+            diagnostics: [{
+              code: 'conflicting-definition',
+              severity: 'error',
+              jsonPointer: '/registry',
+              message: '现有注册表已有计算定义冲突。',
+              affectedOutputIds: [],
+            }],
+          };
+        }
+        definitions.set(id, content);
+      }
     }
     for (const source of entry.calculation.bundle.sources) {
       const content = canonicalJson(source);
-      if (sources.has(source.id) && sources.get(source.id) !== content) return { ok: false, diagnostics: [{ code: 'conflicting-definition', severity: 'error', jsonPointer: '/registry', message: '现有注册表已有来源冲突。', affectedOutputIds: [] }] };
+      if (sources.has(source.id) && sources.get(source.id) !== content) {
+        return {
+          ok: false,
+          diagnostics: [{
+            code: 'conflicting-definition',
+            severity: 'error',
+            jsonPointer: '/registry',
+            message: '现有注册表已有来源冲突。',
+            affectedOutputIds: [],
+          }],
+        };
+      }
       sources.set(source.id, content);
     }
   }
-  for (const kind of ['formulas', 'tables', 'attributes', 'effects', 'aggregates', 'stateMachines'] as const) for (const definition of character.calculation.bundle[kind]) {
-    const id = definitionKey(definition.identity);
-    if (definitions.has(id) && definitions.get(id) !== canonicalJson({ kind, definition })) conflicts.push({ kind: 'calculation', identity: id, message: '同一计算定义完整身份的内容冲突。' });
+  for (const kind of ['formulas', 'tables', 'attributes', 'effects', 'aggregates', 'stateMachines'] as const) {
+    for (const definition of character.calculation.bundle[kind]) {
+      const id = definitionKey(definition.identity);
+      if (definitions.has(id) && definitions.get(id) !== canonicalJson({ kind, definition })) {
+        conflicts.push({ kind: 'calculation', identity: id, message: '同一计算定义完整身份的内容冲突。' });
+      }
+    }
   }
-  for (const source of character.calculation.bundle.sources) if (sources.has(source.id) && sources.get(source.id) !== canonicalJson(source)) conflicts.push({ kind: 'source', identity: source.id, message: '同一来源身份的内容冲突。' });
+  for (const source of character.calculation.bundle.sources) {
+    if (sources.has(source.id) && sources.get(source.id) !== canonicalJson(source)) {
+      conflicts.push({ kind: 'source', identity: source.id, message: '同一来源身份的内容冲突。' });
+    }
+  }
   const disposition = conflicts.length ? 'conflict' : identical ? 'reuse' : 'add';
-  const prepared = Object.freeze({ identity: Object.freeze({ ...identity }), name: character.identity.name, disposition, conflicts: Object.freeze(conflicts.map(conflict => Object.freeze(conflict))) }) as PreparedCharacterImport;
+  const prepared = Object.freeze({
+    identity: Object.freeze({ ...identity }),
+    name: character.identity.name,
+    disposition,
+    conflicts: Object.freeze(conflicts.map(conflict => Object.freeze(conflict))),
+  }) as PreparedCharacterImport;
   preparedImports.set(prepared, { registry: canonicalJson(current), character, disposition });
   return { ok: true, prepared, diagnostics };
 }

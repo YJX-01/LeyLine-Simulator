@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, shallowRef, toRaw } from 'vue';
 import type { Project } from '@leyline/schema';
+import '../../../styles/domain-account.css';
 import CharacterConfigurationCard from './CharacterConfigurationCard.vue';
 import ConfirmationDialog from '../../ui/ConfirmationDialog.vue';
 import ContextMenu from '../../ui/ContextMenu.vue';
@@ -13,14 +14,14 @@ import UnsavedChangesDialog from '../../ui/UnsavedChangesDialog.vue';
 import WorkbenchDialog from '../../ui/WorkbenchDialog.vue';
 import { useUnsavedChanges } from '../../../composables/ui/use-unsaved-changes';
 import { useErrorToast } from '../../../composables/ui/use-error-toast';
+import { useContextMenu } from '../../../composables/ui/use-context-menu';
 import { accountConfigurations, hasLocalConfiguration } from '../../../domain/account/account-configurations';
 import { effectiveTotal } from '../../../domain/account/artifact-combinations';
 import { defaultEffectiveStats, equipmentConfigurationLabel } from '../../../domain/account/character-loadout-name';
 import { buildRollBasis } from '../../../domain/account/effective-roll-basis';
-import { addActorFromBuild } from '../../../domain/workbench/project-mutations';
+import { addActorFromBuild, createEmptyProject, removeProjectActor } from '../../../domain/workbench/project-mutations';
 import { hydrateProjectActionStates } from '../../../domain/workbench/action-states-hydration';
 import { matchingTeamConfiguration, prepareTeamMember, teamArtifactEntries, teamMemberName, teamSize, type TeamSlot } from '../../../domain/account/team-members';
-import { createEmptyProject, removeProjectActor } from '../../../domain/workbench/project-mutations';
 import { localDataErrorLabel } from '../../../domain/shared/workbench-labels';
 import { useAccountStore } from '../../../stores/account/account';
 import { useCharacterLoadoutsStore } from '../../../stores/library/character-loadouts';
@@ -82,9 +83,9 @@ const picker = shallowRef<{ index: number; characterId?: string }>();
 const adding = ref(false);
 const pickError = ref('');
 const error = ref('');
-useErrorToast(error, { onDismiss: () => { error.value = ''; } });
+useErrorToast(error);
 const deleting = ref(false);
-const menu = ref<{ index: number; x: number; y: number }>();
+const menu = useContextMenu<number>({ restoreFocus: false });
 const inspecting = shallowRef<OccupiedSlot>();
 const pickedSlot = computed(() => picker.value && slots.value[picker.value.index]);
 const otherOccupiedCharacterIds = computed(() => {
@@ -179,19 +180,23 @@ function clearSlot(index: number) {
   focusSlot(index);
 }
 function openMenu(event: MouseEvent | KeyboardEvent, index: number) {
-  const trigger = (event.target as HTMLElement).closest('button') ?? (event.currentTarget as HTMLElement).querySelector<HTMLButtonElement>('.configuration-open');
+  const trigger = (event.target as HTMLElement).closest('button')
+    ?? (event.currentTarget as HTMLElement).querySelector<HTMLButtonElement>('.configuration-open');
   if (!trigger) return;
-  event.preventDefault();
+  if (event instanceof MouseEvent) {
+    event.preventDefault();
+    trigger.focus({ preventScroll: true });
+    menu.openAtEvent(event, index);
+    return;
+  }
   trigger.focus({ preventScroll: true });
-  const bounds = trigger.getBoundingClientRect();
-  menu.value = { index, x: 'clientX' in event ? event.clientX : bounds.left + 12, y: 'clientY' in event ? event.clientY : bounds.top + 12 };
+  menu.openAtKeyboard(event, index);
 }
 function menuKey(event: KeyboardEvent, index: number) {
   if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) openMenu(event, index);
 }
 async function menuAction(action: string) {
-  const index = menu.value?.index;
-  menu.value = undefined;
+  const index = menu.consume();
   if (index === undefined) return;
   await nextTick();
   if (action === 'replace') {
@@ -289,8 +294,15 @@ function removeTeam() {
       @close="closePicker"
       @clear-error="pickError = ''"
     />
-    <ContextMenu v-if="menu" :x="menu.x" :y="menu.y" label="队员操作"
-      :options="[{ id: 'details', label: '查看详情' }, { id: 'replace', label: '替换' }]" @close="menu = undefined" @select="menuAction" />
+    <ContextMenu
+      v-if="menu.menu.value"
+      :x="menu.menu.value.x"
+      :y="menu.menu.value.y"
+      label="队员操作"
+      :options="[{ id: 'details', label: '查看详情' }, { id: 'replace', label: '替换' }]"
+      @close="menu.close()"
+      @select="menuAction"
+    />
     <WorkbenchDialog v-if="inspecting" :title="`${inspecting.name}的配装快照`" editor center-title @close="inspecting = undefined">
       <CharacterConfigurationCard :character-name="inspecting.name" :configuration-name="inspecting.label"
         :build="inspecting.member.build" :entries="inspecting.entries" :basis="inspecting.basis" :effective-stats="inspecting.stats" />
@@ -302,15 +314,3 @@ function removeTeam() {
     <UnsavedChangesDialog v-if="discardOpen" @save="saveAndLeave(save)" @continue="cancelDiscard" @discard="discardChanges" />
   </WorkbenchDialog>
 </template>
-
-<style scoped>
-.team-form {
-  display: grid;
-  gap: 16px;
-  min-width: 0;
-}
-@media(max-width:850px) {
-  .team-editor > :deep(header) { grid-template-columns:72px minmax(0,1fr) 72px; }
-  .team-editor > :deep(header .dialog-trailing) { display:flex; }
-}
-</style>

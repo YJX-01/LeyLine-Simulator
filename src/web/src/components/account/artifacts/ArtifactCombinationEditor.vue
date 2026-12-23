@@ -1,19 +1,25 @@
 <script setup lang="ts">
-import { unwrapReactivePlain } from '../../../composables/ui/clone-reactive';
-import {buildRollBasis,defaultRollBasis,type EffectiveRollBasis} from '../../../domain/account/effective-roll-basis';
-import { computed, ref, shallowRef, onMounted } from 'vue';
-import type { AccountArtifact, AccountSlot } from '../../../domain/account/account';
-import { accountSlots, accountSlotLabels, cloneAccount } from '../../../domain/account/account';
+import { computed, onMounted, ref, shallowRef } from 'vue';
 import type { StatKey } from '@leyline/schema';
-import { defaultCombinationName, combinationName, usesAutomaticCombinationName, type ArtifactCombination } from '../../../domain/account/artifact-combinations';
+import '../../../styles/domain-account.css';
+import { unwrapReactivePlain } from '../../../composables/ui/clone-reactive';
+import { useUnsavedChanges } from '../../../composables/ui/use-unsaved-changes';
+import { useErrorToast } from '../../../composables/ui/use-error-toast';
+import { useContextMenu } from '../../../composables/ui/use-context-menu';
+import { buildRollBasis, defaultRollBasis, type EffectiveRollBasis } from '../../../domain/account/effective-roll-basis';
+import { accountSlots, cloneAccount, type AccountArtifact, type AccountSlot } from '../../../domain/account/account';
+import {
+  defaultCombinationName,
+  combinationName,
+  usesAutomaticCombinationName,
+  type ArtifactCombination,
+} from '../../../domain/account/artifact-combinations';
 import { fileSignature } from '../../../domain/shared/file-signature';
 import { defaultEffectiveStats, effectiveStatGroups } from '../../../domain/account/character-loadout-name';
 import { loadAccountGameData } from '../../../domain/account/account-presentation';
 import { useAccountStore } from '../../../stores/account/account';
 import { useCharacterLoadoutsStore } from '../../../stores/library/character-loadouts';
 import { useArtifactCombinationsStore } from '../../../stores/library/artifact-combinations';
-import { useUnsavedChanges } from '../../../composables/ui/use-unsaved-changes';
-import { useErrorToast } from '../../../composables/ui/use-error-toast';
 import WorkbenchDialog from '../../ui/WorkbenchDialog.vue';
 import EditorActions from '../../ui/EditorActions.vue';
 import EditorNameField from '../../ui/EditorNameField.vue';
@@ -27,6 +33,7 @@ import ComparisonPanel from './ComparisonPanel.vue';
 import ArtifactDetail from './ArtifactDetailDialog.vue';
 import ContextMenu from '../../ui/ContextMenu.vue';
 import ArtifactPickerDialog from './ArtifactPickerDialog.vue';
+
 const props = defineProps<{
   combination?: ArtifactCombination;
   seed?: {
@@ -39,6 +46,7 @@ const props = defineProps<{
   pendingArtifacts?: AccountArtifact[];
 }>();
 const emit = defineEmits<{ close: [deleted?: boolean]; saved: [id: string, duplicate: boolean] }>();
+
 const account = useAccountStore();
 const combinations = useArtifactCombinationsStore();
 const loadouts = useCharacterLoadoutsStore();
@@ -58,12 +66,12 @@ const initial = {
 const draft = ref(unwrapReactivePlain(initial));
 const baseline = JSON.stringify(initial);
 const error = ref('');
-useErrorToast(error, { onDismiss: () => { error.value = ''; } });
+useErrorToast(error);
 const sets = ref<{ id: string; name: string }[]>([]);
 const slot = ref<AccountSlot>('flower');
 const pickerOpen = ref(false);
 const detailItem = ref<AccountArtifact>();
-const equipmentMenu = ref<{ slot: AccountSlot; x: number; y: number }>();
+const equipmentMenu = useContextMenu<AccountSlot>({ restoreFocus: false });
 
 function inspect(targetSlot: AccountSlot) {
   const item = draft.value.items.find(entry => entry.slot === targetSlot);
@@ -71,17 +79,12 @@ function inspect(targetSlot: AccountSlot) {
 }
 
 function equipmentContext(targetSlot: AccountSlot, event: MouseEvent | KeyboardEvent) {
-  const bounds = (event.currentTarget as HTMLElement).getBoundingClientRect();
-  equipmentMenu.value = {
-    slot: targetSlot,
-    x: 'clientX' in event ? event.clientX : bounds.left + 12,
-    y: 'clientY' in event ? event.clientY : bounds.top + 12,
-  };
+  if (event instanceof MouseEvent) equipmentMenu.openAtEvent(event, targetSlot);
+  else equipmentMenu.openAtKeyboard(event, targetSlot);
 }
 
 function equipmentAction(action: string) {
-  const target = equipmentMenu.value?.slot;
-  equipmentMenu.value = undefined;
+  const target = equipmentMenu.consume();
   if (!target) return;
   if (action === 'details') {
     inspect(target);
@@ -101,6 +104,7 @@ onMounted(async () => {
     error.value = '套装目录加载失败，请重新打开。';
   }
 });
+
 const comparisonOptions = computed(() =>
   combinations.combinations
     .filter(item => item.accountId === owner && item.id !== props.combination?.id)
@@ -120,6 +124,7 @@ const canSave = computed(() =>
 );
 const guard = useUnsavedChanges(dirty);
 defineExpose({ requestLeave: guard.requestLeave });
+
 const inventory = computed(() => {
   const next = cloneAccount(account.account);
   next.artifacts.push(
@@ -276,53 +281,107 @@ function select(item: AccountArtifact) {
   pickerOpen.value = false;
 }
 </script>
+
 <template>
-  <WorkbenchDialog editor :title="combination?'编辑组合':seed?'保存组合':'新建组合'" :dirty="dirty" :before-close="guard.requestLeave" @close="emit('close')">
+  <WorkbenchDialog
+    editor
+    class="combination-editor-dialog"
+    :title="combination ? '编辑组合' : seed ? '保存组合' : '新建组合'"
+    :dirty="dirty"
+    :before-close="guard.requestLeave"
+    @close="emit('close')"
+  >
     <template #header-leading>
-      <EditorActions :dirty="modified" :can-save="canSave" :allow-save-as="!!combination" :can-save-as="canGenerateName" @save-as="save(false,true)" @save="save()" @restore="restore" />
-      <button v-if="combination" type="button" class="ui-action soft" data-size="md" data-accent="pyro" @click="requestDelete">删除</button>
+      <EditorActions
+        :dirty="modified"
+        :can-save="canSave"
+        :allow-save-as="!!combination"
+        :can-save-as="canGenerateName"
+        @save-as="save(false, true)"
+        @save="save()"
+        @restore="restore"
+      />
+      <button v-if="combination" type="button" class="ui-action soft" data-size="md" data-accent="pyro" @click="requestDelete">
+        删除
+      </button>
     </template>
-    <template v-if="combination" #header-trailing><FavoriteControl :level="favorite" label="设置组合收藏" @change="setFavorite" /></template>
-    <EditorNameField class="combination-name-row" label="组合名称" :model-value="draft.name ?? automaticName"
-      :automatic="draft.name===undefined" :can-generate="canGenerateName" @update:model-value="draft.name=$event" @generate="draft.name=undefined" />
-    <ArtifactEquipmentGrid density="compact" :effective-stats="draft.stats" :entries="accountSlots.map(slot=>({slot,item:draft.items.find(item=>item.slot===slot)}))" :account="inventory" context-menu @inspect="inspect" @menu="equipmentContext" @change="slot=$event;pickerOpen=true" />
-    <div class="combination-effective"><div class="combination-reference-row"><EffectiveReferencePicker :name="draft.referenceName" @select="chooseReference" /></div><section class="combination-rolls" aria-label="有效词条"><h3>有效词条</h3><EffectiveRollSummary :basis="draft.basis" :items="draft.items" :selected-stats="draft.stats" selectable @toggle="toggle" /></section></div>
-    <ComparisonPanel kind="组合" :current="{title:draft.name ?? automaticName,items:draft.items,basis:draft.basis}" :options="comparisonOptions" :stats="draft.stats" :reference-name="draft.referenceName" />
-    <ContextMenu v-if="equipmentMenu" :x="equipmentMenu.x" :y="equipmentMenu.y" label="组合圣遗物操作" :options="[{id:'details',label:'查看详情'},{id:'replace',label:'替换'}]" @close="equipmentMenu=undefined" @select="equipmentAction" />
-    <ArtifactDetail v-if="detailItem" :item="detailItem" readonly @close="detailItem=undefined" />
-    <ArtifactPickerDialog v-if="pickerOpen" :slot="slot" :account="inventory" :current="draft.items.find(item=>item.slot===slot)" @close="pickerOpen=false" @remove="draft.items=draft.items.filter(item=>item.slot!==slot);pickerOpen=false" @select="select" />
-    <ConfirmationDialog v-if="importOpen" title="入库并保存组合？" :danger="false" confirm-label="保存组合" @cancel="cancelImport" @confirm="confirmImport"><p>圣遗物新增 {{ imports.length }} 件，随后保存组合。</p><p>已有物品和当前穿戴保持不变。</p></ConfirmationDialog>
-    <ConfirmationDialog v-if="deleting" title="删除组合？" confirm-label="删除" @cancel="deleting=undefined" @confirm="remove">
-      <p>将删除已保存的「{{ combinationName(deleting,sets) }}」。</p>
+    <template v-if="combination" #header-trailing>
+      <FavoriteControl :level="favorite" label="设置组合收藏" @change="setFavorite" />
+    </template>
+    <EditorNameField
+      class="combination-name-row"
+      label="组合名称"
+      :model-value="draft.name ?? automaticName"
+      :automatic="draft.name === undefined"
+      :can-generate="canGenerateName"
+      @update:model-value="draft.name = $event"
+      @generate="draft.name = undefined"
+    />
+    <ArtifactEquipmentGrid
+      density="compact"
+      :effective-stats="draft.stats"
+      :entries="accountSlots.map(target => ({ slot: target, item: draft.items.find(item => item.slot === target) }))"
+      :account="inventory"
+      context-menu
+      @inspect="inspect"
+      @menu="equipmentContext"
+      @change="slot = $event; pickerOpen = true"
+    />
+    <div class="combination-effective">
+      <div class="combination-reference-row">
+        <EffectiveReferencePicker :name="draft.referenceName" @select="chooseReference" />
+      </div>
+      <section class="combination-rolls" aria-label="有效词条">
+        <h3>有效词条</h3>
+        <EffectiveRollSummary :basis="draft.basis" :items="draft.items" :selected-stats="draft.stats" selectable @toggle="toggle" />
+      </section>
+    </div>
+    <ComparisonPanel
+      kind="组合"
+      :current="{ title: draft.name ?? automaticName, items: draft.items, basis: draft.basis }"
+      :options="comparisonOptions"
+      :stats="draft.stats"
+      :reference-name="draft.referenceName"
+    />
+    <ContextMenu
+      v-if="equipmentMenu.menu.value"
+      :x="equipmentMenu.menu.value.x"
+      :y="equipmentMenu.menu.value.y"
+      label="组合圣遗物操作"
+      :options="[{ id: 'details', label: '查看详情' }, { id: 'replace', label: '替换' }]"
+      @close="equipmentMenu.close()"
+      @select="equipmentAction"
+    />
+    <ArtifactDetail v-if="detailItem" :item="detailItem" readonly @close="detailItem = undefined" />
+    <ArtifactPickerDialog
+      v-if="pickerOpen"
+      :slot="slot"
+      :account="inventory"
+      :current="draft.items.find(item => item.slot === slot)"
+      @close="pickerOpen = false"
+      @remove="draft.items = draft.items.filter(item => item.slot !== slot); pickerOpen = false"
+      @select="select"
+    />
+    <ConfirmationDialog
+      v-if="importOpen"
+      title="入库并保存组合？"
+      :danger="false"
+      confirm-label="保存组合"
+      @cancel="cancelImport"
+      @confirm="confirmImport"
+    >
+      <p>圣遗物新增 {{ imports.length }} 件，随后保存组合。</p>
+      <p>已有物品和当前穿戴保持不变。</p>
+    </ConfirmationDialog>
+    <ConfirmationDialog v-if="deleting" title="删除组合？" confirm-label="删除" @cancel="deleting = undefined" @confirm="remove">
+      <p>将删除已保存的「{{ combinationName(deleting, sets) }}」。</p>
       <p v-if="dirty">此组合的编辑草稿也会一并删除。</p>
     </ConfirmationDialog>
-    <UnsavedChangesDialog v-if="guard.discardOpen.value" @save="guard.saveAndLeave(()=>save())" @continue="guard.cancelDiscard" @discard="guard.discardChanges" />
+    <UnsavedChangesDialog
+      v-if="guard.discardOpen.value"
+      @save="guard.saveAndLeave(() => save())"
+      @continue="guard.cancelDiscard"
+      @discard="guard.discardChanges"
+    />
   </WorkbenchDialog>
 </template>
-<style scoped>
-.combination-name-row {
-  margin-bottom: 20px;
-}
-.combination-effective {
-  display: grid;
-  gap: 12px;
-  margin-top: 20px;
-  border-top: 1px solid var(--line);
-  padding-top: 16px;
-}
-.combination-rolls {
-  display: grid;
-  gap: 8px;
-  border-top: 1px solid var(--line);
-  padding-top: 16px;
-}
-.combination-effective h3 {
-  font-size: var(--font-control);
-  margin: 0;
-}
-.combination-reference-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-}</style>

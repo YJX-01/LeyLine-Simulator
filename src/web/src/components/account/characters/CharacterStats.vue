@@ -16,19 +16,37 @@ watch([() => props.build, () => props.showcase, () => props.character.build, equ
   let current = true;
   onCleanup(() => { current = false; });
   message.value = '';
-  if (!build) { stats.value = {}; return; }
+  if (!build) {
+    stats.value = {};
+    return;
+  }
   try {
-    if (!showcase && items.some(item => !item?.real || item.mona?.setIdentityPending)) throw new Error('装备词条或套装身份待补全，暂不展示计算面板。');
-    const equipment = showcase ? build : await resolveBuildEquipment(items.map(item =>
-      calculationArtifact(item!.real!, item!.inventoryId === null ? undefined : props.account.id)), savedBuild ?? build);
+    if (!showcase && items.some(item => !item?.real || item.mona?.setIdentityPending)) {
+      throw new Error('装备词条或套装身份待补全，暂不展示计算面板。');
+    }
+    const equipment = showcase
+      ? build
+      : await resolveBuildEquipment(
+        items.map(item =>
+          calculationArtifact(item!.real!, item!.inventoryId === null ? undefined : props.account.id),
+        ),
+        savedBuild ?? build,
+      );
     if (!current) return;
     const targetBuild = { ...build, ...equipment };
     const result = resolveEquipmentPanel(targetBuild);
     stats.value = result.stats;
     panel.value = result;
     resolvedBuild.value = targetBuild;
-    message.value = result.status === 'invalid' ? result.issues.filter(issue => issue.code === 'invalid-input').map(issue => issue.message).join('；') : '';
-  } catch (cause) { if (current) { stats.value = {}; message.value = cause instanceof Error ? cause.message : '面板加载失败。'; } }
+    message.value = result.status === 'invalid'
+      ? result.issues.filter(issue => issue.code === 'invalid-input').map(issue => issue.message).join('；')
+      : '';
+  } catch (cause) {
+    if (current) {
+      stats.value = {};
+      message.value = cause instanceof Error ? cause.message : '面板加载失败。';
+    }
+  }
 }, { immediate: true });
 </script>
 <template>

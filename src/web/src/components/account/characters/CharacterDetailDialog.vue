@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, toRaw, watch } from 'vue';
 import { storeToRefs } from 'pinia';
+import '../../../styles/domain-account.css';
 import type { StatKey } from '@leyline/schema';
 import type { GameCatalog } from '@leyline/game-data';
 import {
@@ -66,7 +67,7 @@ const configDialogs = ref<InstanceType<typeof CharacterDetailConfigDialogs>>();
 const cultivationDirty = ref(false);
 const formRevision = ref(0);
 const detailError = ref('');
-useErrorToast(detailError, { onDismiss: () => { detailError.value = ''; } });
+useErrorToast(detailError);
 useErrorToast(() => loadouts.error, { key: 'character-loadouts-error' });
 useErrorToast(error, { key: 'account-store-error', format: localDataErrorLabel });
 const detailBusy = ref(false);
@@ -412,7 +413,7 @@ defineExpose({ requestLeave });
 
 <template>
   <WorkbenchDialog editor class="character-detail-dialog" v-if="character" :title="character.name" :dirty="detailDirty" :before-close="requestLeave" @close="closeCharacter">
-    <template #title><h2 class="configuration-title" @contextmenu="configDialogs?.showPreferredMenu($event)">{{ character.name }}</h2></template>
+    <template #title><h2 class="character-detail-title" @contextmenu="configDialogs?.showPreferredMenu($event)">{{ character.name }}</h2></template>
     <template v-if="!catalogCharacter && !detached" #header-secondary>
       <CharacterDetailHeaderSecondary
         :account-id="account.id" :character-id="character.id" :character-name="character.name"
@@ -432,7 +433,7 @@ defineExpose({ requestLeave });
         @save-as="openSaveAs" @restore="restoreConfiguration" @stage="saveDetail('stage')" @clear="requestClearShowcase"
       />
     </template>
-    <div class="account-editor">
+    <div class="account-editor character-detail-sections">
       <CharacterForm ref="characterForm" v-show="equipmentView === 'local'" details detached :key="`${character.id}-${formRevision}`" :character="character" :initial-character-id="catalogCharacter?.id" :candidate="!!detached" :resolve-identity="complete" @dirty-change="cultivationDirty = $event" />
       <CharacterForm v-if="equipmentView === 'showcase'" details :character="character" showcase />
       <CharacterDetailBuildSections
@@ -474,23 +475,3 @@ defineExpose({ requestLeave });
   />
   <UnsavedChangesDialog v-if="discardOpen" :busy="detailBusy" @save="saveAndLeave(() => saveDetail(detached ? 'stage' : 'local'))" @continue="cancelDiscard" @discard="discardChanges" />
 </template>
-
-<style scoped>
-.character-detail-dialog {
-  overflow-y: auto;
-  scrollbar-gutter: stable both-edges;
-  width: min(var(--dialog-width-editor),calc(100vw - 32px));
-}
-.configuration-title {
-  grid-column: 2;
-  grid-row: 1;
-  justify-self: center;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-  min-height: var(--control-height-md);
-  margin: 0;
-  line-height: 1.2;
-}
-</style>

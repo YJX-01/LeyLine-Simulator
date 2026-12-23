@@ -55,6 +55,7 @@ export function applyCharacterDefinition(project: Project, actorId: string, file
       };
     }
   }
-  actor.build.character = definition; actor.name = definition.identity.name;
+  actor.build.character = definition;
+  actor.name = definition.identity.name;
   return schema.parse(next);
 }

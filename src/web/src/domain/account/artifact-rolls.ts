@@ -24,7 +24,7 @@ interface PrecomputedTierEntry {
   multiplicity: number;
 }
 
-export interface SubstatTierCandidate {
+interface SubstatTierCandidate {
   rolls: number;
   tiers: ArtifactRollTiers;
   value: number;
@@ -34,7 +34,7 @@ export interface SubstatTierCandidate {
   probability: number;
 }
 
-export interface SubstatRollDistribution {
+interface SubstatRollDistribution {
   stat: StatKey;
   rarity: number;
   observedValue: number;
@@ -300,20 +300,6 @@ function validRecordedTiers(
   const exact = exactRollValue(sub.stat, rarity, tiers);
   if (exact === undefined || !matchesEnkaDisplay(sub.stat, exact, sub.value)) return undefined;
   return exact;
-}
-
-/** Reconstruct the unique 7:8:9:10 small-unit total (`tierUnits`) for any legal substat value. */
-export function reconstructSubstatTierUnits(stat: StatKey, value: number, rarity: number): number | undefined {
-  return matchingPrecomputedEntries(stat, value, rarity)[0]?.tierUnits;
-}
-
-/** Enumerate sorted ascending display values sharing a given `tierUnits` total. */
-export function tierUnitDisplayValues(stat: StatKey, rarity: number, tierUnits: number): number[] {
-  const values = new Set<number>();
-  for (const entry of precomputedEntries(stat, rarity)) {
-    if (entry.tierUnits === tierUnits) values.add(entry.displayValue);
-  }
-  return [...values].sort((a, b) => a - b);
 }
 
 /** Format human-readable hover text summarizing stored/recorded substat value and tier quality without ranges. */

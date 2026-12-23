@@ -4,6 +4,7 @@ import ContextMenu from '../../ui/ContextMenu.vue';
 import EditorNameField from '../../ui/EditorNameField.vue';
 import TeamMemberSlots, { type TeamMemberSlotItem } from './TeamMemberSlots.vue';
 import { teamNameLimit } from '../../../stores/library/saved-teams';
+import { useContextMenu } from '../../../composables/ui/use-context-menu';
 import { useErrorToast } from '../../../composables/ui/use-error-toast';
 
 const props = defineProps<{
@@ -26,7 +27,7 @@ const emit = defineEmits<{
 }>();
 
 const form = ref<HTMLFormElement>();
-const menu = ref<{ index: number; x: number; y: number }>();
+const menu = useContextMenu<number>({ restoreFocus: false });
 useErrorToast(() => props.error);
 
 function focusSlot(index: number) {
@@ -42,14 +43,14 @@ function openMenu(event: MouseEvent | KeyboardEvent, index: number) {
   const trigger = (event.target as HTMLElement).closest('button')
     ?? (event.currentTarget as HTMLElement).querySelector<HTMLButtonElement>('.configuration-open');
   if (!trigger) return;
-  event.preventDefault();
+  if (event instanceof MouseEvent) {
+    event.preventDefault();
+    trigger.focus({ preventScroll: true });
+    menu.openAtEvent(event, index);
+    return;
+  }
   trigger.focus({ preventScroll: true });
-  const bounds = trigger.getBoundingClientRect();
-  menu.value = {
-    index,
-    x: 'clientX' in event ? event.clientX : bounds.left + 12,
-    y: 'clientY' in event ? event.clientY : bounds.top + 12,
-  };
+  menu.openAtKeyboard(event, index);
 }
 
 function menuKey(event: KeyboardEvent, index: number) {
@@ -57,8 +58,7 @@ function menuKey(event: KeyboardEvent, index: number) {
 }
 
 async function handleMenuAction(action: string) {
-  const index = menu.value?.index;
-  menu.value = undefined;
+  const index = menu.consume();
   if (index === undefined) return;
   await nextTick();
   if (action === 'edit') emit('open', index);
@@ -94,24 +94,16 @@ defineExpose({ focusSlot });
   </form>
 
   <ContextMenu
-    v-if="menu"
-    :x="menu.x"
-    :y="menu.y"
+    v-if="menu.menu.value"
+    :x="menu.menu.value.x"
+    :y="menu.menu.value.y"
     label="队员操作"
     :options="[
       { id: 'edit', label: '调整临时配装', accent: 'anemo' },
       { id: 'replace', label: '替换队员' },
       { id: 'remove', label: '移除队员', danger: true },
     ]"
-    @close="menu = undefined"
+    @close="menu.close()"
     @select="handleMenuAction"
   />
 </template>
-
-<style scoped>
-.team-form {
-  display: grid;
-  gap: 16px;
-  min-width: 0;
-}
-</style>

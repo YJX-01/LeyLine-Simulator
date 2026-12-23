@@ -24,7 +24,10 @@ function back() {
   if (props.initialCharacter) emit('close');
   else selection.value = undefined;
 }
-function saved(id: string) { emit('saved', id); emit('close'); }
+function saved(id: string) {
+  emit('saved', id);
+  emit('close');
+}
 function requestLeave(action: () => void) {
   if (editor.value) editor.value.requestLeave(action);
   else action();

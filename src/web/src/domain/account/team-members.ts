@@ -90,7 +90,7 @@ export function matchingTeamConfiguration(snapshot: Build | undefined, configura
   return { accountId, characterId: match.character.id, presetId: match.presetId } satisfies TeamConfigurationRef;
 }
 
-export type TeamConflictScope = Project | readonly Project['candidate']['actors'][number][];
+type TeamConflictScope = Project | readonly Project['candidate']['actors'][number][];
 
 export async function prepareTeamMember(target: TeamConflictScope, account: LocalAccount, characterId: string, source = account) {
   const existingActors: readonly Project['candidate']['actors'][number][] = 'candidate' in target ? target.candidate.actors : target;

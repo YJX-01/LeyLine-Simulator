@@ -224,38 +224,3 @@ defineExpose({
     />
   </WorkbenchDialog>
 </template>
-
-<style scoped>
-@media (max-width: 850px) {
-  .team-configuration-picker > :deep(header) {
-    grid-template-columns: minmax(max-content, 1fr) minmax(0, max-content) minmax(var(--control-height-md), 1fr);
-  }
-
-  .team-configuration-picker > :deep(header .dialog-leading) {
-    grid-column: 1;
-    grid-row: 1;
-    flex-wrap: nowrap;
-  }
-}
-
-@media (max-width: 480px) {
-  .team-configuration-picker {
-    width: calc(100vw - 16px);
-    max-width: calc(100vw - 16px);
-  }
-
-  .team-configuration-picker > :deep(header) {
-    grid-template-columns: max-content minmax(0, 1fr) var(--control-height-md);
-    padding: 8px;
-    gap: 4px;
-  }
-
-  .team-configuration-picker > :deep(header .dialog-leading) {
-    gap: 4px;
-  }
-
-  .team-configuration-picker > :deep(header .dialog-leading button) {
-    padding-inline: 5px;
-  }
-}
-</style>

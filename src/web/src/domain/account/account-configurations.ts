@@ -78,6 +78,9 @@ export function planConfigurationRemoval(account:LocalAccount,saved:readonly Sav
   }
   const draft=cloneAccount(account),character=draft.characters.find(item=>item.id===characterId);
   if(!character || !hasLocalConfiguration(character))throw new Error('本地配置已不存在，请重新打开。');
-  delete character.build;character.attack=0;character.weapon='';character.equipment={};
-  return {...planClearedConfiguration(account,draft,saved,characterId),accountChanged:true};
+  delete character.build;
+  character.attack = 0;
+  character.weapon = '';
+  character.equipment = {};
+  return { ...planClearedConfiguration(account, draft, saved, characterId), accountChanged: true };
 }

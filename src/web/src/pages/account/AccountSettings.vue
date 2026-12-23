@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import '../../styles/domain-account.css';
 import AccountClearDialog from '../../components/account/settings/AccountClearDialog.vue';
 import AccountImportDialog from '../../components/account/import/AccountImportDialog.vue';
 import AccountListDialog from '../../components/account/settings/AccountListDialog.vue';
@@ -64,7 +65,7 @@ watch(() => accountStore.account.id, () => {
 
 const isBusy = computed(() => accountStore.vaultBusy || accountStore.busy || monaBusy.value);
 const summary = computed(() => accountStore.currentSummary);
-useErrorToast(actionError, { format: localDataErrorLabel, onDismiss: () => { actionError.value = ''; } });
+useErrorToast(actionError, { format: localDataErrorLabel });
 useErrorToast(() => accountStore.vaultError, { key: 'account-vault-error', format: localDataErrorLabel });
 useErrorToast(() => accountStore.error, { key: 'account-store-error', format: localDataErrorLabel });
 
@@ -385,14 +386,30 @@ function confirmRepairSets() {
     <WorkbenchDialog v-if="modal === 'enka'" title="从角色展柜导入" sticky-footer @close="modal = ''">
       <EnkaImport ref="enkaImport" @imported="modal = ''" @close="modal = ''" />
       <template #footer>
-        <ImportActions tone="electro" :label="enkaImport?.confirmLabel" :ready="enkaImport?.canConfirm" :show-confirm="!!enkaImport?.hasPreview" :busy="enkaImport?.busy" @cancel="modal = ''" @confirm="enkaImport?.confirm()" />
+        <ImportActions
+          tone="electro"
+          :label="enkaImport?.confirmLabel"
+          :ready="enkaImport?.canConfirm"
+          :show-confirm="!!enkaImport?.hasPreview"
+          :busy="enkaImport?.busy"
+          @cancel="modal = ''"
+          @confirm="enkaImport?.confirm()"
+        />
       </template>
     </WorkbenchDialog>
 
     <WorkbenchDialog v-if="modal === 'mona'" title="导入莫娜圣遗物" sticky-footer @close="modal = ''">
       <MonaImport ref="monaImport" automatic @imported="modal = ''" />
       <template #footer>
-        <ImportActions tone="hydro" :label="monaImport?.confirmLabel" :ready="monaImport?.canConfirm" :show-confirm="!!monaImport?.hasPreview" :busy="monaImport?.busy" @cancel="modal = ''" @confirm="monaImport?.confirm()" />
+        <ImportActions
+          tone="hydro"
+          :label="monaImport?.confirmLabel"
+          :ready="monaImport?.canConfirm"
+          :show-confirm="!!monaImport?.hasPreview"
+          :busy="monaImport?.busy"
+          @cancel="modal = ''"
+          @confirm="monaImport?.confirm()"
+        />
       </template>
     </WorkbenchDialog>
 

@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { cloneAccount, type AccountCharacter, type LocalAccount } from '../../../domain/account/account';
 import { hasLocalConfiguration, planClearedConfiguration } from '../../../domain/account/account-configurations';
 import { useCharacterLoadoutsStore } from '../../../stores/library/character-loadouts';
+import { useContextMenu } from '../../../composables/ui/use-context-menu';
 import { useErrorToast } from '../../../composables/ui/use-error-toast';
 import ConfirmationDialog from '../../ui/ConfirmationDialog.vue';
 import ContextMenu from '../../ui/ContextMenu.vue';
@@ -42,7 +43,7 @@ const emit = defineEmits<{
 }>();
 
 const loadouts = useCharacterLoadoutsStore();
-const preferredMenu = ref<{ x: number; y: number }>();
+const preferredMenu = useContextMenu<true>({ restoreFocus: false, keyboardOffset: 0 });
 useErrorToast(
   () => (props.saveAsOpen && props.character && !props.hasEffectiveStats ? '请先在详情中选择有效属性。' : ''),
   { tone: 'warning' },
@@ -50,14 +51,12 @@ useErrorToast(
 
 function showPreferredMenu(event: MouseEvent | KeyboardEvent) {
   if (!props.canShowPreferredMenu) return;
-  if (event instanceof KeyboardEvent && event.key !== 'ContextMenu' && !(event.shiftKey && event.key === 'F10')) return;
-  event.preventDefault();
-  const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
-  preferredMenu.value = event instanceof MouseEvent ? { x: event.clientX, y: event.clientY } : { x: box.left, y: box.bottom };
+  if (event instanceof MouseEvent) preferredMenu.openAtEvent(event, true);
+  else preferredMenu.openAtKeyboard(event, true);
 }
 
 function handlePrefer(id: string) {
-  preferredMenu.value = undefined;
+  preferredMenu.close({ restoreFocus: false });
   emit('prefer', id);
 }
 
@@ -86,7 +85,7 @@ const clearPreview = computed(() => {
 
 <template>
   <WorkbenchDialog v-if="configurationPickerOpen && character" :title="`${character.name}的配置`" @close="emit('close-config-picker')">
-    <p v-if="detailDirty" class="detail-feedback">切换前会确认未保存的修改。</p>
+    <p v-if="detailDirty" class="character-detail-feedback">切换前会确认未保存的修改。</p>
     <CharacterConfigurationList
       :character-id="character.id"
       selectable
@@ -99,12 +98,12 @@ const clearPreview = computed(() => {
   </WorkbenchDialog>
 
   <ContextMenu
-    v-if="preferredMenu"
-    :x="preferredMenu.x"
-    :y="preferredMenu.y"
+    v-if="preferredMenu.menu.value"
+    :x="preferredMenu.menu.value.x"
+    :y="preferredMenu.menu.value.y"
     label="配置操作"
     :options="[{ id: 'prefer', label: canPrefer ? '设为首选' : '已是首选', disabled: !canPrefer }]"
-    @close="preferredMenu = undefined"
+    @close="preferredMenu.close()"
     @select="handlePrefer(editingPresetId)"
   />
 
@@ -127,11 +126,3 @@ const clearPreview = computed(() => {
     <button class="ui-action" data-accent="anemo" :disabled="detailBusy || !hasEffectiveStats" @click="emit('confirm-save-as')">确认另存</button>
   </WorkbenchDialog>
 </template>
-
-<style scoped>
-.detail-feedback {
-  margin-bottom: 8px;
-  color: var(--element-anemo-deep);
-  font-size: var(--font-body);
-}
-</style>

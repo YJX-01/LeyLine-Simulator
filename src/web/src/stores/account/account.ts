@@ -74,8 +74,12 @@ export const useAccountStore = defineStore('local-account', () => {
     error.value = '';
     if (options?.resetNotice) notice.value = '';
     persistedReplacement = validated;
-    try { account.value = validated; revision.value++; }
-    finally { persistedReplacement = undefined; }
+    try {
+      account.value = validated;
+      revision.value++;
+    } finally {
+      persistedReplacement = undefined;
+    }
     savedRevision.value = options?.savedSnapshot == null ? null : revision.value;
   }
 
@@ -116,8 +120,12 @@ export const useAccountStore = defineStore('local-account', () => {
   function replaceAccount(next: LocalAccount, markSaved: boolean): void {
     const raw = toRaw(next);
     persistedReplacement = raw;
-    try { account.value = raw; revision.value++; }
-    finally { persistedReplacement = undefined; }
+    try {
+      account.value = raw;
+      revision.value++;
+    } finally {
+      persistedReplacement = undefined;
+    }
     savedRevision.value = markSaved ? revision.value : null;
     error.value = '';
   }
@@ -139,7 +147,11 @@ export const useAccountStore = defineStore('local-account', () => {
   function importContent(content: string) {
     if (new TextEncoder().encode(content).byteLength > maximumBytes) throw new Error('账号文件超过 8 MiB，现有账号保持不变。');
     let input: unknown;
-    try { input = unpackDocument('account', JSON.parse(content)); } catch { throw new Error('账号文件无法识别，现有账号保持不变。'); }
+    try {
+      input = unpackDocument('account', JSON.parse(content));
+    } catch {
+      throw new Error('账号文件无法识别，现有账号保持不变。');
+    }
     const next = parseAccount(input);
     backup();
     replaceAccount(next, true);
@@ -148,7 +160,8 @@ export const useAccountStore = defineStore('local-account', () => {
 
   async function save(): Promise<boolean> {
     if (busy.value) return false;
-    busy.value = true; error.value = '';
+    busy.value = true;
+    error.value = '';
     try {
       const savingRevision = revision.value;
       const next = parseAccount(toRaw(account.value));
@@ -156,29 +169,51 @@ export const useAccountStore = defineStore('local-account', () => {
       const formatted = formatJson(portable);
       if (new TextEncoder().encode(formatted).byteLength > maximumBytes) throw new Error('账号文件超过 8 MiB。');
       const bridge = getDesktopBridge();
-      if (bridge) { if (!await bridge.saveProject(formatted)) { notice.value = '已取消账号保存，当前编辑保留。'; return false; } }
-      else downloadJson(portable, `${next.name}.account.json`);
-      savedRevision.value = savingRevision; notice.value = '账号文件已保存，轴项目未被修改。'; return true;
-    } catch { error.value = '账号保存失败，请检查角色、数值及装备归属；现有资料保持不变。'; return false; }
-    finally { busy.value = false; }
+      if (bridge) {
+        if (!await bridge.saveProject(formatted)) {
+          notice.value = '已取消账号保存，当前编辑保留。';
+          return false;
+        }
+      } else {
+        downloadJson(portable, `${next.name}.account.json`);
+      }
+      savedRevision.value = savingRevision;
+      notice.value = '账号文件已保存，轴项目未被修改。';
+      return true;
+    } catch {
+      error.value = '账号保存失败，请检查角色、数值及装备归属；现有资料保持不变。';
+      return false;
+    } finally {
+      busy.value = false;
+    }
   }
 
   async function open(): Promise<boolean> {
     const bridge = getDesktopBridge();
     if (!bridge) return false;
     if (busy.value) return true;
-    busy.value = true; error.value = '';
-    try { const content = await bridge.openProject(); if (content !== null) importContent(content); }
-    catch { error.value = '账号打开失败，现有账号保持不变。'; }
-    finally { busy.value = false; }
+    busy.value = true;
+    error.value = '';
+    try {
+      const content = await bridge.openProject();
+      if (content !== null) importContent(content);
+    } catch {
+      error.value = '账号打开失败，现有账号保持不变。';
+    } finally {
+      busy.value = false;
+    }
     return true;
   }
 
   async function inputFile(file: File) {
     if (busy.value) return;
     error.value = '';
-    try { if (file.size > maximumBytes) throw new Error('文件过大'); importContent(await file.text()); }
-    catch { error.value = '账号文件无效或读取失败，现有账号保持不变。'; }
+    try {
+      if (file.size > maximumBytes) throw new Error('文件过大');
+      importContent(await file.text());
+    } catch {
+      error.value = '账号文件无效或读取失败，现有账号保持不变。';
+    }
   }
 
   const vault = createAccountVaultController({

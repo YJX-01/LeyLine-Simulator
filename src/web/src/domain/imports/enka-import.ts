@@ -9,7 +9,27 @@ import { ratioStat, validateAccountArtifact } from '../account/account-real';
 import { createBuildSnapshot } from '../account/build-snapshot';
 import { clonePlain } from '../shared/clone';
 
-const stats: Record<string,StatKey> = { HP:'hp',HP_PERCENT:'hpPercent',ATTACK:'attack',ATTACK_PERCENT:'attackPercent',DEFENSE:'defense',DEFENSE_PERCENT:'defensePercent',CRITICAL:'critRate',CRITICAL_HURT:'critDamage',CHARGE_EFFICIENCY:'energyRecharge',ELEMENT_MASTERY:'elementalMastery',HEAL_ADD:'healingBonus',PHYSICAL_ADD_HURT:'physicalBonus',FIRE_ADD_HURT:'pyroBonus',ELEC_ADD_HURT:'electroBonus',WATER_ADD_HURT:'hydroBonus',GRASS_ADD_HURT:'dendroBonus',WIND_ADD_HURT:'anemoBonus',ROCK_ADD_HURT:'geoBonus',ICE_ADD_HURT:'cryoBonus' };
+const stats: Record<string, StatKey> = {
+  HP: 'hp',
+  HP_PERCENT: 'hpPercent',
+  ATTACK: 'attack',
+  ATTACK_PERCENT: 'attackPercent',
+  DEFENSE: 'defense',
+  DEFENSE_PERCENT: 'defensePercent',
+  CRITICAL: 'critRate',
+  CRITICAL_HURT: 'critDamage',
+  CHARGE_EFFICIENCY: 'energyRecharge',
+  ELEMENT_MASTERY: 'elementalMastery',
+  HEAL_ADD: 'healingBonus',
+  PHYSICAL_ADD_HURT: 'physicalBonus',
+  FIRE_ADD_HURT: 'pyroBonus',
+  ELEC_ADD_HURT: 'electroBonus',
+  WATER_ADD_HURT: 'hydroBonus',
+  GRASS_ADD_HURT: 'dendroBonus',
+  WIND_ADD_HURT: 'anemoBonus',
+  ROCK_ADD_HURT: 'geoBonus',
+  ICE_ADD_HURT: 'cryoBonus',
+};
 const slots: Record<string,AccountSlot> = { EQUIP_BRACER:'flower',EQUIP_NECKLACE:'plume',EQUIP_SHOES:'sands',EQUIP_RING:'goblet',EQUIP_DRESS:'circlet' };
 const characterMap: Record<string,{id:string;skills:number[];skillDepotId?:number}> = mapping.characters;
 const weaponMap: Record<string,string> = mapping.weapons;
@@ -43,14 +63,17 @@ export async function previewEnkaImport(input:unknown,uid:string,account:LocalAc
       if (entry.skillDepotId!==undefined && value.skillDepotId!==entry.skillDepotId) throw new Error('该角色的天赋形态与已核验资料不一致，暂不能导入。');
       if (entry.skills.length > 0 && entry.skills.length < 3) throw new Error('该形态没有完整的三项战斗天赋，当前培养数据无法表达不存在的天赋，暂不能导入。');
       if (entry.skills.length!==3) throw new Error('当前导入器尚缺该角色的天赋编号适配，暂不能导入；无需调整游戏内的展柜设置。');
-      if (seen.has(entry.id)) throw new Error('展柜中角色身份重复。'); seen.add(entry.id);
-      const weaponEntry=value.equipList.find(item=>item.weapon); const weaponId=weaponEntry&&weaponMap[String(weaponEntry.itemId)];
+      if (seen.has(entry.id)) throw new Error('展柜中角色身份重复。');
+      seen.add(entry.id);
+      const weaponEntry = value.equipList.find(item => item.weapon);
+      const weaponId = weaponEntry && weaponMap[String(weaponEntry.itemId)];
       if (!weaponEntry?.weapon||!weaponId) throw new Error('缺少武器或武器身份未收录。');
       const [character,weapon]=await Promise.all([getCharacter(entry.id),getWeapon(weaponId)]);
       if (character.identity.weaponType!==weapon.weaponType) throw new Error('角色与武器类型不匹配。');
       const artifacts:ArtifactItem[]=[];
       for (const item of value.equipList.filter(item=>item.reliquary)) {
-        const slot=slots[item.flat.equipType??'']; const setId=setMap[String(item.flat.setId??/^UI_RelicIcon_(\d+)_/.exec(item.flat.icon)?.[1])];
+        const slot = slots[item.flat.equipType ?? ''];
+        const setId = setMap[String(item.flat.setId ?? /^UI_RelicIcon_(\d+)_/.exec(item.flat.icon)?.[1])];
         const rarity = item.flat.rankLevel;
         if (!slot||!setId||(rarity!==4&&rarity!==5)||!item.flat.reliquaryMainstat) throw new Error('圣遗物存在未支持的星级、部位或套装。');
         if (artifacts.some(item=>item.slot===slot)) throw new Error('圣遗物部位重复。');
@@ -62,7 +85,8 @@ export async function previewEnkaImport(input:unknown,uid:string,account:LocalAc
         const expected = data.main[rarity][piece.mainStat][piece.level];
         const tolerance = ratioStat(piece.mainStat) ? 0.000500001 : 0.500000001;
         if (!Number.isFinite(expected) || Math.abs(primary.value - expected) > tolerance) throw new Error('圣遗物主词条与星级、强化等级不符。');
-        validateAccountArtifact(piece); artifacts.push(piece);
+        validateAccountArtifact(piece);
+        artifacts.push(piece);
       }
       const sets=await Promise.all([...new Set(artifacts.map(item=>item.setId))].map(id=>getArtifactSet(id)));
       if (artifacts.some(item => !sets.some(set => set.id === item.setId && set.rarities.includes(item.rarity) && set.slots.includes(item.slot)))) throw new Error('圣遗物星级或部位不在套装的合法集合中。');
@@ -79,12 +103,44 @@ export async function previewEnkaImport(input:unknown,uid:string,account:LocalAc
       const revision = Number(/\.r(\d+)$/.exec(priorId ?? '')?.[1] ?? 0);
       const recordingId = priorId && prior?.rawHash === rawHash ? priorId : ['enka.showcase', uid, value.avatarId, 'r' + (revision + 1)].join('.');
       const recordingSource = { id: recordingId, kind: 'recording' as const, reference: recordingId };
-      const build=createBuildSnapshot({dataVersion:data.catalog.version,character,weapon,artifactMain:data.main,sets,level:prop('4001'),ascension:prop('1002'),constellation:value.talentIdList?.length??0,
-        talents:{normal:levels[0],skill:levels[1],burst:levels[2]},weaponLevel:weaponEntry.weapon.level,weaponAscension:weaponEntry.weapon.promoteLevel,refinement:(refinements[0]??0)+1,
-        artifacts: artifacts.map(item => ({ ...item, inventory: null, sourceRefs: [recordingSource.id] })) },
-        { sources: [...data.sources, recordingSource], artifactMainSourceRefs: data.artifactMainSourceRefs });
-      preview.rows.push({action:current?.build?.weapon?'update':current?'complete':'add',before:current?JSON.stringify(current):undefined,character:{...current,id:current?.id??crypto.randomUUID(),name:current?.name??character.identity.name,attack:0,weapon:weapon.name,equipment:{...current?.equipment},
-        build:{...build,artifacts:[],sets:[]},showcase:{uid,avatarId:value.avatarId,fetchedAt:new Date().toISOString(),rawHash,build:{...build,weapon}}}});
+      const build = createBuildSnapshot(
+        {
+          dataVersion: data.catalog.version,
+          character,
+          weapon,
+          artifactMain: data.main,
+          sets,
+          level: prop('4001'),
+          ascension: prop('1002'),
+          constellation: value.talentIdList?.length ?? 0,
+          talents: { normal: levels[0], skill: levels[1], burst: levels[2] },
+          weaponLevel: weaponEntry.weapon.level,
+          weaponAscension: weaponEntry.weapon.promoteLevel,
+          refinement: (refinements[0] ?? 0) + 1,
+          artifacts: artifacts.map(item => ({ ...item, inventory: null, sourceRefs: [recordingSource.id] })),
+        },
+        { sources: [...data.sources, recordingSource], artifactMainSourceRefs: data.artifactMainSourceRefs },
+      );
+      preview.rows.push({
+        action: current?.build?.weapon ? 'update' : current ? 'complete' : 'add',
+        before: current ? JSON.stringify(current) : undefined,
+        character: {
+          ...current,
+          id: current?.id ?? crypto.randomUUID(),
+          name: current?.name ?? character.identity.name,
+          attack: 0,
+          weapon: weapon.name,
+          equipment: { ...current?.equipment },
+          build: { ...build, artifacts: [], sets: [] },
+          showcase: {
+            uid,
+            avatarId: value.avatarId,
+            fetchedAt: new Date().toISOString(),
+            rawHash,
+            build: { ...build, weapon },
+          },
+        },
+      });
     } catch(cause) { preview.skipped.push(`${label}：${cause instanceof Error && cause.name === 'ZodError'?'培养或装备数值不在当前支持范围，请在预览中核对。':cause instanceof Error?cause.message:'资料解析失败。'}`); }
   }
   return preview;
@@ -92,12 +148,18 @@ export async function previewEnkaImport(input:unknown,uid:string,account:LocalAc
 export function confirmEnkaImport(account:LocalAccount,preview:EnkaPreview,selectedIds:string[],importArtifacts=false):number {
   if (account.id!==preview.accountId) throw new Error('账号已切换，请重新查询。');
   if(account.uid && account.uid!==preview.uid)throw new Error('UID 与当前账号绑定不一致，请先修改账号信息或切换账号。');
-  const next=cloneAccount(account);next.uid=preview.uid;let count=0;
-  for(const row of preview.rows.filter(row=>selectedIds.includes(row.character.id))) {
-    const index=next.characters.findIndex(item=>item.id===row.character.id);
-    if (row.before ? index<0||JSON.stringify(next.characters[index])!==row.before : index>=0||next.characters.some(item=>item.name===row.character.name)) throw new Error('预览后角色资料已变化，请重新查询。');
+  const next = cloneAccount(account);
+  next.uid = preview.uid;
+  let count = 0;
+  for (const row of preview.rows.filter(row => selectedIds.includes(row.character.id))) {
+    const index = next.characters.findIndex(item => item.id === row.character.id);
+    if (row.before ? index < 0 || JSON.stringify(next.characters[index]) !== row.before : index >= 0 || next.characters.some(item => item.name === row.character.name)) {
+      throw new Error('预览后角色资料已变化，请重新查询。');
+    }
     const character = clonePlain(row.character) as AccountCharacter;
-    if (index>=0) next.characters[index]=character;else next.characters.push(character);count++;
+    if (index >= 0) next.characters[index] = character;
+    else next.characters.push(character);
+    count++;
   }
   if (!count) throw new Error('请先选择要导入的角色。');
   if(importArtifacts) {
@@ -108,8 +170,10 @@ export function confirmEnkaImport(account:LocalAccount,preview:EnkaPreview,selec
       character.equipment=Object.fromEntries(plan.items[character.id].map(item=>[item.slot,item.id]));
     }
   }
-  const valid=parseAccount(next);
-  account.characters=valid.characters;account.artifacts=valid.artifacts;account.uid=valid.uid;
+  const valid = parseAccount(next);
+  account.characters = valid.characters;
+  account.artifacts = valid.artifacts;
+  account.uid = valid.uid;
   return count;
 }
 export { showcaseArtifact } from '../account/showcase-inventory';

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef } from 'vue';
 import type { Build, Project } from '@leyline/schema';
+import '../../../styles/domain-account.css';
 import { accountConfigurations } from '../../../domain/account/account-configurations';
 import { effectiveTotal } from '../../../domain/account/artifact-combinations';
 import { defaultEffectiveStats, equipmentConfigurationLabel } from '../../../domain/account/character-loadout-name';
@@ -14,9 +15,8 @@ import {
   type TeamSlot,
 } from '../../../domain/account/team-members';
 import { localDataErrorLabel } from '../../../domain/shared/workbench-labels';
-import { addActorFromBuild, commitTeamDraftActors } from '../../../domain/workbench/project-mutations';
+import { addActorFromBuild, commitTeamDraftActors, removeProjectActor } from '../../../domain/workbench/project-mutations';
 import { hydrateProjectActionStates } from '../../../domain/workbench/action-states-hydration';
-import { removeProjectActor } from '../../../domain/workbench/project-mutations';
 import { useUnsavedChanges } from '../../../composables/ui/use-unsaved-changes';
 import { useAccountStore } from '../../../stores/account/account';
 import { useAxisEditorStore } from '../../../stores/axis/axis-editor';
@@ -415,15 +415,3 @@ function saveTeam(mode: 'local' | 'save-as') {
     />
   </WorkbenchDialog>
 </template>
-
-<style scoped>
-@media (max-width: 850px) {
-  .team-editor > :deep(header) {
-    grid-template-columns: 72px minmax(0, 1fr) 72px;
-  }
-
-  .team-editor > :deep(header .dialog-trailing) {
-    display: flex;
-  }
-}
-</style>

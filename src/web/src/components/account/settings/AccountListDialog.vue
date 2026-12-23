@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import '../../../styles/domain-account.css';
+import { useContextMenu } from '../../../composables/ui/use-context-menu';
 import ContextMenu from '../../ui/ContextMenu.vue';
 import StatusBadge from '../../ui/StatusBadge.vue';
 import WorkbenchDialog from '../../ui/WorkbenchDialog.vue';
@@ -28,7 +30,7 @@ const emit = defineEmits<{
 }>();
 
 const accountSearch = ref('');
-const cardMenu = ref<{ id: string; x: number; y: number }>();
+const cardMenu = useContextMenu<string>({ restoreFocus: false, keyboardOffset: 16 });
 
 const filteredProfiles = computed(() => {
   const term = accountSearch.value.trim().toLowerCase();
@@ -48,19 +50,11 @@ function canMove(accountId: string, direction: 'up' | 'down'): boolean {
 }
 
 function openCardMenu(event: MouseEvent, accountId: string) {
-  event.preventDefault();
-  const trigger = event.currentTarget as HTMLElement;
-  trigger.focus({ preventScroll: true });
-  const bounds = trigger.getBoundingClientRect();
-  cardMenu.value = {
-    id: accountId,
-    x: event.clientX || bounds.left + 16,
-    y: event.clientY || bounds.bottom + 4,
-  };
+  cardMenu.openAtEvent(event, accountId);
 }
 
 const cardMenuOptions = computed(() => {
-  const id = cardMenu.value?.id;
+  const id = cardMenu.menu.value?.target;
   if (!id) return [];
   const profile = props.profiles.find(entry => entry.meta.id === id);
   const pinned = Boolean(profile?.meta.pinned);
@@ -75,8 +69,7 @@ const cardMenuOptions = computed(() => {
 });
 
 function handleCardMenuSelect(action: string) {
-  const targetId = cardMenu.value?.id;
-  cardMenu.value = undefined;
+  const targetId = cardMenu.consume();
   if (!targetId) return;
   const profile = props.profiles.find(entry => entry.meta.id === targetId);
   if (!profile) return;
@@ -99,8 +92,8 @@ function handleCardMenuSelect(action: string) {
     <div class="account-picker-dialog">
       <LibraryToolbar v-model="accountSearch" label="搜索账号" placeholder="搜索账号名、UID 或备注…" search-only>
         <template #actions>
-          <span class="meta-chip">{{ profiles.length }} 个账号</span>
-          <span class="meta-chip">{{ formatByteSize(totalBytes) }}</span>
+          <span class="ui-meta-pill">{{ profiles.length }} 个账号</span>
+          <span class="ui-meta-pill">{{ formatByteSize(totalBytes) }}</span>
         </template>
       </LibraryToolbar>
       <div v-if="filteredProfiles.length" class="account-cards">
@@ -152,101 +145,13 @@ function handleCardMenuSelect(action: string) {
     </div>
   </WorkbenchDialog>
 
-  <ContextMenu v-if="cardMenu" :x="cardMenu.x" :y="cardMenu.y" label="账号操作" :options="cardMenuOptions" @close="cardMenu = undefined" @select="handleCardMenuSelect" />
+  <ContextMenu
+    v-if="cardMenu.menu.value"
+    :x="cardMenu.menu.value.x"
+    :y="cardMenu.menu.value.y"
+    label="账号操作"
+    :options="cardMenuOptions"
+    @close="cardMenu.close()"
+    @select="handleCardMenuSelect"
+  />
 </template>
-
-<style scoped>
-.meta-chip {
-  display: inline-flex;
-  align-items: center;
-  height: 24px;
-  padding: 0 8px;
-  border-radius: var(--control-radius);
-  background: var(--neutral-canvas);
-  border: 1px solid var(--line);
-  color: var(--muted);
-  font-size: var(--font-body);
-  font-weight: 600;
-  white-space: nowrap;
-}
-.account-picker-dialog { display:grid; gap:14px; }
-.account-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill,minmax(min(100%,260px),1fr));
-  gap: 12px;
-  min-width: 0;
-}
-.account-card {
-  position: relative;
-  display: grid;
-  align-content: start;
-  gap: 10px;
-  padding: 14px;
-  background: var(--surface);
-  min-width: 0;
-}
-.account-card:has(> .card-detail-target:focus-visible) { outline:2px solid var(--focus); outline-offset:2px; }
-.account-card[data-current=true] { background:var(--element-anemo-light); }
-.account-card-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-width: 0;
-}
-.account-card-title {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  min-width: 0;
-}
-.account-card-title strong {
-  font-size: var(--font-control);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: 152px;
-}
-.card-menu-trigger {
-  position: relative;
-  z-index: 2;
-  flex-shrink: 0;
-}
-.account-card-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  color: var(--muted);
-  font-size: var(--font-body);
-}
-.account-card-note {
-  color: var(--element-geo-deep);
-  background: var(--element-geo-light);
-  border-radius: var(--control-radius);
-  padding: 4px 8px;
-  font-size: var(--font-body);
-  overflow-wrap: anywhere;
-}
-.account-card-stats {
-  display: grid;
-  grid-template-columns: repeat(4,minmax(0,1fr));
-  gap: 6px;
-  margin: 0;
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
-}
-.account-card-stats > div {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-.account-card-stats dt { color:var(--muted); font-size:var(--font-body); }
-.account-card-stats dd {
-  margin: 0;
-  font-size: var(--font-control);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-</style>

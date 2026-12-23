@@ -57,50 +57,70 @@ export function writeAxisEditorPrefs(prefs: AxisEditorPrefs): void {
 export const configurationSortDefaults = { key: 'rolls', direction: 'desc' } as const;
 export const teamSortDefaults = { key: 'saved', direction: 'asc' } as const;
 
-export interface LibraryFilterAccountState {
-  selectedCharacterId: string;
-  characterQuery: string;
-  characterElement: string[];
-  characterWeapon: string[];
-  characterRarity: string[];
-  characterFavoriteFilter: string[];
-  characterSort: string;
-  characterSortDirection: 'asc' | 'desc';
-  inventoryQuery: string;
-  inventorySlot: string[];
-  inventoryStat: string[];
-  inventoryOwner: string[];
-  inventoryFavoriteFilter: string[];
-  inventoryPage: number;
-  inventoryPageSize: number;
-  inventorySet: string[];
-  inventorySubstat: string[];
-  inventorySubMatch: string;
-  inventoryLevel: string[];
-  inventorySort: string;
-  inventorySortDirection: 'asc' | 'desc';
+interface LibrarySortState {
+  sort: string;
+  direction: 'asc' | 'desc';
 }
 
-export interface LibraryViewAccountState extends LibraryFilterAccountState {
-  characterId: string;
-  characterOffset: number;
+interface CharacterLibraryViewState {
+  selectedId: string;
   query: string;
-  combinationOffset: number;
-  configurationQuery: string;
-  configurationOffset: number;
-  configurationFilter: string;
-  configurationSort: string;
-  configurationDirection: 'asc' | 'desc';
-  configurationDensity: 'relaxed' | 'compact';
-  configurationFavorites: string[];
-  teamQuery: string;
-  teamOffset: number;
-  teamMember: string;
-  teamFavorites: string[];
-  teamSort: string;
-  teamDirection: 'asc' | 'desc';
-  expandedConfigurations: string[];
-  expandedCombinations: string[];
+  elements: string[];
+  weapons: string[];
+  rarities: string[];
+  favorites: string[];
+  order: LibrarySortState;
+  page: number;
+}
+
+interface InventoryFacetState {
+  slots: string[];
+  stats: string[];
+  owners: string[];
+  favorites: string[];
+  sets: string[];
+  substats: string[];
+  subMatch: string;
+  levels: string[];
+}
+
+interface InventoryLibraryViewState {
+  query: string;
+  facets: InventoryFacetState;
+  order: LibrarySortState;
+  page: number;
+  pageSize: number;
+}
+
+interface ConfigurationLibraryViewState {
+  roleId: string;
+  query: string;
+  filter: string;
+  favorites: string[];
+  order: LibrarySortState;
+  density: 'relaxed' | 'compact';
+  page: number;
+}
+
+interface CombinationLibraryViewState {
+  query: string;
+  page: number;
+}
+
+export interface TeamLibraryViewState {
+  query: string;
+  member: string;
+  favorites: string[];
+  order: LibrarySortState;
+  page: number;
+}
+
+interface AccountLibraryViewState {
+  characters: CharacterLibraryViewState;
+  inventory: InventoryLibraryViewState;
+  configurations: ConfigurationLibraryViewState;
+  combinations: CombinationLibraryViewState;
+  teams: TeamLibraryViewState;
   scroll: Record<string, number>;
 }
 
@@ -143,42 +163,78 @@ const axisAutosaveDefaults: Readonly<AxisAutosaveSettings> = {
 export const minAxisAutosaveSeconds = 60;
 export const maxAxisAutosaveSeconds = 3600;
 
-function createLibraryFilterState(): LibraryFilterAccountState {
+function createCharacterLibraryState(): CharacterLibraryViewState {
   return {
-    selectedCharacterId: '',
-    characterQuery: '',
-    characterElement: [],
-    characterWeapon: [],
-    characterRarity: [],
-    characterFavoriteFilter: [],
-    characterSort: 'release',
-    characterSortDirection: 'desc',
-    inventoryQuery: '',
-    inventorySlot: [],
-    inventoryStat: [],
-    inventoryOwner: [],
-    inventoryFavoriteFilter: [],
-    inventoryPage: 1,
-    inventoryPageSize: 30,
-    inventorySet: [],
-    inventorySubstat: [],
-    inventorySubMatch: 'all',
-    inventoryLevel: [],
-    inventorySort: 'release',
-    inventorySortDirection: 'desc',
+    selectedId: '',
+    query: '',
+    elements: [],
+    weapons: [],
+    rarities: [],
+    favorites: [],
+    order: { sort: 'release', direction: 'desc' },
+    page: 1,
   };
 }
 
-export function bindLibraryFilter<K extends keyof LibraryFilterAccountState>(
-  view: { readonly value: LibraryFilterAccountState },
+function createInventoryLibraryState(): InventoryLibraryViewState {
+  return {
+    query: '',
+    facets: {
+      slots: [],
+      stats: [],
+      owners: [],
+      favorites: [],
+      sets: [],
+      substats: [],
+      subMatch: 'all',
+      levels: [],
+    },
+    order: { sort: 'release', direction: 'desc' },
+    page: 1,
+    pageSize: 30,
+  };
+}
+
+function createAccountLibraryViewState(): AccountLibraryViewState {
+  return {
+    characters: createCharacterLibraryState(),
+    inventory: createInventoryLibraryState(),
+    configurations: {
+      roleId: '',
+      query: '',
+      filter: 'all',
+      favorites: [],
+      order: { sort: configurationSortDefaults.key, direction: configurationSortDefaults.direction },
+      density: 'compact',
+      page: 1,
+    },
+    combinations: {
+      query: '',
+      page: 1,
+    },
+    teams: {
+      query: '',
+      member: '',
+      favorites: [],
+      order: { sort: teamSortDefaults.key, direction: teamSortDefaults.direction },
+      page: 1,
+    },
+    scroll: {},
+  };
+}
+
+export function bindLibraryFilter<T extends object, K extends keyof T>(
+  view: { readonly value: T },
   key: K,
-  pick: boolean,
-  initial: LibraryFilterAccountState[K],
-): Ref<LibraryFilterAccountState[K]> {
-  if (pick) return ref(initial) as Ref<LibraryFilterAccountState[K]>;
-  return computed<LibraryFilterAccountState[K]>({
+  detached: boolean,
+  initial: T[K],
+): Ref<T[K]> {
+  if (detached) return ref(initial) as Ref<T[K]>;
+  return computed<T[K]>({
     get: () => view.value[key],
-    set: value => { view.value[key] = value; },
+    set: value => {
+      view.value[key] = value;
+    },
   });
 }
 
@@ -195,7 +251,9 @@ function readRows(): LibraryPageRows {
     }
     for (const key of Object.keys(rows) as (keyof LibraryPageRows)[]) {
       const value = (saved as Record<string, unknown>)[key];
-      if (typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= maximumLibraryPageRows) rows[key] = value;
+      if (typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= maximumLibraryPageRows) {
+        rows[key] = value;
+      }
     }
   } catch {
     dropInvalidPreferenceKey(rowsKey);
@@ -294,9 +352,17 @@ function readAnalysisPanelOrder(): AnalysisPanelId[] {
   }
 }
 
+function writeStorageJson(key: string, value: unknown): void {
+  try {
+    browserStorage()?.setItem(key, JSON.stringify(value));
+  } catch {
+    /* Keep the in-memory preference. */
+  }
+}
+
 export const useLibraryPreferencesStore = defineStore('library-preferences', () => {
   purgeStaleLocalStorage(browserStorage());
-  const accounts = reactive<Record<string, LibraryViewAccountState>>({});
+  const accounts = reactive<Record<string, AccountLibraryViewState>>({});
   const rows = ref<LibraryPageRows>(readRows());
   const inventoryDensity = ref<InventoryDensity>(readInventoryDensity());
   const axisAutosave = ref<AxisAutosaveSettings>(readAxisAutosave());
@@ -306,34 +372,32 @@ export const useLibraryPreferencesStore = defineStore('library-preferences', () 
   const timelineShortcuts = ref<TimelineShortcutSettings>(readTimelineShortcuts());
   const analysisPanelOrder = ref<AnalysisPanelId[]>(readAnalysisPanelOrder());
 
-  watch(rows, value => {
-    try { localStorage.setItem(storageKeyFor('library-page-rows'), JSON.stringify(value)); } catch { /* Keep the in-memory preference. */ }
-  }, { deep: true, flush: 'sync' });
+  watch(rows, value => writeStorageJson(storageKeyFor('library-page-rows'), value), { deep: true, flush: 'sync' });
   watch(inventoryDensity, value => {
     try {
-      if (typeof localStorage !== 'undefined') localStorage.setItem(inventoryDensityKey, value);
-    } catch { /* Display preferences never block editing. */ }
+      browserStorage()?.setItem(inventoryDensityKey, value);
+    } catch {
+      /* Display preferences never block editing. */
+    }
   });
-  watch(axisAutosave, value => {
-    try { localStorage.setItem(storageKeyFor('axis-autosave'), JSON.stringify(value)); } catch { /* Keep the in-memory preference. */ }
-  }, { deep: true, flush: 'sync' });
-  watch(timelineShortcuts, value => {
-    try { localStorage.setItem(storageKeyFor('timeline-shortcuts'), JSON.stringify(value)); } catch { /* Keep the in-memory preference. */ }
-  }, { deep: true, flush: 'sync' });
-  watch(analysisPanelOrder, value => {
-    try { localStorage.setItem(storageKeyFor('analysis-panel-order'), JSON.stringify(value)); } catch { /* Keep the in-memory preference. */ }
-  }, { flush: 'sync' });
+  watch(axisAutosave, value => writeStorageJson(storageKeyFor('axis-autosave'), value), { deep: true, flush: 'sync' });
+  watch(timelineShortcuts, value => writeStorageJson(storageKeyFor('timeline-shortcuts'), value), { deep: true, flush: 'sync' });
+  watch(analysisPanelOrder, value => writeStorageJson(storageKeyFor('analysis-panel-order'), value), { flush: 'sync' });
 
   function setTimelineTiming(next: ProjectTimingSettings) {
     const parsed = projectTimingSchema.parse(next);
     timelineTiming.value = newAxisTiming(parsed);
     hasSavedTimelineTiming.value = true;
-    try { localStorage.setItem(storageKeyFor('timeline-timing'), JSON.stringify(timelineTiming.value)); } catch { /* Keep the in-memory preference. */ }
+    writeStorageJson(storageKeyFor('timeline-timing'), timelineTiming.value);
   }
   function resetTimelineTiming() {
     timelineTiming.value = newAxisTiming();
     hasSavedTimelineTiming.value = false;
-    try { localStorage.removeItem(storageKeyFor('timeline-timing')); } catch { /* Ignore storage errors. */ }
+    try {
+      browserStorage()?.removeItem(storageKeyFor('timeline-timing'));
+    } catch {
+      /* Ignore storage errors. */
+    }
   }
   function setTimelineShortcut(actionId: TimelineShortcutActionId, combo: string) {
     timelineShortcuts.value.bindings[actionId] = combo === '' ? '' : normalizeShortcutCombo(combo);
@@ -351,27 +415,26 @@ export const useLibraryPreferencesStore = defineStore('library-preferences', () 
     if (!timelineShortcuts.value.showBadges) return '';
     return formatShortcutKeycap(timelineShortcuts.value.bindings[actionId] ?? '');
   }
-  function resetRows() { rows.value = { ...libraryPageRowDefaults }; }
-  function resetAxisAutosave() { axisAutosave.value = { ...axisAutosaveDefaults }; }
+  function resetRows() {
+    rows.value = { ...libraryPageRowDefaults };
+  }
+  function resetAxisAutosave() {
+    axisAutosave.value = { ...axisAutosaveDefaults };
+  }
   function setAnalysisPanelOrder(next: readonly AnalysisPanelId[]) {
     analysisPanelOrder.value = normalizeAnalysisPanelOrder(next);
   }
   function resetAnalysisPanelOrder() {
     analysisPanelOrder.value = defaultAnalysisPanelOrder();
   }
-  function forAccount(id: string) {
-    accounts[id] ??= {
-      ...createLibraryFilterState(),
-      characterId: '', characterOffset: 0, query: '', combinationOffset: 0,
-      configurationQuery: '', configurationOffset: 0, configurationFilter: 'all', configurationFavorites: [],
-      configurationSort: configurationSortDefaults.key, configurationDirection: configurationSortDefaults.direction, configurationDensity: 'compact',
-      teamQuery: '', teamOffset: 0, teamMember: '', teamFavorites: [], teamSort: teamSortDefaults.key, teamDirection: teamSortDefaults.direction,
-      expandedConfigurations: [], expandedCombinations: [], scroll: {},
-    };
+  function forAccount(id: string): AccountLibraryViewState {
+    accounts[id] ??= createAccountLibraryViewState();
     return accounts[id];
   }
   function resetFiltersForAccount(id: string) {
-    Object.assign(forAccount(id), createLibraryFilterState());
+    const view = forAccount(id);
+    view.characters = createCharacterLibraryState();
+    view.inventory = createInventoryLibraryState();
   }
 
   return {

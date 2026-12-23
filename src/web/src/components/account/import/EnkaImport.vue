@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import '../../../styles/domain-account.css';
 import { useAccountStore } from '../../../stores/account/account';
 import { fetchEnka, enkaErrorLabel } from '../../../platform/enka';
 import { previewEnkaImport, confirmEnkaImport, type EnkaPreview } from '../../../domain/imports/enka-import';
@@ -13,12 +14,14 @@ import LibraryToolbar from '../../library/LibraryToolbar.vue';
 
 const emit = defineEmits<{ close: []; imported: [id: string] }>();
 const store = useAccountStore();
-onMounted(() => { void store.hydrate(); });
+onMounted(() => {
+  void store.hydrate();
+});
 
 const uid = ref(store.account.uid ?? '');
 const busy = ref(false);
 const error = ref('');
-useErrorToast(error, { onDismiss: () => { error.value = ''; } });
+useErrorToast(error);
 const preview = ref<EnkaPreview>();
 const selected = ref<string[]>([]);
 const commitMergedInventory = useInventoryHistoryMerge();
@@ -37,7 +40,9 @@ const uidConflictCreate = computed(() => validUidFormat.value
   && store.account.uid !== cleanUid.value);
 
 const visibleRows = computed(() => preview.value?.rows.filter(row => row.character.name.includes(search.value.trim())) ?? []);
-function selectAll() { selected.value = preview.value?.rows.map(row => row.character.id) ?? []; }
+function selectAll() {
+  selected.value = preview.value?.rows.map(row => row.character.id) ?? [];
+}
 function toggleSelection(id: string) {
   selected.value = selected.value.includes(id)
     ? selected.value.filter(value => value !== id)
@@ -49,9 +54,20 @@ const artifactPlan = computed(() => preview.value
 
 let revision = 0;
 let controller: AbortController | undefined;
-onBeforeUnmount(() => { revision++; controller?.abort(); });
-watch(uid, () => { preview.value = undefined; selected.value = []; error.value = ''; });
-watch(() => store.account.id, () => { preview.value = undefined; selected.value = []; error.value = ''; });
+onBeforeUnmount(() => {
+  revision++;
+  controller?.abort();
+});
+watch(uid, () => {
+  preview.value = undefined;
+  selected.value = [];
+  error.value = '';
+});
+watch(() => store.account.id, () => {
+  preview.value = undefined;
+  selected.value = [];
+  error.value = '';
+});
 
 async function query() {
   if (busy.value) return;
@@ -175,99 +191,10 @@ defineExpose({ confirm, confirmLabel, canConfirm, hasPreview: computed(() => !!p
       <p v-if="!preview.rows.length">没有可导入的角色，请核对展柜设置和以下提示。</p>
       <details v-if="preview.skipped.length" class="skipped-characters import-issues" open>
         <summary>{{ preview.skipped.length }} 位角色暂不能导入</summary>
-        <p v-for="message in preview.skipped" :key="message" class="skip">{{ message }}</p>
+        <div class="import-issue-list">
+          <p v-for="message in preview.skipped" :key="message" class="skip">{{ message }}</p>
+        </div>
       </details>
     </template>
   </div>
 </template>
-
-<style scoped>
-.enka-import button.ui-action.query-showcase { border-color:var(--element-electro-deep); }
-form {
-  display: flex;
-  align-items: end;
-  gap: 12px;
-  margin: 0;
-}
-form label { flex:1; }
-input { min-width:0; }
-.uid-account-guide {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding: 10px 14px;
-  border: 1px solid var(--element-electro-primary);
-  border-radius: var(--control-radius);
-  background: var(--element-electro-light);
-  color: var(--element-electro-deep);
-  font-size: var(--font-body);
-  font-weight: 600;
-}
-.preview-title {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: center;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-  font-size: var(--font-control);
-}
-.preview-title > span { color:var(--muted); }
-.selection-total { margin-left:auto; color:var(--element-electro-deep); }
-.showcase-choices {
-  display: grid;
-  grid-template-columns: repeat(3,minmax(0,1fr));
-  gap: 12px;
-}
-.import-row {
-  position: relative;
-  min-width: 0;
-  display: grid;
-  grid-template-columns: minmax(0,1fr) 24px;
-  align-items: center;
-  gap: 8px;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-top: 3px solid var(--line);
-  border-radius: 10px;
-  color: var(--ink);
-  background: var(--surface);
-  text-align: left;
-}
-.import-row:hover { border-color:var(--line); border-top-color:var(--element-electro-primary); }
-.import-row.selected { border-top-color:var(--element-electro-deep); background:var(--element-electro-light); }
-.showcase-portrait {
-  display: grid;
-  justify-items: center;
-  min-width: 0;
-  gap: 10px;
-}
-.showcase-portrait strong { font-size:var(--font-control); font-weight:700; }
-.showcase-portrait :deep(.character-equipment-icons) { gap:8px; padding:0; }
-.selection-symbol {
-  width: 24px;
-  height: 24px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--surface);
-  box-sizing: border-box;
-}
-.selected .selection-symbol {
-  color: white;
-  border-color: var(--element-electro-deep);
-  background: var(--element-electro-deep);
-}
-.selection-symbol svg {
-  width: 22px;
-  height: 22px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.5;
-}
-.skipped-characters { font-size:var(--font-control); color:var(--element-geo-deep); }
-.skipped-characters p { margin-top:8px; color:var(--element-geo-deep); }
-@media(max-width:1000px){.showcase-choices { grid-template-columns:repeat(2,minmax(0,1fr)); }}
-@media(max-width:620px){.showcase-choices { grid-template-columns:minmax(0,1fr); }form { flex-wrap:wrap; }form label { flex-basis:100%; }.selection-total { margin-left:0; }}
-</style>

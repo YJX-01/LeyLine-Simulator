@@ -7,7 +7,27 @@ import { accountMainStats, ratioStat, validateAccountArtifact } from '../account
 const slotMap = { flower: 'flower', feather: 'plume', plume: 'plume', sand: 'sands', sands: 'sands', cup: 'goblet', goblet: 'goblet', head: 'circlet', circlet: 'circlet' } as const;
 const groups = ['flower', 'feather', 'sand', 'cup', 'head'] as const;
 const aliases: Record<string, string> = { feather: 'plume', sand: 'sands', cup: 'goblet', head: 'circlet' };
-const statMap: Record<string, StatKey> = { lifeStatic: 'hp', lifePercentage: 'hpPercent', attackStatic: 'attack', attackPercentage: 'attackPercent', defendStatic: 'defense', defendPercentage: 'defensePercent', critical: 'critRate', criticalDamage: 'critDamage', recharge: 'energyRecharge', elementalMastery: 'elementalMastery', windBonus: 'anemoBonus', rockBonus: 'geoBonus', thunderBonus: 'electroBonus', waterBonus: 'hydroBonus', fireBonus: 'pyroBonus', iceBonus: 'cryoBonus', dendroBonus: 'dendroBonus', physicalBonus: 'physicalBonus', cureEffect: 'healingBonus' };
+const statMap: Record<string, StatKey> = {
+  lifeStatic: 'hp',
+  lifePercentage: 'hpPercent',
+  attackStatic: 'attack',
+  attackPercentage: 'attackPercent',
+  defendStatic: 'defense',
+  defendPercentage: 'defensePercent',
+  critical: 'critRate',
+  criticalDamage: 'critDamage',
+  recharge: 'energyRecharge',
+  elementalMastery: 'elementalMastery',
+  windBonus: 'anemoBonus',
+  rockBonus: 'geoBonus',
+  thunderBonus: 'electroBonus',
+  waterBonus: 'hydroBonus',
+  fireBonus: 'pyroBonus',
+  iceBonus: 'cryoBonus',
+  dendroBonus: 'dendroBonus',
+  physicalBonus: 'physicalBonus',
+  cureEffect: 'healingBonus',
+};
 // Identity mapping captured from TwiceDrop Mona 7.2.02, matched by exact Chinese catalog names.
 import monaSetAliases from 'virtual:leyline-display/mona-set-aliases';
 const setAliases: Record<string, string> = monaSetAliases;
@@ -45,13 +65,17 @@ export async function previewMonaSetRepairs(account: LocalAccount, sets: SetEntr
     if (!item.mona?.setIdentityPending || !item.real || item.real.source?.format !== 'mona-v1') continue;
     const name = item.mona.sourceSetName ?? '';
     const set = sets.find(set => set.id === setAliases[name]);
-    if (!set) { preview.skipped.push(`${name}：仍没有经过核对的套装映射。`); continue; }
+    if (!set) {
+      preview.skipped.push(`${name}：仍没有经过核对的套装映射。`);
+      continue;
+    }
     const snapshot = JSON.stringify(item);
     const content = { setId: item.real.setId, slot: item.real.slot, rarity: item.real.rarity, level: item.real.level, main: { stat: item.real.mainStat, value: item.mona.mainValue }, substats: item.real.substats };
     const rawContent = { ...content, substats: content.substats.map(({ stat, value }) => ({ stat, value })) };
     // Import identities cover scanned values, before local enhancement-roll inference.
     if (await digest(JSON.stringify(rawContent)) !== item.real.source.fingerprint) {
-      preview.skipped.push(`${item.name}：导入后词条已修改，请保留现有物品并核对原文件。`); continue;
+      preview.skipped.push(`${item.name}：导入后词条已修改，请保留现有物品并核对原文件。`);
+      continue;
     }
     const fingerprint = await digest(JSON.stringify({ ...rawContent, setId: set.id }));
     const originalName = `${name}（套装待核对） · ${accountSlotLabels[item.slot]}`;
@@ -79,7 +103,17 @@ export async function previewMonaImport(content: string, account: LocalAccount, 
   const preview: MonaImportPreview = { format: 'mona-v1', accountId: account.id, additions: [], updates: [], duplicates: 0, skipped: [], conflicts: [] };
   const occurrences = new Map<string, number>();
   const seenIds = new Set<string>();
-  const drafts: { path: string; item: Record<string, unknown>; set: SetEntry | undefined; slot: AccountSlot; rarity: ArtifactRarity; primary: ReturnType<typeof stat>; substats: ReturnType<typeof stat>[]; level: number; setName: string }[] = [];
+  const drafts: {
+    path: string;
+    item: Record<string, unknown>;
+    set: SetEntry | undefined;
+    slot: AccountSlot;
+    rarity: ArtifactRarity;
+    primary: ReturnType<typeof stat>;
+    substats: ReturnType<typeof stat>[];
+    level: number;
+    setName: string;
+  }[] = [];
   let total = 0;
   for (const group of groups) {
     const alias = aliases[group];
@@ -90,7 +124,10 @@ export async function previewMonaImport(content: string, account: LocalAccount, 
       const path = `${accountSlotLabels[slotMap[group]]}第${index + 1}件`;
       if (!object(item)) throw new Error(`${path}格式无效，库存保持不变。`);
       if (!Number.isInteger(item.star) || (item.star as number) < 1 || (item.star as number) > 5) throw new Error(`${path}星级无效。`);
-      if (item.star !== 4 && item.star !== 5) { preview.skipped.push(`${path}：当前仅导入四星和五星圣遗物。`); continue; }
+      if (item.star !== 4 && item.star !== 5) {
+        preview.skipped.push(`${path}：当前仅导入四星和五星圣遗物。`);
+        continue;
+      }
       const rarity = item.star;
       if (!text(item.setName) || !text(item.position) || !Object.hasOwn(slotMap, item.position) || slotMap[item.position as keyof typeof slotMap] !== slotMap[group]) throw new Error(`${path}套装或部位无效。`);
       // Preserve an unresolved export identity as a namespaced ID, never guess a catalog set.
@@ -131,8 +168,21 @@ export async function previewMonaImport(content: string, account: LocalAccount, 
     seenIds.add(id);
     const real = artifactItemSchema.parse({ id, setId, slot, rarity, level, mainStat: primary.stat, substats, source: { format: 'mona-v1', key, fingerprint } });
     validateAccountArtifact(real);
-    const next: AccountArtifact = { id, name: `${set?.name ?? `${setName}（套装待核对）`} · ${accountSlotLabels[slot]}`, slot, attack: 0, real,
-      mona: { mainValue: primary.value, omit: item.omit === true, sourceSetName: setName, ...(setIdentityPending ? { setIdentityPending: true } : {}), ...(text(item.equip) ? { equippedBy: item.equip } : {}), ...(typeof item.contentHash === 'string' ? { contentHash: item.contentHash } : {}) } };
+    const next: AccountArtifact = {
+      id,
+      name: `${set?.name ?? `${setName}（套装待核对）`} · ${accountSlotLabels[slot]}`,
+      slot,
+      attack: 0,
+      real,
+      mona: {
+        mainValue: primary.value,
+        omit: item.omit === true,
+        sourceSetName: setName,
+        ...(setIdentityPending ? { setIdentityPending: true } : {}),
+        ...(text(item.equip) ? { equippedBy: item.equip } : {}),
+        ...(typeof item.contentHash === 'string' ? { contentHash: item.contentHash } : {}),
+      },
+    };
     const existing = account.artifacts.find(entry => entry.id === id);
     if (existing) {
       const resolvedIdentity = existing.mona?.setIdentityPending && !setIdentityPending
@@ -146,7 +196,12 @@ export async function previewMonaImport(content: string, account: LocalAccount, 
       } else if (existing.real?.source?.fingerprint === fingerprint && (realContent(existing.real) === realContent(real) || matchesShowcaseExact(existing, real))) preview.duplicates++;
       else {
         preview.conflicts.push(`${next.name}：相同来源标识的内容已经变化，默认不覆盖现有物品。`);
-        if (existing.real?.source?.format === 'mona-v1' && existing.slot === next.slot && existing.real.setId === real.setId) preview.updates.push({ item: { ...next, name: existing.name, ...(existing.alias?{alias:existing.alias}:{}) }, before: JSON.stringify(existing) });
+        if (existing.real?.source?.format === 'mona-v1' && existing.slot === next.slot && existing.real.setId === real.setId) {
+          preview.updates.push({
+            item: { ...next, name: existing.name, ...(existing.alias ? { alias: existing.alias } : {}) },
+            before: JSON.stringify(existing),
+          });
+        }
       }
     } else preview.additions.push(next);
   }

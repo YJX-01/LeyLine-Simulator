@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import {computed,onMounted,ref,watch,useId} from 'vue';
+import { computed, onMounted, ref, watch, useId } from 'vue';
+import '../../../styles/domain-account.css';
 import {artifactItemSchema,artifactMaxLevel,type ArtifactItem,type Build,type StatKey} from '@leyline/schema';
 import {accountSlots,accountSlotLabels,type AccountArtifact,type LocalAccount} from '../../../domain/account/account';
 import {accountMainStats,accountSubstats,ratioStat,validateAccountArtifact} from '../../../domain/account/account-real';
@@ -23,7 +24,7 @@ const subSlots=ref<(Sub|undefined)[]>(Array.from({length:4},(_,index)=>draft.val
 const setPicker=ref<InstanceType<typeof CatalogPicker>>(),setInvalid=ref(false);
 watch(()=>draft.value.real?.setId,value=>{if(value)setInvalid.value=false;});
 const baseline=ref(JSON.stringify(draft.value)),sets=ref<{id:string;name:string;rarity:number;rarities:number[];slots:ArtifactItem['slot'][]}[]>([]),main=ref<Build['artifactMain']>(),error=ref(''),preview=ref(false);
-useErrorToast(error, { onDismiss: () => { error.value = ''; } });
+useErrorToast(error);
 const availableSets=computed(()=>sets.value.filter(set=>set.rarities.some(rarity=>rarity===4||rarity===5)));
 const slotOptions=computed(()=>(sets.value.find(set=>set.id===draft.value.real?.setId)?.slots ?? accountSlots).map(slot=>({id:slot,name:accountSlotLabels[slot]})));
 const rarityOptions=computed(()=>(sets.value.find(set=>set.id===draft.value.real?.setId)?.rarities ?? [4,5]).filter(rarity=>rarity===4||rarity===5).map(rarity=>({id:String(rarity),name:rarity===4?'四星':'五星'})));
@@ -262,164 +263,119 @@ function apply() {
 defineExpose({prepare,reset});
 </script>
 <template>
-  <div class="artifact-form" :class="{details:details || !item}">
+  <div class="artifact-form" :class="{ details: details || !item }">
     <template v-if="!preview && draft.real">
-      <div v-if="!item" class="artifact-identity-fields"><CatalogPicker ref="setPicker" :invalid="setInvalid" label="套装" image-kind="artifacts" v-model="draft.real.setId" :options="availableSets" /><div class="form-field"><span>部位</span><SingleSelectPicker  :model-value="draft.slot" label="部位" image-kind="artifactSlots" :options="slotOptions" @update:model-value="draft.slot=$event as typeof draft.slot;changeSlot()" /></div><div class="form-field"><span>星级</span><SingleSelectPicker :model-value="String(draft.real.rarity)" label="星级" :options="rarityOptions" @update:model-value="changeRarity" /></div></div>
-      <p v-if="item?.mona?.setIdentityPending">套装身份尚待核对，原始资料保留。</p>
-      <div class="form-field"><label :for="levelInputId">强化等级</label><NumberStepper :input-id="levelInputId" v-model="draft.real.level" label="强化等级" :minimum="0" :maximum="artifactMaxLevel(draft.real.rarity)" /></div>
-      <div class="form-field main-field"><span>主词条</span><div class="main-editor"><StatPicker v-model="draft.real.mainStat" :options="available" label="主词条" /><output class="main-stat-value ui-control" aria-label="主词条数值" :title="mainTitle">{{ formatGameStat(draft.real.mainStat,artifactMainValue(draft,main),false) }}</output></div></div>
-      <div class="substats-editor" role="group" aria-label="四个副词条槽">
-        <div v-for="(sub,index) in subSlots" :key="index" class="sub-row">
-          <StatPicker :model-value="sub?.stat" :label="`副词条 ${index+1}`" allow-empty :options="accountSubstats.filter(stat=>stat!==draft.real?.mainStat && (stat===sub?.stat || !subSlots.some(other=>other?.stat===stat)))" @update:model-value="selectSub(index,$event)" @clear="selectSub(index)" />
-          <button class="roll-count ui-control" type="button" :aria-label="`调整副词条 ${index+1} 强化次数`" :title="countTitle(index)" :disabled="!sub || choices(index).length<2" @click="cycle(index)">{{ count(index) ?? (sub?'?':'—') }}</button>
-          <span class="stat-value ui-control" :title="substatTitle(index)"><input type="number" step="any" min="0" autocomplete="off" :disabled="!sub" :aria-label="`副词条 ${index+1} 数值`" :value="subTexts[index]" @input="value(index,$event)" @blur="snapSub(index,$event.target as HTMLInputElement)" @keydown.enter="snapSub(index,$event.target as HTMLInputElement)"><b class="stat-unit" aria-hidden="true">{{ sub && ratioStat(sub.stat)?'%':'' }}</b></span>
+      <div v-if="!item" class="artifact-identity-fields">
+        <CatalogPicker
+          ref="setPicker"
+          :invalid="setInvalid"
+          label="套装"
+          image-kind="artifacts"
+          v-model="draft.real.setId"
+          :options="availableSets"
+        />
+        <div class="form-field">
+          <span>部位</span>
+          <SingleSelectPicker
+            :model-value="draft.slot"
+            label="部位"
+            image-kind="artifactSlots"
+            :options="slotOptions"
+            @update:model-value="draft.slot = $event as typeof draft.slot; changeSlot()"
+          />
+        </div>
+        <div class="form-field">
+          <span>星级</span>
+          <SingleSelectPicker
+            :model-value="String(draft.real.rarity)"
+            label="星级"
+            :options="rarityOptions"
+            @update:model-value="changeRarity"
+          />
         </div>
       </div>
-      <label class="artifact-alias">别名<input class="ui-control" v-model="draft.alias" aria-label="圣遗物别名" placeholder="可选，不改变原名称…" maxlength="160" autocomplete="off"></label>
-      <div v-if="!details" class="artifact-form-actions"><CancelButton @click="emit('close')" /><button class="ui-action" @click="check">预览词条</button></div>
+      <p v-if="item?.mona?.setIdentityPending">套装身份尚待核对，原始资料保留。</p>
+      <div class="form-field">
+        <label :for="levelInputId">强化等级</label>
+        <NumberStepper
+          :input-id="levelInputId"
+          v-model="draft.real.level"
+          label="强化等级"
+          :minimum="0"
+          :maximum="artifactMaxLevel(draft.real.rarity)"
+        />
+      </div>
+      <div class="form-field main-field">
+        <span>主词条</span>
+        <div class="main-editor">
+          <StatPicker v-model="draft.real.mainStat" :options="available" label="主词条" />
+          <output class="main-stat-value ui-control" aria-label="主词条数值" :title="mainTitle">
+            {{ formatGameStat(draft.real.mainStat, artifactMainValue(draft, main), false) }}
+          </output>
+        </div>
+      </div>
+      <div class="substats-editor" role="group" aria-label="四个副词条槽">
+        <div v-for="(sub, index) in subSlots" :key="index" class="sub-row">
+          <StatPicker
+            :model-value="sub?.stat"
+            :label="`副词条 ${index + 1}`"
+            allow-empty
+            :options="accountSubstats.filter(stat =>
+              stat !== draft.real?.mainStat && (stat === sub?.stat || !subSlots.some(other => other?.stat === stat)),
+            )"
+            @update:model-value="selectSub(index, $event)"
+            @clear="selectSub(index)"
+          />
+          <button
+            class="roll-count ui-control"
+            type="button"
+            :aria-label="`调整副词条 ${index + 1} 强化次数`"
+            :title="countTitle(index)"
+            :disabled="!sub || choices(index).length < 2"
+            @click="cycle(index)"
+          >
+            {{ count(index) ?? (sub ? '?' : '—') }}
+          </button>
+          <span class="stat-value ui-control" :title="substatTitle(index)">
+            <input
+              type="number"
+              step="any"
+              min="0"
+              autocomplete="off"
+              :disabled="!sub"
+              :aria-label="`副词条 ${index + 1} 数值`"
+              :value="subTexts[index]"
+              @input="value(index, $event)"
+              @blur="snapSub(index, $event.target as HTMLInputElement)"
+              @keydown.enter="snapSub(index, $event.target as HTMLInputElement)"
+            >
+            <b class="stat-unit" aria-hidden="true">{{ sub && ratioStat(sub.stat) ? '%' : '' }}</b>
+          </span>
+        </div>
+      </div>
+      <label class="artifact-alias">
+        别名
+        <input
+          class="ui-control"
+          v-model="draft.alias"
+          aria-label="圣遗物别名"
+          placeholder="可选，不改变原名称…"
+          maxlength="160"
+          autocomplete="off"
+        >
+      </label>
+      <div v-if="!details" class="artifact-form-actions">
+        <CancelButton @click="emit('close')" />
+        <button class="ui-action" @click="check">预览词条</button>
+      </div>
     </template>
-    <template v-else-if="preview"><ArtifactSummary class="artifact-preview" :account="props.targetAccount" :item="draft" /><div class="artifact-form-actions"><CancelButton @click="emit('close')" /><button class="ui-action soft" @click="preview=false">返回修改</button><button class="ui-action" @click="apply">{{ item?'应用修改':'确认入库' }}</button></div></template>
+    <template v-else-if="preview">
+      <ArtifactSummary class="artifact-preview" :account="props.targetAccount" :item="draft" />
+      <div class="artifact-form-actions">
+        <CancelButton @click="emit('close')" />
+        <button class="ui-action soft" @click="preview = false">返回修改</button>
+        <button class="ui-action" @click="apply">{{ item ? '应用修改' : '确认入库' }}</button>
+      </div>
+    </template>
   </div>
 </template>
-<style scoped>
-.artifact-form {
-  display: grid;
-  gap: 16px;
-  min-width: 0;
-  color: var(--ink);
-}
-.artifact-form label, .form-field {
-  display: grid;
-  gap: 8px;
-  min-width: 0;
-  font-size: var(--font-control);
-  font-weight: 700;
-}
-.artifact-form input.ui-control, .artifact-form select.ui-control {
-  height: 40px;
-  min-height: 40px;
-  padding: 0 10px;
-  font-size: var(--font-control);
-  font-weight: 700;
-}
-.artifact-form p {
-  font-size: var(--font-body);
-  line-height: 1.6;
-}
-.artifact-form.details {
-  grid-template-columns: 160px minmax(0,1fr);
-  gap: 16px;
-}
-.artifact-identity-fields, .artifact-form-actions, .artifact-preview {
-  grid-column: 1/-1;
-}
-.artifact-identity-fields {
-  display: grid;
-  grid-template-columns: minmax(0,2fr) minmax(120px,1fr) minmax(96px,1fr);
-  gap: 16px;
-}
-.artifact-form-actions {
-  display: flex;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.artifact-preview {
-  justify-self: center;
-}
-.substats-editor, .artifact-alias, .artifact-form.details > p {
-  grid-column: 1/-1;
-}
-.substats-editor {
-  display: grid;
-  gap: 12px;
-}
-.sub-row {
-  display: grid;
-  grid-template-columns: minmax(0,1fr) 32px 160px;
-  align-items: center;
-  gap: 12px;
-}
-.main-editor {
-  display: grid;
-  grid-template-columns: minmax(0,1fr) 88px;
-  gap: 8px;
-}
-.main-stat-value {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 40px;
-  font-size: var(--font-control);
-  font-weight: 700;
-}
-.roll-count {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  min-height: 32px;
-  padding: 0;
-  font-size: var(--font-control);
-  font-weight: 700;
-  color: var(--ink);
-  background: var(--surface-raised);
-}
-.roll-count:disabled {
-  opacity: 1;
-  color: var(--muted);
-}
-.stat-value {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  height: 40px;
-  padding: 0 8px;
-  background: var(--surface-raised);
-}
-.stat-value:has(input:focus-visible) {
-  outline: 2px solid var(--focus);
-  outline-offset: 3px;
-}
-.artifact-form .stat-value input:focus-visible {
-  outline: none;
-}
-.artifact-form .stat-value input {
-  min-width: 0;
-  width: 100%;
-  height: 38px;
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  text-align: center;
-  appearance: textfield;
-  font-size: var(--font-control);
-  font-weight: 700;
-}
-.stat-value input::-webkit-inner-spin-button, .stat-value input::-webkit-outer-spin-button {
-  appearance: none;
-}
-.stat-value b {
-  display: block;
-  flex: 0 0 16px;
-  width: 16px;
-  text-align: center;
-  font-size: var(--font-control);
-  color: var(--muted);
-}
-.form-field :deep(.number-stepper) {
-  width: 160px;
-  max-width: 100%;
-}
-@media(max-width:600px) {
-  .artifact-form.details, .artifact-identity-fields {
-    grid-template-columns: 1fr;
-  }
-  .sub-row {
-    grid-template-columns: minmax(0,1fr) 32px 96px;
-    gap: 8px;
-  }
-}
-</style>

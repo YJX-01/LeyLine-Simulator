@@ -22,7 +22,14 @@ function orderedSubstats(real: NonNullable<AccountArtifact['real']>, formatValue
 }
 
 /** Identity-independent item content; history/source metadata is not an equipment change. */
-export function artifactValueSignature(item:AccountArtifact){const real=item.real;return JSON.stringify(real?[real.setId,real.slot,real.rarity,real.level,real.mainStat,orderedSubstats(real)]:[item.slot,item.attack]);}
+export function artifactValueSignature(item: AccountArtifact) {
+  const real = item.real;
+  return JSON.stringify(
+    real
+      ? [real.setId, real.slot, real.rarity, real.level, real.mainStat, orderedSubstats(real)]
+      : [item.slot, item.attack],
+  );
+}
 
 /** Exact, ordered contents shared by import confirmation and read-only inventory status. */
 export function orderedArtifactContent(item:AccountArtifact, main?:Build['artifactMain']) {
@@ -67,7 +74,8 @@ export function planShowcaseInventory(account:LocalAccount, characters:readonly 
     const main=character.showcase.build.artifactMain;
     items[character.id]=[];
     for(const slot of selectedSlots) {
-      const source=showcaseArtifact(character,slot);if(!source)continue;
+      const source = showcaseArtifact(character, slot);
+      if (!source) continue;
       // Search inventory order on confirmed import. A later generated duplicate must not shadow its original.
       let physical=matchingInventoryArtifact(next,source,main);
       if(physical){
@@ -79,7 +87,9 @@ export function planShowcaseInventory(account:LocalAccount, characters:readonly 
       else {
         const id=`local-showcase-${crypto.randomUUID()}`;
         physical = { ...clonePlain(source), id, ...(source.real ? { real: { ...clonePlain(source.real), id } } : {}) };
-        persistArtifactRolls(physical!);next.artifacts.push(physical!);added++;
+        persistArtifactRolls(physical!);
+        next.artifacts.push(physical!);
+        added++;
       }
       items[character.id].push(physical!);
     }
