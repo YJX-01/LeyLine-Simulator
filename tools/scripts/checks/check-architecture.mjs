@@ -1,85 +1,55 @@
-import { readFileSync, readdirSync, existsSync, statSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { isBuiltin } from 'node:module';
-import { dirname, relative, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { dirname, resolve } from 'node:path';
 import ts from 'typescript';
-import { analyzeFileFormatting } from './format-code.mjs';
+import { analyzeFileFormatting } from '../../lib/checks/formatting.mjs';
+import { portablePath, readJson, REPO_ROOT, repoPath, walkFiles } from '../../lib/shared/repo.mjs';
 
-const root = fileURLToPath(new URL('../../../', import.meta.url));
-const portable = path => relative(root, path).replaceAll('\\', '/');
-const read = path => JSON.parse(readFileSync(resolve(root, path), 'utf8'));
-const allowed = {
+const ALLOWED_WORKSPACE_DEPS = {
   '@leyline/schema': [],
   '@leyline/game-data': ['@leyline/schema'],
   '@leyline/engine': ['@leyline/schema'],
   '@leyline/web': ['@leyline/schema', '@leyline/game-data', '@leyline/engine'],
 };
-// Match pnpm-workspace.yaml's src/* discovery. New workspaces
-// must declare a dependency policy here before their source can pass CI.
-const workspaces = ['src'].flatMap(parent => readdirSync(resolve(root, parent), { withFileTypes: true })
-  .filter(entry => entry.isDirectory() && existsSync(resolve(root, parent, entry.name, 'package.json')))
-  .map(entry => ({ directory: `${parent}/${entry.name}`, ...read(`${parent}/${entry.name}/package.json`) })));
-const owner = path => workspaces.find(workspace => path.startsWith(`${workspace.directory}/`));
-const exportsOf = workspace => typeof workspace.exports === 'string' ? { '.': workspace.exports } : workspace.exports ?? {};
-const errors = [];
-const cliArgs = process.argv.slice(2);
-const showReport = cliArgs.includes('--report');
-const showMetrics = cliArgs.includes('--metrics');
-const metricsOutArg = cliArgs.find(arg => arg.startsWith('--metrics-out='));
-const metricsOutPath = metricsOutArg ? metricsOutArg.slice('--metrics-out='.length) : undefined;
-const collectMetrics = showReport || showMetrics || Boolean(metricsOutPath);
-const isProductionSource = path => /^src\/(?:schema|game-data|engine|web)\/src\/.*\.(?:ts|vue)$/.test(path);
 const MAX_SOURCE_LINES = 1200;
+const MAX_TOOLS_FILE_LINES = 800;
+const MAX_TOOLS_FUNCTION_LINES = 250;
+const MAX_FAT_INTERFACES_OVER_15 = 7;
+const MAX_OVER_300_LINE_FUNCTIONS = 3;
 const FROZEN_OPTIMIZER_BAG_EXEMPT = new Set([
   'src/web/src/domain/analysis/optimization.ts:RunArtifactOptimizationParams',
   'src/web/src/domain/analysis/types.ts:ArtifactOptimizationOptions',
 ]);
 const FROZEN_OPTIMIZER_DEAD_EXPORT_PREFIX = 'src/engine/src/analysis/optimizer/';
-const MAX_FAT_INTERFACES_OVER_15 = 7;
-const MAX_OVER_300_LINE_FUNCTIONS = 3;
-// Zero-regression anti-packing baseline by area (calibrated against untouched legacy code).
-// Minified single-line CSS is strictly banned (0 everywhere). Legacy TS areas cannot regress.
+const COMPUTED_IMPORT_ALLOWLIST = new Set(['tools/lib/shared/module-loader.mjs']);
+const RETIRED_ROOT_DIRS = ['apps', 'packages', 'scripts', 'patches', 'fixtures', 'tests/fixtures', 'tools/desktop', 'src/web/public', '.patch-work', '.pnpm-store'];
+const RETIRED_TOOLS_DIRS = ['tools/scripts/assets', 'tools/scripts/bench', 'tools/scripts/data', 'tools/scripts/licenses', 'tools/scripts/release', 'tools/lib/python', 'tools/lib/audit/benchmark'];
+const ALLOWED_MIXED_ENTRIES = new Set(['index.ts', 'App.vue', 'main.ts', 'WorkspaceShell.vue', 'vite.config.ts']);
 const LEGACY_MULTI_STMT_CEILING = {
-  'src/schema/src': 26,
-  'src/engine/src': 293,
-  'src/web/src/components': 175,
-  'src/web/src/composables': 82,
-  'src/web/src/domain': 37,
-  'src/web/src/pages': 13,
-  'src/web/src/platform': 2,
-  'src/web/src/stores': 58,
-  'src/web/src/styles': 1,
+  'src/schema/src': 26, 'src/engine/src': 293, 'src/web/src/components': 175, 'src/web/src/composables': 82,
+  'src/web/src/domain': 37, 'src/web/src/pages': 13, 'src/web/src/platform': 2, 'src/web/src/stores': 58, 'src/web/src/styles': 1,
 };
 const LEGACY_LONG_LINE_CEILING = {
-  'src/schema/src': 34,
-  'src/engine/src': 59,
-  'src/web/src/components': 48,
-  'src/web/src/composables': 2,
-  'src/web/src/domain': 23,
-  'src/web/src/pages': 4,
+  'src/schema/src': 34, 'src/engine/src': 59, 'src/web/src/components': 48, 'src/web/src/composables': 2, 'src/web/src/domain': 23, 'src/web/src/pages': 4,
 };
-const formattingAreaOf = path => path.startsWith('src/engine/src/analysis/optimizer/')
-  ? 'src/engine/src/analysis/optimizer'
-  : path.startsWith('src/web/src/')
-    ? path.split('/').slice(0, 4).join('/')
-    : path.split('/').slice(0, 3).join('/');
-const countTypeLiteralFields = typeNode => {
-  if (!typeNode) return 0;
-  if (ts.isTypeLiteralNode(typeNode)) {
-    return typeNode.members.filter(member => ts.isPropertySignature(member) || ts.isMethodSignature(member)).length;
-  }
-  if (ts.isIntersectionTypeNode(typeNode)) {
-    return typeNode.types.reduce((sum, part) => sum + countTypeLiteralFields(part), 0);
-  }
-  return 0;
-};
-const isPureBarrelIndex = (path, content) => {
-  if (!path.endsWith('/index.ts')) return false;
-  const ast = ts.createSourceFile(path, content, ts.ScriptTarget.Latest, true);
-  return ast.statements.every(st => ts.isExportDeclaration(st));
-};
+const RETIRED_API_PATTERN = /\b(?:evaluateP3|P3Read|P3EffectInstance|simulateTeam|simulateCombat|workbench-p3|workbench-v1)\b/;
+const INTERNAL_SOURCE_REF_PATTERN = /(?:(?<![.])\.references(?:[/\\'"`]|$)|tools[\\/]data[\\/]sources)/;
+
+const cliArgs = process.argv.slice(2);
+const showReport = cliArgs.includes('--report');
+const showMetrics = cliArgs.includes('--metrics');
+const metricsOutArg = cliArgs.find(arg => arg.startsWith('--metrics-out='));
+const metricsOutPath = metricsOutArg ? metricsOutArg.slice('--metrics-out='.length) : undefined;
+const rootPkg = readJson(repoPath('package.json'));
+const workspaces = readdirSync(repoPath('src'), { withFileTypes: true })
+  .filter(entry => entry.isDirectory() && existsSync(repoPath('src', entry.name, 'package.json')))
+  .map(entry => ({ directory: `src/${entry.name}`, ...readJson(repoPath('src', entry.name, 'package.json')) }));
+
+const errors = [];
 const graph = new Map();
 const allImportGraph = new Map();
+const toolsDirGraph = new Map();
+const tsImportedTargets = new Set();
 const sourceStats = [];
 const bagInterfaces = [];
 const fatInterfaces = [];
@@ -88,152 +58,185 @@ const functionLengths = [];
 const fileContents = new Map();
 const declaredExports = [];
 const helperFiles = [];
-let interfaceCount = 0;
-let exportedInterfaceCount = 0;
-let typeAliasCount = 0;
-let exportedTypeAliasCount = 0;
-let jsonDeepCloneCount = 0;
-const jsonDeepCloneByDir = {};
-let localStorageDomainCount = 0;
-const localStorageDomainByFile = {};
-let hygieneViolations = 0;
-let minifiedCssLines = 0;
-let packedMultiStmtLines = 0;
-let linesOver160 = 0;
-let linesOver200 = 0;
-let linesOver220 = 0;
-const minifiedCssByArea = {};
-const multiStmtByArea = {};
-const longLineByArea = {};
-const cssFiles = [];
-function collectCssFiles(dir) {
-  if (!existsSync(resolve(root, dir))) return;
-  for (const entry of readdirSync(resolve(root, dir), { withFileTypes: true })) {
-    const p = `${dir}/${entry.name}`;
-    if (entry.isDirectory()) collectCssFiles(p);
-    else if (p.endsWith('.css')) cssFiles.push(p);
-  }
-}
-collectCssFiles('src/web/src');
-let cssTotalLines = 0;
-const recordFormatting = (path, content) => {
-  const result = analyzeFileFormatting(path, content);
-  const area = formattingAreaOf(path);
-  hygieneViolations += result.metrics.hygieneViolations;
-  minifiedCssLines += result.metrics.minifiedCssLines;
-  packedMultiStmtLines += result.metrics.packedMultiStmtLines;
-  linesOver160 += result.metrics.linesOver160;
-  linesOver200 += result.metrics.linesOver200;
-  linesOver220 += result.metrics.linesOver220;
-  if (result.metrics.minifiedCssLines > 0) {
-    minifiedCssByArea[area] = (minifiedCssByArea[area] ?? 0) + result.metrics.minifiedCssLines;
-    for (const issue of result.minifiedCssIssues) {
-      fail(`${path}:${issue.line}`, `[${issue.rule}] ${issue.message}; run pnpm format to expand`);
-    }
-  }
-  if (result.metrics.packedMultiStmtLines > 0) {
-    multiStmtByArea[area] = (multiStmtByArea[area] ?? 0) + result.metrics.packedMultiStmtLines;
-  }
-  if (result.longLineIssues.length > 0) {
-    longLineByArea[area] = (longLineByArea[area] ?? 0) + result.longLineIssues.length;
-  }
-  for (const issue of result.hygieneIssues) {
-    fail(`${path}:${issue.line}`, `[${issue.rule}] ${issue.message}`);
-  }
-};
+const formatting = { hygieneViolations: 0, minifiedCssLines: 0, packedMultiStmtLines: 0, linesOver160: 0, linesOver200: 0, linesOver220: 0, multiStmtByArea: {}, longLineByArea: {} };
+const typeStats = { interfaceCount: 0, exportedInterfaceCount: 0, typeAliasCount: 0, exportedTypeAliasCount: 0 };
+const hotspots = { jsonDeepCloneCount: 0, jsonDeepCloneByDir: {}, localStorageDomainCount: 0, localStorageDomainByFile: {} };
+const toolsState = { packedMultiStmtLines: 0, linesOver220: 0, maxFileLines: 0, maxFunctionLines: 0, scriptsToScriptsImports: 0, externalScriptsImports: 0, dirCycles: 0, orphanDmts: 0 };
+
 const fail = (path, message) => errors.push(`${path}: ${message}`);
-function checkDocuments(directory = 'docs') {
-  for (const entry of readdirSync(resolve(root, directory), { withFileTypes: true })) {
-    const path = `${directory}/${entry.name}`;
-    if (entry.isDirectory()) checkDocuments(path);
-    else if (!path.endsWith('.md')) fail(path, 'docs contains documentation only; move metadata, sources and raw evidence to their owning data/assets directory or authorized .references source');
-  }
+const isProductionSource = path => /^src\/(?:schema|game-data|engine|web)\/src\/.*\.(?:ts|vue)$/.test(path);
+const isToolsMjs = path => /^tools\/(?:scripts|lib)\/.*\.mjs$/.test(path);
+const ownerOf = path => workspaces.find(workspace => path.startsWith(`${workspace.directory}/`));
+const exportsOf = workspace => (typeof workspace.exports === 'string' ? { '.': workspace.exports } : workspace.exports ?? {});
+const isExternalScriptConsumer = (path, configFiles) => path.startsWith('src/') || path.startsWith('tests/') || configFiles.has(path);
+
+function toolsLibGroup(relPath) {
+  const auditMatch = /^tools\/lib\/audit\/([^/]+)\//.exec(relPath);
+  if (auditMatch) return `tools/lib/audit/${auditMatch[1]}`;
+  const domainMatch = /^tools\/lib\/([^/]+)\//.exec(relPath);
+  return domainMatch ? `tools/lib/${domainMatch[1]}` : null;
 }
-function checkDomainSourceExtensions(directory) {
-  if (!existsSync(resolve(root, directory))) return;
-  for (const entry of readdirSync(resolve(root, directory), { withFileTypes: true })) {
-    const path = `${directory}/${entry.name}`;
-    if (entry.isDirectory()) checkDomainSourceExtensions(path);
-    else if (/\.(mjs|cjs|d\.mts)$/.test(path)) fail(path, 'domain source packages must use .ts/.vue only (no .mjs/.cjs/.d.mts)');
-  }
+
+function formattingAreaOf(path) {
+  if (path.startsWith('src/engine/src/analysis/optimizer/')) return 'src/engine/src/analysis/optimizer';
+  return path.startsWith('src/web/src/') ? path.split('/').slice(0, 4).join('/') : path.split('/').slice(0, 3).join('/');
 }
-for (const directory of ['src/schema/src', 'src/game-data/src', 'src/engine/src', 'src/web/src']) checkDomainSourceExtensions(directory);
-function checkToolsLibExtensions(directory) {
-  if (!existsSync(resolve(root, directory))) return;
-  for (const entry of readdirSync(resolve(root, directory), { withFileTypes: true })) {
+
+function walkCodeFiles(directory) {
+  return walkFiles(repoPath(directory), {
+    relativeTo: REPO_ROOT,
+    filter: rel => /\.(ts|vue|mjs|cjs)$/.test(rel) && !rel.endsWith('.d.ts'),
+  });
+}
+
+function collectRootTsFiles() {
+  return readdirSync(REPO_ROOT, { withFileTypes: true })
+    .filter(entry => entry.isFile() && entry.name.endsWith('.ts') && !entry.name.endsWith('.d.ts'))
+    .map(entry => entry.name)
+    .sort();
+}
+
+function collectToolsInventory() {
+  const candidates = [
+    ...walkFiles(repoPath('tools/scripts'), { relativeTo: REPO_ROOT }),
+    ...walkFiles(repoPath('tools/lib'), { relativeTo: REPO_ROOT }),
+  ];
+  const mjsFiles = candidates.filter(path => path.endsWith('.mjs'));
+  const pyFiles = candidates.filter(path => path.endsWith('.py'));
+  const dMtsFiles = walkFiles(repoPath('tools'), { relativeTo: REPO_ROOT, filter: path => path.endsWith('.d.mts') });
+  const scriptDirs = readdirSync(repoPath('tools/scripts'), { withFileTypes: true })
+    .filter(entry => entry.isDirectory() && entry.name !== '__pycache__')
+    .map(entry => entry.name)
+    .sort();
+  const uniqueCodeFiles = [...new Set([...mjsFiles, ...dMtsFiles, ...pyFiles])].sort();
+  let totalLoc = 0;
+  let totalBytes = 0;
+  for (const path of uniqueCodeFiles) {
+    const raw = readFileSync(repoPath(path));
+    totalBytes += raw.byteLength;
+    totalLoc += raw.toString('utf8').split(/\r?\n/).length;
+  }
+  const scriptCount = uniqueCodeFiles.filter(path => path.startsWith('tools/scripts/') && !path.endsWith('.d.mts')).length;
+  return { uniqueCodeFiles, mjsFiles, dMtsFiles, pyFiles, scriptCount, scriptDirs, totalLoc, totalBytes };
+}
+
+function checkDirectoryFiles(directory, checkFile, skipDir = () => false) {
+  if (!existsSync(repoPath(directory))) return;
+  for (const entry of readdirSync(repoPath(directory), { withFileTypes: true })) {
     const path = `${directory}/${entry.name}`;
     if (entry.isDirectory()) {
-      if (entry.name !== '__pycache__') checkToolsLibExtensions(path);
-    } else if (/\.ts$/.test(path) && !path.endsWith('.d.ts')) {
-      fail(path, 'tools/lib must stay .mjs/.py without mixed .ts files');
-    }
+      if (!skipDir(entry.name)) checkDirectoryFiles(path, checkFile, skipDir);
+    } else checkFile(path);
   }
 }
-checkToolsLibExtensions('tools/lib');
-const allowedMixedEntries = new Set(['index.ts', 'App.vue', 'main.ts', 'WorkspaceShell.vue', 'vite.config.ts']);
+
 function checkMixedDirectory(directory) {
-  if (!existsSync(resolve(root, directory))) return;
-  const entries = readdirSync(resolve(root, directory), { withFileTypes: true });
-  const subdirs = entries.filter(entry => entry.isDirectory() && !['node_modules', 'dist', 'data', '__pycache__'].includes(entry.name));
+  if (!existsSync(repoPath(directory))) return;
+  const entries = readdirSync(repoPath(directory), { withFileTypes: true });
+  const skip = new Set(['node_modules', 'dist', 'data', '__pycache__']);
+  const subdirs = entries.filter(entry => entry.isDirectory() && !skip.has(entry.name));
   if (subdirs.length > 0) {
     for (const entry of entries) {
-      if (entry.isFile() && /\.(ts|vue|mjs|cjs|js|py|json)$/.test(entry.name) && !entry.name.endsWith('.d.ts') && !allowedMixedEntries.has(entry.name)) {
-        fail(`${directory}/${entry.name}`, 'do not mix flat business files with subdirectories; move into a matching subdirectory');
-      }
+      const isFlatCode = entry.isFile()
+        && /\.(ts|vue|mjs|cjs|js|py|json)$/.test(entry.name)
+        && !entry.name.endsWith('.d.ts')
+        && !ALLOWED_MIXED_ENTRIES.has(entry.name);
+      if (isFlatCode) fail(`${directory}/${entry.name}`, 'do not mix flat business files with subdirectories');
     }
   }
   for (const subdir of subdirs) checkMixedDirectory(`${directory}/${subdir.name}`);
 }
-for (const directory of ['src/schema/src', 'src/game-data/src', 'src/engine/src', 'src/web/src', 'tools/lib', 'tests/unit', 'tests/integration']) {
-  checkMixedDirectory(directory);
-}
-checkDocuments();
-for (const path of ['apps', 'packages', 'scripts', 'patches', 'fixtures', 'tests/fixtures', 'tools/desktop', 'src/web/public', '.patch-work', '.pnpm-store']) {
-  if (existsSync(resolve(root, path))) fail(path, 'retired root directory; use src/, tools/, or .cache/ instead');
-}
-for (const workspace of workspaces) {
-  if (workspace.version !== read('package.json').version) fail(workspace.directory, 'workspace version must match the application release');
-  if (!Object.hasOwn(allowed, workspace.name)) fail(workspace.directory, `define an architecture dependency policy for ${workspace.name}`);
-}
 
-function walk(directory) {
-  return readdirSync(resolve(root, directory), { withFileTypes: true }).flatMap(entry => {
-    const path = `${directory}/${entry.name}`;
-    return entry.isDirectory() ? walk(path) : /\.(ts|vue|mjs|cjs)$/.test(path) && !path.endsWith('.d.ts') ? [path] : [];
+function runDirectoryChecks() {
+  const domainDirs = ['src/schema/src', 'src/game-data/src', 'src/engine/src', 'src/web/src'];
+  for (const directory of domainDirs) {
+    checkDirectoryFiles(directory, path => {
+      if (/\.(mjs|cjs|d\.mts)$/.test(path)) fail(path, 'domain source packages must use .ts/.vue only');
+    });
+  }
+  checkDirectoryFiles('tools/lib', path => {
+    if (/\.ts$/.test(path) && !path.endsWith('.d.ts')) fail(path, 'tools/lib must stay .mjs/.py without mixed .ts files');
+  }, name => name === '__pycache__');
+  const mixedRoots = [...domainDirs, 'tools/lib', 'tools/scripts', 'tests/unit', 'tests/integration'];
+  for (const directory of mixedRoots) checkMixedDirectory(directory);
+  checkDirectoryFiles('docs', path => {
+    if (!path.endsWith('.md')) fail(path, 'docs contains documentation only; move non-markdown files to their owning dir');
   });
+  for (const path of RETIRED_ROOT_DIRS) {
+    if (existsSync(repoPath(path))) fail(path, 'retired root directory; use src/, tools/, or .cache/ instead');
+  }
+  for (const path of RETIRED_TOOLS_DIRS) {
+    if (existsSync(repoPath(path))) fail(path, 'retired tools directory must not reappear');
+  }
+  for (const workspace of workspaces) {
+    if (workspace.version !== rootPkg.version) fail(workspace.directory, 'workspace version must match the application release');
+    if (!Object.hasOwn(ALLOWED_WORKSPACE_DEPS, workspace.name)) {
+      fail(workspace.directory, `define an architecture dependency policy for ${workspace.name}`);
+    }
+  }
 }
 
 function localTarget(from, specifier) {
-  const base = resolve(root, dirname(from), specifier);
-  const path = [base, `${base}.ts`, `${base}.vue`, `${base}.mjs`, `${base}.json`, resolve(base, 'index.ts')]
-    .find(candidate => existsSync(candidate) && statSync(candidate).isFile());
-  return path && portable(path);
+  const base = resolve(REPO_ROOT, dirname(from), specifier);
+  const candidates = [base, `${base}.ts`, `${base}.vue`, `${base}.mjs`, `${base}.json`, resolve(base, 'index.ts')];
+  const hit = candidates.find(candidate => existsSync(candidate) && statSync(candidate).isFile());
+  return hit ? portablePath(hit) : undefined;
 }
 
-function checkImport(from, specifier, runtime) {
-  const source = owner(from);
+function checkRelativeImport(from, specifier, target, source, test, configFiles) {
+  if (!target) return fail(from, `unresolved local module ${specifier}`);
+  if (target.startsWith('archive/')) fail(from, `active code cannot import archived implementation: ${specifier}`);
+  const destination = ownerOf(target);
+  if (source && destination && source !== destination) {
+    fail(from, `use ${destination.name}'s public exports instead of a relative cross-workspace import`);
+  }
+  const canonicalGameData = source?.name === '@leyline/game-data'
+    && target.startsWith(`${source.directory}/data/`) && target.endsWith('.json');
+  const releaseVersion = from === 'src/schema/src/common/version.ts' && target === 'package.json';
+  const crossesPackage = !releaseVersion && source && source.name !== '@leyline/web'
+    && !test && !target.startsWith(`${source.directory}/src/`) && !canonicalGameData;
+  if (crossesPackage) fail(from, `shared production code cannot import repository adapters or fixtures: ${specifier}`);
+  const violatesDomain = !test && from.startsWith('src/web/src/domain/')
+    && target.startsWith('src/web/src/') && !target.startsWith('src/web/src/domain/');
+  if (violatesDomain) fail(from, `domain modules cannot depend on UI, state, or lifecycle modules: ${specifier}`);
+  const crossesDomainCalc = !test
+    && (from.startsWith('src/web/src/domain/timeline/') || from.startsWith('src/web/src/domain/analysis/'))
+    && target.startsWith('src/web/src/domain/calculator/') && target !== 'src/web/src/domain/calculator/index.ts';
+  if (crossesDomainCalc) fail(from, `cross-subdomain import must use domain/calculator barrel: ${specifier}`);
+  if (from.startsWith('tools/scripts/') && target.startsWith('tools/scripts/')) {
+    toolsState.scriptsToScriptsImports++;
+    fail(from, `tools/scripts must not import another script (${target}); extract shared logic to tools/lib`);
+  }
+  if (from.startsWith('tools/lib/') && target.startsWith('tools/scripts/')) {
+    toolsState.externalScriptsImports++;
+    fail(from, `tools/lib must not import CLI scripts (${target}); keep dependencies strictly scripts -> lib`);
+  }
+  if (isExternalScriptConsumer(from, configFiles) && target.startsWith('tools/scripts/')) {
+    toolsState.externalScriptsImports++;
+    fail(from, `external code must not import tools/scripts (${target}); import tools/lib instead`);
+  }
+  if (from.startsWith('tools/lib/') && target.startsWith('tools/lib/')) {
+    const fromGroup = toolsLibGroup(from);
+    const toGroup = toolsLibGroup(target);
+    if (fromGroup && toGroup && fromGroup !== toGroup) {
+      const deps = toolsDirGraph.get(fromGroup) ?? new Set();
+      deps.add(toGroup);
+      toolsDirGraph.set(fromGroup, deps);
+    }
+  }
+  if (from.endsWith('.ts') && !from.endsWith('.d.ts')) tsImportedTargets.add(target);
+}
+
+function checkImport(from, specifier, runtime, configFiles) {
+  const source = ownerOf(from);
   if (source?.name === '@leyline/web' && specifier.startsWith('virtual:leyline-display/')) return;
-  if (source?.name === '@leyline/game-data' && ['virtual:leyline-catalog/loaders', 'virtual:leyline-catalog/list'].includes(specifier)) return;
+  if (source?.name === '@leyline/game-data'
+    && ['virtual:leyline-catalog/loaders', 'virtual:leyline-catalog/list'].includes(specifier)) return;
   const test = /\.(test|spec)\.ts$/.test(from);
   let target;
   if (specifier.startsWith('.')) {
     target = localTarget(from, specifier);
-    if (!target) return fail(from, `unresolved local module ${specifier}`);
-    if (target.startsWith('archive/')) fail(from, `active code cannot import archived implementation: ${specifier}`);
-    const destination = owner(target);
-    if (source && destination && source !== destination) fail(from, `use ${destination.name}'s public exports instead of a relative cross-workspace import`);
-    const canonicalGameData = source?.name === '@leyline/game-data' && target.startsWith(`${source.directory}/data/`)
-      && target.endsWith('.json');
-    const releaseVersion = from === 'src/schema/src/common/version.ts' && target === 'package.json';
-    if (!releaseVersion && source && source.name !== '@leyline/web' && !test && !target.startsWith(`${source.directory}/src/`) && !canonicalGameData) {
-      fail(from, `shared production code cannot import repository adapters or fixtures: ${specifier}`);
-    }
-    if (!test && from.startsWith('src/web/src/domain/') && target.startsWith('src/web/src/') && !target.startsWith('src/web/src/domain/')) {
-      fail(from, `domain modules cannot depend on UI, state, or lifecycle modules: ${specifier}`);
-    }
-    if (!test && (from.startsWith('src/web/src/domain/timeline/') || from.startsWith('src/web/src/domain/analysis/')) && target.startsWith('src/web/src/domain/calculator/') && target !== 'src/web/src/domain/calculator/index.ts') {
-      fail(from, `cross-subdomain import must use domain/calculator barrel instead of private path: ${specifier}`);
-    }
+    checkRelativeImport(from, specifier, target, source, test, configFiles);
   } else {
     const name = specifier.startsWith('@') ? specifier.split('/').slice(0, 2).join('/') : specifier.split('/')[0];
     const destination = workspaces.find(workspace => workspace.name === name);
@@ -241,18 +244,23 @@ function checkImport(from, specifier, runtime) {
       const entry = specifier === name ? '.' : `.${specifier.slice(name.length)}`;
       const exported = exportsOf(destination)[entry];
       if (typeof exported !== 'string') fail(from, `private workspace path ${specifier}; use a declared package export`);
-      else target = portable(resolve(root, destination.directory, exported));
-      if (source && source !== destination && !allowed[source.name]?.includes(name)) fail(from, `${source.name} cannot depend on ${name}`);
+      else target = portablePath(resolve(REPO_ROOT, destination.directory, exported));
+      if (source && source !== destination && !ALLOWED_WORKSPACE_DEPS[source.name]?.includes(name)) {
+        fail(from, `${source.name} cannot depend on ${name}`);
+      }
     }
     if (source && name !== source.name) {
-      const declared = { ...source.dependencies, ...source.peerDependencies, ...(test || from.startsWith('src/web/desktop/') ? source.devDependencies : {}) };
-      // Vitest is intentionally owned by the root workspace.
-      if (!isBuiltin(specifier) && !(test && name === 'vitest') && !declared[name]) fail(from, `undeclared dependency ${name} in ${source.directory}/package.json`);
+      const allowDevDeps = test || from.startsWith('src/web/desktop/') || from === 'src/web/vite.config.ts';
+      const declared = { ...source.dependencies, ...source.peerDependencies, ...(allowDevDeps ? source.devDependencies : {}) };
+      if (!isBuiltin(specifier) && !(test && name === 'vitest') && !declared[name]) {
+        fail(from, `undeclared dependency ${name} in ${source.directory}/package.json`);
+      }
     }
     if (!test && source && source.name !== '@leyline/web' && (isBuiltin(specifier) || ['vue', 'pinia', 'echarts'].includes(name))) {
       fail(from, `shared packages cannot depend on platform or UI adapters: ${specifier}`);
     }
-    if (!test && from.startsWith('src/web/src/domain/') && (['vue', 'pinia'].includes(name) || specifier.startsWith('vue/') || specifier.startsWith('pinia/'))) {
+    if (!test && from.startsWith('src/web/src/domain/')
+      && (['vue', 'pinia'].includes(name) || specifier.startsWith('vue/') || specifier.startsWith('pinia/'))) {
       fail(from, `domain modules cannot import ${specifier}`);
     }
   }
@@ -262,271 +270,342 @@ function checkImport(from, specifier, runtime) {
   }
 }
 
-const files = [...workspaces.flatMap(workspace => walk(`${workspace.directory}/src`)), ...walk('tools/scripts'), ...walk('tools/lib'), ...walk('src/web/desktop'), ...walk('src/web/server'), ...walk('tests')];
-for (const path of files) {
-  graph.set(path, new Set());
-  if (isProductionSource(path)) allImportGraph.set(path, new Set());
+function recordFormatting(path, content) {
+  const result = analyzeFileFormatting(path, content);
+  const area = formattingAreaOf(path);
+  formatting.hygieneViolations += result.metrics.hygieneViolations;
+  formatting.minifiedCssLines += result.metrics.minifiedCssLines;
+  formatting.packedMultiStmtLines += result.metrics.packedMultiStmtLines;
+  formatting.linesOver160 += result.metrics.linesOver160;
+  formatting.linesOver200 += result.metrics.linesOver200;
+  formatting.linesOver220 += result.metrics.linesOver220;
+  if (result.metrics.packedMultiStmtLines > 0) {
+    formatting.multiStmtByArea[area] = (formatting.multiStmtByArea[area] ?? 0) + result.metrics.packedMultiStmtLines;
+  }
+  if (result.longLineIssues.length > 0) {
+    formatting.longLineByArea[area] = (formatting.longLineByArea[area] ?? 0) + result.longLineIssues.length;
+  }
+  for (const issue of [...result.minifiedCssIssues, ...result.hygieneIssues]) {
+    fail(`${path}:${issue.line}`, `[${issue.rule}] ${issue.message}`);
+  }
 }
-for (const path of files) {
-  const content = readFileSync(resolve(root, path), 'utf8');
-  if (isProductionSource(path)) {
-    fileContents.set(path, content);
-    const cloneMatches = content.match(/JSON\.parse\(JSON\.stringify/g);
-    if (cloneMatches) {
-      jsonDeepCloneCount += cloneMatches.length;
-      const bucket = path.split('/').slice(0, 4).join('/');
-      jsonDeepCloneByDir[bucket] = (jsonDeepCloneByDir[bucket] ?? 0) + cloneMatches.length;
-      fail(path, `production code must not use JSON.parse(JSON.stringify) (${cloneMatches.length} occurrences); use clonePlain or structuredClone`);
-    }
-    const isWebStorageRestricted = path.startsWith('src/web/src/') && path !== 'src/web/src/stores/library/library-preferences.ts';
-    if (isWebStorageRestricted) {
-      const lsMatches = content.match(/\blocalStorage\b/g);
-      if (lsMatches) {
-        localStorageDomainCount += lsMatches.length;
-        localStorageDomainByFile[path] = lsMatches.length;
-        fail(path, `localStorage access is restricted to stores/library/library-preferences.ts (${lsMatches.length} occurrences)`);
+
+function recordToolsFormatting(path, content) {
+  const result = analyzeFileFormatting(path, content);
+  toolsState.packedMultiStmtLines += result.metrics.packedMultiStmtLines;
+  toolsState.linesOver220 += result.metrics.linesOver220;
+  for (const issue of [...result.hygieneIssues, ...result.multiStmtIssues, ...result.longLineIssues]) {
+    fail(`${path}:${issue.line}`, `[${issue.rule}] ${issue.message}`);
+  }
+}
+
+function countTypeLiteralFields(typeNode) {
+  if (!typeNode) return 0;
+  if (ts.isTypeLiteralNode(typeNode)) {
+    return typeNode.members.filter(member => ts.isPropertySignature(member) || ts.isMethodSignature(member)).length;
+  }
+  if (ts.isIntersectionTypeNode(typeNode)) {
+    return typeNode.types.reduce((sum, part) => sum + countTypeLiteralFields(part), 0);
+  }
+  return 0;
+}
+
+function isJsonDeepCloneCall(node) {
+  if (!ts.isCallExpression(node) || node.arguments.length < 1 || !ts.isPropertyAccessExpression(node.expression)) return false;
+  if (!ts.isIdentifier(node.expression.expression) || node.expression.expression.text !== 'JSON'
+    || node.expression.name.text !== 'parse') return false;
+  const arg = node.arguments[0];
+  return ts.isCallExpression(arg) && ts.isPropertyAccessExpression(arg.expression)
+    && ts.isIdentifier(arg.expression.expression) && arg.expression.expression.text === 'JSON'
+    && arg.expression.name.text === 'stringify';
+}
+
+function collectDeclaredExports(path, ast) {
+  if (!/^src\/(?:schema|game-data|engine)\/src\/.*\.ts$/.test(path) || path.endsWith('/index.ts')) return;
+  for (const st of ast.statements) {
+    if (!st.modifiers?.some(m => m.kind === ts.SyntaxKind.ExportKeyword)) continue;
+    if ((ts.isFunctionDeclaration(st) || ts.isInterfaceDeclaration(st)
+      || ts.isTypeAliasDeclaration(st) || ts.isClassDeclaration(st)) && st.name) {
+      declaredExports.push({ path, name: st.name.text, kind: ts.SyntaxKind[st.kind] });
+    } else if (ts.isVariableStatement(st)) {
+      for (const decl of st.declarationList.declarations) {
+        if (ts.isIdentifier(decl.name)) declaredExports.push({ path, name: decl.name.text, kind: 'Const' });
       }
     }
-    const lineCount = content.split(/\r?\n/).length;
-    if (lineCount > MAX_SOURCE_LINES) fail(path, `source file exceeds ${MAX_SOURCE_LINES}-line maintainability cap (${lineCount} lines)`);
-    sourceStats.push({ path, lines: lineCount });
-    recordFormatting(path, content);
-    if (/-helpers\.ts$/.test(path)) {
-      helperFiles.push(path);
-      fail(path, '*-helpers.ts files are banned; place logic in a domain-named module');
+  }
+}
+
+function recordTypeDeclaration(path, node, isInterface) {
+  const isExp = Boolean(node.modifiers?.some(m => m.kind === ts.SyntaxKind.ExportKeyword));
+  if (isInterface) {
+    typeStats.interfaceCount++;
+    if (isExp) typeStats.exportedInterfaceCount++;
+    const locs = interfaceLocations.get(node.name.text) ?? new Set();
+    locs.add(path);
+    interfaceLocations.set(node.name.text, locs);
+  } else {
+    typeStats.typeAliasCount++;
+    if (isExp) typeStats.exportedTypeAliasCount++;
+  }
+  const name = node.name.text;
+  const fields = isInterface
+    ? node.members.filter(member => ts.isPropertySignature(member) || ts.isMethodSignature(member)).length
+    : countTypeLiteralFields(node.type);
+  if (fields > 0 && /(?:Options|Context|Deps|Params)$/.test(name)) {
+    bagInterfaces.push({ path, name, fields });
+    if (fields > 8 && !FROZEN_OPTIMIZER_BAG_EXEMPT.has(`${path}:${name}`)) {
+      fail(path, `parameter-bag ${isInterface ? 'interface' : 'type'} ${name} exceeds 8 fields (${fields})`);
     }
   }
-  if(path.startsWith('src/') && /\.(test|spec)\./.test(path))fail(path,'all tests belong under tests/');
-  if(path.startsWith('src/') && /\b(?:evaluateP3|P3Read|P3EffectInstance|simulateTeam|simulateCombat|workbench-p3|workbench-v1)\b/.test(content))fail(path,'retired API or phase name in active source');
-  const runtimeBoundary = (path.startsWith('src/') && !/\.(test|spec)\./.test(path) && path !== 'src/schema/src/content/metadata-fields.ts')
+  if (fields > 15) fatInterfaces.push({ path, name, fields });
+}
+
+function recordProductionChecks(path, content) {
+  fileContents.set(path, content);
+  const cloneMatches = content.match(/JSON\.parse\(JSON\.stringify/g);
+  if (cloneMatches) {
+    hotspots.jsonDeepCloneCount += cloneMatches.length;
+    const bucket = path.split('/').slice(0, 4).join('/');
+    hotspots.jsonDeepCloneByDir[bucket] = (hotspots.jsonDeepCloneByDir[bucket] ?? 0) + cloneMatches.length;
+    fail(path, `production code must not use JSON.parse(JSON.stringify) (${cloneMatches.length}); use clonePlain or structuredClone`);
+  }
+  if (path.startsWith('src/web/src/') && path !== 'src/web/src/stores/library/library-preferences.ts') {
+    const lsMatches = content.match(/\blocalStorage\b/g);
+    if (lsMatches) {
+      hotspots.localStorageDomainCount += lsMatches.length;
+      hotspots.localStorageDomainByFile[path] = lsMatches.length;
+      fail(path, `localStorage access is restricted to stores/library/library-preferences.ts (${lsMatches.length})`);
+    }
+  }
+  const lineCount = content.split(/\r?\n/).length;
+  if (lineCount > MAX_SOURCE_LINES) fail(path, `source file exceeds ${MAX_SOURCE_LINES}-line cap (${lineCount} lines)`);
+  sourceStats.push({ path, lines: lineCount });
+  recordFormatting(path, content);
+  if (/-helpers\.ts$/.test(path)) {
+    helperFiles.push(path);
+    fail(path, '*-helpers.ts files are banned; place logic in a domain-named module');
+  }
+}
+
+function scanSourceFile(path, configFiles) {
+  const content = readFileSync(repoPath(path), 'utf8');
+  const isProd = isProductionSource(path);
+  const isTool = isToolsMjs(path);
+  if (isProd) recordProductionChecks(path, content);
+  if (isTool) {
+    const lineCount = content.split(/\r?\n/).length;
+    toolsState.maxFileLines = Math.max(toolsState.maxFileLines, lineCount);
+    if (lineCount > MAX_TOOLS_FILE_LINES) fail(path, `tools file exceeds ${MAX_TOOLS_FILE_LINES}-line cap (${lineCount} lines)`);
+    if (/-helpers\.mjs$/.test(path)) fail(path, '*-helpers.mjs files are banned; place logic in a domain-named module');
+    recordToolsFormatting(path, content);
+  }
+  if (path.startsWith('src/') && /\.(test|spec)\./.test(path)) fail(path, 'all tests belong under tests/');
+  if (path.startsWith('src/') && RETIRED_API_PATTERN.test(content)) fail(path, 'retired API or phase name in active source');
+  const runtimeBoundary = (path.startsWith('src/') && !/\.(test|spec)\./.test(path)
+    && path !== 'src/schema/src/content/metadata-fields.ts')
     || path === 'tools/lib/assets/display-data.mjs'
-    || path.startsWith('tools/scripts/build/');
-  if (runtimeBoundary && /(?:(?<![.])\.references(?:[/\\'"`]|$)|tools[\\/]data[\\/]sources)/.test(content)) {
+    || path.startsWith('tools/lib/build/') || path.startsWith('tools/scripts/build/');
+  if (runtimeBoundary && INTERNAL_SOURCE_REF_PATTERN.test(content)) {
     fail(path, 'production and build code must not reference .references or tools/data/sources');
   }
   const source = path.endsWith('.vue')
     ? [...content.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map(match => match[1]).join('\n')
     : content;
-  const ast = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true);
-  if (/^src\/(?:schema|game-data|engine)\/src\/.*\.ts$/.test(path) && !path.endsWith('/index.ts')) {
-    for (const st of ast.statements) {
-      const isExp = Boolean(st.modifiers?.some(m => m.kind === ts.SyntaxKind.ExportKeyword));
-      if (!isExp) continue;
-      if ((ts.isFunctionDeclaration(st) || ts.isInterfaceDeclaration(st) || ts.isTypeAliasDeclaration(st) || ts.isClassDeclaration(st)) && st.name) {
-        declaredExports.push({ path, name: st.name.text, kind: ts.SyntaxKind[st.kind] });
-      } else if (ts.isVariableStatement(st)) {
-        for (const decl of st.declarationList.declarations) {
-          if (ts.isIdentifier(decl.name)) declaredExports.push({ path, name: decl.name.text, kind: 'Const' });
-        }
+  const ast = ts.createSourceFile(
+    path, source, ts.ScriptTarget.Latest, true,
+    path.endsWith('.mjs') || path.endsWith('.cjs') ? ts.ScriptKind.JS : ts.ScriptKind.TS,
+  );
+  collectDeclaredExports(path, ast);
+  const recordFnLen = (node, name) => {
+    const lines = ast.getLineAndCharacterOfPosition(node.getEnd()).line
+      - ast.getLineAndCharacterOfPosition(node.getStart(ast)).line + 1;
+    if (isProd && lines > 250) functionLengths.push({ path, name, lines });
+    if (isTool) {
+      toolsState.maxFunctionLines = Math.max(toolsState.maxFunctionLines, lines);
+      if (lines > MAX_TOOLS_FUNCTION_LINES) {
+        fail(path, `tools function ${name} exceeds ${MAX_TOOLS_FUNCTION_LINES}-line cap (${lines} lines)`);
       }
     }
-  }
-  function recordFunctionLength(node, name) {
-    const startLine = ast.getLineAndCharacterOfPosition(node.getStart(ast)).line;
-    const endLine = ast.getLineAndCharacterOfPosition(node.getEnd()).line;
-    const lines = endLine - startLine + 1;
-    if (lines > 250) functionLengths.push({ path, name, lines });
-  }
+  };
   function visit(node) {
-    if (isProductionSource(path)) {
-      if (ts.isInterfaceDeclaration(node)) {
-        interfaceCount++;
-        const isExp = Boolean(node.modifiers?.some(m => m.kind === ts.SyntaxKind.ExportKeyword));
-        if (isExp) exportedInterfaceCount++;
-        const name = node.name.text;
-        const locs = interfaceLocations.get(name) ?? new Set();
-        locs.add(path);
-        interfaceLocations.set(name, locs);
-        const fields = node.members.filter(member => ts.isPropertySignature(member) || ts.isMethodSignature(member)).length;
-        if (/(?:Options|Context|Deps|Params)$/.test(name)) {
-          bagInterfaces.push({ path, name, fields });
-          if (fields > 8 && !FROZEN_OPTIMIZER_BAG_EXEMPT.has(`${path}:${name}`)) {
-            fail(path, `parameter-bag interface ${name} exceeds 8 fields (${fields})`);
-          }
-        }
-        if (fields > 15) {
-          fatInterfaces.push({ path, name, fields });
-        }
-      } else if (ts.isTypeAliasDeclaration(node)) {
-        typeAliasCount++;
-        if (node.modifiers?.some(m => m.kind === ts.SyntaxKind.ExportKeyword)) exportedTypeAliasCount++;
-        const name = node.name.text;
-        const fields = countTypeLiteralFields(node.type);
-        if (fields > 0 && /(?:Options|Context|Deps|Params)$/.test(name)) {
-          bagInterfaces.push({ path, name, fields });
-          if (fields > 8 && !FROZEN_OPTIMIZER_BAG_EXEMPT.has(`${path}:${name}`)) {
-            fail(path, `parameter-bag type ${name} exceeds 8 fields (${fields})`);
-          }
-        }
-        if (fields > 15) {
-          fatInterfaces.push({ path, name, fields });
-        }
-      } else if (ts.isFunctionDeclaration(node) && node.name && node.body) {
-        recordFunctionLength(node, node.name.text);
-      } else if (ts.isMethodDeclaration(node) && node.body) {
-        recordFunctionLength(node, node.name.getText(ast));
-      } else if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer
+    if (isProd && ts.isInterfaceDeclaration(node)) recordTypeDeclaration(path, node, true);
+    else if (isProd && ts.isTypeAliasDeclaration(node)) recordTypeDeclaration(path, node, false);
+    if (isTool && isJsonDeepCloneCall(node)) fail(path, 'tools code must not use JSON.parse(JSON.stringify)');
+    if (isProd || isTool) {
+      if (ts.isFunctionDeclaration(node) && node.name && node.body) recordFnLen(node, node.name.text);
+      else if (ts.isMethodDeclaration(node) && node.body) recordFnLen(node, node.name.getText(ast));
+      else if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer
         && (ts.isArrowFunction(node.initializer) || ts.isFunctionExpression(node.initializer))) {
-        recordFunctionLength(node.initializer, node.name.text);
+        recordFnLen(node.initializer, node.name.text);
       }
     }
-    if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) {
+    if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node))
+      && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) {
       let runtime = !node.isTypeOnly && !node.importClause?.isTypeOnly;
       const bindings = node.importClause?.namedBindings ?? node.exportClause;
-      if (bindings && (ts.isNamedImports(bindings) || ts.isNamedExports(bindings))) {
-        if (bindings.elements.length && bindings.elements.every(element => element.isTypeOnly) && !node.importClause?.name) runtime = false;
-      }
-      checkImport(path, node.moduleSpecifier.text, runtime);
+      if (bindings && (ts.isNamedImports(bindings) || ts.isNamedExports(bindings))
+        && bindings.elements.length && bindings.elements.every(el => el.isTypeOnly) && !node.importClause?.name) runtime = false;
+      checkImport(path, node.moduleSpecifier.text, runtime, configFiles);
     }
-    if (ts.isCallExpression(node) && (node.expression.kind === ts.SyntaxKind.ImportKeyword || ts.isIdentifier(node.expression) && node.expression.text === 'require')) {
+    if (ts.isCallExpression(node)
+      && (node.expression.kind === ts.SyntaxKind.ImportKeyword || (ts.isIdentifier(node.expression) && node.expression.text === 'require'))) {
       const argument = node.arguments[0];
-      if (argument && ts.isStringLiteralLike(argument)) checkImport(path, argument.text, true);
-      // Tooling resolves Vite from its owning workspace without hoisting it to the root.
-      else if (['tests/performance/timeline.mjs', 'tools/lib/catalog/load-content-schema.mjs', 'tools/scripts/bench/refactor-bench.mjs'].includes(path) && argument?.getText(ast) === "pathToFileURL(require.resolve('vite')).href") {
-        checkImport(path, 'vite', true);
+      if (argument && ts.isStringLiteralLike(argument)) checkImport(path, argument.text, true, configFiles);
+      else if (COMPUTED_IMPORT_ALLOWLIST.has(path) && argument?.getText(ast) === "pathToFileURL(require.resolve('vite')).href") {
+        checkImport(path, 'vite', true, configFiles);
       } else fail(path, 'computed module imports require an explicit architecture-check rule');
+    }
+    if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument) && ts.isStringLiteral(node.argument.literal)
+      && path.endsWith('.ts') && node.argument.literal.text.startsWith('.')) {
+      const target = localTarget(path, node.argument.literal.text);
+      if (target) tsImportedTargets.add(target);
     }
     if (ts.isNewExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'URL' && node.arguments?.length === 2) {
       const [argument, base] = node.arguments;
-      if (ts.isStringLiteralLike(argument) && base.getText(ast) === 'import.meta.url' && /\.(ts|vue|mjs)$/.test(argument.text)) checkImport(path, argument.text, true);
+      if (ts.isStringLiteralLike(argument) && base.getText(ast) === 'import.meta.url' && /\.(ts|vue|mjs)$/.test(argument.text)) {
+        checkImport(path, argument.text, true, configFiles);
+      }
     }
     ts.forEachChild(node, visit);
   }
   visit(ast);
 }
 
-const reportedCycles = new Set();
-function findCycles(targetGraph, label) {
-  const visited = new Set(), active = new Set(), stack = [];
-  function visitGraph(path) {
-    if (active.has(path)) {
-      const cycle = stack.slice(stack.indexOf(path));
+function findCycles(targetGraph, label, reported = new Set()) {
+  const visited = new Set();
+  const active = new Set();
+  const stack = [];
+  let found = 0;
+  function visitGraph(node) {
+    if (active.has(node)) {
+      const cycle = stack.slice(stack.indexOf(node));
       const key = [...cycle].sort().join('|');
-      if (!reportedCycles.has(key)) {
-        reportedCycles.add(key);
-        fail(path, `${label}: ${[...cycle, path].join(' -> ')}`);
+      if (!reported.has(key)) {
+        reported.add(key);
+        found++;
+        fail(node, `${label}: ${[...cycle, node].join(' -> ')}`);
       }
       return;
     }
-    if (visited.has(path)) return;
-    visited.add(path); active.add(path); stack.push(path);
-    for (const target of targetGraph.get(path) ?? []) visitGraph(target);
-    stack.pop(); active.delete(path);
+    if (visited.has(node)) return;
+    visited.add(node);
+    active.add(node);
+    stack.push(node);
+    for (const target of targetGraph.get(node) ?? []) visitGraph(target);
+    stack.pop();
+    active.delete(node);
   }
-  for (const path of targetGraph.keys()) visitGraph(path);
-}
-findCycles(graph, 'runtime import cycle');
-findCycles(allImportGraph, 'all-import cycle (including type)');
-
-for (const cssPath of cssFiles) {
-  const cssContent = readFileSync(resolve(root, cssPath), 'utf8');
-  cssTotalLines += cssContent.split(/\r?\n/).length;
-  recordFormatting(cssPath, cssContent);
-}
-for (const [area, count] of Object.entries(multiStmtByArea)) {
-  const ceiling = LEGACY_MULTI_STMT_CEILING[area] ?? 0;
-  if (count > ceiling) {
-    fail(area, `packed multi-statement TS lines increased to ${count} (ceiling ${ceiling}); run pnpm format -- --check for exact lines`);
-  }
-}
-for (const [area, count] of Object.entries(longLineByArea)) {
-  const ceiling = LEGACY_LONG_LINE_CEILING[area] ?? 0;
-  if (count > ceiling) {
-    fail(area, `packed >220-char code lines increased to ${count} (ceiling ${ceiling}); run pnpm format -- --check for exact lines`);
-  }
-}
-if (fatInterfaces.length > MAX_FAT_INTERFACES_OVER_15) {
-  fail('src/', `giant >15-field interfaces/types increased to ${fatInterfaces.length} (ceiling ${MAX_FAT_INTERFACES_OVER_15}): ${fatInterfaces.map(f => `${f.path}:${f.name}(${f.fields})`).join(', ')}`);
-}
-const over300Functions = functionLengths.filter(fn => fn.lines > 300);
-if (over300Functions.length > MAX_OVER_300_LINE_FUNCTIONS) {
-  fail('src/', `functions >300 lines increased to ${over300Functions.length} (ceiling ${MAX_OVER_300_LINE_FUNCTIONS}): ${over300Functions.map(fn => `${fn.path}:${fn.name}(${fn.lines}L)`).join(', ')}`);
+  for (const node of targetGraph.keys()) visitGraph(node);
+  return found;
 }
 
-// Default blocking architecture gates upgraded in R4 Track 5.
-const pagesFilesAll = sourceStats.map(s => s.path).filter(p => p.startsWith('src/web/src/pages/'));
-const shellContentAll = fileContents.get('src/web/src/pages/WorkspaceShell.vue') ?? '';
-const shellVueTargetsAll = new Set(
-  [...shellContentAll.matchAll(/import\(\s*['"](\.\/[^'"]+\.vue)['"]\s*\)/g)].map(m => portable(resolve(root, 'src/web/src/pages', m[1]))),
-);
-const allowedPageEntriesAll = new Set(['src/web/src/pages/WorkspaceShell.vue', 'src/web/src/pages/workspace/workspace-pages.ts', ...shellVueTargetsAll]);
-for (const p of pagesFilesAll) {
-  if (p.endsWith('.ts') && p !== 'src/web/src/pages/workspace/workspace-pages.ts') {
-    fail(p, 'pages/ must not contain business logic .ts files; move to domain/ or composables/');
+function checkOrphanDmts(dMtsFiles) {
+  for (const dMtsPath of dMtsFiles) {
+    const siblingMjs = dMtsPath.replace(/\.d\.mts$/, '.mjs');
+    if (!existsSync(repoPath(siblingMjs))) {
+      toolsState.orphanDmts++;
+      fail(dMtsPath, `orphan declaration without matching ${siblingMjs}`);
+    } else if (!tsImportedTargets.has(siblingMjs) && !tsImportedTargets.has(dMtsPath)) {
+      toolsState.orphanDmts++;
+      fail(dMtsPath, `declaration is not imported by any .ts file in src/, tests/, or root configs (${siblingMjs})`);
+    }
   }
-  if (p.endsWith('.vue') && !allowedPageEntriesAll.has(p)) {
-    fail(p, 'pages/ must contain only WorkspaceShell.vue and top-level route pages; move subviews/dialogs to components/');
+}
+
+function checkCssAndCeilings() {
+  const cssFiles = walkFiles(repoPath('src/web/src'), { relativeTo: REPO_ROOT, filter: rel => rel.endsWith('.css') });
+  let cssTotalLines = 0;
+  for (const cssPath of cssFiles) {
+    const cssContent = readFileSync(repoPath(cssPath), 'utf8');
+    cssTotalLines += cssContent.split(/\r?\n/).length;
+    recordFormatting(cssPath, cssContent);
   }
-  if (shellVueTargetsAll.has(p)) {
-    const pageContent = fileContents.get(p) ?? '';
-    if (!/\bWorkspacePageLayout\b/.test(pageContent)) {
+  for (const [area, count] of Object.entries(formatting.multiStmtByArea)) {
+    const ceiling = LEGACY_MULTI_STMT_CEILING[area] ?? 0;
+    if (count > ceiling) fail(area, `packed multi-statement TS lines increased to ${count} (ceiling ${ceiling})`);
+  }
+  for (const [area, count] of Object.entries(formatting.longLineByArea)) {
+    const ceiling = LEGACY_LONG_LINE_CEILING[area] ?? 0;
+    if (count > ceiling) fail(area, `packed >220-char code lines increased to ${count} (ceiling ${ceiling})`);
+  }
+  if (fatInterfaces.length > MAX_FAT_INTERFACES_OVER_15) {
+    const detail = fatInterfaces.map(f => `${f.path}:${f.name}(${f.fields})`).join(', ');
+    fail('src/', `giant >15-field interfaces/types increased to ${fatInterfaces.length} (ceiling ${MAX_FAT_INTERFACES_OVER_15}): ${detail}`);
+  }
+  const over300Functions = functionLengths.filter(fn => fn.lines > 300);
+  if (over300Functions.length > MAX_OVER_300_LINE_FUNCTIONS) {
+    const detail = over300Functions.map(fn => `${fn.path}:${fn.name}(${fn.lines}L)`).join(', ');
+    fail('src/', `functions >300 lines increased to ${over300Functions.length} (ceiling ${MAX_OVER_300_LINE_FUNCTIONS}): ${detail}`);
+  }
+  return { cssFiles, cssTotalLines };
+}
+
+function checkPagesPurity() {
+  const pagesFilesAll = sourceStats.map(s => s.path).filter(p => p.startsWith('src/web/src/pages/'));
+  const shellContentAll = fileContents.get('src/web/src/pages/WorkspaceShell.vue') ?? '';
+  const shellVueTargetsAll = new Set(
+    [...shellContentAll.matchAll(/import\(\s*['"](\.\/[^'"]+\.vue)['"]\s*\)/g)]
+      .map(m => portablePath(resolve(REPO_ROOT, 'src/web/src/pages', m[1]))),
+  );
+  const allowedPageEntriesAll = new Set([
+    'src/web/src/pages/WorkspaceShell.vue', 'src/web/src/pages/workspace/workspace-pages.ts', ...shellVueTargetsAll,
+  ]);
+  for (const p of pagesFilesAll) {
+    if (p.endsWith('.ts') && p !== 'src/web/src/pages/workspace/workspace-pages.ts') {
+      fail(p, 'pages/ must not contain business logic .ts files; move to domain/ or composables/');
+    }
+    if (p.endsWith('.vue') && !allowedPageEntriesAll.has(p)) {
+      fail(p, 'pages/ must contain only WorkspaceShell.vue and top-level route pages; move subviews/dialogs to components/');
+    }
+    if (shellVueTargetsAll.has(p) && !/\bWorkspacePageLayout\b/.test(fileContents.get(p) ?? '')) {
       fail(p, 'top-level route pages under pages/ must use WorkspacePageLayout for unified layout');
     }
   }
+  return { pagesFilesAll, allowedPageEntriesAll };
 }
-for (const [name, locs] of interfaceLocations.entries()) {
-  if (locs.size > 1) {
-    fail([...locs].sort()[0], `duplicate cross-file interface name ${name} declared in: ${[...locs].sort().join(', ')}`);
-  }
+
+function isPureBarrelIndex(path, content) {
+  if (!path.endsWith('/index.ts')) return false;
+  return ts.createSourceFile(path, content, ts.ScriptTarget.Latest, true).statements.every(st => ts.isExportDeclaration(st));
 }
-const prodTokenCount = new Map();
-const prodTokenFirstFile = new Map();
-for (const [p, text] of fileContents.entries()) {
-  if (isPureBarrelIndex(p, text)) continue;
-  const seen = new Set(text.match(/\b[A-Za-z_$][A-Za-z0-9_$]*\b/g) ?? []);
-  for (const tok of seen) {
-    prodTokenCount.set(tok, (prodTokenCount.get(tok) ?? 0) + 1);
-    if (!prodTokenFirstFile.has(tok)) prodTokenFirstFile.set(tok, p);
-  }
-}
-const testTokenSet = new Set();
-for (const p of files) {
-  if (!p.startsWith('tests/')) continue;
-  const text = readFileSync(resolve(root, p), 'utf8');
-  for (const tok of text.match(/\b[A-Za-z_$][A-Za-z0-9_$]*\b/g) ?? []) testTokenSet.add(tok);
-}
-const blockingDeadExports = [];
-let globalTestOnlyExportCount = 0;
-for (const ex of declaredExports) {
-  const cnt = prodTokenCount.get(ex.name) ?? 0;
-  const usedOutsideDeclFile = cnt > 1 || (cnt === 1 && prodTokenFirstFile.get(ex.name) !== ex.path);
-  if (!usedOutsideDeclFile) {
-    if (testTokenSet.has(ex.name)) globalTestOnlyExportCount++;
-    else {
-      blockingDeadExports.push(ex);
-      if (!ex.path.startsWith(FROZEN_OPTIMIZER_DEAD_EXPORT_PREFIX)) {
-        fail(ex.path, `unused production export ${ex.name} (${ex.kind})`);
-      }
+
+function checkInterfacesAndExports(files) {
+  for (const [name, locs] of interfaceLocations.entries()) {
+    if (locs.size > 1) {
+      const sorted = [...locs].sort();
+      fail(sorted[0], `duplicate cross-file interface name ${name} declared in: ${sorted.join(', ')}`);
     }
   }
-}
-
-if (errors.length) {
-  console.error(errors.join('\n'));
-  process.exitCode = 1;
-} else if (!showMetrics) {
-  const allEdges = [...allImportGraph.values()].reduce((sum, targets) => sum + targets.size, 0);
-  console.log(`Architecture checks passed (${files.length} files, ${workspaces.length} workspaces, ${allImportGraph.size} src modules / ${allEdges} all-import edges / 0 cycles).`);
-}
-function computeMetrics() {
-  const byAreaLoc = { schema: 0, 'game-data': 0, engine: 0, 'web/domain': 0, 'web/ui': 0, 'web/other': 0 };
-  const byAreaFiles = { schema: 0, 'game-data': 0, engine: 0, 'web/domain': 0, 'web/ui': 0, 'web/other': 0 };
-  const areaOf = p => p.startsWith('src/schema/') ? 'schema'
-    : p.startsWith('src/game-data/') ? 'game-data'
-    : p.startsWith('src/engine/') ? 'engine'
-    : p.startsWith('src/web/src/domain/') ? 'web/domain'
-    : /^src\/web\/src\/(?:pages|components|composables|stores|styles)\//.test(p) ? 'web/ui'
-    : 'web/other';
-  for (const { path: p, lines } of sourceStats) {
-    const a = areaOf(p);
-    byAreaLoc[a] += lines;
-    byAreaFiles[a] += 1;
+  const prodTokenCount = new Map();
+  const prodTokenFirstFile = new Map();
+  for (const [p, text] of fileContents.entries()) {
+    if (isPureBarrelIndex(p, text)) continue;
+    for (const tok of new Set(text.match(/\b[A-Za-z_$][A-Za-z0-9_$]*\b/g) ?? [])) {
+      prodTokenCount.set(tok, (prodTokenCount.get(tok) ?? 0) + 1);
+      if (!prodTokenFirstFile.has(tok)) prodTokenFirstFile.set(tok, p);
+    }
   }
-  byAreaLoc['web/ui'] += cssTotalLines;
-  byAreaFiles['web/ui'] += cssFiles.length;
-  const totalProductLoc = Object.values(byAreaLoc).reduce((s, n) => s + n, 0);
-  const totalProductFiles = Object.values(byAreaFiles).reduce((s, n) => s + n, 0);
+  const testTokenSet = new Set();
+  for (const p of files) {
+    if (!p.startsWith('tests/')) continue;
+    for (const tok of readFileSync(repoPath(p), 'utf8').match(/\b[A-Za-z_$][A-Za-z0-9_$]*\b/g) ?? []) testTokenSet.add(tok);
+  }
+  const blockingDeadExports = [];
+  let testOnlyExportCount = 0;
+  for (const ex of declaredExports) {
+    const cnt = prodTokenCount.get(ex.name) ?? 0;
+    if (cnt > 1 || (cnt === 1 && prodTokenFirstFile.get(ex.name) !== ex.path)) continue;
+    if (testTokenSet.has(ex.name)) {
+      testOnlyExportCount++;
+    } else {
+      blockingDeadExports.push(ex);
+      if (!ex.path.startsWith(FROZEN_OPTIMIZER_DEAD_EXPORT_PREFIX)) fail(ex.path, `unused production export ${ex.name} (${ex.kind})`);
+    }
+  }
+  return { blockingDeadExports, testOnlyExportCount };
+}
 
+function collectSingleImporterFragments() {
   const importersByFile = new Map();
   for (const [src, targets] of allImportGraph.entries()) {
     for (const target of targets) {
@@ -536,118 +615,154 @@ function computeMetrics() {
     }
   }
   const linesByFile = new Map(sourceStats.map(s => [s.path, s.lines]));
-  const singleImporterFragments = [];
+  const items = [];
   for (const [p, targets] of allImportGraph.entries()) {
-    if (p.endsWith('/index.ts') || p.endsWith('.vue') || p.endsWith('.worker.ts') || p.endsWith('/types.ts') || p.startsWith('src/web/src/platform/')) continue;
+    if (p.endsWith('/index.ts') || p.endsWith('.vue') || p.endsWith('.worker.ts')
+      || p.endsWith('/types.ts') || p.startsWith('src/web/src/platform/')) continue;
     const importers = [...(importersByFile.get(p) ?? [])];
     if (importers.length !== 1) continue;
     const sole = importers[0];
     if (sole.endsWith('/index.ts') && p.startsWith(`${dirname(sole)}/`)) continue;
     const lines = linesByFile.get(p) ?? 0;
-    const importsOut = targets.size;
-    if (lines < 150 || importsOut >= 7) {
-      singleImporterFragments.push({ path: p, importer: sole, lines, importsOut });
-    }
+    if (lines < 150 || targets.size >= 7) items.push({ path: p, importer: sole, lines, importsOut: targets.size });
   }
-  singleImporterFragments.sort((a, b) => a.lines - b.lines || a.path.localeCompare(b.path));
+  return items.sort((a, b) => a.lines - b.lines || a.path.localeCompare(b.path));
+}
 
-  const pagesFiles = pagesFilesAll;
-  const pagesTsFiles = pagesFiles.filter(p => p.endsWith('.ts') && p !== 'src/web/src/pages/workspace/workspace-pages.ts');
-  const nonTopLevelVue = pagesFiles.filter(p => p.endsWith('.vue') && !allowedPageEntriesAll.has(p));
-  const deadExports = blockingDeadExports;
-  const testOnlyExportCount = globalTestOnlyExportCount;
+function computeToolsHealth(inv) {
+  return {
+    totalCodeFiles: inv.uniqueCodeFiles.length, mjsFiles: inv.mjsFiles.length,
+    dMtsFiles: inv.dMtsFiles.length, pyFiles: inv.pyFiles.length,
+    scriptCount: inv.scriptCount, scriptDirs: inv.scriptDirs,
+    totalLoc: inv.totalLoc, totalBytes: inv.totalBytes,
+    avgBytesPerLine: inv.totalLoc > 0 ? Number((inv.totalBytes / inv.totalLoc).toFixed(2)) : 0,
+    ...toolsState,
+  };
+}
 
+function computeMetrics({ cssFiles, cssTotalLines, pagesInfo, exportInfo, toolsInventory }) {
+  const byAreaLoc = { schema: 0, 'game-data': 0, engine: 0, 'web/domain': 0, 'web/ui': 0, 'web/other': 0 };
+  const byAreaFiles = { schema: 0, 'game-data': 0, engine: 0, 'web/domain': 0, 'web/ui': 0, 'web/other': 0 };
+  const areaOf = p => (p.startsWith('src/schema/') ? 'schema' : p.startsWith('src/game-data/') ? 'game-data'
+    : p.startsWith('src/engine/') ? 'engine' : p.startsWith('src/web/src/domain/') ? 'web/domain'
+      : /^src\/web\/src\/(?:pages|components|composables|stores|styles)\//.test(p) ? 'web/ui' : 'web/other');
+  for (const { path: p, lines } of sourceStats) {
+    byAreaLoc[areaOf(p)] += lines;
+    byAreaFiles[areaOf(p)] += 1;
+  }
+  byAreaLoc['web/ui'] += cssTotalLines;
+  byAreaFiles['web/ui'] += cssFiles.length;
+  const pagesTsFiles = pagesInfo.pagesFilesAll.filter(p => p.endsWith('.ts') && p !== 'src/web/src/pages/workspace/workspace-pages.ts');
+  const nonTopLevelVue = pagesInfo.pagesFilesAll.filter(p => p.endsWith('.vue') && !pagesInfo.allowedPageEntriesAll.has(p));
+  const singleImporterFragments = collectSingleImporterFragments();
   const allEdges = [...allImportGraph.values()].reduce((sum, targets) => sum + targets.size, 0);
   const sortedFunctions = [...functionLengths].sort((a, b) => b.lines - a.lines || a.path.localeCompare(b.path));
   const duplicateInterfaceNames = [...interfaceLocations.entries()]
     .filter(([, locs]) => locs.size > 1)
     .map(([name, locs]) => ({ name, files: [...locs].sort() }))
     .sort((a, b) => b.files.length - a.files.length || a.name.localeCompare(b.name));
-
   return {
     graph: { srcModules: allImportGraph.size, allImportEdges: allEdges, cycles: errors.filter(e => e.includes('cycle')).length },
-    productLoc: { total: totalProductLoc, byArea: byAreaLoc },
+    productLoc: { total: Object.values(byAreaLoc).reduce((s, n) => s + n, 0), byArea: byAreaLoc },
     fileCounts: {
-      total: totalProductFiles,
-      byArea: byAreaFiles,
+      total: Object.values(byAreaFiles).reduce((s, n) => s + n, 0), byArea: byAreaFiles,
       over800Lines: sourceStats.filter(s => s.lines > 800).sort((a, b) => b.lines - a.lines),
     },
     typeInventory: {
-      interfaceCount,
-      exportedInterfaceCount,
-      typeAliasCount,
-      exportedTypeAliasCount,
-      combinedTypeCount: interfaceCount + typeAliasCount,
+      ...typeStats, combinedTypeCount: typeStats.interfaceCount + typeStats.typeAliasCount,
       bagInterfacesOver8: bagInterfaces.filter(b => b.fields > 8).sort((a, b) => b.fields - a.fields),
-      fatInterfacesOver15: fatInterfaces.sort((a, b) => b.fields - a.fields),
-      duplicateInterfaceNames,
+      fatInterfacesOver15: fatInterfaces.sort((a, b) => b.fields - a.fields), duplicateInterfaceNames,
     },
     functionHealth: {
-      over250LinesCount: sortedFunctions.length,
-      over300LinesCount: sortedFunctions.filter(f => f.lines > 300).length,
-      over400LinesCount: sortedFunctions.filter(f => f.lines > 400).length,
-      topFunctions: sortedFunctions.slice(0, 15),
+      over250LinesCount: sortedFunctions.length, over300LinesCount: sortedFunctions.filter(f => f.lines > 300).length,
+      over400LinesCount: sortedFunctions.filter(f => f.lines > 400).length, topFunctions: sortedFunctions.slice(0, 15),
     },
-    hotspots: {
-      jsonDeepCloneCount,
-      jsonDeepCloneByDir,
-      localStorageDomainCount,
-      localStorageDomainByFile,
-      helperFilesCount: helperFiles.length,
-    },
+    hotspots: { ...hotspots, helperFilesCount: helperFiles.length },
     pagesPurity: {
-      totalFiles: pagesFiles.length,
-      vueFiles: pagesFiles.filter(p => p.endsWith('.vue')).length,
-      tsFiles: pagesTsFiles.length,
-      nonTopLevelVueCount: nonTopLevelVue.length,
-      nonTopLevelVue: nonTopLevelVue.sort(),
-      strayTsFiles: pagesTsFiles.sort(),
+      totalFiles: pagesInfo.pagesFilesAll.length, vueFiles: pagesInfo.pagesFilesAll.filter(p => p.endsWith('.vue')).length,
+      tsFiles: pagesTsFiles.length, nonTopLevelVueCount: nonTopLevelVue.length,
+      nonTopLevelVue: nonTopLevelVue.sort(), strayTsFiles: pagesTsFiles.sort(),
     },
-    singleImporterFragments: {
-      count: singleImporterFragments.length,
-      items: singleImporterFragments,
-    },
+    singleImporterFragments: { count: singleImporterFragments.length, items: singleImporterFragments },
     unusedProductionExports: {
-      totalChecked: declaredExports.length,
-      deadCount: deadExports.length,
-      testOnlyCount: testOnlyExportCount,
-      deadSample: deadExports.slice(0, 40),
+      totalChecked: declaredExports.length, deadCount: exportInfo.blockingDeadExports.length,
+      testOnlyCount: exportInfo.testOnlyExportCount, deadSample: exportInfo.blockingDeadExports.slice(0, 40),
     },
     formatting: {
-      hygieneViolations,
-      minifiedCssLines,
-      packedMultiStmtLines,
-      linesOver160,
-      linesOver200,
-      linesOver220,
+      hygieneViolations: formatting.hygieneViolations, minifiedCssLines: formatting.minifiedCssLines,
+      packedMultiStmtLines: formatting.packedMultiStmtLines, linesOver160: formatting.linesOver160,
+      linesOver200: formatting.linesOver200, linesOver220: formatting.linesOver220,
     },
+    toolsHealth: computeToolsHealth(toolsInventory),
   };
 }
-if (showMetrics || metricsOutPath) {
-  const metrics = computeMetrics();
-  const serialized = `${JSON.stringify(metrics, null, 2)}\n`;
-  if (metricsOutPath) {
-    const abs = resolve(root, metricsOutPath);
-    mkdirSync(dirname(abs), { recursive: true });
-    writeFileSync(abs, serialized);
+
+function main() {
+  runDirectoryChecks();
+  const configFileList = [...collectRootTsFiles(), ...(existsSync(repoPath('src/web/vite.config.ts')) ? ['src/web/vite.config.ts'] : [])];
+  const configFiles = new Set(configFileList);
+  const files = [...new Set([
+    ...workspaces.flatMap(workspace => walkCodeFiles(`${workspace.directory}/src`)),
+    ...walkCodeFiles('tools/scripts'), ...walkCodeFiles('tools/lib'),
+    ...walkCodeFiles('src/web/desktop'), ...walkCodeFiles('src/web/server'),
+    ...walkCodeFiles('tests'), ...configFileList,
+  ])];
+  for (const path of files) {
+    graph.set(path, new Set());
+    if (isProductionSource(path)) allImportGraph.set(path, new Set());
   }
-  if (showMetrics) console.log(serialized.trimEnd());
+  const toolsInventory = collectToolsInventory();
+  for (const path of files) scanSourceFile(path, configFiles);
+
+  const fileReportedCycles = new Set();
+  findCycles(graph, 'runtime import cycle', fileReportedCycles);
+  findCycles(allImportGraph, 'all-import cycle (including type)', fileReportedCycles);
+  toolsState.dirCycles = findCycles(toolsDirGraph, 'tools/lib directory import cycle');
+  checkOrphanDmts(toolsInventory.dMtsFiles);
+
+  const { cssFiles, cssTotalLines } = checkCssAndCeilings();
+  const pagesInfo = checkPagesPurity();
+  const exportInfo = checkInterfacesAndExports(files);
+
+  if (errors.length > 0) {
+    console.error(errors.join('\n'));
+    process.exitCode = 1;
+  } else if (!showMetrics) {
+    const allEdges = [...allImportGraph.values()].reduce((sum, targets) => sum + targets.size, 0);
+    console.log(
+      `Architecture checks passed (${files.length} files, ${workspaces.length} workspaces, `
+      + `${allImportGraph.size} src modules / ${allEdges} all-import edges / 0 cycles, `
+      + `${toolsInventory.uniqueCodeFiles.length} tools files / 0 dir cycles / 0 orphan .d.mts).`,
+    );
+  }
+  if (showMetrics || metricsOutPath || showReport) {
+    const metrics = computeMetrics({ cssFiles, cssTotalLines, pagesInfo, exportInfo, toolsInventory });
+    if (showMetrics || metricsOutPath) {
+      const serialized = `${JSON.stringify(metrics, null, 2)}\n`;
+      if (metricsOutPath) {
+        const abs = repoPath(metricsOutPath);
+        mkdirSync(dirname(abs), { recursive: true });
+        writeFileSync(abs, serialized);
+      }
+      if (showMetrics) console.log(serialized.trimEnd());
+    }
+    if (showReport) {
+      const topFiles = [...sourceStats].sort((a, b) => b.lines - a.lines || a.path.localeCompare(b.path)).slice(0, 5);
+      const topBags = [...bagInterfaces].sort((a, b) => b.fields - a.fields || a.name.localeCompare(b.name)).slice(0, 5);
+      console.log('\nArchitecture Health Report (--report, non-blocking):');
+      console.log('Top 5 largest source files:');
+      for (const entry of topFiles) console.log(`  - ${entry.path}: ${entry.lines} lines`);
+      console.log('Top 5 largest Options/Context/Deps/Params interfaces:');
+      for (const entry of topBags) {
+        console.log(`  - ${entry.name} (${entry.path}): ${entry.fields} fields${entry.fields > 8 ? ' [WARN > 8]' : ''}`);
+      }
+      console.log(`*-helpers.ts count under src/: ${helperFiles.length}`);
+      console.log(`Single-importer fragment candidates (non-blocking): ${metrics.singleImporterFragments.count}`);
+      for (const item of metrics.singleImporterFragments.items.slice(0, 12)) {
+        console.log(`  - ${item.path} (${item.lines}L, ${item.importsOut} out) <- ${item.importer}`);
+      }
+    }
+  }
 }
-if (showReport) {
-  const metrics = computeMetrics();
-  const topFiles = [...sourceStats].sort((a, b) => b.lines - a.lines || a.path.localeCompare(b.path)).slice(0, 5);
-  const topBags = [...bagInterfaces].sort((a, b) => b.fields - a.fields || a.name.localeCompare(b.name)).slice(0, 5);
-  console.log('\nArchitecture Health Report (--report, non-blocking):');
-  console.log('Top 5 largest source files:');
-  for (const entry of topFiles) console.log(`  - ${entry.path}: ${entry.lines} lines`);
-  console.log('Top 5 largest Options/Context/Deps/Params interfaces:');
-  for (const entry of topBags) {
-    const marker = entry.fields > 8 ? ' [WARN > 8]' : '';
-    console.log(`  - ${entry.name} (${entry.path}): ${entry.fields} fields${marker}`);
-  }
-  console.log(`*-helpers.ts count under src/: ${helperFiles.length}`);
-  console.log(`Single-importer fragment candidates (non-blocking): ${metrics.singleImporterFragments.count}`);
-  for (const item of metrics.singleImporterFragments.items.slice(0, 12)) {
-    console.log(`  - ${item.path} (${item.lines}L, ${item.importsOut} out) <- ${item.importer}`);
-  }
-}
+
+main();

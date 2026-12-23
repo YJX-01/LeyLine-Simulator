@@ -13,6 +13,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm data:build
       - run: pnpm data:check
+      - run: node tools/scripts/checks/format-code.mjs --check --metadata
       - run: node tools/scripts/checks/check-docs.mjs
       - run: pnpm architecture:check
       - run: pnpm typecheck
