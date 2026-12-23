@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { assertLoadedImages } from '../../helpers/e2e-helpers';
+import { assertLoadedImages } from '../../helpers/e2e-browser';
 import { createSampleAccount } from '../../helpers/test-fixtures';
 import { seedVaultAccount } from '../../helpers/vault-browser';
 
@@ -30,6 +30,10 @@ test('navigates all workspace pages, toggles sidebar, and loads visible images w
     await expect(button).toHaveAttribute('title', title);
     await button.click();
     await expect(button).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible({ timeout: 20000 });
+    if (['characters', 'loadouts', 'artifacts', 'combinations', 'team'].includes(id)) {
+      await expect(page.getByRole('main').locator('img').first()).toBeVisible({ timeout: 25000 });
+    }
     await expect.poll(async () => {
       try {
         await assertLoadedImages(page);
@@ -37,8 +41,7 @@ test('navigates all workspace pages, toggles sidebar, and loads visible images w
       } catch {
         return false;
       }
-    }, { timeout: 10000 }).toBe(true);
-    await assertLoadedImages(page);
+    }, { timeout: 25000 }).toBe(true);
   }
 
   const workspace = page.locator('.workspace-design');

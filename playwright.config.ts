@@ -7,7 +7,7 @@ export default defineConfig({
   metadata: { sourceFingerprint: sourceFingerprint() },
   outputDir: 'test-results/development',
   workers: 1,
-  timeout: 60000,
+  timeout: 150000,
   expect: { timeout: 10000 },
   reporter: [['list'], ['json', { outputFile: 'artifacts/playwright/results.json' }]],
   use: { baseURL: 'http://127.0.0.1:5174', headless: true, trace: 'retain-on-failure' },

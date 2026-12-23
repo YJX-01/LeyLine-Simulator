@@ -15,9 +15,11 @@ import {
   optimizeTeamArtifacts,
   spawnBuffsForRecords,
   type FastArtifactPiece,
-  type FastTeamEvaluatorHandle,
-  type TeamComboEvaluator,
 } from '@leyline/engine';
+import type {
+  FastTeamEvaluatorHandle,
+  TeamComboEvaluator,
+} from '../../src/engine/src/analysis/fast-evaluator/types';
 import {
   buildActorOverridesFrom,
   hasAllFiveSlots,

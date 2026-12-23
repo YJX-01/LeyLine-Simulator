@@ -42,7 +42,7 @@ test('filters, searches, persists character favorites, and updates weapon config
   await roleDialog.getByRole('button', { name: '保存', exact: true }).click();
   await expect(roleDialog.getByRole('button', { name: '保存', exact: true })).toBeDisabled();
   await expect.poll(async () =>
-    (await readActiveAccount(page)).characters.find(entry => entry.id === 'char-amber')?.build?.weapon?.id).toBe('skywardharp');
+    (await readActiveAccount(page)).characters.find(entry => entry.id === 'char-amber')?.build?.weapon?.id, { timeout: 20000 }).toBe('skywardharp');
   await page.keyboard.press('Escape');
 
   await page.reload();
@@ -126,11 +126,13 @@ test('creates, edits, and deletes a saved team with reload persistence', async (
   await detail.getByRole('button', { name: '关闭队伍详情', exact: true }).click();
 
   await expect(library.locator('.team-row')).toHaveCount(3);
+  await expect.poll(async () =>
+    (await readActiveVaultRecord(page)).extras.teams.some(team => team.name === '测试已改名')).toBe(true);
   await page.reload();
   await page.getByTestId('workspace-nav-team').click();
   await expect(library.locator('.team-row')).toHaveCount(3);
 
-  await library.locator('.team-row', { hasText: '测试已改名' }).getByRole('button').first().click();
+  await library.locator('.team-row', { hasText: '测试已改名' }).click();
   await expect(detail).toBeVisible();
   await detail.getByRole('button', { name: '删除', exact: true }).click();
   await page.getByRole('dialog', { name: '删除队伍？', exact: true }).getByRole('button', { name: '删除', exact: true }).click();

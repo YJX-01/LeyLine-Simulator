@@ -24,9 +24,9 @@ test('isolates multi-account data in IndexedDB and round-trips exported account 
   await region.getByLabel('账号名称', { exact: true }).press('Enter');
   await expect(region.locator('h2')).toHaveText('隔离副号');
 
+  await expect.poll(async () => (await readActiveAccount(page)).name, { timeout: 15000 }).toBe('隔离副号');
   const secondaryState = await readActiveAccount(page);
   expect(secondaryState.id).not.toBe('acct-primary');
-  expect(secondaryState.name).toBe('隔离副号');
   expect(secondaryState.artifacts).toHaveLength(0);
 
   await page.getByRole('button', { name: '切换账号（2）', exact: true }).click();
@@ -34,8 +34,8 @@ test('isolates multi-account data in IndexedDB and round-trips exported account 
   await listDialog.getByRole('button', { name: '切换账号 主账号', exact: true }).click();
   await expect(region.locator('h2')).toHaveText('主账号');
 
+  await expect.poll(async () => (await readActiveAccount(page)).id, { timeout: 15000 }).toBe('acct-primary');
   const backToPrimary = await readActiveAccount(page);
-  expect(backToPrimary.id).toBe('acct-primary');
   expect(backToPrimary.artifacts).toHaveLength(15);
 
   const downloadPromise = page.waitForEvent('download');

@@ -541,9 +541,17 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
       kind: 'damage',
       damage: { hit: characterHitRef(kaeya.character, 'kaeya.skill.param1'), crit: null, reaction: null },
     });
-    stateProj.stateOverrides = [{ id: 'ovr-1', actor: actorA, stateKey: 'shielded', startMs: 1000, endMs: 2000, value: { kind: 'boolean', value: true } }];
-    expect(() => addStateOverride(stateProj, { ...stateProj.stateOverrides[0], id: 'overlap', startMs: 1500, endMs: 2500 })).toThrow();
-    expect(() => addStateOverride(stateProj, { ...stateProj.stateOverrides[0], id: 'missing', actor: 'no-actor' })).toThrow();
+    const baseOverride = {
+      id: 'ovr-1',
+      actor: actorA,
+      stateKey: 'shielded',
+      startMs: 1000,
+      endMs: 2000,
+      value: { kind: 'boolean' as const, value: true },
+    };
+    stateProj.stateOverrides = [baseOverride];
+    expect(() => addStateOverride(stateProj, { ...baseOverride, id: 'overlap', startMs: 1500, endMs: 2500 })).toThrow();
+    expect(() => addStateOverride(stateProj, { ...baseOverride, id: 'missing', actor: 'no-actor' })).toThrow();
     putHitFact(stateProj.timeline[0].damage!.facts ??= [], { kind: 'actor', id: actorB }, 'onField', { kind: 'boolean', value: true });
     expect(evaluateDamage(kaeya, stateProj.timeline[0].damage, undefined).status).toBe('invalid');
     expect(subjectFacts(stateProj.timeline[0].damage!.facts, { kind: 'actor', id: actorB })?.onField?.value).toEqual({ kind: 'boolean', value: true });

@@ -401,6 +401,7 @@ describe('vault helpers, project isolation, and stale cache cleanup', () => {
       characterFavorites: { [`${baseSample.meta.id}/c1`]: 2, 'other/c1': 3 },
       artifactFavorites: { [`${baseSample.meta.id}/a1`]: 1, 'other/a2': 2 },
       effectiveStats: { [`${baseSample.meta.id}/c1`]: ['critRate'], 'other/c2': ['hpPercent'] },
+      fallbackOrder: 0,
     });
     expect(Object.keys(assembled.extras.characterFavorites)).toEqual([`${baseSample.meta.id}/c1`]);
   });

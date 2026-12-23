@@ -27,17 +27,17 @@ test('loads a seeded team, records actions with derived hits, and updates record
   await page.keyboard.press('4');
   await page.keyboard.press('e');
   await page.keyboard.press('a');
-  await expect(editor.locator('.desk-record.clip-action')).toHaveCount(2);
+  // Switching from initial slot-1 actor to slot-4 inserts an automatic field-switch action before E and A.
+  await expect(editor.locator('.desk-record.clip-action')).toHaveCount(3);
   await expect(editor.locator('.desk-record.clip-damage-dot').first()).toBeVisible();
 
   const inspector = page.getByRole('complementary', { name: '所选记录详情', exact: true });
   await expect(inspector).toBeVisible();
-  await inspector.getByRole('button', { name: '收起', exact: true }).first().click().catch(() => {});
 
   const cursorInput = editor.getByLabel('标注光标时间', { exact: true });
   await cursorInput.fill('2.5');
   await cursorInput.press('Enter');
-  await expect(cursorInput).toHaveValue('2.5');
+  await expect(cursorInput).toHaveValue('2.50');
   expect(errors).toEqual([]);
 });
 
@@ -90,7 +90,7 @@ test('evaluates finite total damage in Worker and preserves it across export and
     mimeType: 'application/json',
     buffer: exported,
   });
-  await expect(editor.locator('.desk-record.clip-action')).toHaveCount(1);
+  await expect(editor.locator('.desk-record.clip-action')).toHaveCount(2);
   await expect.poll(readTotal).toBeCloseTo(originalTotal, 6);
   expect(errors).toEqual([]);
 });

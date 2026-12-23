@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { assertLoadedImages } from '../../helpers/e2e-helpers';
+import { assertLoadedImages } from '../../helpers/e2e-browser';
 import { createSampleMonaExport, serializeMonaExport } from '../../helpers/test-fixtures';
 import { clearBrowserState, readActiveAccount } from '../../helpers/vault-browser';
 

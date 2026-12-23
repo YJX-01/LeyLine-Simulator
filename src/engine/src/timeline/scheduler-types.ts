@@ -36,7 +36,7 @@ export const DELAY_KEYS: Partial<Record<ActionKind, ActionDelayKey>> = {
 };
 
 export type TimelineRecord = Project['timeline'][number];
-export type ActorEntry = Project['candidate']['actors'][number];
+type ActorEntry = Project['candidate']['actors'][number];
 
 export interface SpawnActionChildrenOptions {
   /** Optional timing settings override; defaults to project.timing or DEFAULT_PROJECT_TIMING. */

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { AxisRequest, AxisResponse, Build, Project, TimelineBuff } from '@leyline/schema';
-import { replayInAxisWorker, type AxisReplayCase } from '../../helpers/e2e-helpers';
+import { replayInAxisWorker, type AxisReplayCase } from '../../helpers/e2e-browser';
 import { loadTestBuild } from '../../helpers/test-fixtures';
 
 const STARTER_OPTIONS = {

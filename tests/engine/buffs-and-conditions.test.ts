@@ -144,13 +144,14 @@ describe('buffs, condition grants, default resolution, and content rules', () =>
     const hit = talent.hits.find(h => h.id === `${charId}.${hitSuffix}`)!;
     const ascension = options.ascension ?? 0;
     const level = [1, 20, 40, 50, 60, 70, 80][ascension];
-    const weaponKey = {
+    const weaponKey = ({
       WEAPON_BOW: 'huntersbow',
       WEAPON_CATALYST: 'apprenticesnotes',
       WEAPON_CLAYMORE: 'wastergreatsword',
       WEAPON_POLE: 'beginnersprotector',
       WEAPON_SWORD_ONE_HAND: 'dullblade',
-    }[character.identity.weaponType];
+    } as Record<string, string>)[character.identity.weaponType];
+    if (!weaponKey) throw new Error(`Unsupported weaponType: ${character.identity.weaponType}`);
     const weapon = weapons.get(weaponKey)!;
     const build: Build = {
       kind: 'calculation-build',

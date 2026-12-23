@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { assertNoStaleCalculatorCopy } from '../../helpers/e2e-helpers';
+import { assertNoStaleCalculatorCopy } from '../../helpers/e2e-browser';
 import { createSampleAccount, loadTestBuild } from '../../helpers/test-fixtures';
 import { seedVaultAccount } from '../../helpers/vault-browser';
 

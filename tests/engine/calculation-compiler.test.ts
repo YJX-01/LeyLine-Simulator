@@ -5,10 +5,15 @@ import {
   artifactItemSchema,
   artifactMainTableSchema,
   artifactSubstatLimits,
+  builtinAttributeDomains,
   calculationValueSchema,
+  characterHitRef,
   formulaDefinitionSchema,
+  hitBelongsToCharacter,
+  isCalculatorDamageModifier,
   parseCalculationJson,
   projectSchema,
+  structuredHitRequestSchema,
   type ArtifactMainTable,
   type Build,
   type CalculationBundle,
@@ -21,6 +26,7 @@ import {
   type FormulaDefinition,
   type StateMachineRequest,
   type StructuredCombatSetup,
+  type StructuredHitRequest,
   type Value,
 } from '@leyline/schema';
 import {
@@ -375,5 +381,54 @@ describe('calculation compiler, binding readers, state machines, schemas, and ca
     };
     const max4 = Math.max(...Object.values(rollTable.affixes).filter(a => a.rarity === 4 && a.stat === 'critRate').map(a => a.value));
     expect(artifactSubstatLimits[4].critRate!).toBeGreaterThanOrEqual(max4 * 4);
+  });
+
+  it('enforces hit ownership, canonical attribute domains, calculator modifier filtering, and structured hit request schema', async () => {
+    const jean = await getCharacter('jean');
+    const hitRef = characterHitRef(jean, 'jean.skill.param1');
+    expect(hitBelongsToCharacter(hitRef, jean)).toBe(true);
+    expect(hitBelongsToCharacter({ ...hitRef, definition: { ...hitRef.definition, group: 'weapons' } }, jean)).toBe(false);
+    expect(hitBelongsToCharacter({ ...hitRef, definition: { ...hitRef.definition, namespace: 'custom' } }, jean)).toBe(false);
+    expect(hitBelongsToCharacter({ ...hitRef, definition: { ...hitRef.definition, id: 'kaeya' } }, jean)).toBe(false);
+
+    const common = JSON.parse(readFileSync(new URL('../../src/game-data/data/calculation/common.json', import.meta.url), 'utf8')) as {
+      attributes: { identity: { id: string }; domain: string }[];
+    };
+    const reactions = JSON.parse(readFileSync(new URL('../../src/game-data/data/calculation/reactions.json', import.meta.url), 'utf8')) as {
+      calculation: { attributes: { identity: { id: string }; domain: string }[] };
+    };
+    for (const attribute of common.attributes) {
+      expect(attribute.domain, attribute.identity.id).toBeDefined();
+      expect(builtinAttributeDomains[attribute.identity.id], attribute.identity.id).toBe(attribute.domain);
+    }
+    for (const attribute of reactions.calculation.attributes) {
+      expect(attribute.domain, attribute.identity.id).toBe('damage');
+    }
+
+    expect(isCalculatorDamageModifier('attribute.attackPercent')).toBe(true);
+    expect(isCalculatorDamageModifier('attribute.critRate')).toBe(true);
+    expect(isCalculatorDamageModifier('attribute.attackPercent', { scope: 'exploration' })).toBe(false);
+    expect(isCalculatorDamageModifier('attribute.damageBonus', { scope: 'exploration' })).toBe(false);
+    expect(isCalculatorDamageModifier('attribute.shieldStrength')).toBe(false);
+
+    const hitRequest: StructuredHitRequest = {
+      actorId: 'actor',
+      hit: hitRef,
+      frame: {
+        targetId: 'enemy',
+        eventId: 'evt-1',
+        sourceEventId: null,
+        phase: 'after',
+        facts: {},
+        actorFacts: {},
+        captures: {},
+        applications: [],
+        factOverrides: [],
+      },
+      critMode: 'noncritical',
+      reactionMode: 'none',
+    };
+    expect(structuredHitRequestSchema.safeParse(hitRequest).success).toBe(true);
+    expect(structuredHitRequestSchema.safeParse({ ...hitRequest, critMode: 'invalid' }).success).toBe(false);
   });
 });

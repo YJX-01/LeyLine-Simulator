@@ -198,8 +198,9 @@ describe('timeline creation, expansion, NLE grouping, and undo/redo', () => {
 
     // Export & reopen matches evaluated total damage exactly.
     const expectedTotal = evaluateTimeline(store.project).totalValue;
+    expect(expectedTotal).not.toBeNull();
     const reopened = importProject(JSON.stringify(packDocument('axis', store.project)));
-    expect(evaluateTimeline(reopened).totalValue).toBeCloseTo(expectedTotal, 6);
+    expect(evaluateTimeline(reopened).totalValue).toBeCloseTo(expectedTotal!, 6);
 
     // Single delete of derived hit stays deleted across reopen and restores cleanly on undo.
     editor.setSelection([hit.id]);

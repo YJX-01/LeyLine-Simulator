@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { test } from '@playwright/test';
-import { verifyImages } from '../../helpers/e2e-helpers';
+import { verifyImages } from '../../helpers/e2e-browser';
 
 const manifest = JSON.parse(readFileSync('assets/manifest.json', 'utf8')) as {
   assets: { file: string }[];

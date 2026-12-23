@@ -367,13 +367,19 @@ describe('damage pipeline, scaling, base bonus, thresholds, and snapshots', () =
     expect(direct.value).toBeCloseTo(expectedBase * 1.24 * 0.45, 8);
 
     if (counterCharge === 0) {
-      for (const invalid of [{ counterCharge: -1 }, { counterCharge: 3 }, { counterCharge: 0.5 }, { resolve: 1 }]) {
+      const invalidCases: Record<string, number | null>[] = [
+        { counterCharge: -1 },
+        { counterCharge: 3 },
+        { counterCharge: 0.5 },
+        { resolve: 1 },
+      ];
+      for (const invalid of invalidCases) {
         expect(evaluateDamage(build, { ...request, facts: eventCounts(invalid) }, hilichurl).status).toBe('invalid');
       }
       const missingCount = evaluateDamage(build, { ...request, facts: undefined }, hilichurl);
       expect(missingCount.status).toBe('complete');
-      expect(missingCount.points ?? undefined).toBeUndefined();
       expect(missingCount.scaling[1].count).toEqual({ input: 'counterCharge', value: 0 });
+      expect(missingCount.scaling[1].multiplier).toBeNull();
     }
   });
 
