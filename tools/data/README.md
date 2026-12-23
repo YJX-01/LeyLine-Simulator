@@ -10,7 +10,7 @@
 - [内容与装备来源](#内容与装备来源)
 - [计算支持与验证资料](#计算支持与验证资料)
 
-正式内容在[游戏内容包](../../src/game-data/README.md)，资源在[资源根](../../assets/README.md)。原始玩家资料由检查直接读取忽略目录.references，运行报告进入artifacts。
+正式内容在[游戏内容包](../../src/game-data/README.md)，资源在[资源根](../../assets/README.md)。自动化测试基于正式目录确定性生成合法数据（零 `.references/` 依赖）；原始玩家资料仅保存在忽略目录 `.references` 供人工核对，运行报告进入 `artifacts`。
 
 主题规范和已采用决定见[文档导航](../../docs/README.md)及各模块 README。整理前的调查原文可用 `git show d497a7e:docs/<原路径>` 查阅。
 
@@ -188,15 +188,15 @@ addPropLevels为5/9/13/17/21，按物品maxLevel截断。appendPropNum含非玩�
 
 伊法的每点救援要义对扩散和感电提供 1.5% 增伤，对月感电提供 0.2%，对星扩散提供 0.24%。冒险家四件套的固定配置给出 1 秒间隔和每次 6% 生命上限，五秒全程的基础总量为 30%。这两项按实际受益人核验。[救援要义](sources/catalog/ifa-rescue-reactions.json)
 
-共同效果的[采用对应](sources/calculation-effects/retained-rules.json)关联现有内容规则、静态修饰与新的直接JSON定义。[固定来源字段](sources/calculation-effects/catalog-facts.json)保留原精炼字符串和套装效果文本；数值审计直接比较所有精炼档、静态数值、被动阈值/上限和持续时间。百分比按十进制指数解析为比例，避免转换时增加一次二进制除法舍入。绑定、属性、状态及捕获组件的独立计算检查见tests/unit/engine/calculation/context.test.ts；这些明确计算设定不声称为玩家配装或实录战斗。
+共同效果的[采用对应](sources/calculation-effects/retained-rules.json)关联现有内容规则、静态修饰与新的直接JSON定义。[固定来源字段](sources/calculation-effects/catalog-facts.json)保留原精炼字符串和套装效果文本；数值审计直接比较所有精炼档、静态数值、被动阈值/上限和持续时间。百分比按十进制指数解析为比例，避免转换时增加一次二进制除法舍入。绑定、属性、状态及捕获组件的独立计算检查见 `tests/engine/buffs-and-conditions.test.ts` 与 `tests/engine/damage-pipeline.test.ts`；这些明确计算设定不声称为玩家配装或实录战斗。
 
-tests/unit/engine/calculation/reaction-events.test.ts按真实技能参数独立核算事件的多个输出、独立剧变与明确多人聚合，并检查单输出选择、未知合计和共享预算。库存占用检查直接读取获授权的Mona原件并派生共享引用，原件不存在时明确skip；不生成替代库存或伪造实际穿戴。此处的数学组件检查不表示正式目录的角色绑定、机制和全流程已全部闭合。
+`tests/engine/reactions-and-lunar.test.ts` 按真实技能参数独立核算事件的多个输出、独立剧变与明确多人聚合，并检查单输出选择、未知合计和共享预算。库存占用与共享引用检查由 `tests/workflows/inventory-and-combinations.test.ts` 基于确定性生成的合法库存核验。此处的数学组件检查不表示正式目录的角色绑定、机制和全流程已全部闭合。
 
-tests/unit/engine/calculation/bound-aggregate.test.ts使用薇斯纳、冰旅行者及兼容武器的实际目录成长值，独立核算配装绑定的星扩散贡献、逐状态排序和换装重算；黎明神剑按精一14%暴击率及生命阈值验证条件读取。独立/联合模型、未知资格、捕获协议派生、事件合计与共享预算分别检查。捕获协议派生不宣称星扩散实际采用该捕获策略，这些组件检查不提升完整角色覆盖。
+`tests/engine/reactions-and-lunar.test.ts` 与 `tests/engine/buffs-and-conditions.test.ts` 使用薇斯纳、冰旅行者及兼容武器的实际目录成长值，独立核算配装绑定的星扩散贡献、逐状态排序和换装重算；黎明神剑按精一14%暴击率及生命阈值验证条件读取。独立/联合模型、未知资格、捕获协议派生、事件合计与共享预算分别检查。捕获协议派生不宣称星扩散实际采用该捕获策略，这些组件检查不提升完整角色覆盖。
 
-[普通输出采用范围](sources/calculation-hits/ordinary-bindings.json)记录固定来源与命中身份。`tests/unit/engine/calculation/build-context.test.ts` 用固定参数表核算天赋等级加成、条件暴击、增幅、生命转攻击、真实库存共享和未知队友机制。
+[普通输出采用范围](sources/calculation-hits/ordinary-bindings.json)记录固定来源与命中身份。`tests/engine/damage-pipeline.test.ts` 与 `tests/engine/calculation-compiler.test.ts` 用固定参数表核算天赋等级加成、条件暴击、增幅、生命转攻击、合法库存共享和未知队友机制。
 
-`tests/integration/calculation-coverage.test.mjs` 检查目录加载后保留原始数值、命中和解锁分支，并核对依赖或来源缺失及外部生命周期缺口时的报告。
+`tests/content/calculation-coverage-contract.test.mjs` 检查目录加载后保留原始数值、命中和解锁分支，并核对依赖或来源缺失及外部生命周期缺口时的报告。
 
 [魔导角色机制依据](sources/calculation-effects/hexerei-characters.json)按角色列出课业与双魔导秘仪的生效条件，以及法尔伽二命、尼可造影、布伦妮转化锤的伤害归类与元素附着。布伦妮四命弹跳的附着资料存在分歧，见该条的逐源记录。
 
@@ -208,9 +208,9 @@ tests/unit/engine/calculation/bound-aggregate.test.ts使用薇斯纳、冰旅行
 
 风、岩、雷旅行者的爆发取值时点和雷主勾玉充能见[旅行者记录](sources/calculation-effects/remaining-travelers.json)。各角色的独立命中、命座适用范围和快照来源见[璃月记录](sources/calculation-effects/remaining-liyue.json)、[稻妻记录](sources/calculation-effects/remaining-inazuma.json)和[蒙德及其他角色记录](sources/calculation-effects/remaining-mondstadt-other.json)。
 
-[薇斯纳定义](../../src/game-data/data/characters/vesna.json)登记薇斯纳的状态、单段规则、来源和C0–C6边界。tests/unit/engine/calculation/stellar-character.test.ts从固定成长与原天赋参数独立推导856组可用条件，另检查未知或不满足条件、层数越界、无突破门槛的星耀祝礼、队友元素身份和离线闭包。角色JSON的talents.hits集中维护34个命中及35个输出。
+[薇斯纳定义](../../src/game-data/data/characters/vesna.json)登记薇斯纳的状态、单段规则、来源和C0–C6边界。`tests/engine/buffs-and-conditions.test.ts` 与 `tests/engine/reactions-and-lunar.test.ts` 从固定成长与原天赋参数独立推导星扩散与条件边界，另检查未知或不满足条件、层数越界、星耀祝礼、队友元素身份和离线闭包。角色JSON的talents.hits集中维护34个命中及35个输出。
 
-[星伤装备采用](sources/calculation-effects/stellar-equipment.json)记录蝶变的两种风及血红之证的套装增益。获授权的Enka展柜原件覆盖薇斯纳90级C2、天赋8/10/10、蝶变精一及血红之证四件。`tests/integration/vesna-production-chain.test.ts`和`tests/browser/development/vesna-production-chain.spec.ts`核验同一真实配装经确认导入、显式补足战斗条件、同步和Worker复算、精炼比较、保存重开及角色参数重导入。展柜证明配装，战斗条件属于明确输入，游戏内伤害观测仍待补。原件缺失时跳过对应检查。
+[星伤装备采用](sources/calculation-effects/stellar-equipment.json)记录蝶变的两种风及血红之证的套装增益。获授权的Enka展柜原件覆盖薇斯纳90级C2、天赋8/10/10、蝶变精一及血红之证四件（供人工资料核对）。自动化流程由 `tests/workflows/damage-calculator.test.ts`、`tests/e2e/dev/damage-calculator.spec.ts` 与 `tests/e2e/dev/worker-replay-smoke.spec.ts` 基于确定性生成的合法配装核验同步与 Worker 复算、精炼比较和保存重开；游戏内伤害观测仍单独登记。
 
 [动作采用记录](sources/calculation-hits/vesna-actions.json)保留同版本天赋/命座原文与风翎机制研究的来源关系。data/actions/vesna.json维护15个动作、6类状态和14条转换；18项源条件软件检查核对整肃独立过期、入场清除/C2满层、最高境界次数/C1首次免费、C6独立窗口、资源不足及阶段快照。5项动作导入检查核对独立文件、离线闭包、精确版本和不修改已有快照。数值审计另直接比较14项动作规则，并检查持续/能量参数的来源单位。
 
@@ -220,7 +220,7 @@ tests/unit/engine/calculation/bound-aggregate.test.ts使用薇斯纳、冰旅行
 
 月/星公式按 [Meropide 公式与符号记录](sources/meropide/formulas.json)维护直接/反应分支、固定加值插入点及独立乘区，精通比例以小数存储；纯公式组件的独立核算与实体绑定、事件及多人聚合的覆盖分别报告。系统验收按公式完整性、全目录覆盖度与软件检查执行，开发者后续手动进行实际游戏测试。
 
-同一展柜中瓦雷莎「大火山崩落」引用爆发的 param5，按下落攻击伤害匹配增益。类别依据为[瓦雷莎正式定义](../../src/game-data/data/characters/varesa.json)。时间轴和独立计算器可用同一普通直伤求值器，保留所选输出相关的机制缺口。流浪乐章和追忆之注连四件套的效果范围按固定说明限定至装备者。薇斯纳与瓦雷莎、菲林斯、雷电将军组成的四人试配另核对三位非冰风队员提供的75点精通，数值对照见 `tests/helpers/recorded-vesna.ts`。
+同一展柜中瓦雷莎「大火山崩落」引用爆发的 param5，按下落攻击伤害匹配增益。类别依据为[瓦雷莎正式定义](../../src/game-data/data/characters/varesa.json)。时间轴和独立计算器可用同一普通直伤求值器，保留所选输出相关的机制缺口。流浪乐章和追忆之注连四件套的效果范围按固定说明限定至装备者。薇斯纳与瓦雷莎、菲林斯、雷电将军组成的四人试配另核对三位非冰风队员提供的75点精通，自动化测试构筑统一由 `tests/helpers/test-fixtures.ts` 基于正式目录生成。
 
 #### 分项输入
 
@@ -252,13 +252,13 @@ tests/unit/engine/calculation/bound-aggregate.test.ts使用薇斯纳、冰旅行
 
 菲林斯爆发中间段和最终段、哥伦比娅月露涤荡单段及兹白月转时隙第四段额外伤害已绑定相应月伤模板。单段倍率与伤害类别来自固定天赋表。时间轴接入明确贡献者的月感电、月结晶与星扩散聚合，以及薇斯纳明确动作和初始状态求值。配装比较保留覆盖诊断。记录完整性、自动次数与冷却、完整修订类型和全目录机制仍待接入。
 
-菲林斯与哥伦比娅的双人月感电期望伤害核验暂缓。该记录缺少影响暴击率与伤害的装备、角色条件。按未触发或零层补齐后，四种暴击组合均可展开，引擎的加权结果与用例的独立计算仍有差异。[月感电回归用例](../../tests/integration/app/vesna-production-chain.test.ts) · [当前计算范围](../../docs/product-direction.md)
+菲林斯与哥伦比娅的双人月感电期望伤害核验暂缓。该记录缺少影响暴击率与伤害的装备、角色条件。按未触发或零层补齐后，四种暴击组合均可展开，引擎的加权结果与用例的独立计算仍有差异。[月感电与反应测试](../../tests/engine/reactions-and-lunar.test.ts) · [当前计算范围](../../docs/product-direction.md)
 
 来源调查、独立公式、真实资料功能检查和游戏观测分别登记。完整实录队伍战斗轴与全面游戏伤害观测材料状态为待补；现有公开展柜提供配装和文件/Worker检查材料。
 
 ### 验证资料与独立计算记录
 
-原件由检查直接读取 .references 中已有的获授权文件，读取前确认存在；缺失时对应检查跳过。这里登记来源和核对依据，原始响应、玩家文件及派生副本保留各自用途。
+以下登记获授权的玩家原件与人工核对依据，供资料调查和人工对照使用；自动化测试套件统一基于正式目录确定性生成合法数据，零 `.references/` 依赖。原始响应、玩家文件及派生副本保留各自用途。
 
 #### 原件登记
 

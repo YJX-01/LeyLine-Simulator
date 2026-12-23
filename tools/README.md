@@ -44,7 +44,7 @@
 1. `pnpm install --frozen-lockfile` 安装依赖。`pnpm build` 准备资源并构建至 `src/web/dist`，`pnpm data:build && pnpm --filter @leyline/web build --base=/leyline/ --outDir=dist-subpath` 构建基址为 `/leyline/` 的 `src/web/dist-subpath`。其他基址使用 `pnpm --filter @leyline/web build --base=/<路径>/` 并按相同基址验证。
 2. 按改动执行数据、架构、类型、体积和行为检查。浏览器、桌面和性能命令见[测试入口](../tests/README.md)。
 3. 网页交付运行完整的 `pnpm test:e2e` 和 `pnpm exec playwright test --config playwright.production.config.ts`。报告在 `artifacts/playwright`，失败 trace 在 `test-results/development` 和 `test-results/production`。Safari 兼容性按需用 WebKit 检查，记录在 `test-results/webkit`。
-4. 桌面使用 `pnpm exec install-electron` 准备对应运行时，再运行 `pnpm desktop:build` 和 `node tests/desktop/workspace.mjs`。
+4. 桌面使用 `pnpm exec install-electron` 准备对应运行时，再运行 `pnpm desktop:build` 和 `node tests/e2e/desktop/workspace.mjs`。
 5. `pnpm build && pnpm build:check && node tools/scripts/release/prepare-release.mjs` 生成网页本地候选，核对源码指纹、当前完整用例清单及 Chromium 开发和生产报告。每条用例须首次通过。`node tools/scripts/release/verify-release.mjs --dir=<目录>` 核对文件清单、长度及 SHA-256。
 
 ### 桌面与产物管理

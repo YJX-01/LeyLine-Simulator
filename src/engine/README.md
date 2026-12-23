@@ -98,7 +98,7 @@ evaluateStateMachine使用event-state-v1，算法固定在state-machine.ts。每
 
 结果stateFrames按对象、事件和阶段保存。共同属性读取优先采用当前显式覆盖、该事件阶段快照、状态区间和静态事实；动作后的状态不泄漏到动作前或其他来源时刻。已有相同对象/事件/阶段/字段的快照拒绝覆盖。只有显式列出的事件参与本次运行；未知动作帧不补零，不自动扩展轮次、命中或风翎。
 
-薇斯纳的来源边界见[动作采用记录](../../tools/data/sources/calculation-hits/vesna-actions.json)，源条件检查在tests/unit/engine/calculation/state-machine.test.ts；这些检查验证软件语义与明确条件，不表示已有玩家动作录制或完整可执行性。
+薇斯纳的来源边界见[动作采用记录](../../tools/data/sources/calculation-hits/vesna-actions.json)，源条件检查在 `tests/engine/calculation-compiler.test.ts`；这些检查验证软件语义与明确条件，不表示已有玩家动作录制或完整可执行性。
 
 ## 伤害分析与圣遗物优化
 

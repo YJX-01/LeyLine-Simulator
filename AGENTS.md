@@ -21,7 +21,7 @@ Use Node.js 24+ and pnpm 11.3.0 from the repository root. CI uses Node.js 24.
 | `pnpm data:build` / `pnpm data:check` | Generate resources offline / verify adopted data. |
 | `pnpm architecture:check` / `pnpm typecheck` | Check module boundaries & anti-regression gates / TypeScript and Vue types. |
 | `pnpm check` | One-command gate (`architecture:check` + `check-docs` + `typecheck`). |
-| `pnpm format` / `pnpm format -- --check` | Format source files (BOM/LF/whitespace/CSS blocks) / check anti-packing & style rules. Optional local hook: `git config core.hooksPath .githooks`. |
+| `pnpm format` / `pnpm format -- --check` | Format `src/` & `tests/` source files (BOM/LF/whitespace/CSS blocks) / check anti-packing & style rules. Optional local hook: `git config core.hooksPath .githooks`. |
 | `pnpm build` then `pnpm build:check` | Build and verify the production web bundle. |
 
 ## Code and data conventions
@@ -34,9 +34,9 @@ Use `CharacterMetadata` for built-in and custom characters. Preserve IDs, units,
 
 During development, select a relevant case with a known short runtime, including its setup. Start full suites, long tests, or full audits only when explicitly requested and within the user's time limit. Apply the same limit to subagents and background jobs. Record any outstanding acceptance checks.
 
-Full acceptance uses `pnpm test` for Vitest and `pnpm test:content` for Node integration checks. Derive mechanics expectations independently from traceable sources. Use authorized recordings and skip dependent checks when originals are missing. [Evidence standard](docs/evidence-and-validation.md)
+Full acceptance uses `pnpm test` for Vitest (`tests/engine/**` and `tests/workflows/**`, 0 `skip`, target ≤ 15s) and `pnpm test:content` for Node content checks (`tests/content/*.test.mjs`). Derive mechanics expectations independently from traceable sources; automated tests generate deterministic legal fixtures from `src/game-data/data/` with zero `.references/` dependency. [Evidence standard](docs/evidence-and-validation.md)
 
-Browser and Worker acceptance uses built resources and the relevant Playwright `*.spec.ts` cases. The inventory suite is `pnpm exec playwright test tests/browser/development/inventory.spec.ts --project=chromium --workers=1`. Packaged desktop acceptance uses `node tests/desktop/workspace.mjs`. Run browser and desktop acceptance serially with one worker. [Test commands](tests/README.md)
+Browser and Worker acceptance uses built resources and `pnpm test:e2e` (`tests/e2e/dev/**`, target ≤ 2 min, serial with one worker). For example, the inventory journey is `pnpm exec playwright test tests/e2e/dev/inventory-and-imports.spec.ts --project=chromium --workers=1 --reporter=line`. Production dual-path checks use `pnpm test:e2e:prod` (`tests/e2e/prod/**`). Packaged desktop acceptance uses `node tests/e2e/desktop/workspace.mjs`. Run browser and desktop acceptance serially with one worker. [Test commands](tests/README.md)
 
 ## UI and storage
 

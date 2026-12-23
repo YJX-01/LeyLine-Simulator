@@ -16,7 +16,7 @@
 
 ## 短验证
 
-- 导入与去重：`pnpm exec vitest run tests/unit/web/domain/mona-import.test.ts`
-- 有效条数与脱库引用：`pnpm exec vitest run tests/unit/web/domain/effective-rolls.test.ts tests/unit/web/domain/artifact-detachment.test.ts`
-- 账号与项目隔离 / 缓存清理：`pnpm exec vitest run tests/unit/web/stores/project-account-isolation.test.ts tests/unit/web/platform/local-cache-cleanup.test.ts`
-- 真实库存浏览器回归：`pnpm exec playwright test tests/browser/development/inventory.spec.ts --project=chromium --workers=1`
+- 导入与去重：`pnpm exec vitest run tests/workflows/imports-and-exports.test.ts`
+- 有效条数、组合与脱库引用：`pnpm exec vitest run tests/workflows/inventory-and-combinations.test.ts`
+- 账号仓库、多账号隔离与缓存清理：`pnpm exec vitest run tests/workflows/account-and-vault.test.ts`
+- 真实库存与导入浏览器回归：`pnpm exec playwright test tests/e2e/dev/inventory-and-imports.spec.ts --project=chromium --workers=1 --reporter=line`
