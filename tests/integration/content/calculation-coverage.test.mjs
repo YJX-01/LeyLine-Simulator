@@ -2,13 +2,13 @@ import { readCalculationData as read } from '../../../tools/lib/catalog/catalog-
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { calculationCoverage } from '../../../tools/lib/audit/calculation/calculation-coverage.mjs';
-import { auditCharacterClauses } from '../../../tools/lib/audit/roster/roster-evaluation.mjs';
-import { loadContentSchema } from '../../../tools/lib/catalog/load-content-schema.mjs';
+import { auditCharacterClauses } from '../../../tools/lib/audit/roster/roster-rules-audit.mjs';
+import { loadWorkspaceModule } from '../../../tools/lib/shared/module-loader.mjs';
 import { createRuntimeCatalog } from '../../../tools/lib/catalog/runtime-catalog.mjs';
 
 const catalog = await createRuntimeCatalog();
 const manifest = catalog.inventory;
-const engine = await loadContentSchema('/src/engine/src/index.ts');
+const engine = await loadWorkspaceModule('/src/engine/src/index.ts');
 const validate = (kind, entity) => kind === 'character' ? engine.compileStructuredCharacter(entity) : engine.compileCalculation(entity.calculation.bundle);
 
 test('map markers with a combat contribution remain open while crafting, fishing and wildlife passives close', async () => {

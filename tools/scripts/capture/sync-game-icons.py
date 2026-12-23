@@ -3,21 +3,60 @@
 Requires Python + Pillow. Rejects server placeholders even when HTTP returns 200.
 """
 import argparse
-import time
-import threading
 import concurrent.futures
+import csv
 import hashlib
 import io
 import json
 import re
-from pathlib import Path
+import threading
+import time
 import urllib.request
-from PIL import Image, ImageOps
 import xml.etree.ElementTree as ET
-import sys
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'lib' / 'python'))
-from asset_capture import read_capture, write_candidate
-from content_source import read_content
+from pathlib import Path
+from PIL import Image, ImageOps
+
+
+def reject_constant(value):
+    raise ValueError(f'Non-finite JSON value: {value}')
+
+
+def read_content(path):
+    return json.loads(Path(path).read_text(encoding='utf-8'), parse_constant=reject_constant)
+
+
+def write_content(path, value):
+    with Path(path).open('w', encoding='utf-8', newline='\n') as stream:
+        stream.write(json.dumps(value, ensure_ascii=False, allow_nan=False, indent=2) + '\n')
+
+
+def read_capture(root):
+    directory = root / 'tools/data/sources/asset-capture'
+    manifest = read_content(root / 'assets/manifest.json')
+    with (directory / 'inputs.tsv').open(encoding='utf-8', newline='') as stream:
+        sources = {
+            row['file']: {key: value for key, value in row.items() if value}
+            for row in csv.DictReader(stream, delimiter='\t')
+        }
+    for asset in manifest['assets']:
+        asset.update(sources.pop(asset['file']))
+        asset['bytes'] = (root / asset['file']).stat().st_size
+    if sources:
+        raise ValueError('Unknown files in asset capture inputs')
+    return {**manifest, **read_content(directory / 'settings.json')}
+
+
+def write_candidate(directory, catalog):
+    keys = ('kind', 'key', 'id', 'file', 'name', 'element', 'rarity', 'weaponType', 'aliases', 'slot', 'character')
+    assets = [{key: asset[key] for key in keys if key in asset} for asset in catalog['assets']]
+    header = {key: catalog[key] for key in ('formatVersion', 'budgets', 'sharedBuffStatIcons')}
+    write_content(directory / 'manifest.json', {**header, 'assets': assets})
+    columns = ('file', 'sourceUrl', 'transform', 'sourceFilename', 'sourceVersion', 'sourceModule', 'sourceOverride')
+    with (directory / 'inputs.tsv').open('w', encoding='utf-8', newline='') as stream:
+        writer = csv.DictWriter(stream, fieldnames=columns, extrasaction='ignore', delimiter='\t', lineterminator='\n')
+        writer.writeheader()
+        writer.writerows(catalog['assets'])
+
 
 ROOT = Path(__file__).resolve().parents[3]
 MANIFEST = read_capture(ROOT)
@@ -26,14 +65,28 @@ if MANIFEST['formatVersion'] != 4:
 AGD = ROOT / 'tools/data/sources/anime-game-data'
 CACHE = ROOT / '.references/game-icon-downloads'
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--out', type=Path, default=ROOT / 'artifacts/content-candidates' / ('assets-' + str(time.time_ns())))
-parser.add_argument('--offline', action='store_true', help='Use adopted files and cached image sources without network access')
+parser.add_argument(
+    '--out',
+    type=Path,
+    default=ROOT / 'artifacts/content-candidates' / ('assets-' + str(time.time_ns())),
+)
+parser.add_argument(
+    '--offline',
+    action='store_true',
+    help='Use adopted files and cached image sources without network access',
+)
 args = parser.parse_args()
 OUTPUT = args.out.resolve()
-if not OUTPUT.is_relative_to((ROOT / 'artifacts/content-candidates').resolve()) or OUTPUT == (ROOT / 'artifacts/content-candidates').resolve():
+CANDIDATES_ROOT = (ROOT / 'artifacts/content-candidates').resolve()
+if not OUTPUT.is_relative_to(CANDIDATES_ROOT) or OUTPUT == CANDIDATES_ROOT:
     parser.error('--out must be a new directory beneath artifacts/content-candidates')
 GAME_OUTPUT = OUTPUT / 'game'
-def game_folder(kind): return GAME_OUTPUT / ('artifact-slots' if kind == 'artifactSlots' else kind)
+
+
+def game_folder(kind):
+    return GAME_OUTPUT / ('artifact-slots' if kind == 'artifactSlots' else kind)
+
+
 PLACEHOLDER = 'ae5d4d9be2e3ee89c0fc94a326aaefd8412c55d916bef6f7d28c88ebf771af7b'
 TRANSFORM = 'square-portrait-v1'
 WEAPON_TRANSFORM = 'equipment-detail-square-v4'
@@ -46,11 +99,14 @@ TRANSPARENT_AVATARS = {'manekin': 'UI_AvatarIcon_MannequinBoy', 'manekina': 'UI_
 CACHE.mkdir(parents=True, exist_ok=True)
 OUTPUT.mkdir(parents=True, exist_ok=False)
 
+
 def read(path):
     return read_content(path)
 
+
 def sha(content):
     return hashlib.sha256(content).hexdigest()
+
 
 def valid_image(content):
     if sha(content) == PLACEHOLDER:
@@ -60,17 +116,21 @@ def valid_image(content):
         raise ValueError('Image is blank or a nearly transparent server placeholder')
     return image
 
+
 agd_characters = read(AGD / 'characters.json')
 agd_weapons = read(AGD / 'weapons.json')
 agd_sets = read(AGD / 'sets.json')
 agd_skill_icons = read(AGD / 'skill-icons.json')
 agd_base_manekin = read(AGD / 'base-and-manekin.json')
-catalog = {key: [read(file) for file in sorted((ROOT / 'src/game-data/data' / folder).glob('*.json'))]
-           for key, folder in [('characters', 'characters'), ('weapons', 'weapons'), ('sets', 'artifact-sets')]}
+catalog = {
+    key: [read(file) for file in sorted((ROOT / 'src/game-data/data' / folder).glob('*.json'))]
+    for key, folder in [('characters', 'characters'), ('weapons', 'weapons'), ('sets', 'artifact-sets')]
+}
 previous = MANIFEST
 existing = {(item['kind'], item['key']): item for item in previous['assets']}
 
 SPRITE_TREES = {}
+
 
 def sprite_sources(filename):
     sources = []
@@ -85,11 +145,16 @@ def sprite_sources(filename):
             if tree and (tree.get('sha') != previous['sourceCommits'][name] or tree.get('truncated')):
                 raise ValueError(f'Unverified or truncated image tree: {name}')
             SPRITE_TREES[name] = tree['tree'] if tree else []
-        matches = [entry['path'] for entry in SPRITE_TREES[name]
-                   if entry['path'].startswith(repository['pathPrefix']) and entry['path'].endswith('/' + filename + '.png')]
+        matches = [
+            entry['path']
+            for entry in SPRITE_TREES[name]
+            if entry['path'].startswith(repository['pathPrefix']) and entry['path'].endswith('/' + filename + '.png')
+        ]
         if matches:
-            sources.append((None, f"https://raw.githubusercontent.com/{name}/{previous['sourceCommits'][name]}/{matches[0]}"))
+            commit = previous['sourceCommits'][name]
+            sources.append((None, f'https://raw.githubusercontent.com/{name}/{commit}/{matches[0]}'))
     return list(dict.fromkeys(sources))
+
 
 def icon_sources(filename):
     return list(dict.fromkeys([
@@ -98,8 +163,11 @@ def icon_sources(filename):
         (None, f'https://gi.yatta.moe/assets/UI/{filename}.png'),
     ]))
 
+
 def weapon_transform(entry):
     return CATALYST_TRANSFORM if entry.get('weaponType') == 'WEAPON_CATALYST' else WEAPON_TRANSFORM
+
+
 def expected_transform(kind, key, entry):
     if kind == 'characters':
         return 'square-transparent-v2' if key in TRANSPARENT_AVATARS else TRANSFORM
@@ -113,13 +181,49 @@ def expected_transform(kind, key, entry):
         return 'artifact-slot-vector-v1'
     return 'combat-glyph-contain-v2' if kind in ['buffs', 'stats'] else 'transparent-contain-hq-v1'
 
+
+def build_asset_metadata(kind, key, entry, url, source_bytes, original_size, image):
+    base = {
+        'kind': kind,
+        'key': key,
+        'id': entry['id'],
+        'name': entry['name'],
+        'element': entry.get('element'),
+        'bytes': None,
+        'sourceUrl': url,
+        'sourceBytes': source_bytes,
+        'sourceDimensions': original_size,
+        'dimensions': image.size,
+        'alphaMax': image.getchannel('A').getextrema()[1],
+    }
+    if kind == 'characters':
+        base['transform'] = 'square-transparent-v2' if key in TRANSPARENT_AVATARS else TRANSFORM
+    elif kind == 'weapons':
+        is_crop = 'UI_Gacha_' in url and entry['weaponType'] != 'WEAPON_CATALYST'
+        base['transform'] = weapon_transform(entry)
+        base['weaponType'] = entry['weaponType']
+        base['framing'] = 'full-art-detail-crop' if is_crop else 'native'
+    elif kind == 'elements':
+        base['transform'] = ELEMENT_TRANSFORM
+    elif kind == 'artifacts':
+        base['transform'] = ARTIFACT_TRANSFORM
+    else:
+        base['transform'] = expected_transform(kind, key, entry)
+        for field in ['character', 'slot', 'aliases', 'sourceFilename', 'sourceOverride']:
+            if field in entry:
+                base[field] = entry[field]
+    return base
+
+
 tasks = []
+ALTERNATE_FORM_RE = re.compile(r'^(aether|lumine|manekin|manekina)-(anemo|geo|electro|dendro|hydro|pyro|cryo)$')
+ARTIFACT_SLOTS = {'flower': 'flower', 'plume': 'feather', 'sands': 'sand', 'goblet': 'cup', 'circlet': 'head'}
 for kind, group, size in [('characters', 'characters', 128), ('weapons', 'weapons', 128), ('artifacts', 'sets', 128)]:
     for row in catalog[group]:
         entry = {**row, **row.get('identity', {})}
-        if kind == 'characters' and re.match(r'^(aether|lumine|manekin|manekina)-(anemo|geo|electro|dendro|hydro|pyro|cryo)$', entry['id']):
+        if kind == 'characters' and ALTERNATE_FORM_RE.match(entry['id']):
             continue  # Element forms reuse the base portrait in the runtime index.
-        variants = {'flower': 'flower', 'plume': 'feather', 'sands': 'sand', 'goblet': 'cup', 'circlet': 'head'} if kind == 'artifacts' else {'icon': 'icon'}
+        variants = ARTIFACT_SLOTS if kind == 'artifacts' else {'icon': 'icon'}
         for slot in variants:
             key = entry['id'] + ('-' + slot if kind == 'artifacts' else '')
             prior = existing.get((kind, key))
@@ -180,11 +284,27 @@ for kind, folder, fields in [
                 continue
             key = f'{character}-{field}'
             entry = {'id': key, 'name': details.get('name', key), 'character': character, 'slot': field}
-            if kind == 'skills' and field.startswith('passive') and field not in SCOPE['defaultCombatPassives'] and key not in SCOPE['extraCombatPassives']:
-                excluded.append({'kind': kind, 'key': key, 'name': entry['name'], 'reason': 'Non-combat utility/exploration passive; excluded by reviewed scope'})
+            is_excluded_passive = (
+                kind == 'skills'
+                and field.startswith('passive')
+                and field not in SCOPE['defaultCombatPassives']
+                and key not in SCOPE['extraCombatPassives']
+            )
+            if is_excluded_passive:
+                excluded.append({
+                    'kind': kind,
+                    'key': key,
+                    'name': entry['name'],
+                    'reason': 'Non-combat utility/exploration passive; excluded by reviewed scope',
+                })
                 continue
             if kind == 'skills' and field == 'combat1':
-                shared = normal_attacks.setdefault(filename, {'id': 'normal-' + filename.lower(), 'name': '通用普通攻击 · ' + filename, 'slot': 'combat1', 'aliases': []})
+                shared = normal_attacks.setdefault(filename, {
+                    'id': 'normal-' + filename.lower(),
+                    'name': '通用普通攻击 · ' + filename,
+                    'slot': 'combat1',
+                    'aliases': [],
+                })
                 shared['aliases'].append({'key': key, 'name': entry['name'], 'character': character, 'slot': field})
             else:
                 seen_skills.add((kind, key))
@@ -194,8 +314,11 @@ depot_id = str(agd_base_manekin['bindings']['manekin-pyro']['skillDepotId'])
 manekin_depot = agd_base_manekin['skillDepots'][depot_id]
 manekin_skills_map = agd_base_manekin['skills']
 manekin_text_map = agd_base_manekin['textMap']
+
+
 def clean_manekin_name(text_hash, fallback):
     return re.sub(r'<[^>]+>', '', manekin_text_map.get(str(text_hash), '')).strip() or fallback
+
 
 normal_icon = manekin_skills_map[str(manekin_depot['skills'][0])].get('skillIcon')
 if normal_icon and normal_icon in normal_attacks:
@@ -203,23 +326,41 @@ if normal_icon and normal_icon in normal_attacks:
     for manekin_id in ['manekin', 'manekina']:
         alias_key = f'{manekin_id}-combat1'
         if alias_key not in existing_aliases:
-            normal_attacks[normal_icon]['aliases'].append({'key': alias_key, 'name': alias_key, 'character': manekin_id, 'slot': 'combat1'})
+            normal_attacks[normal_icon]['aliases'].append({
+                'key': alias_key,
+                'name': alias_key,
+                'character': manekin_id,
+                'slot': 'combat1',
+            })
 
-for field, filename, name in [
-    ('combat2', manekin_skills_map[str(manekin_depot['skills'][1])].get('skillIcon', ''), clean_manekin_name(manekin_skills_map[str(manekin_depot['skills'][1])].get('nameTextMapHash'), 'manekin-combat2')),
-    ('combat3', manekin_skills_map[str(manekin_depot['energySkill'])].get('skillIcon', ''), clean_manekin_name(manekin_skills_map[str(manekin_depot['energySkill'])].get('nameTextMapHash'), 'manekin-combat3')),
+manekin_combat2 = manekin_skills_map[str(manekin_depot['skills'][1])]
+manekin_combat3 = manekin_skills_map[str(manekin_depot['energySkill'])]
+manekin_entries = [
+    ('combat2', manekin_combat2.get('skillIcon', ''), clean_manekin_name(manekin_combat2.get('nameTextMapHash'), 'manekin-combat2')),
+    ('combat3', manekin_combat3.get('skillIcon', ''), clean_manekin_name(manekin_combat3.get('nameTextMapHash'), 'manekin-combat3')),
     *[
         (f'passive{index}', item.get('icon', ''), clean_manekin_name(item.get('nameTextMapHash'), f'manekin-passive{index}'))
         for index, item in enumerate(manekin_depot.get('passives', []), start=1)
     ],
-]:
+]
+for field, filename, name in manekin_entries:
     if not filename or filename == 'None':
         continue
-    if field.startswith('passive') and field not in SCOPE['defaultCombatPassives'] and f'manekin-{field}' not in SCOPE['extraCombatPassives']:
+    is_excluded_passive = (
+        field.startswith('passive')
+        and field not in SCOPE['defaultCombatPassives']
+        and f'manekin-{field}' not in SCOPE['extraCombatPassives']
+    )
+    if is_excluded_passive:
         for who in ['manekin', 'manekina']:
             key = f'{who}-{field}'
             if all(existing_item['key'] != key for existing_item in excluded):
-                excluded.append({'kind': 'skills', 'key': key, 'name': name, 'reason': 'Non-combat utility/exploration passive; excluded by reviewed scope'})
+                excluded.append({
+                    'kind': 'skills',
+                    'key': key,
+                    'name': name,
+                    'reason': 'Non-combat utility/exploration passive; excluded by reviewed scope',
+                })
         continue
     key = f'manekin-{field}'
     entry = {
@@ -249,6 +390,7 @@ for entry in previous['assets']:
         continue
     tasks.append(('stats', entry['id'], entry, [(None, entry['sourceUrl'])], 128))
 
+
 def convert(task):
     kind, key, entry, sources, size = task
     if kind in ['stats', 'artifactSlots']:
@@ -266,12 +408,21 @@ def convert(task):
         path = ROOT / prior['file']
         if path.exists():
             try:
-                checked = valid_image(path.read_bytes())
+                raw_bytes = path.read_bytes()
+                checked = valid_image(raw_bytes)
                 destination = game_folder(kind) / f'{key}.webp'
                 destination.parent.mkdir(parents=True, exist_ok=True)
                 if path != destination:
-                    destination.write_bytes(path.read_bytes())
-                return {**prior, **({'weaponType': entry['weaponType'], 'framing': prior.get('framing', 'native')} if kind == 'weapons' else {}), **({'aliases': entry['aliases']} if entry.get('aliases') else {}), 'sourceUrl': prior['sourceUrl'], 'file': 'assets/' + destination.relative_to(OUTPUT).as_posix(), 'alphaMax': checked.getchannel('A').getextrema()[1]}, None
+                    destination.write_bytes(raw_bytes)
+                merged = {
+                    **prior,
+                    **({'weaponType': entry['weaponType'], 'framing': prior.get('framing', 'native')} if kind == 'weapons' else {}),
+                    **({'aliases': entry['aliases']} if entry.get('aliases') else {}),
+                    'sourceUrl': prior['sourceUrl'],
+                    'file': 'assets/' + destination.relative_to(OUTPUT).as_posix(),
+                    'alphaMax': checked.getchannel('A').getextrema()[1],
+                }
+                return merged, None
             except ValueError:
                 pass
     for local, url in sources:
@@ -309,7 +460,8 @@ def convert(task):
                     if entry.get('weaponType') != 'WEAPON_CATALYST' and 'UI_Gacha_' in url:
                         # Fallback to the upper decorative/guard region of full art.
                         edge = round(max(image.size) * 0.64)
-                        image = image.crop((max(0, image.width - edge), 0, max(0, image.width - edge) + edge, edge))
+                        left = max(0, image.width - edge)
+                        image = image.crop((left, 0, left + edge, edge))
                 if kind in ['buffs', 'stats', 'artifactSlots']:
                     image = ImageOps.contain(image, (size, size), Image.Resampling.LANCZOS)
                 else:
@@ -320,15 +472,20 @@ def convert(task):
                     image = canvas
             destination = game_folder(kind) / f'{key}.webp'
             destination.parent.mkdir(parents=True, exist_ok=True)
-            image.save(destination, 'WEBP', quality=90 if kind == 'elements' else 88 if kind in ['weapons', 'artifacts'] else 88 if kind in ['skills', 'constellations', 'buffs', 'stats'] else 76, method=6, exact=True)
+            webp_quality = 90 if kind == 'elements' else 88 if kind in ['weapons', 'artifacts', 'skills', 'constellations', 'buffs', 'stats'] else 76
+            image.save(destination, 'WEBP', quality=webp_quality, method=6, exact=True)
             content = destination.read_bytes()
             valid_image(content)
             if len(content) > 32768:
                 raise ValueError('Compressed icon exceeds 32 KiB')
-            return {'kind': kind, 'key': key, 'id': entry['id'], 'name': entry['name'], 'element': entry.get('element'), 'file': 'assets/' + destination.relative_to(OUTPUT).as_posix(), 'bytes': len(content), 'sourceUrl': url, 'sourceBytes': len(source), 'sourceDimensions': original_size, 'dimensions': image.size, 'alphaMax': image.getchannel('A').getextrema()[1], **({'transform': 'square-transparent-v2' if key in TRANSPARENT_AVATARS else TRANSFORM} if kind == 'characters' else {'transform': weapon_transform(entry), 'weaponType': entry['weaponType'], 'framing': 'full-art-detail-crop' if 'UI_Gacha_' in url and entry['weaponType'] != 'WEAPON_CATALYST' else 'native'} if kind == 'weapons' else {'transform': ELEMENT_TRANSFORM} if kind == 'elements' else {'transform': ARTIFACT_TRANSFORM} if kind == 'artifacts' else {'transform': expected_transform(kind, key, entry), **{field: entry[field] for field in ['character', 'slot', 'aliases', 'sourceFilename', 'sourceOverride'] if field in entry}})}, None
+            meta = build_asset_metadata(kind, key, entry, url, len(source), original_size, image)
+            meta['file'] = 'assets/' + destination.relative_to(OUTPUT).as_posix()
+            meta['bytes'] = len(content)
+            return meta, None
         except Exception as error:
             failures.append(str(error))
     return None, {'kind': kind, 'key': key, 'reason': '; '.join(failures) or 'No image address in pinned reference'}
+
 
 # Explicit supplements override missing reference image addresses and add newly adopted skills.
 for entry in previous['assets']:
@@ -355,6 +512,13 @@ if total > 16 * 1024 * 1024:
     raise RuntimeError('Offline icon library exceeds 16 MiB')
 assets.sort(key=lambda asset: (asset['kind'], asset['key']))
 manifest = {**previous, 'totalBytes': total, 'assets': assets, 'excluded': excluded}
-(OUTPUT / 'missing-icons.json').write_bytes((json.dumps(missing,ensure_ascii=False,indent=2)+'\n').encode())
+(OUTPUT / 'missing-icons.json').write_bytes((json.dumps(missing, ensure_ascii=False, indent=2) + '\n').encode())
 write_candidate(OUTPUT, manifest)
-print(json.dumps({'icons': len(assets), 'bytes': total, 'missing': len(missing), 'excludedPassives': len(excluded), 'sharedNormalAttackIcons': len(normal_attacks)}, ensure_ascii=True))
+summary = {
+    'icons': len(assets),
+    'bytes': total,
+    'missing': len(missing),
+    'excludedPassives': len(excluded),
+    'sharedNormalAttackIcons': len(normal_attacks),
+}
+print(json.dumps(summary, ensure_ascii=True))

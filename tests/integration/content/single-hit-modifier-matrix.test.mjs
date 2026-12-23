@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { auditSingleHitModifiers } from '../../../tools/lib/audit/calculation/single-hit-modifier-matrix.mjs';
 import { createRuntimeCatalog } from '../../../tools/lib/catalog/runtime-catalog.mjs';
-import { loadContentSchema } from '../../../tools/lib/catalog/load-content-schema.mjs';
-import { auditBuild, auditHit, fact, novice, number, setAuditDefaults } from '../../../tools/lib/audit/roster/roster-audit-settings.mjs';
+import { loadWorkspaceModule, loadWorkspaceModules } from '../../../tools/lib/shared/module-loader.mjs';
+import { auditBuild, auditHit, fact, novice, number, setAuditDefaults } from '../../../tools/lib/audit/shared/audit-harness.mjs';
 
 test('ordinary hits respect modifier scope, stacking, recipients, resistance and crit selection across the catalog', async t => {
   const catalog = await createRuntimeCatalog();
-  const engine = await loadContentSchema('/src/engine/src/index.ts');
+  const engine = await loadWorkspaceModule('/src/engine/src/index.ts');
   const get = (group, ids) => Promise.all(ids.map(id => catalog.get(group, id)));
   const characters = await get('characters', catalog.inventory.characters);
   const weaponControls = ['rust', 'thestringless', 'theblacksword', 'wolfsgravestone', 'tomeoftheeternalflow', 'staffofhoma'];
@@ -91,9 +91,13 @@ test('ordinary hits respect modifier scope, stacking, recipients, resistance and
 
 test('timeline recorded zero targets contribute no damage, without changing omitted counts', async () => {
   const catalog = await createRuntimeCatalog({ characters: ['amber'], weapons: ['huntersbow'], sets: [], actions: [] });
-  const engine = await loadContentSchema('/src/engine/src/index.ts');
-  const { createEmptyProject } = await loadContentSchema('/src/web/src/domain/workbench/project-mutations.ts');
-  const { addActorFromBuild, addSkillHit, defaultEnemy } = await loadContentSchema('/src/web/src/domain/workbench/project-mutations.ts');
+  const [
+    engine,
+    { createEmptyProject, addActorFromBuild, addSkillHit, defaultEnemy },
+  ] = await loadWorkspaceModules([
+    '/src/engine/src/index.ts',
+    '/src/web/src/domain/workbench/project-mutations.ts',
+  ]);
   const project = createEmptyProject(); project.enemy = defaultEnemy();
   const actor = addActorFromBuild(project, auditBuild(await catalog.get('characters', 'amber'), await catalog.get('weapons', 'huntersbow')));
   const id = addSkillHit(project, actor, 'amber.normal', 0, 1000, { crit: 'noncritical', reaction: 'none' });
@@ -120,7 +124,7 @@ test('Inazuma single hits use the selected plunge or absorption and one Declensi
     sets: [],
     actions: [],
   });
-  const engine = await loadContentSchema('/src/engine/src/index.ts');
+  const engine = await loadWorkspaceModule('/src/engine/src/index.ts');
   const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-8, JSON.stringify({ actual, expected }));
   const read = async (id, weaponId, constellation, ascension) => {
     const character = await catalog.get('characters', id);

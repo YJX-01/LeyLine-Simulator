@@ -2,8 +2,8 @@ import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import { readContentSource } from '../../../tools/lib/catalog/content-source.mjs';
 import { createRuntimeCatalog } from '../../../tools/lib/catalog/runtime-catalog.mjs';
-import { loadContentSchema } from '../../../tools/lib/catalog/load-content-schema.mjs';
-import { auditBuild, auditHit, setGateFacts } from '../../../tools/lib/audit/roster/roster-audit-settings.mjs';
+import { loadWorkspaceModule } from '../../../tools/lib/shared/module-loader.mjs';
+import { auditBuild, auditHit, setGateFacts } from '../../../tools/lib/audit/shared/audit-harness.mjs';
 
 test('Mualani bite applies target decay after base additions at C0 and C1', async () => {
   const source = readContentSource('src/game-data/data/characters/mualani.json');
@@ -12,7 +12,8 @@ test('Mualani bite applies target decay after base additions at C0 and C1', asyn
   assert.match(source.constellations[0].description, /生命值上限的66%.*伤害衰减规则/s);
   // gcsim's independently implemented shockwave multiplier uses 14% per additional target, floored at 72%.
   // https://github.com/genshinsim/gcsim/blob/main/internal/characters/mualani/attack.go#L138-L160
-  const catalog = await createRuntimeCatalog(), engine = await loadContentSchema('/src/engine/src/index.ts');
+  const catalog = await createRuntimeCatalog();
+  const engine = await loadWorkspaceModule('/src/engine/src/index.ts');
   const character = await catalog.get('characters', 'mualani'), weapon = await catalog.get('weapons', 'apprenticesnotes');
   const talent = character.talents.find(row => row.id === 'mualani.skill'), hit = talent.hits.find(row => row.id === 'mualani.skill.param1');
   const missile = talent.hits.find(row => row.id === 'mualani.skill.shark-missile');

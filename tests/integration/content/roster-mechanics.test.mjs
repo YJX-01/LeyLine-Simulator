@@ -2,17 +2,17 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { createRuntimeCatalog } from '../../../tools/lib/catalog/runtime-catalog.mjs';
-import { loadContentSchema } from '../../../tools/lib/catalog/load-content-schema.mjs';
+import { loadWorkspaceModule, loadWorkspaceModules } from '../../../tools/lib/shared/module-loader.mjs';
 import { readContentSource } from '../../../tools/lib/catalog/content-source.mjs';
-import { catalogPlugin } from '../../../tools/scripts/build/catalog-plugin.mjs';
+import { catalogPlugin } from '../../../tools/lib/build/catalog-plugin.mjs';
 import { auditSetConditions } from '../../../tools/lib/audit/calculation/set-condition-audit.mjs';
-import { auditBuild, auditHit } from '../../../tools/lib/audit/roster/roster-evaluation.mjs';
-import { setAuditDefaults, setGateFacts } from '../../../tools/lib/audit/roster/roster-audit-settings.mjs';
+import { auditBuild, auditHit, setAuditDefaults, setGateFacts } from '../../../tools/lib/audit/shared/audit-harness.mjs';
 
-const catalog = await createRuntimeCatalog(), engine = await loadContentSchema('/src/engine/src/index.ts');
+const catalog = await createRuntimeCatalog();
+const engine = await loadWorkspaceModule('/src/engine/src/index.ts');
 const fixtureModules = new Map();
 function loadFixtureModule(path) {
-  if (!fixtureModules.has(path)) fixtureModules.set(path, loadContentSchema(path));
+  if (!fixtureModules.has(path)) fixtureModules.set(path, loadWorkspaceModule(path));
   return fixtureModules.get(path);
 }
 
@@ -428,9 +428,11 @@ test('normal attack conversion and stance multipliers use the relevant skill and
 
 const inventoryFile = new URL('../../../.references/artifacts_mona.json', import.meta.url);
 test('two recorded equipment selections give Nahida a real team maximum of 800 and 1200', { skip: !existsSync(inventoryFile) }, async () => {
-  const { createAccount } = await loadContentSchema('/src/web/src/domain/account/account.ts');
-  const { previewMonaImport } = await loadContentSchema('/src/web/src/domain/imports/mona-import.ts', [catalogPlugin()]);
-  const { calculationArtifact } = await loadContentSchema('/src/web/src/domain/account/build-snapshot.ts', [catalogPlugin()]);
+  const [{ createAccount }, { previewMonaImport }, { calculationArtifact }] = await loadWorkspaceModules([
+    '/src/web/src/domain/account/account.ts',
+    '/src/web/src/domain/imports/mona-import.ts',
+    '/src/web/src/domain/account/build-snapshot.ts',
+  ], { plugins: [catalogPlugin()] });
   const catalogSets = await Promise.all(catalog.inventory.sets.map(id => catalog.get('sets', id)));
   const holder = { ...await build('kaedeharakazuha', 'silverlight'), refinement: 5 };
   const contents = readFileSync(inventoryFile, 'utf8'), recording = JSON.parse(contents);
@@ -876,7 +878,7 @@ test('Cyno C6 Jackal bolts choose the variant by Together We Rise', async () => 
 test('Rosaria ice lance uses the burst cast snapshot and standalone preview supplies a capture', async () => {
   const { createEmptyProject } = await loadFixtureModule('/src/web/src/domain/workbench/project-mutations.ts');
   const { addActorFromBuild, addSkillAction, addSkillHit, defaultEnemy } = await loadFixtureModule('/src/web/src/domain/workbench/project-mutations.ts');
-  const { prepareCalculatorEvaluationProject } = await loadContentSchema('/src/web/src/domain/calculator/index.ts', [catalogPlugin()]);
+  const { prepareCalculatorEvaluationProject } = await loadWorkspaceModule('/src/web/src/domain/calculator/index.ts', { plugins: [catalogPlugin()] });
   const rosaria = await build('rosaria', 'beginnersprotector');
   const read = (index, useAction) => {
     const project = createEmptyProject();
@@ -909,7 +911,7 @@ test('Rosaria ice lance uses the burst cast snapshot and standalone preview supp
 test('Skirk C6 follow-ups expose three equal single hits and require Sevenfold Flash', async () => {
   const { createEmptyProject } = await loadFixtureModule('/src/web/src/domain/workbench/project-mutations.ts');
   const { addActorFromBuild, addSkillHit, defaultEnemy } = await loadFixtureModule('/src/web/src/domain/workbench/project-mutations.ts');
-  const { prepareCalculatorEvaluationProject } = await loadContentSchema('/src/web/src/domain/calculator/index.ts', [catalogPlugin()]);
+  const { prepareCalculatorEvaluationProject } = await loadWorkspaceModule('/src/web/src/domain/calculator/index.ts', { plugins: [catalogPlugin()] });
   const skirk = { ...await build('skirk', 'dullblade'), constellation: 6 };
   const skill = skirk.character.talents.find(talent => talent.id === 'skirk.skill');
   for (const [suffix, category] of [

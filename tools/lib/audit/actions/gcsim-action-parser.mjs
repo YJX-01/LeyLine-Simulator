@@ -40,6 +40,17 @@ export const GCSIM_ACTION_TO_CANCEL = {
 };
 
 const TRAVELER_ELEMENTS = ['anemo', 'geo', 'electro', 'dendro', 'hydro', 'pyro', 'cryo'];
+const ACTION_FILE_NAMES = [
+  'attack.go',
+  'charge.go',
+  'aimed.go',
+  'plunge.go',
+  'skill.go',
+  'burst.go',
+  'dash.go',
+  'jump.go',
+  'walk.go',
+];
 
 export function resolveTravelerInfo(charId) {
   const match = charId.match(/^(aether|lumine)(?:-(anemo|geo|electro|dendro|hydro|pyro|cryo))?$/);
@@ -49,12 +60,51 @@ export function resolveTravelerInfo(charId) {
   return { sibling, element, gender: sibling === 'aether' ? 0 : 1 };
 }
 
+function isRelevantAuxFile(fn) {
+  return fn === 'config.yml' || (fn.endsWith('.go') && !fn.endsWith('_test.go'));
+}
+
+function readLocalGoFiles(dir, files, includeAuxiliary) {
+  const list = includeAuxiliary ? readdirSync(dir).filter(isRelevantAuxFile) : ACTION_FILE_NAMES;
+  for (const fn of list) {
+    const full = resolve(dir, fn);
+    if (existsSync(full)) files[fn] = readFileSync(full, 'utf8');
+  }
+}
+
+function readPrGoFiles(gcsimRoot, ref, key, files, includeAuxiliary) {
+  let list = ACTION_FILE_NAMES;
+  if (includeAuxiliary) {
+    try {
+      const out = execFileSync(
+        'git',
+        ['-C', gcsimRoot, 'ls-tree', '--name-only', ref, `internal/characters/${key}/`],
+        { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
+      );
+      list = out.split(/\r?\n/).map(s => s.split('/').pop()).filter(fn => fn && isRelevantAuxFile(fn));
+    } catch {
+      list = ACTION_FILE_NAMES;
+    }
+  }
+  for (const fn of list) {
+    try {
+      const txt = execFileSync(
+        'git',
+        ['-C', gcsimRoot, 'show', `${ref}:internal/characters/${key}/${fn}`],
+        { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
+      );
+      if (txt) files[fn] = txt;
+    } catch {
+      // file absent on branch
+    }
+  }
+}
+
 export function loadGcsimFilesForCharacter(root, charId, options = {}) {
   const gcsimRoot = resolve(root, '.references/gcsim');
   if (!existsSync(gcsimRoot)) return null;
 
   const includeAuxiliary = Boolean(options.includeAuxiliary);
-  const actionFileNames = ['attack.go', 'charge.go', 'aimed.go', 'plunge.go', 'skill.go', 'burst.go', 'dash.go', 'jump.go', 'walk.go'];
   const files = {};
   let sourcePrefix = '';
   let key = GCSIM_KEY_ALIASES[charId] ?? charId;
@@ -70,58 +120,24 @@ export function loadGcsimFilesForCharacter(root, charId, options = {}) {
       sourcePrefix = `gcsim:internal/characters/traveler/common/${traveler.element}`;
       const list = includeAuxiliary
         ? readdirSync(commonDir).filter(fn => fn.endsWith('.go') && !fn.endsWith('_test.go'))
-        : actionFileNames;
+        : ACTION_FILE_NAMES;
       for (const fn of list) {
         const full = resolve(commonDir, fn);
         if (existsSync(full)) files[fn] = readFileSync(full, 'utf8');
       }
     }
     if (includeAuxiliary && existsSync(siblingDir)) {
-      for (const fn of readdirSync(siblingDir)) {
-        if (fn === 'config.yml' || (fn.endsWith('.go') && !fn.endsWith('_test.go'))) {
-          files[fn] = readFileSync(resolve(siblingDir, fn), 'utf8');
-        }
-      }
+      readLocalGoFiles(siblingDir, files, true);
     }
   } else {
     const charDir = resolve(gcsimRoot, 'internal/characters', key);
     if (existsSync(charDir)) {
       sourcePrefix = `gcsim:internal/characters/${key}`;
-      const list = includeAuxiliary
-        ? readdirSync(charDir).filter(fn => fn === 'config.yml' || (fn.endsWith('.go') && !fn.endsWith('_test.go')))
-        : actionFileNames;
-      for (const fn of list) {
-        const full = resolve(charDir, fn);
-        if (existsSync(full)) files[fn] = readFileSync(full, 'utf8');
-      }
+      readLocalGoFiles(charDir, files, includeAuxiliary);
     } else if (GCSIM_PR_REFS[charId]) {
       const ref = GCSIM_PR_REFS[charId];
       sourcePrefix = `gcsim:${ref}:internal/characters/${key}`;
-      let list = actionFileNames;
-      if (includeAuxiliary) {
-        try {
-          const out = execFileSync(
-            'git',
-            ['-C', gcsimRoot, 'ls-tree', '--name-only', ref, `internal/characters/${key}/`],
-            { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
-          );
-          list = out.split(/\r?\n/).map(s => s.split('/').pop()).filter(fn => fn && (fn === 'config.yml' || (fn.endsWith('.go') && !fn.endsWith('_test.go'))));
-        } catch {
-          list = actionFileNames;
-        }
-      }
-      for (const fn of list) {
-        try {
-          const txt = execFileSync(
-            'git',
-            ['-C', gcsimRoot, 'show', `${ref}:internal/characters/${key}/${fn}`],
-            { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
-          );
-          if (txt) files[fn] = txt;
-        } catch {
-          // file absent on branch
-        }
-      }
+      readPrGoFiles(gcsimRoot, ref, key, files, includeAuxiliary);
     }
   }
 
@@ -138,8 +154,9 @@ export function stripGoComments(code) {
 function findMatchingBrace(str, openIdx) {
   let depth = 0;
   for (let i = openIdx; i < str.length; i++) {
-    if (str[i] === '{') depth++;
-    else if (str[i] === '}') {
+    if (str[i] === '{') {
+      depth++;
+    } else if (str[i] === '}') {
       depth--;
       if (depth === 0) return i;
     }
@@ -153,9 +170,11 @@ function splitTopLevelCommas(str) {
   let start = 0;
   for (let i = 0; i < str.length; i++) {
     const ch = str[i];
-    if (ch === '{' || ch === '(' || ch === '[') depth++;
-    else if (ch === '}' || ch === ')' || ch === ']') depth--;
-    else if (ch === ',' && depth === 0) {
+    if (ch === '{' || ch === '(' || ch === '[') {
+      depth++;
+    } else if (ch === '}' || ch === ')' || ch === ']') {
+      depth--;
+    } else if (ch === ',' && depth === 0) {
       parts.push(str.slice(start, i).trim());
       start = i + 1;
     }
@@ -177,7 +196,6 @@ export function evalGoNumericExpr(rawExpr, env = { scalars: {}, arrays: {} }) {
   let expr = stripGoComments(String(rawExpr)).trim();
   if (!expr) return null;
 
-  // Resolve len(ident) and len(ident[idx]) first
   expr = expr.replace(/len\(\s*([A-Za-z_]\w*)(?:\[([^\]]+)\])?\s*\)/g, (_, name, idxExpr) => {
     const arr = env.arrays?.[name];
     if (!Array.isArray(arr)) return 'NaN';
@@ -187,7 +205,6 @@ export function evalGoNumericExpr(rawExpr, env = { scalars: {}, arrays: {} }) {
     return String(arr[Math.trunc(idx)].length);
   });
 
-  // Resolve array element access: ident[a][b] or ident[a]
   for (let pass = 0; pass < 4; pass++) {
     const next = expr.replace(/\b([A-Za-z_]\w*)\[([^\[\]]+)\](?:\[([^\[\]]+)\])?/g, (full, name, i1, i2) => {
       const arr = env.arrays?.[name];
@@ -195,9 +212,7 @@ export function evalGoNumericExpr(rawExpr, env = { scalars: {}, arrays: {} }) {
       const idx1 = evalGoNumericExpr(i1, env);
       if (idx1 === null) return full;
       const v1 = arr[Math.trunc(idx1)];
-      if (i2 === undefined) {
-        return typeof v1 === 'number' ? String(v1) : full;
-      }
+      if (i2 === undefined) return typeof v1 === 'number' ? String(v1) : full;
       if (!Array.isArray(v1)) return full;
       const idx2 = evalGoNumericExpr(i2, env);
       if (idx2 === null) return full;
@@ -208,12 +223,14 @@ export function evalGoNumericExpr(rawExpr, env = { scalars: {}, arrays: {} }) {
     expr = next;
   }
 
-  // Tokenize numbers (including leading-dot .03), identifiers, operators, parens
   const tokens = [];
   let pos = 0;
   while (pos < expr.length) {
     const ch = expr[pos];
-    if (/\s/.test(ch)) { pos++; continue; }
+    if (/\s/.test(ch)) {
+      pos++;
+      continue;
+    }
     const numMatch = expr.slice(pos).match(/^(?:\d+(?:\.\d*)?|\.\d+)/);
     if (numMatch) {
       tokens.push({ type: 'num', value: Number(numMatch[0]) });
@@ -267,7 +284,10 @@ export function evalGoNumericExpr(rawExpr, env = { scalars: {}, arrays: {} }) {
   }
 
   function parseUnary() {
-    if (peek()?.type === '+') { consume(); return parseUnary(); }
+    if (peek()?.type === '+') {
+      consume();
+      return parseUnary();
+    }
     if (peek()?.type === '-') {
       consume();
       const v = parseUnary();
@@ -279,7 +299,10 @@ export function evalGoNumericExpr(rawExpr, env = { scalars: {}, arrays: {} }) {
   function parsePrimary() {
     const t = peek();
     if (!t) return null;
-    if (t.type === 'num') { consume(); return t.value; }
+    if (t.type === 'num') {
+      consume();
+      return t.value;
+    }
     if (t.type === '(') {
       consume();
       const v = parseAddSub();
@@ -354,9 +377,8 @@ function parse2DBoolArray(body) {
 export function buildGoSymbolEnv(code) {
   const clean = stripGoComments(code);
   const env = { scalars: {}, arrays: {}, boolArrays: {} };
-
-  // Collect scalar const/var declarations
   const pendingScalars = [];
+
   for (const m of clean.matchAll(/\bconst\s+([A-Za-z_]\w*)\s*(?:(?:int|float64)\s*)?=\s*([^\n;]+)/g)) {
     pendingScalars.push([m[1], m[2].trim()]);
   }
@@ -367,11 +389,8 @@ export function buildGoSymbolEnv(code) {
       if (!trimmed) continue;
       const eq = trimmed.match(/^([A-Za-z_]\w*)\s*(?:[A-Za-z_][\w.*]*\s*)?=\s*(.+)$/);
       if (eq) {
-        if (/\biota\b/.test(eq[2])) {
-          env.scalars[eq[1]] = iotaVal++;
-        } else {
-          pendingScalars.push([eq[1], eq[2].trim()]);
-        }
+        if (/\biota\b/.test(eq[2])) env.scalars[eq[1]] = iotaVal++;
+        else pendingScalars.push([eq[1], eq[2].trim()]);
       } else if (/^[A-Za-z_]\w*$/.test(trimmed)) {
         env.scalars[trimmed] = iotaVal++;
       }
@@ -383,7 +402,6 @@ export function buildGoSymbolEnv(code) {
     }
   }
 
-  // Resolve scalars in multiple passes
   for (let pass = 0; pass < 5; pass++) {
     let progress = false;
     for (const [name, expr] of pendingScalars) {
@@ -397,16 +415,13 @@ export function buildGoSymbolEnv(code) {
     if (!progress) break;
   }
 
-  // Extract 1D and 2D numeric / bool arrays
   const arrayDeclRe = /\b([A-Za-z_]\w*)\s*=\s*(\[\](?:\[\])?(?:int|float64|bool))\{/g;
   for (const m of clean.matchAll(arrayDeclRe)) {
-    const name = m[1];
-    const typeSpec = m[2];
+    const [, name, typeSpec] = m;
     const braceStart = m.index + m[0].length - 1;
     const braceEnd = findMatchingBrace(clean, braceStart);
     if (braceEnd < 0) continue;
     const body = clean.slice(braceStart + 1, braceEnd);
-
     if (typeSpec === '[]int' || typeSpec === '[]float64') {
       const parsed = parse1DNumericArray(body, env);
       if (parsed) env.arrays[name] = parsed;
@@ -422,7 +437,6 @@ export function buildGoSymbolEnv(code) {
     }
   }
 
-  // One more scalar pass in case scalars referenced arrays
   for (const [name, expr] of pendingScalars) {
     if (Object.hasOwn(env.scalars, name)) continue;
     const val = evalGoNumericExpr(expr, env);
@@ -482,289 +496,246 @@ function extractFirstNumberVar(env, names) {
   return null;
 }
 
+function mergeFileEnv(pkgEnv, code) {
+  const fileEnv = buildGoSymbolEnv(code);
+  const env = {
+    scalars: { ...pkgEnv.scalars, ...fileEnv.scalars },
+    arrays: { ...pkgEnv.arrays, ...fileEnv.arrays },
+    boolArrays: { ...pkgEnv.boolArrays, ...fileEnv.boolArrays },
+  };
+  return { fileEnv, env };
+}
+
+function extractPerStepMatrix(raw, gender, roundValues) {
+  if (!Array.isArray(raw)) return [];
+  const normalize = v => (roundValues ? Math.round(v) : v);
+  if (gender !== null && Array.isArray(raw[gender]) && typeof raw[gender][0] === 'number') {
+    return raw[gender].map(v => [normalize(v)]);
+  }
+  if (Array.isArray(raw[0])) {
+    return raw.map(row => (roundValues ? row.map(normalize) : row));
+  }
+  if (typeof raw[0] === 'number') {
+    return raw.map(v => [normalize(v)]);
+  }
+  return [];
+}
+
+function setRefEntry(entries, key, parsed, hit, lands, source, extra = {}) {
+  entries.set(key, {
+    anim: parsed.anim,
+    hit,
+    lands,
+    cancels: parsed.cancels,
+    hitlagHalt: null,
+    source,
+    ...extra,
+  });
+}
+
+function parseNormalAttacks(refBundle, pkgEnv, entries) {
+  const code = refBundle.files['attack.go'];
+  if (!code) return;
+  const { gender } = refBundle;
+  const { env } = mergeFileEnv(pkgEnv, code);
+  const source = `${refBundle.sourcePrefix}/attack.go`;
+  const hitmarksPerStep = extractPerStepMatrix(env.arrays.attackHitmarks, gender, true);
+  const haltPerStep = extractPerStepMatrix(
+    env.arrays.attackHitlagHaltFrame ?? env.arrays.attackHitlagHaltFrames,
+    gender,
+    false,
+  );
+
+  for (let i = 0; i < 8; i++) {
+    const varExpr = gender !== null ? `attackFrames[${gender}][${i}]` : `attackFrames[${i}]`;
+    const parsed = parseSingleCancelBlock(code, varExpr, env)
+      ?? (gender !== null ? parseSingleCancelBlock(code, `attackFrames[${i}]`, env) : null);
+    if (!parsed) continue;
+    const stepHitmarks = hitmarksPerStep[i] ?? null;
+    const stepHalt = haltPerStep[i] ?? null;
+    const haltVal = stepHalt && stepHalt.length === 1 ? normalizeHaltFrames(stepHalt[0]) : null;
+    setRefEntry(
+      entries,
+      `normal:a${i + 1}`,
+      parsed,
+      stepHitmarks?.length ? stepHitmarks[stepHitmarks.length - 1] : null,
+      stepHitmarks?.length > 1 ? stepHitmarks : null,
+      source,
+      {
+        hitlagHalt: haltVal,
+        hitlagHalts: stepHalt ? stepHalt.map(normalizeHaltFrames) : null,
+      },
+    );
+  }
+}
+
+function parseChargedAttack(refBundle, pkgEnv, entries) {
+  const code = refBundle.files['charge.go'];
+  if (!code) return;
+  const { gender } = refBundle;
+  const { fileEnv, env } = mergeFileEnv(pkgEnv, code);
+  const source = `${refBundle.sourcePrefix}/charge.go`;
+
+  const parsed = (gender !== null ? parseSingleCancelBlock(code, `chargeFrames[${gender}]`, env) : null)
+    ?? parseSingleCancelBlock(code, 'chargeFrames', env);
+  if (!parsed) return;
+
+  let chargeLands = null;
+  if (Array.isArray(fileEnv.arrays.chargeHitmarks)) {
+    const row = gender !== null && Array.isArray(fileEnv.arrays.chargeHitmarks[gender])
+      ? fileEnv.arrays.chargeHitmarks[gender]
+      : fileEnv.arrays.chargeHitmarks;
+    if (typeof row[0] === 'number') chargeLands = row.map(v => Math.round(v));
+  }
+  const chargeHit = chargeLands?.length
+    ? chargeLands[chargeLands.length - 1]
+    : extractFirstNumberVar(fileEnv, ['chargeHitmark', 'hitmark']);
+
+  setRefEntry(
+    entries,
+    'charged:charged',
+    parsed,
+    chargeHit,
+    chargeLands && chargeLands.length > 1 ? chargeLands : null,
+    source,
+  );
+}
+
+function parseAimedShot(refBundle, pkgEnv, entries) {
+  const code = refBundle.files['aimed.go'];
+  if (!code) return;
+  const { env } = mergeFileEnv(pkgEnv, code);
+  const source = `${refBundle.sourcePrefix}/aimed.go`;
+
+  const hitmarks = Array.isArray(env.arrays.aimedHitmarks)
+    ? env.arrays.aimedHitmarks.map(v => Math.round(v))
+    : [];
+  const level0 = parseSingleCancelBlock(code, 'aimedFrames[0]', env);
+  const level1 = parseSingleCancelBlock(code, 'aimedFrames[1]', env);
+  const level2 = parseSingleCancelBlock(code, 'aimedFrames[2]', env);
+  const single = parseSingleCancelBlock(code, 'aimedFrames', env);
+
+  if (level0) setRefEntry(entries, 'aim:unaimed', level0, hitmarks[0] ?? null, null, source);
+  if (level2) {
+    if (level1) setRefEntry(entries, 'aim:aim-lv1', level1, hitmarks[1] ?? null, null, source);
+    setRefEntry(entries, 'aim:aim', level2, hitmarks[2] ?? null, null, source);
+  } else if (level1) {
+    setRefEntry(entries, 'aim:aim', level1, hitmarks[1] ?? null, null, source);
+  } else if (single) {
+    const hit = hitmarks[0] ?? extractFirstNumberVar(env, ['aimedHitmark', 'hitmark']);
+    setRefEntry(entries, 'aim:aim', single, hit, null, source);
+  }
+}
+
+function parseSkillActions(refBundle, pkgEnv, entries) {
+  const code = refBundle.files['skill.go'];
+  if (!code) return;
+  const { gender } = refBundle;
+  const { fileEnv, env } = mergeFileEnv(pkgEnv, code);
+  const source = `${refBundle.sourcePrefix}/skill.go`;
+
+  const tapHit = extractFirstNumberVar(fileEnv, [
+    'skillHitmark',
+    'skillInitHitmark',
+    'skillPressHitmark',
+    'pressHitmark',
+    'ousiaBubbleHitmark',
+    'hitmark',
+  ]);
+  const holdHit = extractFirstNumberVar(fileEnv, ['skillHoldHitmark', 'holdHitmark']);
+
+  const plain = (gender !== null ? parseSingleCancelBlock(code, `skillFrames[${gender}]`, env) : null)
+    ?? parseSingleCancelBlock(code, 'skillFrames', env);
+  if (plain) setRefEntry(entries, 'skill:tap', plain, tapHit, null, source);
+
+  const ousia = parseSingleCancelBlock(code, 'skillFrames[ousia]', env);
+  if (ousia) setRefEntry(entries, 'skill:tap', ousia, tapHit, null, source);
+
+  const pneuma = parseSingleCancelBlock(code, 'skillFrames[pneuma]', env);
+  if (pneuma) setRefEntry(entries, 'skill:pneuma', pneuma, null, null, source);
+
+  const press = parseSingleCancelBlock(code, 'skillPressFrames', env)
+    ?? parseSingleCancelBlock(code, 'skillTapFrames', env)
+    ?? (gender === null ? parseSingleCancelBlock(code, 'skillFrames[0]', env) : null);
+  if (press && !entries.has('skill:tap')) setRefEntry(entries, 'skill:tap', press, tapHit, null, source);
+
+  const hold = parseSingleCancelBlock(code, 'skillHoldFrames', env)
+    ?? (gender === null ? parseSingleCancelBlock(code, 'skillFrames[1]', env) : null);
+  if (hold) setRefEntry(entries, 'skill:hold', hold, holdHit, null, source);
+
+  const recast = parseSingleCancelBlock(code, 'skillRecastFrames', env);
+  if (recast) setRefEntry(entries, 'skill:recast', recast, null, null, source);
+}
+
+function parseBurstAction(refBundle, pkgEnv, entries) {
+  const code = refBundle.files['burst.go'];
+  if (!code) return;
+  const { gender } = refBundle;
+  const { fileEnv, env } = mergeFileEnv(pkgEnv, code);
+  const source = `${refBundle.sourcePrefix}/burst.go`;
+
+  const parsed = (gender !== null ? parseSingleCancelBlock(code, `burstFrames[${gender}]`, env) : null)
+    ?? parseSingleCancelBlock(code, 'burstFrames', env);
+  if (!parsed) return;
+
+  let burstLands = null;
+  if (Array.isArray(fileEnv.arrays.burstHitmarks) && typeof fileEnv.arrays.burstHitmarks[0] === 'number') {
+    burstLands = fileEnv.arrays.burstHitmarks.map(v => Math.round(v));
+  }
+  const burstHit = burstLands?.length
+    ? burstLands[burstLands.length - 1]
+    : extractFirstNumberVar(fileEnv, ['burstHitmark', 'hitmark']);
+
+  setRefEntry(
+    entries,
+    'burst:burst',
+    parsed,
+    burstHit,
+    burstLands && burstLands.length > 1 ? burstLands : null,
+    source,
+  );
+}
+
+function parsePlungeActions(refBundle, pkgEnv, entries) {
+  const code = refBundle.files['plunge.go'];
+  if (!code) return;
+  const { env } = mergeFileEnv(pkgEnv, code);
+  const source = `${refBundle.sourcePrefix}/plunge.go`;
+
+  const high = parseSingleCancelBlock(code, 'highPlungeFrames', env);
+  const low = parseSingleCancelBlock(code, 'lowPlungeFrames', env);
+  const highHit = extractFirstNumberVar(env, ['highPlungeHitmark', 'plungeHitmark']);
+  const lowHit = extractFirstNumberVar(env, ['lowPlungeHitmark']);
+  if (high) setRefEntry(entries, 'plunge:plunge', high, highHit, null, source);
+  if (low) setRefEntry(entries, 'plunge:low-plunge', low, lowHit, null, source);
+}
+
+function parseDashAction(refBundle, pkgEnv, entries) {
+  const code = refBundle.files['dash.go'];
+  if (!code) return;
+  const { env } = mergeFileEnv(pkgEnv, code);
+  const source = `${refBundle.sourcePrefix}/dash.go`;
+
+  const dash = parseSingleCancelBlock(code, 'dashFrames', env);
+  if (dash) {
+    setRefEntry(entries, 'dash:dash', dash, extractFirstNumberVar(env, ['dashHitmark', 'hitmark']), null, source);
+  }
+}
+
 export function parseGcsimReference(refBundle) {
   const entries = new Map();
-  const gender = refBundle.gender;
-
-  // Build shared package-level scalar/array env so cross-file constants work
   const allCode = Object.entries(refBundle.files)
     .filter(([fn]) => fn.endsWith('.go') && !fn.startsWith('zz_'))
     .map(([, txt]) => txt)
     .join('\n');
   const pkgEnv = buildGoSymbolEnv(allCode);
 
-  // 1. Normal attacks (attack.go)
-  if (refBundle.files['attack.go']) {
-    const code = refBundle.files['attack.go'];
-    const env = buildGoSymbolEnv(code);
-    env.scalars = { ...pkgEnv.scalars, ...env.scalars };
-    env.arrays = { ...pkgEnv.arrays, ...env.arrays };
-    env.boolArrays = { ...pkgEnv.boolArrays, ...env.boolArrays };
-    const source = `${refBundle.sourcePrefix}/attack.go`;
-
-    let hitmarksPerStep = [];
-    const rawHitmarks = env.arrays.attackHitmarks;
-    if (Array.isArray(rawHitmarks)) {
-      if (gender !== null && Array.isArray(rawHitmarks[gender]) && typeof rawHitmarks[gender][0] === 'number') {
-        hitmarksPerStep = rawHitmarks[gender].map(v => [Math.round(v)]);
-      } else if (Array.isArray(rawHitmarks[0])) {
-        hitmarksPerStep = rawHitmarks.map(row => row.map(v => Math.round(v)));
-      } else if (typeof rawHitmarks[0] === 'number') {
-        hitmarksPerStep = rawHitmarks.map(v => [Math.round(v)]);
-      }
-    }
-
-    let haltPerStep = [];
-    const rawHalt = env.arrays.attackHitlagHaltFrame ?? env.arrays.attackHitlagHaltFrames;
-    if (Array.isArray(rawHalt)) {
-      if (gender !== null && Array.isArray(rawHalt[gender]) && typeof rawHalt[gender][0] === 'number') {
-        haltPerStep = rawHalt[gender].map(v => [v]);
-      } else if (Array.isArray(rawHalt[0])) {
-        haltPerStep = rawHalt;
-      } else if (typeof rawHalt[0] === 'number') {
-        haltPerStep = rawHalt.map(v => [v]);
-      }
-    }
-
-    for (let i = 0; i < 8; i++) {
-      const varExpr = gender !== null ? `attackFrames[${gender}][${i}]` : `attackFrames[${i}]`;
-      const parsed = parseSingleCancelBlock(code, varExpr, env)
-        ?? (gender !== null ? parseSingleCancelBlock(code, `attackFrames[${i}]`, env) : null);
-      if (!parsed) continue;
-      const stepHitmarks = hitmarksPerStep[i] ?? null;
-      const stepHalt = haltPerStep[i] ?? null;
-      const haltVal = stepHalt && stepHalt.length === 1 ? normalizeHaltFrames(stepHalt[0]) : null;
-      entries.set(`normal:a${i + 1}`, {
-        anim: parsed.anim,
-        hit: stepHitmarks?.length ? stepHitmarks[stepHitmarks.length - 1] : null,
-        lands: stepHitmarks?.length > 1 ? stepHitmarks : null,
-        cancels: parsed.cancels,
-        hitlagHalt: haltVal,
-        hitlagHalts: stepHalt ? stepHalt.map(normalizeHaltFrames) : null,
-        source,
-      });
-    }
-  }
-
-  // 2. Charged attack (charge.go)
-  if (refBundle.files['charge.go']) {
-    const code = refBundle.files['charge.go'];
-    const fileEnv = buildGoSymbolEnv(code);
-    const env = {
-      scalars: { ...pkgEnv.scalars, ...fileEnv.scalars },
-      arrays: { ...pkgEnv.arrays, ...fileEnv.arrays },
-      boolArrays: { ...pkgEnv.boolArrays, ...fileEnv.boolArrays },
-    };
-    const source = `${refBundle.sourcePrefix}/charge.go`;
-
-    const parsed = (gender !== null ? parseSingleCancelBlock(code, `chargeFrames[${gender}]`, env) : null)
-      ?? parseSingleCancelBlock(code, 'chargeFrames', env);
-    let chargeLands = null;
-    if (Array.isArray(fileEnv.arrays.chargeHitmarks)) {
-      const row = gender !== null && Array.isArray(fileEnv.arrays.chargeHitmarks[gender])
-        ? fileEnv.arrays.chargeHitmarks[gender]
-        : fileEnv.arrays.chargeHitmarks;
-      if (typeof row[0] === 'number') chargeLands = row.map(v => Math.round(v));
-    }
-    const chargeHit = chargeLands?.length
-      ? chargeLands[chargeLands.length - 1]
-      : extractFirstNumberVar(fileEnv, ['chargeHitmark', 'hitmark']);
-
-    if (parsed) {
-      entries.set('charged:charged', {
-        anim: parsed.anim,
-        hit: chargeHit,
-        lands: chargeLands && chargeLands.length > 1 ? chargeLands : null,
-        cancels: parsed.cancels,
-        hitlagHalt: null,
-        source,
-      });
-    }
-  }
-
-  // 3. Aimed shot (aimed.go)
-  if (refBundle.files['aimed.go']) {
-    const code = refBundle.files['aimed.go'];
-    const env = buildGoSymbolEnv(code);
-    env.scalars = { ...pkgEnv.scalars, ...env.scalars };
-    env.arrays = { ...pkgEnv.arrays, ...env.arrays };
-    const source = `${refBundle.sourcePrefix}/aimed.go`;
-
-    const hitmarks = Array.isArray(env.arrays.aimedHitmarks)
-      ? env.arrays.aimedHitmarks.map(v => Math.round(v))
-      : [];
-    const level0 = parseSingleCancelBlock(code, 'aimedFrames[0]', env);
-    const level1 = parseSingleCancelBlock(code, 'aimedFrames[1]', env);
-    const level2 = parseSingleCancelBlock(code, 'aimedFrames[2]', env);
-    const single = parseSingleCancelBlock(code, 'aimedFrames', env);
-
-    if (level0) {
-      entries.set('aim:unaimed', {
-        anim: level0.anim,
-        hit: hitmarks[0] ?? null,
-        lands: null,
-        cancels: level0.cancels,
-        hitlagHalt: null,
-        source,
-      });
-    }
-    if (level2) {
-      if (level1) {
-        entries.set('aim:aim-lv1', {
-          anim: level1.anim,
-          hit: hitmarks[1] ?? null,
-          lands: null,
-          cancels: level1.cancels,
-          hitlagHalt: null,
-          source,
-        });
-      }
-      entries.set('aim:aim', {
-        anim: level2.anim,
-        hit: hitmarks[2] ?? null,
-        lands: null,
-        cancels: level2.cancels,
-        hitlagHalt: null,
-        source,
-      });
-    } else if (level1) {
-      entries.set('aim:aim', {
-        anim: level1.anim,
-        hit: hitmarks[1] ?? null,
-        lands: null,
-        cancels: level1.cancels,
-        hitlagHalt: null,
-        source,
-      });
-    } else if (single) {
-      entries.set('aim:aim', {
-        anim: single.anim,
-        hit: hitmarks[0] ?? extractFirstNumberVar(env, ['aimedHitmark', 'hitmark']),
-        lands: null,
-        cancels: single.cancels,
-        hitlagHalt: null,
-        source,
-      });
-    }
-  }
-
-  // 4. Skill (skill.go)
-  if (refBundle.files['skill.go']) {
-    const code = refBundle.files['skill.go'];
-    const fileEnv = buildGoSymbolEnv(code);
-    const env = {
-      scalars: { ...pkgEnv.scalars, ...fileEnv.scalars },
-      arrays: { ...pkgEnv.arrays, ...fileEnv.arrays },
-      boolArrays: { ...pkgEnv.boolArrays, ...fileEnv.boolArrays },
-    };
-    const source = `${refBundle.sourcePrefix}/skill.go`;
-
-    const tapHit = extractFirstNumberVar(fileEnv, ['skillHitmark', 'skillInitHitmark', 'skillPressHitmark', 'pressHitmark', 'ousiaBubbleHitmark', 'hitmark']);
-    const holdHit = extractFirstNumberVar(fileEnv, ['skillHoldHitmark', 'holdHitmark']);
-
-    const plain = (gender !== null ? parseSingleCancelBlock(code, `skillFrames[${gender}]`, env) : null)
-      ?? parseSingleCancelBlock(code, 'skillFrames', env);
-    if (plain) {
-      entries.set('skill:tap', { anim: plain.anim, hit: tapHit, lands: null, cancels: plain.cancels, hitlagHalt: null, source });
-    }
-    const ousia = parseSingleCancelBlock(code, 'skillFrames[ousia]', env);
-    if (ousia) {
-      entries.set('skill:tap', { anim: ousia.anim, hit: tapHit, lands: null, cancels: ousia.cancels, hitlagHalt: null, source });
-    }
-    const pneuma = parseSingleCancelBlock(code, 'skillFrames[pneuma]', env);
-    if (pneuma) {
-      entries.set('skill:pneuma', { anim: pneuma.anim, hit: null, lands: null, cancels: pneuma.cancels, hitlagHalt: null, source });
-    }
-    const press = parseSingleCancelBlock(code, 'skillPressFrames', env)
-      ?? parseSingleCancelBlock(code, 'skillTapFrames', env)
-      ?? (gender === null ? parseSingleCancelBlock(code, 'skillFrames[0]', env) : null);
-    if (press && !entries.has('skill:tap')) {
-      entries.set('skill:tap', { anim: press.anim, hit: tapHit, lands: null, cancels: press.cancels, hitlagHalt: null, source });
-    }
-    const hold = parseSingleCancelBlock(code, 'skillHoldFrames', env)
-      ?? (gender === null ? parseSingleCancelBlock(code, 'skillFrames[1]', env) : null);
-    if (hold) {
-      entries.set('skill:hold', { anim: hold.anim, hit: holdHit, lands: null, cancels: hold.cancels, hitlagHalt: null, source });
-    }
-    const recast = parseSingleCancelBlock(code, 'skillRecastFrames', env);
-    if (recast) {
-      entries.set('skill:recast', { anim: recast.anim, hit: null, lands: null, cancels: recast.cancels, hitlagHalt: null, source });
-    }
-  }
-
-  // 5. Burst (burst.go)
-  if (refBundle.files['burst.go']) {
-    const code = refBundle.files['burst.go'];
-    const fileEnv = buildGoSymbolEnv(code);
-    const env = {
-      scalars: { ...pkgEnv.scalars, ...fileEnv.scalars },
-      arrays: { ...pkgEnv.arrays, ...fileEnv.arrays },
-      boolArrays: { ...pkgEnv.boolArrays, ...fileEnv.boolArrays },
-    };
-    const source = `${refBundle.sourcePrefix}/burst.go`;
-
-    const parsed = (gender !== null ? parseSingleCancelBlock(code, `burstFrames[${gender}]`, env) : null)
-      ?? parseSingleCancelBlock(code, 'burstFrames', env);
-    let burstLands = null;
-    if (Array.isArray(fileEnv.arrays.burstHitmarks) && typeof fileEnv.arrays.burstHitmarks[0] === 'number') {
-      burstLands = fileEnv.arrays.burstHitmarks.map(v => Math.round(v));
-    }
-    const burstHit = burstLands?.length
-      ? burstLands[burstLands.length - 1]
-      : extractFirstNumberVar(fileEnv, ['burstHitmark', 'hitmark']);
-
-    if (parsed) {
-      entries.set('burst:burst', {
-        anim: parsed.anim,
-        hit: burstHit,
-        lands: burstLands && burstLands.length > 1 ? burstLands : null,
-        cancels: parsed.cancels,
-        hitlagHalt: null,
-        source,
-      });
-    }
-  }
-
-  // 6. Plunge (plunge.go)
-  if (refBundle.files['plunge.go']) {
-    const code = refBundle.files['plunge.go'];
-    const env = buildGoSymbolEnv(code);
-    env.scalars = { ...pkgEnv.scalars, ...env.scalars };
-    env.arrays = { ...pkgEnv.arrays, ...env.arrays };
-    const source = `${refBundle.sourcePrefix}/plunge.go`;
-
-    const high = parseSingleCancelBlock(code, 'highPlungeFrames', env);
-    const low = parseSingleCancelBlock(code, 'lowPlungeFrames', env);
-    const highHit = extractFirstNumberVar(env, ['highPlungeHitmark', 'plungeHitmark']);
-    const lowHit = extractFirstNumberVar(env, ['lowPlungeHitmark']);
-    if (high) {
-      entries.set('plunge:plunge', { anim: high.anim, hit: highHit, lands: null, cancels: high.cancels, hitlagHalt: null, source });
-    }
-    if (low) {
-      entries.set('plunge:low-plunge', { anim: low.anim, hit: lowHit, lands: null, cancels: low.cancels, hitlagHalt: null, source });
-    }
-  }
-
-  // 7. Dash (dash.go)
-  if (refBundle.files['dash.go']) {
-    const code = refBundle.files['dash.go'];
-    const env = buildGoSymbolEnv(code);
-    env.scalars = { ...pkgEnv.scalars, ...env.scalars };
-    env.arrays = { ...pkgEnv.arrays, ...env.arrays };
-    const source = `${refBundle.sourcePrefix}/dash.go`;
-
-    const dash = parseSingleCancelBlock(code, 'dashFrames', env);
-    if (dash) {
-      entries.set('dash:dash', {
-        anim: dash.anim,
-        hit: extractFirstNumberVar(env, ['dashHitmark', 'hitmark']),
-        lands: null,
-        cancels: dash.cancels,
-        hitlagHalt: null,
-        source,
-      });
-    }
-  }
-
+  parseNormalAttacks(refBundle, pkgEnv, entries);
+  parseChargedAttack(refBundle, pkgEnv, entries);
+  parseAimedShot(refBundle, pkgEnv, entries);
+  parseSkillActions(refBundle, pkgEnv, entries);
+  parseBurstAction(refBundle, pkgEnv, entries);
+  parsePlungeActions(refBundle, pkgEnv, entries);
+  parseDashAction(refBundle, pkgEnv, entries);
   return entries;
 }

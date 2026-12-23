@@ -3,7 +3,9 @@ import * as engine from '@leyline/engine';
 import { combatObservationUnits, putHitFact, type AxisRequest, type AxisResponse, type Build, type CalculationFact, type DamageRequest, type Project } from '@leyline/schema';
 import { catalogSnapshotFields } from '../../helpers/catalog-snapshot-fields';
 import { createRuntimeCatalog } from '../../../tools/lib/catalog/runtime-catalog.mjs';
-import { auditPublicScenes, rosterEvaluation, rosterEquipmentEvaluation, type RosterReplayQuery } from '../../../tools/lib/audit/roster/roster-evaluation.mjs';
+import { rosterEvaluation, type RosterReplayQuery } from '../../../tools/lib/audit/roster/roster-evaluation.mjs';
+import { rosterEquipmentEvaluation } from '../../../tools/lib/audit/roster/roster-equipment-evaluation.mjs';
+import { auditPublicScenes } from '../../../tools/lib/audit/roster/roster-public-scene-audit.mjs';
 import { readCalculationData } from '../../../tools/lib/catalog/catalog-data.mjs';
 import { assembleCalculationLibrary } from '../../../tools/lib/catalog/calculation-library.mjs';
 

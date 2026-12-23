@@ -1,9 +1,18 @@
-import { ensureRawFiles, loadRawTables, parseOptions } from '../../lib/capture/anime-game-data-sources.mjs';
-import { extractCharactersAndDepots } from '../../lib/capture/anime-game-data-characters.mjs';
-import { extractArtifactSets, extractTablesAndExcerpts, extractWeapons } from '../../lib/capture/anime-game-data-equipment.mjs';
-import { writeNormalizedSnapshot } from '../../lib/capture/anime-game-data-writer.mjs';
+import {
+  OUTPUT_ROOT,
+  ensureRawFiles,
+  loadRawTables,
+  parseOptions,
+  portable,
+  writeNormalizedSnapshot,
+} from '../../lib/capture/anime-game-data-io.mjs';
+import {
+  extractArtifactSets,
+  extractCharactersAndDepots,
+  extractTablesAndExcerpts,
+  extractWeapons,
+} from '../../lib/capture/anime-game-data-extract.mjs';
 import { verifyNormalizedSnapshot } from '../../lib/capture/anime-game-data-verify.mjs';
-import { OUTPUT_ROOT, portable } from '../../lib/capture/anime-game-data-text.mjs';
 
 function normalizeSnapshot(rawRoot, manifest, options) {
   const tables = loadRawTables(rawRoot);
