@@ -18,7 +18,7 @@ const emit = defineEmits<{
   <WorkbenchDialog title="快捷键调试与设置" sticky-footer @close="emit('close')">
     <TimelineShortcutEditor />
     <template #footer>
-      <div class="shortcuts-footer">
+      <div class="tl-shortcuts-footer shortcuts-footer">
         <button
           v-if="props.showSettingsLink"
           type="button"
@@ -42,13 +42,3 @@ const emit = defineEmits<{
     </template>
   </WorkbenchDialog>
 </template>
-
-<style scoped>
-.shortcuts-footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-}
-</style>

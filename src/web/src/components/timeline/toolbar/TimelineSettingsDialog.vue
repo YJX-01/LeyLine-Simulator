@@ -103,7 +103,7 @@ function handleSaveDefault() {
 
 <template>
   <WorkbenchDialog title="时间轴设置" :size="activeTab === 'shortcuts' ? undefined : 'filter'" sticky-footer @close="emit('close')">
-    <div class="settings-shell">
+    <div class="tl-settings-dialog settings-shell">
       <ChoiceGroup
         joined
         small
@@ -168,7 +168,7 @@ function handleSaveDefault() {
     </div>
 
     <template #footer>
-      <div v-if="activeTab === 'delay'" class="settings-foot">
+      <div v-if="activeTab === 'delay'" class="tl-settings-dialog-foot settings-foot">
         <span class="foot-note">{{ hasProjectTiming ? '当前轴已保存独立延迟' : '当前轴沿用默认延迟' }}</span>
         <div class="foot-actions">
           <button type="button" class="ui-action soft" data-size="md" @click="handleResetDefault">重置默认</button>
@@ -176,7 +176,7 @@ function handleSaveDefault() {
           <button type="button" class="ui-action" data-size="md" data-accent="anemo" @click="handleSaveProject">保存到当前轴</button>
         </div>
       </div>
-      <div v-else class="settings-foot shortcuts-foot">
+      <div v-else class="tl-settings-dialog-foot settings-foot shortcuts-foot">
         <button
           type="button"
           class="ui-action soft"
@@ -199,116 +199,3 @@ function handleSaveDefault() {
     </template>
   </WorkbenchDialog>
 </template>
-
-<style scoped>
-.settings-shell {
-  display: grid;
-  gap: 14px;
-  min-width: 0;
-}
-
-.settings-tab-group {
-  justify-self: start;
-}
-
-.timing-body {
-  display: grid;
-  gap: 14px;
-  min-width: 0;
-}
-
-.timing-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.timing-label {
-  font-size: var(--font-body);
-  font-weight: 700;
-  color: var(--ink);
-}
-
-.preset-strip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.preset-strip .ui-action,
-.foot-actions .ui-action {
-  font-size: var(--font-body);
-}
-
-.delay-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
-  gap: 10px;
-}
-
-.delay-grid.muted {
-  opacity: 0.65;
-}
-
-.delay-field {
-  display: grid;
-  gap: 4px;
-  font-size: var(--font-body);
-  color: var(--muted);
-}
-
-.delay-field input {
-  height: var(--control-height-md);
-  min-height: var(--control-height-md);
-  padding: 0 8px;
-  border: 1px solid var(--line);
-  border-radius: var(--control-radius);
-  background: var(--surface-raised);
-  color: var(--ink);
-  font-size: var(--font-body);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.option-checks {
-  display: grid;
-  gap: 6px;
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
-}
-
-.check-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: var(--font-body);
-  color: var(--ink);
-  cursor: pointer;
-}
-
-.settings-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.shortcuts-foot {
-  justify-content: flex-end;
-}
-
-.foot-note {
-  font-size: var(--font-body);
-  color: var(--muted);
-}
-
-.foot-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-inline-start: auto;
-}
-</style>

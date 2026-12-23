@@ -8,7 +8,7 @@ import {
   type TimelineTimeRange,
 } from '../../domain/timeline';
 
-export type ContextMenuOption = {
+type ContextMenuOption = {
   id: string;
   label: string;
   danger?: boolean;
@@ -33,13 +33,13 @@ export type TimeRangeContextHandlers = {
   clearTimeRange: () => void;
 };
 
-export type MenuRangeState = {
+type MenuRangeState = {
   activeRange: TimelineTimeRange | null;
   rangeDamageIds: string[];
   handlers: TimeRangeContextHandlers;
 };
 
-export function appendTimeRangeContextOptions(
+function appendTimeRangeContextOptions(
   menuOptions: ContextMenuOption[],
   activeRange: TimelineTimeRange | null,
   rangeDamageIds: string[],
@@ -58,13 +58,16 @@ export function appendTimeRangeContextOptions(
   menuOptions.push({ id: 'range-clear', label: '清除时间区间', danger: true });
 }
 
-export function handleTimeRangeContextAction(
+function handleTimeRangeContextAction(
   actionId: string,
   activeRange: TimelineTimeRange | null,
   rangeDamageIds: string[],
   handlers: TimeRangeContextHandlers,
 ): boolean {
-  if (actionId === 'range-select-damages' && rangeDamageIds.length > 0) { handlers.selectDamages(rangeDamageIds); return true; }
+  if (actionId === 'range-select-damages' && rangeDamageIds.length > 0) {
+    handlers.selectDamages(rangeDamageIds);
+    return true;
+  }
   if (actionId === 'range-analysis' && activeRange && rangeDamageIds.length > 0 && handlers.openAnalysis) {
     handlers.openAnalysis('analysis', { scope: 'time-range', recordIds: rangeDamageIds, timeRange: { ...activeRange } });
     return true;
@@ -73,7 +76,10 @@ export function handleTimeRangeContextAction(
     handlers.openAnalysis('optimizer', { scope: 'time-range', recordIds: rangeDamageIds, timeRange: { ...activeRange } });
     return true;
   }
-  if (actionId === 'range-clear') { handlers.clearTimeRange(); return true; }
+  if (actionId === 'range-clear') {
+    handlers.clearTimeRange();
+    return true;
+  }
   return false;
 }
 
@@ -161,7 +167,9 @@ export function buildStateContextMenu(
     y: pos.y,
     label: item.variable.label,
     options,
-    onSelect: actionId => { if (!locked) onSelect(actionId); },
+    onSelect: actionId => {
+      if (!locked) onSelect(actionId);
+    },
   };
 }
 

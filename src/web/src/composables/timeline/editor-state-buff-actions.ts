@@ -40,11 +40,16 @@ function createEnergyAndTimingHandlers(ctx: Parameters<typeof createTimelineEdit
   const { error, statusHint } = feedback;
 
   function handleParticlePickup(source: string, effect?: string) {
-    if (editor.lockedLayers.energy) { statusHint.value = '充能层已锁定，解锁后再编辑'; return; }
+    if (editor.lockedLayers.energy) {
+      statusHint.value = '充能层已锁定，解锁后再编辑';
+      return;
+    }
     if (!axis.actor) return;
     try {
       let id = '';
-      axis.command(draft => { id = addParticlePickup(draft, axis.actor!.id, source, editor.cursorMs, effect); });
+      axis.command(draft => {
+        id = addParticlePickup(draft, axis.actor!.id, source, editor.cursorMs, effect);
+      });
       axis.selectedId = id;
       editor.setSelection([id]);
       error.value = '';
@@ -54,11 +59,16 @@ function createEnergyAndTimingHandlers(ctx: Parameters<typeof createTimelineEdit
   }
 
   function handleEnergyReading(energy: number) {
-    if (editor.lockedLayers.energy) { statusHint.value = '充能层已锁定，解锁后再编辑'; return; }
+    if (editor.lockedLayers.energy) {
+      statusHint.value = '充能层已锁定，解锁后再编辑';
+      return;
+    }
     if (!axis.actor) return;
     try {
       let id = '';
-      axis.command(draft => { id = addFieldChange(draft, axis.actor!.id, editor.cursorMs, { energy }); });
+      axis.command(draft => {
+        id = addFieldChange(draft, axis.actor!.id, editor.cursorMs, { energy });
+      });
       axis.selectedId = id;
       editor.setSelection([id]);
       error.value = '';
@@ -115,7 +125,10 @@ export function createTimelineEditorStateBuffActions(ctx: {
   const { projection } = ctx;
 
   function handleRecordBuffChoice(option: TimelineQuickBuffOption, insertOptions?: { startMs?: number; durationMs?: number }) {
-    if (editor.lockedLayers.buffs) { statusHint.value = '增益层已锁定，解锁后再编辑'; return; }
+    if (editor.lockedLayers.buffs) {
+      statusHint.value = '增益层已锁定，解锁后再编辑';
+      return;
+    }
     try {
       let id = '';
       const atMs = Math.round(insertOptions?.startMs ?? editor.cursorMs);
@@ -168,9 +181,14 @@ export function createTimelineEditorStateBuffActions(ctx: {
   }
 
   function handleMoveBuffToActor(buffId: string, nextStartMs: number, recipientId: string) {
-    if (editor.lockedLayers.buffs) { statusHint.value = '增益层已锁定，解锁后再编辑'; return; }
+    if (editor.lockedLayers.buffs) {
+      statusHint.value = '增益层已锁定，解锁后再编辑';
+      return;
+    }
     try {
-      axis.command(draft => { editProjectBuff(draft, { kind: 'move-recipient', id: buffId, startMs: nextStartMs, recipientId }); });
+      axis.command(draft => {
+        editProjectBuff(draft, { kind: 'move-recipient', id: buffId, startMs: nextStartMs, recipientId });
+      });
       axis.actorId = recipientId;
       const movedBar = projection.value.byActor.get(recipientId)?.buffs.find(bar => bar.recordId === buffId);
       if (movedBar) editor.selectBuffBar(movedBar.id, [buffId]);
@@ -184,13 +202,18 @@ export function createTimelineEditorStateBuffActions(ctx: {
   }
 
   function handleResizeBuff(buffId: string, edge: 'start' | 'end', nextMs: number) {
-    if (editor.lockedLayers.buffs) { statusHint.value = '已取消操作：增益层已锁定'; return; }
+    if (editor.lockedLayers.buffs) {
+      statusHint.value = '已取消操作：增益层已锁定';
+      return;
+    }
     const existing = axis.project.buffs?.find(item => item.id === buffId);
     if (!existing) return;
     const range = computeBuffResizeRange(existing, edge, nextMs);
     if (!range) return;
     try {
-      axis.command(draft => { editProjectBuff(draft, { kind: 'set-range', id: buffId, ...range }); }, { skipSpawn: true, skipBuffSpawn: true });
+      axis.command(draft => {
+        editProjectBuff(draft, { kind: 'set-range', id: buffId, ...range });
+      }, { skipSpawn: true, skipBuffSpawn: true });
       error.value = '';
     } catch (cause) {
       error.value = cause instanceof Error ? cause.message : '增益区间调整失败。';
@@ -205,7 +228,10 @@ export function createTimelineEditorStateBuffActions(ctx: {
   }
 
   function handleCreateStateOverride(payload: { actor: string; stateKey: string; startMs: number; endMs: number; value: Value }) {
-    if (editor.lockedLayers.state) { statusHint.value = '已取消操作：状态层已锁定'; return; }
+    if (editor.lockedLayers.state) {
+      statusHint.value = '已取消操作：状态层已锁定';
+      return;
+    }
     try {
       let createdId = '';
       const startMs = Math.max(0, Math.round(payload.startMs));
@@ -252,7 +278,9 @@ export function createTimelineEditorStateBuffActions(ctx: {
       const existing = axis.project.stateOverrides?.find(entry => entry.id === item.overrideId);
       if (!existing) return;
       try {
-        axis.command(draft => { updateStateOverride(draft, existing.id, range); }, { skipSpawn: true, skipBuffSpawn: true });
+        axis.command(draft => {
+          updateStateOverride(draft, existing.id, range);
+        }, { skipSpawn: true, skipBuffSpawn: true });
         error.value = '';
       } catch (cause) {
         error.value = cause instanceof Error ? cause.message : failureLabel;
@@ -263,7 +291,10 @@ export function createTimelineEditorStateBuffActions(ctx: {
   }
 
   function handleMoveStateOverride(item: ProjectedStateItem, nextStartMs: number) {
-    if (editor.lockedLayers.state) { statusHint.value = '已取消操作：状态层已锁定'; return; }
+    if (editor.lockedLayers.state) {
+      statusHint.value = '已取消操作：状态层已锁定';
+      return;
+    }
     const baseEnd = item.overrideId
       ? (axis.project.stateOverrides?.find(entry => entry.id === item.overrideId)?.endMs ?? item.endMs)
       : item.endMs;
@@ -275,16 +306,24 @@ export function createTimelineEditorStateBuffActions(ctx: {
   }
 
   function handleResizeInterval(item: ProjectedStateItem, edge: 'start' | 'end', nextMs: number) {
-    if (editor.lockedLayers.state) { statusHint.value = '已取消操作：状态层已锁定'; return; }
+    if (editor.lockedLayers.state) {
+      statusHint.value = '已取消操作：状态层已锁定';
+      return;
+    }
     const range = computeStateResizeRange(item.startMs, item.endMs, edge, nextMs);
     if (range) patchOrCreateStateOverride(item, range, '状态时长调整失败。');
   }
 
   function deleteSelectedStateOverride(): boolean {
     if (!editor.selectedStateItemId.startsWith('state-override:')) return false;
-    if (editor.lockedLayers.state) { statusHint.value = '已取消操作：状态层已锁定'; return false; }
+    if (editor.lockedLayers.state) {
+      statusHint.value = '已取消操作：状态层已锁定';
+      return false;
+    }
     const overrideId = editor.selectedStateItemId.slice('state-override:'.length);
-    axis.command(draft => { removeStateOverride(draft, overrideId); }, { skipSpawn: true, skipBuffSpawn: true });
+    axis.command(draft => {
+      removeStateOverride(draft, overrideId);
+    }, { skipSpawn: true, skipBuffSpawn: true });
     editor.clearStateItemSelection();
     statusHint.value = '已删除状态';
     error.value = '';
@@ -302,8 +341,15 @@ export function createTimelineEditorStateBuffActions(ctx: {
     handleMoveStateOverride,
     handleResizeInterval,
     deleteSelectedStateOverride,
-    handleUpdateEnemy: (nextEnemy: Enemy) => { axis.command(draft => { draft.enemy = nextEnemy; }); },
-    openMonsterEditor: () => { editor.visibleLayers.monster = true; editor.monsterEditorOpen = true; },
+    handleUpdateEnemy: (nextEnemy: Enemy) => {
+      axis.command(draft => {
+        draft.enemy = nextEnemy;
+      });
+    },
+    openMonsterEditor: () => {
+      editor.visibleLayers.monster = true;
+      editor.monsterEditorOpen = true;
+    },
     ...createEnergyAndTimingHandlers(ctx),
   };
 }

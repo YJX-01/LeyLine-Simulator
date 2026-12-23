@@ -26,12 +26,7 @@ import type {
 } from './canvas-types';
 
 export type {
-  CanvasInteractionEvent,
-  CanvasInteractionOptions,
-  DragHudState,
-  MarqueeState,
   RulerGhostState,
-  TimelineCanvasInteractionSource,
 } from './canvas-types';
 
 export function useTimelineCanvasInteraction(
@@ -62,7 +57,9 @@ export function useTimelineCanvasInteraction(
   const activeSessionCleanups = new Set<() => void>();
   function trackCleanup(cleanup: () => void): () => void {
     activeSessionCleanups.add(cleanup);
-    return () => { activeSessionCleanups.delete(cleanup); };
+    return () => {
+      activeSessionCleanups.delete(cleanup);
+    };
   }
 
   let suppressNextClickId: string | null = null;

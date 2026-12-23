@@ -64,7 +64,7 @@ const activeActorActionPalette = computed(() => {
 const selectedSkillId = ref('');
 const hitIndex = ref(0);
 const error = ref('');
-useErrorToast(error, { onDismiss: () => { error.value = ''; } });
+useErrorToast(error);
 const statusHint = computed({
   get: () => editor.statusHint,
   set: (value: string) => { editor.statusHint = value; },
@@ -320,7 +320,9 @@ const handleKeydown = createTimelineKeydownHandler({
   choices: { projection, damageChoices: damageChoicesBundle, buffChoices: buffChoicesBundle },
   transport: { pause, togglePlay, fitScale, ensureCursorVisible: () => canvasRef.value?.ensureCursorVisible() },
   actions: commandActions,
-  clearContextMenu: () => { contextMenu.value = null; },
+  clearContextMenu: () => {
+    contextMenu.value = null;
+  },
 });
 
 onMounted(() => {
@@ -540,34 +542,3 @@ onBeforeUnmount(() => {
     />
   </section>
 </template>
-
-<style scoped>
-.editing-desk {
-  display: grid;
-  min-width: 0;
-}
-
-.empty-team-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-}
-
-.monster-dialog-body :deep(.library-section.monster) {
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-}
-
-.monster-dialog-body :deep(.disclosure-heading) {
-  display: none;
-}
-
-.dialog-footer-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-}
-</style>

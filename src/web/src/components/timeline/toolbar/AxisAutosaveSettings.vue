@@ -7,6 +7,7 @@ import {
   minAxisAutosaveSeconds,
   useLibraryPreferencesStore,
 } from '../../../stores/library/library-preferences';
+import '../../../styles/domain-timeline.css';
 
 const preferences = useLibraryPreferencesStore();
 const minMinutes = Math.round(minAxisAutosaveSeconds / 60);
@@ -22,7 +23,7 @@ const intervalMinutes = computed({
 </script>
 
 <template>
-  <section class="autosave-settings" aria-labelledby="axis-autosave-settings-title">
+  <section class="tl-autosave-settings autosave-settings" aria-labelledby="axis-autosave-settings-title">
     <header>
       <h2 id="axis-autosave-settings-title">时间轴自动保存</h2>
       <button type="button" class="ui-action soft" data-size="md" @click="preferences.resetAxisAutosave()">
@@ -60,58 +61,3 @@ const intervalMinutes = computed({
     </div>
   </section>
 </template>
-
-<style scoped>
-.autosave-settings {
-  display: grid;
-  gap: 14px;
-  padding-top: 16px;
-  margin-top: 16px;
-  border-top: 1px solid var(--line);
-}
-
-.autosave-settings header {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.autosave-settings h2,
-.autosave-settings h3 {
-  margin: 0;
-  font-size: var(--font-control);
-}
-
-.autosave-rows {
-  display: grid;
-  gap: 12px;
-}
-
-.autosave-row {
-  display: grid;
-  grid-template-columns: minmax(100px, 160px) minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
-}
-
-.autosave-field {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  font-size: var(--font-control);
-}
-
-.autosave-field :deep(.number-stepper) {
-  width: 128px;
-}
-
-@media (max-width: 500px) {
-  .autosave-row {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-  }
-}
-</style>

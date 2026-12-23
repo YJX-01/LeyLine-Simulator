@@ -17,6 +17,7 @@ import {
   type TimelineProjection,
   type TimeUnit,
 } from '../../domain/timeline';
+import { runPointerSession } from './pointer-session';
 
 const FALLBACK_SNAP_LABEL: Partial<Record<SnapKind, string>> = {
   origin: '轴起点',
@@ -59,25 +60,6 @@ export function findDropActorAtPoint(clientX: number, clientY: number): { id: st
     if (el?.dataset.actorLaneId) return { id: el.dataset.actorLaneId, name: el.dataset.actorLaneName || '' };
   }
   return undefined;
-}
-
-export function clearNativeTextSelection(): void {
-  if (typeof window === 'undefined') return;
-  const sel = window.getSelection?.();
-  if (sel && sel.rangeCount > 0) sel.removeAllRanges();
-}
-
-export function attachAltKeyListener(onToggle: (altKey: boolean) => void): () => void {
-  if (typeof window === 'undefined') return () => {};
-  const handle = (event: KeyboardEvent) => {
-    if (event.key === 'Alt') onToggle(event.altKey);
-  };
-  window.addEventListener('keydown', handle);
-  window.addEventListener('keyup', handle);
-  return () => {
-    window.removeEventListener('keydown', handle);
-    window.removeEventListener('keyup', handle);
-  };
 }
 
 export function clampHudPos(clientX: number, clientY: number, approxWidth = 248): { x: number; y: number } {
@@ -166,7 +148,15 @@ export type CanvasSessionViewport = {
 };
 
 export function runEdgeResizeSession(options: {
-  target: { event: PointerEvent; id: string; actorId?: string; initialStartMs: number; initialEndMs: number; minSpanMs: number; edge: 'start' | 'end' };
+  target: {
+    event: PointerEvent;
+    id: string;
+    actorId?: string;
+    initialStartMs: number;
+    initialEndMs: number;
+    minSpanMs: number;
+    edge: 'start' | 'end';
+  };
   viewport: CanvasSessionViewport;
   refs: {
     preview: Ref<{ id: string; startMs: number; endMs: number } | null>;
@@ -184,10 +174,6 @@ export function runEdgeResizeSession(options: {
   const { orientation, scale, timeUnit, fps, targets, gridTicksMs, scrollEl } = options.viewport;
   const { preview: previewRef, dragHud: dragHudRef, snapGuides: snapGuidesRef } = options.refs;
   const { formatHud, onCommit, onMoved, onCleanup } = options.handlers;
-  event.preventDefault();
-  event.stopPropagation();
-  clearNativeTextSelection();
-  scrollEl?.focus({ preventScroll: true });
 
   const initialMs = edge === 'start' ? initialStartMs : initialEndMs;
   const minMs = edge === 'start' ? 0 : Math.min(TIMELINE_MAX_MS, initialStartMs + minSpanMs);
@@ -195,81 +181,60 @@ export function runEdgeResizeSession(options: {
   const startAxis = orientation === 'horizontal' ? event.clientX : event.clientY;
   let nextStart = initialStartMs;
   let nextEnd = initialEndMs;
-  let moved = false;
   let lastSnapMs: number | null = null;
-  let lastClientX = event.clientX;
-  let lastClientY = event.clientY;
 
-  const applyAt = (clientX: number, clientY: number, altKey: boolean) => {
-    lastClientX = clientX;
-    lastClientY = clientY;
-    const curAxis = orientation === 'horizontal' ? clientX : clientY;
-    const raw = clampTimeMs(initialMs + ((curAxis - startAxis) / scale) * 1000);
-    const snapped = snapTimeMs(raw, {
-      bypass: altKey,
-      unit: timeUnit,
-      fps,
-      scalePxPerSec: scale,
-      targets,
-      gridTicksMs,
-      activeActorId: actorId,
-      previousSnapMs: altKey ? null : lastSnapMs,
-    }, { minMs, maxMs });
-    lastSnapMs = altKey || snapped.snappedTo === 'exact' ? null : snapped.timeMs;
+  return runPointerSession(
+    event,
+    {
+      listenTarget: window,
+      focusEl: scrollEl,
+      orientation,
+      stopPropagation: true,
+      activation: 2,
+    },
+    {
+      onFrame: (clientX, clientY, altKey) => {
+        const curAxis = orientation === 'horizontal' ? clientX : clientY;
+        const raw = clampTimeMs(initialMs + ((curAxis - startAxis) / scale) * 1000);
+        const snapped = snapTimeMs(raw, {
+          bypass: altKey,
+          unit: timeUnit,
+          fps,
+          scalePxPerSec: scale,
+          targets,
+          gridTicksMs,
+          activeActorId: actorId,
+          previousSnapMs: altKey ? null : lastSnapMs,
+        }, { minMs, maxMs });
+        lastSnapMs = altKey || snapped.snappedTo === 'exact' ? null : snapped.timeMs;
 
-    nextStart = edge === 'start' ? Math.min(snapped.timeMs, initialEndMs - minSpanMs) : initialStartMs;
-    nextEnd = edge === 'end' ? Math.max(snapped.timeMs, initialStartMs + minSpanMs) : initialEndMs;
-    previewRef.value = { id, startMs: nextStart, endMs: nextEnd };
-    snapGuidesRef.value = snapped.guides;
-    const note = formatSnapNote(snapped.snappedTo, snapped.label, altKey);
-    const hudPos = clampHudPos(clientX, clientY, 276);
-    dragHudRef.value = {
-      text: formatHud(nextStart, nextEnd, note),
-      x: hudPos.x,
-      y: hudPos.y,
-      snapped: snapped.snappedTo !== 'exact' && snapped.snappedTo !== 'grid',
-      bypassed: altKey,
-    };
-  };
-
-  const move = (ev: PointerEvent) => {
-    ev.preventDefault();
-    clearNativeTextSelection();
-    const curAxis = orientation === 'horizontal' ? ev.clientX : ev.clientY;
-    if (!moved && Math.abs(curAxis - startAxis) < 2) return;
-    moved = true;
-    applyAt(ev.clientX, ev.clientY, ev.altKey);
-  };
-
-  const detachAlt = attachAltKeyListener(altKey => { if (moved) applyAt(lastClientX, lastClientY, altKey); });
-
-  const cleanup = () => {
-    window.removeEventListener('pointermove', move);
-    window.removeEventListener('pointerup', end);
-    window.removeEventListener('pointercancel', cancel);
-    detachAlt();
-    previewRef.value = null;
-    dragHudRef.value = null;
-    snapGuidesRef.value = [];
-    onCleanup?.();
-  };
-
-  const end = () => {
-    const finalStart = nextStart;
-    const finalEnd = nextEnd;
-    const didMove = moved;
-    cleanup();
-    if (didMove) {
-      onMoved?.();
-      if (finalStart !== initialStartMs || finalEnd !== initialEndMs) onCommit(finalStart, finalEnd);
-    }
-  };
-
-  const cancel = () => { cleanup(); };
-  window.addEventListener('pointermove', move);
-  window.addEventListener('pointerup', end, { once: true });
-  window.addEventListener('pointercancel', cancel, { once: true });
-  return cleanup;
+        nextStart = edge === 'start' ? Math.min(snapped.timeMs, initialEndMs - minSpanMs) : initialStartMs;
+        nextEnd = edge === 'end' ? Math.max(snapped.timeMs, initialStartMs + minSpanMs) : initialEndMs;
+        previewRef.value = { id, startMs: nextStart, endMs: nextEnd };
+        snapGuidesRef.value = snapped.guides;
+        const note = formatSnapNote(snapped.snappedTo, snapped.label, altKey);
+        const hudPos = clampHudPos(clientX, clientY, 276);
+        dragHudRef.value = {
+          text: formatHud(nextStart, nextEnd, note),
+          x: hudPos.x,
+          y: hudPos.y,
+          snapped: snapped.snappedTo !== 'exact' && snapped.snappedTo !== 'grid',
+          bypassed: altKey,
+        };
+      },
+      onReset: () => {
+        previewRef.value = null;
+        dragHudRef.value = null;
+        snapGuidesRef.value = [];
+        onCleanup?.();
+      },
+      onFinish: didMove => {
+        if (!didMove) return;
+        onMoved?.();
+        if (nextStart !== initialStartMs || nextEnd !== initialEndMs) onCommit(nextStart, nextEnd);
+      },
+    },
+  );
 }
 
 export function runPlayheadScrubSession(options: {
@@ -290,89 +255,63 @@ export function runPlayheadScrubSession(options: {
   const { orientation, scale, timeUnit, fps, targets, gridTicksMs, scrollEl } = options.viewport;
   const { dragHud: dragHudRef, snapGuides: snapGuidesRef, rulerGhost: rulerGhostRef } = options.refs;
   const { onSeek, onEndWithoutDrag, onCleanup } = options.handlers;
-  event.preventDefault();
-  clearNativeTextSelection();
-  scrollEl?.focus({ preventScroll: true });
-  captureTarget?.setPointerCapture(event.pointerId);
-
-  const startAxis = orientation === 'horizontal' ? event.clientX : event.clientY;
-  let moved = immediate;
   let lastSnapMs: number | null = null;
-  let lastClientX = event.clientX;
-  let lastClientY = event.clientY;
 
-  const applyAt = (clientX: number, clientY: number, altKey: boolean) => {
-    lastClientX = clientX;
-    lastClientY = clientY;
-    const rect = container.getBoundingClientRect();
-    const offset = orientation === 'horizontal' ? clientX - rect.left : clientY - rect.top;
-    const raw = pxToTime(offset, scale, TRACK_LEAD_PX);
-    const snapped = snapTimeMs(raw, {
-      bypass: altKey,
-      unit: timeUnit,
-      fps,
-      scalePxPerSec: scale,
-      targets,
-      gridTicksMs,
-      previousSnapMs: altKey ? null : lastSnapMs,
-    });
-    lastSnapMs = altKey || snapped.snappedTo === 'exact' ? null : snapped.timeMs;
-    onSeek(snapped.timeMs);
-    snapGuidesRef.value = snapped.guides;
+  return runPointerSession(
+    event,
+    {
+      listenTarget: captureTarget ?? window,
+      captureTarget,
+      focusEl: scrollEl,
+      orientation,
+      activation: immediate ? 'immediate' : 3,
+    },
+    {
+      onFrame: (clientX, clientY, altKey) => {
+        const rect = container.getBoundingClientRect();
+        const offset = orientation === 'horizontal' ? clientX - rect.left : clientY - rect.top;
+        const raw = pxToTime(offset, scale, TRACK_LEAD_PX);
+        const snapped = snapTimeMs(raw, {
+          bypass: altKey,
+          unit: timeUnit,
+          fps,
+          scalePxPerSec: scale,
+          targets,
+          gridTicksMs,
+          previousSnapMs: altKey ? null : lastSnapMs,
+        });
+        lastSnapMs = altKey || snapped.snappedTo === 'exact' ? null : snapped.timeMs;
+        onSeek(snapped.timeMs);
+        snapGuidesRef.value = snapped.guides;
 
-    const isSemanticSnap = snapped.snappedTo !== 'exact' && snapped.snappedTo !== 'grid';
-    const note = formatSnapNote(snapped.snappedTo, snapped.label, altKey);
-    const primary = formatTimelineTime(snapped.timeMs, timeUnit, fps);
-    if (rulerGhostRef) {
-      rulerGhostRef.value = {
-        posPx: timeToPx(snapped.timeMs, scale, TRACK_LEAD_PX),
-        label: note ? `${primary} ${note}` : formatGhostTime(snapped.timeMs, timeUnit, fps),
-        snapped: isSemanticSnap,
-      };
-    }
-    const hudPos = clampHudPos(clientX, clientY, 240);
-    dragHudRef.value = {
-      text: note ? `${primary} ${note}` : primary,
-      x: hudPos.x,
-      y: hudPos.y,
-      snapped: isSemanticSnap,
-      bypassed: altKey,
-    };
-  };
-
-  const move = (ev: PointerEvent) => {
-    const curAxis = orientation === 'horizontal' ? ev.clientX : ev.clientY;
-    if (!moved && Math.abs(curAxis - startAxis) < 3) return;
-    moved = true;
-    ev.preventDefault();
-    clearNativeTextSelection();
-    applyAt(ev.clientX, ev.clientY, ev.altKey);
-  };
-
-  const detachAlt = attachAltKeyListener(altKey => { if (moved) applyAt(lastClientX, lastClientY, altKey); });
-
-  const listenTarget: EventTarget = captureTarget ?? window;
-  const cleanup = () => {
-    listenTarget.removeEventListener('pointermove', move as EventListener);
-    listenTarget.removeEventListener('pointerup', end as EventListener);
-    listenTarget.removeEventListener('pointercancel', cancel as EventListener);
-    detachAlt();
-    dragHudRef.value = null;
-    snapGuidesRef.value = [];
-    if (rulerGhostRef) rulerGhostRef.value = null;
-    onCleanup?.();
-  };
-
-  const end = (ev: PointerEvent) => {
-    const didMove = moved;
-    cleanup();
-    if (!didMove) onEndWithoutDrag?.(ev);
-  };
-
-  const cancel = () => { cleanup(); };
-  if (immediate) applyAt(event.clientX, event.clientY, event.altKey);
-  listenTarget.addEventListener('pointermove', move as EventListener);
-  listenTarget.addEventListener('pointerup', end as EventListener, { once: true });
-  listenTarget.addEventListener('pointercancel', cancel as EventListener, { once: true });
-  return cleanup;
+        const isSemanticSnap = snapped.snappedTo !== 'exact' && snapped.snappedTo !== 'grid';
+        const note = formatSnapNote(snapped.snappedTo, snapped.label, altKey);
+        const primary = formatTimelineTime(snapped.timeMs, timeUnit, fps);
+        if (rulerGhostRef) {
+          rulerGhostRef.value = {
+            posPx: timeToPx(snapped.timeMs, scale, TRACK_LEAD_PX),
+            label: note ? `${primary} ${note}` : formatGhostTime(snapped.timeMs, timeUnit, fps),
+            snapped: isSemanticSnap,
+          };
+        }
+        const hudPos = clampHudPos(clientX, clientY, 240);
+        dragHudRef.value = {
+          text: note ? `${primary} ${note}` : primary,
+          x: hudPos.x,
+          y: hudPos.y,
+          snapped: isSemanticSnap,
+          bypassed: altKey,
+        };
+      },
+      onReset: () => {
+        dragHudRef.value = null;
+        snapGuidesRef.value = [];
+        if (rulerGhostRef) rulerGhostRef.value = null;
+        onCleanup?.();
+      },
+      onFinish: (didMove, ev) => {
+        if (!didMove) onEndWithoutDrag?.(ev);
+      },
+    },
+  );
 }

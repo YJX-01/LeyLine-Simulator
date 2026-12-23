@@ -38,7 +38,7 @@ function confirmLoad() {
   <WorkbenchDialog title="从队伍载入" @close="emit('close')">
     <TeamLibrary pick @select="handleSelect" />
     <template #footer>
-      <div class="picker-footer">
+      <div class="tl-team-picker-footer picker-footer">
         <button type="button" class="ui-action soft" data-size="md" @click="emit('close'); emit('navigate-team')">前往队伍编辑</button>
       </div>
     </template>
@@ -54,11 +54,3 @@ function confirmLoad() {
     <p>载入「{{ pendingTeam.name }}」将以该队伍创建新的独立轴，当前未保存的记录将被替换。</p>
   </ConfirmationDialog>
 </template>
-
-<style scoped>
-.picker-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-}
-</style>

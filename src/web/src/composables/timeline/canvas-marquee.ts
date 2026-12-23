@@ -12,9 +12,7 @@ import type {
   TimelineCanvasInteractionSource,
 } from './canvas-types';
 import {
-  attachAltKeyListener,
   clampHudPos,
-  clearNativeTextSelection,
   collectSelectableBoxes,
   formatGhostTime,
   formatSnapNote,
@@ -22,6 +20,7 @@ import {
   runPlayheadScrubSession,
   type CanvasSessionViewport,
 } from './canvas-snap';
+import { runPointerSession } from './pointer-session';
 
 function buildViewport(
   ctx: {
@@ -56,11 +55,7 @@ function runRulerTimeRangeDrag(
   const { rulerGhost } = state.overlay;
   const { formatTime, msFromClient, gridTicksMs, buildSnapTargets } = state.formatters;
 
-  event.preventDefault();
-  clearNativeTextSelection();
-  scrollRef.value?.focus({ preventScroll: true });
   rulerGhost.value = null;
-  try { target.setPointerCapture(event.pointerId); } catch { /* Synthetic PointerEvent in tests may lack an active pointerId. */ }
   const snapTargets = buildSnapTargets({ includePlayhead: true });
   let lastSnapMs: number | null = null;
   const snapAt = (clientX: number, clientY: number, bypass: boolean) => {
@@ -78,64 +73,52 @@ function runRulerTimeRangeDrag(
   };
   const anchorMs = snapAt(event.clientX, event.clientY, event.altKey).timeMs;
   let curMs = anchorMs;
-  let dragged = false;
-  let lastX = event.clientX;
-  let lastY = event.clientY;
-  const startAxis = source.orientation === 'horizontal' ? event.clientX : event.clientY;
 
-  const apply = (clientX: number, clientY: number, bypass: boolean) => {
-    lastX = clientX;
-    lastY = clientY;
-    const snapped = snapAt(clientX, clientY, bypass);
-    curMs = snapped.timeMs;
-    const s = Math.min(anchorMs, curMs);
-    const e = Math.max(anchorMs, curMs);
-    timeRangePreview.value = { id: 'time-range', startMs: s, endMs: e };
-    snapGuides.value = snapped.guides;
-    const note = formatSnapNote(snapped.snappedTo, snapped.label, bypass);
-    const pos = clampHudPos(clientX, clientY, 276);
-    dragHud.value = {
-      text: `${formatTime(s)} – ${formatTime(e)} (${formatTime(e - s)})${note ? ` ${note}` : ''}`,
-      x: pos.x,
-      y: pos.y,
-      snapped: snapped.snappedTo !== 'exact' && snapped.snappedTo !== 'grid',
-      bypassed: bypass,
-    };
-  };
-
-  const move = (ev: PointerEvent) => {
-    const curAxis = source.orientation === 'horizontal' ? ev.clientX : ev.clientY;
-    if (!dragged && Math.abs(curAxis - startAxis) < 4) return;
-    dragged = true;
-    ev.preventDefault();
-    clearNativeTextSelection();
-    apply(ev.clientX, ev.clientY, ev.altKey);
-  };
-  const detachAlt = attachAltKeyListener(altKey => { if (dragged) apply(lastX, lastY, altKey); });
-  const cleanup = () => {
-    window.removeEventListener('pointermove', move);
-    window.removeEventListener('pointerup', end);
-    window.removeEventListener('pointercancel', cancel);
-    detachAlt();
-    try { if (target.hasPointerCapture?.(event.pointerId)) target.releasePointerCapture(event.pointerId); } catch { /* Ignore release errors. */ }
-    onClearActive(cleanup);
-    dragHud.value = null;
-    snapGuides.value = [];
-    rulerGhost.value = null;
-    timeRangePreview.value = null;
-  };
-  const end = () => {
-    const didDrag = dragged;
-    const s = Math.min(anchorMs, curMs);
-    const e = Math.max(anchorMs, curMs);
-    cleanup();
-    if (didDrag && e - s >= 10) onCanvasEvent({ type: 'set-time-range', range: { startMs: s, endMs: e } });
-  };
-  const cancel = () => { cleanup(); };
-  window.addEventListener('pointermove', move);
-  window.addEventListener('pointerup', end, { once: true });
-  window.addEventListener('pointercancel', cancel, { once: true });
-  return cleanup;
+  let sessionCleanup: () => void = () => {};
+  sessionCleanup = runPointerSession(
+    event,
+    {
+      listenTarget: window,
+      captureTarget: target,
+      focusEl: scrollRef.value,
+      orientation: source.orientation,
+      activation: 4,
+    },
+    {
+      onFrame: (clientX, clientY, bypass) => {
+        const snapped = snapAt(clientX, clientY, bypass);
+        curMs = snapped.timeMs;
+        const s = Math.min(anchorMs, curMs);
+        const e = Math.max(anchorMs, curMs);
+        timeRangePreview.value = { id: 'time-range', startMs: s, endMs: e };
+        snapGuides.value = snapped.guides;
+        const note = formatSnapNote(snapped.snappedTo, snapped.label, bypass);
+        const pos = clampHudPos(clientX, clientY, 276);
+        dragHud.value = {
+          text: `${formatTime(s)} – ${formatTime(e)} (${formatTime(e - s)})${note ? ` ${note}` : ''}`,
+          x: pos.x,
+          y: pos.y,
+          snapped: snapped.snappedTo !== 'exact' && snapped.snappedTo !== 'grid',
+          bypassed: bypass,
+        };
+      },
+      onReset: () => {
+        onClearActive(sessionCleanup);
+        dragHud.value = null;
+        snapGuides.value = [];
+        rulerGhost.value = null;
+        timeRangePreview.value = null;
+      },
+      onFinish: didDrag => {
+        const s = Math.min(anchorMs, curMs);
+        const e = Math.max(anchorMs, curMs);
+        if (didDrag && e - s >= 10) {
+          onCanvasEvent({ type: 'set-time-range', range: { startMs: s, endMs: e } });
+        }
+      },
+    },
+  );
+  return sessionCleanup;
 }
 
 function attachLaneMarqueeSession(
@@ -152,60 +135,62 @@ function attachLaneMarqueeSession(
   const startX = event.clientX;
   const startY = event.clientY;
   const scrollRect = scroller.getBoundingClientRect();
-  let dragged = false;
-  let untrack = () => {};
 
-  const move = (ev: PointerEvent) => {
-    if (!dragged && Math.hypot(ev.clientX - startX, ev.clientY - startY) < 6) return;
-    dragged = true;
-    ev.preventDefault();
-    clearNativeTextSelection();
-    const x1 = startX - scrollRect.left + scroller.scrollLeft;
-    const y1 = startY - scrollRect.top + scroller.scrollTop;
-    const x2 = ev.clientX - scrollRect.left + scroller.scrollLeft;
-    const y2 = ev.clientY - scrollRect.top + scroller.scrollTop;
-    marquee.value = { x: Math.min(x1, x2), y: Math.min(y1, y2), w: Math.abs(x2 - x1), h: Math.abs(y2 - y1) };
-    const box = { left: Math.min(startX, ev.clientX), right: Math.max(startX, ev.clientX), top: Math.min(startY, ev.clientY), bottom: Math.max(startY, ev.clientY) };
-    marqueePreviewIds.value = new Set(selectIdsInBox(collectSelectableBoxes(scroller), box));
-  };
-
-  const cleanup = () => {
-    window.removeEventListener('pointermove', move);
-    window.removeEventListener('pointerup', end);
-    window.removeEventListener('pointercancel', cancel);
-    untrack();
-    marquee.value = null;
-    marqueePreviewIds.value = new Set();
-  };
-
-  const end = (ev: PointerEvent) => {
-    if (!dragged) {
-      cleanup();
-      const snapped = snapTimeMs(msFromClient(lane, ev.clientX, ev.clientY), {
-        bypass: ev.altKey,
-        unit: source.timeUnit,
-        fps: source.fps,
-        scalePxPerSec: source.scale,
-        targets: buildSnapTargets({ includePlayhead: false }),
-        gridTicksMs: gridTicksMs(),
-      });
-      onCanvasEvent({ type: 'seek', ms: snapped.timeMs });
-      if (!additive) onCanvasEvent({ type: 'clear-selection' });
-      return;
-    }
-    const box = { left: Math.min(startX, ev.clientX), right: Math.max(startX, ev.clientX), top: Math.min(startY, ev.clientY), bottom: Math.max(startY, ev.clientY) };
-    const hit = selectIdsInBox(collectSelectableBoxes(scroller), box);
-    const merged = additive ? [...new Set([...initialSelection, ...hit])] : hit;
-    cleanup();
-    if (merged.length) onCanvasEvent({ type: 'select-many', ids: merged });
-    else if (!additive) onCanvasEvent({ type: 'clear-selection' });
-  };
-
-  const cancel = () => { cleanup(); };
-  untrack = state.trackCleanup(cleanup);
-  window.addEventListener('pointermove', move);
-  window.addEventListener('pointerup', end, { once: true });
-  window.addEventListener('pointercancel', cancel, { once: true });
+  runPointerSession(
+    event,
+    {
+      listenTarget: window,
+      focusEl: scroller,
+      listenAlt: false,
+      activation: (_dAxis, _dCross, ev) => Math.hypot(ev.clientX - startX, ev.clientY - startY) >= 6,
+    },
+    {
+      trackCleanup: state.trackCleanup,
+      onFrame: (clientX, clientY) => {
+        const x1 = startX - scrollRect.left + scroller.scrollLeft;
+        const y1 = startY - scrollRect.top + scroller.scrollTop;
+        const x2 = clientX - scrollRect.left + scroller.scrollLeft;
+        const y2 = clientY - scrollRect.top + scroller.scrollTop;
+        marquee.value = { x: Math.min(x1, x2), y: Math.min(y1, y2), w: Math.abs(x2 - x1), h: Math.abs(y2 - y1) };
+        const box = {
+          left: Math.min(startX, clientX),
+          right: Math.max(startX, clientX),
+          top: Math.min(startY, clientY),
+          bottom: Math.max(startY, clientY),
+        };
+        marqueePreviewIds.value = new Set(selectIdsInBox(collectSelectableBoxes(scroller), box));
+      },
+      onReset: () => {
+        marquee.value = null;
+        marqueePreviewIds.value = new Set();
+      },
+      onFinish: (didDrag, ev) => {
+        if (!didDrag) {
+          const snapped = snapTimeMs(msFromClient(lane, ev.clientX, ev.clientY), {
+            bypass: ev.altKey,
+            unit: source.timeUnit,
+            fps: source.fps,
+            scalePxPerSec: source.scale,
+            targets: buildSnapTargets({ includePlayhead: false }),
+            gridTicksMs: gridTicksMs(),
+          });
+          onCanvasEvent({ type: 'seek', ms: snapped.timeMs });
+          if (!additive) onCanvasEvent({ type: 'clear-selection' });
+          return;
+        }
+        const box = {
+          left: Math.min(startX, ev.clientX),
+          right: Math.max(startX, ev.clientX),
+          top: Math.min(startY, ev.clientY),
+          bottom: Math.max(startY, ev.clientY),
+        };
+        const hit = selectIdsInBox(collectSelectableBoxes(scroller), box);
+        const merged = additive ? [...new Set([...initialSelection, ...hit])] : hit;
+        if (merged.length) onCanvasEvent({ type: 'select-many', ids: merged });
+        else if (!additive) onCanvasEvent({ type: 'clear-selection' });
+      },
+    },
+  );
 }
 
 export function createCanvasMarqueeHandlers(ctx: {
@@ -291,7 +276,10 @@ export function createCanvasMarqueeHandlers(ctx: {
       refs: { preview: timeRangePreview, dragHud, snapGuides },
       handlers: {
         formatHud: (s, e, note) => `${formatTime(s)} – ${formatTime(e)} (${formatTime(e - s)})${note ? ` ${note}` : ''}`,
-        onCommit: (nextStart, nextEnd) => onCanvasEvent({ type: 'set-time-range', range: { startMs: nextStart, endMs: nextEnd } }),
+        onCommit: (nextStart, nextEnd) => onCanvasEvent({
+          type: 'set-time-range',
+          range: { startMs: nextStart, endMs: nextEnd },
+        }),
         onCleanup: () => {
           sessionCleanup = null;
           if (activeTimeRangeCleanup === wrappedCleanup) activeTimeRangeCleanup = null;
@@ -303,12 +291,9 @@ export function createCanvasMarqueeHandlers(ctx: {
   function handleLanePointerDown(event: PointerEvent, laneOverride?: HTMLElement) {
     if (event.button !== 0) return;
     if ((event.target as HTMLElement).closest('[data-record-id], [data-buff-id], [data-state-id]')) return;
-    event.preventDefault();
-    clearNativeTextSelection();
     const lane = laneOverride ?? (event.currentTarget as HTMLElement);
     const scroller = scrollRef.value;
     if (!scroller) return;
-    scroller.focus({ preventScroll: true });
 
     const additive = event.ctrlKey || event.metaKey || event.shiftKey;
     const laneRect = lane.getBoundingClientRect();
@@ -334,7 +319,9 @@ export function createCanvasMarqueeHandlers(ctx: {
 
   return {
     handleRulerMove,
-    clearRulerGhost: () => { rulerGhost.value = null; },
+    clearRulerGhost: () => {
+      rulerGhost.value = null;
+    },
     handleRulerPointerDown,
     startTimeRangeResize,
     handleLanePointerDown,

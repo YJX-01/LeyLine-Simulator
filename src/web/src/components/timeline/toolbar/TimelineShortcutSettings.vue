@@ -5,6 +5,7 @@ import { useLibraryPreferencesStore } from '../../../stores/library/library-pref
 import ChoiceGroup from '../../ui/ChoiceGroup.vue';
 import TimelineShortcutEditor from './TimelineShortcutEditor.vue';
 import TimelineShortcutsDialog from './TimelineShortcutsDialog.vue';
+import '../../../styles/domain-timeline.css';
 
 const preferences = useLibraryPreferencesStore();
 const dialogOpen = ref(false);
@@ -18,7 +19,7 @@ const modifiedCount = computed(() =>
 </script>
 
 <template>
-  <section id="timeline-shortcut-settings" class="shortcut-settings" aria-labelledby="timeline-shortcut-settings-title">
+  <section id="timeline-shortcut-settings" class="tl-shortcut-settings shortcut-settings" aria-labelledby="timeline-shortcut-settings-title">
     <header>
       <h2 id="timeline-shortcut-settings-title">时间轴快捷键</h2>
       <div class="header-actions">
@@ -97,64 +98,3 @@ const modifiedCount = computed(() =>
     />
   </section>
 </template>
-
-<style scoped>
-.shortcut-settings {
-  display: grid;
-  gap: 14px;
-  padding-top: 16px;
-  margin-top: 16px;
-  border-top: 1px solid var(--line);
-}
-
-.shortcut-settings header {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.header-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.shortcut-settings h2,
-.shortcut-settings h3 {
-  margin: 0;
-  font-size: var(--font-control);
-}
-
-.shortcut-settings-rows {
-  display: grid;
-  gap: 12px;
-}
-
-.shortcut-settings-row {
-  display: grid;
-  grid-template-columns: minmax(100px, 160px) minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
-}
-
-.shortcut-summary-line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-
-.inline-editor-wrap {
-  padding-top: 8px;
-}
-
-@media (max-width: 500px) {
-  .shortcut-settings-row {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-  }
-}
-</style>

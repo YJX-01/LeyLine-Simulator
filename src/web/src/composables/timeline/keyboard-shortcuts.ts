@@ -105,7 +105,7 @@ export function isKeyboardFocusedControl(element: HTMLElement): boolean {
   }
 }
 
-export function isSpaceYieldedToTarget(target: HTMLElement | null): boolean {
+function isSpaceYieldedToTarget(target: HTMLElement | null): boolean {
   if (!target) return false;
   const control = target.closest<HTMLElement>('button, summary');
   if (!control) return false;
@@ -158,23 +158,38 @@ export function createTimelineKeydownHandler(ctx: TimelineKeyboardShortcutsConte
     if (event.key === 'Enter' && target?.closest('button, a, summary, [role="button"]')) return;
     if ((event.code === 'Space' || event.key === ' ') && isSpaceYieldedToTarget(target)) return;
 
-    if (match('undo')) { run(() => axis.undo(), true); return; }
+    if (match('undo')) {
+      run(() => axis.undo(), true);
+      return;
+    }
     if (match('redo') || (bindings.redo === 'Ctrl+Y' && matchesShortcutEvent(event, 'Ctrl+Shift+Z'))) {
       run(() => axis.redo(), true);
       return;
     }
     if (match('copy')) {
-      if (event.repeat) { event.preventDefault(); return; }
+      if (event.repeat) {
+        event.preventDefault();
+        return;
+      }
       if (clipboard.copySelection()) event.preventDefault();
       return;
     }
     if (match('cut')) {
-      if (event.repeat) { event.preventDefault(); return; }
+      if (event.repeat) {
+        event.preventDefault();
+        return;
+      }
       if (clipboard.cutSelection()) event.preventDefault();
       return;
     }
-    if (match('paste')) { if (editor.clipboard) run(() => clipboard.pasteClipboard()); return; }
-    if (match('clone')) { run(() => clipboard.cloneSelection()); return; }
+    if (match('paste')) {
+      if (editor.clipboard) run(() => clipboard.pasteClipboard());
+      return;
+    }
+    if (match('clone')) {
+      run(() => clipboard.cloneSelection());
+      return;
+    }
     if (match('openShortcuts')) {
       run(() => {
         if (editor.settingsOpen && editor.settingsTab === 'shortcuts') editor.settingsOpen = false;
@@ -182,12 +197,25 @@ export function createTimelineKeydownHandler(ctx: TimelineKeyboardShortcutsConte
       });
       return;
     }
-    if (match('playPause')) { run(() => togglePlay()); return; }
+    if (match('playPause')) {
+      run(() => togglePlay());
+      return;
+    }
 
     const isBackward = match('stepBack', { allowShiftModifier: true })
-      || (editor.orientation === 'vertical' && bindings.stepBack === 'ArrowLeft' && event.key === 'ArrowUp' && !event.ctrlKey && !event.metaKey && !event.altKey);
+      || (editor.orientation === 'vertical'
+        && bindings.stepBack === 'ArrowLeft'
+        && event.key === 'ArrowUp'
+        && !event.ctrlKey
+        && !event.metaKey
+        && !event.altKey);
     const isForward = match('stepForward', { allowShiftModifier: true })
-      || (editor.orientation === 'vertical' && bindings.stepForward === 'ArrowRight' && event.key === 'ArrowDown' && !event.ctrlKey && !event.metaKey && !event.altKey);
+      || (editor.orientation === 'vertical'
+        && bindings.stepForward === 'ArrowRight'
+        && event.key === 'ArrowDown'
+        && !event.ctrlKey
+        && !event.metaKey
+        && !event.altKey);
     if (isBackward || isForward) {
       run(() => {
         pause();
@@ -197,14 +225,43 @@ export function createTimelineKeydownHandler(ctx: TimelineKeyboardShortcutsConte
       }, true);
       return;
     }
-    if (match('jumpStart')) { run(() => { pause(); editor.setCursor(0); ensureCursorVisible?.(); }); return; }
-    if (match('jumpEnd')) { run(() => { pause(); editor.setCursor(projection.value.activeSpanMs); ensureCursorVisible?.(); }); return; }
-    if (match('zoomIn')) { run(() => editor.setScale(clampScale(editor.scale * 1.15)), true); return; }
-    if (match('zoomOut')) { run(() => editor.setScale(clampScale(editor.scale * 0.87)), true); return; }
-    if (match('fitScale')) { run(() => fitScale()); return; }
+    if (match('jumpStart')) {
+      run(() => {
+        pause();
+        editor.setCursor(0);
+        ensureCursorVisible?.();
+      });
+      return;
+    }
+    if (match('jumpEnd')) {
+      run(() => {
+        pause();
+        editor.setCursor(projection.value.activeSpanMs);
+        ensureCursorVisible?.();
+      });
+      return;
+    }
+    if (match('zoomIn')) {
+      run(() => editor.setScale(clampScale(editor.scale * 1.15)), true);
+      return;
+    }
+    if (match('zoomOut')) {
+      run(() => editor.setScale(clampScale(editor.scale * 0.87)), true);
+      return;
+    }
+    if (match('fitScale')) {
+      run(() => fitScale());
+      return;
+    }
     if (match('toggleInspectorCollapse')) {
       run(() => {
-        const inspectorOpen = Boolean(axis.selectedId || editor.selectedIds.length > 0 || editor.selectedBuffBarId || editor.selectedStateItemId || editor.inspectorOpen);
+        const inspectorOpen = Boolean(
+          axis.selectedId
+          || editor.selectedIds.length > 0
+          || editor.selectedBuffBarId
+          || editor.selectedStateItemId
+          || editor.inspectorOpen,
+        );
         if (inspectorOpen) editor.toggleDockCollapsed();
       });
       return;
@@ -216,18 +273,31 @@ export function createTimelineKeydownHandler(ctx: TimelineKeyboardShortcutsConte
       });
       return;
     }
-    if (match('addMarker')) { run(() => { editor.addOrJumpMarker(); }); return; }
+    if (match('addMarker')) {
+      run(() => {
+        editor.addOrJumpMarker();
+      });
+      return;
+    }
     if (match('cycleInputMode')) {
-      run(() => { if (!editor.cycleFocusLayer()) statusHint.value = '请在输入模式下拉中勾选循环项'; });
+      run(() => {
+        if (!editor.cycleFocusLayer()) statusHint.value = '请在输入模式下拉中勾选循环项';
+      });
       return;
     }
 
     for (const [actionId, layerId] of LAYER_SHORTCUT_ENTRIES) {
-      if (match(actionId)) { run(() => editor.toggleLayerChip(layerId)); return; }
+      if (match(actionId)) {
+        run(() => editor.toggleLayerChip(layerId));
+        return;
+      }
     }
     for (let i = 0; i < ACTOR_SHORTCUT_IDS.length; i++) {
       if (match(ACTOR_SHORTCUT_IDS[i])) {
-        run(() => { const actor = axis.project.candidate.actors[i]; if (actor) records.selectActorSmart(actor.id); });
+        run(() => {
+          const actor = axis.project.candidate.actors[i];
+          if (actor) records.selectActorSmart(actor.id);
+        });
         return;
       }
     }
@@ -236,11 +306,17 @@ export function createTimelineKeydownHandler(ctx: TimelineKeyboardShortcutsConte
       for (let slotIndex = 0; slotIndex < QUICK_SLOT_SHORTCUT_IDS.length; slotIndex++) {
         if (!match(QUICK_SLOT_SHORTCUT_IDS[slotIndex])) continue;
         if (editor.focusLayer === 'buffs') {
-          run(() => { const opt = buffChoices.value.quick[slotIndex]; if (opt) inserts.recordBuffChoice(opt); });
+          run(() => {
+            const opt = buffChoices.value.quick[slotIndex];
+            if (opt) inserts.recordBuffChoice(opt);
+          });
           return;
         }
         if (editor.focusLayer === 'damage') {
-          run(() => { const opt = damageChoices.value.quick[slotIndex]; if (opt) inserts.recordDamageChoice(opt.choice); });
+          run(() => {
+            const opt = damageChoices.value.quick[slotIndex];
+            if (opt) inserts.recordDamageChoice(opt.choice);
+          });
           return;
         }
         if (editor.focusLayer === 'state') {
@@ -256,22 +332,31 @@ export function createTimelineKeydownHandler(ctx: TimelineKeyboardShortcutsConte
     }
 
     if (match('delete') || (bindings.delete === 'Delete' && event.key === 'Backspace' && !event.ctrlKey && !event.metaKey && !event.altKey)) {
-      run(() => { clipboard.deleteSelection(); });
+      run(() => {
+        clipboard.deleteSelection();
+      });
       return;
     }
 
     if (editor.focusLayer === 'action') {
       for (const [actionId, slotId, quickKind] of ACTION_SHORTCUT_ENTRIES) {
         if (match(actionId)) {
-          run(() => { if (!records.triggerActionSlotShortcut?.(slotId)) records.handleQuickAction(quickKind); });
+          run(() => {
+            if (!records.triggerActionSlotShortcut?.(slotId)) records.handleQuickAction(quickKind);
+          });
           return;
         }
       }
       if (event.key === 'Enter' && !event.ctrlKey && !event.metaKey && !event.altKey) {
-        run(() => { if (!records.triggerActionSlotShortcut?.('skill')) records.handleQuickAction('skill'); });
+        run(() => {
+          if (!records.triggerActionSlotShortcut?.('skill')) records.handleQuickAction('skill');
+        });
       }
     } else if (editor.focusLayer === 'damage' && event.key === 'Enter' && !event.ctrlKey && !event.metaKey && !event.altKey) {
-      run(() => { const first = damageChoices.value.quick[0]; if (first) inserts.recordDamageChoice(first.choice); });
+      run(() => {
+        const first = damageChoices.value.quick[0];
+        if (first) inserts.recordDamageChoice(first.choice);
+      });
     }
   };
 }

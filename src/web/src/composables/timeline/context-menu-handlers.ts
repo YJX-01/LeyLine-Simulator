@@ -111,8 +111,10 @@ function createLaneContextMenu(
   if (actorId === '__global__' && layer === 'buffs') {
     const globalOptions = ctx.choices.buffChoices.value.all.filter(option => Boolean(option.globalKind));
     return buildGlobalBuffLaneContextMenu(pos, { locked, canPaste: Boolean(editor.clipboard), globalOptions, range }, actionId => {
-      if (actionId === 'seek') { pause(); editor.setCursor(timeMs); }
-      else if (actionId.startsWith('add-global:')) {
+      if (actionId === 'seek') {
+        pause();
+        editor.setCursor(timeMs);
+      } else if (actionId.startsWith('add-global:')) {
         const option = globalOptions[Number(actionId.slice('add-global:'.length))];
         if (option) inserts.recordBuffChoice(option, { startMs: timeMs });
       } else if (actionId === 'open-global-picker') {
@@ -120,14 +122,21 @@ function createLaneContextMenu(
         editor.setCursor(timeMs);
         editor.setFocusLayer('buffs', { global: true });
         editor.buffPickerOpen = true;
-      } else if (actionId === 'paste') clipboard.pasteClipboard(timeMs);
-      else if (actionId === 'marker') { editor.setCursor(timeMs); editor.addOrJumpMarker(); }
-      else if (actionId === 'lock') editor.toggleLayerLock('buffs');
+      } else if (actionId === 'paste') {
+        clipboard.pasteClipboard(timeMs);
+      } else if (actionId === 'marker') {
+        editor.setCursor(timeMs);
+        editor.addOrJumpMarker();
+      } else if (actionId === 'lock') {
+        editor.toggleLayerLock('buffs');
+      }
     });
   }
   return buildActorLaneContextMenu(pos, { actorId, layer, editableLayer, locked, canPaste: Boolean(editor.clipboard), range }, actionId => {
-    if (actionId === 'seek') { pause(); editor.setCursor(timeMs); }
-    else if (actionId === 'open-buff-picker') {
+    if (actionId === 'seek') {
+      pause();
+      editor.setCursor(timeMs);
+    } else if (actionId === 'open-buff-picker') {
       pause();
       editor.setCursor(timeMs);
       if (actorId) axis.actorId = actorId;
@@ -139,13 +148,22 @@ function createLaneContextMenu(
       if (actorId) axis.actorId = actorId;
       editor.setFocusLayer('state');
       editor.openStateOverrideDialog({ actorId, startMs: timeMs });
-    } else if (actionId === 'add-skill') records.handleQuickAction('skill', timeMs, actorId);
-    else if (actionId === 'add-burst') records.handleQuickAction('burst', timeMs, actorId);
-    else if (actionId === 'add-normal') records.handleQuickAction('normal', timeMs, actorId);
-    else if (actionId === 'add-swap') records.handleQuickAction('switch', timeMs, actorId);
-    else if (actionId === 'paste') clipboard.pasteClipboard(timeMs);
-    else if (actionId === 'marker') { editor.setCursor(timeMs); editor.addOrJumpMarker(); }
-    else if (actionId === 'lock' && editableLayer) editor.toggleLayerLock(editableLayer);
+    } else if (actionId === 'add-skill') {
+      records.handleQuickAction('skill', timeMs, actorId);
+    } else if (actionId === 'add-burst') {
+      records.handleQuickAction('burst', timeMs, actorId);
+    } else if (actionId === 'add-normal') {
+      records.handleQuickAction('normal', timeMs, actorId);
+    } else if (actionId === 'add-swap') {
+      records.handleQuickAction('switch', timeMs, actorId);
+    } else if (actionId === 'paste') {
+      clipboard.pasteClipboard(timeMs);
+    } else if (actionId === 'marker') {
+      editor.setCursor(timeMs);
+      editor.addOrJumpMarker();
+    } else if (actionId === 'lock' && editableLayer) {
+      editor.toggleLayerLock(editableLayer);
+    }
   });
 }
 
@@ -190,9 +208,15 @@ export function createTimelineContextMenuHandlers(ctx: {
     const selectedDamageIds = resolveSelectedDamageRecordIds(axis.project, activeSelectionIds);
     const inObjective = !axis.project.objective.damageIds || axis.project.objective.damageIds.includes(id);
     const editDamage = (edit: TimelineRecordEdit) => {
-      if (editor.lockedLayers.damage) { statusHint.value = '伤害层已锁定，解锁后再编辑'; return; }
-      try { axis.command(draft => editTimelineRecord(draft, id, edit)); }
-      catch (cause) { error.value = cause instanceof Error ? cause.message : '伤害记录修改失败。'; }
+      if (editor.lockedLayers.damage) {
+        statusHint.value = '伤害层已锁定，解锁后再编辑';
+        return;
+      }
+      try {
+        axis.command(draft => editTimelineRecord(draft, id, edit));
+      } catch (cause) {
+        error.value = cause instanceof Error ? cause.message : '伤害记录修改失败。';
+      }
     };
 
     contextMenu.value = buildRecordContextMenu(
@@ -207,19 +231,35 @@ export function createTimelineContextMenuHandlers(ctx: {
         hasOpenAnalysis: Boolean(onOpenAnalysis),
       },
       actionId => {
-        if (actionId === 'copy') clipboard.copySelection();
-        else if (actionId === 'clone') clipboard.cloneSelection();
-        else if (actionId === 'align') records.handleMoveRecord(id, editor.cursorMs);
-        else if (actionId === 'jump-parent' && parentRecord) locateRecord(parentRecord.id, parentRecord.actor);
-        else if (actionId === 'ungroup') {
-          try { axis.command(draft => editTimelineRecord(draft, id, { field: 'ungroup' })); statusHint.value = '已解除与父动作的组合联动'; error.value = ''; }
-          catch (cause) { error.value = cause instanceof Error ? cause.message : '解组失败。'; }
-        } else if (actionId === 'crit-expected') editDamage({ field: 'crit', value: 'expected' });
-        else if (actionId === 'crit-critical') editDamage({ field: 'crit', value: 'critical' });
-        else if (actionId === 'toggle-target') editDamage({ field: 'target', value: !inObjective });
-        else if (actionId === 'open-analysis' && onOpenAnalysis) onOpenAnalysis('analysis', { scope: 'selection', recordIds: selectedDamageIds });
-        else if (actionId === 'open-optimizer' && onOpenAnalysis) onOpenAnalysis('optimizer', { scope: 'selection', recordIds: selectedDamageIds });
-        else if (actionId === 'delete') clipboard.deleteSelection();
+        if (actionId === 'copy') {
+          clipboard.copySelection();
+        } else if (actionId === 'clone') {
+          clipboard.cloneSelection();
+        } else if (actionId === 'align') {
+          records.handleMoveRecord(id, editor.cursorMs);
+        } else if (actionId === 'jump-parent' && parentRecord) {
+          locateRecord(parentRecord.id, parentRecord.actor);
+        } else if (actionId === 'ungroup') {
+          try {
+            axis.command(draft => editTimelineRecord(draft, id, { field: 'ungroup' }));
+            statusHint.value = '已解除与父动作的组合联动';
+            error.value = '';
+          } catch (cause) {
+            error.value = cause instanceof Error ? cause.message : '解组失败。';
+          }
+        } else if (actionId === 'crit-expected') {
+          editDamage({ field: 'crit', value: 'expected' });
+        } else if (actionId === 'crit-critical') {
+          editDamage({ field: 'crit', value: 'critical' });
+        } else if (actionId === 'toggle-target') {
+          editDamage({ field: 'target', value: !inObjective });
+        } else if (actionId === 'open-analysis' && onOpenAnalysis) {
+          onOpenAnalysis('analysis', { scope: 'selection', recordIds: selectedDamageIds });
+        } else if (actionId === 'open-optimizer' && onOpenAnalysis) {
+          onOpenAnalysis('optimizer', { scope: 'selection', recordIds: selectedDamageIds });
+        } else if (actionId === 'delete') {
+          clipboard.deleteSelection();
+        }
       },
     );
   }
@@ -250,8 +290,13 @@ export function createTimelineContextMenuHandlers(ctx: {
         } else if (actionId === 'jump-trigger' && (bar.meta.parentId || bar.recordId)) {
           locateRecord(bar.meta.parentId ?? bar.recordId!, bar.ownerId);
         } else if (actionId === 'ungroup' && bar.recordId) {
-          try { axis.command(draft => editProjectBuff(draft, { kind: 'ungroup', id: bar.recordId! })); statusHint.value = '已解除增益与父记录的联动'; error.value = ''; }
-          catch (cause) { error.value = cause instanceof Error ? cause.message : '解组失败。'; }
+          try {
+            axis.command(draft => editProjectBuff(draft, { kind: 'ungroup', id: bar.recordId! }));
+            statusHint.value = '已解除增益与父记录的联动';
+            error.value = '';
+          } catch (cause) {
+            error.value = cause instanceof Error ? cause.message : '解组失败。';
+          }
         } else if (actionId.startsWith('split:') && bar.recordId) {
           splitBuffToActor(ctx, bar, actionId.slice('split:'.length));
         } else if (actionId === 'align' && bar.recordId) {
@@ -271,9 +316,12 @@ export function createTimelineContextMenuHandlers(ctx: {
       { x: event.clientX, y: event.clientY },
       { item, locked: editor.lockedLayers.state },
       actionId => {
-        if (actionId === 'align') alignStateItemToCursor(ctx, item);
-        else if (actionId === 'delete-override' && item.overrideId) {
-          axis.command(draft => { removeStateOverride(draft, item.overrideId!); }, { skipSpawn: true, skipBuffSpawn: true });
+        if (actionId === 'align') {
+          alignStateItemToCursor(ctx, item);
+        } else if (actionId === 'delete-override' && item.overrideId) {
+          axis.command(draft => {
+            removeStateOverride(draft, item.overrideId!);
+          }, { skipSpawn: true, skipBuffSpawn: true });
           if (editor.selectedStateItemId === item.id) editor.clearStateItemSelection();
           statusHint.value = '已删除状态';
           error.value = '';
@@ -301,8 +349,10 @@ export function createTimelineContextMenuHandlers(ctx: {
       editor.inspectorOpen = true;
     };
     contextMenu.value = buildRulerContextMenu({ x: event.clientX, y: event.clientY }, { clampedMs, range }, actionId => {
-      if (actionId === 'marker') { editor.setCursor(clampedMs); editor.addOrJumpMarker(); }
-      else if (actionId === 'range-start' && clampedMs < TIMELINE_MAX_MS) {
+      if (actionId === 'marker') {
+        editor.setCursor(clampedMs);
+        editor.addOrJumpMarker();
+      } else if (actionId === 'range-start' && clampedMs < TIMELINE_MAX_MS) {
         const fallbackEnd = Math.min(TIMELINE_MAX_MS, Math.max(clampedMs + 5000, ...axis.project.timeline.map(entry => entry.timeMs)));
         const nextEnd = activeRange && clampedMs < activeRange.endMs ? activeRange.endMs : fallbackEnd;
         if (nextEnd > clampedMs) focusTimeRange({ startMs: clampedMs, endMs: nextEnd });

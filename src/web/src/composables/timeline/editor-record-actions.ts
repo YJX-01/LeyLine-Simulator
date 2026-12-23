@@ -213,11 +213,19 @@ export function createTimelineEditorRecordActions(ctx: {
   }
 
   function handleRecordDamageChoice(choice: CalculatorHitChoice, atMs = editor.cursorMs) {
-    if (editor.lockedLayers.damage) { statusHint.value = '伤害层已锁定，解锁后再编辑'; return; }
-    if (!axis.actor) { error.value = '请先选择队员。'; return; }
+    if (editor.lockedLayers.damage) {
+      statusHint.value = '伤害层已锁定，解锁后再编辑';
+      return;
+    }
+    if (!axis.actor) {
+      error.value = '请先选择队员。';
+      return;
+    }
     try {
       let id = '';
-      axis.command(draft => { id = addSelectedHit(draft, axis.actor!.id, choice.ref, Math.round(atMs)); });
+      axis.command(draft => {
+        id = addSelectedHit(draft, axis.actor!.id, choice.ref, Math.round(atMs));
+      });
       editor.setSelection([id]);
       axis.selectedId = id;
       editor.damagePickerOpen = false;
@@ -229,9 +237,15 @@ export function createTimelineEditorRecordActions(ctx: {
   }
 
   async function handleRecordStandaloneReaction(family: SingleContributorReaction) {
-    if (editor.lockedLayers.damage) { statusHint.value = '伤害层已锁定，解锁后再编辑'; return; }
+    if (editor.lockedLayers.damage) {
+      statusHint.value = '伤害层已锁定，解锁后再编辑';
+      return;
+    }
     const owner = axis.actor;
-    if (!owner?.build) { error.value = '请先选择队员。'; return; }
+    if (!owner?.build) {
+      error.value = '请先选择队员。';
+      return;
+    }
     const projectId = axis.project.id;
     const ownerId = owner.id;
     const atMs = Math.round(editor.cursorMs);
@@ -245,7 +259,9 @@ export function createTimelineEditorRecordActions(ctx: {
           : defaultTransformativeElement(axis.project.candidate.actors, family);
       const coefficient = family === 'stellar-swirl' ? stellarSwirlCoefficients.initialAnemo : undefined;
       let id = '';
-      axis.command(draft => { id = addSingleContributorReaction(draft, ownerId, family, element, atMs, rules, undefined, coefficient); });
+      axis.command(draft => {
+        id = addSingleContributorReaction(draft, ownerId, family, element, atMs, rules, undefined, coefficient);
+      });
       editor.setSelection([id]);
       axis.selectedId = id;
       editor.damagePickerOpen = false;
@@ -295,7 +311,10 @@ export function createTimelineEditorRecordActions(ctx: {
   }
 
   function handleResizeAction(actionId: string, nextStartMs: number, nextDurationMs: number) {
-    if (editor.lockedLayers.action) { statusHint.value = '已取消操作：动作层已锁定'; return; }
+    if (editor.lockedLayers.action) {
+      statusHint.value = '已取消操作：动作层已锁定';
+      return;
+    }
     const existing = axis.project.timeline.find(item => item.id === actionId);
     if (!existing || recordLayerOf(existing) !== 'action') return;
     const { startMs, durationMs } = resolveActionResizeBounds(nextStartMs, nextDurationMs);
