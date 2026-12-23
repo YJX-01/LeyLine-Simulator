@@ -13,6 +13,7 @@ import FilterActions from '../ui/FilterActions.vue';
 import FilterPanel from '../ui/FilterPanel.vue';
 import SingleSelectPicker from '../ui/SingleSelectPicker.vue';
 import WorkbenchDialog from '../ui/WorkbenchDialog.vue';
+import '../../styles/domain-calculator.css';
 
 export interface DamagePickerActorOption {
   id: string;
@@ -276,7 +277,7 @@ function resetFilters() {
       <section v-if="actorPickerOptions.length > 1">
         <h3>归属角色</h3>
         <SingleSelectPicker
-          class="picker-filter-select"
+          class="picker-filter-select calc-damage-filter-select"
           :model-value="activeActorId"
           label="归属角色"
           empty-label="选择角色"
@@ -328,88 +329,3 @@ function resetFilters() {
     <template #footer><FilterActions flush @reset="resetFilters" @confirm="filterOpen = false" /></template>
   </WorkbenchDialog>
 </template>
-<style scoped>
-.damage-picker { display:grid; gap:10px; }
-.damage-shortcuts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  min-width: 0;
-}
-.damage-shortcuts button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  height: var(--control-height-md);
-  min-height: var(--control-height-md);
-  padding: 0 10px;
-  border: 1px solid var(--line);
-  border-radius: var(--control-radius);
-  background: var(--surface-raised);
-  color: var(--muted);
-  font-size: var(--font-control);
-  font-weight: 700;
-  white-space: nowrap;
-}
-.damage-shortcuts button[aria-pressed=true] {
-  color: var(--element-anemo-deep);
-  background: var(--element-anemo-light);
-  border-color: var(--element-anemo-primary);
-}
-h3 { margin:0; }
-.group-toggle {
-  width: 100%;
-  display: flex;
-  justify-content: flex-start;
-  align-items: center;
-  gap: 9px;
-  padding: 8px 4px;
-  min-height: 42px;
-  border: 0;
-  background: transparent;
-  color: var(--ink);
-  font-size: 18px;
-  font-weight: 650;
-  text-align: left;
-}
-.chevron {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border: solid currentColor;
-  border-width: 0 2px 2px 0;
-  transform: rotate(-45deg);
-  margin: 0 4px;
-}
-[aria-expanded=true] .chevron { transform:rotate(45deg); }
-.count {
-  color: var(--muted);
-  font-size: 15px;
-  font-variant-numeric: tabular-nums;
-}
-.pin { color:var(--element-anemo-deep); }
-.hit-options {
-  display: grid;
-  grid-template-columns: repeat(auto-fill,minmax(min(100%,300px),1fr));
-  align-items: stretch;
-  gap: 10px;
-  padding: 4px 0 10px;
-}
-.hit-options button {
-  display: grid;
-  align-content: stretch;
-  text-align: left;
-  height: 100%;
-  min-width: 0;
-  padding: 12px;
-  background: var(--surface-raised);
-  color: var(--ink);
-}
-.hit-options button[aria-pressed=true] { background:var(--surface-raised); --card-rest-edge:var(--element-hydro-primary); }
-.picker-filter-select :deep(.picker-menu) {
-  position: static;
-  margin-top: 5px;
-  min-width: 0;
-}
-</style>

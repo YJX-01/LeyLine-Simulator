@@ -100,9 +100,19 @@ const editorDialog = ref<InstanceType<typeof CharacterDetailDialog>>();
 const catalogEditor = ref<InstanceType<typeof CharacterDetailDialog>>();
 
 function requestLeave(proceed: () => void) {
-  if (catalogEditor.value) catalogEditor.value.requestLeave(() => { emit('close-catalog-session'); proceed(); });
-  else if (editorDialog.value) editorDialog.value.requestLeave(() => { emit('close-editor'); proceed(); });
-  else proceed();
+  if (catalogEditor.value) {
+    catalogEditor.value.requestLeave(() => {
+      emit('close-catalog-session');
+      proceed();
+    });
+  } else if (editorDialog.value) {
+    editorDialog.value.requestLeave(() => {
+      emit('close-editor');
+      proceed();
+    });
+  } else {
+    proceed();
+  }
 }
 
 defineExpose({ requestLeave });

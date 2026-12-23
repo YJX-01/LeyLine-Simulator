@@ -7,6 +7,7 @@ import { damageFamilyLabel, sceneHitLabel } from '../../domain/shared/workbench-
 import CalculatorChoiceCard from './CalculatorChoiceCard.vue';
 import CalculatorReactionIcon from './CalculatorReactionIcon.vue';
 import GameIcon from '../ui/GameIcon.vue';
+import '../../styles/domain-calculator.css';
 
 const props = defineProps<{ hit?: CalculatorHitChoice; scene?: SceneDefinition; family?: ProjectReaction['family'];
   element?: ProjectReaction['element']; rules?: CalculationBundle; coefficient?: number | null; singleContributor?: boolean }>();

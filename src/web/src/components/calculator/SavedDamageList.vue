@@ -5,6 +5,7 @@ import { damageNumber } from '../../domain/calculator/factors';
 import WorkbenchDialog from '../ui/WorkbenchDialog.vue';
 import ConfirmationDialog from '../ui/ConfirmationDialog.vue';
 import { useErrorToast } from '../../composables/ui/use-error-toast';
+import '../../styles/domain-calculator.css';
 
 const props = defineProps<{ accountId: string }>();
 const emit = defineEmits<{ close: []; open: [id: string]; deleted: [id: string] }>();
@@ -15,7 +16,7 @@ const formatExpected = (value: number) => Number.isFinite(value) ? expectedForma
 const rows = shallowRef<SavedDamageSummary[]>();
 const removing = shallowRef<SavedDamageSummary>();
 const error = ref('');
-useErrorToast(error, { onDismiss: () => { error.value = ''; } });
+useErrorToast(error);
 let loadRequest = 0;
 
 watch(() => props.accountId, async accountId => {
@@ -45,7 +46,7 @@ async function remove() {
   <WorkbenchDialog title="伤害列表" center-title @close="emit('close')">
     <p v-if="!rows" role="status">正在读取…</p>
     <p v-else-if="!rows.length">还没有保存的伤害</p>
-    <ul v-if="rows?.length" class="damage-list">
+    <ul v-if="rows?.length" class="damage-list calc-damage-list">
       <li v-for="row in rows" :key="row.id">
         <button type="button" class="damage-entry" data-card-action="detail" @click="emit('open', row.id)">
           <strong>{{ row.name }}</strong>
@@ -64,37 +65,3 @@ async function remove() {
     </ConfirmationDialog>
   </WorkbenchDialog>
 </template>
-
-<style scoped>
-.damage-list {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.damage-list li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-.damage-entry {
-  flex: 1;
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  min-width: 0;
-  padding: 12px;
-  text-align: left;
-}
-.damage-entry strong { flex:1 1 auto; overflow-wrap:anywhere; }
-.damage-entry small {
-  width: 100%;
-  color: var(--muted);
-  font-size: var(--font-body);
-  overflow-wrap: anywhere;
-}
-.damage-entry span { font-variant-numeric:tabular-nums; }
-</style>

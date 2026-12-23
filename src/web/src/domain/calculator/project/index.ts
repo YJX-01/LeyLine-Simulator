@@ -1,18 +1,14 @@
 import {
   DEFAULT_COMBAT_BASELINE,
   damageCalculatorSchema,
-  definitionKey,
   enemySchema,
   findBuildHit,
-  matchingSceneHits,
-  projectSchema,
   type AxisRequest,
   type Build,
   type DamageCalculatorDocument,
   type DamageRequest,
   type Enemy,
   type Project,
-  type SceneHitRequest,
 } from '@leyline/schema';
 import { prepareStructuredBuilds } from '@leyline/engine';
 import { clonePlain } from '../../shared/clone';
@@ -28,7 +24,7 @@ export {
   reconcileCalculatorHitState,
 } from './evaluation-project';
 
-export type PrepareCalculatorDocumentOptions = {
+type PrepareCalculatorDocumentOptions = {
   document: DamageCalculatorDocument;
   damage: DamageRequest;
   enemy: Enemy;
@@ -129,24 +125,6 @@ export function createDamageCalculation(build: Build, damage: DamageRequest, ene
   return damageCalculatorSchema.parse({ kind: 'damage-calculator', project, actorId, recordId });
 }
 
-export function calculatorSceneHits(project: Project | undefined) {
-  return [...new Map((project?.sceneEffects ?? []).filter(({ definition }) => definition.hits?.length).map(({ definition }) => [definitionKey(definition), definition])).values()];
-}
-
-export function addCalculatorSceneHit(project: Project, actorId: string, scene: SceneHitRequest['scene'], timeMs: number, replaceId?: string) {
-  const previous = project.timeline.find(record => record.id === replaceId);
-  if (replaceId && (!previous || previous.kind !== 'damage' || previous.actor !== actorId)) throw new Error('场景冲击的计算记录已失效。');
-  if (!matchingSceneHits(project.sceneEffects, scene).length) throw new Error('请先选择对应难度的场景效果。');
-  const id = previous?.id ?? nextRecordId(project);
-  const record: Project['timeline'][number] = {
-    id, actor: actorId, timeMs, order: previous?.order ?? Math.max(-1, ...project.timeline.map(entry => entry.order)) + 1,
-    kind: 'damage', sceneHit: { scene, elementLevelCo: 1, triggered: true, targetHit: true },
-  };
-  project.timeline = previous ? project.timeline.map(entry => entry.id === id ? record : entry) : [...project.timeline, record];
-  if (!previous && project.objective.damageIds) project.objective.damageIds.push(id);
-  return id;
-}
-
 export function calculatorRequest(input: DamageCalculatorDocument, taskId: number): AxisRequest {
   const document = damageCalculatorSchema.parse(input);
   for (const project of [document.project, ...(document.baseline ? [document.baseline] : [])]) {
@@ -184,12 +162,4 @@ export function parseDamageCalculator(content: string): DamageCalculatorDocument
     calculatorRequest(document, 0);
     return document;
   }, content);
-}
-
-export function copyProjectForCalculator(input: Project): DamageCalculatorDocument {
-  const project = projectSchema.parse(withoutAutoExpand(input));
-  const record = project.timeline.find(entry => entry.kind === 'damage' && (entry.damage || entry.reactionEvent || entry.sceneHit));
-  const actorId = record?.actor ?? project.candidate.actors.find(actor => actor.build)?.id;
-  if (!actorId) throw new Error('当前轴没有完整配装，请先准备队伍。');
-  return damageCalculatorSchema.parse({ kind: 'damage-calculator', project, actorId, ...(record ? { recordId: record.id } : {}) });
 }

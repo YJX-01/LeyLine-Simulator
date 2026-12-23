@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import type { ProjectReaction } from '@leyline/schema';
 import GameIcon from '../ui/GameIcon.vue';
+import '../../styles/domain-calculator.css';
 
 const props = defineProps<{ family: ProjectReaction['family']; element?: ProjectReaction['element'] }>();
 // The badge depicts the ingredients of the reaction. Its damage can use a different element.
@@ -24,27 +25,3 @@ const elements = computed(() => {
     </span>
   </span>
 </template>
-<style scoped>
-.reaction-icon {
-  display: block;
-  width: 46px;
-  height: 46px;
-  position: relative;
-}
-.seal {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  width: 29px;
-  height: 29px;
-  border-radius: 50%;
-  outline: 1.5px solid var(--surface-raised);
-}
-.seal:first-child { left:0; top:1px; }
-.seal:nth-child(2) { right:0; bottom:1px; }
-.seal :deep(.game-icon) { color:inherit; }
-.triple .seal { width:25px; height:25px; }
-.triple .seal:first-child { left:0; top:2px; }
-.triple .seal:nth-child(2) { right:0; top:2px; }
-.triple .seal:last-child { left:11px; bottom:0; }
-</style>

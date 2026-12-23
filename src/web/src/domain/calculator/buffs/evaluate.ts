@@ -56,6 +56,7 @@ import {
 import { buffConditionsMet, calculatorEffectControls } from './controls';
 import type {
   BuffControlSpec,
+  BuffRuntimeFacts,
   BuffTriggerMeta,
   CalculatorBuffEvaluationEntry,
   RuntimeBuffContext,
@@ -63,13 +64,19 @@ import type {
 } from './types';
 
 type TalentParam = Extract<CalculationBinding, { kind: 'talent-parameter' }>;
-
-export type MatchedGrant = ReturnType<typeof grantedBuildEffects>[number] & {
+type MatchedGrant = ReturnType<typeof grantedBuildEffects>[number] & {
   ownerId: string;
   build: Build;
   target: string;
   card: NonNullable<NonNullable<Build['character']['metadata']['calculator']>['buffs']>[string] | undefined;
   interval?: NonNullable<Project['sceneEffects']>[number];
+};
+type QueryContext = NonNullable<ReturnType<typeof resolveBuffQueryContext>>;
+type CastContext = ReturnType<typeof resolveCastTriggerContext>;
+type EvaluatedItem = {
+  entry: CalculatorBuffEvaluationEntry;
+  kind: 'triggerable-cast' | 'triggerable-confirm' | 'active-instance';
+  endMs?: number;
 };
 
 const STAT_COMPONENT_EXPANSIONS: readonly [string, readonly string[]][] = [
@@ -77,32 +84,24 @@ const STAT_COMPONENT_EXPANSIONS: readonly [string, readonly string[]][] = [
   ['attribute.hp', ['attribute.hpPercent', 'attribute.flatHp', 'attribute.whiteHp']],
   ['attribute.defense', ['attribute.defensePercent', 'attribute.flatDefense', 'attribute.whiteDefense']],
 ];
+const CAST_CATEGORY_LABELS = { normal: '普通攻击', skill: '元素战技', burst: '元素爆发' } as const;
 
-const CAST_CATEGORY_LABELS = {
-  normal: '普通攻击',
-  skill: '元素战技',
-  burst: '元素爆发',
-} as const;
+const isDerivedTeamField = (f: CalculatorFactField) => f.subject?.kind === 'team' && derivedTeamFactKeys.has(f.key);
+const isNonDerivedPredicateField = (f: CalculatorFactField) => !f.fromTrigger && !isDerivedTeamField(f);
+const isValueFactField = (f: CalculatorFactField) =>
+  isNonDerivedPredicateField(f) && f.key !== 'hpRatio' && f.subject?.kind !== 'event';
 
 const expandStatTargets = (targets: Set<string>) => {
   for (const [stat, components] of STAT_COMPONENT_EXPANSIONS) {
-    if (targets.has(stat)) {
-      for (const c of components) targets.add(c);
-    }
+    if (targets.has(stat)) for (const c of components) targets.add(c);
   }
 };
 
-function collectBindingDeps(
-  binding: CalculationBinding | undefined,
-  out: Set<string> | undefined,
-  readParam: (b: TalentParam) => void,
-) {
+function collectBindingDeps(binding: CalculationBinding | undefined, out: Set<string> | undefined, readParam: (b: TalentParam) => void) {
   if (!binding) return;
-  if (binding.kind === 'attribute' || binding.kind === 'enemy' || binding.kind === 'team-attribute') {
-    out?.add(binding.key.id);
-  } else if (binding.kind === 'talent-parameter') {
-    readParam(binding);
-  } else if (binding.kind === 'formula') {
+  if (binding.kind === 'attribute' || binding.kind === 'enemy' || binding.kind === 'team-attribute') out?.add(binding.key.id);
+  else if (binding.kind === 'talent-parameter') readParam(binding);
+  else if (binding.kind === 'formula') {
     for (const input of Object.values(binding.inputs)) collectBindingDeps(input, out, readParam);
   }
 }
@@ -113,11 +112,9 @@ function collectHitFactValues(
   ownerBuild: Build | undefined,
   current: DamageRequest,
 ): Map<string, boolean | number | string> {
-  const hitFactValues = new Map<string, boolean | number | string>();
+  const values = new Map<string, boolean | number | string>();
   const record = (subject: object, key: string, value: unknown) => {
-    if (value != null && typeof value !== 'object') {
-      hitFactValues.set(JSON.stringify([subject, key]), value as boolean | number | string);
-    }
+    if (value != null && typeof value !== 'object') values.set(JSON.stringify([subject, key]), value as boolean | number | string);
   };
   const { talent: skill, hit } = selected;
   const actorSubject = { kind: 'actor', id: sourceId } as const;
@@ -125,8 +122,7 @@ function collectHitFactValues(
   const radiance = calculatorHitRadiance(selected);
   if (radiance) {
     const cur = calculatorFactValue(current, 'radiance', sourceId);
-    const resolved = typeof cur === 'string' && radiance.validOptions.includes(cur) ? cur : radiance.defaultValue;
-    record(actorSubject, 'radiance', resolved);
+    record(actorSubject, 'radiance', typeof cur === 'string' && radiance.validOptions.includes(cur) ? cur : radiance.defaultValue);
   }
   const branchPredicate = selectedHitBranchPredicate(selected);
   const premise = branchPredicate
@@ -138,9 +134,7 @@ function collectHitFactValues(
     })
     : [];
   for (const setting of premise) {
-    if (!(radiance && setting.key === 'radiance')) {
-      record(setting.subject ?? actorSubject, setting.key, setting.value.value);
-    }
+    if (!(radiance && setting.key === 'radiance')) record(setting.subject ?? actorSubject, setting.key, setting.value.value);
   }
   const infusion = calculatorPersonalInfusion(selected, ownerBuild?.constellation ?? 0, sourceId);
   if (infusion) {
@@ -150,7 +144,7 @@ function collectHitFactValues(
   for (const key of [hit.elementBy, partyInfusionFact, ...(skill?.inputs ?? []).map(i => i.id)]) {
     if (key) record(eventSubject, key, calculatorFactValue(current, key, sourceId, eventSubject));
   }
-  return hitFactValues;
+  return values;
 }
 
 function collectHitTargets(
@@ -176,12 +170,8 @@ function collectHitTargets(
     targets.delete('attribute.additiveReactionBonus');
   } else if (damageReaction && damageReaction !== 'none') {
     targets.add('attribute.elementalMastery');
-    if (damageReaction.type === 'melt' || damageReaction.type === 'vaporize') {
-      targets.add('attribute.amplifyingReactionBonus');
-    }
-    if (damageReaction.type === 'aggravate' || damageReaction.type === 'spread') {
-      targets.add('attribute.additiveReactionBonus');
-    }
+    if (damageReaction.type === 'melt' || damageReaction.type === 'vaporize') targets.add('attribute.amplifyingReactionBonus');
+    if (damageReaction.type === 'aggravate' || damageReaction.type === 'spread') targets.add('attribute.additiveReactionBonus');
   }
   if (frame?.element) targets.add('target.resistance.' + frame.element);
   if (reaction) {
@@ -252,9 +242,7 @@ function evalHitPredicate(
   const tpl = formulaTemplateOf(bundle, binding.formula);
   if (!tpl) return undefined;
   if (tpl.id === 'condition-group') {
-    const terms = Object.values(binding.inputs).map(
-      term => evalHitPredicate(term, bundle, ownerId, recipientId, sourceId, build, hitFactValues, teamFacts),
-    );
+    const terms = Object.values(binding.inputs).map(term => evalHitPredicate(term, bundle, ownerId, recipientId, sourceId, build, hitFactValues, teamFacts));
     return reduceConditionGroup(tpl.operator, tpl.negate, terms);
   }
   if (tpl.id === 'enum-condition') {
@@ -267,9 +255,7 @@ function evalHitPredicate(
     const input = binding.inputs[tpl.input];
     const num = input?.kind === 'actor-state'
       ? (input.property === 'constellation' ? build.constellation : build.ascension)
-      : input?.kind === 'fact'
-        ? readFact(input.scope, input.key)
-        : undefined;
+      : input?.kind === 'fact' ? readFact(input.scope, input.key) : undefined;
     return typeof num === 'number' ? compareNumericRelation(num, tpl.relation, tpl.threshold) : undefined;
   }
   return undefined;
@@ -303,8 +289,7 @@ function collectInheritedFacts(
   return inherited;
 }
 
-/** Resolve target hit/reaction, frame, recipient, inherited facts, and query helpers for buff choice lookup. */
-export function resolveBuffQueryContext(
+function resolveBuffQueryContext(
   project: Project,
   sourceId: string,
   damage: DamageRequest,
@@ -325,60 +310,31 @@ export function resolveBuffQueryContext(
   const dealer = hit?.coordinated ? calculatorOnFieldActor(project, damage, timeMs, recordId) : undefined;
   if (hit?.coordinated && !dealer) return null;
   const recipientId = dealer?.id ?? sourceId;
-  const recipientIntervals = recipientId === sourceId
-    ? intervals
-    : calculatorIntervals(project, recipientId, timeMs, recordId);
+  const recipientIntervals = recipientId === sourceId ? intervals : calculatorIntervals(project, recipientId, timeMs, recordId);
   const current = withCurrentConditions(damage, recipientIntervals, recipientId);
   const families = Object.keys(hit?.damage ?? {});
-  const family = reaction
-    ? (isTransformative(reaction.family) ? 'transformative' : reaction.family)
-    : families.length === 1
-      ? families[0]
-      : undefined;
+  const family = reaction ? (isTransformative(reaction.family) ? 'transformative' : reaction.family) : families.length === 1 ? families[0] : undefined;
   let frame: CombatFrame['hit'] = null;
   if (reaction && family) {
-    frame = {
-      skillId: null,
-      hitId: null,
-      category: null,
-      element: reaction.element,
-      family,
-      origin: 'reaction',
-      reactionId: reaction.family,
-    };
+    frame = { skillId: null, hitId: null, category: null, element: reaction.element, family, origin: 'reaction', reactionId: reaction.family };
   } else if (selected && hit && family) {
-    const element = dealer?.build?.character.identity.element
-      ?? dealer?.element
+    const element = dealer?.build?.character.identity.element ?? dealer?.element
       ?? calculatorHitElement(project, current, selected, sourceId, timeMs, recordId, family);
     frame = {
-      skillId: skill?.id ?? null,
-      hitId: hit.id,
-      category: hit.category,
-      element,
-      family,
-      origin: hit.origin,
+      skillId: skill?.id ?? null, hitId: hit.id, category: hit.category, element, family, origin: hit.origin,
       reactionId: damage.reaction && damage.reaction !== 'none' ? damage.reaction.type : null,
     };
   }
-  const hasQueryTarget = Boolean(selected || reaction);
-  const hitFactValues = selected && hit
-    ? collectHitFactValues(selected, sourceId, builds.get(sourceId), current)
-    : new Map<string, boolean | number | string>();
+  const hitFactValues = selected && hit ? collectHitFactValues(selected, sourceId, builds.get(sourceId), current) : new Map<string, boolean | number | string>();
   const order = project.timeline.find(r => r.id === recordId)?.order ?? Infinity;
   const skillRankActors = new Set<string>();
   const readTalentParameter = (binding: TalentParam, ownerId = recipientId) => {
     const actorId = binding.actor.role === 'owner'
       ? ownerId
-      : binding.actor.role === 'recipient'
-        ? recipientId
-        : binding.actor.role === 'contributor' && hit?.coordinated
-          ? sourceId
-          : undefined;
+      : binding.actor.role === 'recipient' ? recipientId : binding.actor.role === 'contributor' && hit?.coordinated ? sourceId : undefined;
     if (!actorId || skillRankActors.has(actorId)) return;
     const t = builds.get(actorId)?.character.talents.find(e => e.id === binding.skillId);
-    if (t?.category === 'skill' && t.parameters.some(p => p.id === binding.parameterId)) {
-      skillRankActors.add(actorId);
-    }
+    if (t?.category === 'skill' && t.parameters.some(p => p.id === binding.parameterId)) skillRankActors.add(actorId);
   };
   const targets = collectHitTargets(hit, family, frame, reaction, damage.reaction, readTalentParameter);
   const disabled = new Set(project.effectRevisions?.filter(e => e.disabled).map(e => e.instanceId));
@@ -395,43 +351,13 @@ export function resolveBuffQueryContext(
     return inheritedFact !== undefined && inheritedFact.provenance !== 'preset' && inheritedFact.value != null;
   };
   return {
-    sourceId,
-    recipientId,
-    selected,
-    reaction,
-    dealer,
-    hasQueryTarget,
-    skill,
-    hit,
-    family,
-    frame,
-    targets,
-    skillRankActors,
-    hitFactValues,
-    derived,
-    inherited,
-    readTalentParameter,
-    hasExplicitFact,
-    members,
-    builds,
-    rank,
-    context,
-    current,
-    timeMs,
-    recordId,
-    order,
-    event,
-    disabled,
-    applications,
+    sourceId, recipientId, selected, reaction, hasQueryTarget: Boolean(selected || reaction), skill, hit, family, frame,
+    targets, skillRankActors, hitFactValues, derived, inherited, readTalentParameter, hasExplicitFact,
+    members, builds, rank, context, current, timeMs, recordId, order, disabled, applications,
   };
 }
 
-/** Collect all candidate buff grants matching the active frame, recipient, scene window, and view visibility. */
-export function collectMatchedGrants(
-  project: Project,
-  query: NonNullable<ReturnType<typeof resolveBuffQueryContext>>,
-  timeMs = query.timeMs,
-): MatchedGrant[] {
+function collectMatchedGrants(project: Project, query: QueryContext, timeMs = query.timeMs): MatchedGrant[] {
   const { members, builds, context, recipientId, frame, family } = query;
   const publicBuffs = grantedResonances(members);
   const polarField = grantedPolarFieldEffects(members);
@@ -448,23 +374,12 @@ export function collectMatchedGrants(
     ];
     for (const grant of ownerGrants) {
       const { effect, resonance, gleam, field, scene } = grant;
-      const interval = scene && project.sceneEffects?.find(
-        s => s.definition.id === scene.id && s.startMs <= timeMs && timeMs < s.endMs,
-      );
+      const interval = scene && project.sceneEffects?.find(s => s.definition.id === scene.id && s.startMs <= timeMs && timeMs < s.endMs);
       if ((scene && !interval) || hitMatches(effect.appliesTo, frame) === false) continue;
-      if (
-        effectRecipientMatches(effect.recipient, ownerId, recipientId, buildRecipientIdentity(builds.get(recipientId)))
-        === false
-      ) {
-        continue;
-      }
+      if (effectRecipientMatches(effect.recipient, ownerId, recipientId, buildRecipientIdentity(builds.get(recipientId))) === false) continue;
       const target = effect.target.kind === 'attribute' ? effect.target.attribute.id : effect.target.port;
-      if (family && target.startsWith('attribute.reaction.stellar-') && !target.startsWith('attribute.reaction.' + family + '.')) {
-        continue;
-      }
-      const card = scene || resonance || gleam || field
-        ? undefined
-        : grant.entity.metadata.calculator?.buffs?.[effect.buff?.id ?? effect.identity.id];
+      if (family && target.startsWith('attribute.reaction.stellar-') && !target.startsWith('attribute.reaction.' + family + '.')) continue;
+      const card = scene || resonance || gleam || field ? undefined : grant.entity.metadata.calculator?.buffs?.[effect.buff?.id ?? effect.identity.id];
       if (!isGrantVisibleInView(grant, 'damage-hit')) continue;
       matchedGrants.push({ ...grant, ownerId, build, target, card, ...(interval ? { interval } : {}) });
     }
@@ -472,11 +387,7 @@ export function collectMatchedGrants(
   return matchedGrants;
 }
 
-function shouldSkipSharedResistanceGrant(
-  grant: MatchedGrant,
-  frame: CombatFrame['hit'],
-  matchedGrants: readonly MatchedGrant[],
-): boolean {
+function shouldSkipSharedResistanceGrant(grant: MatchedGrant, frame: CombatFrame['hit'], matchedGrants: readonly MatchedGrant[]): boolean {
   const { ownerId, effect: { buff, predicate }, target } = grant;
   return Boolean(
     frame?.element
@@ -487,11 +398,9 @@ function shouldSkipSharedResistanceGrant(
     && predicate.type.kind === 'boolean'
     && matchedGrants.some(
       o => o.ownerId === ownerId
-        && o.effect.buff
-        && definitionKey(o.effect.buff) === definitionKey(buff)
+        && o.effect.buff && definitionKey(o.effect.buff) === definitionKey(buff)
         && o.target.startsWith('target.resistance.')
-        && o.effect.predicate?.kind === 'fact'
-        && o.effect.predicate.type.kind === 'boolean'
+        && o.effect.predicate?.kind === 'fact' && o.effect.predicate.type.kind === 'boolean'
         && o.effect.predicate.key !== predicate.key,
     ),
   );
@@ -543,8 +452,7 @@ function selectActiveEffectSources(
   return hasActiveInterval ? rawSources.filter(i => Boolean(i.source || i.buffInterval)) : rawSources;
 }
 
-/** Clone `current` and layer inherited presets, confirmed predicate defaults, and explicit interval facts. */
-export function materializeIntervalCurrent(
+function materializeIntervalCurrent(
   current: DamageRequest,
   buffInterval: NonNullable<RuntimeEffectInstance['buffInterval']>,
   ownerId: string,
@@ -563,51 +471,38 @@ export function materializeIntervalCurrent(
     }
   };
   for (const field of fields) {
-    if (field.inherited !== undefined) {
-      setPresetIfMissing(field.subject ?? { kind: 'actor', id: ownerId }, field.key, field.inherited);
-    }
+    if (field.inherited !== undefined) setPresetIfMissing(field.subject ?? { kind: 'actor', id: ownerId }, field.key, field.inherited);
   }
-  if (confirmedDefaults) {
-    for (const [key, val] of confirmedDefaults) {
-      if (key.startsWith('source:')) continue;
-      if (key === 'recipient:onField') {
-        if (buffInterval.recipientId === recipientId) {
-          setPresetIfMissing({ kind: 'actor', id: recipientId }, 'onField', val);
-        }
-        continue;
-      }
-      const matched = fields.filter(f => f.key === key);
-      const targetSubjects = matched.length
-        ? matched.map(f => f.subject ?? { kind: 'actor' as const, id: ownerId })
-        : [{ kind: 'actor' as const, id: ownerId }];
-      for (const subj of targetSubjects) setPresetIfMissing(subj, key, val);
+  for (const [key, val] of confirmedDefaults ?? []) {
+    if (key.startsWith('source:')) continue;
+    if (key === 'recipient:onField') {
+      if (buffInterval.recipientId === recipientId) setPresetIfMissing({ kind: 'actor', id: recipientId }, 'onField', val);
+      continue;
     }
+    const matched = fields.filter(f => f.key === key);
+    const targetSubjects = matched.length
+      ? matched.map(f => f.subject ?? { kind: 'actor' as const, id: ownerId })
+      : [{ kind: 'actor' as const, id: ownerId }];
+    for (const subj of targetSubjects) setPresetIfMissing(subj, key, val);
   }
-  if (buffInterval.facts) {
-    for (const [key, val] of Object.entries(buffInterval.facts)) {
-      const matched = fields.filter(f => f.key === key);
-      if (matched.length) {
-        for (const field of matched) {
-          setCalculatorFact(cloned, { key, subject: field.subject, value: val }, ownerId, 'explicit');
-        }
-      } else {
-        setCalculatorFact(cloned, { key, value: val }, ownerId, 'explicit');
-      }
+  for (const [key, val] of Object.entries(buffInterval.facts ?? {})) {
+    const matched = fields.filter(f => f.key === key);
+    if (matched.length) {
+      for (const field of matched) setCalculatorFact(cloned, { key, subject: field.subject, value: val }, ownerId, 'explicit');
+    } else {
+      setCalculatorFact(cloned, { key, value: val }, ownerId, 'explicit');
     }
   }
   return cloned;
 }
 
-/** Merge confirmed predicate defaults (excluding scoped source/recipient flags) with explicit interval facts. */
-export function mergeEffectiveIntervalFacts(
+function mergeEffectiveIntervalFacts(
   confirmedDefaults: ReadonlyMap<string, Value> | undefined,
   intervalFacts: Readonly<Record<string, Value>> | undefined,
 ): Record<string, Value> | undefined {
   const merged: Record<string, Value> = {};
-  if (confirmedDefaults) {
-    for (const [k, v] of confirmedDefaults) {
-      if (!k.startsWith('source:') && k !== 'recipient:onField') merged[k] = v;
-    }
+  for (const [k, v] of confirmedDefaults ?? []) {
+    if (!k.startsWith('source:') && k !== 'recipient:onField') merged[k] = v;
   }
   if (intervalFacts) Object.assign(merged, intervalFacts);
   return Object.keys(merged).length ? merged : undefined;
@@ -632,9 +527,7 @@ function mergeEntryCore(previous: CalculatorBuffEvaluationEntry, choice: Calcula
   if (choice.controls.fieldMaxes) {
     previous.controls.fieldMaxes = { ...(previous.controls.fieldMaxes ?? {}) };
     for (const [k, max] of Object.entries(choice.controls.fieldMaxes)) {
-      previous.controls.fieldMaxes[k] = previous.controls.fieldMaxes[k] === undefined
-        ? max
-        : Math.max(previous.controls.fieldMaxes[k], max);
+      previous.controls.fieldMaxes[k] = previous.controls.fieldMaxes[k] === undefined ? max : Math.max(previous.controls.fieldMaxes[k], max);
     }
   }
   appendUnique(previous.controls.fields, choice.controls.fields, subjectKeySig);
@@ -647,14 +540,14 @@ function mergeEntryCore(previous: CalculatorBuffEvaluationEntry, choice: Calcula
   }
   previous.explicit ||= choice.explicit;
   previous.disabled ||= choice.disabled;
-  if (choice.exclusive && (!previous.exclusive || choice.exclusive.priority > previous.exclusive.priority)) {
-    previous.exclusive = choice.exclusive;
-  }
+  if (choice.exclusive && (!previous.exclusive || choice.exclusive.priority > previous.exclusive.priority)) previous.exclusive = choice.exclusive;
   if (previous.trigger || choice.trigger) {
     const prevG = Boolean(previous.trigger?.guaranteed);
     const nextG = Boolean(choice.trigger?.guaranteed);
-    const guaranteed = (prevG || nextG) && (!previous.trigger?.skill || prevG) && (!choice.trigger?.skill || nextG);
-    previous.trigger = { ...(previous.trigger ?? choice.trigger), guaranteed };
+    previous.trigger = {
+      ...(previous.trigger ?? choice.trigger),
+      guaranteed: (prevG || nextG) && (!previous.trigger?.skill || prevG) && (!choice.trigger?.skill || nextG),
+    };
   }
   previous.controls.toggleFact ??= choice.controls.toggleFact;
   previous.controls.toggleSubject ??= choice.controls.toggleSubject;
@@ -662,10 +555,7 @@ function mergeEntryCore(previous: CalculatorBuffEvaluationEntry, choice: Calcula
   previous.controls.stacks ??= choice.controls.stacks;
   previous.checked &&= choice.checked;
   if (choice.facts?.interval) {
-    previous.facts = {
-      ...(previous.facts ?? {}),
-      interval: { ...(previous.facts?.interval ?? {}), ...choice.facts.interval },
-    };
+    previous.facts = { ...(previous.facts ?? {}), interval: { ...(previous.facts?.interval ?? {}), ...choice.facts.interval } };
   }
   previous.inherent = Boolean(previous.inherent && choice.inherent);
 }
@@ -680,10 +570,7 @@ function reconcileMultiSpecRequirements(
   const commonReqs = specRequirements[0].filter(r => specMaps.every(m => m.has(reqSig(r))));
   const commonSigs = new Set(commonReqs.map(reqSig));
   const triggerReady = !item.trigger?.confirm && (!item.trigger?.skill || Boolean(item.trigger?.guaranteed));
-  if (
-    specRequirements.some(r => r.length === commonReqs.length)
-    && specRequirements.some(r => r.length > commonReqs.length)
-  ) {
+  if (specRequirements.some(r => r.length === commonReqs.length) && specRequirements.some(r => r.length > commonReqs.length)) {
     const optionalMap = new Map<string, CalculatorFactSetting>();
     for (const reqs of specRequirements) {
       for (const req of reqs) {
@@ -710,8 +597,7 @@ function reconcileMultiSpecRequirements(
   }
   if (byCount.size < 2) return;
   item.controls.requirements = commonReqs;
-  const descendingBranches = [...byCount.entries()].sort((a, b) => b[0] - a[0]).map(([, req]) => [req]);
-  item.controls.anyRequirements = [...(item.controls.anyRequirements ?? []), descendingBranches];
+  item.controls.anyRequirements = [...(item.controls.anyRequirements ?? []), [...byCount.entries()].sort((a, b) => b[0] - a[0]).map(([, req]) => [req])];
   item.checked = triggerReady && specChecked.some(Boolean);
 }
 
@@ -754,87 +640,58 @@ export function mergeEvaluationChoices<T extends CalculatorBuffEvaluationEntry>(
   return merged;
 }
 
-function evaluateSingleGrant(
+type GrantPremise = {
+  grant: MatchedGrant;
+  controls: BuffControlSpec;
+  castContext: CastContext;
+  teammate: boolean;
+  sources: RuntimeEffectInstance[];
+  valueFields: CalculatorFactField[];
+  hasPredicateFact: boolean;
+  hasValueFact: boolean;
+  predicateFactsExplicit: boolean;
+  timing?: { durationMs: number; maxLayers: number };
+  nextLayer?: { durationMs: number; maxLayers: number };
+  baseFacts?: BuffRuntimeFacts;
+  baseEntry: Omit<CalculatorBuffEvaluationEntry, 'id' | 'disabled' | 'inherent' | 'checked'>;
+};
+
+/** Phase 1: check relevance, derive editable controls, predicate/value explicitness, and active instances. */
+function resolveGrantPremise(
   grant: MatchedGrant,
-  query: NonNullable<ReturnType<typeof resolveBuffQueryContext>>,
+  query: QueryContext,
   consumedStats: ReadonlySet<string>,
   position: { id: string; timeMs: number; order: number },
-  timeMs: number,
   sourceId: string,
-) {
+): GrantPremise | undefined {
   const { ownerId, build, entity, effect, scene, target, interval } = grant;
   const relevant = !query.hasQueryTarget
     || consumedStats.has(target)
     || (target === 'base-flat' && Boolean(query.hit?.damage.ordinary))
     || (target === 'attribute.skillTalentLevelBonus' && query.skillRankActors.has(query.recipientId));
-  if (query.hasQueryTarget && isDamageConditionalTarget(target, entity.calculation.bundle.attributes) && !relevant) {
-    return undefined;
-  }
+  if (query.hasQueryTarget && isDamageConditionalTarget(target, entity.calculation.bundle.attributes) && !relevant) return undefined;
 
-  const rawControls = calculatorEffectControls(
-    effect,
-    entity.calculation.bundle,
-    ownerId,
-    query.recipientId,
-    sourceId,
-    build.constellation,
-  );
+  const rawControls = calculatorEffectControls(effect, entity.calculation.bundle, ownerId, query.recipientId, sourceId, build.constellation);
   const declarations = scene ? interval?.definition.facts : entity.metadata.facts;
   const controls: BuffControlSpec = {
     ...rawControls,
     fields: rawControls.fields
       .filter(f => f.key !== scene?.id)
-      .map(f => ({
-        ...f,
-        label: declarations?.[f.key]?.label,
-        inherited: query.inherited.get(JSON.stringify(f.subject))?.[f.key]?.value ?? undefined,
-      })),
+      .map(f => ({ ...f, label: declarations?.[f.key]?.label, inherited: query.inherited.get(JSON.stringify(f.subject))?.[f.key]?.value ?? undefined })),
   };
-  const nonDerivedPredicateFields = bindingFactFields(effect.predicate, ownerId, query.recipientId, sourceId)
-    .filter(f => !f.fromTrigger && !(f.subject?.kind === 'team' && derivedTeamFactKeys.has(f.key)));
-  const valueFields = bindingFactFields(effect.value, ownerId, query.recipientId, sourceId)
-    .filter(
-      f => !f.fromTrigger
-        && f.key !== 'hpRatio'
-        && f.subject?.kind !== 'event'
-        && !(f.subject?.kind === 'team' && derivedTeamFactKeys.has(f.key)),
-    );
+  const nonDerivedPredicateFields = bindingFactFields(effect.predicate, ownerId, query.recipientId, sourceId).filter(isNonDerivedPredicateField);
+  const valueFields = bindingFactFields(effect.value, ownerId, query.recipientId, sourceId).filter(isValueFactField);
   const hasPredicateFact = nonDerivedPredicateFields.length > 0 || Boolean(controls.hp);
   const hasValueFact = valueFields.length > 0;
   const teammate = ownerId !== sourceId;
-  const sources = selectActiveEffectSources(
-    query.context,
-    ownerId,
-    effect,
-    query.recipientId,
-    position,
-    query.disabled,
-    query.applications,
-  );
+  const sources = selectActiveEffectSources(query.context, ownerId, effect, query.recipientId, position, query.disabled, query.applications);
   const hitSatisfied = Boolean(
-    !teammate
-    && effect.trigger.kind === 'permanent'
-    && nonDerivedPredicateFields.length > 0
-    && effect.application !== 'explicit'
-    && !controls.hp
-    && !controls.stacks
-    && !hasValueFact
-    && evalHitPredicate(
-      effect.predicate,
-      entity.calculation.bundle,
-      ownerId,
-      query.recipientId,
-      sourceId,
-      build,
-      query.hitFactValues,
-      query.context.teamFacts,
-    ) === true,
+    !teammate && effect.trigger.kind === 'permanent' && nonDerivedPredicateFields.length > 0
+    && effect.application !== 'explicit' && !controls.hp && !controls.stacks && !hasValueFact
+    && evalHitPredicate(effect.predicate, entity.calculation.bundle, ownerId, query.recipientId, sourceId, build, query.hitFactValues, query.context.teamFacts) === true,
   );
-  const predicateFactsExplicit = (
-    !nonDerivedPredicateFields.length
-    || hitSatisfied
-    || nonDerivedPredicateFields.some(f => query.hasExplicitFact(f.key, ownerId, f.subject))
-  ) && (!controls.hp || query.hasExplicitFact('hpRatio', ownerId, controls.hp.subject));
+  const predicateFactsExplicit = (!nonDerivedPredicateFields.length || hitSatisfied || nonDerivedPredicateFields.some(f => query.hasExplicitFact(f.key, ownerId, f.subject)))
+    && (!controls.hp || query.hasExplicitFact('hpRatio', ownerId, controls.hp.subject));
   const timing = effect.lifetime.kind === 'interval'
     ? { durationMs: effect.lifetime.durationMs, maxLayers: effect.stacking.maxStacks }
     : undefined;
@@ -847,166 +704,105 @@ function evaluateSingleGrant(
     : undefined;
   const hasDerived = Boolean(query.derived?.[ownerId]);
   const hasTeam = Object.keys(query.context.teamFacts).length > 0;
-  const baseFacts = hasDerived || hasTeam
-    ? {
-      ...(hasDerived ? { derived: query.derived![ownerId] } : {}),
-      ...(hasTeam ? { team: query.context.teamFacts } : {}),
-    }
+  const baseFacts: BuffRuntimeFacts | undefined = hasDerived || hasTeam
+    ? { ...(hasDerived ? { derived: query.derived![ownerId] } : {}), ...(hasTeam ? { team: query.context.teamFacts } : {}) }
     : undefined;
-  const baseEntry = {
-    ownerId,
-    effect: effect.buff ?? effect.identity,
-    relevant,
-    target,
-    modifiers: [{ id: effect.identity.id, target }],
-    explicit: effect.application === 'explicit',
-    ...(exclusive ? { exclusive } : {}),
-    ...(baseFacts ? { facts: baseFacts } : {}),
-    controls,
+  const baseEntry: GrantPremise['baseEntry'] = {
+    ownerId, effect: effect.buff ?? effect.identity, relevant, target, modifiers: [{ id: effect.identity.id, target }],
+    explicit: effect.application === 'explicit', ...(exclusive ? { exclusive } : {}), ...(baseFacts ? { facts: baseFacts } : {}), controls,
   };
-  const items: {
-    entry: CalculatorBuffEvaluationEntry;
-    kind: 'triggerable-cast' | 'triggerable-confirm' | 'active-instance';
-    endMs?: number;
-  }[] = [];
+  return { grant, controls, castContext, teammate, sources, valueFields, hasPredicateFact, hasValueFact, predicateFactsExplicit, timing, nextLayer, baseFacts, baseEntry };
+}
 
+/** Phase 2: build triggerable cast/confirm choice when the grant can still be newly applied. */
+function buildTriggerableChoice(premise: GrantPremise, query: QueryContext): EvaluatedItem | undefined {
+  const { grant: { ownerId, effect }, controls, castContext, teammate, sources, hasPredicateFact, hasValueFact, nextLayer, baseEntry } = premise;
   if ((!sources.length || nextLayer) && castContext.castSelectors.length && castContext.matchedCastSkill) {
     const id = calculationEffectInstanceId(ownerId, effect.buff ?? effect.identity, null);
     const guaranteed = Boolean(
-      !sources.length
-      && !teammate
-      && query.skill
-      && castContext.matchedCastSkill.id === query.skill.id
-      && !baseEntry.explicit
-      && !controls.toggleFact
-      && !controls.requirements.length
-      && !controls.anyRequirements?.length
-      && !controls.hp
-      && !controls.stacks
-      && !hasPredicateFact
-      && !hasValueFact
-      && !effect.windowFact,
+      !sources.length && !teammate && query.skill && castContext.matchedCastSkill.id === query.skill.id
+      && !baseEntry.explicit && !controls.toggleFact && !controls.requirements.length && !controls.anyRequirements?.length
+      && !controls.hp && !controls.stacks && !hasPredicateFact && !hasValueFact && !effect.windowFact,
     );
     const trigger: BuffTriggerMeta = {
       skill: castContext.matchedCastSkill.id,
       ...(guaranteed ? { guaranteed: true } : {}),
       ...(nextLayer ? { timing: nextLayer } : {}),
     };
-    items.push({
+    return {
       kind: 'triggerable-cast',
-      entry: {
-        ...baseEntry,
-        id,
-        disabled: query.disabled.has(id),
-        inherent: false,
-        trigger,
-        checked: guaranteed && !query.disabled.has(id) && buffConditionsMet(baseEntry, query.current),
-      },
-    });
-  } else if (nextLayer && effect.trigger.kind === 'event' && effect.lifetime.kind === 'interval') {
+      entry: { ...baseEntry, id, disabled: query.disabled.has(id), inherent: false, trigger, checked: guaranteed && !query.disabled.has(id) && buffConditionsMet(baseEntry, query.current) },
+    };
+  }
+  if (nextLayer && effect.trigger.kind === 'event' && effect.lifetime.kind === 'interval') {
     const id = calculationEffectInstanceId(ownerId, effect.buff ?? effect.identity, null);
-    items.push({
+    return {
       kind: 'triggerable-confirm',
-      entry: {
-        ...baseEntry,
-        id,
-        checked: false,
-        disabled: false,
-        inherent: false,
-        trigger: { confirm: true, timing: nextLayer },
-      },
-    });
+      entry: { ...baseEntry, id, checked: false, disabled: false, inherent: false, trigger: { confirm: true, timing: nextLayer } },
+    };
   }
+  return undefined;
+}
 
-  for (const instance of sources) {
-    const { source: sourceEvent, buffInterval } = instance;
-    const endMs = buffInterval ? buffInterval.endMs : buffEndMs(effect, sourceEvent, instance.until);
-    const id = calculationEffectInstanceId(
-      ownerId,
-      effect.buff ?? effect.identity,
-      buffInterval?.id ?? sourceEvent?.id ?? null,
-    );
-    const isDisabled = query.disabled.has(id) || Boolean(buffInterval?.disabled);
-    const intervalFacts = buffInterval?.facts;
-    const confirmedDefaults = buffInterval
-      ? resolveConfirmedBuffPredicateDefaults(
-        entity.calculation.bundle.effects,
-        definitionKey(effect.buff ?? effect.identity),
-        ref => formulaTemplateOf(entity.calculation.bundle, ref),
-        definitionKey,
-      )
-      : undefined;
-    const instanceCurrent = buffInterval
-      ? materializeIntervalCurrent(
-        query.current,
-        buffInterval,
-        ownerId,
-        query.recipientId,
-        controls.fields,
-        confirmedDefaults,
-      )
-      : query.current;
-    const instanceControls: BuffControlSpec = intervalFacts && Object.keys(intervalFacts).length
-      ? {
-        ...controls,
-        fields: controls.fields.map(
-          f => (Object.hasOwn(intervalFacts, f.key) ? { ...f, inherited: intervalFacts[f.key] } : f),
-        ),
-      }
-      : controls;
-    const instanceValueFactsActive = !hasValueFact || valueFields.every(
-      f => (intervalFacts && Object.hasOwn(intervalFacts, f.key))
-        || query.hasExplicitFact(f.key, ownerId, f.subject),
-    );
-    const instanceConditionsMet = buffConditionsMet(
-      { ownerId, controls: instanceControls, facts: baseFacts },
-      instanceCurrent,
-    );
-    const checked = !isDisabled
-      && (
-        baseEntry.explicit
-          ? query.applications.get(id) === true
-          : (Boolean(buffInterval) || predicateFactsExplicit) && instanceValueFactsActive
-      )
-      && instanceConditionsMet;
-    const inherent = Boolean(
-      !sourceEvent
-      && !buffInterval
-      && effect.trigger.kind === 'permanent'
-      && !baseEntry.explicit
-      && !hasPredicateFact
-      && !hasValueFact
-      && !controls.toggleFact
-      && !controls.stacks
-      && !controls.hp
-      && !effect.windowFact
-      && instanceConditionsMet,
-    );
-    const effectiveIntervalFacts = buffInterval
-      ? mergeEffectiveIntervalFacts(confirmedDefaults, intervalFacts)
-      : undefined;
-    const instanceFacts = effectiveIntervalFacts
-      ? { ...(baseFacts ?? {}), interval: effectiveIntervalFacts }
-      : baseFacts;
-    const instanceTiming = buffInterval && buffInterval.startMs === timeMs && timing
-      ? { ...timing, maxLayers: 1, source: buffInterval.id, remainingMs: Math.max(1, endMs - timeMs) }
-      : undefined;
-    items.push({
-      kind: 'active-instance',
-      ...((buffInterval || sourceEvent) && timing ? { endMs } : {}),
-      entry: {
-        ...baseEntry,
-        id,
-        controls: instanceControls,
-        ...(instanceFacts ? { facts: instanceFacts } : {}),
-        ...(instanceTiming ? { trigger: { timing: instanceTiming } } : {}),
-        inherent,
-        disabled: isDisabled,
-        checked,
-      },
-    });
-  }
-  return { grant, controls, castContext, items };
+/** Phase 3: materialize one active runtime instance (permanent or timed interval) into a choice entry. */
+function buildActiveInstanceChoice(premise: GrantPremise, instance: RuntimeEffectInstance, query: QueryContext, timeMs: number): EvaluatedItem {
+  const { grant: { ownerId, entity, effect }, controls, valueFields, hasPredicateFact, hasValueFact, predicateFactsExplicit, timing, baseFacts, baseEntry } = premise;
+  const { source: sourceEvent, buffInterval } = instance;
+  const endMs = buffInterval ? buffInterval.endMs : buffEndMs(effect, sourceEvent, instance.until);
+  const id = calculationEffectInstanceId(ownerId, effect.buff ?? effect.identity, buffInterval?.id ?? sourceEvent?.id ?? null);
+  const isDisabled = query.disabled.has(id) || Boolean(buffInterval?.disabled);
+  const intervalFacts = buffInterval?.facts;
+  const confirmedDefaults = buffInterval
+    ? resolveConfirmedBuffPredicateDefaults(entity.calculation.bundle.effects, definitionKey(effect.buff ?? effect.identity), ref => formulaTemplateOf(entity.calculation.bundle, ref), definitionKey)
+    : undefined;
+  const instanceCurrent = buffInterval
+    ? materializeIntervalCurrent(query.current, buffInterval, ownerId, query.recipientId, controls.fields, confirmedDefaults)
+    : query.current;
+  const instanceControls: BuffControlSpec = intervalFacts && Object.keys(intervalFacts).length
+    ? { ...controls, fields: controls.fields.map(f => (Object.hasOwn(intervalFacts, f.key) ? { ...f, inherited: intervalFacts[f.key] } : f)) }
+    : controls;
+  const instanceValueFactsActive = !hasValueFact || valueFields.every(f => (intervalFacts && Object.hasOwn(intervalFacts, f.key)) || query.hasExplicitFact(f.key, ownerId, f.subject));
+  const instanceConditionsMet = buffConditionsMet({ ownerId, controls: instanceControls, facts: baseFacts }, instanceCurrent);
+  const checked = !isDisabled
+    && (baseEntry.explicit ? query.applications.get(id) === true : (Boolean(buffInterval) || predicateFactsExplicit) && instanceValueFactsActive)
+    && instanceConditionsMet;
+  const inherent = Boolean(
+    !sourceEvent && !buffInterval && effect.trigger.kind === 'permanent'
+    && !baseEntry.explicit && !hasPredicateFact && !hasValueFact
+    && !controls.toggleFact && !controls.stacks && !controls.hp && !effect.windowFact && instanceConditionsMet,
+  );
+  const effectiveIntervalFacts = buffInterval ? mergeEffectiveIntervalFacts(confirmedDefaults, intervalFacts) : undefined;
+  const instanceFacts = effectiveIntervalFacts ? { ...(baseFacts ?? {}), interval: effectiveIntervalFacts } : baseFacts;
+  const instanceTiming = buffInterval && buffInterval.startMs === timeMs && timing
+    ? { ...timing, maxLayers: 1, source: buffInterval.id, remainingMs: Math.max(1, endMs - timeMs) }
+    : undefined;
+  return {
+    kind: 'active-instance',
+    ...((buffInterval || sourceEvent) && timing ? { endMs } : {}),
+    entry: {
+      ...baseEntry, id, controls: instanceControls,
+      ...(instanceFacts ? { facts: instanceFacts } : {}),
+      ...(instanceTiming ? { trigger: { timing: instanceTiming } } : {}),
+      inherent, disabled: isDisabled, checked,
+    },
+  };
+}
+
+function evaluateSingleGrant(
+  grant: MatchedGrant,
+  query: QueryContext,
+  consumedStats: ReadonlySet<string>,
+  position: { id: string; timeMs: number; order: number },
+  timeMs: number,
+  sourceId: string,
+) {
+  const premise = resolveGrantPremise(grant, query, consumedStats, position, sourceId);
+  if (!premise) return undefined;
+  const items: EvaluatedItem[] = [];
+  const triggerable = buildTriggerableChoice(premise, query);
+  if (triggerable) items.push(triggerable);
+  for (const instance of premise.sources) items.push(buildActiveInstanceChoice(premise, instance, query, timeMs));
+  return { grant, controls: premise.controls, castContext: premise.castContext, items };
 }
 
 /** Evaluate all applicable buff grants and runtime instances with zero UI display metadata assembly. */

@@ -4,6 +4,7 @@ import { elements, type Element, type Enemy } from '@leyline/schema';
 import { realElementLabel } from '../../domain/shared/workbench-labels';
 import DisclosureHeading from '../ui/DisclosureHeading.vue';
 import GameIcon from '../ui/GameIcon.vue';
+import '../../styles/domain-calculator.css';
 
 const props = withDefaults(defineProps<{
   enemy: Enemy;
@@ -42,7 +43,7 @@ function edit(key: EnemyField, event: Event) {
 }
 </script>
 <template>
-  <section class="library-section monster" :aria-labelledby="`${idPrefix}-title`">
+  <section class="library-section monster calc-enemy-settings" :aria-labelledby="`${idPrefix}-title`">
     <DisclosureHeading title="怪物属性" :title-id="`${idPrefix}-title`" :controls="`${idPrefix}-body`" :expanded="expanded" @toggle="expanded = !expanded" />
     <fieldset :id="`${idPrefix}-body`" v-show="expanded" :disabled="disabled">
       <div class="monster-groups">
@@ -101,107 +102,3 @@ function edit(key: EnemyField, event: Event) {
     </fieldset>
   </section>
 </template>
-<style scoped>
-.monster {
-  display: grid;
-  gap: 12px;
-  min-width: 0;
-}
-fieldset {
-  min-width: 0;
-  border: 0;
-  padding: 0;
-  margin: 0;
-}
-.monster-groups {
-  container-type: inline-size;
-  display: grid;
-  gap: 6px;
-  min-width: 0;
-}
-.monster-grid {
-  display: grid;
-  grid-template-columns: repeat(4,minmax(0,1fr));
-  gap: 4px 24px;
-}
-.monster label.stat-entry {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-width: 0;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--line);
-  font-size: var(--font-control);
-  font-weight: 400;
-  color: var(--ink);
-  cursor: text;
-}
-.stat-key {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-}
-.stat-name {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.level-icon {
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-  color: var(--muted);
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-}
-.stat-value {
-  display: inline-flex;
-  align-items: baseline;
-  justify-content: flex-end;
-  gap: 1px;
-  flex-shrink: 0;
-}
-.monster label.stat-entry input {
-  box-sizing: border-box;
-  width: 6ch;
-  min-width: 50px;
-  max-width: 74px;
-  height: var(--control-height-md);
-  min-height: var(--control-height-md);
-  padding: 0 2px 0 4px;
-  border: 1px solid transparent;
-  border-radius: 5px;
-  background: transparent;
-  color: var(--ink);
-  text-align: right;
-  font-size: 18px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-.monster label.stat-entry input::-webkit-outer-spin-button,
-.monster label.stat-entry input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
-.monster label.stat-entry input[type=number] { -moz-appearance:textfield; }
-.stat-unit {
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--ink);
-}
-.monster label.stat-entry[data-active='true'] { border-bottom-color:var(--active-color); box-shadow:inset 0 -1px 0 var(--active-color); }
-.monster label.stat-entry[data-active='true'] .stat-name,
-.monster label.stat-entry[data-active='true'] input,
-.monster label.stat-entry[data-active='true'] .stat-unit { font-weight:700; color:var(--active-deep); }
-fieldset:not(:disabled) label.stat-entry:hover input { background:var(--surface-subtle); border-color:var(--line); }
-fieldset:not(:disabled) label.stat-entry:focus-within { border-bottom-color:var(--focus); box-shadow:inset 0 -1px 0 var(--focus); }
-fieldset:not(:disabled) label.stat-entry input:focus { background:var(--surface-raised); border-color:var(--focus); }
-fieldset:disabled label.stat-entry { opacity:.68; cursor:default; }
-@container (max-width:780px) {
-  .monster-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 18px; }
-}
-@container (max-width:440px) {
-  .monster-grid { grid-template-columns:minmax(0,1fr); gap:2px; }
-}
-</style>

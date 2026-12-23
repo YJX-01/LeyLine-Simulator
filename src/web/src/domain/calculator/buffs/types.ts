@@ -39,7 +39,7 @@ export interface BuffEffectPart {
   autoScale?: BuffAutoScale;
 }
 
-export interface BuffModifierSpec {
+interface BuffModifierSpec {
   id: string;
   target: string;
   requirements: CalculatorFactSetting[];

@@ -2,7 +2,6 @@ import { combatFactDeclaration } from '@leyline/schema/buffs';
 import {
   DEFAULT_COMBAT_BASELINE,
   DEFAULT_PROJECT_TIMING,
-  auraObservationSchema,
   buildSchema,
   calculationBundleSchema,
   calculationFactSchema,
@@ -359,16 +358,6 @@ export function addReactionObservation(
   return id;
 }
 
-export function addAuraObservation(project: Project, actor: string, timeMs: number, aura: NonNullable<TimelineRecord['aura']>): string {
-  findBuildActor(project, actor, '请选择受到元素附着的队员。');
-  assertValidTimeMs(timeMs);
-  assertTimelineCapacity(project);
-  const parsedAura = auraObservationSchema.parse(aura);
-  const id = nextRecordId(project);
-  project.timeline.push({ id, actor, kind: 'state-change', timeMs, order: nextOrder(project), aura: parsedAura });
-  return id;
-}
-
 export function addFieldChange(
   project: Project,
   actorId: string,
@@ -545,19 +534,4 @@ export function addSelectedHit(
   project.timeline.push(record);
   if (project.objective.damageIds) project.objective.damageIds.push(id);
   return id;
-}
-
-/** A per-hit factual assertion; source identity and applicability are checked by the shared engine. */
-export function setDamageEffectApplication(project: Project, recordId: string, instanceId: string, active: boolean | null): void {
-  const index = project.timeline.findIndex(record => record.id === recordId);
-  const record = project.timeline[index];
-  if (!record || record.kind !== 'damage' || !record.damage) throw new Error('请选择已有的技能伤害记录。');
-  const effectApplications = [...(record.damage.effectApplications ?? []).filter(application => application.instanceId !== instanceId), { instanceId, active }];
-  const replacement: TimelineRecord = { ...record, damage: damageRequestSchema.parse({ ...record.damage, effectApplications }) };
-  const timeline = project.timeline.map((entry, entryIndex) => (entryIndex === index ? replacement : entry));
-  const result = evaluateTimeline({ ...project, timeline });
-  if (result.status === 'invalid' || result.diagnostics.some(diagnostic => diagnostic.code === 'stale-revision' && diagnostic.path.startsWith(`timeline.${recordId}.`))) {
-    throw new Error('效果适用事实引用或作用范围无效，当前项目保持不变。');
-  }
-  project.timeline[index] = replacement;
 }

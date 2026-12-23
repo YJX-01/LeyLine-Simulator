@@ -3,6 +3,7 @@ import { getReactionCalculationBundle, stellarSwirlCoefficients } from '@leyline
 import { clonePlain } from '../../domain/shared/clone';
 import {
   damageCalculatorSchema,
+  definitionKey,
   findBuildHit,
   isTransformative,
   putHitFact,
@@ -160,7 +161,9 @@ export function useCalculatorActions(options: {
   function selectDamage(choice: CalculatorHitChoice) {
     if (!choice.available) return;
     picker.value = undefined;
-    if (JSON.stringify(damage.value.hit) === JSON.stringify(choice.ref) && selectedChoice.value) {
+    const sameHit = definitionKey(damage.value.hit.definition) === definitionKey(choice.ref.definition)
+      && damage.value.hit.hitId === choice.ref.hitId;
+    if (sameHit && selectedChoice.value) {
       if (!result.value && !working.value) void calculate();
       return;
     }

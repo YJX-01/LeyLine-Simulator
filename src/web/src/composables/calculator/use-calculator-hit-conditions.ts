@@ -25,9 +25,9 @@ import {
   calculatorSelectableRadiance,
   readCalculatorPersonalInfusion,
   readCalculatorRadiance,
+  stellarStages,
   writeCalculatorPersonalInfusion,
   writeCalculatorRadiance,
-  stellarStages,
   type CalculatorHitChoice,
 } from '../../domain/calculator';
 
@@ -65,16 +65,37 @@ export function useCalculatorHitConditions(options: {
     ...hitOrdinaryReactions(selectedHit.value, hitElement.value),
   ]);
 
-  const reactionType = computed({
-    get: () => damage.value.reaction === null ? '' : damage.value.reaction === 'none' ? 'none' : damage.value.reaction.type,
-    set: (value: string) => {
+  const readEventEnumFact = (key: string): string | undefined => {
+    const record = document.value?.project.timeline.find(row => row.id === document.value?.recordId);
+    const value = (subjectFacts(damage.value.facts, { kind: 'event' })?.[key] ?? record?.facts?.[key])?.value;
+    return value?.kind === 'enum' ? value.value : undefined;
+  };
+
+  const resetInvalidReaction = () => {
+    if (reactionType.value && !reactionChoices.value.some(choice => choice === reactionType.value)) {
+      damage.value.reaction = 'none';
+    }
+  };
+
+  const bindCondition = <T>(get: () => T, write: (value: T) => void, resetReaction = false) =>
+    computed<T>({
+      get,
+      set: value => {
+        write(value);
+        if (resetReaction) resetInvalidReaction();
+        onCalculate();
+      },
+    });
+
+  const reactionType = bindCondition(
+    () => damage.value.reaction === null ? '' : damage.value.reaction === 'none' ? 'none' : damage.value.reaction.type,
+    (value: string) => {
       damage.value.reaction = !value ? null : value === 'none' ? 'none' : {
         type: value as 'melt' | 'vaporize' | 'aggravate' | 'spread',
         trigger: 'record-owner',
       };
-      onCalculate();
     },
-  });
+  );
 
   const infusionChoices = computed(() => {
     if (!document.value || !selectedBinding.value || !hitOwner.value) return [];
@@ -88,18 +109,14 @@ export function useCalculatorHitConditions(options: {
     )];
   });
 
-  const partyInfusion = computed({
-    get: () => {
-      const source = document.value?.project.timeline.find(record => record.id === document.value?.recordId);
-      const value = (subjectFacts(damage.value.facts, { kind: 'event' })?.[partyInfusionFact] ?? source?.facts?.[partyInfusionFact])?.value;
-      return value?.kind === 'enum' && infusionChoices.value.some(([element]) => element === value.value) ? value.value : 'none';
+  const partyInfusion = bindCondition(
+    () => {
+      const value = readEventEnumFact(partyInfusionFact);
+      return value && infusionChoices.value.some(([element]) => element === value) ? value : 'none';
     },
-    set: (value: string) => {
-      putHitFact(damage.value.facts ??= [], { kind: 'event' }, partyInfusionFact, { kind: 'enum', value });
-      if (reactionType.value && !reactionChoices.value.some(choice => choice === reactionType.value)) damage.value.reaction = 'none';
-      onCalculate();
-    },
-  });
+    (value: string) => putHitFact(damage.value.facts ??= [], { kind: 'event' }, partyInfusionFact, { kind: 'enum', value }),
+    true,
+  );
 
   const personalInfusionSpec = computed(() => {
     const spec = calculatorPersonalInfusion(selectedBinding.value, hitOwner.value?.build?.constellation ?? 0, hitOwner.value?.id);
@@ -107,59 +124,49 @@ export function useCalculatorHitConditions(options: {
     return spec && !spec.defaultValue ? spec : undefined;
   });
 
-  const personalInfusion = computed({
-    get: () => {
+  const personalInfusion = bindCondition(
+    () => {
       const spec = personalInfusionSpec.value;
       if (!spec || !hitOwner.value) return false;
       return readCalculatorPersonalInfusion(damage.value, hitOwner.value.id, spec.key) ?? spec.defaultValue;
     },
-    set: (value: boolean) => {
+    (value: boolean) => {
       const spec = personalInfusionSpec.value;
-      if (!spec || !hitOwner.value) return;
-      writeCalculatorPersonalInfusion(damage.value, hitOwner.value.id, spec.key, value);
-      if (reactionType.value && !reactionChoices.value.some(kind => kind === reactionType.value)) damage.value.reaction = 'none';
-      onCalculate();
+      if (spec && hitOwner.value) writeCalculatorPersonalInfusion(damage.value, hitOwner.value.id, spec.key, value);
     },
-  });
+    true,
+  );
 
   const radianceSpec = computed(() => calculatorHitRadiance(selectedBinding.value));
   const selectableRadianceSpec = computed(() => calculatorSelectableRadiance(selectedBinding.value, hitOwner.value?.build));
 
-  const radianceMode = computed({
-    get: () => {
+  const radianceMode = bindCondition(
+    () => {
       const spec = selectableRadianceSpec.value ?? radianceSpec.value;
       if (!spec || !hitOwner.value) return '';
       const current = readCalculatorRadiance(damage.value, hitOwner.value.id);
       return current && spec.validOptions.includes(current) ? current : spec.defaultValue;
     },
-    set: (value: string) => {
-      if (!hitOwner.value) return;
-      writeCalculatorRadiance(damage.value, hitOwner.value.id, value);
-      onCalculate();
+    (value: string) => {
+      if (hitOwner.value) writeCalculatorRadiance(damage.value, hitOwner.value.id, value);
     },
-  });
+  );
 
   const absorbedElementSpec = computed(() =>
     calculatorAbsorbedElementSpec(selectedBinding.value, document.value?.project.candidate.actors, hitOwner.value?.id));
 
-  const absorbedElement = computed({
-    get: () => {
-      const record = document.value?.project.timeline.find(row => row.id === document.value?.recordId);
-      const value = (subjectFacts(damage.value.facts, { kind: 'event' })?.absorbedElement ?? record?.facts?.absorbedElement)?.value;
-      if (value?.kind === 'enum') {
-        const spec = absorbedElementSpec.value;
-        if (!spec || spec.allowNone && value.value === 'none' || spec.options.includes(value.value as (typeof spec.options)[number])) {
-          return value.value;
-        }
+  const absorbedElement = bindCondition(
+    () => {
+      const value = readEventEnumFact('absorbedElement');
+      const spec = absorbedElementSpec.value;
+      if (value && (!spec || (spec.allowNone && value === 'none') || spec.options.includes(value as (typeof spec.options)[number]))) {
+        return value;
       }
-      return absorbedElementSpec.value?.allowNone === false ? (absorbedElementSpec.value.options[0] ?? 'none') : 'none';
+      return spec?.allowNone === false ? (spec.options[0] ?? 'none') : 'none';
     },
-    set: (value: string) => {
-      putHitFact(damage.value.facts ??= [], { kind: 'event' }, 'absorbedElement', { kind: 'enum', value });
-      if (reactionType.value && !reactionChoices.value.some(kind => kind === reactionType.value)) damage.value.reaction = 'none';
-      onCalculate();
-    },
-  });
+    (value: string) => putHitFact(damage.value.facts ??= [], { kind: 'event' }, 'absorbedElement', { kind: 'enum', value }),
+    true,
+  );
 
   const stellarStage = computed(() => stellarStages.find(stage => stage.element === standalone.value?.element
     && stellarSwirlCoefficients[stage.id] === standalone.value.coefficient));
@@ -192,37 +199,36 @@ export function useCalculatorHitConditions(options: {
     ),
   ));
 
-  function setReactionElement(elementValue: string) {
+  function updateStandaloneReaction(patch: Partial<ProjectReaction>) {
     const current = document.value;
     const reaction = standalone.value;
-    const element = elementValue as ProjectReaction['element'];
-    if (!current || current.baseline || !reaction || !isTransformative(reaction.family) || !transformativeElements[reaction.family].includes(element)) return;
+    if (!current || current.baseline || !reaction) return;
     const timeline = current.project.timeline.map(record => record.id === current.recordId
-      ? { ...record, reactionEvent: { ...reaction, element } }
+      ? { ...record, reactionEvent: { ...reaction, ...patch } }
       : record);
     document.value = { ...current, project: { ...current.project, timeline } };
     onCalculate();
   }
 
+  function setReactionElement(elementValue: string) {
+    const reaction = standalone.value;
+    const element = elementValue as ProjectReaction['element'];
+    if (!reaction || !isTransformative(reaction.family) || !transformativeElements[reaction.family].includes(element)) return;
+    updateStandaloneReaction({ element });
+  }
+
   function setStellarStage(stageId: string) {
     const stage = stellarStages.find(candidate => candidate.id === stageId);
-    const current = document.value;
-    const reaction = standalone.value;
-    if (!stage || !current || current.baseline || reaction?.family !== 'stellar-swirl') return;
-    const timeline = current.project.timeline.map(record => record.id === current.recordId
-      ? { ...record, reactionEvent: { ...reaction, element: stage.element, coefficient: stellarSwirlCoefficients[stage.id] } }
-      : record);
-    document.value = { ...current, project: { ...current.project, timeline } };
-    onCalculate();
+    if (!stage || standalone.value?.family !== 'stellar-swirl') return;
+    updateStandaloneReaction({ element: stage.element, coefficient: stellarSwirlCoefficients[stage.id] });
   }
 
   function setInput(id: string, rawValue: number) {
     const input = hitInputs.value.find(candidate => candidate.id === id);
     if (!input || !Number.isFinite(rawValue)) return;
     const max = talentInputMaximum(input, hitOwner.value?.build?.constellation ?? 0);
-    let value = Math.max(input.min, Math.min(max, rawValue));
-    if (input.integer) value = Math.round(value);
-    putHitFact(damage.value.facts ??= [], { kind: 'event' }, id, { ...input.type, value });
+    const clamped = Math.max(input.min, Math.min(max, rawValue));
+    putHitFact(damage.value.facts ??= [], { kind: 'event' }, id, { ...input.type, value: input.integer ? Math.round(clamped) : clamped });
     onCalculate();
   }
 
@@ -234,16 +240,14 @@ export function useCalculatorHitConditions(options: {
       onCalculate();
       return;
     }
-    if (field.type.kind === 'quantity') {
-      const numeric = Number(rawValue);
-      if (!Number.isFinite(numeric)) return;
-      let value = numeric;
-      if (field.integer) value = Math.round(value);
-      if (field.min !== undefined) value = Math.max(field.min, value);
-      if (field.max !== undefined) value = Math.min(field.max, value);
-      putHitFact(damage.value.facts ??= [], { kind: 'event' }, id, { ...field.type, value });
-      onCalculate();
-    }
+    if (field.type.kind !== 'quantity') return;
+    const numeric = Number(rawValue);
+    if (!Number.isFinite(numeric)) return;
+    let value = field.integer ? Math.round(numeric) : numeric;
+    if (field.min !== undefined) value = Math.max(field.min, value);
+    if (field.max !== undefined) value = Math.min(field.max, value);
+    putHitFact(damage.value.facts ??= [], { kind: 'event' }, id, { ...field.type, value });
+    onCalculate();
   }
 
   function setCoordinatedDealer(actorId: string) {

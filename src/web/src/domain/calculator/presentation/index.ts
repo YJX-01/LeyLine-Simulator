@@ -23,7 +23,7 @@ import { buffFactNames, inputNames, type BuffRecipientScope, type CalculatorBuff
 export { inputNames };
 
 export type CardTone = 'anemo' | 'geo' | 'electro' | 'dendro' | 'hydro' | 'pyro' | 'cryo' | 'neutral';
-export type DamageGradientKind =
+type DamageGradientKind =
   | 'lunar-charged'
   | 'lunar-bloom'
   | 'lunar-crystallize'
@@ -322,7 +322,7 @@ export function entityFactLabel(
   }
 }
 
-export function formatCalculatorDiagnostic(
+function formatCalculatorDiagnostic(
   message: string,
   options: {
     actors: readonly CandidateActor[];

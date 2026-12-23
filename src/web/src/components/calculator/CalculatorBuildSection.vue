@@ -8,6 +8,7 @@ import ArtifactEquipmentGrid from '../account/artifacts/ArtifactEquipmentGrid.vu
 import CharacterStatPanel from '../account/characters/CharacterStatPanel.vue';
 import DisclosureHeading from '../ui/DisclosureHeading.vue';
 import EffectiveRollSummary from '../account/artifacts/EffectiveRollSummary.vue';
+import '../../styles/domain-calculator.css';
 
 const props = defineProps<{
   character?: AccountCharacter;
@@ -65,27 +66,3 @@ const artifactItems = computed(() => props.entries.flatMap(entry => entry.item ?
     </div>
   </section>
 </template>
-
-<style scoped>
-.calculator-build,
-.calculator-build-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  min-width: 0;
-  gap: 12px;
-}
-.result-heading {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  justify-content: space-between;
-}
-.result-heading > :deep(.disclosure-heading):only-child { flex:1; }
-.calculator-build h3 { margin:0; font-size:var(--font-control); }
-.calculator-build .mobile-rolls { display:none; }
-.calculator-build .character-stats { margin:0; }
-@container calculator (max-width:800px) {
-  .calculator-build .mobile-rolls { display:block; }
-}
-</style>

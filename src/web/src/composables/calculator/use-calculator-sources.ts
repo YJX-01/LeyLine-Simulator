@@ -45,6 +45,45 @@ export type CalculatorCatalogSession = {
   linked: boolean;
 };
 
+function createCatalogSnapshot(owner: LocalAccount, entry: { id: string; name: string }): CalculatorCatalogSession {
+  const existing = owner.characters.find(member => {
+    const identity = member.build?.character.id ?? member.showcase?.build.character.id;
+    return identity ? identity === entry.id : member.name === entry.name;
+  });
+  const characterId = existing?.id ?? crypto.randomUUID();
+  const snapshot = cloneAccount(owner);
+  if (!existing) snapshot.characters.push({ id: characterId, name: entry.name, attack: 0, weapon: '', equipment: {} });
+  return { character: entry, characterId, snapshot, linked: Boolean(existing?.build) };
+}
+
+function buildEffectiveStats(
+  account: ReturnType<typeof useAccountStore>,
+  loadouts: ReturnType<typeof useCharacterLoadoutsStore>,
+  linked: TeamConfigurationRef | undefined,
+  actorBuild: Build | undefined,
+  statsMap: Record<string, readonly StatKey[]>,
+  name: string,
+) {
+  if (linked?.accountId === account.account.id) return loadouts.effectiveStats(linked.accountId, linked.characterId, name);
+  const definition = actorBuild?.character;
+  const selected = definition?.identity.name === name ? statsMap[definitionKey(definition)] : undefined;
+  if (selected) return selected;
+  const entry = account.account.characters.find(member => member.name === name);
+  return entry ? loadouts.effectiveStats(account.account.id, entry.id, name) : defaultEffectiveStats(name);
+}
+
+function resolveConfigurationAccount(
+  account: ReturnType<typeof useAccountStore>,
+  loadouts: ReturnType<typeof useCharacterLoadoutsStore>,
+  link: TeamConfigurationRef,
+) {
+  if (link.accountId !== account.account.id) return undefined;
+  return link.presetId
+    ? loadouts.loadouts.find(entry =>
+      entry.id === link.presetId && entry.accountId === link.accountId && entry.characterId === link.characterId)?.snapshot
+    : account.account;
+}
+
 /** Coordinate team, character, catalog, saved configuration, and detached build snapshot sources. */
 export function useCalculatorSources(options: {
   stores: { account: ReturnType<typeof useAccountStore>; loadouts: ReturnType<typeof useCharacterLoadoutsStore> };
@@ -97,27 +136,21 @@ export function useCalculatorSources(options: {
   }
 
   function clearSourceState() {
-    pendingTeam.value = undefined;
+    clearPendingTeam();
     editor.value = undefined;
-    linkedConfiguration.value = undefined;
-    source.value = '';
+    clearActorLink();
   }
 
-  function effectiveStats(name: string) {
-    const linked = linkedConfiguration.value;
-    if (linked?.accountId === account.account.id) return loadouts.effectiveStats(linked.accountId, linked.characterId, name);
-    const definition = actor.value?.build?.character;
-    const selected = definition?.identity.name === name ? calculationStats.value[definitionKey(definition)] : undefined;
-    if (selected) return selected;
-    const entry = account.account.characters.find(member => member.name === name);
-    return entry ? loadouts.effectiveStats(account.account.id, entry.id, name) : defaultEffectiveStats(name);
+  function installTeamActor(team: { id: string; name: string }, project: Project, actorId: string) {
+    const record = project.timeline.find(entry => entry.actor === actorId && entry.damage);
+    install({ kind: 'damage-calculator', team: { id: team.id, name: team.name }, project, actorId, recordId: record?.id });
+    if (record) void calculate();
   }
 
-  function configurationAccount(link: TeamConfigurationRef) {
-    if (link.accountId !== account.account.id) return;
-    return link.presetId ? loadouts.loadouts.find(entry => entry.id === link.presetId
-      && entry.accountId === link.accountId && entry.characterId === link.characterId)?.snapshot : account.account;
-  }
+  const effectiveStats = (name: string) =>
+    buildEffectiveStats(account, loadouts, linkedConfiguration.value, actor.value?.build, calculationStats.value, name);
+
+  const configurationAccount = (link: TeamConfigurationRef) => resolveConfigurationAccount(account, loadouts, link);
 
   function openCharacters() {
     characterSource.value = !account.account.characters.length ? 'catalog' : source.value.startsWith('showcase:') ? 'showcase' : 'local';
@@ -157,12 +190,8 @@ export function useCalculatorSources(options: {
         project.buffs ??= [];
         if (project.timing) project.timing.autoExpand = false;
         const member = project.candidate.actors.find(entry => entry.build && entry.build.character.id === role);
-        const identity = { id: team.id, name: team.name };
-        if (member) {
-          const record = project.timeline.find(entry => entry.actor === member.id && entry.damage);
-          install({ kind: 'damage-calculator', team: identity, project, actorId: member.id, recordId: record?.id });
-          if (record) void calculate();
-        } else pendingTeam.value = { ...identity, project };
+        if (member) installTeamActor(team, project, member.id);
+        else pendingTeam.value = { id: team.id, name: team.name, project };
       } catch (cause) {
         if (read === getSourceRead()) showError(cause);
       }
@@ -175,16 +204,18 @@ export function useCalculatorSources(options: {
     picker.value = undefined;
     if (team && roster) {
       const member = roster.candidate.actors.find(entry => entry.id === id);
-      if (!member?.build) { error.value = '该队员缺少计算配装。'; return; }
+      if (!member?.build) {
+        error.value = '该队员缺少计算配装。';
+        return;
+      }
       if (actor.value?.id === id) return;
       try {
         const current = document.value ? prepareDocument() : undefined;
         if (document.value && !current) return;
-        const project = current?.project ?? roster;
-        const record = project.timeline.find(entry => entry.actor === id && entry.damage);
-        install({ kind: 'damage-calculator', team: { id: team.id, name: team.name }, project, actorId: id, recordId: record?.id });
-        if (record) void calculate();
-      } catch (cause) { showError(cause); }
+        installTeamActor(team, current?.project ?? roster, id);
+      } catch (cause) {
+        showError(cause);
+      }
       return;
     }
     const kind = characterSource.value;
@@ -193,17 +224,7 @@ export function useCalculatorSources(options: {
 
   function chooseCatalogCharacter(entry: { id: string; name: string }) {
     requestLeave(() => {
-      const owner = account.account;
-      const existing = owner.characters.find(member => {
-        const identity = member.build?.character.id ?? member.showcase?.build.character.id;
-        return identity ? identity === entry.id : member.name === entry.name;
-      });
-      const characterId = existing?.id ?? crypto.randomUUID();
-      const snapshot = cloneAccount(owner);
-      if (!existing) {
-        snapshot.characters.push({ id: characterId, name: entry.name, attack: 0, weapon: '', equipment: {} });
-      }
-      catalogSession.value = { character: entry, characterId, snapshot, linked: Boolean(existing?.build) };
+      catalogSession.value = createCatalogSnapshot(account.account, entry);
     });
   }
 
@@ -223,60 +244,16 @@ export function useCalculatorSources(options: {
       startWithBuild(next.character.build!);
       source.value = kind + ':' + id;
       if (kind === 'local') linkedConfiguration.value = { accountId: owner.id, characterId: id, presetId: '' };
-    } catch (cause) { if (read === getSourceRead()) showError(cause); }
+    } catch (cause) {
+      if (read === getSourceRead()) showError(cause);
+    }
   }
 
-  async function useSavedConfiguration(characterId: string, presetId: string) {
-    const session = editor.value;
-    const current = document.value;
-    const link = { accountId: account.account.id, characterId, presetId };
-    const saved = configurationAccount(link);
-    if (!saved) return;
-    try {
-      const { character: resolved } = await readCalculatorSource(saved, characterId, 'local');
-      if (document.value !== current || configurationAccount(link) !== saved || !resolved.build) return;
-      if (session?.complete) { startWithBuild(resolved.build); editor.value = undefined; }
-      else applyBuild(resolved.build);
-      if (!document.value?.baseline) {
-        linkedConfiguration.value = link;
-        source.value = 'local:' + characterId;
-      }
-    } catch (cause) { showError(cause); }
-  }
-
-  async function resolveSnapshotDraftBuild(draft: LocalAccount, snapshot: LocalAccount, characterId: string, owner: LocalAccount) {
-    const build = await resolveDetachedSnapshotBuild(draft, snapshot, characterId, owner);
-    if (owner !== account.account) throw new Error('编辑对象已变化，未保存。');
-    return build;
-  }
-
-  async function saveSnapshotDraft(draft: LocalAccount, stats: readonly StatKey[]) {
-    const session = editor.value;
-    const snapshot = session?.snapshot;
-    const owner = account.account;
-    if (!snapshot) throw new Error('请重新打开角色详情。');
-    const build = await resolveSnapshotDraftBuild(draft, snapshot, session.characterId, owner);
-    if (session !== editor.value || owner !== account.account) throw new Error('编辑对象已变化，未保存。');
-    applyBuild(build);
-    calculationStats.value[definitionKey(build.character)] = [...stats];
-    editor.value = undefined;
-  }
-
-  async function saveCatalogSnapshotDraft(draft: LocalAccount, stats: readonly StatKey[]) {
-    const session = catalogSession.value;
-    const owner = account.account;
-    if (!session) throw new Error('请重新选择游戏角色。');
-    const build = await resolveSnapshotDraftBuild(draft, session.snapshot, session.characterId, owner);
-    if (session !== catalogSession.value || owner !== account.account) throw new Error('编辑对象已变化，未保存。');
-    startWithBuild(build);
-    calculationStats.value[definitionKey(build.character)] = [...stats];
-    linkedConfiguration.value = undefined;
-    source.value = '';
-    catalogSession.value = undefined;
-    picker.value = undefined;
-  }
-
-  async function useSavedCatalogConfiguration(characterId: string, presetId: string) {
+  async function loadSavedConfiguration(
+    characterId: string,
+    presetId: string,
+    onLoaded: (build: Build, link: TeamConfigurationRef) => void,
+  ) {
     const current = document.value;
     const owner = account.account;
     const link = { accountId: owner.id, characterId, presetId };
@@ -285,12 +262,66 @@ export function useCalculatorSources(options: {
     try {
       const { character: resolved } = await readCalculatorSource(saved, characterId, 'local');
       if (document.value !== current || owner !== account.account || configurationAccount(link) !== saved || !resolved.build) return;
-      startWithBuild(resolved.build);
+      onLoaded(resolved.build, link);
+    } catch (cause) {
+      showError(cause);
+    }
+  }
+
+  function useSavedConfiguration(characterId: string, presetId: string) {
+    const session = editor.value;
+    return loadSavedConfiguration(characterId, presetId, (build, link) => {
+      if (session?.complete) {
+        startWithBuild(build);
+        editor.value = undefined;
+      } else {
+        applyBuild(build);
+      }
+      if (!document.value?.baseline) {
+        linkedConfiguration.value = link;
+        source.value = 'local:' + characterId;
+      }
+    });
+  }
+
+  function useSavedCatalogConfiguration(characterId: string, presetId: string) {
+    return loadSavedConfiguration(characterId, presetId, (build, link) => {
+      startWithBuild(build);
       linkedConfiguration.value = link;
       source.value = 'local:' + characterId;
       catalogSession.value = undefined;
       picker.value = undefined;
-    } catch (cause) { showError(cause); }
+    });
+  }
+
+  async function saveDetachedDraft(
+    draft: LocalAccount,
+    stats: readonly StatKey[],
+    sessionRef: ShallowRef<{ characterId: string; snapshot?: LocalAccount } | undefined>,
+    missingMessage: string,
+    onSaved: (build: Build) => void,
+  ) {
+    const session = sessionRef.value;
+    const snapshot = session?.snapshot;
+    const owner = account.account;
+    if (!snapshot) throw new Error(missingMessage);
+    const build = await resolveDetachedSnapshotBuild(draft, snapshot, session.characterId, owner);
+    if (session !== sessionRef.value || owner !== account.account) throw new Error('编辑对象已变化，未保存。');
+    onSaved(build);
+    calculationStats.value[definitionKey(build.character)] = [...stats];
+    sessionRef.value = undefined;
+  }
+
+  function saveSnapshotDraft(draft: LocalAccount, stats: readonly StatKey[]) {
+    return saveDetachedDraft(draft, stats, editor, '请重新打开角色详情。', applyBuild);
+  }
+
+  function saveCatalogSnapshotDraft(draft: LocalAccount, stats: readonly StatKey[]) {
+    return saveDetachedDraft(draft, stats, catalogSession, '请重新选择游戏角色。', build => {
+      startWithBuild(build);
+      clearActorLink();
+      picker.value = undefined;
+    });
   }
 
   function startWithBuild(build: Build) {
@@ -303,8 +334,7 @@ export function useCalculatorSources(options: {
 
   function applyBuild(build: Build) {
     const current = document.value;
-    if (!current) return;
-    if (fileSignature(actor.value?.build) === fileSignature(build)) return;
+    if (!current || fileSignature(actor.value?.build) === fileSignature(build)) return;
     linkedConfiguration.value = undefined;
     const { project } = current;
     const actors = project.candidate.actors.map(member => member.id === current.actorId ? { ...member, build } : member);

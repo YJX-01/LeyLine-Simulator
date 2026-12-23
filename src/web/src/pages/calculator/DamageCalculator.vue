@@ -19,6 +19,7 @@ import { useCalculatorPersistence } from '../../composables/calculator/use-calcu
 import { useCalculatorSources } from '../../composables/calculator/use-calculator-sources';
 import { useCalculatorState } from '../../composables/calculator/use-calculator-state';
 import { useErrorToast } from '../../composables/ui/use-error-toast';
+import '../../styles/domain-calculator.css';
 import CalculatorBasicsSection from '../../components/calculator/CalculatorBasicsSection.vue';
 import CalculatorBuildSection from '../../components/calculator/CalculatorBuildSection.vue';
 import CalculatorEnemySettings from '../../components/calculator/CalculatorEnemySettings.vue';
@@ -57,7 +58,6 @@ useErrorToast(error, {
   action: () => unreadDocument.value
     ? { label: '另存原文', run: () => downloadJsonText(unreadDocument.value, '计算文件原文.json') }
     : undefined,
-  onDismiss: () => { error.value = ''; },
 });
 const file = ref<HTMLInputElement>();
 const moreMenu = ref<{ x: number; y: number } | null>(null);

@@ -100,7 +100,7 @@ const countNames: Record<string, string> = {
 };
 
 /** Describe the base of one hit. Counts and conditional ratios stay visible as such. */
-export function hitScalingReader(
+function hitScalingReader(
   entity: Entity, character: CharacterDefinition, build: Build | undefined, rank: ReturnType<typeof createTalentRankReader>,
 ) {
   const templates = new Map(entity.calculation.bundle.formulas.map(row => [definitionKey(row.identity), row.template]));
@@ -118,7 +118,10 @@ export function hitScalingReader(
     }
   }
   const factLabel = (binding?: CalculationBinding) => binding?.kind === 'fact' ? entity.metadata.facts?.[binding.key]?.label ?? countNames[binding.key] ?? '本击计数' : undefined;
-  const ratioText = (binding?: CalculationBinding) => { const v = coefficient(binding); return v !== undefined ? percent.format(v) : undefined; };
+  const ratioText = (binding?: CalculationBinding) => {
+    const value = coefficient(binding);
+    return value !== undefined ? percent.format(value) : undefined;
+  };
   function describe(base: Base): string | undefined {
     const template = templates.get(definitionKey(base.formula)), inputs = base.bindings;
     const nested = (b: CalculationBinding | undefined) => b?.kind === 'formula' ? describe({ ...base, formula: b.formula, bindings: b.inputs }) : undefined;

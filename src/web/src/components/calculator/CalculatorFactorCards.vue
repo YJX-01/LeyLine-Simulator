@@ -4,6 +4,7 @@ import type { Build, DamageRequest, DamageResult, Project } from '@leyline/schem
 import type { CalculatorBuff } from '../../domain/calculator/buffs';
 import { buildDamageFormulaTree } from '../../domain/calculator/factors';
 import FormulaDrilldown from './FormulaDrilldown.vue';
+import '../../styles/domain-calculator.css';
 
 const props = defineProps<{
   real?: DamageResult;
@@ -45,15 +46,7 @@ watch(
 </script>
 
 <template>
-  <section v-if="tree" aria-label="伤害乘区" class="factor-grid">
+  <section v-if="tree" aria-label="伤害乘区" class="factor-grid calc-factor-grid">
     <FormulaDrilldown :node="tree" v-model:selected-ids="selectedIds" show-header />
   </section>
 </template>
-
-<style scoped>
-.factor-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  min-width: 0;
-}
-</style>

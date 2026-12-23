@@ -6,6 +6,7 @@ import {
   type FormulaTone,
 } from '../../domain/shared/formula-tree';
 import FormulaDrilldownNode from './FormulaDrilldownNode.vue';
+import '../../styles/domain-calculator.css';
 
 const props = withDefaults(defineProps<{
   node: FormulaNode;
@@ -156,19 +157,3 @@ function handleKeydown(event: KeyboardEvent) {
     />
   </div>
 </template>
-
-<style scoped>
-.formula-cascade {
-  display: grid;
-  gap: 8px;
-  font-size: var(--font-body);
-  color: var(--ink);
-  --tone-primary: var(--line);
-  --tone-light: var(--surface-subtle);
-  --tone-deep: var(--ink);
-}
-
-.formula-cascade.is-compact {
-  gap: 6px;
-}
-</style>
