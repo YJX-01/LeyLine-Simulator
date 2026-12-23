@@ -1,0 +1,528 @@
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createPinia, disposePinia, setActivePinia } from 'pinia';
+import { evaluateTimeline, grantedBuildEffects, spawnActionChildren, spawnBuffsForRecords } from '@leyline/engine';
+import { getReactionCalculationBundle } from '@leyline/game-data';
+import {
+  DEFAULT_PRACTICAL_DELAYS_MS,
+  DEFAULT_PROJECT_TIMING,
+  OPTIMAL_ACTION_DELAYS_MS,
+  projectSchema,
+  subjectFacts,
+  type Build,
+  type CalculationBundle,
+  type Project,
+} from '@leyline/schema';
+import {
+  addQuickAction,
+  addTimelineBuff,
+  buildTimelineBuffChoices,
+  buildTimelineBuffInspection,
+  buildTimelineDamageDiagnosis,
+  collectActiveBuffSnapshotsAt,
+  copyTimelineRecords,
+  createProjectFromTeam,
+  deleteTimelineRecords,
+  editProjectBuff,
+  editTimelineRecord,
+  inferOnFieldActorAt,
+  moveTimelineRecord,
+  newAxisTiming,
+  pasteTimelineRecords,
+  projectTimelineView,
+  removeTimelineBuffsForActor,
+  runBatchCloneSelection,
+  runBatchDeleteSelection,
+  runBatchShiftSelection,
+  runMoveRecord,
+  runPasteClipboard,
+  runQuickAddAction,
+  runUpdateProjectTiming,
+  shiftSelectionRecords,
+  ungroupTimelineRecord,
+  updateActionDurationOverride,
+} from '../../src/web/src/domain/timeline';
+import { packDocument } from '../../src/web/src/domain/shared/content-document';
+import { hydrateProjectActionStates } from '../../src/web/src/domain/workbench/action-states-hydration';
+import { setDamageSelected } from '../../src/web/src/domain/workbench/axis-input';
+import type { AxisRequest, AxisResponse } from '../../src/web/src/domain/workbench/axis-task';
+import {
+  addActorFromBuild,
+  addParticlePickup,
+  addSkillAction,
+  addSkillHit,
+  addTransformativeReaction,
+  commitTeamDraftActors,
+  createEmptyProject,
+  defaultEnemy,
+  importProject,
+  removeProjectActor,
+} from '../../src/web/src/domain/workbench/project-mutations';
+import { getAxisRecovery, resetMemoryVaultForTests, setAxisRecovery } from '../../src/web/src/platform/account-vault';
+import type { DesktopBridge } from '../../src/web/src/platform/desktop';
+import { useAccountStore } from '../../src/web/src/stores/account/account';
+import { useAxisEditorStore } from '../../src/web/src/stores/axis/axis-editor';
+import { useAxisWorkspaceStore } from '../../src/web/src/stores/axis/axis-workspace';
+import { useLibraryPreferencesStore } from '../../src/web/src/stores/library/library-preferences';
+import { useCalculatorSessionStore } from '../../src/web/src/stores/workspace/calculator-session';
+import { attachFourPieceSet, loadTestBuild } from '../helpers/timeline-fixtures';
+
+const adapters = vi.hoisted(() => ({
+  bridge: undefined as DesktopBridge | undefined,
+  download: vi.fn(),
+  failAxisWrite: false,
+  axisWriteCount: 0,
+}));
+
+vi.mock('../../src/web/src/platform/desktop', () => ({ getDesktopBridge: () => adapters.bridge }));
+vi.mock('../../src/web/src/domain/shared/download', () => ({ downloadJson: adapters.download }));
+vi.mock('../../src/web/src/platform/account-vault', async importOriginal => {
+  const actual = await importOriginal<typeof import('../../src/web/src/platform/account-vault')>();
+  return {
+    ...actual,
+    setAxisRecovery: (accountId: string, content: string) => {
+      adapters.axisWriteCount++;
+      if (adapters.failAxisWrite) throw new Error('QuotaExceededError');
+      actual.setAxisRecovery(accountId, content);
+    },
+  };
+});
+
+let kaeya: Build;
+let bennettNoblesse: Build;
+let kazuhaVv: Build;
+let barbaraTtds: Build;
+let beidou: Build;
+let jean: Build;
+let vesna: Build;
+let reactionRules: CalculationBundle;
+let pinia: ReturnType<typeof createPinia>;
+
+beforeAll(async () => {
+  const [rawKaeya, rawBennett, rawKazuha, rawBarbara, rawBeidou, rawJean, rawVesna, rules] = await Promise.all([
+    loadTestBuild('kaeya', 'favoniussword'),
+    loadTestBuild('bennett', 'favoniussword', { constellation: 1 }),
+    loadTestBuild('kaedeharakazuha', 'favoniussword'),
+    loadTestBuild('barbara', 'thrillingtalesofdragonslayers'),
+    loadTestBuild('beidou', 'favoniusgreatsword'),
+    loadTestBuild('jean', 'favoniussword', { constellation: 2 }),
+    loadTestBuild('vesna', 'favoniussword'),
+    getReactionCalculationBundle(),
+  ]);
+  [bennettNoblesse, kazuhaVv] = await Promise.all([
+    attachFourPieceSet(rawBennett, 'noblesseoblige'),
+    attachFourPieceSet(rawKazuha, 'viridescentvenerer'),
+  ]);
+  kaeya = rawKaeya;
+  barbaraTtds = rawBarbara;
+  beidou = rawBeidou;
+  jean = rawJean;
+  vesna = rawVesna;
+  reactionRules = rules;
+});
+
+beforeEach(() => {
+  resetMemoryVaultForTests();
+  adapters.bridge = undefined;
+  adapters.download.mockReset();
+  adapters.failAxisWrite = false;
+  adapters.axisWriteCount = 0;
+  pinia = createPinia();
+  setActivePinia(pinia);
+  vi.stubGlobal('Worker', undefined);
+});
+
+afterEach(() => {
+  disposePinia(pinia);
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+function makeStoreCtx(store: ReturnType<typeof useAxisWorkspaceStore>, editor: ReturnType<typeof useAxisEditorStore>) {
+  return () => ({
+    project: store.project,
+    selectedIds: editor.selectedIds.length ? editor.selectedIds : store.selectedId ? [store.selectedId] : [],
+    lockedLayers: editor.lockedLayers,
+    customDurations: editor.customDurations,
+    timing: store.project.timing,
+    command: (edit: (draft: Project) => void, options?: { skipSpawn?: boolean; skipBuffSpawn?: boolean }) =>
+      store.command(edit, options),
+    applySelection: (ids: string[], activeId?: string) => {
+      editor.setSelection(ids);
+      store.selectedId = activeId ?? ids[0] ?? '';
+    },
+  });
+}
+
+describe('timeline creation, expansion, NLE grouping, and undo/redo', () => {
+  it('applies practical delays, N->N/N->C exemptions, one-shot spawn, and exports matching engine totals', () => {
+    const team = createEmptyProject('team-src');
+    team.enemy = defaultEnemy(100);
+    const axisProj = createProjectFromTeam('示例队', team, {
+      ...DEFAULT_PROJECT_TIMING,
+      mode: 'practical',
+      delaysMs: { ...DEFAULT_PRACTICAL_DELAYS_MS, skill: 100 },
+      autoExpand: true,
+    });
+    const kid = addActorFromBuild(axisProj, structuredClone(kaeya), '凯亚');
+    const n1 = addQuickAction(axisProj, { actorId: kid, kind: 'normal', timeMs: 0, comboStep: 1 });
+    const n2 = addQuickAction(axisProj, { actorId: kid, kind: 'normal', timeMs: n1.nextCursorMs, comboStep: n1.nextComboStep });
+    const ca = addQuickAction(axisProj, { actorId: kid, kind: 'charged', timeMs: n2.nextCursorMs, comboStep: n2.nextComboStep });
+    const sk = addQuickAction(axisProj, { actorId: kid, kind: 'skill', timeMs: ca.nextCursorMs, comboStep: ca.nextComboStep });
+    expect([n1, n2, ca, sk].map(res => axisProj.timeline.find(r => r.id === res.recordId)!.timeMs)).toEqual([0, 260, 540, 1180]);
+
+    const store = useAxisWorkspaceStore();
+    const editor = useAxisEditorStore();
+    const base = createEmptyProject('nle-axis', {
+      ...DEFAULT_PROJECT_TIMING,
+      mode: 'optimal',
+      delaysMs: { ...OPTIMAL_ACTION_DELAYS_MS },
+      autoExpand: true,
+    });
+    base.enemy = defaultEnemy();
+    const actorId = addActorFromBuild(base, structuredClone(kaeya), '凯亚');
+    store.replaceProject(base);
+
+    const ctx = makeStoreCtx(store, editor);
+    const qa = runQuickAddAction(ctx(), { actorId, kind: 'skill', timeMs: 0, comboStep: 1, explicitAnchor: true });
+    expect(qa.status).toBe('applied');
+    const actionId = qa.result!.recordId;
+    const hit = store.project.timeline.find(r => r.derivedFrom?.actionRecordId === actionId && r.kind === 'damage')!;
+    expect(hit).toBeDefined();
+
+    store.command(draft => {
+      draft.timeline.find(r => r.id === hit.id)!.damage!.crit = 'critical';
+      moveTimelineRecord(draft, { recordId: hit.id, nextTimeMs: 360 });
+      spawnActionChildren(draft, [actionId], { timing: draft.timing });
+    }, { skipSpawn: true, skipBuffSpawn: true });
+    expect(store.project.timeline.find(r => r.id === hit.id)?.timeOverrideMs).toBe(360);
+
+    // Export & reopen matches evaluated total damage exactly.
+    const expectedTotal = evaluateTimeline(store.project).totalValue;
+    const reopened = importProject(JSON.stringify(packDocument('axis', store.project)));
+    expect(evaluateTimeline(reopened).totalValue).toBeCloseTo(expectedTotal, 6);
+
+    // Single delete of derived hit stays deleted across reopen and restores cleanly on undo.
+    editor.setSelection([hit.id]);
+    expect(runBatchDeleteSelection(ctx()).status).toBe('applied');
+    expect(store.project.timeline.some(r => r.id === hit.id)).toBe(false);
+    expect(importProject(JSON.stringify(packDocument('axis', store.project))).timeline.filter(r => r.kind === 'damage')).toHaveLength(0);
+    store.undo();
+    expect(store.project.timeline.find(r => r.id === hit.id)?.damage?.crit).toBe('critical');
+  });
+
+  it('enforces parent-child grouping, paste/clone remapping, ungroup, and locked-layer guards', () => {
+    const project = createEmptyProject('group-axis', { mode: 'optimal', delaysMs: { ...OPTIMAL_ACTION_DELAYS_MS }, enableHitlag: false, inputBufferExemptions: true, autoExpand: true });
+    project.enemy = defaultEnemy();
+    project.buffs = [];
+    const kid = addActorFromBuild(project, structuredClone(kaeya), '凯亚');
+    const actorDef = project.candidate.actors[0].character;
+    const e1 = addSkillAction(project, kid, 'kaeya.skill', 1000);
+    const h1 = addSkillHit(project, kid, 'kaeya.skill', 0, 1280, { crit: 'expected', reaction: 'none' });
+    const h1Rec = project.timeline.find(r => r.id === h1)!;
+    h1Rec.provenance = 'derived';
+    h1Rec.derivedFrom = { actionRecordId: e1, slotKey: 'hit:0', ordinal: 0 };
+    h1Rec.sourceEventIds = [e1];
+    const p1 = 'particle-e1';
+    project.timeline.push({
+      id: p1,
+      actor: kid,
+      kind: 'state-change',
+      definition: actorDef,
+      timeMs: 2200,
+      order: 50,
+      provenance: 'derived',
+      derivedFrom: { actionRecordId: e1, slotKey: 'particle:0', ordinal: 0 },
+      sourceEventIds: [e1],
+      derivedParticle: { element: 'cryo', countMin: 2, countMax: 3, expectedCount: 2.67, spawnMs: 1280, sourceKind: 'hit' },
+    });
+    const firstGrant = grantedBuildEffects(kaeya)[0];
+    const b1 = addTimelineBuff(project, { actorId: kid, ref: firstGrant.effect.buff ?? firstGrant.effect.identity, startMs: 1000, durationMs: 12000, parentId: e1 });
+    setDamageSelected(project, h1, true);
+
+    const store = useAxisWorkspaceStore();
+    const editor = useAxisEditorStore();
+    store.replaceProject(project);
+    const ctx = makeStoreCtx(store, editor);
+
+    // Move parent shifts hit, particle, and buff preserving spacing.
+    expect(runMoveRecord(ctx(), e1, 2000).status).toBe('applied');
+    expect(store.project.timeline.find(r => r.id === h1)!.timeMs).toBe(2280);
+    expect(store.project.timeline.find(r => r.id === p1)!.derivedParticle!.spawnMs).toBe(2280);
+    expect(store.project.buffs!.find(b => b.id === b1)!.startMs).toBe(2000);
+
+    // Locked damage layer blocks moving parent group or timing-sensitive edits without mutating state.
+    editor.lockedLayers.damage = true;
+    expect(runMoveRecord(ctx(), e1, 2500)).toMatchObject({ status: 'locked', blockedLayers: ['damage'] });
+    expect(runUpdateProjectTiming(ctx(), { ...store.project.timing!, mode: 'practical' }).status).toBe('applied');
+    editor.lockedLayers.damage = false;
+
+    // Copy & paste group preserves offsets and remaps parent IDs without duplicating children.
+    const clip = copyTimelineRecords(store.project, new Set([e1]))!;
+    const pasted = runPasteClipboard(ctx(), clip, 8000);
+    expect(pasted.status).toBe('applied');
+    expect(pasted.pastedIds).toHaveLength(4);
+    const pastedAct = store.project.timeline.find(r => pasted.pastedIds.includes(r.id) && r.kind === 'action')!;
+    const pastedHit = store.project.timeline.find(r => pasted.pastedIds.includes(r.id) && r.kind === 'damage')!;
+    expect(pastedHit.derivedFrom?.actionRecordId).toBe(pastedAct.id);
+    expect(store.project.objective.damageIds).toContain(pastedHit.id);
+
+    editor.setSelection([pastedAct.id]);
+    const cloned = runBatchCloneSelection(ctx());
+    expect(cloned.clonedIds).toHaveLength(4);
+
+    // Duration override and ungroup detach hit cleanly from former parent.
+    store.command(draft => {
+      expect(updateActionDurationOverride(draft, e1, 900)).toBe(true);
+      expect(ungroupTimelineRecord(draft, h1)).toBe(true);
+      editTimelineRecord(draft, p1, { field: 'ungroup' });
+    }, { skipSpawn: true, skipBuffSpawn: true });
+    expect(runMoveRecord(ctx(), e1, 2600).status).toBe('applied');
+    expect(store.project.timeline.find(r => r.id === h1)!.timeMs).toBe(2280);
+    expect(store.project.buffs!.find(b => b.id === b1)!.startMs).toBe(2600);
+
+    // Deleting former parent cascades buff but keeps ungrouped hit/particle.
+    editor.setSelection([e1]);
+    expect(runBatchDeleteSelection(ctx()).status).toBe('applied');
+    expect(store.project.timeline.some(r => r.id === h1)).toBe(true);
+    expect(store.project.buffs!.some(b => b.id === b1)).toBe(false);
+
+    // Group shift keeps selection spacing clean.
+    shiftSelectionRecords(store.project, new Set([h1, p1]), 200);
+    expect(store.project.timeline.find(r => r.id === h1)!.timeMs).toBe(2480);
+
+    // Pickup dependency order clamped cleanly at 3600000ms limit.
+    const pickup = addParticlePickup(store.project, kid, h1, 2481);
+    const pClip = copyTimelineRecords(store.project, new Set([h1, pickup]))!;
+    pClip.records.reverse();
+    const [picked, src] = pasteTimelineRecords(store.project, pClip, 3600000);
+    const rows = store.project.timeline.filter(r => [picked, src].includes(r.id));
+    expect(rows[0].order).toBeGreaterThan(rows[1].order);
+    expect(projectSchema.safeParse(store.project).success).toBe(true);
+  });
+
+  it('hydrates character-actions, cleans mismatched actionStates, and reports inventory occupancy conflicts', async () => {
+    const project = createEmptyProject('states-axis');
+    project.enemy = defaultEnemy();
+    const vid = addActorFromBuild(project, structuredClone(vesna), '薇斯纳');
+    await hydrateProjectActionStates(project);
+    expect(project.actionStates?.some(s => s.actorId === vid)).toBe(true);
+
+    commitTeamDraftActors(project, [{ ...project.candidate.actors[0], name: '凯亚', build: structuredClone(kaeya) }]);
+    expect(project.actionStates?.some(s => s.actorId === vid)).toBe(false);
+
+    // Duplicate inventory occupancy conflict detection across actors.
+    const sharedBuild = structuredClone(kaeya);
+    sharedBuild.sets = [...bennettNoblesse.sets];
+    sharedBuild.artifacts = [{
+      id: 'dup-fl',
+      setId: 'noblesseoblige',
+      slot: 'flower',
+      rarity: 5,
+      level: 20,
+      mainStat: 'hp',
+      substats: [{ stat: 'critRate', value: 0.05 }],
+      inventory: { accountId: 'acc-1', itemId: 'dup-fl' },
+      sourceRefs: [],
+    }];
+    const conflictProj = createEmptyProject('conflict-axis');
+    addActorFromBuild(conflictProj, structuredClone(sharedBuild));
+    addActorFromBuild(conflictProj, structuredClone(sharedBuild));
+    expect(evaluateTimeline(conflictProj).feasibility?.[0].status).toBe('conflict');
+    conflictProj.candidate.actors[1].build!.artifacts[0].inventory!.accountId = 'acc-2';
+    expect(evaluateTimeline(conflictProj).feasibility?.[0].status).toBe('pass');
+  });
+});
+
+describe('unified project.buffs, inspector diagnosis, and cursor snapshots', () => {
+  it('supports buff CRUD without mutating damage records and exposes cursor snapshots & diagnosis', () => {
+    const project = createEmptyProject('buff-axis', newAxisTiming());
+    project.enemy = defaultEnemy();
+    const bennettId = addActorFromBuild(project, structuredClone(bennettNoblesse), '班尼特');
+    const kaeyaId = addActorFromBuild(project, structuredClone(kaeya), '凯亚');
+    const kazuhaId = addActorFromBuild(project, structuredClone(kazuhaVv), '万叶');
+    const barbaraId = addActorFromBuild(project, structuredClone(barbaraTtds), '芭芭拉');
+    const beidouId = addActorFromBuild(project, structuredClone(beidou), '北斗');
+    addActorFromBuild(project, structuredClone(jean), '琴');
+
+    const benQ = addSkillAction(project, bennettId, 'bennett.burst', 0);
+    spawnBuffsForRecords(project, [benQ]);
+    const kaeyaHit = addSkillHit(project, kaeyaId, 'kaeya.skill', 0, 2000, { crit: 'expected', reaction: 'none' });
+    const hitSnapshot = JSON.stringify(project.timeline.find(r => r.id === kaeyaHit));
+
+    const choices = buildTimelineBuffChoices(project, kaeyaId);
+    const ttdsChoice = choices.all.find(c => c.actorId === barbaraId && c.isHandoff)!;
+    const ttdsId = addTimelineBuff(project, { actorId: barbaraId, ref: ttdsChoice.ref, startMs: 1000, durationMs: 5000, recipientId: kaeyaId });
+    expect(moveTimelineRecord(project, { recordId: ttdsId, nextTimeMs: 1500 })).toBe(true);
+    editProjectBuff(project, { kind: 'set-recipient', id: ttdsId, recipientId: kazuhaId });
+    editProjectBuff(project, { kind: 'set-recipient', id: ttdsId, recipientId: kaeyaId });
+    editProjectBuff(project, { kind: 'toggle-revision', instanceIds: [], disabled: true, recordId: ttdsId });
+    expect(project.buffs!.find(b => b.id === ttdsId)?.disabled).toBe(true);
+    editProjectBuff(project, { kind: 'toggle-revision', instanceIds: [], disabled: false, recordId: ttdsId });
+    expect(JSON.stringify(project.timeline.find(r => r.id === kaeyaHit))).toBe(hitSnapshot);
+
+    const evaluated = evaluateTimeline(project);
+    const view = projectTimelineView(project, evaluated);
+    const ttdsBar = view.byActor.get(kaeyaId)!.buffs.find(b => b.recordId === ttdsId)!;
+    const ttdsInspect = buildTimelineBuffInspection(project, evaluated, ttdsBar);
+    expect(ttdsInspect.recipientSpec?.recipientId).toBe(kaeyaId);
+    expect(view.byActor.get(bennettId)!.buffs.some(b => b.category === 'artifact' && b.scope === 'team')).toBe(true);
+
+    // Cursor active buff snapshot uses half-open interval [startMs, endMs).
+    const active = collectActiveBuffSnapshotsAt(project, evaluated, 2500, { actorId: kaeyaId });
+    expect(active.timed.some(item => item.bar.recordId === ttdsId)).toBe(true);
+    expect(collectActiveBuffSnapshotsAt(project, evaluated, 6500, { actorId: kaeyaId }).timed.some(item => item.bar.recordId === ttdsId)).toBe(false);
+
+    // On-field inference matches switch records.
+    const switchActor = addActorFromBuild(project, structuredClone(kaeya), '替补');
+    project.timeline.push({ id: 'sw-1', actor: switchActor, kind: 'state-change', timeMs: 3000, order: 99, fieldSwitch: { crit: null, reaction: null } });
+    expect(inferOnFieldActorAt(project, 3500)).toBe(switchActor);
+
+    // Inspector damage diagnosis + inline fact edit + layer lock protection.
+    const beidouHit = addSkillHit(project, beidouId, beidou.character.talents.find(t => t.category === 'skill')!.id, 0, 1500, { crit: 'expected', reaction: 'none' });
+    const axis = useAxisWorkspaceStore();
+    const editor = useAxisEditorStore();
+    axis.replaceProject(project);
+    const beforePt = axis.result.points.find(p => p.id === beidouHit)!;
+    axis.command(draft => {
+      editTimelineRecord(draft, beidouHit, { field: 'hitFact', subject: { kind: 'event' }, key: 'counterCharge', value: { kind: 'quantity', unit: 'count', value: 2 } });
+    });
+    const afterPt = axis.result.points.find(p => p.id === beidouHit)!;
+    expect(afterPt.value).toBeGreaterThan(beforePt.value!);
+    const diag = buildTimelineDamageDiagnosis(axis.project, axis.result, axis.project.timeline.find(r => r.id === beidouHit)!, afterPt);
+    expect(diag.formulaTree?.value).toBeCloseTo(afterPt.value!, 2);
+
+    editor.lockedLayers.damage = true;
+    expect(() => axis.command(draft => editTimelineRecord(draft, beidouHit, { field: 'crit', value: 'critical' }))).toThrow('锁定');
+    editor.lockedLayers.damage = false;
+
+    // Removing actor cleans its owned buffs; standalone reactionEvent accepts inspector facts.
+    const swirlId = addTransformativeReaction(project, kaeyaId, 'swirl', 'cryo', 2000, reactionRules);
+    editTimelineRecord(project, swirlId, { field: 'hitFact', subject: { kind: 'target', id: 'target' }, key: 'customFlag', value: { kind: 'boolean', value: true } });
+    expect(subjectFacts(project.timeline.find(r => r.id === swirlId)?.reactionEvent?.facts, { kind: 'target', id: 'target' })?.customFlag?.value)
+      .toEqual({ kind: 'boolean', value: true });
+    removeTimelineBuffsForActor(project, barbaraId);
+    expect(project.buffs!.some(b => b.actorId === barbaraId)).toBe(false);
+    removeProjectActor(project, switchActor);
+    expect(project.timeline.some(r => r.id === 'sw-1')).toBe(false);
+
+    // Locked action stays intact while unlocked hit shifts.
+    const lockedCheck = runBatchShiftSelection({
+      project,
+      selectedIds: [benQ, kaeyaHit],
+      lockedLayers: { action: true, damage: false, buffs: false, energy: false, state: false },
+      command: edit => edit(project),
+      applySelection: () => {},
+    }, 300);
+    expect(lockedCheck).toMatchObject({ status: 'applied', count: 1 });
+  });
+});
+
+describe('axis workspace persistence, autosave, worker preemption, and editor handoff', () => {
+  it('protects untouched drafts, batches autosaves, retries failures, and handles save/open errors', async () => {
+    vi.useFakeTimers();
+    const accountId = useAccountStore().account.id;
+    const oldDraft = createEmptyProject('old-draft');
+    oldDraft.name = '旧草稿';
+    setAxisRecovery(accountId, JSON.stringify(packDocument('axis-recovery', { accountId, project: oldDraft, savedProject: null })));
+    adapters.axisWriteCount = 0;
+
+    const prefs = useLibraryPreferencesStore();
+    const store = useAxisWorkspaceStore();
+    vi.advanceTimersByTime(300_000);
+    expect(adapters.axisWriteCount).toBe(0);
+    expect(store.recover()).toBe(true);
+    expect(store.project.name).toBe('旧草稿');
+
+    store.command(draft => {
+      draft.name = '10';
+    });
+    store.command(draft => {
+      draft.name = '11';
+    });
+    store.undo();
+    store.redo();
+    vi.advanceTimersByTime(300_000);
+    expect(adapters.axisWriteCount).toBe(1);
+
+    adapters.failAxisWrite = true;
+    store.command(draft => {
+      draft.name = '12';
+    });
+    vi.advanceTimersByTime(300_000);
+    expect((JSON.parse(getAxisRecovery(accountId)!).document.project as Project).name).toBe('11');
+    adapters.failAxisWrite = false;
+    vi.advanceTimersByTime(300_000);
+    expect((JSON.parse(getAxisRecovery(accountId)!).document.project as Project).name).toBe('12');
+
+    prefs.axisAutosave.enabled = false;
+    store.command(draft => {
+      draft.name = '13';
+    });
+    vi.advanceTimersByTime(600_000);
+    expect(adapters.axisWriteCount).toBe(3);
+
+    adapters.bridge = { openProject: vi.fn(async () => '{broken'), saveProject: vi.fn(async () => false) };
+    expect(await store.saveProject()).toBe(false);
+    expect(store.dirty).toBe(true);
+    await store.openNativeProject();
+    expect(store.error).toContain('当前项目保持不变');
+
+    // Time range & analysis intent handoff.
+    const editor = useAxisEditorStore();
+    const session = useCalculatorSessionStore();
+    editor.setTimeRange({ startMs: 8000, endMs: 2500 });
+    expect(editor.timeRange).toEqual({ startMs: 2500, endMs: 8000 });
+    session.requestTimelineAnalysis('acc-1', { scope: 'time-range', recordIds: ['d1', 'd1'], timeRange: { startMs: 1000, endMs: 6000 } });
+    expect(session.consumePendingTimelineAnalysis('acc-2')).toBeUndefined();
+    expect(session.consumePendingTimelineAnalysis('acc-1')?.recordIds).toEqual(['d1']);
+  });
+
+  it('reuses idle worker and cancels late replies on edit or cancel', () => {
+    class FakeWorker {
+      static instances: FakeWorker[] = [];
+      onmessage: ((event: MessageEvent<AxisResponse>) => void) | null = null;
+      onerror: (() => void) | null = null;
+      requests: AxisRequest[] = [];
+      terminated = false;
+      constructor() {
+        FakeWorker.instances.push(this);
+      }
+      postMessage(request: AxisRequest) {
+        this.requests.push(request);
+      }
+      terminate() {
+        this.terminated = true;
+      }
+      reply() {
+        const req = this.requests.at(-1)!;
+        this.onmessage?.({
+          data: {
+            taskId: req.taskId,
+            session: req.session,
+            revision: req.revision,
+            result: evaluateTimeline(req.project),
+          },
+        } as MessageEvent<AxisResponse>);
+      }
+    }
+    vi.useFakeTimers();
+    vi.stubGlobal('Worker', FakeWorker);
+    const store = useAxisWorkspaceStore();
+    const proj = createEmptyProject('worker-axis');
+    addActorFromBuild(proj, structuredClone(kaeya));
+    store.replaceProject(proj);
+    vi.runOnlyPendingTimers();
+    const w1 = FakeWorker.instances[0];
+    w1.reply();
+    expect(store.runState).toBe('计算完成');
+    store.run();
+    vi.runOnlyPendingTimers();
+    expect(FakeWorker.instances).toHaveLength(1);
+    store.project.name = 'edited';
+    expect(w1.terminated).toBe(true);
+    w1.reply();
+    expect(store.runState).toBe('计算中');
+    store.cancelRun();
+    expect(store.runState).toBe('已取消');
+  });
+});
