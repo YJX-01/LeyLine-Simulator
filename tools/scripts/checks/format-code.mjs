@@ -12,17 +12,19 @@ export const SOURCE_DIRS = [
   'src/game-data/src',
   'src/engine/src',
   'src/web/src',
+  'tests',
 ];
 
 export const MAX_CODE_LINE_LENGTH = 220;
 
 export function isFormattingTarget(relPath) {
+  if (relPath.endsWith('.d.ts')) return false;
   return /^src\/(?:schema|game-data|engine|web)\/src\/.*\.(?:ts|vue|css)$/.test(relPath)
-    && !relPath.endsWith('.d.ts');
+    || /^tests\/.*\.(?:ts|mjs)$/.test(relPath);
 }
 
 function isSupportedExplicitFile(relPath) {
-  return /\.(?:ts|vue|css)$/.test(relPath) && !relPath.endsWith('.d.ts');
+  return /\.(?:ts|mjs|vue|css)$/.test(relPath) && !relPath.endsWith('.d.ts');
 }
 
 function walkFiles(relDir) {
@@ -408,7 +410,8 @@ function analyzeCssSegment(cssText, baseLine, minifiedCssIssues) {
 }
 
 function analyzeScriptSegment(filePath, scriptText, baseLine, multiStmtIssues, longLineIssues, lineMetrics) {
-  const ast = ts.createSourceFile(filePath, scriptText, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+  const scriptKind = filePath.endsWith('.mjs') ? ts.ScriptKind.JS : ts.ScriptKind.TS;
+  const ast = ts.createSourceFile(filePath, scriptText, ts.ScriptTarget.Latest, true, scriptKind);
 
   function checkStatementList(statements) {
     const byLine = new Map();
@@ -495,7 +498,7 @@ export function analyzeFileFormatting(relPath, rawContent) {
 
   if (relPath.endsWith('.css')) {
     analyzeCssSegment(normalized, 0, minifiedCssIssues);
-  } else if (relPath.endsWith('.ts')) {
+  } else if (relPath.endsWith('.ts') || relPath.endsWith('.mjs')) {
     analyzeScriptSegment(relPath, normalized, 0, multiStmtIssues, longLineIssues, lineMetrics);
   } else if (relPath.endsWith('.vue')) {
     for (const match of normalized.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)) {

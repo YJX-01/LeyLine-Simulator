@@ -170,7 +170,14 @@ function checkToolsLibExtensions(directory) {
   }
 }
 checkToolsLibExtensions('tools/lib');
-const allowedMixedEntries = new Set(['index.ts', 'App.vue', 'main.ts', 'WorkspaceShell.vue', 'vite.config.ts']);
+const allowedMixedEntries = new Set([
+  'index.ts',
+  'App.vue',
+  'main.ts',
+  'WorkspaceShell.vue',
+  'vite.config.ts',
+  'playwright-runtime.json',
+]);
 function checkMixedDirectory(directory) {
   if (!existsSync(resolve(root, directory))) return;
   const entries = readdirSync(resolve(root, directory), { withFileTypes: true });
@@ -184,7 +191,7 @@ function checkMixedDirectory(directory) {
   }
   for (const subdir of subdirs) checkMixedDirectory(`${directory}/${subdir.name}`);
 }
-for (const directory of ['src/schema/src', 'src/game-data/src', 'src/engine/src', 'src/web/src', 'tools/lib', 'tests/unit', 'tests/integration']) {
+for (const directory of ['src/schema/src', 'src/game-data/src', 'src/engine/src', 'src/web/src', 'tools/lib', 'tests/engine', 'tests/workflows', 'tests/e2e', 'tests/content']) {
   checkMixedDirectory(directory);
 }
 checkDocuments();
@@ -267,8 +274,116 @@ for (const path of files) {
   graph.set(path, new Set());
   if (isProductionSource(path)) allImportGraph.set(path, new Set());
 }
+const ALLOWED_E2E_LOCAL_STORAGE_KEYS = /(?:library-preferences|inventory-density)/;
+const TEST_CODENAME_PATTERN = /(?:^|[-_.])(?:p[1-5]|r[1-3]|batch\d+|refactor)(?:[-_.]|$)/i;
+const TEST_TIMEOUT_CALL_NAMES = new Set(['it', 'test', 'describe']);
+const TEST_TIMEOUT_MODIFIERS = new Set(['only', 'skip', 'concurrent', 'fails', 'sequential']);
+const TEST_TIMEOUT_MIN_MS = 10000;
+
+function readStaticNumericLiteral(node) {
+  if (!node) return null;
+  if (ts.isNumericLiteral(node)) return Number(node.text);
+  return null;
+}
+
+function checkTestCallTimeout(path, callNode, ast) {
+  const expr = callNode.expression;
+  const line = ast.getLineAndCharacterOfPosition(callNode.getStart(ast)).line + 1;
+  const isSetTimeoutCall = ts.isPropertyAccessExpression(expr)
+    && ts.isIdentifier(expr.expression)
+    && expr.expression.text === 'test'
+    && expr.name.text === 'setTimeout';
+  if (isSetTimeoutCall) {
+    const ms = readStaticNumericLiteral(callNode.arguments[0]);
+    if (ms !== null && ms >= TEST_TIMEOUT_MIN_MS) {
+      fail(`${path}:${line}`, `explicit test timeout >= ${TEST_TIMEOUT_MIN_MS}ms (${ms}ms) is banned in unit/workflow tests`);
+    }
+    return;
+  }
+  const isViSetConfig = ts.isPropertyAccessExpression(expr)
+    && ts.isIdentifier(expr.expression)
+    && expr.expression.text === 'vi'
+    && expr.name.text === 'setConfig';
+  if (isViSetConfig && callNode.arguments[0] && ts.isObjectLiteralExpression(callNode.arguments[0])) {
+    for (const prop of callNode.arguments[0].properties) {
+      if (ts.isPropertyAssignment(prop) && ts.isIdentifier(prop.name) && ['testTimeout', 'hookTimeout'].includes(prop.name.text)) {
+        const ms = readStaticNumericLiteral(prop.initializer);
+        if (ms !== null && ms >= TEST_TIMEOUT_MIN_MS) {
+          fail(`${path}:${line}`, `explicit vi.setConfig ${prop.name.text} >= ${TEST_TIMEOUT_MIN_MS}ms (${ms}ms) is banned in unit/workflow tests`);
+        }
+      }
+    }
+    return;
+  }
+  const isTestFn = (ts.isIdentifier(expr) && TEST_TIMEOUT_CALL_NAMES.has(expr.text))
+    || (ts.isPropertyAccessExpression(expr)
+      && ts.isIdentifier(expr.expression)
+      && TEST_TIMEOUT_CALL_NAMES.has(expr.expression.text)
+      && TEST_TIMEOUT_MODIFIERS.has(expr.name.text));
+  if (!isTestFn || callNode.arguments.length < 3) return;
+  const timeoutArg = callNode.arguments[2];
+  const numericTimeout = readStaticNumericLiteral(timeoutArg);
+  if (numericTimeout !== null && numericTimeout >= TEST_TIMEOUT_MIN_MS) {
+    fail(`${path}:${line}`, `explicit test timeout >= ${TEST_TIMEOUT_MIN_MS}ms (${numericTimeout}ms) is banned in unit/workflow tests`);
+  } else if (ts.isObjectLiteralExpression(timeoutArg)) {
+    for (const prop of timeoutArg.properties) {
+      if (ts.isPropertyAssignment(prop) && ts.isIdentifier(prop.name) && prop.name.text === 'timeout') {
+        const ms = readStaticNumericLiteral(prop.initializer);
+        if (ms !== null && ms >= TEST_TIMEOUT_MIN_MS) {
+          fail(`${path}:${line}`, `explicit test timeout >= ${TEST_TIMEOUT_MIN_MS}ms (${ms}ms) is banned in unit/workflow tests`);
+        }
+      }
+    }
+  }
+}
+
+function isAllowedE2ELocalStorageAccess(identifierNode) {
+  const parent = identifierNode.parent;
+  if (!parent || !ts.isPropertyAccessExpression(parent) || parent.expression !== identifierNode) return false;
+  const method = parent.name.text;
+  const call = parent.parent;
+  if (!call || !ts.isCallExpression(call) || call.expression !== parent) return false;
+  if (method === 'clear') return true;
+  if (!['getItem', 'setItem', 'removeItem'].includes(method)) return false;
+  const keyArg = call.arguments[0];
+  if (!keyArg) return false;
+  if (ts.isStringLiteralLike(keyArg)) return ALLOWED_E2E_LOCAL_STORAGE_KEYS.test(keyArg.text);
+  if (ts.isTemplateExpression(keyArg)) {
+    const rawText = [keyArg.head.text, ...keyArg.templateSpans.map(span => span.literal.text)].join('');
+    return ALLOWED_E2E_LOCAL_STORAGE_KEYS.test(rawText);
+  }
+  return false;
+}
+
 for (const path of files) {
   const content = readFileSync(resolve(root, path), 'utf8');
+  const isTestScript = path.startsWith('tests/') && /\.(?:ts|mjs)$/.test(path);
+  const isUnitOrWorkflowTest = path.startsWith('tests/engine/') || path.startsWith('tests/workflows/');
+  const isE2ETest = path.startsWith('tests/e2e/');
+  if (path.startsWith('tests/')) {
+    const baseName = path.split('/').pop() ?? path;
+    if (/-helpers\.(?:ts|mjs)$/.test(path)) {
+      fail(path, '*-helpers.{ts,mjs} files are banned under tests/; place logic in a domain-named helper module');
+    }
+    if (TEST_CODENAME_PATTERN.test(baseName)) {
+      fail(path, 'test filename must not contain phase/batch/refactor codenames (p1..p5, r1..r3, batchN, refactor)');
+    }
+  }
+  if (isTestScript) {
+    if (/(?<![.\w])\.references(?:[/\\'"`]|$)/.test(content)) {
+      fail(path, 'tests must not depend on private .references/ files; generate legal data from @leyline/game-data');
+    }
+    if (/JSON\.parse\(JSON\.stringify/.test(content)) {
+      fail(path, 'tests must not use JSON.parse(JSON.stringify); use structuredClone or clonePlain');
+    }
+    const testFormatting = analyzeFileFormatting(path, content);
+    for (const issue of [...testFormatting.hygieneIssues, ...testFormatting.multiStmtIssues, ...testFormatting.longLineIssues]) {
+      fail(`${path}:${issue.line}`, `[${issue.rule}] ${issue.message}`);
+    }
+  }
+  if (isE2ETest && /\bpage\.screenshot\s*\(/.test(content)) {
+    fail(path, 'tests/e2e must not contain debug page.screenshot() calls');
+  }
   if (isProductionSource(path)) {
     fileContents.set(path, content);
     const cloneMatches = content.match(/JSON\.parse\(JSON\.stringify/g);
@@ -369,6 +484,13 @@ for (const path of files) {
         && (ts.isArrowFunction(node.initializer) || ts.isFunctionExpression(node.initializer))) {
         recordFunctionLength(node.initializer, node.name.text);
       }
+    }
+    if (isE2ETest && ts.isIdentifier(node) && node.text === 'localStorage' && !isAllowedE2ELocalStorageAccess(node)) {
+      const line = ast.getLineAndCharacterOfPosition(node.getStart(ast)).line + 1;
+      fail(`${path}:${line}`, 'domain localStorage access is banned in tests/e2e; only library-preferences, inventory-density, and localStorage.clear() are allowed');
+    }
+    if (isUnitOrWorkflowTest && ts.isCallExpression(node)) {
+      checkTestCallTimeout(path, node, ast);
     }
     if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) {
       let runtime = !node.isTypeOnly && !node.importClause?.isTypeOnly;
