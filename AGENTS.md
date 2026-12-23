@@ -21,7 +21,7 @@ Use Node.js 24+ and pnpm 11.3.0 from the repository root. CI uses Node.js 24.
 | `pnpm data:build` / `pnpm data:check` | Generate resources offline / verify adopted data. |
 | `pnpm architecture:check` / `pnpm typecheck` | Check module boundaries & anti-regression gates / TypeScript and Vue types. |
 | `pnpm check` | One-command gate (`architecture:check` + `check-docs` + `typecheck`). |
-| `pnpm format` / `pnpm format -- --check` | Format source files (BOM/LF/whitespace/CSS blocks) / check anti-packing & style rules. Optional local hook: `git config core.hooksPath .githooks`. |
+| `pnpm format` / `pnpm format -- --check` | Format `src/` & `tools/` source files (BOM/LF/whitespace/CSS blocks), or pass `--metadata` to order JSON metadata / check anti-packing & style rules. Optional local hook: `git config core.hooksPath .githooks`. |
 | `pnpm build` then `pnpm build:check` | Build and verify the production web bundle. |
 
 ## Code and data conventions

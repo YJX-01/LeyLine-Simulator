@@ -53,4 +53,4 @@
 - `actions[]` 每条定义须具备合法 `kind`（`normal | charged | plunge | skill | burst | dash | jump | walk | swap | aim | other`）。
 - 顶层可选 `stances[]` 声明姿态身份、通用角色类型（`enhanced | alt`）及进出姿态关联动作；条目可选 `layer`、`slotOrder`、`stance`、`comboStep`、`channel` 与 `hiddenFromActionBar`。
 - 轴项目 `timeline[]` 动作记录可选 `holdDurationMs`，保存持续引导类动作的用户指定时长。
-- `tools/scripts/data/audit-character-actions.mjs` 校验 `kind` 完整性、姿态引用合法性、同姿态同键位 `slotOrder` 唯一性、普攻 `comboStep` 连续性、非 L4 `other` 条目显式隐藏、`variants` 保持同帧表（异帧需拆为独立动作）及 `channel.tickHitId` 有效性。
+- `tools/scripts/checks/audit-character-actions.mjs` 校验 `kind` 完整性、姿态引用合法性、同姿态同键位 `slotOrder` 唯一性、普攻 `comboStep` 连续性、非 L4 `other` 条目显式隐藏、`variants` 保持同帧表（异帧需拆为独立动作）及 `channel.tickHitId` 有效性。

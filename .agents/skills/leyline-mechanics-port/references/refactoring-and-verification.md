@@ -13,7 +13,7 @@
 
 ## Playwright `webServer` 与 Windows 沙箱防卡死指南
 
-1. **严禁与重负载并发**：运行 Playwright 浏览器回归、性能敏感单测（如 `artifact-projection-farming.test.ts`）或 `node tools/scripts/bench/refactor-bench.mjs --compare` 时，必须**独占 CPU 串行执行**，禁止与 `pnpm typecheck`、`pnpm build` 或其他测试并发，否则 Vite 首次冷启动易导致首个 `page.goto('/')` 撞上 90s 超时，或导致性能断言抖动。
+1. **严禁与重负载并发**：运行 Playwright 浏览器回归、性能敏感单测（如 `artifact-projection-farming.test.ts`）或 `node tools/scripts/dev/refactor-bench.mjs --compare` 时，必须**独占 CPU 串行执行**，禁止与 `pnpm typecheck`、`pnpm build` 或其他测试并发，否则 Vite 首次冷启动易导致首个 `page.goto('/')` 撞上 90s 超时，或导致性能断言抖动。
 2. **防止 Playwright `webServer` 清理阶段假死**：在 Windows 沙箱下，Playwright 跑完最后一条用例后，其拉起的 Vite `webServer` 子进程偶发不自动释放句柄，导致命令行不返回 EOF（此时 `artifacts/playwright/results.json` 可能尚未刷新，后台任务会一直挂起）。
    - **排查与定位失败用例**：优先用 `--project=chromium --workers=1 --reporter=line -g "关键词"` 小批定向运行，避免反复全量 50 条耗时过长。
    - **超时保护与及时止损**：为 Playwright 后台命令设置明确 `NotificationTimeoutSeconds`（如 120–300s）；查看日志确认最后一条用例已打印结果却长期无进展时，直接终止残留进程，依据已打印结果或 `test-results/development/*/error-context.md` 继续排查。
@@ -26,7 +26,7 @@
 
 ## 多代理并行重构与编排技巧
 
-1. **先立基线与门禁，再并行施工**：大改动前先采集可复现的架构与离线微基准基线（`node tools/scripts/bench/refactor-bench.mjs --compare`），每波合入后同口径复测，用实测数据说话。
+1. **先立基线与门禁，再并行施工**：大改动前先采集可复现的架构与离线微基准基线（`node tools/scripts/dev/refactor-bench.mjs --compare`），每波合入后同口径复测，用实测数据说话。
 2. **按目录所有权严格互斥切分**：给并行代理分配互不重叠的文件/目录边界（例如存储加载、版式页面、引擎核心各自独立，或计算器、时间轴、工具门禁三路切分），可实现零合并冲突集成。
 3. **Worktree 卫生**：若为并行代理建多 worktree，`.references/` 可通过目录 Junction 共享；删除 worktree 前务必先解除 Junction 以保护原件。
 4. **提交规范**：按主题拆分为规范中文分类提交（如 `refactor(engine):`、`style(web):`、`test(calculator):`），提交信息不夹带测试结果；合并主分支与 `git push` 须先获用户明确许可。

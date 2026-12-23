@@ -162,7 +162,7 @@ addPropLevels为5/9/13/17/21，按物品maxLevel截断。appendPropNum含非玩�
 
 ### 计算支持与内容绑定
 
-`node tools/scripts/data/audit-calculation-coverage.mjs --report artifacts/round-after.json --gaps artifacts/round-after.md` 遍历正式角色、武器、套装的伤害菜单、解锁门槛、受益对象和条件控件。JSON 的 `calculator` 保存逐项入口，`evaluatedHits` 保存实际值、独立期望、关闭增益后的基础对照和排除情形。各专项的 `rows` 保存具体设定与结果，`verified` 按实体和字段记录已经核验的条款。武器、套装、场景与共鸣使用各自的来源表。运行 `--check --require-complete` 另外检查完整机制与证据缺口。
+`node tools/scripts/checks/audit-calculation-coverage.mjs --report artifacts/round-after.json` 遍历正式角色、武器、套装的伤害菜单、解锁门槛、受益对象和条件控件。JSON 的 `calculator` 保存逐项入口，`evaluatedHits` 保存实际值、独立期望、关闭增益后的基础对照和排除情形。各专项的 `rows` 保存具体设定与结果，`verified` 按实体和字段记录已经核验的条款。武器、套装、场景与共鸣使用各自的来源表。运行 `--check --require-complete` 另外检查完整机制与证据缺口。
 
 `--check` 核验当前已实现的计算、单次命中矩阵、装备窗口、治疗与计算器入口无回归；`--require-current` 在计算器专项或当前求值仍有失败或未决命中时返回非零退出码；`--require-complete` 在全目录与证据尚未全部闭合时返回非零退出码。惊蛰的范围增加 100%，匠理等场地满五层增加 0.3 抗打断参数。传播到哪些目标及最终是否中断仍需位置和受击记录。哥伦比娅的复苏以受益者生命上限为基数，每级好感取 10%。[场地条款](sources/catalog/battle-scenes.json) · [月的守望复苏配置](sources/catalog/columbina-revival.json)
 
@@ -178,11 +178,11 @@ addPropLevels为5/9/13/17/21，按物品maxLevel截断。appendPropNum含非玩�
 
 法尔伽狂飙突进的常规重击中，右手使用 `param12`，左手使用 `param13`。左手始终造成风伤，右手按火、水、雷、冰的队伍优先级转化。队伍无对应元素且武器未获得外部元素时，右手为物理伤害。
 
-数值审计核对 TS 固定算法和 JSON 参数。防御、抗性、增幅、激化、剧变及月/星公式常数统一采用 Meropide 机制与公式事实，模板常数通过 `describeCalculationTemplate` 核对；具体页面快照由 `node tools/scripts/data/capture-meropide.mjs` 保存至 `.references/meropide/`。[Meropide 公式事实](sources/meropide/formulas.json)
+数值审计核对 TS 固定算法和 JSON 参数。防御、抗性、增幅、激化、剧变及月/星公式常数统一采用 Meropide 机制与公式事实，模板常数通过 `describeCalculationTemplate` 核对；离线页面快照位于 `.references/meropide/`（参见[参考清单](references.json)）。[Meropide 公式事实](sources/meropide/formulas.json)
 
-`node tools/scripts/data/audit-calculation-coverage.mjs --json` 编译正式目录的依赖闭包，依据编译校验、结构绑定、求值验证与外部生命周期缺口报告角色、武器、套装与命中输出覆盖；未通过校验或存在未决生命周期缺口的条目标记 `unavailable`。报告同时包含命中绑定和效果，`--require-complete` 用于全目录验收。[内容包说明](../../src/game-data/README.md)
+`node tools/scripts/checks/audit-calculation-coverage.mjs --json` 编译正式目录的依赖闭包，依据编译校验、结构绑定、求值验证与外部生命周期缺口报告角色、武器、套装与命中输出覆盖；未通过校验或存在未决生命周期缺口的条目标记 `unavailable`。报告同时包含命中绑定和效果，`--require-complete` 用于全目录验收。[内容包说明](../../src/game-data/README.md)
 
-逐项报告可用 `node tools/scripts/data/audit-calculation-coverage.mjs --report artifacts/roster-calculation-acceptance.json --gaps artifacts/roster-calculation-gaps.md --check --require-complete` 生成。全目录功能审计聚焦正式命中矩阵、装备/套装窗口与条件、技能治疗、公共场景/共鸣/祝赐与计算器入口。[战斗条款](sources/catalog/combat-lifecycle.json)
+逐项报告可用 `node tools/scripts/checks/audit-calculation-coverage.mjs --report artifacts/roster-calculation-acceptance.json --check --require-complete` 生成。全目录功能审计聚焦正式命中矩阵、装备/套装窗口与条件、技能治疗、公共场景/共鸣/祝赐与计算器入口。[战斗条款](sources/catalog/combat-lifecycle.json)
 
 菲林斯在 90 级零命、十级爆发、一级精一新手长枪、无圣遗物和敌方 10% 雷抗的条件下，攻击力为 374.8372196，固有天赋按攻击力的 8% 提供 29.986977568 元素精通。满辉且附近有雷暴云时，计入满辉的 20% 月感电增伤后，两段非暴击对照值约为 1677.438474、2439.910509。再计入月兆祝赐每 100 攻击力增加的 0.7% 月感电基础伤害，两段分别约为 1721.452121、2503.930358。关闭附近雷暴云条件仅排除额外一击。
 

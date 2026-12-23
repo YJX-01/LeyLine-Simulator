@@ -33,7 +33,7 @@
       "checkedOn": "2026-11-27",
       "localPath": ".references/anime-game-data/bd35e243fa436f141f015cf221a6e19d0c34b7ca",
       "purpose": "primary normalized game data source: characters, stats, curves, promotions, talents, constellations, weapons, artifact sets/affixes/levels, Enka skill orders, and reaction level coefficients",
-      "captureScript": "tools/scripts/data/capture-anime-game-data.mjs",
+      "captureScript": "tools/scripts/capture/capture-anime-game-data.mjs",
       "canonicalSnapshot": "tools/data/sources/anime-game-data/manifest.json",
       "licenseFiles": [],
       "licenseStatus": "No repository LICENSE/NOTICE file in mirrored data repository; upstream game content copyright belongs to miHoYo / HoYoverse"
@@ -46,7 +46,6 @@
       "localPath": ".references/meropide/",
       "kind": "selected-web-snapshots",
       "manifest": ".references/meropide/manifest.json",
-      "captureScript": "tools/scripts/data/capture-meropide.mjs",
       "purpose": "unified combat formula, reaction, and character/theorycraft mechanics source",
       "publicRepositoryIdentified": false
     }
