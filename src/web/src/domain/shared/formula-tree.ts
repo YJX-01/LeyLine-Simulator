@@ -35,8 +35,6 @@ export interface FormulaNode {
   value: number | null;
   format: FormulaFormat;
   operator?: '×' | '+' | '−' | '/' | '=';
-  openParen?: boolean;
-  closeParen?: boolean;
   tone?: FormulaTone;
   source?: string;
   badge?: string;
@@ -45,7 +43,6 @@ export interface FormulaNode {
   numerator?: FormulaNode[];
   denominator?: FormulaNode[];
   weight?: number;
-  probability?: number;
   states?: FormulaState[];
 }
 
@@ -68,12 +65,15 @@ export const formatPercent = (value?: number | null) =>
 export function formatExactValue(value: number | null | undefined, format: FormulaFormat): string {
   if (value == null || !Number.isFinite(value)) return '—';
   switch (format) {
-    case 'integer': return integerFormat.format(value);
-    case 'percent': return formatPercent(value);
+    case 'integer':
+      return integerFormat.format(value);
+    case 'percent':
+      return formatPercent(value);
     case 'multiplier':
     case 'number':
     case 'raw':
-    default: return damageNumber(value);
+    default:
+      return damageNumber(value);
   }
 }
 

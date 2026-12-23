@@ -28,11 +28,3 @@ const emit = defineEmits<{ save: []; saveAs: []; restore: []; stage: [] }>();
     <button v-if="allowStage" class="ui-action" data-accent="hydro" data-size="md" :disabled="!(canStage ?? dirty) || busy" @click="emit('stage')">{{ stageLabel }}</button>
   </div>
 </template>
-<style scoped>
-.editor-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-</style>

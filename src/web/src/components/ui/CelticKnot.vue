@@ -56,7 +56,11 @@ const rimBridge='M18.2243 15.6192A7.2 7.2 0 0 1 16.2076 17.8426';
           </g>
           <g v-for="angle in rotations" :key="`bridge-${angle}`" :transform="`rotate(${angle} 12 12)`" fill="none">
             <path :d="knotBridge" stroke="white" :stroke-width="bandWidth" /><path v-if="bandOpening" :d="knotBridge" stroke="black" :stroke-width="bandOpening" />
-            <template v-if="decorated"><path :d="rimKnotBridge" stroke="white" :stroke-width="bandWidth" /><path :d="rimKnotBridge" stroke="black" :stroke-width="bandOpening" /><path :d="rimBridge" stroke="white" stroke-width="1.2" /></template>
+            <template v-if="decorated">
+              <path :d="rimKnotBridge" stroke="white" :stroke-width="bandWidth" />
+              <path :d="rimKnotBridge" stroke="black" :stroke-width="bandOpening" />
+              <path :d="rimBridge" stroke="white" stroke-width="1.2" />
+            </template>
           </g>
         </mask>
       </defs>
@@ -64,18 +68,3 @@ const rimBridge='M18.2243 15.6192A7.2 7.2 0 0 1 16.2076 17.8426';
     </template>
   </g>
 </template>
-<style scoped>
-.celtic-knot {
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.knot-ink {
-  fill: currentColor;
-  stroke: none;
-}
-.simple-ring, .outer-ring {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.2;
-}
-</style>

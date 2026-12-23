@@ -25,28 +25,3 @@ const emit=defineEmits<{'update:modelValue':[value:string];'update:direction':[v
     <FilterActions reset-label="重置排序" @reset="emit('reset')" @confirm="emit('confirm')" />
   </div>
 </template>
-<style scoped>.sort-panel {
-  display: grid;
-  gap: 20px;
-}
-.sort-panel h3 {
-  margin: 0 0 10px;
-  font-size: var(--font-control);
-  font-weight: 700;
-}
-.sort-panel :deep(.choice-group:not(.joined)) {
-  display: grid;
-  grid-template-columns: repeat(3,minmax(0,1fr));
-}
-.sort-panel :deep(.choice-group > button) {
-  font-size: var(--font-control);
-  font-weight: 700;
-}
-.sort-panel :deep(.filter-actions) {
-  margin: 0;
-}
-@media(max-width:500px) {
-  .sort-panel :deep(.choice-group:not(.joined)) {
-    grid-template-columns: repeat(2,minmax(0,1fr));
-  }
-}</style>

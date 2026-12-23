@@ -17,7 +17,3 @@ function tokenStyle(token: RichTextToken) {
     <template v-else>{{ token.text }}</template>
   </template>
 </template>
-<style scoped>
-.rich-bold { font-weight: 700; color: var(--ink); }
-.rich-italic { font-style: italic; }
-</style>

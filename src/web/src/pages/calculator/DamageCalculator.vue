@@ -272,8 +272,6 @@ watchEffect(() => {
     buffs: buffs.value,
     criticalPoint: criticalPoint.value,
     expectedPoint: expectedPoint.value,
-    baselineCriticalPoint: baselineCriticalPoint.value,
-    baselineExpectedPoint: baselineExpectedPoint.value,
     working: working.value,
     effectiveStats: sources.effectiveStats(character.value?.name ?? ''),
     linkedConfiguration: sources.linkedConfiguration.value,

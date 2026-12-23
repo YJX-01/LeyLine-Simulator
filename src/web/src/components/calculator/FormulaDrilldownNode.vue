@@ -166,11 +166,6 @@ function cardInlineMeta(item: FormulaNode): string | undefined {
               class="formula-op"
               aria-hidden="true"
             >{{ exprOperator(item, node.kind) }}</span>
-            <span
-              v-if="item.openParen"
-              class="formula-paren"
-              aria-hidden="true"
-            >(</span>
 
             <button
               v-if="isDrillable(item)"
@@ -218,12 +213,6 @@ function cardInlineMeta(item: FormulaNode): string | undefined {
                 <span v-if="cardInlineMeta(item)" class="card-inline-note">（{{ cardInlineMeta(item) }}）</span>
               </span>
             </div>
-
-            <span
-              v-if="item.closeParen"
-              class="formula-paren"
-              aria-hidden="true"
-            >)</span>
           </template>
         </div>
       </template>

@@ -23,7 +23,7 @@ import { useAxisEditorStore } from '../../../stores/axis/axis-editor';
 import { useAxisWorkspaceStore } from '../../../stores/axis/axis-workspace';
 import { useCharacterLoadoutsStore } from '../../../stores/library/character-loadouts';
 import { teamNameLimit, useSavedTeamsStore, type SavedTeam } from '../../../stores/library/saved-teams';
-import { clonePlain } from '../../layout/clone-plain';
+import { unwrapReactivePlain } from '../../../composables/ui/clone-reactive';
 import EditorActions from '../../ui/EditorActions.vue';
 import type { TeamMemberSlotItem } from './TeamMemberSlots.vue';
 import TeamWorkspaceMemberEditor from './TeamWorkspaceMemberEditor.vue';
@@ -45,7 +45,7 @@ function resolveLinkedTeam(): SavedTeam | undefined {
 }
 
 function buildBaselineDraft(): { project: Project; roster: (TeamSlot | null)[] } {
-  const project = clonePlain(axis.project) as Project;
+  const project = unwrapReactivePlain(axis.project) as Project;
   const actors = project.candidate.actors;
   const configurations = accountConfigurations(accounts.account, loadouts.loadouts);
   const roster: (TeamSlot | null)[] = Array.from({ length: Math.max(teamSize, actors.length) }, (_, index) => {
@@ -171,7 +171,7 @@ function matchingCharacterId(entry: NonNullable<typeof slotEntries.value[number]
 }
 
 function cloneDraftProject(current: { project: Project; roster: (TeamSlot | null)[] }): Project {
-  return clonePlain(current.project) as Project;
+  return unwrapReactivePlain(current.project) as Project;
 }
 
 function projectWithoutSlot(current: { project: Project; roster: (TeamSlot | null)[] }, index: number): Project {

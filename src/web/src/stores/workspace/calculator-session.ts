@@ -25,8 +25,6 @@ export interface CalculatorSessionSnapshot {
   buffs: readonly CalculatorBuff[];
   criticalPoint?: AxisResponse['result']['points'][number];
   expectedPoint?: AxisResponse['result']['points'][number];
-  baselineCriticalPoint?: AxisResponse['result']['points'][number];
-  baselineExpectedPoint?: AxisResponse['result']['points'][number];
   working: boolean;
   effectiveStats: readonly StatKey[];
   linkedConfiguration?: TeamConfigurationRef;

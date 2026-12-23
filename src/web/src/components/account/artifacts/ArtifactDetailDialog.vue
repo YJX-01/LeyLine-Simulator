@@ -4,7 +4,7 @@ import type { AccountArtifact, LocalAccount } from '../../../domain/account/acco
 import { cloneAccount,accountSlotLabels } from '../../../domain/account/account';
 import { applyAccountArtifact,loadAccountGameData } from '../../../domain/account/account-presentation';
 import { useAccountStore } from '../../../stores/account/account';
-import { clonePlain } from '../../layout/clone-plain';
+import { unwrapReactivePlain } from '../../../composables/ui/clone-reactive';
 import WorkbenchDialog from '../../ui/WorkbenchDialog.vue';
 import ArtifactForm from './ArtifactForm.vue';
 import EditorActions from '../../ui/EditorActions.vue';
@@ -29,38 +29,109 @@ const navigate=inject(artifactReferenceNavigation,undefined),sets=ref<{id:string
 onMounted(async()=>{try{sets.value=(await loadAccountGameData()).catalog.sets;}catch{ /* Keep known item identity visible. */ }});
 const deleteArtifact=useArtifactRemoval(),deleting=ref(false);
 let deleteBaseline='';
-function requestDelete(){requestLeave(()=>{deleteBaseline=JSON.stringify(store.account);deleting.value=true;});}
-function remove(){try{if(JSON.stringify(store.account)!==deleteBaseline)throw new Error('库存已变化，请重新确认。');deleteArtifact(display.value.id);deleting.value=false;emit('close');}catch(cause){error.value=cause instanceof Error?cause.message:'未删除，请重试。';deleting.value=false;}}
-const form=ref<InstanceType<typeof ArtifactForm>>();
-const display=ref<AccountArtifact>(clonePlain(props.item));
-const revision=ref(0),dirty=ref(false),busy=ref(false),error=ref('');
-useErrorToast(error, { onDismiss: () => { error.value = ''; } });
-const { discardOpen, requestLeave, cancelDiscard, discardChanges, saveAndLeave }=useUnsavedChanges(dirty);
-let baseline=JSON.stringify(props.item);
-const inventory=computed(()=>props.account ?? store.account);
-const accountId=inventory.value.id;
-function restore() { display.value=clonePlain(props.item);baseline=JSON.stringify(props.item);revision.value++;dirty.value=false;error.value=''; }
-async function save(asCopy=false) {
-  if(busy.value)return false;
-  const item=form.value?.prepare();if(!item)return false;
-  busy.value=true;error.value='';
-  try {
-    const current=inventory.value.artifacts.find(entry=>entry.id===item.id);
-    if(inventory.value.id!==accountId || JSON.stringify(current)!==baseline)throw new Error('原物品已变化，请还原后重新核对，未覆盖现有资料。');
-    const next=cloneAccount(inventory.value),result=asCopy?copyArtifact(item,inventory.value.artifacts):item;applyAccountArtifact(next,result,asCopy?undefined:item.id);
-    if(props.account)props.account.artifacts=next.artifacts;else store.commitEdit(next);
-    if(asCopy){emit('close');return true;}
-    display.value=item;baseline=JSON.stringify(item);revision.value++;dirty.value=false;return true;
-  }catch(cause){error.value=cause instanceof Error?cause.message:'保存失败，原物品保持不变。';return false;}
-  finally{busy.value=false;}
+function requestDelete() {
+  requestLeave(() => {
+    deleteBaseline = JSON.stringify(store.account);
+    deleting.value = true;
+  });
 }
-const references=computed(()=>{
+
+function remove() {
+  try {
+    if (JSON.stringify(store.account) !== deleteBaseline) {
+      throw new Error('库存已变化，请重新确认。');
+    }
+    deleteArtifact(display.value.id);
+    deleting.value = false;
+    emit('close');
+  } catch (cause) {
+    error.value = cause instanceof Error ? cause.message : '未删除，请重试。';
+    deleting.value = false;
+  }
+}
+
+const form = ref<InstanceType<typeof ArtifactForm>>();
+const display = ref<AccountArtifact>(unwrapReactivePlain(props.item));
+const revision = ref(0);
+const dirty = ref(false);
+const busy = ref(false);
+const error = ref('');
+useErrorToast(error, { onDismiss: () => { error.value = ''; } });
+const { discardOpen, requestLeave, cancelDiscard, discardChanges, saveAndLeave } = useUnsavedChanges(dirty);
+let baseline = JSON.stringify(props.item);
+const inventory = computed(() => props.account ?? store.account);
+const accountId = inventory.value.id;
+
+function restore() {
+  display.value = unwrapReactivePlain(props.item);
+  baseline = JSON.stringify(props.item);
+  revision.value++;
+  dirty.value = false;
+  error.value = '';
+}
+
+async function save(asCopy = false) {
+  if (busy.value) return false;
+  const item = form.value?.prepare();
+  if (!item) return false;
+  busy.value = true;
+  error.value = '';
+  try {
+    const current = inventory.value.artifacts.find(entry => entry.id === item.id);
+    if (inventory.value.id !== accountId || JSON.stringify(current) !== baseline) {
+      throw new Error('原物品已变化，请还原后重新核对，未覆盖现有资料。');
+    }
+    const next = cloneAccount(inventory.value);
+    const result = asCopy ? copyArtifact(item, inventory.value.artifacts) : item;
+    applyAccountArtifact(next, result, asCopy ? undefined : item.id);
+    if (props.account) props.account.artifacts = next.artifacts;
+    else store.commitEdit(next);
+    if (asCopy) {
+      emit('close');
+      return true;
+    }
+    display.value = item;
+    baseline = JSON.stringify(item);
+    revision.value++;
+    dirty.value = false;
+    return true;
+  } catch (cause) {
+    error.value = cause instanceof Error ? cause.message : '保存失败，原物品保持不变。';
+    return false;
+  } finally {
+    busy.value = false;
+  }
+}
+
+const references = computed(() => {
   const account = store.account;
   if (account.id !== accountId) return [];
-  const configurations=accountConfigurations(account,loadouts.loadouts);
-  return artifactReferences(account,configurations,combinations.combinations,props.referenceItemId ?? display.value.id).map(reference=>{
-    if(reference.target.kind==='combination'){const target=reference.target,item=combinations.combinations.find(item=>item.id===target.id);return {...reference,name:item?combinationName(item,sets.value):reference.name};}
-    if(reference.target.kind==='configuration'){const target=reference.target,configuration=configurations.find(item=>item.character.id===target.characterId && item.presetId===target.presetId);if(configuration){const character=configuration.character,stats=loadouts.effectiveStats(inventory.value.id,character.id,character.name);return {...reference,name:`${character.name} | ${configuration.presetId?'备选':'首选'} | ${character.build?character.build.constellation+'命':'培养待补全'} | ${characterLoadoutLabel(character,configuration.source,stats,sets.value)}`};}}
+  const configurations = accountConfigurations(account, loadouts.loadouts);
+  return artifactReferences(
+    account,
+    configurations,
+    combinations.combinations,
+    props.referenceItemId ?? display.value.id,
+  ).map(reference => {
+    if (reference.target.kind === 'combination') {
+      const target = reference.target;
+      const item = combinations.combinations.find(entry => entry.id === target.id);
+      return { ...reference, name: item ? combinationName(item, sets.value) : reference.name };
+    }
+    if (reference.target.kind === 'configuration') {
+      const target = reference.target;
+      const configuration = configurations.find(
+        entry => entry.character.id === target.characterId && entry.presetId === target.presetId,
+      );
+      if (configuration) {
+        const character = configuration.character;
+        const stats = loadouts.effectiveStats(inventory.value.id, character.id, character.name);
+        const roleState = configuration.presetId ? '备选' : '首选';
+        const buildState = character.build ? `${character.build.constellation}命` : '培养待补全';
+        const label = characterLoadoutLabel(character, configuration.source, stats, sets.value);
+        return { ...reference, name: `${character.name} | ${roleState} | ${buildState} | ${label}` };
+      }
+    }
     return reference;
   });
 });

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import LibraryCornerOrnaments from '../library/LibraryCornerOrnaments.vue';
-import './workspace-page-layout.css';
 
 const props = withDefaults(defineProps<{
   variant: 'library' | 'workbench' | 'canvas' | 'settings';

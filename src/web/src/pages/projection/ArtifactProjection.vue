@@ -8,7 +8,7 @@ import {
 import { loadCatalog } from '@leyline/game-data';
 import type { ArtifactItem, DamageCalculatorDocument, Project, StatKey } from '@leyline/schema';
 import AnalysisContextBar from '../../components/analysis/AnalysisContextBar.vue';
-import { clonePlain } from '../../components/layout/clone-plain';
+import { unwrapReactivePlain } from '../../composables/ui/clone-reactive';
 import WorkspacePageLayout from '../../components/layout/WorkspacePageLayout.vue';
 import LibraryEmptyState from '../../components/library/LibraryEmptyState.vue';
 import ProjectionEvolutionPanel from '../../components/projection/ProjectionEvolutionPanel.vue';
@@ -450,7 +450,7 @@ const handleRunTeamElixir = (o: Omit<TeamElixirTaskPayload, 'subkind' | 'documen
 
 function toAccountArtifact(piece: ArtifactGenerateResult['pieces'][number], detached: boolean): AccountArtifact {
   const id = crypto.randomUUID();
-  const rawItem = clonePlain(piece.item) as ArtifactItem;
+  const rawItem = unwrapReactivePlain(piece.item) as ArtifactItem;
   rawItem.id = id;
   const setName = fiveStarSetNameMap.value.get(rawItem.setId) ?? rawItem.setId;
   return {
@@ -506,7 +506,7 @@ async function handleApplyToCalculator(result: ArtifactGenerateResult) {
 
     let importDoc: DamageCalculatorDocument;
     if (!isTimelineSource.value && activeDocument.value) {
-      const cloned = clonePlain(activeDocument.value) as DamageCalculatorDocument;
+      const cloned = unwrapReactivePlain(activeDocument.value) as DamageCalculatorDocument;
       delete cloned.baseline;
       cloned.project = {
         ...cloned.project,
@@ -519,7 +519,7 @@ async function handleApplyToCalculator(result: ArtifactGenerateResult) {
       };
       importDoc = cloned;
     } else if (isTimelineSource.value && effectiveTimelineProject.value) {
-      const clonedProject = clonePlain(effectiveTimelineProject.value) as Project;
+      const clonedProject = unwrapReactivePlain(effectiveTimelineProject.value) as Project;
       clonedProject.candidate = {
         ...clonedProject.candidate,
         actors: clonedProject.candidate.actors.map(actor => {

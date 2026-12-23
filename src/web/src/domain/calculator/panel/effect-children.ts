@@ -46,11 +46,33 @@ function appendBasisAndThreshold(
   needsParens: boolean,
 ): void {
   const hasThreshold = thresholdVal != null && thresholdVal !== 0;
+  if (needsParens && basisNode && hasThreshold) {
+    const netValue = basisNode.value != null ? basisNode.value - thresholdVal : null;
+    children.push({
+      id: `${effectId}:net-basis`,
+      label: `超出阈值${basisNode.label}`,
+      kind: 'sum',
+      value: netValue,
+      format: basisNode.format,
+      ...(children.length > 0 ? { operator: '+' as const } : {}),
+      children: [
+        basisNode,
+        {
+          id: `${effectId}:threshold`,
+          label: '起算阈值',
+          kind: 'leaf',
+          value: thresholdVal,
+          format: basisNode.format,
+          operator: '−',
+        },
+      ],
+    });
+    return;
+  }
   if (basisNode) {
     children.push({
       ...basisNode,
       ...(children.length > 0 ? { operator: '+' as const } : {}),
-      ...(needsParens ? { openParen: true } : {}),
     });
   }
   if (hasThreshold) {
@@ -61,7 +83,6 @@ function appendBasisAndThreshold(
       value: thresholdVal,
       format: basisNode?.format ?? 'number',
       operator: '−',
-      ...(needsParens ? { closeParen: true } : {}),
     });
   }
 }

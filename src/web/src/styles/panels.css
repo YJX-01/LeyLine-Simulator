@@ -1,0 +1,234 @@
+/* Shared panel, KPI, table, and banner primitives for analysis, projection, calculator, timeline, and account views. */
+@layer primitives {
+  .workspace-design .ui-panel-section {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface-raised);
+  }
+
+  .workspace-design .ui-panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    min-width: 0;
+
+    & h2,
+    & h3 {
+      margin: 0;
+      color: var(--ink);
+      font-size: var(--font-control);
+      font-weight: 700;
+    }
+  }
+
+  .workspace-design .ui-panel-title-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    min-width: 0;
+  }
+
+  .workspace-design .ui-panel-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .workspace-design .ui-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .workspace-design .ui-kpi-card {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--control-radius);
+    background: var(--surface);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .workspace-design .ui-kpi-label {
+    color: var(--muted);
+    font-size: var(--font-body);
+    font-weight: 600;
+  }
+
+  .workspace-design .ui-kpi-value {
+    color: var(--ink);
+    font-size: var(--font-control);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  .workspace-design .ui-kpi-meta {
+    color: var(--muted);
+    font-size: var(--font-badge);
+    line-height: 1.4;
+  }
+
+  .workspace-design .ui-meta-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: var(--control-height-sm);
+    padding: 0 8px;
+    border: 1px solid var(--line);
+    border-radius: var(--control-radius);
+    background: var(--neutral-canvas);
+    color: var(--muted);
+    font-size: var(--font-body);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+
+    &[data-tone='anemo'] {
+      border-color: transparent;
+      background: var(--element-anemo-light);
+      color: var(--element-anemo-deep);
+    }
+
+    &[data-tone='hydro'] {
+      border-color: transparent;
+      background: var(--element-hydro-light);
+      color: var(--element-hydro-deep);
+    }
+
+    &[data-tone='geo'] {
+      border-color: transparent;
+      background: var(--element-geo-light);
+      color: var(--element-geo-deep);
+    }
+
+    &[data-tone='pyro'] {
+      border-color: transparent;
+      background: var(--element-pyro-light);
+      color: var(--element-pyro-deep);
+    }
+
+    &[data-tone='electro'] {
+      border-color: transparent;
+      background: var(--element-electro-light);
+      color: var(--element-electro-deep);
+    }
+
+    &[data-tone='dendro'] {
+      border-color: transparent;
+      background: var(--element-dendro-light);
+      color: var(--element-dendro-deep);
+    }
+
+    &[data-tone='cryo'] {
+      border-color: transparent;
+      background: var(--element-cryo-light);
+      color: var(--element-cryo-deep);
+    }
+  }
+
+  .workspace-design .ui-control-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    min-width: 0;
+  }
+
+  .workspace-design .ui-field-group {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+
+    & > label,
+    & > .ui-field-label {
+      color: var(--muted);
+      font-size: var(--font-body);
+      font-weight: 700;
+    }
+  }
+
+  .workspace-design .ui-data-table-wrap {
+    width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--control-radius);
+    background: var(--surface-raised);
+  }
+
+  .workspace-design .ui-data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--font-body);
+    font-variant-numeric: tabular-nums;
+
+    & th,
+    & td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    & th {
+      color: var(--muted);
+      font-weight: 700;
+      background: var(--surface);
+      white-space: nowrap;
+    }
+
+    & tbody tr:last-child td {
+      border-bottom: 0;
+    }
+  }
+
+  .workspace-design .ui-empty-banner,
+  .workspace-design .ui-status-banner {
+    margin: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--control-radius);
+    background: var(--neutral-canvas);
+    color: var(--muted);
+    font-size: var(--font-body);
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
+  .workspace-design .ui-status-banner {
+    border-color: color-mix(in srgb, var(--element-anemo-primary) 40%, var(--line));
+    background: var(--element-anemo-light);
+    color: var(--element-anemo-deep);
+
+    &[data-tone='geo'] {
+      border-color: var(--element-geo-primary);
+      background: var(--element-geo-light);
+      color: var(--element-geo-deep);
+    }
+
+    &[data-tone='pyro'] {
+      border-color: var(--element-pyro-primary);
+      background: var(--element-pyro-light);
+      color: var(--element-pyro-deep);
+    }
+
+    &[data-tone='hydro'] {
+      border-color: var(--element-hydro-primary);
+      background: var(--element-hydro-light);
+      color: var(--element-hydro-deep);
+    }
+  }
+}

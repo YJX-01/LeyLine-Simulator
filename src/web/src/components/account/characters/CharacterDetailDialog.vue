@@ -22,7 +22,7 @@ import CharacterDetailConfigDialogs from './CharacterDetailConfigDialogs.vue';
 import CharacterDetailEquipmentDialogs from './CharacterDetailEquipmentDialogs.vue';
 import CharacterDetailHeaderSecondary from './CharacterDetailHeaderSecondary.vue';
 import CharacterDetailHeaderTools from './CharacterDetailHeaderTools.vue';
-import { clonePlain } from '../../layout/clone-plain';
+import { unwrapReactivePlain } from '../../../composables/ui/clone-reactive';
 import WorkbenchDialog from '../../ui/WorkbenchDialog.vue';
 import UnsavedChangesDialog from '../../ui/UnsavedChangesDialog.vue';
 import CharacterForm from './CharacterForm.vue';
@@ -153,13 +153,20 @@ function syncDetachedPresetBaseline() {
 function restoreConfiguration() {
   const id = editingPresetId.value;
   resetDraft();
-  if (props.detached) { syncDetachedPresetBaseline(); return; }
+  if (props.detached) {
+    syncDetachedPresetBaseline();
+    return;
+  }
   if (id) tryPreset(id);
 }
 
 function selectConfiguration(id: string) {
   if (id === editingPresetId.value && equipmentView.value === 'local') return;
-  requestLeave(() => { equipmentView.value = 'local'; resetDraft(); if (id) tryPreset(id); });
+  requestLeave(() => {
+    equipmentView.value = 'local';
+    resetDraft();
+    if (id) tryPreset(id);
+  });
 }
 
 function setCleanDraft(next: LocalAccount) {
@@ -274,7 +281,7 @@ function tryPreset(id: string) {
     const next = { ...source, characters: [...source.characters], artifacts: [...source.artifacts] };
     next.artifacts.push(...preset.snapshot.artifacts.filter(item => item.inventoryId === null && !next.artifacts.some(current => current.id === item.id)));
     const original = next.characters.find(item => item.id === entry.id)!;
-    const snapshot = clonePlain(entry) as AccountCharacter;
+    const snapshot = unwrapReactivePlain(entry) as AccountCharacter;
     const equipment = { ...snapshot.equipment };
     snapshot.equipment = {};
     snapshot.showcase = original.showcase;
@@ -307,7 +314,13 @@ async function readLocalRollBasis() {
 
 function guardDraftReset(action: () => void) {
   const preset = editingPresetId.value;
-  requestLeave(() => { if (detailDirty.value) { resetDraft(); if (preset) tryPreset(preset); } action(); });
+  requestLeave(() => {
+    if (detailDirty.value) {
+      resetDraft();
+      if (preset) tryPreset(preset);
+    }
+    action();
+  });
 }
 
 function restoreAfterInspect() {
@@ -318,8 +331,13 @@ function restoreAfterInspect() {
 
 function equip(item: AccountArtifact): boolean {
   if (!character.value) return false;
-  try { equipArtifact(editingAccount.value, character.value.id, item.id); return true; }
-  catch (cause) { detailError.value = cause instanceof Error ? cause.message : '装备未更新。'; return false; }
+  try {
+    equipArtifact(editingAccount.value, character.value.id, item.id);
+    return true;
+  } catch (cause) {
+    detailError.value = cause instanceof Error ? cause.message : '装备未更新。';
+    return false;
+  }
 }
 
 function unequipSlot(slot: AccountSlot) {
@@ -341,7 +359,10 @@ function requestPreferred(id: string) {
 function requestClearShowcase() {
   const target = equipmentView.value;
   const open = () => {
-    if (target === 'showcase' && editingPresetId.value) { resetDraft(); equipmentView.value = 'showcase'; }
+    if (target === 'showcase' && editingPresetId.value) {
+      resetDraft();
+      equipmentView.value = 'showcase';
+    }
     clearTarget.value = target;
     clearShowcaseOpen.value = true;
   };
@@ -351,10 +372,15 @@ function requestClearShowcase() {
 
 function clearShowcase() {
   if (!character.value) return;
-  if (clearTarget.value === 'showcase') delete character.value.showcase;
-  else {
-    delete character.value.build; character.value.attack = 0; character.value.weapon = ''; character.value.equipment = {};
-    cultivationDirty.value = false; formRevision.value++;
+  if (clearTarget.value === 'showcase') {
+    delete character.value.showcase;
+  } else {
+    delete character.value.build;
+    character.value.attack = 0;
+    character.value.weapon = '';
+    character.value.equipment = {};
+    cultivationDirty.value = false;
+    formRevision.value++;
   }
   equipmentView.value = 'local';
   clearShowcaseOpen.value = false;
@@ -366,7 +392,10 @@ function configurationDeleted(id: string, presetId: string) {
   if (id !== characterId.value) return;
   if (presetId && presetId !== editingPresetId.value) return;
   const entry = account.value.characters.find(item => item.id === id);
-  if (!entry || props.configurationDetail && !hasLocalConfiguration(entry)) { closeCharacter(); return; }
+  if (!entry || (props.configurationDetail && !hasLocalConfiguration(entry))) {
+    closeCharacter();
+    return;
+  }
   resetDraft();
 }
 

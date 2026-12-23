@@ -1,4 +1,4 @@
-import { onScopeDispose, watch, type WatchSource } from 'vue';
+import { isReadonly, isRef, onScopeDispose, watch, type Ref, type WatchSource } from 'vue';
 import { useToastStore, type ToastTone } from '../../stores/workspace/toast';
 
 let sourceSeq = 0;
@@ -8,11 +8,20 @@ export interface ErrorToastOptions {
   key?: string;
   tone?: ToastTone;
   durationMs?: number;
+  autoClear?: boolean;
   format?: (message: string) => string;
   action?: () => { label: string; run: () => void } | undefined;
   onDismiss?: () => void;
 }
 
+function isWritableRef(source: WatchSource<string | undefined | null>): source is Ref<string | undefined | null> {
+  return isRef(source) && !isReadonly(source) && !('effect' in source);
+}
+
+/**
+ * Bind an error text source to the shared toast viewport.
+ * Writable `Ref<string>` sources clear automatically on dismiss unless `onDismiss` or `autoClear: false` is supplied.
+ */
 export function useErrorToast(
   source: WatchSource<string | undefined | null>,
   options: ErrorToastOptions = {},
@@ -21,6 +30,16 @@ export function useErrorToast(
   const shared = Boolean(options.key);
   const key = options.key ?? `error-toast-${++sourceSeq}`;
   if (shared) sharedKeyOwners.set(key, (sharedKeyOwners.get(key) ?? 0) + 1);
+
+  const writableSource: { value: string | undefined | null } | undefined = options.autoClear !== false && isWritableRef(source)
+    ? (source as { value: string | undefined | null })
+    : undefined;
+  const dismissHandler = options.onDismiss
+    ?? (writableSource
+      ? () => {
+          writableSource.value = '';
+        }
+      : undefined);
 
   watch(
     source,
@@ -43,7 +62,7 @@ export function useErrorToast(
         actionLabel: action?.label,
         onAction: action?.run,
         rememberDismissed: shared,
-        onDismiss: options.onDismiss,
+        onDismiss: dismissHandler,
       });
     },
     { immediate: true, flush: 'sync' },
