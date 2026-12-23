@@ -248,8 +248,10 @@ function resetFilters() {
     empty-filtered-title="没有符合条件的伤害"
     :empty-clear-label="filterCount ? '查看全部伤害' : '清除搜索与筛选'"
     :has-active-filter="hasActiveFilter"
+    clear-empty-managed
     @toggle-group="toggle"
     @reset-filters="resetFilters"
+    @clear-empty="filterCount ? resetFilters() : (query = '')"
     @close="emit('close')"
   >
     <template v-if="$slots['header-leading']" #header-leading>

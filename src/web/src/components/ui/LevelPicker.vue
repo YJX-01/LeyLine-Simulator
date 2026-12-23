@@ -19,6 +19,7 @@ const emit = defineEmits<{
 
 const { menuRef, close, onToggle, onSummaryClick, onEscape } = useDetailsDropdown({
   disabled: () => props.disabled,
+  selectedSelector: null,
 });
 const boundaries = [20, 40, 50, 60, 70, 80];
 

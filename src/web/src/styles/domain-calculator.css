@@ -453,11 +453,6 @@
       color: var(--muted);
       font-size: var(--font-body);
       font-weight: 700;
-      &[aria-pressed='true'] {
-        background: var(--element-hydro-deep);
-        border-color: var(--element-hydro-deep);
-        color: var(--surface-raised);
-      }
     }
     & .buff-fields {
       display: grid;
@@ -537,6 +532,11 @@
     }
     &.chosen {
       --card-rest-edge: var(--element-hydro-primary);
+    }
+    & .buff-tier-btn[aria-pressed='true'] {
+      background: var(--element-hydro-deep);
+      border-color: var(--element-hydro-deep);
+      color: var(--surface-raised);
     }
     & .card-action-trigger {
       flex: 1 0 auto;

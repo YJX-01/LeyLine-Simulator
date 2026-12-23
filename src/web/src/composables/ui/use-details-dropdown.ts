@@ -35,7 +35,6 @@ interface UseDetailsDropdownReturn {
   onToggle: () => Promise<void>;
   onSummaryClick: (event: MouseEvent) => void;
   onEscape: (event: KeyboardEvent) => void;
-  onKeydown: (event: KeyboardEvent) => void;
 }
 
 export function useDetailsDropdown(options: UseDetailsDropdownOptions = {}): UseDetailsDropdownReturn {
@@ -103,12 +102,6 @@ export function useDetailsDropdown(options: UseDetailsDropdownOptions = {}): Use
     close({ restoreFocus: true });
   }
 
-  function onKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Escape') {
-      onEscape(event);
-    }
-  }
-
   function handleOutsidePointerDown(event: PointerEvent): void {
     const el = menuRef.value;
     if (!el?.open) return;
@@ -143,6 +136,5 @@ export function useDetailsDropdown(options: UseDetailsDropdownOptions = {}): Use
     onToggle,
     onSummaryClick,
     onEscape,
-    onKeydown,
   };
 }

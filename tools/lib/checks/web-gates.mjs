@@ -3,6 +3,7 @@ import ts from 'typescript';
 const CLONE_PLAIN_OWNER_PATH = 'src/web/src/domain/shared/clone.ts';
 const ARTIFACT_CARD_OWNER_PREFIX = 'src/web/src/components/account/artifacts/';
 const PANELS_CSS_PATH = 'src/web/src/styles/panels.css';
+const DESIGN_LANGUAGE_CSS_PATH = 'src/web/src/styles/design-language.css';
 const DOMAIN_CSS_PATTERN = /^src\/web\/src\/styles\/domain-[^/]+\.css$/;
 const CSS_HEX_COLOR_PATTERN = /(?<!url\()#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})\b/g;
 const CSS_IMPORTANT_PATTERN = /!\s*important\b/gi;
@@ -51,10 +52,24 @@ function extractColorMixRecipes(strippedCss) {
       }
     }
     if (end === -1) break;
-    recipes.push(strippedCss.slice(start, end).replace(/\s+/g, ' ').trim());
+    recipes.push(
+      strippedCss
+        .slice(start, end)
+        .toLowerCase()
+        .replace(/\s*,\s*/g, ', ')
+        .replace(/\s+/g, ' ')
+        .trim(),
+    );
     searchFrom = end;
   }
   return recipes;
+}
+
+function stripSourceComments(content) {
+  return content
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/(?<!:)\/\/.*$/gm, '');
 }
 
 export function createWebStyleState() {
@@ -66,6 +81,7 @@ export function createWebStyleState() {
     handcraftedArtifactCards: 0,
     clonePlainDuplicateCount: 0,
     domainImportantCount: 0,
+    styleImportantCount: 0,
     unusedPanelPrimitives: [],
     totalColorMixCount: 0,
     uniqueColorMixCount: 0,
@@ -114,11 +130,17 @@ export function checkWebCssFile(cssPath, cssContent, webStyleState, fail) {
     webStyleState.unlayeredCssFiles += 1;
     fail(cssPath, 'CSS under src/web/src/styles/ must declare @layer');
   }
-  if (DOMAIN_CSS_PATTERN.test(cssPath)) {
+  if (cssPath !== DESIGN_LANGUAGE_CSS_PATH) {
     const importantMatches = strippedCss.match(CSS_IMPORTANT_PATTERN);
     if (importantMatches?.length) {
-      webStyleState.domainImportantCount += importantMatches.length;
-      fail(cssPath, `domain stylesheet must not use !important (${importantMatches.length})`);
+      webStyleState.styleImportantCount += importantMatches.length;
+      if (DOMAIN_CSS_PATTERN.test(cssPath)) {
+        webStyleState.domainImportantCount += importantMatches.length;
+      }
+      fail(
+        cssPath,
+        `CSS under src/web/src/styles/ (except ${DESIGN_LANGUAGE_CSS_PATH}) must not use !important (${importantMatches.length})`,
+      );
     }
   }
   if (cssPath === PANELS_CSS_PATH) {
@@ -138,7 +160,7 @@ export function finalizeWebStyleGates(fileContents, webStyleState, fail) {
   const webSourceTexts = [];
   for (const [path, content] of fileContents.entries()) {
     if (path.startsWith('src/web/src/') && (path.endsWith('.vue') || path.endsWith('.ts'))) {
-      webSourceTexts.push(content);
+      webSourceTexts.push(stripSourceComments(content));
     }
   }
   const unused = [];

@@ -42,7 +42,7 @@
     border-color: var(--neutral-line);
     box-shadow:
       0 3px 12px var(--surface-hover),
-      inset 0 0 0 3px var(--element-geo-light);
+      inset 0 0 0 3px var(--border-ornament-inset);
   }
 
   .workspace-design .panel:not(.timeline-main) {

@@ -50,6 +50,7 @@ const props = withDefaults(defineProps<{
   emptyDescription?: string;
   emptyClearLabel?: string;
   hasActiveFilter?: boolean;
+  clearEmptyManaged?: boolean;
 }>(), {
   open: true,
   inline: false,
@@ -74,6 +75,7 @@ const props = withDefaults(defineProps<{
   emptyTitle: '暂无可选项',
   emptyFilteredTitle: '没有匹配项',
   hasActiveFilter: false,
+  clearEmptyManaged: false,
 });
 
 const emit = defineEmits<{
@@ -167,6 +169,7 @@ function resolveItemKey(item: TItem, index: number, group: TGroup): string | num
 
 function handleClearEmpty() {
   emit('clear-empty');
+  if (props.clearEmptyManaged) return;
   emit('update:search', '');
   emit('reset-filters');
 }

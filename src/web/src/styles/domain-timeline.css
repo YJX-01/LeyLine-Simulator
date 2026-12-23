@@ -2107,7 +2107,7 @@
       flex-direction: column;
       gap: 0;
       padding: 0;
-      border: 1px solid var(--border-strong);
+      border: 1px solid color-mix(in srgb, var(--element-hydro-primary) 42%, var(--line));
       border-radius: 10px;
       background: var(--surface-raised);
       box-shadow: var(--shadow-lg);
@@ -2782,6 +2782,9 @@
       padding: 8px 10px;
       background: var(--tone-surface-soft);
       min-width: 0;
+      & .missing-title {
+        color: var(--tone-deep);
+      }
     }
     & .blocking-error-list {
       margin: 0;

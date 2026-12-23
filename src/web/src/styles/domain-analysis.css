@@ -1546,7 +1546,7 @@
       display: grid;
       gap: 8px;
     }
-    & .buff-tier-btn[aria-pressed='true'] {
+    & .reverse-buff-card .buff-tier-btn[aria-pressed='true'] {
       background: var(--element-anemo-deep);
       border-color: var(--element-anemo-deep);
       color: var(--neutral-raised);

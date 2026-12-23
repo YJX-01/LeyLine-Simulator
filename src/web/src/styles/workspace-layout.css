@@ -57,7 +57,7 @@
     background: var(--nav-surface);
     color: var(--nav-ink);
     border-color: var(--nav-border);
-    box-shadow: inset -1px 0 var(--surface-glass);
+    box-shadow: inset -1px 0 var(--surface-raised-half);
   }
 
   .workspace-design .nav-group {

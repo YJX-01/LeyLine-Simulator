@@ -19,18 +19,21 @@
      * [data-theme='dark'] override contract:
      * When dark mode is introduced, override --neutral-canvas/surface/raised/ink/muted/line
      * in palette.ts and re-tune --surface-muted, --surface-hover, --surface-active,
-     * --surface-glass, --scrim-backdrop, --scrim-modal, --border-subtle/soft/strong,
-     * --shadow-sm/md/lg, and --tone-surface-soft under [data-theme='dark'] in @layer tokens. */
+     * --surface-glass, --surface-raised-half, --scrim-backdrop, --scrim-modal,
+     * --border-subtle/soft/strong, --border-ornament-inset, --shadow-sm/md/lg,
+     * and --tone-surface-soft under [data-theme='dark'] in @layer tokens. */
     --surface-muted: color-mix(in srgb, var(--neutral-canvas) 72%, var(--surface-raised));
     --surface-hover: color-mix(in srgb, var(--ink) 6%, transparent);
     --surface-active: color-mix(in srgb, var(--ink) 14%, transparent);
     --surface-glass: color-mix(in srgb, var(--surface-raised) 86%, transparent);
+    --surface-raised-half: color-mix(in srgb, var(--surface-raised) 52%, transparent);
     --surface-on-solid: color-mix(in srgb, var(--surface-raised) 22%, transparent);
     --scrim-backdrop: color-mix(in srgb, var(--ink) 28%, transparent);
     --scrim-modal: color-mix(in srgb, var(--ink) 64%, transparent);
     --border-subtle: color-mix(in srgb, var(--line) 56%, transparent);
     --border-soft: color-mix(in srgb, var(--line) 82%, transparent);
     --border-strong: color-mix(in srgb, var(--muted) 32%, var(--line));
+    --border-ornament-inset: color-mix(in srgb, var(--element-geo-light) 37%, transparent);
     --ink-secondary: color-mix(in srgb, var(--ink) 45%, var(--muted));
     --shadow-sm: 0 2px 6px var(--surface-hover);
     --shadow-md: 0 8px 24px var(--surface-active);
@@ -935,7 +938,7 @@
   }
 
   .workspace-design .axis-page .axis-kbd.on-solid {
-    border-color: var(--surface-glass);
+    border-color: var(--surface-raised-half);
     background: var(--surface-on-solid);
     color: var(--surface-raised);
     box-shadow: none;
