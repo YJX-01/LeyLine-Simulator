@@ -1,3 +1,7 @@
+export * from './timeline/schedule-projection';
+export * from './timeline/buff-resolution';
+export * from './timeline/buff-projection';
+export * from './timeline/hit-projection';
 export * from './artifact-rolls';
 export * from './damage';
 export * from './fast-evaluator';

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { estimateActionTiming } from '@leyline/engine';
 import { computed, onBeforeUnmount, ref, useId, watch } from 'vue';
 import type {
   EvaluationResult,
@@ -10,7 +11,6 @@ import {
   buildTimelineBuffInspection,
   buildTimelineDamageDiagnosis,
   editableRecordDefinitions,
-  estimateActionTiming,
   formatTimelineTime,
   recordLayerOf,
   stripSeparatorDot,

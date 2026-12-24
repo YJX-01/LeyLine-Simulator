@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, useId } from 'vue';
-import { createTimelinePanelReader } from '@leyline/engine';
+import { createOnFieldResolver, createTimelinePanelReader } from '@leyline/engine';
 import type { Build, EvaluationResult, Project } from '@leyline/schema';
 import {
   collectActiveBuffSnapshotsAt,
-  createOnFieldResolver,
   formatTimelineTime,
   type FocusLayerId,
   type ProjectedBuffBar,

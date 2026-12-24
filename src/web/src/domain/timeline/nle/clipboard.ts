@@ -1,11 +1,10 @@
+import { clonePlain, estimateActionTiming } from '@leyline/engine';
 import {
   projectSchema,
   type Project,
   type TimelineBuff,
 } from '@leyline/schema';
-import { clonePlain } from '@leyline/engine';
 import { nextRecordId } from '../../workbench/project-mutations';
-import { estimateActionTiming } from '../actions/timeline-actions';
 import { clampBuffWindow, clampTimeMs } from '../actions/timeline-scale';
 import { nextTimelineBuffId } from '../editing/buff-edit';
 import {

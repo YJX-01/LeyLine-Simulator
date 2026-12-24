@@ -104,15 +104,6 @@ export interface TimelineDamageDiagnosis {
   };
 }
 
-export function getHitRecipientActorIds(record: TimelineRecord): string[] {
-  if (record.damage) return [record.actor];
-  if (record.reactionEvent) {
-    if (record.reactionEvent.triggerActorId) return [record.reactionEvent.triggerActorId];
-    const contributors = record.reactionEvent.contributors.map(entry => entry.actorId);
-    return contributors.length ? contributors : [record.actor];
-  }
-  return [record.actor];
-}
 
 export function formatContributionAmount(targetId: string, value: number | null, unit?: string): string {
   const target = targetId.replace(/^attribute\./, '');

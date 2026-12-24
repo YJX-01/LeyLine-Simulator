@@ -1,3 +1,4 @@
+import { resolveDamageRecordIdsInRange, resolveSelectedDamageRecordIds } from '@leyline/engine';
 import type { Ref } from 'vue';
 import {
   defaultOverrideValueForVariable,
@@ -5,8 +6,6 @@ import {
   editTimelineRecord,
   formatTimelineTime,
   listActorStateVariables,
-  resolveDamageRecordIdsInRange,
-  resolveSelectedDamageRecordIds,
   TIMELINE_MAX_MS,
   type EditableLayerId,
   type ProjectedBuffBar,

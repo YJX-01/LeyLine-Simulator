@@ -1,0 +1,708 @@
+import {
+  definitionKey,
+  isBuffModifierVisibleInView,
+  type CalculationBinding,
+  type CalculationBundle,
+  type DefinitionRef,
+  type EffectDefinition,
+  type EffectInstance,
+  type Project,
+  type TimelineBuff,
+} from '@leyline/schema';
+import {
+  compareNumericRelation,
+  derivedTeamFactKeys,
+  formulaTemplateOf,
+  reduceConditionGroup,
+} from '../../calculation/project/condition-presets';
+import { collectTeamConsumedConditionalTargets, isGrantVisibleInView } from '../../calculation/runtime/buff-visibility';
+import {
+  calculationEffectInstanceId,
+  effectRecipientMatches,
+} from '../../calculation/runtime/effects';
+import {
+  buildRecipientIdentity,
+  grantedBuildEffects,
+  grantedGleamEffects,
+  grantedPolarFieldEffects,
+  grantedResonances,
+  isHexerei,
+  suppliesMoonsign,
+} from '../../calculation/runtime/grants';
+import {
+  calculatorEffectControls,
+  resolveBuffRecipientScope,
+  type BuffRecipientScope,
+} from '../../calculation/snapshot';
+import {
+  aggregateGrantScope,
+  collectActorTimelineGrantsCore,
+  isFieldHandoffEffect,
+  isMixedOwnerAndTeammateFieldGrants,
+  isPermanentConditionalGrant,
+  resolveTimelineBuffCore,
+  type ProjectedBuffCategory,
+  type ProjectedBuffSpan,
+  type ProjectedBuffSpanMeta,
+  type ProjectedGlobalBuffKind,
+  type ResolvedTimelineBuffCore,
+  type TimelineBuildGrant,
+} from './buff-resolution';
+import { readActorEnergyCapacity } from './schedule-projection';
+
+const TIMELINE_MAX_MS = 3600000;
+const clampTimelineMs = (ms: number) => (Number.isFinite(ms) ? Math.max(0, Math.min(TIMELINE_MAX_MS, Math.round(ms))) : 0);
+
+function globalKindCategory(kind: ProjectedGlobalBuffKind): ProjectedBuffCategory {
+  if (kind === 'resonance') return 'resonance';
+  if (kind === 'gleam') return 'gleam';
+  return 'scene';
+}
+
+function findMatchedGrants(project: Project, instance: EffectInstance): TimelineBuildGrant[] {
+  const owner = project.candidate.actors.find(actor => actor.id === instance.owner);
+  if (!owner?.build) return [];
+  const entityId = instance.content?.entity;
+  const ruleId = instance.content?.rule ?? instance.effect;
+  const modifierIds = new Set(instance.modifiers?.map(m => m.definition) ?? [ruleId]);
+  return grantedBuildEffects(owner.build).filter(grant =>
+    modifierIds.has(grant.effect.identity.id)
+    || grant.effect.identity.id === ruleId
+    || grant.effect.buff?.id === ruleId
+    || (entityId && grant.entity.id === entityId && grant.effect.identity.id === instance.effect),
+  );
+}
+
+function buildStaticTeamFacts(actors: Project['candidate']['actors']): Record<string, boolean> {
+  const elements = new Set<string>();
+  let moonsignCount = 0;
+  let hexereiCount = 0;
+  for (const actor of actors) {
+    const el = actor.build?.character.identity.element ?? actor.element;
+    if (el) elements.add(el);
+    if (actor.build && suppliesMoonsign(actor.build)) moonsignCount++;
+    if (actor.build && isHexerei(actor.build)) hexereiCount++;
+  }
+  return {
+    threeTeamElements: elements.size >= 3,
+    firstMoonsign: moonsignCount >= 1,
+    fullMoonsign: moonsignCount >= 2,
+    hexereiSecretRite: hexereiCount >= 2,
+  };
+}
+
+function evaluateStaticNumericInput(
+  input: CalculationBinding | undefined,
+  ownerId: string,
+  project: Project,
+): number | undefined {
+  if (!input) return undefined;
+  const actors = project.candidate.actors;
+  const owner = actors.find(actor => actor.id === ownerId);
+  if (input.kind === 'actor-state') {
+    if (input.actor.role !== 'owner' || !owner?.build) return undefined;
+    if (input.property === 'constellation') return owner.build.constellation;
+    return input.property === 'ascension' ? owner.build.ascension : undefined;
+  }
+  if (input.kind === 'attribute' && input.actor.role === 'owner' && input.key.id === 'attribute.energyCapacity') return readActorEnergyCapacity(project, owner);
+  if (input.kind === 'team-count') {
+    const ownerElement = owner?.build?.character.identity.element ?? owner?.element;
+    const relative = input.elements === 'owner';
+    if (relative && !ownerElement) return undefined;
+    const distinct = new Set<string>();
+    let count = 0;
+    for (const actor of actors) {
+      if (input.excludeOwner && actor.id === ownerId) continue;
+      const el = actor.build?.character.identity.element ?? actor.element;
+      const self = relative && actor.id === ownerId;
+      if (!self && !el) return undefined;
+      const matches = relative ? self || el === ownerElement : el !== undefined && input.elements.includes(el);
+      if (matches === (input.match === 'include')) {
+        distinct.add(el ?? actor.id);
+        count = input.distinctElements ? distinct.size : count + 1;
+      }
+      if (input.cap !== undefined && count >= input.cap) return input.cap;
+    }
+    return count;
+  }
+  if (input.kind === 'team-region') {
+    let count = 0;
+    for (const actor of actors) {
+      if (input.excludeOwner && actor.id === ownerId) continue;
+      const region = actor.build?.character.identity.region;
+      if (region === undefined) return undefined;
+      if ((region === input.region) !== (input.match === 'exclude')) count++;
+    }
+    return count;
+  }
+  return undefined;
+}
+
+/** Statically evaluate team/constellation/energy permanent predicates for timeline visibility filtering. */
+function evaluateStaticPermanentPredicate(
+  binding: CalculationBinding | undefined,
+  bundle: CalculationBundle,
+  ownerId: string,
+  project: Project,
+  teamFacts: Record<string, boolean>,
+): boolean | undefined {
+  if (!binding) return true;
+  if (binding.kind === 'fact') {
+    return binding.scope === 'team' && derivedTeamFactKeys.has(binding.key) ? teamFacts[binding.key] : undefined;
+  }
+  if (binding.kind !== 'formula') return undefined;
+  const template = formulaTemplateOf(bundle, binding.formula);
+  if (!template) return undefined;
+  if (template.id === 'condition-group') {
+    const terms = Object.values(binding.inputs).map(term =>
+      evaluateStaticPermanentPredicate(term, bundle, ownerId, project, teamFacts),
+    );
+    return reduceConditionGroup(template.operator, template.negate, terms);
+  }
+  if ((template.id === 'threshold-condition' || template.id === 'quantity-condition') && template.threshold !== undefined) {
+    const num = evaluateStaticNumericInput(binding.inputs[template.input], ownerId, project);
+    return num === undefined ? undefined : compareNumericRelation(num, template.relation, template.threshold);
+  }
+  return undefined;
+}
+
+function collectGlobalGrantsByInstance(project: Project): Map<string, TimelineBuildGrant[]> {
+  const map = new Map<string, TimelineBuildGrant[]>();
+  const add = (ownerId: string, grant: TimelineBuildGrant) => {
+    const ids = new Set([grant.effect.identity.id, ...(grant.effect.buff ? [grant.effect.buff.id] : [])]);
+    for (const id of ids) {
+      const key = `${ownerId}|${id}`;
+      const list = map.get(key) ?? [];
+      if (!list.includes(grant)) list.push(grant);
+      map.set(key, list);
+    }
+  };
+  const actors = project.candidate.actors;
+  const resonances = grantedResonances(actors);
+  if (resonances) {
+    for (const g of resonances.grants) add(resonances.ownerId, g);
+  }
+  const polarField = grantedPolarFieldEffects(actors);
+  if (polarField) {
+    for (const g of polarField.grants) add(polarField.ownerId, g);
+  }
+  for (const [ownerId, grants] of grantedGleamEffects(actors)) {
+    for (const g of grants) add(ownerId, g);
+  }
+  return map;
+}
+
+function isGlobalEffectInstance(project: Project, instance: EffectInstance): boolean {
+  if (instance.globalKind) return true;
+  const entityId = instance.content?.entity;
+  return Boolean(
+    project.sceneEffects?.some(entry => entry.definition.id === entityId || entry.definition.id === instance.definition),
+  );
+}
+
+function isTargetDebuffInstance(instance: EffectInstance, matched?: TimelineBuildGrant): boolean {
+  return instance.recipient === 'target'
+    || matched?.effect.recipient.role === 'target'
+    || instance.attribute.startsWith('target.')
+    || Boolean(instance.modifiers?.some(mod => mod.attribute.startsWith('target.')));
+}
+
+function resolveInstanceScope(
+  instance: EffectInstance,
+  matchedList: readonly TimelineBuildGrant[] = [],
+  buffEntry?: TimelineBuff,
+): BuffRecipientScope {
+  const matched = matchedList[0];
+  if (isTargetDebuffInstance(instance, matched)) return 'target';
+  if (isMixedOwnerAndTeammateFieldGrants(matchedList) && !buffEntry?.recipientId) return 'specific';
+  if (matched) return resolveBuffRecipientScope(matched.effect, matched.entity.calculation.bundle);
+  if (buffEntry?.recipientId) return 'specific';
+  if (instance.recipient === 'team') return 'team';
+  if (instance.recipient !== 'self' && instance.recipient !== instance.owner) return 'specific';
+  return 'owner';
+}
+
+function resolveInstanceCategory(
+  project: Project,
+  instance: EffectInstance,
+  matched?: TimelineBuildGrant,
+): { category: ProjectedBuffCategory; effectRef?: DefinitionRef } {
+  if (instance.globalKind) {
+    if (instance.globalKind === 'field') {
+      const isSuperconduct = instance.effect === 'reaction.superconduct.physical-resistance';
+      return {
+        category: 'scene',
+        effectRef: {
+          namespace: 'builtin',
+          id: isSuperconduct ? 'reaction.superconduct.physical-resistance' : 'reaction.stellar-conduct.polar-field',
+        },
+      };
+    }
+    return {
+      category: globalKindCategory(instance.globalKind),
+      effectRef: { namespace: 'builtin', id: instance.content?.rule ?? instance.effect },
+    };
+  }
+  if (matched) {
+    const category: ProjectedBuffCategory = matched.entity.kind === 'weapon-definition'
+      ? 'weapon'
+      : matched.entity.kind === 'artifact-set-definition' || matched.set
+        ? 'artifact'
+        : 'character';
+    return { category, effectRef: matched.effect.buff ?? matched.effect.identity };
+  }
+  const entityId = instance.content?.entity;
+  const owner = project.candidate.actors.find(actor => actor.id === instance.owner);
+  if (owner?.build && entityId) {
+    if (owner.build.character.id === entityId) return { category: 'character' };
+    if (owner.build.weapon?.id === entityId) return { category: 'weapon' };
+    if (owner.build.sets.some(entry => entry.id === entityId)) return { category: 'artifact' };
+  }
+  if (project.sceneEffects?.some(entry => entry.definition.id === entityId || entry.definition.id === instance.definition)) {
+    return { category: 'scene' };
+  }
+  return { category: instance.slot === 'weapon' ? 'weapon' : instance.slot === 'artifact' ? 'artifact' : 'character' };
+}
+
+function isGlobalInstanceCombatVisible(
+  instance: EffectInstance,
+  consumedConditionalTargets: ReadonlySet<string>,
+): boolean {
+  const toCanonical = (attr: string) =>
+    attr === 'base-flat' || attr.startsWith('attribute.') || attr.startsWith('target.') ? attr : `attribute.${attr}`;
+  const targets = instance.modifiers?.length
+    ? instance.modifiers.map(m => toCanonical(m.attribute))
+    : [toCanonical(instance.attribute)];
+  return targets.some(target => isBuffModifierVisibleInView(target, 'timeline-combat', { consumedConditionalTargets }));
+}
+
+function readBuffStacks(resolved: ResolvedTimelineBuffCore | null, buffEntry?: TimelineBuff) {
+  if (!resolved?.stackControl) return { stacks: undefined, maxStacks: undefined };
+  const stored = buffEntry?.facts?.[resolved.stackControl.key];
+  return {
+    stacks: stored?.kind === 'quantity' ? stored.value : (resolved.stackControl.defaultValue ?? resolved.stackControl.max),
+    maxStacks: resolved.stackControl.max,
+  };
+}
+
+function compareEffectInstances(a: EffectInstance, b: EffectInstance): number {
+  return (a.permanent ? 1 : 0) - (b.permanent ? 1 : 0)
+    || a.startMs - b.startMs
+    || a.endMs - b.endMs
+    || a.id.localeCompare(b.id);
+}
+
+function resolveSpanTimingAndState(
+  instance: EffectInstance,
+  buffEntry: TimelineBuff | undefined,
+  buffMeta: ResolvedTimelineBuffCore | null,
+  revisionDisabledById: ReadonlyMap<string, boolean>,
+  safeDurationMs: number,
+) {
+  const isConfirmedRecord = Boolean(buffEntry);
+  const isPermanent = Boolean(instance.permanent && !buffEntry);
+  const startMs = isPermanent ? 0 : clampTimelineMs(buffEntry ? buffEntry.startMs : instance.startMs);
+  const endMs = isPermanent
+    ? safeDurationMs
+    : clampTimelineMs(buffEntry ? Math.max(startMs + 1, buffEntry.endMs) : instance.endMs);
+  const revDisabled = revisionDisabledById.get(instance.id);
+  const disabled = buffEntry
+    ? Boolean(buffEntry.disabled || buffMeta?.disabled || revDisabled)
+    : Boolean(revDisabled ?? instance.disabled);
+  const { stacks, maxStacks } = readBuffStacks(buffMeta, buffEntry);
+  return { isConfirmedRecord, isPermanent, startMs, endMs, disabled, stacks, maxStacks };
+}
+
+function mergeIntoExistingSpan(
+  last: ProjectedBuffSpan,
+  endMs: number,
+  instance: EffectInstance,
+  disabled: boolean,
+): void {
+  last.endMs = Math.max(last.endMs, endMs);
+  if (!last.instanceIds.includes(instance.id)) {
+    last.instanceIds.push(instance.id);
+  }
+  last.disabled = last.disabled && disabled;
+  if (instance.unconfirmed) last.meta.unconfirmed = true;
+  if (instance.requiresApplication) last.meta.requiresApplication = true;
+}
+
+function buildUnrepresentedMeta(
+  buff: TimelineBuff,
+  resolved: ResolvedTimelineBuffCore,
+  supportsRecipient?: boolean,
+): ProjectedBuffSpanMeta {
+  const { stacks, maxStacks } = readBuffStacks(resolved, buff);
+  return {
+    isConfirmedRecord: true,
+    ...(buff.parentId ? { parentId: buff.parentId } : {}),
+    ...(supportsRecipient ? { supportsRecipient: true } : {}),
+    ...(resolved.explicit ? { requiresApplication: true } : {}),
+    ...(stacks !== undefined ? { stacks } : {}),
+    ...(maxStacks !== undefined ? { maxStacks } : {}),
+    effectRef: buff.buff,
+  };
+}
+
+function buildBuffLookups(project: Project) {
+  return {
+    buffById: new Map((project.buffs ?? []).map(buff => [buff.id, buff])),
+    timelineById: new Map(project.timeline.map(record => [record.id, record])),
+    revisionDisabledById: new Map((project.effectRevisions ?? []).map(rev => [rev.instanceId, rev.disabled])),
+    consumedConditionalTargets: collectTeamConsumedConditionalTargets(project.candidate.actors),
+    staticTeamFacts: buildStaticTeamFacts(project.candidate.actors),
+  };
+}
+
+/** Project label-free, row-free team-wide global buff spans (resonances, gleam, polar field, scene effects). */
+export function projectGlobalBuffSpans(
+  project: Project,
+  instances: readonly EffectInstance[],
+  durationMs: number,
+  showPermanent = false,
+): ProjectedBuffSpan[] {
+  const safeDurationMs = clampTimelineMs(Math.max(1000, durationMs));
+  const grouped = new Map<string, ProjectedBuffSpan[]>();
+  const representedSources = new Set<string>();
+  const {
+    buffById,
+    timelineById,
+    revisionDisabledById,
+    consumedConditionalTargets,
+    staticTeamFacts,
+  } = buildBuffLookups(project);
+  const globalGrantsByKey = collectGlobalGrantsByInstance(project);
+
+  const relevant = instances
+    .filter(instance => {
+      if (!isGlobalEffectInstance(project, instance)) return false;
+      const isConfirmed = Boolean(instance.action && buffById.has(instance.action));
+      if (instance.permanent) {
+        if (!showPermanent || instance.requiresApplication) return false;
+        if (!isConfirmed) {
+          const modifierIds = instance.modifiers?.length
+            ? instance.modifiers.map(m => m.definition)
+            : [instance.content?.rule ?? instance.effect];
+          const matchedGlobal = modifierIds.flatMap(id => globalGrantsByKey.get(`${instance.owner}|${id}`) ?? []);
+          if (
+            matchedGlobal.length
+            && !matchedGlobal.some(
+              grant => !isPermanentConditionalGrant(grant, instance.owner)
+                && evaluateStaticPermanentPredicate(
+                  grant.effect.predicate,
+                  grant.entity.calculation.bundle,
+                  instance.owner,
+                  project,
+                  staticTeamFacts,
+                ) !== false,
+            )
+          ) {
+            return false;
+          }
+        }
+        return isConfirmed || isGlobalInstanceCombatVisible(instance, consumedConditionalTargets);
+      }
+      if ((instance.action && !isConfirmed && !timelineById.has(instance.action)) || instance.endMs <= instance.startMs) {
+        return false;
+      }
+      return isConfirmed || isGlobalInstanceCombatVisible(instance, consumedConditionalTargets);
+    })
+    .sort(compareEffectInstances);
+
+  for (const instance of relevant) {
+    const buffEntry = instance.action ? buffById.get(instance.action) : undefined;
+    const buffMeta = buffEntry ? resolveTimelineBuffCore(project, buffEntry) : null;
+    if (buffEntry) representedSources.add(buffEntry.id);
+    const globalKind: ProjectedGlobalBuffKind = buffMeta?.globalKind ?? instance.globalKind ?? 'scene';
+    const cat = resolveInstanceCategory(project, instance);
+    const scope: BuffRecipientScope = buffMeta ? buffMeta.scope : (isTargetDebuffInstance(instance) ? 'target' : 'team');
+    const state = resolveSpanTimingAndState(instance, buffEntry, buffMeta, revisionDisabledById, safeDurationMs);
+    const effectKey = buffEntry?.buff.id ?? cat.effectRef?.id ?? instance.effect;
+    const key = buffEntry
+      ? `buff|${buffEntry.id}`
+      : [
+        globalKind,
+        effectKey,
+        instance.globalLabel ?? '',
+        scope,
+        state.isPermanent ? 'perm' : (instance.action ?? `${state.startMs}-${state.endMs}`),
+        state.disabled ? 'off' : 'on',
+      ].join('|');
+
+    const list = grouped.get(key) ?? [];
+    const last = list[list.length - 1];
+    if (
+      last
+      && (state.isPermanent || (!buffEntry && state.startMs <= last.endMs + 20) || (buffEntry && last.recordId === buffEntry.id))
+    ) {
+      mergeIntoExistingSpan(last, state.endMs, instance, state.disabled);
+    } else {
+      list.push({
+        id: buffEntry ? `global::buff-${buffEntry.id}` : `global::${instance.id}`,
+        instanceIds: [instance.id],
+        ...(buffEntry ? { recordId: buffEntry.id } : {}),
+        ownerId: buffEntry?.actorId ?? instance.owner,
+        recipientId: scope === 'target' ? 'target' : 'team',
+        scope,
+        globalKind,
+        category: cat.category,
+        startMs: state.startMs,
+        endMs: state.endMs,
+        disabled: state.disabled,
+        sourceInstance: instance,
+        meta: {
+          ...(buffEntry?.parentId ? { parentId: buffEntry.parentId } : {}),
+          ...(state.isConfirmedRecord ? { isConfirmedRecord: true } : {}),
+          ...(instance.unconfirmed ? { unconfirmed: true } : {}),
+          ...(instance.requiresApplication ? { requiresApplication: true } : {}),
+          ...(state.isPermanent ? { permanent: true } : {}),
+          ...(state.stacks !== undefined ? { stacks: state.stacks } : {}),
+          ...(state.maxStacks !== undefined ? { maxStacks: state.maxStacks } : {}),
+          effectRef: buffEntry?.buff ?? cat.effectRef,
+        },
+      });
+    }
+    grouped.set(key, list);
+  }
+
+  for (const buff of project.buffs ?? []) {
+    if (representedSources.has(buff.id)) continue;
+    const resolved = resolveTimelineBuffCore(project, buff);
+    if (!resolved?.globalKind) continue;
+    grouped.set(`buff|${buff.id}`, [{
+      id: `global::buff-${buff.id}`,
+      instanceIds: resolved.instanceIds,
+      recordId: buff.id,
+      ownerId: buff.actorId,
+      recipientId: resolved.scope === 'target' ? 'target' : 'team',
+      scope: resolved.scope,
+      globalKind: resolved.globalKind,
+      category: globalKindCategory(resolved.globalKind),
+      startMs: resolved.startMs,
+      endMs: resolved.endMs,
+      disabled: resolved.disabled,
+      matchedGrant: resolved.grants[0],
+      meta: buildUnrepresentedMeta(buff, resolved),
+    }]);
+  }
+  return [...grouped.values()].flat();
+}
+
+function appendUnrepresentedActorSpans(
+  project: Project,
+  laneActorId: string,
+  representedSources: ReadonlySet<string>,
+  grouped: Map<string, ProjectedBuffSpan[]>,
+  isOwnedLane: (ownerId: string) => boolean,
+): void {
+  for (const buff of project.buffs ?? []) {
+    if (representedSources.has(buff.id)) continue;
+    const resolved = resolveTimelineBuffCore(project, buff);
+    if (resolved?.globalKind) continue;
+    if (!resolved) {
+      if ((buff.recipientId ?? buff.actorId) !== laneActorId) continue;
+      const startMs = clampTimelineMs(buff.startMs);
+      grouped.set(`buff|${buff.id}`, [{
+        id: `${laneActorId}::buff-${buff.id}`,
+        instanceIds: [],
+        recordId: buff.id,
+        ownerId: buff.actorId,
+        recipientId: buff.recipientId ?? laneActorId,
+        scope: buff.recipientId ? 'specific' : 'owner',
+        category: 'character',
+        startMs,
+        endMs: clampTimelineMs(Math.max(startMs + 1, buff.endMs)),
+        disabled: Boolean(buff.disabled),
+        meta: {
+          ...(buff.recipientId ? { supportsRecipient: true } : {}),
+          ...(buff.parentId ? { parentId: buff.parentId } : {}),
+          isConfirmedRecord: true,
+          effectRef: buff.buff,
+        },
+      }]);
+      continue;
+    }
+
+    const recipientLaneScope = resolved.supportsRecipient || Boolean(resolved.recipientId);
+    const targetLaneId = recipientLaneScope ? (resolved.recipientId ?? buff.actorId) : buff.actorId;
+    if (recipientLaneScope ? targetLaneId !== laneActorId : !isOwnedLane(buff.actorId)) continue;
+
+    const firstGrant = resolved.grants[0];
+    const category: ProjectedBuffCategory = firstGrant.entity.kind === 'weapon-definition'
+      ? 'weapon'
+      : firstGrant.entity.kind === 'artifact-set-definition' || firstGrant.set
+        ? 'artifact'
+        : 'character';
+    const effectiveRecipientId = resolved.recipientId ?? laneActorId;
+    grouped.set(`buff|${buff.id}`, [{
+      id: `${laneActorId}::buff-${buff.id}`,
+      instanceIds: resolved.instanceIds,
+      recordId: buff.id,
+      ownerId: buff.actorId,
+      recipientId: effectiveRecipientId,
+      scope: resolved.scope,
+      category,
+      startMs: resolved.startMs,
+      endMs: resolved.endMs,
+      disabled: resolved.disabled,
+      matchedGrant: firstGrant,
+      meta: buildUnrepresentedMeta(buff, resolved, resolved.supportsRecipient),
+    }]);
+  }
+}
+
+/** Project label-free, row-free character/equipment buff spans for one actor lane. */
+export function projectActorBuffSpans(
+  project: Project,
+  instances: readonly EffectInstance[],
+  laneActorId: string,
+  options: { durationMs?: number; showPermanent?: boolean } = {},
+): ProjectedBuffSpan[] {
+  const showPermanent = Boolean(options.showPermanent);
+  const safeDurationMs = clampTimelineMs(Math.max(1000, options.durationMs ?? 15000));
+  const actorIds = new Set(project.candidate.actors.map(actor => actor.id));
+  const firstActorId = project.candidate.actors[0]?.id;
+  const laneIdentity = buildRecipientIdentity(project.candidate.actors.find(actor => actor.id === laneActorId)?.build);
+  const {
+    buffById,
+    timelineById,
+    revisionDisabledById,
+    consumedConditionalTargets,
+    staticTeamFacts,
+  } = buildBuffLookups(project);
+  const isOwnedLane = (ownerId: string) =>
+    actorIds.has(ownerId) ? ownerId === laneActorId : Boolean(firstActorId && laneActorId === firstActorId);
+
+  const stateKeysByActor = new Map<string, Set<string>>();
+  for (const state of project.actionStates ?? []) {
+    const smKey = definitionKey(state.actions.calculation.stateMachine);
+    const sm = state.actions.calculation.bundle.stateMachines.find(entry => definitionKey(entry.identity) === smKey);
+    stateKeysByActor.set(state.actorId, new Set((sm?.states ?? []).map(item => item.key)));
+  }
+
+  const relevant: {
+    instance: EffectInstance;
+    scope: BuffRecipientScope;
+    isMixedField?: boolean;
+    matched?: TimelineBuildGrant;
+    buffEntry?: TimelineBuff;
+  }[] = [];
+
+  for (const instance of instances) {
+    if (isGlobalEffectInstance(project, instance)) continue;
+    const buffEntry = instance.action ? buffById.get(instance.action) : undefined;
+    const ownerId = buffEntry?.actorId ?? instance.owner;
+    const matchedList = findMatchedGrants(project, instance);
+
+    if (instance.permanent) {
+      if (!showPermanent || instance.requiresApplication || !matchedList.length) continue;
+      const ownerStateKeys = stateKeysByActor.get(ownerId);
+      const activeStatic = matchedList.filter(grant => {
+        const isStateDrivenPassive = !grant.effect.predicate
+          && grant.effect.application !== 'explicit'
+          && !grant.effect.windowFact
+          && Boolean(ownerStateKeys?.size);
+        const predicateVerdict = evaluateStaticPermanentPredicate(
+          grant.effect.predicate,
+          grant.entity.calculation.bundle,
+          ownerId,
+          project,
+          staticTeamFacts,
+        );
+        return (!isPermanentConditionalGrant(grant, ownerId) || isStateDrivenPassive) && predicateVerdict !== false;
+      });
+      if (
+        !activeStatic.length
+        || !activeStatic.some(grant => isGrantVisibleInView(grant, 'timeline-combat', consumedConditionalTargets))
+      ) {
+        continue;
+      }
+      const scope = resolveInstanceScope(instance, activeStatic, buffEntry);
+      const matchesLane = scope === 'specific'
+        ? effectRecipientMatches(activeStatic[0].effect.recipient, ownerId, laneActorId, laneIdentity) !== false
+        : isOwnedLane(ownerId);
+      if (!matchesLane) continue;
+      relevant.push({ instance, scope, matched: activeStatic[0], buffEntry });
+      continue;
+    }
+
+    if ((instance.action && !buffEntry && !timelineById.has(instance.action)) || instance.endMs <= instance.startMs) {
+      continue;
+    }
+    const scope = resolveInstanceScope(instance, matchedList, buffEntry);
+    const isMixedField = isMixedOwnerAndTeammateFieldGrants(matchedList);
+    const recipientLaneScope = (!isMixedField && (scope === 'on-field' || scope === 'specific'))
+      || Boolean(buffEntry?.recipientId);
+    const targetLaneId = buffEntry?.recipientId ?? (actorIds.has(instance.recipient) ? instance.recipient : ownerId);
+    if (recipientLaneScope ? targetLaneId !== laneActorId : !isOwnedLane(ownerId)) continue;
+    relevant.push({ instance, scope, isMixedField, matched: matchedList[0], buffEntry });
+  }
+
+  relevant.sort((a, b) => compareEffectInstances(a.instance, b.instance));
+
+  const representedSources = new Set<string>();
+  const grouped = new Map<string, ProjectedBuffSpan[]>();
+  for (const { instance, scope, isMixedField, matched, buffEntry } of relevant) {
+    if (instance.action) representedSources.add(instance.action);
+    const buffMeta = buffEntry ? resolveTimelineBuffCore(project, buffEntry) : null;
+    const state = resolveSpanTimingAndState(instance, buffEntry, buffMeta, revisionDisabledById, safeDurationMs);
+    const buffId = matched?.effect.buff?.id ?? instance.content?.rule ?? instance.effect;
+    const key = buffEntry
+      ? `buff|${buffEntry.id}`
+      : [
+        instance.owner,
+        instance.slot,
+        instance.content?.entity ?? instance.definition,
+        buffId,
+        scope,
+        state.isPermanent ? 'perm' : 'evt',
+        instance.disabled ? 'off' : 'on',
+      ].join('|');
+    const cat = resolveInstanceCategory(project, instance, matched);
+    const sourceRecordId = buffEntry?.id
+      ?? (!buffEntry && instance.action ? timelineById.get(instance.action)?.id : undefined);
+
+    const list = grouped.get(key) ?? [];
+    const last = list[list.length - 1];
+    if (last && (state.isPermanent || (state.startMs <= last.endMs + 20 && last.recordId === sourceRecordId))) {
+      mergeIntoExistingSpan(last, state.endMs, instance, state.disabled);
+    } else {
+      const explicitRecipientId = buffMeta?.recipientId ?? buffEntry?.recipientId;
+      const effectiveRecipientId = explicitRecipientId ?? laneActorId;
+      const supportsRecipient = Boolean(
+        state.isConfirmedRecord
+        && (buffMeta?.supportsRecipient ?? (!isMixedField && (scope === 'on-field' || scope === 'specific'))),
+      );
+      list.push({
+        id: buffEntry ? `${laneActorId}::buff-${buffEntry.id}` : `${laneActorId}::${instance.id}`,
+        instanceIds: [instance.id],
+        recordId: sourceRecordId,
+        ownerId: buffEntry?.actorId ?? instance.owner,
+        recipientId: effectiveRecipientId,
+        scope,
+        category: cat.category,
+        startMs: state.startMs,
+        endMs: state.endMs,
+        disabled: state.disabled,
+        ...(matched ? { matchedGrant: matched } : {}),
+        sourceInstance: instance,
+        meta: {
+          ...(buffEntry?.parentId ? { parentId: buffEntry.parentId } : {}),
+          ...(state.isConfirmedRecord ? { isConfirmedRecord: true } : {}),
+          ...(supportsRecipient ? { supportsRecipient: true } : {}),
+          ...(instance.unconfirmed ? { unconfirmed: true } : {}),
+          ...(instance.requiresApplication ? { requiresApplication: true } : {}),
+          ...(state.isPermanent ? { permanent: true } : {}),
+          ...(state.stacks !== undefined ? { stacks: state.stacks } : {}),
+          ...(state.maxStacks !== undefined ? { maxStacks: state.maxStacks } : {}),
+          effectRef: cat.effectRef ?? buffEntry?.buff,
+        },
+      });
+    }
+    grouped.set(key, list);
+  }
+
+  appendUnrepresentedActorSpans(project, laneActorId, representedSources, grouped, isOwnedLane);
+  return [...grouped.values()].flat();
+}

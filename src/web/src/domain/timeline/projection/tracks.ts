@@ -1,4 +1,12 @@
 import {
+  actorBurstCapacity,
+  buildActorEnergySeries,
+  createOnFieldResolver,
+  estimateActionTiming,
+  type OnFieldResolver,
+  type ProjectedEnergyPoint,
+} from '@leyline/engine';
+import {
   elements,
   findBuildHit,
   type ActionKind,
@@ -8,12 +16,7 @@ import {
   type TimingSource,
 } from '@leyline/schema';
 import { damageFamilyLabel, formatRecordLabel, realElementLabel } from '../../shared/workbench-labels';
-import {
-  createOnFieldResolver,
-  estimateActionTiming,
-  formatActionVariantBadge,
-  type OnFieldResolver,
-} from '../actions/timeline-actions';
+import { formatActionVariantBadge } from '../actions/timeline-actions';
 import { clampTimeMs } from '../actions/timeline-scale';
 import { recordLayerOf, sortTimelineRecords, stripSeparatorDot } from '../nle/layers';
 import {
@@ -21,13 +24,20 @@ import {
   projectGlobalBuffBars,
   type ProjectedBuffBar,
 } from './buff-bars';
-import {
-  actorBurstCapacity,
-  buildActorEnergySeries,
-  type ProjectedEnergyItem,
-  type ProjectedEnergyPoint,
-} from './energy-series';
 import { projectActorStates, type ProjectedStateItem } from './states';
+
+export interface ProjectedEnergyItem {
+  id: string;
+  actorId: string;
+  label: string;
+  timeMs: number;
+  sourceId?: string;
+  sourceTimeMs?: number;
+  element?: Element;
+  isDerived?: boolean;
+  hasTimeOverride?: boolean;
+  order: number;
+}
 
 export type ActionSubRow = 0 | 1 | 2;
 

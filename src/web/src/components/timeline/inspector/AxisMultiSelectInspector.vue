@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { resolveDamageRecordIdsInRange, resolveSelectedDamageRecordIds } from '@leyline/engine';
 import { computed, ref, watch } from 'vue';
 import type { EvaluationResult, Project } from '@leyline/schema';
 import { formatExpected } from '../../../domain/calculator';
@@ -7,8 +8,6 @@ import {
   formatCursorInputValue,
   formatTimelineTime,
   parseCursorInputValue,
-  resolveDamageRecordIdsInRange,
-  resolveSelectedDamageRecordIds,
   summarizeTimelineDamageSelection,
   timelineMinPositiveInput,
   timeUnitLabel,

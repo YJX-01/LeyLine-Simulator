@@ -4,7 +4,7 @@ import {
   normalizeAnalysisPanelOrder,
   type AnalysisPanelId,
 } from '../../domain/analysis/panel-order';
-import { newAxisTiming } from '../../domain/timeline/actions/project-timing';
+import { newAxisTiming } from '../../domain/timeline/actions/timeline-actions';
 import { parseAxisEditorPrefs, type AxisEditorPrefs } from '../../domain/timeline/editing/editor-state';
 import {
   defaultTimelineShortcutBindings,

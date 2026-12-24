@@ -1,4 +1,10 @@
-import { calculatorHitElement, calculatorOnFieldActor, syncReplacedActorSetBuffs } from '@leyline/engine';
+import {
+  calculatorHitElement,
+  calculatorOnFieldActor,
+  resolveDamageRecordIdsInRange,
+  resolveSelectedDamageRecordIds,
+  syncReplacedActorSetBuffs,
+} from '@leyline/engine';
 import {
   createTalentRankReader,
   findBuildHit,
@@ -10,7 +16,7 @@ import type { AccountArtifact, AccountCharacter } from '../account/account';
 import { calculationArtifact, resolveBuildEquipment } from '../account/build-snapshot';
 import { calculatorHitChoices, resolveDamagePresentation } from '../calculator';
 import { damageFamilyLabel, recordLabel } from '../shared/workbench-labels';
-import { resolveDamageRecordIdsInRange, resolveSelectedDamageRecordIds, stripSeparatorDot } from '../timeline';
+import { stripSeparatorDot } from '../timeline';
 import { collectEquippedOutsideTeamIds, forceExpectedCritProject } from './optimization';
 import type { OptimizationCandidateView, TimelineAnalysisScope, TimelineAnalysisTimeRange } from './types';
 

@@ -7,8 +7,6 @@ export type {
 export {
   buildTimelineDamageDiagnosis,
   buildTimelineRecordFormulaTree,
-  resolveDamageRecordIdsInRange,
-  resolveSelectedDamageRecordIds,
   summarizeTimelineDamageSelection,
   type TimelineDamageSelectionHitRow,
   type TimelineDamageSelectionSummary,

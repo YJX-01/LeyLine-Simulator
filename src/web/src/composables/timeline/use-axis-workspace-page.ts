@@ -1,9 +1,9 @@
+import { createOnFieldResolver } from '@leyline/engine';
 import { computed, onBeforeUnmount, ref, watch, type Ref, type WritableComputedRef } from 'vue';
 import type { Project } from '@leyline/schema';
 import { downloadJsonText } from '../../domain/shared/download';
 import { errorLabel } from '../../domain/shared/workbench-labels';
 import {
-  createOnFieldResolver,
   formatShortcutKeycap,
   type ProjectedBuffBar,
   type ProjectedStateItem,

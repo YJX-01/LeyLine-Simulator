@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { createOnFieldResolver } from '@leyline/engine';
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import { DEFAULT_PROJECT_TIMING, definitionKey, type Project, type ProjectTimingSettings } from '@leyline/schema';
 import type { ActiveContextMenu } from '../../../composables/timeline/context-menu-builders';
@@ -16,7 +17,6 @@ import {
   buildActorActionPalette,
   buildTimelineBuffChoices,
   buildTimelineDamageChoices,
-  createOnFieldResolver,
   listActorStateVariables,
   projectTimelineView,
   type TimelineBatchContext,

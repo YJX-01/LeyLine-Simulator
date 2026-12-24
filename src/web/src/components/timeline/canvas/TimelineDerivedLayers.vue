@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { ProjectedEnergyPoint } from '@leyline/engine';
 import { computed } from 'vue';
 import type { Element } from '@leyline/schema';
 import {
@@ -11,7 +12,6 @@ import {
   timeToPx,
   type ProjectedBuffBar,
   type ProjectedEnergyItem,
-  type ProjectedEnergyPoint,
   type TimeUnit,
 } from '../../../domain/timeline';
 

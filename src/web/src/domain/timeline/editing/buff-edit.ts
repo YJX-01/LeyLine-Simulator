@@ -1,67 +1,48 @@
 import {
-  calculationEffectInstanceId,
+  aggregateGrantScope,
   calculatorEffectControls,
   clonePlain,
-  grantedBuildEffects,
-  grantedGleamEffects,
-  grantedPolarFieldEffects,
-  grantedResonances,
-  resolveBuffRecipientScope,
-  type BuffRecipientScope,
+  collectActorTimelineGrantsCore,
+  isFieldHandoffEffect,
+  resolveTimelineBuffCore,
+  type TimelineBuildGrant,
 } from '@leyline/engine';
 import {
   definitionKey,
   timelineBuffSchema,
   type DefinitionRef,
-  type FactSubject,
   type Project,
   type QuantityUnit,
   type TimelineBuff,
   type Value,
 } from '@leyline/schema';
-import { DEFAULT_CONDITIONAL_BUFF_DURATION_MS, isFieldHandoffEffect, resolveGlobalBuffLabel } from '../actions/timeline-quick-options';
+import { DEFAULT_CONDITIONAL_BUFF_DURATION_MS, resolveGlobalBuffLabel } from '../actions/timeline-quick-options';
 import { clampBuffWindow, clampTimeMs, TIMELINE_MAX_MS } from '../actions/timeline-scale';
 
+function globalLabelForGrant(
+  grant: TimelineBuildGrant,
+  globalKind: 'resonance' | 'gleam' | 'scene' | 'field',
+  ownerName: string,
+): string {
+  const refId = (grant.effect.buff ?? grant.effect.identity).id;
+  const fallback = globalKind === 'resonance'
+    ? (grant.resonance ?? '元素共鸣')
+    : globalKind === 'field'
+      ? (grant.field ?? '极星辉域')
+      : globalKind === 'gleam'
+        ? (grant.gleam ?? '月兆满辉')
+        : '场景效果';
+  return resolveGlobalBuffLabel(refId, fallback, ownerName, globalKind);
+}
+
 export function collectActorTimelineGrants(project: Project, actorId: string) {
-  const members = project.candidate.actors;
-  const owner = members.find(actor => actor.id === actorId);
+  const owner = project.candidate.actors.find(actor => actor.id === actorId);
   if (!owner?.build) return [];
   const ownerName = owner.name ?? owner.build.character.identity.name;
-  const entries: { grant: ReturnType<typeof grantedBuildEffects>[number]; globalKind?: 'resonance' | 'gleam' | 'scene' | 'field'; globalLabel?: string }[] = grantedBuildEffects(owner.build).map(grant => ({ grant }));
-  const resonances = grantedResonances(members);
-  if (resonances?.ownerId === actorId) {
-    for (const grant of resonances.grants) {
-      const refId = (grant.effect.buff ?? grant.effect.identity).id;
-      entries.push({
-        grant,
-        globalKind: 'resonance',
-        globalLabel: resolveGlobalBuffLabel(refId, grant.resonance ?? '元素共鸣', ownerName, 'resonance'),
-      });
-    }
-  }
-  const polarField = grantedPolarFieldEffects(members);
-  if (polarField?.ownerId === actorId) {
-    for (const grant of polarField.grants) {
-      const refId = (grant.effect.buff ?? grant.effect.identity).id;
-      entries.push({
-        grant,
-        globalKind: 'field',
-        globalLabel: resolveGlobalBuffLabel(refId, grant.field ?? '极星辉域', ownerName, 'field'),
-      });
-    }
-  }
-  const gleamGrants = grantedGleamEffects(members).get(actorId);
-  if (gleamGrants?.length) {
-    for (const grant of gleamGrants) {
-      const refId = (grant.effect.buff ?? grant.effect.identity).id;
-      entries.push({
-        grant,
-        globalKind: 'gleam',
-        globalLabel: resolveGlobalBuffLabel(refId, grant.gleam ?? '月兆满辉', ownerName, 'gleam'),
-      });
-    }
-  }
-  return entries;
+  return collectActorTimelineGrantsCore(project, actorId).map(({ grant, globalKind }) => ({
+    grant,
+    ...(globalKind ? { globalKind, globalLabel: globalLabelForGrant(grant, globalKind, ownerName) } : {}),
+  }));
 }
 
 export type TimelineProjectBuffEdit =
@@ -74,25 +55,6 @@ export type TimelineProjectBuffEdit =
   | { kind: 'split'; id: string; splitMs: number; recipientId: string }
   | { kind: 'ungroup'; id: string };
 
-function isMixedOwnerAndTeammateFieldBuff(grants: readonly ReturnType<typeof grantedBuildEffects>[number][]): boolean {
-  return grants.some(grant => grant.effect.recipient.role === 'owner')
-    && grants.some(grant => {
-      const r = grant.effect.recipient;
-      return r.role === 'team' && Boolean(r.excludeOwner)
-        && !r.elements?.length && !r.weaponTypes?.length && !r.moonsign && !r.hexerei;
-    });
-}
-
-function aggregateGrantScope(grants: readonly ReturnType<typeof grantedBuildEffects>[number][]): BuffRecipientScope {
-  if (isMixedOwnerAndTeammateFieldBuff(grants)) return 'specific';
-  const scopes = grants.map(grant => resolveBuffRecipientScope(grant.effect, grant.entity.calculation.bundle));
-  if (scopes.includes('target')) return 'target';
-  if (scopes.includes('team')) return 'team';
-  if (scopes.includes('on-field')) return 'on-field';
-  if (scopes.includes('specific')) return 'specific';
-  return 'owner';
-}
-
 export function nextTimelineBuffId(project: Project): string {
   const used = new Set<string>([
     ...project.timeline.map(record => record.id),
@@ -104,89 +66,14 @@ export function nextTimelineBuffId(project: Project): string {
 }
 
 export function resolveTimelineBuff(project: Project, buff: TimelineBuff) {
-  const targetKey = definitionKey(buff.buff);
-  const matchedEntries = collectActorTimelineGrants(project, buff.actorId).filter(({ grant }) =>
-    definitionKey(grant.effect.buff ?? grant.effect.identity) === targetKey
-    || definitionKey(grant.effect.identity) === targetKey,
-  );
-  if (!matchedEntries.length) return null;
-  const grants = matchedEntries.map(entry => entry.grant);
-  const globalEntry = matchedEntries.find(entry => entry.globalKind);
-  const globalKind = globalEntry?.globalKind;
-  const globalLabel = globalEntry?.globalLabel;
-
-  const scope = aggregateGrantScope(grants);
-  const supportsRecipient = !globalKind && !isMixedOwnerAndTeammateFieldBuff(grants) && (scope === 'on-field' || scope === 'specific');
-  const isEvent = grants.some(grant => grant.effect.trigger.kind === 'event');
-  const isPermanent = !isEvent;
-  const isHandoff = grants.some(grant => isFieldHandoffEffect(grant.effect));
-  const explicit = grants.some(grant => grant.effect.application === 'explicit');
-  const intervalDurations = grants.flatMap(grant =>
-    grant.effect.lifetime.kind === 'interval' ? [grant.effect.lifetime.durationMs] : [],
-  );
-  const maxDurationMs = intervalDurations.length ? Math.max(...intervalDurations) : undefined;
-  const startMs = clampTimeMs(buff.startMs);
-  const endMs = clampTimeMs(Math.max(startMs + 1, buff.endMs));
-
-  const instanceIds: string[] = [];
-  for (const grant of grants) {
-    const buffRef = grant.effect.buff ?? grant.effect.identity;
-    const id = calculationEffectInstanceId(buff.actorId, buffRef, buff.id);
-    if (!instanceIds.includes(id)) instanceIds.push(id);
-    if (isPermanent || (isHandoff && grant.effect.windowFact)) {
-      const nullId = calculationEffectInstanceId(buff.actorId, buffRef, null);
-      if (!instanceIds.includes(nullId)) instanceIds.push(nullId);
-    }
-  }
-
-  const revisionsById = new Map((project.effectRevisions ?? []).map(rev => [rev.instanceId, rev]));
-  const intervalInstanceIds = grants.map(grant =>
-    calculationEffectInstanceId(buff.actorId, grant.effect.buff ?? grant.effect.identity, buff.id),
-  );
-  const revisionDisabled = intervalInstanceIds.length > 0
-    && intervalInstanceIds.every(id => revisionsById.get(id)?.disabled === true);
-  const disabled = Boolean(buff.disabled || revisionDisabled);
-
+  const core = resolveTimelineBuffCore(project, buff);
+  if (!core) return null;
+  if (!core.globalKind) return { ...core, globalLabel: undefined as string | undefined };
   const owner = project.candidate.actors.find(actor => actor.id === buff.actorId);
-  let stackControl: { key: string; max: number; subject?: FactSubject; allowZero?: boolean; defaultValue?: number } | undefined;
-  for (const grant of grants) {
-    const controls = calculatorEffectControls(
-      grant.effect,
-      grant.entity.calculation.bundle,
-      buff.actorId,
-      buff.actorId,
-      buff.actorId,
-      owner?.build?.constellation,
-    );
-    if (!stackControl && controls.stacks) stackControl = controls.stacks;
-  }
-
-  const recipientId = buff.recipientId !== undefined
-    && project.candidate.actors.some(actor => actor.id === buff.recipientId)
-    ? buff.recipientId
-    : undefined;
-
+  const ownerName = owner?.name ?? owner?.build?.character.identity.name ?? buff.actorId;
   return {
-    buff,
-    ownerId: buff.actorId,
-    ref: buff.buff,
-    grants,
-    ...(globalKind ? { globalKind } : {}),
-    ...(globalLabel ? { globalLabel } : {}),
-    scope,
-    supportsRecipient,
-    isEvent,
-    isPermanent,
-    isHandoff,
-    explicit,
-    startMs,
-    endMs,
-    maxDurationMs,
-    disabled,
-    instanceIds,
-    stackControl,
-    ...(buff.parentId ? { parentId: buff.parentId } : {}),
-    recipientId,
+    ...core,
+    globalLabel: globalLabelForGrant(core.grants[0], core.globalKind, ownerName),
   };
 }
 

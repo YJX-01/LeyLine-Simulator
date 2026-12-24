@@ -1,12 +1,11 @@
-export type { ProjectedBuffBar } from './buff-bars';
 export {
   buffBarDisplayLabel,
   buffBarScopeBadge,
   formatBuffBarTooltip,
   isBuffBarEditable,
   isBuffBarPending,
-} from './buff-bar-presentation';
-export type { ProjectedEnergyItem, ProjectedEnergyPoint } from './energy-series';
+  type ProjectedBuffBar,
+} from './buff-bars';
 export {
   defaultOverrideValueForVariable,
   formatStateValueText,
@@ -24,5 +23,6 @@ export {
   type ProjectedActionClip,
   type ProjectedDamageClip,
   type ProjectedEnemySegment,
+  type ProjectedEnergyItem,
   type TimelineProjection,
 } from './tracks';

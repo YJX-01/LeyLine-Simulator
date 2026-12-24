@@ -1,13 +1,27 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
+  actorBurstCapacity,
+  buildActorEnergySeries,
   calculationEffectInstanceId,
   compareTimelineLoadouts,
+  computeDamageHeadlineTotals,
   createCombatStateReader,
+  createOnFieldResolver,
   createTimelinePanelReader,
+  estimateActionTiming,
   evaluateTimeline,
+  isPermanentConditionalGrant,
+  projectActorBuffSpans,
+  projectGlobalBuffSpans,
+  readStateTrackBooleanAt,
   readTimelinePanelAt,
+  resolveDamageRecordIdsInRange,
+  resolveEffectiveEnemyAt,
+  resolveSelectedDamageRecordIds,
+  resolveTimelineBuffCore,
   spawnActionChildren,
   spawnBuffsForRecords,
+  summarizeTimelineDamageCore,
 } from '@leyline/engine';
 import { evaluateNativeTimeline } from '../../src/engine/src/timeline/evaluate';
 import { prepareProjectRuntime, runtimeEffectViews } from '../../src/engine/src/calculation/project/project';
@@ -325,5 +339,36 @@ describe('timeline buff intervals, mechanism state track, cursor panel, baseline
     addTimelineAction(rep, 'k', 'kaeya.burst', 800);
     spawnActionChildren(rep, rep.timeline.map(r => r.id));
     expect(evaluateTimeline(rep).status).toBe('complete');
+
+    // Pure timeline projections: on-field resolver, timing/cooldown, energy series, enemy segments, buff spans, and damage summary.
+    const resolver = createOnFieldResolver(baseProj);
+    expect(resolver.resolveAt(150).actorId).toBe('b');
+    expect(resolver.resolveAt(450).actorId).toBe('a');
+    expect(estimateActionTiming(rep, rep.timeline[0]).cooldownMs).toBeGreaterThan(0);
+
+    const cap = actorBurstCapacity(rep, rep.candidate.actors[0]);
+    expect(cap).toBe(60);
+    rep.timeline[0].facts = { currentEnergy: { value: { kind: 'quantity', unit: 'scalar', value: 30 }, provenance: 'explicit', sourceRefs: [] } };
+    expect(buildActorEnergySeries('k', cap, rep.timeline).energyCurve[0].ratio).toBeCloseTo(0.5, 8);
+
+    native.enemySegments = [{ id: 'seg1', startMs: 1500, endMs: 3000, resistances: { pyro: 0.1, hydro: 0.1, electro: 0.1, cryo: -0.2, anemo: 0.1, geo: 0.1, dendro: 0.1, physical: 0.1 } }];
+    expect(resolveEffectiveEnemyAt(native, 2000).resistances.cryo).toBe(-0.2);
+
+    const spans = projectActorBuffSpans(native, full.effectInstances ?? [], 'bennett', { durationMs: 10000 });
+    expect(spans.length).toBeGreaterThan(0);
+    expect(Array.isArray(projectGlobalBuffSpans(native, full.effectInstances ?? [], 10000))).toBe(true);
+    const resolvedBuff = resolveTimelineBuffCore(native, native.buffs![0])!;
+    expect(resolvedBuff.instanceIds.length).toBeGreaterThan(0);
+    expect(isPermanentConditionalGrant(resolvedBuff.grants[0], 'bennett')).toBe(false);
+    native.stateOverrides = [{ id: 'st-ov', actor: 'bennett', stateKey: 'testFlag', startMs: 0, endMs: 1000, value: { kind: 'boolean', value: true } }];
+    expect(readStateTrackBooleanAt(native, full, 'bennett', 'testFlag', 500)).toBe(true);
+    const dmgIds = native.timeline.filter(r => r.kind === 'damage').map(r => r.id);
+    expect(resolveSelectedDamageRecordIds(native, [dmgIds[0]])).toEqual([dmgIds[0]]);
+    expect(resolveDamageRecordIdsInRange(native, { startMs: 2200, endMs: 2600 })).toEqual([dmgIds[1]]);
+    const summary = summarizeTimelineDamageCore(native, full, dmgIds);
+    expect(summary.hitCount).toBe(2);
+    expect(summary.totalExpectedDamage).toBeGreaterThan(0);
+    expect(summary.dps).toBeGreaterThan(0);
+    expect(computeDamageHeadlineTotals(full.points[0], undefined).expectedDamage).toBeCloseTo(full.points[0].value!, 6);
   });
 });

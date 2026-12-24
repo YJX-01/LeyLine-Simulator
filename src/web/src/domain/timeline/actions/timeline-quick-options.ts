@@ -2,13 +2,14 @@ import {
   buildRecipientIdentity,
   calculatorEffectControls,
   collectTeamConsumedConditionalTargets,
-  derivedTeamFactKeys,
   effectRecipientMatches,
   grantedBuildEffects,
   grantedGleamEffects,
   grantedPolarFieldEffects,
   grantedResonances,
+  isFieldHandoffEffect,
   isGrantVisibleInView,
+  isPermanentConditionalGrant,
   resolveBuffRecipientScope,
   type BuffRecipientScope,
 } from '@leyline/engine';
@@ -18,7 +19,6 @@ import {
   definitionKey,
   type BuffViewProfile,
   type DefinitionRef,
-  type EffectDefinition,
   type Project,
 } from '@leyline/schema';
 import {
@@ -53,25 +53,6 @@ export function resolveGlobalBuffLabel(
   const clean = fallback.replaceAll('·', '');
   if (globalKind === 'gleam' && ownerName) return `${clean}（${ownerName}）`;
   return clean;
-}
-
-export function isFieldHandoffEffect(effect: EffectDefinition): boolean {
-  return effect.trigger.kind === 'event'
-    && !Array.isArray(effect.trigger.selector)
-    && effect.trigger.selector.observation?.key === 'handoffFromOwner';
-}
-
-export function isPermanentConditionalGrant(
-  grant: ReturnType<typeof grantedBuildEffects>[number],
-  ownerId: string,
-): boolean {
-  if (grant.effect.trigger.kind !== 'permanent') return false;
-  if (grant.effect.application === 'explicit' || grant.effect.windowFact) return true;
-  const controls = calculatorEffectControls(grant.effect, grant.entity.calculation.bundle, ownerId, ownerId, ownerId);
-  const nonDerivedFields = controls.fields.filter(field =>
-    !field.fromTrigger && !(field.subject?.kind === 'team' && derivedTeamFactKeys.has(field.key)),
-  );
-  return nonDerivedFields.length > 0 || Boolean(controls.stacks) || Boolean(controls.hp) || Boolean(controls.toggleFact);
 }
 
 const QUICK_SLOT_KEYS = ['5', '6', '7', '8', '9', '0'] as const;
