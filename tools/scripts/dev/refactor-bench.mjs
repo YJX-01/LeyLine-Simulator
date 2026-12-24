@@ -108,21 +108,21 @@ function evaluateWithDefaultBuffs(baseProject, actorId, hitRef, schema, engine, 
   dmg.crit = 'critical';
   dmg.reaction = { type: 'vaporize', trigger: 'record-owner' };
   project.timeline.push({ id: 'gt', actor: actorId, kind: 'damage', timeMs: 0, order: 0, damage: dmg });
-  const rec = calculator.reconcileCalculatorHitState(project, actorId, dmg, 0, 'gt');
+  const rec = engine.reconcileCalculatorHitState(project, actorId, dmg, 0, 'gt');
   const choices = calculator.calculatorBuffChoices(rec.project, actorId, rec.damage, 0, 'gt');
   const changes = new Map();
   for (const item of choices) {
     if (item.effect.id.includes('bennett.inspiration') || item.effect.id.includes('noblesseoblige')) {
-      calculator.enableCalculatorBuff(item, rec.damage, {}, actorId);
+      engine.enableCalculatorBuff(item, rec.damage, {}, actorId);
       changes.set(item.id, true);
     }
   }
-  const resolved = calculator.resolveBuffSelection(choices, rec.damage, {}, actorId, changes);
-  const applied = calculator.applyCalculatorBuffs(rec.project, rec.damage, choices, resolved, 0, 'gt');
+  const resolved = engine.resolveBuffSelection(choices, rec.damage, {}, actorId, changes);
+  const applied = engine.applyCalculatorBuffs(rec.project, rec.damage, choices, resolved, 0, 'gt');
   rec.damage.effectApplications = applied.applications;
   applied.project.timeline[0].damage = rec.damage;
-  const prepared = calculator.prepareCalculatorEvaluationProject(applied.project, actorId, 'gt');
-  return engine.evaluateTimeline(calculator.calculatorCritProject(prepared, 'gt', 'critical'));
+  const prepared = engine.prepareCalculatorEvaluationProject(applied.project, actorId, 'gt');
+  return engine.evaluateTimeline(engine.calculatorCritProject(prepared, 'gt', 'critical'));
 }
 
 async function benchContentLoading(gameData) {

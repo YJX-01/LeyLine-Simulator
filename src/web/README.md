@@ -14,7 +14,7 @@ Vue 顶层路由页按业务域分置于 `src/pages/{account,analysis,calculator
 - **Layer 2（Global Primitives & Components）**：`design-language.css`（集中定义 `--surface-*` / `--scrim-*` / `--border-*` / `--shadow-*` / `--focus-ring*` 与 `[data-tone]` 语义色 token 供后续深色主题统一覆写）、`panels.css`（`.ui-*` 面板/KPI/表格/横幅原语）、`workspace-layout.css`、`sidebar.css`、`workspace-fantasy.css`、`action-cards.css`、`import-flow.css`、`picker.css`、`artifact-cards.css`、`ui-controls.css`；
 - **Layer 3（Domain Stylesheets）**：`domain-account.css`、`domain-library.css`、`domain-calculator.css`、`domain-timeline.css`、`domain-analysis.css`、`domain-projection.css`、`domain-settings.css`，通过原生 CSS 嵌套挂在唯一根类名下，按路由按需导入。
 
-共享运行时基础设施统一收口：`domain/shared/clone.ts` 提供唯一 `clonePlain` 实现（Vue 响应式解包统一使用 `composables/ui/clone-reactive.ts` 的 `unwrapReactivePlain`）；`composables/ui/use-details-dropdown.ts` 的 `useDetailsDropdown` 统一封装 `<details>` 下拉控件的失焦/外部点击/Esc 关合与焦点回退（供 `LevelPicker`、`SingleSelectPicker`、`MultiSelectPicker` 共用）；`components/ui/GroupedPickerDialog.vue` 统一承接按分组浏览、搜索与快捷筛选的选择弹窗底座；`composables/analysis/use-analysis-worker.ts` 统一封装 `analysis.worker.ts` 任务令牌、抢占中止与进度阶段标签（供伤害分析、圣遗物优化、推演与伤害反推共用）；`composables/analysis/use-artifact-writeback.ts` 统一处理显式回写动作；`domain/account/artifact-display.ts` 提供纯快照转换 `artifactItemToDisplayArtifact` 供非账号域复用权威圣遗物卡片。
+共享运行时基础设施统一收口：`@leyline/engine` 统一承接纯计算与编排内核（含 `clonePlain`、圣遗物词条档位分析、单人快照求值与 Buff 归约、分析/推演 Worker 编排及时间轴投影推导），`web` 侧直接从 `@leyline/engine` 导入纯计算符号（Vue 响应式解包统一使用 `composables/ui/clone-reactive.ts` 的 `unwrapReactivePlain`）；`domain/calculator` 仅向跨子域提供展示标签、卡片与公式树；`composables/ui/use-details-dropdown.ts` 的 `useDetailsDropdown` 统一封装 `<details>` 下拉控件的失焦/外部点击/Esc 关合与焦点回退（供 `LevelPicker`、`SingleSelectPicker`、`MultiSelectPicker` 共用）；`components/ui/GroupedPickerDialog.vue` 统一承接按分组浏览、搜索与快捷筛选的选择弹窗底座；`composables/analysis/use-analysis-worker.ts` 统一封装 `analysis.worker.ts` 任务令牌、抢占中止与进度阶段标签（供伤害分析、圣遗物优化、推演与伤害反推共用）；`composables/analysis/use-artifact-writeback.ts` 统一处理显式回写动作；`domain/account/artifact-display.ts` 提供纯快照转换 `artifactItemToDisplayArtifact` 供非账号域复用权威圣遗物卡片。
 
 真实库存、样式和焦点检查见[测试入口](../../tests/README.md)。
 
@@ -122,7 +122,7 @@ palette.ts是21色及中性色真值，设置页仅预览所选色系。色板v1
 | `GroupedPickerDialog`、`useDetailsDropdown` | 分组搜索筛选弹窗共享底座（`components/ui/GroupedPickerDialog.vue`）与 `<details>` 下拉生命周期组合式（`composables/ui/use-details-dropdown.ts`） |
 | `ArtifactSummary`、`EquipmentStrip` | 全仓唯一权威圣遗物卡片与装备条（位于 `components/account/artifacts/`）；支持可选 `mainTable`、`favorite`、`hideWearers` 与 `#footer` 插槽，供账号库、优化器候选与推演生成/洗练页零副作用共用；禁止在其他目录手写 `kind="artifacts"` + `substats` 卡片 |
 | `use-analysis-worker`、`use-artifact-writeback` | 统一管理 `analysis.worker.ts` 任务生命周期与进度阶段标签，统一处理优化/推演的回写动作 |
-| `clonePlain`、`unwrapReactivePlain` | `domain/shared/clone.ts` 为 `clonePlain` 唯一真值；Vue 响应式对象解包统一使用 `composables/ui/clone-reactive.ts` |
+| `clonePlain`、`unwrapReactivePlain` | `clonePlain` 统一从 `@leyline/engine` 直接导入；Vue 响应式对象解包统一使用 `composables/ui/clone-reactive.ts` |
 | WorkbenchDialog | 编辑1000px、内容选择920px、筛选排序560px、确认420px；窄屏上限100vw−40px；标题20px居中，关闭32px |
 | ConfirmationDialog、CancelButton | 共用确认与取消；取消火浅底深字、常规动作40px |
 | EditorActions | 顶部保存/另存/还原，32px、16px粗体 |

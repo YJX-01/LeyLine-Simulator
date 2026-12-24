@@ -1,6 +1,5 @@
 import ts from 'typescript';
 
-const CLONE_PLAIN_OWNER_PATH = 'src/web/src/domain/shared/clone.ts';
 const ARTIFACT_CARD_OWNER_PREFIX = 'src/web/src/components/account/artifacts/';
 const PANELS_CSS_PATH = 'src/web/src/styles/panels.css';
 const DESIGN_LANGUAGE_CSS_PATH = 'src/web/src/styles/design-language.css';
@@ -109,11 +108,49 @@ export function checkWebVueGates(path, content, webStyleState, fail) {
 }
 
 export function checkWebAstNode(path, node, webStyleState, fail) {
-  if (!path.startsWith('src/web/src/') || path === CLONE_PLAIN_OWNER_PATH) return;
+  if (!path.startsWith('src/web/src/')) return;
   if ((ts.isFunctionDeclaration(node) && node.name?.text === 'clonePlain')
     || (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.name.text === 'clonePlain')) {
     webStyleState.clonePlainDuplicateCount += 1;
-    fail(path, `duplicate clonePlain declaration; import clonePlain from ${CLONE_PLAIN_OWNER_PATH}`);
+    fail(path, 'duplicate clonePlain declaration; import clonePlain from @leyline/engine');
+  }
+}
+
+function isEngineSpecifier(spec) {
+  return spec === '@leyline/engine' || spec.startsWith('@leyline/engine/');
+}
+
+export function checkWebCalculatorEngineReexport(path, ast, fail) {
+  if (!path.startsWith('src/web/src/domain/calculator/')) return;
+  const engineValueImports = new Set();
+  for (const stmt of ast.statements) {
+    if (ts.isImportDeclaration(stmt) && ts.isStringLiteral(stmt.moduleSpecifier)
+      && isEngineSpecifier(stmt.moduleSpecifier.text) && stmt.importClause && !stmt.importClause.isTypeOnly) {
+      if (stmt.importClause.name) engineValueImports.add(stmt.importClause.name.text);
+      const bindings = stmt.importClause.namedBindings;
+      if (bindings && ts.isNamespaceImport(bindings)) engineValueImports.add(bindings.name.text);
+      if (bindings && ts.isNamedImports(bindings)) {
+        for (const el of bindings.elements) if (!el.isTypeOnly) engineValueImports.add(el.name.text);
+      }
+    }
+    if (!ts.isExportDeclaration(stmt) || stmt.isTypeOnly) continue;
+    if (stmt.moduleSpecifier && ts.isStringLiteral(stmt.moduleSpecifier) && isEngineSpecifier(stmt.moduleSpecifier.text)) {
+      if (!stmt.exportClause || ts.isNamespaceExport(stmt.exportClause)) {
+        fail(path, `domain/calculator must not re-export runtime values from ${stmt.moduleSpecifier.text}; import directly from @leyline/engine`);
+      } else if (ts.isNamedExports(stmt.exportClause)) {
+        const valueNames = stmt.exportClause.elements.filter(el => !el.isTypeOnly).map(el => el.name.text);
+        if (valueNames.length) {
+          fail(path, `domain/calculator must not re-export @leyline/engine runtime values (${valueNames.join(', ')}); callers should import @leyline/engine directly`);
+        }
+      }
+    } else if (!stmt.moduleSpecifier && stmt.exportClause && ts.isNamedExports(stmt.exportClause)) {
+      const valueNames = stmt.exportClause.elements
+        .filter(el => !el.isTypeOnly && engineValueImports.has((el.propertyName ?? el.name).text))
+        .map(el => el.name.text);
+      if (valueNames.length) {
+        fail(path, `domain/calculator must not re-export @leyline/engine runtime values (${valueNames.join(', ')}); callers should import @leyline/engine directly`);
+      }
+    }
   }
 }
 

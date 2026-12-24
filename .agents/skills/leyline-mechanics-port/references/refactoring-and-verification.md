@@ -8,7 +8,7 @@
 2. **禁止横向压行与单行 CSS 压缩**：严禁将多条语句、对象字面量或 CSS 属性压进单行以虚降行数或硬挤单文件上限。验收须对照 **净字节变化 vs 行数变化（行均字节 B/L 密度）**，并在改后必跑 `pnpm format -- --changed` 与 `pnpm check`（CI 已永久阻塞全仓单行压缩 CSS、`src/web/src/` 内置 `<style>` 与硬编码 hex、`src/web/src/`/`tools/`/`tests/` 的 TS AST 同行多语句压行与 `>220` 字符代码行回潮）。
 3. **禁止单调用方切片伪装减大文件/长函数**：不要把超长函数硬拆为带 7–11 个位置参数的单调用方辅助函数，也禁止新建 `*-helpers.ts` 碎片文件、重复声明 `clonePlain`、手写重复圣遗物卡片（`kind="artifacts"` + `substats`）或引入 `any`；仅当形成多方复用或内聚领域职责时再拆分。
 4. **严守 Worker 打包隔离与双验证**：`domain/calculator/` 等 Worker 可达子域严禁静态导入 `@leyline/game-data`（`virtual:leyline-catalog/*`）或 `showcase-inventory.ts`（`virtual:leyline-display/*`），否则 `pnpm typecheck` 虽绿但 `pnpm build` 的 Rollup Worker 打包会直接失败。凡涉及跨域/barrel 导出调整，必须补跑 `pnpm build && pnpm build:check`。
-5. **守住零拷贝冻结目录与单一存储契约**：`@leyline/game-data` 返回构建期预归一化的 `deepFreeze` 只读对象，测试或业务需原地改写前须先 `structuredClone`（注意 `talents` 与 `metadata.talents` 可能共享对象引用，遍历修改须去重）。生产代码严禁新增 `JSON.parse(JSON.stringify)`（纯 JSON 用 `domain/shared/clone.ts` 的 `clonePlain`，Vue 响应式对象用 `composables/ui/clone-reactive.ts` 的 `unwrapReactivePlain`）或领域 `localStorage` 双写（仅 `stores/library/library-preferences.ts` 允许存 UI 偏好）。
+5. **守住零拷贝冻结目录与单一存储契约**：`@leyline/game-data` 返回构建期预归一化的 `deepFreeze` 只读对象，测试或业务需原地改写前须先 `structuredClone`（注意 `talents` 与 `metadata.talents` 可能共享对象引用，遍历修改须去重）。生产代码严禁新增 `JSON.parse(JSON.stringify)`（纯 JSON 用 `@leyline/engine` 的 `clonePlain`，Vue 响应式对象用 `composables/ui/clone-reactive.ts` 的 `unwrapReactivePlain`）或领域 `localStorage` 双写（仅 `stores/library/library-preferences.ts` 允许存 UI 偏好）。
 6. **独立复查与诚实验收**：多代理或大范围重构合入前，切忌轻信执行方自报数字。应按互不重叠域派独立审查子代理做代码与字节密度审计，核查测试断言零静默删除/弱化（禁止把语义断言降级为 `toBeDefined()` 或擅自 `.skip`）；未达标项如实标红，绝不美化。
 
 ## Playwright `webServer` 与 Windows 沙箱防卡死指南

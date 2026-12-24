@@ -3,6 +3,7 @@
   "version": "0.6.0",
   "private": true,
   "type": "module",
+  "sideEffects": false,
   "exports": "./src/index.ts",
   "dependencies": {
     "@leyline/schema": "workspace:*"

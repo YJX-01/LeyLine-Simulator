@@ -6,6 +6,7 @@ const AUDIT_MODULE_PATHS = [
   '/src/web/src/domain/calculator/hits/index.ts',
   '/src/web/src/domain/calculator/buffs/index.ts',
   '/src/web/src/domain/workbench/project-mutations.ts',
+  '/src/engine/src/index.ts',
   '/src/schema/src/index.ts',
 ];
 
@@ -293,9 +294,10 @@ function inspectEntityBuffs(entity, entities, weapons, api, out) {
 /** Exercise the shipped selection and condition paths against the source inventory. */
 export async function auditCalculatorEntries(entities, results, { loader } = {}) {
   const [
-    { calculatorHitChoices, calculatorHitFactFields },
+    { calculatorHitChoices },
     { calculatorBuffChoices },
     { createEmptyProject, addActorFromBuild },
+    { calculatorHitFactFields },
     { findBuildHit, isCalculatorDamageModifier },
   ] = await (loader
     ? loader.loadMany(AUDIT_MODULE_PATHS)

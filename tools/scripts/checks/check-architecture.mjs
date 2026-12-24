@@ -3,8 +3,15 @@ import { isBuiltin } from 'node:module';
 import { dirname, resolve } from 'node:path';
 import ts from 'typescript';
 import { analyzeFileFormatting } from '../../lib/checks/formatting.mjs';
-import { checkTestAstNode, checkTestFileGates } from '../../lib/checks/test-gates.mjs';
-import { checkWebAstNode, checkWebCssFile, checkWebVueGates, createWebStyleState, finalizeWebStyleGates } from '../../lib/checks/web-gates.mjs';
+import { checkEngineTestImport, checkTestAstNode, checkTestFileGates } from '../../lib/checks/test-gates.mjs';
+import {
+  checkWebAstNode,
+  checkWebCalculatorEngineReexport,
+  checkWebCssFile,
+  checkWebVueGates,
+  createWebStyleState,
+  finalizeWebStyleGates,
+} from '../../lib/checks/web-gates.mjs';
 import { portablePath, readJson, REPO_ROOT, repoPath, walkFiles } from '../../lib/shared/repo.mjs';
 
 const ALLOWED_WORKSPACE_DEPS = {
@@ -204,7 +211,7 @@ function checkRelativeImport(from, specifier, target, source, test, configFiles)
     && target.startsWith('src/web/src/') && !target.startsWith('src/web/src/domain/');
   if (violatesDomain) fail(from, `domain modules cannot depend on UI, state, or lifecycle modules: ${specifier}`);
   const crossesDomainCalc = !test
-    && (from.startsWith('src/web/src/domain/timeline/') || from.startsWith('src/web/src/domain/analysis/'))
+    && /^src\/web\/src\/domain\/(?:timeline|analysis|projection)\//.test(from)
     && target.startsWith('src/web/src/domain/calculator/') && target !== 'src/web/src/domain/calculator/index.ts';
   if (crossesDomainCalc) fail(from, `cross-subdomain import must use domain/calculator barrel: ${specifier}`);
   if (from.startsWith('tools/scripts/') && target.startsWith('tools/scripts/')) {
@@ -268,6 +275,7 @@ function checkImport(from, specifier, runtime, configFiles) {
       fail(from, `domain modules cannot import ${specifier}`);
     }
   }
+  checkEngineTestImport(from, specifier, target, runtime, fail);
   if (target && !test && !/\.(test|spec)\.ts$/.test(target)) {
     if (runtime) graph.get(from)?.add(target);
     if (isProductionSource(from) && isProductionSource(target)) allImportGraph.get(from)?.add(target);
@@ -445,7 +453,7 @@ function scanSourceFile(path, configFiles) {
         recordFnLen(node.initializer, node.name.text);
       }
     }
-    checkTestAstNode(path, node, ast, fail);
+    checkTestAstNode(path, node, ast, fail, localTarget);
     if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node))
       && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) {
       let runtime = !node.isTypeOnly && !node.importClause?.isTypeOnly;
@@ -457,15 +465,17 @@ function scanSourceFile(path, configFiles) {
     if (ts.isCallExpression(node)
       && (node.expression.kind === ts.SyntaxKind.ImportKeyword || (ts.isIdentifier(node.expression) && node.expression.text === 'require'))) {
       const argument = node.arguments[0];
-      if (argument && ts.isStringLiteralLike(argument)) checkImport(path, argument.text, true, configFiles);
-      else if (COMPUTED_IMPORT_ALLOWLIST.has(path) && argument?.getText(ast) === "pathToFileURL(require.resolve('vite')).href") {
+      if (argument && ts.isStringLiteralLike(argument)) {
+        checkImport(path, argument.text, true, configFiles);
+      } else if (COMPUTED_IMPORT_ALLOWLIST.has(path) && argument?.getText(ast) === "pathToFileURL(require.resolve('vite')).href") {
         checkImport(path, 'vite', true, configFiles);
       } else fail(path, 'computed module imports require an explicit architecture-check rule');
     }
-    if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument) && ts.isStringLiteral(node.argument.literal)
-      && path.endsWith('.ts') && node.argument.literal.text.startsWith('.')) {
-      const target = localTarget(path, node.argument.literal.text);
-      if (target) tsImportedTargets.add(target);
+    if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument) && ts.isStringLiteral(node.argument.literal)) {
+      const spec = node.argument.literal.text;
+      const target = spec.startsWith('.') ? localTarget(path, spec) : undefined;
+      if (path.endsWith('.ts') && target) tsImportedTargets.add(target);
+      checkEngineTestImport(path, spec, target, false, fail);
     }
     if (ts.isNewExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'URL' && node.arguments?.length === 2) {
       const [argument, base] = node.arguments;
@@ -475,6 +485,7 @@ function scanSourceFile(path, configFiles) {
     }
     ts.forEachChild(node, visit);
   }
+  checkWebCalculatorEngineReexport(path, ast, fail);
   visit(ast);
 }
 

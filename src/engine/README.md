@@ -7,6 +7,8 @@
 | resolveStaticBuild | 成长、装备与静态修饰 |
 | resolveBuild | 通过共同依赖图求属性 |
 | evaluateDamage / evaluateSingleHit / createSingleHitScalarEvaluator | 独立单点上下文、轻量单段伤害求值与标量复用求值器 |
+| calculation/snapshot（evaluateCalculatorBuffChoices / applyCalculatorBuffs / reconcileCalculatorHitState / prepareCalculatorEvaluationProject / evaluateCalculatorSingleHit） | 单人快照求值、条件与 Buff 控件归约、队友默认协调与捕获校验纯内核（零 UI 文案） |
+| calculation/project/project-primitives（clonePlain / createDefaultEnemy / nextTimelineRecordId / appendAttributeCapture / appendSingleContributorReaction / pruneObsoleteProjectFacts） | 共享纯项目构造、克隆与废弃事实清理原语 |
 | evaluateTimeline / evaluateNativeTimeline | 校验项目并统一走原生结构化求值（无壳 `definitions`；遇到退场的旧自定义公式/定义效果时返回显式 `unsupported` 诊断），并投影只读排程摘要与资源告警 |
 | spawnActionChildren / spawnBuffsForRecords / summarizeTimelineSchedule | 纯静态一次性生成新增动作的子命中、召唤节拍、产球与组合增益（原生模式不写壳定义）；纯只读汇总动作时长与取消点 |
 | resolveFallbackHits / listActionCandidateHits | 无动作帧表角色的确定性主命中降级与动作候选命中列表查询 |
@@ -24,11 +26,13 @@
 | prepareStructuredBuilds | 校验内容及配装，根据每名队员的快照汇总原始属性、命座与队伍天赋加级和条件效果 |
 | createStructuredCombatContext / evaluateStructuredHit | 用已准备配装及明确世界事实求值稳定命中/输出，检查相关覆盖缺口 |
 | evaluateAggregate | 逐贡献者求值、按声明依据排序和加权；在每个独立/联合概率状态内重排后求精确期望 |
-| computeSubstatMarginalGains / computeEffectAttributions / computeMultiplierDiff / computeCritBalance | 词条边际收益与曲线、增益边际贡献、乘区差值及双暴配比参考 |
+| computeSubstatMarginalGains / computeEffectAttributions / computeMultiplierDiff / computeCritBalance / runDamageAnalysisWorkflow | 词条边际收益与曲线、增益边际贡献、乘区差值、双暴配比参考及单段/多段伤害分析编排 |
+| createArtifactRollAnalyzer / createFiveStarRollAnalyzer | 四/五星圣遗物副词条档位统一分析内核（micro-units 整数求和、Enka 银行家舍入校验、概率分布与跨实例隔离缓存，数据表经参数注入） |
 | createFastArtifactEvaluator | 复用编译闭包与轻量求值会话（跳过追踪与热循环校验），快速评估五部位圣遗物组合 |
-| optimizeArtifacts | 面向期望伤害的指定 4 件与多组 2+2 分支定界圣遗物优化，支持启发式预筛、进度与取消 |
-| runReverseSearch / buildGroupedBuffVariables | 伤害反推引擎与 Buff 变量分组剪枝搜索（纯算法内核，无 UI 卡片依赖） |
-| analyzeDustReroll / rankDustInventory / analyzeSanctifyingElixir / analyzeUpgradeDecision / simulateFarmingEvolution / compareFarmingRoi / generateArtifacts | 统一多角色圣遗物推演内核（单人即 `actors.length === 1` 特例；覆盖启圣之尘重塑、祝圣之霜合成、胚子强化止损、刷本成长演化、N 次刷本 ROI 对比与合法五星圣遗物生成） |
+| optimizeArtifacts / optimizeTeamArtifacts / runArtifactOptimizationWorkflow | 面向期望伤害的指定 4 件与多组 2+2 单人/整队分支定界圣遗物优化及 Top-K 精确复算编排 |
+| runReverseSearch / buildGroupedBuffVariables / runReverseDamageWorkflow | 伤害反推引擎、无文案候选命中与场景矩阵编排及 Buff 变量分组剪枝搜索 |
+| analyzeDustReroll / rankDustInventory / analyzeSanctifyingElixir / analyzeUpgradeDecision / simulateFarmingEvolution / compareFarmingRoi / generateArtifacts / runProjectionWorkflow | 统一多角色圣遗物推演内核、贝叶斯 4 词条后验及 7 类推演任务编排（外部概率与档位表经参数注入） |
+| analysis/timeline（projectGlobalBuffSpans / projectActorBuffSpans / resolveTimelineBuffCore / buildActorEnergySeries / createOnFieldResolver / estimateActionTiming / summarizeTimelineDamageCore） | 时间轴 Buff 区间投影、能量序列、站场与动作时序冷却推导、敌人分段抗性及无文案多命中期望/DPS 聚合 |
 
 角色、装备和公共效果在各自的授予处定义 Buff。修饰项从持有者、受益者、精炼、天赋参数和记录的战斗事实读取数值，触发器按项目中的动作或命中筛选事件。相加和比较要求单位相容，换算先统一来源单位再乘系数。
 

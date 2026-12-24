@@ -60,6 +60,7 @@ export default defineConfig({
         manualChunks(id) {
           const normalized = id.replaceAll('\\', '/');
           if (normalized.includes('/node_modules/zrender/')) return 'viz-zrender';
+          if (normalized.includes('/node_modules/zod/')) return 'vendor-zod';
           return undefined;
         },
       },

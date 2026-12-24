@@ -107,7 +107,23 @@ export function checkTestFileGates(path, content, fail) {
   }
 }
 
-export function checkTestAstNode(path, node, ast, fail) {
+const ENGINE_SHARED_TEST_HELPERS = new Set([
+  'tests/helpers/test-fixtures.ts',
+  'tests/helpers/timeline-fixtures.ts',
+]);
+const VITEST_IMPORT_METHODS = new Set(['mock', 'doMock', 'importActual', 'importMock']);
+
+export function checkEngineTestImport(from, specifier, target, runtime, fail) {
+  const isWebTarget = target?.startsWith('src/web/') || specifier === '@leyline/web' || specifier.startsWith('@leyline/web/');
+  if (!isWebTarget) return;
+  if (from.startsWith('tests/engine/')) {
+    fail(from, `engine tests cannot import web code (${target ?? specifier}); test @leyline/engine directly`);
+  } else if (runtime && ENGINE_SHARED_TEST_HELPERS.has(from)) {
+    fail(from, `engine-shared test helper cannot have runtime import from web code (${target ?? specifier}); use import type only`);
+  }
+}
+
+export function checkTestAstNode(path, node, ast, fail, resolveLocalTarget) {
   if (path.startsWith('tests/e2e/') && ts.isIdentifier(node) && node.text === 'localStorage' && !isAllowedE2ELocalStorageAccess(node)) {
     const line = ast.getLineAndCharacterOfPosition(node.getStart(ast)).line + 1;
     fail(`${path}:${line}`, 'domain localStorage access is banned in tests/e2e; only library-preferences, inventory-density, and localStorage.clear() are allowed');
@@ -115,5 +131,17 @@ export function checkTestAstNode(path, node, ast, fail) {
   const isUnitOrWorkflow = path.startsWith('tests/engine/') || path.startsWith('tests/workflows/');
   if (isUnitOrWorkflow && ts.isCallExpression(node)) {
     checkTestCallTimeout(path, node, ast, fail);
+  }
+  if ((path.startsWith('tests/engine/') || ENGINE_SHARED_TEST_HELPERS.has(path))
+    && ts.isCallExpression(node)
+    && ts.isPropertyAccessExpression(node.expression)
+    && ts.isIdentifier(node.expression.expression)
+    && node.expression.expression.text === 'vi'
+    && VITEST_IMPORT_METHODS.has(node.expression.name.text)) {
+    const arg = node.arguments[0];
+    if (arg && ts.isStringLiteralLike(arg)) {
+      const target = arg.text.startsWith('.') && resolveLocalTarget ? resolveLocalTarget(path, arg.text) : undefined;
+      checkEngineTestImport(path, arg.text, target, true, fail);
+    }
   }
 }
