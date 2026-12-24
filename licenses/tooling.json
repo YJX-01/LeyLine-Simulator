@@ -6,17 +6,17 @@
       "license": "MIT-CMU",
       "homepage": "https://python-pillow.github.io/",
       "usage": "离线图标解码、缩放与 WebP 编码工具。",
-      "licenseFile": "licenses/tooling/Pillow/LICENSE",
+      "licenseFile": "licenses/upstream/pillow.txt",
       "licenseSha256": "4f7866a74802c6326f81faff59a56546b6aec2b10b91973e0e9308de95e79857"
     }
   ],
   "hostTools": [
     {
       "name": "Node.js",
-      "version": "22.12+；CI 使用 24",
+      "version": "24+",
       "license": "MIT 与随附组件许可",
       "url": "https://github.com/nodejs/node/blob/main/LICENSE",
-      "usage": "开发命令运行环境；桌面内嵌版本见 Electron 组件声明。"
+      "usage": "开发、构建与测试运行环境；桌面内嵌版本见 Electron 组件声明。"
     },
     {
       "name": "pnpm",
@@ -30,7 +30,7 @@
       "version": "3.x",
       "license": "PSF-2.0 与随附组件许可",
       "url": "https://docs.python.org/3/license.html",
-      "usage": "离线素材与数据维护脚本运行环境。"
+      "usage": "离线素材采集与压缩脚本运行环境。"
     }
   ]
 }

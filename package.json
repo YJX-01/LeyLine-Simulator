@@ -1,6 +1,7 @@
 {
   "name": "leyline-simulator",
   "private": true,
+  "license": "LicenseRef-MITNC-1.0",
   "type": "module",
   "version": "0.6.0",
   "packageManager": "pnpm@11.3.0",

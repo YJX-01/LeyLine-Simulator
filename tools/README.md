@@ -93,6 +93,6 @@
 
 ### 许可与指纹
 
-[第三方许可入口](../licenses/README.md)记录原件、分发包及声明。构建将许可同步到 `.cache/public/licenses`，按实际模块生成 `bundled-packages.json`。桌面包保留 Electron 自带的两份许可原件。
+[外部许可与鸣谢](../licenses/NOTICE.md)记录原件、分发包及声明。构建将许可与根 `LICENSE` 同步到 `.cache/public/licenses`，按实际模块生成 `bundled-packages.json`。桌面包保留 Electron 自带的两份许可原件。
 
 生成时计算资源缓存修订和交付指纹。承诺采用的来源记录使用路径、身份、别名与来源版本。网页交付清单包含源码、验收证据、版本和站点文件摘要。

@@ -7,8 +7,9 @@ import { sourceFingerprint } from '../../lib/catalog/source-fingerprint.mjs';
 import { REPO_ROOT, readJson, repoPath, sha256, walkFiles, writeJsonAtomic } from '../../lib/shared/repo.mjs';
 
 const REQUIRED_NOTICES = [
-  'licenses/THIRD_PARTY_NOTICES.md',
-  'licenses/npm-LICENSES.txt',
+  'licenses/LICENSE',
+  'licenses/NOTICE.md',
+  'licenses/npm-licenses.txt',
   'licenses/bundled-packages.json',
 ];
 

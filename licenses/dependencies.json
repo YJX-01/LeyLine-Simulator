@@ -26,9 +26,9 @@
     ],
     "workspace": "df9b59709acc1e0522a6a33d468e6a162d87373498f39b7a485777bc36432631"
   },
-  "scope": "pnpm installed dependency graph including development/optional platform packages; SPDX declarations from package.json; complete upstream notices are archived in npm-LICENSES.txt",
+  "scope": "pnpm installed dependency graph including development/optional platform packages; SPDX declarations from package.json; complete upstream notices are archived in npm-licenses.txt",
   "archives": {
-    "npm-LICENSES.txt": "beb850c75a1c20e9fa279af5b0ac3972da851d30f2ee89f8353aa74756ea5c2e"
+    "npm-licenses.txt": "1760be4b3a9c0a4ad24408ebb5e306a0bcbc397392585edda39420b16a1f2268"
   },
   "summary": {
     "packages": 199,

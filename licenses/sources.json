@@ -2,82 +2,12 @@
   "formatVersion": 1,
   "sources": [
     {
-      "id": "genshin-optimizer",
-      "name": "Genshin Optimizer / frzyc 与贡献者",
-      "url": "https://github.com/frzyc/genshin-optimizer",
-      "version": "aa908fd1d3d9f64fcc11704c748915a109a8f3b8",
-      "license": "MIT（路径代码）；游戏图像权利另计",
-      "usage": "实际复用普通属性和部位的SVG路径；部分装备、技能、命座、反应图使用该库镜像。",
-      "licenseFile": "licenses/sources/genshin-optimizer/LICENSE",
-      "licenseSha256": "6c51d31f2009cda50d5112c2870e4a4d37696f2d5b29fa601b5ef186f4a5d11c"
-    },
-    {
-      "id": "yatta-stat-icons",
-      "name": "Yatta / Project Amber 与贡献者",
-      "url": "https://gi.yatta.moe/chs/archive/avatar",
-      "version": "https://gi.yatta.moe/js/app.811bc44c.js",
-      "license": "上游脚本中的独立SVG素材许可声明待补核",
-      "usage": "静态提取FIGHT_PROP_ATTACK_PERCENT、FIGHT_PROP_HP_PERCENT、FIGHT_PROP_DEFENSE_PERCENT三份原始SVG路径，统一到128px画布并保留透明区域；模块标识及来源版本见assets/manifest.json。"
-    },
-    {
       "id": "anime-game-data",
       "name": "DimbreathBot/AnimeGameData 镜像与贡献者",
       "url": "https://github.com/DimbreathBot/AnimeGameData",
       "version": "bd35e243fa436f141f015cf221a6e19d0c34b7ca",
       "license": "独立仓库许可缺失；游戏数据与文本权利归 miHoYo / HoYoverse",
-      "usage": "主数据源原始数值与文本快照：角色、武器、套装、成长曲线、突破、天赋参数、圣遗物主副词条档位、Enka 技能顺序、等级系数及能力机制摘录。"
-    },
-    {
-      "id": "genshin-db",
-      "name": "genshin-db / theBowja 与贡献者",
-      "url": "https://github.com/theBowja/genshin-db",
-      "version": "8e5badd60b5d894284ccc927a56c9683529d2592",
-      "license": "MIT；游戏内容权利另计",
-      "usage": "历史交叉核对与早先保留图标映射记录（主数据源已切换至 DimbreathBot/AnimeGameData）。",
-      "licenseFile": "licenses/sources/genshin-db/LICENSE",
-      "licenseSha256": "9b4edf56612dd31a97ade0d2d408154eb2e3dcf620f5b832fefec036ba9b50e1"
-    },
-    {
-      "id": "mona",
-      "name": "莫娜占卜铺 / wormtql、TwiceDrop 与社区贡献者",
-      "url": "https://github.com/TwiceDrop/genshin_artifact",
-      "version": "589ac6919057709924c0c20d5a9d673fe9b0be1a；早期图片与格式另见逐图清单",
-      "license": "MIT（代码/元数据）；游戏图像权利另计",
-      "usage": "参考莫娜导出 JSON 格式、套装别名表与交互语义，并保留早先采样的头像、圣遗物与元素图标来源。",
-      "licenseFile": "licenses/sources/mona/LICENSE",
-      "licenseSha256": "ef3096c349dde56611cd40bf1cf8afd0b01d7c847c3df672baf6be1e514f0fd6"
-    },
-    {
-      "id": "path-of-genshin",
-      "name": "PathOfGenshin/resources",
-      "url": "https://github.com/PathOfGenshin/resources",
-      "version": "015a2493b5672b28576ab78ffbcffde2ea0c9844",
-      "license": "仓库代码 GPL-3.0；游戏图片权利另计",
-      "usage": "实际使用游戏图像镜像：原生增益/反应符号及部分旧图片。"
-    },
-    {
-      "id": "genshin-wiki-map",
-      "name": "GenshinWikiMap / CMHopeSunshine 与贡献者",
-      "url": "https://github.com/CMHopeSunshine/GenshinWikiMap",
-      "version": "7fafe2e18011008d47e347f0f68216d05da0c1f1",
-      "license": "仓库代码 GPL-3.0；游戏图片权利另计",
-      "usage": "实际使用五种通用普攻原始图像，各角色通过索引共用。"
-    },
-    {
-      "id": "enka",
-      "name": "Enka.Network / EnkaNetwork 与贡献者",
-      "url": "https://github.com/EnkaNetwork/API-docs",
-      "version": "b94bc40528941126590e0eefb0f03278e7a44ec8",
-      "license": "独立资料许可待补核；接口按上游规则使用",
-      "usage": "实际使用公开展柜服务、接口协议文档、角色/技能兼容身份映射及部分图片地址；遵守其缓存 TTL 和请求约束。"
-    },
-    {
-      "id": "kqm",
-      "name": "KeqingMains / Theorycrafting Library 社区",
-      "url": "https://github.com/KQM-git/TCL",
-      "version": "7fb4e7d54d38e9e7549f778ac9bdcfc626c646d5",
-      "license": "机制研究引用",
-      "usage": "历史机制依据与证据交叉核对参考（当前战斗公式与机制已统一至 Meropide，等级系数已由 AnimeGameData 接替）；具体引用见 tools/data/README.md#计算支持与验证资料。"
+      "usage": "当前主游戏数据源：角色、武器、套装、成长曲线、突破、天赋参数、圣遗物主副词条档位、Enka 技能顺序与反应等级系数。"
     },
     {
       "id": "meropide",
@@ -85,23 +15,17 @@
       "url": "https://meropide.cn/chs/",
       "version": "原文快照与 URL 见 tools/data/references.json",
       "license": "机制研究引用",
-      "usage": "统一战斗公式、反应机制与全角色 theorycraft 资料来源。"
+      "usage": "当前统一战斗公式、元素反应机制与全角色 theorycraft 资料来源。"
     },
     {
-      "id": "hoyoverse",
-      "name": "miHoYo / HoYoverse",
-      "url": "https://genshin.hoyoverse.com/",
-      "version": "逐图URL、来源版本与转换记录见assets/manifest.json",
-      "license": "游戏内容版权归 miHoYo / HoYoverse 及相关权利人",
-      "usage": "角色、武器、圣遗物、元素、技能美术、游戏名称与资料。"
-    },
-    {
-      "id": "legacy-data",
-      "name": "仓库历史常量输入",
-      "url": null,
-      "version": "历史输入已归档；当前内容依据见tools/data/README.md#内容与装备来源",
-      "license": "独立上游许可和作者记录待补核",
-      "usage": "历史常量用于兼容性与数值输入；"
+      "id": "genshin-optimizer",
+      "name": "Genshin Optimizer / frzyc 与贡献者",
+      "url": "https://github.com/frzyc/genshin-optimizer",
+      "version": "aa908fd1d3d9f64fcc11704c748915a109a8f3b8",
+      "license": "MIT（路径代码）；游戏图像权利另计",
+      "usage": "复用普通属性和部位 SVG 路径；装备、技能、命座与角色图标使用该库镜像。",
+      "licenseFile": "licenses/upstream/genshin-optimizer.txt",
+      "licenseSha256": "6c51d31f2009cda50d5112c2870e4a4d37696f2d5b29fa601b5ef186f4a5d11c"
     },
     {
       "id": "miao-plugin",
@@ -109,18 +33,68 @@
       "url": "https://github.com/yoimiya-kokomi/miao-plugin",
       "version": "9d8972c2b060ede67d1b0dc7565abb4fe39b3aa7",
       "license": "MIT",
-      "usage": "从默认 usefulAttr 表提取非零有效副词条组；不采用评分权重或角色自定义规则。",
-      "licenseFile": "licenses/sources/miao-plugin/LICENSE",
+      "usage": "提取角色默认有效副词条组与默认白值基准；不采用评分权重或角色自定义规则。",
+      "licenseFile": "licenses/upstream/miao-plugin.txt",
       "licenseSha256": "6c10db94c2446a85a25c2bbffc6d33c4db0f8f22ed4b19e7697736381eb62fb1"
+    },
+    {
+      "id": "mona",
+      "name": "莫娜占卜铺 / wormtql、TwiceDrop 与社区贡献者",
+      "url": "https://github.com/TwiceDrop/genshin_artifact",
+      "version": "589ac6919057709924c0c20d5a9d673fe9b0be1a",
+      "license": "MIT（代码/元数据）；游戏图像权利另计",
+      "usage": "支持莫娜导出 JSON 格式、套装别名表与导入交互语义，以及部分图标镜像。",
+      "licenseFile": "licenses/upstream/mona.txt",
+      "licenseSha256": "ef3096c349dde56611cd40bf1cf8afd0b01d7c847c3df672baf6be1e514f0fd6"
+    },
+    {
+      "id": "yatta-stat-icons",
+      "name": "Yatta / Project Amber 与贡献者",
+      "url": "https://gi.yatta.moe/chs/archive/avatar",
+      "version": "https://gi.yatta.moe/js/app.811bc44c.js",
+      "license": "上游脚本中的独立 SVG 素材许可未声明",
+      "usage": "提取 FIGHT_PROP_ATTACK_PERCENT、FIGHT_PROP_HP_PERCENT、FIGHT_PROP_DEFENSE_PERCENT 三份原始百分比属性 SVG 路径。"
+    },
+    {
+      "id": "enka",
+      "name": "Enka.Network / EnkaNetwork 与贡献者",
+      "url": "https://github.com/EnkaNetwork/API-docs",
+      "version": "b94bc40528941126590e0eefb0f03278e7a44ec8",
+      "license": "遵循上游接口与缓存规则；固定资料独立许可未声明",
+      "usage": "接入公开展柜服务、接口协议文档、角色/技能兼容身份映射及部分图标镜像。"
+    },
+    {
+      "id": "path-of-genshin",
+      "name": "PathOfGenshin/resources",
+      "url": "https://github.com/PathOfGenshin/resources",
+      "version": "015a2493b5672b28576ab78ffbcffde2ea0c9844",
+      "license": "仓库代码 GPL-3.0；游戏图片权利另计",
+      "usage": "使用其整理的原生增益/反应符号及部分图标镜像。"
+    },
+    {
+      "id": "genshin-wiki-map",
+      "name": "GenshinWikiMap / CMHopeSunshine 与贡献者",
+      "url": "https://github.com/CMHopeSunshine/GenshinWikiMap",
+      "version": "7fafe2e18011008d47e347f0f68216d05da0c1f1",
+      "license": "仓库代码 GPL-3.0；游戏图片权利另计",
+      "usage": "使用五种通用普攻原始图标，各角色通过索引共用。"
     },
     {
       "id": "openclipart-celtic-vine",
       "name": "Anonymous / Openclipart — celtic vine corner",
       "url": "https://openclipart.org/detail/12699/celtic-vine-corner-by-anonymous-12699",
       "version": "Openclipart 12699; original SVG SHA-256 a52814b45c78b78f1cfa54e3c1f761f108df727e87b7636e8f1bdbee81c30194",
-      "license": "CC0-1.0 / public domain",
+      "license": "CC0-1.0 / Public Domain",
       "licenseUrl": "https://openclipart.org/share",
-      "usage": "用户于2026-11-09选用的页角藤结SVG；保留曲线与转角构型，改为单色透明镂空，删除编辑器元数据。"
+      "usage": "页角藤结装饰 SVG（assets/ui/ornaments/knot-corner.svg），改为单色透明镂空并去除编辑器元数据。"
+    },
+    {
+      "id": "hoyoverse",
+      "name": "miHoYo / HoYoverse",
+      "url": "https://genshin.hoyoverse.com/",
+      "version": "逐图 URL 与来源记录见 assets/manifest.json",
+      "license": "游戏内容版权归 miHoYo / HoYoverse 及相关权利人",
+      "usage": "原神角色、武器、圣遗物、元素、技能美术原图与游戏名称/资料。"
     }
   ]
 }

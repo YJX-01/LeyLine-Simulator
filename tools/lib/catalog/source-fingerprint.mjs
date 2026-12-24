@@ -20,8 +20,7 @@ const FINGERPRINT_DIRS = [
 ];
 
 const FINGERPRINT_FILES = [
-  'THIRD_PARTY_NOTICES.md',
-  'CREDITS.md',
+  'LICENSE',
   'package.json',
   'src/web/package.json',
   'src/web/README.md',

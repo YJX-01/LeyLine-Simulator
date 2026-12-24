@@ -16,7 +16,7 @@ const importers = [
   'src/game-data/package.json',
 ];
 const groups = ['dependencies', 'devDependencies', 'optionalDependencies'];
-const legalFiles = ['THIRD_PARTY_NOTICES.md', 'CREDITS.md'];
+const legalFiles = ['LICENSE'];
 
 const ARCHIVE_HEADER = [
   'Third-party npm licenses and notices. Original texts are preserved below.',
@@ -144,7 +144,7 @@ async function readPriorNotices() {
     : null;
   const priorRecords = new Map((priorInventory?.packages ?? []).map(pkg => [pkg.id, pkg]));
   const priorBlocks = new Map();
-  const archivePath = resolve(canonical, 'npm-LICENSES.txt');
+  const archivePath = resolve(canonical, 'npm-licenses.txt');
   if (existsSync(archivePath)) {
     const priorArchive = await readFile(archivePath, 'utf8');
     const parts = priorArchive.split(/\n\n(?=========== )/);
@@ -180,7 +180,7 @@ function formatNoticeColumn(item) {
     return '仅包声明 / README，原文缺口';
   }
   const familyNote = item.noticeSource ? '（同版本上游家族）' : '';
-  return `[许可与声明](npm-LICENSES.txt)${familyNote}`;
+  return `[许可与声明](npm-licenses.txt)${familyNote}`;
 }
 
 async function captureNotices(treeArg) {
@@ -271,8 +271,8 @@ async function captureNotices(treeArg) {
     formatVersion: 1,
     inputs: await computeFingerprint(),
     scope: 'pnpm installed dependency graph including development/optional platform packages; '
-      + 'SPDX declarations from package.json; complete upstream notices are archived in npm-LICENSES.txt',
-    archives: { 'npm-LICENSES.txt': sha256(archiveText) },
+      + 'SPDX declarations from package.json; complete upstream notices are archived in npm-licenses.txt',
+    archives: { 'npm-licenses.txt': sha256(archiveText) },
     summary: {
       packages: records.length,
       directPackages: records.filter(item => item.direct.length).length,
@@ -285,7 +285,7 @@ async function captureNotices(treeArg) {
 
   await mkdir(canonical, { recursive: true });
   writeJsonAtomic(resolve(canonical, 'dependencies.json'), inventory);
-  await writeFile(resolve(canonical, 'npm-LICENSES.txt'), archiveText);
+  await writeFile(resolve(canonical, 'npm-licenses.txt'), archiveText);
 
   const table = [
     '# 依赖与许可证清单',

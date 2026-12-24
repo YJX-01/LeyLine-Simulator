@@ -23,8 +23,8 @@ game保存游戏图标及唯一正式矢量，ui保存装饰。[manifest.json](m
 
 ## 权属与装饰
 
-游戏原画及图标权属归 miHoYo/HoYoverse 及相关权利人。普通属性和部位矢量采用 Genshin Optimizer 的 MIT 资源，许可原文在 licenses/sources/genshin-optimizer。三份百分比图标来自 Yatta，许可状态为 upstream-unspecified。
+游戏原画及图标权属归 miHoYo/HoYoverse 及相关权利人。普通属性和部位矢量采用 Genshin Optimizer 的 MIT 资源，许可原文在 licenses/upstream/genshin-optimizer.txt。三份百分比图标来自 Yatta，许可状态为 upstream-unspecified。
 
-页角藤结来自Anonymous/Openclipart，CC0，来源https://openclipart.org/detail/12699/celtic-vine-corner-by-anonymous-12699及https://openclipart.org/share。署名见CREDITS.md，许可与分发记录见licenses/sources.json。
+页角藤结来自Anonymous/Openclipart，CC0，来源https://openclipart.org/detail/12699/celtic-vine-corner-by-anonymous-12699及https://openclipart.org/share。署名与许可归档见[外部许可与鸣谢](../licenses/NOTICE.md)及[来源清单](../licenses/sources.json)。
 
 关闭、Line/Ribbon凯尔特图形、页角及收藏的具体已确认表现见[交互契约](../src/web/README.md#已确认交互契约)，通用颜色与字号见[视觉规范](../docs/interface.md#视觉与交互规范)。
