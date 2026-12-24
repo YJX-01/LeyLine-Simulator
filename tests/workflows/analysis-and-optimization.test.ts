@@ -1,14 +1,14 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { effectScope, reactive } from 'vue';
 import {
-  STANDARD_FIVE_STAR_ROLL_STEPS,
-  applyCalculatorBuffs,
   calculatorCritProject,
   enableCalculatorBuff,
   evaluateTimeline,
+  forceExpectedCritProject,
   prepareCalculatorEvaluationProject,
   resolveBuffSelection,
   spawnBuffsForRecords,
+  STANDARD_FIVE_STAR_ROLL_STEPS,
 } from '@leyline/engine';
 import {
   DATA_VERSION,
@@ -35,7 +35,6 @@ import { buildRollSteps, useDamageAnalysis } from '../../src/web/src/composables
 import {
   collectEquippedOutsideTeamIds,
   filterOptimizationCandidates,
-  forceExpectedCritProject,
   runArtifactOptimization,
 } from '../../src/web/src/domain/analysis/optimization';
 import {
@@ -45,6 +44,7 @@ import {
 import { runVisualizationAnalysis } from '../../src/web/src/domain/analysis/visualization';
 import type { AnalysisWorkerRequest, AnalysisWorkerResponse } from '../../src/web/src/domain/analysis/worker-protocol';
 import {
+  applyCalculatorBuffs,
   calculatorBuffChoices,
   createDamageCalculation,
 } from '../../src/web/src/domain/calculator';

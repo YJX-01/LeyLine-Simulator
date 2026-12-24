@@ -79,7 +79,7 @@ export interface ArtifactOptimizeResult {
   message?: string;
 }
 
-export interface TeamActorOptimizeSpec {
+interface TeamActorOptimizeSpec {
   actorId: string;
   /** Optional explicit set constraint; when omitted under fixed-existing-sets preset, derived from current build. */
   setConstraint?: OptimizerSetConstraint;

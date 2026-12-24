@@ -13,9 +13,8 @@ import {
 import { formatAnalysisProgressPhase } from '../../composables/analysis/use-analysis-worker';
 import type {
   ProjectionProgressPayload,
-  RoiCompareTaskPayload,
+  ProjectionTaskFor,
   TeamActorInputOption,
-  TeamRoiCompareTaskPayload,
 } from '../../domain/projection/types';
 import EChartCanvas from '../charts/EChartCanvas.vue';
 import { formatCompactDamage, formatExactInteger, formatSharePct } from '../charts/echarts-theme';
@@ -77,8 +76,8 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  run: [options: Omit<RoiCompareTaskPayload, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets' | 'inventory'>];
-  'run-team': [options: Omit<TeamRoiCompareTaskPayload, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets' | 'inventory'>];
+  run: [options: Omit<ProjectionTaskFor<'roi'>, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets' | 'inventory'>];
+  'run-team': [options: Omit<ProjectionTaskFor<'team-roi'>, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets' | 'inventory'>];
   cancel: [];
   clear: [];
 }>();

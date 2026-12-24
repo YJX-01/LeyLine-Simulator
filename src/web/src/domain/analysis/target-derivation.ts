@@ -17,10 +17,10 @@ import { calculationArtifact, resolveBuildEquipment } from '../account/build-sna
 import { calculatorHitChoices, resolveDamagePresentation } from '../calculator';
 import { damageFamilyLabel, recordLabel } from '../shared/workbench-labels';
 import { stripSeparatorDot } from '../timeline';
-import { collectEquippedOutsideTeamIds, forceExpectedCritProject } from './optimization';
+import { collectEquippedOutsideTeamIds } from './optimization';
 import type { OptimizationCandidateView, TimelineAnalysisScope, TimelineAnalysisTimeRange } from './types';
 
-export { collectEquippedOutsideTeamIds, forceExpectedCritProject };
+export { collectEquippedOutsideTeamIds };
 
 type DocumentTimelineRecord = DamageCalculatorDocument['project']['timeline'][number];
 type DocumentActor = DamageCalculatorDocument['project']['candidate']['actors'][number];

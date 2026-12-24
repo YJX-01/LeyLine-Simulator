@@ -19,14 +19,16 @@ import {
 import {
   analyzeDustReroll,
   analyzeSanctifyingElixir,
+  computeInitialFourLinePosterior,
+  convertArtifactToProjectionInput,
   createArtifactRollAnalyzer,
   createFiveStarRollAnalyzer,
   generateArtifacts,
   maxSingleSubstatRolls,
   presetEnhanceStrategy,
   rankDustInventory,
+  runProjectionWorkflow,
   simulateFarmingEvolution,
-  type ArtifactRollAnalyzer,
   type FastArtifactPiece,
   type ProjectionArtifactInput,
 } from '@leyline/engine';
@@ -163,9 +165,7 @@ describe('artifact projection: roll distributions, farming expectation, reroll, 
   });
 
   it('reconstructs exact 4-tier substat distributions, rejects invalid affix IDs, and enumerates legal values', () => {
-    const rollAnalyzer: ArtifactRollAnalyzer = createArtifactRollAnalyzer(getArtifactRollTable());
-    const fiveStar = createFiveStarRollAnalyzer(substatTiers);
-    expect(maxSingleSubstatRolls(5, 20)).toBe(6);
+    const rollAnalyzer = createArtifactRollAnalyzer(getArtifactRollTable());
     const piece = makePiece({
       substats: [
         { stat: 'defense', value: 37 },
@@ -188,7 +188,6 @@ describe('artifact projection: roll distributions, farming expectation, reroll, 
     expect(dist.candidates.find(c => c.tiers.join(',') === '1,0,1,0')!.probability).toBeCloseTo(2 / 3, 12);
 
     const fullDists = rollAnalyzer.reconstructArtifactDistributions(makePiece());
-    expect(fullDists).toEqual(fiveStar.reconstructArtifactDistributions(makePiece()));
     expect(fullDists.map(d => d?.rolls)).toEqual([[2], [3], [2], [1]]);
     expect(rollAnalyzer.reconstructSubstatDistribution('critRate', 0.08, 5, [1])).toBeUndefined();
     expect(rollAnalyzer.legalSubstatDisplayValues('critRate', 5, 1)).toEqual([0.027, 0.031, 0.035, 0.039]);
@@ -377,5 +376,98 @@ describe('artifact projection: roll distributions, farming expectation, reroll, 
       const parsed = artifactItemSchema.parse(out.item);
       expect(parsed.substats.reduce((s, sub) => s + (sub.rolls ?? 0), 0)).toBe(9);
     }
+  });
+
+  it('unifies 4/5-star roll analysis with Enka banker rounding, tolerant fallback, and instance isolation', () => {
+    const rollAnalyzer = createArtifactRollAnalyzer(getArtifactRollTable());
+    const fiveStar = createFiveStarRollAnalyzer(substatTiers);
+    expect(maxSingleSubstatRolls(5, 20)).toBe(6);
+    expect(maxSingleSubstatRolls(4, 16)).toBe(4);
+    expect(rollAnalyzer.exactRollValue('critDamage', 5, [1, 1, 1, 0])).toBeCloseTo(0.1865, 12);
+
+    // Enka half-to-even display values without tiers: 5.25% -> 5.2% (0.052), 18.65% -> 18.6% (0.186).
+    const enkaBankerPiece: ArtifactItem = {
+      id: 'enka-banker',
+      setId: glad.id,
+      slot: 'flower',
+      rarity: 5,
+      level: 20,
+      mainStat: 'hp',
+      substats: [
+        { stat: 'attackPercent', value: 0.052 },
+        { stat: 'critDamage', value: 0.186 },
+        { stat: 'critRate', value: 0.070 },
+        { stat: 'elementalMastery', value: 42 },
+      ],
+    };
+    const strictDists = rollAnalyzer.reconstructArtifactDistributions(enkaBankerPiece);
+    expect(strictDists).toEqual(fiveStar.reconstructArtifactDistributions(enkaBankerPiece));
+    expect(strictDists[0]!.candidates[0].value).toBeCloseTo(0.0525, 12);
+    expect(strictDists[1]!.rolls).toContain(3);
+
+    const converted = convertArtifactToProjectionInput('enka-banker', enkaBankerPiece, mainTable, {
+      probability,
+      substatTiers,
+      rollAnalyzer,
+    })!;
+    // 1 + 3 + 2 + 2 = 8 rolls at +20 => deterministically a 3-liner (posterior = 0, not undefined).
+    expect(converted.initialFourLineProbability).toBe(0);
+    expect(converted.substats[1].baseRollDistribution?.length).toBeGreaterThan(0);
+
+    // Corrupted substat breaks joint roll-sum validation: strict returns undefined, tolerant falls back per-substat.
+    const brokenJoint: ArtifactItem = {
+      ...enkaBankerPiece,
+      substats: [...enkaBankerPiece.substats.slice(0, 3), { stat: 'elementalMastery', value: 999 }],
+    };
+    expect(rollAnalyzer.reconstructArtifactDistributions(brokenJoint).every(d => d === undefined)).toBe(true);
+    const tolerantDists = rollAnalyzer.reconstructArtifactDistributions(brokenJoint, { tolerant: true });
+    expect(tolerantDists.slice(0, 3).every(Boolean)).toBe(true);
+    expect(tolerantDists[3]).toBeUndefined();
+
+    // Cross-roll Enka banker rounding collision: 5* critRate 5-roll 19.45% -> Enka 19.4% collides with 6-roll half-up 19.4%.
+    const crossRollCollision: ArtifactItem = {
+      id: 'enka-cross-roll-collision',
+      setId: glad.id,
+      slot: 'flower',
+      rarity: 5,
+      level: 20,
+      mainStat: 'hp',
+      substats: [
+        { stat: 'critRate', value: 0.194 },
+        { stat: 'critDamage', value: 0.140 },
+        { stat: 'attackPercent', value: 0.053 },
+        { stat: 'elementalMastery', value: 21 },
+      ],
+    };
+    const collisionDists = rollAnalyzer.reconstructArtifactDistributions(crossRollCollision);
+    expect(collisionDists.every(Boolean)).toBe(true);
+    expect(collisionDists[0]!.rolls).toEqual([5]);
+    expect(collisionDists[0]!.candidates.some(c => Math.abs(c.value - 0.1945) <= 1e-6)).toBe(true);
+    expect(computeInitialFourLinePosterior(crossRollCollision, collisionDists, probability.initialFourLineProbability.domain)).toBe(1);
+
+    const wfOut = runProjectionWorkflow(
+      {
+        subkind: 'dust-rank',
+        target: { source: 'calculator', project, actorId, recordIds: [recordId] },
+        actorId,
+        candidateSets: [glad, shime],
+        setConstraint: { mode: 'any' },
+        inventory: [{ id: crossRollCollision.id, artifact: crossRollCollision }],
+        guaranteeTier: 2,
+      },
+      { probability, substatTiers, rollAnalyzer },
+    );
+    expect(wfOut.subkind).toBe('dust-rank');
+    if (wfOut.subkind === 'dust-rank') expect(wfOut.data.entries.length).toBeGreaterThanOrEqual(1);
+
+    // Precomputed caches stay strictly isolated per analyzer instance.
+    const custom = createArtifactRollAnalyzer({
+      '501': { stat: 'critRate', value: 0.05, rarity: 5 },
+      '502': { stat: 'critRate', value: 0.06, rarity: 5 },
+      '503': { stat: 'critRate', value: 0.07, rarity: 5 },
+      '504': { stat: 'critRate', value: 0.08, rarity: 5 },
+    });
+    expect(custom.legalSubstatDisplayValues('critRate', 5, 1)).toEqual([0.05, 0.06, 0.07, 0.08]);
+    expect(rollAnalyzer.legalSubstatDisplayValues('critRate', 5, 1)).toEqual([0.027, 0.031, 0.035, 0.039]);
   });
 });

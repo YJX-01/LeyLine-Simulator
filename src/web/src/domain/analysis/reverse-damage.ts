@@ -1,54 +1,38 @@
 import {
-  buildGroupedBuffVariables,
-  calculatorAbsorbedElementSpec,
+  SINGLE_CONTRIBUTOR_LUNAR_ELEMENTS,
+  appendSingleContributorReaction,
   calculatorBuffChecked,
-  calculatorCritProject,
   calculatorFactValue,
-  calculatorHitElement,
   calculatorIntervals,
-  calculatorPartyInfusionOptions,
-  calculatorPersonalInfusion,
-  evaluateTimeline,
+  cloneReverseDamage,
+  emptyReverseDamageRequest,
+  estimateReverseSearchSpacePure,
   getAtomStackField,
   linkedBuffAtomKeys,
-  prepareCalculatorEvaluationProject,
+  makeReverseBaseProject,
   reconcileCalculatorHitState,
-  reconcileTeammateCalculatorEffects,
-  resolveLinkedAtomLocks,
-  runReverseSearch,
+  runReverseDamageWorkflow,
   withCurrentConditions,
-  writeCalculatorPersonalInfusion,
   type ReverseBuffAssignment,
   type ReverseBuffAtom,
   type ReverseBuffChoice,
   type ReverseBuffLock,
-  type ReverseScenarioInput,
-  type ReverseSearchMatch,
+  type ReverseScenarioSpec,
   type ReverseSearchProgress,
-  type SingleContributorReaction,
+  type ReverseWorkflowMatch,
 } from '@leyline/engine';
 import { stellarSwirlCoefficients } from '@leyline/game-data/calculation-library';
 import {
-  DEFAULT_COMBAT_BASELINE,
   createTalentRankReader,
   definitionKey,
   findBuildHit,
   isTransformative,
-  partyInfusionFact,
   projectSchema,
-  putHitFact,
   transformativeElements,
-  transformativeFamilies,
-  talentInputMaximum,
-  type CalculationBundle,
-  type CombatFrame,
   type DamageCalculatorDocument,
   type DamageRequest,
-  type Element,
   type Project,
-  type ProjectReaction,
 } from '@leyline/schema';
-import { authoredHit, hitOrdinaryReactions } from '@leyline/schema/hit-bindings';
 import {
   buffDisplayName,
   buffOriginTone,
@@ -56,7 +40,6 @@ import {
   buildCalculatorFactFields,
   calculatorBuffChoices,
   calculatorHitChoices,
-  emptyDamageRequest,
   isBuffCardLocked,
   reactionNames,
   stellarStages,
@@ -64,16 +47,13 @@ import {
   type CalculatorBuffCard,
   type CalculatorHitChoice,
 } from '../calculator';
-import { addSingleContributorReaction, singleContributorLunarElements } from '../workbench/project-mutations';
 import { damageFamilyLabel, realElementLabel } from '../shared/workbench-labels';
 import type {
   ReverseActiveBuffSummary,
-  ReverseDamageGroupFilter,
   ReverseDamageInput,
   ReverseDamageMatch,
   ReverseDamageResult,
   ReverseLockedHit,
-  ReverseOrdinaryReaction,
   ReverseSearchEstimate,
 } from './types';
 
@@ -82,58 +62,15 @@ interface ReverseDamageHooks {
   shouldAbort?: () => boolean;
 }
 
-const LUNAR_FAMILIES = Object.keys(singleContributorLunarElements) as (keyof typeof singleContributorLunarElements)[];
-
-interface ScenarioMeta {
-  id: string;
-  hitChoice?: CalculatorHitChoice;
-  standalone?: { family: SingleContributorReaction; element: ProjectReaction['element']; coefficient?: number; stageName?: string };
-  label: string;
-  element: Element;
-  crit: 'critical' | 'noncritical';
-  reaction: ReverseOrdinaryReaction;
-  infusionLabel?: string;
-  hitInputSummary?: string;
-  input: ReverseScenarioInput;
-}
-
-const cloneDamage = (damage: DamageRequest): DamageRequest => ({
-  ...damage,
-  hit: { ...damage.hit, definition: { ...damage.hit.definition } },
-  ...(damage.facts ? { facts: damage.facts.map(row => ({ subject: row.subject, values: { ...row.values } })) } : {}),
-  ...(damage.effectApplications ? { effectApplications: damage.effectApplications.map(app => ({ ...app })) } : {}),
-  ...(damage.reaction && damage.reaction !== 'none' ? { reaction: { ...damage.reaction } } : {}),
+const ENGINE_STELLAR_STAGES = stellarStages.flatMap(stage => {
+  const coefficient = stellarSwirlCoefficients[stage.id];
+  return coefficient !== undefined ? [{ id: stage.id, element: stage.element, coefficient }] : [];
 });
 
-const shallowCloneProject = (project: Project): Project => ({
-  ...project,
-  timeline: project.timeline.map(entry => ({
-    ...entry,
-    ...(entry.damage ? { damage: cloneDamage(entry.damage) } : {}),
-    ...(entry.reactionEvent ? { reactionEvent: structuredClone(entry.reactionEvent) } : {}),
-    ...(entry.facts ? { facts: structuredClone(entry.facts) } : {}),
-  })),
-  buffs: (project.buffs ?? []).map(buff => ({ ...buff, buff: { ...buff.buff } })),
-  effectRevisions: project.effectRevisions?.map(rev => ({ ...rev })),
-});
-
-const makeBaseProject = (project: Project): Project => ({
-  ...project,
-  timeline: [],
-  buffs: [],
-  effectRevisions: undefined,
-  combatBaseline: { ...DEFAULT_COMBAT_BASELINE, ...project.combatBaseline },
-  ...(project.timing ? { timing: { ...project.timing, autoExpand: false } } : {}),
-});
+const STELLAR_STAGE_NAME_BY_ID = new Map<string, string>(stellarStages.map(stage => [stage.id, stage.name]));
 
 const actorNameMap = (project: Project) =>
   new Map(project.candidate.actors.map(m => [m.id, m.build?.character.identity.name ?? m.name ?? m.id]));
-
-const matchesGroup = (group: ReverseDamageGroupFilter, filter?: readonly ReverseDamageGroupFilter[]) =>
-  !filter?.length || filter.includes(group);
-
-const projectWithCrit = (project: Project, recordId: string, crit: 'critical' | 'noncritical') =>
-  calculatorCritProject(project, recordId, crit as Parameters<typeof calculatorCritProject>[2]);
 
 function toReverseChoice(choice: CalculatorBuff): ReverseBuffChoice {
   const triggerKind = choice.trigger?.guaranteed
@@ -162,12 +99,24 @@ function toReverseChoice(choice: CalculatorBuff): ReverseBuffChoice {
   };
 }
 
-function cardsToAtoms(cards: readonly CalculatorBuffCard[], project: Project): ReverseBuffAtom[] {
+function cardTiersOf(card: CalculatorBuffCard): ReverseBuffAtom['tiers'] {
+  return card.tiers?.length
+    ? card.tiers.map(t => ({
+      id: t.id,
+      label: t.label,
+      activeIds: t.activeItems.map(i => i.id),
+      inactiveIds: t.inactiveItems.map(i => i.id),
+      facts: t.facts,
+    }))
+    : undefined;
+}
+
+function cardsToAtoms(cards: readonly CalculatorBuffCard[], project?: Project): ReverseBuffAtom[] {
   const actorConstellations = new Map(
-    project.candidate.actors.map(entry => [entry.id, entry.build?.constellation]),
+    (project?.candidate.actors ?? []).map(entry => [entry.id, entry.build?.constellation]),
   );
   const effectAppliesByOwner = new Map<string, Map<string, NonNullable<ReverseBuffAtom['appliesTo']>>>();
-  for (const actor of project.candidate.actors) {
+  for (const actor of project?.candidate.actors ?? []) {
     if (!actor.build) continue;
     const map = new Map<string, NonNullable<ReverseBuffAtom['appliesTo']>>();
     const entities = [actor.build.character, ...(actor.build.weapon ? [actor.build.weapon] : []), ...actor.build.sets];
@@ -181,30 +130,19 @@ function cardsToAtoms(cards: readonly CalculatorBuffCard[], project: Project): R
     effectAppliesByOwner.set(actor.id, map);
   }
   return cards.map(card => {
-    const primary = toReverseChoice(card.primary);
-    const items = card.items.map(toReverseChoice);
     const ownerEffects = effectAppliesByOwner.get(card.primary.ownerId);
     const allApplies = card.items.map(i => ownerEffects?.get(definitionKey(i.effect)));
     const sharedAppliesTo = allApplies.length === 1 ? allApplies[0] : undefined;
+    const tiers = cardTiersOf(card);
     return {
       key: card.key,
-      primary,
-      items,
+      primary: toReverseChoice(card.primary),
+      items: card.items.map(toReverseChoice),
       relevant: card.relevant,
       locked: isBuffCardLocked(card),
-      ...(card.tiers?.length
-        ? {
-            tiers: card.tiers.map(t => ({
-              id: t.id,
-              label: t.label,
-              activeIds: t.activeItems.map(i => i.id),
-              inactiveIds: t.inactiveItems.map(i => i.id),
-              facts: t.facts,
-            })),
-          }
-        : {}),
+      ...(tiers ? { tiers } : {}),
       ...(card.defaultTierId ? { defaultTierId: card.defaultTierId } : {}),
-      ownerConstellation: actorConstellations.get(card.primary.ownerId),
+      ...(project ? { ownerConstellation: actorConstellations.get(card.primary.ownerId) } : {}),
       ...(sharedAppliesTo ? { appliesTo: sharedAppliesTo } : {}),
     };
   });
@@ -216,15 +154,7 @@ export function linkedBuffCards(
   card: CalculatorBuffCard,
   project?: Project,
 ): CalculatorBuffCard[] {
-  const atoms = project ? cardsToAtoms(allCards, project) : allCards.map(c => ({
-    key: c.key,
-    primary: toReverseChoice(c.primary),
-    items: c.items.map(toReverseChoice),
-    relevant: c.relevant,
-    locked: isBuffCardLocked(c),
-    ...(c.tiers?.length ? { tiers: c.tiers.map(t => ({ id: t.id, label: t.label, activeIds: t.activeItems.map(i => i.id), inactiveIds: t.inactiveItems.map(i => i.id), facts: t.facts })) } : {}),
-  }));
-  const keys = new Set(linkedBuffAtomKeys(atoms, card.key));
+  const keys = new Set(linkedBuffAtomKeys(cardsToAtoms(allCards, project), card.key));
   return allCards.filter(entry => keys.has(entry.key));
 }
 
@@ -235,14 +165,19 @@ export function collectTeamReverseBuffCards(
   lockedHit?: ReverseLockedHit,
   lockedHitDamage?: DamageRequest,
 ) {
-  const base = makeBaseProject(project);
+  const base = makeReverseBaseProject(project);
   const actor = base.candidate.actors.find(entry => entry.id === actorId);
   const actorNames = actorNameMap(base);
   if (!actor?.build) {
-    return { groups: [] as ReturnType<typeof buildCalculatorBuffCards>, cards: [] as CalculatorBuffCard[], choices: [] as CalculatorBuff[], actorNames };
+    return {
+      groups: [] as ReturnType<typeof buildCalculatorBuffCards>,
+      cards: [] as CalculatorBuffCard[],
+      choices: [] as CalculatorBuff[],
+      actorNames,
+    };
   }
 
-  let damage = lockedHitDamage ? cloneDamage(lockedHitDamage) : emptyDamageRequest();
+  let damage = lockedHitDamage ? cloneReverseDamage(lockedHitDamage) : emptyReverseDamageRequest();
   let recordId: string | undefined;
   if (lockedHit?.kind === 'hit') {
     damage.hit = { ...lockedHit.hitRef, definition: { ...lockedHit.hitRef.definition } };
@@ -256,10 +191,23 @@ export function collectTeamReverseBuffCards(
     base.candidate = project.candidate;
     if (project.reactionRules) base.reactionRules = project.reactionRules;
   } else if (lockedHit?.kind === 'reaction' && base.reactionRules) {
-    const el = lockedHit.element ?? (isTransformative(lockedHit.family)
-      ? transformativeElements[lockedHit.family][0]
-      : lockedHit.family === 'stellar-swirl' ? 'anemo' : singleContributorLunarElements[lockedHit.family]);
-    recordId = addSingleContributorReaction(base, actorId, lockedHit.family, el, 0, base.reactionRules, undefined, lockedHit.coefficient);
+    const el = lockedHit.element ?? (
+      isTransformative(lockedHit.family)
+        ? transformativeElements[lockedHit.family][0]
+        : lockedHit.family === 'stellar-swirl'
+          ? 'anemo'
+          : SINGLE_CONTRIBUTOR_LUNAR_ELEMENTS[lockedHit.family]
+    );
+    recordId = appendSingleContributorReaction(
+      base,
+      actorId,
+      lockedHit.family,
+      el,
+      0,
+      base.reactionRules,
+      undefined,
+      lockedHit.coefficient,
+    );
   }
   const intervals = calculatorIntervals(base, actorId, 0, recordId);
   const choices = calculatorBuffChoices(base, actorId, damage, 0, recordId, intervals);
@@ -285,214 +233,63 @@ export function collectTeamReverseBuffCards(
   return { groups, cards: groups.flatMap(g => g.cards), choices, actorNames };
 }
 
-function buildScenarios(input: ReverseDamageInput, teamChoiceIds: ReadonlySet<string>): ScenarioMeta[] {
-  const { project, actorId, options, lockedHit: locked, infusion } = input;
-  const lockedHitDamage = locked?.kind === 'hit' ? locked.damage : undefined;
-  const actor = project.candidate.actors.find(entry => entry.id === actorId);
-  if (!actor?.build) return [];
-  const build = actor.build;
-  const character = build.character;
-  const allChoices = calculatorHitChoices(character, build, createTalentRankReader(project.candidate.actors), character.metadata.calculator, project.candidate.actors, actorId);
-  const scenarios: ScenarioMeta[] = [];
-  const allowedCrit: ('critical' | 'noncritical')[] = options.critFilter === 'any' ? ['critical', 'noncritical'] : [options.critFilter];
-
-  if (locked?.kind !== 'reaction') {
-    const candidateHits = locked?.kind === 'hit'
-      ? allChoices.filter(c => c.ref.hitId === locked.hitId && definitionKey(c.ref.definition) === definitionKey(locked.hitRef.definition))
-      : allChoices.filter(c => c.available && !c.teamRequirement && matchesGroup(c.group, options.damageGroups));
-
-    for (const choice of candidateHits) {
-      const selected = findBuildHit(build, choice.ref);
-      if (!selected) continue;
-      const baseProject = makeBaseProject(project);
-      const recordId = 'rev-hit';
-      const initialDamage: DamageRequest = lockedHitDamage
-        ? cloneDamage(lockedHitDamage)
-        : emptyDamageRequest();
-      initialDamage.hit = { ...choice.ref, definition: { ...choice.ref.definition } };
-      baseProject.timeline.push({ id: recordId, actor: actorId, kind: 'damage', timeMs: 0, order: 0, damage: initialDamage });
-
-      const rec = reconcileCalculatorHitState(baseProject, actorId, initialDamage, 0, recordId);
-      const recProject: Project = { ...rec.project, candidate: project.candidate, ...(project.reactionRules ? { reactionRules: project.reactionRules } : {}) };
-      const recDamage = rec.damage;
-      reconcileTeammateCalculatorEffects(recProject, recDamage, actorId, teamChoiceIds, 0, recordId);
-      const recTimelineEntry = recProject.timeline.find(e => e.id === recordId);
-      if (recTimelineEntry) recTimelineEntry.damage = recDamage;
-
-      const partyOpts = calculatorPartyInfusionOptions(recProject, recDamage, selected, actorId, 0, recordId);
-      const personalSpec = calculatorPersonalInfusion(selected, build.constellation, actorId);
-      const selectablePersonal = personalSpec && !personalSpec.defaultValue ? personalSpec : undefined;
-      const absorbedSpec = calculatorAbsorbedElementSpec(selected, recProject.candidate.actors, actorId);
-
-      let elVariants: { damage: DamageRequest; infusionLabel?: string }[] = [{ damage: cloneDamage(recDamage) }];
-      if (partyOpts.size > 0) {
-        const vals = infusion?.party && infusion.party !== 'any' ? [infusion.party] : ['none', ...partyOpts.keys()];
-        elVariants = elVariants.flatMap(v => vals.map(val => {
-          const next = cloneDamage(v.damage);
-          putHitFact(next.facts ??= [], { kind: 'event' }, partyInfusionFact, { kind: 'enum', value: val });
-          return { damage: next, infusionLabel: val === 'none' ? v.infusionLabel : `${realElementLabel(val)}附魔` };
-        }));
-      }
-      if (selectablePersonal) {
-        const vals = infusion?.personal === 'true' ? [true] : infusion?.personal === 'false' ? [false] : [false, true];
-        elVariants = elVariants.flatMap(v => vals.map(val => {
-          const next = cloneDamage(v.damage);
-          writeCalculatorPersonalInfusion(next, actorId, selectablePersonal.key, val);
-          return { damage: next, infusionLabel: val ? `${realElementLabel(selectablePersonal.element)}自身附魔` : v.infusionLabel };
-        }));
-      }
-      if (absorbedSpec) {
-        const allAbs = [...(absorbedSpec.allowNone ? ['none'] : []), ...absorbedSpec.options];
-        const vals = infusion?.absorbed && infusion.absorbed !== 'any' ? (allAbs.includes(infusion.absorbed) ? [infusion.absorbed] : []) : allAbs;
-        elVariants = elVariants.flatMap(v => vals.map(val => {
-          const next = cloneDamage(v.damage);
-          putHitFact(next.facts ??= [], { kind: 'event' }, 'absorbedElement', { kind: 'enum', value: val });
-          return { damage: next, infusionLabel: val === 'none' ? v.infusionLabel : `${realElementLabel(val)}转化` };
-        }));
-      }
-
-      const label = choice.alias ? `${choice.alias}（${choice.name}）` : choice.name;
-      for (const elVar of elVariants) {
-        const effectiveElement = calculatorHitElement(recProject, elVar.damage, selected, actorId, 0, recordId) as Element;
-        if (options.elements?.length && !options.elements.includes(effectiveElement)) continue;
-        const legalRx: ReverseOrdinaryReaction[] = ['none', ...(hitOrdinaryReactions(selected.hit, effectiveElement) as ReverseOrdinaryReaction[])];
-        const rxList = options.reactions?.length ? legalRx.filter(r => options.reactions!.includes(r)) : legalRx;
-        const critList = selected.hit.critical === 'always' ? allowedCrit.filter(c => c === 'critical') : allowedCrit;
-        let inputVars: { facts: DamageRequest['facts']; parts: string[] }[] = [{ facts: elVar.damage.facts?.map(row => ({ subject: row.subject, values: { ...row.values } })), parts: [] }];
-        if (locked?.kind !== 'hit' && selected.talent?.inputs?.length) {
-          for (const inp of selected.talent.inputs) {
-            const max = talentInputMaximum(inp, build.constellation);
-            const vals = inp.integer && max - inp.min <= 4 ? Array.from({ length: max - inp.min + 1 }, (_, i) => inp.min + i) : max > inp.min ? [inp.min, max] : [inp.min];
-            inputVars = inputVars.flatMap(v => vals.map(val => {
-              const facts = (v.facts ?? []).map(row => ({ subject: row.subject, values: { ...row.values } }));
-              putHitFact(facts, { kind: 'event' }, inp.id, { ...inp.type, value: val });
-              return { facts, parts: vals.length > 1 ? [...v.parts, `${val}`] : v.parts };
-            }));
-          }
-        }
-        const authoredFamily = authoredHit(character.metadata, selected.talent?.id, selected.hit.id)?.family;
-        const hitFamilies = Object.keys(selected.hit.damage);
-        const primaryFamily = typeof authoredFamily === 'string'
-          ? authoredFamily
-          : (!selected.talent ? (hitFamilies[0] ?? 'ordinary') : 'ordinary');
-        for (const iv of inputVars) {
-          const summary = iv.parts.length ? `输入 ${iv.parts.join('/')}` : undefined;
-          for (const reaction of rxList) {
-            for (const crit of critList) {
-              const sProject = shallowCloneProject(recProject);
-              const sDamage = cloneDamage(elVar.damage);
-              sDamage.facts = iv.facts?.map(row => ({ subject: row.subject, values: { ...row.values } }));
-              sDamage.crit = crit;
-              sDamage.reaction = reaction === 'none' ? 'none' : { type: reaction, trigger: 'record-owner' };
-              const recEntry = sProject.timeline.find(e => e.id === recordId);
-              if (recEntry) recEntry.damage = sDamage;
-              const id = `hit:${definitionKey(choice.ref.definition)}:${choice.ref.hitId}:${effectiveElement}:${elVar.infusionLabel ?? ''}:${summary ?? ''}:${reaction}:${crit}`;
-              const hitFrame: CombatFrame['hit'] = {
-                skillId: selected.talent?.id ?? null,
-                hitId: selected.hit.id,
-                category: selected.hit.category,
-                element: effectiveElement,
-                family: primaryFamily,
-                origin: selected.hit.origin,
-                reactionId: reaction === 'none' ? null : reaction,
-              };
-              const detail = [reaction === 'none' ? undefined : reactionNames[reaction], crit === 'critical' ? '暴击' : '未暴击'].filter(Boolean).join(' ');
-              scenarios.push({
-                id,
-                hitChoice: choice,
-                label,
-                element: effectiveElement,
-                crit,
-                reaction,
-                infusionLabel: elVar.infusionLabel,
-                hitInputSummary: summary,
-                input: { id, label, progressLabel: `${choice.code ?? label}（${detail}）`, actorId, recordId, crit, project: sProject, damage: sDamage, hitFrame },
-              });
-            }
-          }
-        }
-      }
-    }
-  }
-
-  const rules: CalculationBundle | undefined = project.reactionRules;
-  if (rules && (locked?.kind === 'reaction' || options.includeStandaloneReactions)) {
-    const coeffs = stellarSwirlCoefficients;
-    const pushStandalone = (family: SingleContributorReaction, element: ProjectReaction['element'], coefficient: number | undefined, stageName: string | undefined, critModes: ('critical' | 'noncritical')[]) => {
-      if (options.elements?.length && !options.elements.includes(element as Element)) return;
-      for (const crit of critModes) {
-        const sProject = makeBaseProject(project);
-        const recordId = addSingleContributorReaction(sProject, actorId, family, element, 0, rules, undefined, coefficient);
-        const recEntry = sProject.timeline.find(e => e.id === recordId);
-        if (recEntry?.reactionEvent) recEntry.reactionEvent.contributors = recEntry.reactionEvent.contributors.map(o => ({ ...o, crit }));
-        const sDamage: DamageRequest = { ...emptyDamageRequest(), crit };
-        reconcileTeammateCalculatorEffects(sProject, sDamage, actorId, teamChoiceIds, 0, recordId);
-        if (recEntry?.reactionEvent) recEntry.reactionEvent.facts = sDamage.facts;
-        const label = stageName ? `${damageFamilyLabel(family)}（${stageName}）` : family === 'swirl' ? `${damageFamilyLabel(family)}（${realElementLabel(element)}）` : damageFamilyLabel(family);
-        const id = `reaction:${family}:${element}:${coefficient ?? ''}:${crit}`;
-        const hitFrame: CombatFrame['hit'] = {
-          skillId: null,
-          hitId: null,
-          category: null,
-          element,
-          origin: 'reaction',
-          family: isTransformative(family) ? 'transformative' : family,
-          reactionId: family,
-        };
-        scenarios.push({
-          id,
-          standalone: { family, element, coefficient, stageName },
-          label,
-          element: element as Element,
-          crit,
-          reaction: 'none',
-          input: { id, label, progressLabel: `${label}（${crit === 'critical' ? '暴击' : '未暴击'}）`, actorId, recordId, crit, project: sProject, damage: sDamage, hitFrame },
-        });
-      }
-    };
-    if (locked?.kind === 'reaction') {
-      const el = locked.element ?? (isTransformative(locked.family) ? transformativeElements[locked.family][0] : locked.family === 'stellar-swirl' ? 'anemo' : singleContributorLunarElements[locked.family]);
-      pushStandalone(locked.family, el, locked.coefficient, undefined, allowedCrit);
-    } else {
-      if (matchesGroup('reaction', options.damageGroups)) {
-        for (const family of transformativeFamilies) {
-          for (const el of family === 'swirl' ? transformativeElements.swirl : [transformativeElements[family][0]]) {
-            pushStandalone(family, el, undefined, undefined, options.critFilter === 'critical' ? ['critical'] : ['noncritical']);
-          }
-        }
-      }
-      if (matchesGroup('lunar-reaction', options.damageGroups)) {
-        for (const family of LUNAR_FAMILIES) pushStandalone(family, singleContributorLunarElements[family], undefined, undefined, allowedCrit);
-      }
-      if (matchesGroup('stellar-reaction', options.damageGroups)) {
-        for (const stage of stellarStages) {
-          const coeff = coeffs[stage.id];
-          if (coeff !== undefined) pushStandalone('stellar-swirl', stage.element, coeff, stage.name, allowedCrit);
-        }
-      }
-    }
-  }
-  return scenarios;
+function formatInfusionLabel(infusion?: ReverseScenarioSpec['infusion']): string | undefined {
+  if (!infusion) return undefined;
+  if (infusion.kind === 'party') return `${realElementLabel(infusion.element)}附魔`;
+  if (infusion.kind === 'personal') return `${realElementLabel(infusion.element)}自身附魔`;
+  return `${realElementLabel(infusion.element)}转化`;
 }
 
-function makeMatch(
-  meta: ScenarioMeta,
-  raw: ReverseSearchMatch,
+function formatScenarioLabel(
+  scenario: ReverseScenarioSpec,
+  hitChoice: CalculatorHitChoice | undefined,
+): string {
+  if (hitChoice) {
+    return hitChoice.alias ? `${hitChoice.alias}（${hitChoice.name}）` : hitChoice.name;
+  }
+  if (scenario.standalone) {
+    const stageName = scenario.standalone.stageId ? STELLAR_STAGE_NAME_BY_ID.get(scenario.standalone.stageId) : undefined;
+    if (stageName) return `${damageFamilyLabel(scenario.standalone.family)}（${stageName}）`;
+    if (scenario.standalone.family === 'swirl') {
+      return `${damageFamilyLabel(scenario.standalone.family)}（${realElementLabel(scenario.standalone.element)}）`;
+    }
+    return damageFamilyLabel(scenario.standalone.family);
+  }
+  return scenario.input.label;
+}
+
+function formatScenarioProgressLabel(
+  scenario: ReverseScenarioSpec,
+  hitChoiceByKey: ReadonlyMap<string, CalculatorHitChoice>,
+): string {
+  const hitChoice = scenario.hitRef
+    ? hitChoiceByKey.get(`${definitionKey(scenario.hitRef.definition)}:${scenario.hitRef.hitId}`)
+    : undefined;
+  const label = formatScenarioLabel(scenario, hitChoice);
+  const critLabel = scenario.crit === 'critical' ? '暴击' : '未暴击';
+  if (scenario.standalone) {
+    return `${label}（${critLabel}）`;
+  }
+  const detail = [
+    scenario.reaction === 'none' ? undefined : reactionNames[scenario.reaction],
+    critLabel,
+  ].filter(Boolean).join(' ');
+  return `${hitChoice?.code ?? label}（${detail}）`;
+}
+
+function decorateMatch(
+  workflowMatch: ReverseWorkflowMatch,
   input: ReverseDamageInput,
+  hitChoiceByKey: ReadonlyMap<string, CalculatorHitChoice>,
   cardByKey: ReadonlyMap<string, CalculatorBuffCard>,
   atomByKey: ReadonlyMap<string, ReverseBuffAtom>,
 ): ReverseDamageMatch {
-  const { actorId, recordId } = meta.input;
-  const canonicalPrepared = prepareCalculatorEvaluationProject(raw.preparedProject, actorId, recordId);
-  const canonicalCrit = projectWithCrit(canonicalPrepared, recordId, meta.crit);
-  const canonicalPoint = evaluateTimeline(canonicalCrit).points.find(e => e.id === recordId);
-  const predicted = canonicalPoint?.value != null && Number.isFinite(canonicalPoint.value) ? canonicalPoint.value : raw.predictedDamage;
-  const canonicalReal = canonicalPoint?.real!;
-  const delta = predicted - input.options.targetDamage;
-  const intervals = calculatorIntervals(canonicalCrit, actorId, 0, recordId);
-  const rec = canonicalCrit.timeline.find(e => e.id === recordId);
+  const { scenario, raw, canonicalProject, canonicalReal, predictedDamage, absDelta } = workflowMatch;
+  const { actorId, recordId } = scenario.input;
+  const intervals = calculatorIntervals(canonicalProject, actorId, 0, recordId);
+  const rec = canonicalProject.timeline.find(e => e.id === recordId);
   const finalDamage = rec?.damage ?? raw.damage;
-  const buffs = calculatorBuffChoices(canonicalCrit, actorId, finalDamage, 0, recordId, intervals);
+  const buffs = calculatorBuffChoices(canonicalProject, actorId, finalDamage, 0, recordId, intervals);
 
   const liveStackLabel = (key: string, ownerId: string, fallback?: string): string | undefined => {
     const atom = atomByKey.get(key);
@@ -504,7 +301,10 @@ function makeMatch(
   };
 
   const activeBuffs: ReverseActiveBuffSummary[] = [];
-  const pushCard = (card: CalculatorBuffCard, opts: { lockedOn: boolean; inherent: boolean; tierLabel?: string; stackSummary?: string }) => {
+  const pushCard = (
+    card: CalculatorBuffCard,
+    opts: { lockedOn: boolean; inherent: boolean; tierLabel?: string; stackSummary?: string },
+  ) => {
     activeBuffs.push({
       cardKey: card.key,
       title: buffDisplayName(card.primary),
@@ -548,24 +348,31 @@ function makeMatch(
     });
   }
 
+  const hitChoice = scenario.hitRef
+    ? hitChoiceByKey.get(`${definitionKey(scenario.hitRef.definition)}:${scenario.hitRef.hitId}`)
+    : undefined;
+  const label = formatScenarioLabel(scenario, hitChoice);
+  const infusionLabel = formatInfusionLabel(scenario.infusion);
+  const hitInputSummary = scenario.inputValues?.length ? `输入 ${scenario.inputValues.join('/')}` : undefined;
   const document: DamageCalculatorDocument = {
     kind: 'damage-calculator',
     ...(input.team ? { team: { id: input.team.id, name: input.team.name } } : {}),
-    project: shallowCloneProject(canonicalCrit),
+    project: canonicalProject,
     actorId,
     recordId,
   };
+
   return {
     id: raw.sig,
-    ...(meta.hitChoice ? { hitChoice: meta.hitChoice } : {}),
-    label: meta.label,
-    element: meta.element,
-    crit: meta.crit,
-    reaction: meta.reaction,
-    ...(meta.infusionLabel ? { infusionLabel: meta.infusionLabel } : {}),
-    ...(meta.hitInputSummary ? { hitInputSummary: meta.hitInputSummary } : {}),
-    predictedDamage: predicted,
-    absDelta: Math.abs(delta),
+    ...(hitChoice ? { hitChoice } : {}),
+    label,
+    element: scenario.element,
+    crit: scenario.crit,
+    reaction: scenario.reaction,
+    ...(infusionLabel ? { infusionLabel } : {}),
+    ...(hitInputSummary ? { hitInputSummary } : {}),
+    predictedDamage,
+    absDelta,
     activeBuffs,
     real: canonicalReal,
     buffs,
@@ -574,132 +381,136 @@ function makeMatch(
 }
 
 /** Compute a fast (<1ms) live search-space estimate for UI feedback as the user locks known conditions. */
-export function estimateReverseSearchSpace(input: ReverseDamageInput, precomputedCards?: readonly CalculatorBuffCard[]): ReverseSearchEstimate {
-  const { project, actorId, options, lockedHit } = input;
-  const lockedHitDamage = lockedHit?.kind === 'hit' ? lockedHit.damage : undefined;
-  const actor = project.candidate.actors.find(entry => entry.id === actorId);
-  if (!actor?.build) return { candidateHits: 0, scenarioCount: 0, unknownBuffCount: 0, lockedOnCount: 0, lockedOffCount: 0, estimatedCombinations: 0 };
-  const build = actor.build;
-  const allChoices = calculatorHitChoices(build.character, build, createTalentRankReader(project.candidate.actors), build.character.metadata.calculator, project.candidate.actors, actorId);
-  const critMul = options.critFilter === 'any' ? 2 : 1;
-  let candidateHits = 0;
-  let scenarioCount = 0;
-
-  if (lockedHit?.kind === 'hit') {
-    const locked = lockedHit;
-    const choice = allChoices.find(i => i.ref.hitId === locked.hitId && definitionKey(i.ref.definition) === definitionKey(locked.hitRef.definition));
-    if (choice) {
-      candidateHits = 1;
-      const sel = findBuildHit(build, choice.ref);
-      const legalRx: ReverseOrdinaryReaction[] = sel ? ['none', ...(hitOrdinaryReactions(sel.hit, choice.element as Element) as ReverseOrdinaryReaction[])] : ['none'];
-      const rxCount = options.reactions?.length ? Math.max(1, legalRx.filter(r => options.reactions!.includes(r)).length) : legalRx.length;
-      scenarioCount = rxCount * (sel?.hit.critical === 'always' ? (options.critFilter === 'noncritical' ? 0 : 1) : critMul);
-    }
-  } else if (lockedHit?.kind === 'reaction') {
-    candidateHits = 1;
-    scenarioCount = isTransformative(lockedHit.family) ? 1 : critMul;
-  } else {
-    for (const choice of allChoices) {
-      if (!choice.available || choice.teamRequirement || !matchesGroup(choice.group, options.damageGroups)) continue;
-      const el = choice.element as Element;
-      if (options.elements?.length && !options.elements.includes(el)) continue;
-      const sel = findBuildHit(build, choice.ref);
-      if (!sel) continue;
-      candidateHits++;
-      const legalRx: ReverseOrdinaryReaction[] = ['none', ...(hitOrdinaryReactions(sel.hit, el) as ReverseOrdinaryReaction[])];
-      const rxCount = options.reactions?.length ? legalRx.filter(r => options.reactions!.includes(r)).length : legalRx.length;
-      scenarioCount += rxCount * (sel.hit.critical === 'always' ? (options.critFilter === 'noncritical' ? 0 : 1) : critMul);
-    }
-    if (options.includeStandaloneReactions) {
-      if (matchesGroup('reaction', options.damageGroups)) {
-        candidateHits += transformativeFamilies.length;
-        scenarioCount += transformativeFamilies.length + 3;
-      }
-      if (matchesGroup('lunar-reaction', options.damageGroups)) {
-        candidateHits += LUNAR_FAMILIES.length;
-        scenarioCount += LUNAR_FAMILIES.length * critMul;
-      }
-      if (matchesGroup('stellar-reaction', options.damageGroups)) {
-        candidateHits += 1;
-        scenarioCount += stellarStages.length * critMul;
-      }
-    }
-  }
-
-  const cards = precomputedCards ?? collectTeamReverseBuffCards(project, actorId, lockedHit, lockedHitDamage).cards;
+export function estimateReverseSearchSpace(
+  input: ReverseDamageInput,
+  precomputedCards?: readonly CalculatorBuffCard[],
+): ReverseSearchEstimate {
+  const parsedProject = projectSchema.safeParse(input.project);
+  const project = parsedProject.success ? parsedProject.data : input.project;
+  const lockedHitDamage = input.lockedHit?.kind === 'hit' ? input.lockedHit.damage : undefined;
+  const cards = precomputedCards ?? collectTeamReverseBuffCards(project, input.actorId, input.lockedHit, lockedHitDamage).cards;
   const atoms = cardsToAtoms(cards, project);
-  const effective = resolveLinkedAtomLocks(atoms, options.buffConstraints);
-  let lockedOnCount = 0;
-  let lockedOffCount = 0;
-  const unknownAtoms: ReverseBuffAtom[] = [];
-  for (const atom of atoms) {
-    const c = effective[atom.key];
-    if (c?.state === 'on' || (!c && atom.locked)) lockedOnCount++;
-    else if (c?.state === 'off') lockedOffCount++;
-    else if (atom.relevant) unknownAtoms.push(atom);
-  }
-  const CAP = 1_000_000;
-  const groupedVars = buildGroupedBuffVariables(unknownAtoms);
-  const buffProduct = groupedVars.reduce((acc, v) => Math.min(CAP, acc * Math.max(1, v.options.length)), 1);
-  return { candidateHits, scenarioCount, unknownBuffCount: unknownAtoms.length, lockedOnCount, lockedOffCount, estimatedCombinations: scenarioCount === 0 ? 0 : Math.min(CAP, scenarioCount * buffProduct) };
+  return estimateReverseSearchSpacePure({
+    project,
+    actorId: input.actorId,
+    atoms,
+    lockedTarget: input.lockedHit,
+    stellarStages: ENGINE_STELLAR_STAGES,
+    query: {
+      critFilter: input.options.critFilter,
+      includeStandaloneReactions: input.options.includeStandaloneReactions,
+      damageGroups: input.options.damageGroups,
+      reactions: input.options.reactions,
+      elements: input.options.elements,
+      locks: input.options.buffConstraints as Readonly<Record<string, ReverseBuffLock>>,
+    },
+  });
 }
 
 /** Reverse-infer the closest hit types, reactions, crit states, and buff combinations ranked by distance to target damage. */
 export function runReverseDamageSearch(input: ReverseDamageInput, hooks?: ReverseDamageHooks): ReverseDamageResult {
-  const target = input.options.targetDamage;
   const maxResults = Math.max(1, input.maxResults ?? 6);
   const lockedHitDamage = input.lockedHit?.kind === 'hit' ? input.lockedHit.damage : undefined;
-  if (!Number.isFinite(target) || target <= 0) {
-    return { status: 'completed', matches: [], stats: { candidateHits: 0, survivingHits: 0, evaluated: 0, pruned: 0, elapsedMs: 0, truncated: false }, message: '请填写大于 0 的目标伤害值。' };
+  if (!Number.isFinite(input.options.targetDamage) || input.options.targetDamage <= 0) {
+    return {
+      status: 'completed',
+      matches: [],
+      stats: { candidateHits: 0, survivingHits: 0, evaluated: 0, pruned: 0, elapsedMs: 0, truncated: false },
+      message: '请填写大于 0 的目标伤害值。',
+    };
   }
+
+  hooks?.onProgress?.({
+    phase: 'preparing',
+    hitsTotal: 0,
+    hitsScanned: 0,
+    hitsPruned: 0,
+    stageDone: 0,
+    stageTotal: 0,
+    currentLabel: '正在整理候选分段与增益',
+    evaluated: 0,
+    pruned: 0,
+    matchesFound: 0,
+    ratio: 0,
+  });
 
   const parsedProject = projectSchema.safeParse(input.project);
-  const normalizedInput: ReverseDamageInput = parsedProject.success ? { ...input, project: parsedProject.data } : input;
-  hooks?.onProgress?.({ phase: 'preparing', hitsTotal: 0, hitsScanned: 0, hitsPruned: 0, stageDone: 0, stageTotal: 0, currentLabel: '正在整理候选分段与增益', evaluated: 0, pruned: 0, matchesFound: 0, ratio: 0 });
+  const project = parsedProject.success ? parsedProject.data : input.project;
+  const actor = project.candidate.actors.find(entry => entry.id === input.actorId);
+  const hitChoices = actor?.build
+    ? calculatorHitChoices(
+      actor.build.character,
+      actor.build,
+      createTalentRankReader(project.candidate.actors),
+      actor.build.character.metadata.calculator,
+      project.candidate.actors,
+      input.actorId,
+    )
+    : [];
+  const hitChoiceByKey = new Map(hitChoices.map(c => [`${definitionKey(c.ref.definition)}:${c.ref.hitId}`, c]));
 
-  // Collect team buff metadata ONCE outside the search loop (zero calculatorBuffChoices/buildCalculatorBuffCards calls in hot loop).
-  const { cards, choices } = collectTeamReverseBuffCards(
-    normalizedInput.project,
-    normalizedInput.actorId,
-    normalizedInput.lockedHit,
-    lockedHitDamage,
-  );
-  const teamAtoms = cardsToAtoms(cards, normalizedInput.project);
+  const { cards, choices } = collectTeamReverseBuffCards(project, input.actorId, input.lockedHit, lockedHitDamage);
+  const teamAtoms = cardsToAtoms(cards, project);
   const teamChoiceIds = new Set(choices.map(c => c.id));
-  const scenarios = buildScenarios(normalizedInput, teamChoiceIds);
-  if (!scenarios.length) {
-    return { status: 'completed', matches: [], stats: { candidateHits: 0, survivingHits: 0, evaluated: 0, pruned: 0, elapsedMs: 0, truncated: false }, message: '当前筛选条件下没有可参与反推的伤害分段。' };
+  const workflowOut = runReverseDamageWorkflow(
+    {
+      project,
+      actorId: input.actorId,
+      atoms: teamAtoms,
+      teamChoiceIds,
+      lockedTarget: input.lockedHit,
+      infusion: input.infusion,
+      stellarStages: ENGINE_STELLAR_STAGES,
+      maxResults,
+      maxEvaluations: input.maxEvaluations,
+      query: {
+        targetDamage: input.options.targetDamage,
+        critFilter: input.options.critFilter,
+        includeStandaloneReactions: input.options.includeStandaloneReactions,
+        damageGroups: input.options.damageGroups,
+        reactions: input.options.reactions,
+        elements: input.options.elements,
+        locks: input.options.buffConstraints as Readonly<Record<string, ReverseBuffLock>>,
+        enableBinarySearchStacks: input.options.enableBinarySearchStacks,
+      },
+    },
+    {
+      ...hooks,
+      formatProgressLabel: scenario => formatScenarioProgressLabel(scenario, hitChoiceByKey),
+    },
+  );
+
+  if (workflowOut.reasonCode === 'NO_CANDIDATE_SCENARIOS') {
+    return {
+      status: 'completed',
+      matches: [],
+      stats: workflowOut.stats,
+      message: '当前筛选条件下没有可参与反推的伤害分段。',
+    };
   }
 
-  const engineOut = runReverseSearch(
-    makeBaseProject(normalizedInput.project),
-    scenarios.map(s => s.input),
-    teamAtoms,
-    {
-      targetDamage: target,
-      enableBinarySearchStacks: normalizedInput.options.enableBinarySearchStacks,
-      locks: normalizedInput.options.buffConstraints as Readonly<Record<string, ReverseBuffLock>>,
-      maxResults,
-      maxEvaluations: normalizedInput.maxEvaluations,
-    },
-    hooks,
-  );
-
-  const metaById = new Map(scenarios.map(s => [s.id, s]));
   const cardByKey = new Map(cards.map(c => [c.key, c]));
   const atomByKey = new Map(teamAtoms.map(a => [a.key, a]));
-  const nonInherentCount = (m: ReverseDamageMatch) => m.activeBuffs.filter(b => !b.inherent).length;
-  const compareMatches = (a: ReverseDamageMatch, b: ReverseDamageMatch) =>
-    (Math.abs(a.absDelta - b.absDelta) > 1e-6 ? a.absDelta - b.absDelta : nonInherentCount(a) - nonInherentCount(b) || a.label.localeCompare(b.label, 'zh-CN'));
 
-  const rawMatches = engineOut.matches
-    .map(m => makeMatch(metaById.get(m.scenarioId)!, m, normalizedInput, cardByKey, atomByKey))
+  const nonInherentCount = (m: ReverseDamageMatch) => m.activeBuffs.filter(b => !b.inherent).length;
+  const compareMatches = (a: ReverseDamageMatch, b: ReverseDamageMatch) => (
+    Math.abs(a.absDelta - b.absDelta) > 1e-6
+      ? a.absDelta - b.absDelta
+      : nonInherentCount(a) - nonInherentCount(b) || a.label.localeCompare(b.label, 'zh-CN')
+  );
+
+  const rawMatches = workflowOut.matches
+    .map(m => decorateMatch(m, input, hitChoiceByKey, cardByKey, atomByKey))
     .sort(compareMatches);
 
   const matches: ReverseDamageMatch[] = [];
   const seenCanon = new Set<string>();
   for (const m of rawMatches) {
-    const buffSig = m.activeBuffs.filter(b => !b.inherent).map(b => `${b.cardKey}:${b.tierLabel ?? ''}:${b.stackSummary ?? ''}`).sort().join('|');
+    const buffSig = m.activeBuffs
+      .filter(b => !b.inherent)
+      .map(b => `${b.cardKey}:${b.tierLabel ?? ''}:${b.stackSummary ?? ''}`)
+      .sort()
+      .join('|');
     const rec = m.document.project.timeline.find(entry => entry.id === m.document.recordId);
     const hitKind = rec?.reactionEvent ? 'reaction' : 'hit';
     const hitKey = m.hitChoice?.ref.hitId ?? rec?.reactionEvent?.family ?? '';
@@ -711,10 +522,10 @@ export function runReverseDamageSearch(input: ReverseDamageInput, hooks?: Revers
   }
 
   return {
-    status: engineOut.status,
+    status: workflowOut.status,
     matches,
-    stats: engineOut.stats,
-    ...(engineOut.status === 'budget-reached'
+    stats: workflowOut.stats,
+    ...(workflowOut.status === 'budget-reached'
       ? { message: `已达到单次计算预算，已展示当前最接近的前 ${matches.length} 组结果，可补充已知条件以进一步缩小范围。` }
       : {}),
   };

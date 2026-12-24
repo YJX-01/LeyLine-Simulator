@@ -8,12 +8,12 @@ import { formatExpected } from '../../domain/calculator';
 import type {
   ArtifactGenerateResult,
   ArtifactSlot,
-  GenerateArtifactsTaskPayload,
   GeneratorMode,
   GeneratorRollTierPolicy,
   OptimizerSetConstraint,
   OptimizerStatConstraints,
   ProjectionProgressPayload,
+  ProjectionTaskFor,
 } from '../../domain/projection/types';
 import ArtifactSummary from '../account/artifacts/ArtifactSummary.vue';
 import { formatExactInteger } from '../charts/echarts-theme';
@@ -55,7 +55,7 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  run: [options: Omit<GenerateArtifactsTaskPayload, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets'>];
+  run: [options: Omit<ProjectionTaskFor<'generate'>, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets'>];
   cancel: [];
   clear: [];
   'apply-to-calculator': [result: ArtifactGenerateResult];

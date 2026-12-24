@@ -1,5 +1,4 @@
 import type { ArtifactSetDefinition, Build, Project, StatKey } from '@leyline/schema';
-import type { AnalysisCritMode } from '../damage';
 
 export type ArtifactSlot = Build['artifacts'][number]['slot'];
 export type RecordEntry = Project['timeline'][number];
@@ -48,7 +47,7 @@ export interface FastArtifactEvaluatorOptions {
   recordIds?: readonly string[];
   candidateSets: readonly ArtifactSetDefinition[];
   /** Override crit mode across all target hits (e.g. 'expected' for dynamic timeline optimization). */
-  forceCritMode?: AnalysisCritMode;
+  forceCritMode?: 'expected' | 'critical' | 'noncritical';
   /** How panel constraints and readPanel are evaluated: 'hit' (default) or 'static' (equipment panel without combat buffs). */
   panelConstraintMode?: PanelConstraintMode;
   /** Optional stat/set overrides for other actors in the team (used during coordinate ascent). */
@@ -74,7 +73,7 @@ export interface FastTeamArtifactEvaluatorOptions {
   actorIds: readonly string[];
   recordIds: readonly string[];
   candidateSets: readonly ArtifactSetDefinition[];
-  forceCritMode?: AnalysisCritMode;
+  forceCritMode?: 'expected' | 'critical' | 'noncritical';
   panelConstraintMode?: PanelConstraintMode;
 }
 

@@ -1,16 +1,15 @@
 <script setup lang="ts">
 import { computed, inject, ref, watch } from 'vue';
-import type { DustPairOptionResult } from '@leyline/engine';
+import type {
+  DustInventoryRankResult,
+  DustPairOptionResult } from '@leyline/engine';
 import type { AccountArtifact } from '../../domain/account/account';
 import { formatExpected } from '../../domain/calculator';
 import type {
   DustGuaranteeTier,
-  DustInventoryRankResult,
-  DustRankTaskPayload,
   DustRerollResult,
-  DustSingleTaskPayload,
   OptimizerSetConstraint,
-  TeamDustRankTaskPayload,
+  ProjectionTaskFor,
 } from '../../domain/projection/types';
 import ArtifactSummary from '../account/artifacts/ArtifactSummary.vue';
 import EChartCanvas from '../charts/EChartCanvas.vue';
@@ -46,9 +45,9 @@ const { sets, running, canRun, equippedArtifacts, inventoryArtifacts, isTeamMode
 const setNameMap = computed(() => new Map(sets.value.map(item => [item.id, item.name])));
 
 const emit = defineEmits<{
-  'run-dust-single': [options: Omit<DustSingleTaskPayload, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets'>];
-  'run-dust-rank': [options: Omit<DustRankTaskPayload, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets' | 'inventory'>];
-  'run-team-dust-rank': [options: Omit<TeamDustRankTaskPayload, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets' | 'inventory'>];
+  'run-dust-single': [options: Omit<ProjectionTaskFor<'dust-single'>, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets'>];
+  'run-dust-rank': [options: Omit<ProjectionTaskFor<'dust-rank'>, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets' | 'inventory'>];
+  'run-team-dust-rank': [options: Omit<ProjectionTaskFor<'team-dust-rank'>, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets' | 'inventory'>];
   cancel: [];
 }>();
 

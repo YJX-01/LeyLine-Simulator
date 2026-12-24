@@ -8,8 +8,12 @@ import {
   type StatKey,
 } from '@leyline/schema';
 import {
+  applyTimelineArtifactReplacements,
+  collectEngineCandidateSets,
   createFastArtifactEvaluator,
+  filterArtifactPool,
   optimizeArtifacts,
+  runArtifactOptimizationWorkflow,
   type FastArtifactPiece,
   type OptimizerProgress,
   type OptimizerSetConstraint,
@@ -352,5 +356,44 @@ describe('single-actor artifact optimizer exactness, constraints, abort, and non
     expect(opt.hasNonMonotonicWarning).toBe(true);
     expect(opt.status).toBe('completed');
     expect(opt.candidates.map(c => comboKey(c.pieces))).toEqual(bf.map(b => b.key));
+  });
+
+  it('orchestrates calculator and timeline artifact optimization workflows with pool filtering and mode metadata', () => {
+    const poolEntries = SLOTS.map((slot, idx) => ({
+      id: `wf-art-${idx}`,
+      level: 20,
+      rarity: 5 as const,
+      artifact: {
+        id: `wf-art-${idx}`,
+        setId: glad.id,
+        slot,
+        rarity: 5 as const,
+        level: 20,
+        mainStat: (slot === 'flower' ? 'hp' : slot === 'plume' ? 'attack' : slot === 'sands' ? 'attackPercent' : slot === 'goblet' ? 'anemoBonus' : 'critRate') as StatKey,
+        substats: [{ stat: 'critDamage' as StatKey, value: 0.21 }, { stat: 'attackPercent' as StatKey, value: 0.099 }],
+      },
+    }));
+    const filtered = filterArtifactPool(poolEntries, mainTable, { minLevel: 20, fiveStarOnly: true });
+    expect(filtered).toHaveLength(5);
+    const sets = collectEngineCandidateSets(new Map([[glad.id, glad]]), project, filtered.map(f => f.fastPiece), [{ mode: 'set4', setId: glad.id }]);
+    expect(sets.map(s => s.id)).toContain(glad.id);
+
+    const calcRes = runArtifactOptimizationWorkflow({
+      target: { source: 'calculator', project, actorId, recordIds: [recordId] },
+      actorId,
+      inventory: poolEntries,
+      candidateSets: [glad, shime],
+      config: { setConstraint: { mode: 'set4', setId: glad.id }, topK: 2 },
+    });
+    expect(calcRes.status).toBe('completed');
+    expect(calcRes.mode).toBe('single');
+    expect(calcRes.recordCount).toBe(1);
+    expect(calcRes.candidates).toHaveLength(1);
+
+    const replaced = applyTimelineArtifactReplacements(
+      project,
+      new Map([[actorId, { artifacts: poolEntries.map(e => ({ ...e.artifact, inventory: null, sourceRefs: [] })), sets: [glad] }]]),
+    );
+    expect(replaced.candidate.actors[0].build!.artifacts).toHaveLength(5);
   });
 });

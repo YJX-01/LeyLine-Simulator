@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, inject, ref, watch } from 'vue';
-import type { ElixirOptionResult } from '@leyline/engine';
+import type {
+  ElixirOptionResult } from '@leyline/engine';
 import type {
   ElixirAnalysisResult,
-  ElixirTaskPayload,
-  TeamElixirTaskPayload,
+  ProjectionTaskFor,
 } from '../../domain/projection/types';
 import EChartCanvas from '../charts/EChartCanvas.vue';
 import { formatSharePct } from '../charts/echarts-theme';
@@ -35,8 +35,8 @@ const { sets, defaultSetId, running, canRun, isTeamMode, teamActors } = ctx;
 const setNameMap = computed(() => new Map(sets.value.map(item => [item.id, item.name])));
 
 const emit = defineEmits<{
-  'run-elixir': [options: Omit<ElixirTaskPayload, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets'>];
-  'run-team-elixir': [options: Omit<TeamElixirTaskPayload, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets'>];
+  'run-elixir': [options: Omit<ProjectionTaskFor<'elixir'>, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets'>];
+  'run-team-elixir': [options: Omit<ProjectionTaskFor<'team-elixir'>, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets'>];
   cancel: [];
 }>();
 

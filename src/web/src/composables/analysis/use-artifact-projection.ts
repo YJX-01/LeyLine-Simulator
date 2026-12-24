@@ -81,7 +81,7 @@ function collectRequiredSetIds(input: ProjectionRunInput): string[] {
     addId(channel.companionSetId);
     addId(channel.strongboxSetId);
   };
-  const addArtifact = (item: AccountArtifact | undefined) => {
+  const addArtifact = (item: AccountArtifact | null | undefined) => {
     const raw = item ? toRaw(item) : undefined;
     if (raw && !raw.mona?.setIdentityPending && raw.real) {
       addId(raw.real.setId);

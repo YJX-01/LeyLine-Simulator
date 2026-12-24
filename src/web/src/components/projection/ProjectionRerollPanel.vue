@@ -1,21 +1,17 @@
 <script setup lang="ts">
 import { computed, provide, ref } from 'vue';
 import { formatAnalysisProgressPhase } from '../../composables/analysis/use-analysis-worker';
-import type { AccountArtifact } from '../../domain/account/account';
+import type {
+  AccountArtifact } from '../../domain/account/account';
 import { formatExpected } from '../../domain/calculator';
 import type {
   DustInventoryRankResult,
-  DustRankTaskPayload,
   DustRerollResult,
-  DustSingleTaskPayload,
   ElixirAnalysisResult,
-  ElixirTaskPayload,
   ProjectionProgressPayload,
   ProjectionRerollSubtab,
-  TeamDustRankTaskPayload,
-  TeamElixirTaskPayload,
+  ProjectionTaskFor,
   UpgradeDecisionResult,
-  UpgradeDecisionTaskPayload,
 } from '../../domain/projection/types';
 import { formatExactInteger } from '../charts/echarts-theme';
 import ChoiceGroup from '../ui/ChoiceGroup.vue';
@@ -46,12 +42,12 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  'run-dust-single': [options: Omit<DustSingleTaskPayload, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets'>];
-  'run-dust-rank': [options: Omit<DustRankTaskPayload, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets' | 'inventory'>];
-  'run-elixir': [options: Omit<ElixirTaskPayload, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets'>];
-  'run-upgrade': [options: Omit<UpgradeDecisionTaskPayload, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets'>];
-  'run-team-dust-rank': [options: Omit<TeamDustRankTaskPayload, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets' | 'inventory'>];
-  'run-team-elixir': [options: Omit<TeamElixirTaskPayload, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets'>];
+  'run-dust-single': [options: Omit<ProjectionTaskFor<'dust-single'>, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets'>];
+  'run-dust-rank': [options: Omit<ProjectionTaskFor<'dust-rank'>, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets' | 'inventory'>];
+  'run-elixir': [options: Omit<ProjectionTaskFor<'elixir'>, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets'>];
+  'run-upgrade': [options: Omit<ProjectionTaskFor<'upgrade'>, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets'>];
+  'run-team-dust-rank': [options: Omit<ProjectionTaskFor<'team-dust-rank'>, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets' | 'inventory'>];
+  'run-team-elixir': [options: Omit<ProjectionTaskFor<'team-elixir'>, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets'>];
   cancel: [];
 }>();
 

@@ -1,3 +1,4 @@
+export * from './workflow';
 export { runReverseSearch } from './solver';
 export {
   buildGroupedBuffVariables,

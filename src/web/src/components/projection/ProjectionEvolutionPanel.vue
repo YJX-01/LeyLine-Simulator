@@ -11,10 +11,9 @@ import {
 } from '@leyline/engine';
 import { formatAnalysisProgressPhase } from '../../composables/analysis/use-analysis-worker';
 import type {
-  EvolutionTaskPayload,
   ProjectionProgressPayload,
+  ProjectionTaskFor,
   TeamActorInputOption,
-  TeamEvolutionTaskPayload,
 } from '../../domain/projection/types';
 import EChartCanvas from '../charts/EChartCanvas.vue';
 import { formatCompactDamage, formatExactInteger, formatSharePct } from '../charts/echarts-theme';
@@ -65,8 +64,8 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  run: [options: Omit<EvolutionTaskPayload, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets' | 'inventory'>];
-  'run-team': [options: Omit<TeamEvolutionTaskPayload, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets' | 'inventory'>];
+  run: [options: Omit<ProjectionTaskFor<'evolution'>, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets' | 'inventory'>];
+  'run-team': [options: Omit<ProjectionTaskFor<'team-evolution'>, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets' | 'inventory'>];
   cancel: [];
   clear: [];
 }>();

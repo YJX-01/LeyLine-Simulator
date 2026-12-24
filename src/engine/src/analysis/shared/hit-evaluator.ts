@@ -5,12 +5,16 @@ import {
   isTransformative,
   statKeys,
   subjectFacts,
+  type ArtifactItem,
+  type ArtifactMainTable,
+  type ArtifactSetDefinition,
   type AttributePanel,
   type CalculationFact,
   type CombatContext,
   type CombatFrame,
   type Project,
 } from '@leyline/schema';
+import type { FastArtifactPiece } from '../fast-evaluator/types';
 import { authoredHit, ordinaryHitInvocation } from '@leyline/schema/hit-bindings';
 import { onFieldActor } from '../../calculation/build/build-context';
 import { calculationBudgets, type CompiledData } from '../../calculation/core/compile';
@@ -311,4 +315,112 @@ export function buildHitEvaluator(
     const total = prepared.evaluateFormula();
     return total.state === 'known' && total.value.kind === 'quantity' ? total.value.value : null;
   };
+}
+
+export interface ArtifactPoolEntry {
+  id: string;
+  artifact: ArtifactItem;
+}
+
+export interface AnalysisTargetSpec {
+  source: 'calculator' | 'timeline';
+  project: Project;
+  recordIds: readonly string[];
+  actorId?: string;
+  baseline?: Project;
+}
+
+/** Convert a canonical `ArtifactItem` into a numeric `FastArtifactPiece` using the main-stat table. */
+export function toFastArtifactPiece(
+  artifact: ArtifactItem,
+  artifactMain: ArtifactMainTable,
+  id: string = artifact.id,
+): FastArtifactPiece | null {
+  const mainValue = artifactMain[artifact.rarity]?.[artifact.mainStat]?.[artifact.level];
+  if (mainValue === undefined || !Number.isFinite(mainValue)) return null;
+  return {
+    id,
+    setId: artifact.setId,
+    slot: artifact.slot,
+    mainStat: artifact.mainStat,
+    mainValue,
+    substats: artifact.substats.map(sub => ({ stat: sub.stat, value: sub.value })),
+  };
+}
+
+/** Deduplicate and convert artifact entries into numeric `FastArtifactPiece[]`. */
+export function convertArtifactsToFastPieces(
+  entries: readonly ArtifactPoolEntry[],
+  artifactMain: ArtifactMainTable,
+  fiveStarOnly = false,
+): FastArtifactPiece[] {
+  const pieces: FastArtifactPiece[] = [];
+  const seen = new Set<string>();
+  for (const entry of entries) {
+    if (seen.has(entry.id) || (fiveStarOnly && entry.artifact.rarity !== 5)) continue;
+    const fast = toFastArtifactPiece(entry.artifact, artifactMain, entry.id);
+    if (!fast) continue;
+    seen.add(entry.id);
+    pieces.push(fast);
+  }
+  return pieces;
+}
+
+/** Return a shallow-cloned project with the specified target records forced into `'expected'` crit mode. */
+export function forceExpectedCritProject(project: Project, targetRecordIds: readonly string[]): Project {
+  const idSet = new Set(targetRecordIds);
+  let changed = false;
+  const timeline = project.timeline.map(record => {
+    if (!idSet.has(record.id)) return record;
+    const next = applyForcedCritMode(record, 'expected');
+    if (next !== record) changed = true;
+    return next;
+  });
+  return changed ? { ...project, timeline } : project;
+}
+
+/** Return a shallow-cloned project with target records switched to the given crit mode, honoring guaranteed-crit hits. */
+export function projectWithCritModes(
+  project: Project,
+  recordIds: readonly string[],
+  mode: AnalysisCritMode,
+): Project {
+  const idSet = new Set(recordIds);
+  let changed = false;
+  const timeline = project.timeline.map(hit => {
+    if (!idSet.has(hit.id)) return hit;
+    if (hit.damage && hit.damage.crit !== mode) {
+      const build = project.candidate.actors.find(actor => actor.id === hit.actor)?.build;
+      if (findBuildHit(build, hit.damage.hit)?.hit.critical === 'always') return hit;
+      changed = true;
+      return { ...hit, damage: { ...hit.damage, crit: mode } };
+    }
+    if (hit.reactionEvent) {
+      const rx = hit.reactionEvent;
+      if ((mode === 'expected' && rx.jointCrit && rx.contributors.every(o => o.crit === 'expected'))
+        || (!rx.jointCrit && rx.contributors.every(o => o.crit === mode))) {
+        return hit;
+      }
+      changed = true;
+      return {
+        ...hit,
+        reactionEvent: { ...rx, jointCrit: undefined, contributors: rx.contributors.map(o => ({ ...o, crit: mode })) },
+      };
+    }
+    return hit;
+  });
+  return changed ? { ...project, timeline } : project;
+}
+
+/** Merge equipped actor artifact sets with explicitly supplied candidate sets into a lookup map. */
+export function buildArtifactSetMap(
+  actors: Project['candidate']['actors'],
+  explicitSets: readonly ArtifactSetDefinition[],
+): Map<string, ArtifactSetDefinition> {
+  const setMap = new Map<string, ArtifactSetDefinition>();
+  for (const actor of actors) {
+    for (const set of actor.build?.sets ?? []) setMap.set(set.id, set);
+  }
+  for (const set of explicitSets) setMap.set(set.id, set);
+  return setMap;
 }

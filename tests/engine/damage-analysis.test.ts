@@ -24,6 +24,8 @@ import {
   createDamageAnalysisSession,
   evaluateDamage,
   evaluateTimeline,
+  parseEffectInstanceId,
+  runDamageAnalysisWorkflow,
   type EffectAttributionTarget,
 } from '@leyline/engine';
 import { loadTestBuild } from '../helpers/test-fixtures';
@@ -342,5 +344,41 @@ describe('damage analysis: marginals, attributions, multiplier diffs, crit balan
     const id = addReactionRecord(hbProj, ka, 'hyperbloom', 'dendro', 0, reactionRules);
     const hbReal = evaluateTimeline(hbProj).points.find(p => p.id === id)!.real;
     expect(computeCritBalance({ critical: hbReal, expected: hbReal }).crittable).toBe(false);
+  });
+
+  it('orchestrates pure calculator and timeline damage analysis workflows and parses effect instance IDs', () => {
+    expect(parseEffectInstanceId('["actor1","builtin","noblesse.4pc","ev1"]')).toEqual({
+      ownerId: 'actor1',
+      namespace: 'builtin',
+      buffId: 'noblesse.4pc',
+      sourceEventId: 'ev1',
+    });
+    expect(parseEffectInstanceId('not-json')).toEqual({});
+
+    const proj = createTimelineProject('wf-damage');
+    proj.enemy = structuredClone(hilichurl);
+    const aid = addTimelineActor(proj, jeanJade, 'jean');
+    const r1 = addTimelineHit(proj, aid, 'jean.skill.param1', 0, { crit: 'expected', reaction: 'none' });
+    const r2 = addTimelineHit(proj, aid, 'jean.skill.param1', 1000, { crit: 'expected', reaction: 'none' });
+
+    const single = runDamageAnalysisWorkflow({
+      target: { source: 'calculator', project: proj, actorId: aid, recordIds: [r1] },
+      tier: 'average',
+      critMode: 'expected',
+      maxSteps: 2,
+    });
+    expect(single.recordCount).toBe(1);
+    expect(single.marginal!.entries.length).toBeGreaterThan(0);
+    expect(single.critBalance?.crittable).toBe(true);
+
+    const multi = runDamageAnalysisWorkflow({
+      target: { source: 'timeline', project: proj, recordIds: [r1, r2] },
+      tier: 'average',
+      critMode: 'expected',
+      maxSteps: 2,
+    });
+    expect(multi.recordCount).toBe(2);
+    expect(multi.marginalsByActor?.length).toBe(1);
+    expect(multi.totalExpectedDamage!).toBeGreaterThan(0);
   });
 });

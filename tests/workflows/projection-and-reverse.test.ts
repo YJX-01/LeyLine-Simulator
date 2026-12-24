@@ -1,7 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { effectScope, reactive } from 'vue';
 import {
-  applyCalculatorBuffs,
   calculatorCritProject,
   enableCalculatorBuff,
   evaluateTimeline,
@@ -39,6 +38,7 @@ import {
 } from '../../src/web/src/domain/analysis/reverse-damage';
 import type { AnalysisWorkerRequest, AnalysisWorkerResponse } from '../../src/web/src/domain/analysis/worker-protocol';
 import {
+  applyCalculatorBuffs,
   calculatorBuffChoices,
   createDamageCalculation,
   emptyDamageRequest,

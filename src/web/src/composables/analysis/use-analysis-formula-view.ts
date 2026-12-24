@@ -1,9 +1,8 @@
 import { computed, ref, watch } from 'vue';
-import { calculatorIntervals, evaluateTimeline } from '@leyline/engine';
+import { calculatorIntervals, evaluateTimeline, forceExpectedCritProject } from '@leyline/engine';
 import { findBuildHit, type EvaluationResult, type Project } from '@leyline/schema';
 import { teamArtifactEntries } from '../../domain/account/team-members';
 import {
-  forceExpectedCritProject,
   recordNeedsExpectedReeval,
   resolveCalculatorVisual,
 } from '../../domain/analysis/target-derivation';

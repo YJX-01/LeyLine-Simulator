@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed, inject, ref, watch } from 'vue';
-import type { ArtifactSlot } from '@leyline/engine';
+import type {
+  ArtifactSlot } from '@leyline/engine';
 import type { AccountArtifact } from '../../domain/account/account';
 import { formatExpected } from '../../domain/calculator';
 import type {
   UpgradeDecisionResult,
-  UpgradeDecisionTaskPayload,
+  ProjectionTaskFor,
 } from '../../domain/projection/types';
 import ArtifactSummary from '../account/artifacts/ArtifactSummary.vue';
 import EChartCanvas from '../charts/EChartCanvas.vue';
@@ -32,7 +33,7 @@ const { sets, running, canRun, inventoryArtifacts } = ctx;
 const setNameMap = computed(() => new Map(sets.value.map(item => [item.id, item.name])));
 
 const emit = defineEmits<{
-  'run-upgrade': [options: Omit<UpgradeDecisionTaskPayload, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets'>];
+  'run-upgrade': [options: Omit<ProjectionTaskFor<'upgrade'>, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets'>];
   cancel: [];
 }>();
 

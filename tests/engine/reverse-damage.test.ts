@@ -9,8 +9,11 @@ import {
 } from '@leyline/schema';
 import {
   buildGroupedBuffVariables,
+  enumerateActorCandidateHits,
+  estimateReverseSearchSpacePure,
   evaluateTimeline,
   resolveLinkedAtomLocks,
+  runReverseDamageWorkflow,
   runReverseSearch,
   type ReverseBuffAtom,
   type ReverseScenarioInput,
@@ -213,5 +216,37 @@ describe('reverse damage search engine solver', () => {
     );
     expect(aborted.status).toBe('aborted');
     expect(progressCount).toBeGreaterThanOrEqual(1);
+
+    // Full pure workflow: candidate hit enumeration, search-space estimate, and exact hit recovery.
+    const baselineDamage = evaluateTimeline(scenarioProj).points.find(p => p.id === 'probe')!.value!;
+    const candidateHits = enumerateActorCandidateHits(xl, project.candidate.actors, xlId);
+    expect(candidateHits.some(h => h.ref.hitId === pyronadoHit.id && h.available)).toBe(true);
+    const est = estimateReverseSearchSpacePure({
+      project,
+      actorId: xlId,
+      atoms: [],
+      query: { critFilter: 'critical', includeStandaloneReactions: false, damageGroups: ['burst'], reactions: ['none'], locks: {} },
+    });
+    expect(est.scenarioCount).toBeGreaterThan(0);
+
+    const wf = runReverseDamageWorkflow({
+      project,
+      actorId: xlId,
+      atoms: [],
+      teamChoiceIds: new Set(),
+      maxResults: 3,
+      query: {
+        targetDamage: baselineDamage,
+        critFilter: 'critical',
+        includeStandaloneReactions: false,
+        damageGroups: ['burst'],
+        reactions: ['none'],
+        locks: {},
+        enableBinarySearchStacks: false,
+      },
+    });
+    expect(wf.status).toBe('completed');
+    expect(wf.matches.length).toBeGreaterThan(0);
+    expect(wf.matches[0].absDelta).toBeLessThan(1);
   });
 });
