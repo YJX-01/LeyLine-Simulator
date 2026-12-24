@@ -1,10 +1,9 @@
-import { spawnActionChildren, spawnBuffsForRecords } from '@leyline/engine';
+import { clonePlain, spawnActionChildren, spawnBuffsForRecords } from '@leyline/engine';
 import {
   projectSchema,
   type Project,
 } from '@leyline/schema';
-import { clonePlain } from '../../shared/clone';
-import { removeTimelineRecord } from '../../workbench/axis-input';
+import { removeTimelineRecord } from '../../workbench/project-mutations';
 import { addQuickAction } from '../actions/timeline-actions';
 import { clampBuffWindow, clampTimeMs, TIMELINE_MAX_MS } from '../actions/timeline-scale';
 import { moveTimelineBuff, removeTimelineBuff } from '../editing/buff-edit';

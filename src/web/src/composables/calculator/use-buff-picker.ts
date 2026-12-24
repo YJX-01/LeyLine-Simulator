@@ -27,7 +27,7 @@ import {
   type CalculatorFactSetting,
 } from '../../domain/calculator';
 import type { TimelineQuickBuffOption } from '../../domain/timeline';
-import { clonePlain } from '../../domain/shared/clone';
+import { clonePlain } from '@leyline/engine';
 
 export type BuffPickerActiveStateFilter = 'all' | 'active' | 'inactive';
 type BuffPickerField = CalculatorFactField & { label: string };

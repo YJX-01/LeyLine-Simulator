@@ -1,6 +1,6 @@
 import type { ComputedRef, Ref, ShallowRef, WritableComputedRef } from 'vue';
 import { getReactionCalculationBundle, stellarSwirlCoefficients } from '@leyline/game-data';
-import { clonePlain } from '../../domain/shared/clone';
+import { clonePlain } from '@leyline/engine';
 import {
   damageCalculatorSchema,
   definitionKey,

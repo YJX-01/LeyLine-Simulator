@@ -1,4 +1,4 @@
-import { syncReplacedActorSetBuffs } from '@leyline/engine';
+import { clonePlain, syncReplacedActorSetBuffs } from '@leyline/engine';
 import type { Build, DamageCalculatorDocument, Project, StatKey } from '@leyline/schema';
 import type { AccountArtifact, AccountCharacter, LocalAccount } from '../../domain/account/account';
 import { applyAccountArtifact } from '../../domain/account/account-presentation';
@@ -8,7 +8,6 @@ import {
   buildCandidateBuild,
   nextUniqueLoadoutName,
 } from '../../domain/analysis/target-derivation';
-import { clonePlain } from '../../domain/shared/clone';
 import { useAccountStore } from '../../stores/account/account';
 import { useArtifactCombinationsStore } from '../../stores/library/artifact-combinations';
 import { useCharacterLoadoutsStore } from '../../stores/library/character-loadouts';

@@ -14,7 +14,16 @@ import CancelButton from '../../ui/CancelButton.vue';
 import NumberStepper from '../../ui/NumberStepper.vue';
 import StatPicker from '../../ui/StatPicker.vue';
 import SingleSelectPicker from '../../ui/SingleSelectPicker.vue';
-import {preferredUpgradeCounts,persistArtifactRolls,legalUpgradeHistories,cycleUpgradeHistory,maxSingleSubstatRolls,snapSubstatValue,reconstructArtifactDistributions,formatSubstatExactTooltip} from '../../../domain/account/artifact-rolls';
+import { maxSingleSubstatRolls } from '@leyline/engine';
+import {
+  cycleUpgradeHistory,
+  formatSubstatExactTooltip,
+  legalUpgradeHistories,
+  persistArtifactRolls,
+  preferredUpgradeCounts,
+  reconstructArtifactDistributions,
+  snapSubstatValue,
+} from '../../../domain/account/artifact-rolls';
 const props=defineProps<{item?:AccountArtifact;inline?:boolean;targetAccount?:LocalAccount;details?:boolean}>();
 const emit=defineEmits<{close:[];dirtyChange:[dirty:boolean]}>(),store=useAccountStore(),levelInputId=useId(),originalAccount=props.targetAccount ?? store.account;
 const draft=ref<AccountArtifact>(props.item?unwrapReactivePlain(props.item):{id:crypto.randomUUID(),name:'',slot:'flower',attack:0,real:{id:'',setId:'',slot:'flower',rarity:5,level:20,mainStat:'hp',substats:[]}});

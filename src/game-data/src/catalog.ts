@@ -17,7 +17,7 @@ import type {
   WeaponDefinition,
   ArtifactSetDefinition,
 } from '@leyline/schema';
-export { getArtifactProbabilityTable, getFiveStarSubstatTiers } from './artifact-probability';
+export { getArtifactProbabilityTable, getArtifactRollTable, getFiveStarSubstatTiers } from './artifact-probability';
 export type { CharacterDefinition, WeaponDefinition, ArtifactSetDefinition, StatKey, Element, ContentSource, Support, Modifier } from '@leyline/schema';
 export interface GameCatalog {
   version: string;

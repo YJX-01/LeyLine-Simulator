@@ -1,4 +1,4 @@
-import { clonePlain } from '../../shared/clone';
+import { clonePlain } from '@leyline/engine';
 import {
   clampFps,
   clampTimeMs,

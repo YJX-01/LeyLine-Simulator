@@ -1,4 +1,4 @@
-import { clonePlain } from '../shared/clone';
+import { clonePlain } from '@leyline/engine';
 import { cloneAccount, type AccountArtifact, type LocalAccount } from './account';
 import type { ArtifactCombination } from './artifact-combinations';
 import type { AccountConfiguration } from './account-configurations';

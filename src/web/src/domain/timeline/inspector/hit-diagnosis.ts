@@ -42,7 +42,7 @@ import {
 import type { FormulaNode } from '../../shared/formula-tree';
 import { stripRichText } from '../../shared/rich-text';
 import { damageFamilyLabel, formatRecordLabel, realElementLabel } from '../../shared/workbench-labels';
-import { defaultEnemy } from '../../workbench/axis-input';
+import { defaultEnemy } from '../../workbench/project-mutations';
 import { stripSeparatorDot } from '../nle/layers';
 import {
   buildBlockingErrors,

@@ -2,7 +2,7 @@ import { findBuildHit, putHitFact, subjectFacts, type DamageRequest, type Projec
 import { hitSupportsOrdinaryReaction } from '@leyline/schema/hit-bindings';
 import { eligibleAbsorbedElements, evaluateSingleHit, projectBuffContext, type SingleHitEvalResult } from '@leyline/engine';
 import { withoutAutoExpand } from '../hits/conditions';
-import { clonePlain } from '../../shared/clone';
+import { clonePlain } from '@leyline/engine';
 import { addAttributeCapture } from '../../workbench/project-mutations';
 import {
   applyCalculatorBuffs,

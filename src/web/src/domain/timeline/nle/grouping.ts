@@ -5,9 +5,9 @@ import {
   type ProjectTimingSettings,
   type TimelineBuff,
 } from '@leyline/schema';
-import { clonePlain } from '../../shared/clone';
+import { clonePlain } from '@leyline/engine';
 import { hydrateProjectActionStates, syncProjectBuiltinDefinitions } from '../../workbench/action-states-hydration';
-import { collectCascadeDeletedRecordIds, defaultEnemy } from '../../workbench/axis-input';
+import { collectCascadeDeletedRecordIds, defaultEnemy } from '../../workbench/project-mutations';
 import { newAxisTiming } from '../actions/project-timing';
 import { clampBuffWindow, clampTimeMs } from '../actions/timeline-scale';
 import { editTimelineRecord, type TimelineRecordEdit } from '../editing/record-edit';

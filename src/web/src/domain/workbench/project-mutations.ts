@@ -1,9 +1,7 @@
-import { combatFactDeclaration } from '@leyline/schema/buffs';
 import {
   DEFAULT_COMBAT_BASELINE,
   DEFAULT_PROJECT_TIMING,
   buildSchema,
-  calculationBundleSchema,
   calculationFactSchema,
   characterHitRef,
   combatObservationUnits,
@@ -12,36 +10,40 @@ import {
   hitEventFactIssues,
   idSchema,
   millisecondsSchema,
-  projectReactionSchema,
   projectSchema,
   subjectFacts,
   type Build,
   type CalculationBundle,
-  type CalculationFact,
   type CombatObservation,
   type DamageRequest,
-  type HitFacts,
   type HitRef,
   type Project,
   type ProjectReaction,
   type ProjectTimingSettings,
   type TransformativeFamily,
 } from '@leyline/schema';
-import { evaluateTimeline } from '@leyline/engine';
-import { clonePlain } from '../shared/clone';
+import {
+  SINGLE_CONTRIBUTOR_LUNAR_ELEMENTS,
+  appendAttributeCapture,
+  appendSingleContributorReaction,
+  clonePlain,
+  evaluateTimeline,
+  createDefaultEnemy,
+  nextTimelineRecordId,
+  pruneObsoleteProjectFacts,
+  type SingleContributorReaction,
+} from '@leyline/engine';
 import { readWorkbenchDocument } from '../shared/content-document';
-import { collectCascadeDeletedRecordIds, defaultEnemy, removeTimelineRecord, setDamageSelected, stripDeletedRecordReferences } from './axis-input';
 
-export { defaultEnemy, removeTimelineRecord, setDamageSelected };
+export {
+  SINGLE_CONTRIBUTOR_LUNAR_ELEMENTS as singleContributorLunarElements,
+  createDefaultEnemy as defaultEnemy,
+  nextTimelineRecordId as nextRecordId,
+};
 
 type TimelineRecord = Project['timeline'][number];
 const OBSERVED_REACTIONS = new Set(['quicken', 'freeze', 'crystallize', 'lunar-bloom', 'stellar-conduct']);
 const CRYSTAL_ELEMENTS = new Set(['pyro', 'hydro', 'electro', 'cryo']);
-const EVENT_FACT_WHITELIST = new Set([
-  'targetsDamaged', 'criticalTargets', 'triggerRoll', 'stellarAttachments',
-  'chrysosShieldDamage', 'recoveryOrbBaseHealing', 'recoveryOrbBaseStamina', 'frostglow',
-]);
-
 const MAX_TIMELINE_RECORDS = 10000;
 
 function nextOrder(project: Project): number {
@@ -68,95 +70,13 @@ function findBuildActor(project: Project, actorId: string, message: string) {
   return actor as Project['candidate']['actors'][number] & { build: Build };
 }
 
-export function collectBuildFactKeys(build: Build): Set<string> {
-  const keys = new Set<string>();
-  for (const source of [build.character, build.weapon, ...build.sets]) {
-    for (const key of Object.keys(source?.metadata.facts ?? {})) keys.add(key);
-  }
-  return keys;
-}
-
-function isDeclaredEventFactKey(
-  entity: NonNullable<ReturnType<typeof findBuildHit>>['entity'],
-  talent: NonNullable<ReturnType<typeof findBuildHit>>['talent'],
-  key: string,
-  partyBuilds: readonly Build[],
-): boolean {
-  if (EVENT_FACT_WHITELIST.has(key)) return true;
-  if (talent?.inputs?.some(input => input.id === key)) return true;
-  if ('talents' in entity.metadata && entity.metadata.talents.some(skill => skill.inputs?.some(candidate => candidate.id === key))) return true;
-  if (combatFactDeclaration(entity.metadata.facts, key)?.scope === 'query') return true;
-  return partyBuilds.some(build =>
-    [build.character, build.weapon, ...build.sets].some(source => source?.metadata.facts?.[key]?.scope === 'query'),
-  );
-}
-
-function pruneObsoleteFactsOnRows(
-  rows: HitFacts | undefined,
-  removedFactKeys: ReadonlySet<string>,
-  pruned: string[],
-  eventKeyDeclared?: (key: string) => boolean,
-): HitFacts | undefined {
-  if (!rows?.length) return rows;
-  const nextRows: HitFacts = [];
-  for (const row of rows) {
-    const keptValues: Record<string, CalculationFact> = {};
-    for (const [key, fact] of Object.entries(row.values)) {
-      const keep = row.subject.kind === 'event' && eventKeyDeclared ? eventKeyDeclared(key) : !removedFactKeys.has(key);
-      if (keep) keptValues[key] = fact;
-      else pruned.push(key);
-    }
-    if (Object.keys(keptValues).length > 0) nextRows.push({ subject: row.subject, values: keptValues });
-  }
-  return nextRows.length ? nextRows : undefined;
-}
-
-/** Remove obsolete fact keys deleted from newer built-in metadata so upgraded projects pass strict schema checks. */
-export function pruneObsoleteProjectFacts(project: Project, removedFactKeys: ReadonlySet<string> = new Set()): string[] {
-  const pruned: string[] = [];
-  const buildsByActorId = new Map<string, Build>();
-  const partyBuilds: Build[] = [];
-  for (const actor of project.candidate.actors) {
-    if (actor.build) {
-      buildsByActorId.set(actor.id, actor.build);
-      partyBuilds.push(actor.build);
-    }
-  }
-  const activePartyFactKeys = new Set<string>();
-  for (const build of partyBuilds) for (const key of collectBuildFactKeys(build)) activePartyFactKeys.add(key);
-  const trulyRemoved = new Set([...removedFactKeys].filter(key => !activePartyFactKeys.has(key)));
-
-  for (const record of project.timeline) {
-    const build = buildsByActorId.get(record.actor);
-    if (record.damage && build) {
-      const found = findBuildHit(build, record.damage.hit);
-      if (found) {
-        const cleaned = pruneObsoleteFactsOnRows(record.damage.facts, trulyRemoved, pruned, key => isDeclaredEventFactKey(found.entity, found.talent, key, partyBuilds));
-        if (cleaned) record.damage.facts = cleaned;
-        else delete record.damage.facts;
-      }
-    }
-    if (record.reactionEvent?.facts && trulyRemoved.size > 0) {
-      const cleaned = pruneObsoleteFactsOnRows(record.reactionEvent.facts, trulyRemoved, pruned);
-      if (cleaned) record.reactionEvent.facts = cleaned;
-      else delete record.reactionEvent.facts;
-    }
-    if (record.captureFacts && trulyRemoved.size > 0) {
-      const cleaned = pruneObsoleteFactsOnRows(record.captureFacts, trulyRemoved, pruned);
-      if (cleaned) record.captureFacts = cleaned;
-      else delete record.captureFacts;
-    }
-  }
-  return pruned;
-}
-
 /** New axes supply a timing template. Generic calculation documents keep unrecorded combat facts open. */
 export function createEmptyProject(id: string = crypto.randomUUID(), timing?: ProjectTimingSettings): Project {
   return projectSchema.parse({
     id,
     buffs: [],
     ...(timing ? { combatBaseline: { ...DEFAULT_COMBAT_BASELINE } } : {}),
-    enemy: defaultEnemy(100),
+    enemy: createDefaultEnemy(100),
     timing: { ...(timing ?? DEFAULT_PROJECT_TIMING), autoExpand: timing?.autoExpand ?? false },
     candidate: { id: `${id}-candidate`, actors: [] },
     conditions: {},
@@ -213,13 +133,6 @@ export function removeProjectActor(project: Project, id: string): void {
   }
   stripDeletedRecordReferences(project.timeline, removed, { pruneEmptySources: true });
   if (project.objective.damageIds) project.objective.damageIds = project.objective.damageIds.filter(record => !removed.has(record));
-}
-
-export function nextRecordId(project: Project): string {
-  const used = new Set<string>(project.timeline.map(record => record.id));
-  let index = used.size + 1;
-  while (used.has(`record-${index}`)) index++;
-  return `record-${index}`;
 }
 
 export function addActorFromBuild(project: Project, input: Build, name?: string): string {
@@ -294,7 +207,7 @@ export function addCombatObservation(
     ? { kind: 'boolean' as const, value: Boolean(reading) }
     : { kind: 'quantity' as const, unit, value: Number(reading) };
   const fact = calculationFactSchema.parse({ value, provenance: 'explicit', sourceRefs: [] });
-  const id = nextRecordId(project);
+  const id = nextTimelineRecordId(project);
   project.timeline.push({ id, actor: actorId, timeMs, order: nextOrder(project), kind: 'state-change', facts: { [field]: fact } });
   return id;
 }
@@ -317,7 +230,7 @@ export function addParticlePickup(project: Project, actorId: string, source: str
   ) {
     throw new Error('拾取微粒须引用此前的产球命中。');
   }
-  const id = nextRecordId(project);
+  const id = nextTimelineRecordId(project);
   project.timeline.push({
     id,
     actor: actorId,
@@ -345,7 +258,7 @@ export function addReactionObservation(
   if (crystalElement !== undefined && (reaction !== 'crystallize' || !CRYSTAL_ELEMENTS.has(crystalElement))) {
     throw new Error('结晶元素须与结晶反应一同记录。');
   }
-  const id = nextRecordId(project);
+  const id = nextTimelineRecordId(project);
   project.timeline.push({
     id,
     actor: actorId,
@@ -381,7 +294,7 @@ export function addFieldChange(
       ...(change.mode.reaction !== undefined ? { reaction: damageRequestSchema.shape.reaction.parse(change.mode.reaction) } : {}),
     };
   }
-  const id = nextRecordId(project);
+  const id = nextTimelineRecordId(project);
   project.timeline.push({
     id,
     actor: actorId,
@@ -395,9 +308,6 @@ export function addFieldChange(
   });
   return id;
 }
-
-export const singleContributorLunarElements = { 'lunar-charged': 'electro', 'lunar-crystallize': 'geo' } as const;
-export type SingleContributorReaction = ProjectReaction['family'];
 
 export function addTransformativeReaction(
   project: Project, actorId: string, family: TransformativeFamily, element: ProjectReaction['element'],
@@ -417,27 +327,13 @@ export function addSingleContributorReaction(
   }
   assertValidTimeMs(timeMs);
   if (!previous) assertTimelineCapacity(project);
-  const id = previous?.id ?? nextRecordId(project);
-  const order = previous?.order ?? nextOrder(project);
   if (previous) {
     const brokenPickup = project.timeline.find(
-      entry => entry.particleSource === id && (timeMs > entry.timeMs || (timeMs === entry.timeMs && order >= entry.order)),
+      entry => entry.particleSource === previous.id && (timeMs > entry.timeMs || (timeMs === entry.timeMs && previous.order >= entry.order)),
     );
     if (brokenPickup) throw new Error('拾取微粒须引用此前的产球命中。');
   }
-  const reactionEvent = projectReactionSchema.parse({
-    family, element, triggerActorId: actorId, coefficient,
-    contributors: [{ actorId, qualified: true, crit: 'noncritical' }],
-  });
-  const checkedRules = project.reactionRules === rules ? rules : calculationBundleSchema.parse(rules);
-  const record: TimelineRecord = { id, actor: actorId, timeMs, order, kind: 'damage', reactionEvent };
-  project.reactionRules = checkedRules;
-  if (previous) project.timeline = project.timeline.map(r => (r.id === id ? record : r));
-  else {
-    project.timeline.push(record);
-    if (project.objective.damageIds && !project.objective.damageIds.includes(id)) project.objective.damageIds.push(id);
-  }
-  return id;
+  return appendSingleContributorReaction(project, actorId, family, element, timeMs, rules, replaceId, coefficient);
 }
 
 export function addSkillAction(project: Project, actorId: string, skillId: string, timeMs: number): string {
@@ -447,7 +343,7 @@ export function addSkillAction(project: Project, actorId: string, skillId: strin
   }
   assertValidTimeMs(timeMs, '请选择队员、技能和合法的整数毫秒时间。');
   assertTimelineCapacity(project);
-  const id = nextRecordId(project);
+  const id = nextTimelineRecordId(project);
   project.timeline.push({ id, actor: actorId, kind: 'action', skillId, timeMs, order: nextOrder(project) });
   return id;
 }
@@ -460,9 +356,7 @@ export function addAttributeCapture(project: Project, actorId: string, skillId: 
   }
   assertValidTimeMs(timeMs, '请选择来源技能，并填写合法的捕获时刻。');
   assertTimelineCapacity(project);
-  const id = nextRecordId(project);
-  project.timeline.push({ id, actor: actorId, kind: 'capture', skillId, timeMs, order: nextOrder(project) });
-  return id;
+  return appendAttributeCapture(project, actorId, skillId, timeMs);
 }
 
 export function addSkillHit(
@@ -505,7 +399,7 @@ export function addSelectedHit(
   const partyBuilds = project.candidate.actors.flatMap(entry => (entry.build ? [entry.build] : []));
   const factIssues = hitEventFactIssues(found.entity, found.talent, subjectFacts(parsedDamage.facts, { kind: 'event' }) ?? {}, actor.build!.constellation, partyBuilds);
   if (factIssues.length) throw new Error(factIssues[0]);
-  const id = nextRecordId(project);
+  const id = nextTimelineRecordId(project);
   const order = nextOrder(project);
   if (parsedDamage.capture) {
     const snapshot = found.hit.snapshot;
@@ -534,4 +428,65 @@ export function addSelectedHit(
   project.timeline.push(record);
   if (project.objective.damageIds) project.objective.damageIds.push(id);
   return id;
+}
+
+export function setDamageSelected(project: Project, id: string, selected: boolean): void {
+  const ids = project.objective.damageIds ?? project.timeline.filter(record => record.kind === 'damage').map(record => record.id);
+  const next = new Set(ids);
+  if (selected) next.add(id);
+  else next.delete(id);
+  project.objective.damageIds = [...next];
+}
+
+/** Collect all record IDs deleted directly or cascaded via `particleSource` / `derivedFrom`. */
+export function collectCascadeDeletedRecordIds(
+  timeline: readonly Project['timeline'][number][],
+  seedIds: Iterable<string>,
+): Set<string> {
+  const removed = new Set<string>(seedIds);
+  let grew = true;
+  while (grew) {
+    grew = false;
+    for (const record of timeline) {
+      if (removed.has(record.id)) continue;
+      if (
+        (record.particleSource && removed.has(record.particleSource))
+        || (record.derivedFrom && removed.has(record.derivedFrom.actionRecordId))
+      ) {
+        removed.add(record.id);
+        grew = true;
+      }
+    }
+  }
+  return removed;
+}
+
+/** Clean up dangling references to deleted records on surviving timeline records. */
+function stripDeletedRecordReferences(
+  timeline: readonly Project['timeline'][number][],
+  removed: ReadonlySet<string>,
+  options: { pruneEmptySources?: boolean } = {},
+): void {
+  for (const record of timeline) {
+    if (record.sourceEventIds) {
+      record.sourceEventIds = record.sourceEventIds.filter(source => !removed.has(source));
+      if (options.pruneEmptySources && !record.sourceEventIds.length) delete record.sourceEventIds;
+    }
+    if (record.damage?.capture?.recordId && removed.has(record.damage.capture.recordId)) {
+      delete record.damage.capture;
+    }
+  }
+}
+
+export function removeTimelineRecord(project: Project, id: string): void {
+  const removed = collectCascadeDeletedRecordIds(project.timeline, [id]);
+
+  project.timeline = project.timeline.filter(record => !removed.has(record.id));
+  if (project.buffs !== undefined) {
+    project.buffs = project.buffs.filter(buff => !buff.parentId || !removed.has(buff.parentId));
+  }
+  stripDeletedRecordReferences(project.timeline, removed);
+  if (project.objective.damageIds) {
+    project.objective.damageIds = project.objective.damageIds.filter(selected => !removed.has(selected));
+  }
 }

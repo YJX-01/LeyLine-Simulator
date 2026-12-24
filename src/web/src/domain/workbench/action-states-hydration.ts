@@ -1,3 +1,4 @@
+import { clonePlain, collectBuildFactKeys, pruneObsoleteProjectFacts } from '@leyline/engine';
 import {
   damageCalculatorSchema,
   definitionKey,
@@ -7,10 +8,8 @@ import {
   type Project,
 } from '@leyline/schema';
 import { getArtifactSet, getCharacter, getCharacterActions, getWeapon } from '@leyline/game-data';
-import { clonePlain } from '../shared/clone';
 import { loadAccountGameData } from '../account/account-presentation';
 import { calculatorRequest, parseDamageCalculator } from '../calculator';
-import { collectBuildFactKeys, pruneObsoleteProjectFacts } from './project-mutations';
 
 type AccountGameData = Awaited<ReturnType<typeof loadAccountGameData>>;
 

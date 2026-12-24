@@ -43,7 +43,7 @@ import {
 } from '../../src/web/src/domain/timeline';
 import { packDocument } from '../../src/web/src/domain/shared/content-document';
 import { hydrateProjectActionStates } from '../../src/web/src/domain/workbench/action-states-hydration';
-import { setDamageSelected } from '../../src/web/src/domain/workbench/axis-input';
+import { setDamageSelected } from '../../src/web/src/domain/workbench/project-mutations';
 import type { AxisRequest, AxisResponse } from '../../src/web/src/domain/workbench/axis-task';
 import {
   addActorFromBuild,

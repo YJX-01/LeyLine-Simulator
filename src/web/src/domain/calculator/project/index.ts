@@ -11,7 +11,7 @@ import {
   type Project,
 } from '@leyline/schema';
 import { prepareStructuredBuilds } from '@leyline/engine';
-import { clonePlain } from '../../shared/clone';
+import { clonePlain } from '@leyline/engine';
 import { readWorkbenchDocument } from '../../shared/content-document';
 import { addActorFromBuild, createEmptyProject, nextRecordId, pruneObsoleteProjectFacts } from '../../workbench/project-mutations';
 import { withoutAutoExpand } from '../hits/conditions';

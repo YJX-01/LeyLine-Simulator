@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import {
   getArtifactMain,
   getArtifactProbabilityTable,
+  getArtifactRollTable,
   getArtifactSet,
   getFiveStarSubstatTiers,
 } from '@leyline/game-data';
@@ -18,10 +19,14 @@ import {
 import {
   analyzeDustReroll,
   analyzeSanctifyingElixir,
+  createArtifactRollAnalyzer,
+  createFiveStarRollAnalyzer,
   generateArtifacts,
+  maxSingleSubstatRolls,
   presetEnhanceStrategy,
   rankDustInventory,
   simulateFarmingEvolution,
+  type ArtifactRollAnalyzer,
   type FastArtifactPiece,
   type ProjectionArtifactInput,
 } from '@leyline/engine';
@@ -29,13 +34,6 @@ import {
   computeSequentialGuaranteeDistribution,
   resolveConditionalBaseRollDistribution,
 } from '../../src/engine/src/analysis/projection/probability';
-import {
-  exactRollValue,
-  legalSubstatDisplayValues,
-  reconstructArtifactDistributions,
-  reconstructSubstatDistribution,
-  recordedRolls,
-} from '../../src/web/src/domain/account/artifact-rolls';
 import { loadTestBuild } from '../helpers/test-fixtures';
 import { addTimelineAction, addTimelineActor, addTimelineHit, createTimelineProject } from '../helpers/timeline-fixtures';
 
@@ -165,6 +163,9 @@ describe('artifact projection: roll distributions, farming expectation, reroll, 
   });
 
   it('reconstructs exact 4-tier substat distributions, rejects invalid affix IDs, and enumerates legal values', () => {
+    const rollAnalyzer: ArtifactRollAnalyzer = createArtifactRollAnalyzer(getArtifactRollTable());
+    const fiveStar = createFiveStarRollAnalyzer(substatTiers);
+    expect(maxSingleSubstatRolls(5, 20)).toBe(6);
     const piece = makePiece({
       substats: [
         { stat: 'defense', value: 37 },
@@ -173,23 +174,24 @@ describe('artifact projection: roll distributions, farming expectation, reroll, 
         { stat: 'elementalMastery', value: 19 },
       ],
     });
-    recordedRolls(piece, [501082, 501063, 501221, 501242, 501222, 501082, 501223, 501064]);
+    rollAnalyzer.recordedRolls(piece, [501082, 501063, 501221, 501242, 501222, 501082, 501223, 501064]);
     expect(piece.substats[0]).toEqual({ stat: 'defense', value: 37.04, rolls: 2, tiers: [0, 2, 0, 0] });
-    expect(exactRollValue('critDamage', 5, [1, 1, 1, 0])).toBeCloseTo(0.1865, 12);
+    expect(rollAnalyzer.exactRollValue('critDamage', 5, [1, 1, 1, 0])).toBeCloseTo(0.1865, 12);
 
     const untouched = makePiece();
     const before = structuredClone(untouched);
-    recordedRolls(untouched, [999999]);
+    rollAnalyzer.recordedRolls(untouched, [999999]);
     expect(untouched).toEqual(before);
 
-    const dist = reconstructSubstatDistribution('critRate', 0.062, 5, [2])!;
+    const dist = rollAnalyzer.reconstructSubstatDistribution('critRate', 0.062, 5, [2])!;
     expect(dist.candidates.reduce((s, c) => s + c.probability, 0)).toBeCloseTo(1, 12);
     expect(dist.candidates.find(c => c.tiers.join(',') === '1,0,1,0')!.probability).toBeCloseTo(2 / 3, 12);
 
-    const fullDists = reconstructArtifactDistributions(makePiece());
+    const fullDists = rollAnalyzer.reconstructArtifactDistributions(makePiece());
+    expect(fullDists).toEqual(fiveStar.reconstructArtifactDistributions(makePiece()));
     expect(fullDists.map(d => d?.rolls)).toEqual([[2], [3], [2], [1]]);
-    expect(reconstructSubstatDistribution('critRate', 0.08, 5, [1])).toBeUndefined();
-    expect(legalSubstatDisplayValues('critRate', 5, 1)).toEqual([0.027, 0.031, 0.035, 0.039]);
+    expect(rollAnalyzer.reconstructSubstatDistribution('critRate', 0.08, 5, [1])).toBeUndefined();
+    expect(rollAnalyzer.legalSubstatDisplayValues('critRate', 5, 1)).toEqual([0.027, 0.031, 0.035, 0.039]);
   });
 
   it('validates sequential guarantee multinomial math and conditional base-roll weights', () => {

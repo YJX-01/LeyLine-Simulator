@@ -15,7 +15,7 @@ import {
   type TimelineBuff,
   type Value,
 } from '@leyline/schema';
-import { clonePlain } from '../../shared/clone';
+import { clonePlain } from '@leyline/engine';
 import {
   calculatorEffectControls,
   resolveBuffRecipientScope,

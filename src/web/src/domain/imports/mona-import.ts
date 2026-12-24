@@ -1,4 +1,4 @@
-import { clonePlain } from '../shared/clone';
+import { clonePlain } from '@leyline/engine';
 import {persistArtifactRolls} from '../account/artifact-rolls';
 import { artifactItemSchema, artifactMaxLevel, type ArtifactMainTable, type ArtifactRarity, type StatKey } from '@leyline/schema';
 import { accountSlotLabels, cloneAccount, parseAccount, type AccountArtifact, type AccountSlot, type LocalAccount } from '../account/account';

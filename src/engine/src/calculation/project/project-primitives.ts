@@ -1,0 +1,195 @@
+import { combatFactDeclaration } from '@leyline/schema/buffs';
+import {
+  calculationBundleSchema,
+  elements,
+  findBuildHit,
+  millisecondsSchema,
+  projectReactionSchema,
+  type Build,
+  type CalculationBundle,
+  type CalculationFact,
+  type Enemy,
+  type HitFacts,
+  type Project,
+  type ProjectReaction,
+} from '@leyline/schema';
+
+const EVENT_FACT_WHITELIST = new Set([
+  'targetsDamaged', 'criticalTargets', 'triggerRoll', 'stellarAttachments',
+  'chrysosShieldDamage', 'recoveryOrbBaseHealing', 'recoveryOrbBaseStamina', 'frostglow',
+]);
+
+export const SINGLE_CONTRIBUTOR_LUNAR_ELEMENTS = { 'lunar-charged': 'electro', 'lunar-crystallize': 'geo' } as const;
+export type SingleContributorReaction = ProjectReaction['family'];
+
+/** Fast deep clone for JSON-plain objects (primitives, plain objects, arrays); unwraps proxies without JSON serialization. */
+export function clonePlain<T>(value: T): T {
+  if (value === null || typeof value !== 'object') return value;
+  if (Array.isArray(value)) return value.map(item => clonePlain(item)) as unknown as T;
+  const out: Record<string, unknown> = {};
+  for (const key of Object.keys(value)) {
+    const entry = (value as Record<string, unknown>)[key];
+    if (entry !== undefined) out[key] = clonePlain(entry);
+  }
+  return out as T;
+}
+
+export function createDefaultEnemy(level = 90): Enemy {
+  return {
+    level,
+    resistances: Object.fromEntries(elements.map(element => [element, 0.1])) as Enemy['resistances'],
+    defenseReduction: 0,
+    defenseIgnore: 0,
+  };
+}
+
+export function nextTimelineRecordId(project: Project): string {
+  const used = new Set<string>(project.timeline.map(record => record.id));
+  let index = used.size + 1;
+  while (used.has(`record-${index}`)) index++;
+  return `record-${index}`;
+}
+
+function nextTimelineOrder(project: Project): number {
+  let max = -1;
+  for (const entry of project.timeline) if (entry.order > max) max = entry.order;
+  return max + 1;
+}
+
+export function collectBuildFactKeys(build: Build): Set<string> {
+  const keys = new Set<string>();
+  for (const source of [build.character, build.weapon, ...build.sets]) {
+    for (const key of Object.keys(source?.metadata.facts ?? {})) keys.add(key);
+  }
+  return keys;
+}
+
+function isDeclaredEventFactKey(
+  entity: NonNullable<ReturnType<typeof findBuildHit>>['entity'],
+  talent: NonNullable<ReturnType<typeof findBuildHit>>['talent'],
+  key: string,
+  partyBuilds: readonly Build[],
+): boolean {
+  if (EVENT_FACT_WHITELIST.has(key) || talent?.inputs?.some(input => input.id === key)) return true;
+  if ('talents' in entity.metadata && entity.metadata.talents.some(skill => skill.inputs?.some(c => c.id === key))) return true;
+  if (combatFactDeclaration(entity.metadata.facts, key)?.scope === 'query') return true;
+  return partyBuilds.some(build =>
+    [build.character, build.weapon, ...build.sets].some(source => source?.metadata.facts?.[key]?.scope === 'query'),
+  );
+}
+
+function pruneObsoleteFactsOnRows(
+  rows: HitFacts | undefined,
+  removedFactKeys: ReadonlySet<string>,
+  pruned: string[],
+  eventKeyDeclared?: (key: string) => boolean,
+): HitFacts | undefined {
+  if (!rows?.length) return rows;
+  const nextRows: HitFacts = [];
+  for (const row of rows) {
+    const keptValues: Record<string, CalculationFact> = {};
+    for (const [key, fact] of Object.entries(row.values)) {
+      const keep = row.subject.kind === 'event' && eventKeyDeclared ? eventKeyDeclared(key) : !removedFactKeys.has(key);
+      if (keep) keptValues[key] = fact;
+      else pruned.push(key);
+    }
+    if (Object.keys(keptValues).length > 0) nextRows.push({ subject: row.subject, values: keptValues });
+  }
+  return nextRows.length ? nextRows : undefined;
+}
+
+/** Remove obsolete fact keys deleted from newer built-in metadata so upgraded projects pass strict schema checks. */
+export function pruneObsoleteProjectFacts(
+  project: Project,
+  removedFactKeys: ReadonlySet<string> = new Set(),
+): string[] {
+  const pruned: string[] = [];
+  const buildsByActorId = new Map<string, Build>();
+  const partyBuilds: Build[] = [];
+  for (const actor of project.candidate.actors) {
+    if (!actor.build) continue;
+    buildsByActorId.set(actor.id, actor.build);
+    partyBuilds.push(actor.build);
+  }
+  const activePartyFactKeys = new Set<string>();
+  for (const build of partyBuilds) for (const key of collectBuildFactKeys(build)) activePartyFactKeys.add(key);
+  const trulyRemoved = new Set([...removedFactKeys].filter(key => !activePartyFactKeys.has(key)));
+
+  for (const record of project.timeline) {
+    const build = buildsByActorId.get(record.actor);
+    if (record.damage && build) {
+      const found = findBuildHit(build, record.damage.hit);
+      if (found) {
+        const cleaned = pruneObsoleteFactsOnRows(record.damage.facts, trulyRemoved, pruned, k => isDeclaredEventFactKey(found.entity, found.talent, k, partyBuilds));
+        if (cleaned) record.damage.facts = cleaned;
+        else delete record.damage.facts;
+      }
+    }
+    if (record.reactionEvent?.facts && trulyRemoved.size > 0) {
+      const cleaned = pruneObsoleteFactsOnRows(record.reactionEvent.facts, trulyRemoved, pruned);
+      if (cleaned) record.reactionEvent.facts = cleaned;
+      else delete record.reactionEvent.facts;
+    }
+    if (record.captureFacts && trulyRemoved.size > 0) {
+      const cleaned = pruneObsoleteFactsOnRows(record.captureFacts, trulyRemoved, pruned);
+      if (cleaned) record.captureFacts = cleaned;
+      else delete record.captureFacts;
+    }
+  }
+  return pruned;
+}
+
+/** Append an explicit attribute capture anchor for a built actor skill at a valid millisecond timestamp. */
+export function appendAttributeCapture(project: Project, actorId: string, skillId: string, timeMs: number): string {
+  const actor = project.candidate.actors.find(entry => entry.id === actorId);
+  if (!actor?.build?.character.talents.some(skill => skill.id === skillId)) {
+    throw new Error(`Invalid attribute capture source skill "${skillId}" for actor "${actorId}".`);
+  }
+  const id = nextTimelineRecordId(project);
+  project.timeline.push({ id, actor: actorId, kind: 'capture', skillId, timeMs: millisecondsSchema.parse(timeMs), order: nextTimelineOrder(project) });
+  return id;
+}
+
+/** Append or replace a single-contributor reaction damage record and bind reaction rules onto the project. */
+export function appendSingleContributorReaction(
+  project: Project,
+  actorId: string,
+  family: SingleContributorReaction,
+  element: ProjectReaction['element'],
+  timeMs: number,
+  rules: CalculationBundle,
+  replaceId?: string,
+  coefficient?: number,
+): string {
+  const actor = project.candidate.actors.find(entry => entry.id === actorId);
+  if (!actor?.build) throw new Error(`Actor "${actorId}" does not have a build.`);
+  const previous = replaceId ? project.timeline.find(r => r.id === replaceId) : undefined;
+  if (replaceId && (!previous || previous.kind !== 'damage' || previous.actor !== actorId)) {
+    throw new Error(`Referenced damage record "${replaceId}" is invalid for actor "${actorId}".`);
+  }
+  const validTimeMs = millisecondsSchema.parse(timeMs);
+  const id = previous?.id ?? nextTimelineRecordId(project);
+  const order = previous?.order ?? nextTimelineOrder(project);
+  if (previous) {
+    const broken = project.timeline.find(
+      e => e.particleSource === id && (validTimeMs > e.timeMs || (validTimeMs === e.timeMs && order >= e.order)),
+    );
+    if (broken) throw new Error(`Particle pickup "${broken.id}" cannot precede its source record "${id}".`);
+  }
+  const reactionEvent = projectReactionSchema.parse({
+    family,
+    element,
+    triggerActorId: actorId,
+    coefficient,
+    contributors: [{ actorId, qualified: true, crit: 'noncritical' }],
+  });
+  project.reactionRules = project.reactionRules === rules ? rules : calculationBundleSchema.parse(rules);
+  const record: Project['timeline'][number] = { id, actor: actorId, timeMs: validTimeMs, order, kind: 'damage', reactionEvent };
+  if (previous) {
+    project.timeline = project.timeline.map(r => (r.id === id ? record : r));
+  } else {
+    project.timeline.push(record);
+    if (project.objective.damageIds && !project.objective.damageIds.includes(id)) project.objective.damageIds.push(id);
+  }
+  return id;
+}

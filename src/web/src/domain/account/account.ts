@@ -1,5 +1,5 @@
+import { clonePlain } from '@leyline/engine';
 import { accountSchema, type AccountSlot, type LocalAccount, type AccountCharacter } from '@leyline/schema';
-import { clonePlain } from '../shared/clone';
 import { validateAccountArtifact } from './account-real';
 
 export { accountSlots, type AccountSlot, type AccountArtifact, type AccountCharacter, type LocalAccount } from '@leyline/schema';

@@ -1,5 +1,5 @@
+import { clonePlain } from '@leyline/engine';
 import type { StatKey } from '@leyline/schema';
-import { clonePlain } from '../shared/clone';
 import { createAccount, parseAccount, type LocalAccount } from './account';
 import { hasCharacterInformation, hasLocalConfiguration, localConfigurationComplete } from './account-configurations';
 import type { ArtifactCombination } from './artifact-combinations';

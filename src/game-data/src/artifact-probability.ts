@@ -4,6 +4,7 @@ import {
   artifactProbabilityTableSchema,
   substatStatKeys,
   type ArtifactProbabilityTable,
+  type ArtifactRollAffixTable,
   type FiveStarSubstatTierTable,
   type SubstatStatKey,
 } from '@leyline/schema';
@@ -16,11 +17,17 @@ function deepFreeze<T>(value: T): T {
 }
 
 const parsedArtifactProbability = deepFreeze(artifactProbabilityTableSchema.parse(artifactProbability));
+const frozenArtifactRollTable: ArtifactRollAffixTable = deepFreeze(artifactRolls.affixes);
 let cachedFiveStarSubstatTiers: FiveStarSubstatTierTable | undefined;
 
 /** Return the frozen canonical 5-star artifact probability & mechanic table (zero-copy). */
 export function getArtifactProbabilityTable(): ArtifactProbabilityTable {
   return parsedArtifactProbability;
+}
+
+/** Return the frozen canonical 4-star and 5-star artifact substat roll affix table (zero-copy). */
+export function getArtifactRollTable(): ArtifactRollAffixTable {
+  return frozenArtifactRollTable;
 }
 
 /** Return the sorted 4-tier `[t7, t8, t9, t10]` substat roll table for 5-star artifacts. */

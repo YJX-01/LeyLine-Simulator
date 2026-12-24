@@ -1,6 +1,6 @@
+import { clonePlain } from '@leyline/engine';
 import type { AccountArtifact, ArtifactItem } from '@leyline/schema';
 import { accountSlotLabels } from './account';
-import { clonePlain } from '../shared/clone';
 
 interface DisplayArtifactOptions {
   id?: string;

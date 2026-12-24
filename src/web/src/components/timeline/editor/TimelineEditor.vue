@@ -11,7 +11,7 @@ import {
   isKeyboardFocusedControl,
 } from '../../../composables/timeline/keyboard-shortcuts';
 import { useErrorToast } from '../../../composables/ui/use-error-toast';
-import { defaultEnemy } from '../../../domain/workbench/axis-input';
+import { defaultEnemy } from '../../../domain/workbench/project-mutations';
 import {
   buildActorActionPalette,
   buildTimelineBuffChoices,

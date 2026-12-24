@@ -3,7 +3,7 @@ import {
   type Project,
   type TimelineBuff,
 } from '@leyline/schema';
-import { clonePlain } from '../../shared/clone';
+import { clonePlain } from '@leyline/engine';
 import { nextRecordId } from '../../workbench/project-mutations';
 import { estimateActionTiming } from '../actions/timeline-actions';
 import { clampBuffWindow, clampTimeMs } from '../actions/timeline-scale';

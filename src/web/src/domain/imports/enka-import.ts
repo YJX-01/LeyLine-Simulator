@@ -1,3 +1,4 @@
+import { clonePlain } from '@leyline/engine';
 import { enkaAvatarSchema, enkaResponseSchema } from '@leyline/schema';
 import { weaponRefinementLimit, type ArtifactItem, type StatKey } from '@leyline/schema';
 import { getCharacter, getWeapon, getArtifactSet } from '@leyline/game-data';
@@ -7,7 +8,6 @@ import { cloneAccount, parseAccount, type LocalAccount, type AccountCharacter, t
 import { planShowcaseInventory } from '../account/showcase-inventory';
 import { ratioStat, validateAccountArtifact } from '../account/account-real';
 import { createBuildSnapshot } from '../account/build-snapshot';
-import { clonePlain } from '../shared/clone';
 
 const stats: Record<string, StatKey> = {
   HP: 'hp',

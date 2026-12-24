@@ -21,6 +21,14 @@ export type SubstatStatKey = z.infer<typeof substatStatSchema>;
 export type FiveStarSubstatTierTuple = readonly [number, number, number, number];
 export type FiveStarSubstatTierTable = Readonly<Record<SubstatStatKey, FiveStarSubstatTierTuple>>;
 
+export interface ArtifactRollAffixEntry {
+  readonly stat: string;
+  readonly value: number;
+  readonly rarity: number;
+}
+
+export type ArtifactRollAffixTable = Readonly<Record<string, ArtifactRollAffixEntry>>;
+
 const positiveWeightRecord = z.partialRecord(statSchema, finiteSchema.positive());
 const substatWeightRecord = z.record(substatStatSchema, finiteSchema.positive());
 const slotCostRecord = z.object({
