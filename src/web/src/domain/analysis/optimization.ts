@@ -1,10 +1,12 @@
 import {
   applyForcedCritMode,
+  calculatorCritProject,
   computeMultiplierDiff,
   evaluateTimeline,
   inferFixedSetConstraint,
   optimizeArtifacts,
   optimizeTeamArtifacts,
+  prepareCalculatorEvaluationProject,
   syncReplacedActorSetBuffs,
   type ArtifactOptimizeResult,
   type FastArtifactPiece,
@@ -24,7 +26,6 @@ import {
   type StatKey,
 } from '@leyline/schema';
 import type { AccountCharacter } from '../account/account';
-import { calculatorCritProject, prepareCalculatorEvaluationProject } from '../calculator';
 import type {
   ArtifactOptimizationOptions,
   ArtifactOptimizationResult,

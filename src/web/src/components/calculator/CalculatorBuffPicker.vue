@@ -1,15 +1,13 @@
 <script setup lang="ts">
+import type { BuffRecipientScope, CalculatorFactField, CalculatorFactSetting } from '@leyline/engine';
 import { computed, ref } from 'vue';
 import type { AttributePanel, CombatConditions, DamageRequest, DamageResult } from '@leyline/schema';
 import {
   buffScopeInfo,
   type BuffDurationFilter,
   type BuffOriginFilter,
-  type BuffRecipientScope,
   type CalculatorBuff,
   type CalculatorBuffCard,
-  type CalculatorFactField,
-  type CalculatorFactSetting,
 } from '../../domain/calculator';
 import type { TimelineQuickBuffOption } from '../../domain/timeline';
 import {

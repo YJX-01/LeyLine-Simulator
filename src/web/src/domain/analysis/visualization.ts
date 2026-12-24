@@ -1,4 +1,5 @@
 import {
+  calculatorCritProject,
   computeCritBalance,
   computeEffectAttributions,
   computeMultiplierDiff,
@@ -8,6 +9,7 @@ import {
   grantedBuildEffects,
   grantedGleamEffects,
   grantedResonances,
+  prepareCalculatorEvaluationProject,
   type EffectAttributionTarget,
   type MultiplierDiffResult,
 } from '@leyline/engine';
@@ -25,8 +27,6 @@ import {
 import {
   buffDisplayName,
   buffOriginTone,
-  calculatorCritProject,
-  prepareCalculatorEvaluationProject,
   type CalculatorBuff,
   type CardTone,
 } from '../calculator';

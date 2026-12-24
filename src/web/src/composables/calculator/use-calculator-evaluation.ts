@@ -1,6 +1,7 @@
+import { calculatorCritProject, prepareCalculatorEvaluationProject } from '@leyline/engine';
 import { computed, getCurrentInstance, getCurrentScope, onBeforeUnmount, onScopeDispose, ref, shallowRef } from 'vue';
 import type { AxisResponse, DamageCalculatorDocument, Project, RequiredInput } from '@leyline/schema';
-import { calculatorCritProject, calculatorWorkerRequest, prepareCalculatorEvaluationProject } from '../../domain/calculator';
+import { calculatorWorkerRequest } from '../../domain/calculator';
 
 export interface CalculatorEvaluationHooks {
   onMissingPresets: (missing: RequiredInput[]) => Promise<void> | undefined;

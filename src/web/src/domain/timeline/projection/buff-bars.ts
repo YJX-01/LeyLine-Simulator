@@ -12,7 +12,9 @@ import {
   isGrantVisibleInView,
   isHexerei,
   reduceConditionGroup,
+  resolveBuffRecipientScope,
   suppliesMoonsign,
+  type BuffRecipientScope,
 } from '@leyline/engine';
 import {
   definitionKey,
@@ -24,7 +26,6 @@ import {
   type Project,
   type TimelineBuff,
 } from '@leyline/schema';
-import { resolveBuffRecipientScope, type BuffRecipientScope } from '../../calculator';
 import { isPermanentConditionalGrant, resolveBuildBuffDisplayName } from '../actions/timeline-quick-options';
 import { clampTimeMs } from '../actions/timeline-scale';
 import { resolveTimelineBuff } from '../editing/buff-edit';

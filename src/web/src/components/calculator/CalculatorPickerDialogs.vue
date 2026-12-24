@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import type {
+  CalculatorFactField,
+  CalculatorFactSetting,
+  SingleContributorReaction,
+} from '@leyline/engine';
 import { defineAsyncComponent, ref } from 'vue';
 import type {
   AttributePanel,
@@ -15,11 +20,8 @@ import type { LocalAccount } from '../../domain/account/account';
 import {
   defaultTransformativeElement,
   type CalculatorBuff,
-  type CalculatorFactField,
-  type CalculatorFactSetting,
   type CalculatorHitChoice,
 } from '../../domain/calculator';
-import type { SingleContributorReaction } from '../../domain/workbench/project-mutations';
 import type { SavedTeam } from '../../stores/library/saved-teams';
 import type { CalculatorPicker } from '../../composables/calculator/use-calculator-actions';
 import type {

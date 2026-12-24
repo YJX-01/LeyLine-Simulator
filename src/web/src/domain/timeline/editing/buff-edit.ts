@@ -1,9 +1,13 @@
 import {
   calculationEffectInstanceId,
+  calculatorEffectControls,
+  clonePlain,
   grantedBuildEffects,
   grantedGleamEffects,
   grantedPolarFieldEffects,
   grantedResonances,
+  resolveBuffRecipientScope,
+  type BuffRecipientScope,
 } from '@leyline/engine';
 import {
   definitionKey,
@@ -15,12 +19,6 @@ import {
   type TimelineBuff,
   type Value,
 } from '@leyline/schema';
-import { clonePlain } from '@leyline/engine';
-import {
-  calculatorEffectControls,
-  resolveBuffRecipientScope,
-  type BuffRecipientScope,
-} from '../../calculator';
 import { DEFAULT_CONDITIONAL_BUFF_DURATION_MS, isFieldHandoffEffect, resolveGlobalBuffLabel } from '../actions/timeline-quick-options';
 import { clampBuffWindow, clampTimeMs, TIMELINE_MAX_MS } from '../actions/timeline-scale';
 

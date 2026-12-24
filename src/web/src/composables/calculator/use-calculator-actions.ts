@@ -1,6 +1,12 @@
+import {
+  clonePlain,
+  missingCalculatorPresets,
+  reconcileCalculatorHitState,
+  type CalculatorFactField,
+  type SingleContributorReaction,
+} from '@leyline/engine';
 import type { ComputedRef, Ref, ShallowRef, WritableComputedRef } from 'vue';
 import { getReactionCalculationBundle, stellarSwirlCoefficients } from '@leyline/game-data';
-import { clonePlain } from '@leyline/engine';
 import {
   damageCalculatorSchema,
   definitionKey,
@@ -19,12 +25,9 @@ import {
   applyCalculatorBuffs,
   defaultTransformativeElement,
   emptyDamageRequest,
-  missingCalculatorPresets,
   prepareCalculatorDocument,
-  reconcileCalculatorHitState,
   syncCalculatorDocumentDraft,
   type CalculatorBuff,
-  type CalculatorFactField,
   type CalculatorHitChoice,
 } from '../../domain/calculator';
 import { DocumentReadError } from '../../domain/shared/content-document';
@@ -33,7 +36,6 @@ import {
   addSingleContributorReaction,
   defaultEnemy,
   singleContributorLunarElements,
-  type SingleContributorReaction,
 } from '../../domain/workbench/project-mutations';
 import type { BeforeDialogClose } from '../ui/use-workbench-dialog-close';
 import type { CalculatorEvaluationHooks } from './use-calculator-evaluation';

@@ -1,37 +1,108 @@
-import { classifyEffectRecipientScope, formulaTemplateOf } from '@leyline/engine';
 import {
   subjectFacts,
+  type Build,
   type CalculationBinding,
   type CalculationBundle,
+  type CalculationFact,
   type CombatConditions,
   type DamageRequest,
+  type DefinitionRef,
   type EffectDefinition,
   type FactSubject,
+  type Project,
+  type Value,
 } from '@leyline/schema';
 import {
   bindingFactFields,
-  bindingFactMaxes,
   bindingSubject,
   calculatorFactPreset,
-  calculatorFactValue,
   derivedTeamFactKeys,
+  formulaTemplateOf,
+  selectionFacts,
+  stackChoice,
+  type CalculatorFactField,
+  type CalculatorFactSetting,
+  type NumericRelation,
+} from '../project/condition-presets';
+import { projectBuffContext } from '../project/project';
+import { classifyEffectRecipientScope } from '../runtime/effects';
+import {
+  bindingFactMaxes,
+  calculatorFactValue,
   hpChoice,
   hpMatches,
-  selectionFacts,
   setCalculatorCondition,
   setCalculatorFact,
-  stackChoice,
   withCurrentConditions,
-  type CalculatorFactSetting,
-} from '../hits';
-import type {
-  BuffControlSpec,
-  BuffFactSource,
-  BuffRecipientScope,
-  BuffSelection,
-  BuffTriggerMeta,
+} from './conditions';
+
+export type BuffRecipientScope = 'owner' | 'team' | 'on-field' | 'target' | 'specific';
+
+export type BuffControlSpec = {
+  fields: CalculatorFactField[];
+  fieldMaxes?: Record<string, number>;
+  toggleFact?: string;
+  toggleSubject?: FactSubject;
+  requirements: CalculatorFactSetting[];
+  optionalRequirements?: CalculatorFactSetting[];
+  anyRequirements?: CalculatorFactSetting[][][];
+  stacks?: { key: string; max: number; subject?: FactSubject; allowZero?: boolean; defaultValue?: number };
+  hp?: ReturnType<typeof hpChoice>;
+};
+
+export type BuffTriggerMeta = {
+  skill?: string;
+  confirm?: boolean;
+  guaranteed?: boolean;
+  timing?: { durationMs: number; maxLayers: number; source?: string; remainingMs?: number };
+};
+
+export type BuffRuntimeFacts = {
+  derived?: Record<string, CalculationFact>;
+  team?: Record<string, CalculationFact>;
+  interval?: Record<string, Value>;
+};
+
+export interface CalculatorBuffEvaluationEntry {
+  id: string;
+  ownerId: string;
+  effect: DefinitionRef;
+  target: string;
+  modifiers: { id: string; target: string }[];
+  checked: boolean;
+  explicit: boolean;
+  disabled: boolean;
+  relevant?: boolean;
+  inherent?: boolean;
+  exclusive?: { group: string; priority: number };
+  trigger?: BuffTriggerMeta;
+  facts?: BuffRuntimeFacts;
+  controls: BuffControlSpec;
+}
+
+export type BuffEntity = Build['character'] | NonNullable<Build['weapon']> | Build['sets'][number];
+
+type BuffFactSource = Pick<CalculatorBuffEvaluationEntry, 'ownerId' | 'facts'>;
+
+export type BuffSelection = Pick<
   CalculatorBuffEvaluationEntry,
-} from './types';
+  'id' | 'ownerId' | 'disabled' | 'explicit' | 'checked' | 'trigger' | 'facts' | 'controls'
+>;
+
+export type RuntimeBuffContext = NonNullable<ReturnType<typeof projectBuffContext>>;
+export type RuntimeEffectInstance = RuntimeBuffContext['instances'] extends Map<string, (infer V)[]> ? V : never;
+
+export type CalculatorBuffApplyErrorCode = 'STALE_CONFIRMED_BUFF' | 'INVALID_BUFF_LAYERS';
+
+export class CalculatorBuffApplyError extends Error {
+  readonly code: CalculatorBuffApplyErrorCode;
+
+  constructor(code: CalculatorBuffApplyErrorCode, message: string) {
+    super(message);
+    this.name = 'CalculatorBuffApplyError';
+    this.code = code;
+  }
+}
 
 /** Stable lookup key for a buff fact field (`[subject, key]`). */
 export function calculatorFieldKey(field: { key: string; subject?: FactSubject }): string {

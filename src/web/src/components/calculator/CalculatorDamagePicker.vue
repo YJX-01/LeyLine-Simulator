@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import type { SingleContributorReaction } from '@leyline/engine';
 import { computed, onMounted, ref, shallowRef, watch } from 'vue';
 import { damageGroupNames, hitChoiceOrder, hitSearchText, type CalculatorHitChoice } from '../../domain/calculator';
 import { damageFamilyLabel, realElementLabel } from '../../domain/shared/workbench-labels';
-import { singleContributorLunarElements, type SingleContributorReaction } from '../../domain/workbench/project-mutations';
+import { singleContributorLunarElements } from '../../domain/workbench/project-mutations';
 import {
   calculatorDamageGroups,
   definitionKey,

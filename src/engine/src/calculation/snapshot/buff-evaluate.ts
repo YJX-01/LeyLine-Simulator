@@ -1,22 +1,4 @@
 import {
-  buffEndMs,
-  buildRecipientIdentity,
-  calculationEffectInstanceId,
-  compareNumericRelation,
-  effectRecipientMatches,
-  formulaTemplateOf,
-  grantedBuildEffects,
-  grantedGleamEffects,
-  grantedPolarFieldEffects,
-  grantedResonances,
-  hitMatches,
-  instanceActive,
-  isGrantVisibleInView,
-  projectBuffContext,
-  reduceConditionGroup,
-  resolveConfirmedBuffPredicateDefaults,
-} from '@leyline/engine';
-import {
   buffEventSelectors,
   createTalentRankReader,
   definitionKey,
@@ -39,29 +21,52 @@ import {
 import {
   bindingFactFields,
   bindingSubject,
-  calculatorFactValue,
-  calculatorHitElement,
   calculatorHitRadiance,
-  calculatorIntervals,
-  calculatorOnFieldActor,
   calculatorPersonalInfusion,
+  compareNumericRelation,
   derivedTeamFactKeys,
+  formulaTemplateOf,
   hitPremiseFacts,
+  reduceConditionGroup,
   selectedHitBranchPredicate,
-  setCalculatorFact,
-  withCurrentConditions,
   type CalculatorFactField,
   type CalculatorFactSetting,
-} from '../hits';
-import { buffConditionsMet, calculatorEffectControls } from './controls';
-import type {
-  BuffControlSpec,
-  BuffRuntimeFacts,
-  BuffTriggerMeta,
-  CalculatorBuffEvaluationEntry,
-  RuntimeBuffContext,
-  RuntimeEffectInstance,
-} from './types';
+} from '../project/condition-presets';
+import { projectBuffContext } from '../project/project';
+import { isGrantVisibleInView } from '../runtime/buff-visibility';
+import { resolveConfirmedBuffPredicateDefaults } from '../runtime/default-resolution';
+import {
+  buffEndMs,
+  calculationEffectInstanceId,
+  effectRecipientMatches,
+  hitMatches,
+  instanceActive,
+} from '../runtime/effects';
+import {
+  buildRecipientIdentity,
+  grantedBuildEffects,
+  grantedGleamEffects,
+  grantedPolarFieldEffects,
+  grantedResonances,
+} from '../runtime/grants';
+import {
+  buffConditionsMet,
+  calculatorEffectControls,
+  type BuffControlSpec,
+  type BuffRuntimeFacts,
+  type BuffTriggerMeta,
+  type CalculatorBuffEvaluationEntry,
+  type RuntimeBuffContext,
+  type RuntimeEffectInstance,
+} from './buff-controls';
+import {
+  calculatorFactValue,
+  calculatorHitElement,
+  calculatorIntervals,
+  calculatorOnFieldActor,
+  setCalculatorFact,
+  withCurrentConditions,
+} from './conditions';
 
 type TalentParam = Extract<CalculationBinding, { kind: 'talent-parameter' }>;
 type MatchedGrant = ReturnType<typeof grantedBuildEffects>[number] & {
@@ -71,8 +76,8 @@ type MatchedGrant = ReturnType<typeof grantedBuildEffects>[number] & {
   card: NonNullable<NonNullable<Build['character']['metadata']['calculator']>['buffs']>[string] | undefined;
   interval?: NonNullable<Project['sceneEffects']>[number];
 };
-type QueryContext = NonNullable<ReturnType<typeof resolveBuffQueryContext>>;
-type CastContext = ReturnType<typeof resolveCastTriggerContext>;
+type BuffQueryState = NonNullable<ReturnType<typeof resolveBuffQueryState>>;
+type CastTriggerInfo = ReturnType<typeof resolveCastTriggerInfo>;
 type EvaluatedItem = {
   entry: CalculatorBuffEvaluationEntry;
   kind: 'triggerable-cast' | 'triggerable-confirm' | 'active-instance';
@@ -84,7 +89,6 @@ const STAT_COMPONENT_EXPANSIONS: readonly [string, readonly string[]][] = [
   ['attribute.hp', ['attribute.hpPercent', 'attribute.flatHp', 'attribute.whiteHp']],
   ['attribute.defense', ['attribute.defensePercent', 'attribute.flatDefense', 'attribute.whiteDefense']],
 ];
-const CAST_CATEGORY_LABELS = { normal: '普通攻击', skill: '元素战技', burst: '元素爆发' } as const;
 
 const isDerivedTeamField = (f: CalculatorFactField) => f.subject?.kind === 'team' && derivedTeamFactKeys.has(f.key);
 const isNonDerivedPredicateField = (f: CalculatorFactField) => !f.fromTrigger && !isDerivedTeamField(f);
@@ -289,7 +293,7 @@ function collectInheritedFacts(
   return inherited;
 }
 
-function resolveBuffQueryContext(
+function resolveBuffQueryState(
   project: Project,
   sourceId: string,
   damage: DamageRequest,
@@ -357,7 +361,7 @@ function resolveBuffQueryContext(
   };
 }
 
-function collectMatchedGrants(project: Project, query: QueryContext, timeMs = query.timeMs): MatchedGrant[] {
+function collectMatchedGrants(project: Project, query: BuffQueryState, timeMs = query.timeMs): MatchedGrant[] {
   const { members, builds, context, recipientId, frame, family } = query;
   const publicBuffs = grantedResonances(members);
   const polarField = grantedPolarFieldEffects(members);
@@ -406,7 +410,7 @@ function shouldSkipSharedResistanceGrant(grant: MatchedGrant, frame: CombatFrame
   );
 }
 
-function resolveCastTriggerContext(
+function resolveCastTriggerInfo(
   effect: EffectDefinition,
   character: Build['character'],
   skill: Build['character']['talents'][number] | undefined,
@@ -426,7 +430,7 @@ function resolveCastTriggerContext(
     castSelectors,
     matchedCastSkills,
     matchedCastSkill,
-    castCategoryLabels: [...new Set(matchedCastSkills.map(t => CAST_CATEGORY_LABELS[t.category]))],
+    castCategories: [...new Set(matchedCastSkills.map(t => t.category))],
   };
 }
 
@@ -508,142 +512,10 @@ function mergeEffectiveIntervalFacts(
   return Object.keys(merged).length ? merged : undefined;
 }
 
-const subjectKeySig = (item: { key: string; subject?: object }) => JSON.stringify([item.subject ?? null, item.key]);
-const reqSig = (req: CalculatorFactSetting) => JSON.stringify([req.subject ?? null, req.key, req.value]);
-
-function appendUnique<T>(target: T[], additions: readonly T[], sig: (item: T) => string) {
-  const seen = new Set(target.map(sig));
-  for (const item of additions) {
-    const s = sig(item);
-    if (!seen.has(s)) {
-      seen.add(s);
-      target.push(item);
-    }
-  }
-}
-
-function mergeEntryCore(previous: CalculatorBuffEvaluationEntry, choice: CalculatorBuffEvaluationEntry) {
-  previous.relevant ||= choice.relevant;
-  if (choice.controls.fieldMaxes) {
-    previous.controls.fieldMaxes = { ...(previous.controls.fieldMaxes ?? {}) };
-    for (const [k, max] of Object.entries(choice.controls.fieldMaxes)) {
-      previous.controls.fieldMaxes[k] = previous.controls.fieldMaxes[k] === undefined ? max : Math.max(previous.controls.fieldMaxes[k], max);
-    }
-  }
-  appendUnique(previous.controls.fields, choice.controls.fields, subjectKeySig);
-  previous.modifiers.push(...choice.modifiers);
-  appendUnique(previous.controls.requirements, choice.controls.requirements, subjectKeySig);
-  if (choice.controls.anyRequirements?.length) {
-    const mergedAny = previous.controls.anyRequirements ?? [];
-    appendUnique(mergedAny, choice.controls.anyRequirements, g => JSON.stringify(g));
-    previous.controls.anyRequirements = mergedAny;
-  }
-  previous.explicit ||= choice.explicit;
-  previous.disabled ||= choice.disabled;
-  if (choice.exclusive && (!previous.exclusive || choice.exclusive.priority > previous.exclusive.priority)) previous.exclusive = choice.exclusive;
-  if (previous.trigger || choice.trigger) {
-    const prevG = Boolean(previous.trigger?.guaranteed);
-    const nextG = Boolean(choice.trigger?.guaranteed);
-    previous.trigger = {
-      ...(previous.trigger ?? choice.trigger),
-      guaranteed: (prevG || nextG) && (!previous.trigger?.skill || prevG) && (!choice.trigger?.skill || nextG),
-    };
-  }
-  previous.controls.toggleFact ??= choice.controls.toggleFact;
-  previous.controls.toggleSubject ??= choice.controls.toggleSubject;
-  previous.controls.hp ??= choice.controls.hp;
-  previous.controls.stacks ??= choice.controls.stacks;
-  previous.checked &&= choice.checked;
-  if (choice.facts?.interval) {
-    previous.facts = { ...(previous.facts ?? {}), interval: { ...(previous.facts?.interval ?? {}), ...choice.facts.interval } };
-  }
-  previous.inherent = Boolean(previous.inherent && choice.inherent);
-}
-
-function reconcileMultiSpecRequirements(
-  item: CalculatorBuffEvaluationEntry,
-  specRequirements: readonly (readonly CalculatorFactSetting[])[],
-  specChecked: readonly boolean[],
-) {
-  if (specRequirements.length < 2 || specChecked.length !== specRequirements.length) return;
-  const specMaps = specRequirements.map(reqs => new Map(reqs.map(r => [reqSig(r), r])));
-  const commonReqs = specRequirements[0].filter(r => specMaps.every(m => m.has(reqSig(r))));
-  const commonSigs = new Set(commonReqs.map(reqSig));
-  const triggerReady = !item.trigger?.confirm && (!item.trigger?.skill || Boolean(item.trigger?.guaranteed));
-  if (specRequirements.some(r => r.length === commonReqs.length) && specRequirements.some(r => r.length > commonReqs.length)) {
-    const optionalMap = new Map<string, CalculatorFactSetting>();
-    for (const reqs of specRequirements) {
-      for (const req of reqs) {
-        const s = reqSig(req);
-        if (!commonSigs.has(s) && !optionalMap.has(s)) optionalMap.set(s, req);
-      }
-    }
-    item.controls.requirements = commonReqs;
-    if (optionalMap.size) item.controls.optionalRequirements = [...optionalMap.values()];
-    item.checked = triggerReady && specRequirements.some((r, i) => r.length === commonReqs.length && specChecked[i]);
-    return;
-  }
-  const extras = specRequirements.map(reqs => reqs.filter(r => !commonSigs.has(reqSig(r))));
-  const allSinglePositiveCount = extras.every(
-    l => l.length === 1 && l[0].value.kind === 'quantity' && l[0].value.unit === 'count' && Number(l[0].value.value) >= 1,
-  );
-  if (!allSinglePositiveCount) return;
-  const firstFieldSig = subjectKeySig(extras[0][0]);
-  if (!extras.every(l => subjectKeySig(l[0]) === firstFieldSig)) return;
-  const byCount = new Map<number, CalculatorFactSetting>();
-  for (const [req] of extras) {
-    const c = Number(req.value.value);
-    if (!byCount.has(c)) byCount.set(c, req);
-  }
-  if (byCount.size < 2) return;
-  item.controls.requirements = commonReqs;
-  item.controls.anyRequirements = [...(item.controls.anyRequirements ?? []), [...byCount.entries()].sort((a, b) => b[0] - a[0]).map(([, req]) => [req])];
-  item.checked = triggerReady && specChecked.some(Boolean);
-}
-
-/** Merge duplicate evaluation or display buff entries by instance ID, reconciling multi-spec requirements. */
-export function mergeEvaluationChoices<T extends CalculatorBuffEvaluationEntry>(
-  choices: readonly T[],
-  mergeExtra?: (previous: T, incoming: T) => void,
-): T[] {
-  const grouped = new Map<string, T>();
-  const checkedById = new Map<string, boolean[]>();
-  const specsById = new Map<string, CalculatorFactSetting[][]>();
-  for (const choice of choices) {
-    const previous = grouped.get(choice.id);
-    if (!previous) {
-      grouped.set(choice.id, {
-        ...choice,
-        modifiers: [...choice.modifiers],
-        controls: {
-          ...choice.controls,
-          fields: [...choice.controls.fields],
-          requirements: [...choice.controls.requirements],
-          ...(choice.controls.anyRequirements ? { anyRequirements: [...choice.controls.anyRequirements] } : {}),
-        },
-      });
-      checkedById.set(choice.id, [choice.checked]);
-      specsById.set(choice.id, [[...choice.controls.requirements]]);
-      continue;
-    }
-    checkedById.get(choice.id)!.push(choice.checked);
-    specsById.get(choice.id)!.push([...choice.controls.requirements]);
-    mergeEntryCore(previous, choice);
-    mergeExtra?.(previous, choice);
-  }
-  const merged = [...grouped.values()];
-  for (const item of merged) {
-    const specChecked = checkedById.get(item.id);
-    const specRequirements = specsById.get(item.id);
-    if (specChecked && specRequirements) reconcileMultiSpecRequirements(item, specRequirements, specChecked);
-  }
-  return merged;
-}
-
 type GrantPremise = {
   grant: MatchedGrant;
   controls: BuffControlSpec;
-  castContext: CastContext;
+  castInfo: CastTriggerInfo;
   teammate: boolean;
   sources: RuntimeEffectInstance[];
   valueFields: CalculatorFactField[];
@@ -659,7 +531,7 @@ type GrantPremise = {
 /** Phase 1: check relevance, derive editable controls, predicate/value explicitness, and active instances. */
 function resolveGrantPremise(
   grant: MatchedGrant,
-  query: QueryContext,
+  query: BuffQueryState,
   consumedStats: ReadonlySet<string>,
   position: { id: string; timeMs: number; order: number },
   sourceId: string,
@@ -698,7 +570,7 @@ function resolveGrantPremise(
   const nextLayer = timing && sources.length < timing.maxLayers
     ? { ...timing, maxLayers: timing.maxLayers - sources.length }
     : undefined;
-  const castContext = resolveCastTriggerContext(effect, build.character, query.skill, teammate);
+  const castInfo = resolveCastTriggerInfo(effect, build.character, query.skill, teammate);
   const exclusive = effect.stacking?.retain === 'highest-priority' && effect.stacking.maxStacks === 1
     ? { group: effect.stacking.group, priority: effect.priority ?? 0 }
     : undefined;
@@ -711,21 +583,21 @@ function resolveGrantPremise(
     ownerId, effect: effect.buff ?? effect.identity, relevant, target, modifiers: [{ id: effect.identity.id, target }],
     explicit: effect.application === 'explicit', ...(exclusive ? { exclusive } : {}), ...(baseFacts ? { facts: baseFacts } : {}), controls,
   };
-  return { grant, controls, castContext, teammate, sources, valueFields, hasPredicateFact, hasValueFact, predicateFactsExplicit, timing, nextLayer, baseFacts, baseEntry };
+  return { grant, controls, castInfo, teammate, sources, valueFields, hasPredicateFact, hasValueFact, predicateFactsExplicit, timing, nextLayer, baseFacts, baseEntry };
 }
 
 /** Phase 2: build triggerable cast/confirm choice when the grant can still be newly applied. */
-function buildTriggerableChoice(premise: GrantPremise, query: QueryContext): EvaluatedItem | undefined {
-  const { grant: { ownerId, effect }, controls, castContext, teammate, sources, hasPredicateFact, hasValueFact, nextLayer, baseEntry } = premise;
-  if ((!sources.length || nextLayer) && castContext.castSelectors.length && castContext.matchedCastSkill) {
+function buildTriggerableChoice(premise: GrantPremise, query: BuffQueryState): EvaluatedItem | undefined {
+  const { grant: { ownerId, effect }, controls, castInfo, teammate, sources, hasPredicateFact, hasValueFact, nextLayer, baseEntry } = premise;
+  if ((!sources.length || nextLayer) && castInfo.castSelectors.length && castInfo.matchedCastSkill) {
     const id = calculationEffectInstanceId(ownerId, effect.buff ?? effect.identity, null);
     const guaranteed = Boolean(
-      !sources.length && !teammate && query.skill && castContext.matchedCastSkill.id === query.skill.id
+      !sources.length && !teammate && query.skill && castInfo.matchedCastSkill.id === query.skill.id
       && !baseEntry.explicit && !controls.toggleFact && !controls.requirements.length && !controls.anyRequirements?.length
       && !controls.hp && !controls.stacks && !hasPredicateFact && !hasValueFact && !effect.windowFact,
     );
     const trigger: BuffTriggerMeta = {
-      skill: castContext.matchedCastSkill.id,
+      skill: castInfo.matchedCastSkill.id,
       ...(guaranteed ? { guaranteed: true } : {}),
       ...(nextLayer ? { timing: nextLayer } : {}),
     };
@@ -745,7 +617,7 @@ function buildTriggerableChoice(premise: GrantPremise, query: QueryContext): Eva
 }
 
 /** Phase 3: materialize one active runtime instance (permanent or timed interval) into a choice entry. */
-function buildActiveInstanceChoice(premise: GrantPremise, instance: RuntimeEffectInstance, query: QueryContext, timeMs: number): EvaluatedItem {
+function buildActiveInstanceChoice(premise: GrantPremise, instance: RuntimeEffectInstance, query: BuffQueryState, timeMs: number): EvaluatedItem {
   const { grant: { ownerId, entity, effect }, controls, valueFields, hasPredicateFact, hasValueFact, predicateFactsExplicit, timing, baseFacts, baseEntry } = premise;
   const { source: sourceEvent, buffInterval } = instance;
   const endMs = buffInterval ? buffInterval.endMs : buffEndMs(effect, sourceEvent, instance.until);
@@ -790,7 +662,7 @@ function buildActiveInstanceChoice(premise: GrantPremise, instance: RuntimeEffec
 
 function evaluateSingleGrant(
   grant: MatchedGrant,
-  query: QueryContext,
+  query: BuffQueryState,
   consumedStats: ReadonlySet<string>,
   position: { id: string; timeMs: number; order: number },
   timeMs: number,
@@ -802,7 +674,7 @@ function evaluateSingleGrant(
   const triggerable = buildTriggerableChoice(premise, query);
   if (triggerable) items.push(triggerable);
   for (const instance of premise.sources) items.push(buildActiveInstanceChoice(premise, instance, query, timeMs));
-  return { grant, controls: premise.controls, castContext: premise.castContext, items };
+  return { grant, controls: premise.controls, castContext: premise.castInfo, items };
 }
 
 /** Evaluate all applicable buff grants and runtime instances with zero UI display metadata assembly. */
@@ -815,7 +687,7 @@ export function resolveEvaluatedGrantChoices(
   intervals = calculatorIntervals(project, sourceId, timeMs, recordId),
   precomputedContext?: RuntimeBuffContext,
 ) {
-  const query = resolveBuffQueryContext(project, sourceId, damage, timeMs, recordId, intervals, precomputedContext);
+  const query = resolveBuffQueryState(project, sourceId, damage, timeMs, recordId, intervals, precomputedContext);
   if (!query) return null;
   const matchedGrants = collectMatchedGrants(project, query, timeMs);
   const consumedStats = query.hasQueryTarget
@@ -828,18 +700,4 @@ export function resolveEvaluatedGrantChoices(
     return evaluated ? [evaluated] : [];
   });
   return { rank: query.rank, timeMs, context: query.context, grants };
-}
-
-/** Collect and merge pure evaluation buff entries for a hit or reaction query without UI presentation decoration. */
-export function evaluateCalculatorBuffChoices(
-  project: Project,
-  sourceId: string,
-  damage: DamageRequest,
-  timeMs: number,
-  recordId?: string,
-  intervals = calculatorIntervals(project, sourceId, timeMs, recordId),
-  precomputedContext?: RuntimeBuffContext,
-): CalculatorBuffEvaluationEntry[] {
-  const batch = resolveEvaluatedGrantChoices(project, sourceId, damage, timeMs, recordId, intervals, precomputedContext);
-  return batch ? mergeEvaluationChoices(batch.grants.flatMap(item => item.items.map(entry => entry.entry))) : [];
 }

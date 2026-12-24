@@ -1,6 +1,24 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { effectScope } from 'vue';
-import { compareTimelineLoadouts, evaluateDamage, evaluateTimeline } from '@leyline/engine';
+import {
+  calculatorAbsorbedElementSpec,
+  calculatorApplicableHitInputs,
+  calculatorBuffChecked,
+  calculatorCritProject,
+  calculatorFactPreset,
+  calculatorMainPageEventFields,
+  calculatorSelectableRadiance,
+  compareTimelineLoadouts,
+  enableCalculatorBuff,
+  evaluateCalculatorBuffChoices,
+  evaluateDamage,
+  evaluateTimeline,
+  prepareCalculatorEvaluationProject,
+  presetCalculatorHitInputs,
+  reconcileCalculatorHitState,
+  resolveBuffSelection,
+  setCalculatorCondition,
+} from '@leyline/engine';
 import {
   DATA_VERSION,
   getArtifactMain,
@@ -39,26 +57,12 @@ import {
 } from '../../src/web/src/domain/account/calculator-snapshot';
 import {
   applyCalculatorBuffs,
-  calculatorAbsorbedElementSpec,
-  calculatorApplicableHitInputs,
-  calculatorBuffChecked,
   calculatorBuffChoices,
-  calculatorCritProject,
-  calculatorFactPreset,
   calculatorHitChoices,
-  calculatorMainPageEventFields,
   calculatorRequest,
-  calculatorSelectableRadiance,
   calculatorWorkerRequest,
   createDamageCalculation,
-  enableCalculatorBuff,
-  evaluateCalculatorBuffChoices,
   parseDamageCalculator,
-  prepareCalculatorEvaluationProject,
-  presetCalculatorHitInputs,
-  reconcileCalculatorHitState,
-  resolveBuffSelection,
-  setCalculatorCondition,
 } from '../../src/web/src/domain/calculator';
 import { packDocument } from '../../src/web/src/domain/shared/content-document';
 import { openDamageCalculatorFile, syncCalculatorDocumentBuiltins } from '../../src/web/src/domain/workbench/action-states-hydration';

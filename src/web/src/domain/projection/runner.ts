@@ -2,8 +2,10 @@ import {
   analyzeDustReroll,
   analyzeSanctifyingElixir,
   analyzeUpgradeDecision,
+  calculatorCritProject,
   compareFarmingRoi,
   generateArtifacts,
+  prepareCalculatorEvaluationProject,
   rankDustInventory,
   simulateFarmingEvolution,
   type FastArtifactPiece,
@@ -27,7 +29,6 @@ import {
   type Project,
 } from '@leyline/schema';
 import { forceExpectedCritProject } from '../analysis/optimization';
-import { calculatorCritProject, prepareCalculatorEvaluationProject } from '../calculator';
 import { reconstructFiveStarDistributions, type ReconstructedSubstatDist } from './five-star-tiers';
 import type {
   ProjectionProgressPayload,

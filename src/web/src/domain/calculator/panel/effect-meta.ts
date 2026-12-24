@@ -1,4 +1,9 @@
-import { grantedBuildEffects, grantedGleamEffects, grantedResonances } from '@leyline/engine';
+import {
+  grantedBuildEffects,
+  grantedGleamEffects,
+  grantedResonances,
+  type BuffEntity,
+} from '@leyline/engine';
 import type {
   ArtifactItem,
   AttributePanel,
@@ -12,7 +17,6 @@ import type {
 import type { FormulaFormat, FormulaNode } from '../../shared/formula-tree';
 import { realElementLabel, realStatLabels } from '../../shared/workbench-labels';
 import { buffFactNames, buffShortName, buffTargetLabel, type CalculatorBuff } from '../buffs';
-import type { BuffEntity } from '../buffs/types';
 
 export type EffectMeta = { name: string; source: string; target?: string };
 

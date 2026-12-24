@@ -1,5 +1,6 @@
 export const ENGINE_VERSION = '0.6.0';
 export * from './calculation/project/condition-presets';
+export * from './calculation/snapshot';
 export {
   SINGLE_CONTRIBUTOR_LUNAR_ELEMENTS,
   appendAttributeCapture,

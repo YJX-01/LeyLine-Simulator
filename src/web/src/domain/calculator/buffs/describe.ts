@@ -1,4 +1,13 @@
-import type { grantedBuildEffects } from '@leyline/engine';
+import {
+  calculatorIntervals,
+  mergeEvaluationChoices,
+  resolveBuffRecipientScope,
+  resolveEvaluatedGrantChoices,
+  staticRankSatisfied,
+  type BuffEntity,
+  type BuffRecipientScope,
+  type grantedBuildEffects,
+} from '@leyline/engine';
 import {
   buffEventSelectors,
   createTalentRankReader,
@@ -10,12 +19,9 @@ import {
   type EffectDefinition,
   type Project,
 } from '@leyline/schema';
-import { calculatorIntervals, staticRankSatisfied } from '../hits';
 import { damageFamilyLabel, realElementLabel } from '../../shared/workbench-labels';
-import { resolveBuffRecipientScope } from './controls';
-import { mergeEvaluationChoices, resolveEvaluatedGrantChoices } from './evaluate';
 import { buffFactNames, buffStatLabel, buffTargetLabel } from './labels';
-import type { BuffAutoScale, BuffEffectPart, BuffEntity, BuffRecipientScope, CalculatorBuff } from './types';
+import type { BuffAutoScale, BuffEffectPart, CalculatorBuff } from './labels';
 
 type FormulaTemplate = BuffEntity['calculation']['bundle']['formulas'][number]['template'];
 type FormulaBinding = Extract<CalculationBinding, { kind: 'formula' }>;
@@ -742,7 +748,7 @@ function formatChoiceNote(
   if (item.kind === 'triggerable-cast') {
     const triggerLabel = castContext.matchedCastSkills.length === 1
       ? castContext.matchedCastSkills[0].name
-      : castContext.castCategoryLabels.join('或');
+      : castContext.castCategories.map(category => CATEGORY_LABELS[category]).join('或');
     return `施放${triggerLabel}后${lifetime.kind === 'interval' ? `持续${lifetime.durationMs / 1000}秒` : '生效'}`;
   }
   if (item.kind === 'triggerable-confirm' && lifetime.kind === 'interval') return `确认命中前已触发，持续${lifetime.durationMs / 1000}秒`;
@@ -767,7 +773,7 @@ export function calculatorBuffChoices(
     if (!items.length) continue;
     const presentation = buildGrantPresentation(grant, batch.rank, {
       matchedCastSkills: castContext.matchedCastSkills,
-      castCategoryLabels: castContext.castCategoryLabels,
+      castCategoryLabels: castContext.castCategories.map(category => CATEGORY_LABELS[category]),
       hp: controls.hp,
       hasStacks: Boolean(controls.stacks),
     });

@@ -1,3 +1,17 @@
+import {
+  calculatorAbsorbedElementSpec,
+  calculatorHitElement,
+  calculatorHitRadiance,
+  calculatorMainPageEventFields,
+  calculatorOnFieldActor,
+  calculatorPartyInfusionOptions,
+  calculatorPersonalInfusion,
+  calculatorSelectableRadiance,
+  readCalculatorPersonalInfusion,
+  readCalculatorRadiance,
+  writeCalculatorPersonalInfusion,
+  writeCalculatorRadiance,
+} from '@leyline/engine';
 import { computed, type ComputedRef, type Ref, type ShallowRef } from 'vue';
 import { stellarSwirlCoefficients } from '@leyline/game-data';
 import {
@@ -14,22 +28,7 @@ import {
   type findBuildHit,
 } from '@leyline/schema';
 import { hitOrdinaryReactions } from '@leyline/schema/hit-bindings';
-import {
-  calculatorAbsorbedElementSpec,
-  calculatorHitElement,
-  calculatorHitRadiance,
-  calculatorMainPageEventFields,
-  calculatorOnFieldActor,
-  calculatorPartyInfusionOptions,
-  calculatorPersonalInfusion,
-  calculatorSelectableRadiance,
-  readCalculatorPersonalInfusion,
-  readCalculatorRadiance,
-  stellarStages,
-  writeCalculatorPersonalInfusion,
-  writeCalculatorRadiance,
-  type CalculatorHitChoice,
-} from '../../domain/calculator';
+import { stellarStages, type CalculatorHitChoice } from '../../domain/calculator';
 
 /** Manage hit-level condition controls (reactions, infusions, radiance, inputs, and special event parameters). */
 export function useCalculatorHitConditions(options: {

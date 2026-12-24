@@ -1,3 +1,4 @@
+import { reconcileCalculatorHitState } from '@leyline/engine';
 import { computed, ref, shallowRef, toRaw, type ComputedRef, type Ref, type ShallowRef } from 'vue';
 import {
   DEFAULT_COMBAT_BASELINE,
@@ -18,7 +19,6 @@ import {
   readCalculatorSource,
   resolveSnapshotDraftBuild as resolveDetachedSnapshotBuild,
 } from '../../domain/account/calculator-snapshot';
-import { reconcileCalculatorHitState } from '../../domain/calculator';
 import { fileSignature } from '../../domain/shared/file-signature';
 import { syncProjectBuiltinDefinitions } from '../../domain/workbench/action-states-hydration';
 import { addActorFromBuild, createEmptyProject } from '../../domain/workbench/project-mutations';

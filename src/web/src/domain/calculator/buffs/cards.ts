@@ -1,26 +1,24 @@
-import { compareNumericRelation } from '@leyline/engine';
-import type { AttributePanel, CombatConditions, DamageRequest, DamageResult, FactSubject, Value } from '@leyline/schema';
-import {
-  calculatorFactValue,
-  derivedTeamFactKeys,
-  setCalculatorFact,
-  withCurrentConditions,
-  type CalculatorFactField,
-  type CalculatorFactSetting,
-} from '../hits';
-import { stripRichText } from '../../shared/rich-text';
 import {
   buffConditionsMet,
   buffFactValue,
   calculatorBuffChecked,
+  calculatorFactValue,
   calculatorFieldKey,
+  compareNumericRelation,
+  derivedTeamFactKeys,
   disableCalculatorBuff,
   enableCalculatorBuff,
   nullSourceInstanceId,
-} from './controls';
+  setCalculatorFact,
+  withCurrentConditions,
+  type CalculatorFactField,
+  type CalculatorFactSetting,
+} from '@leyline/engine';
+import type { AttributePanel, CombatConditions, DamageRequest, DamageResult, FactSubject, Value } from '@leyline/schema';
+import { stripRichText } from '../../shared/rich-text';
 import { formatBuffTargetAmount, formatMergedEffectParts } from './describe';
 import { buffDisplayName, buffStatLabel } from './labels';
-import type { BuffAutoScale, CalculatorBuff } from './types';
+import type { BuffAutoScale, CalculatorBuff } from './labels';
 
 type BuffFieldWithLabel = CalculatorFactField & { label: string };
 export type BuffOriginFilter = 'character' | 'weapon' | 'artifact' | 'public';

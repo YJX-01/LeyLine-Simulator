@@ -1,5 +1,13 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { evaluateTimeline, resolveEquipmentPanel } from '@leyline/engine';
+import {
+  calculatorCritProject,
+  calculatorIntervals,
+  enableCalculatorBuff,
+  evaluateTimeline,
+  prepareCalculatorEvaluationProject,
+  resolveBuffSelection,
+  resolveEquipmentPanel,
+} from '@leyline/engine';
 import {
   DATA_VERSION,
   getArtifactMain,
@@ -28,14 +36,9 @@ import {
   buildDamageFormulaTree,
   calculatorBuffChoices,
   calculatorBuffReadouts,
-  calculatorCritProject,
-  calculatorIntervals,
   calculatorRequest,
   createDamageCalculation,
-  enableCalculatorBuff,
   parseDamageCalculator,
-  prepareCalculatorEvaluationProject,
-  resolveBuffSelection,
 } from '../../src/web/src/domain/calculator';
 import { buildStatBreakdown } from '../../src/web/src/domain/calculator/panel';
 import { packDocument } from '../../src/web/src/domain/shared/content-document';

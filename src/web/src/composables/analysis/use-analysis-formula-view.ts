@@ -1,5 +1,5 @@
 import { computed, ref, watch } from 'vue';
-import { evaluateTimeline } from '@leyline/engine';
+import { calculatorIntervals, evaluateTimeline } from '@leyline/engine';
 import { findBuildHit, type EvaluationResult, type Project } from '@leyline/schema';
 import { teamArtifactEntries } from '../../domain/account/team-members';
 import {
@@ -10,7 +10,6 @@ import {
 import {
   buildDamageFormulaTree,
   calculatorBuffChoices,
-  calculatorIntervals,
   emptyDamageRequest,
   resolveDamagePresentation,
 } from '../../domain/calculator';

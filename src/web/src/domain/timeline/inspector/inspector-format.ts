@@ -18,12 +18,14 @@ import {
 } from '@leyline/schema';
 import type {
   CalculatorAbsorbedElementSpec,
-  CalculatorBuff,
   CalculatorFactField,
   CalculatorFactSetting,
   CalculatorMainPageEventField,
   CalculatorPersonalInfusionSpec,
   CalculatorRadianceSpec,
+} from '@leyline/engine';
+import type {
+  CalculatorBuff,
   CardTone,
   reactionNames,
 } from '../../calculator';

@@ -1,4 +1,10 @@
 <script setup lang="ts">
+import type {
+  CalculatorAbsorbedElementSpec,
+  CalculatorMainPageEventField,
+  CalculatorPersonalInfusionSpec,
+  CalculatorRadianceSpec,
+} from '@leyline/engine';
 import { computed, useId } from 'vue';
 import { stellarSwirlCoefficients } from '@leyline/game-data';
 import {
@@ -18,10 +24,6 @@ import {
   radianceLabels,
   reactionNames,
   stellarStages,
-  type CalculatorAbsorbedElementSpec,
-  type CalculatorMainPageEventField,
-  type CalculatorPersonalInfusionSpec,
-  type CalculatorRadianceSpec,
 } from '../../domain/calculator';
 import { realElementLabel } from '../../domain/shared/workbench-labels';
 import GameIcon from '../ui/GameIcon.vue';

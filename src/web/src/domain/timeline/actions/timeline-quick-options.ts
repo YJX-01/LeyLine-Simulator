@@ -1,5 +1,6 @@
 import {
   buildRecipientIdentity,
+  calculatorEffectControls,
   collectTeamConsumedConditionalTargets,
   derivedTeamFactKeys,
   effectRecipientMatches,
@@ -8,6 +9,8 @@ import {
   grantedPolarFieldEffects,
   grantedResonances,
   isGrantVisibleInView,
+  resolveBuffRecipientScope,
+  type BuffRecipientScope,
 } from '@leyline/engine';
 import {
   buffEventSelectors,
@@ -19,14 +22,11 @@ import {
   type Project,
 } from '@leyline/schema';
 import {
-  calculatorEffectControls,
   calculatorHitChoices,
   describeBuffAutoNote,
   describeBuffEffectPart,
   formatMergedEffectParts,
-  resolveBuffRecipientScope,
   type BuffEffectPart,
-  type BuffRecipientScope,
   type CalculatorBuff,
   type CalculatorHitChoice,
 } from '../../calculator';

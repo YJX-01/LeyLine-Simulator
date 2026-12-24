@@ -23,16 +23,23 @@ import {
   type WeaponDefinition,
 } from '@leyline/schema';
 import {
+  CalculatorBuffApplyError,
+  applyCalculatorBuffs,
   compileCalculation,
   compileStructuredCharacter,
   createStructuredCombatContext,
+  disableCalculatorBuff,
   evaluateBoundFormula,
+  evaluateCalculatorSingleHit,
   evaluateCombatBindings,
   evaluateDamage,
   evaluateStructuredHit,
+  pruneObsoleteProjectFacts,
   evaluateTimeline,
+  prepareCalculatorEvaluationProject,
   prepareStructuredBuilds,
   resolveBuild,
+  resolveEvaluatedGrantChoices,
   resolveEquipmentPanel,
   spawnBuffsForRecords,
 } from '@leyline/engine';
@@ -539,5 +546,52 @@ describe('buffs, condition grants, default resolution, and content rules', () =>
       );
       expect(conv.outputs.converted).toMatchObject({ state: 'known', value: { value: expected } });
     }
+  });
+
+  it('evaluates pure snapshot buff grants with structured castCategories and typed apply errors', async () => {
+    const bennett = await loadTestBuild('bennett', 'aquilafavonia', { setId: 'noblesseoblige', constellation: 5 });
+    const jean = await loadTestBuild('jean', 'favoniussword');
+    const project = createTimelineProject('snapshot-kernel');
+    project.combatBaseline = { ...DEFAULT_COMBAT_BASELINE };
+    const jeanId = addTimelineActor(project, jean, 'jean');
+    addTimelineActor(project, bennett, 'bennett');
+    const recId = addTimelineHit(project, jeanId, 'jean.skill.param1', 0, { crit: 'critical', reaction: 'none' });
+    const damage = project.timeline.find(r => r.id === recId)!.damage!;
+
+    const batch = resolveEvaluatedGrantChoices(project, jeanId, damage, 0, recId)!;
+    const noblesseGrant = batch.grants.find(g => g.grant.effect.identity.id.includes('noblesseoblige'))!;
+    expect(noblesseGrant.castContext.castCategories).toEqual(['burst']);
+
+    const choices = batch.grants.flatMap(g => g.items.map(i => i.entry));
+    const noblesseEntry = choices.find(c => c.effect.id.includes('noblesseoblige'))!;
+    const enabled = applyCalculatorBuffs(project, damage, choices, new Map([[noblesseEntry.id, true]]), 0, recId);
+    const prepared = prepareCalculatorEvaluationProject(enabled.project, jeanId, recId);
+    const single = evaluateCalculatorSingleHit(prepared, jeanId, recId);
+    const timeline = evaluateTimeline(prepared).points.find(p => p.id === recId)!;
+    expect(single.value).toBeCloseTo(timeline.value!, 8);
+
+    const disabledDamage = structuredClone(damage);
+    disabledDamage.facts = [{ subject: { kind: 'actor', id: jeanId }, values: { toggleTest: { value: { kind: 'boolean', value: true }, provenance: 'explicit', sourceRefs: [] } } }];
+    disableCalculatorBuff(
+      { ...noblesseEntry, controls: { ...noblesseEntry.controls, toggleFact: 'toggleTest', toggleSubject: { kind: 'actor', id: jeanId } } },
+      disabledDamage,
+      {},
+      jeanId,
+      choices,
+      new Map([[noblesseEntry.id, false]]),
+      new Set([noblesseEntry.id]),
+      [],
+    );
+    expect(disabledDamage.facts?.[0]?.values.toggleTest?.value).toEqual({ kind: 'boolean', value: false });
+
+    const dirtyProj = structuredClone(prepared);
+    const dirtyRec = dirtyProj.timeline.find(r => r.id === recId)!;
+    dirtyRec.damage!.facts = [{ subject: { kind: 'actor', id: jeanId }, values: { obsoleteGhostKey: { value: { kind: 'boolean', value: true }, provenance: 'explicit', sourceRefs: [] } } }];
+    expect(pruneObsoleteProjectFacts(dirtyProj, new Set(['obsoleteGhostKey']))).toEqual(['obsoleteGhostKey']);
+    expect(dirtyRec.damage!.facts).toBeUndefined();
+
+    const stale = { ...noblesseEntry, trigger: { timing: { durationMs: 12000, maxLayers: 1, source: 'missing-id', remainingMs: 5000 } } };
+    expect(() => applyCalculatorBuffs(project, damage, [stale], new Map([[stale.id, true]]), 0, recId, new Map([[stale.id, [5000]]])))
+      .toThrowError(CalculatorBuffApplyError);
   });
 });

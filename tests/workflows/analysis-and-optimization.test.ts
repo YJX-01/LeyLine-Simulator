@@ -1,6 +1,15 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { effectScope, reactive } from 'vue';
-import { STANDARD_FIVE_STAR_ROLL_STEPS, evaluateTimeline, spawnBuffsForRecords } from '@leyline/engine';
+import {
+  STANDARD_FIVE_STAR_ROLL_STEPS,
+  applyCalculatorBuffs,
+  calculatorCritProject,
+  enableCalculatorBuff,
+  evaluateTimeline,
+  prepareCalculatorEvaluationProject,
+  resolveBuffSelection,
+  spawnBuffsForRecords,
+} from '@leyline/engine';
 import {
   DATA_VERSION,
   getArtifactMain,
@@ -36,13 +45,8 @@ import {
 import { runVisualizationAnalysis } from '../../src/web/src/domain/analysis/visualization';
 import type { AnalysisWorkerRequest, AnalysisWorkerResponse } from '../../src/web/src/domain/analysis/worker-protocol';
 import {
-  applyCalculatorBuffs,
   calculatorBuffChoices,
-  calculatorCritProject,
   createDamageCalculation,
-  enableCalculatorBuff,
-  prepareCalculatorEvaluationProject,
-  resolveBuffSelection,
 } from '../../src/web/src/domain/calculator';
 import {
   addActorFromBuild,

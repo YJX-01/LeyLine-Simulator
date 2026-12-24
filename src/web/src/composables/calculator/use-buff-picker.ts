@@ -1,3 +1,14 @@
+import {
+  calculatorFactPreset,
+  calculatorFactValue,
+  clonePlain,
+  hpMatches,
+  resolveBuffSelection,
+  withCurrentConditions,
+  type BuffRecipientScope,
+  type CalculatorFactField,
+  type CalculatorFactSetting,
+} from '@leyline/engine';
 import { computed, ref, watch } from 'vue';
 import type { AttributePanel, CombatConditions, DamageRequest, DamageResult, Value } from '@leyline/schema';
 import {
@@ -10,24 +21,15 @@ import {
   buffOriginTone,
   buffValueTone,
   buildCalculatorBuffCards,
-  calculatorFactPreset,
-  calculatorFactValue,
   emptyDamageRequest,
-  hpMatches,
-  resolveBuffSelection,
-  withCurrentConditions,
   type BuffCardTier,
   type BuffDurationFilter,
   type BuffOriginFilter,
   type BuffPickerMutationContext,
-  type BuffRecipientScope,
   type CalculatorBuff,
   type CalculatorBuffCard,
-  type CalculatorFactField,
-  type CalculatorFactSetting,
 } from '../../domain/calculator';
 import type { TimelineQuickBuffOption } from '../../domain/timeline';
-import { clonePlain } from '@leyline/engine';
 
 export type BuffPickerActiveStateFilter = 'all' | 'active' | 'inactive';
 type BuffPickerField = CalculatorFactField & { label: string };

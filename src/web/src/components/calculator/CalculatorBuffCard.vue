@@ -1,12 +1,11 @@
 <script setup lang="ts">
+import { calculatorFieldKey, resolveCalculatorFactMax } from '@leyline/engine';
 import {
   buffDisplayName,
   buffOriginTone,
   buffScopeInfo,
   buffValueTone,
-  calculatorFieldKey,
   isBuffCardLocked,
-  resolveCalculatorFactMax,
   type BuffCardTier,
   type CalculatorBuffCard,
 } from '../../domain/calculator';

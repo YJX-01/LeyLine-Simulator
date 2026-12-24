@@ -1,5 +1,5 @@
+import type { BuffRecipientScope, CalculatorBuffEvaluationEntry, CalculatorFactSetting } from '@leyline/engine';
 import { damageFamilyLabel, realElementLabel, realStatLabels } from '../../shared/workbench-labels';
-import type { CalculatorBuff } from './types';
 
 export const inputNames: Record<string, string> = {
   counterCharge: '反击档位',
@@ -232,4 +232,63 @@ export function buffDisplayName(item: Pick<CalculatorBuff, 'name' | 'alias'>) {
 
 export function buffShortName(item: Pick<CalculatorBuff, 'name' | 'alias'>) {
   return item.alias || item.name;
+}
+
+export interface BuffAutoScale {
+  kind: 'linear' | 'capped' | 'product';
+  statKey: 'attack' | 'whiteAttack' | 'hp' | 'whiteHp' | 'defense' | 'whiteDefense' | 'elementalMastery' | 'energyRecharge';
+  statLabel: string;
+  offset?: number;
+  threshold?: number;
+  per?: number;
+  rate: number;
+  cap?: number;
+  outputUnit: string;
+  isMultiplier: boolean;
+  formulaHint?: string;
+  conditionalRate?: {
+    factKey: string;
+    relation: 'lt' | 'lte' | 'gt' | 'gte' | 'eq';
+    threshold: number;
+    extraRate: number;
+  };
+}
+
+export interface BuffEffectPart {
+  target: string;
+  scope: BuffRecipientScope;
+  text: string;
+  kind?: 'resistance' | 'elementBonus' | 'statProduct' | 'linearCount' | 'constant' | 'other';
+  element?: string;
+  unit?: string;
+  numericValue?: number;
+  basisKey?: string;
+  rateValue?: number;
+  maxCount?: number;
+  capValue?: number;
+  autoScale?: BuffAutoScale;
+}
+
+interface BuffModifierSpec {
+  id: string;
+  target: string;
+  requirements: CalculatorFactSetting[];
+  part: BuffEffectPart;
+}
+
+export interface CalculatorBuff extends CalculatorBuffEvaluationEntry {
+  source: string;
+  name: string;
+  alias?: string;
+  code?: string;
+  intro?: string;
+  category?: 'character' | 'weapon' | 'artifact' | 'resonance' | 'gleam' | 'scene';
+  originTag?: string;
+  recipientScope?: BuffRecipientScope;
+  autoNote?: string;
+  description: string;
+  note?: string;
+  modifierSpecs?: BuffModifierSpec[];
+  effectParts?: BuffEffectPart[];
+  icon: { kind: 'characters' | 'weapons' | 'artifacts' | 'skills' | 'constellations' | 'elements' | 'buffs'; id: string };
 }

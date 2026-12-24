@@ -149,7 +149,7 @@ export function selectionFacts(binding: CalculationBinding | undefined, bundle: 
   return [];
 }
 
-export interface HitPremiseOptions {
+interface HitPremiseOptions {
   recipient?: string;
   active?: boolean;
   constellation?: number;

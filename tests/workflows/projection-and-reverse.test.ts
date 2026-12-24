@@ -1,6 +1,15 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { effectScope, reactive } from 'vue';
-import { evaluateTimeline, presetEnhanceStrategy } from '@leyline/engine';
+import {
+  applyCalculatorBuffs,
+  calculatorCritProject,
+  enableCalculatorBuff,
+  evaluateTimeline,
+  prepareCalculatorEvaluationProject,
+  presetEnhanceStrategy,
+  reconcileCalculatorHitState,
+  resolveBuffSelection,
+} from '@leyline/engine';
 import {
   DATA_VERSION,
   getArtifactMain,
@@ -30,15 +39,9 @@ import {
 } from '../../src/web/src/domain/analysis/reverse-damage';
 import type { AnalysisWorkerRequest, AnalysisWorkerResponse } from '../../src/web/src/domain/analysis/worker-protocol';
 import {
-  applyCalculatorBuffs,
   calculatorBuffChoices,
-  calculatorCritProject,
   createDamageCalculation,
   emptyDamageRequest,
-  enableCalculatorBuff,
-  prepareCalculatorEvaluationProject,
-  reconcileCalculatorHitState,
-  resolveBuffSelection,
 } from '../../src/web/src/domain/calculator';
 import { runProjectionTask, toProjectionArtifactInput } from '../../src/web/src/domain/projection/runner';
 import {

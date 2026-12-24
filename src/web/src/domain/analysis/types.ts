@@ -11,6 +11,7 @@ import type {
   OptimizerStatConstraints,
   ReverseSearchProgress,
   RollTierMode,
+  SingleContributorReaction,
   SubstatMarginalResult,
 } from '@leyline/engine';
 import type {
@@ -28,7 +29,6 @@ import type {
   Value,
 } from '@leyline/schema';
 import type { CalculatorBuff, CalculatorHitChoice, CardTone } from '../calculator';
-import type { SingleContributorReaction } from '../workbench/project-mutations';
 
 export type AnalysisSourceKind = 'calculator' | 'timeline';
 export type TimelineAnalysisScope = 'selection' | 'time-range' | 'objective' | 'all';

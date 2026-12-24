@@ -1,3 +1,16 @@
+import {
+  calculatorAbsorbedElementSpec,
+  calculatorApplicableHitInputs,
+  calculatorHitElement,
+  calculatorMainPageEventFields,
+  calculatorPartyInfusionOptions,
+  calculatorPersonalInfusion,
+  calculatorSelectableRadiance,
+  readCalculatorRadiance,
+  reconcileCalculatorHitState,
+  writeCalculatorRadiance,
+  type SingleContributorReaction,
+} from '@leyline/engine';
 import { computed, reactive, ref, shallowRef, type ComputedRef, type Ref, type ShallowRef } from 'vue';
 import { getReactionCalculationBundle, stellarSwirlCoefficients } from '@leyline/game-data';
 import {
@@ -23,21 +36,11 @@ import { teamArtifactEntries } from '../../domain/account/team-members';
 import {
   buffDisplayName,
   buffOriginTone,
-  calculatorAbsorbedElementSpec,
-  calculatorApplicableHitInputs,
   calculatorHitChoices,
-  calculatorHitElement,
-  calculatorMainPageEventFields,
-  calculatorPartyInfusionOptions,
-  calculatorPersonalInfusion,
-  calculatorSelectableRadiance,
   defaultTransformativeElement,
   emptyDamageRequest,
   isBuffCardLocked,
-  readCalculatorRadiance,
-  reconcileCalculatorHitState,
   stellarStages,
-  writeCalculatorRadiance,
   type CalculatorHitChoice,
 } from '../../domain/calculator';
 import { collectTeamReverseBuffCards, estimateReverseSearchSpace } from '../../domain/analysis/reverse-damage';
@@ -54,11 +57,7 @@ import type {
   ReverseSearchEstimate,
 } from '../../domain/analysis/types';
 import type { AnalysisWorkerRequest } from '../../domain/analysis/worker-protocol';
-import {
-  defaultEnemy,
-  singleContributorLunarElements,
-  type SingleContributorReaction,
-} from '../../domain/workbench/project-mutations';
+import { defaultEnemy, singleContributorLunarElements } from '../../domain/workbench/project-mutations';
 import { useAccountStore } from '../../stores/account/account';
 import { useCharacterLoadoutsStore } from '../../stores/library/character-loadouts';
 import { useCalculatorSessionStore } from '../../stores/workspace/calculator-session';

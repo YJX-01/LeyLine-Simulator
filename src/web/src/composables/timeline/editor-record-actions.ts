@@ -1,3 +1,4 @@
+import type { SingleContributorReaction } from '@leyline/engine';
 import type { ComputedRef, Ref } from 'vue';
 import type { ProjectTimingSettings } from '@leyline/schema';
 import { getReactionCalculationBundle, stellarSwirlCoefficients } from '@leyline/game-data';
@@ -26,7 +27,6 @@ import {
   addSelectedHit,
   addSingleContributorReaction,
   singleContributorLunarElements,
-  type SingleContributorReaction,
 } from '../../domain/workbench/project-mutations';
 import {
   resolveActionResizeBounds,

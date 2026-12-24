@@ -1,37 +1,188 @@
 import { findBuildHit, putHitFact, subjectFacts, type DamageRequest, type Project } from '@leyline/schema';
 import { hitSupportsOrdinaryReaction } from '@leyline/schema/hit-bindings';
-import { eligibleAbsorbedElements, evaluateSingleHit, projectBuffContext, type SingleHitEvalResult } from '@leyline/engine';
-import { withoutAutoExpand } from '../hits/conditions';
-import { clonePlain } from '@leyline/engine';
-import { addAttributeCapture } from '../../workbench/project-mutations';
-import {
-  applyCalculatorBuffs,
-  calculatorBuffChecked,
-  effectInstanceInRuntime,
-  evaluateCalculatorBuffChoices,
-  reconcileTeammateCalculatorEffects,
-  resolveBuffSelection,
-  type CalculatorBuffEvaluationEntry,
-} from '../buffs';
-import type { RuntimeBuffContext } from '../buffs/types';
 import {
   calculatorFactPreset,
   calculatorHitFactFields,
   calculatorHitRadiance,
-  calculatorIntervals,
-  calculatorOnFieldActor,
   calculatorPersonalInfusion,
   derivedTeamFactKeys,
+  eligibleAbsorbedElements,
   hitBaseRequiredCountFacts,
   hitPremiseFacts,
   presetCalculatorHitInputs,
+  selectedHitBranchPredicate,
+  type CalculatorFactSetting,
+} from '../project/condition-presets';
+import { evaluateSingleHit, projectBuffContext, type SingleHitEvalResult } from '../project/project';
+import { clonePlain } from '../project/project-primitives';
+import {
+  applyCalculatorBuffs,
+  effectInstanceInRuntime,
+  reconcileTeammateCalculatorEffects,
+  resolveBuffSelection,
+} from './buff-apply';
+import {
+  calculatorBuffChecked,
+  type CalculatorBuffEvaluationEntry,
+  type RuntimeBuffContext,
+} from './buff-controls';
+import { resolveEvaluatedGrantChoices } from './buff-evaluate';
+import {
+  calculatorIntervals,
+  calculatorOnFieldActor,
   readCalculatorPersonalInfusion,
   readCalculatorRadiance,
-  selectedHitBranchPredicate,
   selectionEnumFallback,
+  withoutAutoExpand,
   writeCalculatorPersonalInfusion,
   writeCalculatorRadiance,
-} from '../hits';
+} from './conditions';
+
+const subjectKeySig = (item: { key: string; subject?: object }) => JSON.stringify([item.subject ?? null, item.key]);
+const reqSig = (req: CalculatorFactSetting) => JSON.stringify([req.subject ?? null, req.key, req.value]);
+
+function appendUnique<T>(target: T[], additions: readonly T[], sig: (item: T) => string) {
+  const seen = new Set(target.map(sig));
+  for (const item of additions) {
+    const s = sig(item);
+    if (!seen.has(s)) {
+      seen.add(s);
+      target.push(item);
+    }
+  }
+}
+
+function mergeEntryCore(previous: CalculatorBuffEvaluationEntry, choice: CalculatorBuffEvaluationEntry) {
+  previous.relevant ||= choice.relevant;
+  if (choice.controls.fieldMaxes) {
+    previous.controls.fieldMaxes = { ...(previous.controls.fieldMaxes ?? {}) };
+    for (const [k, max] of Object.entries(choice.controls.fieldMaxes)) {
+      previous.controls.fieldMaxes[k] = previous.controls.fieldMaxes[k] === undefined ? max : Math.max(previous.controls.fieldMaxes[k], max);
+    }
+  }
+  appendUnique(previous.controls.fields, choice.controls.fields, subjectKeySig);
+  previous.modifiers.push(...choice.modifiers);
+  appendUnique(previous.controls.requirements, choice.controls.requirements, subjectKeySig);
+  if (choice.controls.anyRequirements?.length) {
+    const mergedAny = previous.controls.anyRequirements ?? [];
+    appendUnique(mergedAny, choice.controls.anyRequirements, g => JSON.stringify(g));
+    previous.controls.anyRequirements = mergedAny;
+  }
+  previous.explicit ||= choice.explicit;
+  previous.disabled ||= choice.disabled;
+  if (choice.exclusive && (!previous.exclusive || choice.exclusive.priority > previous.exclusive.priority)) previous.exclusive = choice.exclusive;
+  if (previous.trigger || choice.trigger) {
+    const prevG = Boolean(previous.trigger?.guaranteed);
+    const nextG = Boolean(choice.trigger?.guaranteed);
+    previous.trigger = {
+      ...(previous.trigger ?? choice.trigger),
+      guaranteed: (prevG || nextG) && (!previous.trigger?.skill || prevG) && (!choice.trigger?.skill || nextG),
+    };
+  }
+  previous.controls.toggleFact ??= choice.controls.toggleFact;
+  previous.controls.toggleSubject ??= choice.controls.toggleSubject;
+  previous.controls.hp ??= choice.controls.hp;
+  previous.controls.stacks ??= choice.controls.stacks;
+  previous.checked &&= choice.checked;
+  if (choice.facts?.interval) {
+    previous.facts = { ...(previous.facts ?? {}), interval: { ...(previous.facts?.interval ?? {}), ...choice.facts.interval } };
+  }
+  previous.inherent = Boolean(previous.inherent && choice.inherent);
+}
+
+function reconcileMultiSpecRequirements(
+  item: CalculatorBuffEvaluationEntry,
+  specRequirements: readonly (readonly CalculatorFactSetting[])[],
+  specChecked: readonly boolean[],
+) {
+  if (specRequirements.length < 2 || specChecked.length !== specRequirements.length) return;
+  const specMaps = specRequirements.map(reqs => new Map(reqs.map(r => [reqSig(r), r])));
+  const commonReqs = specRequirements[0].filter(r => specMaps.every(m => m.has(reqSig(r))));
+  const commonSigs = new Set(commonReqs.map(reqSig));
+  const triggerReady = !item.trigger?.confirm && (!item.trigger?.skill || Boolean(item.trigger?.guaranteed));
+  if (specRequirements.some(r => r.length === commonReqs.length) && specRequirements.some(r => r.length > commonReqs.length)) {
+    const optionalMap = new Map<string, CalculatorFactSetting>();
+    for (const reqs of specRequirements) {
+      for (const req of reqs) {
+        const s = reqSig(req);
+        if (!commonSigs.has(s) && !optionalMap.has(s)) optionalMap.set(s, req);
+      }
+    }
+    item.controls.requirements = commonReqs;
+    if (optionalMap.size) item.controls.optionalRequirements = [...optionalMap.values()];
+    item.checked = triggerReady && specRequirements.some((r, i) => r.length === commonReqs.length && specChecked[i]);
+    return;
+  }
+  const extras = specRequirements.map(reqs => reqs.filter(r => !commonSigs.has(reqSig(r))));
+  const allSinglePositiveCount = extras.every(
+    l => l.length === 1 && l[0].value.kind === 'quantity' && l[0].value.unit === 'count' && Number(l[0].value.value) >= 1,
+  );
+  if (!allSinglePositiveCount) return;
+  const firstFieldSig = subjectKeySig(extras[0][0]);
+  if (!extras.every(l => subjectKeySig(l[0]) === firstFieldSig)) return;
+  const byCount = new Map<number, CalculatorFactSetting>();
+  for (const [req] of extras) {
+    const c = Number(req.value.value);
+    if (!byCount.has(c)) byCount.set(c, req);
+  }
+  if (byCount.size < 2) return;
+  item.controls.requirements = commonReqs;
+  item.controls.anyRequirements = [...(item.controls.anyRequirements ?? []), [...byCount.entries()].sort((a, b) => b[0] - a[0]).map(([, req]) => [req])];
+  item.checked = triggerReady && specChecked.some(Boolean);
+}
+
+/** Merge duplicate evaluation or display buff entries by instance ID, reconciling multi-spec requirements. */
+export function mergeEvaluationChoices<T extends CalculatorBuffEvaluationEntry>(
+  choices: readonly T[],
+  mergeExtra?: (previous: T, incoming: T) => void,
+): T[] {
+  const grouped = new Map<string, T>();
+  const checkedById = new Map<string, boolean[]>();
+  const specsById = new Map<string, CalculatorFactSetting[][]>();
+  for (const choice of choices) {
+    const previous = grouped.get(choice.id);
+    if (!previous) {
+      grouped.set(choice.id, {
+        ...choice,
+        modifiers: [...choice.modifiers],
+        controls: {
+          ...choice.controls,
+          fields: [...choice.controls.fields],
+          requirements: [...choice.controls.requirements],
+          ...(choice.controls.anyRequirements ? { anyRequirements: [...choice.controls.anyRequirements] } : {}),
+        },
+      });
+      checkedById.set(choice.id, [choice.checked]);
+      specsById.set(choice.id, [[...choice.controls.requirements]]);
+      continue;
+    }
+    checkedById.get(choice.id)!.push(choice.checked);
+    specsById.get(choice.id)!.push([...choice.controls.requirements]);
+    mergeEntryCore(previous, choice);
+    mergeExtra?.(previous, choice);
+  }
+  const merged = [...grouped.values()];
+  for (const item of merged) {
+    const specChecked = checkedById.get(item.id);
+    const specRequirements = specsById.get(item.id);
+    if (specChecked && specRequirements) reconcileMultiSpecRequirements(item, specRequirements, specChecked);
+  }
+  return merged;
+}
+
+/** Collect and merge pure evaluation buff entries for a hit or reaction query without UI presentation decoration. */
+export function evaluateCalculatorBuffChoices(
+  project: Project,
+  sourceId: string,
+  damage: DamageRequest,
+  timeMs: number,
+  recordId?: string,
+  intervals = calculatorIntervals(project, sourceId, timeMs, recordId),
+  precomputedContext?: RuntimeBuffContext,
+): CalculatorBuffEvaluationEntry[] {
+  const batch = resolveEvaluatedGrantChoices(project, sourceId, damage, timeMs, recordId, intervals, precomputedContext);
+  return batch ? mergeEvaluationChoices(batch.grants.flatMap(item => item.items.map(entry => entry.entry))) : [];
+}
 
 function cloneMutableProject(input: Project): Project {
   const base = withoutAutoExpand(input);
@@ -45,19 +196,6 @@ function cloneMutableProject(input: Project): Project {
     ...(base.buffs ? { buffs: base.buffs.map(buff => ({ ...buff })) } : {}),
     ...(base.effectRevisions ? { effectRevisions: base.effectRevisions.map(rev => ({ ...rev })) } : {}),
   };
-}
-
-export function addCalculatorCapture(project: Project, actor: string, skill: string, timeMs: number, hitId?: string) {
-  const id = addAttributeCapture(project, actor, skill, timeMs);
-  const hit = project.timeline.find(record => record.id === hitId);
-  if (hit && hit.timeMs === timeMs) {
-    const order = hit.order;
-    for (const record of project.timeline) {
-      if (record.id === id) record.order = order;
-      else if (record.timeMs === timeMs && record.order >= order) record.order++;
-    }
-  }
-  return id;
 }
 
 /** Evaluate one headline using the candidate loadout and the same encounter and hit. */

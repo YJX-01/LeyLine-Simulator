@@ -1,5 +1,11 @@
 import { computed, type Ref, type ShallowRef } from 'vue';
-import { resolveEquipmentPanel } from '@leyline/engine';
+import {
+  calculatorApplicableHitInputs,
+  calculatorIntervals,
+  calculatorMainPageFactKeys,
+  resolveEquipmentPanel,
+  selectionFacts,
+} from '@leyline/engine';
 import {
   createTalentRankReader,
   findBuildHit,
@@ -16,14 +22,10 @@ import {
   buffDisplayName,
   buffOriginTone,
   buildCalculatorFactFields,
-  calculatorApplicableHitInputs,
   calculatorBuffChoices,
   calculatorBuffReadouts,
   calculatorHitChoices,
-  calculatorIntervals,
-  calculatorMainPageFactKeys,
   formatCalculatorUnavailable,
-  selectionFacts,
   type CalculatorBuff,
 } from '../../domain/calculator';
 import { stripRichText } from '../../domain/shared/rich-text';

@@ -1,16 +1,4 @@
 import {
-  buildRecipientIdentity,
-  calculationEffectInstanceId,
-  effectRecipientMatches,
-  grantedBuildEffects,
-  grantedGleamEffects,
-  grantedPolarFieldEffects,
-  grantedResonances,
-  inactiveBuffControl,
-  instanceActive,
-  projectBuffContext,
-} from '@leyline/engine';
-import {
   putHitFact,
   subjectFacts,
   type CombatConditions,
@@ -21,22 +9,42 @@ import {
 import {
   bindingFactFields,
   calculatorFactPreset,
+  derivedTeamFactKeys,
+  inactiveBuffControl,
+  type CalculatorFactSetting,
+} from '../project/condition-presets';
+import { projectBuffContext } from '../project/project';
+import {
+  calculationEffectInstanceId,
+  effectRecipientMatches,
+  instanceActive,
+} from '../runtime/effects';
+import {
+  buildRecipientIdentity,
+  grantedBuildEffects,
+  grantedGleamEffects,
+  grantedPolarFieldEffects,
+  grantedResonances,
+} from '../runtime/grants';
+import {
+  CalculatorBuffApplyError,
+  buffConditionsMet,
+  buffFactValue,
+  calculatorBuffChecked,
+  calculatorEffectControls,
+  type BuffControlSpec,
+  type BuffSelection,
+  type CalculatorBuffEvaluationEntry,
+  type RuntimeBuffContext,
+  type RuntimeEffectInstance,
+} from './buff-controls';
+import {
   calculatorFactValue,
   calculatorIntervals,
-  derivedTeamFactKeys,
   setCalculatorFact,
   withCurrentConditions,
-  type CalculatorFactSetting,
-} from '../hits';
-import { withoutAutoExpand } from '../hits/conditions';
-import { buffConditionsMet, buffFactValue, calculatorBuffChecked, calculatorEffectControls } from './controls';
-import type {
-  BuffControlSpec,
-  BuffSelection,
-  CalculatorBuffEvaluationEntry,
-  RuntimeBuffContext,
-  RuntimeEffectInstance,
-} from './types';
+  withoutAutoExpand,
+} from './conditions';
 
 /** Apply the same selection defaults to a new calculation and to the picker. */
 export function resolveBuffSelection(
@@ -163,7 +171,7 @@ export function applyCalculatorBuffs(
     const endMs = Math.max(startMs + 1, Math.min(3600000, startMs + Math.max(1, Math.round(durationMs))));
     if (existingBuffId) {
       const existing = projectBuffs.find(entry => entry.id === existingBuffId);
-      if (!existing) throw new Error('已确认的增益记录已失效。');
+      if (!existing) throw new CalculatorBuffApplyError('STALE_CONFIRMED_BUFF', 'Confirmed buff record is stale.');
       existing.endMs = endMs;
       delete existing.disabled;
       return existing.id;
@@ -188,7 +196,7 @@ export function applyCalculatorBuffs(
         || layers.length > timing.maxLayers
         || layers.some(ms => !Number.isSafeInteger(ms) || ms <= 0 || ms > timing.durationMs);
       if (invalidLayers) {
-        throw new Error('请按增益的时长和层数范围填写剩余时间。');
+        throw new CalculatorBuffApplyError('INVALID_BUFF_LAYERS', 'Buff layer count or remaining duration is out of range.');
       }
       layers.forEach((ms, index) => {
         const buffId = upsertProjectBuff(option.ownerId, option.effect, ms, index === 0 ? timing.source : undefined);

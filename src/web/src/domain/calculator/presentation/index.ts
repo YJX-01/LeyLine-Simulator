@@ -1,4 +1,10 @@
 import {
+  calculatorHitFactFields,
+  calculatorOnFieldActor,
+  type BuffRecipientScope,
+  type CalculatorFactField,
+} from '@leyline/engine';
+import {
   findBuildHit,
   transformativeElements,
   type AxisResponse,
@@ -11,14 +17,9 @@ import {
   type RequiredInput,
   type TransformativeFamily,
 } from '@leyline/schema';
-import {
-  calculatorHitFactFields,
-  calculatorOnFieldActor,
-  type CalculatorFactField,
-  type CalculatorHitChoice,
-} from '../hits';
+import type { CalculatorHitChoice } from '../hits';
 import { calculatorSupportText } from '../factors';
-import { buffFactNames, inputNames, type BuffRecipientScope, type CalculatorBuff } from '../buffs';
+import { buffFactNames, inputNames, type CalculatorBuff } from '../buffs';
 
 export { inputNames };
 

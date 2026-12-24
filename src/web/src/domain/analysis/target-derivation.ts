@@ -1,4 +1,4 @@
-import { syncReplacedActorSetBuffs } from '@leyline/engine';
+import { calculatorHitElement, calculatorOnFieldActor, syncReplacedActorSetBuffs } from '@leyline/engine';
 import {
   createTalentRankReader,
   findBuildHit,
@@ -8,7 +8,7 @@ import {
 } from '@leyline/schema';
 import type { AccountArtifact, AccountCharacter } from '../account/account';
 import { calculationArtifact, resolveBuildEquipment } from '../account/build-snapshot';
-import { calculatorHitChoices, calculatorHitElement, calculatorOnFieldActor, resolveDamagePresentation } from '../calculator';
+import { calculatorHitChoices, resolveDamagePresentation } from '../calculator';
 import { damageFamilyLabel, recordLabel } from '../shared/workbench-labels';
 import { resolveDamageRecordIdsInRange, resolveSelectedDamageRecordIds, stripSeparatorDot } from '../timeline';
 import { collectEquippedOutsideTeamIds, forceExpectedCritProject } from './optimization';
