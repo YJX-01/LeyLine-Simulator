@@ -1,17 +1,15 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import type { Project } from '@leyline/schema';
+import type { ProjectedBuffBar, ProjectedStateItem, TimelineProjection } from '../domain';
 import type {
   EditableLayerId,
   FocusLayerId,
-  ProjectedBuffBar,
-  ProjectedStateItem,
   TimelineLayerId,
   TimelineOrientation,
-  TimelineProjection,
   TimeUnit,
-} from '../domain';
-import type { TimelineMarker, TimelineTimeRange } from '../../../entities/project/stores/timeline-editor';
+} from '../../../entities/project/timeline';
+import type { TimelineMarker, TimelineTimeRange } from '../../../entities/project/timeline';
 import { provideTimelineCanvasContext } from '../composables/use-timeline-canvas-context';
 import { useTimelineCanvasInteraction } from '../composables/use-timeline-canvas-interaction';
 import { useTimelineCanvasViewport } from '../composables/use-timeline-canvas-viewport';

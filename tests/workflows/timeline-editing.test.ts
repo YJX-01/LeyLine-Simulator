@@ -20,22 +20,16 @@ import {
   type Project,
 } from '@leyline/schema';
 import {
-  addQuickAction,
-  addTimelineBuff,
   buildTimelineBuffChoices,
   buildTimelineBuffInspection,
-  buildTimelineDamageDiagnosis,
   collectActiveBuffSnapshotsAt,
   copyTimelineRecords,
   createProjectFromTeam,
   deleteTimelineRecords,
-  editProjectBuff,
   editTimelineRecord,
   moveTimelineRecord,
-  newTimelineTiming,
   pasteTimelineRecords,
   projectTimelineView,
-  removeTimelineBuffsForActor,
   runBatchCloneSelection,
   runBatchDeleteSelection,
   runBatchShiftSelection,
@@ -47,6 +41,14 @@ import {
   ungroupTimelineRecord,
   updateActionDurationOverride,
 } from '../../src/web/src/features/timeline/domain';
+import {
+  addQuickAction,
+  addTimelineBuff,
+  buildTimelineDamageDiagnosis,
+  editProjectBuff,
+  newTimelineTiming,
+  removeTimelineBuffsForActor,
+} from '../../src/web/src/entities/project/timeline';
 import { packDocument } from '../../src/web/src/shared/lib/content-document';
 import { hydrateProjectActionStates } from '../../src/web/src/entities/combat/project/hydration';
 import { setDamageSelected } from '../../src/web/src/entities/combat/project/mutations';

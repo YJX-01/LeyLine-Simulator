@@ -10,8 +10,7 @@ import {
   formatExpected,
   type DamageNumberVisual,
 } from '../../combat';
-import { TIMELINE_MAX_MS, type TimelineDamageSelectionSummary } from '../timeline';
-import type { TimelineTimeRange } from '../stores/timeline-editor';
+import { TIMELINE_MAX_MS, type TimelineDamageSelectionSummary, type TimelineTimeRange } from '../timeline';
 import ArtifactSetSummary from '../../account/artifacts/ArtifactSetSummary.vue';
 import ChoiceGroup from '../../../shared/ui/ChoiceGroup.vue';
 

@@ -1,19 +1,15 @@
 import type { Ref } from 'vue';
 import type { Project } from '@leyline/schema';
+import type { ProjectedBuffBar, ProjectedStateItem, SnapGuide, SnapTarget, TimelineProjection } from '../domain';
 import type {
   EditableLayerId,
   FocusLayerId,
-  ProjectedBuffBar,
-  ProjectedStateItem,
-  SnapGuide,
-  SnapTarget,
   TimelineLayerId,
   TimelineMarker,
   TimelineOrientation,
-  TimelineProjection,
   TimelineTimeRange,
   TimeUnit,
-} from '../domain';
+} from '../../../entities/project/timeline';
 
 export type RulerGhostState = { posPx: number; label: string; snapped?: boolean };
 export type MarqueeState = { x: number; y: number; w: number; h: number };

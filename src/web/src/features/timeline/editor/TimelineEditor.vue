@@ -17,8 +17,8 @@ import {
   buildTimelineDamageChoices,
   listActorStateVariables,
   projectTimelineView,
-  type TimelineBatchContext,
 } from '../domain';
+import type { TimelineBatchContext, TimelineTimeRange } from '../../../entities/project/timeline';
 import { useTimelineEditorStore } from '../../../entities/project/stores/timeline-editor';
 import { useTimelineProjectStore } from '../../../entities/project/stores/timeline-project';
 import { useTimelinePreferencesStore } from '../../../entities/project/stores/timeline-preferences';
@@ -33,8 +33,6 @@ import TimelineQuickBar from '../toolbar/TimelineQuickBar.vue';
 import TimelineSettingsDialog from '../toolbar/TimelineSettingsDialog.vue';
 import TimelineStateOverrideDialog from '../toolbar/TimelineStateOverrideDialog.vue';
 import TimelineTeamPickerDialog from '../toolbar/TimelineTeamPickerDialog.vue';
-
-import type { TimelineTimeRange } from '../../../entities/project/stores/timeline-editor';
 
 const emit = defineEmits<{
   'navigate-team': [];

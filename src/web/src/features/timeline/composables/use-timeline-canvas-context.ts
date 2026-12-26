@@ -1,11 +1,7 @@
 import { inject, provide, type InjectionKey } from 'vue';
 import type { Project } from '@leyline/schema';
-import type {
-  EditableLayerId,
-  FocusLayerId,
-  ProjectedBuffBar,
-  ProjectedStateItem,
-} from '../domain';
+import type { ProjectedBuffBar, ProjectedStateItem } from '../domain';
+import type { EditableLayerId, FocusLayerId } from '../../../entities/project/timeline';
 import type { TimelineCanvasInteractionSource } from './canvas-types';
 import type { useTimelineCanvasInteraction } from './use-timeline-canvas-interaction';
 import type { useTimelineCanvasViewport } from './use-timeline-canvas-viewport';

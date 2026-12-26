@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { Element } from '@leyline/schema';
+import type { ProjectedStateItem } from '../domain';
 import {
   formatTimelineRange,
   resolveClipVisualSpans,
-  type ProjectedStateItem,
   type TimelineOrientation,
   type TimeUnit,
-} from '../domain';
+} from '../../../entities/project/timeline';
 
 const props = withDefaults(defineProps<{
   orientation: TimelineOrientation;

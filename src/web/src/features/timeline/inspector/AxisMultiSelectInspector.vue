@@ -12,8 +12,8 @@ import {
   timelineMinPositiveInput,
   timeUnitLabel,
   type TimeUnit,
-} from '../domain';
-import type { TimelineTimeRange } from '../../../entities/project/stores/timeline-editor';
+} from '../../../entities/project/timeline';
+import type { TimelineTimeRange } from '../../../entities/project/timeline';
 
 const props = withDefaults(defineProps<{
   mode?: 'selection' | 'time-range';

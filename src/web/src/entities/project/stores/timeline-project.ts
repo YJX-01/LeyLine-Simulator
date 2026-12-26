@@ -4,13 +4,13 @@ import { defineStore } from 'pinia';
 import { computed, onScopeDispose, ref, shallowRef, watch, type Ref } from 'vue';
 import { DocumentReadError } from '../../../shared/lib/content-document';
 import { canonicalJson as fileSignature } from '@leyline/schema';
-import { assertTimelineLayersUnlocked, removeTimelineBuffsForActor } from '../timeline';
+import { assertTimelineLayersUnlocked, removeTimelineBuffsForActor, type TimelineEditorSessionSnapshot } from '../timeline';
 import { matchesTimelineTask, pendingTimelineResult, type AxisRequest, type AxisResponse } from '../timeline/timeline-task';
 import { createEmptyProject, importProject, validateProject } from '../../combat/project/mutations';
 import { useAccountStore } from '../../account/stores/account';
 import { useTimelinePreferencesStore } from './timeline-preferences';
 import { useCalculatorSessionStore } from './calculator-session';
-import { useTimelineEditorStore, type TimelineEditorSessionSnapshot } from './timeline-editor';
+import { useTimelineEditorStore } from './timeline-editor';
 import { cloneProjectShallowHeavy, fastProjectSignature, markHeavySubtreesRaw } from './timeline-signature';
 import {
   clearPrimaryRecoveryKey,

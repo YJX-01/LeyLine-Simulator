@@ -1,10 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import type {
-  FocusLayerId,
-  TimelineLayerId,
-  TimelineShortcutActionId,
-} from '../domain';
+import type { FocusLayerId, TimelineLayerId, TimelineShortcutActionId } from '../../../entities/project/timeline';
 import { useTimelinePreferencesStore } from '../../../entities/project/stores/timeline-preferences';
 import GameIcon from '../../../shared/ui/GameIcon.vue';
 

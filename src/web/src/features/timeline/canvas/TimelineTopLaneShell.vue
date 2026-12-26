@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { TimelineOrientation } from '../domain';
+import type { TimelineOrientation } from '../../../entities/project/timeline';
 import GameIcon from '../../../shared/ui/GameIcon.vue';
 
 withDefaults(defineProps<{

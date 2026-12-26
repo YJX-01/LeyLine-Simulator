@@ -1,44 +1,7 @@
 export * from './actions/action-palette';
-export * from '../../../entities/project/timeline';
-export {
-  addQuickAction,
-  type QuickActionKind,
-} from '../../../entities/project/timeline/timeline-actions';
 export * from './actions/timeline-quick-options';
-export {
-  buildRulerTicks,
-  cursorInputStep,
-  fitScaleForDuration,
-  formatCursorInputValue,
-  formatSignedTimelineDelta,
-  formatTimelineRange,
-  msToFrame,
-  parseCursorInputValue,
-  pxToTime,
-  resolveClipVisualSpans,
-  spanToPx,
-  stepMsForNavigation,
-  timeToPx,
-  timeUnitLabel,
-  timelineInputMax,
-  timelineMinPositiveInput,
-  TRACK_LEAD_PX,
-  zoomScrollOffsetForAnchor,
-  type RulerTick,
-} from '../../../entities/project/timeline/timeline-scale';
-export {
-  matchesShortcutEvent,
-} from '../../../entities/project/timeline/timeline-shortcuts';
-export {
-  addTimelineBuff,
-  editProjectBuff,
-  type TimelineProjectBuffEdit,
-} from '../../../entities/project/timeline/buff-edit';
 export * from './editing/record-edit';
 export * from './editing/state-override';
-export type {
-  TimelineDamageDiagnosis,
-} from '../../../entities/project/timeline/inspector-format';
 export {
   buildActionGroupInspection,
   type ActionGroupInspection,
@@ -54,16 +17,6 @@ export {
   collectActiveBuffSnapshotsAt,
   type TimelineCursorBuffEntry,
 } from './inspector/cursor-snapshot';
-export {
-  formatLockedLayerMessage,
-  isEditableLayer,
-  isRecordOnLockedLayer,
-  recordLayerOf,
-  selectIdsInBox,
-  sortTimelineRecords,
-  type SelectableItemBox,
-  type TimelineBatchContext,
-} from '../../../entities/project/timeline/layers';
 export {
   createProjectFromTeam,
   planMoveOrShiftImpact,

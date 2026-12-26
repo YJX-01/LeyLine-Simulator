@@ -3,19 +3,18 @@ import { computed } from 'vue';
 import type { Project } from '@leyline/schema';
 import {
   buildActorActionPalette,
+  type TimelineRecordEdit,
+} from '../domain';
+import {
   cursorInputStep,
   formatCursorInputValue,
   formatTimelineTime,
   parseCursorInputValue,
-  stripSeparatorDot,
   timelineInputMax,
   timeUnitLabel,
-  type editableRecordDefinitions,
   type TimelineDamageDiagnosis,
-  type TimelineRecordEdit,
   type TimeUnit,
-} from '../domain';
-import { definitionLabel } from '../../../shared/lib/workbench-labels';
+} from '../../../entities/project/timeline';
 import ChoiceGroup from '../../../shared/ui/ChoiceGroup.vue';
 
 export interface ActionTimingSummary {
@@ -28,7 +27,6 @@ const props = withDefaults(defineProps<{
   selected: Project['timeline'][number];
   diagnosis?: TimelineDamageDiagnosis | null;
   actionTiming?: ActionTimingSummary | null;
-  definitions?: ReturnType<typeof editableRecordDefinitions>;
   timeUnit?: TimeUnit;
   fps?: number;
   locked?: boolean;
@@ -84,10 +82,6 @@ const critOptions = [
   { value: 'noncritical', label: '未暴击' },
 ];
 const critValue = computed(() => props.selected.damage?.crit ?? 'expected');
-
-function cleanText(value: string): string {
-  return stripSeparatorDot(value);
-}
 
 function submit(edit: TimelineRecordEdit) {
   if (!props.locked) emit('edit', edit);
@@ -293,15 +287,6 @@ function handleCapturePhaseChange(event: Event) {
         </select>
       </label>
     </div>
-
-    <label v-if="!isDamage && definitions?.length">
-      记录定义
-      <select :value="selected.definition" @change="submit({ field: 'definition', value: ($event.target as HTMLSelectElement).value })" class="axis-compact-select" aria-label="记录定义">
-        <option v-for="definition in definitions" :key="definition.id" :value="definition.id">
-          {{ cleanText(definitionLabel(project, definition.id)) }}
-        </option>
-      </select>
-    </label>
 
     <template v-if="isDamage && diagnosis">
       <label v-if="diagnosis.controls.hitOrdinalSpec">

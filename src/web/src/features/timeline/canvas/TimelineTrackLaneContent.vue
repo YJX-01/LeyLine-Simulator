@@ -1,16 +1,14 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import type { Element } from '@leyline/schema';
+import type { ActionSubRow, ActorTimelineProjection, ProjectedActionClip } from '../domain';
 import {
   clampTimeMs,
   formatTimelineTime,
   resolveClipVisualSpans,
-  type ActionSubRow,
-  type ActorTimelineProjection,
-  type ProjectedActionClip,
   type TimelineLayerId,
   type TimelineOrientation,
-} from '../domain';
+} from '../../../entities/project/timeline';
 import { useTimelineCanvasContext } from '../composables/use-timeline-canvas-context';
 import {
   ACTION_CLIP_ROW_INSET_PX,

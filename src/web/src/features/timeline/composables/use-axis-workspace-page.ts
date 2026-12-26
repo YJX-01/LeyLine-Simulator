@@ -4,10 +4,7 @@ import type { Project } from '@leyline/schema';
 import { downloadJsonText } from '../../../shared/lib/download';
 import { errorLabel } from '../../../shared/lib/workbench-labels';
 import {
-  editProjectBuff,
   editTimelineRecord,
-  formatShortcutKeycap,
-  isRecordOnLockedLayer,
   nextStateOverrideId,
   projectTimelineView,
   removeStateOverride,
@@ -20,10 +17,15 @@ import {
   upsertStateOverrideInterval,
   type ProjectedBuffBar,
   type ProjectedStateItem,
-  type TimelineBatchContext,
-  type TimelineProjectBuffEdit,
   type TimelineRecordEdit,
 } from '../domain';
+import {
+  editProjectBuff,
+  formatShortcutKeycap,
+  isRecordOnLockedLayer,
+  type TimelineBatchContext,
+  type TimelineProjectBuffEdit,
+} from '../../../entities/project/timeline';
 import type { TimelineStateOverrideEdit } from '../inspector/AxisStateInspector.vue';
 import { useTimelineEditorStore } from '../../../entities/project/stores/timeline-editor';
 import { useTimelineProjectStore } from '../../../entities/project/stores/timeline-project';

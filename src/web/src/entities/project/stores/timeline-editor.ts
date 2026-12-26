@@ -34,9 +34,6 @@ import {
   type TimeUnit,
 } from '../timeline';
 
-export { DEFAULT_CYCLE_INPUT_MODES, INPUT_MODE_ORDER };
-export type { TimelineEditorSessionSnapshot, TimelineMarker, TimelineTimeRange };
-
 function createEditorRefs(saved: TimelineEditorPrefs) {
   return {
     cursorMs: ref(0),

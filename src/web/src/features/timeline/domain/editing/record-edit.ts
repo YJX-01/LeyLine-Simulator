@@ -287,7 +287,7 @@ function refreshActionDerivedChildren(project: Project, actionRecordId: string):
 
 export type TimelineRecordEdit =
   | { field: 'order'; value: number }
-  | { field: 'definition' | 'source'; value: string }
+  | { field: 'source'; value: string }
   | { field: 'crit'; value: DamageRequest['crit'] }
   | { field: 'reaction'; value: DamageRequest['reaction'] }
   | { field: 'targetsHit'; value: number | null }
@@ -325,10 +325,6 @@ function deleteHitFact(target: NonNullable<TimelineRecord['damage']> | NonNullab
   const remaining = target.facts.filter(entry => Object.keys(entry.values).length > 0);
   if (remaining.length) target.facts = remaining;
   else delete target.facts;
-}
-
-export function editableRecordDefinitions(_project: Project, _record: TimelineRecord): { id: string }[] {
-  return [];
 }
 
 export function editTimelineRecord(project: Project, id: string, edit: TimelineRecordEdit): void {
@@ -371,12 +367,6 @@ export function editTimelineRecord(project: Project, id: string, edit: TimelineR
   switch (edit.field) {
     case 'order':
       record.order = edit.value;
-      break;
-    case 'definition':
-      if (!editableRecordDefinitions(project, record).some(def => def.id === edit.value)) {
-        throw new Error('此定义不适用于当前记录。');
-      }
-      record.definition = edit.value;
       break;
     case 'target':
       if (record.kind === 'damage') setDamageSelected(project, id, edit.value);

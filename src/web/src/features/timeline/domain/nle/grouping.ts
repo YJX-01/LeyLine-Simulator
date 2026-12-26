@@ -20,8 +20,6 @@ import {
   type TimelineEditImpact,
 } from '../../../../entities/project/timeline/layers';
 
-export { hydrateProjectActionStates } from '../../../../entities/combat/project/hydration';
-
 export function createProjectFromTeam(
   teamName: string,
   teamProject: Project,

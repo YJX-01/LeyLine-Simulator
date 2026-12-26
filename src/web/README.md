@@ -1,19 +1,19 @@
 # web
 
-Vue 顶层路由页按业务域分置于 `src/pages/{account,calculator,settings,teams,timeline}`（根入口为 `WorkspaceShell.vue`，顶层页统一接入 `src/components/layout/WorkspacePageLayout.vue`，共享导航定义位于 `src/domain/shared/workspace-pages.ts`），共享控件与业务弹窗/子表单按域分置于 `src/components/{account,analysis,calculator,charts,layout,library,settings,timeline,ui}`（其中 `components/analysis` 仅保留共享的 `AnalysisContextBar`，词条收益图表辅助移至 `components/charts/stat-gain-chart.ts`）；`domain/{account,analysis,calculator,imports,shared,timeline,workbench}` 提供无响应式依赖的纯操作（其中项目编辑操作收敛于 `domain/workbench/project-mutations.ts`），`features/{analysis,projection,reverse}` 分别收口伤害分析/圣遗物优化、圣遗物推演与伤害反推的页面、面板、专属组合式与专属纯计算逻辑（跨切片共用 `composables/analysis` 与 `domain/analysis`），`stores` 管理单一 IndexedDB 持久化状态与命令（`localStorage` 仅由 `stores/library/library-preferences.ts` 保存轻量 UI 偏好），`composables` 维护扁平组合式逻辑。`platform` 与 `workers` 负责平台、求值边界，`desktop` 是 Electron 主进程与 preload，`server` 提供共用本地 Enka 服务。Vite 按正式输入提供运行投影，资源真值位于根 `assets`。
+Vue 应用采用 `src/app/`、`src/features/`、`src/entities/`、`src/shared/`、`src/workers/` 五层架构（完整依赖约束见[结构说明](structure.md)）：`src/app/` 承载应用入口、侧栏、共享导航定义（`routes.ts`）与 `WorkspaceShell.vue`（懒加载 10 个顶层业务页，统一接入 `src/shared/ui/WorkspacePageLayout.vue`）；`src/features/{account,teams,calculator,timeline,analysis,projection,reverse,settings}` 收口 8 个互不导入的业务切片（其中词条收益图表辅助位于 `features/analysis/charts/stat-gain-chart.ts`，时间轴候选队伍编辑位于 `features/timeline/candidate-team/TeamWorkspace.vue`）；`src/entities/{combat,account,project}` 按 `project -> account -> combat` 单向承载跨切片领域模型、存储、IndexedDB 状态与共享业务组件（含 `entities/combat/project/mutations.ts` 项目编辑操作、`entities/account/artifacts/` 权威圣遗物卡片、`entities/project/analysis/` 共享分析上下文与 `AnalysisContextBar.vue`）；`src/shared/{styles,ui,charts,platform,lib}` 收口样式、通用控件、ECharts 底座、平台适配（`localStorage` 仅经 `shared/platform/local-storage.ts` 单一网关读写轻量 UI 偏好）与领域无关工具；`src/workers/` 维护求值与分析后台线程（`timeline.worker.ts`、`analysis.worker.ts`）。`desktop` 是 Electron 主进程与 preload，`server` 提供共用本地 Enka 服务。Vite 按正式输入提供运行投影，资源真值位于根 `assets`。
 
 - [地脉工作台使用说明](#地脉工作台使用说明)
 - [已确认交互契约](#已确认交互契约)
 - [外部导入协议](#外部导入协议)
 - [圣遗物统计口径](#圣遗物统计口径)
 
-色值真值唯一定义于 `src/styles/palette.ts`。全站样式集中收口于 `src/styles/` 下的原生三层级联体系 `@layer tokens, base, primitives, components, domains;`（共 19 个样式表），由架构门禁持续守护：Vue 单文件组件禁止内置 `<style>` 块，样式文件禁止硬编码 hex 色值且均须声明 `@layer`，除 `design-language.css` 无障碍 `prefers-reduced-motion` 例外外其余样式表保持 0 `!important`，`panels.css` 中所有 `.ui-*` 原语均须被生产源码消费（0 僵尸类），全样式目录唯一 `color-mix()` 配方数上限 `≤ 25`：
+色值真值唯一定义于 `src/shared/styles/palette.ts`。全站样式集中收口于 `src/shared/styles/` 下的原生三层级联体系 `@layer tokens, base, primitives, components, domains;`（共 19 个样式表），由架构门禁持续守护：Vue 单文件组件禁止内置 `<style>` 块，样式文件禁止硬编码 hex 色值且均须声明 `@layer`，除 `design-language.css` 无障碍 `prefers-reduced-motion` 例外外其余样式表保持 0 `!important`，`panels.css` 中所有 `.ui-*` 原语均须被生产源码消费（0 僵尸类），全样式目录唯一 `color-mix()` 配方数上限 `≤ 25`：
 
 - **Layer 1（Tokens & Base）**：`palette.ts`（色板真值）、`base.css`（层顺序声明与基础排版）、`scrollbar.css`（全部经 `--neutral-*` / `--element-geo-*` 与语义 token 派生的滚动条样式）；
 - **Layer 2（Global Primitives & Components）**：`design-language.css`（集中定义 `--surface-*` / `--scrim-*` / `--border-*` / `--shadow-*` / `--focus-ring*` 与 `[data-tone]` 语义色 token 供后续深色主题统一覆写）、`panels.css`（`.ui-*` 面板/KPI/表格/横幅原语）、`workspace-layout.css`、`sidebar.css`、`workspace-fantasy.css`、`action-cards.css`、`import-flow.css`、`picker.css`、`artifact-cards.css`、`ui-controls.css`；
 - **Layer 3（Domain Stylesheets）**：`domain-account.css`、`domain-library.css`、`domain-calculator.css`、`domain-timeline.css`、`domain-analysis.css`、`domain-projection.css`、`domain-settings.css`，通过原生 CSS 嵌套挂在唯一根类名下，按路由按需导入。
 
-共享运行时基础设施统一收口：`@leyline/engine` 统一承接纯计算与编排内核（含 `clonePlain`、圣遗物词条档位分析、单人快照求值与 Buff 归约、分析/推演 Worker 编排及时间轴投影推导），`web` 侧直接从 `@leyline/engine` 导入纯计算符号（Vue 响应式解包统一使用 `composables/ui/clone-reactive.ts` 的 `unwrapReactivePlain`）；`domain/calculator` 仅向跨子域提供展示标签、卡片与公式树；`composables/ui/use-details-dropdown.ts` 的 `useDetailsDropdown` 统一封装 `<details>` 下拉控件的失焦/外部点击/Esc 关合与焦点回退（供 `LevelPicker`、`SingleSelectPicker`、`MultiSelectPicker` 共用）；`components/ui/GroupedPickerDialog.vue` 统一承接按分组浏览、搜索与快捷筛选的选择弹窗底座；`composables/analysis/use-analysis-worker.ts` 统一封装 `analysis.worker.ts` 任务令牌、抢占中止与进度阶段标签（供伤害分析、圣遗物优化、推演与伤害反推共用）；`composables/analysis/use-artifact-writeback.ts` 统一处理显式回写动作；`domain/account/account.ts` 提供纯快照转换 `artifactItemToDisplayArtifact` 供非账号域复用权威圣遗物卡片。
+共享运行时基础设施统一收口：`@leyline/engine` 统一承接纯计算与编排内核（含 `clonePlain`、圣遗物词条档位分析、单人快照求值与 Buff 归约、分析/推演 Worker 编排及时间轴投影推导），`web` 侧直接从 `@leyline/engine` 导入纯计算符号（Vue 响应式解包统一使用 `shared/lib/clone-reactive.ts` 的 `unwrapReactivePlain`）；`entities/combat` 统一向跨子域提供战斗展示模型（标签、卡片与公式树）、项目变更与定义同步（`project/{mutations,hydration}.ts`）、配装对比求值及共享战斗选择弹窗；`shared/ui/use-details-dropdown.ts` 的 `useDetailsDropdown` 统一封装 `<details>` 下拉控件的失焦/外部点击/Esc 关合与焦点回退（供 `LevelPicker`、`SingleSelectPicker`、`MultiSelectPicker` 共用）；`shared/ui/GroupedPickerDialog.vue` 统一承接按分组浏览、搜索与快捷筛选的选择弹窗底座；`entities/project/analysis/use-analysis-worker.ts` 统一封装 `analysis.worker.ts` 任务令牌、抢占中止与进度阶段标签（供伤害分析、圣遗物优化、推演与伤害反推共用）；`entities/project/analysis/use-artifact-writeback.ts` 统一处理显式回写动作；`entities/account/model/account.ts` 提供纯快照转换 `artifactItemToDisplayArtifact` 供非账号域复用权威圣遗物卡片。
 
 真实库存、样式和焦点检查见[测试入口](../../tests/README.md)。
 
@@ -43,7 +43,7 @@ Vue 顶层路由页按业务域分置于 `src/pages/{account,calculator,settings
 
 队伍按当前激活账号归属保存。「库 → 队伍」按队伍名或队员名搜索，可组合筛选包含角色和收藏等级。默认按保存顺序从早到晚，也可按队名或收藏等级排序。默认每页五支，上下均可翻页。
 
-「项目 → 时间轴」采用剪辑式分层多轨编辑器（自由锚点模式），支持轴命名、从队伍库载入、新建轴、撤销/重做、保存与本地自动保存恢复（「设置」页可配置开关与间隔），「更多」提供打开本地轴文件、调整当前队伍弹窗（沿用队伍卡片布局与独立临时快照机制，顶栏提供「保存到本地」「另存到本地」「还原」「暂存」，点选队员打开同源临时角色详情）、重新计算、恢复上次编辑与项目原始数据查看。画布支持横排（下方可折叠详情栏）与竖排（右侧详情栏与增益/充能细子列）切换，提供动作、伤害、增益、充能、附着、怪物、状态七类图层开关（`F1`～`F7`）、秒/毫秒/自定义帧率（1～1000 FPS）时间标尺、常驻智能磁吸对齐（拖动自动吸附可见轨道元素首尾、标记、播放头与标尺刻度，按住 `Alt` 临时精确到 1ms）与框选多选，以及 `1`～`4` 智能切人、`A/Z/E/Q/C/D/J/P` 动作直录与 `5`～`9/0` 常用伤害/增益快捷录入；节奏延迟弹窗配置理论帧/实战节奏、动作与切人延迟及普攻连段缓冲豁免。原生时间轴与独立伤害计算共用原生无壳项目模型（`definitions: []`、`combatBaseline` 与统一 `project.buffs[]` 增益轨）及共享求值入口 `evaluateNativeTimeline`，并在读入文件、恢复本地缓存、载入队伍或已保存伤害时通过 `domain/workbench/action-states-hydration.ts` 自动将内置官方角色/武器/套装定义对齐至最新版并清理已废弃事实（自定义定义保持独立快照，取消手动「更新计算副本 / 检查当前内容」弹窗）。时间轴动作创建时通过 `spawnActionChildren` 与 `spawnBuffsForRecords` 一次性生成派生命中、召唤节拍、派生产球（挂 `derivedFrom`）与组合增益（挂 `parentId`），其中增益仅依据动作 `spawnsBuffs` 与施放者自身装备 `onActionKinds` 生成；当非当前站场角色录入站场动作时自动在合适位置显式插入换人记录，求值经 `evaluateNativeTimeline` 与只读 `summarizeTimelineSchedule` 直接完成，编辑与载入期不再全量重展开，支持单拖子项改间距、移父整组保距平移、删父整组级联删、单删永不复活、复制粘贴重映射，以及画布右键与详情栏的「定位父动作」「解除组合」、动作组合命中段替换/追加和 `DamageResult.assumptions` 推定假设一键覆写，且对伤害记录零回写；全局增益轨除自动派生常驻效果外，点击轨头/轨道或右键均可聚焦至全局增益录入模式（快捷栏与「更多增益」优先列出「共鸣与领域」，而在角色轨下保持角色与队友增益优先、全局增益置后），支持手动添加、拖拽缩放与在详情栏编辑全部条件/限时全局增益（含双冰粉碎之冰、双岩护盾增伤与减岩抗、双草蔓生之草、按非月兆队友独立提供的月兆满辉、极星辉域默认 0 层起步 0～12 层与普通超导减物抗）；角色特殊状态与层数由动作状态机自动推演并支持在状态轨直接添加区间设定与调整（增益轨承载属性面板与减益效果，状态轨仅承载附魔、资源/层数缩放与技能形态等非增益机制，具体边界见[增益轨与状态轨的界定](../../docs/calculation.md#增益轨与状态轨的界定)）；锁面板标识归属发生属性捕获的伤害点，不挂在增益条上；统一经 Worker 求值。一级导航「项目 → 伤害分析」与「项目 → 圣遗物优化」共同承接「伤害计算」的当前命中上下文，分别提供伤害可视化与圣遗物优化。
+「项目 → 时间轴」采用剪辑式分层多轨编辑器（自由锚点模式），支持轴命名、从队伍库载入、新建轴、撤销/重做、保存与本地自动保存恢复（「设置」页可配置开关与间隔），「更多」提供打开本地轴文件、调整当前队伍弹窗（沿用队伍卡片布局与独立临时快照机制，顶栏提供「保存到本地」「另存到本地」「还原」「暂存」，点选队员打开同源临时角色详情）、重新计算、恢复上次编辑与项目原始数据查看。画布支持横排（下方可折叠详情栏）与竖排（右侧详情栏与增益/充能细子列）切换，提供动作、伤害、增益、充能、附着、怪物、状态七类图层开关（`F1`～`F7`）、秒/毫秒/自定义帧率（1～1000 FPS）时间标尺、常驻智能磁吸对齐（拖动自动吸附可见轨道元素首尾、标记、播放头与标尺刻度，按住 `Alt` 临时精确到 1ms）与框选多选，以及 `1`～`4` 智能切人、`A/Z/E/Q/C/D/J/P` 动作直录与 `5`～`9/0` 常用伤害/增益快捷录入；节奏延迟弹窗配置理论帧/实战节奏、动作与切人延迟及普攻连段缓冲豁免。原生时间轴与独立伤害计算共用原生无壳项目模型（`definitions: []`、`combatBaseline` 与统一 `project.buffs[]` 增益轨）及共享求值入口 `evaluateNativeTimeline`，并在读入文件、恢复本地缓存、载入队伍或已保存伤害时通过 `entities/combat/project/hydration.ts` 自动将内置官方角色/武器/套装定义对齐至最新版并清理已废弃事实（自定义定义保持独立快照，取消手动「更新计算副本 / 检查当前内容」弹窗）。时间轴动作创建时通过 `spawnActionChildren` 与 `spawnBuffsForRecords` 一次性生成派生命中、召唤节拍、派生产球（挂 `derivedFrom`）与组合增益（挂 `parentId`），其中增益仅依据动作 `spawnsBuffs` 与施放者自身装备 `onActionKinds` 生成；当非当前站场角色录入站场动作时自动在合适位置显式插入换人记录，求值经 `evaluateNativeTimeline` 与只读 `summarizeTimelineSchedule` 直接完成，编辑与载入期不再全量重展开，支持单拖子项改间距、移父整组保距平移、删父整组级联删、单删永不复活、复制粘贴重映射，以及画布右键与详情栏的「定位父动作」「解除组合」、动作组合命中段替换/追加和 `DamageResult.assumptions` 推定假设一键覆写，且对伤害记录零回写；全局增益轨除自动派生常驻效果外，点击轨头/轨道或右键均可聚焦至全局增益录入模式（快捷栏与「更多增益」优先列出「共鸣与领域」，而在角色轨下保持角色与队友增益优先、全局增益置后），支持手动添加、拖拽缩放与在详情栏编辑全部条件/限时全局增益（含双冰粉碎之冰、双岩护盾增伤与减岩抗、双草蔓生之草、按非月兆队友独立提供的月兆满辉、极星辉域默认 0 层起步 0～12 层与普通超导减物抗）；角色特殊状态与层数由动作状态机自动推演并支持在状态轨直接添加区间设定与调整（增益轨承载属性面板与减益效果，状态轨仅承载附魔、资源/层数缩放与技能形态等非增益机制，具体边界见[增益轨与状态轨的界定](../../docs/calculation.md#增益轨与状态轨的界定)）；锁面板标识归属发生属性捕获的伤害点，不挂在增益条上；统一经 Worker 求值。一级导航「项目 → 伤害分析」与「项目 → 圣遗物优化」共同承接「伤害计算」的当前命中上下文，分别提供伤害可视化与圣遗物优化。
 
 #### 试算一次命中
 
@@ -77,7 +77,7 @@ Vue 顶层路由页按业务域分置于 `src/pages/{account,calculator,settings
 
 #### 伤害分析与圣遗物优化
 
-`features/analysis/DamageAnalysis.vue` 通过只读跨页桥接 `stores/workspace/calculator-session.ts` 与共享 `composables/analysis/use-analysis-target-context.ts` 实时承接「伤害计算」当前命中上下文，也支持通过 `SavedDamageList` 载入已保存记录；计算与优化运行在独立的 ES 模块 `workers/analysis.worker.ts`（与 `axis.worker.ts` 解耦，按需懒加载 `features/analysis/visualization.ts`、`features/analysis/optimization.ts`、`features/projection/runner.ts` 与 `features/reverse/reverse-damage.ts`，与计算器共用公开出口 `domain/calculator`）。
+`features/analysis/DamageAnalysis.vue` 通过只读跨页桥接 `entities/project/stores/calculator-session.ts` 与共享 `entities/project/analysis/use-analysis-target-context.ts` 实时承接「伤害计算」当前命中上下文，也支持通过 `SavedDamageList` 载入已保存记录；计算与优化运行在独立的 ES 模块 `workers/analysis.worker.ts`（与 `timeline.worker.ts` 解耦，按需懒加载 `features/analysis/visualization.ts`、`features/analysis/optimization.ts`、`features/projection/runner.ts` 与 `features/reverse/reverse-damage.ts`，与计算器共用公开出口 `entities/combat`）。
 
 「伤害可视化」视角（`StatGainPanel`、`BuffContributionPanel`、`MultiplierDiffPanel`）使用纯 SVG/CSS 图表展示词条边际收益（平均/最高档位切换、+1～+10 曲线）、增益边际贡献、双暴配比与乘区对比/公式树。
 
@@ -87,7 +87,7 @@ Vue 顶层路由页按业务域分置于 `src/pages/{account,calculator,settings
 
 #### 圣遗物推演
 
-`features/projection/ArtifactProjection.vue` 与 `features/projection/use-artifact-projection.ts` 通过只读跨页桥接 `stores/workspace/calculator-session.ts` 承接「静态计算器」与「时间轴」双来源上下文，复用 `AnalysisContextBar` 展示基准伤害与时间轴选区范围；推演任务提交至 `workers/analysis.worker.ts` 懒加载的 `features/projection/runner.ts`，在专用 Worker 中支持流式进度回报、种子可复现计算与立即终止取消。当来源为「时间轴」且队伍中存在 2 名及以上已配装角色时，提供「推演范围」（`单人推演 / 全队联合`）切换，支持以整支队伍时间轴总伤为目标进行全队联合推演（同副本双套养多人、跨副本刷取对比以及全队道具收益总榜）。
+`features/projection/ArtifactProjection.vue` 与 `features/projection/use-artifact-projection.ts` 通过只读跨页桥接 `entities/project/stores/calculator-session.ts` 承接「静态计算器」与「时间轴」双来源上下文，复用 `AnalysisContextBar` 展示基准伤害与时间轴选区范围；推演任务提交至 `workers/analysis.worker.ts` 懒加载的 `features/projection/runner.ts`，在专用 Worker 中支持流式进度回报、种子可复现计算与立即终止取消。当来源为「时间轴」且队伍中存在 2 名及以上已配装角色时，提供「推演范围」（`单人推演 / 全队联合`）切换，支持以整支队伍时间轴总伤为目标进行全队联合推演（同副本双套养多人、跨副本刷取对比以及全队道具收益总榜）。
 
 页面提供「成长推演」（`ProjectionEvolutionPanel.vue`）、「刷本收益」（`ProjectionRoiPanel.vue`）、「重塑与强化」（`ProjectionRerollPanel.vue`，内含启圣之尘、祝圣之霜与胚子强化三子页）及「圣遗物生成」（`ProjectionGeneratorPanel.vue`）四个子视角；其中「成长推演」与「刷本收益」支持「快速推算 / 模拟仿真」双模式切换（默认「快速推算」），选择「模拟仿真」时展开仿真次数设置；全队联合模式覆盖「成长推演」「刷本收益」与「重塑与强化」（启圣之尘与祝圣之霜全队总榜），「圣遗物生成」与「胚子强化」保持针对当前选定单人角色执行，并在来源、范围、子视角及顶部操作按钮上提供悬停说明提示；「圣遗物生成」在产出合法五星圣遗物后提供显式回写操作（「应用到计算器」「存为圣遗物组合」「加入圣遗物库」）。
 
@@ -107,11 +107,11 @@ palette.ts是21色及中性色真值，设置页仅预览所选色系。色板v1
 
 | 入口 | 职责与具体规格 |
 | --- | --- |
-| `styles/*.css`（`@layer` 三层体系） | 全部样式集中收口于 `src/styles/`（0 Vue 内置 `<style>`、0 硬编码 hex 色值，仅 `palette.ts` 定义色板真值）；`design-language.css` 提供 `--surface-*`/`--scrim-*`/`--border-*`/`--shadow-*`/`--focus-ring*` 与 `[data-tone]` 语义 token；CI 门禁守护非 `design-language.css` 样式表 0 `!important`、`panels.css` 0 未消费 `.ui-*` 原语及全站唯一 `color-mix()` 配方 `≤ 25` |
-| `GroupedPickerDialog`、`useDetailsDropdown` | 分组搜索筛选弹窗共享底座（`components/ui/GroupedPickerDialog.vue`）与 `<details>` 下拉生命周期组合式（`composables/ui/use-details-dropdown.ts`） |
-| `ArtifactSummary`、`EquipmentStrip` | 全仓唯一权威圣遗物卡片与装备条（位于 `components/account/artifacts/`）；支持可选 `mainTable`、`favorite`、`hideWearers` 与 `#footer` 插槽，供账号库、优化器候选与推演生成/洗练页零副作用共用；禁止在其他目录手写 `kind="artifacts"` + `substats` 卡片 |
+| `shared/styles/*.css`（`@layer` 三层体系） | 全部样式集中收口于 `src/shared/styles/`（0 Vue 内置 `<style>`、0 硬编码 hex 色值，仅 `palette.ts` 定义色板真值）；`design-language.css` 提供 `--surface-*`/`--scrim-*`/`--border-*`/`--shadow-*`/`--focus-ring*` 与 `[data-tone]` 语义 token；CI 门禁守护非 `design-language.css` 样式表 0 `!important`、`panels.css` 0 未消费 `.ui-*` 原语及全站唯一 `color-mix()` 配方 `≤ 25` |
+| `GroupedPickerDialog`、`useDetailsDropdown` | 分组搜索筛选弹窗共享底座（`shared/ui/GroupedPickerDialog.vue`）与 `<details>` 下拉生命周期组合式（`shared/ui/use-details-dropdown.ts`） |
+| `ArtifactSummary`、`EquipmentStrip` | 全仓唯一权威圣遗物卡片与装备条（位于 `entities/account/artifacts/`）；支持可选 `mainTable`、`favorite`、`hideWearers` 与 `#footer` 插槽，供账号库、优化器候选与推演生成/洗练页零副作用共用；禁止在其他目录手写 `kind="artifacts"` + `substats` 卡片 |
 | `use-analysis-worker`、`use-artifact-writeback` | 统一管理 `analysis.worker.ts` 任务生命周期与进度阶段标签，统一处理优化/推演的回写动作 |
-| `clonePlain`、`unwrapReactivePlain` | `clonePlain` 统一从 `@leyline/engine` 直接导入；Vue 响应式对象解包统一使用 `composables/ui/clone-reactive.ts` |
+| `clonePlain`、`unwrapReactivePlain` | `clonePlain` 统一从 `@leyline/engine` 直接导入；Vue 响应式对象解包统一使用 `shared/lib/clone-reactive.ts` |
 | WorkbenchDialog | 编辑1000px、内容选择920px、筛选排序560px、确认420px；窄屏上限100vw−40px；标题20px居中，关闭32px |
 | ConfirmationDialog、CancelButton | 共用确认与取消；取消火浅底深字、常规动作40px |
 | EditorActions | 顶部保存/另存/还原，32px、16px粗体 |
@@ -174,7 +174,7 @@ palette.ts是21色及中性色真值，设置页仅预览所选色系。色板v1
 
 图像左下佩戴者20px，右下强化；脱库及未匹配展柜复用未入库角标并隐藏佩戴头像。展柜库存状态对当前已提交账号只读精确有序匹配，显式副本及脱库快照排除，匹配用于显示；入库仍由确认动作提交。
 
-角色、配置、圣遗物、组合、队伍和项目中的可操作卡片共用 `styles/action-cards.css`。用 `data-card-action` 声明详情、选择或替换。详情触发区悬停、按下及键盘聚焦时，仅上边缘变绿，角色卡保持原位。选择弹窗内的候选卡与替换入口使用蓝色反馈。有效属性由父组件显式提供，配置/组合紧凑文字按火深色高亮，库存主页按普通词条显示。主词条名称在筛选中用全称，卡片元素伤害用既定简称。
+角色、配置、圣遗物、组合、队伍和项目中的可操作卡片共用 `shared/styles/action-cards.css`。用 `data-card-action` 声明详情、选择或替换。详情触发区悬停、按下及键盘聚焦时，仅上边缘变绿，角色卡保持原位。选择弹窗内的候选卡与替换入口使用蓝色反馈。有效属性由父组件显式提供，配置/组合紧凑文字按火深色高亮，库存主页按普通词条显示。主词条名称在筛选中用全称，卡片元素伤害用既定简称。
 
 圣遗物详情复用1000px编辑器与112px图片，名称、部位、套装只读，别名可编辑。强化、主词条和四个固定副词条槽使用共用表单，单位列稳定对齐；强化记录、推定及手选分别标来源。另存新ID、独立别名及推定，原件、库存引用、来源身份和观测历史各自保持。
 
@@ -204,7 +204,7 @@ Line凯尔特三角用于圣遗物库，组合版叠交织内圆与完整外圆�
 
 ### Enka公开展柜
 
-协议依据为 https://github.com/EnkaNetwork/API-docs/blob/master/api.md 及其docs/gi/api.md。固定元数据与技能顺序采用 `AnimeGameData` 提取表 [enka-ids.json](../../tools/data/sources/anime-game-data/enka-ids.json)，运行时映射表在 `src/game-data/data/tables/enka-catalog.json`。外部 Enka 响应校验由 `domain/imports/enka-import.ts` 承接。
+协议依据为 https://github.com/EnkaNetwork/API-docs/blob/master/api.md 及其docs/gi/api.md。固定元数据与技能顺序采用 `AnimeGameData` 提取表 [enka-ids.json](../../tools/data/sources/anime-game-data/enka-ids.json)，运行时映射表在 `src/game-data/data/tables/enka-catalog.json`。外部 Enka 响应校验由 `entities/account/model/enka-import.ts` 承接。
 
 UID为9至10位数字。桌面通过固定主机IPC查询，网页开发和本地预览提供同源/api/enka/:uid，子路径按应用base处理；静态托管需配置同源通道。查询使用自定义User-Agent，按服务TTL缓存，合并同UID进行中请求，上限16个UID；响应上限2MiB，超时15秒。取消中止网页请求或丢弃桌面迟到结果，400/404/424/429及服务异常就近反馈。
 

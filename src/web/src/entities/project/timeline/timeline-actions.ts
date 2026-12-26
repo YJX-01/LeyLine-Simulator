@@ -1,12 +1,10 @@
 import {
   computeTransitionDelayMs,
-  createOnFieldResolver,
   estimateActionTiming,
   inferOnFieldActorAt,
   nextTimelineRecordId,
   resolveCharacterActionDef,
   summarizeTimelineSchedule,
-  type OnFieldResolver,
 } from '@leyline/engine';
 import {
   DEFAULT_PROJECT_TIMING,

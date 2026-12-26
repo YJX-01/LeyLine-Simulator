@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId } from 'vue';
-import type { FocusLayerId } from '../domain';
+import type { FocusLayerId } from '../../../entities/project/timeline';
 import GameIcon from '../../../shared/ui/GameIcon.vue';
 
 const INPUT_MODE_OPTIONS: readonly { id: FocusLayerId; label: string; statIcon: string }[] = [

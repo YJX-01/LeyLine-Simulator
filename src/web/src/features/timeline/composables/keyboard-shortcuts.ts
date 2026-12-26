@@ -1,19 +1,21 @@
 import type { ComputedRef, Ref, WritableComputedRef } from 'vue';
 import type { CalculatorHitChoice, QuickBuffOption } from '../../../entities/combat';
 import {
-  clampScale,
   listActorStateVariables,
-  matchesShortcutEvent,
-  stepMsForNavigation,
   type ActorStateVariableOption,
   type PaletteSlotId,
   type ProjectedBuffBar,
-  type QuickActionKind,
-  type TimelineLayerId,
   type TimelineProjection,
   type TimelineQuickDamageOption,
-  type TimelineShortcutActionId,
 } from '../domain';
+import {
+  clampScale,
+  matchesShortcutEvent,
+  stepMsForNavigation,
+  type QuickActionKind,
+  type TimelineLayerId,
+  type TimelineShortcutActionId,
+} from '../../../entities/project/timeline';
 import type { useTimelineEditorStore } from '../../../entities/project/stores/timeline-editor';
 import type { useTimelineProjectStore } from '../../../entities/project/stores/timeline-project';
 import type { useTimelinePreferencesStore } from '../../../entities/project/stores/timeline-preferences';

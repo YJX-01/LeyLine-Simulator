@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { EditableLayerId, FocusLayerId } from '../domain';
+import type { EditableLayerId, FocusLayerId } from '../../../entities/project/timeline';
 import {
   actorDisplayName,
   actorPortraitId,

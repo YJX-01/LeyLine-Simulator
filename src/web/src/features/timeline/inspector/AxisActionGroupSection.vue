@@ -1,11 +1,7 @@
 <script setup lang="ts">
 import { ref, useId, watch } from 'vue';
-import {
-  formatSignedTimelineDelta,
-  formatTimelineRange,
-  type ActionGroupInspection,
-  type TimeUnit,
-} from '../domain';
+import type { ActionGroupInspection } from '../domain';
+import { formatSignedTimelineDelta, formatTimelineRange, type TimeUnit } from '../../../entities/project/timeline';
 import DisclosureHeading from '../../../shared/ui/DisclosureHeading.vue';
 import StatusBadge from '../../../shared/ui/StatusBadge.vue';
 

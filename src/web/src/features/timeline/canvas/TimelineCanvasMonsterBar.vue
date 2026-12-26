@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { formatTimelineRange, type FocusLayerId, type ProjectedEnemySegment, type TimelineOrientation, type TimeUnit } from '../domain';
+import type { ProjectedEnemySegment } from '../domain';
+import {
+  formatTimelineRange,
+  type FocusLayerId,
+  type TimelineOrientation,
+  type TimeUnit,
+} from '../../../entities/project/timeline';
 import type { MonsterLaneInfo } from '../composables/use-timeline-canvas-viewport';
 import TimelineTopLaneShell from './TimelineTopLaneShell.vue';
 

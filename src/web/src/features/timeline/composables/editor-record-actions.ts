@@ -6,23 +6,25 @@ import { defaultTransformativeElement, type CalculatorHitChoice } from '../../..
 import {
   copyTimelineRecords,
   editTimelineRecord,
-  formatLockedLayerMessage,
-  isEditableLayer,
   moveTimelineRecord,
   planMoveOrShiftImpact,
-  recordLayerOf,
   runBatchCloneSelection,
   runBatchDeleteSelection,
   runBatchShiftSelection,
   runMoveRecord,
   runPasteClipboard,
   runQuickAddAction,
-  sortTimelineRecords,
   type ActorActionPalette,
   type PaletteActionChoice,
+} from '../domain';
+import {
+  formatLockedLayerMessage,
+  isEditableLayer,
+  recordLayerOf,
+  sortTimelineRecords,
   type QuickActionKind,
   type TimelineBatchContext,
-} from '../domain';
+} from '../../../entities/project/timeline';
 import {
   addSelectedHit,
   addSingleContributorReaction,

@@ -1,17 +1,14 @@
 import { computed, onBeforeUnmount, ref, type Ref } from 'vue';
+import { collectTimelineSnapTargets, type ProjectedBuffBar, type ProjectedStateItem, type SnapGuide } from '../domain';
 import {
   clampTimeMs,
-  collectTimelineSnapTargets,
   formatTimelineTime,
   pxToTime,
   TIMELINE_MAX_MS,
   TRACK_LEAD_PX,
-  type ProjectedBuffBar,
-  type ProjectedStateItem,
-  type SnapGuide,
   type TimelineLayerId,
-} from '../domain';
-import type { TimelineTimeRange } from '../../../entities/project/stores/timeline-editor';
+} from '../../../entities/project/timeline';
+import type { TimelineTimeRange } from '../../../entities/project/timeline';
 import { formatSnapDelta } from './canvas-snap';
 import { createCanvasDragHandlers } from './canvas-drag';
 import { createCanvasMarqueeHandlers } from './canvas-marquee';

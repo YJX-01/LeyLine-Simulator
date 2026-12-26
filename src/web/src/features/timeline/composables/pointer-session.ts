@@ -1,4 +1,4 @@
-import type { TimelineOrientation } from '../domain';
+import type { TimelineOrientation } from '../../../entities/project/timeline';
 
 function clearNativeTextSelection(): void {
   if (typeof window === 'undefined') return;

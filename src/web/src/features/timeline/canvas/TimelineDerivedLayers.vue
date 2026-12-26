@@ -8,12 +8,10 @@ import {
   formatBuffBarTooltip,
   isBuffBarEditable,
   isBuffBarPending,
-  resolveClipVisualSpans,
-  timeToPx,
   type ProjectedBuffBar,
   type ProjectedEnergyItem,
-  type TimeUnit,
 } from '../domain';
+import { resolveClipVisualSpans, timeToPx, type TimeUnit } from '../../../entities/project/timeline';
 
 const props = withDefaults(defineProps<{
   mode: 'energy-h' | 'buffs-h' | 'energy-v' | 'buffs-v';

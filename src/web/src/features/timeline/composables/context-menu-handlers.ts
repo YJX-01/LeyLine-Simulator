@@ -3,22 +3,24 @@ import type { Ref } from 'vue';
 import type { QuickBuffOption } from '../../../entities/combat';
 import {
   defaultOverrideValueForVariable,
-  editProjectBuff,
   editTimelineRecord,
-  formatTimelineTime,
   listActorStateVariables,
   nextStateOverrideId,
   removeStateOverride,
-  TIMELINE_MAX_MS,
   updateStateOverride,
   upsertStateOverrideInterval,
-  type EditableLayerId,
   type ProjectedBuffBar,
   type ProjectedStateItem,
-  type TimelineLayerId,
   type TimelineRecordEdit,
-  type TimelineTimeRange,
 } from '../domain';
+import {
+  editProjectBuff,
+  formatTimelineTime,
+  TIMELINE_MAX_MS,
+  type EditableLayerId,
+  type TimelineLayerId,
+  type TimelineTimeRange,
+} from '../../../entities/project/timeline';
 import type { TimelineEditorCommandActions, TimelineEditorSession, TimelineKeyboardShortcutsContext } from './keyboard-shortcuts';
 
 type ContextMenuOption = {

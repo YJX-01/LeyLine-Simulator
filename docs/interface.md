@@ -21,9 +21,9 @@
 
 ### 控件与图像
 
-全站样式采用原生 `@layer tokens, base, primitives, components, domains;` 三层级联体系并集中维护于 `src/web/src/styles/`：Vue 组件不内置 `<style>` 块，CSS 不写入硬编码 hex 色值（色板真值唯一位于 `palette.ts`，混合表面、遮罩、边框、阴影与 `[data-tone]` 元素色调语义 token 集中定义于 `design-language.css` `@layer tokens`，全站唯一 `color-mix()` 配方保持在门禁上限 25 以内），`panels.css` 中全部 `.ui-*` 原语由生产组件消费，域样式 `domain-*.css` 通过原生 CSS 嵌套挂在唯一根类名下，且全站样式表除 `design-language.css` 减少动态效果的无障碍例外外不使用 `!important`。分组选择弹窗统一复用 `GroupedPickerDialog`，`<details>` 下拉控件统一复用 `useDetailsDropdown`。
+全站样式采用原生 `@layer tokens, base, primitives, components, domains;` 三层级联体系并集中维护于 `src/web/src/shared/styles/`：Vue 组件不内置 `<style>` 块，CSS 不写入硬编码 hex 色值（色板真值唯一位于 `palette.ts`，混合表面、遮罩、边框、阴影与 `[data-tone]` 元素色调语义 token 集中定义于 `design-language.css` `@layer tokens`，全站唯一 `color-mix()` 配方保持在门禁上限 25 以内），`panels.css` 中全部 `.ui-*` 原语由生产组件消费，域样式 `domain-*.css` 通过原生 CSS 嵌套挂在唯一根类名下，且全站样式表除 `design-language.css` 减少动态效果的无障碍例外外不使用 `!important`。分组选择弹窗统一复用 `GroupedPickerDialog`，`<details>` 下拉控件统一复用 `useDetailsDropdown`。
 
-圣遗物展示在全项目范围内统一复用 `src/web/src/components/account/artifacts/` 下的权威组件 `ArtifactSummary` 与 `EquipmentStrip`（分析、优化、推演与生成页通过 `artifactItemToDisplayArtifact` 与可选 `mainTable` / `favorite` / `hideWearers` / `#footer` 插槽接入），不在其他组件模板中手写 `kind="artifacts"` + `substats` 重复圣遗物卡片。
+圣遗物展示在全项目范围内统一复用 `src/web/src/entities/account/artifacts/` 下的权威组件 `ArtifactSummary` 与 `EquipmentStrip`（分析、优化、推演与生成页通过 `artifactItemToDisplayArtifact` 与可选 `mainTable` / `favorite` / `hideWearers` / `#footer` 插槽接入），不在其他组件模板中手写 `kind="artifacts"` + `substats` 重复圣遗物卡片。
 
 控件外框高度分为 40、32、24px；同排工具保持同高。相连控件按边框和内距计算内部高度，内容型卡片按内容排版。常规圆角为 7px，间距沿用共同尺度。
 

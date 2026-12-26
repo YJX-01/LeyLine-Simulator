@@ -1,22 +1,18 @@
 import type { Ref } from 'vue';
 import type { Project } from '@leyline/schema';
+import { snapTimeMs, type SnapGuide, type SnapKind, type SnapTarget, type TimelineProjection } from '../domain';
 import {
   clampTimeMs,
   formatTimelineTime,
   msToFrame,
   pxToTime,
-  snapTimeMs,
   TIMELINE_MAX_MS,
   timeToPx,
   TRACK_LEAD_PX,
   type SelectableItemBox,
-  type SnapGuide,
-  type SnapKind,
-  type SnapTarget,
   type TimelineOrientation,
-  type TimelineProjection,
   type TimeUnit,
-} from '../domain';
+} from '../../../entities/project/timeline';
 import { runPointerSession } from './pointer-session';
 
 const FALLBACK_SNAP_LABEL: Partial<Record<SnapKind, string>> = {

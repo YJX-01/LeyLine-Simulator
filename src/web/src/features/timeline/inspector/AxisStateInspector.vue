@@ -3,21 +3,23 @@ import { computed, ref, useId } from 'vue';
 import type { EvaluationResult, Project, StateOverride, Value } from '@leyline/schema';
 import {
   buildTimelineStateCardView,
-  cursorInputStep,
   defaultOverrideValueForVariable,
+  listActorStateVariables,
+  stateValueQuickPresets,
+  stateValuesEqual,
+  type ProjectedStateItem,
+} from '../domain';
+import {
+  cursorInputStep,
   formatCursorInputValue,
   formatTimelineRange,
   formatTimelineTime,
-  listActorStateVariables,
   parseCursorInputValue,
-  stateValueQuickPresets,
-  stateValuesEqual,
   timelineInputMax,
   timelineMinPositiveInput,
   timeUnitLabel,
-  type ProjectedStateItem,
   type TimeUnit,
-} from '../domain';
+} from '../../../entities/project/timeline';
 import { actorLabel } from '../../../shared/lib/workbench-labels';
 import CalculatorChoiceCard from '../../../entities/combat/ui/CalculatorChoiceCard.vue';
 import DisclosureHeading from '../../../shared/ui/DisclosureHeading.vue';

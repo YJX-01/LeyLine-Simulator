@@ -2,22 +2,24 @@ import type { ComputedRef } from 'vue';
 import type { Enemy, ProjectTimingSettings, Value } from '@leyline/schema';
 import type { QuickBuffOption } from '../../../entities/combat';
 import {
-  addTimelineBuff,
   defaultOverrideValueForVariable,
-  editProjectBuff,
   nextStateOverrideId,
   prepareProjectFromTeam,
   removeStateOverride,
   runUpdateProjectTiming,
-  sortTimelineRecords,
   updateStateOverride,
   upsertStateOverrideInterval,
   type ActorStateVariableOption,
   type ProjectedBuffBar,
   type ProjectedStateItem,
-  type TimelineBatchContext,
   type TimelineProjection,
 } from '../domain';
+import {
+  addTimelineBuff,
+  editProjectBuff,
+  sortTimelineRecords,
+  type TimelineBatchContext,
+} from '../../../entities/project/timeline';
 import { addFieldChange, addParticlePickup } from '../../../entities/combat/project/mutations';
 import type { SavedTeam } from '../../../entities/account/stores/saved-teams';
 import {

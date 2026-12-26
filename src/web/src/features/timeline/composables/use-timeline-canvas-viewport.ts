@@ -1,5 +1,6 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, type Ref } from 'vue';
 import { elements, type Project } from '@leyline/schema';
+import type { ProjectedActionClip, ProjectedDamageClip, TimelineProjection } from '../domain';
 import {
   buildRulerTicks,
   clampScale,
@@ -12,13 +13,10 @@ import {
   TRACK_LEAD_PX,
   zoomScrollOffsetForAnchor,
   type FocusLayerId,
-  type ProjectedActionClip,
-  type ProjectedDamageClip,
   type TimelineLayerId,
   type TimelineOrientation,
-  type TimelineProjection,
   type TimeUnit,
-} from '../domain';
+} from '../../../entities/project/timeline';
 import { realElementLabel } from '../../../shared/lib/workbench-labels';
 
 export { TRACK_LEAD_PX };

@@ -21,12 +21,8 @@ import {
   stellarStages,
 } from '../../../entities/combat';
 import { realPartsLabels } from '../../../shared/lib/workbench-labels';
-import {
-  buildTimelineDamageChoices,
-  type TimelineDamageDiagnosis,
-  type TimelineRecordEdit,
-  type TimeUnit,
-} from '../domain';
+import { buildTimelineDamageChoices, type TimelineRecordEdit } from '../domain';
+import type { TimelineDamageDiagnosis, TimeUnit } from '../../../entities/project/timeline';
 import { useAccountStore } from '../../../entities/account/stores/account';
 import { useCharacterLoadoutsStore } from '../../../entities/account/stores/character-loadouts';
 import CalculatorBuffSummaryCard from '../../../entities/combat/ui/CalculatorBuffSummaryCard.vue';

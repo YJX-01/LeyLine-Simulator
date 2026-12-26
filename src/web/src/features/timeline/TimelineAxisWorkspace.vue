@@ -6,7 +6,7 @@ import ContextMenu from '../../shared/ui/ContextMenu.vue';
 import StatusBadge from '../../shared/ui/StatusBadge.vue';
 import { useAxisWorkspacePage } from './composables/use-axis-workspace-page';
 import { diagnosticLabel } from '../../shared/lib/workbench-labels';
-import type { TimelineTimeRange } from '../../entities/project/stores/timeline-editor';
+import type { TimelineTimeRange } from '../../entities/project/timeline';
 import '../../shared/styles/domain-timeline.css';
 
 const AxisRecordInspector = defineAsyncComponent(() => import('./inspector/AxisRecordInspector.vue'));

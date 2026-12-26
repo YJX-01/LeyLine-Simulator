@@ -1,14 +1,12 @@
 import type { Ref } from 'vue';
 import {
-  clampTimeMs,
   collectDragGroupIds,
   snapRangeDeltaMs,
-  TIMELINE_MAX_MS,
-  type EditableLayerId,
   type ProjectedBuffBar,
   type ProjectedStateItem,
   type SnapTarget,
 } from '../domain';
+import { clampTimeMs, TIMELINE_MAX_MS, type EditableLayerId } from '../../../entities/project/timeline';
 import type {
   CanvasInteractionOptions,
   CanvasInteractionState,

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, useId, watch } from 'vue';
 import type { Value } from '@leyline/schema';
+import type { TimelineBuffInspection, TimelineRecordEdit } from '../domain';
 import {
   cursorInputStep,
   formatCursorInputValue,
@@ -10,11 +11,9 @@ import {
   timelineInputMax,
   timelineMinPositiveInput,
   timeUnitLabel,
-  type TimelineBuffInspection,
   type TimelineProjectBuffEdit,
-  type TimelineRecordEdit,
   type TimeUnit,
-} from '../domain';
+} from '../../../entities/project/timeline';
 import CalculatorChoiceCard from '../../../entities/combat/ui/CalculatorChoiceCard.vue';
 import DisclosureHeading from '../../../shared/ui/DisclosureHeading.vue';
 import GameIcon from '../../../shared/ui/GameIcon.vue';

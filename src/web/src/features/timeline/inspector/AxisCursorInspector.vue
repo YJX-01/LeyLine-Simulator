@@ -2,14 +2,8 @@
 import { computed, ref, useId } from 'vue';
 import { createOnFieldResolver, createTimelinePanelReader } from '@leyline/engine';
 import type { Build, EvaluationResult, Project } from '@leyline/schema';
-import {
-  collectActiveBuffSnapshotsAt,
-  formatTimelineTime,
-  type FocusLayerId,
-  type ProjectedBuffBar,
-  type TimelineCursorBuffEntry,
-  type TimeUnit,
-} from '../domain';
+import { collectActiveBuffSnapshotsAt, type ProjectedBuffBar, type TimelineCursorBuffEntry } from '../domain';
+import { formatTimelineTime, type FocusLayerId, type TimeUnit } from '../../../entities/project/timeline';
 import { actorLabel } from '../../../shared/lib/workbench-labels';
 import CharacterStatPanel from '../../../entities/account/characters/CharacterStatPanel.vue';
 import CalculatorChoiceCard from '../../../entities/combat/ui/CalculatorChoiceCard.vue';

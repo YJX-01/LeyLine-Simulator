@@ -1,14 +1,35 @@
 export {
+  addQuickAction,
   newTimelineTiming,
+  type QuickActionKind,
 } from './timeline-actions';
 export {
+  buildRulerTicks,
   clampFps,
   clampScale,
   clampTimeMs,
+  cursorInputStep,
   DEFAULT_FPS,
   DEFAULT_SCALE_PX,
+  fitScaleForDuration,
+  formatCursorInputValue,
+  formatSignedTimelineDelta,
+  formatTimelineRange,
   formatTimelineTime,
+  msToFrame,
+  parseCursorInputValue,
+  pxToTime,
+  resolveClipVisualSpans,
+  spanToPx,
+  stepMsForNavigation,
   TIMELINE_MAX_MS,
+  timeToPx,
+  timeUnitLabel,
+  timelineInputMax,
+  timelineMinPositiveInput,
+  TRACK_LEAD_PX,
+  zoomScrollOffsetForAnchor,
+  type RulerTick,
   type TimelineOrientation,
   type TimeUnit,
 } from './timeline-scale';
@@ -16,6 +37,7 @@ export {
   defaultTimelineShortcutBindings,
   defaultTimelineShortcutSettings,
   formatShortcutKeycap,
+  matchesShortcutEvent,
   normalizeShortcutCombo,
   TIMELINE_SHORTCUT_DEF_MAP,
   TIMELINE_SHORTCUT_DEFS,
@@ -23,7 +45,10 @@ export {
   type TimelineShortcutSettings,
 } from './timeline-shortcuts';
 export {
+  addTimelineBuff,
+  editProjectBuff,
   removeTimelineBuffsForActor,
+  type TimelineProjectBuffEdit,
 } from './buff-edit';
 export {
   cloneTimelineEditorSessionSnapshot,
@@ -54,10 +79,21 @@ export {
   type TimelineDamageSelectionHitRow,
   type TimelineDamageSelectionSummary,
 } from './hit-diagnosis';
+export type {
+  TimelineDamageDiagnosis,
+} from './inspector-format';
 export {
   assertTimelineLayersUnlocked,
+  formatLockedLayerMessage,
+  isEditableLayer,
+  isRecordOnLockedLayer,
+  recordLayerOf,
+  selectIdsInBox,
+  sortTimelineRecords,
   stripSeparatorDot,
   type EditableLayerId,
   type FocusLayerId,
+  type SelectableItemBox,
+  type TimelineBatchContext,
   type TimelineLayerId,
 } from './layers';

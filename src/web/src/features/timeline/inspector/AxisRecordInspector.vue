@@ -9,19 +9,20 @@ import { useFloatingPanelDrag } from '../../../shared/ui/use-floating-panel-drag
 import {
   buildActionGroupInspection,
   buildTimelineBuffInspection,
+  type ProjectedBuffBar,
+  type ProjectedStateItem,
+  type TimelineRecordEdit,
+} from '../domain';
+import {
   buildTimelineDamageDiagnosis,
-  editableRecordDefinitions,
   formatTimelineTime,
   recordLayerOf,
   stripSeparatorDot,
   type FocusLayerId,
-  type ProjectedBuffBar,
-  type ProjectedStateItem,
   type TimelineProjectBuffEdit,
-  type TimelineRecordEdit,
   type TimeUnit,
-} from '../domain';
-import type { TimelineTimeRange } from '../../../entities/project/stores/timeline-editor';
+} from '../../../entities/project/timeline';
+import type { TimelineTimeRange } from '../../../entities/project/timeline';
 import {
   actorLabel,
   definitionLabel,
@@ -179,7 +180,6 @@ const selectedDamageSnapshotHint = computed<string | null>(() => {
     : '锁面板（按本击时刻面板即时锁面板）';
 });
 
-const definitions = computed(() => (props.selected ? editableRecordDefinitions(props.project, props.selected) : []));
 const reactionValue = computed(() => {
   const reaction = props.selected?.damage?.reaction;
   return typeof reaction === 'object' ? reaction?.type ?? '' : reaction ?? '';
@@ -494,7 +494,6 @@ const deleteAction = computed<{ label: string; run: () => void } | null>(() => {
               :project="project"
               :selected="selected"
               :action-timing="selectedActionTiming"
-              :definitions="definitions"
               :time-unit="timeUnit"
               :fps="fps"
               :locked="locked"

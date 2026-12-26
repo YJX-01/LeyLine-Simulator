@@ -1,23 +1,25 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { Project } from '@leyline/schema';
+import type {
+  ActorActionPalette,
+  ActorStateVariableOption,
+  PaletteActionChoice,
+  PaletteSlotId,
+  TimelineQuickDamageOption,
+} from '../domain';
 import {
   clampScale,
   cursorInputStep,
   formatCursorInputValue,
   formatShortcutKeycap,
   parseCursorInputValue,
-  type ActorActionPalette,
-  type ActorStateVariableOption,
   type FocusLayerId,
-  type PaletteActionChoice,
-  type PaletteSlotId,
   type TimelineLayerId,
   type TimelineOrientation,
-  type TimelineQuickDamageOption,
   type TimelineShortcutActionId,
   type TimeUnit,
-} from '../domain';
+} from '../../../entities/project/timeline';
 import type { QuickBuffOption } from '../../../entities/combat';
 import { realElementLabel } from '../../../shared/lib/workbench-labels';
 import { useTimelinePreferencesStore } from '../../../entities/project/stores/timeline-preferences';

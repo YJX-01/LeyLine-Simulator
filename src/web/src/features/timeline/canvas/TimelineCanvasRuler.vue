@@ -1,6 +1,12 @@
 <script setup lang="ts">
-import { formatTimelineTime, type RulerTick, type SnapGuide, type TimelineOrientation, type TimeUnit } from '../domain';
-import type { TimelineMarker, TimelineTimeRange } from '../../../entities/project/stores/timeline-editor';
+import type { SnapGuide } from '../domain';
+import {
+  formatTimelineTime,
+  type RulerTick,
+  type TimelineOrientation,
+  type TimeUnit,
+} from '../../../entities/project/timeline';
+import type { TimelineMarker, TimelineTimeRange } from '../../../entities/project/timeline';
 import type { RulerGhostState } from '../composables/use-timeline-canvas-interaction';
 
 defineProps<{

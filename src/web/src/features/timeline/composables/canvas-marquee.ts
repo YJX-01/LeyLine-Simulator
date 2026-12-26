@@ -1,11 +1,6 @@
 import type { Ref } from 'vue';
-import {
-  pxToTime,
-  selectIdsInBox,
-  snapTimeMs,
-  timeToPx,
-  TRACK_LEAD_PX,
-} from '../domain';
+import { snapTimeMs } from '../domain';
+import { pxToTime, selectIdsInBox, timeToPx, TRACK_LEAD_PX } from '../../../entities/project/timeline';
 import type {
   CanvasInteractionOptions,
   CanvasInteractionState,
