@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import type { SavedTeam } from '../../../stores/library/saved-teams';
-import TeamLibrary from '../../../pages/teams/TeamLibrary.vue';
+import TeamLibraryPanel from '../../account/characters/TeamLibraryPanel.vue';
+import WorkspacePageLayout from '../../layout/WorkspacePageLayout.vue';
 import WorkbenchDialog from '../../ui/WorkbenchDialog.vue';
 import ConfirmationDialog from '../../ui/ConfirmationDialog.vue';
 
@@ -36,7 +37,9 @@ function confirmLoad() {
 
 <template>
   <WorkbenchDialog title="从队伍载入" @close="emit('close')">
-    <TeamLibrary pick @select="handleSelect" />
+    <WorkspacePageLayout variant="library" bare class="team-library" label="队伍">
+      <TeamLibraryPanel pick @select="handleSelect" />
+    </WorkspacePageLayout>
     <template #footer>
       <div class="tl-team-picker-footer picker-footer">
         <button type="button" class="ui-action soft" data-size="md" @click="emit('close'); emit('navigate-team')">前往队伍编辑</button>

@@ -15,7 +15,7 @@ import {
   type SearchScratch,
   type TopKHeapSink,
 } from './types';
-import { STANDARD_FIVE_STAR_ROLL_STEPS, type MarginalStatKey } from '../damage/metrics';
+import { STANDARD_FIVE_STAR_ROLL_STEPS, type MarginalStatKey } from '../artifact-rolls';
 import type { FastEvaluatorHandle, OptimizerStatConstraints } from '../fast-evaluator';
 
 export function computeSuperVector(pieces: readonly PreparedPiece[], statCount: number): Float64Array {

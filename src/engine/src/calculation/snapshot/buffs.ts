@@ -102,7 +102,7 @@ export type BuffEntity = Build['character'] | NonNullable<Build['weapon']> | Bui
 
 type BuffFactSource = Pick<CalculatorBuffEvaluationEntry, 'ownerId' | 'facts'>;
 
-export type BuffSelection = Pick<
+type BuffSelection = Pick<
   CalculatorBuffEvaluationEntry,
   'id' | 'ownerId' | 'disabled' | 'explicit' | 'checked' | 'trigger' | 'facts' | 'controls'
 >;

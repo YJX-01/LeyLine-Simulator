@@ -1,5 +1,5 @@
 import { combatFactDeclaration, grantBuffs } from '@leyline/schema/buffs';
-import { authoredHit, hitInvocations, ordinaryHitInvocation } from '@leyline/schema/hit-bindings';
+import { authoredHit, ordinaryHitInvocation } from '@leyline/schema/hit-bindings';
 import {
   artifactSubstatLimits,
   buildSetCounts,
@@ -17,7 +17,6 @@ import {
   inspectCalculationStructure,
   inventoryAllocationsSchema,
   markValidatedCombatActor,
-  partyInfusionElements,
   sceneSelectionsSchema,
   statKeys,
   structuredBuildActorsSchema,
@@ -59,10 +58,10 @@ import {
 import {
   checkInventoryFeasibility,
   evaluateCombatBindings,
-  evaluateDamageQuery,
   resolveCombatHitElement,
   type BoundAttributeReader,
 } from './context';
+import { evaluateDamageQuery } from './queries';
 import {
   grantedBuildEffects,
   grantedGleamEffects,
@@ -283,54 +282,6 @@ export function collectCalculationRoots(library: unknown, input: unknown): Calcu
   const stateMachines = filter(data.stateMachines);
   return { ok: true, diagnostics, bundle: structuredClone({
     sources: data.sources.filter(source => sources.has(source.id)), formulas, tables: filter(data.tables), attributes, effects, aggregates, stateMachines, damageFamilies: [...families] }) };
-}
-
-export function collectCalculationClosure(characterInput: unknown, registry?: unknown): CalculationClosureResult {
-  const structure = inspectCalculationStructure(characterInput);
-  if (structure.length) return { ok: false, diagnostics: structure };
-  const parsed = structuredCharacterDefinitionSchema.safeParse(characterInput);
-  if (!parsed.success) {
-    return {
-      ok: false,
-      diagnostics: parsed.error.issues.map(issue => ({
-        code: 'invalid-range',
-        severity: 'error',
-        jsonPointer: calculationJsonPointer(issue.path),
-        message: issue.message,
-        affectedOutputIds: [],
-      })),
-    };
-  }
-  const character = parsed.data, roots: DefinitionRef[] = [...Object.values(character.attributes.outputs), ...character.calculation.ruleIds,
-    ...character.passives.flatMap(passive => passive.ruleIds), ...character.constellations.flatMap(constellation => constellation.ruleIds),
-    ...(character.calculation.resonances ?? []).flatMap(entry => entry.ruleIds), ...character.calculation.gleam?.ruleIds ?? []];
-  const sourceIds = new Set(character.sources), families = new Set<string>();
-  const availableFormulas = new Set(character.calculation.bundle.formulas.map(formula => formula.identity.id));
-  const partyInfusion = registry !== undefined || partyInfusionElements.every(element => availableFormulas.has(element + '-ordinary-reaction'));
-  const bindingRoots = (binding: CalculationBinding): void => {
-    if (binding.kind === 'attribute' || binding.kind === 'enemy' || binding.kind === 'team-attribute') roots.push(binding.key);
-    if (binding.kind === 'formula') {
-      roots.push(binding.formula);
-      Object.values(binding.inputs).forEach(bindingRoots);
-    }
-  };
-  for (const talent of character.talents) {
-    roots.push(...talent.ruleIds);
-    talent.sources.forEach(source => sourceIds.add(source));
-    for (const hit of talent.hits) {
-      hit.sources.forEach(source => sourceIds.add(source));
-      for (const invocation of hitInvocations(hit, partyInfusion && talent.category === 'normal' ? character.identity.weaponType : undefined)) {
-        roots.push(invocation.formula, ...invocation.captures.flatMap(slot => slot.attributes));
-        Object.values(invocation.bindings).forEach(bindingRoots);
-        if (invocation.predicate) bindingRoots(invocation.predicate);
-      }
-      Object.keys(hit.damage).forEach(family => families.add(family));
-    }
-  }
-  const result = collectCalculationRoots(registry ?? character.calculation.bundle, { roots, sourceIds: [...sourceIds], families: [...families] });
-  if (!result.ok) return result;
-  const compiled = compileStructuredCharacter({ ...character, calculation: { ...character.calculation, bundle: result.bundle } });
-  return compiled.ok ? result : compiled;
 }
 
 // ---------------------------------------------------------------------------

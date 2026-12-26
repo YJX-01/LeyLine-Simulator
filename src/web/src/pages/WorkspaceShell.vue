@@ -2,7 +2,7 @@
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, watch, type Component } from 'vue';
 import { getActivePinia } from 'pinia';
 import WorkspaceSidebar from '../components/ui/WorkspaceSidebar.vue';
-import { workspacePageDefinition, workspacePageTitles, type WorkspacePage } from './workspace/workspace-pages';
+import { workspacePageDefinition, workspacePageTitles, type WorkspacePage } from '../domain/shared/workspace-pages';
 import { artifactReferenceNavigation, useArtifactReferenceNavigation } from '../composables/ui/use-artifact-reference-navigation';
 import { useErrorToast } from '../composables/ui/use-error-toast';
 import { useCalculatorSessionStore, type TimelineAnalysisScope } from '../stores/workspace/calculator-session';

@@ -9,8 +9,12 @@ import {
   type StatKey,
   type SubstatStatKey,
 } from '@leyline/schema';
-import type { FastArtifactPiece, OptimizerStatConstraints, PanelStats } from '../fast-evaluator';
-import type { OptimizerSetConstraint } from '../optimizer';
+import type {
+  FastArtifactPiece,
+  OptimizerSetConstraint,
+  OptimizerStatConstraints,
+  PanelStats,
+} from '../fast-evaluator';
 import type {
   ArtifactSlot,
   DistributionBin,
@@ -211,7 +215,12 @@ export function convolveTierRolls(
       for (let t = 0; t < 4; t++) {
         const nu = units + TIER_UNITS[t], np = entry.prob * probs[t], nv = meanVal + tiers[t];
         const ex = next.get(nu);
-        if (ex) { ex.valueSum += nv * np; ex.prob += np; } else next.set(nu, { valueSum: nv * np, prob: np });
+        if (ex) {
+          ex.valueSum += nv * np;
+          ex.prob += np;
+        } else {
+          next.set(nu, { valueSum: nv * np, prob: np });
+        }
       }
     }
     states = next;
@@ -234,7 +243,12 @@ export function convolveWeightedValues(a: readonly WeightedValue[], b: readonly 
       if (!(prob > 0)) continue;
       const value = a[i].value + b[j].value, key = Math.round(value * quantScale);
       const ex = merged.get(key);
-      if (ex) { ex.valueSum += value * prob; ex.prob += prob; } else merged.set(key, { valueSum: value * prob, prob });
+      if (ex) {
+        ex.valueSum += value * prob;
+        ex.prob += prob;
+      } else {
+        merged.set(key, { valueSum: value * prob, prob });
+      }
     }
   }
   return [...merged.values()].map(e => ({ value: e.valueSum / e.prob, probability: e.prob })).sort((x, y) => x.value - y.value);
@@ -248,14 +262,18 @@ function compressGainPmf(dist: readonly WeightedValue[], maxBins: number): Weigh
   for (const item of dist) if (item.value <= 1e-12) zeroProb += item.probability; else positive.push(item);
   if (positive.length === 0) return [{ value: 0, probability: 1 }];
   let minPos = Infinity, maxPos = -Infinity;
-  for (const item of positive) { if (item.value < minPos) minPos = item.value; if (item.value > maxPos) maxPos = item.value; }
+  for (const item of positive) {
+    if (item.value < minPos) minPos = item.value;
+    if (item.value > maxPos) maxPos = item.value;
+  }
   if (maxPos - minPos <= 1e-12) return [...(zeroProb > 1e-12 ? [{ value: 0, probability: zeroProb }] : []), { value: minPos, probability: 1 - zeroProb }];
 
   const bins = Math.max(10, zeroProb > 1e-12 ? maxBins - 1 : maxBins), width = (maxPos - minPos) / bins;
   const bProb = new Float64Array(bins), bSum = new Float64Array(bins);
   for (const item of positive) {
     const idx = Math.min(bins - 1, Math.max(0, Math.floor((item.value - minPos) / width)));
-    bProb[idx] += item.probability; bSum[idx] += item.value * item.probability;
+    bProb[idx] += item.probability;
+    bSum[idx] += item.value * item.probability;
   }
   const out: WeightedValue[] = zeroProb > 1e-12 ? [{ value: 0, probability: zeroProb }] : [];
   for (let i = 0; i < bins; i++) if (bProb[i] > 1e-15) out.push({ value: bSum[i] / bProb[i], probability: bProb[i] });
@@ -326,10 +344,18 @@ export function inferInitialFourLineProbability(piece: ProjectionArtifactInput, 
 function pickWeightedKey<K extends string>(weights: Readonly<Partial<Record<K, number>>>, rng: SeededRng): K {
   let total = 0;
   const entries: [K, number][] = [];
-  for (const [key, w] of Object.entries(weights) as [K, number | undefined][]) if (w != null && w > 0) { total += w; entries.push([key, w]); }
+  for (const [key, w] of Object.entries(weights) as [K, number | undefined][]) {
+    if (w != null && w > 0) {
+      total += w;
+      entries.push([key, w]);
+    }
+  }
   if (entries.length === 0) throw new Error('Weighted selection received empty weight map.');
   let target = rng.next() * total;
-  for (let i = 0; i < entries.length - 1; i++) { target -= entries[i][1]; if (target <= 0) return entries[i][0]; }
+  for (let i = 0; i < entries.length - 1; i++) {
+    target -= entries[i][1];
+    if (target <= 0) return entries[i][0];
+  }
   return entries[entries.length - 1][0];
 }
 
@@ -346,7 +372,13 @@ export function sampleDistinctSubstats(
     let total = 0;
     for (const item of pool) total += item.weight;
     let r = rng.next() * total, chosenIdx = pool.length - 1;
-    for (let j = 0; j < pool.length; j++) { r -= pool[j].weight; if (r <= 0) { chosenIdx = j; break; } }
+    for (let j = 0; j < pool.length; j++) {
+      r -= pool[j].weight;
+      if (r <= 0) {
+        chosenIdx = j;
+        break;
+      }
+    }
     picked.push(pool[chosenIdx].stat);
     pool.splice(chosenIdx, 1);
   }
@@ -358,7 +390,13 @@ export function sampleSubstatTierRoll(
 ): { tierIndex: 0 | 1 | 2 | 3; value: number } {
   let r = rng.next() * (tierWeights[0] + tierWeights[1] + tierWeights[2] + tierWeights[3]);
   let tierIndex: 0 | 1 | 2 | 3 = 3;
-  for (let i = 0; i < 3; i++) { r -= tierWeights[i]; if (r <= 0) { tierIndex = i as 0 | 1 | 2 | 3; break; } }
+  for (let i = 0; i < 3; i++) {
+    r -= tierWeights[i];
+    if (r <= 0) {
+      tierIndex = i as 0 | 1 | 2 | 3;
+      break;
+    }
+  }
   return { tierIndex, value: substatTiers[stat][tierIndex] };
 }
 
@@ -401,13 +439,19 @@ export function summarizeWeightedQuantiles(outcomes: readonly WeightedValue[]): 
   if (positive.length === 0) return { mean: 0, stdDev: 0, min: 0, p10: 0, p25: 0, p50: 0, p75: 0, p90: 0, max: 0 };
   const sorted = [...positive].sort((a, b) => a.value - b.value);
   let totalProb = 0, mean = 0, variance = 0;
-  for (const item of sorted) { totalProb += item.probability; mean += item.value * item.probability; }
+  for (const item of sorted) {
+    totalProb += item.probability;
+    mean += item.value * item.probability;
+  }
   mean /= totalProb;
   for (const item of sorted) variance += (item.value - mean) ** 2 * (item.probability / totalProb);
   const q = (p: number): number => {
     const target = p * totalProb;
     let cum = 0;
-    for (const item of sorted) { cum += item.probability; if (cum >= target - 1e-12) return item.value; }
+    for (const item of sorted) {
+      cum += item.probability;
+      if (cum >= target - 1e-12) return item.value;
+    }
     return sorted[sorted.length - 1].value;
   };
   return { mean, stdDev: Math.sqrt(Math.max(0, variance)), min: sorted[0].value, p10: q(0.1), p25: q(0.25), p50: q(0.5), p75: q(0.75), p90: q(0.9), max: sorted[sorted.length - 1].value };
@@ -423,7 +467,11 @@ export function buildWeightedHistogram(outcomes: readonly WeightedValue[], bins 
   const positive = outcomes.filter(o => o.probability > 0);
   if (positive.length === 0) return [];
   let min = Infinity, max = -Infinity, totalProb = 0;
-  for (const item of positive) { if (item.value < min) min = item.value; if (item.value > max) max = item.value; totalProb += item.probability; }
+  for (const item of positive) {
+    if (item.value < min) min = item.value;
+    if (item.value > max) max = item.value;
+    totalProb += item.probability;
+  }
   if (!(totalProb > 0)) return [];
   if (max - min <= 1e-12) return [{ from: min, to: max, probability: 1 }];
   const count = Math.max(1, Math.min(40, Math.floor(bins))), width = (max - min) / count;

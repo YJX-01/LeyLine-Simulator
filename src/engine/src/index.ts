@@ -1,4 +1,3 @@
-export const ENGINE_VERSION = '0.6.0';
 export * from './calculation/runtime/condition-presets';
 export * from './calculation/snapshot';
 export {
@@ -27,7 +26,6 @@ export {
   resolveCharacterActionDef,
 } from './calculation/project/actions';
 export {
-  GENERIC_REFERENCE_TIMING_TABLE,
   listActionCandidateHits,
   resolveActionTiming,
   resolveFallbackHits,
@@ -35,22 +33,28 @@ export {
 } from './timeline/timing';
 export {
   ClockBand,
-  computeTransitionDelayMs,
   createJumpingClock,
-  spawnActionChildren,
+} from './timeline/jumping-clock';
+export {
+  computeTransitionDelayMs,
   summarizeTimelineSchedule,
-} from './timeline/scheduler';
+} from './timeline/schedule-summary';
+export { spawnActionChildren } from './timeline/scheduler';
 export { compileCalculation } from './calculation/core/compile';
 export type { CompiledCalculation } from './calculation/core/compile';
 export { evaluateFormula } from './calculation/core/interpret';
 export {
-  evaluateAggregate,
-  evaluateBoundAggregate,
   evaluateBoundFormula,
   evaluateCombatBindings,
+} from './calculation/runtime/context';
+export {
+  evaluateAggregate,
+  evaluateBoundAggregate,
+} from './calculation/runtime/aggregate';
+export {
   evaluateDamageQuery,
   selectCalculationValue,
-} from './calculation/runtime/context';
+} from './calculation/runtime/queries';
 export { resolveConfirmedBuffPredicateDefaults } from './calculation/runtime/effect-resolution';
 export {
   buffEndMs,
@@ -82,7 +86,6 @@ export {
   type SingleHitScalarEvaluator,
 } from './calculation/project/project';
 export {
-  collectCalculationClosure,
   collectCalculationRoots,
   compileStructuredCharacter,
   computeBuildStaticBreakdown,
@@ -98,16 +101,12 @@ export {
   aggregateGrantScope,
   collectActorTimelineGrantsCore,
   isFieldHandoffEffect,
-  isMixedOwnerAndTeammateFieldGrants,
   isPermanentConditionalGrant,
   projectActorBuffSpans,
   projectGlobalBuffSpans,
   resolveTimelineBuffCore,
-  type ProjectedBuffCategory,
   type ProjectedBuffSpan,
-  type ProjectedBuffSpanMeta,
   type ProjectedGlobalBuffKind,
-  type ResolvedTimelineBuffCore,
   type TimelineBuildGrant,
 } from './timeline/buff-projection';
 export {

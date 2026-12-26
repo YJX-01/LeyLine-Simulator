@@ -1,5 +1,11 @@
 import ts from 'typescript';
 
+const WEB_SRC_PREFIX = 'src/web/src/';
+const WEB_PAGES_PREFIX = 'src/web/src/pages/';
+const WEB_FEATURES_PREFIX = 'src/web/src/features/';
+const WEB_SHARED_TO_FEATURE_PATTERN = /^src\/web\/src\/(?:components|composables|domain|stores)\//;
+const WEB_APP_VUE_PATH = 'src/web/src/App.vue';
+const WEB_WORKSPACE_SHELL_PATH = 'src/web/src/pages/WorkspaceShell.vue';
 const ARTIFACT_CARD_OWNER_PREFIX = 'src/web/src/components/account/artifacts/';
 const PANELS_CSS_PATH = 'src/web/src/styles/panels.css';
 const DESIGN_LANGUAGE_CSS_PATH = 'src/web/src/styles/design-language.css';
@@ -85,6 +91,20 @@ export function createWebStyleState() {
     totalColorMixCount: 0,
     uniqueColorMixCount: 0,
   };
+}
+
+export function checkWebLayerDirection(from, target, fail) {
+  if (!from.startsWith(WEB_SRC_PREFIX) || /\.(test|spec)\.ts$/.test(from)) return;
+  if (!from.startsWith(WEB_PAGES_PREFIX) && target.startsWith(WEB_PAGES_PREFIX)) {
+    const isAllowedShellEntry = from === WEB_APP_VUE_PATH && target === WEB_WORKSPACE_SHELL_PATH;
+    if (!isAllowedShellEntry) {
+      fail(from, `cannot back-import into pages/: ${target}`);
+    }
+    return;
+  }
+  if (WEB_SHARED_TO_FEATURE_PATTERN.test(from) && target.startsWith(WEB_FEATURES_PREFIX)) {
+    fail(from, `shared layer cannot import from features/: ${target}`);
+  }
 }
 
 export function checkWebVueGates(path, content, webStyleState, fail) {

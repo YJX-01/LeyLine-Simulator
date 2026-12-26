@@ -122,11 +122,7 @@ await withBuildWorkspace(REPO_ROOT, 'web', async workspace => {
   }
 
   const pkg = readJson(repoPath('package.json'));
-  const engineSource = await readFile(repoPath('src/engine/src/index.ts'), 'utf8');
-  const engineMatch = engineSource.match(/export const ENGINE_VERSION = '([\d.]+)'/);
-  if (!engineMatch) {
-    throw new Error('Missing ENGINE_VERSION in src/engine/src/index.ts');
-  }
+  const enginePkg = readJson(repoPath('src/engine/package.json'));
 
   const manifest = {
     formatVersion: 1,
@@ -136,7 +132,7 @@ await withBuildWorkspace(REPO_ROOT, 'web', async workspace => {
     commit,
     sourceFingerprint: fingerprint,
     versions: {
-      engine: engineMatch[1],
+      engine: enginePkg.version,
       data: DATA_VERSION,
       rules: 'timeline-v1',
     },

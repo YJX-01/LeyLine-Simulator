@@ -31,17 +31,17 @@ import {
   type StatKey,
 } from '@leyline/schema';
 import { useArtifactOptimizer } from '../../src/web/src/features/analysis/use-artifact-optimizer';
-import { buildRollSteps, useDamageAnalysis } from '../../src/web/src/composables/analysis/use-damage-analysis';
+import { buildRollSteps, useDamageAnalysis } from '../../src/web/src/features/analysis/use-damage-analysis';
 import {
-  collectEquippedOutsideTeamIds,
   filterOptimizationCandidates,
   runArtifactOptimization,
-} from '../../src/web/src/domain/analysis/optimization';
+} from '../../src/web/src/features/analysis/optimization';
 import {
   applyTimelineCandidateBuildsToDraft,
+  collectEquippedOutsideTeamIds,
   resolveTimelineScopeRecordIds,
 } from '../../src/web/src/domain/analysis/target-derivation';
-import { runVisualizationAnalysis } from '../../src/web/src/domain/analysis/visualization';
+import { runVisualizationAnalysis } from '../../src/web/src/features/analysis/visualization';
 import type { AnalysisWorkerRequest, AnalysisWorkerResponse } from '../../src/web/src/domain/analysis/worker-protocol';
 import {
   applyCalculatorBuffs,

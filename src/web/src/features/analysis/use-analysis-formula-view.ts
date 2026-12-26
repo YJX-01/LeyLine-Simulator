@@ -40,16 +40,8 @@ export function useAnalysisFormulaView({ session, target }: { session: AnalysisP
   let cachedExpectedTimeline: ExpectedTimelineCache | null = null;
   const clearExpectedTimelineCache = () => { cachedExpectedTimeline = null; };
 
-  const baseTimelineSummary = computed(() => {
-    const project = proj.axisProject.value;
-    if (!project) return null;
-    return summarizeTimelineDamageSelection(project, proj.axisResult.value, timeline.recordIds.value, {
-      timeRange: timeline.scope.value === 'time-range' ? timeline.activeTimeRange.value : null,
-    });
-  });
-
   const timelineSummary = computed(() => {
-    if (!preview.timelineProject.value) return baseTimelineSummary.value;
+    if (!preview.timelineProject.value) return proj.baseSummary.value;
     const project = proj.effectiveProject.value;
     if (!project) return null;
     return summarizeTimelineDamageSelection(project, proj.effectiveResult.value, timeline.recordIds.value, {
@@ -161,17 +153,6 @@ export function useAnalysisFormulaView({ session, target }: { session: AnalysisP
     return activeExpectedPoint.value?.value ?? preview.candidate.value?.candidate.expectedDamage ?? null;
   });
 
-  const baselineExpectedDamage = computed(() => {
-    if (timeline.isTimelineSource.value) {
-      return baseTimelineSummary.value && baseTimelineSummary.value.knownCount > 0
-        ? baseTimelineSummary.value.totalExpectedDamage
-        : null;
-    }
-    const doc = saved.loadedSaved.value?.document;
-    if (doc?.recordId) return calc.expectedResult.value?.points.find(entry => entry.id === doc.recordId)?.value ?? null;
-    return saved.liveSnapshot.value?.expectedPoint?.value ?? null;
-  });
-
   const entries = computed(() => teamArtifactEntries(active.actor.value?.build, account.account));
   const artifacts = computed(() =>
     preview.candidate.value ? [...preview.candidate.value.candidate.pieces] : entries.value.flatMap(entry => (entry.item ? [entry.item] : [])),
@@ -246,10 +227,8 @@ export function useAnalysisFormulaView({ session, target }: { session: AnalysisP
     selectInspectedHit,
     clearExpectedTimelineCache,
     activeWorking,
-    activeCriticalPoint,
     activeCriticalDisplayValue,
     activeExpectedDisplayValue,
-    baselineExpectedDamage,
     artifacts,
     activeDamageVisual,
     formulaTree,

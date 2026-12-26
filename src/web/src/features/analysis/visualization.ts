@@ -20,12 +20,12 @@ import {
   buffOriginTone,
   type CalculatorBuff,
   type CardTone,
-} from '../calculator';
+} from '../../domain/calculator';
 import type {
   VisualizationAnalysisResult,
   VisualizationOptions,
   VisualizationTargetInput,
-} from './types';
+} from '../../domain/analysis/types';
 
 type BuildGrant = ReturnType<typeof grantedBuildEffects>[number];
 

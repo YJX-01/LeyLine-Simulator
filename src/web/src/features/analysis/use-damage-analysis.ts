@@ -1,6 +1,8 @@
 import { toRaw } from 'vue';
 import type { MarginalStatKey, RollTierMode } from '@leyline/engine';
 import type { DamageCalculatorDocument } from '@leyline/schema';
+import { createAnalysisWorkerSession } from '../../composables/analysis/use-analysis-worker';
+import { unwrapReactivePlain } from '../../composables/ui/clone-reactive';
 import { tierValues } from '../../domain/account/artifact-rolls';
 import type {
   VisualizationAnalysisResult,
@@ -8,8 +10,6 @@ import type {
   VisualizationTargetInput,
 } from '../../domain/analysis/types';
 import type { AnalysisWorkerRequest } from '../../domain/analysis/worker-protocol';
-import { unwrapReactivePlain } from '../ui/clone-reactive';
-import { createAnalysisWorkerSession } from './use-analysis-worker';
 
 const MARGINAL_STAT_KEYS: readonly MarginalStatKey[] = [
   'critRate',

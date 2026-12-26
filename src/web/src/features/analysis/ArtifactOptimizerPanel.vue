@@ -9,7 +9,8 @@ import type { Build, DamageCalculatorDocument, StatKey } from '@leyline/schema';
 import { useArtifactOptimizer } from './use-artifact-optimizer';
 import type { AccountArtifact, AccountCharacter } from '../../domain/account/account';
 import { loadAccountGameData } from '../../domain/account/account-presentation';
-import { collectEquippedOutsideTeamIds, filterOptimizationCandidates } from '../../domain/analysis/optimization';
+import { collectEquippedOutsideTeamIds } from '../../domain/analysis/target-derivation';
+import { filterOptimizationCandidates } from './optimization';
 import type {
   ArtifactOptimizationOptions,
   ArtifactOptimizationResult,

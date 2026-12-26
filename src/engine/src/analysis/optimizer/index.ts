@@ -10,7 +10,7 @@ import {
 } from '@leyline/schema';
 import { calculatorCritProject, prepareCalculatorEvaluationProject } from '../../calculation/snapshot';
 import { evaluateTimeline } from '../../timeline/evaluate';
-import { computeMultiplierDiff, type MultiplierDiffResult } from '../damage/metrics';
+import { computeMultiplierDiff, type MultiplierDiffResult } from '../damage/multiplier-diff';
 import { syncReplacedActorSetBuffs, type FastArtifactPiece, type OptimizerStatConstraints } from '../fast-evaluator';
 import {
   buildArtifactSetMap,
@@ -20,7 +20,8 @@ import {
   type ArtifactPoolEntry,
 } from '../fast-evaluator/hit-evaluator';
 import { optimizeArtifacts } from './bnb-search';
-import { inferFixedSetConstraint, optimizeTeamArtifacts } from './team-search';
+import { inferFixedSetConstraint } from './team-pool';
+import { optimizeTeamArtifacts } from './team-search';
 import type {
   ArtifactOptimizeResult,
   OptimizerCandidate,
@@ -576,16 +577,17 @@ export function runArtifactOptimizationWorkflow(
 }
 
 export { optimizeArtifacts } from './bnb-search';
-export { inferFixedSetConstraint, optimizeTeamArtifacts } from './team-search';
+export { inferFixedSetConstraint } from './team-pool';
+export { optimizeTeamArtifacts } from './team-search';
 export type {
-  OptimizerSetConstraint,
-  OptimizerSearchMode,
-  OptimizerProgress,
-  OptimizerCandidate,
   ArtifactOptimizeRequest,
   ArtifactOptimizeResult,
-  TeamArtifactOptimizeRequest,
+  OptimizerCandidate,
+  OptimizerProgress,
+  OptimizerSearchMode,
+  OptimizerSetConstraint,
   TeamActorLoadoutCandidate,
-  TeamOptimizerCandidate,
+  TeamArtifactOptimizeRequest,
   TeamArtifactOptimizeResult,
+  TeamOptimizerCandidate,
 } from './types';

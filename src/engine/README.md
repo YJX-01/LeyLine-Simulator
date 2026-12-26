@@ -22,7 +22,7 @@
 | checkInventoryFeasibility | 独立检查明确账号中的库存重复占用，不修改数学输出或装备引用 |
 | compileStructuredCharacter | 校验v3角色的闭包、属性面板、命中输出、参数单位与全部绑定 |
 | compileCharacterActions / evaluateStateMachine | 校验精确角色动作闭包，按显式事件运行状态与独立时效，返回事件阶段快照 |
-| collectCalculationRoots / collectCalculationClosure | 从明确注册表收集精确依赖，输出独立JSON；工具与浏览器共用 |
+| collectCalculationRoots | 从明确注册表收集精确依赖，输出独立JSON；工具与浏览器共用 |
 | prepareStructuredBuilds | 校验内容及配装，根据每名队员的快照汇总原始属性、命座与队伍天赋加级和条件效果 |
 | createStructuredCombatContext / evaluateStructuredHit | 用已准备配装及明确世界事实求值稳定命中/输出，检查相关覆盖缺口 |
 | evaluateAggregate | 逐贡献者求值、按声明依据排序和加权；在每个独立/联合概率状态内重排后求精确期望 |
@@ -86,7 +86,7 @@ v3装配只读取所给快照，不调用旧静态修饰求值器。成长、突
 
 ## 固定TS算法与JSON配置
 
-calculation/core/templates.ts按已注册模板及精确revision装配计算，固定普通伤害、防御、抗性、暴击、面板、反应算法与通用常数；calculation/runtime/context.ts固定排序、并列与概率枚举执行。JSON只描述缩放项、倍率绑定、阈值、上限、效果与模板引用，不接受任意运算节点、签名、端口或脚本。
+calculation/core/templates.ts按已注册模板及精确revision装配计算，固定普通伤害、防御、抗性、暴击、面板、反应算法与通用常数；calculation/runtime/aggregate.ts固定排序、并列与概率枚举执行。JSON只描述缩放项、倍率绑定、阈值、上限、效果与模板引用，不接受任意运算节点、签名、端口或脚本。
 
 calculation/core/templates.ts内的IR与模板构建属于私有执行层，保留单位检查、惰性读取、共享预算和逐步追踪；它们不属于文档契约。describeCalculationTemplate提供独立的签名、常数及依赖描述，不导出可执行图。collectCalculationRoots只导出模板配置及实际可达数据。
 

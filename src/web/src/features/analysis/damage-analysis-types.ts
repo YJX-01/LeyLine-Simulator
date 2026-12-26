@@ -1,7 +1,7 @@
 import type { ComputedRef, Ref, ShallowRef } from 'vue';
 import type { RollTierMode } from '@leyline/engine';
 import type { AxisResponse, Build, DamageCalculatorDocument, EvaluationResult, Project } from '@leyline/schema';
-import type { useCalculatorEvaluation } from '../calculator/use-calculator-evaluation';
+import type { useCalculatorEvaluation } from '../../composables/calculator/use-calculator-evaluation';
 import type { AccountCharacter } from '../../domain/account/account';
 import type {
   OptimizationCandidateView,
@@ -9,9 +9,9 @@ import type {
   TimelineAnalysisTimeRange,
   VisualizationAnalysisResult,
 } from '../../domain/analysis/types';
+import type { TimelineDamageSelectionSummary } from '../../domain/timeline';
 import type { useAccountStore } from '../../stores/account/account';
 import type { useArtifactCombinationsStore } from '../../stores/library/artifact-combinations';
-import type { useAxisEditorStore } from '../../stores/axis/axis-editor';
 import type { useAxisWorkspaceStore } from '../../stores/axis/axis-workspace';
 import type { CalculatorSessionSnapshot, useCalculatorSessionStore } from '../../stores/workspace/calculator-session';
 import type { useCharacterLoadoutsStore } from '../../stores/library/character-loadouts';
@@ -32,7 +32,7 @@ export interface PreviewTimelineProjectState {
   evalResult: EvaluationResult;
 }
 
-export interface LoadedSavedDamageState {
+interface LoadedSavedDamageState {
   id: string;
   document: DamageCalculatorDocument;
 }
@@ -40,15 +40,6 @@ export interface LoadedSavedDamageState {
 export interface ActionFeedback {
   kind: 'success' | 'error';
   text: string;
-}
-
-export interface UseDamageAnalysisPageOptions {
-  initialMode?: AnalysisViewMode;
-  getMode?: () => AnalysisViewMode;
-  getAxisStore?: () => ReturnType<typeof useAxisWorkspaceStore> | undefined;
-  getAxisEditorStore?: () => ReturnType<typeof useAxisEditorStore> | undefined;
-  onShowVisualization?: () => void;
-  onRequestAxis?: () => void;
 }
 
 export interface AnalysisPageSession {
@@ -60,9 +51,6 @@ export interface AnalysisPageSession {
     calculatorSession: ReturnType<typeof useCalculatorSessionStore>;
   };
   axis: {
-    getAxisStore?: () => ReturnType<typeof useAxisWorkspaceStore> | undefined;
-    getAxisEditorStore?: () => ReturnType<typeof useAxisEditorStore> | undefined;
-    onRequestAxis?: () => void;
     onShowVisualization?: () => void;
   };
   ui: {
@@ -110,7 +98,7 @@ export interface AnalysisTargetContext {
   project: {
     axisStore: ComputedRef<ReturnType<typeof useAxisWorkspaceStore> | undefined>;
     axisProject: ComputedRef<Project | undefined>;
-    axisResult: ComputedRef<EvaluationResult | undefined>;
+    baseSummary: ComputedRef<TimelineDamageSelectionSummary | null>;
     effectiveProject: ComputedRef<Project | undefined>;
     effectiveResult: ComputedRef<EvaluationResult | undefined>;
     singleRecord: ComputedRef<DocumentTimelineRecord | undefined>;

@@ -12,7 +12,6 @@ import { useErrorToast } from '../../composables/ui/use-error-toast';
 import { useLibraryScroll } from '../../composables/ui/use-library-scroll';
 import { loadAccountGameData } from '../../domain/account/account-presentation';
 import { localDataErrorLabel } from '../../domain/shared/workbench-labels';
-import type { TeamMember } from '../../domain/account/team-members';
 import { previewMonaSetRepairs, confirmMonaImport, type MonaImportPreview } from '../../domain/imports/mona-import';
 
 const EnkaImport = defineAsyncComponent(() => import('../../components/account/import/EnkaImport.vue'));
@@ -20,15 +19,11 @@ const MonaImport = defineAsyncComponent(() => import('../../components/account/i
 
 const props = defineProps<{
   page: 'characters' | 'artifacts';
-  pick?: boolean;
-  selectedId?: string;
-  pickMembers?: readonly TeamMember[];
-  pickShowcase?: boolean;
 }>();
-const emit = defineEmits<{ settings: []; select: [id: string] }>();
+defineEmits<{ settings: [] }>();
 
 const store = useAccountStore();
-useLibraryScroll(() => props.page, !props.pick);
+useLibraryScroll(() => props.page, true);
 useErrorToast(() => store.error, { key: 'account-store-error', format: localDataErrorLabel });
 
 const characterPanel = ref<InstanceType<typeof CharacterLibraryPanel>>();
@@ -88,19 +83,12 @@ defineExpose({ requestLeave });
 <template>
   <WorkspacePageLayout
     variant="library"
-    :bare="Boolean(props.pick)"
     class="account-library"
-    :class="{ 'pick-mode': props.pick }"
     :label="page === 'characters' ? '角色' : '圣遗物'"
   >
     <CharacterLibraryPanel
       v-if="page === 'characters'"
       ref="characterPanel"
-      :pick="pick"
-      :selected-id="selectedId"
-      :pick-members="pickMembers"
-      :pick-showcase="pickShowcase"
-      @select="emit('select', $event)"
       @showcase="modal = 'network'"
     />
     <template v-else>

@@ -1,16 +1,16 @@
 import type { AnalysisWorkerRequest, AnalysisWorkerResponse } from '../domain/analysis/worker-protocol';
 
-let visualizationModule: Promise<typeof import('../domain/analysis/visualization')> | undefined;
-let optimizationModule: Promise<typeof import('../domain/analysis/optimization')> | undefined;
+let visualizationModule: Promise<typeof import('../features/analysis/visualization')> | undefined;
+let optimizationModule: Promise<typeof import('../features/analysis/optimization')> | undefined;
 let reverseModule: Promise<typeof import('../features/reverse/reverse-damage')> | undefined;
 let projectionModule: Promise<typeof import('../features/projection/runner')> | undefined;
 
 function loadVisualization() {
-  return visualizationModule ??= import('../domain/analysis/visualization');
+  return visualizationModule ??= import('../features/analysis/visualization');
 }
 
 function loadOptimization() {
-  return optimizationModule ??= import('../domain/analysis/optimization');
+  return optimizationModule ??= import('../features/analysis/optimization');
 }
 
 function loadReverseDamage() {

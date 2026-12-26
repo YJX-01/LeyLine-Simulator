@@ -728,8 +728,8 @@ export type {
   ReverseBuffAtom,
   ReverseBuffChoice,
   ReverseBuffLock,
+  ReverseBuffVariable,
   ReverseScenarioInput,
   ReverseSearchMatch,
   ReverseSearchProgress,
-  ReverseBuffVariable,
 } from './variables';

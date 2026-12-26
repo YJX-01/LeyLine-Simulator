@@ -13,9 +13,7 @@ import type {
   ArtifactSetDefinition,
   Build,
   DamageCalculatorDocument,
-  Project,
 } from '@leyline/schema';
-import type { AccountCharacter } from '../account/account';
 import type {
   ArtifactOptimizationOptions,
   ArtifactOptimizationResult,
@@ -23,7 +21,7 @@ import type {
   OptimizationCandidateView,
   OptimizerInventoryFilter,
   VisualizationTargetInput,
-} from './types';
+} from '../../domain/analysis/types';
 
 interface FilterOptimizationCandidatesParams {
   inventory: readonly AccountArtifact[];
@@ -116,38 +114,6 @@ function mapCandidateToView(
   }
   const { pieceIds: _omitIds, actors: _omitActors, ...rest } = candidate;
   return { ...rest, pieces, ...(actors ? { actors } : {}) };
-}
-
-/**
- * Collect artifact IDs equipped by account characters outside the active set of participating
- * timeline actors (when `includedActorIds` is omitted, excludes only characters outside the team).
- */
-export function collectEquippedOutsideTeamIds(
-  characters: readonly Pick<AccountCharacter, 'id' | 'build' | 'showcase' | 'equipment'>[],
-  project: Project | undefined,
-  includedActorIds?: readonly string[],
-): string[] {
-  const includedSet = includedActorIds ? new Set(includedActorIds) : null;
-  const activeCharIds = new Set<string>();
-  const ids = new Set<string>();
-  for (const actor of project?.candidate.actors ?? []) {
-    if (includedSet && !includedSet.has(actor.id)) {
-      for (const piece of actor.build?.artifacts ?? []) {
-        const itemId = piece.inventory?.itemId ?? piece.id;
-        if (itemId) ids.add(itemId);
-      }
-      continue;
-    }
-    if (actor.build?.character.id) activeCharIds.add(actor.build.character.id);
-  }
-  for (const character of characters) {
-    const entryCharId = character.build?.character.id ?? character.showcase?.build.character.id ?? character.id;
-    if (activeCharIds.has(entryCharId)) continue;
-    for (const artifactId of Object.values(character.equipment)) {
-      if (artifactId) ids.add(artifactId);
-    }
-  }
-  return [...ids];
 }
 
 /**

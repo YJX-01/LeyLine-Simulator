@@ -18,7 +18,7 @@ import type { FormulaFormat, FormulaNode } from '../../shared/formula-tree';
 import { realElementLabel, realStatLabels } from '../../shared/workbench-labels';
 import { buffFactNames, buffShortName, buffTargetLabel, type CalculatorBuff } from '../buffs';
 
-export type EffectMeta = { name: string; source: string; target?: string };
+type EffectMeta = { name: string; source: string; target?: string };
 
 export type PanelBreakdownContext = {
   panel?: AttributePanel;
@@ -36,7 +36,7 @@ export type BuildStatBreakdownOptions = {
   totalOverride?: number | null;
 };
 
-export const artifactSlotLabels: Record<ArtifactItem['slot'], string> = {
+const artifactSlotLabels: Record<ArtifactItem['slot'], string> = {
   flower: '生之花',
   plume: '死之羽',
   sands: '时之沙',

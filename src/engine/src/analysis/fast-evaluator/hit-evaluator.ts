@@ -21,8 +21,8 @@ import { onFieldActor } from '../../calculation/runtime/build-context';
 import { calculationBudgets, type CompiledData } from '../../calculation/core/compile';
 import type { ProjectRuntime } from '../../calculation/project/project';
 import { buildProjectFrame, evaluateSceneHit, reactionOccurrence } from '../../calculation/project/project-eval';
+import { evaluateBoundAggregate } from '../../calculation/runtime/aggregate';
 import {
-  evaluateBoundAggregate,
   evaluateCombatBindings,
   prepareBoundEvaluator,
   resolveCombatHitElement,
@@ -62,6 +62,12 @@ export interface OptimizerStatConstraints {
   minCritRate?: number;
   minCritDamage?: number;
 }
+
+export type OptimizerSetConstraint =
+  | { mode: 'set4'; setId: string }
+  | { mode: 'set22'; pairs: readonly (readonly [string, string])[] }
+  | { mode: 'set2'; setId: string }
+  | { mode: 'any' };
 
 export interface FastActorStatOverride {
   setCounts: Readonly<Record<string, number>>;

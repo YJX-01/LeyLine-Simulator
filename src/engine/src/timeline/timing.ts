@@ -37,7 +37,7 @@ interface WeaponGenericTimingProfile {
  * Used only when a character lacks measured `character-actions` frame data;
  * every fallback usage is tagged `timingSource: 'estimated'` with an explicit gap reason.
  */
-export const GENERIC_REFERENCE_TIMING_TABLE: Readonly<Record<WeaponTimingCategory, WeaponGenericTimingProfile>> = Object.freeze({
+const GENERIC_REFERENCE_TIMING_TABLE: Readonly<Record<WeaponTimingCategory, WeaponGenericTimingProfile>> = Object.freeze({
   sword: {
     normal: [
       { animMs: 380, cancelMs: 260, hitOffsetMs: 180 },

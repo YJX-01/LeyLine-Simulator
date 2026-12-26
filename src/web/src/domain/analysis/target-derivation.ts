@@ -17,10 +17,7 @@ import { calculationArtifact, resolveBuildEquipment } from '../account/build-sna
 import { calculatorHitChoices, resolveDamagePresentation } from '../calculator';
 import { damageFamilyLabel, recordLabel } from '../shared/workbench-labels';
 import { stripSeparatorDot } from '../timeline';
-import { collectEquippedOutsideTeamIds } from './optimization';
 import type { OptimizationCandidateView, TimelineAnalysisScope, TimelineAnalysisTimeRange } from './types';
-
-export { collectEquippedOutsideTeamIds };
 
 type DocumentTimelineRecord = DamageCalculatorDocument['project']['timeline'][number];
 type DocumentActor = DamageCalculatorDocument['project']['candidate']['actors'][number];
@@ -131,6 +128,38 @@ export function collectEquippedByOthersIds(
   for (const character of characters) {
     const entryCharId = character.build?.character.id ?? character.showcase?.build.character.id ?? character.id;
     if ((selfId && character.id === selfId) || (selfCharId && entryCharId === selfCharId)) continue;
+    for (const artifactId of Object.values(character.equipment)) {
+      if (artifactId) ids.add(artifactId);
+    }
+  }
+  return [...ids];
+}
+
+/**
+ * Collect artifact IDs equipped by account characters outside the active set of participating
+ * timeline actors (when `includedActorIds` is omitted, excludes only characters outside the team).
+ */
+export function collectEquippedOutsideTeamIds(
+  characters: readonly Pick<AccountCharacter, 'id' | 'build' | 'showcase' | 'equipment'>[],
+  project: Project | undefined,
+  includedActorIds?: readonly string[],
+): string[] {
+  const includedSet = includedActorIds ? new Set(includedActorIds) : null;
+  const activeCharIds = new Set<string>();
+  const ids = new Set<string>();
+  for (const actor of project?.candidate.actors ?? []) {
+    if (includedSet && !includedSet.has(actor.id)) {
+      for (const piece of actor.build?.artifacts ?? []) {
+        const itemId = piece.inventory?.itemId ?? piece.id;
+        if (itemId) ids.add(itemId);
+      }
+      continue;
+    }
+    if (actor.build?.character.id) activeCharIds.add(actor.build.character.id);
+  }
+  for (const character of characters) {
+    const entryCharId = character.build?.character.id ?? character.showcase?.build.character.id ?? character.id;
+    if (activeCharIds.has(entryCharId)) continue;
     for (const artifactId of Object.values(character.equipment)) {
       if (artifactId) ids.add(artifactId);
     }

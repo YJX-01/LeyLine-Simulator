@@ -1,12 +1,21 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
+import ts from 'typescript';
+import {
+  checkEngineAnalysisDependency,
+  collectDeclaredExportsFromAst,
+  findUnusedProductionExports,
+  isPureBarrelSource,
+  stripModuleReexportsAndCollectAliases,
+} from '../../tools/lib/checks/architecture-rules.mjs';
 import {
   analyzeFileFormatting,
   formatFileContent,
   isFormattingTarget,
   MAX_CODE_LINE_LENGTH,
 } from '../../tools/lib/checks/formatting.mjs';
+import { checkWebLayerDirection } from '../../tools/lib/checks/web-gates.mjs';
 import { REPO_ROOT, repoPath } from '../../tools/lib/shared/repo.mjs';
 
 test('isFormattingTarget matches src, tools/{scripts,lib} .mjs, and tests/{ts,mjs} while excluding declarations and data', () => {
@@ -70,4 +79,170 @@ test('format-code.mjs --check --metadata exits cleanly with code 0', () => {
   );
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   assert.match(result.stdout, /Metadata format check passed/);
+});
+
+function parseTs(path, content) {
+  return ts.createSourceFile(path, content, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+}
+
+function collectRuleIssues(checker, pairs) {
+  const issues = [];
+  const fail = (path, message) => issues.push({ path, message });
+  for (const [from, target] of pairs) {
+    checker(from, target, fail);
+  }
+  return issues;
+}
+
+test('isPureBarrelSource and collectDeclaredExportsFromAst distinguish pure barrels from mixed and logic index files', () => {
+  const emptyAst = parseTs('src/engine/src/empty/index.ts', '');
+  assert.equal(isPureBarrelSource(emptyAst), false);
+
+  const pureBarrelPath = 'src/engine/src/domain/index.ts';
+  const pureBarrelAst = parseTs(
+    pureBarrelPath,
+    "export * from './alpha';\nexport { beta } from './beta';\n",
+  );
+  assert.equal(isPureBarrelSource(pureBarrelAst), true);
+  assert.deepEqual(collectDeclaredExportsFromAst(pureBarrelPath, pureBarrelAst), []);
+
+  const logicIndexPath = 'src/engine/src/analysis/index.ts';
+  const logicIndexAst = parseTs(
+    logicIndexPath,
+    [
+      'export function runIndexFn() { return 1; }',
+      'export const INDEX_FLAG = true;',
+      'export type IndexMode = "a" | "b";',
+      'export interface IndexSummary { ok: boolean; }',
+      'export class IndexRunner {}',
+    ].join('\n'),
+  );
+  assert.equal(isPureBarrelSource(logicIndexAst), false);
+  assert.deepEqual(
+    collectDeclaredExportsFromAst(logicIndexPath, logicIndexAst).map(entry => entry.name),
+    ['runIndexFn', 'INDEX_FLAG', 'IndexMode', 'IndexSummary', 'IndexRunner'],
+  );
+
+  const mixedIndexPath = 'src/schema/src/mixed/index.ts';
+  const mixedIndexAst = parseTs(
+    mixedIndexPath,
+    "export * from './x';\nexport function localFn() { return 2; }\n",
+  );
+  assert.equal(isPureBarrelSource(mixedIndexAst), false);
+  assert.deepEqual(
+    collectDeclaredExportsFromAst(mixedIndexPath, mixedIndexAst).map(entry => entry.name),
+    ['localFn'],
+  );
+});
+
+test('stripModuleReexportsAndCollectAliases blanks re-exports and captures aliases', () => {
+  const source = [
+    "export * from './all';",
+    "export { origSchema as aliasSchema, plainFn } from './foo';",
+    'export function keepMe() { return 1; }',
+  ].join('\n');
+  const ast = parseTs('src/schema/src/index.ts', source);
+  const { effectiveText, aliases } = stripModuleReexportsAndCollectAliases(source, ast);
+
+  assert.equal(effectiveText.includes('origSchema'), false);
+  assert.equal(effectiveText.includes('aliasSchema'), false);
+  assert.equal(effectiveText.includes('plainFn'), false);
+  assert.equal(effectiveText.includes('keepMe'), true);
+  assert.deepEqual(aliases, [{ original: 'origSchema', alias: 'aliasSchema' }]);
+});
+
+test('findUnusedProductionExports catches dead index/re-exported exports, resolves aliases, and separates test-only exports', () => {
+  const files = new Map([
+    ['src/engine/src/mod/index.ts', [
+      "export { deadFn } from './foo';",
+      "export { origSchema as aliasSchema } from './foo';",
+      "export { origChain as midChain } from './foo';",
+      'export function deadIndexFn() { return 0; }',
+      'export function testOnlyIndexFn() { return 1; }',
+    ].join('\n')],
+    ['src/engine/src/mod/relay.ts', "export { midChain as leafChain } from './index';\n"],
+    ['src/engine/src/mod/foo.ts', [
+      'export function deadFn() { return 1; }',
+      'export const origSchema = { v: 1 };',
+      'export const origChain = { v: 2 };',
+    ].join('\n')],
+    ['src/web/src/consumer.ts', [
+      "import { aliasSchema } from '@leyline/engine';",
+      "import { leafChain } from './relay';",
+      'export const used = [aliasSchema, leafChain];',
+    ].join('\n')],
+  ]);
+
+  const declaredExports = [];
+  for (const [path, text] of files.entries()) {
+    if (path.endsWith('.ts')) {
+      declaredExports.push(...collectDeclaredExportsFromAst(path, parseTs(path, text)));
+    }
+  }
+
+  const result = findUnusedProductionExports({
+    declaredExports,
+    fileContents: files,
+    testTokenSet: new Set(['testOnlyIndexFn']),
+  });
+
+  assert.deepEqual(
+    result.blockingDeadExports.map(entry => `${entry.path}:${entry.name}`).sort(),
+    [
+      'src/engine/src/mod/foo.ts:deadFn',
+      'src/engine/src/mod/index.ts:deadIndexFn',
+      'src/web/src/consumer.ts:used',
+    ],
+  );
+  assert.equal(result.testOnlyExportCount, 1);
+});
+
+test('checkEngineAnalysisDependency enforces foundation and peer-domain boundaries with the narrow optimizer exception', () => {
+  const allowed = [
+    ['src/engine/src/analysis/optimizer/index.ts', 'src/engine/src/analysis/fast-evaluator/index.ts'],
+    ['src/engine/src/analysis/projection/probability.ts', 'src/engine/src/analysis/artifact-rolls/roll-steps.ts'],
+    ['src/engine/src/analysis/optimizer/index.ts', 'src/engine/src/analysis/damage/multiplier-diff.ts'],
+    ['src/engine/src/analysis/fast-evaluator/index.ts', 'src/engine/src/analysis/artifact-rolls/index.ts'],
+    ['src/engine/src/analysis/damage/a.ts', 'src/engine/src/analysis/damage/b.ts'],
+  ];
+  assert.deepEqual(collectRuleIssues(checkEngineAnalysisDependency, allowed), []);
+
+  const rejected = [
+    ['src/engine/src/analysis/optimizer/pruning.ts', 'src/engine/src/analysis/damage/substat-marginal.ts'],
+    ['src/engine/src/analysis/projection/types.ts', 'src/engine/src/analysis/damage/index.ts'],
+    ['src/engine/src/analysis/projection/probability.ts', 'src/engine/src/analysis/optimizer/types.ts'],
+    ['src/engine/src/analysis/fast-evaluator/index.ts', 'src/engine/src/analysis/damage/multiplier-diff.ts'],
+  ];
+  const issues = collectRuleIssues(checkEngineAnalysisDependency, rejected);
+  assert.equal(issues.length, rejected.length);
+  assert.ok(issues.every(issue => /analysis (?:foundation|peer domain)/.test(issue.message)));
+});
+
+test('checkWebLayerDirection blocks back-imports into pages/ and shared-to-feature imports', () => {
+  const allowed = [
+    ['src/web/src/App.vue', 'src/web/src/pages/WorkspaceShell.vue'],
+    ['src/web/src/pages/WorkspaceShell.vue', 'src/web/src/features/analysis/DamageAnalysis.vue'],
+    ['src/web/src/workers/analysis.worker.ts', 'src/web/src/features/analysis/visualization.ts'],
+    ['src/web/src/pages/teams/TeamLibrary.vue', 'src/web/src/components/ui/WorkspaceSidebar.vue'],
+  ];
+  assert.deepEqual(collectRuleIssues(checkWebLayerDirection, allowed), []);
+
+  const rejectedPages = [
+    ['src/web/src/components/ui/Card.vue', 'src/web/src/pages/teams/TeamLibrary.vue'],
+    ['src/web/src/features/reverse/DamageReverse.vue', 'src/web/src/pages/teams/TeamLibrary.vue'],
+    ['src/web/src/components/ui/WorkspaceSidebar.vue', 'src/web/src/pages/workspace/workspace-pages.ts'],
+  ];
+  const pageIssues = collectRuleIssues(checkWebLayerDirection, rejectedPages);
+  assert.equal(pageIssues.length, rejectedPages.length);
+  assert.ok(pageIssues.every(issue => issue.message.includes('cannot back-import into pages/')));
+
+  const rejectedSharedToFeature = [
+    ['src/web/src/components/ui/Card.vue', 'src/web/src/features/analysis/chart.ts'],
+    ['src/web/src/composables/useView.ts', 'src/web/src/features/analysis/state.ts'],
+    ['src/web/src/domain/timeline/calc.ts', 'src/web/src/features/analysis/metrics.ts'],
+    ['src/web/src/stores/app/app-store.ts', 'src/web/src/features/analysis/helpers.ts'],
+  ];
+  const sharedIssues = collectRuleIssues(checkWebLayerDirection, rejectedSharedToFeature);
+  assert.equal(sharedIssues.length, rejectedSharedToFeature.length);
+  assert.ok(sharedIssues.every(issue => issue.message.includes('shared layer cannot import from features/')));
 });

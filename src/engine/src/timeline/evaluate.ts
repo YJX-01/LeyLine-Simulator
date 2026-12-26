@@ -22,7 +22,7 @@ import {
 } from '../calculation/project/project';
 import { createCombatStateReader } from '../calculation/project/project-primitives';
 import { spawnBuffsForRecords } from './buff-spawner';
-import { summarizeTimelineSchedule, type SummarizeScheduleOptions } from './scheduler';
+import { summarizeTimelineSchedule, type SummarizeScheduleOptions } from './schedule-summary';
 
 type RecordEntry = Project['timeline'][number];
 

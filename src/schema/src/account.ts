@@ -1,18 +1,20 @@
 import { z } from 'zod';
 import {
-  artifactInitialSubstatCounts,
-  artifactMainTableSchema,
-  artifactMaxLevel,
-  artifactRaritySchema,
   calculationSourceSchema,
   elements,
   finiteSchema,
   idSchema,
-  isFrozenValidatedArtifactMainTable,
   statSchema,
+} from './primitives.ts';
+import {
+  artifactInitialSubstatCounts,
+  artifactMainTableSchema,
+  artifactMaxLevel,
+  artifactRaritySchema,
+  isFrozenValidatedArtifactMainTable,
   type ArtifactMainTable,
   type ArtifactRarity,
-} from './primitives.ts';
+} from './artifact-tables.ts';
 import { combatContextSchema, combatFrameSchema } from './calculation.ts';
 import {
   hitRefSchema,

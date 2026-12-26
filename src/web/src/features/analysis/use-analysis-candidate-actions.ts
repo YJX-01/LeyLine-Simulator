@@ -1,4 +1,5 @@
 import { evaluateTimeline } from '@leyline/engine';
+import { useArtifactWriteback } from '../../composables/analysis/use-artifact-writeback';
 import {
   buildCandidateBuild,
   buildTimelineCandidateBuilds,
@@ -7,7 +8,6 @@ import {
   resolveActiveAccountCharacter,
 } from '../../domain/analysis/target-derivation';
 import type { OptimizationCandidateView } from '../../domain/analysis/types';
-import { useArtifactWriteback } from './use-artifact-writeback';
 import type { AnalysisPageSession, AnalysisTargetContext } from './damage-analysis-types';
 
 function errorMessage(cause: unknown, fallback: string): string {

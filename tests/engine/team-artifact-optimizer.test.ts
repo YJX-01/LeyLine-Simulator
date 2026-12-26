@@ -23,15 +23,17 @@ import type {
 import {
   TeamTopKMinHeap,
   buildActorOverridesFrom,
-  buildComboTuples,
-  countDisjointInPool,
   hasAllFiveSlots,
-  hasPieceIdCollision,
   mergePoolCandidates,
-  runJointDisjointSearch,
   type PooledActorCandidate,
   type TeamActorSpec,
-} from '../../src/engine/src/analysis/optimizer/team-search';
+} from '../../src/engine/src/analysis/optimizer/team-pool';
+import {
+  buildComboTuples,
+  countDisjointInPool,
+  hasPieceIdCollision,
+  runJointDisjointSearch,
+} from '../../src/engine/src/analysis/optimizer/team-conflict-search';
 import type { OptimizerCandidate, PanelStats } from '../../src/engine/src/analysis/optimizer/types';
 import { loadTestBuild } from '../helpers/test-fixtures';
 import { addTimelineAction, addTimelineActor, addTimelineHit, createTimelineProject } from '../helpers/timeline-fixtures';

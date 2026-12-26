@@ -366,7 +366,6 @@ export function buildStatBreakdown(
 }
 
 export {
-  artifactSlotLabels,
   buildArtifactGroupNode,
   collectDirectEffects,
   findChildAttribute,
@@ -375,6 +374,5 @@ export {
   traceNodeStatLabel,
   traceNumeric,
   type BuildStatBreakdownOptions,
-  type EffectMeta,
   type PanelBreakdownContext,
 } from './effect-meta';

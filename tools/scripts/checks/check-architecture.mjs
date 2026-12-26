@@ -2,12 +2,18 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import { isBuiltin } from 'node:module';
 import { dirname, resolve } from 'node:path';
 import ts from 'typescript';
+import {
+  checkEngineAnalysisDependency,
+  collectDeclaredExportsFromAst,
+  findUnusedProductionExports,
+} from '../../lib/checks/architecture-rules.mjs';
 import { analyzeFileFormatting } from '../../lib/checks/formatting.mjs';
 import { checkEngineTestImport, checkTestAstNode, checkTestFileGates } from '../../lib/checks/test-gates.mjs';
 import {
   checkWebAstNode,
   checkWebCalculatorEngineReexport,
   checkWebCssFile,
+  checkWebLayerDirection,
   checkWebVueGates,
   createWebStyleState,
   finalizeWebStyleGates,
@@ -214,6 +220,10 @@ function checkRelativeImport(from, specifier, target, source, test, configFiles)
   if (!test && fromFeature && targetFeature && fromFeature !== targetFeature) {
     fail(from, `features/${fromFeature} cannot import from features/${targetFeature}: ${specifier}`);
   }
+  if (!test) {
+    checkEngineAnalysisDependency(from, target, fail);
+    checkWebLayerDirection(from, target, fail);
+  }
   if (from.startsWith('tools/scripts/') && target.startsWith('tools/scripts/')) {
     toolsState.scriptsToScriptsImports++;
     fail(from, `tools/scripts must not import another script (${target}); extract shared logic to tools/lib`);
@@ -336,21 +346,6 @@ function isJsonDeepCloneCall(node) {
     && arg.expression.name.text === 'stringify';
 }
 
-function collectDeclaredExports(path, ast) {
-  if (!/^src\/(?:schema|game-data|engine|web)\/src\/.*\.ts$/.test(path) || path.endsWith('/index.ts')) return;
-  for (const st of ast.statements) {
-    if (!st.modifiers?.some(m => m.kind === ts.SyntaxKind.ExportKeyword)) continue;
-    if ((ts.isFunctionDeclaration(st) || ts.isInterfaceDeclaration(st)
-      || ts.isTypeAliasDeclaration(st) || ts.isClassDeclaration(st)) && st.name) {
-      declaredExports.push({ path, name: st.name.text, kind: ts.SyntaxKind[st.kind] });
-    } else if (ts.isVariableStatement(st)) {
-      for (const decl of st.declarationList.declarations) {
-        if (ts.isIdentifier(decl.name)) declaredExports.push({ path, name: decl.name.text, kind: 'Const' });
-      }
-    }
-  }
-}
-
 function recordTypeDeclaration(path, node, isInterface) {
   const isExp = Boolean(node.modifiers?.some(m => m.kind === ts.SyntaxKind.ExportKeyword));
   if (isInterface) {
@@ -428,7 +423,7 @@ function scanSourceFile(path, configFiles) {
     path, source, ts.ScriptTarget.Latest, true,
     path.endsWith('.mjs') || path.endsWith('.cjs') ? ts.ScriptKind.JS : ts.ScriptKind.TS,
   );
-  collectDeclaredExports(path, ast);
+  declaredExports.push(...collectDeclaredExportsFromAst(path, ast));
   const recordFnLen = (node, name) => {
     const lines = ast.getLineAndCharacterOfPosition(node.getEnd()).line
       - ast.getLineAndCharacterOfPosition(node.getStart(ast)).line + 1;
@@ -557,11 +552,11 @@ function checkPagesPurity() {
       .map(m => portablePath(resolve(REPO_ROOT, 'src/web/src/pages', m[1]))),
   );
   const allowedPageEntriesAll = new Set([
-    'src/web/src/pages/WorkspaceShell.vue', 'src/web/src/pages/workspace/workspace-pages.ts', ...shellVueTargetsAll,
+    'src/web/src/pages/WorkspaceShell.vue', ...shellVueTargetsAll,
   ]);
   for (const p of pagesFilesAll) {
-    if (p.endsWith('.ts') && p !== 'src/web/src/pages/workspace/workspace-pages.ts') {
-      fail(p, 'pages/ must not contain business logic .ts files; move to domain/ or composables/');
+    if (p.endsWith('.ts')) {
+      fail(p, 'pages/ must not contain .ts files; move to domain/ or composables/');
     }
     if (p.endsWith('.vue') && !allowedPageEntriesAll.has(p)) {
       fail(p, 'pages/ must contain only WorkspaceShell.vue and top-level route pages; move subviews/dialogs to components/');
@@ -596,11 +591,6 @@ function checkWorkerPurity() {
   }
 }
 
-function isPureBarrelIndex(path, content) {
-  if (!path.endsWith('/index.ts')) return false;
-  return ts.createSourceFile(path, content, ts.ScriptTarget.Latest, true).statements.every(st => ts.isExportDeclaration(st));
-}
-
 function checkInterfacesAndExports(files) {
   for (const [name, locs] of interfaceLocations.entries()) {
     if (locs.size > 1) {
@@ -608,33 +598,16 @@ function checkInterfacesAndExports(files) {
       fail(sorted[0], `duplicate cross-file interface name ${name} declared in: ${sorted.join(', ')}`);
     }
   }
-  const prodTokenCount = new Map();
-  const prodTokenFirstFile = new Map();
-  for (const [p, text] of fileContents.entries()) {
-    if (isPureBarrelIndex(p, text)) continue;
-    for (const tok of new Set(text.match(/\b[A-Za-z_$][A-Za-z0-9_$]*\b/g) ?? [])) {
-      prodTokenCount.set(tok, (prodTokenCount.get(tok) ?? 0) + 1);
-      if (!prodTokenFirstFile.has(tok)) prodTokenFirstFile.set(tok, p);
-    }
-  }
   const testTokenSet = new Set();
   for (const p of files) {
     if (!p.startsWith('tests/')) continue;
     for (const tok of readFileSync(repoPath(p), 'utf8').match(/\b[A-Za-z_$][A-Za-z0-9_$]*\b/g) ?? []) testTokenSet.add(tok);
   }
-  const blockingDeadExports = [];
-  let testOnlyExportCount = 0;
-  for (const ex of declaredExports) {
-    const cnt = prodTokenCount.get(ex.name) ?? 0;
-    if (cnt > 1 || (cnt === 1 && prodTokenFirstFile.get(ex.name) !== ex.path)) continue;
-    if (testTokenSet.has(ex.name)) {
-      testOnlyExportCount++;
-    } else {
-      blockingDeadExports.push(ex);
-      fail(ex.path, `unused production export ${ex.name} (${ex.kind})`);
-    }
+  const result = findUnusedProductionExports({ declaredExports, fileContents, testTokenSet });
+  for (const ex of result.blockingDeadExports) {
+    fail(ex.path, `unused production export ${ex.name} (${ex.kind})`);
   }
-  return { blockingDeadExports, testOnlyExportCount };
+  return result;
 }
 
 function collectSingleImporterFragments() {
@@ -698,7 +671,7 @@ function computeMetrics({ cssFiles, cssTotalLines, cssTotalBytes, pagesInfo, exp
   }
   byAreaLoc['web/ui'] += cssTotalLines;
   byAreaFiles['web/ui'] += cssFiles.length;
-  const pagesTsFiles = pagesInfo.pagesFilesAll.filter(p => p.endsWith('.ts') && p !== 'src/web/src/pages/workspace/workspace-pages.ts');
+  const pagesTsFiles = pagesInfo.pagesFilesAll.filter(p => p.endsWith('.ts'));
   const nonTopLevelVue = pagesInfo.pagesFilesAll.filter(p => p.endsWith('.vue') && !pagesInfo.allowedPageEntriesAll.has(p));
   const { tsFragments, vueMicroComponents } = collectSingleImporterFragments();
   const allEdges = [...allImportGraph.values()].reduce((sum, targets) => sum + targets.size, 0);

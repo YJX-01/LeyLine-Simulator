@@ -5,10 +5,10 @@ import {
   type FastArtifactPiece,
   type FastEvaluatorHandle,
   type FastTeamEvaluatorHandle,
+  type OptimizerSetConstraint,
   type OptimizerStatConstraints,
   type SetComboEvaluator,
 } from '../fast-evaluator';
-import type { OptimizerSetConstraint } from '../optimizer';
 import {
   ARTIFACT_SLOTS,
   PANEL_CONSTRAINT_SPECS,
@@ -65,26 +65,48 @@ export const resolveActorSetConstraint = (actor: ProjectionActorSpec): Optimizer
 export function resolveActorTargetSets(constraint: OptimizerSetConstraint, domainSetId: string): Set<string> {
   const targets = new Set<string>();
   if (constraint.mode === 'set4' || constraint.mode === 'set2') targets.add(constraint.setId);
-  else if (constraint.mode === 'set22') for (const [a, b] of constraint.pairs) { targets.add(a); targets.add(b); }
+  else if (constraint.mode === 'set22') {
+    for (const [a, b] of constraint.pairs) {
+      targets.add(a);
+      targets.add(b);
+    }
+  }
   else targets.add(domainSetId);
   return targets;
 }
 
 export function pickWeakestSlot(slotDiagnosis: readonly SlotWeaknessDiagnosis[]): ArtifactSlot | null {
-  let bestSlot: ArtifactSlot | null = null, bestScore = 0;
-  for (const item of slotDiagnosis) if (item.weaknessShare > bestScore) { bestScore = item.weaknessShare; bestSlot = item.slot; }
+  let bestSlot: ArtifactSlot | null = null;
+  let bestScore = 0;
+  for (const item of slotDiagnosis) {
+    if (item.weaknessShare > bestScore) {
+      bestScore = item.weaknessShare;
+      bestSlot = item.slot;
+    }
+  }
   if (bestSlot) return bestSlot;
-  for (const item of slotDiagnosis) if (item.replaceProbabilityAtEnd > bestScore) { bestScore = item.replaceProbabilityAtEnd; bestSlot = item.slot; }
+  for (const item of slotDiagnosis) {
+    if (item.replaceProbabilityAtEnd > bestScore) {
+      bestScore = item.replaceProbabilityAtEnd;
+      bestSlot = item.slot;
+    }
+  }
   return bestSlot;
 }
 
 export function aggregateTeamSlotDiagnosis(breakdowns: readonly ActorEvolutionBreakdown[]): SlotWeaknessDiagnosis[] {
   const n = Math.max(1, breakdowns.length);
-  const marginals = [0, 0, 0, 0, 0], replaces = [0, 0, 0, 0, 0], percentiles = [0, 0, 0, 0, 0];
+  const marginals = [0, 0, 0, 0, 0];
+  const replaces = [0, 0, 0, 0, 0];
+  const percentiles = [0, 0, 0, 0, 0];
   for (const bd of breakdowns) {
     for (let s = 0; s < 5; s++) {
       const d = bd.slotDiagnosis[s];
-      if (d) { marginals[s] += d.marginalSlotGain; replaces[s] += d.replaceProbabilityAtEnd / n; percentiles[s] += d.currentPercentile / n; }
+      if (d) {
+        marginals[s] += d.marginalSlotGain;
+        replaces[s] += d.replaceProbabilityAtEnd / n;
+        percentiles[s] += d.currentPercentile / n;
+      }
     }
   }
   const totalMarginal = marginals.reduce((a, b) => a + b, 0);
@@ -222,7 +244,8 @@ function computeSensitivityProfile(
   const substatRollGains = new Map<SubstatStatKey, number>();
 
   const probeGain = (idx: number, delta: number): number => {
-    probeVec.set(baseVec); probeVec[idx] += delta;
+    probeVec.set(baseVec);
+    probeVec[idx] += delta;
     const res = refEvaluator.evaluateStats(probeVec);
     return res.pass ? Math.max(0, res.score - baseScore) : 0;
   };
@@ -277,7 +300,10 @@ function computeSensitivityProfile(
       const idx = statIndexMap.get(m), val = ctx.artifactMain[5][m]?.[20] ?? 0;
       const g = idx !== undefined && val > 0 ? probeGain(idx, val) : 0;
       gains.set(m, g);
-      if (g > maxGain) { maxGain = g; bestMain = m; }
+      if (g > maxGain) {
+        maxGain = g;
+        bestMain = m;
+      }
     }
     const usefulSet = new Set<StatKey>();
     if (s < 2) for (const m of candidates) usefulSet.add(m);
@@ -294,7 +320,8 @@ function computeSensitivityProfile(
       }
       if (usefulSet.size === 0) for (const m of candidates) usefulSet.add(m);
     }
-    usefulMainStatsBySlot.push(usefulSet); bestMainStatBySlot.push(bestMain);
+    usefulMainStatsBySlot.push(usefulSet);
+    bestMainStatBySlot.push(bestMain);
   }
   return { statCount, statIndexMap, heuristicWeights, constraintWeights, hasConstraints, usefulSubstats, topSubstats, usefulMainStatsBySlot, bestMainStatBySlot, substatRollGains };
 }
@@ -302,35 +329,82 @@ function computeSensitivityProfile(
 function compileDropTables(ctx: ProjectionEvaluationContext, profile: SensitivityProfile) {
   const { probability, artifactMain, substatTiers } = ctx;
   const subCount = substatStatKeys.length;
-  const substatStatIndices = new Int32Array(subCount), substatWeights = new Float64Array(subCount), substatUseful = new Uint8Array(subCount), substatTiersFlat = new Float64Array(subCount * 4);
+  const substatStatIndices = new Int32Array(subCount);
+  const substatWeights = new Float64Array(subCount);
+  const substatUseful = new Uint8Array(subCount);
+  const substatTiersFlat = new Float64Array(subCount * 4);
   let totalSubW = 0;
   for (let i = 0; i < subCount; i++) {
     const stat = substatStatKeys[i];
-    substatStatIndices[i] = profile.statIndexMap.get(stat) ?? -1; substatWeights[i] = probability.substatWeights[stat]; totalSubW += substatWeights[i];
-    substatUseful[i] = profile.usefulSubstats.has(stat) ? 1 : 0; substatTiersFlat.set(substatTiers[stat], i * 4);
+    substatStatIndices[i] = profile.statIndexMap.get(stat) ?? -1;
+    substatWeights[i] = probability.substatWeights[stat];
+    totalSubW += substatWeights[i];
+    substatUseful[i] = profile.usefulSubstats.has(stat) ? 1 : 0;
+    substatTiersFlat.set(substatTiers[stat], i * 4);
   }
-  const slotMainStats: StatKey[][] = [], slotMainStatIndices: Int32Array[] = [], slotMainValues: Float64Array[] = [], slotMainCdf: Float64Array[] = [], slotMainUseful: Uint8Array[] = [], slotMainSubMask: Int32Array[] = [], slotMainSubRemWeight: Float64Array[] = [];
+  const slotMainStats: StatKey[][] = [];
+  const slotMainStatIndices: Int32Array[] = [];
+  const slotMainValues: Float64Array[] = [];
+  const slotMainCdf: Float64Array[] = [];
+  const slotMainUseful: Uint8Array[] = [];
+  const slotMainSubMask: Int32Array[] = [];
+  const slotMainSubRemWeight: Float64Array[] = [];
   for (let s = 0; s < 5; s++) {
-    const entries = (Object.entries(probability.mainStatWeights[ARTIFACT_SLOTS[s]]) as [StatKey, number | undefined][]).filter((e): e is [StatKey, number] => e[1] != null && e[1] > 0);
-    const totalW = entries.reduce((acc, [, w]) => acc + w, 0), n = entries.length;
-    const keys: StatKey[] = new Array(n), indices = new Int32Array(n), values = new Float64Array(n), cdf = new Float64Array(n), useful = new Uint8Array(n), subMask = new Int32Array(n), subRemW = new Float64Array(n);
+    const entries = (Object.entries(probability.mainStatWeights[ARTIFACT_SLOTS[s]]) as [StatKey, number | undefined][])
+      .filter((e): e is [StatKey, number] => e[1] != null && e[1] > 0);
+    const totalW = entries.reduce((acc, [, w]) => acc + w, 0);
+    const n = entries.length;
+    const keys: StatKey[] = new Array(n);
+    const indices = new Int32Array(n);
+    const values = new Float64Array(n);
+    const cdf = new Float64Array(n);
+    const useful = new Uint8Array(n);
+    const subMask = new Int32Array(n);
+    const subRemW = new Float64Array(n);
     for (let i = 0, acc = 0; i < n; i++) {
       const [st, w] = entries[i];
-      keys[i] = st; indices[i] = profile.statIndexMap.get(st) ?? -1; values[i] = artifactMain[5][st][20];
-      acc += w / totalW; cdf[i] = i === n - 1 ? 1 : acc; useful[i] = profile.usefulMainStatsBySlot[s].has(st) ? 1 : 0;
+      keys[i] = st;
+      indices[i] = profile.statIndexMap.get(st) ?? -1;
+      values[i] = artifactMain[5][st][20];
+      acc += w / totalW;
+      cdf[i] = i === n - 1 ? 1 : acc;
+      useful[i] = profile.usefulMainStatsBySlot[s].has(st) ? 1 : 0;
       const mask = maskForMainStat(st, substatStatKeys);
       subMask[i] = mask;
       const exclIdx = mask > 0 ? Math.clz32(mask) ^ 31 : -1;
       subRemW[i] = exclIdx >= 0 ? totalSubW - substatWeights[exclIdx] : totalSubW;
     }
-    slotMainStats.push(keys); slotMainStatIndices.push(indices); slotMainValues.push(values); slotMainCdf.push(cdf); slotMainUseful.push(useful); slotMainSubMask.push(subMask); slotMainSubRemWeight.push(subRemW);
+    slotMainStats.push(keys);
+    slotMainStatIndices.push(indices);
+    slotMainValues.push(values);
+    slotMainCdf.push(cdf);
+    slotMainUseful.push(useful);
+    slotMainSubMask.push(subMask);
+    slotMainSubRemWeight.push(subRemW);
   }
-  const tw = probability.tierWeights, twSum = tw[0] + tw[1] + tw[2] + tw[3];
+  const tw = probability.tierWeights;
+  const twSum = tw[0] + tw[1] + tw[2] + tw[3];
   return {
-    slotMainStats, slotMainStatIndices, slotMainValues, slotMainCdf, slotMainUseful, slotMainSubMask, slotMainSubRemWeight, substatKeys: substatStatKeys, substatStatIndices, substatWeights, substatUseful, substatTiersFlat,
+    slotMainStats,
+    slotMainStatIndices,
+    slotMainValues,
+    slotMainCdf,
+    slotMainUseful,
+    slotMainSubMask,
+    slotMainSubRemWeight,
+    substatKeys: substatStatKeys,
+    substatStatIndices,
+    substatWeights,
+    substatUseful,
+    substatTiersFlat,
     tierCdf: new Float64Array([tw[0] / twSum, (tw[0] + tw[1]) / twSum, (tw[0] + tw[1] + tw[2]) / twSum, 1]),
     exp04: enhancementExpBetween(0, 4, probability),
-    stepExps: [enhancementExpBetween(4, 8, probability), enhancementExpBetween(8, 12, probability), enhancementExpBetween(12, 16, probability), enhancementExpBetween(16, 20, probability)] as readonly [number, number, number, number],
+    stepExps: [
+      enhancementExpBetween(4, 8, probability),
+      enhancementExpBetween(8, 12, probability),
+      enhancementExpBetween(12, 16, probability),
+      enhancementExpBetween(16, 20, probability),
+    ] as readonly [number, number, number, number],
     exp020: enhancementExpBetween(0, 20, probability),
   };
 }
@@ -341,7 +415,12 @@ function collectRelevantSetIds(
 ): Set<string> {
   const relevant = new Set<string>();
   if (setConstraint.mode === 'set4' || setConstraint.mode === 'set2') relevant.add(setConstraint.setId);
-  else if (setConstraint.mode === 'set22') for (const [a, b] of setConstraint.pairs) { relevant.add(a); relevant.add(b); }
+  else if (setConstraint.mode === 'set22') {
+    for (const [a, b] of setConstraint.pairs) {
+      relevant.add(a);
+      relevant.add(b);
+    }
+  }
   if (setConstraint.mode === 'set2' || setConstraint.mode === 'any') {
     for (const id of [channel.domainSetId, channel.companionSetId, channel.strongboxSetId]) if (id && handle.availableSetIds.has(id)) relevant.add(id);
     if (setConstraint.mode === 'any') {
@@ -352,28 +431,52 @@ function collectRelevantSetIds(
   return relevant;
 }
 
-function buildPatternTemplates(handle: FastEvaluatorHandle, constraint: OptimizerSetConstraint, relevantSetIds: ReadonlySet<string>): { buckets: [string, string, string, string, string]; evaluator: SetComboEvaluator }[] {
+function buildPatternTemplates(
+  handle: FastEvaluatorHandle,
+  constraint: OptimizerSetConstraint,
+  relevantSetIds: ReadonlySet<string>,
+): { buckets: [string, string, string, string, string]; evaluator: SetComboEvaluator }[] {
   const templates: { buckets: [string, string, string, string, string]; evaluator: SetComboEvaluator }[] = [];
   const pushSet4 = (s: string): void => {
     const evaluator = handle.prepareSetCombo({ [s]: 4 });
     if (!evaluator) return;
     templates.push({ buckets: [s, s, s, s, s], evaluator });
-    for (let off = 0; off < 5; off++) { const b: [string, string, string, string, string] = [s, s, s, s, s]; b[off] = '__off__'; templates.push({ buckets: b, evaluator }); }
+    for (let off = 0; off < 5; off++) {
+      const b: [string, string, string, string, string] = [s, s, s, s, s];
+      b[off] = '__off__';
+      templates.push({ buckets: b, evaluator });
+    }
   };
   if (constraint.mode === 'set4') pushSet4(constraint.setId);
   else if (constraint.mode === 'set22') {
     const seen = new Set<string>();
     for (const [rawA, rawB] of constraint.pairs) {
-      const [a, b] = rawA <= rawB ? [rawA, rawB] : [rawB, rawA], key = `${a}\0${b}`;
+      const [a, b] = rawA <= rawB ? [rawA, rawB] : [rawB, rawA];
+      const key = `${a}\0${b}`;
       if (seen.has(key)) continue;
       seen.add(key);
-      if (a === b) { pushSet4(a); continue; }
+      if (a === b) {
+        pushSet4(a);
+        continue;
+      }
       const evaluator = handle.prepareSetCombo({ [a]: 2, [b]: 2 });
       if (!evaluator) continue;
       for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) {
-        for (let k = j + 1; k < 5; k++) { const t3: [string, string, string, string, string] = [b, b, b, b, b]; t3[i] = t3[j] = t3[k] = a; templates.push({ buckets: t3, evaluator }); }
-        const t2: [string, string, string, string, string] = [b, b, b, b, b]; t2[i] = t2[j] = a; templates.push({ buckets: t2, evaluator });
-        for (let off = 0; off < 5; off++) if (off !== i && off !== j) { const tOff: [string, string, string, string, string] = [b, b, b, b, b]; tOff[off] = '__off__'; tOff[i] = tOff[j] = a; templates.push({ buckets: tOff, evaluator }); }
+        for (let k = j + 1; k < 5; k++) {
+          const t3: [string, string, string, string, string] = [b, b, b, b, b];
+          t3[i] = t3[j] = t3[k] = a;
+          templates.push({ buckets: t3, evaluator });
+        }
+        const t2: [string, string, string, string, string] = [b, b, b, b, b];
+        t2[i] = t2[j] = a;
+        templates.push({ buckets: t2, evaluator });
+        for (let off = 0; off < 5; off++) {
+          if (off === i || off === j) continue;
+          const tOff: [string, string, string, string, string] = [b, b, b, b, b];
+          tOff[off] = '__off__';
+          tOff[i] = tOff[j] = a;
+          templates.push({ buckets: tOff, evaluator });
+        }
       }
     }
   } else if (constraint.mode === 'set2') {
@@ -383,7 +486,13 @@ function buildPatternTemplates(handle: FastEvaluatorHandle, constraint: Optimize
     for (const o of [...[...relevantSetIds].filter(id => id !== s), '__off__']) {
       const evaluator = handle.prepareSetCombo(o === '__off__' ? { [s]: 2 } : { [s]: 2, [o]: 2 });
       if (!evaluator) continue;
-      for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) { const t: [string, string, string, string, string] = [o, o, o, o, o]; t[i] = t[j] = s; templates.push({ buckets: t, evaluator }); }
+      for (let i = 0; i < 5; i++) {
+        for (let j = i + 1; j < 5; j++) {
+          const t: [string, string, string, string, string] = [o, o, o, o, o];
+          t[i] = t[j] = s;
+          templates.push({ buckets: t, evaluator });
+        }
+      }
     }
   }
   return templates;
@@ -439,24 +548,57 @@ export function prepareActorFarmingInit(
   const seedPools: Map<string, CompactPiece[]>[] = Array.from({ length: 5 }, () => new Map());
   const seedBest = { tier: 0, score: noArtifactDamage, pieces: [null, null, null, null, null] as (CompactPiece | null)[], offPieceSlot: -1 };
   if (startMode === 'current-build') {
-    for (let s = 0; s < 5; s++) { const bp = baselineBySlot[s]; if (bp) { seedPools[s].set(bp.setKey, [bp]); seedBest.pieces[s] = bp; } }
+    for (let s = 0; s < 5; s++) {
+      const bp = baselineBySlot[s];
+      if (bp) {
+        seedPools[s].set(bp.setKey, [bp]);
+        seedBest.pieces[s] = bp;
+      }
+    }
     if (activePieces.length > 0) {
       const ev = evaluateComboArray(seedBest.pieces, handle, actor.statConstraints, reusableStats, setConstraint);
-      seedBest.tier = ev.tier; seedBest.score = ev.score; seedBest.offPieceSlot = findOffPieceSlot(seedBest.pieces, setConstraint);
+      seedBest.tier = ev.tier;
+      seedBest.score = ev.score;
+      seedBest.offPieceSlot = findOffPieceSlot(seedBest.pieces, setConstraint);
     }
   } else if (startMode === 'current-inventory') {
-    const combined: FastArtifactPiece[] = [...activePieces], seen = new Set(combined.map(p => p.id));
-    for (const p of initialInventory ?? []) if (!seen.has(p.id)) { seen.add(p.id); combined.push(p); }
+    const combined: FastArtifactPiece[] = [...activePieces];
+    const seen = new Set(combined.map(p => p.id));
+    for (const p of initialInventory ?? []) {
+      if (!seen.has(p.id)) {
+        seen.add(p.id);
+        combined.push(p);
+      }
+    }
     for (const p of combined) {
-      const sIdx = slotToIndex(p.slot), compact = baselineBySlot[sIdx]?.piece.id === p.id ? baselineBySlot[sIdx]! : toCompact(p, false);
+      const sIdx = slotToIndex(p.slot);
+      const compact = baselineBySlot[sIdx]?.piece.id === p.id ? baselineBySlot[sIdx]! : toCompact(p, false);
       let bucket = seedPools[sIdx].get(compact.setKey);
-      if (!bucket) { bucket = []; seedPools[sIdx].set(compact.setKey, bucket); }
+      if (!bucket) {
+        bucket = [];
+        seedPools[sIdx].set(compact.setKey, bucket);
+      }
       if (insertIntoBucket(bucket, compact, MAX_DAMAGE_KEEP, profile.hasConstraints)) {
         tryUpdateBestFromNewPiece(seedPools, compact, templates, handle, setConstraint, actor.statConstraints, seedBest, reusableStats, profile.hasConstraints);
       }
     }
   }
-  return { spec: actor, setConstraint, handle, refEvaluator, profile, tables, relevantSetIds, templates, baselineBySlot, baselineTotalVec, baseDamage, seedPools, seedBest, targetSets: resolveActorTargetSets(setConstraint, channel.domainSetId) };
+  return {
+    spec: actor,
+    setConstraint,
+    handle,
+    refEvaluator,
+    profile,
+    tables,
+    relevantSetIds,
+    templates,
+    baselineBySlot,
+    baselineTotalVec,
+    baseDamage,
+    seedPools,
+    seedBest,
+    targetSets: resolveActorTargetSets(setConstraint, channel.domainSetId),
+  };
 }
 
 export function buildCheckpoints(maxRuns: number, explicit?: readonly number[]): number[] {
@@ -480,7 +622,12 @@ function findBucketReplaceIndex(bucket: readonly CompactPiece[] | undefined, heu
   if (!hasConstraints) return heuristic > bucket[lastIdx].heuristic + 1e-12 ? lastIdx : -1;
   let constrIdx = 0;
   for (let i = 1; i < bucket.length; i++) if (bucket[i].constraintScore > bucket[constrIdx].constraintScore) constrIdx = i;
-  for (let i = lastIdx; i >= 0; i--) if (i !== constrIdx) { if (heuristic > bucket[i].heuristic + 1e-12) return i; break; }
+  for (let i = lastIdx; i >= 0; i--) {
+    if (i !== constrIdx) {
+      if (heuristic > bucket[i].heuristic + 1e-12) return i;
+      break;
+    }
+  }
   return constraintScore > bucket[constrIdx].constraintScore + 1e-12 ? lastIdx : -1;
 }
 
@@ -517,21 +664,32 @@ const SCRATCH_CHOSEN: (CompactPiece | null)[] = [null, null, null, null, null];
 const SCRATCH_LISTS: (readonly CompactPiece[])[] = [EMPTY_COMPACT_LIST, EMPTY_COMPACT_LIST, EMPTY_COMPACT_LIST, EMPTY_COMPACT_LIST, EMPTY_COMPACT_LIST];
 
 function acceptCandidateBest(
-  tier: number, score: number, chosen: readonly (CompactPiece | null)[], currentBest: { tier: number; score: number; pieces: (CompactPiece | null)[]; offPieceSlot: number }, constraint: OptimizerSetConstraint,
+  tier: number,
+  score: number,
+  chosen: readonly (CompactPiece | null)[],
+  currentBest: { tier: number; score: number; pieces: (CompactPiece | null)[]; offPieceSlot: number },
+  constraint: OptimizerSetConstraint,
 ): void {
   if (tier > currentBest.tier || (tier === currentBest.tier && score > currentBest.score + 1e-12)) {
-    currentBest.tier = tier; currentBest.score = score;
+    currentBest.tier = tier;
+    currentBest.score = score;
     for (let s = 0; s < 5; s++) currentBest.pieces[s] = chosen[s];
     currentBest.offPieceSlot = findOffPieceSlot(currentBest.pieces, constraint);
   }
 }
 
 function evalTemplateChosen(
-  chosen: readonly (CompactPiece | null)[], tpl: { buckets: [string, string, string, string, string]; evaluator: SetComboEvaluator }, statConstraints: OptimizerStatConstraints | undefined, reusableStats: Float64Array,
+  chosen: readonly (CompactPiece | null)[],
+  tpl: { buckets: [string, string, string, string, string]; evaluator: SetComboEvaluator },
+  statConstraints: OptimizerStatConstraints | undefined,
+  reusableStats: Float64Array,
 ): { tier: number; score: number } {
   const statCount = reusableStats.length;
   reusableStats.fill(0);
-  for (let s = 0; s < 5; s++) { const v = chosen[s]!.vec; for (let i = 0; i < statCount; i++) reusableStats[i] += v[i]; }
+  for (let s = 0; s < 5; s++) {
+    const v = chosen[s]!.vec;
+    for (let i = 0; i < statCount; i++) reusableStats[i] += v[i];
+  }
   const passRes = tpl.evaluator.evaluateStats(reusableStats, statConstraints);
   if (passRes.pass) return { tier: 2, score: passRes.score };
   if (!statConstraints) return { tier: 0, score: 0 };
@@ -540,8 +698,15 @@ function evalTemplateChosen(
 }
 
 export function tryUpdateBestFromNewPiece(
-  pools: Map<string, CompactPiece[]>[], newPiece: CompactPiece, templates: readonly { buckets: [string, string, string, string, string]; evaluator: SetComboEvaluator }[], handle: FastEvaluatorHandle,
-  constraint: OptimizerSetConstraint, statConstraints: OptimizerStatConstraints | undefined, currentBest: { tier: number; score: number; pieces: (CompactPiece | null)[]; offPieceSlot: number }, reusableStats: Float64Array, hasConstraints: boolean,
+  pools: Map<string, CompactPiece[]>[],
+  newPiece: CompactPiece,
+  templates: readonly { buckets: [string, string, string, string, string]; evaluator: SetComboEvaluator }[],
+  handle: FastEvaluatorHandle,
+  constraint: OptimizerSetConstraint,
+  statConstraints: OptimizerStatConstraints | undefined,
+  currentBest: { tier: number; score: number; pieces: (CompactPiece | null)[]; offPieceSlot: number },
+  reusableStats: Float64Array,
+  hasConstraints: boolean,
 ): void {
   const targetSlot = newPiece.slotIdx;
   if (templates.length > 0 && constraint.mode !== 'any') {
@@ -553,22 +718,33 @@ export function tryUpdateBestFromNewPiece(
     for (let ti = 0; ti < templates.length; ti++) {
       const tpl = templates[ti];
       if (tpl.buckets[targetSlot] !== newPiece.setKey) continue;
-      let upper = newPiece.heuristic, feasible = true;
+      let upper = newPiece.heuristic;
+      let feasible = true;
       for (let s = 0; s < 5; s++) if (s !== targetSlot) {
         const list = pools[s].get(tpl.buckets[s]);
-        if (!list || list.length === 0) { feasible = false; break; }
+        if (!list || list.length === 0) {
+          feasible = false;
+          break;
+        }
         upper += list[0].heuristic;
       }
       if (feasible && (!canPruneByH || upper >= hFloor)) scored.push({ tpl, upper });
     }
     if (scored.length === 0 && currentBest.tier >= 1) return;
     if (scored.length > 1) scored.sort((a, b) => b.upper - a.upper);
-    const bestUpper = scored[0]?.upper ?? 0, maxT = Math.min(scored.length, hasConstraints ? 8 : 2);
+    const bestUpper = scored[0]?.upper ?? 0;
+    const maxT = Math.min(scored.length, hasConstraints ? 8 : 2);
     for (let t = 0; t < maxT; t++) {
       if (!hasConstraints && t > 0 && scored[t].upper < bestUpper * 0.99) break;
       const tpl = scored[t].tpl;
-      SCRATCH_CHOSEN[targetSlot] = newPiece; SCRATCH_LISTS[targetSlot] = EMPTY_COMPACT_LIST;
-      for (let s = 0; s < 5; s++) if (s !== targetSlot) { const list = pools[s].get(tpl.buckets[s])!; SCRATCH_LISTS[s] = list; SCRATCH_CHOSEN[s] = list[0]; }
+      SCRATCH_CHOSEN[targetSlot] = newPiece;
+      SCRATCH_LISTS[targetSlot] = EMPTY_COMPACT_LIST;
+      for (let s = 0; s < 5; s++) {
+        if (s === targetSlot) continue;
+        const list = pools[s].get(tpl.buckets[s])!;
+        SCRATCH_LISTS[s] = list;
+        SCRATCH_CHOSEN[s] = list[0];
+      }
       let bestLocal = evalTemplateChosen(SCRATCH_CHOSEN, tpl, statConstraints, reusableStats);
       acceptCandidateBest(bestLocal.tier, bestLocal.score, SCRATCH_CHOSEN, currentBest, constraint);
       if ((t === 0 || hasConstraints) && (hasConstraints || currentBest.tier < 2 || bestLocal.score >= currentBest.score * 0.995)) {
@@ -580,7 +756,10 @@ export function tryUpdateBestFromNewPiece(
             SCRATCH_CHOSEN[s] = list[k];
             const candRes = evalTemplateChosen(SCRATCH_CHOSEN, tpl, statConstraints, reusableStats);
             acceptCandidateBest(candRes.tier, candRes.score, SCRATCH_CHOSEN, currentBest, constraint);
-            if (candRes.tier > bestLocal.tier || (candRes.tier === bestLocal.tier && candRes.score > bestLocal.score + 1e-12)) { bestLocal = candRes; bestChoice = list[k]; }
+            if (candRes.tier > bestLocal.tier || (candRes.tier === bestLocal.tier && candRes.score > bestLocal.score + 1e-12)) {
+              bestLocal = candRes;
+              bestChoice = list[k];
+            }
           }
           SCRATCH_CHOSEN[s] = bestChoice;
         }
@@ -590,13 +769,15 @@ export function tryUpdateBestFromNewPiece(
   }
 
   if (constraint.mode === 'any') {
-    SCRATCH_CHOSEN[targetSlot] = newPiece; SCRATCH_LISTS[targetSlot] = [newPiece];
+    SCRATCH_CHOSEN[targetSlot] = newPiece;
+    SCRATCH_LISTS[targetSlot] = [newPiece];
     for (let s = 0; s < 5; s++) if (s !== targetSlot) {
       const merged: CompactPiece[] = [];
       for (const list of pools[s].values()) merged.push(...list);
       merged.sort((a, b) => b.heuristic - a.heuristic);
       const top = merged.slice(0, 4);
-      SCRATCH_LISTS[s] = top; SCRATCH_CHOSEN[s] = top[0] ?? null;
+      SCRATCH_LISTS[s] = top;
+      SCRATCH_CHOSEN[s] = top[0] ?? null;
     }
     let bestLocal = evaluateComboArray(SCRATCH_CHOSEN, handle, statConstraints, reusableStats, constraint);
     acceptCandidateBest(bestLocal.tier, bestLocal.score, SCRATCH_CHOSEN, currentBest, constraint);
@@ -608,7 +789,10 @@ export function tryUpdateBestFromNewPiece(
         SCRATCH_CHOSEN[s] = list[k];
         const candRes = evaluateComboArray(SCRATCH_CHOSEN, handle, statConstraints, reusableStats, constraint);
         acceptCandidateBest(candRes.tier, candRes.score, SCRATCH_CHOSEN, currentBest, constraint);
-        if (candRes.tier > bestLocal.tier || (candRes.tier === bestLocal.tier && candRes.score > bestLocal.score + 1e-12)) { bestLocal = candRes; bestChoice = list[k]; }
+        if (candRes.tier > bestLocal.tier || (candRes.tier === bestLocal.tier && candRes.score > bestLocal.score + 1e-12)) {
+          bestLocal = candRes;
+          bestChoice = list[k];
+        }
       }
       SCRATCH_CHOSEN[s] = bestChoice;
     }
@@ -619,7 +803,9 @@ export function tryUpdateBestFromNewPiece(
     for (let s = 0; s < 5; s++) SCRATCH_CHOSEN[s] = s === targetSlot ? newPiece : currentBest.pieces[s];
     const res = evaluateComboArray(SCRATCH_CHOSEN, handle, statConstraints, reusableStats, constraint);
     if (res.score > currentBest.score + 1e-12 || currentBest.pieces[targetSlot] === null) {
-      currentBest.score = Math.max(currentBest.score, res.score); currentBest.pieces[targetSlot] = newPiece; currentBest.offPieceSlot = -1;
+      currentBest.score = Math.max(currentBest.score, res.score);
+      currentBest.pieces[targetSlot] = newPiece;
+      currentBest.offPieceSlot = -1;
     }
   }
 }
@@ -633,10 +819,12 @@ function sampleSubstatFast(tables: ReturnType<typeof compileDropTables>, usedMas
   const weights = tables.substatWeights;
   let total = knownTotal ?? 0;
   if (knownTotal === undefined) for (let i = 0; i < 10; i++) if ((usedMask & (1 << i)) === 0) total += weights[i];
-  let target = rng.next() * total, lastValid = 0;
+  let target = rng.next() * total;
+  let lastValid = 0;
   for (let i = 0; i < 10; i++) {
     if ((usedMask & (1 << i)) !== 0) continue;
-    lastValid = i; target -= weights[i];
+    lastValid = i;
+    target -= weights[i];
     if (target <= 0) return i;
   }
   return lastValid;
@@ -654,12 +842,19 @@ function computeScalarScores(
   mainStatIdx: number, mainValue: number, subIdxs: Int32Array, subVals: Float64Array, tables: ReturnType<typeof compileDropTables>, profile: SensitivityProfile,
 ): { heuristic: number; constraintScore: number } {
   const hw = profile.heuristicWeights;
-  let heuristic = mainStatIdx >= 0 ? hw[mainStatIdx] * mainValue : 0, constraintScore = 0;
-  for (let i = 0; i < 4; i++) { const m = tables.substatStatIndices[subIdxs[i]]; if (m >= 0) heuristic += hw[m] * subVals[i]; }
+  let heuristic = mainStatIdx >= 0 ? hw[mainStatIdx] * mainValue : 0;
+  let constraintScore = 0;
+  for (let i = 0; i < 4; i++) {
+    const m = tables.substatStatIndices[subIdxs[i]];
+    if (m >= 0) heuristic += hw[m] * subVals[i];
+  }
   if (profile.hasConstraints) {
     const cw = profile.constraintWeights;
     if (mainStatIdx >= 0) constraintScore += cw[mainStatIdx] * mainValue;
-    for (let i = 0; i < 4; i++) { const m = tables.substatStatIndices[subIdxs[i]]; if (m >= 0) constraintScore += cw[m] * subVals[i]; }
+    for (let i = 0; i < 4; i++) {
+      const m = tables.substatStatIndices[subIdxs[i]];
+      if (m >= 0) constraintScore += cw[m] * subVals[i];
+    }
   }
   return { heuristic, constraintScore };
 }
@@ -703,8 +898,11 @@ export function levelDroppedPieceForSlot(
   const initLines = isFourLine ? 4 : 3;
   for (let i = 0; i < initLines; i++) {
     const picked = sampleSubstatFast(tables, usedMask, rng, remWeight);
-    usedMask |= 1 << picked; remWeight -= subWeights[picked]; subIdxs[i] = picked;
-    subVals[i] = sampleTierRollValue(tables, picked, rng); usefulRolls += tables.substatUseful[picked];
+    usedMask |= 1 << picked;
+    remWeight -= subWeights[picked];
+    subIdxs[i] = picked;
+    subVals[i] = sampleTierRollValue(tables, picked, rng);
+    usefulRolls += tables.substatUseful[picked];
   }
   const needMinInit = strategy.minUsefulInitialSubstats;
   const shouldGamble = !isFourLine && strategy.gambleThreeLineToPlus4 && usefulRolls === needMinInit - 1;
@@ -714,22 +912,35 @@ export function levelDroppedPieceForSlot(
   }
 
   let investedExp = tables.exp04;
-  ledger.expSpent += tables.exp04; ledger.moraSpent += tables.exp04 * shared.moraPerExp;
+  ledger.expSpent += tables.exp04;
+  ledger.moraSpent += tables.exp04 * shared.moraPerExp;
   if (!isFourLine) {
     const fourth = sampleSubstatFast(tables, usedMask, rng, remWeight);
-    subIdxs[3] = fourth; subVals[3] = sampleTierRollValue(tables, fourth, rng); usefulRolls += tables.substatUseful[fourth];
-    if (shouldGamble && usefulRolls < needMinInit) { ledger.fodderExpGained += shared.fiveStarBaseFodderExp + investedExp * shared.fodderRecycleRatio; return null; }
+    subIdxs[3] = fourth;
+    subVals[3] = sampleTierRollValue(tables, fourth, rng);
+    usefulRolls += tables.substatUseful[fourth];
+    if (shouldGamble && usefulRolls < needMinInit) {
+      ledger.fodderExpGained += shared.fiveStarBaseFodderExp + investedExp * shared.fodderRecycleRatio;
+      return null;
+    }
   } else {
     const upIdx = rng.nextInt(4);
-    subVals[upIdx] += sampleTierRollValue(tables, subIdxs[upIdx], rng); usefulRolls += tables.substatUseful[subIdxs[upIdx]];
+    subVals[upIdx] += sampleTierRollValue(tables, subIdxs[upIdx], rng);
+    usefulRolls += tables.substatUseful[subIdxs[upIdx]];
   }
 
   for (let step = 0; step < 4; step++) {
     const stepExp = tables.stepExps[step];
-    ledger.expSpent += stepExp; ledger.moraSpent += stepExp * shared.moraPerExp; investedExp += stepExp;
+    ledger.expSpent += stepExp;
+    ledger.moraSpent += stepExp * shared.moraPerExp;
+    investedExp += stepExp;
     const upIdx = rng.nextInt(4);
-    subVals[upIdx] += sampleTierRollValue(tables, subIdxs[upIdx], rng); usefulRolls += tables.substatUseful[subIdxs[upIdx]];
-    if (step < 3 && usefulRolls < cpMin[step]) { ledger.fodderExpGained += shared.fiveStarBaseFodderExp + investedExp * shared.fodderRecycleRatio; return null; }
+    subVals[upIdx] += sampleTierRollValue(tables, subIdxs[upIdx], rng);
+    usefulRolls += tables.substatUseful[subIdxs[upIdx]];
+    if (step < 3 && usefulRolls < cpMin[step]) {
+      ledger.fodderExpGained += shared.fiveStarBaseFodderExp + investedExp * shared.fodderRecycleRatio;
+      return null;
+    }
   }
 
   const mainValue = tables.slotMainValues[slotIdx][mainIdx];
@@ -752,7 +963,10 @@ export function chooseWeakestSlotWithGap(
   for (const s of slots) {
     const p = pieces[s], mainIdx = p ? profile.statIndexMap.get(p.piece.mainStat) : undefined;
     const gap = p ? refSub - (p.heuristic - (mainIdx !== undefined ? p.piece.mainValue * profile.heuristicWeights[mainIdx] : 0)) : refSub;
-    if (gap > maxGap) { maxGap = gap; bestSlot = s; }
+    if (gap > maxGap) {
+      maxGap = gap;
+      bestSlot = s;
+    }
   }
   return { slotIdx: bestSlot, gap: maxGap };
 }
@@ -766,17 +980,32 @@ export function craftElixirPieceForSlot(
 ): CompactPiece {
   const { tables, profile, rng, subIdxs, subVals } = shared;
   const mainStat = schedule.mainStat ?? profile.bestMainStatBySlot[slotIdx];
-  const mainPos = Math.max(0, tables.slotMainStats[slotIdx].indexOf(mainStat)), mainValue = tables.slotMainValues[slotIdx][mainPos];
+  const mainPos = Math.max(0, tables.slotMainStats[slotIdx].indexOf(mainStat));
+  const mainValue = tables.slotMainValues[slotIdx][mainPos];
   const selected: SubstatStatKey[] = [];
   for (const st of [...(schedule.selectedSubstats ?? []), ...profile.topSubstats]) {
     if (selected.length >= 2) break;
     if (st !== mainStat && !selected.includes(st)) selected.push(st);
   }
   let usedMask = maskForMainStat(mainStat, tables.substatKeys);
-  for (let i = 0; i < 2; i++) { const idx = tables.substatKeys.indexOf(selected[i]); usedMask |= 1 << idx; subIdxs[i] = idx; subVals[i] = sampleTierRollValue(tables, idx, rng); }
+  for (let i = 0; i < 2; i++) {
+    const idx = tables.substatKeys.indexOf(selected[i]);
+    usedMask |= 1 << idx;
+    subIdxs[i] = idx;
+    subVals[i] = sampleTierRollValue(tables, idx, rng);
+  }
   const isFour = rng.next() < fourLineProb;
-  for (let i = 2; i < (isFour ? 4 : 3); i++) { const p = sampleSubstatFast(tables, usedMask, rng); usedMask |= 1 << p; subIdxs[i] = p; subVals[i] = sampleTierRollValue(tables, p, rng); }
-  if (!isFour) { const f = sampleSubstatFast(tables, usedMask, rng); subIdxs[3] = f; subVals[3] = sampleTierRollValue(tables, f, rng); }
+  for (let i = 2; i < (isFour ? 4 : 3); i++) {
+    const p = sampleSubstatFast(tables, usedMask, rng);
+    usedMask |= 1 << p;
+    subIdxs[i] = p;
+    subVals[i] = sampleTierRollValue(tables, p, rng);
+  }
+  if (!isFour) {
+    const f = sampleSubstatFast(tables, usedMask, rng);
+    subIdxs[3] = f;
+    subVals[3] = sampleTierRollValue(tables, f, rng);
+  }
   const totalUp = isFour ? 5 : 4;
   for (let step = 0, hits = 0; step < totalUp; step++) {
     const needed = Math.max(0, guaranteedRolls - hits);
@@ -784,7 +1013,8 @@ export function craftElixirPieceForSlot(
     if (upIdx < 2) hits += 1;
     subVals[upIdx] += sampleTierRollValue(tables, subIdxs[upIdx], rng);
   }
-  ledger.expSpent += tables.exp020; ledger.moraSpent += tables.exp020 * shared.moraPerExp;
+  ledger.expSpent += tables.exp020;
+  ledger.moraSpent += tables.exp020 * shared.moraPerExp;
   const { heuristic, constraintScore } = computeScalarScores(tables.slotMainStatIndices[slotIdx][mainPos], mainValue, subIdxs, subVals, tables, profile);
   if (heuristic > bestFarmedHeuristic[slotIdx]) bestFarmedHeuristic[slotIdx] = heuristic;
   const setKey = shared.relevantSetIds.has(craftSetId) ? craftSetId : '__off__';

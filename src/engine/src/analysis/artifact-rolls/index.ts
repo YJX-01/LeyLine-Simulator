@@ -473,3 +473,9 @@ export function createFiveStarRollAnalyzer(substatTiers: FiveStarSubstatTierTabl
   }
   return createArtifactRollAnalyzer(affixes);
 }
+
+export {
+  STANDARD_FIVE_STAR_ROLL_STEPS,
+  type MarginalStatKey,
+  type RollTierMode,
+} from './roll-steps';

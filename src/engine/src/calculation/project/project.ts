@@ -59,8 +59,6 @@ import { evaluateStateMachine } from './state-machine';
 export {
   evaluateRuntimeHit,
   readRuntimePanel,
-  recordedAttackApplies,
-  resolveSnapshotCaptures,
   runtimeEffectViews,
   updateHitOccurrences,
   type ProjectRuntime,

@@ -15,11 +15,8 @@ import { buildBoundAggregateTree, buildReactionHitL1Factors, buildTransformative
 export { damageNumber } from '../../shared/formula-tree';
 export {
   calculatorBuffReadouts,
-  calculatorBuffValues,
   calculatorSupportText,
-  critNames,
   reactionNames,
-  toneOrder,
 } from './common-nodes';
 
 export function buildDamageFormulaTree(options: {

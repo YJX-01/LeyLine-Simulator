@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import LibraryNavIcon from '../library/LibraryNavIcon.vue';
-import { workspaceNavigationGroups, workspacePageTitles, type WorkspacePage } from '../../pages/workspace/workspace-pages';
+import { workspaceNavigationGroups, workspacePageTitles, type WorkspacePage } from '../../domain/shared/workspace-pages';
 
 defineProps<{
   page: WorkspacePage;

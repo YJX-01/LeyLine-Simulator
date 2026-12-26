@@ -1,6 +1,6 @@
 # web
 
-Vue 顶层路由页按业务域分置于 `src/pages/{account,calculator,settings,teams,timeline,workspace}`（根入口为 `WorkspaceShell.vue`，顶层页统一接入 `src/components/layout/WorkspacePageLayout.vue`），共享控件与业务弹窗/子表单按域分置于 `src/components/{account,analysis,calculator,charts,layout,library,settings,timeline,ui}`（其中 `components/analysis` 仅保留共享的 `AnalysisContextBar`，词条收益图表辅助移至 `components/charts/stat-gain-chart.ts`）；`domain/{account,analysis,calculator,imports,shared,timeline,workbench}` 提供无响应式依赖的纯操作（其中项目编辑操作收敛于 `domain/workbench/project-mutations.ts`），`features/{analysis,projection,reverse}` 分别收口伤害分析/圣遗物优化、圣遗物推演与伤害反推的页面、面板、组合式与专属逻辑（分析与反推共用 `composables/analysis` 与 `domain/analysis`），`stores` 管理单一 IndexedDB 持久化状态与命令（`localStorage` 仅由 `stores/library/library-preferences.ts` 保存轻量 UI 偏好），`composables` 维护扁平组合式逻辑。`platform` 与 `workers` 负责平台、求值边界，`desktop` 是 Electron 主进程与 preload，`server` 提供共用本地 Enka 服务。Vite 按正式输入提供运行投影，资源真值位于根 `assets`。
+Vue 顶层路由页按业务域分置于 `src/pages/{account,calculator,settings,teams,timeline}`（根入口为 `WorkspaceShell.vue`，顶层页统一接入 `src/components/layout/WorkspacePageLayout.vue`，共享导航定义位于 `src/domain/shared/workspace-pages.ts`），共享控件与业务弹窗/子表单按域分置于 `src/components/{account,analysis,calculator,charts,layout,library,settings,timeline,ui}`（其中 `components/analysis` 仅保留共享的 `AnalysisContextBar`，词条收益图表辅助移至 `components/charts/stat-gain-chart.ts`）；`domain/{account,analysis,calculator,imports,shared,timeline,workbench}` 提供无响应式依赖的纯操作（其中项目编辑操作收敛于 `domain/workbench/project-mutations.ts`），`features/{analysis,projection,reverse}` 分别收口伤害分析/圣遗物优化、圣遗物推演与伤害反推的页面、面板、专属组合式与专属纯计算逻辑（跨切片共用 `composables/analysis` 与 `domain/analysis`），`stores` 管理单一 IndexedDB 持久化状态与命令（`localStorage` 仅由 `stores/library/library-preferences.ts` 保存轻量 UI 偏好），`composables` 维护扁平组合式逻辑。`platform` 与 `workers` 负责平台、求值边界，`desktop` 是 Electron 主进程与 preload，`server` 提供共用本地 Enka 服务。Vite 按正式输入提供运行投影，资源真值位于根 `assets`。
 
 - [地脉工作台使用说明](#地脉工作台使用说明)
 - [已确认交互契约](#已确认交互契约)
@@ -77,7 +77,7 @@ Vue 顶层路由页按业务域分置于 `src/pages/{account,calculator,settings
 
 #### 伤害分析与圣遗物优化
 
-`features/analysis/DamageAnalysis.vue` 通过只读跨页桥接 `stores/workspace/calculator-session.ts` 实时承接「伤害计算」当前命中上下文，也支持通过 `SavedDamageList` 载入已保存记录；计算与优化运行在独立的 ES 模块 `workers/analysis.worker.ts`（与 `axis.worker.ts` 解耦，按需懒加载 `domain/analysis/visualization.ts`、`domain/analysis/optimization.ts` 与 `features/reverse/reverse-damage.ts`，与计算器共用公开出口 `domain/calculator`）。
+`features/analysis/DamageAnalysis.vue` 通过只读跨页桥接 `stores/workspace/calculator-session.ts` 与共享 `composables/analysis/use-analysis-target-context.ts` 实时承接「伤害计算」当前命中上下文，也支持通过 `SavedDamageList` 载入已保存记录；计算与优化运行在独立的 ES 模块 `workers/analysis.worker.ts`（与 `axis.worker.ts` 解耦，按需懒加载 `features/analysis/visualization.ts`、`features/analysis/optimization.ts`、`features/projection/runner.ts` 与 `features/reverse/reverse-damage.ts`，与计算器共用公开出口 `domain/calculator`）。
 
 「伤害可视化」视角（`StatGainPanel`、`BuffContributionPanel`、`MultiplierDiffPanel`）使用纯 SVG/CSS 图表展示词条边际收益（平均/最高档位切换、+1～+10 曲线）、增益边际贡献、双暴配比与乘区对比/公式树。
 

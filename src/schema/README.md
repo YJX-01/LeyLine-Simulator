@@ -1,6 +1,6 @@
 # schema
 
-共享Zod契约与推导类型。按扁平分层模块（version、content-hash、metadata-fields、primitives、calculation、buffs、actions、content、hit-bindings、account、project、protocol）组织；包根导出当前契约（含Enka输入契约）。契约不依赖UI、平台或旧实现。目录职责见[仓库地图](../../docs/architecture.md#模块职责)。
+共享Zod契约与推导类型。按扁平分层模块（version、content-hash、metadata-fields、primitives、artifact-tables、strict-json、calculation、buffs、actions、content、hit-bindings、account、project、protocol）组织；包根导出当前契约（含Enka输入契约）。契约不依赖UI、平台或旧实现。目录职责见[仓库地图](../../docs/architecture.md#模块职责)。
 
 - [文件与存储契约](#文件与存储契约)
 - [结构化纯公式](#结构化纯公式)
@@ -49,7 +49,7 @@ damage.reaction 为 none、null 或严格的 type/trigger 对象。反应规则�
 
 primitives.ts 定义精确 namespace/id（缺省 `namespace` 为 `"builtin"`）、数量、布尔及枚举。次数和毫秒为非负安全整数；比例使用 scalar。calculation.ts 校验模板配置：精确身份、模板 id 与有限类型参数。输入签名、运算、输出、阶段及端口由 TS 模板产生；外部 nodes、inputs、outputs、stages、modifierPorts 及脚本字段拒绝。内容参数仍以角色定义为唯一真值。
 
-primitives.ts 在8 MiB及深度预算内先检查重复对象成员，再解析严格JSON；对象调用也先拒绝结构循环、访问器和超深结构。诊断使用转义后的JSON Pointer。显式null保持未知，纯数学可选参数可声明中性默认值。
+strict-json.ts 在8 MiB及深度预算内先检查重复对象成员，再解析严格JSON；对象调用也先拒绝结构循环、访问器和超深结构。诊断使用转义后的JSON Pointer。显式null保持未知，纯数学可选参数可声明中性默认值。
 
 calculation.ts 中的计算包契约要求 schemaVersion 与 runtimeVersion 都等于软件版本，要求fixed-templates-v1；接受模板配置、精确定义表、聚合、属性、效果和来源数据闭包，旧运算图库版本拒绝；聚合定义声明逐人公式、排序依据、权重及独立/联合概率输入。绑定契约明确施加者、受益者、贡献者、参数、事实及属性读取时间。current.phase=same沿用调用阶段；before/after为明确阶段，capture必须关联声明的捕获槽。
 
@@ -71,7 +71,7 @@ talents.hits中的基数及输出使用完整模板身份与受校验的Binding�
 
 actor-state只读取已提供队员的突破、命座和精炼；team-count按队员identity中的元素身份计算，缺身份保持未知并保留来源。没有突破门槛的被动以unlockAscension:null表达，其规则按自身activation执行；不为星耀祝礼额外增加突破门槛。
 
-primitives.ts统一四/五星输入边界。Build.artifactMain按"4"/"5"、属性、强化等级寻址，分别17/21项，禁止单表或跨星级补配；套装rarities保留来源集合，rarity仅为目录最高星级投影。四星强化0–16，初始2/3条，完整rolls总量与等级一致；五星保留0–20及现行输入语义。上限校验与合法历史推定不等同于玩家观测。
+artifact-tables.ts统一四/五星输入边界。Build.artifactMain按"4"/"5"、属性、强化等级寻址，分别17/21项，禁止单表或跨星级补配；套装rarities保留来源集合，rarity仅为目录最高星级投影。四星强化0–16，初始2/3条，完整rolls总量与等级一致；五星保留0–20及现行输入语义。上限校验与合法历史推定不等同于玩家观测。
 
 content.ts 定义引擎读取的角色、武器和套装快照。角色参数按技能唯一保存，命中使用稳定 ID、参数绑定、捕获槽及命名输出。未审阅命中保留身份、原参数关系与支持缺口。装配生成 attributes.outputs，面板按类型和单位读取对应的角色属性。
 

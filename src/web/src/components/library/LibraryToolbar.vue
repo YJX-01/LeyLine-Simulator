@@ -28,6 +28,12 @@ function clear() {
   emit('update:modelValue', '');
   input.value?.focus();
 }
+
+function focusSearch() {
+  input.value?.focus({ preventScroll: true });
+}
+
+defineExpose({ focusSearch });
 </script>
 
 <template>

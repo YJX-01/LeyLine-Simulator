@@ -1048,16 +1048,19 @@ export function createFastTeamArtifactEvaluator(options: FastTeamArtifactEvaluat
   };
 }
 
-export type {
-  FastActorStatOverride,
-  FastArtifactEvaluatorOptions,
-  FastArtifactPiece,
-  FastEvaluatorHandle,
-  FastTeamArtifactEvaluatorOptions,
-  FastTeamEvaluatorHandle,
-  OptimizerStatConstraints,
-  PanelConstraintMode,
-  PanelStats,
-  SetComboEvaluator,
-  TeamComboEvaluator,
+export {
+  applyForcedCritMode,
+  type AnalysisCritMode,
+  type FastActorStatOverride,
+  type FastArtifactEvaluatorOptions,
+  type FastArtifactPiece,
+  type FastEvaluatorHandle,
+  type FastTeamArtifactEvaluatorOptions,
+  type FastTeamEvaluatorHandle,
+  type OptimizerSetConstraint,
+  type OptimizerStatConstraints,
+  type PanelConstraintMode,
+  type PanelStats,
+  type SetComboEvaluator,
+  type TeamComboEvaluator,
 } from './hit-evaluator';

@@ -27,7 +27,6 @@ export function calculatorSupportText(message: string) {
     .replaceAll('需补充条件', '缺少计算所需的输入');
 }
 
-export const critNames = { noncritical: '非暴击', critical: '暴击', expected: '期望' };
 export const reactionNames = { none: '无反应', vaporize: '蒸发', melt: '融化', aggravate: '超激化', spread: '蔓激化' };
 export const numeric = (entry?: EvaluatedValue | CalculationTraceNode) =>
   entry?.state === 'known' && entry.value?.kind === 'quantity' ? entry.value.value : null;
@@ -43,11 +42,6 @@ export type TreeContext = {
   buildsByActorId: Map<string, Build>;
   defaultBuild?: Build;
   actors?: Project['candidate']['actors'];
-};
-
-export const toneOrder: Record<FormulaTone, number> = {
-  base: 0, bonus: 1, crit: 2, defense: 3, resistance: 4, reaction: 5, elevation: 6, stat: 7,
-  white: 8, percent: 9, flat: 10, artifact: 11, mastery: 12, authority: 13, buff: 14, neutral: 15,
 };
 
 export const panelContext = (ctx: TreeContext, build?: Build, panel = ctx.real.panel): PanelBreakdownContext => ({
@@ -203,10 +197,6 @@ export function calculatorBuffReadouts(real: DamageResult | undefined, buffs: re
     else bySource.set(source.id, [row]);
   }
   return bySource;
-}
-
-export function calculatorBuffValues(real: DamageResult, buffs: readonly CalculatorBuff[]): [string, string][] {
-  return [...calculatorBuffReadouts(real, buffs).values()].flat();
 }
 
 export function buildCritNode(

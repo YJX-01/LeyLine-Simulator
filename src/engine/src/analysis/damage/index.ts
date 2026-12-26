@@ -8,24 +8,22 @@ import {
 } from '@leyline/schema';
 import { calculatorCritProject, prepareCalculatorEvaluationProject } from '../../calculation/snapshot';
 import { evaluateTimeline } from '../../timeline/evaluate';
-import { projectWithCritModes, type AnalysisTargetSpec } from '../fast-evaluator/hit-evaluator';
+import { projectWithCritModes, type AnalysisCritMode, type AnalysisTargetSpec } from '../fast-evaluator/hit-evaluator';
+import type { MarginalStatKey, RollTierMode } from '../artifact-rolls';
+import { computeCritBalance, type CritBalanceSummary } from './crit-balance';
 import {
-  computeCritBalance,
-  type CritBalanceSummary,
   computeEffectAttributions,
   computeEffectAttributionsWithPrepared,
   type EffectAttributionResult,
   type EffectAttributionTarget,
-  prepareExpandedHits,
-  type AnalysisCritMode,
-  computeMultiplierDiff,
-  type MultiplierDiffResult,
+} from './effect-attribution';
+import { computeMultiplierDiff, type MultiplierDiffResult } from './multiplier-diff';
+import { prepareExpandedHits } from './prepared-hits';
+import {
   computeSubstatMarginalGains,
   computeSubstatMarginalGainsWithPrepared,
-  type MarginalStatKey,
-  type RollTierMode,
   type SubstatMarginalResult,
-} from './metrics';
+} from './substat-marginal';
 
 export interface TraceEffectGroup {
   id: string;
@@ -359,26 +357,30 @@ export function createDamageAnalysisSession(
   };
 }
 
-export { applyForcedCritMode } from '../fast-evaluator/hit-evaluator';
-export type { AnalysisCritMode } from './metrics';
+export {
+  applyForcedCritMode,
+  type AnalysisCritMode,
+} from '../fast-evaluator/hit-evaluator';
 export {
   STANDARD_FIVE_STAR_ROLL_STEPS,
-  computeSubstatMarginalGains,
   type MarginalStatKey,
   type RollTierMode,
+} from '../artifact-rolls';
+export {
+  computeSubstatMarginalGains,
   type SubstatMarginalEntry,
   type SubstatMarginalResult,
-} from './metrics';
+} from './substat-marginal';
 export {
   computeEffectAttributions,
-  type EffectAttributionTarget,
   type EffectAttributionResult,
-} from './metrics';
+  type EffectAttributionTarget,
+} from './effect-attribution';
 export {
   computeMultiplierDiff,
   type MultiplierDiffResult,
-} from './metrics';
+} from './multiplier-diff';
 export {
   computeCritBalance,
   type CritBalanceSummary,
-} from './metrics';
+} from './crit-balance';

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onMounted, ref, shallowRef, watch } from 'vue';
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import { inferFixedSetConstraint, type OptimizerSetConstraint } from '@leyline/engine';
 import type { StatKey } from '@leyline/schema';
 import AnalysisContextBar from '../../components/analysis/AnalysisContextBar.vue';
@@ -26,7 +26,7 @@ import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';
 import ConfirmationDialog from '../../components/ui/ConfirmationDialog.vue';
 import { useArtifactProjection } from './use-artifact-projection';
 import { useArtifactWriteback } from '../../composables/analysis/use-artifact-writeback';
-import { useDamageAnalysisPage } from '../../composables/analysis/use-damage-analysis-page';
+import { useAnalysisTargetContext } from '../../composables/analysis/use-analysis-target-context';
 import { useErrorToast } from '../../composables/ui/use-error-toast';
 import type { AccountArtifact } from '../../domain/account/account';
 import { defaultEffectiveStats } from '../../domain/account/character-loadout-name';
@@ -61,15 +61,14 @@ const emit = defineEmits<{
 }>();
 
 const {
-  account, analysisSource, isTimelineSource, timelineScope, timelineScopeCounts, timelineSummary,
-  effectiveTimelineProject, activeTimeRange, timelineDurationBoundsMs, hasAnalyzableTarget,
+  account, analysisSource, isTimelineSource, timelineScope, timelineScopeCounts, baseTimelineSummary,
+  axisProject, activeTimeRange, timelineDurationBoundsMs, hasAnalyzableTarget,
   activeTimelineOptimizeTarget, savedPickerOpen, loadedSaved, loadingSaved, loadError,
   liveSnapshot, isViewingSaved, activeDocument, activeSelectedLabel, activeRoleName, activeTeamName,
   standaloneElementLabel, activeWorking, activeCriticalDisplayValue, activeExpectedDisplayValue,
   activeDamageVisual, baselineExpectedDamage, artifacts, baseActor,
   setAnalysisSource, setTimelineScope, updateTimelineRange, syncWithCalculator, openSavedDamage, onSavedDeleted,
-} = useDamageAnalysisPage(props.accountId, {
-  initialMode: 'optimizer',
+} = useAnalysisTargetContext(props.accountId, {
   getAxisStore: () => props.axisStore,
   getAxisEditorStore: () => props.axisEditorStore,
   onRequestAxis: () => emit('request-axis'),
@@ -98,6 +97,7 @@ onMounted(async () => {
     actionError.value = cause instanceof Error ? cause.message : '圣遗物套装列表读取失败。';
   }
 });
+onBeforeUnmount(() => projection.dispose());
 
 const contextBarProps = computed(() => ({
   artifacts: artifacts.value,
@@ -113,7 +113,7 @@ const contextBarProps = computed(() => ({
 
 const fiveStarSetNameMap = computed(() => new Map(fiveStarSets.value.map(item => [item.id, item.name])));
 const timelineBuiltActors = computed(() =>
-  (effectiveTimelineProject.value?.candidate.actors ?? []).filter(entry => Boolean(entry.build)),
+  (axisProject.value?.candidate.actors ?? []).filter(entry => Boolean(entry.build)),
 );
 const timelineActorOptions = computed(() =>
   timelineBuiltActors.value.map(actor => ({
@@ -133,14 +133,14 @@ const teamActorSpecs = computed(() =>
 const defaultTimelineActorId = computed(() => {
   const built = timelineBuiltActors.value;
   if (!built.length) return '';
-  return timelineSummary.value?.byActor.find(row => built.some(actor => actor.id === row.actorId))?.actorId ?? built[0].id;
+  return baseTimelineSummary.value?.byActor.find(row => built.some(actor => actor.id === row.actorId))?.actorId ?? built[0].id;
 });
 
 watch(canTeamProject, allowed => {
   if (!allowed && projectionScope.value !== 'single') projectionScope.value = 'single';
 });
 watch(
-  [() => effectiveTimelineProject.value?.id, timelineBuiltActors, defaultTimelineActorId],
+  [() => axisProject.value?.id, timelineBuiltActors, defaultTimelineActorId],
   () => {
     const built = timelineBuiltActors.value;
     if (!built.length) selectedTimelineActorId.value = '';
@@ -170,7 +170,7 @@ const canRunProjection = computed(() =>
   hasAnalyzableTarget.value && Boolean(targetActorId.value) && Boolean(targetActor.value?.build),
 );
 const canApplyToCalculator = computed(() =>
-  Boolean(targetActor.value?.build && (activeDocument.value || (isTimelineSource.value && effectiveTimelineProject.value))),
+  Boolean(targetActor.value?.build && (activeDocument.value || (isTimelineSource.value && axisProject.value))),
 );
 
 const activeSub = computed(() => projection.running.value ? projection.activeSubkind.value : null);
@@ -187,7 +187,7 @@ watch(targetActorId, () => {
 watch(
   [
     analysisSource, () => loadedSaved.value?.id, () => activeDocument.value?.recordId, () => account.account.id,
-    timelineScope, () => effectiveTimelineProject.value?.id,
+    timelineScope, () => axisProject.value?.id,
     () => (isTimelineSource.value || isViewingSaved.value ? undefined : liveSnapshot.value?.revision),
     () => activeTimeRange.value?.startMs, () => activeTimeRange.value?.endMs,
     () => (isTimelineSource.value ? props.axisStore?.currentSignature : undefined),
@@ -243,7 +243,7 @@ async function handleApplyToCalculator(result: ArtifactGenerateResult) {
       isViewingSaved: isViewingSaved.value,
       liveSnapshot: liveSnapshot.value,
       activeDocument: activeDocument.value,
-      timelineProject: effectiveTimelineProject.value,
+      timelineProject: axisProject.value,
       isStillCurrent: () => targetActorId.value === actorId && targetActor.value?.build === targetBuild,
     });
     if (status === 'applied') writeback.toast.show('已将生成的 5 件圣遗物应用到伤害计算器', { tone: 'info' });
@@ -354,7 +354,7 @@ function confirmImportToInventory() {
         v-bind="contextBarProps"
         :timeline-scope="timelineScope"
         :timeline-scope-counts="timelineScopeCounts"
-        :timeline-summary="timelineSummary"
+        :timeline-summary="baseTimelineSummary"
         :time-range="activeTimeRange"
         :timeline-max-ms="timelineDurationBoundsMs"
         @update:timeline-scope="setTimelineScope"

@@ -48,10 +48,10 @@ function clampTimelineMs(ms: number): number {
 // ---------------------------------------------------------------------------
 
 export type ProjectedGlobalBuffKind = 'resonance' | 'gleam' | 'scene' | 'field';
-export type ProjectedBuffCategory = 'character' | 'weapon' | 'artifact' | 'scene' | 'resonance' | 'gleam';
+type ProjectedBuffCategory = 'character' | 'weapon' | 'artifact' | 'scene' | 'resonance' | 'gleam';
 export type TimelineBuildGrant = ReturnType<typeof grantedBuildEffects>[number];
 
-export interface ResolvedTimelineBuffCore {
+interface ResolvedTimelineBuffCore {
   buff: TimelineBuff;
   grants: TimelineBuildGrant[];
   globalKind?: ProjectedGlobalBuffKind;
@@ -69,7 +69,7 @@ export interface ResolvedTimelineBuffCore {
   recipientId?: string;
 }
 
-export interface ProjectedBuffSpanMeta {
+interface ProjectedBuffSpanMeta {
   parentId?: string;
   isConfirmedRecord?: boolean;
   supportsRecipient?: boolean;
@@ -117,7 +117,7 @@ export function isPermanentConditionalGrant(grant: TimelineBuildGrant, ownerId: 
 }
 
 /** Return true when a buff groups both an owner-scoped and an excludeOwner team-scoped modifier. */
-export function isMixedOwnerAndTeammateFieldGrants(grants: readonly TimelineBuildGrant[]): boolean {
+function isMixedOwnerAndTeammateFieldGrants(grants: readonly TimelineBuildGrant[]): boolean {
   return grants.some(g => g.effect.recipient.role === 'owner')
     && grants.some(g => {
       const r = g.effect.recipient;

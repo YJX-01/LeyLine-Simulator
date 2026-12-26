@@ -129,7 +129,7 @@ function collectTraceAssumptions(actorId: string, trace: readonly CalculationTra
   });
 }
 
-export function resolveSnapshotCaptures(
+function resolveSnapshotCaptures(
   hit: NonNullable<ReturnType<typeof findBuildHit>>['hit'],
   actorId: string,
   context: CombatContext,
@@ -592,13 +592,6 @@ export function emptyPanel(issues: CalculationIssue[]): AttributePanel {
     diagnostics: issues.map(item => item.message),
     issues,
   };
-}
-
-export function recordedAttackApplies(runtime: ProjectRuntime, record: RecordEntry): boolean | undefined {
-  const found = findBuildHit(runtime.builds.get(record.actor), record.damage?.hit);
-  if (!found?.talent || found.hit.coordinated || record.reactionEvent) return false;
-  const event = runtime.context.events.find(entry => entry.id === record.id);
-  return event?.occurred === null ? undefined : !!event && event.occurred !== false;
 }
 
 export function updateHitOccurrences(runtime: ProjectRuntime, timeline: RecordEntry[]) {

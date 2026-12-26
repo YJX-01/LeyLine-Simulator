@@ -9,14 +9,14 @@ import type {
   StatKey,
   SubstatStatKey,
 } from '@leyline/schema';
-import type { AnalysisCritMode } from '../damage';
 import type {
+  AnalysisCritMode,
   FastArtifactPiece,
+  OptimizerSetConstraint,
   OptimizerStatConstraints,
   PanelConstraintMode,
   PanelStats,
-} from '../fast-evaluator';
-import type { OptimizerSetConstraint } from '../optimizer';
+} from '../fast-evaluator/hit-evaluator';
 
 export type ArtifactSlot = ArtifactItem['slot'];
 

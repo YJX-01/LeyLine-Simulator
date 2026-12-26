@@ -23,7 +23,7 @@ import GameIcon from '../../components/ui/GameIcon.vue';
 import SlotPlaceholder from '../../components/ui/SlotPlaceholder.vue';
 import WorkbenchDialog from '../../components/ui/WorkbenchDialog.vue';
 
-const TeamLibrary = defineAsyncComponent(() => import('../../pages/teams/TeamLibrary.vue'));
+const TeamLibraryPanel = defineAsyncComponent(() => import('../../components/account/characters/TeamLibraryPanel.vue'));
 const CharacterSelectionDialog = defineAsyncComponent(
   () => import('../../components/account/characters/CharacterSelectionDialog.vue'),
 );
@@ -414,15 +414,17 @@ function runSearch() {
       <template v-if="state.sources.selectedTeam.value" #header-leading>
         <button type="button" class="ui-action soft" data-size="md" @click="state.sources.chooseTeam()">清除队伍</button>
       </template>
-      <TeamLibrary
-        pick
-        :selected-id="state.sources.selectedTeam.value?.id"
-        @select="state.sources.chooseTeam"
-        @inspect="(characterId, presetId) => {
-          state.picker.value = undefined;
-          state.sources.editor.value = { characterId, presetId, complete: true };
-        }"
-      />
+      <WorkspacePageLayout variant="library" bare class="team-library" label="队伍">
+        <TeamLibraryPanel
+          pick
+          :selected-id="state.sources.selectedTeam.value?.id"
+          @select="state.sources.chooseTeam"
+          @inspect="(characterId, presetId) => {
+            state.picker.value = undefined;
+            state.sources.editor.value = { characterId, presetId, complete: true };
+          }"
+        />
+      </WorkspacePageLayout>
     </WorkbenchDialog>
 
     <CharacterSelectionDialog

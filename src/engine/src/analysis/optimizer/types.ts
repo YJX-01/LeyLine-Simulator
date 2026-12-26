@@ -4,24 +4,21 @@ import type {
   Project,
   StatKey,
 } from '@leyline/schema';
-import type { AnalysisCritMode } from '../damage';
 import type {
+  AnalysisCritMode,
   FastActorStatOverride,
   FastArtifactPiece,
+  OptimizerSetConstraint,
   OptimizerStatConstraints,
   PanelConstraintMode,
   SetComboEvaluator,
-} from '../fast-evaluator';
+} from '../fast-evaluator/hit-evaluator';
 
 export type ArtifactSlot = Build['artifacts'][number]['slot'];
 export type PanelStats = ReturnType<SetComboEvaluator['readPanel']>;
 export type PanelKey = keyof PanelStats;
 
-export type OptimizerSetConstraint =
-  | { mode: 'set4'; setId: string }
-  | { mode: 'set22'; pairs: readonly (readonly [string, string])[] }
-  | { mode: 'set2'; setId: string }
-  | { mode: 'any' };
+export type { OptimizerSetConstraint };
 
 export type OptimizerSearchMode = 'exact-bnb' | 'heuristic-prefilter';
 
