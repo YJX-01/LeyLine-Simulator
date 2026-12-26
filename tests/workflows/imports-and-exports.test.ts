@@ -36,7 +36,7 @@ import {
   confirmMonaImport,
   previewMonaImport,
   previewMonaSetRepairs,
-} from '../../src/web/src/domain/imports/mona-import';
+} from '../../src/web/src/features/account/import/mona-import';
 import { packDocument, unpackDocument } from '../../src/web/src/shared/lib/content-document';
 import { addActorFromBuild, createEmptyProject, importProject } from '../../src/web/src/entities/combat/project/mutations';
 import { resetMemoryVaultForTests, saveVaultBatch, setAxisRecovery } from '../../src/web/src/entities/account/storage/account-vault';

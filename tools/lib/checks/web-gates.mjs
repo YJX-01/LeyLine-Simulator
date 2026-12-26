@@ -1,21 +1,21 @@
 import ts from 'typescript';
 
 const WEB_SRC_PREFIX = 'src/web/src/';
-const WEB_PAGES_PREFIX = 'src/web/src/pages/';
-const WEB_FEATURES_PREFIX = 'src/web/src/features/';
+const WEB_APP_PREFIX = 'src/web/src/app/';
+const WEB_WORKERS_PREFIX = 'src/web/src/workers/';
 const WEB_SHARED_PREFIX = 'src/web/src/shared/';
+const WEB_SHARED_LIB_PREFIX = 'src/web/src/shared/lib/';
 const WEB_SHARED_PLATFORM_PREFIX = 'src/web/src/shared/platform/';
+const WEB_SHARED_LIB_FORBIDDEN_TARGET_PATTERN = /^src\/web\/src\/shared\/(?:ui|charts|platform)\//;
 const WEB_SHARED_PLATFORM_FORBIDDEN_TARGET_PATTERN = /^src\/web\/src\/shared\/(?:ui|charts)\//;
 const WEB_ENTITIES_COMBAT_PREFIX = 'src/web/src/entities/combat/';
 const WEB_ENTITIES_ACCOUNT_PREFIX = 'src/web/src/entities/account/';
 const WEB_ENTITIES_PROJECT_PREFIX = 'src/web/src/entities/project/';
-const WEB_SHARED_TO_FEATURE_PATTERN = /^src\/web\/src\/(?:shared|entities|components|composables|domain|stores)\//;
-const WEB_SHARED_FORBIDDEN_TARGET_PATTERN = /^src\/web\/src\/(?:entities|features|pages|components|composables|domain|stores)\//;
-const WEB_COMBAT_FORBIDDEN_TARGET_PATTERN = /^src\/web\/src\/(?:entities\/(?:account|project)|features|pages|components|composables|stores|domain)\//;
-const WEB_ACCOUNT_FORBIDDEN_TARGET_PATTERN = /^src\/web\/src\/(?:entities\/project|features|pages|components|composables|stores|domain)\//;
-const WEB_PROJECT_FORBIDDEN_TARGET_PATTERN = /^src\/web\/src\/(?:features|pages|components|composables|stores|domain)\//;
-const WEB_APP_VUE_PATH = 'src/web/src/App.vue';
-const WEB_WORKSPACE_SHELL_PATH = 'src/web/src/pages/WorkspaceShell.vue';
+const WEB_SHARED_FORBIDDEN_TARGET_PATTERN = /^src\/web\/src\/(?:entities|features|app|workers)\//;
+const WEB_COMBAT_FORBIDDEN_TARGET_PATTERN = /^src\/web\/src\/(?:entities\/(?:account|project)|features|app)\//;
+const WEB_ACCOUNT_FORBIDDEN_TARGET_PATTERN = /^src\/web\/src\/(?:entities\/project|features|app|workers)\//;
+const WEB_PROJECT_FORBIDDEN_TARGET_PATTERN = /^src\/web\/src\/(?:features|app)\//;
+const WEB_FEATURE_NAME_PATTERN = /^src\/web\/src\/features\/([^/]+)\//;
 const ARTIFACT_CARD_OWNER_PREFIX = 'src/web/src/entities/account/artifacts/';
 const WEB_STYLES_PREFIX = 'src/web/src/shared/styles/';
 const PANELS_CSS_PATH = 'src/web/src/shared/styles/panels.css';
@@ -106,35 +106,42 @@ export function createWebStyleState() {
 
 export function checkWebLayerDirection(from, target, fail) {
   if (!from.startsWith(WEB_SRC_PREFIX) || /\.(test|spec)\.ts$/.test(from)) return;
-  if (!from.startsWith(WEB_PAGES_PREFIX) && target.startsWith(WEB_PAGES_PREFIX)) {
-    const isAllowedShellEntry = from === WEB_APP_VUE_PATH && target === WEB_WORKSPACE_SHELL_PATH;
-    if (!isAllowedShellEntry) {
-      fail(from, `cannot back-import into pages/: ${target}`);
-    }
+  if (!from.startsWith(WEB_APP_PREFIX) && target.startsWith(WEB_APP_PREFIX)) {
+    fail(from, `cannot back-import into app/: ${target}`);
+    return;
+  }
+  const fromFeature = WEB_FEATURE_NAME_PATTERN.exec(from)?.[1];
+  const targetFeature = WEB_FEATURE_NAME_PATTERN.exec(target)?.[1];
+  if (fromFeature && targetFeature && fromFeature !== targetFeature) {
+    fail(from, `features/${fromFeature} cannot import from features/${targetFeature}: ${target}`);
+    return;
+  }
+  if (fromFeature && target.startsWith(WEB_WORKERS_PREFIX)) {
+    fail(from, `features/${fromFeature} cannot import from workers/: ${target}`);
     return;
   }
   if (from.startsWith(WEB_SHARED_PREFIX) && WEB_SHARED_FORBIDDEN_TARGET_PATTERN.test(target)) {
-    fail(from, `shared/ cannot import from higher layers: ${target}`);
+    fail(from, `shared/ cannot import from higher layers or workers/: ${target}`);
     return;
   }
   if (from.startsWith(WEB_SHARED_PLATFORM_PREFIX) && WEB_SHARED_PLATFORM_FORBIDDEN_TARGET_PATTERN.test(target)) {
     fail(from, `shared/platform/ cannot import from shared/ui/ or shared/charts/: ${target}`);
     return;
   }
+  if (from.startsWith(WEB_SHARED_LIB_PREFIX) && WEB_SHARED_LIB_FORBIDDEN_TARGET_PATTERN.test(target)) {
+    fail(from, `shared/lib/ cannot import from shared/ui/, shared/charts/, or shared/platform/: ${target}`);
+    return;
+  }
   if (from.startsWith(WEB_ENTITIES_COMBAT_PREFIX) && WEB_COMBAT_FORBIDDEN_TARGET_PATTERN.test(target)) {
-    fail(from, `entities/combat/ cannot import from account, project, features, pages, or legacy layers: ${target}`);
+    fail(from, `entities/combat/ cannot import from account, project, features, or app: ${target}`);
     return;
   }
   if (from.startsWith(WEB_ENTITIES_ACCOUNT_PREFIX) && WEB_ACCOUNT_FORBIDDEN_TARGET_PATTERN.test(target)) {
-    fail(from, `entities/account/ cannot import from project, features, pages, or legacy layers: ${target}`);
+    fail(from, `entities/account/ cannot import from project, features, app, or workers: ${target}`);
     return;
   }
   if (from.startsWith(WEB_ENTITIES_PROJECT_PREFIX) && WEB_PROJECT_FORBIDDEN_TARGET_PATTERN.test(target)) {
-    fail(from, `entities/project/ cannot import from features, pages, or legacy layers: ${target}`);
-    return;
-  }
-  if (WEB_SHARED_TO_FEATURE_PATTERN.test(from) && target.startsWith(WEB_FEATURES_PREFIX)) {
-    fail(from, `shared layer cannot import from features/: ${target}`);
+    fail(from, `entities/project/ cannot import from features or app: ${target}`);
   }
 }
 

@@ -12,18 +12,19 @@ import {
   toneLight,
   verticalGradient,
 } from '../../../shared/charts/echarts-theme';
+import type { ChartTone } from '../../../shared/lib/workbench-labels';
 import type {
   BuffChordGraphData,
   CritHeatmapData,
   TeamStatHeatmapData,
 } from './chart-series';
-import { statLabel, type ElementTone } from './stat-gain-chart';
+import { statLabel } from './stat-gain-chart';
 
 export function buildStatGainCurveOption(
   entries: readonly SubstatMarginalResult['entries'][number][],
   steps: readonly number[],
   activeRoll: number,
-  toneMap: ReadonlyMap<MarginalStatKey, ElementTone>,
+  toneMap: ReadonlyMap<MarginalStatKey, ChartTone>,
 ): ChartOption {
   const stepLabels = steps.map(step => String(step));
   const activeIdx = Math.max(0, steps.indexOf(activeRoll));

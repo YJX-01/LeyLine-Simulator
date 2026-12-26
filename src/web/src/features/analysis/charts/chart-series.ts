@@ -4,8 +4,7 @@ import type {
   EffectAttributionResult,
   MarginalStatKey,
 } from '@leyline/engine';
-import type { ChartTone } from '../../../shared/charts/echarts-theme';
-import { realElementLabel } from '../../../shared/lib/workbench-labels';
+import { realElementLabel, type ChartTone } from '../../../shared/lib/workbench-labels';
 import type { TimelineDamageSelectionSummary } from '../../../entities/project/timeline';
 import {
   CATEGORY_META,

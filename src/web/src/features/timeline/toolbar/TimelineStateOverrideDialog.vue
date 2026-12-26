@@ -1,0 +1,277 @@
+<script setup lang="ts">
+import { computed, reactive, ref, watch } from 'vue';
+import type { EvaluationResult, Project, Value } from '@leyline/schema';
+import {
+  buildTimelineStateCardView,
+  defaultOverrideValueForVariable,
+  formatStateValueText,
+  listActorStateVariables,
+  stateValueQuickPresets,
+  stateValuesEqual,
+  type ActorStateVariableOption,
+} from '../domain';
+import { actorLabel } from '../../../shared/lib/workbench-labels';
+import CalculatorChoiceCard from '../../../entities/combat/ui/CalculatorChoiceCard.vue';
+import GameIcon from '../../../shared/ui/GameIcon.vue';
+import GroupedPickerDialog from '../../../shared/ui/GroupedPickerDialog.vue';
+import NumberStepper from '../../../shared/ui/NumberStepper.vue';
+
+const props = withDefaults(defineProps<{
+  project: Project;
+  result?: EvaluationResult;
+  activeActorId: string;
+  cursorMs: number;
+}>(), {
+  activeActorId: '',
+  cursorMs: 0,
+});
+
+const emit = defineEmits<{
+  select: [option: ActorStateVariableOption, options: { actorId: string; startMs: number; durationMs?: number; value?: Value }];
+  close: [];
+}>();
+
+const query = ref('');
+const term = computed(() => query.value.trim().toLowerCase());
+const selectedActorId = ref('');
+
+const startSec = ref(Number((props.cursorMs / 1000).toFixed(2)));
+const customDurationSec = ref<number | ''>('');
+watch(() => props.cursorMs, ms => {
+  startSec.value = Number((ms / 1000).toFixed(2));
+});
+
+const draftValues = reactive<Record<string, Value>>({});
+
+function entryKey(actorId: string, option: ActorStateVariableOption): string {
+  return `${actorId}:${option.key}`;
+}
+
+function draftValueFor(actorId: string, option: ActorStateVariableOption): Value {
+  const k = entryKey(actorId, option);
+  return draftValues[k] ?? defaultOverrideValueForVariable(option);
+}
+
+function setDraftValue(actorId: string, option: ActorStateVariableOption, value: Value) {
+  draftValues[entryKey(actorId, option)] = value;
+}
+
+function numericDisplayFor(actorId: string, option: ActorStateVariableOption): number {
+  const val = draftValueFor(actorId, option);
+  if (val.kind !== 'quantity') return 0;
+  return option.isRatio ? Number((val.value * 100).toFixed(1)) : Number(val.value.toFixed(2));
+}
+
+function maxDisplayFor(option: ActorStateVariableOption): number | undefined {
+  if (option.capacity === null) return undefined;
+  return option.isRatio ? Math.round(option.capacity * 100) : option.capacity;
+}
+
+function setNumericDraft(actorId: string, option: ActorStateVariableOption, rawDisplay: number) {
+  if (option.type.kind !== 'quantity' || !Number.isFinite(rawDisplay) || rawDisplay < 0) return;
+  let value = option.isRatio ? rawDisplay / 100 : rawDisplay;
+  if (option.type.unit === 'count' || option.type.integer) value = Math.round(value);
+  if (option.capacity !== null) value = Math.min(option.capacity, value);
+  setDraftValue(actorId, option, { kind: 'quantity', unit: option.type.unit, value });
+}
+
+const allGroups = computed(() => {
+  const ordered = [...props.project.candidate.actors].sort((a, b) => {
+    if (a.id === props.activeActorId) return -1;
+    if (b.id === props.activeActorId) return 1;
+    return 0;
+  });
+  const groups = [];
+  for (const actor of ordered) {
+    const vars = listActorStateVariables(props.project, props.result, actor.id);
+    if (!vars.length) continue;
+    const actorName = actorLabel(props.project, actor.id);
+    const items = vars.map(option => {
+      const currentVal = draftValueFor(actor.id, option);
+      const currentValueText = option.type.kind === 'boolean'
+        ? undefined
+        : formatStateValueText(currentVal, option.type, option.capacity, option.isRatio);
+      const card = buildTimelineStateCardView(props.project, actor.id, option, {
+        ...(currentValueText ? { currentValueText } : {}),
+      });
+      const presets = stateValueQuickPresets(option);
+      const hasInlineControls = option.type.kind === 'quantity' || (option.type.kind === 'enum' && presets.length > 0);
+      return {
+        key: entryKey(actor.id, option),
+        option,
+        card,
+        presets,
+        hasInlineControls,
+        searchText: `${option.label} ${option.key} ${actorName} ${card.originTag} ${card.valueText ?? ''} ${card.note ?? ''}`.toLowerCase(),
+      };
+    });
+    groups.push({ id: actor.id, label: actorName, actorId: actor.id, actorName, items });
+  }
+  return groups;
+});
+
+const visibleGroups = computed(() =>
+  allGroups.value
+    .filter(group => !selectedActorId.value || group.actorId === selectedActorId.value)
+    .map(group => {
+      const items = group.items.filter(entry => !term.value || entry.searchText.includes(term.value));
+      return { ...group, items, count: items.length };
+    })
+    .filter(group => group.items.length > 0),
+);
+
+const totalCount = computed(() => allGroups.value.reduce((sum, group) => sum + group.items.length, 0));
+
+function selectState(group: { actorId: string }, option: ActorStateVariableOption) {
+  const parsedStart = Number.isFinite(startSec.value) && startSec.value >= 0
+    ? Math.round(startSec.value * 1000)
+    : Math.round(props.cursorMs);
+  const parsedDur = customDurationSec.value !== '' && Number.isFinite(Number(customDurationSec.value)) && Number(customDurationSec.value) > 0
+    ? Math.round(Number(customDurationSec.value) * 1000)
+    : undefined;
+  emit('select', option, {
+    actorId: group.actorId,
+    startMs: parsedStart,
+    ...(parsedDur !== undefined ? { durationMs: parsedDur } : {}),
+    value: draftValueFor(group.actorId, option),
+  });
+}
+</script>
+
+<template>
+  <GroupedPickerDialog
+    v-model:search="query"
+    title="选择状态"
+    sticky-footer
+    root-class="tl-state-picker state-picker"
+    shortcuts-class="state-shortcuts"
+    shortcuts-label="按角色筛选状态"
+    group-class="state-group"
+    grid-class="state-options"
+    search-only
+    search-label="搜索状态"
+    search-placeholder="搜索角色、状态名称或绑定效果…"
+    :groups="visibleGroups"
+    empty-title="当前队伍暂无可添加的角色状态"
+    empty-filtered-title="没有匹配的状态"
+    :has-active-filter="Boolean(term || selectedActorId)"
+    @clear-empty="selectedActorId = ''"
+    @close="emit('close')"
+  >
+    <template v-if="allGroups.length > 1" #shortcuts>
+      <button
+        type="button"
+        :aria-pressed="selectedActorId === ''"
+        @click="selectedActorId = ''"
+      >
+        全部 <span class="shortcut-count">{{ totalCount }}</span>
+      </button>
+      <button
+        v-for="group in allGroups"
+        :key="group.actorId"
+        type="button"
+        :aria-pressed="selectedActorId === group.actorId"
+        @click="selectedActorId = selectedActorId === group.actorId ? '' : group.actorId"
+      >
+        {{ group.actorName }} <span class="shortcut-count">{{ group.items.length }}</span>
+      </button>
+    </template>
+
+    <template #group-body="{ group }">
+      <div v-for="entry in group.items" :key="entry.key" class="state-entry" data-card-action="select">
+        <button
+          type="button"
+          class="state-card-trigger"
+          @click="selectState(group, entry.option)"
+        >
+          <CalculatorChoiceCard
+            :name="entry.card.name"
+            :origin-tag="entry.card.originTag"
+            :origin-tone="entry.card.originTone"
+            :portrait-tone="entry.card.portraitTone"
+            :source="entry.card.source"
+            :scope-tag="entry.card.scopeTag"
+            :scope-tone="entry.card.scopeTone"
+            :meta-tag="entry.card.metaTag"
+            :note="entry.card.note"
+            :value="entry.card.valueText"
+            :value-tone="entry.card.valueTone"
+          >
+            <template #icon>
+              <GameIcon
+                kind="characters"
+                :id="entry.card.characterId"
+                :name="entry.card.source"
+                :size="38"
+              />
+            </template>
+          </CalculatorChoiceCard>
+        </button>
+
+        <div v-if="entry.hasInlineControls" class="state-card-controls">
+          <div v-if="entry.presets.length" class="state-tiers" role="group" :aria-label="`${entry.option.label}常用数值`">
+            <button
+              v-for="preset in entry.presets"
+              :key="preset.label"
+              type="button"
+              class="state-tier-btn"
+              :aria-pressed="stateValuesEqual(draftValueFor(group.actorId, entry.option), preset.value)"
+              @click.stop="setDraftValue(group.actorId, entry.option, preset.value)"
+            >{{ preset.label }}</button>
+          </div>
+          <div v-if="entry.option.type.kind === 'quantity'" class="state-field-row">
+            <NumberStepper
+              :label="entry.option.isRatio ? `${entry.option.label}（%）` : entry.option.label"
+              :model-value="numericDisplayFor(group.actorId, entry.option)"
+              :minimum="0"
+              :maximum="maxDisplayFor(entry.option)"
+              :step="entry.option.isRatio ? 5 : 1"
+              :allow-decimal="!entry.option.type.integer && entry.option.type.unit !== 'count'"
+              @update:model-value="setNumericDraft(group.actorId, entry.option, $event)"
+            />
+            <button
+              type="button"
+              class="ui-action soft state-insert-btn"
+              data-size="sm"
+              data-accent="hydro"
+              @click.stop="selectState(group, entry.option)"
+            >添加</button>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <template #footer>
+      <div class="ui-picker-footer tl-state-picker-footer state-actions timeline-footer">
+        <span class="ui-picker-footer-count state-footer-count">共 {{ totalCount }} 项状态</span>
+        <div class="ui-picker-interval-bar interval-bar" role="group" aria-label="生效区间设置">
+          <label class="ui-picker-interval-field interval-field">
+            <span>起始（秒）</span>
+            <input
+              v-model.number="startSec"
+              class="ui-picker-interval-input interval-input"
+              type="number"
+              min="0"
+              max="3600"
+              step="0.1"
+              aria-label="状态起始时间（秒）"
+            >
+          </label>
+          <label class="ui-picker-interval-field interval-field">
+            <span>持续（秒）</span>
+            <input
+              v-model="customDurationSec"
+              class="ui-picker-interval-input interval-input"
+              type="number"
+              min="0.1"
+              max="3600"
+              step="0.5"
+              placeholder="默认"
+              aria-label="状态持续时长（秒）"
+            >
+          </label>
+        </div>
+      </div>
+    </template>
+  </GroupedPickerDialog>
+</template>

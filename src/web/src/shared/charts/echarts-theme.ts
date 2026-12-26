@@ -1,6 +1,5 @@
+import type { ChartTone } from '../lib/workbench-labels';
 import { elementPalette, neutralPalette } from '../styles/palette';
-
-export type ChartTone = 'anemo' | 'geo' | 'electro' | 'dendro' | 'hydro' | 'pyro' | 'cryo' | 'neutral';
 
 interface ToneSwatch {
   primary: string;

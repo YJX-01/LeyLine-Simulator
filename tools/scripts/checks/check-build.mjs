@@ -8,7 +8,7 @@ const RETIRED_UI_PATTERN = new RegExp(
   '(?:LegacyWorkspaceShell|LegacyAccountLibrary|DeveloperTools|AnnotationWorkbench'
     + '|(?:^|/)Workbench|P3Panel|RealGamePanel|AxisCreation|attack\\.worker|charts/runtime)\\.(?:vue|ts)',
 );
-const FORBIDDEN_WORKBENCH_PATTERN = /chart-|charts\/runtime|DeveloperTools/;
+const FORBIDDEN_WORKBENCH_PATTERN = /chart-|echarts-|EChartCanvas|shared\/charts\/|charts\/runtime|DeveloperTools/;
 
 const { options } = parseCliArgs(process.argv.slice(2), {
   options: ['dist', 'output'],
@@ -19,7 +19,7 @@ const dist = repoPath(options.dist ?? 'src/web/dist');
 const manifest = readJson(resolve(dist, '.vite/manifest.json'));
 const entry = Object.keys(manifest).find(key => manifest[key].isEntry);
 const shellEntry = Object.keys(manifest).find(
-  key => key === 'src/WorkspaceShell.vue' || (manifest[key].name === 'WorkspaceShell' && manifest[key].isDynamicEntry),
+  key => key === 'src/app/WorkspaceShell.vue' || (manifest[key].name === 'WorkspaceShell' && manifest[key].isDynamicEntry),
 );
 
 if (!entry || !shellEntry) {

@@ -86,14 +86,14 @@ test('asset index resolves shared forms, reports missing dependencies and maps s
 test('catalog watcher invalidates virtual catalog modules only on canonical data changes', () => {
   const watcher = Object.assign(new EventEmitter(), { add() {} });
   const catalogId = '\0virtual:leyline-catalog/characters/dehya';
-  const vueId = '/src/pages/calculator/DamageCalculator.vue';
+  const vueId = '/src/features/calculator/DamageCalculator.vue';
   const invalidated = [];
   const moduleGraph = {
     idToModuleMap: new Map([[catalogId, { id: catalogId }], [vueId, { id: vueId }]]),
     invalidateModule(mod) { invalidated.push(mod.id); },
   };
   catalogPlugin().configureServer({ watcher, moduleGraph, config: { server: { hmr: false } } });
-  watcher.emit('change', resolve('src/web/src/pages/calculator/DamageCalculator.vue'));
+  watcher.emit('change', resolve('src/web/src/features/calculator/DamageCalculator.vue'));
   assert.deepEqual(invalidated, []);
   for (const event of ['change', 'add', 'unlink']) {
     watcher.emit(event, resolve('src/game-data/data/calculation/common.json'));

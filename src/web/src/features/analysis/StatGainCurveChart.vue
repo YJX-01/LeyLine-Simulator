@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue';
 import type { MarginalStatKey, SubstatMarginalResult } from '@leyline/engine';
 import EChartCanvas from '../../shared/charts/EChartCanvas.vue';
+import type { ChartTone } from '../../shared/lib/workbench-labels';
 import { buildStatGainCurveOption } from './charts/matrix-options';
 import {
   collectChartSteps,
@@ -9,13 +10,12 @@ import {
   preferredTone,
   readoutTooltip,
   statLabel,
-  type ElementTone,
 } from './charts/stat-gain-chart';
 
 const props = defineProps<{
   entries: readonly SubstatMarginalResult['entries'][number][];
   maxSteps?: number;
-  toneMap: ReadonlyMap<MarginalStatKey, ElementTone>;
+  toneMap: ReadonlyMap<MarginalStatKey, ChartTone>;
   title?: string;
 }>();
 
@@ -23,7 +23,7 @@ const hiddenStats = ref<Set<MarginalStatKey>>(new Set());
 const activeRoll = ref<number>(10);
 const chartRef = ref<InstanceType<typeof EChartCanvas> | null>(null);
 
-function statTone(stat: MarginalStatKey): ElementTone {
+function statTone(stat: MarginalStatKey): ChartTone {
   return props.toneMap.get(stat) ?? preferredTone[stat];
 }
 

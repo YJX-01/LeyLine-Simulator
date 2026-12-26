@@ -1,8 +1,7 @@
 import type { EffectAttributionResult, MarginalStatKey } from '@leyline/engine';
 import type { Element } from '@leyline/schema';
-import type { ChartTone } from '../../../shared/charts/echarts-theme';
 import type { FormulaNode, FormulaTone } from '../../../shared/lib/formula-tree';
-import { realElementLabel } from '../../../shared/lib/workbench-labels';
+import { realElementLabel, type ChartTone } from '../../../shared/lib/workbench-labels';
 import type { TimelineDamageSelectionSummary } from '../../../entities/project/timeline';
 
 const TONE_CYCLE: readonly ChartTone[] = ['anemo', 'hydro', 'pyro', 'electro', 'geo', 'dendro', 'cryo'];

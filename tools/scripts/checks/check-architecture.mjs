@@ -30,7 +30,15 @@ const COMPUTED_IMPORT_ALLOWLIST = new Set(['tools/lib/shared/module-loader.mjs']
 const RETIRED_ROOT_DIRS = ['apps', 'packages', 'scripts', 'patches', 'fixtures', 'tests/fixtures', 'tools/desktop', 'src/web/public', '.patch-work', '.pnpm-store'];
 const RETIRED_TOOLS_DIRS = ['tools/scripts/assets', 'tools/scripts/bench', 'tools/scripts/data', 'tools/scripts/licenses', 'tools/scripts/release', 'tools/lib/python', 'tools/lib/audit/benchmark'];
 const ALLOWED_MIXED_ENTRIES = new Set([
-  'index.ts', 'App.vue', 'main.ts', 'WorkspaceShell.vue', 'vite.config.ts', 'playwright-runtime.json',
+  'index.ts', 'vite.config.ts', 'playwright-runtime.json',
+]);
+const ALLOWED_WEB_SRC_DIRS = new Set(['app', 'features', 'entities', 'shared', 'workers']);
+const ALLOWED_APP_FILES = new Set([
+  'src/web/src/app/main.ts',
+  'src/web/src/app/App.vue',
+  'src/web/src/app/WorkspaceShell.vue',
+  'src/web/src/app/WorkspaceSidebar.vue',
+  'src/web/src/app/routes.ts',
 ]);
 const LEGACY_MULTI_STMT_CEILING = {
   'src/schema/src': 0, 'src/engine/src': 148,
@@ -49,23 +57,33 @@ const PURE_TS_MODULE_PATTERN = new RegExp(
   + '|entities/account/model/'
   + '|entities/project/timeline/'
   + '|entities/project/analysis/(?!use-)[^/]+\\.ts$'
-  + '|domain/)',
+  + '|features/timeline/domain/'
+  + '|features/account/import/mona-import\\.ts$'
+  + '|features/analysis/(?:visualization|optimization|types)\\.ts$'
+  + '|features/analysis/charts/(?:chart-composition|chart-series|stat-gain-chart)\\.ts$'
+  + '|features/projection/(?:runner|types)\\.ts$'
+  + '|features/reverse/(?:reverse-damage|types)\\.ts$)',
 );
 const UI_STATE_LAYER_PATTERN = new RegExp(
-  '^src/web/src/(?:pages|components|composables|stores|shared/ui|shared/charts'
-  + '|entities/combat/ui'
-  + '|entities/account/(?:artifacts|characters|library|storage|stores)'
-  + '|entities/project/(?:stores|teams|ui))/',
+  '^src/web/src/(?:app/'
+  + '|shared/(?:ui|charts)/'
+  + '|entities/combat/ui/'
+  + '|entities/account/(?:artifacts|characters|library|storage|stores)/'
+  + '|entities/project/(?:stores|teams|ui)/'
+  + '|entities/project/analysis/use-'
+  + '|features/[^/]+/(?:canvas|editor|inspector|toolbar|candidate-team|composables|settings)/'
+  + '|features/[^/]+/use-[^/]+\\.ts$'
+  + '|features/analysis/(?:panel-order|damage-analysis-types)\\.ts$'
+  + '|features/analysis/charts/.*-options\\.ts$)',
 );
-const ANALYSIS_UI_COMPOSABLE_PATTERN = /^src\/web\/src\/entities\/project\/analysis\/use-.*\.ts$/;
-const CROSS_COMBAT_CONSUMER_PATTERN = /^src\/web\/src\/(?:entities\/(?:account|project)|features|domain\/timeline|components|composables|stores|pages)\//;
+const CROSS_COMBAT_CONSUMER_PATTERN = /^src\/web\/src\/(?!entities\/combat\/)/;
 const COMBAT_PURE_SUBPATH_PATTERN = /^src\/web\/src\/entities\/combat\/(?:buffs|factors|hits|panel|presentation|project)\//;
 const COMBAT_ALLOWED_PROJECT_DIRECT_TARGETS = new Set([
   'src/web/src/entities/combat/project/mutations.ts',
   'src/web/src/entities/combat/project/hydration.ts',
 ]);
 const isPureTsModule = path => PURE_TS_MODULE_PATTERN.test(path);
-const isUiOrStateModule = path => UI_STATE_LAYER_PATTERN.test(path) || ANALYSIS_UI_COMPOSABLE_PATTERN.test(path);
+const isUiOrStateModule = path => UI_STATE_LAYER_PATTERN.test(path);
 
 const cliArgs = process.argv.slice(2);
 const showReport = cliArgs.includes('--report');
@@ -189,6 +207,16 @@ function runDirectoryChecks() {
       if (/\.(mjs|cjs|d\.mts)$/.test(path)) fail(path, 'domain source packages must use .ts/.vue only');
     });
   }
+  for (const entry of readdirSync(repoPath('src/web/src'), { withFileTypes: true })) {
+    const path = `src/web/src/${entry.name}`;
+    if (entry.isDirectory()) {
+      if (!ALLOWED_WEB_SRC_DIRS.has(entry.name)) {
+        fail(path, `unexpected top-level directory under src/web/src/; allowed: ${[...ALLOWED_WEB_SRC_DIRS].join(', ')}`);
+      }
+    } else if (!entry.name.endsWith('.d.ts')) {
+      fail(path, 'only .d.ts declarations may sit directly at src/web/src/ root');
+    }
+  }
   checkDirectoryFiles('tools/lib', path => {
     if (/\.ts$/.test(path) && !path.endsWith('.d.ts')) fail(path, 'tools/lib must stay .mjs/.py without mixed .ts files');
   }, name => name === '__pycache__');
@@ -234,20 +262,22 @@ function checkRelativeImport(from, specifier, target, source, test, configFiles)
   const crossesPackage = !releaseVersion && source && source.name !== '@leyline/web'
     && !test && !target.startsWith(`${source.directory}/src/`) && !canonicalGameData;
   if (crossesPackage) fail(from, `shared production code cannot import repository adapters or fixtures: ${specifier}`);
+  const fromFeature = /^src\/web\/src\/features\/([^/]+)\//.exec(from)?.[1];
+  const targetFeature = /^src\/web\/src\/features\/([^/]+)\//.exec(target)?.[1];
+  const isCrossFeature = Boolean(fromFeature && targetFeature && fromFeature !== targetFeature);
+  const targetInSameFeature = Boolean(fromFeature && targetFeature && fromFeature === targetFeature);
   const violatesDomain = !test && isPureTsModule(from)
     && target.startsWith('src/web/src/')
-    && (target.endsWith('.vue') || target.startsWith('src/web/src/features/') || isUiOrStateModule(target));
+    && !isCrossFeature
+    && (target.endsWith('.vue')
+      || (target.startsWith('src/web/src/features/') && !targetInSameFeature)
+      || isUiOrStateModule(target));
   if (violatesDomain) fail(from, `pure domain/model modules cannot depend on UI, store, or composable modules: ${specifier}`);
   const crossesDomainCalc = !test
     && CROSS_COMBAT_CONSUMER_PATTERN.test(from)
     && COMBAT_PURE_SUBPATH_PATTERN.test(target)
     && !COMBAT_ALLOWED_PROJECT_DIRECT_TARGETS.has(target);
   if (crossesDomainCalc) fail(from, `cross-domain import must use entities/combat barrel: ${specifier}`);
-  const fromFeature = /^src\/web\/src\/features\/([^/]+)\//.exec(from)?.[1];
-  const targetFeature = /^src\/web\/src\/features\/([^/]+)\//.exec(target)?.[1];
-  if (!test && fromFeature && targetFeature && fromFeature !== targetFeature) {
-    fail(from, `features/${fromFeature} cannot import from features/${targetFeature}: ${specifier}`);
-  }
   if (!test) {
     checkEngineAnalysisDependency(from, target, fail);
     checkWebLayerDirection(from, target, fail);
@@ -576,30 +606,34 @@ function checkCssAndCeilings() {
   return { cssFiles, cssTotalLines, cssTotalBytes };
 }
 
-function checkPagesPurity() {
-  const pagesFilesAll = sourceStats.map(s => s.path).filter(p => p.startsWith('src/web/src/pages/'));
-  const shellContentAll = fileContents.get('src/web/src/pages/WorkspaceShell.vue') ?? '';
+function checkAppPurity() {
+  const indexHtmlPath = 'src/web/index.html';
+  const indexHtml = existsSync(repoPath(indexHtmlPath)) ? readFileSync(repoPath(indexHtmlPath), 'utf8') : '';
+  if (!indexHtml.includes('src="/src/app/main.ts"')) {
+    fail(indexHtmlPath, 'src/web/index.html must load src="/src/app/main.ts"');
+  }
+  const appFilesAll = [];
+  for (const entry of readdirSync(repoPath('src/web/src/app'), { withFileTypes: true })) {
+    const path = `src/web/src/app/${entry.name}`;
+    appFilesAll.push(path);
+    if (entry.isDirectory()) {
+      fail(path, 'app/ must not contain subdirectories');
+    } else if (!ALLOWED_APP_FILES.has(path)) {
+      fail(path, `app/ may contain only: ${[...ALLOWED_APP_FILES].map(p => p.slice('src/web/src/app/'.length)).join(', ')}`);
+    }
+  }
+  const shellContentAll = fileContents.get('src/web/src/app/WorkspaceShell.vue') ?? '';
   const shellVueTargetsAll = new Set(
-    [...shellContentAll.matchAll(/import\(\s*['"]((?:\.\/|\.\.\/features\/)[^'"]+\.vue)['"]\s*\)/g)]
-      .map(m => portablePath(resolve(REPO_ROOT, 'src/web/src/pages', m[1]))),
+    [...shellContentAll.matchAll(/import\(\s*['"](\.\.\/features\/[^'"]+\.vue)['"]\s*\)/g)]
+      .map(m => portablePath(resolve(REPO_ROOT, 'src/web/src/app', m[1]))),
   );
-  const allowedPageEntriesAll = new Set([
-    'src/web/src/pages/WorkspaceShell.vue', ...shellVueTargetsAll,
-  ]);
-  for (const p of pagesFilesAll) {
-    if (p.endsWith('.ts')) {
-      fail(p, 'pages/ must not contain .ts files; move to shared/ or entities/');
-    }
-    if (p.endsWith('.vue') && !allowedPageEntriesAll.has(p)) {
-      fail(p, 'pages/ must contain only WorkspaceShell.vue and top-level route pages; move subviews/dialogs to shared/ui/, entities/, or features/');
-    }
-  }
   for (const p of shellVueTargetsAll) {
-    if (!/\bWorkspacePageLayout\b/.test(fileContents.get(p) ?? '')) {
-      fail(p, 'top-level route pages under pages/ or features/ must use WorkspacePageLayout for unified layout');
+    const template = (fileContents.get(p) ?? '').match(/<template\b[^>]*>([\s\S]*)<\/template>/i)?.[1] ?? '';
+    if (!/<WorkspacePageLayout\b/.test(template)) {
+      fail(p, 'top-level route pages under features/ must render <WorkspacePageLayout in <template> for unified layout');
     }
   }
-  return { pagesFilesAll, allowedPageEntriesAll };
+  return { appFilesAll: appFilesAll.sort(), shellVueTargetsAll };
 }
 
 function checkWorkerPurity() {
@@ -660,7 +694,7 @@ function collectSingleImporterFragments() {
     const sole = importers[0];
     const lines = linesByFile.get(p) ?? 0;
     if (p.endsWith('.vue')) {
-      if (/^src\/web\/src\/(?:components|shared\/ui|entities)\//.test(p) && lines < 60) {
+      if (/^src\/web\/src\/(?:shared\/ui|entities)\//.test(p) && lines < 60) {
         vueMicroComponents.push({ path: p, importer: sole, lines, importsOut: targets.size });
       }
       continue;
@@ -691,30 +725,33 @@ function computeToolsHealth(inv) {
   };
 }
 
-function computeMetrics({ cssFiles, cssTotalLines, cssTotalBytes, pagesInfo, exportInfo, toolsInventory }) {
+function computeMetrics({ cssFiles, cssTotalLines, cssTotalBytes, appInfo, exportInfo, toolsInventory }) {
   const byAreaLoc = {
     schema: 0, 'game-data': 0, engine: 0,
-    'web/shared': 0, 'web/entities': 0, 'web/features': 0,
-    'web/domain': 0, 'web/ui': 0, 'web/other': 0,
+    'web/app': 0, 'web/features': 0, 'web/entities': 0,
+    'web/shared': 0, 'web/workers': 0,
   };
   const byAreaFiles = {
     schema: 0, 'game-data': 0, engine: 0,
-    'web/shared': 0, 'web/entities': 0, 'web/features': 0,
-    'web/domain': 0, 'web/ui': 0, 'web/other': 0,
+    'web/app': 0, 'web/features': 0, 'web/entities': 0,
+    'web/shared': 0, 'web/workers': 0,
   };
-  const areaOf = p => (p.startsWith('src/schema/') ? 'schema' : p.startsWith('src/game-data/') ? 'game-data'
-    : p.startsWith('src/engine/') ? 'engine' : p.startsWith('src/web/src/shared/') ? 'web/shared'
-      : p.startsWith('src/web/src/entities/') ? 'web/entities' : p.startsWith('src/web/src/features/') ? 'web/features'
-        : p.startsWith('src/web/src/domain/') ? 'web/domain'
-          : /^src\/web\/src\/(?:pages|components|composables|stores)\//.test(p) ? 'web/ui' : 'web/other');
+  const areaOf = p => (p.startsWith('src/schema/') ? 'schema'
+    : p.startsWith('src/game-data/') ? 'game-data'
+      : p.startsWith('src/engine/') ? 'engine'
+        : p.startsWith('src/web/src/app/') ? 'web/app'
+          : p.startsWith('src/web/src/features/') ? 'web/features'
+            : p.startsWith('src/web/src/entities/') ? 'web/entities'
+              : p.startsWith('src/web/src/shared/') ? 'web/shared'
+                : 'web/workers');
   for (const { path: p, lines } of sourceStats) {
     byAreaLoc[areaOf(p)] += lines;
     byAreaFiles[areaOf(p)] += 1;
   }
   byAreaLoc['web/shared'] += cssTotalLines;
   byAreaFiles['web/shared'] += cssFiles.length;
-  const pagesTsFiles = pagesInfo.pagesFilesAll.filter(p => p.endsWith('.ts'));
-  const nonTopLevelVue = pagesInfo.pagesFilesAll.filter(p => p.endsWith('.vue') && !pagesInfo.allowedPageEntriesAll.has(p));
+  const appTsFiles = appInfo.appFilesAll.filter(p => p.endsWith('.ts'));
+  const unexpectedAppFiles = appInfo.appFilesAll.filter(p => !ALLOWED_APP_FILES.has(p));
   const { tsFragments, vueMicroComponents } = collectSingleImporterFragments();
   const allEdges = [...allImportGraph.values()].reduce((sum, targets) => sum + targets.size, 0);
   const sortedFunctions = [...functionLengths].sort((a, b) => b.lines - a.lines || a.path.localeCompare(b.path));
@@ -739,10 +776,13 @@ function computeMetrics({ cssFiles, cssTotalLines, cssTotalBytes, pagesInfo, exp
       over400LinesCount: sortedFunctions.filter(f => f.lines > 400).length, topFunctions: sortedFunctions.slice(0, 15),
     },
     hotspots: { ...hotspots, helperFilesCount: helperFiles.length },
-    pagesPurity: {
-      totalFiles: pagesInfo.pagesFilesAll.length, vueFiles: pagesInfo.pagesFilesAll.filter(p => p.endsWith('.vue')).length,
-      tsFiles: pagesTsFiles.length, nonTopLevelVueCount: nonTopLevelVue.length,
-      nonTopLevelVue: nonTopLevelVue.sort(), strayTsFiles: pagesTsFiles.sort(),
+    appPurity: {
+      totalFiles: appInfo.appFilesAll.length,
+      vueFiles: appInfo.appFilesAll.filter(p => p.endsWith('.vue')).length,
+      tsFiles: appTsFiles.length,
+      unexpectedFileCount: unexpectedAppFiles.length,
+      unexpectedFiles: unexpectedAppFiles.sort(),
+      routePageCount: appInfo.shellVueTargetsAll.size,
     },
     singleImporterFragments: { count: tsFragments.length, items: tsFragments },
     singleImporterVueMicroComponents: { count: vueMicroComponents.length, items: vueMicroComponents },
@@ -789,7 +829,7 @@ function main() {
   checkOrphanDmts(toolsInventory.dMtsFiles);
 
   const { cssFiles, cssTotalLines, cssTotalBytes } = checkCssAndCeilings();
-  const pagesInfo = checkPagesPurity();
+  const appInfo = checkAppPurity();
   checkWorkerPurity();
   const exportInfo = checkInterfacesAndExports(files);
 
@@ -805,7 +845,7 @@ function main() {
     );
   }
   if (showMetrics || metricsOutPath || showReport) {
-    const metrics = computeMetrics({ cssFiles, cssTotalLines, cssTotalBytes, pagesInfo, exportInfo, toolsInventory });
+    const metrics = computeMetrics({ cssFiles, cssTotalLines, cssTotalBytes, appInfo, exportInfo, toolsInventory });
     if (showMetrics || metricsOutPath) {
       const serialized = `${JSON.stringify(metrics, null, 2)}\n`;
       if (metricsOutPath) {
@@ -830,7 +870,7 @@ function main() {
       for (const item of metrics.singleImporterFragments.items.slice(0, 12)) {
         console.log(`  - ${item.path} (${item.lines}L, ${item.importsOut} out) <- ${item.importer}`);
       }
-      console.log(`Single-importer .vue micro-components (<60L under src/web/src/{components,shared/ui,entities}/, non-blocking): ${metrics.singleImporterVueMicroComponents.count}`);
+      console.log(`Single-importer .vue micro-components (<60L under src/web/src/{shared/ui,entities}/, non-blocking): ${metrics.singleImporterVueMicroComponents.count}`);
       for (const item of metrics.singleImporterVueMicroComponents.items.slice(0, 12)) {
         console.log(`  - ${item.path} (${item.lines}L, ${item.importsOut} out) <- ${item.importer}`);
       }

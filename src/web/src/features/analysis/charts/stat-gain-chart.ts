@@ -1,26 +1,15 @@
 import type { MarginalStatKey, SubstatMarginalResult } from '@leyline/engine';
 import { formatExactStatValue } from '../../../entities/account/model/account';
 import { damageNumber } from '../../../entities/combat';
+import type { ChartTone } from '../../../shared/lib/workbench-labels';
+import { STAT_LABELS } from './chart-composition';
 
 export type StatGainCritMode = 'expected' | 'critical';
-export type ElementTone = 'pyro' | 'geo' | 'anemo' | 'hydro' | 'electro' | 'dendro' | 'cryo';
 
-const shortStatLabels: Record<MarginalStatKey, string> = {
-  critRate: '暴击率',
-  critDamage: '暴击伤害',
-  attackPercent: '大攻击',
-  hpPercent: '大生命',
-  defensePercent: '大防御',
-  elementalMastery: '元素精通',
-  energyRecharge: '元素充能',
-  attack: '小攻击',
-  hp: '小生命',
-  defense: '小防御',
-};
+// Distinct from chart-composition TONE_CYCLE to preserve stat-gain series colors.
+const paletteOrder: readonly ChartTone[] = ['pyro', 'geo', 'anemo', 'hydro', 'electro', 'dendro', 'cryo'];
 
-const paletteOrder: readonly ElementTone[] = ['pyro', 'geo', 'anemo', 'hydro', 'electro', 'dendro', 'cryo'];
-
-export const preferredTone: Record<MarginalStatKey, ElementTone> = {
+export const preferredTone: Record<MarginalStatKey, ChartTone> = {
   critRate: 'pyro',
   critDamage: 'geo',
   attackPercent: 'anemo',
@@ -42,15 +31,15 @@ interface ReadoutPoint {
 }
 
 export function statLabel(stat: MarginalStatKey): string {
-  return shortStatLabels[stat] ?? stat;
+  return STAT_LABELS[stat] ?? stat;
 }
 
 export function buildStatToneMap(
   sortedEntries: readonly SubstatMarginalResult['entries'][number][],
   topEntries: readonly SubstatMarginalResult['entries'][number][],
-): Map<MarginalStatKey, ElementTone> {
-  const map = new Map<MarginalStatKey, ElementTone>();
-  const used = new Set<ElementTone>();
+): Map<MarginalStatKey, ChartTone> {
+  const map = new Map<MarginalStatKey, ChartTone>();
+  const used = new Set<ChartTone>();
   for (const entry of topEntries) {
     const preferred = preferredTone[entry.stat];
     const chosen = !used.has(preferred)

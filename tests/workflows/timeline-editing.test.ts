@@ -46,7 +46,7 @@ import {
   shiftSelectionRecords,
   ungroupTimelineRecord,
   updateActionDurationOverride,
-} from '../../src/web/src/domain/timeline';
+} from '../../src/web/src/features/timeline/domain';
 import { packDocument } from '../../src/web/src/shared/lib/content-document';
 import { hydrateProjectActionStates } from '../../src/web/src/entities/combat/project/hydration';
 import { setDamageSelected } from '../../src/web/src/entities/combat/project/mutations';

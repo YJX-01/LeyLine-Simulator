@@ -77,7 +77,7 @@ import {
   createEmptyProject,
   removeProjectActor,
 } from '../../src/web/src/entities/combat/project/mutations';
-import { addStateOverride } from '../../src/web/src/domain/timeline';
+import { addStateOverride } from '../../src/web/src/features/timeline/domain';
 import {
   deleteSavedDamage,
   deleteSavedDamageByAccount,

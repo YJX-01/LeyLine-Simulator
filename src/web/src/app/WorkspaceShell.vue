@@ -1,0 +1,296 @@
+<script setup lang="ts">
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, watch, type Component } from 'vue';
+import { getActivePinia } from 'pinia';
+import WorkspaceSidebar from './WorkspaceSidebar.vue';
+import { workspacePageDefinition, workspacePageTitles, type WorkspacePage } from './routes';
+import { artifactReferenceNavigation, useArtifactReferenceNavigation } from '../entities/account/library/use-artifact-reference-navigation';
+import type { TimelineAnalysisScope } from '../entities/project/analysis/types';
+import { useAccountLifecycleStore } from '../entities/account/stores/account-lifecycle';
+import { useCalculatorSessionStore } from '../entities/project/stores/calculator-session';
+import type { DamageCalculatorDocument } from '@leyline/schema';
+import type { ArtifactReferenceTarget } from '../entities/account/model/artifacts';
+
+type LeaveGuard = { requestLeave: (action: () => void) => void };
+
+const AppSettings = defineAsyncComponent(() => import('../features/settings/AppSettings.vue'));
+const AccountSettings = defineAsyncComponent(() => import('../features/account/AccountSettings.vue'));
+const AccountConfigurations = defineAsyncComponent(() => import('../features/account/AccountConfigurations.vue'));
+const CharacterDetailDialog = defineAsyncComponent(() => import('../entities/account/characters/CharacterDetailDialog.vue'));
+const AccountLibrary = defineAsyncComponent(() => import('../features/account/AccountLibrary.vue'));
+const DamageAnalysis = defineAsyncComponent(() => import('../features/analysis/DamageAnalysis.vue'));
+const ArtifactProjection = defineAsyncComponent(() => import('../features/projection/ArtifactProjection.vue'));
+const DamageCalculator = defineAsyncComponent(() => import('../features/calculator/DamageCalculator.vue'));
+const DamageReverse = defineAsyncComponent(() => import('../features/reverse/DamageReverse.vue'));
+const TimelineAxisWorkspace = defineAsyncComponent(() => import('../features/timeline/TimelineAxisWorkspace.vue'));
+const TeamLibrary = defineAsyncComponent(() => import('../features/teams/TeamLibrary.vue'));
+
+function focusMainContent() { document.getElementById('workspace-main')?.focus(); }
+
+const teamWorkspace = ref<{ requestLeave: (action: () => void) => void }>();
+const axisHost = ref<{ requestLeave: (action: () => void) => boolean; closeCandidateTeam: () => void }>();
+const accountLibrary = ref<{ requestLeave: (action: () => void) => void }>();
+const configurationEditor = ref<{ requestLeave: (action: () => void) => void }>();
+const accountConfigurations = ref<{ requestLeave: (action: () => void) => void }>();
+const activeConfiguration = ref<{ characterId: string; presetId: string }>();
+const calculator = ref<{ requestLeave: (action: () => void) => void }>();
+
+const pinia = getActivePinia()!;
+const accountLifecycle = useAccountLifecycleStore(pinia);
+const calculatorSession = useCalculatorSessionStore(pinia);
+const activeAccountId = computed(() => accountLifecycle.activeAccountId);
+const projectSessionKey = computed(() =>
+  `${accountLifecycle.clearedAllSeq}:${activeAccountId.value}:${accountLifecycle.epochFor(activeAccountId.value)}`,
+);
+
+const page = ref<WorkspacePage>(window.location.hash === '#axis' ? 'timeline' : 'characters');
+const { layers: referenceLayers, follow, back: closeReference, clear: clearReferences } = useArtifactReferenceNavigation();
+const ReferenceDetail = shallowRef<Component>();
+let referenceRequest = 0;
+
+const visiblePage = computed<WorkspacePage>(() => {
+  const layer = referenceLayers.value.at(-1);
+  if (!layer || layer.keepPage) return page.value;
+  const kind = layer.target.kind;
+  return kind === 'combination' ? 'combinations' : kind === 'configuration' ? 'loadouts' : 'characters';
+});
+const navPage = computed(() => visiblePage.value);
+
+const collapsed = ref(false);
+const mobileOpen = ref(false);
+const mobileQuery = window.matchMedia('(max-width: 700px)');
+const narrow = ref(mobileQuery.matches);
+const sidebarCompact = computed(() => collapsed.value && !narrow.value);
+const sidebarRef = ref<InstanceType<typeof WorkspaceSidebar>>();
+const menuButton = ref<HTMLButtonElement>();
+
+function updateViewport(event: MediaQueryListEvent) {
+  narrow.value = event.matches;
+  mobileOpen.value = false;
+}
+
+let disposed = false;
+let stopAccountIdWatch: (() => void) | undefined;
+
+onMounted(async () => {
+  mobileQuery.addEventListener('change', updateViewport);
+  try {
+    const { useAccountStore } = await import('../entities/account/stores/account');
+    if (disposed) return;
+    const accountStore = useAccountStore(pinia);
+    stopAccountIdWatch = watch(() => accountStore.account.id, () => {
+      invalidateReferences();
+    });
+    await accountStore.hydrate();
+  } catch { /* Keep shell interactive even if vault bootstrap is delayed. */ }
+});
+
+onBeforeUnmount(() => {
+  disposed = true;
+  stopAccountIdWatch?.();
+  mobileQuery.removeEventListener('change', updateViewport);
+});
+
+function closeNavigation() {
+  mobileOpen.value = false;
+  if (narrow.value) nextTick(() => menuButton.value?.focus());
+}
+
+function toggleSidebar() {
+  if (narrow.value) closeNavigation();
+  else collapsed.value = !collapsed.value;
+}
+
+function toggleNavigation() {
+  mobileOpen.value = !mobileOpen.value;
+  if (mobileOpen.value) nextTick(() => sidebarRef.value?.focusFirstNav());
+}
+
+const currentPageDefinition = computed(() => workspacePageDefinition(page.value));
+const visiblePageDefinition = computed(() => workspacePageDefinition(visiblePage.value));
+const needsAxis = computed(() => currentPageDefinition.value.requiresAxis);
+
+watch(page, current => {
+  if (workspacePageDefinition(current).scrollToTop) window.scrollTo(0, 0);
+}, { flush: 'post' });
+
+const activeDomain = computed(() => visiblePageDefinition.value.domain);
+
+async function openReference(target: ArtifactReferenceTarget, keepPage = false) {
+  const source = Array.from(document.querySelectorAll<HTMLDialogElement>('dialog[open]')).at(-1);
+  const request = ++referenceRequest;
+  try {
+    if (!ReferenceDetail.value) ReferenceDetail.value = (await import('../entities/account/characters/ReferenceDetail.vue')).default;
+    if (request === referenceRequest && source?.isConnected && source.open) await follow(target, keepPage);
+  } catch {
+    // The source stays open if the linked editor fails to load.
+  }
+}
+provide(artifactReferenceNavigation, openReference);
+
+function inspectTeamConfiguration(characterId: string, presetId: string) {
+  void openReference({ kind: 'configuration', characterId, presetId }, true);
+}
+
+function invalidateReferences() {
+  referenceRequest++;
+  clearReferences(true);
+}
+
+function navigate(target: WorkspacePage, after?: () => void) {
+  const apply = () => {
+    referenceRequest++;
+    clearReferences();
+    axisHost.value?.closeCandidateTeam();
+    activeConfiguration.value = undefined;
+    page.value = target;
+    mobileOpen.value = false;
+    if (after) void nextTick(after);
+  };
+  if (axisHost.value?.requestLeave(apply)) return;
+  const guards: Array<LeaveGuard | undefined> = target === page.value
+    ? [configurationEditor.value, accountConfigurations.value]
+    : [configurationEditor.value, accountLibrary.value, accountConfigurations.value, teamWorkspace.value, calculator.value];
+  const guard = guards.find((entry): entry is LeaveGuard => Boolean(entry));
+  if (guard) {
+    guard.requestLeave(apply);
+    return;
+  }
+  apply();
+}
+
+function editAccountConfiguration(characterId: string, presetId: string) {
+  activeConfiguration.value = { characterId, presetId };
+}
+
+function openShortcutSettings() {
+  navigate('settings', () => {
+    document.getElementById('timeline-shortcut-settings')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+}
+
+function openReverseInCalculator(doc: DamageCalculatorDocument) {
+  if (activeAccountId.value) {
+    calculatorSession.requestImport(activeAccountId.value, doc);
+  }
+  navigate('calculator');
+}
+
+function openTimelineAnalysis(
+  target: 'analysis' | 'optimizer',
+  payload: { scope: TimelineAnalysisScope; recordIds?: string[]; timeRange?: { startMs: number; endMs: number } },
+) {
+  if (activeAccountId.value) {
+    calculatorSession.requestTimelineAnalysis(activeAccountId.value, payload);
+  }
+  navigate(target);
+}
+
+function focusClickedControl(event: MouseEvent) {
+  const button = (event.target as Element).closest<HTMLButtonElement>('button');
+  if (!button) return;
+  if (needsAxis.value && !button.closest('dialog, [role="menu"]')) return;
+  button.focus({ preventScroll: true });
+}
+</script>
+
+<template>
+  <div class="workspace-design" :data-domain="activeDomain" :class="{ compact: sidebarCompact, 'mobile-open': mobileOpen }" @click.capture="focusClickedControl">
+    <a class="skip-link" tabindex="0" href="#workspace-main" @click.prevent="focusMainContent">跳至主要内容</a>
+    <WorkspaceSidebar
+      ref="sidebarRef"
+      :page="page"
+      :nav-page="navPage"
+      :collapsed="collapsed"
+      :narrow="narrow"
+      :mobile-open="mobileOpen"
+      @navigate="navigate"
+      @toggle-sidebar="toggleSidebar"
+      @close-navigation="closeNavigation"
+    />
+
+    <div id="workspace-main" class="workspace-body" role="main" tabindex="-1" :aria-label="workspacePageTitles[visiblePage]" :inert="narrow && mobileOpen">
+      <header v-if="narrow" class="design-topbar">
+        <button ref="menuButton" class="mobile-menu" aria-label="打开功能导航" :aria-expanded="mobileOpen" aria-controls="workspace-navigation" @click="toggleNavigation">☰</button>
+        <span class="mobile-page-label">{{ workspacePageTitles[visiblePage] }}</span>
+      </header>
+      <h1 class="sr-only">{{ workspacePageTitles[visiblePage] }}</h1>
+
+      <KeepAlive :max="8">
+        <DamageCalculator
+          v-if="page === 'calculator' && activeAccountId"
+          :key="`calculator:${projectSessionKey}`"
+          ref="calculator"
+          :account-id="activeAccountId"
+        />
+      </KeepAlive>
+      <KeepAlive :max="8">
+        <DamageAnalysis
+          v-if="(page === 'analysis' || page === 'optimizer') && activeAccountId"
+          :key="`analysis:${projectSessionKey}`"
+          :account-id="activeAccountId"
+          :mode="page === 'optimizer' ? 'optimizer' : 'visualization'"
+          @navigate-calculator="navigate('calculator')"
+          @navigate-analysis="navigate('analysis')"
+          @navigate-timeline="navigate('timeline')"
+        />
+      </KeepAlive>
+      <KeepAlive :max="8">
+        <ArtifactProjection
+          v-if="page === 'projection' && activeAccountId"
+          :key="`projection:${projectSessionKey}`"
+          :account-id="activeAccountId"
+          @navigate-calculator="navigate('calculator')"
+          @navigate-timeline="navigate('timeline')"
+        />
+      </KeepAlive>
+      <KeepAlive :max="8">
+        <DamageReverse
+          v-if="page === 'reverse' && activeAccountId"
+          :key="`reverse:${projectSessionKey}`"
+          :account-id="activeAccountId"
+          @open-in-calculator="openReverseInCalculator"
+        />
+      </KeepAlive>
+      <template v-if="!currentPageDefinition.keepAlive">
+        <TeamLibrary v-if="page === 'team'" ref="teamWorkspace" @inspect="inspectTeamConfiguration" />
+
+        <TimelineAxisWorkspace
+          v-else-if="needsAxis"
+          :key="`${page}:${projectSessionKey}`"
+          ref="axisHost"
+          :narrow="narrow"
+          :title="workspacePageTitles[page]"
+          @navigate-team="navigate('team')"
+          @navigate-settings="openShortcutSettings"
+          @open-analysis="openTimelineAnalysis"
+        />
+
+        <AccountConfigurations
+          v-else-if="page === 'loadouts' || page === 'combinations'"
+          ref="accountConfigurations"
+          :mode="page === 'loadouts' ? 'characters' : 'artifacts'"
+          @edit="editAccountConfiguration"
+        />
+        <AccountLibrary
+          v-else-if="page === 'characters' || page === 'artifacts'"
+          ref="accountLibrary"
+          :page="page === 'characters' ? 'characters' : 'artifacts'"
+          @settings="navigate('account')"
+        />
+
+        <AccountSettings v-else-if="page === 'account'" @navigate="navigate" />
+        <AppSettings v-else />
+      </template>
+
+      <CharacterDetailDialog v-if="activeConfiguration" ref="configurationEditor" v-bind="activeConfiguration" configuration-detail @close="activeConfiguration = undefined" />
+      <component
+        :is="ReferenceDetail"
+        v-for="layer in referenceLayers"
+        :key="layer.id"
+        :target="layer.target"
+        @close="closeReference(layer.id)"
+        @account-changed="invalidateReferences"
+      />
+    </div>
+  </div>
+</template>

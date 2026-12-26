@@ -1,0 +1,225 @@
+import {
+  projectActorBuffSpans,
+  projectGlobalBuffSpans,
+  type ProjectedBuffSpan,
+  type ProjectedGlobalBuffKind,
+} from '@leyline/engine';
+import {
+  definitionKey,
+  type EffectInstance,
+  type Project,
+} from '@leyline/schema';
+import { buffScopeInfo, type CardTone } from '../../../../entities/combat';
+import { resolveBuildBuffDisplayName } from '../actions/timeline-quick-options';
+import { formatTimelineRange, formatTimelineTime, type TimeUnit } from '../../../../entities/project/timeline/timeline-scale';
+import { resolveGlobalBuffLabel, resolveTimelineBuff } from '../../../../entities/project/timeline/buff-edit';
+import { stripSeparatorDot } from '../../../../entities/project/timeline/layers';
+
+export interface ProjectedBuffBar extends Omit<ProjectedBuffSpan, 'matchedGrant' | 'sourceInstance' | 'meta'> {
+  laneId: string;
+  label: string;
+  row: number;
+  meta: ProjectedBuffSpan['meta'] & {
+    ownerName: string;
+    recipientName?: string;
+  };
+}
+
+const GLOBAL_KIND_OWNER_LABELS: Record<ProjectedGlobalBuffKind, string> = {
+  resonance: '元素共鸣',
+  gleam: '月兆满辉',
+  field: '星超导',
+  scene: '场景效果',
+};
+
+function findActorName(project: Project, id: string | undefined): string | undefined {
+  if (!id) return undefined;
+  const actor = project.candidate.actors.find(entry => entry.id === id);
+  return actor?.name ?? actor?.build?.character.identity.name ?? id;
+}
+
+function resolveSpanDisplay(
+  project: Project,
+  span: ProjectedBuffSpan,
+): { label: string; ownerName: string } {
+  const owner = project.candidate.actors.find(actor => actor.id === span.ownerId);
+  const ownerName = owner?.name ?? owner?.build?.character.identity.name ?? span.ownerId;
+  const buffEntry = span.recordId ? project.buffs?.find(entry => entry.id === span.recordId) : undefined;
+  const instance = span.sourceInstance;
+
+  if (span.globalKind) {
+    const buffMeta = buffEntry ? resolveTimelineBuff(project, buffEntry) : null;
+    if (buffMeta?.globalLabel) {
+      const isSuperconduct = span.meta.effectRef?.id === 'reaction.superconduct.physical-resistance';
+      return {
+        label: stripSeparatorDot(buffMeta.globalLabel),
+        ownerName: span.globalKind === 'field' && isSuperconduct ? '超导' : GLOBAL_KIND_OWNER_LABELS[span.globalKind],
+      };
+    }
+    if (instance?.globalKind === 'field') {
+      const isSuperconduct = instance.effect === 'reaction.superconduct.physical-resistance';
+      return {
+        label: stripSeparatorDot(instance.globalLabel || '极星辉域'),
+        ownerName: isSuperconduct ? '超导' : GLOBAL_KIND_OWNER_LABELS.field,
+      };
+    }
+    if (instance?.globalKind) {
+      return {
+        label: stripSeparatorDot(instance.globalLabel || instance.effect),
+        ownerName: GLOBAL_KIND_OWNER_LABELS[instance.globalKind],
+      };
+    }
+    const entityId = instance?.content?.entity;
+    const scene = project.sceneEffects?.find(
+      entry => entry.definition.id === entityId || entry.definition.id === instance?.definition,
+    );
+    if (scene) {
+      return { label: stripSeparatorDot(scene.definition.name), ownerName: GLOBAL_KIND_OWNER_LABELS.scene };
+    }
+    const fallbackId = span.meta.effectRef?.id ?? buffEntry?.buff.id ?? instance?.effect ?? span.id;
+    return {
+      label: stripSeparatorDot(resolveGlobalBuffLabel(fallbackId, fallbackId, ownerName, span.globalKind)),
+      ownerName: GLOBAL_KIND_OWNER_LABELS[span.globalKind],
+    };
+  }
+
+  if (span.matchedGrant) {
+    const info = resolveBuildBuffDisplayName(span.matchedGrant, ownerName);
+    return { label: stripSeparatorDot(info.label), ownerName };
+  }
+  const entityId = instance?.content?.entity;
+  if (owner?.build && entityId) {
+    if (owner.build.character.id === entityId) return { label: `${ownerName} 增益`, ownerName };
+    if (owner.build.weapon?.id === entityId) return { label: stripSeparatorDot(owner.build.weapon.name), ownerName };
+    const set = owner.build.sets.find(entry => entry.id === entityId);
+    if (set) return { label: stripSeparatorDot(set.name), ownerName };
+  }
+  const scene = project.sceneEffects?.find(
+    entry => entry.definition.id === entityId || entry.definition.id === instance?.definition,
+  );
+  if (scene) return { label: stripSeparatorDot(scene.definition.name), ownerName: GLOBAL_KIND_OWNER_LABELS.scene };
+  return {
+    label: stripSeparatorDot(buffEntry?.buff.id ?? instance?.effect ?? span.meta.effectRef?.id ?? span.id),
+    ownerName,
+  };
+}
+
+function packBuffBarRows(bars: ProjectedBuffBar[]): { bars: ProjectedBuffBar[]; rowCount: number } {
+  const timed = bars
+    .filter(bar => !bar.meta.permanent)
+    .sort((a, b) => a.startMs - b.startMs || b.endMs - a.endMs || a.label.localeCompare(b.label));
+  const permanent = bars
+    .filter(bar => bar.meta.permanent)
+    .sort((a, b) => a.category.localeCompare(b.category) || a.label.localeCompare(b.label));
+  const rowEnds: number[] = [];
+  const preferredRowByBuffKey = new Map<string, number>();
+
+  for (const bar of timed) {
+    const buffKey = `${bar.ownerId}|${bar.recipientId}|${bar.meta.effectRef ? definitionKey(bar.meta.effectRef) : bar.label}`;
+    const preferred = preferredRowByBuffKey.get(buffKey);
+    let row = preferred !== undefined && rowEnds[preferred] <= bar.startMs
+      ? preferred
+      : rowEnds.findIndex(end => end <= bar.startMs);
+    if (row === -1) {
+      row = rowEnds.length;
+      rowEnds.push(bar.endMs);
+    } else {
+      rowEnds[row] = bar.endMs;
+    }
+    bar.row = row;
+    preferredRowByBuffKey.set(buffKey, row);
+  }
+  let nextPermanentRow = rowEnds.length;
+  for (const bar of permanent) bar.row = nextPermanentRow++;
+  return { bars: [...timed, ...permanent], rowCount: Math.max(1, nextPermanentRow) };
+}
+
+function spanToProjectedBar(project: Project, span: ProjectedBuffSpan, laneId: string): ProjectedBuffBar {
+  const { label, ownerName } = resolveSpanDisplay(project, span);
+  const needsRecipientName = !span.globalKind
+    && (span.meta.supportsRecipient || span.scope === 'on-field' || span.scope === 'specific');
+  const { matchedGrant: _g, sourceInstance: _i, meta, ...rest } = span;
+  return {
+    ...rest,
+    laneId,
+    label,
+    row: 0,
+    meta: { ownerName, ...(needsRecipientName ? { recipientName: findActorName(project, span.recipientId) } : {}), ...meta },
+  };
+}
+
+/** Projects team-wide global effects (resonances, moonsign gleam, scene effects) onto the top-level Global Buffs lane. */
+export function projectGlobalBuffBars(
+  project: Project,
+  instances: readonly EffectInstance[],
+  durationMs: number,
+  showPermanent = false,
+): { bars: ProjectedBuffBar[]; rowCount: number } {
+  const spans = projectGlobalBuffSpans(project, instances, durationMs, showPermanent);
+  return packBuffBarRows(spans.map(span => spanToProjectedBar(project, span, 'global')));
+}
+
+/** Projects character/equipment buffs onto provider (`ownerId`) or recipient (`recipientId`) lanes. */
+export function mergeBuffInstances(
+  project: Project,
+  instances: readonly EffectInstance[],
+  laneActorId: string,
+  options: { durationMs?: number; showPermanent?: boolean } = {},
+): { bars: ProjectedBuffBar[]; rowCount: number } {
+  const spans = projectActorBuffSpans(project, instances, laneActorId, options);
+  return packBuffBarRows(spans.map(span => spanToProjectedBar(project, span, laneActorId)));
+}
+
+export function isBuffBarEditable(bar: ProjectedBuffBar, locked: boolean): boolean {
+  return Boolean(!locked && !bar.meta.permanent && bar.meta.isConfirmedRecord && bar.recordId);
+}
+
+export function isBuffBarPending(bar: ProjectedBuffBar): boolean {
+  return !bar.disabled && !bar.meta.permanent && Boolean(bar.meta.unconfirmed || (!bar.meta.isConfirmedRecord && bar.meta.requiresApplication));
+}
+
+export function buffBarScopeBadge(bar: ProjectedBuffBar): { label: string; tone: CardTone } | null {
+  if (bar.globalKind) {
+    if (bar.globalKind === 'field') return { label: '领域', tone: 'cryo' };
+    if (bar.scope === 'target') return { label: '怪物', tone: 'pyro' };
+    if (bar.globalKind === 'resonance') return { label: '共鸣', tone: 'anemo' };
+    if (bar.globalKind === 'gleam') return { label: '满辉', tone: 'hydro' };
+    return { label: '场景', tone: 'electro' };
+  }
+  if (bar.scope === 'owner') return null;
+  return buffScopeInfo(bar.scope) ?? null;
+}
+
+export function buffBarDisplayLabel(bar: ProjectedBuffBar): string {
+  if (!bar.globalKind && bar.laneId !== 'global' && bar.ownerId !== bar.laneId && bar.meta.ownerName && !bar.label.startsWith(bar.meta.ownerName)) {
+    return `${bar.meta.ownerName} ${bar.label}`;
+  }
+  return bar.label;
+}
+
+export function formatBuffBarTooltip(
+  bar: ProjectedBuffBar,
+  range: { startMs: number; endMs: number },
+  locked: boolean,
+  unit: TimeUnit = 's',
+  fps = 60,
+): string {
+  const badge = buffBarScopeBadge(bar);
+  const scopeText = badge ? badge.label : '自身';
+  const stateText = bar.disabled ? '已禁用' : bar.meta.permanent ? '常驻生效' : isBuffBarPending(bar) ? '未启用' : '生效中';
+  const stackText = bar.meta.stacks !== undefined ? ` ${bar.meta.stacks}${bar.meta.maxStacks ? `/${bar.meta.maxStacks}` : ''}层` : '';
+  const providerLine = !bar.globalKind && bar.ownerId !== bar.laneId
+    ? `来源：${bar.meta.ownerName} → 受益者：${bar.meta.recipientName ?? bar.laneId}`
+    : '';
+  const editable = isBuffBarEditable(bar, locked);
+  return [
+    `${buffBarDisplayLabel(bar)}（${scopeText} ${stateText}${stackText}）`,
+    ...(providerLine ? [providerLine] : []),
+    bar.meta.permanent
+      ? '常驻全轴覆盖'
+      : `${formatTimelineRange(range.startMs, range.endMs, unit, fps)}（${formatTimelineTime(Math.max(0, range.endMs - range.startMs), unit, fps)}）`,
+    editable
+      ? (bar.meta.supportsRecipient ? '拖动平移或拖至其他队员轨切换受益人，拖动边缘调时，右键拆分/快捷操作' : '拖动移动，拖动边缘调整作用时间，右键快捷操作')
+      : '点击查看详情 / 右键快捷操作',
+  ].join('\n');
+}

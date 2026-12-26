@@ -12,6 +12,7 @@ import { buildCritBalanceHeatmap, buildTeamStatHeatmap } from './charts/chart-se
 import EChartCanvas from '../../shared/charts/EChartCanvas.vue';
 import { buildCritHeatmapOption, buildTeamStatHeatmapOption } from './charts/matrix-options';
 import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
+import type { ChartTone } from '../../shared/lib/workbench-labels';
 import StatGainCurveChart from './StatGainCurveChart.vue';
 import {
   barWidth,
@@ -21,7 +22,6 @@ import {
   preferredTone,
   rankRowTooltip,
   statLabel,
-  type ElementTone,
   type StatGainCritMode,
 } from './charts/stat-gain-chart';
 
@@ -180,11 +180,11 @@ const statToneMap = computed(() =>
   buildStatToneMap(sortedEntries.value, topChartEntries.value),
 );
 
-function statTone(stat: MarginalStatKey): ElementTone {
+function statTone(stat: MarginalStatKey): ChartTone {
   return statToneMap.value.get(stat) ?? preferredTone[stat];
 }
 
-function teamRowTone(row: TeamRankRow): ElementTone {
+function teamRowTone(row: TeamRankRow): ChartTone {
   if (row.actorId === activeActorBreakdown.value?.actorId) {
     return statTone(row.entry.stat);
   }

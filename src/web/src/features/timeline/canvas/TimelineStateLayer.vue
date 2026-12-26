@@ -1,0 +1,187 @@
+<script setup lang="ts">
+import { computed } from 'vue';
+import type { Element } from '@leyline/schema';
+import {
+  formatTimelineRange,
+  resolveClipVisualSpans,
+  type ProjectedStateItem,
+  type TimelineOrientation,
+  type TimeUnit,
+} from '../domain';
+
+const props = withDefaults(defineProps<{
+  orientation: TimelineOrientation;
+  actorId: string;
+  actorName: string;
+  element: Element;
+  items: readonly ProjectedStateItem[];
+  selectedStateItemId?: string;
+  locked?: boolean;
+  timeUnit?: TimeUnit;
+  fps?: number;
+  pxAt: (ms: number) => number;
+  previewIntervalRange: (key: string | undefined, baseStartMs: number, baseEndMs: number) => { startMs: number; endMs: number };
+}>(), {
+  selectedStateItemId: '',
+  locked: false,
+  timeUnit: 's',
+  fps: 60,
+});
+
+const emit = defineEmits<{
+  'select-state': [item: ProjectedStateItem];
+  'state-dragstart': [event: PointerEvent, item: ProjectedStateItem];
+  'state-resizestart': [event: PointerEvent, item: ProjectedStateItem, edge: 'start' | 'end'];
+  'context-state': [event: MouseEvent, item: ProjectedStateItem];
+}>();
+
+function previewKey(item: ProjectedStateItem): string {
+  return item.overrideId ?? item.id;
+}
+
+function effectiveRange(item: ProjectedStateItem): { startMs: number; endMs: number } {
+  return props.previewIntervalRange(previewKey(item), item.startMs, item.endMs);
+}
+
+const visualSpans = computed(() =>
+  resolveClipVisualSpans(
+    props.items.map(item => {
+      const range = effectiveRange(item);
+      return {
+        id: item.id,
+        row: item.row,
+        startPx: props.pxAt(range.startMs),
+        endPx: props.pxAt(range.endMs),
+      };
+    }),
+    {
+      minUnconstrainedPx: props.orientation === 'horizontal' ? 28 : 24,
+      minCrowdedPx: 1,
+    },
+  ),
+);
+
+function posPx(item: ProjectedStateItem): number {
+  return props.pxAt(effectiveRange(item).startMs);
+}
+
+function spanPx(item: ProjectedStateItem): number {
+  return visualSpans.value.get(item.id) ?? (props.orientation === 'horizontal' ? 28 : 24);
+}
+
+function isSelected(item: ProjectedStateItem): boolean {
+  return Boolean(props.selectedStateItemId && props.selectedStateItemId === item.id);
+}
+
+function showValueBadge(item: ProjectedStateItem): boolean {
+  return item.variable.type.kind !== 'boolean' || item.value?.value !== true;
+}
+
+function itemTooltip(item: ProjectedStateItem): string {
+  const range = effectiveRange(item);
+  const timeText = formatTimelineRange(range.startMs, range.endMs, props.timeUnit, props.fps);
+  const hint = props.locked ? '状态层已锁定' : '拖拽移动或拖动边缘调时长 (Alt 精确 1ms) 右键菜单';
+  return `${props.actorName} ${item.label}\n${timeText}\n${hint}`;
+}
+</script>
+
+<template>
+  <template v-if="orientation === 'horizontal'">
+    <div
+      v-for="item in items"
+      :key="item.id"
+      class="state-bar interactive"
+      :class="{
+        selected: isSelected(item),
+        editable: !locked,
+        locked,
+        compact: spanPx(item) < 62,
+        micro: spanPx(item) < 22,
+      }"
+      :data-element="element"
+      :data-state-id="item.id"
+      :style="{
+        left: `${posPx(item)}px`,
+        top: `${8 + item.row * 34}px`,
+        width: `${spanPx(item)}px`,
+      }"
+      role="button"
+      tabindex="0"
+      :aria-label="`选择状态 ${item.label}`"
+      :aria-pressed="isSelected(item)"
+      :title="itemTooltip(item)"
+      @click.stop="emit('select-state', item)"
+      @keydown.enter.prevent.stop="emit('select-state', item)"
+      @keydown.space.prevent.stop="emit('select-state', item)"
+      @pointerdown="!locked ? emit('state-dragstart', $event, item) : undefined"
+      @contextmenu.prevent.stop="emit('context-state', $event, item)"
+      @dragstart.prevent
+    >
+      <span
+        v-if="!locked"
+        class="state-resize-handle left"
+        title="拖动调整开始时间"
+        @pointerdown.stop="emit('state-resizestart', $event, item, 'start')"
+      ></span>
+      <span class="state-label">{{ item.variable.label }}</span>
+      <span
+        v-if="showValueBadge(item) && spanPx(item) >= 48"
+        class="state-badge"
+        data-ui-badge="mini"
+      >{{ item.valueText }}</span>
+      <span
+        v-if="!locked"
+        class="state-resize-handle right"
+        title="拖动调整结束时间"
+        @pointerdown.stop="emit('state-resizestart', $event, item, 'end')"
+      ></span>
+    </div>
+  </template>
+
+  <template v-else>
+    <div
+      v-for="item in items"
+      :key="item.id"
+      class="state-strip-v interactive"
+      :class="{
+        selected: isSelected(item),
+        editable: !locked,
+        locked,
+        compact: spanPx(item) < 42,
+        micro: spanPx(item) < 22,
+      }"
+      :data-element="element"
+      :data-state-id="item.id"
+      :style="{
+        top: `${posPx(item)}px`,
+        left: `${6 + item.row * 30}px`,
+        height: `${spanPx(item)}px`,
+      }"
+      role="button"
+      tabindex="0"
+      :aria-label="`选择状态 ${item.label}`"
+      :aria-pressed="isSelected(item)"
+      :title="itemTooltip(item)"
+      @click.stop="emit('select-state', item)"
+      @keydown.enter.prevent.stop="emit('select-state', item)"
+      @keydown.space.prevent.stop="emit('select-state', item)"
+      @pointerdown="!locked ? emit('state-dragstart', $event, item) : undefined"
+      @contextmenu.prevent.stop="emit('context-state', $event, item)"
+      @dragstart.prevent
+    >
+      <span
+        v-if="!locked"
+        class="state-resize-handle top"
+        title="拖动调整开始时间"
+        @pointerdown.stop="emit('state-resizestart', $event, item, 'start')"
+      ></span>
+      <span class="v-state-label">{{ item.label }}</span>
+      <span
+        v-if="!locked"
+        class="state-resize-handle bottom"
+        title="拖动调整结束时间"
+        @pointerdown.stop="emit('state-resizestart', $event, item, 'end')"
+      ></span>
+    </div>
+  </template>
+</template>

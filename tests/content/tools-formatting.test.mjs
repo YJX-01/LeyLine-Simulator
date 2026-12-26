@@ -27,7 +27,7 @@ test('isFormattingTarget matches src, tools/{scripts,lib} .mjs, and tests/{ts,mj
   assert.equal(isFormattingTarget('src/schema/src/version.ts'), true);
   assert.equal(isFormattingTarget('src/game-data/src/index.ts'), true);
   assert.equal(isFormattingTarget('src/engine/src/index.ts'), true);
-  assert.equal(isFormattingTarget('src/web/src/App.vue'), true);
+  assert.equal(isFormattingTarget('src/web/src/app/App.vue'), true);
   assert.equal(isFormattingTarget('src/web/src/shared/styles/base.css'), true);
   assert.equal(isFormattingTarget('tools/scripts/checks/format-code.mjs'), true);
   assert.equal(isFormattingTarget('tools/lib/checks/formatting.mjs'), true);
@@ -223,43 +223,78 @@ test('checkEngineAnalysisDependency enforces foundation and peer-domain boundari
   assert.ok(issues.every(issue => /analysis (?:foundation|peer domain)/.test(issue.message)));
 });
 
-test('checkWebLayerDirection enforces downward direction across shared, entities, features, and pages', () => {
+test('checkWebLayerDirection enforces the permanent 5-layer DAG across app, features, entities, shared, and workers', () => {
   const allowed = [
-    ['src/web/src/App.vue', 'src/web/src/pages/WorkspaceShell.vue'],
-    ['src/web/src/pages/WorkspaceShell.vue', 'src/web/src/features/analysis/DamageAnalysis.vue'],
+    ['src/web/src/app/App.vue', 'src/web/src/app/WorkspaceShell.vue'],
+    ['src/web/src/app/WorkspaceShell.vue', 'src/web/src/features/analysis/DamageAnalysis.vue'],
+    ['src/web/src/app/WorkspaceShell.vue', 'src/web/src/entities/account/characters/CharacterDetailDialog.vue'],
+    ['src/web/src/app/WorkspaceSidebar.vue', 'src/web/src/shared/ui/GameIcon.vue'],
     ['src/web/src/workers/analysis.worker.ts', 'src/web/src/features/analysis/visualization.ts'],
-    ['src/web/src/pages/teams/TeamLibrary.vue', 'src/web/src/components/ui/WorkspaceSidebar.vue'],
-    ['src/web/src/shared/ui/GameIcon.vue', 'src/web/src/shared/lib/character-info.ts'],
-    ['src/web/src/entities/combat/ui/CalculatorDamageCard.vue', 'src/web/src/shared/ui/GameIcon.vue'],
-    ['src/web/src/entities/account/model/calculator-snapshot.ts', 'src/web/src/entities/combat/project/hydration.ts'],
+    ['src/web/src/features/account/AccountLibrary.vue', 'src/web/src/features/account/import/MonaImport.vue'],
+    ['src/web/src/features/analysis/DamageAnalysis.vue', 'src/web/src/entities/project/analysis/types.ts'],
     ['src/web/src/entities/project/timeline/hit-diagnosis.ts', 'src/web/src/entities/combat/index.ts'],
     ['src/web/src/entities/project/teams/TeamCard.vue', 'src/web/src/entities/account/model/team-members.ts'],
-    ['src/web/src/features/analysis/DamageAnalysis.vue', 'src/web/src/entities/project/analysis/types.ts'],
+    ['src/web/src/entities/account/model/calculator-snapshot.ts', 'src/web/src/entities/combat/project/hydration.ts'],
+    ['src/web/src/entities/combat/ui/CalculatorDamageCard.vue', 'src/web/src/shared/ui/GameIcon.vue'],
+    ['src/web/src/shared/ui/GameIcon.vue', 'src/web/src/shared/lib/character-info.ts'],
+    ['src/web/src/shared/ui/ToastViewport.vue', 'src/web/src/shared/platform/local-storage.ts'],
+    ['src/web/src/shared/charts/EChartCanvas.vue', 'src/web/src/shared/platform/local-storage.ts'],
+    ['src/web/src/shared/platform/local-storage.ts', 'src/web/src/shared/lib/storage-key.ts'],
   ];
   assert.deepEqual(collectRuleIssues(checkWebLayerDirection, allowed), []);
 
-  const rejectedPages = [
-    ['src/web/src/components/ui/Card.vue', 'src/web/src/pages/teams/TeamLibrary.vue'],
-    ['src/web/src/features/reverse/DamageReverse.vue', 'src/web/src/pages/teams/TeamLibrary.vue'],
-    ['src/web/src/components/ui/WorkspaceSidebar.vue', 'src/web/src/pages/workspace/workspace-pages.ts'],
-    ['src/web/src/shared/ui/GameIcon.vue', 'src/web/src/pages/teams/TeamLibrary.vue'],
-    ['src/web/src/entities/combat/ui/CalculatorDamageCard.vue', 'src/web/src/pages/teams/TeamLibrary.vue'],
-    ['src/web/src/entities/account/artifacts/ArtifactSummary.vue', 'src/web/src/pages/teams/TeamLibrary.vue'],
-    ['src/web/src/entities/project/teams/TeamCard.vue', 'src/web/src/pages/teams/TeamLibrary.vue'],
+  const rejectedApp = [
+    ['src/web/src/features/reverse/DamageReverse.vue', 'src/web/src/app/WorkspaceShell.vue'],
+    ['src/web/src/entities/project/teams/TeamCard.vue', 'src/web/src/app/routes.ts'],
+    ['src/web/src/entities/account/artifacts/ArtifactSummary.vue', 'src/web/src/app/routes.ts'],
+    ['src/web/src/entities/combat/ui/CalculatorDamageCard.vue', 'src/web/src/app/routes.ts'],
+    ['src/web/src/shared/ui/GameIcon.vue', 'src/web/src/app/WorkspaceSidebar.vue'],
+    ['src/web/src/shared/platform/local-storage.ts', 'src/web/src/app/routes.ts'],
+    ['src/web/src/shared/lib/character-info.ts', 'src/web/src/app/routes.ts'],
+    ['src/web/src/workers/analysis.worker.ts', 'src/web/src/app/routes.ts'],
   ];
-  const pageIssues = collectRuleIssues(checkWebLayerDirection, rejectedPages);
-  assert.equal(pageIssues.length, rejectedPages.length);
-  assert.ok(pageIssues.every(issue => issue.message.includes('cannot back-import into pages/')));
+  const appIssues = collectRuleIssues(checkWebLayerDirection, rejectedApp);
+  assert.equal(appIssues.length, rejectedApp.length);
+  assert.ok(appIssues.every(issue => issue.message.includes('cannot back-import into app/')));
+
+  const rejectedCrossFeature = [
+    ['src/web/src/features/analysis/DamageAnalysis.vue', 'src/web/src/features/projection/types.ts'],
+    ['src/web/src/features/reverse/DamageReverse.vue', 'src/web/src/features/calculator/DamageCalculator.vue'],
+  ];
+  const crossFeatureIssues = collectRuleIssues(checkWebLayerDirection, rejectedCrossFeature);
+  assert.equal(crossFeatureIssues.length, rejectedCrossFeature.length);
+  assert.ok(crossFeatureIssues.every(issue => /features\/[^/]+ cannot import from features\//.test(issue.message)));
+
+  const rejectedFromProject = [
+    ['src/web/src/entities/project/timeline/index.ts', 'src/web/src/features/analysis/types.ts'],
+    ['src/web/src/entities/project/analysis/types.ts', 'src/web/src/features/projection/types.ts'],
+  ];
+  const fromProjectIssues = collectRuleIssues(checkWebLayerDirection, rejectedFromProject);
+  assert.equal(fromProjectIssues.length, rejectedFromProject.length);
+  assert.ok(fromProjectIssues.every(issue => issue.message.includes('entities/project/ cannot import')));
+
+  const rejectedFromAccount = [
+    ['src/web/src/entities/account/model/account.ts', 'src/web/src/entities/project/timeline/index.ts'],
+    ['src/web/src/entities/account/artifacts/ArtifactSummary.vue', 'src/web/src/features/analysis/types.ts'],
+  ];
+  const fromAccountIssues = collectRuleIssues(checkWebLayerDirection, rejectedFromAccount);
+  assert.equal(fromAccountIssues.length, rejectedFromAccount.length);
+  assert.ok(fromAccountIssues.every(issue => issue.message.includes('entities/account/ cannot import')));
+
+  const rejectedFromCombat = [
+    ['src/web/src/entities/combat/hits/index.ts', 'src/web/src/entities/account/model/account.ts'],
+    ['src/web/src/entities/combat/ui/CalculatorBuffCard.vue', 'src/web/src/entities/project/timeline/index.ts'],
+    ['src/web/src/entities/combat/factors/index.ts', 'src/web/src/features/analysis/types.ts'],
+  ];
+  const fromCombatIssues = collectRuleIssues(checkWebLayerDirection, rejectedFromCombat);
+  assert.equal(fromCombatIssues.length, rejectedFromCombat.length);
+  assert.ok(fromCombatIssues.every(issue => issue.message.includes('entities/combat/ cannot import')));
 
   const rejectedFromShared = [
     ['src/web/src/shared/ui/Card.vue', 'src/web/src/entities/combat/index.ts'],
     ['src/web/src/shared/lib/helper.ts', 'src/web/src/entities/account/model/account.ts'],
     ['src/web/src/shared/platform/local-storage.ts', 'src/web/src/entities/project/stores/timeline-storage.ts'],
     ['src/web/src/shared/charts/EChartCanvas.vue', 'src/web/src/features/analysis/chart.ts'],
-    ['src/web/src/shared/lib/helper.ts', 'src/web/src/components/ui/WorkspaceSidebar.vue'],
-    ['src/web/src/shared/lib/helper.ts', 'src/web/src/composables/useView.ts'],
-    ['src/web/src/shared/lib/helper.ts', 'src/web/src/domain/timeline/index.ts'],
-    ['src/web/src/shared/lib/helper.ts', 'src/web/src/stores/app/app-store.ts'],
   ];
   const fromSharedIssues = collectRuleIssues(checkWebLayerDirection, rejectedFromShared);
   assert.equal(fromSharedIssues.length, rejectedFromShared.length);
@@ -273,48 +308,23 @@ test('checkWebLayerDirection enforces downward direction across shared, entities
   assert.equal(fromPlatformIssues.length, rejectedFromPlatform.length);
   assert.ok(fromPlatformIssues.every(issue => issue.message.includes('shared/platform/ cannot import')));
 
-  const rejectedFromCombat = [
-    ['src/web/src/entities/combat/hits/index.ts', 'src/web/src/entities/account/model/account.ts'],
-    ['src/web/src/entities/combat/ui/CalculatorBuffCard.vue', 'src/web/src/entities/project/timeline/index.ts'],
-    ['src/web/src/entities/combat/factors/index.ts', 'src/web/src/features/analysis/types.ts'],
-    ['src/web/src/entities/combat/panel/index.ts', 'src/web/src/components/ui/Card.vue'],
-    ['src/web/src/entities/combat/panel/index.ts', 'src/web/src/domain/timeline/index.ts'],
+  const rejectedWorkers = [
+    ['src/web/src/shared/lib/helper.ts', 'src/web/src/workers/analysis.worker.ts'],
+    ['src/web/src/entities/account/model/account.ts', 'src/web/src/workers/timeline.worker.ts'],
+    ['src/web/src/features/analysis/DamageAnalysis.vue', 'src/web/src/workers/analysis.worker.ts'],
   ];
-  const fromCombatIssues = collectRuleIssues(checkWebLayerDirection, rejectedFromCombat);
-  assert.equal(fromCombatIssues.length, rejectedFromCombat.length);
-  assert.ok(fromCombatIssues.every(issue => issue.message.includes('entities/combat/ cannot import')));
+  const workerIssues = collectRuleIssues(checkWebLayerDirection, rejectedWorkers);
+  assert.equal(workerIssues.length, rejectedWorkers.length);
+  assert.ok(workerIssues.every(issue => issue.message.includes('workers')));
 
-  const rejectedFromAccount = [
-    ['src/web/src/entities/account/model/account.ts', 'src/web/src/entities/project/timeline/index.ts'],
-    ['src/web/src/entities/account/artifacts/ArtifactSummary.vue', 'src/web/src/features/analysis/types.ts'],
-    ['src/web/src/entities/account/model/account.ts', 'src/web/src/components/ui/Card.vue'],
-    ['src/web/src/entities/account/model/account.ts', 'src/web/src/composables/useView.ts'],
-    ['src/web/src/entities/account/model/account.ts', 'src/web/src/stores/app/app-store.ts'],
-    ['src/web/src/entities/account/model/account.ts', 'src/web/src/domain/timeline/index.ts'],
+  const rejectedFromLib = [
+    ['src/web/src/shared/lib/character-info.ts', 'src/web/src/shared/ui/GameIcon.vue'],
+    ['src/web/src/shared/lib/formula-tree.ts', 'src/web/src/shared/charts/EChartCanvas.vue'],
+    ['src/web/src/shared/lib/workbench-labels.ts', 'src/web/src/shared/platform/local-storage.ts'],
   ];
-  const fromAccountIssues = collectRuleIssues(checkWebLayerDirection, rejectedFromAccount);
-  assert.equal(fromAccountIssues.length, rejectedFromAccount.length);
-  assert.ok(fromAccountIssues.every(issue => issue.message.includes('entities/account/ cannot import')));
-
-  const rejectedFromProject = [
-    ['src/web/src/entities/project/timeline/index.ts', 'src/web/src/features/analysis/types.ts'],
-    ['src/web/src/entities/project/analysis/types.ts', 'src/web/src/features/projection/types.ts'],
-    ['src/web/src/entities/project/stores/timeline-project.ts', 'src/web/src/components/ui/Card.vue'],
-    ['src/web/src/entities/project/stores/timeline-project.ts', 'src/web/src/stores/app/app-store.ts'],
-  ];
-  const fromProjectIssues = collectRuleIssues(checkWebLayerDirection, rejectedFromProject);
-  assert.equal(fromProjectIssues.length, rejectedFromProject.length);
-  assert.ok(fromProjectIssues.every(issue => issue.message.includes('entities/project/ cannot import')));
-
-  const rejectedSharedToFeature = [
-    ['src/web/src/components/ui/Card.vue', 'src/web/src/features/analysis/chart.ts'],
-    ['src/web/src/composables/useView.ts', 'src/web/src/features/analysis/state.ts'],
-    ['src/web/src/domain/timeline/calc.ts', 'src/web/src/features/analysis/metrics.ts'],
-    ['src/web/src/stores/app/app-store.ts', 'src/web/src/features/analysis/helpers.ts'],
-  ];
-  const sharedIssues = collectRuleIssues(checkWebLayerDirection, rejectedSharedToFeature);
-  assert.equal(sharedIssues.length, rejectedSharedToFeature.length);
-  assert.ok(sharedIssues.every(issue => issue.message.includes('shared layer cannot import from features/')));
+  const fromLibIssues = collectRuleIssues(checkWebLayerDirection, rejectedFromLib);
+  assert.equal(fromLibIssues.length, rejectedFromLib.length);
+  assert.ok(fromLibIssues.every(issue => issue.message.includes('shared/lib/ cannot import')));
 });
 
 test('checkWebCssFile rejects stray CSS files outside src/web/src/shared/styles/', () => {
