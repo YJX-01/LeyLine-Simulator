@@ -6,7 +6,7 @@ import {
   type OptimizerSetConstraint,
 } from '@leyline/engine';
 import type { Build, DamageCalculatorDocument, StatKey } from '@leyline/schema';
-import { useArtifactOptimizer } from '../../composables/analysis/use-artifact-optimizer';
+import { useArtifactOptimizer } from './use-artifact-optimizer';
 import type { AccountArtifact, AccountCharacter } from '../../domain/account/account';
 import { loadAccountGameData } from '../../domain/account/account-presentation';
 import { collectEquippedOutsideTeamIds, filterOptimizationCandidates } from '../../domain/analysis/optimization';

@@ -206,7 +206,7 @@ function checkRelativeImport(from, specifier, target, source, test, configFiles)
     && target.startsWith('src/web/src/') && !target.startsWith('src/web/src/domain/');
   if (violatesDomain) fail(from, `domain modules cannot depend on UI, state, or lifecycle modules: ${specifier}`);
   const crossesDomainCalc = !test
-    && /^src\/web\/src\/domain\/(?:timeline|analysis)\//.test(from)
+    && /^src\/web\/src\/(?:domain\/(?:timeline|analysis)|features)\//.test(from)
     && target.startsWith('src/web/src/domain/calculator/') && target !== 'src/web/src/domain/calculator/index.ts';
   if (crossesDomainCalc) fail(from, `cross-subdomain import must use domain/calculator barrel: ${specifier}`);
   const fromFeature = /^src\/web\/src\/features\/([^/]+)\//.exec(from)?.[1];

@@ -9,9 +9,9 @@ import type {
 } from '@leyline/engine';
 import { buildCritBalanceHeatmap, buildTeamStatHeatmap } from '../../domain/analysis/chart-series';
 import type { ActorMarginalBreakdown } from '../../domain/analysis/types';
-import EChartCanvas from '../charts/EChartCanvas.vue';
-import { buildCritHeatmapOption, buildTeamStatHeatmapOption } from '../charts/matrix-options';
-import ChoiceGroup from '../ui/ChoiceGroup.vue';
+import EChartCanvas from '../../components/charts/EChartCanvas.vue';
+import { buildCritHeatmapOption, buildTeamStatHeatmapOption } from '../../components/charts/matrix-options';
+import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';
 import StatGainCurveChart from './StatGainCurveChart.vue';
 import {
   barWidth,
@@ -23,7 +23,7 @@ import {
   statLabel,
   type ElementTone,
   type StatGainCritMode,
-} from './stat-gain-chart';
+} from '../../components/charts/stat-gain-chart';
 
 const TEAM_VIEW_ID = '__team__';
 const TEAM_RANK_LIMIT = 12;

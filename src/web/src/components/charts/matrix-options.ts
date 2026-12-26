@@ -17,7 +17,7 @@ import {
   toneLight,
   verticalGradient,
 } from './echarts-theme';
-import { statLabel, type ElementTone } from '../analysis/stat-gain-chart';
+import { statLabel, type ElementTone } from './stat-gain-chart';
 
 export function buildStatGainCurveOption(
   entries: readonly SubstatMarginalResult['entries'][number][],

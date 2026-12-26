@@ -12,16 +12,16 @@ import {
 import { formatExpected } from '../../domain/calculator';
 import type { FormulaNode } from '../../domain/shared/formula-tree';
 import type { TimelineDamageSelectionSummary } from '../../domain/timeline';
-import EChartCanvas from '../charts/EChartCanvas.vue';
+import EChartCanvas from '../../components/charts/EChartCanvas.vue';
 import {
   buildDonutOption,
   buildSankeyOption,
   buildSunburstOption,
   buildTreemapOption,
   formatZoneCenterValue,
-} from '../charts/composition-options';
-import { formatCompactDamage } from '../charts/echarts-theme';
-import ChoiceGroup from '../ui/ChoiceGroup.vue';
+} from '../../components/charts/composition-options';
+import { formatCompactDamage } from '../../components/charts/echarts-theme';
+import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';
 
 type MultiChartView = 'donut' | 'sunburst' | 'sankey' | 'treemap' | 'list';
 type SingleChartView = 'sankey' | 'donut' | 'treemap';

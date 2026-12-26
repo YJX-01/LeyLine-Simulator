@@ -18,16 +18,16 @@ import {
   type CalculatorBuffCard,
   type CalculatorBuffGroup,
 } from '../../domain/calculator';
-import { linkedBuffCards } from '../../domain/analysis/reverse-damage';
+import { linkedBuffCards } from './reverse-damage';
 import type { ReverseBuffConstraint, ReverseBuffLockState } from '../../domain/analysis/types';
 import { buffEnumLabel } from '../../domain/shared/workbench-labels';
 import { unwrapReactivePlain } from '../../composables/ui/clone-reactive';
 import '../../styles/domain-calculator.css';
-import CalculatorChoiceCard from '../calculator/CalculatorChoiceCard.vue';
-import ChoiceGroup from '../ui/ChoiceGroup.vue';
-import GameIcon from '../ui/GameIcon.vue';
-import GroupedPickerDialog from '../ui/GroupedPickerDialog.vue';
-import NumberStepper from '../ui/NumberStepper.vue';
+import CalculatorChoiceCard from '../../components/calculator/CalculatorChoiceCard.vue';
+import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';
+import GameIcon from '../../components/ui/GameIcon.vue';
+import GroupedPickerDialog from '../../components/ui/GroupedPickerDialog.vue';
+import NumberStepper from '../../components/ui/NumberStepper.vue';
 
 const props = defineProps<{
   groups: readonly CalculatorBuffGroup[];

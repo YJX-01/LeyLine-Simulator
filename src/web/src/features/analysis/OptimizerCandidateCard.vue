@@ -4,9 +4,9 @@ import type { Build } from '@leyline/schema';
 import { formatGameStat } from '../../domain/account/account-presentation';
 import type { AnalysisSourceKind, OptimizationCandidateView } from '../../domain/analysis/types';
 import { formatExpected } from '../../domain/calculator';
-import ArtifactSetSummary from '../account/artifacts/ArtifactSetSummary.vue';
-import EquipmentStrip from '../account/artifacts/EquipmentStrip.vue';
-import StatLabel from '../ui/StatLabel.vue';
+import ArtifactSetSummary from '../../components/account/artifacts/ArtifactSetSummary.vue';
+import EquipmentStrip from '../../components/account/artifacts/EquipmentStrip.vue';
+import StatLabel from '../../components/ui/StatLabel.vue';
 import {
   deltaToneClass,
   exactDamageTooltip,

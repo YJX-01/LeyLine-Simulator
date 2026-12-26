@@ -3,9 +3,9 @@ import { computed, ref } from 'vue';
 import type { EffectAttributionResult } from '@leyline/engine';
 import { buildBuffChordGraph, type BuffChordMode } from '../../domain/analysis/chart-series';
 import type { TimelineDamageSelectionSummary } from '../../domain/timeline';
-import EChartCanvas from '../charts/EChartCanvas.vue';
-import { buildBuffChordOption } from '../charts/matrix-options';
-import ChoiceGroup from '../ui/ChoiceGroup.vue';
+import EChartCanvas from '../../components/charts/EChartCanvas.vue';
+import { buildBuffChordOption } from '../../components/charts/matrix-options';
+import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';
 
 const props = withDefaults(defineProps<{
   result?: EffectAttributionResult | null;

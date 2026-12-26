@@ -6,7 +6,7 @@ import {
   reorderAnalysisPanel,
   type AnalysisPanelId,
 } from '../../domain/analysis/panel-order';
-import WorkbenchDialog from '../ui/WorkbenchDialog.vue';
+import WorkbenchDialog from '../../components/ui/WorkbenchDialog.vue';
 
 const props = defineProps<{
   order: readonly AnalysisPanelId[];

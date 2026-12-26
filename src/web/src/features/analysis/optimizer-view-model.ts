@@ -4,8 +4,7 @@ import { accountSlotLabels, accountSlots, type AccountArtifact, type AccountSlot
 import { formatExactStatValue } from '../../domain/account/account-presentation';
 import { accountMainStats } from '../../domain/account/account-real';
 import type { OptimizationCandidateView } from '../../domain/analysis/types';
-import { damageNumber } from '../../domain/calculator/factors';
-import { formatExpected } from '../../domain/calculator';
+import { damageNumber, formatExpected } from '../../domain/calculator';
 
 export interface OptimizerSetOption {
   id: string;

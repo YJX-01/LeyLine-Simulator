@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { MultiplierDiffResult } from '@leyline/engine';
-import { damageNumber } from '../../domain/calculator/factors';
+import { damageNumber } from '../../domain/calculator';
 
 const props = defineProps<{
   diff: MultiplierDiffResult;

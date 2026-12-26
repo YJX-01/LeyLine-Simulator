@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import type { MarginalStatKey, SubstatMarginalResult } from '@leyline/engine';
-import EChartCanvas from '../charts/EChartCanvas.vue';
-import { buildStatGainCurveOption } from '../charts/matrix-options';
+import EChartCanvas from '../../components/charts/EChartCanvas.vue';
+import { buildStatGainCurveOption } from '../../components/charts/matrix-options';
 import {
   collectChartSteps,
   formatSignedPercent,
@@ -10,7 +10,7 @@ import {
   readoutTooltip,
   statLabel,
   type ElementTone,
-} from './stat-gain-chart';
+} from '../../components/charts/stat-gain-chart';
 
 const props = defineProps<{
   entries: readonly SubstatMarginalResult['entries'][number][];

@@ -30,7 +30,7 @@ import {
   type Project,
   type StatKey,
 } from '@leyline/schema';
-import { useArtifactOptimizer } from '../../src/web/src/composables/analysis/use-artifact-optimizer';
+import { useArtifactOptimizer } from '../../src/web/src/features/analysis/use-artifact-optimizer';
 import { buildRollSteps, useDamageAnalysis } from '../../src/web/src/composables/analysis/use-damage-analysis';
 import {
   collectEquippedOutsideTeamIds,

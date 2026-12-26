@@ -46,8 +46,8 @@ import {
   type CalculatorBuff,
   type CalculatorBuffCard,
   type CalculatorHitChoice,
-} from '../calculator';
-import { damageFamilyLabel, realElementLabel } from '../shared/workbench-labels';
+} from '../../domain/calculator';
+import { damageFamilyLabel, realElementLabel } from '../../domain/shared/workbench-labels';
 import type {
   ReverseActiveBuffSummary,
   ReverseDamageInput,
@@ -55,7 +55,7 @@ import type {
   ReverseDamageResult,
   ReverseLockedHit,
   ReverseSearchEstimate,
-} from './types';
+} from '../../domain/analysis/types';
 
 interface ReverseDamageHooks {
   onProgress?: (progress: ReverseSearchProgress) => void;

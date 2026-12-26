@@ -43,7 +43,7 @@ import {
   stellarStages,
   type CalculatorHitChoice,
 } from '../../domain/calculator';
-import { collectTeamReverseBuffCards, estimateReverseSearchSpace } from '../../domain/analysis/reverse-damage';
+import { collectTeamReverseBuffCards, estimateReverseSearchSpace } from './reverse-damage';
 import type {
   ReverseBuffConstraint,
   ReverseCritFilter,
@@ -61,10 +61,10 @@ import { defaultEnemy, singleContributorLunarElements } from '../../domain/workb
 import { useAccountStore } from '../../stores/account/account';
 import { useCharacterLoadoutsStore } from '../../stores/library/character-loadouts';
 import { useCalculatorSessionStore } from '../../stores/workspace/calculator-session';
-import type { CalculatorPicker } from '../calculator/use-calculator-actions';
-import { useCalculatorSources } from '../calculator/use-calculator-sources';
-import { unwrapReactivePlain } from '../ui/clone-reactive';
-import { createAnalysisWorkerSession } from './use-analysis-worker';
+import type { CalculatorPicker } from '../../composables/calculator/use-calculator-actions';
+import { useCalculatorSources } from '../../composables/calculator/use-calculator-sources';
+import { unwrapReactivePlain } from '../../composables/ui/clone-reactive';
+import { createAnalysisWorkerSession } from '../../composables/analysis/use-analysis-worker';
 
 const ALL_ORDINARY_REACTIONS: readonly ReverseOrdinaryReaction[] = ['none', 'vaporize', 'melt', 'aggravate', 'spread'];
 const ELEMENT_ORDER: readonly Element[] = ['pyro', 'hydro', 'anemo', 'electro', 'dendro', 'cryo', 'geo', 'physical'];

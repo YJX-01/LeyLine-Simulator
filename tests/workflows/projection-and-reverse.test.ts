@@ -35,7 +35,7 @@ import {
   collectTeamReverseBuffCards,
   estimateReverseSearchSpace,
   runReverseDamageSearch,
-} from '../../src/web/src/domain/analysis/reverse-damage';
+} from '../../src/web/src/features/reverse/reverse-damage';
 import type { AnalysisWorkerRequest, AnalysisWorkerResponse } from '../../src/web/src/domain/analysis/worker-protocol';
 import {
   applyCalculatorBuffs,

@@ -2,7 +2,7 @@ import type { AnalysisWorkerRequest, AnalysisWorkerResponse } from '../domain/an
 
 let visualizationModule: Promise<typeof import('../domain/analysis/visualization')> | undefined;
 let optimizationModule: Promise<typeof import('../domain/analysis/optimization')> | undefined;
-let reverseModule: Promise<typeof import('../domain/analysis/reverse-damage')> | undefined;
+let reverseModule: Promise<typeof import('../features/reverse/reverse-damage')> | undefined;
 let projectionModule: Promise<typeof import('../features/projection/runner')> | undefined;
 
 function loadVisualization() {
@@ -14,7 +14,7 @@ function loadOptimization() {
 }
 
 function loadReverseDamage() {
-  return reverseModule ??= import('../domain/analysis/reverse-damage');
+  return reverseModule ??= import('../features/reverse/reverse-damage');
 }
 
 function loadProjection() {

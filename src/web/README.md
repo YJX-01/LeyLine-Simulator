@@ -1,6 +1,6 @@
 # web
 
-Vue 顶层路由页按业务域分置于 `src/pages/{account,analysis,calculator,settings,teams,timeline,workspace}`（根入口为 `WorkspaceShell.vue`，顶层页统一接入 `src/components/layout/WorkspacePageLayout.vue`），共享控件与业务弹窗/子表单按域分置于 `src/components/{account,analysis,calculator,charts,layout,library,settings,timeline,ui}`；`domain/{account,analysis,calculator,imports,shared,timeline,workbench}` 提供无响应式依赖的纯操作（其中项目编辑操作收敛于 `domain/workbench/project-mutations.ts`），`features/projection` 扁平收口圣遗物推演的页面、面板、组合式与 Worker 入口，`stores` 管理单一 IndexedDB 持久化状态与命令（`localStorage` 仅由 `stores/library/library-preferences.ts` 保存轻量 UI 偏好），`composables` 维护扁平组合式逻辑。`platform` 与 `workers` 负责平台、求值边界，`desktop` 是 Electron 主进程与 preload，`server` 提供共用本地 Enka 服务。Vite 按正式输入提供运行投影，资源真值位于根 `assets`。
+Vue 顶层路由页按业务域分置于 `src/pages/{account,calculator,settings,teams,timeline,workspace}`（根入口为 `WorkspaceShell.vue`，顶层页统一接入 `src/components/layout/WorkspacePageLayout.vue`），共享控件与业务弹窗/子表单按域分置于 `src/components/{account,analysis,calculator,charts,layout,library,settings,timeline,ui}`（其中 `components/analysis` 仅保留共享的 `AnalysisContextBar`，词条收益图表辅助移至 `components/charts/stat-gain-chart.ts`）；`domain/{account,analysis,calculator,imports,shared,timeline,workbench}` 提供无响应式依赖的纯操作（其中项目编辑操作收敛于 `domain/workbench/project-mutations.ts`），`features/{analysis,projection,reverse}` 分别收口伤害分析/圣遗物优化、圣遗物推演与伤害反推的页面、面板、组合式与专属逻辑（分析与反推共用 `composables/analysis` 与 `domain/analysis`），`stores` 管理单一 IndexedDB 持久化状态与命令（`localStorage` 仅由 `stores/library/library-preferences.ts` 保存轻量 UI 偏好），`composables` 维护扁平组合式逻辑。`platform` 与 `workers` 负责平台、求值边界，`desktop` 是 Electron 主进程与 preload，`server` 提供共用本地 Enka 服务。Vite 按正式输入提供运行投影，资源真值位于根 `assets`。
 
 - [地脉工作台使用说明](#地脉工作台使用说明)
 - [已确认交互契约](#已确认交互契约)
@@ -18,7 +18,7 @@ Vue 顶层路由页按业务域分置于 `src/pages/{account,analysis,calculator
 
 真实库存、样式和焦点检查见[测试入口](../../tests/README.md)。
 
-通用设计见[视觉规范](../../docs/interface.md#视觉与交互规范)，模块依赖见[架构职责](../../docs/architecture.md#模块职责)。
+通用设计见[视觉规范](../../docs/interface.md#视觉与交互规范)，模块依赖见[架构职责](../../docs/architecture.md#模块职责)，目录分层与切片约束见[结构说明](structure.md)。
 
 文件容器、内容索引和浏览器存储命名见[文件与存储契约](../schema/README.md#文件与存储契约)。
 
@@ -90,11 +90,13 @@ applyCharacterImport 返回新的独立数组。exportCharacterSnapshot 检查�
 
 #### 伤害分析与圣遗物优化
 
-`DamageAnalysis.vue` 通过只读跨页桥接 `stores/workspace/calculator-session.ts` 实时承接「伤害计算」当前命中上下文，也支持通过 `SavedDamageList` 载入已保存记录；计算与优化运行在独立的 ES 模块 `workers/analysis.worker.ts`（与 `axis.worker.ts` 解耦，按需懒加载 `domain/analysis/visualization.ts` 与 `domain/analysis/optimization.ts`，与计算器共用公开出口 `domain/calculator`）。
+`features/analysis/DamageAnalysis.vue` 通过只读跨页桥接 `stores/workspace/calculator-session.ts` 实时承接「伤害计算」当前命中上下文，也支持通过 `SavedDamageList` 载入已保存记录；计算与优化运行在独立的 ES 模块 `workers/analysis.worker.ts`（与 `axis.worker.ts` 解耦，按需懒加载 `domain/analysis/visualization.ts`、`domain/analysis/optimization.ts` 与 `features/reverse/reverse-damage.ts`，与计算器共用公开出口 `domain/calculator`）。
 
 「伤害可视化」视角（`StatGainPanel`、`BuffContributionPanel`、`MultiplierDiffPanel`）使用纯 SVG/CSS 图表展示词条边际收益（平均/最高档位切换、+1～+10 曲线）、增益边际贡献、双暴配比与乘区对比/公式树。
 
-「圣遗物优化」视角（`ArtifactOptimizerPanel`、`composables/analysis/use-artifact-optimizer.ts`）面向当前账号库存优化期望伤害，支持指定 4 件与多组 2+2 套装约束、沙/杯/冠主词条与穿戴状态筛选、面板上下限约束以及精确分支定界/启发式预筛模式；支持流式进度显示与取消；搜索收敛后将 Top-K 方案经正式 `evaluateTimeline` 与 `computeMultiplierDiff` 复算权威数值；页内预览与「归因对比」通过 `v-show` 保留优化结果，并提供显式回写操作（「应用到计算器」「存为圣遗物组合」「存为角色配置」）。
+「圣遗物优化」视角（`ArtifactOptimizerPanel`、`features/analysis/use-artifact-optimizer.ts`）面向当前账号库存优化期望伤害，支持指定 4 件与多组 2+2 套装约束、沙/杯/冠主词条与穿戴状态筛选、面板上下限约束以及精确分支定界/启发式预筛模式；支持流式进度显示与取消；搜索收敛后将 Top-K 方案经正式 `evaluateTimeline` 与 `computeMultiplierDiff` 复算权威数值；页内预览与「归因对比」通过 `v-show` 保留优化结果，并提供显式回写操作（「应用到计算器」「存为圣遗物组合」「存为角色配置」）。
+
+「伤害反推」位于 `features/reverse/`（`DamageReverse.vue` 与 `reverse-damage.ts`），复用共享 `AnalysisContextBar` 与 `workers/analysis.worker.ts` 完成目标伤害反推搜索。
 
 #### 圣遗物推演
 

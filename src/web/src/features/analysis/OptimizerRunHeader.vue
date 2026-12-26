@@ -4,7 +4,7 @@ import type { OptimizerProgress, OptimizerSearchMode } from '@leyline/engine';
 import { formatAnalysisProgressPhase } from '../../composables/analysis/use-analysis-worker';
 import { useErrorToast } from '../../composables/ui/use-error-toast';
 import { formatExpected } from '../../domain/calculator';
-import ChoiceGroup from '../ui/ChoiceGroup.vue';
+import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';
 import {
   exactDamageTooltip,
   formatCount,

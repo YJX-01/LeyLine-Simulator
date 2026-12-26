@@ -21,10 +21,10 @@ import {
   resolveDamagePresentation,
 } from '../../domain/calculator';
 import { realElementLabel } from '../../domain/shared/workbench-labels';
-import CalculatorFactorCards from '../calculator/CalculatorFactorCards.vue';
-import CalculatorReactionIcon from '../calculator/CalculatorReactionIcon.vue';
-import DisclosureHeading from '../ui/DisclosureHeading.vue';
-import GameIcon from '../ui/GameIcon.vue';
+import CalculatorFactorCards from '../../components/calculator/CalculatorFactorCards.vue';
+import CalculatorReactionIcon from '../../components/calculator/CalculatorReactionIcon.vue';
+import DisclosureHeading from '../../components/ui/DisclosureHeading.vue';
+import GameIcon from '../../components/ui/GameIcon.vue';
 
 const props = defineProps<{
   running: boolean;

@@ -9,10 +9,10 @@ import type {
 } from '../../domain/analysis/types';
 import { damageGroupNames, reactionNames } from '../../domain/calculator';
 import { realElementLabel } from '../../domain/shared/workbench-labels';
-import ChoiceGroup from '../ui/ChoiceGroup.vue';
-import DisclosureHeading from '../ui/DisclosureHeading.vue';
-import GameIcon from '../ui/GameIcon.vue';
-import SingleSelectPicker from '../ui/SingleSelectPicker.vue';
+import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';
+import DisclosureHeading from '../../components/ui/DisclosureHeading.vue';
+import GameIcon from '../../components/ui/GameIcon.vue';
+import SingleSelectPicker from '../../components/ui/SingleSelectPicker.vue';
 
 const props = defineProps<{
   expanded: boolean;

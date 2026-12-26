@@ -14,8 +14,8 @@ import type {
   VisualizationTargetInput,
 } from '../../domain/analysis/types';
 import type { AnalysisWorkerRequest } from '../../domain/analysis/worker-protocol';
-import { unwrapReactivePlain } from '../ui/clone-reactive';
-import { createAnalysisWorkerSession } from './use-analysis-worker';
+import { unwrapReactivePlain } from '../../composables/ui/clone-reactive';
+import { createAnalysisWorkerSession } from '../../composables/analysis/use-analysis-worker';
 
 interface UseArtifactOptimizerOptions {
   createWorker?: () => Worker;

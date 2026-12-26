@@ -5,13 +5,13 @@ import {
   type TimelineEvolutionGroupBy,
 } from '../../domain/analysis/chart-series';
 import type { TimelineDamageSelectionSummary } from '../../domain/timeline';
-import EChartCanvas from '../charts/EChartCanvas.vue';
+import EChartCanvas from '../../components/charts/EChartCanvas.vue';
 import {
   buildGradientStackedAreaOption,
   buildStackedAreaOption,
   buildStackedBarOption,
-} from '../charts/timeline-options';
-import ChoiceGroup from '../ui/ChoiceGroup.vue';
+} from '../../components/charts/timeline-options';
+import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';
 
 type EvolutionView = 'gradient-area' | 'cumulative-area' | 'bar';
 

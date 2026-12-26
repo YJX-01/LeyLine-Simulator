@@ -4,13 +4,13 @@ import type { DamageCalculatorDocument } from '@leyline/schema';
 import '../../styles/domain-analysis.css';
 import { defaultTransformativeElement } from '../../domain/calculator';
 import type { ReverseCritFilter } from '../../domain/analysis/types';
-import { useDamageReverse } from '../../composables/analysis/use-damage-reverse';
+import { useDamageReverse } from './use-damage-reverse';
 import { useErrorToast } from '../../composables/ui/use-error-toast';
 import CharacterConfigurationCard from '../../components/account/characters/CharacterConfigurationCard.vue';
 import TeamCard from '../../components/account/characters/TeamCard.vue';
-import ReverseBuffPicker from '../../components/analysis/ReverseBuffPicker.vue';
-import ReverseConstraintsPanel from '../../components/analysis/ReverseConstraintsPanel.vue';
-import ReverseMatchResults from '../../components/analysis/ReverseMatchResults.vue';
+import ReverseBuffPicker from './ReverseBuffPicker.vue';
+import ReverseConstraintsPanel from './ReverseConstraintsPanel.vue';
+import ReverseMatchResults from './ReverseMatchResults.vue';
 import CalculatorDamageCard from '../../components/calculator/CalculatorDamageCard.vue';
 import CalculatorDamagePicker from '../../components/calculator/CalculatorDamagePicker.vue';
 import CalculatorEnemySettings from '../../components/calculator/CalculatorEnemySettings.vue';
@@ -23,7 +23,7 @@ import GameIcon from '../../components/ui/GameIcon.vue';
 import SlotPlaceholder from '../../components/ui/SlotPlaceholder.vue';
 import WorkbenchDialog from '../../components/ui/WorkbenchDialog.vue';
 
-const TeamLibrary = defineAsyncComponent(() => import('../teams/TeamLibrary.vue'));
+const TeamLibrary = defineAsyncComponent(() => import('../../pages/teams/TeamLibrary.vue'));
 const CharacterSelectionDialog = defineAsyncComponent(
   () => import('../../components/account/characters/CharacterSelectionDialog.vue'),
 );

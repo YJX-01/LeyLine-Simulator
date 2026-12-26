@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { inferFixedSetConstraint } from '@leyline/engine';
 import type { Build, Project } from '@leyline/schema';
-import ChoiceGroup from '../ui/ChoiceGroup.vue';
+import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';
 import {
   countActiveStatConstraints,
   createEmptyStatConstraintInputs,

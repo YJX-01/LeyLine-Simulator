@@ -9,8 +9,8 @@ import {
   type TimelineDamageSelectionSummary,
   type TimeUnit,
 } from '../../domain/timeline';
-import DisclosureHeading from '../ui/DisclosureHeading.vue';
-import FormulaDrilldown from '../calculator/FormulaDrilldown.vue';
+import DisclosureHeading from '../../components/ui/DisclosureHeading.vue';
+import FormulaDrilldown from '../../components/calculator/FormulaDrilldown.vue';
 import CritBalanceSummary from './CritBalanceSummary.vue';
 import MultiplierDiffTable from './MultiplierDiffTable.vue';
 
