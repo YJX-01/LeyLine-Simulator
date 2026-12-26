@@ -141,8 +141,9 @@ export function useArtifactWriteback(deps?: ArtifactWritebackDeps) {
       input.inventoryAccountId ?? '',
     );
     if (input.isStillCurrent && !input.isStillCurrent()) return 'stale';
-    if (!input.isTimelineSource && !input.isViewingSaved && input.liveSnapshot?.applyBuild) {
-      input.liveSnapshot.applyBuild(nextBuild);
+    if (!input.isTimelineSource && !input.isViewingSaved && input.liveSnapshot) {
+      if (input.liveSnapshot.accountId !== account.account.id) return 'stale';
+      calculatorSession.requestApplyBuild(input.liveSnapshot.accountId, nextBuild);
       return 'applied';
     }
     const importDoc = buildCalculatorImportDocument(

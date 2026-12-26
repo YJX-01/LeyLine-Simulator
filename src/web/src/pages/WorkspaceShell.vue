@@ -4,14 +4,11 @@ import { getActivePinia } from 'pinia';
 import WorkspaceSidebar from '../components/ui/WorkspaceSidebar.vue';
 import { workspacePageDefinition, workspacePageTitles, type WorkspacePage } from '../domain/shared/workspace-pages';
 import { artifactReferenceNavigation, useArtifactReferenceNavigation } from '../composables/ui/use-artifact-reference-navigation';
-import { useErrorToast } from '../composables/ui/use-error-toast';
 import type { TimelineAnalysisScope } from '../domain/analysis/types';
+import { useAccountLifecycleStore } from '../stores/account/account-lifecycle';
 import { useCalculatorSessionStore } from '../stores/workspace/calculator-session';
 import type { DamageCalculatorDocument } from '@leyline/schema';
 import type { ArtifactReferenceTarget } from '../domain/account/artifact-references';
-import type { useAxisEditorStore } from '../stores/axis/axis-editor';
-import type { useAxisWorkspaceStore } from '../stores/axis/axis-workspace';
-import type { WorkspaceAxisHelpers } from './timeline/TimelineAxisWorkspace.vue';
 
 type LeaveGuard = { requestLeave: (action: () => void) => void };
 
@@ -38,15 +35,12 @@ const activeConfiguration = ref<{ characterId: string; presetId: string }>();
 const calculator = ref<{ requestLeave: (action: () => void) => void }>();
 
 const pinia = getActivePinia()!;
+const accountLifecycle = useAccountLifecycleStore(pinia);
 const calculatorSession = useCalculatorSessionStore(pinia);
-const activeAccountId = computed(() => calculatorSession.activeAccountId);
+const activeAccountId = computed(() => accountLifecycle.activeAccountId);
 const projectSessionKey = computed(() =>
-  `${calculatorSession.clearedAllSeq}:${activeAccountId.value}:${calculatorSession.epochFor(activeAccountId.value)}`,
+  `${accountLifecycle.clearedAllSeq}:${activeAccountId.value}:${accountLifecycle.epochFor(activeAccountId.value)}`,
 );
-const axisStore = shallowRef<ReturnType<typeof useAxisWorkspaceStore>>();
-const axisEditorStore = shallowRef<ReturnType<typeof useAxisEditorStore>>();
-const axisHelpers = shallowRef<WorkspaceAxisHelpers>();
-const axisLoadError = ref('');
 
 const page = ref<WorkspacePage>(window.location.hash === '#axis' ? 'timeline' : 'characters');
 const { layers: referenceLayers, follow, back: closeReference, clear: clearReferences } = useArtifactReferenceNavigation();
@@ -114,52 +108,10 @@ function toggleNavigation() {
 const currentPageDefinition = computed(() => workspacePageDefinition(page.value));
 const visiblePageDefinition = computed(() => workspacePageDefinition(visiblePage.value));
 const needsAxis = computed(() => currentPageDefinition.value.requiresAxis);
-useErrorToast(() => (needsAxis.value && !axisStore.value ? axisLoadError.value : ''), {
-  onDismiss: () => { axisLoadError.value = ''; },
-});
 
 watch(page, current => {
   if (workspacePageDefinition(current).scrollToTop) window.scrollTo(0, 0);
 }, { flush: 'post' });
-
-let axisLoadPromise: Promise<void> | undefined;
-async function ensureAxisLoaded() {
-  if (axisStore.value && axisEditorStore.value && axisHelpers.value) return;
-  if (axisLoadPromise) return axisLoadPromise;
-  axisLoadPromise = (async () => {
-    try {
-      axisLoadError.value = '';
-      const [{ useAxisWorkspaceStore }, { useAxisEditorStore }, timelineDomain] = await Promise.all([
-        import('../stores/axis/axis-workspace'),
-        import('../stores/axis/axis-editor'),
-        import('../domain/timeline'),
-      ]);
-      axisHelpers.value = {
-        editProjectBuff: timelineDomain.editProjectBuff,
-        editTimelineRecord: timelineDomain.editTimelineRecord,
-        isRecordOnLockedLayer: timelineDomain.isRecordOnLockedLayer,
-        runBatchCloneSelection: timelineDomain.runBatchCloneSelection,
-        runBatchDeleteSelection: timelineDomain.runBatchDeleteSelection,
-        runBatchShiftSelection: timelineDomain.runBatchShiftSelection,
-        runDeleteRecord: timelineDomain.runDeleteRecord,
-        runMoveRecord: timelineDomain.runMoveRecord,
-        projectTimelineView: timelineDomain.projectTimelineView,
-      };
-      axisStore.value = useAxisWorkspaceStore(pinia);
-      axisEditorStore.value = useAxisEditorStore(pinia);
-    } catch {
-      axisLoadError.value = '轴项目未能加载，请重新打开该页面。';
-    } finally {
-      axisLoadPromise = undefined;
-    }
-  })();
-  return axisLoadPromise;
-}
-
-watch(page, async () => {
-  if (!needsAxis.value || axisStore.value) return;
-  await ensureAxisLoaded();
-}, { immediate: true });
 
 const activeDomain = computed(() => visiblePageDefinition.value.domain);
 
@@ -277,12 +229,9 @@ function focusClickedControl(event: MouseEvent) {
           :key="`analysis:${projectSessionKey}`"
           :account-id="activeAccountId"
           :mode="page === 'optimizer' ? 'optimizer' : 'visualization'"
-          :axis-store="axisStore"
-          :axis-editor-store="axisEditorStore"
           @navigate-calculator="navigate('calculator')"
           @navigate-analysis="navigate('analysis')"
           @navigate-timeline="navigate('timeline')"
-          @request-axis="ensureAxisLoaded"
         />
       </KeepAlive>
       <KeepAlive :max="8">
@@ -290,11 +239,8 @@ function focusClickedControl(event: MouseEvent) {
           v-if="page === 'projection' && activeAccountId"
           :key="`projection:${projectSessionKey}`"
           :account-id="activeAccountId"
-          :axis-store="axisStore"
-          :axis-editor-store="axisEditorStore"
           @navigate-calculator="navigate('calculator')"
           @navigate-timeline="navigate('timeline')"
-          @request-axis="ensureAxisLoaded"
         />
       </KeepAlive>
       <KeepAlive :max="8">
@@ -305,16 +251,13 @@ function focusClickedControl(event: MouseEvent) {
           @open-in-calculator="openReverseInCalculator"
         />
       </KeepAlive>
-      <template v-if="!currentPageDefinition.keepAlive && (axisStore || !needsAxis)">
+      <template v-if="!currentPageDefinition.keepAlive">
         <TeamLibrary v-if="page === 'team'" ref="teamWorkspace" @inspect="inspectTeamConfiguration" />
 
         <TimelineAxisWorkspace
-          v-else-if="axisStore && axisEditorStore && axisHelpers && needsAxis"
+          v-else-if="needsAxis"
           :key="`${page}:${activeAccountId}`"
           ref="axisHost"
-          :axis-store="axisStore"
-          :axis-editor-store="axisEditorStore"
-          :axis-helpers="axisHelpers"
           :narrow="narrow"
           :title="workspacePageTitles[page]"
           @navigate-team="navigate('team')"

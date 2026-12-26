@@ -17,6 +17,7 @@ import {
   type EffectDefinition,
   type Project,
 } from '@leyline/schema';
+import { resolveAnalysisTargetSpec } from '../../domain/analysis/engine-adapters';
 import {
   buffDisplayName,
   buffOriginTone,
@@ -111,38 +112,32 @@ function resolveGrantAttributionMeta(
   };
 }
 
+function indexGrant(map: Map<string, BuildGrant>, grant: BuildGrant): void {
+  map.set(definitionKey(grant.effect.identity), grant);
+  if (grant.effect.buff) {
+    const buffKey = definitionKey(grant.effect.buff);
+    if (!map.has(buffKey)) map.set(buffKey, grant);
+  }
+}
+
 function buildGrantMetadataIndexes(project: Project) {
   const buildGrantIndex = new Map<string, Map<string, BuildGrant>>();
   for (const actor of project.candidate.actors) {
     if (!actor.build) continue;
     const map = new Map<string, BuildGrant>();
-    for (const grant of grantedBuildEffects(actor.build)) {
-      map.set(definitionKey(grant.effect.identity), grant);
-      if (grant.effect.buff && !map.has(definitionKey(grant.effect.buff))) {
-        map.set(definitionKey(grant.effect.buff), grant);
-      }
-    }
+    for (const grant of grantedBuildEffects(actor.build)) indexGrant(map, grant);
     buildGrantIndex.set(actor.id, map);
   }
 
   const resonanceGrants = new Map<string, BuildGrant>();
-  const partyResonances = grantedResonances(project.candidate.actors);
-  for (const grant of partyResonances?.grants ?? []) {
-    resonanceGrants.set(definitionKey(grant.effect.identity), grant);
-    if (grant.effect.buff && !resonanceGrants.has(definitionKey(grant.effect.buff))) {
-      resonanceGrants.set(definitionKey(grant.effect.buff), grant);
-    }
+  for (const grant of grantedResonances(project.candidate.actors)?.grants ?? []) {
+    indexGrant(resonanceGrants, grant);
   }
 
   const gleamGrants = new Map<string, Map<string, BuildGrant>>();
   for (const [actorId, grants] of grantedGleamEffects(project.candidate.actors)) {
     const map = new Map<string, BuildGrant>();
-    for (const grant of grants) {
-      map.set(definitionKey(grant.effect.identity), grant);
-      if (grant.effect.buff && !map.has(definitionKey(grant.effect.buff))) {
-        map.set(definitionKey(grant.effect.buff), grant);
-      }
-    }
+    for (const grant of grants) indexGrant(map, grant);
     gleamGrants.set(actorId, map);
   }
 
@@ -258,22 +253,10 @@ export function runVisualizationAnalysis(
   input: DamageCalculatorDocument | AnalysisTargetSpec,
   options: VisualizationOptions,
 ): DamageAnalysisWorkflowResult {
-  let target: AnalysisTargetSpec;
-  if (isDamageCalculatorDocument(input)) {
-    if (!input.recordId) throw new Error('缺少待分析的伤害记录。');
-    target = {
-      source: 'calculator',
-      project: input.project,
-      recordIds: [input.recordId],
-      actorId: input.actorId,
-      ...(input.baseline ? { baseline: input.baseline } : {}),
-    };
-  } else if (input.source === 'timeline') {
-    if (!input.recordIds.length) throw new Error('缺少待分析的伤害记录。');
-    target = input;
-  } else {
-    if (!input.recordIds.length || !input.actorId) throw new Error('缺少待分析的伤害记录。');
-    target = { ...input, recordIds: [input.recordIds[0]] };
+  const isDoc = isDamageCalculatorDocument(input);
+  const target = resolveAnalysisTargetSpec(isDoc ? { document: input } : { target: input });
+  if (!target || (!isDoc && target.source === 'calculator' && !target.actorId)) {
+    throw new Error('缺少待分析的伤害记录。');
   }
   return runDamageAnalysisWorkflow({
     target,

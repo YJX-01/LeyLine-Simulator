@@ -87,7 +87,7 @@ export function useAnalysisCandidateActions({ session, target }: { session: Anal
       preview.timelineProject.value = { candidate, project: nextProject, evalResult: evaluateTimeline(nextProject) };
       viz.clearMatch();
       viewMode.value = 'visualization';
-      session.axis.onShowVisualization?.();
+      session.onShowVisualization?.();
     } catch (cause) {
       if (preview.isCurrentToken(token)) feedback.value = { kind: 'error', text: errorMessage(cause, '无法加载候选对比。') };
     }
@@ -110,7 +110,7 @@ export function useAnalysisCandidateActions({ session, target }: { session: Anal
       preview.candidate.value = { candidate, document: candidateDoc };
       viz.clearMatch();
       viewMode.value = 'visualization';
-      session.axis.onShowVisualization?.();
+      session.onShowVisualization?.();
       if (candidateDoc.recordId) {
         await calc.evaluate(candidateDoc, {
           onMissingPresets: () => undefined,
@@ -173,7 +173,7 @@ export function useAnalysisCandidateActions({ session, target }: { session: Anal
     const snapshot = saved.liveSnapshot.value;
     const targetBuild = role.baseActor.value?.build;
     if (!targetBuild) return;
-    if (!snapshot?.applyBuild) {
+    if (!snapshot) {
       feedback.value = { kind: 'error', text: '请先前往伤害计算页初始化配装后再应用方案。' };
       return;
     }
@@ -184,7 +184,13 @@ export function useAnalysisCandidateActions({ session, target }: { session: Anal
     }
     try {
       const nextBuild = await buildCandidateBuild(targetBuild, candidate.pieces, account.account.artifacts, account.account.id);
-      snapshot.applyBuild(nextBuild);
+      if (
+        account.account.id !== session.stores.ownerAccountId
+        || !saved.liveSnapshot.value
+        || saved.liveSnapshot.value.accountId !== snapshot.accountId
+        || saved.liveSnapshot.value.document !== snapshot.document
+      ) return;
+      calculatorSession.requestApplyBuild(session.stores.ownerAccountId, nextBuild);
       if (saved.isViewingSaved.value) {
         saved.syncWithCalculator();
       } else {

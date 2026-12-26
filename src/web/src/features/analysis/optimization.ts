@@ -3,8 +3,6 @@ import {
   runArtifactOptimizationWorkflow,
   type AnalysisTargetSpec,
   type ArtifactOptimizationWorkflowResult,
-  type ArtifactPoolEntry,
-  type ArtifactPoolFilter,
   type FastArtifactPiece,
   type OptimizationWorkflowCandidate,
   type OptimizerProgress,
@@ -15,6 +13,11 @@ import type {
   Build,
   DamageCalculatorDocument,
 } from '@leyline/schema';
+import {
+  resolveAnalysisTargetSpec,
+  toArtifactPoolFilter,
+  toEligibleArtifactPool,
+} from '../../domain/analysis/engine-adapters';
 import type {
   ArtifactOptimizationOptions,
   ArtifactOptimizationResult,
@@ -59,35 +62,6 @@ const REASON_MESSAGES: Readonly<Record<NonNullable<ArtifactOptimizationWorkflowR
   ABORTED: '优化已取消。',
 };
 
-function toPoolFilter(
-  filter: OptimizerInventoryFilter | undefined,
-  equippedByOthersIds?: readonly string[],
-  favoriteIds?: readonly string[],
-): ArtifactPoolFilter | undefined {
-  if (!filter) return undefined;
-  return {
-    ...(filter.minLevel !== undefined ? { minLevel: filter.minLevel } : {}),
-    ...(filter.fiveStarOnly !== undefined ? { fiveStarOnly: filter.fiveStarOnly } : {}),
-    ...(filter.excludeEquippedByOthers ? { excludeIds: new Set(equippedByOthersIds ?? []) } : {}),
-    ...(filter.favoritesOnly ? { includeIds: new Set(favoriteIds ?? []) } : {}),
-    ...(filter.mainStats ? { mainStats: filter.mainStats } : {}),
-  };
-}
-
-function toEligiblePool(inventory: readonly AccountArtifact[]): {
-  entries: ArtifactPoolEntry[];
-  itemById: Map<string, AccountArtifact>;
-} {
-  const entries: ArtifactPoolEntry[] = [];
-  const itemById = new Map<string, AccountArtifact>();
-  for (const item of inventory) {
-    if (item.mona?.setIdentityPending || !item.real || itemById.has(item.id)) continue;
-    itemById.set(item.id, item);
-    entries.push({ id: item.id, artifact: item.real });
-  }
-  return { entries, itemById };
-}
-
 function mapCandidateToView(
   candidate: OptimizationWorkflowCandidate,
   itemById: ReadonlyMap<string, AccountArtifact>,
@@ -123,8 +97,8 @@ function mapCandidateToView(
 export function filterOptimizationCandidates(
   params: FilterOptimizationCandidatesParams,
 ): FilteredOptimizationCandidate[] {
-  const { entries, itemById } = toEligiblePool(params.inventory);
-  const poolFilter = toPoolFilter(params.filter, params.equippedByOthersIds, params.favoriteIds);
+  const { entries, itemById } = toEligibleArtifactPool(params.inventory);
+  const poolFilter = toArtifactPoolFilter(params.filter, params.equippedByOthersIds, params.favoriteIds);
   return filterArtifactPool(entries, params.artifactMain, poolFilter).map(entry => ({
     item: itemById.get(entry.id)!,
     fastPiece: entry.fastPiece,
@@ -140,11 +114,8 @@ export function runArtifactOptimization(
   callbacks?: ArtifactOptimizationCallbacks,
 ): ArtifactOptimizationResult {
   const isTimeline = params.target?.source === 'timeline';
-  const project = isTimeline ? params.target!.project : (params.document?.project ?? params.target?.project);
-  const recordIds = isTimeline
-    ? params.target!.recordIds
-    : (params.document?.recordId ? [params.document.recordId] : (params.target?.recordIds ?? []));
-  if (!project || !recordIds.length) {
+  const target = resolveAnalysisTargetSpec(params);
+  if (!target) {
     return {
       status: 'unsupported',
       baselineDamage: null,
@@ -157,20 +128,14 @@ export function runArtifactOptimization(
     };
   }
 
-  const { entries, itemById } = toEligiblePool(params.inventory);
-  const poolFilter = toPoolFilter(params.options.filter, params.equippedByOthersIds, params.favoriteIds);
-  const resolvedActorId = params.actorId ?? params.document?.actorId ?? params.target?.actorId;
+  const { entries, itemById } = toEligibleArtifactPool(params.inventory);
+  const poolFilter = toArtifactPoolFilter(params.options.filter, params.equippedByOthersIds, params.favoriteIds);
   const result = runArtifactOptimizationWorkflow(
     {
-      target: {
-        source: isTimeline ? 'timeline' : 'calculator',
-        project,
-        recordIds,
-        ...(resolvedActorId ? { actorId: resolvedActorId } : {}),
-      },
+      target,
       inventory: entries,
       candidateSets: params.candidateSets,
-      ...(resolvedActorId ? { actorId: resolvedActorId } : {}),
+      ...(target.actorId ? { actorId: target.actorId } : {}),
       config: {
         setConstraint: params.options.setConstraint,
         ...(params.options.statConstraints ? { statConstraints: params.options.statConstraints } : {}),

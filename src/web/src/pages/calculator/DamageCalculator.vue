@@ -1,24 +1,9 @@
 <script setup lang="ts">
-import type { DamageCalculatorDocument, DamageRequest, Enemy } from '@leyline/schema';
-import { computed, defineAsyncComponent, onActivated, onBeforeUnmount, onDeactivated, ref, shallowRef, watch, watchEffect } from 'vue';
+import type { Enemy } from '@leyline/schema';
+import { computed, defineAsyncComponent, onDeactivated, ref, shallowRef } from 'vue';
 import type { AccountArtifact } from '../../domain/account/account';
-import { equipmentConfigurationLabel } from '../../domain/account/character-loadout-name';
-import {
-  emptyDamageRequest,
-  resolveDamagePresentation,
-} from '../../domain/calculator';
-import { downloadJsonText } from '../../domain/shared/download';
-import { defaultEnemy } from '../../domain/workbench/project-mutations';
 import { useAccountStore } from '../../stores/account/account';
-import { useCalculatorSessionStore } from '../../stores/workspace/calculator-session';
-import { useCharacterLoadoutsStore } from '../../stores/library/character-loadouts';
-import { useCalculatorActions, type CalculatorPicker } from '../../composables/calculator/use-calculator-actions';
-import { useCalculatorEvaluation } from '../../composables/calculator/use-calculator-evaluation';
-import { useCalculatorHitConditions } from '../../composables/calculator/use-calculator-hit-conditions';
-import { useCalculatorPersistence } from '../../composables/calculator/use-calculator-persistence';
-import { useCalculatorSources } from '../../composables/calculator/use-calculator-sources';
-import { useCalculatorState } from '../../composables/calculator/use-calculator-state';
-import { useErrorToast } from '../../composables/ui/use-error-toast';
+import { useDamageCalculator } from '../../composables/calculator/use-damage-calculator';
 import '../../styles/domain-calculator.css';
 import CalculatorBasicsSection from '../../components/calculator/CalculatorBasicsSection.vue';
 import CalculatorBuildSection from '../../components/calculator/CalculatorBuildSection.vue';
@@ -35,270 +20,33 @@ const ArtifactDetail = defineAsyncComponent(() => import('../../components/accou
 const props = defineProps<{ accountId?: string }>();
 const account = useAccountStore();
 const ownerAccountId = props.accountId || account.account.id;
-const loadouts = useCharacterLoadoutsStore();
-const calculatorSession = useCalculatorSessionStore();
-const document = shallowRef<DamageCalculatorDocument>();
 const {
-  working,
-  criticalResult,
-  expectedResult,
-  baselineCriticalResult,
-  baselineExpectedResult,
-  result,
-  disposeWorker,
-  invalidate,
-  waitForCalculation,
-  isCalculating,
-  evaluate,
-} = useCalculatorEvaluation();
+  document,
+  damage,
+  enemy,
+  picker,
+  evaluation,
+  state,
+  conditions,
+  persistence,
+  actions,
+  sources,
+  damageVisual,
+  configurationName,
+} = useDamageCalculator(ownerAccountId);
 
-const error = ref('');
-const unreadDocument = ref('');
-useErrorToast(error, {
-  action: () => unreadDocument.value
-    ? { label: '另存原文', run: () => downloadJsonText(unreadDocument.value, '计算文件原文.json') }
-    : undefined,
-});
 const file = ref<HTMLInputElement>();
 const moreMenu = ref<{ x: number; y: number } | null>(null);
 const basicsExpanded = ref(true);
 const resultExpanded = ref(true);
 const buildExpanded = ref(true);
 const inspectedArtifact = shallowRef<AccountArtifact>();
-const picker = ref<CalculatorPicker>();
 const pickerDialogs = ref<InstanceType<typeof CalculatorPickerDialogs>>();
-
-const damage = ref<DamageRequest>(emptyDamageRequest());
-const enemy = ref(defaultEnemy(100));
-const hitTime = ref(0);
-
-const {
-  actor,
-  hitOwner,
-  character,
-  queryCharacter,
-  roleName,
-  activeCalculatorDisplay,
-  skill,
-  selectedBinding,
-  selectedHit,
-  hitInputs,
-  hitFacts,
-  hitChoices,
-  selectedChoice,
-  standalone,
-  hasDamageCard,
-  editableStandaloneCrit,
-  selectedLabel,
-  criticalPoint,
-  expectedPoint,
-  point,
-  baselineCriticalPoint,
-  baselineExpectedPoint,
-  criticalDelta,
-  expectedDelta,
-  intervals,
-  actorNames,
-  buffs,
-  buffIcons,
-  mainPageFactKeys,
-  factFields,
-  candidateBuild,
-  equipmentPanel,
-  candidatePanel,
-  actorPanels,
-  buildsByActorId,
-  unavailable,
-  entries,
-  basis,
-} = useCalculatorState({
-  account,
-  document,
-  damage,
-  hitTime,
-  criticalResult,
-  expectedResult,
-  baselineCriticalResult,
-  baselineExpectedResult,
-});
-
-const {
-  reactionType,
-  infusionChoices,
-  partyInfusion,
-  personalInfusionSpec,
-  personalInfusion,
-  selectableRadianceSpec,
-  radianceMode,
-  absorbedElementSpec,
-  absorbedElement,
-  hitElement,
-  reactionChoices,
-  extraEventFields,
-  hasCoordinatedDealer,
-  coordinatedDealerId,
-  hasHitConditions,
-  stellarStage,
-  setReactionElement,
-  setStellarStage,
-  setInput,
-  setExtraEventField,
-  setCoordinatedDealer,
-} = useCalculatorHitConditions({
-  draft: { document, damage, hitTime },
-  selection: {
-    hitOwner,
-    selectedBinding,
-    selectedHit,
-    selectedChoice,
-    hitInputs,
-    standalone,
-  },
-  onCalculate: () => { void actions.calculate(); },
-});
-
-const damageVisual = computed(() =>
-  resolveDamagePresentation({
-    element: hitElement.value,
-    reaction: damage.value.reaction,
-    real: criticalPoint.value?.real ?? expectedPoint.value?.real,
-    standalone: standalone.value,
-  }),
-);
-
-watch(document, (next, prev) => {
-  invalidate({
-    preserveResults: Boolean(next?.recordId && prev?.recordId && next.actorId === prev.actorId),
-  });
-}, { flush: 'sync' });
-watch([damage, enemy, hitTime], () => {
-  invalidate({ preserveResults: Boolean(document.value?.recordId) });
-}, { deep: true, flush: 'sync' });
-
-const persistence = useCalculatorPersistence({
-  draft: { document, damage, enemy, hitTime },
-  ui: {
-    accountId: computed(() => ownerAccountId),
-    error,
-    closePicker: () => { picker.value = undefined; },
-  },
-  metadata: {
-    roleName,
-    selectedLabel,
-    standalone,
-  },
-  results: {
-    result,
-    criticalPoint,
-    expectedPoint,
-  },
-  actions: {
-    prepareDocument: () => actions.prepareDocument(),
-    install: (next, saved) => actions.install(next, saved),
-    calculate: () => actions.calculate(),
-    waitForCalculation,
-    isCalculating,
-    showError: cause => actions.showError(cause),
-  },
-});
-
-const actions = useCalculatorActions({
-  draft: { document, damage, enemy, hitTime },
-  feedback: { error, unreadDocument, picker },
-  selection: {
-    binding: { actor, hitOwner, skill, hitInputs, selectedChoice },
-    modifiers: { standalone, selectedLabel, buffs, factFields },
-    reaction: { reactionType, reactionChoices },
-  },
-  evaluation: { working, result, point, disposeWorker, invalidate, evaluate },
-  persistence: {
-    documentSignature: persistence.documentSignature,
-    signature: persistence.signature,
-    requestLeave: persistence.requestLeave,
-    markReset: persistence.markReset,
-    markSaved: persistence.markSaved,
-  },
-  sources: {
-    clearActorLink: () => sources.clearActorLink(),
-    clearPendingTeam: () => sources.clearPendingTeam(),
-    clearSourceState: () => sources.clearSourceState(),
-  },
-});
-
-const sources = useCalculatorSources({
-  stores: { account, loadouts },
-  draft: { document, damage, hitTime },
-  feedback: { error, picker },
-  target: { actor, hitOwner, queryCharacter, selectedLabel },
-  persistence: {
-    requestLeave: persistence.requestLeave,
-    bumpSourceRead: persistence.bumpSourceRead,
-    getSourceRead: persistence.getSourceRead,
-  },
-  actions: {
-    prepareDocument: actions.prepareDocument,
-    install: actions.install,
-    clearCalculation: actions.clearCalculation,
-    calculate: actions.calculate,
-    showError: actions.showError,
-  },
-});
-
-const configurationName = computed(() => {
-  const build = actor.value?.build;
-  return build && equipmentConfigurationLabel(entries.value.flatMap(entry => entry.item ?? []), sources.effectiveStats(build.character.identity.name), build.sets, basis.value, build.weapon?.name ?? '未配武器');
-});
-
-watchEffect(() => {
-  if (account.account.id !== ownerAccountId) return;
-  const current = document.value;
-  if (!current) {
-    calculatorSession.clear(ownerAccountId);
-    return;
-  }
-  let prepared = current;
-  try {
-    prepared = actions.prepareSessionDocument() ?? current;
-  } catch {
-    /* keep latest valid document snapshot */
-  }
-  calculatorSession.publish({
-    accountId: ownerAccountId,
-    document: prepared,
-    selectedLabel: selectedLabel.value,
-    roleName: roleName.value,
-    teamName: sources.selectedTeam.value?.name,
-    standalone: standalone.value,
-    buffs: buffs.value,
-    criticalPoint: criticalPoint.value,
-    expectedPoint: expectedPoint.value,
-    working: working.value,
-    effectiveStats: sources.effectiveStats(character.value?.name ?? ''),
-    linkedConfiguration: sources.linkedConfiguration.value,
-    applyBuild: sources.applyBuild,
-  });
-});
-
-function applyPendingCalculatorImport() {
-  const imported = calculatorSession.consumePendingImport(ownerAccountId);
-  if (!imported) return;
-  persistence.requestLeave(() => {
-    actions.install(imported, false);
-    if (imported.recordId) void actions.calculate();
-  });
-}
-
-watch(() => calculatorSession.pendingImport?.seq, applyPendingCalculatorImport, { immediate: true });
-onActivated(applyPendingCalculatorImport);
-
-onBeforeUnmount(() => {
-  calculatorSession.clear(ownerAccountId);
-});
 
 const moreMenuOptions = computed(() => [
   { id: 'open-file', label: '打开计算文件' },
-  { id: 'export-file', label: '导出计算文件', disabled: !character.value },
-  { id: 'recalculate', label: '重新计算', disabled: working.value || !selectedLabel.value },
+  { id: 'export-file', label: '导出计算文件', disabled: !state.character.value },
+  { id: 'recalculate', label: '重新计算', disabled: evaluation.working.value || !state.selectedLabel.value },
 ]);
 
 function openMoreMenu(event: MouseEvent) {
@@ -319,7 +67,7 @@ function handleMoreAction(id: string) {
 
 function onEnemyChange(nextEnemy: Enemy) {
   enemy.value = nextEnemy;
-  if (selectedLabel.value) void actions.calculate();
+  if (state.selectedLabel.value) void actions.calculate();
 }
 
 function closeTransientDialogs() {
@@ -354,7 +102,7 @@ defineExpose({ requestLeave: leaveCalculator });
       </div>
       <div class="library-page-actions">
         <button type="button" class="ui-action soft" @click="actions.newCalculation">新建</button>
-        <button type="button" class="ui-action" data-accent="anemo" :disabled="!selectedLabel || persistence.savingDamage.value || (persistence.listed.value?.signature === persistence.signature() && persistence.listed.value?.accountId === ownerAccountId)" @click="persistence.saveDamage">保存伤害</button>
+        <button type="button" class="ui-action" data-accent="anemo" :disabled="!state.selectedLabel.value || persistence.savingDamage.value || (persistence.listed.value?.signature === persistence.signature() && persistence.listed.value?.accountId === ownerAccountId)" @click="persistence.saveDamage">保存伤害</button>
         <button type="button" class="ui-action soft" aria-haspopup="menu" :aria-expanded="Boolean(moreMenu)" @click="openMoreMenu">更多</button>
       </div>
     </template>
@@ -372,19 +120,19 @@ defineExpose({ requestLeave: leaveCalculator });
       :disabled="!!document?.baseline"
       :selected-team="sources.selectedTeam.value"
       :team-project="sources.teamProject.value"
-      :character="character"
+      :character="state.character.value"
       :configuration-name="configurationName"
-      :entries="entries"
-      :basis="basis"
-      :effective-stats="sources.effectiveStats(character?.name ?? '')"
-      :query-character="queryCharacter"
+      :entries="state.entries.value"
+      :basis="state.basis.value"
+      :effective-stats="sources.effectiveStats(state.character.value?.name ?? '')"
+      :query-character="state.queryCharacter.value"
       :damage-hit-id="damage.hit.hitId"
-      :has-damage-card="hasDamageCard"
-      :selected-choice="selectedChoice"
-      :standalone="standalone"
+      :has-damage-card="state.hasDamageCard.value"
+      :selected-choice="state.selectedChoice.value"
+      :standalone="state.standalone.value"
       :reaction-rules="document?.project.reactionRules"
-      :editable-standalone-crit="editableStandaloneCrit"
-      :buff-icons="buffIcons"
+      :editable-standalone-crit="state.editableStandaloneCrit.value"
+      :buff-icons="state.buffIcons.value"
       @toggle-expanded="basicsExpanded = !basicsExpanded"
       @pick-team="picker = 'team'"
       @open-character-details="sources.openCharacterDetails"
@@ -394,86 +142,86 @@ defineExpose({ requestLeave: leaveCalculator });
     >
       <template #conditions>
         <CalculatorHitConditions
-          :visible="hasHitConditions"
+          :visible="conditions.hasHitConditions.value"
           :disabled="!!document?.baseline"
           :damage="damage"
-          :infusion-choices="infusionChoices"
-          :personal-infusion-spec="personalInfusionSpec"
-          :radiance-spec="selectableRadianceSpec"
-          :absorbed-element-spec="absorbedElementSpec"
-          :standalone="standalone"
-          :stellar-stage="stellarStage"
-          :has-selected-choice="!!selectedChoice"
-          :reaction-choices="reactionChoices"
-          :hit-inputs="hitInputs"
-          :extra-event-fields="extraEventFields"
-          :has-coordinated-dealer="hasCoordinatedDealer"
-          :coordinated-dealer-id="coordinatedDealerId"
+          :infusion-choices="conditions.infusionChoices.value"
+          :personal-infusion-spec="conditions.personalInfusionSpec.value"
+          :radiance-spec="conditions.selectableRadianceSpec.value"
+          :absorbed-element-spec="conditions.absorbedElementSpec.value"
+          :standalone="state.standalone.value"
+          :stellar-stage="conditions.stellarStage.value"
+          :has-selected-choice="!!state.selectedChoice.value"
+          :reaction-choices="conditions.reactionChoices.value"
+          :hit-inputs="state.hitInputs.value"
+          :extra-event-fields="conditions.extraEventFields.value"
+          :has-coordinated-dealer="conditions.hasCoordinatedDealer.value"
+          :coordinated-dealer-id="conditions.coordinatedDealerId.value"
           :actors="document?.project.candidate.actors"
-          :constellation="hitOwner?.build?.constellation ?? 0"
-          :query-facts="queryCharacter?.metadata.facts"
-          v-model:party-infusion="partyInfusion"
-          v-model:personal-infusion="personalInfusion"
-          v-model:absorbed-element="absorbedElement"
-          v-model:radiance-mode="radianceMode"
-          v-model:reaction-type="reactionType"
-          @set-reaction-element="setReactionElement"
-          @set-stellar-stage="setStellarStage"
-          @set-input="setInput"
-          @set-extra-event-field="setExtraEventField"
-          @set-coordinated-dealer="setCoordinatedDealer"
+          :constellation="state.hitOwner.value?.build?.constellation ?? 0"
+          :query-facts="state.queryCharacter.value?.metadata.facts"
+          v-model:party-infusion="conditions.partyInfusion.value"
+          v-model:personal-infusion="conditions.personalInfusion.value"
+          v-model:absorbed-element="conditions.absorbedElement.value"
+          v-model:radiance-mode="conditions.radianceMode.value"
+          v-model:reaction-type="conditions.reactionType.value"
+          @set-reaction-element="conditions.setReactionElement"
+          @set-stellar-stage="conditions.setStellarStage"
+          @set-input="conditions.setInput"
+          @set-extra-event-field="conditions.setExtraEventField"
+          @set-coordinated-dealer="conditions.setCoordinatedDealer"
         />
       </template>
     </CalculatorBasicsSection>
     <CalculatorResultSection
       :expanded="resultExpanded"
-      :working="working"
+      :working="evaluation.working.value"
       :has-baseline="!!document?.baseline"
-      :selected-label="selectedLabel"
-      :result="result"
-      :critical-result="criticalResult"
-      :expected-result="expectedResult"
-      :baseline-critical-result="baselineCriticalResult"
-      :baseline-expected-result="baselineExpectedResult"
-      :point="point"
-      :critical-point="criticalPoint"
-      :expected-point="expectedPoint"
-      :baseline-critical-point="baselineCriticalPoint"
-      :baseline-expected-point="baselineExpectedPoint"
-      :critical-delta="criticalDelta"
-      :expected-delta="expectedDelta"
-      :team-requirement="selectedChoice?.teamRequirement"
-      :guaranteed-crit="!standalone && selectedHit?.critical === 'always'"
+      :selected-label="state.selectedLabel.value"
+      :result="evaluation.result.value"
+      :critical-result="evaluation.criticalResult.value"
+      :expected-result="evaluation.expectedResult.value"
+      :baseline-critical-result="evaluation.baselineCriticalResult.value"
+      :baseline-expected-result="evaluation.baselineExpectedResult.value"
+      :point="state.point.value"
+      :critical-point="state.criticalPoint.value"
+      :expected-point="state.expectedPoint.value"
+      :baseline-critical-point="state.baselineCriticalPoint.value"
+      :baseline-expected-point="state.baselineExpectedPoint.value"
+      :critical-delta="state.criticalDelta.value"
+      :expected-delta="state.expectedDelta.value"
+      :team-requirement="state.selectedChoice.value?.teamRequirement"
+      :guaranteed-crit="!state.standalone.value && state.selectedHit.value?.critical === 'always'"
       :damage="damage"
       :damage-visual="damageVisual"
-      :buffs="buffs"
-      :build="hitOwner?.build"
+      :buffs="state.buffs.value"
+      :build="state.hitOwner.value?.build"
       :actors="document?.project.candidate.actors"
-      :format-unavailable="unavailable"
+      :format-unavailable="state.unavailable"
       @toggle-expanded="resultExpanded = !resultExpanded"
       @pin-baseline="actions.pinBaseline"
       @end-comparison="actions.endComparison"
       @calculate="actions.calculate"
     />
     <CalculatorBuildSection
-      :character="character"
+      :character="state.character.value"
       :expanded="buildExpanded"
       :show-candidate-picker="Boolean(document && !document.team && document.project.candidate.actors.length > 1)"
-      :candidate-panel="candidatePanel"
-      :equipment-panel="equipmentPanel"
-      :candidate-build="candidateBuild"
-      :hit-owner-build="hitOwner?.build"
-      :buffs="buffs"
-      :builds-by-actor-id="buildsByActorId"
-      :basis="basis"
-      :entries="entries"
-      :effective-stats="sources.effectiveStats(character?.name ?? '')"
+      :candidate-panel="state.candidatePanel.value"
+      :equipment-panel="state.equipmentPanel.value"
+      :candidate-build="state.candidateBuild.value"
+      :hit-owner-build="state.hitOwner.value?.build"
+      :buffs="state.buffs.value"
+      :builds-by-actor-id="state.buildsByActorId.value"
+      :basis="state.basis.value"
+      :entries="state.entries.value"
+      :effective-stats="sources.effectiveStats(state.character.value?.name ?? '')"
       @toggle-expanded="buildExpanded = !buildExpanded"
       @open-candidate="picker = 'candidate'"
-      @inspect-artifact="slot => inspectedArtifact = entries.find(entry => entry.slot === slot)?.item"
+      @inspect-artifact="slot => inspectedArtifact = state.entries.value.find(entry => entry.slot === slot)?.item"
     />
     <ArtifactDetail v-if="inspectedArtifact" :item="inspectedArtifact" readonly @close="inspectedArtifact = undefined" />
-    <CalculatorEnemySettings :enemy="enemy" :element="standalone?.element ?? hitElement" :disabled="!document || !!document.baseline" @change="onEnemyChange" />
+    <CalculatorEnemySettings :enemy="enemy" :element="state.standalone.value?.element ?? conditions.hitElement.value" :disabled="!document || !!document.baseline" @change="onEnemyChange" />
     <input ref="file" hidden type="file" accept=".json,application/json" aria-label="打开伤害计算文件" @change="persistence.openFile">
     <CalculatorPickerDialogs
       ref="pickerDialogs"
@@ -483,26 +231,26 @@ defineExpose({ requestLeave: leaveCalculator });
       :document="document"
       :selected-team="sources.selectedTeam.value"
       :team-project="sources.teamProject.value"
-      :actor-id="actor?.id"
-      :hit-owner-id="hitOwner?.id"
-      :character-name="character?.name"
-      :query-character-id="queryCharacter?.id"
+      :actor-id="state.actor.value?.id"
+      :hit-owner-id="state.hitOwner.value?.id"
+      :character-name="state.character.value?.name"
+      :query-character-id="state.queryCharacter.value?.id"
       :source="sources.source.value"
       :character-source="sources.characterSource.value"
       :source-choices="sources.sourceChoices.value"
-      :hit-choices="hitChoices"
-      :damage-group-settings="activeCalculatorDisplay?.groups"
-      :selected-choice="selectedChoice"
-      :standalone="standalone"
-      :buffs="buffs"
+      :hit-choices="state.hitChoices.value"
+      :damage-group-settings="state.activeCalculatorDisplay.value?.groups"
+      :selected-choice="state.selectedChoice.value"
+      :standalone="state.standalone.value"
+      :buffs="state.buffs.value"
       :damage="damage"
-      :actor-names="actorNames"
-      :intervals="intervals"
-      :fact-fields="factFields"
-      :hit-facts="hitFacts"
-      :main-page-fact-keys="mainPageFactKeys"
-      :real-result="point?.real"
-      :actor-panels="picker === 'buff' && hitOwner ? actorPanels : undefined"
+      :actor-names="state.actorNames.value"
+      :intervals="state.intervals.value"
+      :fact-fields="state.factFields.value"
+      :hit-facts="state.hitFacts.value"
+      :main-page-fact-keys="state.mainPageFactKeys.value"
+      :real-result="state.point.value?.real"
+      :actor-panels="picker === 'buff' && state.hitOwner.value ? state.actorPanels.value : undefined"
       :editor="sources.editor.value"
       :catalog-session="sources.catalogSession.value"
       :discard-open="persistence.discardOpen.value"
@@ -527,7 +275,7 @@ defineExpose({ requestLeave: leaveCalculator });
       @close-editor="sources.editor.value = undefined"
       @cancel-discard="persistence.cancelDiscard"
       @discard-changes="persistence.discardChanges"
-      @save-and-leave="persistence.saveAndLeave(selectedLabel ? persistence.saveDamage : persistence.save)"
+      @save-and-leave="persistence.saveAndLeave(state.selectedLabel.value ? persistence.saveDamage : persistence.save)"
     />
   </WorkspacePageLayout>
 </template>

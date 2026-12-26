@@ -28,7 +28,6 @@ export interface CalculatorSessionSnapshot {
   working: boolean;
   effectiveStats: readonly StatKey[];
   linkedConfiguration?: TeamConfigurationRef;
-  applyBuild?: (build: Build) => void;
 }
 
 /** Bridge each account's active calculator draft to analysis pages as an isolated read-only session snapshot. */
@@ -39,6 +38,7 @@ export const useCalculatorSessionStore = defineStore('calculator-session', () =>
   const lastAccountId = ref('');
   const revision = ref(0);
   const pendingImport = shallowRef<{ accountId: string; document: DamageCalculatorDocument; seq: number }>();
+  const pendingBuild = shallowRef<{ accountId: string; build: Build; seq: number }>();
   const pendingTimelineAnalysis = shallowRef<PendingTimelineAnalysisIntent>();
   let sequence = 0;
 
@@ -77,6 +77,7 @@ export const useCalculatorSessionStore = defineStore('calculator-session', () =>
       if (!entry) return;
       clear(entry.id);
       if (pendingImport.value?.accountId === entry.id) pendingImport.value = undefined;
+      if (pendingBuild.value?.accountId === entry.id) pendingBuild.value = undefined;
       if (pendingTimelineAnalysis.value?.accountId === entry.id) pendingTimelineAnalysis.value = undefined;
     },
     { flush: 'sync' },
@@ -87,6 +88,7 @@ export const useCalculatorSessionStore = defineStore('calculator-session', () =>
     () => {
       clear();
       pendingImport.value = undefined;
+      pendingBuild.value = undefined;
       pendingTimelineAnalysis.value = undefined;
     },
     { flush: 'sync' },
@@ -102,6 +104,18 @@ export const useCalculatorSessionStore = defineStore('calculator-session', () =>
     if (!current || current.accountId !== accountId) return undefined;
     pendingImport.value = undefined;
     return current.document;
+  }
+
+  function requestApplyBuild(accountId: string, build: Build) {
+    if (!accountId) return;
+    pendingBuild.value = { accountId, build, seq: ++sequence };
+  }
+
+  function consumePendingBuild(accountId: string): Build | undefined {
+    const current = pendingBuild.value;
+    if (!current || current.accountId !== accountId) return undefined;
+    pendingBuild.value = undefined;
+    return current.build;
   }
 
   function requestTimelineAnalysis(
@@ -133,6 +147,7 @@ export const useCalculatorSessionStore = defineStore('calculator-session', () =>
     evictedAccount,
     clearedAllSeq,
     pendingImport,
+    pendingBuild,
     pendingTimelineAnalysis,
     snapshotFor,
     epochFor: accountLifecycle.epochFor,
@@ -140,6 +155,8 @@ export const useCalculatorSessionStore = defineStore('calculator-session', () =>
     clear,
     requestImport,
     consumePendingImport,
+    requestApplyBuild,
+    consumePendingBuild,
     requestTimelineAnalysis,
     consumePendingTimelineAnalysis,
   };

@@ -4,8 +4,6 @@ import {
   createArtifactRollAnalyzer,
   createFiveStarRollAnalyzer,
   runProjectionWorkflow,
-  type AnalysisTargetSpec,
-  type ArtifactPoolEntry,
   type ArtifactRollAnalyzer,
   type ProjectionArtifactInput,
   type ProjectionProgress,
@@ -25,8 +23,12 @@ import type {
   ArtifactProbabilityTable,
   FiveStarSubstatTierTable,
 } from '@leyline/schema';
+import {
+  resolveAnalysisTargetSpec,
+  toArtifactPoolEntry,
+  toEligibleArtifactPool,
+} from '../../domain/analysis/engine-adapters';
 import type {
-  ProjectionTargetPayload,
   ProjectionTaskPayload,
 } from './types';
 
@@ -43,20 +45,6 @@ function resolveRollAnalyzer(substatTiers: FiveStarSubstatTierTable): ArtifactRo
     : createFiveStarRollAnalyzer(substatTiers);
 }
 
-function toPoolEntry(item: AccountArtifact): ArtifactPoolEntry | null {
-  if (item.mona?.setIdentityPending || !item.real) return null;
-  return { id: item.id, artifact: item.real };
-}
-
-function toPoolEntries(inventory: readonly AccountArtifact[]): ArtifactPoolEntry[] {
-  const entries: ArtifactPoolEntry[] = [];
-  for (const item of inventory) {
-    const entry = toPoolEntry(item);
-    if (entry) entries.push(entry);
-  }
-  return entries;
-}
-
 function formatProjectionError(error: ProjectionWorkflowError): string {
   const messages: Record<ProjectionWorkflowErrorCode, string> = {
     MISSING_TARGET_RECORDS: '缺少待推演的目标伤害记录。',
@@ -70,34 +58,16 @@ function formatProjectionError(error: ProjectionWorkflowError): string {
   return messages[error.code];
 }
 
-function toTargetSpec(payload: ProjectionTargetPayload): AnalysisTargetSpec {
-  if (payload.target?.source === 'timeline') {
-    return {
-      source: 'timeline',
-      project: payload.target.project,
-      recordIds: payload.target.recordIds,
-      ...(payload.target.actorId ? { actorId: payload.target.actorId } : {}),
-    };
-  }
-  const sourceProject = payload.document?.project ?? payload.target?.project;
-  const recordId = payload.document
-    ? (payload.document.recordId ?? payload.target?.recordIds[0])
-    : payload.target?.recordIds[0];
-  if (!sourceProject) throw new Error('缺少待推演的目标伤害数据。');
-  if (!recordId) throw new Error('缺少待推演的目标伤害记录。');
-  const actorId = payload.actorId ?? payload.document?.actorId ?? payload.target?.actorId;
-  return {
-    source: 'calculator',
-    project: sourceProject,
-    recordIds: [recordId],
-    ...(actorId ? { actorId } : {}),
-  };
-}
-
 function toWorkflowRequest(payload: ProjectionTaskPayload): ProjectionWorkflowRequest {
+  const target = resolveAnalysisTargetSpec(payload);
+  if (!target) {
+    if (payload.target?.source === 'timeline') throw new Error('缺少待推演的目标伤害记录。');
+    if (!(payload.document?.project ?? payload.target?.project)) throw new Error('缺少待推演的目标伤害数据。');
+    throw new Error('缺少待推演的目标伤害记录。');
+  }
   const { document: _document, ...rest } = payload;
   const base = {
-    target: toTargetSpec(payload),
+    target,
     ...(payload.actorId ? { actorId: payload.actorId } : {}),
     candidateSets: payload.candidateSets,
     ...(payload.statConstraints ? { statConstraints: payload.statConstraints } : {}),
@@ -109,11 +79,11 @@ function toWorkflowRequest(payload: ProjectionTaskPayload): ProjectionWorkflowRe
     case 'team-roi':
     case 'dust-rank':
     case 'team-dust-rank':
-      return { ...rest, ...base, inventory: toPoolEntries(rest.inventory) };
+      return { ...rest, ...base, inventory: toEligibleArtifactPool(rest.inventory).entries };
     case 'dust-single':
-      return { ...rest, ...base, targetArtifact: rest.targetArtifact ? toPoolEntry(rest.targetArtifact) : null };
+      return { ...rest, ...base, targetArtifact: rest.targetArtifact ? toArtifactPoolEntry(rest.targetArtifact) : null };
     case 'upgrade':
-      return { ...rest, ...base, candidateArtifact: rest.candidateArtifact ? toPoolEntry(rest.candidateArtifact) : null };
+      return { ...rest, ...base, candidateArtifact: rest.candidateArtifact ? toArtifactPoolEntry(rest.candidateArtifact) : null };
     case 'elixir':
     case 'team-elixir':
     case 'generate':
@@ -128,13 +98,14 @@ export function toProjectionArtifactInput(
   substatTiers: FiveStarSubstatTierTable = getFiveStarSubstatTiers(),
   probability: ArtifactProbabilityTable = getArtifactProbabilityTable(),
 ): ProjectionArtifactInput | null {
-  if (item.mona?.setIdentityPending || !item.real) return null;
+  const entry = toArtifactPoolEntry(item);
+  if (!entry) return null;
   const tables: ProjectionWorkflowTables = {
     probability,
     substatTiers,
     rollAnalyzer: resolveRollAnalyzer(substatTiers),
   };
-  return convertArtifactToProjectionInput(item.id, item.real, artifactMain, tables);
+  return convertArtifactToProjectionInput(entry.id, entry.artifact, artifactMain, tables);
 }
 
 /** Dispatch any single-character or team artifact projection subkind to the unified `@leyline/engine` workflow. */

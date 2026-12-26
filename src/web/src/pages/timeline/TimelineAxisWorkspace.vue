@@ -4,25 +4,16 @@ import WorkspacePageLayout from '../../components/layout/WorkspacePageLayout.vue
 import ConfirmationDialog from '../../components/ui/ConfirmationDialog.vue';
 import ContextMenu from '../../components/ui/ContextMenu.vue';
 import StatusBadge from '../../components/ui/StatusBadge.vue';
-import {
-  useAxisWorkspacePage,
-  type WorkspaceAxisHelpers,
-} from '../../composables/timeline/use-axis-workspace-page';
+import { useAxisWorkspacePage } from '../../composables/timeline/use-axis-workspace-page';
 import { diagnosticLabel } from '../../domain/shared/workbench-labels';
-import type { TimelineTimeRange, useAxisEditorStore } from '../../stores/axis/axis-editor';
-import type { useAxisWorkspaceStore } from '../../stores/axis/axis-workspace';
+import type { TimelineTimeRange } from '../../stores/axis/axis-editor';
 import '../../styles/domain-timeline.css';
 
 const AxisRecordInspector = defineAsyncComponent(() => import('../../components/timeline/inspector/AxisRecordInspector.vue'));
 const TimelineEditor = defineAsyncComponent(() => import('../../components/timeline/editor/TimelineEditor.vue'));
 const TeamWorkspace = defineAsyncComponent(() => import('../../components/account/characters/TeamWorkspace.vue'));
 
-export type { WorkspaceAxisHelpers };
-
 const props = defineProps<{
-  axisStore: ReturnType<typeof useAxisWorkspaceStore>;
-  axisEditorStore: ReturnType<typeof useAxisEditorStore>;
-  axisHelpers: WorkspaceAxisHelpers;
   narrow: boolean;
   title: string;
 }>();
@@ -34,6 +25,8 @@ const emit = defineEmits<{
 }>();
 
 const {
+  axisStore,
+  axisEditorStore,
   candidateTeamDialog,
   fileInput,
   candidateTeamOpen,
@@ -70,7 +63,10 @@ const {
   editInspectorState,
   newAxis,
   confirmNewAxis,
-  runInspectorBatch,
+  moveInspectorRecord,
+  shiftInspectorSelection,
+  cloneInspectorSelection,
+  deleteInspectorSelection,
   jumpToRecord,
   removeInspectorRecord,
   importFile,
@@ -235,11 +231,11 @@ defineExpose({ requestLeave, closeCandidateTeam });
         @edit="(id, edit) => editInspectorRecords([id], edit)"
         @buff-edit="editInspectorBuff"
         @state-edit="editInspectorState"
-        @move-time="(id, ms) => runInspectorBatch((ctx, h) => h.runMoveRecord(ctx, id, ms))"
+        @move-time="moveInspectorRecord"
         @remove="removeInspectorRecord"
-        @batch-shift="ms => runInspectorBatch((ctx, h) => h.runBatchShiftSelection(ctx, ms))"
-        @batch-clone="runInspectorBatch((ctx, h) => h.runBatchCloneSelection(ctx))"
-        @batch-delete="runInspectorBatch((ctx, h) => h.runBatchDeleteSelection(ctx))"
+        @batch-shift="shiftInspectorSelection"
+        @batch-clone="cloneInspectorSelection"
+        @batch-delete="deleteInspectorSelection"
         @batch-target="checked => editInspectorRecords(axisEditorStore.selectedIds, { field: 'target', value: checked })"
         @jump-record="jumpToRecord"
         @select-buff="selectCursorBuff"

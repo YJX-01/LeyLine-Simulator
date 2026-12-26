@@ -40,42 +40,29 @@ import type {
   ProjectionScopeMode,
   ProjectionTabId,
 } from './types';
-import type { useAxisEditorStore } from '../../stores/axis/axis-editor';
-import type { useAxisWorkspaceStore } from '../../stores/axis/axis-workspace';
 import { useCharacterLoadoutsStore } from '../../stores/library/character-loadouts';
 import '../../styles/domain-projection.css';
 
 const SavedDamageList = defineAsyncComponent(() => import('../../components/calculator/SavedDamageList.vue'));
 
-const props = withDefaults(defineProps<{
+const props = defineProps<{
   accountId?: string;
-  axisStore?: ReturnType<typeof useAxisWorkspaceStore>;
-  axisEditorStore?: ReturnType<typeof useAxisEditorStore>;
-}>(), {
-  accountId: undefined,
-  axisStore: undefined,
-  axisEditorStore: undefined,
-});
+}>();
 
 const emit = defineEmits<{
   'navigate-calculator': [];
   'navigate-timeline': [];
-  'request-axis': [];
 }>();
 
 const {
-  account, analysisSource, isTimelineSource, timelineScope, timelineScopeCounts, baseTimelineSummary,
+  account, axisStore, analysisSource, isTimelineSource, timelineScope, timelineScopeCounts, baseTimelineSummary,
   axisProject, activeTimeRange, timelineDurationBoundsMs, hasAnalyzableTarget,
   activeTimelineOptimizeTarget, savedPickerOpen, loadedSaved, loadingSaved, loadError,
   liveSnapshot, isViewingSaved, activeDocument, activeSelectedLabel, activeRoleName, activeTeamName,
   standaloneElementLabel, activeWorking, activeCriticalDisplayValue, activeExpectedDisplayValue,
   activeDamageVisual, baselineExpectedDamage, artifacts, baseActor,
   setAnalysisSource, setTimelineScope, updateTimelineRange, syncWithCalculator, openSavedDamage, onSavedDeleted,
-} = useAnalysisTargetContext(props.accountId, {
-  getAxisStore: () => props.axisStore,
-  getAxisEditorStore: () => props.axisEditorStore,
-  onRequestAxis: () => emit('request-axis'),
-});
+} = useAnalysisTargetContext(props.accountId);
 
 const characterLoadouts = useCharacterLoadoutsStore();
 const writeback = useArtifactWriteback();
@@ -193,7 +180,7 @@ watch(
     timelineScope, () => axisProject.value?.id,
     () => (isTimelineSource.value || isViewingSaved.value ? undefined : liveSnapshot.value?.revision),
     () => activeTimeRange.value?.startMs, () => activeTimeRange.value?.endMs,
-    () => (isTimelineSource.value ? props.axisStore?.currentSignature : undefined),
+    () => (isTimelineSource.value ? axisStore.value?.currentSignature : undefined),
   ],
   () => projection.clear(),
 );

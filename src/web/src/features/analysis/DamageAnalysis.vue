@@ -16,8 +16,6 @@ import LibraryEmptyState from '../../components/library/LibraryEmptyState.vue';
 import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';
 import { useErrorToast } from '../../composables/ui/use-error-toast';
 import type { AnalysisSourceKind } from '../../domain/analysis/types';
-import type { useAxisEditorStore } from '../../stores/axis/axis-editor';
-import type { useAxisWorkspaceStore } from '../../stores/axis/axis-workspace';
 import { useAnalysisPanelOrder } from './panel-order';
 import { useDamageAnalysisPage, type AnalysisViewMode } from './use-damage-analysis-page';
 
@@ -26,18 +24,13 @@ const SavedDamageList = defineAsyncComponent(() => import('../../components/calc
 const props = withDefaults(defineProps<{
   accountId?: string;
   mode?: AnalysisViewMode;
-  axisStore?: ReturnType<typeof useAxisWorkspaceStore>;
-  axisEditorStore?: ReturnType<typeof useAxisEditorStore>;
 }>(), {
   mode: 'visualization',
-  axisStore: undefined,
-  axisEditorStore: undefined,
 });
 const emit = defineEmits<{
   'navigate-calculator': [];
   'navigate-analysis': [];
   'navigate-timeline': [];
-  'request-axis': [];
 }>();
 
 const sourceOptions = [
@@ -47,6 +40,7 @@ const sourceOptions = [
 
 const {
   account,
+  axisStore,
   viewMode,
   analysisSource,
   isTimelineSource,
@@ -108,12 +102,9 @@ const {
 } = useDamageAnalysisPage(props.accountId, {
   initialMode: props.mode,
   getMode: () => props.mode,
-  getAxisStore: () => props.axisStore,
-  getAxisEditorStore: () => props.axisEditorStore,
   onShowVisualization: () => {
     if (props.mode !== 'visualization') emit('navigate-analysis');
   },
-  onRequestAxis: () => emit('request-axis'),
 });
 
 useErrorToast(loadError);

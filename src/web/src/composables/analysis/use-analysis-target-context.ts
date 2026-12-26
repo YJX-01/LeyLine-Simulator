@@ -29,10 +29,10 @@ import { realElementLabel } from '../../domain/shared/workbench-labels';
 import { summarizeTimelineDamageSelection } from '../../domain/timeline';
 import { loadSavedDamage } from '../../platform/saved-damage';
 import { useAccountStore } from '../../stores/account/account';
-import type { useAxisEditorStore } from '../../stores/axis/axis-editor';
-import type { useAxisWorkspaceStore } from '../../stores/axis/axis-workspace';
+import { useTimelineLoaderStore } from '../../stores/axis/timeline-loader';
 import { useCalculatorSessionStore } from '../../stores/workspace/calculator-session';
 import { useCalculatorEvaluation } from '../calculator/use-calculator-evaluation';
+import { useErrorToast } from '../ui/use-error-toast';
 
 interface LoadedSavedDamageRecord {
   id: string;
@@ -40,9 +40,6 @@ interface LoadedSavedDamageRecord {
 }
 
 interface UseAnalysisTargetContextOptions {
-  getAxisStore?: () => ReturnType<typeof useAxisWorkspaceStore> | undefined;
-  getAxisEditorStore?: () => ReturnType<typeof useAxisEditorStore> | undefined;
-  onRequestAxis?: () => void;
   consumeTimelineHandoff?: boolean;
   onTargetReset?: () => void;
 }
@@ -57,6 +54,7 @@ export function useAnalysisTargetContext(scopedAccountId?: string, options?: Use
   const account = useAccountStore();
   const ownerAccountId = scopedAccountId || account.account.id;
   const calculatorSession = useCalculatorSessionStore();
+  const timelineLoader = useTimelineLoaderStore();
   const calcWorker = useCalculatorEvaluation();
 
   const analysisSource = ref<AnalysisSourceKind>('calculator');
@@ -71,11 +69,16 @@ export function useAnalysisTargetContext(scopedAccountId?: string, options?: Use
   let loadRequest = 0;
 
   const liveSnapshot = computed(() => calculatorSession.snapshotFor(ownerAccountId));
-  const axisStore = computed(() => options?.getAxisStore?.());
-  const axisEditorStore = computed(() => options?.getAxisEditorStore?.());
+  const axisStore = computed(() => timelineLoader.workspaceStore);
+  const axisEditorStore = computed(() => timelineLoader.editorStore);
   const isTimelineSource = computed(() => analysisSource.value === 'timeline');
   const axisProject = computed<Project | undefined>(() => axisStore.value?.project);
   const axisResult = computed(() => axisStore.value?.projectionResult);
+
+  useErrorToast(
+    () => (isTimelineSource.value && !axisStore.value ? timelineLoader.loadError : ''),
+    { onDismiss: () => { timelineLoader.loadError = ''; } },
+  );
 
   const timelineScopeRecordIds = computed<Record<TimelineAnalysisScope, string[]>>(() =>
     resolveTimelineScopeRecordIds(
@@ -297,7 +300,7 @@ export function useAnalysisTargetContext(scopedAccountId?: string, options?: Use
     options?.onTargetReset?.();
     if (next === 'timeline') {
       clearSavedState();
-      options?.onRequestAxis?.();
+      void timelineLoader.ensureLoaded();
       pendingScopeAutoFallback.value = !axisProject.value;
       if (axisProject.value) resolveAutoFallbackScope();
     } else {
@@ -324,7 +327,7 @@ export function useAnalysisTargetContext(scopedAccountId?: string, options?: Use
     if (!options?.consumeTimelineHandoff) return;
     const intent = calculatorSession.consumePendingTimelineAnalysis(ownerAccountId);
     if (!intent) return;
-    options?.onRequestAxis?.();
+    void timelineLoader.ensureLoaded();
     clearSavedState();
     options?.onTargetReset?.();
     pendingScopeAutoFallback.value = false;

@@ -2,10 +2,8 @@ import {
   clonePlain,
   missingCalculatorPresets,
   reconcileCalculatorHitState,
-  type CalculatorFactField,
   type SingleContributorReaction,
 } from '@leyline/engine';
-import type { ComputedRef, Ref, ShallowRef, WritableComputedRef } from 'vue';
 import { getReactionCalculationBundle, stellarSwirlCoefficients } from '@leyline/game-data';
 import {
   canonicalJson as fileSignature,
@@ -15,12 +13,8 @@ import {
   isTransformative,
   putHitFact,
   subjectFacts,
-  type AxisResponse,
   type DamageCalculatorDocument,
   type DamageRequest,
-  type Enemy,
-  type Project,
-  type ProjectReaction,
 } from '@leyline/schema';
 import {
   applyCalculatorBuffs,
@@ -28,7 +22,6 @@ import {
   emptyDamageRequest,
   prepareCalculatorDocument,
   syncCalculatorDocumentDraft,
-  type CalculatorBuff,
   type CalculatorHitChoice,
 } from '../../domain/calculator';
 import { DocumentReadError } from '../../domain/shared/content-document';
@@ -37,54 +30,33 @@ import {
   defaultEnemy,
   singleContributorLunarElements,
 } from '../../domain/workbench/project-mutations';
-import type { BeforeDialogClose } from '../ui/use-unsaved-changes';
-import type { CalculatorEvaluationHooks } from './use-calculator-evaluation';
-
-export type CalculatorPicker = 'team' | 'character' | 'candidate' | 'damage' | 'buff' | 'list';
+import type { CalculatorEvaluationHooks, useCalculatorEvaluation } from './use-calculator-evaluation';
+import type { useCalculatorHitConditions } from './use-calculator-hit-conditions';
+import type { useCalculatorPersistence } from './use-calculator-persistence';
+import type { CalculatorDraftRefs, useCalculatorState } from './use-calculator-state';
 
 /** Coordinate document lifecycle, hit/reaction/buff selection, evaluation, and baseline comparison actions. */
 export function useCalculatorActions(options: {
-  draft: { document: ShallowRef<DamageCalculatorDocument | undefined>; damage: Ref<DamageRequest>; enemy: Ref<Enemy>; hitTime: Ref<number> };
-  feedback: { error: Ref<string>; unreadDocument: Ref<string>; picker: Ref<CalculatorPicker | undefined> };
-  selection: {
-    binding: {
-      actor: ComputedRef<Project['candidate']['actors'][number] | undefined>;
-      hitOwner: ComputedRef<Project['candidate']['actors'][number] | undefined>;
-      skill: ComputedRef<NonNullable<ReturnType<typeof findBuildHit>>['talent'] | undefined>;
-      hitInputs: ComputedRef<NonNullable<NonNullable<NonNullable<ReturnType<typeof findBuildHit>>['talent']>['inputs']>>;
-      selectedChoice: ComputedRef<CalculatorHitChoice | undefined>;
-    };
-    modifiers: {
-      standalone: ComputedRef<ProjectReaction | undefined>;
-      selectedLabel: ComputedRef<string>;
-      buffs: ComputedRef<CalculatorBuff[]>;
-      factFields: ComputedRef<(CalculatorFactField & { label: string })[]>;
-    };
-    reaction: { reactionType: WritableComputedRef<string>; reactionChoices: ComputedRef<readonly string[]> };
-  };
-  evaluation: {
-    working: Ref<boolean>;
-    result: ComputedRef<AxisResponse['result'] | undefined>;
-    point: ComputedRef<AxisResponse['result']['points'][number] | undefined>;
-    disposeWorker: () => void;
-    invalidate: (options?: { preserveResults?: boolean }) => void;
-    evaluate: (next: DamageCalculatorDocument, hooks: CalculatorEvaluationHooks) => Promise<void>;
-  };
-  persistence: {
-    documentSignature: ComputedRef<string>;
-    signature: () => string;
-    requestLeave: BeforeDialogClose;
-    markReset: (saved?: boolean) => void;
-    markSaved: (saved: boolean) => void;
-  };
+  draft: CalculatorDraftRefs;
+  state: Pick<
+    ReturnType<typeof useCalculatorState>,
+    'actor' | 'hitOwner' | 'skill' | 'hitInputs' | 'selectedChoice' | 'standalone' | 'selectedLabel' | 'buffs' | 'factFields' | 'point'
+  >;
+  reaction: Pick<ReturnType<typeof useCalculatorHitConditions>, 'reactionType' | 'reactionChoices'>;
+  evaluation: Pick<
+    ReturnType<typeof useCalculatorEvaluation>,
+    'working' | 'result' | 'disposeWorker' | 'invalidate' | 'evaluate'
+  >;
+  persistence: Pick<
+    ReturnType<typeof useCalculatorPersistence>,
+    'documentSignature' | 'signature' | 'requestLeave' | 'markReset' | 'markSaved'
+  >;
   sources: { clearActorLink: () => void; clearPendingTeam: () => void; clearSourceState: () => void };
 }) {
-  const { document, damage, enemy, hitTime } = options.draft;
-  const { error, unreadDocument, picker } = options.feedback;
-  const { actor, hitOwner, skill, hitInputs, selectedChoice } = options.selection.binding;
-  const { standalone, selectedLabel, buffs, factFields } = options.selection.modifiers;
-  const { reactionType, reactionChoices } = options.selection.reaction;
-  const { working, result, point, disposeWorker, invalidate, evaluate } = options.evaluation;
+  const { document, damage, enemy, hitTime, error, unreadDocument, picker } = options.draft;
+  const { actor, hitOwner, skill, hitInputs, selectedChoice, standalone, selectedLabel, buffs, factFields, point } = options.state;
+  const { reactionType, reactionChoices } = options.reaction;
+  const { working, result, disposeWorker, invalidate, evaluate } = options.evaluation;
   const { documentSignature, signature, requestLeave, markReset, markSaved } = options.persistence;
   const { clearActorLink, clearPendingTeam, clearSourceState } = options.sources;
 
@@ -245,7 +217,7 @@ export function useCalculatorActions(options: {
       });
       if (!next.recordId) throw new Error('请选择伤害。');
       if (JSON.stringify(next) !== documentSignature.value) document.value = next;
-      await evaluate(next, {
+      const hooks: CalculatorEvaluationHooks = {
         onMissingPresets: missing => {
           const owner = hitOwner.value?.id;
           if (!owner || next.baseline) return undefined;
@@ -258,7 +230,8 @@ export function useCalculatorActions(options: {
         },
         onError: message => { error.value = message; },
         onException: showError,
-      });
+      };
+      await evaluate(next, hooks);
     } catch (cause) {
       disposeWorker();
       showError(cause);

@@ -1,5 +1,5 @@
-import { computed, ref, shallowRef, type ComputedRef, type Ref, type ShallowRef } from 'vue';
-import type { AxisResponse, DamageCalculatorDocument, DamageRequest, Enemy, ProjectReaction } from '@leyline/schema';
+import { computed, ref, shallowRef, type ComputedRef } from 'vue';
+import type { DamageCalculatorDocument } from '@leyline/schema';
 import { calculatorRequest } from '../../domain/calculator';
 import { openDamageCalculatorFile } from '../../domain/workbench/action-states-hydration';
 import { packDocument } from '../../domain/shared/content-document';
@@ -7,31 +7,33 @@ import { downloadJson } from '../../domain/shared/download';
 import { realElementLabel } from '../../domain/shared/workbench-labels';
 import { loadSavedDamage, saveDamageSnapshot } from '../../platform/saved-damage';
 import { useUnsavedChanges } from '../ui/use-unsaved-changes';
+import type { useCalculatorEvaluation } from './use-calculator-evaluation';
+import type { CalculatorDraftRefs, useCalculatorState } from './use-calculator-state';
 
 /** Manage calculator document signatures, dirty checks, file/snapshot persistence, and content updates. */
 export function useCalculatorPersistence(options: {
-  draft: { document: ShallowRef<DamageCalculatorDocument | undefined>; damage: Ref<DamageRequest>; enemy: Ref<Enemy>; hitTime: Ref<number> };
-  ui: { accountId: ComputedRef<string>; error: Ref<string>; closePicker: () => void };
-  metadata: { roleName: ComputedRef<string | undefined>; selectedLabel: ComputedRef<string>; standalone: ComputedRef<ProjectReaction | undefined> };
-  results: {
-    result: ComputedRef<AxisResponse['result'] | undefined>;
-    criticalPoint: ComputedRef<AxisResponse['result']['points'][number] | undefined>;
-    expectedPoint: ComputedRef<AxisResponse['result']['points'][number] | undefined>;
-  };
+  accountId: ComputedRef<string>;
+  draft: Omit<CalculatorDraftRefs, 'unreadDocument'>;
+  state: Pick<
+    ReturnType<typeof useCalculatorState>,
+    'roleName' | 'selectedLabel' | 'standalone' | 'criticalPoint' | 'expectedPoint'
+  >;
+  evaluation: Pick<
+    ReturnType<typeof useCalculatorEvaluation>,
+    'result' | 'waitForCalculation' | 'isCalculating'
+  >;
   actions: {
     prepareDocument: () => DamageCalculatorDocument | undefined;
     install: (next: DamageCalculatorDocument, saved?: boolean) => void;
     calculate: () => Promise<void>;
-    waitForCalculation: () => Promise<void>;
-    isCalculating: () => boolean;
     showError: (cause: unknown) => void;
   };
 }) {
-  const { document, damage, enemy, hitTime } = options.draft;
-  const { accountId, error, closePicker } = options.ui;
-  const { roleName, selectedLabel, standalone } = options.metadata;
-  const { result, criticalPoint, expectedPoint } = options.results;
-  const { prepareDocument, install, calculate, waitForCalculation, isCalculating, showError } = options.actions;
+  const { accountId } = options;
+  const { document, damage, enemy, hitTime, error, picker } = options.draft;
+  const { roleName, selectedLabel, standalone, criticalPoint, expectedPoint } = options.state;
+  const { result, waitForCalculation, isCalculating } = options.evaluation;
+  const { prepareDocument, install, calculate, showError } = options.actions;
 
   const savedSignature = ref('');
   const listed = shallowRef<{ id: string; accountId: string; signature: string }>();
@@ -127,7 +129,7 @@ export function useCalculatorPersistence(options: {
   }
 
   function reopenDamage(id: string) {
-    closePicker();
+    picker.value = undefined;
     unsaved.requestLeave(async () => {
       const read = bumpSourceRead();
       const before = signature();

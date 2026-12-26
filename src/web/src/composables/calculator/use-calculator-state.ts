@@ -14,6 +14,7 @@ import {
   type Build,
   type DamageCalculatorDocument,
   type DamageRequest,
+  type Enemy,
 } from '@leyline/schema';
 import type { AccountCharacter } from '../../domain/account/account';
 import { buildRollBasis } from '../../domain/account/effective-roll-basis';
@@ -31,28 +32,36 @@ import {
 import { stripRichText } from '../../domain/shared/rich-text';
 import { damageFamilyLabel } from '../../domain/shared/workbench-labels';
 import type { useAccountStore } from '../../stores/account/account';
+import type { useCalculatorEvaluation } from './use-calculator-evaluation';
+import type { CalculatorPicker } from './use-calculator-sources';
+
+export interface CalculatorDraftRefs {
+  document: ShallowRef<DamageCalculatorDocument | undefined>;
+  damage: Ref<DamageRequest>;
+  enemy: Ref<Enemy>;
+  hitTime: Ref<number>;
+  error: Ref<string>;
+  unreadDocument: Ref<string>;
+  picker: Ref<CalculatorPicker | undefined>;
+}
 
 /** Derive actor, hit binding, buff, evaluation point, panel, and artifact state for DamageCalculator. */
 export function useCalculatorState(options: {
   account: ReturnType<typeof useAccountStore>;
-  document: ShallowRef<DamageCalculatorDocument | undefined>;
-  damage: Ref<DamageRequest>;
-  hitTime: Ref<number>;
-  criticalResult: ShallowRef<AxisResponse['result'] | undefined>;
-  expectedResult: ShallowRef<AxisResponse['result'] | undefined>;
-  baselineCriticalResult: ShallowRef<AxisResponse['result'] | undefined>;
-  baselineExpectedResult: ShallowRef<AxisResponse['result'] | undefined>;
+  draft: Pick<CalculatorDraftRefs, 'document' | 'damage' | 'hitTime'>;
+  evaluation: Pick<
+    ReturnType<typeof useCalculatorEvaluation>,
+    'criticalResult' | 'expectedResult' | 'baselineCriticalResult' | 'baselineExpectedResult'
+  >;
 }) {
+  const { account } = options;
+  const { document, damage, hitTime } = options.draft;
   const {
-    account,
-    document,
-    damage,
-    hitTime,
     criticalResult,
     expectedResult,
     baselineCriticalResult,
     baselineExpectedResult,
-  } = options;
+  } = options.evaluation;
 
   const actor = computed(() => document.value?.project.candidate.actors.find(entry => entry.id === document.value!.actorId));
   const hitOwner = computed(() => {

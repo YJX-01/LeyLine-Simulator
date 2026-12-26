@@ -26,7 +26,8 @@ import type { useAccountStore } from '../../stores/account/account';
 import type { useCharacterLoadoutsStore } from '../../stores/library/character-loadouts';
 import type { SavedTeam } from '../../stores/library/saved-teams';
 import type { BeforeDialogClose } from '../ui/use-unsaved-changes';
-import type { CalculatorPicker } from './use-calculator-actions';
+
+export type CalculatorPicker = 'team' | 'character' | 'candidate' | 'damage' | 'buff' | 'list';
 
 export type CalculatorCharacterSource = 'local' | 'showcase' | 'catalog';
 

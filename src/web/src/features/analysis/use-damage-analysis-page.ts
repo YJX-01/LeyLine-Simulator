@@ -15,8 +15,6 @@ import {
 } from '../../domain/analysis/target-derivation';
 import type { VisualizationOptions } from './types';
 import { useArtifactCombinationsStore } from '../../stores/library/artifact-combinations';
-import type { useAxisEditorStore } from '../../stores/axis/axis-editor';
-import type { useAxisWorkspaceStore } from '../../stores/axis/axis-workspace';
 import { useCharacterLoadoutsStore } from '../../stores/library/character-loadouts';
 import type {
   ActionFeedback,
@@ -35,10 +33,7 @@ export type { AnalysisViewMode } from './damage-analysis-types';
 interface UseDamageAnalysisPageOptions {
   initialMode?: AnalysisViewMode;
   getMode?: () => AnalysisViewMode;
-  getAxisStore?: () => ReturnType<typeof useAxisWorkspaceStore> | undefined;
-  getAxisEditorStore?: () => ReturnType<typeof useAxisEditorStore> | undefined;
   onShowVisualization?: () => void;
-  onRequestAxis?: () => void;
 }
 
 type VisualizationRunner = (
@@ -164,9 +159,6 @@ export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDam
   }
 
   const baseTarget = useAnalysisTargetContext(scopedAccountId, {
-    getAxisStore: options?.getAxisStore,
-    getAxisEditorStore: options?.getAxisEditorStore,
-    onRequestAxis: options?.onRequestAxis,
     consumeTimelineHandoff: true,
     onTargetReset: () => {
       clearPreview();
@@ -253,9 +245,6 @@ export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDam
       loadouts,
       calculatorSession: baseTarget.calculatorSession,
     },
-    axis: {
-      onShowVisualization: options?.onShowVisualization,
-    },
     ui: {
       isPageActive,
       viewMode,
@@ -281,6 +270,7 @@ export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDam
       },
     },
     getMode: options?.getMode,
+    onShowVisualization: options?.onShowVisualization,
   };
 
   const targetContext: AnalysisTargetContext = {
@@ -349,6 +339,7 @@ export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDam
 
   return {
     account: baseTarget.account,
+    axisStore: baseTarget.axisStore,
     viewMode,
     analysisSource: baseTarget.analysisSource,
     isTimelineSource: baseTarget.isTimelineSource,

@@ -62,8 +62,7 @@ import { defaultEnemy, singleContributorLunarElements } from '../../domain/workb
 import { useAccountStore } from '../../stores/account/account';
 import { useCharacterLoadoutsStore } from '../../stores/library/character-loadouts';
 import { useCalculatorSessionStore } from '../../stores/workspace/calculator-session';
-import type { CalculatorPicker } from '../../composables/calculator/use-calculator-actions';
-import { useCalculatorSources } from '../../composables/calculator/use-calculator-sources';
+import { useCalculatorSources, type CalculatorPicker } from '../../composables/calculator/use-calculator-sources';
 import { unwrapReactivePlain } from '../../composables/ui/clone-reactive';
 import { createAnalysisWorkerSession } from '../../composables/analysis/use-analysis-worker';
 

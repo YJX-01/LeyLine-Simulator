@@ -23,11 +23,11 @@ import {
   type CalculatorHitChoice,
 } from '../../domain/calculator';
 import type { SavedTeam } from '../../stores/library/saved-teams';
-import type { CalculatorPicker } from '../../composables/calculator/use-calculator-actions';
 import type {
   CalculatorCatalogSession,
   CalculatorCharacterSource,
   CalculatorEditorSession,
+  CalculatorPicker,
 } from '../../composables/calculator/use-calculator-sources';
 import CalculatorBuffPicker from './CalculatorBuffPicker.vue';
 import CalculatorDamagePicker from './CalculatorDamagePicker.vue';

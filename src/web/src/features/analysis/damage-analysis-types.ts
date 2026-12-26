@@ -49,9 +49,6 @@ export interface AnalysisPageSession {
     loadouts: ReturnType<typeof useCharacterLoadoutsStore>;
     calculatorSession: ReturnType<typeof useCalculatorSessionStore>;
   };
-  axis: {
-    onShowVisualization?: () => void;
-  };
   ui: {
     isPageActive: Ref<boolean>;
     viewMode: Ref<AnalysisViewMode>;
@@ -83,6 +80,7 @@ export interface AnalysisPageSession {
     };
   };
   getMode?: () => AnalysisViewMode;
+  onShowVisualization?: () => void;
 }
 
 export interface AnalysisTargetContext {
