@@ -5,7 +5,7 @@
 | `lib/` 子目录 | 模块 |
 | --- | --- |
 | `lib/shared` | `repo.mjs`、`cli.mjs`、`module-loader.mjs` |
-| `lib/checks` | `formatting.mjs` |
+| `lib/checks` | `formatting.mjs`、`test-gates.mjs`、`web-gates.mjs` |
 | `lib/build` | `catalog-plugin.mjs`、`third-party-bundle.mjs`、`build-outputs.mjs`、`desktop-location.mjs`、`generated-files.mjs` |
 | `lib/catalog` | `domain-modules.mjs`、`content-source.mjs`、`catalog-data.mjs`、`calculation-library.mjs`、`runtime-catalog.mjs`、`catalog-check.mjs`、`metadata-order.mjs`、`source-fingerprint.mjs` |
 | `lib/assets` | `asset-capture.mjs`、`asset-index.mjs`、`display-data.mjs` |
@@ -21,8 +21,8 @@
 
 | 命令 | 输入与输出 |
 | --- | --- |
-| `pnpm architecture:check`、`node tools/scripts/checks/check-architecture.mjs --report` | 核对模块边界、全量导入环（含类型导入）、纯领域约束、反压行棘轮及可选架构健康摘要 |
-| `node tools/scripts/checks/check-docs.mjs` | 核对文档目录规范、正文规则、链接、标题锚点、参考清单与 `package.json` 脚本路径 |
+| `pnpm architecture:check`、`node tools/scripts/checks/check-architecture.mjs --report` | 核对模块边界、全量导入环、纯领域与样式约束、反压行棘轮及可选架构健康摘要 |
+| `node tools/scripts/checks/check-docs.mjs` | 核对文档编码、内部链接、标题锚点、参考清单与 `package.json` 脚本路径 |
 | `pnpm format` / `pnpm format -- --check`、`node tools/scripts/checks/format-code.mjs [--write\|--check] [--changed] [--metadata] [files...]` | 格式化或校验 `src/`、`tools/` 与 `tests/` 源码（BOM/LF/尾空/单行压缩 CSS/压行与行宽）；传 `--metadata` 按 `lib/catalog/metadata-order.mjs` 排序并核对角色、武器与圣遗物 JSON 元数据 |
 | `node tools/scripts/checks/check-content-sources.mjs [--write-audit]` | 只读校验正式内容、目录依赖、展示与导入映射及数值精度；传 `--write-audit` 更新 `tools/data/audits/numeric-precision.json` |
 | `node tools/scripts/checks/check-ui-assets.mjs` | 核对资源格式、来源、别名、预算和角色引用 |
@@ -47,7 +47,6 @@
 | `pnpm preview --port=5175`、`node tools/scripts/dev/serve-dist.mjs [--dir=<path>] [--base=/] [--port=5175]` | 本地托管网页构建与 Enka 同源代理，校验路径及隐藏文件并返回 MIME 与缓存头 |
 | `node tools/scripts/dev/start-desktop.mjs` | 启动 `artifacts/desktop/releases` 中 `latest.json` 指向的最新桌面包 |
 | `node tools/scripts/dev/clean.mjs [--cache \| --releases] [--dry-run]` | 清理约定输出、整个 `.cache`（`--cache`）或保留范围之外的成功包（`--releases`）；加 `--dry-run` 仅预览 |
-| `node tools/scripts/dev/refactor-bench.mjs [--save-baseline] [--compare] [--output=<file>] [--baseline=<file>]` | 运行离线微基准并可选保存或对比 `.references/plans/refactor/baseline-metrics.json` |
 | `node tools/scripts/dev/generate-benchmark-account.mjs [--output <path>] [--compact] [--timestamp <iso>]` | 生成全角色满命与主流配队的离线测试 `.account.json` 备份文件 |
 
 ### 采集（`scripts/capture`）

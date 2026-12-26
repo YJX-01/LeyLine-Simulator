@@ -1,10 +1,10 @@
 # Repository Guidelines
 
-For work on LeyLine mechanics, imports, inventory, timelines, or delivery, main agents and subagents can use the repository's [`$leyline-mechanics-port` skill](.agents/skills/leyline-mechanics-port/SKILL.md). Open the guide that fits the task.
+Start with [architecture](docs/architecture.md), [product direction](docs/product-direction.md), and the relevant module READMEs ([tools](tools/README.md), [tests](tests/README.md), and `src/*/README.md`) before making changes.
 
 ## Project structure
 
-Keep account, timeline project, and content library data separate. Follow the [product direction](docs/product-direction.md) and check [supported cases](tools/data/README.md#计算支持与验证资料) before extending mechanics.
+Keep account, timeline project, and content library data separate. Follow the [product direction](docs/product-direction.md) and check [supported cases](tools/data/README.md#计算支持与验证资料) before extending mechanics. Keep modules cohesive by domain, avoid deep cross-domain coupling, and split files only for real reuse or clear boundaries rather than line or field counts.
 
 - `src/schema` defines shared contracts. `src/game-data` owns canonical JSON and catalog loading. `src/engine` evaluates attributes, damage, and timelines. Both depend only on schema.
 - `src/web` owns Vue UI, state, Worker, desktop, and server adapters. Import other workspaces through `@leyline/*`. Keep reactive state out of domain modules.
@@ -19,7 +19,7 @@ Use Node.js 24+ and pnpm 11.3.0 from the repository root. CI uses Node.js 24.
 | `pnpm install --frozen-lockfile` | Install locked dependencies. |
 | `pnpm dev` | Prepare resources and start the web app. |
 | `pnpm data:build` / `pnpm data:check` | Generate resources offline / verify adopted data. |
-| `pnpm architecture:check` / `pnpm typecheck` | Check module boundaries & anti-regression gates / TypeScript and Vue types. |
+| `pnpm architecture:check` / `pnpm typecheck` | Check module boundaries and hygiene / TypeScript and Vue types. |
 | `pnpm check` | One-command gate (`architecture:check` + `check-docs` + `typecheck`). |
 | `pnpm format` / `pnpm format -- --check` | Format `src/`, `tools/`, and `tests/` source files (BOM/LF/whitespace/CSS blocks), or pass `--metadata` to order JSON metadata / check anti-packing & style rules. Optional local hook: `git config core.hooksPath .githooks`. |
 | `pnpm build` then `pnpm build:check` | Build and verify the production web bundle. |
@@ -32,7 +32,7 @@ Use `CharacterMetadata` for built-in and custom characters. Preserve IDs, units,
 
 ## Testing
 
-During development, select a relevant case with a known short runtime, including its setup. Start full suites, long tests, or full audits only when explicitly requested and within the user's time limit. Apply the same limit to subagents and background jobs. Record any outstanding acceptance checks.
+During daily iteration, run `pnpm typecheck` and a relevant short Vitest case for the changed area; before merging, run `pnpm check` and `pnpm test`. Run content, build, E2E, or desktop checks when changing data, UI, Worker paths, or preparing a release. Start long suites or full audits only when requested and within the user's time limit, applying the same limit to subagents and background jobs, and record any outstanding acceptance checks.
 
 Full acceptance uses `pnpm test` for Vitest (`tests/engine/**` and `tests/workflows/**`, 0 `skip`, target ≤ 15s) and `pnpm test:content` for Node content checks (`tests/content/*.test.mjs`). Derive mechanics expectations independently from traceable sources; automated tests generate deterministic legal fixtures from `src/game-data/data/` with zero `.references/` dependency. [Evidence standard](docs/evidence-and-validation.md)
 

@@ -20,12 +20,6 @@ const ALLOWED_WORKSPACE_DEPS = {
   '@leyline/engine': ['@leyline/schema'],
   '@leyline/web': ['@leyline/schema', '@leyline/game-data', '@leyline/engine'],
 };
-const MAX_SOURCE_LINES = 1200;
-const MAX_TOOLS_FILE_LINES = 800;
-const MAX_TOOLS_FUNCTION_LINES = 250;
-const MAX_FAT_INTERFACES_OVER_15 = 2;
-const MAX_OVER_300_LINE_FUNCTIONS = 2;
-const FROZEN_OPTIMIZER_BAG_EXEMPT = new Set();
 const FROZEN_OPTIMIZER_DEAD_EXPORT_PREFIX = 'src/engine/src/analysis/optimizer/';
 const COMPUTED_IMPORT_ALLOWLIST = new Set(['tools/lib/shared/module-loader.mjs']);
 const RETIRED_ROOT_DIRS = ['apps', 'packages', 'scripts', 'patches', 'fixtures', 'tests/fixtures', 'tools/desktop', 'src/web/public', '.patch-work', '.pnpm-store'];
@@ -143,7 +137,8 @@ function checkMixedDirectory(directory) {
   const entries = readdirSync(repoPath(directory), { withFileTypes: true });
   const skip = new Set(['node_modules', 'dist', 'data', '__pycache__']);
   const subdirs = entries.filter(entry => entry.isDirectory() && !skip.has(entry.name));
-  if (subdirs.length > 0) {
+  const isFeatureRoot = /^src\/web\/src\/features\/[^/]+$/.test(directory);
+  if (subdirs.length > 0 && !isFeatureRoot) {
     for (const entry of entries) {
       const isFlatCode = entry.isFile()
         && /\.(ts|vue|mjs|cjs|js|py|json)$/.test(entry.name)
@@ -364,9 +359,6 @@ function recordTypeDeclaration(path, node, isInterface) {
     : countTypeLiteralFields(node.type);
   if (fields > 0 && /(?:Options|Context|Deps|Params)$/.test(name)) {
     bagInterfaces.push({ path, name, fields });
-    if (fields > 8 && !FROZEN_OPTIMIZER_BAG_EXEMPT.has(`${path}:${name}`)) {
-      fail(path, `parameter-bag ${isInterface ? 'interface' : 'type'} ${name} exceeds 8 fields (${fields})`);
-    }
   }
   if (fields > 15) fatInterfaces.push({ path, name, fields });
 }
@@ -390,7 +382,6 @@ function recordProductionChecks(path, content) {
   }
   checkWebVueGates(path, content, webStyleState, fail);
   const lineCount = content.split(/\r?\n/).length;
-  if (lineCount > MAX_SOURCE_LINES) fail(path, `source file exceeds ${MAX_SOURCE_LINES}-line cap (${lineCount} lines)`);
   sourceStats.push({ path, lines: lineCount });
   recordFormatting(path, content);
   if (/-helpers\.ts$/.test(path)) {
@@ -408,7 +399,6 @@ function scanSourceFile(path, configFiles) {
   if (isTool) {
     const lineCount = content.split(/\r?\n/).length;
     toolsState.maxFileLines = Math.max(toolsState.maxFileLines, lineCount);
-    if (lineCount > MAX_TOOLS_FILE_LINES) fail(path, `tools file exceeds ${MAX_TOOLS_FILE_LINES}-line cap (${lineCount} lines)`);
     if (/-helpers\.mjs$/.test(path)) fail(path, '*-helpers.mjs files are banned; place logic in a domain-named module');
     recordToolsFormatting(path, content);
   }
@@ -433,12 +423,7 @@ function scanSourceFile(path, configFiles) {
     const lines = ast.getLineAndCharacterOfPosition(node.getEnd()).line
       - ast.getLineAndCharacterOfPosition(node.getStart(ast)).line + 1;
     if (isProd && lines > 250) functionLengths.push({ path, name, lines });
-    if (isTool) {
-      toolsState.maxFunctionLines = Math.max(toolsState.maxFunctionLines, lines);
-      if (lines > MAX_TOOLS_FUNCTION_LINES) {
-        fail(path, `tools function ${name} exceeds ${MAX_TOOLS_FUNCTION_LINES}-line cap (${lines} lines)`);
-      }
-    }
+    if (isTool) toolsState.maxFunctionLines = Math.max(toolsState.maxFunctionLines, lines);
   };
   function visit(node) {
     if (isProd && ts.isInterfaceDeclaration(node)) recordTypeDeclaration(path, node, true);
@@ -551,15 +536,6 @@ function checkCssAndCeilings() {
     const ceiling = LEGACY_LONG_LINE_CEILING[area] ?? 0;
     if (count > ceiling) fail(area, `packed >220-char code lines increased to ${count} (ceiling ${ceiling})`);
   }
-  if (fatInterfaces.length > MAX_FAT_INTERFACES_OVER_15) {
-    const detail = fatInterfaces.map(f => `${f.path}:${f.name}(${f.fields})`).join(', ');
-    fail('src/', `giant >15-field interfaces/types increased to ${fatInterfaces.length} (ceiling ${MAX_FAT_INTERFACES_OVER_15}): ${detail}`);
-  }
-  const over300Functions = functionLengths.filter(fn => fn.lines > 300);
-  if (over300Functions.length > MAX_OVER_300_LINE_FUNCTIONS) {
-    const detail = over300Functions.map(fn => `${fn.path}:${fn.name}(${fn.lines}L)`).join(', ');
-    fail('src/', `functions >300 lines increased to ${over300Functions.length} (ceiling ${MAX_OVER_300_LINE_FUNCTIONS}): ${detail}`);
-  }
   return { cssFiles, cssTotalLines, cssTotalBytes };
 }
 
@@ -638,18 +614,31 @@ function collectSingleImporterFragments() {
     }
   }
   const linesByFile = new Map(sourceStats.map(s => [s.path, s.lines]));
-  const items = [];
+  const tsFragments = [];
+  const vueMicroComponents = [];
   for (const [p, targets] of allImportGraph.entries()) {
-    if (p.endsWith('/index.ts') || p.endsWith('.vue') || p.endsWith('.worker.ts')
-      || p.endsWith('/types.ts') || p.startsWith('src/web/src/platform/')) continue;
     const importers = [...(importersByFile.get(p) ?? [])];
     if (importers.length !== 1) continue;
     const sole = importers[0];
-    if (sole.endsWith('/index.ts') && p.startsWith(`${dirname(sole)}/`)) continue;
     const lines = linesByFile.get(p) ?? 0;
-    if (lines < 150 || targets.size >= 7) items.push({ path: p, importer: sole, lines, importsOut: targets.size });
+    if (p.endsWith('.vue')) {
+      if (p.startsWith('src/web/src/components/') && lines < 60) {
+        vueMicroComponents.push({ path: p, importer: sole, lines, importsOut: targets.size });
+      }
+      continue;
+    }
+    if (p.endsWith('/index.ts') || p.endsWith('.worker.ts')
+      || p.endsWith('/types.ts') || p.startsWith('src/web/src/platform/')) continue;
+    if (sole.endsWith('/index.ts') && p.startsWith(`${dirname(sole)}/`)) continue;
+    if (lines < 150 || targets.size >= 7) {
+      tsFragments.push({ path: p, importer: sole, lines, importsOut: targets.size });
+    }
   }
-  return items.sort((a, b) => a.lines - b.lines || a.path.localeCompare(b.path));
+  const bySize = (a, b) => a.lines - b.lines || a.path.localeCompare(b.path);
+  return {
+    tsFragments: tsFragments.sort(bySize),
+    vueMicroComponents: vueMicroComponents.sort(bySize),
+  };
 }
 
 function computeToolsHealth(inv) {
@@ -677,7 +666,7 @@ function computeMetrics({ cssFiles, cssTotalLines, cssTotalBytes, pagesInfo, exp
   byAreaFiles['web/ui'] += cssFiles.length;
   const pagesTsFiles = pagesInfo.pagesFilesAll.filter(p => p.endsWith('.ts') && p !== 'src/web/src/pages/workspace/workspace-pages.ts');
   const nonTopLevelVue = pagesInfo.pagesFilesAll.filter(p => p.endsWith('.vue') && !pagesInfo.allowedPageEntriesAll.has(p));
-  const singleImporterFragments = collectSingleImporterFragments();
+  const { tsFragments, vueMicroComponents } = collectSingleImporterFragments();
   const allEdges = [...allImportGraph.values()].reduce((sum, targets) => sum + targets.size, 0);
   const sortedFunctions = [...functionLengths].sort((a, b) => b.lines - a.lines || a.path.localeCompare(b.path));
   const duplicateInterfaceNames = [...interfaceLocations.entries()]
@@ -706,7 +695,8 @@ function computeMetrics({ cssFiles, cssTotalLines, cssTotalBytes, pagesInfo, exp
       tsFiles: pagesTsFiles.length, nonTopLevelVueCount: nonTopLevelVue.length,
       nonTopLevelVue: nonTopLevelVue.sort(), strayTsFiles: pagesTsFiles.sort(),
     },
-    singleImporterFragments: { count: singleImporterFragments.length, items: singleImporterFragments },
+    singleImporterFragments: { count: tsFragments.length, items: tsFragments },
+    singleImporterVueMicroComponents: { count: vueMicroComponents.length, items: vueMicroComponents },
     unusedProductionExports: {
       totalChecked: declaredExports.length, deadCount: exportInfo.blockingDeadExports.length,
       testOnlyCount: exportInfo.testOnlyExportCount, deadSample: exportInfo.blockingDeadExports.slice(0, 40),
@@ -786,8 +776,12 @@ function main() {
         console.log(`  - ${entry.name} (${entry.path}): ${entry.fields} fields${entry.fields > 8 ? ' [WARN > 8]' : ''}`);
       }
       console.log(`*-helpers.ts count under src/: ${helperFiles.length}`);
-      console.log(`Single-importer fragment candidates (non-blocking): ${metrics.singleImporterFragments.count}`);
+      console.log(`Single-importer .ts fragment candidates (<150L or >=7 out, non-blocking): ${metrics.singleImporterFragments.count}`);
       for (const item of metrics.singleImporterFragments.items.slice(0, 12)) {
+        console.log(`  - ${item.path} (${item.lines}L, ${item.importsOut} out) <- ${item.importer}`);
+      }
+      console.log(`Single-importer .vue micro-components (<60L under src/web/src/components/, non-blocking): ${metrics.singleImporterVueMicroComponents.count}`);
+      for (const item of metrics.singleImporterVueMicroComponents.items.slice(0, 12)) {
         console.log(`  - ${item.path} (${item.lines}L, ${item.importsOut} out) <- ${item.importer}`);
       }
     }
