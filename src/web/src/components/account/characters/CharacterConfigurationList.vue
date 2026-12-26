@@ -18,8 +18,7 @@ import {
   configurationSortDefaults,
   useLibraryPreferencesStore,
 } from '../../../stores/library/library-preferences';
-import { useGridPageSize } from '../../../composables/ui/use-grid-page-size';
-import { useLibraryPagination } from '../../../composables/ui/use-library-pagination';
+import { useGridPageSize, useLibraryPagination } from '../../../composables/ui/use-library-pagination';
 import { useContextMenu } from '../../../composables/ui/use-context-menu';
 import { useErrorToast } from '../../../composables/ui/use-error-toast';
 import ArtifactDensitySwitch from '../artifacts/ArtifactDensitySwitch.vue';

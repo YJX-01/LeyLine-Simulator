@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import CloseButton from './CloseButton.vue';
-import { workbenchDialogClose, type BeforeDialogClose } from '../../composables/ui/use-workbench-dialog-close';
+import { workbenchDialogClose, type BeforeDialogClose } from '../../composables/ui/use-unsaved-changes';
 
 const props = defineProps<{
   title: string;

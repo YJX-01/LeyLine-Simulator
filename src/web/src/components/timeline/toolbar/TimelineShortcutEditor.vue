@@ -13,6 +13,7 @@ import {
 } from '../../../domain/timeline/actions/timeline-shortcuts';
 import { useLibraryPreferencesStore } from '../../../stores/library/library-preferences';
 import ChoiceGroup from '../../ui/ChoiceGroup.vue';
+import '../../../styles/domain-settings.css';
 
 const props = withDefaults(defineProps<{
   compact?: boolean;

@@ -14,7 +14,7 @@ import {
   usesAutomaticCombinationName,
   type ArtifactCombination,
 } from '../../../domain/account/artifact-combinations';
-import { fileSignature } from '../../../domain/shared/file-signature';
+import { canonicalJson as fileSignature } from '@leyline/schema';
 import { defaultEffectiveStats, effectiveStatGroups } from '../../../domain/account/character-loadout-name';
 import { loadAccountGameData } from '../../../domain/account/account-presentation';
 import { useAccountStore } from '../../../stores/account/account';

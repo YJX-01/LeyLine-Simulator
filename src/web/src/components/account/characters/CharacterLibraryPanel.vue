@@ -14,14 +14,12 @@ import {
 import { loadAccountGameData } from '../../../domain/account/account-presentation';
 import { showcaseArtifact } from '../../../domain/imports/enka-import';
 import { teamArtifactEntries, teamMemberName, type TeamMember } from '../../../domain/account/team-members';
-import { characterListGroup } from '../../../domain/shared/elemental-forms';
-import { releaseMetadata, compareReleaseNewest } from '../../../domain/shared/catalog-release';
+import { characterListGroup, releaseMetadata, compareReleaseNewest } from '../../../domain/shared/catalog-release';
 import { useAccountStore } from '../../../stores/account/account';
 import { useCharacterLoadoutsStore } from '../../../stores/library/character-loadouts';
 import { bindLibraryFilter, useLibraryPreferencesStore } from '../../../stores/library/library-preferences';
 import { useContextMenu } from '../../../composables/ui/use-context-menu';
-import { useGridPageSize } from '../../../composables/ui/use-grid-page-size';
-import { useLibraryPagination } from '../../../composables/ui/use-library-pagination';
+import { useGridPageSize, useLibraryPagination } from '../../../composables/ui/use-library-pagination';
 import CharacterDetailDialog from './CharacterDetailDialog.vue';
 import CharacterCardPortraits from './CharacterCardPortraits.vue';
 import ManualCharacterImport from '../import/ManualCharacterImport.vue';

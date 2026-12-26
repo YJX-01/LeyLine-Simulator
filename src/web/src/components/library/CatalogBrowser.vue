@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import '../../styles/domain-library.css';
-import { characterListGroup } from '../../domain/shared/elemental-forms';
-import { compareReleaseNewest, releaseMetadata } from '../../domain/shared/catalog-release';
+import { characterListGroup, compareReleaseNewest, releaseMetadata } from '../../domain/shared/catalog-release';
 import GameIcon from '../ui/GameIcon.vue';
 import LibraryToolbar from './LibraryToolbar.vue';
 import CharacterLibraryTools from './CharacterLibraryTools.vue';

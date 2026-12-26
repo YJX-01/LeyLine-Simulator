@@ -1,6 +1,7 @@
 import { reconcileCalculatorHitState } from '@leyline/engine';
 import { computed, ref, shallowRef, toRaw, type ComputedRef, type Ref, type ShallowRef } from 'vue';
 import {
+  canonicalJson as fileSignature,
   DEFAULT_COMBAT_BASELINE,
   definitionKey,
   projectSchema,
@@ -19,13 +20,12 @@ import {
   readCalculatorSource,
   resolveSnapshotDraftBuild as resolveDetachedSnapshotBuild,
 } from '../../domain/account/calculator-snapshot';
-import { fileSignature } from '../../domain/shared/file-signature';
 import { syncProjectBuiltinDefinitions } from '../../domain/workbench/action-states-hydration';
 import { addActorFromBuild, createEmptyProject } from '../../domain/workbench/project-mutations';
 import type { useAccountStore } from '../../stores/account/account';
 import type { useCharacterLoadoutsStore } from '../../stores/library/character-loadouts';
 import type { SavedTeam } from '../../stores/library/saved-teams';
-import type { BeforeDialogClose } from '../ui/use-workbench-dialog-close';
+import type { BeforeDialogClose } from '../ui/use-unsaved-changes';
 import type { CalculatorPicker } from './use-calculator-actions';
 
 export type CalculatorCharacterSource = 'local' | 'showcase' | 'catalog';

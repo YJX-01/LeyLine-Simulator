@@ -1,12 +1,4 @@
-import { talentLevelBonus, type CharacterDefinition, type Talent } from '@leyline/schema';
-
-export function talentBonus(
-  character: CharacterDefinition,
-  category: Talent['category'],
-  constellation: number,
-): number {
-  return talentLevelBonus(character, category, constellation);
-}
+import type { CharacterDefinition } from '@leyline/schema';
 
 export function talentDisplayRows(character: CharacterDefinition) {
   const base = character.derivedFrom?.id ?? character.id;

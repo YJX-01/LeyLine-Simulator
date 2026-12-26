@@ -5,7 +5,6 @@ Vue 顶层路由页按业务域分置于 `src/pages/{account,calculator,settings
 - [地脉工作台使用说明](#地脉工作台使用说明)
 - [已确认交互契约](#已确认交互契约)
 - [外部导入协议](#外部导入协议)
-- [结构化角色导入事务](#结构化角色导入事务)
 - [圣遗物统计口径](#圣遗物统计口径)
 
 色值真值唯一定义于 `src/styles/palette.ts`。全站样式集中收口于 `src/styles/` 下的原生三层级联体系 `@layer tokens, base, primitives, components, domains;`（共 19 个样式表），由架构门禁持续守护：Vue 单文件组件禁止内置 `<style>` 块，样式文件禁止硬编码 hex 色值且均须声明 `@layer`，除 `design-language.css` 无障碍 `prefers-reduced-motion` 例外外其余样式表保持 0 `!important`，`panels.css` 中所有 `.ui-*` 原语均须被生产源码消费（0 僵尸类），全样式目录唯一 `color-mix()` 配方数上限 `≤ 25`：
@@ -14,25 +13,13 @@ Vue 顶层路由页按业务域分置于 `src/pages/{account,calculator,settings
 - **Layer 2（Global Primitives & Components）**：`design-language.css`（集中定义 `--surface-*` / `--scrim-*` / `--border-*` / `--shadow-*` / `--focus-ring*` 与 `[data-tone]` 语义色 token 供后续深色主题统一覆写）、`panels.css`（`.ui-*` 面板/KPI/表格/横幅原语）、`workspace-layout.css`、`sidebar.css`、`workspace-fantasy.css`、`action-cards.css`、`import-flow.css`、`picker.css`、`artifact-cards.css`、`ui-controls.css`；
 - **Layer 3（Domain Stylesheets）**：`domain-account.css`、`domain-library.css`、`domain-calculator.css`、`domain-timeline.css`、`domain-analysis.css`、`domain-projection.css`、`domain-settings.css`，通过原生 CSS 嵌套挂在唯一根类名下，按路由按需导入。
 
-共享运行时基础设施统一收口：`@leyline/engine` 统一承接纯计算与编排内核（含 `clonePlain`、圣遗物词条档位分析、单人快照求值与 Buff 归约、分析/推演 Worker 编排及时间轴投影推导），`web` 侧直接从 `@leyline/engine` 导入纯计算符号（Vue 响应式解包统一使用 `composables/ui/clone-reactive.ts` 的 `unwrapReactivePlain`）；`domain/calculator` 仅向跨子域提供展示标签、卡片与公式树；`composables/ui/use-details-dropdown.ts` 的 `useDetailsDropdown` 统一封装 `<details>` 下拉控件的失焦/外部点击/Esc 关合与焦点回退（供 `LevelPicker`、`SingleSelectPicker`、`MultiSelectPicker` 共用）；`components/ui/GroupedPickerDialog.vue` 统一承接按分组浏览、搜索与快捷筛选的选择弹窗底座；`composables/analysis/use-analysis-worker.ts` 统一封装 `analysis.worker.ts` 任务令牌、抢占中止与进度阶段标签（供伤害分析、圣遗物优化、推演与伤害反推共用）；`composables/analysis/use-artifact-writeback.ts` 统一处理显式回写动作；`domain/account/artifact-display.ts` 提供纯快照转换 `artifactItemToDisplayArtifact` 供非账号域复用权威圣遗物卡片。
+共享运行时基础设施统一收口：`@leyline/engine` 统一承接纯计算与编排内核（含 `clonePlain`、圣遗物词条档位分析、单人快照求值与 Buff 归约、分析/推演 Worker 编排及时间轴投影推导），`web` 侧直接从 `@leyline/engine` 导入纯计算符号（Vue 响应式解包统一使用 `composables/ui/clone-reactive.ts` 的 `unwrapReactivePlain`）；`domain/calculator` 仅向跨子域提供展示标签、卡片与公式树；`composables/ui/use-details-dropdown.ts` 的 `useDetailsDropdown` 统一封装 `<details>` 下拉控件的失焦/外部点击/Esc 关合与焦点回退（供 `LevelPicker`、`SingleSelectPicker`、`MultiSelectPicker` 共用）；`components/ui/GroupedPickerDialog.vue` 统一承接按分组浏览、搜索与快捷筛选的选择弹窗底座；`composables/analysis/use-analysis-worker.ts` 统一封装 `analysis.worker.ts` 任务令牌、抢占中止与进度阶段标签（供伤害分析、圣遗物优化、推演与伤害反推共用）；`composables/analysis/use-artifact-writeback.ts` 统一处理显式回写动作；`domain/account/account.ts` 提供纯快照转换 `artifactItemToDisplayArtifact` 供非账号域复用权威圣遗物卡片。
 
 真实库存、样式和焦点检查见[测试入口](../../tests/README.md)。
 
 通用设计见[视觉规范](../../docs/interface.md#视觉与交互规范)，模块依赖见[架构职责](../../docs/architecture.md#模块职责)，目录分层与切片约束见[结构说明](structure.md)。
 
 文件容器、内容索引和浏览器存储命名见[文件与存储契约](../schema/README.md#文件与存储契约)。
-
-## 结构化角色导入事务
-
-domain/imports/structured-character-import.ts 提供角色 JSON 的准备、预览副本、应用与导出。prepareCharacterImport 校验当前元数据契约，装配本机公共依赖并编译，缺依赖或模板时报错。Prepared 保存本次准备的数据，由调用方显式确认后提交。
-
-结构化角色导入只接受数据配置和已注册TS模板的精确版本；文件中的运算节点、签名覆盖、脚本和旧计算库拒绝。离线复算使用文件数据与匹配运行时算法。
-
-准备阶段同时递归核对角色自身效果和属性基数中的技能参数。缺参数或单位不符时返回具体绑定的JSON Pointer，当前注册表保持原值；这类定义错误不作为待用户补充的战斗事实。
-
-外部builtin声明只可复用已注册的相同快照。新增内容使用独立custom命名空间；外部证据按declared处理，已与本地注册内容完全相同的共享记录可复用。相同完整身份的角色、公式、效果或来源内容冲突时阻止应用；修改命名空间或修订后须重新准备。注册表发生任何变化，旧准备结果失效。
-
-applyCharacterImport 返回新的独立数组。exportCharacterSnapshot 检查可达定义，再把角色参数、专属效果和曲线引用写为两空格缩进的 JSON。计算器将导入的角色定义应用到自身项目并重新求值。
 
 ## 地脉工作台使用说明
 

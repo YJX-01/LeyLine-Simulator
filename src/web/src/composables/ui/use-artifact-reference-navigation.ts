@@ -1,6 +1,6 @@
 import { nextTick, shallowRef, type InjectionKey } from 'vue';
 import type { ArtifactReferenceTarget } from '../../domain/account/artifact-references';
-import { workbenchDialogClose } from './use-workbench-dialog-close';
+import { workbenchDialogClose } from './use-unsaved-changes';
 
 const referenceReturnLimit = 5;
 export const artifactReferenceNavigation: InjectionKey<(target: ArtifactReferenceTarget) => void> = Symbol('artifact-reference-navigation');

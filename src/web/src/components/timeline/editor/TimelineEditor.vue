@@ -2,8 +2,7 @@
 import { createOnFieldResolver } from '@leyline/engine';
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import { DEFAULT_PROJECT_TIMING, definitionKey, type Project, type ProjectTimingSettings } from '@leyline/schema';
-import type { ActiveContextMenu } from '../../../composables/timeline/context-menu-builders';
-import { createTimelineContextMenuHandlers } from '../../../composables/timeline/context-menu-handlers';
+import { createTimelineContextMenuHandlers, type ActiveContextMenu } from '../../../composables/timeline/context-menu-handlers';
 import { createTimelineEditorRecordActions } from '../../../composables/timeline/editor-record-actions';
 import { createTimelineEditorStateBuffActions } from '../../../composables/timeline/editor-state-buff-actions';
 import {

@@ -9,7 +9,7 @@ import {
   type LocalAccount,
 } from '../../../domain/account/account';
 import { matchingInventoryArtifact, planShowcaseInventory } from '../../../domain/account/showcase-inventory';
-import { useInventoryHistoryMerge } from '../../../composables/ui/use-inventory-history-merge';
+import { useInventoryHistoryMerge } from '../../../composables/ui/use-inventory-mutations';
 import ConfirmationDialog from '../../ui/ConfirmationDialog.vue';
 import ContextMenu from '../../ui/ContextMenu.vue';
 import ArtifactPickerDialog from '../artifacts/ArtifactPickerDialog.vue';

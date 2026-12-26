@@ -1,4 +1,4 @@
-import { fileSignature } from './file-signature';
+import { canonicalJson as fileSignature } from '@leyline/schema';
 import * as schemas from '@leyline/schema';
 import { collectCalculationRoots } from '@leyline/engine';
 import { linkCharacterFile, linkEquipmentFile } from '@leyline/game-data/character-file';

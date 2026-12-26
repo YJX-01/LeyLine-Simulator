@@ -199,7 +199,7 @@ function uniqueCopyName(baseName: string, existingNames: readonly string[]): str
   return `${trimmed.slice(0, 140)} ${crypto.randomUUID().slice(0, 6)}`;
 }
 
-export function remapAccountRecordId(
+function remapAccountRecordId(
   source: FullAccountRecord,
   options?: { name?: string; order?: number; clearUid?: boolean; clearPinned?: boolean; clearExportedAt?: boolean },
 ): FullAccountRecord {

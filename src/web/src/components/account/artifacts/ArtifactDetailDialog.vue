@@ -22,7 +22,7 @@ import {artifactReferenceNavigation} from '../../../composables/ui/use-artifact-
 import ArtifactPortrait from './ArtifactPortrait.vue';
 import ArtifactFavorite from './ArtifactFavorite.vue';
 import ConfirmationDialog from '../../ui/ConfirmationDialog.vue';
-import {useArtifactRemoval} from '../../../composables/ui/use-artifact-removal';
+import { useArtifactRemoval } from '../../../composables/ui/use-inventory-mutations';
 const props=defineProps<{item:AccountArtifact;account?:LocalAccount;readonly?:boolean;referenceItemId?:string}>();
 const emit=defineEmits<{close:[]}>();
 const store=useAccountStore(),loadouts=useCharacterLoadoutsStore(),combinations=useArtifactCombinationsStore();

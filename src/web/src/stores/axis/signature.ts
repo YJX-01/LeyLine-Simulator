@@ -1,7 +1,6 @@
 import { clonePlain } from '@leyline/engine';
-import type { Project } from '@leyline/schema';
+import { canonicalJson as fileSignature, type Project } from '@leyline/schema';
 import { markRaw, toRaw } from 'vue';
-import { fileSignature } from '../../domain/shared/file-signature';
 
 const heavyCanonicalCache = new WeakMap<object, { guard: string; json: string }>();
 

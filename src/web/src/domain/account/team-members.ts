@@ -1,9 +1,8 @@
 import { getArtifactSet } from '@leyline/game-data';
-import { buildSchema, idSchema, projectSchema, type Build, type Project } from '@leyline/schema';
+import { buildSchema, canonicalJson as fileSignature, idSchema, projectSchema, type Build, type Project } from '@leyline/schema';
 import { accountSlots, accountSlotLabels, type AccountArtifact, type LocalAccount } from './account';
 import type { AccountConfiguration } from './account-configurations';
 import { calculationArtifact } from './build-snapshot';
-import { fileSignature } from '../shared/file-signature';
 import { artifactValueSignature } from './showcase-inventory';
 
 export type TeamMember = Project['candidate']['actors'][number];

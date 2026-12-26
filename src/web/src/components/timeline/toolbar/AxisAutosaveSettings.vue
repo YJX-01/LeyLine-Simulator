@@ -7,7 +7,7 @@ import {
   minAxisAutosaveSeconds,
   useLibraryPreferencesStore,
 } from '../../../stores/library/library-preferences';
-import '../../../styles/domain-timeline.css';
+import '../../../styles/domain-settings.css';
 
 const preferences = useLibraryPreferencesStore();
 const minMinutes = Math.round(minAxisAutosaveSeconds / 60);

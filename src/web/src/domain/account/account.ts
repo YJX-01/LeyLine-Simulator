@@ -1,5 +1,12 @@
 import { clonePlain } from '@leyline/engine';
-import { accountSchema, type AccountSlot, type LocalAccount, type AccountCharacter } from '@leyline/schema';
+import {
+  accountSchema,
+  type AccountArtifact,
+  type AccountCharacter,
+  type AccountSlot,
+  type ArtifactItem,
+  type LocalAccount,
+} from '@leyline/schema';
 import { validateAccountArtifact } from './account-real';
 
 export { accountSlots, type AccountSlot, type AccountArtifact, type AccountCharacter, type LocalAccount } from '@leyline/schema';
@@ -22,4 +29,32 @@ export function equipArtifact(account: LocalAccount, characterId: string, artifa
   const artifact = account.artifacts.find(entry => entry.id === artifactId);
   if (!character || !artifact) throw new Error('角色或圣遗物不存在。');
   character.equipment[artifact.slot] = artifactId;
+}
+
+interface DisplayArtifactOptions {
+  id?: string;
+  inventoryId?: null;
+  rollSource?: AccountArtifact['rollSource'];
+}
+
+/** Convert an engine/projection ArtifactItem snapshot into an AccountArtifact display record without side effects. */
+export function artifactItemToDisplayArtifact(
+  item: ArtifactItem,
+  setName?: string,
+  options?: DisplayArtifactOptions,
+): AccountArtifact {
+  const real = clonePlain(item);
+  const resolvedSetName = setName?.trim() || real.setId;
+  const slotLabel = accountSlotLabels[real.slot];
+  const hasRecordedRolls = real.substats.length > 0 && real.substats.every(sub => sub.rolls !== undefined);
+  const rollSource = options?.rollSource ?? (hasRecordedRolls ? 'manual' : undefined);
+  return {
+    id: options?.id ?? `preview:${real.setId}:${real.slot}:${real.level}`,
+    inventoryId: options && 'inventoryId' in options ? options.inventoryId : null,
+    name: `${resolvedSetName} ${slotLabel}`,
+    slot: real.slot,
+    attack: 0,
+    ...(rollSource ? { rollSource } : {}),
+    real,
+  };
 }

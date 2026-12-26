@@ -97,7 +97,7 @@ export function talentInputIssues(talent: Pick<Talent, 'inputs'>, values: Record
   });
 }
 
-export function talentLevelBonus(
+function talentLevelBonus(
   character: { constellations: readonly { rank: number; talentBonuses?: readonly { category: Talent['category']; levels: number }[] }[] },
   category: Talent['category'],
   constellation: number,

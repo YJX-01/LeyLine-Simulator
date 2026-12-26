@@ -1,5 +1,11 @@
 import { onBeforeUnmount, onMounted, ref, type Ref } from 'vue';
-import type { BeforeDialogClose } from './use-workbench-dialog-close';
+
+export type BeforeDialogClose = (close: () => void, cancel?: () => void) => void;
+
+export const workbenchDialogClose = new WeakMap<HTMLDialogElement, {
+  isDirty: () => boolean;
+  close: (closed: () => void, canceled: () => void) => void;
+}>();
 
 /** Protect a local editor draft. Its owner decides how and where to save. */
 export function useUnsavedChanges(dirty: Readonly<Ref<boolean>>) {

@@ -2,8 +2,7 @@ import {artifactValueSignature} from './showcase-inventory';
 import {defaultRollBasis,type EffectiveRollBasis} from './effective-roll-basis';
 import type { StatKey } from '@leyline/schema';
 import { accountSlots, cloneAccount, parseAccount, equipArtifact, type AccountArtifact, type LocalAccount } from './account';
-import { effectiveRollBreakdown, effectiveStatGroups } from './character-loadout-name';
-import { artifactSetName } from './artifact-set-name';
+import { artifactSetName, effectiveRollBreakdown, effectiveStatGroups } from './character-loadout-name';
 
 export interface ArtifactCombination {
   id:string; accountId:string; items:AccountArtifact[]; stats:StatKey[]; referenceName:string; name?:string; nameMode?:'auto'|'custom'; basis?:EffectiveRollBasis; favorite?:number;

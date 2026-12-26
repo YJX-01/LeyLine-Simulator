@@ -5,7 +5,7 @@ import { useLibraryPreferencesStore } from '../../../stores/library/library-pref
 import ChoiceGroup from '../../ui/ChoiceGroup.vue';
 import TimelineShortcutEditor from './TimelineShortcutEditor.vue';
 import TimelineShortcutsDialog from './TimelineShortcutsDialog.vue';
-import '../../../styles/domain-timeline.css';
+import '../../../styles/domain-settings.css';
 
 const preferences = useLibraryPreferencesStore();
 const dialogOpen = ref(false);

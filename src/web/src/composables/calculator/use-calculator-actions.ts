@@ -8,6 +8,7 @@ import {
 import type { ComputedRef, Ref, ShallowRef, WritableComputedRef } from 'vue';
 import { getReactionCalculationBundle, stellarSwirlCoefficients } from '@leyline/game-data';
 import {
+  canonicalJson as fileSignature,
   damageCalculatorSchema,
   definitionKey,
   findBuildHit,
@@ -31,13 +32,12 @@ import {
   type CalculatorHitChoice,
 } from '../../domain/calculator';
 import { DocumentReadError } from '../../domain/shared/content-document';
-import { fileSignature } from '../../domain/shared/file-signature';
 import {
   addSingleContributorReaction,
   defaultEnemy,
   singleContributorLunarElements,
 } from '../../domain/workbench/project-mutations';
-import type { BeforeDialogClose } from '../ui/use-workbench-dialog-close';
+import type { BeforeDialogClose } from '../ui/use-unsaved-changes';
 import type { CalculatorEvaluationHooks } from './use-calculator-evaluation';
 
 export type CalculatorPicker = 'team' | 'character' | 'candidate' | 'damage' | 'buff' | 'list';

@@ -761,30 +761,6 @@
     max-width: 100%;
   }
 
-  .workspace-design .projection-panel .panel-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px 12px;
-    min-width: 0;
-  }
-
-  .workspace-design .projection-panel .panel-title-group {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 10px;
-    min-width: 0;
-  }
-
-  .workspace-design .projection-panel .panel-title-group h2 {
-    margin: 0;
-    color: var(--ink);
-    font-size: var(--font-control);
-    font-weight: 700;
-  }
-
   .workspace-design .library-page {
     container: library-page-layout / inline-size;
   }
@@ -1150,10 +1126,6 @@
   }
 
   @media (max-width: 1020px) {
-    .workspace-design .axis-page .axis-timeline.orient-vertical {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
     .workspace-design .axis-page .axis-timeline > .record-inspector {
       position: static;
     }

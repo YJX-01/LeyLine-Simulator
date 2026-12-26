@@ -1,5 +1,14 @@
 import metadata from 'virtual:leyline-display/catalog-release-metadata';
-import { elementalForm } from './elemental-forms';
+
+/** Multi-element identities stay at the bottom regardless of sort direction. */
+export function characterListGroup(id: string | undefined): number {
+  const baseId = elementalForm(id)?.baseId ?? id;
+  return baseId === 'manekin' || baseId === 'manekina' ? 2 : baseId === 'aether' || baseId === 'lumine' ? 1 : 0;
+}
+function elementalForm(id: string | undefined) {
+  const match = id?.match(/^(aether|lumine|manekin|manekina)-(anemo|geo|electro|dendro|hydro|pyro|cryo)$/);
+  return match ? { baseId: match[1] } : undefined;
+}
 
 type ReleaseMetadata = { name: string; version: string; gameId: number; rarity?: number };
 export function releaseMetadata(group: 'characters' | 'weapons' | 'artifacts', id?: string, name?: string): ReleaseMetadata | undefined {

@@ -4,7 +4,7 @@ import '../../../styles/domain-account.css';
 import { useAccountStore } from '../../../stores/account/account';
 import { fetchEnka, enkaErrorLabel } from '../../../platform/enka';
 import { previewEnkaImport, confirmEnkaImport, type EnkaPreview } from '../../../domain/imports/enka-import';
-import { useInventoryHistoryMerge } from '../../../composables/ui/use-inventory-history-merge';
+import { useInventoryHistoryMerge } from '../../../composables/ui/use-inventory-mutations';
 import { useErrorToast } from '../../../composables/ui/use-error-toast';
 import ChoiceGroup from '../../ui/ChoiceGroup.vue';
 import { cloneAccount } from '../../../domain/account/account';

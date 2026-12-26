@@ -1,6 +1,6 @@
 import { clonePlain } from '@leyline/engine';
 import type { AccountCharacter, Build, LocalAccount } from '@leyline/schema';
-import { fileSignature } from '../shared/file-signature';
+import { canonicalJson as fileSignature } from '@leyline/schema';
 import { syncBuildBuiltinDefinitions } from '../workbench/action-states-hydration';
 import { accountSlotLabels, cloneAccount, type AccountArtifact, type AccountSlot } from './account';
 import { calculationArtifact, physicalArtifact, resolveBuildEquipment } from './build-snapshot';

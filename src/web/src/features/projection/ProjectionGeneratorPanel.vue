@@ -3,7 +3,7 @@ import { computed, reactive, ref, watch } from 'vue';
 import { substatStatKeys, type StatKey, type SubstatStatKey } from '@leyline/schema';
 import { formatAnalysisProgressPhase } from '../../composables/analysis/use-analysis-worker';
 import { accountMainStats } from '../../domain/account/account-real';
-import { artifactItemToDisplayArtifact } from '../../domain/account/artifact-display';
+import { artifactItemToDisplayArtifact } from '../../domain/account/account';
 import { formatExpected } from '../../domain/calculator';
 import type {
   ArtifactGenerateResult,

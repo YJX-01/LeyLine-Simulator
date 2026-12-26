@@ -3,7 +3,7 @@ import { safeParseProjectEdit, type EvaluationResult, type Project } from '@leyl
 import { defineStore } from 'pinia';
 import { computed, onScopeDispose, ref, shallowRef, watch, type Ref } from 'vue';
 import { DocumentReadError } from '../../domain/shared/content-document';
-import { fileSignature } from '../../domain/shared/file-signature';
+import { canonicalJson as fileSignature } from '@leyline/schema';
 import { assertTimelineLayersUnlocked, removeTimelineBuffsForActor } from '../../domain/timeline';
 import { matchesAxisTask, pendingAxisResult, type AxisRequest, type AxisResponse } from '../../domain/workbench/axis-task';
 import { createEmptyProject, importProject } from '../../domain/workbench/project-mutations';

@@ -2,7 +2,6 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createPinia, disposePinia, setActivePinia } from 'pinia';
-import { collectCalculationRoots, compileStructuredCharacter, evaluateStructuredHit, prepareStructuredBuilds } from '@leyline/engine';
 import {
   DATA_VERSION,
   getArtifactMain,
@@ -11,14 +10,11 @@ import {
   getWeapon,
   loadCatalog,
 } from '@leyline/game-data';
-import { linkCharacterFile } from '@leyline/game-data/character-file';
 import {
   characterHitRef,
   type ArtifactMainTable,
   type Build,
-  type CalculationFact,
   type CharacterDefinition,
-  type Value,
   type WeaponDefinition,
 } from '@leyline/schema';
 import { APP_VERSION } from '@leyline/schema/version';
@@ -33,7 +29,6 @@ import { emptyAccountExtras } from '../../src/web/src/domain/account/account-bun
 import { detachArtifact } from '../../src/web/src/domain/account/artifact-references';
 import { buildProfileIndex } from '../../src/web/src/domain/account/vault-records';
 import { createDamageCalculation, parseDamageCalculator } from '../../src/web/src/domain/calculator';
-import { parseCharacterDefinition } from '../../src/web/src/domain/imports/character-definition';
 import { confirmEnkaImport, previewEnkaImport } from '../../src/web/src/domain/imports/enka-import';
 import { exportMonaArtifacts } from '../../src/web/src/domain/imports/mona-export';
 import {
@@ -41,13 +36,6 @@ import {
   previewMonaImport,
   previewMonaSetRepairs,
 } from '../../src/web/src/domain/imports/mona-import';
-import {
-  applyCharacterImport,
-  exportCharacterSnapshot,
-  prepareCharacterImport,
-  prepareResolvedCharacterImport,
-  preparedCharacterSnapshot,
-} from '../../src/web/src/domain/imports/structured-character-import';
 import { packDocument, unpackDocument } from '../../src/web/src/domain/shared/content-document';
 import { addActorFromBuild, createEmptyProject, defaultEnemy, importProject } from '../../src/web/src/domain/workbench/project-mutations';
 import { resetMemoryVaultForTests, saveVaultBatch, setAxisRecovery } from '../../src/web/src/platform/account-vault';
@@ -64,15 +52,10 @@ import {
   type MonaSampleExport,
 } from '../helpers/test-fixtures';
 
-const format = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
-
 let sets: Awaited<ReturnType<typeof loadCatalog>>['sets'];
 let main: ArtifactMainTable;
 let buildSources: Pick<Build, 'sources' | 'artifactMainSourceRefs'>;
-let kaeya: CharacterDefinition;
-let yunjin: CharacterDefinition;
 let odette: CharacterDefinition;
-let favSword: WeaponDefinition;
 let summitShaper: WeaponDefinition;
 let sampleMona: MonaSampleExport;
 let sampleEnka: EnkaSampleResponse;
@@ -82,17 +65,11 @@ let structuredReady: Promise<void> | undefined;
 async function ensureStructuredFixtures() {
   if (!structuredReady) {
     structuredReady = (async () => {
-      const [cKaeya, cYunjin, cOdette, wFav, wSummit] = await Promise.all([
-        getCharacter('kaeya'),
-        getCharacter('yunjin'),
+      const [cOdette, wSummit] = await Promise.all([
         getCharacter('odette'),
-        getWeapon('favoniussword'),
         getWeapon('summitshaper'),
       ]);
-      kaeya = cKaeya;
-      yunjin = cYunjin;
       odette = cOdette;
-      favSword = wFav;
       summitShaper = wSummit;
     })();
   }
@@ -115,13 +92,6 @@ beforeAll(async () => {
 afterEach(() => {
   vi.unstubAllGlobals();
 });
-
-function makeCustomCharacter(source: CharacterDefinition): CharacterDefinition {
-  const metadata = structuredClone(source.metadata);
-  metadata.namespace = `custom:${source.id}-import-check`;
-  metadata.derivedFrom = { id: source.id, name: source.identity.name };
-  return linkCharacterFile(metadata, source.dataVersion, collectCalculationRoots);
-}
 
 function makeEnkaAvatar(avatarId: number, skillDepotId: number, skills: number[]) {
   return {
@@ -345,142 +315,7 @@ describe('Enka showcase import and multi-form characters', () => {
   });
 });
 
-describe('structured character import and document format compatibility', () => {
-  it('prepares, applies, reuses, rejects conflicts/stale/invalid definitions, and recomputes edited parameters', async () => {
-    await ensureStructuredFixtures();
-    const current = [kaeya];
-    const before = format(current);
-    const custom = makeCustomCharacter(kaeya);
-    const prepared = prepareResolvedCharacterImport(custom, current);
-    expect(prepared.ok).toBe(true);
-    if (!prepared.ok) return;
-    expect(prepared.prepared.disposition).toBe('add');
-    const previewCopy = preparedCharacterSnapshot(prepared.prepared);
-    previewCopy.identity.name = 'preview edit';
-    const next = applyCharacterImport(current, prepared.prepared);
-    expect(next).toHaveLength(2);
-    expect(next[1].identity.name).toBe(kaeya.identity.name);
-    expect(format(current)).toBe(before);
-
-    const reused = prepareResolvedCharacterImport(custom, next);
-    expect(reused.ok && reused.prepared.disposition).toBe('reuse');
-
-    const claim = prepareResolvedCharacterImport(kaeya, []);
-    expect(claim.ok && claim.prepared.conflicts.some(c => c.kind === 'builtin-claim')).toBe(true);
-    if (claim.ok) expect(() => applyCharacterImport([], claim.prepared)).toThrow('冲突');
-
-    const modified = makeCustomCharacter(kaeya);
-    modified.calculation.bundle.formulas.find(f => f.identity.id === 'ordinary-hit')!.sources.push('kqm.crit');
-    const conflict = prepareResolvedCharacterImport(modified, [kaeya]);
-    expect(conflict.ok && conflict.prepared.conflicts.some(c => c.kind === 'calculation')).toBe(true);
-
-    const staleRegistry = [structuredClone(kaeya)];
-    staleRegistry[0].identity.name += ' changed';
-    expect(() => applyCharacterImport(staleRegistry, prepared.prepared)).toThrow('变化');
-
-    expect(prepareCharacterImport(format({ ...kaeya, schemaVersion: 2 }), [kaeya]).ok).toBe(false);
-    const duplicateKey = exportCharacterSnapshot(kaeya).replace(
-      '"kind": "character-definition"',
-      '"kind": "character-definition", "kind": "character-definition"',
-    );
-    expect(prepareCharacterImport(duplicateKey, [kaeya]).ok).toBe(false);
-
-    // Parameter validation errors on Yun Jin burst param2.
-    for (const change of ['missing', 'unit'] as const) {
-      const broken = makeCustomCharacter(yunjin);
-      const burst = broken.talents.find(t => t.id === 'yunjin.burst')!;
-      if (change === 'missing') burst.parameters = burst.parameters.filter(p => p.id !== 'param2');
-      else burst.parameters.find(p => p.id === 'param2')!.unit = 'seconds';
-      expect(compileStructuredCharacter(broken).ok).toBe(false);
-      expect(prepareResolvedCharacterImport(broken, [yunjin]).ok).toBe(false);
-    }
-
-    // JSON-only parameter edit recomputes accurately through the engine.
-    const edited = makeCustomCharacter(kaeya);
-    const param = edited.metadata.talents.find(t => t.id === 'kaeya.skill')!.parameters.find(p => p.id === 'param1')!;
-    const prevValue = param.values[0];
-    param.values[0] *= 1.01;
-    const editedPrep = prepareCharacterImport(format(edited.metadata), [kaeya]);
-    expect(editedPrep.ok).toBe(true);
-    if (!editedPrep.ok) return;
-    const applied = applyCharacterImport([kaeya], editedPrep.prepared);
-    const reopened = JSON.parse(format(applied[1])) as CharacterDefinition;
-    const build: Build = {
-      kind: 'calculation-build',
-      dataVersion: kaeya.dataVersion,
-      character: reopened,
-      weapon: favSword,
-      sets: [],
-      artifacts: [],
-      artifactMain: main,
-      level: 90,
-      ascension: 6,
-      constellation: 0,
-      talents: { normal: 1, skill: 1, burst: 1 },
-      weaponLevel: 90,
-      weaponAscension: 6,
-      refinement: 1,
-      ...structuredClone(buildSources),
-    };
-    const teamPrep = prepareStructuredBuilds([{ id: 'kaeya-q', build }]);
-    expect(teamPrep.ok).toBe(true);
-    if (!teamPrep.ok) return;
-    const fact = (value: Value): CalculationFact => ({ value, provenance: 'explicit', sourceRefs: [] });
-    const evalResult = evaluateStructuredHit(teamPrep.team, {
-      targets: [
-        {
-          id: 'enemy',
-          inputs: {
-            level: fact({ kind: 'quantity', unit: 'count', value: 90 }),
-            defenseReduction: fact({ kind: 'quantity', unit: 'scalar', value: 0 }),
-            ordinaryDamageReduction: fact({ kind: 'quantity', unit: 'scalar', value: 0 }),
-            'resistance.cryo': fact({ kind: 'quantity', unit: 'scalar', value: 0.1 }),
-          },
-          facts: {},
-        },
-      ],
-      team: { inputs: {}, facts: {}, actorFacts: {} },
-      sources: [],
-      factIntervals: [],
-      events: [
-        {
-          id: 'hit',
-          kind: 'hit',
-          actorId: 'kaeya-q',
-          targetIds: ['enemy'],
-          timeMs: 0,
-          order: 0,
-          skillId: 'kaeya.skill',
-          hitId: 'kaeya.skill.param1',
-          category: 'skill',
-          sourceEventIds: [],
-          facts: {},
-        },
-      ],
-    }, {
-      actorId: 'kaeya-q',
-      hit: characterHitRef(reopened, 'kaeya.skill.param1'),
-      critMode: 'noncritical',
-      reactionMode: 'none',
-      frame: {
-        targetId: 'enemy',
-        eventId: 'hit',
-        sourceEventId: null,
-        phase: 'before',
-        facts: {},
-        actorFacts: {},
-        captures: {},
-        applications: [],
-        factOverrides: [],
-      },
-    });
-    expect(evalResult.execution).toBe('complete');
-    const white = 18.6984 * 8.349 + 66.90411 + 41.0671 * 7.275 + 155.6;
-    if (evalResult.totals.all.state === 'known') {
-      expect(evalResult.totals.all.value.value).toBeCloseTo(white * prevValue * 1.01 * 0.5 * 0.9, 8);
-    }
-  });
-
+describe('document format compatibility', () => {
   it('deduplicates content hashes, rejects tampered entries, isolates parsed accounts, and blocks retired tags', async () => {
     await ensureStructuredFixtures();
     const build: Build = {
@@ -541,9 +376,7 @@ describe('structured character import and document format compatibility', () => 
 
     const softwareVersion = JSON.parse(readFileSync('package.json', 'utf8')).version;
     expect(APP_VERSION).toBe(softwareVersion);
-    const charFile = JSON.parse(exportCharacterSnapshot(odette));
     expect(() => parseAccount({ ...account, schemaVersion: softwareVersion })).toThrow();
-    expect(() => parseCharacterDefinition(JSON.stringify({ ...charFile, schemaVersion: softwareVersion }), [odette])).toThrow();
 
     // Legacy localStorage keys are ignored; vault restores current snapshots cleanly.
     const storage = createMemoryStorage();

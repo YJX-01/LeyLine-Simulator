@@ -1,9 +1,8 @@
 import { evaluateTimeline } from '@leyline/engine';
-import { formatJson, projectSchema, type Project } from '@leyline/schema';
+import { canonicalJson as fileSignature, formatJson, projectSchema, type Project } from '@leyline/schema';
 import { ref, type Ref } from 'vue';
 import { packDocument, readWorkbenchDocument } from '../../domain/shared/content-document';
 import { downloadJson } from '../../domain/shared/download';
-import { fileSignature } from '../../domain/shared/file-signature';
 import { hydrateProjectActionStates, syncProjectBuiltinDefinitions } from '../../domain/workbench/action-states-hydration';
 import { importProject, validateProject } from '../../domain/workbench/project-mutations';
 import {

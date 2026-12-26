@@ -95,7 +95,7 @@
       }
     }
 
-    & :is(.ui-picker-shortcut-count, .shortcut-count) {
+    & .shortcut-count {
       font-size: var(--font-body);
       font-weight: 600;
       opacity: 0.85;

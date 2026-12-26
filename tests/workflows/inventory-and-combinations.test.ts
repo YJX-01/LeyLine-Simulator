@@ -1,13 +1,6 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, disposePinia, setActivePinia } from 'pinia';
-import { evaluateDamage } from '@leyline/engine';
-import {
-  DATA_VERSION,
-  getCharacter,
-  getCharacterActions,
-  loadCatalog,
-} from '@leyline/game-data';
-import { characterHitRef, definitionKey, talentLevelBonus, type Build, type CharacterDefinition } from '@leyline/schema';
+import { loadCatalog } from '@leyline/game-data';
 import {
   accountSlots,
   cloneAccount,
@@ -50,18 +43,8 @@ import {
 } from '../../src/web/src/domain/account/character-loadout-name';
 import { buildRollBasis, defaultRollBasis } from '../../src/web/src/domain/account/effective-roll-basis';
 import { planShowcaseInventory, showcaseArtifact } from '../../src/web/src/domain/account/showcase-inventory';
-import { useArtifactRemoval } from '../../src/web/src/composables/ui/use-artifact-removal';
-import { useInventoryHistoryMerge } from '../../src/web/src/composables/ui/use-inventory-history-merge';
-import {
-  applyCharacterDefinition,
-  copyCharacterDefinition,
-  parseCharacterDefinition,
-  prepareCharacterDefinition,
-} from '../../src/web/src/domain/imports/character-definition';
-import { exportCharacterSnapshot } from '../../src/web/src/domain/imports/structured-character-import';
+import { useArtifactRemoval, useInventoryHistoryMerge } from '../../src/web/src/composables/ui/use-inventory-mutations';
 import { confirmEnkaImport, previewEnkaImport } from '../../src/web/src/domain/imports/enka-import';
-import { packDocument } from '../../src/web/src/domain/shared/content-document';
-import { addActorFromBuild, createEmptyProject, importProject } from '../../src/web/src/domain/workbench/project-mutations';
 import { resetMemoryVaultForTests } from '../../src/web/src/platform/account-vault';
 import { useAccountStore } from '../../src/web/src/stores/account/account';
 import { useArtifactCombinationsStore } from '../../src/web/src/stores/library/artifact-combinations';
@@ -70,32 +53,22 @@ import {
   createLegalArtifact,
   createSampleAccount,
   createSampleEnkaResponse,
-  loadTestBuild,
   type EnkaSampleResponse,
 } from '../helpers/test-fixtures';
 
 let sampleAccount: FullAccountRecord;
 let sampleEnka: EnkaSampleResponse;
 let sets: Awaited<ReturnType<typeof loadCatalog>>['sets'];
-let xingqiu: CharacterDefinition;
-let jean: CharacterDefinition;
-let xingqiuBuild: Build;
 let pinia: ReturnType<typeof createPinia>;
 
 beforeAll(async () => {
-  const [loadedAccount, catalog, cXingqiu, cJean, bXingqiu] = await Promise.all([
+  const [loadedAccount, catalog] = await Promise.all([
     createSampleAccount({ id: 'inv-acc-01', name: '库存测试号', artifactCount: 30 }),
     loadCatalog(),
-    getCharacter('xingqiu'),
-    getCharacter('jean'),
-    loadTestBuild('xingqiu', 'favoniussword'),
   ]);
   sampleAccount = loadedAccount;
   sampleEnka = createSampleEnkaResponse('100000002', 20260405);
   sets = catalog.sets;
-  xingqiu = cXingqiu;
-  jean = cJean;
-  xingqiuBuild = bXingqiu;
 });
 
 beforeEach(() => {
@@ -405,47 +378,6 @@ describe('configuration removal, character deletion, and portable definitions', 
     expect(JSON.stringify(account.artifacts)).toBe(inventoryJson);
     expect(loadouts.loadouts).toHaveLength(1);
     expect(loadouts.loadouts[0].characterId).toBe(other.id);
-  });
-
-  it('copies custom character definitions, edits talent multipliers, rebinds actionStates, and roundtrips axis files', async () => {
-    const jeanCopy = copyCharacterDefinition(jean, DATA_VERSION);
-    expect(jeanCopy.origin).toBe('custom');
-    expect(jeanCopy.derivedFrom?.id).toBe('jean');
-    const jeanSkill = jeanCopy.talents.find(t => t.category === 'skill')!;
-    const editedJean = prepareCharacterDefinition(jeanCopy, { [JSON.stringify([jeanSkill.id, '0', '0'])]: '2.92' });
-    expect(editedJean.talents.find(t => t.category === 'skill')!.parameters[0].values[0]).toBe(2.92);
-    expect(parseCharacterDefinition(exportCharacterSnapshot(editedJean))).toMatchObject({ id: editedJean.id });
-    expect(() => prepareCharacterDefinition(jeanCopy, { [JSON.stringify([jeanSkill.id, '0', '0'])]: '' })).toThrow('非负');
-
-    const actions = (await getCharacterActions(xingqiu))!;
-    const smKey = definitionKey(actions.calculation.stateMachine);
-    const sm = actions.calculation.bundle.stateMachines.find(entry => definitionKey(entry.identity) === smKey);
-    const initial = Object.fromEntries((sm?.states ?? []).map(state => [state.key, { value: state.inactiveValue, expiresAtMs: null }]));
-    const project = createEmptyProject();
-    const actorId = addActorFromBuild(project, structuredClone(xingqiuBuild));
-    project.actionStates = [{ actorId, startMs: 0, actions, initial }];
-
-    const copy = copyCharacterDefinition(xingqiu, DATA_VERSION);
-    const skill = copy.talents.find(t => t.category === 'skill')!;
-    const level = xingqiuBuild.talents.skill + talentLevelBonus(copy, 'skill', xingqiuBuild.constellation);
-    const trialVal = skill.parameters[0].values[level - 1] * 2;
-    const trialDef = prepareCharacterDefinition(copy, { [JSON.stringify([skill.id, '0', String(level - 1)])]: String(trialVal) });
-    const nextProject = applyCharacterDefinition(project, actorId, trialDef);
-    expect(nextProject.actionStates![0].actions.character).toEqual({ namespace: trialDef.namespace, id: trialDef.id });
-
-    const trialBuild = nextProject.candidate.actors[0].build!;
-    const evaluated = evaluateDamage(trialBuild, {
-      hit: characterHitRef(trialBuild.character, skill.hits[0].id),
-      crit: null,
-      reaction: null,
-    }, undefined);
-    expect(evaluated.parts.multiplier).toBe(trialVal);
-    expect(evaluated.status).toBe('complete');
-
-    const reopened = importProject(JSON.stringify(packDocument('axis', nextProject)));
-    expect(reopened.candidate.actors[0].build!.character.id).toBe(trialDef.id);
-    expect(reopened.actionStates![0].actions.character).toEqual({ namespace: trialDef.namespace, id: trialDef.id });
-    expect(() => applyCharacterDefinition(project, actorId, jeanCopy)).toThrow('当前队员');
   });
 
   it('produces valid artifact pieces with legal substats via generator fixture', () => {
