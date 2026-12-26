@@ -5,12 +5,12 @@ import { withModuleLoader } from '../../tools/lib/shared/module-loader.mjs';
 import { REPO_ROOT, repoPath, writeJsonAtomic } from '../../tools/lib/shared/repo.mjs';
 
 const aliases = {
-  '@leyline/schema/version': resolve(REPO_ROOT, 'src/schema/src/common/version.ts'),
-  '@leyline/schema/content-hash': resolve(REPO_ROOT, 'src/schema/src/common/content-hash.ts'),
-  '@leyline/schema/metadata-fields': resolve(REPO_ROOT, 'src/schema/src/content/metadata-fields.ts'),
-  '@leyline/schema/buffs': resolve(REPO_ROOT, 'src/schema/src/calculation/buffs.ts'),
-  '@leyline/schema/hit-bindings': resolve(REPO_ROOT, 'src/schema/src/calculation/hit-bindings.ts'),
-  '@leyline/schema/party-infusion': resolve(REPO_ROOT, 'src/schema/src/calculation/party-infusion.ts'),
+  '@leyline/schema/version': resolve(REPO_ROOT, 'src/schema/src/version.ts'),
+  '@leyline/schema/content-hash': resolve(REPO_ROOT, 'src/schema/src/content-hash.ts'),
+  '@leyline/schema/metadata-fields': resolve(REPO_ROOT, 'src/schema/src/metadata-fields.ts'),
+  '@leyline/schema/buffs': resolve(REPO_ROOT, 'src/schema/src/buffs.ts'),
+  '@leyline/schema/hit-bindings': resolve(REPO_ROOT, 'src/schema/src/hit-bindings.ts'),
+  '@leyline/schema/party-infusion': resolve(REPO_ROOT, 'src/schema/src/hit-bindings.ts'),
   '@leyline/schema': resolve(REPO_ROOT, 'src/schema/src/index.ts'),
   '@leyline/game-data/version': resolve(REPO_ROOT, 'src/game-data/src/version.ts'),
   '@leyline/game-data/character-file': resolve(REPO_ROOT, 'src/game-data/src/character-file.ts'),

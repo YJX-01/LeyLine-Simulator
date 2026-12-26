@@ -8,12 +8,12 @@ import { loadWorkspaceModule } from '../../tools/lib/shared/module-loader.mjs';
 
 const root = resolve(import.meta.dirname, '../..');
 const aliases = {
-  '@leyline/schema/version': resolve(root, 'src/schema/src/common/version.ts'),
-  '@leyline/schema/content-hash': resolve(root, 'src/schema/src/common/content-hash.ts'),
-  '@leyline/schema/metadata-fields': resolve(root, 'src/schema/src/content/metadata-fields.ts'),
-  '@leyline/schema/buffs': resolve(root, 'src/schema/src/calculation/buffs.ts'),
-  '@leyline/schema/hit-bindings': resolve(root, 'src/schema/src/calculation/hit-bindings.ts'),
-  '@leyline/schema/party-infusion': resolve(root, 'src/schema/src/calculation/party-infusion.ts'),
+  '@leyline/schema/version': resolve(root, 'src/schema/src/version.ts'),
+  '@leyline/schema/content-hash': resolve(root, 'src/schema/src/content-hash.ts'),
+  '@leyline/schema/metadata-fields': resolve(root, 'src/schema/src/metadata-fields.ts'),
+  '@leyline/schema/buffs': resolve(root, 'src/schema/src/buffs.ts'),
+  '@leyline/schema/hit-bindings': resolve(root, 'src/schema/src/hit-bindings.ts'),
+  '@leyline/schema/party-infusion': resolve(root, 'src/schema/src/hit-bindings.ts'),
   '@leyline/schema': resolve(root, 'src/schema/src/index.ts'),
   '@leyline/game-data/version': resolve(root, 'src/game-data/src/version.ts'),
   '@leyline/game-data/character-file': resolve(root, 'src/game-data/src/character-file.ts'),

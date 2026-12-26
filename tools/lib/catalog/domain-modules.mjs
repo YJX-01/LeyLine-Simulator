@@ -3,8 +3,8 @@ export { assembleCharacter } from '../../../src/game-data/src/character-metadata
 export { assembleEquipment } from '../../../src/game-data/src/equipment-metadata.ts';
 export { createContentLinker } from '../../../src/game-data/src/link-content.ts';
 export { DATA_VERSION } from '../../../src/game-data/src/version.ts';
-export { combatFactDeclaration, commonCombatFacts } from '../../../src/schema/src/calculation/buffs.ts';
-export { authoredHit, authoredHitEntries } from '../../../src/schema/src/calculation/hit-bindings.ts';
-export { contentEntryKey } from '../../../src/schema/src/common/content-hash.ts';
-export { APP_VERSION } from '../../../src/schema/src/common/version.ts';
-export { metadataAcquisitionPath } from '../../../src/schema/src/content/metadata-fields.ts';
+export { combatFactDeclaration, commonCombatFacts } from '../../../src/schema/src/buffs.ts';
+export { authoredHit, authoredHitEntries } from '../../../src/schema/src/hit-bindings.ts';
+export { contentEntryKey } from '../../../src/schema/src/content-hash.ts';
+export { APP_VERSION } from '../../../src/schema/src/version.ts';
+export { metadataAcquisitionPath } from '../../../src/schema/src/metadata-fields.ts';

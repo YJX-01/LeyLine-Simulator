@@ -234,7 +234,7 @@ const { report, results, summary, actual } = await withModuleLoader(async loader
   const catalog = await createRuntimeCatalog(undefined, { loader });
   const [engine, { combatObservationUnits }] = await loader.loadMany([
     '/src/engine/src/index.ts',
-    '/src/schema/src/calculation/event.ts',
+    '/src/schema/src/calculation.ts',
   ]);
   const entities = { characters: [], weapons: [], sets: [] };
   for (const [group, entries] of Object.entries(entities)) {

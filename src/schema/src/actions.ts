@@ -1,8 +1,6 @@
 import { z } from 'zod';
-import { finiteSchema, idSchema, millisecondsSchema } from '../common/values';
-import { calculationBundleSchema } from '../calculation/bundle';
-import { definitionRefSchema } from '../calculation/values';
-import { elements } from './stats';
+import { definitionRefSchema, elements, finiteSchema, idSchema, millisecondsSchema } from './primitives.ts';
+import { calculationBundleSchema } from './calculation.ts';
 
 const actionKinds = ['normal', 'charged', 'plunge', 'skill', 'burst', 'dash', 'jump', 'walk', 'swap', 'aim', 'other'] as const;
 export const actionKindSchema = z.enum(actionKinds);

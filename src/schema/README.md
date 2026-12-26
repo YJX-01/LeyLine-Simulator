@@ -1,6 +1,6 @@
 # schema
 
-共享Zod契约与推导类型。按common、content、account、project、exchange、protocol拆分；包根导出当前契约（含Enka输入契约）。契约不依赖UI、平台或旧实现。目录职责见[仓库地图](../../docs/architecture.md#模块职责)。
+共享Zod契约与推导类型。按扁平分层模块（version、content-hash、metadata-fields、primitives、calculation、buffs、actions、content、hit-bindings、account、project、protocol）组织；包根导出当前契约（含Enka输入契约）。契约不依赖UI、平台或旧实现。目录职责见[仓库地图](../../docs/architecture.md#模块职责)。
 
 - [文件与存储契约](#文件与存储契约)
 - [结构化纯公式](#结构化纯公式)
@@ -10,7 +10,7 @@
 
 ## 文件与存储契约
 
-当前运行校验定义在src/exchange、src/account及src/project，应用操作遵循[文件与状态规范](../../docs/files-and-state.md)。
+当前运行校验定义在 src/account.ts、src/project.ts 及 src/protocol.ts，应用操作遵循[文件与状态规范](../../docs/files-and-state.md)。
 
 根 package.json 的 version 用于软件版本与内置目录的 dataVersion（当前值为 `"0.6.0"`）。文件以 kind 区分，元数据与序列化文档不再携带冗余的 `schemaVersion`、`runtimeVersion`、`rulesVersion`、`algorithmRevision`、`requiredFeatures` 或模板 `revision`。内置内容默认 `namespace` 为 `"builtin"`（JSON 中省略，自定义内容显式声明 `custom:*`），以 `(namespace, id)` 标识身份并在序列化内容表内以 `(namespace, id, contentHash)` 去重与校验。空 `talentBonuses`、`sources` 及计算闭包中的空集合均可省略并按契约默认补齐。外部来源的版本沿用其原始记录。
 
@@ -47,23 +47,23 @@ damage.reaction 为 none、null 或严格的 type/trigger 对象。反应规则�
 
 ## 结构化纯公式
 
-calculation/values.ts 定义精确 namespace/id（缺省 `namespace` 为 `"builtin"`）、数量、布尔及枚举。次数和毫秒为非负安全整数；比例使用 scalar。template.ts 校验模板配置：精确身份、模板 id 与有限类型参数。输入签名、运算、输出、阶段及端口由 TS 模板产生；外部 nodes、inputs、outputs、stages、modifierPorts 及脚本字段拒绝。内容参数仍以角色定义为唯一真值。
+primitives.ts 定义精确 namespace/id（缺省 `namespace` 为 `"builtin"`）、数量、布尔及枚举。次数和毫秒为非负安全整数；比例使用 scalar。calculation.ts 校验模板配置：精确身份、模板 id 与有限类型参数。输入签名、运算、输出、阶段及端口由 TS 模板产生；外部 nodes、inputs、outputs、stages、modifierPorts 及脚本字段拒绝。内容参数仍以角色定义为唯一真值。
 
-calculation/json.ts 在8 MiB及深度预算内先检查重复对象成员，再解析严格JSON；对象调用也先拒绝结构循环、访问器和超深结构。诊断使用转义后的JSON Pointer。显式null保持未知，纯数学可选参数可声明中性默认值。
+primitives.ts 在8 MiB及深度预算内先检查重复对象成员，再解析严格JSON；对象调用也先拒绝结构循环、访问器和超深结构。诊断使用转义后的JSON Pointer。显式null保持未知，纯数学可选参数可声明中性默认值。
 
-calculation/bundle.ts 要求 schemaVersion 与 runtimeVersion 都等于软件版本，要求fixed-templates-v1；接受模板配置、精确定义表、聚合、属性、效果和来源数据闭包，旧运算图库版本拒绝；aggregate.ts 声明逐人公式、排序依据、权重及独立/联合概率输入。binding.ts 明确施加者、受益者、贡献者、参数、事实及属性读取时间。current.phase=same沿用调用阶段；before/after为明确阶段，capture必须关联声明的捕获槽。
+calculation.ts 中的计算包契约要求 schemaVersion 与 runtimeVersion 都等于软件版本，要求fixed-templates-v1；接受模板配置、精确定义表、聚合、属性、效果和来源数据闭包，旧运算图库版本拒绝；聚合定义声明逐人公式、排序依据、权重及独立/联合概率输入。绑定契约明确施加者、受益者、贡献者、参数、事实及属性读取时间。current.phase=same沿用调用阶段；before/after为明确阶段，capture必须关联声明的捕获槽。
 
-effect.ts 定义解锁、接收者、动作/命中筛选、伤害族、时效、适用事实、优先级及叠加规则。context.ts 保存有类型的角色/目标输入、来源事实、有效天赋等级、明确事件、状态区间、统一增益区间（`buffs`）和单次覆盖，校验范围、重叠与多人站场冲突，并支持捕获槽 `virtual` 虚拟即时捕获标记；契约校验本身不改写缺失或显式 null。
+效果契约定义解锁、接收者、动作/命中筛选、伤害族、时效、适用事实、优先级及叠加规则。combatContextSchema 保存有类型的角色/目标输入、来源事实、有效天赋等级、明确事件、状态区间、统一增益区间（`buffs`）和单次覆盖，校验范围、重叠与多人站场冲突，并支持捕获槽 `virtual` 虚拟即时捕获标记；契约校验本身不改写缺失或显式 null。
 
 计算包承载来源、公式、表、属性、效果、状态机与聚合定义（不再附带手工 `coverage` / `support` 声明证书），完整性由编译校验、结构绑定、求值验证与外部生命周期缺口共同决定。动作状态见[动作与事件状态契约](#动作与事件状态契约)。
 
-query.ts 区分技能命中与事件输出请求。独立反应描述允许空技能/命中/攻击类别，多人聚合无需伪造施放者；输出用eventId+outputId定位。CalculationSelection明确选择单个输出或事件合计，缺失/失效选择拒绝。装备占用按明确账号与库存物品身份检查，返回独立feasibility；缺账号及脱离库存的快照保持unknown。StructuredDamageEvaluation 与 `protocol/damage-result.ts` 中的 `DamageResult.assumptions` 共同保留逐输出、事件合计、追踪、所需事实、推定假设（`CalculationAssumption`）与聚合状态，数学execution和库存冲突分开。
+damageQuerySchema 区分技能命中与事件输出请求。独立反应描述允许空技能/命中/攻击类别，多人聚合无需伪造施放者；输出用eventId+outputId定位。CalculationSelection明确选择单个输出或事件合计，缺失/失效选择拒绝。装备占用按明确账号与库存物品身份检查，返回独立feasibility；缺账号及脱离库存的快照保持unknown。StructuredDamageEvaluation 与 `protocol.ts` 中的 `DamageResult.assumptions` 共同保留逐输出、事件合计、追踪、所需事实、推定假设（`CalculationAssumption`）与聚合状态，数学execution和库存冲突分开。
 
-bound-aggregate.ts约束逐贡献者公式、读取帧、资格及概率事实绑定，要求各自读取自己的配装并共享事件、目标和阶段。概率值由受限Binding读取；crit-rate与普通probability明确区分，独立和联合模型保持显式。事件的bound-aggregate分支要求bound-aggregate-v1，不接受手工贡献值替代已声明绑定。
+boundAggregateRequestSchema 约束逐贡献者公式、读取帧、资格及概率事实绑定，要求各自读取自己的配装并共享事件、目标和阶段。概率值由受限Binding读取；crit-rate与普通probability明确区分，独立和联合模型保持显式。事件的bound-aggregate分支要求bound-aggregate-v1，不接受手工贡献值替代已声明绑定。
 
 ## 结构化内容与配装契约
 
-content/calculation.ts 约束装备和公共库的计算定义与规则身份。角色侧的 content/character-metadata.ts 校验维护与交换共用的角色 JSON。文件保存角色专属定义、自定义曲线和公共依赖引用，装配由当前软件提供公共曲线与模板，并校验实际依赖。
+content.ts 约束装备、公共库及角色的计算定义与规则身份，并校验维护与交换共用的角色 JSON。文件保存角色专属定义、自定义曲线和公共依赖引用，装配由当前软件提供公共曲线与模板，并校验实际依赖。
 
 talents.hits中的基数及输出使用完整模板身份与受校验的Binding。输出BoundFormula可声明布尔predicate，未知条件保持未知，明确不满足时拒绝该输出。参数、捕获和离线闭包校验包含该条件。
 
@@ -71,13 +71,13 @@ talents.hits中的基数及输出使用完整模板身份与受校验的Binding�
 
 actor-state只读取已提供队员的突破、命座和精炼；team-count按队员identity中的元素身份计算，缺身份保持未知并保留来源。没有突破门槛的被动以unlockAscension:null表达，其规则按自身activation执行；不为星耀祝礼额外增加突破门槛。
 
-content/artifact-rarity.ts统一四/五星输入边界。Build.artifactMain按"4"/"5"、属性、强化等级寻址，分别17/21项，禁止单表或跨星级补配；套装rarities保留来源集合，rarity仅为目录最高星级投影。四星强化0–16，初始2/3条，完整rolls总量与等级一致；五星保留0–20及现行输入语义。上限校验与合法历史推定不等同于玩家观测。
+primitives.ts统一四/五星输入边界。Build.artifactMain按"4"/"5"、属性、强化等级寻址，分别17/21项，禁止单表或跨星级补配；套装rarities保留来源集合，rarity仅为目录最高星级投影。四星强化0–16，初始2/3条，完整rolls总量与等级一致；五星保留0–20及现行输入语义。上限校验与合法历史推定不等同于玩家观测。
 
-content/structured-content.ts 定义引擎读取的角色、武器和套装快照。角色参数按技能唯一保存，命中使用稳定 ID、参数绑定、捕获槽及命名输出。未审阅命中保留身份、原参数关系与支持缺口。装配生成 attributes.outputs，面板按类型和单位读取对应的角色属性。
+content.ts 定义引擎读取的角色、武器和套装快照。角色参数按技能唯一保存，命中使用稳定 ID、参数绑定、捕获槽及命名输出。未审阅命中保留身份、原参数关系与支持缺口。装配生成 attributes.outputs，面板按类型和单位读取对应的角色属性。
 
 calculation.bundle保存自身依赖，ruleIds关联精确效果身份。被动、命座、套装件数与效果解锁条件一致；覆盖记录须属于相同实体和对应命中/件数范围。技能输入携带明确数量类型、范围、整数要求和命座上限。
 
-account/structured-build.ts接收 calculation-build，携带角色与装备定义、培养、主词条表、来源和实物引用。本地配装的 weapon 为完整武器定义或明确的 null。空槽保留角色培养，武器等级、突破和精炼不提供数值或效果。展柜快照携带来源中已核验的武器定义。artifact.inventory为明确的accountId与itemId组合，或null。当前账号、轴项目及计算器均使用该配装契约。
+account.ts接收 calculation-build，携带角色与装备定义、培养、主词条表、来源和实物引用。本地配装的 weapon 为完整武器定义或明确的 null。空槽保留角色培养，武器等级、突破和精炼不提供数值或效果。展柜快照携带来源中已核验的武器定义。artifact.inventory为明确的accountId与itemId组合，或null。当前账号、轴项目及计算器均使用该配装契约。
 
 ## 动作与事件状态契约
 
@@ -91,8 +91,8 @@ account/structured-build.ts接收 calculation-build，携带角色与装备定�
 
 场景快照的 `dependencies` 可携带该场景使用的感电影响范围或抗打断属性及其来源。给已有配装选择新场景时，求值器合并对应定义；同身份定义冲突会在导入或求值时报告。
 
-content/actions.ts定义可选的 character-actions 文档：自身identity、精确character引用、可选stances姿态声明、稳定actions（含kind、layer、slotOrder、stance、comboStep、channel持续引导节拍、技能/命中/输出引用与可选hiddenFromActionBar）、来源、状态机和具体缺口。durationMs、cancelAfterMs、offsetsMs中的null表示未采用时刻，不能当作零。动作只引用角色伤害与参数；game-data 按实体目录发现实际存在的动作文件；轴项目动作记录可用holdDurationMs保存持续引导时长。完整规范见[角色动作集](../../docs/action-sets.md)。
+actions.ts定义可选的 character-actions 文档：自身identity、精确character引用、可选stances姿态声明、稳定actions（含kind、layer、slotOrder、stance、comboStep、channel持续引导节拍、技能/命中/输出引用与可选hiddenFromActionBar）、来源、状态机和具体缺口。durationMs、cancelAfterMs、offsetsMs中的null表示未采用时刻，不能当作零。动作只引用角色伤害与参数；game-data 按实体目录发现实际存在的动作文件；轴项目动作记录可用holdDurationMs保存持续引导时长。完整规范见[角色动作集](../../docs/action-sets.md)。
 
-calculation/state-machine.ts约束event-state修订1。普通值可有单一时效；stacked必须有正整数容量、零清除值和逐层时效。同阶段priority必须唯一，不用ID裁定顺序。条件和时效使用同一BoundFormula，状态更新限于set/add/consume/clear/unknown；独立层数的逐层消耗未声明顺序时拒绝。容量未知可给已核验下界，超过可证明范围保持未知；缺口不会增加默认规则。
+calculation.ts约束event-state修订1。普通值可有单一时效；stacked必须有正整数容量、零清除值和逐层时效。同阶段priority必须唯一，不用ID裁定顺序。条件和时效使用同一BoundFormula，状态更新限于set/add/consume/clear/unknown；独立层数的逐层消耗未声明顺序时拒绝。容量未知可给已核验下界，超过可证明范围保持未知；缺口不会增加默认规则。
 
 请求携带ownerId、targetId、startMs和显式initial。普通状态用expiresAtMs，独立层数用stackExpiries；缺值和缺时效分别保持未知。CombatContext.stateFrames保存对象/eventId/phase的事实快照，字段重复、失效引用或缺来源拒绝。calculationEvent可携带稳定actionId；它不替代skillId、hitId或事件自身身份。

@@ -1,10 +1,107 @@
-import { combatFactDeclaration, type FactDeclaration, type FactDeclarations } from './combat-facts.ts';
-export { commonCombatFacts, combatFactDeclaration, type FactDeclaration, type FactDeclarations } from './combat-facts.ts';
-import type { CalculationBinding } from './binding';
-import type { CalculationHitSelector, EffectDefinition } from './effect';
-import type { DefinitionRef } from './values';
-import type { CombatExpression } from '../content/combat-expression';
+import { z } from 'zod';
+import { finiteSchema, idSchema, quantityUnitSchema, type DefinitionRef } from './primitives.ts';
+import {
+  sourceAttributeTimeSchema,
+  teamCountSchema,
+  type CalculationBinding,
+  type CalculationHitSelector,
+  type EffectDefinition,
+} from './calculation.ts';
 
+// --- Combat expression schema ---
+const callExpressionSchema = z.object({
+  call: idSchema,
+  get inputs() { return z.record(idSchema, combatExpressionSchema); },
+  output: idSchema.optional(),
+}).strict();
+export const combatExpressionSchema = z.union([
+  finiteSchema,
+  z.object({ amount: finiteSchema, unit: quantityUnitSchema }).strict(),
+  z.object({ refinement: z.array(finiteSchema).length(5), unit: quantityUnitSchema }).strict(),
+  z.object({
+    stat: idSchema,
+    actor: z.enum(['owner', 'recipient', 'contributor']).optional(),
+    at: sourceAttributeTimeSchema.optional(),
+    excludeCurrentEffect: z.literal(true).optional(),
+    excludeExtraAttack: z.literal(true).optional(),
+    excludeOwnerBuffs: z.array(idSchema).min(1).max(32).optional(),
+    excludeNonConvertible: z.literal(true).optional(),
+  }).strict()
+    .refine(read => !read.excludeNonConvertible || ['elementalMastery', 'energyRecharge'].includes(read.stat), '排除不可转化来源只适用于精通和充能效率。')
+    .refine(read => !read.excludeExtraAttack || read.stat === 'attack', '非额外攻击力须读取攻击力属性。'),
+  z.object({ state: z.enum(['ascension', 'constellation', 'refinement']) }).strict(),
+  z.object({ parameter: idSchema, skill: idSchema, unit: quantityUnitSchema.optional() }).strict(),
+  z.object({ fact: idSchema, of: z.enum(['owner', 'recipient', 'event-actor']).optional(), at: z.enum(['source-event', 'last-observation', 'hit']).optional() }).strict(),
+  z.object({
+    teamStat: z.enum(['elementalMastery', 'energyCapacity']),
+    aggregate: z.enum(['max', 'sum']),
+    at: sourceAttributeTimeSchema.optional(),
+    excludeNonConvertible: z.literal(true).optional(),
+  }).strict()
+    .refine(read => !read.excludeNonConvertible || read.teamStat === 'elementalMastery', '只有队伍元素精通可按转化来源筛选。'),
+  z.object({ teamCount: teamCountSchema }).strict(),
+  z.object({ teamRegion: idSchema, excludeOwner: z.literal(true).optional(), match: z.literal('exclude').optional() }).strict(),
+  callExpressionSchema,
+]);
+type CombatExpression = z.infer<typeof combatExpressionSchema>;
+
+// --- Common combat facts ---
+type FactDeclaration = Omit<Extract<CalculationBinding, { kind: 'fact' }>, 'kind' | 'key'>;
+export type FactDeclarations = Readonly<Record<string, FactDeclaration>>;
+
+const actorFlag: FactDeclaration = { scope: 'owner', type: { kind: 'boolean' } };
+const targetFlag: FactDeclaration = { scope: 'target', type: { kind: 'boolean' } };
+// Kept local to avoid indirect type cycles through hit-bindings -> content.
+const absorbedElements = ['pyro', 'hydro', 'electro', 'cryo'] as const;
+export const partyInfusionFact = 'partyInfusion' as const;
+export const partyInfusionElements = ['pyro', 'hydro', 'cryo'] as const;
+export type PartyInfusionElement = typeof partyInfusionElements[number];
+
+export const commonCombatFacts: Readonly<Record<string, FactDeclaration>> = Object.freeze({
+  onField: actorFlag,
+  shielded: actorFlag,
+  incomingShieldElement: { scope: 'query', type: { kind: 'enum', values: ['physical', 'anemo', 'geo', 'electro', 'hydro', 'pyro', 'cryo', 'dendro'] } },
+  autumnPlatform: { scope: 'owner', type: { kind: 'enum', values: ['none', 'pyro', 'cryo'] } },
+  nearbyEnemies: { scope: 'owner', type: { kind: 'quantity', unit: 'count' } },
+  'deathmatch.enemiesAtUpdate': { scope: 'owner', type: { kind: 'quantity', unit: 'count' } },
+  enemyDefeated: { scope: 'query', type: { kind: 'boolean' } },
+  weaponTriggeredOffField: { scope: 'source-event', type: { kind: 'boolean' } },
+  targetsDamaged: { scope: 'query', type: { kind: 'quantity', unit: 'count' } },
+  targetsHit: { scope: 'query', type: { kind: 'quantity', unit: 'count' } },
+  criticalTargets: { scope: 'query', type: { kind: 'quantity', unit: 'count' } },
+  triggerRoll: { scope: 'query', type: { kind: 'quantity', unit: 'scalar' } },
+  currentEnergy: { scope: 'owner', type: { kind: 'quantity', unit: 'energy' } },
+  skillCooldownRemaining: { scope: 'owner', type: { kind: 'quantity', unit: 'milliseconds' } },
+  skillCooldownBeforeResetMs: { scope: 'query', type: { kind: 'quantity', unit: 'milliseconds' } },
+  radiance: { scope: 'owner', type: { kind: 'enum', values: ['none', 'stellar-conduct', 'stellar-swirl'] } },
+  fullMoonsign: { scope: 'team', type: { kind: 'boolean' } },
+  firstMoonsign: { scope: 'team', type: { kind: 'boolean' } },
+  hexereiSecretRite: { scope: 'team', type: { kind: 'boolean' } },
+  threeTeamElements: { scope: 'team', type: { kind: 'boolean' } },
+  frostglow: { scope: 'query', type: { kind: 'quantity', unit: 'count' } },
+  absorbedElement: { scope: 'query', type: { kind: 'enum', values: ['none', ...absorbedElements] } },
+  [partyInfusionFact]: { scope: 'query', type: { kind: 'enum', values: ['none', ...partyInfusionElements] } },
+  strikingHand: { scope: 'query', type: { kind: 'enum', values: ['left', 'right'] } },
+  stellarAttachments: { scope: 'query', type: { kind: 'quantity', unit: 'count' } },
+  hpRatio: { scope: 'owner', type: { kind: 'quantity', unit: 'scalar' } },
+  targetHpRatio: { scope: 'target', type: { kind: 'quantity', unit: 'scalar' } },
+  'aura.frozen': targetFlag,
+  'aura.hydro': targetFlag,
+  'aura.pyro': targetFlag,
+  'aura.electro': targetFlag,
+  'aura.cryo': targetFlag,
+});
+
+export function combatFactDeclaration(facts: FactDeclarations | undefined, key: string): FactDeclaration | undefined {
+  const field = Object.hasOwn(commonCombatFacts, key)
+    ? commonCombatFacts[key]
+    : facts && Object.hasOwn(facts, key)
+      ? facts[key]
+      : undefined;
+  return field && { scope: field.scope, type: field.type };
+}
+
+// --- Buff expression compiler & effect granting ---
 export type BuffExpression =
   | CombatExpression
   | { state: 'ascension' | 'constellation' | 'refinement'; actor?: 'owner' | 'recipient' | 'contributor' }
@@ -52,21 +149,6 @@ const mapValues = <T, U>(object: Record<string, T>, convert: (value: T) => U): R
   Object.fromEntries(Object.entries(object).map(([key, value]) => [key, convert(value)]))
 );
 const permanent = { kind: 'permanent' } as const;
-
-function conditionFactInputs(
-  condition: CombatExpression | undefined,
-  facts?: FactDeclarations,
-): { key: string; scope: FactDeclaration['scope']; type: FactDeclaration['type'] }[] {
-  if (!condition || typeof condition !== 'object') return [];
-  if ('fact' in condition && condition.fact) {
-    const field = combatFactDeclaration(facts, condition.fact);
-    return field ? [{ key: condition.fact, scope: condition.of ?? field.scope, type: field.type }] : [];
-  }
-  if ('call' in condition && condition.inputs) {
-    return Object.values(condition.inputs).flatMap(input => conditionFactInputs(input, facts));
-  }
-  return [];
-}
 
 export function expression(
   value: BuffExpression,

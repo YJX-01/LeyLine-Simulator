@@ -10,7 +10,7 @@ import {
 import { REPO_ROOT, repoPath } from '../../tools/lib/shared/repo.mjs';
 
 test('isFormattingTarget matches src, tools/{scripts,lib} .mjs, and tests/{ts,mjs} while excluding declarations and data', () => {
-  assert.equal(isFormattingTarget('src/schema/src/common/version.ts'), true);
+  assert.equal(isFormattingTarget('src/schema/src/version.ts'), true);
   assert.equal(isFormattingTarget('src/game-data/src/index.ts'), true);
   assert.equal(isFormattingTarget('src/engine/src/index.ts'), true);
   assert.equal(isFormattingTarget('src/web/src/App.vue'), true);

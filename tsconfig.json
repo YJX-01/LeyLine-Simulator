@@ -14,22 +14,22 @@
         "./src/schema/src/index.ts"
       ],
       "@leyline/schema/version": [
-        "./src/schema/src/common/version.ts"
+        "./src/schema/src/version.ts"
       ],
       "@leyline/schema/content-hash": [
-        "./src/schema/src/common/content-hash.ts"
+        "./src/schema/src/content-hash.ts"
       ],
       "@leyline/schema/metadata-fields": [
-        "./src/schema/src/content/metadata-fields.ts"
+        "./src/schema/src/metadata-fields.ts"
       ],
       "@leyline/schema/buffs": [
-        "./src/schema/src/calculation/buffs.ts"
+        "./src/schema/src/buffs.ts"
       ],
       "@leyline/schema/hit-bindings": [
-        "./src/schema/src/calculation/hit-bindings.ts"
+        "./src/schema/src/hit-bindings.ts"
       ],
       "@leyline/schema/party-infusion": [
-        "./src/schema/src/calculation/party-infusion.ts"
+        "./src/schema/src/hit-bindings.ts"
       ],
       "@leyline/engine": [
         "./src/engine/src/index.ts"

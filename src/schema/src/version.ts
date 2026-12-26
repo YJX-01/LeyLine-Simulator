@@ -1,4 +1,4 @@
-import release from '../../../../package.json' with { type: 'json' };
+import release from '../../../package.json' with { type: 'json' };
 
 type AppVersion = `${number}.${number}.${number}`;
 

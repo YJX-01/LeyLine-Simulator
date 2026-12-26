@@ -28,10 +28,10 @@ const ALLOWED_MIXED_ENTRIES = new Set([
   'index.ts', 'App.vue', 'main.ts', 'WorkspaceShell.vue', 'vite.config.ts', 'playwright-runtime.json',
 ]);
 const LEGACY_MULTI_STMT_CEILING = {
-  'src/schema/src': 26, 'src/engine/src': 293,
+  'src/schema/src': 0, 'src/engine/src': 293,
 };
 const LEGACY_LONG_LINE_CEILING = {
-  'src/schema/src': 34, 'src/engine/src': 59,
+  'src/schema/src': 0, 'src/engine/src': 59,
 };
 const RETIRED_API_PATTERN = /\b(?:evaluateP3|P3Read|P3EffectInstance|simulateTeam|simulateCombat|workbench-p3|workbench-v1)\b/;
 const INTERNAL_SOURCE_REF_PATTERN = /(?:(?<![.])\.references(?:[/\\'"`]|$)|tools[\\/]data[\\/]sources)/;
@@ -198,7 +198,7 @@ function checkRelativeImport(from, specifier, target, source, test, configFiles)
   }
   const canonicalGameData = source?.name === '@leyline/game-data'
     && target.startsWith(`${source.directory}/data/`) && target.endsWith('.json');
-  const releaseVersion = from === 'src/schema/src/common/version.ts' && target === 'package.json';
+  const releaseVersion = from === 'src/schema/src/version.ts' && target === 'package.json';
   const crossesPackage = !releaseVersion && source && source.name !== '@leyline/web'
     && !test && !target.startsWith(`${source.directory}/src/`) && !canonicalGameData;
   if (crossesPackage) fail(from, `shared production code cannot import repository adapters or fixtures: ${specifier}`);
@@ -405,7 +405,7 @@ function scanSourceFile(path, configFiles) {
   if (path.startsWith('src/') && /\.(test|spec)\./.test(path)) fail(path, 'all tests belong under tests/');
   if (path.startsWith('src/') && RETIRED_API_PATTERN.test(content)) fail(path, 'retired API or phase name in active source');
   const runtimeBoundary = (path.startsWith('src/') && !/\.(test|spec)\./.test(path)
-    && path !== 'src/schema/src/content/metadata-fields.ts')
+    && path !== 'src/schema/src/metadata-fields.ts')
     || path === 'tools/lib/assets/display-data.mjs'
     || path.startsWith('tools/lib/build/') || path.startsWith('tools/scripts/build/');
   if (runtimeBoundary && INTERNAL_SOURCE_REF_PATTERN.test(content)) {

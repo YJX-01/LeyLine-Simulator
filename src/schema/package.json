@@ -5,12 +5,12 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./version": "./src/common/version.ts",
-    "./content-hash": "./src/common/content-hash.ts",
-    "./metadata-fields": "./src/content/metadata-fields.ts",
-    "./buffs": "./src/calculation/buffs.ts",
-    "./hit-bindings": "./src/calculation/hit-bindings.ts",
-    "./party-infusion": "./src/calculation/party-infusion.ts"
+    "./version": "./src/version.ts",
+    "./content-hash": "./src/content-hash.ts",
+    "./metadata-fields": "./src/metadata-fields.ts",
+    "./buffs": "./src/buffs.ts",
+    "./hit-bindings": "./src/hit-bindings.ts",
+    "./party-infusion": "./src/hit-bindings.ts"
   },
   "dependencies": {
     "zod": "^4.1.0"

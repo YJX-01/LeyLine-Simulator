@@ -1,10 +1,64 @@
-import { partyInfusionElements, partyInfusionHit } from './party-infusion.ts';
-import type { CharacterMetadata } from '../content/character-metadata';
-import type { BoundFormula, CalculationBinding } from './binding';
-import type { StructuredCharacterDefinition } from '../content/structured-content';
-import type { DefinitionRef, Value } from './values';
-import type { PartyInfusionElement } from './party-infusion.ts';
+import type { DefinitionRef, Value } from './primitives.ts';
+import type { BoundFormula, CalculationBinding } from './calculation.ts';
+import { partyInfusionElements, partyInfusionFact, type PartyInfusionElement } from './buffs.ts';
+import type { CharacterMetadata, StructuredCharacterDefinition } from './content.ts';
 
+export { partyInfusionElements, partyInfusionFact, type PartyInfusionElement };
+
+// --- Party infusion helpers ---
+type TalentHit = StructuredCharacterDefinition['talents'][number]['hits'][number];
+type InfusionHit = Pick<TalentHit, 'element' | 'origin' | 'damage' | 'elementBy' | 'coordinated' | 'infusion'> & { category: TalentHit['category'] | null };
+type GrantingBuild = { character: StructuredCharacterDefinition; constellation: number };
+
+const meleeWeapons: readonly string[] = ['WEAPON_SWORD_ONE_HAND', 'WEAPON_CLAYMORE', 'WEAPON_POLE'];
+const weaponAttacks: readonly string[] = ['normal', 'charged', 'plunge'];
+
+function isPartyInfusionElement(value: string): value is PartyInfusionElement {
+  return (partyInfusionElements as readonly string[]).includes(value);
+}
+
+function partyInfusionHit(hit: InfusionHit, weaponType?: string): boolean {
+  return weaponType !== undefined && meleeWeapons.includes(weaponType) && hit.element === 'physical' && hit.origin === 'talent'
+    && hit.category !== null && weaponAttacks.includes(hit.category) && !hit.elementBy && !hit.coordinated && !!hit.damage.ordinary;
+}
+
+/** List the loadout's sources for a confirmed infusion. The user supplies its result at impact. */
+export function partyInfusionOptions(
+  hit: InfusionHit,
+  weaponType: string | undefined,
+  builds: Iterable<GrantingBuild>,
+  infused?: boolean | null,
+): Map<PartyInfusionElement, string[]> {
+  const options = new Map<PartyInfusionElement, string[]>();
+  if (!partyInfusionHit(hit, weaponType) || hit.infusion && infused !== false) return options;
+  for (const { character, constellation } of builds) {
+    const grants: { element: PartyInfusionElement; name: string }[] = [
+      ...character.metadata.talents.flatMap(talent => talent.partyInfusion ? [{ element: talent.partyInfusion, name: talent.name }] : []),
+      ...character.metadata.constellations.flatMap(entry => entry.partyInfusion && entry.rank <= constellation
+        ? [{ element: entry.partyInfusion, name: entry.rank + '命' }] : []),
+    ];
+    for (const { element, name } of grants) {
+      const source = `${character.identity.name} ${name}`;
+      const sources = options.get(element) ?? [];
+      if (!sources.includes(source)) options.set(element, [...sources, source]);
+    }
+  }
+  return options;
+}
+
+export function selectedPartyInfusion(
+  hit: InfusionHit,
+  weaponType: string | undefined,
+  builds: Iterable<GrantingBuild>,
+  selected?: Value | null,
+  infused?: boolean | null,
+): PartyInfusionElement | undefined {
+  if (selected?.kind !== 'enum' || !isPartyInfusionElement(selected.value)) return undefined;
+  if (partyInfusionOptions(hit, weaponType, builds, infused).has(selected.value)) return selected.value;
+  return undefined;
+}
+
+// --- Hit bindings & effective hit elements ---
 type Talent = StructuredCharacterDefinition['talents'][number];
 type Hit = Talent['hits'][number];
 type AuthoredHit = CharacterMetadata['talents'][number]['hits'][number] & { skill?: string };
