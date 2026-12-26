@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import '../../../styles/domain-account.css';
-import ChoiceGroup from '../../ui/ChoiceGroup.vue';
-import ImportActions from '../../ui/ImportActions.vue';
-import StatusBadge from '../../ui/StatusBadge.vue';
-import WorkbenchDialog from '../../ui/WorkbenchDialog.vue';
+import '../../../shared/styles/domain-account.css';
+import ChoiceGroup from '../../../shared/ui/ChoiceGroup.vue';
+import ImportActions from '../../../shared/ui/ImportActions.vue';
+import StatusBadge from '../../../shared/ui/StatusBadge.vue';
+import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
 import type {
   AccountImportConflictMode,
   AccountImportPreview,
-} from '../../../domain/account/account-bundle';
+} from '../../../entities/account/model/account-bundle';
 
 const props = defineProps<{
   preview: AccountImportPreview;

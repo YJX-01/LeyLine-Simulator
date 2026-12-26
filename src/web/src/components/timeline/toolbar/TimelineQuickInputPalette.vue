@@ -15,9 +15,9 @@ import {
   type TimelineShortcutActionId,
   type TimeUnit,
 } from '../../../domain/timeline';
-import type { QuickBuffOption } from '../../../domain/calculator';
-import { realElementLabel } from '../../../domain/shared/workbench-labels';
-import { useTimelinePreferencesStore } from '../../../stores/axis/timeline-preferences';
+import type { QuickBuffOption } from '../../../entities/combat';
+import { realElementLabel } from '../../../shared/lib/workbench-labels';
+import { useTimelinePreferencesStore } from '../../../entities/project/stores/timeline-preferences';
 
 const props = withDefaults(defineProps<{
   project: Project;

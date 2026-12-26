@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { Build } from '@leyline/schema';
-import { formatGameStat } from '../../domain/account/account-presentation';
-import type { AnalysisSourceKind } from '../../domain/analysis/types';
+import { formatGameStat } from '../../entities/account/model/account';
+import type { AnalysisSourceKind } from '../../entities/project/analysis/types';
 import type { OptimizationCandidateView } from './types';
-import { formatExpected } from '../../domain/calculator';
-import ArtifactSetSummary from '../../components/account/artifacts/ArtifactSetSummary.vue';
-import EquipmentStrip from '../../components/account/artifacts/EquipmentStrip.vue';
-import StatLabel from '../../components/ui/StatLabel.vue';
+import { formatExpected } from '../../entities/combat';
+import ArtifactSetSummary from '../../entities/account/artifacts/ArtifactSetSummary.vue';
+import EquipmentStrip from '../../entities/account/artifacts/EquipmentStrip.vue';
+import StatLabel from '../../shared/ui/StatLabel.vue';
 import {
   deltaToneClass,
   exactDamageTooltip,

@@ -1,0 +1,183 @@
+<script setup lang="ts">
+import { calculatorFieldKey, resolveCalculatorFactMax } from '@leyline/engine';
+import {
+  buffDisplayName,
+  buffOriginTone,
+  buffScopeInfo,
+  buffValueTone,
+  isBuffCardLocked,
+  type BuffCardTier,
+  type CalculatorBuffCard,
+} from '..';
+import { buffEnumLabel } from '../../../shared/lib/workbench-labels';
+import CalculatorChoiceCard from './CalculatorChoiceCard.vue';
+import GameIcon from '../../../shared/ui/GameIcon.vue';
+import NumberStepper from '../../../shared/ui/NumberStepper.vue';
+
+export type CalculatorBuffCardField = CalculatorBuffCard['fields'][number];
+
+const props = withDefaults(defineProps<{
+  card: CalculatorBuffCard;
+  panelId: string;
+  unlocked: boolean;
+  note?: string;
+  readonly?: boolean;
+  fieldValue: (field: CalculatorBuffCardField) => string | number | boolean;
+}>(), {
+  readonly: false,
+});
+
+const emit = defineEmits<{
+  'lock-click': [];
+  toggle: [checked: boolean];
+  'select-tier': [tier: BuffCardTier];
+  'set-field': [field: CalculatorBuffCardField, event: Event];
+  'set-count-field': [field: CalculatorBuffCardField, value: number];
+}>();
+
+function isCountField(field: CalculatorBuffCardField) {
+  return field.type.kind === 'quantity' && field.type.unit === 'count';
+}
+
+function fieldMax(field: CalculatorBuffCardField): number | undefined {
+  if (field.key === 'hpRatio') return 100;
+  return resolveCalculatorFactMax(props.card.primary, field);
+}
+
+function fieldInputId(field: CalculatorBuffCardField) {
+  return `${props.panelId}-field-${props.card.key}-${calculatorFieldKey(field)}`;
+}
+
+function cardScope() {
+  return buffScopeInfo(props.card.primary.recipientScope ?? 'owner');
+}
+
+function cardValueTone(relevant: boolean) {
+  const activeItem = props.card.activeTierId
+    ? props.card.items.find(item => item.id === props.card.activeTierId)
+    : undefined;
+  if (activeItem) return buffValueTone(activeItem, relevant);
+  const modifiers = props.card.items.flatMap(item => item.modifiers);
+  const effectParts = props.card.items.flatMap(item => item.effectParts ?? []);
+  return buffValueTone({ target: props.card.primary.target, modifiers, effectParts }, relevant);
+}
+
+function checkboxLabel(): string {
+  return [props.card.primary.source, buffDisplayName(props.card.primary), props.card.valueText].filter(Boolean).join(' / ');
+}
+</script>
+
+<template>
+  <div class="buff-entry" :data-card-action="readonly ? undefined : 'select'" :class="{ chosen: card.checked, muted: !card.relevant, 'is-readonly': readonly }">
+    <component :is="readonly ? 'div' : 'label'" class="card-action-trigger">
+      <CalculatorChoiceCard
+        :name="card.primary.name"
+        :alias="card.primary.alias"
+        :code="card.primary.code"
+        :origin-tag="card.primary.originTag"
+        :origin-tone="card.relevant ? buffOriginTone(card.primary) : 'neutral'"
+        :portrait-tone="card.relevant ? buffOriginTone(card.primary) : 'neutral'"
+        :source="card.primary.source"
+        :scope-tag="cardScope()?.label"
+        :scope-tone="card.relevant ? cardScope()?.tone : 'neutral'"
+        :note="note"
+        :note-tone="card.relevant ? cardValueTone(true) : 'neutral'"
+        :value="card.valueText"
+        :value-tone="cardValueTone(card.relevant)"
+        :muted="!card.relevant"
+      >
+        <template #icon>
+          <GameIcon
+            :kind="card.primary.icon.kind"
+            :id="card.primary.icon.id"
+            :monochrome="card.primary.icon.kind === 'constellations' || card.primary.icon.kind === 'buffs'"
+            :size="card.primary.icon.kind === 'elements' ? 28 : 38"
+          >
+            <template #fallback><GameIcon kind="stats" id="elementalMastery" :size="30" /></template>
+          </GameIcon>
+        </template>
+        <template #trailing>
+          <button
+            v-if="isBuffCardLocked(card)"
+            type="button"
+            class="buff-lock-icon"
+            :class="{ 'is-unlocked': unlocked }"
+            :data-tone="unlocked ? 'hydro' : 'geo'"
+            :disabled="readonly"
+            :aria-label="readonly ? `${checkboxLabel()}：固有生效` : unlocked ? `${checkboxLabel()}：已解锁，再次点击取消生效` : `${checkboxLabel()}：固有生效，点击解锁`"
+            :title="readonly ? '固有生效' : unlocked ? '已解锁，再次点击取消生效' : '固有生效，点击解锁'"
+            @click="!readonly && emit('lock-click')"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="5" y="11" width="14" height="10" rx="2" />
+              <path v-if="unlocked" d="M8 11V7a4 4 0 0 1 7.6-1.7" />
+              <path v-else d="M8 11V7a4 4 0 0 1 8 0v4" />
+            </svg>
+          </button>
+          <input
+            v-else
+            type="checkbox"
+            class="buff-check-input"
+            :aria-label="checkboxLabel()"
+            :checked="card.checked"
+            :disabled="readonly"
+            @change="!readonly && emit('toggle', ($event.target as HTMLInputElement).checked)"
+          >
+        </template>
+      </CalculatorChoiceCard>
+    </component>
+    <div v-if="card.checked && (card.tiers?.length || card.fields.length || card.autoReadouts?.length)" class="buff-controls">
+      <div v-if="card.tiers?.length" class="buff-tiers" role="group" aria-label="生效档位">
+        <button
+          v-for="tier in card.tiers"
+          :key="tier.id"
+          type="button"
+          class="buff-tier-btn"
+          :disabled="readonly"
+          :aria-pressed="card.activeTierId === tier.id"
+          @click="!readonly && emit('select-tier', tier)"
+        >{{ tier.label }}</button>
+      </div>
+      <div v-if="card.autoReadouts?.length" class="buff-auto-readouts">
+        <div v-for="item in card.autoReadouts" :key="item.label" class="buff-auto-readout">
+          <span class="auto-label">{{ item.label }}</span>
+          <strong class="auto-val">{{ item.value }}</strong>
+        </div>
+      </div>
+      <div v-if="card.fields.length" class="buff-fields">
+        <template v-for="field in card.fields" :key="calculatorFieldKey(field)">
+          <div v-if="isCountField(field)" class="buff-field">
+            <label :for="fieldInputId(field)">{{ field.displayLabel }}</label>
+            <NumberStepper
+              :input-id="fieldInputId(field)"
+              :label="field.displayLabel"
+              :model-value="Number(fieldValue(field)) || 0"
+              :minimum="0"
+              :maximum="fieldMax(field)"
+              :disabled="readonly"
+              @update:model-value="!readonly && emit('set-count-field', field, $event)"
+            />
+          </div>
+          <label v-else class="buff-field">
+            <span>{{ field.displayLabel }}</span>
+            <select v-if="field.type.kind !== 'quantity'" :disabled="readonly" :value="String(fieldValue(field))" @change="!readonly && emit('set-field', field, $event)">
+              <template v-if="field.type.kind === 'boolean'"><option value="true">是</option><option value="false">否</option></template>
+              <template v-else><option v-for="value in field.type.values" :key="value" :value="value">{{ buffEnumLabel(value) }}</option></template>
+            </select>
+            <input
+              v-else
+              type="number"
+              min="0"
+              :max="fieldMax(field)"
+              step="any"
+              :disabled="readonly"
+              :value="fieldValue(field)"
+              @input="!readonly && ($event.target as HTMLInputElement).value && emit('set-field', field, $event)"
+              @change="!readonly && emit('set-field', field, $event)"
+            >
+          </label>
+        </template>
+      </div>
+    </div>
+  </div>
+</template>

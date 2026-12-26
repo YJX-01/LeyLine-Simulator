@@ -65,8 +65,8 @@ test('evaluates finite total damage in Worker and preserves it across export and
 
   const readTotal = async () => page.evaluate(async () => {
     // @ts-expect-error Vite browser source URL.
-    const { useAxisWorkspaceStore } = await import('/src/stores/axis/axis-workspace.ts');
-    return useAxisWorkspaceStore().result.totalValue as number | null;
+    const { useTimelineProjectStore } = await import('/src/entities/project/stores/timeline-project.ts');
+    return useTimelineProjectStore().result.totalValue as number | null;
   });
   await expect.poll(readTotal).toBeGreaterThan(0);
   const originalTotal = (await readTotal())!;

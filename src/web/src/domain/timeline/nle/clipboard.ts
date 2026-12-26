@@ -1,12 +1,12 @@
-import { clonePlain, estimateActionTiming } from '@leyline/engine';
+import { clonePlain, estimateActionTiming, nextTimelineRecordId } from '@leyline/engine';
 import {
   projectSchema,
   type Project,
   type TimelineBuff,
 } from '@leyline/schema';
-import { nextRecordId } from '../../workbench/project-mutations';
-import { clampBuffWindow, clampTimeMs } from '../actions/timeline-scale';
-import { nextTimelineBuffId } from '../editing/buff-edit';
+import { clampBuffWindow, clampTimeMs } from '../../../entities/project/timeline/timeline-scale';
+import { nextTimelineBuffId } from '../../../entities/project/timeline/buff-edit';
+import type { TimelineClipboard } from '../../../entities/project/timeline/editor-state';
 import {
   applyTimelineSnapshot,
   collectDerivedDescendantRecordIds,
@@ -24,15 +24,7 @@ import {
   type BatchCommandStatus,
   type EditableLayerId,
   type TimelineBatchContext,
-} from './layers';
-
-export interface TimelineClipboard {
-  originMs: number;
-  records: Project['timeline'][number][];
-  buffs?: TimelineBuff[];
-  /** Source damage IDs counted toward the objective at copy time. */
-  objectiveSelectedIds?: string[];
-}
+} from '../../../entities/project/timeline/layers';
 
 export function copyTimelineRecords(project: Project, recordIds: ReadonlySet<string>): TimelineClipboard | null {
   const directTimelineIds = new Set(
@@ -81,7 +73,7 @@ export function pasteTimelineRecords(
     ...(project.buffs ?? []).map(entry => entry.id),
   ]);
   const allocateId = () => {
-    let candidate = nextRecordId(project);
+    let candidate = nextTimelineRecordId(project);
     let idx = existingIds.size + idMap.size + 1;
     while (existingIds.has(candidate)) {
       candidate = `record-${idx++}`;

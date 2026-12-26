@@ -1,6 +1,6 @@
 import type { ComputedRef } from 'vue';
 import type { Enemy, ProjectTimingSettings, Value } from '@leyline/schema';
-import type { QuickBuffOption } from '../../domain/calculator';
+import type { QuickBuffOption } from '../../entities/combat';
 import {
   addTimelineBuff,
   defaultOverrideValueForVariable,
@@ -18,8 +18,8 @@ import {
   type TimelineBatchContext,
   type TimelineProjection,
 } from '../../domain/timeline';
-import { addFieldChange, addParticlePickup } from '../../domain/workbench/project-mutations';
-import type { SavedTeam } from '../../stores/library/saved-teams';
+import { addFieldChange, addParticlePickup } from '../../entities/combat/project/mutations';
+import type { SavedTeam } from '../../entities/account/stores/saved-teams';
 import {
   computeBuffResizeRange,
   computeStateMoveRange,

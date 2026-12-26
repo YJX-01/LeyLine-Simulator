@@ -1,0 +1,373 @@
+<script setup lang="ts">
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
+import type { StatKey } from '@leyline/schema';
+import '../../../shared/styles/domain-account.css';
+import { accountSlots } from '../model/account';
+import {
+  combinationName,
+  effectiveTotal,
+  validateCombinationItems,
+  type ArtifactCombination,
+} from '../model/artifact-combinations';
+import { loadAccountGameData } from '../../../shared/lib/catalog-release';
+import { useAccountStore } from '../stores/account';
+import { useArtifactCombinationsStore } from '../stores/artifact-combinations';
+import { useLibraryPreferencesStore } from '../stores/library-preferences';
+import { useLibraryPagination } from '../library/use-library-pagination';
+import { useContextMenu } from '../../../shared/ui/use-context-menu';
+import { useErrorToast } from '../../../shared/ui/use-error-toast';
+import ArtifactCombinationEditor from './ArtifactCombinationEditor.vue';
+import ArtifactSetFilter from './ArtifactSetFilter.vue';
+import EffectiveRollSummary from './EffectiveRollSummary.vue';
+import EquipmentStrip from './EquipmentStrip.vue';
+import LibraryToolbar from '../../../shared/ui/LibraryToolbar.vue';
+import LibraryEmptyState from '../../../shared/ui/LibraryEmptyState.vue';
+import LibraryPagination from '../library/LibraryPagination.vue';
+import LibraryListHeader from '../library/LibraryListHeader.vue';
+import FavoriteFilter from '../library/FavoriteFilter.vue';
+import FavoriteMark from '../library/FavoriteMark.vue';
+import ContextMenu from '../../../shared/ui/ContextMenu.vue';
+import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
+import FilterActions from '../../../shared/ui/FilterActions.vue';
+import SortPanel from '../../../shared/ui/SortPanel.vue';
+import ConfirmationDialog from '../../../shared/ui/ConfirmationDialog.vue';
+import GameIcon from '../../../shared/ui/GameIcon.vue';
+
+const props = defineProps<{ pick?: boolean; stats?: StatKey[]; referenceName?: string }>();
+const emit = defineEmits<{ select: [combination: ArtifactCombination] }>();
+
+const editorView = ref<InstanceType<typeof ArtifactCombinationEditor>>();
+defineExpose({
+  requestLeave: (action: () => void) => (editorView.value ? editorView.value.requestLeave(action) : action()),
+});
+
+const account = useAccountStore();
+const store = useArtifactCombinationsStore();
+const preferences = useLibraryPreferencesStore();
+const combinationState = computed(() => preferences.forAccount(account.account.id).combinations);
+const localQuery = ref('');
+const localPage = ref(1);
+const query = computed({
+  get: () => (props.pick ? localQuery.value : combinationState.value.query),
+  set: value => {
+    if (props.pick) localQuery.value = value;
+    else combinationState.value.query = value;
+  },
+});
+const storedPage = computed({
+  get: () => (props.pick ? localPage.value : combinationState.value.page),
+  set: value => {
+    if (props.pick) localPage.value = value;
+    else combinationState.value.page = value;
+  },
+});
+
+const characters = ref<{ id: string; name: string }[]>([]);
+const sets = ref<{ id: string; name: string; rarity: number }[]>([]);
+const error = ref('');
+useErrorToast(error);
+useErrorToast(() => store.error, { key: 'artifact-combinations-error' });
+
+const editor = ref<ArtifactCombination>();
+const creating = ref(false);
+const deleteId = ref('');
+const filterOpen = ref(false);
+const sortOpen = ref(false);
+const selectedSets = ref<string[]>([]);
+const favoriteFilter = ref<string[]>([]);
+const sort = ref('rolls');
+const direction = ref<'asc' | 'desc'>('desc');
+const pageSize = computed(() => (props.pick ? 5 : preferences.rows.combinations));
+const library = ref<HTMLElement>();
+let deleteFocus: HTMLButtonElement | undefined;
+
+const all = computed(() => store.combinations.filter(combination => combination.accountId === account.account.id));
+const name = (combination: ArtifactCombination) => combinationName(combination, sets.value);
+const stats = (combination: ArtifactCombination) => props.stats ?? combination.stats;
+
+const shown = computed(() => {
+  const term = query.value.trim();
+  const filtered = all.value
+    .filter(combination => name(combination).includes(term) || combination.referenceName.includes(term))
+    .filter(combination =>
+      (!selectedSets.value.length || combination.items.some(item => selectedSets.value.includes(item.real?.setId ?? '')))
+      && (!favoriteFilter.value.length || favoriteFilter.value.includes(String(combination.favorite ?? 0))),
+    );
+  const sign = direction.value === 'asc' ? 1 : -1;
+  return filtered.sort((a, b) => {
+    let difference = all.value.indexOf(a) - all.value.indexOf(b);
+    if (sort.value === 'rolls') {
+      difference = (effectiveTotal(a.items, stats(a), a.basis) ?? -1) - (effectiveTotal(b.items, stats(b), b.basis) ?? -1);
+    } else if (sort.value === 'favorite') {
+      difference = (a.favorite ?? 0) - (b.favorite ?? 0);
+    } else if (sort.value === 'pieces') {
+      difference = a.items.length - b.items.length;
+    }
+    return sign * difference;
+  });
+});
+
+const pagination = useLibraryPagination({
+  items: shown,
+  pageSize,
+  page: storedPage,
+  resetOn: [query, selectedSets, favoriteFilter, sort, direction],
+});
+
+const contextMenu = useContextMenu<ArtifactCombination>({ accountId: () => account.account.id });
+watch(() => account.account.id, () => {
+  editor.value = undefined;
+  creating.value = false;
+  deleteId.value = '';
+});
+
+onMounted(async () => {
+  try {
+    const data = await loadAccountGameData();
+    sets.value = data.catalog.sets;
+    characters.value = data.catalog.characters;
+  } catch {
+    error.value = '套装目录加载失败，请重新打开。';
+  }
+});
+
+function clearFilters() {
+  query.value = '';
+  selectedSets.value = [];
+  favoriteFilter.value = [];
+}
+
+function resetAllConditions() {
+  selectedSets.value = [];
+  favoriteFilter.value = [];
+  sort.value = 'rolls';
+  direction.value = 'desc';
+}
+
+function saved(id: string, duplicate: boolean) {
+  creating.value = false;
+  editor.value = duplicate ? store.combinations.find(item => item.id === id) : undefined;
+}
+
+function stale(combination: ArtifactCombination) {
+  try {
+    validateCombinationItems(account.account, combination.items);
+    return false;
+  } catch {
+    return true;
+  }
+}
+
+function referenceId(combination: ArtifactCombination) {
+  return characters.value.find(character => character.name === combination.referenceName)?.id;
+}
+
+function open(combination: ArtifactCombination) {
+  if (props.pick) {
+    if (!stale(combination)) emit('select', combination);
+  } else {
+    editor.value = combination;
+    creating.value = false;
+  }
+}
+
+function openRowMenu(event: MouseEvent, combination: ArtifactCombination) {
+  (event.currentTarget as HTMLElement).querySelector<HTMLButtonElement>('.combination-open')?.focus({ preventScroll: true });
+  contextMenu.openAtEvent(event, combination);
+}
+
+const menuOptions = computed(() => {
+  const combination = contextMenu.menu.value?.target;
+  if (!combination) return [];
+  if (props.pick) return [{ id: 'details', label: '查看详情' }];
+  return [
+    { id: 'details', label: '查看详情' },
+    { id: 'favorite', label: combination.favorite ? '取消收藏' : '收藏' },
+    { id: 'delete', label: '删除', danger: true },
+  ];
+});
+
+function menuAction(action: string) {
+  const combination = contextMenu.consume();
+  if (!combination) return;
+  if (action === 'details') {
+    editor.value = combination;
+    creating.value = false;
+  } else if (action === 'favorite') {
+    try {
+      store.setFavorite(account.account.id, combination.id, combination.favorite ? 0 : 1);
+    } catch (cause) {
+      error.value = cause instanceof Error ? cause.message : '收藏未保存。';
+    }
+  } else {
+    deleteFocus = Array.from(library.value?.querySelectorAll<HTMLElement>('.combination-row') ?? [])
+      .find(row => row.dataset.combinationId === combination.id)
+      ?.querySelector<HTMLButtonElement>('.combination-open') ?? undefined;
+    deleteId.value = combination.id;
+  }
+}
+
+function cancelDelete() {
+  deleteId.value = '';
+  void nextTick(() => {
+    if (deleteFocus?.isConnected) deleteFocus.focus({ preventScroll: true });
+  });
+}
+
+function focusSearch() {
+  void nextTick(() =>
+    library.value?.querySelector<HTMLInputElement>('input[name=library-search]')?.focus({ preventScroll: true }),
+  );
+}
+
+function remove() {
+  try {
+    store.remove(account.account.id, deleteId.value);
+    deleteId.value = '';
+    focusSearch();
+  } catch (cause) {
+    error.value = cause instanceof Error ? cause.message : '删除失败。';
+    deleteId.value = '';
+  }
+}
+
+function closeEditor(deleted = false) {
+  creating.value = false;
+  editor.value = undefined;
+  if (deleted) focusSearch();
+}
+</script>
+
+<template>
+  <section ref="library" class="combination-library" aria-label="圣遗物组合库">
+    <LibraryToolbar
+      v-model="query"
+      label="搜索圣遗物组合"
+      placeholder="查找组合或参考角色…"
+      :filter-count="selectedSets.length + favoriteFilter.length"
+      :sorted="sort !== 'rolls' || direction !== 'desc'"
+      @filter="filterOpen = true"
+      @sort="sortOpen = true"
+      @reset="resetAllConditions"
+    >
+      <template #actions>
+        <button class="ui-action library-primary-action" aria-label="新建组合" @click="creating = true; editor = undefined">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>新建组合
+        </button>
+      </template>
+    </LibraryToolbar>
+    <LibraryListHeader
+      v-model:page="pagination.page.value"
+      :pages="pagination.pages.value"
+      :count="shown.length"
+      :total="all.length"
+      unit="组组合"
+    />
+    <p v-if="pick && referenceName" class="pick-reference">按{{ referenceName }}统计</p>
+    <div v-if="pagination.visible.value.length" class="combination-list">
+      <article
+        v-for="combination in pagination.visible.value"
+        :key="combination.id"
+        class="combination-row"
+        :data-card-action="pick ? 'select' : 'detail'"
+        :data-combination-id="combination.id"
+        @contextmenu.prevent="openRowMenu($event, combination)"
+      >
+        <div class="combination-heading">
+          <h3>{{ name(combination) }}</h3>
+          <span v-if="stale(combination)" class="stale">
+            {{ combination.items.some(item => item.inventoryId === null) ? '含未入库' : '库存已变化' }}
+          </span>
+          <span
+            v-if="combination.referenceName"
+            class="combination-reference"
+            role="img"
+            :title="`参考角色：${combination.referenceName}`"
+            :aria-label="`参考角色：${combination.referenceName}`"
+          >
+            <GameIcon kind="characters" :id="referenceId(combination)" :name="combination.referenceName" :size="32" />
+          </span>
+          <span
+            v-if="combination.favorite"
+            class="combination-favorite"
+            :title="`${combination.favorite}级收藏`"
+            :aria-label="`${combination.favorite}级收藏`"
+          >
+            <FavoriteMark :level="combination.favorite" />
+          </span>
+        </div>
+        <EquipmentStrip
+          :effective-stats="stats(combination)"
+          :entries="accountSlots.map(slot => ({ slot, item: combination.items.find(item => item.slot === slot) }))"
+        />
+        <EffectiveRollSummary inline :basis="combination.basis" :items="combination.items" :selected-stats="stats(combination)" />
+        <button
+          class="combination-open card-detail-target"
+          :aria-label="pick ? '应用组合' : `查看组合：${name(combination)}`"
+          :disabled="pick && stale(combination)"
+          @click="open(combination)"
+          @keydown="contextMenu.openAtKeyboard($event, combination)"
+        />
+      </article>
+    </div>
+    <LibraryEmptyState
+      v-if="!shown.length"
+      title="还没有保存的组合"
+      filtered-title="没有匹配的组合"
+      :filtered="!!all.length"
+      create-label="新建组合"
+      @create="creating = true; editor = undefined"
+      @clear="clearFilters"
+    />
+    <LibraryPagination v-model:page="pagination.page.value" :pages="pagination.pages.value" always position="底部" full />
+    <ContextMenu
+      v-if="contextMenu.menu.value"
+      :x="contextMenu.menu.value.x"
+      :y="contextMenu.menu.value.y"
+      label="组合操作"
+      :options="menuOptions"
+      @close="contextMenu.close()"
+      @select="menuAction"
+    />
+    <WorkbenchDialog v-if="filterOpen" title="筛选组合" size="filter" @close="filterOpen = false">
+      <div class="filter-panel">
+        <section>
+          <h3>套装</h3>
+          <ArtifactSetFilter v-model="selectedSets" label="组合套装" :options="sets" />
+        </section>
+        <section>
+          <h3>收藏</h3>
+          <FavoriteFilter v-model="favoriteFilter" label="组合收藏等级" />
+        </section>
+      </div>
+      <template #footer>
+        <FilterActions flush @reset="selectedSets = []; favoriteFilter = []" @confirm="filterOpen = false" />
+      </template>
+    </WorkbenchDialog>
+    <WorkbenchDialog v-if="sortOpen" title="组合排序" size="filter" @close="sortOpen = false">
+      <SortPanel
+        v-model="sort"
+        v-model:direction="direction"
+        :options="[
+          { value: 'rolls', label: '有效词条数' },
+          { value: 'favorite', label: '收藏等级' },
+          { value: 'pieces', label: '装备件数' },
+          { value: 'saved', label: '保存顺序' },
+        ]"
+        @reset="sort = 'rolls'; direction = 'desc'"
+        @confirm="sortOpen = false"
+      />
+    </WorkbenchDialog>
+    <ArtifactCombinationEditor
+      v-if="creating || editor"
+      ref="editorView"
+      :key="editor?.id ?? 'new'"
+      :combination="editor"
+      @close="closeEditor"
+      @saved="saved"
+    />
+    <ConfirmationDialog v-if="deleteId" title="删除组合？" confirm-label="删除" @cancel="cancelDelete" @confirm="remove">
+      <p>只删除保存的组合，库存和角色穿戴不变。</p>
+    </ConfirmationDialog>
+  </section>
+</template>

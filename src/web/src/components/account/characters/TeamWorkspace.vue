@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef } from 'vue';
 import type { Build, Project } from '@leyline/schema';
-import '../../../styles/domain-account.css';
-import { accountConfigurations } from '../../../domain/account/account-configurations';
-import { effectiveTotal } from '../../../domain/account/artifact-combinations';
-import { defaultEffectiveStats, equipmentConfigurationLabel } from '../../../domain/account/character-loadout-name';
-import { buildRollBasis } from '../../../domain/account/effective-roll-basis';
+import '../../../shared/styles/domain-account.css';
+import { effectiveTotal } from '../../../entities/account/model/artifact-combinations';
+import { buildRollBasis } from '../../../entities/account/model/artifacts';
+import {
+  accountConfigurations,
+  defaultEffectiveStats,
+  equipmentConfigurationLabel,
+} from '../../../entities/account/model/loadouts';
 import {
   matchingTeamConfiguration,
   teamArtifactEntries,
@@ -13,30 +16,30 @@ import {
   teamSize,
   type TeamConfigurationRef,
   type TeamSlot,
-} from '../../../domain/account/team-members';
-import { localDataErrorLabel } from '../../../domain/shared/workbench-labels';
-import { addActorFromBuild, commitTeamDraftActors, removeProjectActor } from '../../../domain/workbench/project-mutations';
-import { hydrateProjectActionStates } from '../../../domain/workbench/action-states-hydration';
-import { useUnsavedChanges } from '../../../composables/ui/use-unsaved-changes';
-import { useAccountStore } from '../../../stores/account/account';
-import { useAxisEditorStore } from '../../../stores/axis/axis-editor';
-import { useAxisWorkspaceStore } from '../../../stores/axis/axis-workspace';
-import { useCharacterLoadoutsStore } from '../../../stores/library/character-loadouts';
-import { teamNameLimit, useSavedTeamsStore, type SavedTeam } from '../../../stores/library/saved-teams';
-import { unwrapReactivePlain } from '../../../composables/ui/clone-reactive';
-import EditorActions from '../../ui/EditorActions.vue';
-import type { TeamMemberSlotItem } from './TeamMemberSlots.vue';
+} from '../../../entities/account/model/team-members';
+import { localDataErrorLabel } from '../../../shared/lib/workbench-labels';
+import { addActorFromBuild, commitTeamDraftActors, removeProjectActor } from '../../../entities/combat/project/mutations';
+import { hydrateProjectActionStates } from '../../../entities/combat/project/hydration';
+import { useUnsavedChanges } from '../../../shared/ui/use-unsaved-changes';
+import { useAccountStore } from '../../../entities/account/stores/account';
+import { useTimelineEditorStore } from '../../../entities/project/stores/timeline-editor';
+import { useTimelineProjectStore } from '../../../entities/project/stores/timeline-project';
+import { useCharacterLoadoutsStore } from '../../../entities/account/stores/character-loadouts';
+import { teamNameLimit, useSavedTeamsStore, type SavedTeam } from '../../../entities/account/stores/saved-teams';
+import { unwrapReactivePlain } from '../../../shared/lib/clone-reactive';
+import EditorActions from '../../../shared/ui/EditorActions.vue';
+import type { TeamMemberSlotItem } from '../../../entities/project/teams/TeamMemberSlots.vue';
 import TeamWorkspaceMemberEditor from './TeamWorkspaceMemberEditor.vue';
 import TeamWorkspacePicker, { type TeamPickedMember } from './TeamWorkspacePicker.vue';
 import TeamWorkspaceSlotsPanel from './TeamWorkspaceSlotsPanel.vue';
-import UnsavedChangesDialog from '../../ui/UnsavedChangesDialog.vue';
-import WorkbenchDialog from '../../ui/WorkbenchDialog.vue';
+import UnsavedChangesDialog from '../../../shared/ui/UnsavedChangesDialog.vue';
+import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
 
 const emit = defineEmits<{ close: []; 'team-library': [] }>();
 const accounts = useAccountStore();
 const loadouts = useCharacterLoadoutsStore();
-const axis = useAxisWorkspaceStore();
-const axisEditor = useAxisEditorStore();
+const axis = useTimelineProjectStore();
+const axisEditor = useTimelineEditorStore();
 const saved = useSavedTeamsStore();
 
 function resolveLinkedTeam(): SavedTeam | undefined {

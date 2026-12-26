@@ -17,17 +17,17 @@ import {
   type BuffCardTier,
   type CalculatorBuffCard,
   type CalculatorBuffGroup,
-} from '../../domain/calculator';
+} from '../../entities/combat';
 import { linkedBuffCards } from './reverse-damage';
 import type { ReverseBuffConstraint, ReverseBuffLockState } from './types';
-import { buffEnumLabel } from '../../domain/shared/workbench-labels';
-import { unwrapReactivePlain } from '../../composables/ui/clone-reactive';
-import '../../styles/domain-calculator.css';
-import CalculatorChoiceCard from '../../components/calculator/CalculatorChoiceCard.vue';
-import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';
-import GameIcon from '../../components/ui/GameIcon.vue';
-import GroupedPickerDialog from '../../components/ui/GroupedPickerDialog.vue';
-import NumberStepper from '../../components/ui/NumberStepper.vue';
+import { buffEnumLabel } from '../../shared/lib/workbench-labels';
+import { unwrapReactivePlain } from '../../shared/lib/clone-reactive';
+import '../../shared/styles/domain-calculator.css';
+import CalculatorChoiceCard from '../../entities/combat/ui/CalculatorChoiceCard.vue';
+import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
+import GameIcon from '../../shared/ui/GameIcon.vue';
+import GroupedPickerDialog from '../../shared/ui/GroupedPickerDialog.vue';
+import NumberStepper from '../../shared/ui/NumberStepper.vue';
 
 const props = defineProps<{
   groups: readonly CalculatorBuffGroup[];

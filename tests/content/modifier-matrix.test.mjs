@@ -173,10 +173,10 @@ test('selected cross-mechanism checks verify cooldown, buffs, resonance, project
   }
   // 6. All nine transformative reactions honor owner EM, element and scene filter.
   const { assembleCalculationLibrary: assemble } = await loadWorkspaceModule('/src/game-data/src/calculation-library.ts');
-  const { createEmptyProject, addActorFromBuild, addTransformativeReaction, defaultEnemy } = await loadWorkspaceModule('/src/web/src/domain/workbench/project-mutations.ts');
+  const { createEmptyProject, addActorFromBuild, addTransformativeReaction } = await loadWorkspaceModule('/src/web/src/entities/combat/project/mutations.ts');
   const local = name => readContentSource(new URL(`../../src/game-data/data/calculation/${name}.json`, import.meta.url));
   const project = createEmptyProject();
-  project.enemy = defaultEnemy();
+  project.enemy = engine.createDefaultEnemy();
   project.enemy.resistances.hydro = 0.4;
   project.enemy.resistances.dendro = 0.2;
   const sucrose = auditBuild(await catalog.get('characters', 'sucrose'), await catalog.get('weapons', 'magicguide'));

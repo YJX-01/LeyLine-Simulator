@@ -4,14 +4,14 @@ import type {
   ArtifactSlot,
   UpgradeDecisionResult,
 } from '@leyline/engine';
-import type { AccountArtifact } from '../../domain/account/account';
-import { formatExpected } from '../../domain/calculator';
+import type { AccountArtifact } from '../../entities/account/model/account';
+import { formatExpected } from '../../entities/combat';
 import type { ProjectionTaskFor } from './types';
-import ArtifactSummary from '../../components/account/artifacts/ArtifactSummary.vue';
-import EChartCanvas from '../../components/charts/EChartCanvas.vue';
-import { formatSharePct } from '../../components/charts/echarts-theme';
-import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';
-import SingleSelectPicker from '../../components/ui/SingleSelectPicker.vue';
+import ArtifactSummary from '../../entities/account/artifacts/ArtifactSummary.vue';
+import EChartCanvas from '../../shared/charts/EChartCanvas.vue';
+import { formatSharePct } from '../../shared/charts/echarts-theme';
+import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
+import SingleSelectPicker from '../../shared/ui/SingleSelectPicker.vue';
 import {
   buildGainHistogramOption,
   formatCompactExp,

@@ -1,19 +1,19 @@
 import type { ComputedRef, Ref, ShallowRef } from 'vue';
 import type { DamageAnalysisWorkflowResult, RollTierMode } from '@leyline/engine';
 import type { AxisResponse, Build, DamageCalculatorDocument, EvaluationResult, Project } from '@leyline/schema';
-import type { useCalculatorEvaluation } from '../../composables/calculator/use-calculator-evaluation';
-import type { AccountCharacter } from '../../domain/account/account';
+import type { useCalculatorEvaluation } from '../../entities/combat/ui/use-calculator-evaluation';
+import type { AccountCharacter } from '../../entities/account/model/account';
 import type {
   TimelineAnalysisScope,
   TimelineAnalysisTimeRange,
-} from '../../domain/analysis/types';
+} from '../../entities/project/analysis/types';
 import type { OptimizationCandidateView } from './types';
-import type { TimelineDamageSelectionSummary } from '../../domain/timeline';
-import type { useAccountStore } from '../../stores/account/account';
-import type { useArtifactCombinationsStore } from '../../stores/library/artifact-combinations';
-import type { useAxisWorkspaceStore } from '../../stores/axis/axis-workspace';
-import type { CalculatorSessionSnapshot, useCalculatorSessionStore } from '../../stores/workspace/calculator-session';
-import type { useCharacterLoadoutsStore } from '../../stores/library/character-loadouts';
+import type { TimelineDamageSelectionSummary } from '../../entities/project/timeline';
+import type { useAccountStore } from '../../entities/account/stores/account';
+import type { useArtifactCombinationsStore } from '../../entities/account/stores/artifact-combinations';
+import type { useTimelineProjectStore } from '../../entities/project/stores/timeline-project';
+import type { CalculatorSessionSnapshot, useCalculatorSessionStore } from '../../entities/project/stores/calculator-session';
+import type { useCharacterLoadoutsStore } from '../../entities/account/stores/character-loadouts';
 
 type DocumentTimelineRecord = DamageCalculatorDocument['project']['timeline'][number];
 type DocumentActor = DamageCalculatorDocument['project']['candidate']['actors'][number];
@@ -93,7 +93,7 @@ export interface AnalysisTargetContext {
     targetKey: ComputedRef<string>;
   };
   project: {
-    axisStore: ComputedRef<ReturnType<typeof useAxisWorkspaceStore> | undefined>;
+    axisStore: ComputedRef<ReturnType<typeof useTimelineProjectStore> | undefined>;
     axisProject: ComputedRef<Project | undefined>;
     baseSummary: ComputedRef<TimelineDamageSelectionSummary | null>;
     effectiveProject: ComputedRef<Project | undefined>;

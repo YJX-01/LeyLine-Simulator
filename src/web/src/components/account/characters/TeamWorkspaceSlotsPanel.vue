@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { nextTick, ref } from 'vue';
-import ContextMenu from '../../ui/ContextMenu.vue';
-import EditorNameField from '../../ui/EditorNameField.vue';
-import TeamMemberSlots, { type TeamMemberSlotItem } from './TeamMemberSlots.vue';
-import { teamNameLimit } from '../../../stores/library/saved-teams';
-import { useContextMenu } from '../../../composables/ui/use-context-menu';
-import { useErrorToast } from '../../../composables/ui/use-error-toast';
+import ContextMenu from '../../../shared/ui/ContextMenu.vue';
+import EditorNameField from '../../../shared/ui/EditorNameField.vue';
+import TeamMemberSlots, { type TeamMemberSlotItem } from '../../../entities/project/teams/TeamMemberSlots.vue';
+import { teamNameLimit } from '../../../entities/account/stores/saved-teams';
+import { useContextMenu } from '../../../shared/ui/use-context-menu';
+import { useErrorToast } from '../../../shared/ui/use-error-toast';
 
 const props = defineProps<{
   name: string;

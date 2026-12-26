@@ -6,9 +6,9 @@ import type {
   RollTierMode,
 } from '@leyline/engine';
 import type { DamageCalculatorDocument } from '@leyline/schema';
-import { createAnalysisWorkerSession } from '../../composables/analysis/use-analysis-worker';
-import { unwrapReactivePlain } from '../../composables/ui/clone-reactive';
-import { tierValues } from '../../domain/account/artifact-rolls';
+import { createAnalysisWorkerSession } from '../../entities/project/analysis/use-analysis-worker';
+import { unwrapReactivePlain } from '../../shared/lib/clone-reactive';
+import { tierValues } from '../../entities/account/model/artifacts';
 import type {
   AnalysisFeatureWorkerRequest,
   AnalysisFeatureWorkerResponse,

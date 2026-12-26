@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import '../../styles/domain-library.css';
-import NumberStepper from '../ui/NumberStepper.vue';
+import '../../shared/styles/domain-library.css';
+import NumberStepper from '../../shared/ui/NumberStepper.vue';
 import {
   maximumLibraryPageRows,
   useLibraryPreferencesStore,
   type LibraryPageRows,
-} from '../../stores/library/library-preferences';
+} from '../../entities/account/stores/library-preferences';
 
 const preferences = useLibraryPreferencesStore();
 const groups: { title: string; fields: { key: keyof LibraryPageRows; label: string }[] }[] = [

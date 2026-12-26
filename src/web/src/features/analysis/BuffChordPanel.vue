@@ -2,10 +2,10 @@
 import { computed, ref } from 'vue';
 import type { EffectAttributionResult } from '@leyline/engine';
 import { buildBuffChordGraph, type BuffChordMode } from './charts/chart-series';
-import type { TimelineDamageSelectionSummary } from '../../domain/timeline';
-import EChartCanvas from '../../components/charts/EChartCanvas.vue';
+import type { TimelineDamageSelectionSummary } from '../../entities/project/timeline';
+import EChartCanvas from '../../shared/charts/EChartCanvas.vue';
 import { buildBuffChordOption } from './charts/matrix-options';
-import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';
+import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
 
 const props = withDefaults(defineProps<{
   result?: EffectAttributionResult | null;

@@ -1,12 +1,12 @@
 import { evaluateTimeline } from '@leyline/engine';
-import { useArtifactWriteback } from '../../composables/analysis/use-artifact-writeback';
+import { useArtifactWriteback } from '../../entities/project/analysis/use-artifact-writeback';
 import {
   buildCandidateBuild,
   buildTimelineCandidateBuilds,
   createCandidateComparisonDocument,
   createTimelinePreviewProject,
   resolveActiveAccountCharacter,
-} from '../../domain/analysis/target-derivation';
+} from '../../entities/project/analysis/target-derivation';
 import type { OptimizationCandidateView } from './types';
 import type { AnalysisPageSession, AnalysisTargetContext } from './damage-analysis-types';
 

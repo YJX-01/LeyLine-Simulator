@@ -1,3 +1,4 @@
+import { createDefaultEnemy } from '@leyline/engine';
 import { expect, test } from '@playwright/test';
 import {
   createLegalArtifact,
@@ -60,20 +61,19 @@ async function loadJeanInCalculator(page: import('@playwright/test').Page) {
     refinement: 1,
     talents: { normal: 9, skill: 9, burst: 9 },
   });
-  const content = await page.evaluate(async payload => {
+  const enemy = createDefaultEnemy();
+  const content = await page.evaluate(async ({ payload, baseEnemy }) => {
     // @ts-expect-error Vite browser source URL.
-    const { createDamageCalculation } = await import('/src/domain/calculator/index.ts');
+    const { createDamageCalculation } = await import('/src/entities/combat/index.ts');
     // @ts-expect-error Vite browser source URL.
-    const { defaultEnemy } = await import('/src/domain/workbench/project-mutations.ts');
-    // @ts-expect-error Vite browser source URL.
-    const { packDocument } = await import('/src/domain/shared/content-document.ts');
+    const { packDocument } = await import('/src/shared/lib/content-document.ts');
     const hit = {
       definition: { group: 'characters', id: 'jean', namespace: 'builtin' },
       hitId: 'jean.skill.param1',
     };
-    const doc = createDamageCalculation(payload, { hit, crit: 'expected', reaction: 'none' }, defaultEnemy());
+    const doc = createDamageCalculation(payload, { hit, crit: 'expected', reaction: 'none' }, baseEnemy);
     return JSON.stringify(packDocument('damage-calculator', doc));
-  }, build);
+  }, { payload: build, baseEnemy: enemy });
 
   await page.getByTestId('workspace-nav-calculator').click();
   const calc = page.getByRole('region', { name: '伤害计算', exact: true });

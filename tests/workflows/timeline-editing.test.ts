@@ -1,6 +1,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, disposePinia, setActivePinia } from 'pinia';
 import {
+  createDefaultEnemy,
   evaluateTimeline,
   grantedBuildEffects,
   inferOnFieldActorAt,
@@ -31,7 +32,7 @@ import {
   editProjectBuff,
   editTimelineRecord,
   moveTimelineRecord,
-  newAxisTiming,
+  newTimelineTiming,
   pasteTimelineRecords,
   projectTimelineView,
   removeTimelineBuffsForActor,
@@ -46,10 +47,10 @@ import {
   ungroupTimelineRecord,
   updateActionDurationOverride,
 } from '../../src/web/src/domain/timeline';
-import { packDocument } from '../../src/web/src/domain/shared/content-document';
-import { hydrateProjectActionStates } from '../../src/web/src/domain/workbench/action-states-hydration';
-import { setDamageSelected } from '../../src/web/src/domain/workbench/project-mutations';
-import type { AxisRequest, AxisResponse } from '../../src/web/src/domain/workbench/axis-task';
+import { packDocument } from '../../src/web/src/shared/lib/content-document';
+import { hydrateProjectActionStates } from '../../src/web/src/entities/combat/project/hydration';
+import { setDamageSelected } from '../../src/web/src/entities/combat/project/mutations';
+import type { AxisRequest, AxisResponse } from '../../src/web/src/entities/project/timeline/timeline-task';
 import {
   addActorFromBuild,
   addParticlePickup,
@@ -58,17 +59,16 @@ import {
   addTransformativeReaction,
   commitTeamDraftActors,
   createEmptyProject,
-  defaultEnemy,
   importProject,
   removeProjectActor,
-} from '../../src/web/src/domain/workbench/project-mutations';
-import { getAxisRecovery, resetMemoryVaultForTests, setAxisRecovery } from '../../src/web/src/platform/account-vault';
-import type { DesktopBridge } from '../../src/web/src/platform/desktop';
-import { useAccountStore } from '../../src/web/src/stores/account/account';
-import { useAxisEditorStore } from '../../src/web/src/stores/axis/axis-editor';
-import { useAxisWorkspaceStore } from '../../src/web/src/stores/axis/axis-workspace';
-import { useTimelinePreferencesStore } from '../../src/web/src/stores/axis/timeline-preferences';
-import { useCalculatorSessionStore } from '../../src/web/src/stores/workspace/calculator-session';
+} from '../../src/web/src/entities/combat/project/mutations';
+import { getAxisRecovery, resetMemoryVaultForTests, setAxisRecovery } from '../../src/web/src/entities/account/storage/account-vault';
+import type { DesktopBridge } from '../../src/web/src/shared/platform/desktop';
+import { useAccountStore } from '../../src/web/src/entities/account/stores/account';
+import { useTimelineEditorStore } from '../../src/web/src/entities/project/stores/timeline-editor';
+import { useTimelineProjectStore } from '../../src/web/src/entities/project/stores/timeline-project';
+import { useTimelinePreferencesStore } from '../../src/web/src/entities/project/stores/timeline-preferences';
+import { useCalculatorSessionStore } from '../../src/web/src/entities/project/stores/calculator-session';
 import { attachFourPieceSet, loadTestBuild } from '../helpers/timeline-fixtures';
 
 const adapters = vi.hoisted(() => ({
@@ -78,10 +78,10 @@ const adapters = vi.hoisted(() => ({
   axisWriteCount: 0,
 }));
 
-vi.mock('../../src/web/src/platform/desktop', () => ({ getDesktopBridge: () => adapters.bridge }));
-vi.mock('../../src/web/src/domain/shared/download', () => ({ downloadJson: adapters.download }));
-vi.mock('../../src/web/src/platform/account-vault', async importOriginal => {
-  const actual = await importOriginal<typeof import('../../src/web/src/platform/account-vault')>();
+vi.mock('../../src/web/src/shared/platform/desktop', () => ({ getDesktopBridge: () => adapters.bridge }));
+vi.mock('../../src/web/src/shared/lib/download', () => ({ downloadJson: adapters.download }));
+vi.mock('../../src/web/src/entities/account/storage/account-vault', async importOriginal => {
+  const actual = await importOriginal<typeof import('../../src/web/src/entities/account/storage/account-vault')>();
   return {
     ...actual,
     setAxisRecovery: (accountId: string, content: string) => {
@@ -142,7 +142,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function makeStoreCtx(store: ReturnType<typeof useAxisWorkspaceStore>, editor: ReturnType<typeof useAxisEditorStore>) {
+function makeStoreCtx(store: ReturnType<typeof useTimelineProjectStore>, editor: ReturnType<typeof useTimelineEditorStore>) {
   return () => ({
     project: store.project,
     selectedIds: editor.selectedIds.length ? editor.selectedIds : store.selectedId ? [store.selectedId] : [],
@@ -161,7 +161,7 @@ function makeStoreCtx(store: ReturnType<typeof useAxisWorkspaceStore>, editor: R
 describe('timeline creation, expansion, NLE grouping, and undo/redo', () => {
   it('applies practical delays, N->N/N->C exemptions, one-shot spawn, and exports matching engine totals', () => {
     const team = createEmptyProject('team-src');
-    team.enemy = defaultEnemy(100);
+    team.enemy = createDefaultEnemy(100);
     const axisProj = createProjectFromTeam('示例队', team, {
       ...DEFAULT_PROJECT_TIMING,
       mode: 'practical',
@@ -175,15 +175,15 @@ describe('timeline creation, expansion, NLE grouping, and undo/redo', () => {
     const sk = addQuickAction(axisProj, { actorId: kid, kind: 'skill', timeMs: ca.nextCursorMs, comboStep: ca.nextComboStep });
     expect([n1, n2, ca, sk].map(res => axisProj.timeline.find(r => r.id === res.recordId)!.timeMs)).toEqual([0, 260, 540, 1180]);
 
-    const store = useAxisWorkspaceStore();
-    const editor = useAxisEditorStore();
+    const store = useTimelineProjectStore();
+    const editor = useTimelineEditorStore();
     const base = createEmptyProject('nle-axis', {
       ...DEFAULT_PROJECT_TIMING,
       mode: 'optimal',
       delaysMs: { ...OPTIMAL_ACTION_DELAYS_MS },
       autoExpand: true,
     });
-    base.enemy = defaultEnemy();
+    base.enemy = createDefaultEnemy();
     const actorId = addActorFromBuild(base, structuredClone(kaeya), '凯亚');
     store.replaceProject(base);
 
@@ -218,7 +218,7 @@ describe('timeline creation, expansion, NLE grouping, and undo/redo', () => {
 
   it('enforces parent-child grouping, paste/clone remapping, ungroup, and locked-layer guards', () => {
     const project = createEmptyProject('group-axis', { mode: 'optimal', delaysMs: { ...OPTIMAL_ACTION_DELAYS_MS }, enableHitlag: false, inputBufferExemptions: true, autoExpand: true });
-    project.enemy = defaultEnemy();
+    project.enemy = createDefaultEnemy();
     project.buffs = [];
     const kid = addActorFromBuild(project, structuredClone(kaeya), '凯亚');
     const actorDef = project.candidate.actors[0].character;
@@ -245,8 +245,8 @@ describe('timeline creation, expansion, NLE grouping, and undo/redo', () => {
     const b1 = addTimelineBuff(project, { actorId: kid, ref: firstGrant.effect.buff ?? firstGrant.effect.identity, startMs: 1000, durationMs: 12000, parentId: e1 });
     setDamageSelected(project, h1, true);
 
-    const store = useAxisWorkspaceStore();
-    const editor = useAxisEditorStore();
+    const store = useTimelineProjectStore();
+    const editor = useTimelineEditorStore();
     store.replaceProject(project);
     const ctx = makeStoreCtx(store, editor);
 
@@ -308,7 +308,7 @@ describe('timeline creation, expansion, NLE grouping, and undo/redo', () => {
 
   it('hydrates character-actions, cleans mismatched actionStates, and reports inventory occupancy conflicts', async () => {
     const project = createEmptyProject('states-axis');
-    project.enemy = defaultEnemy();
+    project.enemy = createDefaultEnemy();
     const vid = addActorFromBuild(project, structuredClone(vesna), '薇斯纳');
     await hydrateProjectActionStates(project);
     expect(project.actionStates?.some(s => s.actorId === vid)).toBe(true);
@@ -341,8 +341,8 @@ describe('timeline creation, expansion, NLE grouping, and undo/redo', () => {
 
 describe('unified project.buffs, inspector diagnosis, and cursor snapshots', () => {
   it('supports buff CRUD without mutating damage records and exposes cursor snapshots & diagnosis', () => {
-    const project = createEmptyProject('buff-axis', newAxisTiming());
-    project.enemy = defaultEnemy();
+    const project = createEmptyProject('buff-axis', newTimelineTiming());
+    project.enemy = createDefaultEnemy();
     const bennettId = addActorFromBuild(project, structuredClone(bennettNoblesse), '班尼特');
     const kaeyaId = addActorFromBuild(project, structuredClone(kaeya), '凯亚');
     const kazuhaId = addActorFromBuild(project, structuredClone(kazuhaVv), '万叶');
@@ -385,8 +385,8 @@ describe('unified project.buffs, inspector diagnosis, and cursor snapshots', () 
 
     // Inspector damage diagnosis + inline fact edit + layer lock protection.
     const beidouHit = addSkillHit(project, beidouId, beidou.character.talents.find(t => t.category === 'skill')!.id, 0, 1500, { crit: 'expected', reaction: 'none' });
-    const axis = useAxisWorkspaceStore();
-    const editor = useAxisEditorStore();
+    const axis = useTimelineProjectStore();
+    const editor = useTimelineEditorStore();
     axis.replaceProject(project);
     const beforePt = axis.result.points.find(p => p.id === beidouHit)!;
     axis.command(draft => {
@@ -433,7 +433,7 @@ describe('axis workspace persistence, autosave, worker preemption, and editor ha
     adapters.axisWriteCount = 0;
 
     const prefs = useTimelinePreferencesStore();
-    const store = useAxisWorkspaceStore();
+    const store = useTimelineProjectStore();
     vi.advanceTimersByTime(300_000);
     expect(adapters.axisWriteCount).toBe(0);
     expect(store.recover()).toBe(true);
@@ -474,7 +474,7 @@ describe('axis workspace persistence, autosave, worker preemption, and editor ha
     expect(store.error).toContain('当前项目保持不变');
 
     // Time range & analysis intent handoff.
-    const editor = useAxisEditorStore();
+    const editor = useTimelineEditorStore();
     const session = useCalculatorSessionStore();
     editor.setTimeRange({ startMs: 8000, endMs: 2500 });
     expect(editor.timeRange).toEqual({ startMs: 2500, endMs: 8000 });
@@ -513,7 +513,7 @@ describe('axis workspace persistence, autosave, worker preemption, and editor ha
     }
     vi.useFakeTimers();
     vi.stubGlobal('Worker', FakeWorker);
-    const store = useAxisWorkspaceStore();
+    const store = useTimelineProjectStore();
     const proj = createEmptyProject('worker-axis');
     addActorFromBuild(proj, structuredClone(kaeya));
     store.replaceProject(proj);

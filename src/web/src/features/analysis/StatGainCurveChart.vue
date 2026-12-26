@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import type { MarginalStatKey, SubstatMarginalResult } from '@leyline/engine';
-import EChartCanvas from '../../components/charts/EChartCanvas.vue';
+import EChartCanvas from '../../shared/charts/EChartCanvas.vue';
 import { buildStatGainCurveOption } from './charts/matrix-options';
 import {
   collectChartSteps,

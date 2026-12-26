@@ -10,18 +10,17 @@ import type {
   ProjectionProgress,
 } from '@leyline/engine';
 import { substatStatKeys, type StatKey, type SubstatStatKey } from '@leyline/schema';
-import { formatAnalysisProgressPhase } from '../../composables/analysis/use-analysis-worker';
-import { accountMainStats } from '../../domain/account/account-real';
-import { artifactItemToDisplayArtifact } from '../../domain/account/account';
-import { formatExpected } from '../../domain/calculator';
+import { formatAnalysisProgressPhase } from '../../entities/project/analysis/use-analysis-worker';
+import { accountMainStats, artifactItemToDisplayArtifact } from '../../entities/account/model/account';
+import { formatExpected } from '../../entities/combat';
 import type { ProjectionTaskFor } from './types';
-import ArtifactSummary from '../../components/account/artifacts/ArtifactSummary.vue';
-import { formatExactInteger } from '../../components/charts/echarts-theme';
-import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';
-import GameIcon from '../../components/ui/GameIcon.vue';
-import NumberStepper from '../../components/ui/NumberStepper.vue';
-import SingleSelectPicker from '../../components/ui/SingleSelectPicker.vue';
-import StatLabel from '../../components/ui/StatLabel.vue';
+import ArtifactSummary from '../../entities/account/artifacts/ArtifactSummary.vue';
+import { formatExactInteger } from '../../shared/charts/echarts-theme';
+import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
+import GameIcon from '../../shared/ui/GameIcon.vue';
+import NumberStepper from '../../shared/ui/NumberStepper.vue';
+import SingleSelectPicker from '../../shared/ui/SingleSelectPicker.vue';
+import StatLabel from '../../shared/ui/StatLabel.vue';
 import { formatSignedGainPct } from './projection-charts';
 import {
   GENERATOR_BUDGET_PRESETS as budgetPresets,

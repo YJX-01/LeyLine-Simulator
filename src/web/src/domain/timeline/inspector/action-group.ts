@@ -1,11 +1,11 @@
 import { inferActionKind, listActionCandidateHits } from '@leyline/engine';
 import { findBuildHit, type EvaluationResult, type Project } from '@leyline/schema';
-import { damageNumber } from '../../shared/formula-tree';
-import { actorLabel, definitionLabel, formatRecordLabel, realElementLabel } from '../../shared/workbench-labels';
+import { damageNumber } from '../../../shared/lib/formula-tree';
+import { actorLabel, definitionLabel, formatRecordLabel, realElementLabel } from '../../../shared/lib/workbench-labels';
 import { resolveBuildBuffDisplayName } from '../actions/timeline-quick-options';
-import { resolveTimelineBuff } from '../editing/buff-edit';
-import { stripSeparatorDot } from '../nle/layers';
-import type { TimelineRecord } from './inspector-format';
+import { resolveTimelineBuff } from '../../../entities/project/timeline/buff-edit';
+import { stripSeparatorDot } from '../../../entities/project/timeline/layers';
+import type { TimelineRecord } from '../../../entities/project/timeline/inspector-format';
 
 export interface ActionGroupInspection {
   actionId: string;

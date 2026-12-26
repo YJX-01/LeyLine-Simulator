@@ -22,9 +22,9 @@ import {
   type StatKey,
   type WeaponDefinition,
 } from '@leyline/schema';
-import type { FullAccountRecord } from '../../src/web/src/domain/account/account-bundle';
-import type { SavedTeam, TeamSlot } from '../../src/web/src/domain/account/team-members';
-import type { ArtifactCombination } from '../../src/web/src/domain/account/artifact-combinations';
+import type { FullAccountRecord } from '../../src/web/src/entities/account/model/account-bundle';
+import type { SavedTeam, TeamSlot } from '../../src/web/src/entities/account/model/team-members';
+import type { ArtifactCombination } from '../../src/web/src/entities/account/model/artifact-combinations';
 import { createRuntimeCatalog } from '../../tools/lib/catalog/runtime-catalog.mjs';
 import { readCalculationData } from '../../tools/lib/catalog/catalog-data.mjs';
 

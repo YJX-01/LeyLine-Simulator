@@ -2,14 +2,14 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { createPinia, disposePinia, setActivePinia } from 'pinia';
 import { storageKeyFor, APP_VERSION } from '@leyline/schema/version';
 import type { Build } from '@leyline/schema';
-import type { DesktopBridge } from '../../src/web/src/platform/desktop';
-import { resetMemoryVaultForTests } from '../../src/web/src/platform/account-vault';
+import type { DesktopBridge } from '../../src/web/src/shared/platform/desktop';
+import { resetMemoryVaultForTests } from '../../src/web/src/entities/account/storage/account-vault';
 import {
   isCurrentVersionStorageKey,
   purgeStaleIndexedDatabases,
   purgeStaleLocalStorage,
-} from '../../src/web/src/platform/local-cache-cleanup';
-import { createAccount, equipArtifact } from '../../src/web/src/domain/account/account';
+} from '../../src/web/src/shared/platform/local-cache-cleanup';
+import { createAccount, equipArtifact } from '../../src/web/src/entities/account/model/account';
 import {
   clearAccountRecord,
   cloneAccountRecord,
@@ -17,7 +17,7 @@ import {
   previewAccountBundleImport,
   summarizeAccountRecord,
   type FullAccountRecord,
-} from '../../src/web/src/domain/account/account-bundle';
+} from '../../src/web/src/entities/account/model/account-bundle';
 import {
   applyProfileMetaPatch,
   assembleAccountRecord,
@@ -31,16 +31,16 @@ import {
   reorderVaultProfiles,
   sortVaultProfiles,
   uniqueNewAccountName,
-} from '../../src/web/src/domain/account/vault-records';
-import { packDocument } from '../../src/web/src/domain/shared/content-document';
-import { addActorFromBuild, createEmptyProject } from '../../src/web/src/domain/workbench/project-mutations';
-import { useAccountStore } from '../../src/web/src/stores/account/account';
-import { useAccountLifecycleStore } from '../../src/web/src/stores/account/account-lifecycle';
-import { useSavedTeamsStore } from '../../src/web/src/stores/library/saved-teams';
-import { useLibraryPreferencesStore } from '../../src/web/src/stores/library/library-preferences';
-import { useAxisWorkspaceStore } from '../../src/web/src/stores/axis/axis-workspace';
-import { useAxisEditorStore } from '../../src/web/src/stores/axis/axis-editor';
-import { useCalculatorSessionStore } from '../../src/web/src/stores/workspace/calculator-session';
+} from '../../src/web/src/entities/account/model/vault-records';
+import { packDocument } from '../../src/web/src/shared/lib/content-document';
+import { addActorFromBuild, createEmptyProject } from '../../src/web/src/entities/combat/project/mutations';
+import { useAccountStore } from '../../src/web/src/entities/account/stores/account';
+import { useAccountLifecycleStore } from '../../src/web/src/entities/account/stores/account-lifecycle';
+import { useSavedTeamsStore } from '../../src/web/src/entities/account/stores/saved-teams';
+import { useLibraryPreferencesStore } from '../../src/web/src/entities/account/stores/library-preferences';
+import { useTimelineProjectStore } from '../../src/web/src/entities/project/stores/timeline-project';
+import { useTimelineEditorStore } from '../../src/web/src/entities/project/stores/timeline-editor';
+import { useCalculatorSessionStore } from '../../src/web/src/entities/project/stores/calculator-session';
 import { createLegalArtifact, createMemoryStorage, createSampleAccount, loadTestBuild } from '../helpers/test-fixtures';
 
 const adapters = vi.hoisted(() => ({
@@ -48,8 +48,8 @@ const adapters = vi.hoisted(() => ({
   download: vi.fn(),
 }));
 
-vi.mock('../../src/web/src/platform/desktop', () => ({ getDesktopBridge: () => adapters.bridge }));
-vi.mock('../../src/web/src/domain/shared/download', () => ({ downloadJson: adapters.download }));
+vi.mock('../../src/web/src/shared/platform/desktop', () => ({ getDesktopBridge: () => adapters.bridge }));
+vi.mock('../../src/web/src/shared/lib/download', () => ({ downloadJson: adapters.download }));
 
 let baseSample: FullAccountRecord;
 let amberBuild: Build;
@@ -413,8 +413,8 @@ describe('vault helpers, project isolation, and stale cache cleanup', () => {
     const accountB = createAccount('账号乙');
     accountStore.loadAccountSnapshot(accountA);
 
-    const axis = useAxisWorkspaceStore();
-    const editor = useAxisEditorStore();
+    const axis = useTimelineProjectStore();
+    const editor = useTimelineEditorStore();
     const session = useCalculatorSessionStore();
 
     axis.command(draft => {

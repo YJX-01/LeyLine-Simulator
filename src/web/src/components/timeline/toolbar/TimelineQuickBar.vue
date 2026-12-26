@@ -18,11 +18,11 @@ import {
   type TimelineShortcutActionId,
   type TimeUnit,
 } from '../../../domain/timeline';
-import type { QuickBuffOption } from '../../../domain/calculator';
-import { realElementLabel } from '../../../domain/shared/workbench-labels';
-import { useTimelinePreferencesStore } from '../../../stores/axis/timeline-preferences';
-import ChoiceGroup from '../../ui/ChoiceGroup.vue';
-import GameIcon from '../../ui/GameIcon.vue';
+import type { QuickBuffOption } from '../../../entities/combat';
+import { realElementLabel } from '../../../shared/lib/workbench-labels';
+import { useTimelinePreferencesStore } from '../../../entities/project/stores/timeline-preferences';
+import ChoiceGroup from '../../../shared/ui/ChoiceGroup.vue';
+import GameIcon from '../../../shared/ui/GameIcon.vue';
 import TimelineInputModePicker from './TimelineInputModePicker.vue';
 import TimelineQuickInputPalette from './TimelineQuickInputPalette.vue';
 import TimelineQuickTransportRow from './TimelineQuickTransportRow.vue';

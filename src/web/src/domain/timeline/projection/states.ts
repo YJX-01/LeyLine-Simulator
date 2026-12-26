@@ -8,7 +8,7 @@ import {
   type Value,
   type ValueType,
 } from '@leyline/schema';
-import { clampTimeMs } from '../actions/timeline-scale';
+import { clampTimeMs } from '../../../entities/project/timeline/timeline-scale';
 
 export interface ActorStateVariableOption {
   key: string;

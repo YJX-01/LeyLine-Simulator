@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createPinia, disposePinia, setActivePinia } from 'pinia';
+import { createDefaultEnemy } from '@leyline/engine';
 import {
   DATA_VERSION,
   getArtifactMain,
@@ -24,25 +25,25 @@ import {
   createAccount,
   equipArtifact,
   parseAccount,
-} from '../../src/web/src/domain/account/account';
-import { emptyAccountExtras } from '../../src/web/src/domain/account/account-bundle';
-import { detachArtifact } from '../../src/web/src/domain/account/artifact-references';
-import { buildProfileIndex } from '../../src/web/src/domain/account/vault-records';
-import { createDamageCalculation, parseDamageCalculator } from '../../src/web/src/domain/calculator';
-import { confirmEnkaImport, previewEnkaImport } from '../../src/web/src/domain/imports/enka-import';
-import { exportMonaArtifacts } from '../../src/web/src/domain/imports/mona-export';
+} from '../../src/web/src/entities/account/model/account';
+import { emptyAccountExtras } from '../../src/web/src/entities/account/model/account-bundle';
+import { detachArtifact } from '../../src/web/src/entities/account/model/artifacts';
+import { buildProfileIndex } from '../../src/web/src/entities/account/model/vault-records';
+import { createDamageCalculation, parseDamageCalculator } from '../../src/web/src/entities/combat';
+import { confirmEnkaImport, previewEnkaImport } from '../../src/web/src/entities/account/model/enka-import';
+import { exportMonaArtifacts } from '../../src/web/src/entities/account/model/mona-export';
 import {
   confirmMonaImport,
   previewMonaImport,
   previewMonaSetRepairs,
 } from '../../src/web/src/domain/imports/mona-import';
-import { packDocument, unpackDocument } from '../../src/web/src/domain/shared/content-document';
-import { addActorFromBuild, createEmptyProject, defaultEnemy, importProject } from '../../src/web/src/domain/workbench/project-mutations';
-import { resetMemoryVaultForTests, saveVaultBatch, setAxisRecovery } from '../../src/web/src/platform/account-vault';
-import { useAccountStore } from '../../src/web/src/stores/account/account';
-import { useAxisWorkspaceStore } from '../../src/web/src/stores/axis/axis-workspace';
-import { useCharacterLoadoutsStore } from '../../src/web/src/stores/library/character-loadouts';
-import { useSavedTeamsStore } from '../../src/web/src/stores/library/saved-teams';
+import { packDocument, unpackDocument } from '../../src/web/src/shared/lib/content-document';
+import { addActorFromBuild, createEmptyProject, importProject } from '../../src/web/src/entities/combat/project/mutations';
+import { resetMemoryVaultForTests, saveVaultBatch, setAxisRecovery } from '../../src/web/src/entities/account/storage/account-vault';
+import { useAccountStore } from '../../src/web/src/entities/account/stores/account';
+import { useTimelineProjectStore } from '../../src/web/src/entities/project/stores/timeline-project';
+import { useCharacterLoadoutsStore } from '../../src/web/src/entities/account/stores/character-loadouts';
+import { useSavedTeamsStore } from '../../src/web/src/entities/account/stores/saved-teams';
 import {
   createLegalArtifact,
   createMemoryStorage,
@@ -338,7 +339,7 @@ describe('document format compatibility', () => {
     const doc = createDamageCalculation(
       build,
       { hit: characterHitRef(odette, 'odette.skill.param6'), crit: 'noncritical', reaction: 'none' },
-      defaultEnemy(),
+      createDefaultEnemy(),
     );
     doc.baseline = structuredClone(doc.project);
     const samePacked = packDocument('damage-calculator', doc);
@@ -404,7 +405,7 @@ describe('document format compatibility', () => {
       expect(useAccountStore().account.id).toBe(account.id);
       expect(useCharacterLoadoutsStore().loadouts).toHaveLength(1);
       expect(useSavedTeamsStore().teams).toHaveLength(1);
-      const axis = useAxisWorkspaceStore();
+      const axis = useTimelineProjectStore();
       expect(axis.recover()).toBe(true);
       expect(importProject(JSON.stringify(packDocument('axis', axis.project)))).toEqual(project);
     } finally {

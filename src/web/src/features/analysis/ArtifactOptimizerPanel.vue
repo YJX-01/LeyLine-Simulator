@@ -9,9 +9,9 @@ import {
 } from '@leyline/engine';
 import type { Build, DamageCalculatorDocument, StatKey } from '@leyline/schema';
 import { useArtifactOptimizer } from './use-artifact-optimizer';
-import type { AccountArtifact, AccountCharacter } from '../../domain/account/account';
-import { loadAccountGameData } from '../../domain/account/account-presentation';
-import { collectEquippedOutsideTeamIds } from '../../domain/analysis/target-derivation';
+import type { AccountArtifact, AccountCharacter } from '../../entities/account/model/account';
+import { loadAccountGameData } from '../../shared/lib/catalog-release';
+import { collectEquippedOutsideTeamIds } from '../../entities/project/analysis/target-derivation';
 import { filterOptimizationCandidates } from './optimization';
 import type {
   ArtifactOptimizationOptions,
@@ -19,7 +19,7 @@ import type {
   OptimizationCandidateView,
   OptimizerInventoryFilter,
 } from './types';
-import { compareReleaseNewest, releaseMetadata } from '../../domain/shared/catalog-release';
+import { compareReleaseNewest, releaseMetadata } from '../../shared/lib/catalog-release';
 import OptimizerConstraintsForm from './OptimizerConstraintsForm.vue';
 import OptimizerResultsList from './OptimizerResultsList.vue';
 import OptimizerRunHeader from './OptimizerRunHeader.vue';

@@ -1,5 +1,5 @@
 import type { ComputedRef, Ref, WritableComputedRef } from 'vue';
-import type { CalculatorHitChoice, QuickBuffOption } from '../../domain/calculator';
+import type { CalculatorHitChoice, QuickBuffOption } from '../../entities/combat';
 import {
   clampScale,
   listActorStateVariables,
@@ -14,13 +14,13 @@ import {
   type TimelineQuickDamageOption,
   type TimelineShortcutActionId,
 } from '../../domain/timeline';
-import type { useAxisEditorStore } from '../../stores/axis/axis-editor';
-import type { useAxisWorkspaceStore } from '../../stores/axis/axis-workspace';
-import type { useTimelinePreferencesStore } from '../../stores/axis/timeline-preferences';
+import type { useTimelineEditorStore } from '../../entities/project/stores/timeline-editor';
+import type { useTimelineProjectStore } from '../../entities/project/stores/timeline-project';
+import type { useTimelinePreferencesStore } from '../../entities/project/stores/timeline-preferences';
 
 export type TimelineEditorSession = {
-  axis: ReturnType<typeof useAxisWorkspaceStore>;
-  editor: ReturnType<typeof useAxisEditorStore>;
+  axis: ReturnType<typeof useTimelineProjectStore>;
+  editor: ReturnType<typeof useTimelineEditorStore>;
   preferences: ReturnType<typeof useTimelinePreferencesStore>;
   feedback: { error: Ref<string>; statusHint: WritableComputedRef<string> };
 };
@@ -31,7 +31,7 @@ export type TimelineEditorCommandActions = {
     handleQuickAction: (kind: QuickActionKind, atMs?: number, actorOverride?: string) => void;
     triggerActionSlotShortcut?: (slotId: PaletteSlotId) => boolean;
     handleMoveRecord: (id: string, nextMs: number) => void;
-    isRecordLocked: (record: ReturnType<typeof useAxisWorkspaceStore>['project']['timeline'][number]) => boolean;
+    isRecordLocked: (record: ReturnType<typeof useTimelineProjectStore>['project']['timeline'][number]) => boolean;
     handleClearSelection: () => void;
   };
   inserts: {

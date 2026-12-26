@@ -13,7 +13,7 @@ import type {
   Project,
   Value,
 } from '@leyline/schema';
-import type { CalculatorBuff, CalculatorHitChoice, CardTone } from '../../domain/calculator';
+import type { CalculatorBuff, CalculatorHitChoice, CardTone } from '../../entities/combat';
 
 /** Three-state lock applied by the user to a buff card before reverse searching. */
 export type ReverseBuffLockState = 'unknown' | 'on' | 'off';

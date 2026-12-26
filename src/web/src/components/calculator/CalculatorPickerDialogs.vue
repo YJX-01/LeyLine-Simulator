@@ -16,31 +16,31 @@ import type {
   ProjectReaction,
   StatKey,
 } from '@leyline/schema';
-import type { LocalAccount } from '../../domain/account/account';
+import type { LocalAccount } from '../../entities/account/model/account';
 import {
   defaultTransformativeElement,
   type CalculatorBuff,
   type CalculatorHitChoice,
-} from '../../domain/calculator';
-import type { SavedTeam } from '../../stores/library/saved-teams';
+} from '../../entities/combat';
+import type { SavedTeam } from '../../entities/account/stores/saved-teams';
 import type {
   CalculatorCatalogSession,
   CalculatorCharacterSource,
   CalculatorEditorSession,
   CalculatorPicker,
-} from '../../composables/calculator/use-calculator-sources';
-import CalculatorBuffPicker from './CalculatorBuffPicker.vue';
-import CalculatorDamagePicker from './CalculatorDamagePicker.vue';
-import CharacterCatalogBrowser from '../library/CharacterCatalogBrowser.vue';
-import WorkspacePageLayout from '../layout/WorkspacePageLayout.vue';
-import ChoiceGroup from '../ui/ChoiceGroup.vue';
-import UnsavedChangesDialog from '../ui/UnsavedChangesDialog.vue';
-import WorkbenchDialog from '../ui/WorkbenchDialog.vue';
+} from '../../entities/project/ui/use-calculator-sources';
+import CalculatorBuffPicker from '../../entities/combat/ui/CalculatorBuffPicker.vue';
+import CalculatorDamagePicker from '../../entities/combat/ui/CalculatorDamagePicker.vue';
+import CharacterCatalogBrowser from '../../entities/account/library/CharacterCatalogBrowser.vue';
+import WorkspacePageLayout from '../../shared/ui/WorkspacePageLayout.vue';
+import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
+import UnsavedChangesDialog from '../../shared/ui/UnsavedChangesDialog.vue';
+import WorkbenchDialog from '../../shared/ui/WorkbenchDialog.vue';
 
-const SavedDamageList = defineAsyncComponent(() => import('./SavedDamageList.vue'));
-const TeamLibraryPanel = defineAsyncComponent(() => import('../account/characters/TeamLibraryPanel.vue'));
-const CharacterSelectionDialog = defineAsyncComponent(() => import('../account/characters/CharacterSelectionDialog.vue'));
-const CharacterDetailDialog = defineAsyncComponent(() => import('../account/characters/CharacterDetailDialog.vue'));
+const SavedDamageList = defineAsyncComponent(() => import('../../entities/project/ui/SavedDamageList.vue'));
+const TeamLibraryPanel = defineAsyncComponent(() => import('../../entities/project/teams/TeamLibraryPanel.vue'));
+const CharacterSelectionDialog = defineAsyncComponent(() => import('../../entities/account/characters/CharacterSelectionDialog.vue'));
+const CharacterDetailDialog = defineAsyncComponent(() => import('../../entities/account/characters/CharacterDetailDialog.vue'));
 
 defineProps<{
   picker?: CalculatorPicker;

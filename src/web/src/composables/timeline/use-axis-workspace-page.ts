@@ -1,8 +1,8 @@
 import { createOnFieldResolver } from '@leyline/engine';
 import { computed, onBeforeUnmount, ref, watch, type Ref, type WritableComputedRef } from 'vue';
 import type { Project } from '@leyline/schema';
-import { downloadJsonText } from '../../domain/shared/download';
-import { errorLabel } from '../../domain/shared/workbench-labels';
+import { downloadJsonText } from '../../shared/lib/download';
+import { errorLabel } from '../../shared/lib/workbench-labels';
 import {
   editProjectBuff,
   editTimelineRecord,
@@ -25,19 +25,19 @@ import {
   type TimelineRecordEdit,
 } from '../../domain/timeline';
 import type { TimelineStateOverrideEdit } from '../../components/timeline/inspector/AxisStateInspector.vue';
-import { useAxisEditorStore } from '../../stores/axis/axis-editor';
-import { useAxisWorkspaceStore } from '../../stores/axis/axis-workspace';
-import { useTimelineLoaderStore } from '../../stores/axis/timeline-loader';
-import { useTimelinePreferencesStore } from '../../stores/axis/timeline-preferences';
-import { useErrorToast } from '../ui/use-error-toast';
+import { useTimelineEditorStore } from '../../entities/project/stores/timeline-editor';
+import { useTimelineProjectStore } from '../../entities/project/stores/timeline-project';
+import { useTimelineLoaderStore } from '../../entities/project/stores/timeline-loader';
+import { useTimelinePreferencesStore } from '../../entities/project/stores/timeline-preferences';
+import { useErrorToast } from '../../shared/ui/use-error-toast';
 
 interface AxisWorkspacePageProps {
   narrow: boolean;
 }
 
 interface AxisWorkspaceStores {
-  axisStore: ReturnType<typeof useAxisWorkspaceStore>;
-  axisEditorStore: ReturnType<typeof useAxisEditorStore>;
+  axisStore: ReturnType<typeof useTimelineProjectStore>;
+  axisEditorStore: ReturnType<typeof useTimelineEditorStore>;
 }
 
 function createWorkspaceSelection(
@@ -426,8 +426,8 @@ function createWorkspaceInspectorCommands(
 }
 
 export function useAxisWorkspacePage(props: AxisWorkspacePageProps) {
-  const axisStore = useAxisWorkspaceStore();
-  const axisEditorStore = useAxisEditorStore();
+  const axisStore = useTimelineProjectStore();
+  const axisEditorStore = useTimelineEditorStore();
   useTimelineLoaderStore().register(axisStore, axisEditorStore);
   const stores: AxisWorkspaceStores = { axisStore, axisEditorStore };
 

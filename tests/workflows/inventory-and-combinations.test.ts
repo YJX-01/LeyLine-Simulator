@@ -6,13 +6,16 @@ import {
   cloneAccount,
   equipArtifact,
   parseAccount,
-} from '../../src/web/src/domain/account/account';
-import type { FullAccountRecord } from '../../src/web/src/domain/account/account-bundle';
+} from '../../src/web/src/entities/account/model/account';
+import type { FullAccountRecord } from '../../src/web/src/entities/account/model/account-bundle';
 import {
   hasLocalConfiguration,
   planConfigurationRemoval,
   preparePreferredConfiguration,
-} from '../../src/web/src/domain/account/account-configurations';
+  characterLoadoutName,
+  defaultEffectiveStats,
+  effectiveRollBreakdown,
+} from '../../src/web/src/entities/account/model/loadouts';
 import {
   applyCombination,
   combinationName,
@@ -20,14 +23,12 @@ import {
   effectiveTotal,
   normalizeEffectiveStats,
   usesAutomaticCombinationName,
-} from '../../src/web/src/domain/account/artifact-combinations';
+} from '../../src/web/src/entities/account/model/artifact-combinations';
 import {
   artifactReferences,
   copyArtifact,
   detachArtifact,
   removeInventoryArtifact,
-} from '../../src/web/src/domain/account/artifact-references';
-import {
   averageRollCount,
   confirmedUpgradeCounts,
   cycleUpgradeHistory,
@@ -35,20 +36,17 @@ import {
   persistArtifactRolls,
   preferredUpgradeCounts,
   upgradeCounts,
-} from '../../src/web/src/domain/account/artifact-rolls';
-import {
-  characterLoadoutName,
-  defaultEffectiveStats,
-  effectiveRollBreakdown,
-} from '../../src/web/src/domain/account/character-loadout-name';
-import { buildRollBasis, defaultRollBasis } from '../../src/web/src/domain/account/effective-roll-basis';
-import { planShowcaseInventory, showcaseArtifact } from '../../src/web/src/domain/account/showcase-inventory';
-import { useArtifactRemoval, useInventoryHistoryMerge } from '../../src/web/src/composables/ui/use-inventory-mutations';
-import { confirmEnkaImport, previewEnkaImport } from '../../src/web/src/domain/imports/enka-import';
-import { resetMemoryVaultForTests } from '../../src/web/src/platform/account-vault';
-import { useAccountStore } from '../../src/web/src/stores/account/account';
-import { useArtifactCombinationsStore } from '../../src/web/src/stores/library/artifact-combinations';
-import { useCharacterLoadoutsStore } from '../../src/web/src/stores/library/character-loadouts';
+  buildRollBasis,
+  defaultRollBasis,
+  planShowcaseInventory,
+  showcaseArtifact,
+} from '../../src/web/src/entities/account/model/artifacts';
+import { useArtifactRemoval, useInventoryHistoryMerge } from '../../src/web/src/entities/account/library/use-inventory-mutations';
+import { confirmEnkaImport, previewEnkaImport } from '../../src/web/src/entities/account/model/enka-import';
+import { resetMemoryVaultForTests } from '../../src/web/src/entities/account/storage/account-vault';
+import { useAccountStore } from '../../src/web/src/entities/account/stores/account';
+import { useArtifactCombinationsStore } from '../../src/web/src/entities/account/stores/artifact-combinations';
+import { useCharacterLoadoutsStore } from '../../src/web/src/entities/account/stores/character-loadouts';
 import {
   createLegalArtifact,
   createSampleAccount,

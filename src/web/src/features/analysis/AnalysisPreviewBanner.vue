@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import type { AnalysisSourceKind } from '../../domain/analysis/types';
+import type { AnalysisSourceKind } from '../../entities/project/analysis/types';
 import type { OptimizationCandidateView } from './types';
-import { formatExpected } from '../../domain/calculator';
+import { formatExpected } from '../../entities/combat';
 
 const props = withDefaults(defineProps<{
   candidate: OptimizationCandidateView;

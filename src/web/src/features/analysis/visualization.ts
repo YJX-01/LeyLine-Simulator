@@ -17,13 +17,13 @@ import {
   type EffectDefinition,
   type Project,
 } from '@leyline/schema';
-import { resolveAnalysisTargetSpec } from '../../domain/analysis/engine-adapters';
+import { resolveAnalysisTargetSpec } from '../../entities/project/analysis/engine-adapters';
 import {
   buffDisplayName,
   buffOriginTone,
   type CalculatorBuff,
   type CardTone,
-} from '../../domain/calculator';
+} from '../../entities/combat';
 import type { VisualizationOptions } from './types';
 
 type BuildGrant = ReturnType<typeof grantedBuildEffects>[number];

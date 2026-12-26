@@ -1,3 +1,4 @@
+import { createDefaultEnemy } from '@leyline/engine';
 import { expect, type Locator, type Page } from '@playwright/test';
 import type {
   ArtifactMainTable,
@@ -147,7 +148,7 @@ export async function chooseDamageCard(card: Locator): Promise<void> {
 export async function readDocument<T>(page: Page, kind: string, text: string): Promise<T> {
   return page.evaluate(async ({ kind: docKind, text: raw }) => {
     // @ts-expect-error Vite browser source URL.
-    const { unpackDocument } = await import('/src/domain/shared/content-document.ts');
+    const { unpackDocument } = await import('/src/shared/lib/content-document.ts');
     return unpackDocument(docKind, JSON.parse(raw)) as T;
   }, { kind, text });
 }
@@ -174,15 +175,15 @@ export async function catalogSnapshotFields(characterId: string, weaponId: strin
 }
 
 /**
- * Replay calculator and timeline project round-trips inside the real browser axis.worker.ts
+ * Replay calculator and timeline project round-trips inside the real browser timeline.worker.ts
  * and return any mismatches against expected values.
  */
 export async function replayInAxisWorker(page: Page, cases: AxisReplayCase[]): Promise<AxisReplayMismatch[]> {
-  const results = await page.evaluate(async entries => {
+  const baseEnemy = createDefaultEnemy();
+  const results = await page.evaluate(async ({ entries, enemyTemplate }) => {
     // @ts-expect-error Vite browser source URL.
-    const { createDamageCalculation, parseDamageCalculator, calculatorWorkerRequest } = await import('/src/domain/calculator/index.ts');
+    const { createDamageCalculation, parseDamageCalculator, calculatorWorkerRequest } = await import('/src/entities/combat/index.ts');
     const {
-      defaultEnemy,
       addActorFromBuild,
       addAttributeCapture,
       addCombatObservation,
@@ -193,11 +194,11 @@ export async function replayInAxisWorker(page: Page, cases: AxisReplayCase[]): P
       addTransformativeReaction,
       importProject,
     // @ts-expect-error Vite browser source URL.
-    } = await import('/src/domain/workbench/project-mutations.ts');
+    } = await import('/src/entities/combat/project/mutations.ts');
     // @ts-expect-error Vite browser source URL.
-    const { packDocument } = await import('/src/domain/shared/content-document.ts');
+    const { packDocument } = await import('/src/shared/lib/content-document.ts');
 
-    const worker = new Worker('/src/workers/axis.worker.ts?worker_file&type=module', { type: 'module' });
+    const worker = new Worker('/src/workers/timeline.worker.ts?worker_file&type=module', { type: 'module' });
     const evaluate = (request: AxisRequest) =>
       new Promise<AxisResponse>((resolve, reject) => {
         worker.onmessage = event => resolve(event.data);
@@ -210,7 +211,7 @@ export async function replayInAxisWorker(page: Page, cases: AxisReplayCase[]): P
     try {
       for (const entry of entries) {
         current = entry.label;
-        const enemy = defaultEnemy();
+        const enemy = structuredClone(enemyTemplate);
         enemy.level = entry.build.level;
         if (entry.anemoResistance !== undefined) enemy.resistances.anemo = entry.anemoResistance;
         if (entry.physicalResistance !== undefined) enemy.resistances.physical = entry.physicalResistance;
@@ -284,7 +285,7 @@ export async function replayInAxisWorker(page: Page, cases: AxisReplayCase[]): P
       worker.terminate();
     }
     return values;
-  }, cases);
+  }, { entries: cases, enemyTemplate: baseEnemy });
 
   return results.flatMap((actual, index) => {
     const { label, expected, missingInput } = cases[index];

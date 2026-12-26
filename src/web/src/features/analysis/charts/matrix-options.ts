@@ -1,5 +1,5 @@
 import type { MarginalStatKey, SubstatMarginalResult } from '@leyline/engine';
-import type { ChartOption } from '../../../components/charts/echarts-engine';
+import type { ChartOption } from '../../../shared/charts/echarts-engine';
 import {
   baseTooltipStyle,
   chartNeutral,
@@ -11,7 +11,7 @@ import {
   toneDeep,
   toneLight,
   verticalGradient,
-} from '../../../components/charts/echarts-theme';
+} from '../../../shared/charts/echarts-theme';
 import type {
   BuffChordGraphData,
   CritHeatmapData,

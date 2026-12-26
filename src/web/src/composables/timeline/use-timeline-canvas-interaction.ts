@@ -11,7 +11,7 @@ import {
   type SnapGuide,
   type TimelineLayerId,
 } from '../../domain/timeline';
-import type { TimelineTimeRange } from '../../stores/axis/axis-editor';
+import type { TimelineTimeRange } from '../../entities/project/stores/timeline-editor';
 import { formatSnapDelta } from './canvas-snap';
 import { createCanvasDragHandlers } from './canvas-drag';
 import { createCanvasMarqueeHandlers } from './canvas-marquee';

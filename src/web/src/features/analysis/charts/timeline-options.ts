@@ -1,4 +1,4 @@
-import type { ChartOption } from '../../../components/charts/echarts-engine';
+import type { ChartOption } from '../../../shared/charts/echarts-engine';
 import {
   baseTooltipStyle,
   chartNeutral,
@@ -9,7 +9,7 @@ import {
   toneColor,
   toneDeep,
   verticalGradient,
-} from '../../../components/charts/echarts-theme';
+} from '../../../shared/charts/echarts-theme';
 import type { TimelineEvolutionData } from './chart-series';
 
 function formatWindowTooltip(

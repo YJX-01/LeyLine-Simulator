@@ -1,6 +1,6 @@
 import { resolveDamageRecordIdsInRange, resolveSelectedDamageRecordIds } from '@leyline/engine';
 import type { Ref } from 'vue';
-import type { QuickBuffOption } from '../../domain/calculator';
+import type { QuickBuffOption } from '../../entities/combat';
 import {
   defaultOverrideValueForVariable,
   editProjectBuff,

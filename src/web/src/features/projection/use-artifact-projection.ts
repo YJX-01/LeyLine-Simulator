@@ -21,8 +21,8 @@ import type {
   ProjectionWorkerRequest,
   ProjectionWorkerResponse,
 } from './types';
-import { unwrapReactivePlain } from '../../composables/ui/clone-reactive';
-import { createAnalysisWorkerSession } from '../../composables/analysis/use-analysis-worker';
+import { unwrapReactivePlain } from '../../shared/lib/clone-reactive';
+import { createAnalysisWorkerSession } from '../../entities/project/analysis/use-analysis-worker';
 
 interface UseArtifactProjectionOptions {
   createWorker?: () => Worker;

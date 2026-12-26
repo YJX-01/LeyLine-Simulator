@@ -1,20 +1,20 @@
 <script setup lang="ts">
 import { defineAsyncComponent, onUnmounted, ref } from 'vue';
 import type { Build, StatKey } from '@leyline/schema';
-import type { LocalAccount } from '../../../domain/account/account';
-import { hasLocalConfiguration } from '../../../domain/account/account-configurations';
-import type { TeamConfigurationRef } from '../../../domain/account/team-members';
+import type { LocalAccount } from '../../../entities/account/model/account';
 import {
+  hasLocalConfiguration,
   calculatorSnapshotDraft,
   readCalculatorSource,
   resolveSnapshotDraftBuild,
-} from '../../../domain/account/calculator-snapshot';
-import { localDataErrorLabel } from '../../../domain/shared/workbench-labels';
-import { useAccountStore } from '../../../stores/account/account';
-import { useCharacterLoadoutsStore } from '../../../stores/library/character-loadouts';
+} from '../../../entities/account/model/loadouts';
+import type { TeamConfigurationRef } from '../../../entities/account/model/team-members';
+import { localDataErrorLabel } from '../../../shared/lib/workbench-labels';
+import { useAccountStore } from '../../../entities/account/stores/account';
+import { useCharacterLoadoutsStore } from '../../../entities/account/stores/character-loadouts';
 import type { TeamPickedMember } from './TeamWorkspacePicker.vue';
 
-const CharacterDetailDialog = defineAsyncComponent(() => import('./CharacterDetailDialog.vue'));
+const CharacterDetailDialog = defineAsyncComponent(() => import('../../../entities/account/characters/CharacterDetailDialog.vue'));
 
 const props = defineProps<{
   slotIndex: number;

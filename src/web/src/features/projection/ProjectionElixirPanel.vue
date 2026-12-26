@@ -5,9 +5,9 @@ import type {
   ElixirOptionResult,
 } from '@leyline/engine';
 import type { ProjectionTaskFor } from './types';
-import EChartCanvas from '../../components/charts/EChartCanvas.vue';
-import { formatSharePct } from '../../components/charts/echarts-theme';
-import SingleSelectPicker from '../../components/ui/SingleSelectPicker.vue';
+import EChartCanvas from '../../shared/charts/EChartCanvas.vue';
+import { formatSharePct } from '../../shared/charts/echarts-theme';
+import SingleSelectPicker from '../../shared/ui/SingleSelectPicker.vue';
 import {
   buildGainHistogramOption,
   formatSignedDamage,

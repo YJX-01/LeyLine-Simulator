@@ -9,11 +9,13 @@ import {
   calculatorMainPageEventFields,
   calculatorSelectableRadiance,
   compareTimelineLoadouts,
+  createDefaultEnemy,
   enableCalculatorBuff,
   evaluateCalculatorBuffChoices,
   evaluateCalculatorSingleHit,
   evaluateDamage,
   evaluateTimeline,
+  nextTimelineRecordId,
   prepareCalculatorEvaluationProject,
   presetCalculatorHitInputs,
   reconcileCalculatorHitState,
@@ -49,13 +51,13 @@ import {
   type RequiredInput,
 } from '@leyline/schema';
 import { hitOrdinaryReactions } from '@leyline/schema/hit-bindings';
-import { useCalculatorEvaluation } from '../../src/web/src/composables/calculator/use-calculator-evaluation';
-import { createAccount } from '../../src/web/src/domain/account/account';
+import { useCalculatorEvaluation } from '../../src/web/src/entities/combat/ui/use-calculator-evaluation';
+import { createAccount } from '../../src/web/src/entities/account/model/account';
 import {
   calculatorSnapshotDraft,
   displaySnapshotArtifact,
   relinkSnapshotInventory,
-} from '../../src/web/src/domain/account/calculator-snapshot';
+} from '../../src/web/src/entities/account/model/loadouts';
 import {
   applyCalculatorBuffs,
   calculatorBuffChoices,
@@ -64,19 +66,17 @@ import {
   calculatorWorkerRequest,
   createDamageCalculation,
   parseDamageCalculator,
-} from '../../src/web/src/domain/calculator';
-import { packDocument } from '../../src/web/src/domain/shared/content-document';
-import { hydrateProjectActionStates, openDamageCalculatorFile, syncCalculatorDocumentBuiltins } from '../../src/web/src/domain/workbench/action-states-hydration';
-import type { AxisRequest } from '../../src/web/src/domain/workbench/axis-task';
+} from '../../src/web/src/entities/combat';
+import { packDocument } from '../../src/web/src/shared/lib/content-document';
+import { hydrateProjectActionStates, openDamageCalculatorFile, syncCalculatorDocumentBuiltins } from '../../src/web/src/entities/combat/project/hydration';
+import type { AxisRequest } from '../../src/web/src/entities/project/timeline/timeline-task';
 import {
   addActorFromBuild,
   addSingleContributorReaction,
   addSkillHit,
   createEmptyProject,
-  defaultEnemy,
-  nextRecordId,
   removeProjectActor,
-} from '../../src/web/src/domain/workbench/project-mutations';
+} from '../../src/web/src/entities/combat/project/mutations';
 import { addStateOverride } from '../../src/web/src/domain/timeline';
 import {
   deleteSavedDamage,
@@ -85,7 +85,7 @@ import {
   loadSavedDamage,
   resetMemorySavedDamageForTests,
   saveDamageSnapshot,
-} from '../../src/web/src/platform/saved-damage';
+} from '../../src/web/src/entities/account/storage/saved-damage';
 import { createLegalArtifact } from '../helpers/test-fixtures';
 import { hpFacts } from '../helpers/timeline-fixtures';
 
@@ -180,7 +180,7 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
   it.each(['e9', 'e10'])('keeps Vesna %s active with default action states from team editing', async code => {
     const build = await cachedBuild('vesna', 'beyondthechrysalis', { constellation: 2, setId: 'scarletproof' });
     const choice = calculatorHitChoices(build.character, build).find(entry => entry.code === code)!;
-    const doc = createDamageCalculation(build, { hit: choice.ref, crit: 'expected', reaction: 'none' }, defaultEnemy());
+    const doc = createDamageCalculation(build, { hit: choice.ref, crit: 'expected', reaction: 'none' }, createDefaultEnemy());
     const { project, actorId, recordId } = doc;
     const expected = evaluateCalculatorSingleHit(project, actorId, recordId!, 'critical').value;
     expect(expected).toBeGreaterThan(0);
@@ -206,7 +206,7 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
     const doc = createDamageCalculation(
       xingqiu,
       { hit: characterHitRef(xingqiu.character, 'xingqiu.skill.param1'), crit: 'expected', reaction: 'none' },
-      defaultEnemy(),
+      createDefaultEnemy(),
     );
     const hitId = doc.recordId!;
     const damage = doc.project.timeline[0].damage!;
@@ -225,7 +225,7 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
     const bennettDoc = createDamageCalculation(
       await cachedBuild('xiangling', 'beginnersprotector', { constellation: 4 }),
       { hit: characterHitRef((await cachedBuild('xiangling', 'beginnersprotector')).character, 'xiangling.burst.param4'), crit: 'expected', reaction: 'none' },
-      defaultEnemy(),
+      createDefaultEnemy(),
     );
     addActorFromBuild(bennettDoc.project, bennett);
     bennettDoc.project.timing = {
@@ -272,7 +272,7 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
     const doc = createDamageCalculation(
       huTaoBase,
       { hit: characterHitRef(huTaoBase.character, 'hutao.normal.param1'), crit: 'critical', reaction: 'none' },
-      defaultEnemy(),
+      createDefaultEnemy(),
     );
     doc.baseline = projectSchema.parse(doc.project);
     doc.project.candidate.actors[0].build = huTaoCand;
@@ -292,7 +292,7 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
     const partyDoc = createDamageCalculation(
       odette,
       { hit: characterHitRef(odette.character, 'odette.skill.param6'), crit: 'critical', reaction: 'none' },
-      defaultEnemy(),
+      createDefaultEnemy(),
     );
     addActorFromBuild(partyDoc.project, vesna);
     addActorFromBuild(partyDoc.project, lisa);
@@ -320,7 +320,7 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
     const polarDoc = createDamageCalculation(
       odette,
       { hit: characterHitRef(odette.character, 'odette.skill.param6'), crit: 'expected', reaction: 'none' },
-      defaultEnemy(),
+      createDefaultEnemy(),
     );
     const polarOff = evalModes(polarDoc.project, polarDoc.actorId, polarDoc.recordId!).expected;
     const polarChoice = calculatorBuffChoices(polarDoc.project, polarDoc.actorId, polarDoc.project.timeline[0].damage!, 0, polarDoc.recordId)
@@ -337,7 +337,7 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
     const lisaDoc = createDamageCalculation(
       lisa,
       { hit: characterHitRef(lisa.character, 'lisa.skill.param1'), crit: 'critical', reaction: 'none' },
-      defaultEnemy(),
+      createDefaultEnemy(),
     );
     addActorFromBuild(lisaDoc.project, vesna);
     expect(calculatorBuffChoices(lisaDoc.project, lisaDoc.actorId, lisaDoc.project.timeline[0].damage!, 0, lisaDoc.recordId)
@@ -350,7 +350,7 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
     const nahidaDoc = createDamageCalculation(
       nahida,
       { hit: characterHitRef(nahida.character, 'nahida.skill.param3'), crit: 'expected', reaction: 'none' },
-      defaultEnemy(),
+      createDefaultEnemy(),
     );
     addActorFromBuild(nahidaDoc.project, kuki);
     const nahidaBase = evalModes(nahidaDoc.project, nahidaDoc.actorId, nahidaDoc.recordId!).expected;
@@ -362,7 +362,7 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
     const vesnaDoc = createDamageCalculation(
       vesna,
       { hit: characterHitRef(vesna.character, 'vesna.skill.param5'), crit: 'expected', reaction: 'none' },
-      defaultEnemy(),
+      createDefaultEnemy(),
     );
     vesnaDoc.project.timeline[0].timeMs = 1000;
     const beforeStance = evaluateTimeline(vesnaDoc.project).points[0].value!;
@@ -370,7 +370,7 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
     vesnaDoc.project.actionStates = [{ actorId: vesnaDoc.actorId, startMs: 0, actions: vesnaActions, initial }];
     const enter = vesnaActions.actions.find(a => a.id === 'vesna.skill-enter')!;
     vesnaDoc.project.timeline.push({
-      id: nextRecordId(vesnaDoc.project),
+      id: nextTimelineRecordId(vesnaDoc.project),
       kind: 'action',
       actor: vesnaDoc.actorId,
       definition: vesnaDoc.project.candidate.actors[0].character,
@@ -394,7 +394,7 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
       cachedBuild('columbina', 'apprenticesnotes'),
     ]);
     const lunarProj = createEmptyProject();
-    lunarProj.enemy = defaultEnemy();
+    lunarProj.enemy = createDefaultEnemy();
     lunarProj.reactionRules = reactionRules;
     const flinsId = addActorFromBuild(lunarProj, flins);
     const columbinaId = addActorFromBuild(lunarProj, columbina);
@@ -480,7 +480,7 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
     const staleDoc = createDamageCalculation(
       mitya,
       { hit: characterHitRef(mitya.character, 'mitya.skill.param4'), crit: 'critical', reaction: { type: 'aggravate', trigger: 'record-owner' } },
-      defaultEnemy(),
+      createDefaultEnemy(),
     );
     expect(reconcileCalculatorHitState(staleDoc.project, staleDoc.actorId, staleDoc.project.timeline[0].damage!, 0, staleDoc.recordId).damage.reaction).toBe('none');
 
@@ -488,7 +488,7 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
     const benDoc = createDamageCalculation(
       bennett,
       { hit: characterHitRef(bennett.character, 'bennett.skill.param1'), crit: 'expected', reaction: 'none' },
-      defaultEnemy(),
+      createDefaultEnemy(),
     );
     const pure = evaluateCalculatorBuffChoices(benDoc.project, benDoc.actorId, benDoc.project.timeline[0].damage!, 0, benDoc.recordId);
     const full = calculatorBuffChoices(benDoc.project, benDoc.actorId, benDoc.project.timeline[0].damage!, 0, benDoc.recordId);
@@ -528,7 +528,7 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
       crit: 'critical',
       reaction: 'none',
       facts: [{ subject: { kind: 'event' }, values: { 'sandrone.clusterLaserReady': { value: { kind: 'boolean', value: true }, provenance: 'explicit', sourceRefs: [] } } }],
-    }, defaultEnemy());
+    }, createDefaultEnemy());
     const synced = await syncCalculatorDocumentBuiltins(staleDoc);
     expect(synced.updated).toBe(true);
     expect(synced.prunedFacts).toContain('sandrone.clusterLaserReady');
@@ -720,7 +720,7 @@ describe('calculator worker evaluation and saved-damage persistence', () => {
         b.sets = [noblesseSet];
         b.artifacts = [{ ...createLegalArtifact({ id: 'fl-1', setId: noblesseSet.id, slot: 'flower', seed: 9 }), inventory: { accountId: artifactAccountId, itemId: 'inv-1' }, sourceRefs: [] }];
       }
-      const doc = createDamageCalculation(b, { hit: characterHitRef(b.character, 'alyosha.burst.param1'), crit: 'critical', reaction: 'none' }, defaultEnemy());
+      const doc = createDamageCalculation(b, { hit: characterHitRef(b.character, 'alyosha.burst.param1'), crit: 'critical', reaction: 'none' }, createDefaultEnemy());
       if (snapshotAccountId) {
         doc.project.candidate.actors[0].accountSnapshot = { accountId: snapshotAccountId, characterId: b.character.id, weapon: b.weapon!.name, artifacts: [] };
       }

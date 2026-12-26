@@ -7,15 +7,15 @@ import type {
   ProjectionProgress,
   UpgradeDecisionResult,
 } from '@leyline/engine';
-import { formatAnalysisProgressPhase } from '../../composables/analysis/use-analysis-worker';
-import type { AccountArtifact } from '../../domain/account/account';
-import { formatExpected } from '../../domain/calculator';
+import { formatAnalysisProgressPhase } from '../../entities/project/analysis/use-analysis-worker';
+import type { AccountArtifact } from '../../entities/account/model/account';
+import { formatExpected } from '../../entities/combat';
 import type {
   ProjectionRerollSubtab,
   ProjectionTaskFor,
 } from './types';
-import { formatExactInteger } from '../../components/charts/echarts-theme';
-import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';
+import { formatExactInteger } from '../../shared/charts/echarts-theme';
+import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
 import {
   PROJECTION_REROLL_CONTEXT_KEY,
   REROLL_SUBTAB_OPTIONS,

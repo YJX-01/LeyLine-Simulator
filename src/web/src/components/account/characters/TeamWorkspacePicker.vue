@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { onUnmounted, ref } from 'vue';
 import type { Build, Project } from '@leyline/schema';
-import TeamMemberPicker, { type TeamMemberSource } from './TeamMemberPicker.vue';
-import { prepareTeamMember, type TeamConfigurationRef } from '../../../domain/account/team-members';
-import { localDataErrorLabel } from '../../../domain/shared/workbench-labels';
-import { useAccountStore } from '../../../stores/account/account';
-import { useCharacterLoadoutsStore } from '../../../stores/library/character-loadouts';
+import TeamMemberPicker, { type TeamMemberSource } from '../../../entities/project/teams/TeamMemberPicker.vue';
+import { prepareTeamMember, type TeamConfigurationRef } from '../../../entities/account/model/team-members';
+import { localDataErrorLabel } from '../../../shared/lib/workbench-labels';
+import { useAccountStore } from '../../../entities/account/stores/account';
+import { useCharacterLoadoutsStore } from '../../../entities/account/stores/character-loadouts';
 
 type ProjectActor = Project['candidate']['actors'][number];
 

@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import '../../../styles/domain-account.css';
-import type { LocalAccount } from '../../../domain/account/account';
+import '../../../shared/styles/domain-account.css';
+import type { LocalAccount } from '../../../entities/account/model/account';
 import {
   accountNoteLimit,
   formatByteSize,
   type AccountSummaryCounts,
-} from '../../../domain/account/account-bundle';
-import type { ProfileMetaPatch } from '../../../domain/account/vault-records';
-import type { VaultProfileIndex } from '../../../platform/account-vault';
-import { useErrorToast } from '../../../composables/ui/use-error-toast';
+} from '../../../entities/account/model/account-bundle';
+import type { ProfileMetaPatch } from '../../../entities/account/model/vault-records';
+import type { VaultProfileIndex } from '../../../entities/account/storage/account-vault';
+import { useErrorToast } from '../../../shared/ui/use-error-toast';
 
 type LibraryTarget = 'characters' | 'loadouts' | 'artifacts' | 'combinations' | 'team';
 

@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { effectScope, reactive } from 'vue';
 import {
   calculatorCritProject,
+  createDefaultEnemy,
   enableCalculatorBuff,
   evaluateTimeline,
   forceExpectedCritProject,
@@ -40,22 +41,21 @@ import {
   applyTimelineCandidateBuildsToDraft,
   collectEquippedOutsideTeamIds,
   resolveTimelineScopeRecordIds,
-} from '../../src/web/src/domain/analysis/target-derivation';
+} from '../../src/web/src/entities/project/analysis/target-derivation';
 import { runVisualizationAnalysis } from '../../src/web/src/features/analysis/visualization';
 import type { AnalysisWorkerRequest, AnalysisWorkerResponse } from '../../src/web/src/workers/analysis.worker';
 import {
   applyCalculatorBuffs,
   calculatorBuffChoices,
   createDamageCalculation,
-} from '../../src/web/src/domain/calculator';
+} from '../../src/web/src/entities/combat';
 import {
   addActorFromBuild,
   addSingleContributorReaction,
   addSkillAction,
   addSkillHit,
   createEmptyProject,
-  defaultEnemy,
-} from '../../src/web/src/domain/workbench/project-mutations';
+} from '../../src/web/src/entities/combat/project/mutations';
 
 let artifactMain: Awaited<ReturnType<typeof getArtifactMain>>;
 let buildSources: Awaited<ReturnType<typeof getBuildSources>>;
@@ -176,7 +176,7 @@ describe('damage visualization analysis orchestration', () => {
       makeBuild('lisa', 'apprenticesnotes'),
     ]);
 
-    const doc = createDamageCalculation(baseJean, { hit: characterHitRef(baseJean.character, 'jean.normal.param1'), crit: 'expected', reaction: 'none' }, defaultEnemy());
+    const doc = createDamageCalculation(baseJean, { hit: characterHitRef(baseJean.character, 'jean.normal.param1'), crit: 'expected', reaction: 'none' }, createDefaultEnemy());
     addActorFromBuild(doc.project, bennett);
     addActorFromBuild(doc.project, xiangling);
     addActorFromBuild(doc.project, lisa);
@@ -196,7 +196,7 @@ describe('damage visualization analysis orchestration', () => {
 
     // Transformative standalone reaction + missing recordId error.
     const kuki = await makeBuild('kukishinobu', 'ironsting');
-    const rxDoc = createDamageCalculation(kuki, { hit: characterHitRef(kuki.character, 'kukishinobu.skill.param1'), crit: 'expected', reaction: 'none' }, defaultEnemy());
+    const rxDoc = createDamageCalculation(kuki, { hit: characterHitRef(kuki.character, 'kukishinobu.skill.param1'), crit: 'expected', reaction: 'none' }, createDefaultEnemy());
     rxDoc.recordId = addSingleContributorReaction(rxDoc.project, rxDoc.actorId, 'hyperbloom', 'dendro', 0, reactionRules, rxDoc.recordId);
     const rxRes = runVisualizationAnalysis(rxDoc, { tier: 'average', critMode: 'expected' });
     expect(rxRes.marginal!.entries.map(e => e.stat)).toEqual(['elementalMastery']);
@@ -205,7 +205,7 @@ describe('damage visualization analysis orchestration', () => {
     // Dynamic timeline multi-hit target groups duplicate buff windows and avoids resurrecting cleared selections.
     const kazuha = await makeBuild('kaedeharakazuha', 'ironsting', { sets: [vvSet] });
     const tl = createEmptyProject();
-    tl.enemy = defaultEnemy();
+    tl.enemy = createDefaultEnemy();
     const bId = addActorFromBuild(tl, bennett);
     const kId = addActorFromBuild(tl, kazuha);
     tl.buffs = [
@@ -224,7 +224,7 @@ describe('damage visualization analysis orchestration', () => {
   it('manages analysis worker lifecycle cleanly across reactive inputs and superseding runs', async () => {
     expect(buildRollSteps('average').critRate).toBeCloseTo(STANDARD_FIVE_STAR_ROLL_STEPS.average.critRate, 6);
     const jean = await makeBuild('jean', 'primordialjadecutter');
-    const rawDoc = createDamageCalculation(jean, { hit: characterHitRef(jean.character, 'jean.skill.param1'), crit: 'expected', reaction: 'none' }, defaultEnemy());
+    const rawDoc = createDamageCalculation(jean, { hit: characterHitRef(jean.character, 'jean.skill.param1'), crit: 'expected', reaction: 'none' }, createDefaultEnemy());
     const workers: { terminated: boolean; onmessage: ((e: MessageEvent<AnalysisWorkerResponse>) => void) | null; req?: AnalysisWorkerRequest }[] = [];
     const scope = effectScope();
     const state = scope.run(() => useDamageAnalysis({
@@ -286,7 +286,7 @@ describe('artifact optimization and draft writeback', () => {
     expect(filtered.map(item => item.item.id)).toEqual(['ok-f', 'ok-p', 'ok-s', 'ok-g', 'ok-c']);
 
     const jean = await makeBuild('jean', 'favoniussword');
-    const doc = createDamageCalculation(jean, { hit: characterHitRef(jean.character, 'jean.normal.param1'), crit: 'critical', reaction: 'none' }, defaultEnemy());
+    const doc = createDamageCalculation(jean, { hit: characterHitRef(jean.character, 'jean.normal.param1'), crit: 'critical', reaction: 'none' }, createDefaultEnemy());
     const pool = [
       makePiece('g-f', 'flower', gladSet.id, 'hp', [{ stat: 'critDamage', value: 0.14 }, { stat: 'attackPercent', value: 0.099 }]),
       makePiece('g-p', 'plume', gladSet.id, 'attack', [{ stat: 'critDamage', value: 0.14 }, { stat: 'attackPercent', value: 0.099 }]),
@@ -342,7 +342,7 @@ describe('artifact optimization and draft writeback', () => {
       makeBuild('jean', 'primordialjadecutter'),
     ]);
     const project = createEmptyProject();
-    project.enemy = defaultEnemy();
+    project.enemy = createDefaultEnemy();
     project.buffs = [];
     const benId = addActorFromBuild(project, bennett);
     const jeanId = addActorFromBuild(project, jean);
@@ -435,7 +435,7 @@ describe('artifact optimization and draft writeback', () => {
         return w as unknown as Worker;
       },
     }))!;
-    const doc = createDamageCalculation(jean, { hit: characterHitRef(jean.character, 'jean.skill.param1'), crit: 'expected', reaction: 'none' }, defaultEnemy());
+    const doc = createDamageCalculation(jean, { hit: characterHitRef(jean.character, 'jean.skill.param1'), crit: 'expected', reaction: 'none' }, createDefaultEnemy());
     const runResult = await composable.optimize({ document: reactive(doc), inventory: reactive(swapPool), options: { setConstraint: { mode: 'set4', setId: crimsonSet.id }, topK: 2 } });
     expect(runResult?.status).toBe('completed');
     expect(loadedSets).toContain(crimsonSet.id);

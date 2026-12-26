@@ -1,17 +1,17 @@
 <script setup lang="ts">
 import { defineAsyncComponent, ref, watch } from 'vue';
-import WorkspacePageLayout from '../../components/layout/WorkspacePageLayout.vue';
-import CharacterLibraryPanel from '../../components/account/characters/CharacterLibraryPanel.vue';
-import ArtifactBrowser from '../../components/account/artifacts/ArtifactBrowser.vue';
-import ArtifactForm from '../../components/account/artifacts/ArtifactForm.vue';
-import LibraryImportActions from '../../components/library/LibraryImportActions.vue';
-import ImportActions from '../../components/ui/ImportActions.vue';
-import WorkbenchDialog from '../../components/ui/WorkbenchDialog.vue';
-import { useAccountStore } from '../../stores/account/account';
-import { useErrorToast } from '../../composables/ui/use-error-toast';
-import { useLibraryScroll } from '../../composables/ui/use-library-scroll';
-import { loadAccountGameData } from '../../domain/account/account-presentation';
-import { localDataErrorLabel } from '../../domain/shared/workbench-labels';
+import WorkspacePageLayout from '../../shared/ui/WorkspacePageLayout.vue';
+import CharacterLibraryPanel from '../../entities/account/characters/CharacterLibraryPanel.vue';
+import ArtifactBrowser from '../../entities/account/artifacts/ArtifactBrowser.vue';
+import ArtifactForm from '../../entities/account/artifacts/ArtifactForm.vue';
+import LibraryImportActions from '../../entities/account/library/LibraryImportActions.vue';
+import ImportActions from '../../shared/ui/ImportActions.vue';
+import WorkbenchDialog from '../../shared/ui/WorkbenchDialog.vue';
+import { useAccountStore } from '../../entities/account/stores/account';
+import { useErrorToast } from '../../shared/ui/use-error-toast';
+import { useLibraryScroll } from '../../entities/account/library/use-library-scroll';
+import { loadAccountGameData } from '../../shared/lib/catalog-release';
+import { localDataErrorLabel } from '../../shared/lib/workbench-labels';
 import { previewMonaSetRepairs, confirmMonaImport, type MonaImportPreview } from '../../domain/imports/mona-import';
 
 const EnkaImport = defineAsyncComponent(() => import('../../components/account/import/EnkaImport.vue'));

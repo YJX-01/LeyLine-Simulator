@@ -19,7 +19,7 @@ import {
   type TimelineProjection,
   type TimeUnit,
 } from '../../domain/timeline';
-import { realElementLabel } from '../../domain/shared/workbench-labels';
+import { realElementLabel } from '../../shared/lib/workbench-labels';
 
 export { TRACK_LEAD_PX };
 

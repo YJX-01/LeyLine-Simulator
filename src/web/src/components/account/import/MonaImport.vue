@@ -1,20 +1,20 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref } from 'vue';
 import { loadCatalog, getArtifactMain } from '@leyline/game-data';
-import '../../../styles/domain-account.css';
-import { useAccountStore } from '../../../stores/account/account';
+import '../../../shared/styles/domain-account.css';
+import { useAccountStore } from '../../../entities/account/stores/account';
 import { previewMonaImport, confirmMonaImport, type MonaImportPreview } from '../../../domain/imports/mona-import';
-import { localDataErrorLabel } from '../../../domain/shared/workbench-labels';
-import { useErrorToast } from '../../../composables/ui/use-error-toast';
-import { useLibraryPagination } from '../../../composables/ui/use-library-pagination';
-import { accountSlots, accountSlotLabels } from '../../../domain/account/account';
-import ArtifactSummary from '../artifacts/ArtifactSummary.vue';
-import LibraryToolbar from '../../library/LibraryToolbar.vue';
-import LibraryShortcuts from '../../library/LibraryShortcuts.vue';
-import LibraryListHeader from '../../library/LibraryListHeader.vue';
-import ChoiceGroup from '../../ui/ChoiceGroup.vue';
-import LibraryPagination from '../../library/LibraryPagination.vue';
-import LibraryEmptyState from '../../library/LibraryEmptyState.vue';
+import { localDataErrorLabel } from '../../../shared/lib/workbench-labels';
+import { useErrorToast } from '../../../shared/ui/use-error-toast';
+import { useLibraryPagination } from '../../../entities/account/library/use-library-pagination';
+import { accountSlots, accountSlotLabels } from '../../../entities/account/model/account';
+import ArtifactSummary from '../../../entities/account/artifacts/ArtifactSummary.vue';
+import LibraryToolbar from '../../../shared/ui/LibraryToolbar.vue';
+import LibraryShortcuts from '../../../entities/account/library/LibraryShortcuts.vue';
+import LibraryListHeader from '../../../entities/account/library/LibraryListHeader.vue';
+import ChoiceGroup from '../../../shared/ui/ChoiceGroup.vue';
+import LibraryPagination from '../../../entities/account/library/LibraryPagination.vue';
+import LibraryEmptyState from '../../../shared/ui/LibraryEmptyState.vue';
 
 const props = defineProps<{ automatic?: boolean }>();
 const emit = defineEmits<{ imported: [] }>();

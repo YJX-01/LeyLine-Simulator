@@ -1,18 +1,18 @@
+import { createDefaultEnemy } from '@leyline/engine';
 import type { DamageCalculatorDocument, DamageRequest } from '@leyline/schema';
 import { computed, onActivated, onBeforeUnmount, ref, shallowRef, watch, watchEffect } from 'vue';
-import { equipmentConfigurationLabel } from '../../domain/account/character-loadout-name';
-import { emptyDamageRequest, resolveDamagePresentation } from '../../domain/calculator';
-import { downloadJsonText } from '../../domain/shared/download';
-import { defaultEnemy } from '../../domain/workbench/project-mutations';
-import { useAccountStore } from '../../stores/account/account';
-import { useCharacterLoadoutsStore } from '../../stores/library/character-loadouts';
-import { useCalculatorSessionStore } from '../../stores/workspace/calculator-session';
-import { useErrorToast } from '../ui/use-error-toast';
+import { equipmentConfigurationLabel } from '../../entities/account/model/loadouts';
+import { emptyDamageRequest, resolveDamagePresentation } from '../../entities/combat';
+import { downloadJsonText } from '../../shared/lib/download';
+import { useAccountStore } from '../../entities/account/stores/account';
+import { useCharacterLoadoutsStore } from '../../entities/account/stores/character-loadouts';
+import { useCalculatorSessionStore } from '../../entities/project/stores/calculator-session';
+import { useErrorToast } from '../../shared/ui/use-error-toast';
 import { useCalculatorActions } from './use-calculator-actions';
-import { useCalculatorEvaluation } from './use-calculator-evaluation';
+import { useCalculatorEvaluation } from '../../entities/combat/ui/use-calculator-evaluation';
 import { useCalculatorHitConditions } from './use-calculator-hit-conditions';
 import { useCalculatorPersistence } from './use-calculator-persistence';
-import { useCalculatorSources, type CalculatorPicker } from './use-calculator-sources';
+import { useCalculatorSources, type CalculatorPicker } from '../../entities/project/ui/use-calculator-sources';
 import { useCalculatorState, type CalculatorDraftRefs } from './use-calculator-state';
 
 /** Assemble calculator draft refs, evaluation, state, hit conditions, persistence, actions, sources, and session sync. */
@@ -23,7 +23,7 @@ export function useDamageCalculator(ownerAccountId: string) {
   const draft: CalculatorDraftRefs = {
     document: shallowRef<DamageCalculatorDocument>(),
     damage: ref<DamageRequest>(emptyDamageRequest()),
-    enemy: ref(defaultEnemy(100)),
+    enemy: ref(createDefaultEnemy(100)),
     hitTime: ref(0),
     error: ref(''),
     unreadDocument: ref(''),

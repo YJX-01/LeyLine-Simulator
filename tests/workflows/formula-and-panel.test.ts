@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import {
   calculatorCritProject,
   calculatorIntervals,
+  createDefaultEnemy,
   enableCalculatorBuff,
   evaluateTimeline,
   prepareCalculatorEvaluationProject,
@@ -39,21 +40,20 @@ import {
   calculatorRequest,
   createDamageCalculation,
   parseDamageCalculator,
-} from '../../src/web/src/domain/calculator';
-import { buildStatBreakdown } from '../../src/web/src/domain/calculator/panel';
-import { packDocument } from '../../src/web/src/domain/shared/content-document';
+} from '../../src/web/src/entities/combat';
+import { buildStatBreakdown } from '../../src/web/src/entities/combat/panel';
+import { packDocument } from '../../src/web/src/shared/lib/content-document';
 import {
   damageNumber,
   formatCompactValue,
   formatExactValue,
   type FormulaNode,
-} from '../../src/web/src/domain/shared/formula-tree';
+} from '../../src/web/src/shared/lib/formula-tree';
 import {
   addActorFromBuild,
   addSingleContributorReaction,
   addTransformativeReaction,
-  defaultEnemy,
-} from '../../src/web/src/domain/workbench/project-mutations';
+} from '../../src/web/src/entities/combat/project/mutations';
 import { selectCatalogHit } from '../helpers/timeline-fixtures';
 
 const RANGE_ATTR = 'attribute.reaction.electro-charged.rangeBonus';
@@ -219,7 +219,7 @@ describe('formula tree decomposition', () => {
     const vapDoc = createDamageCalculation(
       diluc,
       { hit: characterHitRef(diluc.character, 'diluc.skill.param1'), crit: 'expected', reaction: { type: 'vaporize', trigger: 'record-owner' } },
-      defaultEnemy(),
+      createDefaultEnemy(),
     );
     vapDoc.project.reactionRules = reactionRules;
     const vapEval = evaluateDoc(vapDoc);
@@ -231,7 +231,7 @@ describe('formula tree decomposition', () => {
     const quillDoc = createDamageCalculation(
       kaeya,
       { hit: characterHitRef(kaeya.character, 'kaeya.skill.param1'), crit: 'expected', reaction: 'none' },
-      defaultEnemy(),
+      createDefaultEnemy(),
     );
     const shenheId = addActorFromBuild(quillDoc.project, shenhe);
     putHitFact(quillDoc.project.timeline[0].damage!.facts ??= [], { kind: 'actor', id: shenheId }, 'shenhe.quillTap', { kind: 'boolean', value: true }, 'explicit');
@@ -247,13 +247,13 @@ describe('formula tree decomposition', () => {
     const aggDoc = createDamageCalculation(
       fischl,
       { hit: characterHitRef(fischl.character, 'fischl.skill.param1'), crit: 'expected', reaction: { type: 'aggravate', trigger: 'record-owner' } },
-      defaultEnemy(),
+      createDefaultEnemy(),
     );
     aggDoc.project.reactionRules = reactionRules;
     expect(findNode(evaluateDoc(aggDoc).tree, 'reaction-base')).toBeDefined();
 
     for (const [resVal, expectedFactor] of [[-0.2, 1.1], [0.1, 0.9], [0.8, 1 / (1 + 4 * 0.8)]] as const) {
-      const enemy = defaultEnemy();
+      const enemy = createDefaultEnemy();
       enemy.defenseReduction = 0.95;
       enemy.resistances.pyro = resVal;
       const edge = evaluateDoc(createDamageCalculation(diluc, { hit: characterHitRef(diluc.character, 'diluc.skill.param1'), crit: 'expected', reaction: 'none' }, enemy));
@@ -262,7 +262,7 @@ describe('formula tree decomposition', () => {
       expect(findNode(edge.tree, 'resistance')!.value).toBeCloseTo(expectedFactor, 6);
     }
 
-    const transDoc = createDamageCalculation(lisa, { hit: characterHitRef(lisa.character, 'lisa.skill.param1'), crit: 'expected', reaction: 'none' }, defaultEnemy());
+    const transDoc = createDamageCalculation(lisa, { hit: characterHitRef(lisa.character, 'lisa.skill.param1'), crit: 'expected', reaction: 'none' }, createDefaultEnemy());
     transDoc.recordId = addSingleContributorReaction(transDoc.project, transDoc.actorId, 'overloaded', 'pyro', 0, reactionRules, transDoc.recordId);
     const transEval = evaluateDoc(transDoc);
     expect(findNode(transEval.tree, 'trans:factor')).toBeDefined();
@@ -278,7 +278,7 @@ describe('formula tree decomposition', () => {
     ]);
 
     for (const layers of [0, 6, 12]) {
-      const doc = createDamageCalculation(odette, { hit: characterHitRef(odette.character, 'odette.skill.param6'), crit: 'expected', reaction: 'none' }, defaultEnemy());
+      const doc = createDamageCalculation(odette, { hit: characterHitRef(odette.character, 'odette.skill.param6'), crit: 'expected', reaction: 'none' }, createDefaultEnemy());
       doc.project.buffs = [{
         id: 'pf',
         actorId: doc.actorId,
@@ -297,7 +297,7 @@ describe('formula tree decomposition', () => {
     }
 
     // Sandrone direct stellar-conduct separates base factor and ×4 authority multiplier.
-    const sDoc = createDamageCalculation(sandrone, { hit: characterHitRef(sandrone.character, 'sandrone.skill.param2'), crit: 'expected', reaction: 'none' }, defaultEnemy());
+    const sDoc = createDamageCalculation(sandrone, { hit: characterHitRef(sandrone.character, 'sandrone.skill.param2'), crit: 'expected', reaction: 'none' }, createDefaultEnemy());
     putHitFact(sDoc.project.timeline[0].damage!.facts ??= [], { kind: 'actor', id: sDoc.actorId }, 'radiance', { kind: 'enum', value: 'stellar-conduct' }, 'explicit');
     putHitFact(sDoc.project.timeline[0].damage!.facts!, { kind: 'actor', id: sDoc.actorId }, 'sandrone.powerAbove50', { kind: 'boolean', value: true }, 'explicit');
     const sEval = evaluateDoc(sDoc);
@@ -306,7 +306,7 @@ describe('formula tree decomposition', () => {
     expect(calculatorBuffReadouts(sEval.real, sEval.buffs).get(secondRay.id)?.some(([name, val]) => name.includes('大权区倍率') && val === '× 4')).toBe(true);
 
     // Multi-contributor standalone stellar-swirl builds weighted-sum states.
-    const multiDoc = createDamageCalculation(vesna, { hit: characterHitRef(vesna.character, 'vesna.normal.param1'), crit: 'expected', reaction: 'none' }, defaultEnemy());
+    const multiDoc = createDamageCalculation(vesna, { hit: characterHitRef(vesna.character, 'vesna.normal.param1'), crit: 'expected', reaction: 'none' }, createDefaultEnemy());
     const kaeyaId = addActorFromBuild(multiDoc.project, kaeya);
     multiDoc.project = projectSchema.parse({
       ...multiDoc.project,
@@ -338,7 +338,7 @@ describe('formula tree decomposition', () => {
 
     // Conversion buff drill-down + no comma formatting.
     const kaeyaPjc = await makeBuild('kaeya', 'primordialjadecutter', { refinement: 1 });
-    const pjcEval = evaluateDoc(createDamageCalculation(kaeyaPjc, { hit: characterHitRef(kaeyaPjc.character, 'kaeya.normal.param1'), crit: 'expected', reaction: 'none' }, defaultEnemy()));
+    const pjcEval = evaluateDoc(createDamageCalculation(kaeyaPjc, { hit: characterHitRef(kaeyaPjc.character, 'kaeya.normal.param1'), crit: 'expected', reaction: 'none' }, createDefaultEnemy()));
     const flatNode = findNode(findNode(pjcEval.tree, 'scaling:attr:0'), 'attack:flat')!;
     const pjcNode = flatNode.children!.find(c => c.source === '磐岩结绿' || c.label.includes('生命值转攻击力') || c.label.includes('绿剑生命转攻'))!;
     expect(pjcNode.children).toHaveLength(2);
@@ -399,7 +399,7 @@ describe('panel stat breakdown', () => {
       makeBuild('noelle', 'wolfsgravestone'),
       makeBuild('lisa', 'thrillingtalesofdragonslayers', { refinement: 5 }),
     ]);
-    const doc = createDamageCalculation(noelle, { hit: characterHitRef(noelle.character, noelle.character.talents[0].hits[0].id), crit: 'expected', reaction: 'none' }, defaultEnemy());
+    const doc = createDamageCalculation(noelle, { hit: characterHitRef(noelle.character, noelle.character.talents[0].hits[0].id), crit: 'expected', reaction: 'none' }, createDefaultEnemy());
     addActorFromBuild(doc.project, lisa);
     let prepared = prepareCalculatorEvaluationProject(doc.project, doc.actorId, doc.recordId!);
     const record = prepared.timeline[0];
@@ -445,7 +445,7 @@ describe('scene snapshot dependencies', () => {
       talents: { normal: 1, skill: 1, burst: 1 },
       character: { ...kaeya.character, calculation: { ...kaeya.character.calculation, bundle: stripSceneAttrs(kaeya.character.calculation.bundle) } },
     };
-    const baseDoc = createDamageCalculation(earlierBuild, { ...selectCatalogHit(earlierBuild, 'kaeya.skill', 0), crit: 'noncritical', reaction: 'none' }, defaultEnemy());
+    const baseDoc = createDamageCalculation(earlierBuild, { ...selectCatalogHit(earlierBuild, 'kaeya.skill', 0), crit: 'noncritical', reaction: 'none' }, createDefaultEnemy());
     const rulesWithout = stripSceneAttrs(reactionRules);
     const rangeScene = scenes.find(scene => scene.dependencies?.attributes[0].identity.id === RANGE_ATTR)!;
     const enduranceScene = scenes.find(scene => scene.dependencies?.attributes[0].identity.id === ENDURANCE_ATTR)!;

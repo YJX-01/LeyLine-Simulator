@@ -6,9 +6,9 @@ import {
   type OptimizerSetConstraint,
 } from '@leyline/engine';
 import type { StatKey } from '@leyline/schema';
-import AnalysisContextBar from '../../components/analysis/AnalysisContextBar.vue';
-import WorkspacePageLayout from '../../components/layout/WorkspacePageLayout.vue';
-import LibraryEmptyState from '../../components/library/LibraryEmptyState.vue';
+import AnalysisContextBar from '../../entities/project/analysis/AnalysisContextBar.vue';
+import WorkspacePageLayout from '../../shared/ui/WorkspacePageLayout.vue';
+import LibraryEmptyState from '../../shared/ui/LibraryEmptyState.vue';
 import {
   PROJECTION_SCOPE_OPTIONS,
   PROJECTION_SOURCE_OPTIONS,
@@ -26,24 +26,24 @@ import ProjectionEvolutionPanel from './ProjectionEvolutionPanel.vue';
 import ProjectionGeneratorPanel from './ProjectionGeneratorPanel.vue';
 import ProjectionRerollPanel from './ProjectionRerollPanel.vue';
 import ProjectionRoiPanel from './ProjectionRoiPanel.vue';
-import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';
-import ConfirmationDialog from '../../components/ui/ConfirmationDialog.vue';
+import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
+import ConfirmationDialog from '../../shared/ui/ConfirmationDialog.vue';
 import { useArtifactProjection } from './use-artifact-projection';
-import { useArtifactWriteback } from '../../composables/analysis/use-artifact-writeback';
-import { useAnalysisTargetContext } from '../../composables/analysis/use-analysis-target-context';
-import { useErrorToast } from '../../composables/ui/use-error-toast';
-import type { AccountArtifact } from '../../domain/account/account';
-import { defaultEffectiveStats } from '../../domain/account/character-loadout-name';
-import { resolveActiveAccountCharacter } from '../../domain/analysis/target-derivation';
-import type { AnalysisSourceKind } from '../../domain/analysis/types';
+import { useArtifactWriteback } from '../../entities/project/analysis/use-artifact-writeback';
+import { useAnalysisTargetContext } from '../../entities/project/analysis/use-analysis-target-context';
+import { useErrorToast } from '../../shared/ui/use-error-toast';
+import type { AccountArtifact } from '../../entities/account/model/account';
+import { defaultEffectiveStats } from '../../entities/account/model/loadouts';
+import { resolveActiveAccountCharacter } from '../../entities/project/analysis/target-derivation';
+import type { AnalysisSourceKind } from '../../entities/project/analysis/types';
 import type {
   ProjectionScopeMode,
   ProjectionTabId,
 } from './types';
-import { useCharacterLoadoutsStore } from '../../stores/library/character-loadouts';
-import '../../styles/domain-projection.css';
+import { useCharacterLoadoutsStore } from '../../entities/account/stores/character-loadouts';
+import '../../shared/styles/domain-projection.css';
 
-const SavedDamageList = defineAsyncComponent(() => import('../../components/calculator/SavedDamageList.vue'));
+const SavedDamageList = defineAsyncComponent(() => import('../../entities/project/ui/SavedDamageList.vue'));
 
 const props = defineProps<{
   accountId?: string;

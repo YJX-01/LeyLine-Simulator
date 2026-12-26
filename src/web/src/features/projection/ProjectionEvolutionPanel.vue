@@ -10,17 +10,17 @@ import {
   type OptimizerStatConstraints,
   type ProjectionProgress,
 } from '@leyline/engine';
-import { formatAnalysisProgressPhase } from '../../composables/analysis/use-analysis-worker';
+import { formatAnalysisProgressPhase } from '../../entities/project/analysis/use-analysis-worker';
 import type {
   ProjectionTaskFor,
   TeamActorInputOption,
 } from './types';
-import EChartCanvas from '../../components/charts/EChartCanvas.vue';
-import { formatCompactDamage, formatExactInteger, formatSharePct } from '../../components/charts/echarts-theme';
-import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';
-import DisclosureHeading from '../../components/ui/DisclosureHeading.vue';
-import NumberStepper from '../../components/ui/NumberStepper.vue';
-import SingleSelectPicker from '../../components/ui/SingleSelectPicker.vue';
+import EChartCanvas from '../../shared/charts/EChartCanvas.vue';
+import { formatCompactDamage, formatExactInteger, formatSharePct } from '../../shared/charts/echarts-theme';
+import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
+import DisclosureHeading from '../../shared/ui/DisclosureHeading.vue';
+import NumberStepper from '../../shared/ui/NumberStepper.vue';
+import SingleSelectPicker from '../../shared/ui/SingleSelectPicker.vue';
 import {
   buildEvolutionFanChartOption,
   buildGainHistogramOption,

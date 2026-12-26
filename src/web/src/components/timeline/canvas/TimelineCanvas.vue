@@ -11,7 +11,7 @@ import type {
   TimelineProjection,
   TimeUnit,
 } from '../../../domain/timeline';
-import type { TimelineMarker, TimelineTimeRange } from '../../../stores/axis/axis-editor';
+import type { TimelineMarker, TimelineTimeRange } from '../../../entities/project/stores/timeline-editor';
 import { provideTimelineCanvasContext } from '../../../composables/timeline/use-timeline-canvas-context';
 import { useTimelineCanvasInteraction } from '../../../composables/timeline/use-timeline-canvas-interaction';
 import { useTimelineCanvasViewport } from '../../../composables/timeline/use-timeline-canvas-viewport';

@@ -7,12 +7,12 @@ import type {
   ReverseOrdinaryReaction,
   ReverseSearchEstimate,
 } from '@leyline/engine';
-import { damageGroupNames, reactionNames } from '../../domain/calculator';
-import { realElementLabel } from '../../domain/shared/workbench-labels';
-import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';
-import DisclosureHeading from '../../components/ui/DisclosureHeading.vue';
-import GameIcon from '../../components/ui/GameIcon.vue';
-import SingleSelectPicker from '../../components/ui/SingleSelectPicker.vue';
+import { damageGroupNames, reactionNames } from '../../entities/combat';
+import { realElementLabel } from '../../shared/lib/workbench-labels';
+import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
+import DisclosureHeading from '../../shared/ui/DisclosureHeading.vue';
+import GameIcon from '../../shared/ui/GameIcon.vue';
+import SingleSelectPicker from '../../shared/ui/SingleSelectPicker.vue';
 
 const props = defineProps<{
   expanded: boolean;

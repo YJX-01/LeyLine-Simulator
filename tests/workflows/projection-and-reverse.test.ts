@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { effectScope, reactive } from 'vue';
 import {
   calculatorCritProject,
+  createDefaultEnemy,
   enableCalculatorBuff,
   evaluateTimeline,
   prepareCalculatorEvaluationProject,
@@ -42,14 +43,13 @@ import {
   calculatorBuffChoices,
   createDamageCalculation,
   emptyDamageRequest,
-} from '../../src/web/src/domain/calculator';
+} from '../../src/web/src/entities/combat';
 import { runProjectionTask, toProjectionArtifactInput } from '../../src/web/src/features/projection/runner';
 import {
   addActorFromBuild,
   addSkillHit,
   createEmptyProject,
-  defaultEnemy,
-} from '../../src/web/src/domain/workbench/project-mutations';
+} from '../../src/web/src/entities/combat/project/mutations';
 
 let artifactMain: Awaited<ReturnType<typeof getArtifactMain>>;
 let buildSources: Awaited<ReturnType<typeof getBuildSources>>;
@@ -162,7 +162,7 @@ describe('artifact projection runner and composable', () => {
 
     const equipped = makeEquipped(gladSet.id, 'eq');
     const jean = await makeBuild('jean', 'favoniussword', { setIds: [gladSet.id], artifacts: equipped.map(i => ({ ...i.real!, inventory: null, sourceRefs: [] })) });
-    const doc = createDamageCalculation(jean, { hit: characterHitRef(jean.character, 'jean.skill.param1'), crit: 'expected', reaction: 'none' }, defaultEnemy());
+    const doc = createDamageCalculation(jean, { hit: characterHitRef(jean.character, 'jean.skill.param1'), crit: 'expected', reaction: 'none' }, createDefaultEnemy());
 
     const dustSingle = runProjectionTask({ subkind: 'dust-single', document: doc, candidateSets: [gladSet], targetArtifact: equipped[1], guaranteeTier: 2 });
     expect(dustSingle.subkind === 'dust-single' && dustSingle.data.bestOption.expectedGain >= 0).toBe(true);
@@ -222,7 +222,7 @@ describe('artifact projection runner and composable', () => {
       makeBuild('bennett', 'aquilafavonia', { setIds: [noblesseSet.id], artifacts: benEq.map(i => ({ ...i.real!, inventory: null, sourceRefs: [] })) }),
     ]);
     const project = createEmptyProject();
-    project.enemy = defaultEnemy();
+    project.enemy = createDefaultEnemy();
     const jId = addActorFromBuild(project, jean);
     const bId = addActorFromBuild(project, bennett);
     const jHit = addSkillHit(project, jId, 'jean.skill', 0, 1000, { crit: 'critical', reaction: 'none' });
@@ -349,7 +349,7 @@ describe('reverse damage solver workflow', () => {
 
     const project = createEmptyProject();
     project.combatBaseline = { ...DEFAULT_COMBAT_BASELINE };
-    project.enemy = defaultEnemy(100);
+    project.enemy = createDefaultEnemy(100);
     project.reactionRules = reactionRules;
     const xlId = addActorFromBuild(project, xiangling);
     addActorFromBuild(project, bennett);
@@ -425,7 +425,7 @@ describe('reverse damage solver workflow', () => {
     ]);
     const fProj = createEmptyProject();
     fProj.combatBaseline = { ...DEFAULT_COMBAT_BASELINE };
-    fProj.enemy = defaultEnemy(100);
+    fProj.enemy = createDefaultEnemy(100);
     const fId = addActorFromBuild(fProj, furina);
     addActorFromBuild(fProj, bennett);
     const fHit = furina.character.talents.find(t => t.category === 'skill')!.hits[0];
@@ -480,7 +480,7 @@ describe('reverse damage solver workflow', () => {
     ]);
     const oProj = createEmptyProject();
     oProj.combatBaseline = { ...DEFAULT_COMBAT_BASELINE };
-    oProj.enemy = defaultEnemy(100);
+    oProj.enemy = createDefaultEnemy(100);
     oProj.reactionRules = reactionRules;
     const oId = addActorFromBuild(oProj, odette);
     addActorFromBuild(oProj, vesna);

@@ -5,7 +5,7 @@ import type {
   EvaluationResult,
   Project,
 } from '@leyline/schema';
-import { useFloatingPanelDrag } from '../../../composables/ui/use-floating-panel-drag';
+import { useFloatingPanelDrag } from '../../../shared/ui/use-floating-panel-drag';
 import {
   buildActionGroupInspection,
   buildTimelineBuffInspection,
@@ -21,18 +21,18 @@ import {
   type TimelineRecordEdit,
   type TimeUnit,
 } from '../../../domain/timeline';
-import type { TimelineTimeRange } from '../../../stores/axis/axis-editor';
+import type { TimelineTimeRange } from '../../../entities/project/stores/timeline-editor';
 import {
   actorLabel,
   definitionLabel,
   recordLabel,
   timelineLayerLabels,
-} from '../../../domain/shared/workbench-labels';
-import { useTimelinePreferencesStore } from '../../../stores/axis/timeline-preferences';
-import CalculatorBuffPicker from '../../calculator/CalculatorBuffPicker.vue';
-import CloseButton from '../../ui/CloseButton.vue';
-import DisclosureHeading from '../../ui/DisclosureHeading.vue';
-import StatusBadge from '../../ui/StatusBadge.vue';
+} from '../../../shared/lib/workbench-labels';
+import { useTimelinePreferencesStore } from '../../../entities/project/stores/timeline-preferences';
+import CalculatorBuffPicker from '../../../entities/combat/ui/CalculatorBuffPicker.vue';
+import CloseButton from '../../../shared/ui/CloseButton.vue';
+import DisclosureHeading from '../../../shared/ui/DisclosureHeading.vue';
+import StatusBadge from '../../../shared/ui/StatusBadge.vue';
 import AxisActionGroupSection from './AxisActionGroupSection.vue';
 import AxisBuffInspector from './AxisBuffInspector.vue';
 import AxisCursorInspector from './AxisCursorInspector.vue';

@@ -3,13 +3,24 @@ import ts from 'typescript';
 const WEB_SRC_PREFIX = 'src/web/src/';
 const WEB_PAGES_PREFIX = 'src/web/src/pages/';
 const WEB_FEATURES_PREFIX = 'src/web/src/features/';
-const WEB_SHARED_TO_FEATURE_PATTERN = /^src\/web\/src\/(?:components|composables|domain|stores)\//;
+const WEB_SHARED_PREFIX = 'src/web/src/shared/';
+const WEB_SHARED_PLATFORM_PREFIX = 'src/web/src/shared/platform/';
+const WEB_SHARED_PLATFORM_FORBIDDEN_TARGET_PATTERN = /^src\/web\/src\/shared\/(?:ui|charts)\//;
+const WEB_ENTITIES_COMBAT_PREFIX = 'src/web/src/entities/combat/';
+const WEB_ENTITIES_ACCOUNT_PREFIX = 'src/web/src/entities/account/';
+const WEB_ENTITIES_PROJECT_PREFIX = 'src/web/src/entities/project/';
+const WEB_SHARED_TO_FEATURE_PATTERN = /^src\/web\/src\/(?:shared|entities|components|composables|domain|stores)\//;
+const WEB_SHARED_FORBIDDEN_TARGET_PATTERN = /^src\/web\/src\/(?:entities|features|pages|components|composables|domain|stores)\//;
+const WEB_COMBAT_FORBIDDEN_TARGET_PATTERN = /^src\/web\/src\/(?:entities\/(?:account|project)|features|pages|components|composables|stores|domain)\//;
+const WEB_ACCOUNT_FORBIDDEN_TARGET_PATTERN = /^src\/web\/src\/(?:entities\/project|features|pages|components|composables|stores|domain)\//;
+const WEB_PROJECT_FORBIDDEN_TARGET_PATTERN = /^src\/web\/src\/(?:features|pages|components|composables|stores|domain)\//;
 const WEB_APP_VUE_PATH = 'src/web/src/App.vue';
 const WEB_WORKSPACE_SHELL_PATH = 'src/web/src/pages/WorkspaceShell.vue';
-const ARTIFACT_CARD_OWNER_PREFIX = 'src/web/src/components/account/artifacts/';
-const PANELS_CSS_PATH = 'src/web/src/styles/panels.css';
-const DESIGN_LANGUAGE_CSS_PATH = 'src/web/src/styles/design-language.css';
-const DOMAIN_CSS_PATTERN = /^src\/web\/src\/styles\/domain-[^/]+\.css$/;
+const ARTIFACT_CARD_OWNER_PREFIX = 'src/web/src/entities/account/artifacts/';
+const WEB_STYLES_PREFIX = 'src/web/src/shared/styles/';
+const PANELS_CSS_PATH = 'src/web/src/shared/styles/panels.css';
+const DESIGN_LANGUAGE_CSS_PATH = 'src/web/src/shared/styles/design-language.css';
+const DOMAIN_CSS_PATTERN = /^src\/web\/src\/shared\/styles\/domain-[^/]+\.css$/;
 const CSS_HEX_COLOR_PATTERN = /(?<!url\()#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})\b/g;
 const CSS_IMPORTANT_PATTERN = /!\s*important\b/gi;
 const PANEL_UI_CLASS_PATTERN = /\.(ui-[a-z0-9-]+)/g;
@@ -102,6 +113,26 @@ export function checkWebLayerDirection(from, target, fail) {
     }
     return;
   }
+  if (from.startsWith(WEB_SHARED_PREFIX) && WEB_SHARED_FORBIDDEN_TARGET_PATTERN.test(target)) {
+    fail(from, `shared/ cannot import from higher layers: ${target}`);
+    return;
+  }
+  if (from.startsWith(WEB_SHARED_PLATFORM_PREFIX) && WEB_SHARED_PLATFORM_FORBIDDEN_TARGET_PATTERN.test(target)) {
+    fail(from, `shared/platform/ cannot import from shared/ui/ or shared/charts/: ${target}`);
+    return;
+  }
+  if (from.startsWith(WEB_ENTITIES_COMBAT_PREFIX) && WEB_COMBAT_FORBIDDEN_TARGET_PATTERN.test(target)) {
+    fail(from, `entities/combat/ cannot import from account, project, features, pages, or legacy layers: ${target}`);
+    return;
+  }
+  if (from.startsWith(WEB_ENTITIES_ACCOUNT_PREFIX) && WEB_ACCOUNT_FORBIDDEN_TARGET_PATTERN.test(target)) {
+    fail(from, `entities/account/ cannot import from project, features, pages, or legacy layers: ${target}`);
+    return;
+  }
+  if (from.startsWith(WEB_ENTITIES_PROJECT_PREFIX) && WEB_PROJECT_FORBIDDEN_TARGET_PATTERN.test(target)) {
+    fail(from, `entities/project/ cannot import from features, pages, or legacy layers: ${target}`);
+    return;
+  }
   if (WEB_SHARED_TO_FEATURE_PATTERN.test(from) && target.startsWith(WEB_FEATURES_PREFIX)) {
     fail(from, `shared layer cannot import from features/: ${target}`);
   }
@@ -113,10 +144,10 @@ export function checkWebVueGates(path, content, webStyleState, fail) {
   if (styleBlocks?.length) {
     webStyleState.vueStyleBlocks += styleBlocks.length;
     webStyleState.vueStyleLines += styleBlocks.reduce((sum, block) => sum + block.split(/\r?\n/).length, 0);
-    fail(path, `Vue SFC must not contain <style> blocks (${styleBlocks.length}); move styles to src/web/src/styles/`);
+    fail(path, `Vue SFC must not contain <style> blocks (${styleBlocks.length}); move styles to ${WEB_STYLES_PREFIX}`);
   } else if (/<style\b/i.test(content)) {
     webStyleState.vueStyleBlocks += 1;
-    fail(path, 'Vue SFC must not contain <style> blocks; move styles to src/web/src/styles/');
+    fail(path, `Vue SFC must not contain <style> blocks; move styles to ${WEB_STYLES_PREFIX}`);
   }
   const template = content.match(/<template\b[\s\S]*<\/template>/i)?.[0] ?? '';
   if (!path.startsWith(ARTIFACT_CARD_OWNER_PREFIX)
@@ -140,8 +171,39 @@ function isEngineSpecifier(spec) {
   return spec === '@leyline/engine' || spec.startsWith('@leyline/engine/');
 }
 
+function unwrapExpression(expr) {
+  let current = expr;
+  while (current) {
+    if (ts.isParenthesizedExpression(current)
+      || ts.isAsExpression(current)
+      || ts.isTypeAssertionExpression(current)
+      || ts.isSatisfiesExpression(current)
+      || ts.isNonNullExpression(current)) {
+      current = current.expression;
+    } else {
+      break;
+    }
+  }
+  return current;
+}
+
+function getEngineBindingRoot(expr, engineValueImports) {
+  let current = unwrapExpression(expr);
+  while (current && ts.isPropertyAccessExpression(current)) {
+    current = unwrapExpression(current.expression);
+  }
+  if (current && ts.isIdentifier(current) && engineValueImports.has(current.text)) {
+    return current.text;
+  }
+  return undefined;
+}
+
+function hasExportModifier(stmt) {
+  return Boolean(stmt.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.ExportKeyword));
+}
+
 export function checkWebCalculatorEngineReexport(path, ast, fail) {
-  if (!path.startsWith('src/web/src/domain/calculator/')) return;
+  if (!path.startsWith(WEB_ENTITIES_COMBAT_PREFIX)) return;
   const engineValueImports = new Set();
   for (const stmt of ast.statements) {
     if (ts.isImportDeclaration(stmt) && ts.isStringLiteral(stmt.moduleSpecifier)
@@ -153,29 +215,54 @@ export function checkWebCalculatorEngineReexport(path, ast, fail) {
         for (const el of bindings.elements) if (!el.isTypeOnly) engineValueImports.add(el.name.text);
       }
     }
-    if (!ts.isExportDeclaration(stmt) || stmt.isTypeOnly) continue;
-    if (stmt.moduleSpecifier && ts.isStringLiteral(stmt.moduleSpecifier) && isEngineSpecifier(stmt.moduleSpecifier.text)) {
-      if (!stmt.exportClause || ts.isNamespaceExport(stmt.exportClause)) {
-        fail(path, `domain/calculator must not re-export runtime values from ${stmt.moduleSpecifier.text}; import directly from @leyline/engine`);
-      } else if (ts.isNamedExports(stmt.exportClause)) {
-        const valueNames = stmt.exportClause.elements.filter(el => !el.isTypeOnly).map(el => el.name.text);
+  }
+  for (const stmt of ast.statements) {
+    if (ts.isExportDeclaration(stmt) && !stmt.isTypeOnly) {
+      if (stmt.moduleSpecifier && ts.isStringLiteral(stmt.moduleSpecifier) && isEngineSpecifier(stmt.moduleSpecifier.text)) {
+        if (!stmt.exportClause || ts.isNamespaceExport(stmt.exportClause)) {
+          fail(path, `entities/combat must not re-export runtime values from ${stmt.moduleSpecifier.text}; import directly from @leyline/engine`);
+        } else if (ts.isNamedExports(stmt.exportClause)) {
+          const valueNames = stmt.exportClause.elements.filter(el => !el.isTypeOnly).map(el => el.name.text);
+          if (valueNames.length) {
+            fail(path, `entities/combat must not re-export @leyline/engine runtime values (${valueNames.join(', ')}); callers should import @leyline/engine directly`);
+          }
+        }
+      } else if (!stmt.moduleSpecifier && stmt.exportClause && ts.isNamedExports(stmt.exportClause)) {
+        const valueNames = stmt.exportClause.elements
+          .filter(el => !el.isTypeOnly && engineValueImports.has((el.propertyName ?? el.name).text))
+          .map(el => el.name.text);
         if (valueNames.length) {
-          fail(path, `domain/calculator must not re-export @leyline/engine runtime values (${valueNames.join(', ')}); callers should import @leyline/engine directly`);
+          fail(path, `entities/combat must not re-export @leyline/engine runtime values (${valueNames.join(', ')}); callers should import @leyline/engine directly`);
         }
       }
-    } else if (!stmt.moduleSpecifier && stmt.exportClause && ts.isNamedExports(stmt.exportClause)) {
-      const valueNames = stmt.exportClause.elements
-        .filter(el => !el.isTypeOnly && engineValueImports.has((el.propertyName ?? el.name).text))
-        .map(el => el.name.text);
-      if (valueNames.length) {
-        fail(path, `domain/calculator must not re-export @leyline/engine runtime values (${valueNames.join(', ')}); callers should import @leyline/engine directly`);
+      continue;
+    }
+    if (ts.isVariableStatement(stmt) && hasExportModifier(stmt)) {
+      for (const decl of stmt.declarationList.declarations) {
+        if (!decl.initializer) continue;
+        const root = getEngineBindingRoot(decl.initializer, engineValueImports);
+        if (root) {
+          fail(path, `entities/combat must not re-export @leyline/engine runtime values (${decl.name.getText(ast)}); callers should import @leyline/engine directly`);
+        }
+      }
+      continue;
+    }
+    if (ts.isExportAssignment(stmt)) {
+      const root = getEngineBindingRoot(stmt.expression, engineValueImports);
+      if (root) {
+        fail(path, `entities/combat must not re-export @leyline/engine runtime values (${root}); callers should import @leyline/engine directly`);
       }
     }
   }
 }
 
 export function checkWebCssFile(cssPath, cssContent, webStyleState, fail) {
-  if (!cssPath.startsWith('src/web/src/styles/')) return;
+  if (!cssPath.startsWith(WEB_STYLES_PREFIX)) {
+    if (cssPath.startsWith(WEB_SRC_PREFIX)) {
+      fail(cssPath, `CSS files must live under ${WEB_STYLES_PREFIX}`);
+    }
+    return;
+  }
   const internal = getInternalState(webStyleState);
   const strippedCss = cssContent.replace(/\/\*[\s\S]*?\*\//g, '');
   const hexMatches = strippedCss.match(CSS_HEX_COLOR_PATTERN);
@@ -185,7 +272,7 @@ export function checkWebCssFile(cssPath, cssContent, webStyleState, fail) {
   }
   if (!/@layer\b/.test(strippedCss)) {
     webStyleState.unlayeredCssFiles += 1;
-    fail(cssPath, 'CSS under src/web/src/styles/ must declare @layer');
+    fail(cssPath, `CSS under ${WEB_STYLES_PREFIX} must declare @layer`);
   }
   if (cssPath !== DESIGN_LANGUAGE_CSS_PATH) {
     const importantMatches = strippedCss.match(CSS_IMPORTANT_PATTERN);
@@ -196,7 +283,7 @@ export function checkWebCssFile(cssPath, cssContent, webStyleState, fail) {
       }
       fail(
         cssPath,
-        `CSS under src/web/src/styles/ (except ${DESIGN_LANGUAGE_CSS_PATH}) must not use !important (${importantMatches.length})`,
+        `CSS under ${WEB_STYLES_PREFIX} (except ${DESIGN_LANGUAGE_CSS_PATH}) must not use !important (${importantMatches.length})`,
       );
     }
   }
@@ -234,7 +321,7 @@ export function finalizeWebStyleGates(fileContents, webStyleState, fail) {
   webStyleState.uniqueColorMixCount = internal.colorMixRecipes.size;
   if (webStyleState.uniqueColorMixCount > MAX_UNIQUE_COLOR_MIX_RECIPES) {
     fail(
-      'src/web/src/styles/',
+      WEB_STYLES_PREFIX,
       `unique color-mix() recipes increased to ${webStyleState.uniqueColorMixCount} `
       + `(ceiling ${MAX_UNIQUE_COLOR_MIX_RECIPES}); reuse semantic tokens from design-language.css`,
     );

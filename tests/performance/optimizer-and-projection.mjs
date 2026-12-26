@@ -140,8 +140,8 @@ const perfPlugin = {
         'import * as gameData from \'@leyline/game-data\';',
         'import * as schema from \'@leyline/schema\';',
         'import * as engine from \'@leyline/engine\';',
-        'import * as hydration from \'/src/web/src/domain/workbench/action-states-hydration.ts\';',
-        'import * as mutations from \'/src/web/src/domain/workbench/project-mutations.ts\';',
+        'import * as hydration from \'/src/web/src/entities/combat/project/hydration.ts\';',
+        'import * as mutations from \'/src/web/src/entities/combat/project/mutations.ts\';',
         'const run = Reflect.get(globalThis, Symbol.for(\'leyline.optimizer-and-projection.run\'));',
         'export const report = await run({ fixtures, gameData, schema, engine, hydration, mutations });',
       ].join('\n');
@@ -154,6 +154,7 @@ Reflect.set(globalThis, runKey, async deps => {
   const { getArtifactSet } = deps.gameData;
   const { OPTIMAL_ACTION_DELAYS_MS, projectSchema, substatStatKeys } = deps.schema;
   const {
+    createDefaultEnemy,
     optimizeArtifacts,
     presetEnhanceStrategy,
     simulateFarmingEvolution,
@@ -166,7 +167,6 @@ Reflect.set(globalThis, runKey, async deps => {
     addSkillAction,
     addSkillHit,
     createEmptyProject,
-    defaultEnemy,
   } = deps.mutations;
 
   const artifactMain = readCalculationData('src/game-data/data/tables/artifact-main.json');
@@ -187,7 +187,7 @@ Reflect.set(globalThis, runKey, async deps => {
     ...setIds.map(id => getArtifactSet(id)),
   ]);
   const optProject = createEmptyProject();
-  optProject.enemy = defaultEnemy();
+  optProject.enemy = createDefaultEnemy();
   const optActorId = addActorFromBuild(optProject, jeanBuild);
   const optRecordId = addSkillHit(optProject, optActorId, 'jean.skill', 0, 1000, { crit: 'expected', reaction: 'none' });
   const inventory500 = generateFastInventory(500, setIds, artifactMain, rollsByRarity, createSeededRandom(20261203));
@@ -327,7 +327,7 @@ Reflect.set(globalThis, runKey, async deps => {
   const schedulerBench = [];
   for (const actionCount of [10, 30, 60, 120]) {
     const project = createEmptyProject();
-    project.enemy = defaultEnemy();
+    project.enemy = createDefaultEnemy();
     project.timing = {
       mode: 'optimal',
       delaysMs: { ...OPTIMAL_ACTION_DELAYS_MS },

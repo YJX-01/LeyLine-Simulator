@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { Build } from '@leyline/schema';
-import type { AnalysisSourceKind } from '../../domain/analysis/types';
+import type { AnalysisSourceKind } from '../../entities/project/analysis/types';
 import type {
   ArtifactOptimizationResult,
   OptimizationCandidateView,

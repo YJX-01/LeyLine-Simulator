@@ -1,10 +1,10 @@
 export * from './actions/action-palette';
-export * from './actions/timeline-actions';
+export * from '../../entities/project/timeline/timeline-actions';
 export * from './actions/timeline-quick-options';
-export * from './actions/timeline-scale';
-export * from './actions/timeline-shortcuts';
-export * from './editing/buff-edit';
-export * from './editing/editor-state';
+export * from '../../entities/project/timeline/timeline-scale';
+export * from '../../entities/project/timeline/timeline-shortcuts';
+export * from '../../entities/project/timeline/buff-edit';
+export * from '../../entities/project/timeline/editor-state';
 export * from './editing/record-edit';
 export * from './editing/state-override';
 export type {
@@ -12,14 +12,14 @@ export type {
   InspectorCaptureSpec,
   InspectorTalentInputEntry,
   TimelineDamageDiagnosis,
-} from './inspector/inspector-format';
+} from '../../entities/project/timeline/inspector-format';
 export {
   buildTimelineDamageDiagnosis,
   buildTimelineRecordFormulaTree,
   summarizeTimelineDamageSelection,
   type TimelineDamageSelectionHitRow,
   type TimelineDamageSelectionSummary,
-} from './inspector/hit-diagnosis';
+} from '../../entities/project/timeline/hit-diagnosis';
 export {
   buildActionGroupInspection,
   type ActionGroupInspection,
@@ -52,7 +52,7 @@ export {
   type TimelineBatchContext,
   type TimelineEditImpact,
   type TimelineLayerId,
-} from './nle/layers';
+} from '../../entities/project/timeline/layers';
 export {
   createProjectFromTeam,
   hydrateProjectActionStates,
@@ -67,7 +67,6 @@ export {
   pasteTimelineRecords,
   runBatchCloneSelection,
   runPasteClipboard,
-  type TimelineClipboard,
 } from './nle/clipboard';
 export {
   deleteTimelineRecords,

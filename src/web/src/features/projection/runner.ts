@@ -27,7 +27,7 @@ import {
   resolveAnalysisTargetSpec,
   toArtifactPoolEntry,
   toEligibleArtifactPool,
-} from '../../domain/analysis/engine-adapters';
+} from '../../entities/project/analysis/engine-adapters';
 import type {
   ProjectionTaskPayload,
 } from './types';

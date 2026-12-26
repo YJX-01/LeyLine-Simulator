@@ -1,7 +1,7 @@
 import { storageKeyFor } from '@leyline/schema/version';
 import { defineStore } from 'pinia';
 import { ref, watch } from 'vue';
-import { purgeStalePreferences, readStorageJson, removeStorageKey, writeStorageJson } from '../../platform/local-storage';
+import { purgeStalePreferences, readStorageJson, removeStorageKey, writeStorageJson } from '../../shared/platform/local-storage';
 
 export type AnalysisPanelId =
   | 'composition'

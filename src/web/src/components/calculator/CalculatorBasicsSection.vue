@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import type { Build, CalculationBundle, CharacterDefinition, Project, ProjectReaction, StatKey } from '@leyline/schema';
-import type { AccountArtifact, AccountCharacter, AccountSlot } from '../../domain/account/account';
-import type { EffectiveRollBasis } from '../../domain/account/effective-roll-basis';
-import type { CalculatorHitChoice } from '../../domain/calculator';
-import CalculatorBuffSummaryCard, { type CalculatorBuffIconSummary } from './CalculatorBuffSummaryCard.vue';
-import CalculatorDamageCard from './CalculatorDamageCard.vue';
-import CharacterConfigurationCard from '../account/characters/CharacterConfigurationCard.vue';
-import DisclosureHeading from '../ui/DisclosureHeading.vue';
-import SlotPlaceholder from '../ui/SlotPlaceholder.vue';
-import TeamCard from '../account/characters/TeamCard.vue';
+import type { AccountArtifact, AccountCharacter, AccountSlot } from '../../entities/account/model/account';
+import type { EffectiveRollBasis } from '../../entities/account/model/artifacts';
+import type { CalculatorHitChoice } from '../../entities/combat';
+import CalculatorBuffSummaryCard, { type CalculatorBuffIconSummary } from '../../entities/combat/ui/CalculatorBuffSummaryCard.vue';
+import CalculatorDamageCard from '../../entities/combat/ui/CalculatorDamageCard.vue';
+import CharacterConfigurationCard from '../../entities/account/characters/CharacterConfigurationCard.vue';
+import DisclosureHeading from '../../shared/ui/DisclosureHeading.vue';
+import SlotPlaceholder from '../../shared/ui/SlotPlaceholder.vue';
+import TeamCard from '../../entities/project/teams/TeamCard.vue';
 
 export type { CalculatorBuffIconSummary };
 

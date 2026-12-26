@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import TeamLibraryPanel from '../../components/account/characters/TeamLibraryPanel.vue';
-import WorkspacePageLayout from '../../components/layout/WorkspacePageLayout.vue';
-import { useLibraryScroll } from '../../composables/ui/use-library-scroll';
+import TeamLibraryPanel from '../../entities/project/teams/TeamLibraryPanel.vue';
+import WorkspacePageLayout from '../../shared/ui/WorkspacePageLayout.vue';
+import { useLibraryScroll } from '../../entities/account/library/use-library-scroll';
 
 const emit = defineEmits<{ inspect: [characterId: string, presetId: string] }>();
 const panel = ref<InstanceType<typeof TeamLibraryPanel>>();

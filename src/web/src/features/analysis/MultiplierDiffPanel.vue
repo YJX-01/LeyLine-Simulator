@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import type { CritBalanceSummary as CritBalanceData, MultiplierDiffResult } from '@leyline/engine';
-import { formatExpected, type DamageNumberVisual } from '../../domain/calculator';
-import type { FormulaNode } from '../../domain/shared/formula-tree';
+import { formatExpected, type DamageNumberVisual } from '../../entities/combat';
+import type { FormulaNode } from '../../shared/lib/formula-tree';
 import {
   formatTimelineTime,
   type TimelineDamageSelectionHitRow,
   type TimelineDamageSelectionSummary,
   type TimeUnit,
-} from '../../domain/timeline';
-import DisclosureHeading from '../../components/ui/DisclosureHeading.vue';
-import FormulaDrilldown from '../../components/calculator/FormulaDrilldown.vue';
+} from '../../entities/project/timeline';
+import DisclosureHeading from '../../shared/ui/DisclosureHeading.vue';
+import FormulaDrilldown from '../../shared/ui/FormulaDrilldown.vue';
 import CritBalanceSummary from './CritBalanceSummary.vue';
 import MultiplierDiffTable from './MultiplierDiffTable.vue';
 

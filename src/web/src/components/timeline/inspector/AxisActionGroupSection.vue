@@ -6,8 +6,8 @@ import {
   type ActionGroupInspection,
   type TimeUnit,
 } from '../../../domain/timeline';
-import DisclosureHeading from '../../ui/DisclosureHeading.vue';
-import StatusBadge from '../../ui/StatusBadge.vue';
+import DisclosureHeading from '../../../shared/ui/DisclosureHeading.vue';
+import StatusBadge from '../../../shared/ui/StatusBadge.vue';
 
 const props = withDefaults(defineProps<{
   actionGroup: ActionGroupInspection;

@@ -18,11 +18,11 @@ import {
   type ProjectedStateItem,
   type TimeUnit,
 } from '../../../domain/timeline';
-import { actorLabel } from '../../../domain/shared/workbench-labels';
-import CalculatorChoiceCard from '../../calculator/CalculatorChoiceCard.vue';
-import DisclosureHeading from '../../ui/DisclosureHeading.vue';
-import GameIcon from '../../ui/GameIcon.vue';
-import NumberStepper from '../../ui/NumberStepper.vue';
+import { actorLabel } from '../../../shared/lib/workbench-labels';
+import CalculatorChoiceCard from '../../../entities/combat/ui/CalculatorChoiceCard.vue';
+import DisclosureHeading from '../../../shared/ui/DisclosureHeading.vue';
+import GameIcon from '../../../shared/ui/GameIcon.vue';
+import NumberStepper from '../../../shared/ui/NumberStepper.vue';
 
 export type TimelineStateOverrideEdit =
   | { kind: 'create'; actor: string; stateKey: string; startMs: number; endMs: number; value: Value }

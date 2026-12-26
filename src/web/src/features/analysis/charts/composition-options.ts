@@ -1,4 +1,4 @@
-import type { ChartOption } from '../../../components/charts/echarts-engine';
+import type { ChartOption } from '../../../shared/charts/echarts-engine';
 import {
   baseTooltipStyle,
   chartNeutral,
@@ -9,8 +9,8 @@ import {
   hexWithAlpha,
   toneColor,
   toneDeep,
-} from '../../../components/charts/echarts-theme';
-import type { FormulaFormat } from '../../../domain/shared/formula-tree';
+} from '../../../shared/charts/echarts-theme';
+import type { FormulaFormat } from '../../../shared/lib/formula-tree';
 import type {
   CompositionSlice,
   HierarchyActorNode,

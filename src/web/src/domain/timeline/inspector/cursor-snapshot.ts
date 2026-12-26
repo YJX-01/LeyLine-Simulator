@@ -1,6 +1,6 @@
 import { createOnFieldResolver } from '@leyline/engine';
 import type { EvaluationResult, Project } from '@leyline/schema';
-import { clampTimeMs } from '../actions/timeline-scale';
+import { clampTimeMs } from '../../../entities/project/timeline/timeline-scale';
 import type { ProjectedBuffBar } from '../projection/buff-bars';
 import { projectTimelineView } from '../projection/tracks';
 import { buildTimelineBuffInspection, type TimelineBuffInspection } from './buff-inspection';

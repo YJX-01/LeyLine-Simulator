@@ -6,7 +6,7 @@ import {
   type DamageCalculatorDocument,
   type Project,
 } from '@leyline/schema';
-import { formatAnalysisProgressPhase } from '../../composables/analysis/use-analysis-worker';
+import { formatAnalysisProgressPhase } from '../../entities/project/analysis/use-analysis-worker';
 import type {
   ReverseDamageMatch,
   ReverseDamageResult,
@@ -19,12 +19,12 @@ import {
   formatCritical,
   reactionNames,
   resolveDamagePresentation,
-} from '../../domain/calculator';
-import { realElementLabel } from '../../domain/shared/workbench-labels';
-import CalculatorFactorCards from '../../components/calculator/CalculatorFactorCards.vue';
-import CalculatorReactionIcon from '../../components/calculator/CalculatorReactionIcon.vue';
-import DisclosureHeading from '../../components/ui/DisclosureHeading.vue';
-import GameIcon from '../../components/ui/GameIcon.vue';
+} from '../../entities/combat';
+import { realElementLabel } from '../../shared/lib/workbench-labels';
+import CalculatorFactorCards from '../../entities/combat/ui/CalculatorFactorCards.vue';
+import CalculatorReactionIcon from '../../entities/combat/ui/CalculatorReactionIcon.vue';
+import DisclosureHeading from '../../shared/ui/DisclosureHeading.vue';
+import GameIcon from '../../shared/ui/GameIcon.vue';
 
 const props = defineProps<{
   running: boolean;

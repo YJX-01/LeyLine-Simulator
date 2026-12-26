@@ -8,10 +8,10 @@ import {
   type EvaluationResult,
   type Project,
 } from '@leyline/schema';
-import type { AccountArtifact, AccountCharacter } from '../../../domain/account/account';
-import { defaultEffectiveStats } from '../../../domain/account/character-loadout-name';
-import { buildRollBasis } from '../../../domain/account/effective-roll-basis';
-import { teamArtifactEntries } from '../../../domain/account/team-members';
+import type { AccountArtifact, AccountCharacter } from '../../../entities/account/model/account';
+import { defaultEffectiveStats } from '../../../entities/account/model/loadouts';
+import { buildRollBasis } from '../../../entities/account/model/artifacts';
+import { teamArtifactEntries } from '../../../entities/account/model/team-members';
 import {
   damageNumber,
   damageVisualAttrs,
@@ -19,26 +19,26 @@ import {
   formatExpected,
   resolveDamagePresentation,
   stellarStages,
-} from '../../../domain/calculator';
-import { realPartsLabels } from '../../../domain/shared/workbench-labels';
+} from '../../../entities/combat';
+import { realPartsLabels } from '../../../shared/lib/workbench-labels';
 import {
   buildTimelineDamageChoices,
   type TimelineDamageDiagnosis,
   type TimelineRecordEdit,
   type TimeUnit,
 } from '../../../domain/timeline';
-import { useAccountStore } from '../../../stores/account/account';
-import { useCharacterLoadoutsStore } from '../../../stores/library/character-loadouts';
-import CalculatorBuffSummaryCard from '../../calculator/CalculatorBuffSummaryCard.vue';
-import CalculatorBuildSection from '../../calculator/CalculatorBuildSection.vue';
-import CalculatorDamageCard from '../../calculator/CalculatorDamageCard.vue';
-import CalculatorEnemySettings from '../../calculator/CalculatorEnemySettings.vue';
-import CalculatorHitConditions from '../../calculator/CalculatorHitConditions.vue';
-import FormulaDrilldown from '../../calculator/FormulaDrilldown.vue';
-import DisclosureHeading from '../../ui/DisclosureHeading.vue';
+import { useAccountStore } from '../../../entities/account/stores/account';
+import { useCharacterLoadoutsStore } from '../../../entities/account/stores/character-loadouts';
+import CalculatorBuffSummaryCard from '../../../entities/combat/ui/CalculatorBuffSummaryCard.vue';
+import CalculatorBuildSection from '../../../entities/project/ui/CalculatorBuildSection.vue';
+import CalculatorDamageCard from '../../../entities/combat/ui/CalculatorDamageCard.vue';
+import CalculatorEnemySettings from '../../../entities/combat/ui/CalculatorEnemySettings.vue';
+import CalculatorHitConditions from '../../../entities/combat/ui/CalculatorHitConditions.vue';
+import FormulaDrilldown from '../../../shared/ui/FormulaDrilldown.vue';
+import DisclosureHeading from '../../../shared/ui/DisclosureHeading.vue';
 import AxisRecordFormSection from './AxisRecordFormSection.vue';
 
-const ArtifactDetail = defineAsyncComponent(() => import('../../account/artifacts/ArtifactDetailDialog.vue'));
+const ArtifactDetail = defineAsyncComponent(() => import('../../../entities/account/artifacts/ArtifactDetailDialog.vue'));
 
 const props = withDefaults(defineProps<{
   project: Project;

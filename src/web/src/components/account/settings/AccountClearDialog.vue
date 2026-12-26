@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, reactive, watch } from 'vue';
-import '../../../styles/domain-account.css';
-import WorkbenchDialog from '../../ui/WorkbenchDialog.vue';
-import type { AccountSummaryCounts, ClearAccountScope } from '../../../domain/account/account-bundle';
+import '../../../shared/styles/domain-account.css';
+import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
+import type { AccountSummaryCounts, ClearAccountScope } from '../../../entities/account/model/account-bundle';
 
 defineProps<{
   accountName: string;

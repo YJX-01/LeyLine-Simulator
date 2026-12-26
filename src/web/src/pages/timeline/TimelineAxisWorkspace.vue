@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { defineAsyncComponent } from 'vue';
-import WorkspacePageLayout from '../../components/layout/WorkspacePageLayout.vue';
-import ConfirmationDialog from '../../components/ui/ConfirmationDialog.vue';
-import ContextMenu from '../../components/ui/ContextMenu.vue';
-import StatusBadge from '../../components/ui/StatusBadge.vue';
+import WorkspacePageLayout from '../../shared/ui/WorkspacePageLayout.vue';
+import ConfirmationDialog from '../../shared/ui/ConfirmationDialog.vue';
+import ContextMenu from '../../shared/ui/ContextMenu.vue';
+import StatusBadge from '../../shared/ui/StatusBadge.vue';
 import { useAxisWorkspacePage } from '../../composables/timeline/use-axis-workspace-page';
-import { diagnosticLabel } from '../../domain/shared/workbench-labels';
-import type { TimelineTimeRange } from '../../stores/axis/axis-editor';
-import '../../styles/domain-timeline.css';
+import { diagnosticLabel } from '../../shared/lib/workbench-labels';
+import type { TimelineTimeRange } from '../../entities/project/stores/timeline-editor';
+import '../../shared/styles/domain-timeline.css';
 
 const AxisRecordInspector = defineAsyncComponent(() => import('../../components/timeline/inspector/AxisRecordInspector.vue'));
 const TimelineEditor = defineAsyncComponent(() => import('../../components/timeline/editor/TimelineEditor.vue'));

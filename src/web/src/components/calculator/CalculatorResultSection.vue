@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref, watch } from 'vue';
 import type { AxisResponse, Build, DamageRequest, Project } from '@leyline/schema';
-import type { CalculatorBuff } from '../../domain/calculator/buffs';
-import { damageNumber } from '../../domain/calculator/factors';
 import {
+  damageNumber,
   damageVisualAttrs,
   formatCritical,
   formatExpected,
+  type CalculatorBuff,
   type DamageNumberVisual,
-} from '../../domain/calculator';
-import CalculatorFactorCards from './CalculatorFactorCards.vue';
-import DisclosureHeading from '../ui/DisclosureHeading.vue';
+} from '../../entities/combat';
+import CalculatorFactorCards from '../../entities/combat/ui/CalculatorFactorCards.vue';
+import DisclosureHeading from '../../shared/ui/DisclosureHeading.vue';
 
 type EvaluationPoint = AxisResponse['result']['points'][number];
 

@@ -10,11 +10,11 @@ import {
   stateValuesEqual,
   type ActorStateVariableOption,
 } from '../../../domain/timeline';
-import { actorLabel } from '../../../domain/shared/workbench-labels';
-import CalculatorChoiceCard from '../../calculator/CalculatorChoiceCard.vue';
-import GameIcon from '../../ui/GameIcon.vue';
-import GroupedPickerDialog from '../../ui/GroupedPickerDialog.vue';
-import NumberStepper from '../../ui/NumberStepper.vue';
+import { actorLabel } from '../../../shared/lib/workbench-labels';
+import CalculatorChoiceCard from '../../../entities/combat/ui/CalculatorChoiceCard.vue';
+import GameIcon from '../../../shared/ui/GameIcon.vue';
+import GroupedPickerDialog from '../../../shared/ui/GroupedPickerDialog.vue';
+import NumberStepper from '../../../shared/ui/NumberStepper.vue';
 
 const props = withDefaults(defineProps<{
   project: Project;

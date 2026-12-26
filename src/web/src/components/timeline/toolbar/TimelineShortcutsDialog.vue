@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import WorkbenchDialog from '../../ui/WorkbenchDialog.vue';
-import TimelineShortcutEditor from './TimelineShortcutEditor.vue';
+import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
+import TimelineShortcutEditor from '../../../entities/project/ui/TimelineShortcutEditor.vue';
 
 const props = withDefaults(defineProps<{
   showSettingsLink?: boolean;

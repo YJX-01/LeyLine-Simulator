@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
-import CloseButton from '../ui/CloseButton.vue';
-import { useErrorToast } from '../../composables/ui/use-error-toast';
-import '../../styles/domain-settings.css';
+import CloseButton from '../../shared/ui/CloseButton.vue';
+import { useErrorToast } from '../../shared/ui/use-error-toast';
+import '../../shared/styles/domain-settings.css';
 
 type Dependency = {
   id: string;

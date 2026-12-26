@@ -1,3 +1,4 @@
+import { createDefaultEnemy } from '@leyline/engine';
 import { expect, test } from '@playwright/test';
 import type { AxisRequest, AxisResponse, Build, Project, TimelineBuff } from '@leyline/schema';
 import { replayInAxisWorker, type AxisReplayCase } from '../../helpers/e2e-browser';
@@ -26,15 +27,16 @@ async function replayBuffIntervalsInWorkers(
   page: import('@playwright/test').Page,
   cases: BuffIntervalReplayCase[],
 ) {
-  const results = await page.evaluate(async entries => {
+  const baseEnemy = createDefaultEnemy();
+  const results = await page.evaluate(async ({ entries, enemyTemplate }) => {
     // @ts-expect-error Vite browser source URL.
-    const { createDamageCalculation, parseDamageCalculator, calculatorWorkerRequest } = await import('/src/domain/calculator/index.ts');
+    const { createDamageCalculation, parseDamageCalculator, calculatorWorkerRequest } = await import('/src/entities/combat/index.ts');
     // @ts-expect-error Vite browser source URL.
-    const { defaultEnemy, addActorFromBuild, importProject } = await import('/src/domain/workbench/project-mutations.ts');
+    const { addActorFromBuild, importProject } = await import('/src/entities/combat/project/mutations.ts');
     // @ts-expect-error Vite browser source URL.
-    const { packDocument } = await import('/src/domain/shared/content-document.ts');
+    const { packDocument } = await import('/src/shared/lib/content-document.ts');
 
-    const worker = new Worker('/src/workers/axis.worker.ts?worker_file&type=module', { type: 'module' });
+    const worker = new Worker('/src/workers/timeline.worker.ts?worker_file&type=module', { type: 'module' });
     const evaluate = (request: AxisRequest) =>
       new Promise<AxisResponse>((resolve, reject) => {
         worker.onmessage = event => resolve(event.data);
@@ -45,7 +47,7 @@ async function replayBuffIntervalsInWorkers(
     const actuals: { label: string; calculator: number | null; axis: number | null }[] = [];
     try {
       for (const entry of entries) {
-        const enemy = defaultEnemy();
+        const enemy = structuredClone(enemyTemplate);
         enemy.level = entry.build.level;
         const damage = {
           hit: {
@@ -94,7 +96,7 @@ async function replayBuffIntervalsInWorkers(
       worker.terminate();
     }
     return actuals;
-  }, cases);
+  }, { entries: cases, enemyTemplate: baseEnemy });
 
   return results.flatMap((row, idx) => {
     const expected = cases[idx].expected;

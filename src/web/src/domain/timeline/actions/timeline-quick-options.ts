@@ -30,31 +30,9 @@ import {
   type CalculatorBuff,
   type CalculatorHitChoice,
   type QuickBuffOption,
-} from '../../calculator';
+} from '../../../entities/combat';
 
-export const DEFAULT_CONDITIONAL_BUFF_DURATION_MS = 10000;
-
-const GLOBAL_BUFF_DISPLAY_NAMES: Record<string, string> = {
-  'resonance.cryo': '粉碎之冰',
-  'resonance.dendro.first': '蔓生之草（激化/绽放）',
-  'resonance.dendro.second': '蔓生之草（超激/超绽）',
-  'resonance.geo.damage': '坚定之岩（护盾增伤）',
-  'resonance.geo.resistance': '坚定之岩（减岩抗）',
-  'reaction.stellar-conduct.polar-field': '极星辉域',
-  'reaction.superconduct.physical-resistance': '超导减物抗',
-};
-
-export function resolveGlobalBuffLabel(
-  refId: string,
-  fallback: string,
-  ownerName?: string,
-  globalKind?: 'resonance' | 'gleam' | 'scene' | 'field',
-): string {
-  if (GLOBAL_BUFF_DISPLAY_NAMES[refId]) return GLOBAL_BUFF_DISPLAY_NAMES[refId];
-  const clean = fallback.replaceAll('·', '');
-  if (globalKind === 'gleam' && ownerName) return `${clean}（${ownerName}）`;
-  return clean;
-}
+import { DEFAULT_CONDITIONAL_BUFF_DURATION_MS, resolveGlobalBuffLabel } from '../../../entities/project/timeline/buff-edit';
 
 const QUICK_SLOT_KEYS = ['5', '6', '7', '8', '9', '0'] as const;
 

@@ -2,7 +2,7 @@
 import { resolveDamageRecordIdsInRange, resolveSelectedDamageRecordIds } from '@leyline/engine';
 import { computed, ref, watch } from 'vue';
 import type { EvaluationResult, Project } from '@leyline/schema';
-import { formatExpected } from '../../../domain/calculator';
+import { formatExpected } from '../../../entities/combat';
 import {
   cursorInputStep,
   formatCursorInputValue,
@@ -13,7 +13,7 @@ import {
   timeUnitLabel,
   type TimeUnit,
 } from '../../../domain/timeline';
-import type { TimelineTimeRange } from '../../../stores/axis/axis-editor';
+import type { TimelineTimeRange } from '../../../entities/project/stores/timeline-editor';
 
 const props = withDefaults(defineProps<{
   mode?: 'selection' | 'time-range';

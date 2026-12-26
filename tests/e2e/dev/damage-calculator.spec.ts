@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { createDefaultEnemy } from '@leyline/engine';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { assertNoStaleCalculatorCopy } from '../../helpers/e2e-browser';
 import { createSampleAccount, loadTestBuild } from '../../helpers/test-fixtures';
@@ -13,20 +14,19 @@ async function loadCalculatorBuild(page: Page, characterId: string, weaponId: st
     refinement: 1,
     talents: { normal: 9, skill: 9, burst: 9 },
   });
-  const docText = await page.evaluate(async payload => {
+  const enemy = createDefaultEnemy();
+  const docText = await page.evaluate(async ({ payload, baseEnemy }) => {
     // @ts-expect-error Vite browser source URL.
-    const { createDamageCalculation } = await import('/src/domain/calculator/index.ts');
+    const { createDamageCalculation } = await import('/src/entities/combat/index.ts');
     // @ts-expect-error Vite browser source URL.
-    const { defaultEnemy } = await import('/src/domain/workbench/project-mutations.ts');
-    // @ts-expect-error Vite browser source URL.
-    const { packDocument } = await import('/src/domain/shared/content-document.ts');
+    const { packDocument } = await import('/src/shared/lib/content-document.ts');
     const hit = {
       definition: { group: 'characters', id: payload.character.id, namespace: payload.character.namespace },
       hitId: payload.character.talents[0].hits[0].id,
     };
-    const file = createDamageCalculation(payload, { hit, crit: 'expected', reaction: 'none' }, defaultEnemy());
+    const file = createDamageCalculation(payload, { hit, crit: 'expected', reaction: 'none' }, baseEnemy);
     return JSON.stringify(packDocument('damage-calculator', file));
-  }, build);
+  }, { payload: build, baseEnemy: enemy });
 
   await page.getByTestId('workspace-nav-calculator').click();
   const calc = page.getByRole('region', { name: '伤害计算', exact: true });

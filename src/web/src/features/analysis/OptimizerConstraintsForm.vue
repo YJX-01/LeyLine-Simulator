@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { StatKey } from '@leyline/schema';
-import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';
-import GameIcon from '../../components/ui/GameIcon.vue';
-import StatLabel from '../../components/ui/StatLabel.vue';
+import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
+import GameIcon from '../../shared/ui/GameIcon.vue';
+import StatLabel from '../../shared/ui/StatLabel.vue';
 import {
   setModeOptions,
   setOptionLabel,

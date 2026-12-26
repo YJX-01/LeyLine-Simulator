@@ -1,21 +1,21 @@
 <script setup lang="ts">
 import type { Enemy } from '@leyline/schema';
 import { computed, defineAsyncComponent, onDeactivated, ref, shallowRef } from 'vue';
-import type { AccountArtifact } from '../../domain/account/account';
-import { useAccountStore } from '../../stores/account/account';
+import type { AccountArtifact } from '../../entities/account/model/account';
+import { useAccountStore } from '../../entities/account/stores/account';
 import { useDamageCalculator } from '../../composables/calculator/use-damage-calculator';
-import '../../styles/domain-calculator.css';
+import '../../shared/styles/domain-calculator.css';
 import CalculatorBasicsSection from '../../components/calculator/CalculatorBasicsSection.vue';
-import CalculatorBuildSection from '../../components/calculator/CalculatorBuildSection.vue';
-import CalculatorEnemySettings from '../../components/calculator/CalculatorEnemySettings.vue';
-import CalculatorHitConditions from '../../components/calculator/CalculatorHitConditions.vue';
+import CalculatorBuildSection from '../../entities/project/ui/CalculatorBuildSection.vue';
+import CalculatorEnemySettings from '../../entities/combat/ui/CalculatorEnemySettings.vue';
+import CalculatorHitConditions from '../../entities/combat/ui/CalculatorHitConditions.vue';
 import CalculatorPickerDialogs from '../../components/calculator/CalculatorPickerDialogs.vue';
 import CalculatorResultSection from '../../components/calculator/CalculatorResultSection.vue';
-import WorkspacePageLayout from '../../components/layout/WorkspacePageLayout.vue';
-import ContextMenu from '../../components/ui/ContextMenu.vue';
-import StatusBadge from '../../components/ui/StatusBadge.vue';
+import WorkspacePageLayout from '../../shared/ui/WorkspacePageLayout.vue';
+import ContextMenu from '../../shared/ui/ContextMenu.vue';
+import StatusBadge from '../../shared/ui/StatusBadge.vue';
 
-const ArtifactDetail = defineAsyncComponent(() => import('../../components/account/artifacts/ArtifactDetailDialog.vue'));
+const ArtifactDetail = defineAsyncComponent(() => import('../../entities/account/artifacts/ArtifactDetailDialog.vue'));
 
 const props = defineProps<{ accountId?: string }>();
 const account = useAccountStore();

@@ -15,9 +15,9 @@ import {
   type TimelineRecordEdit,
   type TimeUnit,
 } from '../../../domain/timeline';
-import CalculatorChoiceCard from '../../calculator/CalculatorChoiceCard.vue';
-import DisclosureHeading from '../../ui/DisclosureHeading.vue';
-import GameIcon from '../../ui/GameIcon.vue';
+import CalculatorChoiceCard from '../../../entities/combat/ui/CalculatorChoiceCard.vue';
+import DisclosureHeading from '../../../shared/ui/DisclosureHeading.vue';
+import GameIcon from '../../../shared/ui/GameIcon.vue';
 
 const props = withDefaults(defineProps<{
   inspection: TimelineBuffInspection;

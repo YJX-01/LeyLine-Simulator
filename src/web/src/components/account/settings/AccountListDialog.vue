@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import '../../../styles/domain-account.css';
-import { useContextMenu } from '../../../composables/ui/use-context-menu';
-import ContextMenu from '../../ui/ContextMenu.vue';
-import StatusBadge from '../../ui/StatusBadge.vue';
-import WorkbenchDialog from '../../ui/WorkbenchDialog.vue';
-import LibraryEmptyState from '../../library/LibraryEmptyState.vue';
-import LibraryToolbar from '../../library/LibraryToolbar.vue';
-import { formatByteSize, type AccountSummaryCounts } from '../../../domain/account/account-bundle';
-import type { VaultProfileIndex } from '../../../platform/account-vault';
+import '../../../shared/styles/domain-account.css';
+import { useContextMenu } from '../../../shared/ui/use-context-menu';
+import ContextMenu from '../../../shared/ui/ContextMenu.vue';
+import StatusBadge from '../../../shared/ui/StatusBadge.vue';
+import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
+import LibraryEmptyState from '../../../shared/ui/LibraryEmptyState.vue';
+import LibraryToolbar from '../../../shared/ui/LibraryToolbar.vue';
+import { formatByteSize, type AccountSummaryCounts } from '../../../entities/account/model/account-bundle';
+import type { VaultProfileIndex } from '../../../entities/account/storage/account-vault';
 
 const props = defineProps<{
   profiles: readonly VaultProfileIndex[];

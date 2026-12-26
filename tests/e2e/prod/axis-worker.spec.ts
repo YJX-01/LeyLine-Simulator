@@ -4,7 +4,7 @@ for (const address of ['http://127.0.0.1:5175/', 'http://127.0.0.1:5176/leyline/
   test(`${address}: serves the production axis Worker under the build base`, async ({ page, request }) => {
     const workerPromise = page.waitForEvent(
       'worker',
-      worker => /\/axis\.worker-[^/]+\.js$/.test(new URL(worker.url()).pathname),
+      worker => /\/timeline\.worker-[^/]+\.js$/.test(new URL(worker.url()).pathname),
     );
     await page.goto(address);
     await expect(page.getByTestId('workspace-nav-characters')).toHaveAttribute('aria-current', 'page');

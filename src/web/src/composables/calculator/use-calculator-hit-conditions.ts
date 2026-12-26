@@ -24,7 +24,7 @@ import {
   type ProjectReaction,
 } from '@leyline/schema';
 import { hitOrdinaryReactions } from '@leyline/schema/hit-bindings';
-import { stellarStages } from '../../domain/calculator';
+import { stellarStages } from '../../entities/combat';
 import type { CalculatorDraftRefs, useCalculatorState } from './use-calculator-state';
 
 /** Manage hit-level condition controls (reactions, infusions, radiance, inputs, and special event parameters). */

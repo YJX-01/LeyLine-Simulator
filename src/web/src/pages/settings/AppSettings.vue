@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { defineAsyncComponent, ref } from 'vue';
-import WorkspacePageLayout from '../../components/layout/WorkspacePageLayout.vue';
-import WorkbenchDialog from '../../components/ui/WorkbenchDialog.vue';
-import '../../styles/domain-settings.css';
+import WorkspacePageLayout from '../../shared/ui/WorkspacePageLayout.vue';
+import WorkbenchDialog from '../../shared/ui/WorkbenchDialog.vue';
+import '../../shared/styles/domain-settings.css';
 
 const AxisAutosaveSettings = defineAsyncComponent(() => import('../../components/timeline/toolbar/AxisAutosaveSettings.vue'));
 const TimelineShortcutSettings = defineAsyncComponent(() => import('../../components/timeline/toolbar/TimelineShortcutSettings.vue'));

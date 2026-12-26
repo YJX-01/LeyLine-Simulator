@@ -8,9 +8,9 @@ import {
   type ProjectTimingSettings,
   type TimingMode,
 } from '@leyline/schema';
-import ChoiceGroup from '../../ui/ChoiceGroup.vue';
-import WorkbenchDialog from '../../ui/WorkbenchDialog.vue';
-import TimelineShortcutEditor from './TimelineShortcutEditor.vue';
+import ChoiceGroup from '../../../shared/ui/ChoiceGroup.vue';
+import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
+import TimelineShortcutEditor from '../../../entities/project/ui/TimelineShortcutEditor.vue';
 
 const props = withDefaults(defineProps<{
   initialTab?: 'delay' | 'shortcuts';

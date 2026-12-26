@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { defineAsyncComponent, ref, watch } from 'vue';
-import '../../styles/domain-analysis.css';
-import AnalysisContextBar from '../../components/analysis/AnalysisContextBar.vue';
+import '../../shared/styles/domain-analysis.css';
+import AnalysisContextBar from '../../entities/project/analysis/AnalysisContextBar.vue';
 import AnalysisLayoutDialog from './AnalysisLayoutDialog.vue';
 import AnalysisPreviewBanner from './AnalysisPreviewBanner.vue';
 import ArtifactOptimizerPanel from './ArtifactOptimizerPanel.vue';
@@ -11,15 +11,15 @@ import DamageCompositionPanel from './DamageCompositionPanel.vue';
 import MultiplierDiffPanel from './MultiplierDiffPanel.vue';
 import StatGainPanel from './StatGainPanel.vue';
 import TimelineEvolutionPanel from './TimelineEvolutionPanel.vue';
-import WorkspacePageLayout from '../../components/layout/WorkspacePageLayout.vue';
-import LibraryEmptyState from '../../components/library/LibraryEmptyState.vue';
-import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';
-import { useErrorToast } from '../../composables/ui/use-error-toast';
-import type { AnalysisSourceKind } from '../../domain/analysis/types';
+import WorkspacePageLayout from '../../shared/ui/WorkspacePageLayout.vue';
+import LibraryEmptyState from '../../shared/ui/LibraryEmptyState.vue';
+import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
+import { useErrorToast } from '../../shared/ui/use-error-toast';
+import type { AnalysisSourceKind } from '../../entities/project/analysis/types';
 import { useAnalysisPanelOrder } from './panel-order';
 import { useDamageAnalysisPage, type AnalysisViewMode } from './use-damage-analysis-page';
 
-const SavedDamageList = defineAsyncComponent(() => import('../../components/calculator/SavedDamageList.vue'));
+const SavedDamageList = defineAsyncComponent(() => import('../../entities/project/ui/SavedDamageList.vue'));
 
 const props = withDefaults(defineProps<{
   accountId?: string;

@@ -15,8 +15,8 @@ import {
   type TimelineRecordEdit,
   type TimeUnit,
 } from '../../../domain/timeline';
-import { definitionLabel } from '../../../domain/shared/workbench-labels';
-import ChoiceGroup from '../../ui/ChoiceGroup.vue';
+import { definitionLabel } from '../../../shared/lib/workbench-labels';
+import ChoiceGroup from '../../../shared/ui/ChoiceGroup.vue';
 
 export interface ActionTimingSummary {
   windupMs: number;

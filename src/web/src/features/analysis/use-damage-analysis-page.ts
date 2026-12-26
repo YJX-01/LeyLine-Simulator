@@ -5,17 +5,17 @@ import type {
   RollTierMode,
 } from '@leyline/engine';
 import type { DamageCalculatorDocument, Project } from '@leyline/schema';
-import { useAnalysisTargetContext } from '../../composables/analysis/use-analysis-target-context';
+import { useAnalysisTargetContext } from '../../entities/project/analysis/use-analysis-target-context';
 import {
   buildTimelineTargetKey,
   collectEquippedByOthersIds,
   collectEquippedOutsideTeamIds,
   resolveActiveDocumentActors,
   resolveFavoriteLevelsMap,
-} from '../../domain/analysis/target-derivation';
+} from '../../entities/project/analysis/target-derivation';
 import type { VisualizationOptions } from './types';
-import { useArtifactCombinationsStore } from '../../stores/library/artifact-combinations';
-import { useCharacterLoadoutsStore } from '../../stores/library/character-loadouts';
+import { useArtifactCombinationsStore } from '../../entities/account/stores/artifact-combinations';
+import { useCharacterLoadoutsStore } from '../../entities/account/stores/character-loadouts';
 import type {
   ActionFeedback,
   AnalysisPageSession,

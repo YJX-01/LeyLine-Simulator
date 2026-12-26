@@ -9,9 +9,9 @@ import type {
   SubstatMarginalResult,
 } from '@leyline/engine';
 import { buildCritBalanceHeatmap, buildTeamStatHeatmap } from './charts/chart-series';
-import EChartCanvas from '../../components/charts/EChartCanvas.vue';
+import EChartCanvas from '../../shared/charts/EChartCanvas.vue';
 import { buildCritHeatmapOption, buildTeamStatHeatmapOption } from './charts/matrix-options';
-import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';
+import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
 import StatGainCurveChart from './StatGainCurveChart.vue';
 import {
   barWidth,

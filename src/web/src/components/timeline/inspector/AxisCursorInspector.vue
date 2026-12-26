@@ -10,12 +10,12 @@ import {
   type TimelineCursorBuffEntry,
   type TimeUnit,
 } from '../../../domain/timeline';
-import { actorLabel } from '../../../domain/shared/workbench-labels';
-import CharacterStatPanel from '../../account/characters/CharacterStatPanel.vue';
-import CalculatorChoiceCard from '../../calculator/CalculatorChoiceCard.vue';
-import DisclosureHeading from '../../ui/DisclosureHeading.vue';
-import GameIcon from '../../ui/GameIcon.vue';
-import StatusBadge from '../../ui/StatusBadge.vue';
+import { actorLabel } from '../../../shared/lib/workbench-labels';
+import CharacterStatPanel from '../../../entities/account/characters/CharacterStatPanel.vue';
+import CalculatorChoiceCard from '../../../entities/combat/ui/CalculatorChoiceCard.vue';
+import DisclosureHeading from '../../../shared/ui/DisclosureHeading.vue';
+import GameIcon from '../../../shared/ui/GameIcon.vue';
+import StatusBadge from '../../../shared/ui/StatusBadge.vue';
 
 const props = withDefaults(defineProps<{
   project: Project;

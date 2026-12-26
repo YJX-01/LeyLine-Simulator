@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { defineAsyncComponent, h, onBeforeUnmount } from 'vue';
-import CelticTooltip from './components/ui/CelticTooltip.vue';
-import ToastViewport from './components/ui/ToastViewport.vue';
+import CelticTooltip from './shared/ui/CelticTooltip.vue';
+import ToastViewport from './shared/ui/ToastViewport.vue';
 
 function normalizeLocation() {
   if (window.location.hash && window.location.hash !== '#axis') {

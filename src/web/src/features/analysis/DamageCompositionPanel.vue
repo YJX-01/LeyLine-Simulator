@@ -9,10 +9,10 @@ import {
   buildTimelineSankey,
   type TimelineCompositionDimension,
 } from './charts/chart-composition';
-import { formatExpected } from '../../domain/calculator';
-import type { FormulaNode } from '../../domain/shared/formula-tree';
-import type { TimelineDamageSelectionSummary } from '../../domain/timeline';
-import EChartCanvas from '../../components/charts/EChartCanvas.vue';
+import { formatExpected } from '../../entities/combat';
+import type { FormulaNode } from '../../shared/lib/formula-tree';
+import type { TimelineDamageSelectionSummary } from '../../entities/project/timeline';
+import EChartCanvas from '../../shared/charts/EChartCanvas.vue';
 import {
   buildDonutOption,
   buildSankeyOption,
@@ -20,8 +20,8 @@ import {
   buildTreemapOption,
   formatZoneCenterValue,
 } from './charts/composition-options';
-import { formatCompactDamage } from '../../components/charts/echarts-theme';
-import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';
+import { formatCompactDamage } from '../../shared/charts/echarts-theme';
+import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
 
 type MultiChartView = 'donut' | 'sunburst' | 'sankey' | 'treemap' | 'list';
 type SingleChartView = 'sankey' | 'donut' | 'treemap';

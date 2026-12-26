@@ -1,13 +1,13 @@
 import { computed, ref, shallowRef, type ComputedRef } from 'vue';
 import type { DamageCalculatorDocument } from '@leyline/schema';
-import { calculatorRequest } from '../../domain/calculator';
-import { openDamageCalculatorFile } from '../../domain/workbench/action-states-hydration';
-import { packDocument } from '../../domain/shared/content-document';
-import { downloadJson } from '../../domain/shared/download';
-import { realElementLabel } from '../../domain/shared/workbench-labels';
-import { loadSavedDamage, saveDamageSnapshot } from '../../platform/saved-damage';
-import { useUnsavedChanges } from '../ui/use-unsaved-changes';
-import type { useCalculatorEvaluation } from './use-calculator-evaluation';
+import { calculatorRequest } from '../../entities/combat';
+import { openDamageCalculatorFile } from '../../entities/combat/project/hydration';
+import { packDocument } from '../../shared/lib/content-document';
+import { downloadJson } from '../../shared/lib/download';
+import { realElementLabel } from '../../shared/lib/workbench-labels';
+import { loadSavedDamage, saveDamageSnapshot } from '../../entities/account/storage/saved-damage';
+import { useUnsavedChanges } from '../../shared/ui/use-unsaved-changes';
+import type { useCalculatorEvaluation } from '../../entities/combat/ui/use-calculator-evaluation';
 import type { CalculatorDraftRefs, useCalculatorState } from './use-calculator-state';
 
 /** Manage calculator document signatures, dirty checks, file/snapshot persistence, and content updates. */

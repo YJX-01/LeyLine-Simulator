@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { OptimizerProgress, OptimizerSearchMode } from '@leyline/engine';
-import { formatAnalysisProgressPhase } from '../../composables/analysis/use-analysis-worker';
-import { useErrorToast } from '../../composables/ui/use-error-toast';
-import { formatExpected } from '../../domain/calculator';
-import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';
+import { formatAnalysisProgressPhase } from '../../entities/project/analysis/use-analysis-worker';
+import { useErrorToast } from '../../shared/ui/use-error-toast';
+import { formatExpected } from '../../entities/combat';
+import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
 import {
   exactDamageTooltip,
   formatCount,

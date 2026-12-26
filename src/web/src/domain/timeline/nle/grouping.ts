@@ -1,4 +1,4 @@
-import { clonePlain } from '@leyline/engine';
+import { clonePlain, createDefaultEnemy } from '@leyline/engine';
 import {
   DEFAULT_COMBAT_BASELINE,
   projectSchema,
@@ -6,10 +6,10 @@ import {
   type ProjectTimingSettings,
   type TimelineBuff,
 } from '@leyline/schema';
-import { hydrateProjectActionStates, syncProjectBuiltinDefinitions } from '../../workbench/action-states-hydration';
-import { collectCascadeDeletedRecordIds, defaultEnemy } from '../../workbench/project-mutations';
-import { newAxisTiming } from '../actions/timeline-actions';
-import { clampBuffWindow, clampTimeMs } from '../actions/timeline-scale';
+import { hydrateProjectActionStates, syncProjectBuiltinDefinitions } from '../../../entities/combat/project/hydration';
+import { collectCascadeDeletedRecordIds } from '../../../entities/combat/project/mutations';
+import { newTimelineTiming } from '../../../entities/project/timeline/timeline-actions';
+import { clampBuffWindow, clampTimeMs } from '../../../entities/project/timeline/timeline-scale';
 import { editTimelineRecord, type TimelineRecordEdit } from '../editing/record-edit';
 import {
   collectBlockedLayers,
@@ -19,9 +19,9 @@ import {
   type EditableLayerId,
   type TimelineBatchContext,
   type TimelineEditImpact,
-} from './layers';
+} from '../../../entities/project/timeline/layers';
 
-export { hydrateProjectActionStates } from '../../workbench/action-states-hydration';
+export { hydrateProjectActionStates } from '../../../entities/combat/project/hydration';
 
 export function createProjectFromTeam(
   teamName: string,
@@ -32,10 +32,10 @@ export function createProjectFromTeam(
   next.id = crypto.randomUUID();
   next.name = `${teamName} 新轴`;
   next.candidate.id = `${next.id}-candidate`;
-  next.enemy ??= defaultEnemy(100);
+  next.enemy ??= createDefaultEnemy(100);
   next.combatBaseline ??= { ...DEFAULT_COMBAT_BASELINE };
   next.buffs = Array.isArray(next.buffs) ? next.buffs : [];
-  next.timing = newAxisTiming(defaultTiming ?? next.timing);
+  next.timing = newTimelineTiming(defaultTiming ?? next.timing);
   if (!defaultTiming) next.timing.autoExpand = true;
   return next;
 }

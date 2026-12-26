@@ -1,22 +1,22 @@
 import { computed, ref, watch } from 'vue';
 import { calculatorIntervals, evaluateTimeline, forceExpectedCritProject } from '@leyline/engine';
 import { findBuildHit, type EvaluationResult, type Project } from '@leyline/schema';
-import { teamArtifactEntries } from '../../domain/account/team-members';
+import { teamArtifactEntries } from '../../entities/account/model/team-members';
 import {
   recordNeedsExpectedReeval,
   resolveCalculatorVisual,
-} from '../../domain/analysis/target-derivation';
+} from '../../entities/project/analysis/target-derivation';
 import {
   buildDamageFormulaTree,
   calculatorBuffChoices,
   emptyDamageRequest,
   resolveDamagePresentation,
-} from '../../domain/calculator';
+} from '../../entities/combat';
 import {
   buildTimelineDamageDiagnosis,
   buildTimelineRecordFormulaTree,
   summarizeTimelineDamageSelection,
-} from '../../domain/timeline';
+} from '../../entities/project/timeline';
 import type { AnalysisPageSession, AnalysisTargetContext } from './damage-analysis-types';
 
 interface ExpectedTimelineCache {

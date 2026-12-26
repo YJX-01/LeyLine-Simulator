@@ -16,9 +16,9 @@ import {
   type DamageRequest,
   type Enemy,
 } from '@leyline/schema';
-import type { AccountCharacter } from '../../domain/account/account';
-import { buildRollBasis } from '../../domain/account/effective-roll-basis';
-import { teamArtifactEntries } from '../../domain/account/team-members';
+import type { AccountCharacter } from '../../entities/account/model/account';
+import { buildRollBasis } from '../../entities/account/model/artifacts';
+import { teamArtifactEntries } from '../../entities/account/model/team-members';
 import {
   buffDisplayName,
   buffOriginTone,
@@ -28,12 +28,12 @@ import {
   calculatorHitChoices,
   formatCalculatorUnavailable,
   type CalculatorBuff,
-} from '../../domain/calculator';
-import { stripRichText } from '../../domain/shared/rich-text';
-import { damageFamilyLabel } from '../../domain/shared/workbench-labels';
-import type { useAccountStore } from '../../stores/account/account';
-import type { useCalculatorEvaluation } from './use-calculator-evaluation';
-import type { CalculatorPicker } from './use-calculator-sources';
+} from '../../entities/combat';
+import { stripRichText } from '../../shared/lib/rich-text';
+import { damageFamilyLabel } from '../../shared/lib/workbench-labels';
+import type { useAccountStore } from '../../entities/account/stores/account';
+import type { useCalculatorEvaluation } from '../../entities/combat/ui/use-calculator-evaluation';
+import type { CalculatorPicker } from '../../entities/project/ui/use-calculator-sources';
 
 export interface CalculatorDraftRefs {
   document: ShallowRef<DamageCalculatorDocument | undefined>;

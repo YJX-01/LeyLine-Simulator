@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import '../../../styles/domain-account.css';
-import { useAccountStore } from '../../../stores/account/account';
-import { fetchEnka, enkaErrorLabel } from '../../../platform/enka';
-import { previewEnkaImport, confirmEnkaImport, type EnkaPreview } from '../../../domain/imports/enka-import';
-import { useInventoryHistoryMerge } from '../../../composables/ui/use-inventory-mutations';
-import { useErrorToast } from '../../../composables/ui/use-error-toast';
-import ChoiceGroup from '../../ui/ChoiceGroup.vue';
-import { cloneAccount } from '../../../domain/account/account';
-import { planShowcaseInventory } from '../../../domain/account/showcase-inventory';
-import CharacterEquipmentIcons from '../characters/CharacterEquipmentIcons.vue';
-import LibraryToolbar from '../../library/LibraryToolbar.vue';
+import '../../../shared/styles/domain-account.css';
+import { useAccountStore } from '../../../entities/account/stores/account';
+import { fetchEnka, enkaErrorLabel } from '../../../shared/platform/enka';
+import { previewEnkaImport, confirmEnkaImport, type EnkaPreview } from '../../../entities/account/model/enka-import';
+import { useInventoryHistoryMerge } from '../../../entities/account/library/use-inventory-mutations';
+import { useErrorToast } from '../../../shared/ui/use-error-toast';
+import ChoiceGroup from '../../../shared/ui/ChoiceGroup.vue';
+import { cloneAccount } from '../../../entities/account/model/account';
+import { planShowcaseInventory } from '../../../entities/account/model/artifacts';
+import CharacterEquipmentIcons from '../../../entities/account/characters/CharacterEquipmentIcons.vue';
+import LibraryToolbar from '../../../shared/ui/LibraryToolbar.vue';
 
 const emit = defineEmits<{ close: []; imported: [id: string] }>();
 const store = useAccountStore();

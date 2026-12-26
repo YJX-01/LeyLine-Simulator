@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import SingleSelectPicker from '../../components/ui/SingleSelectPicker.vue';
+import SingleSelectPicker from '../../shared/ui/SingleSelectPicker.vue';
 import type { TeamActorLocalState, TeamActorOptionInput } from './projection-options';
 
 defineProps<{

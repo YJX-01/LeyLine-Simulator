@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import type { SavedTeam } from '../../../stores/library/saved-teams';
-import TeamLibraryPanel from '../../account/characters/TeamLibraryPanel.vue';
-import WorkspacePageLayout from '../../layout/WorkspacePageLayout.vue';
-import WorkbenchDialog from '../../ui/WorkbenchDialog.vue';
-import ConfirmationDialog from '../../ui/ConfirmationDialog.vue';
+import type { SavedTeam } from '../../../entities/account/stores/saved-teams';
+import TeamLibraryPanel from '../../../entities/project/teams/TeamLibraryPanel.vue';
+import WorkspacePageLayout from '../../../shared/ui/WorkspacePageLayout.vue';
+import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
+import ConfirmationDialog from '../../../shared/ui/ConfirmationDialog.vue';
 
 const props = defineProps<{
   hasExistingTimeline: boolean;

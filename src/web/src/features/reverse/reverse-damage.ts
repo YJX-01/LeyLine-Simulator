@@ -48,8 +48,8 @@ import {
   type CalculatorBuff,
   type CalculatorBuffCard,
   type CalculatorHitChoice,
-} from '../../domain/calculator';
-import { damageFamilyLabel, realElementLabel } from '../../domain/shared/workbench-labels';
+} from '../../entities/combat';
+import { damageFamilyLabel, realElementLabel } from '../../shared/lib/workbench-labels';
 import type {
   ReverseActiveBuffSummary,
   ReverseDamageInput,

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { elementPalette, neutralPalette, contrastRatio } from '../../styles/palette';
-import '../../styles/domain-settings.css';
+import { elementPalette, neutralPalette, contrastRatio } from '../../shared/styles/palette';
+import '../../shared/styles/domain-settings.css';
 const selected = ref<(typeof elementPalette)[number]>(elementPalette[0]);
 </script>
 <template>

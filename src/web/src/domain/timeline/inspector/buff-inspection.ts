@@ -24,13 +24,13 @@ import {
   formatMergedEffectParts,
   type CalculatorBuff,
   type CardTone,
-} from '../../calculator';
-import { actorLabel, formatRecordLabel } from '../../shared/workbench-labels';
+} from '../../../entities/combat';
+import { actorLabel, formatRecordLabel } from '../../../shared/lib/workbench-labels';
 import { resolveBuildBuffDisplayName } from '../actions/timeline-quick-options';
-import { collectActorTimelineGrants, resolveTimelineBuff } from '../editing/buff-edit';
-import { stripSeparatorDot } from '../nle/layers';
+import { collectActorTimelineGrants, resolveTimelineBuff } from '../../../entities/project/timeline/buff-edit';
+import { stripSeparatorDot } from '../../../entities/project/timeline/layers';
 import type { ProjectedBuffBar } from '../projection/buff-bars';
-import { collectPointEffectValues, formatContributionAmount } from './inspector-format';
+import { collectPointEffectValues, formatContributionAmount } from '../../../entities/project/timeline/inspector-format';
 
 interface TimelineBuffCardView {
   name: string;

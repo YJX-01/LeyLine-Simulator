@@ -3,11 +3,12 @@ import {
   projectSchema,
   type Project,
 } from '@leyline/schema';
-import { removeTimelineRecord } from '../../workbench/project-mutations';
-import { addQuickAction } from '../actions/timeline-actions';
-import { clampBuffWindow, clampTimeMs, TIMELINE_MAX_MS } from '../actions/timeline-scale';
-import { moveTimelineBuff, removeTimelineBuff } from '../editing/buff-edit';
-import { copyTimelineRecords, type TimelineClipboard } from './clipboard';
+import { removeTimelineRecord } from '../../../entities/combat/project/mutations';
+import { addQuickAction } from '../../../entities/project/timeline/timeline-actions';
+import { clampBuffWindow, clampTimeMs, TIMELINE_MAX_MS } from '../../../entities/project/timeline/timeline-scale';
+import { moveTimelineBuff, removeTimelineBuff } from '../../../entities/project/timeline/buff-edit';
+import type { TimelineClipboard } from '../../../entities/project/timeline/editor-state';
+import { copyTimelineRecords } from './clipboard';
 import {
   collectDerivedDescendantRecordIds,
   enforceDependentOrder,
@@ -25,7 +26,7 @@ import {
   resolveUnlockedSelectionIds,
   type EditableLayerId,
   type TimelineBatchContext,
-} from './layers';
+} from '../../../entities/project/timeline/layers';
 
 function shiftDerivedParticle(record: Project['timeline'][number], deltaMs: number): void {
   if (!record.derivedParticle) return;

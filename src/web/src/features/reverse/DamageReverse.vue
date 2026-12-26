@@ -1,34 +1,34 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, ref } from 'vue';
 import type { DamageCalculatorDocument } from '@leyline/schema';
-import '../../styles/domain-analysis.css';
-import { defaultTransformativeElement } from '../../domain/calculator';
+import '../../shared/styles/domain-analysis.css';
+import { defaultTransformativeElement } from '../../entities/combat';
 import type { ReverseCritFilter } from '@leyline/engine';
 import { useDamageReverse } from './use-damage-reverse';
-import { useErrorToast } from '../../composables/ui/use-error-toast';
-import CharacterConfigurationCard from '../../components/account/characters/CharacterConfigurationCard.vue';
-import TeamCard from '../../components/account/characters/TeamCard.vue';
+import { useErrorToast } from '../../shared/ui/use-error-toast';
+import CharacterConfigurationCard from '../../entities/account/characters/CharacterConfigurationCard.vue';
+import TeamCard from '../../entities/project/teams/TeamCard.vue';
 import ReverseBuffPicker from './ReverseBuffPicker.vue';
 import ReverseConstraintsPanel from './ReverseConstraintsPanel.vue';
 import ReverseMatchResults from './ReverseMatchResults.vue';
-import CalculatorDamageCard from '../../components/calculator/CalculatorDamageCard.vue';
-import CalculatorDamagePicker from '../../components/calculator/CalculatorDamagePicker.vue';
-import CalculatorEnemySettings from '../../components/calculator/CalculatorEnemySettings.vue';
-import CalculatorHitConditions from '../../components/calculator/CalculatorHitConditions.vue';
-import CharacterCatalogBrowser from '../../components/library/CharacterCatalogBrowser.vue';
-import WorkspacePageLayout from '../../components/layout/WorkspacePageLayout.vue';
-import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';
-import DisclosureHeading from '../../components/ui/DisclosureHeading.vue';
-import GameIcon from '../../components/ui/GameIcon.vue';
-import SlotPlaceholder from '../../components/ui/SlotPlaceholder.vue';
-import WorkbenchDialog from '../../components/ui/WorkbenchDialog.vue';
+import CalculatorDamageCard from '../../entities/combat/ui/CalculatorDamageCard.vue';
+import CalculatorDamagePicker from '../../entities/combat/ui/CalculatorDamagePicker.vue';
+import CalculatorEnemySettings from '../../entities/combat/ui/CalculatorEnemySettings.vue';
+import CalculatorHitConditions from '../../entities/combat/ui/CalculatorHitConditions.vue';
+import CharacterCatalogBrowser from '../../entities/account/library/CharacterCatalogBrowser.vue';
+import WorkspacePageLayout from '../../shared/ui/WorkspacePageLayout.vue';
+import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
+import DisclosureHeading from '../../shared/ui/DisclosureHeading.vue';
+import GameIcon from '../../shared/ui/GameIcon.vue';
+import SlotPlaceholder from '../../shared/ui/SlotPlaceholder.vue';
+import WorkbenchDialog from '../../shared/ui/WorkbenchDialog.vue';
 
-const TeamLibraryPanel = defineAsyncComponent(() => import('../../components/account/characters/TeamLibraryPanel.vue'));
+const TeamLibraryPanel = defineAsyncComponent(() => import('../../entities/project/teams/TeamLibraryPanel.vue'));
 const CharacterSelectionDialog = defineAsyncComponent(
-  () => import('../../components/account/characters/CharacterSelectionDialog.vue'),
+  () => import('../../entities/account/characters/CharacterSelectionDialog.vue'),
 );
 const CharacterDetailDialog = defineAsyncComponent(
-  () => import('../../components/account/characters/CharacterDetailDialog.vue'),
+  () => import('../../entities/account/characters/CharacterDetailDialog.vue'),
 );
 
 const props = defineProps<{ accountId?: string }>();

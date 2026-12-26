@@ -3,19 +3,19 @@ import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, p
 import { getActivePinia } from 'pinia';
 import WorkspaceSidebar from '../components/ui/WorkspaceSidebar.vue';
 import { workspacePageDefinition, workspacePageTitles, type WorkspacePage } from '../domain/shared/workspace-pages';
-import { artifactReferenceNavigation, useArtifactReferenceNavigation } from '../composables/ui/use-artifact-reference-navigation';
-import type { TimelineAnalysisScope } from '../domain/analysis/types';
-import { useAccountLifecycleStore } from '../stores/account/account-lifecycle';
-import { useCalculatorSessionStore } from '../stores/workspace/calculator-session';
+import { artifactReferenceNavigation, useArtifactReferenceNavigation } from '../entities/account/library/use-artifact-reference-navigation';
+import type { TimelineAnalysisScope } from '../entities/project/analysis/types';
+import { useAccountLifecycleStore } from '../entities/account/stores/account-lifecycle';
+import { useCalculatorSessionStore } from '../entities/project/stores/calculator-session';
 import type { DamageCalculatorDocument } from '@leyline/schema';
-import type { ArtifactReferenceTarget } from '../domain/account/artifact-references';
+import type { ArtifactReferenceTarget } from '../entities/account/model/artifacts';
 
 type LeaveGuard = { requestLeave: (action: () => void) => void };
 
 const AppSettings = defineAsyncComponent(() => import('./settings/AppSettings.vue'));
 const AccountSettings = defineAsyncComponent(() => import('./account/AccountSettings.vue'));
 const AccountConfigurations = defineAsyncComponent(() => import('./account/AccountConfigurations.vue'));
-const CharacterDetailDialog = defineAsyncComponent(() => import('../components/account/characters/CharacterDetailDialog.vue'));
+const CharacterDetailDialog = defineAsyncComponent(() => import('../entities/account/characters/CharacterDetailDialog.vue'));
 const AccountLibrary = defineAsyncComponent(() => import('./account/AccountLibrary.vue'));
 const DamageAnalysis = defineAsyncComponent(() => import('../features/analysis/DamageAnalysis.vue'));
 const ArtifactProjection = defineAsyncComponent(() => import('../features/projection/ArtifactProjection.vue'));
@@ -74,7 +74,7 @@ let stopAccountIdWatch: (() => void) | undefined;
 onMounted(async () => {
   mobileQuery.addEventListener('change', updateViewport);
   try {
-    const { useAccountStore } = await import('../stores/account/account');
+    const { useAccountStore } = await import('../entities/account/stores/account');
     if (disposed) return;
     const accountStore = useAccountStore(pinia);
     stopAccountIdWatch = watch(() => accountStore.account.id, () => {
@@ -119,7 +119,7 @@ async function openReference(target: ArtifactReferenceTarget, keepPage = false) 
   const source = Array.from(document.querySelectorAll<HTMLDialogElement>('dialog[open]')).at(-1);
   const request = ++referenceRequest;
   try {
-    if (!ReferenceDetail.value) ReferenceDetail.value = (await import('../components/account/characters/ReferenceDetail.vue')).default;
+    if (!ReferenceDetail.value) ReferenceDetail.value = (await import('../entities/account/characters/ReferenceDetail.vue')).default;
     if (request === referenceRequest && source?.isConnected && source.open) await follow(target, keepPage);
   } catch {
     // The source stays open if the linked editor fails to load.

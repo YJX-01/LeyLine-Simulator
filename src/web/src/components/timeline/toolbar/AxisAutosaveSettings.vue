@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import ChoiceGroup from '../../ui/ChoiceGroup.vue';
-import NumberStepper from '../../ui/NumberStepper.vue';
+import ChoiceGroup from '../../../shared/ui/ChoiceGroup.vue';
+import NumberStepper from '../../../shared/ui/NumberStepper.vue';
 import {
   maxAxisAutosaveSeconds,
   minAxisAutosaveSeconds,
   useTimelinePreferencesStore,
-} from '../../../stores/axis/timeline-preferences';
-import '../../../styles/domain-settings.css';
+} from '../../../entities/project/stores/timeline-preferences';
+import '../../../shared/styles/domain-settings.css';
 
 const preferences = useTimelinePreferencesStore();
 const minMinutes = Math.round(minAxisAutosaveSeconds / 60);

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { createOnFieldResolver } from '@leyline/engine';
+import { createDefaultEnemy, createOnFieldResolver } from '@leyline/engine';
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import { DEFAULT_PROJECT_TIMING, definitionKey, type Project, type ProjectTimingSettings } from '@leyline/schema';
 import { createTimelineContextMenuHandlers, type ActiveContextMenu } from '../../../composables/timeline/context-menu-handlers';
@@ -10,8 +10,7 @@ import {
   handlePointerClickRelease,
   isKeyboardFocusedControl,
 } from '../../../composables/timeline/keyboard-shortcuts';
-import { useErrorToast } from '../../../composables/ui/use-error-toast';
-import { defaultEnemy } from '../../../domain/workbench/project-mutations';
+import { useErrorToast } from '../../../shared/ui/use-error-toast';
 import {
   buildActorActionPalette,
   buildTimelineBuffChoices,
@@ -20,22 +19,22 @@ import {
   projectTimelineView,
   type TimelineBatchContext,
 } from '../../../domain/timeline';
-import { useAxisEditorStore } from '../../../stores/axis/axis-editor';
-import { useAxisWorkspaceStore } from '../../../stores/axis/axis-workspace';
-import { useTimelinePreferencesStore } from '../../../stores/axis/timeline-preferences';
-import CalculatorBuffPicker from '../../calculator/CalculatorBuffPicker.vue';
-import CalculatorDamagePicker from '../../calculator/CalculatorDamagePicker.vue';
-import CalculatorEnemySettings from '../../calculator/CalculatorEnemySettings.vue';
-import LibraryEmptyState from '../../library/LibraryEmptyState.vue';
-import ContextMenu from '../../ui/ContextMenu.vue';
-import WorkbenchDialog from '../../ui/WorkbenchDialog.vue';
+import { useTimelineEditorStore } from '../../../entities/project/stores/timeline-editor';
+import { useTimelineProjectStore } from '../../../entities/project/stores/timeline-project';
+import { useTimelinePreferencesStore } from '../../../entities/project/stores/timeline-preferences';
+import CalculatorBuffPicker from '../../../entities/combat/ui/CalculatorBuffPicker.vue';
+import CalculatorDamagePicker from '../../../entities/combat/ui/CalculatorDamagePicker.vue';
+import CalculatorEnemySettings from '../../../entities/combat/ui/CalculatorEnemySettings.vue';
+import LibraryEmptyState from '../../../shared/ui/LibraryEmptyState.vue';
+import ContextMenu from '../../../shared/ui/ContextMenu.vue';
+import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
 import TimelineCanvas from '../canvas/TimelineCanvas.vue';
 import TimelineQuickBar from '../toolbar/TimelineQuickBar.vue';
 import TimelineSettingsDialog from '../toolbar/TimelineSettingsDialog.vue';
 import TimelineStateOverrideDialog from '../toolbar/TimelineStateOverrideDialog.vue';
 import TimelineTeamPickerDialog from '../toolbar/TimelineTeamPickerDialog.vue';
 
-import type { TimelineTimeRange } from '../../../stores/axis/axis-editor';
+import type { TimelineTimeRange } from '../../../entities/project/stores/timeline-editor';
 
 const emit = defineEmits<{
   'navigate-team': [];
@@ -43,8 +42,8 @@ const emit = defineEmits<{
   'open-analysis': [target: 'analysis' | 'optimizer', payload: { scope: 'selection' | 'time-range'; recordIds: string[]; timeRange?: TimelineTimeRange }];
 }>();
 
-const axis = useAxisWorkspaceStore();
-const editor = useAxisEditorStore();
+const axis = useTimelineProjectStore();
+const editor = useTimelineEditorStore();
 const preferences = useTimelinePreferencesStore();
 const canvasRef = ref<InstanceType<typeof TimelineCanvas>>();
 const quickBarRef = ref<InstanceType<typeof TimelineQuickBar>>();
@@ -494,7 +493,7 @@ onBeforeUnmount(() => {
       <template #footer>
         <div class="dialog-footer-actions">
           <button v-if="axis.project.enemy" type="button" class="ui-action soft" data-accent="pyro" @click="axis.command(draft => { delete draft.enemy; })">清空目标配置</button>
-          <button v-else type="button" class="ui-action" @click="handleUpdateEnemy(defaultEnemy(100))">使用默认目标（Lv.100）</button>
+          <button v-else type="button" class="ui-action" @click="handleUpdateEnemy(createDefaultEnemy(100))">使用默认目标（Lv.100）</button>
         </div>
       </template>
     </WorkbenchDialog>

@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import '../../styles/domain-account.css';
-import WorkspacePageLayout from '../../components/layout/WorkspacePageLayout.vue';
-import ManualCharacterImport from '../../components/account/import/ManualCharacterImport.vue';
-import CharacterSelectionDialog from '../../components/account/characters/CharacterSelectionDialog.vue';
-import CharacterConfigurationList from '../../components/account/characters/CharacterConfigurationList.vue';
-import ArtifactCombinationLibrary from '../../components/account/artifacts/ArtifactCombinationLibrary.vue';
-import { useLibraryScroll } from '../../composables/ui/use-library-scroll';
-import { useAccountStore } from '../../stores/account/account';
-import { useLibraryPreferencesStore } from '../../stores/library/library-preferences';
+import '../../shared/styles/domain-account.css';
+import WorkspacePageLayout from '../../shared/ui/WorkspacePageLayout.vue';
+import ManualCharacterImport from '../../entities/account/characters/ManualCharacterImport.vue';
+import CharacterSelectionDialog from '../../entities/account/characters/CharacterSelectionDialog.vue';
+import CharacterConfigurationList from '../../entities/account/characters/CharacterConfigurationList.vue';
+import ArtifactCombinationLibrary from '../../entities/account/artifacts/ArtifactCombinationLibrary.vue';
+import { useLibraryScroll } from '../../entities/account/library/use-library-scroll';
+import { useAccountStore } from '../../entities/account/stores/account';
+import { useLibraryPreferencesStore } from '../../entities/account/stores/library-preferences';
 
 const props = defineProps<{ mode: 'characters' | 'artifacts' }>();
 const emit = defineEmits<{ edit: [characterId: string, presetId: string] }>();

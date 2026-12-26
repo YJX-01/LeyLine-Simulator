@@ -7,7 +7,7 @@ import {
   formatCritical,
   formatExpected,
   type DamageNumberVisual,
-} from '../../domain/calculator';
+} from '../../entities/combat';
 
 const props = defineProps<{
   critBalance: CritBalanceSummary;

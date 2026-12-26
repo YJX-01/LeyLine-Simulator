@@ -11,10 +11,10 @@ import {
   describeBuffEffectPart,
   formatMergedEffectParts,
   type CardTone,
-} from '../../calculator';
-import { actorLabel, realElementLabel } from '../../shared/workbench-labels';
-import { formatTimelineTime } from '../actions/timeline-scale';
-import { stripSeparatorDot } from '../nle/layers';
+} from '../../../entities/combat';
+import { actorLabel, realElementLabel } from '../../../shared/lib/workbench-labels';
+import { formatTimelineTime } from '../../../entities/project/timeline/timeline-scale';
+import { stripSeparatorDot } from '../../../entities/project/timeline/layers';
 import type { ActorStateVariableOption } from '../projection/states';
 
 interface TimelineStateCardView {

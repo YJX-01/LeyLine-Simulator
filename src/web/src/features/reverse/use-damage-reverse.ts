@@ -1,4 +1,5 @@
 import {
+  SINGLE_CONTRIBUTOR_LUNAR_ELEMENTS,
   calculatorAbsorbedElementSpec,
   calculatorApplicableHitInputs,
   calculatorHitElement,
@@ -6,6 +7,7 @@ import {
   calculatorPartyInfusionOptions,
   calculatorPersonalInfusion,
   calculatorSelectableRadiance,
+  createDefaultEnemy,
   readCalculatorRadiance,
   reconcileCalculatorHitState,
   writeCalculatorRadiance,
@@ -35,10 +37,10 @@ import {
   type ProjectReaction,
 } from '@leyline/schema';
 import { hitOrdinaryReactions } from '@leyline/schema/hit-bindings';
-import type { AccountCharacter } from '../../domain/account/account';
-import { equipmentConfigurationLabel } from '../../domain/account/character-loadout-name';
-import { buildRollBasis } from '../../domain/account/effective-roll-basis';
-import { teamArtifactEntries } from '../../domain/account/team-members';
+import type { AccountCharacter } from '../../entities/account/model/account';
+import { equipmentConfigurationLabel } from '../../entities/account/model/loadouts';
+import { buildRollBasis } from '../../entities/account/model/artifacts';
+import { teamArtifactEntries } from '../../entities/account/model/team-members';
 import {
   buffDisplayName,
   buffOriginTone,
@@ -48,7 +50,7 @@ import {
   isBuffCardLocked,
   stellarStages,
   type CalculatorHitChoice,
-} from '../../domain/calculator';
+} from '../../entities/combat';
 import { collectTeamReverseBuffCards, estimateReverseSearchSpace } from './reverse-damage';
 import type {
   ReverseBuffConstraint,
@@ -58,13 +60,12 @@ import type {
   ReverseWorkerRequest,
   ReverseWorkerResponse,
 } from './types';
-import { defaultEnemy, singleContributorLunarElements } from '../../domain/workbench/project-mutations';
-import { useAccountStore } from '../../stores/account/account';
-import { useCharacterLoadoutsStore } from '../../stores/library/character-loadouts';
-import { useCalculatorSessionStore } from '../../stores/workspace/calculator-session';
-import { useCalculatorSources, type CalculatorPicker } from '../../composables/calculator/use-calculator-sources';
-import { unwrapReactivePlain } from '../../composables/ui/clone-reactive';
-import { createAnalysisWorkerSession } from '../../composables/analysis/use-analysis-worker';
+import { useAccountStore } from '../../entities/account/stores/account';
+import { useCharacterLoadoutsStore } from '../../entities/account/stores/character-loadouts';
+import { useCalculatorSessionStore } from '../../entities/project/stores/calculator-session';
+import { useCalculatorSources, type CalculatorPicker } from '../../entities/project/ui/use-calculator-sources';
+import { unwrapReactivePlain } from '../../shared/lib/clone-reactive';
+import { createAnalysisWorkerSession } from '../../entities/project/analysis/use-analysis-worker';
 
 const ALL_ORDINARY_REACTIONS: readonly ReverseOrdinaryReaction[] = ['none', 'vaporize', 'melt', 'aggravate', 'spread'];
 const ELEMENT_ORDER: readonly Element[] = ['pyro', 'hydro', 'anemo', 'electro', 'dendro', 'cryo', 'geo', 'physical'];
@@ -237,7 +238,7 @@ function createLockedHitState(
     const el = locked.element ?? (
       isTransformative(locked.family)
         ? defaultTransformativeElement(project.value?.candidate.actors ?? [], locked.family)
-        : locked.family === 'stellar-swirl' ? 'anemo' : singleContributorLunarElements[locked.family]
+        : locked.family === 'stellar-swirl' ? 'anemo' : SINGLE_CONTRIBUTOR_LUNAR_ELEMENTS[locked.family]
     );
     return {
       family: locked.family,
@@ -286,7 +287,7 @@ function createLockedHitState(
     picker.value = undefined;
     const el = isTransformative(family)
       ? defaultTransformativeElement(document.value.project.candidate.actors, family)
-      : family === 'stellar-swirl' ? 'anemo' : singleContributorLunarElements[family];
+      : family === 'stellar-swirl' ? 'anemo' : SINGLE_CONTRIBUTOR_LUNAR_ELEMENTS[family];
     if (!document.value.project.reactionRules) {
       try {
         const rules = await getReactionCalculationBundle();
@@ -378,7 +379,7 @@ export function useDamageReverse(accountId?: string) {
   const error = ref('');
   const hitTime = ref(0);
   const lastTargetDamage = ref(0);
-  const enemy = ref<Enemy>(defaultEnemy(100));
+  const enemy = ref<Enemy>(createDefaultEnemy(100));
   const filters = reactive<ReverseFilterState>(createInitialFilters());
   let sourceRead = 0;
 
@@ -452,14 +453,14 @@ export function useDamageReverse(accountId?: string) {
       project: clonedProject,
       actorId: next.actorId,
     };
-    enemy.value = clonedProject.enemy ? unwrapReactivePlain(clonedProject.enemy) : defaultEnemy(100);
+    enemy.value = clonedProject.enemy ? unwrapReactivePlain(clonedProject.enemy) : createDefaultEnemy(100);
     error.value = '';
     resetCharacterConstraints();
   }
 
   function clearSourceDocument() {
     document.value = undefined;
-    enemy.value = defaultEnemy(100);
+    enemy.value = createDefaultEnemy(100);
     error.value = '';
     resetCharacterConstraints();
   }

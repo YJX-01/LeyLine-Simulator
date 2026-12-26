@@ -1,5 +1,5 @@
 import type { Project, Value } from '@leyline/schema';
-import type { QuickBuffOption } from '../../domain/calculator';
+import type { QuickBuffOption } from '../../entities/combat';
 import type {
   ProjectedBuffBar,
   ProjectedStateItem,

@@ -6,7 +6,7 @@ import {
   frameToMs,
   TIMELINE_MAX_MS,
   type TimeUnit,
-} from '../actions/timeline-scale';
+} from '../../../entities/project/timeline/timeline-scale';
 import type { TimelineProjection } from '../projection/tracks';
 import { collectDerivedDescendantRecordIds } from './grouping';
 import {
@@ -15,7 +15,7 @@ import {
   type EditableLayerId,
   type FocusLayerId,
   type TimelineLayerId,
-} from './layers';
+} from '../../../entities/project/timeline/layers';
 
 type SemanticSnapKind =
   | 'playhead'

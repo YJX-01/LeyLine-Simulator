@@ -1,10 +1,15 @@
 import type { OptimizerSetConstraint, OptimizerStatConstraints } from '@leyline/engine';
 import type { Build, StatKey } from '@leyline/schema';
-import { accountSlotLabels, accountSlots, type AccountArtifact, type AccountSlot } from '../../domain/account/account';
-import { formatExactStatValue } from '../../domain/account/account-presentation';
-import { accountMainStats } from '../../domain/account/account-real';
+import {
+  accountSlotLabels,
+  accountSlots,
+  type AccountArtifact,
+  type AccountSlot,
+  formatExactStatValue,
+  accountMainStats,
+} from '../../entities/account/model/account';
 import type { OptimizationCandidateView } from './types';
-import { damageNumber, formatExpected } from '../../domain/calculator';
+import { damageNumber, formatExpected } from '../../entities/combat';
 
 export interface OptimizerSetOption {
   id: string;

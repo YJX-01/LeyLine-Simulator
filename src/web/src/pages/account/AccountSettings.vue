@@ -1,28 +1,28 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import '../../styles/domain-account.css';
+import '../../shared/styles/domain-account.css';
 import AccountClearDialog from '../../components/account/settings/AccountClearDialog.vue';
 import AccountImportDialog from '../../components/account/import/AccountImportDialog.vue';
 import AccountListDialog from '../../components/account/settings/AccountListDialog.vue';
 import AccountProfileCard from '../../components/account/settings/AccountProfileCard.vue';
-import ConfirmationDialog from '../../components/ui/ConfirmationDialog.vue';
-import ImportActions from '../../components/ui/ImportActions.vue';
-import WorkspacePageLayout from '../../components/layout/WorkspacePageLayout.vue';
-import WorkbenchDialog from '../../components/ui/WorkbenchDialog.vue';
+import ConfirmationDialog from '../../shared/ui/ConfirmationDialog.vue';
+import ImportActions from '../../shared/ui/ImportActions.vue';
+import WorkspacePageLayout from '../../shared/ui/WorkspacePageLayout.vue';
+import WorkbenchDialog from '../../shared/ui/WorkbenchDialog.vue';
 import {
   formatByteSize,
   type AccountImportConflictMode,
   type AccountImportPreview,
   type ClearAccountScope,
-} from '../../domain/account/account-bundle';
-import { loadAccountGameData } from '../../domain/account/account-presentation';
-import type { ProfileMetaPatch } from '../../domain/account/vault-records';
+} from '../../entities/account/model/account-bundle';
+import { loadAccountGameData } from '../../shared/lib/catalog-release';
+import type { ProfileMetaPatch } from '../../entities/account/model/vault-records';
 import { confirmMonaImport, previewMonaSetRepairs, type MonaImportPreview } from '../../domain/imports/mona-import';
-import { localDataErrorLabel } from '../../domain/shared/workbench-labels';
-import { useErrorToast } from '../../composables/ui/use-error-toast';
-import { getDesktopBridge } from '../../platform/desktop';
-import { useAccountStore } from '../../stores/account/account';
-import { useLibraryPreferencesStore } from '../../stores/library/library-preferences';
+import { localDataErrorLabel } from '../../shared/lib/workbench-labels';
+import { useErrorToast } from '../../shared/ui/use-error-toast';
+import { getDesktopBridge } from '../../shared/platform/desktop';
+import { useAccountStore } from '../../entities/account/stores/account';
+import { useLibraryPreferencesStore } from '../../entities/account/stores/library-preferences';
 
 type LibraryTarget = 'characters' | 'loadouts' | 'artifacts' | 'combinations' | 'team';
 

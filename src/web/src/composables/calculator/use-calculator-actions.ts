@@ -1,5 +1,7 @@
 import {
+  SINGLE_CONTRIBUTOR_LUNAR_ELEMENTS,
   clonePlain,
+  createDefaultEnemy,
   missingCalculatorPresets,
   reconcileCalculatorHitState,
   type SingleContributorReaction,
@@ -23,14 +25,10 @@ import {
   prepareCalculatorDocument,
   syncCalculatorDocumentDraft,
   type CalculatorHitChoice,
-} from '../../domain/calculator';
-import { DocumentReadError } from '../../domain/shared/content-document';
-import {
-  addSingleContributorReaction,
-  defaultEnemy,
-  singleContributorLunarElements,
-} from '../../domain/workbench/project-mutations';
-import type { CalculatorEvaluationHooks, useCalculatorEvaluation } from './use-calculator-evaluation';
+} from '../../entities/combat';
+import { DocumentReadError } from '../../shared/lib/content-document';
+import { addSingleContributorReaction } from '../../entities/combat/project/mutations';
+import type { CalculatorEvaluationHooks, useCalculatorEvaluation } from '../../entities/combat/ui/use-calculator-evaluation';
 import type { useCalculatorHitConditions } from './use-calculator-hit-conditions';
 import type { useCalculatorPersistence } from './use-calculator-persistence';
 import type { CalculatorDraftRefs, useCalculatorState } from './use-calculator-state';
@@ -112,7 +110,7 @@ export function useCalculatorActions(options: {
       damage.value = { ...damage.value, crit, facts: reaction.facts, effectApplications: reaction.effectApplications };
     }
     hitTime.value = (record?.timeMs ?? 0) / 1000;
-    enemy.value = parsed.project.enemy ? clonePlain(parsed.project.enemy) : defaultEnemy(100);
+    enemy.value = parsed.project.enemy ? clonePlain(parsed.project.enemy) : createDefaultEnemy(100);
     error.value = '';
     markSaved(saved);
   }
@@ -123,7 +121,7 @@ export function useCalculatorActions(options: {
     clearSourceState();
     document.value = undefined;
     damage.value = emptyDamageRequest();
-    enemy.value = defaultEnemy(100);
+    enemy.value = createDefaultEnemy(100);
     hitTime.value = 0;
     error.value = '';
   }
@@ -177,7 +175,7 @@ export function useCalculatorActions(options: {
     }
     const element = isTransformative(family)
       ? defaultTransformativeElement(current.project.candidate.actors, family)
-      : family === 'stellar-swirl' ? 'anemo' : singleContributorLunarElements[family];
+      : family === 'stellar-swirl' ? 'anemo' : SINGLE_CONTRIBUTOR_LUNAR_ELEMENTS[family];
     try {
       const before = signature();
       const rules = current.project.reactionRules ?? await getReactionCalculationBundle();

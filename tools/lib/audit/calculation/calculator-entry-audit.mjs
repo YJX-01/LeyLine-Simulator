@@ -3,9 +3,9 @@ import { withModuleLoader } from '../../shared/module-loader.mjs';
 import { auditBuild } from '../shared/audit-harness.mjs';
 
 const AUDIT_MODULE_PATHS = [
-  '/src/web/src/domain/calculator/hits/index.ts',
-  '/src/web/src/domain/calculator/buffs/index.ts',
-  '/src/web/src/domain/workbench/project-mutations.ts',
+  '/src/web/src/entities/combat/hits/index.ts',
+  '/src/web/src/entities/combat/buffs/index.ts',
+  '/src/web/src/entities/combat/project/mutations.ts',
   '/src/engine/src/index.ts',
   '/src/schema/src/index.ts',
 ];

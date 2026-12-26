@@ -17,7 +17,7 @@ import {
   resolveAnalysisTargetSpec,
   toArtifactPoolFilter,
   toEligibleArtifactPool,
-} from '../../domain/analysis/engine-adapters';
+} from '../../entities/project/analysis/engine-adapters';
 import type {
   ArtifactOptimizationOptions,
   ArtifactOptimizationResult,

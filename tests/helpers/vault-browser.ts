@@ -1,8 +1,8 @@
 import type { Page } from '@playwright/test';
 import { storageKeyFor } from '@leyline/schema/version';
 import type { LocalAccount } from '@leyline/schema';
-import type { FullAccountRecord, AccountSummaryCounts } from '../../src/web/src/domain/account/account-bundle';
-import type { AccountVaultProfileIndex } from '../../src/web/src/domain/account/vault-records';
+import type { FullAccountRecord, AccountSummaryCounts } from '../../src/web/src/entities/account/model/account-bundle';
+import type { AccountVaultProfileIndex } from '../../src/web/src/entities/account/model/vault-records';
 
 const VAULT_DB_NAME = storageKeyFor('account-vault');
 const VAULT_DB_VERSION = 2;

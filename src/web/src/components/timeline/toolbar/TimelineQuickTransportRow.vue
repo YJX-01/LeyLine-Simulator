@@ -5,8 +5,8 @@ import type {
   TimelineLayerId,
   TimelineShortcutActionId,
 } from '../../../domain/timeline';
-import { useTimelinePreferencesStore } from '../../../stores/axis/timeline-preferences';
-import GameIcon from '../../ui/GameIcon.vue';
+import { useTimelinePreferencesStore } from '../../../entities/project/stores/timeline-preferences';
+import GameIcon from '../../../shared/ui/GameIcon.vue';
 
 const props = defineProps<{
   focusLayer: FocusLayerId;

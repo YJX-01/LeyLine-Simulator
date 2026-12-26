@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { EffectAttributionResult } from '@leyline/engine';
-import { damageNumber } from '../../domain/calculator';
+import { damageNumber } from '../../entities/combat';
 
 type PaletteTone = 'anemo' | 'geo' | 'electro' | 'dendro' | 'hydro' | 'pyro' | 'cryo' | 'neutral';
 

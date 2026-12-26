@@ -1,8 +1,8 @@
-import type { SingleContributorReaction } from '@leyline/engine';
+import { SINGLE_CONTRIBUTOR_LUNAR_ELEMENTS, type SingleContributorReaction } from '@leyline/engine';
 import type { ComputedRef, Ref } from 'vue';
 import type { ProjectTimingSettings } from '@leyline/schema';
 import { getReactionCalculationBundle, stellarSwirlCoefficients } from '@leyline/game-data';
-import { defaultTransformativeElement, type CalculatorHitChoice } from '../../domain/calculator';
+import { defaultTransformativeElement, type CalculatorHitChoice } from '../../entities/combat';
 import {
   copyTimelineRecords,
   editTimelineRecord,
@@ -26,8 +26,7 @@ import {
 import {
   addSelectedHit,
   addSingleContributorReaction,
-  singleContributorLunarElements,
-} from '../../domain/workbench/project-mutations';
+} from '../../entities/combat/project/mutations';
 import {
   resolveActionResizeBounds,
   resolveNextActorStance,
@@ -253,7 +252,7 @@ export function createTimelineEditorRecordActions(ctx: {
       const rules = axis.project.reactionRules ?? await getReactionCalculationBundle();
       if (axis.project.id !== projectId) return;
       const element = family === 'lunar-charged' || family === 'lunar-crystallize'
-        ? singleContributorLunarElements[family]
+        ? SINGLE_CONTRIBUTOR_LUNAR_ELEMENTS[family]
         : family === 'stellar-swirl'
           ? 'pyro'
           : defaultTransformativeElement(axis.project.candidate.actors, family);

@@ -1,0 +1,438 @@
+import {
+  aggregateGrantScope,
+  calculatorEffectControls,
+  clonePlain,
+  collectActorTimelineGrantsCore,
+  isFieldHandoffEffect,
+  resolveTimelineBuffCore,
+  type TimelineBuildGrant,
+} from '@leyline/engine';
+import {
+  definitionKey,
+  timelineBuffSchema,
+  type DefinitionRef,
+  type Project,
+  type QuantityUnit,
+  type TimelineBuff,
+  type Value,
+} from '@leyline/schema';
+import { clampBuffWindow, clampTimeMs, TIMELINE_MAX_MS } from './timeline-scale';
+
+export const DEFAULT_CONDITIONAL_BUFF_DURATION_MS = 10000;
+
+const GLOBAL_BUFF_DISPLAY_NAMES: Record<string, string> = {
+  'resonance.cryo': '粉碎之冰',
+  'resonance.dendro.first': '蔓生之草（激化/绽放）',
+  'resonance.dendro.second': '蔓生之草（超激/超绽）',
+  'resonance.geo.damage': '坚定之岩（护盾增伤）',
+  'resonance.geo.resistance': '坚定之岩（减岩抗）',
+  'reaction.stellar-conduct.polar-field': '极星辉域',
+  'reaction.superconduct.physical-resistance': '超导减物抗',
+};
+
+export function resolveGlobalBuffLabel(
+  refId: string,
+  fallback: string,
+  ownerName?: string,
+  globalKind?: 'resonance' | 'gleam' | 'scene' | 'field',
+): string {
+  if (GLOBAL_BUFF_DISPLAY_NAMES[refId]) return GLOBAL_BUFF_DISPLAY_NAMES[refId];
+  const clean = fallback.replaceAll('·', '');
+  if (globalKind === 'gleam' && ownerName) return `${clean}（${ownerName}）`;
+  return clean;
+}
+
+function globalLabelForGrant(
+  grant: TimelineBuildGrant,
+  globalKind: 'resonance' | 'gleam' | 'scene' | 'field',
+  ownerName: string,
+): string {
+  const refId = (grant.effect.buff ?? grant.effect.identity).id;
+  const fallback = globalKind === 'resonance'
+    ? (grant.resonance ?? '元素共鸣')
+    : globalKind === 'field'
+      ? (grant.field ?? '极星辉域')
+      : globalKind === 'gleam'
+        ? (grant.gleam ?? '月兆满辉')
+        : '场景效果';
+  return resolveGlobalBuffLabel(refId, fallback, ownerName, globalKind);
+}
+
+export function collectActorTimelineGrants(project: Project, actorId: string) {
+  const owner = project.candidate.actors.find(actor => actor.id === actorId);
+  if (!owner?.build) return [];
+  const ownerName = owner.name ?? owner.build.character.identity.name;
+  return collectActorTimelineGrantsCore(project, actorId).map(({ grant, globalKind }) => ({
+    grant,
+    ...(globalKind ? { globalKind, globalLabel: globalLabelForGrant(grant, globalKind, ownerName) } : {}),
+  }));
+}
+
+export type TimelineProjectBuffEdit =
+  | { kind: 'toggle-revision'; instanceIds: readonly string[]; disabled: boolean; recordId?: string }
+  | { kind: 'set-revision-value'; instanceId: string; value: { value: number; unit: QuantityUnit } | null }
+  | { kind: 'set-range'; id: string; startMs?: number; endMs?: number; durationMs?: number }
+  | { kind: 'set-fact'; id: string; key: string; value: Value | undefined }
+  | { kind: 'set-recipient'; id: string; recipientId: string | undefined }
+  | { kind: 'move-recipient'; id: string; startMs: number; recipientId: string }
+  | { kind: 'split'; id: string; splitMs: number; recipientId: string }
+  | { kind: 'ungroup'; id: string };
+
+export function nextTimelineBuffId(project: Project): string {
+  const used = new Set<string>([
+    ...project.timeline.map(record => record.id),
+    ...(project.buffs ?? []).map(buff => buff.id),
+  ]);
+  let index = (project.buffs?.length ?? 0) + 1;
+  while (used.has(`buff-${index}`)) index++;
+  return `buff-${index}`;
+}
+
+export function resolveTimelineBuff(project: Project, buff: TimelineBuff) {
+  const core = resolveTimelineBuffCore(project, buff);
+  if (!core) return null;
+  if (!core.globalKind) return { ...core, globalLabel: undefined as string | undefined };
+  const owner = project.candidate.actors.find(actor => actor.id === buff.actorId);
+  const ownerName = owner?.name ?? owner?.build?.character.identity.name ?? buff.actorId;
+  return {
+    ...core,
+    globalLabel: globalLabelForGrant(core.grants[0], core.globalKind, ownerName),
+  };
+}
+
+/**
+ * Adds a buff object directly to `project.buffs` without touching
+ * `project.timeline` or any damage record facts/applications.
+ */
+export function addTimelineBuff(
+  project: Project,
+  params: {
+    actorId: string;
+    ref: DefinitionRef;
+    startMs: number;
+    endMs?: number;
+    durationMs?: number;
+    parentId?: string;
+    stacks?: number;
+    recipientId?: string;
+    facts?: Record<string, Value>;
+  },
+): string {
+  const actor = project.candidate.actors.find(entry => entry.id === params.actorId);
+  if (!actor?.build) throw new Error('请选择持有增益的队员。');
+
+  const targetKey = definitionKey(params.ref);
+  const matchedEntries = collectActorTimelineGrants(project, actor.id).filter(({ grant }) =>
+    definitionKey(grant.effect.buff ?? grant.effect.identity) === targetKey
+    || definitionKey(grant.effect.identity) === targetKey,
+  );
+  const grants = matchedEntries.map(entry => entry.grant);
+  const isGlobal = matchedEntries.some(entry => Boolean(entry.globalKind));
+  const scope = aggregateGrantScope(grants);
+  const supportsRecipient = !isGlobal && (scope === 'on-field' || scope === 'specific');
+  const isEvent = grants.some(grant => grant.effect.trigger.kind === 'event');
+  const isHandoff = grants.some(grant => isFieldHandoffEffect(grant.effect));
+  const intervalDurations = grants.flatMap(grant =>
+    grant.effect.lifetime.kind === 'interval' ? [grant.effect.lifetime.durationMs] : [],
+  );
+  const maxDurationMs = intervalDurations.length ? Math.max(...intervalDurations) : undefined;
+
+  const rawStartMs = clampTimeMs(Math.round(params.startMs));
+  const startMs = Math.min(rawStartMs, TIMELINE_MAX_MS - 1);
+
+  let endMs: number;
+  if (params.endMs !== undefined) {
+    endMs = clampTimeMs(Math.max(startMs + 1, Math.round(params.endMs)));
+  } else {
+    const defaultDurationMs = isEvent && maxDurationMs !== undefined
+      ? (params.durationMs !== undefined ? Math.max(1, Math.min(TIMELINE_MAX_MS, Math.round(params.durationMs))) : maxDurationMs)
+      : Math.max(100, Math.min(TIMELINE_MAX_MS, Math.round(params.durationMs ?? DEFAULT_CONDITIONAL_BUFF_DURATION_MS)));
+    endMs = clampTimeMs(Math.max(startMs + 1, startMs + defaultDurationMs));
+  }
+
+  const facts: Record<string, Value> = {};
+  for (const grant of grants) {
+    const controls = calculatorEffectControls(
+      grant.effect,
+      grant.entity.calculation.bundle,
+      actor.id,
+      actor.id,
+      actor.id,
+      actor.build.constellation,
+    );
+    if (controls.stacks) {
+      const count = params.stacks !== undefined
+        ? Math.max(0, Math.min(controls.stacks.max, Math.round(params.stacks)))
+        : (controls.stacks.defaultValue ?? controls.stacks.max);
+      facts[controls.stacks.key] = { kind: 'quantity', unit: 'count', value: count };
+    }
+
+    if (controls.hp && !('hpRatio' in facts)) {
+      facts.hpRatio = { kind: 'quantity', unit: 'scalar', value: controls.hp.preset };
+    }
+  }
+
+  if (params.facts) {
+    Object.assign(facts, params.facts);
+  }
+
+  const candidateRecipientId = params.recipientId
+    ?? (isHandoff
+      ? (project.candidate.actors.find(member => member.id !== actor.id)?.id ?? actor.id)
+      : supportsRecipient
+        ? actor.id
+        : undefined);
+  const recipientId = candidateRecipientId && project.candidate.actors.some(member => member.id === candidateRecipientId)
+    ? candidateRecipientId
+    : undefined;
+  const parentId = params.parentId && project.timeline.some(record => record.id === params.parentId)
+    ? params.parentId
+    : undefined;
+
+  const buffs = (project.buffs ??= []);
+  const shadowedIds = new Set<string>();
+  let nextLaterStartMs: number | undefined;
+
+  for (const existing of buffs) {
+    if (existing.disabled) continue;
+    if (existing.actorId !== actor.id || definitionKey(existing.buff) !== targetKey) continue;
+    if ((existing.recipientId ?? '') !== (recipientId ?? '')) continue;
+    if (existing.startMs === startMs) {
+      shadowedIds.add(existing.id);
+    } else if (existing.startMs < startMs && existing.endMs > startMs) {
+      // Refreshing the same buff truncates the preceding interval cleanly at the new startMs.
+      existing.endMs = Math.max(existing.startMs + 1, startMs);
+    } else if (existing.startMs > startMs && existing.startMs < endMs) {
+      if (nextLaterStartMs === undefined || existing.startMs < nextLaterStartMs) {
+        nextLaterStartMs = existing.startMs;
+      }
+    }
+  }
+
+  if (shadowedIds.size) {
+    project.buffs = buffs.filter(existing => !shadowedIds.has(existing.id));
+  }
+  if (nextLaterStartMs !== undefined) {
+    endMs = Math.max(startMs + 1, nextLaterStartMs);
+  }
+
+  const id = nextTimelineBuffId(project);
+  const entry: TimelineBuff = {
+    id,
+    actorId: actor.id,
+    buff: { ...params.ref },
+    startMs,
+    endMs,
+    ...(parentId ? { parentId } : {}),
+    ...(recipientId ? { recipientId } : {}),
+    ...(Object.keys(facts).length ? { facts } : {}),
+  };
+
+  (project.buffs ??= []).push(timelineBuffSchema.parse(entry));
+  return id;
+}
+
+function splitTimelineBuff(
+  project: Project,
+  id: string,
+  splitMs: number,
+  recipientId: string,
+): string | null {
+  const entry = project.buffs?.find(item => item.id === id);
+  if (!entry) return null;
+  if (!project.candidate.actors.some(actor => actor.id === recipientId)) return null;
+  const durationMs = entry.endMs - entry.startMs;
+  if (durationMs < 2) return null;
+  const cutMs = Math.max(entry.startMs + 1, Math.min(entry.endMs - 1, Math.round(splitMs)));
+  const originalEndMs = entry.endMs;
+  entry.endMs = cutMs;
+  const nextId = nextTimelineBuffId(project);
+  const tail: TimelineBuff = {
+    id: nextId,
+    actorId: entry.actorId,
+    buff: { ...entry.buff },
+    startMs: cutMs,
+    endMs: originalEndMs,
+    recipientId,
+    ...(entry.parentId ? { parentId: entry.parentId } : {}),
+    ...(entry.disabled ? { disabled: true } : {}),
+    ...(entry.facts ? { facts: clonePlain(entry.facts) } : {}),
+  };
+  (project.buffs ??= []).push(timelineBuffSchema.parse(tail));
+  return nextId;
+}
+
+export function moveTimelineBuff(project: Project, id: string, nextStartMs: number): boolean {
+  const entry = project.buffs?.find(item => item.id === id);
+  if (!entry) return false;
+  const { startMs, endMs } = clampBuffWindow(nextStartMs, entry.endMs - entry.startMs);
+  if (startMs === entry.startMs && endMs === entry.endMs) return false;
+  entry.startMs = startMs;
+  entry.endMs = endMs;
+  return true;
+}
+
+export function ungroupTimelineBuff(project: Project, id: string): boolean {
+  const entry = project.buffs?.find(item => item.id === id);
+  if (!entry || entry.parentId === undefined) return false;
+  delete entry.parentId;
+  return true;
+}
+
+export function removeTimelineBuff(project: Project, id: string): boolean {
+  if (!project.buffs?.length) return false;
+  const before = project.buffs.length;
+  const remaining = project.buffs.filter(entry => entry.id !== id);
+  if (remaining.length === before) return false;
+  project.buffs = remaining;
+  return true;
+}
+
+export function removeTimelineBuffsForActor(project: Project, actorId: string): void {
+  if (project.buffs === undefined) return;
+  const validTimelineIds = new Set(project.timeline.map(record => record.id));
+  const remaining: TimelineBuff[] = [];
+  for (const entry of project.buffs) {
+    if (entry.actorId === actorId) continue;
+    if (entry.parentId !== undefined && !validTimelineIds.has(entry.parentId)) continue;
+    if (entry.recipientId === actorId) {
+      const next: TimelineBuff = { ...entry };
+      delete next.recipientId;
+      remaining.push(next);
+    } else {
+      remaining.push(entry);
+    }
+  }
+  project.buffs = remaining;
+}
+
+/**
+ * Updates `project.effectRevisions` for one or more engine effect instance IDs.
+ * Removes redundant revisions when an instance is enabled with no numeric override.
+ */
+function applyEffectRevision(
+  project: Project,
+  instanceIds: readonly string[],
+  patch: { disabled?: boolean; value?: { value: number; unit: QuantityUnit } | null },
+): void {
+  if (!instanceIds.length) return;
+  const revisions = [...(project.effectRevisions ?? [])];
+  for (const instanceId of instanceIds) {
+    const idx = revisions.findIndex(entry => entry.instanceId === instanceId);
+    const existing = idx >= 0 ? revisions[idx] : undefined;
+    const nextDisabled = patch.disabled !== undefined ? patch.disabled : (existing?.disabled ?? false);
+    const nextValue = patch.value === undefined ? existing?.value : patch.value === null ? undefined : patch.value;
+    if (!nextDisabled && !nextValue) {
+      if (idx >= 0) revisions.splice(idx, 1);
+    } else {
+      const nextEntry = { instanceId, disabled: nextDisabled, ...(nextValue ? { value: nextValue } : {}) };
+      if (idx >= 0) revisions[idx] = nextEntry;
+      else revisions.push(nextEntry);
+    }
+  }
+  if (revisions.length) project.effectRevisions = revisions;
+  else delete project.effectRevisions;
+}
+
+export function editProjectBuff(project: Project, edit: TimelineProjectBuffEdit): void {
+  if (edit.kind === 'set-revision-value') {
+    applyEffectRevision(project, [edit.instanceId], { value: edit.value });
+    return;
+  }
+
+  if (edit.kind === 'ungroup') {
+    ungroupTimelineBuff(project, edit.id);
+    return;
+  }
+
+  if (edit.kind === 'toggle-revision') {
+    const buff = edit.recordId
+      ? project.buffs?.find(entry => entry.id === edit.recordId)
+      : undefined;
+    if (buff) {
+      if (edit.disabled) {
+        buff.disabled = true;
+      } else {
+        delete buff.disabled;
+        if (edit.instanceIds.length) {
+          applyEffectRevision(project, edit.instanceIds, { disabled: false });
+        }
+      }
+      return;
+    }
+    if (edit.instanceIds.length) {
+      applyEffectRevision(project, edit.instanceIds, { disabled: edit.disabled });
+    }
+    return;
+  }
+
+  if (edit.kind === 'set-range') {
+    const buff = project.buffs?.find(entry => entry.id === edit.id);
+    if (!buff) return;
+    const resolved = resolveTimelineBuff(project, buff);
+    const defaultDurationMs = (resolved?.isEvent ? resolved.maxDurationMs : undefined) ?? DEFAULT_CONDITIONAL_BUFF_DURATION_MS;
+
+    if (edit.startMs !== undefined && edit.endMs === undefined && !('durationMs' in edit)) {
+      moveTimelineBuff(project, edit.id, edit.startMs);
+      return;
+    }
+
+    const nextStartMs = edit.startMs !== undefined
+      ? Math.min(clampTimeMs(Math.round(edit.startMs)), TIMELINE_MAX_MS - 1)
+      : buff.startMs;
+
+    let nextEndMs = buff.endMs;
+    if (edit.endMs !== undefined) {
+      nextEndMs = clampTimeMs(Math.max(nextStartMs + 1, Math.round(edit.endMs)));
+    } else if ('durationMs' in edit) {
+      const requestedDur = edit.durationMs === undefined ? defaultDurationMs : Math.max(1, Math.round(edit.durationMs));
+      const clampedDur = Math.min(TIMELINE_MAX_MS, requestedDur);
+      nextEndMs = clampTimeMs(Math.max(nextStartMs + 1, nextStartMs + clampedDur));
+    } else {
+      nextEndMs = Math.max(nextStartMs + 1, nextEndMs);
+    }
+
+    buff.startMs = nextStartMs;
+    buff.endMs = nextEndMs;
+    return;
+  }
+
+  if (edit.kind === 'set-fact') {
+    const buff = project.buffs?.find(entry => entry.id === edit.id);
+    if (!buff) return;
+    if (edit.value === undefined) {
+      if (buff.facts) {
+        delete buff.facts[edit.key];
+        if (!Object.keys(buff.facts).length) delete buff.facts;
+      }
+    } else {
+      (buff.facts ??= {})[edit.key] = edit.value;
+    }
+    return;
+  }
+
+  if (edit.kind === 'set-recipient') {
+    const buff = project.buffs?.find(entry => entry.id === edit.id);
+    if (!buff) return;
+    if (!edit.recipientId) {
+      delete buff.recipientId;
+    } else if (project.candidate.actors.some(actor => actor.id === edit.recipientId)) {
+      buff.recipientId = edit.recipientId;
+    }
+    return;
+  }
+
+  if (edit.kind === 'move-recipient') {
+    const buff = project.buffs?.find(entry => entry.id === edit.id);
+    if (!buff) return;
+    moveTimelineBuff(project, edit.id, edit.startMs);
+    if (project.candidate.actors.some(actor => actor.id === edit.recipientId)) {
+      buff.recipientId = edit.recipientId;
+    }
+    return;
+  }
+
+  if (edit.kind === 'split') {
+    splitTimelineBuff(project, edit.id, edit.splitMs, edit.recipientId);
+  }
+}
