@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import type { ProjectionProgressPayload } from './types';
+import type { ProjectionProgress } from '@leyline/engine';
 import { computeProgressPercent } from './projection-options';
 
 const props = withDefaults(defineProps<{
-  progress: ProjectionProgressPayload | null;
+  progress: ProjectionProgress | null;
   phaseLabel: string;
   label?: string;
   variant?: 'card' | 'banner';

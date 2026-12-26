@@ -1,5 +1,11 @@
 import { toRaw } from 'vue';
-import type { OptimizerProgress, OptimizerSetConstraint, OptimizerStatConstraints } from '@leyline/engine';
+import type {
+  AnalysisTargetSpec,
+  OptimizationActorSpec,
+  OptimizerProgress,
+  OptimizerSetConstraint,
+  OptimizerStatConstraints,
+} from '@leyline/engine';
 import { getArtifactSet } from '@leyline/game-data';
 import type {
   AccountArtifact,
@@ -8,12 +14,11 @@ import type {
   Project,
 } from '@leyline/schema';
 import type {
+  AnalysisFeatureWorkerRequest,
+  AnalysisFeatureWorkerResponse,
   ArtifactOptimizationOptions,
   ArtifactOptimizationResult,
-  TeamActorOptimizationOption,
-  VisualizationTargetInput,
-} from '../../domain/analysis/types';
-import type { AnalysisWorkerRequest } from '../../domain/analysis/worker-protocol';
+} from './types';
 import { unwrapReactivePlain } from '../../composables/ui/clone-reactive';
 import { createAnalysisWorkerSession } from '../../composables/analysis/use-analysis-worker';
 
@@ -24,7 +29,7 @@ interface UseArtifactOptimizerOptions {
 
 interface OptimizeArtifactsInput {
   document?: DamageCalculatorDocument;
-  target?: VisualizationTargetInput;
+  target?: AnalysisTargetSpec;
   inventory: readonly AccountArtifact[];
   options: ArtifactOptimizationOptions;
   actorId?: string;
@@ -74,7 +79,7 @@ function addSetIdsFromConstraint(setConstraint: OptimizerSetConstraint | undefin
 
 function collectRequiredSetIds(
   setConstraint: OptimizerSetConstraint,
-  teamActors: readonly TeamActorOptimizationOption[] | undefined,
+  teamActors: readonly OptimizationActorSpec[] | undefined,
   inventory: readonly AccountArtifact[],
 ): string[] {
   const ids = new Set<string>();
@@ -121,7 +126,12 @@ function serializeOptimizerOptions(rawInput: ArtifactOptimizationOptions): Artif
  */
 export function useArtifactOptimizer(options?: UseArtifactOptimizerOptions) {
   const loadArtifactSet = options?.loadArtifactSet ?? getArtifactSet;
-  const session = createAnalysisWorkerSession<AnalysisWorkerRequest, ArtifactOptimizationResult, OptimizerProgress>({
+  const session = createAnalysisWorkerSession<
+    Extract<AnalysisFeatureWorkerRequest, { kind: 'optimize' }>,
+    ArtifactOptimizationResult,
+    OptimizerProgress,
+    Extract<AnalysisFeatureWorkerResponse, { kind: 'optimize-progress' | 'optimize-result' }>
+  >({
     createWorker: options?.createWorker,
     onProgress: (event, emit) => {
       if (event.kind !== 'optimize-progress') return false;
@@ -139,7 +149,7 @@ export function useArtifactOptimizer(options?: UseArtifactOptimizerOptions) {
     project: Project,
     inventory: readonly AccountArtifact[],
     setConstraint: OptimizerSetConstraint,
-    teamActors: readonly TeamActorOptimizationOption[] | undefined,
+    teamActors: readonly OptimizationActorSpec[] | undefined,
     explicitSets?: readonly ArtifactSetDefinition[],
   ): Promise<ArtifactSetDefinition[]> {
     const setMap = new Map<string, ArtifactSetDefinition>();
@@ -170,7 +180,7 @@ export function useArtifactOptimizer(options?: UseArtifactOptimizerOptions) {
     });
 
     let serializedDocument: DamageCalculatorDocument | undefined;
-    let serializedTarget: VisualizationTargetInput | undefined;
+    let serializedTarget: AnalysisTargetSpec | undefined;
     let serializedInventory: AccountArtifact[];
     let serializedOptions: ArtifactOptimizationOptions;
     let serializedEquippedIds: string[] | undefined;

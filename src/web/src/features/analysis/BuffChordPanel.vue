@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import type { EffectAttributionResult } from '@leyline/engine';
-import { buildBuffChordGraph, type BuffChordMode } from '../../domain/analysis/chart-series';
+import { buildBuffChordGraph, type BuffChordMode } from './charts/chart-series';
 import type { TimelineDamageSelectionSummary } from '../../domain/timeline';
 import EChartCanvas from '../../components/charts/EChartCanvas.vue';
-import { buildBuffChordOption } from '../../components/charts/matrix-options';
+import { buildBuffChordOption } from './charts/matrix-options';
 import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';
 
 const props = withDefaults(defineProps<{

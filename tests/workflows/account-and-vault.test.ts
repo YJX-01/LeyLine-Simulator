@@ -35,6 +35,7 @@ import {
 import { packDocument } from '../../src/web/src/domain/shared/content-document';
 import { addActorFromBuild, createEmptyProject } from '../../src/web/src/domain/workbench/project-mutations';
 import { useAccountStore } from '../../src/web/src/stores/account/account';
+import { useAccountLifecycleStore } from '../../src/web/src/stores/account/account-lifecycle';
 import { useSavedTeamsStore } from '../../src/web/src/stores/library/saved-teams';
 import { useLibraryPreferencesStore } from '../../src/web/src/stores/library/library-preferences';
 import { useAxisWorkspaceStore } from '../../src/web/src/stores/axis/axis-workspace';
@@ -446,7 +447,8 @@ describe('vault helpers, project isolation, and stale cache cleanup', () => {
       working: false,
       effectiveStats: [],
     });
-    session.evictAccount('acc-a');
+    const lifecycle = useAccountLifecycleStore();
+    lifecycle.notifyAccountEvicted('acc-a');
     expect(session.snapshotFor('acc-a')).toBeUndefined();
     expect(session.epochFor('acc-a')).toBe(1);
   });

@@ -28,8 +28,8 @@ import {
   type BuffPickerMutationContext,
   type CalculatorBuff,
   type CalculatorBuffCard,
+  type QuickBuffOption,
 } from '../../domain/calculator';
-import type { TimelineQuickBuffOption } from '../../domain/timeline';
 
 export type BuffPickerActiveStateFilter = 'all' | 'active' | 'inactive';
 type BuffPickerField = CalculatorFactField & { label: string };
@@ -73,7 +73,7 @@ interface CalculatorBuffPickerInput {
 
 interface TimelineBuffPickerInput {
   mode: 'timeline';
-  timelineChoices: readonly TimelineQuickBuffOption[];
+  timelineChoices: readonly QuickBuffOption[];
   activeActorId: string;
   preferGlobal: boolean;
   cursorMs: number;
@@ -82,17 +82,17 @@ interface TimelineBuffPickerInput {
 
 type BuffPickerSource = CalculatorBuffPickerInput | TimelineBuffPickerInput;
 
-const timelineItemOrigin = (item: TimelineQuickBuffOption): BuffOriginFilter =>
+const timelineItemOrigin = (item: QuickBuffOption): BuffOriginFilter =>
   item.display.originKind === 'public'
     ? 'public'
     : item.display.originKind === 'set'
       ? 'artifact'
       : item.display.originKind;
 
-const timelineItemDuration = (item: TimelineQuickBuffOption): BuffDurationFilter =>
+const timelineItemDuration = (item: QuickBuffOption): BuffDurationFilter =>
   item.triggerKind === 'event' ? 'timed' : 'permanent';
 
-export function timelineOriginTone(item: TimelineQuickBuffOption) {
+export function timelineOriginTone(item: QuickBuffOption) {
   const category = item.display.originKind === 'public'
     ? (item.globalKind === 'resonance' ? 'resonance' : item.globalKind === 'gleam' ? 'gleam' : 'scene')
     : item.display.originKind === 'set'
@@ -101,16 +101,16 @@ export function timelineOriginTone(item: TimelineQuickBuffOption) {
   return buffOriginTone({ category, originTag: item.display.originTag, icon: item.display.icon });
 }
 
-export function timelineValueTone(item: TimelineQuickBuffOption) {
+export function timelineValueTone(item: QuickBuffOption) {
   return buffValueTone({ target: item.display.target, modifiers: [], effectParts: item.display.effectParts }, true);
 }
 
 function buildTimelineBuffGroups(
-  choices: readonly TimelineQuickBuffOption[],
+  choices: readonly QuickBuffOption[],
   activeActorId: string,
   preferGlobal: boolean,
 ) {
-  const byGroup = new Map<string, { id: string; label: string; items: TimelineQuickBuffOption[] }>();
+  const byGroup = new Map<string, { id: string; label: string; items: QuickBuffOption[] }>();
   for (const item of choices) {
     const id = item.globalKind ? '__global__' : item.actorId;
     const existing = byGroup.get(id);
@@ -304,7 +304,7 @@ export function useBuffPicker(getSource: () => BuffPickerSource) {
     const src = getSource();
     return src.mode === 'timeline' ? buildTimelineBuffGroups(src.timelineChoices, src.activeActorId, src.preferGlobal) : [];
   });
-  const isTimelineItemActive = (item: TimelineQuickBuffOption) => {
+  const isTimelineItemActive = (item: QuickBuffOption) => {
     const src = getSource();
     return src.mode === 'timeline' && src.activeBuffKeys.has(item.key);
   };

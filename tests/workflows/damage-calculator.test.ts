@@ -77,7 +77,7 @@ import {
   nextRecordId,
   removeProjectActor,
 } from '../../src/web/src/domain/workbench/project-mutations';
-import { addStateOverride } from '../../src/web/src/domain/workbench/state-override';
+import { addStateOverride } from '../../src/web/src/domain/timeline';
 import {
   deleteSavedDamage,
   deleteSavedDamageByAccount,

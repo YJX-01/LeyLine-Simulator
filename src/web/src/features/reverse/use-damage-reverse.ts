@@ -9,6 +9,12 @@ import {
   readCalculatorRadiance,
   reconcileCalculatorHitState,
   writeCalculatorRadiance,
+  type ReverseCritFilter,
+  type ReverseDamageGroupFilter,
+  type ReverseLockedHit,
+  type ReverseOrdinaryReaction,
+  type ReverseSearchEstimate,
+  type ReverseSearchProgress,
   type SingleContributorReaction,
 } from '@leyline/engine';
 import { computed, reactive, ref, shallowRef, type ComputedRef, type Ref, type ShallowRef } from 'vue';
@@ -46,17 +52,12 @@ import {
 import { collectTeamReverseBuffCards, estimateReverseSearchSpace } from './reverse-damage';
 import type {
   ReverseBuffConstraint,
-  ReverseCritFilter,
-  ReverseDamageGroupFilter,
   ReverseDamageInput,
   ReverseDamageOptions,
-  ReverseDamageProgress,
   ReverseDamageResult,
-  ReverseLockedHit,
-  ReverseOrdinaryReaction,
-  ReverseSearchEstimate,
-} from '../../domain/analysis/types';
-import type { AnalysisWorkerRequest } from '../../domain/analysis/worker-protocol';
+  ReverseWorkerRequest,
+  ReverseWorkerResponse,
+} from './types';
 import { defaultEnemy, singleContributorLunarElements } from '../../domain/workbench/project-mutations';
 import { useAccountStore } from '../../stores/account/account';
 import { useCharacterLoadoutsStore } from '../../stores/library/character-loadouts';
@@ -382,7 +383,12 @@ export function useDamageReverse(accountId?: string) {
   const filters = reactive<ReverseFilterState>(createInitialFilters());
   let sourceRead = 0;
 
-  const worker = createAnalysisWorkerSession<AnalysisWorkerRequest, ReverseDamageResult, ReverseDamageProgress>({
+  const worker = createAnalysisWorkerSession<
+    ReverseWorkerRequest,
+    ReverseDamageResult,
+    ReverseSearchProgress,
+    ReverseWorkerResponse
+  >({
     onProgress: (event, emit) => {
       if (event.kind !== 'reverse-progress') return false;
       emit(event.progress);

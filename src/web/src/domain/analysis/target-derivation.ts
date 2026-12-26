@@ -17,7 +17,7 @@ import { calculationArtifact, resolveBuildEquipment } from '../account/build-sna
 import { calculatorHitChoices, resolveDamagePresentation } from '../calculator';
 import { damageFamilyLabel, recordLabel } from '../shared/workbench-labels';
 import { stripSeparatorDot } from '../timeline';
-import type { OptimizationCandidateView, TimelineAnalysisScope, TimelineAnalysisTimeRange } from './types';
+import type { TimelineAnalysisScope, TimelineAnalysisTimeRange } from './types';
 
 type DocumentTimelineRecord = DamageCalculatorDocument['project']['timeline'][number];
 type DocumentActor = DamageCalculatorDocument['project']['candidate']['actors'][number];
@@ -169,7 +169,7 @@ export function collectEquippedOutsideTeamIds(
 
 export async function buildCandidateBuild(
   baseBuild: Build,
-  pieces: OptimizationCandidateView['pieces'],
+  pieces: readonly AccountArtifact[],
   accountArtifacts: readonly AccountArtifact[],
   accountId: string,
 ): Promise<Build> {
@@ -240,7 +240,7 @@ export function recordNeedsExpectedReeval(
 /** Build resolved `Build` snapshots for every actor included in a timeline optimization candidate. */
 export async function buildTimelineCandidateBuilds(
   project: Project,
-  candidate: OptimizationCandidateView,
+  candidate: { actors?: readonly { actorId: string; pieces: readonly AccountArtifact[] }[] },
   accountArtifacts: readonly AccountArtifact[],
   accountId: string,
 ): Promise<Map<string, Build>> {

@@ -1,5 +1,6 @@
-import type { ChartTone } from '../../domain/analysis/chart-composition';
 import { elementPalette, neutralPalette } from '../../styles/palette';
+
+export type ChartTone = 'anemo' | 'geo' | 'electro' | 'dendro' | 'hydro' | 'pyro' | 'cryo' | 'neutral';
 
 interface ToneSwatch {
   primary: string;

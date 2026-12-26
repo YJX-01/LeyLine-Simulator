@@ -8,10 +8,10 @@ import {
   type FarmingStartMode,
   type OptimizerSetConstraint,
   type OptimizerStatConstraints,
+  type ProjectionProgress,
 } from '@leyline/engine';
 import { formatAnalysisProgressPhase } from '../../composables/analysis/use-analysis-worker';
 import type {
-  ProjectionProgressPayload,
   ProjectionTaskFor,
   TeamActorInputOption,
 } from './types';
@@ -55,7 +55,7 @@ const props = defineProps<{
   defaultSetId: string;
   baseDamage: number | null;
   running: boolean;
-  progress: ProjectionProgressPayload | null;
+  progress: ProjectionProgress | null;
   canRun: boolean;
   result: FarmingEvolutionResult | null;
   isTeamMode?: boolean;

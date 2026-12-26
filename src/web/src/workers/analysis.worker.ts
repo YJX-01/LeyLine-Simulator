@@ -1,4 +1,16 @@
-import type { AnalysisWorkerRequest, AnalysisWorkerResponse } from '../domain/analysis/worker-protocol';
+import type { AnalysisFeatureWorkerRequest, AnalysisFeatureWorkerResponse } from '../features/analysis/types';
+import type { ProjectionWorkerRequest, ProjectionWorkerResponse } from '../features/projection/types';
+import type { ReverseWorkerRequest, ReverseWorkerResponse } from '../features/reverse/types';
+
+export type AnalysisWorkerRequest =
+  | AnalysisFeatureWorkerRequest
+  | ReverseWorkerRequest
+  | ProjectionWorkerRequest;
+
+export type AnalysisWorkerResponse =
+  | AnalysisFeatureWorkerResponse
+  | ReverseWorkerResponse
+  | ProjectionWorkerResponse;
 
 let visualizationModule: Promise<typeof import('../features/analysis/visualization')> | undefined;
 let optimizationModule: Promise<typeof import('../features/analysis/optimization')> | undefined;

@@ -1,19 +1,19 @@
 import type {
   CritBalanceSummary,
+  DamageAnalysisActorMarginal,
   EffectAttributionResult,
   MarginalStatKey,
 } from '@leyline/engine';
-import { realElementLabel } from '../shared/workbench-labels';
-import type { TimelineDamageSelectionSummary } from '../timeline';
+import type { ChartTone } from '../../../components/charts/echarts-theme';
+import { realElementLabel } from '../../../domain/shared/workbench-labels';
+import type { TimelineDamageSelectionSummary } from '../../../domain/timeline';
 import {
   CATEGORY_META,
   STAT_LABELS,
   elementToChartTone,
   formulaToneToChartTone,
   resolveDistinctActorTones,
-  type ChartTone,
 } from './chart-composition';
-import type { ActorMarginalBreakdown } from './types';
 
 interface TimelineBucket {
   index: number;
@@ -152,7 +152,7 @@ export interface TeamStatHeatmapData {
 }
 
 export function buildTeamStatHeatmap(
-  actorBreakdowns: readonly ActorMarginalBreakdown[] | null | undefined,
+  actorBreakdowns: readonly DamageAnalysisActorMarginal[] | null | undefined,
 ): TeamStatHeatmapData {
   if (!actorBreakdowns?.length) {
     return { actors: [], stats: [], cells: [], min: 0, max: 0 };

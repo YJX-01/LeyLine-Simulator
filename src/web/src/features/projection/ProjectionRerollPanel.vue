@@ -1,17 +1,18 @@
 <script setup lang="ts">
 import { computed, provide, ref } from 'vue';
-import { formatAnalysisProgressPhase } from '../../composables/analysis/use-analysis-worker';
-import type {
-  AccountArtifact } from '../../domain/account/account';
-import { formatExpected } from '../../domain/calculator';
 import type {
   DustInventoryRankResult,
   DustRerollResult,
   ElixirAnalysisResult,
-  ProjectionProgressPayload,
+  ProjectionProgress,
+  UpgradeDecisionResult,
+} from '@leyline/engine';
+import { formatAnalysisProgressPhase } from '../../composables/analysis/use-analysis-worker';
+import type { AccountArtifact } from '../../domain/account/account';
+import { formatExpected } from '../../domain/calculator';
+import type {
   ProjectionRerollSubtab,
   ProjectionTaskFor,
-  UpgradeDecisionResult,
 } from './types';
 import { formatExactInteger } from '../../components/charts/echarts-theme';
 import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';
@@ -31,7 +32,7 @@ const props = defineProps<{
   defaultSetId: string;
   baseDamage: number | null;
   running: boolean;
-  progress: ProjectionProgressPayload | null;
+  progress: ProjectionProgress | null;
   canRun: boolean;
   equippedArtifacts: readonly AccountArtifact[];
   inventoryArtifacts: readonly AccountArtifact[];

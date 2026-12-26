@@ -1,5 +1,9 @@
 import { computed, onActivated, onBeforeUnmount, onDeactivated, ref, shallowRef, watch, type ComputedRef } from 'vue';
-import type { RollTierMode } from '@leyline/engine';
+import type {
+  AnalysisTargetSpec,
+  DamageAnalysisWorkflowResult,
+  RollTierMode,
+} from '@leyline/engine';
 import type { DamageCalculatorDocument, Project } from '@leyline/schema';
 import { useAnalysisTargetContext } from '../../composables/analysis/use-analysis-target-context';
 import {
@@ -9,7 +13,7 @@ import {
   resolveActiveDocumentActors,
   resolveFavoriteLevelsMap,
 } from '../../domain/analysis/target-derivation';
-import type { VisualizationAnalysisResult, VisualizationOptions, VisualizationTargetInput } from '../../domain/analysis/types';
+import type { VisualizationOptions } from './types';
 import { useArtifactCombinationsStore } from '../../stores/library/artifact-combinations';
 import type { useAxisEditorStore } from '../../stores/axis/axis-editor';
 import type { useAxisWorkspaceStore } from '../../stores/axis/axis-workspace';
@@ -38,14 +42,14 @@ interface UseDamageAnalysisPageOptions {
 }
 
 type VisualizationRunner = (
-  target: DamageCalculatorDocument | VisualizationTargetInput,
+  target: DamageCalculatorDocument | AnalysisTargetSpec,
   options: VisualizationOptions,
-) => Promise<VisualizationAnalysisResult | null>;
+) => Promise<DamageAnalysisWorkflowResult | null>;
 
 function bindVisualizationSync(
   session: AnalysisPageSession,
   target: AnalysisTargetContext,
-  activeTimelineTarget: ComputedRef<VisualizationTargetInput | undefined>,
+  activeTimelineTarget: ComputedRef<AnalysisTargetSpec | undefined>,
   runVisualization: VisualizationRunner,
   keyState: { get: () => string; set: (key: string) => void },
 ): void {
@@ -197,7 +201,7 @@ export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDam
     baseTarget.isTimelineSource.value ? effectiveSingleRecord.value?.reactionEvent : baseTarget.activeStandalone.value,
   );
 
-  const activeTimelineTarget = computed<VisualizationTargetInput | undefined>(() => {
+  const activeTimelineTarget = computed<AnalysisTargetSpec | undefined>(() => {
     const base = baseTarget.activeTimelineOptimizeTarget.value;
     if (!base) return undefined;
     const previewProj = previewTimelineProject.value;

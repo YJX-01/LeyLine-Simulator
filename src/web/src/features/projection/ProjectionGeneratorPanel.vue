@@ -1,10 +1,5 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue';
-import { substatStatKeys, type StatKey, type SubstatStatKey } from '@leyline/schema';
-import { formatAnalysisProgressPhase } from '../../composables/analysis/use-analysis-worker';
-import { accountMainStats } from '../../domain/account/account-real';
-import { artifactItemToDisplayArtifact } from '../../domain/account/account';
-import { formatExpected } from '../../domain/calculator';
 import type {
   ArtifactGenerateResult,
   ArtifactSlot,
@@ -12,9 +7,14 @@ import type {
   GeneratorRollTierPolicy,
   OptimizerSetConstraint,
   OptimizerStatConstraints,
-  ProjectionProgressPayload,
-  ProjectionTaskFor,
-} from './types';
+  ProjectionProgress,
+} from '@leyline/engine';
+import { substatStatKeys, type StatKey, type SubstatStatKey } from '@leyline/schema';
+import { formatAnalysisProgressPhase } from '../../composables/analysis/use-analysis-worker';
+import { accountMainStats } from '../../domain/account/account-real';
+import { artifactItemToDisplayArtifact } from '../../domain/account/account';
+import { formatExpected } from '../../domain/calculator';
+import type { ProjectionTaskFor } from './types';
 import ArtifactSummary from '../../components/account/artifacts/ArtifactSummary.vue';
 import { formatExactInteger } from '../../components/charts/echarts-theme';
 import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';
@@ -49,7 +49,7 @@ const props = defineProps<{
   defaultSetId: string;
   baseDamage: number | null;
   running: boolean;
-  progress: ProjectionProgressPayload | null;
+  progress: ProjectionProgress | null;
   canRun: boolean;
   canApplyToCalculator: boolean;
   result: ArtifactGenerateResult | null;

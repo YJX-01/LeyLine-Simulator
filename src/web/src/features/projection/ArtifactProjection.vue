@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
-import { inferFixedSetConstraint, type OptimizerSetConstraint } from '@leyline/engine';
+import {
+  inferFixedSetConstraint,
+  type ArtifactGenerateResult,
+  type OptimizerSetConstraint,
+} from '@leyline/engine';
 import type { StatKey } from '@leyline/schema';
 import AnalysisContextBar from '../../components/analysis/AnalysisContextBar.vue';
 import WorkspacePageLayout from '../../components/layout/WorkspacePageLayout.vue';
@@ -33,7 +37,6 @@ import { defaultEffectiveStats } from '../../domain/account/character-loadout-na
 import { resolveActiveAccountCharacter } from '../../domain/analysis/target-derivation';
 import type { AnalysisSourceKind } from '../../domain/analysis/types';
 import type {
-  ArtifactGenerateResult,
   ProjectionScopeMode,
   ProjectionTabId,
 } from './types';

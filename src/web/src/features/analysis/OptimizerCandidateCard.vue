@@ -2,7 +2,8 @@
 import { computed } from 'vue';
 import type { Build } from '@leyline/schema';
 import { formatGameStat } from '../../domain/account/account-presentation';
-import type { AnalysisSourceKind, OptimizationCandidateView } from '../../domain/analysis/types';
+import type { AnalysisSourceKind } from '../../domain/analysis/types';
+import type { OptimizationCandidateView } from './types';
 import { formatExpected } from '../../domain/calculator';
 import ArtifactSetSummary from '../../components/account/artifacts/ArtifactSetSummary.vue';
 import EquipmentStrip from '../../components/account/artifacts/EquipmentStrip.vue';

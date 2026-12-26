@@ -22,7 +22,7 @@ import {
 } from '../../../domain/timeline';
 import { useAxisEditorStore } from '../../../stores/axis/axis-editor';
 import { useAxisWorkspaceStore } from '../../../stores/axis/axis-workspace';
-import { useLibraryPreferencesStore } from '../../../stores/library/library-preferences';
+import { useTimelinePreferencesStore } from '../../../stores/axis/timeline-preferences';
 import CalculatorBuffPicker from '../../calculator/CalculatorBuffPicker.vue';
 import CalculatorDamagePicker from '../../calculator/CalculatorDamagePicker.vue';
 import CalculatorEnemySettings from '../../calculator/CalculatorEnemySettings.vue';
@@ -45,7 +45,7 @@ const emit = defineEmits<{
 
 const axis = useAxisWorkspaceStore();
 const editor = useAxisEditorStore();
-const preferences = useLibraryPreferencesStore();
+const preferences = useTimelinePreferencesStore();
 const canvasRef = ref<InstanceType<typeof TimelineCanvas>>();
 const quickBarRef = ref<InstanceType<typeof TimelineQuickBar>>();
 

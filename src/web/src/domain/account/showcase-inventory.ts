@@ -3,7 +3,7 @@ import { accountSlots, accountSlotLabels, cloneAccount, parseAccount, type Accou
 import {persistArtifactRolls} from './artifact-rolls';
 import type { Build, StatKey } from '@leyline/schema';
 import { physicalArtifact } from './build-snapshot';
-import { ratioStat } from './account-real';
+import { ratioStat } from '../shared/workbench-labels';
 
 function comparableValue(stat: StatKey, value: number) {
   const scale = ratioStat(stat) ? 1000 : 1;

@@ -67,7 +67,7 @@ import type { DesktopBridge } from '../../src/web/src/platform/desktop';
 import { useAccountStore } from '../../src/web/src/stores/account/account';
 import { useAxisEditorStore } from '../../src/web/src/stores/axis/axis-editor';
 import { useAxisWorkspaceStore } from '../../src/web/src/stores/axis/axis-workspace';
-import { useLibraryPreferencesStore } from '../../src/web/src/stores/library/library-preferences';
+import { useTimelinePreferencesStore } from '../../src/web/src/stores/axis/timeline-preferences';
 import { useCalculatorSessionStore } from '../../src/web/src/stores/workspace/calculator-session';
 import { attachFourPieceSet, loadTestBuild } from '../helpers/timeline-fixtures';
 
@@ -432,7 +432,7 @@ describe('axis workspace persistence, autosave, worker preemption, and editor ha
     setAxisRecovery(accountId, JSON.stringify(packDocument('axis-recovery', { accountId, project: oldDraft, savedProject: null })));
     adapters.axisWriteCount = 0;
 
-    const prefs = useLibraryPreferencesStore();
+    const prefs = useTimelinePreferencesStore();
     const store = useAxisWorkspaceStore();
     vi.advanceTimersByTime(300_000);
     expect(adapters.axisWriteCount).toBe(0);

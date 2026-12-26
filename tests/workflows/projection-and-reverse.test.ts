@@ -36,7 +36,7 @@ import {
   estimateReverseSearchSpace,
   runReverseDamageSearch,
 } from '../../src/web/src/features/reverse/reverse-damage';
-import type { AnalysisWorkerRequest, AnalysisWorkerResponse } from '../../src/web/src/domain/analysis/worker-protocol';
+import type { AnalysisWorkerRequest, AnalysisWorkerResponse } from '../../src/web/src/workers/analysis.worker';
 import {
   applyCalculatorBuffs,
   calculatorBuffChoices,

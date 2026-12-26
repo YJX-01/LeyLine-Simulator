@@ -1,5 +1,5 @@
 import type { ComputedRef, Ref, WritableComputedRef } from 'vue';
-import type { CalculatorHitChoice } from '../../domain/calculator';
+import type { CalculatorHitChoice, QuickBuffOption } from '../../domain/calculator';
 import {
   clampScale,
   listActorStateVariables,
@@ -11,18 +11,17 @@ import {
   type QuickActionKind,
   type TimelineLayerId,
   type TimelineProjection,
-  type TimelineQuickBuffOption,
   type TimelineQuickDamageOption,
   type TimelineShortcutActionId,
 } from '../../domain/timeline';
 import type { useAxisEditorStore } from '../../stores/axis/axis-editor';
 import type { useAxisWorkspaceStore } from '../../stores/axis/axis-workspace';
-import type { useLibraryPreferencesStore } from '../../stores/library/library-preferences';
+import type { useTimelinePreferencesStore } from '../../stores/axis/timeline-preferences';
 
 export type TimelineEditorSession = {
   axis: ReturnType<typeof useAxisWorkspaceStore>;
   editor: ReturnType<typeof useAxisEditorStore>;
-  preferences: ReturnType<typeof useLibraryPreferencesStore>;
+  preferences: ReturnType<typeof useTimelinePreferencesStore>;
   feedback: { error: Ref<string>; statusHint: WritableComputedRef<string> };
 };
 
@@ -37,7 +36,7 @@ export type TimelineEditorCommandActions = {
   };
   inserts: {
     recordDamageChoice: (choice: CalculatorHitChoice, atMs?: number) => void;
-    recordBuffChoice: (option: TimelineQuickBuffOption, insertOptions?: { startMs?: number; durationMs?: number }) => void;
+    recordBuffChoice: (option: QuickBuffOption, insertOptions?: { startMs?: number; durationMs?: number }) => void;
     quickStateChoice: (option: ActorStateVariableOption, insertOptions?: { actorId?: string; startMs?: number; durationMs?: number }) => void;
     selectBuffBar: (bar: ProjectedBuffBar, additive: boolean, range: boolean) => void;
   };
@@ -55,7 +54,7 @@ export type TimelineKeyboardShortcutsContext = {
   choices: {
     projection: ComputedRef<TimelineProjection>;
     damageChoices: ComputedRef<{ quick: TimelineQuickDamageOption[] }>;
-    buffChoices: ComputedRef<{ all: TimelineQuickBuffOption[]; quick: TimelineQuickBuffOption[] }>;
+    buffChoices: ComputedRef<{ all: QuickBuffOption[]; quick: QuickBuffOption[] }>;
   };
   transport: { pause: () => void; togglePlay: () => void; fitScale: () => void; ensureCursorVisible?: () => void };
   actions: TimelineEditorCommandActions;

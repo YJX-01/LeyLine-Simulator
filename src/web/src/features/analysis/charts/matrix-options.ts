@@ -1,10 +1,5 @@
 import type { MarginalStatKey, SubstatMarginalResult } from '@leyline/engine';
-import type {
-  BuffChordGraphData,
-  CritHeatmapData,
-  TeamStatHeatmapData,
-} from '../../domain/analysis/chart-series';
-import type { ChartOption } from './echarts-engine';
+import type { ChartOption } from '../../../components/charts/echarts-engine';
 import {
   baseTooltipStyle,
   chartNeutral,
@@ -16,7 +11,12 @@ import {
   toneDeep,
   toneLight,
   verticalGradient,
-} from './echarts-theme';
+} from '../../../components/charts/echarts-theme';
+import type {
+  BuffChordGraphData,
+  CritHeatmapData,
+  TeamStatHeatmapData,
+} from './chart-series';
 import { statLabel, type ElementTone } from './stat-gain-chart';
 
 export function buildStatGainCurveOption(

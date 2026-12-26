@@ -18,7 +18,7 @@ import { useErrorToast } from '../../composables/ui/use-error-toast';
 import type { AnalysisSourceKind } from '../../domain/analysis/types';
 import type { useAxisEditorStore } from '../../stores/axis/axis-editor';
 import type { useAxisWorkspaceStore } from '../../stores/axis/axis-workspace';
-import { useLibraryPreferencesStore } from '../../stores/library/library-preferences';
+import { useAnalysisPanelOrder } from './panel-order';
 import { useDamageAnalysisPage, type AnalysisViewMode } from './use-damage-analysis-page';
 
 const SavedDamageList = defineAsyncComponent(() => import('../../components/calculator/SavedDamageList.vue'));
@@ -127,7 +127,7 @@ useErrorToast(
   },
 );
 
-const preferences = useLibraryPreferencesStore();
+const panelOrderStore = useAnalysisPanelOrder();
 const layoutDialogOpen = ref(false);
 
 const selectedCompositionActorId = ref<string | null>(null);
@@ -240,7 +240,7 @@ watch([analysisSource, timelineScope, () => timelineSummary.value?.recordIds.joi
             @exit="exitPreviewComparison"
           />
 
-          <template v-for="panelId in preferences.analysisPanelOrder" :key="panelId">
+          <template v-for="panelId in panelOrderStore.order" :key="panelId">
             <DamageCompositionPanel
               v-if="panelId === 'composition'"
               :composition="timelineSummary"
@@ -345,7 +345,7 @@ watch([analysisSource, timelineScope, () => timelineSummary.value?.recordIds.joi
           @exit="exitPreviewComparison"
         />
 
-        <template v-for="panelId in preferences.analysisPanelOrder" :key="panelId">
+        <template v-for="panelId in panelOrderStore.order" :key="panelId">
           <DamageCompositionPanel
             v-if="panelId === 'composition'"
             :formula-tree="formulaTree"
@@ -410,10 +410,10 @@ watch([analysisSource, timelineScope, () => timelineSummary.value?.recordIds.joi
 
     <AnalysisLayoutDialog
       v-if="layoutDialogOpen"
-      :order="preferences.analysisPanelOrder"
+      :order="panelOrderStore.order"
       :is-timeline-source="isTimelineSource"
-      @update:order="preferences.setAnalysisPanelOrder"
-      @reset="preferences.resetAnalysisPanelOrder"
+      @update:order="panelOrderStore.setOrder"
+      @reset="panelOrderStore.resetOrder"
       @close="layoutDialogOpen = false"
     />
   </WorkspacePageLayout>

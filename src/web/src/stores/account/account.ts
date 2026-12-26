@@ -4,7 +4,7 @@ import { computed, markRaw, ref, toRaw, watch } from 'vue';
 import { preparePreferredConfiguration } from '../../domain/account/account-configurations';
 import { characterLoadoutName } from '../../domain/account/character-loadout-name';
 import { useCharacterLoadoutsStore } from '../library/character-loadouts';
-import { useCalculatorSessionStore } from '../workspace/calculator-session';
+import { useAccountLifecycleStore } from './account-lifecycle';
 import { defineStore } from 'pinia';
 import { createAccount, parseAccount, type LocalAccount } from '../../domain/account/account';
 import { downloadJson } from '../../domain/shared/download';
@@ -35,8 +35,8 @@ export const useAccountStore = defineStore('local-account', () => {
   const previous = ref<LocalAccount>();
 
   watch(account, value => markAccountDefinitionsRaw(toRaw(value)), { immediate: true, flush: 'sync' });
-  const calculatorSession = useCalculatorSessionStore();
-  watch(() => account.value.id, id => calculatorSession.setActiveAccountId(id), { immediate: true, flush: 'sync' });
+  const accountLifecycle = useAccountLifecycleStore();
+  watch(() => account.value.id, id => accountLifecycle.setActiveAccountId(id), { immediate: true, flush: 'sync' });
 
   const revision = ref(0);
   const savedRevision = ref<number | null>(null);

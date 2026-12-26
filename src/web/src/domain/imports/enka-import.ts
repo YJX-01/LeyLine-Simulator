@@ -6,7 +6,8 @@ import mapping from 'virtual:leyline-display/enka-catalog';
 import { loadAccountGameData } from '../account/account-presentation';
 import { cloneAccount, parseAccount, type LocalAccount, type AccountCharacter, type AccountSlot } from '../account/account';
 import { planShowcaseInventory } from '../account/showcase-inventory';
-import { ratioStat, validateAccountArtifact } from '../account/account-real';
+import { validateAccountArtifact } from '../account/account-real';
+import { ratioStat } from '../shared/workbench-labels';
 import { createBuildSnapshot } from '../account/build-snapshot';
 
 const stats: Record<string, StatKey> = {

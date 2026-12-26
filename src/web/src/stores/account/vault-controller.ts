@@ -50,7 +50,7 @@ import { deleteSavedDamageByAccount } from '../../platform/saved-damage';
 import { useArtifactCombinationsStore } from '../library/artifact-combinations';
 import { useCharacterLoadoutsStore } from '../library/character-loadouts';
 import { useSavedTeamsStore } from '../library/saved-teams';
-import { useCalculatorSessionStore } from '../workspace/calculator-session';
+import { useAccountLifecycleStore } from './account-lifecycle';
 
 export type { MonaDownloadResult };
 
@@ -64,7 +64,7 @@ type AccountDeps = {
 function createVaultState(deps: AccountDeps) {
   const loadouts = useCharacterLoadoutsStore();
   const combinations = useArtifactCombinationsStore();
-  const calculatorSession = useCalculatorSessionStore();
+  const accountLifecycle = useAccountLifecycleStore();
   const teams = useSavedTeamsStore();
   const profiles = ref<VaultProfileIndex[]>([]);
   const activeAccountId = ref(deps.account.value.id);
@@ -155,7 +155,7 @@ function createVaultState(deps: AccountDeps) {
     deps,
     loadouts,
     combinations,
-    calculatorSession,
+    accountLifecycle,
     teams,
     profiles,
     activeAccountId,
@@ -381,7 +381,7 @@ function createAccountActions(s: VaultState, sync: VaultSync) {
           : s.activeAccountId.value;
         await s.persistBatch(nextActiveId, remaining, [], [targetId]);
         await deleteSavedDamageByAccount(targetId).catch(() => {});
-        s.calculatorSession.evictAccount(targetId);
+        s.accountLifecycle.notifyAccountEvicted(targetId);
         s.flags.dirty = false;
         s.vaultNotice.value = `已删除账号「${target.meta.name}」。`;
       }),
@@ -390,7 +390,7 @@ function createAccountActions(s: VaultState, sync: VaultSync) {
       sync.runExclusive(async () => {
         sync.clearTimer();
         await clearVault();
-        s.calculatorSession.evictAll();
+        s.accountLifecycle.notifyAllEvicted();
         const fresh = createFreshDefaultAccountRecord();
         await s.activate(fresh, [buildProfileIndex(fresh)], '已清空全部账号资料，独立计算与界面设置保持不变。');
       }, false),
@@ -457,7 +457,7 @@ function createTransferActions(s: VaultState, sync: VaultSync) {
       sync.runExclusive(async () => {
         if (options.replaceAll) {
           const plan = planImportReplaceAll(preview, s.profiles.value);
-          s.calculatorSession.evictAll();
+          s.accountLifecycle.notifyAllEvicted();
           await s.activate(
             plan.targetRecord,
             plan.nextProfiles,

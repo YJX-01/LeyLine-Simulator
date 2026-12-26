@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import type { ReverseSearchProgress } from '@leyline/engine';
 import {
   isTransformative,
   type DamageCalculatorDocument,
@@ -8,9 +9,8 @@ import {
 import { formatAnalysisProgressPhase } from '../../composables/analysis/use-analysis-worker';
 import type {
   ReverseDamageMatch,
-  ReverseDamageProgress,
   ReverseDamageResult,
-} from '../../domain/analysis/types';
+} from './types';
 import {
   damageGroupNames,
   damageNumber,
@@ -28,7 +28,7 @@ import GameIcon from '../../components/ui/GameIcon.vue';
 
 const props = defineProps<{
   running: boolean;
-  progress: ReverseDamageProgress | null;
+  progress: ReverseSearchProgress | null;
   result: ReverseDamageResult | null;
   targetDamage: number;
   expanded: boolean;

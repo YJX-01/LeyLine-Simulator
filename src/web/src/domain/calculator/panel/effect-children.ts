@@ -1,5 +1,5 @@
 import { definitionKey, type CalculationTraceNode, type StatKey } from '@leyline/schema';
-import { accountStatLabels } from '../../account/account-real';
+import { accountStatLabels } from '../../shared/workbench-labels';
 import { formatFormulaValue, type FormulaFormat, type FormulaNode } from '../../shared/formula-tree';
 import {
   traceNodeStatLabel,

@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { TIMELINE_SHORTCUT_DEFS } from '../../../domain/timeline/actions/timeline-shortcuts';
-import { useLibraryPreferencesStore } from '../../../stores/library/library-preferences';
+import { useTimelinePreferencesStore } from '../../../stores/axis/timeline-preferences';
 import ChoiceGroup from '../../ui/ChoiceGroup.vue';
 import TimelineShortcutEditor from './TimelineShortcutEditor.vue';
 import TimelineShortcutsDialog from './TimelineShortcutsDialog.vue';
 import '../../../styles/domain-settings.css';
 
-const preferences = useLibraryPreferencesStore();
+const preferences = useTimelinePreferencesStore();
 const dialogOpen = ref(false);
 const inlineExpanded = ref(false);
 

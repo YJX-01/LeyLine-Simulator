@@ -4,6 +4,8 @@ import {
   grantedResonances,
   parseEffectInstanceId,
   runDamageAnalysisWorkflow,
+  type AnalysisTargetSpec,
+  type DamageAnalysisWorkflowResult,
   type EffectAttributionTarget,
   type TraceEffectGroup,
 } from '@leyline/engine';
@@ -21,11 +23,7 @@ import {
   type CalculatorBuff,
   type CardTone,
 } from '../../domain/calculator';
-import type {
-  VisualizationAnalysisResult,
-  VisualizationOptions,
-  VisualizationTargetInput,
-} from '../../domain/analysis/types';
+import type { VisualizationOptions } from './types';
 
 type BuildGrant = ReturnType<typeof grantedBuildEffects>[number];
 
@@ -250,17 +248,17 @@ function resolveAttributionTargets(
 }
 
 function isDamageCalculatorDocument(
-  input: DamageCalculatorDocument | VisualizationTargetInput,
+  input: DamageCalculatorDocument | AnalysisTargetSpec,
 ): input is DamageCalculatorDocument {
   return 'kind' in input && input.kind === 'damage-calculator';
 }
 
 /** Run the complete visualization suite (marginals, attributions, multiplier diff, crit balance) for static or dynamic targets. */
 export function runVisualizationAnalysis(
-  input: DamageCalculatorDocument | VisualizationTargetInput,
+  input: DamageCalculatorDocument | AnalysisTargetSpec,
   options: VisualizationOptions,
-): VisualizationAnalysisResult {
-  let target: VisualizationTargetInput;
+): DamageAnalysisWorkflowResult {
+  let target: AnalysisTargetSpec;
   if (isDamageCalculatorDocument(input)) {
     if (!input.recordId) throw new Error('缺少待分析的伤害记录。');
     target = {

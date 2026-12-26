@@ -1,16 +1,15 @@
 <script setup lang="ts">
 import { computed, inject, ref, watch } from 'vue';
 import type {
-  DustInventoryRankResult,
-  DustPairOptionResult } from '@leyline/engine';
-import type { AccountArtifact } from '../../domain/account/account';
-import { formatExpected } from '../../domain/calculator';
-import type {
   DustGuaranteeTier,
+  DustInventoryRankResult,
+  DustPairOptionResult,
   DustRerollResult,
   OptimizerSetConstraint,
-  ProjectionTaskFor,
-} from './types';
+} from '@leyline/engine';
+import type { AccountArtifact } from '../../domain/account/account';
+import { formatExpected } from '../../domain/calculator';
+import type { ProjectionTaskFor } from './types';
 import ArtifactSummary from '../../components/account/artifacts/ArtifactSummary.vue';
 import EChartCanvas from '../../components/charts/EChartCanvas.vue';
 import { formatSharePct } from '../../components/charts/echarts-theme';

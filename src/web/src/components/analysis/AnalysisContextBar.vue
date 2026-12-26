@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue';
 import '../../styles/domain-analysis.css';
 import type { AccountArtifact } from '../../domain/account/account';
-import type { AnalysisSourceKind } from '../../domain/analysis/types';
+import type { AnalysisSourceKind, TimelineAnalysisScope } from '../../domain/analysis/types';
 import { damageNumber } from '../../domain/calculator/factors';
 import {
   damageVisualAttrs,
@@ -12,7 +12,6 @@ import {
 } from '../../domain/calculator';
 import { TIMELINE_MAX_MS, type TimelineDamageSelectionSummary } from '../../domain/timeline';
 import type { TimelineTimeRange } from '../../stores/axis/axis-editor';
-import type { TimelineAnalysisScope } from '../../stores/workspace/calculator-session';
 import ArtifactSetSummary from '../account/artifacts/ArtifactSetSummary.vue';
 import ChoiceGroup from '../ui/ChoiceGroup.vue';
 

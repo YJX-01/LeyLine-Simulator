@@ -42,7 +42,7 @@ import {
   resolveTimelineScopeRecordIds,
 } from '../../src/web/src/domain/analysis/target-derivation';
 import { runVisualizationAnalysis } from '../../src/web/src/features/analysis/visualization';
-import type { AnalysisWorkerRequest, AnalysisWorkerResponse } from '../../src/web/src/domain/analysis/worker-protocol';
+import type { AnalysisWorkerRequest, AnalysisWorkerResponse } from '../../src/web/src/workers/analysis.worker';
 import {
   applyCalculatorBuffs,
   calculatorBuffChoices,

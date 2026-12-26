@@ -6,7 +6,7 @@ import type {
   ReverseLockedHit,
   ReverseOrdinaryReaction,
   ReverseSearchEstimate,
-} from '../../domain/analysis/types';
+} from '@leyline/engine';
 import { damageGroupNames, reactionNames } from '../../domain/calculator';
 import { realElementLabel } from '../../domain/shared/workbench-labels';
 import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';

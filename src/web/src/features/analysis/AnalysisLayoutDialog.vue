@@ -5,7 +5,7 @@ import {
   moveAnalysisPanel,
   reorderAnalysisPanel,
   type AnalysisPanelId,
-} from '../../domain/analysis/panel-order';
+} from './panel-order';
 import WorkbenchDialog from '../../components/ui/WorkbenchDialog.vue';
 
 const props = defineProps<{

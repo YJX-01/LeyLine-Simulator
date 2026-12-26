@@ -8,8 +8,10 @@ import {
   type ArtifactPoolEntry,
   type ArtifactRollAnalyzer,
   type ProjectionArtifactInput,
+  type ProjectionProgress,
   type ProjectionWorkflowErrorCode,
   type ProjectionWorkflowRequest,
+  type ProjectionWorkflowResult,
   type ProjectionWorkflowTables,
 } from '@leyline/engine';
 import {
@@ -24,14 +26,12 @@ import type {
   FiveStarSubstatTierTable,
 } from '@leyline/schema';
 import type {
-  ProjectionProgressPayload,
   ProjectionTargetPayload,
   ProjectionTaskPayload,
-  ProjectionTaskResult,
 } from './types';
 
 interface ProjectionTaskCallbacks {
-  onProgress?: (progress: ProjectionProgressPayload) => void;
+  onProgress?: (progress: ProjectionProgress) => void;
   shouldAbort?: () => boolean;
 }
 
@@ -141,7 +141,7 @@ export function toProjectionArtifactInput(
 export function runProjectionTask(
   payload: ProjectionTaskPayload,
   callbacks?: ProjectionTaskCallbacks,
-): ProjectionTaskResult {
+): ProjectionWorkflowResult {
   const tables: ProjectionWorkflowTables = {
     probability: getArtifactProbabilityTable(),
     substatTiers: getFiveStarSubstatTiers(),

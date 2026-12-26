@@ -1,10 +1,10 @@
-import { defineStore } from 'pinia';
-import { computed, ref, shallowRef } from 'vue';
+import { defineStore, storeToRefs } from 'pinia';
+import { computed, ref, shallowRef, watch } from 'vue';
 import type { AxisResponse, Build, DamageCalculatorDocument, Project, StatKey } from '@leyline/schema';
 import type { TeamConfigurationRef } from '../../domain/account/team-members';
+import type { TimelineAnalysisScope } from '../../domain/analysis/types';
 import type { CalculatorBuff } from '../../domain/calculator/buffs';
-
-export type TimelineAnalysisScope = 'selection' | 'time-range' | 'objective' | 'all';
+import { useAccountLifecycleStore } from '../account/account-lifecycle';
 
 interface PendingTimelineAnalysisIntent {
   accountId: string;
@@ -33,29 +33,19 @@ export interface CalculatorSessionSnapshot {
 
 /** Bridge each account's active calculator draft to analysis pages as an isolated read-only session snapshot. */
 export const useCalculatorSessionStore = defineStore('calculator-session', () => {
-  const activeAccountId = ref('');
+  const accountLifecycle = useAccountLifecycleStore();
+  const { activeAccountId, evictedAccount, clearedAllSeq } = storeToRefs(accountLifecycle);
   const snapshots = shallowRef<Record<string, CalculatorSessionSnapshot>>({});
   const lastAccountId = ref('');
   const revision = ref(0);
-  const accountEpochs = ref<Record<string, number>>({});
-  const evictedAccount = shallowRef<{ id: string; seq: number }>();
-  const clearedAllSeq = ref(0);
   const pendingImport = shallowRef<{ accountId: string; document: DamageCalculatorDocument; seq: number }>();
   const pendingTimelineAnalysis = shallowRef<PendingTimelineAnalysisIntent>();
   let sequence = 0;
-
-  function setActiveAccountId(id: string) {
-    activeAccountId.value = id;
-  }
 
   const snapshot = computed(() => (lastAccountId.value ? snapshots.value[lastAccountId.value] : undefined));
 
   function snapshotFor(accountId: string): CalculatorSessionSnapshot | undefined {
     return accountId ? snapshots.value[accountId] : undefined;
-  }
-
-  function epochFor(accountId: string): number {
-    return accountEpochs.value[accountId] ?? 0;
   }
 
   function publish(data: Omit<CalculatorSessionSnapshot, 'revision'>) {
@@ -81,24 +71,26 @@ export const useCalculatorSessionStore = defineStore('calculator-session', () =>
     if (lastAccountId.value === accountId) lastAccountId.value = '';
   }
 
-  function evictAccount(accountId: string) {
-    clear(accountId);
-    if (pendingImport.value?.accountId === accountId) pendingImport.value = undefined;
-    if (pendingTimelineAnalysis.value?.accountId === accountId) pendingTimelineAnalysis.value = undefined;
-    accountEpochs.value = {
-      ...accountEpochs.value,
-      [accountId]: (accountEpochs.value[accountId] ?? 0) + 1,
-    };
-    evictedAccount.value = { id: accountId, seq: ++sequence };
-  }
+  watch(
+    evictedAccount,
+    entry => {
+      if (!entry) return;
+      clear(entry.id);
+      if (pendingImport.value?.accountId === entry.id) pendingImport.value = undefined;
+      if (pendingTimelineAnalysis.value?.accountId === entry.id) pendingTimelineAnalysis.value = undefined;
+    },
+    { flush: 'sync' },
+  );
 
-  function evictAll() {
-    clear();
-    pendingImport.value = undefined;
-    pendingTimelineAnalysis.value = undefined;
-    accountEpochs.value = {};
-    clearedAllSeq.value++;
-  }
+  watch(
+    clearedAllSeq,
+    () => {
+      clear();
+      pendingImport.value = undefined;
+      pendingTimelineAnalysis.value = undefined;
+    },
+    { flush: 'sync' },
+  );
 
   function requestImport(accountId: string, document: DamageCalculatorDocument) {
     if (!accountId) return;
@@ -142,13 +134,10 @@ export const useCalculatorSessionStore = defineStore('calculator-session', () =>
     clearedAllSeq,
     pendingImport,
     pendingTimelineAnalysis,
-    setActiveAccountId,
     snapshotFor,
-    epochFor,
+    epochFor: accountLifecycle.epochFor,
     publish,
     clear,
-    evictAccount,
-    evictAll,
     requestImport,
     consumePendingImport,
     requestTimelineAnalysis,

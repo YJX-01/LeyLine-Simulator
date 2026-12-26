@@ -11,7 +11,7 @@ import {
   type TimelineShortcutActionId,
   type TimelineShortcutDef,
 } from '../../../domain/timeline/actions/timeline-shortcuts';
-import { useLibraryPreferencesStore } from '../../../stores/library/library-preferences';
+import { useTimelinePreferencesStore } from '../../../stores/axis/timeline-preferences';
 import ChoiceGroup from '../../ui/ChoiceGroup.vue';
 import '../../../styles/domain-settings.css';
 
@@ -23,7 +23,7 @@ const props = withDefaults(defineProps<{
   showDebugger: true,
 });
 
-const preferences = useLibraryPreferencesStore();
+const preferences = useTimelinePreferencesStore();
 
 const recordingId = ref<TimelineShortcutActionId | null>(null);
 const debugActive = ref(false);

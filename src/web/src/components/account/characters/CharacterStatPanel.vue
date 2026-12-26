@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue';
 import '../../../styles/domain-account.css';
 import type { AttributePanel, Build, Element, StatKey } from '@leyline/schema';
-import { accountStatLabels } from '../../../domain/account/account-real';
+import { accountStatLabels } from '../../../domain/shared/workbench-labels';
 import { formatExactStatValue, formatGameStat } from '../../../domain/account/account-presentation';
 import type { CalculatorBuff } from '../../../domain/calculator/buffs';
 import type { FormulaNode } from '../../../domain/shared/formula-tree';

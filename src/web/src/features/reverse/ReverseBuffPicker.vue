@@ -19,7 +19,7 @@ import {
   type CalculatorBuffGroup,
 } from '../../domain/calculator';
 import { linkedBuffCards } from './reverse-damage';
-import type { ReverseBuffConstraint, ReverseBuffLockState } from '../../domain/analysis/types';
+import type { ReverseBuffConstraint, ReverseBuffLockState } from './types';
 import { buffEnumLabel } from '../../domain/shared/workbench-labels';
 import { unwrapReactivePlain } from '../../composables/ui/clone-reactive';
 import '../../styles/domain-calculator.css';

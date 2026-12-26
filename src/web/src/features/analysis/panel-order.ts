@@ -1,3 +1,8 @@
+import { storageKeyFor } from '@leyline/schema/version';
+import { defineStore } from 'pinia';
+import { ref, watch } from 'vue';
+import { purgeStalePreferences, readStorageJson, removeStorageKey, writeStorageJson } from '../../platform/local-storage';
+
 export type AnalysisPanelId =
   | 'composition'
   | 'evolution'
@@ -22,13 +27,14 @@ export const ANALYSIS_PANEL_DEFS: readonly AnalysisPanelDef[] = [
 ];
 
 const VALID_IDS = new Set<string>(ANALYSIS_PANEL_DEFS.map(def => def.id));
+const analysisPanelOrderKey = storageKeyFor('analysis-panel-order');
 
-export function defaultAnalysisPanelOrder(): AnalysisPanelId[] {
+function defaultAnalysisPanelOrder(): AnalysisPanelId[] {
   return ANALYSIS_PANEL_DEFS.map(def => def.id);
 }
 
 /** Normalize a stored panel order array, discarding unknown entries and appending any missing defaults. */
-export function normalizeAnalysisPanelOrder(raw: unknown): AnalysisPanelId[] {
+function normalizeAnalysisPanelOrder(raw: unknown): AnalysisPanelId[] {
   const defaults = defaultAnalysisPanelOrder();
   if (!Array.isArray(raw)) return defaults;
   const seen = new Set<AnalysisPanelId>();
@@ -80,3 +86,30 @@ export function reorderAnalysisPanel(
   next.splice(toIndex, 0, moved);
   return next;
 }
+
+function readAnalysisPanelOrder(): AnalysisPanelId[] {
+  const stored = readStorageJson(analysisPanelOrderKey);
+  if (!stored.exists || !stored.valid) return defaultAnalysisPanelOrder();
+  if (!Array.isArray(stored.value)) {
+    removeStorageKey(analysisPanelOrderKey);
+    return defaultAnalysisPanelOrder();
+  }
+  return normalizeAnalysisPanelOrder(stored.value);
+}
+
+export const useAnalysisPanelOrder = defineStore('analysis-panel-order', () => {
+  purgeStalePreferences();
+  const order = ref<AnalysisPanelId[]>(readAnalysisPanelOrder());
+  watch(order, value => writeStorageJson(analysisPanelOrderKey, value), { flush: 'sync' });
+  function setOrder(next: readonly AnalysisPanelId[]) {
+    order.value = normalizeAnalysisPanelOrder(next);
+  }
+  function resetOrder() {
+    order.value = defaultAnalysisPanelOrder();
+  }
+  return {
+    order,
+    setOrder,
+    resetOrder,
+  };
+});

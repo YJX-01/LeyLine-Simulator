@@ -1,13 +1,13 @@
 import type { InjectionKey, ComputedRef } from 'vue';
-import type { ArtifactSlot, OptimizerSetConstraint } from '@leyline/engine';
+import type { ArtifactGenerateResult, ArtifactSlot, OptimizerSetConstraint } from '@leyline/engine';
 import { loadCatalog } from '@leyline/game-data';
 import type { Build, StatKey, SubstatStatKey } from '@leyline/schema';
 import { accountSlotLabels, artifactItemToDisplayArtifact, type AccountArtifact } from '../../domain/account/account';
-import { accountMainStats, accountStatLabels } from '../../domain/account/account-real';
+import { accountMainStats } from '../../domain/account/account-real';
 import { physicalArtifact } from '../../domain/account/build-snapshot';
 import { compareReleaseNewest, releaseMetadata } from '../../domain/shared/catalog-release';
+import { accountStatLabels } from '../../domain/shared/workbench-labels';
 import type {
-  ArtifactGenerateResult,
   ProjectionRerollSubtab,
   ProjectionScopeMode,
   ProjectionTabId,

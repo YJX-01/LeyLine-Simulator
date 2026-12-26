@@ -377,12 +377,12 @@ function recordProductionChecks(path, content) {
     hotspots.jsonDeepCloneByDir[bucket] = (hotspots.jsonDeepCloneByDir[bucket] ?? 0) + cloneMatches.length;
     fail(path, `production code must not use JSON.parse(JSON.stringify) (${cloneMatches.length}); use clonePlain or structuredClone`);
   }
-  if (path.startsWith('src/web/src/') && path !== 'src/web/src/stores/library/library-preferences.ts') {
+  if (path.startsWith('src/web/src/') && path !== 'src/web/src/platform/local-storage.ts') {
     const lsMatches = content.match(/\blocalStorage\b/g);
     if (lsMatches) {
       hotspots.localStorageDomainCount += lsMatches.length;
       hotspots.localStorageDomainByFile[path] = lsMatches.length;
-      fail(path, `localStorage access is restricted to stores/library/library-preferences.ts (${lsMatches.length})`);
+      fail(path, `localStorage access is restricted to platform/local-storage.ts (${lsMatches.length})`);
     }
   }
   checkWebVueGates(path, content, webStyleState, fail);

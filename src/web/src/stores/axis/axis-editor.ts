@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import type { FloatingPanelPosition } from '../../composables/ui/use-floating-panel-drag';
-import { readAxisEditorPrefs, writeAxisEditorPrefs } from '../library/library-preferences';
+import { readAxisEditorPrefs, writeAxisEditorPrefs } from './timeline-preferences';
 import {
   clampFps,
   clampScale,

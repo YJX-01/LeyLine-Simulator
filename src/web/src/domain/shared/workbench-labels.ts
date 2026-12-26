@@ -1,5 +1,4 @@
-import { findBuildHit, matchingSceneHits, type SceneDefinition } from '@leyline/schema';
-import type { Project, QuantityUnit } from '@leyline/schema';
+import { findBuildHit, matchingSceneHits, type Project, type QuantityUnit, type SceneDefinition, type StatKey } from '@leyline/schema';
 const observedReactionNames = {
   quicken: '原激化',
   freeze: '冻结',
@@ -119,6 +118,29 @@ export const realStatLabels: Record<string, string> = {
   equipmentBaseHealingTick: '装备效果单次基础回复量',
 };
 export const realStatLabel = (key: string) => lookup(realStatLabels, key, '未识别属性');
+// Keep exact keys and trailing '%' suffixes: StatLabel.vue, StatPicker.vue, and effect-children.ts depend on them (distinct from realStatLabels).
+export const accountStatLabels: Record<StatKey, string> = {
+  hp: '生命值',
+  hpPercent: '生命值%',
+  attack: '攻击力',
+  attackPercent: '攻击力%',
+  defense: '防御力',
+  defensePercent: '防御力%',
+  critRate: '暴击率',
+  critDamage: '暴击伤害',
+  energyRecharge: '充能效率',
+  elementalMastery: '元素精通',
+  physicalBonus: '物理伤害加成',
+  anemoBonus: '风元素伤害加成',
+  geoBonus: '岩元素伤害加成',
+  electroBonus: '雷元素伤害加成',
+  hydroBonus: '水元素伤害加成',
+  pyroBonus: '火元素伤害加成',
+  cryoBonus: '冰元素伤害加成',
+  dendroBonus: '草元素伤害加成',
+  healingBonus: '治疗加成',
+};
+export const ratioStat = (stat: StatKey) => !['hp', 'attack', 'defense', 'elementalMastery'].includes(stat);
 export const realElementLabel = (key: string) => lookup({ physical: '物理', anemo: '风', geo: '岩', electro: '雷', hydro: '水', pyro: '火', cryo: '冰', dendro: '草' }, key, '未知元素');
 export const damageFamilyLabel = (key: string) => lookup({ ordinary: '普通直伤', 'stellar-swirl': '星扩散', 'stellar-conduct': '星超导',
   'lunar-charged': '月感电', 'lunar-bloom': '月绽放', 'lunar-crystallize': '月结晶', transformative: '剧变反应',

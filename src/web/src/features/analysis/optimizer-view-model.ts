@@ -3,7 +3,7 @@ import type { Build, StatKey } from '@leyline/schema';
 import { accountSlotLabels, accountSlots, type AccountArtifact, type AccountSlot } from '../../domain/account/account';
 import { formatExactStatValue } from '../../domain/account/account-presentation';
 import { accountMainStats } from '../../domain/account/account-real';
-import type { OptimizationCandidateView } from '../../domain/analysis/types';
+import type { OptimizationCandidateView } from './types';
 import { damageNumber, formatExpected } from '../../domain/calculator';
 
 export interface OptimizerSetOption {

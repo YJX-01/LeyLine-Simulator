@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import { computed, inject, ref, watch } from 'vue';
 import type {
-  ElixirOptionResult } from '@leyline/engine';
-import type {
   ElixirAnalysisResult,
-  ProjectionTaskFor,
-} from './types';
+  ElixirOptionResult,
+} from '@leyline/engine';
+import type { ProjectionTaskFor } from './types';
 import EChartCanvas from '../../components/charts/EChartCanvas.vue';
 import { formatSharePct } from '../../components/charts/echarts-theme';
 import SingleSelectPicker from '../../components/ui/SingleSelectPicker.vue';

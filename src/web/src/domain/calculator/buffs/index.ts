@@ -29,7 +29,7 @@ export function applyCalculatorBuffs(
   }
 }
 
-export type { BuffEffectPart, CalculatorBuff } from './labels';
+export type { BuffEffectPart, CalculatorBuff, QuickBuffOption } from './labels';
 export {
   buffDisplayName,
   buffFactNames,

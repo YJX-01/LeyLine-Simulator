@@ -1,8 +1,4 @@
 import { ref, shallowRef, toRaw, type ShallowRef } from 'vue';
-import type { OptimizerSetConstraint, OptimizerStatConstraints } from '@leyline/engine';
-import { getArtifactSet } from '@leyline/game-data';
-import type { AccountArtifact, ArtifactSetDefinition, Project } from '@leyline/schema';
-import type { AnalysisWorkerRequest } from '../../domain/analysis/worker-protocol';
 import type {
   ArtifactGenerateResult,
   DustInventoryRankResult,
@@ -11,11 +7,19 @@ import type {
   FarmingChannelConfig,
   FarmingEvolutionResult,
   FarmingRoiCompareResult,
-  ProjectionProgressPayload,
+  OptimizerSetConstraint,
+  OptimizerStatConstraints,
+  ProjectionProgress,
+  ProjectionWorkflowResult,
+  UpgradeDecisionResult,
+} from '@leyline/engine';
+import { getArtifactSet } from '@leyline/game-data';
+import type { AccountArtifact, ArtifactSetDefinition, Project } from '@leyline/schema';
+import type {
   ProjectionTargetPayload,
   ProjectionTaskPayload,
-  ProjectionTaskResult,
-  UpgradeDecisionResult,
+  ProjectionWorkerRequest,
+  ProjectionWorkerResponse,
 } from './types';
 import { unwrapReactivePlain } from '../../composables/ui/clone-reactive';
 import { createAnalysisWorkerSession } from '../../composables/analysis/use-analysis-worker';
@@ -180,9 +184,10 @@ export function useArtifactProjection(options?: UseArtifactProjectionOptions) {
   } satisfies Record<ProjectionSubkind, ShallowRef<unknown>>;
 
   const session = createAnalysisWorkerSession<
-    Extract<AnalysisWorkerRequest, { kind: 'projection' }>,
-    ProjectionTaskResult,
-    ProjectionProgressPayload
+    ProjectionWorkerRequest,
+    ProjectionWorkflowResult,
+    ProjectionProgress,
+    ProjectionWorkerResponse
   >({
     createWorker: options?.createWorker,
     workerErrorMessage: '圣遗物推演进程未完成，请重新计算。',
@@ -224,7 +229,7 @@ export function useArtifactProjection(options?: UseArtifactProjectionOptions) {
     session.dispose();
   }
 
-  async function run(input: ProjectionRunInput): Promise<ProjectionTaskResult | null> {
+  async function run(input: ProjectionRunInput): Promise<ProjectionWorkflowResult | null> {
     const taskId = session.nextTask({ phase: 'preparing', completed: 0, total: 1, ratio: 0 });
 
     let serializedBase: ProjectionRunInput;

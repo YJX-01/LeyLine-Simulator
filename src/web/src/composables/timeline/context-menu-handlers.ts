@@ -1,26 +1,24 @@
 import { resolveDamageRecordIdsInRange, resolveSelectedDamageRecordIds } from '@leyline/engine';
 import type { Ref } from 'vue';
+import type { QuickBuffOption } from '../../domain/calculator';
 import {
   defaultOverrideValueForVariable,
   editProjectBuff,
   editTimelineRecord,
   formatTimelineTime,
   listActorStateVariables,
+  nextStateOverrideId,
+  removeStateOverride,
   TIMELINE_MAX_MS,
+  updateStateOverride,
+  upsertStateOverrideInterval,
   type EditableLayerId,
   type ProjectedBuffBar,
   type ProjectedStateItem,
   type TimelineLayerId,
-  type TimelineQuickBuffOption,
   type TimelineRecordEdit,
   type TimelineTimeRange,
 } from '../../domain/timeline';
-import {
-  nextStateOverrideId,
-  removeStateOverride,
-  updateStateOverride,
-  upsertStateOverrideInterval,
-} from '../../domain/workbench/state-override';
 import type { TimelineEditorCommandActions, TimelineEditorSession, TimelineKeyboardShortcutsContext } from './keyboard-shortcuts';
 
 type ContextMenuOption = {
@@ -190,7 +188,7 @@ function buildStateContextMenu(
 
 function buildGlobalBuffLaneContextMenu(
   pos: { x: number; y: number },
-  state: { locked: boolean; canPaste: boolean; globalOptions: readonly TimelineQuickBuffOption[]; range: MenuRangeState },
+  state: { locked: boolean; canPaste: boolean; globalOptions: readonly QuickBuffOption[]; range: MenuRangeState },
   onSelect: (actionId: string) => void,
 ): ActiveContextMenu {
   const { locked, canPaste, globalOptions, range } = state;

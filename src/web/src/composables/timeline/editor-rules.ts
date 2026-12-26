@@ -1,9 +1,9 @@
 import type { Project, Value } from '@leyline/schema';
+import type { QuickBuffOption } from '../../domain/calculator';
 import type {
   ProjectedBuffBar,
   ProjectedStateItem,
   TimelineProjection,
-  TimelineQuickBuffOption,
 } from '../../domain/timeline';
 
 export function resolveNextActorStance(
@@ -46,7 +46,7 @@ export function resolveRangeSelectionIds(
 export function resolveBuffRecipientId(
   actors: readonly { id: string }[],
   activeActorId: string,
-  option: Pick<TimelineQuickBuffOption, 'globalKind' | 'recipientScope' | 'isHandoff' | 'actorId'>,
+  option: Pick<QuickBuffOption, 'globalKind' | 'recipientScope' | 'isHandoff' | 'actorId'>,
 ): string | undefined {
   const isRecipientScoped = !option.globalKind
     && (option.recipientScope === 'on-field' || option.recipientScope === 'specific');

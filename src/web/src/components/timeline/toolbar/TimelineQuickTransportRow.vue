@@ -5,7 +5,7 @@ import type {
   TimelineLayerId,
   TimelineShortcutActionId,
 } from '../../../domain/timeline';
-import { useLibraryPreferencesStore } from '../../../stores/library/library-preferences';
+import { useTimelinePreferencesStore } from '../../../stores/axis/timeline-preferences';
 import GameIcon from '../../ui/GameIcon.vue';
 
 const props = defineProps<{
@@ -22,7 +22,7 @@ const emit = defineEmits<{
   'open-settings': [];
 }>();
 
-const preferences = useLibraryPreferencesStore();
+const preferences = useTimelinePreferencesStore();
 
 const layerDefs: { id: TimelineLayerId; actionId: TimelineShortcutActionId; label: string; statIcon: string; desc: string }[] = [
   { id: 'action', actionId: 'layerAction', label: '动作', statIcon: 'attack', desc: '角色出招、切人与取消动作' },

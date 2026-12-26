@@ -1,58 +1,14 @@
 import { storageKeyFor } from '@leyline/schema/version';
-import {
-  defaultAnalysisPanelOrder,
-  normalizeAnalysisPanelOrder,
-  type AnalysisPanelId,
-} from '../../domain/analysis/panel-order';
-import { newAxisTiming } from '../../domain/timeline/actions/timeline-actions';
-import { parseAxisEditorPrefs, type AxisEditorPrefs } from '../../domain/timeline/editing/editor-state';
-import {
-  defaultTimelineShortcutBindings,
-  defaultTimelineShortcutSettings,
-  formatShortcutKeycap,
-  normalizeShortcutCombo,
-  TIMELINE_SHORTCUT_DEF_MAP,
-  TIMELINE_SHORTCUT_DEFS,
-  type TimelineShortcutActionId,
-  type TimelineShortcutSettings,
-} from '../../domain/timeline/actions/timeline-shortcuts';
-import { projectTimingSchema, type ProjectTimingSettings } from '@leyline/schema';
 import { defineStore } from 'pinia';
 import { computed, reactive, ref, watch, type Ref } from 'vue';
-import { purgeStaleLocalStorage, removeInvalidStorageKey } from '../../platform/local-cache-cleanup';
-
-function browserStorage(): Storage | undefined {
-  return typeof localStorage === 'undefined' ? undefined : localStorage;
-}
-
-function dropInvalidPreferenceKey(key: string): void {
-  removeInvalidStorageKey(key, browserStorage());
-}
-
-const axisEditorPrefsKey = storageKeyFor('axis-editor-prefs');
-
-export function readAxisEditorPrefs(): AxisEditorPrefs {
-  try {
-    const storage = browserStorage();
-    if (!storage) return {};
-    const raw = storage.getItem(axisEditorPrefsKey);
-    if (!raw) return {};
-    const parsed = parseAxisEditorPrefs(raw);
-    if (!parsed.valid) dropInvalidPreferenceKey(axisEditorPrefsKey);
-    return parsed.prefs;
-  } catch {
-    dropInvalidPreferenceKey(axisEditorPrefsKey);
-    return {};
-  }
-}
-
-export function writeAxisEditorPrefs(prefs: AxisEditorPrefs): void {
-  try {
-    browserStorage()?.setItem(axisEditorPrefsKey, JSON.stringify(prefs));
-  } catch {
-    /* Ignore quota errors for UI preferences. */
-  }
-}
+import {
+  purgeStalePreferences,
+  readStorageJson,
+  readStorageString,
+  removeStorageKey,
+  writeStorageJson,
+  writeStorageString,
+} from '../../platform/local-storage';
 
 export const configurationSortDefaults = { key: 'rolls', direction: 'desc' } as const;
 export const teamSortDefaults = { key: 'saved', direction: 'asc' } as const;
@@ -136,32 +92,17 @@ const libraryPageRowDefaults = {
 
 type InventoryDensity = 'relaxed' | 'compact';
 const inventoryDensityKey = storageKeyFor('inventory-density');
+const libraryPageRowsKey = storageKeyFor('library-page-rows');
 
 function readInventoryDensity(): InventoryDensity {
-  try {
-    const saved = browserStorage()?.getItem(inventoryDensityKey) ?? null;
-    if (saved === 'relaxed') return 'relaxed';
-    if (saved !== null && saved !== 'compact') dropInvalidPreferenceKey(inventoryDensityKey);
-  } catch {
-    dropInvalidPreferenceKey(inventoryDensityKey);
-  }
+  const saved = readStorageString(inventoryDensityKey);
+  if (saved === 'relaxed') return 'relaxed';
+  if (saved !== null && saved !== 'compact') removeStorageKey(inventoryDensityKey);
   return 'compact';
 }
 
 export type LibraryPageRows = { -readonly [Key in keyof typeof libraryPageRowDefaults]: number };
 export const maximumLibraryPageRows = 50;
-
-export interface AxisAutosaveSettings {
-  enabled: boolean;
-  intervalSeconds: number;
-}
-
-const axisAutosaveDefaults: Readonly<AxisAutosaveSettings> = {
-  enabled: true,
-  intervalSeconds: 300,
-};
-export const minAxisAutosaveSeconds = 60;
-export const maxAxisAutosaveSeconds = 3600;
 
 function createCharacterLibraryState(): CharacterLibraryViewState {
   return {
@@ -240,192 +181,32 @@ export function bindLibraryFilter<T extends object, K extends keyof T>(
 
 function readRows(): LibraryPageRows {
   const rows: LibraryPageRows = { ...libraryPageRowDefaults };
-  const rowsKey = storageKeyFor('library-page-rows');
-  try {
-    const raw = browserStorage()?.getItem(rowsKey) ?? null;
-    if (raw === null) return rows;
-    const saved: unknown = JSON.parse(raw);
-    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) {
-      dropInvalidPreferenceKey(rowsKey);
-      return rows;
+  const stored = readStorageJson(libraryPageRowsKey);
+  if (!stored.exists || !stored.valid) return rows;
+  if (!stored.value || typeof stored.value !== 'object' || Array.isArray(stored.value)) {
+    removeStorageKey(libraryPageRowsKey);
+    return rows;
+  }
+  for (const key of Object.keys(rows) as (keyof LibraryPageRows)[]) {
+    const value = (stored.value as Record<string, unknown>)[key];
+    if (typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= maximumLibraryPageRows) {
+      rows[key] = value;
     }
-    for (const key of Object.keys(rows) as (keyof LibraryPageRows)[]) {
-      const value = (saved as Record<string, unknown>)[key];
-      if (typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= maximumLibraryPageRows) {
-        rows[key] = value;
-      }
-    }
-  } catch {
-    dropInvalidPreferenceKey(rowsKey);
   }
   return rows;
 }
 
-function readAxisAutosave(): AxisAutosaveSettings {
-  const settings: AxisAutosaveSettings = { ...axisAutosaveDefaults };
-  const autosaveKey = storageKeyFor('axis-autosave');
-  try {
-    const raw = browserStorage()?.getItem(autosaveKey) ?? null;
-    if (raw === null) return settings;
-    const saved: unknown = JSON.parse(raw);
-    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) {
-      dropInvalidPreferenceKey(autosaveKey);
-      return settings;
-    }
-    const record = saved as Record<string, unknown>;
-    if (typeof record.enabled === 'boolean') settings.enabled = record.enabled;
-    if (
-      typeof record.intervalSeconds === 'number'
-      && Number.isInteger(record.intervalSeconds)
-      && record.intervalSeconds >= minAxisAutosaveSeconds
-      && record.intervalSeconds <= maxAxisAutosaveSeconds
-    ) {
-      settings.intervalSeconds = record.intervalSeconds;
-    }
-  } catch {
-    dropInvalidPreferenceKey(autosaveKey);
-  }
-  return settings;
-}
-
-function readTimelineTiming(): { settings: ProjectTimingSettings; hasSaved: boolean } {
-  const timingKey = storageKeyFor('timeline-timing');
-  try {
-    const raw = browserStorage()?.getItem(timingKey);
-    if (!raw) return { settings: newAxisTiming(), hasSaved: false };
-    const parsed = projectTimingSchema.safeParse(JSON.parse(raw));
-    if (parsed.success) return { settings: newAxisTiming(parsed.data), hasSaved: true };
-    dropInvalidPreferenceKey(timingKey);
-  } catch {
-    dropInvalidPreferenceKey(timingKey);
-  }
-  return { settings: newAxisTiming(), hasSaved: false };
-}
-
-function readTimelineShortcuts(): TimelineShortcutSettings {
-  const defaults = defaultTimelineShortcutSettings();
-  const shortcutsKey = storageKeyFor('timeline-shortcuts');
-  try {
-    const raw = browserStorage()?.getItem(shortcutsKey);
-    if (!raw) return defaults;
-    const saved = JSON.parse(raw) as unknown;
-    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) {
-      dropInvalidPreferenceKey(shortcutsKey);
-      return defaults;
-    }
-    const record = saved as Record<string, unknown>;
-    if (typeof record.enabled === 'boolean') defaults.enabled = record.enabled;
-    if (typeof record.showBadges === 'boolean') defaults.showBadges = record.showBadges;
-    if (record.bindings && typeof record.bindings === 'object' && !Array.isArray(record.bindings)) {
-      const savedBindings = record.bindings as Record<string, unknown>;
-      for (const def of TIMELINE_SHORTCUT_DEFS) {
-        const value = savedBindings[def.id];
-        if (typeof value === 'string') {
-          defaults.bindings[def.id] = value === '' ? '' : (normalizeShortcutCombo(value) || def.defaultKey);
-        }
-      }
-      // Migrate legacy default fitScale ('F') to 'L' when toggleInspectorCollapse was introduced on 'F'.
-      if (savedBindings.toggleInspectorCollapse === undefined && defaults.bindings.fitScale === 'F') {
-        defaults.bindings.fitScale = 'L';
-      }
-    }
-  } catch {
-    dropInvalidPreferenceKey(shortcutsKey);
-  }
-  return defaults;
-}
-
-function readAnalysisPanelOrder(): AnalysisPanelId[] {
-  const key = storageKeyFor('analysis-panel-order');
-  try {
-    const raw = browserStorage()?.getItem(key) ?? null;
-    if (raw === null) return defaultAnalysisPanelOrder();
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) {
-      dropInvalidPreferenceKey(key);
-      return defaultAnalysisPanelOrder();
-    }
-    return normalizeAnalysisPanelOrder(parsed);
-  } catch {
-    dropInvalidPreferenceKey(key);
-    return defaultAnalysisPanelOrder();
-  }
-}
-
-function writeStorageJson(key: string, value: unknown): void {
-  try {
-    browserStorage()?.setItem(key, JSON.stringify(value));
-  } catch {
-    /* Keep the in-memory preference. */
-  }
-}
-
 export const useLibraryPreferencesStore = defineStore('library-preferences', () => {
-  purgeStaleLocalStorage(browserStorage());
+  purgeStalePreferences();
   const accounts = reactive<Record<string, AccountLibraryViewState>>({});
   const rows = ref<LibraryPageRows>(readRows());
   const inventoryDensity = ref<InventoryDensity>(readInventoryDensity());
-  const axisAutosave = ref<AxisAutosaveSettings>(readAxisAutosave());
-  const initialTiming = readTimelineTiming();
-  const timelineTiming = ref<ProjectTimingSettings>(initialTiming.settings);
-  const hasSavedTimelineTiming = ref<boolean>(initialTiming.hasSaved);
-  const timelineShortcuts = ref<TimelineShortcutSettings>(readTimelineShortcuts());
-  const analysisPanelOrder = ref<AnalysisPanelId[]>(readAnalysisPanelOrder());
 
-  watch(rows, value => writeStorageJson(storageKeyFor('library-page-rows'), value), { deep: true, flush: 'sync' });
-  watch(inventoryDensity, value => {
-    try {
-      browserStorage()?.setItem(inventoryDensityKey, value);
-    } catch {
-      /* Display preferences never block editing. */
-    }
-  });
-  watch(axisAutosave, value => writeStorageJson(storageKeyFor('axis-autosave'), value), { deep: true, flush: 'sync' });
-  watch(timelineShortcuts, value => writeStorageJson(storageKeyFor('timeline-shortcuts'), value), { deep: true, flush: 'sync' });
-  watch(analysisPanelOrder, value => writeStorageJson(storageKeyFor('analysis-panel-order'), value), { flush: 'sync' });
+  watch(rows, value => writeStorageJson(libraryPageRowsKey, value), { deep: true, flush: 'sync' });
+  watch(inventoryDensity, value => writeStorageString(inventoryDensityKey, value));
 
-  function setTimelineTiming(next: ProjectTimingSettings) {
-    const parsed = projectTimingSchema.parse(next);
-    timelineTiming.value = newAxisTiming(parsed);
-    hasSavedTimelineTiming.value = true;
-    writeStorageJson(storageKeyFor('timeline-timing'), timelineTiming.value);
-  }
-  function resetTimelineTiming() {
-    timelineTiming.value = newAxisTiming();
-    hasSavedTimelineTiming.value = false;
-    try {
-      browserStorage()?.removeItem(storageKeyFor('timeline-timing'));
-    } catch {
-      /* Ignore storage errors. */
-    }
-  }
-  function setTimelineShortcut(actionId: TimelineShortcutActionId, combo: string) {
-    timelineShortcuts.value.bindings[actionId] = combo === '' ? '' : normalizeShortcutCombo(combo);
-  }
-  function resetTimelineShortcut(actionId: TimelineShortcutActionId) {
-    timelineShortcuts.value.bindings[actionId] = TIMELINE_SHORTCUT_DEF_MAP[actionId].defaultKey;
-  }
-  function resetTimelineShortcuts() {
-    timelineShortcuts.value = defaultTimelineShortcutSettings();
-  }
-  function resetTimelineShortcutBindings() {
-    timelineShortcuts.value.bindings = defaultTimelineShortcutBindings();
-  }
-  function shortcutKeycap(actionId: TimelineShortcutActionId): string {
-    if (!timelineShortcuts.value.showBadges) return '';
-    return formatShortcutKeycap(timelineShortcuts.value.bindings[actionId] ?? '');
-  }
   function resetRows() {
     rows.value = { ...libraryPageRowDefaults };
-  }
-  function resetAxisAutosave() {
-    axisAutosave.value = { ...axisAutosaveDefaults };
-  }
-  function setAnalysisPanelOrder(next: readonly AnalysisPanelId[]) {
-    analysisPanelOrder.value = normalizeAnalysisPanelOrder(next);
-  }
-  function resetAnalysisPanelOrder() {
-    analysisPanelOrder.value = defaultAnalysisPanelOrder();
   }
   function forAccount(id: string): AccountLibraryViewState {
     accounts[id] ??= createAccountLibraryViewState();
@@ -441,21 +222,6 @@ export const useLibraryPreferencesStore = defineStore('library-preferences', () 
     rows,
     resetRows,
     inventoryDensity,
-    axisAutosave,
-    resetAxisAutosave,
-    timelineTiming,
-    hasSavedTimelineTiming,
-    setTimelineTiming,
-    resetTimelineTiming,
-    timelineShortcuts,
-    setTimelineShortcut,
-    resetTimelineShortcut,
-    resetTimelineShortcuts,
-    resetTimelineShortcutBindings,
-    shortcutKeycap,
-    analysisPanelOrder,
-    setAnalysisPanelOrder,
-    resetAnalysisPanelOrder,
     forAccount,
     resetFiltersForAccount,
   };

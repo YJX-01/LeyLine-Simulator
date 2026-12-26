@@ -11,13 +11,13 @@ import {
   type PaletteActionChoice,
   type PaletteKeySlot,
   type PaletteSlotId,
-  type TimelineQuickBuffOption,
   type TimelineQuickDamageOption,
   type TimelineShortcutActionId,
   type TimeUnit,
 } from '../../../domain/timeline';
+import type { QuickBuffOption } from '../../../domain/calculator';
 import { realElementLabel } from '../../../domain/shared/workbench-labels';
-import { useLibraryPreferencesStore } from '../../../stores/library/library-preferences';
+import { useTimelinePreferencesStore } from '../../../stores/axis/timeline-preferences';
 
 const props = withDefaults(defineProps<{
   project: Project;
@@ -29,7 +29,7 @@ const props = withDefaults(defineProps<{
   fps?: number;
   actionPalette?: ActorActionPalette | null;
   quickDamages: readonly TimelineQuickDamageOption[];
-  quickBuffs: readonly TimelineQuickBuffOption[];
+  quickBuffs: readonly QuickBuffOption[];
   quickStates?: readonly ActorStateVariableOption[];
 }>(), {
   timeUnit: 's',
@@ -42,7 +42,7 @@ const emit = defineEmits<{
   'status-hint': [message: string];
   'record-damage-choice': [option: TimelineQuickDamageOption];
   'open-damage-picker': [];
-  'record-buff-choice': [option: TimelineQuickBuffOption];
+  'record-buff-choice': [option: QuickBuffOption];
   'open-buff-picker': [];
   'open-monster-editor': [];
   'record-particle-pickup': [source: string, effect?: string];
@@ -51,7 +51,7 @@ const emit = defineEmits<{
   'open-state-picker': [];
 }>();
 
-const preferences = useLibraryPreferencesStore();
+const preferences = useTimelinePreferencesStore();
 const energyReading = ref<number | ''>('');
 const paletteRootRef = ref<HTMLElement>();
 
@@ -360,7 +360,7 @@ function damageOptionTooltip(option: TimelineQuickDamageOption, index: number): 
   return lines.join('\n');
 }
 
-function buffOptionTooltip(option: TimelineQuickBuffOption, index: number): string {
+function buffOptionTooltip(option: QuickBuffOption, index: number): string {
   const key = slotKeycap(index, option.shortcutKey);
   return `${option.label}${key ? `\n快捷键 ${key}` : ''}\n${option.display.summary}`;
 }

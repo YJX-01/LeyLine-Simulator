@@ -1,7 +1,7 @@
 import type { ArtifactMainTable, StatKey } from '@leyline/schema';
 import monaSetAliases from 'virtual:leyline-display/mona-set-aliases';
 import type { AccountArtifact, AccountSlot, LocalAccount } from '../account/account';
-import { ratioStat } from '../account/account-real';
+import { ratioStat } from '../shared/workbench-labels';
 
 type MonaPosition = 'flower' | 'feather' | 'sand' | 'cup' | 'head';
 

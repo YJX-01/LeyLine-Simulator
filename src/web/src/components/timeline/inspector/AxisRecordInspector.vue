@@ -28,7 +28,7 @@ import {
   recordLabel,
   timelineLayerLabels,
 } from '../../../domain/shared/workbench-labels';
-import { useLibraryPreferencesStore } from '../../../stores/library/library-preferences';
+import { useTimelinePreferencesStore } from '../../../stores/axis/timeline-preferences';
 import CalculatorBuffPicker from '../../calculator/CalculatorBuffPicker.vue';
 import CloseButton from '../../ui/CloseButton.vue';
 import DisclosureHeading from '../../ui/DisclosureHeading.vue';
@@ -97,7 +97,7 @@ const emit = defineEmits<{
   'clear-time-range': [];
 }>();
 
-const preferences = useLibraryPreferencesStore();
+const preferences = useTimelinePreferencesStore();
 const deleteKey = computed(() => preferences.shortcutKeycap('delete'));
 const collapseKey = computed(() => preferences.shortcutKeycap('toggleInspectorCollapse'));
 const panelRef = ref<HTMLElement>();

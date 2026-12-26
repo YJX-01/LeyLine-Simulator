@@ -8,7 +8,7 @@ import {
   buildTimelineHierarchy,
   buildTimelineSankey,
   type TimelineCompositionDimension,
-} from '../../domain/analysis/chart-composition';
+} from './charts/chart-composition';
 import { formatExpected } from '../../domain/calculator';
 import type { FormulaNode } from '../../domain/shared/formula-tree';
 import type { TimelineDamageSelectionSummary } from '../../domain/timeline';
@@ -19,7 +19,7 @@ import {
   buildSunburstOption,
   buildTreemapOption,
   formatZoneCenterValue,
-} from '../../components/charts/composition-options';
+} from './charts/composition-options';
 import { formatCompactDamage } from '../../components/charts/echarts-theme';
 import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';
 

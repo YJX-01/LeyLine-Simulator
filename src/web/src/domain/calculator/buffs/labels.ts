@@ -1,3 +1,4 @@
+import type { DefinitionRef } from '@leyline/schema';
 import type { BuffRecipientScope, CalculatorBuffEvaluationEntry, CalculatorFactSetting } from '@leyline/engine';
 import { damageFamilyLabel, realElementLabel, realStatLabels } from '../../shared/workbench-labels';
 
@@ -291,4 +292,35 @@ export interface CalculatorBuff extends CalculatorBuffEvaluationEntry {
   modifierSpecs?: BuffModifierSpec[];
   effectParts?: BuffEffectPart[];
   icon: { kind: 'characters' | 'weapons' | 'artifacts' | 'skills' | 'constellations' | 'elements' | 'buffs'; id: string };
+}
+
+export interface QuickBuffOption {
+  key: string;
+  actorId: string;
+  actorName: string;
+  ref: DefinitionRef;
+  effectIdentity: DefinitionRef;
+  label: string;
+  globalKind?: 'resonance' | 'gleam' | 'scene' | 'field';
+  triggerKind: 'event' | 'conditional';
+  recipientScope: BuffRecipientScope;
+  durationMs?: number;
+  defaultDurationMs: number;
+  isHandoff?: boolean;
+  stacks?: { key: string; max: number };
+  shortcutKey?: string;
+  display: {
+    name: string;
+    alias?: string;
+    code?: string;
+    note?: string;
+    target: string;
+    effectParts: BuffEffectPart[];
+    icon: CalculatorBuff['icon'];
+    originLabel: string;
+    originTag: string;
+    originKind: 'character' | 'weapon' | 'set' | 'public';
+    valueText: string;
+    summary: string;
+  };
 }

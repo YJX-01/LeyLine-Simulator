@@ -2,7 +2,8 @@ import { clonePlain } from '@leyline/engine';
 import {persistArtifactRolls} from '../account/artifact-rolls';
 import { artifactItemSchema, artifactMaxLevel, type ArtifactMainTable, type ArtifactRarity, type StatKey } from '@leyline/schema';
 import { accountSlotLabels, cloneAccount, parseAccount, type AccountArtifact, type AccountSlot, type LocalAccount } from '../account/account';
-import { accountMainStats, ratioStat, validateAccountArtifact } from '../account/account-real';
+import { accountMainStats, validateAccountArtifact } from '../account/account-real';
+import { ratioStat } from '../shared/workbench-labels';
 
 const slotMap = { flower: 'flower', feather: 'plume', plume: 'plume', sand: 'sands', sands: 'sands', cup: 'goblet', goblet: 'goblet', head: 'circlet', circlet: 'circlet' } as const;
 const groups = ['flower', 'feather', 'sand', 'cup', 'head'] as const;

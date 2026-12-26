@@ -8,8 +8,8 @@ import {
   type BuffOriginFilter,
   type CalculatorBuff,
   type CalculatorBuffCard,
+  type QuickBuffOption,
 } from '../../domain/calculator';
-import type { TimelineQuickBuffOption } from '../../domain/timeline';
 import {
   BUFF_ACTIVE_STATE_OPTIONS,
   BUFF_DURATION_OPTIONS,
@@ -41,7 +41,7 @@ const props = withDefaults(defineProps<{
   mainPageFactKeys?: Set<string>;
   realResult?: DamageResult;
   actorPanels?: ReadonlyMap<string, AttributePanel>;
-  timelineChoices?: readonly TimelineQuickBuffOption[];
+  timelineChoices?: readonly QuickBuffOption[];
   activeActorId?: string;
   preferGlobal?: boolean;
   cursorMs?: number;
@@ -68,7 +68,7 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   apply: [changes: Map<string, boolean>, damage: DamageRequest];
-  'select-timeline': [choice: TimelineQuickBuffOption, options?: { startMs?: number; durationMs?: number }];
+  'select-timeline': [choice: QuickBuffOption, options?: { startMs?: number; durationMs?: number }];
   close: [];
 }>();
 
@@ -139,13 +139,13 @@ const visibleGroups = computed(() => (
   isTimelineMode.value
     ? visibleTimelineGroups.value.map(group => ({
         id: group.id, label: group.label, expanded: group.expanded, count: group.items.length,
-        items: group.items as readonly (CalculatorBuffCard | TimelineQuickBuffOption)[],
-        timeline: group.items as readonly TimelineQuickBuffOption[], calc: [] as readonly CalculatorBuffCard[],
+        items: group.items as readonly (CalculatorBuffCard | QuickBuffOption)[],
+        timeline: group.items as readonly QuickBuffOption[], calc: [] as readonly CalculatorBuffCard[],
       }))
     : visibleCalcGroups.value.map(group => ({
         id: group.id, label: group.label, expanded: group.expanded, count: group.cards.length,
-        items: group.cards as readonly (CalculatorBuffCard | TimelineQuickBuffOption)[],
-        timeline: [] as readonly TimelineQuickBuffOption[], calc: group.cards as readonly CalculatorBuffCard[],
+        items: group.cards as readonly (CalculatorBuffCard | QuickBuffOption)[],
+        timeline: [] as readonly QuickBuffOption[], calc: group.cards as readonly CalculatorBuffCard[],
       }))
 ));
 
@@ -156,7 +156,7 @@ function clearGroupAndStateFilters() {
   activeStateFilter.value = 'all';
 }
 
-function selectTimelineChoice(item: TimelineQuickBuffOption) {
+function selectTimelineChoice(item: QuickBuffOption) {
   emit('select-timeline', item, parseTimelineInterval());
 }
 

@@ -17,7 +17,9 @@ import {
   type ReverseBuffAtom,
   type ReverseBuffChoice,
   type ReverseBuffLock,
+  type ReverseLockedHit,
   type ReverseScenarioSpec,
+  type ReverseSearchEstimate,
   type ReverseSearchProgress,
   type ReverseWorkflowMatch,
 } from '@leyline/engine';
@@ -53,9 +55,7 @@ import type {
   ReverseDamageInput,
   ReverseDamageMatch,
   ReverseDamageResult,
-  ReverseLockedHit,
-  ReverseSearchEstimate,
-} from '../../domain/analysis/types';
+} from './types';
 
 interface ReverseDamageHooks {
   onProgress?: (progress: ReverseSearchProgress) => void;

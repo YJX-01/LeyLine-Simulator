@@ -8,7 +8,7 @@ import { assertTimelineLayersUnlocked, removeTimelineBuffsForActor } from '../..
 import { matchesAxisTask, pendingAxisResult, type AxisRequest, type AxisResponse } from '../../domain/workbench/axis-task';
 import { createEmptyProject, importProject } from '../../domain/workbench/project-mutations';
 import { useAccountStore } from '../account/account';
-import { useLibraryPreferencesStore } from '../library/library-preferences';
+import { useTimelinePreferencesStore } from './timeline-preferences';
 import { useCalculatorSessionStore } from '../workspace/calculator-session';
 import { useAxisEditorStore, type AxisEditorSessionSnapshot } from './axis-editor';
 import { cloneProjectShallowHeavy, fastProjectSignature, markHeavySubtreesRaw } from './signature';
@@ -279,7 +279,7 @@ function expandAddedActions(
 export const useAxisWorkspaceStore = defineStore('axis-workspace', () => {
   const accountStore = useAccountStore();
   const calculatorSession = useCalculatorSessionStore();
-  const preferences = useLibraryPreferencesStore();
+  const preferences = useTimelinePreferencesStore();
   const editor = useAxisEditorStore();
   let currentAccountId = accountStore.account.id;
   const accountSessions = new Map<string, AccountAxisSession>();

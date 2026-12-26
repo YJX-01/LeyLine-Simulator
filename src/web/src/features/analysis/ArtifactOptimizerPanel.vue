@@ -2,6 +2,8 @@
 import { computed, onMounted, reactive, ref, shallowRef, watch } from 'vue';
 import {
   inferFixedSetConstraint,
+  type AnalysisTargetSpec,
+  type OptimizationActorSpec,
   type OptimizerSearchMode,
   type OptimizerSetConstraint,
 } from '@leyline/engine';
@@ -16,9 +18,7 @@ import type {
   ArtifactOptimizationResult,
   OptimizationCandidateView,
   OptimizerInventoryFilter,
-  TeamActorOptimizationOption,
-  VisualizationTargetInput,
-} from '../../domain/analysis/types';
+} from './types';
 import { compareReleaseNewest, releaseMetadata } from '../../domain/shared/catalog-release';
 import OptimizerConstraintsForm from './OptimizerConstraintsForm.vue';
 import OptimizerResultsList from './OptimizerResultsList.vue';
@@ -41,7 +41,7 @@ import {
 
 const props = withDefaults(defineProps<{
   document?: DamageCalculatorDocument | null;
-  timelineTarget?: VisualizationTargetInput | null;
+  timelineTarget?: AnalysisTargetSpec | null;
   targetSignature?: string;
   preferredActorId?: string;
   inventory: readonly AccountArtifact[];
@@ -380,7 +380,7 @@ async function startOptimization() {
   };
 
   if (isTimelineMode.value && props.timelineTarget && isTeamOptimizationActive.value) {
-    const teamActors: TeamActorOptimizationOption[] = timelineBuiltActors.value
+    const teamActors: OptimizationActorSpec[] = timelineBuiltActors.value
       .filter(actor => selectedTeamActorIds.value.includes(actor.id))
       .map(actor => {
         const statConstraints = parseStatConstraints(

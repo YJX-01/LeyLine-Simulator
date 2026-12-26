@@ -6,6 +6,7 @@ export * from './actions/timeline-shortcuts';
 export * from './editing/buff-edit';
 export * from './editing/editor-state';
 export * from './editing/record-edit';
+export * from './editing/state-override';
 export type {
   InspectorBuffIconSummary,
   InspectorCaptureSpec,

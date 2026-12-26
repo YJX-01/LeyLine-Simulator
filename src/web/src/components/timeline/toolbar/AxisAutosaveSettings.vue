@@ -5,11 +5,11 @@ import NumberStepper from '../../ui/NumberStepper.vue';
 import {
   maxAxisAutosaveSeconds,
   minAxisAutosaveSeconds,
-  useLibraryPreferencesStore,
-} from '../../../stores/library/library-preferences';
+  useTimelinePreferencesStore,
+} from '../../../stores/axis/timeline-preferences';
 import '../../../styles/domain-settings.css';
 
-const preferences = useLibraryPreferencesStore();
+const preferences = useTimelinePreferencesStore();
 const minMinutes = Math.round(minAxisAutosaveSeconds / 60);
 const maxMinutes = Math.round(maxAxisAutosaveSeconds / 60);
 

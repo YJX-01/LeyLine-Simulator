@@ -14,13 +14,13 @@ import {
   type PaletteSlotId,
   type TimelineLayerId,
   type TimelineOrientation,
-  type TimelineQuickBuffOption,
   type TimelineQuickDamageOption,
   type TimelineShortcutActionId,
   type TimeUnit,
 } from '../../../domain/timeline';
+import type { QuickBuffOption } from '../../../domain/calculator';
 import { realElementLabel } from '../../../domain/shared/workbench-labels';
-import { useLibraryPreferencesStore } from '../../../stores/library/library-preferences';
+import { useTimelinePreferencesStore } from '../../../stores/axis/timeline-preferences';
 import ChoiceGroup from '../../ui/ChoiceGroup.vue';
 import GameIcon from '../../ui/GameIcon.vue';
 import TimelineInputModePicker from './TimelineInputModePicker.vue';
@@ -45,7 +45,7 @@ const props = defineProps<{
   comboStep: number;
   actionPalette?: ActorActionPalette | null;
   quickDamages: readonly TimelineQuickDamageOption[];
-  quickBuffs: readonly TimelineQuickBuffOption[];
+  quickBuffs: readonly QuickBuffOption[];
   quickStates?: readonly ActorStateVariableOption[];
 }>();
 
@@ -56,7 +56,7 @@ const emit = defineEmits<{
   'status-hint': [message: string];
   'record-damage-choice': [option: TimelineQuickDamageOption];
   'open-damage-picker': [];
-  'record-buff-choice': [option: TimelineQuickBuffOption];
+  'record-buff-choice': [option: QuickBuffOption];
   'open-buff-picker': [];
   'open-monster-editor': [];
   'record-particle-pickup': [source: string, effect?: string];
@@ -79,7 +79,7 @@ const emit = defineEmits<{
   'open-team-picker': [];
 }>();
 
-const preferences = useLibraryPreferencesStore();
+const preferences = useTimelinePreferencesStore();
 const modePickerRef = ref<InstanceType<typeof TimelineInputModePicker>>();
 const paletteRef = ref<InstanceType<typeof TimelineQuickInputPalette>>();
 const timePopOpen = ref(false);

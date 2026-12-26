@@ -2,7 +2,7 @@ import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import { projectSchema, type Project } from '@leyline/schema';
 import { readTeamSlots, teamNameLimit, type SavedTeam, type TeamSlot } from '../../domain/account/team-members';
-import { useCalculatorSessionStore } from '../workspace/calculator-session';
+import { useAccountLifecycleStore } from '../account/account-lifecycle';
 
 export { teamNameLimit, type SavedTeam };
 
@@ -66,7 +66,7 @@ export const useSavedTeamsStore = defineStore('saved-teams', () => {
     snapshot.objective = {};
     const slots = readTeamSlots(roster ?? original?.slots, snapshot);
     const ownerAccountId = accountId ?? original?.accountId ?? inferTeamAccountId(slots, snapshot)
-      ?? (useCalculatorSessionStore().activeAccountId || undefined);
+      ?? (useAccountLifecycleStore().activeAccountId || undefined);
     return writeTeam({
       ...original,
       id: original?.id ?? crypto.randomUUID(),

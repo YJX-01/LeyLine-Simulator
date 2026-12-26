@@ -1,14 +1,13 @@
 import type { ComputedRef, Ref, ShallowRef } from 'vue';
-import type { RollTierMode } from '@leyline/engine';
+import type { DamageAnalysisWorkflowResult, RollTierMode } from '@leyline/engine';
 import type { AxisResponse, Build, DamageCalculatorDocument, EvaluationResult, Project } from '@leyline/schema';
 import type { useCalculatorEvaluation } from '../../composables/calculator/use-calculator-evaluation';
 import type { AccountCharacter } from '../../domain/account/account';
 import type {
-  OptimizationCandidateView,
   TimelineAnalysisScope,
   TimelineAnalysisTimeRange,
-  VisualizationAnalysisResult,
 } from '../../domain/analysis/types';
+import type { OptimizationCandidateView } from './types';
 import type { TimelineDamageSelectionSummary } from '../../domain/timeline';
 import type { useAccountStore } from '../../stores/account/account';
 import type { useArtifactCombinationsStore } from '../../stores/library/artifact-combinations';
@@ -77,7 +76,7 @@ export interface AnalysisPageSession {
     };
     viz: {
       loading: Ref<boolean>;
-      result: ShallowRef<VisualizationAnalysisResult | null>;
+      result: ShallowRef<DamageAnalysisWorkflowResult | null>;
       analyzedTimelineKey: Ref<string>;
       clearMatch: () => void;
       reset: () => void;

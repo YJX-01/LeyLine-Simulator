@@ -7,7 +7,7 @@ import {
   createTimelinePreviewProject,
   resolveActiveAccountCharacter,
 } from '../../domain/analysis/target-derivation';
-import type { OptimizationCandidateView } from '../../domain/analysis/types';
+import type { OptimizationCandidateView } from './types';
 import type { AnalysisPageSession, AnalysisTargetContext } from './damage-analysis-types';
 
 function errorMessage(cause: unknown, fallback: string): string {

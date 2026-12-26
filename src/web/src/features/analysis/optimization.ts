@@ -1,6 +1,7 @@
 import {
   filterArtifactPool,
   runArtifactOptimizationWorkflow,
+  type AnalysisTargetSpec,
   type ArtifactOptimizationWorkflowResult,
   type ArtifactPoolEntry,
   type ArtifactPoolFilter,
@@ -20,8 +21,7 @@ import type {
   OptimizationCandidateActorView,
   OptimizationCandidateView,
   OptimizerInventoryFilter,
-  VisualizationTargetInput,
-} from '../../domain/analysis/types';
+} from './types';
 
 interface FilterOptimizationCandidatesParams {
   inventory: readonly AccountArtifact[];
@@ -38,7 +38,7 @@ interface FilteredOptimizationCandidate {
 
 interface RunArtifactOptimizationParams {
   document?: DamageCalculatorDocument;
-  target?: VisualizationTargetInput;
+  target?: AnalysisTargetSpec;
   inventory: readonly AccountArtifact[];
   candidateSets: readonly ArtifactSetDefinition[];
   actorId?: string;

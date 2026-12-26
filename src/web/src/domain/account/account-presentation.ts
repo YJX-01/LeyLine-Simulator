@@ -3,7 +3,7 @@ import { getArtifactMain, getBuildSources, loadCatalog } from '@leyline/game-dat
 import type { Build, StatKey } from '@leyline/schema';
 import type { AccountArtifact, LocalAccount } from './account';
 import { parseAccount } from './account';
-import { ratioStat } from './account-real';
+import { ratioStat } from '../shared/workbench-labels';
 
 type AccountGameData = { catalog: Awaited<ReturnType<typeof loadCatalog>>; main: Build['artifactMain'] } & Pick<Build, 'sources' | 'artifactMainSourceRefs'>;
 let gameData: Promise<AccountGameData> | undefined;

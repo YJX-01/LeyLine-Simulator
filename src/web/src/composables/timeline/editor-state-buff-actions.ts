@@ -1,25 +1,23 @@
 import type { ComputedRef } from 'vue';
 import type { Enemy, ProjectTimingSettings, Value } from '@leyline/schema';
+import type { QuickBuffOption } from '../../domain/calculator';
 import {
   addTimelineBuff,
   defaultOverrideValueForVariable,
   editProjectBuff,
+  nextStateOverrideId,
   prepareProjectFromTeam,
+  removeStateOverride,
   runUpdateProjectTiming,
   sortTimelineRecords,
+  updateStateOverride,
+  upsertStateOverrideInterval,
   type ActorStateVariableOption,
   type ProjectedBuffBar,
   type ProjectedStateItem,
   type TimelineBatchContext,
   type TimelineProjection,
-  type TimelineQuickBuffOption,
 } from '../../domain/timeline';
-import {
-  nextStateOverrideId,
-  removeStateOverride,
-  updateStateOverride,
-  upsertStateOverrideInterval,
-} from '../../domain/workbench/state-override';
 import { addFieldChange, addParticlePickup } from '../../domain/workbench/project-mutations';
 import type { SavedTeam } from '../../stores/library/saved-teams';
 import {
@@ -124,7 +122,7 @@ export function createTimelineEditorStateBuffActions(ctx: {
   const { error, statusHint } = feedback;
   const { projection } = ctx;
 
-  function handleRecordBuffChoice(option: TimelineQuickBuffOption, insertOptions?: { startMs?: number; durationMs?: number }) {
+  function handleRecordBuffChoice(option: QuickBuffOption, insertOptions?: { startMs?: number; durationMs?: number }) {
     if (editor.lockedLayers.buffs) {
       statusHint.value = '增益层已锁定，解锁后再编辑';
       return;

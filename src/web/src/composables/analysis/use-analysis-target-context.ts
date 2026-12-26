@@ -1,5 +1,9 @@
 import { computed, onActivated, onBeforeUnmount, onDeactivated, ref, shallowRef, watch } from 'vue';
-import { calculatorHitElement, computeDamageHeadlineTotals } from '@leyline/engine';
+import {
+  calculatorHitElement,
+  computeDamageHeadlineTotals,
+  type AnalysisTargetSpec,
+} from '@leyline/engine';
 import { findBuildHit, type Project } from '@leyline/schema';
 import { teamArtifactEntries } from '../../domain/account/team-members';
 import {
@@ -19,7 +23,6 @@ import type {
   AnalysisSourceKind,
   TimelineAnalysisScope,
   TimelineAnalysisTimeRange,
-  VisualizationTargetInput,
 } from '../../domain/analysis/types';
 import { emptyDamageRequest, resolveDamagePresentation } from '../../domain/calculator';
 import { realElementLabel } from '../../domain/shared/workbench-labels';
@@ -133,7 +136,7 @@ export function useAnalysisTargetContext(scopedAccountId?: string, options?: Use
   const standaloneElementLabel = computed(() =>
     activeStandalone.value?.family === 'swirl' ? realElementLabel(activeStandalone.value.element) : undefined,
   );
-  const activeTimelineOptimizeTarget = computed<VisualizationTargetInput | undefined>(() => {
+  const activeTimelineOptimizeTarget = computed<AnalysisTargetSpec | undefined>(() => {
     if (!isTimelineSource.value || !axisProject.value || !timelineRecordIds.value.length) return undefined;
     return { source: 'timeline', project: axisProject.value, recordIds: timelineRecordIds.value };
   });

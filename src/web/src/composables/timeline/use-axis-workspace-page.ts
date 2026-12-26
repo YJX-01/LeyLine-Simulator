@@ -5,22 +5,20 @@ import { downloadJsonText } from '../../domain/shared/download';
 import { errorLabel } from '../../domain/shared/workbench-labels';
 import {
   formatShortcutKeycap,
+  nextStateOverrideId,
+  removeStateOverride,
+  updateStateOverride,
+  upsertStateOverrideInterval,
   type ProjectedBuffBar,
   type ProjectedStateItem,
   type TimelineBatchContext,
   type TimelineProjectBuffEdit,
   type TimelineRecordEdit,
 } from '../../domain/timeline';
-import {
-  nextStateOverrideId,
-  removeStateOverride,
-  updateStateOverride,
-  upsertStateOverrideInterval,
-} from '../../domain/workbench/state-override';
 import type { TimelineStateOverrideEdit } from '../../components/timeline/inspector/AxisStateInspector.vue';
 import type { useAxisEditorStore } from '../../stores/axis/axis-editor';
 import type { useAxisWorkspaceStore } from '../../stores/axis/axis-workspace';
-import { useLibraryPreferencesStore } from '../../stores/library/library-preferences';
+import { useTimelinePreferencesStore } from '../../stores/axis/timeline-preferences';
 import { useErrorToast } from '../ui/use-error-toast';
 
 export interface WorkspaceAxisHelpers {
@@ -168,7 +166,7 @@ function createWorkspaceSelection(
 }
 
 function createWorkspaceStatus(props: AxisWorkspacePageProps) {
-  const preferences = useLibraryPreferencesStore();
+  const preferences = useTimelinePreferencesStore();
   const showBusyIndicator = ref(false);
   let busyIndicatorTimer = 0;
   let statusHintTimer = 0;

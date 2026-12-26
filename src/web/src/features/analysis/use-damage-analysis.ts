@@ -1,15 +1,19 @@
 import { toRaw } from 'vue';
-import type { MarginalStatKey, RollTierMode } from '@leyline/engine';
+import type {
+  AnalysisTargetSpec,
+  DamageAnalysisWorkflowResult,
+  MarginalStatKey,
+  RollTierMode,
+} from '@leyline/engine';
 import type { DamageCalculatorDocument } from '@leyline/schema';
 import { createAnalysisWorkerSession } from '../../composables/analysis/use-analysis-worker';
 import { unwrapReactivePlain } from '../../composables/ui/clone-reactive';
 import { tierValues } from '../../domain/account/artifact-rolls';
 import type {
-  VisualizationAnalysisResult,
+  AnalysisFeatureWorkerRequest,
+  AnalysisFeatureWorkerResponse,
   VisualizationOptions,
-  VisualizationTargetInput,
-} from '../../domain/analysis/types';
-import type { AnalysisWorkerRequest } from '../../domain/analysis/worker-protocol';
+} from './types';
 
 const MARGINAL_STAT_KEYS: readonly MarginalStatKey[] = [
   'critRate',
@@ -43,7 +47,12 @@ interface UseDamageAnalysisOptions {
 
 /** Manage warm-worker damage visualization execution with superseding cancellation and proxy-safe serialization. */
 export function useDamageAnalysis(options?: UseDamageAnalysisOptions) {
-  const session = createAnalysisWorkerSession<AnalysisWorkerRequest, VisualizationAnalysisResult>({
+  const session = createAnalysisWorkerSession<
+    Extract<AnalysisFeatureWorkerRequest, { kind: 'visualize' }>,
+    DamageAnalysisWorkflowResult,
+    unknown,
+    Extract<AnalysisFeatureWorkerResponse, { kind: 'visualize' }>
+  >({
     createWorker: options?.createWorker,
     extractResult: event => (event.kind === 'visualize'
       ? { matched: true, result: event.result, error: event.error }
@@ -54,12 +63,12 @@ export function useDamageAnalysis(options?: UseDamageAnalysisOptions) {
 
   /** Run visualization analysis in the worker, superseding any earlier in-flight run. */
   function analyze(
-    input: DamageCalculatorDocument | VisualizationTargetInput,
+    input: DamageCalculatorDocument | AnalysisTargetSpec,
     visualizationOptions: VisualizationOptions,
-  ): Promise<VisualizationAnalysisResult | null> {
+  ): Promise<DamageAnalysisWorkflowResult | null> {
     const taskId = session.nextTask();
     let serializedDocument: DamageCalculatorDocument | undefined;
-    let serializedTarget: VisualizationTargetInput | undefined;
+    let serializedTarget: AnalysisTargetSpec | undefined;
     let serializedOptions: VisualizationOptions;
     try {
       if ('kind' in input) serializedDocument = unwrapReactivePlain(input);

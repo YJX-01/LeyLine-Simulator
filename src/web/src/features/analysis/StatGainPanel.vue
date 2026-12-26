@@ -2,15 +2,15 @@
 import { computed, ref, watch } from 'vue';
 import type {
   CritBalanceSummary,
+  DamageAnalysisActorMarginal,
   MarginalStatKey,
   RollTierMode,
   SubstatMarginalEntry,
   SubstatMarginalResult,
 } from '@leyline/engine';
-import { buildCritBalanceHeatmap, buildTeamStatHeatmap } from '../../domain/analysis/chart-series';
-import type { ActorMarginalBreakdown } from '../../domain/analysis/types';
+import { buildCritBalanceHeatmap, buildTeamStatHeatmap } from './charts/chart-series';
 import EChartCanvas from '../../components/charts/EChartCanvas.vue';
-import { buildCritHeatmapOption, buildTeamStatHeatmapOption } from '../../components/charts/matrix-options';
+import { buildCritHeatmapOption, buildTeamStatHeatmapOption } from './charts/matrix-options';
 import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';
 import StatGainCurveChart from './StatGainCurveChart.vue';
 import {
@@ -23,12 +23,12 @@ import {
   statLabel,
   type ElementTone,
   type StatGainCritMode,
-} from '../../components/charts/stat-gain-chart';
+} from './charts/stat-gain-chart';
 
 const TEAM_VIEW_ID = '__team__';
 const TEAM_RANK_LIMIT = 12;
 
-function pickDefaultCurveActorId(list: readonly ActorMarginalBreakdown[]): string {
+function pickDefaultCurveActorId(list: readonly DamageAnalysisActorMarginal[]): string {
   let bestActorId = '';
   let bestGain = Number.NEGATIVE_INFINITY;
   let bestDelta = Number.NEGATIVE_INFINITY;
@@ -49,7 +49,7 @@ function pickDefaultCurveActorId(list: readonly ActorMarginalBreakdown[]): strin
 
 const props = withDefaults(defineProps<{
   result?: SubstatMarginalResult | null;
-  actorBreakdowns?: readonly ActorMarginalBreakdown[] | null;
+  actorBreakdowns?: readonly DamageAnalysisActorMarginal[] | null;
   critBalance?: CritBalanceSummary | null;
   loading?: boolean;
   tier: RollTierMode;
@@ -120,7 +120,7 @@ const actorViewOptions = computed(() => {
 
 const isTeamOverview = computed(() => hasMultiActor.value && selectedView.value === TEAM_VIEW_ID);
 
-const activeActorBreakdown = computed<ActorMarginalBreakdown | undefined>(() => {
+const activeActorBreakdown = computed<DamageAnalysisActorMarginal | undefined>(() => {
   const list = props.actorBreakdowns ?? [];
   if (!list.length) return undefined;
   const targetId = isTeamOverview.value ? curveActorId.value : selectedView.value;

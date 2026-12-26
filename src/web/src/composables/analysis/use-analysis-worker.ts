@@ -1,5 +1,14 @@
 import { getCurrentInstance, getCurrentScope, onBeforeUnmount, onScopeDispose, ref, shallowRef, type Ref, type ShallowRef } from 'vue';
-import type { AnalysisWorkerRequest, AnalysisWorkerResponse } from '../../domain/analysis/worker-protocol';
+
+interface AnalysisWorkerBaseRequest {
+  taskId: number;
+  kind: string;
+}
+
+interface AnalysisWorkerBaseResponse {
+  taskId: number;
+  kind: string;
+}
 
 interface AnalysisProgressLabelOptions {
   channelLabel?: string;
@@ -43,17 +52,21 @@ export function formatAnalysisProgressPhase(
   return options?.fallback ?? '准备中';
 }
 
-interface AnalysisWorkerSessionOptions<TRes, TProgress> {
+interface AnalysisWorkerSessionOptions<
+  TRes,
+  TProgress,
+  TEvent extends AnalysisWorkerBaseResponse = AnalysisWorkerBaseResponse,
+> {
   createWorker?: () => Worker;
-  onProgress?: (event: AnalysisWorkerResponse, emit: (progress: TProgress | null) => void) => boolean;
-  extractResult: (event: AnalysisWorkerResponse) => { matched: boolean; result?: TRes; error?: string };
+  onProgress?: (event: TEvent, emit: (progress: TProgress | null) => void) => boolean;
+  extractResult: (event: TEvent) => { matched: boolean; result?: TRes; error?: string };
   onResult?: (result: TRes) => void;
   workerErrorMessage?: string;
   missingResultMessage?: string;
   autoDispose?: boolean;
 }
 
-interface AnalysisWorkerSession<TReq extends AnalysisWorkerRequest, TRes, TProgress> {
+interface AnalysisWorkerSession<TReq extends AnalysisWorkerBaseRequest, TRes, TProgress> {
   running: Ref<boolean>;
   progress: ShallowRef<TProgress | null>;
   error: Ref<string>;
@@ -77,11 +90,12 @@ function defaultCreateWorker(): Worker {
  * on cancel/preemption, error/progress routing, and automatic scope/component teardown.
  */
 export function createAnalysisWorkerSession<
-  TReq extends AnalysisWorkerRequest,
+  TReq extends AnalysisWorkerBaseRequest,
   TRes,
   TProgress = unknown,
+  TEvent extends AnalysisWorkerBaseResponse = AnalysisWorkerBaseResponse,
 >(
-  options: AnalysisWorkerSessionOptions<TRes, TProgress>,
+  options: AnalysisWorkerSessionOptions<TRes, TProgress, TEvent>,
 ): AnalysisWorkerSession<TReq, TRes, TProgress> {
   const createWorker = options.createWorker ?? defaultCreateWorker;
   const workerErrorMessage = options.workerErrorMessage ?? '分析进程未完成，请重新计算。';
@@ -158,7 +172,7 @@ export function createAnalysisWorkerSession<
         return;
       }
 
-      worker.onmessage = (event: MessageEvent<AnalysisWorkerResponse>) => {
+      worker.onmessage = (event: MessageEvent<TEvent>) => {
         if (activeWorker !== worker || event.data.taskId !== activeTaskId) return;
         if (options.onProgress?.(event.data, next => { progress.value = next; })) return;
         const extracted = options.extractResult(event.data);

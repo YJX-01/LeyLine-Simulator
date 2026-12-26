@@ -3,14 +3,14 @@ import { computed, ref } from 'vue';
 import {
   buildTimelineEvolution,
   type TimelineEvolutionGroupBy,
-} from '../../domain/analysis/chart-series';
+} from './charts/chart-series';
 import type { TimelineDamageSelectionSummary } from '../../domain/timeline';
 import EChartCanvas from '../../components/charts/EChartCanvas.vue';
 import {
   buildGradientStackedAreaOption,
   buildStackedAreaOption,
   buildStackedBarOption,
-} from '../../components/charts/timeline-options';
+} from './charts/timeline-options';
 import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';
 
 type EvolutionView = 'gradient-area' | 'cumulative-area' | 'bar';

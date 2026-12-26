@@ -25,7 +25,7 @@ import { matchingTeamConfiguration, prepareTeamMember, teamArtifactEntries, team
 import { localDataErrorLabel } from '../../../domain/shared/workbench-labels';
 import { useAccountStore } from '../../../stores/account/account';
 import { useCharacterLoadoutsStore } from '../../../stores/library/character-loadouts';
-import { useLibraryPreferencesStore } from '../../../stores/library/library-preferences';
+import { useTimelinePreferencesStore } from '../../../stores/axis/timeline-preferences';
 import { teamNameLimit, useSavedTeamsStore, type SavedTeam } from '../../../stores/library/saved-teams';
 
 const props = defineProps<{ team?: SavedTeam }>();
@@ -33,7 +33,7 @@ const emit = defineEmits<{ close: []; deleted: []; inspect: [characterId: string
 const original = shallowRef(props.team);
 const accounts = useAccountStore();
 const loadouts = useCharacterLoadoutsStore();
-const preferences = useLibraryPreferencesStore();
+const preferences = useTimelinePreferencesStore();
 const saved = useSavedTeamsStore();
 
 interface TeamDraft { project: Project; roster: (TeamSlot | null)[] }

@@ -29,6 +29,7 @@ import {
   type BuffEffectPart,
   type CalculatorBuff,
   type CalculatorHitChoice,
+  type QuickBuffOption,
 } from '../../calculator';
 
 export const DEFAULT_CONDITIONAL_BUFF_DURATION_MS = 10000;
@@ -62,37 +63,6 @@ export type TimelineQuickDamageOption = {
   shortcutKey: string;
   shortLabel: string;
 };
-
-export interface TimelineQuickBuffOption {
-  key: string;
-  actorId: string;
-  actorName: string;
-  ref: DefinitionRef;
-  effectIdentity: DefinitionRef;
-  label: string;
-  globalKind?: 'resonance' | 'gleam' | 'scene' | 'field';
-  triggerKind: 'event' | 'conditional';
-  recipientScope: BuffRecipientScope;
-  durationMs?: number;
-  defaultDurationMs: number;
-  isHandoff?: boolean;
-  stacks?: { key: string; max: number };
-  shortcutKey?: string;
-  display: {
-    name: string;
-    alias?: string;
-    code?: string;
-    note?: string;
-    target: string;
-    effectParts: BuffEffectPart[];
-    icon: CalculatorBuff['icon'];
-    originLabel: string;
-    originTag: string;
-    originKind: 'character' | 'weapon' | 'set' | 'public';
-    valueText: string;
-    summary: string;
-  };
-}
 
 export function buildTimelineDamageChoices(
   project: Project,
@@ -134,7 +104,7 @@ const scopeTextMap: Record<BuffRecipientScope, string> = {
 
 function appendGlobalTimelineBuffChoices(
   project: Project,
-  grouped: Map<string, { option: TimelineQuickBuffOption; parts: BuffEffectPart[] }>,
+  grouped: Map<string, { option: QuickBuffOption; parts: BuffEffectPart[] }>,
   rank: ReturnType<typeof createTalentRankReader>,
   profile: BuffViewProfile,
   consumedConditionalTargets: ReturnType<typeof collectTeamConsumedConditionalTargets>,
@@ -267,8 +237,8 @@ export function buildTimelineBuffChoices(
   project: Project,
   activeActorId: string,
   options: { preferGlobal?: boolean; profile?: BuffViewProfile } = {},
-): { all: TimelineQuickBuffOption[]; quick: TimelineQuickBuffOption[] } {
-  const grouped = new Map<string, { option: TimelineQuickBuffOption; parts: BuffEffectPart[] }>();
+): { all: QuickBuffOption[]; quick: QuickBuffOption[] } {
+  const grouped = new Map<string, { option: QuickBuffOption; parts: BuffEffectPart[] }>();
   const rank = createTalentRankReader(project.candidate.actors);
   const profile: BuffViewProfile = options.profile ?? 'timeline-combat';
   const consumedConditionalTargets = collectTeamConsumedConditionalTargets(project.candidate.actors);
@@ -379,7 +349,7 @@ export function buildTimelineBuffChoices(
 
   appendGlobalTimelineBuffChoices(project, grouped, rank, profile, consumedConditionalTargets);
 
-  const list: TimelineQuickBuffOption[] = [];
+  const list: QuickBuffOption[] = [];
   for (const { option, parts } of grouped.values()) {
     const effectDesc = formatMergedEffectParts(parts);
     const timingText = option.durationMs ? `${(option.durationMs / 1000).toFixed(1).replace(/\.0$/, '')}s` : undefined;

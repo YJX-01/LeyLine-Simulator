@@ -10,7 +10,7 @@ import {
   type AccountSlot,
   type LocalAccount,
 } from '../../../domain/account/account';
-import { accountStatLabels } from '../../../domain/account/account-real';
+import { accountStatLabels } from '../../../domain/shared/workbench-labels';
 import { accountConfigurations } from '../../../domain/account/account-configurations';
 import { artifactReferences } from '../../../domain/account/artifact-references';
 import { loadAccountGameData } from '../../../domain/account/account-presentation';

@@ -3,7 +3,7 @@ import { computed, defineAsyncComponent, ref } from 'vue';
 import type { DamageCalculatorDocument } from '@leyline/schema';
 import '../../styles/domain-analysis.css';
 import { defaultTransformativeElement } from '../../domain/calculator';
-import type { ReverseCritFilter } from '../../domain/analysis/types';
+import type { ReverseCritFilter } from '@leyline/engine';
 import { useDamageReverse } from './use-damage-reverse';
 import { useErrorToast } from '../../composables/ui/use-error-toast';
 import CharacterConfigurationCard from '../../components/account/characters/CharacterConfigurationCard.vue';

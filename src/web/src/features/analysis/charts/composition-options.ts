@@ -1,10 +1,4 @@
-import type {
-  CompositionSlice,
-  HierarchyActorNode,
-  SankeyGraphData,
-} from '../../domain/analysis/chart-composition';
-import type { FormulaFormat } from '../../domain/shared/formula-tree';
-import type { ChartOption } from './echarts-engine';
+import type { ChartOption } from '../../../components/charts/echarts-engine';
 import {
   baseTooltipStyle,
   chartNeutral,
@@ -15,7 +9,13 @@ import {
   hexWithAlpha,
   toneColor,
   toneDeep,
-} from './echarts-theme';
+} from '../../../components/charts/echarts-theme';
+import type { FormulaFormat } from '../../../domain/shared/formula-tree';
+import type {
+  CompositionSlice,
+  HierarchyActorNode,
+  SankeyGraphData,
+} from './chart-composition';
 
 function formatCompositionValue(value: number, format?: FormulaFormat, compact = false): string {
   if (!Number.isFinite(value)) return '—';

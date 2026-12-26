@@ -1,6 +1,6 @@
 import type { MarginalStatKey, SubstatMarginalResult } from '@leyline/engine';
-import { formatExactStatValue } from '../../domain/account/account-presentation';
-import { damageNumber } from '../../domain/calculator/factors';
+import { formatExactStatValue } from '../../../domain/account/account-presentation';
+import { damageNumber } from '../../../domain/calculator';
 
 export type StatGainCritMode = 'expected' | 'critical';
 export type ElementTone = 'pyro' | 'geo' | 'anemo' | 'hydro' | 'electro' | 'dendro' | 'cryo';
