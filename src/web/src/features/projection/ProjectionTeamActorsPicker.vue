@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import SingleSelectPicker from '../ui/SingleSelectPicker.vue';
-import type { TeamActorLocalState, TeamActorOptionInput } from './projection-charts';
+import SingleSelectPicker from '../../components/ui/SingleSelectPicker.vue';
+import type { TeamActorLocalState, TeamActorOptionInput } from './projection-options';
 
 defineProps<{
   actors: readonly (TeamActorOptionInput & { state: TeamActorLocalState })[];

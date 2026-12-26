@@ -1,6 +1,6 @@
 # web
 
-Vue 顶层路由页按业务域分置于 `src/pages/{account,analysis,calculator,projection,settings,teams,timeline,workspace}`（根入口为 `WorkspaceShell.vue`，顶层页统一接入 `src/components/layout/WorkspacePageLayout.vue`），共享控件与业务弹窗/子表单按域分置于 `src/components/{account,analysis,calculator,charts,layout,library,projection,settings,timeline,ui}`；`domain/{account,analysis,calculator,imports,projection,shared,timeline,workbench}` 提供无响应式依赖的纯操作（其中项目编辑操作收敛于 `domain/workbench/project-mutations.ts`），`stores` 管理单一 IndexedDB 持久化状态与命令（`localStorage` 仅由 `stores/library/library-preferences.ts` 保存轻量 UI 偏好），`composables` 维护扁平组合式逻辑。`platform` 与 `workers` 负责平台、求值边界，`desktop` 是 Electron 主进程与 preload，`server` 提供共用本地 Enka 服务。Vite 按正式输入提供运行投影，资源真值位于根 `assets`。
+Vue 顶层路由页按业务域分置于 `src/pages/{account,analysis,calculator,settings,teams,timeline,workspace}`（根入口为 `WorkspaceShell.vue`，顶层页统一接入 `src/components/layout/WorkspacePageLayout.vue`），共享控件与业务弹窗/子表单按域分置于 `src/components/{account,analysis,calculator,charts,layout,library,settings,timeline,ui}`；`domain/{account,analysis,calculator,imports,shared,timeline,workbench}` 提供无响应式依赖的纯操作（其中项目编辑操作收敛于 `domain/workbench/project-mutations.ts`），`features/projection` 扁平收口圣遗物推演的页面、面板、组合式与 Worker 入口，`stores` 管理单一 IndexedDB 持久化状态与命令（`localStorage` 仅由 `stores/library/library-preferences.ts` 保存轻量 UI 偏好），`composables` 维护扁平组合式逻辑。`platform` 与 `workers` 负责平台、求值边界，`desktop` 是 Electron 主进程与 preload，`server` 提供共用本地 Enka 服务。Vite 按正式输入提供运行投影，资源真值位于根 `assets`。
 
 - [地脉工作台使用说明](#地脉工作台使用说明)
 - [已确认交互契约](#已确认交互契约)
@@ -98,7 +98,7 @@ applyCharacterImport 返回新的独立数组。exportCharacterSnapshot 检查�
 
 #### 圣遗物推演
 
-`ArtifactProjection.vue` 与 `composables/analysis/use-artifact-projection.ts` 通过只读跨页桥接 `stores/workspace/calculator-session.ts` 承接「静态计算器」与「时间轴」双来源上下文，复用 `AnalysisContextBar` 展示基准伤害与时间轴选区范围；推演任务提交至 `workers/analysis.worker.ts` 懒加载的 `domain/projection/runner.ts`，在专用 Worker 中支持流式进度回报、种子可复现计算与立即终止取消。当来源为「时间轴」且队伍中存在 2 名及以上已配装角色时，提供「推演范围」（`单人推演 / 全队联合`）切换，支持以整支队伍时间轴总伤为目标进行全队联合推演（同副本双套养多人、跨副本刷取对比以及全队道具收益总榜）。
+`features/projection/ArtifactProjection.vue` 与 `features/projection/use-artifact-projection.ts` 通过只读跨页桥接 `stores/workspace/calculator-session.ts` 承接「静态计算器」与「时间轴」双来源上下文，复用 `AnalysisContextBar` 展示基准伤害与时间轴选区范围；推演任务提交至 `workers/analysis.worker.ts` 懒加载的 `features/projection/runner.ts`，在专用 Worker 中支持流式进度回报、种子可复现计算与立即终止取消。当来源为「时间轴」且队伍中存在 2 名及以上已配装角色时，提供「推演范围」（`单人推演 / 全队联合`）切换，支持以整支队伍时间轴总伤为目标进行全队联合推演（同副本双套养多人、跨副本刷取对比以及全队道具收益总榜）。
 
 页面提供「成长推演」（`ProjectionEvolutionPanel.vue`）、「刷本收益」（`ProjectionRoiPanel.vue`）、「重塑与强化」（`ProjectionRerollPanel.vue`，内含启圣之尘、祝圣之霜与胚子强化三子页）及「圣遗物生成」（`ProjectionGeneratorPanel.vue`）四个子视角；其中「成长推演」与「刷本收益」支持「快速推算 / 模拟仿真」双模式切换（默认「快速推算」），选择「模拟仿真」时展开仿真次数设置；全队联合模式覆盖「成长推演」「刷本收益」与「重塑与强化」（启圣之尘与祝圣之霜全队总榜），「圣遗物生成」与「胚子强化」保持针对当前选定单人角色执行，并在来源、范围、子视角及顶部操作按钮上提供悬停说明提示；「圣遗物生成」在产出合法五星圣遗物后提供显式回写操作（「应用到计算器」「存为圣遗物组合」「加入圣遗物库」）。
 

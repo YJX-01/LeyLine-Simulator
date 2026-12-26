@@ -5,19 +5,19 @@ import type {
 import type {
   ElixirAnalysisResult,
   ProjectionTaskFor,
-} from '../../domain/projection/types';
-import EChartCanvas from '../charts/EChartCanvas.vue';
-import { formatSharePct } from '../charts/echarts-theme';
-import SingleSelectPicker from '../ui/SingleSelectPicker.vue';
+} from './types';
+import EChartCanvas from '../../components/charts/EChartCanvas.vue';
+import { formatSharePct } from '../../components/charts/echarts-theme';
+import SingleSelectPicker from '../../components/ui/SingleSelectPicker.vue';
 import {
   buildGainHistogramOption,
-  formatProjectionSlot,
   formatSignedDamage,
   formatSignedGainPct,
 } from './projection-charts';
 import {
   PROJECTION_REROLL_CONTEXT_KEY,
   buildTeamActorsPayload,
+  formatProjectionSlot,
   formatSetConstraintText,
   formatSubstatPair,
   handleInteractiveRowKeydown,

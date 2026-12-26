@@ -14,15 +14,15 @@ import type {
   OptimizerStatConstraints,
   ProjectionProgressPayload,
   ProjectionTaskFor,
-} from '../../domain/projection/types';
-import ArtifactSummary from '../account/artifacts/ArtifactSummary.vue';
-import { formatExactInteger } from '../charts/echarts-theme';
-import ChoiceGroup from '../ui/ChoiceGroup.vue';
-import GameIcon from '../ui/GameIcon.vue';
-import NumberStepper from '../ui/NumberStepper.vue';
-import SingleSelectPicker from '../ui/SingleSelectPicker.vue';
-import StatLabel from '../ui/StatLabel.vue';
-import { formatSignedGainPct, type SetEntry } from './projection-charts';
+} from './types';
+import ArtifactSummary from '../../components/account/artifacts/ArtifactSummary.vue';
+import { formatExactInteger } from '../../components/charts/echarts-theme';
+import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';
+import GameIcon from '../../components/ui/GameIcon.vue';
+import NumberStepper from '../../components/ui/NumberStepper.vue';
+import SingleSelectPicker from '../../components/ui/SingleSelectPicker.vue';
+import StatLabel from '../../components/ui/StatLabel.vue';
+import { formatSignedGainPct } from './projection-charts';
 import {
   GENERATOR_BUDGET_PRESETS as budgetPresets,
   GENERATOR_INITIAL_LINES_OPTIONS as initialLinesOptions,
@@ -37,6 +37,7 @@ import {
   GENERATOR_VARIABLE_SLOT_LABELS as variableSlotLabels,
   readInputValue,
   statPickerOptions,
+  type SetEntry,
   type VariableMainSlot,
 } from './projection-options';
 import ProjectionProgressBanner from './ProjectionProgressBanner.vue';

@@ -15,35 +15,35 @@ import type {
   ProjectionProgressPayload,
   ProjectionTaskFor,
   TeamActorInputOption,
-} from '../../domain/projection/types';
-import EChartCanvas from '../charts/EChartCanvas.vue';
-import { formatCompactDamage, formatExactInteger, formatSharePct } from '../charts/echarts-theme';
-import ChoiceGroup from '../ui/ChoiceGroup.vue';
-import NumberStepper from '../ui/NumberStepper.vue';
-import SingleSelectPicker from '../ui/SingleSelectPicker.vue';
+} from './types';
+import EChartCanvas from '../../components/charts/EChartCanvas.vue';
+import { formatCompactDamage, formatExactInteger, formatSharePct } from '../../components/charts/echarts-theme';
+import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';
+import NumberStepper from '../../components/ui/NumberStepper.vue';
+import SingleSelectPicker from '../../components/ui/SingleSelectPicker.vue';
 import {
-  PROJECTION_SLOT_ORDER,
   buildGainHistogramOption,
   buildRoiCompareChartOption,
   buildTeamActorContributionChartOption,
   formatCompactExp,
-  formatProjectionSlot,
   formatSignedDamage,
   formatSignedGainPct,
-  type SetEntry,
-  type TeamActorLocalState,
-  type TeamActorOptionInput,
 } from './projection-charts';
 import {
   PROJECTION_ELIXIR_OPTIONS,
   PROJECTION_SET_MODE_OPTIONS,
+  PROJECTION_SLOT_ORDER,
   PROJECTION_SOLVER_OPTIONS,
   PROJECTION_START_MODE_OPTIONS,
   PROJECTION_STRATEGY_OPTIONS,
   PROJECTION_TRIALS_OPTIONS,
+  formatProjectionSlot,
   readInputValue,
   syncTeamActorStates,
   type ProjectionTargetSetMode,
+  type SetEntry,
+  type TeamActorLocalState,
+  type TeamActorOptionInput,
 } from './projection-options';
 import ProjectionProgressBanner from './ProjectionProgressBanner.vue';
 import ProjectionTeamActorsPicker from './ProjectionTeamActorsPicker.vue';

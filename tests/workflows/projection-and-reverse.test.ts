@@ -30,7 +30,7 @@ import {
   type CalculationBundle,
   type StatKey,
 } from '@leyline/schema';
-import { useArtifactProjection } from '../../src/web/src/composables/analysis/use-artifact-projection';
+import { useArtifactProjection } from '../../src/web/src/features/projection/use-artifact-projection';
 import {
   collectTeamReverseBuffCards,
   estimateReverseSearchSpace,
@@ -43,7 +43,7 @@ import {
   createDamageCalculation,
   emptyDamageRequest,
 } from '../../src/web/src/domain/calculator';
-import { runProjectionTask, toProjectionArtifactInput } from '../../src/web/src/domain/projection/runner';
+import { runProjectionTask, toProjectionArtifactInput } from '../../src/web/src/features/projection/runner';
 import {
   addActorFromBuild,
   addSkillHit,

@@ -16,15 +16,15 @@ import {
   mergeUniqueArtifacts,
   resolveDefaultProjectionSetId,
   toGeneratedAccountArtifact,
-} from '../../components/projection/projection-options';
-import type { SetEntry } from '../../components/projection/projection-charts';
-import ProjectionEvolutionPanel from '../../components/projection/ProjectionEvolutionPanel.vue';
-import ProjectionGeneratorPanel from '../../components/projection/ProjectionGeneratorPanel.vue';
-import ProjectionRerollPanel from '../../components/projection/ProjectionRerollPanel.vue';
-import ProjectionRoiPanel from '../../components/projection/ProjectionRoiPanel.vue';
+  type SetEntry,
+} from './projection-options';
+import ProjectionEvolutionPanel from './ProjectionEvolutionPanel.vue';
+import ProjectionGeneratorPanel from './ProjectionGeneratorPanel.vue';
+import ProjectionRerollPanel from './ProjectionRerollPanel.vue';
+import ProjectionRoiPanel from './ProjectionRoiPanel.vue';
 import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';
 import ConfirmationDialog from '../../components/ui/ConfirmationDialog.vue';
-import { useArtifactProjection } from '../../composables/analysis/use-artifact-projection';
+import { useArtifactProjection } from './use-artifact-projection';
 import { useArtifactWriteback } from '../../composables/analysis/use-artifact-writeback';
 import { useDamageAnalysisPage } from '../../composables/analysis/use-damage-analysis-page';
 import { useErrorToast } from '../../composables/ui/use-error-toast';
@@ -36,7 +36,7 @@ import type {
   ArtifactGenerateResult,
   ProjectionScopeMode,
   ProjectionTabId,
-} from '../../domain/projection/types';
+} from './types';
 import type { useAxisEditorStore } from '../../stores/axis/axis-editor';
 import type { useAxisWorkspaceStore } from '../../stores/axis/axis-workspace';
 import { useCharacterLoadoutsStore } from '../../stores/library/character-loadouts';

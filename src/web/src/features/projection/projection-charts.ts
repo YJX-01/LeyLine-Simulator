@@ -1,12 +1,10 @@
 import type {
-  ArtifactSlot,
   DistributionBin,
   FarmingCheckpointPoint,
   FarmingRoiCompareEntry,
-  OptimizerSetConstraint,
   SlotWeaknessDiagnosis,
 } from '@leyline/engine';
-import type { ChartOption } from '../charts/echarts-engine';
+import type { ChartOption } from '../../components/charts/echarts-engine';
 import {
   baseTooltipStyle,
   chartNeutral,
@@ -18,40 +16,10 @@ import {
   toneColor,
   toneDeep,
   verticalGradient,
-} from '../charts/echarts-theme';
-
-export interface SetEntry {
-  id: string;
-  name: string;
-  rarities: number[];
-}
-
-export interface TeamActorOptionInput {
-  actorId: string;
-  actorName: string;
-  defaultSetConstraint: OptimizerSetConstraint;
-}
-
-export interface TeamActorLocalState {
-  included: boolean;
-  targetSetId: string;
-}
-
-export const PROJECTION_SLOT_ORDER: readonly ArtifactSlot[] = ['flower', 'plume', 'sands', 'goblet', 'circlet'];
-
-const PROJECTION_SLOT_LABELS: Readonly<Record<ArtifactSlot, string>> = {
-  flower: '生之花',
-  plume: '死之羽',
-  sands: '时之沙',
-  goblet: '空之杯',
-  circlet: '理之冠',
-};
+} from '../../components/charts/echarts-theme';
+import { PROJECTION_SLOT_ORDER, formatProjectionSlot } from './projection-options';
 
 export type EvolutionXAxisMode = 'runs' | 'days' | 'resin';
-
-export function formatProjectionSlot(slot: ArtifactSlot): string {
-  return PROJECTION_SLOT_LABELS[slot] ?? slot;
-}
 
 export function formatSignedGainPct(ratio: number, digits = 2): string {
   if (!Number.isFinite(ratio)) return '—';

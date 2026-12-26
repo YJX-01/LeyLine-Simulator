@@ -1,5 +1,5 @@
 import type { InjectionKey, ComputedRef } from 'vue';
-import type { OptimizerSetConstraint } from '@leyline/engine';
+import type { ArtifactSlot, OptimizerSetConstraint } from '@leyline/engine';
 import { loadCatalog } from '@leyline/game-data';
 import type { Build, StatKey, SubstatStatKey } from '@leyline/schema';
 import { accountSlotLabels, type AccountArtifact } from '../../domain/account/account';
@@ -12,14 +12,38 @@ import type {
   ProjectionRerollSubtab,
   ProjectionScopeMode,
   ProjectionTabId,
-} from '../../domain/projection/types';
-import {
-  PROJECTION_SLOT_ORDER,
-  formatProjectionSlot,
-  type SetEntry,
-  type TeamActorLocalState,
-  type TeamActorOptionInput,
-} from './projection-charts';
+} from './types';
+
+export interface SetEntry {
+  id: string;
+  name: string;
+  rarities: number[];
+}
+
+export interface TeamActorOptionInput {
+  actorId: string;
+  actorName: string;
+  defaultSetConstraint: OptimizerSetConstraint;
+}
+
+export interface TeamActorLocalState {
+  included: boolean;
+  targetSetId: string;
+}
+
+export const PROJECTION_SLOT_ORDER: readonly ArtifactSlot[] = ['flower', 'plume', 'sands', 'goblet', 'circlet'];
+
+const PROJECTION_SLOT_LABELS: Readonly<Record<ArtifactSlot, string>> = {
+  flower: '生之花',
+  plume: '死之羽',
+  sands: '时之沙',
+  goblet: '空之杯',
+  circlet: '理之冠',
+};
+
+export function formatProjectionSlot(slot: ArtifactSlot): string {
+  return PROJECTION_SLOT_LABELS[slot] ?? slot;
+}
 
 export type ProjectionTargetSetMode = 'set4' | 'set22' | 'any';
 export type VariableMainSlot = 'sands' | 'goblet' | 'circlet';

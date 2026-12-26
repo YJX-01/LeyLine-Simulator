@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import type { ProjectionProgressPayload } from '../../domain/projection/types';
+import type { ProjectionProgressPayload } from './types';
 import { computeProgressPercent } from './projection-options';
 
 const props = withDefaults(defineProps<{

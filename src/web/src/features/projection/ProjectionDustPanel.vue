@@ -10,23 +10,23 @@ import type {
   DustRerollResult,
   OptimizerSetConstraint,
   ProjectionTaskFor,
-} from '../../domain/projection/types';
-import ArtifactSummary from '../account/artifacts/ArtifactSummary.vue';
-import EChartCanvas from '../charts/EChartCanvas.vue';
-import { formatSharePct } from '../charts/echarts-theme';
-import ChoiceGroup from '../ui/ChoiceGroup.vue';
-import SingleSelectPicker from '../ui/SingleSelectPicker.vue';
+} from './types';
+import ArtifactSummary from '../../components/account/artifacts/ArtifactSummary.vue';
+import EChartCanvas from '../../components/charts/EChartCanvas.vue';
+import { formatSharePct } from '../../components/charts/echarts-theme';
+import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';
+import SingleSelectPicker from '../../components/ui/SingleSelectPicker.vue';
 import {
-  PROJECTION_SLOT_ORDER,
   buildGainHistogramOption,
-  formatProjectionSlot,
   formatSignedDamage,
   formatSignedGainPct,
 } from './projection-charts';
 import {
   PROJECTION_REROLL_CONTEXT_KEY,
+  PROJECTION_SLOT_ORDER,
   buildTeamActorsPayload,
   formatArtifactPickerOption,
+  formatProjectionSlot,
   formatSubstatPair,
   handleInteractiveRowKeydown,
   shortProjectionStat,

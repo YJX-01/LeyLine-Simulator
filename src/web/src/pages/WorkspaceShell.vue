@@ -20,7 +20,7 @@ const AccountConfigurations = defineAsyncComponent(() => import('./account/Accou
 const CharacterDetailDialog = defineAsyncComponent(() => import('../components/account/characters/CharacterDetailDialog.vue'));
 const AccountLibrary = defineAsyncComponent(() => import('./account/AccountLibrary.vue'));
 const DamageAnalysis = defineAsyncComponent(() => import('./analysis/DamageAnalysis.vue'));
-const ArtifactProjection = defineAsyncComponent(() => import('./projection/ArtifactProjection.vue'));
+const ArtifactProjection = defineAsyncComponent(() => import('../features/projection/ArtifactProjection.vue'));
 const DamageCalculator = defineAsyncComponent(() => import('./calculator/DamageCalculator.vue'));
 const DamageReverse = defineAsyncComponent(() => import('./analysis/DamageReverse.vue'));
 const TimelineAxisWorkspace = defineAsyncComponent(() => import('./timeline/TimelineAxisWorkspace.vue'));

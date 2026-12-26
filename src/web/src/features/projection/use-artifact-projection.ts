@@ -16,9 +16,9 @@ import type {
   ProjectionTaskPayload,
   ProjectionTaskResult,
   UpgradeDecisionResult,
-} from '../../domain/projection/types';
-import { unwrapReactivePlain } from '../ui/clone-reactive';
-import { createAnalysisWorkerSession } from './use-analysis-worker';
+} from './types';
+import { unwrapReactivePlain } from '../../composables/ui/clone-reactive';
+import { createAnalysisWorkerSession } from '../../composables/analysis/use-analysis-worker';
 
 interface UseArtifactProjectionOptions {
   createWorker?: () => Worker;

@@ -48,6 +48,7 @@ const workspaces = readdirSync(repoPath('src'), { withFileTypes: true })
 const errors = [];
 const graph = new Map();
 const allImportGraph = new Map();
+const externalImports = new Map();
 const toolsDirGraph = new Map();
 const tsImportedTargets = new Set();
 const sourceStats = [];
@@ -205,9 +206,14 @@ function checkRelativeImport(from, specifier, target, source, test, configFiles)
     && target.startsWith('src/web/src/') && !target.startsWith('src/web/src/domain/');
   if (violatesDomain) fail(from, `domain modules cannot depend on UI, state, or lifecycle modules: ${specifier}`);
   const crossesDomainCalc = !test
-    && /^src\/web\/src\/domain\/(?:timeline|analysis|projection)\//.test(from)
+    && /^src\/web\/src\/domain\/(?:timeline|analysis)\//.test(from)
     && target.startsWith('src/web/src/domain/calculator/') && target !== 'src/web/src/domain/calculator/index.ts';
   if (crossesDomainCalc) fail(from, `cross-subdomain import must use domain/calculator barrel: ${specifier}`);
+  const fromFeature = /^src\/web\/src\/features\/([^/]+)\//.exec(from)?.[1];
+  const targetFeature = /^src\/web\/src\/features\/([^/]+)\//.exec(target)?.[1];
+  if (!test && fromFeature && targetFeature && fromFeature !== targetFeature) {
+    fail(from, `features/${fromFeature} cannot import from features/${targetFeature}: ${specifier}`);
+  }
   if (from.startsWith('tools/scripts/') && target.startsWith('tools/scripts/')) {
     toolsState.scriptsToScriptsImports++;
     fail(from, `tools/scripts must not import another script (${target}); extract shared logic to tools/lib`);
@@ -243,6 +249,11 @@ function checkImport(from, specifier, runtime, configFiles) {
     target = localTarget(from, specifier);
     checkRelativeImport(from, specifier, target, source, test, configFiles);
   } else {
+    if (!test) {
+      const deps = externalImports.get(from) ?? new Set();
+      deps.add(specifier);
+      externalImports.set(from, deps);
+    }
     const name = specifier.startsWith('@') ? specifier.split('/').slice(0, 2).join('/') : specifier.split('/')[0];
     const destination = workspaces.find(workspace => workspace.name === name);
     if (destination) {
@@ -542,7 +553,7 @@ function checkPagesPurity() {
   const pagesFilesAll = sourceStats.map(s => s.path).filter(p => p.startsWith('src/web/src/pages/'));
   const shellContentAll = fileContents.get('src/web/src/pages/WorkspaceShell.vue') ?? '';
   const shellVueTargetsAll = new Set(
-    [...shellContentAll.matchAll(/import\(\s*['"](\.\/[^'"]+\.vue)['"]\s*\)/g)]
+    [...shellContentAll.matchAll(/import\(\s*['"]((?:\.\/|\.\.\/features\/)[^'"]+\.vue)['"]\s*\)/g)]
       .map(m => portablePath(resolve(REPO_ROOT, 'src/web/src/pages', m[1]))),
   );
   const allowedPageEntriesAll = new Set([
@@ -555,11 +566,34 @@ function checkPagesPurity() {
     if (p.endsWith('.vue') && !allowedPageEntriesAll.has(p)) {
       fail(p, 'pages/ must contain only WorkspaceShell.vue and top-level route pages; move subviews/dialogs to components/');
     }
-    if (shellVueTargetsAll.has(p) && !/\bWorkspacePageLayout\b/.test(fileContents.get(p) ?? '')) {
-      fail(p, 'top-level route pages under pages/ must use WorkspacePageLayout for unified layout');
+  }
+  for (const p of shellVueTargetsAll) {
+    if (!/\bWorkspacePageLayout\b/.test(fileContents.get(p) ?? '')) {
+      fail(p, 'top-level route pages under pages/ or features/ must use WorkspacePageLayout for unified layout');
     }
   }
   return { pagesFilesAll, allowedPageEntriesAll };
+}
+
+function checkWorkerPurity() {
+  const visited = new Set();
+  const stack = [...graph.keys()].filter(p => p.startsWith('src/web/src/workers/'));
+  while (stack.length > 0) {
+    const current = stack.pop();
+    if (visited.has(current)) continue;
+    visited.add(current);
+    if (current.endsWith('.vue') || /^src\/web\/src\/(?:pages|components|composables|stores)\//.test(current)) {
+      fail(current, 'worker runtime graph must not reach UI, composable, or store modules');
+    }
+    for (const specifier of externalImports.get(current) ?? []) {
+      if (/^(?:vue|pinia|echarts)(?:\/|$)/.test(specifier)) {
+        fail(current, `worker runtime graph must not import ${specifier}`);
+      }
+    }
+    for (const target of graph.get(current) ?? []) {
+      if (!visited.has(target)) stack.push(target);
+    }
+  }
 }
 
 function isPureBarrelIndex(path, content) {
@@ -652,11 +686,12 @@ function computeToolsHealth(inv) {
 }
 
 function computeMetrics({ cssFiles, cssTotalLines, cssTotalBytes, pagesInfo, exportInfo, toolsInventory }) {
-  const byAreaLoc = { schema: 0, 'game-data': 0, engine: 0, 'web/domain': 0, 'web/ui': 0, 'web/other': 0 };
-  const byAreaFiles = { schema: 0, 'game-data': 0, engine: 0, 'web/domain': 0, 'web/ui': 0, 'web/other': 0 };
+  const byAreaLoc = { schema: 0, 'game-data': 0, engine: 0, 'web/domain': 0, 'web/features': 0, 'web/ui': 0, 'web/other': 0 };
+  const byAreaFiles = { schema: 0, 'game-data': 0, engine: 0, 'web/domain': 0, 'web/features': 0, 'web/ui': 0, 'web/other': 0 };
   const areaOf = p => (p.startsWith('src/schema/') ? 'schema' : p.startsWith('src/game-data/') ? 'game-data'
     : p.startsWith('src/engine/') ? 'engine' : p.startsWith('src/web/src/domain/') ? 'web/domain'
-      : /^src\/web\/src\/(?:pages|components|composables|stores|styles)\//.test(p) ? 'web/ui' : 'web/other');
+      : p.startsWith('src/web/src/features/') ? 'web/features'
+        : /^src\/web\/src\/(?:pages|components|composables|stores|styles)\//.test(p) ? 'web/ui' : 'web/other');
   for (const { path: p, lines } of sourceStats) {
     byAreaLoc[areaOf(p)] += lines;
     byAreaFiles[areaOf(p)] += 1;
@@ -740,6 +775,7 @@ function main() {
 
   const { cssFiles, cssTotalLines, cssTotalBytes } = checkCssAndCeilings();
   const pagesInfo = checkPagesPurity();
+  checkWorkerPurity();
   const exportInfo = checkInterfacesAndExports(files);
 
   if (errors.length > 0) {

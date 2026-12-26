@@ -1,14 +1,17 @@
-import type { OptimizerProgress } from '@leyline/engine';
+import type {
+  AnalysisTargetSpec,
+  OptimizerProgress,
+  OptimizerSetConstraint,
+  OptimizerStatConstraints,
+  ProjectionProgress,
+  ProjectionWorkflowRequest,
+  ProjectionWorkflowResult,
+} from '@leyline/engine';
 import type {
   AccountArtifact,
   ArtifactSetDefinition,
   DamageCalculatorDocument,
 } from '@leyline/schema';
-import type {
-  ProjectionProgressPayload,
-  ProjectionTaskPayload,
-  ProjectionTaskResult,
-} from '../projection/types';
 import type {
   ArtifactOptimizationOptions,
   ArtifactOptimizationResult,
@@ -19,6 +22,29 @@ import type {
   VisualizationOptions,
   VisualizationTargetInput,
 } from './types';
+
+export interface TeamActorInputOption {
+  actorId: string;
+  actorName: string;
+  setConstraint: OptimizerSetConstraint;
+  statConstraints?: OptimizerStatConstraints;
+}
+
+export interface ProjectionTargetPayload {
+  document?: DamageCalculatorDocument;
+  target?: AnalysisTargetSpec;
+  actorId?: string;
+  candidateSets: readonly ArtifactSetDefinition[];
+  statConstraints?: OptimizerStatConstraints;
+}
+
+export type ProjectionTaskPayload = ProjectionWorkflowRequest<
+  AccountArtifact,
+  ProjectionTargetPayload,
+  TeamActorInputOption
+>;
+export type ProjectionProgressPayload = ProjectionProgress;
+export type ProjectionTaskResult = ProjectionWorkflowResult;
 
 export type AnalysisWorkerRequest =
   | {

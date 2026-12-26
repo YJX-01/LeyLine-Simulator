@@ -12,11 +12,15 @@ import type {
   ProjectionRerollSubtab,
   ProjectionTaskFor,
   UpgradeDecisionResult,
-} from '../../domain/projection/types';
-import { formatExactInteger } from '../charts/echarts-theme';
-import ChoiceGroup from '../ui/ChoiceGroup.vue';
-import type { SetEntry, TeamActorOptionInput } from './projection-charts';
-import { PROJECTION_REROLL_CONTEXT_KEY, REROLL_SUBTAB_OPTIONS } from './projection-options';
+} from './types';
+import { formatExactInteger } from '../../components/charts/echarts-theme';
+import ChoiceGroup from '../../components/ui/ChoiceGroup.vue';
+import {
+  PROJECTION_REROLL_CONTEXT_KEY,
+  REROLL_SUBTAB_OPTIONS,
+  type SetEntry,
+  type TeamActorOptionInput,
+} from './projection-options';
 import ProjectionDustPanel from './ProjectionDustPanel.vue';
 import ProjectionElixirPanel from './ProjectionElixirPanel.vue';
 import ProjectionProgressBanner from './ProjectionProgressBanner.vue';
