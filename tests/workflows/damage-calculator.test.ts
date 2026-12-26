@@ -11,6 +11,7 @@ import {
   compareTimelineLoadouts,
   enableCalculatorBuff,
   evaluateCalculatorBuffChoices,
+  evaluateCalculatorSingleHit,
   evaluateDamage,
   evaluateTimeline,
   prepareCalculatorEvaluationProject,
@@ -65,7 +66,7 @@ import {
   parseDamageCalculator,
 } from '../../src/web/src/domain/calculator';
 import { packDocument } from '../../src/web/src/domain/shared/content-document';
-import { openDamageCalculatorFile, syncCalculatorDocumentBuiltins } from '../../src/web/src/domain/workbench/action-states-hydration';
+import { hydrateProjectActionStates, openDamageCalculatorFile, syncCalculatorDocumentBuiltins } from '../../src/web/src/domain/workbench/action-states-hydration';
 import type { AxisRequest } from '../../src/web/src/domain/workbench/axis-task';
 import {
   addActorFromBuild,
@@ -176,6 +177,27 @@ beforeEach(() => {
 });
 
 describe('calculator workflow, conditions, and pinned baseline', () => {
+  it.each(['e9', 'e10'])('keeps Vesna %s active with default action states from team editing', async code => {
+    const build = await cachedBuild('vesna', 'beyondthechrysalis', { constellation: 2, setId: 'scarletproof' });
+    const choice = calculatorHitChoices(build.character, build).find(entry => entry.code === code)!;
+    const doc = createDamageCalculation(build, { hit: choice.ref, crit: 'expected', reaction: 'none' }, defaultEnemy());
+    const { project, actorId, recordId } = doc;
+    const expected = evaluateCalculatorSingleHit(project, actorId, recordId!, 'critical').value;
+    expect(expected).toBeGreaterThan(0);
+    await hydrateProjectActionStates(project);
+    const state = project.actionStates![0];
+    expect(state.initial['vesna.stance'].value).toEqual({ kind: 'boolean', value: false });
+    const result = evaluateCalculatorSingleHit(project, actorId, recordId!, 'critical', true);
+    expect(result.value).toBe(expected);
+    expect(project.actionStates?.[0]).toBe(state);
+    expect(state.initial['vesna.stance'].value).toEqual({ kind: 'boolean', value: false });
+
+    putHitFact(project.timeline[0].damage!.facts ??= [], { kind: 'actor', id: actorId }, 'vesna.stance', { kind: 'boolean', value: false });
+    expect(evaluateCalculatorSingleHit(project, actorId, recordId!, 'critical').value).toBe(0);
+    state.initial['vesna.stance'].value = { kind: 'boolean', value: true };
+    expect(prepareCalculatorEvaluationProject(project, actorId, recordId!).actionStates).toEqual([state]);
+  });
+
   it('evaluates Harbinger HP threshold, Bennett Q + Noblesse unified buffs, and clean toggle-off', async () => {
     const [xingqiu, bennett] = await Promise.all([
       cachedBuild('xingqiu', 'harbingerofdawn', { refinement: 1 }),
@@ -358,6 +380,7 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
       order: 0,
     });
     const withStance = evaluateTimeline(vesnaDoc.project);
+    expect(prepareCalculatorEvaluationProject(vesnaDoc.project, vesnaDoc.actorId, vesnaDoc.recordId!).actionStates).toEqual(vesnaDoc.project.actionStates);
     expect(withStance.actionStateRuns?.[0].status).toBe('complete');
     expect(withStance.points[0].value!).toBeGreaterThanOrEqual(beforeStance);
     vesnaDoc.baseline = structuredClone(vesnaDoc.project);

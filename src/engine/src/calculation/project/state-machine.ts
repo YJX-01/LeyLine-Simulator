@@ -1,6 +1,6 @@
 import { calculationJsonPointer, combatContextSchema, definitionKey, inspectCalculationStructure, stateMachineRequestSchema, valueMatchesType,
   type ActionStateSegment, type ActionStateVariableInfo, type CalculationDiagnosticCode, type CalculationFactFrame, type CombatFrame, type EvaluatedValue,
-  type FormulaEvaluation, type RequiredInput, type StateValueSource, type StateVariable, type Value } from '@leyline/schema';
+  type FormulaEvaluation, type Project, type RequiredInput, type StateValueSource, type StateVariable, type Value } from '@leyline/schema';
 import { calculationBudgets, compiledData, type CompiledCalculation } from '../core/compile';
 import { CalculationSession } from '../core/interpret';
 import { interpretBoundFormula, validateContextDefinitions } from '../runtime/context';
@@ -25,6 +25,19 @@ interface OpenSegment {
 const equal = (a: Value, b: Value) => a.kind === b.kind && a.value === b.value && (a.kind !== 'quantity' || b.kind === 'quantity' && a.unit === b.unit);
 const sameOptionalValue = (a: Value | null, b: Value | null) => a === null ? b === null : b !== null && equal(a, b);
 const evaluatedToValue = (v: EvaluatedValue): Value | null => v.state === 'known' ? v.value : null;
+
+/** Match only the inactive initial state automatically attached by the team editor. */
+export function hasDefaultActionState({ actions, startMs, initial }: NonNullable<Project['actionStates']>[number]): boolean {
+  if (startMs !== 0) return false;
+  const machineKey = definitionKey(actions.calculation.stateMachine);
+  const machine = actions.calculation.bundle.stateMachines.find(entry => definitionKey(entry.identity) === machineKey);
+  if (!machine || Object.keys(initial).length !== machine.states.length) return false;
+  return machine.states.every(({ key, inactiveValue }) => {
+    const state = initial[key];
+    return state?.expiresAtMs === null && state.stackExpiries === undefined
+      && state.value !== null && equal(state.value, inactiveValue);
+  });
+}
 
 /** Consume explicit events once. Timers, individual stack expiry and phase snapshots are owned by this run. */
 export function evaluateStateMachine(program: CompiledCalculation, contextInput: unknown, input: unknown,

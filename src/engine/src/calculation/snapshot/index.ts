@@ -22,6 +22,7 @@ import {
 } from '@leyline/schema';
 import { evaluateSingleHit, projectBuffContext, type SingleHitEvalResult } from '../project/project';
 import { clonePlain } from '../project/project-primitives';
+import { hasDefaultActionState } from '../project/state-machine';
 import {
   bindingFactFields,
   bindingSubject,
@@ -1185,6 +1186,11 @@ export function prepareCalculatorEvaluationProject(inputProject: Project, _actor
     return record ? prepareReactionEvaluation(project, record) : (pruneStaleEffectRevisions(project), project);
   }
 
+  // Team editing also attaches inactive timeline machines. Without an action history
+  // their initial frames would override the selected hit's premise (e.g. Vesna's stance).
+  if (project.timeline.length === 1 && project.actionStates?.length) {
+    project.actionStates = project.actionStates.filter(state => !hasDefaultActionState(state));
+  }
   const reconciled = reconcileState(project, record.actor, record.damage, record.timeMs, record.id, true);
   project = reconciled.project;
   const damage = reconciled.damage;
