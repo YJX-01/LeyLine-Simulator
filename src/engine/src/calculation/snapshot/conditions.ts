@@ -16,7 +16,7 @@ import {
   type Value,
 } from '@leyline/schema';
 import { effectiveHitElement } from '@leyline/schema/hit-bindings';
-import { createCombatStateReader } from '../../timeline/combat-state';
+import { createCombatStateReader, nextTimelineRecordId } from '../project/project-primitives';
 import {
   bindingSubject,
   calculatorFactPreset,
@@ -29,8 +29,7 @@ import {
   type CalculatorFactField,
   type CalculatorFactSetting,
   type NumericRelation,
-} from '../project/condition-presets';
-import { nextTimelineRecordId } from '../project/project-primitives';
+} from '../runtime/condition-presets';
 
 type SelectedHit = NonNullable<ReturnType<typeof findBuildHit>>;
 

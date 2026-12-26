@@ -19,20 +19,19 @@ import {
 import type {
   FastTeamEvaluatorHandle,
   TeamComboEvaluator,
-} from '../../src/engine/src/analysis/fast-evaluator/types';
+} from '../../src/engine/src/analysis/fast-evaluator/hit-evaluator';
 import {
+  TeamTopKMinHeap,
   buildActorOverridesFrom,
-  hasAllFiveSlots,
-  mergePoolCandidates,
-  type TeamActorSpec,
-} from '../../src/engine/src/analysis/optimizer/team-candidate-pool';
-import {
   buildComboTuples,
+  countDisjointInPool,
+  hasAllFiveSlots,
   hasPieceIdCollision,
+  mergePoolCandidates,
   runJointDisjointSearch,
-} from '../../src/engine/src/analysis/optimizer/team-conflict-search';
-import { countDisjointInPool } from '../../src/engine/src/analysis/optimizer/team-contention-yield';
-import { TeamTopKMinHeap, type PooledActorCandidate } from '../../src/engine/src/analysis/optimizer/team-search-scoring';
+  type PooledActorCandidate,
+  type TeamActorSpec,
+} from '../../src/engine/src/analysis/optimizer/team-search';
 import type { OptimizerCandidate, PanelStats } from '../../src/engine/src/analysis/optimizer/types';
 import { loadTestBuild } from '../helpers/test-fixtures';
 import { addTimelineAction, addTimelineActor, addTimelineHit, createTimelineProject } from '../helpers/timeline-fixtures';

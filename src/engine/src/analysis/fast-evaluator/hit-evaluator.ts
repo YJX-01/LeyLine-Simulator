@@ -1,4 +1,8 @@
 import {
+  type ArtifactSetDefinition,
+  type Build,
+  type Project,
+  type StatKey,
   definitionKey,
   findBuildHit,
   hitEventFactIssues,
@@ -7,31 +11,126 @@ import {
   subjectFacts,
   type ArtifactItem,
   type ArtifactMainTable,
-  type ArtifactSetDefinition,
   type AttributePanel,
   type CalculationFact,
   type CombatContext,
   type CombatFrame,
-  type Project,
 } from '@leyline/schema';
-import type { FastArtifactPiece } from '../fast-evaluator/types';
 import { authoredHit, ordinaryHitInvocation } from '@leyline/schema/hit-bindings';
-import { onFieldActor } from '../../calculation/build/build-context';
+import { onFieldActor } from '../../calculation/runtime/build-context';
 import { calculationBudgets, type CompiledData } from '../../calculation/core/compile';
-import { type ProjectRuntime } from '../../calculation/project/project';
-import { buildProjectFrame } from '../../calculation/project/project-frame';
-import { reactionOccurrence } from '../../calculation/project/project-reaction';
-import { evaluateSceneHit } from '../../calculation/project/project-scene-hit';
-import { evaluateBoundAggregate } from '../../calculation/runtime/bound-aggregate';
+import type { ProjectRuntime } from '../../calculation/project/project';
+import { buildProjectFrame, evaluateSceneHit, reactionOccurrence } from '../../calculation/project/project-eval';
 import {
+  evaluateBoundAggregate,
   evaluateCombatBindings,
   prepareBoundEvaluator,
+  resolveCombatHitElement,
+  validateContextDefinitions,
   type PreparedBoundEvaluation,
 } from '../../calculation/runtime/context';
-import { validateContextDefinitions } from '../../calculation/runtime/context-validation';
-import { resolveCombatHitElement } from '../../calculation/runtime/party-infusion';
 
+export type ArtifactSlot = Build['artifacts'][number]['slot'];
 export type RecordEntry = Project['timeline'][number];
+export type PanelConstraintMode = 'hit' | 'static';
+
+export interface PanelStats {
+  hp: number;
+  attack: number;
+  defense: number;
+  elementalMastery: number;
+  energyRecharge: number;
+  critRate: number;
+  critDamage: number;
+}
+
+export interface FastArtifactPiece {
+  id: string;
+  setId: string;
+  slot: ArtifactSlot;
+  mainStat: StatKey;
+  mainValue: number;
+  substats: readonly { stat: StatKey; value: number }[];
+}
+
+export interface OptimizerStatConstraints {
+  minHp?: number;
+  minAttack?: number;
+  minDefense?: number;
+  minElementalMastery?: number;
+  minEnergyRecharge?: number;
+  minCritRate?: number;
+  minCritDamage?: number;
+}
+
+export interface FastActorStatOverride {
+  setCounts: Readonly<Record<string, number>>;
+  statTotals: Float64Array;
+}
+
+export interface FastArtifactEvaluatorOptions {
+  project: Project;
+  actorId: string;
+  /** Single target damage record ID (kept for backwards compatibility). */
+  recordId?: string;
+  /** Target damage record IDs evaluated and summed on a shared runtime. */
+  recordIds?: readonly string[];
+  candidateSets: readonly ArtifactSetDefinition[];
+  /** Override crit mode across all target hits (e.g. 'expected' for dynamic timeline optimization). */
+  forceCritMode?: 'expected' | 'critical' | 'noncritical';
+  /** How panel constraints and readPanel are evaluated: 'hit' (default) or 'static' (equipment panel without combat buffs). */
+  panelConstraintMode?: PanelConstraintMode;
+  /** Optional stat/set overrides for other actors in the team (used during coordinate ascent). */
+  actorOverrides?: Readonly<Record<string, FastActorStatOverride>>;
+}
+
+export interface SetComboEvaluator {
+  evaluateStats(statTotals: Float64Array, constraints?: OptimizerStatConstraints): { pass: boolean; score: number };
+  evaluatePieces(pieces: readonly FastArtifactPiece[], constraints?: OptimizerStatConstraints): { pass: boolean; score: number };
+  readPanel(statTotals: Float64Array): PanelStats;
+}
+
+export interface FastEvaluatorHandle {
+  prepareSetCombo(setCounts: Readonly<Record<string, number>>): SetComboEvaluator | null;
+  statKeys: readonly StatKey[];
+  nonArtifactStats: Float64Array;
+  readonly availableSetIds: ReadonlySet<string>;
+  hasNonMonotonicWarning: boolean;
+}
+
+export interface FastTeamArtifactEvaluatorOptions {
+  project: Project;
+  actorIds: readonly string[];
+  recordIds: readonly string[];
+  candidateSets: readonly ArtifactSetDefinition[];
+  forceCritMode?: 'expected' | 'critical' | 'noncritical';
+  panelConstraintMode?: PanelConstraintMode;
+}
+
+export interface TeamComboEvaluator {
+  readonly actorIds: readonly string[];
+  evaluateTeamStats(
+    statsByActor: readonly Float64Array[],
+    constraintsByActor?: readonly (OptimizerStatConstraints | undefined)[],
+  ): { pass: boolean; score: number };
+  evaluateTeamPieces(
+    piecesByActor: readonly (readonly FastArtifactPiece[])[],
+    constraintsByActor?: readonly (OptimizerStatConstraints | undefined)[],
+  ): { pass: boolean; score: number };
+  readActorPanel(actorIndex: number, statTotals: Float64Array): PanelStats;
+  readTeamPanels(statsByActor: readonly Float64Array[]): PanelStats[];
+}
+
+export interface FastTeamEvaluatorHandle {
+  prepareTeamSetCombos(
+    setCountsByActor: Readonly<Record<string, Readonly<Record<string, number>>>>,
+  ): TeamComboEvaluator | null;
+  readonly actorIds: readonly string[];
+  readonly statKeys: readonly StatKey[];
+  readonly nonArtifactStatsByActor: Readonly<Record<string, Float64Array>>;
+  readonly availableSetIds: ReadonlySet<string>;
+  readonly hasNonMonotonicWarning: boolean;
+}
 
 export type AnalysisCritMode = 'expected' | 'critical' | 'noncritical';
 

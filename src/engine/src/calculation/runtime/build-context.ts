@@ -1,17 +1,341 @@
-import { authoredHit, ordinaryHitInvocation } from '@leyline/schema/hit-bindings';
 import { combatFactDeclaration, grantBuffs } from '@leyline/schema/buffs';
-import { buildSetCounts, findBuildHit, hitEventFactIssues, sceneSelectionsSchema, weaponRefinementLimit, type CombatFrame, type SceneSelection } from '@leyline/schema';
-import { evaluateCombatBindings } from '../runtime/context';
-import { grantedBuildEffects, grantedGleamEffects, grantedPolarFieldEffects, grantedResonances, isHexerei, suppliesMoonsign, type Grant } from '../runtime/grants';
-import { artifactSubstatLimits, calculationBundleSchema, calculationJsonPointer, calculationLibraryValueLimit, canonicalJson, combatActorSchema, combatContextSchema, definitionKey, inspectCalculationStructure, inventoryAllocationsSchema, markValidatedCombatActor, statKeys, structuredBuildActorsSchema, structuredCombatSetupSchema, structuredHitRequestSchema, valueMatchesType,
-  talentInputIssues, createTalentRankReader, type CalculationAssumption, type CalculationBundle, type CalculationDiagnostic, type CalculationFact, type CombatActor, type CombatContext, type EvaluatedValue,
-  type DamageOccurrence, type DefinitionRef, type InventoryAllocation, type PanelStaticBreakdown, type StructuredBuild, type StructuredDamageEvaluation, type Value, type ValueType } from '@leyline/schema';
-import { calculationBudgets, compileCalculation, compiledData, type CompiledCalculation } from '../core/compile';
-import { validateCharacterBindings } from './character';
-import { evaluateDamageQuery } from '../runtime/queries';
-import type { BoundAttributeReader } from '../runtime/context';
-import { checkInventoryFeasibility } from '../runtime/feasibility';
-import { resolveCombatHitElement } from '../runtime/party-infusion';
+import { authoredHit, hitInvocations, ordinaryHitInvocation } from '@leyline/schema/hit-bindings';
+import {
+  artifactSubstatLimits,
+  buildSetCounts,
+  calculationBundleSchema,
+  calculationClosureRequestSchema,
+  calculationJsonPointer,
+  calculationLibraryValueLimit,
+  canonicalJson,
+  combatActorSchema,
+  combatContextSchema,
+  createTalentRankReader,
+  definitionKey,
+  findBuildHit,
+  hitEventFactIssues,
+  inspectCalculationStructure,
+  inventoryAllocationsSchema,
+  markValidatedCombatActor,
+  partyInfusionElements,
+  sceneSelectionsSchema,
+  statKeys,
+  structuredBuildActorsSchema,
+  structuredCharacterDefinitionSchema,
+  structuredCombatSetupSchema,
+  structuredHitRequestSchema,
+  weaponRefinementLimit,
+  type BoundFormula,
+  type CalculationAssumption,
+  type CalculationBinding,
+  type CalculationBundle,
+  type CalculationDiagnostic,
+  type CalculationFact,
+  type CombatActor,
+  type CombatContext,
+  type CombatFrame,
+  type DamageOccurrence,
+  type DefinitionRef,
+  type EvaluatedValue,
+  type InventoryAllocation,
+  type PanelStaticBreakdown,
+  type SceneSelection,
+  type StructuredBuild,
+  type StructuredCharacterDefinition,
+  type StructuredDamageEvaluation,
+  type Value,
+  type ValueType,
+} from '@leyline/schema';
+import {
+  calculationBudgets,
+  compileCalculation,
+  compileCalculationOverlay,
+  compiledData,
+  validateBoundFormula,
+  type BindingReporter,
+  type CompiledCalculation,
+  type CompiledData,
+} from '../core/compile';
+import {
+  checkInventoryFeasibility,
+  evaluateCombatBindings,
+  evaluateDamageQuery,
+  resolveCombatHitElement,
+  type BoundAttributeReader,
+} from './context';
+import {
+  grantedBuildEffects,
+  grantedGleamEffects,
+  grantedPolarFieldEffects,
+  grantedResonances,
+  isHexerei,
+  suppliesMoonsign,
+  type Grant,
+} from './effects';
+
+// ---------------------------------------------------------------------------
+// Character snapshot compilation & binding validation
+// ---------------------------------------------------------------------------
+
+type CompiledStructuredCharacter = { ok: true; character: StructuredCharacterDefinition; program: CompiledCalculation; diagnostics: CalculationDiagnostic[] }
+  | { ok: false; diagnostics: CalculationDiagnostic[] };
+
+/** Validate the complete owned character snapshot without any catalog or registry lookup. */
+export function compileStructuredCharacter(input: unknown): CompiledStructuredCharacter {
+  const diagnostics = inspectCalculationStructure(input);
+  if (diagnostics.length) return { ok: false, diagnostics };
+  const parsed = structuredCharacterDefinitionSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, diagnostics: parsed.error.issues.map(issue => ({ code: 'invalid-range', severity: 'error',
+    jsonPointer: calculationJsonPointer(issue.path), message: issue.message, affectedOutputIds: [] })) };
+  const character = parsed.data, compiled = compileCalculation(character.calculation.bundle);
+  if (!compiled.ok) return compiled;
+  const data = compiledData(compiled.program)!;
+  const report = (code: CalculationDiagnostic['code'], pointer: string, message: string) => diagnostics.push({ code, severity: 'error', jsonPointer: pointer, message, affectedOutputIds: [] });
+  validateCharacterBindings(data, character, report);
+  return diagnostics.length ? { ok: false, diagnostics } : { ok: true, character, program: compiled.program, diagnostics };
+}
+
+function validateCharacterBindings(data: CompiledData, character: StructuredCharacterDefinition, report: BindingReporter): void {
+  type Actors = Record<'owner' | 'recipient' | 'contributor', boolean>;
+  const self: Actors = { owner: true, recipient: true, contributor: false };
+  const visitedAttributes = new Set<string>();
+  const attributeBindings = (reference: DefinitionRef, actors: Actors, pointer: string, depth = 0): void => {
+    if (depth > calculationBudgets.depth) {
+      report('budget', pointer, '角色参数依赖深度超过预算。');
+      return;
+    }
+    const key = JSON.stringify([definitionKey(reference), actors]);
+    if (visitedAttributes.has(key)) return;
+    visitedAttributes.add(key);
+    const attribute = data.attributes.get(definitionKey(reference));
+    if (!attribute || attribute.base.kind === 'input') return;
+    const index = character.calculation.bundle.attributes.findIndex(item => definitionKey(item.identity) === definitionKey(reference));
+    bindingParameters(attribute.base, index < 0 ? pointer : `/calculation/bundle/attributes/${index}/base`, actors, depth + 1);
+  };
+  const bindingParameters = (binding: CalculationBinding, pointer: string, actors: Actors, depth = 0): void => {
+    if (depth > calculationBudgets.depth) {
+      report('budget', pointer, '角色参数绑定深度超过预算。');
+      return;
+    }
+    if (binding.kind === 'talent-parameter' && binding.actor.role !== 'fact-actor' && actors[binding.actor.role]) {
+      const parameter = character.talents.find(talent => talent.id === binding.skillId)?.parameters.find(parameter => parameter.id === binding.parameterId);
+      if (!parameter) report('missing-dependency', pointer + '/parameterId', '角色规则引用了不存在的技能参数：' + binding.skillId + '.' + binding.parameterId);
+      else {
+        const unit = parameter.unit === 'ratio' ? 'scalar' : parameter.unit === 'seconds' ? 'milliseconds' : parameter.unit;
+        if (unit !== 'unknown' && (binding.type.kind !== 'quantity' || binding.type.unit !== unit)) report('unit-mismatch', pointer + '/type', '角色参数绑定与原参数单位不一致。');
+      }
+    }
+    if (binding.kind === 'formula') for (const [key, input] of Object.entries(binding.inputs)) bindingParameters(input, pointer + '/inputs' + calculationJsonPointer([key]), actors, depth + 1);
+    if (binding.kind === 'attribute' || binding.kind === 'enemy' || binding.kind === 'team-attribute') {
+      const definition = data.attributes.get(definitionKey(binding.key));
+      const actorIsSelf = binding.kind === 'attribute' && binding.actor.role !== 'fact-actor' && actors[binding.actor.role];
+      const baseActors = definition?.scope === 'target' || definition?.scope === 'team' ? actors : { ...actors, owner: actorIsSelf, recipient: actorIsSelf };
+      attributeBindings(binding.key, baseActors, pointer + '/key', depth + 1);
+    }
+  };
+  for (const [key, reference] of Object.entries(character.attributes.outputs)) {
+    const definition = data.attributes.get(definitionKey(reference)), unit = ['hp', 'attack', 'defense', 'elementalMastery'].includes(key) ? key : 'scalar';
+    if (!definition) report('missing-dependency', '/attributes/outputs', '角色面板缺少属性的精确版本。');
+    else if (definition.scope !== 'actor' || definition.type.kind !== 'quantity' || definition.type.unit !== unit) report('unit-mismatch', '/attributes/outputs', '角色面板输出的类型、单位或作用域不匹配。');
+    attributeBindings(reference, self, '/attributes/outputs' + calculationJsonPointer([key]));
+  }
+  const ruleIds = [
+    ...character.calculation.ruleIds,
+    ...character.talents.flatMap(talent => talent.ruleIds),
+    ...character.passives.flatMap(passive => passive.ruleIds),
+    ...character.constellations.flatMap(constellation => constellation.ruleIds),
+  ];
+  for (const reference of ruleIds) {
+    const effect = data.effects.get(definitionKey(reference));
+    if (!effect) continue;
+    const index = character.calculation.bundle.effects.findIndex(item => definitionKey(item.identity) === definitionKey(reference));
+    const pointer = `/calculation/bundle/effects/${index}`, actors = { owner: true, recipient: effect.recipient.role === 'owner', contributor: false };
+    if (effect.predicate) bindingParameters(effect.predicate, pointer + '/predicate', actors);
+    bindingParameters(effect.value, pointer + '/value', actors);
+  }
+  const validateInvocation = (invocation: BoundFormula, pointer: string): void => {
+    validateBoundFormula(data, invocation, (code, location, message) => report(code, pointer + location.slice('/invocation'.length), message));
+    for (const [key, binding] of Object.entries(invocation.bindings)) bindingParameters(binding, pointer + '/bindings' + calculationJsonPointer([key]), self);
+    if (invocation.predicate) bindingParameters(invocation.predicate, pointer + '/predicate', self);
+  };
+  for (const [index, machine] of character.calculation.bundle.stateMachines.entries()) {
+    const pointer = `/calculation/bundle/stateMachines/${index}`;
+    for (const [stateIndex, state] of machine.states.entries()) if (state.duration?.kind === 'formula') validateInvocation(state.duration.invocation, `${pointer}/states/${stateIndex}/duration`);
+    for (const [requirementIndex, requirement] of machine.requirements.entries()) validateInvocation(requirement.predicate, `${pointer}/requirements/${requirementIndex}/predicate`);
+    for (const [transitionIndex, transition] of machine.transitions.entries()) {
+      if (transition.predicate) validateInvocation(transition.predicate, `${pointer}/transitions/${transitionIndex}/predicate`);
+      for (const [updateIndex, update] of transition.updates.entries()) if (update.value?.kind === 'formula') validateInvocation(update.value.invocation, `${pointer}/transitions/${transitionIndex}/updates/${updateIndex}/value`);
+    }
+  }
+  for (const [talentIndex, talent] of character.talents.entries()) for (const [hitIndex, hit] of talent.hits.entries()) {
+    const pointer = `/talents/${talentIndex}/hits/${hitIndex}`;
+    validateInvocation(hit.base, pointer + '/base');
+    for (const [family, invocation] of Object.entries(hit.damage)) {
+      const outputPointer = `${pointer}/damage/${family}`;
+      validateInvocation(invocation, outputPointer + '/invocation');
+      if (!data.damageFamilies.includes(family)) report('missing-dependency', outputPointer + '/family', '命中输出引用了未声明的伤害族。');
+      const formula = data.formulas.get(definitionKey(invocation.formula));
+      const type = formula?.definition.outputs[invocation.output]?.type;
+      if (type && (type.kind !== 'quantity' || type.unit !== 'damage')) report('unit-mismatch', outputPointer + '/invocation/output', '伤害输出必须是damage数量。');
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Dependency closure collection
+// ---------------------------------------------------------------------------
+
+type CalculationClosureResult = { ok: true; bundle: CalculationBundle; diagnostics: CalculationDiagnostic[] } | { ok: false; diagnostics: CalculationDiagnostic[] };
+
+function isCalculationOverlay(value: unknown): value is { kind: 'calculation-library-overlay'; base: unknown; delta: unknown } {
+  return Boolean(value && typeof value === 'object' && (value as { kind?: unknown }).kind === 'calculation-library-overlay');
+}
+
+/** Iterative exact-reference collection; supplied registry only, with no filesystem or network resolver. */
+export function collectCalculationRoots(library: unknown, input: unknown): CalculationClosureResult {
+  const diagnostics = inspectCalculationStructure(input);
+  if (diagnostics.length) return { ok: false, diagnostics };
+  const request = calculationClosureRequestSchema.safeParse(input);
+  if (!request.success) {
+    return {
+      ok: false,
+      diagnostics: request.error.issues.map(issue => ({
+        code: 'invalid-range',
+        severity: 'error',
+        jsonPointer: calculationJsonPointer(issue.path),
+        message: issue.message,
+        affectedOutputIds: [],
+      })),
+    };
+  }
+  let data = compiledData(library as CompiledCalculation);
+  if (!data) {
+    const compiled = isCalculationOverlay(library)
+      ? compileCalculationOverlay(library.base, library.delta)
+      : compileCalculation(library);
+    if (!compiled.ok) return compiled;
+    data = compiledData(compiled.program)!;
+  }
+  const pending = [...request.data.roots], selected = new Set<string>(), sources = new Set(request.data.sourceIds), families = new Set(request.data.families);
+  const report = (pointer: string, message: string) => diagnostics.push({ code: 'missing-dependency', severity: 'error', jsonPointer: pointer, message, affectedOutputIds: [] });
+  for (const family of families) if (!data.damageFamilies.includes(family)) report('/families', '缺少明确伤害族：' + family);
+  const bindings = (root: CalculationBinding) => {
+    const queue = [root];
+    for (let index = 0; index < queue.length; index++) {
+      const binding = queue[index];
+      if (binding.kind === 'attribute' || binding.kind === 'enemy' || binding.kind === 'team-attribute') pending.push(binding.key);
+      if (binding.kind === 'formula') {
+        pending.push(binding.formula);
+        queue.push(...Object.values(binding.inputs));
+      }
+    }
+  };
+  for (let index = 0; index < pending.length; index++) {
+    const reference = pending[index], key = definitionKey(reference);
+    if (selected.has(key)) continue;
+    selected.add(key);
+    const formula = data.formulas.get(key), table = data.tables.get(key), attribute = data.attributes.get(key),
+      effect = data.effects.get(key), aggregate = data.aggregates.get(key), stateMachine = data.stateMachines.get(key);
+    const definition = formula?.configuration ?? table ?? attribute ?? effect ?? aggregate ?? stateMachine;
+    if (!definition) {
+      report('/roots/' + index, '缺少依赖的精确版本：' + key);
+      continue;
+    }
+    definition.sources.forEach(source => sources.add(source));
+    if (formula) for (const node of formula.definition.nodes) {
+      if (node.op === 'call') pending.push(node.formula);
+      if (node.op === 'lookup') pending.push(node.table);
+    }
+    if (attribute && attribute.base.kind !== 'input') bindings(attribute.base);
+    if (effect) {
+      if (effect.target.kind === 'attribute') pending.push(effect.target.attribute); else pending.push(effect.target.formula);
+      if (effect.predicate) bindings(effect.predicate);
+      bindings(effect.value);
+      (effect.appliesTo.families ?? []).forEach(family => families.add(family));
+    }
+    if (aggregate) pending.push(aggregate.itemFormula);
+    if (stateMachine) {
+      const invocations = [
+        ...stateMachine.requirements.map(requirement => requirement.predicate),
+        ...stateMachine.states.flatMap(state => state.duration?.kind === 'formula' ? [state.duration.invocation] : []),
+        ...stateMachine.transitions.flatMap(transition => [
+          ...transition.predicate ? [transition.predicate] : [],
+          ...transition.updates.flatMap(update => update.value?.kind === 'formula' ? [update.value.invocation] : []),
+        ]),
+      ];
+      for (const invocation of invocations) {
+        pending.push(invocation.formula, ...invocation.captures.flatMap(slot => slot.attributes));
+        Object.values(invocation.bindings).forEach(bindings);
+        if (invocation.predicate) bindings(invocation.predicate);
+      }
+    }
+  }
+  if (diagnostics.length) return { ok: false, diagnostics };
+  const selectedFormulas = [];
+  for (const [key, formula] of data.formulas.entries()) if (selected.has(key)) selectedFormulas.push(formula);
+  const formulas = selectedFormulas.map(formula => formula.configuration);
+  const filter = <T>(map: ReadonlyMap<string, T>): T[] => {
+    const out: T[] = [];
+    for (const [key, definition] of map.entries()) if (selected.has(key)) out.push(definition);
+    return out;
+  };
+  const attributes = filter(data.attributes), effects = filter(data.effects), aggregates = filter(data.aggregates);
+  const stateMachines = filter(data.stateMachines);
+  return { ok: true, diagnostics, bundle: structuredClone({
+    sources: data.sources.filter(source => sources.has(source.id)), formulas, tables: filter(data.tables), attributes, effects, aggregates, stateMachines, damageFamilies: [...families] }) };
+}
+
+export function collectCalculationClosure(characterInput: unknown, registry?: unknown): CalculationClosureResult {
+  const structure = inspectCalculationStructure(characterInput);
+  if (structure.length) return { ok: false, diagnostics: structure };
+  const parsed = structuredCharacterDefinitionSchema.safeParse(characterInput);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      diagnostics: parsed.error.issues.map(issue => ({
+        code: 'invalid-range',
+        severity: 'error',
+        jsonPointer: calculationJsonPointer(issue.path),
+        message: issue.message,
+        affectedOutputIds: [],
+      })),
+    };
+  }
+  const character = parsed.data, roots: DefinitionRef[] = [...Object.values(character.attributes.outputs), ...character.calculation.ruleIds,
+    ...character.passives.flatMap(passive => passive.ruleIds), ...character.constellations.flatMap(constellation => constellation.ruleIds),
+    ...(character.calculation.resonances ?? []).flatMap(entry => entry.ruleIds), ...character.calculation.gleam?.ruleIds ?? []];
+  const sourceIds = new Set(character.sources), families = new Set<string>();
+  const availableFormulas = new Set(character.calculation.bundle.formulas.map(formula => formula.identity.id));
+  const partyInfusion = registry !== undefined || partyInfusionElements.every(element => availableFormulas.has(element + '-ordinary-reaction'));
+  const bindingRoots = (binding: CalculationBinding): void => {
+    if (binding.kind === 'attribute' || binding.kind === 'enemy' || binding.kind === 'team-attribute') roots.push(binding.key);
+    if (binding.kind === 'formula') {
+      roots.push(binding.formula);
+      Object.values(binding.inputs).forEach(bindingRoots);
+    }
+  };
+  for (const talent of character.talents) {
+    roots.push(...talent.ruleIds);
+    talent.sources.forEach(source => sourceIds.add(source));
+    for (const hit of talent.hits) {
+      hit.sources.forEach(source => sourceIds.add(source));
+      for (const invocation of hitInvocations(hit, partyInfusion && talent.category === 'normal' ? character.identity.weaponType : undefined)) {
+        roots.push(invocation.formula, ...invocation.captures.flatMap(slot => slot.attributes));
+        Object.values(invocation.bindings).forEach(bindingRoots);
+        if (invocation.predicate) bindingRoots(invocation.predicate);
+      }
+      Object.keys(hit.damage).forEach(family => families.add(family));
+    }
+  }
+  const result = collectCalculationRoots(registry ?? character.calculation.bundle, { roots, sourceIds: [...sourceIds], families: [...families] });
+  if (!result.ok) return result;
+  const compiled = compileStructuredCharacter({ ...character, calculation: { ...character.calculation, bundle: result.bundle } });
+  return compiled.ok ? result : compiled;
+}
+
+// ---------------------------------------------------------------------------
+// Structured team preparation & hit evaluation
+// ---------------------------------------------------------------------------
 
 declare const teamBrand: unique symbol;
 export interface PreparedStructuredTeam { readonly [teamBrand]: true; readonly program: CompiledCalculation; readonly actorCount: number; readonly talentRank: ReturnType<typeof createTalentRankReader> }
@@ -188,7 +512,10 @@ export function prepareStructuredBuilds(input: unknown, dependenciesInput?: unkn
     }
   }
   const parsed = structuredBuildActorsSchema.safeParse(input);
-  if (!parsed.success) { for (const issue of parsed.error.issues) report('invalid-range', calculationJsonPointer(issue.path), issue.message); return { ok: false, diagnostics }; }
+  if (!parsed.success) {
+    for (const issue of parsed.error.issues) report('invalid-range', calculationJsonPointer(issue.path), issue.message);
+    return { ok: false, diagnostics };
+  }
   const merged: CalculationBundle = { sources: [], formulas: [], tables: [], attributes: [], effects: [], aggregates: [], stateMachines: [], damageFamilies: [] };
   const families = new Set<string>(), identities = new Map<string, string>();
   const selected = sceneSelectionsSchema.safeParse(scenesInput);
@@ -209,7 +536,10 @@ export function prepareStructuredBuilds(input: unknown, dependenciesInput?: unkn
   }
   const append = (entity: StructuredBuild['character'] | NonNullable<StructuredBuild['weapon']> | StructuredBuild['sets'][number]) => {
     const key = definitionKey(reference(entity)), content = canonicalJson(entity);
-    if (identities.has(key)) { if (identities.get(key) !== content) report('conflicting-definition', '/build', '相同实体身份的快照内容冲突。'); return; }
+    if (identities.has(key)) {
+      if (identities.get(key) !== content) report('conflicting-definition', '/build', '相同实体身份的快照内容冲突。');
+      return;
+    }
     identities.set(key, content);
     appendBundle(entity.calculation.bundle);
   };
@@ -221,7 +551,11 @@ export function prepareStructuredBuilds(input: unknown, dependenciesInput?: unkn
       continue;
     }
     const { build, id } = entry, character = build.character, weapon = build.weapon, pointer = `/${index}/build`;
-    data.builds.set(id, build); append(character); if (weapon) append(weapon); build.sets.forEach(append); merged.sources.push(...build.sources);
+    data.builds.set(id, build);
+    append(character);
+    if (weapon) append(weapon);
+    build.sets.forEach(append);
+    merged.sources.push(...build.sources);
     const validLevel = (level: number, ascension: number) => level >= minLevels[ascension] && level <= maxLevels[ascension];
     if (!(validLevel(build.level, build.ascension) || build.ascension === 6 && [95, 100].includes(build.level))) report('invalid-range', pointer + '/level', '角色等级与突破阶段不匹配。');
     if (weapon && (!validLevel(build.weaponLevel, build.weaponAscension) || build.weaponAscension >= weapon.promotion.length)) report('invalid-range', pointer + '/weaponLevel', '武器等级与突破阶段不匹配。');
@@ -229,7 +563,12 @@ export function prepareStructuredBuilds(input: unknown, dependenciesInput?: unkn
     if (weapon && (character.identity.weaponType !== weapon.weaponType || build.refinement > weaponRefinementLimit(weapon))) report('invalid-range', pointer + '/weapon', '武器类型或精炼不合法。');
     const inputs: CombatActor['inputs'] = {}, raw = Object.fromEntries(statKeys.map(key => [key, 0])) as Record<typeof statKeys[number], number>;
     const rawSources = new Map<string, Set<string>>();
-    const add = (key: typeof statKeys[number], value: number, sources: string[]) => { raw[key] += value; const refs = rawSources.get(key) ?? new Set(); sources.forEach(source => refs.add(source)); rawSources.set(key, refs); };
+    const add = (key: typeof statKeys[number], value: number, sources: string[]) => {
+      raw[key] += value;
+      const refs = rawSources.get(key) ?? new Set();
+      sources.forEach(source => refs.add(source));
+      rawSources.set(key, refs);
+    };
     const promotion = character.progression.promotion[build.ascension];
     const staticBreakdown = computeBuildStaticBreakdown(build);
     for (const stat of ['hp', 'attack', 'defense'] as const) {
@@ -240,7 +579,9 @@ export function prepareStructuredBuilds(input: unknown, dependenciesInput?: unkn
       if (!Number.isFinite(white) || white < 0 || stat === 'hp' && white === 0) report('invalid-range', pointer + '/progression', '成长或突破快照缺失或非法。');
       inputs['white' + stat[0].toUpperCase() + stat.slice(1)] = derived(quantity(stat, white), [...character.sources, ...stat === 'attack' && weapon ? weapon.sources : []]);
     }
-    add('critRate', character.attributes.base.critRate, character.sources); add('critDamage', character.attributes.base.critDamage, character.sources); add('energyRecharge', 1, character.sources);
+    add('critRate', character.attributes.base.critRate, character.sources);
+    add('critDamage', character.attributes.base.critDamage, character.sources);
+    add('energyRecharge', 1, character.sources);
     if (character.attributes.base.elementalMastery) add('elementalMastery', character.attributes.base.elementalMastery, character.sources);
     add(character.attributes.specialized, promotion.specialized, character.sources);
     if (weapon) add(weapon.stat, weapon.baseStat * weapon.statCurve[build.weaponLevel], weapon.sources);
@@ -248,7 +589,8 @@ export function prepareStructuredBuilds(input: unknown, dependenciesInput?: unkn
     const allocation: InventoryAllocation = { actorId: id, artifacts: [] };
     for (const artifact of build.artifacts) {
       if (ids.has(artifact.id) || slots.has(artifact.slot)) report('invalid-range', pointer + '/artifacts', '同一队员的圣遗物身份或部位重复。');
-      ids.add(artifact.id); slots.add(artifact.slot);
+      ids.add(artifact.id);
+      slots.add(artifact.slot);
       if (!allowedMain[artifact.slot].includes(artifact.mainStat)) report('invalid-range', pointer + '/artifacts', '圣遗物主词条与部位不匹配。');
       const main = build.artifactMain[artifact.rarity][artifact.mainStat][artifact.level];
       if (!Number.isFinite(main) || main < 0) report('invalid-range', pointer + '/artifactMain', '主词条成长值非法。');
@@ -257,7 +599,8 @@ export function prepareStructuredBuilds(input: unknown, dependenciesInput?: unkn
       const subLimits = artifactSubstatLimits[artifact.rarity];
       for (const sub of artifact.substats) {
         if (stats.has(sub.stat) || sub.stat === artifact.mainStat || subLimits[sub.stat] === undefined || sub.value > subLimits[sub.stat]! + 1e-8) report('invalid-range', pointer + '/artifacts', '圣遗物副词条重复、与主词条冲突或超出范围。');
-        stats.add(sub.stat); add(sub.stat, sub.value, artifact.sourceRefs);
+        stats.add(sub.stat);
+        add(sub.stat, sub.value, artifact.sourceRefs);
       }
       const set = build.sets.find(set => set.id === artifact.setId);
       if (set && (!set.rarities.includes(artifact.rarity) || !set.slots.includes(artifact.slot))) report('invalid-range', pointer + '/artifacts', '圣遗物星级或部位不在套装的合法集合中。');
@@ -295,8 +638,28 @@ export function prepareStructuredBuilds(input: unknown, dependenciesInput?: unkn
         }) };
       }) };
     });
-    data.actors.push({ id, identity: { element: character.identity.element, region:character.identity.region, weaponType: character.identity.weaponType,
-      gameId: character.identity.gameId, suppliesMoonsign: suppliesMoonsign(build), hexerei: isHexerei(build), sourceRefs: character.sources }, inputs, facts: {}, actorFacts: {}, ascension: build.ascension, constellation: build.constellation, refinement: build.refinement, setCounts, effects, talents }); data.inventory.push(allocation);
+    data.actors.push({
+      id,
+      identity: {
+        element: character.identity.element,
+        region: character.identity.region,
+        weaponType: character.identity.weaponType,
+        gameId: character.identity.gameId,
+        suppliesMoonsign: suppliesMoonsign(build),
+        hexerei: isHexerei(build),
+        sourceRefs: character.sources,
+      },
+      inputs,
+      facts: {},
+      actorFacts: {},
+      ascension: build.ascension,
+      constellation: build.constellation,
+      refinement: build.refinement,
+      setCounts,
+      effects,
+      talents,
+    });
+    data.inventory.push(allocation);
   }
   if (diagnostics.length) return { ok: false, diagnostics };
   const resonance = grantedResonances(parsed.data);
@@ -337,12 +700,17 @@ export function prepareStructuredBuilds(input: unknown, dependenciesInput?: unkn
     }
   }
   const inventory = inventoryAllocationsSchema.safeParse(data.inventory);
-  if (!inventory.success) { for (const issue of inventory.error.issues) report('invalid-range', '/inventory' + calculationJsonPointer(issue.path), issue.message); return { ok: false, diagnostics }; }
+  if (!inventory.success) {
+    for (const issue of inventory.error.issues) report('invalid-range', '/inventory' + calculationJsonPointer(issue.path), issue.message);
+    return { ok: false, diagnostics };
+  }
   for (const key of ['sources', 'formulas', 'tables', 'attributes', 'effects', 'aggregates', 'stateMachines'] as const) {
     const seen = new Set<string>();
     (merged[key] as unknown[]) = merged[key].filter(definition => {
       const content = canonicalJson(definition);
-      if (seen.has(content)) return false; seen.add(content); return true;
+      if (seen.has(content)) return false;
+      seen.add(content);
+      return true;
     });
   }
   merged.damageFamilies = [...families];
@@ -354,7 +722,8 @@ export function prepareStructuredBuilds(input: unknown, dependenciesInput?: unkn
   }
   if (diagnostics.length) return { ok: false, diagnostics };
   data.actors = data.actors.map(actor => combatActorSchema.parse(actor));
-  const team = Object.freeze({ program: compiled.program, actorCount: data.actors.length, talentRank }) as PreparedStructuredTeam; teams.set(team, data);
+  const team = Object.freeze({ program: compiled.program, actorCount: data.actors.length, talentRank }) as PreparedStructuredTeam;
+  teams.set(team, data);
   if (cacheKey !== null) {
     if (preparedTeamCache.size >= preparedTeamCacheLimit) {
       const oldest = preparedTeamCache.keys().next().value;
@@ -433,14 +802,25 @@ export function evaluateStructuredHit(team: PreparedStructuredTeam, setup: unkno
   const query = request.data, build = data.builds.get(query.actorId);
   const found = findBuildHit(build, query.hit), talent = found?.talent, hit = found?.hit;
   let context: CombatContext;
-  try { context = options.context ? combatContextSchema.parse(options.context) : createStructuredCombatContext(team, setup); }
-  catch { return evaluateDamageQuery(team.program, {}, {}); }
+  try {
+    context = options.context ? combatContextSchema.parse(options.context) : createStructuredCombatContext(team, setup);
+  } catch {
+    return evaluateDamageQuery(team.program, {}, {});
+  }
   const reserved = Object.hasOwn(query.frame.facts, 'critMode') || Object.hasOwn(query.frame.facts, 'reactionMode');
   const inputIssues = found && build ? hitEventFactIssues(found.entity, talent, query.frame.facts, build.constellation, data.builds.values()) : [];
   if (hit?.reactions === false && query.reactionMode && query.reactionMode !== 'none') inputIssues.push('此命中不能触发元素反应。');
   if (reserved || inputIssues.length) {
     const invalid = evaluateDamageQuery(team.program, context, { kind: 'hit', output: null });
-    for (const message of [...inputIssues, ...reserved ? ['伤害模式事实重复定义。'] : []]) invalid.diagnostics.push({ code: reserved ? 'conflicting-definition' : 'invalid-range', severity: 'error', jsonPointer: '/frame/facts', affectedOutputIds: [], message });
+    for (const message of [...inputIssues, ...reserved ? ['伤害模式事实重复定义。'] : []]) {
+      invalid.diagnostics.push({
+        code: reserved ? 'conflicting-definition' : 'invalid-range',
+        severity: 'error',
+        jsonPointer: '/frame/facts',
+        affectedOutputIds: [],
+        message,
+      });
+    }
     return invalid;
   }
   const declaration = authoredHit(build?.character.metadata, talent?.id, hit?.id);
@@ -467,7 +847,12 @@ export function evaluateStructuredHit(team: PreparedStructuredTeam, setup: unkno
   missingBranch ??= selection?.missingInfusion;
   if (hit && selection?.missing) {
     const predicate = hit.damage.ordinary?.predicate;
-    const gate = predicate && evaluateCombatBindings(team.program, context, { gate: predicate }, { ...query.frame, ownerId: query.actorId, recipientId: query.actorId, contributorId: null, hit: null }).outputs.gate;
+    const gate = predicate && evaluateCombatBindings(
+      team.program,
+      context,
+      { gate: predicate },
+      { ...query.frame, ownerId: query.actorId, recipientId: query.actorId, contributorId: null, hit: null },
+    ).outputs.gate;
     if (!(gate?.state === 'known' && gate.value.kind === 'boolean' && !gate.value.value)) missingBranch = selection.missing;
   }
   const output = !missingBranch ? hit?.damage[selectedFamily] : undefined;
@@ -476,16 +861,44 @@ export function evaluateStructuredHit(team: PreparedStructuredTeam, setup: unkno
     const reason = `diagnostic-${result.diagnostics.length + 1}`;
     const pending = !!hit && !output;
     const pendingBuild = !build && data.actors.some(actor => actor.id === query.actorId);
-    result.diagnostics.push({ code: missingBranch ? 'missing-fact' : pending ? 'unreviewed-mechanism' : pendingBuild ? 'missing-fact' : 'stale-reference', severity: 'error', jsonPointer: '/hitId', affectedOutputIds: hit ? [hit.id] : [],
-      message: missingBranch ? query.hit.hitId + ' 缺少分支条件 ' + missingBranch : pending ? query.hit.hitId + ' 尚缺伤害公式。' : pendingBuild ? '命中归属队员的配装尚未提供。' : '角色、技能、命中或输出引用已失效。' });
+    result.diagnostics.push({
+      code: missingBranch ? 'missing-fact' : pending ? 'unreviewed-mechanism' : pendingBuild ? 'missing-fact' : 'stale-reference',
+      severity: 'error',
+      jsonPointer: '/hitId',
+      affectedOutputIds: hit ? [hit.id] : [],
+      message: missingBranch ? query.hit.hitId + ' 缺少分支条件 ' + missingBranch : pending ? query.hit.hitId + ' 尚缺伤害公式。' : pendingBuild ? '命中归属队员的配装尚未提供。' : '角色、技能、命中或输出引用已失效。',
+    });
     const state = (pending || pendingBuild) && result.execution !== 'invalid' ? 'unknown' : 'invalid';
     const traceId = `trace-${result.trace.length + 1}`;
-    result.trace.push({ id: traceId, kind: 'node', definition: reference({ namespace: 'builtin', id: 'runtime.damage-query' }), nodeId: 'unavailable-output', dependencies: [result.totals.all.traceId], value: null, state, sourceRefs: hit?.sources ?? [] });
-    if (missingBranch && build) result.requiredInputs.push({ key: missingBranch, type: combatFactDeclaration(build.character.metadata.facts, missingBranch)?.type ?? { kind: 'enum', values: ['anemo', 'pyro', 'hydro', 'electro', 'cryo'] },
-      scope: missingBranch === 'partyPriorityElement' || combatFactDeclaration(build.character.metadata.facts, missingBranch)?.scope === 'team' ? 'team' : combatFactDeclaration(build.character.metadata.facts, missingBranch)?.scope === 'query' ? 'query' : 'actor:' + query.actorId, requiredBy: [query.hit.hitId], sourceRefs: hit?.sources ?? [] });
+    result.trace.push({
+      id: traceId,
+      kind: 'node',
+      definition: reference({ namespace: 'builtin', id: 'runtime.damage-query' }),
+      nodeId: 'unavailable-output',
+      dependencies: [result.totals.all.traceId],
+      value: null,
+      state,
+      sourceRefs: hit?.sources ?? [],
+    });
+    if (missingBranch && build) {
+      result.requiredInputs.push({
+        key: missingBranch,
+        type: combatFactDeclaration(build.character.metadata.facts, missingBranch)?.type ?? { kind: 'enum', values: ['anemo', 'pyro', 'hydro', 'electro', 'cryo'] },
+        scope: missingBranch === 'partyPriorityElement' || combatFactDeclaration(build.character.metadata.facts, missingBranch)?.scope === 'team'
+          ? 'team'
+          : combatFactDeclaration(build.character.metadata.facts, missingBranch)?.scope === 'query'
+            ? 'query'
+            : 'actor:' + query.actorId,
+        requiredBy: [query.hit.hitId],
+        sourceRefs: hit?.sources ?? [],
+      });
+    }
     const value: EvaluatedValue = { state, reasons: [reason], traceId };
     result.work.traceNodes = result.trace.length;
-    result.execution = state === 'unknown' ? 'partial' : 'invalid'; result.totals = { all: value, objective: value }; result.events.forEach(event => { event.total = value; }); return result;
+    result.execution = state === 'unknown' ? 'partial' : 'invalid';
+    result.totals = { all: value, objective: value };
+    result.events.forEach(event => { event.total = value; });
+    return result;
   }
   const element = dealer?.identity?.element ?? selection!.element;
   const invocation = selectedFamily === 'ordinary' && element !== hit.element ? ordinaryHitInvocation({ ...hit, element }, output.predicate) : output;
@@ -512,8 +925,23 @@ export function evaluateStructuredHit(team: PreparedStructuredTeam, setup: unkno
     facts: { ...query.frame.facts, critMode: critFact, reactionMode: reactionFact },
     hit: { skillId: talent?.id ?? null, hitId: hit.id, element, category: hit.category, family: selectedFamily, origin: hit.origin,
       reactionId: query.reactionMode && query.reactionMode !== 'none' ? query.reactionMode : null } };
-  const evaluated = evaluateDamageQuery(team.program, context, { kind: 'hit', output: { eventId: frame.eventId, outputId: hit.id, actorId: dealingActor, contributorIds: hit.coordinated ? [query.actorId] : [], family: selectedFamily,
-    computation: { kind: 'formula', invocation, frame } }, inventoryAllocations: data.inventory }, { limits: { trace: calculationBudgets.trace - 2 }, attributeReader: options.attributeReader });
+  const evaluated = evaluateDamageQuery(
+    team.program,
+    context,
+    {
+      kind: 'hit',
+      output: {
+        eventId: frame.eventId,
+        outputId: hit.id,
+        actorId: dealingActor,
+        contributorIds: hit.coordinated ? [query.actorId] : [],
+        family: selectedFamily,
+        computation: { kind: 'formula', invocation, frame },
+      },
+      inventoryAllocations: data.inventory,
+    },
+    { limits: { trace: calculationBudgets.trace - 2 }, attributeReader: options.attributeReader },
+  );
   if (hitAssumptions.length) {
     return { ...evaluated, assumptions: [...hitAssumptions, ...(evaluated.assumptions ?? [])] };
   }

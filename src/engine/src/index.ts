@@ -1,5 +1,5 @@
 export const ENGINE_VERSION = '0.6.0';
-export * from './calculation/project/condition-presets';
+export * from './calculation/runtime/condition-presets';
 export * from './calculation/snapshot';
 export {
   SINGLE_CONTRIBUTOR_LUNAR_ELEMENTS,
@@ -7,44 +7,67 @@ export {
   appendSingleContributorReaction,
   clonePlain,
   collectBuildFactKeys,
+  createCombatStateReader,
   createDefaultEnemy,
   nextTimelineRecordId,
   pruneObsoleteProjectFacts,
   type SingleContributorReaction,
 } from './calculation/project/project-primitives';
-export { evaluateTimeline, evaluateNativeTimeline } from './timeline';
-export { spawnBuffsForRecords } from './timeline/buff-spawner';
-export { createCombatStateReader } from './timeline/combat-state';
 export {
+  compareTimelineLoadouts,
+  evaluateNativeTimeline,
+  evaluateTimeline,
+} from './timeline/evaluate';
+export { spawnBuffsForRecords } from './timeline/buff-spawner';
+export {
+  compileCharacterActions,
   inferActionKind,
   isActionActivationUnlocked,
   mergeActionVariantSpec,
   resolveCharacterActionDef,
-} from './calculation/project/action-resolution';
+} from './calculation/project/actions';
 export {
   GENERIC_REFERENCE_TIMING_TABLE,
+  listActionCandidateHits,
   resolveActionTiming,
+  resolveFallbackHits,
   resolveGenericActionTiming,
-} from './timeline/generic-timing';
-export { ClockBand, createJumpingClock } from './timeline/jumping-clock';
-export { listActionCandidateHits, resolveFallbackHits } from './timeline/fallback-hits';
+} from './timeline/timing';
 export {
+  ClockBand,
   computeTransitionDelayMs,
+  createJumpingClock,
   spawnActionChildren,
   summarizeTimelineSchedule,
 } from './timeline/scheduler';
 export { compileCalculation } from './calculation/core/compile';
 export type { CompiledCalculation } from './calculation/core/compile';
 export { evaluateFormula } from './calculation/core/interpret';
-export { evaluateBoundFormula, evaluateCombatBindings } from './calculation/runtime/context';
-export { resolveConfirmedBuffPredicateDefaults } from './calculation/runtime/default-resolution';
+export {
+  evaluateAggregate,
+  evaluateBoundAggregate,
+  evaluateBoundFormula,
+  evaluateCombatBindings,
+  evaluateDamageQuery,
+  selectCalculationValue,
+} from './calculation/runtime/context';
+export { resolveConfirmedBuffPredicateDefaults } from './calculation/runtime/effect-resolution';
 export {
   buffEndMs,
+  buildRecipientIdentity,
   calculationEffectInstanceId,
   classifyEffectRecipientScope,
+  collectTeamConsumedConditionalTargets,
   effectRecipientMatches,
+  grantedBuildEffects,
+  grantedGleamEffects,
+  grantedPolarFieldEffects,
+  grantedResonances,
   hitMatches,
   instanceActive,
+  isGrantVisibleInView,
+  isHexerei,
+  suppliesMoonsign,
 } from './calculation/runtime/effects';
 export {
   createSingleHitScalarEvaluator,
@@ -58,33 +81,47 @@ export {
   type SingleHitEvalResult,
   type SingleHitScalarEvaluator,
 } from './calculation/project/project';
-export { evaluateDamageQuery, selectCalculationValue } from './calculation/runtime/queries';
 export {
+  collectCalculationClosure,
+  collectCalculationRoots,
+  compileStructuredCharacter,
   computeBuildStaticBreakdown,
-  prepareStructuredBuilds,
   createStructuredCombatContext,
   evaluateStructuredHit,
-} from './calculation/build/build-context';
-export type { PreparedStructuredTeam } from './calculation/build/build-context';
-export { compileStructuredCharacter } from './calculation/build/character';
-export { collectCalculationRoots, collectCalculationClosure } from './calculation/build/closure';
-export { evaluateAggregate } from './calculation/runtime/aggregate';
-export { evaluateBoundAggregate } from './calculation/runtime/bound-aggregate';
+  prepareStructuredBuilds,
+} from './calculation/runtime/build-context';
+export type { PreparedStructuredTeam } from './calculation/runtime/build-context';
 export { evaluateStateMachine } from './calculation/project/state-machine';
-export { compileCharacterActions } from './calculation/project/actions';
-export { compareTimelineLoadouts } from './timeline/loadout-comparison';
-export { describeCalculationTemplate } from './calculation/templates/templates';
+export { describeCalculationTemplate } from './calculation/core/templates';
+export * from './timeline/projection';
 export {
-  buildRecipientIdentity,
-  isHexerei,
-  suppliesMoonsign,
-  grantedBuildEffects,
-  grantedGleamEffects,
-  grantedPolarFieldEffects,
-  grantedResonances,
-} from './calculation/runtime/grants';
+  aggregateGrantScope,
+  collectActorTimelineGrantsCore,
+  isFieldHandoffEffect,
+  isMixedOwnerAndTeammateFieldGrants,
+  isPermanentConditionalGrant,
+  projectActorBuffSpans,
+  projectGlobalBuffSpans,
+  resolveTimelineBuffCore,
+  type ProjectedBuffCategory,
+  type ProjectedBuffSpan,
+  type ProjectedBuffSpanMeta,
+  type ProjectedGlobalBuffKind,
+  type ResolvedTimelineBuffCore,
+  type TimelineBuildGrant,
+} from './timeline/buff-projection';
 export {
-  collectTeamConsumedConditionalTargets,
-  isGrantVisibleInView,
-} from './calculation/runtime/buff-visibility';
-export * from './analysis';
+  buildArtifactSetMap,
+  convertArtifactsToFastPieces,
+  forceExpectedCritProject,
+  projectWithCritModes,
+  toFastArtifactPiece,
+  type AnalysisTargetSpec,
+  type ArtifactPoolEntry,
+} from './analysis/fast-evaluator/hit-evaluator';
+export * from './analysis/artifact-rolls';
+export * from './analysis/damage';
+export * from './analysis/fast-evaluator';
+export * from './analysis/optimizer';
+export * from './analysis/reverse';
+export * from './analysis/projection';

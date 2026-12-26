@@ -1,8 +1,24 @@
-import { definitionKey, putHitFact, subjectFacts, talentInputMaximum, type Build, type CalculationBinding, type CalculationBundle, type CalculationFact, type CombatFrame, type DamageRequest, type FactSubject, type Project, type Talent, type Value, type ValueType, type findBuildHit } from '@leyline/schema';
+import {
+  definitionKey,
+  putHitFact,
+  subjectFacts,
+  talentInputMaximum,
+  type Build,
+  type CalculationBinding,
+  type CalculationBundle,
+  type CalculationFact,
+  type CombatFrame,
+  type DamageRequest,
+  type FactSubject,
+  type Project,
+  type Talent,
+  type Value,
+  type ValueType,
+  type findBuildHit,
+} from '@leyline/schema';
 import { absorbedElements, authoredHit, type AbsorbedElement } from '@leyline/schema/hit-bindings';
 import { combatFactDeclaration } from '@leyline/schema/buffs';
-import { hitMatches } from '../runtime/effects';
-import { grantedBuildEffects } from '../runtime/grants';
+import { grantedBuildEffects, hitMatches } from './effects';
 
 type TemplateLookup = (reference: CalculationBundle['formulas'][number]['identity']) => CalculationBundle['formulas'][number]['template'] | undefined;
 export type NumericRelation = 'gt' | 'gte' | 'lt' | 'lte' | 'eq';

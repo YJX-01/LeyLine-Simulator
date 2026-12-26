@@ -12,16 +12,18 @@ import {
   inferActionKind,
   mergeActionVariantSpec,
   resolveRecordedAction,
-} from '../calculation/project/action-resolution';
-import { stackChoice } from '../calculation/project/condition-presets';
+} from '../calculation/project/actions';
+import { stackChoice } from '../calculation/runtime/condition-presets';
 import {
+  buildRecipientIdentity,
   classifyEffectRecipientScope,
+  collectTeamConsumedConditionalTargets,
   effectRecipientMatches,
   effectUnlocked,
+  grantedBuildEffects,
+  isBuffVisibleInView,
   isFieldHandoff,
 } from '../calculation/runtime/effects';
-import { buildRecipientIdentity, grantedBuildEffects } from '../calculation/runtime/grants';
-import { collectTeamConsumedConditionalTargets, isBuffVisibleInView } from '../calculation/runtime/buff-visibility';
 
 const TIMELINE_BUFF_MAX_MS = 3_600_000;
 const PERMANENT_EVENT_BUFF_DURATION_MS = 10_000;

@@ -20,7 +20,6 @@ const ALLOWED_WORKSPACE_DEPS = {
   '@leyline/engine': ['@leyline/schema'],
   '@leyline/web': ['@leyline/schema', '@leyline/game-data', '@leyline/engine'],
 };
-const FROZEN_OPTIMIZER_DEAD_EXPORT_PREFIX = 'src/engine/src/analysis/optimizer/';
 const COMPUTED_IMPORT_ALLOWLIST = new Set(['tools/lib/shared/module-loader.mjs']);
 const RETIRED_ROOT_DIRS = ['apps', 'packages', 'scripts', 'patches', 'fixtures', 'tests/fixtures', 'tools/desktop', 'src/web/public', '.patch-work', '.pnpm-store'];
 const RETIRED_TOOLS_DIRS = ['tools/scripts/assets', 'tools/scripts/bench', 'tools/scripts/data', 'tools/scripts/licenses', 'tools/scripts/release', 'tools/lib/python', 'tools/lib/audit/benchmark'];
@@ -28,10 +27,10 @@ const ALLOWED_MIXED_ENTRIES = new Set([
   'index.ts', 'App.vue', 'main.ts', 'WorkspaceShell.vue', 'vite.config.ts', 'playwright-runtime.json',
 ]);
 const LEGACY_MULTI_STMT_CEILING = {
-  'src/schema/src': 0, 'src/engine/src': 293,
+  'src/schema/src': 0, 'src/engine/src': 148,
 };
 const LEGACY_LONG_LINE_CEILING = {
-  'src/schema/src': 0, 'src/engine/src': 59,
+  'src/schema/src': 0, 'src/engine/src': 15,
 };
 const RETIRED_API_PATTERN = /\b(?:evaluateP3|P3Read|P3EffectInstance|simulateTeam|simulateCombat|workbench-p3|workbench-v1)\b/;
 const INTERNAL_SOURCE_REF_PATTERN = /(?:(?<![.])\.references(?:[/\\'"`]|$)|tools[\\/]data[\\/]sources)/;
@@ -598,7 +597,7 @@ function checkInterfacesAndExports(files) {
       testOnlyExportCount++;
     } else {
       blockingDeadExports.push(ex);
-      if (!ex.path.startsWith(FROZEN_OPTIMIZER_DEAD_EXPORT_PREFIX)) fail(ex.path, `unused production export ${ex.name} (${ex.kind})`);
+      fail(ex.path, `unused production export ${ex.name} (${ex.kind})`);
     }
   }
   return { blockingDeadExports, testOnlyExportCount };

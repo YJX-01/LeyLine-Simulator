@@ -11,22 +11,17 @@ import {
   calculatorFactPreset,
   derivedTeamFactKeys,
   type NumericRelation,
-} from '../../calculation/project/condition-presets';
-import {
-  createSingleHitScalarEvaluator,
-  type SingleHitScalarEvaluator,
-} from '../../calculation/project/project';
+} from '../../calculation/runtime/condition-presets';
+import { createSingleHitScalarEvaluator, type SingleHitScalarEvaluator } from '../../calculation/project/project';
 import { calculationEffectInstanceId } from '../../calculation/runtime/effects';
-import type {
-  ReverseBuffAssignment,
-  ReverseBuffAtom,
-  ReverseBuffChoice,
-  ReverseBuffLock,
-  ReverseScenarioInput,
-  ReverseSearchMatch,
-  ReverseSearchProgress,
-} from './types';
 import {
+  type ReverseBuffAssignment,
+  type ReverseBuffAtom,
+  type ReverseBuffChoice,
+  type ReverseBuffLock,
+  type ReverseScenarioInput,
+  type ReverseSearchMatch,
+  type ReverseSearchProgress,
   assignVar,
   buildGroupedBuffVariables,
   buildVarMap,
@@ -473,7 +468,10 @@ class ReverseSearchRunner {
       const isSameOrSuperset = exKeys.every(k => keySet.has(k));
       const isSubset = activeKeys.every(k => exSet.has(k));
       if (isSameOrSuperset && (!isSubset || stackSum >= existing.stackSum)) return;
-      if (isSubset) { this.topSigs.delete(existing.sig); this.topList.splice(i, 1); }
+      if (isSubset) {
+        this.topSigs.delete(existing.sig);
+        this.topList.splice(i, 1);
+      }
     }
     this.topList.push({
       sig, valueKey: `${dmgBucket}|${activeKeys.join(',')}`, stackSum, absDelta,
@@ -520,7 +518,11 @@ class ReverseSearchRunner {
       if (!mSt || mSt.value === null) break;
       this.recordCandidate(state, activeVars, mMap, mSt);
       const diff = Math.abs(mSt.value - this.target);
-      if (diff < bestDiff) { bestDiff = diff; bestVal = mid; bestOpt = opt; }
+      if (diff < bestDiff) {
+        bestDiff = diff;
+        bestVal = mid;
+        bestOpt = opt;
+      }
       if (mSt.value < this.target) loIdx = mid + 1;
       else if (mSt.value > this.target) hiIdx = mid - 1;
       else break;
@@ -533,7 +535,10 @@ class ReverseSearchRunner {
       if (nSt && nSt.value !== null) {
         this.recordCandidate(state, activeVars, nMap, nSt);
         const diff = Math.abs(nSt.value - this.target);
-        if (diff < bestDiff) { bestDiff = diff; bestOpt = opt; }
+        if (diff < bestDiff) {
+          bestDiff = diff;
+          bestOpt = opt;
+        }
       }
     }
     return { bestDiff, bestOpt };
@@ -655,7 +660,10 @@ class ReverseSearchRunner {
         idx,
         opts: expandOpts.map(opt => {
           let loR = 1, hiR = 1;
-          if (opt.kind === 'on') { loR = rMin; hiR = rMax; }
+          if (opt.kind === 'on') {
+            loR = rMin;
+            hiR = rMax;
+          }
           else if (opt.kind === 'tier' || opt.kind === 'branch') {
             const tR = (opt.tierId ?? opt.branchId) ? oMap?.get((opt.tierId ?? opt.branchId)!) : undefined;
             loR = tR ?? rMin;
@@ -688,7 +696,10 @@ class ReverseSearchRunner {
       } else {
         const map = buildVarMap(activeVars, cur);
         const st = this.evalBudget(state, map);
-        if (st && st.value !== null) { this.recordCandidate(state, activeVars, map, st); dist = Math.abs(st.value - this.target); }
+        if (st && st.value !== null) {
+          this.recordCandidate(state, activeVars, map, st);
+          dist = Math.abs(st.value - this.target);
+        }
       }
       if (dist < bestDist) bestDist = dist;
       if (verifiedTop.length < 2 || dist < verifiedTop[verifiedTop.length - 1].dist) {

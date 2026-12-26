@@ -45,9 +45,10 @@ import {
 } from '@leyline/engine';
 import {
   collectConfirmedPredicateDefaults,
+  compareContribution,
   safeFactFallback,
-} from '../../src/engine/src/calculation/runtime/default-resolution';
-import { compareContribution, type RuntimeEffectContribution } from '../../src/engine/src/calculation/runtime/contribution-merge';
+  type RuntimeEffectContribution,
+} from '../../src/engine/src/calculation/runtime/effect-resolution';
 import {
   evaluateRuntimeHit,
   prepareProjectRuntime,

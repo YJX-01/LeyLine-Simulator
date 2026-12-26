@@ -29,6 +29,9 @@ import {
   type StructuredCombatSetup,
   type Value,
 } from '@leyline/schema';
+import { compiledData } from '../core/compile';
+import { CalculationSession } from '../core/interpret';
+import { BoundEvaluator, emptyExcluded, originOf } from '../runtime/bound-evaluator';
 import {
   createStructuredCombatContext,
   evaluateStructuredReaction,
@@ -36,35 +39,32 @@ import {
   onFieldActor,
   prepareStructuredBuilds,
   structuredTeamFeasibility,
-} from '../build/build-context';
-import { compiledData } from '../core/compile';
-import { CalculationSession } from '../core/session';
-import { BoundEvaluator, emptyExcluded, originOf } from '../runtime/bound-evaluator';
-import type { RuntimeReadFrame } from '../runtime/contribution-merge';
-import { resolveInvocationPredicateGate } from '../runtime/default-resolution';
+} from '../runtime/build-context';
+import { resolveInvocationPredicateGate, type RuntimeReadFrame } from '../runtime/effect-resolution';
 import { calculationEffectInstanceId, collectEffectInstances, type RuntimeEffectInstance } from '../runtime/effects';
-import { compileCharacterActions } from './actions';
-import { resolveRecordedAction, type CharacterActionEntry } from './action-resolution';
-import { evaluateStateMachine } from './state-machine';
-import { buildProjectFrame, type ProjectRuntime } from './project-frame';
-import { reactionOccurrence } from './project-reaction';
+import { compileCharacterActions, resolveRecordedAction, type CharacterActionEntry } from './actions';
 import {
+  buildProjectFrame,
   emptyPanel,
   evaluateRuntimeHit,
   needsCombatContext,
+  reactionOccurrence,
   readRuntimePanel,
+  runtimeEffectViews,
   updateHitOccurrences,
-} from './project-runtime-eval';
-import { runtimeEffectViews } from './project-runtime-views';
+  type ProjectRuntime,
+} from './project-eval';
+import { evaluateStateMachine } from './state-machine';
 
-export { resolveSnapshotCaptures, type ProjectRuntime } from './project-frame';
 export {
   evaluateRuntimeHit,
   readRuntimePanel,
   recordedAttackApplies,
+  resolveSnapshotCaptures,
+  runtimeEffectViews,
   updateHitOccurrences,
-} from './project-runtime-eval';
-export { runtimeEffectViews } from './project-runtime-views';
+  type ProjectRuntime,
+} from './project-eval';
 
 type RecordEntry = Project['timeline'][number];
 type World = Pick<Project, 'combatBaseline' | 'candidate' | 'timeline' | 'stateOverrides' | 'buffs' | 'enemy' | 'enemySegments' | 'reactionRules' | 'actionStates' | 'sceneEffects' | 'effectRevisions'>;
@@ -680,7 +680,8 @@ export function createSingleHitScalarEvaluator(baseProject: Project): SingleHitS
         for (const actorId of baseRuntime.builds.keys()) {
           const obs = observations?.find(row => row.subject.kind === 'actor' && row.subject.id === actorId)?.values.onField;
           const factEntry: CalculationFact = { value: { kind: 'boolean', value: obs?.value?.kind === 'boolean' ? obs.value.value : actorId === record.actor }, provenance: obs ? 'derived' : 'preset', sourceRefs: [] };
-          before[actorId] = { onField: factEntry }; after[actorId] = { onField: factEntry };
+          before[actorId] = { onField: factEntry };
+          after[actorId] = { onField: factEntry };
         }
         event.derivedStates = { before, after };
       } else {
@@ -709,7 +710,10 @@ export function createSingleHitScalarEvaluator(baseProject: Project): SingleHitS
       const selected = findBuildHit(build, damage.hit);
       if (!selected) return null;
       const { talent, hit } = selected;
-      if (hit.coordinated || (damage.hitOrdinal !== undefined && damage.hitOrdinal > (hit.selection?.repetitions ?? 0)) || (talent?.noIndependentDamage && hit.origin !== 'triggered') || (hit.snapshot?.sourceKind && damage.capture?.recordId)) {
+      if (hit.coordinated
+        || (damage.hitOrdinal !== undefined && damage.hitOrdinal > (hit.selection?.repetitions ?? 0))
+        || (talent?.noIndependentDamage && hit.origin !== 'triggered')
+        || (hit.snapshot?.sourceKind && damage.capture?.recordId)) {
         const res = evaluateRuntimeHit(evalRuntime, record.actor, record);
         return res.value !== null && Number.isFinite(res.value) ? res.value : null;
       }

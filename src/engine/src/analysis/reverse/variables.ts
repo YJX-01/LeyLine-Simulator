@@ -1,10 +1,123 @@
-import type { FactSubject } from '@leyline/schema';
-import { derivedTeamFactKeys } from '../../calculation/project/condition-presets';
 import type {
-  ReverseBuffAssignment,
-  ReverseBuffAtom,
-  ReverseBuffLock,
-} from './types';
+  CombatFrame,
+  DamageRequest,
+  DefinitionRef,
+  EffectDefinition,
+  FactSubject,
+  Project,
+  Value,
+} from '@leyline/schema';
+import {
+  type CalculatorFactField,
+  type CalculatorFactSetting,
+  type NumericRelation,
+  derivedTeamFactKeys,
+} from '../../calculation/runtime/condition-presets';
+
+export interface ReverseBuffChoice {
+  id: string;
+  ownerId: string;
+  effect: DefinitionRef;
+  explicit: boolean;
+  triggerKind?: 'skill' | 'confirm' | 'guaranteed';
+  durationMs?: number;
+  toggleKey?: string;
+  toggleSubject?: FactSubject;
+  requirements: readonly CalculatorFactSetting[];
+  anyRequirements?: readonly (readonly (readonly CalculatorFactSetting[])[])[];
+  fields: readonly CalculatorFactField[];
+  stacks?: {
+    key: string;
+    max: number;
+    subject?: FactSubject;
+    allowZero?: boolean;
+    defaultValue?: number;
+  };
+  fieldMaxes?: Readonly<Record<string, number>>;
+  hp?: { relation: NumericRelation; threshold: number; subject?: FactSubject };
+  checked: boolean;
+}
+
+export interface ReverseBuffAtom {
+  key: string;
+  primary: ReverseBuffChoice;
+  items: readonly ReverseBuffChoice[];
+  relevant: boolean;
+  locked: boolean;
+  tiers?: readonly {
+    id: string;
+    label: string;
+    activeIds: readonly string[];
+    inactiveIds: readonly string[];
+    facts: readonly CalculatorFactSetting[];
+  }[];
+  defaultTierId?: string;
+  ownerConstellation?: number;
+  appliesTo?: EffectDefinition['appliesTo'];
+}
+
+export interface ReverseBuffAssignment {
+  kind: 'off' | 'on' | 'tier' | 'stack' | 'branch';
+  tierId?: string;
+  tierLabel?: string;
+  stackKey?: string;
+  stackSubject?: FactSubject;
+  stackUnit?: string;
+  stackValue?: number;
+  stackLabel?: string;
+  branchId?: string;
+  branchCardKeys?: readonly string[];
+}
+
+export interface ReverseBuffLock {
+  cardKey: string;
+  state: 'unknown' | 'on' | 'off';
+  activeTierId?: string;
+  factOverrides?: Readonly<Record<string, Value>>;
+}
+
+export interface ReverseScenarioInput {
+  id: string;
+  label: string;
+  progressLabel: string;
+  actorId: string;
+  recordId: string;
+  crit: 'critical' | 'noncritical';
+  project: Project;
+  damage: DamageRequest;
+  hitFrame?: CombatFrame['hit'];
+  teammateChoiceIds?: ReadonlySet<string>;
+}
+
+export interface ReverseSearchProgress {
+  phase: 'preparing' | 'scanning-hits' | 'searching-buffs' | 'refining-matches' | 'completed';
+  hitsTotal: number;
+  hitsScanned: number;
+  hitsPruned: number;
+  stageDone: number;
+  stageTotal: number;
+  currentLabel?: string;
+  evaluated: number;
+  pruned: number;
+  matchesFound: number;
+  bestAbsDelta?: number;
+  ratio: number;
+}
+
+export interface ReverseSearchMatch {
+  sig: string;
+  scenarioId: string;
+  predictedDamage: number;
+  absDelta: number;
+  activeBuffCount: number;
+  assignments: Map<string, ReverseBuffAssignment>;
+  preparedProject: Project;
+  damage: DamageRequest;
+  lockedOnKeys: readonly string[];
+  inherentKeys: readonly string[];
+  unknownKeys: readonly string[];
+  effectiveLocks: Readonly<Record<string, ReverseBuffLock>>;
+}
 
 const SMALL_TIER_MAX = 4;
 const SMALL_STACK_MAX = 6;
@@ -382,8 +495,13 @@ export function collectMitmPicks(
   let rProd = 1;
   for (const sv of svars) {
     const len = sv.opts.length;
-    if (lProd <= rProd && lProd * len <= 2048) { left.push(sv); lProd *= len; }
-    else if (rProd * len <= 2048) { right.push(sv); rProd *= len; }
+    if (lProd <= rProd && lProd * len <= 2048) {
+      left.push(sv);
+      lProd *= len;
+    } else if (rProd * len <= 2048) {
+      right.push(sv);
+      rProd *= len;
+    }
   }
   const buildHalf = (half: readonly SVar[], key: 'logMin' | 'logMid' | 'logMax') => {
     let acc: { log: number; picks: [number, ReverseBuffAssignment][] }[] = [{ log: 0, picks: [] }];

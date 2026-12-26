@@ -14,6 +14,7 @@ import {
   parseCalculationJson,
   projectSchema,
   structuredHitRequestSchema,
+  talentInputIssues,
   type ArtifactMainTable,
   type Build,
   type CalculationBundle,
@@ -39,27 +40,27 @@ import {
   evaluateStateMachine,
   prepareStructuredBuilds,
 } from '@leyline/engine';
-import { CalculationSession } from '../../src/engine/src/calculation/core/session';
-import { hasMultipleOnField, readTeamCountOrRegion } from '../../src/engine/src/calculation/runtime/binding-readers';
-import {
-  readExplicitFact,
-  readIntervalStateFact,
-  readScopedFact,
-  readTargetInputAt,
-  type FactLookupStore,
-} from '../../src/engine/src/calculation/runtime/fact-readers';
-import type { RuntimeReadFrame } from '../../src/engine/src/calculation/runtime/contribution-merge';
+import { CalculationSession } from '../../src/engine/src/calculation/core/interpret';
+import { standardReactionParameters } from '../../src/engine/src/calculation/core/templates';
 import {
   emptyExcluded,
   fastDefinitionKey,
   fastDefinitionPartKey,
   firstOwn,
+  hasMultipleOnField,
   originOf,
   own,
   part,
+  readExplicitFact,
+  readIntervalStateFact,
+  readScopedFact,
+  readTargetInputAt,
+  readTeamCountOrRegion,
   stateFrameKey,
   subjectKey,
-} from '../../src/engine/src/calculation/runtime/definition-cache';
+  type FactLookupStore,
+} from '../../src/engine/src/calculation/runtime/bound-evaluator';
+import type { RuntimeReadFrame } from '../../src/engine/src/calculation/runtime/effect-resolution';
 import { APP_VERSION } from '@leyline/schema/version';
 import { createLegalArtifact, loadTestBuild } from '../helpers/test-fixtures';
 import { buildPreNormalizedBaseBundle } from '../../tools/lib/catalog/calculation-library.mjs';
@@ -430,5 +431,18 @@ describe('calculation compiler, binding readers, state machines, schemas, and ca
     };
     expect(structuredHitRequestSchema.safeParse(hitRequest).success).toBe(true);
     expect(structuredHitRequestSchema.safeParse({ ...hitRequest, critMode: 'invalid' }).success).toBe(false);
+
+    expect(standardReactionParameters.amplifying.vaporize).toEqual({ hydro: 2, pyro: 1.5 });
+    expect(standardReactionParameters.amplifying.melt).toEqual({ pyro: 2, cryo: 1.5 });
+    expect(standardReactionParameters.additive).toMatchObject({ aggravate: 1.15, spread: 1.25 });
+
+    const sampleTalent = {
+      inputs: [{ id: 'stacks', type: { kind: 'quantity' as const, unit: 'count' as const }, min: 0, max: 3, integer: true, constellationLimits: [{ rank: 1, max: 5 }] }],
+    };
+    expect(talentInputIssues(sampleTalent, { stacks: null }, 0)).toEqual([]);
+    expect(talentInputIssues(sampleTalent, { stacks: 3 }, 0)).toEqual([]);
+    expect(talentInputIssues(sampleTalent, { stacks: 5 }, 0)).toHaveLength(1);
+    expect(talentInputIssues(sampleTalent, { stacks: 5 }, 1)).toEqual([]);
+    expect(talentInputIssues(sampleTalent, { unknown: 1 }, 0)).toHaveLength(1);
   });
 });

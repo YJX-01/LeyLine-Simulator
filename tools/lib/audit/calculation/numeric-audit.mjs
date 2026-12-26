@@ -8,7 +8,7 @@ import { repoPath } from '../../shared/repo.mjs';
 const SOURCE_ROOT = 'tools/data/sources/anime-game-data/';
 const ENGINE_MODULE_PATHS = [
   '/src/engine/src/index.ts',
-  '/src/engine/src/calculation/templates/templates.ts',
+  '/src/engine/src/calculation/core/templates.ts',
 ];
 const ARTIFACT_MAIN_PROPS = {
   hp: 'HP',

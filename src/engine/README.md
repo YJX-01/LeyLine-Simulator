@@ -32,7 +32,7 @@
 | optimizeArtifacts / optimizeTeamArtifacts / runArtifactOptimizationWorkflow | 面向期望伤害的指定 4 件与多组 2+2 单人/整队分支定界圣遗物优化及 Top-K 精确复算编排 |
 | runReverseSearch / buildGroupedBuffVariables / runReverseDamageWorkflow | 伤害反推引擎、无文案候选命中与场景矩阵编排及 Buff 变量分组剪枝搜索 |
 | analyzeDustReroll / rankDustInventory / analyzeSanctifyingElixir / analyzeUpgradeDecision / simulateFarmingEvolution / compareFarmingRoi / generateArtifacts / runProjectionWorkflow | 统一多角色圣遗物推演内核、贝叶斯 4 词条后验及 7 类推演任务编排（外部概率与档位表经参数注入） |
-| analysis/timeline（projectGlobalBuffSpans / projectActorBuffSpans / resolveTimelineBuffCore / buildActorEnergySeries / createOnFieldResolver / estimateActionTiming / summarizeTimelineDamageCore） | 时间轴 Buff 区间投影、能量序列、站场与动作时序冷却推导、敌人分段抗性及无文案多命中期望/DPS 聚合 |
+| timeline（projectGlobalBuffSpans / projectActorBuffSpans / resolveTimelineBuffCore / buildActorEnergySeries / createOnFieldResolver / estimateActionTiming / summarizeTimelineDamageCore） | 时间轴 Buff 区间投影、能量序列、站场与动作时序冷却推导、敌人分段抗性及无文案多命中期望/DPS 聚合 |
 
 角色、装备和公共效果在各自的授予处定义 Buff。修饰项从持有者、受益者、精炼、天赋参数和记录的战斗事实读取数值，触发器按项目中的动作或命中筛选事件。相加和比较要求单位相容，换算先统一来源单位再乘系数。
 
@@ -86,9 +86,9 @@ v3装配只读取所给快照，不调用旧静态修饰求值器。成长、突
 
 ## 固定TS算法与JSON配置
 
-calculation/templates/按已注册模板及精确revision装配计算；templates-common.ts固定普通伤害、防御、抗性、暴击和面板算法，templates-reactions.ts固定反应算法与通用常数，aggregate.ts固定排序、并列与概率枚举执行。JSON只描述缩放项、倍率绑定、阈值、上限、效果与模板引用，不接受任意运算节点、签名、端口或脚本。
+calculation/core/templates.ts按已注册模板及精确revision装配计算，固定普通伤害、防御、抗性、暴击、面板、反应算法与通用常数；calculation/runtime/context.ts固定排序、并列与概率枚举执行。JSON只描述缩放项、倍率绑定、阈值、上限、效果与模板引用，不接受任意运算节点、签名、端口或脚本。
 
-formula-ir.ts与template-builder.ts属于私有执行层，保留单位检查、惰性读取、共享预算和逐步追踪；它们不属于文档契约。describeCalculationTemplate提供独立的签名、常数及依赖描述，不导出可执行图。collectCalculationRoots只导出模板配置及实际可达数据。
+calculation/core/templates.ts内的IR与模板构建属于私有执行层，保留单位检查、惰性读取、共享预算和逐步追踪；它们不属于文档契约。describeCalculationTemplate提供独立的签名、常数及依赖描述，不导出可执行图。collectCalculationRoots只导出模板配置及实际可达数据。
 
 CalculationBundle 的 schemaVersion 与 runtimeVersion 均使用根软件版本，声明fixed-templates-v1；模板revision目前只接受1。新增算法或不兼容变化先升级TS模板及明确版本，未知版本拒绝，既有JSON不能定义新算法。
 
@@ -108,7 +108,7 @@ evaluateStateMachine使用event-state-v1，算法固定在state-machine.ts。每
 
 `analysis/damage/` 提供独立分析纯函数：词条边际收益使用五星四档均值或最高档单步（`STANDARD_FIVE_STAR_ROLL_STEPS`）递推 +1～+10 条收益曲线与等效换算；增益归因逐项关闭当前已激活可切换效果重算边际贡献；乘区对比直接对齐两次 `FormulaEvaluation` 的 `stages` 桶；双暴配比给出同双暴总分下的参考比例。
 
-`analysis/fast-evaluator/` 复用编译后的公式、属性图索引（`instancesByAttr` / `instancesByPort`）和 `fast` 求值模式（`session.ts` / `interpret.ts` 跳过追踪、热循环 Zod 校验与对象冻结），仅在五部位圣遗物变化时重算角色与命中期望值，并与 `evaluateTimeline` 保持数值一致。
+`analysis/fast-evaluator/` 复用编译后的公式、属性图索引（`instancesByAttr` / `instancesByPort`）和 `fast` 求值模式（`interpret.ts` 跳过追踪、热循环 Zod 校验与对象冻结），仅在五部位圣遗物变化时重算角色与命中期望值，并与 `evaluateTimeline` 保持数值一致。
 
 `analysis/optimizer/` 仅优化期望伤害，套装约束限定为「指定 4 件（`set4`）」与「多组 2+2（`set22`）」。默认 `exact-bnb` 使用槽位 Super Artifact 上界剪枝、动态按候选数重排槽位并支持面板下限/上限约束；超大仓库可选 `heuristic-prefilter` 预筛模式。内层循环支持周期性进度回报与合作式取消（`shouldAbort`），检测到潜在非单调节点时返回告警标记。
 

@@ -448,7 +448,7 @@ export async function auditCharacterActions(options = {}) {
     const [schemas, engine, actionResolution] = await loader.loadMany([
       '/src/schema/src/index.ts',
       '/src/engine/src/index.ts',
-      '/src/engine/src/calculation/project/action-resolution.ts',
+      '/src/engine/src/calculation/project/actions.ts',
     ]);
     const catalog = await createRuntimeCatalog(undefined, { loader });
 

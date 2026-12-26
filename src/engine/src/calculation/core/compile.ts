@@ -1,11 +1,132 @@
 import { APP_VERSION } from '@leyline/schema/version';
-import { calculationBundleSchema, calculationJsonPointer, calculationLibraryValueLimit, calculationTemplateIds, canonicalJson, definitionKey, inspectCalculationStructure, sameValueType, valueTypeAssignable,
-  type AggregateDefinition, type AttributeDefinition, type EffectDefinition, type SourceRecord, type CalculationBundle, type CalculationDiagnostic, type CalculationDiagnosticCode, type DefinitionRef, type FormulaDefinition, type StateMachineDefinition, type StateValueSource, type TableDefinition, type ValueType } from '@leyline/schema';
-import { validateBinding, validateBoundFormula, type CompiledData, type CompiledFormula } from './binding-validation';
-import { formulaNodeReferences, type FormulaGraph, type FormulaNode } from './formula-ir';
-import { instantiateCalculationTemplate } from '../templates/templates';
+import {
+  calculationBundleSchema,
+  calculationJsonPointer,
+  calculationLibraryValueLimit,
+  calculationTemplateIds,
+  calculationValueSchema,
+  canonicalJson,
+  definitionKey,
+  inspectCalculationStructure,
+  sameValueType,
+  valueMatchesType,
+  valueTypeAssignable,
+  type AggregateDefinition,
+  type AttributeDefinition,
+  type BoundFormula,
+  type CalculationBinding,
+  type CalculationBundle,
+  type CalculationDiagnostic,
+  type CalculationDiagnosticCode,
+  type DefinitionRef,
+  type EffectDefinition,
+  type FormulaDefinition,
+  type SourceRecord,
+  type StateMachineDefinition,
+  type StateValueSource,
+  type TableDefinition,
+  type ValueType,
+} from '@leyline/schema';
+import {
+  formulaNodeReferences,
+  instantiateCalculationTemplate,
+  type FormulaGraph,
+  type FormulaNode,
+} from './templates';
 
-export type { CompiledData, CompiledFormula };
+export interface CompiledFormula {
+  configuration: FormulaDefinition;
+  definition: FormulaGraph;
+  pointer: string;
+  nodes: ReadonlyMap<string, FormulaNode>;
+  types: ReadonlyMap<string, ValueType>;
+  expandedNodes: number;
+  depth: number;
+}
+export interface CompiledData {
+  formulas: ReadonlyMap<string, CompiledFormula>;
+  tables: ReadonlyMap<string, TableDefinition>;
+  aggregates: ReadonlyMap<string, AggregateDefinition>;
+  attributes: ReadonlyMap<string, AttributeDefinition>;
+  effects: ReadonlyMap<string, EffectDefinition>;
+  stateMachines: ReadonlyMap<string, StateMachineDefinition>;
+  sources: readonly SourceRecord[];
+  damageFamilies: readonly string[];
+}
+
+export type BindingReporter = (code: CalculationDiagnosticCode, pointer: string, message: string) => unknown;
+
+function validateFormulaBindings(data: CompiledData, reference: DefinitionRef, bindings: Record<string, CalculationBinding>,
+  output: string, pointer: string, report: BindingReporter, ports = false, depth = 0): ValueType | undefined {
+  const formula = data.formulas.get(definitionKey(reference));
+  if (!formula) {
+    report('missing-dependency', pointer + '/formula', '绑定缺少公式的精确版本。');
+    return;
+  }
+  const portInputs = new Set(ports ? Object.values(formula.definition.modifierPorts ?? {}).map(port => port.input) : []);
+  for (const [key, spec] of Object.entries(formula.definition.inputs)) {
+    const binding = Object.hasOwn(bindings, key) ? bindings[key] : undefined;
+    if (portInputs.has(key)) {
+      if (binding) report('conflicting-definition', pointer + '/bindings' + calculationJsonPointer([key]), '效果端口拥有的输入不得同时手工绑定。');
+    } else if (binding) validateBinding(data, binding, pointer + '/bindings' + calculationJsonPointer([key]), report, spec.type, depth + 1);
+    else if (spec.required) report('missing-dependency', pointer + '/bindings' + calculationJsonPointer([key]), '缺少必需绑定：' + key);
+  }
+  for (const key of Object.keys(bindings)) if (!Object.hasOwn(formula.definition.inputs, key)) report('invalid-range', pointer + '/bindings' + calculationJsonPointer([key]), '未声明此公式输入。');
+  if (!Object.hasOwn(formula.definition.outputs, output)) {
+    report('missing-dependency', pointer + '/output', '绑定输出不存在。');
+    return;
+  }
+  return formula.definition.outputs[output].type;
+}
+
+export function validateBinding(data: CompiledData, binding: CalculationBinding, pointer: string, report: BindingReporter,
+  expected?: ValueType, depth = 0): ValueType | undefined {
+  if (depth > 128) {
+    report('budget', pointer, '绑定深度超过预算。');
+    return;
+  }
+  let type: ValueType | undefined;
+  if (binding.kind === 'constant') type = binding.value.kind === 'quantity' ? { kind: 'quantity', unit: binding.value.unit }
+    : binding.value.kind === 'enum' ? { kind: 'enum', values: [binding.value.value] } : { kind: 'boolean' };
+  else if (binding.kind === 'attribute' || binding.kind === 'enemy' || binding.kind === 'team-attribute') {
+    const attribute = data.attributes.get(definitionKey(binding.key));
+    if (!attribute) report('missing-dependency', pointer + '/key', '绑定缺少属性的精确版本。');
+    else {
+      type = attribute.type;
+      if ((binding.kind === 'enemy') !== (attribute.scope === 'target')) report('unit-mismatch', pointer, '属性读取方式与作用域不匹配。');
+    }
+  } else if (binding.kind === 'formula') type = validateFormulaBindings(data, binding.formula, binding.inputs, binding.output, pointer, report, false, depth + 1);
+  else if (binding.kind === 'actor-state' || binding.kind === 'team-count' || binding.kind === 'team-region') type = { kind: 'quantity', unit: 'count' };
+  else {
+    type = binding.type;
+    if (binding.kind === 'refinement-parameter' && binding.values.some(value => {
+      const parsed = calculationValueSchema.safeParse({ kind: 'quantity', unit: binding.type.unit, value });
+      return !parsed.success || !valueMatchesType(parsed.data, binding.type);
+    })) report('invalid-range', pointer, '精炼参数不符合声明类型。');
+  }
+  if (type && expected && !valueTypeAssignable(type, expected)) report('unit-mismatch', pointer, '绑定类型或单位与目标不一致。');
+  return type;
+}
+
+export function validateBoundFormula(data: CompiledData, invocation: BoundFormula, report: BindingReporter): void {
+  validateFormulaBindings(data, invocation.formula, invocation.bindings, invocation.output, '/invocation', report, true);
+  if (invocation.predicate) validateBinding(data, invocation.predicate, '/invocation/predicate', report, { kind: 'boolean' });
+  const captures = new Map(invocation.captures.map(slot => [slot.id, slot]));
+  if (captures.size !== invocation.captures.length) report('conflicting-definition', '/invocation/captures', '捕获槽标识重复。');
+  for (const [index, slot] of invocation.captures.entries()) for (const reference of slot.attributes) {
+    if (!data.attributes.has(definitionKey(reference))) report('missing-dependency', `/invocation/captures/${index}`, '捕获槽缺少属性的精确版本。');
+  }
+  function visit(binding: CalculationBinding): void {
+    if (binding.kind === 'attribute' && binding.at.kind === 'capture') {
+      const slot = captures.get(binding.at.slot);
+      if (!slot || !slot.attributes.some(attribute => definitionKey(attribute) === definitionKey(binding.key))) report('missing-dependency', '/invocation/bindings', '属性未在对应捕获槽中声明。');
+    }
+    if (binding.kind === 'formula') Object.values(binding.inputs).forEach(visit);
+  }
+  Object.values(invocation.bindings).forEach(visit);
+  if (invocation.predicate) visit(invocation.predicate);
+}
+
 export const calculationBudgets = Object.freeze({ nodes: 20000, depth: 128, visits: 100000, trace: 100000, probabilityStates: 256 });
 declare const compiledBrand: unique symbol;
 export interface CompiledCalculation { readonly [compiledBrand]: true; readonly runtimeVersion: typeof APP_VERSION; readonly formulaCount: number }
@@ -132,7 +253,8 @@ function compileBundle(input: unknown, baseRecord?: CompiledBaseRecord): { resul
     const pointer = `/formulas/${index}`, key = addIdentity(configuration.identity, configuration, 'formula', pointer);
     if (!formulas.has(key) && !baseRecord?.data.formulas.has(key)) {
       try {
-        const definition = instantiateCalculationTemplate(configuration); freeze(definition);
+        const definition = instantiateCalculationTemplate(configuration);
+        freeze(definition);
         formulas.set(key, { definition, configuration, pointer });
         deltaNodes += definition.nodes.length;
       } catch (cause) { report('invalid-range', pointer + '/template', cause instanceof Error ? cause.message : '固定模板配置非法。'); }
@@ -151,8 +273,14 @@ function compileBundle(input: unknown, baseRecord?: CompiledBaseRecord): { resul
     const entry = formulas.get(key);
     if (!entry) return undefined;
     const { definition, configuration, pointer } = entry;
-    if (active.has(key)) { report('cycle', pointer, '公式调用存在递归。'); return undefined; }
-    if (active.size >= calculationBudgets.depth) { report('budget', pointer, '公式调用深度超过预算。'); return undefined; }
+    if (active.has(key)) {
+      report('cycle', pointer, '公式调用存在递归。');
+      return undefined;
+    }
+    if (active.size >= calculationBudgets.depth) {
+      report('budget', pointer, '公式调用深度超过预算。');
+      return undefined;
+    }
     active.add(key);
     const nodes = new Map(definition.nodes.map(node => [node.id, node]));
     const types = new Map<string, ValueType>();
@@ -165,8 +293,14 @@ function compileBundle(input: unknown, baseRecord?: CompiledBaseRecord): { resul
       const node = nodes.get(id);
       if (!node) return undefined;
       const location = `${pointer}/template`;
-      if (visiting.has(id)) { report('cycle', location, '公式节点存在依赖循环。', id); return undefined; }
-      if (visiting.size >= calculationBudgets.depth) { report('budget', location, '公式节点深度超过预算。', id); return undefined; }
+      if (visiting.has(id)) {
+        report('cycle', location, '公式节点存在依赖循环。', id);
+        return undefined;
+      }
+      if (visiting.size >= calculationBudgets.depth) {
+        report('budget', location, '公式节点深度超过预算。', id);
+        return undefined;
+      }
       visiting.add(id);
       const references = formulaNodeReferences(node);
       for (const reference of references) infer(reference);
@@ -214,7 +348,8 @@ function compileBundle(input: unknown, baseRecord?: CompiledBaseRecord): { resul
         if (condition && condition.kind !== 'boolean') wrong('条件分支必须读取布尔值。');
         if (yes && no) {
           if (yes.kind === 'enum' && no.kind === 'enum') type = { kind: 'enum', values: [...new Set([...yes.values, ...no.values])] };
-          else if (!sameValueType(yes, no)) wrong('两个分支类型不一致。'); else type = yes;
+          else if (!sameValueType(yes, no)) wrong('两个分支类型不一致。');
+          else type = yes;
         }
       } else if (node.op === 'scale-to-damage') {
         const attribute = types.get(node.attribute), coefficient = types.get(node.coefficient);
@@ -347,7 +482,11 @@ function compileBundle(input: unknown, baseRecord?: CompiledBaseRecord): { resul
   for (const [index, machine] of bundle.stateMachines.entries()) {
     const valueSource = (source: StateValueSource, expected: ValueType, pointer: string) => {
       if (source.kind === 'literal') {
-        const actual = source.value.kind === 'quantity' ? { kind: 'quantity' as const, unit: source.value.unit } : source.value.kind === 'boolean' ? { kind: 'boolean' as const } : { kind: 'enum' as const, values: [source.value.value] };
+        const actual = source.value.kind === 'quantity'
+          ? { kind: 'quantity' as const, unit: source.value.unit }
+          : source.value.kind === 'boolean'
+            ? { kind: 'boolean' as const }
+            : { kind: 'enum' as const, values: [source.value.value] };
         if (!valueTypeAssignable(actual, expected)) report('unit-mismatch', pointer, '状态数值来源与目标类型不符。');
         if (expected.kind === 'quantity' && expected.unit === 'milliseconds' && (source.value.kind !== 'quantity' || source.value.value <= 0)) report('invalid-range', pointer, '状态时效必须为正毫秒。');
       } else if (source.kind === 'input') {
@@ -358,12 +497,22 @@ function compileBundle(input: unknown, baseRecord?: CompiledBaseRecord): { resul
         if (type && !valueTypeAssignable(type, expected)) report('unit-mismatch', pointer, '状态公式输出与目标类型不符。');
       }
     };
-    for (const [stateIndex, state] of machine.states.entries()) if (state.duration) valueSource(state.duration, { kind: 'quantity', unit: 'milliseconds' }, `/stateMachines/${index}/states/${stateIndex}/duration`);
-    for (const [requirementIndex, requirement] of machine.requirements.entries()) valueSource({ kind: 'formula', invocation: requirement.predicate }, { kind: 'boolean' }, `/stateMachines/${index}/requirements/${requirementIndex}/predicate`);
+    for (const [stateIndex, state] of machine.states.entries()) {
+      if (state.duration) {
+        valueSource(state.duration, { kind: 'quantity', unit: 'milliseconds' }, `/stateMachines/${index}/states/${stateIndex}/duration`);
+      }
+    }
+    for (const [requirementIndex, requirement] of machine.requirements.entries()) {
+      valueSource({ kind: 'formula', invocation: requirement.predicate }, { kind: 'boolean' }, `/stateMachines/${index}/requirements/${requirementIndex}/predicate`);
+    }
     for (const [transitionIndex, transition] of machine.transitions.entries()) {
       const pointer = `/stateMachines/${index}/transitions/${transitionIndex}`;
       if (transition.predicate) valueSource({ kind: 'formula', invocation: transition.predicate }, { kind: 'boolean' }, pointer + '/predicate');
-      for (const [updateIndex, update] of transition.updates.entries()) if (update.value) valueSource(update.value, machine.states.find(state => state.key === update.state)!.type, pointer + `/updates/${updateIndex}/value`);
+      for (const [updateIndex, update] of transition.updates.entries()) {
+        if (update.value) {
+          valueSource(update.value, machine.states.find(state => state.key === update.state)!.type, pointer + `/updates/${updateIndex}/value`);
+        }
+      }
     }
   }
   if (diagnostics.length) return { result: { ok: false, diagnostics } };
