@@ -290,7 +290,7 @@
     font: inherit;
     font-weight: 500;
     padding: 8px 12px;
-    border: 1px solid var(--line);
+    border: 1px solid var(--button-border-color, var(--line));
     border-radius: var(--control-radius);
     color: var(--ink);
     background: var(--surface-raised);
@@ -313,7 +313,8 @@
   }
 
   .workspace-design button:not(:disabled):not(:where([data-card-action], .card-detail-target, .card-action-trigger, .card-replace-target, .replace-portrait)):hover {
-    border-color: var(--button-hover-border, var(--element-anemo-primary));
+    --button-border-color: var(--button-hover-border, var(--element-anemo-primary));
+    border-color: var(--button-border-color);
   }
 
   .workspace-design :where(button, a, input, select, textarea, summary):focus-visible {
@@ -377,7 +378,7 @@
     box-sizing: border-box;
     height: var(--control-height);
     min-height: var(--control-height);
-    border: 1px solid var(--line);
+    border: 1px solid var(--button-border-color, var(--line));
     border-radius: var(--control-radius);
     background: var(--surface-raised);
     color: var(--ink);
@@ -683,7 +684,7 @@
     padding: 0 8px;
     color: var(--muted);
     background: transparent;
-    border-color: var(--line);
+    border-color: var(--button-border-color, var(--line));
   }
 
   .workspace-design .theme-settings {
@@ -942,7 +943,7 @@
     height: var(--control-height-md);
     min-height: var(--control-height-md);
     padding: 0 8px;
-    border: 1px solid var(--line);
+    border: 1px solid var(--button-border-color, var(--line));
     border-radius: var(--control-radius);
     background: var(--surface-raised);
     color: var(--muted);
@@ -1123,12 +1124,6 @@
   .workspace-design .axis-page .shell-diagnostics code {
     display: block;
     margin-top: 4px;
-  }
-
-  @media (max-width: 1020px) {
-    .workspace-design .axis-page .axis-timeline > .record-inspector {
-      position: static;
-    }
   }
 
   @media (max-width: 480px) {

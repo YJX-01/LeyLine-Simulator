@@ -1517,7 +1517,6 @@
         text-align: left;
 
         &.is-expandable {
-          cursor: pointer;
           padding-inline: 4px;
           transition: background-color 140ms ease;
 

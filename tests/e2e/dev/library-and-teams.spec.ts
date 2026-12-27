@@ -30,9 +30,17 @@ test('filters, searches, persists character favorites, and updates weapon config
   await expect(page.locator('.character-card')).toHaveCount(1);
   await search.fill('');
 
-  await page.getByRole('button', { name: /^筛选/ }).click();
+  const anemoEdge = await cssColor(page, '--element-anemo-primary');
+  const hydroEdge = await cssColor(page, '--element-hydro-primary');
+  const filterButton = page.getByRole('button', { name: /^筛选/ });
+  await filterButton.hover();
+  await expect(filterButton).toHaveCSS('border-top-color', anemoEdge);
+  await filterButton.click();
   const filterDialog = page.getByRole('dialog', { name: '筛选角色', exact: true });
-  await filterDialog.getByRole('button', { name: '火', exact: true }).click();
+  const pyroChoice = filterDialog.getByRole('button', { name: '火', exact: true });
+  await pyroChoice.hover();
+  await expect(pyroChoice).toHaveCSS('border-top-color', anemoEdge);
+  await pyroChoice.click();
   await filterDialog.getByRole('button', { name: '完成', exact: true }).click();
   await expect(page.locator('.character-card')).toHaveCount(3);
 
@@ -42,8 +50,6 @@ test('filters, searches, persists character favorites, and updates weapon config
 
   await page.getByRole('button', { name: '查看安柏详情', exact: true }).click();
   const roleDialog = page.getByRole('dialog', { name: '安柏', exact: true });
-  const anemoEdge = await cssColor(page, '--element-anemo-primary');
-  const hydroEdge = await cssColor(page, '--element-hydro-primary');
   const weaponButton = roleDialog.getByRole('button', { name: '更换武器', exact: true });
   await weaponButton.hover();
   await expect(weaponButton.locator('.card-replace-layer')).toHaveCSS('visibility', 'visible');
@@ -101,6 +107,24 @@ test('manages artifact combinations, inspects artifact references, saves detache
   await expect(page.locator('.combination-row .combination-favorite').first()).toBeVisible();
 
   await page.getByTestId('workspace-nav-artifacts').click();
+  await page.getByRole('button', { name: '手动添加圣遗物', exact: true }).click();
+  const manualDialog = page.getByRole('dialog', { name: '手动添加圣遗物', exact: true });
+  const catalogTrigger = manualDialog.locator('.catalog-trigger');
+  const hydroEdge = await cssColor(page, '--element-hydro-primary');
+  await catalogTrigger.hover();
+  await expect(catalogTrigger).toHaveCSS('border-top-color', hydroEdge);
+  await expect(catalogTrigger).toHaveCSS('cursor', 'pointer');
+  const disabledCursor = await catalogTrigger.evaluate(el => {
+    const btn = el as HTMLButtonElement;
+    btn.disabled = true;
+    const value = getComputedStyle(btn).cursor;
+    btn.disabled = false;
+    return value;
+  });
+  expect(disabledCursor).toBe('default');
+  await page.keyboard.press('Escape');
+  await expect(manualDialog).toHaveCount(0);
+
   const amberFlower = page.locator('.inventory-card[data-artifact-id="art-amber-flower"]');
   await amberFlower.click();
   const detailDialog = page.locator('.artifact-detail-dialog[open]');

@@ -393,7 +393,7 @@
       height: var(--control-height-lg);
       min-height: var(--control-height-lg);
       padding: 0 10px;
-      border: 1px solid var(--line);
+      border: 1px solid var(--button-border-color, var(--line));
       border-radius: var(--control-radius);
       color: var(--muted);
       background: var(--surface-raised);
@@ -829,7 +829,7 @@
         padding: 0 3px;
         background: var(--surface);
         color: var(--ink);
-        border-color: var(--line);
+        border-color: var(--button-border-color, var(--line));
         font-size: var(--font-body);
 
         &[aria-pressed='true'] {

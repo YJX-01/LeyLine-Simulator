@@ -111,7 +111,7 @@
     }
     & :is(.layer-toggle, .act-secondary, .monster-chip) {
       height: var(--control-height-md);
-      border: 1px solid var(--line);
+      border: 1px solid var(--button-border-color, var(--line));
       background: var(--surface-raised);
       font-size: var(--font-timeline-compact);
       font-weight: 700;
@@ -123,7 +123,6 @@
       min-height: var(--control-height-md);
       border-radius: var(--control-radius);
       justify-content: center;
-      cursor: pointer;
     }
     & :is(.layer-toggle.active.focused, .mode-picker-trigger, .mode-option-btn[aria-pressed='true'], .slot-pop-item:hover) {
       border-color: var(--element-anemo-primary);
@@ -181,13 +180,12 @@
       height: 32px;
       min-height: 32px;
       padding: 0;
-      border: 1px solid var(--line);
+      border: 1px solid var(--button-border-color, var(--line));
       border-radius: var(--control-radius);
       background: var(--surface-raised);
       display: grid;
       place-items: center;
       overflow: visible;
-      cursor: pointer;
       &:focus-visible {
         outline: 2px solid var(--focus);
         outline-offset: 2px;
@@ -276,7 +274,6 @@
       font-weight: 700;
       line-height: 1;
       white-space: nowrap;
-      cursor: pointer;
       &:hover {
         background: var(--element-hydro-light);
       }
@@ -323,7 +320,6 @@
       font-weight: 700;
       line-height: 1;
       overflow: hidden;
-      cursor: pointer;
       &:hover,
       &[aria-expanded='true'] {
         box-shadow: var(--tone-ring-shadow);
@@ -452,7 +448,6 @@
       font-weight: 700;
       line-height: 1;
       text-align: left;
-      cursor: pointer;
       & .stats {
         color: var(--muted);
         flex-shrink: 0;
@@ -577,7 +572,6 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      cursor: pointer;
     }
     & .channel-popover {
       padding: 5px 6px;
@@ -1163,7 +1157,6 @@
     }
     & :is(.h-actor-l1, .v-actor-l1) {
       position: relative;
-      cursor: pointer;
       &:hover {
         filter: brightness(0.96);
       }
@@ -1371,7 +1364,6 @@
       color: var(--muted);
       opacity: 0.35;
       flex-shrink: 0;
-      cursor: pointer;
       & svg {
         width: 12px;
         height: 12px;
@@ -1687,7 +1679,7 @@
       inset-inline: 4px;
       padding: 3px 2px;
       border-radius: 4px;
-      border: 1px solid var(--el-primary);
+      border: 1px solid var(--button-border-color, var(--el-primary));
       background: var(--el-light);
       color: var(--el-deep);
       font-weight: 700;
@@ -2140,6 +2132,10 @@
       align-self: start;
       position: sticky;
       top: 12px;
+
+      @media (max-width: 1020px) {
+        position: static;
+      }
     }
     &.library-section.dock-bottom.collapsed {
       padding: 6px 12px;
@@ -2976,7 +2972,7 @@
       height: var(--control-height-sm);
       min-height: var(--control-height-sm);
       padding: 0 9px;
-      border: 1px solid var(--line);
+      border: 1px solid var(--button-border-color, var(--line));
       border-radius: var(--control-radius);
       background: var(--surface-raised);
       color: var(--muted);
@@ -3105,7 +3101,6 @@
       background: transparent;
       color: inherit;
       text-align: left;
-      cursor: pointer;
     }
     & .state-card-controls {
       padding: 10px 12px 12px;

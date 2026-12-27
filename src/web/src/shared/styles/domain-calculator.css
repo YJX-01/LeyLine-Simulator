@@ -447,7 +447,7 @@
       height: var(--control-height-md);
       min-height: var(--control-height-md);
       padding: 0 10px;
-      border: 1px solid var(--line);
+      border: 1px solid var(--button-border-color, var(--line));
       border-radius: var(--control-radius);
       background: var(--surface-raised);
       color: var(--muted);
@@ -525,7 +525,7 @@
       background: var(--surface-muted);
       --card-rest-edge: var(--border-soft);
       & button.buff-lock-icon {
-        border-color: var(--line);
+        border-color: var(--button-border-color, var(--line));
         background: var(--neutral-canvas);
         color: var(--muted);
       }
@@ -543,7 +543,6 @@
       display: grid;
       align-items: start;
       padding: 12px;
-      cursor: pointer;
     }
     &.is-readonly {
       border: 1px solid var(--line);
@@ -565,11 +564,10 @@
       height: 20px;
       min-height: 20px;
       padding: 0;
-      border: 1px solid var(--tone-border);
+      border: 1px solid var(--button-border-color, var(--tone-border));
       border-radius: 6px;
       background: var(--tone-surface-soft);
       color: var(--tone-deep);
-      cursor: pointer;
       &.is-unlocked {
         border-color: var(--tone-deep);
         background: var(--tone-light);
@@ -1225,7 +1223,6 @@
       color: var(--muted);
       font-size: var(--font-body);
       font-weight: 600;
-      cursor: pointer;
       &:hover {
         border-color: var(--tone-primary);
         color: var(--ink);
@@ -1242,12 +1239,11 @@
       gap: 8px;
       min-height: var(--control-height-sm);
       padding: 4px 10px;
-      border: 1px solid var(--line);
+      border: 1px solid var(--button-border-color, var(--line));
       border-radius: calc(var(--control-radius) - 1px);
       background: var(--surface-raised);
       color: var(--ink);
       font-size: var(--font-body);
-      cursor: pointer;
       &.is-active {
         border-color: var(--tone-primary);
         background: var(--tone-surface-soft);
@@ -1300,7 +1296,6 @@
       &.is-drillable {
         border: 2px solid var(--tone-border-strong);
         background: var(--tone-surface-soft);
-        cursor: pointer;
         transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
         &:hover,
         &.is-active {

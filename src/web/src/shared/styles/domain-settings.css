@@ -32,7 +32,7 @@
       width: 100%;
       color: var(--ink);
       background: var(--surface);
-      border: 1px solid var(--line);
+      border: 1px solid var(--button-border-color, var(--line));
       margin-bottom: 6px;
       padding: 10px;
       text-align: left;
@@ -350,7 +350,6 @@
       border: 1px solid var(--line);
       border-radius: 4px;
       font-size: var(--font-body);
-      cursor: pointer;
     }
     & .key-bind-btn {
       display: inline-flex;

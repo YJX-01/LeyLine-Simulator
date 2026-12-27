@@ -1,7 +1,18 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { createSampleAccount } from '../../helpers/test-fixtures';
 import { seedVaultAccount } from '../../helpers/vault-browser';
+
+async function cssColor(page: Page, token: string) {
+  return page.evaluate(name => {
+    const probe = document.createElement('span');
+    probe.style.color = `var(${name})`;
+    document.body.append(probe);
+    const resolved = getComputedStyle(probe).color;
+    probe.remove();
+    return resolved;
+  }, token);
+}
 
 test.beforeEach(async ({ page }) => {
   const sample = await createSampleAccount({ artifactCount: 30 });
@@ -22,6 +33,28 @@ test('loads a seeded team, records actions with derived hits, and updates record
   await teamPicker.getByRole('button', { name: '选择队伍 风火冰示例队', exact: true }).click();
   await expect(teamPicker).toHaveCount(0);
   await expect(editor.locator('.h-actor-l1')).toHaveCount(4);
+
+  const anemoEdge = await cssColor(page, '--element-anemo-primary');
+  const hydroEdge = await cssColor(page, '--element-hydro-primary');
+  const toolButton = editor.locator('.axis-tool-btn:not(.active)').first();
+  await toolButton.hover();
+  await expect(toolButton).toHaveCSS('border-top-color', anemoEdge);
+  const inactiveLayer = editor.locator('.layer-toggle:not(.active)').first();
+  if (await inactiveLayer.count()) {
+    await inactiveLayer.hover();
+    await expect(inactiveLayer).toHaveCSS('border-top-color', hydroEdge);
+  }
+  const inactiveAvatar = editor.locator('.avatar-tile[aria-pressed="false"]').first();
+  const avatarElementColor = await inactiveAvatar.evaluate(el => {
+    const probe = document.createElement('span');
+    probe.style.color = 'var(--el-primary)';
+    el.append(probe);
+    const resolved = getComputedStyle(probe).color;
+    probe.remove();
+    return resolved;
+  });
+  await inactiveAvatar.hover();
+  await expect(inactiveAvatar).toHaveCSS('border-top-color', avatarElementColor);
 
   await editor.locator('.canvas-scroll').focus();
   await page.keyboard.press('4');

@@ -363,14 +363,13 @@
       align-items: center;
       min-height: 24px;
       padding: 0 8px;
-      border: 1px solid var(--line);
+      border: 1px solid var(--button-border-color, var(--line));
       border-radius: var(--control-radius);
       background: var(--surface-raised);
       color: var(--ink);
       font-size: var(--font-body);
       font-weight: 600;
       text-align: left;
-      cursor: pointer;
       &.is-active {
         border-color: var(--element-hydro-primary);
         background: var(--element-hydro-light);
@@ -596,7 +595,6 @@
       font-size: var(--font-body);
       font-variant-numeric: tabular-nums;
       text-align: left;
-      cursor: pointer;
       &:hover {
         border-color: var(--element-anemo-primary);
       }
@@ -657,7 +655,6 @@
       color: var(--muted);
       font-family: inherit;
       font-size: var(--font-body);
-      cursor: pointer;
       &:hover {
         border-color: var(--element-anemo-primary);
         color: var(--ink);
@@ -676,7 +673,6 @@
       color: var(--ink);
       font: inherit;
       text-align: left;
-      cursor: pointer;
       &:hover {
         border-color: var(--element-anemo-primary);
       }
@@ -725,7 +721,7 @@
       height: var(--control-height-md);
       min-height: var(--control-height-md);
       padding: 0 8px;
-      border: 1px solid var(--tone-primary);
+      border: 1px solid var(--button-border-color, var(--tone-primary));
       border-radius: var(--control-radius);
       background: var(--tone-light);
       color: var(--tone-deep);
@@ -733,7 +729,7 @@
       font-weight: 700;
       white-space: nowrap;
       &.is-hidden {
-        border-color: var(--line);
+        border-color: var(--button-border-color, var(--line));
         background: var(--surface);
         color: var(--muted);
         font-weight: 500;
@@ -753,7 +749,7 @@
       height: var(--control-height-sm);
       min-height: var(--control-height-sm);
       padding: 0 6px;
-      border: 1px solid var(--line);
+      border: 1px solid var(--button-border-color, var(--line));
       border-radius: var(--control-radius);
       background: var(--surface);
       color: var(--muted);
@@ -1020,7 +1016,7 @@
       height: var(--control-height-md);
       min-height: var(--control-height-md);
       padding: 0 10px;
-      border: 1px solid var(--line);
+      border: 1px solid var(--button-border-color, var(--line));
       border-radius: var(--control-radius);
       background: var(--surface-raised);
       color: var(--muted);
@@ -1330,7 +1326,6 @@
       border-radius: var(--control-radius);
       background: var(--surface);
       color: var(--ink);
-      cursor: pointer;
       text-align: left;
       &:hover {
         border-color: var(--element-hydro-primary);
@@ -1397,7 +1392,6 @@
       background: transparent;
       color: inherit;
       text-align: left;
-      cursor: pointer;
       &:hover {
         background: var(--surface-subtle);
       }

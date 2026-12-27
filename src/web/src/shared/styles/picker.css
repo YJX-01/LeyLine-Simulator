@@ -15,6 +15,10 @@
     display: none;
   }
 
+  .picker-trigger:is(:disabled, [aria-disabled='true']) {
+    cursor: default;
+  }
+
   .picker-arrow {
     display: block;
     width: 16px;
@@ -80,7 +84,7 @@
       height: var(--control-height-md);
       min-height: var(--control-height-md);
       padding: 0 10px;
-      border: 1px solid var(--line);
+      border: 1px solid var(--button-border-color, var(--line));
       border-radius: var(--control-radius);
       background: var(--surface-raised);
       color: var(--muted);
