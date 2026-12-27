@@ -172,7 +172,7 @@ const rerollRunning = computed(() =>
 );
 
 watch(targetActorId, () => {
-  for (const subkind of SINGLE_PROJECTION_SUBKINDS) projection.clear(subkind);
+  for (const subkind of SINGLE_PROJECTION_SUBKINDS) projection.clearResult(subkind);
 });
 watch(
   [
@@ -182,7 +182,7 @@ watch(
     () => activeTimeRange.value?.startMs, () => activeTimeRange.value?.endMs,
     () => (isTimelineSource.value ? axisStore.value?.currentSignature : undefined),
   ],
-  () => projection.clear(),
+  () => projection.clearResult(),
 );
 
 function dispatchSingle(subkind: string, options: Record<string, unknown>) {
@@ -191,12 +191,12 @@ function dispatchSingle(subkind: string, options: Record<string, unknown>) {
     ? (activeTimelineOptimizeTarget.value ? { target: { ...activeTimelineOptimizeTarget.value, actorId: targetActorId.value }, actorId: targetActorId.value } : null)
     : (activeDocument.value ? { document: activeDocument.value, actorId: targetActorId.value } : null);
   if (!targetPayload) return;
-  void projection.run({ ...targetPayload, subkind, ...options } as Parameters<typeof projection.run>[0]);
+  void projection.runProjection({ ...targetPayload, subkind, ...options } as Parameters<typeof projection.runProjection>[0]);
 }
 
 function dispatchTeam(subkind: string, options: Record<string, unknown>) {
   if (!isTeamMode.value || !hasAnalyzableTarget.value || !activeTimelineOptimizeTarget.value) return;
-  void projection.run({ target: activeTimelineOptimizeTarget.value, subkind, ...options } as Parameters<typeof projection.run>[0]);
+  void projection.runProjection({ target: activeTimelineOptimizeTarget.value, subkind, ...options } as Parameters<typeof projection.runProjection>[0]);
 }
 
 const teamDustArtifacts = () => timelineBuiltActors.value.flatMap(actor =>
@@ -436,7 +436,7 @@ function confirmImportToInventory() {
         @run="dispatchSingle('evolution', { ...$event, inventory: account.account.artifacts })"
         @run-team="dispatchTeam('team-evolution', { ...$event, inventory: account.account.artifacts })"
         @cancel="projection.cancel"
-        @clear="projection.clear(isTeamMode ? 'team-evolution' : 'evolution')"
+        @clear="projection.clearResult(isTeamMode ? 'team-evolution' : 'evolution')"
       />
 
       <ProjectionRoiPanel
@@ -454,7 +454,7 @@ function confirmImportToInventory() {
         @run="dispatchSingle('roi', { ...$event, inventory: account.account.artifacts })"
         @run-team="dispatchTeam('team-roi', { ...$event, inventory: account.account.artifacts })"
         @cancel="projection.cancel"
-        @clear="projection.clear(isTeamMode ? 'team-roi' : 'roi')"
+        @clear="projection.clearResult(isTeamMode ? 'team-roi' : 'roi')"
       />
 
       <ProjectionRerollPanel
@@ -496,7 +496,7 @@ function confirmImportToInventory() {
         :result="projection.generateResult.value"
         @run="dispatchSingle('generate', $event)"
         @cancel="projection.cancel"
-        @clear="projection.clear('generate')"
+        @clear="projection.clearResult('generate')"
         @apply-to-calculator="handleApplyToCalculator"
         @save-combination="handleSaveCombination"
         @import-to-inventory="pendingImportResult = $event.pieces.length ? $event : null"

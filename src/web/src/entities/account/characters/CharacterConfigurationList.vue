@@ -241,7 +241,7 @@ const visible = computed(() =>
 
 const contextMenu = useContextMenu<AccountConfiguration>({ accountId: () => account.account.id });
 watch([query, filter, favorites, sort, direction, selectedRole, () => props.characterId], () => {
-  contextMenu.close({ restoreFocus: false });
+  contextMenu.closeMenu({ restoreFocus: false });
 });
 
 function open(configuration: AccountConfiguration) {
@@ -452,7 +452,7 @@ function confirmDelete() {
         },
         { id: 'delete', label: '删除', danger: true },
       ]"
-      @close="contextMenu.close()"
+      @close="contextMenu.closeMenu()"
       @select="menuAction"
     />
     <ConfirmationDialog v-if="deleting" title="清除配置？" confirm-label="确认清除" @cancel="cancelDelete" @confirm="confirmDelete">

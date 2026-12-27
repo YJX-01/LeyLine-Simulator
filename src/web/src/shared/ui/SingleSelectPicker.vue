@@ -14,7 +14,7 @@ const props = withDefaults(defineProps<{
 }>(), { emptyLabel: '未选择' });
 
 const emit = defineEmits<{ 'update:modelValue': [value: string]; clear: [] }>();
-const { menuRef, close, onToggle, onSummaryClick, onEscape } = useDetailsDropdown({
+const { menuRef, closeDropdown, onToggle, onSummaryClick, onEscape } = useDetailsDropdown({
   disabled: () => props.disabled,
 });
 const selected = computed(() => props.options.find(item => item.id === props.modelValue));
@@ -22,13 +22,13 @@ const selected = computed(() => props.options.find(item => item.id === props.mod
 function select(id: string) {
   if (props.disabled) return;
   emit('update:modelValue', id);
-  close();
+  closeDropdown();
 }
 
 function clear() {
   if (props.disabled) return;
   emit('clear');
-  close();
+  closeDropdown();
 }
 </script>
 <template>

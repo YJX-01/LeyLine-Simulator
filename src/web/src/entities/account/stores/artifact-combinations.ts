@@ -18,7 +18,7 @@ export const useArtifactCombinationsStore = defineStore('artifact-combinations',
     error.value = '';
     combinations.value = next;
   }
-  function save(
+  function saveCombination(
     account: LocalAccount,
     items: AccountArtifact[],
     stats: StatKey[],
@@ -67,7 +67,7 @@ export const useArtifactCombinationsStore = defineStore('artifact-combinations',
     }
     return { id: entry.id, duplicate: false };
   }
-  function remove(accountId: string, id: string) {
+  function removeCombination(accountId: string, id: string) {
     if (!combinations.value.some(item => item.id === id && item.accountId === accountId)) throw new Error('组合已不存在，请重新打开。');
     updateCombinations(combinations.value.filter(item => item.accountId !== accountId || item.id !== id));
   }
@@ -100,7 +100,7 @@ export const useArtifactCombinationsStore = defineStore('artifact-combinations',
   function loadArtifactFavoritesSnapshot(next: Record<string, number>) {
     artifactFavorites.value = next;
   }
-  function replaceAll(next: ArtifactCombination[], commit: () => void) {
+  function replaceCombinations(next: ArtifactCombination[], commit: () => void) {
     const before = combinations.value;
     updateCombinations(next);
     try {
@@ -112,7 +112,7 @@ export const useArtifactCombinationsStore = defineStore('artifact-combinations',
   }
   return {
     combinations, error, artifactFavorites,
-    save, remove, replaceAll, setFavorite, loadSnapshot,
+    saveCombination, removeCombination, replaceCombinations, setFavorite, loadSnapshot,
     artifactFavoriteLevel, setArtifactFavorite, removeArtifactFavorite, loadArtifactFavoritesSnapshot,
   };
 });

@@ -204,8 +204,8 @@ describe('artifact references, showcase matching, and combinations', () => {
     equipArtifact(record, secondRole.id, item.id);
     accountStore.commitEdit(record);
 
-    const presetId = loadouts.save(role.name, record, role);
-    const groupId = groups.save(record, [item], ['critRate'], role.name).id;
+    const presetId = loadouts.saveLoadout(role.name, record, role);
+    const groupId = groups.saveCombination(record, [item], ['critRate'], role.name).id;
     const refs = artifactReferences(
       record,
       [{ id: `cur-${role.id}`, character: role, source: record, presetId: '' }],
@@ -286,12 +286,12 @@ describe('artifact references, showcase matching, and combinations', () => {
     const stats = defaultEffectiveStats(char.name);
     const basis = buildRollBasis(char.build!);
 
-    const first = store.save(account, items, stats, char.name, '', undefined, undefined, basis);
+    const first = store.saveCombination(account, items, stats, char.name, '', undefined, undefined, basis);
     expect(first.duplicate).toBe(false);
-    expect(store.save(account, [...items].reverse(), [...stats].reverse(), char.name, '', undefined, undefined, basis))
+    expect(store.saveCombination(account, [...items].reverse(), [...stats].reverse(), char.name, '', undefined, undefined, basis))
       .toEqual({ id: first.id, duplicate: true });
 
-    const saveAs = store.save(account, items, stats, char.name, first.id, undefined, '另存组合', basis, true);
+    const saveAs = store.saveCombination(account, items, stats, char.name, first.id, undefined, '另存组合', basis, true);
     expect(saveAs.id).not.toBe(first.id);
     expect(store.combinations).toHaveLength(2);
 
@@ -314,12 +314,12 @@ describe('artifact references, showcase matching, and combinations', () => {
     changed.artifacts.find(a => a.id === items[0].id)!.real!.level -= 1;
     expect(() => applyCombination(changed, char.id, combo)).toThrow('词条已变化');
 
-    expect(() => store.save(account, items, [...stats, 'defense'], char.name, '', () => {
+    expect(() => store.saveCombination(account, items, [...stats, 'defense'], char.name, '', () => {
       throw new Error('write failed');
     })).toThrow('write failed');
     expect(store.combinations).toHaveLength(2);
 
-    store.remove(account.id, first.id);
+    store.removeCombination(account.id, first.id);
     expect(store.combinations).toHaveLength(1);
   });
 });
@@ -332,7 +332,7 @@ describe('configuration removal, character deletion, and portable definitions', 
     const trial = cloneAccount(account);
     const alt = trial.characters.find(c => c.id === target.id)!;
     delete alt.equipment.flower;
-    const presetId = loadouts.save('缺花试配', trial, alt);
+    const presetId = loadouts.saveLoadout('缺花试配', trial, alt);
 
     const removePreset = planConfigurationRemoval(account, loadouts.loadouts, target.id, presetId);
     expect(removePreset.accountChanged).toBe(false);
@@ -360,7 +360,7 @@ describe('configuration removal, character deletion, and portable definitions', 
     expect(loadouts.loadouts).toHaveLength(1);
 
     // Full character deletion keeps physical artifacts and unrelated characters intact.
-    loadouts.save('另一角色培养', account, other);
+    loadouts.saveLoadout('另一角色培养', account, other);
     const inventoryJson = JSON.stringify(account.artifacts);
     expect(() => loadouts.removeCharacter(account.id, target.id, () => {
       throw new Error('delete failed');

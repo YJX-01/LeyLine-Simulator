@@ -102,7 +102,7 @@ export function useDamageAnalysis(options?: UseDamageAnalysisOptions) {
     error: session.error,
     result: session.result,
     analyze,
-    invalidate: session.clear,
+    invalidate: session.resetSession,
     dispose: session.dispose,
   };
 }

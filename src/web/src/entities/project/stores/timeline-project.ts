@@ -51,7 +51,7 @@ function createTimelineHistoryController() {
   const canUndo = computed(() => history.value.length > 0);
   const canRedo = computed(() => future.value.length > 0);
 
-  function push(snapshot: Project): void {
+  function recordSnapshot(snapshot: Project): void {
     history.value = history.value.length >= MAX_HISTORY_DEPTH
       ? [...history.value.slice(1), snapshot]
       : [...history.value, snapshot];
@@ -74,7 +74,7 @@ function createTimelineHistoryController() {
     return target;
   }
 
-  function clear(): void {
+  function clearHistory(): void {
     history.value = [];
     future.value = [];
   }
@@ -91,7 +91,7 @@ function createTimelineHistoryController() {
     future.value = [...entries.future];
   }
 
-  return { history, future, canUndo, canRedo, push, popUndo, popRedo, clear, capture, restore };
+  return { history, future, canUndo, canRedo, recordSnapshot, popUndo, popRedo, clearHistory, capture, restore };
 }
 
 function createTimelineWorkerController(deps: {
@@ -153,7 +153,7 @@ function createTimelineWorkerController(deps: {
     return active;
   }
 
-  function run(): void {
+  function runEvaluation(): void {
     if (timer !== undefined) {
       clearTimeout(timer);
       timer = undefined;
@@ -196,7 +196,7 @@ function createTimelineWorkerController(deps: {
     result,
     projectionResult,
     runState,
-    run,
+    runEvaluation,
     cancelRun,
     terminate,
     resetEvaluationCache,
@@ -311,7 +311,7 @@ export const useTimelineProjectStore = defineStore('timeline-project', () => {
     getSession: () => session,
     getRevision: () => revision,
   });
-  const { result, projectionResult, runState, run, cancelRun } = workerCtrl;
+  const { result, projectionResult, runState, runEvaluation, cancelRun } = workerCtrl;
   const recoveryCtrl = createTimelineRecoveryController({
     getAccountId: () => currentAccountId,
     project,
@@ -353,16 +353,16 @@ export const useTimelineProjectStore = defineStore('timeline-project', () => {
     const nextSig = fastProjectSignature(project.value);
     if (nextSig === observedSig) return;
     if (!suppressHistory) {
-      historyCtrl.push(observedSnapshot);
+      historyCtrl.recordSnapshot(observedSnapshot);
       editVersion++;
     }
     observedSnapshot = cloneProjectShallowHeavy(project.value);
     observedSig = nextSig;
     signatureRevision.value++;
     revision++;
-    run();
+    runEvaluation();
   }, { deep: true, flush: 'sync' });
-  run();
+  runEvaluation();
 
   function switchAccountSession(nextAccountId: string, prevAccountId: string): void {
     if (!nextAccountId || nextAccountId === prevAccountId) return;
@@ -414,7 +414,7 @@ export const useTimelineProjectStore = defineStore('timeline-project', () => {
     persistedVersion = restored.persistedVersion;
     editor.restoreSessionState(restored.editor, project.value.id);
     recoveryCtrl.refreshAvailability(nextAccountId);
-    run();
+    runEvaluation();
   }
 
   watch(
@@ -463,12 +463,12 @@ export const useTimelineProjectStore = defineStore('timeline-project', () => {
       const parsed = safeParseProjectEdit(prev, draft);
       if (!parsed.success) throw new Error(parsed.error.issues[0].message);
       if (!suppressHistory) {
-        historyCtrl.push(prev);
+        historyCtrl.recordSnapshot(prev);
         editVersion++;
       }
       applyProjectValue(markHeavySubtreesRaw(parsed.data), false);
       revision++;
-      run();
+      runEvaluation();
       if (error.value === lastCommandError) error.value = '';
       lastCommandError = '';
     } catch (cause) {
@@ -485,7 +485,7 @@ export const useTimelineProjectStore = defineStore('timeline-project', () => {
     repairSelection();
     editVersion++;
     revision++;
-    run();
+    runEvaluation();
     notice.value = message;
   }
 
@@ -508,7 +508,7 @@ export const useTimelineProjectStore = defineStore('timeline-project', () => {
         if (!hydrated || session !== recoveredSession) return;
         applyProjectValue(markHeavySubtreesRaw(hydrated), true);
         revision++;
-        run();
+        runEvaluation();
       }, () => {});
       return true;
     } catch {
@@ -548,12 +548,12 @@ export const useTimelineProjectStore = defineStore('timeline-project', () => {
     error.value = '';
     unreadDocument.value = '';
     lastCommandError = '';
-    historyCtrl.clear();
+    historyCtrl.clearHistory();
     editVersion = 0;
     persistedVersion = 0;
     editor.restoreSessionState(undefined, blank.id);
     recoveryCtrl.refreshAvailability(currentAccountId);
-    run();
+    runEvaluation();
   }
 
   function installProject(input: Project): void {
@@ -562,9 +562,9 @@ export const useTimelineProjectStore = defineStore('timeline-project', () => {
     unreadDocument.value = '';
     session++;
     applyProjectValue(next, true);
-    historyCtrl.clear();
+    historyCtrl.clearHistory();
     revision++;
-    run();
+    runEvaluation();
     repairSelection(false);
     editor.resetProjectScopedState({ projectId: next.id, resetCursor: true });
     savedSnapshot.value = observedSig;
@@ -692,7 +692,7 @@ export const useTimelineProjectStore = defineStore('timeline-project', () => {
     recoveryAvailable,
     cancelRun,
     runState,
-    run,
+    runEvaluation,
     command,
   };
 });

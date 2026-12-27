@@ -74,7 +74,12 @@ function assignSlotsForCounts(
     const def = availableSets.get(setId);
     if (!def) return null;
     let rem = count;
-    for (const sIdx of order) if (rem > 0 && res[sIdx] === null && def.slots.includes(ARTIFACT_SLOTS[sIdx])) { res[sIdx] = setId; rem--; }
+    for (const sIdx of order) {
+      if (rem > 0 && res[sIdx] === null && def.slots.includes(ARTIFACT_SLOTS[sIdx])) {
+        res[sIdx] = setId;
+        rem--;
+      }
+    }
     if (rem > 0) return null;
   }
   return res.some(id => id === null) ? null : (res as [string, string, string, string, string]);
@@ -95,14 +100,20 @@ function buildFourPieceAssignment(setId: string, sets: ReadonlyMap<string, Artif
 
 function resolveSetAssignments(req: ArtifactGenerateRequest, sets: ReadonlyMap<string, ArtifactSetDefinition>) {
   const { setConstraint } = req;
-  if (setConstraint.mode === 'set4') { const b = buildFourPieceAssignment(setConstraint.setId, sets); return b ? [b] : []; }
+  if (setConstraint.mode === 'set4') {
+    const b = buildFourPieceAssignment(setConstraint.setId, sets);
+    return b ? [b] : [];
+  }
   if (setConstraint.mode === 'set22') {
     const out: NonNullable<ReturnType<typeof buildFourPieceAssignment>>[] = [], seen = new Set<string>();
     for (const [a, b] of setConstraint.pairs) {
       if (!sets.has(a) || !sets.has(b)) continue;
       if (a === b) {
         const built = buildFourPieceAssignment(a, sets);
-        if (built && !seen.has(built.slotSetIds.join(','))) { seen.add(built.slotSetIds.join(',')); out.push(built); }
+        if (built && !seen.has(built.slotSetIds.join(','))) {
+          seen.add(built.slotSetIds.join(','));
+          out.push(built);
+        }
         continue;
       }
       const offId = pickOffSetId([a, b], sets);
@@ -153,12 +164,19 @@ function analyzeUsefulStats(
 
   for (const stat of substatStatKeys) {
     const idx = idxMap.get(stat);
-    if (idx === undefined) { marginalGains[stat] = 0; continue; }
+    if (idx === undefined) {
+      marginalGains[stat] = 0;
+      continue;
+    }
     const avg = averageSubstatRollValue(substatTiers[stat]);
-    probe.fill(0); probe[idx] = avg; const e1 = evaluator.evaluateStats(probe);
-    probe[idx] = avg * 4; const e4 = evaluator.evaluateStats(probe);
+    probe.fill(0);
+    probe[idx] = avg;
+    const e1 = evaluator.evaluateStats(probe);
+    probe[idx] = avg * 4;
+    const e4 = evaluator.evaluateStats(probe);
     const gain = Math.max(e1.pass ? e1.score - baseScore : 0, e4.pass ? (e4.score - baseScore) / 4 : 0);
-    marginalGains[stat] = gain; if (gain > bestGain) bestGain = gain;
+    marginalGains[stat] = gain;
+    if (gain > bestGain) bestGain = gain;
   }
   for (const stat of substatStatKeys) {
     if (marginalGains[stat] > threshold && !(FLAT_SUBSTATS.has(stat) && bestGain > 0 && marginalGains[stat] < 0.5 * bestGain)) usefulSet.add(stat);
@@ -168,7 +186,12 @@ function analyzeUsefulStats(
 
   const usefulStats = [...usefulSet].sort((a, b) => marginalGains[b] - marginalGains[a]);
   const rank = new Map<SubstatStatKey, number>(CANONICAL_FILLER_ORDER.map((s, i) => [s, i]));
-  const fillerOrder = [...substatStatKeys].sort((a, b) => ((usefulSet.has(a) ? 1 : 0) - (usefulSet.has(b) ? 1 : 0)) || (Math.abs(marginalGains[a] - marginalGains[b]) > 1e-12 ? marginalGains[a] - marginalGains[b] : (rank.get(a) ?? 99) - (rank.get(b) ?? 99)));
+  const fillerOrder = [...substatStatKeys].sort((a, b) =>
+    ((usefulSet.has(a) ? 1 : 0) - (usefulSet.has(b) ? 1 : 0))
+    || (Math.abs(marginalGains[a] - marginalGains[b]) > 1e-12
+      ? marginalGains[a] - marginalGains[b]
+      : (rank.get(a) ?? 99) - (rank.get(b) ?? 99)),
+  );
   return { usefulStats, usefulSet, fillerOrder, marginalGains };
 }
 
@@ -195,11 +218,14 @@ function buildBudgetTierTables(policy: GeneratorRollTierPolicy, tiers: FiveStarS
         const ti: 0 | 1 | 2 | 3 = policy === 'max' ? 3 : policy === 'high' ? 2 : policy === 'random' ? sampleSubstatTierRoll(stat, tiers, prob.tierWeights, rng).tierIndex : ((sIdx + stIdx + r) % 2 === 0 ? 2 : 1);
         run[ti] += 1;
         const snap: ArtifactRollTiers = [run[0], run[1], run[2], run[3]];
-        tSeq.push(snap); vSeq.push(computeTiersValue(stat, snap, tiers));
+        tSeq.push(snap);
+        vSeq.push(computeTiersValue(stat, snap, tiers));
       }
-      tMap.set(stat, tSeq); vMap.set(stat, vSeq);
+      tMap.set(stat, tSeq);
+      vMap.set(stat, vSeq);
     }
-    cumTiers.push(tMap); cumValues.push(vMap);
+    cumTiers.push(tMap);
+    cumValues.push(vMap);
   }
   return { cumTiers, cumValues };
 }
@@ -214,14 +240,20 @@ function pickTopMainStatTuples(state: {
   const goblet = req.mainStats?.goblet ? [req.mainStats.goblet] : (() => {
     const gw = req.probability.mainStatWeights.goblet, baseScore = evaluator.evaluateStats(new Float64Array(statKeys.length)).score, probe = new Float64Array(statKeys.length);
     const elem = GOBLET_ELEMENTAL_STATS.filter(st => Object.hasOwn(gw, st)).map(st => {
-      probe.fill(0); const idx = statIndexMap.get(st); if (idx !== undefined) probe[idx] = getMainStatValue(req.artifactMain, st);
-      const r = evaluator.evaluateStats(probe); return { st, gain: r.pass ? r.score - baseScore : -Infinity };
+      probe.fill(0);
+      const idx = statIndexMap.get(st);
+      if (idx !== undefined) probe[idx] = getMainStatValue(req.artifactMain, st);
+      const r = evaluator.evaluateStats(probe);
+      return { st, gain: r.pass ? r.score - baseScore : -Infinity };
     }).sort((a, b) => b.gain - a.gain).slice(0, 2).map(e => e.st);
     return [...(['hpPercent', 'attackPercent', 'defensePercent', 'elementalMastery'] as StatKey[]).filter(st => Object.hasOwn(gw, st)), ...elem];
   })();
 
   const baseSubVec = new Float64Array(statKeys.length);
-  for (const stat of profile.usefulStats.slice(0, 4)) { const idx = statIndexMap.get(stat); if (idx !== undefined) baseSubVec[idx] += averageSubstatRollValue(req.substatTiers[stat]) * 3; }
+  for (const stat of profile.usefulStats.slice(0, 4)) {
+    const idx = statIndexMap.get(stat);
+    if (idx !== undefined) baseSubVec[idx] += averageSubstatRollValue(req.substatTiers[stat]) * 3;
+  }
   const hasC = hasAnyStatConstraint(req.statConstraints), fIdx = statIndexMap.get('hp'), pIdx = statIndexMap.get('attack');
   const fVal = getMainStatValue(req.artifactMain, 'hp'), pVal = getMainStatValue(req.artifactMain, 'attack'), vec = new Float64Array(statKeys.length);
   const allEntries: { tuple: [StatKey, StatKey, StatKey]; score: number; panel?: PanelStats }[] = [];
@@ -230,13 +262,22 @@ function pickTopMainStatTuples(state: {
     vec.set(baseSubVec);
     if (fIdx !== undefined) vec[fIdx] += fVal;
     if (pIdx !== undefined) vec[pIdx] += pVal;
-    for (const st of [sSt, gSt, cSt]) { const idx = statIndexMap.get(st); if (idx !== undefined) vec[idx] += getMainStatValue(req.artifactMain, st); }
+    for (const st of [sSt, gSt, cSt]) {
+      const idx = statIndexMap.get(st);
+      if (idx !== undefined) vec[idx] += getMainStatValue(req.artifactMain, st);
+    }
     const res = evaluator.evaluateStats(vec);
     allEntries.push({ tuple: [sSt, gSt, cSt], score: res.pass ? res.score : 0, panel: hasC ? evaluator.readPanel(vec) : undefined });
   }
 
   const selected: [StatKey, StatKey, StatKey][] = [], seen = new Set<string>();
-  const push = (t: [StatKey, StatKey, StatKey]) => { const k = t.join('|'); if (!seen.has(k)) { seen.add(k); selected.push(t); } };
+  const push = (t: [StatKey, StatKey, StatKey]) => {
+    const k = t.join('|');
+    if (!seen.has(k)) {
+      seen.add(k);
+      selected.push(t);
+    }
+  };
   for (const e of [...allEntries].sort((a, b) => b.score - a.score).slice(0, 4)) push(e.tuple);
   if (req.statConstraints) for (const spec of PANEL_CONSTRAINT_SPECS) if (req.statConstraints[spec.key] !== undefined) {
     for (const item of [...allEntries].sort((a, b) => ((b.panel?.[spec.panelKey] ?? 0) - (a.panel?.[spec.panelKey] ?? 0)) || (b.score - a.score)).slice(0, 2)) push(item.tuple);
@@ -263,21 +304,42 @@ function canRemoveEffectiveRoll(p: { rollsByStat: Map<SubstatStatKey, number>; e
   return rem >= fillers && rem <= fillers * 6;
 }
 
-function applyRollDelta(p: { slotIndex: number; rollsByStat: Map<SubstatStatKey, number>; effectiveRolls: number }, stat: SubstatStatKey, delta: 1 | -1, vec: Float64Array, idxMap: ReadonlyMap<StatKey, number>, tables: ReturnType<typeof buildBudgetTierTables>): void {
+function applyRollDelta(
+  p: { slotIndex: number; rollsByStat: Map<SubstatStatKey, number>; effectiveRolls: number },
+  stat: SubstatStatKey,
+  delta: 1 | -1,
+  vec: Float64Array,
+  idxMap: ReadonlyMap<StatKey, number>,
+  tables: ReturnType<typeof buildBudgetTierTables>,
+): void {
   const prev = p.rollsByStat.get(stat) ?? 0, next = prev + delta;
   if (next <= 0) p.rollsByStat.delete(stat); else p.rollsByStat.set(stat, next);
   p.effectiveRolls += delta;
   const idx = idxMap.get(stat);
-  if (idx !== undefined) { const vals = tables.cumValues[p.slotIndex].get(stat)!; vec[idx] += vals[next] - vals[prev]; }
+  if (idx !== undefined) {
+    const vals = tables.cumValues[p.slotIndex].get(stat)!;
+    vec[idx] += vals[next] - vals[prev];
+  }
 }
 
-function findBestSlotForAdd(pieces: readonly { mainStat: StatKey; rollsByStat: Map<SubstatStatKey, number>; effectiveRolls: number }[], stat: SubstatStatKey, maxPerPiece: number, budget: number, committed: number, tables: ReturnType<typeof buildBudgetTierTables>): number {
+function findBestSlotForAdd(
+  pieces: readonly { mainStat: StatKey; rollsByStat: Map<SubstatStatKey, number>; effectiveRolls: number }[],
+  stat: SubstatStatKey,
+  maxPerPiece: number,
+  budget: number,
+  committed: number,
+  tables: ReturnType<typeof buildBudgetTierTables>,
+): number {
   let bestSlot = -1, bestDelta = -Infinity, bestEff = Infinity;
   for (let s = 0; s < 5; s++) {
     const p = pieces[s];
     if (!canAddEffectiveRoll(p, stat, maxPerPiece, budget, committed)) continue;
     const prev = p.rollsByStat.get(stat) ?? 0, vals = tables.cumValues[s].get(stat)!, delta = vals[prev + 1] - vals[prev];
-    if (delta > bestDelta + 1e-12 || (Math.abs(delta - bestDelta) <= 1e-12 && p.effectiveRolls < bestEff)) { bestDelta = delta; bestSlot = s; bestEff = p.effectiveRolls; }
+    if (delta > bestDelta + 1e-12 || (Math.abs(delta - bestDelta) <= 1e-12 && p.effectiveRolls < bestEff)) {
+      bestDelta = delta;
+      bestSlot = s;
+      bestEff = p.effectiveRolls;
+    }
   }
   return bestSlot;
 }
@@ -309,7 +371,10 @@ function optimizeBudgetForMainStats(
     mainValue: getMainStatValue(req.artifactMain, mains[slotIndex]), rollsByStat: new Map<SubstatStatKey, number>(), effectiveRolls: 0,
   }));
   const vec = new Float64Array(statKeys.length);
-  for (const p of pieceStates) { const idx = statIndexMap.get(p.mainStat); if (idx !== undefined) vec[idx] += p.mainValue; }
+  for (const p of pieceStates) {
+    const idx = statIndexMap.get(p.mainStat);
+    if (idx !== undefined) vec[idx] += p.mainValue;
+  }
 
   // Phase 1: Satisfy lower-bound panel constraints.
   if (hasAnyStatConstraint(req.statConstraints)) {
@@ -357,7 +422,10 @@ function optimizeBudgetForMainStats(
         let res = evaluator.evaluateStats(vec, activeC);
         if (!res.pass && activeC) res = evaluator.evaluateStats(vec);
         applyRollDelta(piece, stat, -1, vec, statIndexMap, tierTables);
-        if (res.pass && res.score > bestScore) { bestScore = res.score; bestStat = stat; }
+        if (res.pass && res.score > bestScore) {
+          bestScore = res.score;
+          bestStat = stat;
+        }
       }
       if (!bestStat) break;
       applyRollDelta(piece, bestStat, 1, vec, statIndexMap, tierTables);
@@ -373,7 +441,10 @@ function optimizeBudgetForMainStats(
       let bestFrom = -1, minLoss = Infinity;
       for (let s = 0; s < 5; s++) if (canRemoveEffectiveRoll(pieceStates[s], fSt, maxPerPiece)) {
         const prev = pieceStates[s].rollsByStat.get(fSt) ?? 0, vals = tierTables.cumValues[s].get(fSt)!, loss = vals[prev] - vals[prev - 1];
-        if (loss < minLoss) { minLoss = loss; bestFrom = s; }
+        if (loss < minLoss) {
+          minLoss = loss;
+          bestFrom = s;
+        }
       }
       if (bestFrom < 0) continue;
       applyRollDelta(pieceStates[bestFrom], fSt, -1, vec, statIndexMap, tierTables);
@@ -401,7 +472,10 @@ function optimizeBudgetForMainStats(
       const fillers = profile.fillerOrder.filter(c => c !== piece.mainStat && !piece.rollsByStat.has(c)).slice(0, empty);
       const counts = new Array<number>(fillers.length).fill(1);
       for (let rem = maxPerPiece - piece.effectiveRolls - fillers.length, cur = 0; rem > 0 && fillers.length > 0; cur = (cur + 1) % fillers.length) {
-        if (counts[cur] < 6) { counts[cur] += 1; rem -= 1; }
+        if (counts[cur] < 6) {
+          counts[cur] += 1;
+          rem -= 1;
+        }
       }
       fillers.forEach((stat, i) => subs.push({ stat, value: tierTables.cumValues[sIdx].get(stat)![counts[i]], rolls: counts[i], tiers: tierTables.cumTiers[sIdx].get(stat)![counts[i]] }));
     }
@@ -452,7 +526,8 @@ function computeStatWeightsForFarming(
   for (let i = 0; i < statKeys.length; i++) {
     const st = statKeys[i], delta = (substatStatKeys as readonly string[]).includes(st) ? averageSubstatRollValue(substatTiers[st as SubstatStatKey]) * 10 : 0.466;
     if (!(delta > 0)) continue;
-    probe.fill(0); probe[i] = delta;
+    probe.fill(0);
+    probe[i] = delta;
     const res = evaluator.evaluateStats(probe), gain = res.pass ? Math.max(0, res.score - baseScore) : 0;
     if (gain > maxGain) maxGain = gain;
     weights[i] = gain / delta;
@@ -482,7 +557,7 @@ function sampleRawFiveStarPiece(
   rng: SeededRng, forcedMainStat?: StatKey, elixirSubstats?: readonly SubstatStatKey[],
 ) {
   const slot = ARTIFACT_SLOTS[slotIndex], mainStat = forcedMainStat ?? sampleMainStat(slot, req.probability, rng);
-  const mainValue = getMainStatValue(req.artifactMain, mainStat), isFourLine = rng.next() < req.probability.initialFourLineProbability[source];
+  const mainValue = getMainStatValue(req.artifactMain, mainStat), isFourLine = rng.nextFloat() < req.probability.initialFourLineProbability[source];
   const validElx = source === 'elixir' && elixirSubstats?.length ? elixirSubstats.filter(s => s !== mainStat).slice(0, 2) : [];
   const picked = validElx.length > 0 ? [...validElx, ...sampleDistinctSubstats(4 - validElx.length, mainStat, validElx, req.probability, rng)] : sampleDistinctSubstats(4, mainStat, [], req.probability, rng);
 
@@ -502,18 +577,32 @@ function sampleRawFiveStarPiece(
 
   let heuristic = getRequestedMainStat(req, slot) === mainStat ? 1e9 : 0, constraintScore = 0;
   const mainIdx = statIndexMap.get(mainStat);
-  if (mainIdx !== undefined) { heuristic += mainValue * weights[mainIdx]; constraintScore += mainValue * constraintWeights[mainIdx]; }
+  if (mainIdx !== undefined) {
+    heuristic += mainValue * weights[mainIdx];
+    constraintScore += mainValue * constraintWeights[mainIdx];
+  }
   for (let i = 0; i < 4; i++) {
     const subIdx = statIndexMap.get(stats[i]);
-    if (subIdx !== undefined) { const val = computeTiersValue(stats[i], tiers[i], req.substatTiers); heuristic += val * weights[subIdx]; constraintScore += val * constraintWeights[subIdx]; }
+    if (subIdx !== undefined) {
+      const val = computeTiersValue(stats[i], tiers[i], req.substatTiers);
+      heuristic += val * weights[subIdx];
+      constraintScore += val * constraintWeights[subIdx];
+    }
   }
   return { slotIndex, setId, mainStat, mainValue, stats, rolls, tiers, heuristic, constraintScore: constraintScore + heuristic * 0.1 };
 }
 
 function insertTopKeeper(bucket: ReturnType<typeof sampleRawFiveStarPiece>[], cand: ReturnType<typeof sampleRawFiveStarPiece>, maxSize: number, useConstraint: boolean): void {
   const score = (p: ReturnType<typeof sampleRawFiveStarPiece>) => (useConstraint ? p.constraintScore : p.heuristic);
-  if (bucket.length < maxSize) { bucket.push(cand); bucket.sort((a, b) => score(b) - score(a)); return; }
-  if (score(cand) > score(bucket[bucket.length - 1])) { bucket[bucket.length - 1] = cand; bucket.sort((a, b) => score(b) - score(a)); }
+  if (bucket.length < maxSize) {
+    bucket.push(cand);
+    bucket.sort((a, b) => score(b) - score(a));
+    return;
+  }
+  if (score(cand) > score(bucket[bucket.length - 1])) {
+    bucket[bucket.length - 1] = cand;
+    bucket.sort((a, b) => score(b) - score(a));
+  }
 }
 
 const simPieceToFast = (p: ReturnType<typeof sampleRawFiveStarPiece>, tiers: FiveStarSubstatTierTable, id: string): FastArtifactPiece => ({
@@ -522,7 +611,15 @@ const simPieceToFast = (p: ReturnType<typeof sampleRawFiveStarPiece>, tiers: Fiv
 });
 
 const simPieceToOutput = (p: ReturnType<typeof sampleRawFiveStarPiece>, tiers: FiveStarSubstatTierTable, id: string, useful: ReadonlySet<SubstatStatKey>): GeneratedArtifactOutput =>
-  buildPieceOutput(id, p.setId, ARTIFACT_SLOTS[p.slotIndex], p.mainStat, p.mainValue, p.stats.map((stat, idx) => ({ stat, value: computeTiersValue(stat, p.tiers[idx], tiers), rolls: p.rolls[idx], tiers: p.tiers[idx] })), useful);
+  buildPieceOutput(
+    id,
+    p.setId,
+    ARTIFACT_SLOTS[p.slotIndex],
+    p.mainStat,
+    p.mainValue,
+    p.stats.map((stat, idx) => ({ stat, value: computeTiersValue(stat, p.tiers[idx], tiers), rolls: p.rolls[idx], tiers: p.tiers[idx] })),
+    useful,
+  );
 
 function generateFarmingQuantile(req: ArtifactGenerateRequest, handle: FastEvaluatorHandle, baseDamage: number, assignments: ReturnType<typeof resolveSetAssignments>): ArtifactGenerateResult {
   const primary = assignments[0], baseEval = primary ? handle.prepareSetCombo(primary.setCounts) : null;
@@ -542,10 +639,10 @@ function generateFarmingQuantile(req: ArtifactGenerateRequest, handle: FastEvalu
     const priB: SP[][] = [[], [], [], [], []], secB: SP[][] = [[], [], [], [], []], cmpB: SP[][] = [[], [], [], [], []], conB: SP[][] = [[], [], [], [], []];
     const sample = (sIdx: number, setId: string) => sampleRawFiveStarPiece(sIdx, setId, 'domain', req, statIndexMap, weights, constraintWeights, rng);
 
-    for (let r = 0; r < runs; r++) for (let d = 0; d < 1 + (rng.next() < doubleProb ? 1 : 0); d++) {
+    for (let r = 0; r < runs; r++) for (let d = 0; d < 1 + (rng.nextFloat() < doubleProb ? 1 : 0); d++) {
       const setId = req.setConstraint.mode === 'set22' && secondaryId
-        ? (rng.next() < targetProb ? (rng.next() < 0.5 ? primaryId : secondaryId) : companionId)
-        : (rng.next() < targetProb ? primaryId : companionId);
+        ? (rng.nextFloat() < targetProb ? (rng.nextFloat() < 0.5 ? primaryId : secondaryId) : companionId)
+        : (rng.nextFloat() < targetProb ? primaryId : companionId);
       const sIdx = rng.nextInt(5), piece = sample(sIdx, setId);
       insertTopKeeper(setId === primaryId ? priB[sIdx] : (secondaryId && setId === secondaryId ? secB[sIdx] : cmpB[sIdx]), piece, 2, false);
       if (hasC) insertTopKeeper(conB[sIdx], piece, 1, true);
@@ -575,26 +672,36 @@ function generateFarmingQuantile(req: ArtifactGenerateRequest, handle: FastEvalu
       const ev = handle.prepareSetCombo(countSetIds(fast)), unc = ev?.evaluatePieces(fast);
       if (!ev || !unc?.pass) return;
       const con = hasC ? ev.evaluatePieces(fast, req.statConstraints) : unc;
-      if (!bestTuple || (con.pass && !bestPass) || (con.pass === bestPass && unc.score > bestDmg)) { bestTuple = tuple; bestDmg = unc.score; bestPass = con.pass; }
+      if (!bestTuple || (con.pass && !bestPass) || (con.pass === bestPass && unc.score > bestDmg)) {
+        bestTuple = tuple;
+        bestDmg = unc.score;
+        bestPass = con.pass;
+      }
     };
 
     evalTuple(baseBest);
     for (let off = 0; off < 5; off++) for (const alt of [cmpB[off][0], secB[off][0]]) if (alt && alt !== baseBest[off]) {
-      const sw = [...baseBest] as [SP, SP, SP, SP, SP]; sw[off] = alt; evalTuple(sw);
+      const sw = [...baseBest] as [SP, SP, SP, SP, SP];
+      sw[off] = alt;
+      evalTuple(sw);
     }
     if (req.setConstraint.mode === 'set22' && secondaryId) {
       for (let i = 0; i < 5; i++) if (secB[i][0]) for (let j = i + 1; j < 5; j++) if (secB[j][0]) {
         const t22 = ARTIFACT_SLOTS.map((_, k) => (k === i ? secB[i][0] : k === j ? secB[j][0] : (priB[k][0] ?? cmpB[k][0] ?? secB[k][0]))) as [SP, SP, SP, SP, SP];
         evalTuple(t22);
         for (let off = 0; off < 5; off++) if (off !== i && off !== j && cmpB[off][0] && cmpB[off][0] !== t22[off]) {
-          const sw = [...t22] as [SP, SP, SP, SP, SP]; sw[off] = cmpB[off][0]; evalTuple(sw);
+          const sw = [...t22] as [SP, SP, SP, SP, SP];
+          sw[off] = cmpB[off][0];
+          evalTuple(sw);
         }
       }
     }
     if (hasC && !bestPass) {
       const cBase = [...(bestTuple ?? baseBest)] as [SP, SP, SP, SP, SP];
       for (let s = 0; s < 5; s++) if (conB[s][0] && conB[s][0] !== cBase[s]) {
-        const next = [...cBase] as [SP, SP, SP, SP, SP]; next[s] = conB[s][0]; evalTuple(next);
+        const next = [...cBase] as [SP, SP, SP, SP, SP];
+        next[s] = conB[s][0];
+        evalTuple(next);
         if (bestPass) break;
         cBase[s] = conB[s][0];
       }

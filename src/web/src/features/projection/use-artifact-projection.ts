@@ -212,7 +212,7 @@ export function useArtifactProjection(options?: UseArtifactProjectionOptions) {
     session.cancel();
   }
 
-  function clear(subkind?: ProjectionSubkind) {
+  function clearResult(subkind?: ProjectionSubkind) {
     if (subkind) {
       if (session.running.value && activeSubkind.value === subkind) cancel();
       resultRefs[subkind].value = null;
@@ -220,7 +220,7 @@ export function useArtifactProjection(options?: UseArtifactProjectionOptions) {
       return;
     }
     activeSubkind.value = null;
-    session.clear();
+    session.resetSession();
     for (const slot of Object.values(resultRefs)) slot.value = null;
   }
 
@@ -229,7 +229,7 @@ export function useArtifactProjection(options?: UseArtifactProjectionOptions) {
     session.dispose();
   }
 
-  async function run(input: ProjectionRunInput): Promise<ProjectionWorkflowResult | null> {
+  async function runProjection(input: ProjectionRunInput): Promise<ProjectionWorkflowResult | null> {
     const taskId = session.nextTask({ phase: 'preparing', completed: 0, total: 1, ratio: 0 });
 
     let serializedBase: ProjectionRunInput;
@@ -286,9 +286,9 @@ export function useArtifactProjection(options?: UseArtifactProjectionOptions) {
     teamRoiResult: resultRefs['team-roi'],
     teamDustRankResult: resultRefs['team-dust-rank'],
     teamElixirResult: resultRefs['team-elixir'],
-    run,
+    runProjection,
     cancel,
-    clear,
+    clearResult,
     dispose,
   };
 }

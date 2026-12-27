@@ -222,7 +222,7 @@ function focusSearch() {
 
 function remove() {
   try {
-    store.remove(account.account.id, deleteId.value);
+    store.removeCombination(account.account.id, deleteId.value);
     deleteId.value = '';
     focusSearch();
   } catch (cause) {
@@ -326,7 +326,7 @@ function closeEditor(deleted = false) {
       :y="contextMenu.menu.value.y"
       label="组合操作"
       :options="menuOptions"
-      @close="contextMenu.close()"
+      @close="contextMenu.closeMenu()"
       @select="menuAction"
     />
     <WorkbenchDialog v-if="filterOpen" title="筛选组合" size="filter" @close="filterOpen = false">

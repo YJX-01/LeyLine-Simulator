@@ -103,7 +103,7 @@ defineExpose({ focusSlot });
       { id: 'replace', label: '替换队员' },
       { id: 'remove', label: '移除队员', danger: true },
     ]"
-    @close="menu.close()"
+    @close="menu.closeMenu()"
     @select="handleMenuAction"
   />
 </template>

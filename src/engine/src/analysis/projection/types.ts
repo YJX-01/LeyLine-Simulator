@@ -51,7 +51,7 @@ export interface ProjectionActorSpec {
 
 /** Deterministic seeded PRNG interface. */
 export interface SeededRng {
-  next(): number;
+  nextFloat(): number;
   nextInt(maxExclusive: number): number;
 }
 

@@ -110,7 +110,7 @@ export function useArtifactReferenceNavigation() {
     if (layer.returnTo) void restore(layer.returnTo, previous);
   }
 
-  function clear(restoreSource = false) {
+  function clearReferences(restoreSource = false) {
     const source = layers.value[0]?.returnTo;
     if (!layers.value.length) return;
     const previous: ReferenceLayer[] = [];
@@ -119,5 +119,5 @@ export function useArtifactReferenceNavigation() {
     if (restoreSource && source) void restore(source, previous);
   }
 
-  return { layers, follow, back, clear };
+  return { layers, follow, back, clearReferences };
 }

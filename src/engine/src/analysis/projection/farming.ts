@@ -93,7 +93,11 @@ function runSingleActorMcInternal(
   let pieceSeq = 0, completedTrials = 0;
   for (let t = 0; t < trials; t++) {
     if (request.shouldAbort?.()) break;
-    const pools = seedPools.map(slotMap => { const c = new Map<string, CompactPiece[]>(); for (const [k, arr] of slotMap.entries()) c.set(k, [...arr]); return c; });
+    const pools = seedPools.map(slotMap => {
+      const c = new Map<string, CompactPiece[]>();
+      for (const [k, arr] of slotMap.entries()) c.set(k, [...arr]);
+      return c;
+    });
     const best = { tier: seedBest.tier, score: seedBest.score, pieces: [...seedBest.pieces], offPieceSlot: seedBest.offPieceSlot };
     const bestFarmed = [-Infinity, -Infinity, -Infinity, -Infinity, -Infinity];
     const ledger = { fodderExpGained: 0, expSpent: 0, moraSpent: 0, strongboxBuffer: 0 };
@@ -102,7 +106,9 @@ function runSingleActorMcInternal(
     const recordCp = (): void => {
       cpDamages[cpIdx].push(best.score);
       for (let s = 0; s < 5; s++) if (best.pieces[s] && (!baselineBySlot[s] || best.pieces[s]!.piece.id !== baselineBySlot[s]!.piece.id)) cpSlotReplaceCounts[cpIdx][s] += 1;
-      cpFodderExpSum[cpIdx] += ledger.fodderExpGained; cpExpSpentSum[cpIdx] += ledger.expSpent; cpMoraSpentSum[cpIdx] += ledger.moraSpent;
+      cpFodderExpSum[cpIdx] += ledger.fodderExpGained;
+      cpExpSpentSum[cpIdx] += ledger.expSpent;
+      cpMoraSpentSum[cpIdx] += ledger.moraSpent;
       cpIdx += 1;
     };
     while (cpIdx < cpCount && checkpoints[cpIdx] === 0) recordCp();
@@ -110,7 +116,10 @@ function runSingleActorMcInternal(
     const absorb = (cand: CompactPiece | null): void => {
       if (!cand) return;
       let bucket = pools[cand.slotIdx].get(cand.setKey);
-      if (!bucket) { bucket = []; pools[cand.slotIdx].set(cand.setKey, bucket); }
+      if (!bucket) {
+        bucket = [];
+        pools[cand.slotIdx].set(cand.setKey, bucket);
+      }
       const prevTop = bucket[0]?.heuristic ?? -Infinity;
       if (insertIntoBucket(bucket, cand, MAX_DAMAGE_KEEP, profile.hasConstraints) && (profile.hasConstraints || cand.heuristic >= prevTop * 0.99 || bucket.length === 1)) {
         tryUpdateBestFromNewPiece(pools, cand, templates, handle, setConstraint, actor.statConstraints, best, reusableStats, profile.hasConstraints);
@@ -119,14 +128,14 @@ function runSingleActorMcInternal(
     const nextSimId = (): string => `sim-${t}-${pieceSeq++}`;
     const nextSbId = (): string => `sb-${t}-${pieceSeq++}`;
     const drop = (nextId: () => string, setId: string, p4: number): void => {
-      const sIdx = rng.nextInt(5), mIdx = sampleCdfIndex(tables.slotMainCdf[sIdx], rng.next());
+      const sIdx = rng.nextInt(5), mIdx = sampleCdfIndex(tables.slotMainCdf[sIdx], rng.nextFloat());
       absorb(levelDroppedPieceForSlot(nextId, setId, p4, sIdx, mIdx, shared, ledger, pools, bestFarmed));
     };
 
     for (let r = 1; r <= maxRuns; r++) {
       ledger.fodderExpGained += fodderPerRun;
-      const dropCount = 1 + (rng.next() < doubleDropProb ? 1 : 0);
-      for (let d = 0; d < dropCount; d++) drop(nextSimId, rng.next() < targetSetProb ? channel.domainSetId : companionSetId, domainFourProb);
+      const dropCount = 1 + (rng.nextFloat() < doubleDropProb ? 1 : 0);
+      for (let d = 0; d < dropCount; d++) drop(nextSimId, rng.nextFloat() < targetSetProb ? channel.domainSetId : companionSetId, domainFourProb);
       while (strongboxSetId && ledger.strongboxBuffer >= strongboxInput) {
         ledger.strongboxBuffer -= strongboxInput;
         for (let o = 0; o < strongboxOutput; o++) drop(nextSbId, strongboxSetId, strongboxFourProb);
@@ -148,11 +157,15 @@ function runSingleActorMcInternal(
         if (endPiece.piece.setId !== basePiece.piece.setId) {
           swappedFast[s] = endPiece.piece;
           if (!matchesSetConstraint(swappedFast, setConstraint)) {
-            cand = null; let bestScore = -Infinity;
+            cand = null;
+            let bestScore = -Infinity;
             for (const bucket of pools[s].values()) for (const item of bucket) {
               if (item.piece.id === basePiece.piece.id) continue;
               swappedFast[s] = item.piece;
-              if (matchesSetConstraint(swappedFast, setConstraint) && item.heuristic > bestScore) { bestScore = item.heuristic; cand = item; }
+              if (matchesSetConstraint(swappedFast, setConstraint) && item.heuristic > bestScore) {
+                bestScore = item.heuristic;
+                cand = item;
+              }
             }
             if (!cand) cand = endPiece;
           }
@@ -173,7 +186,8 @@ function runSingleActorMcInternal(
           if (res.pass && res.score > baseDamage) marginalSums[s] += res.score - baseDamage;
         }
       } else {
-        const swapped: (CompactPiece | null)[] = [...baselineBySlot]; swapped[s] = endPiece;
+        const swapped: (CompactPiece | null)[] = [...baselineBySlot];
+        swapped[s] = endPiece;
         const ev = evaluateComboArray(swapped, handle, undefined, reusableStats, { mode: 'any' });
         if (ev.score > baseDamage) marginalSums[s] += ev.score - baseDamage;
       }
@@ -213,13 +227,17 @@ function runSingleActorMcInternal(
 }
 
 function evaluateJointTeamPieces(
-  teamHandle: FastTeamEvaluatorHandle, actors: readonly ProjectionActorSpec[], bests: readonly { tier: number; score: number; pieces: (CompactPiece | null)[]; offPieceSlot: number }[], fallbackEval: TeamComboEvaluator | null,
+  teamHandle: FastTeamEvaluatorHandle,
+  actors: readonly ProjectionActorSpec[],
+  bests: readonly { tier: number; score: number; pieces: (CompactPiece | null)[]; offPieceSlot: number }[],
+  fallbackEval: TeamComboEvaluator | null,
 ): number {
   const setCountsByActor: Record<string, Record<string, number>> = {}, piecesByActor: FastArtifactPiece[][] = [];
   for (let a = 0; a < actors.length; a++) {
     const pieces: FastArtifactPiece[] = [];
     for (let s = 0; s < 5; s++) if (bests[a].pieces[s]) pieces.push(bests[a].pieces[s]!.piece);
-    piecesByActor.push(pieces); setCountsByActor[actors[a].actorId] = countActiveSets(pieces);
+    piecesByActor.push(pieces);
+    setCountsByActor[actors[a].actorId] = countActiveSets(pieces);
   }
   const combo = teamHandle.prepareTeamSetCombos(setCountsByActor) ?? fallbackEval;
   if (!combo) return 0;
@@ -280,7 +298,11 @@ function runTeamMcInternal(
   let pieceSeq = 0, completedTrials = 0;
   for (let t = 0; t < trials; t++) {
     if (request.shouldAbort?.()) break;
-    const poolsByActor = actorStates.map(st => st.seedPools.map(m => { const c = new Map<string, CompactPiece[]>(); for (const [k, arr] of m.entries()) c.set(k, [...arr]); return c; }));
+    const poolsByActor = actorStates.map(st => st.seedPools.map(m => {
+      const c = new Map<string, CompactPiece[]>();
+      for (const [k, arr] of m.entries()) c.set(k, [...arr]);
+      return c;
+    }));
     const bests = actorStates.map(st => ({ ...st.seedBest, pieces: [...st.seedBest.pieces] }));
     const bestFarmed = actorStates.map(() => [-Infinity, -Infinity, -Infinity, -Infinity, -Infinity]);
     const ledger = { fodderExpGained: 0, expSpent: 0, moraSpent: 0, strongboxBuffer: 0 };
@@ -301,7 +323,9 @@ function runTeamMcInternal(
         const p = bests[a].pieces[s], baseP = actorStates[a].baselineBySlot[s];
         if (p && (!baseP || p.piece.id !== baseP.piece.id)) cpSlotReplaceCounts[cpIdx][s] += 1 / actorCount;
       }
-      cpFodderExpSum[cpIdx] += ledger.fodderExpGained; cpExpSpentSum[cpIdx] += ledger.expSpent; cpMoraSpentSum[cpIdx] += ledger.moraSpent;
+      cpFodderExpSum[cpIdx] += ledger.fodderExpGained;
+      cpExpSpentSum[cpIdx] += ledger.expSpent;
+      cpMoraSpentSum[cpIdx] += ledger.moraSpent;
       cpIdx += 1;
     };
     while (cpIdx < cpCount && checkpoints[cpIdx] === 0) recordCp();
@@ -309,7 +333,10 @@ function runTeamMcInternal(
     const absorbForActor = (actorIdx: number, cand: CompactPiece): void => {
       const st = actorStates[actorIdx];
       let bucket = poolsByActor[actorIdx][cand.slotIdx].get(cand.setKey);
-      if (!bucket) { bucket = []; poolsByActor[actorIdx][cand.slotIdx].set(cand.setKey, bucket); }
+      if (!bucket) {
+        bucket = [];
+        poolsByActor[actorIdx][cand.slotIdx].set(cand.setKey, bucket);
+      }
       const prevTop = bucket[0]?.heuristic ?? -Infinity;
       if (!insertIntoBucket(bucket, cand, MAX_DAMAGE_KEEP, st.profile.hasConstraints)) return;
       if (st.profile.hasConstraints || cand.heuristic >= prevTop * 0.9 || bucket.length === 1) {
@@ -317,7 +344,10 @@ function runTeamMcInternal(
         tryUpdateBestFromNewPiece(poolsByActor[actorIdx], cand, st.templates, st.handle, st.setConstraint, st.spec.statConstraints, bests[actorIdx], reusableActorStats[actorIdx], st.profile.hasConstraints);
         if (bests[actorIdx].pieces[cand.slotIdx]?.piece.id !== prevId) {
           const nextScore = evaluateJointTeamPieces(teamHandle, request.actors, bests, fallbackTeamEval);
-          if (nextScore > teamScore + 1e-12) { actorTrialGain[actorIdx] += nextScore - teamScore; teamScore = nextScore; }
+          if (nextScore > teamScore + 1e-12) {
+            actorTrialGain[actorIdx] += nextScore - teamScore;
+            teamScore = nextScore;
+          }
         }
       }
     };
@@ -327,8 +357,14 @@ function runTeamMcInternal(
     const routeDrop = (nextId: () => string, setId: string, p4: number): void => {
       const eligible: number[] = [];
       for (let a = 0; a < actorCount; a++) if (actorStates[a].targetSets.has(setId)) eligible.push(a);
-      if (eligible.length === 0) { if (canStrongbox) { ledger.strongboxBuffer += 1; return; } for (let a = 0; a < actorCount; a++) eligible.push(a); }
-      const slotIdx = rng.nextInt(5), mainIdx = sampleCdfIndex(actorStates[eligible[0]].tables.slotMainCdf[slotIdx], rng.next());
+      if (eligible.length === 0) {
+        if (canStrongbox) {
+          ledger.strongboxBuffer += 1;
+          return;
+        }
+        for (let a = 0; a < actorCount; a++) eligible.push(a);
+      }
+      const slotIdx = rng.nextInt(5), mainIdx = sampleCdfIndex(actorStates[eligible[0]].tables.slotMainCdf[slotIdx], rng.nextFloat());
       let chosen = eligible[0];
       if (eligible.length > 1) {
         let bestProxy = -Infinity;
@@ -338,7 +374,10 @@ function runTeamMcInternal(
           const mIdx = st.tables.slotMainStatIndices[slotIdx][mainIdx];
           const mainH = mIdx >= 0 ? st.profile.heuristicWeights[mIdx] * st.tables.slotMainValues[slotIdx][mainIdx] : 0;
           const proxy = mainH + (st.profile.substatRollGains.get(st.profile.topSubstats[0]) ?? 0) * 3 - (bests[a].pieces[slotIdx]?.heuristic ?? 0);
-          if (proxy > bestProxy) { bestProxy = proxy; chosen = a; }
+          if (proxy > bestProxy) {
+            bestProxy = proxy;
+            chosen = a;
+          }
         }
       }
       const fin = levelDroppedPieceForSlot(nextId, setId, p4, slotIdx, mainIdx, sharedByActor[chosen], ledger, poolsByActor[chosen], bestFarmed[chosen]);
@@ -347,8 +386,8 @@ function runTeamMcInternal(
 
     for (let r = 1; r <= maxRuns; r++) {
       ledger.fodderExpGained += fodderPerRun;
-      const dropCount = 1 + (rng.next() < doubleDropProb ? 1 : 0);
-      for (let d = 0; d < dropCount; d++) routeDrop(nextTeamSimId, rng.next() < pDomain ? channel.domainSetId : companionSetId, domainFourProb);
+      const dropCount = 1 + (rng.nextFloat() < doubleDropProb ? 1 : 0);
+      for (let d = 0; d < dropCount; d++) routeDrop(nextTeamSimId, rng.nextFloat() < pDomain ? channel.domainSetId : companionSetId, domainFourProb);
       while (strongboxSetId && ledger.strongboxBuffer >= strongboxInput) {
         ledger.strongboxBuffer -= strongboxInput;
         for (let o = 0; o < strongboxOutput; o++) routeDrop(nextTeamSbId, strongboxSetId, strongboxFourProb);
@@ -358,7 +397,11 @@ function runTeamMcInternal(
         let bestA = 0, bestS = 0, bestG = -Infinity;
         for (let a = 0; a < actorCount; a++) {
           const picked = chooseWeakestSlotWithGap(bests[a].pieces, actorStates[a].profile, allowed);
-          if (picked.gap > bestG) { bestG = picked.gap; bestA = a; bestS = picked.slotIdx; }
+          if (picked.gap > bestG) {
+            bestG = picked.gap;
+            bestA = a;
+            bestS = picked.slotIdx;
+          }
         }
         const setId = [...actorStates[bestA].targetSets][0] ?? channel.domainSetId;
         absorbForActor(bestA, craftElixirPieceForSlot(`telx-${t}-${pieceSeq++}`, bestS, setId, channel.elixirSchedule, elixirFourProb, elixirGuarantee, sharedByActor[bestA], ledger, bestFarmed[bestA]));
@@ -374,7 +417,8 @@ function runTeamMcInternal(
         const basePiece = actorStates[a].baselineBySlot[s], endPiece = bests[a].pieces[s];
         if (basePiece && basePiece.heuristic >= bestFarmed[a][s] - 1e-12) actorBeatFarmedCounts[a][s] += 1;
         if (!endPiece || (basePiece && endPiece.piece.id === basePiece.piece.id)) continue;
-        anyRep = true; actorSlotReplaceCounts[a][s] += 1;
+        anyRep = true;
+        actorSlotReplaceCounts[a][s] += 1;
         const baseBests = actorStates.map((other, idx) => ({ ...bests[idx], pieces: other.baselineBySlot.some(Boolean) ? [...other.baselineBySlot] : [...bests[idx].pieces] }));
         baseBests[a].pieces[s] = endPiece;
         const sw = evaluateJointTeamPieces(teamHandle, request.actors, baseBests, fallbackTeamEval);
@@ -449,18 +493,24 @@ export function compareFarmingRoi(request: FarmingRoiCompareRequest): FarmingRoi
     let result: FarmingEvolutionResult, finalGainValues: WeightedValue[];
     if (solver === 'analytic') {
       const out = runFarmingEvolutionAnalyticInternal(evoReq, analyticReuse);
-      result = out.result; finalGainValues = out.finalGainValues; analyticReuse = out.singleActorReuse;
+      result = out.result;
+      finalGainValues = out.finalGainValues;
+      analyticReuse = out.singleActorReuse;
       request.onProgress?.({ phase: `comparing:${channel.id}`, completed: cIdx + 1, total: totalChannels, ratio: (cIdx + 1) / totalChannels });
     } else {
       const out = request.actors.length === 1 ? runSingleActorMcInternal(evoReq, progressFn) : runTeamMcInternal(evoReq, progressFn);
-      result = out.result; finalGainValues = out.finalGainValues;
+      result = out.result;
+      finalGainValues = out.finalGainValues;
     }
     if (cIdx === 0) baseDamage = result.baseDamage;
 
     const finalPoint = result.points[result.points.length - 1];
     const thresh2 = result.baseDamage > 0 ? result.baseDamage * 0.02 : 1e-9, thresh5 = result.baseDamage > 0 ? result.baseDamage * 0.05 : 1e-9;
     let prob2 = 0, prob5 = 0;
-    for (const item of finalGainValues) { if (item.value >= thresh2 - 1e-12) prob2 += item.probability; if (item.value >= thresh5 - 1e-12) prob5 += item.probability; }
+    for (const item of finalGainValues) {
+      if (item.value >= thresh2 - 1e-12) prob2 += item.probability;
+      if (item.value >= thresh5 - 1e-12) prob5 += item.probability;
+    }
     const expectedGain = finalPoint ? finalPoint.expectedGain : 0, expectedGainRatio = finalPoint ? finalPoint.expectedGainRatio : 0;
     const actorContributions: ActorRoiContribution[] = result.actorBreakdowns.map(b => ({
       actorId: b.actorId, actorName: b.actorName, expectedGain: b.expectedGain, expectedGainRatio: b.expectedGainRatio, contributionShare: b.contributionShare,

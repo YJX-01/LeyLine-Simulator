@@ -441,7 +441,7 @@ export function useDamageReverse(accountId?: string) {
     filters.personalInfusion = 'any';
     filters.absorbedElement = 'any';
     filters.buffConstraints = {};
-    worker.clear();
+    worker.resetSession();
   }
 
   function installDocument(next: DamageCalculatorDocument) {
@@ -484,7 +484,7 @@ export function useDamageReverse(accountId?: string) {
         sources.clearPendingTeam();
         clearSourceDocument();
       },
-      calculate: async () => { worker.clear(); },
+      calculate: async () => { worker.resetSession(); },
       showError: cause => { error.value = cause instanceof Error ? cause.message : '操作失败。'; },
     },
   });
@@ -495,12 +495,12 @@ export function useDamageReverse(accountId?: string) {
   watch(isCurrentSession, active => {
     if (!active) worker.dispose();
   }, { flush: 'sync' });
-  const entries = computed(() => teamArtifactEntries(actor.value?.build, account.account));
+  const artifactEntries = computed(() => teamArtifactEntries(actor.value?.build, account.account));
   const basis = computed(() => buildRollBasis(actor.value?.build));
   const configurationName = computed(() => {
     const build = actor.value?.build;
     return build && equipmentConfigurationLabel(
-      entries.value.flatMap(e => e.item ?? []),
+      artifactEntries.value.flatMap(e => e.item ?? []),
       sources.effectiveStats(build.character.identity.name),
       build.sets,
       basis.value,
@@ -621,7 +621,7 @@ export function useDamageReverse(accountId?: string) {
     character,
     queryCharacter,
     configurationName,
-    entries,
+    artifactEntries,
     basis,
     sources,
     picker,
@@ -646,7 +646,7 @@ export function useDamageReverse(accountId?: string) {
     result: worker.result,
     startReverse,
     cancelReverse: worker.cancel,
-    clearResult: worker.clear,
+    clearResult: worker.resetSession,
     resetAll: () => {
       sourceRead++;
       sources.clearSourceState();

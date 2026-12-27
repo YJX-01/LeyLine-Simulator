@@ -313,7 +313,7 @@ function stageAndClose() {
 function saveTeam(mode: 'local' | 'save-as') {
   error.value = '';
   try {
-    const team = saved.save(
+    const team = saved.saveTeam(
       name.value,
       draft.value.project,
       mode === 'save-as' ? undefined : linkedTeam.value,

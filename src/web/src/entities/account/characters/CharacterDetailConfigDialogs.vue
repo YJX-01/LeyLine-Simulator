@@ -56,7 +56,7 @@ function showPreferredMenu(event: MouseEvent | KeyboardEvent) {
 }
 
 function handlePrefer(id: string) {
-  preferredMenu.close({ restoreFocus: false });
+  preferredMenu.closeMenu({ restoreFocus: false });
   emit('prefer', id);
 }
 
@@ -103,7 +103,7 @@ const clearPreview = computed(() => {
     :y="preferredMenu.menu.value.y"
     label="配置操作"
     :options="[{ id: 'prefer', label: canPrefer ? '设为首选' : '已是首选', disabled: !canPrefer }]"
-    @close="preferredMenu.close()"
+    @close="preferredMenu.closeMenu()"
     @select="handlePrefer(editingPresetId)"
   />
 

@@ -174,7 +174,7 @@ export function useArtifactWriteback(deps?: ArtifactWritebackDeps) {
     const items = input.items.filter(item => Boolean(item.real));
     const stats = input.effectiveStats.length ? [...input.effectiveStats] : [...DEFAULT_EFFECTIVE_STATS];
     const basis = input.targetBuild ? buildRollBasis(input.targetBuild) : undefined;
-    return combinations.save(
+    return combinations.saveCombination(
       account.account,
       items,
       stats,
@@ -199,7 +199,7 @@ export function useArtifactWriteback(deps?: ArtifactWritebackDeps) {
       for (const name of input.extraUsedNames) existingNames.add(name);
     }
     const finalName = nextUniqueLoadoutName(input.baseName, existingNames);
-    loadouts.save(finalName, account.account, updatedCharacter);
+    loadouts.saveLoadout(finalName, account.account, updatedCharacter);
     return finalName;
   }
 

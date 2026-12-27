@@ -191,7 +191,7 @@ function runSearch() {
             :character-name="state.character.value.name"
             :configuration-name="state.configurationName.value"
             :build="state.character.value.build"
-            :entries="state.entries.value"
+            :entries="state.artifactEntries.value"
             :basis="state.basis.value"
             :effective-stats="state.sources.effectiveStats(state.character.value.name)"
             :open-label="`查看${state.character.value.name}详情`"

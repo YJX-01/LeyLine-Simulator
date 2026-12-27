@@ -77,7 +77,7 @@ interface AnalysisWorkerSession<TReq extends AnalysisWorkerBaseRequest, TRes, TP
   send: (request: TReq, initialProgress?: TProgress | null) => Promise<TRes | null>;
   failTask: (taskId: number, message: string) => void;
   cancel: () => void;
-  clear: () => void;
+  resetSession: () => void;
   dispose: () => void;
 }
 
@@ -226,7 +226,7 @@ export function createAnalysisWorkerSession<
     resolvePending(null);
   }
 
-  function clear() {
+  function resetSession() {
     activeTaskId++;
     terminateWorker();
     progress.value = null;
@@ -257,7 +257,7 @@ export function createAnalysisWorkerSession<
     send,
     failTask,
     cancel,
-    clear,
+    resetSession,
     dispose,
   };
 }

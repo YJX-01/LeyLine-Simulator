@@ -26,8 +26,8 @@ function commitInventoryMutation(
   beforeAccountCommit?: (commit: () => void) => void,
 ) {
   const commitAccount = () => stores.account.commitEdit(next);
-  stores.loadouts.replaceAll(configurations, () =>
-    stores.combinations.replaceAll(groups, () => {
+  stores.loadouts.replaceLoadouts(configurations, () =>
+    stores.combinations.replaceCombinations(groups, () => {
       if (beforeAccountCommit) beforeAccountCommit(commitAccount);
       else commitAccount();
     }),

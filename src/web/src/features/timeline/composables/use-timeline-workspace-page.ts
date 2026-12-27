@@ -490,7 +490,7 @@ export function useTimelineWorkspacePage(props: TimelineWorkspacePageProps) {
     else if (actionId === 'redo') axisStore.redo();
     else if (actionId === 'open-local') void openProject();
     else if (actionId === 'edit-team') candidateTeamOpen.value = true;
-    else if (actionId === 'recompute') axisStore.run();
+    else if (actionId === 'recompute') axisStore.runEvaluation();
     else if (actionId === 'recover') axisStore.recover();
   }
 

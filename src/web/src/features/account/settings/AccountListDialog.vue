@@ -151,7 +151,7 @@ function handleCardMenuSelect(action: string) {
     :y="cardMenu.menu.value.y"
     label="账号操作"
     :options="cardMenuOptions"
-    @close="cardMenu.close()"
+    @close="cardMenu.closeMenu()"
     @select="handleCardMenuSelect"
   />
 </template>

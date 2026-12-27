@@ -819,7 +819,7 @@ function sampleSubstatFast(tables: ReturnType<typeof compileDropTables>, usedMas
   const weights = tables.substatWeights;
   let total = knownTotal ?? 0;
   if (knownTotal === undefined) for (let i = 0; i < 10; i++) if ((usedMask & (1 << i)) === 0) total += weights[i];
-  let target = rng.next() * total;
+  let target = rng.nextFloat() * total;
   let lastValid = 0;
   for (let i = 0; i < 10; i++) {
     if ((usedMask & (1 << i)) !== 0) continue;
@@ -836,7 +836,7 @@ export function maskForMainStat(mainStat: StatKey, substatKeys: readonly Substat
 }
 
 const sampleTierRollValue = (tables: ReturnType<typeof compileDropTables>, subIdx: number, rng: SeededRng): number =>
-  tables.substatTiersFlat[subIdx * 4 + sampleCdfIndex(tables.tierCdf, rng.next())];
+  tables.substatTiersFlat[subIdx * 4 + sampleCdfIndex(tables.tierCdf, rng.nextFloat())];
 
 function computeScalarScores(
   mainStatIdx: number, mainValue: number, subIdxs: Int32Array, subVals: Float64Array, tables: ReturnType<typeof compileDropTables>, profile: SensitivityProfile,
@@ -893,7 +893,7 @@ export function levelDroppedPieceForSlot(
     if (shared.canStrongbox) ledger.strongboxBuffer += 1; else ledger.fodderExpGained += shared.fiveStarBaseFodderExp;
     return null;
   }
-  const isFourLine = rng.next() < fourLineProb, subWeights = tables.substatWeights;
+  const isFourLine = rng.nextFloat() < fourLineProb, subWeights = tables.substatWeights;
   let usedMask = tables.slotMainSubMask[slotIdx][mainIdx], remWeight = tables.slotMainSubRemWeight[slotIdx][mainIdx], usefulRolls = 0;
   const initLines = isFourLine ? 4 : 3;
   for (let i = 0; i < initLines; i++) {
@@ -994,7 +994,7 @@ export function craftElixirPieceForSlot(
     subIdxs[i] = idx;
     subVals[i] = sampleTierRollValue(tables, idx, rng);
   }
-  const isFour = rng.next() < fourLineProb;
+  const isFour = rng.nextFloat() < fourLineProb;
   for (let i = 2; i < (isFour ? 4 : 3); i++) {
     const p = sampleSubstatFast(tables, usedMask, rng);
     usedMask |= 1 << p;

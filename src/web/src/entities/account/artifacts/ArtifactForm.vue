@@ -225,7 +225,7 @@ function prepare(): AccountArtifact | undefined {
     if (!draft.value.real?.setId) {
       setInvalid.value = true;
       error.value = '';
-      setPicker.value?.focus();
+      setPicker.value?.focusTrigger();
       return undefined;
     }
     if (!props.item) {

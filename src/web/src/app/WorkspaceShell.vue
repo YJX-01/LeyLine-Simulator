@@ -58,7 +58,7 @@ const activeAccountId = computed(() => accountLifecycle.activeAccountId);
 const projectSessionKey = computed(() => accountLifecycle.sessionKeyFor(activeAccountId.value));
 
 const page = ref<WorkspacePage>(window.location.hash === '#axis' ? 'timeline' : 'characters');
-const { layers: referenceLayers, follow, back: closeReference, clear: clearReferences } = useArtifactReferenceNavigation();
+const { layers: referenceLayers, follow, back: closeReference, clearReferences } = useArtifactReferenceNavigation();
 const ReferenceDetail = shallowRef<Component>();
 let referenceRequest = 0;
 

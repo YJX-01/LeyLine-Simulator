@@ -75,7 +75,7 @@ const emit = defineEmits<{
   'save-loadout': [candidate: OptimizationCandidateView, result: ArtifactOptimizationResult, actorId?: string];
 }>();
 
-const { running, progress, error, result, optimize, cancel, clear } = useArtifactOptimizer();
+const { running, progress, error, result, optimize, cancel, clearResult } = useArtifactOptimizer();
 const catalogSets = shallowRef<OptimizerSetOption[]>([]);
 const catalogArtifactMain = shallowRef<Build['artifactMain'] | undefined>(undefined);
 
@@ -250,7 +250,7 @@ watch(
     optimizationMode,
   ],
   (next, prev) => {
-    if (!prev || !next.every((val, i) => val === prev[i])) clear();
+    if (!prev || !next.every((val, i) => val === prev[i])) clearResult();
   },
   { immediate: true },
 );
@@ -453,7 +453,7 @@ async function startOptimization() {
       :error="error"
       :has-non-monotonic-warning="Boolean(result?.hasNonMonotonicWarning)"
       :warning-message="result?.message"
-      @clear="clear"
+      @clear="clearResult"
       @cancel="cancel"
       @start="startOptimization"
     >

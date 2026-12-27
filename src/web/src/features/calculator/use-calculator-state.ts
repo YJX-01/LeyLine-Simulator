@@ -197,7 +197,7 @@ export function useCalculatorState(options: {
       factFields: factFields.value,
     });
 
-  const entries = computed(() => teamArtifactEntries(actor.value?.build, account.account));
+  const artifactEntries = computed(() => teamArtifactEntries(actor.value?.build, account.account));
   const basis = computed(() => buildRollBasis(actor.value?.build));
 
   return {
@@ -237,7 +237,7 @@ export function useCalculatorState(options: {
     actorPanels,
     buildsByActorId,
     unavailable,
-    entries,
+    artifactEntries,
     basis,
   };
 }

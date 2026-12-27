@@ -179,7 +179,7 @@ export const useToastStore = defineStore('toast', () => {
     }
   }
 
-  function clear() {
+  function clearAllToasts() {
     for (const id of Array.from(timers.keys())) clearTimer(id);
     metas.clear();
     dismissedByKey.clear();
@@ -195,6 +195,6 @@ export const useToastStore = defineStore('toast', () => {
     dismissByKey,
     pause,
     resume,
-    clear,
+    clearAllToasts,
   };
 });

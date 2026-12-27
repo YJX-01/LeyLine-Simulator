@@ -17,7 +17,7 @@ const emit = defineEmits<{
   change: [level: number, ascension: number];
 }>();
 
-const { menuRef, close, onToggle, onSummaryClick, onEscape } = useDetailsDropdown({
+const { menuRef, closeDropdown, onToggle, onSummaryClick, onEscape } = useDetailsDropdown({
   disabled: () => props.disabled,
   selectedSelector: null,
 });
@@ -50,7 +50,7 @@ const presets = computed(() =>
 
 function choose(level: number, stage: number) {
   emit('change', level, stage);
-  close();
+  closeDropdown();
 }
 
 function custom(level: number) {

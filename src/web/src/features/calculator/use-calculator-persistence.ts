@@ -67,7 +67,7 @@ export function useCalculatorPersistence(options: {
     if (listed.value?.id === id) listed.value = undefined;
   }
 
-  async function save() {
+  async function saveFile() {
     error.value = '';
     try {
       await waitForCalculation();
@@ -178,7 +178,7 @@ export function useCalculatorPersistence(options: {
     bumpSourceRead,
     getSourceRead,
     clearListedIfMatch,
-    save,
+    saveFile,
     saveDamage,
     reopenDamage,
     openFile,

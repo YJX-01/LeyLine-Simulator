@@ -240,7 +240,7 @@ async function saveDetail(mode: 'local' | 'save-as' | 'stage' = 'local') {
     if ((asPreset && (!props.detached || hasPreferred.value)) || editingPresetId.value) {
       if (!effectiveStats.value.length) throw new Error('请选择用于命名的有效词条。');
       const name = characterLoadoutName(entry, valid, effectiveStats.value, catalog.value?.sets ?? []);
-      if (asPreset) editingPresetId.value = loadouts.save(name, valid, entry);
+      if (asPreset) editingPresetId.value = loadouts.saveLoadout(name, valid, entry);
       else loadouts.update(editingPresetId.value, name, valid, entry);
       presetBaseline = availableLoadouts.value.find(item => item.id === editingPresetId.value);
       setCleanDraft(valid);

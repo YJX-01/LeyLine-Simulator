@@ -231,7 +231,7 @@ function restore() {
 function save(asCopy = false) {
   error.value = '';
   try {
-    const team = saved.save(name.value, draft.value.project, asCopy ? undefined : original.value, draft.value.roster, accounts.account.id);
+    const team = saved.saveTeam(name.value, draft.value.project, asCopy ? undefined : original.value, draft.value.roster, accounts.account.id);
     original.value = team;
     savedDraft.value = teamDraft(team);
     restore();
@@ -254,7 +254,7 @@ function removeTeam() {
   if (!original.value) return;
   deleting.value = false;
   try {
-    saved.remove(original.value);
+    saved.removeTeam(original.value);
     emit('deleted');
   } catch (cause) {
     error.value = cause instanceof Error ? localDataErrorLabel(cause.message) : '队伍未能删除，请重试。';
@@ -304,7 +304,7 @@ function removeTeam() {
       :y="menu.menu.value.y"
       label="队员操作"
       :options="[{ id: 'details', label: '查看详情' }, { id: 'replace', label: '替换' }]"
-      @close="menu.close()"
+      @close="menu.closeMenu()"
       @select="menuAction"
     />
     <WorkbenchDialog v-if="inspecting" :title="`${inspecting.name}的配装快照`" editor center-title @close="inspecting = undefined">

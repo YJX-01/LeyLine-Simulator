@@ -137,7 +137,7 @@ export const useAccountStore = defineStore('local-account', () => {
     notice.value = '已恢复替换前的账号资料，请保存文件备份。';
   }
 
-  function create(name?: string) {
+  function createAccountDraft(name?: string) {
     backup();
     replaceAccount(createAccount(name), false);
     notice.value = '已新建独立账号；可恢复替换前资料。';
@@ -157,7 +157,7 @@ export const useAccountStore = defineStore('local-account', () => {
     notice.value = '账号已打开，当前轴保持原有快照。';
   }
 
-  async function save(): Promise<boolean> {
+  async function saveAccountFile(): Promise<boolean> {
     if (busy.value) return false;
     busy.value = true;
     error.value = '';
@@ -187,7 +187,7 @@ export const useAccountStore = defineStore('local-account', () => {
     }
   }
 
-  async function open(): Promise<boolean> {
+  async function openNativeAccount(): Promise<boolean> {
     const bridge = getDesktopBridge();
     if (!bridge) return false;
     if (busy.value) return true;
@@ -224,7 +224,7 @@ export const useAccountStore = defineStore('local-account', () => {
 
   return {
     account, dirty, revision, error, notice, busy,
-    create, save, open, importContent, inputFile, previous, restorePrevious,
+    createAccountDraft, saveAccountFile, openNativeAccount, importContent, inputFile, previous, restorePrevious,
     commitEdit, setPreferredConfiguration, loadAccountSnapshot, updateMetadata,
     ...vault,
   };

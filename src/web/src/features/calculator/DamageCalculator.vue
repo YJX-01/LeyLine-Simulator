@@ -61,7 +61,7 @@ function openMoreMenu(event: MouseEvent) {
 function handleMoreAction(id: string) {
   moreMenu.value = null;
   if (id === 'open-file') persistence.requestLeave(() => file.value?.click());
-  else if (id === 'export-file') void persistence.save();
+  else if (id === 'export-file') void persistence.saveFile();
   else if (id === 'recalculate') void actions.calculate();
 }
 
@@ -122,7 +122,7 @@ defineExpose({ requestLeave: leaveCalculator });
       :team-project="sources.teamProject.value"
       :character="state.character.value"
       :configuration-name="configurationName"
-      :entries="state.entries.value"
+      :entries="state.artifactEntries.value"
       :basis="state.basis.value"
       :effective-stats="sources.effectiveStats(state.character.value?.name ?? '')"
       :query-character="state.queryCharacter.value"
@@ -214,11 +214,11 @@ defineExpose({ requestLeave: leaveCalculator });
       :buffs="state.buffs.value"
       :builds-by-actor-id="state.buildsByActorId.value"
       :basis="state.basis.value"
-      :entries="state.entries.value"
+      :entries="state.artifactEntries.value"
       :effective-stats="sources.effectiveStats(state.character.value?.name ?? '')"
       @toggle-expanded="buildExpanded = !buildExpanded"
       @open-candidate="picker = 'candidate'"
-      @inspect-artifact="slot => inspectedArtifact = state.entries.value.find(entry => entry.slot === slot)?.item"
+      @inspect-artifact="slot => inspectedArtifact = state.artifactEntries.value.find(entry => entry.slot === slot)?.item"
     />
     <ArtifactDetail v-if="inspectedArtifact" :item="inspectedArtifact" readonly @close="inspectedArtifact = undefined" />
     <CalculatorEnemySettings :enemy="enemy" :element="state.standalone.value?.element ?? conditions.hitElement.value" :disabled="!document || !!document.baseline" @change="onEnemyChange" />
@@ -275,7 +275,7 @@ defineExpose({ requestLeave: leaveCalculator });
       @close-editor="sources.editor.value = undefined"
       @cancel-discard="persistence.cancelDiscard"
       @discard-changes="persistence.discardChanges"
-      @save-and-leave="persistence.saveAndLeave(state.selectedLabel.value ? persistence.saveDamage : persistence.save)"
+      @save-and-leave="persistence.saveAndLeave(state.selectedLabel.value ? persistence.saveDamage : persistence.saveFile)"
     />
   </WorkspacePageLayout>
 </template>

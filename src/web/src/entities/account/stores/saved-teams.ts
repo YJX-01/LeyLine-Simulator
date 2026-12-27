@@ -58,7 +58,7 @@ export const useSavedTeamsStore = defineStore('saved-teams', () => {
     updateTeams(next);
     return teams.value[index];
   }
-  function save(name: string, project: Project, original?: SavedTeam, roster?: readonly (TeamSlot | null)[], accountId?: string): SavedTeam {
+  function saveTeam(name: string, project: Project, original?: SavedTeam, roster?: readonly (TeamSlot | null)[], accountId?: string): SavedTeam {
     if (!name.trim() || name.length > teamNameLimit) throw new Error(`请输入不超过 ${teamNameLimit} 字的队伍名称。`);
     if (!project.candidate.actors.length) throw new Error('请先从账号选择队员。');
     const snapshot = projectSchema.parse(project);
@@ -80,9 +80,9 @@ export const useSavedTeamsStore = defineStore('saved-teams', () => {
     if (!Number.isInteger(favorite) || favorite < 0 || favorite > 3) throw new Error('收藏等级无效。');
     return writeTeam({ ...team, favorite }, team);
   }
-  function remove(team: SavedTeam) {
+  function removeTeam(team: SavedTeam) {
     const index = teamIndex(team);
     updateTeams(teams.value.filter((_, current) => current !== index));
   }
-  return { teams, error, teamsForAccount, assignMissingAccountIds, loadSnapshot, save, setFavorite, remove };
+  return { teams, error, teamsForAccount, assignMissingAccountIds, loadSnapshot, saveTeam, setFavorite, removeTeam };
 });

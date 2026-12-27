@@ -102,7 +102,7 @@ export function useDamageCalculator(ownerAccountId: string) {
   const configurationName = computed(() => {
     const build = state.actor.value?.build;
     return build && equipmentConfigurationLabel(
-      state.entries.value.flatMap(entry => entry.item ?? []),
+      state.artifactEntries.value.flatMap(entry => entry.item ?? []),
       sources.effectiveStats(build.character.identity.name),
       build.sets,
       state.basis.value,
@@ -114,7 +114,7 @@ export function useDamageCalculator(ownerAccountId: string) {
     if (!isCurrentSession() || account.account.id !== ownerAccountId) return;
     const current = draft.document.value;
     if (!current) {
-      calculatorSession.clear(ownerAccountId);
+      calculatorSession.clearSnapshot(ownerAccountId);
       return;
     }
     let prepared = current;
@@ -169,7 +169,7 @@ export function useDamageCalculator(ownerAccountId: string) {
   onActivated(applyPendingCalculatorBuild);
 
   onBeforeUnmount(() => {
-    if (isCurrentSession()) calculatorSession.clear(ownerAccountId);
+    if (isCurrentSession()) calculatorSession.clearSnapshot(ownerAccountId);
   });
 
   return {

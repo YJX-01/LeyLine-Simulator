@@ -66,7 +66,7 @@ export const useCharacterLoadoutsStore = defineStore('character-loadouts', () =>
       throw cause;
     }
   }
-  function replaceAll(next: CharacterLoadout[], commit: () => void) {
+  function replaceLoadouts(next: CharacterLoadout[], commit: () => void) {
     if (error.value) throw new Error(error.value);
     const before = loadouts.value;
     loadouts.value = next;
@@ -92,7 +92,7 @@ export const useCharacterLoadoutsStore = defineStore('character-loadouts', () =>
     if (!presetId) {
       setPreferredMark(marks, accountId, characterId, plan.promotedId ? favoriteLevel(accountId, characterId, plan.promotedId) : 0);
     }
-    writeFavorites(marks, () => next.length === loadouts.value.length ? commit() : replaceAll(next, commit));
+    writeFavorites(marks, () => next.length === loadouts.value.length ? commit() : replaceLoadouts(next, commit));
   }
   function removeCharacter(accountId: string, characterId: string, commit: () => void) {
     if (error.value) throw new Error(error.value);
@@ -130,7 +130,7 @@ export const useCharacterLoadoutsStore = defineStore('character-loadouts', () =>
     const snapshot = parseAccount({ ...account, characters: [character], artifacts: account.artifacts.filter(item => selected.has(item.id)) });
     return { id: crypto.randomUUID(), name: name.trim(), accountId: account.id, characterId: character.id, snapshot };
   }
-  function save(name: string, account: LocalAccount, character: AccountCharacter) {
+  function saveLoadout(name: string, account: LocalAccount, character: AccountCharacter) {
     const entry = newLoadout(name, account, character);
     loadouts.value = [...loadouts.value, entry];
     return entry.id;
@@ -146,7 +146,7 @@ export const useCharacterLoadoutsStore = defineStore('character-loadouts', () =>
     const marks = { ...favorites.value };
     marks[configurationKey(account.id, current.id, alternate.id)] = favoriteLevel(account.id, current.id, '');
     setPreferredMark(marks, account.id, current.id, favoriteLevel(account.id, current.id, selectedId));
-    writeFavorites(marks, () => previous ? commit() : replaceAll([...presets, alternate], commit));
+    writeFavorites(marks, () => previous ? commit() : replaceLoadouts([...presets, alternate], commit));
   }
   function loadSnapshot(next: { loadouts: CharacterLoadout[]; favorites: Record<string, number>; effective: Record<string, StatKey[]> }) {
     error.value = '';
@@ -156,8 +156,8 @@ export const useCharacterLoadoutsStore = defineStore('character-loadouts', () =>
   }
   return {
     loadouts, favorites, effective, error,
-    favoriteLevel, setFavorite, save, update, adoptPreferred,
-    removeConfigurations, removeCharacter, replaceAll,
+    favoriteLevel, setFavorite, saveLoadout, update, adoptPreferred,
+    removeConfigurations, removeCharacter, replaceLoadouts,
     effectiveStats, setEffectiveStats, loadSnapshot,
   };
 });

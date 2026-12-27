@@ -167,7 +167,7 @@ function remove() {
     if (account.account.id !== owner || savedCombination.value !== target) {
       throw new Error('组合已变化，请重新确认删除。');
     }
-    combinations.remove(owner, target.id);
+    combinations.removeCombination(owner, target.id);
     emit('close', true);
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : '组合未能删除，请重试。';
@@ -242,7 +242,7 @@ function save(confirmed = false, copy = false) {
     }
     const next = cloneAccount(account.account);
     next.artifacts.push(...imports.value);
-    const result = combinations.save(
+    const result = combinations.saveCombination(
       next,
       draft.value.items,
       draft.value.stats,
@@ -349,7 +349,7 @@ function select(item: AccountArtifact) {
       :y="equipmentMenu.menu.value.y"
       label="组合圣遗物操作"
       :options="[{ id: 'details', label: '查看详情' }, { id: 'replace', label: '替换' }]"
-      @close="equipmentMenu.close()"
+      @close="equipmentMenu.closeMenu()"
       @select="equipmentAction"
     />
     <ArtifactDetail v-if="detailItem" :item="detailItem" readonly @close="detailItem = undefined" />

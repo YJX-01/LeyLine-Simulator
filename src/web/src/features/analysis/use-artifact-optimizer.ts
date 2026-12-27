@@ -248,7 +248,7 @@ export function useArtifactOptimizer(options?: UseArtifactOptimizerOptions) {
     result: session.result,
     optimize,
     cancel: session.cancel,
-    clear: session.clear,
+    clearResult: session.resetSession,
     dispose: session.dispose,
   };
 }

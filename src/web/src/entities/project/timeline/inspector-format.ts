@@ -163,7 +163,7 @@ export function buildBlockingErrors(
   if (hasNumericValue) return [];
 
   const errors: string[] = [];
-  const push = (message: string | undefined) => {
+  const addUniqueError = (message: string | undefined) => {
     if (!message) return;
     const clean = stripSeparatorDot(message.trim());
     if (clean && !errors.includes(clean)) errors.push(clean);
@@ -171,22 +171,22 @@ export function buildBlockingErrors(
 
   if (record.damage) {
     if (!build) {
-      push('该队员缺少配装快照，无法计算真实伤害');
+      addUniqueError('该队员缺少配装快照，无法计算真实伤害');
     } else if (!selected) {
-      push('所选命中不属于当前角色配装');
+      addUniqueError('所选命中不属于当前角色配装');
     } else if (!Object.keys(selected.hit.damage).length) {
-      push('该命中尚无可用伤害公式');
+      addUniqueError('该命中尚无可用伤害公式');
     }
   }
 
   if (point !== undefined) {
-    for (const issue of point.real?.issues ?? []) push(issue.message);
-    for (const message of point.real?.diagnostics ?? []) push(message);
+    for (const issue of point.real?.issues ?? []) addUniqueError(issue.message);
+    for (const message of point.real?.diagnostics ?? []) addUniqueError(message);
     const recordPath = `timeline.${record.id}`;
     for (const diag of result?.diagnostics ?? []) {
       if (diag.code === 'unsupported') continue;
       if (diag.path === recordPath || diag.path.startsWith(`${recordPath}.`)) {
-        push(diag.message);
+        addUniqueError(diag.message);
       }
     }
   }

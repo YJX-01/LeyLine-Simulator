@@ -30,8 +30,8 @@ interface DetailsDropdownCloseOptions {
 
 interface UseDetailsDropdownReturn {
   menuRef: Ref<HTMLDetailsElement | undefined>;
-  open: Readonly<Ref<boolean>>;
-  close: (options?: DetailsDropdownCloseOptions) => void;
+  isOpen: Readonly<Ref<boolean>>;
+  closeDropdown: (options?: DetailsDropdownCloseOptions) => void;
   onToggle: () => Promise<void>;
   onSummaryClick: (event: MouseEvent) => void;
   onEscape: (event: KeyboardEvent) => void;
@@ -47,7 +47,7 @@ export function useDetailsDropdown(options: UseDetailsDropdownOptions = {}): Use
     return Boolean(toValue(options.disabled));
   }
 
-  function close(closeOptions: DetailsDropdownCloseOptions = {}): void {
+  function closeDropdown(closeOptions: DetailsDropdownCloseOptions = {}): void {
     const restoreFocus = closeOptions.restoreFocus ?? true;
     const el = menuRef.value;
     const wasOpen = openState.value || Boolean(el?.open);
@@ -73,7 +73,7 @@ export function useDetailsDropdown(options: UseDetailsDropdownOptions = {}): Use
     const el = menuRef.value;
     const isNowOpen = Boolean(el?.open);
     if (isNowOpen && isDisabled()) {
-      close({ restoreFocus: false });
+      closeDropdown({ restoreFocus: false });
       return;
     }
     const wasOpen = openState.value;
@@ -99,14 +99,14 @@ export function useDetailsDropdown(options: UseDetailsDropdownOptions = {}): Use
     if (!menuRef.value?.open) return;
     event.preventDefault();
     event.stopPropagation();
-    close({ restoreFocus: true });
+    closeDropdown({ restoreFocus: true });
   }
 
   function handleOutsidePointerDown(event: PointerEvent): void {
     const el = menuRef.value;
     if (!el?.open) return;
     if (event.target instanceof Node && !el.contains(event.target)) {
-      close({ restoreFocus: false });
+      closeDropdown({ restoreFocus: false });
     }
   }
 
@@ -115,7 +115,7 @@ export function useDetailsDropdown(options: UseDetailsDropdownOptions = {}): Use
       () => isDisabled(),
       disabled => {
         if (disabled) {
-          close({ restoreFocus: false });
+          closeDropdown({ restoreFocus: false });
         }
       },
     );
@@ -131,8 +131,8 @@ export function useDetailsDropdown(options: UseDetailsDropdownOptions = {}): Use
 
   return {
     menuRef,
-    open: readonly(openState),
-    close,
+    isOpen: readonly(openState),
+    closeDropdown,
     onToggle,
     onSummaryClick,
     onEscape,

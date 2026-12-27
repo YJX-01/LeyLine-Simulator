@@ -417,7 +417,7 @@ defineExpose({ requestLeave, showImportedCharacter });
     :y="characterMenu.menu.value.y"
     label="角色操作"
     :options="[{ id: 'details', label: '查看详情' }, { id: 'delete', label: '彻底删除', danger: true }]"
-    @close="characterMenu.close()"
+    @close="characterMenu.closeMenu()"
     @select="characterMenuAction"
   />
   <ConfirmationDialog

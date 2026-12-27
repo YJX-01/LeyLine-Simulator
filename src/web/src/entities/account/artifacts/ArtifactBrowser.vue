@@ -392,7 +392,7 @@ watch(() => inventory.value.id, () => {
         :y="contextMenu.menu.value.y"
         label="圣遗物操作"
         :options="menuOptions"
-        @close="contextMenu.close()"
+        @close="contextMenu.closeMenu()"
         @select="menuAction"
       />
       <ConfirmationDialog v-if="deleting" title="删除圣遗物？" confirm-label="删除" @cancel="cancelDelete" @confirm="remove">

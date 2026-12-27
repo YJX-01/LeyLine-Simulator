@@ -20,7 +20,7 @@ const emit = defineEmits<{ 'update:modelValue': [value: string] }>();
 const open = ref(false);
 const trigger = ref<HTMLButtonElement>();
 
-function focus() {
+function focusTrigger() {
   trigger.value?.focus({ preventScroll: true });
 }
 
@@ -33,7 +33,7 @@ function select(id: string) {
   open.value = false;
 }
 
-defineExpose({ show, focus });
+defineExpose({ show, focusTrigger });
 </script>
 
 <template>

@@ -58,7 +58,7 @@ export const useCalculatorSessionStore = defineStore('calculator-session', () =>
     };
   }
 
-  function clear(accountId?: string) {
+  function clearSnapshot(accountId?: string) {
     if (!accountId) {
       snapshots.value = {};
       lastAccountId.value = '';
@@ -75,7 +75,7 @@ export const useCalculatorSessionStore = defineStore('calculator-session', () =>
     evictedAccount,
     entry => {
       if (!entry) return;
-      clear(entry.id);
+      clearSnapshot(entry.id);
       if (pendingImport.value?.accountId === entry.id) pendingImport.value = undefined;
       if (pendingBuild.value?.accountId === entry.id) pendingBuild.value = undefined;
       if (pendingTimelineAnalysis.value?.accountId === entry.id) pendingTimelineAnalysis.value = undefined;
@@ -86,7 +86,7 @@ export const useCalculatorSessionStore = defineStore('calculator-session', () =>
   watch(
     clearedAllSeq,
     () => {
-      clear();
+      clearSnapshot();
       pendingImport.value = undefined;
       pendingBuild.value = undefined;
       pendingTimelineAnalysis.value = undefined;
@@ -152,7 +152,7 @@ export const useCalculatorSessionStore = defineStore('calculator-session', () =>
     snapshotFor,
     epochFor: accountLifecycle.epochFor,
     publish,
-    clear,
+    clearSnapshot,
     requestImport,
     consumePendingImport,
     requestApplyBuild,

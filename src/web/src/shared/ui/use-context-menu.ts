@@ -17,7 +17,7 @@ interface UseContextMenuReturn<T> {
   isOpen: Ref<boolean>;
   openAtEvent: (event: MouseEvent, target: T) => void;
   openAtKeyboard: (event: KeyboardEvent, target: T) => boolean;
-  close: (options?: { restoreFocus?: boolean }) => void;
+  closeMenu: (options?: { restoreFocus?: boolean }) => void;
   consume: () => T | undefined;
 }
 
@@ -57,7 +57,7 @@ export function useContextMenu<T>(options: UseContextMenuOptions = {}): UseConte
     return true;
   }
 
-  function close(closeOptions?: { restoreFocus?: boolean }) {
+  function closeMenu(closeOptions?: { restoreFocus?: boolean }) {
     const shouldRestore = closeOptions?.restoreFocus ?? options.restoreFocus ?? true;
     const trigger = lastTrigger;
     setMenu(undefined);
@@ -90,7 +90,7 @@ export function useContextMenu<T>(options: UseContextMenuOptions = {}): UseConte
     isOpen,
     openAtEvent,
     openAtKeyboard,
-    close,
+    closeMenu,
     consume,
   };
 }

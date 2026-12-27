@@ -40,7 +40,7 @@ class EventMinHeap {
     return this.items[0];
   }
 
-  push(node: HeapNode): void {
+  enqueue(node: HeapNode): void {
     const arr = this.items;
     arr.push(node);
     let idx = arr.length - 1;
@@ -118,7 +118,7 @@ export function createJumpingClock(startMs = 0, maxTasks = DEFAULT_MAX_CLOCK_TAS
         latecomers++;
         at = now;
       }
-      heap.push({ timeMs: at, band, seq: seq++, run });
+      heap.enqueue({ timeMs: at, band, seq: seq++, run });
       return true;
     },
     peek() {

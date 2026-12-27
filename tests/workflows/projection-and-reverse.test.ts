@@ -297,7 +297,7 @@ describe('artifact projection runner and composable', () => {
         return w as unknown as Worker;
       },
     }))!;
-    const res = await proj.run({
+    const res = await proj.runProjection({
       subkind: 'team-elixir',
       target,
       actors: [{ actorId: jId, actorName: '琴', setConstraint: reactive({ mode: 'set4' as const, setId: emblemSet.id }) }],
@@ -306,7 +306,7 @@ describe('artifact projection runner and composable', () => {
     });
     expect(res?.subkind).toBe('team-elixir');
     expect(proj.teamElixirResult.value).toEqual(res?.data);
-    proj.clear('team-elixir');
+    proj.clearResult('team-elixir');
     expect(proj.teamElixirResult.value).toBeNull();
     scope.stop();
     expect(workers[0].terminated).toBe(true);

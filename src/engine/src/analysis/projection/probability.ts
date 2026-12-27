@@ -144,13 +144,13 @@ export function syncProjectWithActors(
 /** Create a deterministic Mulberry32 PRNG seeded with a 32-bit integer. */
 export function createSeededRng(seed = 20260418): SeededRng {
   let state = seed >>> 0;
-  const next = (): number => {
+  const nextFloat = (): number => {
     state = (state + 0x6d2b79f5) >>> 0;
     let t = Math.imul(state ^ (state >>> 15), 1 | state);
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
-  return { next, nextInt: (max: number) => (max > 0 ? Math.min(max - 1, Math.floor(next() * max)) : 0) };
+  return { nextFloat, nextInt: (max: number) => (max > 0 ? Math.min(max - 1, Math.floor(nextFloat() * max)) : 0) };
 }
 
 /** Exact joint distribution over upgrade counts `[c0, c1, c2, c3]` under sequential guarantee. */
@@ -351,7 +351,7 @@ function pickWeightedKey<K extends string>(weights: Readonly<Partial<Record<K, n
     }
   }
   if (entries.length === 0) throw new Error('Weighted selection received empty weight map.');
-  let target = rng.next() * total;
+  let target = rng.nextFloat() * total;
   for (let i = 0; i < entries.length - 1; i++) {
     target -= entries[i][1];
     if (target <= 0) return entries[i][0];
@@ -371,7 +371,7 @@ export function sampleDistinctSubstats(
   for (let i = 0; i < Math.min(count, pool.length); i++) {
     let total = 0;
     for (const item of pool) total += item.weight;
-    let r = rng.next() * total, chosenIdx = pool.length - 1;
+    let r = rng.nextFloat() * total, chosenIdx = pool.length - 1;
     for (let j = 0; j < pool.length; j++) {
       r -= pool[j].weight;
       if (r <= 0) {
@@ -388,7 +388,7 @@ export function sampleDistinctSubstats(
 export function sampleSubstatTierRoll(
   stat: SubstatStatKey, substatTiers: FiveStarSubstatTierTable, tierWeights: readonly [number, number, number, number], rng: SeededRng,
 ): { tierIndex: 0 | 1 | 2 | 3; value: number } {
-  let r = rng.next() * (tierWeights[0] + tierWeights[1] + tierWeights[2] + tierWeights[3]);
+  let r = rng.nextFloat() * (tierWeights[0] + tierWeights[1] + tierWeights[2] + tierWeights[3]);
   let tierIndex: 0 | 1 | 2 | 3 = 3;
   for (let i = 0; i < 3; i++) {
     r -= tierWeights[i];

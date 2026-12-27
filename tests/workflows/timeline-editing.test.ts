@@ -523,7 +523,7 @@ describe('axis workspace persistence, autosave, worker preemption, and editor ha
     const w1 = FakeWorker.instances[0];
     w1.reply();
     expect(store.runState).toBe('计算完成');
-    store.run();
+    store.runEvaluation();
     vi.runOnlyPendingTimers();
     expect(FakeWorker.instances).toHaveLength(1);
     store.project.name = 'edited';

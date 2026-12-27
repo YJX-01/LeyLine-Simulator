@@ -152,18 +152,18 @@ describe('multi-account vault lifecycle', () => {
     expect(store.account.kind).toBe('account');
     expect(getSpy).not.toHaveBeenCalled();
     expect(() => store.importContent(legacyBytes)).toThrow();
-    store.create('当前账号');
+    store.createAccountDraft('当前账号');
     expect(setSpy).not.toHaveBeenCalled();
     expect(storage.getItem('leyline-account-v2')).toBe(legacyBytes);
 
     const rev0 = store.revision;
     store.commitEdit({ ...store.account, name: '已保存号' });
     expect(store.revision).toBe(rev0 + 1);
-    expect(await store.save()).toBe(true);
+    expect(await store.saveAccountFile()).toBe(true);
     expect(store.dirty).toBe(false);
 
     const exported = JSON.stringify(adapters.download.mock.calls[0][0]);
-    store.create('临时号');
+    store.createAccountDraft('临时号');
     store.importContent(exported);
     expect(store.account.name).toBe('已保存号');
     expect(store.dirty).toBe(false);
@@ -172,19 +172,19 @@ describe('multi-account vault lifecycle', () => {
 
     store.account.name = '待保存修改';
     adapters.bridge = { openProject: async () => null, saveProject: async () => false };
-    expect(await store.save()).toBe(false);
+    expect(await store.saveAccountFile()).toBe(false);
     expect(store.dirty).toBe(true);
     adapters.bridge.saveProject = async () => {
       throw new Error('disk');
     };
-    expect(await store.save()).toBe(false);
+    expect(await store.saveAccountFile()).toBe(false);
     expect(store.error).toContain('保存失败');
 
     let finishSave!: (value: boolean) => void;
     adapters.bridge.saveProject = () => new Promise(resolve => {
       finishSave = resolve;
     });
-    const pending = store.save();
+    const pending = store.saveAccountFile();
     store.account.name = '保存期间编辑';
     finishSave(true);
     expect(await pending).toBe(true);
@@ -214,7 +214,7 @@ describe('multi-account vault lifecycle', () => {
     const secondId = await store.createProfile({ name: '小号', uid: '800000001' });
     expect(store.activeAccountId).toBe(secondId);
     expect(savedTeams.teamsForAccount(secondId)).toHaveLength(0);
-    savedTeams.save('小号队', project);
+    savedTeams.saveTeam('小号队', project);
     await store.updateProfileMeta(secondId, { name: '小号改', note: '新备注', pinned: true });
     expect(store.sortedProfiles.map(p => p.meta.id)).toEqual([secondId, firstId]);
 

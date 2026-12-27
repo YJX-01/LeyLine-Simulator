@@ -16,7 +16,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: string[]];
 }>();
 
-const { menuRef, close, onToggle, onEscape } = useDetailsDropdown({ selectedSelector: null });
+const { menuRef, closeDropdown, onToggle, onEscape } = useDetailsDropdown({ selectedSelector: null });
 const search = ref('');
 const options = computed(() => props.options.filter(option => option.name.includes(search.value.trim())));
 const selected = computed(() => props.options.filter(option => props.modelValue.includes(option.id)));
@@ -82,7 +82,7 @@ function toggle(id: string) {
       </div>
       <div class="picker-actions">
         <button class="ui-action soft" data-size="md" @click="emit('update:modelValue', [])">清除</button>
-        <button class="ui-action" data-size="md" @click="close()">完成选择</button>
+        <button class="ui-action" data-size="md" @click="closeDropdown()">完成选择</button>
       </div>
     </div>
   </details>
