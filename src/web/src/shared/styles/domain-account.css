@@ -935,7 +935,7 @@
       min-width: 0;
       padding: 16px;
       border: 1px solid var(--line);
-      border-top: 3px solid var(--card-rest-edge, var(--line));
+      border-top: 3px solid var(--card-edge-color, var(--card-rest-edge, var(--line)));
       border-radius: 10px;
       background: var(--surface);
 

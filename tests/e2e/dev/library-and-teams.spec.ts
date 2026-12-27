@@ -1,6 +1,17 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { createSampleAccount } from '../../helpers/test-fixtures';
 import { readActiveAccount, readActiveVaultRecord, seedVaultAccount } from '../../helpers/vault-browser';
+
+async function cssColor(page: Page, token: string) {
+  return page.evaluate(name => {
+    const probe = document.createElement('span');
+    probe.style.color = `var(${name})`;
+    document.body.append(probe);
+    const resolved = getComputedStyle(probe).color;
+    probe.remove();
+    return resolved;
+  }, token);
+}
 
 test.beforeEach(async ({ page }) => {
   const sample = await createSampleAccount({ artifactCount: 30 });
@@ -31,6 +42,18 @@ test('filters, searches, persists character favorites, and updates weapon config
 
   await page.getByRole('button', { name: '查看安柏详情', exact: true }).click();
   const roleDialog = page.getByRole('dialog', { name: '安柏', exact: true });
+  const anemoEdge = await cssColor(page, '--element-anemo-primary');
+  const hydroEdge = await cssColor(page, '--element-hydro-primary');
+  const weaponButton = roleDialog.getByRole('button', { name: '更换武器', exact: true });
+  await weaponButton.hover();
+  await expect(weaponButton.locator('.card-replace-layer')).toHaveCSS('visibility', 'visible');
+  const flowerCard = roleDialog.locator('.equipment-list .artifact-item-card').first();
+  await flowerCard.getByRole('button', { name: '查看生之花详情', exact: true }).hover({ position: { x: 140, y: 20 } });
+  await expect(flowerCard).toHaveCSS('border-top-color', anemoEdge);
+  const flowerReplace = flowerCard.getByRole('button', { name: '替换生之花', exact: true });
+  await flowerReplace.hover();
+  await expect(flowerCard).toHaveCSS('border-top-color', hydroEdge);
+  await expect(flowerReplace.locator('.card-replace-layer')).toHaveCSS('visibility', 'visible');
   const favorite = roleDialog.getByRole('button', { name: '设置安柏收藏', exact: true });
   await favorite.click();
   await expect(favorite).toHaveAttribute('aria-description', '1级收藏');
@@ -120,6 +143,18 @@ test('creates, edits, and deletes a saved team with reload persistence', async (
   await newTeam.getByRole('button', { name: '保存', exact: true }).click();
 
   const detail = page.getByRole('dialog', { name: '队伍详情', exact: true });
+  const anemoEdge = await cssColor(page, '--element-anemo-primary');
+  const hydroEdge = await cssColor(page, '--element-hydro-primary');
+  const memberCard = detail.locator('.team-slot[data-slot="1"] .configuration-row');
+  await memberCard.getByRole('button', { name: '查看安柏的配置详情', exact: true }).hover({ position: { x: 180, y: 12 } });
+  await expect(memberCard).toHaveCSS('border-top-color', anemoEdge);
+  const memberReplace = memberCard.getByRole('button', { name: '选择安柏的角色配置', exact: true });
+  await memberReplace.hover();
+  await expect(memberCard).toHaveCSS('border-top-color', hydroEdge);
+  await expect(memberReplace.locator('.card-replace-layer')).toHaveCSS('visibility', 'visible');
+  const emptySlot = detail.getByRole('button', { name: '选择队员2', exact: true });
+  await emptySlot.hover();
+  await expect(emptySlot).toHaveCSS('border-top-color', hydroEdge);
   await expect(detail.getByLabel('队伍名称', { exact: true })).toHaveValue('测试新建队');
   await detail.getByLabel('队伍名称', { exact: true }).fill('测试已改名');
   await detail.getByRole('button', { name: '保存', exact: true }).click();

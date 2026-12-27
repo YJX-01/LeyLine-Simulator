@@ -1,8 +1,8 @@
-@layer primitives {
+@layer components {
   .workspace-design [data-card-action] {
     --card-action-color: var(--element-anemo-primary);
     border: 1px solid var(--line);
-    border-top: 3px solid var(--card-rest-edge, var(--line));
+    border-top: 3px solid var(--card-edge-color, var(--card-rest-edge, var(--line)));
     border-radius: 10px;
     -webkit-tap-highlight-color: transparent;
   }
@@ -20,10 +20,12 @@
   .workspace-design button[data-card-action]:enabled:is(:hover, :active, :focus-visible),
   .workspace-design [data-card-action]:has(> :is(.card-detail-target, .card-action-trigger):not(:disabled):is(:hover, :active, :focus-visible)),
   .workspace-design [data-card-action]:has(> .card-action-trigger :focus-visible) {
+    --card-edge-color: var(--card-action-color);
     border-top-color: var(--card-action-color);
   }
 
   .workspace-design [data-card-action]:has(:is(.card-replace-target, .replace-portrait):enabled:is(:hover, :active, :focus-visible)) {
+    --card-edge-color: var(--element-hydro-primary);
     border-top-color: var(--element-hydro-primary);
   }
 

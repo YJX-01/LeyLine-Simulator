@@ -8,11 +8,11 @@ import '../shared/styles/panels.css';
 import '../shared/styles/workspace-layout.css';
 import '../shared/styles/sidebar.css';
 import '../shared/styles/workspace-fantasy.css';
-import '../shared/styles/action-cards.css';
 import '../shared/styles/artifact-cards.css';
 import '../shared/styles/import-flow.css';
 import '../shared/styles/picker.css';
 import '../shared/styles/ui-controls.css';
+import '../shared/styles/action-cards.css';
 import { installPalette } from '../shared/styles/palette';
 import { purgeStaleLocalCaches } from '../shared/platform/local-cache-cleanup';
 
