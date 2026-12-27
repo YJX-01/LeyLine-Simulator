@@ -1,4 +1,8 @@
 import {
+  definitionKey,
+  findBuildHit,
+  findCharacterHit,
+  hitEventFactIssues,
   loadoutCandidatesSchema,
   projectSchema,
   subjectFacts,
@@ -15,12 +19,18 @@ import {
 } from '@leyline/schema';
 import {
   evaluateProjectStates,
-  evaluateRuntimeHit,
   prepareProjectRuntime,
+} from '../calculation/project/project';
+import {
+  evaluateRuntimeHit,
   runtimeEffectViews,
   updateHitOccurrences,
-} from '../calculation/project/project';
-import { createCombatStateReader } from '../calculation/project/project-primitives';
+} from '../calculation/project/project-eval';
+import {
+  checkHitOutcome,
+  compareTimelineRecords,
+  createCombatStateReader,
+} from '../calculation/project/project-primitives';
 import { spawnBuffsForRecords } from './buff-spawner';
 import { summarizeTimelineSchedule, type SummarizeScheduleOptions } from './schedule-summary';
 
@@ -42,9 +52,7 @@ export function evaluateNativeTimeline(input: Project): EvaluationResult {
   const runtime = preparedRuntime?.ok ? preparedRuntime.runtime : undefined;
 
   const diagnostics: Diagnostic[] = [];
-  const timeline = [...project.timeline].sort(
-    (a, b) => a.timeMs - b.timeMs || a.order - b.order || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
-  );
+  const timeline = [...project.timeline].sort(compareTimelineRecords);
   const actors = new Map(project.candidate.actors.map(actor => [actor.id, actor]));
   const records = new Map(timeline.map(record => [record.id, record]));
   const revisions = new Map((project.effectRevisions ?? []).map(revision => [revision.instanceId, revision]));
@@ -217,29 +225,19 @@ export function evaluateNativeTimeline(input: Project): EvaluationResult {
       }
     }
 
-    if (record.damage) {
-      const facts = { ...record.facts, ...subjectFacts(record.damage.facts, { kind: 'event' }) };
-      const hit = facts.targetsHit?.value;
-      const damaged = facts.targetsDamaged?.value;
-      const zero = (hit?.kind === 'quantity' && hit.value === 0)
-        || (damaged?.kind === 'quantity' && damaged.value === 0);
-      const unknown = !zero && (
-        (facts.targetsHit && hit === null && !(damaged?.kind === 'quantity' && damaged.value > 0))
-        || (facts.targetsDamaged && damaged === null)
-      );
-      if (zero) {
-        point.value = 0;
-        if (point.real) {
-          point.real = {
-            ...point.real,
-            value: 0,
-            diagnostics: [...point.real.diagnostics, '已记录未命中或没有目标受到伤害；上方公式保留理论单次命中值。'],
-          };
-        }
-      } else if (unknown) {
-        point.value = null;
-        report('unknown', path, '本次命中或受伤目标数尚未确认，无法统计实际伤害。');
+    const outcome = checkHitOutcome(record);
+    if (outcome === 'zero') {
+      point.value = 0;
+      if (point.real) {
+        point.real = {
+          ...point.real,
+          value: 0,
+          diagnostics: [...point.real.diagnostics, '已记录未命中或没有目标受到伤害；上方公式保留理论单次命中值。'],
+        };
       }
+    } else if (outcome === 'unknown') {
+      point.value = null;
+      report('unknown', path, '本次命中或受伤目标数尚未确认，无法统计实际伤害。');
     }
 
     if (point.value === null && point.real?.status === 'complete') {
@@ -298,6 +296,78 @@ interface EvaluateTimelineOptions {
   schedule?: SummarizeScheduleOptions;
 }
 
+function evaluateValidatedTimeline(project: Project, options: EvaluateTimelineOptions = {}): EvaluationResult {
+  const evaluated = evaluateNativeTimeline(project);
+  const hasTimelineSchedule = Array.isArray(project.buffs)
+    || project.timeline.some(record => record.kind === 'action' || Boolean(record.fieldSwitch));
+  if (!hasTimelineSchedule) {
+    return evaluated;
+  }
+  const summary = summarizeTimelineSchedule(project, options.schedule);
+  return {
+    ...evaluated,
+    schedule: summary,
+  };
+}
+
+function assertCandidateBuildCompatibility(next: Project, replacedActorIds: ReadonlySet<string>): void {
+  const actors = new Map(next.candidate.actors.map(actor => [actor.id, actor]));
+  const records = new Map(next.timeline.map(record => [record.id, record]));
+  const partyBuilds = next.candidate.actors.flatMap(actor => actor.build ? [actor.build] : []);
+  for (const state of next.actionStates ?? []) {
+    if (!replacedActorIds.has(state.actorId)) continue;
+    const build = actors.get(state.actorId)?.build;
+    if (!build || definitionKey(build.character) !== definitionKey(state.actions.character)) {
+      throw new Error('动作定义必须属于队员的当前角色快照。');
+    }
+  }
+  for (const record of next.timeline) {
+    const build = actors.get(record.actor)?.build;
+    if (record.damage) {
+      const found = findBuildHit(build, record.damage.hit);
+      if (record.damage.hitOrdinal !== undefined && record.damage.hitOrdinal > (found?.hit.selection?.repetitions ?? 0)) {
+        throw new Error('命中序号须在所选单击的重复次数内。');
+      }
+      if (found && build) {
+        const eventFacts = subjectFacts(record.damage.facts, { kind: 'event' }) ?? {};
+        const factIssues = hitEventFactIssues(found.entity, found.talent, eventFacts, build.constellation, partyBuilds);
+        if (factIssues.length) throw new Error(factIssues[0]);
+      }
+      if (record.kind !== 'damage' || !found) {
+        throw new Error('伤害必须引用当前角色快照中的技能和命中，所选输出须存在。');
+      }
+    }
+    if (record.skillId !== undefined && replacedActorIds.has(record.actor)
+      && (record.kind === 'damage' || !build?.character.talents.some(talent => talent.id === record.skillId))) {
+      throw new Error('记录的技能引用必须属于当前队员快照。');
+    }
+    const capture = record.damage?.capture;
+    if (!capture || !replacedActorIds.has(record.actor)) continue;
+    const hit = findCharacterHit(build?.character, record.damage?.hit)?.hit;
+    if (!hit?.snapshot) {
+      throw new Error('此命中未声明属性捕获规则，不能附加捕获引用。');
+    }
+    if (capture.recordId === null) continue;
+    const source = records.get(capture.recordId);
+    if (hit.snapshot.sourceKind === 'capture-only' && source?.kind !== 'capture') {
+      throw new Error('此命中的实际快照时刻必须使用单独记录的属性捕获点。');
+    }
+    if (hit.snapshot.sourceKind === 'action-or-capture' && source?.kind !== 'capture' && source?.kind !== 'action') {
+      throw new Error('此命中的捕获来源须是对应技能施放或单独记录的属性捕获点。');
+    }
+    const skillId = source?.kind === 'damage'
+      ? findCharacterHit(actors.get(source.actor)?.build?.character, source.damage?.hit)?.talent.id
+      : source?.skillId;
+    if (!source || source.actor !== record.actor || skillId !== hit.snapshot.sourceSkillId) {
+      throw new Error('捕获来源必须是同一队员快照中指定技能的明确记录。');
+    }
+    if (source.timeMs > record.timeMs || (source.timeMs === record.timeMs && (source.order > record.order
+      || (source.order === record.order && (source.id !== record.id || capture.phase === 'after'))))) {
+      throw new Error('捕获来源须在命中之前；同刻依赖必须提供明确顺序。');
+    }
+  }
+}
+
 export function evaluateTimeline(input: unknown, options: EvaluateTimelineOptions = {}): EvaluationResult {
   const parsed = projectSchema.safeParse(input);
   if (!parsed.success) {
@@ -314,29 +384,26 @@ export function evaluateTimeline(input: unknown, options: EvaluateTimelineOption
       })),
     };
   }
-  const project = parsed.data;
-  const evaluated = evaluateNativeTimeline(project);
-  const hasTimelineSchedule = Array.isArray(project.buffs)
-    || project.timeline.some(record => record.kind === 'action' || Boolean(record.fieldSwitch));
-  if (!hasTimelineSchedule) {
-    return evaluated;
-  }
-  const summary = summarizeTimelineSchedule(project, options.schedule);
-  return {
-    ...evaluated,
-    schedule: summary,
-  };
+  return evaluateValidatedTimeline(parsed.data, options);
 }
 
 /** Rebuild every candidate's entire dependency graph, preserving the original records and account. */
 export function compareTimelineLoadouts(input: Project, candidates: LoadoutCandidate[]): LoadoutComparison {
   const project = projectSchema.parse(input);
   const entries = loadoutCandidatesSchema.parse(candidates);
-  const baseline = evaluateTimeline(project);
+  const baseline = evaluateValidatedTimeline(project);
   const originalSources = new Set((baseline.effectInstances ?? []).map(instance => instance.id));
   const difference = (before: number | null, after: number | null) => ({ delta: before === null || after === null ? null : after - before });
   return { baseline, candidates: entries.map(candidate => {
-    const next = projectSchema.parse(project);
+    const next: Project = {
+      ...project,
+      candidate: {
+        ...project.candidate,
+        actors: project.candidate.actors.map(actor => ({ ...actor })),
+      },
+      ...(project.buffs !== undefined ? { buffs: [...project.buffs] } : {}),
+    };
+    const replacedActorIds = new Set<string>();
     const builds: LoadoutComparison['candidates'][number]['sources']['builds'] = [];
     for (const replacement of candidate.replacements) {
       const actor = next.candidate.actors.find(actor => actor.id === replacement.actorId);
@@ -346,9 +413,9 @@ export function compareTimelineLoadouts(input: Project, candidates: LoadoutCandi
       if (fields.length) builds.push({ actorId: actor.id, fields });
       actor.build = replacement.build;
       delete actor.accountSnapshot;
+      replacedActorIds.add(actor.id);
     }
     if (next.buffs !== undefined && candidate.replacements.length) {
-      const replacedActorIds = new Set(candidate.replacements.map(replacement => replacement.actorId));
       const recordIds = next.timeline.map(record => record.id);
       if (recordIds.length) {
         const scratch: Project = { ...next, buffs: [...next.buffs] };
@@ -357,8 +424,9 @@ export function compareTimelineLoadouts(input: Project, candidates: LoadoutCandi
         next.buffs.push(...spawned);
       }
     }
+    if (replacedActorIds.size) assertCandidateBuildCompatibility(next, replacedActorIds);
     // Revisions/applications keep their identities. Changed sources remain stale, never silently rebound.
-    const result = evaluateTimeline(projectSchema.parse(next));
+    const result = evaluateValidatedTimeline(next);
     const sources = new Set((result.effectInstances ?? []).map(instance => instance.id));
     const points = new Map(result.points.map(point => [point.id, point]));
     return { id: candidate.id, ...(candidate.name ? { name: candidate.name } : {}), result,

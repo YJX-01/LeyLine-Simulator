@@ -3,7 +3,7 @@ import {
   calculatorEffectControls,
   clonePlain,
   collectActorTimelineGrantsCore,
-  isFieldHandoffEffect,
+  isFieldHandoff,
   resolveTimelineBuffCore,
   type TimelineBuildGrant,
 } from '@leyline/engine';
@@ -131,7 +131,7 @@ export function addTimelineBuff(
   const scope = aggregateGrantScope(grants);
   const supportsRecipient = !isGlobal && (scope === 'on-field' || scope === 'specific');
   const isEvent = grants.some(grant => grant.effect.trigger.kind === 'event');
-  const isHandoff = grants.some(grant => isFieldHandoffEffect(grant.effect));
+  const isHandoff = grants.some(grant => isFieldHandoff(grant.effect));
   const intervalDurations = grants.flatMap(grant =>
     grant.effect.lifetime.kind === 'interval' ? [grant.effect.lifetime.durationMs] : [],
   );

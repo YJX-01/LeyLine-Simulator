@@ -11,15 +11,17 @@ import { compiledData, type CompiledData } from '../../calculation/core/compile'
 import {
   evaluateProjectStates,
   prepareProjectRuntime,
+} from '../../calculation/project/project';
+import {
   runtimeEffectViews,
   updateHitOccurrences,
   type ProjectRuntime,
-} from '../../calculation/project/project';
+} from '../../calculation/project/project-eval';
+import { checkHitOutcome } from '../../calculation/project/project-primitives';
 import { validateContextDefinitions, type PreparedBoundEvaluation } from '../../calculation/runtime/context';
 import {
   applyForcedCritMode,
   buildHitEvaluator,
-  checkHitOutcome,
   type AnalysisCritMode,
   type RecordEntry,
 } from '../fast-evaluator/hit-evaluator';

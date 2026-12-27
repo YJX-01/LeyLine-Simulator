@@ -24,7 +24,8 @@ import {
   summarizeTimelineDamageCore,
 } from '@leyline/engine';
 import { evaluateNativeTimeline } from '../../src/engine/src/timeline/evaluate';
-import { prepareProjectRuntime, runtimeEffectViews } from '../../src/engine/src/calculation/project/project';
+import { prepareProjectRuntime } from '../../src/engine/src/calculation/project/project';
+import { runtimeEffectViews } from '../../src/engine/src/calculation/project/project-eval';
 import { getArtifactSet, getCharacterActions, getWeapon } from '@leyline/game-data';
 import {
   DEFAULT_COMBAT_BASELINE,
@@ -331,6 +332,17 @@ describe('timeline buff intervals, mechanism state track, cursor panel, baseline
     expect(cmp.candidates[0].delta).toBeGreaterThan(0);
     expect(cmp.candidates[1].delta).toBeGreaterThan(0);
     expect(cmp.candidates[1].result.plan?.buffs?.some(b => b.buff.id.includes('noblesseoblige'))).toBe(true);
+    for (const candidate of cmp.candidates) {
+      expect(projectSchema.safeParse(candidate.result.plan).success).toBe(true);
+      const buffIds = (candidate.result.plan?.buffs ?? []).map(b => b.id);
+      expect(new Set(buffIds).size).toBe(buffIds.length);
+    }
+    expect(cmp.candidates[0].result.plan?.buffs?.filter(b => b.actorId === 'bennett')).toEqual(
+      native.buffs?.filter(b => b.actorId === 'bennett'),
+    );
+    expect(cmp.candidates[1].result.plan?.buffs?.filter(b => b.actorId === 'kaeya')).toEqual(
+      native.buffs?.filter(b => b.actorId === 'kaeya'),
+    );
 
     // Batch spawn consistency for repeated E/Q casts.
     const rep = createTimelineProject('repeat-eq');

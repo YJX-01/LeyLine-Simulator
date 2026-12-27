@@ -44,17 +44,13 @@ export { compileCalculation } from './calculation/core/compile';
 export type { CompiledCalculation } from './calculation/core/compile';
 export { evaluateFormula } from './calculation/core/interpret';
 export {
+  evaluateBoundAggregate,
   evaluateBoundFormula,
   evaluateCombatBindings,
-} from './calculation/runtime/context';
-export {
-  evaluateAggregate,
-  evaluateBoundAggregate,
-} from './calculation/runtime/aggregate';
-export {
   evaluateDamageQuery,
   selectCalculationValue,
-} from './calculation/runtime/queries';
+} from './calculation/runtime/context';
+export { evaluateAggregate } from './calculation/runtime/aggregate';
 export { resolveConfirmedBuffPredicateDefaults } from './calculation/runtime/effect-resolution';
 export {
   buffEndMs,
@@ -69,6 +65,7 @@ export {
   grantedResonances,
   hitMatches,
   instanceActive,
+  isFieldHandoff,
   isGrantVisibleInView,
   isHexerei,
   suppliesMoonsign,
@@ -100,7 +97,6 @@ export * from './timeline/projection';
 export {
   aggregateGrantScope,
   collectActorTimelineGrantsCore,
-  isFieldHandoffEffect,
   isPermanentConditionalGrant,
   projectActorBuffSpans,
   projectGlobalBuffSpans,

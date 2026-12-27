@@ -16,7 +16,8 @@ import {
   type CharacterActionsDefinition,
   type Project,
 } from '@leyline/schema';
-import { prepareProjectRuntime, readRuntimePanel } from '../../src/engine/src/calculation/project/project';
+import { prepareProjectRuntime } from '../../src/engine/src/calculation/project/project';
+import { readRuntimePanel } from '../../src/engine/src/calculation/project/project-eval';
 import { loadTestBuild } from '../helpers/test-fixtures';
 import {
   addTimelineAction,

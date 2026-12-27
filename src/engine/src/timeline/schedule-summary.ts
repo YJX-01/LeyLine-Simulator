@@ -21,6 +21,7 @@ import {
   type ActionDefResolution,
   type CharacterActionEntry,
 } from '../calculation/project/actions';
+import { compareTimelineRecords } from '../calculation/project/project-primitives';
 import { resolveActionTiming, resolveFallbackHits } from './timing';
 
 // ---------------------------------------------------------------------------
@@ -65,9 +66,6 @@ export interface ResolvedActionItem {
 export const clampMs = (ms: number): number =>
   Number.isFinite(ms) ? Math.max(0, Math.min(TIMELINE_MAX_MS, Math.round(ms))) : 0;
 
-export const byTimelineOrder = (a: TimelineRecord, b: TimelineRecord): number =>
-  a.timeMs - b.timeMs || a.order - b.order || a.id.localeCompare(b.id);
-
 export const modeKey = (actorId: string, mode: string): string => JSON.stringify([actorId, mode]);
 
 const toCancelKind = (kind: ActionKind): CancelActionKind | undefined =>
@@ -83,17 +81,16 @@ function resolveEffectiveTiming(project: Project, override?: ProjectTimingSettin
 
 export function resolveActionItem(
   record: TimelineRecord,
-  actorsById: ReadonlyMap<string, ActorEntry>,
-  actionStatesByActor: ReadonlyMap<string, readonly CharacterActionEntry[]>,
+  actor: ActorEntry | undefined,
+  actions: readonly CharacterActionEntry[] | undefined,
 ): ResolvedActionItem {
-  const actor = actorsById.get(record.actor);
   const build = actor?.build;
   const talent = build?.character.talents.find(t => t.id === record.skillId);
-  const resolution = resolveRecordedAction(record, build, actionStatesByActor.get(record.actor));
+  const resolution = resolveRecordedAction(record, build, actions);
   const actionDef = resolution.action;
   const kind = inferActionKind({
     actionKind: record.actionKind,
-    actionVariant: record.actionVariant,
+    actionVariant: resolution.variantKey ?? record.actionVariant,
     fieldSwitch: Boolean(record.fieldSwitch),
     talentCategory: talent?.category,
     actionDefKind: actionDef?.kind,
@@ -232,8 +229,8 @@ export function summarizeTimelineSchedule(
   const actionStatesByActor = new Map((project.actionStates ?? []).map(state => [state.actorId, state.actions.actions]));
   const items = project.timeline
     .filter(record => (record.kind === 'action' || Boolean(record.fieldSwitch)) && record.provenance !== 'derived')
-    .sort(byTimelineOrder)
-    .map(record => resolveActionItem(record, actorsById, actionStatesByActor));
+    .sort(compareTimelineRecords)
+    .map(record => resolveActionItem(record, actorsById.get(record.actor), actionStatesByActor.get(record.actor)));
 
   const actions: ScheduledActionSummary[] = [];
   const gaps: TimelineTimingGap[] = [];
@@ -310,7 +307,7 @@ export function summarizeTimelineSchedule(
 
   const particles: ScheduledParticleEvent[] = project.timeline
     .filter(record => Boolean(record.derivedParticle))
-    .sort(byTimelineOrder)
+    .sort(compareTimelineRecords)
     .map(record => ({
       actionRecordId: record.derivedFrom?.actionRecordId ?? record.sourceEventIds?.[0] ?? record.id,
       actorId: record.actor,

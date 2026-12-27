@@ -49,11 +49,8 @@ import {
   safeFactFallback,
   type RuntimeEffectContribution,
 } from '../../src/engine/src/calculation/runtime/effect-resolution';
-import {
-  evaluateRuntimeHit,
-  prepareProjectRuntime,
-  readRuntimePanel,
-} from '../../src/engine/src/calculation/project/project';
+import { prepareProjectRuntime } from '../../src/engine/src/calculation/project/project';
+import { evaluateRuntimeHit, readRuntimePanel } from '../../src/engine/src/calculation/project/project-eval';
 import { createLegalArtifact, loadTestBuild } from '../helpers/test-fixtures';
 import { buildPreNormalizedBaseBundle } from '../../tools/lib/catalog/calculation-library.mjs';
 import {

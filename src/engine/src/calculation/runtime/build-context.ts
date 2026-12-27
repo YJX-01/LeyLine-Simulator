@@ -5,6 +5,7 @@ import {
   buildSetCounts,
   calculationBundleSchema,
   calculationClosureRequestSchema,
+  calculationFactSchema,
   calculationJsonPointer,
   calculationLibraryValueLimit,
   canonicalJson,
@@ -21,7 +22,6 @@ import {
   statKeys,
   structuredBuildActorsSchema,
   structuredCharacterDefinitionSchema,
-  structuredCombatSetupSchema,
   structuredHitRequestSchema,
   weaponRefinementLimit,
   type BoundFormula,
@@ -30,11 +30,13 @@ import {
   type CalculationBundle,
   type CalculationDiagnostic,
   type CalculationFact,
+  type CalculationFeasibility,
   type CombatActor,
   type CombatContext,
   type CombatFrame,
   type DamageOccurrence,
   type DefinitionRef,
+  type Element,
   type EvaluatedValue,
   type InventoryAllocation,
   type PanelStaticBreakdown,
@@ -42,6 +44,7 @@ import {
   type StructuredBuild,
   type StructuredCharacterDefinition,
   type StructuredDamageEvaluation,
+  type StructuredHitRequest,
   type Value,
   type ValueType,
 } from '@leyline/schema';
@@ -55,13 +58,24 @@ import {
   type CompiledCalculation,
   type CompiledData,
 } from '../core/compile';
+import { emptyExcluded } from './bound-evaluator';
 import {
   checkInventoryFeasibility,
-  evaluateCombatBindings,
+  evaluateDamageQuery,
+  evaluateDamageQueryPrepared,
+  evaluatePreparedBindings,
   resolveCombatHitElement,
+  validateContextDefinitions,
   type BoundAttributeReader,
+  type PreparedCombatContext,
 } from './context';
-import { evaluateDamageQuery } from './queries';
+import {
+  readScopedFact,
+  stateFrameKey,
+  subjectKey,
+  type FactLookupStore,
+  type RuntimeReadFrame,
+} from './effect-resolution';
 import {
   grantedBuildEffects,
   grantedGleamEffects,
@@ -696,24 +710,43 @@ export function createStructuredCombatContext(team: PreparedStructuredTeam, setu
   if (!data) throw new Error('配装程序无效。');
   const issues = inspectCalculationStructure(setup);
   if (issues.length) throw new Error(issues[0].message);
-  const world = structuredCombatSetupSchema.parse(setup);
+  if (!setup || typeof setup !== 'object' || Array.isArray(setup) || Object.hasOwn(setup, 'actors')) {
+    throw new Error('战斗上下文配置无效。');
+  }
+  const raw = setup as Record<string, unknown>;
+  const rawTeam = raw.team;
+  if (!rawTeam || typeof rawTeam !== 'object' || Array.isArray(rawTeam)) {
+    throw new Error('战斗上下文缺少队伍信息。');
+  }
+  const rawTeamFacts = (rawTeam as Record<string, unknown>).facts;
+  if (!rawTeamFacts || typeof rawTeamFacts !== 'object' || Array.isArray(rawTeamFacts)) {
+    throw new Error('战斗上下文队伍事实无效。');
+  }
+  if (!Array.isArray(raw.factIntervals)) {
+    throw new Error('战斗上下文事实区间无效。');
+  }
+  const teamFacts: Record<string, unknown> = { ...(rawTeamFacts as Record<string, unknown>) };
+  const factIntervals: unknown[] = [...raw.factIntervals];
   const bearers = [...data.builds.values()].filter(suppliesMoonsign);
   const elements = new Set(data.actors.flatMap(actor => actor.identity?.element && actor.identity.element !== 'physical' ? [actor.identity.element] : []));
-  if (!world.team.facts.threeTeamElements) {
-    world.team.facts.threeTeamElements = derived({ kind: 'boolean', value: elements.size >= 3 }, []);
+  if (!Object.hasOwn(teamFacts, 'threeTeamElements')) {
+    teamFacts.threeTeamElements = derived({ kind: 'boolean', value: elements.size >= 3 }, []);
   }
   for (const [key, required] of [['fullMoonsign', 2], ['firstMoonsign', 1]] as const) {
-    if (world.team.facts[key]) continue;
-    world.team.facts[key] = derived({ kind: 'boolean', value: bearers.length >= required }, bearers.flatMap(build => build.character.sources));
+    if (Object.hasOwn(teamFacts, key)) continue;
+    teamFacts[key] = derived({ kind: 'boolean', value: bearers.length >= required }, bearers.flatMap(build => build.character.sources));
   }
   const hexereiBearers = [...data.builds.values()].filter(isHexerei);
-  if (!world.team.facts.hexereiSecretRite) {
-    world.team.facts.hexereiSecretRite = derived({ kind: 'boolean', value: hexereiBearers.length >= 2 }, hexereiBearers.flatMap(build => build.character.sources));
+  if (!Object.hasOwn(teamFacts, 'hexereiSecretRite')) {
+    teamFacts.hexereiSecretRite = derived({ kind: 'boolean', value: hexereiBearers.length >= 2 }, hexereiBearers.flatMap(build => build.character.sources));
   }
   for (const [i, { definition, startMs, endMs }] of data.scenes.entries()) {
+    if (Object.hasOwn(teamFacts, definition.id)) {
+      calculationFactSchema.parse(teamFacts[definition.id]);
+    }
     const state = (value: boolean) => derived({ kind: 'boolean', value }, [definition.id]);
-    world.team.facts[definition.id] = state(false);
-    world.factIntervals.push({ id: definition.id + '.' + i, subject: { kind: 'team' }, startMs, endMs, facts: { [definition.id]: state(true) } });
+    teamFacts[definition.id] = state(false);
+    factIntervals.push({ id: definition.id + '.' + i, subject: { kind: 'team' }, startMs, endMs, facts: { [definition.id]: state(true) } });
   }
   const actors = data.actors.map(actor => markValidatedCombatActor({
     ...actor,
@@ -722,7 +755,12 @@ export function createStructuredCombatContext(team: PreparedStructuredTeam, setu
     actorFacts: { ...actor.actorFacts },
     effects: [...actor.effects],
   }));
-  return combatContextSchema.parse({ ...world, actors });
+  return combatContextSchema.parse({
+    ...raw,
+    team: { ...(rawTeam as Record<string, unknown>), facts: teamFacts },
+    factIntervals,
+    actors,
+  });
 }
 
 export function structuredTeamFeasibility(team: PreparedStructuredTeam) {
@@ -731,33 +769,111 @@ export function structuredTeamFeasibility(team: PreparedStructuredTeam) {
   return result;
 }
 
+export function evaluateStructuredReactionPrepared(
+  team: PreparedStructuredTeam,
+  prepared: PreparedCombatContext,
+  output: DamageOccurrence,
+  options: { attributeReader?: BoundAttributeReader; feasibility?: CalculationFeasibility[] } = {},
+): StructuredDamageEvaluation {
+  const data = teams.get(team)!;
+  return evaluateDamageQueryPrepared(
+    prepared,
+    { kind: 'event', eventId: output.eventId, outputs: [output], inventoryAllocations: data.inventory },
+    { limits: { trace: calculationBudgets.trace - 2 }, attributeReader: options.attributeReader, feasibility: options.feasibility },
+  );
+}
+
 export function evaluateStructuredReaction(team: PreparedStructuredTeam, context: CombatContext, output: DamageOccurrence, attributeReader?: BoundAttributeReader) {
   const data = teams.get(team)!;
   return evaluateDamageQuery(team.program, context, { kind: 'event', eventId: output.eventId, outputs: [output], inventoryAllocations: data.inventory },
     { limits: { trace: calculationBudgets.trace - 2 }, attributeReader });
 }
+
 type FieldFrame = Pick<CombatFrame, 'eventId' | 'targetId' | 'phase'> & Partial<Pick<CombatFrame, 'factOverrides'>>;
-function actorIsOnField(team: PreparedStructuredTeam, context: CombatContext, frame: FieldFrame, actorId: string) {
-  const reading = evaluateCombatBindings(team.program, context, { active: { kind: 'fact', key: 'onField', scope: 'owner', type: { kind: 'boolean' } } },
-    { facts: {}, actorFacts: {}, factOverrides: [], applications: [], captures: {}, ...frame, ownerId: actorId, recipientId: actorId, contributorId: null, sourceEventId: null, hit: null });
-  const active = reading.outputs.active?.state === 'known' ? reading.outputs.active.value : null;
-  return active?.kind === 'boolean' ? active.value : undefined;
-}
+
 export function onFieldActor(team: PreparedStructuredTeam, context: CombatContext, frame: FieldFrame) {
-  const selected = context.actors.filter(actor => actorIsOnField(team, context, frame, actor.id));
-  return selected.length === 1 ? selected[0] : undefined;
-}
-export function evaluateStructuredHit(team: PreparedStructuredTeam, setup: unknown, requestInput: unknown, options: { attributeReader?: BoundAttributeReader; context?: CombatContext } = {}): StructuredDamageEvaluation {
-  const data = teams.get(team), request = inspectCalculationStructure(requestInput).length ? null : structuredHitRequestSchema.safeParse(requestInput);
-  if (!data || !request?.success) return evaluateDamageQuery(team?.program, {}, {});
-  const query = request.data, build = data.builds.get(query.actorId);
-  const found = findBuildHit(build, query.hit), talent = found?.talent, hit = found?.hit;
-  let context: CombatContext;
-  try {
-    context = options.context ? combatContextSchema.parse(options.context) : createStructuredCombatContext(team, setup);
-  } catch {
-    return evaluateDamageQuery(team.program, {}, {});
+  void team;
+  const event = context.events.find(candidate => candidate.id === frame.eventId);
+  if (!event || !context.targets.some(target => target.id === frame.targetId)) return undefined;
+  const actors = new Map(context.actors.map(actor => [actor.id, actor]));
+  if (frame.factOverrides?.some(override => {
+    const { subject } = override;
+    if (subject.kind === 'team') return false;
+    return subject.kind === 'actor'
+      ? !actors.has(subject.id)
+      : !context.targets.some(target => target.id === subject.id);
+  })) {
+    return undefined;
   }
+  const intervals = new Map<string, CombatContext['factIntervals']>();
+  for (let i = 0; i < context.factIntervals.length; i++) {
+    const interval = context.factIntervals[i];
+    if (interval.subject.kind !== 'actor' || !Object.hasOwn(interval.facts, 'onField')) continue;
+    const key = subjectKey(interval.subject, 'onField');
+    let entries = intervals.get(key);
+    if (!entries) {
+      entries = [];
+      intervals.set(key, entries);
+    }
+    entries.push(interval);
+  }
+  for (const entries of intervals.values()) entries.sort((a, b) => a.startMs - b.startMs);
+  const overrides = new Map<string, CalculationFact>();
+  for (const override of frame.factOverrides ?? []) {
+    if (override.subject.kind !== 'actor' || !Object.hasOwn(override.facts, 'onField')) continue;
+    overrides.set(subjectKey(override.subject, 'onField'), override.facts.onField);
+  }
+  const stateFrames = new Map<string, CalculationFact>();
+  for (const entry of context.stateFrames ?? []) {
+    if (entry.subject.kind !== 'actor' || entry.eventId !== frame.eventId || entry.phase !== frame.phase || !Object.hasOwn(entry.facts, 'onField')) continue;
+    stateFrames.set(stateFrameKey(entry.subject, 'onField', entry.eventId, entry.phase), entry.facts.onField);
+  }
+  const store: FactLookupStore = {
+    events: new Map([[event.id, event]]),
+    intervals,
+    overrides,
+    stateFrames,
+    initialEventId: frame.eventId,
+    subjects: { team: context.team, actors, targets: new Map() },
+  };
+  const readFrame: RuntimeReadFrame = {
+    facts: {},
+    actorFacts: {},
+    factOverrides: [],
+    applications: [],
+    captures: {},
+    ...frame,
+    ownerId: '',
+    recipientId: '',
+    contributorId: null,
+    sourceEventId: null,
+    hit: null,
+    excluded: emptyExcluded,
+    instance: null,
+  };
+  let found: CombatContext['actors'][number] | undefined;
+  for (let i = 0; i < context.actors.length; i++) {
+    const actor = context.actors[i];
+    const value = readScopedFact(store, { kind: 'actor', id: actor.id }, 'onField', readFrame)?.value;
+    if (value?.kind === 'boolean' && value.value) {
+      if (found) return undefined;
+      found = actor;
+    }
+  }
+  return found;
+}
+
+export function evaluateStructuredHitPrepared(
+  team: PreparedStructuredTeam,
+  prepared: PreparedCombatContext,
+  query: StructuredHitRequest,
+  options: { attributeReader?: BoundAttributeReader; resolvedElement?: Element; feasibility?: CalculationFeasibility[] } = {},
+): StructuredDamageEvaluation {
+  const data = teams.get(team)!;
+  let activePrepared = prepared;
+  let context = prepared.context;
+  const build = data.builds.get(query.actorId);
+  const found = findBuildHit(build, query.hit), talent = found?.talent, hit = found?.hit;
   const reserved = Object.hasOwn(query.frame.facts, 'critMode') || Object.hasOwn(query.frame.facts, 'reactionMode');
   const inputIssues = found && build ? hitEventFactIssues(found.entity, talent, query.frame.facts, build.constellation, data.builds.values()) : [];
   if (hit?.reactions === false && query.reactionMode && query.reactionMode !== 'none') inputIssues.push('此命中不能触发元素反应。');
@@ -776,7 +892,7 @@ export function evaluateStructuredHit(team: PreparedStructuredTeam, setup: unkno
   }
   const declaration = authoredHit(build?.character.metadata, talent?.id, hit?.id);
   const family = declaration?.family;
-  let selectedFamily = typeof family === 'string' ? family : hit && !talent ? Object.keys(hit.damage)[0] : 'ordinary';
+  const selectedFamily = typeof family === 'string' ? family : hit && !talent ? Object.keys(hit.damage)[0] : 'ordinary';
   let missingBranch: string | undefined;
   const observedFrame = { ...query.frame, ownerId: query.actorId, recipientId: query.actorId, contributorId: null, hit: null };
   const hitAssumptions: CalculationAssumption[] = [];
@@ -794,21 +910,20 @@ export function evaluateStructuredHit(team: PreparedStructuredTeam, setup: unkno
       });
     }
   }
-  const selection = hit && resolveCombatHitElement(team.program, context, observedFrame, hit, selectedFamily, talent?.category === 'normal', build, data.builds.values());
-  missingBranch ??= selection?.missingInfusion;
-  if (hit && selection?.missing) {
-    const predicate = hit.damage.ordinary?.predicate;
-    const gate = predicate && evaluateCombatBindings(
-      team.program,
-      context,
-      { gate: predicate },
-      { ...query.frame, ownerId: query.actorId, recipientId: query.actorId, contributorId: null, hit: null },
-    ).outputs.gate;
-    if (!(gate?.state === 'known' && gate.value.kind === 'boolean' && !gate.value.value)) missingBranch = selection.missing;
+  let resolvedElement = options.resolvedElement;
+  if (hit && resolvedElement === undefined) {
+    const selection = resolveCombatHitElement(activePrepared, observedFrame, hit, selectedFamily, talent?.category === 'normal', build, data.builds.values());
+    missingBranch ??= selection.missingInfusion;
+    if (selection.missing) {
+      const predicate = hit.damage.ordinary?.predicate;
+      const gate = predicate && evaluatePreparedBindings(activePrepared, { gate: predicate }, observedFrame).outputs.gate;
+      if (!(gate?.state === 'known' && gate.value.kind === 'boolean' && !gate.value.value)) missingBranch = selection.missing;
+    }
+    resolvedElement = selection.element;
   }
   const output = !missingBranch ? hit?.damage[selectedFamily] : undefined;
   if (!build || !hit || !output) {
-    const result = evaluateDamageQuery(team.program, context, { kind: 'event', eventId: query.frame.eventId, outputs: [] });
+    const result = evaluateDamageQueryPrepared(activePrepared, { kind: 'event', eventId: query.frame.eventId, outputs: [] }, { feasibility: options.feasibility });
     const reason = `diagnostic-${result.diagnostics.length + 1}`;
     const pending = !!hit && !output;
     const pendingBuild = !build && data.actors.some(actor => actor.id === query.actorId);
@@ -851,13 +966,14 @@ export function evaluateStructuredHit(team: PreparedStructuredTeam, setup: unkno
     result.events.forEach(event => { event.total = value; });
     return result;
   }
-  const element = dealer?.identity?.element ?? selection!.element;
+  const element = dealer?.identity?.element ?? resolvedElement!;
   const invocation = selectedFamily === 'ordinary' && element !== hit.element ? ordinaryHitInvocation({ ...hit, element }, output.predicate) : output;
   const dealingActor = dealer?.id ?? query.actorId;
   if (hit.coordinated && dealer) {
     const currentEvent = context.events.find(event => event.id === query.frame.eventId);
     if (currentEvent && currentEvent.actorId !== dealer.id && (currentEvent.actorId === query.actorId || currentEvent.actorId === null)) {
       context = { ...context, events: context.events.map(event => event.id === query.frame.eventId ? { ...event, actorId: dealer.id } : event) };
+      activePrepared = { ...activePrepared, context };
     }
   }
   const defaultCrit = hit.critical !== 'always' && query.critMode === null;
@@ -872,13 +988,24 @@ export function evaluateStructuredHit(team: PreparedStructuredTeam, setup: unkno
     ? { value: { kind: 'enum', value: 'none' }, provenance: 'preset', sourceRefs: [] }
     : { value: { kind: 'enum', value: query.reactionMode! }, provenance: 'explicit', sourceRefs: [] };
   if (defaultReaction && hit.reactions !== false) hitAssumptions.push({ category: 'hit-setup', subject: 'event', key: 'reactionMode', value: { kind: 'enum', value: 'none' }, label: '元素反应按无反应计算' });
-  const frame = { ...query.frame, ownerId: dealingActor, recipientId: dealingActor, contributorId: hit.coordinated ? query.actorId : null,
+  const frame = {
+    ...query.frame,
+    ownerId: dealingActor,
+    recipientId: dealingActor,
+    contributorId: hit.coordinated ? query.actorId : null,
     facts: { ...query.frame.facts, critMode: critFact, reactionMode: reactionFact },
-    hit: { skillId: talent?.id ?? null, hitId: hit.id, element, category: hit.category, family: selectedFamily, origin: hit.origin,
-      reactionId: query.reactionMode && query.reactionMode !== 'none' ? query.reactionMode : null } };
-  const evaluated = evaluateDamageQuery(
-    team.program,
-    context,
+    hit: {
+      skillId: talent?.id ?? null,
+      hitId: hit.id,
+      element,
+      category: hit.category,
+      family: selectedFamily,
+      origin: hit.origin,
+      reactionId: query.reactionMode && query.reactionMode !== 'none' ? query.reactionMode : null,
+    },
+  };
+  const evaluated = evaluateDamageQueryPrepared(
+    activePrepared,
     {
       kind: 'hit',
       output: {
@@ -891,10 +1018,30 @@ export function evaluateStructuredHit(team: PreparedStructuredTeam, setup: unkno
       },
       inventoryAllocations: data.inventory,
     },
-    { limits: { trace: calculationBudgets.trace - 2 }, attributeReader: options.attributeReader },
+    { limits: { trace: calculationBudgets.trace - 2 }, attributeReader: options.attributeReader, feasibility: options.feasibility },
   );
   if (hitAssumptions.length) {
     return { ...evaluated, assumptions: [...hitAssumptions, ...(evaluated.assumptions ?? [])] };
   }
   return evaluated;
+}
+
+export function evaluateStructuredHit(team: PreparedStructuredTeam, setup: unknown, requestInput: unknown, options: { attributeReader?: BoundAttributeReader; context?: CombatContext } = {}): StructuredDamageEvaluation {
+  const data = teams.get(team), request = inspectCalculationStructure(requestInput).length ? null : structuredHitRequestSchema.safeParse(requestInput);
+  if (!data || !request?.success) return evaluateDamageQuery(team?.program, {}, {});
+  const programData = compiledData(team.program);
+  if (!programData) return evaluateDamageQuery(team.program, {}, {});
+  let context: CombatContext;
+  try {
+    context = options.context ? combatContextSchema.parse(options.context) : createStructuredCombatContext(team, setup);
+  } catch {
+    return evaluateDamageQuery(team.program, {}, {});
+  }
+  const prepared: PreparedCombatContext = {
+    program: team.program,
+    data: programData,
+    context,
+    validation: validateContextDefinitions(programData, context),
+  };
+  return evaluateStructuredHitPrepared(team, prepared, request.data, { attributeReader: options.attributeReader });
 }

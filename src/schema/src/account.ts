@@ -116,7 +116,7 @@ export type StructuredBuild = z.infer<typeof buildSchema>;
 export type Build = StructuredBuild;
 export const structuredBuildActorsSchema = z.array(z.object({ id: idSchema, build: buildSchema.optional(), element: z.enum(elements).optional() }).strict()).min(1).max(1000)
   .refine(actors => new Set(actors.map(actor => actor.id)).size === actors.length, '配装队员身份重复。');
-export const structuredCombatSetupSchema = z.object(combatContextSchema.shape).omit({ actors: true }).strict();
+const structuredCombatSetupSchema = z.object(combatContextSchema.shape).omit({ actors: true }).strict();
 export const structuredHitRequestSchema = z.object({
   actorId: idSchema, hit: hitRefSchema,
   frame: z.object(combatFrameSchema.shape).omit({ ownerId: true, recipientId: true, contributorId: true, hit: true }).strict(),

@@ -4,7 +4,6 @@ import {
   type CalculationBinding,
   type CalculationBundle,
   type DefinitionRef,
-  type EffectDefinition,
   type EffectInstance,
   type FactSubject,
   type Project,
@@ -19,19 +18,20 @@ import {
 import {
   buildRecipientIdentity,
   calculationEffectInstanceId,
+  classifyEffectRecipientScope,
   collectTeamConsumedConditionalTargets,
   effectRecipientMatches,
   grantedBuildEffects,
   grantedGleamEffects,
   grantedPolarFieldEffects,
   grantedResonances,
+  isFieldHandoff,
   isGrantVisibleInView,
   isHexerei,
   suppliesMoonsign,
 } from '../calculation/runtime/effects';
 import {
   calculatorEffectControls,
-  resolveBuffRecipientScope,
   type BuffRecipientScope,
 } from '../calculation/snapshot';
 import { readActorEnergyCapacity } from './projection';
@@ -98,13 +98,6 @@ export interface ProjectedBuffSpan {
   meta: ProjectedBuffSpanMeta;
 }
 
-/** Return true when an event-triggered effect represents an on-field handoff from owner (e.g. TTDS). */
-export function isFieldHandoffEffect(effect: EffectDefinition): boolean {
-  return effect.trigger.kind === 'event'
-    && !Array.isArray(effect.trigger.selector)
-    && effect.trigger.selector.observation?.key === 'handoffFromOwner';
-}
-
 /** Return true when a permanent grant depends on explicit activation, window facts, stacks, HP, or toggles. */
 export function isPermanentConditionalGrant(grant: TimelineBuildGrant, ownerId: string): boolean {
   if (grant.effect.trigger.kind !== 'permanent') return false;
@@ -133,7 +126,7 @@ function isMixedOwnerAndTeammateFieldGrants(grants: readonly TimelineBuildGrant[
 /** Aggregate recipient scope across all modifiers belonging to a single buff group. */
 export function aggregateGrantScope(grants: readonly TimelineBuildGrant[]): BuffRecipientScope {
   if (isMixedOwnerAndTeammateFieldGrants(grants)) return 'specific';
-  const scopes = grants.map(grant => resolveBuffRecipientScope(grant.effect, grant.entity.calculation.bundle));
+  const scopes = grants.map(grant => classifyEffectRecipientScope(grant.effect, grant.entity.calculation.bundle));
   if (scopes.includes('target')) return 'target';
   if (scopes.includes('team')) return 'team';
   if (scopes.includes('on-field')) return 'on-field';
@@ -192,7 +185,7 @@ export function resolveTimelineBuffCore(
     && (scope === 'on-field' || scope === 'specific');
   const isEvent = grants.some(grant => grant.effect.trigger.kind === 'event');
   const isPermanent = !isEvent;
-  const isHandoff = grants.some(grant => isFieldHandoffEffect(grant.effect));
+  const isHandoff = grants.some(grant => isFieldHandoff(grant.effect));
   const explicit = grants.some(grant => grant.effect.application === 'explicit');
   const intervalDurations = grants.flatMap(grant =>
     grant.effect.lifetime.kind === 'interval' ? [grant.effect.lifetime.durationMs] : [],
@@ -430,7 +423,7 @@ function resolveInstanceScope(
   const matched = matchedList[0];
   if (isTargetDebuffInstance(instance, matched)) return 'target';
   if (isMixedOwnerAndTeammateFieldGrants(matchedList) && !buffEntry?.recipientId) return 'specific';
-  if (matched) return resolveBuffRecipientScope(matched.effect, matched.entity.calculation.bundle);
+  if (matched) return classifyEffectRecipientScope(matched.effect, matched.entity.calculation.bundle);
   if (buffEntry?.recipientId) return 'specific';
   if (instance.recipient === 'team') return 'team';
   if (instance.recipient !== 'self' && instance.recipient !== instance.owner) return 'specific';

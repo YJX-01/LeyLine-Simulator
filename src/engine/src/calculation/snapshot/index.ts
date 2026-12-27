@@ -13,7 +13,6 @@ export {
   isGenericBuffFact,
   nullSourceInstanceId,
   reconcileTeammateCalculatorEffects,
-  resolveBuffRecipientScope,
   resolveBuffSelection,
   resolveCalculatorFactMax,
   type BuffControlSpec,

@@ -1,8 +1,8 @@
 import {
   buildRecipientIdentity,
   calculatorEffectControls,
+  classifyEffectRecipientScope,
   effectRecipientMatches,
-  resolveBuffRecipientScope,
 } from '@leyline/engine';
 import {
   buffEventSelectors,
@@ -173,7 +173,7 @@ function resolveGrantCardMeta(
     ? bar.scope
     : isMixedOwnerAndTeammates
       ? 'specific'
-      : resolveBuffRecipientScope(primary.effect, primary.entity.calculation.bundle);
+      : classifyEffectRecipientScope(primary.effect, primary.entity.calculation.bundle);
   scope = buffScopeInfo(resolvedScope);
   const target = primary.effect.target.kind === 'attribute' ? primary.effect.target.attribute.id : primary.effect.target.port;
   originTone = buffOriginTone({ category: bar.category, originTag, icon });

@@ -40,6 +40,7 @@ import {
   prepareStructuredBuilds,
   structuredTeamFeasibility,
 } from '../runtime/build-context';
+import { validateContextDefinitions } from '../runtime/context';
 import { resolveInvocationPredicateGate, type RuntimeReadFrame } from '../runtime/effect-resolution';
 import { calculationEffectInstanceId, collectEffectInstances, type RuntimeEffectInstance } from '../runtime/effects';
 import { compileCharacterActions, resolveRecordedAction, type CharacterActionEntry } from './actions';
@@ -51,18 +52,12 @@ import {
   reactionOccurrence,
   readRuntimePanel,
   runtimeEffectViews,
+  runtimePreparedContext,
   updateHitOccurrences,
   type ProjectRuntime,
 } from './project-eval';
-import { evaluateStateMachine } from './state-machine';
-
-export {
-  evaluateRuntimeHit,
-  readRuntimePanel,
-  runtimeEffectViews,
-  updateHitOccurrences,
-  type ProjectRuntime,
-} from './project-eval';
+import { checkHitOutcome, compareTimelineRecords } from './project-primitives';
+import { evaluateStateMachinePrepared } from './state-machine';
 
 type RecordEntry = Project['timeline'][number];
 type World = Pick<Project, 'combatBaseline' | 'candidate' | 'timeline' | 'stateOverrides' | 'buffs' | 'enemy' | 'enemySegments' | 'reactionRules' | 'actionStates' | 'sceneEffects' | 'effectRevisions'>;
@@ -148,7 +143,7 @@ function projectCalculationEvent(record: RecordEntry, build?: Build, actions?: r
 function buildNormalizedOrders(timeline: readonly RecordEntry[]): Map<string, number> {
   const normalizedOrderById = new Map<string, number>();
   const nextOrderByTime = new Map<number, number>();
-  const sorted = [...timeline].sort((a, b) => a.timeMs - b.timeMs || a.order - b.order || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const sorted = [...timeline].sort(compareTimelineRecords);
   for (const record of sorted) {
     const floor = nextOrderByTime.get(record.timeMs) ?? 0;
     const effectiveOrder = Math.max(record.order, floor);
@@ -265,6 +260,8 @@ export function prepareProjectRuntime(world: World): PreparedRuntime {
       actor.facts.nearbyEnemies ??= preset(quantity('count', 1));
     }
     attachFieldPresenceStates(world, context);
+    const data = compiledData(prepared.team.program)!;
+    const validation = validateContextDefinitions(data, context);
     const enemy = world.enemy;
     for (const actor of context.actors) if (builds.has(actor.id)) {
       actor.inputs.defenseIgnore = enemy ? fact(quantity('scalar', enemy.defenseIgnore)) : preset(quantity('scalar', 0));
@@ -277,7 +274,9 @@ export function prepareProjectRuntime(world: World): PreparedRuntime {
     }
     const runtime: Runtime = {
       team: prepared.team,
+      data,
       context,
+      validation,
       setup,
       builds,
       sceneEffects: world.sceneEffects,
@@ -302,8 +301,9 @@ export function prepareProjectRuntime(world: World): PreparedRuntime {
 
 export function evaluateProjectStates(runtime: Runtime, actionStates: NonNullable<Project['actionStates']>): NonNullable<EvaluationResult['actionStateRuns']> {
   const frames: NonNullable<CombatContext['stateFrames']> = [];
+  const prepared = runtimePreparedContext(runtime);
   const runs = actionStates.map(({ actorId, actions, startMs, initial }, index) => {
-    const state = evaluateStateMachine(runtime.team.program, runtime.context, {
+    const state = evaluateStateMachinePrepared(prepared, {
       id: 'project-state-' + index,
       definition: actions.calculation.stateMachine,
       ownerId: actorId,
@@ -556,12 +556,8 @@ export interface SingleHitEvalResult {
 }
 
 function applyHitTargetCountOverride(record: RecordEntry, real: DamageResult): { value: number | null; real: DamageResult } {
-  if (!record.damage) return { value: real.value, real };
-  const facts = { ...record.facts, ...subjectFacts(record.damage.facts, { kind: 'event' }) };
-  const hit = facts.targetsHit?.value;
-  const damaged = facts.targetsDamaged?.value;
-  const zero = (hit?.kind === 'quantity' && hit.value === 0) || (damaged?.kind === 'quantity' && damaged.value === 0);
-  if (zero) {
+  const outcome = checkHitOutcome(record);
+  if (outcome === 'zero') {
     return {
       value: 0,
       real: {
@@ -571,9 +567,7 @@ function applyHitTargetCountOverride(record: RecordEntry, real: DamageResult): {
       },
     };
   }
-  const unknown = (facts.targetsHit && hit === null && !(damaged?.kind === 'quantity' && damaged.value > 0))
-    || (facts.targetsDamaged && damaged === null);
-  if (unknown) {
+  if (outcome === 'unknown') {
     return {
       value: null,
       real: { ...real, status: real.status === 'complete' ? 'partial' : real.status, value: null },
@@ -659,12 +653,9 @@ export function createSingleHitScalarEvaluator(baseProject: Project): SingleHitS
 
   return {
     evaluateScalar(record, buffs, effectRevisions): number | null {
-      if (record.damage) {
-        const facts = { ...record.facts, ...subjectFacts(record.damage.facts, { kind: 'event' }) };
-        const hitVal = facts.targetsHit?.value, dmgVal = facts.targetsDamaged?.value;
-        if ((hitVal?.kind === 'quantity' && hitVal.value === 0) || (dmgVal?.kind === 'quantity' && dmgVal.value === 0)) return 0;
-        if ((facts.targetsHit && hitVal === null && !(dmgVal?.kind === 'quantity' && dmgVal.value > 0)) || (facts.targetsDamaged && dmgVal === null)) return null;
-      }
+      const outcome = checkHitOutcome(record);
+      if (outcome === 'zero') return 0;
+      if (outcome === 'unknown') return null;
 
       const build = baseRuntime.builds.get(record.actor);
       const event = projectCalculationEvent(record, build, undefined, baseProject.combatBaseline);

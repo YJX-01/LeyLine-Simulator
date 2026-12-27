@@ -46,21 +46,23 @@ import {
   emptyExcluded,
   fastDefinitionKey,
   fastDefinitionPartKey,
-  firstOwn,
   hasMultipleOnField,
   originOf,
+  readTeamCountOrRegion,
+} from '../../src/engine/src/calculation/runtime/bound-evaluator';
+import {
+  firstOwn,
   own,
   part,
   readExplicitFact,
   readIntervalStateFact,
   readScopedFact,
   readTargetInputAt,
-  readTeamCountOrRegion,
   stateFrameKey,
   subjectKey,
   type FactLookupStore,
-} from '../../src/engine/src/calculation/runtime/bound-evaluator';
-import type { RuntimeReadFrame } from '../../src/engine/src/calculation/runtime/effect-resolution';
+  type RuntimeReadFrame,
+} from '../../src/engine/src/calculation/runtime/effect-resolution';
 import { APP_VERSION } from '@leyline/schema/version';
 import { createLegalArtifact, loadTestBuild } from '../helpers/test-fixtures';
 import { buildPreNormalizedBaseBundle } from '../../tools/lib/catalog/calculation-library.mjs';
@@ -239,7 +241,19 @@ describe('calculation compiler, binding readers, state machines, schemas, and ca
       false,
     );
     expect(count).toMatchObject({ state: 'known', value: { value: 2 } });
-    expect(hasMultipleOnField({ scopedFact: s => (s.kind === 'actor' ? fact({ kind: 'boolean', value: true }) : undefined) }, ctx, makeBaseFrame('e1'))).toBe(true);
+    const onFieldStore: FactLookupStore = {
+      events,
+      intervals: new Map(),
+      overrides: new Map(),
+      stateFrames: new Map(),
+      initialEventId: 'e1',
+      subjects: {
+        team: { inputs: {}, facts: {}, actorFacts: {} },
+        actors: new Map(actorsList.map(a => [a.id, { ...a, inputs: {}, facts: { onField: fact({ kind: 'boolean', value: true }) } }])),
+        targets: new Map(),
+      },
+    };
+    expect(hasMultipleOnField(onFieldStore, ctx, makeBaseFrame('e1'))).toBe(true);
   });
 
   it('executes Vesna event-state machine transitions, stack expiries, C1 free cast, and phase isolation', () => {

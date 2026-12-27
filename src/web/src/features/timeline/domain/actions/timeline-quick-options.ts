@@ -1,16 +1,16 @@
 import {
   buildRecipientIdentity,
   calculatorEffectControls,
+  classifyEffectRecipientScope,
   collectTeamConsumedConditionalTargets,
   effectRecipientMatches,
   grantedBuildEffects,
   grantedGleamEffects,
   grantedPolarFieldEffects,
   grantedResonances,
-  isFieldHandoffEffect,
+  isFieldHandoff,
   isGrantVisibleInView,
   isPermanentConditionalGrant,
-  resolveBuffRecipientScope,
   type BuffRecipientScope,
 } from '@leyline/engine';
 import {
@@ -236,7 +236,7 @@ export function buildTimelineBuffChoices(
       const { effect, entity } = grant;
       const isEvent = effect.trigger.kind === 'event';
       if (!isEvent && !isPermanentConditionalGrant(grant, actor.id)) continue;
-      const scope = resolveBuffRecipientScope(effect, entity.calculation.bundle);
+      const scope = classifyEffectRecipientScope(effect, entity.calculation.bundle);
       if (!isOwner) {
         if (scope === 'owner' || effect.recipient.role === 'owner') continue;
         if (
@@ -254,7 +254,7 @@ export function buildTimelineBuffChoices(
       const part = describeBuffEffectPart(effect, build, entity, rank);
       const controls = calculatorEffectControls(effect, entity.calculation.bundle, actor.id, actor.id, actor.id);
       const durationMs = effect.lifetime.kind === 'interval' ? effect.lifetime.durationMs : undefined;
-      const isHandoff = isFieldHandoffEffect(effect);
+      const isHandoff = isFieldHandoff(effect);
 
       const castSelectors = isEvent && effect.trigger.kind === 'event'
         ? buffEventSelectors(effect.trigger.selector).filter(branch => branch.kinds.includes('action') && !branch.observation)

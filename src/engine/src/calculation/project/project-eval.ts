@@ -41,19 +41,21 @@ import {
   type StructuredDamageEvaluation,
   type Value,
 } from '@leyline/schema';
-import { compiledData, type CompiledData } from '../core/compile';
+import type { CompiledData } from '../core/compile';
 import {
   computeBuildStaticBreakdown,
-  evaluateStructuredHit,
-  evaluateStructuredReaction,
+  evaluateStructuredHitPrepared,
+  evaluateStructuredReactionPrepared,
   grantedSceneEffects,
   type PreparedStructuredTeam,
 } from '../runtime/build-context';
 import { hitBaseRequiredCountFacts } from '../runtime/condition-presets';
 import {
-  evaluateCombatBindings,
+  evaluatePreparedBindings,
   resolveCombatHitElement,
   type BoundAttributeReader,
+  type ContextValidation,
+  type PreparedCombatContext,
 } from '../runtime/context';
 import {
   buffEndMs,
@@ -63,6 +65,7 @@ import {
   grantedPolarFieldEffects,
   grantedResonances,
 } from '../runtime/effects';
+import { compareTimelineRecords } from './project-primitives';
 
 // ---------------------------------------------------------------------------
 // Project runtime frame & capture construction
@@ -70,12 +73,23 @@ import {
 
 export interface ProjectRuntime {
   team: PreparedStructuredTeam;
+  readonly data: CompiledData;
   context: CombatContext;
+  readonly validation: ContextValidation;
   setup: StructuredCombatSetup;
   builds: Map<string, Build>;
   projectApplications: Set<string>;
   feasibility: CalculationFeasibility[];
   sceneEffects: Project['sceneEffects'];
+}
+
+export function runtimePreparedContext(runtime: ProjectRuntime): PreparedCombatContext {
+  return {
+    program: runtime.team.program,
+    data: runtime.data,
+    context: runtime.context,
+    validation: runtime.validation,
+  };
 }
 
 type RecordEntry = Project['timeline'][number];
@@ -263,10 +277,10 @@ export function buildProjectFrame(
   if (hit) {
     const owner = runtime.builds.get(record.actor)?.character;
     const selector = authoredHit(owner?.metadata, skill?.id, hit.id)?.family;
-    const family = typeof selector === 'string' ? selector : Object.keys(hit.damage)[0] ?? 'ordinary';
+    const family = typeof selector === 'string' ? selector : !skill ? Object.keys(hit.damage)[0] ?? 'ordinary' : 'ordinary';
     frame.hit = {
       skillId: skill?.id ?? null, hitId: hit.id, category: hit.category,
-      element: dealerElement ?? resolveCombatHitElement(runtime.team.program, runtime.context, frame, hit, family, skill?.category === 'normal', build, runtime.builds.values()).element,
+      element: dealerElement ?? resolveCombatHitElement(runtimePreparedContext(runtime), frame, hit, family, skill?.category === 'normal', build, runtime.builds.values()).element,
       family, origin: hit.origin, reactionId: query?.reaction && query.reaction !== 'none' && query.reaction.trigger ? query.reaction.type : null,
     };
   } else if (record.reactionEvent) {
@@ -526,7 +540,7 @@ function hasObservedWindowFact(runtime: ProjectRuntime, ownerId: string, windowF
 
 /** Project collected runtime effect instances into UI/API-facing EffectInstance view objects. */
 export function runtimeEffectViews(runtime: ProjectRuntime, visit: () => boolean): EffectInstance[] {
-  const data = compiledData(runtime.team.program)!;
+  const data = runtime.data;
   const globalMetaByKey = collectGlobalEffectMeta(runtime);
   const views = new Map<string, EffectInstance>();
   for (const instance of collectEffectInstances(data, runtime.context, 'target', visit)) {
@@ -596,7 +610,8 @@ export function emptyPanel(issues: CalculationIssue[]): AttributePanel {
 
 export function updateHitOccurrences(runtime: ProjectRuntime, timeline: RecordEntry[]) {
   const events = new Map(runtime.context.events.map(event => [event.id, event]));
-  for (const record of [...timeline].sort((a, b) => a.timeMs - b.timeMs || a.order - b.order || a.id.localeCompare(b.id))) {
+  const prepared = runtimePreparedContext(runtime);
+  for (const record of [...timeline].sort(compareTimelineRecords)) {
     if (!record.damage) continue;
     const found = findBuildHit(runtime.builds.get(record.actor), record.damage.hit);
     if (!found) continue;
@@ -606,7 +621,7 @@ export function updateHitOccurrences(runtime: ProjectRuntime, timeline: RecordEn
     const dealer = found.hit.coordinated ? event.actorId : record.actor;
     const { frame } = buildProjectFrame(runtime, dealer ?? record.actor, record);
     if (found.hit.coordinated) frame.contributorId = record.actor;
-    const states = outputs.map(output => evaluateCombatBindings(runtime.team.program, runtime.context, { active: output.predicate! }, frame).outputs.active);
+    const states = outputs.map(output => evaluatePreparedBindings(prepared, { active: output.predicate! }, frame).outputs.active);
     event.occurred = states.some(state => state.state === 'known' && state.value.kind === 'boolean' && state.value.value)
       ? true : states.every(state => state.state === 'known') ? false : true;
   }
@@ -675,11 +690,12 @@ export function readRuntimePanel(
   conditions: CombatConditions = {},
   query = record.damage,
   phase: CombatFrame['phase'] = 'before',
+  prebuiltFrame?: { frame: CombatFrame; assumptions: CalculationAssumption[] },
 ): AttributePanel {
   const build = runtime.builds.get(actorId);
   if (!build) return emptyPanel([issue('unknown', '角色配装尚未明确。')]);
-  const { frame, assumptions: frameAssumptions } = buildProjectFrame(runtime, actorId, record, conditions, query, phase);
-  const data = compiledData(runtime.team.program)!;
+  const { frame, assumptions: frameAssumptions } = prebuiltFrame ?? buildProjectFrame(runtime, actorId, record, conditions, query, phase);
+  const data = runtime.data;
   const keys = [...new Set([
     ...statKeys,
     ...[...data.attributes.values()]
@@ -707,7 +723,7 @@ export function readRuntimePanel(
     if (!effectTarget.id.startsWith('target.') || data.attributes.get(definitionKey(effectTarget))?.scope !== 'target') continue;
     bindings[effectTarget.id] = { kind: 'enemy', key: effectTarget, at: { kind: 'current', phase: 'same' } };
   }
-  const read = evaluateCombatBindings(runtime.team.program, runtime.context, bindings, frame, { excludeOffPanel: !frame.hit });
+  const read = evaluatePreparedBindings(runtimePreparedContext(runtime), bindings, frame, { excludeOffPanel: !frame.hit });
   const panel = emptyPanel([]);
   const trace = new Map(read.trace.map(node => [node.id, node]));
   const effectValues = collectPanelEffectValues(trace, Object.values(read.outputs).map(value => value.traceId), actorId, record.id, phase);
@@ -786,7 +802,7 @@ function evaluateReactionHit(
   empty: (issues: CalculationIssue[]) => DamageResult,
   attributeReader?: BoundAttributeReader,
 ): DamageResult {
-  const program = compiledData(runtime.team.program)!;
+  const program = runtime.data;
   const family = record.reactionEvent!.family;
   if (isTransformative(family)
     ? !program.attributes.has(definitionKey(ref('attribute.reaction.' + family + '.coefficient')))
@@ -799,7 +815,7 @@ function evaluateReactionHit(
     id => buildProjectFrame(runtime, id, record, id === actorId ? conditions : {}).frame,
     id => program.attributes.has(definitionKey(ref('attribute.' + id))),
   );
-  const result = evaluateStructuredReaction(runtime.team, runtime.context, output, attributeReader);
+  const result = evaluateStructuredReactionPrepared(runtime.team, runtimePreparedContext(runtime), output, { attributeReader });
   const target = runtime.context.targets.find(entry => entry.id === 'target');
   const reactionAssumptions = mergeAssumptions(
     defaultEnemyAssumption(target),
@@ -825,7 +841,8 @@ export function evaluateRuntimeHit(
   if (record.sceneHit) return evaluateSceneHit(runtime.sceneEffects, record.sceneHit, record.timeMs, emptyPanel([]));
   const damage = record.damage;
   const build = runtime.builds.get(actorId);
-  const panel = readRuntimePanel(runtime, actorId, record, conditions);
+  const prebuilt = !record.reactionEvent && damage && build ? buildProjectFrame(runtime, actorId, record, conditions) : undefined;
+  const panel = readRuntimePanel(runtime, actorId, record, conditions, record.damage, 'before', prebuilt);
   const empty = (issues: CalculationIssue[]): DamageResult => ({
     status: issues.some(item => item.code === 'invalid-input') ? 'invalid' : 'partial',
     value: null,
@@ -839,8 +856,8 @@ export function evaluateRuntimeHit(
   if (record.reactionEvent) {
     return evaluateReactionHit(runtime, actorId, record, conditions, empty, attributeReader);
   }
-  if (!damage || !build) return empty([issue('unknown', '尚未选择角色和明确输出。')]);
-  const { frame, assumptions: frameAssumptions } = buildProjectFrame(runtime, actorId, record, conditions);
+  if (!damage || !build || !prebuilt) return empty([issue('unknown', '尚未选择角色和明确输出。')]);
+  const { frame, assumptions: frameAssumptions } = prebuilt;
   const { ownerId, recipientId, contributorId, hit: metadata, ...requestFrame } = frame;
   const selected = findBuildHit(build, damage.hit);
   const skill = selected?.talent;
@@ -863,11 +880,11 @@ export function evaluateRuntimeHit(
   const assumptions: CalculationAssumption[] = [...frameAssumptions, ...defaultEnemyAssumption(target)];
   const triggerPending = damage.reaction !== null && damage.reaction !== 'none' && damage.reaction.trigger === null;
   const reactionMode = damage.reaction === null || triggerPending ? null : damage.reaction === 'none' ? 'none' : damage.reaction.type;
-  const result = evaluateStructuredHit(
+  const result = evaluateStructuredHitPrepared(
     runtime.team,
-    runtime.setup,
+    runtimePreparedContext(runtime),
     { actorId, hit: damage.hit, frame: requestFrame, critMode: damage.crit, reactionMode },
-    { context: runtime.context, attributeReader },
+    { attributeReader, resolvedElement: !selected?.hit.coordinated ? metadata?.element : undefined },
   );
   const issues = resultIssues(result);
   if (triggerPending) issues.push(issue('unknown', '反应触发归属尚未确认。'));
@@ -879,7 +896,7 @@ export function evaluateRuntimeHit(
   const dealtElement = dealer && hit?.coordinated ? runtime.builds.get(dealer)?.character.identity.element : undefined;
   const resolvedElement = dealtElement ?? metadata?.element;
   const resolvedHit = hit && resolvedElement ? { ...hit, element: resolvedElement } : hit;
-  const breakdown = damageBreakdown(compiledData(runtime.team.program)!, damage, resolvedHit, result);
+  const breakdown = damageBreakdown(runtime.data, damage, resolvedHit, result);
   const multiplier = selectedMultiplier ?? breakdown.scaling[0]?.multiplier ?? null;
   const attackRead = lastTrace(result.trace, node => node.kind === 'attribute' && node.nodeId === 'attribute.attack' && node.context?.actorId === dealer);
   const mergedAssumptions = mergeAssumptions(assumptions, collectTraceAssumptions(dealer ?? actorId, result.trace), result.assumptions);

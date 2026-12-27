@@ -1,10 +1,13 @@
 import { absorbedElements, resolveHitElement } from '@leyline/schema/hit-bindings';
 import {
+  boundAggregateRequestSchema,
   boundFormulaSchema,
   calculationBindingSchema,
   calculationJsonPointer,
+  calculationSelectionSchema,
   combatContextSchema,
   combatFrameSchema,
+  damageQuerySchema,
   definitionKey,
   inspectCalculationStructure,
   inventoryAllocationsSchema,
@@ -12,36 +15,52 @@ import {
   selectedPartyInfusion,
   valueMatchesType,
   type AggregateEvaluation,
+  type AggregateRequest,
+  type BoundAggregateRequest,
   type BoundFormula,
   type CalculationBinding,
   type CalculationDiagnostic,
+  type CalculationDiagnosticCode,
   type CalculationFeasibility,
   type CombatContext,
   type CombatFrame,
+  type DamageQuery,
   type DefinitionRef,
   type EvaluatedValue,
   type FormulaEvaluation,
+  type RequiredInput,
   type StructuredBuild,
+  type StructuredDamageEvaluation,
+  type StructuredDamageOutput,
   type findBuildHit,
 } from '@leyline/schema';
 import {
+  calculationBudgets,
   compiledData,
   validateBinding,
   validateBoundFormula,
   type CompiledCalculation,
   type CompiledData,
 } from '../core/compile';
-import { CalculationSession, evaluateFormula, type FormulaEvaluationOptions } from '../core/interpret';
+import { CalculationSession, type FormulaEvaluationOptions } from '../core/interpret';
+import {
+  evaluateAggregate,
+  interpretAggregate,
+  type AggregateEvaluationOptions,
+} from './aggregate';
 import {
   BoundEvaluator,
   emptyExcluded,
   fastDefinitionKey,
-  firstOwn,
   hasMultipleOnField,
   originOf,
   type BoundAttributeReader,
 } from './bound-evaluator';
-import { resolveInvocationPredicateGate, type RuntimeReadFrame } from './effect-resolution';
+import {
+  firstOwn,
+  resolveInvocationPredicateGate,
+  type RuntimeReadFrame,
+} from './effect-resolution';
 import {
   effectRecipientMatches,
   eventOrder,
@@ -62,7 +81,16 @@ function validateCalculationEvents(context: CombatContext): CalculationDiagnosti
   const edges = new Map<string, string[]>(), degree = new Map(context.events.map(event => [event.id, 0]));
   for (const [index, event] of context.events.entries()) for (const sourceId of event.sourceEventIds) {
     const source = events.get(sourceId)!, order = eventOrder(source, event);
-    if (order !== null && order >= 0) diagnostics.push({ code: 'invalid-range', jsonPointer: `/events/${index}/sourceEventIds`, severity: 'error', eventId: event.id, affectedOutputIds: [], message: '来源事件必须先于派生事件。' });
+    if (order !== null && order >= 0) {
+      diagnostics.push({
+        code: 'invalid-range',
+        jsonPointer: `/events/${index}/sourceEventIds`,
+        severity: 'error',
+        eventId: event.id,
+        affectedOutputIds: [],
+        message: '来源事件必须先于派生事件。',
+      });
+    }
     const outgoing = edges.get(sourceId) ?? [];
     outgoing.push(event.id);
     edges.set(sourceId, outgoing);
@@ -73,13 +101,16 @@ function validateCalculationEvents(context: CombatContext): CalculationDiagnosti
     degree.set(next, degree.get(next)! - 1);
     if (degree.get(next) === 0) ready.push(next);
   }
-  if (ready.length !== context.events.length) diagnostics.push({ code: 'cycle', jsonPointer: '/events', severity: 'error', affectedOutputIds: [], message: '事件来源存在依赖循环。' });
+  if (ready.length !== context.events.length) {
+    diagnostics.push({ code: 'cycle', jsonPointer: '/events', severity: 'error', affectedOutputIds: [], message: '事件来源存在依赖循环。' });
+  }
   return diagnostics;
 }
 
 export function validateContextDefinitions(data: CompiledData, context: CombatContext): { diagnostics: CalculationDiagnostic[]; sources: ReadonlySet<string> } {
   const diagnostics = validateCalculationEvents(context), sources = new Set<string>(), contents = new Map<string, string>();
-  const report = (code: CalculationDiagnostic['code'], pointer: string, message: string) => diagnostics.push({ code, severity: 'error', jsonPointer: pointer, message, affectedOutputIds: [] });
+  const report = (code: CalculationDiagnostic['code'], pointer: string, message: string) =>
+    diagnostics.push({ code, severity: 'error', jsonPointer: pointer, message, affectedOutputIds: [] });
   for (const source of [...data.sources, ...context.sources]) {
     const content = JSON.stringify(source, Object.keys(source).sort());
     if (contents.has(source.id) && contents.get(source.id) !== content) report('conflicting-definition', '/context/sources', '相同来源身份对应不同内容。');
@@ -88,7 +119,7 @@ export function validateContextDefinitions(data: CompiledData, context: CombatCo
   }
   const actorIds = new Set(context.actors.map(actor => actor.id));
   const targetIds = new Set(context.targets.map(target => target.id));
-  for (const [i,event] of context.events.entries()) {
+  for (const [i, event] of context.events.entries()) {
     for (const { subject } of event.subjectFacts ?? []) {
       if (subject.kind === 'actor' && !actorIds.has(subject.id) || subject.kind === 'target' && !targetIds.has(subject.id)) {
         report('stale-reference', '/context/events/' + i + '/subjectFacts', '事实的主体不在当前队伍或目标中。');
@@ -111,6 +142,15 @@ export function validateContextDefinitions(data: CompiledData, context: CombatCo
     }
   }
   return { diagnostics, sources };
+}
+
+export type ContextValidation = ReturnType<typeof validateContextDefinitions>;
+
+export interface PreparedCombatContext {
+  readonly program: CompiledCalculation;
+  readonly data: CompiledData;
+  readonly context: CombatContext;
+  readonly validation: ContextValidation;
 }
 
 function bindingFrameRefsValid(context: CombatContext, frame: CombatFrame): boolean {
@@ -197,6 +237,34 @@ function validateRuntimeFrame(
 // Bound combat formula & binding evaluation
 // ---------------------------------------------------------------------------
 
+/** Evaluate pre-validated bindings against a prepared combat context without Zod or structure re-checks. */
+export function evaluatePreparedBindings(
+  prepared: PreparedCombatContext,
+  bindings: Record<string, CalculationBinding>,
+  frame: CombatFrame,
+  options: Pick<FormulaEvaluationOptions, 'limits'> & { excludeOffPanel?: boolean; skipBindingValidation?: boolean } = {},
+): FormulaEvaluation {
+  const reference: DefinitionRef = { namespace: 'builtin', id: 'runtime.attribute-read' };
+  const session = new CalculationSession(reference);
+  const finishInvalid = (message: string): FormulaEvaluation =>
+    session.finish({ invalid: session.invalid(undefined, 'attributes', '/context', message, 'invalid-range') });
+  if (prepared.validation.diagnostics.length) return finishInvalid(prepared.validation.diagnostics.map(diagnostic => diagnostic.message).join('；'));
+  if (!applyLimits(session, options.limits)) return finishInvalid('属性读取预算无效。');
+  if (!options.skipBindingValidation) {
+    for (const [key, binding] of Object.entries(bindings)) {
+      validateBinding(prepared.data, binding, '/bindings' + calculationJsonPointer([key]), (code, path, message) => session.report(code, path, message));
+    }
+  }
+  if (!bindingFrameRefsValid(prepared.context, frame)) return finishInvalid('属性读取引用已失效。');
+  if (session.diagnostics.length) return finishInvalid('属性绑定依赖无效。');
+  const evaluator = new BoundEvaluator(prepared.program, prepared.data, prepared.context, { formula: reference, bindings: {}, output: 'attributes', captures: [] }, session, frame);
+  const frameIssue = validateRuntimeFrame(evaluator.context, evaluator.actors, evaluator.targets, evaluator.events, evaluator.instances, frame);
+  if (frameIssue) return finishInvalid(frameIssue);
+  const origin = originOf({ identity: reference, sources: [] });
+  const baseFrame: RuntimeReadFrame = { ...frame, excluded: emptyExcluded, instance: null, ...(options.excludeOffPanel ? { excludeOffPanel: true } : {}) };
+  return session.finish(Object.fromEntries(Object.entries(bindings).map(([key, binding]) => [key, evaluator.binding(binding, baseFrame, origin, 0)])));
+}
+
 /** Panel reads use the same binding evaluator, without selecting a damage output or inventing a cast. */
 export function evaluateCombatBindings(
   program: CompiledCalculation,
@@ -207,7 +275,8 @@ export function evaluateCombatBindings(
 ): FormulaEvaluation {
   const reference: DefinitionRef = { namespace: 'builtin', id: 'runtime.attribute-read' };
   const session = new CalculationSession(reference);
-  const finishInvalid = (message: string): FormulaEvaluation => session.finish({ invalid: session.invalid(undefined, 'attributes', '/context', message, 'invalid-range') });
+  const finishInvalid = (message: string): FormulaEvaluation =>
+    session.finish({ invalid: session.invalid(undefined, 'attributes', '/context', message, 'invalid-range') });
   if ([contextInput, bindingsInput, frameInput].some(value => inspectCalculationStructure(value).length)) return finishInvalid('属性读取结构无效。');
   const data = compiledData(program);
   const context = combatContextSchema.safeParse(contextInput);
@@ -223,66 +292,45 @@ export function evaluateCombatBindings(
     bindings[key] = parsed.data;
     validateBinding(data, parsed.data, '/bindings' + calculationJsonPointer([key]), (code, path, message) => session.report(code, path, message));
   }
-  const current = frame.data;
-  if (!bindingFrameRefsValid(context.data, current)) return finishInvalid('属性读取引用已失效。');
+  if (!bindingFrameRefsValid(context.data, frame.data)) return finishInvalid('属性读取引用已失效。');
   if (session.diagnostics.length) return finishInvalid('属性绑定依赖无效。');
-  const evaluator = new BoundEvaluator(program, data, context.data, { formula: reference, bindings: {}, output: 'attributes', captures: [] }, session, current);
-  const frameIssue = validateRuntimeFrame(evaluator.context, evaluator.actors, evaluator.targets, evaluator.events, evaluator.instances, current);
-  if (frameIssue) return finishInvalid(frameIssue);
-  const origin = originOf({ identity: reference, sources: [] });
-  const baseFrame: RuntimeReadFrame = { ...current, excluded: new Set(), instance: null, ...(options.excludeOffPanel ? { excludeOffPanel: true } : {}) };
-  return session.finish(Object.fromEntries(Object.entries(bindings).map(([key, binding]) => [key, evaluator.binding(binding, baseFrame, origin, 0)])));
+  return evaluatePreparedBindings(
+    { program, data, context: context.data, validation },
+    bindings,
+    frame.data,
+    { ...options, skipBindingValidation: true },
+  );
 }
 
-export function evaluateBoundFormula(
-  program: CompiledCalculation,
-  contextInput: unknown,
-  invocationInput: unknown,
-  frameInput: unknown,
-  options: Pick<FormulaEvaluationOptions, 'limits'> = {},
-): FormulaEvaluation {
-  return interpretBoundFormula(program, contextInput, invocationInput, frameInput, options);
-}
-
-/** Query orchestration may reuse its owned, already validated context without reparsing it per output. */
-export function interpretBoundFormula(
-  program: CompiledCalculation,
-  contextInput: unknown,
-  invocationInput: unknown,
-  frameInput: unknown,
+/** Evaluate a bound formula against a prepared combat context without Zod or structure re-checks. */
+export function evaluatePreparedBoundFormula(
+  prepared: PreparedCombatContext,
+  invocation: BoundFormula,
+  frame: CombatFrame,
   options: Pick<FormulaEvaluationOptions, 'limits'> & {
     outputs?: readonly string[];
     readBindings?: Record<string, CalculationBinding>;
     attributeReader?: BoundAttributeReader;
+    validateInvocation?: boolean;
   } = {},
-  prepared?: { context: CombatContext; validation: ReturnType<typeof validateContextDefinitions> },
 ): FormulaEvaluation {
-  const parsedInvocation = inspectCalculationStructure(invocationInput).length ? null : boundFormulaSchema.safeParse(invocationInput);
-  const reference = parsedInvocation?.success ? parsedInvocation.data.formula : { namespace: 'builtin', id: 'invalid' };
-  const session = new CalculationSession(reference);
-  const data = compiledData(program);
+  const session = new CalculationSession(invocation.formula);
   const invalid = (message: string, diagnostics: CalculationDiagnostic[] = []): FormulaEvaluation => {
     diagnostics.forEach(diagnostic => session.report(diagnostic.code, diagnostic.jsonPointer, diagnostic.message, diagnostic.nodeId, diagnostic.eventId));
     session.report('invalid-range', '/context', message, 'context');
     return session.finish({ invalid: session.emit(undefined, 'context', [], null, 'invalid', session.diagnostics.map((_, index) => `diagnostic-${index + 1}`)) });
   };
-  const structure = [...prepared ? [] : [contextInput], frameInput, invocationInput, ...options.readBindings ? [options.readBindings] : []]
-    .flatMap(input => inspectCalculationStructure(input));
-  if (structure.length) return invalid('战斗上下文结构无效。', structure);
-  const parsedContext = prepared ? { success: true as const, data: prepared.context } : combatContextSchema.safeParse(contextInput);
-  const parsedFrame = combatFrameSchema.safeParse(frameInput);
-  if (!data || !parsedInvocation?.success || !parsedContext.success || !parsedFrame.success) {
-    return invalid('战斗上下文、请求或编译程序无效。', collectParseDiagnostics([['context', parsedContext], ['frame', parsedFrame], ['invocation', parsedInvocation]]));
-  }
-  const context = parsedContext.data;
-  const invocation = parsedInvocation.data;
-  const frame = parsedFrame.data;
-  const contextValidation = prepared?.validation ?? validateContextDefinitions(data, context);
-  if (contextValidation.diagnostics.length) return invalid('上下文依赖无效。', contextValidation.diagnostics);
+  const { program, data, context, validation } = prepared;
+  if (validation.diagnostics.length) return invalid('上下文依赖无效。', validation.diagnostics);
   if (!applyLimits(session, options.limits)) return invalid('执行预算无效。');
-  validateBoundFormula(data, invocation, (code, pointer, message) => session.report(code, pointer, message));
+  const shouldValidateInvocation = options.validateInvocation !== false;
+  if (shouldValidateInvocation) {
+    validateBoundFormula(data, invocation, (code, pointer, message) => session.report(code, pointer, message));
+  }
   for (const output of options.outputs ?? []) {
-    validateBoundFormula(data, { ...invocation, output }, (code, pointer, message) => session.report(code, pointer, message));
+    if (shouldValidateInvocation || output !== invocation.output) {
+      validateBoundFormula(data, { ...invocation, output }, (code, pointer, message) => session.report(code, pointer, message));
+    }
   }
   for (const [key, binding] of Object.entries(options.readBindings ?? {})) {
     validateBinding(data, binding, '/bindings' + calculationJsonPointer([key]), (code, pointer, message) => session.report(code, pointer, message));
@@ -295,8 +343,8 @@ export function interpretBoundFormula(
   const evaluator = new BoundEvaluator(program, data, context, invocation, session, frame, options.attributeReader);
   const frameIssue = validateRuntimeFrame(evaluator.context, evaluator.actors, evaluator.targets, evaluator.events, evaluator.instances, frame);
   if (frameIssue) return invalid(frameIssue);
-  const initialReadFrame: RuntimeReadFrame = { ...frame, excluded: new Set(), instance: null };
-  if (hasMultipleOnField(evaluator, context, initialReadFrame)) return invalid('状态区间与命中覆盖合并后有多位队员站场。');
+  const initialReadFrame: RuntimeReadFrame = { ...frame, excluded: emptyExcluded, instance: null };
+  if (hasMultipleOnField(evaluator.factStore, context, initialReadFrame)) return invalid('状态区间与命中覆盖合并后有多位队员站场。');
   if (invocation.predicate) {
     const origin = originOf(data.formulas.get(definitionKey(invocation.formula))!.definition, '/invocation/predicate');
     const predicateFrame = { ...initialReadFrame, ignorePresets: true };
@@ -326,6 +374,460 @@ export function interpretBoundFormula(
   return session.finish(outputs, stages);
 }
 
+export function evaluateBoundFormula(
+  program: CompiledCalculation,
+  contextInput: unknown,
+  invocationInput: unknown,
+  frameInput: unknown,
+  options: Pick<FormulaEvaluationOptions, 'limits'> = {},
+): FormulaEvaluation {
+  const parsedInvocation = inspectCalculationStructure(invocationInput).length ? null : boundFormulaSchema.safeParse(invocationInput);
+  const reference = parsedInvocation?.success ? parsedInvocation.data.formula : { namespace: 'builtin', id: 'invalid' };
+  const session = new CalculationSession(reference);
+  const data = compiledData(program);
+  const invalid = (message: string, diagnostics: CalculationDiagnostic[] = []): FormulaEvaluation => {
+    diagnostics.forEach(diagnostic => session.report(diagnostic.code, diagnostic.jsonPointer, diagnostic.message, diagnostic.nodeId, diagnostic.eventId));
+    session.report('invalid-range', '/context', message, 'context');
+    return session.finish({ invalid: session.emit(undefined, 'context', [], null, 'invalid', session.diagnostics.map((_, index) => `diagnostic-${index + 1}`)) });
+  };
+  const structure = [contextInput, frameInput, invocationInput].flatMap(input => inspectCalculationStructure(input));
+  if (structure.length) return invalid('战斗上下文结构无效。', structure);
+  const parsedContext = combatContextSchema.safeParse(contextInput);
+  const parsedFrame = combatFrameSchema.safeParse(frameInput);
+  if (!data || !parsedInvocation?.success || !parsedContext.success || !parsedFrame.success) {
+    return invalid('战斗上下文、请求或编译程序无效。', collectParseDiagnostics([['context', parsedContext], ['frame', parsedFrame], ['invocation', parsedInvocation]]));
+  }
+  const validation = validateContextDefinitions(data, parsedContext.data);
+  return evaluatePreparedBoundFormula(
+    { program, data, context: parsedContext.data, validation },
+    parsedInvocation.data,
+    parsedFrame.data,
+    options,
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Bound aggregates (folded from aggregate.ts to keep aggregate.ts acyclic)
+// ---------------------------------------------------------------------------
+
+/** Resolve every contributor against its own build inside a prepared combat context. */
+export function evaluateBoundAggregatePrepared(
+  prepared: PreparedCombatContext,
+  request: BoundAggregateRequest,
+  options: AggregateEvaluationOptions & { attributeReader?: BoundAttributeReader } = {},
+): AggregateEvaluation {
+  const { program, data, context, validation } = prepared;
+  const session = new CalculationSession(request.definition), requiredInputs: RequiredInput[] = [];
+  const finish = (value: EvaluatedValue): AggregateEvaluation => {
+    const result = session.finish({ value });
+    return {
+      execution: result.execution,
+      value,
+      states: [],
+      diagnostics: result.diagnostics,
+      trace: result.trace,
+      requiredInputs: [...result.requiredInputs, ...requiredInputs],
+      work: result.work,
+    };
+  };
+  const invalid = (code: CalculationDiagnosticCode, pointer: string, message: string) =>
+    finish(session.invalid(undefined, 'value', pointer, message, code));
+  const definition = data.aggregates.get(definitionKey(request.definition));
+  if (!definition) return invalid('missing-dependency', '/definition', '缺少聚合的精确版本。');
+  for (const key of ['visits', 'depth', 'trace', 'probabilityStates'] as const) {
+    const limit = options.limits?.[key];
+    if (limit !== undefined && (!Number.isSafeInteger(limit) || limit < (key === 'trace' ? 3 : 1) || limit > calculationBudgets[key])) {
+      return invalid('invalid-range', '/limits/' + key, '聚合预算无效。');
+    }
+    if (key !== 'probabilityStates' && limit !== undefined) session.limits[key] = limit;
+  }
+  if (validation.diagnostics.length) return invalid(validation.diagnostics[0].code, validation.diagnostics[0].jsonPointer, validation.diagnostics[0].message);
+  const contributors = new Map(request.contributors.map(contributor => [contributor.id, contributor]));
+  const actorIds = new Set(context.actors.map(actor => actor.id));
+  const eventIds = new Set(context.events.map(event => event.id));
+  const targetIds = new Set(context.targets.map(target => target.id));
+  for (const [index, contributor] of request.contributors.entries()) {
+    if (!actorIds.has(contributor.id) || [contributor.frame, ...contributor.rankFrame ? [contributor.rankFrame] : []].some(frame =>
+      !eventIds.has(frame.eventId) || !targetIds.has(frame.targetId) || frame.sourceEventId !== null && !eventIds.has(frame.sourceEventId)
+      || Object.values(frame.actorFacts).some(id => id !== null && !actorIds.has(id)))) {
+      return invalid('stale-reference', `/contributors/${index}/frame`, '贡献者读取帧引用已失效。');
+    }
+    if (definitionKey(contributor.invocation.formula) !== definitionKey(definition.itemFormula)
+      || contributor.invocation.output !== definition.itemOutput) {
+      return invalid('conflicting-definition', `/contributors/${index}/invocation`, '贡献者公式及输出须与聚合定义一致。');
+    }
+    validateBoundFormula(data, contributor.invocation, (code, pointer, message) => session.report(code, `/contributors/${index}` + pointer, message));
+  }
+  if (session.diagnostics.length) return invalid(session.diagnostics[0].code, session.diagnostics[0].jsonPointer, session.diagnostics[0].message);
+  for (const [index, contributor] of request.contributors.entries()) {
+    if (contributor.qualified === null) {
+      return finish(session.missing(undefined, 'qualified', { kind: 'boolean' }, 'contributor:' + contributor.id, `/contributors/${index}/qualified`));
+    }
+    if (!contributor.qualified) return invalid('conflicting-definition', `/contributors/${index}/qualified`, '不符合资格的角色不能列入反应贡献者。');
+  }
+  const absorbAggregate = (result: FormulaEvaluation, prefix: string): FormulaEvaluation['outputs'] => {
+    const offset = session.diagnostics.length;
+    const reason = (id: string) => id.replace(/^diagnostic-(\d+)$/, (_, index: string) => `diagnostic-${offset + Number(index)}`);
+    session.visits += result.work.visits;
+    session.trace.push(...result.trace.map(node => ({ ...node, id: prefix + node.id, dependencies: node.dependencies.map(id => prefix + id) })));
+    session.diagnostics.push(...result.diagnostics.map(diagnostic => ({ ...diagnostic, affectedOutputIds: ['value'] })));
+    requiredInputs.push(...result.requiredInputs.map(required => ({ ...required, scope: prefix + required.scope, requiredBy: ['value'] })));
+    return Object.fromEntries(Object.entries(result.outputs).map(([key, value]) => [key, value.state === 'known' ? { ...value, traceId: prefix + value.traceId }
+      : { ...value, traceId: prefix + value.traceId, reasons: value.reasons.map(reason) }]));
+  };
+  const probabilityDependencies: string[] = [];
+  let probability: AggregateRequest['probability'] = { kind: 'fixed' };
+  if (request.probability.kind === 'joint') {
+    probability = {
+      ...request.probability,
+      states: request.probability.states.map(state => ({
+        ...state,
+        bindings: state.bindings.map(({ fact, ...binding }) => ({ ...binding, input: fact })),
+      })),
+    };
+  }
+  if (request.probability.kind === 'independent') {
+    const variables: Extract<AggregateRequest['probability'], { kind: 'independent' }>['variables'] = [];
+    for (const [index, variable] of request.probability.variables.entries()) {
+      let chance: number | null = null;
+      if (variable.probability) {
+        const contributor = contributors.get(variable.probability.contributorId)!;
+        const visits = session.limits.visits - session.visits, trace = session.limits.trace - session.trace.length - 1;
+        if (visits < 1 || trace < 2) return finish(session.budget(undefined, 'probability', '概率读取达到共享预算。', trace < 2));
+        const result = evaluatePreparedBoundFormula(prepared, contributor.invocation, contributor.frame, {
+          readBindings: { probability: variable.probability.binding },
+          limits: { visits, depth: session.limits.depth, trace },
+          attributeReader: options.attributeReader,
+          validateInvocation: false,
+        });
+        const values = absorbAggregate(result, `p${index}:`), value = values.probability ?? values.invalid;
+        if (!value || value.state !== 'known') return value ? finish(value) : invalid('invalid-range', '/probability', '概率读取无效。');
+        if (value.value.kind !== 'quantity' || value.value.unit !== 'scalar') return invalid('unit-mismatch', `/probability/variables/${index}`, '概率必须为无量纲数量。');
+        if (variable.probability.kind === 'probability' && (value.value.value < 0 || value.value.value > 1)) {
+          return invalid('invalid-range', `/probability/variables/${index}`, '概率必须位于0至1之间。');
+        }
+        chance = variable.probability.kind === 'crit-rate' ? Math.max(0, Math.min(1, value.value.value)) : value.value.value;
+        const exhausted = session.enter({ definition, pointer: '/probability' }, variable.id, 1);
+        if (exhausted) return finish(exhausted);
+        const clamped = session.known({ definition, pointer: '/probability' }, variable.id, { kind: 'quantity', unit: 'scalar', value: chance }, [value.traceId]);
+        if (clamped.state !== 'known') return finish(clamped);
+        probabilityDependencies.push(clamped.traceId);
+      }
+      variables.push({ id: variable.id, probability: chance, bindings: variable.bindings.map(({ fact, ...binding }) => ({ ...binding, input: fact })) });
+    }
+    probability = { kind: 'independent', variables };
+  }
+  const visits = session.limits.visits - session.visits, trace = session.limits.trace - session.trace.length - 2;
+  if (visits < 1 || trace < 3) return finish(session.budget(undefined, 'aggregate', '贡献者求值达到共享预算。', trace < 3));
+  const result = interpretAggregate(
+    program,
+    data,
+    {
+      definition: request.definition,
+      contributors: request.contributors.map(contributor => ({
+        id: contributor.id,
+        inputs: {},
+        ...contributor.rankFrame ? { rankInputs: {} } : {},
+      })),
+      probability,
+    },
+    { limits: { visits, depth: session.limits.depth, trace, ...options.limits?.probabilityStates !== undefined ? { probabilityStates: options.limits.probabilityStates } : {} } },
+    {
+      evaluate(id, inputs, outputs, rank, limits) {
+        const contributor = contributors.get(id)!, original = rank ? contributor.rankFrame! : contributor.frame;
+        const frame: CombatFrame = {
+          ...original,
+          facts: {
+            ...original.facts,
+            ...Object.fromEntries(Object.entries(inputs).map(([key, value]) => [key, { value, provenance: 'derived' as const, sourceRefs: definition.sources }])),
+          },
+        };
+        return evaluatePreparedBoundFormula(prepared, contributor.invocation, frame, {
+          outputs,
+          limits,
+          attributeReader: options.attributeReader,
+          validateInvocation: false,
+        });
+      },
+    },
+  );
+  const { value } = absorbAggregate({ ...result, outputs: { value: result.value }, stages: [] }, 'aggregate:');
+  const combined = session.emit(
+    { definition, pointer: '' },
+    'value',
+    [value.traceId, ...probabilityDependencies],
+    value.state === 'known' ? value.value : null,
+    value.state,
+    value.state === 'known' ? [] : value.reasons,
+    'aggregate',
+  );
+  return {
+    ...result,
+    execution: combined.state === 'known' ? 'complete' : combined.state === 'unknown' ? 'partial' : 'invalid',
+    value: combined,
+    diagnostics: session.diagnostics,
+    trace: session.trace,
+    requiredInputs,
+    work: { visits: session.visits, traceNodes: session.trace.length },
+  };
+}
+
+/** Resolve every contributor against its own build, then rank separately inside each probability state. */
+export function evaluateBoundAggregate(
+  program: CompiledCalculation,
+  contextInput: unknown,
+  input: unknown,
+  options: AggregateEvaluationOptions & { attributeReader?: BoundAttributeReader } = {},
+): AggregateEvaluation {
+  const fallback = { namespace: 'builtin', id: 'runtime.bound-aggregate' };
+  const structure = [contextInput, input].flatMap(value => inspectCalculationStructure(value));
+  const parsed = boundAggregateRequestSchema.safeParse(structure.length ? undefined : input);
+  const session = new CalculationSession(parsed.success ? parsed.data.definition : fallback);
+  const finishInvalid = (code: CalculationDiagnosticCode, pointer: string, message: string): AggregateEvaluation => {
+    const value = session.invalid(undefined, 'value', pointer, message, code);
+    const result = session.finish({ value });
+    return { execution: result.execution, value, states: [], diagnostics: result.diagnostics, trace: result.trace, requiredInputs: result.requiredInputs, work: result.work };
+  };
+  if (structure.length) return finishInvalid(structure[0].code, structure[0].jsonPointer, structure[0].message);
+  if (!parsed.success) return finishInvalid('invalid-range', calculationJsonPointer(parsed.error.issues[0].path), parsed.error.issues[0].message);
+  const data = compiledData(program), parsedContext = combatContextSchema.safeParse(contextInput);
+  if (!data || !parsedContext.success) return finishInvalid('invalid-range', '/context', '聚合上下文或编译程序无效。');
+  const validation = validateContextDefinitions(data, parsedContext.data);
+  return evaluateBoundAggregatePrepared({ program, data, context: parsedContext.data, validation }, parsed.data, options);
+}
+
+// ---------------------------------------------------------------------------
+// Damage queries & selection (folded from queries.ts)
+// ---------------------------------------------------------------------------
+
+/** Rebase diagnostics, trace nodes, assumptions, and visit counts from a child evaluation into the parent session. */
+function absorb(
+  session: CalculationSession,
+  result: FormulaEvaluation | AggregateEvaluation,
+  scope: string,
+  eventId: string,
+): (value: EvaluatedValue) => EvaluatedValue {
+  const reasons = new Map(result.diagnostics.map((diagnostic, index) => [`diagnostic-${index + 1}`, session.report(diagnostic.code,
+    '/outputs' + calculationJsonPointer([scope]) + diagnostic.jsonPointer, diagnostic.message, diagnostic.nodeId, eventId)]));
+  const traceIds = new Map(result.trace.map((node, index) => [node.id, `trace-${session.trace.length + index + 1}`]));
+  session.trace.push(...result.trace.map(node => ({ ...node, id: traceIds.get(node.id)!, dependencies: node.dependencies.map(id => traceIds.get(id)!) })));
+  if ('assumptions' in result && result.assumptions?.length) {
+    for (const assumption of result.assumptions) session.assume(assumption);
+  }
+  session.visits += result.work.visits;
+  return value => value.state === 'known' ? { ...value, traceId: traceIds.get(value.traceId)! }
+    : { ...value, traceId: traceIds.get(value.traceId)!, reasons: value.reasons.map(reason => reasons.get(reason)!) };
+}
+
+/** Evaluate only explicit occurrences of this event inside an already-prepared combat context. */
+export function evaluateDamageQueryPrepared(
+  prepared: PreparedCombatContext,
+  request: DamageQuery,
+  options: Pick<FormulaEvaluationOptions, 'limits'> & {
+    attributeReader?: BoundAttributeReader;
+    feasibility?: CalculationFeasibility[];
+  } = {},
+): StructuredDamageEvaluation {
+  const runtime: DefinitionRef = { namespace: 'builtin', id: 'runtime.damage-query' };
+  const session = new CalculationSession(runtime), outputs: StructuredDamageOutput[] = [], requiredInputs: RequiredInput[] = [];
+  const values: Record<string, EvaluatedValue> = Object.create(null) as Record<string, EvaluatedValue>;
+  let eventId: string | null = null;
+  let feasibility = options.feasibility ? [...options.feasibility] : [checkInventoryFeasibility(undefined)];
+  const finish = (total: EvaluatedValue): StructuredDamageEvaluation => {
+    const result = session.finish({ ...values, 'event-total': total });
+    const diagnostics = result.diagnostics.map(diagnostic => ({ ...diagnostic, affectedOutputIds: diagnostic.affectedOutputIds.filter(id => id !== 'event-total') }));
+    for (const output of outputs) output.diagnosticIds = diagnostics.flatMap((diagnostic, index) => diagnostic.affectedOutputIds.includes(output.id) ? [`diagnostic-${index + 1}`] : []);
+    return {
+      execution: result.execution,
+      outputs,
+      events: eventId === null ? [] : [{ eventId, outputIds: outputs.map(output => output.outputId), total }],
+      totals: { all: total, objective: total },
+      feasibility,
+      trace: result.trace,
+      diagnostics,
+      requiredInputs,
+      ...(result.assumptions?.length ? { assumptions: result.assumptions } : {}),
+      work: result.work,
+    };
+  };
+  const invalid = (code: CalculationDiagnostic['code'], pointer: string, message: string) => finish(session.invalid(undefined, 'query', pointer, message, code));
+  for (const key of ['visits', 'depth', 'trace'] as const) {
+    const limit = options.limits?.[key];
+    if (limit !== undefined) {
+      if (!Number.isSafeInteger(limit) || limit < (key === 'trace' ? 3 : 1) || limit > session.limits[key]) {
+        return invalid('invalid-range', '/limits/' + key, '事件执行预算无效。');
+      }
+      session.limits[key] = limit;
+    }
+  }
+  const { program, data, context, validation } = prepared;
+  if (validation.diagnostics.length) return invalid(validation.diagnostics[0].code, validation.diagnostics[0].jsonPointer, validation.diagnostics[0].message);
+  eventId = request.kind === 'event' ? request.eventId : request.output.eventId;
+  const event = context.events.find(candidate => candidate.id === eventId);
+  if (!event) return invalid('stale-reference', '/eventId', '事件引用已失效。');
+  const occurrences = request.kind === 'event' ? request.outputs : [request.output];
+  const actorIds = new Set(context.actors.map(actor => actor.id));
+  if (event.kind === 'capture' && occurrences.length) return invalid('invalid-range', '/eventId', '独立捕获记录不能携带伤害输出。');
+  if (request.inventoryAllocations?.some(allocation => !actorIds.has(allocation.actorId))) {
+    return invalid('stale-reference', '/inventoryAllocations', '装备占用引用了不存在的队员。');
+  }
+  if (!options.feasibility) {
+    feasibility = [checkInventoryFeasibility(request.inventoryAllocations)];
+    if (feasibility[0].status === 'pass' && context.actors.some(actor => !request.inventoryAllocations?.some(allocation => allocation.actorId === actor.id))) {
+      feasibility[0].status = 'unknown';
+    }
+  }
+  for (const occurrence of occurrences) {
+    session.enter(undefined, occurrence.outputId, 1);
+    const id = JSON.stringify([occurrence.eventId, occurrence.outputId]), computation = occurrence.computation;
+    if (!data.damageFamilies.includes(occurrence.family)) return invalid('missing-dependency', '/outputs', '输出引用了未声明的伤害族。');
+    if (occurrence.actorId !== null && !actorIds.has(occurrence.actorId) || occurrence.contributorIds.some(actorId => !actorIds.has(actorId))) {
+      return invalid('stale-reference', '/outputs', '输出归属或参与队员引用已失效。');
+    }
+    if (computation.kind === 'formula' && (event.targetIds !== null && !event.targetIds.includes(computation.frame.targetId)
+      || event.actorId !== null && event.actorId !== occurrence.actorId
+      || event.reactionId !== undefined && event.reactionId !== computation.frame.hit?.reactionId
+      || computation.frame.hit?.origin !== 'reaction' && (event.skillId !== undefined && event.skillId !== computation.frame.hit?.skillId
+        || event.hitId !== undefined && event.hitId !== computation.frame.hit?.hitId
+        || event.category !== undefined && event.category !== computation.frame.hit?.category))) {
+      return invalid('conflicting-definition', '/outputs', '输出读取帧与已确认事件事实冲突。');
+    }
+    if (computation.kind === 'bound-aggregate' && computation.request.contributors.some(({ frame, rankFrame }) => [frame, ...rankFrame ? [rankFrame] : []].some(read =>
+      read.eventId !== occurrence.eventId || read.hit?.family !== occurrence.family || read.hit.origin !== 'reaction'
+      || event.targetIds !== null && !event.targetIds.includes(read.targetId)
+      || event.reactionId !== undefined && event.reactionId !== read.hit.reactionId))) {
+      return invalid('conflicting-definition', '/outputs', '聚合贡献者读取帧与反应事件不一致。');
+    }
+    const reference = computation.kind === 'formula' ? computation.invocation.formula : computation.request.definition;
+    let value: EvaluatedValue, stages: FormulaEvaluation['stages'] = [], aggregation: StructuredDamageOutput['aggregation'];
+    const visits = session.limits.visits - session.visits, trace = session.limits.trace - session.trace.length - 3;
+    if (session.budgetValue || visits < 1 || trace < (computation.kind === 'formula' ? 2 : 3)) {
+      value = session.budget(undefined, occurrence.outputId, '事件输出达到共享预算。', trace < 2);
+    } else {
+      const result = computation.kind === 'formula'
+        ? evaluatePreparedBoundFormula(prepared, computation.invocation, computation.frame, {
+          limits: { visits, trace, depth: session.limits.depth },
+          attributeReader: options.attributeReader,
+        })
+        : computation.kind === 'bound-aggregate'
+          ? evaluateBoundAggregatePrepared(prepared, computation.request, {
+            limits: { visits, depth: session.limits.depth, trace },
+            attributeReader: options.attributeReader,
+          })
+          : evaluateAggregate(program, computation.request, { limits: { visits, depth: session.limits.depth, trace } });
+      const rebase = absorb(session, result, occurrence.outputId, occurrence.eventId);
+      const rawValue = 'value' in result ? result.value : result.outputs[computation.kind === 'formula' ? computation.invocation.output : 'value'] ?? result.outputs.invalid;
+      value = rebase(rawValue);
+      if ('stages' in result) stages = result.stages.map(stage => ({ ...stage, value: rebase(stage.value) }));
+      if ('states' in result) aggregation = { states: result.states };
+      requiredInputs.push(...result.requiredInputs.map(required => ({ ...required, scope: id + ':' + required.scope, requiredBy: required.requiredBy.length ? [id] : [] })));
+    }
+    values[id] = value;
+    outputs.push({
+      id,
+      eventId: occurrence.eventId,
+      outputId: occurrence.outputId,
+      actorId: occurrence.actorId,
+      contributorIds: occurrence.contributorIds,
+      family: occurrence.family,
+      computation: { kind: computation.kind, definition: reference },
+      value,
+      stages,
+      diagnosticIds: [],
+      ...(aggregation ? { aggregation } : {}),
+      execution: value.state === 'known' ? 'complete' : value.state === 'unknown' ? 'partial' : 'invalid',
+    });
+  }
+  const failed = session.inherit(undefined, 'event-total', Object.values(values));
+  if (failed) return finish(failed);
+  let total = 0;
+  for (const output of outputs) {
+    const exhausted = session.enter(undefined, 'event-total', 1);
+    if (exhausted) return finish(exhausted);
+    if (output.value.state !== 'known' || output.value.value.kind !== 'quantity' || output.value.value.unit !== 'damage') {
+      return invalid('unit-mismatch', '/outputs', '事件伤害输出必须为damage数量。');
+    }
+    total += output.value.value.value;
+  }
+  return finish(session.known(undefined, 'event-total', { kind: 'quantity', unit: 'damage', value: total }, outputs.map(output => output.value.traceId)));
+}
+
+/** Evaluate only the explicit occurrences of this event. Source-event edges do not add damage a second time. */
+export function evaluateDamageQuery(
+  program: CompiledCalculation,
+  contextInput: unknown,
+  queryInput: unknown,
+  options: Pick<FormulaEvaluationOptions, 'limits'> & { attributeReader?: BoundAttributeReader } = {},
+): StructuredDamageEvaluation {
+  const runtime: DefinitionRef = { namespace: 'builtin', id: 'runtime.damage-query' };
+  const session = new CalculationSession(runtime);
+  const feasibility = [checkInventoryFeasibility(undefined)];
+  const invalid = (code: CalculationDiagnostic['code'], pointer: string, message: string): StructuredDamageEvaluation => {
+    const total = session.invalid(undefined, 'query', pointer, message, code);
+    const result = session.finish({ 'event-total': total });
+    return {
+      execution: result.execution,
+      outputs: [],
+      events: [],
+      totals: { all: total, objective: total },
+      feasibility,
+      trace: result.trace,
+      diagnostics: result.diagnostics.map(diagnostic => ({ ...diagnostic, affectedOutputIds: diagnostic.affectedOutputIds.filter(id => id !== 'event-total') })),
+      requiredInputs: [],
+      work: result.work,
+    };
+  };
+  const structural = [contextInput, queryInput].flatMap(input => inspectCalculationStructure(input));
+  if (structural.length) {
+    structural.forEach(diagnostic => session.report(diagnostic.code, diagnostic.jsonPointer, diagnostic.message));
+    return invalid(structural[0].code, structural[0].jsonPointer, structural[0].message);
+  }
+  const query = damageQuerySchema.safeParse(queryInput), parsedContext = combatContextSchema.safeParse(contextInput), data = compiledData(program);
+  if (!query.success || !parsedContext.success || !data) {
+    for (const [prefix, parsed] of [['query', query], ['context', parsedContext]] as const) {
+      if (!parsed.success) {
+        for (const issue of parsed.error.issues) session.report('invalid-range', '/' + prefix + calculationJsonPointer(issue.path), issue.message);
+      }
+    }
+    return invalid('invalid-range', '', '事件请求、上下文或编译程序无效。');
+  }
+  const validation = validateContextDefinitions(data, parsedContext.data);
+  return evaluateDamageQueryPrepared({ program, data, context: parsedContext.data, validation }, query.data, options);
+}
+
+export function selectCalculationValue(evaluation: StructuredDamageEvaluation, input: unknown): {
+  execution: FormulaEvaluation['execution']; value: EvaluatedValue | null; diagnostics: CalculationDiagnostic[];
+} {
+  const structure = inspectCalculationStructure(input);
+  if (structure.length) return { execution: 'invalid', value: null, diagnostics: structure };
+  const parsed = calculationSelectionSchema.safeParse(input);
+  const selection = parsed.success ? parsed.data : undefined;
+  const output = selection?.kind === 'output' ? evaluation.outputs.find(candidate => candidate.eventId === selection.eventId && candidate.outputId === selection.outputId) : undefined;
+  const value = selection?.kind === 'event-total' ? evaluation.events.find(event => event.eventId === selection.eventId)?.total : output?.value;
+  if (!selection || !value) {
+    return {
+      execution: 'invalid',
+      value: null,
+      diagnostics: [{
+        code: selection ? 'stale-reference' : 'invalid-range',
+        severity: 'error',
+        jsonPointer: '/selection',
+        affectedOutputIds: [],
+        message: '计算结果选择缺失、无效或已失效。',
+      }],
+    };
+  }
+  return {
+    execution: value.state === 'known' ? 'complete' : value.state === 'unknown' ? 'partial' : 'invalid',
+    value,
+    diagnostics: evaluation.diagnostics.filter(diagnostic => selection.kind === 'event-total' || output && diagnostic.affectedOutputIds.includes(output.id)),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Prepared evaluator
+// ---------------------------------------------------------------------------
+
 export interface PreparedBoundEvaluation {
   reset(): void;
   setEffectRevisions(revisions: CombatContext['effectRevisions']): void;
@@ -343,24 +845,35 @@ export function prepareBoundEvaluator(
     attributeReader?: BoundAttributeReader;
     checkAttributes?: readonly DefinitionRef[];
     excludeOffPanel?: boolean;
+    trusted?: boolean;
   } = {},
-  validation?: ReturnType<typeof validateContextDefinitions>,
+  validation?: ContextValidation,
 ): PreparedBoundEvaluation | null {
   const data = compiledData(program);
   if (!data) return null;
-  if ((invocationInput && inspectCalculationStructure(invocationInput).length) || inspectCalculationStructure(frameInput).length) return null;
-  const parsedInvocation = invocationInput ? boundFormulaSchema.safeParse(invocationInput) : null;
-  const parsedFrame = combatFrameSchema.safeParse(frameInput);
-  if ((parsedInvocation && !parsedInvocation.success) || !parsedFrame.success) return null;
-  const fallbackRef: DefinitionRef = { namespace: 'builtin', id: 'runtime.attribute-read' };
-  const invocation = parsedInvocation ? parsedInvocation.data : { formula: fallbackRef, bindings: {}, output: 'attributes', captures: [] };
-  const frame = parsedFrame.data;
+  let invocation: BoundFormula;
+  let frame: CombatFrame;
+  let hasInvocation = invocationInput !== null;
+  if (options.trusted) {
+    const fallbackRef: DefinitionRef = { namespace: 'builtin', id: 'runtime.attribute-read' };
+    invocation = invocationInput ?? { formula: fallbackRef, bindings: {}, output: 'attributes', captures: [] };
+    frame = frameInput;
+  } else {
+    if ((invocationInput && inspectCalculationStructure(invocationInput).length) || inspectCalculationStructure(frameInput).length) return null;
+    const parsedInvocation = invocationInput ? boundFormulaSchema.safeParse(invocationInput) : null;
+    const parsedFrame = combatFrameSchema.safeParse(frameInput);
+    if ((parsedInvocation && !parsedInvocation.success) || !parsedFrame.success) return null;
+    const fallbackRef: DefinitionRef = { namespace: 'builtin', id: 'runtime.attribute-read' };
+    invocation = parsedInvocation ? parsedInvocation.data : { formula: fallbackRef, bindings: {}, output: 'attributes', captures: [] };
+    frame = parsedFrame.data;
+    hasInvocation = Boolean(parsedInvocation);
+  }
   const contextValidation = validation ?? validateContextDefinitions(data, context);
   if (contextValidation.diagnostics.length) return null;
   const session = new CalculationSession(invocation.formula, true);
   if (!applyLimits(session, options.limits)) return null;
   let valid = true;
-  if (parsedInvocation) {
+  if (hasInvocation) {
     validateBoundFormula(data, invocation, () => { valid = false; });
     if (frame.hit && !data.damageFamilies.includes(frame.hit.family)) return null;
   }
@@ -375,8 +888,8 @@ export function prepareBoundEvaluator(
     instance: null,
     ...(options.excludeOffPanel ? { excludeOffPanel: true } : {}),
   };
-  if (parsedInvocation && hasMultipleOnField(evaluator, context, initialReadFrame)) return null;
-  const compiledFormula = parsedInvocation ? data.formulas.get(fastDefinitionKey(invocation.formula))! : undefined;
+  if (hasInvocation && hasMultipleOnField(evaluator.factStore, context, initialReadFrame)) return null;
+  const compiledFormula = hasInvocation ? data.formulas.get(fastDefinitionKey(invocation.formula))! : undefined;
   const predicateOrigin = compiledFormula && invocation.predicate ? originOf(compiledFormula.definition, '/invocation/predicate') : undefined;
   const predicateFrame = { ...initialReadFrame, ignorePresets: true };
   const outputType = compiledFormula?.definition.outputs[invocation.output].type;
@@ -400,7 +913,7 @@ export function prepareBoundEvaluator(
     reset,
     setEffectRevisions,
     evaluateFormula(): EvaluatedValue {
-      if (!parsedInvocation || !outputType) return session.invalid(undefined, 'formula', '/invocation', '未绑定可求值的伤害公式。', 'missing-dependency');
+      if (!hasInvocation || !outputType) return session.invalid(undefined, 'formula', '/invocation', '未绑定可求值的伤害公式。', 'missing-dependency');
       reset();
       if (invocation.predicate) {
         const active = evaluator.binding(invocation.predicate, predicateFrame, predicateOrigin!, 0);
@@ -428,12 +941,24 @@ export function prepareBoundEvaluator(
 
 type Hit = NonNullable<ReturnType<typeof findBuildHit>>['hit'];
 
-export function resolveCombatHitElement(program: CompiledCalculation, context: CombatContext, frame: CombatFrame,
-  hit: Hit, family: string, normalTalent: boolean, build: StructuredBuild | undefined, builds: Iterable<StructuredBuild>) {
+export function resolveCombatHitElement(
+  prepared: PreparedCombatContext,
+  frame: CombatFrame,
+  hit: Hit,
+  family: string,
+  normalTalent: boolean,
+  build: StructuredBuild | undefined,
+  builds: Iterable<StructuredBuild>,
+) {
+  const { context } = prepared;
   let infused: boolean | undefined;
   if (hit.infusion?.minConstellation && (build?.constellation ?? 0) < hit.infusion.minConstellation) infused = false;
   else if (hit.infusion) {
-    const read = evaluateCombatBindings(program, context, { infused: { kind: 'fact', scope: 'owner', key: hit.infusion.fact, type: { kind: 'boolean' } } }, frame).outputs.infused;
+    const read = evaluatePreparedBindings(
+      prepared,
+      { infused: { kind: 'fact', scope: 'owner', key: hit.infusion.fact, type: { kind: 'boolean' } } },
+      frame,
+    ).outputs.infused;
     if (read?.state === 'known' && read.value.kind === 'boolean') infused = read.value.value;
     else infused = false;
   }
@@ -494,26 +1019,17 @@ export function checkInventoryFeasibility(input: unknown): CalculationFeasibilit
     claims.set(key, claim);
   }
   const conflicts = [...claims.values()].filter(claim => claim.actorIds.length > 1);
-  return { category: 'inventory-allocation', status: conflicts.length ? 'conflict' : missing ? 'unknown' : 'pass',
-    actorIds: [...new Set(conflicts.length ? conflicts.flatMap(claim => claim.actorIds) : parsed.data.map(allocation => allocation.actorId))], itemRefs: conflicts,
-    diagnostics: conflicts.map(claim => ({ code: 'inventory-conflict', severity: 'error', jsonPointer: '/inventoryAllocations', affectedOutputIds: [],
-      message: `库存物品重复占用：${claim.accountId}/${claim.itemId}；队员：${claim.actorIds.join('、')}` })) };
-}
-
-// ---------------------------------------------------------------------------
-// Shared evaluation result absorption helper
-// ---------------------------------------------------------------------------
-
-/** Rebase diagnostics, trace nodes, assumptions, and visit counts from a child evaluation into the parent session. */
-export function absorb(session: CalculationSession, result: FormulaEvaluation | AggregateEvaluation, scope: string, eventId: string): (value: EvaluatedValue) => EvaluatedValue {
-  const reasons = new Map(result.diagnostics.map((diagnostic, index) => [`diagnostic-${index + 1}`, session.report(diagnostic.code,
-    '/outputs' + calculationJsonPointer([scope]) + diagnostic.jsonPointer, diagnostic.message, diagnostic.nodeId, eventId)]));
-  const traceIds = new Map(result.trace.map((node, index) => [node.id, `trace-${session.trace.length + index + 1}`]));
-  session.trace.push(...result.trace.map(node => ({ ...node, id: traceIds.get(node.id)!, dependencies: node.dependencies.map(id => traceIds.get(id)!) })));
-  if ('assumptions' in result && result.assumptions?.length) {
-    for (const assumption of result.assumptions) session.assume(assumption);
-  }
-  session.visits += result.work.visits;
-  return value => value.state === 'known' ? { ...value, traceId: traceIds.get(value.traceId)! }
-    : { ...value, traceId: traceIds.get(value.traceId)!, reasons: value.reasons.map(reason => reasons.get(reason)!) };
+  return {
+    category: 'inventory-allocation',
+    status: conflicts.length ? 'conflict' : missing ? 'unknown' : 'pass',
+    actorIds: [...new Set(conflicts.length ? conflicts.flatMap(claim => claim.actorIds) : parsed.data.map(allocation => allocation.actorId))],
+    itemRefs: conflicts,
+    diagnostics: conflicts.map(claim => ({
+      code: 'inventory-conflict',
+      severity: 'error',
+      jsonPointer: '/inventoryAllocations',
+      affectedOutputIds: [],
+      message: `库存物品重复占用：${claim.accountId}/${claim.itemId}；队员：${claim.actorIds.join('、')}`,
+    })),
+  };
 }

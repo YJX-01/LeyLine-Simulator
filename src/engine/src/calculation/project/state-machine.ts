@@ -1,9 +1,9 @@
 import { calculationJsonPointer, combatContextSchema, definitionKey, inspectCalculationStructure, stateMachineRequestSchema, valueMatchesType,
   type ActionStateSegment, type ActionStateVariableInfo, type CalculationDiagnosticCode, type CalculationFactFrame, type CombatFrame, type EvaluatedValue,
-  type FormulaEvaluation, type Project, type RequiredInput, type StateValueSource, type StateVariable, type Value } from '@leyline/schema';
+  type FormulaEvaluation, type Project, type RequiredInput, type StateMachineRequest, type StateValueSource, type StateVariable, type Value } from '@leyline/schema';
 import { calculationBudgets, compiledData, type CompiledCalculation } from '../core/compile';
 import { CalculationSession } from '../core/interpret';
-import { interpretBoundFormula, validateContextDefinitions } from '../runtime/context';
+import { evaluatePreparedBoundFormula, validateContextDefinitions, type PreparedCombatContext } from '../runtime/context';
 import { eventMatches } from '../runtime/effects';
 
 interface StateMachineEvaluation extends FormulaEvaluation {
@@ -39,12 +39,14 @@ export function hasDefaultActionState({ actions, startMs, initial }: NonNullable
   });
 }
 
-/** Consume explicit events once. Timers, individual stack expiry and phase snapshots are owned by this run. */
-export function evaluateStateMachine(program: CompiledCalculation, contextInput: unknown, input: unknown,
-  options: { limits?: { visits?: number; depth?: number; trace?: number } } = {}): StateMachineEvaluation {
-  const structure = [contextInput, input].flatMap(value => inspectCalculationStructure(value));
-  const parsed = stateMachineRequestSchema.safeParse(structure.length ? undefined : input), parsedContext = combatContextSchema.safeParse(structure.length ? undefined : contextInput);
-  const session = new CalculationSession(parsed.success ? parsed.data.definition : { namespace: 'builtin', id: 'runtime.invalid-state' });
+/** Consume explicit events once against a pre-validated combat context. Timers, individual stack expiry and phase snapshots are owned by this run. */
+export function evaluateStateMachinePrepared(
+  prepared: PreparedCombatContext,
+  request: StateMachineRequest,
+  options: { limits?: { visits?: number; depth?: number; trace?: number } } = {},
+): StateMachineEvaluation {
+  const { data, context, validation } = prepared;
+  const session = new CalculationSession(request.definition);
   const outputs: FormulaEvaluation['outputs'] = Object.create(null) as FormulaEvaluation['outputs'], stateFrames: CalculationFactFrame[] = [];
   const variables: ActionStateVariableInfo[] = [], segments: ActionStateSegment[] = [];
   const externalRequired: { input: RequiredInput; reasons: Set<string> }[] = [];
@@ -57,18 +59,12 @@ export function evaluateStateMachine(program: CompiledCalculation, contextInput:
     outputs.invalid = session.invalid(undefined, 'invalid', pointer, message, code);
     return finish();
   };
-  if (structure.length) return invalid(structure[0].code, structure[0].jsonPointer, structure[0].message);
-  if (!parsed.success || !parsedContext.success) {
-    const error = !parsed.success ? parsed.error : !parsedContext.success ? parsedContext.error : null;
-    return invalid('invalid-range', calculationJsonPointer(error!.issues[0].path), error!.issues[0].message);
-  }
-  const request = parsed.data, context = parsedContext.data, data = compiledData(program), machine = data?.stateMachines.get(definitionKey(request.definition));
-  if (!data || !machine) return invalid('missing-dependency', '/definition', '状态机的精确版本不可用。');
+  const machine = data.stateMachines.get(definitionKey(request.definition));
+  if (!machine) return invalid('missing-dependency', '/definition', '状态机的精确版本不可用。');
   const owner = context.actors.find(actor => actor.id === request.ownerId);
   if (!owner || !context.targets.some(target => target.id === request.targetId)) return invalid('stale-reference', '/ownerId', '状态机队员或目标引用已失效。');
   const { ascension, constellation } = owner;
   if (ascension === null || constellation === null) return invalid('missing-dependency', '/ownerId', '动作状态需要队员的突破和命座。');
-  const validation = validateContextDefinitions(data, context);
   if (validation.diagnostics.length) return invalid(validation.diagnostics[0].code, validation.diagnostics[0].jsonPointer, validation.diagnostics[0].message);
   for (const key of ['visits', 'depth', 'trace'] as const) {
     const limit = options.limits?.[key];
@@ -169,7 +165,12 @@ export function evaluateStateMachine(program: CompiledCalculation, contextInput:
     }
     const visits = session.limits.visits - session.visits, trace = session.limits.trace - session.trace.length - 1;
     if (visits < 1 || trace < 2) return session.budget(origin, key, '状态公式达到共享预算。', trace < 2);
-    const result = interpretBoundFormula(program, context, source.invocation, frameAt(event, phase), { limits: { visits, trace, depth: session.limits.depth } }, { context, validation });
+    const result = evaluatePreparedBoundFormula(
+      prepared,
+      source.invocation,
+      frameAt(event, phase),
+      { limits: { visits, trace, depth: session.limits.depth }, validateInvocation: false },
+    );
     const prefix = `state-binding-${++calls}:`, reasons = new Map(result.diagnostics.map((diagnostic, index) => [
       `diagnostic-${index + 1}`,
       session.report(diagnostic.code, diagnostic.jsonPointer, diagnostic.message, diagnostic.nodeId, event.id),
@@ -472,4 +473,34 @@ export function evaluateStateMachine(program: CompiledCalculation, contextInput:
   }
   if (session.budgetValue) outputs.budget = session.budgetValue;
   return finish();
+}
+
+/** Consume explicit events once. Timers, individual stack expiry and phase snapshots are owned by this run. */
+export function evaluateStateMachine(
+  program: CompiledCalculation,
+  contextInput: unknown,
+  input: unknown,
+  options: { limits?: { visits?: number; depth?: number; trace?: number } } = {},
+): StateMachineEvaluation {
+  const structure = [contextInput, input].flatMap(value => inspectCalculationStructure(value));
+  const parsed = stateMachineRequestSchema.safeParse(structure.length ? undefined : input);
+  const parsedContext = combatContextSchema.safeParse(structure.length ? undefined : contextInput);
+  const invalid = (code: CalculationDiagnosticCode, pointer: string, message: string): StateMachineEvaluation => {
+    const session = new CalculationSession(parsed.success ? parsed.data.definition : { namespace: 'builtin', id: 'runtime.invalid-state' });
+    const outputs: FormulaEvaluation['outputs'] = Object.create(null) as FormulaEvaluation['outputs'];
+    outputs.invalid = session.invalid(undefined, 'invalid', pointer, message, code);
+    const result = session.finish(outputs);
+    return { ...result, stateFrames: [], variables: [], segments: [], requiredInputs: result.requiredInputs };
+  };
+  if (structure.length) return invalid(structure[0].code, structure[0].jsonPointer, structure[0].message);
+  if (!parsed.success || !parsedContext.success) {
+    const error = !parsed.success ? parsed.error : !parsedContext.success ? parsedContext.error : null;
+    return invalid('invalid-range', calculationJsonPointer(error!.issues[0].path), error!.issues[0].message);
+  }
+  const request = parsed.data, context = parsedContext.data, data = compiledData(program);
+  if (!data || !data.stateMachines.has(definitionKey(request.definition))) {
+    return invalid('missing-dependency', '/definition', '状态机的精确版本不可用。');
+  }
+  const validation = validateContextDefinitions(data, context);
+  return evaluateStateMachinePrepared({ program, data, context, validation }, request, options);
 }

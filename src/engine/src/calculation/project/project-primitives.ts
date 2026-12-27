@@ -9,6 +9,7 @@ import {
   findBuildHit,
   millisecondsSchema,
   projectReactionSchema,
+  subjectFacts,
   type Build,
   type CalculationBundle,
   type CalculationFact,
@@ -55,6 +56,28 @@ export function nextTimelineRecordId(project: Project): string {
   let index = used.size + 1;
   while (used.has(`record-${index}`)) index++;
   return `record-${index}`;
+}
+
+/** Compare two timeline records by timeMs, order, and code-unit ID ordering. */
+export function compareTimelineRecords(
+  a: { timeMs: number; order: number; id: string },
+  b: { timeMs: number; order: number; id: string },
+): number {
+  return a.timeMs - b.timeMs || a.order - b.order || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+}
+
+/** Determine whether a damage record should proceed, evaluate to zero, or stay unknown based on target counts. */
+export function checkHitOutcome(record: Project['timeline'][number]): 'proceed' | 'zero' | 'unknown' {
+  if (!record.damage) return 'proceed';
+  const facts = { ...record.facts, ...subjectFacts(record.damage.facts, { kind: 'event' }) };
+  const hit = facts.targetsHit?.value;
+  const damaged = facts.targetsDamaged?.value;
+  const zero = (hit?.kind === 'quantity' && hit.value === 0)
+    || (damaged?.kind === 'quantity' && damaged.value === 0);
+  if (zero) return 'zero';
+  const unknown = (facts.targetsHit && hit === null && !(damaged?.kind === 'quantity' && damaged.value > 0))
+    || (facts.targetsDamaged && damaged === null);
+  return unknown ? 'unknown' : 'proceed';
 }
 
 function nextTimelineOrder(project: Project): number {

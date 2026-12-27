@@ -8,7 +8,6 @@ import {
   hitEventFactIssues,
   isTransformative,
   statKeys,
-  subjectFacts,
   type ArtifactItem,
   type ArtifactMainTable,
   type AttributePanel,
@@ -19,11 +18,17 @@ import {
 import { authoredHit, ordinaryHitInvocation } from '@leyline/schema/hit-bindings';
 import { onFieldActor } from '../../calculation/runtime/build-context';
 import { calculationBudgets, type CompiledData } from '../../calculation/core/compile';
-import type { ProjectRuntime } from '../../calculation/project/project';
-import { buildProjectFrame, evaluateSceneHit, reactionOccurrence } from '../../calculation/project/project-eval';
-import { evaluateBoundAggregate } from '../../calculation/runtime/aggregate';
 import {
-  evaluateCombatBindings,
+  buildProjectFrame,
+  evaluateSceneHit,
+  reactionOccurrence,
+  runtimePreparedContext,
+  type ProjectRuntime,
+} from '../../calculation/project/project-eval';
+import { checkHitOutcome } from '../../calculation/project/project-primitives';
+import {
+  evaluateBoundAggregatePrepared,
+  evaluatePreparedBindings,
   prepareBoundEvaluator,
   resolveCombatHitElement,
   validateContextDefinitions,
@@ -151,19 +156,6 @@ export function emptyPanel(): AttributePanel {
   };
 }
 
-export function checkHitOutcome(record: RecordEntry): 'proceed' | 'zero' | 'unknown' {
-  if (!record.damage) return 'proceed';
-  const eventFacts = { ...record.facts, ...subjectFacts(record.damage.facts, { kind: 'event' }) };
-  const hitCount = eventFacts.targetsHit?.value;
-  const damaged = eventFacts.targetsDamaged?.value;
-  const zero = (hitCount?.kind === 'quantity' && hitCount.value === 0)
-    || (damaged?.kind === 'quantity' && damaged.value === 0);
-  if (zero) return 'zero';
-  const unknown = (eventFacts.targetsHit && hitCount === null && !(damaged?.kind === 'quantity' && damaged.value > 0))
-    || (eventFacts.targetsDamaged && damaged === null);
-  return unknown ? 'unknown' : 'proceed';
-}
-
 export function applyForcedCritMode(record: RecordEntry, mode: AnalysisCritMode | undefined): RecordEntry {
   if (!mode) return record;
   if (record.damage) {
@@ -237,7 +229,7 @@ export function buildHitEvaluator(
         runtime.context,
         computation.invocation,
         computation.frame,
-        { limits: { trace: calculationBudgets.trace - 2 } },
+        { limits: { trace: calculationBudgets.trace - 2 }, trusted: true },
         validation,
       );
       if (!prepared) return null;
@@ -249,9 +241,8 @@ export function buildHitEvaluator(
     }
     if (computation.kind === 'bound-aggregate') {
       return () => {
-        const result = evaluateBoundAggregate(
-          runtime.team.program,
-          runtime.context,
+        const result = evaluateBoundAggregatePrepared(
+          runtimePreparedContext(runtime),
           computation.request,
           { limits: { trace: calculationBudgets.trace - 2 } },
         );
@@ -316,22 +307,23 @@ export function buildHitEvaluator(
       ?? runtime.context.events.find(event => event.id === requestFrame.eventId)?.facts[hit.coordinated.readyFact])?.value;
     if (!(ready?.kind === 'boolean' && !ready.value)) missingBranch = 'onField';
   }
-  const selection = resolveCombatHitElement(
-    runtime.team.program,
-    runtime.context,
-    observedFrame,
-    hit,
-    selectedFamily,
-    skill?.category === 'normal',
-    build,
-    runtime.builds.values(),
-  );
+  const preparedContext = runtimePreparedContext(runtime);
+  const selection = !hit.coordinated && frame.hit && frame.hit.family === selectedFamily
+    ? { element: frame.hit.element, missing: undefined, missingInfusion: undefined }
+    : resolveCombatHitElement(
+      preparedContext,
+      observedFrame,
+      hit,
+      selectedFamily,
+      skill?.category === 'normal',
+      build,
+      runtime.builds.values(),
+    );
   missingBranch ??= selection.missingInfusion;
   if (selection.missing) {
     const predicate = hit.damage.ordinary?.predicate;
-    const gate = predicate && evaluateCombatBindings(
-      runtime.team.program,
-      runtime.context,
+    const gate = predicate && evaluatePreparedBindings(
+      preparedContext,
       { gate: predicate },
       observedFrame,
     ).outputs.gate;
@@ -410,7 +402,7 @@ export function buildHitEvaluator(
     evalContext,
     invocation,
     resolvedFrame,
-    { limits: { trace: calculationBudgets.trace - 2 } },
+    { limits: { trace: calculationBudgets.trace - 2 }, trusted: true },
     validation,
   );
   if (!prepared) return null;

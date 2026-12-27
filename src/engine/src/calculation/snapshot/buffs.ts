@@ -30,7 +30,6 @@ import {
 import {
   buildRecipientIdentity,
   calculationEffectInstanceId,
-  classifyEffectRecipientScope,
   effectRecipientMatches,
   grantedBuildEffects,
   grantedGleamEffects,
@@ -425,11 +424,6 @@ export function disableCalculatorBuff(
     else if (req.value.kind === 'enum') resetSetting(req.key, req.subject, 'enum');
   }
   if (item.controls.stacks) resetSetting(item.controls.stacks.key, item.controls.stacks.subject, 'quantity');
-}
-
-/** Classify a buff's recipient scope into normalized display categories (`owner`, `team`, `on-field`, `target`, `specific`). */
-export function resolveBuffRecipientScope(effect: EffectDefinition, bundle: CalculationBundle): BuffRecipientScope {
-  return classifyEffectRecipientScope(effect, bundle);
 }
 
 /** Return the null-source instance ID counterpart for an event-triggered effect instance ID. */

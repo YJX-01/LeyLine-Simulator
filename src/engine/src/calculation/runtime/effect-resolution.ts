@@ -35,8 +35,137 @@ type FormulaTemplateLookup = (ref: DefinitionRef) => CompiledFormula['configurat
 const baselineOneFacts = new Set(['hpRatio', 'targetHpRatio', 'targetsHit', 'targetsDamaged', 'nearbyEnemies']);
 const inactiveEnumLabels = new Set(['none', '无效果', '未生效', '未触发']);
 
-const own = <T>(record: Record<string, T>, key: string): T | undefined =>
+export const own = <T>(record: Record<string, T>, key: string): T | undefined =>
   Object.hasOwn(record, key) ? record[key] : undefined;
+
+export const firstOwn = <T>(primary: Record<string, T>, secondary: Record<string, T>, key: string): T | undefined =>
+  Object.hasOwn(primary, key) ? primary[key] : own(secondary, key);
+
+export const part = (value: string | null | undefined): string =>
+  value == null ? '-' : `${value.length}:${value}`;
+
+export const subjectKey = (subject: CombatContext['factIntervals'][number]['subject'], key: string): string =>
+  subject.kind === 'actor' ? `a:${part(subject.id)}:${part(key)}`
+    : subject.kind === 'target' ? `g:${part(subject.id)}:${part(key)}`
+      : subject.kind === 'team' ? `t:${part(key)}` : `e:${part(key)}`;
+
+export const stateFrameKey = (
+  subject: CombatContext['factIntervals'][number]['subject'],
+  key: string,
+  eventId: string,
+  phase: CombatFrame['phase'],
+): string => `${subjectKey(subject, key)}|${part(eventId)}|${phase}`;
+
+// ---------------------------------------------------------------------------
+// Fact lookup store & readers
+// ---------------------------------------------------------------------------
+
+export interface FactLookupStore {
+  readonly events: ReadonlyMap<string, CombatContext['events'][number]>;
+  readonly intervals: ReadonlyMap<string, CombatContext['factIntervals']>;
+  readonly overrides: ReadonlyMap<string, CalculationFact>;
+  readonly stateFrames: ReadonlyMap<string, CalculationFact>;
+  readonly initialEventId: string;
+  readonly subjects: {
+    readonly team: CombatContext['team'];
+    readonly actors: ReadonlyMap<string, CombatContext['actors'][number]>;
+    readonly targets: ReadonlyMap<string, CombatContext['targets'][number]>;
+  };
+}
+
+function findIntervalFact(
+  store: FactLookupStore,
+  identity: string,
+  key: string,
+  eventId: string,
+): CalculationFact | undefined {
+  const entries = store.intervals.get(identity) ?? [];
+  const timeMs = store.events.get(eventId)!.timeMs;
+  let left = 0;
+  let right = entries.length;
+  while (left < right) {
+    const middle = (left + right) >>> 1;
+    if (entries[middle].startMs <= timeMs) left = middle + 1;
+    else right = middle;
+  }
+  const interval = entries[left - 1];
+  return interval && timeMs < interval.endMs ? interval.facts[key] : undefined;
+}
+
+export function readExplicitFact(
+  store: FactLookupStore,
+  subject: CombatContext['factIntervals'][number]['subject'],
+  key: string,
+  frame: RuntimeReadFrame,
+): CalculationFact | undefined {
+  const identity = subjectKey(subject, key);
+  const override = frame.eventId === store.initialEventId ? store.overrides.get(identity) : undefined;
+  if (override && override.provenance !== 'preset') return override;
+  const recordFact = subjectFacts(store.events.get(frame.eventId)?.subjectFacts, subject)?.[key];
+  return recordFact && recordFact.provenance !== 'preset' ? recordFact : undefined;
+}
+
+export function readIntervalStateFact(
+  store: FactLookupStore,
+  subject: CombatContext['factIntervals'][number]['subject'],
+  key: string,
+  frame: RuntimeReadFrame,
+): CalculationFact | undefined {
+  const intervalFact = findIntervalFact(store, subjectKey(subject, key), key, frame.eventId);
+  return intervalFact && intervalFact.provenance !== 'preset' && intervalFact.provenance !== 'derived'
+    ? intervalFact
+    : undefined;
+}
+
+export function readTargetInputAt(
+  events: ReadonlyMap<string, CombatContext['events'][number]>,
+  target: CombatContext['targets'][number],
+  key: string,
+  frame: RuntimeReadFrame,
+): CalculationFact | undefined {
+  const intervals = target.inputIntervals;
+  if (!intervals?.length) return undefined;
+  const event = events.get(frame.eventId);
+  if (!event) return undefined;
+  const timeMs = event.timeMs;
+  for (let i = 0; i < intervals.length; i++) {
+    const interval = intervals[i];
+    if (interval.startMs <= timeMs && timeMs < interval.endMs) {
+      const hit = own(interval.inputs, key);
+      if (hit) return hit;
+    }
+  }
+  return undefined;
+}
+
+export function readScopedFact(
+  store: FactLookupStore,
+  subject: CombatContext['factIntervals'][number]['subject'],
+  key: string,
+  frame: RuntimeReadFrame,
+): CalculationFact | undefined {
+  const identity = subjectKey(subject, key);
+  const override = frame.eventId === store.initialEventId ? store.overrides.get(identity) : undefined;
+  if (override && override.provenance !== 'preset') return override;
+  const recordFact = subjectFacts(store.events.get(frame.eventId)?.subjectFacts, subject)?.[key];
+  if (recordFact && recordFact.provenance !== 'preset') return recordFact;
+  const intervalFact = findIntervalFact(store, identity, key, frame.eventId);
+  if (intervalFact && intervalFact.provenance !== 'preset' && intervalFact.provenance !== 'derived') return intervalFact;
+  const eventFrame = store.stateFrames.get(stateFrameKey(subject, key, frame.eventId, frame.phase));
+  if (eventFrame && (!frame.ignorePresets || eventFrame.provenance !== 'preset')) return eventFrame;
+  const resource = subject.kind === 'actor' ? store.events.get(frame.eventId)?.derivedStates?.[frame.phase][subject.id]?.[key] : undefined;
+  if (resource && resource.provenance !== 'preset') return resource;
+  if (intervalFact && (!frame.ignorePresets || intervalFact.provenance !== 'preset')) return intervalFact;
+  const baseContainer = subject.kind === 'team'
+    ? store.subjects.team.facts
+    : subject.kind === 'actor'
+      ? store.subjects.actors.get(subject.id)?.facts
+      : store.subjects.targets.get(subject.id)?.facts;
+  const base = baseContainer ? own(baseContainer, key) : undefined;
+  if (base && base.provenance !== 'preset') return base;
+  if (frame.ignorePresets) return undefined;
+  return override ?? recordFact ?? resource ?? base;
+}
 
 export function safeFactFallback(key: string, type: ValueType, bounds?: { min?: number; max?: number }): Value {
   if (type.kind === 'boolean') return { kind: 'boolean', value: false };
@@ -364,10 +493,11 @@ export function resolveInvocationPredicateGate(
   return { kind: 'allow' };
 }
 
-interface FactResolutionFrame extends CombatFrame {
+export interface RuntimeReadFrame extends CombatFrame {
   optionalActivation?: 'predicate' | 'permanent';
   evaluatingStage?: 'predicate' | 'value';
   ignorePresets?: boolean;
+  excludeOffPanel?: boolean;
   excluded: ReadonlySet<string>;
   instance: RuntimeEffectInstance | null;
   confirmedPredicateDefaults?: ReadonlyMap<string, Value>;
@@ -376,25 +506,52 @@ interface FactResolutionFrame extends CombatFrame {
 export interface FactResolutionHost {
   readonly session: CalculationSession;
   readonly initialFrame: CombatFrame;
-  readonly events: ReadonlyMap<string, CombatContext['events'][number]>;
-  readonly overrides: ReadonlyMap<string, CalculationFact>;
+  readonly factStore: FactLookupStore;
   readonly templateOf: FormulaTemplateLookup;
-  subjectKey(subject: CombatContext['factIntervals'][number]['subject'], key: string): string;
-  sourceTime(frame: FactResolutionFrame, origin: TraceOrigin, phase: FactResolutionFrame['phase']): FactResolutionFrame | EvaluatedValue;
+  missing(origin: TraceOrigin, key: string, type: ValueType, scope: string, silent?: boolean): EvaluatedValue;
   readFact(origin: TraceOrigin, key: string, type: ValueType, scope: string, fact: CalculationFact | undefined, silent?: boolean): EvaluatedValue;
-  explicitFact(subject: CombatContext['factIntervals'][number]['subject'], key: string, frame: FactResolutionFrame): CalculationFact | undefined;
-  intervalStateFact(subject: CombatContext['factIntervals'][number]['subject'], key: string, frame: FactResolutionFrame): CalculationFact | undefined;
-  scopedFact(subject: CombatContext['factIntervals'][number]['subject'], key: string, frame: FactResolutionFrame): CalculationFact | undefined;
+}
+
+export function resolveSourceTime(
+  host: Pick<FactResolutionHost, 'factStore' | 'session' | 'missing'>,
+  frame: RuntimeReadFrame,
+  origin: TraceOrigin,
+  phase: RuntimeReadFrame['phase'],
+): RuntimeReadFrame | EvaluatedValue {
+  const silent = Boolean(frame.instance !== null || frame.ignorePresets);
+  const { events } = host.factStore;
+  if (!frame.sourceEventId) {
+    const interval = frame.instance?.buffInterval;
+    if (interval) {
+      const current = events.get(frame.eventId);
+      const parent = interval.parentId ? events.get(interval.parentId) : undefined;
+      if (parent && current) {
+        const order = eventOrder(parent, current);
+        if (order < 0 || order === 0 && !(frame.phase === 'before' && phase === 'after')) return { ...frame, eventId: parent.id, phase };
+      }
+      return { ...frame, phase: phase === 'after' && frame.phase === 'before' ? 'before' : phase };
+    }
+    return host.missing(origin, 'sourceEventId', { kind: 'enum', values: [...events.keys()] }, 'source-event', silent);
+  }
+  const source = events.get(frame.sourceEventId);
+  const current = events.get(frame.eventId);
+  if (!source || !current) return host.session.invalid(origin, 'source-event', '/frame/sourceEventId', '来源事件引用已失效。', 'stale-reference');
+  const order = eventOrder(source, current);
+  if (order > 0 || order === 0 && frame.phase === 'before' && phase === 'after') {
+    return host.session.invalid(origin, 'source-event', '/frame/sourceEventId', '不得读取未来来源事件。', 'invalid-range');
+  }
+  return { ...frame, eventId: source.id, phase };
 }
 
 export function evaluateFactBinding(
   host: FactResolutionHost,
   binding: Extract<CalculationBinding, { kind: 'fact' }>,
-  frame: FactResolutionFrame,
+  frame: RuntimeReadFrame,
   origin: TraceOrigin,
   silentMissing: boolean,
   bounds?: { min?: number; max?: number },
 ): EvaluatedValue {
+  const { factStore } = host;
   const interval = frame.instance?.buffInterval;
   const intervalValue = interval?.facts ? own(interval.facts, binding.key) : undefined;
   const intervalFact: CalculationFact | undefined = intervalValue !== undefined
@@ -416,19 +573,19 @@ export function evaluateFactBinding(
     const { eventId, phase, facts, actorFacts } = host.initialFrame;
     frame = { ...frame, eventId, phase, facts, actorFacts };
   } else if (binding.at === 'source-event') {
-    const source = host.sourceTime(frame, origin, 'before');
+    const source = resolveSourceTime(host, frame, origin, 'before');
     if ('state' in source) return source;
     frame = { ...source, facts: {}, actorFacts: {} };
   }
   if (binding.scope === 'source-event') {
-    const source = host.sourceTime(frame, origin, frame.phase);
+    const source = resolveSourceTime(host, frame, origin, frame.phase);
     if ('state' in source) return source;
-    const sourceFact = applyMissingFactFallback(host.session, nonPreset(own(host.events.get(source.eventId)!.facts, binding.key)), {
+    const sourceFact = applyMissingFactFallback(host.session, nonPreset(own(factStore.events.get(source.eventId)!.facts, binding.key)), {
       key: binding.key, type: binding.type, bounds, subject: 'event:' + source.eventId, allowBuffFallback, allowHitFallback,
     });
     return host.readFact(origin, binding.key, binding.type, 'source-event', sourceFact, silentMissing);
   }
-  const event = host.events.get(frame.eventId)!;
+  const event = factStore.events.get(frame.eventId)!;
   const scope = binding.scope === 'owner' ? frame.ownerId : binding.scope === 'recipient' ? frame.recipientId
     : binding.scope === 'contributor' ? frame.contributorId : binding.scope === 'event-actor' ? event.actorId : binding.scope;
   const subject: CombatContext['factIntervals'][number]['subject'] | undefined = binding.scope === 'query' ? undefined
@@ -439,7 +596,7 @@ export function evaluateFactBinding(
       const hitFact = own(frame.facts, binding.key) ?? own(event.facts, binding.key);
       return hitFact && hitFact.provenance !== 'preset' && hitFact.provenance !== 'derived' ? hitFact : undefined;
     })()
-    : subject ? host.explicitFact(subject, binding.key, frame) : undefined;
+    : subject ? readExplicitFact(factStore, subject, binding.key, frame) : undefined;
   let fact: CalculationFact | undefined;
   if (interval && (explicitOverride || intervalFact)) fact = explicitOverride ?? intervalFact;
   else if (
@@ -453,11 +610,11 @@ export function evaluateFactBinding(
   ) {
     fact = { value: frame.confirmedPredicateDefaults.get('recipient:onField')!, provenance: 'preset', sourceRefs: [] };
   } else if (interval && frame.instance && binding.key === frame.instance.definition.windowFact && binding.type.kind === 'boolean') {
-    fact = (subject ? host.intervalStateFact(subject, binding.key, frame) : undefined)
+    fact = (subject ? readIntervalStateFact(factStore, subject, binding.key, frame) : undefined)
       ?? { value: { kind: 'boolean', value: true }, provenance: 'preset', sourceRefs: [] };
   } else if (interval && frame.evaluatingStage === 'predicate' && frame.confirmedPredicateDefaults?.has(binding.key)) {
-    const existingScoped = subject ? host.scopedFact(subject, binding.key, frame) : undefined;
-    fact = (subject ? host.intervalStateFact(subject, binding.key, frame) : undefined)
+    const existingScoped = subject ? readScopedFact(factStore, subject, binding.key, frame) : undefined;
+    fact = (subject ? readIntervalStateFact(factStore, subject, binding.key, frame) : undefined)
       ?? (existingScoped?.provenance === 'explicit' ? existingScoped : undefined)
       ?? { value: frame.confirmedPredicateDefaults.get(binding.key)!, provenance: 'preset', sourceRefs: [] };
   } else {
@@ -465,16 +622,16 @@ export function evaluateFactBinding(
     fact = binding.scope === 'query'
       ? queryNonPreset(own(frame.facts, binding.key))
         ?? queryNonPreset(own(event.facts, binding.key))
-        ?? host.scopedFact({ kind: 'actor', id: frame.ownerId }, binding.key, frame)
+        ?? readScopedFact(factStore, { kind: 'actor', id: frame.ownerId }, binding.key, frame)
         ?? nonPreset(own(frame.facts, binding.key))
         ?? nonPreset(own(event.facts, binding.key))
-      : subject ? host.scopedFact(subject, binding.key, frame) : undefined;
+      : subject ? readScopedFact(factStore, subject, binding.key, frame) : undefined;
   }
   if (binding.at === 'last-observation' && scope && scope !== 'query' && scope !== 'target' && scope !== 'team') {
     const actorSubject = { kind: 'actor', id: scope } as const;
-    const current = nonPreset(frame.eventId === host.initialFrame.eventId ? host.overrides.get(host.subjectKey(actorSubject, binding.key)) : undefined);
+    const current = nonPreset(frame.eventId === host.initialFrame.eventId ? factStore.overrides.get(subjectKey(actorSubject, binding.key)) : undefined);
     let latest: typeof event | undefined, last: CalculationFact | undefined;
-    for (const recorded of host.events.values()) {
+    for (const recorded of factStore.events.values()) {
       if (eventOrder(recorded, event) > 0) continue;
       const observed = nonPreset(subjectFacts(recorded.subjectFacts, actorSubject)?.[binding.key]);
       if (observed && (!latest || eventOrder(latest, recorded) < 0)) {
@@ -503,26 +660,14 @@ export interface RuntimeEffectContribution {
   value: EvaluatedValue;
 }
 
-export interface RuntimeReadFrame extends CombatFrame {
-  optionalActivation?: 'predicate' | 'permanent';
-  evaluatingStage?: 'predicate' | 'value';
-  ignorePresets?: boolean;
-  excludeOffPanel?: boolean;
-  excluded: ReadonlySet<string>;
-  instance: RuntimeEffectInstance | null;
-  confirmedPredicateDefaults?: ReadonlyMap<string, Value>;
-}
-
 export interface ContributionHost {
   readonly session: CalculationSession;
   readonly context: CombatContext;
   readonly data: CompiledData;
-  readonly actors: ReadonlyMap<string, CombatContext['actors'][number]>;
-  readonly events: ReadonlyMap<string, CombatContext['events'][number]>;
+  readonly factStore: FactLookupStore;
   readonly effectRevisions: ReadonlyMap<string, NonNullable<CombatContext['effectRevisions']>[number]>;
   missing(origin: TraceOrigin, key: string, type: ValueType, scope: string, silent?: boolean): EvaluatedValue;
   readFact(origin: TraceOrigin, key: string, type: ValueType, scope: string, fact: CalculationFact | undefined, silent?: boolean): EvaluatedValue;
-  scopedFact(subject: CombatContext['factIntervals'][number]['subject'], key: string, frame: RuntimeReadFrame): CalculationFact | undefined;
   confirmedPredicateDefaults(instance: RuntimeEffectInstance): ReadonlyMap<string, Value>;
   binding(binding: CalculationBinding, frame: RuntimeReadFrame, origin: TraceOrigin, depth: number, bounds?: { min?: number; max?: number }): EvaluatedValue;
   keyOf(reference: DefinitionRef): string;
@@ -575,9 +720,6 @@ const emptyDeps: string[] = [];
 const emptyReasons: string[] = [];
 
 const compareString = (a: string, b: string) => a.localeCompare(b) || (a < b ? -1 : a > b ? 1 : 0);
-const part = (value: string | null | undefined) => value == null ? '-' : `${value.length}:${value}`;
-const firstOwn = <T>(primary: Record<string, T>, secondary: Record<string, T>, key: string): T | undefined =>
-  Object.hasOwn(primary, key) ? primary[key] : own(secondary, key);
 const hasOwnKeys = (record: Record<string, unknown>): boolean => {
   for (const key in record) if (Object.hasOwn(record, key)) return true;
   return false;
@@ -663,7 +805,7 @@ export function collectEffectContributions(
   let groups: Map<string, RuntimeEffectContribution[]> | undefined;
   const { session } = host;
   const fast = session.fast;
-  const event = host.events.get(frame.eventId)!;
+  const event = host.factStore.events.get(frame.eventId)!;
   const hasApps = frame.applications.length > 0;
   const overriddenPermanent = collectOverriddenPermanentEffects(candidates, event.timeMs, frame, host.effectRevisions);
 
@@ -682,10 +824,10 @@ export function collectEffectContributions(
     const recipientActor = recipient.role === 'fact-actor'
       ? (interval?.recipientId ?? firstOwn(instance.owner.actorFacts, frame.actorFacts, recipient.input))
       : undefined;
-    const recipientMatches = effectRecipientMatches(recipient, instance.owner.id, frame.recipientId, host.actors.get(frame.recipientId)?.identity, recipientActor);
+    const recipientMatches = effectRecipientMatches(recipient, instance.owner.id, frame.recipientId, host.factStore.subjects.actors.get(frame.recipientId)?.identity, recipientActor);
     const hit = hitMatches(effect.appliesTo, frame.hit);
     const handoff = isFieldHandoff(effect);
-    const window = !interval && effect.windowFact ? host.scopedFact({ kind: 'actor', id: handoff ? frame.recipientId : instance.owner.id }, effect.windowFact, frame) : undefined;
+    const window = !interval && effect.windowFact ? readScopedFact(host.factStore, { kind: 'actor', id: handoff ? frame.recipientId : instance.owner.id }, effect.windowFact, frame) : undefined;
     const observed = window && window.provenance !== 'preset' ? window : undefined;
     if (!interval && effect.windowFact && (instance.source ? observed !== undefined : !observed)) continue;
     const application = hasApps ? frame.applications.find(candidate => candidate.instanceId === instance.id) : undefined;
@@ -699,7 +841,7 @@ export function collectEffectContributions(
       : instanceActive(instance, event, frame.phase);
     if (recipientMatches === false || hit === false || active === false || application?.active === false) continue;
     const optionalActivation = Boolean(!application && !interval && !revision && !observed
-      && !hasRecordedActivation(effect, instance.owner.id, frame, event.facts, (subject, key) => host.scopedFact(subject, key, frame)));
+      && !hasRecordedActivation(effect, instance.owner.id, frame, event.facts, (subject, key) => readScopedFact(host.factStore, subject, key, frame)));
     const effectFrame: RuntimeReadFrame = {
       ...frame,
       optionalActivation: optionalActivation ? 'predicate' : undefined,

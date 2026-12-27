@@ -1,7 +1,6 @@
 import {
   calculationJsonPointer,
   definitionKey,
-  subjectFacts,
   talentCurveValue,
   valueMatchesType,
   valueTypeAssignable,
@@ -28,8 +27,17 @@ import {
   computeConfirmedPredicateDefaults,
   computeExcludedInstances,
   evaluateFactBinding,
+  firstOwn,
   getModifierPortMap,
+  own,
+  part,
+  readScopedFact,
+  readTargetInputAt,
+  resolveSourceTime,
+  stateFrameKey,
+  subjectKey,
   type ContributionHost,
+  type FactLookupStore,
   type FactResolutionHost,
   type RuntimeReadFrame,
 } from './effect-resolution';
@@ -44,15 +52,6 @@ export const emptyExcluded = new Set<string>();
 const defKeyCache = new WeakMap<DefinitionRef, string>();
 const defPartKeyCache = new WeakMap<DefinitionRef, string>();
 const originCache = new WeakMap<object, TraceOrigin>();
-
-export const own = <T>(record: Record<string, T>, key: string): T | undefined =>
-  Object.hasOwn(record, key) ? record[key] : undefined;
-
-export const firstOwn = <T>(primary: Record<string, T>, secondary: Record<string, T>, key: string): T | undefined =>
-  Object.hasOwn(primary, key) ? primary[key] : own(secondary, key);
-
-export const part = (value: string | null | undefined): string =>
-  value == null ? '-' : `${value.length}:${value}`;
 
 export const fastDefinitionKey = (reference: DefinitionRef): string => {
   let key = defKeyCache.get(reference);
@@ -84,129 +83,6 @@ export const originOf = (definition: { identity: DefinitionRef; sources: string[
   return { definition, pointer };
 };
 
-export const subjectKey = (subject: CombatContext['factIntervals'][number]['subject'], key: string): string =>
-  subject.kind === 'actor' ? `a:${part(subject.id)}:${part(key)}`
-    : subject.kind === 'target' ? `g:${part(subject.id)}:${part(key)}`
-      : subject.kind === 'team' ? `t:${part(key)}` : `e:${part(key)}`;
-
-export const stateFrameKey = (
-  subject: CombatContext['factIntervals'][number]['subject'],
-  key: string,
-  eventId: string,
-  phase: CombatFrame['phase'],
-): string => `${subjectKey(subject, key)}|${part(eventId)}|${phase}`;
-
-// ---------------------------------------------------------------------------
-// Fact readers
-// ---------------------------------------------------------------------------
-
-export interface FactLookupStore {
-  readonly events: ReadonlyMap<string, CombatContext['events'][number]>;
-  readonly intervals: ReadonlyMap<string, CombatContext['factIntervals']>;
-  readonly overrides: ReadonlyMap<string, CalculationFact>;
-  readonly stateFrames: ReadonlyMap<string, CalculationFact>;
-  readonly initialEventId: string;
-  readonly subjects: {
-    readonly team: CombatContext['team'];
-    readonly actors: ReadonlyMap<string, CombatContext['actors'][number]>;
-    readonly targets: ReadonlyMap<string, CombatContext['targets'][number]>;
-  };
-}
-
-function findIntervalFact(
-  store: FactLookupStore,
-  identity: string,
-  key: string,
-  eventId: string,
-): CalculationFact | undefined {
-  const entries = store.intervals.get(identity) ?? [];
-  const timeMs = store.events.get(eventId)!.timeMs;
-  let left = 0;
-  let right = entries.length;
-  while (left < right) {
-    const middle = (left + right) >>> 1;
-    if (entries[middle].startMs <= timeMs) left = middle + 1;
-    else right = middle;
-  }
-  const interval = entries[left - 1];
-  return interval && timeMs < interval.endMs ? interval.facts[key] : undefined;
-}
-
-export function readExplicitFact(
-  store: FactLookupStore,
-  subject: CombatContext['factIntervals'][number]['subject'],
-  key: string,
-  frame: RuntimeReadFrame,
-): CalculationFact | undefined {
-  const identity = subjectKey(subject, key);
-  const override = frame.eventId === store.initialEventId ? store.overrides.get(identity) : undefined;
-  if (override && override.provenance !== 'preset') return override;
-  const recordFact = subjectFacts(store.events.get(frame.eventId)?.subjectFacts, subject)?.[key];
-  return recordFact && recordFact.provenance !== 'preset' ? recordFact : undefined;
-}
-
-export function readIntervalStateFact(
-  store: FactLookupStore,
-  subject: CombatContext['factIntervals'][number]['subject'],
-  key: string,
-  frame: RuntimeReadFrame,
-): CalculationFact | undefined {
-  const intervalFact = findIntervalFact(store, subjectKey(subject, key), key, frame.eventId);
-  return intervalFact && intervalFact.provenance !== 'preset' && intervalFact.provenance !== 'derived'
-    ? intervalFact
-    : undefined;
-}
-
-export function readTargetInputAt(
-  events: ReadonlyMap<string, CombatContext['events'][number]>,
-  target: CombatContext['targets'][number],
-  key: string,
-  frame: RuntimeReadFrame,
-): CalculationFact | undefined {
-  const intervals = target.inputIntervals;
-  if (!intervals?.length) return undefined;
-  const event = events.get(frame.eventId);
-  if (!event) return undefined;
-  const timeMs = event.timeMs;
-  for (let i = 0; i < intervals.length; i++) {
-    const interval = intervals[i];
-    if (interval.startMs <= timeMs && timeMs < interval.endMs) {
-      const hit = own(interval.inputs, key);
-      if (hit) return hit;
-    }
-  }
-  return undefined;
-}
-
-export function readScopedFact(
-  store: FactLookupStore,
-  subject: CombatContext['factIntervals'][number]['subject'],
-  key: string,
-  frame: RuntimeReadFrame,
-): CalculationFact | undefined {
-  const identity = subjectKey(subject, key);
-  const override = frame.eventId === store.initialEventId ? store.overrides.get(identity) : undefined;
-  if (override && override.provenance !== 'preset') return override;
-  const recordFact = subjectFacts(store.events.get(frame.eventId)?.subjectFacts, subject)?.[key];
-  if (recordFact && recordFact.provenance !== 'preset') return recordFact;
-  const intervalFact = findIntervalFact(store, identity, key, frame.eventId);
-  if (intervalFact && intervalFact.provenance !== 'preset' && intervalFact.provenance !== 'derived') return intervalFact;
-  const eventFrame = store.stateFrames.get(stateFrameKey(subject, key, frame.eventId, frame.phase));
-  if (eventFrame && (!frame.ignorePresets || eventFrame.provenance !== 'preset')) return eventFrame;
-  const resource = subject.kind === 'actor' ? store.events.get(frame.eventId)?.derivedStates?.[frame.phase][subject.id]?.[key] : undefined;
-  if (resource && resource.provenance !== 'preset') return resource;
-  if (intervalFact && (!frame.ignorePresets || intervalFact.provenance !== 'preset')) return intervalFact;
-  const baseContainer = subject.kind === 'team'
-    ? store.subjects.team.facts
-    : subject.kind === 'actor'
-      ? store.subjects.actors.get(subject.id)?.facts
-      : store.subjects.targets.get(subject.id)?.facts;
-  const base = baseContainer ? own(baseContainer, key) : undefined;
-  if (base && base.provenance !== 'preset') return base;
-  if (frame.ignorePresets) return undefined;
-  return override ?? recordFact ?? resource ?? base;
-}
-
 // ---------------------------------------------------------------------------
 // Binding readers
 // ---------------------------------------------------------------------------
@@ -218,15 +94,13 @@ interface BindingReaderHost {
   readonly context: CombatContext;
   readonly data: CompiledData;
   readonly actors: ReadonlyMap<string, CombatContext['actors'][number]>;
-  readonly events: ReadonlyMap<string, CombatContext['events'][number]>;
+  readonly factStore: FactLookupStore;
   readonly invocation: BoundFormula;
   readonly session: CalculationSession;
   readonly hasSkillLevelBonus: boolean;
   actor(selector: CalculationActorSelector, frame: RuntimeReadFrame, origin: TraceOrigin): string | EvaluatedValue;
   missing(origin: TraceOrigin, key: string, type: ValueType, scope: string, silent?: boolean): EvaluatedValue;
   readFact(origin: TraceOrigin, key: string, type: ValueType, scope: string, fact: CalculationFact | undefined, silent?: boolean): EvaluatedValue;
-  scopedFact(subject: CombatContext['factIntervals'][number]['subject'], key: string, frame: RuntimeReadFrame): CalculationFact | undefined;
-  time(at: CalculationReadTime, frame: RuntimeReadFrame, origin: TraceOrigin, attribute: DefinitionRef, actorId: string): RuntimeReadFrame | EvaluatedValue;
   attribute(reference: DefinitionRef, actorId: string, frame: RuntimeReadFrame, depth: number, excludeNonConvertible?: boolean): EvaluatedValue;
 }
 
@@ -246,33 +120,8 @@ function validateCaptureOrder(
   return null;
 }
 
-function resolveSourceTime(host: Pick<BindingReaderHost, 'events' | 'session' | 'missing'>, frame: RuntimeReadFrame, origin: TraceOrigin, phase: RuntimeReadFrame['phase']): RuntimeReadFrame | EvaluatedValue {
-  const silent = Boolean(frame.instance !== null || frame.ignorePresets);
-  if (!frame.sourceEventId) {
-    const interval = frame.instance?.buffInterval;
-    if (interval) {
-      const current = host.events.get(frame.eventId);
-      const parent = interval.parentId ? host.events.get(interval.parentId) : undefined;
-      if (parent && current) {
-        const order = eventOrder(parent, current);
-        if (order < 0 || order === 0 && !(frame.phase === 'before' && phase === 'after')) return { ...frame, eventId: parent.id, phase };
-      }
-      return { ...frame, phase: phase === 'after' && frame.phase === 'before' ? 'before' : phase };
-    }
-    return host.missing(origin, 'sourceEventId', { kind: 'enum', values: [...host.events.keys()] }, 'source-event', silent);
-  }
-  const source = host.events.get(frame.sourceEventId);
-  const current = host.events.get(frame.eventId);
-  if (!source || !current) return host.session.invalid(origin, 'source-event', '/frame/sourceEventId', '来源事件引用已失效。', 'stale-reference');
-  const order = eventOrder(source, current);
-  if (order > 0 || order === 0 && frame.phase === 'before' && phase === 'after') {
-    return host.session.invalid(origin, 'source-event', '/frame/sourceEventId', '不得读取未来来源事件。', 'invalid-range');
-  }
-  return { ...frame, eventId: source.id, phase };
-}
-
 function resolveReadTime(
-  host: Pick<BindingReaderHost, 'events' | 'invocation' | 'session' | 'missing' | 'scopedFact'>,
+  host: Pick<BindingReaderHost, 'factStore' | 'invocation' | 'session' | 'missing'>,
   at: CalculationReadTime,
   frame: RuntimeReadFrame,
   origin: TraceOrigin,
@@ -288,10 +137,10 @@ function resolveReadTime(
     if (frame.sourceEventId || frame.instance?.buffInterval) return resolveSourceTime(host, frame, origin, at.phase);
     const instance = frame.instance;
     if (instance && !instance.source && instance.definition.windowFact) {
-      const manual = host.scopedFact({ kind: 'actor', id: instance.owner.id }, instance.definition.windowFact, frame);
+      const manual = readScopedFact(host.factStore, { kind: 'actor', id: instance.owner.id }, instance.definition.windowFact, frame);
       if (manual && manual.provenance !== 'preset' && manual.provenance !== 'derived' && manual.value?.kind === 'boolean' && manual.value.value) return frame;
     }
-    return host.missing(origin, 'sourceEventId', { kind: 'enum', values: [...host.events.keys()] }, 'source-event', Boolean(frame.instance !== null || frame.ignorePresets));
+    return host.missing(origin, 'sourceEventId', { kind: 'enum', values: [...host.factStore.events.keys()] }, 'source-event', Boolean(frame.instance !== null || frame.ignorePresets));
   }
   const slot = host.invocation.captures.find(candidate => candidate.id === at.slot);
   const capture = own(frame.captures, at.slot);
@@ -302,8 +151,8 @@ function resolveReadTime(
     assumeVirtualCapture(host.session, at.slot, frame.eventId);
     return { ...frame, eventId: frame.eventId, phase: 'before' };
   }
-  const event = host.events.get(capture.eventId);
-  const current = host.events.get(frame.eventId)!;
+  const event = host.factStore.events.get(capture.eventId);
+  const current = host.factStore.events.get(frame.eventId)!;
   if (capture.virtual) {
     if (!event) return host.session.invalid(origin, at.slot, '/frame/captures', '捕获事件引用已失效。', 'stale-reference');
     const orderErr = validateCaptureOrder(host, origin, at.slot, event, current, capture.phase, frame.phase);
@@ -318,7 +167,7 @@ function resolveReadTime(
 }
 
 function readTeamAttribute(
-  host: Pick<BindingReaderHost, 'context' | 'data' | 'session' | 'time' | 'attribute'>,
+  host: Pick<BindingReaderHost, 'context' | 'data' | 'factStore' | 'invocation' | 'session' | 'missing' | 'attribute'>,
   binding: Extract<CalculationBinding, { kind: 'team-attribute' }>,
   frame: RuntimeReadFrame,
   origin: TraceOrigin,
@@ -326,7 +175,7 @@ function readTeamAttribute(
 ): EvaluatedValue {
   const type = host.data.attributes.get(definitionKey(binding.key))!.type;
   if (type.kind !== 'quantity') return host.session.invalid(origin, binding.key.id, '/bindings', '队伍聚合只读取数值属性。', 'unit-mismatch');
-  const at = binding.at ? host.time(binding.at, frame, origin, binding.key, frame.ownerId) : frame;
+  const at = binding.at ? resolveReadTime(host, binding.at, frame, origin, binding.key, frame.ownerId) : frame;
   if ('state' in at) return at;
   const excluded = frame.instance ? new Set([...frame.excluded, frame.instance.id]) : frame.excluded;
   const dependencies: string[] = [];
@@ -430,11 +279,13 @@ function readTalentParameter(
   return host.readFact(origin, binding.parameterId, binding.type, actorId, { value, provenance: 'derived', sourceRefs: talent.sourceRefs }, silentMissing);
 }
 
-export function hasMultipleOnField(evaluator: Pick<BindingReaderHost, 'scopedFact'>, context: CombatContext, frame: RuntimeReadFrame): boolean {
-  return context.actors.filter(actor => {
-    const value = evaluator.scopedFact({ kind: 'actor', id: actor.id }, 'onField', frame)?.value;
-    return value?.kind === 'boolean' && value.value;
-  }).length > 1;
+export function hasMultipleOnField(store: FactLookupStore, context: CombatContext, frame: RuntimeReadFrame): boolean {
+  let count = 0;
+  for (let i = 0; i < context.actors.length; i++) {
+    const value = readScopedFact(store, { kind: 'actor', id: context.actors[i].id }, 'onField', frame)?.value;
+    if (value?.kind === 'boolean' && value.value && ++count > 1) return true;
+  }
+  return false;
 }
 
 // ---------------------------------------------------------------------------
@@ -454,16 +305,12 @@ export class BoundEvaluator implements ContributionHost, FactResolutionHost {
   readonly instancesByAttr = new Map<string, RuntimeEffectInstance[]>();
   readonly instancesByPort = new Map<string, RuntimeEffectInstance[]>();
   readonly effectRevisions = new Map<string, NonNullable<CombatContext['effectRevisions']>[number]>();
-  readonly intervals = new Map<string, CombatContext['factIntervals']>();
-  readonly overrides = new Map<string, CalculationFact>();
-  readonly stateFrames = new Map<string, CalculationFact>();
   readonly memo = new Map<string, EvaluatedValue>();
   readonly active = new Set<string>();
   readonly confirmedPredicateCache = new Map<string, ReadonlyMap<string, Value>>();
   readonly keyOf = fastDefinitionKey;
-  readonly subjectKey = subjectKey;
   readonly templateOf = (ref: DefinitionRef) => this.data.formulas.get(fastDefinitionKey(ref))?.configuration.template;
-  private readonly factStore: FactLookupStore;
+  readonly factStore: FactLookupStore;
   readonly hasSkillLevelBonus: boolean;
 
   constructor(
@@ -481,23 +328,26 @@ export class BoundEvaluator implements ContributionHost, FactResolutionHost {
     for (const revision of context.effectRevisions ?? []) {
       if (!this.effectRevisions.has(revision.instanceId)) this.effectRevisions.set(revision.instanceId, revision);
     }
+    const intervals = new Map<string, CombatContext['factIntervals']>();
     for (const interval of context.factIntervals) {
       for (const field of Object.keys(interval.facts)) {
         const key = subjectKey(interval.subject, field);
-        const entries = this.intervals.get(key) ?? [];
+        const entries = intervals.get(key) ?? [];
         entries.push(interval);
-        this.intervals.set(key, entries);
+        intervals.set(key, entries);
       }
     }
-    for (const entries of this.intervals.values()) entries.sort((a, b) => a.startMs - b.startMs);
+    for (const entries of intervals.values()) entries.sort((a, b) => a.startMs - b.startMs);
+    const overrides = new Map<string, CalculationFact>();
     for (const override of initialFrame.factOverrides) {
       for (const [field, fact] of Object.entries(override.facts)) {
-        this.overrides.set(subjectKey(override.subject, field), fact);
+        overrides.set(subjectKey(override.subject, field), fact);
       }
     }
+    const stateFrames = new Map<string, CalculationFact>();
     for (const entry of context.stateFrames ?? []) {
       for (const [field, fact] of Object.entries(entry.facts)) {
-        this.stateFrames.set(stateFrameKey(entry.subject, field, entry.eventId, entry.phase), fact);
+        stateFrames.set(stateFrameKey(entry.subject, field, entry.eventId, entry.phase), fact);
       }
     }
     this.instances = collectEffectInstances(data, context, initialFrame.targetId, () => !session.enter(undefined, 'effect-instance', 1));
@@ -515,9 +365,9 @@ export class BoundEvaluator implements ContributionHost, FactResolutionHost {
     }
     this.factStore = {
       events: this.events,
-      intervals: this.intervals,
-      overrides: this.overrides,
-      stateFrames: this.stateFrames,
+      intervals,
+      overrides,
+      stateFrames,
       initialEventId: initialFrame.eventId,
       subjects: { team: context.team, actors: this.actors, targets: this.targets },
     };
@@ -558,14 +408,6 @@ export class BoundEvaluator implements ContributionHost, FactResolutionHost {
     return result;
   }
 
-  explicitFact(subject: CombatContext['factIntervals'][number]['subject'], key: string, frame: RuntimeReadFrame): CalculationFact | undefined {
-    return readExplicitFact(this.factStore, subject, key, frame);
-  }
-
-  intervalStateFact(subject: CombatContext['factIntervals'][number]['subject'], key: string, frame: RuntimeReadFrame): CalculationFact | undefined {
-    return readIntervalStateFact(this.factStore, subject, key, frame);
-  }
-
   confirmedPredicateDefaults(instance: RuntimeEffectInstance): ReadonlyMap<string, Value> {
     const buffKey = fastDefinitionKey(instance.definition.buff ?? instance.definition.identity);
     const cacheKey = `${part(instance.owner.id)}|${part(buffKey)}`;
@@ -576,22 +418,6 @@ export class BoundEvaluator implements ContributionHost, FactResolutionHost {
     return merged;
   }
 
-  targetInputAt(target: CombatContext['targets'][number], key: string, frame: RuntimeReadFrame): CalculationFact | undefined {
-    return readTargetInputAt(this.events, target, key, frame);
-  }
-
-  scopedFact(subject: CombatContext['factIntervals'][number]['subject'], key: string, frame: RuntimeReadFrame): CalculationFact | undefined {
-    return readScopedFact(this.factStore, subject, key, frame);
-  }
-
-  sourceTime(frame: RuntimeReadFrame, origin: TraceOrigin, phase: RuntimeReadFrame['phase']): RuntimeReadFrame | EvaluatedValue {
-    return resolveSourceTime(this, frame, origin, phase);
-  }
-
-  time(at: CalculationReadTime, frame: RuntimeReadFrame, origin: TraceOrigin, attribute: DefinitionRef, actorId: string): RuntimeReadFrame | EvaluatedValue {
-    return resolveReadTime(this, at, frame, origin, attribute, actorId);
-  }
-
   private evalAttributeOrEnemyBinding(
     binding: Extract<CalculationBinding, { kind: 'attribute' | 'enemy' }>,
     frame: RuntimeReadFrame,
@@ -600,7 +426,7 @@ export class BoundEvaluator implements ContributionHost, FactResolutionHost {
   ): EvaluatedValue {
     const actorId = binding.kind === 'enemy' ? frame.targetId : this.actor(binding.actor, frame, origin);
     if (typeof actorId !== 'string') return actorId;
-    const at = this.time(binding.at, frame, origin, binding.key, actorId);
+    const at = resolveReadTime(this, binding.at, frame, origin, binding.key, actorId);
     if ('state' in at) return at;
     const excluded = binding.kind === 'attribute' && (binding.excludeCurrentEffect || binding.excludeExtraAttack || binding.excludeOwnerBuffs)
       ? computeExcludedInstances(this.instances, frame.excluded, frame.instance, actorId, binding, fastDefinitionKey)
@@ -716,7 +542,7 @@ export class BoundEvaluator implements ContributionHost, FactResolutionHost {
         const subject = definition.scope === 'target' ? this.targets.get(frame.targetId)! : definition.scope === 'team' ? this.context.team : this.actors.get(actorId)!;
         const inputFact = definition.scope === 'hit'
           ? own(frame.facts, definition.base.key)
-          : (definition.scope === 'target' ? this.targetInputAt(subject as CombatContext['targets'][number], definition.base.key, frame) : undefined)
+          : (definition.scope === 'target' ? readTargetInputAt(this.factStore.events, subject as CombatContext['targets'][number], definition.base.key, frame) : undefined)
             ?? own(subject.inputs, definition.base.key);
         base = this.readFact(origin, definition.base.key, definition.type, definition.scope === 'team' ? 'team' : actorId, inputFact, silentMissing);
       } else {

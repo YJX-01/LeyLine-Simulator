@@ -13,13 +13,10 @@ import {
   type Project,
   type TimingSource,
 } from '@leyline/schema';
-import {
-  inferActionKind,
-  mergeActionVariantSpec,
-  resolveCharacterActionDef,
-} from '../calculation/project/actions';
-import { createDefaultEnemy } from '../calculation/project/project-primitives';
+import { mergeActionVariantSpec } from '../calculation/project/actions';
+import { compareTimelineRecords, createDefaultEnemy } from '../calculation/project/project-primitives';
 import { calculatorHitElement } from '../calculation/snapshot';
+import { resolveActionItem } from './schedule-summary';
 import { resolveActionTiming } from './timing';
 
 // ---------------------------------------------------------------------------
@@ -110,7 +107,7 @@ export function createOnFieldResolver(project: Project): OnFieldResolver {
 
   const switches = project.timeline
     .filter(record => Boolean(record.fieldSwitch))
-    .sort((a, b) => a.timeMs - b.timeMs || a.order - b.order || a.id.localeCompare(b.id));
+    .sort(compareTimelineRecords);
 
   const boundarySet = new Set<number>([0]);
   for (const record of switches) {
@@ -244,36 +241,15 @@ export function estimateActionTiming(
   }
 
   const actor = project.candidate.actors.find(entry => entry.id === record.actor);
-  const build = actor?.build;
+  const actionState = project.actionStates?.find(state => state.actorId === record.actor);
+  const item = resolveActionItem(record, actor, actionState?.actions.actions);
+  const { build, actionDef: matchedAction, kind } = item;
   const weaponType = build?.character.identity.weaponType;
   const talent = build?.character.talents.find(entry => entry.id === record.skillId);
+  const effectiveVariant = item.resolution.variantKey ?? record.actionVariant;
 
   const activeMs = 0;
   let cooldownMs = 0;
-
-  const actionState = project.actionStates?.find(state => state.actorId === record.actor);
-  const preliminaryKind = inferActionKind({
-    actionKind: record.actionKind,
-    actionVariant: record.actionVariant,
-    talentCategory: talent?.category,
-  });
-  const actionResolution = resolveCharacterActionDef(actionState?.actions.actions, {
-    actionId: record.actionId,
-    skillId: record.skillId,
-    kind: preliminaryKind,
-    variant: record.actionVariant,
-    ascension: build?.ascension,
-    constellation: build?.constellation,
-  });
-  const matchedAction = actionResolution.action;
-  const effectiveVariant = actionResolution.variantKey ?? record.actionVariant;
-
-  const kind = inferActionKind({
-    actionKind: record.actionKind,
-    actionVariant: effectiveVariant,
-    talentCategory: talent?.category,
-    actionDefKind: matchedAction?.kind,
-  });
 
   const resolvedTalent = talent
     ?? (matchedAction?.skillId ? build?.character.talents.find(entry => entry.id === matchedAction.skillId) : undefined)
@@ -434,14 +410,11 @@ export function readStateTrackBooleanAt(
   return matchedSeg?.value?.kind === 'boolean' ? matchedSeg.value.value : undefined;
 }
 
-const compareTimelineOrder = (a: TimelineRecord, b: TimelineRecord) =>
-  a.timeMs - b.timeMs || a.order - b.order || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
-
 /** Collect only explicit damage records (`kind === 'damage'`) from a selection of timeline IDs. */
 export function resolveSelectedDamageRecordIds(project: Project, selectedIds: readonly string[]): string[] {
   if (!selectedIds.length) return [];
   const idSet = new Set(selectedIds);
-  return project.timeline.filter(r => r.kind === 'damage' && idSet.has(r.id)).sort(compareTimelineOrder).map(r => r.id);
+  return project.timeline.filter(r => r.kind === 'damage' && idSet.has(r.id)).sort(compareTimelineRecords).map(r => r.id);
 }
 
 /** Collect all damage records (`kind === 'damage'`) whose timestamps fall inside `[startMs, endMs]`. */
@@ -455,7 +428,7 @@ export function resolveDamageRecordIdsInRange(
   if (endMs <= startMs) return [];
   return project.timeline
     .filter(r => r.kind === 'damage' && r.timeMs >= startMs && r.timeMs <= endMs)
-    .sort(compareTimelineOrder)
+    .sort(compareTimelineRecords)
     .map(r => r.id);
 }
 
@@ -468,7 +441,7 @@ export function summarizeTimelineDamageCore(
 ) {
   type Bucket = { key: string; actorId?: string; element?: Element; hitCount: number; knownCount: number; expectedDamage: number; share: number };
   const idSet = new Set(recordIds);
-  const records = project.timeline.filter(r => r.kind === 'damage' && idSet.has(r.id)).sort(compareTimelineOrder);
+  const records = project.timeline.filter(r => r.kind === 'damage' && idSet.has(r.id)).sort(compareTimelineRecords);
   const actorMap = new Map(project.candidate.actors.map(actor => [actor.id, actor]));
   const pointMap = new Map((result?.points ?? []).map(point => [point.id, point]));
   const byActorMap = new Map<string, Bucket>();

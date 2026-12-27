@@ -6,6 +6,7 @@ import {
   type DamageResult,
   type Project,
 } from '@leyline/schema';
+import { compareTimelineRecords } from '../../calculation/project/project-primitives';
 import { calculatorCritProject, prepareCalculatorEvaluationProject } from '../../calculation/snapshot';
 import { evaluateTimeline } from '../../timeline/evaluate';
 import { projectWithCritModes, type AnalysisCritMode, type AnalysisTargetSpec } from '../fast-evaluator/hit-evaluator';
@@ -194,7 +195,7 @@ function runTimelineDamageWorkflow(request: DamageAnalysisWorkflowRequest): Dama
   const idSet = new Set(target.recordIds);
   const records = target.project.timeline
     .filter(entry => entry.kind === 'damage' && idSet.has(entry.id))
-    .sort((a, b) => a.timeMs - b.timeMs || a.order - b.order || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    .sort(compareTimelineRecords);
   const recordIds = records.map(entry => entry.id);
   if (!recordIds.length) throw new Error('No target damage records specified for analysis.');
 

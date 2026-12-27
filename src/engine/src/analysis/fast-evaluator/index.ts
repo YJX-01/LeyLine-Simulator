@@ -24,10 +24,12 @@ import { calculationBudgets, compiledData } from '../../calculation/core/compile
 import {
   prepareProjectRuntime,
   evaluateProjectStates,
+} from '../../calculation/project/project';
+import {
+  buildProjectFrame,
   updateHitOccurrences,
   type ProjectRuntime,
-} from '../../calculation/project/project';
-import { buildProjectFrame } from '../../calculation/project/project-eval';
+} from '../../calculation/project/project-eval';
 import {
   prepareBoundEvaluator,
   validateContextDefinitions,
@@ -176,7 +178,7 @@ function buildStaticPanelEvaluator(
     runtime.context,
     null,
     frame,
-    { limits: { trace: calculationBudgets.trace - 2 }, checkAttributes: panelAttrRefs, excludeOffPanel: true },
+    { limits: { trace: calculationBudgets.trace - 2 }, checkAttributes: panelAttrRefs, excludeOffPanel: true, trusted: true },
     validation,
   );
 }
@@ -720,6 +722,7 @@ function prepareActorPanelBinding(
         limits: { trace: calculationBudgets.trace - 2 },
         checkAttributes: panelAttrRefs,
         excludeOffPanel: !panelFrame.hit,
+        trusted: true,
       },
       shared.validation,
     );

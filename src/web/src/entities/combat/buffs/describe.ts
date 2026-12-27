@@ -1,7 +1,7 @@
 import {
   calculatorIntervals,
+  classifyEffectRecipientScope,
   mergeEvaluationChoices,
-  resolveBuffRecipientScope,
   resolveEvaluatedGrantChoices,
   staticRankSatisfied,
   type BuffEntity,
@@ -478,7 +478,7 @@ export function describeBuffEffectPart(
   entity: BuffEntity,
   rank: RankReader,
 ): BuffEffectPart {
-  const scope = resolveBuffRecipientScope(effect, entity.calculation.bundle);
+  const scope = classifyEffectRecipientScope(effect, entity.calculation.bundle);
   const rawTarget = effect.target.kind === 'port' ? effect.target.port : effect.target.attribute.id;
   const target = stripAttr(rawTarget);
   const label = buffStatLabel(target);
@@ -731,7 +731,7 @@ function buildGrantPresentation(
     : autoNoteBase;
   return {
     ...meta,
-    recipientScope: resolveBuffRecipientScope(grant.effect, grant.entity.calculation.bundle),
+    recipientScope: classifyEffectRecipientScope(grant.effect, grant.entity.calculation.bundle),
     effectPart,
     description: effectPart.text,
     autoNote,

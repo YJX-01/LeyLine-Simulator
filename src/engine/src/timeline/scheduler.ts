@@ -17,10 +17,10 @@ import {
   takeParticleTrigger,
   type MergedActionSpec,
 } from '../calculation/project/actions';
+import { compareTimelineRecords } from '../calculation/project/project-primitives';
 import { spawnBuffsForRecords } from './buff-spawner';
 import { ClockBand, createJumpingClock, type JumpingClock } from './jumping-clock';
 import {
-  byTimelineOrder,
   clampMs,
   missingSummonFields,
   modeKey,
@@ -630,7 +630,7 @@ function createDerivedRecordBook(timeline: readonly TimelineRecord[]) {
         record.order = base + idx;
       });
     }
-    spawnedRecords.sort(byTimelineOrder);
+    spawnedRecords.sort(compareTimelineRecords);
     return spawnedRecords;
   };
 
@@ -731,8 +731,8 @@ export function spawnActionChildren(
   const actionStatesByActor = new Map((project.actionStates ?? []).map(state => [state.actorId, state.actions.actions]));
   const batchItems = project.timeline
     .filter(record => record.kind === 'action' && record.provenance !== 'derived' && targetIds.has(record.id))
-    .sort(byTimelineOrder)
-    .map(record => resolveActionItem(record, actorsById, actionStatesByActor));
+    .sort(compareTimelineRecords)
+    .map(record => resolveActionItem(record, actorsById.get(record.actor), actionStatesByActor.get(record.actor)));
   if (!batchItems.length) return { spawnedRecords: [], spawnedBuffs: [], gaps: [] };
 
   const book = createDerivedRecordBook(project.timeline);
