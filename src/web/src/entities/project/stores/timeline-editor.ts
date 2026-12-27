@@ -111,7 +111,7 @@ function readSessionSnapshot(refs: ReturnType<typeof createEditorRefs>): Timelin
   });
 }
 
-export const useTimelineEditorStore = defineStore('axis-editor', () => {
+export const useTimelineEditorStore = defineStore('timeline-editor', () => {
   const refs = createEditorRefs(readTimelineEditorPrefs());
   let syncedProjectId = '';
 

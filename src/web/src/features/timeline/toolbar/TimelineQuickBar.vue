@@ -2,10 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { Project } from '@leyline/schema';
 import type {
-  ActorActionPalette,
   ActorStateVariableOption,
-  PaletteActionChoice,
-  PaletteSlotId,
   TimelineQuickDamageOption,
 } from '../domain';
 import {
@@ -14,7 +11,10 @@ import {
   formatCursorInputValue,
   formatShortcutKeycap,
   parseCursorInputValue,
+  type ActorActionPalette,
   type FocusLayerId,
+  type PaletteActionChoice,
+  type PaletteSlotId,
   type TimelineLayerId,
   type TimelineOrientation,
   type TimelineShortcutActionId,

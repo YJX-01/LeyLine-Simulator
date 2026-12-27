@@ -32,7 +32,7 @@ import {
   type QuickBuffOption,
 } from '../../../../entities/combat';
 
-import { DEFAULT_CONDITIONAL_BUFF_DURATION_MS, resolveGlobalBuffLabel } from '../../../../entities/project/timeline/buff-edit';
+import { DEFAULT_CONDITIONAL_BUFF_DURATION_MS, resolveGlobalBuffLabel } from '../../../../entities/project/timeline';
 
 const QUICK_SLOT_KEYS = ['5', '6', '7', '8', '9', '0'] as const;
 

@@ -1,10 +1,37 @@
 export {
+  BASE_NORMAL_VARIANT_RE,
+  buildGenericInspectorLabel,
+  countNormalComboSteps,
+  extractComboStep,
+  genericBurstOptionLabel,
+  genericChargedOptionLabel,
+  genericPlungeOptionLabel,
+  genericSkillOptionLabel,
+  HOLD_SKILL_VARIANT_RE,
+  inferActionLayer,
+  inferKindFromAction,
+  isHiddenPassiveOrTriggerAction,
+  isImplicitEnhancedNormal,
+  sortBySlotOrder,
+} from './action-badge-format';
+export type {
+  ActorActionPalette,
+  ActorStanceOption,
+  CharacterActionDef,
+  PaletteActionChoice,
+  PaletteKeySlot,
+  PaletteSlotId,
+  SelectableActorAction,
+} from './timeline-action-types';
+export {
   addQuickAction,
+  formatActionVariantBadge,
   newTimelineTiming,
   type QuickActionKind,
 } from './timeline-actions';
 export {
   buildRulerTicks,
+  clampBuffWindow,
   clampFps,
   clampScale,
   clampTimeMs,
@@ -16,6 +43,7 @@ export {
   formatSignedTimelineDelta,
   formatTimelineRange,
   formatTimelineTime,
+  frameToMs,
   msToFrame,
   parseCursorInputValue,
   pxToTime,
@@ -36,18 +64,32 @@ export {
 export {
   defaultTimelineShortcutBindings,
   defaultTimelineShortcutSettings,
+  eventToShortcutCombo,
+  findShortcutConflicts,
   formatShortcutKeycap,
+  inspectShortcutEvent,
   matchesShortcutEvent,
   normalizeShortcutCombo,
   TIMELINE_SHORTCUT_DEF_MAP,
   TIMELINE_SHORTCUT_DEFS,
+  TIMELINE_SHORTCUT_GROUPS,
+  type ShortcutDebugInspection,
   type TimelineShortcutActionId,
+  type TimelineShortcutDef,
   type TimelineShortcutSettings,
 } from './timeline-shortcuts';
 export {
   addTimelineBuff,
+  collectActorTimelineGrants,
+  DEFAULT_CONDITIONAL_BUFF_DURATION_MS,
   editProjectBuff,
+  moveTimelineBuff,
+  nextTimelineBuffId,
+  removeTimelineBuff,
   removeTimelineBuffsForActor,
+  resolveGlobalBuffLabel,
+  resolveTimelineBuff,
+  ungroupTimelineBuff,
   type TimelineProjectBuffEdit,
 } from './buff-edit';
 export {
@@ -79,21 +121,31 @@ export {
   type TimelineDamageSelectionHitRow,
   type TimelineDamageSelectionSummary,
 } from './hit-diagnosis';
-export type {
-  TimelineDamageDiagnosis,
+export {
+  collectPointEffectValues,
+  formatContributionAmount,
+  type TimelineDamageDiagnosis,
+  type TimelineRecord,
 } from './inspector-format';
 export {
   assertTimelineLayersUnlocked,
+  collectBlockedLayers,
+  collectTimelineDiffAgainstLocks,
+  editableLayerOrder,
+  emptyImpact,
   formatLockedLayerMessage,
   isEditableLayer,
   isRecordOnLockedLayer,
   recordLayerOf,
+  resolveUnlockedSelectionIds,
   selectIdsInBox,
   sortTimelineRecords,
   stripSeparatorDot,
+  type BatchCommandStatus,
   type EditableLayerId,
   type FocusLayerId,
   type SelectableItemBox,
   type TimelineBatchContext,
+  type TimelineEditImpact,
   type TimelineLayerId,
 } from './layers';

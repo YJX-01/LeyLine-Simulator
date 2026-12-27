@@ -82,6 +82,13 @@ const COMBAT_ALLOWED_PROJECT_DIRECT_TARGETS = new Set([
   'src/web/src/entities/combat/project/mutations.ts',
   'src/web/src/entities/combat/project/hydration.ts',
 ]);
+const CROSS_TIMELINE_ENTITY_CONSUMER_PATTERN = /^src\/web\/src\/(?!entities\/project\/timeline\/)/;
+const TIMELINE_ENTITY_SUBPATH_PATTERN = /^src\/web\/src\/entities\/project\/timeline\/(?!index\.ts$)/;
+const TIMELINE_TASK_PATH = 'src/web/src/entities/project/timeline/timeline-task.ts';
+const TIMELINE_TASK_ALLOWED_CONSUMERS = new Set([
+  'src/web/src/workers/timeline.worker.ts',
+  'src/web/src/entities/project/stores/timeline-project.ts',
+]);
 const isPureTsModule = path => PURE_TS_MODULE_PATTERN.test(path);
 const isUiOrStateModule = path => UI_STATE_LAYER_PATTERN.test(path);
 
@@ -278,6 +285,23 @@ function checkRelativeImport(from, specifier, target, source, test, configFiles)
     && COMBAT_PURE_SUBPATH_PATTERN.test(target)
     && !COMBAT_ALLOWED_PROJECT_DIRECT_TARGETS.has(target);
   if (crossesDomainCalc) fail(from, `cross-domain import must use entities/combat barrel: ${specifier}`);
+  if (!test && target === TIMELINE_TASK_PATH) {
+    if (from === 'src/web/src/entities/project/timeline/index.ts') {
+      fail(from, 'entities/project/timeline barrel must not export timeline-task.ts (keep worker protocol isolated)');
+    } else if (!TIMELINE_TASK_ALLOWED_CONSUMERS.has(from)) {
+      fail(from, 'timeline-task.ts is restricted to workers/timeline.worker.ts and entities/project/stores/timeline-project.ts');
+    }
+  } else {
+    const crossesTimelineEntity = !test
+      && CROSS_TIMELINE_ENTITY_CONSUMER_PATTERN.test(from)
+      && TIMELINE_ENTITY_SUBPATH_PATTERN.test(target);
+    if (crossesTimelineEntity) fail(from, `cross-domain import must use entities/project/timeline barrel: ${specifier}`);
+  }
+  if (!test
+    && from === 'src/web/src/workers/timeline.worker.ts'
+    && target === 'src/web/src/entities/project/timeline/index.ts') {
+    fail(from, 'timeline worker must import timeline-task.ts directly instead of entities/project/timeline barrel');
+  }
   if (!test) {
     checkEngineAnalysisDependency(from, target, fail);
     checkWebLayerDirection(from, target, fail);

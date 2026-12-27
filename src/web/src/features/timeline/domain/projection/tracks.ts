@@ -16,9 +16,13 @@ import {
   type TimingSource,
 } from '@leyline/schema';
 import { damageFamilyLabel, formatRecordLabel, realElementLabel } from '../../../../shared/lib/workbench-labels';
-import { formatActionVariantBadge } from '../../../../entities/project/timeline/timeline-actions';
-import { clampTimeMs } from '../../../../entities/project/timeline/timeline-scale';
-import { recordLayerOf, sortTimelineRecords, stripSeparatorDot } from '../../../../entities/project/timeline/layers';
+import {
+  clampTimeMs,
+  formatActionVariantBadge,
+  recordLayerOf,
+  sortTimelineRecords,
+  stripSeparatorDot,
+} from '../../../../entities/project/timeline';
 import {
   mergeBuffInstances,
   projectGlobalBuffBars,

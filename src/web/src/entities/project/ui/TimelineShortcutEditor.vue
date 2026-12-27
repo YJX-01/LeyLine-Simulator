@@ -10,7 +10,7 @@ import {
   type ShortcutDebugInspection,
   type TimelineShortcutActionId,
   type TimelineShortcutDef,
-} from '../timeline/timeline-shortcuts';
+} from '../timeline';
 import { useTimelinePreferencesStore } from '../stores/timeline-preferences';
 import ChoiceGroup from '../../../shared/ui/ChoiceGroup.vue';
 import '../../../shared/styles/domain-settings.css';

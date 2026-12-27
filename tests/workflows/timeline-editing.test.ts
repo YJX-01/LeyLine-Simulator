@@ -462,7 +462,7 @@ describe('axis workspace persistence, autosave, worker preemption, and editor ha
     vi.advanceTimersByTime(300_000);
     expect((JSON.parse(getAxisRecovery(accountId)!).document.project as Project).name).toBe('12');
 
-    prefs.axisAutosave.enabled = false;
+    prefs.timelineAutosave.enabled = false;
     store.command(draft => {
       draft.name = '13';
     });

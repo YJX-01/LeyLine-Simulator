@@ -23,46 +23,47 @@ import {
   writeStorageJson,
 } from '../../../shared/platform/local-storage';
 
-const axisEditorPrefsKey = storageKeyFor('axis-editor-prefs');
-const axisAutosaveKey = storageKeyFor('axis-autosave');
+// Legacy storage key strings ('axis-editor-prefs', 'axis-autosave') are preserved for existing browser storage compatibility.
+const timelineEditorPrefsKey = storageKeyFor('axis-editor-prefs');
+const timelineAutosaveKey = storageKeyFor('axis-autosave');
 const timelineTimingKey = storageKeyFor('timeline-timing');
 const timelineShortcutsKey = storageKeyFor('timeline-shortcuts');
 
 export function readTimelineEditorPrefs(): TimelineEditorPrefs {
-  const raw = readStorageString(axisEditorPrefsKey);
+  const raw = readStorageString(timelineEditorPrefsKey);
   if (!raw) return {};
   try {
     const parsed = parseTimelineEditorPrefs(raw);
-    if (!parsed.valid) removeStorageKey(axisEditorPrefsKey);
+    if (!parsed.valid) removeStorageKey(timelineEditorPrefsKey);
     return parsed.prefs;
   } catch {
-    removeStorageKey(axisEditorPrefsKey);
+    removeStorageKey(timelineEditorPrefsKey);
     return {};
   }
 }
 
 export function writeTimelineEditorPrefs(prefs: TimelineEditorPrefs): void {
-  writeStorageJson(axisEditorPrefsKey, prefs);
+  writeStorageJson(timelineEditorPrefsKey, prefs);
 }
 
-export interface AxisAutosaveSettings {
+export interface TimelineAutosaveSettings {
   enabled: boolean;
   intervalSeconds: number;
 }
 
-const axisAutosaveDefaults: Readonly<AxisAutosaveSettings> = {
+const timelineAutosaveDefaults: Readonly<TimelineAutosaveSettings> = {
   enabled: true,
   intervalSeconds: 300,
 };
-export const minAxisAutosaveSeconds = 60;
-export const maxAxisAutosaveSeconds = 3600;
+export const minTimelineAutosaveSeconds = 60;
+export const maxTimelineAutosaveSeconds = 3600;
 
-function readAxisAutosave(): AxisAutosaveSettings {
-  const settings: AxisAutosaveSettings = { ...axisAutosaveDefaults };
-  const stored = readStorageJson(axisAutosaveKey);
+function readTimelineAutosave(): TimelineAutosaveSettings {
+  const settings: TimelineAutosaveSettings = { ...timelineAutosaveDefaults };
+  const stored = readStorageJson(timelineAutosaveKey);
   if (!stored.exists || !stored.valid) return settings;
   if (!stored.value || typeof stored.value !== 'object' || Array.isArray(stored.value)) {
-    removeStorageKey(axisAutosaveKey);
+    removeStorageKey(timelineAutosaveKey);
     return settings;
   }
   const record = stored.value as Record<string, unknown>;
@@ -70,8 +71,8 @@ function readAxisAutosave(): AxisAutosaveSettings {
   if (
     typeof record.intervalSeconds === 'number'
     && Number.isInteger(record.intervalSeconds)
-    && record.intervalSeconds >= minAxisAutosaveSeconds
-    && record.intervalSeconds <= maxAxisAutosaveSeconds
+    && record.intervalSeconds >= minTimelineAutosaveSeconds
+    && record.intervalSeconds <= maxTimelineAutosaveSeconds
   ) {
     settings.intervalSeconds = record.intervalSeconds;
   }
@@ -116,17 +117,17 @@ function readTimelineShortcuts(): TimelineShortcutSettings {
 
 export const useTimelinePreferencesStore = defineStore('timeline-preferences', () => {
   purgeStalePreferences();
-  const axisAutosave = ref<AxisAutosaveSettings>(readAxisAutosave());
+  const timelineAutosave = ref<TimelineAutosaveSettings>(readTimelineAutosave());
   const initialTiming = readTimelineTiming();
   const timelineTiming = ref<ProjectTimingSettings>(initialTiming.settings);
   const hasSavedTimelineTiming = ref<boolean>(initialTiming.hasSaved);
   const timelineShortcuts = ref<TimelineShortcutSettings>(readTimelineShortcuts());
 
-  watch(axisAutosave, value => writeStorageJson(axisAutosaveKey, value), { deep: true, flush: 'sync' });
+  watch(timelineAutosave, value => writeStorageJson(timelineAutosaveKey, value), { deep: true, flush: 'sync' });
   watch(timelineShortcuts, value => writeStorageJson(timelineShortcutsKey, value), { deep: true, flush: 'sync' });
 
-  function resetAxisAutosave() {
-    axisAutosave.value = { ...axisAutosaveDefaults };
+  function resetTimelineAutosave() {
+    timelineAutosave.value = { ...timelineAutosaveDefaults };
   }
   function setTimelineTiming(next: ProjectTimingSettings) {
     const parsed = projectTimingSchema.parse(next);
@@ -157,8 +158,8 @@ export const useTimelinePreferencesStore = defineStore('timeline-preferences', (
   }
 
   return {
-    axisAutosave,
-    resetAxisAutosave,
+    timelineAutosave,
+    resetTimelineAutosave,
     timelineTiming,
     hasSavedTimelineTiming,
     setTimelineTiming,

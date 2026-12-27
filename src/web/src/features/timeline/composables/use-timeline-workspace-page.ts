@@ -26,24 +26,24 @@ import {
   type TimelineBatchContext,
   type TimelineProjectBuffEdit,
 } from '../../../entities/project/timeline';
-import type { TimelineStateOverrideEdit } from '../inspector/AxisStateInspector.vue';
+import type { TimelineStateOverrideEdit } from '../inspector/TimelineStateInspector.vue';
 import { useTimelineEditorStore } from '../../../entities/project/stores/timeline-editor';
 import { useTimelineProjectStore } from '../../../entities/project/stores/timeline-project';
 import { useTimelineLoaderStore } from '../../../entities/project/stores/timeline-loader';
 import { useTimelinePreferencesStore } from '../../../entities/project/stores/timeline-preferences';
 import { useErrorToast } from '../../../shared/ui/use-error-toast';
 
-interface AxisWorkspacePageProps {
+interface TimelineWorkspacePageProps {
   narrow: boolean;
 }
 
-interface AxisWorkspaceStores {
+interface TimelineWorkspaceStores {
   axisStore: ReturnType<typeof useTimelineProjectStore>;
   axisEditorStore: ReturnType<typeof useTimelineEditorStore>;
 }
 
 function createWorkspaceSelection(
-  { axisStore, axisEditorStore }: AxisWorkspaceStores,
+  { axisStore, axisEditorStore }: TimelineWorkspaceStores,
   selectedId: WritableComputedRef<string>,
 ) {
   const project = computed(() => axisStore.project);
@@ -166,7 +166,7 @@ function createWorkspaceSelection(
   };
 }
 
-function createWorkspaceStatus({ axisStore, axisEditorStore }: AxisWorkspaceStores) {
+function createWorkspaceStatus({ axisStore, axisEditorStore }: TimelineWorkspaceStores) {
   const preferences = useTimelinePreferencesStore();
   const showBusyIndicator = ref(false);
   let busyIndicatorTimer = 0;
@@ -243,7 +243,7 @@ function createWorkspaceStatus({ axisStore, axisEditorStore }: AxisWorkspaceStor
     axisStore.saveState === 'autosaved' ? 'hydro' : undefined,
   );
   const saveBadgeTooltip = computed(() => {
-    const { enabled, intervalSeconds } = preferences.axisAutosave;
+    const { enabled, intervalSeconds } = preferences.timelineAutosave;
     const mins = Math.max(1, Math.round(intervalSeconds / 60));
     const policy = enabled
       ? `每 ${mins} 分钟自动保存至本地缓存，可在「设置」调整间隔`
@@ -259,7 +259,7 @@ function createWorkspaceStatus({ axisStore, axisEditorStore }: AxisWorkspaceStor
 }
 
 function createWorkspaceInspectorCommands(
-  { axisStore, axisEditorStore }: AxisWorkspaceStores,
+  { axisStore, axisEditorStore }: TimelineWorkspaceStores,
   selectedId: WritableComputedRef<string>,
   inspectorRevision: Ref<number>,
 ) {
@@ -427,11 +427,11 @@ function createWorkspaceInspectorCommands(
   };
 }
 
-export function useAxisWorkspacePage(props: AxisWorkspacePageProps) {
+export function useTimelineWorkspacePage(props: TimelineWorkspacePageProps) {
   const axisStore = useTimelineProjectStore();
   const axisEditorStore = useTimelineEditorStore();
   useTimelineLoaderStore().register(axisStore, axisEditorStore);
-  const stores: AxisWorkspaceStores = { axisStore, axisEditorStore };
+  const stores: TimelineWorkspaceStores = { axisStore, axisEditorStore };
 
   const candidateTeamDialog = ref<{ requestLeave: (action: () => void) => void }>();
   const fileInput = ref<HTMLInputElement>();

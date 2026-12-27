@@ -4,12 +4,12 @@ import WorkspacePageLayout from '../../shared/ui/WorkspacePageLayout.vue';
 import ConfirmationDialog from '../../shared/ui/ConfirmationDialog.vue';
 import ContextMenu from '../../shared/ui/ContextMenu.vue';
 import StatusBadge from '../../shared/ui/StatusBadge.vue';
-import { useAxisWorkspacePage } from './composables/use-axis-workspace-page';
+import { useTimelineWorkspacePage } from './composables/use-timeline-workspace-page';
 import { diagnosticLabel } from '../../shared/lib/workbench-labels';
 import type { TimelineTimeRange } from '../../entities/project/timeline';
 import '../../shared/styles/domain-timeline.css';
 
-const AxisRecordInspector = defineAsyncComponent(() => import('./inspector/AxisRecordInspector.vue'));
+const TimelineRecordInspector = defineAsyncComponent(() => import('./inspector/TimelineRecordInspector.vue'));
 const TimelineEditor = defineAsyncComponent(() => import('./editor/TimelineEditor.vue'));
 const TeamWorkspace = defineAsyncComponent(() => import('./candidate-team/TeamWorkspace.vue'));
 
@@ -73,7 +73,7 @@ const {
   selectRangeDamages,
   requestLeave,
   closeCandidateTeam,
-} = useAxisWorkspacePage(props);
+} = useTimelineWorkspacePage(props);
 
 defineExpose({ requestLeave, closeCandidateTeam });
 </script>
@@ -200,7 +200,7 @@ defineExpose({ requestLeave, closeCandidateTeam });
           @open-analysis="(target, payload) => emit('open-analysis', target, payload)"
         />
       </section>
-      <AxisRecordInspector
+      <TimelineRecordInspector
         v-if="floatingInspectorOpen"
         :key="inspectorRevision"
         :locked="selectedLocked"

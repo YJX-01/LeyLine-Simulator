@@ -4,7 +4,7 @@ import WorkspacePageLayout from '../../shared/ui/WorkspacePageLayout.vue';
 import WorkbenchDialog from '../../shared/ui/WorkbenchDialog.vue';
 import '../../shared/styles/domain-settings.css';
 
-const AxisAutosaveSettings = defineAsyncComponent(() => import('./AxisAutosaveSettings.vue'));
+const TimelineAutosaveSettings = defineAsyncComponent(() => import('./TimelineAutosaveSettings.vue'));
 const TimelineShortcutSettings = defineAsyncComponent(() => import('./TimelineShortcutSettings.vue'));
 const LibraryPageSettings = defineAsyncComponent(() => import('./LibraryPageSettings.vue'));
 const ThirdPartyCredits = defineAsyncComponent(() => import('./ThirdPartyCredits.vue'));
@@ -17,7 +17,7 @@ const creditsOpen = ref(false);
 <template>
   <WorkspacePageLayout variant="settings" class="settings-page" label="设置">
     <LibraryPageSettings />
-    <AxisAutosaveSettings />
+    <TimelineAutosaveSettings />
     <TimelineShortcutSettings />
     <details class="theme-settings">
       <summary>界面配色（七元素三阶）</summary>

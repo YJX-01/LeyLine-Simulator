@@ -8,17 +8,18 @@ import {
 } from '@leyline/schema';
 import { hydrateProjectActionStates, syncProjectBuiltinDefinitions } from '../../../../entities/combat/project/hydration';
 import { collectCascadeDeletedRecordIds } from '../../../../entities/combat/project/mutations';
-import { newTimelineTiming } from '../../../../entities/project/timeline/timeline-actions';
-import { clampBuffWindow, clampTimeMs } from '../../../../entities/project/timeline/timeline-scale';
-import { editTimelineRecord, type TimelineRecordEdit } from '../editing/record-edit';
 import {
+  clampBuffWindow,
+  clampTimeMs,
   collectBlockedLayers,
+  newTimelineTiming,
   recordLayerOf,
   type BatchCommandStatus,
   type EditableLayerId,
   type TimelineBatchContext,
   type TimelineEditImpact,
-} from '../../../../entities/project/timeline/layers';
+} from '../../../../entities/project/timeline';
+import { editTimelineRecord, type TimelineRecordEdit } from '../editing/record-edit';
 
 export function createProjectFromTeam(
   teamName: string,

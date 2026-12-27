@@ -4,10 +4,23 @@ import {
   type Project,
 } from '@leyline/schema';
 import { removeTimelineRecord } from '../../../../entities/combat/project/mutations';
-import { addQuickAction } from '../../../../entities/project/timeline/timeline-actions';
-import { clampBuffWindow, clampTimeMs, TIMELINE_MAX_MS } from '../../../../entities/project/timeline/timeline-scale';
-import { moveTimelineBuff, removeTimelineBuff } from '../../../../entities/project/timeline/buff-edit';
-import type { TimelineClipboard } from '../../../../entities/project/timeline/editor-state';
+import {
+  addQuickAction,
+  clampBuffWindow,
+  clampTimeMs,
+  collectTimelineDiffAgainstLocks,
+  emptyImpact,
+  formatLockedLayerMessage,
+  isRecordOnLockedLayer,
+  moveTimelineBuff,
+  recordLayerOf,
+  removeTimelineBuff,
+  resolveUnlockedSelectionIds,
+  TIMELINE_MAX_MS,
+  type EditableLayerId,
+  type TimelineBatchContext,
+  type TimelineClipboard,
+} from '../../../../entities/project/timeline';
 import { copyTimelineRecords } from './clipboard';
 import {
   collectDerivedDescendantRecordIds,
@@ -17,16 +30,6 @@ import {
   shiftBuffByDelta,
   stripInvalidatedParentCaptures,
 } from './grouping';
-import {
-  collectTimelineDiffAgainstLocks,
-  emptyImpact,
-  formatLockedLayerMessage,
-  isRecordOnLockedLayer,
-  recordLayerOf,
-  resolveUnlockedSelectionIds,
-  type EditableLayerId,
-  type TimelineBatchContext,
-} from '../../../../entities/project/timeline/layers';
 
 function shiftDerivedParticle(record: Project['timeline'][number], deltaMs: number): void {
   if (!record.derivedParticle) return;

@@ -21,13 +21,13 @@ const DamageAnalysis = defineAsyncComponent(() => import('../features/analysis/D
 const ArtifactProjection = defineAsyncComponent(() => import('../features/projection/ArtifactProjection.vue'));
 const DamageCalculator = defineAsyncComponent(() => import('../features/calculator/DamageCalculator.vue'));
 const DamageReverse = defineAsyncComponent(() => import('../features/reverse/DamageReverse.vue'));
-const TimelineAxisWorkspace = defineAsyncComponent(() => import('../features/timeline/TimelineAxisWorkspace.vue'));
+const TimelineWorkspace = defineAsyncComponent(() => import('../features/timeline/TimelineWorkspace.vue'));
 const TeamLibrary = defineAsyncComponent(() => import('../features/teams/TeamLibrary.vue'));
 
 function focusMainContent() { document.getElementById('workspace-main')?.focus(); }
 
 const teamWorkspace = ref<{ requestLeave: (action: () => void) => void }>();
-const axisHost = ref<{ requestLeave: (action: () => void) => boolean; closeCandidateTeam: () => void }>();
+const timelineHost = ref<{ requestLeave: (action: () => void) => boolean; closeCandidateTeam: () => void }>();
 const accountLibrary = ref<{ requestLeave: (action: () => void) => void }>();
 const configurationEditor = ref<{ requestLeave: (action: () => void) => void }>();
 const accountConfigurations = ref<{ requestLeave: (action: () => void) => void }>();
@@ -107,7 +107,7 @@ function toggleNavigation() {
 
 const currentPageDefinition = computed(() => workspacePageDefinition(page.value));
 const visiblePageDefinition = computed(() => workspacePageDefinition(visiblePage.value));
-const needsAxis = computed(() => currentPageDefinition.value.requiresAxis);
+const needsTimeline = computed(() => currentPageDefinition.value.requiresTimeline);
 
 watch(page, current => {
   if (workspacePageDefinition(current).scrollToTop) window.scrollTo(0, 0);
@@ -140,13 +140,13 @@ function navigate(target: WorkspacePage, after?: () => void) {
   const apply = () => {
     referenceRequest++;
     clearReferences();
-    axisHost.value?.closeCandidateTeam();
+    timelineHost.value?.closeCandidateTeam();
     activeConfiguration.value = undefined;
     page.value = target;
     mobileOpen.value = false;
     if (after) void nextTick(after);
   };
-  if (axisHost.value?.requestLeave(apply)) return;
+  if (timelineHost.value?.requestLeave(apply)) return;
   const guards: Array<LeaveGuard | undefined> = target === page.value
     ? [configurationEditor.value, accountConfigurations.value]
     : [configurationEditor.value, accountLibrary.value, accountConfigurations.value, teamWorkspace.value, calculator.value];
@@ -188,7 +188,7 @@ function openTimelineAnalysis(
 function focusClickedControl(event: MouseEvent) {
   const button = (event.target as Element).closest<HTMLButtonElement>('button');
   if (!button) return;
-  if (needsAxis.value && !button.closest('dialog, [role="menu"]')) return;
+  if (needsTimeline.value && !button.closest('dialog, [role="menu"]')) return;
   button.focus({ preventScroll: true });
 }
 </script>
@@ -254,10 +254,10 @@ function focusClickedControl(event: MouseEvent) {
       <template v-if="!currentPageDefinition.keepAlive">
         <TeamLibrary v-if="page === 'team'" ref="teamWorkspace" @inspect="inspectTeamConfiguration" />
 
-        <TimelineAxisWorkspace
-          v-else-if="needsAxis"
+        <TimelineWorkspace
+          v-else-if="needsTimeline"
           :key="`${page}:${projectSessionKey}`"
-          ref="axisHost"
+          ref="timelineHost"
           :narrow="narrow"
           :title="workspacePageTitles[page]"
           @navigate-team="navigate('team')"

@@ -275,7 +275,7 @@ function expandAddedActions(
   }
 }
 
-export const useTimelineProjectStore = defineStore('axis-workspace', () => {
+export const useTimelineProjectStore = defineStore('timeline-project', () => {
   const accountStore = useAccountStore();
   const calculatorSession = useCalculatorSessionStore();
   const preferences = useTimelinePreferencesStore();
@@ -319,7 +319,7 @@ export const useTimelineProjectStore = defineStore('axis-workspace', () => {
     autosavedSnapshot,
     lastAutosaveAt,
     error,
-    getAutosaveConfig: () => preferences.axisAutosave,
+    getAutosaveConfig: () => preferences.timelineAutosave,
     isPersisted: () => editVersion === persistedVersion,
     markPersisted: () => {
       persistedVersion = editVersion;
@@ -437,7 +437,7 @@ export const useTimelineProjectStore = defineStore('axis-workspace', () => {
     resetToBlankSession();
   }, { flush: 'sync' });
   watch(
-    () => [preferences.axisAutosave.enabled, preferences.axisAutosave.intervalSeconds] as const,
+    () => [preferences.timelineAutosave.enabled, preferences.timelineAutosave.intervalSeconds] as const,
     recoveryCtrl.restartAutosaveTimer,
     { immediate: true },
   );
@@ -627,7 +627,7 @@ export const useTimelineProjectStore = defineStore('axis-workspace', () => {
         savedSnapshot.value = outcome.snapshot;
         autosavedSnapshot.value = null;
         lastAutosaveAt.value = null;
-        if (preferences.axisAutosave.enabled) {
+        if (preferences.timelineAutosave.enabled) {
           recoveryCtrl.writeRecovery(false);
         } else if (fileSignature(project.value) === outcome.snapshot) {
           persistedVersion = editVersion;

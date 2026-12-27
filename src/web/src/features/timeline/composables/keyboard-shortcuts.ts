@@ -3,7 +3,6 @@ import type { CalculatorHitChoice, QuickBuffOption } from '../../../entities/com
 import {
   listActorStateVariables,
   type ActorStateVariableOption,
-  type PaletteSlotId,
   type ProjectedBuffBar,
   type TimelineProjection,
   type TimelineQuickDamageOption,
@@ -12,6 +11,7 @@ import {
   clampScale,
   matchesShortcutEvent,
   stepMsForNavigation,
+  type PaletteSlotId,
   type QuickActionKind,
   type TimelineLayerId,
   type TimelineShortcutActionId,

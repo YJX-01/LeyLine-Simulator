@@ -27,10 +27,14 @@ import {
 } from '../../../../entities/combat';
 import { actorLabel, formatRecordLabel } from '../../../../shared/lib/workbench-labels';
 import { resolveBuildBuffDisplayName } from '../actions/timeline-quick-options';
-import { collectActorTimelineGrants, resolveTimelineBuff } from '../../../../entities/project/timeline/buff-edit';
-import { stripSeparatorDot } from '../../../../entities/project/timeline/layers';
+import {
+  collectActorTimelineGrants,
+  collectPointEffectValues,
+  formatContributionAmount,
+  resolveTimelineBuff,
+  stripSeparatorDot,
+} from '../../../../entities/project/timeline';
 import type { ProjectedBuffBar } from '../projection/buff-bars';
-import { collectPointEffectValues, formatContributionAmount } from '../../../../entities/project/timeline/inspector-format';
 
 interface TimelineBuffCardView {
   name: string;

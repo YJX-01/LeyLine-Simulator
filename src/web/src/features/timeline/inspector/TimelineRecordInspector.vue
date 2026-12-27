@@ -34,13 +34,13 @@ import CalculatorBuffPicker from '../../../entities/combat/ui/CalculatorBuffPick
 import CloseButton from '../../../shared/ui/CloseButton.vue';
 import DisclosureHeading from '../../../shared/ui/DisclosureHeading.vue';
 import StatusBadge from '../../../shared/ui/StatusBadge.vue';
-import AxisActionGroupSection from './AxisActionGroupSection.vue';
-import AxisBuffInspector from './AxisBuffInspector.vue';
-import AxisCursorInspector from './AxisCursorInspector.vue';
-import AxisDamageSummarySection from './AxisDamageSummarySection.vue';
-import AxisMultiSelectInspector from './AxisMultiSelectInspector.vue';
-import AxisRecordFormSection, { type ActionTimingSummary } from './AxisRecordFormSection.vue';
-import AxisStateInspector, { type TimelineStateOverrideEdit } from './AxisStateInspector.vue';
+import TimelineActionGroupSection from './TimelineActionGroupSection.vue';
+import TimelineBuffInspector from './TimelineBuffInspector.vue';
+import TimelineCursorInspector from './TimelineCursorInspector.vue';
+import TimelineDamageSummarySection from './TimelineDamageSummarySection.vue';
+import TimelineMultiSelectInspector from './TimelineMultiSelectInspector.vue';
+import TimelineRecordFormSection, { type ActionTimingSummary } from './TimelineRecordFormSection.vue';
+import TimelineStateInspector, { type TimelineStateOverrideEdit } from './TimelineStateInspector.vue';
 
 const props = withDefaults(defineProps<{
   project: Project;
@@ -374,7 +374,7 @@ const deleteAction = computed<{ label: string; run: () => void } | null>(() => {
     </div>
 
     <div v-if="!(isCollapsible && collapsed)" class="inspector-body">
-      <AxisMultiSelectInspector
+      <TimelineMultiSelectInspector
         v-if="multiSelection || hasTimeRangeInspection"
         :mode="multiSelection ? 'selection' : 'time-range'"
         :project="project"
@@ -395,7 +395,7 @@ const deleteAction = computed<{ label: string; run: () => void } | null>(() => {
         @clear-time-range="emit('clear-time-range')"
       />
 
-      <AxisBuffInspector
+      <TimelineBuffInspector
         v-else-if="buffInspection"
         :inspection="buffInspection"
         :time-unit="timeUnit"
@@ -407,7 +407,7 @@ const deleteAction = computed<{ label: string; run: () => void } | null>(() => {
         @move-time="(id, ms) => emit('move-time', id, ms)"
       />
 
-      <AxisStateInspector
+      <TimelineStateInspector
         v-else-if="selectedStateItem"
         :project="project"
         :result="result"
@@ -420,7 +420,7 @@ const deleteAction = computed<{ label: string; run: () => void } | null>(() => {
       />
 
       <div v-else-if="selected && selected.kind === 'damage' && damageDiagnosis" class="damage-inspector-stack">
-        <AxisDamageSummarySection
+        <TimelineDamageSummarySection
           :project="project"
           :selected="selected"
           :selected-result="selectedResult"
@@ -490,7 +490,7 @@ const deleteAction = computed<{ label: string; run: () => void } | null>(() => {
             </button>
           </header>
           <div :id="`${idPrefix}-record-timeline-body`" v-show="recordTimelineExpanded" class="inspector-section-body">
-            <AxisRecordFormSection
+            <TimelineRecordFormSection
               :project="project"
               :selected="selected"
               :action-timing="selectedActionTiming"
@@ -504,7 +504,7 @@ const deleteAction = computed<{ label: string; run: () => void } | null>(() => {
         </section>
 
         <!-- 3. 组合子项 -->
-        <AxisActionGroupSection
+        <TimelineActionGroupSection
           v-if="actionGroup"
           :action-group="actionGroup"
           :time-unit="timeUnit"
@@ -518,7 +518,7 @@ const deleteAction = computed<{ label: string; run: () => void } | null>(() => {
         />
       </div>
 
-      <AxisCursorInspector
+      <TimelineCursorInspector
         v-else
         :project="project"
         :result="result"

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { TIMELINE_SHORTCUT_DEFS } from '../../entities/project/timeline/timeline-shortcuts';
+import { TIMELINE_SHORTCUT_DEFS } from '../../entities/project/timeline';
 import { useTimelinePreferencesStore } from '../../entities/project/stores/timeline-preferences';
 import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
 import TimelineShortcutEditor from '../../entities/project/ui/TimelineShortcutEditor.vue';

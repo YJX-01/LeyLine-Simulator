@@ -4,18 +4,16 @@ import {
   clampScale,
   clampTimeMs,
   frameToMs,
-  TIMELINE_MAX_MS,
-  type TimeUnit,
-} from '../../../../entities/project/timeline/timeline-scale';
-import type { TimelineProjection } from '../projection/tracks';
-import { collectDerivedDescendantRecordIds } from './grouping';
-import {
   isEditableLayer,
   recordLayerOf,
+  TIMELINE_MAX_MS,
   type EditableLayerId,
   type FocusLayerId,
   type TimelineLayerId,
-} from '../../../../entities/project/timeline/layers';
+  type TimeUnit,
+} from '../../../../entities/project/timeline';
+import type { TimelineProjection } from '../projection/tracks';
+import { collectDerivedDescendantRecordIds } from './grouping';
 
 type SemanticSnapKind =
   | 'playhead'

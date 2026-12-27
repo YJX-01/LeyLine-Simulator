@@ -12,9 +12,12 @@ import {
   type Value,
 } from '@leyline/schema';
 import { addAttributeCapture, setDamageSelected } from '../../../../entities/combat/project/mutations';
-import { clampTimeMs } from '../../../../entities/project/timeline/timeline-scale';
-import type { TimelineRecord } from '../../../../entities/project/timeline/inspector-format';
-import { editProjectBuff, ungroupTimelineBuff } from '../../../../entities/project/timeline/buff-edit';
+import {
+  clampTimeMs,
+  editProjectBuff,
+  ungroupTimelineBuff,
+  type TimelineRecord,
+} from '../../../../entities/project/timeline';
 
 export function ungroupTimelineRecord(project: Project, id: string): boolean {
   const record = project.timeline.find(entry => entry.id === id);

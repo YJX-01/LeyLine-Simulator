@@ -4,27 +4,28 @@ import {
   type Project,
   type TimelineBuff,
 } from '@leyline/schema';
-import { clampBuffWindow, clampTimeMs } from '../../../../entities/project/timeline/timeline-scale';
-import { nextTimelineBuffId } from '../../../../entities/project/timeline/buff-edit';
-import type { TimelineClipboard } from '../../../../entities/project/timeline/editor-state';
 import {
-  applyTimelineSnapshot,
-  collectDerivedDescendantRecordIds,
-  enforceDependentOrder,
-} from './grouping';
-import {
+  clampBuffWindow,
+  clampTimeMs,
   collectTimelineDiffAgainstLocks,
   editableLayerOrder,
   emptyImpact,
   formatLockedLayerMessage,
   isRecordOnLockedLayer,
+  nextTimelineBuffId,
   recordLayerOf,
   resolveUnlockedSelectionIds,
   sortTimelineRecords,
   type BatchCommandStatus,
   type EditableLayerId,
   type TimelineBatchContext,
-} from '../../../../entities/project/timeline/layers';
+  type TimelineClipboard,
+} from '../../../../entities/project/timeline';
+import {
+  applyTimelineSnapshot,
+  collectDerivedDescendantRecordIds,
+  enforceDependentOrder,
+} from './grouping';
 
 export function copyTimelineRecords(project: Project, recordIds: ReadonlySet<string>): TimelineClipboard | null {
   const directTimelineIds = new Set(

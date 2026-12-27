@@ -11,9 +11,14 @@ import {
 } from '@leyline/schema';
 import { buffScopeInfo, type CardTone } from '../../../../entities/combat';
 import { resolveBuildBuffDisplayName } from '../actions/timeline-quick-options';
-import { formatTimelineRange, formatTimelineTime, type TimeUnit } from '../../../../entities/project/timeline/timeline-scale';
-import { resolveGlobalBuffLabel, resolveTimelineBuff } from '../../../../entities/project/timeline/buff-edit';
-import { stripSeparatorDot } from '../../../../entities/project/timeline/layers';
+import {
+  formatTimelineRange,
+  formatTimelineTime,
+  resolveGlobalBuffLabel,
+  resolveTimelineBuff,
+  stripSeparatorDot,
+  type TimeUnit,
+} from '../../../../entities/project/timeline';
 
 export interface ProjectedBuffBar extends Omit<ProjectedBuffSpan, 'matchedGrant' | 'sourceInstance' | 'meta'> {
   laneId: string;

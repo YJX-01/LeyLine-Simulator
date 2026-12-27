@@ -14,14 +14,14 @@ import {
   runMoveRecord,
   runPasteClipboard,
   runQuickAddAction,
-  type ActorActionPalette,
-  type PaletteActionChoice,
 } from '../domain';
 import {
   formatLockedLayerMessage,
   isEditableLayer,
   recordLayerOf,
   sortTimelineRecords,
+  type ActorActionPalette,
+  type PaletteActionChoice,
   type QuickActionKind,
   type TimelineBatchContext,
 } from '../../../entities/project/timeline';

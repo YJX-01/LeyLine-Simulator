@@ -13,8 +13,10 @@ import {
   type CardTone,
 } from '../../../../entities/combat';
 import { actorLabel, realElementLabel } from '../../../../shared/lib/workbench-labels';
-import { formatTimelineTime } from '../../../../entities/project/timeline/timeline-scale';
-import { stripSeparatorDot } from '../../../../entities/project/timeline/layers';
+import {
+  formatTimelineTime,
+  stripSeparatorDot,
+} from '../../../../entities/project/timeline';
 import type { ActorStateVariableOption } from '../projection/states';
 
 interface TimelineStateCardView {

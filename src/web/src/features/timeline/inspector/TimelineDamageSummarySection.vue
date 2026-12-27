@@ -32,7 +32,7 @@ import CalculatorEnemySettings from '../../../entities/combat/ui/CalculatorEnemy
 import CalculatorHitConditions from '../../../entities/combat/ui/CalculatorHitConditions.vue';
 import FormulaDrilldown from '../../../shared/ui/FormulaDrilldown.vue';
 import DisclosureHeading from '../../../shared/ui/DisclosureHeading.vue';
-import AxisRecordFormSection from './AxisRecordFormSection.vue';
+import TimelineRecordFormSection from './TimelineRecordFormSection.vue';
 
 const ArtifactDetail = defineAsyncComponent(() => import('../../../entities/account/artifacts/ArtifactDetailDialog.vue'));
 
@@ -364,7 +364,7 @@ const formatNumber = (value: number | null | undefined) =>
         </div>
       </header>
       <div :id="`${idPrefix}-timeline-body`" v-show="timelineExpanded" class="timeline-record-body">
-        <AxisRecordFormSection
+        <TimelineRecordFormSection
           :project="project"
           :selected="selected"
           :diagnosis="diagnosis"

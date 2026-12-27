@@ -49,6 +49,7 @@
 | `PURE_TS_MODULE_PATTERN` / `violatesDomain` | `shared/lib/`、`shared/platform/`、`entities/combat/` 纯子目录与 `index.ts`、`entities/account/model/`、`entities/project/timeline/`、`entities/project/analysis/`（非 `use-*.ts`）、`features/timeline/domain/` 及各切片纯计算模块禁止依赖 `.vue`、跨 feature 模块、UI/状态层模块及 `vue`/`pinia`/`echarts`（仅 `shared/lib/clone-reactive.ts` 允许导入 `vue`）。 |
 | `checkWorkerPurity` | `workers/` 运行时依赖图禁止到达 `.vue` 或 UI/状态层模块，禁止导入 `vue`、`pinia`、`echarts`。 |
 | `crossesDomainCalc` | `entities/combat/` 外部的非测试模块导入 `entities/combat/{buffs,factors,hits,panel,presentation,project}/` 时须走公开出口 `entities/combat/index.ts`（例外：`project/mutations.ts`、`project/hydration.ts`）。 |
+| `crossesTimelineEntity` | `entities/project/timeline/` 外部的非测试模块导入 `entities/project/timeline/` 子模块时须走公开出口 `entities/project/timeline/index.ts`（例外：`timeline-task.ts` 作为 Worker 协议模块隔离，仅限 `workers/timeline.worker.ts` 与 `entities/project/stores/timeline-project.ts` 直引）。 |
 | `checkWebCalculatorEngineReexport` | `entities/combat/` 禁止重新导出 `@leyline/engine` 运行时值，调用方须直接从 `@leyline/engine` 导入。 |
 | `localStorage` 单一网关 | `LOCAL_STORAGE_OWNER_PATH` 限定 `src/web/src/` 内仅 `shared/platform/local-storage.ts` 可直接引用 `localStorage`。 |
 | `clonePlain` 单点真值 | `checkWebAstNode` 禁止在 `src/web/src/` 重复声明 `clonePlain`（须从 `@leyline/engine` 导入）；生产代码禁用 `JSON.parse(JSON.stringify(...))`。 |
@@ -66,7 +67,7 @@
 | 业务竖切 | `features/account/` | 10 | `AccountLibrary.vue`、`AccountConfigurations.vue`、`AccountSettings.vue`、`import/`（含 `mona-import.ts`）、`settings/` |
 | 业务竖切 | `features/teams/` | 1 | `TeamLibrary.vue` |
 | 业务竖切 | `features/calculator/` | 9 | `DamageCalculator.vue`、基础/结果/选择弹窗及专属组合式 |
-| 业务竖切 | `features/timeline/` | 61 | `TimelineAxisWorkspace.vue`、`canvas/`、`editor/`、`inspector/`、`toolbar/`、`candidate-team/TeamWorkspace.vue`、`composables/`、`domain/` |
+| 业务竖切 | `features/timeline/` | 61 | `TimelineWorkspace.vue`、`canvas/`、`editor/`、`inspector/`、`toolbar/`、`candidate-team/TeamWorkspace.vue`、`composables/`、`domain/` |
 | 业务竖切 | `features/analysis/` | 35 | `DamageAnalysis.vue`、`ArtifactOptimizerPanel.vue`、`visualization.ts`、`optimization.ts`、`panel-order.ts`、`charts/`（含 `stat-gain-chart.ts`）及可视化/优化子面板 |
 | 业务竖切 | `features/projection/` | 15 | `ArtifactProjection.vue`、`use-artifact-projection.ts`、`runner.ts`、`types.ts` 及成长推演、刷本收益、重塑强化、圣遗物生成子面板 |
 | 业务竖切 | `features/reverse/` | 7 | `DamageReverse.vue`、`use-damage-reverse.ts`、`reverse-damage.ts`、`types.ts` 及反推增益、约束、结果子面板 |

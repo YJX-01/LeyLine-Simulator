@@ -3,9 +3,11 @@ import { findBuildHit, type EvaluationResult, type Project } from '@leyline/sche
 import { damageNumber } from '../../../../shared/lib/formula-tree';
 import { actorLabel, definitionLabel, formatRecordLabel, realElementLabel } from '../../../../shared/lib/workbench-labels';
 import { resolveBuildBuffDisplayName } from '../actions/timeline-quick-options';
-import { resolveTimelineBuff } from '../../../../entities/project/timeline/buff-edit';
-import { stripSeparatorDot } from '../../../../entities/project/timeline/layers';
-import type { TimelineRecord } from '../../../../entities/project/timeline/inspector-format';
+import {
+  resolveTimelineBuff,
+  stripSeparatorDot,
+  type TimelineRecord,
+} from '../../../../entities/project/timeline';
 
 export interface ActionGroupInspection {
   actionId: string;

@@ -2,18 +2,18 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { elements, type Project } from '@leyline/schema';
 import type {
-  ActorActionPalette,
   ActorStateVariableOption,
-  PaletteActionChoice,
-  PaletteKeySlot,
-  PaletteSlotId,
   TimelineQuickDamageOption,
 } from '../domain';
 import {
   formatCursorInputValue,
   parseCursorInputValue,
   timeUnitLabel,
+  type ActorActionPalette,
   type FocusLayerId,
+  type PaletteActionChoice,
+  type PaletteKeySlot,
+  type PaletteSlotId,
   type TimelineShortcutActionId,
   type TimeUnit,
 } from '../../../entities/project/timeline';

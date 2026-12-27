@@ -15,29 +15,16 @@ import {
   isHiddenPassiveOrTriggerAction,
   isImplicitEnhancedNormal,
   sortBySlotOrder,
-} from '../../../../entities/project/timeline/action-badge-format';
-import type {
-  ActorActionPalette,
-  ActorStanceOption,
-  CharacterActionDef,
-  PaletteActionChoice,
-  PaletteKeySlot,
-  PaletteSlotId,
-  QuickActionKind,
-  SelectableActorAction,
-} from '../../../../entities/project/timeline/timeline-action-types';
-import type { TimelineShortcutActionId } from '../../../../entities/project/timeline/timeline-shortcuts';
-
-export { countNormalComboSteps, formatActionDefinitionBadge } from '../../../../entities/project/timeline/action-badge-format';
-export type {
-  ActorActionPalette,
-  ActorStanceOption,
-  CharacterActionDef,
-  PaletteActionChoice,
-  PaletteKeySlot,
-  PaletteSlotId,
-  SelectableActorAction,
-} from '../../../../entities/project/timeline/timeline-action-types';
+  type ActorActionPalette,
+  type ActorStanceOption,
+  type CharacterActionDef,
+  type PaletteActionChoice,
+  type PaletteKeySlot,
+  type PaletteSlotId,
+  type QuickActionKind,
+  type SelectableActorAction,
+  type TimelineShortcutActionId,
+} from '../../../../entities/project/timeline';
 
 interface StanceMatchResult {
   entries: CharacterActionDef[];
