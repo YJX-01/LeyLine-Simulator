@@ -58,14 +58,14 @@ const RAW_NEUTRAL_VAR_PATTERN = /var\(\s*--neutral-/g;
 const RAW_ELEMENT_VAR_PATTERN = /var\(\s*--element-/g;
 const DAMAGE_ELEMENT_SELECTOR_PATTERN = /\[data-damage-(?:element|reaction-glow)\b/;
 const MAX_UNIQUE_COLOR_MIX_RECIPES = 25;
-// M1 ratchet ceilings — lower each milestone (M2 -> M5) down to 0
-const MAX_DOMAIN_CSS_FILES = 7;
-const MAX_SHARED_DOMAIN_CSS_IMPORTS = 6;
-const MAX_COMPONENT_CSS_IMPORTS = 73;
-const MAX_LEGACY_DATA_ACCENT = 174;
+// M2 ratchet ceilings — lower each milestone (M3 -> M5) down to 0
+const MAX_DOMAIN_CSS_FILES = 4;
+const MAX_SHARED_DOMAIN_CSS_IMPORTS = 3;
+const MAX_COMPONENT_CSS_IMPORTS = 52;
+const MAX_LEGACY_DATA_ACCENT = 127;
 const MAX_LEGACY_TONE_CLASSES = 10;
 const MAX_RAW_NEUTRAL_IN_NON_TOKENS_CSS = 16;
-const MAX_RAW_ELEMENT_IN_NON_TOKENS_CSS = 241;
+const MAX_RAW_ELEMENT_IN_NON_TOKENS_CSS = 197;
 
 const internalStateMap = new WeakMap();
 

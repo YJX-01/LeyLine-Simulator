@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { defineAsyncComponent, ref } from 'vue';
+import UiButton from '../../shared/ui/UiButton.vue';
 import WorkspacePageLayout from '../../shared/ui/WorkspacePageLayout.vue';
 import WorkbenchDialog from '../../shared/ui/WorkbenchDialog.vue';
-import '../../shared/styles/domain-settings.css';
 
 const TimelineAutosaveSettings = defineAsyncComponent(() => import('./TimelineAutosaveSettings.vue'));
 const TimelineShortcutSettings = defineAsyncComponent(() => import('./TimelineShortcutSettings.vue'));
@@ -38,7 +38,7 @@ const creditsOpen = ref(false);
           <p>米游社／HoYoLAB 全账号导入、视频、概率和配装搜索。</p>
         </div>
       </div>
-      <button type="button" class="ui-action soft" data-accent="anemo" @click="creditsOpen = true">开源许可与鸣谢</button>
+      <UiButton variant="soft" tone="primary" @click="creditsOpen = true">开源许可与鸣谢</UiButton>
       <p>原神游戏内容 © miHoYo / HoYoverse。</p>
     </details>
 

@@ -1222,41 +1222,6 @@
     }
   }
 
-  .workspace-design .ui-data-table-wrap {
-    width: 100%;
-    min-width: 0;
-    overflow-x: auto;
-    border: 1px solid var(--line);
-    border-radius: var(--control-radius);
-    background: var(--surface-raised);
-  }
-
-  .workspace-design .ui-data-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: var(--font-body);
-    font-variant-numeric: tabular-nums;
-
-    & th,
-    & td {
-      padding: var(--space-4) 10px;
-      border-bottom: 1px solid var(--line);
-      text-align: left;
-      vertical-align: middle;
-    }
-
-    & th {
-      color: var(--muted);
-      font-weight: 700;
-      background: var(--surface);
-      white-space: nowrap;
-    }
-
-    & tbody tr:last-child td {
-      border-bottom: 0;
-    }
-  }
-
   .workspace-design .ui-empty-banner,
   .workspace-design .ui-status-banner {
     margin: 0;

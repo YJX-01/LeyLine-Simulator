@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import '../../../shared/styles/domain-library.css';
 import { characterListGroup, compareReleaseNewest, releaseMetadata } from '../../../shared/lib/catalog-release';
 import GameIcon from '../../../shared/ui/GameIcon.vue';
 import LibraryToolbar from '../../../shared/ui/LibraryToolbar.vue';

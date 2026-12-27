@@ -1,4 +1,4 @@
-/* Authoritative artifact cards, equipment grids, import flow, and trailing interactive card protocol. */
+/* Authoritative artifact cards, equipment grids, import flow, settings widgets, and trailing interactive card protocol. */
 @layer components {
   /* Artifact card, portrait, equipment strip, and equipment grid (from artifact-cards.css). */
   .artifact-item-card,
@@ -512,6 +512,291 @@
     --tone-primary: var(--import-primary);
     --tone-light: var(--import-light);
     --tone-deep: var(--import-deep);
+  }
+
+  /* Settings form rows, theme palette preview, third-party credits, and shortcut editor (from domain-settings.css). */
+  .workspace-design .settings-form-row {
+    display: grid;
+    grid-template-columns: minmax(100px, 160px) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-5);
+
+    & > h3 {
+      margin: 0;
+      font-size: var(--font-control);
+    }
+  }
+
+  .workspace-design .settings-stepper-field {
+    font-size: var(--font-control);
+
+    & .number-stepper {
+      width: 120px;
+    }
+  }
+
+  .palette {
+    padding-top: var(--space-6);
+
+    & p {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    & .palette-table {
+      overflow-x: auto;
+    }
+
+    & .palette-labels,
+    & .palette-row {
+      display: grid;
+      grid-template-columns: 44px repeat(3, minmax(110px, 1fr)) 100px;
+      align-items: center;
+      gap: 10px;
+      min-width: 540px;
+    }
+
+    & .palette-labels {
+      padding: 10px;
+      color: var(--muted);
+    }
+
+    & .palette-row {
+      width: 100%;
+      margin-bottom: var(--space-3);
+      padding: 10px;
+      border: 1px solid var(--button-border-color, var(--line));
+      background: var(--surface);
+      color: var(--ink);
+      text-align: left;
+
+      &.selected {
+        outline: 2px solid var(--action);
+        outline-offset: -2px;
+      }
+    }
+
+    & .palette-row > span,
+    & .neutral-swatches > span {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+    }
+
+    & i {
+      display: block;
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+    }
+
+    & .palette-demo {
+      padding: var(--space-6);
+      border: 1px solid;
+      border-radius: var(--radius-panel);
+
+      & p {
+        color: inherit;
+      }
+    }
+  }
+
+  .third-party-credits {
+    & > .ui-btn,
+    & article > .ui-btn {
+      justify-self: start;
+    }
+
+    & .credit-table {
+      max-height: 40vh;
+      overflow: auto;
+    }
+
+    & small,
+    & code {
+      display: block;
+      color: var(--muted);
+    }
+
+    & code {
+      overflow-wrap: anywhere;
+      font-size: var(--font-body);
+    }
+
+    & article {
+      padding-block: 10px;
+      border-top: 1px solid var(--line);
+    }
+
+    & .license-reader pre {
+      margin: 0;
+      max-height: 48vh;
+      overflow: auto;
+      padding-block: var(--space-5);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font-size: var(--font-body);
+    }
+
+    & .native-notices {
+      color: var(--muted);
+    }
+  }
+
+  .workspace-design .tl-shortcuts-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-4);
+  }
+
+  .workspace-design .tl-shortcut-editor {
+    & .shortcut-controls-row {
+      gap: 10px 14px;
+    }
+
+    & .control-actions {
+      margin-left: auto;
+    }
+
+    & .control-lbl,
+    & .debug-chip {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    & .control-lbl {
+      white-space: nowrap;
+    }
+
+    & .shortcut-search {
+      width: 168px;
+      height: var(--control-height-md);
+      min-height: var(--control-height-md);
+      padding: 0 10px;
+      font-size: var(--font-body);
+    }
+
+    & .debug-panel[data-selected='true'] {
+      background: var(--info-light);
+    }
+
+    & .debug-readout {
+      gap: var(--space-4) var(--space-5);
+      min-height: 26px;
+    }
+
+    & .debug-meta,
+    & .debug-unmatched,
+    & .debug-placeholder,
+    & .unbound-lbl {
+      color: var(--muted);
+    }
+
+    & .debug-match {
+      color: var(--primary-deep);
+      font-weight: 700;
+    }
+
+    & .shortcut-groups {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    & .shortcut-group-card h3 {
+      margin: 0;
+      color: var(--info-deep);
+      font-size: var(--font-control);
+    }
+
+    & .shortcut-list {
+      gap: var(--space-2);
+    }
+
+    & .shortcut-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      padding: var(--space-2) var(--space-3);
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+
+      &:hover {
+        background: var(--surface-subtle);
+      }
+
+      &.recording {
+        border-color: var(--info-primary);
+        background: var(--info-light);
+      }
+
+      &.conflicted {
+        border-color: var(--danger-primary);
+        background: var(--danger-light);
+      }
+    }
+
+    & .row-info {
+      display: grid;
+      gap: var(--space-1);
+      min-width: 0;
+    }
+
+    & .row-label {
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+
+    & .row-conflict {
+      color: var(--danger-deep);
+      font-weight: 700;
+    }
+
+    & .row-actions {
+      flex-wrap: nowrap;
+      flex-shrink: 0;
+    }
+
+    & .key-bind-btn {
+      min-width: 56px;
+      padding-inline: var(--space-3);
+
+      &:not(.recording) {
+        background: var(--surface-subtle);
+
+        &:hover:not(:disabled) {
+          background: var(--info-light);
+        }
+      }
+    }
+
+    & .unbound-lbl {
+      font-weight: 600;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .workspace-design .tl-shortcut-editor {
+      & .shortcut-groups {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      & .control-actions {
+        margin-left: 0;
+      }
+    }
+  }
+
+  @media (max-width: 500px) {
+    .workspace-design .settings-form-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-4);
+    }
   }
 
   /* Interactive card protocol MUST remain at the very bottom of widgets.css inside @layer components (from action-cards.css). */

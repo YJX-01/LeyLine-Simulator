@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import '../styles/domain-library.css';
+import UiButton from './UiButton.vue';
 
 defineProps<{
   modelValue: string;
@@ -62,35 +62,38 @@ defineExpose({ focusSearch });
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
       </button>
     </div>
-    <button
+    <UiButton
       v-if="!searchOnly"
-      type="button"
-      class="library-filter ui-muted-button"
+      variant="outline"
+      tone="primary"
+      class="library-filter"
       :class="{ applied: filterCount }"
       @click="emit('filter')"
     >
       筛选<span v-if="filterCount">{{ filterCount }}</span>
-    </button>
-    <button
+    </UiButton>
+    <UiButton
       v-if="!searchOnly && !hideSort"
-      type="button"
-      class="library-filter ui-muted-button"
+      variant="outline"
+      tone="primary"
+      class="library-filter"
       :class="{ applied: sorted }"
       @click="emit('sort')"
     >
       排序
-    </button>
-    <button
+    </UiButton>
+    <UiButton
       v-if="!searchOnly"
-      type="button"
-      class="library-filter library-reset ui-muted-button"
+      variant="outline"
+      tone="primary"
+      class="library-filter library-reset"
       :aria-label="hideSort ? '清除搜索和筛选条件' : '清除筛选和排序条件'"
       :disabled="!modelValue && !filterCount && (!sorted || hideSort)"
       @click="reset"
     >
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6" /></svg>
       <span>清除条件</span>
-    </button>
+    </UiButton>
     <div v-if="$slots.actions" class="library-actions">
       <slot name="actions" />
     </div>

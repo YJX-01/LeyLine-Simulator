@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import '../../../shared/styles/domain-library.css';
 import GameIcon from '../../../shared/ui/GameIcon.vue';
 
 const props = defineProps<{

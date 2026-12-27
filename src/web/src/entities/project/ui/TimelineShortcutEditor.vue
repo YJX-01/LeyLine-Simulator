@@ -13,13 +13,13 @@ import {
 } from '../timeline';
 import { useTimelinePreferencesStore } from '../stores/timeline-preferences';
 import ChoiceGroup from '../../../shared/ui/ChoiceGroup.vue';
-import '../../../shared/styles/domain-settings.css';
+import UiBadge from '../../../shared/ui/UiBadge.vue';
+import UiButton from '../../../shared/ui/UiButton.vue';
+import UiCard from '../../../shared/ui/UiCard.vue';
 
-const props = withDefaults(defineProps<{
-  compact?: boolean;
+withDefaults(defineProps<{
   showDebugger?: boolean;
 }>(), {
-  compact: false,
   showDebugger: true,
 });
 
@@ -111,9 +111,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKeydown, tru
 </script>
 
 <template>
-  <div class="tl-shortcut-editor shortcut-editor" :class="{ compact }">
-    <div class="ui-control-row shortcut-controls-row">
-      <div class="control-item">
+  <div class="tl-shortcut-editor ui-stack" data-gap="lg">
+    <div class="ui-cluster shortcut-controls-row" data-gap="lg">
+      <div class="ui-cluster" data-gap="md">
         <span class="control-lbl">快捷键响应</span>
         <ChoiceGroup
           joined
@@ -125,7 +125,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKeydown, tru
           @update:model-value="preferences.timelineShortcuts.enabled = $event === 'on'"
         />
       </div>
-      <div class="control-item">
+      <div class="ui-cluster" data-gap="md">
         <span class="control-lbl">按钮显示按键框</span>
         <ChoiceGroup
           joined
@@ -137,7 +137,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKeydown, tru
           @update:model-value="preferences.timelineShortcuts.showBadges = $event === 'on'"
         />
       </div>
-      <div class="ui-control-row control-actions">
+      <div class="ui-cluster control-actions" data-gap="md">
         <input
           v-model="filterQuery"
           class="shortcut-search"
@@ -145,45 +145,51 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKeydown, tru
           aria-label="搜索快捷键命令"
           placeholder="搜索命令或按键"
         >
-        <button
-          type="button"
-          class="ui-action soft"
-          data-size="md"
+        <UiButton
+          variant="soft"
+          size="md"
           :disabled="modifiedCount === 0"
           @click="preferences.resetTimelineShortcutBindings()"
         >
           恢复默认键位
-        </button>
+        </UiButton>
       </div>
     </div>
 
-    <div v-if="showDebugger" class="ui-panel-section debug-panel" :class="{ active: debugActive }">
-      <div class="ui-panel-head debug-head">
-        <div class="debug-title-row">
+    <UiCard
+      v-if="showDebugger"
+      surface="subtle"
+      padding="sm"
+      tone="info"
+      :selected="debugActive"
+      class="debug-panel"
+    >
+      <div class="ui-split" data-gap="md">
+        <div class="ui-cluster" data-gap="md">
           <strong>按键实时调试</strong>
-          <button
-            type="button"
-            class="ui-action"
-            :class="debugActive ? '' : 'soft'"
-            data-size="sm"
-            :data-accent="debugActive ? 'pyro' : 'hydro'"
-            :aria-pressed="debugActive"
+          <UiButton
+            :variant="debugActive ? 'solid' : 'soft'"
+            :tone="debugActive ? 'danger' : 'info'"
+            size="sm"
+            :pressed="debugActive"
             @click="toggleDebugger"
           >
             {{ debugActive ? '停止监听（Esc）' : '开始按键监听' }}
-          </button>
+          </UiButton>
         </div>
-        <span v-if="conflicts.size > 0" class="conflict-summary" role="status">
+        <UiBadge v-if="conflicts.size > 0" tone="danger" role="status">
           检测到 {{ conflicts.size }} 组键位冲突
-        </span>
+        </UiBadge>
       </div>
-      <div class="ui-control-row debug-readout" role="status" aria-live="polite">
+      <div class="ui-cluster debug-readout" data-gap="md" role="status" aria-live="polite">
         <template v-if="lastInspection">
-          <span class="debug-chip">
+          <span class="ui-cluster debug-chip" data-gap="sm">
             识别键位
-            <kbd class="shortcut-kbd" data-ui-badge="normal">{{ formatShortcutKeycap(lastInspection.combo) || lastInspection.rawKey }}</kbd>
+            <UiBadge variant="kbd" data-ui-badge="normal">
+              {{ formatShortcutKeycap(lastInspection.combo) || lastInspection.rawKey }}
+            </UiBadge>
           </span>
-          <span class="debug-meta">key: {{ lastInspection.rawKey }} / code: {{ lastInspection.code }}</span>
+          <span class="debug-meta ui-tabular">key: {{ lastInspection.rawKey }} / code: {{ lastInspection.code }}</span>
           <span v-if="lastInspection.matches.length" class="debug-match">
             命中命令：{{ lastInspection.matches.map(item => item.label).join('、') }}
           </span>
@@ -193,10 +199,16 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKeydown, tru
           {{ debugActive ? '请直接按下任意键或组合键，实时查看键码与命中命令' : '点击「开始按键监听」检测键盘输入与键位映射' }}
         </span>
       </div>
-    </div>
+    </UiCard>
 
     <div class="shortcut-groups">
-      <section v-for="group in groupedDefs" :key="group.id" class="ui-panel-section shortcut-group-card">
+      <UiCard
+        v-for="group in groupedDefs"
+        :key="group.id"
+        surface="raised"
+        padding="md"
+        class="shortcut-group-card"
+      >
         <h3>{{ group.title }}</h3>
         <ul class="ui-plain-list shortcut-list">
           <li
@@ -214,45 +226,53 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKeydown, tru
                 冲突：{{ conflictLabelsFor(def).join('、') }}
               </span>
             </div>
-            <div class="row-actions">
-              <button
-                type="button"
+            <div class="ui-cluster row-actions" data-gap="xs">
+              <UiButton
+                :variant="recordingId === def.id ? 'solid' : 'outline'"
+                tone="info"
+                size="sm"
                 class="key-bind-btn"
-                :class="{ recording: recordingId === def.id, empty: !preferences.timelineShortcuts.bindings[def.id] }"
+                :class="{ recording: recordingId === def.id }"
                 :aria-label="`修改 ${def.label} 快捷键`"
                 :title="recordingId === def.id ? '请按下新按键（Esc 取消）' : '点击录制新快捷键'"
                 @click="startRecording(def.id)"
               >
                 <template v-if="recordingId === def.id">请按键…</template>
-                <kbd v-else-if="preferences.timelineShortcuts.bindings[def.id]" class="shortcut-kbd" data-ui-badge="normal">
+                <UiBadge
+                  v-else-if="preferences.timelineShortcuts.bindings[def.id]"
+                  variant="kbd"
+                  data-ui-badge="normal"
+                >
                   {{ formatShortcutKeycap(preferences.timelineShortcuts.bindings[def.id]) }}
-                </kbd>
+                </UiBadge>
                 <span v-else class="unbound-lbl">未绑定</span>
-              </button>
-              <button
+              </UiButton>
+              <UiButton
                 v-if="preferences.timelineShortcuts.bindings[def.id]"
-                type="button"
-                class="row-mini-btn"
+                variant="ghost"
+                tone="danger"
+                size="sm"
                 :aria-label="`清除 ${def.label} 快捷键`"
                 title="清除绑定"
                 @click="preferences.setTimelineShortcut(def.id, '')"
               >
                 清除
-              </button>
-              <button
+              </UiButton>
+              <UiButton
                 v-if="isModified(def)"
-                type="button"
-                class="row-mini-btn reset"
+                variant="ghost"
+                tone="primary"
+                size="sm"
                 :aria-label="`重置 ${def.label} 为默认 ${def.defaultKey}`"
                 :title="`恢复默认 ${formatShortcutKeycap(def.defaultKey)}`"
                 @click="preferences.resetTimelineShortcut(def.id)"
               >
                 默认
-              </button>
+              </UiButton>
             </div>
           </li>
         </ul>
-      </section>
+      </UiCard>
     </div>
   </div>
 </template>

@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import SingleSelectPicker from '../../shared/ui/SingleSelectPicker.vue';
+import UiCard from '../../shared/ui/UiCard.vue';
+import UiField from '../../shared/ui/UiField.vue';
 import type { TeamActorLocalState, TeamActorOptionInput } from './projection-options';
 
 defineProps<{
@@ -21,14 +23,17 @@ function onCheck(actorId: string, event: Event) {
 </script>
 
 <template>
-  <div class="ui-section-stack team-actors-block">
-    <span class="ui-field-label" :title="labelTitle">{{ label }}</span>
-    <div class="team-actors-grid">
-      <div
+  <UiField :label="label" :label-title="labelTitle">
+    <div class="ui-auto-grid" data-gap="md" style="--grid-min: 240px">
+      <UiCard
         v-for="actor in actors"
         :key="actor.actorId"
+        surface="raised"
+        padding="sm"
         class="team-actor-card"
-        :class="actor.state.included ? 'is-active' : 'is-inactive'"
+        :class="{ 'is-inactive': !actor.state.included }"
+        :tone="actor.state.included ? 'primary' : undefined"
+        :selected="actor.state.included"
       >
         <label class="team-actor-check" title="勾选后将该队员计入全队伤害统计与圣遗物分配">
           <input type="checkbox" :checked="actor.state.included" :disabled="disabled" @change="onCheck(actor.actorId, $event)">
@@ -45,7 +50,7 @@ function onCheck(actorId: string, event: Event) {
           @update:model-value="emit('update-set', actor.actorId, $event)"
           @clear="emit('update-set', actor.actorId, '')"
         />
-      </div>
+      </UiCard>
     </div>
-  </div>
+  </UiField>
 </template>

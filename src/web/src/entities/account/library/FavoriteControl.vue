@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import '../../../shared/styles/domain-library.css';
 import FavoriteMark from './FavoriteMark.vue';
 
 defineProps<{ level: number; label: string }>();

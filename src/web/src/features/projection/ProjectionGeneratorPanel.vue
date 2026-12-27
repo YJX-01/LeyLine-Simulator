@@ -21,6 +21,11 @@ import GameIcon from '../../shared/ui/GameIcon.vue';
 import NumberStepper from '../../shared/ui/NumberStepper.vue';
 import SingleSelectPicker from '../../shared/ui/SingleSelectPicker.vue';
 import StatLabel from '../../shared/ui/StatLabel.vue';
+import UiBadge from '../../shared/ui/UiBadge.vue';
+import UiButton from '../../shared/ui/UiButton.vue';
+import UiCard from '../../shared/ui/UiCard.vue';
+import UiField from '../../shared/ui/UiField.vue';
+import UiPanel from '../../shared/ui/UiPanel.vue';
 import { formatSignedGainPct } from './projection-charts';
 import {
   GENERATOR_BUDGET_PRESETS as budgetPresets,
@@ -259,43 +264,37 @@ const hasFullFiveSlots = computed(() =>
 </script>
 
 <template>
-  <section class="ui-panel-section projection-panel" aria-label="圣遗物生成">
-    <header class="ui-panel-head">
-      <div class="ui-panel-title-group">
-        <h2>圣遗物生成</h2>
-        <span v-if="baseDamage !== null" class="ui-meta-pill" :title="`当前基准精确值：${formatExactInteger(baseDamage)}`">
-          当前基准 {{ formatExpected(baseDamage) }}
-        </span>
-      </div>
-      <div class="ui-panel-controls">
-        <button
-          v-if="result && !running"
-          type="button"
-          class="ui-action soft"
-          data-accent="hydro"
-          data-size="md"
-          title="清除当前生成的圣遗物预览结果"
-          @click="emit('clear')"
-        >清空结果</button>
-        <button
-          v-if="running"
-          type="button"
-          class="ui-action"
-          data-accent="pyro"
-          title="中止当前的圣遗物生成计算"
-          @click="emit('cancel')"
-        >停止计算</button>
-        <button
-          v-else
-          type="button"
-          class="ui-action"
-          data-accent="anemo"
-          title="按当前设定的模式、套装和词条规则生成圣遗物并试算伤害"
-          :disabled="!canRun"
-          @click="triggerRun"
-        >生成圣遗物</button>
-      </div>
-    </header>
+  <UiPanel title="圣遗物生成" divided aria-label="圣遗物生成">
+    <template #title-extra>
+      <UiBadge v-if="baseDamage !== null" tone="neutral" :title="`当前基准精确值：${formatExactInteger(baseDamage)}`">
+        当前基准 {{ formatExpected(baseDamage) }}
+      </UiBadge>
+    </template>
+    <template #actions>
+      <UiButton
+        v-if="result && !running"
+        tone="info"
+        variant="soft"
+        size="md"
+        title="清除当前生成的圣遗物预览结果"
+        @click="emit('clear')"
+      >清空结果</UiButton>
+      <UiButton
+        v-if="running"
+        tone="danger"
+        variant="solid"
+        title="中止当前的圣遗物生成计算"
+        @click="emit('cancel')"
+      >停止计算</UiButton>
+      <UiButton
+        v-else
+        tone="primary"
+        variant="solid"
+        title="按当前设定的模式、套装和词条规则生成圣遗物并试算伤害"
+        :disabled="!canRun"
+        @click="triggerRun"
+      >生成圣遗物</UiButton>
+    </template>
 
     <ProjectionProgressBanner
       v-if="running"
@@ -305,11 +304,10 @@ const hasFullFiveSlots = computed(() =>
       label="生成计算进度"
     />
 
-    <div class="ui-section-stack">
-      <section class="config-card" aria-label="生成模式与套装">
-        <div class="config-row-split">
-          <div class="ui-field-group">
-            <span class="ui-field-label" title="选择按词条预算寻优、按刷本运气水平模拟，或按游戏内掉率随机抽样">生成模式</span>
+    <div class="ui-stack" data-gap="lg">
+      <UiCard role="region" aria-label="生成模式与套装">
+        <div class="ui-cluster" data-align="end" data-gap="lg">
+          <UiField label="生成模式" label-title="选择按词条预算寻优、按刷本运气水平模拟，或按游戏内掉率随机抽样">
             <ChoiceGroup
               joined
               small
@@ -319,10 +317,9 @@ const hasFullFiveSlots = computed(() =>
               :options="modeOptions"
               @update:model-value="mode = $event as GeneratorMode"
             />
-          </div>
+          </UiField>
 
-          <div class="ui-field-group">
-            <span class="ui-field-label" title="限制生成圣遗物需要满足的套装效果（4件套、2+2或不限套装）">套装约束</span>
+          <UiField label="套装约束" label-title="限制生成圣遗物需要满足的套装效果（4件套、2+2或不限套装）">
             <ChoiceGroup
               joined
               small
@@ -332,10 +329,10 @@ const hasFullFiveSlots = computed(() =>
               :options="setModeOptions"
               @update:model-value="setMode = $event as SetConstraintMode"
             />
-          </div>
+          </UiField>
         </div>
 
-        <div v-if="setMode === 'set4'" class="set-picker-row">
+        <div v-if="setMode === 'set4'" style="max-width: 380px">
           <SingleSelectPicker
             :model-value="set4Id"
             :options="fiveStarSetOptions"
@@ -352,7 +349,7 @@ const hasFullFiveSlots = computed(() =>
             image-kind="artifacts"
             @update:model-value="set2a = $event"
           />
-          <span class="join-tag">2件 +</span>
+          <UiBadge tone="neutral">2件 +</UiBadge>
           <SingleSelectPicker
             :model-value="set2b"
             :options="fiveStarSetOptions"
@@ -360,15 +357,14 @@ const hasFullFiveSlots = computed(() =>
             image-kind="artifacts"
             @update:model-value="set2b = $event"
           />
-          <span class="join-tag">2件</span>
+          <UiBadge tone="neutral">2件</UiBadge>
         </div>
-      </section>
+      </UiCard>
 
-      <section v-if="mode === 'budget-optimal'" class="config-card" aria-label="标准词条预算参数">
-        <div class="config-row-split">
-          <div class="ui-field-group">
-            <span class="ui-field-label" title="五件圣遗物合计的有效副词条总次数（含初始词条与强化命中），系统会自动分配到最优属性">总有效词条数</span>
-            <div class="ui-control-row">
+      <UiCard v-if="mode === 'budget-optimal'" role="region" aria-label="标准词条预算参数">
+        <div class="ui-cluster" data-align="end" data-gap="lg">
+          <UiField label="总有效词条数" label-title="五件圣遗物合计的有效副词条总次数（含初始词条与强化命中），系统会自动分配到最优属性">
+            <div class="ui-cluster" data-gap="md">
               <ChoiceGroup
                 joined
                 small
@@ -388,10 +384,9 @@ const hasFullFiveSlots = computed(() =>
                 @update:model-value="totalEffectiveRolls = $event"
               />
             </div>
-          </div>
+          </UiField>
 
-          <div class="ui-field-group">
-            <span class="ui-field-label" title="单次副词条的数值档位，游戏内每次强化会在 0.7 / 0.8 / 0.9 / 1.0 四档中随机">词条档位</span>
+          <UiField label="词条档位" label-title="单次副词条的数值档位，游戏内每次强化会在 0.7 / 0.8 / 0.9 / 1.0 四档中随机">
             <ChoiceGroup
               joined
               small
@@ -401,10 +396,9 @@ const hasFullFiveSlots = computed(() =>
               :options="rollTierOptions"
               @update:model-value="rollTierPolicy = $event as GeneratorRollTierPolicy"
             />
-          </div>
+          </UiField>
 
-          <div class="ui-field-group">
-            <span class="ui-field-label" title="初始 4 词条的圣遗物满级共 9 次词条（满套上限 45 条），初始 3 词条共 8 次（满套上限 40 条）">初始词条数</span>
+          <UiField label="初始词条数" label-title="初始 4 词条的圣遗物满级共 9 次词条（满套上限 45 条），初始 3 词条共 8 次（满套上限 40 条）">
             <ChoiceGroup
               joined
               small
@@ -414,16 +408,16 @@ const hasFullFiveSlots = computed(() =>
               :options="initialLinesOptions"
               @update:model-value="initialLines = Number($event) as 3 | 4"
             />
-          </div>
+          </UiField>
         </div>
 
-        <div class="mainstat-and-bounds-grid">
-          <div
+        <div class="ui-auto-grid" data-gap="md" style="--grid-min: 160px">
+          <UiField
             v-for="slotKey in (['sands', 'goblet', 'circlet'] as const)"
             :key="slotKey"
-            class="ui-field-group"
+            :label="variableSlotLabels[slotKey]"
+            label-title="留空由系统自动挑选伤害最高的主词条，也可手动锁定主词条"
           >
-            <span class="ui-field-label" title="留空由系统自动挑选伤害最高的主词条，也可手动锁定主词条">{{ variableSlotLabels[slotKey] }}</span>
             <SingleSelectPicker
               :model-value="mainStats[slotKey]"
               :options="mainStatChoicesBySlot[slotKey]"
@@ -440,49 +434,54 @@ const hasFullFiveSlots = computed(() =>
                 <StatLabel :stat="option.id as StatKey" icon-only :size="18" />
               </template>
             </SingleSelectPicker>
-          </div>
+          </UiField>
 
-          <label class="ui-field-group" title="面板下限：要求生成配装后的角色元素充能效率不低于此百分比，留空表示不限制">
-            <span class="ui-field-label">面板下限：充能%</span>
-            <span class="percent-input ui-control">
-              <input
-                :value="minEnergyRechargePct"
-                type="number"
-                min="0"
-                step="any"
-                placeholder="不限"
-                autocomplete="off"
-                aria-label="最低元素充能效率百分比"
-                @input="minEnergyRechargePct = readInputValue($event)"
-              >
-              <b aria-hidden="true">%</b>
-            </span>
-          </label>
+          <UiField
+            label="面板下限：充能%"
+            label-title="面板下限：要求生成配装后的角色元素充能效率不低于此百分比，留空表示不限制"
+            for-id="gen-min-er"
+            unit="%"
+          >
+            <input
+              id="gen-min-er"
+              class="ui-tabular"
+              :value="minEnergyRechargePct"
+              type="number"
+              min="0"
+              step="any"
+              placeholder="不限"
+              autocomplete="off"
+              aria-label="最低元素充能效率百分比"
+              @input="minEnergyRechargePct = readInputValue($event)"
+            >
+          </UiField>
 
-          <label class="ui-field-group" title="面板下限：要求生成配装后的角色暴击率不低于此百分比，留空表示不限制">
-            <span class="ui-field-label">面板下限：暴击%</span>
-            <span class="percent-input ui-control">
-              <input
-                :value="minCritRatePct"
-                type="number"
-                min="0"
-                step="any"
-                placeholder="不限"
-                autocomplete="off"
-                aria-label="最低暴击率百分比"
-                @input="minCritRatePct = readInputValue($event)"
-              >
-              <b aria-hidden="true">%</b>
-            </span>
-          </label>
+          <UiField
+            label="面板下限：暴击%"
+            label-title="面板下限：要求生成配装后的角色暴击率不低于此百分比，留空表示不限制"
+            for-id="gen-min-cr"
+            unit="%"
+          >
+            <input
+              id="gen-min-cr"
+              class="ui-tabular"
+              :value="minCritRatePct"
+              type="number"
+              min="0"
+              step="any"
+              placeholder="不限"
+              autocomplete="off"
+              aria-label="最低暴击率百分比"
+              @input="minCritRatePct = readInputValue($event)"
+            >
+          </UiField>
         </div>
-      </section>
+      </UiCard>
 
-      <section v-else-if="mode === 'farming-quantile'" class="config-card" aria-label="等价刷本水平参数">
-        <div class="config-row-split">
-          <div class="ui-field-group">
-            <span class="ui-field-label" title="按每次消耗 20 原粹树脂计算，刷取指定次数秘境副本后的等效积累水平">等价刷本次数</span>
-            <div class="ui-control-row">
+      <UiCard v-else-if="mode === 'farming-quantile'" role="region" aria-label="等价刷本水平参数">
+        <div class="ui-cluster" data-align="end" data-gap="lg">
+          <UiField label="等价刷本次数" label-title="按每次消耗 20 原粹树脂计算，刷取指定次数秘境副本后的等效积累水平">
+            <div class="ui-cluster" data-gap="md">
               <ChoiceGroup
                 joined
                 small
@@ -502,10 +501,9 @@ const hasFullFiveSlots = computed(() =>
                 @update:model-value="targetRuns = $event"
               />
             </div>
-          </div>
+          </UiField>
 
-          <div class="ui-field-group">
-            <span class="ui-field-label" title="在同等刷本次数下对应的运气高低，从偏非到欧皇依次提升">目标运气水平</span>
+          <UiField label="目标运气水平" label-title="在同等刷本次数下对应的运气高低，从偏非到欧皇依次提升">
             <ChoiceGroup
               joined
               small
@@ -515,14 +513,13 @@ const hasFullFiveSlots = computed(() =>
               :options="quantileOptions"
               @update:model-value="targetQuantile = Number($event)"
             />
-          </div>
+          </UiField>
         </div>
-      </section>
+      </UiCard>
 
-      <section v-else class="config-card" aria-label="随机掉落抽样参数">
-        <div class="config-row-split">
-          <div class="ui-field-group">
-            <span class="ui-field-label" title="不同获取途径的初始四词条概率与保底机制不同">获取来源</span>
+      <UiCard v-else role="region" aria-label="随机掉落抽样参数">
+        <div class="ui-cluster" data-align="end" data-gap="lg">
+          <UiField label="获取来源" label-title="不同获取途径的初始四词条概率与保底机制不同">
             <ChoiceGroup
               joined
               small
@@ -532,10 +529,9 @@ const hasFullFiveSlots = computed(() =>
               :options="sampleSourceOptions"
               @update:model-value="sampleSource = $event as 'domain' | 'strongbox' | 'elixir'"
             />
-          </div>
+          </UiField>
 
-          <div class="ui-field-group slot-select-field">
-            <span class="ui-field-label" title="可一次性抽样整套 5 个部位，或单独抽取指定部位多件查看结果">抽样部位</span>
+          <UiField class="picker-field" label="抽样部位" label-title="可一次性抽样整套 5 个部位，或单独抽取指定部位多件查看结果">
             <SingleSelectPicker
               :model-value="sampleSlot"
               :options="sampleSlotOptions"
@@ -549,10 +545,9 @@ const hasFullFiveSlots = computed(() =>
                 <GameIcon v-if="option.icon" kind="artifactSlots" :id="option.icon" :size="18" />
               </template>
             </SingleSelectPicker>
-          </div>
+          </UiField>
 
-          <div v-if="sampleSlot !== 'all'" class="ui-field-group">
-            <span class="ui-field-label" title="单次模拟抽取指定部位的件数（1 至 10 件）">抽样数量</span>
+          <UiField v-if="sampleSlot !== 'all'" label="抽样数量" label-title="单次模拟抽取指定部位的件数（1 至 10 件）">
             <NumberStepper
               class="compact-stepper"
               :model-value="sampleCount"
@@ -562,12 +557,11 @@ const hasFullFiveSlots = computed(() =>
               label="抽样数量"
               @update:model-value="sampleCount = $event"
             />
-          </div>
+          </UiField>
         </div>
 
-        <div v-if="showElixirCraftInputs" class="elixir-sample-row">
-          <div class="ui-field-group">
-            <span class="ui-field-label" title="使用祝圣之霜定向合成时指定的主词条">祝圣之霜主词条</span>
+        <div v-if="showElixirCraftInputs" class="ui-auto-grid" data-gap="md" style="--grid-min: 180px">
+          <UiField label="祝圣之霜主词条" label-title="使用祝圣之霜定向合成时指定的主词条">
             <SingleSelectPicker
               :model-value="elixirMainStat"
               :options="elixirMainStatChoices"
@@ -581,10 +575,9 @@ const hasFullFiveSlots = computed(() =>
                 <StatLabel :stat="option.id as StatKey" icon-only :size="18" />
               </template>
             </SingleSelectPicker>
-          </div>
+          </UiField>
 
-          <div class="ui-field-group">
-            <span class="ui-field-label" title="定向合成时自选的第一条副词条（与第二条合计保底命中 2 次）">自选副词条 1</span>
+          <UiField label="自选副词条 1" label-title="定向合成时自选的第一条副词条（与第二条合计保底命中 2 次）">
             <SingleSelectPicker
               :model-value="elixirSubstatA"
               :options="elixirSubstatAChoices"
@@ -598,10 +591,9 @@ const hasFullFiveSlots = computed(() =>
                 <StatLabel :stat="option.id as StatKey" icon-only :size="18" />
               </template>
             </SingleSelectPicker>
-          </div>
+          </UiField>
 
-          <div class="ui-field-group">
-            <span class="ui-field-label" title="定向合成时自选的第二条副词条（与第一条合计保底命中 2 次）">自选副词条 2</span>
+          <UiField label="自选副词条 2" label-title="定向合成时自选的第二条副词条（与第一条合计保底命中 2 次）">
             <SingleSelectPicker
               :model-value="elixirSubstatB"
               :options="elixirSubstatBChoices"
@@ -615,80 +607,80 @@ const hasFullFiveSlots = computed(() =>
                 <StatLabel :stat="option.id as StatKey" icon-only :size="18" />
               </template>
             </SingleSelectPicker>
-          </div>
+          </UiField>
         </div>
-      </section>
+      </UiCard>
     </div>
 
-    <section v-if="result" class="ui-section-stack" aria-label="生成结果">
-      <header class="result-summary-bar">
-        <div class="summary-metrics">
-          <div class="summary-metric" title="穿戴这套生成圣遗物后的期望伤害以及相对当前基准的提升幅度">
-            <span class="metric-label">生成后期望伤害</span>
-            <strong class="metric-value" data-testid="projection-generated-damage">
-              {{ result.generatedDamage !== null ? formatExpected(result.generatedDamage) : '—' }}
-              <span
-                v-if="result.damageGainRatio !== null"
-                :class="result.damageGainRatio >= 0 ? 'is-positive' : 'is-negative'"
-              >{{ formatSignedGainPct(result.damageGainRatio) }}</span>
-            </strong>
+    <section v-if="result" class="ui-stack" data-gap="lg" aria-label="生成结果">
+      <UiCard padding="md">
+        <div class="ui-split" data-gap="lg">
+          <div class="ui-cluster" data-gap="xl">
+            <div class="ui-stack" data-gap="xs" title="穿戴这套生成圣遗物后的期望伤害以及相对当前基准的提升幅度">
+              <span class="ui-kpi-label">生成后期望伤害</span>
+              <strong class="ui-kpi-value ui-cluster ui-tabular" data-gap="sm" data-testid="projection-generated-damage">
+                {{ result.generatedDamage !== null ? formatExpected(result.generatedDamage) : '—' }}
+                <span
+                  v-if="result.damageGainRatio !== null"
+                  :class="result.damageGainRatio >= 0 ? 'is-positive' : 'is-negative'"
+                >{{ formatSignedGainPct(result.damageGainRatio) }}</span>
+              </strong>
+            </div>
+            <div class="ui-stack" data-gap="xs" title="所生成圣遗物中全部有效副词条的合计次数">
+              <span class="ui-kpi-label">总有效词条数</span>
+              <strong class="ui-kpi-value ui-tabular">{{ result.totalEffectiveRolls }} 条</strong>
+            </div>
+            <div class="ui-stack" data-gap="xs" title="检查生成的配装是否满足设定的充能效率与暴击率下限要求">
+              <span class="ui-kpi-label">面板下限</span>
+              <UiBadge
+                variant="outline"
+                :tone="result.constraintsSatisfied ? 'primary' : 'warning'"
+                size="sm"
+              >{{ result.constraintsSatisfied ? '已达标' : '部分未达标' }}</UiBadge>
+            </div>
           </div>
-          <div class="summary-metric" title="所生成圣遗物中全部有效副词条的合计次数">
-            <span class="metric-label">总有效词条数</span>
-            <strong class="metric-value">{{ result.totalEffectiveRolls }} 条</strong>
-          </div>
-          <div class="summary-metric" title="检查生成的配装是否满足设定的充能效率与暴击率下限要求">
-            <span class="metric-label">面板下限</span>
-            <span
-              class="ui-tone-chip"
-              :data-tone="result.constraintsSatisfied ? 'anemo' : 'geo'"
-            >{{ result.constraintsSatisfied ? '已达标' : '部分未达标' }}</span>
+
+          <div class="ui-cluster" data-gap="md">
+            <UiButton
+              tone="primary"
+              variant="soft"
+              size="md"
+              title="将生成的 5 件圣遗物直接应用到当前伤害计算器配置中进行对比"
+              :disabled="!canApplyToCalculator || !hasFullFiveSlots"
+              @click="emit('apply-to-calculator', result)"
+            >应用到计算器</UiButton>
+            <UiButton
+              tone="info"
+              variant="soft"
+              size="md"
+              title="将生成的 5 件圣遗物保存为一条可复用的圣遗物组合方案"
+              :disabled="!hasFullFiveSlots"
+              @click="emit('save-combination', result)"
+            >存为圣遗物组合</UiButton>
+            <UiButton
+              tone="special"
+              variant="soft"
+              size="md"
+              title="将当前生成的圣遗物写入账号圣遗物库中"
+              :disabled="result.pieces.length === 0"
+              @click="emit('import-to-inventory', result)"
+            >加入圣遗物库</UiButton>
           </div>
         </div>
+      </UiCard>
 
-        <div class="ui-panel-controls">
-          <button
-            type="button"
-            class="ui-action soft"
-            data-accent="anemo"
-            data-size="md"
-            title="将生成的 5 件圣遗物直接应用到当前伤害计算器配置中进行对比"
-            :disabled="!canApplyToCalculator || !hasFullFiveSlots"
-            @click="emit('apply-to-calculator', result)"
-          >应用到计算器</button>
-          <button
-            type="button"
-            class="ui-action soft"
-            data-accent="hydro"
-            data-size="md"
-            title="将生成的 5 件圣遗物保存为一条可复用的圣遗物组合方案"
-            :disabled="!hasFullFiveSlots"
-            @click="emit('save-combination', result)"
-          >存为圣遗物组合</button>
-          <button
-            type="button"
-            class="ui-action soft"
-            data-accent="electro"
-            data-size="md"
-            title="将当前生成的圣遗物写入账号圣遗物库中"
-            :disabled="result.pieces.length === 0"
-            @click="emit('import-to-inventory', result)"
-          >加入圣遗物库</button>
-        </div>
-      </header>
-
-      <ul class="ui-plain-list pieces-grid" aria-label="生成的圣遗物列表">
+      <ul class="ui-plain-list ui-auto-grid" data-gap="md" style="--grid-min: 248px" aria-label="生成的圣遗物列表">
         <li
           v-for="entry in displayPieces"
           :key="entry.id"
-          class="artifact-item-card piece-card"
+          class="artifact-item-card"
           :data-rarity="entry.artifact.real?.rarity ?? 5"
           data-density="relaxed"
           data-testid="projection-piece-card"
         >
           <ArtifactSummary :item="entry.artifact" variant="relaxed" hide-wearers :favorite="0">
             <template #footer>
-              <div class="piece-card-foot" title="该件圣遗物的有效副词条总次数（含初始与强化命中）">
+              <div class="ui-split piece-card-foot" title="该件圣遗物的有效副词条总次数（含初始与强化命中）">
                 <span>有效词条</span>
                 <strong>{{ entry.effectiveRolls }} 条</strong>
               </div>
@@ -697,5 +689,5 @@ const hasFullFiveSlots = computed(() =>
         </li>
       </ul>
     </section>
-  </section>
+  </UiPanel>
 </template>

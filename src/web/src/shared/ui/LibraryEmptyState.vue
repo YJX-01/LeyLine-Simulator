@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import '../styles/domain-library.css';
+import UiButton from './UiButton.vue';
 
 defineProps<{
   title: string;
@@ -17,13 +17,13 @@ const emit = defineEmits<{ action: []; create: []; clear: [] }>();
   <div class="library-empty">
     <h3>{{ filtered ? filteredTitle : title }}</h3>
     <p v-if="description && !filtered">{{ description }}</p>
-    <button v-if="filtered" type="button" class="ui-action soft" @click="emit('clear')">
+    <UiButton v-if="filtered" variant="soft" @click="emit('clear')">
       {{ clearLabel || '清除搜索与筛选' }}
-    </button>
-    <button v-else-if="createLabel" type="button" class="ui-action soft" @click="emit('create')">
+    </UiButton>
+    <UiButton v-else-if="createLabel" variant="soft" @click="emit('create')">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>{{ createLabel }}
-    </button>
-    <button v-else-if="action" type="button" class="ui-action soft" @click="emit('action')">{{ action }}</button>
+    </UiButton>
+    <UiButton v-else-if="action" variant="soft" @click="emit('action')">{{ action }}</UiButton>
     <slot />
   </div>
 </template>

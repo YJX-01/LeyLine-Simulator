@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import '../../../shared/styles/domain-library.css';
-
 defineProps<{ level: number }>();
 const corners = [0, 240, 120];
 const corner = 'M12 2Q6.8 9 12 12Q17.2 9 12 2Z';

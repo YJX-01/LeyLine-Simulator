@@ -16,6 +16,8 @@ import type {
 } from './types';
 import { formatExactInteger } from '../../shared/charts/echarts-theme';
 import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
+import UiBadge from '../../shared/ui/UiBadge.vue';
+import UiPanel from '../../shared/ui/UiPanel.vue';
 import {
   PROJECTION_REROLL_CONTEXT_KEY,
   REROLL_SUBTAB_OPTIONS,
@@ -72,14 +74,13 @@ provide(PROJECTION_REROLL_CONTEXT_KEY, {
 </script>
 
 <template>
-  <section class="ui-panel-section projection-panel" aria-label="重塑与强化">
-    <header class="ui-panel-head">
-      <div class="ui-panel-title-group">
-        <h2>重塑与强化</h2>
-        <span v-if="baseDamage !== null" class="ui-meta-pill" :title="`当前基准精确值：${formatExactInteger(baseDamage)}`">
-          当前基准 {{ formatExpected(baseDamage) }}
-        </span>
-      </div>
+  <UiPanel title="重塑与强化" divided aria-label="重塑与强化">
+    <template #title-extra>
+      <UiBadge v-if="baseDamage !== null" tone="neutral" :title="`当前基准精确值：${formatExactInteger(baseDamage)}`">
+        当前基准 {{ formatExpected(baseDamage) }}
+      </UiBadge>
+    </template>
+    <template #actions>
       <ChoiceGroup
         joined
         small
@@ -89,7 +90,7 @@ provide(PROJECTION_REROLL_CONTEXT_KEY, {
         :options="REROLL_SUBTAB_OPTIONS"
         @update:model-value="activeSubtab = $event as ProjectionRerollSubtab"
       />
-    </header>
+    </template>
 
     <ProjectionProgressBanner v-if="running" :progress="progress" :phase-label="progressPhaseLabel" variant="banner" label="推演计算进度" />
     <ProjectionDustPanel
@@ -116,5 +117,5 @@ provide(PROJECTION_REROLL_CONTEXT_KEY, {
       @run-upgrade="emit('run-upgrade', $event)"
       @cancel="emit('cancel')"
     />
-  </section>
+  </UiPanel>
 </template>

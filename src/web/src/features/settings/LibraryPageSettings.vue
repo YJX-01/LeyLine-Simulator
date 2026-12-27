@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import '../../shared/styles/domain-library.css';
 import NumberStepper from '../../shared/ui/NumberStepper.vue';
+import UiButton from '../../shared/ui/UiButton.vue';
 import {
   maximumLibraryPageRows,
   useLibraryPreferencesStore,
@@ -30,16 +30,16 @@ const groups: { title: string; fields: { key: keyof LibraryPageRows; label: stri
 </script>
 
 <template>
-  <section class="library-page-settings" aria-labelledby="library-page-settings-title">
+  <section class="ui-stack" data-gap="xl" aria-labelledby="library-page-settings-title">
     <header class="ui-panel-head">
       <h2 id="library-page-settings-title">库列表每页行数</h2>
-      <button type="button" class="ui-action soft" data-size="md" @click="preferences.resetRows()">恢复默认行数</button>
+      <UiButton variant="soft" size="md" @click="preferences.resetRows()">恢复默认行数</UiButton>
     </header>
-    <div class="library-page-settings-rows">
-      <div v-for="group in groups" :key="group.title" class="library-page-settings-row">
+    <div class="ui-stack" data-gap="lg">
+      <div v-for="group in groups" :key="group.title" class="settings-form-row">
         <h3>{{ group.title }}</h3>
-        <div class="ui-control-row library-page-settings-fields">
-          <div v-for="field in group.fields" :key="field.key" class="library-page-settings-field">
+        <div class="ui-cluster" data-gap="xl">
+          <div v-for="field in group.fields" :key="field.key" class="ui-cluster settings-stepper-field" data-gap="md">
             <label :for="`library-rows-${field.key}`">{{ field.label }}</label>
             <NumberStepper
               :input-id="`library-rows-${field.key}`"

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import '../../../shared/styles/domain-library.css';
 import GameIcon from '../../../shared/ui/GameIcon.vue';
 import CloseButton from '../../../shared/ui/CloseButton.vue';
+import UiButton from '../../../shared/ui/UiButton.vue';
 import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
 import CatalogBrowser from './CatalogBrowser.vue';
 
@@ -73,9 +73,9 @@ defineExpose({ show, focusTrigger });
       @close="open = false"
     >
       <template v-if="!inline && imageKind === 'weapons' && modelValue" #header-leading>
-        <button type="button" class="ui-action soft" data-accent="pyro" data-size="md" data-width="short" @click="select('')">
+        <UiButton variant="soft" tone="danger" size="md" compact-width @click="select('')">
           卸下
-        </button>
+        </UiButton>
       </template>
       <CloseButton v-if="inline" class="catalog-back" :label="`收起${label}选择`" @click="open = false" />
       <CatalogBrowser

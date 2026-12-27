@@ -3,9 +3,9 @@ import { computed, ref } from 'vue';
 import { TIMELINE_SHORTCUT_DEFS } from '../../entities/project/timeline';
 import { useTimelinePreferencesStore } from '../../entities/project/stores/timeline-preferences';
 import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
+import UiButton from '../../shared/ui/UiButton.vue';
 import TimelineShortcutEditor from '../../entities/project/ui/TimelineShortcutEditor.vue';
 import TimelineShortcutsDialog from './TimelineShortcutsDialog.vue';
-import '../../shared/styles/domain-settings.css';
 
 const preferences = useTimelinePreferencesStore();
 const dialogOpen = ref(false);
@@ -19,32 +19,21 @@ const modifiedCount = computed(() =>
 </script>
 
 <template>
-  <section id="timeline-shortcut-settings" class="ui-section-stack tl-shortcut-settings shortcut-settings" aria-labelledby="timeline-shortcut-settings-title">
+  <section id="timeline-shortcut-settings" class="ui-section-stack" aria-labelledby="timeline-shortcut-settings-title">
     <header class="ui-panel-head">
       <h2 id="timeline-shortcut-settings-title">时间轴快捷键</h2>
-      <div class="ui-control-row header-actions">
-        <button
-          type="button"
-          class="ui-action soft"
-          data-size="md"
-          data-accent="hydro"
-          @click="dialogOpen = true"
-        >
+      <div class="ui-cluster" data-gap="md">
+        <UiButton variant="soft" tone="info" size="md" @click="dialogOpen = true">
           快捷键调试窗口
-        </button>
-        <button
-          type="button"
-          class="ui-action soft"
-          data-size="md"
-          @click="preferences.resetTimelineShortcuts()"
-        >
+        </UiButton>
+        <UiButton variant="soft" size="md" @click="preferences.resetTimelineShortcuts()">
           恢复默认设置
-        </button>
+        </UiButton>
       </div>
     </header>
 
-    <div class="shortcut-settings-rows">
-      <div class="shortcut-settings-row">
+    <div class="ui-stack" data-gap="lg">
+      <div class="settings-form-row">
         <h3>快捷键响应</h3>
         <ChoiceGroup
           joined
@@ -57,7 +46,7 @@ const modifiedCount = computed(() =>
         />
       </div>
 
-      <div class="shortcut-settings-row">
+      <div class="settings-form-row">
         <h3>按钮快捷键框</h3>
         <ChoiceGroup
           joined
@@ -70,26 +59,23 @@ const modifiedCount = computed(() =>
         />
       </div>
 
-      <div class="shortcut-settings-row">
+      <div class="settings-form-row">
         <h3>自定义键位</h3>
-        <div class="ui-control-row shortcut-summary-line">
+        <div class="ui-cluster" data-gap="md">
           <span>{{ modifiedCount > 0 ? `已自定义 ${modifiedCount} 项键位` : '全部使用默认键位' }}</span>
-          <button
-            type="button"
-            class="ui-action soft"
-            data-size="sm"
+          <UiButton
+            variant="soft"
+            size="sm"
             :aria-expanded="inlineExpanded"
             @click="inlineExpanded = !inlineExpanded"
           >
             {{ inlineExpanded ? '收起键位表' : '展开键位表' }}
-          </button>
+          </UiButton>
         </div>
       </div>
     </div>
 
-    <div v-if="inlineExpanded" class="inline-editor-wrap">
-      <TimelineShortcutEditor compact />
-    </div>
+    <TimelineShortcutEditor v-if="inlineExpanded" />
 
     <TimelineShortcutsDialog
       v-if="dialogOpen"

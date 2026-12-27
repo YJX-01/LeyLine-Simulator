@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import '../styles/domain-library.css';
 
 const props = withDefaults(defineProps<{
   variant: 'library' | 'workbench' | 'canvas' | 'settings';

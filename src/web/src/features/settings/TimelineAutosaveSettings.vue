@@ -2,12 +2,12 @@
 import { computed } from 'vue';
 import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
 import NumberStepper from '../../shared/ui/NumberStepper.vue';
+import UiButton from '../../shared/ui/UiButton.vue';
 import {
   maxTimelineAutosaveSeconds,
   minTimelineAutosaveSeconds,
   useTimelinePreferencesStore,
 } from '../../entities/project/stores/timeline-preferences';
-import '../../shared/styles/domain-settings.css';
 
 const preferences = useTimelinePreferencesStore();
 const minMinutes = Math.round(minTimelineAutosaveSeconds / 60);
@@ -23,15 +23,15 @@ const intervalMinutes = computed({
 </script>
 
 <template>
-  <section class="ui-section-stack tl-autosave-settings autosave-settings" aria-labelledby="timeline-autosave-settings-title">
+  <section class="ui-section-stack" aria-labelledby="timeline-autosave-settings-title">
     <header class="ui-panel-head">
       <h2 id="timeline-autosave-settings-title">时间轴自动保存</h2>
-      <button type="button" class="ui-action soft" data-size="md" @click="preferences.resetTimelineAutosave()">
+      <UiButton variant="soft" size="md" @click="preferences.resetTimelineAutosave()">
         恢复默认设置
-      </button>
+      </UiButton>
     </header>
-    <div class="autosave-rows">
-      <div class="autosave-row">
+    <div class="ui-stack" data-gap="lg">
+      <div class="settings-form-row">
         <h3>自动保存开关</h3>
         <ChoiceGroup
           joined
@@ -43,9 +43,9 @@ const intervalMinutes = computed({
           @update:model-value="preferences.timelineAutosave.enabled = $event === 'on'"
         />
       </div>
-      <div class="autosave-row">
+      <div class="settings-form-row">
         <h3>自动保存间隔</h3>
-        <div class="ui-control-row autosave-field">
+        <div class="ui-cluster settings-stepper-field" data-gap="md">
           <NumberStepper
             input-id="timeline-autosave-interval"
             :model-value="intervalMinutes"

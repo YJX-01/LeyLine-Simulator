@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import '../../../shared/styles/domain-library.css';
 import FavoriteMark from './FavoriteMark.vue';
 
 const props = withDefaults(defineProps<{ modelValue: string[]; label?: string }>(), { label: '收藏等级' });

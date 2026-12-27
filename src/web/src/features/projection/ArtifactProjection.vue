@@ -28,6 +28,7 @@ import ProjectionRerollPanel from './ProjectionRerollPanel.vue';
 import ProjectionRoiPanel from './ProjectionRoiPanel.vue';
 import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
 import ConfirmationDialog from '../../shared/ui/ConfirmationDialog.vue';
+import UiButton from '../../shared/ui/UiButton.vue';
 import { useArtifactProjection } from './use-artifact-projection';
 import { useArtifactWriteback } from '../../entities/project/analysis/use-artifact-writeback';
 import { useAnalysisTargetContext } from '../../entities/project/analysis/use-analysis-target-context';
@@ -41,7 +42,6 @@ import type {
   ProjectionTabId,
 } from './types';
 import { useCharacterLoadoutsStore } from '../../entities/account/stores/character-loadouts';
-import '../../shared/styles/domain-projection.css';
 
 const SavedDamageList = defineAsyncComponent(() => import('../../entities/project/ui/SavedDamageList.vue'));
 
@@ -297,41 +297,37 @@ function confirmImportToInventory() {
         <span v-if="isViewingSaved" class="library-page-status">已存伤害快照</span>
       </div>
       <div class="library-page-actions">
-        <button
+        <UiButton
           v-if="!isTimelineSource && isViewingSaved && liveSnapshot"
-          type="button"
-          class="ui-action soft"
-          data-accent="anemo"
-          data-size="md"
+          tone="primary"
+          variant="soft"
+          size="md"
           title="退出已保存伤害快照，恢复联动伤害计算器的实时配装与结果"
           @click="syncWithCalculator"
-        >返回实时计算器</button>
-        <button
+        >返回实时计算器</UiButton>
+        <UiButton
           v-if="!isTimelineSource"
-          type="button"
-          class="ui-action soft"
-          data-accent="hydro"
-          data-size="md"
+          tone="info"
+          variant="soft"
+          size="md"
           aria-haspopup="dialog"
           title="从当前账号已保存的伤害快照中选择目标进行圣遗物推演"
           @click="savedPickerOpen = true"
-        >打开已保存伤害</button>
-        <button
+        >打开已保存伤害</UiButton>
+        <UiButton
           v-if="isTimelineSource"
-          type="button"
-          class="ui-action"
-          data-accent="anemo"
-          data-size="md"
+          tone="primary"
+          variant="solid"
+          size="md"
           @click="emit('navigate-timeline')"
-        >前往时间轴</button>
-        <button
+        >前往时间轴</UiButton>
+        <UiButton
           v-else
-          type="button"
-          class="ui-action"
-          data-accent="anemo"
-          data-size="md"
+          tone="primary"
+          variant="solid"
+          size="md"
           @click="emit('navigate-calculator')"
-        >前往伤害计算</button>
+        >前往伤害计算</UiButton>
       </div>
     </template>
 
@@ -356,13 +352,12 @@ function confirmImportToInventory() {
         action="前往时间轴"
         @action="emit('navigate-timeline')"
       >
-        <button
-          type="button"
-          class="ui-action soft"
-          data-accent="hydro"
-          data-size="md"
+        <UiButton
+          tone="info"
+          variant="soft"
+          size="md"
           @click="emit('navigate-calculator')"
-        >前往伤害计算</button>
+        >前往伤害计算</UiButton>
       </LibraryEmptyState>
     </template>
 
@@ -372,13 +367,12 @@ function confirmImportToInventory() {
       action="前往伤害计算"
       @action="emit('navigate-calculator')"
     >
-      <button
-        type="button"
-        class="ui-action soft"
-        data-accent="hydro"
-        data-size="md"
+      <UiButton
+        tone="info"
+        variant="soft"
+        size="md"
         @click="emit('navigate-timeline')"
-      >前往时间轴</button>
+      >前往时间轴</UiButton>
     </LibraryEmptyState>
 
     <AnalysisContextBar v-else source="calculator" v-bind="contextBarProps" />

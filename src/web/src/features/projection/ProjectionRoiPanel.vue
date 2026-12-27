@@ -21,6 +21,12 @@ import { formatCompactDamage, formatExactInteger, formatSharePct } from '../../s
 import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
 import NumberStepper from '../../shared/ui/NumberStepper.vue';
 import SingleSelectPicker from '../../shared/ui/SingleSelectPicker.vue';
+import UiBadge from '../../shared/ui/UiBadge.vue';
+import UiButton from '../../shared/ui/UiButton.vue';
+import UiCard from '../../shared/ui/UiCard.vue';
+import UiField from '../../shared/ui/UiField.vue';
+import UiPanel from '../../shared/ui/UiPanel.vue';
+import UiTable from '../../shared/ui/UiTable.vue';
 import {
   buildGainHistogramOption,
   buildRoiCompareChartOption,
@@ -317,357 +323,340 @@ const selectedSlotMetrics = computed(() => {
 </script>
 
 <template>
-  <section class="ui-panel-section projection-panel" aria-label="刷本收益">
-    <header class="ui-panel-head">
-      <div class="ui-panel-title-group">
-        <h2>{{ isTeamMode ? '全队刷本收益' : '刷本收益' }}</h2>
-        <span v-if="baseDamage !== null" class="ui-meta-pill" :title="`当前精确基准值：${formatExactInteger(baseDamage)}`">
-          {{ isTeamMode ? '全队基准' : '当前基准' }} {{ formatCompactDamage(baseDamage) }}
-        </span>
-      </div>
-      <div class="ui-panel-controls">
-        <button
-          v-if="hasActiveResult && !running"
-          type="button"
-          class="ui-action soft"
-          data-accent="hydro"
-          data-size="md"
-          title="清除当前展示的评估结果"
-          @click="emit('clear')"
-        >清空结果</button>
-        <button
-          v-if="running"
-          type="button"
-          class="ui-action"
-          data-accent="pyro"
-          title="中止正在进行的收益评估"
-          @click="emit('cancel')"
-        >停止计算</button>
-        <button
-          v-else
-          type="button"
-          class="ui-action"
-          data-accent="anemo"
-          :disabled="!canStart"
-          :title="isTeamMode ? '横向对比各方案对全队总伤害的刷本回报率' : '横向对比各刷本方案的体力回报率'"
-          @click="handleRun"
-        >开始评估</button>
-      </div>
-    </header>
+  <UiPanel :title="isTeamMode ? '全队刷本收益' : '刷本收益'" divided aria-label="刷本收益">
+    <template #title-extra>
+      <UiBadge v-if="baseDamage !== null" tone="neutral" :title="`当前精确基准值：${formatExactInteger(baseDamage)}`">
+        {{ isTeamMode ? '全队基准' : '当前基准' }} {{ formatCompactDamage(baseDamage) }}
+      </UiBadge>
+    </template>
+    <template #actions>
+      <UiButton
+        v-if="hasActiveResult && !running"
+        tone="info"
+        variant="soft"
+        size="md"
+        title="清除当前展示的评估结果"
+        @click="emit('clear')"
+      >清空结果</UiButton>
+      <UiButton
+        v-if="running"
+        tone="danger"
+        variant="solid"
+        title="中止正在进行的收益评估"
+        @click="emit('cancel')"
+      >停止计算</UiButton>
+      <UiButton
+        v-else
+        tone="primary"
+        variant="solid"
+        :disabled="!canStart"
+        :title="isTeamMode ? '横向对比各方案对全队总伤害的刷本回报率' : '横向对比各刷本方案的体力回报率'"
+        @click="handleRun"
+      >开始评估</UiButton>
+    </template>
 
-    <div class="ui-section-stack">
-      <div class="config-card">
-        <div class="control-row">
-          <div class="ui-field-group">
-            <span class="ui-field-label" title="决定推演开始时已穿戴和备选的圣遗物基础">推演起点</span>
-            <ChoiceGroup
-              joined
-              small
-              tone="primary"
-              label="推演起点"
-              :model-value="startMode"
-              :options="PROJECTION_START_MODE_OPTIONS"
-              :disabled="running"
-              @update:model-value="startMode = $event as FarmingStartMode"
-            />
-          </div>
-          <div class="ui-field-group">
-            <span class="ui-field-label" title="本次对比各方案时统一投入的副本刷取次数，右侧同步换算所需体力与天数">刷本次数</span>
-            <div class="ui-control-row">
-              <div class="stepper-box">
-                <NumberStepper
-                  :model-value="runs"
-                  :minimum="10"
-                  :maximum="2000"
-                  :step="30"
-                  :disabled="running"
-                  label="刷本次数"
-                  @update:model-value="runs = $event"
-                />
-              </div>
-              <span class="ui-meta-pill" title="按每次刷本消耗 20 点原粹树脂计算">{{ equivalentResin }} 体力</span>
-              <span class="ui-meta-pill" title="按每天自然恢复 180 点体力折算的现实天数">约 {{ equivalentDays }} 天</span>
+    <UiCard>
+      <div class="ui-cluster" data-align="end" data-gap="lg">
+        <UiField label="推演起点" label-title="决定推演开始时已穿戴和备选的圣遗物基础">
+          <ChoiceGroup
+            joined
+            small
+            tone="primary"
+            label="推演起点"
+            :model-value="startMode"
+            :options="PROJECTION_START_MODE_OPTIONS"
+            :disabled="running"
+            @update:model-value="startMode = $event as FarmingStartMode"
+          />
+        </UiField>
+        <UiField label="刷本次数" label-title="本次对比各方案时统一投入的副本刷取次数，右侧同步换算所需体力与天数">
+          <div class="ui-cluster" data-gap="md">
+            <div class="stepper-box">
+              <NumberStepper
+                :model-value="runs"
+                :minimum="10"
+                :maximum="2000"
+                :step="30"
+                :disabled="running"
+                label="刷本次数"
+                @update:model-value="runs = $event"
+              />
             </div>
+            <UiBadge tone="neutral" title="按每次刷本消耗 20 点原粹树脂计算">{{ equivalentResin }} 体力</UiBadge>
+            <UiBadge tone="neutral" title="按每天自然恢复 180 点体力折算的现实天数">约 {{ equivalentDays }} 天</UiBadge>
           </div>
-          <div class="ui-field-group">
-            <span class="ui-field-label" title="选择采用概率快速推算还是逐次模拟真实刷本过程">推算方式</span>
-            <ChoiceGroup
-              joined
-              small
-              tone="special"
-              label="推算方式"
-              :model-value="solver"
-              :options="PROJECTION_SOLVER_OPTIONS"
-              :disabled="running"
-              @update:model-value="solver = $event as FarmingSolverMode"
-            />
-          </div>
-          <div v-if="solver === 'monte-carlo'" class="ui-field-group">
-            <span class="ui-field-label" title="精细模拟时重复运行的随机刷本轨迹数量，越多曲线越平稳">模拟轮数</span>
-            <ChoiceGroup
-              joined
-              small
-              tone="info"
-              label="模拟轮数"
-              :model-value="trials"
-              :options="PROJECTION_TRIALS_OPTIONS"
-              :disabled="running"
-              @update:model-value="trials = Number($event)"
-            />
-          </div>
-        </div>
+        </UiField>
+        <UiField label="推算方式" label-title="选择采用概率快速推算还是逐次模拟真实刷本过程">
+          <ChoiceGroup
+            joined
+            small
+            tone="special"
+            label="推算方式"
+            :model-value="solver"
+            :options="PROJECTION_SOLVER_OPTIONS"
+            :disabled="running"
+            @update:model-value="solver = $event as FarmingSolverMode"
+          />
+        </UiField>
+        <UiField v-if="solver === 'monte-carlo'" label="模拟轮数" label-title="精细模拟时重复运行的随机刷本轨迹数量，越多曲线越平稳">
+          <ChoiceGroup
+            joined
+            small
+            tone="info"
+            label="模拟轮数"
+            :model-value="trials"
+            :options="PROJECTION_TRIALS_OPTIONS"
+            :disabled="running"
+            @update:model-value="trials = Number($event)"
+          />
+        </UiField>
+      </div>
 
-        <ProjectionTeamActorsPicker
-          v-if="isTeamMode"
-          :actors="teamActorList"
-          :set-options="setPickerOptions"
-          :disabled="running"
-          label="参与全队评估的队员"
-          label-title="勾选参与本次全队评估的队员，并为其指定希望凑齐的目标圣遗物套装"
-          @toggle-included="setActorIncluded"
-          @update-set="setActorTargetSet"
-        />
+      <ProjectionTeamActorsPicker
+        v-if="isTeamMode"
+        :actors="teamActorList"
+        :set-options="setPickerOptions"
+        :disabled="running"
+        label="参与全队评估的队员"
+        label-title="勾选参与本次全队评估的队员，并为其指定希望凑齐的目标圣遗物套装"
+        @toggle-included="setActorIncluded"
+        @update-set="setActorTargetSet"
+      />
 
-        <div v-else class="control-row">
-          <div class="ui-field-group">
-            <span class="ui-field-label" title="限制最终毕业配装需要激活的套装件数形式">目标套装</span>
-            <ChoiceGroup
-              joined
-              small
-              tone="primary"
-              label="目标套装"
-              :model-value="setMode"
-              :options="PROJECTION_SET_MODE_OPTIONS"
-              :disabled="running"
-              @update:model-value="setMode = $event as ProjectionTargetSetMode"
-            />
-          </div>
-          <div v-if="setMode === 'set4'" class="ui-field-group picker-field">
-            <span class="ui-field-label" title="选择希望凑齐 4 件套效果的目标圣遗物套装">目标 4 件套</span>
+      <div v-else class="ui-cluster" data-align="end" data-gap="lg">
+        <UiField label="目标套装" label-title="限制最终毕业配装需要激活的套装件数形式">
+          <ChoiceGroup
+            joined
+            small
+            tone="primary"
+            label="目标套装"
+            :model-value="setMode"
+            :options="PROJECTION_SET_MODE_OPTIONS"
+            :disabled="running"
+            @update:model-value="setMode = $event as ProjectionTargetSetMode"
+          />
+        </UiField>
+        <UiField v-if="setMode === 'set4'" class="picker-field" label="目标 4 件套" label-title="选择希望凑齐 4 件套效果的目标圣遗物套装">
+          <SingleSelectPicker
+            :model-value="targetSet4Id"
+            :options="setPickerOptions"
+            label="选择目标 4 件套"
+            image-kind="artifacts"
+            :disabled="running || setPickerOptions.length === 0"
+            @update:model-value="targetSet4Id = $event"
+          />
+        </UiField>
+        <template v-else-if="setMode === 'set22'">
+          <UiField class="picker-field" label="套装 A（2 件）" label-title="2+2 配装所需的第一套圣遗物">
             <SingleSelectPicker
-              :model-value="targetSet4Id"
+              :model-value="set22FirstId"
               :options="setPickerOptions"
-              label="选择目标 4 件套"
+              label="选择 2+2 套装 A"
               image-kind="artifacts"
               :disabled="running || setPickerOptions.length === 0"
-              @update:model-value="targetSet4Id = $event"
+              @update:model-value="set22FirstId = $event"
             />
+          </UiField>
+          <UiField class="picker-field" label="套装 B（2 件）" label-title="2+2 配装所需的第二套圣遗物">
+            <SingleSelectPicker
+              :model-value="set22SecondId"
+              :options="setPickerOptions"
+              label="选择 2+2 套装 B"
+              image-kind="artifacts"
+              :disabled="running || setPickerOptions.length === 0"
+              @update:model-value="set22SecondId = $event"
+            />
+          </UiField>
+        </template>
+      </div>
+    </UiCard>
+
+    <UiCard>
+      <div class="ui-split">
+        <h3 title="最多同时配置 3 套刷本与合成策略进行横向回报率对比">对比方案（{{ channels.length }}/3）</h3>
+        <UiButton
+          tone="primary"
+          variant="soft"
+          size="md"
+          :disabled="running || channels.length >= 3"
+          title="新增一套对比方案（最多支持 3 套）"
+          @click="addChannel"
+        >添加对比方案</UiButton>
+      </div>
+
+      <div class="ui-stack" data-gap="md">
+        <UiCard v-for="(ch, index) in channels" :key="ch.id" as="article" surface="raised" padding="sm">
+          <div class="channel-top">
+            <UiBadge class="channel-index" tone="info">方案 {{ index + 1 }}</UiBadge>
+            <input
+              :value="ch.label"
+              type="text"
+              maxlength="24"
+              placeholder="输入方案名称"
+              :disabled="running"
+              :aria-label="`方案 ${index + 1} 名称`"
+              title="自定义该方案在排行榜和图表中的显示名称"
+              @input="ch.label = readInputValue($event)"
+            >
+            <UiButton
+              tone="danger"
+              variant="soft"
+              size="md"
+              :disabled="running || channels.length <= 1"
+              :aria-label="`移除方案 ${index + 1}`"
+              title="删除该对比方案"
+              @click="removeChannel(index)"
+            >移除</UiButton>
           </div>
-          <template v-else-if="setMode === 'set22'">
-            <div class="ui-field-group picker-field">
-              <span class="ui-field-label" title="2+2 配装所需的第一套圣遗物">套装 A（2 件）</span>
+          <div class="ui-cluster" data-align="end" data-gap="lg">
+            <UiField
+              class="picker-field"
+              :label="isTeamMode ? '副本主套装' : '目标副本套装'"
+              :label-title="isTeamMode ? '该方案主要刷取的圣遗物副本套装' : '选择该方案刷取的圣遗物副本套装'"
+            >
               <SingleSelectPicker
-                :model-value="set22FirstId"
+                :model-value="ch.domainSetId"
                 :options="setPickerOptions"
-                label="选择 2+2 套装 A"
+                :label="`方案 ${index + 1} 副本套装`"
                 image-kind="artifacts"
                 :disabled="running || setPickerOptions.length === 0"
-                @update:model-value="set22FirstId = $event"
+                @update:model-value="ch.domainSetId = $event"
               />
-            </div>
-            <div class="ui-field-group picker-field">
-              <span class="ui-field-label" title="2+2 配装所需的第二套圣遗物">套装 B（2 件）</span>
+            </UiField>
+            <UiField
+              v-if="isTeamMode"
+              class="picker-field"
+              label="同副本另一套装"
+              label-title="同一副本会同时掉落两套圣遗物，若队里两人分别需要这两套，将会同时受益！"
+            >
               <SingleSelectPicker
-                :model-value="set22SecondId"
+                :model-value="ch.companionSetId"
                 :options="setPickerOptions"
-                label="选择 2+2 套装 B"
+                :label="`方案 ${index + 1} 同副本另一套装`"
+                allow-empty
+                empty-label="不指定"
                 image-kind="artifacts"
                 :disabled="running || setPickerOptions.length === 0"
-                @update:model-value="set22SecondId = $event"
+                @update:model-value="ch.companionSetId = $event"
+                @clear="ch.companionSetId = ''"
               />
-            </div>
-          </template>
-        </div>
-      </div>
-
-      <div class="config-card">
-        <div class="ui-panel-head">
-          <h3 title="最多同时配置 3 套刷本与合成策略进行横向回报率对比">对比方案（{{ channels.length }}/3）</h3>
-          <button
-            type="button"
-            class="ui-action soft"
-            data-accent="anemo"
-            data-size="md"
-            :disabled="running || channels.length >= 3"
-            title="新增一套对比方案（最多支持 3 套）"
-            @click="addChannel"
-          >添加对比方案</button>
-        </div>
-
-        <div class="channels-list">
-          <article v-for="(ch, index) in channels" :key="ch.id" class="channel-row">
-            <div class="channel-top">
-              <span class="ui-meta-pill channel-index" data-tone="hydro">方案 {{ index + 1 }}</span>
-              <input
-                :value="ch.label"
-                type="text"
-                maxlength="24"
-                placeholder="输入方案名称"
+            </UiField>
+            <UiField class="picker-field" label="还圣奥迹" label-title="将刷本淘汰的五星圣遗物 3 合 1 转化为指定套装，额外加快成型">
+              <SingleSelectPicker
+                :model-value="ch.strongboxSetId"
+                :options="setPickerOptions"
+                :label="`方案 ${index + 1} 还圣奥迹`"
+                allow-empty
+                empty-label="不开启"
+                image-kind="artifacts"
+                :disabled="running || setPickerOptions.length === 0"
+                @update:model-value="ch.strongboxSetId = $event; ch.strongboxInitialized = true"
+                @clear="ch.strongboxSetId = ''; ch.strongboxInitialized = true"
+              />
+            </UiField>
+            <UiField label="强化策略" label-title="决定什么胚子值得强化以及强化中途的止损标准">
+              <ChoiceGroup
+                joined
+                small
+                tone="info"
+                :label="`方案 ${index + 1} 强化策略`"
+                :model-value="ch.strategyPreset"
+                :options="PROJECTION_STRATEGY_OPTIONS"
                 :disabled="running"
-                :aria-label="`方案 ${index + 1} 名称`"
-                title="自定义该方案在排行榜和图表中的显示名称"
-                @input="ch.label = readInputValue($event)"
-              >
-              <button
-                type="button"
-                class="ui-action soft"
-                data-accent="pyro"
-                data-size="md"
-                :disabled="running || channels.length <= 1"
-                :aria-label="`移除方案 ${index + 1}`"
-                title="删除该对比方案"
-                @click="removeChannel(index)"
-              >移除</button>
-            </div>
-            <div class="control-row">
-              <div class="ui-field-group picker-field">
-                <span class="ui-field-label" :title="isTeamMode ? '该方案主要刷取的圣遗物副本套装' : '选择该方案刷取的圣遗物副本套装'">
-                  {{ isTeamMode ? '副本主套装' : '目标副本套装' }}
-                </span>
-                <SingleSelectPicker
-                  :model-value="ch.domainSetId"
-                  :options="setPickerOptions"
-                  :label="`方案 ${index + 1} 副本套装`"
-                  image-kind="artifacts"
-                  :disabled="running || setPickerOptions.length === 0"
-                  @update:model-value="ch.domainSetId = $event"
-                />
-              </div>
-              <div v-if="isTeamMode" class="ui-field-group picker-field">
-                <span class="ui-field-label" title="同一副本会同时掉落两套圣遗物，若队里两人分别需要这两套，将会同时受益！">同副本另一套装</span>
-                <SingleSelectPicker
-                  :model-value="ch.companionSetId"
-                  :options="setPickerOptions"
-                  :label="`方案 ${index + 1} 同副本另一套装`"
-                  allow-empty
-                  empty-label="不指定"
-                  image-kind="artifacts"
-                  :disabled="running || setPickerOptions.length === 0"
-                  @update:model-value="ch.companionSetId = $event"
-                  @clear="ch.companionSetId = ''"
-                />
-              </div>
-              <div class="ui-field-group picker-field">
-                <span class="ui-field-label" title="将刷本淘汰的五星圣遗物 3 合 1 转化为指定套装，额外加快成型">还圣奥迹</span>
-                <SingleSelectPicker
-                  :model-value="ch.strongboxSetId"
-                  :options="setPickerOptions"
-                  :label="`方案 ${index + 1} 还圣奥迹`"
-                  allow-empty
-                  empty-label="不开启"
-                  image-kind="artifacts"
-                  :disabled="running || setPickerOptions.length === 0"
-                  @update:model-value="ch.strongboxSetId = $event; ch.strongboxInitialized = true"
-                  @clear="ch.strongboxSetId = ''; ch.strongboxInitialized = true"
-                />
-              </div>
-              <div class="ui-field-group">
-                <span class="ui-field-label" title="决定什么胚子值得强化以及强化中途的止损标准">强化策略</span>
-                <ChoiceGroup
-                  joined
-                  small
-                  tone="info"
-                  :label="`方案 ${index + 1} 强化策略`"
-                  :model-value="ch.strategyPreset"
-                  :options="PROJECTION_STRATEGY_OPTIONS"
-                  :disabled="running"
-                  @update:model-value="ch.strategyPreset = $event as EnhanceStrategyPreset"
-                />
-              </div>
-              <div class="ui-field-group">
-                <span class="ui-field-label" title="是否在刷本过程中定期消耗祝圣之霜定向制造短板部位">叠加祝圣之霜</span>
-                <ChoiceGroup
-                  joined
-                  small
-                  tone="special"
-                  :label="`方案 ${index + 1} 叠加祝圣之霜`"
-                  :model-value="ch.elixirEnabled ? 'every90' : 'off'"
-                  :options="PROJECTION_ELIXIR_OPTIONS"
-                  :disabled="running"
-                  @update:model-value="ch.elixirEnabled = $event === 'every90'"
-                />
-              </div>
-            </div>
-          </article>
-        </div>
+                @update:model-value="ch.strategyPreset = $event as EnhanceStrategyPreset"
+              />
+            </UiField>
+            <UiField label="叠加祝圣之霜" label-title="是否在刷本过程中定期消耗祝圣之霜定向制造短板部位">
+              <ChoiceGroup
+                joined
+                small
+                tone="special"
+                :label="`方案 ${index + 1} 叠加祝圣之霜`"
+                :model-value="ch.elixirEnabled ? 'every90' : 'off'"
+                :options="PROJECTION_ELIXIR_OPTIONS"
+                :disabled="running"
+                @update:model-value="ch.elixirEnabled = $event === 'every90'"
+              />
+            </UiField>
+          </div>
+        </UiCard>
       </div>
-    </div>
+    </UiCard>
 
     <ProjectionProgressBanner v-if="running" :progress="progress" :phase-label="progressPhaseLabel" label="收益评估进度" />
 
     <template v-if="hasActiveResult">
-      <div v-if="compareOption" class="result-card">
+      <UiCard v-if="compareOption">
         <h3 title="对比各方案在每投入 1000 体力下的期望提伤效率与累计总提伤">方案收益对比</h3>
         <EChartCanvas :option="compareOption" :height="280" label="刷本方案每1000体力期望提伤对比图" />
-      </div>
+      </UiCard>
 
-      <div class="result-card">
+      <UiCard>
         <h3 title="按每 1000 体力期望提伤从高到低排序，点击任意方案可查看详情">每1000体力收益排行</h3>
-        <div class="ui-data-table-wrap">
-          <table class="ui-data-table">
-            <thead>
-              <tr>
-                <th title="对比方案名称，点击任意一行可查看该方案的详细分布">方案</th>
-                <th class="num" :title="isTeamMode ? '刷完设定次数后，全队平均期望增加的伤害量与相对增幅' : '刷完设定次数后，平均期望增加的伤害量与相对增幅'">{{ isTeamMode ? '全队期望提伤' : '期望提伤' }}</th>
-                <th class="num" title="每投入 1000 点树脂（约 5.5 天自然体力），期望带来的伤害增幅">每1000体力提伤</th>
-                <th class="num" title="一半情况下最终能达到或超过这个伤害，代表普通运气水平">中等运气</th>
-                <th class="num" title="运气较好的前 10% 水平所能达到的伤害">较欧运气</th>
-                <th class="num" title="刷完设定次数后，伤害完全没有获得正提升的概率">白刷概率</th>
-                <th class="num" title="刷完设定次数后，伤害提升达到或超过 2% 的概率">提伤≥2%</th>
-                <th class="num" title="刷完设定次数后，伤害提升达到或超过 5% 的概率">提伤≥5%</th>
-                <th class="num" title="推演期间狗粮经验产出减去强化消耗的净余量，正数表示经验有富余">净经验收支</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr
-                v-for="(entry, rankIdx) in activeRankedEntries"
-                :key="entry.channelId"
-                class="is-clickable"
-                :class="{ 'is-selected': entry.channelId === activeSelectedEntry?.channelId }"
-                @click="selectedChannelId = entry.channelId"
-              >
-                <td>
-                  <button
-                    type="button"
-                    class="row-select-btn"
-                    :aria-pressed="entry.channelId === activeSelectedEntry?.channelId"
-                    @click.stop="selectedChannelId = entry.channelId"
-                  >
-                    <span v-if="rankIdx === 0" class="ui-tone-chip" data-tone="anemo">最优</span>
-                    <span>{{ entry.label }}</span>
-                  </button>
-                </td>
-                <td class="num">
-                  <span class="val-stack">
-                    <strong>{{ formatSignedDamage(entry.expectedGain) }}</strong>
-                    <span class="ui-meta-pill" data-tone="hydro">{{ formatSignedGainPct(entry.expectedGainRatio) }}</span>
-                  </span>
-                </td>
-                <td class="num is-accent">{{ formatSignedGainPct(entry.gainRatioPer1000Resin) }}</td>
-                <td class="num">{{ formatExactInteger(entry.damage.p50) }}</td>
-                <td class="num">{{ formatExactInteger(entry.damage.p90) }}</td>
-                <td class="num">{{ formatSharePct(entry.zeroGainProbability) }}</td>
-                <td class="num">{{ formatSharePct(entry.probGainAtLeast2Pct) }}</td>
-                <td class="num">{{ formatSharePct(entry.probGainAtLeast5Pct) }}</td>
-                <td class="num" :class="{ 'is-positive': entry.netExpBalance >= 0, 'is-negative': entry.netExpBalance < 0 }">
-                  {{ entry.netExpBalance >= 0 ? '+' : '' }}{{ formatCompactExp(entry.netExpBalance) }}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+        <UiTable>
+          <thead>
+            <tr>
+              <th title="对比方案名称，点击任意一行可查看该方案的详细分布">方案</th>
+              <th class="num" :title="isTeamMode ? '刷完设定次数后，全队平均期望增加的伤害量与相对增幅' : '刷完设定次数后，平均期望增加的伤害量与相对增幅'">{{ isTeamMode ? '全队期望提伤' : '期望提伤' }}</th>
+              <th class="num" title="每投入 1000 点树脂（约 5.5 天自然体力），期望带来的伤害增幅">每1000体力提伤</th>
+              <th class="num" title="一半情况下最终能达到或超过这个伤害，代表普通运气水平">中等运气</th>
+              <th class="num" title="运气较好的前 10% 水平所能达到的伤害">较欧运气</th>
+              <th class="num" title="刷完设定次数后，伤害完全没有获得正提升的概率">白刷概率</th>
+              <th class="num" title="刷完设定次数后，伤害提升达到或超过 2% 的概率">提伤≥2%</th>
+              <th class="num" title="刷完设定次数后，伤害提升达到或超过 5% 的概率">提伤≥5%</th>
+              <th class="num" title="推演期间狗粮经验产出减去强化消耗的净余量，正数表示经验有富余">净经验收支</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="(entry, rankIdx) in activeRankedEntries"
+              :key="entry.channelId"
+              class="is-clickable"
+              :class="{ 'is-selected': entry.channelId === activeSelectedEntry?.channelId }"
+              @click="selectedChannelId = entry.channelId"
+            >
+              <td>
+                <UiButton
+                  variant="ghost"
+                  size="sm"
+                  class="row-select-btn"
+                  :pressed="entry.channelId === activeSelectedEntry?.channelId"
+                  @click.stop="selectedChannelId = entry.channelId"
+                >
+                  <UiBadge v-if="rankIdx === 0" variant="outline" tone="primary" size="sm">最优</UiBadge>
+                  <span>{{ entry.label }}</span>
+                </UiButton>
+              </td>
+              <td class="num">
+                <span class="ui-cluster" data-gap="sm" data-justify="end">
+                  <strong>{{ formatSignedDamage(entry.expectedGain) }}</strong>
+                  <UiBadge tone="info">{{ formatSignedGainPct(entry.expectedGainRatio) }}</UiBadge>
+                </span>
+              </td>
+              <td class="num is-accent">{{ formatSignedGainPct(entry.gainRatioPer1000Resin) }}</td>
+              <td class="num">{{ formatExactInteger(entry.damage.p50) }}</td>
+              <td class="num">{{ formatExactInteger(entry.damage.p90) }}</td>
+              <td class="num">{{ formatSharePct(entry.zeroGainProbability) }}</td>
+              <td class="num">{{ formatSharePct(entry.probGainAtLeast2Pct) }}</td>
+              <td class="num">{{ formatSharePct(entry.probGainAtLeast5Pct) }}</td>
+              <td class="num" :class="{ 'is-positive': entry.netExpBalance >= 0, 'is-negative': entry.netExpBalance < 0 }">
+                {{ entry.netExpBalance >= 0 ? '+' : '' }}{{ formatCompactExp(entry.netExpBalance) }}
+              </td>
+            </tr>
+          </tbody>
+        </UiTable>
+      </UiCard>
 
-      <div v-if="activeSelectedEntry" class="result-card">
-        <div class="ui-panel-head">
+      <UiCard v-if="activeSelectedEntry">
+        <div class="ui-split">
           <h3>方案详情：{{ activeSelectedEntry.label }}</h3>
-          <div class="ui-control-row">
-            <span class="ui-meta-pill" title="该方案刷满设定次数后的期望总伤害">期望伤害 {{ formatExactInteger(activeSelectedEntry.damage.mean) }}</span>
-            <span class="ui-meta-pill" data-tone="anemo" title="每投入 1000 点树脂（约 5.5 天自然体力），期望带来的伤害增幅">每1000体力 {{ formatSignedGainPct(activeSelectedEntry.gainRatioPer1000Resin) }}</span>
+          <div class="ui-cluster" data-gap="md">
+            <UiBadge tone="neutral" title="该方案刷满设定次数后的期望总伤害">期望伤害 {{ formatExactInteger(activeSelectedEntry.damage.mean) }}</UiBadge>
+            <UiBadge tone="primary" title="每投入 1000 点树脂（约 5.5 天自然体力），期望带来的伤害增幅">每1000体力 {{ formatSignedGainPct(activeSelectedEntry.gainRatioPer1000Resin) }}</UiBadge>
           </div>
         </div>
-        <div class="detail-grid">
-          <div v-if="isTeamMode" class="detail-col">
+        <div class="ui-auto-grid" data-gap="lg" style="--grid-min: 320px">
+          <div v-if="isTeamMode" class="ui-stack" data-gap="md">
             <span class="ui-field-label" title="该方案下每位队员为全队总伤害带来的期望提伤贡献占比">该方案各队员提伤贡献</span>
             <EChartCanvas
               v-if="selectedTeamContributionOption"
@@ -676,7 +665,7 @@ const selectedSlotMetrics = computed(() => {
               label="该方案各队员提伤贡献占比图"
             />
           </div>
-          <div class="detail-col">
+          <div class="ui-stack" data-gap="md">
             <span v-if="isTeamMode" class="ui-field-label" title="刷满设定次数后，全队总伤害增幅落在各个区间的概率分布">提伤分布直方图</span>
             <EChartCanvas
               v-if="selectedHistogramOption"
@@ -685,18 +674,18 @@ const selectedSlotMetrics = computed(() => {
               label="所选方案提伤分布直方图"
             />
           </div>
-          <div v-if="!isTeamMode" class="detail-col">
+          <div v-if="!isTeamMode" class="ui-stack" data-gap="md">
             <span class="ui-field-label" title="展示各部位在期末成功换新件的概率，以及 4+1 配装中最终用作散件的通常是哪个部位">五部位换新概率与散件位置分布</span>
-            <div class="slot-pill-list">
+            <div class="ui-stack" data-gap="md">
               <div v-for="item in selectedSlotMetrics" :key="item.slot" class="slot-metric-row">
-                <span class="slot-name">{{ item.label }}</span>
-                <span class="ui-meta-pill slot-pill" data-tone="hydro" title="刷满设定次数后，该部位成功换上更强圣遗物的概率">换新 {{ formatSharePct(item.replaceRate) }}</span>
-                <span class="ui-meta-pill slot-pill" data-tone="geo" title="4+1 配装中，最终用作散件的通常是哪个部位">散件 {{ formatSharePct(item.offPieceRate) }}</span>
+                <strong>{{ item.label }}</strong>
+                <UiBadge tone="info" title="刷满设定次数后，该部位成功换上更强圣遗物的概率">换新 {{ formatSharePct(item.replaceRate) }}</UiBadge>
+                <UiBadge tone="warning" title="4+1 配装中，最终用作散件的通常是哪个部位">散件 {{ formatSharePct(item.offPieceRate) }}</UiBadge>
               </div>
             </div>
           </div>
         </div>
-      </div>
+      </UiCard>
     </template>
-  </section>
+  </UiPanel>
 </template>

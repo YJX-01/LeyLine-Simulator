@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import '../../../shared/styles/domain-library.css';
 import { elementPalette } from '../../../shared/styles/palette';
 import LibraryToolbar from '../../../shared/ui/LibraryToolbar.vue';
 import LibraryShortcuts from './LibraryShortcuts.vue';
