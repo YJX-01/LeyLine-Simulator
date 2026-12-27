@@ -24,7 +24,7 @@
 - **业务竖切层（`features/`）**：按 8 个独立业务域组织，切片之间严格保持 0 交叉导入，且禁止直接导入 `workers/`。`features/timeline/` 包含候选队伍编辑器 `candidate-team/TeamWorkspace.vue` 与专属纯计算子目录 `domain/`；`features/analysis/` 包含图表配置 `charts/` 与面板顺序持久化 `panel-order.ts`。
 - **跨切片领域层（`entities/`）**：按 `project -> account -> combat` 严格单向依赖，承载跨多个业务切片复用的领域模型、存储、IndexedDB 状态与共享业务组件：
   - `entities/combat/`：战斗增益、乘区公式树、命中展示、面板元数据、项目突变/同步与共享计算器 UI，对外统一经公开出口 `entities/combat/index.ts`（仅 `project/mutations.ts` 与 `project/hydration.ts` 允许跨层直引），禁止重新导出 `@leyline/engine` 运行时值。
-  - `entities/account/`：10 个纯 TS 账号领域模块（`model/`）、IndexedDB 与文件读写适配（`storage/`）、账号域状态（`stores/`）、权威圣遗物卡片与装备条（`artifacts/`）、角色详情与培养组件（`characters/`）及共享库页控件（`library/`）。
+  - `entities/account/`：9 个纯 TS 账号领域模块（`model/`）、IndexedDB 与文件读写适配（`storage/`）、账号域状态（`stores/`）、权威圣遗物卡片与装备条（`artifacts/`）、角色详情与培养组件（`characters/`）及共享库页控件（`library/`）。
   - `entities/project/`：共享时间轴纯模型与 Worker 任务协议（`timeline/`，含 `timeline-task.ts`）、项目/计算器会话与时间轴状态（`stores/`）、共享队伍面板（`teams/`）、共享计算器与已保存伤害 UI（`ui/`）及共享分析底座（`analysis/`，含 `AnalysisContextBar.vue`、`use-analysis-target-context.ts`、`use-analysis-worker.ts`、`use-artifact-writeback.ts`）。
 - **通用底座层（`shared/`）**：领域无关基础设施，禁止依赖 `entities/`、`features/`、`app/` 或 `workers/`。内部进一步约束 `shared/lib/` 不得依赖 `shared/ui/`、`shared/charts/`、`shared/platform/`，`shared/platform/` 不得依赖 `shared/ui/`、`shared/charts/`。`shared/platform/local-storage.ts` 是全站唯一允许直接访问 `localStorage` 的网关；`shared/lib/clone-reactive.ts` 是纯 TS 模块中唯一允许导入 `vue` 用于响应式解包的例外。
 - **后台线程层（`workers/`）**：
@@ -61,24 +61,24 @@
 
 ## 当前模块清单
 
-`src/web/src/` 当前共 376 个文件（含根目录 `display-modules.d.ts` 1 个）：
+`src/web/src/` 当前共 366 个文件（含根目录 `display-modules.d.ts` 1 个）：
 
 | 层级 | 目录 | 文件数 | 主要内容 |
 | --- | --- | --- | --- |
 | 应用装配 | `app/` | 5 | `main.ts`、`App.vue`、`WorkspaceShell.vue`、`WorkspaceSidebar.vue`、`routes.ts` |
-| 业务竖切 | `features/account/` | 10 | `AccountLibrary.vue`、`AccountConfigurations.vue`、`AccountSettings.vue`、`import/`（含 `mona-import.ts`）、`settings/` |
+| 业务竖切 | `features/account/` | 11 | `AccountLibrary.vue`、`AccountConfigurations.vue`、`AccountSettings.vue`、`import/`（含 `enka-import.ts`、`mona-import.ts`）、`settings/` |
 | 业务竖切 | `features/teams/` | 1 | `TeamLibrary.vue` |
-| 业务竖切 | `features/calculator/` | 9 | `DamageCalculator.vue`、基础/结果/选择弹窗及专属组合式 |
-| 业务竖切 | `features/timeline/` | 61 | `TimelineWorkspace.vue`、`canvas/`、`editor/`、`inspector/`、`toolbar/`、`candidate-team/TeamWorkspace.vue`、`composables/`、`domain/` |
-| 业务竖切 | `features/analysis/` | 35 | `DamageAnalysis.vue`、`ArtifactOptimizerPanel.vue`、`visualization.ts`、`optimization.ts`、`panel-order.ts`、`charts/`（含 `stat-gain-chart.ts`）及可视化/优化子面板 |
+| 业务竖切 | `features/calculator/` | 8 | `DamageCalculator.vue`、基础/结果/选择弹窗及专属组合式 |
+| 业务竖切 | `features/timeline/` | 62 | `TimelineWorkspace.vue`、`canvas/`、`editor/`、`inspector/`、`toolbar/`、`candidate-team/TeamWorkspace.vue`、`composables/`、`domain/` |
+| 业务竖切 | `features/analysis/` | 32 | `DamageAnalysis.vue`、`ArtifactOptimizerPanel.vue`、`visualization.ts`、`optimization.ts`、`panel-order.ts`、`charts/`（含 `stat-gain-chart.ts`）及可视化/优化子面板 |
 | 业务竖切 | `features/projection/` | 15 | `ArtifactProjection.vue`、`use-artifact-projection.ts`、`runner.ts`、`types.ts` 及成长推演、刷本收益、重塑强化、圣遗物生成子面板 |
 | 业务竖切 | `features/reverse/` | 7 | `DamageReverse.vue`、`use-damage-reverse.ts`、`reverse-damage.ts`、`types.ts` 及反推增益、约束、结果子面板 |
 | 业务竖切 | `features/settings/` | 7 | `AppSettings.vue`、色板预览、库分页、自动保存、快捷键与许可说明 |
 | 跨切片领域 | `entities/combat/` | 29 | `buffs/`（4）、`factors/`（4）、`hits/`（1）、`panel/`（3）、`presentation/`（1）、`project/`（3：`mutations.ts`、`hydration.ts`、`index.ts`）、`ui/`（12）、公共出口 `index.ts`（1） |
-| 跨切片领域 | `entities/account/` | 76 | `model/`（10）、`storage/`（3：`account-vault.ts`、`saved-damage.ts`、`mona-export-io.ts`）、`stores/`（7）、`artifacts/`（20：含权威 `ArtifactSummary`、`EquipmentStrip`）、`characters/`（20）、`library/`（16） |
+| 跨切片领域 | `entities/account/` | 72 | `model/`（9）、`storage/`（3：`account-vault.ts`、`saved-damage.ts`、`mona-export-io.ts`）、`stores/`（7）、`artifacts/`（20：含权威 `ArtifactSummary`、`EquipmentStrip`、`StatPicker`、`StatFilterChoices`）、`characters/`（17）、`library/`（16） |
 | 跨切片领域 | `entities/project/` | 35 | `timeline/`（12：含 `timeline-task.ts`）、`stores/`（7：含 `calculator-session.ts` 与时间轴状态）、`teams/`（5：含 `TeamLibraryPanel`、`TeamCard`、`TeamEditorDialog`）、`ui/`（4：`CalculatorBuildSection`、`SavedDamageList`、`TimelineShortcutEditor`、`use-calculator-sources.ts`）、`analysis/`（7：`AnalysisContextBar`、`use-analysis-target-context`、`use-analysis-worker`、`use-artifact-writeback`、`engine-adapters`、`target-derivation`、`types`） |
 | 通用底座 | `shared/styles/` | 20 | 19 个 `@layer` CSS 样式表与 `palette.ts` |
-| 通用底座 | `shared/ui/` | 45 | `WorkspacePageLayout`、`GroupedPickerDialog`、`FormulaDrilldown`、`CelticTooltip`、`ToastViewport`、`useDetailsDropdown`、`useUnsavedChanges` 及通用输入/选择/弹窗控件 |
+| 通用底座 | `shared/ui/` | 41 | `WorkspacePageLayout`、`GroupedPickerDialog`、`FormulaDrilldown`、`CelticTooltip`、`ToastViewport`、`useDetailsDropdown`、`useUnsavedChanges` 及通用输入/选择/弹窗控件 |
 | 通用底座 | `shared/charts/` | 5 | `EChartCanvas.vue`、`echarts-engine.ts`、`echarts-bundle.ts`、`echarts-advanced.ts`、`echarts-theme.ts` |
 | 通用底座 | `shared/platform/` | 5 | `local-storage.ts`、`desktop.ts`、`clipboard.ts`、`enka.ts`、`local-cache-cleanup.ts` |
 | 通用底座 | `shared/lib/` | 8 | `workbench-labels.ts`、`formula-tree.ts`、`rich-text.ts`、`content-document.ts`、`download.ts`、`catalog-release.ts`、`character-info.ts`、`clone-reactive.ts` |

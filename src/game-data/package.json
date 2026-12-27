@@ -5,7 +5,6 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./version": "./src/version.ts",
     "./character-file": "./src/character-file.ts",
     "./calculation-library": "./src/calculation-library.ts",
     "./link-content": "./src/link-content.ts",

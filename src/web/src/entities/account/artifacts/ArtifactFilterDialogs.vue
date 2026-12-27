@@ -1,14 +1,14 @@
 <script setup lang="ts">
+import '../../../shared/styles/domain-account.css';
 import type { AccountSlot } from '../model/account';
 import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
 import ChoiceGroup from '../../../shared/ui/ChoiceGroup.vue';
 import MultiSelectPicker from '../../../shared/ui/MultiSelectPicker.vue';
-import StatFilterChoices from '../../../shared/ui/StatFilterChoices.vue';
+import StatFilterChoices from './StatFilterChoices.vue';
 import FilterActions from '../../../shared/ui/FilterActions.vue';
 import SortPanel from '../../../shared/ui/SortPanel.vue';
 import FavoriteFilter from '../library/FavoriteFilter.vue';
 import ArtifactSetFilter from './ArtifactSetFilter.vue';
-import ArtifactLevelFilter from './ArtifactLevelFilter.vue';
 
 interface StatChoice {
   stat: string;
@@ -54,6 +54,15 @@ const emit = defineEmits<{
   'update:sortDirection': [value: 'asc' | 'desc'];
   resetFilters: [];
 }>();
+
+const levelOptions = Array.from({ length: 21 }, (_, index) => ({ id: String(index), name: `+${index}` }));
+
+function toggleLevel(value: string) {
+  const next = props.levelFilter.includes(value)
+    ? props.levelFilter.filter(item => item !== value)
+    : [...props.levelFilter, value];
+  emit('update:levelFilter', next);
+}
 
 const sortOptions = [
   { value: 'release', label: '实装版本' },
@@ -116,10 +125,28 @@ function resetSort() {
       </section>
       <section>
         <h3>强化等级</h3>
-        <ArtifactLevelFilter
-          :model-value="levelFilter"
-          @update:model-value="emit('update:levelFilter', $event)"
-        />
+        <div class="artifact-level-filter">
+          <button type="button" :aria-pressed="!levelFilter.length" @click="emit('update:levelFilter', [])">全部</button>
+          <div class="artifact-level-presets" role="group" aria-label="常用强化等级">
+            <button
+              v-for="level in ['16', '20']"
+              :key="level"
+              type="button"
+              :aria-pressed="levelFilter.includes(level)"
+              @click="toggleLevel(level)"
+            >
+              +{{ level }}
+            </button>
+          </div>
+          <MultiSelectPicker
+            class="all-levels"
+            :model-value="levelFilter"
+            label="筛选强化等级"
+            placeholder="更多等级"
+            :options="levelOptions"
+            @update:model-value="emit('update:levelFilter', $event)"
+          />
+        </div>
       </section>
       <section>
         <h3>收藏</h3>

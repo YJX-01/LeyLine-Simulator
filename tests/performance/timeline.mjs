@@ -12,7 +12,6 @@ const aliases = {
   '@leyline/schema/hit-bindings': resolve(REPO_ROOT, 'src/schema/src/hit-bindings.ts'),
   '@leyline/schema/party-infusion': resolve(REPO_ROOT, 'src/schema/src/hit-bindings.ts'),
   '@leyline/schema': resolve(REPO_ROOT, 'src/schema/src/index.ts'),
-  '@leyline/game-data/version': resolve(REPO_ROOT, 'src/game-data/src/version.ts'),
   '@leyline/game-data/character-file': resolve(REPO_ROOT, 'src/game-data/src/character-file.ts'),
   '@leyline/game-data/calculation-library': resolve(REPO_ROOT, 'src/game-data/src/calculation-library.ts'),
   '@leyline/game-data/link-content': resolve(REPO_ROOT, 'src/game-data/src/link-content.ts'),

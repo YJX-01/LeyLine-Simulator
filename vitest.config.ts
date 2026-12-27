@@ -13,7 +13,6 @@ export default defineConfig({
       '@leyline/schema/hit-bindings': resolve('src/schema/src/hit-bindings.ts'),
       '@leyline/schema/party-infusion': resolve('src/schema/src/hit-bindings.ts'),
       '@leyline/schema': resolve('src/schema/src/index.ts'),
-      '@leyline/game-data/version': resolve('src/game-data/src/version.ts'),
       '@leyline/game-data/character-file': resolve('src/game-data/src/character-file.ts'),
       '@leyline/game-data/calculation-library': resolve('src/game-data/src/calculation-library.ts'),
       '@leyline/game-data/link-content': resolve('src/game-data/src/link-content.ts'),

@@ -11,10 +11,10 @@ import {
   type AccountCharacter,
   type AccountSlot,
   validateAccountArtifact,
-} from './account';
-import { planShowcaseInventory } from './artifacts';
+} from '../../../entities/account/model/account';
+import { planShowcaseInventory, recordedRolls } from '../../../entities/account/model/artifacts';
 import { ratioStat } from '../../../shared/lib/workbench-labels';
-import { assembleBuildSnapshot } from './loadouts';
+import { assembleBuildSnapshot } from '../../../entities/account/model/loadouts';
 
 const stats: Record<string, StatKey> = {
   HP: 'hp',
@@ -52,7 +52,6 @@ export async function previewEnkaImport(input:unknown,uid:string,account:LocalAc
   const response = enkaResponseSchema.parse(input);
   if (response.uid !== undefined && String(response.uid) !== uid) throw new Error('响应 UID 与查询不一致，未读取。');
   const data = await loadAccountGameData();
-  const {recordedRolls}=await import('./artifacts');
   const preview:EnkaPreview = { accountId:account.id,uid,nickname:response.playerInfo.nickname??'',ttl:Math.max(0,response.ttl??60),rows:[],skipped:[] };
   const rawHash = await hash(JSON.stringify(input));
   const seen = new Set<string>();

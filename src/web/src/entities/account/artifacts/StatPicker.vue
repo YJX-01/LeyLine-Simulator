@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { StatKey } from '@leyline/schema';
-import { accountStatLabels } from '../lib/workbench-labels';
-import StatLabel from './StatLabel.vue';
-import SingleSelectPicker from './SingleSelectPicker.vue';
+import { accountStatLabels } from '../../../shared/lib/workbench-labels';
+import StatLabel from '../../../shared/ui/StatLabel.vue';
+import SingleSelectPicker from '../../../shared/ui/SingleSelectPicker.vue';
 
 const props = defineProps<{
   modelValue?: StatKey;

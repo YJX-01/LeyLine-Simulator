@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import LibraryCornerOrnaments from './LibraryCornerOrnaments.vue';
+import '../styles/domain-library.css';
 
 const props = withDefaults(defineProps<{
   variant: 'library' | 'workbench' | 'canvas' | 'settings';
@@ -40,7 +40,9 @@ defineExpose({ root });
     :aria-label="label"
     :style="rootStyle"
   >
-    <LibraryCornerOrnaments v-if="ornaments && !bare" />
+    <span v-if="ornaments && !bare" class="library-corner-ornaments" aria-hidden="true">
+      <i v-for="corner in ['top-left', 'top-right', 'bottom-right', 'bottom-left']" :key="corner" :class="corner" />
+    </span>
 
     <header v-if="$slots.header" class="workspace-page-header">
       <slot name="header" />

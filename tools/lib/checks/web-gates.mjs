@@ -25,7 +25,7 @@ const PURE_TS_MODULE_PATTERN = new RegExp(
   + '|entities/project/timeline/'
   + '|entities/project/analysis/(?!use-)[^/]+\\.ts$'
   + '|features/timeline/domain/'
-  + '|features/account/import/mona-import\\.ts$'
+  + '|features/account/import/(?:enka|mona)-import\\.ts$'
   + '|features/analysis/(?:visualization|optimization|types)\\.ts$'
   + '|features/analysis/charts/(?:chart-composition|chart-series|stat-gain-chart)\\.ts$'
   + '|features/projection/(?:runner|types)\\.ts$'

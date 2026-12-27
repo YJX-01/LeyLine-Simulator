@@ -1,8 +1,7 @@
 /// <reference path="./catalog-modules.d.ts" />
-import { DATA_VERSION } from './version';
 import loaders from 'virtual:leyline-catalog/loaders';
 import artifactMain from '../data/tables/artifact-main.json';
-export { DATA_VERSION };
+export { APP_VERSION as DATA_VERSION } from '@leyline/schema/version';
 export { stellarSwirlCoefficients } from './calculation-library';
 import type {
   ArtifactItem,

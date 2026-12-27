@@ -3,13 +3,14 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import '../../../shared/styles/domain-account.css';
 import { useAccountStore } from '../../../entities/account/stores/account';
 import { fetchEnka, enkaErrorLabel } from '../../../shared/platform/enka';
-import { previewEnkaImport, confirmEnkaImport, type EnkaPreview } from '../../../entities/account/model/enka-import';
+import type { Build } from '@leyline/schema';
+import { previewEnkaImport, confirmEnkaImport, type EnkaPreview } from './enka-import';
 import { useInventoryHistoryMerge } from '../../../entities/account/library/use-inventory-mutations';
 import { useErrorToast } from '../../../shared/ui/use-error-toast';
 import ChoiceGroup from '../../../shared/ui/ChoiceGroup.vue';
 import { cloneAccount } from '../../../entities/account/model/account';
 import { planShowcaseInventory } from '../../../entities/account/model/artifacts';
-import CharacterEquipmentIcons from '../../../entities/account/characters/CharacterEquipmentIcons.vue';
+import GameIcon from '../../../shared/ui/GameIcon.vue';
 import LibraryToolbar from '../../../shared/ui/LibraryToolbar.vue';
 
 const emit = defineEmits<{ close: []; imported: [id: string] }>();
@@ -40,6 +41,13 @@ const uidConflictCreate = computed(() => validUidFormat.value
   && store.account.uid !== cleanUid.value);
 
 const visibleRows = computed(() => preview.value?.rows.filter(row => row.character.name.includes(search.value.trim())) ?? []);
+const showcaseIconSize = 104;
+const showcaseWeaponSize = Math.round(showcaseIconSize * 0.84);
+function equipmentDescription(build?: Build, name?: string) {
+  if (!build) return `${name ?? '角色'}，配装资料待补全`;
+  const weapon = build.weapon ? `${build.weapon.name}，精炼${build.refinement}，${build.weaponLevel}级` : '未配武器';
+  return `${name ?? build.character.identity.name}，${build.constellation}命，${build.level}级，${weapon}`;
+}
 function selectAll() {
   selected.value = preview.value?.rows.map(row => row.character.id) ?? [];
 }
@@ -179,7 +187,11 @@ defineExpose({ confirm, confirmLabel, canConfirm, hasPreview: computed(() => !!p
       <div class="showcase-choices">
         <button v-for="row in visibleRows" :key="row.character.id" class="import-row" :class="{ selected: selected.includes(row.character.id) }" :aria-label="`导入${row.character.name}`" :aria-pressed="selected.includes(row.character.id)" @click="toggleSelection(row.character.id)">
           <span class="showcase-portrait">
-            <CharacterEquipmentIcons :build="row.character.build" :name="row.character.name" :size="104" />
+            <div class="character-equipment-icons" role="img" :aria-label="equipmentDescription(row.character.build, row.character.name)">
+              <GameIcon kind="characters" :id="row.character.build?.character.id" :name="row.character.name ?? row.character.build?.character.identity.name" :size="showcaseIconSize" :constellation="row.character.build?.constellation" :level="row.character.build?.level" />
+              <GameIcon v-if="row.character.build?.weapon" kind="weapons" :id="row.character.build.weapon.id" :size="showcaseWeaponSize" :refinement="row.character.build.refinement" :level="row.character.build.weaponLevel" :rarity="row.character.build.weapon.rarity" />
+              <span v-else class="empty-weapon" :style="{ width: `${showcaseWeaponSize}px`, height: `${showcaseWeaponSize}px` }"></span>
+            </div>
             <strong>{{ row.character.name }}</strong>
           </span>
           <span class="selection-symbol" aria-hidden="true">

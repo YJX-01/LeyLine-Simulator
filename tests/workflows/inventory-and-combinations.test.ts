@@ -42,7 +42,7 @@ import {
   showcaseArtifact,
 } from '../../src/web/src/entities/account/model/artifacts';
 import { useArtifactRemoval, useInventoryHistoryMerge } from '../../src/web/src/entities/account/library/use-inventory-mutations';
-import { confirmEnkaImport, previewEnkaImport } from '../../src/web/src/entities/account/model/enka-import';
+import { confirmEnkaImport, previewEnkaImport } from '../../src/web/src/features/account/import/enka-import';
 import { resetMemoryVaultForTests } from '../../src/web/src/entities/account/storage/account-vault';
 import { useAccountStore } from '../../src/web/src/entities/account/stores/account';
 import { useArtifactCombinationsStore } from '../../src/web/src/entities/account/stores/artifact-combinations';

@@ -18,12 +18,14 @@ import {combinationName} from '../model/artifact-combinations';
 import { artifactReferences, copyArtifact, type ArtifactReferenceTarget } from '../model/artifacts';
 import {artifactReferenceNavigation} from '../library/use-artifact-reference-navigation';
 import ArtifactPortrait from './ArtifactPortrait.vue';
-import ArtifactFavorite from './ArtifactFavorite.vue';
+import FavoriteControl from '../library/FavoriteControl.vue';
+import { useToastStore } from '../../../shared/ui/toast-store';
 import ConfirmationDialog from '../../../shared/ui/ConfirmationDialog.vue';
 import { useArtifactRemoval } from '../library/use-inventory-mutations';
 const props=defineProps<{item:AccountArtifact;account?:LocalAccount;readonly?:boolean;referenceItemId?:string}>();
 const emit=defineEmits<{close:[]}>();
 const store=useAccountStore(),loadouts=useCharacterLoadoutsStore(),combinations=useArtifactCombinationsStore();
+const toast = useToastStore();
 const navigate=inject(artifactReferenceNavigation,undefined),sets=ref<{id:string;name:string}[]>([]);
 onMounted(async()=>{try{sets.value=(await loadAccountGameData()).catalog.sets;}catch{ /* Keep known item identity visible. */ }});
 const deleteArtifact=useArtifactRemoval(),deleting=ref(false);
@@ -60,6 +62,15 @@ const { discardOpen, requestLeave, cancelDiscard, discardChanges, saveAndLeave }
 let baseline = JSON.stringify(props.item);
 const inventory = computed(() => props.account ?? store.account);
 const accountId = inventory.value.id;
+const favoriteLevel = computed(() => combinations.artifactFavoriteLevel(inventory.value.id, display.value.id));
+
+function setArtifactFavorite(value: number) {
+  try {
+    combinations.setArtifactFavorite(inventory.value.id, display.value.id, value);
+  } catch {
+    toast.show('收藏未保存，请检查本地存储。');
+  }
+}
 
 function restore() {
   display.value = unwrapReactivePlain(props.item);
@@ -171,7 +182,9 @@ defineExpose({requestLeave});
       </div>
     </template>
     <template #header-trailing>
-      <ArtifactFavorite v-if="!readonly" :account-id="inventory.id" :item-id="display.id" />
+      <span v-if="!readonly" class="artifact-favorite">
+        <FavoriteControl :level="favoriteLevel" label="设置圣遗物收藏" @change="setArtifactFavorite" />
+      </span>
     </template>
     <div class="artifact-detail-body">
       <ArtifactPortrait class="artifact-portrait" :item="display" main />

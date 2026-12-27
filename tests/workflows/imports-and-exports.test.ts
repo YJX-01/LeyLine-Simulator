@@ -30,7 +30,7 @@ import { emptyAccountExtras } from '../../src/web/src/entities/account/model/acc
 import { detachArtifact } from '../../src/web/src/entities/account/model/artifacts';
 import { buildProfileIndex } from '../../src/web/src/entities/account/model/vault-records';
 import { createDamageCalculation, parseDamageCalculator } from '../../src/web/src/entities/combat';
-import { confirmEnkaImport, previewEnkaImport } from '../../src/web/src/entities/account/model/enka-import';
+import { confirmEnkaImport, previewEnkaImport } from '../../src/web/src/features/account/import/enka-import';
 import { exportMonaArtifacts } from '../../src/web/src/entities/account/model/mona-export';
 import {
   confirmMonaImport,

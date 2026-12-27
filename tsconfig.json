@@ -37,9 +37,6 @@
       "@leyline/game-data": [
         "./src/game-data/src/index.ts"
       ],
-      "@leyline/game-data/version": [
-        "./src/game-data/src/version.ts"
-      ],
       "@leyline/game-data/character-file": [
         "./src/game-data/src/character-file.ts"
       ],

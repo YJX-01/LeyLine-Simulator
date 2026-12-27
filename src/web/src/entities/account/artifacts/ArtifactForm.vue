@@ -24,7 +24,7 @@ import CatalogPicker from '../library/CatalogPicker.vue';
 import ArtifactSummary from './ArtifactSummary.vue';
 import CancelButton from '../../../shared/ui/CancelButton.vue';
 import NumberStepper from '../../../shared/ui/NumberStepper.vue';
-import StatPicker from '../../../shared/ui/StatPicker.vue';
+import StatPicker from './StatPicker.vue';
 import SingleSelectPicker from '../../../shared/ui/SingleSelectPicker.vue';
 import { maxSingleSubstatRolls } from '@leyline/engine';
 import {

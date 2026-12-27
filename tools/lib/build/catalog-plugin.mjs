@@ -153,7 +153,7 @@ export function catalogPlugin() {
         lines.push(
           `import {assembleCharacter} from ${runtimeModulePath('src/character-metadata.ts')}`,
           `import curves from ${runtimeModulePath('data/tables/character-curves.json')}`,
-          `import {DATA_VERSION} from ${runtimeModulePath('src/version.ts')}`,
+          `import {APP_VERSION as DATA_VERSION} from ${literal(repoPath('src/schema/src/version.ts').replaceAll('\\', '/'))}`,
           'const entity = assembleCharacter(source, curves, DATA_VERSION)',
         );
       } else {

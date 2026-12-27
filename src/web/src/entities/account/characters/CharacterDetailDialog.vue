@@ -25,7 +25,8 @@ import CharacterCombinationDialogs from './CharacterCombinationDialogs.vue';
 import CharacterDetailBuildSections from './CharacterDetailBuildSections.vue';
 import CharacterDetailConfigDialogs from './CharacterDetailConfigDialogs.vue';
 import CharacterDetailEquipmentDialogs from './CharacterDetailEquipmentDialogs.vue';
-import CharacterDetailHeaderSecondary from './CharacterDetailHeaderSecondary.vue';
+import FavoriteControl from '../library/FavoriteControl.vue';
+import PreferredConfigurationButton from './PreferredConfigurationButton.vue';
 import CharacterDetailHeaderTools from './CharacterDetailHeaderTools.vue';
 import { unwrapReactivePlain } from '../../../shared/lib/clone-reactive';
 import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
@@ -33,6 +34,7 @@ import UnsavedChangesDialog from '../../../shared/ui/UnsavedChangesDialog.vue';
 import CharacterForm from './CharacterForm.vue';
 import { useUnsavedChanges } from '../../../shared/ui/use-unsaved-changes';
 import { useErrorToast } from '../../../shared/ui/use-error-toast';
+import { useToastStore } from '../../../shared/ui/toast-store';
 import { useCharacterLoadoutsStore, type CharacterLoadout } from '../stores/character-loadouts';
 
 const props = defineProps<{
@@ -54,6 +56,7 @@ const store = useAccountStore();
 const { account } = storeToRefs(store);
 const characterId = computed(() => props.characterId);
 const loadouts = useCharacterLoadoutsStore();
+const toast = useToastStore();
 const catalog = shallowRef<GameCatalog>();
 onMounted(async () => {
   try { catalog.value = (await loadAccountGameData()).catalog; }
@@ -104,6 +107,15 @@ const savedCharacter = computed(() => account.value.characters.find(entry => ent
 const hasPreferred = computed(() => !!savedCharacter.value && hasLocalConfiguration(savedCharacter.value));
 const useCurrent = computed(() => !!savedCharacter.value?.build && !detailDirty.value);
 const canPrefer = computed(() => !props.detached && !props.catalogCharacter && equipmentView.value === 'local' && !!editingPresetId.value);
+const favoritePresetId = computed(() => (props.configurationDetail || editingPresetId.value ? editingPresetId.value : undefined));
+const favoriteLevel = computed(() => loadouts.favoriteLevel(account.value.id, characterId.value, favoritePresetId.value));
+function setFavoriteLevel(value: number) {
+  try {
+    loadouts.setFavorite(account.value.id, characterId.value, value, favoritePresetId.value);
+  } catch {
+    toast.show('收藏未能保存。');
+  }
+}
 const effectiveBasis = computed(() => equipmentView.value === 'showcase'
   ? buildRollBasis(character.value?.showcase?.build)
   : characterForm.value?.rollBasis ?? buildRollBasis(character.value?.build));
@@ -419,12 +431,35 @@ defineExpose({ requestLeave });
   <WorkbenchDialog editor class="character-detail-dialog" v-if="character" :title="character.name" :dirty="detailDirty" :before-close="requestLeave" @close="closeCharacter">
     <template #title><h2 class="character-detail-title" @contextmenu="configDialogs?.showPreferredMenu($event)">{{ character.name }}</h2></template>
     <template v-if="!catalogCharacter && !detached" #header-secondary>
-      <CharacterDetailHeaderSecondary
-        :account-id="account.id" :character-id="character.id" :character-name="character.name"
-        :preset-id="configurationDetail || editingPresetId ? editingPresetId : undefined"
-        :can-prefer="canPrefer" :draft-label="draftLabel"
-        @prefer="requestPreferred(editingPresetId)" @preferred-menu="configDialogs?.showPreferredMenu($event)" @open-picker="configurationPickerOpen = true"
-      />
+      <div class="configuration-actions">
+        <div class="character-favorite">
+          <FavoriteControl
+            :level="favoriteLevel"
+            :label="favoritePresetId === undefined ? `设置${character.name}收藏` : '设置配置收藏'"
+            @change="setFavoriteLevel"
+          />
+        </div>
+        <PreferredConfigurationButton
+          v-if="canPrefer"
+          :name="character.name"
+          @click="requestPreferred(editingPresetId)"
+          @keydown="configDialogs?.showPreferredMenu($event)"
+          @contextmenu="configDialogs?.showPreferredMenu($event)"
+        />
+        <button
+          type="button"
+          class="configuration-title-button"
+          :aria-label="`选择${character.name}配置`"
+          :aria-description="draftLabel"
+          :title="draftLabel"
+          aria-haspopup="dialog"
+          @contextmenu="configDialogs?.showPreferredMenu($event)"
+          @keydown="configDialogs?.showPreferredMenu($event)"
+          @click="configurationPickerOpen = true"
+        >
+          <span class="ui-truncate">{{ draftLabel }}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+        </button>
+      </div>
     </template>
     <template #header-leading>
       <CharacterDetailHeaderTools
