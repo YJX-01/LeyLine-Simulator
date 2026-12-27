@@ -26,17 +26,18 @@ for (const url of ['http://127.0.0.1:5175/', 'http://127.0.0.1:5176/leyline/']) 
     await expect(dialog.getByLabel('莫娜导入预览', { exact: true })).toContainText('新增 20 件');
     await dialog.getByRole('button', { name: '确认导入 20 件圣遗物', exact: true }).click();
     await expect(dialog).toHaveCount(0);
-    await expect(page.locator('.artifact-browser .library-result-count')).toContainText('20 件圣遗物');
-    await assertLoadedImages(page, '.inventory-card img');
+    const inventoryRegion = page.getByRole('region', { name: '圣遗物库存浏览', exact: true });
+    await expect(inventoryRegion.getByTestId('library-result-count')).toContainText('20 件圣遗物');
+    await assertLoadedImages(page, '[data-testid="inventory-card"] img');
 
     await page.getByRole('group', { name: '筛选圣遗物部位', exact: true })
       .getByRole('button', { name: '死之羽', exact: true })
       .click();
-    await expect(page.locator('.artifact-browser .library-result-count')).toContainText(`${featherCount} 件圣遗物`);
+    await expect(inventoryRegion.getByTestId('library-result-count')).toContainText(`${featherCount} 件圣遗物`);
 
     await page.reload();
     await page.getByTestId('workspace-nav-artifacts').click();
-    await expect(page.locator('.artifact-browser .library-result-count')).toContainText('20 件圣遗物');
+    await expect(inventoryRegion.getByTestId('library-result-count')).toContainText('20 件圣遗物');
 
     const saved = await readActiveAccount(page);
     expect(saved.artifacts).toHaveLength(20);

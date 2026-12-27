@@ -33,7 +33,7 @@ const items = computed(() => props.entries.flatMap(entry => entry.item ? [entry.
 </script>
 
 <template>
-  <article class="configuration-row" :data-card-action="openLabel ? action : undefined" :data-current="current || undefined" :class="{ compact }">
+  <article class="configuration-row" data-testid="configuration-row" :data-card-action="openLabel ? action : undefined" :data-current="current || undefined" :class="{ compact }">
     <div class="configuration-top">
       <div class="configuration-heading">
         <h3 class="configuration-title" :class="{ truncated: truncateName }">

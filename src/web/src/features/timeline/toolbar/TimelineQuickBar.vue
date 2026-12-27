@@ -230,6 +230,7 @@ defineExpose({
             :key="actor.id"
             type="button"
             class="avatar-tile"
+            data-testid="timeline-avatar-tile"
             :data-element="actor.build?.character.identity.element ?? actor.element ?? 'anemo'"
             :data-tone="actor.build?.character.identity.element ?? actor.element ?? 'anemo'"
             :aria-pressed="!(focusLayer === 'buffs' && focusGlobalBuffs) && actorId === actor.id"

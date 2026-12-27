@@ -14,7 +14,7 @@ type LeaveGuard = { requestLeave: (action: () => void) => void };
 
 const PageLoadError = {
   inheritAttrs: false,
-  render: () => h('section', { class: 'ui-panel-section ui-load-error' }, [
+  render: () => h('section', { class: 'ui-panel-section ui-load-error', 'data-testid': 'page-load-error' }, [
     h('h2', '页面未能加载'),
     h('p', { role: 'alert' }, '页面资源加载失败，可能是网络中断或版本已更新。请恢复网络后重新加载页面。'),
     h('button', { class: 'ui-action', type: 'button', onClick: () => window.location.reload() }, '重新加载页面'),
@@ -209,7 +209,14 @@ function focusClickedControl(event: MouseEvent) {
 </script>
 
 <template>
-  <div class="workspace-design" :data-domain="activeDomain" :class="{ compact: sidebarCompact, 'mobile-open': mobileOpen }" @click.capture="focusClickedControl">
+  <div
+    class="workspace-design"
+    data-testid="workspace-shell"
+    :data-domain="activeDomain"
+    :data-sidebar-compact="sidebarCompact ? 'true' : 'false'"
+    :class="{ compact: sidebarCompact, 'mobile-open': mobileOpen }"
+    @click.capture="focusClickedControl"
+  >
     <a class="skip-link" tabindex="0" href="#workspace-main" @click.prevent="focusMainContent">跳至主要内容</a>
     <WorkspaceSidebar
       ref="sidebarRef"
@@ -226,7 +233,7 @@ function focusClickedControl(event: MouseEvent) {
     <div id="workspace-main" class="workspace-body" role="main" tabindex="-1" :aria-label="workspacePageTitles[visiblePage]" :inert="narrow && mobileOpen">
       <header v-if="narrow" class="design-topbar">
         <button ref="menuButton" class="mobile-menu" aria-label="打开功能导航" :aria-expanded="mobileOpen" aria-controls="workspace-navigation" @click="toggleNavigation">☰</button>
-        <span class="mobile-page-label">{{ workspacePageTitles[visiblePage] }}</span>
+        <span class="mobile-page-label" data-testid="mobile-page-label">{{ workspacePageTitles[visiblePage] }}</span>
       </header>
       <h1 class="sr-only">{{ workspacePageTitles[visiblePage] }}</h1>
 

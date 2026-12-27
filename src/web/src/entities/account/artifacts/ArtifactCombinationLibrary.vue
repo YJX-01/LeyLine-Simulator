@@ -269,6 +269,7 @@ function closeEditor(deleted = false) {
         v-for="combination in pagination.visible.value"
         :key="combination.id"
         class="combination-row"
+        data-testid="combination-row"
         :data-card-action="pick ? 'select' : 'detail'"
         :data-combination-id="combination.id"
         @contextmenu.prevent="openRowMenu($event, combination)"
@@ -290,6 +291,7 @@ function closeEditor(deleted = false) {
           <span
             v-if="combination.favorite"
             class="combination-favorite"
+            data-testid="combination-favorite"
             :title="`${combination.favorite}级收藏`"
             :aria-label="`${combination.favorite}级收藏`"
           >
@@ -303,6 +305,7 @@ function closeEditor(deleted = false) {
         <EffectiveRollSummary inline :basis="combination.basis" :items="combination.items" :selected-stats="stats(combination)" />
         <button
           class="combination-open card-detail-target"
+          data-testid="combination-open"
           :aria-label="pick ? '应用组合' : `查看组合：${name(combination)}`"
           :disabled="pick && stale(combination)"
           @click="open(combination)"

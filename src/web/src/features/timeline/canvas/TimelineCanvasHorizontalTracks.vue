@@ -195,6 +195,7 @@ const {
           <button
             type="button"
             class="h-actor-l1"
+            data-testid="timeline-actor-header"
             :class="{ collapsed: canvasProps.collapsedActors[actor.id] }"
             :aria-expanded="!canvasProps.collapsedActors[actor.id]"
             :aria-label="`${canvasProps.collapsedActors[actor.id] ? '展开' : '收起'}${actorDisplayName(actor)}子轨`"

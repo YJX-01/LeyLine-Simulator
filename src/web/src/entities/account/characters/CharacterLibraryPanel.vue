@@ -344,6 +344,7 @@ defineExpose({ requestLeave, showImportedCharacter });
         v-for="entry in galleryEntries"
         :key="entry.galleryKey"
         class="character-card"
+        data-testid="character-card"
         :data-density="pick ? 'compact' : undefined"
         :data-current="pick && selectedId === entry.id"
         :data-card-action="pick ? 'select' : 'detail'"

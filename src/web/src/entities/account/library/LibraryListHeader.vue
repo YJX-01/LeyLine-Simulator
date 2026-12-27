@@ -8,7 +8,7 @@ const emit = defineEmits<{ 'update:page': [page: number] }>();
 
 <template>
   <div class="ui-panel-head library-list-header">
-    <p class="library-result-count" role="status">
+    <p class="library-result-count" data-testid="library-result-count" role="status">
       {{ count }} {{ unit }}<span v-if="count !== total"> / 共 {{ total }} {{ unit }}</span>
     </p>
     <LibraryPagination :page="page" :pages="pages" position="顶部" full always @update:page="emit('update:page', $event)" />

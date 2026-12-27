@@ -44,6 +44,7 @@ defineExpose({ show, focusTrigger });
         ref="trigger"
         type="button"
         class="picker-trigger ui-control catalog-trigger"
+        data-testid="catalog-trigger"
         :aria-invalid="invalid || undefined"
         :disabled="disabled"
         :aria-label="`选择${label}`"

@@ -32,7 +32,7 @@ for (const [entry, dependency, level, regionName] of [
     await page.waitForLoadState('networkidle');
     await expect(page.getByRole('heading', { level, name: '页面未能加载' })).toBeVisible();
     await expect(page.getByRole('alert')).toContainText('页面资源加载失败');
-    const card = page.locator('.ui-panel-section').first();
+    const card = page.getByTestId('page-load-error');
     const reloadButton = card.getByRole('button', { name: '重新加载页面', exact: true });
     await expect(reloadButton).toHaveCSS('height', '40px');
     const [cardBox, buttonBox] = await Promise.all([card.boundingBox(), reloadButton.boundingBox()]);
@@ -68,12 +68,12 @@ test('navigates all workspace pages, toggles sidebar, and loads visible images w
     }, { timeout: 25000 }).toBe(true);
   }
 
-  const workspace = page.locator('.workspace-design');
-  const toggle = page.locator('.sidebar-toggle');
+  const workspace = page.getByTestId('workspace-shell');
+  const toggle = page.getByTestId('sidebar-toggle');
   await toggle.click();
-  await expect(workspace).toHaveClass(/compact/);
+  await expect(workspace).toHaveAttribute('data-sidebar-compact', 'true');
   await toggle.click();
-  await expect(workspace).not.toHaveClass(/compact/);
+  await expect(workspace).toHaveAttribute('data-sidebar-compact', 'false');
 
   expect(errors).toEqual([]);
 });
@@ -93,7 +93,7 @@ test('supports 390x844 mobile drawer navigation, modal escape dismissal, and no 
 
   await page.getByTestId('workspace-nav-settings').click();
   await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
-  await expect(page.locator('.mobile-page-label')).toHaveText('设置');
+  await expect(page.getByTestId('mobile-page-label')).toHaveText('设置');
 
   for (const navId of ['characters', 'artifacts', 'calculator', 'account'] as const) {
     await menuButton.click();

@@ -32,7 +32,7 @@ function clear() {
 }
 </script>
 <template>
-  <details ref="menuRef" class="single-select-picker" :class="{ 'slot-picker': imageKind === 'artifactSlots' }" :data-disabled="disabled || undefined" @toggle="onToggle" @keydown.esc="onEscape">
+  <details ref="menuRef" class="single-select-picker" :class="{ 'slot-picker': imageKind === 'artifactSlots' }" data-testid="single-select-picker" :data-disabled="disabled || undefined" @toggle="onToggle" @keydown.esc="onEscape">
     <summary
       class="picker-trigger ui-control"
       :aria-label="label"

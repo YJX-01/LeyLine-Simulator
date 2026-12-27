@@ -40,7 +40,7 @@ async function loadCalculatorBuild(page: Page, characterId: string, weaponId: st
 }
 
 async function selectPickerOption(scope: Locator, label: string, optionName: string) {
-  await scope.locator(`details.single-select-picker > summary[aria-label="${label}"]`).click();
+  await scope.locator(`details[data-testid="single-select-picker"] > summary[aria-label="${label}"]`).click();
   await scope.getByRole('group', { name: `${label}选项`, exact: true })
     .getByRole('button', { name: optionName, exact: true })
     .click();
@@ -62,7 +62,7 @@ test('switches hit, personal infusion, and buffs with finite Worker numbers and 
   await expect.poll(() => readExact(expected)).toBeGreaterThan(0);
 
   await selectPickerOption(calc, '自身附魔', '岩元素');
-  await expect(calc.getByRole('region', { name: '怪物属性' }).locator('.stat-entry[data-active="true"]')).toContainText('岩抗性');
+  await expect(calc.getByRole('region', { name: '怪物属性' }).locator('[data-testid="enemy-resistance-entry"][data-active="true"]')).toContainText('岩抗性');
   await expect.poll(() => readExact(expected)).toBeGreaterThan(0);
 
   await calc.getByRole('button', { name: '选择增益', exact: true }).click();
@@ -103,13 +103,13 @@ test('drills down formula cascade, inspects equipped artifact detail, and closes
   await damagePicker.locator('button[data-hit-id]').first().click();
   await expect(calc.getByTestId('calculator-expected')).toHaveText(/[1-9]/);
 
-  const cascade = calc.locator('.formula-cascade');
-  const rootCard = cascade.locator('[data-depth="0"] button.formula-card.is-drillable').first();
+  const cascade = calc.getByTestId('formula-cascade');
+  const rootCard = cascade.locator('[data-depth="0"] button[data-drillable="true"]').first();
   await rootCard.click();
   const layer1 = cascade.locator('[data-depth="1"]');
   await expect(layer1).toBeVisible();
 
-  const nestedCard = layer1.locator('button.formula-card.is-drillable').first();
+  const nestedCard = layer1.locator('button[data-drillable="true"]').first();
   if (await nestedCard.count()) {
     await nestedCard.click();
     await expect(cascade.locator('[data-depth="2"]')).toBeVisible();
@@ -126,7 +126,7 @@ test('drills down formula cascade, inspects equipped artifact detail, and closes
     await expandBuild.click();
   }
   await buildSection.getByRole('button', { name: '查看生之花详情', exact: true }).click();
-  const artifactDialog = page.locator('.artifact-detail-dialog[open]');
+  const artifactDialog = page.locator('[data-testid="artifact-detail-dialog"][open]');
   await expect(artifactDialog).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(artifactDialog).toHaveCount(0);

@@ -51,6 +51,8 @@ function layerTooltip(def: (typeof layerDefs)[number]): string {
         :key="def.id"
         type="button"
         class="layer-toggle"
+        data-testid="timeline-layer-toggle"
+        :data-active="visibleLayers[def.id] ? 'true' : 'false'"
         :class="{ active: visibleLayers[def.id], focused: def.id !== 'auras' && focusLayer === def.id && visibleLayers[def.id] }"
         :aria-label="`${def.label}层`"
         :aria-pressed="visibleLayers[def.id]"
@@ -70,6 +72,7 @@ function layerTooltip(def: (typeof layerDefs)[number]): string {
         <button
           type="button"
           class="axis-tool-btn compact-tool-btn"
+          data-testid="timeline-tool-btn"
           :title="`在当前播放头添加或移除标记点${markerKey ? ` (${markerKey})` : ''}`"
           @click="emit('add-marker')"
         >
@@ -81,6 +84,8 @@ function layerTooltip(def: (typeof layerDefs)[number]): string {
         <button
           type="button"
           class="axis-tool-btn compact-tool-btn"
+          data-testid="timeline-tool-btn"
+          :data-active="showPermanentBuffs ? 'true' : 'false'"
           :class="{ active: showPermanentBuffs }"
           :aria-pressed="showPermanentBuffs"
           aria-label="显示常驻增益"
@@ -97,6 +102,7 @@ function layerTooltip(def: (typeof layerDefs)[number]): string {
         <button
           type="button"
           class="axis-tool-btn compact-tool-btn"
+          data-testid="timeline-tool-btn"
           aria-label="全览"
           :title="`全览：适配全轴宽度${fitKey ? ` (${fitKey})` : ''}`"
           @click="emit('fit-scale')"
@@ -109,6 +115,7 @@ function layerTooltip(def: (typeof layerDefs)[number]): string {
         <button
           type="button"
           class="axis-tool-btn compact-tool-btn settings-gear-btn"
+          data-testid="timeline-tool-btn"
           aria-label="时间轴设置"
           :title="`时间轴设置（操作延迟与快捷键${shortcutsKey ? `，快捷键 ${shortcutsKey}` : ''}）`"
           @click="emit('open-settings')"

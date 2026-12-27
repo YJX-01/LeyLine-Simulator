@@ -30,8 +30,8 @@ function summarizeCpuProfile(
 }
 
 async function sampleCharacterDetail(page: Page, context: BrowserContext, browserName: string) {
-  const card = page.locator('.character-cards > button').first();
-  const detail = page.locator('.character-detail-dialog');
+  const card = page.getByTestId('character-card').first();
+  const detail = page.getByTestId('character-detail-dialog');
   await card.click();
   await expect(detail).toBeVisible();
   await page.keyboard.press('Escape');
@@ -41,7 +41,7 @@ async function sampleCharacterDetail(page: Page, context: BrowserContext, browse
     const samples: number[] = [];
     Object.assign(window, { characterDetailSamples: samples });
     document.addEventListener('click', event => {
-      if (!(event.target instanceof Element) || !event.target.closest('.character-cards > button')) return;
+      if (!(event.target instanceof Element) || !event.target.closest('[data-testid="character-card"]')) return;
       const start = performance.now();
       requestAnimationFrame(() => requestAnimationFrame(() => samples.push(performance.now() - start)));
     }, true);
@@ -80,7 +80,7 @@ test('configuration navigation on generated 200-artifact account records click-t
   await page.setViewportSize({ width: 1440, height: 1000 });
   await seedVaultAccount(page, record, { reload: true });
   await page.getByTestId('workspace-nav-characters').click();
-  await expect(page.locator('.character-cards > button').first()).toBeVisible();
+  await expect(page.getByTestId('character-card').first()).toBeVisible();
 
   const beforeAccount = await readActiveAccount(page);
   expect(beforeAccount.artifacts.length).toBe(200);
@@ -95,7 +95,7 @@ test('configuration navigation on generated 200-artifact account records click-t
   for (let index = 0; index < 3; index++) {
     const start = await page.evaluate(() => performance.now());
     await page.getByTestId('workspace-nav-loadouts').click();
-    await expect(page.locator('.configuration-row')).toHaveCount(expectedConfigurations);
+    await expect(page.getByTestId('configuration-row')).toHaveCount(expectedConfigurations);
     await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
     timings.push(await page.evaluate(() => performance.now()) - start);
     await page.getByTestId('workspace-nav-characters').click();
@@ -135,7 +135,7 @@ test('warm character detail opens on generated 200-artifact account', async ({ p
   await page.setViewportSize({ width: 1440, height: 1000 });
   await seedVaultAccount(page, record, { reload: true });
   await page.getByTestId('workspace-nav-characters').click();
-  await expect(page.locator('.character-cards > button').first()).toBeVisible();
+  await expect(page.getByTestId('character-card').first()).toBeVisible();
 
   const beforeAccount = await readActiveAccount(page);
   const detailSample = await sampleCharacterDetail(page, context, browserName);

@@ -163,6 +163,7 @@ defineExpose({
     <div
       ref="scrollRef"
       class="canvas-scroll"
+      data-testid="timeline-canvas-scroll"
       role="region"
       aria-label="时间轴轨道"
       tabindex="0"

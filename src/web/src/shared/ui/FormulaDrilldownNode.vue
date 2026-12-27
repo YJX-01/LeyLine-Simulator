@@ -201,6 +201,7 @@ function cardInlineMeta(item: FormulaNode): string | undefined {
                 toneClass(item.tone ?? tone),
                 { 'is-active': selectedChildId === item.id },
               ]"
+              data-drillable="true"
               :data-tone="toneAttr(item.tone ?? tone)"
               :aria-expanded="selectedChildId === item.id"
               :title="exactTooltip(item, itemIndex, node.kind)"

@@ -625,7 +625,7 @@ const hasFullFiveSlots = computed(() =>
         <div class="summary-metrics">
           <div class="summary-metric" title="穿戴这套生成圣遗物后的期望伤害以及相对当前基准的提升幅度">
             <span class="metric-label">生成后期望伤害</span>
-            <strong class="metric-value">
+            <strong class="metric-value" data-testid="projection-generated-damage">
               {{ result.generatedDamage !== null ? formatExpected(result.generatedDamage) : '—' }}
               <span
                 v-if="result.damageGainRatio !== null"
@@ -684,6 +684,7 @@ const hasFullFiveSlots = computed(() =>
           class="artifact-item-card piece-card"
           :data-rarity="entry.artifact.real?.rarity ?? 5"
           data-density="relaxed"
+          data-testid="projection-piece-card"
         >
           <ArtifactSummary :item="entry.artifact" variant="relaxed" hide-wearers :favorite="0">
             <template #footer>

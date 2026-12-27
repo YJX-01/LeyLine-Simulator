@@ -138,7 +138,7 @@ function handleKeydown(event: KeyboardEvent) {
 </script>
 
 <template>
-  <div class="formula-cascade" :class="{ 'is-compact': compact }" @keydown="handleKeydown">
+  <div class="formula-cascade" :class="{ 'is-compact': compact }" data-testid="formula-cascade" @keydown="handleKeydown">
     <FormulaDrilldownNode
       v-for="layer in layers"
       :key="`${layer.depth}:${layer.node.id}`"

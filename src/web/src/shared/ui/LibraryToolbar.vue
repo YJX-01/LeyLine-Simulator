@@ -37,7 +37,7 @@ defineExpose({ focusSearch });
 </script>
 
 <template>
-  <div class="library-toolbar">
+  <div class="library-toolbar" data-testid="library-toolbar">
     <div class="library-search">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <circle cx="10" cy="10" r="6" />

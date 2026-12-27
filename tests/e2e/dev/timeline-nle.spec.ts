@@ -32,19 +32,19 @@ test('loads a seeded team, records actions with derived hits, and updates record
   const teamPicker = page.getByRole('dialog', { name: '从队伍载入', exact: true });
   await teamPicker.getByRole('button', { name: '选择队伍 风火冰示例队', exact: true }).click();
   await expect(teamPicker).toHaveCount(0);
-  await expect(editor.locator('.h-actor-l1')).toHaveCount(4);
+  await expect(editor.getByTestId('timeline-actor-header')).toHaveCount(4);
 
   const anemoEdge = await cssColor(page, '--element-anemo-primary');
   const hydroEdge = await cssColor(page, '--element-hydro-primary');
-  const toolButton = editor.locator('.axis-tool-btn:not(.active)').first();
+  const toolButton = editor.locator('[data-testid="timeline-tool-btn"]:not([data-active="true"])').first();
   await toolButton.hover();
   await expect(toolButton).toHaveCSS('border-top-color', anemoEdge);
-  const inactiveLayer = editor.locator('.layer-toggle:not(.active)').first();
+  const inactiveLayer = editor.locator('[data-testid="timeline-layer-toggle"][data-active="false"]').first();
   if (await inactiveLayer.count()) {
     await inactiveLayer.hover();
     await expect(inactiveLayer).toHaveCSS('border-top-color', hydroEdge);
   }
-  const inactiveAvatar = editor.locator('.avatar-tile[aria-pressed="false"]').first();
+  const inactiveAvatar = editor.locator('[data-testid="timeline-avatar-tile"][aria-pressed="false"]').first();
   const avatarElementColor = await inactiveAvatar.evaluate(el => {
     const probe = document.createElement('span');
     probe.style.color = 'var(--el-primary)';
@@ -56,13 +56,13 @@ test('loads a seeded team, records actions with derived hits, and updates record
   await inactiveAvatar.hover();
   await expect(inactiveAvatar).toHaveCSS('border-top-color', avatarElementColor);
 
-  await editor.locator('.canvas-scroll').focus();
+  await editor.getByTestId('timeline-canvas-scroll').focus();
   await page.keyboard.press('4');
   await page.keyboard.press('e');
   await page.keyboard.press('a');
   // Switching from initial slot-1 actor to slot-4 inserts an automatic field-switch action before E and A.
-  await expect(editor.locator('.desk-record.clip-action')).toHaveCount(3);
-  await expect(editor.locator('.desk-record.clip-damage-dot').first()).toBeVisible();
+  await expect(editor.locator('[data-testid="timeline-record"][data-record-kind="action"]')).toHaveCount(3);
+  await expect(editor.locator('[data-testid="timeline-record"][data-record-kind="damage"]').first()).toBeVisible();
 
   const inspector = page.getByRole('complementary', { name: '所选记录详情', exact: true });
   await expect(inspector).toBeVisible();
@@ -87,14 +87,14 @@ test('evaluates finite total damage in Worker and preserves it across export and
   const teamPicker = page.getByRole('dialog', { name: '从队伍载入', exact: true });
   await teamPicker.getByRole('button', { name: '选择队伍 风火冰示例队', exact: true }).click();
 
-  await editor.locator('.canvas-scroll').focus();
+  await editor.getByTestId('timeline-canvas-scroll').focus();
   await page.keyboard.press('4');
   await page.keyboard.press('e');
-  await expect(editor.locator('.desk-record.clip-damage-dot').first()).toBeVisible();
+  await expect(editor.locator('[data-testid="timeline-record"][data-record-kind="damage"]').first()).toBeVisible();
 
-  await editor.locator('.desk-record.clip-damage-dot').first().click();
+  await editor.locator('[data-testid="timeline-record"][data-record-kind="damage"]').first().click();
   const inspector = page.getByRole('complementary', { name: '所选记录详情', exact: true });
-  await expect(inspector.locator('.damage-totals .expected-total output')).toHaveText(/[1-9]/);
+  await expect(inspector.getByTestId('timeline-expected-damage')).toHaveText(/[1-9]/);
 
   const readTotal = async () => page.evaluate(async () => {
     // @ts-expect-error Vite browser source URL.
@@ -116,14 +116,14 @@ test('evaluates finite total damage in Worker and preserves it across export and
   if (await confirmNew.count()) {
     await confirmNew.getByRole('button', { name: '丢弃并新建', exact: true }).click();
   }
-  await expect(editor.locator('.desk-record.clip-action')).toHaveCount(0);
+  await expect(editor.locator('[data-testid="timeline-record"][data-record-kind="action"]')).toHaveCount(0);
 
   await page.getByLabel('导入轴项目文件', { exact: true }).setInputFiles({
     name: 'reopened-timeline.json',
     mimeType: 'application/json',
     buffer: exported,
   });
-  await expect(editor.locator('.desk-record.clip-action')).toHaveCount(2);
+  await expect(editor.locator('[data-testid="timeline-record"][data-record-kind="action"]')).toHaveCount(2);
   await expect.poll(readTotal).toBeCloseTo(originalTotal, 6);
   expect(errors).toEqual([]);
 });

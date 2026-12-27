@@ -131,6 +131,7 @@ function entryTooltip(entry: EffectAttributionResult['entries'][number]): string
         :key="entry.id"
         class="buff-row"
         :class="`tone-${resolveEntryTone(entry)}`"
+        data-testid="buff-contribution-row"
         :data-tone="resolveEntryTone(entry)"
         :title="entryTooltip(entry)"
       >

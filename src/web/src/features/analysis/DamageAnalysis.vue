@@ -188,7 +188,7 @@ watch([analysisSource, timelineScope, () => timelineSummary.value?.recordIds.joi
     </template>
 
     <template v-if="actionFeedback?.kind === 'success'" #status>
-      <p class="workspace-page-notice" role="status">{{ actionFeedback.text }}</p>
+      <p class="workspace-page-notice" data-testid="analysis-status-notice" role="status">{{ actionFeedback.text }}</p>
     </template>
 
     <p v-if="!isTimelineSource && loadingSaved && !activeDocument" class="library-page-status" role="status">正在读取…</p>

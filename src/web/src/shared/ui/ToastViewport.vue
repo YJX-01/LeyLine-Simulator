@@ -119,6 +119,7 @@ onBeforeUnmount(() => {
         v-for="item in toast.items"
         :key="item.id"
         class="toast-card"
+        data-testid="toast-item"
         :data-tone="item.tone"
         :role="item.tone === 'error' ? 'alert' : 'status'"
         :aria-live="item.tone === 'error' ? 'assertive' : 'polite'"

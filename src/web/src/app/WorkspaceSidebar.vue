@@ -52,6 +52,7 @@ defineExpose({ focusFirstNav });
     <div class="sidebar-top">
       <button
         class="sidebar-control sidebar-toggle"
+        data-testid="sidebar-toggle"
         :aria-label="narrow ? '关闭导航' : collapsed ? '展开侧栏' : '收起侧栏'"
         :title="narrow ? '关闭导航' : collapsed ? '展开侧栏' : '收起侧栏'"
         :aria-expanded="narrow ? mobileOpen : !collapsed"

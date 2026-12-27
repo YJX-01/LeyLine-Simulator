@@ -82,7 +82,7 @@ test('handles corrupt calculator and timeline documents safely without crashing'
     mimeType: 'application/json',
     buffer: broken,
   });
-  await expect(page.getByRole('alert').or(page.locator('.toast-item')).first()).toBeVisible();
+  await expect(page.getByRole('alert').or(page.getByTestId('toast-item')).first()).toBeVisible();
   await expect(page.getByTestId('workspace-nav-characters')).toBeVisible();
 
   await page.getByTestId('workspace-nav-timeline').click();
@@ -91,7 +91,7 @@ test('handles corrupt calculator and timeline documents safely without crashing'
     mimeType: 'application/json',
     buffer: broken,
   });
-  await expect(page.getByRole('alert').or(page.locator('.toast-item')).first()).toBeVisible();
+  await expect(page.getByRole('alert').or(page.getByTestId('toast-item')).first()).toBeVisible();
   await expect(page.getByLabel('剪辑式时间轴编辑', { exact: true })).toBeVisible();
 
   expect(errors).toEqual([]);

@@ -117,6 +117,7 @@ function readNumericValue(event: Event): number {
         <span
           class="ui-meta-pill candidate-count-badge"
           :class="{ 'is-low': previewCandidateCount < 5 }"
+          data-testid="optimizer-candidate-count"
           :data-tone="previewCandidateCount < 5 ? 'geo' : 'hydro'"
         >候选圣遗物 {{ formatCount(previewCandidateCount) }} 件</span>
       </div>

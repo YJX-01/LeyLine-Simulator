@@ -116,7 +116,7 @@ test('applies an optimized build to the new calculator after restoring the same 
   await page.getByTestId('workspace-nav-optimizer').click();
   await page.getByRole('button', { name: '开始优化', exact: true }).click();
   await page.getByRole('button', { name: '应用到计算器', exact: true }).first().click({ timeout: 25000 });
-  await expect(page.locator('.workspace-page-notice[role="status"]')).toContainText('应用到伤害计算器');
+  await expect(page.locator('[data-testid="analysis-status-notice"][role="status"]')).toContainText('应用到伤害计算器');
   await page.getByTestId('workspace-nav-calculator').click();
   await expect(expected).toHaveText(/[1-9]/);
   await expect(expected).not.toHaveText(initial);
@@ -140,32 +140,33 @@ test('renders damage analysis marginals and runs small-pool optimizer with compa
   await expect(analysis.getByRole('region', { name: '分析对象', exact: true })).toContainText('琴');
 
   const statGain = analysis.getByRole('region', { name: '词条边际收益', exact: true });
-  await expect(statGain.locator('.rank-row').first()).toBeVisible({ timeout: 20000 });
+  await expect(statGain.getByTestId('stat-gain-rank-row').first()).toBeVisible({ timeout: 20000 });
   const buffPanel = analysis.getByRole('region', { name: '增益边际贡献', exact: true });
-  await expect(buffPanel.locator('.buff-row').first()).toBeVisible();
+  await expect(buffPanel.getByTestId('buff-contribution-row').first()).toBeVisible();
   const multiplierPanel = analysis.getByRole('region', { name: '乘区归因与双暴', exact: true });
   await multiplierPanel.getByRole('button', { name: '展开乘区明细', exact: true }).click();
-  await expect(multiplierPanel.locator('.formula-cascade')).toBeVisible();
+  await expect(multiplierPanel.getByTestId('formula-cascade')).toBeVisible();
 
   await page.getByTestId('workspace-nav-optimizer').click();
   const optimizer = page.getByRole('region', { name: '圣遗物优化', exact: true });
-  await expect(optimizer.locator('.candidate-count-badge')).toContainText('候选圣遗物 25 件');
+  await expect(optimizer.getByTestId('optimizer-candidate-count')).toContainText('候选圣遗物 25 件');
   await optimizer.getByRole('combobox', { name: '指定 4 件套', exact: true }).selectOption('gladiatorsfinale');
   await optimizer.getByRole('button', { name: '开始优化', exact: true }).click();
 
-  const topCard = optimizer.locator('.candidate-card').first();
+  const topCard = optimizer.getByTestId('optimizer-candidate-card').first();
   await expect(topCard).toBeVisible({ timeout: 25000 });
   await topCard.getByRole('button', { name: '归因对比', exact: true }).click();
-  await expect(analysis.locator('.preview-banner')).toBeVisible();
-  await analysis.locator('.preview-banner').getByRole('button', { name: '退出对比', exact: true }).click();
-  await expect(analysis.locator('.preview-banner')).toHaveCount(0);
+  const previewBanner = analysis.getByRole('region', { name: '候选方案对比', exact: true });
+  await expect(previewBanner).toBeVisible();
+  await previewBanner.getByRole('button', { name: '退出对比', exact: true }).click();
+  await expect(previewBanner).toHaveCount(0);
 
   await page.getByTestId('workspace-nav-optimizer').click();
   await topCard.getByRole('button', { name: '存为圣遗物组合', exact: true }).click();
-  await expect(page.locator('.workspace-page-notice[role="status"]')).toContainText('圣遗物组合');
+  await expect(page.locator('[data-testid="analysis-status-notice"][role="status"]')).toContainText('圣遗物组合');
 
   await topCard.getByRole('button', { name: '应用到计算器', exact: true }).click();
-  await expect(page.locator('.workspace-page-notice[role="status"]')).toContainText('应用到伤害计算器');
+  await expect(page.locator('[data-testid="analysis-status-notice"][role="status"]')).toContainText('应用到伤害计算器');
   await page.getByTestId('workspace-nav-calculator').click();
   await expect(calc.getByTestId('calculator-expected')).not.toHaveText(initialExpected!);
 
@@ -192,8 +193,8 @@ test('completes artifact projection and damage reverse core calculation loops wi
   const generatorPanel = projection.getByRole('region', { name: '圣遗物生成', exact: true });
   await generatorPanel.getByRole('button', { name: '生成圣遗物', exact: true }).click();
   const generatedResult = generatorPanel.getByRole('region', { name: '生成结果', exact: true });
-  await expect(generatedResult.locator('.piece-card')).toHaveCount(5, { timeout: 25000 });
-  await expect(generatedResult.locator('.summary-metric .metric-value').first()).toHaveText(/[1-9]/);
+  await expect(generatedResult.getByTestId('projection-piece-card')).toHaveCount(5, { timeout: 25000 });
+  await expect(generatedResult.getByTestId('projection-generated-damage')).toHaveText(/[1-9]/);
 
   await projection.getByRole('button', { name: '成长推演', exact: true }).click();
   const evolutionPanel = projection.getByRole('region', { name: '成长推演', exact: true });
@@ -201,7 +202,7 @@ test('completes artifact projection and damage reverse core calculation loops wi
   await maxRuns.fill('20');
   await maxRuns.press('Enter');
   await evolutionPanel.getByRole('button', { name: '开始推演', exact: true }).click();
-  await expect(evolutionPanel.locator('.kpi-grid .kpi-card')).toHaveCount(6, { timeout: 25000 });
+  await expect(evolutionPanel.getByTestId('projection-kpi-card')).toHaveCount(6, { timeout: 25000 });
   await expect(evolutionPanel.getByRole('img', { name: '圣遗物成长演化曲线', exact: true }).locator('canvas').first()).toBeVisible();
 
   await page.getByTestId('workspace-nav-reverse').click();
@@ -209,8 +210,9 @@ test('completes artifact projection and damage reverse core calculation loops wi
   await reverse.getByRole('button', { name: '从计算器载入', exact: true }).click();
   await reverse.getByLabel('实测伤害值', { exact: true }).fill('1200');
   await reverse.getByRole('button', { name: '开始反推', exact: true }).click();
-  await expect(reverse.locator('.match-card.is-best')).toBeVisible({ timeout: 25000 });
-  await expect(reverse.locator('.match-card.is-best .predicted-value')).toHaveText(/[1-9]/);
+  const bestMatch = reverse.locator('[data-testid="reverse-match-card"][data-best="true"]');
+  await expect(bestMatch).toBeVisible({ timeout: 25000 });
+  await expect(bestMatch.getByTestId('reverse-predicted-value')).toHaveText(/[1-9]/);
 
   expect(consoleErrors).toEqual([]);
   expect(pageErrors).toEqual([]);

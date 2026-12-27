@@ -102,6 +102,7 @@ watch(
 <template>
   <span
     class="game-icon"
+    data-testid="game-icon"
     :class="[kind, { placeholder: !source || failed, monochrome }]"
     :data-rarity="rarityValue"
     :style="{

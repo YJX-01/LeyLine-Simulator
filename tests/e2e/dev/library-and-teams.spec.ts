@@ -23,11 +23,11 @@ test('filters, searches, persists character favorites, and updates weapon config
   page.on('pageerror', error => errors.push(error.message));
 
   await page.getByTestId('workspace-nav-characters').click();
-  await expect(page.locator('.character-card').first()).toBeVisible();
+  await expect(page.getByTestId('character-card').first()).toBeVisible();
 
   const search = page.getByLabel('搜索账号角色', { exact: true });
   await search.fill('安柏');
-  await expect(page.locator('.character-card')).toHaveCount(1);
+  await expect(page.getByTestId('character-card')).toHaveCount(1);
   await search.fill('');
 
   const anemoEdge = await cssColor(page, '--element-anemo-primary');
@@ -42,7 +42,7 @@ test('filters, searches, persists character favorites, and updates weapon config
   await expect(pyroChoice).toHaveCSS('border-top-color', anemoEdge);
   await pyroChoice.click();
   await filterDialog.getByRole('button', { name: '完成', exact: true }).click();
-  await expect(page.locator('.character-card')).toHaveCount(3);
+  await expect(page.getByTestId('character-card')).toHaveCount(3);
 
   await page.getByRole('button', { name: /^筛选/ }).click();
   await filterDialog.getByRole('button', { name: '重置筛选', exact: true }).click();
@@ -52,14 +52,14 @@ test('filters, searches, persists character favorites, and updates weapon config
   const roleDialog = page.getByRole('dialog', { name: '安柏', exact: true });
   const weaponButton = roleDialog.getByRole('button', { name: '更换武器', exact: true });
   await weaponButton.hover();
-  await expect(weaponButton.locator('.card-replace-layer')).toHaveCSS('visibility', 'visible');
-  const flowerCard = roleDialog.locator('.equipment-list .artifact-item-card').first();
+  await expect(weaponButton.getByTestId('card-replace-layer')).toHaveCSS('visibility', 'visible');
+  const flowerCard = roleDialog.getByTestId('equipment-artifact-card').first();
   await flowerCard.getByRole('button', { name: '查看生之花详情', exact: true }).hover({ position: { x: 140, y: 20 } });
   await expect(flowerCard).toHaveCSS('border-top-color', anemoEdge);
   const flowerReplace = flowerCard.getByRole('button', { name: '替换生之花', exact: true });
   await flowerReplace.hover();
   await expect(flowerCard).toHaveCSS('border-top-color', hydroEdge);
-  await expect(flowerReplace.locator('.card-replace-layer')).toHaveCSS('visibility', 'visible');
+  await expect(flowerReplace.getByTestId('card-replace-layer')).toHaveCSS('visibility', 'visible');
   const favorite = roleDialog.getByRole('button', { name: '设置安柏收藏', exact: true });
   await favorite.click();
   await expect(favorite).toHaveAttribute('aria-description', '1级收藏');
@@ -90,26 +90,26 @@ test('manages artifact combinations, inspects artifact references, saves detache
   page.on('pageerror', error => errors.push(error.message));
 
   await page.getByTestId('workspace-nav-combinations').click();
-  await expect(page.locator('.combination-row')).toHaveCount(2);
+  await expect(page.getByTestId('combination-row')).toHaveCount(2);
 
-  await page.locator('.combination-open').first().click();
+  await page.getByTestId('combination-open').first().click();
   const comboDialog = page.getByRole('dialog', { name: '编辑组合', exact: true });
   const comboFavorite = comboDialog.getByRole('button', { name: '设置组合收藏', exact: true });
   await comboFavorite.click();
   await expect(comboFavorite).toHaveAttribute('aria-description', '1级收藏');
-  await expect(page.locator('.combination-row .combination-favorite').first()).toBeVisible();
+  await expect(page.getByTestId('combination-row').getByTestId('combination-favorite').first()).toBeVisible();
   await expect.poll(async () =>
     (await readActiveVaultRecord(page)).extras.combinations.some(item => item.favorite === 1)).toBe(true);
   await page.keyboard.press('Escape');
 
   await page.reload();
   await page.getByTestId('workspace-nav-combinations').click();
-  await expect(page.locator('.combination-row .combination-favorite').first()).toBeVisible();
+  await expect(page.getByTestId('combination-row').getByTestId('combination-favorite').first()).toBeVisible();
 
   await page.getByTestId('workspace-nav-artifacts').click();
   await page.getByRole('button', { name: '手动添加圣遗物', exact: true }).click();
   const manualDialog = page.getByRole('dialog', { name: '手动添加圣遗物', exact: true });
-  const catalogTrigger = manualDialog.locator('.catalog-trigger');
+  const catalogTrigger = manualDialog.getByTestId('catalog-trigger');
   const hydroEdge = await cssColor(page, '--element-hydro-primary');
   await catalogTrigger.hover();
   await expect(catalogTrigger).toHaveCSS('border-top-color', hydroEdge);
@@ -125,9 +125,9 @@ test('manages artifact combinations, inspects artifact references, saves detache
   await page.keyboard.press('Escape');
   await expect(manualDialog).toHaveCount(0);
 
-  const amberFlower = page.locator('.inventory-card[data-artifact-id="art-amber-flower"]');
+  const amberFlower = page.locator('[data-testid="inventory-card"][data-artifact-id="art-amber-flower"]');
   await amberFlower.click();
-  const detailDialog = page.locator('.artifact-detail-dialog[open]');
+  const detailDialog = page.locator('dialog[data-testid="artifact-detail-dialog"][open]');
   await expect(detailDialog.getByRole('group', { name: '角色', exact: true }).getByRole('button', { name: '安柏', exact: true })).toBeVisible();
   await expect(detailDialog.getByRole('group', { name: '圣遗物组合', exact: true }).getByRole('button')).toHaveCount(1);
 
@@ -153,9 +153,9 @@ test('creates, edits, and deletes a saved team with reload persistence', async (
 
   await page.getByTestId('workspace-nav-team').click();
   const library = page.getByRole('region', { name: '队伍', exact: true });
-  await expect(library.locator('.team-row')).toHaveCount(2);
+  await expect(library.getByTestId('team-row')).toHaveCount(2);
 
-  await library.locator('.library-toolbar').getByRole('button', { name: '新建队伍', exact: true }).click();
+  await library.getByTestId('library-toolbar').getByRole('button', { name: '新建队伍', exact: true }).click();
   const newTeam = page.getByRole('dialog', { name: '新建队伍', exact: true });
   await newTeam.getByRole('button', { name: '选择队员1', exact: true }).click();
   const picker = page.getByRole('dialog', { name: '选择队员', exact: true });
@@ -169,13 +169,13 @@ test('creates, edits, and deletes a saved team with reload persistence', async (
   const detail = page.getByRole('dialog', { name: '队伍详情', exact: true });
   const anemoEdge = await cssColor(page, '--element-anemo-primary');
   const hydroEdge = await cssColor(page, '--element-hydro-primary');
-  const memberCard = detail.locator('.team-slot[data-slot="1"] .configuration-row');
+  const memberCard = detail.locator('[data-testid="team-slot"][data-slot="1"]').getByTestId('configuration-row');
   await memberCard.getByRole('button', { name: '查看安柏的配置详情', exact: true }).hover({ position: { x: 180, y: 12 } });
   await expect(memberCard).toHaveCSS('border-top-color', anemoEdge);
   const memberReplace = memberCard.getByRole('button', { name: '选择安柏的角色配置', exact: true });
   await memberReplace.hover();
   await expect(memberCard).toHaveCSS('border-top-color', hydroEdge);
-  await expect(memberReplace.locator('.card-replace-layer')).toHaveCSS('visibility', 'visible');
+  await expect(memberReplace.getByTestId('card-replace-layer')).toHaveCSS('visibility', 'visible');
   const emptySlot = detail.getByRole('button', { name: '选择队员2', exact: true });
   await emptySlot.hover();
   await expect(emptySlot).toHaveCSS('border-top-color', hydroEdge);
@@ -184,17 +184,17 @@ test('creates, edits, and deletes a saved team with reload persistence', async (
   await detail.getByRole('button', { name: '保存', exact: true }).click();
   await detail.getByRole('button', { name: '关闭队伍详情', exact: true }).click();
 
-  await expect(library.locator('.team-row')).toHaveCount(3);
+  await expect(library.getByTestId('team-row')).toHaveCount(3);
   await expect.poll(async () =>
     (await readActiveVaultRecord(page)).extras.teams.some(team => team.name === '测试已改名')).toBe(true);
   await page.reload();
   await page.getByTestId('workspace-nav-team').click();
-  await expect(library.locator('.team-row')).toHaveCount(3);
+  await expect(library.getByTestId('team-row')).toHaveCount(3);
 
-  await library.locator('.team-row', { hasText: '测试已改名' }).click();
+  await library.getByTestId('team-row').filter({ hasText: '测试已改名' }).click();
   await expect(detail).toBeVisible();
   await detail.getByRole('button', { name: '删除', exact: true }).click();
   await page.getByRole('dialog', { name: '删除队伍？', exact: true }).getByRole('button', { name: '删除', exact: true }).click();
-  await expect(library.locator('.team-row')).toHaveCount(2);
+  await expect(library.getByTestId('team-row')).toHaveCount(2);
   expect(errors).toEqual([]);
 });

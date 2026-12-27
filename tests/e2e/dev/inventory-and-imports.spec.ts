@@ -41,7 +41,7 @@ test('imports generated Mona JSON with preview, filtering, sorting, density togg
 
   const slotGroup = dialog.getByRole('group', { name: '预览部位筛选', exact: true });
   await slotGroup.getByRole('button', { name: '死之羽', exact: true }).click();
-  await expect(dialog.locator('.library-result-count')).toContainText(`${featherCount} 件圣遗物`);
+  await expect(dialog.getByTestId('library-result-count')).toContainText(`${featherCount} 件圣遗物`);
   await slotGroup.getByRole('button', { name: '全部', exact: true }).click();
 
   await dialog.getByRole('button', { name: '确认导入 20 件圣遗物', exact: true }).click();
@@ -54,7 +54,8 @@ test('imports generated Mona JSON with preview, filtering, sorting, density togg
 
   const mainSlotTabs = page.getByRole('group', { name: '筛选圣遗物部位', exact: true });
   await mainSlotTabs.getByRole('button', { name: '死之羽', exact: true }).click();
-  await expect(page.locator('.artifact-browser .library-result-count')).toContainText(`${featherCount} 件圣遗物`);
+  const inventoryRegion = page.getByRole('region', { name: '圣遗物库存浏览', exact: true });
+  await expect(inventoryRegion.getByTestId('library-result-count')).toContainText(`${featherCount} 件圣遗物`);
   await mainSlotTabs.getByRole('button', { name: '全部部位', exact: true }).click();
 
   await page.getByRole('button', { name: '排序', exact: true }).click();
@@ -64,13 +65,13 @@ test('imports generated Mona JSON with preview, filtering, sorting, density togg
 
   const density = page.getByRole('group', { name: '卡片密度', exact: true });
   await density.getByRole('button', { name: '紧凑', exact: true }).click();
-  await expect(page.locator('.inventory-card').first()).toHaveAttribute('data-density', 'compact');
+  await expect(page.getByTestId('inventory-card').first()).toHaveAttribute('data-density', 'compact');
   await density.getByRole('button', { name: '疏松', exact: true }).click();
-  await expect(page.locator('.inventory-card').first()).toHaveAttribute('data-density', 'relaxed');
+  await expect(page.getByTestId('inventory-card').first()).toHaveAttribute('data-density', 'relaxed');
 
   await page.reload();
   await page.getByTestId('workspace-nav-artifacts').click();
-  await expect(page.locator('.artifact-browser .library-result-count')).toContainText('20 件圣遗物');
+  await expect(inventoryRegion.getByTestId('library-result-count')).toContainText('20 件圣遗物');
   expect((await readActiveAccount(page)).artifacts).toHaveLength(20);
 
   await page.getByRole('button', { name: '莫娜导入', exact: true }).click();
@@ -100,11 +101,11 @@ test('intercepts Enka showcase API and imports snapshot characters without touch
   await dialog.getByLabel('游戏 UID', { exact: true }).fill(uid);
   await dialog.getByRole('button', { name: '查询角色展柜', exact: true }).click();
 
-  await expect(dialog.locator('.import-row')).toHaveCount(4);
+  await expect(dialog.getByTestId('enka-import-row')).toHaveCount(4);
   await dialog.getByRole('button', { name: '清空选择', exact: true }).click();
   await expect(dialog.getByRole('button', { name: '确认导入 0 位角色', exact: true })).toBeDisabled();
   await dialog.getByRole('button', { name: '全选', exact: true }).click();
-  await expect(dialog.locator('.import-row[aria-pressed="true"]')).toHaveCount(4);
+  await expect(dialog.locator('[data-testid="enka-import-row"][aria-pressed="true"]')).toHaveCount(4);
 
   await dialog.getByRole('button', { name: '仅保存展柜', exact: true }).click();
   expect((await readActiveAccount(page)).characters).toHaveLength(0);
@@ -116,7 +117,7 @@ test('intercepts Enka showcase API and imports snapshot characters without touch
   const saved = await readActiveAccount(page);
   expect(saved.characters).toHaveLength(4);
   expect(saved.artifacts).toHaveLength(0);
-  await expect(page.locator('.character-card')).toHaveCount(4);
+  await expect(page.getByTestId('character-card')).toHaveCount(4);
   expect(errors).toEqual([]);
 });
 
@@ -154,6 +155,6 @@ test('validates empty manual artifact form and saves a legal five-star piece', a
   expect(saved.artifacts).toHaveLength(1);
   expect(saved.artifacts[0].alias).toBe('手动测试花');
   expect(saved.artifacts[0].real?.mainStat).toBe('hp');
-  await expect(page.locator('.inventory-card')).toHaveCount(1);
+  await expect(page.getByTestId('inventory-card')).toHaveCount(1);
   expect(errors).toEqual([]);
 });

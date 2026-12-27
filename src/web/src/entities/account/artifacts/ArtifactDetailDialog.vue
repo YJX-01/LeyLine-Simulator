@@ -152,6 +152,7 @@ defineExpose({requestLeave});
   <WorkbenchDialog
     editor
     class="artifact-detail-dialog"
+    data-testid="artifact-detail-dialog"
     :title="display.name"
     :dirty="dirty"
     :before-close="requestLeave"

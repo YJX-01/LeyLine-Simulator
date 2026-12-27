@@ -400,6 +400,7 @@ const formatNumber = (value: number | null | undefined) =>
         <div class="damage-total-cell expected-total" :class="{ 'inspector-damage': critMode !== 'critical' }">
           <span>期望伤害</span>
           <output
+            data-testid="timeline-expected-damage"
             class="damage-expected-value"
             :title="headlineTitle(diagnosis.expectedDamage)"
           ><strong>{{ formatHeadline(diagnosis.expectedDamage, formatExpected) }}</strong></output>

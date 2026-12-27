@@ -207,6 +207,8 @@ function matchTags(match: ReverseDamageMatch): { text: string; tone: string }[] 
               v-for="item in displayedMatches"
               :key="item.match.id"
               class="match-card is-best"
+              data-testid="reverse-match-card"
+              data-best="true"
             >
               <div class="ui-panel-head match-header">
                 <button
@@ -250,6 +252,7 @@ function matchTags(match: ReverseDamageMatch): { text: string; tone: string }[] 
                   <div class="match-damage">
                     <strong
                       class="predicted-value damage-number-styled"
+                      data-testid="reverse-predicted-value"
                       v-bind="damageVisualAttrs(matchVisual(item.match))"
                       :title="`理论精确值：${damageNumber(item.match.predictedDamage)}`"
                     >{{ formatCritical(item.match.predictedDamage) }}</strong>
@@ -324,7 +327,7 @@ function matchTags(match: ReverseDamageMatch): { text: string; tone: string }[] 
             </button>
 
             <ol v-show="alternativesExpanded" id="reverse-alternatives-list" class="ui-plain-list match-list">
-              <li v-for="item in alternativeEntries" :key="item.match.id" class="match-card">
+              <li v-for="item in alternativeEntries" :key="item.match.id" class="match-card" data-testid="reverse-match-card">
                 <div class="ui-panel-head match-header">
                   <button
                     type="button"
@@ -367,6 +370,7 @@ function matchTags(match: ReverseDamageMatch): { text: string; tone: string }[] 
                     <div class="match-damage">
                       <strong
                         class="predicted-value damage-number-styled"
+                        data-testid="reverse-predicted-value"
                         v-bind="damageVisualAttrs(matchVisual(item.match))"
                         :title="`理论精确值：${damageNumber(item.match.predictedDamage)}`"
                       >{{ formatCritical(item.match.predictedDamage) }}</strong>

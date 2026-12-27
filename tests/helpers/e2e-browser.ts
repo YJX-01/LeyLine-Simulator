@@ -107,7 +107,7 @@ export async function verifyImages(page: Page, files: string[], url = '/'): Prom
 }
 
 /** Assert that the page root and open dialogs contain no stale placeholder calculator copy. */
-export async function assertNoStaleCalculatorCopy(page: Page, rootSelector = '.damage-calculator, [role="dialog"]'): Promise<void> {
+export async function assertNoStaleCalculatorCopy(page: Page, rootSelector = '[data-testid="damage-calculator"], [role="dialog"]'): Promise<void> {
   const hits = await page.evaluate(
     ({ selector, source }) => {
       const pattern = new RegExp(source);

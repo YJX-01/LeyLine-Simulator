@@ -88,7 +88,7 @@ defineExpose({ requestLeave: leaveCalculator });
 </script>
 
 <template>
-  <WorkspacePageLayout variant="workbench" container-name="calculator" class="damage-calculator" label="伤害计算">
+  <WorkspacePageLayout variant="workbench" container-name="calculator" class="damage-calculator" data-testid="damage-calculator" label="伤害计算">
     <template #toolbar>
       <div class="workspace-page-toolbar-lead">
         <button type="button" class="ui-action soft" data-accent="hydro" aria-haspopup="dialog" @click="picker = 'list'">伤害列表</button>

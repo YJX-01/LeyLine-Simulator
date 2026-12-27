@@ -51,6 +51,7 @@ function onKeyboard(event: KeyboardEvent, slot: AccountSlot, enabled?: boolean) 
         v-for="entry in entries"
         :key="entry.slot"
         class="artifact-item-card"
+        data-testid="equipment-artifact-card"
         :data-card-action="entry.item ? 'detail' : 'select'"
         :data-rarity="entry.item?.real?.rarity"
         :data-density="density"

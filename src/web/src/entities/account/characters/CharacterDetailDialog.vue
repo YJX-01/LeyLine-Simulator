@@ -428,7 +428,7 @@ defineExpose({ requestLeave });
 </script>
 
 <template>
-  <WorkbenchDialog editor class="character-detail-dialog" v-if="character" :title="character.name" :dirty="detailDirty" :before-close="requestLeave" @close="closeCharacter">
+  <WorkbenchDialog editor class="character-detail-dialog" data-testid="character-detail-dialog" v-if="character" :title="character.name" :dirty="detailDirty" :before-close="requestLeave" @close="closeCharacter">
     <template #title><h2 class="character-detail-title" @contextmenu="configDialogs?.showPreferredMenu($event)">{{ character.name }}</h2></template>
     <template v-if="!catalogCharacter && !detached" #header-secondary>
       <div class="configuration-actions">

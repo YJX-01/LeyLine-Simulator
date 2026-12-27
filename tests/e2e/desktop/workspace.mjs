@@ -291,7 +291,7 @@ try {
   }
 
   await expect.poll(() =>
-    page.locator('.inventory-card .game-icon > img').evaluateAll(images =>
+    page.locator('[data-testid="inventory-card"] [data-testid="game-icon"] > img').evaluateAll(images =>
       images.some(image =>
         image instanceof HTMLImageElement
         && image.complete
@@ -360,7 +360,7 @@ try {
 
   await enkaDialog.getByLabel('游戏 UID', { exact: true }).fill(uid);
   await enkaDialog.getByRole('button', { name: '查询角色展柜', exact: true }).click();
-  await expect.poll(() => enkaDialog.locator('.import-row').count(), { timeout: 25000 }).toBe(4);
+  await expect.poll(() => enkaDialog.getByTestId('enka-import-row').count(), { timeout: 25000 }).toBe(4);
   await enkaDialog.getByRole('button', { name: '仅保存展柜', exact: true }).click();
   if ((await readActiveAccount(page, vaultDbName)).characters.length !== 0) {
     throw new Error('Showcase preview wrote before confirmation.');

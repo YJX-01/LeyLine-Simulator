@@ -84,6 +84,7 @@ function edit(key: EnemyField, event: Event) {
         </div>
         <div class="monster-grid">
           <label v-for="res in resistanceOrder" :key="res" class="stat-entry"
+            data-testid="enemy-resistance-entry"
             :data-active="element === res || undefined"
             :style="element === res ? { '--active-color': activeColor(res), '--active-deep': activeDeep(res) } : undefined">
             <span class="stat-key">

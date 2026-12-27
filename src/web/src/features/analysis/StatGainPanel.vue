@@ -303,6 +303,7 @@ const heatmapOption = computed(() => {
               type="button"
               class="rank-row team-rank-row"
               :class="[`tone-${teamRowTone(row)}`, { 'is-active': row.actorId === activeActorBreakdown?.actorId }]"
+              data-testid="stat-gain-rank-row"
               :title="`${row.actorName} ${rankRowTooltip(row.entry)}`"
               :aria-pressed="row.actorId === activeActorBreakdown?.actorId"
               @click="curveActorId = row.actorId"
@@ -326,6 +327,7 @@ const heatmapOption = computed(() => {
             :key="entry.stat"
             class="rank-row"
             :class="`tone-${statTone(entry.stat)}`"
+            data-testid="stat-gain-rank-row"
             :title="rankRowTooltip(entry)"
           >
             <span class="rank-stat">{{ statLabel(entry.stat) }}</span>

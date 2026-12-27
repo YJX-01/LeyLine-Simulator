@@ -374,6 +374,7 @@ watch(() => inventory.value.id, () => {
           v-for="item in pagination.visible.value"
           :key="item.id"
           class="inventory-card artifact-item-card"
+          data-testid="inventory-card"
           :data-card-action="pick ? 'select' : 'detail'"
           :data-artifact-id="item.id"
           :data-rarity="item.real?.rarity"

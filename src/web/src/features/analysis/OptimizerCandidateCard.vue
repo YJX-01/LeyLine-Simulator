@@ -50,7 +50,7 @@ const applyLabel = computed(() => (props.source === 'timeline' ? '应用到时�
 </script>
 
 <template>
-  <li class="ui-panel-section candidate-card" :class="{ 'is-top1': candidate.rank === 1 }">
+  <li class="ui-panel-section candidate-card" :class="{ 'is-top1': candidate.rank === 1 }" data-testid="optimizer-candidate-card">
     <header class="ui-panel-head candidate-header">
       <div class="ui-control-row candidate-identity">
         <span
