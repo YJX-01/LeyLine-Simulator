@@ -1,6 +1,6 @@
 import type { MarginalStatKey, SubstatMarginalResult } from '@leyline/engine';
 import { formatExactStatValue } from '../../../entities/account/model/account';
-import { damageNumber } from '../../../entities/combat';
+import { damageNumber } from '../../../shared/lib/formula-tree';
 import type { ChartTone } from '../../../shared/lib/workbench-labels';
 import { STAT_LABELS } from './chart-composition';
 

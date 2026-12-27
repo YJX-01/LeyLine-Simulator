@@ -12,6 +12,7 @@ import {
   type ProjectedBuffBar,
   type ProjectedStateItem,
   type TimelineRecordEdit,
+  type TimelineStateOverrideEdit,
 } from '../domain';
 import {
   buildTimelineDamageDiagnosis,
@@ -40,7 +41,7 @@ import TimelineCursorInspector from './TimelineCursorInspector.vue';
 import TimelineDamageSummarySection from './TimelineDamageSummarySection.vue';
 import TimelineMultiSelectInspector from './TimelineMultiSelectInspector.vue';
 import TimelineRecordFormSection, { type ActionTimingSummary } from './TimelineRecordFormSection.vue';
-import TimelineStateInspector, { type TimelineStateOverrideEdit } from './TimelineStateInspector.vue';
+import TimelineStateInspector from './TimelineStateInspector.vue';
 
 const props = withDefaults(defineProps<{
   project: Project;
@@ -402,7 +403,6 @@ const deleteAction = computed<{ label: string; run: () => void } | null>(() => {
         :fps="fps"
         :dock="dock"
         :locked="locked"
-        @edit="(id, edit) => emit('edit', id, edit)"
         @buff-edit="edit => emit('buff-edit', edit)"
         @move-time="(id, ms) => emit('move-time', id, ms)"
       />
@@ -514,6 +514,7 @@ const deleteAction = computed<{ label: string; run: () => void } | null>(() => {
           @append-derived-hit="hitId => submit({ field: 'append-derived-hit', hitId })"
           @jump-record="id => emit('jump-record', id)"
           @ungroup="id => emit('edit', id, { field: 'ungroup' })"
+          @ungroup-buff="id => emit('buff-edit', { kind: 'ungroup', id })"
           @remove="id => emit('remove', id)"
         />
       </div>

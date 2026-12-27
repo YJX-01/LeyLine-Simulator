@@ -1,4 +1,7 @@
+import type { Ref, ShallowRef } from 'vue';
 import { evaluateTimeline } from '@leyline/engine';
+import type { DamageCalculatorDocument, EvaluationResult, Project } from '@leyline/schema';
+import type { useAnalysisTargetContext } from '../../entities/project/analysis/use-analysis-target-context';
 import { useArtifactWriteback } from '../../entities/project/analysis/use-artifact-writeback';
 import {
   buildCandidateBuild,
@@ -8,27 +11,63 @@ import {
   resolveActiveAccountCharacter,
 } from '../../entities/project/analysis/target-derivation';
 import type { OptimizationCandidateView } from './types';
-import type { AnalysisPageSession, AnalysisTargetContext } from './damage-analysis-types';
+
+export type AnalysisViewMode = 'visualization' | 'optimizer';
+
+export interface PreviewCandidateState {
+  candidate: OptimizationCandidateView;
+  document: DamageCalculatorDocument;
+}
+
+export interface PreviewTimelineProjectState {
+  candidate: OptimizationCandidateView;
+  project: Project;
+  evalResult: EvaluationResult;
+}
+
+export interface ActionFeedback {
+  kind: 'success' | 'error';
+  text: string;
+}
+
+type AnalysisTargetState = ReturnType<typeof useAnalysisTargetContext>;
+
+interface CandidateActionsInput {
+  target: AnalysisTargetState;
+  viewMode: Ref<AnalysisViewMode>;
+  feedback: Ref<ActionFeedback | undefined>;
+  preview: {
+    candidate: ShallowRef<PreviewCandidateState | undefined>;
+    timelineProject: ShallowRef<PreviewTimelineProjectState | undefined>;
+    clear: () => void;
+    nextToken: () => number;
+    isCurrentToken: (token: number) => boolean;
+  };
+  viz: {
+    clearMatch: () => void;
+    reset: () => void;
+  };
+  onShowVisualization?: () => void;
+}
 
 function errorMessage(cause: unknown, fallback: string): string {
   return cause instanceof Error ? cause.message : fallback;
 }
 
 function saveTeamCandidateLoadouts(
-  session: AnalysisPageSession,
-  target: AnalysisTargetContext,
+  target: AnalysisTargetState,
+  feedback: Ref<ActionFeedback | undefined>,
   candidate: OptimizationCandidateView,
   writeback: ReturnType<typeof useArtifactWriteback>,
 ): void {
-  const { feedback } = session.ui;
   let savedCount = 0;
   try {
     const unmatchedNames: string[] = [];
     const addedNamesByCharId = new Map<string, Set<string>>();
     for (const actorChoice of candidate.actors ?? []) {
-      const timelineActor = target.project.axisProject.value?.candidate.actors.find(entry => entry.id === actorChoice.actorId);
+      const timelineActor = target.axisProject.value?.candidate.actors.find(entry => entry.id === actorChoice.actorId);
       const matched = resolveActiveAccountCharacter(
-        session.stores.account.account.characters,
+        target.account.account.characters,
         undefined,
         timelineActor?.build?.character.id,
         actorChoice.actorName,
@@ -68,15 +107,13 @@ function saveTeamCandidateLoadouts(
 }
 
 /** Candidate preview comparison, timeline/calculator writeback, and account combination/loadout saving. */
-export function useAnalysisCandidateActions({ session, target }: { session: AnalysisPageSession; target: AnalysisTargetContext }) {
-  const { account, combinations, loadouts, calculatorSession } = session.stores;
-  const { viewMode, feedback, preview } = session.ui;
-  const { calc, viz } = session.services;
-  const { timeline, project: proj, saved, active, role } = target;
-  const writeback = useArtifactWriteback({ account, combinations, loadouts, calculatorSession });
+export function useAnalysisCandidateActions(input: CandidateActionsInput) {
+  const { target, viewMode, feedback, preview, viz, onShowVisualization } = input;
+  const { account, calculatorSession, calc } = target;
+  const writeback = useArtifactWriteback({ account, calculatorSession });
 
   async function compareTimelineCandidate(candidate: OptimizationCandidateView) {
-    const project = proj.axisProject.value;
+    const project = target.axisProject.value;
     if (!project) return;
     const token = preview.nextToken();
     feedback.value = undefined;
@@ -87,19 +124,19 @@ export function useAnalysisCandidateActions({ session, target }: { session: Anal
       preview.timelineProject.value = { candidate, project: nextProject, evalResult: evaluateTimeline(nextProject) };
       viz.clearMatch();
       viewMode.value = 'visualization';
-      session.onShowVisualization?.();
+      onShowVisualization?.();
     } catch (cause) {
       if (preview.isCurrentToken(token)) feedback.value = { kind: 'error', text: errorMessage(cause, '无法加载候选对比。') };
     }
   }
 
   async function compareCandidate(candidate: OptimizationCandidateView) {
-    if (timeline.isTimelineSource.value) {
+    if (target.isTimelineSource.value) {
       await compareTimelineCandidate(candidate);
       return;
     }
-    const doc = active.document.value;
-    const targetBuild = role.baseActor.value?.build;
+    const doc = target.activeDocument.value;
+    const targetBuild = target.baseActor.value?.build;
     if (!doc || !targetBuild) return;
     const token = preview.nextToken();
     feedback.value = undefined;
@@ -110,7 +147,7 @@ export function useAnalysisCandidateActions({ session, target }: { session: Anal
       preview.candidate.value = { candidate, document: candidateDoc };
       viz.clearMatch();
       viewMode.value = 'visualization';
-      session.onShowVisualization?.();
+      onShowVisualization?.();
       if (candidateDoc.recordId) {
         await calc.evaluate(candidateDoc, {
           onMissingPresets: () => undefined,
@@ -128,12 +165,12 @@ export function useAnalysisCandidateActions({ session, target }: { session: Anal
   async function exitPreviewComparison() {
     preview.clear();
     viz.reset();
-    const savedDoc = saved.loadedSaved.value?.document;
+    const savedDoc = target.loadedSaved.value?.document;
     if (savedDoc?.recordId) {
       await calc.evaluate(savedDoc, {
         onMissingPresets: () => undefined,
-        onError: message => { saved.loadError.value = message; },
-        onException: cause => { saved.loadError.value = errorMessage(cause, '伤害计算未完成。'); },
+        onError: message => { target.loadError.value = message; },
+        onException: cause => { target.loadError.value = errorMessage(cause, '伤害计算未完成。'); },
       });
     } else {
       calc.invalidate();
@@ -141,12 +178,12 @@ export function useAnalysisCandidateActions({ session, target }: { session: Anal
   }
 
   async function applyTimelineCandidate(candidate: OptimizationCandidateView) {
-    const store = proj.axisStore.value;
-    const project = proj.axisProject.value;
+    const store = target.axisStore.value;
+    const project = target.axisProject.value;
     if (!store || !project) return;
     try {
       const nextBuilds = await buildTimelineCandidateBuilds(project, candidate, account.account.artifacts, account.account.id);
-      if (proj.axisProject.value?.id !== project.id) return;
+      if (target.axisProject.value?.id !== project.id) return;
       if (!nextBuilds.size) {
         feedback.value = { kind: 'error', text: '未找到可写回时间轴的角色配装。' };
         return;
@@ -166,33 +203,33 @@ export function useAnalysisCandidateActions({ session, target }: { session: Anal
   }
 
   async function applyCandidate(candidate: OptimizationCandidateView) {
-    if (timeline.isTimelineSource.value) {
+    if (target.isTimelineSource.value) {
       await applyTimelineCandidate(candidate);
       return;
     }
-    const snapshot = saved.liveSnapshot.value;
-    const targetBuild = role.baseActor.value?.build;
+    const snapshot = target.liveSnapshot.value;
+    const targetBuild = target.baseActor.value?.build;
     if (!targetBuild) return;
     if (!snapshot) {
       feedback.value = { kind: 'error', text: '请先前往伤害计算页初始化配装后再应用方案。' };
       return;
     }
     const liveActorCharId = snapshot.document.project.candidate.actors.find(a => a.id === snapshot.document.actorId)?.build?.character.id;
-    if (saved.isViewingSaved.value && liveActorCharId !== targetBuild.character.id) {
+    if (target.isViewingSaved.value && liveActorCharId !== targetBuild.character.id) {
       feedback.value = { kind: 'error', text: '当前查看的已存快照与计算器角色不一致，请先同步计算器后再应用。' };
       return;
     }
     try {
       const nextBuild = await buildCandidateBuild(targetBuild, candidate.pieces, account.account.artifacts, account.account.id);
       if (
-        account.account.id !== session.stores.ownerAccountId
-        || !saved.liveSnapshot.value
-        || saved.liveSnapshot.value.accountId !== snapshot.accountId
-        || saved.liveSnapshot.value.document !== snapshot.document
+        account.account.id !== target.ownerAccountId
+        || !target.liveSnapshot.value
+        || target.liveSnapshot.value.accountId !== snapshot.accountId
+        || target.liveSnapshot.value.document !== snapshot.document
       ) return;
-      calculatorSession.requestApplyBuild(session.stores.ownerAccountId, nextBuild);
-      if (saved.isViewingSaved.value) {
-        saved.syncWithCalculator();
+      calculatorSession.requestApplyBuild(target.ownerAccountId, nextBuild);
+      if (target.isViewingSaved.value) {
+        target.syncWithCalculator();
       } else {
         preview.clear();
         viz.reset();
@@ -208,11 +245,11 @@ export function useAnalysisCandidateActions({ session, target }: { session: Anal
     try {
       const actorChoice = actorId ? candidate.actors?.find(entry => entry.actorId === actorId) : undefined;
       if (actorId && !actorChoice) return;
-      const configured = timeline.isTimelineSource.value ? undefined : saved.liveSnapshot.value?.effectiveStats;
+      const configured = target.isTimelineSource.value ? undefined : target.liveSnapshot.value?.effectiveStats;
       const refName = actorChoice?.actorName
         || candidate.actors?.[0]?.actorName
-        || role.roleName.value
-        || role.baseActor.value?.build?.character.identity.name
+        || target.activeRoleName.value
+        || target.baseActor.value?.build?.character.identity.name
         || '';
       const result = writeback.saveCombination({
         items: actorChoice ? actorChoice.pieces : candidate.pieces,
@@ -233,26 +270,26 @@ export function useAnalysisCandidateActions({ session, target }: { session: Anal
   }
 
   function saveCandidateLoadout(candidate: OptimizationCandidateView, actorId?: string) {
-    if (timeline.isTimelineSource.value && !actorId && candidate.actors && candidate.actors.length > 1) {
-      saveTeamCandidateLoadouts(session, target, candidate, writeback);
+    if (target.isTimelineSource.value && !actorId && candidate.actors && candidate.actors.length > 1) {
+      saveTeamCandidateLoadouts(target, feedback, candidate, writeback);
       return;
     }
     const targetChoice = actorId
       ? candidate.actors?.find(entry => entry.actorId === actorId)
-      : (timeline.isTimelineSource.value ? candidate.actors?.[0] : undefined);
+      : (target.isTimelineSource.value ? candidate.actors?.[0] : undefined);
     if (actorId && !targetChoice) return;
-    const timelineActor = timeline.isTimelineSource.value && targetChoice
-      ? proj.axisProject.value?.candidate.actors.find(entry => entry.id === targetChoice.actorId)
+    const timelineActor = target.isTimelineSource.value && targetChoice
+      ? target.axisProject.value?.candidate.actors.find(entry => entry.id === targetChoice.actorId)
       : undefined;
-    const matched = timeline.isTimelineSource.value
+    const matched = target.isTimelineSource.value
       ? resolveActiveAccountCharacter(account.account.characters, undefined, timelineActor?.build?.character.id, targetChoice?.actorName)
-      : role.accountCharacter.value;
+      : target.activeAccountCharacter.value;
     if (!matched) {
       feedback.value = { kind: 'error', text: '当前账号角色列表中尚未添加该角色，请先在账号页收录角色后再保存角色配置。' };
       return;
     }
     try {
-      const roleLabel = targetChoice?.actorName || role.roleName.value || matched.name;
+      const roleLabel = targetChoice?.actorName || target.activeRoleName.value || matched.name;
       const finalName = writeback.saveLoadout({
         character: matched,
         pieces: targetChoice?.pieces ?? candidate.pieces,

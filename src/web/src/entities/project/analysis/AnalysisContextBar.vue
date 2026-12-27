@@ -3,8 +3,8 @@ import { computed, ref, watch } from 'vue';
 import '../../../shared/styles/domain-analysis.css';
 import type { AccountArtifact } from '../../account/model/account';
 import type { AnalysisSourceKind, TimelineAnalysisScope } from './types';
+import { damageNumber } from '../../../shared/lib/formula-tree';
 import {
-  damageNumber,
   damageVisualAttrs,
   formatCritical,
   formatExpected,

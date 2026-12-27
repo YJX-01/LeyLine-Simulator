@@ -21,8 +21,6 @@ import type { CalculatorHitChoice } from '../hits';
 import { calculatorSupportText } from '../factors';
 import { buffFactNames, inputNames, type CalculatorBuff } from '../buffs';
 
-export { inputNames };
-
 export type CardTone = 'anemo' | 'geo' | 'electro' | 'dendro' | 'hydro' | 'pyro' | 'cryo' | 'neutral';
 type DamageGradientKind =
   | 'lunar-charged'

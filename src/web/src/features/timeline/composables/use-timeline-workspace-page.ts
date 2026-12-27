@@ -1,23 +1,20 @@
 import { createOnFieldResolver } from '@leyline/engine';
 import { computed, onBeforeUnmount, ref, watch, type Ref, type WritableComputedRef } from 'vue';
-import type { Project } from '@leyline/schema';
 import { downloadJsonText } from '../../../shared/lib/download';
 import { errorLabel } from '../../../shared/lib/workbench-labels';
 import {
+  computeTimelineDurationMs,
   editTimelineRecord,
-  nextStateOverrideId,
-  projectTimelineView,
-  removeStateOverride,
+  projectActorStates,
+  projectTimelineBuffBars,
   runBatchCloneSelection,
   runBatchDeleteSelection,
   runBatchShiftSelection,
-  runDeleteRecord,
   runMoveRecord,
-  updateStateOverride,
-  upsertStateOverrideInterval,
   type ProjectedBuffBar,
   type ProjectedStateItem,
   type TimelineRecordEdit,
+  type TimelineStateOverrideEdit,
 } from '../domain';
 import {
   editProjectBuff,
@@ -26,7 +23,7 @@ import {
   type TimelineBatchContext,
   type TimelineProjectBuffEdit,
 } from '../../../entities/project/timeline';
-import type { TimelineStateOverrideEdit } from '../inspector/TimelineStateInspector.vue';
+import { applyTimelineStateOverrideEdit, createTimelineBatchContext } from './timeline-command-context';
 import { useTimelineEditorStore } from '../../../entities/project/stores/timeline-editor';
 import { useTimelineProjectStore } from '../../../entities/project/stores/timeline-project';
 import { useTimelineLoaderStore } from '../../../entities/project/stores/timeline-loader';
@@ -57,27 +54,24 @@ function createWorkspaceSelection(
     project.value.buffs?.find(entry => entry.id === selectedId.value),
   );
 
-  const projectedFullView = computed(() => {
+  const buffProjection = computed(() => {
     if (axisEditorStore.selectedIds.length > 1 || selected.value) return null;
-    if (!axisEditorStore.selectedBuffBarId && !buffEntryForSelection.value && !axisEditorStore.selectedStateItemId) return null;
-    return projectTimelineView(
-      project.value,
-      axisStore.projectionResult,
-      axisEditorStore.customDurations,
-      undefined,
-      { showPermanentBuffs: true },
-    );
+    if (!axisEditorStore.selectedBuffBarId && !buffEntryForSelection.value) return null;
+    return projectTimelineBuffBars(project.value, result.value, {
+      showPermanentBuffs: true,
+      customDurations: axisEditorStore.customDurations,
+    });
   });
 
   const selectedBuffBar = computed<ProjectedBuffBar | undefined>(() => {
-    const view = projectedFullView.value;
+    const view = buffProjection.value;
     if (!view) return undefined;
     const barId = axisEditorStore.selectedBuffBarId;
     const buffEntry = buffEntryForSelection.value;
     if (!barId && !buffEntry) return undefined;
     const allBars = [
       ...view.globalBuffs,
-      ...[...view.byActor.values()].flatMap(lane => lane.buffs),
+      ...[...view.byActor.values()].flat(),
     ];
     if (barId) {
       const exact = allBars.find(bar => bar.id === barId);
@@ -89,12 +83,13 @@ function createWorkspaceSelection(
   });
 
   const selectedStateItem = computed<ProjectedStateItem | undefined>(() => {
-    const view = projectedFullView.value;
-    if (!view || selectedBuffBar.value) return undefined;
+    if (axisEditorStore.selectedIds.length > 1 || selected.value || selectedBuffBar.value) return undefined;
     const stateId = axisEditorStore.selectedStateItemId;
     if (!stateId) return undefined;
-    for (const lane of view.byActor.values()) {
-      const found = lane.states.find(item => item.id === stateId);
+    const durationMs = computeTimelineDurationMs(project.value, result.value, axisEditorStore.customDurations);
+    for (const actor of project.value.candidate.actors) {
+      const { items } = projectActorStates(project.value, result.value, actor.id, durationMs);
+      const found = items.find(item => item.id === stateId);
       if (found) return found;
     }
     return undefined;
@@ -294,70 +289,22 @@ function createWorkspaceInspectorCommands(
   }
 
   function editInspectorState(edit: TimelineStateOverrideEdit) {
-    if (axisEditorStore.lockedLayers.state) {
-      axisEditorStore.statusHint = '已取消操作：状态层已锁定';
-      inspectorRevision.value++;
-      return;
-    }
     try {
-      if (edit.kind === 'create') {
-        let createdId = '';
-        axisStore.command(draft => {
-          createdId = nextStateOverrideId(draft);
-          const startMs = Math.max(0, Math.round(edit.startMs));
-          const endMs = Math.max(startMs + 1, Math.round(edit.endMs));
-          upsertStateOverrideInterval(draft, {
-            id: createdId,
-            actor: edit.actor,
-            stateKey: edit.stateKey,
-            startMs,
-            endMs,
-            value: edit.value,
-          });
-        }, { skipSpawn: true, skipBuffSpawn: true });
-        if (createdId) {
-          axisStore.actorId = edit.actor;
-          axisStore.selectedId = '';
-          axisEditorStore.selectStateItem(`state-override:${createdId}`);
-        }
-        axisEditorStore.statusHint = '已更新角色状态';
-      } else if (edit.kind === 'update') {
-        axisStore.command(draft => {
-          updateStateOverride(draft, edit.id, edit.patch);
-        }, { skipSpawn: true, skipBuffSpawn: true });
-      } else if (edit.kind === 'delete') {
-        axisStore.command(draft => {
-          removeStateOverride(draft, edit.id);
-        }, { skipSpawn: true, skipBuffSpawn: true });
-        axisEditorStore.clearStateItemSelection();
-        axisEditorStore.statusHint = '已删除状态区间';
-      }
+      const outcome = applyTimelineStateOverrideEdit(axisStore, axisEditorStore, edit, {
+        createdMessage: '已更新角色状态',
+        deletedMessage: '已删除状态区间',
+      });
+      if (outcome.status === 'locked') inspectorRevision.value++;
     } catch (cause) {
       showInspectorError(cause);
     }
-  }
-
-  function batchContext(): TimelineBatchContext {
-    return {
-      project: axisStore.project,
-      selectedIds: axisEditorStore.selectedIds.length ? axisEditorStore.selectedIds : axisStore.selectedId ? [axisStore.selectedId] : [],
-      lockedLayers: axisEditorStore.lockedLayers,
-      customDurations: axisEditorStore.customDurations,
-      timing: axisStore.project.timing,
-      command: (edit: (draft: Project) => void, options?: { skipBuffSpawn?: boolean }) =>
-        axisStore.command(edit, { alreadyExpanded: true, ...options }),
-      applySelection: (ids: string[], activeId?: string) => {
-        axisEditorStore.setSelection(ids);
-        selectedId.value = activeId ?? ids[0] ?? '';
-      },
-    };
   }
 
   function runInspectorBatch(
     run: (ctx: TimelineBatchContext) => { status: string; message: string },
   ) {
     try {
-      const outcome = run(batchContext());
+      const outcome = run(createTimelineBatchContext(axisStore, axisEditorStore));
       if (outcome.message) axisEditorStore.statusHint = outcome.message;
       if (outcome.status === 'conflict') showInspectorError(new Error(outcome.message));
       if (outcome.status === 'locked') inspectorRevision.value++;
@@ -378,13 +325,11 @@ function createWorkspaceInspectorCommands(
     }
     const buff = axisStore.project.buffs?.find(entry => entry.id === id);
     if (buff) {
-      const view = projectTimelineView(
-        axisStore.project,
-        axisStore.projectionResult,
-        axisEditorStore.customDurations,
-      );
-      const bar = [...view.byActor.values()]
-        .flatMap(lane => lane.buffs)
+      const buffView = projectTimelineBuffBars(axisStore.project, axisStore.projectionResult, {
+        customDurations: axisEditorStore.customDurations,
+      });
+      const bar = [...buffView.byActor.values()]
+        .flat()
         .find(entry => entry.meta.isConfirmedRecord && entry.recordId === buff.id);
       axisEditorStore.setLayerVisible('buffs', true);
       if (bar) axisEditorStore.selectBuffBar(bar.id, [buff.id]);
@@ -399,7 +344,7 @@ function createWorkspaceInspectorCommands(
     const prevSelectedId = selectedId.value;
     const keepSelection = Boolean(prevSelectedId && prevSelectedId !== id);
     axisEditorStore.clearBuffBarSelection();
-    runInspectorBatch(ctx => runDeleteRecord(ctx, id));
+    runInspectorBatch(ctx => runBatchDeleteSelection({ ...ctx, selectedIds: [id] }));
     if (keepSelection && axisStore.project.timeline.some(entry => entry.id === prevSelectedId)) {
       selectedId.value = prevSelectedId;
       axisEditorStore.setSelection([prevSelectedId]);

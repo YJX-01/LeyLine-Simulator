@@ -3,6 +3,7 @@ export {
   buildGenericInspectorLabel,
   countNormalComboSteps,
   extractComboStep,
+  formatActionDefinitionBadge,
   genericBurstOptionLabel,
   genericChargedOptionLabel,
   genericPlungeOptionLabel,
@@ -25,7 +26,6 @@ export type {
 } from './timeline-action-types';
 export {
   addQuickAction,
-  formatActionVariantBadge,
   newTimelineTiming,
   type QuickActionKind,
 } from './timeline-actions';
@@ -89,7 +89,6 @@ export {
   removeTimelineBuffsForActor,
   resolveGlobalBuffLabel,
   resolveTimelineBuff,
-  ungroupTimelineBuff,
   type TimelineProjectBuffEdit,
 } from './buff-edit';
 export {
@@ -123,7 +122,6 @@ export {
 } from './hit-diagnosis';
 export {
   collectPointEffectValues,
-  formatContributionAmount,
   type TimelineDamageDiagnosis,
   type TimelineRecord,
 } from './inspector-format';

@@ -5,6 +5,7 @@ import { DEFAULT_PROJECT_TIMING, definitionKey, type Project, type ProjectTiming
 import { createTimelineContextMenuHandlers, type ActiveContextMenu } from '../composables/context-menu-handlers';
 import { createTimelineEditorRecordActions } from '../composables/editor-record-actions';
 import { createTimelineEditorStateBuffActions } from '../composables/editor-state-buff-actions';
+import { createTimelineBatchContext } from '../composables/timeline-command-context';
 import {
   createTimelineKeydownHandler,
   handlePointerClickRelease,
@@ -18,7 +19,7 @@ import {
   listActorStateVariables,
   projectTimelineView,
 } from '../domain';
-import type { TimelineBatchContext, TimelineTimeRange } from '../../../entities/project/timeline';
+import type { TimelineTimeRange } from '../../../entities/project/timeline';
 import { useTimelineEditorStore } from '../../../entities/project/stores/timeline-editor';
 import { useTimelineProjectStore } from '../../../entities/project/stores/timeline-project';
 import { useTimelinePreferencesStore } from '../../../entities/project/stores/timeline-preferences';
@@ -218,27 +219,12 @@ function fitScale() {
 }
 
 const session = { axis, editor, preferences, feedback: { error, statusHint } };
+const batchContext = () => createTimelineBatchContext(axis, editor);
 
-function batchContext(): TimelineBatchContext {
-  return {
-    project: axis.project,
-    selectedIds: editor.selectedIds.length ? editor.selectedIds : axis.selectedId ? [axis.selectedId] : [],
-    lockedLayers: editor.lockedLayers,
-    customDurations: editor.customDurations,
-    timing: axis.project.timing,
-    command: (edit: (draft: Project) => void, cmdOptions?: { skipSpawn?: boolean; skipBuffSpawn?: boolean }) =>
-      axis.command(edit, { alreadyExpanded: true, ...cmdOptions }),
-    applySelection: (ids: string[], activeId?: string) => {
-      editor.setSelection(ids);
-      axis.selectedId = activeId ?? ids[0] ?? '';
-    },
-  };
-}
-
-const stateBuffActions = createTimelineEditorStateBuffActions({ session, projection, batchContext });
+const stateBuffActions = createTimelineEditorStateBuffActions({ session, projection });
 const recordActions = createTimelineEditorRecordActions({
   session,
-  selection: { effectiveProjectTiming, activeActorActionPalette, onFieldActorId, selectedSkillId, hitIndex },
+  selection: { onFieldActorId, selectedSkillId, hitIndex },
   batchContext,
   deleteSelectedStateOverride: stateBuffActions.deleteSelectedStateOverride,
 });

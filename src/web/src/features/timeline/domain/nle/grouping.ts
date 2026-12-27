@@ -1,7 +1,6 @@
 import { clonePlain, createDefaultEnemy } from '@leyline/engine';
 import {
   DEFAULT_COMBAT_BASELINE,
-  projectSchema,
   type Project,
   type ProjectTimingSettings,
   type TimelineBuff,
@@ -13,13 +12,23 @@ import {
   clampTimeMs,
   collectBlockedLayers,
   newTimelineTiming,
-  recordLayerOf,
-  type BatchCommandStatus,
   type EditableLayerId,
-  type TimelineBatchContext,
   type TimelineEditImpact,
 } from '../../../../entities/project/timeline';
-import { editTimelineRecord, type TimelineRecordEdit } from '../editing/record-edit';
+
+/**
+ * Clones mutable timeline, objective, buffs, and timing fields for NLE dry-runs while sharing
+ * immutable heavy subtrees (`candidate`, `actionStates`, `reactionRules`, etc.) by reference.
+ */
+export function cloneTimelineMutableProject(project: Project): Project {
+  return {
+    ...project,
+    timeline: clonePlain(project.timeline),
+    objective: clonePlain(project.objective),
+    ...(project.buffs !== undefined ? { buffs: clonePlain(project.buffs) } : {}),
+    ...(project.timing !== undefined ? { timing: clonePlain(project.timing) } : {}),
+  };
+}
 
 export function createProjectFromTeam(
   teamName: string,
@@ -253,41 +262,4 @@ export function applyTimelineSnapshot(project: Project, validated: Project): voi
   project.objective = validated.objective;
   if (validated.buffs !== undefined) project.buffs = validated.buffs;
   else delete project.buffs;
-}
-
-function applyTimingOverride(
-  project: Project,
-  id: string,
-  edit: Extract<TimelineRecordEdit, { field: 'durationOverrideMs' | 'resetTimeOverride' }>,
-) {
-  const draft: Project = clonePlain(project);
-  editTimelineRecord(draft, id, edit);
-  applyTimelineSnapshot(project, projectSchema.parse(draft));
-  return true;
-}
-
-export function updateActionDurationOverride(
-  project: Project,
-  recordId: string,
-  durationOverrideMs: number | undefined,
-): boolean {
-  const target = project.timeline.find(entry => entry.id === recordId);
-  if (!target || recordLayerOf(target) !== 'action') return false;
-  const value = durationOverrideMs === undefined ? undefined : clampTimeMs(durationOverrideMs);
-  return target.durationOverrideMs !== value && applyTimingOverride(project, recordId, { field: 'durationOverrideMs', value });
-}
-
-export function runUpdateProjectTiming(
-  ctx: Pick<TimelineBatchContext, 'project' | 'lockedLayers' | 'command'>,
-  next: ProjectTimingSettings,
-) {
-  const nextTiming: ProjectTimingSettings = { ...next, delaysMs: { ...next.delaysMs } };
-  ctx.command(draft => {
-    draft.timing = nextTiming;
-  }, { skipSpawn: true, skipBuffSpawn: true });
-  return {
-    status: 'applied' as BatchCommandStatus,
-    blockedLayers: [] as EditableLayerId[],
-    message: `已保存当前轴操作延迟设置（${next.mode === 'optimal' ? '理论 0ms' : '实战延迟'}）`,
-  };
 }

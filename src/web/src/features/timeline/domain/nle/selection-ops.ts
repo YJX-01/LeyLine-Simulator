@@ -1,8 +1,5 @@
 import { clonePlain, spawnActionChildren, spawnBuffsForRecords } from '@leyline/engine';
-import {
-  projectSchema,
-  type Project,
-} from '@leyline/schema';
+import type { Project } from '@leyline/schema';
 import { removeTimelineRecord } from '../../../../entities/combat/project/mutations';
 import {
   addQuickAction,
@@ -23,6 +20,8 @@ import {
 } from '../../../../entities/project/timeline';
 import { copyTimelineRecords } from './clipboard';
 import {
+  applyTimelineSnapshot,
+  cloneTimelineMutableProject,
   collectDerivedDescendantRecordIds,
   enforceDependentOrder,
   planDeleteRecordsImpact,
@@ -336,22 +335,21 @@ export function runQuickAddAction(
     };
   }
   const effectiveTiming = ctx.timing;
-  const snapshot = clonePlain(ctx.project);
-  if (effectiveTiming) snapshot.timing = effectiveTiming;
-  const result = addQuickAction(snapshot, params, holdDurationMs);
-  const createdRecord = snapshot.timeline.find(entry => entry.id === result.recordId);
-  const spawnDisabled = (effectiveTiming ?? snapshot.timing)?.autoExpand === false;
+  const scratch = cloneTimelineMutableProject(ctx.project);
+  if (effectiveTiming) scratch.timing = clonePlain(effectiveTiming);
+  const result = addQuickAction(scratch, params, holdDurationMs);
+  const createdRecord = scratch.timeline.find(entry => entry.id === result.recordId);
+  const spawnDisabled = (effectiveTiming ?? scratch.timing)?.autoExpand === false;
   if (createdRecord?.kind === 'action' && !spawnDisabled) {
-    spawnActionChildren(snapshot, [result.recordId], {
+    spawnActionChildren(scratch, [result.recordId], {
       ...(effectiveTiming ? { timing: effectiveTiming } : {}),
-      spawnBuffs: Array.isArray(snapshot.buffs),
+      spawnBuffs: Array.isArray(scratch.buffs),
     });
-  } else if (createdRecord?.kind === 'action' && Array.isArray(snapshot.buffs)) {
-    spawnBuffsForRecords(snapshot, [result.recordId]);
+  } else if (createdRecord?.kind === 'action' && Array.isArray(scratch.buffs)) {
+    spawnBuffsForRecords(scratch, [result.recordId]);
   }
-  const validated = projectSchema.parse(snapshot);
   const impact = emptyImpact();
-  collectTimelineDiffAgainstLocks(ctx.project, validated, ctx.lockedLayers, impact, 'expanded');
+  collectTimelineDiffAgainstLocks(ctx.project, scratch, ctx.lockedLayers, impact, 'expanded');
   if (impact.blockedIds.size > 0) {
     return {
       status: 'locked',
@@ -359,28 +357,11 @@ export function runQuickAddAction(
       message: formatLockedLayerMessage(impact.blockedLayers, true),
     };
   }
-  ctx.command(draft => {
-    if (validated.timing) draft.timing = validated.timing;
-    else delete draft.timing;
-    draft.timeline = validated.timeline;
-    draft.objective = validated.objective;
-    if (validated.buffs !== undefined) draft.buffs = validated.buffs;
-    else delete draft.buffs;
-  }, { skipSpawn: true, skipBuffSpawn: true });
+  ctx.command(draft => applyTimelineSnapshot(draft, scratch), { skipSpawn: true, skipBuffSpawn: true });
   return {
     status: 'applied',
     result,
     blockedLayers: [],
     message: result.notice ?? '',
   };
-}
-
-export function runDeleteRecord(
-  ctx: TimelineBatchContext,
-  recordId: string,
-) {
-  return runBatchDeleteSelection({
-    ...ctx,
-    selectedIds: [recordId],
-  });
 }

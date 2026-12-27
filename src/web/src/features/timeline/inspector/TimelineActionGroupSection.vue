@@ -20,6 +20,7 @@ const emit = defineEmits<{
   'append-derived-hit': [hitId: string];
   'jump-record': [id: string];
   ungroup: [id: string];
+  'ungroup-buff': [id: string];
   remove: [id: string];
 }>();
 
@@ -280,7 +281,7 @@ function handleAppendDerivedHit() {
               data-accent="hydro"
               :disabled="locked"
               :aria-label="`解除子增益 ${buff.label} 组合`"
-              @click="emit('ungroup', buff.id)"
+              @click="emit('ungroup-buff', buff.id)"
             >
               移出组
             </button>

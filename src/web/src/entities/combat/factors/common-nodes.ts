@@ -159,6 +159,7 @@ function findScalingTermsFromTrace(
   }];
 }
 
+const SCALAR_NUMERIC_TARGETS = new Set(['actorEndureDelta', 'lohenWillLimit']);
 const MULTIPLIER_TARGETS = new Set(['lohenWillGainMultiplier', 'incomingPoiseDamageMultiplier']);
 const SPECIAL_ROW_FORMATS: Record<string, (value: number) => string | undefined> = {
   aimChargeInstant: v => (v === 1 ? '本次免蓄力' : undefined),
@@ -167,19 +168,37 @@ const SPECIAL_ROW_FORMATS: Record<string, (value: number) => string | undefined>
   confirmedSkillChargesRestored: v => `${damageNumber(v)} 次`,
 };
 
+export function formatEffectValue(
+  targetId: string,
+  value: number,
+  unit?: string,
+  options?: { signed?: boolean },
+): string {
+  const target = targetId.replace(/^attribute\./, '');
+  const signed = options?.signed === true;
+  if (signed) {
+    if (target === 'aimChargeInstant' && value === 1) return '免蓄力';
+  } else {
+    const special = SPECIAL_ROW_FORMATS[target]?.(value);
+    if (special) return special;
+  }
+  if (unit === 'milliseconds') return `${damageNumber(value / 1000)} 秒`;
+  if (!Number.isFinite(value)) return '—';
+  if (target.endsWith('baseMultiplier') || target.endsWith('elevationFactor') || MULTIPLIER_TARGETS.has(target)) {
+    return `× ${damageNumber(value)}`;
+  }
+  const sign = signed && value > 0 ? '+' : '';
+  return unit === 'scalar' && !SCALAR_NUMERIC_TARGETS.has(target)
+    ? `${sign}${formatPercent(value)}`
+    : `${sign}${damageNumber(value)}`;
+}
+
 function buffRow(source: CalculatorBuff | undefined, modifierId: string, value: number | null, unit?: string): [string, string] | undefined {
   const modifier = source?.modifiers.find(entry => entry.id === modifierId);
   if (!source || !modifier) return;
   const label = buffShortName(source);
   const name = `${source.source === label ? label : `${source.source} / ${label}`} ${buffTargetLabel(modifier.target)}`;
-  const target = modifier.target.replace(/^attribute\./, '');
-  if (value != null) {
-    const special = SPECIAL_ROW_FORMATS[target]?.(value);
-    if (special) return [name, special];
-    if (unit === 'milliseconds') return [name, `${damageNumber(value / 1000)} 秒`];
-    if (target.endsWith('baseMultiplier') || target.endsWith('elevationFactor') || MULTIPLIER_TARGETS.has(target)) return [name, `× ${damageNumber(value)}`];
-  }
-  return [name, unit === 'scalar' && !['actorEndureDelta', 'lohenWillLimit'].includes(target) ? formatPercent(value) : damageNumber(value)];
+  return [name, value == null ? '—' : formatEffectValue(modifier.target, value, unit)];
 }
 
 export function calculatorBuffReadouts(real: DamageResult | undefined, buffs: readonly CalculatorBuff[]) {

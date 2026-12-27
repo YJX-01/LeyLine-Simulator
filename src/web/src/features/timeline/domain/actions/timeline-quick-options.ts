@@ -79,6 +79,76 @@ export function resolveBuildBuffDisplayName(
 const scopeTextMap: Record<BuffRecipientScope, string> = {
   owner: '自身', team: '全队', 'on-field': '前台', target: '怪物', specific: '特定',
 };
+const CAST_CATEGORY_LABELS = { normal: '普通攻击', skill: '元素战技', burst: '元素爆发' } as const;
+
+export function resolveTimelineGrantIcon(
+  grant: ReturnType<typeof grantedBuildEffects>[number],
+  character: NonNullable<Project['candidate']['actors'][number]['build']>['character'],
+  options: { isGlobal: boolean; globalKind?: 'resonance' | 'gleam' | 'field' | 'scene'; refId: string },
+): CalculatorBuff['icon'] {
+  if (options.isGlobal) {
+    if (grant.field || options.globalKind === 'field') return { kind: 'elements', id: 'cryo' };
+    const resElement = (grant.resonance || options.globalKind === 'resonance')
+      ? /^resonance\.(pyro|hydro|cryo|dendro|geo|anemo|electro)\b/.exec(options.refId)?.[1]
+      : undefined;
+    return resElement ? { kind: 'elements', id: resElement } : { kind: 'buffs', id: 'crystal-link-all' };
+  }
+  const portrait = character.derivedFrom?.id ?? character.id;
+  if (grant.entity.kind === 'weapon-definition') return { kind: 'weapons', id: grant.entity.id };
+  if (grant.entity.kind === 'artifact-set-definition') return { kind: 'artifacts', id: grant.entity.id };
+  if (grant.constellation) return { kind: 'constellations', id: `${portrait}-c${grant.constellation.rank}` };
+  if (grant.passive) return { kind: 'skills', id: `${portrait}-passive${character.passives.indexOf(grant.passive) + 1}` };
+  if (grant.talent) return { kind: 'skills', id: `${portrait}-combat${{ normal: 1, skill: 2, burst: 3 }[grant.talent.category]}` };
+  return { kind: 'characters', id: portrait };
+}
+
+export function describeTimelineGrantNote(
+  grant: ReturnType<typeof grantedBuildEffects>[number],
+  character: NonNullable<Project['candidate']['actors'][number]['build']>['character'],
+  controls: ReturnType<typeof calculatorEffectControls>,
+  options: {
+    isGlobal: boolean;
+    formulaHint?: string;
+    resonance?: string;
+    gleam?: string;
+    cardNote?: string;
+  },
+): string | undefined {
+  const { effect, entity } = grant;
+  let autoNoteBase: string;
+  if (options.isGlobal) {
+    autoNoteBase = describeBuffAutoNote(effect, entity, {
+      resonance: options.resonance,
+      gleam: options.gleam,
+      hasStacks: Boolean(controls.stacks),
+    });
+  } else {
+    const castSelectors = effect.trigger.kind === 'event'
+      ? buffEventSelectors(effect.trigger.selector).filter(branch => branch.kinds.includes('action') && !branch.observation)
+      : [];
+    const matchedCastSkills = castSelectors.length
+      ? character.talents.filter(t =>
+        castSelectors.some(branch =>
+          (!branch.skillIds || branch.skillIds.includes(t.id))
+          && (!branch.categories || branch.categories.includes(t.category)),
+        ),
+      )
+      : [];
+    const castCategoryLabels = [...new Set(matchedCastSkills.map(t => CAST_CATEGORY_LABELS[t.category]))];
+    autoNoteBase = describeBuffAutoNote(effect, entity, {
+      castSkillName: matchedCastSkills.length === 1 ? matchedCastSkills[0].name : undefined,
+      castCategories: matchedCastSkills.length > 1 ? castCategoryLabels : undefined,
+      hp: controls.hp,
+      resonance: options.resonance,
+      gleam: options.gleam,
+      hasStacks: Boolean(controls.stacks),
+    });
+  }
+  const autoNote = options.formulaHint && !autoNoteBase.includes(options.formulaHint)
+    ? (autoNoteBase ? `${options.formulaHint}；${autoNoteBase}` : options.formulaHint)
+    : autoNoteBase;
+  return options.cardNote || autoNote || undefined;
+}
 
 function appendGlobalTimelineBuffChoices(
   project: Project,
@@ -147,11 +217,11 @@ function appendGlobalTimelineBuffChoices(
     const controls = calculatorEffectControls(effect, entity.calculation.bundle, ownerId, ownerId, ownerId);
     const durationMs = effect.lifetime.kind === 'interval' ? effect.lifetime.durationMs : undefined;
     const scope: BuffRecipientScope = effect.recipient.role === 'target' ? 'target' : 'team';
-    const note = describeBuffAutoNote(effect, entity, {
+    const note = describeTimelineGrantNote(grant, build.character, controls, {
+      isGlobal: true,
       resonance: globalKind === 'resonance' ? globalName : undefined,
       gleam: globalKind === 'gleam' ? globalName : undefined,
-      hasStacks: Boolean(controls.stacks),
-    }) || undefined;
+    });
 
     const existing = grouped.get(key);
     if (existing) {
@@ -168,10 +238,7 @@ function appendGlobalTimelineBuffChoices(
       continue;
     }
 
-    const resElement = globalKind === 'resonance' ? /^resonance\.(pyro|hydro|cryo|dendro|geo|anemo|electro)\b/.exec(ref.id)?.[1] : undefined;
-    const icon: CalculatorBuff['icon'] = globalKind === 'field'
-      ? { kind: 'elements', id: 'cryo' }
-      : globalKind === 'resonance' && resElement ? { kind: 'elements', id: resElement } : { kind: 'buffs', id: 'crystal-link-all' };
+    const icon = resolveTimelineGrantIcon(grant, build.character, { isGlobal: true, globalKind, refId: ref.id });
     const originTag = globalKind === 'field'
       ? (ref.id === 'reaction.superconduct.physical-resistance' ? '反应' : '领域')
       : globalKind === 'resonance' ? '共鸣' : '满辉';
@@ -230,7 +297,6 @@ export function buildTimelineBuffChoices(
     const actorName = actor.name ?? build.character.identity.name;
     const isOwner = actor.id === effectiveActorId;
     const character = build.character;
-    const portrait = character.derivedFrom?.id ?? character.id;
 
     for (const grant of grantedBuildEffects(build)) {
       const { effect, entity } = grant;
@@ -256,27 +322,11 @@ export function buildTimelineBuffChoices(
       const durationMs = effect.lifetime.kind === 'interval' ? effect.lifetime.durationMs : undefined;
       const isHandoff = isFieldHandoff(effect);
 
-      const castSelectors = isEvent && effect.trigger.kind === 'event'
-        ? buffEventSelectors(effect.trigger.selector).filter(branch => branch.kinds.includes('action') && !branch.observation)
-        : [];
-      const matchedCastSkills = castSelectors.length
-        ? character.talents.filter(t =>
-          castSelectors.some(branch =>
-            (!branch.skillIds || branch.skillIds.includes(t.id))
-            && (!branch.categories || branch.categories.includes(t.category)),
-          ),
-        )
-        : [];
-      const castCategoryLabels = [...new Set(matchedCastSkills.map(t => ({ normal: '普通攻击', skill: '元素战技', burst: '元素爆发' }[t.category])))];
-      const autoNoteBase = describeBuffAutoNote(effect, entity, {
-        castSkillName: matchedCastSkills.length === 1 ? matchedCastSkills[0].name : undefined,
-        castCategories: matchedCastSkills.length > 1 ? castCategoryLabels : undefined,
-        hp: controls.hp,
-        hasStacks: Boolean(controls.stacks),
+      const note = describeTimelineGrantNote(grant, character, controls, {
+        isGlobal: false,
+        formulaHint: part.autoScale?.formulaHint,
+        cardNote: card?.note,
       });
-      const formulaHint = part.autoScale?.formulaHint;
-      const autoNote = formulaHint && !autoNoteBase.includes(formulaHint) ? (autoNoteBase ? `${formulaHint}；${autoNoteBase}` : formulaHint) : autoNoteBase;
-      const note = card?.note || autoNote || undefined;
 
       const existing = grouped.get(key);
       if (existing) {
@@ -296,14 +346,7 @@ export function buildTimelineBuffChoices(
       }
 
       const { label, originLabel, originTag, originKind } = resolveBuildBuffDisplayName(grant, actorName);
-      const icon: CalculatorBuff['icon'] = entity.kind === 'weapon-definition'
-        ? { kind: 'weapons', id: entity.id }
-        : entity.kind === 'artifact-set-definition'
-          ? { kind: 'artifacts', id: entity.id }
-          : grant.constellation ? { kind: 'constellations', id: `${portrait}-c${grant.constellation.rank}` }
-            : grant.passive ? { kind: 'skills', id: `${portrait}-passive${character.passives.indexOf(grant.passive) + 1}` }
-              : grant.talent ? { kind: 'skills', id: `${portrait}-combat${{ normal: 1, skill: 2, burst: 3 }[grant.talent.category]}` }
-                : { kind: 'characters', id: portrait };
+      const icon = resolveTimelineGrantIcon(grant, character, { isGlobal: false, refId: ref.id });
       const officialName = grant.passive?.name ?? grant.constellation?.name ?? grant.talent?.name ?? originLabel;
       grouped.set(key, {
         option: {

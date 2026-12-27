@@ -264,7 +264,7 @@ export function moveTimelineBuff(project: Project, id: string, nextStartMs: numb
   return true;
 }
 
-export function ungroupTimelineBuff(project: Project, id: string): boolean {
+function ungroupTimelineBuff(project: Project, id: string): boolean {
   const entry = project.buffs?.find(item => item.id === id);
   if (!entry || entry.parentId === undefined) return false;
   delete entry.parentId;

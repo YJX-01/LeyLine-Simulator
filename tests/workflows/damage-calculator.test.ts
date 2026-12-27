@@ -77,7 +77,6 @@ import {
   createEmptyProject,
   removeProjectActor,
 } from '../../src/web/src/entities/combat/project/mutations';
-import { addStateOverride } from '../../src/web/src/features/timeline/domain';
 import {
   deleteSavedDamage,
   deleteSavedDamageByAccount,
@@ -577,8 +576,8 @@ describe('calculator workflow, conditions, and pinned baseline', () => {
       value: { kind: 'boolean' as const, value: true },
     };
     stateProj.stateOverrides = [baseOverride];
-    expect(() => addStateOverride(stateProj, { ...baseOverride, id: 'overlap', startMs: 1500, endMs: 2500 })).toThrow();
-    expect(() => addStateOverride(stateProj, { ...baseOverride, id: 'missing', actor: 'no-actor' })).toThrow();
+    expect(projectSchema.safeParse({ ...stateProj, stateOverrides: [...stateProj.stateOverrides, { ...baseOverride, id: 'overlap', startMs: 1500, endMs: 2500 }] }).success).toBe(false);
+    expect(projectSchema.safeParse({ ...stateProj, stateOverrides: [...stateProj.stateOverrides, { ...baseOverride, id: 'missing', actor: 'no-actor' }] }).success).toBe(false);
     putHitFact(stateProj.timeline[0].damage!.facts ??= [], { kind: 'actor', id: actorB }, 'onField', { kind: 'boolean', value: true });
     expect(evaluateDamage(kaeya, stateProj.timeline[0].damage, undefined).status).toBe('invalid');
     expect(subjectFacts(stateProj.timeline[0].damage!.facts, { kind: 'actor', id: actorB })?.onField?.value).toEqual({ kind: 'boolean', value: true });

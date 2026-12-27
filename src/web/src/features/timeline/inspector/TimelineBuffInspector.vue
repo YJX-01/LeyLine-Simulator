@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, useId, watch } from 'vue';
 import type { Value } from '@leyline/schema';
-import type { TimelineBuffInspection, TimelineRecordEdit } from '../domain';
+import type { TimelineBuffInspection } from '../domain';
 import {
   cursorInputStep,
   formatCursorInputValue,
@@ -30,7 +30,6 @@ const props = withDefaults(defineProps<{
 });
 
 const emit = defineEmits<{
-  edit: [id: string, edit: TimelineRecordEdit];
   'buff-edit': [edit: TimelineProjectBuffEdit];
   'move-time': [id: string, timeMs: number];
 }>();

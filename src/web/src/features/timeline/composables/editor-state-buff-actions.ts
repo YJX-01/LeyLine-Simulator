@@ -3,12 +3,7 @@ import type { Enemy, ProjectTimingSettings, Value } from '@leyline/schema';
 import type { QuickBuffOption } from '../../../entities/combat';
 import {
   defaultOverrideValueForVariable,
-  nextStateOverrideId,
   prepareProjectFromTeam,
-  removeStateOverride,
-  runUpdateProjectTiming,
-  updateStateOverride,
-  upsertStateOverrideInterval,
   type ActorStateVariableOption,
   type ProjectedBuffBar,
   type ProjectedStateItem,
@@ -18,8 +13,8 @@ import {
   addTimelineBuff,
   editProjectBuff,
   sortTimelineRecords,
-  type TimelineBatchContext,
 } from '../../../entities/project/timeline';
+import { applyTimelineStateOverrideEdit } from './timeline-command-context';
 import { addFieldChange, addParticlePickup } from '../../../entities/combat/project/mutations';
 import type { SavedTeam } from '../../../entities/account/stores/saved-teams';
 import {
@@ -79,10 +74,12 @@ function createEnergyAndTimingHandlers(ctx: Parameters<typeof createTimelineEdit
 
   function handleSaveProjectTiming(next: ProjectTimingSettings) {
     try {
-      const outcome = runUpdateProjectTiming(ctx.batchContext(), next);
-      if (outcome.status === 'conflict') error.value = outcome.message;
-      else if (outcome.status === 'applied') error.value = '';
-      if (outcome.message) statusHint.value = outcome.message;
+      const nextTiming: ProjectTimingSettings = { ...next, delaysMs: { ...next.delaysMs } };
+      axis.command(draft => {
+        draft.timing = nextTiming;
+      }, { skipSpawn: true, skipBuffSpawn: true });
+      error.value = '';
+      statusHint.value = `已保存当前轴操作延迟设置（${next.mode === 'optimal' ? '理论 0ms' : '实战延迟'}）`;
     } catch (cause) {
       error.value = cause instanceof Error ? cause.message : '保存操作延迟设置失败。';
     }
@@ -118,7 +115,6 @@ function createEnergyAndTimingHandlers(ctx: Parameters<typeof createTimelineEdit
 export function createTimelineEditorStateBuffActions(ctx: {
   session: TimelineEditorSession;
   projection: ComputedRef<TimelineProjection>;
-  batchContext: () => TimelineBatchContext;
 }) {
   const { axis, editor, feedback } = ctx.session;
   const { error, statusHint } = feedback;
@@ -228,27 +224,12 @@ export function createTimelineEditorStateBuffActions(ctx: {
   }
 
   function handleCreateStateOverride(payload: { actor: string; stateKey: string; startMs: number; endMs: number; value: Value }) {
-    if (editor.lockedLayers.state) {
-      statusHint.value = '已取消操作：状态层已锁定';
-      return;
-    }
     try {
-      let createdId = '';
-      const startMs = Math.max(0, Math.round(payload.startMs));
-      const endMs = Math.max(startMs + 1, Math.round(payload.endMs));
-      axis.command(draft => {
-        createdId = nextStateOverrideId(draft);
-        upsertStateOverrideInterval(draft, { id: createdId, actor: payload.actor, stateKey: payload.stateKey, startMs, endMs, value: payload.value });
-      }, { skipSpawn: true, skipBuffSpawn: true });
-      editor.setLayerVisible('state', true);
-      editor.setFocusLayer('state');
-      if (createdId) {
-        axis.actorId = payload.actor;
-        axis.selectedId = '';
-        editor.selectStateItem(`state-override:${createdId}`);
-      }
-      statusHint.value = '已添加状态';
-      error.value = '';
+      const outcome = applyTimelineStateOverrideEdit(axis, editor, { kind: 'create', ...payload }, {
+        focusStateLayer: true,
+        createdMessage: '已添加状态',
+      });
+      if (outcome.status === 'applied') error.value = '';
     } catch (cause) {
       error.value = cause instanceof Error ? cause.message : '无法添加状态。';
     }
@@ -278,9 +259,7 @@ export function createTimelineEditorStateBuffActions(ctx: {
       const existing = axis.project.stateOverrides?.find(entry => entry.id === item.overrideId);
       if (!existing) return;
       try {
-        axis.command(draft => {
-          updateStateOverride(draft, existing.id, range);
-        }, { skipSpawn: true, skipBuffSpawn: true });
+        applyTimelineStateOverrideEdit(axis, editor, { kind: 'update', id: existing.id, patch: range }, { checkLocked: false });
         error.value = '';
       } catch (cause) {
         error.value = cause instanceof Error ? cause.message : failureLabel;
@@ -316,16 +295,9 @@ export function createTimelineEditorStateBuffActions(ctx: {
 
   function deleteSelectedStateOverride(): boolean {
     if (!editor.selectedStateItemId.startsWith('state-override:')) return false;
-    if (editor.lockedLayers.state) {
-      statusHint.value = '已取消操作：状态层已锁定';
-      return false;
-    }
     const overrideId = editor.selectedStateItemId.slice('state-override:'.length);
-    axis.command(draft => {
-      removeStateOverride(draft, overrideId);
-    }, { skipSpawn: true, skipBuffSpawn: true });
-    editor.clearStateItemSelection();
-    statusHint.value = '已删除状态';
+    const outcome = applyTimelineStateOverrideEdit(axis, editor, { kind: 'delete', id: overrideId }, { deletedMessage: '已删除状态' });
+    if (outcome.status === 'locked') return false;
     error.value = '';
     return true;
   }

@@ -9,7 +9,8 @@ import {
   accountMainStats,
 } from '../../entities/account/model/account';
 import type { OptimizationCandidateView } from './types';
-import { damageNumber, formatExpected } from '../../entities/combat';
+import { formatExpected } from '../../entities/combat';
+import { damageNumber } from '../../shared/lib/formula-tree';
 
 export interface OptimizerSetOption {
   id: string;

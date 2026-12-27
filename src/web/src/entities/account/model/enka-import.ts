@@ -1,5 +1,5 @@
 import { clonePlain } from '@leyline/engine';
-import { enkaAvatarSchema, enkaResponseSchema } from '@leyline/schema';
+import { buildSchema, enkaAvatarSchema, enkaResponseSchema } from '@leyline/schema';
 import { weaponRefinementLimit, type ArtifactItem, type StatKey } from '@leyline/schema';
 import { getCharacter, getWeapon, getArtifactSet } from '@leyline/game-data';
 import mapping from 'virtual:leyline-display/enka-catalog';
@@ -14,7 +14,7 @@ import {
 } from './account';
 import { planShowcaseInventory } from './artifacts';
 import { ratioStat } from '../../../shared/lib/workbench-labels';
-import { createBuildSnapshot } from './loadouts';
+import { assembleBuildSnapshot } from './loadouts';
 
 const stats: Record<string, StatKey> = {
   HP: 'hp',
@@ -110,7 +110,7 @@ export async function previewEnkaImport(input:unknown,uid:string,account:LocalAc
       const revision = Number(/\.r(\d+)$/.exec(priorId ?? '')?.[1] ?? 0);
       const recordingId = priorId && prior?.rawHash === rawHash ? priorId : ['enka.showcase', uid, value.avatarId, 'r' + (revision + 1)].join('.');
       const recordingSource = { id: recordingId, kind: 'recording' as const, reference: recordingId };
-      const build = createBuildSnapshot(
+      const build = buildSchema.parse(assembleBuildSnapshot(
         {
           dataVersion: data.catalog.version,
           character,
@@ -127,7 +127,7 @@ export async function previewEnkaImport(input:unknown,uid:string,account:LocalAc
           artifacts: artifacts.map(item => ({ ...item, inventory: null, sourceRefs: [recordingSource.id] })),
         },
         { sources: [...data.sources, recordingSource], artifactMainSourceRefs: data.artifactMainSourceRefs },
-      );
+      ));
       preview.rows.push({
         action: current?.build?.weapon ? 'update' : current ? 'complete' : 'add',
         before: current ? JSON.stringify(current) : undefined,

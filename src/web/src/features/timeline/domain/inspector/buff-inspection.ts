@@ -5,7 +5,6 @@ import {
   effectRecipientMatches,
 } from '@leyline/engine';
 import {
-  buffEventSelectors,
   createTalentRankReader,
   definitionKey,
   type EvaluationResult,
@@ -18,19 +17,22 @@ import {
   buffScopeInfo,
   buffTargetLabel,
   buffValueTone,
-  describeBuffAutoNote,
   describeBuffEffectPart,
   entityFactLabel,
+  formatEffectValue,
   formatMergedEffectParts,
   type CalculatorBuff,
   type CardTone,
 } from '../../../../entities/combat';
 import { actorLabel, formatRecordLabel } from '../../../../shared/lib/workbench-labels';
-import { resolveBuildBuffDisplayName } from '../actions/timeline-quick-options';
+import {
+  describeTimelineGrantNote,
+  resolveBuildBuffDisplayName,
+  resolveTimelineGrantIcon,
+} from '../actions/timeline-quick-options';
 import {
   collectActorTimelineGrants,
   collectPointEffectValues,
-  formatContributionAmount,
   resolveTimelineBuff,
   stripSeparatorDot,
 } from '../../../../entities/project/timeline';
@@ -73,28 +75,6 @@ export interface TimelineBuffInspection {
 const CATEGORY_ORIGIN_TAGS: Record<string, string> = {
   weapon: '武器', artifact: '圣遗物', resonance: '共鸣', gleam: '满辉', scene: '场景',
 };
-const CAST_CATEGORY_LABELS = { normal: '普通攻击', skill: '元素战技', burst: '元素爆发' } as const;
-
-function resolveGrantIcon(
-  grant: ReturnType<typeof collectActorTimelineGrants>[number]['grant'],
-  character: NonNullable<Project['candidate']['actors'][number]['build']>['character'],
-  isGlobal: boolean,
-  globalKind: ProjectedBuffBar['globalKind'],
-  refId: string,
-): CalculatorBuff['icon'] {
-  const portrait = character.derivedFrom?.id ?? character.id;
-  if (isGlobal) {
-    if (grant.field || globalKind === 'field') return { kind: 'elements', id: 'cryo' };
-    const resElement = grant.resonance ? /^resonance\.(pyro|hydro|cryo|dendro|geo|anemo|electro)\b/.exec(refId)?.[1] : undefined;
-    return resElement ? { kind: 'elements', id: resElement } : { kind: 'buffs', id: 'crystal-link-all' };
-  }
-  if (grant.entity.kind === 'weapon-definition') return { kind: 'weapons', id: grant.entity.id };
-  if (grant.entity.kind === 'artifact-set-definition') return { kind: 'artifacts', id: grant.entity.id };
-  if (grant.constellation) return { kind: 'constellations', id: `${portrait}-c${grant.constellation.rank}` };
-  if (grant.passive) return { kind: 'skills', id: `${portrait}-passive${character.passives.indexOf(grant.passive) + 1}` };
-  if (grant.talent) return { kind: 'skills', id: `${portrait}-combat${{ normal: 1, skill: 2, burst: 3 }[grant.talent.category]}` };
-  return { kind: 'characters', id: portrait };
-}
 
 function resolveGrantCardMeta(
   bar: ProjectedBuffBar,
@@ -153,22 +133,14 @@ function resolveGrantCardMeta(
   }
 
   const controls = calculatorEffectControls(primary.effect, primary.entity.calculation.bundle, bar.ownerId, bar.ownerId, bar.ownerId, build.constellation);
-  const castSelectors = !isGlobal && primary.effect.trigger.kind === 'event'
-    ? buffEventSelectors(primary.effect.trigger.selector).filter(b => b.kinds.includes('action') && !b.observation)
-    : [];
-  const matchedCastSkills = castSelectors.length
-    ? character.talents.filter(t => castSelectors.some(b => (!b.skillIds || b.skillIds.includes(t.id)) && (!b.categories || b.categories.includes(t.category))))
-    : [];
-  const castCategoryLabels = [...new Set(matchedCastSkills.map(t => CAST_CATEGORY_LABELS[t.category]))];
-  const autoNoteBase = describeBuffAutoNote(primary.effect, primary.entity, {
-    castSkillName: matchedCastSkills.length === 1 ? matchedCastSkills[0].name : undefined,
-    castCategories: matchedCastSkills.length > 1 ? castCategoryLabels : undefined,
-    hp: controls.hp, resonance: primary.resonance, gleam: primary.gleam, hasStacks: Boolean(controls.stacks),
+  note = describeTimelineGrantNote(primary, character, controls, {
+    isGlobal,
+    formulaHint: parts[0]?.autoScale?.formulaHint,
+    resonance: primary.resonance,
+    gleam: primary.gleam,
+    cardNote: metaCard?.note,
   });
-  const formulaHint = parts[0]?.autoScale?.formulaHint;
-  const autoNote = formulaHint && !autoNoteBase.includes(formulaHint) ? (autoNoteBase ? `${formulaHint}；${autoNoteBase}` : formulaHint) : autoNoteBase;
-  note = metaCard?.note || autoNote || undefined;
-  icon = resolveGrantIcon(primary, character, isGlobal, bar.globalKind, ref.id);
+  icon = resolveTimelineGrantIcon(primary, character, { isGlobal, globalKind: bar.globalKind, refId: ref.id });
   const resolvedScope = isGlobal
     ? bar.scope
     : isMixedOwnerAndTeammates
@@ -230,7 +202,7 @@ function collectEvaluatedValueText(
           ?? effectInstancesById.get(entry.instanceId)?.attribute
           ?? entry.modifierId;
       if (!contributionMap.has(targetId)) {
-        contributionMap.set(targetId, `${buffTargetLabel(targetId)} ${formatContributionAmount(targetId, entry.value, entry.unit)}`);
+        contributionMap.set(targetId, `${buffTargetLabel(targetId)} ${formatEffectValue(targetId, entry.value, entry.unit, { signed: true })}`);
       }
     }
   }

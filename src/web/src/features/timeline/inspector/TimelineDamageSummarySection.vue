@@ -12,8 +12,8 @@ import type { AccountArtifact, AccountCharacter } from '../../../entities/accoun
 import { defaultEffectiveStats } from '../../../entities/account/model/loadouts';
 import { buildRollBasis } from '../../../entities/account/model/artifacts';
 import { teamArtifactEntries } from '../../../entities/account/model/team-members';
+import { damageNumber } from '../../../shared/lib/formula-tree';
 import {
-  damageNumber,
   damageVisualAttrs,
   formatCritical,
   formatExpected,

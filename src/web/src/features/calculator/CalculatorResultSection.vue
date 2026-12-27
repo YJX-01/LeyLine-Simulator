@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref, watch } from 'vue';
 import type { AxisResponse, Build, DamageRequest, Project } from '@leyline/schema';
+import { damageNumber } from '../../shared/lib/formula-tree';
 import {
-  damageNumber,
   damageVisualAttrs,
   formatCritical,
   formatExpected,

@@ -173,7 +173,7 @@ test('selected cross-mechanism checks verify cooldown, buffs, resonance, project
   }
   // 6. All nine transformative reactions honor owner EM, element and scene filter.
   const { assembleCalculationLibrary: assemble } = await loadWorkspaceModule('/src/game-data/src/calculation-library.ts');
-  const { createEmptyProject, addActorFromBuild, addTransformativeReaction } = await loadWorkspaceModule('/src/web/src/entities/combat/project/mutations.ts');
+  const { createEmptyProject, addActorFromBuild, addSingleContributorReaction } = await loadWorkspaceModule('/src/web/src/entities/combat/project/mutations.ts');
   const local = name => readContentSource(new URL(`../../src/game-data/data/calculation/${name}.json`, import.meta.url));
   const project = createEmptyProject();
   project.enemy = engine.createDefaultEnemy();
@@ -195,7 +195,7 @@ test('selected cross-mechanism checks verify cooldown, buffs, resonance, project
     ['bloom', 'dendro', 2], ['burgeon', 'dendro', 3], ['hyperbloom', 'dendro', 3],
   ]) {
     for (const timeMs of [99, 100, 200]) {
-      const id = addTransformativeReaction(project, owner, family, element, timeMs, rules);
+      const id = addSingleContributorReaction(project, owner, family, element, timeMs, rules);
       const bonus = timeMs === 99 && family === 'swirl' ? 2 : timeMs === 100 && ['bloom', 'burgeon', 'hyperbloom'].includes(family) ? 1.5 : 0;
       checks.push([id, 17.165606 * coeff * (1 + (16 * em) / (2000 + em) + bonus) * (1 - project.enemy.resistances[element])]);
     }

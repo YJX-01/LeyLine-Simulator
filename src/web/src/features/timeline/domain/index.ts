@@ -1,5 +1,10 @@
 export * from './actions/action-palette';
-export * from './actions/timeline-quick-options';
+export {
+  buildTimelineBuffChoices,
+  buildTimelineDamageChoices,
+  resolveBuildBuffDisplayName,
+  type TimelineQuickDamageOption,
+} from './actions/timeline-quick-options';
 export * from './editing/record-edit';
 export * from './editing/state-override';
 export {
@@ -21,8 +26,6 @@ export {
   createProjectFromTeam,
   planMoveOrShiftImpact,
   prepareProjectFromTeam,
-  runUpdateProjectTiming,
-  updateActionDurationOverride,
 } from './nle/grouping';
 export {
   copyTimelineRecords,
@@ -35,7 +38,6 @@ export {
   moveTimelineRecord,
   runBatchDeleteSelection,
   runBatchShiftSelection,
-  runDeleteRecord,
   runMoveRecord,
   runQuickAddAction,
   shiftSelectionRecords,
@@ -52,15 +54,18 @@ export {
 export {
   buffBarDisplayLabel,
   buffBarScopeBadge,
+  computeTimelineDurationMs,
   formatBuffBarTooltip,
   isBuffBarEditable,
   isBuffBarPending,
+  projectTimelineBuffBars,
   type ProjectedBuffBar,
 } from './projection/buff-bars';
 export {
   defaultOverrideValueForVariable,
   formatStateValueText,
   listActorStateVariables,
+  projectActorStates,
   stateValueQuickPresets,
   stateValuesEqual,
   type ActorStateVariableOption,

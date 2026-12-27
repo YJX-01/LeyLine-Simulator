@@ -12,15 +12,13 @@ import { useTimelinePreferencesStore } from './timeline-preferences';
 import { useCalculatorSessionStore } from './calculator-session';
 import { useTimelineEditorStore } from './timeline-editor';
 import { cloneProjectShallowHeavy, fastProjectSignature, markHeavySubtreesRaw } from './timeline-signature';
+import { clearAxisRecoveries, deleteAxisRecovery } from '../../account/storage/account-vault';
+import { getDesktopBridge } from '../../../shared/platform/desktop';
 import {
-  clearPrimaryRecoveryKey,
-  clearRecoveryFor,
   createTimelineRecoveryController,
-  hasDesktopBridge,
   importAndSyncProjectContent,
+  MAX_PROJECT_BYTES,
   parseRecoveryDocument,
-  readBrowserProjectContent,
-  readNativeProjectContent,
   readRecoveryRaw,
   syncRecoveredProject,
   writeProjectFile,
@@ -425,15 +423,15 @@ export const useTimelineProjectStore = defineStore('timeline-project', () => {
   watch(() => calculatorSession.evictedAccount, evicted => {
     if (!evicted) return;
     accountSessions.delete(evicted.id);
-    clearRecoveryFor(evicted.id);
+    deleteAxisRecovery(evicted.id);
     if (evicted.id === currentAccountId) resetToBlankSession();
     else recoveryCtrl.refreshAvailability(currentAccountId);
   }, { flush: 'sync' });
   watch(() => calculatorSession.clearedAllSeq, () => {
-    for (const id of accountSessions.keys()) clearRecoveryFor(id);
-    clearRecoveryFor(currentAccountId);
+    for (const id of accountSessions.keys()) deleteAxisRecovery(id);
+    deleteAxisRecovery(currentAccountId);
     accountSessions.clear();
-    clearPrimaryRecoveryKey();
+    clearAxisRecoveries();
     resetToBlankSession();
   }, { flush: 'sync' });
   watch(
@@ -512,7 +510,7 @@ export const useTimelineProjectStore = defineStore('timeline-project', () => {
       }, () => {});
       return true;
     } catch {
-      clearRecoveryFor(currentAccountId);
+      deleteAxisRecovery(currentAccountId);
       recoveryAvailable.value = false;
       unreadDocument.value = '';
       notice.value = '检测到失效的本地恢复缓存，已自动清理；当前项目保持不变。';
@@ -643,13 +641,23 @@ export const useTimelineProjectStore = defineStore('timeline-project', () => {
   }
 
   async function openNativeProject(): Promise<boolean> {
-    if (!hasDesktopBridge()) return false;
-    await importWithSync(async () => (await readNativeProjectContent()).content, '打开失败，当前项目保持不变。');
+    const bridge = getDesktopBridge();
+    if (!bridge) return false;
+    await importWithSync(async () => {
+      const content = await bridge.openProject();
+      if (content !== null && new TextEncoder().encode(content).byteLength > MAX_PROJECT_BYTES) {
+        throw new Error('项目超过 8 MiB，当前项目保持不变。');
+      }
+      return content;
+    }, '打开失败，当前项目保持不变。');
     return true;
   }
 
   const inputFile = async (file: File): Promise<void> => {
-    await importWithSync(() => readBrowserProjectContent(file), '文件读取失败，当前项目保持不变。');
+    await importWithSync(async () => {
+      if (file.size > MAX_PROJECT_BYTES) throw new Error('项目文件超过 8 MiB，当前项目保持不变。');
+      return file.text();
+    }, '文件读取失败，当前项目保持不变。');
   };
 
   function importContent(content: string): void {

@@ -32,7 +32,7 @@ import {
   type StatKey,
 } from '@leyline/schema';
 import { useArtifactOptimizer } from '../../src/web/src/features/analysis/use-artifact-optimizer';
-import { buildRollSteps, useDamageAnalysis } from '../../src/web/src/features/analysis/use-damage-analysis';
+import { buildRollSteps, useDamageAnalysis } from '../../src/web/src/features/analysis/use-damage-analysis-page';
 import {
   filterOptimizationCandidates,
   runArtifactOptimization,

@@ -1,17 +1,15 @@
-import { projectSchema, type Project, type StateOverride } from '@leyline/schema';
+import { safeParseProjectEdit, type Project, type StateOverride, type Value } from '@leyline/schema';
+
+export type TimelineStateOverrideEdit =
+  | { kind: 'create'; actor: string; stateKey: string; startMs: number; endMs: number; value: Value }
+  | { kind: 'update'; id: string; patch: Partial<Omit<StateOverride, 'id' | 'actor'>> }
+  | { kind: 'delete'; id: string };
 
 export function nextStateOverrideId(project: Project): string {
   const existing = new Set((project.stateOverrides ?? []).map(entry => entry.id));
   let index = existing.size + 1;
   while (existing.has(`state-ovr-${index}`)) index++;
   return `state-ovr-${index}`;
-}
-
-export function addStateOverride(project: Project, entry: StateOverride): StateOverride {
-  const next = [...(project.stateOverrides ?? []), entry];
-  const parsed = projectSchema.parse({ ...project, stateOverrides: next });
-  project.stateOverrides = parsed.stateOverrides;
-  return entry;
 }
 
 /**
@@ -60,8 +58,9 @@ export function upsertStateOverrideInterval(
     }
   }
   next.push(entry);
-  const parsed = projectSchema.parse({ ...project, stateOverrides: next });
-  project.stateOverrides = parsed.stateOverrides;
+  const parsed = safeParseProjectEdit(project, { ...project, stateOverrides: next });
+  if (!parsed.success) throw parsed.error;
+  project.stateOverrides = parsed.data.stateOverrides;
   return entry;
 }
 
@@ -79,8 +78,9 @@ export function updateStateOverride(
     ...patch,
   };
   list[index] = updated;
-  const parsed = projectSchema.parse({ ...project, stateOverrides: list });
-  project.stateOverrides = parsed.stateOverrides;
+  const parsed = safeParseProjectEdit(project, { ...project, stateOverrides: list });
+  if (!parsed.success) throw parsed.error;
+  project.stateOverrides = parsed.data.stateOverrides;
   return updated;
 }
 

@@ -5,14 +5,11 @@ import {
   defaultOverrideValueForVariable,
   editTimelineRecord,
   listActorStateVariables,
-  nextStateOverrideId,
-  removeStateOverride,
-  updateStateOverride,
-  upsertStateOverrideInterval,
   type ProjectedBuffBar,
   type ProjectedStateItem,
   type TimelineRecordEdit,
 } from '../domain';
+import { applyTimelineStateOverrideEdit } from './timeline-command-context';
 import {
   editProjectBuff,
   formatTimelineTime,
@@ -312,25 +309,22 @@ function alignStateItemToCursor(ctx: Parameters<typeof createTimelineContextMenu
   const durationMs = Math.max(10, item.endMs - item.startMs);
   try {
     if (item.overrideId) {
-      axis.command(draft => {
-        updateStateOverride(draft, item.overrideId!, { startMs: nextStart, endMs: nextStart + durationMs });
-      }, { skipSpawn: true, skipBuffSpawn: true });
+      applyTimelineStateOverrideEdit(axis, editor, {
+        kind: 'update',
+        id: item.overrideId,
+        patch: { startMs: nextStart, endMs: nextStart + durationMs },
+      }, { checkLocked: false });
     } else {
       const info = listActorStateVariables(axis.project, axis.projectionResult, item.actorId).find(v => v.key === item.variable.key);
       const val = item.value ?? (info ? defaultOverrideValueForVariable(info) : { kind: 'boolean' as const, value: true });
-      let createdId = '';
-      axis.command(draft => {
-        createdId = nextStateOverrideId(draft);
-        upsertStateOverrideInterval(draft, {
-          id: createdId,
-          actor: item.actorId,
-          stateKey: item.variable.key,
-          startMs: nextStart,
-          endMs: nextStart + durationMs,
-          value: val,
-        });
-      }, { skipSpawn: true, skipBuffSpawn: true });
-      if (createdId) editor.selectStateItem(`state-override:${createdId}`);
+      applyTimelineStateOverrideEdit(axis, editor, {
+        kind: 'create',
+        actor: item.actorId,
+        stateKey: item.variable.key,
+        startMs: nextStart,
+        endMs: nextStart + durationMs,
+        value: val,
+      }, { selectActor: false, checkLocked: false });
     }
     feedback.error.value = '';
   } catch (cause) {
@@ -567,11 +561,11 @@ export function createTimelineContextMenuHandlers(ctx: {
         if (actionId === 'align') {
           alignStateItemToCursor(ctx, item);
         } else if (actionId === 'delete-override' && item.overrideId) {
-          axis.command(draft => {
-            removeStateOverride(draft, item.overrideId!);
-          }, { skipSpawn: true, skipBuffSpawn: true });
-          if (editor.selectedStateItemId === item.id) editor.clearStateItemSelection();
-          statusHint.value = '已删除状态';
+          applyTimelineStateOverrideEdit(axis, editor, { kind: 'delete', id: item.overrideId }, {
+            clearSelection: 'if-selected',
+            deletedMessage: '已删除状态',
+            checkLocked: false,
+          });
           error.value = '';
         }
       },

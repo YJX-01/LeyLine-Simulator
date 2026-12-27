@@ -29,6 +29,7 @@ import {
   editTimelineRecord,
   moveTimelineRecord,
   pasteTimelineRecords,
+  projectTimelineBuffBars,
   projectTimelineView,
   runBatchCloneSelection,
   runBatchDeleteSelection,
@@ -36,10 +37,8 @@ import {
   runMoveRecord,
   runPasteClipboard,
   runQuickAddAction,
-  runUpdateProjectTiming,
   shiftSelectionRecords,
   ungroupTimelineRecord,
-  updateActionDurationOverride,
 } from '../../src/web/src/features/timeline/domain';
 import {
   addQuickAction,
@@ -58,7 +57,7 @@ import {
   addParticlePickup,
   addSkillAction,
   addSkillHit,
-  addTransformativeReaction,
+  addSingleContributorReaction,
   commitTeamDraftActors,
   createEmptyProject,
   importProject,
@@ -261,7 +260,10 @@ describe('timeline creation, expansion, NLE grouping, and undo/redo', () => {
     // Locked damage layer blocks moving parent group or timing-sensitive edits without mutating state.
     editor.lockedLayers.damage = true;
     expect(runMoveRecord(ctx(), e1, 2500)).toMatchObject({ status: 'locked', blockedLayers: ['damage'] });
-    expect(runUpdateProjectTiming(ctx(), { ...store.project.timing!, mode: 'practical' }).status).toBe('applied');
+    store.command(draft => {
+      draft.timing = { ...draft.timing!, mode: 'practical', delaysMs: { ...draft.timing!.delaysMs } };
+    }, { skipSpawn: true, skipBuffSpawn: true });
+    expect(store.project.timing?.mode).toBe('practical');
     editor.lockedLayers.damage = false;
 
     // Copy & paste group preserves offsets and remaps parent IDs without duplicating children.
@@ -280,7 +282,8 @@ describe('timeline creation, expansion, NLE grouping, and undo/redo', () => {
 
     // Duration override and ungroup detach hit cleanly from former parent.
     store.command(draft => {
-      expect(updateActionDurationOverride(draft, e1, 900)).toBe(true);
+      editTimelineRecord(draft, e1, { field: 'durationOverrideMs', value: 900 });
+      expect(draft.timeline.find(r => r.id === e1)?.durationOverrideMs).toBe(900);
       expect(ungroupTimelineRecord(draft, h1)).toBe(true);
       editTimelineRecord(draft, p1, { field: 'ungroup' });
     }, { skipSpawn: true, skipBuffSpawn: true });
@@ -380,6 +383,26 @@ describe('unified project.buffs, inspector diagnosis, and cursor snapshots', () 
     expect(active.timed.some(item => item.bar.recordId === ttdsId)).toBe(true);
     expect(collectActiveBuffSnapshotsAt(project, evaluated, 6500, { actorId: kaeyaId }).timed.some(item => item.bar.recordId === ttdsId)).toBe(false);
 
+    // Permanent buff endMs matches projectTimelineView when an action durationOverrideMs extends past 12000ms.
+    const extendedProject = structuredClone(project);
+    extendedProject.timeline.find(r => r.id === benQ)!.durationOverrideMs = 14500;
+    const extendedEval = evaluateTimeline(extendedProject);
+    const extendedView = projectTimelineView(extendedProject, extendedEval, undefined, undefined, { showPermanentBuffs: true });
+    const extendedBuffView = projectTimelineBuffBars(extendedProject, extendedEval, { showPermanentBuffs: true });
+    expect(extendedView.durationMs).toBe(17500);
+    expect(extendedBuffView.durationMs).toBe(extendedView.durationMs);
+    const viewPerm = [
+      ...extendedView.globalBuffs,
+      ...[...extendedView.byActor.values()].flatMap(lane => lane.buffs),
+    ].filter(bar => bar.meta.permanent);
+    const buffViewPerm = [
+      ...extendedBuffView.globalBuffs,
+      ...[...extendedBuffView.byActor.values()].flat(),
+    ].filter(bar => bar.meta.permanent);
+    expect(buffViewPerm.length).toBeGreaterThan(0);
+    expect(buffViewPerm.map(bar => [bar.id, bar.endMs])).toEqual(viewPerm.map(bar => [bar.id, bar.endMs]));
+    expect(buffViewPerm.every(bar => bar.endMs === extendedView.durationMs)).toBe(true);
+
     // On-field inference matches switch records.
     const switchActor = addActorFromBuild(project, structuredClone(kaeya), '替补');
     project.timeline.push({ id: 'sw-1', actor: switchActor, kind: 'state-change', timeMs: 3000, order: 99, fieldSwitch: { crit: null, reaction: null } });
@@ -404,7 +427,7 @@ describe('unified project.buffs, inspector diagnosis, and cursor snapshots', () 
     editor.lockedLayers.damage = false;
 
     // Removing actor cleans its owned buffs; standalone reactionEvent accepts inspector facts.
-    const swirlId = addTransformativeReaction(project, kaeyaId, 'swirl', 'cryo', 2000, reactionRules);
+    const swirlId = addSingleContributorReaction(project, kaeyaId, 'swirl', 'cryo', 2000, reactionRules);
     editTimelineRecord(project, swirlId, { field: 'hitFact', subject: { kind: 'target', id: 'target' }, key: 'customFlag', value: { kind: 'boolean', value: true } });
     expect(subjectFacts(project.timeline.find(r => r.id === swirlId)?.reactionEvent?.facts, { kind: 'target', id: 'target' })?.customFlag?.value)
       .toEqual({ kind: 'boolean', value: true });

@@ -1,8 +1,7 @@
 import { createOnFieldResolver } from '@leyline/engine';
 import type { EvaluationResult, Project } from '@leyline/schema';
 import { clampTimeMs } from '../../../../entities/project/timeline';
-import type { ProjectedBuffBar } from '../projection/buff-bars';
-import { projectTimelineView } from '../projection/tracks';
+import { projectTimelineBuffBars, type ProjectedBuffBar } from '../projection/buff-bars';
 import { buildTimelineBuffInspection, type TimelineBuffInspection } from './buff-inspection';
 
 export interface TimelineCursorBuffEntry {
@@ -60,13 +59,10 @@ export function collectActiveBuffSnapshotsAt(
   };
   const onFieldResolver = createOnFieldResolver(project);
   const resolvedOnFieldId = options.onFieldActorId ?? onFieldResolver.resolveAt(safeCursorMs).actorId;
-  const view = projectTimelineView(
-    project,
-    effectiveResult,
-    options.customDurations,
-    onFieldResolver,
-    { showPermanentBuffs: true },
-  );
+  const view = projectTimelineBuffBars(project, effectiveResult, {
+    showPermanentBuffs: true,
+    customDurations: options.customDurations,
+  });
 
   const seen = new Set<string>();
   const timed: TimelineCursorBuffEntry[] = [];
@@ -74,7 +70,7 @@ export function collectActiveBuffSnapshotsAt(
 
   const allBars: ProjectedBuffBar[] = [
     ...view.globalBuffs,
-    ...[...view.byActor.values()].flatMap(lane => lane.buffs),
+    ...[...view.byActor.values()].flat(),
   ];
 
   for (const bar of allBars) {

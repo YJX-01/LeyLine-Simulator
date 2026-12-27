@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, useId } from 'vue';
-import type { EvaluationResult, Project, StateOverride, Value } from '@leyline/schema';
+import type { EvaluationResult, Project, Value } from '@leyline/schema';
 import {
   buildTimelineStateCardView,
   defaultOverrideValueForVariable,
@@ -8,6 +8,7 @@ import {
   stateValueQuickPresets,
   stateValuesEqual,
   type ProjectedStateItem,
+  type TimelineStateOverrideEdit,
 } from '../domain';
 import {
   cursorInputStep,
@@ -25,11 +26,6 @@ import CalculatorChoiceCard from '../../../entities/combat/ui/CalculatorChoiceCa
 import DisclosureHeading from '../../../shared/ui/DisclosureHeading.vue';
 import GameIcon from '../../../shared/ui/GameIcon.vue';
 import NumberStepper from '../../../shared/ui/NumberStepper.vue';
-
-export type TimelineStateOverrideEdit =
-  | { kind: 'create'; actor: string; stateKey: string; startMs: number; endMs: number; value: Value }
-  | { kind: 'update'; id: string; patch: Partial<Omit<StateOverride, 'id' | 'actor'>> }
-  | { kind: 'delete'; id: string };
 
 const props = withDefaults(defineProps<{
   project: Project;

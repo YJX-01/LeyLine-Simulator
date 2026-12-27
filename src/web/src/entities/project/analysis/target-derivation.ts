@@ -1,6 +1,7 @@
 import {
   calculatorHitElement,
   calculatorOnFieldActor,
+  clonePlain,
   resolveDamageRecordIdsInRange,
   resolveSelectedDamageRecordIds,
   syncReplacedActorSetBuffs,
@@ -29,29 +30,23 @@ const TIMELINE_SCOPE_LABELS: Record<TimelineAnalysisScope, string> = {
   all: '全轴伤害',
 };
 
-interface AnalysisContextSummary {
-  selectedLabel: string;
-  roleName?: string;
-  teamName?: string;
-  standalone?: DocumentTimelineRecord['reactionEvent'];
-}
-
-interface ActiveDocumentActors {
+export interface ActiveDocumentActors {
   record: DocumentTimelineRecord | undefined;
   actor: DocumentActor | undefined;
   hitOwner: DocumentActor | undefined;
 }
 
-/** Proxy-safe plain JSON-value recursive clone (zero Vue dependency, zero JSON stringify roundtrip). */
-function cloneData<T>(value: T): T {
-  if (value === null || typeof value !== 'object') return value;
-  if (Array.isArray(value)) return value.map(item => cloneData(item)) as unknown as T;
-  const out: Record<string, unknown> = {};
-  for (const key of Object.keys(value as Record<string, unknown>)) {
-    const v = (value as Record<string, unknown>)[key];
-    if (v !== undefined) out[key] = cloneData(v);
-  }
-  return out as T;
+interface AnalysisDisplaySummary {
+  selectedLabel: string;
+  roleName?: string;
+  teamName?: string;
+}
+
+interface AnalysisContextSummary {
+  selectedLabel: string;
+  roleName?: string;
+  teamName?: string;
+  standalone?: DocumentTimelineRecord['reactionEvent'];
 }
 
 export function deriveSavedDamageContext(
@@ -173,12 +168,12 @@ export async function buildCandidateBuild(
   accountArtifacts: readonly AccountArtifact[],
   accountId: string,
 ): Promise<Build> {
-  const rawBase = cloneData(baseBuild);
+  const rawBase = clonePlain(baseBuild);
   const calcArtifacts: Build['artifacts'] = [];
   for (const piece of pieces) {
     if (!piece.real) throw new Error('候选取件缺少数值属性记录。');
     const source = accountArtifacts.find(entry => entry.id === piece.id) ?? piece;
-    calcArtifacts.push(calculationArtifact(cloneData(source.real!), accountId));
+    calcArtifacts.push(calculationArtifact(clonePlain(source.real!), accountId));
   }
   const resolved = await resolveBuildEquipment(calcArtifacts, { sets: rawBase.sets });
   const nextBuild: Build = {
@@ -194,8 +189,8 @@ export function createCandidateComparisonDocument(
   doc: DamageCalculatorDocument,
   nextBuild: Build,
 ): DamageCalculatorDocument {
-  const rawDoc = cloneData(doc);
-  const baselineProject = cloneData(doc.project);
+  const rawDoc = clonePlain(doc);
+  const baselineProject = clonePlain(doc.project);
   return {
     ...rawDoc,
     project: {
@@ -286,7 +281,7 @@ export function createTimelinePreviewProject(
   project: Project,
   nextBuildsByActorId: ReadonlyMap<string, Build>,
 ): Project {
-  const cloned = cloneData(project);
+  const cloned = clonePlain(project);
   applyTimelineCandidateBuildsToDraft(cloned, nextBuildsByActorId);
   return cloned;
 }
@@ -328,29 +323,7 @@ export function computeTimelineDurationBoundsMs(project: Project | undefined): n
   return maxMs;
 }
 
-/** Resolve visual tone/element presentation for a calculator damage entry. */
-export function resolveCalculatorVisual(
-  doc: DamageCalculatorDocument | undefined,
-  record: DocumentTimelineRecord | undefined,
-  owner: DocumentActor | undefined,
-  request: NonNullable<DocumentTimelineRecord['damage']>,
-  selected: ReturnType<typeof findBuildHit>,
-  standalone: DocumentTimelineRecord['reactionEvent'],
-  real: Parameters<typeof resolveDamagePresentation>[0]['real'],
-) {
-  let resolvedElement = standalone?.element ?? selected?.hit.element;
-  if (!standalone && selected && doc && owner) {
-    const timeMs = record?.timeMs ?? 0;
-    if (selected.hit.coordinated) {
-      const dealer = calculatorOnFieldActor(doc.project, request, timeMs, record?.id);
-      resolvedElement = dealer?.build?.character.identity.element ?? dealer?.element ?? resolvedElement;
-    } else {
-      resolvedElement = calculatorHitElement(doc.project, request, selected, owner.id, timeMs, record?.id) ?? resolvedElement;
-    }
-  }
-  return resolveDamagePresentation({ element: resolvedElement, reaction: request.reaction, real, standalone });
-}
-
+/** Count available damage records for each timeline analysis scope option. */
 export function resolveTimelineScopeCounts(
   recordIds: Record<TimelineAnalysisScope, readonly string[]>,
 ): Record<TimelineAnalysisScope, number> {
@@ -362,6 +335,7 @@ export function resolveTimelineScopeCounts(
   };
 }
 
+/** Fall back from an empty `selection` scope to the most specific non-empty timeline scope. */
 export function resolveAutoFallbackTimelineScope(
   currentScope: TimelineAnalysisScope,
   counts: Record<TimelineAnalysisScope, number>,
@@ -372,9 +346,8 @@ export function resolveAutoFallbackTimelineScope(
   return 'all';
 }
 
-export function resolveActiveDocumentActors(
-  doc: DamageCalculatorDocument | undefined,
-): ActiveDocumentActors {
+/** Resolve the active timeline record, selected actor, and hit-owning actor for a calculator document. */
+export function resolveActiveDocumentActors(doc: DamageCalculatorDocument | undefined): ActiveDocumentActors {
   if (!doc) return { record: undefined, actor: undefined, hitOwner: undefined };
   const record = doc.recordId
     ? doc.project.timeline.find(entry => entry.id === doc.recordId)
@@ -386,6 +359,7 @@ export function resolveActiveDocumentActors(
   return { record, actor, hitOwner };
 }
 
+/** Derive display label, role name, and team name for the active timeline analysis scope. */
 export function resolveTimelineTargetDisplay(input: {
   project: Project | undefined;
   singleRecord: DocumentTimelineRecord | undefined;
@@ -412,11 +386,12 @@ export function resolveTimelineTargetDisplay(input: {
   return { selectedLabel, roleName, teamName };
 }
 
+/** Select display labels from timeline scope, saved snapshot, or live calculator summary. */
 export function resolveAnalysisDisplayLabels(input: {
   isTimelineSource: boolean;
   timelineDisplay: { selectedLabel: string; roleName: string | undefined; teamName: string | undefined };
-  savedContext: AnalysisContextSummary | undefined;
-  liveSummary: AnalysisContextSummary | undefined;
+  savedContext: AnalysisDisplaySummary | undefined;
+  liveSummary: AnalysisDisplaySummary | undefined;
   hasLoadedSaved: boolean;
 }): {
   selectedLabel: string;
@@ -438,37 +413,7 @@ export function resolveAnalysisDisplayLabels(input: {
   };
 }
 
-export function buildTimelineTargetKey(input: {
-  projectId: string;
-  axisSig: string;
-  previewKey: string;
-  scope: TimelineAnalysisScope;
-  activeTimeRange: TimelineAnalysisTimeRange | null;
-  recordIds: readonly string[];
-}): string {
-  return JSON.stringify({
-    projectId: input.projectId,
-    axisSig: input.axisSig,
-    previewKey: input.previewKey,
-    scope: input.scope,
-    startMs: input.scope === 'time-range' ? (input.activeTimeRange?.startMs ?? null) : null,
-    endMs: input.scope === 'time-range' ? (input.activeTimeRange?.endMs ?? null) : null,
-    recordIds: input.recordIds,
-  });
-}
-
-export function resolveFavoriteLevelsMap(
-  artifactIds: readonly string[],
-  getFavoriteLevel: (artifactId: string) => number,
-): Record<string, number> {
-  const map: Record<string, number> = {};
-  for (const id of artifactIds) {
-    const level = getFavoriteLevel(id);
-    if (level > 0) map[id] = level;
-  }
-  return map;
-}
-
+/** Normalize pending timeline selection and time range handoff fields from a navigation intent. */
 export function resolvePendingTimelineHandoff(intent: {
   scope: TimelineAnalysisScope;
   recordIds?: readonly string[];
@@ -481,4 +426,27 @@ export function resolvePendingTimelineHandoff(intent: {
     selection: intent.scope === 'selection' && intent.recordIds?.length ? [...intent.recordIds] : null,
     timeRange: intent.timeRange ? { ...intent.timeRange } : null,
   };
+}
+
+/** Resolve visual tone/element presentation for a calculator damage entry. */
+export function resolveCalculatorVisual(
+  doc: DamageCalculatorDocument | undefined,
+  record: DocumentTimelineRecord | undefined,
+  owner: DocumentActor | undefined,
+  request: NonNullable<DocumentTimelineRecord['damage']>,
+  selected: ReturnType<typeof findBuildHit>,
+  standalone: DocumentTimelineRecord['reactionEvent'],
+  real: Parameters<typeof resolveDamagePresentation>[0]['real'],
+) {
+  let resolvedElement = standalone?.element ?? selected?.hit.element;
+  if (!standalone && selected && doc && owner) {
+    const timeMs = record?.timeMs ?? 0;
+    if (selected.hit.coordinated) {
+      const dealer = calculatorOnFieldActor(doc.project, request, timeMs, record?.id);
+      resolvedElement = dealer?.build?.character.identity.element ?? dealer?.element ?? resolvedElement;
+    } else {
+      resolvedElement = calculatorHitElement(doc.project, request, selected, owner.id, timeMs, record?.id) ?? resolvedElement;
+    }
+  }
+  return resolveDamagePresentation({ element: resolvedElement, reaction: request.reaction, real, standalone });
 }

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, shallowRef, watch } from 'vue';
 import { deleteSavedDamage, listSavedDamage, type SavedDamageSummary } from '../../account/storage/saved-damage';
-import { damageNumber } from '../../combat';
+import { damageNumber } from '../../../shared/lib/formula-tree';
 import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
 import ConfirmationDialog from '../../../shared/ui/ConfirmationDialog.vue';
 import { useErrorToast } from '../../../shared/ui/use-error-toast';

@@ -68,30 +68,27 @@ export const useAccountStore = defineStore('local-account', () => {
     if (previousName !== account.value.name || previousUid !== account.value.uid) revision.value++;
   }
 
-  function loadAccountSnapshot(next: LocalAccount, options?: { savedSnapshot?: string | null; resetNotice?: boolean }): void {
-    const validated = parseAccount(next);
-    error.value = '';
-    if (options?.resetNotice) notice.value = '';
-    persistedReplacement = validated;
+  function applyAccountValue(next: LocalAccount): void {
+    const raw = toRaw(next);
+    persistedReplacement = raw;
     try {
-      account.value = validated;
+      account.value = raw;
       revision.value++;
     } finally {
       persistedReplacement = undefined;
     }
+  }
+
+  function loadAccountSnapshot(next: LocalAccount, options?: { savedSnapshot?: string | null; resetNotice?: boolean }): void {
+    const validated = parseAccount(next);
+    error.value = '';
+    if (options?.resetNotice) notice.value = '';
+    applyAccountValue(validated);
     savedRevision.value = options?.savedSnapshot == null ? null : revision.value;
   }
 
-  function persistEdit(next: LocalAccount) {
-    const raw = toRaw(next);
-    persistedReplacement = raw;
-    try { account.value = raw; }
-    finally { persistedReplacement = undefined; }
-    revision.value++;
-  }
-
   function commitEdit(input: LocalAccount) {
-    persistEdit(parseAccount(input));
+    applyAccountValue(parseAccount(input));
   }
 
   function setPreferredConfiguration(characterId: string, presetId: string, sets: readonly { id: string; name: string }[]) {
@@ -104,7 +101,7 @@ export const useAccountStore = defineStore('local-account', () => {
     });
     const stats = loadouts.effectiveStats(source.id, current.id, current.name);
     const name = characterLoadoutName(current, source, stats, sets);
-    loadouts.adoptPreferred(source, current, name, presetId, () => persistEdit(next));
+    loadouts.adoptPreferred(source, current, name, presetId, () => applyAccountValue(next));
   }
 
   watch(account, (value, previousValue) => {
@@ -117,14 +114,7 @@ export const useAccountStore = defineStore('local-account', () => {
   }
 
   function replaceAccount(next: LocalAccount, markSaved: boolean): void {
-    const raw = toRaw(next);
-    persistedReplacement = raw;
-    try {
-      account.value = raw;
-      revision.value++;
-    } finally {
-      persistedReplacement = undefined;
-    }
+    applyAccountValue(next);
     savedRevision.value = markSaved ? revision.value : null;
     error.value = '';
   }

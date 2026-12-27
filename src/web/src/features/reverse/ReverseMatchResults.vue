@@ -11,9 +11,9 @@ import type {
   ReverseDamageMatch,
   ReverseDamageResult,
 } from './types';
+import { damageNumber } from '../../shared/lib/formula-tree';
 import {
   damageGroupNames,
-  damageNumber,
   damageVisualAttrs,
   emptyDamageRequest,
   formatCritical,

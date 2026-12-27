@@ -20,7 +20,6 @@ import {
   type Project,
   type ProjectReaction,
   type ProjectTimingSettings,
-  type TransformativeFamily,
 } from '@leyline/schema';
 import {
   appendAttributeCapture,
@@ -300,13 +299,6 @@ export function addFieldChange(
     }),
   });
   return id;
-}
-
-export function addTransformativeReaction(
-  project: Project, actorId: string, family: TransformativeFamily, element: ProjectReaction['element'],
-  timeMs: number, rules: CalculationBundle, replaceId?: string,
-): string {
-  return addSingleContributorReaction(project, actorId, family, element, timeMs, rules, replaceId);
 }
 
 export function addSingleContributorReaction(

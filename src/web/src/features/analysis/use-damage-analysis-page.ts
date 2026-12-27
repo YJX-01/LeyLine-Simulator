@@ -1,34 +1,44 @@
-import { computed, onActivated, onBeforeUnmount, onDeactivated, ref, shallowRef, watch, type ComputedRef } from 'vue';
-import type {
-  AnalysisTargetSpec,
-  DamageAnalysisWorkflowResult,
-  RollTierMode,
-} from '@leyline/engine';
-import type { DamageCalculatorDocument, Project } from '@leyline/schema';
-import { useAnalysisTargetContext } from '../../entities/project/analysis/use-analysis-target-context';
+import { computed, onActivated, onBeforeUnmount, onDeactivated, ref, shallowRef, toRaw, watch, type ComputedRef, type Ref, type ShallowRef } from 'vue';
 import {
-  buildTimelineTargetKey,
+  calculatorIntervals,
+  evaluateTimeline,
+  forceExpectedCritProject,
+  type AnalysisTargetSpec,
+  type DamageAnalysisWorkflowResult,
+  type MarginalStatKey,
+  type RollTierMode,
+} from '@leyline/engine';
+import type { DamageCalculatorDocument, EvaluationResult, Project } from '@leyline/schema';
+import { useAnalysisTargetContext } from '../../entities/project/analysis/use-analysis-target-context';
+import { createAnalysisWorkerSession } from '../../entities/project/analysis/use-analysis-worker';
+import {
   collectEquippedByOthersIds,
   collectEquippedOutsideTeamIds,
-  resolveActiveDocumentActors,
-  resolveFavoriteLevelsMap,
+  recordNeedsExpectedReeval,
 } from '../../entities/project/analysis/target-derivation';
-import type { VisualizationOptions } from './types';
-import { useArtifactCombinationsStore } from '../../entities/account/stores/artifact-combinations';
-import { useCharacterLoadoutsStore } from '../../entities/account/stores/character-loadouts';
 import type {
-  ActionFeedback,
-  AnalysisPageSession,
-  AnalysisTargetContext,
-  AnalysisViewMode,
-  PreviewCandidateState,
-  PreviewTimelineProjectState,
-} from './damage-analysis-types';
-import { useAnalysisCandidateActions } from './use-analysis-candidate-actions';
-import { useAnalysisFormulaView } from './use-analysis-formula-view';
-import { useDamageAnalysis } from './use-damage-analysis';
+  TimelineAnalysisScope,
+  TimelineAnalysisTimeRange,
+} from '../../entities/project/analysis/types';
+import { unwrapReactivePlain } from '../../shared/lib/clone-reactive';
+import { tierValues } from '../../entities/account/model/artifacts';
+import { buildDamageFormulaTree, calculatorBuffChoices } from '../../entities/combat';
+import { buildTimelineRecordFormulaTree } from '../../entities/project/timeline';
+import { useArtifactCombinationsStore } from '../../entities/account/stores/artifact-combinations';
+import type {
+  AnalysisFeatureWorkerRequest,
+  AnalysisFeatureWorkerResponse,
+  VisualizationOptions,
+} from './types';
+import {
+  useAnalysisCandidateActions,
+  type ActionFeedback,
+  type AnalysisViewMode,
+  type PreviewCandidateState,
+  type PreviewTimelineProjectState,
+} from './use-analysis-candidate-actions';
 
-export type { AnalysisViewMode } from './damage-analysis-types';
+export type { AnalysisViewMode };
 
 interface UseDamageAnalysisPageOptions {
   initialMode?: AnalysisViewMode;
@@ -36,94 +46,349 @@ interface UseDamageAnalysisPageOptions {
   onShowVisualization?: () => void;
 }
 
-type VisualizationRunner = (
-  target: DamageCalculatorDocument | AnalysisTargetSpec,
-  options: VisualizationOptions,
-) => Promise<DamageAnalysisWorkflowResult | null>;
+interface UseDamageAnalysisOptions {
+  createWorker?: () => Worker;
+}
 
-function bindVisualizationSync(
-  session: AnalysisPageSession,
-  target: AnalysisTargetContext,
-  activeTimelineTarget: ComputedRef<AnalysisTargetSpec | undefined>,
-  runVisualization: VisualizationRunner,
-  keyState: { get: () => string; set: (key: string) => void },
-): void {
-  const { account, ownerAccountId } = session.stores;
-  const { isPageActive, viewMode, rollTier, critMode, preview } = session.ui;
-  const { viz } = session.services;
-  const { timeline, project, active, role } = target;
-  const resolveMode = () => session.getMode?.() ?? viewMode.value;
+interface ExpectedTimelineCache {
+  project: Project;
+  signature: string;
+  recordIdsKey: string;
+  expectedProject: Project;
+  expectedResult: EvaluationResult;
+}
 
-  watch(timeline.targetKey, (next, prev) => {
-    if (next !== prev && (!isPageActive.value || resolveMode() !== 'visualization')) viz.reset();
+const MARGINAL_STAT_KEYS: readonly MarginalStatKey[] = [
+  'critRate',
+  'critDamage',
+  'attackPercent',
+  'hpPercent',
+  'defensePercent',
+  'elementalMastery',
+  'energyRecharge',
+  'attack',
+  'hp',
+  'defense',
+];
+
+function buildTimelineTargetKey(input: {
+  projectId: string;
+  axisSig: string;
+  previewKey: string;
+  scope: TimelineAnalysisScope;
+  activeTimeRange: TimelineAnalysisTimeRange | null;
+  recordIds: readonly string[];
+}): string {
+  return JSON.stringify({
+    projectId: input.projectId,
+    axisSig: input.axisSig,
+    previewKey: input.previewKey,
+    scope: input.scope,
+    startMs: input.scope === 'time-range' ? (input.activeTimeRange?.startMs ?? null) : null,
+    endMs: input.scope === 'time-range' ? (input.activeTimeRange?.endMs ?? null) : null,
+    recordIds: input.recordIds,
+  });
+}
+
+function resolveFavoriteLevelsMap(
+  artifactIds: readonly string[],
+  getFavoriteLevel: (artifactId: string) => number,
+): Record<string, number> {
+  const map: Record<string, number> = {};
+  for (const id of artifactIds) {
+    const level = getFavoriteLevel(id);
+    if (level > 0) map[id] = level;
+  }
+  return map;
+}
+
+/** Compute 5-star substat roll step sizes from `artifact-rolls` display data for `average` or `max` tier. */
+export function buildRollSteps(tier: RollTierMode): Partial<Record<MarginalStatKey, number>> {
+  const steps: Partial<Record<MarginalStatKey, number>> = {};
+  for (const stat of MARGINAL_STAT_KEYS) {
+    const tiers = tierValues(stat, 5);
+    if (!tiers?.length) continue;
+    steps[stat] = tier === 'average'
+      ? tiers.reduce((sum, value) => sum + value, 0) / tiers.length
+      : Math.max(...tiers);
+  }
+  return steps;
+}
+
+/** Manage warm-worker damage visualization execution with superseding cancellation and proxy-safe serialization. */
+export function useDamageAnalysis(options?: UseDamageAnalysisOptions) {
+  const session = createAnalysisWorkerSession<
+    Extract<AnalysisFeatureWorkerRequest, { kind: 'visualize' }>,
+    DamageAnalysisWorkflowResult,
+    unknown,
+    Extract<AnalysisFeatureWorkerResponse, { kind: 'visualize' }>
+  >({
+    createWorker: options?.createWorker,
+    extractResult: event => (event.kind === 'visualize'
+      ? { matched: true, result: event.result, error: event.error }
+      : { matched: false }),
+    workerErrorMessage: '分析进程未完成，请重新计算。',
+    missingResultMessage: '伤害可视化分析未返回结果。',
+  });
+
+  /** Run visualization analysis in the worker, superseding any earlier in-flight run. */
+  function analyze(
+    input: DamageCalculatorDocument | AnalysisTargetSpec,
+    visualizationOptions: VisualizationOptions,
+  ): Promise<DamageAnalysisWorkflowResult | null> {
+    const taskId = session.nextTask();
+    let serializedDocument: DamageCalculatorDocument | undefined;
+    let serializedTarget: AnalysisTargetSpec | undefined;
+    let serializedOptions: VisualizationOptions;
+    try {
+      if ('kind' in input) serializedDocument = unwrapReactivePlain(input);
+      else serializedTarget = unwrapReactivePlain(input);
+      const rawOptions = toRaw(visualizationOptions);
+      const rollSteps = rawOptions.rollSteps
+        ? unwrapReactivePlain(rawOptions.rollSteps)
+        : buildRollSteps(rawOptions.tier);
+      serializedOptions = {
+        tier: rawOptions.tier,
+        critMode: rawOptions.critMode,
+        ...(rawOptions.maxSteps !== undefined ? { maxSteps: rawOptions.maxSteps } : {}),
+        rollSteps,
+      };
+    } catch (cause) {
+      session.failTask(taskId, cause instanceof Error ? cause.message : '分析输入序列化失败。');
+      return Promise.resolve(null);
+    }
+
+    return session.dispatch(taskId, {
+      taskId,
+      kind: 'visualize',
+      ...(serializedDocument ? { document: serializedDocument } : {}),
+      ...(serializedTarget ? { target: serializedTarget } : {}),
+      options: serializedOptions,
+    });
+  }
+
+  return {
+    loading: session.running,
+    error: session.error,
+    result: session.result,
+    analyze,
+    invalidate: session.resetSession,
+    dispose: session.dispose,
+  };
+}
+
+function bindVisualizationSync(input: {
+  target: {
+    context: ReturnType<typeof useAnalysisTargetContext>;
+    activeTimelineTarget: ComputedRef<AnalysisTargetSpec | undefined>;
+    timelineTargetKey: ComputedRef<string>;
+  };
+  controls: {
+    isPageActive: Ref<boolean>;
+    resolveMode: () => AnalysisViewMode;
+    rollTier: Ref<RollTierMode>;
+    critMode: Ref<'expected' | 'critical'>;
+  };
+  worker: {
+    session: ReturnType<typeof useDamageAnalysis>;
+    analyzedTimelineKey: Ref<string>;
+    keyState: { get: () => string; set: (key: string) => void };
+  };
+  callbacks: {
+    clearPreview: () => void;
+    clearMatch: () => void;
+    resetVisualization: () => void;
+  };
+}): void {
+  const { context: target, activeTimelineTarget, timelineTargetKey } = input.target;
+  const { isPageActive, resolveMode, rollTier, critMode } = input.controls;
+  const { session: analysisWorker, analyzedTimelineKey, keyState } = input.worker;
+  const { clearPreview, clearMatch, resetVisualization } = input.callbacks;
+
+  watch(timelineTargetKey, (next, prev) => {
+    if (next !== prev && (!isPageActive.value || resolveMode() !== 'visualization')) resetVisualization();
   });
 
   watch(
     [
       isPageActive,
       resolveMode,
-      timeline.isTimelineSource,
-      active.displayDocument,
-      role.selectedLabel,
+      target.isTimelineSource,
+      target.displayDocument,
+      target.activeSelectedLabel,
       activeTimelineTarget,
-      () => project.axisStore.value?.currentSignature,
+      () => target.axisStore.value?.currentSignature,
       rollTier,
       critMode,
     ],
     ([isActive, mode, timelineMode, doc, label, timelineTarget, _axisSig, tier, crit]) => {
-      if (account.account.id !== ownerAccountId) return;
+      if (target.account.account.id !== target.ownerAccountId) return;
       if (timelineMode) {
         if (!timelineTarget) {
-          viz.reset();
+          resetVisualization();
           return;
         }
         if (!isActive || mode !== 'visualization') {
-          if (viz.loading.value) viz.reset();
+          if (analysisWorker.loading.value) resetVisualization();
           return;
         }
-        const targetKey = timeline.targetKey.value;
+        const targetKey = timelineTargetKey.value;
         const key = JSON.stringify({ targetKey, tier });
-        if (key === keyState.get() && (viz.result.value || viz.loading.value)) return;
+        if (key === keyState.get() && (analysisWorker.result.value || analysisWorker.loading.value)) return;
         keyState.set(key);
-        viz.analyzedTimelineKey.value = '';
-        void runVisualization(timelineTarget, { tier, critMode: 'expected' }).then(res => {
-          if (res && keyState.get() === key && timeline.targetKey.value === targetKey) {
-            viz.analyzedTimelineKey.value = targetKey;
+        analyzedTimelineKey.value = '';
+        void analysisWorker.analyze(timelineTarget, { tier, critMode: 'expected' }).then(res => {
+          if (res && keyState.get() === key && timelineTargetKey.value === targetKey) {
+            analyzedTimelineKey.value = targetKey;
           }
         });
         return;
       }
       if (!doc?.recordId || !label) {
-        viz.reset();
+        resetVisualization();
         return;
       }
       if (!isActive || mode !== 'visualization') {
-        if (viz.loading.value) viz.reset();
+        if (analysisWorker.loading.value) resetVisualization();
         return;
       }
       const key = JSON.stringify({ doc, tier, critMode: crit });
-      if (key === keyState.get() && (viz.result.value || viz.loading.value)) return;
+      if (key === keyState.get() && (analysisWorker.result.value || analysisWorker.loading.value)) return;
       keyState.set(key);
-      viz.analyzedTimelineKey.value = '';
-      void runVisualization(doc, { tier, critMode: crit });
+      analyzedTimelineKey.value = '';
+      void analysisWorker.analyze(doc, { tier, critMode: crit });
     },
     { immediate: true },
   );
 
   watch(
-    () => project.axisStore.value?.currentSignature,
+    () => target.axisStore.value?.currentSignature,
     () => {
-      preview.clear();
-      if (!isPageActive.value || resolveMode() !== 'visualization') viz.reset();
-      else viz.clearMatch();
+      clearPreview();
+      if (!isPageActive.value || resolveMode() !== 'visualization') resetVisualization();
+      else clearMatch();
     },
   );
+}
+
+function createAnalysisFormulaView(
+  target: ReturnType<typeof useAnalysisTargetContext>,
+  previewCandidate: ShallowRef<PreviewCandidateState | undefined>,
+  previewTimelineProject: ShallowRef<PreviewTimelineProjectState | undefined>,
+) {
+  let cachedExpectedTimeline: ExpectedTimelineCache | null = null;
+  const clearExpectedTimelineCache = () => { cachedExpectedTimeline = null; };
+
+  const inspectedHitId = ref<string | null>(null);
+  watch(target.timelineRecordIds, ids => {
+    if (inspectedHitId.value && !ids.includes(inspectedHitId.value)) inspectedHitId.value = null;
+  });
+
+  function resolveExpectedTimelineSnapshot(project: Project, recordIds: readonly string[]) {
+    const signature = previewTimelineProject.value?.project === project
+      ? `preview:${previewTimelineProject.value.candidate.key}`
+      : target.timelineTargetSignature.value;
+    const recordIdsKey = recordIds.join(',');
+    if (
+      cachedExpectedTimeline
+      && cachedExpectedTimeline.project === project
+      && cachedExpectedTimeline.signature === signature
+      && cachedExpectedTimeline.recordIdsKey === recordIdsKey
+    ) {
+      return {
+        expectedProject: cachedExpectedTimeline.expectedProject,
+        expectedResult: cachedExpectedTimeline.expectedResult,
+      };
+    }
+    const expectedProject = forceExpectedCritProject(project, recordIds);
+    const expectedResult = evaluateTimeline(expectedProject);
+    cachedExpectedTimeline = { project, signature, recordIdsKey, expectedProject, expectedResult };
+    return { expectedProject, expectedResult };
+  }
+
+  function buildExpectedFormulaTree(project: Project, recordId: string, scopeIds: readonly string[]) {
+    const { expectedProject, expectedResult } = resolveExpectedTimelineSnapshot(project, scopeIds);
+    const expectedRecord = expectedProject.timeline.find(entry => entry.id === recordId);
+    if (!expectedRecord) return null;
+    const expectedPoint = expectedResult.points.find(entry => entry.id === recordId);
+    return buildTimelineRecordFormulaTree(expectedProject, expectedRecord, expectedPoint);
+  }
+
+  const inspectedHitFormulaTree = computed(() => {
+    if (!target.isTimelineSource.value || target.timelineRecordIds.value.length <= 1 || !inspectedHitId.value) return null;
+    const project = target.effectiveTimelineProject.value;
+    const record = project?.timeline.find(entry => entry.id === inspectedHitId.value);
+    if (!project || !record) return null;
+    if (recordNeedsExpectedReeval(project, record)) {
+      return buildExpectedFormulaTree(project, record.id, target.timelineRecordIds.value);
+    }
+    const point = target.effectiveTimelineResult.value?.points.find(entry => entry.id === record.id);
+    return buildTimelineRecordFormulaTree(project, record, point);
+  });
+
+  const selectInspectedHit = (recordId: string | null) => {
+    inspectedHitId.value = inspectedHitId.value === recordId ? null : recordId;
+  };
+
+  const activeGuaranteedCrit = computed(() =>
+    !target.effectiveStandalone.value && target.activeSelectedBinding.value?.hit.critical === 'always',
+  );
+  const documentBuffs = computed(() => {
+    const doc = target.displayDocument.value;
+    const owner = target.displayActors.value.hitOwner;
+    if (!doc || !owner) return [];
+    const timeMs = target.displayActors.value.record?.timeMs ?? 0;
+    const intervals = calculatorIntervals(doc.project, owner.id, timeMs, target.displayActors.value.record?.id);
+    return calculatorBuffChoices(
+      doc.project,
+      owner.id,
+      target.activeDamageRequest.value,
+      timeMs,
+      target.displayActors.value.record?.id,
+      intervals,
+    );
+  });
+  const activeBuffs = computed(() =>
+    previewCandidate.value || target.loadedSaved.value
+      ? documentBuffs.value
+      : (target.liveSnapshot.value?.buffs ?? []),
+  );
+
+  const formulaTree = computed(() => {
+    if (target.isTimelineSource.value) {
+      const project = target.effectiveTimelineProject.value;
+      const record = target.effectiveSingleRecord.value;
+      if (!project || !record) return null;
+      if (recordNeedsExpectedReeval(project, record)) return buildExpectedFormulaTree(project, record.id, [record.id]);
+      const point = target.effectiveTimelineResult.value?.points.find(entry => entry.id === record.id);
+      return buildTimelineRecordFormulaTree(project, record, point);
+    }
+    const real = target.activeCriticalPoint.value?.real ?? target.activeExpectedPoint.value?.real;
+    const doc = target.displayDocument.value;
+    if (!real || !doc) return null;
+    return buildDamageFormulaTree({
+      real,
+      expected: target.activeExpectedPoint.value?.real,
+      damage: target.activeDamageRequest.value,
+      buffs: [...activeBuffs.value],
+      guaranteedCrit: activeGuaranteedCrit.value,
+      build: target.displayActors.value.hitOwner?.build,
+      actors: doc.project.candidate.actors,
+    });
+  });
+
+  return {
+    inspectedHitId,
+    inspectedHitFormulaTree,
+    selectInspectedHit,
+    clearExpectedTimelineCache,
+    formulaTree,
+  };
 }
 
 /** Coordinate shared target context, candidate previews, visualization worker, formula trees, and optimizer writeback actions. */
 export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDamageAnalysisPageOptions) {
   const combinations = useArtifactCombinationsStore();
-  const loadouts = useCharacterLoadoutsStore();
   const analysisWorker = useDamageAnalysis();
 
   const viewMode = ref<AnalysisViewMode>(options?.getMode?.() ?? options?.initialMode ?? 'visualization');
@@ -138,6 +403,7 @@ export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDam
   let previewRequest = 0;
   let lastAnalyzedKey = '';
   let clearExpectedTimelineCache = () => {};
+  let readTimelineTargetKey = () => '';
 
   const clearPreview = () => {
     previewRequest++;
@@ -158,43 +424,36 @@ export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDam
     watch(() => options.getMode!(), next => { viewMode.value = next; }, { immediate: true, flush: 'sync' });
   }
 
-  const baseTarget = useAnalysisTargetContext(scopedAccountId, {
+  const target = useAnalysisTargetContext(scopedAccountId, {
     consumeTimelineHandoff: true,
     onTargetReset: () => {
       clearPreview();
       actionFeedback.value = undefined;
       resetVisualization();
     },
+    preview: {
+      candidateDocument: computed(() => previewCandidate.value?.document),
+      candidatePieces: computed(() => previewCandidate.value?.candidate.pieces),
+      candidateExpectedDamage: computed(() => previewCandidate.value?.candidate.expectedDamage),
+      timelineProject: computed(() => previewTimelineProject.value?.project),
+      timelineResult: computed(() => previewTimelineProject.value?.evalResult),
+      extraWorking: computed(() => analysisWorker.loading.value),
+      overrideTimelineExpectedDamage: computed(() => {
+        const total = analysisWorker.result.value?.totalExpectedDamage;
+        const targetKey = readTimelineTargetKey();
+        return total != null && analyzedTimelineKey.value && analyzedTimelineKey.value === targetKey
+          ? total
+          : undefined;
+      }),
+    },
   });
 
-  watch(() => baseTarget.timelineRecordIds.value.join(','), (next, prev) => {
+  watch(() => target.timelineRecordIds.value.join(','), (next, prev) => {
     if (next !== prev) clearPreview();
   });
 
-  const effectiveTimelineProject = computed<Project | undefined>(() =>
-    previewTimelineProject.value?.project ?? baseTarget.axisProject.value,
-  );
-  const effectiveTimelineResult = computed(() =>
-    previewTimelineProject.value?.evalResult ?? baseTarget.axisResult.value,
-  );
-  const effectiveSingleRecord = computed(() => {
-    if (!baseTarget.isTimelineSource.value || baseTarget.timelineRecordIds.value.length !== 1) return undefined;
-    const id = baseTarget.timelineRecordIds.value[0];
-    return effectiveTimelineProject.value?.timeline.find(entry => entry.id === id);
-  });
-  const effectiveDisplayDocument = computed(() =>
-    baseTarget.isTimelineSource.value ? undefined : (previewCandidate.value?.document ?? baseTarget.activeDocument.value),
-  );
-  const previewActors = computed(() => resolveActiveDocumentActors(previewCandidate.value?.document));
-  const effectiveRecord = computed(() => (previewCandidate.value ? previewActors.value.record : baseTarget.activeRecord.value));
-  const effectiveActor = computed(() => (previewCandidate.value ? previewActors.value.actor : baseTarget.activeActor.value));
-  const effectiveHitOwner = computed(() => (previewCandidate.value ? previewActors.value.hitOwner : baseTarget.activeHitOwner.value));
-  const effectiveStandalone = computed(() =>
-    baseTarget.isTimelineSource.value ? effectiveSingleRecord.value?.reactionEvent : baseTarget.activeStandalone.value,
-  );
-
   const activeTimelineTarget = computed<AnalysisTargetSpec | undefined>(() => {
-    const base = baseTarget.activeTimelineOptimizeTarget.value;
+    const base = target.activeTimelineOptimizeTarget.value;
     if (!base) return undefined;
     const previewProj = previewTimelineProject.value;
     return previewProj
@@ -202,125 +461,88 @@ export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDam
       : base;
   });
   const currentTimelineTargetKey = computed(() => {
-    const target = activeTimelineTarget.value;
-    if (!baseTarget.isTimelineSource.value || !target) return '';
+    const timelineTarget = activeTimelineTarget.value;
+    if (!target.isTimelineSource.value || !timelineTarget) return '';
     return buildTimelineTargetKey({
-      projectId: target.project.id,
-      axisSig: baseTarget.timelineTargetSignature.value,
+      projectId: timelineTarget.project.id,
+      axisSig: target.timelineTargetSignature.value,
       previewKey: previewTimelineProject.value?.candidate.key ?? '',
-      scope: baseTarget.timelineScope.value,
-      activeTimeRange: baseTarget.activeTimeRange.value,
-      recordIds: target.recordIds,
+      scope: target.timelineScope.value,
+      activeTimeRange: target.activeTimeRange.value,
+      recordIds: timelineTarget.recordIds,
     });
   });
-  const activePreviewCandidate = computed(() =>
-    baseTarget.isTimelineSource.value ? previewTimelineProject.value?.candidate : previewCandidate.value?.candidate,
-  );
+  readTimelineTargetKey = () => currentTimelineTargetKey.value;
 
+  const activePreviewCandidate = computed(() =>
+    target.isTimelineSource.value ? previewTimelineProject.value?.candidate : previewCandidate.value?.candidate,
+  );
   const equippedByOthersIds = computed(() =>
-    baseTarget.isTimelineSource.value
-      ? collectEquippedOutsideTeamIds(baseTarget.account.account.characters, baseTarget.axisProject.value)
+    target.isTimelineSource.value
+      ? collectEquippedOutsideTeamIds(target.account.account.characters, target.axisProject.value)
       : collectEquippedByOthersIds(
-          baseTarget.account.account.characters,
-          baseTarget.activeAccountCharacter.value?.id,
-          baseTarget.baseActor.value?.build?.character.id,
-        ),
+        target.account.account.characters,
+        target.activeAccountCharacter.value?.id,
+        target.baseActor.value?.build?.character.id,
+      ),
   );
   const timelineArtifactMain = computed(() =>
-    baseTarget.axisProject.value?.candidate.actors.find(entry => entry.build)?.build?.artifactMain,
+    target.axisProject.value?.candidate.actors.find(entry => entry.build)?.build?.artifactMain,
   );
   const favoriteLevelsMap = computed(() =>
     resolveFavoriteLevelsMap(
-      baseTarget.account.account.artifacts.map(item => item.id),
-      id => combinations.artifactFavoriteLevel(baseTarget.account.account.id, id),
+      target.account.account.artifacts.map(item => item.id),
+      id => combinations.artifactFavoriteLevel(target.account.account.id, id),
     ),
   );
   const favoriteIds = computed(() => Object.keys(favoriteLevelsMap.value));
 
-  const session: AnalysisPageSession = {
-    stores: {
-      account: baseTarget.account,
-      ownerAccountId: baseTarget.ownerAccountId,
-      combinations,
-      loadouts,
-      calculatorSession: baseTarget.calculatorSession,
+  const formula = createAnalysisFormulaView(target, previewCandidate, previewTimelineProject);
+  clearExpectedTimelineCache = formula.clearExpectedTimelineCache;
+
+  const candidateActions = useAnalysisCandidateActions({
+    target,
+    viewMode,
+    feedback: actionFeedback,
+    preview: {
+      candidate: previewCandidate,
+      timelineProject: previewTimelineProject,
+      clear: clearPreview,
+      nextToken: () => ++previewRequest,
+      isCurrentToken: token => token === previewRequest,
     },
-    ui: {
+    viz: {
+      clearMatch: clearVisualizationMatch,
+      reset: resetVisualization,
+    },
+    onShowVisualization: options?.onShowVisualization,
+  });
+
+  bindVisualizationSync({
+    target: {
+      context: target,
+      activeTimelineTarget,
+      timelineTargetKey: currentTimelineTargetKey,
+    },
+    controls: {
       isPageActive,
-      viewMode,
+      resolveMode: () => options?.getMode?.() ?? viewMode.value,
       rollTier,
       critMode: analysisCritMode,
-      feedback: actionFeedback,
-      preview: {
-        candidate: previewCandidate,
-        timelineProject: previewTimelineProject,
-        clear: clearPreview,
-        nextToken: () => ++previewRequest,
-        isCurrentToken: token => token === previewRequest,
+    },
+    worker: {
+      session: analysisWorker,
+      analyzedTimelineKey,
+      keyState: {
+        get: () => lastAnalyzedKey,
+        set: key => { lastAnalyzedKey = key; },
       },
     },
-    services: {
-      calc: baseTarget.calc,
-      viz: {
-        loading: analysisWorker.loading,
-        result: analysisWorker.result,
-        analyzedTimelineKey,
-        clearMatch: clearVisualizationMatch,
-        reset: resetVisualization,
-      },
+    callbacks: {
+      clearPreview,
+      clearMatch: clearVisualizationMatch,
+      resetVisualization,
     },
-    getMode: options?.getMode,
-    onShowVisualization: options?.onShowVisualization,
-  };
-
-  const targetContext: AnalysisTargetContext = {
-    timeline: {
-      isTimelineSource: baseTarget.isTimelineSource,
-      scope: baseTarget.timelineScope,
-      recordIds: baseTarget.timelineRecordIds,
-      activeTimeRange: baseTarget.activeTimeRange,
-      targetSignature: baseTarget.timelineTargetSignature,
-      targetKey: currentTimelineTargetKey,
-    },
-    project: {
-      axisStore: baseTarget.axisStore,
-      axisProject: baseTarget.axisProject,
-      baseSummary: baseTarget.baseTimelineSummary,
-      effectiveProject: effectiveTimelineProject,
-      effectiveResult: effectiveTimelineResult,
-      singleRecord: effectiveSingleRecord,
-    },
-    saved: {
-      liveSnapshot: baseTarget.liveSnapshot,
-      loadedSaved: baseTarget.loadedSaved,
-      loadingSaved: baseTarget.loadingSaved,
-      isViewingSaved: baseTarget.isViewingSaved,
-      loadError: baseTarget.loadError,
-      syncWithCalculator: baseTarget.syncWithCalculator,
-    },
-    active: {
-      document: baseTarget.activeDocument,
-      displayDocument: effectiveDisplayDocument,
-      record: effectiveRecord,
-      actor: effectiveActor,
-      hitOwner: effectiveHitOwner,
-      standalone: effectiveStandalone,
-    },
-    role: {
-      selectedLabel: baseTarget.activeSelectedLabel,
-      roleName: baseTarget.activeRoleName,
-      accountCharacter: baseTarget.activeAccountCharacter,
-      baseActor: baseTarget.baseActor,
-    },
-  };
-
-  const formula = useAnalysisFormulaView({ session, target: targetContext });
-  clearExpectedTimelineCache = formula.clearExpectedTimelineCache;
-  const candidateActions = useAnalysisCandidateActions({ session, target: targetContext });
-
-  bindVisualizationSync(session, targetContext, activeTimelineTarget, analysisWorker.analyze, {
-    get: () => lastAnalyzedKey,
-    set: key => { lastAnalyzedKey = key; },
   });
 
   onActivated(() => {
@@ -338,21 +560,10 @@ export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDam
   });
 
   return {
-    account: baseTarget.account,
-    axisStore: baseTarget.axisStore,
+    ...target,
+    ...formula,
+    ...candidateActions,
     viewMode,
-    analysisSource: baseTarget.analysisSource,
-    isTimelineSource: baseTarget.isTimelineSource,
-    timelineScope: baseTarget.timelineScope,
-    timelineScopeCounts: baseTarget.timelineScopeCounts,
-    timelineSummary: formula.timelineSummary,
-    inspectedHitId: formula.inspectedHitId,
-    inspectedHitFormulaTree: formula.inspectedHitFormulaTree,
-    timelineTimeUnit: baseTarget.timelineTimeUnit,
-    timelineFps: baseTarget.timelineFps,
-    activeTimeRange: baseTarget.activeTimeRange,
-    timelineDurationBoundsMs: baseTarget.timelineDurationBoundsMs,
-    hasAnalyzableTarget: baseTarget.hasAnalyzableTarget,
     rollTier,
     analysisCritMode,
     analysisLoading: analysisWorker.loading,
@@ -360,43 +571,10 @@ export function useDamageAnalysisPage(scopedAccountId?: string, options?: UseDam
     analysisResult: analysisWorker.result,
     previewCandidate,
     activePreviewCandidate,
-    activeTimelineOptimizeTarget: baseTarget.activeTimelineOptimizeTarget,
-    timelineTargetSignature: baseTarget.timelineTargetSignature,
     timelineArtifactMain,
     actionFeedback,
-    savedPickerOpen: baseTarget.savedPickerOpen,
-    loadedSaved: baseTarget.loadedSaved,
-    loadingSaved: baseTarget.loadingSaved,
-    loadError: baseTarget.loadError,
-    liveSnapshot: baseTarget.liveSnapshot,
-    isViewingSaved: baseTarget.isViewingSaved,
-    activeDocument: baseTarget.activeDocument,
-    activeSelectedLabel: baseTarget.activeSelectedLabel,
-    activeRoleName: baseTarget.activeRoleName,
-    activeTeamName: baseTarget.activeTeamName,
-    standaloneElementLabel: baseTarget.standaloneElementLabel,
-    activeWorking: formula.activeWorking,
-    activeCriticalDisplayValue: formula.activeCriticalDisplayValue,
-    activeExpectedDisplayValue: formula.activeExpectedDisplayValue,
-    activeDamageVisual: formula.activeDamageVisual,
-    baselineExpectedDamage: baseTarget.baselineExpectedDamage,
-    artifacts: formula.artifacts,
-    formulaTree: formula.formulaTree,
-    baseActor: baseTarget.baseActor,
     equippedByOthersIds,
     favoriteLevelsMap,
     favoriteIds,
-    setAnalysisSource: baseTarget.setAnalysisSource,
-    setTimelineScope: baseTarget.setTimelineScope,
-    updateTimelineRange: baseTarget.updateTimelineRange,
-    selectInspectedHit: formula.selectInspectedHit,
-    compareCandidate: candidateActions.compareCandidate,
-    exitPreviewComparison: candidateActions.exitPreviewComparison,
-    applyCandidate: candidateActions.applyCandidate,
-    saveCandidateCombination: candidateActions.saveCandidateCombination,
-    saveCandidateLoadout: candidateActions.saveCandidateLoadout,
-    syncWithCalculator: baseTarget.syncWithCalculator,
-    openSavedDamage: baseTarget.openSavedDamage,
-    onSavedDeleted: baseTarget.onSavedDeleted,
   };
 }

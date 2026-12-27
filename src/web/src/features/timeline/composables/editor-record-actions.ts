@@ -1,6 +1,5 @@
 import { SINGLE_CONTRIBUTOR_LUNAR_ELEMENTS, type SingleContributorReaction } from '@leyline/engine';
 import type { ComputedRef, Ref } from 'vue';
-import type { ProjectTimingSettings } from '@leyline/schema';
 import { getReactionCalculationBundle, stellarSwirlCoefficients } from '@leyline/game-data';
 import { defaultTransformativeElement, type CalculatorHitChoice } from '../../../entities/combat';
 import {
@@ -20,7 +19,6 @@ import {
   isEditableLayer,
   recordLayerOf,
   sortTimelineRecords,
-  type ActorActionPalette,
   type PaletteActionChoice,
   type QuickActionKind,
   type TimelineBatchContext,
@@ -46,9 +44,24 @@ function applyOutcomeFeedback(
   if (outcome.message) statusHint.value = outcome.message;
 }
 
+function runBatchOutcome<T extends { status: string; message?: string }>(
+  ctx: Parameters<typeof createTimelineEditorRecordActions>[0],
+  run: () => T,
+  fallbackError: string,
+): T | undefined {
+  try {
+    const outcome = run();
+    applyOutcomeFeedback(ctx, outcome);
+    return outcome;
+  } catch (cause) {
+    ctx.session.feedback.error.value = cause instanceof Error ? cause.message : fallbackError;
+    return undefined;
+  }
+}
+
 function createClipboardHandlers(ctx: Parameters<typeof createTimelineEditorRecordActions>[0]) {
   const { axis, editor, feedback } = ctx.session;
-  const { error, statusHint } = feedback;
+  const { statusHint } = feedback;
 
   function deleteActiveSelection(): boolean {
     if (ctx.deleteSelectedStateOverride()) return true;
@@ -78,19 +91,12 @@ function createClipboardHandlers(ctx: Parameters<typeof createTimelineEditorReco
 
   function pasteClipboard(targetMs = editor.cursorMs) {
     if (!editor.clipboard) return;
-    try {
-      applyOutcomeFeedback(ctx, runPasteClipboard(ctx.batchContext(), editor.clipboard, targetMs));
-    } catch (cause) {
-      error.value = cause instanceof Error ? cause.message : '粘贴失败。';
-    }
+    const clipboard = editor.clipboard;
+    runBatchOutcome(ctx, () => runPasteClipboard(ctx.batchContext(), clipboard, targetMs), '粘贴失败。');
   }
 
   function cloneActiveSelection() {
-    try {
-      applyOutcomeFeedback(ctx, runBatchCloneSelection(ctx.batchContext()));
-    } catch (cause) {
-      error.value = cause instanceof Error ? cause.message : '克隆失败。';
-    }
+    runBatchOutcome(ctx, () => runBatchCloneSelection(ctx.batchContext()), '克隆失败。');
   }
 
   return { deleteActiveSelection, cutActiveSelection, copyActiveSelection, pasteClipboard, cloneActiveSelection };
@@ -137,36 +143,33 @@ function createActionSubmissionHandlers(ctx: Parameters<typeof createTimelineEdi
       return;
     }
     const previousOnFieldId = onFieldActorId.value;
-    try {
-      const outcome = runQuickAddAction(ctx.batchContext(), {
+    const outcome = runBatchOutcome(
+      ctx,
+      () => runQuickAddAction(ctx.batchContext(), {
         actorId,
         kind: params.kind,
         timeMs: params.atMs ?? editor.cursorMs,
         comboStep: editor.comboStep,
         actionId: params.actionId,
         explicitAnchor: Boolean(params.actorOverride),
-      }, params.holdDurationMs);
-      if (outcome.status !== 'applied' || !outcome.result) {
-        applyOutcomeFeedback(ctx, outcome);
-        return;
-      }
-      const { recordId: createdId, switchRecordId, nextCursorMs, nextComboStep, notice = '' } = outcome.result;
-      editor.setSelection([createdId]);
-      axis.selectedId = createdId;
-      const createdRecord = axis.project.timeline.find(entry => entry.id === createdId);
-      if (createdRecord?.skillId) {
-        selectedSkillId.value = createdRecord.skillId;
-        hitIndex.value = 0;
-      }
-      editor.setCursor(nextCursorMs);
-      editor.comboStep = nextComboStep;
-      syncActorStanceAfterAction(actorId, params.kind, createdRecord?.actionId ?? params.actionId, previousOnFieldId, Boolean(switchRecordId));
-      editor.pendingSmartSwitch = false;
-      statusHint.value = notice;
-      error.value = '';
-    } catch (cause) {
-      error.value = cause instanceof Error ? cause.message : '动作记录无效。';
+      }, params.holdDurationMs),
+      '动作记录无效。',
+    );
+    if (!outcome || outcome.status !== 'applied' || !outcome.result) return;
+    const { recordId: createdId, switchRecordId, nextCursorMs, nextComboStep, notice = '' } = outcome.result;
+    editor.setSelection([createdId]);
+    axis.selectedId = createdId;
+    const createdRecord = axis.project.timeline.find(entry => entry.id === createdId);
+    if (createdRecord?.skillId) {
+      selectedSkillId.value = createdRecord.skillId;
+      hitIndex.value = 0;
     }
+    editor.setCursor(nextCursorMs);
+    editor.comboStep = nextComboStep;
+    syncActorStanceAfterAction(actorId, params.kind, createdRecord?.actionId ?? params.actionId, previousOnFieldId, Boolean(switchRecordId));
+    editor.pendingSmartSwitch = false;
+    statusHint.value = notice;
+    error.value = '';
   }
 
   return {
@@ -186,8 +189,6 @@ function createActionSubmissionHandlers(ctx: Parameters<typeof createTimelineEdi
 export function createTimelineEditorRecordActions(ctx: {
   session: TimelineEditorSession;
   selection: {
-    effectiveProjectTiming: ComputedRef<ProjectTimingSettings>;
-    activeActorActionPalette?: ComputedRef<ActorActionPalette | null>;
     onFieldActorId: ComputedRef<string | undefined>;
     selectedSkillId: Ref<string>;
     hitIndex: Ref<number>;
@@ -304,11 +305,11 @@ export function createTimelineEditorRecordActions(ctx: {
   }
 
   function handleMoveRecord(id: string, nextMs: number) {
-    applyOutcomeFeedback(ctx, runMoveRecord(ctx.batchContext(), id, nextMs));
+    runBatchOutcome(ctx, () => runMoveRecord(ctx.batchContext(), id, nextMs), '移动记录失败。');
   }
 
   function handleShiftSelection(deltaMs: number) {
-    applyOutcomeFeedback(ctx, runBatchShiftSelection(ctx.batchContext(), deltaMs));
+    runBatchOutcome(ctx, () => runBatchShiftSelection(ctx.batchContext(), deltaMs), '平移记录失败。');
   }
 
   function handleResizeAction(actionId: string, nextStartMs: number, nextDurationMs: number) {

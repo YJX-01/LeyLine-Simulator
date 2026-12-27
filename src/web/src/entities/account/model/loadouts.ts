@@ -1,7 +1,6 @@
 import { clonePlain } from '@leyline/engine';
 import { getArtifactSet } from '@leyline/game-data';
 import {
-  buildSchema,
   canonicalJson as fileSignature,
   type ArtifactItem,
   type Build,
@@ -306,13 +305,6 @@ export async function resolveBuildEquipment(
 type NewBuild = Omit<Build, 'kind' | 'sources' | 'artifactMainSourceRefs' | 'artifacts'> & {
   artifacts: readonly (ArtifactItem | Build['artifacts'][number])[];
 };
-
-export function createBuildSnapshot(
-  input: NewBuild,
-  references: Pick<Build, 'sources' | 'artifactMainSourceRefs'>,
-): Build {
-  return buildSchema.parse(assembleBuildSnapshot(input, references));
-}
 
 export function assembleBuildSnapshot(
   input: NewBuild,

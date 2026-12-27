@@ -1,23 +1,8 @@
-import { definitionKey, type CalculationTraceNode, type StatKey } from '@leyline/schema';
-import { accountStatLabels } from '../../../shared/lib/workbench-labels';
+import type { CalculationTraceNode } from '@leyline/schema';
 import { formatFormulaValue, type FormulaFormat, type FormulaNode } from '../../../shared/lib/formula-tree';
-import {
-  traceNodeStatLabel,
-  traceNumeric,
-  type BuildStatBreakdownOptions,
-  type PanelBreakdownContext,
-} from './effect-meta';
+import { traceNumeric } from './effect-meta';
 
-const WHITE_STAT_MAP: Record<string, 'hp' | 'attack' | 'defense'> = {
-  whiteHp: 'hp',
-  whiteAttack: 'attack',
-  whiteDefense: 'defense',
-};
-
-const isScalar = (node?: CalculationTraceNode) =>
-  node?.value?.kind === 'quantity' && node.value.unit === 'scalar';
-
-function unwrapAttributeNode(
+export function unwrapAttributeNode(
   node: CalculationTraceNode | undefined,
   traceById: ReadonlyMap<string, CalculationTraceNode>,
 ): CalculationTraceNode | undefined {
@@ -92,7 +77,7 @@ const formatCapBadge = (capVal: number | null, uncappedVal: number | null, outpu
     ? `已达上限 ${formatFormulaValue(capVal, outputFormat)}`
     : undefined;
 
-function buildLinearOrBoundedChildren(
+export function buildLinearOrBoundedChildren(
   effectNode: CalculationTraceNode,
   byNodeId: Map<string, CalculationTraceNode>,
   subgraph: CalculationTraceNode[],
@@ -153,7 +138,7 @@ function buildLinearOrBoundedChildren(
   };
 }
 
-function buildCappedConversionChildren(
+export function buildCappedConversionChildren(
   effectNode: CalculationTraceNode,
   byNodeId: Map<string, CalculationTraceNode>,
   outputFormat: FormulaFormat,
@@ -196,7 +181,7 @@ function buildCappedConversionChildren(
   };
 }
 
-function buildAttributeConversionChildren(
+export function buildAttributeConversionChildren(
   effectNode: CalculationTraceNode,
   byNodeId: Map<string, CalculationTraceNode>,
   traceById: ReadonlyMap<string, CalculationTraceNode>,
@@ -267,160 +252,4 @@ function buildAttributeConversionChildren(
     }
   }
   return children.length ? { children } : undefined;
-}
-
-/** Decompose common buff formula templates into inspectable child expression nodes and cap badges. */
-export function extractEffectFormulaChildrenWithBreakdown(
-  effectNode: CalculationTraceNode,
-  traceById: ReadonlyMap<string, CalculationTraceNode>,
-  context?: PanelBreakdownContext,
-  format?: FormulaFormat,
-  visitedStats: ReadonlySet<string> = new Set(),
-  visitedDefinitions: ReadonlySet<string> = new Set(),
-  resolveStatBreakdown?: (
-    options: BuildStatBreakdownOptions,
-    hitTrace?: readonly CalculationTraceNode[],
-    hitTraceId?: string,
-    visited?: ReadonlySet<string>,
-  ) => FormulaNode,
-): { children: FormulaNode[]; badge?: string } {
-  const rootDep = effectNode.dependencies[0] ? traceById.get(effectNode.dependencies[0]) : undefined;
-  if (!rootDep) return { children: [] };
-  const targetDefKey = definitionKey(rootDep.definition);
-  if (targetDefKey === definitionKey(effectNode.definition)) return { children: [] };
-
-  const subgraph: CalculationTraceNode[] = [];
-  const seen = new Set<string>();
-  const stack = [rootDep.id];
-  while (stack.length) {
-    const id = stack.pop()!;
-    if (seen.has(id)) continue;
-    seen.add(id);
-    const current = traceById.get(id);
-    if (!current || definitionKey(current.definition) !== targetDefKey) continue;
-    subgraph.push(current);
-    stack.push(...current.dependencies);
-  }
-  const byNodeId = new Map<string, CalculationTraceNode>();
-  for (const item of subgraph) {
-    if (!byNodeId.has(item.nodeId)) byNodeId.set(item.nodeId, item);
-  }
-
-  const outputFormat = format ?? (isScalar(rootDep) ? 'percent' : 'number');
-  const hasStaticSource = Boolean(context?.build || context?.panel?.staticBreakdown);
-
-  const makeBasis = (readNode: CalculationTraceNode | undefined, idSuffix: string): FormulaNode | undefined => {
-    if (!readNode) return undefined;
-    const val = traceNumeric(readNode);
-    const depAttr = unwrapAttributeNode(readNode, traceById);
-    const label = traceNodeStatLabel(depAttr ?? readNode, traceById, context, effectNode);
-    const rawKey = depAttr?.nodeId.replace(/^attribute\./, '');
-    const whiteStat = rawKey ? WHITE_STAT_MAP[rawKey] : undefined;
-    const statKey = rawKey && Object.hasOwn(accountStatLabels, rawKey) ? (rawKey as StatKey) : undefined;
-    if (resolveStatBreakdown && depAttr && hasStaticSource && (whiteStat || statKey)) {
-      const targetKey = whiteStat ? rawKey! : statKey!;
-      if (!visitedStats.has(targetKey)) {
-        const nextVisited = new Set(visitedStats);
-        nextVisited.add(targetKey);
-        const tree = resolveStatBreakdown(
-          { stat: whiteStat ?? statKey!, ...context, totalOverride: val },
-          [...traceById.values()],
-          depAttr.id,
-          nextVisited,
-        );
-        if (whiteStat) {
-          const whiteNode = tree.children?.find(c => c.id.endsWith(':white'))
-            ?? tree.children?.[0]?.children?.find(c => c.id.endsWith(':white'));
-          if (whiteNode) return { ...whiteNode, id: `${effectNode.id}:${idSuffix}`, label };
-        } else {
-          return { ...tree, id: `${effectNode.id}:${idSuffix}`, label };
-        }
-      }
-    }
-    const readFormat: FormulaFormat = isScalar(readNode) ? 'percent' : 'number';
-    const directDep = readNode.dependencies.length === 1 ? traceById.get(readNode.dependencies[0]) : undefined;
-    const depDefKey = directDep ? definitionKey(directDep.definition) : undefined;
-    const canRecurse = !depAttr
-      && directDep
-      && depDefKey
-      && depDefKey !== targetDefKey
-      && directDep.kind === 'node'
-      && directDep.dependencies.length > 0
-      && !visitedDefinitions.has(depDefKey);
-    if (canRecurse) {
-      const nextVisitedDefs = new Set(visitedDefinitions);
-      nextVisitedDefs.add(targetDefKey);
-      nextVisitedDefs.add(depDefKey);
-      const sub = extractEffectFormulaChildrenWithBreakdown(
-        readNode,
-        traceById,
-        context,
-        readFormat,
-        visitedStats,
-        nextVisitedDefs,
-        resolveStatBreakdown,
-      );
-      const isIdentityClamp = sub.children.length === 2
-        && sub.children[1].id.endsWith(':rate')
-        && sub.children[1].value === 1;
-      const badge = sub.badge ? { badge: sub.badge } : {};
-      return sub.children.length > 0 && !isIdentityClamp
-        ? {
-          id: `${effectNode.id}:${idSuffix}`,
-          label,
-          kind: 'product',
-          value: val,
-          format: readFormat,
-          ...badge,
-          children: sub.children,
-        }
-        : { id: `${effectNode.id}:${idSuffix}`, label, kind: 'leaf', value: val, format: readFormat, ...badge };
-    }
-    return { id: `${effectNode.id}:${idSuffix}`, label, kind: 'leaf', value: val, format: readFormat };
-  };
-
-  if (byNodeId.has('basis') && byNodeId.has('rate') && byNodeId.has('$product')) {
-    const basisNode = makeBasis(byNodeId.get('basis'), 'basis');
-    const rateNode = byNodeId.get('rate');
-    const rateVal = traceNumeric(rateNode);
-    if (basisNode && rateVal != null) {
-      return {
-        children: [
-          basisNode,
-          {
-            id: `${effectNode.id}:rate`,
-            label: '转化倍率',
-            kind: 'leaf',
-            value: rateVal,
-            format: isScalar(rateNode) ? 'percent' : 'number',
-            operator: '×',
-          },
-        ],
-      };
-    }
-  }
-  if (byNodeId.has('$rate') || byNodeId.has('$rate0')) {
-    const res = buildLinearOrBoundedChildren(effectNode, byNodeId, subgraph, traceById, outputFormat, makeBasis);
-    if (res.children.length) return res;
-  }
-  if (byNodeId.has('$units') && byNodeId.has('$divisor')) {
-    return buildCappedConversionChildren(effectNode, byNodeId, outputFormat, makeBasis);
-  }
-  const attrConv = buildAttributeConversionChildren(effectNode, byNodeId, traceById, outputFormat, makeBasis);
-  if (attrConv) return attrConv;
-  if (byNodeId.has('$coefficient') && byNodeId.has('count')) {
-    const countNode = byNodeId.get('count')!;
-    return {
-      children: [
-        {
-          id: `${effectNode.id}:count`,
-          label: traceNodeStatLabel(countNode, traceById, context, effectNode),
-          kind: 'leaf',
-          value: traceNumeric(countNode),
-          format: 'integer',
-        },
-      ],
-    };
-  }
-  return { children: [] };
 }

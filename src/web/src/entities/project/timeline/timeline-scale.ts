@@ -269,10 +269,10 @@ export function fitScaleForDuration(durationMs: number, viewportSize: number): n
   return clampScale(usable / seconds);
 }
 
-function resolveClipVisualLayouts(
+export function resolveClipVisualSpans(
   clips: readonly { id: string; row: number; startPx: number; endPx: number }[],
   options: { minUnconstrainedPx: number; minCrowdedPx?: number },
-): Map<string, { spanPx: number; flushStart: boolean; flushEnd: boolean }> {
+): Map<string, number> {
   const minCrowded = options.minCrowdedPx ?? 1;
   const byRow = new Map<number, { id: string; row: number; startPx: number; endPx: number }[]>();
   for (const clip of clips) {
@@ -280,10 +280,9 @@ function resolveClipVisualLayouts(
     list.push(clip);
     byRow.set(clip.row, list);
   }
-  const result = new Map<string, { spanPx: number; flushStart: boolean; flushEnd: boolean }>();
+  const result = new Map<string, number>();
   for (const list of byRow.values()) {
     list.sort((a, b) => a.startPx - b.startPx || a.endPx - b.endPx);
-    const spans: number[] = [];
     for (let i = 0; i < list.length; i++) {
       const cur = list[i];
       const rawSpan = Math.max(0, cur.endPx - cur.startPx);
@@ -292,37 +291,14 @@ function resolveClipVisualLayouts(
       let span: number;
       if (next) {
         const avail = next.startPx - cur.startPx;
-        if (avail > 0) {
-          span = Math.max(1, Math.min(Math.floor(desired), Math.floor(avail)));
-        } else {
-          span = Math.max(minCrowded, Math.floor(rawSpan));
-        }
+        span = avail > 0
+          ? Math.max(1, Math.min(Math.floor(desired), Math.floor(avail)))
+          : Math.max(minCrowded, Math.floor(rawSpan));
       } else {
         span = Math.max(minCrowded, Math.floor(desired));
       }
-      spans.push(span);
+      result.set(cur.id, span);
     }
-    for (let i = 0; i < list.length; i++) {
-      const cur = list[i];
-      const prev = list[i - 1];
-      const next = list[i + 1];
-      const curSpan = spans[i];
-      const flushEnd = Boolean(next && next.startPx > cur.startPx && cur.startPx + curSpan >= next.startPx);
-      const flushStart = Boolean(prev && cur.startPx > prev.startPx && prev.startPx + spans[i - 1] >= cur.startPx);
-      result.set(cur.id, { spanPx: curSpan, flushStart, flushEnd });
-    }
-  }
-  return result;
-}
-
-export function resolveClipVisualSpans(
-  clips: readonly { id: string; row: number; startPx: number; endPx: number }[],
-  options: { minUnconstrainedPx: number; minCrowdedPx?: number },
-): Map<string, number> {
-  const layouts = resolveClipVisualLayouts(clips, options);
-  const result = new Map<string, number>();
-  for (const [id, layout] of layouts.entries()) {
-    result.set(id, layout.spanPx);
   }
   return result;
 }

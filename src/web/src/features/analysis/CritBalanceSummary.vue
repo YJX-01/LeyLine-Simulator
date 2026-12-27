@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { CritBalanceSummary } from '@leyline/engine';
+import { damageNumber } from '../../shared/lib/formula-tree';
 import {
-  damageNumber,
   damageVisualAttrs,
   formatCritical,
   formatExpected,

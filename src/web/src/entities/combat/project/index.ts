@@ -104,11 +104,6 @@ export function syncCalculatorDocumentDraft(options: PrepareCalculatorDocumentOp
   return next;
 }
 
-/** Synchronize editable calculator state and run full schema validation (used at save/export/compare boundaries). */
-export function prepareCalculatorDocument(options: PrepareCalculatorDocumentOptions): DamageCalculatorDocument {
-  return damageCalculatorSchema.parse(syncCalculatorDocumentDraft(options));
-}
-
 export function createDamageCalculation(build: Build, damage: DamageRequest, enemy: Enemy): DamageCalculatorDocument {
   const project = createEmptyProject();
   project.combatBaseline = { ...DEFAULT_COMBAT_BASELINE };

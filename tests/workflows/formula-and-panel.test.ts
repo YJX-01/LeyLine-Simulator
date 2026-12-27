@@ -52,7 +52,6 @@ import {
 import {
   addActorFromBuild,
   addSingleContributorReaction,
-  addTransformativeReaction,
 } from '../../src/web/src/entities/combat/project/mutations';
 import { selectCatalogHit } from '../helpers/timeline-fixtures';
 
@@ -455,7 +454,7 @@ describe('scene snapshot dependencies', () => {
       const attrId = definition.dependencies!.attributes[0].identity.id;
       doc.project.sceneEffects = [{ definition, startMs: 0, endMs: 1000 }];
       if (attrId === RANGE_ATTR) {
-        addTransformativeReaction(doc.project, doc.actorId, 'electro-charged', 'electro', 100, rulesWithout, doc.recordId);
+        addSingleContributorReaction(doc.project, doc.actorId, 'electro-charged', 'electro', 100, rulesWithout, doc.recordId);
       } else {
         doc.project.timeline[0].damage!.facts = [{
           subject: { kind: 'team' },

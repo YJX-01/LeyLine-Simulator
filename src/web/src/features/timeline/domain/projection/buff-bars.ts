@@ -1,4 +1,5 @@
 import {
+  estimateActionTiming,
   projectActorBuffSpans,
   projectGlobalBuffSpans,
   type ProjectedBuffSpan,
@@ -7,13 +8,16 @@ import {
 import {
   definitionKey,
   type EffectInstance,
+  type EvaluationResult,
   type Project,
 } from '@leyline/schema';
 import { buffScopeInfo, type CardTone } from '../../../../entities/combat';
 import { resolveBuildBuffDisplayName } from '../actions/timeline-quick-options';
 import {
+  clampTimeMs,
   formatTimelineRange,
   formatTimelineTime,
+  recordLayerOf,
   resolveGlobalBuffLabel,
   resolveTimelineBuff,
   stripSeparatorDot,
@@ -173,6 +177,63 @@ export function mergeBuffInstances(
 ): { bars: ProjectedBuffBar[]; rowCount: number } {
   const spans = projectActorBuffSpans(project, instances, laneActorId, options);
   return packBuffBarRows(spans.map(span => spanToProjectedBar(project, span, laneActorId)));
+}
+
+type ScheduledActionEntry = NonNullable<NonNullable<EvaluationResult['schedule']>['actions']>[number];
+
+export function computeTimelineBounds(
+  project: Project,
+  result: EvaluationResult,
+  customDurations?: Readonly<Record<string, number>>,
+  scheduledActionsById?: ReadonlyMap<string, ScheduledActionEntry>,
+): { activeSpanMs: number; durationMs: number } {
+  const scheduled = scheduledActionsById
+    ?? new Map((result.schedule?.actions ?? []).map(item => [item.actionRecordId, item]));
+  let maxEventMs = 0;
+  for (const record of project.timeline) {
+    const timing = recordLayerOf(record) === 'action'
+      ? (record.durationOverrideMs ?? scheduled.get(record.id)?.windupMs ?? estimateActionTiming(project, record, customDurations).windupMs)
+      : 0;
+    maxEventMs = Math.max(maxEventMs, record.timeMs + timing);
+  }
+  for (const buff of project.buffs ?? []) maxEventMs = Math.max(maxEventMs, buff.endMs);
+  for (const override of project.stateOverrides ?? []) maxEventMs = Math.max(maxEventMs, override.endMs ?? override.startMs);
+  for (const run of result.actionStateRuns ?? []) {
+    for (const seg of run.segments ?? []) {
+      if (seg.endMs !== null) maxEventMs = Math.max(maxEventMs, seg.endMs);
+    }
+  }
+  for (const seg of project.enemySegments ?? []) maxEventMs = Math.max(maxEventMs, seg.endMs);
+  return {
+    activeSpanMs: maxEventMs,
+    durationMs: clampTimeMs(Math.max(15000, maxEventMs + 3000)),
+  };
+}
+
+export function computeTimelineDurationMs(
+  project: Project,
+  result: EvaluationResult,
+  customDurations?: Readonly<Record<string, number>>,
+): number {
+  return computeTimelineBounds(project, result, customDurations).durationMs;
+}
+
+/** Lightweight buff-only projection skipping action/damage/energy/state lane construction. */
+export function projectTimelineBuffBars(
+  project: Project,
+  result: EvaluationResult,
+  options: { showPermanentBuffs?: boolean; durationMs?: number; customDurations?: Readonly<Record<string, number>> } = {},
+): { durationMs: number; globalBuffs: ProjectedBuffBar[]; byActor: Map<string, ProjectedBuffBar[]> } {
+  const durationMs = options.durationMs ?? computeTimelineDurationMs(project, result, options.customDurations);
+  const showPermanent = Boolean(options.showPermanentBuffs);
+  const instances = result.effectInstances ?? [];
+  const { bars: globalBuffs } = projectGlobalBuffBars(project, instances, durationMs, showPermanent);
+  const byActor = new Map<string, ProjectedBuffBar[]>();
+  for (const actor of project.candidate.actors) {
+    const { bars } = mergeBuffInstances(project, instances, actor.id, { durationMs, showPermanent });
+    byActor.set(actor.id, bars);
+  }
+  return { durationMs, globalBuffs, byActor };
 }
 
 export function isBuffBarEditable(bar: ProjectedBuffBar, locked: boolean): boolean {

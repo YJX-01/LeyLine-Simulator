@@ -29,7 +29,7 @@ import type {
   CardTone,
   reactionNames,
 } from '../../combat';
-import { damageNumber, formatPercent, type FormulaNode } from '../../../shared/lib/formula-tree';
+import type { FormulaNode } from '../../../shared/lib/formula-tree';
 import { stripSeparatorDot } from './layers';
 
 export type TimelineRecord = Project['timeline'][number];
@@ -104,21 +104,6 @@ export interface TimelineDamageDiagnosis {
   };
 }
 
-
-export function formatContributionAmount(targetId: string, value: number | null, unit?: string): string {
-  const target = targetId.replace(/^attribute\./, '');
-  const isMultiplier = target.endsWith('baseMultiplier') || target.endsWith('elevationFactor')
-    || target === 'lohenWillGainMultiplier' || target === 'incomingPoiseDamageMultiplier';
-  if (target === 'aimChargeInstant' && value === 1) return '免蓄力';
-  if (unit === 'milliseconds' && value != null) return `${damageNumber(value / 1000)} 秒`;
-  if (value == null || !Number.isFinite(value)) return '—';
-  if (isMultiplier) return `× ${damageNumber(value)}`;
-  const sign = value > 0 ? '+' : '';
-  if (unit === 'scalar' && !['actorEndureDelta', 'lohenWillLimit'].includes(target)) {
-    return `${sign}${formatPercent(value)}`;
-  }
-  return `${sign}${damageNumber(value)}`;
-}
 
 export function collectPointEffectValues(point: DamagePoint | undefined) {
   const map = new Map<string, { instanceId: string; modifierId: string; value: number | null; unit?: string }>();

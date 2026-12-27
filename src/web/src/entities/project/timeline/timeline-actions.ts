@@ -14,8 +14,8 @@ import {
   type ProjectTimingSettings,
 } from '@leyline/schema';
 import { addFieldChange, addSkillAction } from '../../combat/project/mutations';
-import type { CharacterActionDef, QuickActionKind } from './timeline-action-types';
-import { countNormalComboSteps, formatActionDefinitionBadge } from './action-badge-format';
+import type { QuickActionKind } from './timeline-action-types';
+import { countNormalComboSteps } from './action-badge-format';
 import { clampTimeMs } from './timeline-scale';
 
 export function newTimelineTiming(template?: ProjectTimingSettings): ProjectTimingSettings {
@@ -53,14 +53,6 @@ function addUtilityAction(
   };
   project.timeline.push(record);
   return id;
-}
-
-export function formatActionVariantBadge(
-  variant?: string,
-  actionDef?: CharacterActionDef,
-  holdDurationMs?: number,
-): string {
-  return formatActionDefinitionBadge(actionDef, variant, holdDurationMs);
 }
 
 type AddQuickActionParams = {

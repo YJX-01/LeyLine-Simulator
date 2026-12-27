@@ -6,7 +6,6 @@ import { downloadJson } from '../../../shared/lib/download';
 import { hydrateProjectActionStates, syncProjectBuiltinDefinitions } from '../../combat/project/hydration';
 import { importProject, validateProject } from '../../combat/project/mutations';
 import {
-  clearAxisRecoveries,
   deleteAxisRecovery,
   getAxisRecovery,
   hydrateAxisRecoveries,
@@ -14,7 +13,7 @@ import {
 } from '../../account/storage/account-vault';
 import { getDesktopBridge } from '../../../shared/platform/desktop';
 
-const maxProjectBytes = 8 * 1024 * 1024;
+export const MAX_PROJECT_BYTES = 8 * 1024 * 1024;
 const recoveryWriteError = '本地恢复副本写入失败，请保存项目文件以保留修改。';
 
 function inspectRecoveryEnvelope(raw: string): { valid: boolean; accountId?: string } {
@@ -40,20 +39,8 @@ export function readRecoveryRaw(accountId: string): string | null {
   return raw;
 }
 
-function hasRecoveryFor(accountId: string): boolean {
-  return readRecoveryRaw(accountId) !== null;
-}
-
-export function clearRecoveryFor(accountId: string): void {
-  deleteAxisRecovery(accountId);
-}
-
-export function clearPrimaryRecoveryKey(): void {
-  clearAxisRecoveries();
-}
-
 export function parseRecoveryDocument(content: string): { next: Project; previousSaved: string | null } {
-  if (new TextEncoder().encode(content).byteLength > maxProjectBytes) throw new Error('恢复副本超过大小限制。');
+  if (new TextEncoder().encode(content).byteLength > MAX_PROJECT_BYTES) throw new Error('恢复副本超过大小限制。');
   return readWorkbenchDocument('axis-recovery', JSON.parse(content), data => {
     const input = data as { project: unknown; savedProject: unknown };
     return {
@@ -77,25 +64,6 @@ export async function syncRecoveredProject(next: Project): Promise<Project | nul
   return (updated || actionsUpdated) ? hydrated : null;
 }
 
-export function hasDesktopBridge(): boolean {
-  return Boolean(getDesktopBridge());
-}
-
-export async function readNativeProjectContent(): Promise<{ available: boolean; content: string | null }> {
-  const bridge = getDesktopBridge();
-  if (!bridge) return { available: false, content: null };
-  const content = await bridge.openProject();
-  if (content !== null && new TextEncoder().encode(content).byteLength > maxProjectBytes) {
-    throw new Error('项目超过 8 MiB，当前项目保持不变。');
-  }
-  return { available: true, content };
-}
-
-export async function readBrowserProjectContent(file: File): Promise<string> {
-  if (file.size > maxProjectBytes) throw new Error('项目文件超过 8 MiB，当前项目保持不变。');
-  return file.text();
-}
-
 export async function writeProjectFile(project: Project): Promise<
   | { status: 'saved'; snapshot: string; notice: string }
   | { status: 'cancelled'; notice: string }
@@ -109,7 +77,7 @@ export async function writeProjectFile(project: Project): Promise<
   const snapshot = fileSignature(parsed.data);
   const portable = packDocument('axis', parsed.data);
   const content = formatJson(portable);
-  if (new TextEncoder().encode(content).byteLength > maxProjectBytes) {
+  if (new TextEncoder().encode(content).byteLength > MAX_PROJECT_BYTES) {
     return { status: 'oversized', error: '项目超过 8 MiB，未写入文件。' };
   }
   const bridge = getDesktopBridge();
@@ -135,11 +103,11 @@ export function createTimelineRecoveryController(deps: {
   isPersisted: () => boolean;
   markPersisted: () => void;
 }) {
-  const recoveryAvailable = ref(hasRecoveryFor(deps.getAccountId()));
+  const recoveryAvailable = ref(readRecoveryRaw(deps.getAccountId()) !== null);
   let autosaveTimer: ReturnType<typeof setInterval> | undefined;
 
   function refreshAvailability(accountId: string = deps.getAccountId()): void {
-    recoveryAvailable.value = hasRecoveryFor(accountId);
+    recoveryAvailable.value = readRecoveryRaw(accountId) !== null;
   }
 
   void hydrateAxisRecoveries().then(() => refreshAvailability());
@@ -154,7 +122,7 @@ export function createTimelineRecoveryController(deps: {
         project: parsed.data,
         savedProject: deps.savedSnapshot.value ? JSON.parse(deps.savedSnapshot.value) : null,
       }));
-      if (new TextEncoder().encode(content).byteLength > maxProjectBytes) return false;
+      if (new TextEncoder().encode(content).byteLength > MAX_PROJECT_BYTES) return false;
       setAxisRecovery(accountId, content);
       recoveryAvailable.value = true;
       deps.markPersisted();

@@ -191,7 +191,7 @@ export async function replayInAxisWorker(page: Page, cases: AxisReplayCase[]): P
       addReactionObservation,
       addSkillAction,
       addSkillHit,
-      addTransformativeReaction,
+      addSingleContributorReaction,
       importProject,
     // @ts-expect-error Vite browser source URL.
     } = await import('/src/entities/combat/project/mutations.ts');
@@ -242,9 +242,9 @@ export async function replayInAxisWorker(page: Page, cases: AxisReplayCase[]): P
         for (const reaction of entry.reactionRecords ?? []) {
           const actor = reaction.byTeammate ? peer : file.actorId;
           if (reaction.kind === 'shatter') {
-            addTransformativeReaction(file.project, actor, 'shatter', 'physical', reaction.timeMs, entry.reactionRules);
+            addSingleContributorReaction(file.project, actor, 'shatter', 'physical', reaction.timeMs, entry.reactionRules);
           } else if (reaction.kind === 'swirl') {
-            addTransformativeReaction(file.project, actor, 'swirl', reaction.element, reaction.timeMs, entry.reactionRules);
+            addSingleContributorReaction(file.project, actor, 'swirl', reaction.element, reaction.timeMs, entry.reactionRules);
           } else {
             addReactionObservation(file.project, actor, reaction.timeMs, reaction.kind);
           }

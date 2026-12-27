@@ -14,8 +14,6 @@ import {
 import { addAttributeCapture, setDamageSelected } from '../../../../entities/combat/project/mutations';
 import {
   clampTimeMs,
-  editProjectBuff,
-  ungroupTimelineBuff,
   type TimelineRecord,
 } from '../../../../entities/project/timeline';
 
@@ -305,11 +303,6 @@ export type TimelineRecordEdit =
   | { field: 'effectApplication'; instanceId: string; active: boolean | null | undefined }
   | { field: 'capture'; recordId: string | null | undefined; phase: 'before' | 'after' | null }
   | { field: 'createAndBindCapture' }
-  | { field: 'buffDuration'; durationMs: number | undefined }
-  | { field: 'buffEndMs'; endMs: number }
-  | { field: 'buffFact'; key: string; value: Value | null | undefined }
-  | { field: 'buffRecipient'; recipientId: string | undefined }
-  | { field: 'buffToggleDisabled'; instanceIds: readonly string[]; disabled: boolean }
   | { field: 'ungroup' }
   | { field: 'replace-derived-hit'; hitRecordId: string; hitId: string }
   | { field: 'reactionElement'; element: NonNullable<TimelineRecord['reactionEvent']>['element'] }
@@ -331,40 +324,6 @@ function deleteHitFact(target: NonNullable<TimelineRecord['damage']> | NonNullab
 }
 
 export function editTimelineRecord(project: Project, id: string, edit: TimelineRecordEdit): void {
-  const buff = project.buffs?.find(entry => entry.id === id);
-  if (buff) {
-    if (edit.field === 'buffDuration') {
-      editProjectBuff(project, { kind: 'set-range', id, durationMs: edit.durationMs });
-      return;
-    }
-    if (edit.field === 'buffEndMs') {
-      editProjectBuff(project, { kind: 'set-range', id, endMs: edit.endMs });
-      return;
-    }
-    if (edit.field === 'buffFact') {
-      editProjectBuff(project, { kind: 'set-fact', id, key: edit.key, value: edit.value ?? undefined });
-      return;
-    }
-    if (edit.field === 'buffRecipient') {
-      editProjectBuff(project, { kind: 'set-recipient', id, recipientId: edit.recipientId });
-      return;
-    }
-    if (edit.field === 'buffToggleDisabled') {
-      editProjectBuff(project, {
-        kind: 'toggle-revision',
-        instanceIds: edit.instanceIds,
-        disabled: edit.disabled,
-        recordId: id,
-      });
-      return;
-    }
-    if (edit.field === 'ungroup') {
-      ungroupTimelineBuff(project, id);
-      return;
-    }
-    return;
-  }
-
   const record = project.timeline.find(row => row.id === id);
   if (!record) return;
   switch (edit.field) {
@@ -517,11 +476,5 @@ export function editTimelineRecord(project: Project, id: string, edit: TimelineR
       if (latestRecord?.damage) latestRecord.damage.capture = { recordId: captureId, phase: 'after' };
       break;
     }
-    case 'buffDuration':
-    case 'buffEndMs':
-    case 'buffFact':
-    case 'buffRecipient':
-    case 'buffToggleDisabled':
-      break;
   }
 }

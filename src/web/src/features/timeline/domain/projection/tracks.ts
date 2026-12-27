@@ -18,12 +18,13 @@ import {
 import { damageFamilyLabel, formatRecordLabel, realElementLabel } from '../../../../shared/lib/workbench-labels';
 import {
   clampTimeMs,
-  formatActionVariantBadge,
+  formatActionDefinitionBadge,
   recordLayerOf,
   sortTimelineRecords,
   stripSeparatorDot,
 } from '../../../../entities/project/timeline';
 import {
+  computeTimelineBounds,
   mergeBuffInstances,
   projectGlobalBuffBars,
   type ProjectedBuffBar,
@@ -264,34 +265,6 @@ type ScheduledActionEntry = NonNullable<NonNullable<EvaluationResult['schedule']
 type DamagePointEntry = EvaluationResult['points'][number];
 type TimelineRecord = Project['timeline'][number];
 
-function computeTimelineBounds(
-  project: Project,
-  sorted: readonly TimelineRecord[],
-  scheduledActionsById: ReadonlyMap<string, ScheduledActionEntry>,
-  customDurations?: Readonly<Record<string, number>>,
-  actionStateRuns?: EvaluationResult['actionStateRuns'],
-): { activeSpanMs: number; durationMs: number } {
-  let maxEventMs = 0;
-  for (const record of sorted) {
-    const timing = recordLayerOf(record) === 'action'
-      ? (record.durationOverrideMs ?? scheduledActionsById.get(record.id)?.windupMs ?? estimateActionTiming(project, record, customDurations).windupMs)
-      : 0;
-    maxEventMs = Math.max(maxEventMs, record.timeMs + timing);
-  }
-  for (const buff of project.buffs ?? []) maxEventMs = Math.max(maxEventMs, buff.endMs);
-  for (const override of project.stateOverrides ?? []) maxEventMs = Math.max(maxEventMs, override.endMs ?? override.startMs);
-  for (const run of actionStateRuns ?? []) {
-    for (const seg of run.segments ?? []) {
-      if (seg.endMs !== null) maxEventMs = Math.max(maxEventMs, seg.endMs);
-    }
-  }
-  for (const seg of project.enemySegments ?? []) maxEventMs = Math.max(maxEventMs, seg.endMs);
-  return {
-    activeSpanMs: maxEventMs,
-    durationMs: clampTimeMs(Math.max(15000, maxEventMs + 3000)),
-  };
-}
-
 function initActorProjections(
   project: Project,
   result: EvaluationResult,
@@ -360,7 +333,7 @@ function projectActionClip(
       row: actionSubRowOf(timing.kind),
       label: stripSeparatorDot(formatRecordLabel(project, record, fallbackIndex)),
       shortLabel: ACTION_SHORT_LABELS[timing.kind] ?? '动作',
-      variantBadge: formatActionVariantBadge(record.actionVariant, matchedActionDef, record.holdDurationMs),
+      variantBadge: formatActionDefinitionBadge(matchedActionDef, record.actionVariant, record.holdDurationMs),
       timeMs: record.timeMs,
       windupMs: resolvedWindup,
       activeMs: timing.activeMs,
@@ -481,10 +454,9 @@ export function projectTimelineView(
   const scheduledActionsById = new Map((result.schedule?.actions ?? []).map(item => [item.actionRecordId, item]));
   const { activeSpanMs, durationMs } = computeTimelineBounds(
     project,
-    sorted,
-    scheduledActionsById,
+    result,
     customDurations,
-    result.actionStateRuns,
+    scheduledActionsById,
   );
   const showPermanent = Boolean(options.showPermanentBuffs);
   const maxDamage = Math.max(0, ...result.points.map(point => point.value ?? 0));
