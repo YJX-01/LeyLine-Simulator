@@ -19,6 +19,30 @@ const NAV_PAGES = [
   ['settings', '设置'],
 ] as const;
 
+for (const [entry, dependency, level, regionName] of [
+  ['/#axis', 'app/WorkspaceShell.vue', 1, '剪辑式时间轴编辑'],
+  ['/#axis', 'entities/project/stores/timeline-project.ts', 2, '剪辑式时间轴编辑'],
+  ['/', 'features/account/AccountLibrary.vue', 2, '角色'],
+] as const) {
+  test(`recovers from a failed module on ${entry}: ${dependency}`, async ({ page }) => {
+    const routePattern = `**/src/${dependency}*`;
+    await page.route(routePattern, route => route.abort('failed'));
+    await page.goto(entry);
+    // Initial account hydration can remount the timeline and retry its dependency.
+    await page.waitForLoadState('networkidle');
+    await expect(page.getByRole('heading', { level, name: '页面未能加载' })).toBeVisible();
+    await expect(page.getByRole('alert')).toContainText('页面资源加载失败');
+    const card = page.locator('.ui-panel-section').first();
+    const reloadButton = card.getByRole('button', { name: '重新加载页面', exact: true });
+    await expect(reloadButton).toHaveCSS('height', '40px');
+    const [cardBox, buttonBox] = await Promise.all([card.boundingBox(), reloadButton.boundingBox()]);
+    expect(cardBox && buttonBox && buttonBox.width < cardBox.width - 32).toBe(true);
+    await page.unroute(routePattern);
+    await reloadButton.click({ timeout: 10000 });
+    await expect(page.getByRole('region', { name: regionName, exact: true })).toBeVisible({ timeout: 25000 });
+  });
+}
+
 test('navigates all workspace pages, toggles sidebar, and loads visible images without page errors', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));

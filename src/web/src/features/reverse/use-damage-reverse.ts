@@ -19,7 +19,7 @@ import {
   type ReverseSearchProgress,
   type SingleContributorReaction,
 } from '@leyline/engine';
-import { computed, reactive, ref, shallowRef, type ComputedRef, type Ref, type ShallowRef } from 'vue';
+import { computed, reactive, ref, shallowRef, watch, type ComputedRef, type Ref, type ShallowRef } from 'vue';
 import { getReactionCalculationBundle, stellarSwirlCoefficients } from '@leyline/game-data';
 import {
   createTalentRankReader,
@@ -61,6 +61,7 @@ import type {
   ReverseWorkerResponse,
 } from './types';
 import { useAccountStore } from '../../entities/account/stores/account';
+import { useAccountSessionGuard } from '../../entities/account/stores/account-lifecycle';
 import { useCharacterLoadoutsStore } from '../../entities/account/stores/character-loadouts';
 import { useCalculatorSessionStore } from '../../entities/project/stores/calculator-session';
 import { useCalculatorSources, type CalculatorPicker } from '../../entities/project/ui/use-calculator-sources';
@@ -373,6 +374,7 @@ export function useDamageReverse(accountId?: string) {
   const loadouts = useCharacterLoadoutsStore();
   const calculatorSession = useCalculatorSessionStore();
   const ownerAccountId = accountId || account.account.id;
+  const isCurrentSession = useAccountSessionGuard(ownerAccountId);
 
   const document = shallowRef<DamageCalculatorDocument>();
   const picker = ref<CalculatorPicker>();
@@ -487,7 +489,12 @@ export function useDamageReverse(accountId?: string) {
     },
   });
 
-  const liveCalculatorSnapshot = computed(() => calculatorSession.snapshotFor(ownerAccountId));
+  const liveCalculatorSnapshot = computed(() =>
+    isCurrentSession() ? calculatorSession.snapshotFor(ownerAccountId) : undefined,
+  );
+  watch(isCurrentSession, active => {
+    if (!active) worker.dispose();
+  }, { flush: 'sync' });
   const entries = computed(() => teamArtifactEntries(actor.value?.build, account.account));
   const basis = computed(() => buildRollBasis(actor.value?.build));
   const configurationName = computed(() => {

@@ -17,6 +17,8 @@ import {
   checkWebVueGates,
   createWebStyleState,
   finalizeWebStyleGates,
+  isPureTsModule,
+  PURE_TS_ALLOW_VUE_PATH,
 } from '../../lib/checks/web-gates.mjs';
 import { portablePath, readJson, REPO_ROOT, repoPath, walkFiles } from '../../lib/shared/repo.mjs';
 
@@ -49,21 +51,6 @@ const LEGACY_LONG_LINE_CEILING = {
 const RETIRED_API_PATTERN = /\b(?:evaluateP3|P3Read|P3EffectInstance|simulateTeam|simulateCombat|workbench-p3|workbench-v1)\b/;
 const INTERNAL_SOURCE_REF_PATTERN = /(?:(?<![.])\.references(?:[/\\'"`]|$)|tools[\\/]data[\\/]sources)/;
 const LOCAL_STORAGE_OWNER_PATH = 'src/web/src/shared/platform/local-storage.ts';
-const PURE_TS_ALLOW_VUE_PATH = 'src/web/src/shared/lib/clone-reactive.ts';
-const PURE_TS_MODULE_PATTERN = new RegExp(
-  '^src/web/src/(?:shared/lib/'
-  + '|shared/platform/'
-  + '|entities/combat/(?:(?:buffs|factors|hits|panel|presentation|project)/|index\\.ts$)'
-  + '|entities/account/model/'
-  + '|entities/project/timeline/'
-  + '|entities/project/analysis/(?!use-)[^/]+\\.ts$'
-  + '|features/timeline/domain/'
-  + '|features/account/import/mona-import\\.ts$'
-  + '|features/analysis/(?:visualization|optimization|types)\\.ts$'
-  + '|features/analysis/charts/(?:chart-composition|chart-series|stat-gain-chart)\\.ts$'
-  + '|features/projection/(?:runner|types)\\.ts$'
-  + '|features/reverse/(?:reverse-damage|types)\\.ts$)',
-);
 const UI_STATE_LAYER_PATTERN = new RegExp(
   '^src/web/src/(?:app/'
   + '|shared/(?:ui|charts)/'
@@ -89,7 +76,6 @@ const TIMELINE_TASK_ALLOWED_CONSUMERS = new Set([
   'src/web/src/workers/timeline.worker.ts',
   'src/web/src/entities/project/stores/timeline-project.ts',
 ]);
-const isPureTsModule = path => PURE_TS_MODULE_PATTERN.test(path);
 const isUiOrStateModule = path => UI_STATE_LAYER_PATTERN.test(path);
 
 const cliArgs = process.argv.slice(2);

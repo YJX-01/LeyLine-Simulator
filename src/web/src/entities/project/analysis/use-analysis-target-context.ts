@@ -29,6 +29,7 @@ import { realElementLabel } from '../../../shared/lib/workbench-labels';
 import { summarizeTimelineDamageSelection } from '../timeline';
 import { loadSavedDamage } from '../../account/storage/saved-damage';
 import { useAccountStore } from '../../account/stores/account';
+import { useAccountSessionGuard } from '../../account/stores/account-lifecycle';
 import { useTimelineLoaderStore } from '../stores/timeline-loader';
 import { useCalculatorSessionStore } from '../stores/calculator-session';
 import { useCalculatorEvaluation } from '../../combat/ui/use-calculator-evaluation';
@@ -53,6 +54,7 @@ interface UseAnalysisTargetContextOptions {
 export function useAnalysisTargetContext(scopedAccountId?: string, options?: UseAnalysisTargetContextOptions) {
   const account = useAccountStore();
   const ownerAccountId = scopedAccountId || account.account.id;
+  const isCurrentSession = useAccountSessionGuard(ownerAccountId);
   const calculatorSession = useCalculatorSessionStore();
   const timelineLoader = useTimelineLoaderStore();
   const calcWorker = useCalculatorEvaluation();
@@ -68,7 +70,7 @@ export function useAnalysisTargetContext(scopedAccountId?: string, options?: Use
   const loadError = ref('');
   let loadRequest = 0;
 
-  const liveSnapshot = computed(() => calculatorSession.snapshotFor(ownerAccountId));
+  const liveSnapshot = computed(() => isCurrentSession() ? calculatorSession.snapshotFor(ownerAccountId) : undefined);
   const axisStore = computed(() => timelineLoader.workspaceStore);
   const axisEditorStore = computed(() => timelineLoader.editorStore);
   const isTimelineSource = computed(() => analysisSource.value === 'timeline');
@@ -276,6 +278,7 @@ export function useAnalysisTargetContext(scopedAccountId?: string, options?: Use
   }
 
   function flushPendingAxisHandoff() {
+    if (!isCurrentSession()) return;
     const editor = axisEditorStore.value;
     if (!editor) return;
     if (pendingAxisSelection.value) {
@@ -293,6 +296,15 @@ export function useAnalysisTargetContext(scopedAccountId?: string, options?: Use
   }
 
   watch([axisEditorStore, axisProject], flushPendingAxisHandoff, { immediate: true });
+  watch(isCurrentSession, active => {
+    if (active) return;
+    savedPickerOpen.value = false;
+    pendingAxisSelection.value = null;
+    pendingAxisTimeRange.value = null;
+    pendingScopeAutoFallback.value = false;
+    clearSavedState();
+    calcWorker.disposeWorker();
+  }, { flush: 'sync' });
 
   function setAnalysisSource(next: AnalysisSourceKind) {
     if (analysisSource.value === next) return;
@@ -324,7 +336,7 @@ export function useAnalysisTargetContext(scopedAccountId?: string, options?: Use
   }
 
   function applyPendingTimelineAnalysis() {
-    if (!options?.consumeTimelineHandoff) return;
+    if (!options?.consumeTimelineHandoff || !isCurrentSession()) return;
     const intent = calculatorSession.consumePendingTimelineAnalysis(ownerAccountId);
     if (!intent) return;
     void timelineLoader.ensureLoaded();

@@ -86,6 +86,43 @@ async function loadJeanInCalculator(page: import('@playwright/test').Page) {
   return calc;
 }
 
+test('applies an optimized build to the new calculator after restoring the same account ID', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await seedVaultAccount(page, await seedOptimizerAccount());
+  const firstCalc = await loadJeanInCalculator(page);
+  const enemyLevel = firstCalc.getByLabel('怪物等级', { exact: true });
+  await enemyLevel.fill('95');
+  await enemyLevel.dispatchEvent('change');
+  await expect(firstCalc.getByText('未保存', { exact: true })).toBeVisible();
+  await page.getByTestId('workspace-nav-account').click();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: '导出全部账号', exact: true }).click();
+  await page.getByLabel('导入账号资料文件', { exact: true }).setInputFiles(await (await download).path());
+  const dialog = page.getByRole('dialog', { name: '导入账号', exact: true });
+  await dialog.getByRole('button', { name: '替换全部本地账号', exact: true }).click();
+  await dialog.getByRole('button', { name: '确认替换为 1 个账号', exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  const blockedUnload = await page.evaluate(() => {
+    const event = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(event);
+    return event.defaultPrevented;
+  });
+  expect(blockedUnload).toBe(false);
+
+  const calc = await loadJeanInCalculator(page);
+  const expected = calc.getByTestId('calculator-expected');
+  const initial = await expected.innerText();
+  await page.getByTestId('workspace-nav-optimizer').click();
+  await page.getByRole('button', { name: '开始优化', exact: true }).click();
+  await page.getByRole('button', { name: '应用到计算器', exact: true }).first().click({ timeout: 25000 });
+  await expect(page.locator('.workspace-page-notice[role="status"]')).toContainText('应用到伤害计算器');
+  await page.getByTestId('workspace-nav-calculator').click();
+  await expect(expected).toHaveText(/[1-9]/);
+  await expect(expected).not.toHaveText(initial);
+  expect(errors).toEqual([]);
+});
+
 test('renders damage analysis marginals and runs small-pool optimizer with compare, save, and apply', async ({ page }) => {
   const consoleErrors: string[] = [];
   const pageErrors: string[] = [];

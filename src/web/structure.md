@@ -31,6 +31,8 @@
   - `workers/timeline.worker.ts`：导入 `@leyline/engine`、`entities/combat` 与 `entities/project/timeline/timeline-task.ts`，执行完整时间轴求值、单段命中快路径与同轴候选配装对比。
   - `workers/analysis.worker.ts`：聚合 `features/{analysis,reverse,projection}/types.ts` 任务协议，按任务类型懒加载纯计算入口 `features/analysis/visualization.ts`、`features/analysis/optimization.ts`、`features/reverse/reverse-damage.ts` 与 `features/projection/runner.ts`。
 
+项目页缓存与跨页命令共享 `account-lifecycle.ts` 的会话标识，由账号 ID、单账号移除次数和全量清空次数组成。切换账号保留各自的草稿。删除账号或全量替换后，即使恢复同一 ID，旧的缓存实例也不能发布或清除计算器快照、消费配装或导入命令、接收时间轴分析选区。
+
 ## 分层归属原则
 
 - 单一业务域独占的页面、子面板、专属组合式与专属计算逻辑归入对应 `features/<name>/`。
@@ -46,7 +48,7 @@
 | 顶层目录白名单 | `ALLOWED_WEB_SRC_DIRS` 限定 `src/web/src/` 仅允许 `app`、`features`、`entities`、`shared`、`workers` 五个目录，根目录仅允许 `.d.ts` 文件。 |
 | `checkAppPurity` | `src/web/index.html` 须加载 `/src/app/main.ts`；`app/` 禁止出现子目录且仅允许固定 5 个文件；`WorkspaceShell.vue` 异步导入的 `features/*.vue` 顶层页均须渲染 `<WorkspacePageLayout`。 |
 | `checkWebLayerDirection` | 禁止非 `app/` 反向导入 `app/`；禁止 `features/<A>/` 导入 `features/<B>/`（`A !== B`）或 `workers/`；禁止 `shared/` 导入 `entities/`、`features/`、`app/`、`workers/`，并约束 `shared/lib/` 与 `shared/platform/` 内部方向；禁止 `entities/account/` 导入 `workers/`；强制 `entities/project -> entities/account -> entities/combat` 单向依赖。 |
-| `PURE_TS_MODULE_PATTERN` / `violatesDomain` | `shared/lib/`、`shared/platform/`、`entities/combat/` 纯子目录与 `index.ts`、`entities/account/model/`、`entities/project/timeline/`、`entities/project/analysis/`（非 `use-*.ts`）、`features/timeline/domain/` 及各切片纯计算模块禁止依赖 `.vue`、跨 feature 模块、UI/状态层模块及 `vue`/`pinia`/`echarts`（仅 `shared/lib/clone-reactive.ts` 允许导入 `vue`）。 |
+| `PURE_TS_MODULE_PATTERN` / `violatesDomain` | `shared/lib/`、`shared/platform/`、`entities/combat/` 纯子目录与 `index.ts`、`entities/account/model/`、`entities/project/timeline/`、`entities/project/analysis/`（非 `use-*.ts`）、`features/timeline/domain/` 及各切片纯计算模块禁止依赖 `.vue`、跨 feature 模块、UI/状态层模块及 `vue`/`pinia`/`echarts`（仅 `shared/lib/clone-reactive.ts` 允许导入 `vue`）。纯领域模型与计算模块也禁止导入 `shared/platform/` 和 `shared/lib/clone-reactive.ts`。 |
 | `checkWorkerPurity` | `workers/` 运行时依赖图禁止到达 `.vue` 或 UI/状态层模块，禁止导入 `vue`、`pinia`、`echarts`。 |
 | `crossesDomainCalc` | `entities/combat/` 外部的非测试模块导入 `entities/combat/{buffs,factors,hits,panel,presentation,project}/` 时须走公开出口 `entities/combat/index.ts`（例外：`project/mutations.ts`、`project/hydration.ts`）。 |
 | `crossesTimelineEntity` | `entities/project/timeline/` 外部的非测试模块导入 `entities/project/timeline/` 子模块时须走公开出口 `entities/project/timeline/index.ts`（例外：`timeline-task.ts` 作为 Worker 协议模块隔离，仅限 `workers/timeline.worker.ts` 与 `entities/project/stores/timeline-project.ts` 直引）。 |

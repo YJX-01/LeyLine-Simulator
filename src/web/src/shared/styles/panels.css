@@ -10,6 +10,23 @@
     background: var(--surface-raised);
   }
 
+  .workspace-design.ui-load-error {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: start;
+    padding: 32px 16px;
+
+    & > .ui-panel-section {
+      width: min(520px, 100%);
+      justify-items: start;
+    }
+  }
+
+  .workspace-design .ui-panel-section.ui-load-error {
+    margin: 0 var(--library-page-margin);
+    justify-items: start;
+  }
+
   .workspace-design .ui-panel-head {
     display: flex;
     flex-wrap: wrap;

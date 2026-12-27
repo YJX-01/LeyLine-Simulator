@@ -16,6 +16,22 @@ const WEB_COMBAT_FORBIDDEN_TARGET_PATTERN = /^src\/web\/src\/(?:entities\/(?:acc
 const WEB_ACCOUNT_FORBIDDEN_TARGET_PATTERN = /^src\/web\/src\/(?:entities\/project|features|app|workers)\//;
 const WEB_PROJECT_FORBIDDEN_TARGET_PATTERN = /^src\/web\/src\/(?:features|app)\//;
 const WEB_FEATURE_NAME_PATTERN = /^src\/web\/src\/features\/([^/]+)\//;
+export const PURE_TS_ALLOW_VUE_PATH = 'src/web/src/shared/lib/clone-reactive.ts';
+const PURE_TS_MODULE_PATTERN = new RegExp(
+  '^src/web/src/(?:shared/lib/'
+  + '|shared/platform/'
+  + '|entities/combat/(?:(?:buffs|factors|hits|panel|presentation|project)/|index\\.ts$)'
+  + '|entities/account/model/'
+  + '|entities/project/timeline/'
+  + '|entities/project/analysis/(?!use-)[^/]+\\.ts$'
+  + '|features/timeline/domain/'
+  + '|features/account/import/mona-import\\.ts$'
+  + '|features/analysis/(?:visualization|optimization|types)\\.ts$'
+  + '|features/analysis/charts/(?:chart-composition|chart-series|stat-gain-chart)\\.ts$'
+  + '|features/projection/(?:runner|types)\\.ts$'
+  + '|features/reverse/(?:reverse-damage|types)\\.ts$)',
+);
+export const isPureTsModule = path => PURE_TS_MODULE_PATTERN.test(path);
 const ARTIFACT_CARD_OWNER_PREFIX = 'src/web/src/entities/account/artifacts/';
 const WEB_STYLES_PREFIX = 'src/web/src/shared/styles/';
 const PANELS_CSS_PATH = 'src/web/src/shared/styles/panels.css';
@@ -130,6 +146,13 @@ export function checkWebLayerDirection(from, target, fail) {
   }
   if (from.startsWith(WEB_SHARED_LIB_PREFIX) && WEB_SHARED_LIB_FORBIDDEN_TARGET_PATTERN.test(target)) {
     fail(from, `shared/lib/ cannot import from shared/ui/, shared/charts/, or shared/platform/: ${target}`);
+    return;
+  }
+  const forbiddenPlatform = !from.startsWith(WEB_SHARED_PLATFORM_PREFIX)
+    && target.startsWith(WEB_SHARED_PLATFORM_PREFIX);
+  const forbiddenReactive = from !== PURE_TS_ALLOW_VUE_PATH && target === PURE_TS_ALLOW_VUE_PATH;
+  if (isPureTsModule(from) && (forbiddenPlatform || forbiddenReactive)) {
+    fail(from, `pure modules cannot depend on platform or reactive adapters: ${target}`);
     return;
   }
   if (from.startsWith(WEB_ENTITIES_COMBAT_PREFIX) && WEB_COMBAT_FORBIDDEN_TARGET_PATTERN.test(target)) {

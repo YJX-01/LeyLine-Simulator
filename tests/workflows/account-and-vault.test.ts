@@ -35,7 +35,7 @@ import {
 import { packDocument } from '../../src/web/src/shared/lib/content-document';
 import { addActorFromBuild, createEmptyProject } from '../../src/web/src/entities/combat/project/mutations';
 import { useAccountStore } from '../../src/web/src/entities/account/stores/account';
-import { useAccountLifecycleStore } from '../../src/web/src/entities/account/stores/account-lifecycle';
+import { useAccountLifecycleStore, useAccountSessionGuard } from '../../src/web/src/entities/account/stores/account-lifecycle';
 import { useSavedTeamsStore } from '../../src/web/src/entities/account/stores/saved-teams';
 import { useLibraryPreferencesStore } from '../../src/web/src/entities/account/stores/library-preferences';
 import { useTimelineProjectStore } from '../../src/web/src/entities/project/stores/timeline-project';
@@ -451,6 +451,32 @@ describe('vault helpers, project isolation, and stale cache cleanup', () => {
     lifecycle.notifyAccountEvicted('acc-a');
     expect(session.snapshotFor('acc-a')).toBeUndefined();
     expect(session.epochFor('acc-a')).toBe(1);
+  });
+
+  it('preserves cached sessions across account switches and invalidates them on removal and restore', () => {
+    const lifecycle = useAccountLifecycleStore();
+    const session = useCalculatorSessionStore();
+    lifecycle.setActiveAccountId('a');
+    const firstA = useAccountSessionGuard('a');
+    lifecycle.setActiveAccountId('b');
+    const firstB = useAccountSessionGuard('b');
+    lifecycle.setActiveAccountId('a');
+    expect(firstA()).toBe(true);
+
+    session.requestApplyBuild('a', amberBuild);
+    lifecycle.notifyAccountEvicted('a');
+    expect(session.pendingBuild).toBeUndefined();
+    expect(firstA()).toBe(false);
+    expect(firstB()).toBe(true);
+
+    const secondA = useAccountSessionGuard('a');
+    session.requestApplyBuild('a', amberBuild);
+    lifecycle.notifyAllEvicted();
+    expect(session.pendingBuild).toBeUndefined();
+    expect(firstA()).toBe(false);
+    expect(secondA()).toBe(false);
+    expect(firstB()).toBe(false);
+    expect(useAccountSessionGuard('a')()).toBe(true);
   });
 
   it('purges stale storage keys, old IndexedDB databases, and corrupt preference entries', async () => {

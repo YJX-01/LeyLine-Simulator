@@ -5,6 +5,7 @@ import { equipmentConfigurationLabel } from '../../entities/account/model/loadou
 import { emptyDamageRequest, resolveDamagePresentation } from '../../entities/combat';
 import { downloadJsonText } from '../../shared/lib/download';
 import { useAccountStore } from '../../entities/account/stores/account';
+import { useAccountSessionGuard } from '../../entities/account/stores/account-lifecycle';
 import { useCharacterLoadoutsStore } from '../../entities/account/stores/character-loadouts';
 import { useCalculatorSessionStore } from '../../entities/project/stores/calculator-session';
 import { useErrorToast } from '../../shared/ui/use-error-toast';
@@ -20,6 +21,7 @@ export function useDamageCalculator(ownerAccountId: string) {
   const account = useAccountStore();
   const loadouts = useCharacterLoadoutsStore();
   const calculatorSession = useCalculatorSessionStore();
+  const isCurrentSession = useAccountSessionGuard(ownerAccountId);
   const draft: CalculatorDraftRefs = {
     document: shallowRef<DamageCalculatorDocument>(),
     damage: ref<DamageRequest>(emptyDamageRequest()),
@@ -109,7 +111,7 @@ export function useDamageCalculator(ownerAccountId: string) {
   });
 
   watchEffect(() => {
-    if (account.account.id !== ownerAccountId) return;
+    if (!isCurrentSession() || account.account.id !== ownerAccountId) return;
     const current = draft.document.value;
     if (!current) {
       calculatorSession.clear(ownerAccountId);
@@ -137,16 +139,25 @@ export function useDamageCalculator(ownerAccountId: string) {
     });
   });
 
+  watch(isCurrentSession, active => {
+    if (active) return;
+    actions.clearCalculation();
+    evaluation.disposeWorker();
+  }, { flush: 'sync' });
+
   function applyPendingCalculatorImport() {
+    if (!isCurrentSession()) return;
     const imported = calculatorSession.consumePendingImport(ownerAccountId);
     if (!imported) return;
     persistence.requestLeave(() => {
+      if (!isCurrentSession()) return;
       actions.install(imported, false);
       if (imported.recordId) void actions.calculate();
     });
   }
 
   function applyPendingCalculatorBuild() {
+    if (!isCurrentSession()) return;
     const build = calculatorSession.consumePendingBuild(ownerAccountId);
     if (build) sources.applyBuild(build);
   }
@@ -158,8 +169,7 @@ export function useDamageCalculator(ownerAccountId: string) {
   onActivated(applyPendingCalculatorBuild);
 
   onBeforeUnmount(() => {
-    calculatorSession.consumePendingBuild(ownerAccountId);
-    calculatorSession.clear(ownerAccountId);
+    if (isCurrentSession()) calculatorSession.clear(ownerAccountId);
   });
 
   return {

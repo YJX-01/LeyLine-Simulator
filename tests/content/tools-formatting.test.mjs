@@ -223,6 +223,36 @@ test('checkEngineAnalysisDependency enforces foundation and peer-domain boundari
   assert.ok(issues.every(issue => /analysis (?:foundation|peer domain)/.test(issue.message)));
 });
 
+test('pure web models cannot read platform preferences or pull in Vue through clone-reactive', () => {
+  const platform = 'src/web/src/shared/platform/local-storage.ts';
+  const reactive = 'src/web/src/shared/lib/clone-reactive.ts';
+  const pureModels = [
+    'src/web/src/entities/account/model/account.ts',
+    'src/web/src/entities/combat/index.ts',
+    'src/web/src/entities/project/timeline/editor-state.ts',
+    'src/web/src/entities/project/analysis/engine-adapters.ts',
+    'src/web/src/features/timeline/domain/editing/record-edit.ts',
+    'src/web/src/features/analysis/optimization.ts',
+  ];
+  for (const model of pureModels) {
+    const issues = collectRuleIssues(checkWebLayerDirection, [[model, platform], [model, reactive]]);
+    assert.equal(issues.length, 2, model);
+    assert.ok(issues.every(issue => issue.message.includes('platform or reactive adapters')));
+  }
+  const reactiveAdapterIssues = collectRuleIssues(checkWebLayerDirection, [
+    [platform, reactive],
+    ['src/web/src/shared/lib/download.ts', reactive],
+  ]);
+  assert.equal(reactiveAdapterIssues.length, 2);
+  assert.ok(reactiveAdapterIssues.every(issue => issue.message.includes('platform or reactive adapters')));
+  assert.deepEqual(collectRuleIssues(checkWebLayerDirection, [
+    ['src/web/src/entities/project/stores/timeline-preferences.ts', platform],
+    ['src/web/src/features/projection/use-artifact-projection.ts', reactive],
+    [platform, 'src/web/src/shared/platform/local-cache-cleanup.ts'],
+    [pureModels[0], 'src/web/src/shared/lib/character-info.ts'],
+  ]), []);
+});
+
 test('checkWebLayerDirection enforces the permanent 5-layer DAG across app, features, entities, shared, and workers', () => {
   const allowed = [
     ['src/web/src/app/App.vue', 'src/web/src/app/WorkspaceShell.vue'],

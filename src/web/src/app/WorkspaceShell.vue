@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, watch, type Component } from 'vue';
+import { computed, defineAsyncComponent, h, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, watch, type AsyncComponentLoader, type Component } from 'vue';
 import { getActivePinia } from 'pinia';
 import WorkspaceSidebar from './WorkspaceSidebar.vue';
 import { workspacePageDefinition, workspacePageTitles, type WorkspacePage } from './routes';
@@ -12,17 +12,34 @@ import type { ArtifactReferenceTarget } from '../entities/account/model/artifact
 
 type LeaveGuard = { requestLeave: (action: () => void) => void };
 
-const AppSettings = defineAsyncComponent(() => import('../features/settings/AppSettings.vue'));
-const AccountSettings = defineAsyncComponent(() => import('../features/account/AccountSettings.vue'));
-const AccountConfigurations = defineAsyncComponent(() => import('../features/account/AccountConfigurations.vue'));
+const PageLoadError = {
+  inheritAttrs: false,
+  render: () => h('section', { class: 'ui-panel-section ui-load-error' }, [
+    h('h2', '页面未能加载'),
+    h('p', { role: 'alert' }, '页面资源加载失败，可能是网络中断或版本已更新。请恢复网络后重新加载页面。'),
+    h('button', { class: 'ui-action', type: 'button', onClick: () => window.location.reload() }, '重新加载页面'),
+  ]),
+};
+
+function defineWorkspacePage(loader: AsyncComponentLoader) {
+  return defineAsyncComponent({
+    loader,
+    errorComponent: PageLoadError,
+    timeout: 15000,
+  });
+}
+
+const AppSettings = defineWorkspacePage(() => import('../features/settings/AppSettings.vue'));
+const AccountSettings = defineWorkspacePage(() => import('../features/account/AccountSettings.vue'));
+const AccountConfigurations = defineWorkspacePage(() => import('../features/account/AccountConfigurations.vue'));
 const CharacterDetailDialog = defineAsyncComponent(() => import('../entities/account/characters/CharacterDetailDialog.vue'));
-const AccountLibrary = defineAsyncComponent(() => import('../features/account/AccountLibrary.vue'));
-const DamageAnalysis = defineAsyncComponent(() => import('../features/analysis/DamageAnalysis.vue'));
-const ArtifactProjection = defineAsyncComponent(() => import('../features/projection/ArtifactProjection.vue'));
-const DamageCalculator = defineAsyncComponent(() => import('../features/calculator/DamageCalculator.vue'));
-const DamageReverse = defineAsyncComponent(() => import('../features/reverse/DamageReverse.vue'));
-const TimelineWorkspace = defineAsyncComponent(() => import('../features/timeline/TimelineWorkspace.vue'));
-const TeamLibrary = defineAsyncComponent(() => import('../features/teams/TeamLibrary.vue'));
+const AccountLibrary = defineWorkspacePage(() => import('../features/account/AccountLibrary.vue'));
+const DamageAnalysis = defineWorkspacePage(() => import('../features/analysis/DamageAnalysis.vue'));
+const ArtifactProjection = defineWorkspacePage(() => import('../features/projection/ArtifactProjection.vue'));
+const DamageCalculator = defineWorkspacePage(() => import('../features/calculator/DamageCalculator.vue'));
+const DamageReverse = defineWorkspacePage(() => import('../features/reverse/DamageReverse.vue'));
+const TimelineWorkspace = defineWorkspacePage(() => import('../features/timeline/TimelineWorkspace.vue'));
+const TeamLibrary = defineWorkspacePage(() => import('../features/teams/TeamLibrary.vue'));
 
 function focusMainContent() { document.getElementById('workspace-main')?.focus(); }
 
@@ -38,9 +55,7 @@ const pinia = getActivePinia()!;
 const accountLifecycle = useAccountLifecycleStore(pinia);
 const calculatorSession = useCalculatorSessionStore(pinia);
 const activeAccountId = computed(() => accountLifecycle.activeAccountId);
-const projectSessionKey = computed(() =>
-  `${accountLifecycle.clearedAllSeq}:${activeAccountId.value}:${accountLifecycle.epochFor(activeAccountId.value)}`,
-);
+const projectSessionKey = computed(() => accountLifecycle.sessionKeyFor(activeAccountId.value));
 
 const page = ref<WorkspacePage>(window.location.hash === '#axis' ? 'timeline' : 'characters');
 const { layers: referenceLayers, follow, back: closeReference, clear: clearReferences } = useArtifactReferenceNavigation();
@@ -215,7 +230,7 @@ function focusClickedControl(event: MouseEvent) {
       </header>
       <h1 class="sr-only">{{ workspacePageTitles[visiblePage] }}</h1>
 
-      <KeepAlive :max="8">
+      <KeepAlive :key="`calculator-cache:${accountLifecycle.clearedAllSeq}`" :max="8">
         <DamageCalculator
           v-if="page === 'calculator' && activeAccountId"
           :key="`calculator:${projectSessionKey}`"
@@ -223,7 +238,7 @@ function focusClickedControl(event: MouseEvent) {
           :account-id="activeAccountId"
         />
       </KeepAlive>
-      <KeepAlive :max="8">
+      <KeepAlive :key="`analysis-cache:${accountLifecycle.clearedAllSeq}`" :max="8">
         <DamageAnalysis
           v-if="(page === 'analysis' || page === 'optimizer') && activeAccountId"
           :key="`analysis:${projectSessionKey}`"
@@ -234,7 +249,7 @@ function focusClickedControl(event: MouseEvent) {
           @navigate-timeline="navigate('timeline')"
         />
       </KeepAlive>
-      <KeepAlive :max="8">
+      <KeepAlive :key="`projection-cache:${accountLifecycle.clearedAllSeq}`" :max="8">
         <ArtifactProjection
           v-if="page === 'projection' && activeAccountId"
           :key="`projection:${projectSessionKey}`"
@@ -243,7 +258,7 @@ function focusClickedControl(event: MouseEvent) {
           @navigate-timeline="navigate('timeline')"
         />
       </KeepAlive>
-      <KeepAlive :max="8">
+      <KeepAlive :key="`reverse-cache:${accountLifecycle.clearedAllSeq}`" :max="8">
         <DamageReverse
           v-if="page === 'reverse' && activeAccountId"
           :key="`reverse:${projectSessionKey}`"

@@ -13,6 +13,10 @@ export const useAccountLifecycleStore = defineStore('account-lifecycle', () => {
     return accountEpochs.value[accountId] ?? 0;
   }
 
+  function sessionKeyFor(accountId: string): string {
+    return `${clearedAllSeq.value}:${accountId}:${epochFor(accountId)}`;
+  }
+
   function setActiveAccountId(id: string) {
     activeAccountId.value = id;
   }
@@ -36,8 +40,16 @@ export const useAccountLifecycleStore = defineStore('account-lifecycle', () => {
     evictedAccount,
     clearedAllSeq,
     epochFor,
+    sessionKeyFor,
     setActiveAccountId,
     notifyAccountEvicted,
     notifyAllEvicted,
   };
 });
+
+/** KeepAlive retains old instances when a restored account reuses the same ID. */
+export function useAccountSessionGuard(accountId: string) {
+  const lifecycle = useAccountLifecycleStore();
+  const ownerKey = lifecycle.sessionKeyFor(accountId);
+  return () => lifecycle.sessionKeyFor(accountId) === ownerKey;
+}
