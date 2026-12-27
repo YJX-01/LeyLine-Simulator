@@ -16,19 +16,10 @@ import {
   type TimelineBuff,
   type Value,
 } from '@leyline/schema';
+import { resolveBuiltinEffectMeta } from '../../combat';
 import { clampBuffWindow, clampTimeMs, TIMELINE_MAX_MS } from './timeline-scale';
 
 export const DEFAULT_CONDITIONAL_BUFF_DURATION_MS = 10000;
-
-const GLOBAL_BUFF_DISPLAY_NAMES: Record<string, string> = {
-  'resonance.cryo': '粉碎之冰',
-  'resonance.dendro.first': '蔓生之草（激化/绽放）',
-  'resonance.dendro.second': '蔓生之草（超激/超绽）',
-  'resonance.geo.damage': '坚定之岩（护盾增伤）',
-  'resonance.geo.resistance': '坚定之岩（减岩抗）',
-  'reaction.stellar-conduct.polar-field': '极星辉域',
-  'reaction.superconduct.physical-resistance': '超导减物抗',
-};
 
 export function resolveGlobalBuffLabel(
   refId: string,
@@ -36,7 +27,8 @@ export function resolveGlobalBuffLabel(
   ownerName?: string,
   globalKind?: 'resonance' | 'gleam' | 'scene' | 'field',
 ): string {
-  if (GLOBAL_BUFF_DISPLAY_NAMES[refId]) return GLOBAL_BUFF_DISPLAY_NAMES[refId];
+  const builtin = resolveBuiltinEffectMeta(refId);
+  if (builtin) return builtin.detailName ?? builtin.name;
   const clean = fallback.replaceAll('·', '');
   if (globalKind === 'gleam' && ownerName) return `${clean}（${ownerName}）`;
   return clean;

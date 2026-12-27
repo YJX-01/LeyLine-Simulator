@@ -1,46 +1,31 @@
 import {
-  compareNumericRelation,
-  countMatchingTeamActors,
-  formulaTemplateOf,
-  isHexerei,
-  staticRankSatisfied,
-  suppliesMoonsign,
+  enumerateCharacterHits,
+  type HitLockReason,
+  type TeamPremiseActor,
+  type TeamPremiseRequirement,
 } from '@leyline/engine';
 import {
-  characterHitRef,
   createTalentRankReader,
   definitionKey,
-  equipmentHits,
-  findBuildHit,
   talentParameterAt,
   type Build,
   type CalculationBinding,
-  type CalculationBundle,
   type CalculatorDamageGroup,
   type CharacterDefinition,
   type CharacterMetadata,
   type HitRef,
-  type Project,
 } from '@leyline/schema';
-import { authoredHitEntries } from '@leyline/schema/hit-bindings';
 import { stripRichText } from '../../../shared/lib/rich-text';
 import { damageFamilyLabel, realElementLabel, realStatLabel } from '../../../shared/lib/workbench-labels';
-
-type TeamPremiseActor = {
-  id: string;
-  element?: Project['candidate']['actors'][number]['element'];
-  build?: Build;
-};
 
 const TEAM_ELEMENT_ORDER = ['pyro', 'hydro', 'electro', 'cryo', 'anemo', 'geo', 'dendro'] as const;
 
 function formatTeamCountRequirement(
-  binding: Extract<CalculationBinding, { kind: 'team-count' }>,
-  relation: 'gt' | 'gte' | 'lt' | 'lte' | 'eq',
-  threshold: number,
+  requirement: Extract<TeamPremiseRequirement, { kind: 'team-count' }>,
   actors: readonly TeamPremiseActor[],
   ownerId?: string,
 ): string {
+  const { binding, relation, threshold } = requirement;
   const needed = relation === 'gt'
     ? Math.floor(threshold) + 1
     : relation === 'gte'
@@ -62,59 +47,38 @@ function formatTeamCountRequirement(
   return '需要满足特定配队条件';
 }
 
-function unmetTeamBindingReason(
-  binding: CalculationBinding | undefined,
-  bundle: CalculationBundle,
+function formatTeamPremiseRequirement(
+  requirement: TeamPremiseRequirement,
   actors: readonly TeamPremiseActor[],
   ownerId?: string,
-): string | undefined {
-  if (!binding) return undefined;
-  if (binding.kind === 'fact' && binding.scope === 'team') {
-    const moonsignBearers = actors.filter(actor => Boolean(actor.build && suppliesMoonsign(actor.build))).length;
-    if (binding.key === 'fullMoonsign' && moonsignBearers < 2) return '需要月兆·满辉（队内至少2名月兆角色）';
-    if (binding.key === 'firstMoonsign' && moonsignBearers < 1) return '需要月兆·初辉（队内至少1名月兆角色）';
-    const hexereiBearers = actors.filter(actor => Boolean(actor.build && isHexerei(actor.build))).length;
-    if (binding.key === 'hexereiSecretRite' && hexereiBearers < 2) return '需要魔导·秘仪（队内至少2名魔导角色）';
-    return undefined;
+): string {
+  switch (requirement.kind) {
+    case 'fullMoonsign':
+      return '需要月兆·满辉（队内至少2名月兆角色）';
+    case 'firstMoonsign':
+      return '需要月兆·初辉（队内至少1名月兆角色）';
+    case 'hexereiSecretRite':
+      return '需要魔导·秘仪（队内至少2名魔导角色）';
+    case 'team-count':
+      return formatTeamCountRequirement(requirement, actors, ownerId);
   }
-  if (binding.kind !== 'formula') return undefined;
-  const formula = formulaTemplateOf(bundle, binding.formula);
-  if (!formula) return undefined;
-  if (formula.id === 'condition-group') {
-    if (formula.negate) return undefined;
-    const reasons = Object.keys(binding.inputs)
-      .sort()
-      .map(key => unmetTeamBindingReason(binding.inputs[key], bundle, actors, ownerId));
-    if (formula.operator === 'all' || formula.terms === 1) {
-      const unmet = reasons.filter((reason): reason is string => Boolean(reason));
-      return unmet.length ? [...new Set(unmet)].join('；') : undefined;
-    }
-    return reasons.length && reasons.every(Boolean) ? reasons[0] : undefined;
-  }
-  if ((formula.id === 'quantity-condition' || formula.id === 'threshold-condition') && formula.threshold !== undefined) {
-    const input = binding.inputs[formula.input];
-    if (input?.kind !== 'team-count') return undefined;
-    const count = countMatchingTeamActors(input, actors, ownerId);
-    if (!compareNumericRelation(count, formula.relation, formula.threshold)) {
-      return formatTeamCountRequirement(input, formula.relation, formula.threshold, actors, ownerId);
-    }
-  }
-  return undefined;
 }
 
-/** Describe unmet team composition premises (e.g. fullMoonsign or teammate element counts) for a hit. */
-function hitUnmetTeamPremise(
-  selected: ReturnType<typeof findBuildHit>,
+function formatTeamPremiseRequirements(
+  requirements: readonly TeamPremiseRequirement[],
   actors: readonly TeamPremiseActor[],
   ownerId?: string,
 ): string | undefined {
-  if (!selected) return undefined;
-  const branches = Object.values(selected.hit.damage);
-  if (!branches.length) return undefined;
-  const reasons = branches.map(
-    branch => unmetTeamBindingReason(branch.predicate, selected.entity.calculation.bundle, actors, ownerId),
-  );
-  return reasons.every(Boolean) ? reasons[0] : undefined;
+  if (!requirements.length) return undefined;
+  const formatted = requirements.map(requirement => formatTeamPremiseRequirement(requirement, actors, ownerId));
+  return [...new Set(formatted)].join('；');
+}
+
+function formatLockReason(lockReason: HitLockReason | undefined): string | undefined {
+  if (!lockReason) return undefined;
+  if (lockReason.kind === 'constellation') return `需要命座 ${lockReason.rank}`;
+  if (lockReason.kind === 'ascension') return `需要突破 ${lockReason.rank}`;
+  return '已由高阶效果替代';
 }
 
 export interface CalculatorHitChoice {
@@ -220,65 +184,67 @@ export function calculatorHitChoices(
   const choices: CalculatorHitChoice[] = [];
   const pinned = display?.pinnedHits ?? [];
   const scaling = hitScalingReader(character, character, build, rank);
+  const resolvedOwnerId = ownerId ?? 'owner';
+  const teamActors = actors ?? (build ? [{ id: resolvedOwnerId, element: build.character.identity.element, build }] : undefined);
+  const talentCounts = new Map<string, Map<string, number>>();
+  const equipmentCounts = { weapon: 0, set: 0 };
   let plungeStage = 0;
   const nextPlungeCode = () => 'x' + (++plungeStage);
-  for (const talent of character.talents) {
-    const iconId = (character.derivedFrom?.id ?? character.id) + '-combat' + ({ normal: 1, skill: 2, burst: 3 }[talent.category]);
-    const source = damageGroupNames[talent.category];
-    const counts = new Map<string, number>();
-    const grants = new Map(authoredHitEntries(character.metadata, talent.id).map(entry => [entry.hit.id, entry.unlock]));
-    for (const hit of talent.hits) {
+
+  for (const entry of enumerateCharacterHits(character, build, teamActors, resolvedOwnerId)) {
+    if (entry.origin === 'talent' && entry.talent) {
+      const talent = entry.talent;
+      const hit = entry.hit as CharacterDefinition['talents'][number]['hits'][number];
+      const iconId = (character.derivedFrom?.id ?? character.id) + '-combat' + ({ normal: 1, skill: 2, burst: 3 }[talent.category]);
+      const source = damageGroupNames[talent.category];
+      let counts = talentCounts.get(talent.id);
+      if (!counts) {
+        counts = new Map<string, number>();
+        talentCounts.set(talent.id, counts);
+      }
       const category = talent.category === 'normal' || hit.category === 'other' ? hit.category : talent.category;
       const stage = (counts.get(category) ?? 0) + 1;
       counts.set(category, stage);
       const ordinal = category === 'normal' && hit.name.match(/([一二三四五六七八九])段/)?.[1];
       const prefix = codePrefix[category];
-      const families = Object.keys(hit.damage), family = families.length === 1 ? families[0] : undefined;
+      const family = entry.families.length === 1 ? entry.families[0] : undefined;
       const card = display?.hits?.[hit.id];
       const code = card?.code ?? (hit.category === 'plunge' ? nextPlungeCode()
         : hit.selection?.kind ? prefix : prefix + (ordinal ? ordinals.indexOf(ordinal) + 1 : stage));
       const alias = card?.alias ?? (hit.name === '技能伤害' ? talent.name : undefined);
-      const unlock = grants.get(hit.id);
-      const ref = characterHitRef(character, hit.id);
-      const selected = build ? findBuildHit(build, ref) : undefined;
-      const branches = selected ? Object.values(selected.hit.damage) : [];
-      const rankReplaced = Boolean(build && selected && branches.length > 0 && branches.every(branch =>
-        staticRankSatisfied(branch.predicate, selected.entity.calculation.bundle, { constellation: build.constellation, ascension: build.ascension }) === false));
-      const requirement = (build && unlock && build[unlock.state] < unlock.rank
-        ? (unlock.state === 'constellation' ? '需要命座 ' : '需要突破 ') + unlock.rank : undefined)
-        ?? (rankReplaced ? '已由高阶效果替代' : undefined);
+      const requirement = formatLockReason(entry.lockReason);
       const count = hit.selection?.repetitions;
-      const independent = !talent.noIndependentDamage || hit.origin === 'triggered';
-      const resolvedOwnerId = ownerId ?? 'owner';
-      const teamActors = actors ?? (build ? [{ id: resolvedOwnerId, element: build.character.identity.element, build }] : undefined);
-      const teamRequirement = !requirement && families.length > 0 && independent && selected && teamActors?.length
-        ? hitUnmetTeamPremise(selected, teamActors, resolvedOwnerId) : undefined;
+      const teamRequirement = teamActors?.length
+        ? formatTeamPremiseRequirements(entry.unmetTeamPremises, teamActors, resolvedOwnerId)
+        : undefined;
       const notes = [
         card?.note,
         talent.hits.some(other => other.name === hit.name && other.element !== hit.element) ? realElementLabel(hit.element) + '形态' : undefined,
         family && family !== 'ordinary' && !hit.name.includes(damageFamilyLabel(family)) ? damageFamilyLabel(family) : undefined,
         count ? '单击，共' + count + '击' : undefined,
-        requirement ?? (!families.length || !independent ? '尚未支持' : teamRequirement),
+        requirement ?? (!entry.families.length || !entry.independent ? '尚未支持' : teamRequirement),
       ];
       const choice: CalculatorHitChoice = {
-        skillId: talent.id, group: hit.category, source, code, alias,
-        element: hit.element, icon: { kind: 'skills', id: iconId, title: talent.name }, ref, available: !requirement && families.length > 0 && independent,
-        ...(requirement ? { requirement } : {}), ...(teamRequirement ? { teamRequirement } : {}), name: hit.name, note: notes.filter(Boolean).join('，'),
+        skillId: entry.skillId, group: entry.group, source, code, alias,
+        element: entry.element, icon: { kind: 'skills', id: iconId, title: talent.name }, ref: entry.ref, available: entry.available,
+        ...(requirement ? { requirement } : {}), ...(teamRequirement ? { teamRequirement } : {}), name: entry.name, note: notes.filter(Boolean).join('，'),
         scaling: scaling(hit.base), common: pinned.includes(hit.id) && !requirement,
       };
       choiceDefinitionOrder.set(choice, choices.length);
       choices.push(choice);
+      continue;
     }
-  }
-  const equipmentCounts = { weapon: 0, set: 0 };
-  if (build) for (const { entity, ref, hit } of equipmentHits(build)) {
-    const weapon = entity.kind === 'weapon-definition', origin = weapon ? 'weapon' : 'set';
-    const card = entity.metadata.calculator?.hits?.[hit.id], stage = ++equipmentCounts[origin];
+
+    if (entry.entity.kind === 'character-definition') continue;
+    const weapon = entry.origin === 'weapon';
+    const origin = weapon ? 'weapon' : 'set';
+    const card = entry.entity.metadata.calculator?.hits?.[entry.hit.id];
+    const stage = ++equipmentCounts[origin];
     const choice: CalculatorHitChoice = {
-      ref, skillId: entity.id, code: card?.code ?? (hit.category === 'plunge' ? nextPlungeCode() : damageGroupNames[origin] + stage),
-      name: hit.name, alias: card?.alias, source: entity.name, group: hit.category ?? origin,
-      note: card?.note, scaling: hitScalingReader(entity, character, build, rank)(hit.base), common: false,
-      available: true, element: hit.element, icon: { kind: weapon ? 'weapons' : 'artifacts', id: entity.id, title: entity.name },
+      ref: entry.ref, skillId: entry.skillId, code: card?.code ?? (entry.hit.category === 'plunge' ? nextPlungeCode() : damageGroupNames[origin] + stage),
+      name: entry.name, alias: card?.alias, source: entry.entity.name, group: entry.group,
+      note: card?.note, scaling: hitScalingReader(entry.entity, character, build, rank)(entry.hit.base), common: false,
+      available: entry.available, element: entry.element, icon: { kind: weapon ? 'weapons' : 'artifacts', id: entry.entity.id, title: entry.entity.name },
     };
     choiceDefinitionOrder.set(choice, choices.length);
     choices.push(choice);

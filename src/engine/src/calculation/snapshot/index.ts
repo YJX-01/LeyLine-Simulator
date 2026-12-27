@@ -36,3 +36,10 @@ export {
   prepareCalculatorEvaluationProject,
   reconcileCalculatorHitState,
 } from './evaluation-project';
+export {
+  enumerateCharacterHits,
+  type EnumeratedCharacterHit,
+  type HitLockReason,
+  type TeamPremiseActor,
+  type TeamPremiseRequirement,
+} from './hit-choices';

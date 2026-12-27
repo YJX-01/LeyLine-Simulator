@@ -6,14 +6,20 @@ import {
   type DamageResult,
   type Project,
 } from '@leyline/schema';
-import { compareTimelineRecords } from '../../calculation/project/project-primitives';
+import { evaluateSingleHit, evaluateSingleHitWithRuntime } from '../../calculation/project/project';
+import type { ProjectRuntime } from '../../calculation/project/project-eval';
+import {
+  applyForcedCritMode,
+  compareTimelineRecords,
+  projectWithCritModes,
+  type AnalysisCritMode,
+} from '../../calculation/project/project-primitives';
 import { calculatorCritProject, prepareCalculatorEvaluationProject } from '../../calculation/snapshot';
 import { evaluateTimeline } from '../../timeline/evaluate';
-import { projectWithCritModes, type AnalysisCritMode, type AnalysisTargetSpec } from '../fast-evaluator/hit-evaluator';
+import type { AnalysisTargetSpec } from '../fast-evaluator/hit-evaluator';
 import type { MarginalStatKey, RollTierMode } from '../artifact-rolls';
 import { computeCritBalance, type CritBalanceSummary } from './crit-balance';
 import {
-  computeEffectAttributions,
   computeEffectAttributionsWithPrepared,
   type EffectAttributionResult,
   type EffectAttributionTarget,
@@ -21,7 +27,6 @@ import {
 import { computeMultiplierDiff, type MultiplierDiffResult } from './multiplier-diff';
 import { prepareExpandedHits } from './prepared-hits';
 import {
-  computeSubstatMarginalGains,
   computeSubstatMarginalGainsWithPrepared,
   type SubstatMarginalResult,
 } from './substat-marginal';
@@ -164,23 +169,22 @@ function defaultAttributionTargets(groups: readonly TraceEffectGroup[]): EffectA
   }));
 }
 
-function evaluateRecordReal(project: Project, recordId: string): DamageResult | undefined {
-  return evaluateTimeline(project).points.find(point => point.id === recordId)?.real;
-}
-
 function evaluateSingleCritBalance(
   project: Project,
   record: Project['timeline'][number] | undefined,
-  recordId: string,
   criticalReal: DamageResult | undefined,
   expectedReal: DamageResult | undefined,
+  runtime: ProjectRuntime | null,
 ): CritBalanceSummary {
   const ownerBuild = record ? project.candidate.actors.find(a => a.id === record.actor)?.build : undefined;
   const guaranteedCrit = Boolean(
     record && !record.reactionEvent && findBuildHit(ownerBuild, record.damage?.hit)?.hit.critical === 'always',
   );
-  const nonCritReal = !guaranteedCrit
-    ? evaluateRecordReal(projectWithCritModes(project, [recordId], 'noncritical'), recordId)
+  const nonCritRecord = record && !guaranteedCrit
+    ? applyForcedCritMode(record, 'noncritical', ownerBuild)
+    : undefined;
+  const nonCritReal = nonCritRecord && runtime
+    ? evaluateSingleHitWithRuntime(runtime, nonCritRecord.actor, nonCritRecord).real
     : undefined;
   return normalizeCritBalanceForRecord(record, computeCritBalance({
     critical: criticalReal,
@@ -257,10 +261,23 @@ function runTimelineDamageWorkflow(request: DamageAnalysisWorkflowRequest): Dama
   let multiplierDiff: MultiplierDiffResult | null = null;
   if (recordIds.length === 1) {
     const singleId = recordIds[0];
-    const criticalReal = evaluateRecordReal(projectWithCritModes(target.project, [singleId], 'critical'), singleId);
-    critBalance = evaluateSingleCritBalance(target.project, records[0], singleId, criticalReal, targetReals[0]);
+    const singleRecord = preparedSession?.records[0] ?? records[0];
+    const singleProject = preparedSession?.expanded ?? target.project;
+    const singleBuild = singleProject.candidate.actors.find(a => a.id === singleRecord.actor)?.build;
+    const timelineRuntime = targetReals[0] ? preparedSession?.runtime ?? null : null;
+    const criticalRecord = timelineRuntime
+      ? applyForcedCritMode(singleRecord, 'critical', singleBuild)
+      : undefined;
+    const criticalReal = criticalRecord && timelineRuntime
+      ? evaluateSingleHitWithRuntime(timelineRuntime, criticalRecord.actor, criticalRecord).real
+      : undefined;
+    critBalance = evaluateSingleCritBalance(singleProject, singleRecord, criticalReal, targetReals[0], timelineRuntime);
     if (target.baseline) {
-      const baselineReal = evaluateRecordReal(projectWithCritModes(target.baseline, [singleId], 'expected'), singleId);
+      const baselineProject = projectWithCritModes(target.baseline, [singleId], 'expected');
+      const baselineRecord = baselineProject.timeline.find(entry => entry.id === singleId);
+      const baselineReal = baselineRecord
+        ? evaluateSingleHit({ project: baselineProject, actorId: baselineRecord.actor, recordId: singleId }).real
+        : undefined;
       multiplierDiff = computeMultiplierDiff(baselineReal, targetReals[0]);
     }
   }
@@ -285,33 +302,49 @@ export function runDamageAnalysisWorkflow(request: DamageAnalysisWorkflowRequest
 
   const prepared = prepareCalculatorEvaluationProject(request.target.project, actorId, recordId);
   const critProject = calculatorCritProject(prepared, recordId, request.critMode);
-  const record = prepared.timeline.find(entry => entry.id === recordId);
-  const candidateReal = evaluateRecordReal(critProject, recordId);
+  const preparedSession = prepareExpandedHits(critProject, recordId);
+  const sharedRuntime = preparedSession?.runtime ?? null;
+  const activeProject = preparedSession?.expanded ?? critProject;
+  const record = preparedSession?.records[0] ?? critProject.timeline.find(entry => entry.id === recordId);
+  const ownerBuild = record ? activeProject.candidate.actors.find(a => a.id === record.actor)?.build : undefined;
+  const candidateReal = record && sharedRuntime
+    ? evaluateSingleHitWithRuntime(sharedRuntime, record.actor, record).real
+    : undefined;
+  const oppositeMode = request.critMode === 'expected' ? 'critical' : 'expected';
+  const oppositeRecord = record ? applyForcedCritMode(record, oppositeMode, ownerBuild) : undefined;
+  const oppositeReal = oppositeRecord && sharedRuntime
+    ? evaluateSingleHitWithRuntime(sharedRuntime, oppositeRecord.actor, oppositeRecord).real
+    : undefined;
+  const criticalReal = request.critMode === 'critical' ? candidateReal : oppositeReal;
+  const expectedReal = request.critMode === 'expected' ? candidateReal : oppositeReal;
+  const critBalance = evaluateSingleCritBalance(activeProject, record, criticalReal, expectedReal, sharedRuntime);
+
   const marginalActorId = candidateReal?.structured?.outputs[0]?.actorId
     ?? record?.reactionEvent?.triggerActorId ?? record?.actor ?? actorId;
-
-  const marginal = computeSubstatMarginalGains(critProject, marginalActorId, recordId, {
-    tier: request.tier,
-    maxSteps: request.maxSteps ?? 10,
-    ...(request.rollSteps ? { rollSteps: request.rollSteps } : {}),
-  });
+  const marginal = preparedSession
+    ? computeSubstatMarginalGainsWithPrepared(preparedSession, marginalActorId, {
+        tier: request.tier,
+        maxSteps: request.maxSteps ?? 10,
+        ...(request.rollSteps ? { rollSteps: request.rollSteps } : {}),
+      })
+    : null;
 
   const groups = collectTraceEffectGroups([candidateReal], false);
   const targets = request.resolveAttributionTargets
     ? request.resolveAttributionTargets(prepared, groups)
     : defaultAttributionTargets(groups);
-  const attributions = computeEffectAttributions(critProject, recordId, targets);
-
-  const oppositeMode = request.critMode === 'expected' ? 'critical' : 'expected';
-  const oppositeReal = evaluateRecordReal(calculatorCritProject(prepared, recordId, oppositeMode), recordId);
-  const criticalReal = request.critMode === 'critical' ? candidateReal : oppositeReal;
-  const expectedReal = request.critMode === 'expected' ? candidateReal : oppositeReal;
-  const critBalance = evaluateSingleCritBalance(prepared, record, recordId, criticalReal, expectedReal);
+  const attributions = preparedSession
+    ? computeEffectAttributionsWithPrepared(preparedSession, targets)
+    : null;
 
   let multiplierDiff: MultiplierDiffResult | null = null;
   if (request.target.baseline) {
     const baselinePrepared = prepareCalculatorEvaluationProject(request.target.baseline, actorId, recordId);
-    const baselineReal = evaluateRecordReal(calculatorCritProject(baselinePrepared, recordId, request.critMode), recordId);
+    const baselineCrit = calculatorCritProject(baselinePrepared, recordId, request.critMode);
+    const baselineRecord = baselineCrit.timeline.find(entry => entry.id === recordId);
+    const baselineReal = baselineRecord
+      ? evaluateSingleHit({ project: baselineCrit, actorId: baselineRecord.actor, recordId }).real
+      : undefined;
     multiplierDiff = computeMultiplierDiff(baselineReal, candidateReal);
   }
 
@@ -361,7 +394,7 @@ export function createDamageAnalysisSession(
 export {
   applyForcedCritMode,
   type AnalysisCritMode,
-} from '../fast-evaluator/hit-evaluator';
+} from '../../calculation/project/project-primitives';
 export {
   STANDARD_FIVE_STAR_ROLL_STEPS,
   type MarginalStatKey,

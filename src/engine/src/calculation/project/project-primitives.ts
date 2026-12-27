@@ -5,6 +5,7 @@ import {
   calculationBundleSchema,
   combatStateFields,
   createFieldPresenceReader,
+  definitionKey,
   elements,
   findBuildHit,
   millisecondsSchema,
@@ -13,6 +14,7 @@ import {
   type Build,
   type CalculationBundle,
   type CalculationFact,
+  type CalculationTraceNode,
   type CombatConditions,
   type CombatStateField,
   type CombatStateRead,
@@ -29,6 +31,59 @@ const EVENT_FACT_WHITELIST = new Set([
 
 export const SINGLE_CONTRIBUTOR_LUNAR_ELEMENTS = { 'lunar-charged': 'electro', 'lunar-crystallize': 'geo' } as const;
 export type SingleContributorReaction = ProjectReaction['family'];
+export type AnalysisCritMode = 'expected' | 'critical' | 'noncritical';
+
+export function applyForcedCritMode(
+  record: Project['timeline'][number],
+  mode: AnalysisCritMode | undefined,
+  build?: Build,
+): Project['timeline'][number] {
+  if (!mode) return record;
+  if (record.damage) {
+    if (record.damage.crit === mode) return record;
+    if (build && findBuildHit(build, record.damage.hit)?.hit.critical === 'always') return record;
+    return {
+      ...record,
+      damage: {
+        ...record.damage,
+        crit: mode,
+      },
+    };
+  }
+  if (record.reactionEvent) {
+    const rx = record.reactionEvent;
+    if ((mode === 'expected' && rx.jointCrit) || (!rx.jointCrit && rx.contributors.every(o => o.crit === mode))) {
+      return record;
+    }
+    return {
+      ...record,
+      reactionEvent: {
+        ...rx,
+        jointCrit: undefined,
+        contributors: rx.contributors.map(o => ({ ...o, crit: mode })),
+      },
+    };
+  }
+  return record;
+}
+
+/** Return a shallow-cloned project with target records switched to the given crit mode, honoring guaranteed-crit hits. */
+export function projectWithCritModes(
+  project: Project,
+  recordIds: readonly string[],
+  mode: AnalysisCritMode,
+): Project {
+  const idSet = new Set(recordIds);
+  let changed = false;
+  const timeline = project.timeline.map(hit => {
+    if (!idSet.has(hit.id)) return hit;
+    const build = hit.damage ? project.candidate.actors.find(actor => actor.id === hit.actor)?.build : undefined;
+    const next = applyForcedCritMode(hit, mode, build);
+    if (next !== hit) changed = true;
+    return next;
+  });
+  return changed ? { ...project, timeline } : project;
+}
 
 /** Fast deep clone for JSON-plain objects (primitives, plain objects, arrays); unwraps proxies without JSON serialization. */
 export function clonePlain<T>(value: T): T {
@@ -56,6 +111,30 @@ export function nextTimelineRecordId(project: Project): string {
   let index = used.size + 1;
   while (used.has(`record-${index}`)) index++;
   return `record-${index}`;
+}
+
+/** Collect trace nodes belonging to the same formula definition reachable from `rootId`, indexed by `nodeId`. */
+export function collectFormulaNodes(
+  rootId: string | undefined,
+  traceById: ReadonlyMap<string, CalculationTraceNode>,
+): Map<string, CalculationTraceNode> {
+  const map = new Map<string, CalculationTraceNode>();
+  if (!rootId) return map;
+  const root = traceById.get(rootId);
+  if (!root) return map;
+  const targetKey = definitionKey(root.definition);
+  const seen = new Set<string>();
+  const pending = [rootId];
+  while (pending.length) {
+    const id = pending.pop()!;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const node = traceById.get(id);
+    if (!node || definitionKey(node.definition) !== targetKey) continue;
+    if (!map.has(node.nodeId)) map.set(node.nodeId, node);
+    pending.push(...node.dependencies);
+  }
+  return map;
 }
 
 /** Compare two timeline records by timeMs, order, and code-unit ID ordering. */

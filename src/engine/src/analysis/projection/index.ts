@@ -387,8 +387,7 @@ function resolveProjectionBase(
       ?? sourceProject.candidate.actors.find(entry => Boolean(entry.build))?.id
       ?? sourceProject.candidate.actors[0]?.id;
     if (!resolvedActorId) throw new ProjectionWorkflowError('MISSING_ACTOR', 'Missing target actor for projection.');
-    const prepared = prepareCalculatorEvaluationProject(calculatorCritProject(sourceProject, resolvedRecordId, 'expected'), resolvedActorId, resolvedRecordId);
-    project = calculatorCritProject(prepared, resolvedRecordId, 'expected');
+    project = calculatorCritProject(prepareCalculatorEvaluationProject(sourceProject, resolvedActorId, resolvedRecordId), resolvedRecordId, 'expected');
     recordIds = [resolvedRecordId];
     recordId = resolvedRecordId;
   }
@@ -486,6 +485,23 @@ function singleActorList(
   return [{ actorId: base.defaultActorId, ...(request.statConstraints ? { statConstraints: request.statConstraints } : {}), ...extra }];
 }
 
+function resolveProjectionActorContext(
+  request: { target: AnalysisTargetSpec; actorId?: string; candidateSets: readonly ArtifactSetDefinition[]; statConstraints?: OptimizerStatConstraints },
+  tables: ProjectionWorkflowTables,
+  options: {
+    teamActors?: readonly ProjectionWorkflowActorInput[];
+    singleExtra?: Partial<Omit<ProjectionActorSpec, 'actorId' | 'currentPieces'>>;
+    dustInventory?: readonly ArtifactPoolEntry[];
+    includeEquippedInDust?: boolean;
+  } = {},
+) {
+  const isTeam = options.teamActors !== undefined;
+  const base = resolveProjectionBase(request, tables, isTeam ? options.teamActors![0]?.actorId : undefined);
+  const requestedActors = isTeam ? options.teamActors! : singleActorList(base, request, options.singleExtra);
+  const { evalCtx, actors } = buildActorSpecs(base, requestedActors, options.dustInventory, options.includeEquippedInDust ?? false);
+  return { base, evalCtx, actors };
+}
+
 /** Execute any of the 7 single-actor or team artifact projection workflows with pure injected data tables. */
 export function runProjectionWorkflow(
   request: ProjectionWorkflowRequest,
@@ -499,8 +515,10 @@ export function runProjectionWorkflow(
 
   if (request.subkind === 'evolution' || request.subkind === 'team-evolution') {
     const isTeam = request.subkind === 'team-evolution';
-    const base = resolveProjectionBase(request, tables, isTeam ? request.actors[0]?.actorId : undefined);
-    const { evalCtx, actors } = buildActorSpecs(base, isTeam ? request.actors : singleActorList(base, request, { setConstraint: request.setConstraint }));
+    const { evalCtx, actors } = resolveProjectionActorContext(request, tables, {
+      teamActors: isTeam ? request.actors : undefined,
+      singleExtra: isTeam ? undefined : { setConstraint: request.setConstraint },
+    });
     return {
       subkind: request.subkind,
       data: simulateFarmingEvolution({
@@ -521,8 +539,10 @@ export function runProjectionWorkflow(
 
   if (request.subkind === 'roi' || request.subkind === 'team-roi') {
     const isTeam = request.subkind === 'team-roi';
-    const base = resolveProjectionBase(request, tables, isTeam ? request.actors[0]?.actorId : undefined);
-    const { evalCtx, actors } = buildActorSpecs(base, isTeam ? request.actors : singleActorList(base, request, { setConstraint: request.setConstraint }));
+    const { evalCtx, actors } = resolveProjectionActorContext(request, tables, {
+      teamActors: isTeam ? request.actors : undefined,
+      singleExtra: isTeam ? undefined : { setConstraint: request.setConstraint },
+    });
     return {
       subkind: request.subkind,
       data: compareFarmingRoi({
@@ -543,9 +563,12 @@ export function runProjectionWorkflow(
 
   if (request.subkind === 'dust-rank' || request.subkind === 'team-dust-rank') {
     const isTeam = request.subkind === 'team-dust-rank';
-    const base = resolveProjectionBase(request, tables, isTeam ? request.actors[0]?.actorId : undefined);
-    const list = isTeam ? request.actors : singleActorList(base, request, request.setConstraint ? { setConstraint: request.setConstraint } : undefined);
-    const { evalCtx, actors } = buildActorSpecs(base, list, request.inventory, isTeam);
+    const { evalCtx, actors } = resolveProjectionActorContext(request, tables, {
+      teamActors: isTeam ? request.actors : undefined,
+      singleExtra: isTeam ? undefined : (request.setConstraint ? { setConstraint: request.setConstraint } : undefined),
+      dustInventory: request.inventory,
+      includeEquippedInDust: isTeam,
+    });
     return {
       subkind: request.subkind,
       data: rankDustInventory({ ...evalCtx, actors, guaranteeTier: request.guaranteeTier, ...(request.topN !== undefined ? { topN: request.topN } : {}), ...cb }),
@@ -554,15 +577,16 @@ export function runProjectionWorkflow(
 
   if (request.subkind === 'elixir' || request.subkind === 'team-elixir') {
     const isTeam = request.subkind === 'team-elixir';
-    const base = resolveProjectionBase(request, tables, isTeam ? request.actors[0]?.actorId : undefined);
-    const list = isTeam
-      ? request.actors
-      : singleActorList(base, request, {
-        targetSetId: request.targetSetId,
-        ...(request.mainStatsBySlot ? { mainStatsBySlot: request.mainStatsBySlot } : {}),
-        ...(request.selectedSubstats ? { selectedSubstats: request.selectedSubstats } : {}),
-      });
-    const { evalCtx, actors } = buildActorSpecs(base, list);
+    const { evalCtx, actors } = resolveProjectionActorContext(request, tables, {
+      teamActors: isTeam ? request.actors : undefined,
+      singleExtra: isTeam
+        ? undefined
+        : {
+          targetSetId: request.targetSetId,
+          ...(request.mainStatsBySlot ? { mainStatsBySlot: request.mainStatsBySlot } : {}),
+          ...(request.selectedSubstats ? { selectedSubstats: request.selectedSubstats } : {}),
+        },
+    });
     return {
       subkind: request.subkind,
       data: analyzeSanctifyingElixir({
@@ -577,8 +601,7 @@ export function runProjectionWorkflow(
     };
   }
 
-  const base = resolveProjectionBase(request, tables);
-  const { evalCtx, actors } = buildActorSpecs(base, singleActorList(base, request));
+  const { base, evalCtx, actors } = resolveProjectionActorContext(request, tables);
   const actor = actors[0];
   const singleCtx = {
     ...evalCtx,

@@ -1,7 +1,6 @@
 import {
   DEFAULT_COMBAT_BASELINE,
   buildSetCounts,
-  combatContextSchema,
   definitionKey,
   findBuildHit,
   statKeys,
@@ -22,17 +21,19 @@ import {
 import { grantBuffs } from '@leyline/schema/buffs';
 import { calculationBudgets, compiledData } from '../../calculation/core/compile';
 import {
-  prepareProjectRuntime,
   evaluateProjectStates,
+  prepareProjectRuntime,
+  validatePostContextMutations,
 } from '../../calculation/project/project';
 import {
   buildProjectFrame,
+  filterStaticPanelEffects,
   updateHitOccurrences,
   type ProjectRuntime,
 } from '../../calculation/project/project-eval';
 import {
   prepareBoundEvaluator,
-  validateContextDefinitions,
+  type ContextValidation,
   type PreparedBoundEvaluation,
 } from '../../calculation/runtime/context';
 import { effectUnlocked, collectEffectInstances } from '../../calculation/runtime/effects';
@@ -87,24 +88,6 @@ function computeNonArtifactStats(build: Build): Float64Array | null {
   return nonArtifactStats;
 }
 
-function needsCombatContextForStaticPanel(binding: CalculationBinding): boolean {
-  switch (binding.kind) {
-    case 'constant':
-    case 'refinement-parameter':
-      return false;
-    case 'attribute':
-      if (binding.at.kind !== 'current') return true;
-      return binding.actor.role !== 'owner' && binding.actor.role !== 'recipient';
-    case 'actor-state':
-    case 'talent-parameter':
-      return binding.actor.role !== 'owner' && binding.actor.role !== 'recipient';
-    case 'formula':
-      return Object.values(binding.inputs).some(needsCombatContextForStaticPanel);
-    default:
-      return true;
-  }
-}
-
 /**
  * Compile a fast static equipment panel evaluator matching `resolveEquipmentPanel` semantics
  * (permanent character/weapon/set passives only, excluding temporary timeline/combat buffs),
@@ -135,26 +118,8 @@ function buildStaticPanelEvaluator(
   const data = compiledData(runtime.team.program);
   if (!data) return null;
 
-  for (const actor of runtime.context.actors) {
-    actor.effects = actor.effects.filter(reference => {
-      const effect = data.effects.get(definitionKey(reference));
-      return Boolean(
-        effect
-        && !effect.offPanel
-        && effect.trigger.kind === 'permanent'
-        && effect.application === 'always'
-        && !Object.keys(effect.appliesTo).length
-        && effect.recipient.role !== 'fact-actor'
-        && (!effect.predicate || !needsCombatContextForStaticPanel(effect.predicate))
-        && !needsCombatContextForStaticPanel(effect.value),
-      );
-    });
-  }
-
-  const parsedContext = combatContextSchema.safeParse(runtime.context);
-  if (!parsedContext.success) return null;
-  runtime.context = parsedContext.data;
-  const validation = validateContextDefinitions(data, runtime.context);
+  filterStaticPanelEffects(runtime, data);
+  const validation = runtime.validation;
   if (validation.diagnostics.length) return null;
 
   const ownerActor = runtime.context.actors.find(actor => actor.id === 'owner');
@@ -562,7 +527,7 @@ interface ActorReplacementSpec {
 interface PreparedSharedCombo {
   runtime: ProjectRuntime;
   targetRecords: RecordEntry[];
-  validation: ReturnType<typeof validateContextDefinitions>;
+  validation: ContextValidation;
   slotsByActorId: Map<string, Extract<Value, { kind: 'quantity' }>[]>;
   nextBuildByActorId: Map<string, Build>;
   damageEvaluators: (() => number | null)[];
@@ -609,7 +574,10 @@ function prepareSharedComboRuntime(
 
   const rawRecords = resolveTargetRecords(comboProject, targetRecordIds);
   if (!rawRecords) return null;
-  const targetRecords = rawRecords.map(record => applyForcedCritMode(record, forceCritMode));
+  const targetRecords = rawRecords.map(record => {
+    const build = record.damage ? comboProject.candidate.actors.find(actor => actor.id === record.actor)?.build : undefined;
+    return applyForcedCritMode(record, forceCritMode, build);
+  });
 
   const prepared = prepareProjectRuntime(comboProject);
   if (!prepared.ok) return null;
@@ -631,10 +599,8 @@ function prepareSharedComboRuntime(
     );
   }
 
-  const parsedContext = combatContextSchema.safeParse(runtime.context);
-  if (!parsedContext.success) return null;
-  runtime.context = parsedContext.data;
-  const validation = validateContextDefinitions(data, runtime.context);
+  if (validatePostContextMutations(runtime.context) !== null) return null;
+  const validation = runtime.validation;
   if (validation.diagnostics.length) return null;
 
   const slotsByActorId = new Map<string, Extract<Value, { kind: 'quantity' }>[]>();

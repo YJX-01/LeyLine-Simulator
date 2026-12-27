@@ -863,44 +863,70 @@ export function onFieldActor(team: PreparedStructuredTeam, context: CombatContex
   return found;
 }
 
-export function evaluateStructuredHitPrepared(
+interface ResolveHitInvocationOptions {
+  resolvedElement?: Element;
+  collectAssumptions?: boolean;
+}
+
+type ResolvedHitInvocation =
+  | {
+      ok: true;
+      evalContext: CombatContext;
+      evalPrepared: PreparedCombatContext;
+      invocation: BoundFormula;
+      frame: CombatFrame;
+      hitAssumptions: readonly CalculationAssumption[];
+    }
+  | {
+      ok: false;
+      kind: 'input-error';
+      reserved: boolean;
+      inputIssues: string[];
+    }
+  | {
+      ok: false;
+      kind: 'unavailable';
+      build: StructuredBuild | undefined;
+      hit: NonNullable<ReturnType<typeof findBuildHit>>['hit'] | undefined;
+      missingBranch: string | undefined;
+      pending: boolean;
+      pendingBuild: boolean;
+    };
+
+const EMPTY_ASSUMPTIONS: readonly CalculationAssumption[] = [];
+
+/**
+ * Shared hit invocation resolver handling reserved facts, reaction constraints,
+ * coordinated dealer resolution/event patching, element selection, and crit/reaction mode facts.
+ */
+export function resolveHitInvocation(
   team: PreparedStructuredTeam,
   prepared: PreparedCombatContext,
   query: StructuredHitRequest,
-  options: { attributeReader?: BoundAttributeReader; resolvedElement?: Element; feasibility?: CalculationFeasibility[] } = {},
-): StructuredDamageEvaluation {
+  options: ResolveHitInvocationOptions = {},
+): ResolvedHitInvocation {
   const data = teams.get(team)!;
-  let activePrepared = prepared;
-  let context = prepared.context;
+  let evalPrepared = prepared;
+  let evalContext = prepared.context;
   const build = data.builds.get(query.actorId);
   const found = findBuildHit(build, query.hit), talent = found?.talent, hit = found?.hit;
   const reserved = Object.hasOwn(query.frame.facts, 'critMode') || Object.hasOwn(query.frame.facts, 'reactionMode');
   const inputIssues = found && build ? hitEventFactIssues(found.entity, talent, query.frame.facts, build.constellation, data.builds.values()) : [];
   if (hit?.reactions === false && query.reactionMode && query.reactionMode !== 'none') inputIssues.push('此命中不能触发元素反应。');
   if (reserved || inputIssues.length) {
-    const invalid = evaluateDamageQuery(team.program, context, { kind: 'hit', output: null });
-    for (const message of [...inputIssues, ...reserved ? ['伤害模式事实重复定义。'] : []]) {
-      invalid.diagnostics.push({
-        code: reserved ? 'conflicting-definition' : 'invalid-range',
-        severity: 'error',
-        jsonPointer: '/frame/facts',
-        affectedOutputIds: [],
-        message,
-      });
-    }
-    return invalid;
+    return { ok: false, kind: 'input-error', reserved, inputIssues };
   }
   const declaration = authoredHit(build?.character.metadata, talent?.id, hit?.id);
   const family = declaration?.family;
   const selectedFamily = typeof family === 'string' ? family : hit && !talent ? Object.keys(hit.damage)[0] : 'ordinary';
   let missingBranch: string | undefined;
   const observedFrame = { ...query.frame, ownerId: query.actorId, recipientId: query.actorId, contributorId: null, hit: null };
-  const hitAssumptions: CalculationAssumption[] = [];
-  let dealer = hit?.coordinated ? onFieldActor(team, context, query.frame) : undefined;
+  const hitAssumptions: CalculationAssumption[] | null = options.collectAssumptions ? [] : null;
+  let dealer = hit?.coordinated ? onFieldActor(team, evalContext, query.frame) : undefined;
   if (hit?.coordinated && !dealer?.identity) {
-    dealer = context.actors.find(actor => actor.id === query.actorId && actor.identity)
-      ?? context.actors.find(actor => actor.identity);
-    if (dealer) {
+    dealer = evalContext.actors.find(actor => actor.id === query.actorId && actor.identity)
+      ?? evalContext.actors.find(actor => actor.identity);
+    if (dealer && hitAssumptions) {
       hitAssumptions.push({
         category: 'actor-state',
         subject: `actor:${dealer.id}`,
@@ -912,21 +938,101 @@ export function evaluateStructuredHitPrepared(
   }
   let resolvedElement = options.resolvedElement;
   if (hit && resolvedElement === undefined) {
-    const selection = resolveCombatHitElement(activePrepared, observedFrame, hit, selectedFamily, talent?.category === 'normal', build, data.builds.values());
+    const selection = resolveCombatHitElement(evalPrepared, observedFrame, hit, selectedFamily, talent?.category === 'normal', build, data.builds.values());
     missingBranch ??= selection.missingInfusion;
     if (selection.missing) {
       const predicate = hit.damage.ordinary?.predicate;
-      const gate = predicate && evaluatePreparedBindings(activePrepared, { gate: predicate }, observedFrame).outputs.gate;
+      const gate = predicate && evaluatePreparedBindings(evalPrepared, { gate: predicate }, observedFrame).outputs.gate;
       if (!(gate?.state === 'known' && gate.value.kind === 'boolean' && !gate.value.value)) missingBranch = selection.missing;
     }
     resolvedElement = selection.element;
   }
   const output = !missingBranch ? hit?.damage[selectedFamily] : undefined;
   if (!build || !hit || !output) {
-    const result = evaluateDamageQueryPrepared(activePrepared, { kind: 'event', eventId: query.frame.eventId, outputs: [] }, { feasibility: options.feasibility });
-    const reason = `diagnostic-${result.diagnostics.length + 1}`;
     const pending = !!hit && !output;
     const pendingBuild = !build && data.actors.some(actor => actor.id === query.actorId);
+    return { ok: false, kind: 'unavailable', build, hit, missingBranch, pending, pendingBuild };
+  }
+  const element = dealer?.identity?.element ?? resolvedElement!;
+  const invocation = selectedFamily === 'ordinary' && element !== hit.element ? ordinaryHitInvocation({ ...hit, element }, output.predicate) : output;
+  const dealingActor = dealer?.id ?? query.actorId;
+  if (hit.coordinated && dealer) {
+    const currentEvent = evalContext.events.find(event => event.id === query.frame.eventId);
+    if (currentEvent && currentEvent.actorId !== dealer.id && (currentEvent.actorId === query.actorId || currentEvent.actorId === null)) {
+      evalContext = { ...evalContext, events: evalContext.events.map(event => event.id === query.frame.eventId ? { ...event, actorId: dealer.id } : event) };
+      evalPrepared = { ...evalPrepared, context: evalContext };
+    }
+  }
+  const defaultCrit = hit.critical !== 'always' && query.critMode === null;
+  const critFact: CalculationFact = hit.critical === 'always'
+    ? derived({ kind: 'enum', value: 'critical' }, hit.sources)
+    : defaultCrit
+      ? { value: { kind: 'enum', value: 'expected' }, provenance: 'preset', sourceRefs: [] }
+      : { value: { kind: 'enum', value: query.critMode! }, provenance: 'explicit', sourceRefs: [] };
+  if (defaultCrit && hitAssumptions) {
+    hitAssumptions.push({ category: 'hit-setup', subject: 'event', key: 'critMode', value: { kind: 'enum', value: 'expected' }, label: '暴击口径按期望计算' });
+  }
+  const defaultReaction = query.reactionMode === null;
+  const reactionFact: CalculationFact = defaultReaction
+    ? { value: { kind: 'enum', value: 'none' }, provenance: 'preset', sourceRefs: [] }
+    : { value: { kind: 'enum', value: query.reactionMode! }, provenance: 'explicit', sourceRefs: [] };
+  if (defaultReaction && hit.reactions !== false && hitAssumptions) {
+    hitAssumptions.push({ category: 'hit-setup', subject: 'event', key: 'reactionMode', value: { kind: 'enum', value: 'none' }, label: '元素反应按无反应计算' });
+  }
+  const frame: CombatFrame = {
+    ...query.frame,
+    ownerId: dealingActor,
+    recipientId: dealingActor,
+    contributorId: hit.coordinated ? query.actorId : null,
+    facts: { ...query.frame.facts, critMode: critFact, reactionMode: reactionFact },
+    hit: {
+      skillId: talent?.id ?? null,
+      hitId: hit.id,
+      element,
+      category: hit.category,
+      family: selectedFamily,
+      origin: hit.origin,
+      reactionId: query.reactionMode && query.reactionMode !== 'none' ? query.reactionMode : null,
+    },
+  };
+  return {
+    ok: true,
+    evalContext,
+    evalPrepared,
+    invocation,
+    frame,
+    hitAssumptions: hitAssumptions ?? EMPTY_ASSUMPTIONS,
+  };
+}
+
+export function evaluateStructuredHitPrepared(
+  team: PreparedStructuredTeam,
+  prepared: PreparedCombatContext,
+  query: StructuredHitRequest,
+  options: { attributeReader?: BoundAttributeReader; resolvedElement?: Element; feasibility?: CalculationFeasibility[] } = {},
+): StructuredDamageEvaluation {
+  const data = teams.get(team)!;
+  const resolved = resolveHitInvocation(team, prepared, query, {
+    resolvedElement: options.resolvedElement,
+    collectAssumptions: true,
+  });
+  if (!resolved.ok) {
+    if (resolved.kind === 'input-error') {
+      const invalid = evaluateDamageQuery(team.program, prepared.context, { kind: 'hit', output: null });
+      for (const message of [...resolved.inputIssues, ...resolved.reserved ? ['伤害模式事实重复定义。'] : []]) {
+        invalid.diagnostics.push({
+          code: resolved.reserved ? 'conflicting-definition' : 'invalid-range',
+          severity: 'error',
+          jsonPointer: '/frame/facts',
+          affectedOutputIds: [],
+          message,
+        });
+      }
+      return invalid;
+    }
+    const { build, hit, missingBranch, pending, pendingBuild } = resolved;
+    const result = evaluateDamageQueryPrepared(prepared, { kind: 'event', eventId: query.frame.eventId, outputs: [] }, { feasibility: options.feasibility });
+    const reason = `diagnostic-${result.diagnostics.length + 1}`;
     result.diagnostics.push({
       code: missingBranch ? 'missing-fact' : pending ? 'unreviewed-mechanism' : pendingBuild ? 'missing-fact' : 'stale-reference',
       severity: 'error',
@@ -966,54 +1072,17 @@ export function evaluateStructuredHitPrepared(
     result.events.forEach(event => { event.total = value; });
     return result;
   }
-  const element = dealer?.identity?.element ?? resolvedElement!;
-  const invocation = selectedFamily === 'ordinary' && element !== hit.element ? ordinaryHitInvocation({ ...hit, element }, output.predicate) : output;
-  const dealingActor = dealer?.id ?? query.actorId;
-  if (hit.coordinated && dealer) {
-    const currentEvent = context.events.find(event => event.id === query.frame.eventId);
-    if (currentEvent && currentEvent.actorId !== dealer.id && (currentEvent.actorId === query.actorId || currentEvent.actorId === null)) {
-      context = { ...context, events: context.events.map(event => event.id === query.frame.eventId ? { ...event, actorId: dealer.id } : event) };
-      activePrepared = { ...activePrepared, context };
-    }
-  }
-  const defaultCrit = hit.critical !== 'always' && query.critMode === null;
-  const critFact: CalculationFact = hit.critical === 'always'
-    ? derived({ kind: 'enum', value: 'critical' }, hit.sources)
-    : defaultCrit
-      ? { value: { kind: 'enum', value: 'expected' }, provenance: 'preset', sourceRefs: [] }
-      : { value: { kind: 'enum', value: query.critMode! }, provenance: 'explicit', sourceRefs: [] };
-  if (defaultCrit) hitAssumptions.push({ category: 'hit-setup', subject: 'event', key: 'critMode', value: { kind: 'enum', value: 'expected' }, label: '暴击口径按期望计算' });
-  const defaultReaction = query.reactionMode === null;
-  const reactionFact: CalculationFact = defaultReaction
-    ? { value: { kind: 'enum', value: 'none' }, provenance: 'preset', sourceRefs: [] }
-    : { value: { kind: 'enum', value: query.reactionMode! }, provenance: 'explicit', sourceRefs: [] };
-  if (defaultReaction && hit.reactions !== false) hitAssumptions.push({ category: 'hit-setup', subject: 'event', key: 'reactionMode', value: { kind: 'enum', value: 'none' }, label: '元素反应按无反应计算' });
-  const frame = {
-    ...query.frame,
-    ownerId: dealingActor,
-    recipientId: dealingActor,
-    contributorId: hit.coordinated ? query.actorId : null,
-    facts: { ...query.frame.facts, critMode: critFact, reactionMode: reactionFact },
-    hit: {
-      skillId: talent?.id ?? null,
-      hitId: hit.id,
-      element,
-      category: hit.category,
-      family: selectedFamily,
-      origin: hit.origin,
-      reactionId: query.reactionMode && query.reactionMode !== 'none' ? query.reactionMode : null,
-    },
-  };
+  const { evalPrepared, invocation, frame, hitAssumptions } = resolved;
   const evaluated = evaluateDamageQueryPrepared(
-    activePrepared,
+    evalPrepared,
     {
       kind: 'hit',
       output: {
         eventId: frame.eventId,
-        outputId: hit.id,
-        actorId: dealingActor,
-        contributorIds: hit.coordinated ? [query.actorId] : [],
-        family: selectedFamily,
+        outputId: frame.hit!.hitId!,
+        actorId: frame.ownerId,
+        contributorIds: frame.contributorId ? [frame.contributorId] : [],
+        family: frame.hit!.family,
         computation: { kind: 'formula', invocation, frame },
       },
       inventoryAllocations: data.inventory,

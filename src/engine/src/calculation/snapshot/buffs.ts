@@ -540,8 +540,9 @@ export function applyCalculatorBuffs(
   durations: ReadonlyMap<string, readonly number[]> = new Map(),
 ) {
   const singleHitProject = withoutAutoExpand(input);
-  if (!changes.size) return { project: singleHitProject, applications: damage.effectApplications };
+  if (!changes.size) return { project: singleHitProject, applications: damage.effectApplications, buffsChanged: false };
   const projectBuffs: TimelineBuff[] = (singleHitProject.buffs ?? []).map(entry => ({ ...entry }));
+  let buffsChanged = false;
   const project: Project = {
     ...singleHitProject,
     buffs: projectBuffs,
@@ -567,12 +568,14 @@ export function applyCalculatorBuffs(
     if (existingBuffId) {
       const existing = projectBuffs.find(entry => entry.id === existingBuffId);
       if (!existing) throw new CalculatorBuffApplyError('STALE_CONFIRMED_BUFF', 'Confirmed buff record is stale.');
+      if (existing.endMs !== endMs || existing.disabled !== undefined) buffsChanged = true;
       existing.endMs = endMs;
       delete existing.disabled;
       return existing.id;
     }
     const buffId = allocateBuffId();
     projectBuffs.push({ id: buffId, actorId: ownerId, buff: { ...buffRef }, startMs, endMs });
+    buffsChanged = true;
     return buffId;
   };
 
@@ -610,10 +613,14 @@ export function applyCalculatorBuffs(
       continue;
     } else if (existingBuff && !enabled) {
       if (existingBuff.parentId) {
+        if (!existingBuff.disabled) buffsChanged = true;
         existingBuff.disabled = true;
       } else {
         const idx = projectBuffs.indexOf(existingBuff);
-        if (idx >= 0) projectBuffs.splice(idx, 1);
+        if (idx >= 0) {
+          projectBuffs.splice(idx, 1);
+          buffsChanged = true;
+        }
         applications = applications.filter(entry => entry.instanceId !== option.id);
         if (project.effectRevisions?.length) {
           const kept = project.effectRevisions.filter(entry => entry.instanceId !== option.id);
@@ -623,6 +630,7 @@ export function applyCalculatorBuffs(
       continue;
     } else if (existingBuff && enabled && existingBuff.disabled) {
       delete existingBuff.disabled;
+      buffsChanged = true;
     }
     if (option.explicit) {
       applications = [...applications.filter(entry => entry.instanceId !== id), { instanceId: id, active: enabled }];
@@ -643,7 +651,7 @@ export function applyCalculatorBuffs(
       }
     }
   }
-  return { project, applications: applications.length ? applications : undefined };
+  return { project, applications: applications.length ? applications : undefined, buffsChanged };
 }
 
 /** Determine whether a buff runtime instance is present and observable in the current context. */

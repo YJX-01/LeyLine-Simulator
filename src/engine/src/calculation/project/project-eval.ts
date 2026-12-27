@@ -12,6 +12,7 @@ import {
   talentParameterAt,
   type AttributePanel,
   type BoundAggregateRequest,
+  type BoundFormula,
   type Build,
   type CalculationAssumption,
   type CalculationBinding,
@@ -41,16 +42,18 @@ import {
   type StructuredDamageEvaluation,
   type Value,
 } from '@leyline/schema';
-import type { CompiledData } from '../core/compile';
+import { calculationBudgets, type CompiledData } from '../core/compile';
 import {
   computeBuildStaticBreakdown,
   evaluateStructuredHitPrepared,
   evaluateStructuredReactionPrepared,
   grantedSceneEffects,
+  resolveHitInvocation,
   type PreparedStructuredTeam,
 } from '../runtime/build-context';
 import { hitBaseRequiredCountFacts } from '../runtime/condition-presets';
 import {
+  evaluateDamageQueryPrepared,
   evaluatePreparedBindings,
   resolveCombatHitElement,
   type BoundAttributeReader,
@@ -220,6 +223,7 @@ export function buildProjectFrame(
   conditions: CombatConditions = {},
   query = record.damage,
   phase: CombatFrame['phase'] = 'before',
+  options?: { includeHitMetadata?: boolean },
 ): { frame: CombatFrame; assumptions: CalculationAssumption[] } {
   const build = runtime.builds.get(actorId), source = record.actor === actorId ? undefined : findBuildHit(runtime.builds.get(record.actor), query?.hit);
   const selected = findBuildHit(build, query?.hit) ?? (source?.hit.coordinated ? source : undefined);
@@ -274,20 +278,22 @@ export function buildProjectFrame(
     applications: (record.damage?.effectApplications ?? record.reactionEvent?.effectApplications ?? []).filter(application => !runtime.projectApplications.has(application.instanceId)),
     factOverrides, hit: null,
   };
-  if (hit) {
-    const owner = runtime.builds.get(record.actor)?.character;
-    const selector = authoredHit(owner?.metadata, skill?.id, hit.id)?.family;
-    const family = typeof selector === 'string' ? selector : !skill ? Object.keys(hit.damage)[0] ?? 'ordinary' : 'ordinary';
-    frame.hit = {
-      skillId: skill?.id ?? null, hitId: hit.id, category: hit.category,
-      element: dealerElement ?? resolveCombatHitElement(runtimePreparedContext(runtime), frame, hit, family, skill?.category === 'normal', build, runtime.builds.values()).element,
-      family, origin: hit.origin, reactionId: query?.reaction && query.reaction !== 'none' && query.reaction.trigger ? query.reaction.type : null,
-    };
-  } else if (record.reactionEvent) {
-    frame.hit = {
-      skillId: null, hitId: null, category: null, element: record.reactionEvent.element, origin: 'reaction',
-      family: isTransformative(record.reactionEvent.family) ? 'transformative' : record.reactionEvent.family, reactionId: record.reactionEvent.family,
-    };
+  if (options?.includeHitMetadata !== false) {
+    if (hit) {
+      const owner = runtime.builds.get(record.actor)?.character;
+      const selector = authoredHit(owner?.metadata, skill?.id, hit.id)?.family;
+      const family = typeof selector === 'string' ? selector : !skill ? Object.keys(hit.damage)[0] ?? 'ordinary' : 'ordinary';
+      frame.hit = {
+        skillId: skill?.id ?? null, hitId: hit.id, category: hit.category,
+        element: dealerElement ?? resolveCombatHitElement(runtimePreparedContext(runtime), frame, hit, family, skill?.category === 'normal', build, runtime.builds.values()).element,
+        family, origin: hit.origin, reactionId: query?.reaction && query.reaction !== 'none' && query.reaction.trigger ? query.reaction.type : null,
+      };
+    } else if (record.reactionEvent) {
+      frame.hit = {
+        skillId: null, hitId: null, category: null, element: record.reactionEvent.element, origin: 'reaction',
+        family: isTransformative(record.reactionEvent.family) ? 'transformative' : record.reactionEvent.family, reactionId: record.reactionEvent.family,
+      };
+    }
   }
   return { frame, assumptions };
 }
@@ -756,7 +762,7 @@ export function readRuntimePanel(
   return panel;
 }
 
-export function needsCombatContext(binding: CalculationBinding): boolean {
+function needsCombatContext(binding: CalculationBinding): boolean {
   switch (binding.kind) {
     case 'constant':
     case 'refinement-parameter':
@@ -772,6 +778,207 @@ export function needsCombatContext(binding: CalculationBinding): boolean {
     default:
       return true;
   }
+}
+
+/** Retain only unconditional permanent equipment effects applicable to static panel evaluation. */
+export function filterStaticPanelEffects(runtime: ProjectRuntime, data: CompiledData): void {
+  for (const actor of runtime.context.actors) {
+    actor.effects = actor.effects.filter(reference => {
+      const effect = data.effects.get(definitionKey(reference));
+      return Boolean(
+        effect
+        && !effect.offPanel
+        && effect.trigger.kind === 'permanent'
+        && effect.application === 'always'
+        && !Object.keys(effect.appliesTo).length
+        && effect.recipient.role !== 'fact-actor'
+        && (!effect.predicate || !needsCombatContext(effect.predicate))
+        && !needsCombatContext(effect.value),
+      );
+    });
+  }
+}
+
+interface ResolveStructuredHitOptions {
+  conditions?: CombatConditions;
+  prebuilt?: { frame: CombatFrame; assumptions: CalculationAssumption[] };
+  allowTriggerPending?: boolean;
+  collectAssumptions?: boolean;
+  checkEventAlignment?: boolean;
+  data?: CompiledData;
+}
+
+type StructuredHitResolution =
+  | {
+      ok: true;
+      evalContext: CombatContext;
+      evalPrepared: PreparedCombatContext;
+      invocation: BoundFormula;
+      frame: CombatFrame;
+      selected: NonNullable<ReturnType<typeof findBuildHit>>;
+      triggerPending: boolean;
+      assumptions: readonly CalculationAssumption[];
+    }
+  | {
+      ok: false;
+      reason: 'guard' | 'invocation';
+      code: CalculationIssue['code'];
+      message: string;
+      triggerPending: boolean;
+      reactionMode: string | null;
+      requestFrame?: Omit<CombatFrame, 'ownerId' | 'recipientId' | 'contributorId' | 'hit'>;
+    };
+
+/**
+ * Unified hit-setup resolver shared by `evaluateRuntimeHit`, `createSingleHitScalarEvaluator`,
+ * and `buildHitEvaluator`. Validates snapshot capture provenance, hit ordinal, reaction ownership,
+ * hit invocation binding, damage family membership, and optional event alignment.
+ */
+export function resolveStructuredHitExecution(
+  runtime: ProjectRuntime,
+  actorId: string,
+  record: RecordEntry,
+  options: ResolveStructuredHitOptions = {},
+): StructuredHitResolution {
+  const damage = record.damage;
+  const build = runtime.builds.get(actorId);
+  if (!damage || !build) {
+    return {
+      ok: false,
+      reason: 'guard',
+      code: 'unknown',
+      message: '尚未选择角色和明确输出。',
+      triggerPending: false,
+      reactionMode: null,
+    };
+  }
+  const prebuilt = options.prebuilt ?? buildProjectFrame(
+    runtime,
+    actorId,
+    record,
+    options.conditions ?? {},
+    damage,
+    'before',
+    { includeHitMetadata: false },
+  );
+  const { ownerId: _ownerId, recipientId: _recipientId, contributorId: _contributorId, hit: metadata, ...requestFrame } = prebuilt.frame;
+  const selected = findBuildHit(build, damage.hit);
+  const skill = selected?.talent;
+  const hit = selected?.hit;
+  if (hit?.snapshot?.sourceKind && damage.capture?.recordId) {
+    const source = runtime.context.events.find(event => event.id === damage.capture!.recordId);
+    const allowed = source && (hit.snapshot.sourceKind === 'capture-only'
+      ? source.kind === 'capture'
+      : source.kind === 'capture' || source.kind === 'action');
+    if (!allowed || source?.occurred === false || source?.occurred === null) {
+      return {
+        ok: false,
+        reason: 'guard',
+        code: 'unknown',
+        message: '属性捕获来源尚未确认有效，请选择已发生的施放动作或属性捕获。',
+        triggerPending: false,
+        reactionMode: null,
+      };
+    }
+  }
+  if (damage.hitOrdinal !== undefined && damage.hitOrdinal > (hit?.selection?.repetitions ?? 0)) {
+    return {
+      ok: false,
+      reason: 'guard',
+      code: 'invalid-input',
+      message: '命中序号须在所选单击的重复次数内。',
+      triggerPending: false,
+      reactionMode: null,
+    };
+  }
+  if (skill?.noIndependentDamage && hit?.origin !== 'triggered') {
+    return {
+      ok: false,
+      reason: 'guard',
+      code: 'invalid-input',
+      message: '该技能没有独立伤害。',
+      triggerPending: false,
+      reactionMode: null,
+    };
+  }
+  const triggerPending = damage.reaction !== null && damage.reaction !== 'none' && damage.reaction.trigger === null;
+  if (triggerPending && !options.allowTriggerPending) {
+    return {
+      ok: false,
+      reason: 'guard',
+      code: 'unknown',
+      message: '反应触发归属尚未确认。',
+      triggerPending: true,
+      reactionMode: null,
+    };
+  }
+  const reactionMode = damage.reaction === null || triggerPending ? null : damage.reaction === 'none' ? 'none' : damage.reaction.type;
+  const resolved = resolveHitInvocation(
+    runtime.team,
+    runtimePreparedContext(runtime),
+    { actorId, hit: damage.hit, frame: requestFrame, critMode: damage.crit, reactionMode },
+    {
+      resolvedElement: !hit?.coordinated ? metadata?.element : undefined,
+      collectAssumptions: options.collectAssumptions,
+    },
+  );
+  if (!resolved.ok || !selected) {
+    return {
+      ok: false,
+      reason: 'invocation',
+      code: resolved.ok ? 'unknown' : resolved.kind === 'input-error' ? 'invalid-input' : 'unknown',
+      message: '命中输出解析失败。',
+      triggerPending,
+      reactionMode,
+      requestFrame,
+    };
+  }
+  const data = options.data ?? runtime.data;
+  const hitMeta = resolved.frame.hit;
+  if (!hitMeta || !data.damageFamilies.includes(hitMeta.family)) {
+    return {
+      ok: false,
+      reason: 'invocation',
+      code: 'invalid-input',
+      message: '输出引用了未声明的伤害族。',
+      triggerPending,
+      reactionMode,
+      requestFrame,
+    };
+  }
+  if (options.checkEventAlignment) {
+    const event = resolved.evalContext.events.find(entry => entry.id === resolved.frame.eventId);
+    if (
+      !event
+      || (event.targetIds !== null && !event.targetIds.includes(resolved.frame.targetId))
+      || (event.actorId !== null && event.actorId !== resolved.frame.ownerId)
+      || (event.reactionId !== undefined && event.reactionId !== hitMeta.reactionId)
+      || (hitMeta.origin !== 'reaction' && (
+        (event.skillId !== undefined && event.skillId !== hitMeta.skillId)
+        || (event.hitId !== undefined && event.hitId !== hitMeta.hitId)
+        || (event.category !== undefined && event.category !== hitMeta.category)
+      ))
+    ) {
+      return {
+        ok: false,
+        reason: 'guard',
+        code: 'invalid-input',
+        message: '输出读取帧与已确认事件事实冲突。',
+        triggerPending,
+        reactionMode,
+      };
+    }
+  }
+  return {
+    ok: true,
+    evalContext: resolved.evalContext,
+    evalPrepared: resolved.evalPrepared,
+    invocation: resolved.invocation,
+    frame: resolved.frame,
+    selected,
+    triggerPending,
+    assumptions: resolved.hitAssumptions,
+  };
 }
 
 function resultIssues(result: StructuredDamageEvaluation): CalculationIssue[] {
@@ -857,35 +1064,50 @@ export function evaluateRuntimeHit(
     return evaluateReactionHit(runtime, actorId, record, conditions, empty, attributeReader);
   }
   if (!damage || !build || !prebuilt) return empty([issue('unknown', '尚未选择角色和明确输出。')]);
+  const resolved = resolveStructuredHitExecution(runtime, actorId, record, {
+    conditions,
+    prebuilt,
+    allowTriggerPending: true,
+    collectAssumptions: true,
+  });
+  if (!resolved.ok && resolved.reason === 'guard') {
+    return empty([issue(resolved.code, resolved.message)]);
+  }
   const { frame, assumptions: frameAssumptions } = prebuilt;
-  const { ownerId, recipientId, contributorId, hit: metadata, ...requestFrame } = frame;
-  const selected = findBuildHit(build, damage.hit);
-  const skill = selected?.talent;
-  const hit = selected?.hit;
-  if (hit?.snapshot?.sourceKind && damage.capture?.recordId) {
-    const source = runtime.context.events.find(event => event.id === damage.capture!.recordId);
-    const allowed = source && (hit.snapshot.sourceKind === 'capture-only' ? source.kind === 'capture'
-      : source.kind === 'capture' || source.kind === 'action');
-    if (!allowed || source?.occurred === false || source?.occurred === null) {
-      return empty([issue('unknown', '属性捕获来源尚未确认有效，请选择已发生的施放动作或属性捕获。')]);
-    }
-  }
-  if (damage.hitOrdinal !== undefined && damage.hitOrdinal > (hit?.selection?.repetitions ?? 0)) {
-    return empty([issue('invalid-input', '命中序号须在所选单击的重复次数内。')]);
-  }
-  if (skill?.noIndependentDamage && hit?.origin !== 'triggered') {
-    return empty([issue('invalid-input', '该技能没有独立伤害。')]);
-  }
   const target = runtime.context.targets.find(entry => entry.id === frame.targetId);
   const assumptions: CalculationAssumption[] = [...frameAssumptions, ...defaultEnemyAssumption(target)];
-  const triggerPending = damage.reaction !== null && damage.reaction !== 'none' && damage.reaction.trigger === null;
-  const reactionMode = damage.reaction === null || triggerPending ? null : damage.reaction === 'none' ? 'none' : damage.reaction.type;
-  const result = evaluateStructuredHitPrepared(
-    runtime.team,
-    runtimePreparedContext(runtime),
-    { actorId, hit: damage.hit, frame: requestFrame, critMode: damage.crit, reactionMode },
-    { attributeReader, resolvedElement: !selected?.hit.coordinated ? metadata?.element : undefined },
-  );
+  const selected = resolved.ok ? resolved.selected : findBuildHit(build, damage.hit);
+  const triggerPending = resolved.triggerPending;
+  const skill = selected?.talent;
+  const hit = selected?.hit;
+  let result: StructuredDamageEvaluation;
+  if (resolved.ok) {
+    const rawResult = evaluateDamageQueryPrepared(
+      resolved.evalPrepared,
+      {
+        kind: 'hit',
+        output: {
+          eventId: resolved.frame.eventId,
+          outputId: resolved.selected.hit.id,
+          actorId: resolved.frame.ownerId,
+          contributorIds: resolved.selected.hit.coordinated ? [actorId] : [],
+          family: resolved.frame.hit!.family,
+          computation: { kind: 'formula', invocation: resolved.invocation, frame: resolved.frame },
+        },
+      },
+      { limits: { trace: calculationBudgets.trace - 2 }, attributeReader, feasibility: runtime.feasibility },
+    );
+    result = resolved.assumptions.length
+      ? { ...rawResult, assumptions: [...resolved.assumptions, ...(rawResult.assumptions ?? [])] }
+      : rawResult;
+  } else {
+    result = evaluateStructuredHitPrepared(
+      runtime.team,
+      runtimePreparedContext(runtime),
+      { actorId, hit: damage.hit, frame: resolved.requestFrame!, critMode: damage.crit, reactionMode: resolved.reactionMode },
+      { attributeReader, resolvedElement: !hit?.coordinated ? frame.hit?.element : undefined },
+    );
+  }
   const issues = resultIssues(result);
   if (triggerPending) issues.push(issue('unknown', '反应触发归属尚未确认。'));
   const base = authoredHit(build.character.metadata, skill?.id, hit?.id)?.base;
@@ -894,7 +1116,7 @@ export function evaluateRuntimeHit(
   const dealer = hit?.coordinated ? result.outputs[0]?.actorId : actorId;
   const dealtPanel = dealer && dealer !== actorId ? readRuntimePanel(runtime, dealer, record) : panel;
   const dealtElement = dealer && hit?.coordinated ? runtime.builds.get(dealer)?.character.identity.element : undefined;
-  const resolvedElement = dealtElement ?? metadata?.element;
+  const resolvedElement = dealtElement ?? frame.hit?.element;
   const resolvedHit = hit && resolvedElement ? { ...hit, element: resolvedElement } : hit;
   const breakdown = damageBreakdown(runtime.data, damage, resolvedHit, result);
   const multiplier = selectedMultiplier ?? breakdown.scaling[0]?.multiplier ?? null;

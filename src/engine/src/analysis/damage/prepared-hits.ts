@@ -1,6 +1,4 @@
 import {
-  combatContextSchema,
-  definitionKey,
   projectSchema,
   type CalculationTraceNode,
   type CombatContext,
@@ -11,14 +9,18 @@ import { compiledData, type CompiledData } from '../../calculation/core/compile'
 import {
   evaluateProjectStates,
   prepareProjectRuntime,
+  validatePostContextMutations,
 } from '../../calculation/project/project';
 import {
   runtimeEffectViews,
   updateHitOccurrences,
   type ProjectRuntime,
 } from '../../calculation/project/project-eval';
-import { checkHitOutcome } from '../../calculation/project/project-primitives';
-import { validateContextDefinitions, type PreparedBoundEvaluation } from '../../calculation/runtime/context';
+import {
+  checkHitOutcome,
+  collectFormulaNodes,
+} from '../../calculation/project/project-primitives';
+import { type ContextValidation, type PreparedBoundEvaluation } from '../../calculation/runtime/context';
 import {
   applyForcedCritMode,
   buildHitEvaluator,
@@ -92,17 +94,16 @@ export function prepareExpandedHits(
     runtime.context.effectRevisions = undefined;
   }
 
-  let validation: ReturnType<typeof validateContextDefinitions> | null = null;
+  let validation: ContextValidation | null = null;
   const needsContextValidation = rawRecords.some(record => !record.sceneHit && checkHitOutcome(record) === 'proceed');
-  if (needsContextValidation) {
-    const parsedContext = combatContextSchema.safeParse(runtime.context);
-    if (parsedContext.success) {
-      runtime.context = parsedContext.data;
-      validation = validateContextDefinitions(data, runtime.context);
-    }
+  if (needsContextValidation && validatePostContextMutations(runtime.context) === null) {
+    validation = runtime.validation;
   }
 
-  const records = rawRecords.map(record => applyForcedCritMode(record, options?.forceCritMode));
+  const records = rawRecords.map(record => {
+    const build = record.damage ? expanded.candidate.actors.find(actor => actor.id === record.actor)?.build : undefined;
+    return applyForcedCritMode(record, options?.forceCritMode, build);
+  });
   const boundEvaluators: PreparedBoundEvaluation[] = [];
   const evaluators = records.map(record =>
     buildHitEvaluator(runtime, data, record, validation, { boundEvaluators }) ?? (() => null),
@@ -157,28 +158,7 @@ export function traceNodeNumeric(node: CalculationTraceNode | undefined): number
   return Number.isFinite(node.value.value) ? node.value.value : null;
 }
 
-export function collectFormulaNodes(
-  rootId: string | undefined,
-  traceById: ReadonlyMap<string, CalculationTraceNode>,
-): Map<string, CalculationTraceNode> {
-  const map = new Map<string, CalculationTraceNode>();
-  if (!rootId) return map;
-  const root = traceById.get(rootId);
-  if (!root) return map;
-  const targetKey = definitionKey(root.definition);
-  const seen = new Set<string>();
-  const pending = [rootId];
-  while (pending.length) {
-    const id = pending.pop()!;
-    if (seen.has(id)) continue;
-    seen.add(id);
-    const node = traceById.get(id);
-    if (!node || definitionKey(node.definition) !== targetKey) continue;
-    if (!map.has(node.nodeId)) map.set(node.nodeId, node);
-    pending.push(...node.dependencies);
-  }
-  return map;
-}
+export { collectFormulaNodes };
 
 export function collectDependencyNodes(
   rootId: string | undefined,

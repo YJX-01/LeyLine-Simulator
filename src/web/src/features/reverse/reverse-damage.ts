@@ -455,6 +455,7 @@ export function runReverseDamageSearch(input: ReverseDamageInput, hooks?: Revers
   const workflowOut = runReverseDamageWorkflow(
     {
       project,
+      projectValidated: parsedProject.success,
       actorId: input.actorId,
       atoms: teamAtoms,
       teamChoiceIds,

@@ -369,6 +369,7 @@ export {
   buildArtifactGroupNode,
   collectDirectEffects,
   findChildAttribute,
+  resolveBuiltinEffectMeta,
   resolveEffectMeta,
   slotOrder,
   traceNodeStatLabel,

@@ -1,8 +1,6 @@
 import {
   DEFAULT_COMBAT_BASELINE,
-  characterHitRef,
   definitionKey,
-  equipmentHits,
   findBuildHit,
   isTransformative,
   partyInfusionFact,
@@ -12,8 +10,6 @@ import {
   transformativeElements,
   transformativeFamilies,
   type Build,
-  type CalculationBinding,
-  type CalculationBundle,
   type CalculatorDamageGroup,
   type CombatFrame,
   type DamageRequest,
@@ -24,13 +20,10 @@ import {
   type Project,
   type ProjectReaction,
 } from '@leyline/schema';
-import { authoredHit, authoredHitEntries, hitOrdinaryReactions } from '@leyline/schema/hit-bindings';
+import { authoredHit, hitOrdinaryReactions } from '@leyline/schema/hit-bindings';
 import {
   calculatorAbsorbedElementSpec,
   calculatorPersonalInfusion,
-  compareNumericRelation,
-  formulaTemplateOf,
-  staticRankSatisfied,
 } from '../../calculation/runtime/condition-presets';
 import {
   SINGLE_CONTRIBUTOR_LUNAR_ELEMENTS,
@@ -38,15 +31,15 @@ import {
   clonePlain,
   type SingleContributorReaction,
 } from '../../calculation/project/project-primitives';
-import { isHexerei, suppliesMoonsign } from '../../calculation/runtime/effects';
 import {
   calculatorHitElement,
   calculatorPartyInfusionOptions,
-  countMatchingTeamActors,
+  enumerateCharacterHits,
   prepareCalculatorEvaluationProject,
   reconcileCalculatorHitState,
   reconcileTeammateCalculatorEffects,
   writeCalculatorPersonalInfusion,
+  type EnumeratedCharacterHit,
 } from '../../calculation/snapshot';
 import { evaluateTimeline } from '../../timeline/evaluate';
 import { projectWithCritModes } from '../fast-evaluator/hit-evaluator';
@@ -58,6 +51,7 @@ import {
   type ReverseSearchMatch,
   type ReverseSearchProgress,
   buildGroupedBuffVariables,
+  cloneReverseDamage,
   resolveLinkedAtomLocks,
 } from './variables';
 
@@ -149,6 +143,7 @@ interface ReverseEstimateInput {
 
 interface ReverseWorkflowRequest {
   project: Project;
+  projectValidated?: boolean;
   actorId: string;
   query: ReverseWorkflowQuery;
   atoms: readonly ReverseBuffAtom[];
@@ -191,16 +186,6 @@ export function emptyReverseDamageRequest(): DamageRequest {
   return { hit: { definition: { group: 'characters', namespace: 'builtin', id: '' }, hitId: '' }, crit: 'critical', reaction: 'none' };
 }
 
-export function cloneReverseDamage(damage: DamageRequest): DamageRequest {
-  return {
-    ...damage,
-    hit: { ...damage.hit, definition: { ...damage.hit.definition } },
-    ...(damage.facts ? { facts: damage.facts.map(row => ({ subject: row.subject, values: { ...row.values } })) } : {}),
-    ...(damage.effectApplications ? { effectApplications: damage.effectApplications.map(app => ({ ...app })) } : {}),
-    ...(damage.reaction && damage.reaction !== 'none' ? { reaction: { ...damage.reaction } } : {}),
-  };
-}
-
 function shallowCloneReverseProject(project: Project): Project {
   return {
     ...project,
@@ -229,45 +214,18 @@ export function makeReverseBaseProject(project: Project): Project {
 const matchesGroup = (group: ReverseDamageGroupFilter, filter?: readonly ReverseDamageGroupFilter[]) =>
   !filter?.length || filter.includes(group);
 
-function isTeamBindingSatisfied(
-  binding: CalculationBinding | undefined,
-  bundle: CalculationBundle,
-  actors: Project['candidate']['actors'],
-  ownerId?: string,
-): boolean {
-  if (!binding) return true;
-  if (binding.kind === 'fact' && binding.scope === 'team') {
-    const moonsign = actors.filter(a => Boolean(a.build && suppliesMoonsign(a.build))).length;
-    if (binding.key === 'fullMoonsign' && moonsign < 2) return false;
-    if (binding.key === 'firstMoonsign' && moonsign < 1) return false;
-    const hexerei = actors.filter(a => Boolean(a.build && isHexerei(a.build))).length;
-    if (binding.key === 'hexereiSecretRite' && hexerei < 2) return false;
-    return true;
-  }
-  if (binding.kind !== 'formula') return true;
-  const formula = formulaTemplateOf(bundle, binding.formula);
-  if (!formula) return true;
-  if (formula.id === 'condition-group') {
-    if (formula.negate) return true;
-    const results = Object.keys(binding.inputs).sort().map(k => isTeamBindingSatisfied(binding.inputs[k], bundle, actors, ownerId));
-    return formula.operator === 'all' || formula.terms === 1 ? results.every(Boolean) : !results.length || results.some(Boolean);
-  }
-  if ((formula.id === 'quantity-condition' || formula.id === 'threshold-condition') && formula.threshold !== undefined) {
-    const input = binding.inputs[formula.input];
-    if (input?.kind !== 'team-count') return true;
-    return compareNumericRelation(countMatchingTeamActors(input, actors, ownerId), formula.relation, formula.threshold);
-  }
-  return true;
-}
-
-function isHitTeamPremiseSatisfied(
-  selected: ReturnType<typeof findBuildHit>,
-  actors: Project['candidate']['actors'],
-  ownerId?: string,
-): boolean {
-  if (!selected) return true;
-  const branches = Object.values(selected.hit.damage);
-  return !branches.length || branches.some(b => isTeamBindingSatisfied(b.predicate, selected.entity.calculation.bundle, actors, ownerId));
+function toReverseCandidateHit(entry: EnumeratedCharacterHit): ReverseCandidateHitSpec {
+  return {
+    ref: entry.ref,
+    skillId: entry.skillId,
+    group: entry.group,
+    element: entry.element,
+    available: entry.available,
+    teamPremiseMet: entry.teamPremiseMet,
+    name: entry.name,
+    ...(entry.alias ? { alias: entry.alias } : {}),
+    ...(entry.code ? { code: entry.code } : {}),
+  };
 }
 
 /** Enumerate all candidate character & equipment hits without UI presentation text. */
@@ -276,59 +234,7 @@ export function enumerateActorCandidateHits(
   actors: Project['candidate']['actors'],
   ownerId: string,
 ): ReverseCandidateHitSpec[] {
-  const character = build.character;
-  const display = character.metadata.calculator;
-  const choices: ReverseCandidateHitSpec[] = [];
-
-  for (const talent of character.talents) {
-    const grants = new Map(authoredHitEntries(character.metadata, talent.id).map(entry => [entry.hit.id, entry.unlock]));
-    for (const hit of talent.hits) {
-      const families = Object.keys(hit.damage);
-      const unlock = grants.get(hit.id);
-      const ref = characterHitRef(character, hit.id);
-      const selected = findBuildHit(build, ref);
-      const branches = selected ? Object.values(selected.hit.damage) : [];
-      const rankReplaced = Boolean(
-        selected && branches.length > 0 && branches.every(
-          b => staticRankSatisfied(b.predicate, selected.entity.calculation.bundle, {
-            constellation: build.constellation,
-            ascension: build.ascension,
-          }) === false,
-        ),
-      );
-      const lockedByRank = Boolean(unlock && build[unlock.state] < unlock.rank) || rankReplaced;
-      const available = !lockedByRank && families.length > 0 && (!talent.noIndependentDamage || hit.origin === 'triggered');
-      const card = display?.hits?.[hit.id];
-      choices.push({
-        ref,
-        skillId: talent.id,
-        group: hit.category,
-        element: hit.element as Element,
-        available,
-        teamPremiseMet: !available || isHitTeamPremiseSatisfied(selected, actors, ownerId),
-        name: hit.name,
-        ...(card?.alias ? { alias: card.alias } : {}),
-        ...(card?.code ? { code: card.code } : {}),
-      });
-    }
-  }
-
-  for (const { entity, ref, hit } of equipmentHits(build)) {
-    const origin = entity.kind === 'weapon-definition' ? 'weapon' : 'set';
-    const card = entity.metadata.calculator?.hits?.[hit.id];
-    choices.push({
-      ref,
-      skillId: entity.id,
-      group: hit.category ?? origin,
-      element: hit.element as Element,
-      available: true,
-      teamPremiseMet: true,
-      name: hit.name,
-      ...(card?.alias ? { alias: card.alias } : {}),
-      ...(card?.code ? { code: card.code } : {}),
-    });
-  }
-  return choices;
+  return enumerateCharacterHits(build.character, build, actors, ownerId).map(toReverseCandidateHit);
 }
 
 function expandElementVariants(
@@ -668,8 +574,11 @@ export function runReverseDamageWorkflow(
     return { status: 'completed' as const, matches: [], stats: emptyStats, reasonCode: 'INVALID_TARGET_DAMAGE' as const };
   }
 
-  const parsedProject = projectSchema.safeParse(request.project);
-  const project = parsedProject.success ? parsedProject.data : request.project;
+  let project = request.project;
+  if (!request.projectValidated) {
+    const parsedProject = projectSchema.safeParse(request.project);
+    if (parsedProject.success) project = parsedProject.data;
+  }
   const scenarios = buildReverseScenarios({ ...request, project });
   if (!scenarios.length) {
     return { status: 'completed' as const, matches: [], stats: emptyStats, reasonCode: 'NO_CANDIDATE_SCENARIOS' as const };
@@ -719,6 +628,7 @@ export function runReverseDamageWorkflow(
 export { runReverseSearch } from './solver';
 export {
   buildGroupedBuffVariables,
+  cloneReverseDamage,
   getAtomStackField,
   linkedBuffAtomKeys,
   resolveLinkedAtomLocks,

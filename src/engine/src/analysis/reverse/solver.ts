@@ -25,6 +25,7 @@ import {
   assignVar,
   buildGroupedBuffVariables,
   buildVarMap,
+  cloneReverseDamage,
   collectMitmPicks,
   getAtomStackField,
   resolveLinkedAtomLocks,
@@ -41,14 +42,6 @@ const PROTECTED_RESET_FACTS = new Set(['onField', 'shielded', 'hpRatio', 'target
 
 type ScenarioState = ReturnType<typeof prepareScenarioState>;
 type EvaluatedScalar = ReturnType<typeof buildEvaluatedScenario>;
-
-function cloneDamageFast(damage: DamageRequest): DamageRequest {
-  return {
-    ...damage,
-    ...(damage.facts ? { facts: damage.facts.map(row => ({ subject: row.subject, values: { ...row.values } })) } : {}),
-    ...(damage.effectApplications ? { effectApplications: damage.effectApplications.map(app => ({ ...app })) } : {}),
-  };
-}
 
 function readDamageFact(damage: DamageRequest, key: string, ownerId: string, subject?: FactSubject): unknown {
   return subjectFacts(damage.facts, subject ?? { kind: 'actor' as const, id: ownerId })?.[key]?.value?.value;
@@ -171,7 +164,7 @@ function buildEvaluatedScenario(
   evaluator: SingleHitScalarEvaluator,
 ): { value: number | null; project: Project; damage: DamageRequest } {
   const { scenario, allAtoms, allChoices, lockedOn, inherent, unknown, effectiveLocks } = state;
-  const draft = cloneDamageFast(scenario.damage);
+  const draft = cloneReverseDamage(scenario.damage);
   const changes = new Map<string, boolean>();
 
   for (const atom of allAtoms) {

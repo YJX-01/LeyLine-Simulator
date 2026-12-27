@@ -1,4 +1,3 @@
-import { authoredHit, ordinaryHitInvocation } from '@leyline/schema/hit-bindings';
 import {
   DEFAULT_COMBAT_BASELINE,
   buildSchema,
@@ -19,7 +18,6 @@ import {
   type CalculationIssue,
   type CombatConditions,
   type CombatContext,
-  type CombatFrame,
   type DamageRequest,
   type DamageResult,
   type EffectInstance,
@@ -48,9 +46,10 @@ import {
   buildProjectFrame,
   emptyPanel,
   evaluateRuntimeHit,
-  needsCombatContext,
+  filterStaticPanelEffects,
   reactionOccurrence,
   readRuntimePanel,
+  resolveStructuredHitExecution,
   runtimeEffectViews,
   runtimePreparedContext,
   updateHitOccurrences,
@@ -237,6 +236,40 @@ function attachFieldPresenceStates(world: World, context: CombatContext): void {
   }
 }
 
+/** Validate uniqueness and referential integrity of post-parse effectRevisions and stateFrames in O(N). */
+export function validatePostContextMutations(context: CombatContext): string | null {
+  if (context.effectRevisions?.length) {
+    const seenIds = new Set<string>();
+    for (const revision of context.effectRevisions) {
+      if (seenIds.has(revision.instanceId)) return '效果修订身份重复。';
+      seenIds.add(revision.instanceId);
+    }
+  }
+  if (context.stateFrames?.length) {
+    const actorIds = new Set(context.actors.map(actor => actor.id));
+    const targetIds = new Set(context.targets.map(target => target.id));
+    const eventIds = new Set(context.events.map(event => event.id));
+    const frameIds = new Set<string>();
+    const fieldKeys = new Set<string>();
+    for (const entry of context.stateFrames) {
+      if (
+        frameIds.has(entry.id)
+        || !eventIds.has(entry.eventId)
+        || (entry.subject.kind !== 'team' && !(entry.subject.kind === 'actor' ? actorIds : targetIds).has(entry.subject.id))
+      ) {
+        return '事件状态身份或引用不合法。';
+      }
+      frameIds.add(entry.id);
+      for (const key of Object.keys(entry.facts)) {
+        const identity = JSON.stringify([entry.subject.kind, entry.subject.kind === 'team' ? '' : entry.subject.id, entry.eventId, entry.phase, key]);
+        if (fieldKeys.has(identity)) return '同一事件阶段、对象和状态不得重复定义。';
+        fieldKeys.add(identity);
+      }
+    }
+  }
+  return null;
+}
+
 /** Current project records are explicit query anchors; this function never schedules extra actions or hits. */
 export function prepareProjectRuntime(world: World): PreparedRuntime {
   const actors = world.candidate.actors.map(({ id, build, element }) => ({ id, build, element }));
@@ -289,6 +322,8 @@ export function prepareProjectRuntime(world: World): PreparedRuntime {
       context.effectRevisions = world.effectRevisions
         .filter(item => available.has(item.instanceId))
         .map(({ instanceId, disabled, value }) => ({ instanceId, disabled, ...(value ? { value: { kind: 'quantity' as const, ...value } } : {}) }));
+      const revisionError = validatePostContextMutations(context);
+      if (revisionError) return { ok: false, issues: [issue('invalid-input', revisionError)] };
     }
     return { ok: true, runtime };
   } catch (error) {
@@ -321,7 +356,10 @@ export function evaluateProjectStates(runtime: Runtime, actionStates: NonNullabl
       segments: state.segments,
     };
   });
-  runtime.context = { ...runtime.context, stateFrames: [...runtime.context.stateFrames ?? [], ...frames] };
+  const nextContext = { ...runtime.context, stateFrames: [...runtime.context.stateFrames ?? [], ...frames] };
+  const stateError = validatePostContextMutations(nextContext);
+  if (stateError) throw new Error(stateError);
+  runtime.context = nextContext;
   return runs;
 }
 
@@ -354,15 +392,7 @@ export function resolveEquipmentPanel(input: unknown): AttributePanel {
   const prepared = prepareProjectRuntime(world);
   if (!prepared.ok) return emptyPanel(prepared.issues);
   const { runtime } = prepared;
-  const data = compiledData(runtime.team.program)!;
-  for (const actor of runtime.context.actors) {
-    actor.effects = actor.effects.filter(reference => {
-      const effect = data.effects.get(definitionKey(reference))!;
-      return effect.trigger.kind === 'permanent' && effect.application === 'always' && !Object.keys(effect.appliesTo).length
-        && effect.recipient.role !== 'fact-actor' && (!effect.predicate || !needsCombatContext(effect.predicate))
-        && !needsCombatContext(effect.value);
-    });
-  }
+  filterStaticPanelEffects(runtime, runtime.data);
   return readRuntimePanel(runtime, 'owner', record);
 }
 
@@ -576,6 +606,24 @@ function applyHitTargetCountOverride(record: RecordEntry, real: DamageResult): {
   return { value: real.value, real };
 }
 
+/** Evaluate one record against an already-prepared `ProjectRuntime` (e.g. across crit-mode variants). */
+export function evaluateSingleHitWithRuntime(
+  runtime: ProjectRuntime,
+  actorId: string,
+  record: RecordEntry,
+  includeEffects?: boolean,
+): SingleHitEvalResult {
+  const rawReal = evaluateRuntimeHit(runtime, actorId, record);
+  const { value, real } = applyHitTargetCountOverride(record, rawReal);
+  const effectInstances = includeEffects ? runtimeEffectViews(runtime, () => true) : undefined;
+  return {
+    status: real.status,
+    value: value !== null && Number.isFinite(value) ? value : null,
+    real,
+    ...(effectInstances ? { effectInstances } : {}),
+  };
+}
+
 /**
  * Lightweight single-hit evaluator for calculator and point queries.
  * Skips timeline sorting, full trace-to-reads projection, and cross-timeline objective checks.
@@ -616,15 +664,7 @@ export function evaluateSingleHit(input: SingleHitEvalRequest): SingleHitEvalRes
     };
     return { status: 'partial', value: null, real };
   }
-  const rawReal = evaluateRuntimeHit(runtime, input.actorId, record);
-  const { value, real } = applyHitTargetCountOverride(record, rawReal);
-  const effectInstances = input.includeEffects ? runtimeEffectViews(runtime, () => true) : undefined;
-  return {
-    status: real.status,
-    value: value !== null && Number.isFinite(value) ? value : null,
-    real,
-    ...(effectInstances ? { effectInstances } : {}),
-  };
+  return evaluateSingleHitWithRuntime(runtime, input.actorId, record, input.includeEffects);
 }
 
 export interface SingleHitScalarEvaluator {
@@ -663,6 +703,7 @@ export function createSingleHitScalarEvaluator(baseProject: Project): SingleHitS
         ? effectRevisions.map(({ instanceId, disabled, value }) => ({ instanceId, disabled, ...(value ? { value: { kind: 'quantity' as const, ...value } } : {}) }))
         : undefined;
       const context: CombatContext = { ...baseRuntime.context, events: [event], buffs: buffs ?? [], effectRevisions: normalizedRevisions };
+      if (normalizedRevisions?.length && validatePostContextMutations(context)) return null;
       if (!baseProject.stateOverrides?.length && !record.fieldSwitch) {
         const observations = (record.damage?.facts ?? record.reactionEvent?.facts)?.filter(row => row.values.onField?.provenance !== 'preset');
         const before: Record<string, Record<string, CalculationFact>> = {}, after: Record<string, Record<string, CalculationFact>> = {};
@@ -694,45 +735,12 @@ export function createSingleHitScalarEvaluator(baseProject: Project): SingleHitS
         return total.state === 'known' && total.value.kind === 'quantity' && Number.isFinite(total.value.value) ? total.value.value : null;
       }
 
-      const damage = record.damage;
-      if (!damage || !build) return null;
-      const selected = findBuildHit(build, damage.hit);
-      if (!selected) return null;
-      const { talent, hit } = selected;
-      if (hit.coordinated
-        || (damage.hitOrdinal !== undefined && damage.hitOrdinal > (hit.selection?.repetitions ?? 0))
-        || (talent?.noIndependentDamage && hit.origin !== 'triggered')
-        || (hit.snapshot?.sourceKind && damage.capture?.recordId)) {
-        const res = evaluateRuntimeHit(evalRuntime, record.actor, record);
-        return res.value !== null && Number.isFinite(res.value) ? res.value : null;
-      }
-      if (damage.reaction !== null && damage.reaction !== 'none' && damage.reaction.trigger === null) return null;
-      const reactionMode = damage.reaction === null ? null : damage.reaction === 'none' ? 'none' : damage.reaction.type;
-      if (hit.reactions === false && reactionMode && reactionMode !== 'none') return null;
-
-      const { frame } = buildProjectFrame(evalRuntime, record.actor, record);
-      const family = authoredHit(build.character.metadata, talent?.id, hit.id)?.family;
-      const selectedFamily = typeof family === 'string' ? family : !talent ? Object.keys(hit.damage)[0] : 'ordinary';
-      const output = hit.damage[selectedFamily];
-      if (!output) return null;
-      const element = frame.hit?.element ?? hit.element;
-      const invocation = selectedFamily === 'ordinary' && element !== hit.element ? ordinaryHitInvocation({ ...hit, element }, output.predicate) : output;
-      const critFact: CalculationFact = hit.critical === 'always'
-        ? { value: { kind: 'enum', value: 'critical' }, provenance: 'derived', sourceRefs: hit.sources }
-        : damage.crit === null
-          ? { value: { kind: 'enum', value: 'expected' }, provenance: 'preset', sourceRefs: [] }
-          : { value: { kind: 'enum', value: damage.crit }, provenance: 'explicit', sourceRefs: [] };
-      const reactionFact: CalculationFact = reactionMode === null
-        ? { value: { kind: 'enum', value: 'none' }, provenance: 'preset', sourceRefs: [] }
-        : { value: { kind: 'enum', value: reactionMode }, provenance: 'explicit', sourceRefs: [] };
-      const evalFrame: CombatFrame = {
-        ...frame, ownerId: record.actor, recipientId: record.actor, contributorId: null,
-        facts: { ...frame.facts, critMode: critFact, reactionMode: reactionFact },
-        hit: { skillId: talent?.id ?? null, hitId: hit.id, element, category: hit.category, family: selectedFamily, origin: hit.origin, reactionId: reactionMode && reactionMode !== 'none' ? reactionMode : null },
-      };
+      const resolved = resolveStructuredHitExecution(evalRuntime, record.actor, record, { data });
+      if (!resolved.ok) return null;
+      const { evalContext, invocation, frame: evalFrame } = resolved;
 
       const session = new CalculationSession(invocation.formula, true);
-      const evaluator = new BoundEvaluator(baseRuntime.team.program, data, context, invocation, session, evalFrame);
+      const evaluator = new BoundEvaluator(baseRuntime.team.program, data, evalContext, invocation, session, evalFrame);
       const readFrame: RuntimeReadFrame = { ...evalFrame, excluded: emptyExcluded, instance: null };
       if (invocation.predicate) {
         const compiled = data.formulas.get(definitionKey(invocation.formula));

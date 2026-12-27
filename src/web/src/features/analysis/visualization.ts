@@ -21,29 +21,12 @@ import { resolveAnalysisTargetSpec } from '../../entities/project/analysis/engin
 import {
   buffDisplayName,
   buffOriginTone,
+  resolveBuiltinEffectMeta,
   type CalculatorBuff,
-  type CardTone,
 } from '../../entities/combat';
 import type { VisualizationOptions } from './types';
 
 type BuildGrant = ReturnType<typeof grantedBuildEffects>[number];
-
-const BUILTIN_EFFECT_META: Readonly<Record<string, { label: string; source: string; category: CalculatorBuff['category']; tone: CardTone }>> = {
-  'resonance.pyro': { label: '热诚之火', source: '元素共鸣', category: 'resonance', tone: 'pyro' },
-  'resonance.hydro': { label: '愈疗之水', source: '元素共鸣', category: 'resonance', tone: 'hydro' },
-  'resonance.cryo': { label: '粉碎之冰', source: '元素共鸣', category: 'resonance', tone: 'cryo' },
-  'resonance.dendro': { label: '蔓生之草', source: '元素共鸣', category: 'resonance', tone: 'dendro' },
-  'resonance.dendro.first': { label: '蔓生之草', source: '元素共鸣', category: 'resonance', tone: 'dendro' },
-  'resonance.dendro.second': { label: '蔓生之草', source: '元素共鸣', category: 'resonance', tone: 'dendro' },
-  'resonance.geo': { label: '坚定之岩', source: '元素共鸣', category: 'resonance', tone: 'geo' },
-  'resonance.anemo': { label: '迅捷之风', source: '元素共鸣', category: 'resonance', tone: 'anemo' },
-  'resonance.electro': { label: '强能之雷', source: '元素共鸣', category: 'resonance', tone: 'electro' },
-  'reaction.superconduct.physical-resistance': { label: '超导减物抗', source: '超导', category: 'scene', tone: 'cryo' },
-  'reaction.stellar-conduct.polar-field': { label: '极星辉域', source: '星超导', category: 'scene', tone: 'cryo' },
-  'reaction.stellar-conduct.polar-field-bonus': { label: '极星辉域', source: '星超导', category: 'scene', tone: 'cryo' },
-  'reaction.stellar-conduct.polar-field-coefficient': { label: '极星辉域', source: '星超导', category: 'scene', tone: 'cryo' },
-  'reaction.stellar-conduct.physical-resistance': { label: '极星辉域', source: '星超导', category: 'scene', tone: 'cryo' },
-};
 
 const TALENT_ORIGIN_TAGS: Readonly<Record<Build['character']['talents'][number]['category'], string>> = {
   normal: '普攻',
@@ -218,8 +201,16 @@ function resolveTraceEffectMeta(
     }
   }
 
-  const builtin = BUILTIN_EFFECT_META[node.definition.id] ?? (parsed.buffId ? BUILTIN_EFFECT_META[parsed.buffId] : undefined);
-  if (builtin) return { ...builtin };
+  const builtin = resolveBuiltinEffectMeta(node.definition.id)
+    ?? (parsed.buffId ? resolveBuiltinEffectMeta(parsed.buffId) : undefined);
+  if (builtin) {
+    return {
+      label: builtin.name,
+      source: builtin.source,
+      category: builtin.category,
+      tone: builtin.tone,
+    };
+  }
 
   return {
     label: parsed.buffId ?? node.definition.id,

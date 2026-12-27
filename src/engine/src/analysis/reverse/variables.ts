@@ -180,6 +180,16 @@ function resolveReverseFactMax(
   return STATIC_FACT_MAXIMUMS[field.key];
 }
 
+export function cloneReverseDamage(damage: DamageRequest): DamageRequest {
+  return {
+    ...damage,
+    hit: { ...damage.hit, definition: { ...damage.hit.definition } },
+    ...(damage.facts ? { facts: damage.facts.map(row => ({ subject: row.subject, values: { ...row.values } })) } : {}),
+    ...(damage.effectApplications ? { effectApplications: damage.effectApplications.map(app => ({ ...app })) } : {}),
+    ...(damage.reaction && damage.reaction !== 'none' ? { reaction: { ...damage.reaction } } : {}),
+  };
+}
+
 export function getAtomStackField(atom: ReverseBuffAtom): ReverseBuffVariable['rangeStack'] {
   if (atom.tiers?.length) return undefined;
   const stacks = atom.primary.stacks;

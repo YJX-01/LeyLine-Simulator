@@ -7,7 +7,7 @@ import {
   type Project,
 } from '@leyline/schema';
 import { evaluateSingleHit, projectBuffContext, type SingleHitEvalResult } from '../project/project';
-import { clonePlain } from '../project/project-primitives';
+import { clonePlain, projectWithCritModes } from '../project/project-primitives';
 import { hasDefaultActionState } from '../project/state-machine';
 import {
   calculatorFactPreset,
@@ -62,20 +62,7 @@ function cloneMutableProject(input: Project): Project {
 
 /** Evaluate one headline using the candidate loadout and the same encounter and hit. */
 export function calculatorCritProject(project: Project, recordId: string, mode: 'critical' | 'expected'): Project {
-  const hit = project.timeline.find(record => record.id === recordId);
-  if (!hit) return project;
-  let variant = hit;
-  if (hit.damage && hit.damage.crit !== mode) {
-    const build = project.candidate.actors.find(actor => actor.id === hit.actor)?.build;
-    if (findBuildHit(build, hit.damage.hit)?.hit.critical === 'always') return project;
-    variant = { ...hit, damage: { ...hit.damage, crit: mode } };
-  } else if (hit.reactionEvent) {
-    const reaction = hit.reactionEvent;
-    if (mode === 'expected' && reaction.jointCrit || reaction.contributors.every(owner => owner.crit === mode)) return project;
-    variant = { ...hit, reactionEvent: { ...reaction, jointCrit: undefined, contributors: reaction.contributors.map(owner => ({ ...owner, crit: mode })) } };
-  }
-  if (variant === hit) return project;
-  return { ...project, timeline: project.timeline.map(record => record === hit ? variant : record) };
+  return projectWithCritModes(project, [recordId], mode);
 }
 
 function pruneStaleEffectRevisions(project: Project, context?: RuntimeBuffContext) {
@@ -210,7 +197,7 @@ function applyChangesAndRefresh(
     const target = applied.project.timeline.find(entry => entry.id === recordId);
     if (target) target.damage = damage;
   }
-  const nextContext = projectBuffContext(applied.project, true);
+  const nextContext = applied.buffsChanged || !context ? projectBuffContext(applied.project, true) : context;
   return {
     project: applied.project,
     choices: evaluateCalculatorBuffChoices(applied.project, actorId, damage, timeMs, recordId, intervals, nextContext),
@@ -302,14 +289,13 @@ function reconcileState(inputProject: Project, actorId: string, inputDamage: Dam
   let activeContext = context;
   if (selectedChanges.size) {
     const applied = applyCalculatorBuffs(project, damage, choices, selectedChanges, timeMs, recordId);
-    const buffsChanged = (applied.project.buffs?.length ?? 0) !== (project.buffs?.length ?? 0);
     project = applied.project;
     damage.effectApplications = applied.applications;
     if (existingRecord) {
       const updatedRecord = project.timeline.find(entry => entry.id === recordId);
       if (updatedRecord) updatedRecord.damage = damage;
     }
-    if (buffsChanged) activeContext = undefined;
+    if (applied.buffsChanged) activeContext = undefined;
   }
   return { project, damage, choices, intervals, context: activeContext };
 }

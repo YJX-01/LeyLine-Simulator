@@ -11,6 +11,7 @@ import type {
   CalculationBinding,
   CalculationTraceNode,
   EffectDefinition,
+  Element,
   PanelStaticBreakdown,
   StatKey,
 } from '@leyline/schema';
@@ -19,6 +20,13 @@ import { realElementLabel, realStatLabels } from '../../../shared/lib/workbench-
 import { buffFactNames, buffShortName, buffTargetLabel, type CalculatorBuff } from '../buffs';
 
 type EffectMeta = { name: string; source: string; target?: string };
+type BuiltinEffectMeta = {
+  name: string;
+  detailName?: string;
+  source: string;
+  category: CalculatorBuff['category'];
+  tone: Exclude<Element, 'physical'> | 'neutral';
+};
 
 export type PanelBreakdownContext = {
   panel?: AttributePanel;
@@ -52,22 +60,49 @@ export const slotOrder: Record<ArtifactItem['slot'], number> = {
   circlet: 4,
 };
 
-const BUILTIN_RESONANCES: Record<string, string> = {
-  pyro: '热诚之火',
-  hydro: '愈疗之水',
-  cryo: '粉碎之冰',
-  dendro: '蔓生之草',
-  geo: '坚定之岩',
-  anemo: '迅捷之风',
-  electro: '强能之雷',
-};
-
-const BUILTIN_EFFECT_NAMES: Record<string, EffectMeta> = {
-  'reaction.superconduct.physical-resistance': { name: '超导减物抗', source: '超导' },
-  'reaction.stellar-conduct.polar-field': { name: '极星辉域', source: '星超导' },
-  'reaction.stellar-conduct.polar-field-bonus': { name: '极星辉域', source: '星超导' },
-  'reaction.stellar-conduct.polar-field-coefficient': { name: '极星辉域', source: '星超导' },
-  'reaction.stellar-conduct.physical-resistance': { name: '极星辉域', source: '星超导' },
+const BUILTIN_EFFECT_META: Readonly<Record<string, BuiltinEffectMeta>> = {
+  'resonance.pyro': { name: '热诚之火', source: '元素共鸣', category: 'resonance', tone: 'pyro' },
+  'resonance.hydro': { name: '愈疗之水', source: '元素共鸣', category: 'resonance', tone: 'hydro' },
+  'resonance.cryo': { name: '粉碎之冰', source: '元素共鸣', category: 'resonance', tone: 'cryo' },
+  'resonance.dendro': { name: '蔓生之草', source: '元素共鸣', category: 'resonance', tone: 'dendro' },
+  'resonance.dendro.first': {
+    name: '蔓生之草',
+    detailName: '蔓生之草（激化/绽放）',
+    source: '元素共鸣',
+    category: 'resonance',
+    tone: 'dendro',
+  },
+  'resonance.dendro.second': {
+    name: '蔓生之草',
+    detailName: '蔓生之草（超激/超绽）',
+    source: '元素共鸣',
+    category: 'resonance',
+    tone: 'dendro',
+  },
+  'resonance.geo': { name: '坚定之岩', source: '元素共鸣', category: 'resonance', tone: 'geo' },
+  'resonance.geo.shield': { name: '坚定之岩', source: '元素共鸣', category: 'resonance', tone: 'geo' },
+  'resonance.geo.damage': {
+    name: '坚定之岩',
+    detailName: '坚定之岩（护盾增伤）',
+    source: '元素共鸣',
+    category: 'resonance',
+    tone: 'geo',
+  },
+  'resonance.geo.resistance': {
+    name: '坚定之岩',
+    detailName: '坚定之岩（减岩抗）',
+    source: '元素共鸣',
+    category: 'resonance',
+    tone: 'geo',
+  },
+  'resonance.anemo': { name: '迅捷之风', source: '元素共鸣', category: 'resonance', tone: 'anemo' },
+  'resonance.electro': { name: '强能之雷', source: '元素共鸣', category: 'resonance', tone: 'electro' },
+  'resonance.protectiveCanopy': { name: '交织之护', source: '元素共鸣', category: 'resonance', tone: 'neutral' },
+  'reaction.superconduct.physical-resistance': { name: '超导减物抗', source: '超导', category: 'scene', tone: 'cryo' },
+  'reaction.stellar-conduct.polar-field': { name: '极星辉域', source: '星超导', category: 'scene', tone: 'cryo' },
+  'reaction.stellar-conduct.polar-field-bonus': { name: '极星辉域', source: '星超导', category: 'scene', tone: 'cryo' },
+  'reaction.stellar-conduct.polar-field-coefficient': { name: '极星辉域', source: '星超导', category: 'scene', tone: 'cryo' },
+  'reaction.stellar-conduct.physical-resistance': { name: '极星辉域', source: '星超导', category: 'scene', tone: 'cryo' },
 };
 
 const RUNTIME_NODE_LABELS: Record<string, string> = {
@@ -97,11 +132,8 @@ const buildEffectCache = new WeakMap<Build, {
 const cleanFactLabel = (raw: string) => raw.replace(/（[^）]*）/g, '').trim();
 const isTechnicalIdentifier = (label: string) => /^[A-Za-z0-9_$.:-]+$/.test(label.trim());
 
-function lookupBuiltinEffect(id: string): EffectMeta | undefined {
-  if (BUILTIN_EFFECT_NAMES[id]) return BUILTIN_EFFECT_NAMES[id];
-  const resMatch = /^resonance\.([a-z]+)(?:\.(?:first|second))?$/.exec(id);
-  const name = resMatch ? BUILTIN_RESONANCES[resMatch[1]] : undefined;
-  return name ? { name, source: '元素共鸣' } : undefined;
+export function resolveBuiltinEffectMeta(id: string): BuiltinEffectMeta | undefined {
+  return Object.hasOwn(BUILTIN_EFFECT_META, id) ? BUILTIN_EFFECT_META[id] : undefined;
 }
 
 function buildEffectCatalog(build: Build) {
@@ -174,9 +206,10 @@ export function resolveEffectMeta(node: CalculationTraceNode, context?: PanelBre
     const hit = catalog.meta.get(node.definition.id) ?? catalog.meta.get(node.nodeId);
     if (hit) return hit;
   }
-  return lookupBuiltinEffect(node.definition.id)
-    ?? lookupBuiltinEffect(node.nodeId)
-    ?? { name: node.definition.id, source: node.context?.actorId ?? '' };
+  const builtin = resolveBuiltinEffectMeta(node.definition.id) ?? resolveBuiltinEffectMeta(node.nodeId);
+  return builtin
+    ? { name: builtin.name, source: builtin.source }
+    : { name: node.definition.id, source: node.context?.actorId ?? '' };
 }
 
 function attributeLabel(rawId: string): string {

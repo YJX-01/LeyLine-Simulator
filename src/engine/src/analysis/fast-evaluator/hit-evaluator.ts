@@ -4,34 +4,30 @@ import {
   type Project,
   type StatKey,
   definitionKey,
-  findBuildHit,
-  hitEventFactIssues,
   isTransformative,
-  statKeys,
   type ArtifactItem,
   type ArtifactMainTable,
-  type AttributePanel,
-  type CalculationFact,
-  type CombatContext,
-  type CombatFrame,
 } from '@leyline/schema';
-import { authoredHit, ordinaryHitInvocation } from '@leyline/schema/hit-bindings';
-import { onFieldActor } from '../../calculation/runtime/build-context';
 import { calculationBudgets, type CompiledData } from '../../calculation/core/compile';
 import {
   buildProjectFrame,
+  emptyPanel,
   evaluateSceneHit,
   reactionOccurrence,
+  resolveStructuredHitExecution,
   runtimePreparedContext,
   type ProjectRuntime,
 } from '../../calculation/project/project-eval';
-import { checkHitOutcome } from '../../calculation/project/project-primitives';
+import {
+  applyForcedCritMode,
+  checkHitOutcome,
+  projectWithCritModes,
+  type AnalysisCritMode,
+} from '../../calculation/project/project-primitives';
 import {
   evaluateBoundAggregatePrepared,
-  evaluatePreparedBindings,
   prepareBoundEvaluator,
-  resolveCombatHitElement,
-  validateContextDefinitions,
+  type ContextValidation,
   type PreparedBoundEvaluation,
 } from '../../calculation/runtime/context';
 
@@ -143,48 +139,7 @@ export interface FastTeamEvaluatorHandle {
   readonly hasNonMonotonicWarning: boolean;
 }
 
-export type AnalysisCritMode = 'expected' | 'critical' | 'noncritical';
-
-export function emptyPanel(): AttributePanel {
-  return {
-    status: 'complete',
-    stats: Object.fromEntries(statKeys.map(key => [key, null])) as AttributePanel['stats'],
-    contributions: [],
-    categoryModifiers: [],
-    diagnostics: [],
-    issues: [],
-  };
-}
-
-export function applyForcedCritMode(record: RecordEntry, mode: AnalysisCritMode | undefined): RecordEntry {
-  if (!mode) return record;
-  if (record.damage) {
-    if (record.damage.crit === mode) return record;
-    return {
-      ...record,
-      damage: {
-        ...record.damage,
-        crit: mode,
-      },
-    };
-  }
-  if (record.reactionEvent) {
-    const reaction = record.reactionEvent;
-    if (mode === 'expected' && reaction.jointCrit && reaction.contributors.every(owner => owner.crit === 'expected')) {
-      return record;
-    }
-    if (!reaction.jointCrit && reaction.contributors.every(owner => owner.crit === mode)) return record;
-    return {
-      ...record,
-      reactionEvent: {
-        ...reaction,
-        jointCrit: undefined,
-        contributors: reaction.contributors.map(owner => ({ ...owner, crit: mode })),
-      },
-    };
-  }
-  return record;
-}
+export { applyForcedCritMode, projectWithCritModes, type AnalysisCritMode };
 
 /**
  * Compile a fast reusable evaluator for a single timeline damage record (sceneHit, reactionEvent, or damage hit).
@@ -195,11 +150,11 @@ export function buildHitEvaluator(
   runtime: ProjectRuntime,
   data: CompiledData,
   record: RecordEntry,
-  validation: ReturnType<typeof validateContextDefinitions> | null,
+  validation: ContextValidation | null,
   options?: { boundEvaluators?: PreparedBoundEvaluation[] },
 ): (() => number | null) | null {
   if (record.sceneHit) {
-    const fixed = evaluateSceneHit(runtime.sceneEffects, record.sceneHit, record.timeMs, emptyPanel()).value;
+    const fixed = evaluateSceneHit(runtime.sceneEffects, record.sceneHit, record.timeMs, emptyPanel([])).value;
     if (fixed === null || !Number.isFinite(fixed)) return null;
     return () => fixed;
   }
@@ -254,154 +209,17 @@ export function buildHitEvaluator(
     return null;
   }
 
-  const damage = record.damage;
-  const build = runtime.builds.get(record.actor);
-  if (!damage || !build) return null;
-
-  const selected = findBuildHit(build, damage.hit);
-  const skill = selected?.talent;
-  const hit = selected?.hit;
-  if (!hit) return null;
-
-  if (hit.snapshot?.sourceKind && damage.capture?.recordId) {
-    const source = runtime.context.events.find(event => event.id === damage.capture!.recordId);
-    const allowed = source && (hit.snapshot.sourceKind === 'capture-only'
-      ? source.kind === 'capture'
-      : source.kind === 'capture' || source.kind === 'action');
-    if (!allowed || source?.occurred === false || source?.occurred === null) return null;
-  }
-  if (damage.hitOrdinal !== undefined && damage.hitOrdinal > (hit.selection?.repetitions ?? 0)) return null;
-  if (skill?.noIndependentDamage && hit.origin !== 'triggered') return null;
-  const triggerPending = damage.reaction !== null && damage.reaction !== 'none' && damage.reaction.trigger === null;
-  if (triggerPending) return null;
-
-  const { frame } = buildProjectFrame(runtime, record.actor, record, {});
-  const { ownerId: _ownerId, recipientId: _recipientId, contributorId: _contributorId, hit: _metadata, ...requestFrame } = frame;
-  const reactionMode = damage.reaction === null ? null : damage.reaction === 'none' ? 'none' : damage.reaction.type;
-  if (Object.hasOwn(requestFrame.facts, 'critMode') || Object.hasOwn(requestFrame.facts, 'reactionMode')) {
-    return null;
-  }
-  if (hit.reactions === false && reactionMode && reactionMode !== 'none') return null;
-  if (selected && hitEventFactIssues(selected.entity, skill, requestFrame.facts, build.constellation, runtime.builds.values()).length) {
-    return null;
-  }
-
-  const declaration = authoredHit(build.character.metadata, skill?.id, hit.id);
-  const family = declaration?.family;
-  const selectedFamily = typeof family === 'string' ? family : !skill ? Object.keys(hit.damage)[0] : 'ordinary';
-  let missingBranch: string | undefined;
-  const observedFrame: CombatFrame = {
-    ...requestFrame,
-    ownerId: record.actor,
-    recipientId: record.actor,
-    contributorId: null,
-    hit: null,
-  };
-  let dealer = hit.coordinated ? onFieldActor(runtime.team, runtime.context, requestFrame) : undefined;
-  if (hit.coordinated && !dealer?.identity) {
-    dealer = runtime.context.actors.find(actor => actor.id === record.actor && actor.identity)
-      ?? runtime.context.actors.find(actor => actor.identity);
-  }
-  if (hit.coordinated && !dealer?.identity) {
-    const ready = (requestFrame.facts[hit.coordinated.readyFact]
-      ?? runtime.context.events.find(event => event.id === requestFrame.eventId)?.facts[hit.coordinated.readyFact])?.value;
-    if (!(ready?.kind === 'boolean' && !ready.value)) missingBranch = 'onField';
-  }
-  const preparedContext = runtimePreparedContext(runtime);
-  const selection = !hit.coordinated && frame.hit && frame.hit.family === selectedFamily
-    ? { element: frame.hit.element, missing: undefined, missingInfusion: undefined }
-    : resolveCombatHitElement(
-      preparedContext,
-      observedFrame,
-      hit,
-      selectedFamily,
-      skill?.category === 'normal',
-      build,
-      runtime.builds.values(),
-    );
-  missingBranch ??= selection.missingInfusion;
-  if (selection.missing) {
-    const predicate = hit.damage.ordinary?.predicate;
-    const gate = predicate && evaluatePreparedBindings(
-      preparedContext,
-      { gate: predicate },
-      observedFrame,
-    ).outputs.gate;
-    if (!(gate?.state === 'known' && gate.value.kind === 'boolean' && !gate.value.value)) {
-      missingBranch = selection.missing;
-    }
-  }
-  const output = !missingBranch ? hit.damage[selectedFamily] : undefined;
-  if (!output || !data.damageFamilies.includes(selectedFamily)) return null;
-
-  const element = dealer?.identity?.element ?? selection.element;
-  const invocation = selectedFamily === 'ordinary' && element !== hit.element
-    ? ordinaryHitInvocation({ ...hit, element }, output.predicate)
-    : output;
-  const dealingActor = dealer?.id ?? record.actor;
-  let evalContext: CombatContext = runtime.context;
-  if (hit.coordinated && dealer) {
-    const currentEvent = evalContext.events.find(entry => entry.id === requestFrame.eventId);
-    if (currentEvent && currentEvent.actorId !== dealer.id && (currentEvent.actorId === record.actor || currentEvent.actorId === null)) {
-      evalContext = {
-        ...evalContext,
-        events: evalContext.events.map(entry =>
-          entry.id === requestFrame.eventId ? { ...entry, actorId: dealer.id } : entry,
-        ),
-      };
-    }
-  }
-
-  const critFact: CalculationFact = hit.critical === 'always'
-    ? { value: { kind: 'enum', value: 'critical' }, provenance: 'derived', sourceRefs: hit.sources }
-    : damage.crit === null
-      ? { value: { kind: 'enum', value: 'expected' }, provenance: 'preset', sourceRefs: [] }
-      : { value: { kind: 'enum', value: damage.crit }, provenance: 'explicit', sourceRefs: [] };
-  const reactionFact: CalculationFact = reactionMode === null
-    ? { value: { kind: 'enum', value: 'none' }, provenance: 'preset', sourceRefs: [] }
-    : { value: { kind: 'enum', value: reactionMode }, provenance: 'explicit', sourceRefs: [] };
-
-  const resolvedFrame: CombatFrame = {
-    ...requestFrame,
-    ownerId: dealingActor,
-    recipientId: dealingActor,
-    contributorId: hit.coordinated ? record.actor : null,
-    facts: {
-      ...requestFrame.facts,
-      critMode: critFact,
-      reactionMode: reactionFact,
-    },
-    hit: {
-      skillId: skill?.id ?? null,
-      hitId: hit.id,
-      element,
-      category: hit.category,
-      family: selectedFamily,
-      origin: hit.origin,
-      reactionId: reactionMode && reactionMode !== 'none' ? reactionMode : null,
-    },
-  };
-
-  const event = evalContext.events.find(entry => entry.id === resolvedFrame.eventId);
-  if (
-    !event
-    || (event.targetIds !== null && !event.targetIds.includes(resolvedFrame.targetId))
-    || (event.actorId !== null && event.actorId !== dealingActor)
-    || (event.reactionId !== undefined && event.reactionId !== resolvedFrame.hit?.reactionId)
-    || (resolvedFrame.hit?.origin !== 'reaction' && (
-      (event.skillId !== undefined && event.skillId !== resolvedFrame.hit?.skillId)
-      || (event.hitId !== undefined && event.hitId !== resolvedFrame.hit?.hitId)
-      || (event.category !== undefined && event.category !== resolvedFrame.hit?.category)
-    ))
-  ) {
-    return null;
-  }
+  const resolved = resolveStructuredHitExecution(runtime, record.actor, record, {
+    checkEventAlignment: true,
+    data,
+  });
+  if (!resolved.ok) return null;
 
   const prepared = prepareBoundEvaluator(
     runtime.team.program,
-    evalContext,
-    invocation,
-    resolvedFrame,
+    resolved.evalContext,
+    resolved.invocation,
+    resolved.frame,
     { limits: { trace: calculationBudgets.trace - 2 }, trusted: true },
     validation,
   );
@@ -465,48 +283,7 @@ export function convertArtifactsToFastPieces(
 
 /** Return a shallow-cloned project with the specified target records forced into `'expected'` crit mode. */
 export function forceExpectedCritProject(project: Project, targetRecordIds: readonly string[]): Project {
-  const idSet = new Set(targetRecordIds);
-  let changed = false;
-  const timeline = project.timeline.map(record => {
-    if (!idSet.has(record.id)) return record;
-    const next = applyForcedCritMode(record, 'expected');
-    if (next !== record) changed = true;
-    return next;
-  });
-  return changed ? { ...project, timeline } : project;
-}
-
-/** Return a shallow-cloned project with target records switched to the given crit mode, honoring guaranteed-crit hits. */
-export function projectWithCritModes(
-  project: Project,
-  recordIds: readonly string[],
-  mode: AnalysisCritMode,
-): Project {
-  const idSet = new Set(recordIds);
-  let changed = false;
-  const timeline = project.timeline.map(hit => {
-    if (!idSet.has(hit.id)) return hit;
-    if (hit.damage && hit.damage.crit !== mode) {
-      const build = project.candidate.actors.find(actor => actor.id === hit.actor)?.build;
-      if (findBuildHit(build, hit.damage.hit)?.hit.critical === 'always') return hit;
-      changed = true;
-      return { ...hit, damage: { ...hit.damage, crit: mode } };
-    }
-    if (hit.reactionEvent) {
-      const rx = hit.reactionEvent;
-      if ((mode === 'expected' && rx.jointCrit && rx.contributors.every(o => o.crit === 'expected'))
-        || (!rx.jointCrit && rx.contributors.every(o => o.crit === mode))) {
-        return hit;
-      }
-      changed = true;
-      return {
-        ...hit,
-        reactionEvent: { ...rx, jointCrit: undefined, contributors: rx.contributors.map(o => ({ ...o, crit: mode })) },
-      };
-    }
-    return hit;
-  });
-  return changed ? { ...project, timeline } : project;
+  return projectWithCritModes(project, targetRecordIds, 'expected');
 }
 
 /** Merge equipped actor artifact sets with explicitly supplied candidate sets into a lookup map. */

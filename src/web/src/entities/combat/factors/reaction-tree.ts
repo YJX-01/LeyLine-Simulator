@@ -1,3 +1,4 @@
+import { collectFormulaNodes } from '@leyline/engine';
 import {
   definitionKey,
   type Build,
@@ -410,28 +411,6 @@ export function buildReactionHitL1Factors(options: {
   return factors;
 }
 
-function collectIndividualNodes(
-  itemRootId: string,
-  traceById: ReadonlyMap<string, CalculationTraceNode>,
-): Map<string, CalculationTraceNode> {
-  const root = traceById.get(itemRootId);
-  const map = new Map<string, CalculationTraceNode>();
-  if (!root) return map;
-  const targetKey = definitionKey(root.definition);
-  const seen = new Set<string>();
-  const pending = [itemRootId];
-  while (pending.length) {
-    const id = pending.pop()!;
-    if (seen.has(id)) continue;
-    seen.add(id);
-    const node = traceById.get(id);
-    if (!node || definitionKey(node.definition) !== targetKey) continue;
-    if (!map.has(node.nodeId)) map.set(node.nodeId, node);
-    pending.push(...node.dependencies);
-  }
-  return map;
-}
-
 export function buildBoundAggregateTree(
   output: NonNullable<DamageResult['structured']>['outputs'][number],
   trace: readonly CalculationTraceNode[],
@@ -469,7 +448,7 @@ export function buildBoundAggregateTree(
       const idx = Math.max(0, expectedOutput.aggregation.states.findIndex(s => s.id.endsWith('=true')));
       const expItemTraceId = expectedAgg?.inner?.dependencies[idx];
       if (expItemTraceId) {
-        expCritId = collectIndividualNodes(expItemTraceId, expectedAgg!.byId).get('critFactor')?.id;
+        expCritId = collectFormulaNodes(expItemTraceId, expectedAgg!.byId).get('critFactor')?.id;
         expBranchTrace = expectedTrace;
       }
     }
@@ -477,7 +456,7 @@ export function buildBoundAggregateTree(
       family: output.family,
       origin: 'individual',
       prefixId: `agg:single:${entry.contributorId}`,
-      rootNodes: itemTraceId ? collectIndividualNodes(itemTraceId, traceById) : new Map(),
+      rootNodes: collectFormulaNodes(itemTraceId, traceById),
       stages: new Map(),
       trace,
       traceById,
@@ -525,7 +504,7 @@ export function buildBoundAggregateTree(
           family: output.family,
           origin: 'individual',
           prefixId: `agg:s${sIdx}:c${entry.contributorId}`,
-          rootNodes: itemTraceId ? collectIndividualNodes(itemTraceId, sById) : new Map(),
+          rootNodes: collectFormulaNodes(itemTraceId, sById),
           stages: new Map(),
           trace: sTrace,
           traceById: sById,

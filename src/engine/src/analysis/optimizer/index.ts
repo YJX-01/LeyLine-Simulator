@@ -1,15 +1,18 @@
 import {
   buildSetCounts,
+  projectSchema,
   type ArtifactItem,
   type ArtifactMainTable,
   type ArtifactSetDefinition,
   type Build,
   type DamageResult,
+  type EvaluationResult,
   type Project,
   type StatKey,
 } from '@leyline/schema';
+import { evaluateSingleHit } from '../../calculation/project/project';
 import { calculatorCritProject, prepareCalculatorEvaluationProject } from '../../calculation/snapshot';
-import { evaluateTimeline } from '../../timeline/evaluate';
+import { evaluateNativeTimeline } from '../../timeline/evaluate';
 import { computeMultiplierDiff, type MultiplierDiffResult } from '../damage/multiplier-diff';
 import { syncReplacedActorSetBuffs, type FastArtifactPiece, type OptimizerStatConstraints } from '../fast-evaluator';
 import {
@@ -203,7 +206,7 @@ function pickSearchConfig(
   };
 }
 
-function sumEvaluationPoints(evalResult: ReturnType<typeof evaluateTimeline>, recordIds: readonly string[]): number | null {
+function sumEvaluationPoints(evalResult: EvaluationResult, recordIds: readonly string[]): number | null {
   const pointById = new Map(evalResult.points.map(point => [point.id, point]));
   let total = 0;
   for (const id of recordIds) {
@@ -326,7 +329,7 @@ function buildTimelineCandidate(
   scoreFallback: number,
   key: string,
 ): OptimizationWorkflowCandidate {
-  const candidateEval = evaluateTimeline(applyTimelineArtifactReplacements(expectedProject, replacements));
+  const candidateEval = evaluateNativeTimeline(applyTimelineArtifactReplacements(expectedProject, replacements));
   const expectedDamage = sumEvaluationPoints(candidateEval, recordIds) ?? scoreFallback;
   const { delta, deltaPercent } = computeCandidateDeltas(expectedDamage, baselineDamage);
   const singleId = recordIds.length === 1 ? recordIds[0] : undefined;
@@ -363,10 +366,13 @@ function runTimelineOptimizationWorkflow(
   const firstBuilt = builtActors[0];
   if (!firstBuilt?.build) return buildEmptyWorkflowResult('unsupported', 'MISSING_TIMELINE_BUILD', { mode, recordCount: recordIds.length });
 
-  const expectedProject = forceExpectedCritProject(target.project, recordIds);
-  const baselineEval = evaluateTimeline(expectedProject);
-  const baselineDamage = sumEvaluationPoints(baselineEval, recordIds);
-  const baselineSingleReal = recordIds.length === 1 ? baselineEval.points.find(p => p.id === recordIds[0])?.real : undefined;
+  const parsedProject = projectSchema.safeParse(target.project);
+  const expectedProject = forceExpectedCritProject(parsedProject.success ? parsedProject.data : target.project, recordIds);
+  const baselineEval = parsedProject.success ? evaluateNativeTimeline(expectedProject) : null;
+  const baselineDamage = baselineEval ? sumEvaluationPoints(baselineEval, recordIds) : null;
+  const baselineSingleReal = baselineEval && recordIds.length === 1
+    ? baselineEval.points.find(p => p.id === recordIds[0])?.real
+    : undefined;
   const filtered = filterArtifactPool(request.inventory, firstBuilt.build.artifactMain, config.filter);
   const filteredFastPieces = filtered.map(entry => entry.fastPiece);
   const artifactById = new Map(filtered.map(entry => [entry.id, entry.artifact]));
@@ -513,11 +519,10 @@ export function runArtifactOptimizationWorkflow(
   if (!origActor || !origBuild || !actorId) return buildEmptyWorkflowResult('unsupported', 'MISSING_ACTOR_BUILD');
   if (hooks?.shouldAbort?.()) return buildEmptyWorkflowResult('aborted', 'ABORTED');
 
-  const expectedProject = calculatorCritProject(request.target.project, recordId, 'expected');
-  const baselineProject = calculatorCritProject(prepareCalculatorEvaluationProject(expectedProject, actorId, recordId), recordId, 'expected');
-  const baselinePoint = evaluateTimeline(baselineProject).points.find(point => point.id === recordId);
-  const baselineReal = baselinePoint?.real;
-  const baselineDamage = baselinePoint?.value != null && Number.isFinite(baselinePoint.value) ? baselinePoint.value : null;
+  const baselineProject = calculatorCritProject(prepareCalculatorEvaluationProject(request.target.project, actorId, recordId), recordId, 'expected');
+  const baselineHit = evaluateSingleHit({ project: baselineProject, actorId, recordId });
+  const baselineReal = baselineHit.real;
+  const baselineDamage = baselineHit.value != null && Number.isFinite(baselineHit.value) ? baselineHit.value : null;
 
   const filtered = filterArtifactPool(request.inventory, origBuild.artifactMain, request.config.filter);
   const setMap = buildArtifactSetMap([origActor], request.candidateSets);
@@ -555,8 +560,8 @@ export function runArtifactOptimizationWorkflow(
       return { ...entry, build: { ...cleanBuild, artifacts: resolved.calculationArtifacts, sets: resolved.candidateSets } };
     });
     const prepared = prepareCalculatorEvaluationProject({ ...baselineProject, candidate: { ...baselineProject.candidate, actors } }, actorId, recordId);
-    const candidatePoint = evaluateTimeline(calculatorCritProject(prepared, recordId, 'expected')).points.find(p => p.id === recordId);
-    const expectedDamage = candidatePoint?.value != null && Number.isFinite(candidatePoint.value) ? candidatePoint.value : candidate.score;
+    const candidateHit = evaluateSingleHit({ project: calculatorCritProject(prepared, recordId, 'expected'), actorId, recordId });
+    const expectedDamage = candidateHit.value != null && Number.isFinite(candidateHit.value) ? candidateHit.value : candidate.score;
     const { delta, deltaPercent } = computeCandidateDeltas(expectedDamage, baselineDamage);
     candidates.push({
       rank: 0,
@@ -568,8 +573,8 @@ export function runArtifactOptimizationWorkflow(
       baselineDamage,
       delta,
       deltaPercent,
-      panel: resolveCandidatePanel(candidatePoint?.real, candidate.panel),
-      multiplierDiff: computeMultiplierDiff(baselineReal, candidatePoint?.real),
+      panel: resolveCandidatePanel(candidateHit.real, candidate.panel),
+      multiplierDiff: computeMultiplierDiff(baselineReal, candidateHit.real),
     });
   }
   sortAndRankCandidates(candidates);
