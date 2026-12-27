@@ -1,0 +1,28 @@
+<script setup lang="ts">
+defineProps<{
+  label?: string;
+  labelTitle?: string;
+  forId?: string;
+  hint?: string;
+  inline?: boolean;
+  unit?: string;
+}>();
+</script>
+
+<template>
+  <div class="ui-field" :data-inline="inline ? 'true' : undefined">
+    <label
+      v-if="label || $slots.label"
+      class="ui-field-label"
+      :for="forId"
+      :title="labelTitle"
+    ><slot name="label">{{ label }}</slot></label>
+    <div v-if="unit || $slots.suffix" class="ui-field-control-box">
+      <slot />
+      <b v-if="unit" class="ui-field-unit">{{ unit }}</b>
+      <slot name="suffix" />
+    </div>
+    <slot v-else />
+    <span v-if="hint" class="ui-field-hint">{{ hint }}</span>
+  </div>
+</template>

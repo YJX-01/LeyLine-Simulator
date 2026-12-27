@@ -109,7 +109,7 @@ function handleSaveDefault() {
         small
         class="settings-tab-group"
         label="时间轴设置分类"
-        tone="anemo"
+        tone="primary"
         :model-value="activeTab"
         :options="[{ value: 'delay', label: '操作延迟' }, { value: 'shortcuts', label: '快捷键' }]"
         @update:model-value="activeTab = $event as 'delay' | 'shortcuts'"
@@ -122,7 +122,7 @@ function handleSaveDefault() {
             joined
             small
             label="操作延迟模式"
-            tone="anemo"
+            tone="primary"
             :model-value="draft.mode"
             :options="[{ value: 'optimal', label: '理论帧' }, { value: 'practical', label: '实战延迟' }]"
             @update:model-value="draft.mode = $event as TimingMode"

@@ -196,7 +196,7 @@ function handleCapturePhaseChange(event: Event) {
           small
           class="crit-record-group"
           label="暴击记录"
-          tone="anemo"
+          tone="primary"
           :model-value="critValue"
           :options="critOptions"
           :disabled="locked"

@@ -1,0 +1,341 @@
+@layer tokens, base, primitives, components, domains;
+
+@layer tokens {
+  :root {
+    --in-oklab: ;
+    --in-oklch: ;
+
+    /* Core neutral semantic tokens. */
+    --ink: var(--neutral-ink);
+    --text: var(--neutral-ink);
+    --muted: var(--neutral-muted);
+    --line: var(--neutral-line);
+    --surface: var(--neutral-surface);
+    --surface-raised: var(--neutral-raised);
+    --surface-subtle: var(--neutral-canvas);
+
+    /* Semantic UI role tokens (consumed by non-tokens stylesheets instead of raw --element-* names). */
+    --primary-primary: var(--element-anemo-primary);
+    --primary-light: var(--element-anemo-light);
+    --primary-deep: var(--element-anemo-deep);
+    --info-primary: var(--element-hydro-primary);
+    --info-light: var(--element-hydro-light);
+    --info-deep: var(--element-hydro-deep);
+    --danger-primary: var(--element-pyro-primary);
+    --danger-light: var(--element-pyro-light);
+    --danger-deep: var(--element-pyro-deep);
+    --special-primary: var(--element-electro-primary);
+    --special-light: var(--element-electro-light);
+    --special-deep: var(--element-electro-deep);
+    --warning-primary: var(--element-geo-primary);
+    --warning-light: var(--element-geo-light);
+    --warning-deep: var(--element-geo-deep);
+    --accent-gold: var(--element-geo-primary);
+    --accent-gold-light: var(--element-geo-light);
+    --accent-gold-deep: var(--element-geo-deep);
+    --accent-nature-light: var(--element-dendro-light);
+    --accent-nature-deep: var(--element-dendro-deep);
+    --link-ink: var(--element-cryo-deep);
+
+    --action: var(--primary-deep);
+    --focus: var(--info-deep);
+    --tone-primary: var(--primary-primary);
+    --tone-light: var(--primary-light);
+    --tone-deep: var(--primary-deep);
+
+    /* Workspace shell and domain navigation tokens. */
+    --nav-surface: var(--surface-subtle);
+    --nav-ink: var(--ink);
+    --nav-muted: var(--muted);
+    --nav-border: var(--line);
+    --nav-hover: var(--accent-nature-light);
+    --nav-active: var(--surface);
+    --account-surface: var(--primary-light);
+    --account-ink: var(--primary-deep);
+    --account-border: var(--primary-primary);
+    --project-surface: var(--info-light);
+    --project-ink: var(--info-deep);
+    --project-border: var(--info-primary);
+    --library-canvas: var(--surface-subtle);
+    --canvas: var(--surface-subtle);
+
+    /* Scrollbar tokens. */
+    --scrollbar-track: var(--neutral-canvas);
+    --scrollbar-border: var(--border-soft);
+    --scrollbar-thumb: color-mix(in srgb, var(--neutral-muted) 15%, var(--element-geo-light));
+    --scrollbar-thumb-hover: color-mix(in srgb, var(--element-geo-light) 63%, var(--element-geo-deep));
+    --scrollbar-thumb-active: var(--element-geo-primary);
+    --scrollbar-button-hover: var(--element-geo-light);
+
+    /* Semantic mixed surface, border, elevation, and focus tokens.
+     * [data-theme='dark'] override contract:
+     * When dark mode is introduced, override --neutral-canvas/surface/raised/ink/muted/line
+     * in palette.ts and re-tune --surface-muted, --surface-hover, --surface-active,
+     * --surface-glass, --surface-raised-half, --scrim-backdrop, --scrim-modal,
+     * --border-subtle/soft/strong, --border-ornament-inset, --replace-layer-bg,
+     * --shadow-sm/md/lg, and --tone-surface-soft under [data-theme='dark'] in @layer tokens. */
+    --surface-muted: color-mix(in srgb, var(--neutral-canvas) 72%, var(--surface-raised));
+    --surface-hover: color-mix(in srgb, var(--ink) 6%, transparent);
+    --surface-active: color-mix(in srgb, var(--ink) 14%, transparent);
+    --surface-glass: color-mix(in srgb, var(--surface-raised) 86%, transparent);
+    --surface-raised-half: color-mix(in srgb, var(--surface-raised) 52%, transparent);
+    --surface-on-solid: color-mix(in srgb, var(--surface-raised) 22%, transparent);
+    --scrim-backdrop: color-mix(in srgb, var(--ink) 28%, transparent);
+    --scrim-modal: color-mix(in srgb, var(--ink) 64%, transparent);
+    --border-subtle: color-mix(in srgb, var(--line) 56%, transparent);
+    --border-soft: color-mix(in srgb, var(--line) 82%, transparent);
+    --border-strong: color-mix(in srgb, var(--muted) 32%, var(--line));
+    --border-ornament-inset: color-mix(in srgb, var(--element-geo-light) 37%, transparent);
+    --replace-layer-bg: color-mix(in srgb, var(--element-hydro-primary) 14%, transparent);
+    --ink-secondary: color-mix(in srgb, var(--ink) 45%, var(--muted));
+    --shadow-sm: 0 2px 6px var(--surface-hover);
+    --shadow-md: 0 8px 24px var(--surface-active);
+    --shadow-lg: 0 16px 36px var(--scrim-backdrop);
+    --focus-ring-color: color-mix(in srgb, var(--focus) 26%, transparent);
+    --focus-ring: 0 0 0 2px var(--focus-ring-color);
+
+    /* Spacing scale. */
+    --space-1: 2px;
+    --space-2: 4px;
+    --space-3: 6px;
+    --space-4: 8px;
+    --space-5: 12px;
+    --space-6: 16px;
+    --space-7: 20px;
+
+    /* Radius scale. */
+    --radius-sm: 4px;
+    --radius-control: 7px;
+    --radius-panel: 10px;
+    --radius-pill: 999px;
+
+    /* Typography, dialogs, and controls. */
+    --font-body: 14px;
+    --font-control: 16px;
+    --font-dialog: 20px;
+    --font-title: 24px;
+    --font-timeline-compact: 12px;
+    --font-badge: 12px;
+    --font-badge-mini: 10px;
+    --dialog-width-confirm: 420px;
+    --dialog-width-filter: 560px;
+    --dialog-width-content: 920px;
+    --dialog-width-editor: 1000px;
+    --control-height-lg: 40px;
+    --control-height-md: 32px;
+    --control-height-sm: 24px;
+    --control-width-short: 64px;
+    --library-page-margin: 8px;
+    --library-page-padding: 20px;
+    --control-height: var(--control-height-lg);
+    --control-radius: var(--radius-control);
+    --control-font-size: var(--font-control);
+    --control-font-weight: 700;
+    --artifact-compact-min-width: 192px;
+  }
+
+  @supports (background: linear-gradient(in oklab, white, black)) {
+    :root {
+      --in-oklab: in oklab;
+      --in-oklch: in oklch;
+    }
+  }
+
+  .workspace-design {
+    --green: var(--primary-deep);
+    --fantasy-gold: var(--accent-gold);
+  }
+
+  .workspace-design[data-domain='account'],
+  .workspace-design[data-domain='project'] {
+    --canvas: var(--library-canvas);
+  }
+
+  /* Opt-in compact container density; exclude card elements that still use data-density='compact' for layout padding. */
+  [data-density='compact']:not(
+    .artifact-item-card,
+    .equipment-slot-card,
+    .catalog-browser-item,
+    .selection-tile,
+    [data-card-action]
+  ) {
+    --font-body: var(--font-timeline-compact);
+    --font-control: var(--font-timeline-compact);
+    --control-height: var(--control-height-md);
+    --control-font-size: var(--font-timeline-compact);
+  }
+
+  /* 1) Game element tokens ([data-element]). */
+  [data-element='anemo'] {
+    --el-primary: var(--element-anemo-primary);
+    --el-light: var(--element-anemo-light);
+    --el-deep: var(--element-anemo-deep);
+  }
+
+  [data-element='geo'] {
+    --el-primary: var(--element-geo-primary);
+    --el-light: var(--element-geo-light);
+    --el-deep: var(--element-geo-deep);
+  }
+
+  [data-element='electro'] {
+    --el-primary: var(--element-electro-primary);
+    --el-light: var(--element-electro-light);
+    --el-deep: var(--element-electro-deep);
+  }
+
+  [data-element='dendro'] {
+    --el-primary: var(--element-dendro-primary);
+    --el-light: var(--element-dendro-light);
+    --el-deep: var(--element-dendro-deep);
+  }
+
+  [data-element='hydro'] {
+    --el-primary: var(--element-hydro-primary);
+    --el-light: var(--element-hydro-light);
+    --el-deep: var(--element-hydro-deep);
+  }
+
+  [data-element='pyro'] {
+    --el-primary: var(--element-pyro-primary);
+    --el-light: var(--element-pyro-light);
+    --el-deep: var(--element-pyro-deep);
+  }
+
+  [data-element='cryo'] {
+    --el-primary: var(--element-cryo-primary);
+    --el-light: var(--element-cryo-light);
+    --el-deep: var(--element-cryo-deep);
+  }
+
+  [data-element='physical'] {
+    --el-primary: var(--neutral-muted);
+    --el-light: var(--neutral-canvas);
+    --el-deep: var(--neutral-ink);
+  }
+
+  /* 2) Semantic UI tone tokens ([data-tone]) plus temporary M1-M4 backward-compat aliases (remove in M5). */
+  :where(.ui-action) {
+    --tone-primary: var(--element-anemo-primary);
+    --tone-light: var(--element-anemo-light);
+    --tone-deep: var(--element-anemo-deep);
+  }
+
+  :where([data-tone='primary'], [data-tone='anemo'], .tone-anemo, [data-accent='anemo']) {
+    --tone-primary: var(--element-anemo-primary);
+    --tone-light: var(--element-anemo-light);
+    --tone-deep: var(--element-anemo-deep);
+  }
+
+  :where([data-tone='warning'], [data-tone='geo'], .tone-geo) {
+    --tone-primary: var(--element-geo-primary);
+    --tone-light: var(--element-geo-light);
+    --tone-deep: var(--element-geo-deep);
+  }
+
+  :where([data-tone='special'], [data-tone='electro'], .tone-electro, [data-accent='electro']) {
+    --tone-primary: var(--element-electro-primary);
+    --tone-light: var(--element-electro-light);
+    --tone-deep: var(--element-electro-deep);
+  }
+
+  :where([data-tone='dendro'], .tone-dendro) {
+    --tone-primary: var(--element-dendro-primary);
+    --tone-light: var(--element-dendro-light);
+    --tone-deep: var(--element-dendro-deep);
+  }
+
+  :where([data-tone='info'], [data-tone='hydro'], .tone-hydro, [data-accent='hydro']) {
+    --tone-primary: var(--element-hydro-primary);
+    --tone-light: var(--element-hydro-light);
+    --tone-deep: var(--element-hydro-deep);
+  }
+
+  :where([data-tone='danger'], [data-tone='pyro'], .tone-pyro, [data-accent='pyro']) {
+    --tone-primary: var(--element-pyro-primary);
+    --tone-light: var(--element-pyro-light);
+    --tone-deep: var(--element-pyro-deep);
+  }
+
+  :where([data-tone='cryo'], .tone-cryo) {
+    --tone-primary: var(--element-cryo-primary);
+    --tone-light: var(--element-cryo-light);
+    --tone-deep: var(--element-cryo-deep);
+  }
+
+  :where([data-tone='neutral'], .tone-neutral) {
+    --tone-primary: var(--muted);
+    --tone-light: var(--surface-subtle);
+    --tone-deep: var(--ink);
+  }
+
+  /* 3) Semantic multi-category tokens ([data-category]). */
+  :where([data-category='buff'], [data-category='cat-1']) {
+    --tone-primary: var(--element-anemo-primary);
+    --tone-light: var(--element-anemo-light);
+    --tone-deep: var(--element-anemo-deep);
+  }
+
+  :where([data-category='action'], [data-category='cat-2']) {
+    --tone-primary: var(--element-hydro-primary);
+    --tone-light: var(--element-hydro-light);
+    --tone-deep: var(--element-hydro-deep);
+  }
+
+  :where([data-category='damage'], [data-category='cat-3']) {
+    --tone-primary: var(--element-pyro-primary);
+    --tone-light: var(--element-pyro-light);
+    --tone-deep: var(--element-pyro-deep);
+  }
+
+  :where([data-category='energy'], [data-category='cat-4']) {
+    --tone-primary: var(--element-electro-primary);
+    --tone-light: var(--element-electro-light);
+    --tone-deep: var(--element-electro-deep);
+  }
+
+  :where([data-category='monster'], [data-category='cat-5']) {
+    --tone-primary: var(--element-geo-primary);
+    --tone-light: var(--element-geo-light);
+    --tone-deep: var(--element-geo-deep);
+  }
+
+  :where([data-category='aura'], [data-category='cat-6']) {
+    --tone-primary: var(--element-dendro-primary);
+    --tone-light: var(--element-dendro-light);
+    --tone-deep: var(--element-dendro-deep);
+  }
+
+  :where([data-category='state'], [data-category='cat-7']) {
+    --tone-primary: var(--element-cryo-primary);
+    --tone-light: var(--element-cryo-light);
+    --tone-deep: var(--element-cryo-deep);
+  }
+
+  :root,
+  :where(
+    [data-tone],
+    [data-category],
+    [data-accent],
+    .ui-action,
+    .tone-anemo,
+    .tone-geo,
+    .tone-electro,
+    .tone-dendro,
+    .tone-hydro,
+    .tone-pyro,
+    .tone-cryo,
+    .tone-neutral
+  ) {
+    --tone-border: color-mix(in srgb, var(--tone-primary) 48%, var(--line));
+    --tone-border-strong: color-mix(in srgb, var(--tone-primary) 72%, var(--line));
+    --tone-surface-soft: color-mix(in srgb, var(--tone-light) 42%, var(--surface-raised));
+    --tone-ring: color-mix(in srgb, var(--tone-primary) 26%, transparent);
+    --tone-ring-shadow: 0 0 0 2px var(--tone-ring);
+  }
+
+  :where([data-tone='neutral'], .tone-neutral) {
+    --tone-border: var(--line);
+    --tone-border-strong: var(--border-strong);
+  }
+}

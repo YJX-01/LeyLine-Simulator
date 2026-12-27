@@ -21,6 +21,7 @@ import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
 import DisclosureHeading from '../../shared/ui/DisclosureHeading.vue';
 import GameIcon from '../../shared/ui/GameIcon.vue';
 import SlotPlaceholder from '../../shared/ui/SlotPlaceholder.vue';
+import UiBadge from '../../shared/ui/UiBadge.vue';
 import WorkbenchDialog from '../../shared/ui/WorkbenchDialog.vue';
 
 const TeamLibraryPanel = defineAsyncComponent(() => import('../../entities/project/teams/TeamLibraryPanel.vue'));
@@ -140,7 +141,8 @@ function runSearch() {
     </template>
 
     <section
-      class="library-section workspace-page-stack workspace-page-stack--md"
+      class="library-section ui-stack"
+      data-gap="md"
       aria-labelledby="reverse-basics-title"
     >
       <header class="workspace-page-section-head">
@@ -152,7 +154,7 @@ function runSearch() {
           @toggle="basicsExpanded = !basicsExpanded"
         />
       </header>
-      <div id="reverse-basics-body" v-show="basicsExpanded" class="workspace-page-stack workspace-page-stack--md">
+      <div id="reverse-basics-body" v-show="basicsExpanded" class="ui-stack" data-gap="md">
         <div class="slot-pair" aria-label="队伍、角色、伤害与增益选择">
           <TeamCard
             v-if="state.sources.selectedTeam.value && state.sources.teamProject.value"
@@ -250,12 +252,12 @@ function runSearch() {
             @click="state.picker.value = 'buff'"
           >
             <div v-if="hasCharacter" class="buff-constraint-summary">
-              <div class="workspace-page-row workspace-page-row--tight">
-                <span class="workspace-page-chip" data-tone="anemo">生效 {{ state.buffSummary.value.lockedOn }}</span>
-                <span class="workspace-page-chip" data-tone="hydro">未知 {{ state.buffSummary.value.unknown }}</span>
-                <span class="workspace-page-chip" data-tone="pyro">排除 {{ state.buffSummary.value.lockedOff }}</span>
+              <div class="ui-cluster" data-gap="sm">
+                <UiBadge tone="primary">生效 {{ state.buffSummary.value.lockedOn }}</UiBadge>
+                <UiBadge tone="info">未知 {{ state.buffSummary.value.unknown }}</UiBadge>
+                <UiBadge tone="danger">排除 {{ state.buffSummary.value.lockedOff }}</UiBadge>
               </div>
-              <div v-if="state.buffSummary.value.lockedOnIcons.length" class="workspace-page-row workspace-page-row--tight">
+              <div v-if="state.buffSummary.value.lockedOnIcons.length" class="ui-cluster" data-gap="sm">
                 <span
                   v-for="item in state.buffSummary.value.lockedOnIcons.slice(0, 10)"
                   :key="item.id"
@@ -310,7 +312,7 @@ function runSearch() {
         />
 
         <div class="target-grid" role="group" aria-label="目标伤害设置">
-          <label class="workspace-page-stack workspace-page-stack--tight">
+          <label class="ui-stack" data-gap="sm">
             <span class="workspace-page-label">实测伤害值</span>
             <input
               v-model="state.filters.targetDamageInput"
@@ -324,11 +326,11 @@ function runSearch() {
               @keydown.enter.prevent="state.canStart.value && runSearch()"
             >
           </label>
-          <div class="workspace-page-stack workspace-page-stack--tight">
+          <div class="ui-stack" data-gap="sm">
             <span class="workspace-page-label">暴击状态</span>
             <ChoiceGroup
               joined
-              tone="electro"
+              tone="special"
               label="暴击状态"
               :disabled="state.running.value"
               :model-value="state.filters.critFilter"
@@ -440,7 +442,7 @@ function runSearch() {
           joined
           small
           label="角色资料来源"
-          :tone="state.sources.characterSource.value === 'showcase' ? 'electro' : 'hydro'"
+          :tone="state.sources.characterSource.value === 'showcase' ? 'special' : 'info'"
           :model-value="state.sources.characterSource.value"
           :options="state.sources.sourceChoices.value"
           @update:model-value="state.sources.characterSource.value = $event as 'local' | 'showcase' | 'catalog'"

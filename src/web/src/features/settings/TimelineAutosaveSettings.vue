@@ -37,7 +37,7 @@ const intervalMinutes = computed({
           joined
           small
           label="时间轴自动保存开关"
-          tone="anemo"
+          tone="primary"
           :model-value="preferences.timelineAutosave.enabled ? 'on' : 'off'"
           :options="[{ value: 'on', label: '开启' }, { value: 'off', label: '关闭' }]"
           @update:model-value="preferences.timelineAutosave.enabled = $event === 'on'"

@@ -25,6 +25,9 @@ import CalculatorFactorCards from '../../entities/combat/ui/CalculatorFactorCard
 import CalculatorReactionIcon from '../../entities/combat/ui/CalculatorReactionIcon.vue';
 import DisclosureHeading from '../../shared/ui/DisclosureHeading.vue';
 import GameIcon from '../../shared/ui/GameIcon.vue';
+import type { UiTone } from '../../shared/ui/ui-types';
+import UiBadge from '../../shared/ui/UiBadge.vue';
+import UiBanner from '../../shared/ui/UiBanner.vue';
 
 const props = defineProps<{
   running: boolean;
@@ -118,14 +121,20 @@ function matchSourceLabel(match: ReverseDamageMatch): string {
   return standalone && isTransformative(standalone.family) ? '剧变反应' : '独立反应';
 }
 
-function matchTags(match: ReverseDamageMatch): { text: string; tone: string }[] {
-  const tags: { text: string; tone: string }[] = [
+interface MatchTag {
+  text: string;
+  tone?: UiTone;
+  element?: ReverseDamageMatch['element'];
+}
+
+function matchTags(match: ReverseDamageMatch): MatchTag[] {
+  const tags: MatchTag[] = [
     { text: matchSourceLabel(match), tone: 'neutral' },
-    { text: realElementLabel(match.element), tone: match.element === 'physical' ? 'geo' : match.element },
-    { text: match.crit === 'critical' ? '暴击' : '未暴击', tone: match.crit === 'critical' ? 'pyro' : 'neutral' },
+    { text: realElementLabel(match.element), element: match.element },
+    { text: match.crit === 'critical' ? '暴击' : '未暴击', tone: match.crit === 'critical' ? 'danger' : 'neutral' },
   ];
-  if (match.reaction !== 'none') tags.push({ text: reactionNames[match.reaction], tone: 'anemo' });
-  if (match.infusionLabel) tags.push({ text: match.infusionLabel, tone: 'hydro' });
+  if (match.reaction !== 'none') tags.push({ text: reactionNames[match.reaction], tone: 'primary' });
+  if (match.infusionLabel) tags.push({ text: match.infusionLabel, tone: 'info' });
   if (match.hitInputSummary) tags.push({ text: match.hitInputSummary, tone: 'neutral' });
   return tags;
 }
@@ -133,7 +142,8 @@ function matchTags(match: ReverseDamageMatch): { text: string; tone: string }[] 
 
 <template>
   <section
-    class="library-section workspace-page-stack workspace-page-stack--md"
+    class="library-section ui-stack"
+    data-gap="md"
     aria-labelledby="reverse-results-title"
   >
     <header class="workspace-page-section-head">
@@ -154,7 +164,8 @@ function matchTags(match: ReverseDamageMatch): { text: string; tone: string }[] 
     <div
       id="reverse-results-body"
       v-show="expanded"
-      class="workspace-page-stack workspace-page-stack--md"
+      class="ui-stack"
+      data-gap="md"
     >
       <section v-if="running" class="ui-status-banner reverse-progress" data-tone="hydro" aria-label="伤害反推进度">
         <div class="ui-panel-head progress-head">
@@ -194,14 +205,14 @@ function matchTags(match: ReverseDamageMatch): { text: string; tone: string }[] 
       </section>
 
       <template v-else-if="result">
-        <p v-if="result.message" class="workspace-page-notice" data-tone="geo" role="status">
+        <UiBanner v-if="result.message" variant="status" as="p" tone="warning" role="status">
           {{ result.message }}
-        </p>
+        </UiBanner>
         <div v-if="!bestMatch" class="ui-empty-banner empty-matches">
           当前条件下没有可计算的伤害分段，请检查角色或筛选条件。
         </div>
         <template v-else>
-          <div class="workspace-page-stack workspace-page-stack--tight">
+          <div class="ui-stack" data-gap="sm">
             <span class="workspace-page-label">最佳匹配</span>
             <article
               v-for="item in displayedMatches"
@@ -240,13 +251,14 @@ function matchTags(match: ReverseDamageMatch): { text: string; tone: string }[] 
                       </span>
                       <strong class="hit-name">{{ item.match.label }}</strong>
                     </div>
-                    <div class="workspace-page-row workspace-page-row--tight">
-                      <span
+                    <div class="ui-cluster" data-gap="sm">
+                      <UiBadge
                         v-for="tag in matchTags(item.match)"
                         :key="tag.text"
-                        class="workspace-page-chip match-tag"
-                        :data-tone="tag.tone"
-                      >{{ tag.text }}</span>
+                        class="match-tag"
+                        :tone="tag.tone"
+                        :element="tag.element"
+                      >{{ tag.text }}</UiBadge>
                     </div>
                   </div>
                   <div class="match-damage">
@@ -272,7 +284,7 @@ function matchTags(match: ReverseDamageMatch): { text: string; tone: string }[] 
 
               <div class="ui-control-row match-buffs">
                 <span class="workspace-page-label">生效增益</span>
-                <div v-if="item.match.activeBuffs.length" class="workspace-page-row workspace-page-row--tight">
+                <div v-if="item.match.activeBuffs.length" class="ui-cluster" data-gap="sm">
                   <span
                     v-for="buff in item.match.activeBuffs"
                     :key="buff.cardKey"
@@ -311,7 +323,7 @@ function matchTags(match: ReverseDamageMatch): { text: string; tone: string }[] 
             </article>
           </div>
 
-          <div v-if="alternativeEntries.length" class="workspace-page-stack workspace-page-stack--tight">
+          <div v-if="alternativeEntries.length" class="ui-stack" data-gap="sm">
             <button
               type="button"
               class="alternatives-toggle"
@@ -358,13 +370,13 @@ function matchTags(match: ReverseDamageMatch): { text: string; tone: string }[] 
                         </span>
                         <strong class="hit-name">{{ item.match.label }}</strong>
                       </div>
-                      <div class="workspace-page-row workspace-page-row--tight">
-                        <span
+                      <div class="ui-cluster" data-gap="sm">
+                        <UiBadge
                           v-for="tag in matchTags(item.match)"
                           :key="tag.text"
-                          class="workspace-page-chip match-tag"
-                          :data-tone="tag.tone"
-                        >{{ tag.text }}</span>
+                          class="match-tag"
+                          :tone="tag.tone"
+                        >{{ tag.text }}</UiBadge>
                       </div>
                     </div>
                     <div class="match-damage">
@@ -390,7 +402,7 @@ function matchTags(match: ReverseDamageMatch): { text: string; tone: string }[] 
 
                 <div class="ui-control-row match-buffs">
                   <span class="workspace-page-label">生效增益</span>
-                  <div v-if="item.match.activeBuffs.length" class="workspace-page-row workspace-page-row--tight">
+                  <div v-if="item.match.activeBuffs.length" class="ui-cluster" data-gap="sm">
                     <span
                       v-for="buff in item.match.activeBuffs"
                       :key="buff.cardKey"

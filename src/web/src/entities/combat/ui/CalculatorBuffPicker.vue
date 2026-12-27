@@ -287,7 +287,7 @@ function apply() {
     <template v-if="!inline" #filters>
       <section>
         <h3>生效状态</h3>
-        <ChoiceGroup joined :model-value="activeStateFilter" :options="BUFF_ACTIVE_STATE_OPTIONS" label="筛选生效状态" tone="hydro" @update:model-value="activeStateFilter = $event as BuffPickerActiveStateFilter" />
+        <ChoiceGroup joined :model-value="activeStateFilter" :options="BUFF_ACTIVE_STATE_OPTIONS" label="筛选生效状态" tone="info" @update:model-value="activeStateFilter = $event as BuffPickerActiveStateFilter" />
       </section>
       <section v-if="groupFilterOptions.length > 1">
         <h3>归属角色</h3>
@@ -295,11 +295,11 @@ function apply() {
       </section>
       <section>
         <h3>增益来源</h3>
-        <ChoiceGroup :model-value="selectedOrigins" :options="originOptions" label="筛选增益来源" tone="hydro" @update:model-value="selectedOrigins = $event as BuffOriginFilter[]" />
+        <ChoiceGroup :model-value="selectedOrigins" :options="originOptions" label="筛选增益来源" tone="info" @update:model-value="selectedOrigins = $event as BuffOriginFilter[]" />
       </section>
       <section>
         <h3>持续类型</h3>
-        <ChoiceGroup :model-value="selectedDurations" :options="BUFF_DURATION_OPTIONS" label="筛选持续类型" tone="electro" @update:model-value="selectedDurations = $event as BuffDurationFilter[]" />
+        <ChoiceGroup :model-value="selectedDurations" :options="BUFF_DURATION_OPTIONS" label="筛选持续类型" tone="special" @update:model-value="selectedDurations = $event as BuffDurationFilter[]" />
       </section>
       <section v-if="scopeOptions.length > 1">
         <h3>作用范围</h3>

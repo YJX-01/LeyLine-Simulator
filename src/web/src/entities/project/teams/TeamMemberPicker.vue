@@ -187,7 +187,7 @@ defineExpose({
       <ChoiceGroup
         joined
         small
-        tone="hydro"
+        tone="info"
         label="角色资料来源"
         :model-value="memberSource"
         :options="sourceChoices"

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import UiButton from './UiButton.vue';
+
 withDefaults(defineProps<{
   resetLabel?: string;
   flush?: boolean;
@@ -14,7 +16,7 @@ const emit = defineEmits<{
 
 <template>
   <div class="filter-actions" :class="{ flush }">
-    <button class="ui-action soft" data-accent="anemo" @click="emit('reset')">{{ resetLabel }}</button>
-    <button class="ui-action" data-accent="anemo" @click="emit('confirm')">完成</button>
+    <UiButton tone="primary" variant="soft" @click="emit('reset')">{{ resetLabel }}</UiButton>
+    <UiButton tone="primary" @click="emit('confirm')">完成</UiButton>
   </div>
 </template>

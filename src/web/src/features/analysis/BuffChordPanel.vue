@@ -53,7 +53,7 @@ const chartOption = computed(() =>
         <ChoiceGroup
           joined
           small
-          tone="anemo"
+          tone="primary"
           label="和弦维度"
           :model-value="mode"
           :options="modeOptions"

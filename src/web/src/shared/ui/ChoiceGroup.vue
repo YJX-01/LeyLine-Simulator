@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import GameIcon from './GameIcon.vue';
+import type { UiTone } from './ui-types';
 
 type Value = string | number;
 interface ChoiceOption {
@@ -16,11 +17,11 @@ const props = withDefaults(defineProps<{
   label: string;
   joined?: boolean;
   stretch?: boolean;
-  tone?: 'anemo' | 'hydro' | 'electro';
+  tone?: UiTone;
   disabled?: boolean;
   small?: boolean;
 }>(), {
-  tone: 'anemo',
+  tone: 'primary',
 });
 
 const emit = defineEmits<{

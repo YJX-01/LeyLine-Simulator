@@ -313,7 +313,7 @@ const hasFullFiveSlots = computed(() =>
             <ChoiceGroup
               joined
               small
-              tone="anemo"
+              tone="primary"
               label="圣遗物生成模式"
               :model-value="mode"
               :options="modeOptions"
@@ -326,7 +326,7 @@ const hasFullFiveSlots = computed(() =>
             <ChoiceGroup
               joined
               small
-              tone="hydro"
+              tone="info"
               label="套装约束"
               :model-value="setMode"
               :options="setModeOptions"
@@ -372,7 +372,7 @@ const hasFullFiveSlots = computed(() =>
               <ChoiceGroup
                 joined
                 small
-                tone="anemo"
+                tone="primary"
                 label="常用词条预算预设"
                 :model-value="totalEffectiveRolls"
                 :options="budgetPresets"
@@ -395,7 +395,7 @@ const hasFullFiveSlots = computed(() =>
             <ChoiceGroup
               joined
               small
-              tone="hydro"
+              tone="info"
               label="副词条档位"
               :model-value="rollTierPolicy"
               :options="rollTierOptions"
@@ -408,7 +408,7 @@ const hasFullFiveSlots = computed(() =>
             <ChoiceGroup
               joined
               small
-              tone="electro"
+              tone="special"
               label="初始词条数"
               :model-value="initialLines"
               :options="initialLinesOptions"
@@ -486,7 +486,7 @@ const hasFullFiveSlots = computed(() =>
               <ChoiceGroup
                 joined
                 small
-                tone="anemo"
+                tone="primary"
                 label="刷本次数预设"
                 :model-value="targetRuns"
                 :options="runsPresets"
@@ -509,7 +509,7 @@ const hasFullFiveSlots = computed(() =>
             <ChoiceGroup
               joined
               small
-              tone="hydro"
+              tone="info"
               label="目标运气水平"
               :model-value="targetQuantile"
               :options="quantileOptions"
@@ -526,7 +526,7 @@ const hasFullFiveSlots = computed(() =>
             <ChoiceGroup
               joined
               small
-              tone="anemo"
+              tone="primary"
               label="抽样来源"
               :model-value="sampleSource"
               :options="sampleSourceOptions"

@@ -33,14 +33,39 @@ const PURE_TS_MODULE_PATTERN = new RegExp(
 );
 export const isPureTsModule = path => PURE_TS_MODULE_PATTERN.test(path);
 const ARTIFACT_CARD_OWNER_PREFIX = 'src/web/src/entities/account/artifacts/';
+const MAIN_TS_PATH = 'src/web/src/app/main.ts';
 const WEB_STYLES_PREFIX = 'src/web/src/shared/styles/';
-const PANELS_CSS_PATH = 'src/web/src/shared/styles/panels.css';
-const DESIGN_LANGUAGE_CSS_PATH = 'src/web/src/shared/styles/design-language.css';
+const TOKENS_CSS_PATH = 'src/web/src/shared/styles/tokens.css';
+const BASE_CSS_PATH = 'src/web/src/shared/styles/base.css';
+const PRIMITIVES_CSS_PATH = 'src/web/src/shared/styles/primitives.css';
+const ALLOWED_GLOBAL_CSS_FILES = new Set([
+  TOKENS_CSS_PATH,
+  BASE_CSS_PATH,
+  PRIMITIVES_CSS_PATH,
+  'src/web/src/shared/styles/controls.css',
+  'src/web/src/shared/styles/widgets.css',
+  'src/web/src/shared/styles/timeline-canvas.css',
+]);
 const DOMAIN_CSS_PATTERN = /^src\/web\/src\/shared\/styles\/domain-[^/]+\.css$/;
 const CSS_HEX_COLOR_PATTERN = /(?<!url\()#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})\b/g;
 const CSS_IMPORTANT_PATTERN = /!\s*important\b/gi;
 const PANEL_UI_CLASS_PATTERN = /\.(ui-[a-z0-9-]+)/g;
+const CSS_IMPORT_PATTERN = /(?:^\s*import\s+(?:[^;\r\n]*?\s+from\s+)?['"]([^'"]+\.css)['"]|\bimport\s*\(\s*['"]([^'"]+\.css)['"]\s*\))/gm;
+const DOMAIN_CSS_SPEC_PATTERN = /(?:^|\/)domain-[^/]+\.css$/;
+const LEGACY_DATA_ACCENT_PATTERN = /(?<![a-zA-Z0-9_-])data-accent(?![a-zA-Z0-9_-])/g;
+const LEGACY_TONE_CLASS_PATTERN = /(?<![a-zA-Z0-9_-])tone-(?:anemo|geo|electro|dendro|hydro|pyro|cryo|neutral)(?![a-zA-Z0-9_-])|\btone-\$\{/g;
+const RAW_NEUTRAL_VAR_PATTERN = /var\(\s*--neutral-/g;
+const RAW_ELEMENT_VAR_PATTERN = /var\(\s*--element-/g;
+const DAMAGE_ELEMENT_SELECTOR_PATTERN = /\[data-damage-(?:element|reaction-glow)\b/;
 const MAX_UNIQUE_COLOR_MIX_RECIPES = 25;
+// M1 ratchet ceilings — lower each milestone (M2 -> M5) down to 0
+const MAX_DOMAIN_CSS_FILES = 7;
+const MAX_SHARED_DOMAIN_CSS_IMPORTS = 6;
+const MAX_COMPONENT_CSS_IMPORTS = 73;
+const MAX_LEGACY_DATA_ACCENT = 174;
+const MAX_LEGACY_TONE_CLASSES = 10;
+const MAX_RAW_NEUTRAL_IN_NON_TOKENS_CSS = 16;
+const MAX_RAW_ELEMENT_IN_NON_TOKENS_CSS = 241;
 
 const internalStateMap = new WeakMap();
 
@@ -97,6 +122,39 @@ function extractColorMixRecipes(strippedCss) {
   return recipes;
 }
 
+function stripDamageElementBlocks(strippedCss) {
+  let out = '';
+  let selectorBuf = '';
+  let skipDepth = 0;
+  for (let i = 0; i < strippedCss.length; i += 1) {
+    const ch = strippedCss[i];
+    if (skipDepth > 0) {
+      if (ch === '{') {
+        skipDepth += 1;
+      } else if (ch === '}') {
+        skipDepth -= 1;
+      }
+      continue;
+    }
+    if (ch === '{') {
+      if (DAMAGE_ELEMENT_SELECTOR_PATTERN.test(selectorBuf)) {
+        skipDepth = 1;
+      } else {
+        out += `${selectorBuf}{`;
+      }
+      selectorBuf = '';
+      continue;
+    }
+    if (ch === '}' || ch === ';') {
+      out += `${selectorBuf}${ch}`;
+      selectorBuf = '';
+      continue;
+    }
+    selectorBuf += ch;
+  }
+  return out + selectorBuf;
+}
+
 function stripSourceComments(content) {
   return content
     .replace(/<!--[\s\S]*?-->/g, '')
@@ -117,6 +175,13 @@ export function createWebStyleState() {
     unusedPanelPrimitives: [],
     totalColorMixCount: 0,
     uniqueColorMixCount: 0,
+    domainCssFiles: 0,
+    sharedDomainCssImports: 0,
+    componentCssImports: 0,
+    legacyDataAccentCount: 0,
+    legacyToneClassCount: 0,
+    rawNeutralInNonTokensCss: 0,
+    rawElementInNonTokensCss: 0,
   };
 }
 
@@ -294,6 +359,15 @@ export function checkWebCssFile(cssPath, cssContent, webStyleState, fail) {
     return;
   }
   const internal = getInternalState(webStyleState);
+  const isDomainCss = DOMAIN_CSS_PATTERN.test(cssPath);
+  if (isDomainCss) {
+    webStyleState.domainCssFiles += 1;
+  } else if (!ALLOWED_GLOBAL_CSS_FILES.has(cssPath)) {
+    fail(
+      cssPath,
+      `unexpected global stylesheet under ${WEB_STYLES_PREFIX}; allowed: ${[...ALLOWED_GLOBAL_CSS_FILES].map(p => p.slice(WEB_STYLES_PREFIX.length)).join(', ')}`,
+    );
+  }
   const strippedCss = cssContent.replace(/\/\*[\s\S]*?\*\//g, '');
   const hexMatches = strippedCss.match(CSS_HEX_COLOR_PATTERN);
   if (hexMatches?.length) {
@@ -304,23 +378,32 @@ export function checkWebCssFile(cssPath, cssContent, webStyleState, fail) {
     webStyleState.unlayeredCssFiles += 1;
     fail(cssPath, `CSS under ${WEB_STYLES_PREFIX} must declare @layer`);
   }
-  if (cssPath !== DESIGN_LANGUAGE_CSS_PATH) {
+  if (cssPath !== BASE_CSS_PATH) {
     const importantMatches = strippedCss.match(CSS_IMPORTANT_PATTERN);
     if (importantMatches?.length) {
       webStyleState.styleImportantCount += importantMatches.length;
-      if (DOMAIN_CSS_PATTERN.test(cssPath)) {
+      if (isDomainCss) {
         webStyleState.domainImportantCount += importantMatches.length;
       }
       fail(
         cssPath,
-        `CSS under ${WEB_STYLES_PREFIX} (except ${DESIGN_LANGUAGE_CSS_PATH}) must not use !important (${importantMatches.length})`,
+        `CSS under ${WEB_STYLES_PREFIX} (except ${BASE_CSS_PATH}) must not use !important (${importantMatches.length})`,
       );
     }
   }
-  if (cssPath === PANELS_CSS_PATH) {
+  if (cssPath === PRIMITIVES_CSS_PATH) {
     for (const match of strippedCss.matchAll(PANEL_UI_CLASS_PATTERN)) {
       internal.panelPrimitives.add(match[1]);
     }
+  }
+  if (cssPath !== TOKENS_CSS_PATH) {
+    const tokenScanCss = cssPath === PRIMITIVES_CSS_PATH
+      ? stripDamageElementBlocks(strippedCss)
+      : strippedCss;
+    webStyleState.rawNeutralInNonTokensCss += tokenScanCss.match(RAW_NEUTRAL_VAR_PATTERN)?.length ?? 0;
+    webStyleState.rawElementInNonTokensCss += tokenScanCss.match(RAW_ELEMENT_VAR_PATTERN)?.length ?? 0;
+    webStyleState.legacyDataAccentCount += strippedCss.match(LEGACY_DATA_ACCENT_PATTERN)?.length ?? 0;
+    webStyleState.legacyToneClassCount += strippedCss.match(LEGACY_TONE_CLASS_PATTERN)?.length ?? 0;
   }
   const colorMixes = extractColorMixRecipes(strippedCss);
   webStyleState.totalColorMixCount += colorMixes.length;
@@ -333,8 +416,19 @@ export function finalizeWebStyleGates(fileContents, webStyleState, fail) {
   const internal = getInternalState(webStyleState);
   const webSourceTexts = [];
   for (const [path, content] of fileContents.entries()) {
-    if (path.startsWith('src/web/src/') && (path.endsWith('.vue') || path.endsWith('.ts'))) {
-      webSourceTexts.push(stripSourceComments(content));
+    if (!path.startsWith(WEB_SRC_PREFIX) || (!path.endsWith('.vue') && !path.endsWith('.ts'))) {
+      continue;
+    }
+    const stripped = stripSourceComments(content);
+    webSourceTexts.push(stripped);
+    webStyleState.legacyDataAccentCount += stripped.match(LEGACY_DATA_ACCENT_PATTERN)?.length ?? 0;
+    webStyleState.legacyToneClassCount += stripped.match(LEGACY_TONE_CLASS_PATTERN)?.length ?? 0;
+    const cssSpecs = [...stripped.matchAll(CSS_IMPORT_PATTERN)].map(match => match[1] ?? match[2]);
+    if (cssSpecs.length > 0 && path !== MAIN_TS_PATH) {
+      webStyleState.componentCssImports += 1;
+    }
+    if (path.startsWith(WEB_SHARED_PREFIX) && cssSpecs.some(spec => DOMAIN_CSS_SPEC_PATTERN.test(spec))) {
+      webStyleState.sharedDomainCssImports += 1;
     }
   }
   const unused = [];
@@ -346,14 +440,62 @@ export function finalizeWebStyleGates(fileContents, webStyleState, fail) {
   }
   webStyleState.unusedPanelPrimitives = unused;
   if (unused.length > 0) {
-    fail(PANELS_CSS_PATH, `unused .ui-* primitives (${unused.length}: ${unused.join(', ')}); consume or remove them`);
+    fail(PRIMITIVES_CSS_PATH, `unused .ui-* primitives (${unused.length}: ${unused.join(', ')}); consume or remove them`);
   }
   webStyleState.uniqueColorMixCount = internal.colorMixRecipes.size;
   if (webStyleState.uniqueColorMixCount > MAX_UNIQUE_COLOR_MIX_RECIPES) {
     fail(
       WEB_STYLES_PREFIX,
       `unique color-mix() recipes increased to ${webStyleState.uniqueColorMixCount} `
-      + `(ceiling ${MAX_UNIQUE_COLOR_MIX_RECIPES}); reuse semantic tokens from design-language.css`,
+      + `(ceiling ${MAX_UNIQUE_COLOR_MIX_RECIPES}); reuse semantic tokens from tokens.css`,
+    );
+  }
+  if (webStyleState.domainCssFiles > MAX_DOMAIN_CSS_FILES) {
+    fail(
+      WEB_STYLES_PREFIX,
+      `domain-*.css files increased to ${webStyleState.domainCssFiles} (ceiling ${MAX_DOMAIN_CSS_FILES})`,
+    );
+  }
+  if (webStyleState.sharedDomainCssImports > MAX_SHARED_DOMAIN_CSS_IMPORTS) {
+    fail(
+      WEB_SHARED_PREFIX,
+      `shared/ files importing domain-*.css increased to ${webStyleState.sharedDomainCssImports} `
+      + `(ceiling ${MAX_SHARED_DOMAIN_CSS_IMPORTS})`,
+    );
+  }
+  if (webStyleState.componentCssImports > MAX_COMPONENT_CSS_IMPORTS) {
+    fail(
+      WEB_SRC_PREFIX,
+      `files outside ${MAIN_TS_PATH} importing .css increased to ${webStyleState.componentCssImports} `
+      + `(ceiling ${MAX_COMPONENT_CSS_IMPORTS})`,
+    );
+  }
+  if (webStyleState.legacyDataAccentCount > MAX_LEGACY_DATA_ACCENT) {
+    fail(
+      WEB_SRC_PREFIX,
+      `legacy data-accent occurrences increased to ${webStyleState.legacyDataAccentCount} `
+      + `(ceiling ${MAX_LEGACY_DATA_ACCENT}); use semantic data-tone`,
+    );
+  }
+  if (webStyleState.legacyToneClassCount > MAX_LEGACY_TONE_CLASSES) {
+    fail(
+      WEB_SRC_PREFIX,
+      `legacy .tone-* class occurrences increased to ${webStyleState.legacyToneClassCount} `
+      + `(ceiling ${MAX_LEGACY_TONE_CLASSES}); use semantic data-tone`,
+    );
+  }
+  if (webStyleState.rawNeutralInNonTokensCss > MAX_RAW_NEUTRAL_IN_NON_TOKENS_CSS) {
+    fail(
+      WEB_STYLES_PREFIX,
+      `raw var(--neutral-*) in non-tokens CSS increased to ${webStyleState.rawNeutralInNonTokensCss} `
+      + `(ceiling ${MAX_RAW_NEUTRAL_IN_NON_TOKENS_CSS}); use semantic surface/border/ink tokens`,
+    );
+  }
+  if (webStyleState.rawElementInNonTokensCss > MAX_RAW_ELEMENT_IN_NON_TOKENS_CSS) {
+    fail(
+      WEB_STYLES_PREFIX,
+      `raw var(--element-*) in non-tokens CSS increased to ${webStyleState.rawElementInNonTokensCss} `
+      + `(ceiling ${MAX_RAW_ELEMENT_IN_NON_TOKENS_CSS}); use semantic --tone-* tokens`,
     );
   }
 }

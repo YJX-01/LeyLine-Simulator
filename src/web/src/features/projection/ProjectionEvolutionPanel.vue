@@ -299,7 +299,7 @@ function pctWidth(ratio: number): string {
             <ChoiceGroup
               joined
               small
-              tone="anemo"
+              tone="primary"
               label="推演起点"
               :model-value="startMode"
               :options="PROJECTION_START_MODE_OPTIONS"
@@ -312,7 +312,7 @@ function pctWidth(ratio: number): string {
             <ChoiceGroup
               joined
               small
-              tone="hydro"
+              tone="info"
               label="强化策略"
               :model-value="strategyPreset"
               :options="PROJECTION_STRATEGY_OPTIONS"
@@ -325,7 +325,7 @@ function pctWidth(ratio: number): string {
             <ChoiceGroup
               joined
               small
-              tone="electro"
+              tone="special"
               label="叠加祝圣之霜"
               :model-value="elixirMode"
               :options="PROJECTION_ELIXIR_OPTIONS"
@@ -394,7 +394,7 @@ function pctWidth(ratio: number): string {
               <ChoiceGroup
                 joined
                 small
-                tone="anemo"
+                tone="primary"
                 label="目标套装"
                 :model-value="setMode"
                 :options="PROJECTION_SET_MODE_OPTIONS"
@@ -473,7 +473,7 @@ function pctWidth(ratio: number): string {
             <ChoiceGroup
               joined
               small
-              tone="electro"
+              tone="special"
               label="推算方式"
               :model-value="solver"
               :options="PROJECTION_SOLVER_OPTIONS"
@@ -486,7 +486,7 @@ function pctWidth(ratio: number): string {
             <ChoiceGroup
               joined
               small
-              tone="hydro"
+              tone="info"
               label="模拟轮数"
               :model-value="trials"
               :options="PROJECTION_TRIALS_OPTIONS"
@@ -586,7 +586,7 @@ function pctWidth(ratio: number): string {
           <ChoiceGroup
             joined
             small
-            tone="hydro"
+            tone="info"
             label="横轴单位"
             :model-value="axisMode"
             :options="axisOptions"

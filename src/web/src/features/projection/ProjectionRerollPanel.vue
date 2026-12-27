@@ -83,7 +83,7 @@ provide(PROJECTION_REROLL_CONTEXT_KEY, {
       <ChoiceGroup
         joined
         small
-        tone="anemo"
+        tone="primary"
         label="重塑与强化子页"
         :model-value="activeSubtab"
         :options="REROLL_SUBTAB_OPTIONS"

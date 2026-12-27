@@ -1,37 +1,34 @@
-/* Authoritative artifact card, portrait, equipment strip, and equipment grid styles. */
+/* Authoritative artifact cards, equipment grids, import flow, and trailing interactive card protocol. */
 @layer components {
-  :root {
-    --artifact-compact-min-width: 192px;
-  }
-
+  /* Artifact card, portrait, equipment strip, and equipment grid (from artifact-cards.css). */
   .artifact-item-card,
   .workspace-design .equipment-slot-card[data-density] {
     min-width: 0;
-    padding: 12px;
+    padding: var(--space-5);
     text-align: left;
     color: var(--ink);
     background: linear-gradient(155deg, var(--surface), var(--surface-subtle));
     border: 1px solid var(--line);
     border-top: 3px solid var(--card-edge-color, var(--card-rest-edge, var(--line)));
-    border-radius: 10px;
+    border-radius: var(--radius-panel);
     box-shadow: var(--shadow-sm);
   }
 
   .artifact-item-card[data-rarity='5'] {
-    --card-rest-edge: var(--element-geo-primary);
+    --card-rest-edge: var(--accent-gold);
   }
 
   .artifact-item-card[data-rarity='4'] {
-    --card-rest-edge: var(--element-electro-primary);
+    --card-rest-edge: var(--special-primary);
   }
 
   .artifact-item-card[data-density] {
-    padding: 8px;
+    padding: var(--space-4);
   }
 
   .artifact-item-card[data-density='compact'],
   .workspace-design .equipment-slot-card[data-density='compact'] {
-    padding: 6px;
+    padding: var(--space-3);
   }
 
   .workspace-design :is(.artifact-item-card, .equipment-slot-card)[data-empty='true'] {
@@ -50,7 +47,7 @@
   }
 
   .workspace-design .equipment-slot-card[data-current='true'] {
-    --card-rest-edge: var(--element-anemo-primary);
+    --card-rest-edge: var(--primary-primary);
   }
 
   .artifact-art {
@@ -79,9 +76,9 @@
       position: absolute;
       left: 0;
       top: 0;
-      color: var(--element-geo-deep);
+      color: var(--accent-gold-deep);
       background: var(--artifact-background);
-      border-radius: 4px;
+      border-radius: var(--radius-sm);
     }
 
     & .artifact-level {
@@ -101,8 +98,8 @@
       position: absolute;
       left: 0;
       bottom: 0;
-      color: var(--element-pyro-deep);
-      background: var(--element-pyro-light);
+      color: var(--danger-deep);
+      background: var(--danger-light);
     }
 
     &.transparent-badges .portrait-main,
@@ -128,7 +125,7 @@
 
     &.compact {
       align-items: center;
-      gap: 8px;
+      gap: var(--space-4);
     }
 
     & .artifact-visual {
@@ -140,17 +137,17 @@
 
     & .artifact-wearers {
       position: absolute;
-      left: 2px;
-      bottom: 2px;
+      left: var(--space-1);
+      bottom: var(--space-1);
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 2px;
+      gap: var(--space-1);
       max-width: 76px;
 
       & > span {
         display: inline-flex;
-        border-radius: 4px;
+        border-radius: var(--radius-sm);
         background: var(--artifact-background);
       }
     }
@@ -170,13 +167,13 @@
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      gap: 8px;
+      gap: var(--space-4);
       box-sizing: border-box;
       height: 24px;
       margin: 0;
       padding: 0;
       border-bottom: 1px solid var(--line);
-      color: var(--element-geo-deep);
+      color: var(--accent-gold-deep);
       font-size: var(--font-body);
       line-height: 1.35;
 
@@ -190,7 +187,7 @@
     & dl {
       display: grid;
       grid-template-columns: minmax(0, 1fr) max-content;
-      column-gap: 12px;
+      column-gap: var(--space-5);
       row-gap: 0;
       grid-auto-rows: 22px;
       margin: 0;
@@ -227,12 +224,12 @@
       justify-content: center;
       min-width: 20px;
       height: 20px;
-      padding: 0 2px;
+      padding: 0 var(--space-1);
       box-sizing: border-box;
-      border-radius: 4px;
-      background: var(--element-geo-light);
-      color: var(--element-geo-deep);
-      border: 1px solid var(--element-geo-primary);
+      border-radius: var(--radius-sm);
+      background: var(--accent-gold-light);
+      color: var(--accent-gold-deep);
+      border: 1px solid var(--accent-gold);
       font-size: var(--font-body);
       line-height: 1;
       white-space: nowrap;
@@ -245,7 +242,7 @@
 
     & .pending {
       grid-column: 1 / -1;
-      color: var(--element-geo-deep);
+      color: var(--warning-deep);
       font-size: var(--font-body);
       margin: 0;
     }
@@ -273,13 +270,13 @@
     & dt.effective-substat,
     & dd.effective-substat,
     & .compact-entry.effective-substat {
-      color: var(--element-pyro-deep);
+      color: var(--danger-deep);
     }
 
     & .effective-substat .roll-count {
-      color: var(--element-pyro-deep);
-      background: var(--element-pyro-light);
-      border-color: var(--element-pyro-primary);
+      color: var(--danger-deep);
+      background: var(--danger-light);
+      border-color: var(--danger-primary);
     }
 
     & .artifact-summary-footer {
@@ -297,7 +294,7 @@
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
       align-items: center;
-      gap: 8px;
+      gap: var(--space-4);
 
       &.with-leading {
         grid-template-columns: 136px repeat(5, minmax(0, 1fr));
@@ -308,7 +305,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: var(--space-4);
       min-width: 0;
     }
 
@@ -365,7 +362,7 @@
     & .equipment-list {
       display: grid;
       grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 12px;
+      gap: var(--space-5);
       max-width: 864px;
       margin-inline: auto;
 
@@ -405,7 +402,7 @@
     &.compact > .equipment-list {
       grid-template-columns: repeat(5, minmax(0, 1fr));
       max-width: none;
-      gap: 8px;
+      gap: var(--space-4);
 
       & > article {
         grid-column: auto;
@@ -454,6 +451,147 @@
   @container equipment (max-width: 391px) {
     .equipment-grid.compact > .equipment-list {
       grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* Import flow (from import-flow.css). */
+  .workspace-design .import-flow {
+    --import-primary: var(--info-primary);
+    --import-light: var(--info-light);
+    --import-deep: var(--info-deep);
+    display: grid;
+    gap: var(--space-6);
+    min-width: 0;
+    color: var(--ink);
+    font-size: var(--font-control);
+  }
+
+  .workspace-design .import-flow[data-import-tone='electro'] {
+    --import-primary: var(--special-primary);
+    --import-light: var(--special-light);
+    --import-deep: var(--special-deep);
+  }
+
+  .workspace-design .import-flow p {
+    margin: 0;
+    color: var(--ink);
+    font-size: var(--font-control);
+    line-height: 1.7;
+  }
+
+  .workspace-design .import-flow .import-intro {
+    color: var(--ink);
+  }
+
+  .workspace-design .import-flow .import-field {
+    display: grid;
+    gap: var(--space-4);
+    font-size: var(--font-control);
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .workspace-design .import-flow .import-entry {
+    padding: var(--space-6);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-panel);
+    background: var(--import-light);
+  }
+
+  .workspace-design .import-flow .import-note {
+    color: var(--muted);
+  }
+
+  .workspace-design .import-flow .import-warning,
+  .workspace-design .import-flow .import-issues,
+  .workspace-design .import-flow .import-issues p {
+    color: var(--warning-deep);
+  }
+
+  .workspace-design .import-flow :is(.ui-action, .ui-btn):not([data-accent], [data-tone]) {
+    --tone-primary: var(--import-primary);
+    --tone-light: var(--import-light);
+    --tone-deep: var(--import-deep);
+  }
+
+  /* Interactive card protocol MUST remain at the very bottom of widgets.css inside @layer components (from action-cards.css). */
+  .workspace-design [data-card-action] {
+    --card-action-color: var(--primary-primary);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--card-edge-color, var(--card-rest-edge, var(--line)));
+    border-radius: var(--radius-panel);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .workspace-design [data-card-action='select'],
+  .workspace-design [data-card-action='replace'] {
+    --card-action-color: var(--info-primary);
+  }
+
+  .workspace-design [data-card-action][data-current='true'] {
+    --card-rest-edge: var(--primary-primary);
+    --card-action-color: var(--primary-primary);
+  }
+
+  .workspace-design button[data-card-action]:enabled:is(:hover, :active, :focus-visible),
+  .workspace-design [data-card-action]:has(> :is(.card-detail-target, .card-action-trigger):not(:disabled):is(:hover, :active, :focus-visible)),
+  .workspace-design [data-card-action]:has(> .card-action-trigger :focus-visible) {
+    --card-edge-color: var(--card-action-color);
+    border-top-color: var(--card-action-color);
+  }
+
+  .workspace-design [data-card-action]:has(:is(.card-replace-target, .replace-portrait):enabled:is(:hover, :active, :focus-visible)) {
+    --card-edge-color: var(--info-primary);
+    border-top-color: var(--info-primary);
+  }
+
+  .workspace-design button:is(.card-detail-target, .card-replace-target) {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .workspace-design button.card-replace-target {
+    z-index: 2;
+    border-radius: var(--control-radius);
+  }
+
+  .workspace-design :is(button[data-card-action], .card-detail-target, .card-action-trigger, .card-replace-target, .replace-portrait):focus-visible {
+    outline: none;
+  }
+
+  .workspace-design button:enabled:is(:focus-visible, :active) .card-replace-layer {
+    visibility: visible;
+  }
+
+  @media (any-hover: hover) {
+    .workspace-design button:enabled:hover .card-replace-layer {
+      visibility: visible;
+    }
+  }
+
+  .workspace-design .replace-portrait {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .workspace-design .replace-portrait > :not(.card-replace-layer),
+  .workspace-design .artifact-visual > .artifact-art {
+    isolation: isolate;
+  }
+
+  @media (forced-colors: active) {
+    .workspace-design :is(button[data-card-action], .card-detail-target, .card-action-trigger, .card-replace-target, .replace-portrait):focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
     }
   }
 }

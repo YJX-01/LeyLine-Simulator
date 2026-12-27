@@ -259,7 +259,7 @@ defineExpose({
           small
           class="orient-choice"
           label="排版方向切换"
-          tone="anemo"
+          tone="primary"
           :model-value="orientation"
           :options="[{ value: 'horizontal', label: '横排' }, { value: 'vertical', label: '竖排' }]"
           @update:model-value="emit('update-orientation', $event as TimelineOrientation)"
@@ -346,7 +346,7 @@ defineExpose({
               joined
               small
               label="时间刻度单位"
-              tone="hydro"
+              tone="info"
               :model-value="timeUnit"
               :options="[{ value: 's', label: '秒' }, { value: 'ms', label: '毫秒' }, { value: 'frame', label: '帧' }]"
               @update:model-value="emit('update-time-unit', $event as TimeUnit)"

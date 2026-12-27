@@ -132,7 +132,7 @@ defineExpose({ requestLeave });
   <CharacterSelectionDialog v-if="picker === 'character'" :members="teamProject?.candidate.actors" :showcase-only="!teamProject && characterSource === 'showcase'"
     :selected-id="teamProject ? actorId : source.startsWith(characterSource + ':') ? source.slice(characterSource.length + 1) : undefined" @close="emit('close-picker')" @select="emit('choose-character', $event)">
     <template v-if="!teamProject && hasLocalCharacters" #header-leading>
-      <ChoiceGroup joined small label="角色资料来源" :tone="characterSource === 'showcase' ? 'electro' : 'hydro'" :model-value="characterSource" :options="sourceChoices"
+      <ChoiceGroup joined small label="角色资料来源" :tone="characterSource === 'showcase' ? 'special' : 'info'" :model-value="characterSource" :options="sourceChoices"
         @update:model-value="emit('update:characterSource', $event as CalculatorCharacterSource)" />
     </template>
     <template v-if="!teamProject && characterSource === 'catalog'" #browser>

@@ -182,7 +182,7 @@ defineExpose({ confirm, confirmLabel, canConfirm, hasPreview: computed(() => !!p
           <button class="ui-action soft" data-accent="electro" data-size="md" :disabled="!selected.length" @click="selected = []">清空选择</button>
         </template>
       </LibraryToolbar>
-      <ChoiceGroup :model-value="importArtifacts ? 'inventory' : 'snapshot'" :options="[{ value: 'snapshot', label: '仅保存展柜' }, { value: 'inventory', label: '同时导入本地库' }]" label="展柜圣遗物处理" tone="electro" @update:model-value="importArtifacts = $event === 'inventory'" />
+      <ChoiceGroup :model-value="importArtifacts ? 'inventory' : 'snapshot'" :options="[{ value: 'snapshot', label: '仅保存展柜' }, { value: 'inventory', label: '同时导入本地库' }]" label="展柜圣遗物处理" tone="special" @update:model-value="importArtifacts = $event === 'inventory'" />
       <p v-if="importArtifacts && artifactPlan" role="status">圣遗物新增 {{ artifactPlan.added }} 件，匹配 {{ artifactPlan.matched }} 件。匹配包含副词条顺序，相同内容合并，优先保存展柜强化次数；所选角色的本地配装同步为展柜装备。</p>
       <div class="showcase-choices">
         <button v-for="row in visibleRows" :key="row.character.id" class="import-row" data-testid="enka-import-row" :class="{ selected: selected.includes(row.character.id) }" :aria-label="`导入${row.character.name}`" :aria-pressed="selected.includes(row.character.id)" @click="toggleSelection(row.character.id)">

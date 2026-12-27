@@ -182,7 +182,7 @@ function readNumericValue(event: Event): number {
               <ChoiceGroup
                 joined
                 small
-                tone="hydro"
+                tone="info"
                 label="搜索算法模式"
                 :model-value="searchMode"
                 :options="searchModeOptions"

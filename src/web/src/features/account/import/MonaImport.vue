@@ -234,7 +234,7 @@ defineExpose({ hasPreview, canConfirm, confirmLabel, confirmText, confirm, busy 
           :model-value="allowUpdates ? 'update' : 'keep'"
           :options="[{ value: 'keep', label: '保留现有' }, { value: 'update', label: `更新 ${preview.updates.length} 件` }]"
           label="同来源物品处理"
-          tone="hydro"
+          tone="info"
           @update:model-value="allowUpdates = $event === 'update'"
         />
         <p>更新会保留物品名称和装备归属。</p>
@@ -256,7 +256,7 @@ defineExpose({ hasPreview, canConfirm, confirmLabel, confirmText, confirm, busy 
             v-model="category"
             small
             joined
-            tone="hydro"
+            tone="info"
             :options="[{ value: 'add', label: '新增' }, { value: 'update', label: '待更新' }]"
             label="预览物品类型"
           />

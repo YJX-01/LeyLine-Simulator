@@ -13,6 +13,8 @@ import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
 import DisclosureHeading from '../../shared/ui/DisclosureHeading.vue';
 import GameIcon from '../../shared/ui/GameIcon.vue';
 import SingleSelectPicker from '../../shared/ui/SingleSelectPicker.vue';
+import type { UiTone } from '../../shared/ui/ui-types';
+import UiBadge from '../../shared/ui/UiBadge.vue';
 
 const props = defineProps<{
   expanded: boolean;
@@ -108,9 +110,9 @@ const estimateText = computed(() => {
   if (!props.hasCharacter) return '';
   return c >= 1_000_000 ? '预计组合 >100万' : `预计组合 ${c.toLocaleString('zh-CN')}`;
 });
-const estimateTone = computed(() => {
+const estimateTone = computed<UiTone>(() => {
   const c = props.searchEstimate.estimatedCombinations;
-  return c <= 500 ? 'anemo' : c <= 10_000 ? 'hydro' : 'geo';
+  return c <= 500 ? 'primary' : c <= 10_000 ? 'info' : 'warning';
 });
 
 function readChecked(event: Event): boolean {
@@ -120,7 +122,8 @@ function readChecked(event: Event): boolean {
 
 <template>
   <section
-    class="library-section workspace-page-stack workspace-page-stack--md"
+    class="library-section ui-stack"
+    data-gap="md"
     aria-labelledby="reverse-constraints-title"
   >
     <header class="workspace-page-section-head">
@@ -131,20 +134,21 @@ function readChecked(event: Event): boolean {
         :expanded="expanded"
         @toggle="emit('toggle')"
       />
-      <div class="workspace-page-row workspace-page-row--tight">
-        <span class="workspace-page-chip" data-tone="neutral">分段 {{ searchEstimate.candidateHits }}</span>
-        <span class="workspace-page-chip" data-tone="neutral">未知增益 {{ searchEstimate.unknownBuffCount }}</span>
-        <span class="workspace-page-chip" :data-tone="estimateTone">{{ estimateText }}</span>
+      <div class="ui-cluster" data-gap="sm">
+        <UiBadge tone="neutral">分段 {{ searchEstimate.candidateHits }}</UiBadge>
+        <UiBadge tone="neutral">未知增益 {{ searchEstimate.unknownBuffCount }}</UiBadge>
+        <UiBadge :tone="estimateTone">{{ estimateText }}</UiBadge>
       </div>
     </header>
 
     <div
       id="reverse-constraints-body"
       v-show="expanded"
-      class="workspace-page-stack workspace-page-stack--md"
+      class="ui-stack"
+      data-gap="md"
     >
-      <div class="workspace-page-stack workspace-page-stack--md constraint-rows">
-        <div v-if="!lockedHit" class="workspace-page-stack workspace-page-stack--tight">
+      <div class="ui-stack constraint-rows" data-gap="md">
+        <div v-if="!lockedHit" class="ui-stack" data-gap="sm">
           <div class="workspace-page-section-head">
             <span class="workspace-page-label">伤害分组</span>
             <label class="inline-toggle">
@@ -159,7 +163,7 @@ function readChecked(event: Event): boolean {
           </div>
           <ChoiceGroup
             small
-            tone="hydro"
+            tone="info"
             label="限定伤害分组"
             :model-value="[...damageGroups]"
             :options="groupOptions"
@@ -169,12 +173,12 @@ function readChecked(event: Event): boolean {
 
         <div
           v-if="availableReactions.length > 1 && lockedHit?.kind !== 'reaction'"
-          class="workspace-page-stack workspace-page-stack--tight"
+          class="ui-stack" data-gap="sm"
         >
           <span class="workspace-page-label">元素反应</span>
           <ChoiceGroup
             small
-            tone="anemo"
+            tone="primary"
             label="限定元素反应"
             :model-value="[...reactions]"
             :options="reactionOptions"
@@ -184,12 +188,12 @@ function readChecked(event: Event): boolean {
 
         <div
           v-if="availableElements.length > 1 && !lockedHit"
-          class="workspace-page-stack workspace-page-stack--tight"
+          class="ui-stack" data-gap="sm"
         >
           <span class="workspace-page-label">伤害元素</span>
           <ChoiceGroup
             small
-            tone="electro"
+            tone="special"
             label="限定伤害元素"
             :model-value="[...elements]"
             :options="elementOptions"
@@ -199,11 +203,11 @@ function readChecked(event: Event): boolean {
 
         <div
           v-if="availableInfusionOptions.party.length || availableInfusionOptions.personal || availableInfusionOptions.absorbed"
-          class="infusion-grid"
+          class="ui-auto-grid infusion-grid"
         >
           <div
             v-if="availableInfusionOptions.party.length"
-            class="workspace-page-stack workspace-page-stack--tight"
+            class="ui-stack" data-gap="sm"
           >
             <span class="workspace-page-label">队伍附魔</span>
             <SingleSelectPicker
@@ -224,7 +228,7 @@ function readChecked(event: Event): boolean {
 
           <div
             v-if="availableInfusionOptions.personal"
-            class="workspace-page-stack workspace-page-stack--tight"
+            class="ui-stack" data-gap="sm"
           >
             <span class="workspace-page-label">自身附魔</span>
             <SingleSelectPicker
@@ -245,7 +249,7 @@ function readChecked(event: Event): boolean {
 
           <div
             v-if="availableInfusionOptions.absorbed"
-            class="workspace-page-stack workspace-page-stack--tight"
+            class="ui-stack" data-gap="sm"
           >
             <span class="workspace-page-label">转化元素</span>
             <SingleSelectPicker

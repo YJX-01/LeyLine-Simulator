@@ -25,7 +25,7 @@ type ContextMenuOption = {
   label: string;
   danger?: boolean;
   disabled?: boolean;
-  accent?: 'anemo';
+  tone?: 'primary';
 };
 
 export type ActiveContextMenu = {
@@ -62,8 +62,8 @@ function appendTimeRangeContextOptions(
     menuOptions.push({ id: 'range-select-damages', label: `选中区间伤害（${rangeDamageIds.length}）` });
     if (hasOpenAnalysis) {
       menuOptions.push(
-        { id: 'range-analysis', label: '区间转到伤害分析', accent: 'anemo' },
-        { id: 'range-optimizer', label: '区间转到圣遗物优化', accent: 'anemo' },
+        { id: 'range-analysis', label: '区间转到伤害分析', tone: 'primary' },
+        { id: 'range-optimizer', label: '区间转到圣遗物优化', tone: 'primary' },
       );
     }
   }
@@ -111,7 +111,7 @@ function buildRecordContextMenu(
   const { locked, hasDerivedFrom, hasParentRecord, hasDamage, inObjective, selectedDamageIds, hasOpenAnalysis } = state;
   const options: ContextMenuOption[] = [
     { id: 'copy', label: '复制' },
-    { id: 'clone', label: '紧接末尾克隆', accent: 'anemo', disabled: locked },
+    { id: 'clone', label: '紧接末尾克隆', tone: 'primary', disabled: locked },
     { id: 'align', label: '对齐至播放头', disabled: locked },
   ];
   if (hasDerivedFrom) {
@@ -128,8 +128,8 @@ function buildRecordContextMenu(
   if (selectedDamageIds.length > 0 && hasOpenAnalysis) {
     const prefix = selectedDamageIds.length > 1 ? `所选 ${selectedDamageIds.length} 段` : '';
     options.push(
-      { id: 'open-analysis', label: `${prefix}转到伤害分析`, accent: 'anemo' },
-      { id: 'open-optimizer', label: `${prefix}转到圣遗物优化`, accent: 'anemo' },
+      { id: 'open-analysis', label: `${prefix}转到伤害分析`, tone: 'primary' },
+      { id: 'open-optimizer', label: `${prefix}转到圣遗物优化`, tone: 'primary' },
     );
   }
   options.push({ id: 'delete', label: '删除', danger: true, disabled: locked });
@@ -145,7 +145,7 @@ function buildBuffContextMenu(
   const options: ContextMenuOption[] = [{
     id: 'toggle-disable',
     label: bar.disabled ? '启用此增益' : '禁用此增益',
-    accent: bar.disabled ? 'anemo' : undefined,
+    tone: bar.disabled ? 'primary' : undefined,
     danger: !bar.disabled,
     disabled: locked,
   }];
@@ -156,7 +156,7 @@ function buildBuffContextMenu(
   }
   if (bar.meta.isConfirmedRecord && bar.recordId) {
     for (const target of splitTargets) {
-      options.push({ id: `split:${target.id}`, label: `拆分后半段给 ${target.name}`, accent: 'anemo', disabled: locked });
+      options.push({ id: `split:${target.id}`, label: `拆分后半段给 ${target.name}`, tone: 'primary', disabled: locked });
     }
     options.push(
       { id: 'align', label: '对齐至播放头', disabled: locked },
@@ -196,10 +196,10 @@ function buildGlobalBuffLaneContextMenu(
     ...globalOptions.slice(0, 6).map((option, index) => ({
       id: `add-global:${index}`,
       label: `在此添加 ${option.label}`,
-      accent: 'anemo' as const,
+      tone: 'primary' as const,
       disabled: locked,
     })),
-    { id: 'open-global-picker', label: '选择更多全局增益…', accent: 'anemo', disabled: locked },
+    { id: 'open-global-picker', label: '选择更多全局增益…', tone: 'primary', disabled: locked },
     { id: 'paste', label: '在此粘贴', disabled: !canPaste },
     { id: 'marker', label: '在此添加时间标记' },
     { id: 'lock', label: locked ? '解锁当前图层' : '锁定当前图层' },
@@ -225,11 +225,11 @@ function buildActorLaneContextMenu(
   const { actorId, layer, editableLayer, locked, canPaste, range } = state;
   const options: ContextMenuOption[] = [
     { id: 'seek', label: '定位播放头至此' },
-    ...(layer === 'buffs' ? [{ id: 'open-buff-picker', label: '在此添加增益…', accent: 'anemo' as const, disabled: locked || !actorId }] : []),
-    ...(layer === 'state' ? [{ id: 'open-state-picker', label: '在此添加状态…', accent: 'anemo' as const, disabled: locked || !actorId }] : []),
-    { id: 'add-skill', label: '在此插入战技 E', accent: 'anemo', disabled: !actorId },
-    { id: 'add-burst', label: '在此插入爆发 Q', accent: 'anemo', disabled: !actorId },
-    { id: 'add-normal', label: '在此插入普攻 A', accent: 'anemo', disabled: !actorId },
+    ...(layer === 'buffs' ? [{ id: 'open-buff-picker', label: '在此添加增益…', tone: 'primary' as const, disabled: locked || !actorId }] : []),
+    ...(layer === 'state' ? [{ id: 'open-state-picker', label: '在此添加状态…', tone: 'primary' as const, disabled: locked || !actorId }] : []),
+    { id: 'add-skill', label: '在此插入战技 E', tone: 'primary', disabled: !actorId },
+    { id: 'add-burst', label: '在此插入爆发 Q', tone: 'primary', disabled: !actorId },
+    { id: 'add-normal', label: '在此插入普攻 A', tone: 'primary', disabled: !actorId },
     { id: 'add-swap', label: '在此插入切人', disabled: !actorId },
     { id: 'paste', label: '在此粘贴', disabled: !canPaste },
     { id: 'marker', label: '在此添加时间标记' },
@@ -255,9 +255,9 @@ function buildRulerContextMenu(
 ): ActiveContextMenu {
   const { clampedMs, range } = state;
   const options: ContextMenuOption[] = [
-    { id: 'marker', label: '在此添加时间标记', accent: 'anemo' },
-    { id: 'range-start', label: '设为时间区间起点', accent: 'anemo', disabled: clampedMs >= TIMELINE_MAX_MS },
-    { id: 'range-end', label: '设为时间区间终点', accent: 'anemo', disabled: clampedMs <= 0 },
+    { id: 'marker', label: '在此添加时间标记', tone: 'primary' },
+    { id: 'range-start', label: '设为时间区间起点', tone: 'primary', disabled: clampedMs >= TIMELINE_MAX_MS },
+    { id: 'range-end', label: '设为时间区间终点', tone: 'primary', disabled: clampedMs <= 0 },
   ];
   appendTimeRangeContextOptions(options, range.activeRange, range.rangeDamageIds, Boolean(range.handlers.openAnalysis));
   options.push(

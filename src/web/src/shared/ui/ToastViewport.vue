@@ -1,6 +1,13 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useToastStore, type ToastItem } from './toast-store';
+import type { UiTone } from './ui-types';
+
+const toastSemanticTone: Record<ToastItem['tone'], UiTone> = {
+  error: 'danger',
+  warning: 'warning',
+  info: 'primary',
+};
 
 const toast = useToastStore();
 const viewportEl = ref<HTMLElement>();
@@ -120,7 +127,7 @@ onBeforeUnmount(() => {
         :key="item.id"
         class="toast-card"
         data-testid="toast-item"
-        :data-tone="item.tone"
+        :data-tone="toastSemanticTone[item.tone]"
         :role="item.tone === 'error' ? 'alert' : 'status'"
         :aria-live="item.tone === 'error' ? 'assertive' : 'polite'"
       >

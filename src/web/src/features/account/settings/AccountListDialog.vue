@@ -59,7 +59,7 @@ const cardMenuOptions = computed(() => {
   const profile = props.profiles.find(entry => entry.meta.id === id);
   const pinned = Boolean(profile?.meta.pinned);
   return [
-    { id: 'pin', label: pinned ? '取消置顶' : '置顶账号', accent: 'anemo' as const },
+    { id: 'pin', label: pinned ? '取消置顶' : '置顶账号', tone: 'primary' as const },
     { id: 'up', label: '上移', disabled: !canMove(id, 'up') },
     { id: 'down', label: '下移', disabled: !canMove(id, 'down') },
     { id: 'clone', label: '复制此账号' },

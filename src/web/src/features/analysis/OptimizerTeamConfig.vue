@@ -90,7 +90,7 @@ function readChecked(event: Event): boolean {
       <ChoiceGroup
         joined
         small
-        tone="anemo"
+        tone="primary"
         label="优化方式"
         :model-value="optimizationMode"
         :options="optimizationModeOptions"
@@ -103,7 +103,7 @@ function readChecked(event: Event): boolean {
       <ChoiceGroup
         joined
         small
-        tone="hydro"
+        tone="info"
         label="目标优化角色"
         :model-value="selectedTimelineActorId"
         :options="timelineActorChoiceOptions"
@@ -174,7 +174,7 @@ function readChecked(event: Event): boolean {
       <ChoiceGroup
         joined
         small
-        tone="hydro"
+        tone="info"
         label="切换配置下限的队员"
         :model-value="activeTeamConstraintActorId"
         :options="teamActorConstraintTabOptions"

@@ -363,7 +363,7 @@ const selectedSlotMetrics = computed(() => {
             <ChoiceGroup
               joined
               small
-              tone="anemo"
+              tone="primary"
               label="推演起点"
               :model-value="startMode"
               :options="PROJECTION_START_MODE_OPTIONS"
@@ -394,7 +394,7 @@ const selectedSlotMetrics = computed(() => {
             <ChoiceGroup
               joined
               small
-              tone="electro"
+              tone="special"
               label="推算方式"
               :model-value="solver"
               :options="PROJECTION_SOLVER_OPTIONS"
@@ -407,7 +407,7 @@ const selectedSlotMetrics = computed(() => {
             <ChoiceGroup
               joined
               small
-              tone="hydro"
+              tone="info"
               label="模拟轮数"
               :model-value="trials"
               :options="PROJECTION_TRIALS_OPTIONS"
@@ -434,7 +434,7 @@ const selectedSlotMetrics = computed(() => {
             <ChoiceGroup
               joined
               small
-              tone="anemo"
+              tone="primary"
               label="目标套装"
               :model-value="setMode"
               :options="PROJECTION_SET_MODE_OPTIONS"
@@ -566,7 +566,7 @@ const selectedSlotMetrics = computed(() => {
                 <ChoiceGroup
                   joined
                   small
-                  tone="hydro"
+                  tone="info"
                   :label="`方案 ${index + 1} 强化策略`"
                   :model-value="ch.strategyPreset"
                   :options="PROJECTION_STRATEGY_OPTIONS"
@@ -579,7 +579,7 @@ const selectedSlotMetrics = computed(() => {
                 <ChoiceGroup
                   joined
                   small
-                  tone="electro"
+                  tone="special"
                   :label="`方案 ${index + 1} 叠加祝圣之霜`"
                   :model-value="ch.elixirEnabled ? 'every90' : 'off'"
                   :options="PROJECTION_ELIXIR_OPTIONS"

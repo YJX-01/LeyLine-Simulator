@@ -99,7 +99,7 @@ defineExpose({ focusSlot });
     :y="menu.menu.value.y"
     label="队员操作"
     :options="[
-      { id: 'edit', label: '调整临时配装', accent: 'anemo' },
+      { id: 'edit', label: '调整临时配装', tone: 'primary' },
       { id: 'replace', label: '替换队员' },
       { id: 'remove', label: '移除队员', danger: true },
     ]"

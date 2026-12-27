@@ -1,0 +1,283 @@
+/* Timeline workspace shared compact primitives (scoped strictly to .axis-page). */
+@layer domains {
+  .workspace-design .axis-page {
+    display: grid;
+    gap: 10px;
+    font-size: var(--font-timeline-compact);
+  }
+
+  .workspace-design .axis-page dialog.workbench-dialog {
+    font-size: var(--font-body);
+  }
+
+  .workspace-design .axis-page .axis-unified-bar {
+    gap: var(--space-4);
+    align-items: center;
+  }
+
+  .workspace-design .axis-page .axis-unified-bar .ui-action {
+    font-size: var(--font-timeline-compact);
+    line-height: 1;
+  }
+
+  .workspace-design .axis-page .axis-name-input {
+    width: min(100%, 210px);
+    height: var(--control-height-md);
+    min-height: var(--control-height-md);
+    padding: 0 10px;
+    font-size: var(--font-timeline-compact);
+    line-height: normal;
+  }
+
+  .workspace-design .axis-page .axis-icon-btn {
+    width: var(--control-height-md);
+    padding: 0;
+  }
+
+  .workspace-design .axis-page .axis-kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 var(--space-2);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface-glass);
+    color: inherit;
+    font-family: var(--font-ui);
+    font-size: var(--font-badge);
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    box-shadow: inset 0 -1px 0 var(--surface-active);
+  }
+
+  .workspace-design .axis-page .axis-kbd[data-ui-badge='mini'] {
+    min-width: 15px;
+    height: 15px;
+    padding: 0 3px;
+    font-size: var(--font-badge-mini);
+    border-radius: 3px;
+  }
+
+  .workspace-design .axis-page .axis-kbd.on-solid {
+    border-color: var(--surface-raised-half);
+    background: var(--surface-on-solid);
+    color: var(--surface-raised);
+    box-shadow: none;
+  }
+
+  .workspace-design .axis-page .axis-timeline {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    align-items: start;
+    min-width: 0;
+  }
+
+  .workspace-design .axis-page .timeline-main {
+    padding: 0;
+    overflow: visible;
+  }
+
+  .workspace-design .axis-page .axis-tool-btn {
+    --button-hover-border: var(--primary-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    height: var(--control-height-md);
+    min-height: var(--control-height-md);
+    padding: 0 var(--space-4);
+    border: 1px solid var(--button-border-color, var(--line));
+    border-radius: var(--control-radius);
+    background: var(--surface-raised);
+    color: var(--muted);
+    font-size: var(--font-timeline-compact);
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .workspace-design .axis-page .axis-tool-btn svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+
+  .workspace-design .axis-page .axis-tool-btn:hover {
+    color: var(--ink);
+  }
+
+  .workspace-design .axis-page .axis-tool-btn.active {
+    background: var(--primary-light);
+    border-color: var(--primary-primary);
+    color: var(--primary-deep);
+  }
+
+  .workspace-design .axis-page :is(input.axis-compact-input, select.axis-compact-select) {
+    width: 100%;
+    min-width: 0;
+    height: var(--control-height-md);
+    min-height: var(--control-height-md);
+    padding: 0 var(--space-4);
+    border-radius: var(--control-radius);
+    font-size: var(--font-timeline-compact);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .workspace-design .axis-page .axis-dock-grid {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .workspace-design .axis-page .dock-bottom .axis-dock-grid,
+  .workspace-design .axis-page .axis-dock-grid.dock-bottom {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    align-items: start;
+  }
+
+  .workspace-design .axis-page .dock-floating .axis-dock-grid,
+  .workspace-design .axis-page .axis-dock-grid.dock-floating {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    align-items: start;
+  }
+
+  .workspace-design .axis-page .dock-right .axis-dock-grid,
+  .workspace-design .axis-page .axis-dock-grid.dock-right {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .workspace-design .axis-page .axis-dock-col {
+    display: grid;
+    gap: var(--space-4);
+    min-width: 0;
+    align-content: start;
+  }
+
+  .workspace-design .axis-page .axis-two-col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+    min-width: 0;
+  }
+
+  .workspace-design .axis-page .axis-kv-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2) var(--space-5);
+    min-width: 0;
+  }
+
+  .workspace-design .axis-page .axis-kv-line {
+    display: flex;
+    gap: var(--space-4);
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--space-1) 0;
+    font-variant-numeric: tabular-nums;
+    min-width: 0;
+  }
+
+  .workspace-design .axis-page .axis-kv-line > span {
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+
+  .workspace-design .axis-page .axis-kv-line strong {
+    color: var(--ink);
+    font-weight: 700;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  .workspace-design .axis-page .axis-block-label {
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  .workspace-design .axis-page .axis-muted {
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .workspace-design .axis-page .axis-details {
+    color: var(--muted);
+    min-width: 0;
+  }
+
+  .workspace-design .axis-page .axis-details > summary {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: var(--control-height-sm);
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--ink);
+    list-style: none;
+    user-select: none;
+  }
+
+  .workspace-design .axis-page .axis-details > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .workspace-design .axis-page .axis-details > summary::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    flex: none;
+    margin-left: var(--space-1);
+    border-right: 1.75px solid var(--muted);
+    border-bottom: 1.75px solid var(--muted);
+    transform: rotate(-45deg);
+    transition: transform 0.15s;
+  }
+
+  .workspace-design .axis-page .axis-details[open] > summary::before {
+    transform: rotate(45deg);
+  }
+
+  .workspace-design .axis-page .shell-diagnostics {
+    margin: 0;
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .workspace-design .axis-page .shell-diagnostics h2 {
+    font-size: var(--font-control);
+  }
+
+  .workspace-design .axis-page .shell-diagnostics ul {
+    margin: 0;
+    padding-left: 18px;
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .workspace-design .axis-page .shell-diagnostics li {
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
+  .workspace-design .axis-page .shell-diagnostics code {
+    display: block;
+    margin-top: var(--space-2);
+  }
+
+  @media (max-width: 480px) {
+    .workspace-design .axis-page .axis-two-col {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

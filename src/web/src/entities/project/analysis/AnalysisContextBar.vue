@@ -130,7 +130,7 @@ function commitRangeInputs() {
           <ChoiceGroup
             joined
             small
-            tone="hydro"
+            tone="info"
             label="时间轴选区"
             :model-value="timelineScope"
             :options="scopeOptions"

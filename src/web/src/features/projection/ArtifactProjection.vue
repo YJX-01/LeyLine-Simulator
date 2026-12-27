@@ -288,7 +288,7 @@ function confirmImportToInventory() {
         <ChoiceGroup
           joined
           small
-          tone="anemo"
+          tone="primary"
           label="推演来源"
           :model-value="analysisSource"
           :options="PROJECTION_SOURCE_OPTIONS"
@@ -388,19 +388,19 @@ function confirmImportToInventory() {
         <ChoiceGroup
           joined
           small
-          tone="anemo"
+          tone="primary"
           label="圣遗物推演模块"
           :model-value="activeTab"
           :options="PROJECTION_TAB_OPTIONS"
           @update:model-value="activeTab = $event as ProjectionTabId"
         />
 
-        <div v-if="canTeamProject" class="workspace-page-row">
+        <div v-if="canTeamProject" class="ui-cluster">
           <span class="workspace-page-label">推演范围</span>
           <ChoiceGroup
             joined
             small
-            tone="anemo"
+            tone="primary"
             label="推演范围"
             :model-value="projectionScope"
             :options="PROJECTION_SCOPE_OPTIONS"
@@ -411,7 +411,7 @@ function confirmImportToInventory() {
             <ChoiceGroup
               joined
               small
-              tone="hydro"
+              tone="info"
               label="推演角色"
               :model-value="selectedTimelineActorId"
               :options="timelineActorOptions"

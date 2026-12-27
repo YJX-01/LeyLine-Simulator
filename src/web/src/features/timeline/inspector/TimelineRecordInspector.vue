@@ -324,20 +324,20 @@ const deleteAction = computed<{ label: string; run: () => void } | null>(() => {
           </svg>
         </button>
 
-        <StatusBadge v-if="multiSelection" class="subtle-tag" :label="`已选 ${multiSelection.count} 项`" state="complete" tone="hydro" description="当前批量选中的记录数量" :accessible-name="`已选 ${multiSelection.count} 项`" />
+        <StatusBadge v-if="multiSelection" class="subtle-tag" :label="`已选 ${multiSelection.count} 项`" state="complete" tone="info" description="当前批量选中的记录数量" :accessible-name="`已选 ${multiSelection.count} 项`" />
         <StatusBadge v-else-if="buffInspection" class="subtle-tag" label="增益" :state="buffInspection.bar.disabled ? 'missing' : 'complete'" description="所选增益条" accessible-name="增益" />
-        <StatusBadge v-else-if="selectedStateItem" class="subtle-tag" label="状态" state="complete" tone="hydro" :description="selectedStateItem.label" accessible-name="状态" />
+        <StatusBadge v-else-if="selectedStateItem" class="subtle-tag" label="状态" state="complete" tone="info" :description="selectedStateItem.label" accessible-name="状态" />
         <template v-else-if="selected">
-          <StatusBadge class="subtle-tag" :label="selectedTypeLabel" state="complete" tone="hydro" :description="`记录类型：${selectedTypeLabel}`" :accessible-name="selectedTypeLabel" />
-          <StatusBadge v-if="selectedDamageSnapshotHint" class="subtle-tag" label="锁面板" state="complete" tone="electro" :description="selectedDamageSnapshotHint" :accessible-name="selectedDamageSnapshotHint" />
+          <StatusBadge class="subtle-tag" :label="selectedTypeLabel" state="complete" tone="info" :description="`记录类型：${selectedTypeLabel}`" :accessible-name="selectedTypeLabel" />
+          <StatusBadge v-if="selectedDamageSnapshotHint" class="subtle-tag" label="锁面板" state="complete" tone="special" :description="selectedDamageSnapshotHint" :accessible-name="selectedDamageSnapshotHint" />
           <span v-if="isCollapsible && collapsed && selected.kind === 'damage'" class="head-dmg-inline">{{ formatNumber(selectedResult?.value) }}</span>
         </template>
         <template v-else-if="hasTimeRangeInspection && timeRange">
-          <StatusBadge class="subtle-tag" label="时间区间" state="complete" tone="hydro" description="时间轴框选的时间区间伤害汇总" accessible-name="时间区间" />
+          <StatusBadge class="subtle-tag" label="时间区间" state="complete" tone="info" description="时间轴框选的时间区间伤害汇总" accessible-name="时间区间" />
           <span class="head-cursor-time">{{ formatTimestampReadout(timeRange.startMs) }} – {{ formatTimestampReadout(timeRange.endMs) }}</span>
         </template>
         <template v-else>
-          <StatusBadge class="subtle-tag" :label="focusLayer === 'buffs' ? '当前增益' : '实时面板'" state="complete" :tone="focusLayer === 'buffs' ? 'hydro' : undefined" :description="focusLayer === 'buffs' ? '当前播放头时刻生效的增益' : '当前播放头时刻角色实时面板'" :accessible-name="focusLayer === 'buffs' ? '当前增益' : '实时面板'" />
+          <StatusBadge class="subtle-tag" :label="focusLayer === 'buffs' ? '当前增益' : '实时面板'" state="complete" :tone="focusLayer === 'buffs' ? 'info' : undefined" :description="focusLayer === 'buffs' ? '当前播放头时刻生效的增益' : '当前播放头时刻角色实时面板'" :accessible-name="focusLayer === 'buffs' ? '当前增益' : '实时面板'" />
           <span class="head-cursor-time">{{ formatTimestampReadout(cursorMs) }}</span>
         </template>
       </div>

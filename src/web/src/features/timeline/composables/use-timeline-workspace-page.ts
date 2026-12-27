@@ -234,8 +234,8 @@ function createWorkspaceStatus({ axisStore, axisEditorStore }: TimelineWorkspace
   const saveBadgeState = computed<'complete' | 'pending'>(() =>
     axisStore.saveState === 'dirty' ? 'pending' : 'complete',
   );
-  const saveBadgeTone = computed<'hydro' | undefined>(() =>
-    axisStore.saveState === 'autosaved' ? 'hydro' : undefined,
+  const saveBadgeTone = computed<'info' | undefined>(() =>
+    axisStore.saveState === 'autosaved' ? 'info' : undefined,
   );
   const saveBadgeTooltip = computed(() => {
     const { enabled, intervalSeconds } = preferences.timelineAutosave;

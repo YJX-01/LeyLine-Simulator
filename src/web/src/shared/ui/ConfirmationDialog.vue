@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import WorkbenchDialog from './WorkbenchDialog.vue';
 import CancelButton from './CancelButton.vue';
+import UiButton from './UiButton.vue';
 
 withDefaults(defineProps<{
   title: string;
@@ -26,12 +27,11 @@ const emit = defineEmits<{
     <template #footer>
       <div class="confirmation-actions">
         <CancelButton :label="cancelLabel" :disabled="busy" @click="emit('cancel')" />
-        <button
-          class="ui-action"
-          :data-accent="danger ? 'pyro' : 'anemo'"
+        <UiButton
+          :tone="danger ? 'danger' : 'primary'"
           :disabled="busy"
           @click="emit('confirm')"
-        >{{ confirmLabel }}</button>
+        >{{ confirmLabel }}</UiButton>
       </div>
     </template>
   </WorkbenchDialog>

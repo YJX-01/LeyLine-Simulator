@@ -7,6 +7,7 @@ import AccountListDialog from './settings/AccountListDialog.vue';
 import AccountProfileCard from './settings/AccountProfileCard.vue';
 import ConfirmationDialog from '../../shared/ui/ConfirmationDialog.vue';
 import ImportActions from '../../shared/ui/ImportActions.vue';
+import UiBadge from '../../shared/ui/UiBadge.vue';
 import WorkspacePageLayout from '../../shared/ui/WorkspacePageLayout.vue';
 import WorkbenchDialog from '../../shared/ui/WorkbenchDialog.vue';
 import {
@@ -347,18 +348,18 @@ function confirmRepairSets() {
       @request-delete="deleteTargetId = $event"
     />
 
-    <section class="ui-panel-section workspace-page-stack workspace-page-stack--lg" aria-label="全部账号备份">
+    <section class="ui-panel-section ui-stack" data-gap="xl" aria-label="全部账号备份">
       <header class="workspace-page-section-head">
-        <div class="workspace-page-row">
+        <div class="ui-cluster">
           <h3>全部账号</h3>
-          <span class="workspace-page-chip">共 {{ accountStore.sortedProfiles.length }} 个账号</span>
-          <span class="workspace-page-chip">{{ allTotals.characters }} 位角色</span>
-          <span class="workspace-page-chip">{{ allTotals.artifacts }} 件圣遗物</span>
-          <span class="workspace-page-chip">{{ allTotals.teams }} 支队伍</span>
-          <span class="workspace-page-chip">{{ formatByteSize(accountStore.totalBytes) }}</span>
+          <UiBadge tone="neutral">共 {{ accountStore.sortedProfiles.length }} 个账号</UiBadge>
+          <UiBadge tone="neutral">{{ allTotals.characters }} 位角色</UiBadge>
+          <UiBadge tone="neutral">{{ allTotals.artifacts }} 件圣遗物</UiBadge>
+          <UiBadge tone="neutral">{{ allTotals.teams }} 支队伍</UiBadge>
+          <UiBadge tone="neutral">{{ formatByteSize(accountStore.totalBytes) }}</UiBadge>
         </div>
       </header>
-      <div class="workspace-page-row">
+      <div class="ui-cluster">
         <button type="button" class="ui-action" data-accent="anemo" :disabled="isBusy" @click="handleOpenImport">导入账号</button>
         <button type="button" class="ui-action soft" data-accent="anemo" :disabled="isBusy" @click="handleExportAll">导出全部账号</button>
         <button type="button" class="ui-action" data-accent="pyro" :disabled="isBusy" @click="modal = 'clear-all'">清空全部账号</button>
@@ -387,7 +388,7 @@ function confirmRepairSets() {
       <EnkaImport ref="enkaImport" @imported="modal = ''" @close="modal = ''" />
       <template #footer>
         <ImportActions
-          tone="electro"
+          tone="special"
           :label="enkaImport?.confirmLabel"
           :ready="enkaImport?.canConfirm"
           :show-confirm="!!enkaImport?.hasPreview"
@@ -402,7 +403,7 @@ function confirmRepairSets() {
       <MonaImport ref="monaImport" automatic @imported="modal = ''" />
       <template #footer>
         <ImportActions
-          tone="hydro"
+          tone="info"
           :label="monaImport?.confirmLabel"
           :ready="monaImport?.canConfirm"
           :show-confirm="!!monaImport?.hasPreview"
@@ -414,7 +415,7 @@ function confirmRepairSets() {
     </WorkbenchDialog>
 
     <WorkbenchDialog v-if="modal === 'repair' && repairPreview" title="核对已导入套装" @close="modal = ''">
-      <div class="workspace-page-stack">
+      <div class="ui-stack">
         <p v-for="update in repairPreview.updates" :key="update.item.id">{{ update.item.mona?.sourceSetName }} → {{ update.item.name }}</p>
         <p v-for="message in repairPreview.skipped" :key="message">{{ message }}</p>
         <p v-if="!repairPreview.updates.length">没有可以直接补全的物品。</p>

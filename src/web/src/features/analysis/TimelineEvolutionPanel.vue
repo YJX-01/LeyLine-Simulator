@@ -75,7 +75,7 @@ const chartOption = computed(() => {
         <ChoiceGroup
           joined
           small
-          tone="anemo"
+          tone="primary"
           label="时间演进视图"
           :model-value="view"
           :options="viewOptions"
@@ -84,7 +84,7 @@ const chartOption = computed(() => {
         <ChoiceGroup
           joined
           small
-          tone="hydro"
+          tone="info"
           label="分组方式"
           :model-value="groupBy"
           :options="groupOptions"

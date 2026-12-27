@@ -222,7 +222,7 @@ function jumpToDustSingle(pieceId: string) {
             <ChoiceGroup
               joined
               small
-              tone="anemo"
+              tone="primary"
               label="启圣之尘保底档位"
               :model-value="guaranteeTier"
               :options="guaranteeOptions"
@@ -234,7 +234,7 @@ function jumpToDustSingle(pieceId: string) {
             <ChoiceGroup
               joined
               small
-              tone="hydro"
+              tone="info"
               label="排行数量上限"
               :model-value="rankTopN"
               :options="rankTopNOptions"
@@ -270,7 +270,7 @@ function jumpToDustSingle(pieceId: string) {
             <ChoiceGroup
               joined
               small
-              tone="hydro"
+              tone="info"
               label="启圣之尘分析模式"
               :model-value="dustMode"
               :options="dustModeOptions"
@@ -282,7 +282,7 @@ function jumpToDustSingle(pieceId: string) {
             <ChoiceGroup
               joined
               small
-              tone="anemo"
+              tone="primary"
               label="启圣之尘保底档位"
               :model-value="guaranteeTier"
               :options="guaranteeOptions"
@@ -311,7 +311,7 @@ function jumpToDustSingle(pieceId: string) {
               <ChoiceGroup
                 joined
                 small
-                tone="electro"
+                tone="special"
                 label="初始词条数判定"
                 :model-value="initialLinesChoice"
                 :options="initialLinesOptions"
@@ -357,7 +357,7 @@ function jumpToDustSingle(pieceId: string) {
               <ChoiceGroup
                 joined
                 small
-                tone="anemo"
+                tone="primary"
                 label="全库扫描套装约束"
                 :model-value="rankSetMode"
                 :options="rankSetConstraintOptions"
@@ -369,7 +369,7 @@ function jumpToDustSingle(pieceId: string) {
               <ChoiceGroup
                 joined
                 small
-                tone="hydro"
+                tone="info"
                 label="排行数量上限"
                 :model-value="rankTopN"
                 :options="rankTopNOptions"

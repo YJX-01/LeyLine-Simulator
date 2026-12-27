@@ -130,7 +130,7 @@ function runUpgrade() {
           <ChoiceGroup
             joined
             small
-            tone="hydro"
+            tone="info"
             label="胚子部位筛选"
             :model-value="upgradeSlotFilter"
             :options="upgradeSlotOptions"
@@ -142,7 +142,7 @@ function runUpgrade() {
           <ChoiceGroup
             joined
             small
-            tone="anemo"
+            tone="primary"
             label="胚子强化达标阈值"
             :model-value="upgradeTargetRatio"
             :options="upgradeTargetOptions"

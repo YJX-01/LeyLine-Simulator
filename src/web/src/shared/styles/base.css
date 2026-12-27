@@ -1,11 +1,14 @@
-@layer tokens, base, primitives, components, domains;
-
 @layer base {
   :root {
     --font-ui: 'Microsoft YaHei', 'Microsoft YaHei UI', sans-serif;
     font-family: var(--font-ui);
     color: var(--ink);
-    background: var(--neutral-canvas);
+    background: var(--surface-subtle);
+  }
+
+  /* Reserve document scrollbar space so changing libraries never shifts columns. */
+  html {
+    scrollbar-gutter: stable;
   }
 
   body {
@@ -50,5 +53,341 @@
     clip-path: inset(50%);
     white-space: nowrap;
     border: 0;
+  }
+
+  /* Shared controls inherit the reviewed character/artifact editor language. */
+  .workspace-design {
+    font-size: var(--font-body);
+  }
+
+  .workspace-design h1,
+  .workspace-design h2,
+  .workspace-design h3,
+  .workspace-design p {
+    margin: 0;
+  }
+
+  .workspace-design h1 {
+    font-size: var(--font-title);
+    font-weight: 700;
+  }
+
+  .workspace-design h2 {
+    font-size: var(--font-dialog);
+    font-weight: 700;
+  }
+
+  .workspace-design h3 {
+    font-size: var(--font-control);
+    font-weight: 700;
+  }
+
+  .workspace-design p {
+    font-size: var(--font-body);
+    line-height: 1.7;
+  }
+
+  .workspace-design small {
+    font-size: var(--font-body);
+  }
+
+  .workspace-design label {
+    display: grid;
+    gap: 7px;
+    font-size: var(--font-body);
+  }
+
+  .workspace-design a {
+    color: var(--link-ink);
+    text-decoration: none;
+  }
+
+  .workspace-design code {
+    font-family: var(--font-ui);
+  }
+
+  .workspace-design svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.55;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .workspace-design section {
+    padding: 0;
+    background: none;
+    border-radius: 0;
+  }
+
+  .workspace-design aside {
+    line-height: normal;
+  }
+
+  .workspace-design button {
+    font: inherit;
+    font-weight: 500;
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--button-border-color, var(--line));
+    border-radius: var(--control-radius);
+    color: var(--ink);
+    background: var(--surface-raised);
+  }
+
+  .workspace-design :where(button:not([class])) {
+    height: var(--control-height-lg);
+    min-height: var(--control-height-lg);
+    padding: 0 var(--space-5);
+  }
+
+  .workspace-design :where(summary) {
+    min-height: var(--control-height-md);
+    cursor: pointer;
+  }
+
+  .workspace-design button:disabled {
+    opacity: 0.48;
+    cursor: default;
+  }
+
+  .workspace-design button:not(:disabled):not(:where([data-card-action], .card-detail-target, .card-action-trigger, .card-replace-target, .replace-portrait)):hover {
+    --button-border-color: var(--button-hover-border, var(--primary-primary));
+    border-color: var(--button-border-color);
+  }
+
+  .workspace-design :where(button, a, input, select, textarea, summary):focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  .workspace-design :where(input:not([type=checkbox]):not([type=radio]), select, textarea):focus-visible {
+    outline-offset: -2px;
+  }
+
+  .workspace-design :where(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]), select, textarea) {
+    box-sizing: border-box;
+    min-width: 0;
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: var(--control-radius);
+    color: var(--ink);
+    background: var(--surface-raised);
+    font-weight: 700;
+    font-size: var(--font-control);
+  }
+
+  .workspace-design :where(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]), select) {
+    height: var(--control-height);
+    min-height: var(--control-height);
+    padding: 0 10px;
+    line-height: normal;
+  }
+
+  .workspace-design textarea {
+    padding: 10px;
+    min-height: 120px;
+    line-height: 1.6;
+  }
+
+  .workspace-design :where(input[type=checkbox], input[type=radio]) {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--primary-deep);
+  }
+
+  .workspace-design :where(button, a, input, select, summary) {
+    touch-action: manipulation;
+  }
+
+  /* Flat Celtic-inspired scrollbars. Standard properties stay inside @supports so Chromium retains ::-webkit-scrollbar. */
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background:
+      url('../../../../../assets/ui/ornaments/celtic-scrollbar-track.svg') center top repeat-y,
+      var(--scrollbar-track);
+    border-left: 1px solid var(--scrollbar-border);
+  }
+
+  ::-webkit-scrollbar-track:horizontal {
+    background:
+      url('../../../../../assets/ui/ornaments/celtic-scrollbar-track-h.svg') left center repeat-x,
+      var(--scrollbar-track);
+    border-left: 0;
+    border-top: 1px solid var(--scrollbar-border);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: url('../../../../../assets/ui/ornaments/celtic-scrollbar-thumb.svg') center / 8px 22px no-repeat var(--scrollbar-thumb);
+    border: 2px solid transparent;
+    background-clip: padding-box;
+    border-radius: 6px;
+    min-height: 44px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: url('../../../../../assets/ui/ornaments/celtic-scrollbar-thumb.svg') center / 8px 22px no-repeat var(--scrollbar-thumb-hover);
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+
+  ::-webkit-scrollbar-thumb:active {
+    background: url('../../../../../assets/ui/ornaments/celtic-scrollbar-thumb.svg') center / 8px 22px no-repeat var(--scrollbar-thumb-active);
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+
+  ::-webkit-scrollbar-thumb:horizontal {
+    background: url('../../../../../assets/ui/ornaments/celtic-scrollbar-thumb-h.svg') center / 22px 8px no-repeat var(--scrollbar-thumb);
+    border: 2px solid transparent;
+    background-clip: padding-box;
+    border-radius: 6px;
+    min-width: 44px;
+    min-height: 0;
+  }
+
+  ::-webkit-scrollbar-thumb:horizontal:hover {
+    background: url('../../../../../assets/ui/ornaments/celtic-scrollbar-thumb-h.svg') center / 22px 8px no-repeat var(--scrollbar-thumb-hover);
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+
+  ::-webkit-scrollbar-thumb:horizontal:active {
+    background: url('../../../../../assets/ui/ornaments/celtic-scrollbar-thumb-h.svg') center / 22px 8px no-repeat var(--scrollbar-thumb-active);
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+
+  ::-webkit-scrollbar-button:double-button {
+    display: none;
+  }
+
+  ::-webkit-scrollbar-button:single-button:horizontal:decrement {
+    display: block;
+    width: 14px;
+    background: url('../../../../../assets/ui/ornaments/celtic-scrollbar-left.svg') center / 10px 10px no-repeat var(--scrollbar-track);
+    border-top: 1px solid var(--scrollbar-border);
+  }
+
+  ::-webkit-scrollbar-button:single-button:horizontal:increment {
+    display: block;
+    width: 14px;
+    background: url('../../../../../assets/ui/ornaments/celtic-scrollbar-right.svg') center / 10px 10px no-repeat var(--scrollbar-track);
+    border-top: 1px solid var(--scrollbar-border);
+  }
+
+  ::-webkit-scrollbar-button:single-button:horizontal:hover {
+    background-color: var(--scrollbar-button-hover);
+  }
+
+  ::-webkit-scrollbar-button:single-button:vertical:decrement {
+    display: block;
+    height: 14px;
+    background: url('../../../../../assets/ui/ornaments/celtic-scrollbar-up.svg') center / 10px 10px no-repeat var(--scrollbar-track);
+    border-left: 1px solid var(--scrollbar-border);
+  }
+
+  ::-webkit-scrollbar-button:single-button:vertical:increment {
+    display: block;
+    height: 14px;
+    background: url('../../../../../assets/ui/ornaments/celtic-scrollbar-down.svg') center / 10px 10px no-repeat var(--scrollbar-track);
+    border-left: 1px solid var(--scrollbar-border);
+  }
+
+  ::-webkit-scrollbar-button:single-button:vertical:hover {
+    background-color: var(--scrollbar-button-hover);
+  }
+
+  ::-webkit-scrollbar-corner {
+    background: var(--scrollbar-track);
+  }
+
+  .workspace-design .nav-groups::-webkit-scrollbar,
+  .buff-icons::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .workspace-design .nav-groups::-webkit-scrollbar-track,
+  .buff-icons::-webkit-scrollbar-track {
+    background: transparent;
+    border-left: 0;
+    box-shadow: none;
+  }
+
+  .workspace-design .nav-groups::-webkit-scrollbar-thumb {
+    background: var(--border-subtle);
+    border: 1px solid transparent;
+    background-clip: padding-box;
+    border-radius: var(--radius-sm);
+    min-height: 24px;
+    box-shadow: none;
+  }
+
+  .workspace-design .nav-groups::-webkit-scrollbar-thumb:hover {
+    background: var(--border-soft);
+    border: 1px solid transparent;
+    background-clip: padding-box;
+  }
+
+  .workspace-design .nav-groups::-webkit-scrollbar-thumb:active {
+    background: var(--border-strong);
+    border: 1px solid transparent;
+    background-clip: padding-box;
+  }
+
+  .buff-icons::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border: 1px solid transparent;
+    background-clip: padding-box;
+    border-radius: var(--radius-sm);
+    min-height: 24px;
+    box-shadow: none;
+  }
+
+  .buff-icons::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover);
+    border: 1px solid transparent;
+    background-clip: padding-box;
+  }
+
+  .buff-icons::-webkit-scrollbar-thumb:active {
+    background: var(--scrollbar-thumb-active);
+    border: 1px solid transparent;
+    background-clip: padding-box;
+  }
+
+  .workspace-design .nav-groups::-webkit-scrollbar-button,
+  .buff-icons::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    :root,
+    .workspace-design * {
+      scrollbar-color: var(--scrollbar-thumb-hover) var(--scrollbar-track);
+      scrollbar-width: auto;
+    }
+
+    .workspace-design .nav-groups,
+    .buff-icons {
+      scrollbar-width: thin;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .workspace-design *,
+    .workspace-design *::before,
+    .workspace-design *::after {
+      transition: none !important;
+      animation: none !important;
+      scroll-behavior: auto !important;
+    }
   }
 }

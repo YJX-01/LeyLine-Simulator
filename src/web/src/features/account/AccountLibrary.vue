@@ -133,7 +133,7 @@ defineExpose({ requestLeave });
       <EnkaImport ref="enkaImport" @imported="handleCharacterImported" @close="modal = ''" />
       <template #footer>
         <ImportActions
-          tone="electro"
+          tone="special"
           :label="enkaImport?.confirmLabel"
           :ready="enkaImport?.canConfirm"
           :show-confirm="!!enkaImport?.hasPreview"
@@ -147,7 +147,7 @@ defineExpose({ requestLeave });
       <MonaImport ref="monaImport" automatic @imported="modal = ''" />
       <template #footer>
         <ImportActions
-          tone="hydro"
+          tone="info"
           :label="monaImport?.confirmLabel"
           :ready="monaImport?.canConfirm"
           :show-confirm="!!monaImport?.hasPreview"

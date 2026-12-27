@@ -318,11 +318,11 @@ function resetFilters() {
       </section>
       <section>
         <h3>伤害来源</h3>
-        <ChoiceGroup :model-value="selectedOrigins" :options="originOptions" label="筛选伤害来源" tone="hydro" @update:model-value="selectedOrigins = $event as DamageOrigin[]" />
+        <ChoiceGroup :model-value="selectedOrigins" :options="originOptions" label="筛选伤害来源" tone="info" @update:model-value="selectedOrigins = $event as DamageOrigin[]" />
       </section>
       <section v-if="elementOptions.length > 1">
         <h3>元素属性</h3>
-        <ChoiceGroup :model-value="selectedElements" :options="elementOptions" label="筛选元素属性" tone="electro" @update:model-value="selectedElements = $event as string[]" />
+        <ChoiceGroup :model-value="selectedElements" :options="elementOptions" label="筛选元素属性" tone="special" @update:model-value="selectedElements = $event as string[]" />
       </section>
       <section>
         <h3>解锁状态</h3>

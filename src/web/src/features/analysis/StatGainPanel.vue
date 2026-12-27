@@ -240,7 +240,7 @@ const heatmapOption = computed(() => {
           v-if="canShowHeatmap"
           joined
           small
-          tone="electro"
+          tone="special"
           label="图表视图"
           :model-value="chartMode"
           :options="chartModeOptions"
@@ -250,7 +250,7 @@ const heatmapOption = computed(() => {
           v-if="hasMultiActor"
           joined
           small
-          tone="hydro"
+          tone="info"
           label="角色视角"
           :model-value="selectedView"
           :options="actorViewOptions"
@@ -259,7 +259,7 @@ const heatmapOption = computed(() => {
         <ChoiceGroup
           joined
           small
-          tone="anemo"
+          tone="primary"
           label="词条档位"
           :model-value="tier"
           :options="tierOptions"
@@ -269,7 +269,7 @@ const heatmapOption = computed(() => {
           v-if="!hideCritMode"
           joined
           small
-          tone="hydro"
+          tone="info"
           label="伤害口径"
           :model-value="critMode"
           :options="critModeOptions"

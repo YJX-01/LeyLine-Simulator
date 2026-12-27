@@ -1,8 +1,13 @@
 <script setup lang="ts">
 import WorkbenchDialog from './WorkbenchDialog.vue';
+import UiButton from './UiButton.vue';
 
 defineProps<{ busy?: boolean }>();
-const emit = defineEmits<{ save: []; continue: []; discard: [] }>();
+const emit = defineEmits<{
+  save: [];
+  continue: [];
+  discard: [];
+}>();
 </script>
 
 <template>
@@ -10,9 +15,9 @@ const emit = defineEmits<{ save: []; continue: []; discard: [] }>();
     <p class="ui-unsaved-message">保存后退出，还是放弃修改？</p>
     <template #footer>
       <div class="unsaved-actions">
-        <button class="ui-action" data-accent="anemo" :disabled="busy" @click="emit('save')">保存</button>
-        <button class="ui-action soft" data-accent="anemo" :disabled="busy" @click="emit('continue')">继续编辑</button>
-        <button class="ui-action" data-accent="pyro" :disabled="busy" @click="emit('discard')">放弃修改</button>
+        <UiButton tone="primary" :disabled="busy" @click="emit('save')">保存</UiButton>
+        <UiButton tone="primary" variant="soft" :disabled="busy" @click="emit('continue')">继续编辑</UiButton>
+        <UiButton tone="danger" :disabled="busy" @click="emit('discard')">放弃修改</UiButton>
       </div>
     </template>
   </WorkbenchDialog>

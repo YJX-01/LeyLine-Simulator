@@ -171,7 +171,7 @@ defineExpose({ openContext, openInspect, openPicker, closePicker });
     :options="[
       { id: 'details', label: '查看详情' },
       ...(equipmentView === 'showcase'
-        ? [{ id: 'import', label: '入库', accent: 'anemo' as const }]
+        ? [{ id: 'import', label: '入库', tone: 'primary' as const }]
         : [{ id: 'replace', label: '替换' }, { id: 'remove', label: '卸下', danger: true }]),
     ]"
     @close="equipmentMenu = undefined"

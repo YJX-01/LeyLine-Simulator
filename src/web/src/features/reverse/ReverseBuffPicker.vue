@@ -318,7 +318,7 @@ function cardValueTone(card: CalculatorBuffCard) {
           <ChoiceGroup
             joined
             small
-            :tone="effectiveState(card) === 'on' ? 'anemo' : effectiveState(card) === 'off' ? 'electro' : 'hydro'"
+            :tone="effectiveState(card) === 'on' ? 'primary' : effectiveState(card) === 'off' ? 'special' : 'info'"
             :label="`${buffDisplayName(card.primary)}状态`"
             :model-value="effectiveState(card)"
             :options="stateOptions"

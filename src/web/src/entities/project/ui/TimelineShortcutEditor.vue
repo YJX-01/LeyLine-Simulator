@@ -119,7 +119,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKeydown, tru
           joined
           small
           label="时间轴快捷键开关"
-          tone="anemo"
+          tone="primary"
           :model-value="preferences.timelineShortcuts.enabled ? 'on' : 'off'"
           :options="[{ value: 'on', label: '开启' }, { value: 'off', label: '关闭' }]"
           @update:model-value="preferences.timelineShortcuts.enabled = $event === 'on'"
@@ -131,7 +131,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKeydown, tru
           joined
           small
           label="按钮显示快捷键框"
-          tone="hydro"
+          tone="info"
           :model-value="preferences.timelineShortcuts.showBadges ? 'on' : 'off'"
           :options="[{ value: 'on', label: '显示' }, { value: 'off', label: '隐藏' }]"
           @update:model-value="preferences.timelineShortcuts.showBadges = $event === 'on'"

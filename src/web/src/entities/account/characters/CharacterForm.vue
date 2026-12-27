@@ -198,7 +198,7 @@ defineExpose({ prepare, reset, canSave, draftBuild, rollBasis, getRollBasis });
               }))"
               label="武器精炼"
               joined
-              tone="hydro"
+              tone="info"
               :disabled="showcase || !weaponId"
               @update:model-value="refinement = Number($event)"
             />

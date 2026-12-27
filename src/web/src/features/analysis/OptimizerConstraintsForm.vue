@@ -57,7 +57,7 @@ function readInputValue(event: Event): string {
       <ChoiceGroup
         joined
         small
-        tone="anemo"
+        tone="primary"
         label="套装限定模式"
         :model-value="setMode"
         :options="setModeOptions"

@@ -14,6 +14,7 @@ import TimelineEvolutionPanel from './TimelineEvolutionPanel.vue';
 import WorkspacePageLayout from '../../shared/ui/WorkspacePageLayout.vue';
 import LibraryEmptyState from '../../shared/ui/LibraryEmptyState.vue';
 import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
+import UiBanner from '../../shared/ui/UiBanner.vue';
 import { useErrorToast } from '../../shared/ui/use-error-toast';
 import type { AnalysisSourceKind } from '../../entities/project/analysis/types';
 import { useAnalysisPanelOrder } from './panel-order';
@@ -134,7 +135,7 @@ watch([analysisSource, timelineScope, () => timelineSummary.value?.recordIds.joi
         <ChoiceGroup
           joined
           small
-          tone="anemo"
+          tone="primary"
           label="分析来源"
           :model-value="analysisSource"
           :options="sourceOptions"
@@ -188,7 +189,7 @@ watch([analysisSource, timelineScope, () => timelineSummary.value?.recordIds.joi
     </template>
 
     <template v-if="actionFeedback?.kind === 'success'" #status>
-      <p class="workspace-page-notice" data-testid="analysis-status-notice" role="status">{{ actionFeedback.text }}</p>
+      <UiBanner variant="status" as="p" tone="primary" data-testid="analysis-status-notice" role="status">{{ actionFeedback.text }}</UiBanner>
     </template>
 
     <p v-if="!isTimelineSource && loadingSaved && !activeDocument" class="library-page-status" role="status">正在读取…</p>
@@ -221,7 +222,7 @@ watch([analysisSource, timelineScope, () => timelineSummary.value?.recordIds.joi
         @action="emit('navigate-timeline')"
       />
       <template v-else>
-        <div v-if="viewMode === 'visualization'" class="workspace-page-stack">
+        <div v-if="viewMode === 'visualization'" class="ui-stack" data-gap="lg">
           <AnalysisPreviewBanner
             v-if="activePreviewCandidate"
             :candidate="activePreviewCandidate"
@@ -328,7 +329,7 @@ watch([analysisSource, timelineScope, () => timelineSummary.value?.recordIds.joi
         :damage-visual="activeDamageVisual"
       />
 
-      <div v-if="viewMode === 'visualization'" class="workspace-page-stack">
+      <div v-if="viewMode === 'visualization'" class="ui-stack" data-gap="lg">
         <AnalysisPreviewBanner
           v-if="previewCandidate"
           :candidate="previewCandidate.candidate"

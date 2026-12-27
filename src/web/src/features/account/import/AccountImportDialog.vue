@@ -89,7 +89,7 @@ function handleConfirm() {
       </ul>
     </div>
     <template #footer>
-      <ImportActions tone="anemo" :label="importConfirmLabel" :ready="true" :busy="busy" @cancel="emit('close')" @confirm="handleConfirm" />
+      <ImportActions tone="primary" :label="importConfirmLabel" :ready="true" :busy="busy" @cancel="emit('close')" @confirm="handleConfirm" />
     </template>
   </WorkbenchDialog>
 </template>

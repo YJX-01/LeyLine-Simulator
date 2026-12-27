@@ -10,7 +10,7 @@ const props = defineProps<{
     label: string;
     danger?: boolean;
     disabled?: boolean;
-    accent?: 'anemo';
+    tone?: 'primary';
   }[];
 }>();
 
@@ -112,7 +112,7 @@ onBeforeUnmount(() => {
         role="menuitem"
         :disabled="option.disabled"
         :data-action="option.id"
-        :class="{ danger: option.danger, positive: option.accent === 'anemo' }"
+        :class="{ danger: option.danger, positive: option.tone === 'primary' }"
         @click="emit('select', option.id)"
       >{{ option.label }}</button>
     </div>

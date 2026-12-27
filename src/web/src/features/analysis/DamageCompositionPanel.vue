@@ -224,7 +224,7 @@ const showDimensionSwitch = computed(() =>
           v-if="isMultiHit"
           joined
           small
-          tone="anemo"
+          tone="primary"
           label="构成视图"
           :model-value="multiView"
           :options="multiViewOptions"
@@ -234,7 +234,7 @@ const showDimensionSwitch = computed(() =>
           v-else-if="singleViewOptions.length > 1"
           joined
           small
-          tone="anemo"
+          tone="primary"
           label="单段构成视图"
           :model-value="singleView"
           :options="singleViewOptions"
@@ -244,7 +244,7 @@ const showDimensionSwitch = computed(() =>
           v-if="showDimensionSwitch"
           joined
           small
-          tone="hydro"
+          tone="info"
           label="统计维度"
           :model-value="dimension"
           :options="dimensionOptions"
@@ -254,7 +254,7 @@ const showDimensionSwitch = computed(() =>
           v-if="!isMultiHit && singleView !== 'sankey' && singleZoneOptions.length > 1"
           joined
           small
-          tone="hydro"
+          tone="info"
           label="拆解乘区"
           :model-value="selectedZoneId"
           :options="singleZoneOptions"

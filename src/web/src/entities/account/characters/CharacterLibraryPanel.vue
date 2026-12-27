@@ -370,7 +370,7 @@ defineExpose({ requestLeave, showImportedCharacter });
             <StatusBadge
               v-if="entry.showcase"
               label="展柜"
-              tone="electro"
+              tone="special"
               state="complete"
               description="有独立展柜快照"
               accessible-name="有展柜信息"

@@ -50,7 +50,7 @@ const modifiedCount = computed(() =>
           joined
           small
           label="时间轴快捷键响应开关"
-          tone="anemo"
+          tone="primary"
           :model-value="preferences.timelineShortcuts.enabled ? 'on' : 'off'"
           :options="[{ value: 'on', label: '开启' }, { value: 'off', label: '关闭' }]"
           @update:model-value="preferences.timelineShortcuts.enabled = $event === 'on'"
@@ -63,7 +63,7 @@ const modifiedCount = computed(() =>
           joined
           small
           label="按钮快捷键框显示开关"
-          tone="hydro"
+          tone="info"
           :model-value="preferences.timelineShortcuts.showBadges ? 'on' : 'off'"
           :options="[{ value: 'on', label: '显示' }, { value: 'off', label: '隐藏' }]"
           @update:model-value="preferences.timelineShortcuts.showBadges = $event === 'on'"
