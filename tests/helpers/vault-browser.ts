@@ -41,13 +41,11 @@ function summarizeRecord(record: FullAccountRecord): AccountSummaryCounts {
     Boolean(entry.build || entry.showcase || Object.keys(entry.equipment).length > 0)
     || extras.loadouts.some(item =>
       item.accountId === account.id && item.characterId === entry.id && Boolean(item.snapshot.characters[0]?.build)));
-  let readyCharacters = 0;
   let showcaseCharacters = 0;
   let lastShowcaseSyncAt: string | undefined;
   let lastSyncMs = -Infinity;
 
   for (const character of visibleCharacters) {
-    if (character.build?.weapon) readyCharacters += 1;
     if (character.showcase) {
       showcaseCharacters += 1;
       const parsed = Date.parse(character.showcase.fetchedAt);
@@ -93,7 +91,6 @@ function summarizeRecord(record: FullAccountRecord): AccountSummaryCounts {
 
   return {
     characters: visibleCharacters.length,
-    readyCharacters,
     showcaseCharacters,
     configurations,
     artifacts,

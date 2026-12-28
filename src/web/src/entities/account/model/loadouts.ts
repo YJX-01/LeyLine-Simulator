@@ -11,7 +11,6 @@ import metadata from 'virtual:leyline-display/character-effective-stats';
 import { syncBuildBuiltinDefinitions } from '../../combat/project/hydration';
 import {
   accountSlotLabels,
-  accountSlots,
   cloneAccount,
   equipArtifact,
   parseAccount,
@@ -45,13 +44,6 @@ interface SavedConfiguration {
   accountId: string;
   characterId: string;
   snapshot: LocalAccount;
-}
-
-export function localConfigurationComplete(account: LocalAccount, character: AccountCharacter): boolean {
-  return !!character.build?.weapon && accountSlots.every(slot => {
-    const item = account.artifacts.find(item => item.id === character.equipment[slot]);
-    return item?.slot === slot && !!item.real && !item.mona?.setIdentityPending;
-  });
 }
 
 /** References existing local objects only; public showcase equipment is never inferred as inventory. */

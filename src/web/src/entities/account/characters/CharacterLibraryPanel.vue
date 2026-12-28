@@ -8,7 +8,6 @@ import {
   effectiveRollBreakdown,
   hasLocalConfiguration,
   hasCharacterInformation,
-  localConfigurationComplete as configurationReady,
 } from '../model/loadouts';
 import { teamArtifactEntries, teamMemberName, type TeamMember } from '../model/team-members';
 import { characterListGroup, releaseMetadata, compareReleaseNewest, loadAccountGameData } from '../../../shared/lib/catalog-release';
@@ -275,9 +274,6 @@ const galleryEntries = computed(() => {
     ...entry,
     presetId: '',
     galleryKey: entry.id,
-    ready: props.pickMembers || props.pickShowcase
-      ? entry.build?.artifacts.length === accountSlots.length
-      : configurationReady(account.value, entry),
     artifacts: props.pickMembers || props.pickShowcase
       ? teamArtifactEntries(entry.build).flatMap(slot => slot.item ?? [])
       : Object.keys(entry.equipment).length
@@ -305,18 +301,6 @@ function showImportedCharacter(id: string) {
     const index = visibleCharacters.value.findIndex(entry => entry.id === id);
     if (index >= 0) browse.pagination.page.value = Math.floor(index / characterPageSize.value) + 1;
   });
-}
-
-function badgeDescription(ready: boolean) {
-  if (props.pickShowcase || props.pickMembers) {
-    return ready ? '配装快照的培养资料和五件圣遗物齐全' : '配装快照的培养资料或圣遗物尚未齐全';
-  }
-  return ready ? '培养资料与五个部位的本地实物配置齐全' : '本地培养资料或五个部位的实物配置尚未齐全';
-}
-
-function badgeAccessibleName(ready: boolean) {
-  const prefix = props.pickShowcase ? '展柜配置' : props.pickMembers ? '队员配置' : '本地配置';
-  return `${prefix}${ready ? '就绪' : '缺失'}`;
 }
 
 defineExpose({ requestLeave, showImportedCharacter });
@@ -377,15 +361,8 @@ defineExpose({ requestLeave, showImportedCharacter });
         @keydown="openCharacterMenuKey($event, entry.id)"
       >
         <span class="character-card-header">
-          <span class="character-card-status">
+          <span v-if="entry.showcase" class="character-card-status">
             <UiStatusBadge
-              :label="entry.ready ? '就绪' : '缺失'"
-              :state="entry.ready ? 'complete' : 'missing'"
-              :description="badgeDescription(entry.ready)"
-              :accessible-name="badgeAccessibleName(entry.ready)"
-            />
-            <UiStatusBadge
-              v-if="entry.showcase"
               label="展柜"
               tone="special"
               state="complete"

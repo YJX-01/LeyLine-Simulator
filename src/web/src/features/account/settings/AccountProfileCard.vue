@@ -73,9 +73,7 @@ const assetTiles = computed<{ id: LibraryTarget; label: string; count: number; d
     id: 'characters',
     label: '角色',
     count: props.summary.characters,
-    detail: props.summary.characters
-      ? `${props.summary.readyCharacters} 就绪${props.summary.showcaseCharacters ? ` ${props.summary.showcaseCharacters} 展柜` : ''}`
-      : undefined,
+    detail: props.summary.showcaseCharacters ? `${props.summary.showcaseCharacters} 展柜` : undefined,
   },
   { id: 'loadouts', label: '角色配置', count: props.summary.configurations },
   { id: 'artifacts', label: '圣遗物', count: props.summary.artifacts },

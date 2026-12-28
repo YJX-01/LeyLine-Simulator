@@ -1,7 +1,7 @@
 import { clonePlain } from '@leyline/engine';
 import type { StatKey } from '@leyline/schema';
 import { createAccount, parseAccount, type LocalAccount } from './account';
-import { hasCharacterInformation, hasLocalConfiguration, localConfigurationComplete } from './loadouts';
+import { hasCharacterInformation, hasLocalConfiguration } from './loadouts';
 import type { ArtifactCombination } from './artifact-combinations';
 import { detachAccountArtifact, detachArtifact } from './artifacts';
 import type { SavedTeam } from './team-members';
@@ -43,7 +43,6 @@ export interface FullAccountRecord {
 
 export interface AccountSummaryCounts {
   characters: number;
-  readyCharacters: number;
   showcaseCharacters: number;
   configurations: number;
   artifacts: number;
@@ -123,13 +122,11 @@ export function summarizeAccountRecord(record: {
   const visibleCharacters = account.characters.filter(entry =>
     hasCharacterInformation(entry) || extras.loadouts.some(item =>
       item.accountId === account.id && item.characterId === entry.id && hasLocalConfiguration(item.snapshot.characters[0])));
-  let readyCharacters = 0;
   let showcaseCharacters = 0;
   let lastShowcaseSyncAt: string | undefined;
   let lastSyncMs = -Infinity;
 
   for (const character of visibleCharacters) {
-    if (localConfigurationComplete(account, character)) readyCharacters++;
     if (character.showcase) {
       showcaseCharacters++;
       const parsed = Date.parse(character.showcase.fetchedAt);
@@ -173,7 +170,6 @@ export function summarizeAccountRecord(record: {
 
   return {
     characters: visibleCharacters.length,
-    readyCharacters,
     showcaseCharacters,
     configurations,
     artifacts,
