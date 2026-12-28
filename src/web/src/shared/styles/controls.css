@@ -28,10 +28,6 @@
         visibility: hidden;
       }
 
-      & .nav-groups {
-        margin-top: var(--space-5);
-      }
-
       & .nav-group > button,
       & .sidebar-control {
         grid-template-columns: 36px minmax(0, 1fr);
@@ -47,7 +43,6 @@
         width: 0;
       }
 
-      & .sidebar-toggle svg,
       & .sidebar-edge-toggle svg {
         transform: rotate(180deg);
       }
@@ -201,10 +196,13 @@
 
   .nav-groups {
     flex: 1;
-    margin-top: var(--space-5);
     min-height: 0;
     overflow-y: auto;
     overflow-x: hidden;
+  }
+
+  .sidebar-top + .nav-groups {
+    margin-top: var(--space-5);
   }
 
   .nav-group > button,
@@ -325,7 +323,6 @@
     }
   }
 
-  .sidebar-toggle svg,
   .sidebar-edge-toggle svg {
     transition: transform 0.18s ease;
   }
@@ -393,7 +390,6 @@
     .workspace-design,
     .design-sidebar,
     .nav-label,
-    .sidebar-toggle svg,
     .sidebar-edge-toggle,
     .sidebar-edge-toggle svg {
       transition: none;

@@ -297,14 +297,12 @@ function confirmImportToInventory() {
           v-if="isTimelineSource"
           tone="info"
           variant="soft"
-          size="md"
           @click="emit('navigate-calculator')"
         >前往伤害计算</UiButton>
         <UiButton
           v-else
           tone="info"
           variant="soft"
-          size="md"
           @click="emit('navigate-timeline')"
         >前往时间轴</UiButton>
       </template>

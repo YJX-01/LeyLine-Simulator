@@ -20,8 +20,14 @@
     line-height: 1;
   }
 
+  .axis-page .workspace-page-toolbar-lead {
+    flex: 1 1 270px;
+  }
+
   .axis-page .axis-name-input {
-    width: min(100%, 210px);
+    flex: 0 1 210px;
+    width: 210px;
+    max-width: 100%;
     height: var(--control-height-md);
     min-height: var(--control-height-md);
     padding: 0 10px;
@@ -35,7 +41,9 @@
   }
 
   .axis-page .axis-status-hint {
-    max-width: min(100%, 28ch);
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 28ch;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

@@ -49,18 +49,18 @@ defineExpose({ focusFirstNav });
     :inert="narrow && !mobileOpen"
     @keydown.esc.prevent="emit('close-navigation')"
   >
-    <div class="sidebar-top">
+    <div v-if="narrow" class="sidebar-top">
       <button
         class="sidebar-control sidebar-toggle"
         data-testid="sidebar-toggle"
-        :aria-label="narrow ? '关闭导航' : collapsed ? '展开侧栏' : '收起侧栏'"
-        :title="narrow ? '关闭导航' : collapsed ? '展开侧栏' : '收起侧栏'"
-        :aria-expanded="narrow ? mobileOpen : !collapsed"
+        aria-label="关闭导航"
+        title="关闭导航"
+        :aria-expanded="mobileOpen"
         aria-controls="workspace-navigation"
         @click="emit('toggle-sidebar')"
       >
         <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="icons.collapse" /></svg>
-        <span class="nav-label">{{ narrow ? '关闭导航' : collapsed ? '展开侧栏' : '收起侧栏' }}</span>
+        <span class="nav-label">关闭导航</span>
       </button>
     </div>
     <div class="nav-groups">
@@ -112,7 +112,8 @@ defineExpose({ focusFirstNav });
   <button
     v-if="!narrow"
     class="sidebar-edge-toggle"
-    :aria-label="collapsed ? '展开侧栏（边缘按钮）' : '收起侧栏（边缘按钮）'"
+    data-testid="sidebar-toggle"
+    :aria-label="collapsed ? '展开侧栏' : '收起侧栏'"
     :title="collapsed ? '展开侧栏' : '收起侧栏'"
     :aria-expanded="!collapsed"
     aria-controls="workspace-navigation"

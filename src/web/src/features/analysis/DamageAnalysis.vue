@@ -110,7 +110,6 @@ watch([analysisSource, timelineScope, () => timelineSummary.value?.recordIds.joi
           v-if="viewMode === 'visualization'"
           variant="soft"
           tone="primary"
-          size="md"
           aria-haspopup="dialog"
           @click="layoutDialogOpen = true"
         >区块顺序</UiButton>

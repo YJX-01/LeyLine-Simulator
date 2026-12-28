@@ -88,7 +88,6 @@ function navigatePrimary() {
     <div class="workspace-page-toolbar-lead">
       <ChoiceGroup
         joined
-        small
         tone="primary"
         :label="sourceLabel"
         :model-value="context.analysisSource.value"
@@ -103,7 +102,6 @@ function navigatePrimary() {
         v-if="showSyncButton"
         variant="soft"
         tone="primary"
-        size="md"
         :title="syncTitle"
         @click="context.syncWithCalculator"
       >{{ syncLabel }}</UiButton>
@@ -111,7 +109,6 @@ function navigatePrimary() {
         v-if="showSavedButton"
         variant="soft"
         tone="info"
-        size="md"
         aria-haspopup="dialog"
         :title="savedTitle"
         @click="openSavedPicker"
@@ -119,7 +116,6 @@ function navigatePrimary() {
       <UiButton
         tone="primary"
         variant="solid"
-        size="md"
         @click="navigatePrimary"
       >{{ navigateLabel }}</UiButton>
     </div>
