@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
-import '../../../shared/styles/domain-account.css';
 import { accountSlots } from '../model/account';
 import {
   accountConfigurations,
@@ -37,6 +36,7 @@ import SortPanel from '../../../shared/ui/SortPanel.vue';
 import FilterActions from '../../../shared/ui/FilterActions.vue';
 import ContextMenu from '../../../shared/ui/ContextMenu.vue';
 import ConfirmationDialog from '../../../shared/ui/ConfirmationDialog.vue';
+import UiButton from '../../../shared/ui/UiButton.vue';
 
 const props = defineProps<{
   characterId?: string;
@@ -356,7 +356,7 @@ function confirmDelete() {
       @sort="sortOpen = true"
       @reset="resetConditions"
     />
-    <div v-if="!selectable" class="ui-control-row configuration-shortcuts">
+    <div v-if="!selectable" class="ui-cluster configuration-shortcuts" data-gap="md">
       <LibraryShortcuts
         :model-value="selectedRole ? [selectedRole] : []"
         label="按角色筛选"
@@ -364,8 +364,8 @@ function confirmDelete() {
         kind="characters"
         @update:model-value="configState.roleId = ''"
       >
-        <button
-          type="button"
+        <UiButton
+          variant="outline"
           class="configuration-role-picker"
           aria-label="选择角色"
           aria-haspopup="dialog"
@@ -383,7 +383,7 @@ function confirmDelete() {
           />
           <span class="ui-truncate">{{ selectedCharacter?.name ?? '选择角色' }}</span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-        </button>
+        </UiButton>
       </LibraryShortcuts>
       <ArtifactDensitySwitch v-model="configState.density" class="configuration-density" />
     </div>

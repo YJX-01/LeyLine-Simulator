@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, shallowRef, toRaw } from 'vue';
 import type { Project } from '@leyline/schema';
-import '../../../shared/styles/domain-account.css';
 import CharacterConfigurationCard from '../../account/characters/CharacterConfigurationCard.vue';
 import ConfirmationDialog from '../../../shared/ui/ConfirmationDialog.vue';
 import ContextMenu from '../../../shared/ui/ContextMenu.vue';
@@ -10,6 +9,7 @@ import EditorNameField from '../../../shared/ui/EditorNameField.vue';
 import FavoriteControl from '../../account/library/FavoriteControl.vue';
 import TeamMemberPicker, { type TeamMemberSource } from './TeamMemberPicker.vue';
 import TeamMemberSlots from './TeamMemberSlots.vue';
+import UiButton from '../../../shared/ui/UiButton.vue';
 import UnsavedChangesDialog from '../../../shared/ui/UnsavedChangesDialog.vue';
 import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
 import { useUnsavedChanges } from '../../../shared/ui/use-unsaved-changes';
@@ -268,12 +268,12 @@ function removeTeam() {
     <template #header-leading>
       <EditorActions :dirty="dirty" :can-save="canSave" :allow-save-as="!!original" :can-save-as="canSaveAs"
         @save="save()" @save-as="save(true)" @restore="restore" />
-      <button v-if="original" type="button" class="ui-action soft" data-size="md" data-accent="pyro" @click="deleting = true">删除</button>
+      <UiButton v-if="original" tone="danger" variant="soft" size="md" @click="deleting = true">删除</UiButton>
     </template>
     <template v-if="original" #header-trailing>
       <FavoriteControl label="设置队伍收藏" :level="original.favorite ?? 0" @change="setFavorite" />
     </template>
-    <form ref="form" class="team-form" @submit.prevent="canSave && save()">
+    <form ref="form" class="ui-stack" data-gap="xl" @submit.prevent="canSave && save()">
       <EditorNameField v-model="name" label="队伍名称" placeholder="输入队伍名称" :max-length="teamNameLimit" required
         :automatic="customName === undefined" :can-generate="!!members.length" @generate="customName = undefined" />
       <TeamMemberSlots

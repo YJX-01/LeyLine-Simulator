@@ -13,6 +13,7 @@ import { accountConfigurations, hasLocalConfiguration, characterLoadoutLabel } f
 import { buildRollBasis, type EffectiveRollBasis } from '../model/artifacts';
 import { useCharacterLoadoutsStore } from '../stores/character-loadouts';
 import DisclosureHeading from '../../../shared/ui/DisclosureHeading.vue';
+import UiButton from '../../../shared/ui/UiButton.vue';
 import ArtifactEquipmentGrid from '../artifacts/ArtifactEquipmentGrid.vue';
 import ComparisonPanel from '../artifacts/ComparisonPanel.vue';
 import EffectiveRollSummary from '../artifacts/EffectiveRollSummary.vue';
@@ -80,9 +81,9 @@ const comparisonOptions = computed(() =>
   <section class="detail-artifacts">
     <div class="inline-section-heading">
       <h3>圣遗物</h3>
-      <div class="ui-panel-controls">
-        <button v-if="equipmentView === 'local'" class="ui-action soft" data-size="md" data-accent="hydro" @click="emit('open-combination-picker')">应用组合</button>
-        <button class="ui-action soft" data-size="md" :data-accent="equipmentView === 'showcase' ? 'electro' : 'anemo'" @click="emit('save-combination')">保存组合</button>
+      <div class="ui-cluster" data-gap="md">
+        <UiButton v-if="equipmentView === 'local'" variant="soft" size="md" tone="info" @click="emit('open-combination-picker')">应用组合</UiButton>
+        <UiButton variant="soft" size="md" :tone="equipmentView === 'showcase' ? 'special' : 'primary'" @click="emit('save-combination')">保存组合</UiButton>
       </div>
     </div>
     <ArtifactEquipmentGrid
@@ -98,7 +99,7 @@ const comparisonOptions = computed(() =>
     />
   </section>
 
-  <section class="ui-section-stack effective-stat-picker" role="group" aria-label="有效词条">
+  <section class="ui-stack effective-stat-picker" role="group" aria-label="有效词条">
     <h3>有效词条</h3>
     <EffectiveRollSummary :basis="effectiveBasis" :items="[...equippedItems]" :selected-stats="[...effectiveStats]" selectable @toggle="emit('toggle-effective-stat', $event)" />
   </section>

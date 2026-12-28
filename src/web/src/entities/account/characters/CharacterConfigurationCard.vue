@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import '../../../shared/styles/domain-account.css';
 import type { Build, StatKey } from '@leyline/schema';
 import type { AccountArtifact, AccountSlot } from '../model/account';
 import type { EffectiveRollBasis } from '../model/artifacts';

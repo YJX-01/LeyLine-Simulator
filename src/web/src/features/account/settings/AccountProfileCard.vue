@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
-import '../../../shared/styles/domain-account.css';
+import { computed, ref, useId, watch } from 'vue';
 import type { LocalAccount } from '../../../entities/account/model/account';
 import {
   accountNoteLimit,
@@ -10,6 +9,11 @@ import {
 import type { ProfileMetaPatch } from '../../../entities/account/model/vault-records';
 import type { VaultProfileIndex } from '../../../entities/account/storage/account-vault';
 import { useErrorToast } from '../../../shared/ui/use-error-toast';
+import UiBadge from '../../../shared/ui/UiBadge.vue';
+import UiBanner from '../../../shared/ui/UiBanner.vue';
+import UiButton from '../../../shared/ui/UiButton.vue';
+import UiField from '../../../shared/ui/UiField.vue';
+import UiPanel from '../../../shared/ui/UiPanel.vue';
 
 type LibraryTarget = 'characters' | 'loadouts' | 'artifacts' | 'combinations' | 'team';
 
@@ -43,6 +47,9 @@ const nameDraft = ref(props.account.name);
 const uidDraft = ref(props.account.uid ?? '');
 const noteDraft = ref(props.activeProfile?.meta.note ?? '');
 const fieldError = ref('');
+const nameId = useId();
+const uidId = useId();
+const noteId = useId();
 useErrorToast(fieldError);
 
 watch(
@@ -148,34 +155,31 @@ defineExpose({ clearFieldError });
 </script>
 
 <template>
-  <section class="ui-panel-section account-profile-section" aria-label="当前账号详情">
-    <header class="ui-panel-head">
-      <div class="ui-panel-title-group section-heading">
-        <h2>{{ account.name }}</h2>
-        <span class="ui-meta-pill">上次备份 {{ formatTimestamp(activeProfile?.meta.lastExportedAt) }}</span>
-        <span v-if="summary.lastShowcaseSyncAt" class="ui-meta-pill" data-tone="electro">展柜同步 {{ formatTimestamp(summary.lastShowcaseSyncAt) }}</span>
-        <span class="ui-meta-pill">{{ formatByteSize(activeProfile?.byteSize ?? 0) }}</span>
-      </div>
-      <div class="ui-panel-controls header-actions">
-        <button type="button" class="ui-action soft" data-accent="anemo" :disabled="busy" @click="emit('open-accounts')">
-          切换账号（{{ profileCount }}）
-        </button>
-        <button type="button" class="ui-action" data-accent="anemo" :disabled="busy" @click="emit('create-account')">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>新建账号
-        </button>
-      </div>
-    </header>
+  <UiPanel :title="account.name" class="account-profile-section" aria-label="当前账号详情">
+    <template #title-extra>
+      <UiBadge tone="neutral">上次备份 {{ formatTimestamp(activeProfile?.meta.lastExportedAt) }}</UiBadge>
+      <UiBadge v-if="summary.lastShowcaseSyncAt" tone="special">展柜同步 {{ formatTimestamp(summary.lastShowcaseSyncAt) }}</UiBadge>
+      <UiBadge tone="neutral">{{ formatByteSize(activeProfile?.byteSize ?? 0) }}</UiBadge>
+    </template>
+    <template #actions>
+      <UiButton tone="primary" variant="soft" :disabled="busy" @click="emit('open-accounts')">
+        切换账号（{{ profileCount }}）
+      </UiButton>
+      <UiButton tone="primary" :disabled="busy" @click="emit('create-account')">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>新建账号
+      </UiButton>
+    </template>
 
     <div class="account-profile-form">
-      <label>账号名称
-        <input v-model="nameDraft" class="ui-control" aria-label="账号名称" maxlength="160" @change="commitName" @keydown.enter.prevent="commitName">
-      </label>
-      <label>游戏 UID
-        <input v-model="uidDraft" class="ui-control" aria-label="账号游戏 UID" inputmode="numeric" maxlength="10" placeholder="9 至 10 位数字" @change="commitUid" @keydown.enter.prevent="commitUid">
-      </label>
-      <label>账号备注
-        <input v-model="noteDraft" class="ui-control" aria-label="账号备注" :maxlength="accountNoteLimit" placeholder="可选短备注" @change="commitNote" @keydown.enter.prevent="commitNote">
-      </label>
+      <UiField label="账号名称" :for-id="nameId">
+        <input :id="nameId" v-model="nameDraft" class="ui-control" aria-label="账号名称" maxlength="160" @change="commitName" @keydown.enter.prevent="commitName">
+      </UiField>
+      <UiField label="游戏 UID" :for-id="uidId">
+        <input :id="uidId" v-model="uidDraft" class="ui-control" aria-label="账号游戏 UID" inputmode="numeric" maxlength="10" placeholder="9 至 10 位数字" @change="commitUid" @keydown.enter.prevent="commitUid">
+      </UiField>
+      <UiField label="账号备注" :for-id="noteId">
+        <input :id="noteId" v-model="noteDraft" class="ui-control" aria-label="账号备注" :maxlength="accountNoteLimit" placeholder="可选短备注" @change="commitNote" @keydown.enter.prevent="commitNote">
+      </UiField>
     </div>
 
     <div class="asset-overview" aria-label="账号资产概览">
@@ -193,44 +197,44 @@ defineExpose({ clearFieldError });
       </button>
     </div>
 
-    <div v-if="summary.pendingMonaSets > 0 || summary.detachedReferences > 0" class="ui-status-banner maintenance-bar" data-tone="geo" role="status">
+    <UiBanner v-if="summary.pendingMonaSets > 0 || summary.detachedReferences > 0" tone="warning" class="maintenance-bar" role="status">
       <div v-if="summary.pendingMonaSets > 0" class="maintenance-item">
         <span>{{ summary.pendingMonaSets }} 件圣遗物套装待核对</span>
-        <button type="button" class="ui-action soft" data-accent="hydro" data-size="md" :disabled="checkingSets" @click="emit('inspect-mona-sets')">核对套装</button>
+        <UiButton tone="info" variant="soft" size="md" :disabled="checkingSets" @click="emit('inspect-mona-sets')">核对套装</UiButton>
       </div>
       <div v-if="summary.detachedReferences > 0" class="maintenance-item">
         <span>{{ summary.detachedReferences }} 处配装或组合引用未入库圣遗物</span>
-        <button type="button" class="ui-action soft" data-accent="anemo" data-size="md" @click="emit('navigate', 'loadouts')">查看配置</button>
+        <UiButton tone="primary" variant="soft" size="md" @click="emit('navigate', 'loadouts')">查看配置</UiButton>
       </div>
-    </div>
+    </UiBanner>
 
     <div class="account-operations" aria-label="当前账号操作">
       <div class="operation-row">
         <span class="operation-label">角色展柜</span>
-        <div class="ui-control-row">
-          <button type="button" class="ui-action soft" data-accent="electro" :disabled="busy" @click="emit('open-enka')">导入展柜</button>
+        <div class="ui-cluster">
+          <UiButton tone="special" variant="soft" :disabled="busy" @click="emit('open-enka')">导入展柜</UiButton>
         </div>
       </div>
       <div class="operation-row">
         <span class="operation-label">圣遗物库</span>
         <div class="operation-content">
-          <div class="ui-control-row">
-            <button type="button" class="ui-action soft" data-accent="hydro" :disabled="busy" @click="emit('open-mona')">导入圣遗物</button>
-            <button type="button" class="ui-action soft" data-accent="hydro" :disabled="busy || summary.artifacts === 0" @click="emit('export-mona', 'download')">导出圣遗物</button>
-            <button type="button" class="ui-action soft" data-accent="hydro" :disabled="busy || summary.artifacts === 0" aria-label="复制圣遗物" @click="emit('export-mona', 'copy')">{{ copiedMona ? '已复制' : '复制圣遗物' }}</button>
+          <div class="ui-cluster">
+            <UiButton tone="info" variant="soft" :disabled="busy" @click="emit('open-mona')">导入圣遗物</UiButton>
+            <UiButton tone="info" variant="soft" :disabled="busy || summary.artifacts === 0" @click="emit('export-mona', 'download')">导出圣遗物</UiButton>
+            <UiButton tone="info" variant="soft" :disabled="busy || summary.artifacts === 0" aria-label="复制圣遗物" @click="emit('export-mona', 'copy')">{{ copiedMona ? '已复制' : '复制圣遗物' }}</UiButton>
           </div>
           <p v-if="monaExportWarning" class="operation-warning" role="status">{{ monaExportWarning }}</p>
         </div>
       </div>
       <div class="operation-row">
         <span class="operation-label">当前账号</span>
-        <div class="ui-control-row">
-          <button type="button" class="ui-action soft" data-accent="anemo" :disabled="busy" @click="emit('export-account', account.id)">导出此账号</button>
-          <button type="button" class="ui-action soft" data-accent="anemo" :disabled="busy" @click="emit('clone-account', account.id)">复制此账号</button>
-          <button type="button" class="ui-action soft" data-accent="pyro" :disabled="busy" @click="emit('open-clear')">清空此账号</button>
-          <button type="button" class="ui-action soft" data-accent="pyro" :disabled="busy || profileCount <= 1" @click="emit('request-delete', account.id)">删除此账号</button>
+        <div class="ui-cluster">
+          <UiButton tone="primary" variant="soft" :disabled="busy" @click="emit('export-account', account.id)">导出此账号</UiButton>
+          <UiButton tone="primary" variant="soft" :disabled="busy" @click="emit('clone-account', account.id)">复制此账号</UiButton>
+          <UiButton tone="danger" variant="soft" :disabled="busy" @click="emit('open-clear')">清空此账号</UiButton>
+          <UiButton tone="danger" variant="soft" :disabled="busy || profileCount <= 1" @click="emit('request-delete', account.id)">删除此账号</UiButton>
         </div>
       </div>
     </div>
-  </section>
+  </UiPanel>
 </template>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive, watch } from 'vue';
-import '../../../shared/styles/domain-account.css';
+import CancelButton from '../../../shared/ui/CancelButton.vue';
+import UiButton from '../../../shared/ui/UiButton.vue';
 import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
 import type { AccountSummaryCounts, ClearAccountScope } from '../../../entities/account/model/account-bundle';
 
@@ -38,7 +39,7 @@ function handleConfirm() {
 
 <template>
   <WorkbenchDialog compact :title="`清空「${accountName}」`" @close="emit('close')">
-    <div class="clear-scope-dialog">
+    <div class="clear-scope-dialog ui-stack" data-gap="xl">
       <div class="clear-scope-list" role="group" aria-label="选择清空范围">
         <label class="clear-scope-item">
           <input v-model="clearScope.artifacts" type="checkbox">
@@ -65,8 +66,8 @@ function handleConfirm() {
         未同时清空角色时，仍在使用的圣遗物会转为未入库快照。
       </p>
       <div class="confirmation-actions">
-        <button type="button" class="ui-action soft" data-accent="pyro" :disabled="busy" @click="emit('close')">取消</button>
-        <button type="button" class="ui-action" data-accent="pyro" :disabled="busy || !canConfirmClear" @click="handleConfirm">确认清空</button>
+        <CancelButton :disabled="busy" @click="emit('close')" />
+        <UiButton tone="danger" :disabled="busy || !canConfirmClear" @click="handleConfirm">确认清空</UiButton>
       </div>
     </div>
   </WorkbenchDialog>

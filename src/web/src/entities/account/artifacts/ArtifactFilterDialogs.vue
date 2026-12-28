@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import '../../../shared/styles/domain-account.css';
 import type { AccountSlot } from '../model/account';
 import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
 import ChoiceGroup from '../../../shared/ui/ChoiceGroup.vue';
@@ -9,6 +8,7 @@ import FilterActions from '../../../shared/ui/FilterActions.vue';
 import SortPanel from '../../../shared/ui/SortPanel.vue';
 import FavoriteFilter from '../library/FavoriteFilter.vue';
 import ArtifactSetFilter from './ArtifactSetFilter.vue';
+import UiButton from '../../../shared/ui/UiButton.vue';
 
 interface StatChoice {
   stat: string;
@@ -126,17 +126,18 @@ function resetSort() {
       <section>
         <h3>强化等级</h3>
         <div class="artifact-level-filter">
-          <button type="button" :aria-pressed="!levelFilter.length" @click="emit('update:levelFilter', [])">全部</button>
+          <UiButton tone="primary" variant="outline" :pressed="!levelFilter.length" @click="emit('update:levelFilter', [])">全部</UiButton>
           <div class="artifact-level-presets" role="group" aria-label="常用强化等级">
-            <button
+            <UiButton
               v-for="level in ['16', '20']"
               :key="level"
-              type="button"
-              :aria-pressed="levelFilter.includes(level)"
+              tone="primary"
+              variant="outline"
+              :pressed="levelFilter.includes(level)"
               @click="toggleLevel(level)"
             >
               +{{ level }}
-            </button>
+            </UiButton>
           </div>
           <MultiSelectPicker
             class="all-levels"

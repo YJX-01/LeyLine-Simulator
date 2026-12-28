@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, nextTick, reactive, ref, shallowRef, watch } from 'vue';
-import '../../../shared/styles/domain-account.css';
 import FilterActions from '../../../shared/ui/FilterActions.vue';
 import FavoriteFilter from '../../account/library/FavoriteFilter.vue';
 import TeamCard from './TeamCard.vue';
@@ -10,6 +9,7 @@ import LibraryPagination from '../../account/library/LibraryPagination.vue';
 import LibraryToolbar from '../../../shared/ui/LibraryToolbar.vue';
 import SingleSelectPicker from '../../../shared/ui/SingleSelectPicker.vue';
 import SortPanel from '../../../shared/ui/SortPanel.vue';
+import UiButton from '../../../shared/ui/UiButton.vue';
 import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
 import { useErrorToast } from '../../../shared/ui/use-error-toast';
 import { useLibraryPagination } from '../../account/library/use-library-pagination';
@@ -164,9 +164,9 @@ function closeDeleted() {
       @reset="resetFilters(); resetSort()"
     >
       <template #actions>
-        <button type="button" class="ui-action library-primary-action" @click="activeTeam = 'new'">
+        <UiButton class="library-primary-action" @click="activeTeam = 'new'">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>新建队伍
-        </button>
+        </UiButton>
       </template>
     </LibraryToolbar>
     <LibraryListHeader
@@ -204,7 +204,6 @@ function closeDeleted() {
     />
     <LibraryPagination
       v-model:page="pagination.page.value"
-      class="team-pagination"
       :pages="pagination.pages.value"
       always
       position="底部"

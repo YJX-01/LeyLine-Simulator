@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { StatKey } from '@leyline/schema';
-import '../../../shared/styles/domain-account.css';
 import type { AccountArtifact } from '../model/account';
 import { effectiveRollBreakdown } from '../model/loadouts';
 import type { EffectiveRollBasis } from '../model/artifacts';

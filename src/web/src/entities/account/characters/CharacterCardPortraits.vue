@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import '../../../shared/styles/domain-account.css';
 import type { Build } from '@leyline/schema';
 import type { AccountArtifact } from '../model/account';
 import talentDisplay from 'virtual:leyline-display/character-talent-display';

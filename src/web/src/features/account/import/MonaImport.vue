@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref } from 'vue';
 import { loadCatalog, getArtifactMain } from '@leyline/game-data';
-import '../../../shared/styles/domain-account.css';
 import { useAccountStore } from '../../../entities/account/stores/account';
 import { previewMonaImport, confirmMonaImport, type MonaImportPreview } from './mona-import';
 import { localDataErrorLabel } from '../../../shared/lib/workbench-labels';
@@ -15,6 +14,7 @@ import LibraryListHeader from '../../../entities/account/library/LibraryListHead
 import ChoiceGroup from '../../../shared/ui/ChoiceGroup.vue';
 import LibraryPagination from '../../../entities/account/library/LibraryPagination.vue';
 import LibraryEmptyState from '../../../shared/ui/LibraryEmptyState.vue';
+import UiButton from '../../../shared/ui/UiButton.vue';
 
 const props = defineProps<{ automatic?: boolean }>();
 const emit = defineEmits<{ imported: [] }>();
@@ -57,10 +57,10 @@ const confirmText = computed(() => confirmLabel.value.replace('圣遗物', ''));
 const summary = computed(() =>
   preview.value
     ? [
-      { label: '新增', count: preview.value.additions.length, tone: 'hydro' },
+      { label: '新增', count: preview.value.additions.length, tone: 'info' },
       { label: '已存在', count: preview.value.duplicates, tone: 'neutral' },
-      { label: '跳过', count: preview.value.skipped.length, tone: 'geo' },
-      { label: '冲突', count: preview.value.conflicts.length, tone: 'pyro' },
+      { label: '跳过', count: preview.value.skipped.length, tone: 'warning' },
+      { label: '冲突', count: preview.value.conflicts.length, tone: 'danger' },
     ]
     : [],
 );
@@ -174,7 +174,7 @@ defineExpose({ hasPreview, canConfirm, confirmLabel, confirmText, confirm, busy 
 </script>
 
 <template>
-  <section class="mona-import import-flow" data-import-tone="hydro" aria-label="莫娜圣遗物导入">
+  <section class="mona-import import-flow" data-import-tone="info" aria-label="莫娜圣遗物导入">
     <p class="import-intro">导入莫娜社区版的圣遗物 JSON，核对后再加入库存。</p>
     <div class="file-entry import-entry">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H5v18h14V8Zm0 0v5h5M8 13h8M8 17h5" /></svg>
@@ -182,9 +182,9 @@ defineExpose({ hasPreview, canConfirm, confirmLabel, confirmText, confirm, busy 
         <strong>{{ filename || '选择圣遗物文件' }}</strong>
         <span>{{ filename ? '可更换文件，或重新预览。' : '选择莫娜导出的 JSON 文件。' }}</span>
       </div>
-      <button class="ui-action soft" data-accent="hydro" :disabled="busy" @click="fileInput?.click()">
+      <UiButton tone="info" variant="soft" :disabled="busy" @click="fileInput?.click()">
         {{ filename ? '更换文件' : '选择莫娜文件' }}
-      </button>
+      </UiButton>
     </div>
     <input
       ref="fileInput"
@@ -208,13 +208,13 @@ defineExpose({ hasPreview, canConfirm, confirmLabel, confirmText, confirm, busy 
         @input="filename = ''; invalidate()"
       />
     </label>
-    <div v-if="content.trim()" class="ui-control-row">
-      <button v-if="content.trim()" class="ui-action soft" data-accent="hydro" :disabled="busy" @click="inspect">
+    <div v-if="content.trim()" class="ui-cluster">
+      <UiButton tone="info" variant="soft" :disabled="busy" @click="inspect">
         {{ busy ? '检查中…' : '预览莫娜导入' }}
-      </button>
+      </UiButton>
     </div>
     <p v-if="busy" role="status">正在检查文件…</p>
-    <div v-if="preview" class="import-preview" aria-label="莫娜导入预览">
+    <div v-if="preview" class="ui-stack import-preview" data-gap="xl" aria-label="莫娜导入预览">
       <div ref="previewSummary" class="preview-counts" role="status" tabindex="-1" aria-label="导入结果汇总">
         <div v-for="item in summary" :key="item.label" :data-tone="item.count ? item.tone : 'neutral'">
           <strong>{{ item.label }} {{ item.count }} 件</strong>
@@ -248,8 +248,8 @@ defineExpose({ hasPreview, canConfirm, confirmLabel, confirmText, confirm, busy 
           <p v-for="(message, index) in preview.skipped" :key="index">{{ message }}</p>
         </div>
       </details>
-      <section class="preview-list" aria-label="待导入物品列表">
-        <div class="ui-panel-head">
+      <section class="ui-stack preview-list" aria-label="待导入物品列表">
+        <div class="ui-split">
           <h3>物品预览</h3>
           <ChoiceGroup
             v-if="preview.updates.length"
@@ -297,7 +297,7 @@ defineExpose({ hasPreview, canConfirm, confirmLabel, confirmText, confirm, busy 
           >
             <h4 class="preview-item-name">{{ item.name }}</h4>
             <ArtifactSummary :item="item" :account="store.account" :wearers="[]" />
-            <div class="ui-control-row preview-item-notes">
+            <div class="ui-cluster preview-item-notes">
               <span>{{ item.mona?.equippedBy ? `穿戴备注：${item.mona.equippedBy}` : '无穿戴备注' }}</span>
               <span v-if="item.mona?.omit" class="preview-omitted">原文件标记忽略</span>
             </div>

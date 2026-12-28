@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, toRaw, watch } from 'vue';
 import { storeToRefs } from 'pinia';
-import '../../../shared/styles/domain-account.css';
 import type { StatKey } from '@leyline/schema';
 import type { GameCatalog } from '@leyline/game-data';
 import {
@@ -30,6 +29,7 @@ import PreferredConfigurationButton from './PreferredConfigurationButton.vue';
 import CharacterDetailHeaderTools from './CharacterDetailHeaderTools.vue';
 import { unwrapReactivePlain } from '../../../shared/lib/clone-reactive';
 import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
+import UiButton from '../../../shared/ui/UiButton.vue';
 import UnsavedChangesDialog from '../../../shared/ui/UnsavedChangesDialog.vue';
 import CharacterForm from './CharacterForm.vue';
 import { useUnsavedChanges } from '../../../shared/ui/use-unsaved-changes';
@@ -446,8 +446,10 @@ defineExpose({ requestLeave });
           @keydown="configDialogs?.showPreferredMenu($event)"
           @contextmenu="configDialogs?.showPreferredMenu($event)"
         />
-        <button
-          type="button"
+        <UiButton
+          variant="outline"
+          size="md"
+          tone="info"
           class="configuration-title-button"
           :aria-label="`选择${character.name}配置`"
           :aria-description="draftLabel"
@@ -458,7 +460,7 @@ defineExpose({ requestLeave });
           @click="configurationPickerOpen = true"
         >
           <span class="ui-truncate">{{ draftLabel }}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-        </button>
+        </UiButton>
       </div>
     </template>
     <template #header-leading>

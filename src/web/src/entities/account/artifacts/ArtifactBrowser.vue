@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, shallowRef, watch } from 'vue';
 import type { StatKey } from '@leyline/schema';
-import '../../../shared/styles/domain-account.css';
 import {
   accountSlots,
   accountSlotLabels,
@@ -33,6 +32,7 @@ import LibraryPagination from '../library/LibraryPagination.vue';
 import LibraryListHeader from '../library/LibraryListHeader.vue';
 import ContextMenu from '../../../shared/ui/ContextMenu.vue';
 import ConfirmationDialog from '../../../shared/ui/ConfirmationDialog.vue';
+import UiButton from '../../../shared/ui/UiButton.vue';
 
 const props = defineProps<{
   slot?: AccountSlot;
@@ -321,7 +321,7 @@ watch(() => inventory.value.id, () => {
           <slot name="actions" />
         </template>
       </LibraryToolbar>
-      <div class="ui-control-row inventory-options">
+      <div class="ui-cluster inventory-options" data-gap="lg">
         <LibraryShortcuts
           v-if="!slot"
           v-model="slotFilter"
@@ -332,9 +332,15 @@ watch(() => inventory.value.id, () => {
           :mobile-columns="3"
           :options="slotOptions"
         />
-        <button v-if="activeFilters || query || slotFilter.length" class="inventory-reset" @click="resetFilters">
+        <UiButton
+          v-if="activeFilters || query || slotFilter.length"
+          tone="neutral"
+          variant="ghost"
+          class="inventory-reset"
+          @click="resetFilters"
+        >
           清除筛选
-        </button>
+        </UiButton>
         <ArtifactDensitySwitch
           v-if="!props.density"
           class="density-options"

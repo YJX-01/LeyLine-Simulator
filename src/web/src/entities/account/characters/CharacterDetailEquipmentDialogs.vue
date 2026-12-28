@@ -12,6 +12,7 @@ import { matchingInventoryArtifact, planShowcaseInventory } from '../model/artif
 import { useInventoryHistoryMerge } from '../library/use-inventory-mutations';
 import ConfirmationDialog from '../../../shared/ui/ConfirmationDialog.vue';
 import ContextMenu from '../../../shared/ui/ContextMenu.vue';
+import UiButton from '../../../shared/ui/UiButton.vue';
 import ArtifactPickerDialog from '../artifacts/ArtifactPickerDialog.vue';
 import ArtifactDetail from '../artifacts/ArtifactDetailDialog.vue';
 
@@ -187,7 +188,7 @@ defineExpose({ openContext, openInspect, openPicker, closePicker });
     @close="closeInspectedArtifact"
   >
     <template v-if="equipmentView === 'showcase'" #actions>
-      <button class="ui-action soft" data-size="md" data-accent="anemo" @click="requestShowcasePiece(inspectingSlot)">入库</button>
+      <UiButton variant="soft" size="md" tone="primary" @click="requestShowcasePiece(inspectingSlot)">入库</UiButton>
     </template>
   </ArtifactDetail>
 

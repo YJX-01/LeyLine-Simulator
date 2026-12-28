@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch, useId } from 'vue';
-import '../../../shared/styles/domain-account.css';
 import {artifactItemSchema,artifactMaxLevel,type ArtifactItem,type Build,type StatKey} from '@leyline/schema';
 import {
   accountSlots,
@@ -26,6 +25,8 @@ import CancelButton from '../../../shared/ui/CancelButton.vue';
 import NumberStepper from '../../../shared/ui/NumberStepper.vue';
 import StatPicker from './StatPicker.vue';
 import SingleSelectPicker from '../../../shared/ui/SingleSelectPicker.vue';
+import UiButton from '../../../shared/ui/UiButton.vue';
+import UiField from '../../../shared/ui/UiField.vue';
 import { maxSingleSubstatRolls } from '@leyline/engine';
 import {
   cycleUpgradeHistory,
@@ -37,7 +38,7 @@ import {
   snapSubstatValue,
 } from '../model/artifacts';
 const props=defineProps<{item?:AccountArtifact;inline?:boolean;targetAccount?:LocalAccount;details?:boolean}>();
-const emit=defineEmits<{close:[];dirtyChange:[dirty:boolean]}>(),store=useAccountStore(),levelInputId=useId(),originalAccount=props.targetAccount ?? store.account;
+const emit=defineEmits<{close:[];dirtyChange:[dirty:boolean]}>(),store=useAccountStore(),levelInputId=useId(),aliasInputId=useId(),originalAccount=props.targetAccount ?? store.account;
 const draft=ref<AccountArtifact>(props.item?unwrapReactivePlain(props.item):{id:crypto.randomUUID(),name:'',slot:'flower',attack:0,real:{id:'',setId:'',slot:'flower',rarity:5,level:20,mainStat:'hp',substats:[]}});
 if(!draft.value.real)draft.value.real={id:draft.value.id,setId:'',slot:draft.value.slot,rarity:5,level:20,mainStat:accountMainStats[draft.value.slot][0],substats:[]};
 type Sub=ArtifactItem['substats'][number];
@@ -295,8 +296,7 @@ defineExpose({prepare,reset});
           v-model="draft.real.setId"
           :options="availableSets"
         />
-        <div class="form-field">
-          <span>部位</span>
+        <UiField label="部位">
           <SingleSelectPicker
             :model-value="draft.slot"
             label="部位"
@@ -304,20 +304,18 @@ defineExpose({prepare,reset});
             :options="slotOptions"
             @update:model-value="draft.slot = $event as typeof draft.slot; changeSlot()"
           />
-        </div>
-        <div class="form-field">
-          <span>星级</span>
+        </UiField>
+        <UiField label="星级">
           <SingleSelectPicker
             :model-value="String(draft.real.rarity)"
             label="星级"
             :options="rarityOptions"
             @update:model-value="changeRarity"
           />
-        </div>
+        </UiField>
       </div>
       <p v-if="item?.mona?.setIdentityPending">套装身份尚待核对，原始资料保留。</p>
-      <div class="form-field">
-        <label :for="levelInputId">强化等级</label>
+      <UiField label="强化等级" :for-id="levelInputId">
         <NumberStepper
           :input-id="levelInputId"
           v-model="draft.real.level"
@@ -325,16 +323,15 @@ defineExpose({prepare,reset});
           :minimum="0"
           :maximum="artifactMaxLevel(draft.real.rarity)"
         />
-      </div>
-      <div class="form-field main-field">
-        <span>主词条</span>
+      </UiField>
+      <UiField class="main-field" label="主词条">
         <div class="main-editor">
           <StatPicker v-model="draft.real.mainStat" :options="available" label="主词条" />
           <output class="main-stat-value ui-control" aria-label="主词条数值" :title="mainTitle">
             {{ formatGameStat(draft.real.mainStat, artifactMainValue(draft, main), false) }}
           </output>
         </div>
-      </div>
+      </UiField>
       <div class="substats-editor" role="group" aria-label="四个副词条槽">
         <div v-for="(sub, index) in subSlots" :key="index" class="sub-row">
           <StatPicker
@@ -347,16 +344,17 @@ defineExpose({prepare,reset});
             @update:model-value="selectSub(index, $event)"
             @clear="selectSub(index)"
           />
-          <button
-            class="roll-count ui-control"
-            type="button"
+          <UiButton
+            variant="outline"
+            size="md"
+            class="roll-count"
             :aria-label="`调整副词条 ${index + 1} 强化次数`"
             :title="countTitle(index)"
             :disabled="!sub || choices(index).length < 2"
             @click="cycle(index)"
           >
             {{ count(index) ?? (sub ? '?' : '—') }}
-          </button>
+          </UiButton>
           <span class="stat-value ui-control" :title="substatTitle(index)">
             <input
               type="number"
@@ -374,9 +372,9 @@ defineExpose({prepare,reset});
           </span>
         </div>
       </div>
-      <label class="artifact-alias">
-        别名
+      <UiField class="artifact-alias" label="别名" :for-id="aliasInputId">
         <input
+          :id="aliasInputId"
           class="ui-control"
           v-model="draft.alias"
           aria-label="圣遗物别名"
@@ -384,18 +382,18 @@ defineExpose({prepare,reset});
           maxlength="160"
           autocomplete="off"
         >
-      </label>
-      <div v-if="!details" class="artifact-form-actions">
+      </UiField>
+      <div v-if="!details" class="ui-cluster artifact-form-actions" data-justify="end">
         <CancelButton @click="emit('close')" />
-        <button class="ui-action" @click="check">预览词条</button>
+        <UiButton tone="primary" @click="check">预览词条</UiButton>
       </div>
     </template>
     <template v-else-if="preview">
       <ArtifactSummary class="artifact-preview" :account="props.targetAccount" :item="draft" />
-      <div class="artifact-form-actions">
+      <div class="ui-cluster artifact-form-actions" data-justify="end">
         <CancelButton @click="emit('close')" />
-        <button class="ui-action soft" @click="preview = false">返回修改</button>
-        <button class="ui-action" @click="apply">{{ item ? '应用修改' : '确认入库' }}</button>
+        <UiButton tone="primary" variant="soft" @click="preview = false">返回修改</UiButton>
+        <UiButton tone="primary" @click="apply">{{ item ? '应用修改' : '确认入库' }}</UiButton>
       </div>
     </template>
   </div>

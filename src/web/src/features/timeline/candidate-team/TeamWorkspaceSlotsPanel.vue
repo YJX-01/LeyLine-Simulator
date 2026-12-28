@@ -70,7 +70,7 @@ defineExpose({ focusSlot });
 </script>
 
 <template>
-  <form ref="form" class="team-form" @submit.prevent="canSubmit && emit('submit')">
+  <form ref="form" class="ui-stack" data-gap="xl" @submit.prevent="canSubmit && emit('submit')">
     <EditorNameField
       :model-value="name"
       label="队伍名称"

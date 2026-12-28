@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import '../../shared/styles/domain-account.css';
 import AccountClearDialog from './settings/AccountClearDialog.vue';
 import AccountImportDialog from './import/AccountImportDialog.vue';
 import AccountListDialog from './settings/AccountListDialog.vue';
@@ -8,6 +7,8 @@ import AccountProfileCard from './settings/AccountProfileCard.vue';
 import ConfirmationDialog from '../../shared/ui/ConfirmationDialog.vue';
 import ImportActions from '../../shared/ui/ImportActions.vue';
 import UiBadge from '../../shared/ui/UiBadge.vue';
+import UiButton from '../../shared/ui/UiButton.vue';
+import UiPanel from '../../shared/ui/UiPanel.vue';
 import WorkspacePageLayout from '../../shared/ui/WorkspacePageLayout.vue';
 import WorkbenchDialog from '../../shared/ui/WorkbenchDialog.vue';
 import {
@@ -348,8 +349,8 @@ function confirmRepairSets() {
       @request-delete="deleteTargetId = $event"
     />
 
-    <section class="ui-panel-section ui-stack" data-gap="xl" aria-label="全部账号备份">
-      <header class="workspace-page-section-head">
+    <UiPanel aria-label="全部账号备份">
+      <template #header>
         <div class="ui-cluster">
           <h3>全部账号</h3>
           <UiBadge tone="neutral">共 {{ accountStore.sortedProfiles.length }} 个账号</UiBadge>
@@ -358,14 +359,14 @@ function confirmRepairSets() {
           <UiBadge tone="neutral">{{ allTotals.teams }} 支队伍</UiBadge>
           <UiBadge tone="neutral">{{ formatByteSize(accountStore.totalBytes) }}</UiBadge>
         </div>
-      </header>
+      </template>
       <div class="ui-cluster">
-        <button type="button" class="ui-action" data-accent="anemo" :disabled="isBusy" @click="handleOpenImport">导入账号</button>
-        <button type="button" class="ui-action soft" data-accent="anemo" :disabled="isBusy" @click="handleExportAll">导出全部账号</button>
-        <button type="button" class="ui-action" data-accent="pyro" :disabled="isBusy" @click="modal = 'clear-all'">清空全部账号</button>
+        <UiButton tone="primary" :disabled="isBusy" @click="handleOpenImport">导入账号</UiButton>
+        <UiButton tone="primary" variant="soft" :disabled="isBusy" @click="handleExportAll">导出全部账号</UiButton>
+        <UiButton tone="danger" :disabled="isBusy" @click="modal = 'clear-all'">清空全部账号</UiButton>
       </div>
       <input ref="fileInput" type="file" accept=".json,application/json" aria-label="导入账号资料文件" hidden @change="handleFileSelected">
-    </section>
+    </UiPanel>
 
     <AccountListDialog
       v-if="modal === 'accounts'"
@@ -419,7 +420,7 @@ function confirmRepairSets() {
         <p v-for="update in repairPreview.updates" :key="update.item.id">{{ update.item.mona?.sourceSetName }} → {{ update.item.name }}</p>
         <p v-for="message in repairPreview.skipped" :key="message">{{ message }}</p>
         <p v-if="!repairPreview.updates.length">没有可以直接补全的物品。</p>
-        <button type="button" class="ui-action" data-accent="hydro" :disabled="!repairPreview.updates.length" @click="confirmRepairSets">确认补全 {{ repairPreview.updates.length }} 件套装身份</button>
+        <UiButton tone="info" :disabled="!repairPreview.updates.length" @click="confirmRepairSets">确认补全 {{ repairPreview.updates.length }} 件套装身份</UiButton>
       </div>
     </WorkbenchDialog>
 

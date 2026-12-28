@@ -2,6 +2,7 @@
 import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
 import WorkspacePageLayout from '../../../shared/ui/WorkspacePageLayout.vue';
 import CharacterLibraryPanel from './CharacterLibraryPanel.vue';
+import UiButton from '../../../shared/ui/UiButton.vue';
 import type { TeamMember } from '../model/team-members';
 
 withDefaults(defineProps<{
@@ -17,7 +18,7 @@ const emit = defineEmits<{ select: [id: string]; close: [] }>();
 <template>
   <WorkbenchDialog :title="title" center-title @close="emit('close')">
     <template v-if="allowAll || $slots['header-leading']" #header-leading>
-      <button v-if="allowAll" type="button" class="ui-action soft" data-size="md" @click="emit('select', '')">全部角色</button>
+      <UiButton v-if="allowAll" variant="soft" size="md" @click="emit('select', '')">全部角色</UiButton>
       <slot name="header-leading" />
     </template>
     <slot />

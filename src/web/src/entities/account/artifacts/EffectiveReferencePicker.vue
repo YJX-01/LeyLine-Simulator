@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { onMounted, shallowRef, ref } from 'vue';
-import '../../../shared/styles/domain-account.css';
 import CatalogBrowser from '../library/CatalogBrowser.vue';
 import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
 import { loadAccountGameData } from '../../../shared/lib/catalog-release';
 import { useErrorToast } from '../../../shared/ui/use-error-toast';
+import UiButton from '../../../shared/ui/UiButton.vue';
 
 defineProps<{ name: string }>();
 const emit = defineEmits<{ select: [name: string] }>();
@@ -34,14 +34,14 @@ function select(id: string) {
 </script>
 
 <template>
-  <div class="effective-reference">
+  <div class="ui-cluster effective-reference" data-gap="lg">
     <span>参考角色</span>
-    <button class="ui-action soft" data-accent="hydro" @click="open = true">{{ name || '选择参考角色' }}</button>
+    <UiButton tone="info" variant="soft" @click="open = true">{{ name || '选择参考角色' }}</UiButton>
     <WorkbenchDialog v-if="open" center-title title="选择参考角色" @close="open = false">
       <template #header-leading>
-        <button class="ui-action soft" data-size="md" data-width="short" aria-label="不选参考角色" @click="clear">
+        <UiButton tone="primary" variant="soft" size="md" compact-width aria-label="不选参考角色" @click="clear">
           不选
-        </button>
+        </UiButton>
       </template>
       <CatalogBrowser
         :options="characters"

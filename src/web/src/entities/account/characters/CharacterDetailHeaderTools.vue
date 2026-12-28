@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import EditorActions from '../../../shared/ui/EditorActions.vue';
+import UiButton from '../../../shared/ui/UiButton.vue';
 
 defineProps<{
   detached?: boolean;
@@ -38,8 +39,8 @@ defineExpose({ focusLocalViewTab });
 </script>
 
 <template>
-  <div v-if="detached" class="character-header-tools">
-    <button v-if="catalogCharacter" type="button" class="ui-action soft" data-size="md" aria-label="返回角色列表" @click="emit('back')">返回</button>
+  <div v-if="detached" class="ui-cluster character-header-tools" data-gap="md">
+    <UiButton v-if="catalogCharacter" variant="soft" size="md" aria-label="返回角色列表" @click="emit('back')">返回</UiButton>
     <EditorActions
       :dirty="dirty"
       :busy="busy"
@@ -57,8 +58,8 @@ defineExpose({ focusLocalViewTab });
       @stage="emit('stage')"
     />
   </div>
-  <div v-else-if="catalogCharacter" class="character-header-tools">
-    <button type="button" class="ui-action soft" data-size="md" aria-label="返回角色列表" @click="emit('back')">返回</button>
+  <div v-else-if="catalogCharacter" class="ui-cluster character-header-tools" data-gap="md">
+    <UiButton variant="soft" size="md" aria-label="返回角色列表" @click="emit('back')">返回</UiButton>
     <EditorActions
       :dirty="dirty"
       :busy="busy"
@@ -68,10 +69,11 @@ defineExpose({ focusLocalViewTab });
       @restore="emit('restore')"
     />
   </div>
-  <div v-else class="character-header-tools">
+  <div v-else class="ui-cluster character-header-tools" data-gap="md">
     <div class="equipment-view-tabs" role="group" aria-label="角色资料来源">
       <button
         ref="localViewTab"
+        type="button"
         data-view="local"
         :aria-pressed="equipmentView === 'local'"
         :class="{ active: equipmentView === 'local' }"
@@ -79,6 +81,7 @@ defineExpose({ focusLocalViewTab });
       >本地</button>
       <button
         v-if="hasShowcase"
+        type="button"
         data-view="showcase"
         :aria-pressed="equipmentView === 'showcase'"
         :class="{ active: equipmentView === 'showcase' }"
@@ -95,6 +98,6 @@ defineExpose({ focusLocalViewTab });
       @save-as="emit('save-as')"
       @restore="emit('restore')"
     />
-    <button class="clear-showcase ui-action soft" data-size="md" data-accent="pyro" @click="emit('clear')">删除</button>
+    <UiButton class="clear-showcase" variant="soft" size="md" tone="danger" @click="emit('clear')">删除</UiButton>
   </div>
 </template>

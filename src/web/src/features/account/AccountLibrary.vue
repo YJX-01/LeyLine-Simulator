@@ -6,6 +6,7 @@ import ArtifactBrowser from '../../entities/account/artifacts/ArtifactBrowser.vu
 import ArtifactForm from '../../entities/account/artifacts/ArtifactForm.vue';
 import LibraryImportActions from '../../entities/account/library/LibraryImportActions.vue';
 import ImportActions from '../../shared/ui/ImportActions.vue';
+import UiButton from '../../shared/ui/UiButton.vue';
 import WorkbenchDialog from '../../shared/ui/WorkbenchDialog.vue';
 import { useAccountStore } from '../../entities/account/stores/account';
 import { useErrorToast } from '../../shared/ui/use-error-toast';
@@ -99,9 +100,9 @@ defineExpose({ requestLeave });
         </p>
         <p v-for="message in repairPreview.skipped" :key="message">{{ message }}</p>
         <p v-if="!repairPreview.updates.length">没有可以直接补全的物品。</p>
-        <button :disabled="!repairPreview.updates.length" @click="repairSets">
+        <UiButton tone="info" :disabled="!repairPreview.updates.length" @click="repairSets">
           确认补全 {{ repairPreview.updates.length }} 件套装身份
-        </button>
+        </UiButton>
       </WorkbenchDialog>
       <ArtifactBrowser ref="inventoryBrowser" @create="modal = 'artifact'">
         <template #actions>
@@ -110,14 +111,15 @@ defineExpose({ requestLeave });
             @mona="modal = 'import'"
             @create="modal = 'artifact'"
           />
-          <button
+          <UiButton
             v-if="store.account.artifacts.some(item => item.mona?.setIdentityPending)"
-            class="ui-muted-button"
+            variant="outline"
+            size="md"
             :disabled="checkingSets"
             @click="inspectSets"
           >
             核对已导入套装
-          </button>
+          </UiButton>
         </template>
       </ArtifactBrowser>
       <WorkbenchDialog

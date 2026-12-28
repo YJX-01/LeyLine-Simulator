@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef } from 'vue';
 import type { Build, Project } from '@leyline/schema';
-import '../../../shared/styles/domain-account.css';
 import { effectiveTotal } from '../../../entities/account/model/artifact-combinations';
 import { buildRollBasis } from '../../../entities/account/model/artifacts';
 import {
@@ -337,7 +336,7 @@ function saveTeam(mode: 'local' | 'save-as') {
 
 <template>
   <WorkbenchDialog
-    class="team-editor axis-team-dialog"
+    class="team-editor"
     title="调整当前队伍"
     editor
     center-title

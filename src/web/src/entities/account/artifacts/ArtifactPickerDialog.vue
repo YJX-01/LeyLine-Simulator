@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import type { StatKey } from '@leyline/schema';
-import '../../../shared/styles/domain-account.css';
 import type { AccountArtifact, AccountSlot, LocalAccount } from '../model/account';
 import { accountSlotLabels } from '../model/account';
 import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
 import ArtifactBrowser from './ArtifactBrowser.vue';
+import UiButton from '../../../shared/ui/UiButton.vue';
 
 defineProps<{
   slot: AccountSlot;
@@ -25,16 +25,17 @@ function close() {
 <template>
   <WorkbenchDialog center-title class="artifact-picker-dialog" :title="`选择${accountSlotLabels[slot]}`" @close="close">
     <template #header-leading>
-      <button
+      <UiButton
         v-if="current"
-        class="ui-action soft picker-remove"
-        data-accent="pyro"
-        data-size="md"
-        data-width="short"
+        tone="danger"
+        variant="soft"
+        size="md"
+        compact-width
+        class="picker-remove"
         @click="emit('remove')"
       >
         卸下
-      </button>
+      </UiButton>
     </template>
     <ArtifactBrowser
       ref="browser"

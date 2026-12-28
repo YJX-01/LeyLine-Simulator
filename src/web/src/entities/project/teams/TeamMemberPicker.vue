@@ -2,6 +2,7 @@
 import { computed, defineAsyncComponent, ref, shallowRef, watch } from 'vue';
 import type { Build, StatKey } from '@leyline/schema';
 import ChoiceGroup from '../../../shared/ui/ChoiceGroup.vue';
+import UiButton from '../../../shared/ui/UiButton.vue';
 import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
 import { cloneAccount, type LocalAccount } from '../../account/model/account';
 import { hasLocalConfiguration, defaultEffectiveStats, resolveSnapshotDraftBuild } from '../../account/model/loadouts';
@@ -160,12 +161,12 @@ defineExpose({
     @close="emit('close')"
   >
     <template #header-leading>
-      <button type="button" class="ui-action soft member-switch" data-size="md" data-accent="hydro" @click="openMemberBrowser">
+      <UiButton tone="info" variant="soft" size="md" @click="openMemberBrowser">
         切换其他角色
-      </button>
-      <button type="button" class="ui-action soft" data-size="md" data-accent="pyro" @click="emit('remove')">
+      </UiButton>
+      <UiButton tone="danger" variant="soft" size="md" @click="emit('remove')">
         移除队员
-      </button>
+      </UiButton>
     </template>
     <CharacterConfigurationList
       v-if="characterId"

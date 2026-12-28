@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue';
-import '../../../shared/styles/domain-account.css';
 import { getCharacter, getWeapon } from '@leyline/game-data';
 import { resolveBuild } from '@leyline/engine';
 import type { Build, CharacterDefinition } from '@leyline/schema';
@@ -69,7 +68,7 @@ const talents = ref({ ...(sourceBuild.value?.talents ?? { normal: 10, skill: 10,
 const talentMaximum = computed(() => [1,1,2,4,6,8,10][ascension.value] ?? 10);
 const talentRows = computed(() => talentIcons.value.map(row => ({...row, bonus:row.constellations.filter(rank => rank <= constellation.value).length * 3})));
 const constellationPrefix = computed(() => talentIcons.value[0]?.icon.replace(/-combat1$/, '') ?? characterId.value);
-const constellationTone = computed(() => character.value?.element ?? 'anemo');
+const constellationElement = computed(() => character.value?.element ?? 'anemo');
 watch(ascension, () => { for(const key of ['normal','skill','burst'] as const) talents.value[key]=Math.min(talents.value[key],talentMaximum.value); });
 function setCharacterLevel(nextLevel: number, nextAscension: number) {
   level.value = nextLevel;
@@ -180,12 +179,12 @@ defineExpose({ prepare, reset, canSave, draftBuild, rollBasis, getRollBasis });
           <LevelPicker :level="level" :ascension="ascension" label="角色等级" :maximum="100" :disabled="showcase" @change="setCharacterLevel" />
         </fieldset>
         <fieldset class="cultivation-group weapon-cultivation" aria-label="武器培养" :disabled="showcase">
-          <span class="weapon-portrait"><button class="portrait-control replace-portrait" aria-label="更换武器" :title="weapons.find(item=>item.id===weaponId)?.name ?? '更换武器'" @click="weaponPicker?.show()"><GameIcon v-if="weaponId" kind="weapons" :id="weaponId" :size="88" :replaceable="!showcase" :refinement="refinement" :level="weaponLevel" :rarity="weapons.find(item=>item.id===weaponId)?.rarity" /><WeaponPlaceholder v-else add /></button></span>
+          <span class="weapon-portrait"><button type="button" class="portrait-control replace-portrait" aria-label="更换武器" :title="weapons.find(item=>item.id===weaponId)?.name ?? '更换武器'" @click="weaponPicker?.show()"><GameIcon v-if="weaponId" kind="weapons" :id="weaponId" :size="88" :replaceable="!showcase" :refinement="refinement" :level="weaponLevel" :rarity="weapons.find(item=>item.id===weaponId)?.rarity" /><WeaponPlaceholder v-else add /></button></span>
           <LevelPicker :level="weaponLevel" :ascension="weaponAscension" label="武器等级" :disabled="showcase || !weaponId" :maximum="(weapons.find(item=>item.id===weaponId)?.rarity ?? 5) < 3 ? 70 : 90" @change="setWeaponLevel" />
 
         </fieldset>
-          <fieldset class="constellation-row" :disabled="showcase"><strong>命座</strong><div class="constellation-strip" role="group" aria-label="命座" :data-tone="constellationTone">
-            <button v-for="rank in 7" :key="rank" :disabled="showcase" :aria-label="`${rank-1}命`" :aria-pressed="constellation===rank-1" :class="{lit:rank===1 ? constellation===0 : rank-1<=constellation}" @click="constellation=rank-1"><svg v-if="rank===1" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 1 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z"/></svg><GameIcon v-else kind="constellations" :id="`${constellationPrefix}-c${rank-1}`" :size="32" monochrome /><CornerBadge small transparent class="constellation-number">{{ rank-1 }}</CornerBadge></button>
+          <fieldset class="constellation-row" :disabled="showcase"><strong>命座</strong><div class="constellation-strip" role="group" aria-label="命座" :data-element="constellationElement">
+            <button v-for="rank in 7" :key="rank" type="button" :disabled="showcase" :aria-label="`${rank-1}命`" :aria-pressed="constellation===rank-1" :class="{lit:rank===1 ? constellation===0 : rank-1<=constellation}" @click="constellation=rank-1"><svg v-if="rank===1" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 1 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z"/></svg><GameIcon v-else kind="constellations" :id="`${constellationPrefix}-c${rank-1}`" :size="32" monochrome /><CornerBadge small transparent class="constellation-number">{{ rank-1 }}</CornerBadge></button>
           </div></fieldset>
           <fieldset class="refinement-field" aria-label="武器精炼" :disabled="showcase || !weaponId">
             <ChoiceGroup

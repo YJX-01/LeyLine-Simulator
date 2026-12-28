@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import '../../shared/styles/domain-account.css';
 import WorkspacePageLayout from '../../shared/ui/WorkspacePageLayout.vue';
 import ManualCharacterImport from '../../entities/account/characters/ManualCharacterImport.vue';
 import CharacterSelectionDialog from '../../entities/account/characters/CharacterSelectionDialog.vue';

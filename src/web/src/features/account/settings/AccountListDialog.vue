@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import '../../../shared/styles/domain-account.css';
 import { useContextMenu } from '../../../shared/ui/use-context-menu';
 import ContextMenu from '../../../shared/ui/ContextMenu.vue';
 import StatusBadge from '../../../shared/ui/StatusBadge.vue';
+import UiBadge from '../../../shared/ui/UiBadge.vue';
+import UiButton from '../../../shared/ui/UiButton.vue';
 import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
 import LibraryEmptyState from '../../../shared/ui/LibraryEmptyState.vue';
 import LibraryToolbar from '../../../shared/ui/LibraryToolbar.vue';
@@ -85,15 +86,15 @@ function handleCardMenuSelect(action: string) {
 <template>
   <WorkbenchDialog title="账号列表" @close="emit('close')">
     <template #header-leading>
-      <button type="button" class="ui-action" data-size="md" data-accent="anemo" :disabled="busy" @click="emit('create')">
+      <UiButton tone="primary" size="md" :disabled="busy" @click="emit('create')">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>新建账号
-      </button>
+      </UiButton>
     </template>
-    <div class="account-picker-dialog">
+    <div class="account-picker-dialog ui-stack" data-gap="xl">
       <LibraryToolbar v-model="accountSearch" label="搜索账号" placeholder="搜索账号名、UID 或备注…" search-only>
         <template #actions>
-          <span class="ui-meta-pill">{{ profiles.length }} 个账号</span>
-          <span class="ui-meta-pill">{{ formatByteSize(totalBytes) }}</span>
+          <UiBadge tone="neutral">{{ profiles.length }} 个账号</UiBadge>
+          <UiBadge tone="neutral">{{ formatByteSize(totalBytes) }}</UiBadge>
         </template>
       </LibraryToolbar>
       <div v-if="filteredProfiles.length" class="account-cards">
@@ -113,20 +114,20 @@ function handleCardMenuSelect(action: string) {
             :aria-current="profile.meta.id === currentAccountId ? 'true' : undefined"
             @click="emit('switch', profile.meta.id)"
           />
-          <div class="ui-panel-head account-card-top">
-            <div class="ui-control-row account-card-title">
+          <div class="ui-split account-card-top" data-gap="md">
+            <div class="ui-cluster account-card-title" data-gap="sm">
               <strong class="ui-truncate" :title="profile.meta.name">{{ profile.meta.name }}</strong>
               <StatusBadge v-if="profile.meta.id === currentAccountId" label="当前" state="complete" description="当前正在使用的账号" accessible-name="当前使用账号" />
               <StatusBadge v-if="profile.meta.pinned" label="置顶" state="pending" description="已置顶显示" accessible-name="已置顶" />
             </div>
-            <button
-              type="button"
-              class="ui-action soft card-menu-trigger"
-              data-size="md"
-              data-accent="anemo"
+            <UiButton
+              tone="primary"
+              variant="soft"
+              size="md"
+              class="card-menu-trigger"
               :aria-label="`管理账号 ${profile.meta.name}`"
               @click.stop="openCardMenu($event, profile.meta.id)"
-            >操作</button>
+            >操作</UiButton>
           </div>
           <div class="account-card-meta">
             <span>{{ profile.meta.uid ? `UID ${profile.meta.uid}` : '未绑定 UID' }}</span>

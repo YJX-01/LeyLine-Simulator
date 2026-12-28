@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, ref, inject, onMounted } from 'vue';
-import '../../../shared/styles/domain-account.css';
 import { type AccountArtifact, type LocalAccount, cloneAccount, applyAccountArtifact } from '../model/account';
 import { loadAccountGameData } from '../../../shared/lib/catalog-release';
 import { useAccountStore } from '../stores/account';
@@ -22,6 +21,7 @@ import FavoriteControl from '../library/FavoriteControl.vue';
 import { useToastStore } from '../../../shared/ui/toast-store';
 import ConfirmationDialog from '../../../shared/ui/ConfirmationDialog.vue';
 import { useArtifactRemoval } from '../library/use-inventory-mutations';
+import UiButton from '../../../shared/ui/UiButton.vue';
 const props=defineProps<{item:AccountArtifact;account?:LocalAccount;readonly?:boolean;referenceItemId?:string}>();
 const emit=defineEmits<{close:[]}>();
 const store=useAccountStore(),loadouts=useCharacterLoadoutsStore(),combinations=useArtifactCombinationsStore();
@@ -159,7 +159,7 @@ defineExpose({requestLeave});
     @close="emit('close')"
   >
     <template #header-leading>
-      <div class="ui-control-row">
+      <div class="ui-cluster">
         <EditorActions
           v-if="!readonly"
           :dirty="dirty"
@@ -170,20 +170,20 @@ defineExpose({requestLeave});
           @save-as="save(true)"
           @restore="restore"
         />
-        <button
+        <UiButton
           v-if="!readonly && !account && display.inventoryId !== null"
-          class="ui-action soft"
-          data-size="md"
-          data-accent="pyro"
+          tone="danger"
+          variant="soft"
+          size="md"
           @click="requestDelete"
         >
           删除
-        </button>
+        </UiButton>
         <slot name="actions" />
       </div>
     </template>
     <template #header-trailing>
-      <span v-if="!readonly" class="artifact-favorite">
+      <span v-if="!readonly" class="ui-cluster">
         <FavoriteControl :level="favoriteLevel" label="设置圣遗物收藏" @change="setArtifactFavorite" />
       </span>
     </template>
@@ -201,7 +201,7 @@ defineExpose({requestLeave});
         />
       </fieldset>
     </div>
-    <section v-if="references.length" class="ui-section-stack artifact-references" aria-label="引用关系">
+    <section v-if="references.length" class="ui-stack artifact-references" aria-label="引用关系">
       <h3>引用关系</h3>
       <div
         v-for="group in [
@@ -216,19 +216,19 @@ defineExpose({requestLeave});
       >
         <h4>{{ group.title }}</h4>
         <div>
-          <button
+          <UiButton
             v-for="reference in references.filter(item => item.kind === group.kind)"
             :key="reference.key"
             :title="reference.name"
-            class="ui-action soft"
-            data-size="md"
-            data-accent="anemo"
+            tone="primary"
+            variant="soft"
+            size="md"
             :disabled="!navigate"
             @click="jump(reference.target)"
           >
             <span class="ui-truncate reference-name">{{ reference.name }}</span>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg>
-          </button>
+          </UiButton>
         </div>
       </div>
     </section>

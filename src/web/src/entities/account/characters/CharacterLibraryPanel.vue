@@ -2,7 +2,6 @@
 import { computed, nextTick, onMounted, ref, shallowRef, watch } from 'vue';
 import { storeToRefs } from 'pinia';
 import type { GameCatalog } from '@leyline/game-data';
-import '../../../shared/styles/domain-account.css';
 import { cloneAccount, accountSlots, type AccountCharacter } from '../model/account';
 import { buildRollBasis, showcaseArtifact } from '../model/artifacts';
 import {
@@ -343,6 +342,7 @@ defineExpose({ requestLeave, showImportedCharacter });
       <button
         v-for="entry in galleryEntries"
         :key="entry.galleryKey"
+        type="button"
         class="character-card"
         data-testid="character-card"
         :data-density="pick ? 'compact' : undefined"

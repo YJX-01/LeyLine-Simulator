@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, useId } from 'vue';
 import { cloneAccount, type AccountCharacter, type LocalAccount } from '../model/account';
 import { hasLocalConfiguration, planClearedConfiguration } from '../model/loadouts';
 import { useCharacterLoadoutsStore } from '../stores/character-loadouts';
@@ -8,6 +8,9 @@ import { useErrorToast } from '../../../shared/ui/use-error-toast';
 import ConfirmationDialog from '../../../shared/ui/ConfirmationDialog.vue';
 import ContextMenu from '../../../shared/ui/ContextMenu.vue';
 import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
+import UiBanner from '../../../shared/ui/UiBanner.vue';
+import UiButton from '../../../shared/ui/UiButton.vue';
+import UiField from '../../../shared/ui/UiField.vue';
 import CharacterConfigurationList from './CharacterConfigurationList.vue';
 
 const props = defineProps<{
@@ -43,6 +46,7 @@ const emit = defineEmits<{
 }>();
 
 const loadouts = useCharacterLoadoutsStore();
+const saveAsNameId = useId();
 const preferredMenu = useContextMenu<true>({ restoreFocus: false, keyboardOffset: 0 });
 useErrorToast(
   () => (props.saveAsOpen && props.character && !props.hasEffectiveStats ? '请先在详情中选择有效属性。' : ''),
@@ -85,7 +89,7 @@ const clearPreview = computed(() => {
 
 <template>
   <WorkbenchDialog v-if="configurationPickerOpen && character" :title="`${character.name}的配置`" @close="emit('close-config-picker')">
-    <p v-if="detailDirty" class="character-detail-feedback">切换前会确认未保存的修改。</p>
+    <UiBanner v-if="detailDirty" as="p" tone="primary" class="character-detail-feedback">切换前会确认未保存的修改。</UiBanner>
     <CharacterConfigurationList
       :character-id="character.id"
       selectable
@@ -121,8 +125,10 @@ const clearPreview = computed(() => {
   </ConfirmationDialog>
 
   <WorkbenchDialog v-if="saveAsOpen && character" title="另存角色配装方案" @close="emit('close-save-as')">
-    <label>方案名称<input :value="`${character.name} | ${draftLabel}`" aria-label="配装方案名称" readonly></label>
+    <UiField label="方案名称" :for-id="saveAsNameId">
+      <input :id="saveAsNameId" :value="`${character.name} | ${draftLabel}`" aria-label="配装方案名称" readonly>
+    </UiField>
     <p>按角色、有效平均词条数、套装和武器自动命名。<template v-if="!detached || hasPreferred">首选配置和实际穿戴不变。</template></p>
-    <button class="ui-action" data-accent="anemo" :disabled="detailBusy || !hasEffectiveStats" @click="emit('confirm-save-as')">确认另存</button>
+    <UiButton tone="primary" :disabled="detailBusy || !hasEffectiveStats" @click="emit('confirm-save-as')">确认另存</UiButton>
   </WorkbenchDialog>
 </template>

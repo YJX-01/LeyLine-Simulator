@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, shallowRef } from 'vue';
 import type { StatKey } from '@leyline/schema';
-import '../../../shared/styles/domain-account.css';
 import { unwrapReactivePlain } from '../../../shared/lib/clone-reactive';
 import { useUnsavedChanges } from '../../../shared/ui/use-unsaved-changes';
 import { useErrorToast } from '../../../shared/ui/use-error-toast';
@@ -33,6 +32,7 @@ import ComparisonPanel from './ComparisonPanel.vue';
 import ArtifactDetail from './ArtifactDetailDialog.vue';
 import ContextMenu from '../../../shared/ui/ContextMenu.vue';
 import ArtifactPickerDialog from './ArtifactPickerDialog.vue';
+import UiButton from '../../../shared/ui/UiButton.vue';
 
 const props = defineProps<{
   combination?: ArtifactCombination;
@@ -301,9 +301,9 @@ function select(item: AccountArtifact) {
         @save="save()"
         @restore="restore"
       />
-      <button v-if="combination" type="button" class="ui-action soft" data-size="md" data-accent="pyro" @click="requestDelete">
+      <UiButton v-if="combination" tone="danger" variant="soft" size="md" @click="requestDelete">
         删除
-      </button>
+      </UiButton>
     </template>
     <template v-if="combination" #header-trailing>
       <FavoriteControl :level="favorite" label="设置组合收藏" @change="setFavorite" />
@@ -327,11 +327,11 @@ function select(item: AccountArtifact) {
       @menu="equipmentContext"
       @change="slot = $event; pickerOpen = true"
     />
-    <div class="ui-section-stack combination-effective">
-      <div class="ui-control-row combination-reference-row">
+    <div class="ui-stack combination-effective">
+      <div class="ui-cluster combination-reference-row">
         <EffectiveReferencePicker :name="draft.referenceName" @select="chooseReference" />
       </div>
-      <section class="ui-section-stack combination-rolls" aria-label="有效词条">
+      <section class="ui-stack combination-rolls" data-gap="md" aria-label="有效词条">
         <h3>有效词条</h3>
         <EffectiveRollSummary :basis="draft.basis" :items="draft.items" :selected-stats="draft.stats" selectable @toggle="toggle" />
       </section>

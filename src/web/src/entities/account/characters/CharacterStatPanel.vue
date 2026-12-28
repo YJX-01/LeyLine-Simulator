@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import '../../../shared/styles/domain-account.css';
 import type { AttributePanel, Build, Element, StatKey } from '@leyline/schema';
 import { accountStatLabels } from '../../../shared/lib/workbench-labels';
 import { formatExactStatValue, formatGameStat } from '../model/account';
@@ -94,7 +93,7 @@ const breakdowns = computed(() => {
               <span>{{ accountStatLabels[stat] }}</span>
             </span>
             <span class="stat-right">
-              <strong class="stat-value" :data-stat-value="stat" :title="exactStatTooltip(stat, stats[stat])">{{ formatGameStat(stat, stats[stat]) }}</strong>
+              <strong class="stat-value ui-tabular" :data-stat-value="stat" :title="exactStatTooltip(stat, stats[stat])">{{ formatGameStat(stat, stats[stat]) }}</strong>
               <svg class="stat-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                 <path d="m4 6 4 4 4-4" />
               </svg>
@@ -106,7 +105,7 @@ const breakdowns = computed(() => {
               <GameIcon v-else kind="stats" :id="stat" :size="iconSize" />
               <span>{{ accountStatLabels[stat] }}</span>
             </span>
-            <strong class="stat-value" :data-stat-value="stat" :title="exactStatTooltip(stat, stats[stat])">{{ formatGameStat(stat, stats[stat]) }}</strong>
+            <strong class="stat-value ui-tabular" :data-stat-value="stat" :title="exactStatTooltip(stat, stats[stat])">{{ formatGameStat(stat, stats[stat]) }}</strong>
           </div>
           <div v-if="canExpand && openStats.has(stat) && breakdowns.get(stat)" class="stat-breakdown">
             <FormulaDrilldown :node="breakdowns.get(stat)!" compact />

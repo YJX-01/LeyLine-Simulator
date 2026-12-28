@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import '../../../shared/styles/domain-account.css';
 import type { AccountArtifact } from '../model/account';
 import CornerBadge from '../../../shared/ui/CornerBadge.vue';
 import GameIcon from '../../../shared/ui/GameIcon.vue';

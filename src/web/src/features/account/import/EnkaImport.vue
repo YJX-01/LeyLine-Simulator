@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import '../../../shared/styles/domain-account.css';
 import { useAccountStore } from '../../../entities/account/stores/account';
 import { fetchEnka, enkaErrorLabel } from '../../../shared/platform/enka';
 import type { Build } from '@leyline/schema';
@@ -12,6 +11,8 @@ import { cloneAccount } from '../../../entities/account/model/account';
 import { planShowcaseInventory } from '../../../entities/account/model/artifacts';
 import GameIcon from '../../../shared/ui/GameIcon.vue';
 import LibraryToolbar from '../../../shared/ui/LibraryToolbar.vue';
+import UiBanner from '../../../shared/ui/UiBanner.vue';
+import UiButton from '../../../shared/ui/UiButton.vue';
 
 const emit = defineEmits<{ close: []; imported: [id: string] }>();
 const store = useAccountStore();
@@ -154,38 +155,40 @@ defineExpose({ confirm, confirmLabel, canConfirm, hasPreview: computed(() => !!p
 </script>
 
 <template>
-  <div class="enka-import import-flow" data-import-tone="electro">
+  <div class="enka-import import-flow" data-import-tone="special">
     <p class="import-intro">读取 UID 的公开角色展柜，无需登录。请在游戏中开启“显示角色详情”；未展示角色与背包库存无法通过此接口读取。</p>
     <form class="import-entry" @submit.prevent="query">
       <label class="import-field">游戏 UID
         <input class="ui-control" v-model="uid" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="输入你的 UID…" :disabled="busy">
       </label>
-      <button class="ui-action soft query-showcase" data-accent="electro" :disabled="busy || !validUidFormat">
+      <UiButton type="submit" tone="special" variant="soft" class="query-showcase" :disabled="busy || !validUidFormat">
         {{ busy ? '正在查询…' : '查询角色展柜' }}
-      </button>
+      </UiButton>
     </form>
-    <div v-if="matchedAccount || uidConflictCreate" class="ui-status-banner uid-account-guide" data-tone="electro" role="status">
+    <UiBanner v-if="matchedAccount || uidConflictCreate" tone="special" class="uid-account-guide" role="status">
       <span v-if="matchedAccount">该 UID 已绑定账号「{{ matchedAccount.meta.name }}」</span>
       <span v-else>当前账号已绑定 UID {{ store.account.uid }}</span>
-      <button v-if="matchedAccount" type="button" class="ui-action soft" data-accent="electro" data-size="md" :disabled="busy || store.vaultBusy" @click="switchAndQuery(matchedAccount.meta.id)">切换并查询</button>
-      <button v-else type="button" class="ui-action soft" data-accent="electro" data-size="md" :disabled="busy || store.vaultBusy" @click="createAccountAndQuery">新建账号并查询</button>
-    </div>
+      <template #actions>
+        <UiButton v-if="matchedAccount" tone="special" variant="soft" size="md" :disabled="busy || store.vaultBusy" @click="switchAndQuery(matchedAccount.meta.id)">切换并查询</UiButton>
+        <UiButton v-else tone="special" variant="soft" size="md" :disabled="busy || store.vaultBusy" @click="createAccountAndQuery">新建账号并查询</UiButton>
+      </template>
+    </UiBanner>
     <template v-if="preview">
-      <div class="ui-control-row preview-title">
+      <div class="ui-cluster preview-title" data-gap="lg">
         <strong>{{ preview.nickname || '公开展柜' }}</strong>
         <span>UID {{ preview.uid }}</span>
         <strong class="selection-total">已选 {{ selected.length }} / {{ preview.rows.length }} 位</strong>
       </div>
       <LibraryToolbar v-model="search" label="搜索展柜角色" placeholder="查找角色…" search-only>
         <template #actions>
-          <button class="ui-action soft" data-accent="electro" data-size="md" :disabled="selected.length === preview.rows.length" @click="selectAll">全选</button>
-          <button class="ui-action soft" data-accent="electro" data-size="md" :disabled="!selected.length" @click="selected = []">清空选择</button>
+          <UiButton tone="special" variant="soft" size="md" :disabled="selected.length === preview.rows.length" @click="selectAll">全选</UiButton>
+          <UiButton tone="special" variant="soft" size="md" :disabled="!selected.length" @click="selected = []">清空选择</UiButton>
         </template>
       </LibraryToolbar>
       <ChoiceGroup :model-value="importArtifacts ? 'inventory' : 'snapshot'" :options="[{ value: 'snapshot', label: '仅保存展柜' }, { value: 'inventory', label: '同时导入本地库' }]" label="展柜圣遗物处理" tone="special" @update:model-value="importArtifacts = $event === 'inventory'" />
       <p v-if="importArtifacts && artifactPlan" role="status">圣遗物新增 {{ artifactPlan.added }} 件，匹配 {{ artifactPlan.matched }} 件。匹配包含副词条顺序，相同内容合并，优先保存展柜强化次数；所选角色的本地配装同步为展柜装备。</p>
       <div class="showcase-choices">
-        <button v-for="row in visibleRows" :key="row.character.id" class="import-row" data-testid="enka-import-row" :class="{ selected: selected.includes(row.character.id) }" :aria-label="`导入${row.character.name}`" :aria-pressed="selected.includes(row.character.id)" @click="toggleSelection(row.character.id)">
+        <button v-for="row in visibleRows" :key="row.character.id" type="button" class="import-row" data-testid="enka-import-row" :class="{ selected: selected.includes(row.character.id) }" :aria-label="`导入${row.character.name}`" :aria-pressed="selected.includes(row.character.id)" @click="toggleSelection(row.character.id)">
           <span class="showcase-portrait">
             <div class="character-equipment-icons" role="img" :aria-label="equipmentDescription(row.character.build, row.character.name)">
               <GameIcon kind="characters" :id="row.character.build?.character.id" :name="row.character.name ?? row.character.build?.character.identity.name" :size="showcaseIconSize" :constellation="row.character.build?.constellation" :level="row.character.build?.level" />

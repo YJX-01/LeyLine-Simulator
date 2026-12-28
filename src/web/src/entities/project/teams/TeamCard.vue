@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import '../../../shared/styles/domain-account.css';
 import GameIcon from '../../../shared/ui/GameIcon.vue';
 import CardReplaceMark from '../../../shared/ui/CardReplaceMark.vue';
 import FavoriteMark from '../../account/library/FavoriteMark.vue';

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import type { StatKey } from '@leyline/schema';
-import '../../../shared/styles/domain-account.css';
 import { accountSlots } from '../model/account';
 import {
   combinationName,
@@ -32,6 +31,8 @@ import FilterActions from '../../../shared/ui/FilterActions.vue';
 import SortPanel from '../../../shared/ui/SortPanel.vue';
 import ConfirmationDialog from '../../../shared/ui/ConfirmationDialog.vue';
 import GameIcon from '../../../shared/ui/GameIcon.vue';
+import UiBadge from '../../../shared/ui/UiBadge.vue';
+import UiButton from '../../../shared/ui/UiButton.vue';
 
 const props = defineProps<{ pick?: boolean; stats?: StatKey[]; referenceName?: string }>();
 const emit = defineEmits<{ select: [combination: ArtifactCombination] }>();
@@ -251,9 +252,9 @@ function closeEditor(deleted = false) {
       @reset="resetAllConditions"
     >
       <template #actions>
-        <button class="ui-action library-primary-action" aria-label="新建组合" @click="creating = true; editor = undefined">
+        <UiButton tone="primary" class="library-primary-action" aria-label="新建组合" @click="creating = true; editor = undefined">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>新建组合
-        </button>
+        </UiButton>
       </template>
     </LibraryToolbar>
     <LibraryListHeader
@@ -276,9 +277,9 @@ function closeEditor(deleted = false) {
       >
         <div class="combination-heading">
           <h3>{{ name(combination) }}</h3>
-          <span v-if="stale(combination)" class="stale">
+          <UiBadge v-if="stale(combination)" tone="danger">
             {{ combination.items.some(item => item.inventoryId === null) ? '含未入库' : '库存已变化' }}
-          </span>
+          </UiBadge>
           <span
             v-if="combination.referenceName"
             class="combination-reference"

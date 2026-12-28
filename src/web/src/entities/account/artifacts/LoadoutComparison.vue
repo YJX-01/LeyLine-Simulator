@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import type { Build, StatKey } from '@leyline/schema';
-import '../../../shared/styles/domain-account.css';
 import { buildRollBasis, type EffectiveRollBasis } from '../model/artifacts';
 import {
   accountSlots,
@@ -16,6 +15,7 @@ import { useCharacterLoadoutsStore } from '../stores/character-loadouts';
 import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
 import EffectiveReferencePicker from './EffectiveReferencePicker.vue';
 import ArtifactSummary from './ArtifactSummary.vue';
+import UiTable from '../../../shared/ui/UiTable.vue';
 
 const props = defineProps<{
   sides: {
@@ -83,7 +83,7 @@ function difference(left: number | undefined, right: number | undefined) {
     aria-label="配装比较"
     @close="emit('close')"
   >
-    <div v-if="!inline" class="ui-control-row comparison-reference">
+    <div v-if="!inline" class="ui-cluster comparison-reference" data-gap="lg">
       <EffectiveReferencePicker :name="reference" @select="chooseReference" />
       <span>临时统计口径，不修改已保存的方案。</span>
     </div>
@@ -98,7 +98,7 @@ function difference(left: number | undefined, right: number | undefined) {
         <strong>有效词条 {{ totals[index]?.toFixed(1) ?? '?' }}</strong>
       </section>
     </div>
-    <table class="comparison-stats">
+    <UiTable class="comparison-stats" label="配装属性对比">
       <thead>
         <tr>
           <th>属性</th>
@@ -119,7 +119,7 @@ function difference(left: number | undefined, right: number | undefined) {
           <td>{{ difference(row.value, breakdown[1]?.[index].value) }}</td>
         </tr>
       </tbody>
-    </table>
+    </UiTable>
     <section v-for="slot in accountSlots" :key="slot" class="comparison-slot">
       <h3>{{ accountSlotLabels[slot] }}<span class="slot-difference">{{ slotDifference(slot) }}</span></h3>
       <div class="comparison-columns">
