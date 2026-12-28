@@ -28,7 +28,6 @@ import EffectiveRollSummary from './EffectiveRollSummary.vue';
 import EffectiveReferencePicker from './EffectiveReferencePicker.vue';
 import ConfirmationDialog from '../../../shared/overlays/ConfirmationDialog.vue';
 import UnsavedChangesDialog from '../../../shared/overlays/UnsavedChangesDialog.vue';
-import ComparisonPanel from './ComparisonPanel.vue';
 import ArtifactDetail from './ArtifactDetailDialog.vue';
 import ContextMenu from '../../../shared/overlays/ContextMenu.vue';
 import ArtifactPickerDialog from './ArtifactPickerDialog.vue';
@@ -105,16 +104,6 @@ onMounted(async () => {
   }
 });
 
-const comparisonOptions = computed(() =>
-  combinations.combinations
-    .filter(item => item.accountId === owner && item.id !== props.combination?.id)
-    .map(item => ({
-      id: item.id,
-      title: combinationName(item, sets.value),
-      items: item.items,
-      basis: item.basis,
-    })),
-);
 const automaticName = computed(() => defaultCombinationName(draft.value, sets.value));
 const modified = computed(() => JSON.stringify(draft.value) !== baseline);
 const dirty = computed(() => modified.value || (!props.combination && draft.value.items.length > 0));
@@ -336,13 +325,6 @@ function select(item: AccountArtifact) {
         <EffectiveRollSummary :basis="draft.basis" :items="draft.items" :selected-stats="draft.stats" selectable @toggle="toggle" />
       </section>
     </div>
-    <ComparisonPanel
-      kind="组合"
-      :current="{ title: draft.name ?? automaticName, items: draft.items, basis: draft.basis }"
-      :options="comparisonOptions"
-      :stats="draft.stats"
-      :reference-name="draft.referenceName"
-    />
     <ContextMenu
       v-if="equipmentMenu.menu.value"
       :x="equipmentMenu.menu.value.x"

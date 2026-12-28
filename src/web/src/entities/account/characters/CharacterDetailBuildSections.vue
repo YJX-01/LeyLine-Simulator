@@ -1,39 +1,29 @@
 <script setup lang="ts">
-import { computed, ref, useId } from 'vue';
+import { ref, useId } from 'vue';
 import type { Build, StatKey } from '@leyline/schema';
-import type { GameCatalog } from '@leyline/game-data';
-import {
-  accountSlots,
-  type AccountArtifact,
-  type AccountCharacter,
-  type AccountSlot,
-  type LocalAccount,
+import type {
+  AccountArtifact,
+  AccountCharacter,
+  AccountSlot,
+  LocalAccount,
 } from '../model/account';
-import { accountConfigurations, hasLocalConfiguration, characterLoadoutLabel } from '../model/loadouts';
-import { buildRollBasis, type EffectiveRollBasis } from '../model/artifacts';
-import { useCharacterLoadoutsStore } from '../stores/character-loadouts';
+import type { EffectiveRollBasis } from '../model/artifacts';
 import UiDisclosureHeading from '../../../shared/ui/UiDisclosureHeading.vue';
 import UiButton from '../../../shared/ui/UiButton.vue';
 import ArtifactEquipmentGrid from '../artifacts/ArtifactEquipmentGrid.vue';
-import ComparisonPanel from '../artifacts/ComparisonPanel.vue';
 import EffectiveRollSummary from '../artifacts/EffectiveRollSummary.vue';
 import CharacterStats from './CharacterStats.vue';
 import type { CharacterEquipmentEntry } from './CharacterDetailEquipmentDialogs.vue';
 
-const props = defineProps<{
-  account: LocalAccount;
+defineProps<{
   editingAccount: LocalAccount;
   character: AccountCharacter;
   draftBuild?: Build;
-  catalog?: GameCatalog;
   equipmentView: 'local' | 'showcase';
   equipmentEntries: readonly CharacterEquipmentEntry[];
   equippedItems: readonly AccountArtifact[];
   effectiveBasis: EffectiveRollBasis;
   effectiveStats: readonly StatKey[];
-  draftLabel: string;
-  editingPresetId: string;
-  catalogCharacter?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -45,23 +35,8 @@ const emit = defineEmits<{
   'toggle-effective-stat': [stat: StatKey];
 }>();
 
-const loadouts = useCharacterLoadoutsStore();
 const panelOpen = ref(false);
 const panelId = useId();
-
-const comparisonOptions = computed(() =>
-  accountConfigurations(props.account, loadouts.loadouts, props.character.id)
-    .filter(item => (props.equipmentView === 'showcase' || item.presetId !== props.editingPresetId) && hasLocalConfiguration(item.character))
-    .map(item => ({
-      id: item.id,
-      title: (item.presetId ? '备选：' : '首选：') + characterLoadoutLabel(item.character, item.source, props.effectiveStats, props.catalog?.sets ?? []),
-      basis: buildRollBasis(item.character.build),
-      items: accountSlots.flatMap(slot => {
-        const piece = item.source.artifacts.find(candidate => candidate.id === item.character.equipment[slot]);
-        return piece ? [piece] : [];
-      }),
-    })),
-);
 </script>
 
 <template>
@@ -103,14 +78,4 @@ const comparisonOptions = computed(() =>
     <h3>有效词条</h3>
     <EffectiveRollSummary :basis="effectiveBasis" :items="[...equippedItems]" :selected-stats="[...effectiveStats]" selectable @toggle="emit('toggle-effective-stat', $event)" />
   </section>
-
-  <ComparisonPanel
-    v-if="!catalogCharacter || comparisonOptions.length"
-    :key="editingPresetId"
-    kind="配置"
-    :current="{ title: (equipmentView === 'showcase' ? '展柜：' : '当前配置：') + draftLabel, basis: effectiveBasis, items: [...equippedItems] }"
-    :options="comparisonOptions"
-    :stats="[...effectiveStats]"
-    :reference-name="character.name"
-  />
 </template>

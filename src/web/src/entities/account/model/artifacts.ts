@@ -87,18 +87,6 @@ export function persistArtifactRolls(item: AccountArtifact): void {
 
 // --- Effective roll conversion basis ---
 
-export interface ComparisonSide {
-  title: string;
-  items: AccountArtifact[];
-  build?: Build;
-  account?: LocalAccount;
-  basis?: EffectiveRollBasis;
-}
-
-export interface ComparisonOption extends ComparisonSide {
-  id: string;
-}
-
 export interface EffectiveRollBasis {
   hp: number;
   attack: number;

@@ -478,11 +478,10 @@ defineExpose({ requestLeave });
       <CharacterForm ref="characterForm" v-show="equipmentView === 'local'" details detached :key="`${character.id}-${formRevision}`" :character="character" :initial-character-id="catalogCharacter?.id" :candidate="!!detached" :resolve-identity="complete" @dirty-change="cultivationDirty = $event" />
       <CharacterForm v-if="equipmentView === 'showcase'" details :character="character" showcase />
       <CharacterDetailBuildSections
-        :account="account" :editing-account="editingAccount" :character="character"
-        :draft-build="characterForm?.draftBuild" :catalog="catalog"
+        :editing-account="editingAccount" :character="character"
+        :draft-build="characterForm?.draftBuild"
         :equipment-view="equipmentView" :equipment-entries="equipmentEntries" :equipped-items="equippedItems"
-        :effective-basis="effectiveBasis" :effective-stats="effectiveStats" :draft-label="draftLabel"
-        :editing-preset-id="editingPresetId" :catalog-character="!!catalogCharacter"
+        :effective-basis="effectiveBasis" :effective-stats="effectiveStats"
         @open-combination-picker="combinationDialogs?.openPicker()" @save-combination="combinationDialogs?.saveCurrentCombination()"
         @equipment-menu="(slot, event) => equipmentDialogs?.openContext(slot, event)"
         @equipment-inspect="equipmentDialogs?.openInspect($event)" @equipment-change="equipmentDialogs?.openPicker($event)"
