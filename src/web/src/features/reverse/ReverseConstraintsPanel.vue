@@ -15,6 +15,7 @@ import GameIcon from '../../shared/ui/GameIcon.vue';
 import SingleSelectPicker from '../../shared/ui/SingleSelectPicker.vue';
 import type { UiTone } from '../../shared/ui/ui-types';
 import UiBadge from '../../shared/ui/UiBadge.vue';
+import UiPanel from '../../shared/ui/UiPanel.vue';
 
 const props = defineProps<{
   expanded: boolean;
@@ -121,11 +122,7 @@ function readChecked(event: Event): boolean {
 </script>
 
 <template>
-  <section
-    class="library-section ui-stack"
-    data-gap="md"
-    aria-labelledby="reverse-constraints-title"
-  >
+  <UiPanel aria-labelledby="reverse-constraints-title">
     <header class="workspace-page-section-head">
       <DisclosureHeading
         title="缩小范围"
@@ -280,5 +277,5 @@ function readChecked(event: Event): boolean {
         </label>
       </div>
     </div>
-  </section>
+  </UiPanel>
 </template>

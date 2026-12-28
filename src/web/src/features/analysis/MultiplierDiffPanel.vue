@@ -11,6 +11,10 @@ import {
 } from '../../entities/project/timeline';
 import DisclosureHeading from '../../shared/ui/DisclosureHeading.vue';
 import FormulaDrilldown from '../../shared/ui/FormulaDrilldown.vue';
+import UiBadge from '../../shared/ui/UiBadge.vue';
+import UiBanner from '../../shared/ui/UiBanner.vue';
+import UiButton from '../../shared/ui/UiButton.vue';
+import UiPanel from '../../shared/ui/UiPanel.vue';
 import CritBalanceSummary from './CritBalanceSummary.vue';
 import MultiplierDiffTable from './MultiplierDiffTable.vue';
 
@@ -100,48 +104,48 @@ function formulaCritNote(hit: TimelineDamageSelectionHitRow): string {
 </script>
 
 <template>
-  <section class="library-section an-panel an-panel--spacious" :aria-label="isMultiHit ? '伤害构成与单段明细' : '乘区归因与双暴'">
-    <header class="analysis-panel-head">
-      <h2>{{ isMultiHit ? '伤害构成与单段明细' : '乘区归因与双暴' }}</h2>
-      <div class="ui-control-row head-badges">
-        <span v-if="loading" class="library-page-status" role="status">计算中</span>
-        <span v-if="isMultiHit && composition" class="ui-tone-chip analysis-badge" data-tone="hydro">{{ composition.hitCount }} 段伤害</span>
-        <template v-else>
-          <span v-if="diff?.buckets.length" class="ui-tone-chip analysis-badge" data-tone="hydro">对比基准已启用</span>
-          <template v-if="critBalance">
-            <span v-if="!critBalance.crittable" class="ui-meta-pill analysis-badge">不参与暴击</span>
-            <span v-else-if="critBalance.guaranteedCrit" class="ui-tone-chip analysis-badge" data-tone="geo">必定暴击</span>
-          </template>
+  <UiPanel
+    :title="isMultiHit ? '伤害构成与单段明细' : '乘区归因与双暴'"
+    class="an-panel an-panel--spacious"
+    :aria-label="isMultiHit ? '伤害构成与单段明细' : '乘区归因与双暴'"
+  >
+    <template #actions>
+      <span v-if="loading" class="library-page-status" role="status">计算中</span>
+      <UiBadge v-if="isMultiHit && composition" variant="outline" tone="info">{{ composition.hitCount }} 段伤害</UiBadge>
+      <template v-else>
+        <UiBadge v-if="diff?.buckets.length" variant="outline" tone="info">对比基准已启用</UiBadge>
+        <template v-if="critBalance">
+          <UiBadge v-if="!critBalance.crittable">不参与暴击</UiBadge>
+          <UiBadge v-else-if="critBalance.guaranteedCrit" variant="outline" tone="warning">必定暴击</UiBadge>
         </template>
-      </div>
-    </header>
+      </template>
+    </template>
 
-    <p v-if="!hasContent" class="ui-empty-banner analysis-empty" :role="loading ? 'status' : undefined">
+    <UiBanner v-if="!hasContent" variant="empty" as="p" class="an-empty" :role="loading ? 'status' : undefined">
       {{ loading ? '正在计算…' : '暂无乘区归因数据' }}
-    </p>
+    </UiBanner>
 
     <template v-else-if="isMultiHit && composition">
-      <div class="ui-section-stack analysis-subblock">
-        <div class="ui-panel-head subblock-head">
+      <div class="ui-section-stack ui-stack" data-gap="md">
+        <div class="ui-split">
           <h3 class="subblock-title">
             {{ selectedActorName ? `${selectedActorName} 逐条伤害明细 (${filteredHits.length} 段)` : '逐条伤害明细' }}
           </h3>
-          <button
+          <UiButton
             v-if="selectedActorId"
-            type="button"
-            class="ui-action soft"
-            data-accent="hydro"
-            data-size="sm"
+            variant="soft"
+            tone="info"
+            size="sm"
             @click="emit('clear-actor-filter')"
-          >显示全部角色</button>
+          >显示全部角色</UiButton>
         </div>
-        <ul class="ui-plain-list hit-drill-list">
-          <li v-for="hit in filteredHits" :key="hit.recordId" class="hit-drill-item">
+        <ul class="ui-plain-list">
+          <li v-for="hit in filteredHits" :key="hit.recordId" class="ui-stack" data-gap="md">
             <button
               type="button"
-              class="hit-drill-trigger"
+              class="ui-tabular hit-drill-trigger"
               :class="{ 'is-expanded': inspectedRecordId === hit.recordId }"
-              :data-tone="inspectedRecordId === hit.recordId ? 'hydro' : undefined"
+              :data-tone="inspectedRecordId === hit.recordId ? 'info' : undefined"
               :aria-expanded="inspectedRecordId === hit.recordId"
               @click="emit('select-record', hit.recordId)"
             >
@@ -152,14 +156,14 @@ function formulaCritNote(hit: TimelineDamageSelectionHitRow): string {
               <span class="hit-pct">{{ hit.expectedDamage != null ? formatShare(hit.share) : '—' }}</span>
               <span class="hit-chevron" aria-hidden="true">{{ inspectedRecordId === hit.recordId ? '▾' : '▸' }}</span>
             </button>
-            <div v-if="inspectedRecordId === hit.recordId" class="hit-formula-body">
+            <div v-if="inspectedRecordId === hit.recordId" class="ui-stack hit-formula-body" data-gap="md">
               <p v-if="formulaCritNote(hit)" class="hit-formula-note">{{ formulaCritNote(hit) }}</p>
               <FormulaDrilldown
                 v-if="inspectedFormulaTree"
                 :node="inspectedFormulaTree"
                 v-model:selected-ids="drillSelectedIds"
               />
-              <p v-else class="ui-empty-banner analysis-empty">该伤害记录暂无可展开的乘区公式</p>
+              <UiBanner v-else variant="empty" as="p" class="an-empty">该伤害记录暂无可展开的乘区公式</UiBanner>
             </div>
           </li>
         </ul>
@@ -171,7 +175,7 @@ function formulaCritNote(hit: TimelineDamageSelectionHitRow): string {
 
       <MultiplierDiffTable v-if="diff?.buckets.length" :diff="diff" />
 
-      <div v-if="formulaTree" class="ui-section-stack analysis-subblock">
+      <div v-if="formulaTree" class="ui-section-stack ui-stack" data-gap="md">
         <DisclosureHeading
           title="乘区明细"
           controls="analysis-formula-tree"
@@ -183,5 +187,5 @@ function formulaCritNote(hit: TimelineDamageSelectionHitRow): string {
         </div>
       </div>
     </template>
-  </section>
+  </UiPanel>
 </template>

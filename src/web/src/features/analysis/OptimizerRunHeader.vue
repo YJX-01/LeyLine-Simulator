@@ -5,6 +5,11 @@ import { formatAnalysisProgressPhase } from '../../entities/project/analysis/use
 import { useErrorToast } from '../../shared/ui/use-error-toast';
 import { formatExpected } from '../../entities/combat';
 import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
+import UiBadge from '../../shared/ui/UiBadge.vue';
+import UiBanner from '../../shared/ui/UiBanner.vue';
+import UiButton from '../../shared/ui/UiButton.vue';
+import UiCard from '../../shared/ui/UiCard.vue';
+import UiField from '../../shared/ui/UiField.vue';
 import {
   exactDamageTooltip,
   formatCount,
@@ -71,59 +76,52 @@ function readNumericValue(event: Event): number {
 </script>
 
 <template>
-  <header class="ui-panel-head optimizer-head">
-    <div class="ui-panel-title-group optimizer-title-group">
+  <header class="ui-panel-head ui-split">
+    <div class="ui-panel-title-group">
       <h2>圣遗物优化</h2>
-      <span class="ui-meta-pill objective-badge" data-tone="anemo">{{ objectiveLabel || '优化目标：期望伤害' }}</span>
-      <span
+      <UiBadge tone="primary">{{ objectiveLabel || '优化目标：期望伤害' }}</UiBadge>
+      <UiBadge
         v-if="effectiveBaselineDisplay !== null"
-        class="ui-meta-pill baseline-badge"
+        class="baseline-badge"
         :title="exactDamageTooltip(effectiveBaselineDisplay)"
-      >当前基准 {{ formatExpected(effectiveBaselineDisplay) }}</span>
+      >当前基准 {{ formatExpected(effectiveBaselineDisplay) }}</UiBadge>
     </div>
-    <div class="ui-panel-controls optimizer-head-actions">
-      <button
+    <div class="ui-panel-controls">
+      <UiButton
         v-if="hasResult && !running"
-        type="button"
-        class="ui-action soft"
-        data-accent="hydro"
-        data-size="md"
+        variant="soft"
+        tone="info"
+        size="md"
         @click="emit('clear')"
-      >清空结果</button>
-      <button
+      >清空结果</UiButton>
+      <UiButton
         v-if="running"
-        type="button"
-        class="ui-action"
-        data-accent="pyro"
+        tone="danger"
         @click="emit('cancel')"
-      >停止计算</button>
-      <button
+      >停止计算</UiButton>
+      <UiButton
         v-else
-        type="button"
-        class="ui-action"
-        data-accent="anemo"
+        tone="primary"
         :disabled="!canOptimize"
         @click="emit('start')"
-      >开始优化</button>
+      >开始优化</UiButton>
     </div>
   </header>
 
-  <div class="ui-section-stack optimizer-config">
+  <div class="ui-section-stack ui-stack" data-gap="lg">
     <slot />
 
-    <section class="ui-panel-section config-block" aria-label="背包范围与搜索算法">
-      <div class="ui-panel-head config-block-head">
-        <h3>背包范围与搜索算法</h3>
-        <span
-          class="ui-meta-pill candidate-count-badge"
-          :class="{ 'is-low': previewCandidateCount < 5 }"
+    <UiCard role="region" surface="base" padding="md" class="config-block" aria-label="背包范围与搜索算法">
+      <div class="ui-split">
+        <h3 class="subblock-title">背包范围与搜索算法</h3>
+        <UiBadge
           data-testid="optimizer-candidate-count"
-          :data-tone="previewCandidateCount < 5 ? 'geo' : 'hydro'"
-        >候选圣遗物 {{ formatCount(previewCandidateCount) }} 件</span>
+          :tone="previewCandidateCount < 5 ? 'warning' : 'info'"
+        >候选圣遗物 {{ formatCount(previewCandidateCount) }} 件</UiBadge>
       </div>
 
-      <div class="scope-and-mode-grid">
-        <div class="ui-control-row scope-toggles" role="group" aria-label="背包过滤开关">
+      <div class="ui-stack" data-gap="md">
+        <div class="ui-cluster scope-toggles" role="group" aria-label="背包过滤开关">
           <label class="toggle-item">
             <input
               :checked="onlyMaxLevel"
@@ -159,9 +157,9 @@ function readNumericValue(event: Event): number {
         </div>
 
         <div class="scope-selects">
-          <label class="ui-field-group inline-select-field">
-            <span>最低强化等级</span>
+          <UiField label="最低强化等级" for-id="opt-min-level">
             <select
+              id="opt-min-level"
               :value="minLevelSelect"
               class="ui-control"
               :disabled="onlyMaxLevel"
@@ -174,11 +172,10 @@ function readNumericValue(event: Event): number {
                 :value="opt.value"
               >{{ opt.label }}</option>
             </select>
-          </label>
+          </UiField>
 
-          <div class="ui-field-group search-mode-field">
-            <span class="field-caption">搜索算法模式</span>
-            <div class="ui-control-row search-mode-controls">
+          <UiField label="搜索算法模式">
+            <div class="ui-cluster search-mode-controls">
               <ChoiceGroup
                 joined
                 small
@@ -188,33 +185,36 @@ function readNumericValue(event: Event): number {
                 :options="searchModeOptions"
                 @update:model-value="emit('update:searchMode', $event as OptimizerSearchMode)"
               />
-              <label
+              <UiField
                 v-if="searchMode === 'heuristic-prefilter'"
+                label="每桶上限"
+                inline
+                for-id="opt-prefilter-limit"
                 class="prefilter-limit-field"
               >
-                <span>每桶上限</span>
                 <input
+                  id="opt-prefilter-limit"
                   :value="prefilterLimitPerBucket"
                   type="number"
                   min="2"
                   max="100"
                   step="1"
-                  class="ui-control"
+                  class="ui-control ui-tabular"
                   aria-label="每桶保留上限"
                   @input="emit('update:prefilterLimitPerBucket', readNumericValue($event))"
                 >
-              </label>
+              </UiField>
             </div>
-          </div>
+          </UiField>
         </div>
       </div>
-    </section>
+    </UiCard>
   </div>
 
-  <section v-if="running" class="ui-status-banner optimizer-progress" data-tone="hydro" aria-label="优化计算进度">
-    <div class="ui-panel-head progress-head">
+  <UiBanner v-if="running" variant="preview" tone="info" as="section" class="an-progress" aria-label="优化计算进度">
+    <div class="ui-split progress-head">
       <span class="progress-phase" role="status">{{ progressPhaseLabel }}</span>
-      <strong class="progress-percent">{{ progressPercent }}%</strong>
+      <strong class="ui-tabular progress-percent">{{ progressPercent }}%</strong>
     </div>
     <div
       class="progress-track"
@@ -225,19 +225,19 @@ function readNumericValue(event: Event): number {
     >
       <i :style="{ width: `${progressPercent}%` }" />
     </div>
-    <dl class="ui-kpi-grid progress-metrics">
-      <div class="ui-kpi-card progress-metric">
+    <dl class="ui-auto-grid progress-metrics" data-gap="md">
+      <UiCard surface="raised" padding="sm" class="progress-metric">
         <dt class="ui-kpi-label">已求值节点</dt>
-        <dd class="ui-kpi-value">{{ formatCount(progress?.evaluated ?? 0) }}</dd>
-      </div>
-      <div class="ui-kpi-card progress-metric">
+        <dd class="ui-kpi-value ui-tabular">{{ formatCount(progress?.evaluated ?? 0) }}</dd>
+      </UiCard>
+      <UiCard surface="raised" padding="sm" class="progress-metric">
         <dt class="ui-kpi-label">剪枝节点</dt>
-        <dd class="ui-kpi-value">{{ formatCount(progress?.pruned ?? 0) }}</dd>
-      </div>
-      <div class="ui-kpi-card progress-metric">
+        <dd class="ui-kpi-value ui-tabular">{{ formatCount(progress?.pruned ?? 0) }}</dd>
+      </UiCard>
+      <UiCard surface="raised" padding="sm" class="progress-metric">
         <dt class="ui-kpi-label">当前最优期望</dt>
-        <dd class="ui-kpi-value is-accent">{{ progress?.bestScore ? formatExpected(progress.bestScore) : '—' }}</dd>
-      </div>
+        <dd class="ui-kpi-value ui-tabular is-accent">{{ progress?.bestScore ? formatExpected(progress.bestScore) : '—' }}</dd>
+      </UiCard>
     </dl>
-  </section>
+  </UiBanner>
 </template>

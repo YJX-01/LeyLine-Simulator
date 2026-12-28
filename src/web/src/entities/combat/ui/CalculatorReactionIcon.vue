@@ -2,7 +2,6 @@
 import { computed } from 'vue';
 import type { ProjectReaction } from '@leyline/schema';
 import GameIcon from '../../../shared/ui/GameIcon.vue';
-import '../../../shared/styles/domain-calculator.css';
 
 const props = defineProps<{ family: ProjectReaction['family']; element?: ProjectReaction['element'] }>();
 // The badge depicts the ingredients of the reaction. Its damage can use a different element.
@@ -18,8 +17,7 @@ const elements = computed(() => {
 </script>
 <template>
   <span class="reaction-icon" :class="{ triple: elements.length === 3 }" aria-hidden="true">
-    <span v-for="element in elements" :key="element" class="seal" :data-element="element"
-      :style="{ color: 'var(--element-' + element + '-deep, var(--ink))', backgroundColor: 'var(--element-' + element + '-light, var(--neutral-canvas))' }">
+    <span v-for="element in elements" :key="element" class="seal" :data-element="element">
       <GameIcon :kind="element === 'physical' ? 'stats' : 'elements'" :id="element === 'physical' ? 'physicalDamage' : element"
         :size="elements.length === 3 ? 19 : 22" monochrome />
     </span>

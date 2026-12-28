@@ -4,8 +4,9 @@ import { deleteSavedDamage, listSavedDamage, type SavedDamageSummary } from '../
 import { damageNumber } from '../../../shared/lib/formula-tree';
 import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
 import ConfirmationDialog from '../../../shared/ui/ConfirmationDialog.vue';
+import UiBanner from '../../../shared/ui/UiBanner.vue';
+import UiButton from '../../../shared/ui/UiButton.vue';
 import { useErrorToast } from '../../../shared/ui/use-error-toast';
-import '../../../shared/styles/domain-calculator.css';
 
 const props = defineProps<{ accountId: string }>();
 const emit = defineEmits<{ close: []; open: [id: string]; deleted: [id: string] }>();
@@ -45,7 +46,7 @@ async function remove() {
 <template>
   <WorkbenchDialog title="伤害列表" center-title @close="emit('close')">
     <p v-if="!rows" role="status">正在读取…</p>
-    <p v-else-if="!rows.length">还没有保存的伤害</p>
+    <UiBanner v-else-if="!rows.length" variant="empty" as="p">还没有保存的伤害</UiBanner>
     <ul v-if="rows?.length" class="ui-plain-list damage-list calc-damage-list">
       <li v-for="row in rows" :key="row.id">
         <button type="button" class="damage-entry" data-card-action="detail" @click="emit('open', row.id)">
@@ -57,7 +58,7 @@ async function remove() {
           <span v-else-if="row.value != null">伤害 {{ damageNumber(row.value) }}</span>
           <small>{{ [row.team, !row.accountId ? '旧记录（未区分账号）' : '', new Date(row.savedAt).toLocaleString('zh-CN')].filter(Boolean).join(' / ') }}</small>
         </button>
-        <button type="button" class="ui-action soft" data-size="md" data-accent="pyro" :aria-label="'删除 ' + row.name" @click="removing = row">删除</button>
+        <UiButton tone="danger" variant="soft" size="md" :aria-label="'删除 ' + row.name" @click="removing = row">删除</UiButton>
       </li>
     </ul>
     <ConfirmationDialog v-if="removing" title="删除已保存的伤害？" confirm-label="删除" @cancel="removing = undefined" @confirm="remove">

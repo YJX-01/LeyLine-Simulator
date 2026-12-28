@@ -2,19 +2,21 @@
 import { computed } from 'vue';
 import type { MultiplierDiffResult } from '@leyline/engine';
 import { damageNumber } from '../../shared/lib/formula-tree';
+import type { UiCategory } from '../../shared/ui/ui-types';
+import UiBadge from '../../shared/ui/UiBadge.vue';
 
 const props = defineProps<{
   diff: MultiplierDiffResult;
 }>();
 
-const bucketToneToElement: Record<MultiplierDiffResult['buckets'][number]['tone'], string> = {
-  base: 'anemo',
-  bonus: 'pyro',
-  crit: 'geo',
-  defense: 'hydro',
-  resistance: 'cryo',
-  reaction: 'electro',
-  elevation: 'dendro',
+const bucketToneToCategory: Record<MultiplierDiffResult['buckets'][number]['tone'], UiCategory> = {
+  base: 'cat-1',
+  defense: 'cat-2',
+  bonus: 'cat-3',
+  reaction: 'cat-4',
+  crit: 'cat-5',
+  elevation: 'cat-6',
+  resistance: 'cat-7',
 };
 
 function formatSignedPercent(value: number | null | undefined, decimals = 2): string {
@@ -63,17 +65,17 @@ function bucketTooltip(bucket: MultiplierDiffResult['buckets'][number]): string 
 </script>
 
 <template>
-  <div class="ui-section-stack an-subblock an-diff-table">
-    <div class="ui-panel-head subblock-head">
+  <div class="ui-section-stack ui-stack" data-gap="md">
+    <div class="ui-split">
       <h3 class="subblock-title">乘区涨跌对比</h3>
-      <span
-        class="ui-tone-chip analysis-badge"
-        :data-tone="diff.totalRatioChange >= 0 ? 'anemo' : 'pyro'"
+      <UiBadge
+        variant="outline"
+        :tone="diff.totalRatioChange >= 0 ? 'primary' : 'danger'"
         :title="diffTotalTooltip(diff)"
-      >总提升 {{ formatSignedPercent(diff.totalRatioChange) }}</span>
+      >总提升 {{ formatSignedPercent(diff.totalRatioChange) }}</UiBadge>
     </div>
 
-    <ul class="ui-plain-list diff-list">
+    <ul class="ui-plain-list">
       <li
         v-for="bucket in diff.buckets"
         :key="bucket.id"
@@ -82,8 +84,7 @@ function bucketTooltip(bucket: MultiplierDiffResult['buckets'][number]): string 
       >
         <span
           class="diff-label"
-          :class="`tone-${bucketToneToElement[bucket.tone] ?? 'anemo'}`"
-          :data-tone="bucketToneToElement[bucket.tone] ?? 'anemo'"
+          :data-category="bucketToneToCategory[bucket.tone] ?? 'cat-1'"
         >
           <span class="bucket-dot" aria-hidden="true" />
           <span>{{ bucket.label }}</span>
@@ -97,7 +98,7 @@ function bucketTooltip(bucket: MultiplierDiffResult['buckets'][number]): string 
           />
         </span>
         <strong
-          class="diff-value"
+          class="ui-tabular diff-value"
           :class="{
             'is-positive': bucket.ratioChange > 0,
             'is-negative': bucket.ratioChange < 0,

@@ -28,6 +28,9 @@ import GameIcon from '../../shared/ui/GameIcon.vue';
 import type { UiTone } from '../../shared/ui/ui-types';
 import UiBadge from '../../shared/ui/UiBadge.vue';
 import UiBanner from '../../shared/ui/UiBanner.vue';
+import UiButton from '../../shared/ui/UiButton.vue';
+import UiCard from '../../shared/ui/UiCard.vue';
+import UiPanel from '../../shared/ui/UiPanel.vue';
 
 const props = defineProps<{
   running: boolean;
@@ -141,11 +144,7 @@ function matchTags(match: ReverseDamageMatch): MatchTag[] {
 </script>
 
 <template>
-  <section
-    class="library-section ui-stack"
-    data-gap="md"
-    aria-labelledby="reverse-results-title"
-  >
+  <UiPanel aria-labelledby="reverse-results-title">
     <header class="workspace-page-section-head">
       <DisclosureHeading
         title="反推结果"
@@ -154,7 +153,7 @@ function matchTags(match: ReverseDamageMatch): MatchTag[] {
         :expanded="expanded"
         @toggle="emit('toggle')"
       />
-      <div v-if="result && !running" class="ui-control-row result-summary-bar">
+      <div v-if="result && !running" class="ui-cluster ui-tabular result-summary-bar" data-gap="md">
         <span>候选分段 {{ result.stats.candidateHits }}</span>
         <span>求值 {{ result.stats.evaluated.toLocaleString('zh-CN') }} 次</span>
         <span>耗时 {{ result.stats.elapsedMs }} ms</span>
@@ -167,13 +166,13 @@ function matchTags(match: ReverseDamageMatch): MatchTag[] {
       class="ui-stack"
       data-gap="md"
     >
-      <section v-if="running" class="ui-status-banner reverse-progress" data-tone="hydro" aria-label="伤害反推进度">
-        <div class="ui-panel-head progress-head">
-          <div class="progress-status" role="status">
+      <UiBanner v-if="running" variant="preview" tone="info" as="section" class="an-progress" aria-label="伤害反推进度">
+        <div class="ui-split progress-head">
+          <div class="ui-cluster" data-gap="sm" role="status">
             <span class="progress-phase">{{ progressPhaseLabel }}</span>
             <span v-if="progress?.currentLabel" class="progress-detail">{{ progress.currentLabel }}</span>
           </div>
-          <strong class="progress-percent">{{ progressPercent }}%</strong>
+          <strong class="ui-tabular progress-percent">{{ progressPercent }}%</strong>
         </div>
         <div
           class="progress-track"
@@ -184,51 +183,56 @@ function matchTags(match: ReverseDamageMatch): MatchTag[] {
         >
           <i :style="{ width: `${progressPercent}%` }" />
         </div>
-        <dl class="ui-kpi-grid progress-metrics">
-          <div class="ui-kpi-card progress-metric">
+        <dl class="ui-auto-grid progress-metrics" data-gap="md">
+          <UiCard surface="raised" padding="sm" class="progress-metric">
             <dt class="ui-kpi-label">{{ progressStageMetric.label }}</dt>
-            <dd class="ui-kpi-value">{{ progressStageMetric.value }}</dd>
-          </div>
-          <div class="ui-kpi-card progress-metric">
+            <dd class="ui-kpi-value ui-tabular">{{ progressStageMetric.value }}</dd>
+          </UiCard>
+          <UiCard surface="raised" padding="sm" class="progress-metric">
             <dt class="ui-kpi-label">已求值 / 剪枝</dt>
-            <dd class="ui-kpi-value">
+            <dd class="ui-kpi-value ui-tabular">
               {{ (progress?.evaluated ?? 0).toLocaleString('zh-CN') }}
               /
               {{ (progress?.pruned ?? 0).toLocaleString('zh-CN') }}
             </dd>
-          </div>
-          <div class="ui-kpi-card progress-metric">
+          </UiCard>
+          <UiCard surface="raised" padding="sm" class="progress-metric">
             <dt class="ui-kpi-label">当前最小差值</dt>
-            <dd class="ui-kpi-value is-accent">{{ formatAbsDelta(progress?.bestAbsDelta) }}</dd>
-          </div>
+            <dd class="ui-kpi-value ui-tabular is-accent">{{ formatAbsDelta(progress?.bestAbsDelta) }}</dd>
+          </UiCard>
         </dl>
-      </section>
+      </UiBanner>
 
       <template v-else-if="result">
         <UiBanner v-if="result.message" variant="status" as="p" tone="warning" role="status">
           {{ result.message }}
         </UiBanner>
-        <div v-if="!bestMatch" class="ui-empty-banner empty-matches">
+        <UiBanner v-if="!bestMatch" variant="empty" class="an-empty">
           当前条件下没有可计算的伤害分段，请检查角色或筛选条件。
-        </div>
+        </UiBanner>
         <template v-else>
           <div class="ui-stack" data-gap="sm">
             <span class="workspace-page-label">最佳匹配</span>
-            <article
+            <UiCard
               v-for="item in displayedMatches"
               :key="item.match.id"
+              as="article"
+              surface="raised"
+              padding="none"
+              tone="primary"
+              selected
               class="match-card is-best"
               data-testid="reverse-match-card"
               data-best="true"
             >
-              <div class="ui-panel-head match-header">
+              <div class="ui-split match-header">
                 <button
                   type="button"
                   class="match-main-trigger"
                   :aria-expanded="openMatchIds.has(item.match.id)"
                   @click="emit('toggle-match', item.match.id)"
                 >
-                  <span class="match-rank is-best">{{ item.rankText }}</span>
+                  <span class="ui-tabular match-rank is-best">{{ item.rankText }}</span>
                   <span class="match-icon" aria-hidden="true">
                     <GameIcon
                       v-if="item.match.hitChoice"
@@ -246,22 +250,22 @@ function matchTags(match: ReverseDamageMatch): MatchTag[] {
                   </span>
                   <div class="match-info">
                     <div class="match-title-row">
-                      <span v-if="item.match.hitChoice?.code" class="ui-meta-pill hit-code" data-tone="hydro">
+                      <UiBadge v-if="item.match.hitChoice?.code" tone="info" size="sm" class="hit-code">
                         {{ item.match.hitChoice.code }}
-                      </span>
+                      </UiBadge>
                       <strong class="hit-name">{{ item.match.label }}</strong>
                     </div>
                     <div class="ui-cluster" data-gap="sm">
                       <UiBadge
                         v-for="tag in matchTags(item.match)"
                         :key="tag.text"
-                        class="match-tag"
+                        size="sm"
                         :tone="tag.tone"
                         :element="tag.element"
                       >{{ tag.text }}</UiBadge>
                     </div>
                   </div>
-                  <div class="match-damage">
+                  <div class="ui-tabular match-damage">
                     <strong
                       class="predicted-value damage-number-styled"
                       data-testid="reverse-predicted-value"
@@ -273,16 +277,14 @@ function matchTags(match: ReverseDamageMatch): MatchTag[] {
                     </span>
                   </div>
                 </button>
-                <button
-                  type="button"
-                  class="ui-action"
-                  data-size="md"
-                  data-accent="anemo"
+                <UiButton
+                  tone="primary"
+                  size="md"
                   @click="emit('open-in-calculator', item.match.document)"
-                >导入计算器</button>
+                >导入计算器</UiButton>
               </div>
 
-              <div class="ui-control-row match-buffs">
+              <div class="ui-cluster match-buffs">
                 <span class="workspace-page-label">生效增益</span>
                 <div v-if="item.match.activeBuffs.length" class="ui-cluster" data-gap="sm">
                   <span
@@ -302,7 +304,7 @@ function matchTags(match: ReverseDamageMatch): MatchTag[] {
                       <template #fallback><GameIcon kind="stats" id="elementalMastery" :size="16" /></template>
                     </GameIcon>
                     <span class="buff-chip-name">{{ buff.title }}</span>
-                    <span v-if="buff.tierLabel || buff.stackSummary" class="buff-chip-meta">
+                    <span v-if="buff.tierLabel || buff.stackSummary" class="ui-tabular buff-chip-meta">
                       {{ buff.tierLabel ?? buff.stackSummary }}
                     </span>
                   </span>
@@ -320,12 +322,14 @@ function matchTags(match: ReverseDamageMatch): MatchTag[] {
                   :actors="actors"
                 />
               </div>
-            </article>
+            </UiCard>
           </div>
 
           <div v-if="alternativeEntries.length" class="ui-stack" data-gap="sm">
-            <button
-              type="button"
+            <UiButton
+              variant="outline"
+              tone="info"
+              size="md"
               class="alternatives-toggle"
               :aria-expanded="alternativesExpanded"
               aria-controls="reverse-alternatives-list"
@@ -336,18 +340,26 @@ function matchTags(match: ReverseDamageMatch): MatchTag[] {
                 {{ alternativesExpanded ? '收起' : '展开' }}
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
               </span>
-            </button>
+            </UiButton>
 
-            <ol v-show="alternativesExpanded" id="reverse-alternatives-list" class="ui-plain-list match-list">
-              <li v-for="item in alternativeEntries" :key="item.match.id" class="match-card" data-testid="reverse-match-card">
-                <div class="ui-panel-head match-header">
+            <ol v-show="alternativesExpanded" id="reverse-alternatives-list" class="ui-plain-list ui-stack" data-gap="md">
+              <UiCard
+                v-for="item in alternativeEntries"
+                :key="item.match.id"
+                as="li"
+                surface="raised"
+                padding="none"
+                class="match-card"
+                data-testid="reverse-match-card"
+              >
+                <div class="ui-split match-header">
                   <button
                     type="button"
                     class="match-main-trigger"
                     :aria-expanded="openMatchIds.has(item.match.id)"
                     @click="emit('toggle-match', item.match.id)"
                   >
-                    <span class="match-rank">{{ item.rankText }}</span>
+                    <span class="ui-tabular match-rank">{{ item.rankText }}</span>
                     <span class="match-icon" aria-hidden="true">
                       <GameIcon
                         v-if="item.match.hitChoice"
@@ -365,21 +377,22 @@ function matchTags(match: ReverseDamageMatch): MatchTag[] {
                     </span>
                     <div class="match-info">
                       <div class="match-title-row">
-                        <span v-if="item.match.hitChoice?.code" class="ui-meta-pill hit-code" data-tone="hydro">
+                        <UiBadge v-if="item.match.hitChoice?.code" tone="info" size="sm" class="hit-code">
                           {{ item.match.hitChoice.code }}
-                        </span>
+                        </UiBadge>
                         <strong class="hit-name">{{ item.match.label }}</strong>
                       </div>
                       <div class="ui-cluster" data-gap="sm">
                         <UiBadge
                           v-for="tag in matchTags(item.match)"
                           :key="tag.text"
-                          class="match-tag"
+                          size="sm"
                           :tone="tag.tone"
+                          :element="tag.element"
                         >{{ tag.text }}</UiBadge>
                       </div>
                     </div>
-                    <div class="match-damage">
+                    <div class="ui-tabular match-damage">
                       <strong
                         class="predicted-value damage-number-styled"
                         data-testid="reverse-predicted-value"
@@ -391,16 +404,15 @@ function matchTags(match: ReverseDamageMatch): MatchTag[] {
                       </span>
                     </div>
                   </button>
-                  <button
-                    type="button"
-                    class="ui-action soft"
-                    data-size="md"
-                    data-accent="anemo"
+                  <UiButton
+                    variant="soft"
+                    tone="primary"
+                    size="md"
                     @click="emit('open-in-calculator', item.match.document)"
-                  >导入计算器</button>
+                  >导入计算器</UiButton>
                 </div>
 
-                <div class="ui-control-row match-buffs">
+                <div class="ui-cluster match-buffs">
                   <span class="workspace-page-label">生效增益</span>
                   <div v-if="item.match.activeBuffs.length" class="ui-cluster" data-gap="sm">
                     <span
@@ -420,7 +432,7 @@ function matchTags(match: ReverseDamageMatch): MatchTag[] {
                         <template #fallback><GameIcon kind="stats" id="elementalMastery" :size="16" /></template>
                       </GameIcon>
                       <span class="buff-chip-name">{{ buff.title }}</span>
-                      <span v-if="buff.tierLabel || buff.stackSummary" class="buff-chip-meta">
+                      <span v-if="buff.tierLabel || buff.stackSummary" class="ui-tabular buff-chip-meta">
                         {{ buff.tierLabel ?? buff.stackSummary }}
                       </span>
                     </span>
@@ -438,11 +450,11 @@ function matchTags(match: ReverseDamageMatch): MatchTag[] {
                     :actors="actors"
                   />
                 </div>
-              </li>
+              </UiCard>
             </ol>
           </div>
         </template>
       </template>
     </div>
-  </section>
+  </UiPanel>
 </template>

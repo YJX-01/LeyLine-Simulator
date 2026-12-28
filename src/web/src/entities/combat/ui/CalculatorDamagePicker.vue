@@ -18,7 +18,6 @@ import CalculatorDamageCard from './CalculatorDamageCard.vue';
 import ChoiceGroup from '../../../shared/ui/ChoiceGroup.vue';
 import GroupedPickerDialog from '../../../shared/ui/GroupedPickerDialog.vue';
 import SingleSelectPicker from '../../../shared/ui/SingleSelectPicker.vue';
-import '../../../shared/styles/domain-calculator.css';
 
 export interface DamagePickerActorOption {
   id: string;

@@ -11,6 +11,9 @@ import {
 } from '../../entities/combat';
 import CalculatorFactorCards from '../../entities/combat/ui/CalculatorFactorCards.vue';
 import DisclosureHeading from '../../shared/ui/DisclosureHeading.vue';
+import UiBanner from '../../shared/ui/UiBanner.vue';
+import UiButton from '../../shared/ui/UiButton.vue';
+import UiTable from '../../shared/ui/UiTable.vue';
 
 type EvaluationPoint = AxisResponse['result']['points'][number];
 
@@ -75,9 +78,9 @@ const emit = defineEmits<{
       <DisclosureHeading title="伤害结果" controls="calculator-result-details" :expanded="expanded" @toggle="emit('toggle-expanded')" />
       <div class="library-page-actions">
         <span v-if="showWorking" class="library-page-status" role="status">计算中…</span>
-        <button class="ui-action soft" v-if="!hasBaseline && point?.value != null" data-accent="anemo" :disabled="working" @click="emit('pin-baseline')">设为比较基准</button>
-        <button v-if="hasBaseline" class="ui-action soft" data-accent="pyro" @click="emit('end-comparison')">结束对照</button>
-        <button v-if="!working && !result && selectedLabel" class="ui-action soft" data-accent="anemo" @click="emit('calculate')">重新计算</button>
+        <UiButton v-if="!hasBaseline && point?.value != null" tone="primary" variant="soft" :disabled="working" @click="emit('pin-baseline')">设为比较基准</UiButton>
+        <UiButton v-if="hasBaseline" tone="danger" variant="soft" @click="emit('end-comparison')">结束对照</UiButton>
+        <UiButton v-if="!working && !result && selectedLabel" tone="primary" variant="soft" @click="emit('calculate')">重新计算</UiButton>
       </div>
     </header>
     <div class="damage-totals" :class="{ 'is-updating': showWorking }">
@@ -99,13 +102,13 @@ const emit = defineEmits<{
           :data-exact-value="expectedPoint?.value != null ? damageNumber(expectedPoint.value) : undefined"
         >{{ expectedPoint?.value != null ? formatExpected(expectedPoint.value) : formatUnavailable(expectedResult, expectedPoint) }}</output><strong v-else>—</strong></div>
     </div>
-    <div v-if="teamRequirement" class="library-page-actions" role="status" data-testid="calculator-team-requirement">
+    <UiBanner v-if="teamRequirement" tone="warning" variant="status" role="status" data-testid="calculator-team-requirement">
       配队前提未满足：{{ teamRequirement }}
-    </div>
+    </UiBanner>
     <div id="calculator-result-details" v-show="result && expanded" class="result-details">
       <CalculatorFactorCards :real="criticalPoint?.real" :expected="expectedPoint?.real" :guaranteed-crit="guaranteedCrit" :damage="damage" :buffs="buffs" :build="build" :actors="actors" />
       <template v-if="result">
-        <table v-if="hasBaseline && (baselineCriticalResult || baselineExpectedResult)">
+        <UiTable v-if="hasBaseline && (baselineCriticalResult || baselineExpectedResult)" label="伤害基准对照">
           <thead>
             <tr><th>指标</th><th>基准</th><th>当前候选</th><th>差值</th></tr>
           </thead>
@@ -123,7 +126,7 @@ const emit = defineEmits<{
               <td data-testid="calculator-expected-delta">{{ formatExpected(expectedDelta) }}</td>
             </tr>
           </tbody>
-        </table>
+        </UiTable>
       </template>
     </div>
   </section>

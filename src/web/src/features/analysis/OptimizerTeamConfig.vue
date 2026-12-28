@@ -3,6 +3,8 @@ import { computed } from 'vue';
 import { inferFixedSetConstraint } from '@leyline/engine';
 import type { Build, Project } from '@leyline/schema';
 import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
+import UiCard from '../../shared/ui/UiCard.vue';
+import UiField from '../../shared/ui/UiField.vue';
 import {
   countActiveStatConstraints,
   createEmptyStatConstraintInputs,
@@ -84,9 +86,9 @@ function readChecked(event: Event): boolean {
 </script>
 
 <template>
-  <section class="ui-panel-section config-block" aria-label="时间轴优化方式">
-    <div class="ui-panel-head config-block-head">
-      <h3>优化方式</h3>
+  <UiCard role="region" surface="base" padding="md" class="config-block" aria-label="时间轴优化方式">
+    <div class="ui-split">
+      <h3 class="subblock-title">优化方式</h3>
       <ChoiceGroup
         joined
         small
@@ -98,7 +100,7 @@ function readChecked(event: Event): boolean {
       />
     </div>
 
-    <div v-if="optimizationMode === 'single'" class="ui-control-row timeline-single-actor-row">
+    <div v-if="optimizationMode === 'single'" class="ui-cluster" data-gap="md">
       <span class="field-label">目标优化角色</span>
       <ChoiceGroup
         joined
@@ -111,8 +113,8 @@ function readChecked(event: Event): boolean {
       />
     </div>
 
-    <div v-else class="team-joint-config">
-      <div class="ui-control-row team-preset-row">
+    <div v-else class="ui-stack" data-gap="md">
+      <div class="ui-cluster">
         <label class="toggle-item" title="推荐：节省算力且保持时间轴套装增益一致">
           <input
             :checked="fixExistingTeamSets"
@@ -123,13 +125,14 @@ function readChecked(event: Event): boolean {
         </label>
       </div>
 
-      <div class="team-members-grid" role="group" aria-label="参与联合优化的队员">
-        <div
+      <div class="ui-auto-grid team-members-grid" role="group" aria-label="参与联合优化的队员">
+        <UiCard
           v-for="actor in actors"
           :key="actor.id"
-          class="team-member-card"
-          :class="{ 'is-checked': selectedTeamActorIds.includes(actor.id) }"
-          :data-tone="selectedTeamActorIds.includes(actor.id) ? 'anemo' : undefined"
+          surface="raised"
+          padding="sm"
+          :tone="selectedTeamActorIds.includes(actor.id) ? 'primary' : undefined"
+          :selected="selectedTeamActorIds.includes(actor.id)"
         >
           <label class="team-member-check">
             <input
@@ -159,18 +162,21 @@ function readChecked(event: Event): boolean {
               :value="choice.id"
             >{{ setOptionLabel(choice) }} 4件套</option>
           </select>
-        </div>
+        </UiCard>
       </div>
     </div>
-  </section>
+  </UiCard>
 
-  <section
+  <UiCard
     v-if="optimizationMode === 'team' && teamActorConstraintTabOptions.length"
-    class="ui-panel-section config-block"
+    role="region"
+    surface="base"
+    padding="md"
+    class="config-block"
     aria-label="队员静态面板下限"
   >
-    <div class="ui-panel-head config-block-head">
-      <h3>静态面板下限（不含临时增益）</h3>
+    <div class="ui-split">
+      <h3 class="subblock-title">静态面板下限（不含临时增益）</h3>
       <ChoiceGroup
         joined
         small
@@ -182,27 +188,27 @@ function readChecked(event: Event): boolean {
       />
     </div>
 
-    <div class="stat-constraints-grid">
-      <label
+    <div class="ui-auto-grid stat-constraints-grid" data-gap="md">
+      <UiField
         v-for="field in statConstraintFields"
         :key="field.key"
-        class="ui-field-group constraint-field"
+        :label="field.label"
+        :for-id="`opt-team-stat-${field.key}`"
+        :unit="field.unit"
+        class="constraint-field"
       >
-        <span class="constraint-label">{{ field.label }}</span>
-        <span class="constraint-input-box ui-control">
-          <input
-            :value="activeTeamConstraintInputs[field.key]"
-            type="number"
-            min="0"
-            step="any"
-            placeholder="不限"
-            autocomplete="off"
-            :aria-label="`${field.label}下限`"
-            @input="emit('update-team-stat-constraint', activeTeamConstraintActorId, field.key, readInputValue($event))"
-          >
-          <b v-if="field.unit" class="constraint-unit" aria-hidden="true">{{ field.unit }}</b>
-        </span>
-      </label>
+        <input
+          :id="`opt-team-stat-${field.key}`"
+          :value="activeTeamConstraintInputs[field.key]"
+          type="number"
+          min="0"
+          step="any"
+          placeholder="不限"
+          autocomplete="off"
+          :aria-label="`${field.label}下限`"
+          @input="emit('update-team-stat-constraint', activeTeamConstraintActorId, field.key, readInputValue($event))"
+        >
+      </UiField>
     </div>
-  </section>
+  </UiCard>
 </template>

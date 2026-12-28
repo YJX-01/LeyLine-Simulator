@@ -11,12 +11,13 @@ defineProps<{
 
 <template>
   <div class="ui-field" :data-inline="inline ? 'true' : undefined">
-    <label
+    <component
+      :is="forId ? 'label' : 'span'"
       v-if="label || $slots.label"
       class="ui-field-label"
       :for="forId"
       :title="labelTitle"
-    ><slot name="label">{{ label }}</slot></label>
+    ><slot name="label">{{ label }}</slot></component>
     <div v-if="unit || $slots.suffix" class="ui-field-control-box">
       <slot />
       <b v-if="unit" class="ui-field-unit">{{ unit }}</b>

@@ -7,7 +7,8 @@ import {
   type FormulaNode,
   type FormulaTone,
 } from '../lib/formula-tree';
-import '../styles/domain-calculator.css';
+import UiButton from './UiButton.vue';
+import type { UiCategory } from './ui-types';
 
 const props = defineProps<{
   node: FormulaNode;
@@ -27,31 +28,31 @@ const emit = defineEmits<{
   'select-state': [index: number];
 }>();
 
-const formulaToneMap: Record<FormulaTone, string> = {
-  base: 'anemo',
-  bonus: 'pyro',
-  crit: 'geo',
-  defense: 'hydro',
-  resistance: 'cryo',
-  reaction: 'electro',
-  elevation: 'dendro',
-  stat: 'hydro',
-  white: 'cryo',
-  percent: 'geo',
-  flat: 'pyro',
-  artifact: 'electro',
-  mastery: 'electro',
-  authority: 'geo',
-  buff: 'dendro',
-  neutral: 'neutral',
+const formulaCategoryMap: Record<Exclude<FormulaTone, 'neutral'>, UiCategory> = {
+  base: 'cat-1',
+  bonus: 'cat-3',
+  crit: 'cat-5',
+  defense: 'cat-2',
+  resistance: 'cat-7',
+  reaction: 'cat-4',
+  elevation: 'cat-6',
+  stat: 'cat-2',
+  white: 'cat-7',
+  percent: 'cat-5',
+  flat: 'cat-3',
+  artifact: 'cat-4',
+  mastery: 'cat-4',
+  authority: 'cat-5',
+  buff: 'cat-6',
 };
 
-function toneClass(tone?: FormulaTone): string {
-  return `tone-${tone ?? 'neutral'}`;
+function categoryAttr(tone?: FormulaTone): UiCategory | undefined {
+  const key = tone ?? 'neutral';
+  return key === 'neutral' ? undefined : formulaCategoryMap[key];
 }
 
-function toneAttr(tone?: FormulaTone): string {
-  return formulaToneMap[tone ?? 'neutral'] ?? 'neutral';
+function neutralToneAttr(tone?: FormulaTone): 'neutral' | undefined {
+  return (tone ?? 'neutral') === 'neutral' ? 'neutral' : undefined;
 }
 
 function isFractionNode(node: FormulaNode): boolean {
@@ -119,8 +120,9 @@ function cardInlineMeta(item: FormulaNode): string | undefined {
 <template>
   <section
     class="cascade-layer"
-    :class="[toneClass(tone), { 'is-root': depth === 0, 'is-compact': compact }]"
-    :data-tone="toneAttr(tone)"
+    :class="{ 'is-root': depth === 0, 'is-compact': compact }"
+    :data-category="categoryAttr(tone)"
+    :data-tone="neutralToneAttr(tone)"
     :data-depth="depth"
     :data-node-id="node.id"
   >
@@ -135,23 +137,27 @@ function cardInlineMeta(item: FormulaNode): string | undefined {
         >{{ formatCompactValue(node.value, node.format) }}</strong>
         <span v-if="node.badge && !isDamageRootLayer()" class="layer-inline-note">（{{ node.badge }}）</span>
       </div>
-      <button
+      <UiButton
         v-if="depth === 0 && hasExpandedPath"
-        type="button"
+        size="sm"
+        variant="outline"
+        tone="neutral"
         class="layer-collapse"
         @click="emit('collapse-all')"
       >
         收起拆解
-      </button>
-      <button
+      </UiButton>
+      <UiButton
         v-else-if="depth > 0"
-        type="button"
+        size="sm"
+        variant="outline"
+        tone="neutral"
         class="layer-collapse"
         aria-label="收起该层"
         @click="emit('collapse-from', depth)"
       >
         收起
-      </button>
+      </UiButton>
     </header>
 
     <div
@@ -160,20 +166,21 @@ function cardInlineMeta(item: FormulaNode): string | undefined {
       role="group"
       aria-label="概率分支切换"
     >
-      <button
+      <UiButton
         v-for="(state, stateIndex) in node.states"
         :key="state.id"
-        type="button"
+        size="sm"
+        variant="outline"
+        :tone="stateIndex === activeStateIndex ? 'special' : 'neutral'"
         class="state-pill"
         :class="{ 'is-active': stateIndex === activeStateIndex }"
-        :data-tone="stateIndex === activeStateIndex ? 'electro' : undefined"
-        :aria-pressed="stateIndex === activeStateIndex"
+        :pressed="stateIndex === activeStateIndex"
         :title="state.value != null && formatExactValue(state.value, node.format) !== formatCompactValue(state.value, node.format) ? `精确值：${formatExactValue(state.value, node.format)}` : undefined"
         @click="emit('select-state', stateIndex)"
       >
         <span>{{ state.label }}</span>
         <strong :data-exact-value="formatExactValue(state.value, node.format)">{{ formatCompactValue(state.value, node.format) }}</strong>
-      </button>
+      </UiButton>
     </div>
 
     <div :class="isFractionNode(node) ? 'formula-fraction' : undefined">
@@ -197,12 +204,10 @@ function cardInlineMeta(item: FormulaNode): string | undefined {
               v-if="isDrillable(item)"
               type="button"
               class="formula-card is-drillable"
-              :class="[
-                toneClass(item.tone ?? tone),
-                { 'is-active': selectedChildId === item.id },
-              ]"
+              :class="{ 'is-active': selectedChildId === item.id }"
               data-drillable="true"
-              :data-tone="toneAttr(item.tone ?? tone)"
+              :data-category="categoryAttr(item.tone ?? tone)"
+              :data-tone="neutralToneAttr(item.tone ?? tone)"
               :aria-expanded="selectedChildId === item.id"
               :title="exactTooltip(item, itemIndex, node.kind)"
               @click="emit('select', item, depth)"
@@ -226,8 +231,8 @@ function cardInlineMeta(item: FormulaNode): string | undefined {
             <div
               v-else
               class="formula-card is-leaf"
-              :class="toneClass(item.tone ?? tone)"
-              :data-tone="toneAttr(item.tone ?? tone)"
+              :data-category="categoryAttr(item.tone ?? tone)"
+              :data-tone="neutralToneAttr(item.tone ?? tone)"
               :title="exactTooltip(item, itemIndex, node.kind)"
             >
               <span class="card-top">

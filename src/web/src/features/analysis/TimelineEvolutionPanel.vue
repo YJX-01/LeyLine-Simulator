@@ -12,6 +12,7 @@ import {
   buildStackedBarOption,
 } from './charts/timeline-options';
 import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
+import UiPanel from '../../shared/ui/UiPanel.vue';
 
 type EvolutionView = 'gradient-area' | 'cumulative-area' | 'bar';
 
@@ -65,33 +66,30 @@ const chartOption = computed(() => {
 </script>
 
 <template>
-  <section v-if="hasContent" class="library-section an-panel" aria-label="时间演进与爆发节奏">
-    <header class="analysis-panel-head">
-      <div class="head-title-group">
-        <h2>时间演进与爆发节奏</h2>
-        <span v-if="loading" class="library-page-status" role="status">计算中</span>
-      </div>
-      <div class="head-controls">
-        <ChoiceGroup
-          joined
-          small
-          tone="primary"
-          label="时间演进视图"
-          :model-value="view"
-          :options="viewOptions"
-          @update:model-value="view = $event as EvolutionView"
-        />
-        <ChoiceGroup
-          joined
-          small
-          tone="info"
-          label="分组方式"
-          :model-value="groupBy"
-          :options="groupOptions"
-          @update:model-value="groupBy = $event as TimelineEvolutionGroupBy"
-        />
-      </div>
-    </header>
+  <UiPanel v-if="hasContent" title="时间演进与爆发节奏" class="an-panel" aria-label="时间演进与爆发节奏">
+    <template #title-extra>
+      <span v-if="loading" class="library-page-status" role="status">计算中</span>
+    </template>
+    <template #actions>
+      <ChoiceGroup
+        joined
+        small
+        tone="primary"
+        label="时间演进视图"
+        :model-value="view"
+        :options="viewOptions"
+        @update:model-value="view = $event as EvolutionView"
+      />
+      <ChoiceGroup
+        joined
+        small
+        tone="info"
+        label="分组方式"
+        :model-value="groupBy"
+        :options="groupOptions"
+        @update:model-value="groupBy = $event as TimelineEvolutionGroupBy"
+      />
+    </template>
 
     <EChartCanvas
       v-if="chartOption"
@@ -99,5 +97,5 @@ const chartOption = computed(() => {
       :height="320"
       :label="chartAriaLabel"
     />
-  </section>
+  </UiPanel>
 </template>

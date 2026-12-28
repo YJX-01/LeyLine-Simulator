@@ -2,7 +2,8 @@
 import type { CalculatorBuff, CardTone } from '..';
 import GameIcon from '../../../shared/ui/GameIcon.vue';
 import SlotPlaceholder from '../../../shared/ui/SlotPlaceholder.vue';
-import '../../../shared/styles/domain-calculator.css';
+import UiBadge from '../../../shared/ui/UiBadge.vue';
+import type { UiCategory } from '../../../shared/ui/ui-types';
 
 export interface CalculatorBuffIconSummary {
   id: string;
@@ -38,6 +39,19 @@ withDefaults(defineProps<{
 const emit = defineEmits<{
   click: [];
 }>();
+
+const toneCategoryMap: Record<Exclude<CardTone, 'neutral'>, UiCategory> = {
+  anemo: 'cat-1',
+  hydro: 'cat-2',
+  pyro: 'cat-3',
+  electro: 'cat-4',
+  geo: 'cat-5',
+  dendro: 'cat-6',
+  cryo: 'cat-7',
+};
+
+const categoryAttr = (tone?: CardTone): UiCategory | undefined =>
+  tone && tone !== 'neutral' ? toneCategoryMap[tone] : undefined;
 </script>
 
 <template>
@@ -58,14 +72,14 @@ const emit = defineEmits<{
     <template v-if="buffIcons.length">
       <span class="buff-slot-head">
         <strong>{{ heading }}</strong>
-        <span class="buff-count-badge" data-tone="anemo">{{ buffIcons.length }} 项</span>
+        <UiBadge category="cat-1" class="buff-count-badge">{{ buffIcons.length }} 项</UiBadge>
       </span>
       <span class="buff-icons" aria-hidden="true">
         <span
           v-for="buff in buffIcons"
           :key="buff.id"
           class="buff-icon"
-          :data-tone="buff.tone && buff.tone !== 'neutral' ? buff.tone : undefined"
+          :data-category="categoryAttr(buff.tone)"
           :title="hideTooltip ? undefined : [buff.label, ...buff.rows.map(row => row.join(' '))].join('\n')"
         >
           <GameIcon
@@ -78,7 +92,7 @@ const emit = defineEmits<{
           </GameIcon>
         </span>
       </span>
-      <span v-if="!hideTooltip" :id="tooltipId" role="tooltip" data-tone="geo">
+      <span v-if="!hideTooltip" :id="tooltipId" role="tooltip" data-tone="warning">
         <span class="buff-tooltip-corners" aria-hidden="true">
           <i v-for="corner in ['top-left', 'top-right', 'bottom-right', 'bottom-left']" :key="corner" :class="corner" />
         </span>
@@ -104,14 +118,14 @@ const emit = defineEmits<{
     <template v-if="buffIcons.length">
       <span class="buff-slot-head">
         <strong>{{ heading }}</strong>
-        <span class="buff-count-badge" data-tone="anemo">{{ buffIcons.length }} 项</span>
+        <UiBadge category="cat-1" class="buff-count-badge">{{ buffIcons.length }} 项</UiBadge>
       </span>
       <span class="buff-icons" aria-hidden="true">
         <span
           v-for="buff in buffIcons"
           :key="buff.id"
           class="buff-icon"
-          :data-tone="buff.tone && buff.tone !== 'neutral' ? buff.tone : undefined"
+          :data-category="categoryAttr(buff.tone)"
           :title="hideTooltip ? undefined : [buff.label, ...buff.rows.map(row => row.join(' '))].join('\n')"
         >
           <GameIcon
@@ -124,7 +138,7 @@ const emit = defineEmits<{
           </GameIcon>
         </span>
       </span>
-      <span v-if="!hideTooltip" :id="tooltipId" role="tooltip" data-tone="geo">
+      <span v-if="!hideTooltip" :id="tooltipId" role="tooltip" data-tone="warning">
         <span class="buff-tooltip-corners" aria-hidden="true">
           <i v-for="corner in ['top-left', 'top-right', 'bottom-right', 'bottom-left']" :key="corner" :class="corner" />
         </span>

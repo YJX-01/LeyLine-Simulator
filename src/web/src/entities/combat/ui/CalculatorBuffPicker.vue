@@ -18,12 +18,12 @@ import {
   useBuffPicker,
   type BuffPickerActiveStateFilter,
 } from './use-buff-picker';
-import '../../../shared/styles/domain-calculator.css';
 import CalculatorBuffCardItem from './CalculatorBuffCard.vue';
 import CalculatorChoiceCard from './CalculatorChoiceCard.vue';
 import ChoiceGroup from '../../../shared/ui/ChoiceGroup.vue';
 import GameIcon from '../../../shared/ui/GameIcon.vue';
 import GroupedPickerDialog from '../../../shared/ui/GroupedPickerDialog.vue';
+import UiButton from '../../../shared/ui/UiButton.vue';
 
 const props = withDefaults(defineProps<{
   mode?: 'calculator' | 'timeline';
@@ -195,7 +195,7 @@ function apply() {
   >
     <template v-if="showShortcuts" #shortcuts>
       <button type="button" :aria-pressed="!selectedGroups.length && activeStateFilter === 'all'" @click="clearGroupAndStateFilters">全部</button>
-      <button v-if="!activeOnly" type="button" class="active-shortcut" data-tone="hydro" :aria-pressed="activeStateFilter === 'active'" @click="activeStateFilter = activeStateFilter === 'active' ? 'all' : 'active'">
+      <button v-if="!activeOnly" type="button" class="active-shortcut" data-tone="info" :aria-pressed="activeStateFilter === 'active'" @click="activeStateFilter = activeStateFilter === 'active' ? 'all' : 'active'">
         已生效 <span class="shortcut-count">{{ activeCount }}</span>
       </button>
       <button v-for="item in shortcuts" :key="item.id" type="button" :data-group="item.id" :aria-pressed="selectedGroups.includes(item.id)" @click="toggleShortcut(item.id)">
@@ -267,7 +267,7 @@ function apply() {
     <template v-if="!inline" #footer>
       <div v-if="!isTimelineMode" class="ui-picker-footer buff-picker-actions">
         <span class="ui-picker-footer-count buff-footer-count">{{ readonly ? `本击已生效 ${activeCount} 项` : `已启用 ${activeCount} 项` }}</span>
-        <button v-if="!readonly" type="button" class="ui-action" data-accent="anemo" @click="apply">应用增益</button>
+        <UiButton v-if="!readonly" tone="primary" variant="solid" @click="apply">应用增益</UiButton>
       </div>
       <div v-else class="ui-picker-footer buff-picker-actions timeline-footer">
         <span class="ui-picker-footer-count buff-footer-count">当前时刻已生效 {{ activeCount }} 项</span>

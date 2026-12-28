@@ -7,6 +7,8 @@ import {
   type AnalysisPanelId,
 } from './panel-order';
 import WorkbenchDialog from '../../shared/ui/WorkbenchDialog.vue';
+import UiBadge from '../../shared/ui/UiBadge.vue';
+import UiButton from '../../shared/ui/UiButton.vue';
 
 const props = defineProps<{
   order: readonly AnalysisPanelId[];
@@ -70,7 +72,7 @@ function onDragEnd() {
 
 <template>
   <WorkbenchDialog title="分析区块顺序" size="filter" @close="emit('close')">
-    <ul class="ui-plain-list an-layout-list" aria-label="伤害分析区块排序列表" @dragleave="onListDragLeave">
+    <ul class="ui-plain-list ui-stack an-layout-list" data-gap="md" aria-label="伤害分析区块排序列表" @dragleave="onListDragLeave">
       <li
         v-for="(item, index) in items"
         :key="item.id"
@@ -86,48 +88,36 @@ function onDragEnd() {
         @dragend="onDragEnd"
       >
         <span class="order-handle" aria-hidden="true">⋮⋮</span>
-        <span class="order-index">{{ index + 1 }}</span>
-        <div class="ui-control-row order-title-group">
+        <span class="ui-tabular order-index">{{ index + 1 }}</span>
+        <div class="ui-cluster" data-gap="sm">
           <span class="order-label">{{ item.label }}</span>
-          <span v-if="item.timelineOnly && !isTimelineSource" class="ui-meta-pill order-scope-tag">仅时间轴</span>
+          <UiBadge v-if="item.timelineOnly && !isTimelineSource">仅时间轴</UiBadge>
         </div>
-        <div class="ui-control-row order-actions">
-          <button
-            type="button"
-            class="ui-action soft"
-            data-accent="anemo"
-            data-size="sm"
+        <div class="ui-cluster" data-gap="sm">
+          <UiButton
+            variant="soft"
+            tone="primary"
+            size="sm"
             :disabled="index === 0"
             :aria-label="`上移${item.label}`"
             @click="move(item.id, -1)"
-          >上移</button>
-          <button
-            type="button"
-            class="ui-action soft"
-            data-accent="anemo"
-            data-size="sm"
+          >上移</UiButton>
+          <UiButton
+            variant="soft"
+            tone="primary"
+            size="sm"
             :disabled="index === items.length - 1"
             :aria-label="`下移${item.label}`"
             @click="move(item.id, 1)"
-          >下移</button>
+          >下移</UiButton>
         </div>
       </li>
     </ul>
 
     <template #footer>
-      <div class="ui-panel-head an-layout-footer">
-        <button
-          type="button"
-          class="ui-muted-button"
-          @click="emit('reset')"
-        >恢复默认</button>
-        <button
-          type="button"
-          class="ui-action"
-          data-accent="anemo"
-          data-size="md"
-          @click="emit('close')"
-        >完成</button>
+      <div class="ui-split" data-gap="lg">
+        <UiButton variant="outline" tone="neutral" size="md" @click="emit('reset')">恢复默认</UiButton>
+        <UiButton tone="primary" size="md" @click="emit('close')">完成</UiButton>
       </div>
     </template>
   </WorkbenchDialog>

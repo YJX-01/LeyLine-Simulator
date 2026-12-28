@@ -8,7 +8,7 @@ import ArtifactEquipmentGrid from '../../account/artifacts/ArtifactEquipmentGrid
 import CharacterStatPanel from '../../account/characters/CharacterStatPanel.vue';
 import DisclosureHeading from '../../../shared/ui/DisclosureHeading.vue';
 import EffectiveRollSummary from '../../account/artifacts/EffectiveRollSummary.vue';
-import '../../../shared/styles/domain-calculator.css';
+import UiButton from '../../../shared/ui/UiButton.vue';
 
 const props = defineProps<{
   character?: AccountCharacter;
@@ -39,7 +39,7 @@ const artifactItems = computed(() => props.entries.flatMap(entry => entry.item ?
   <section v-if="character?.build" class="library-section calculator-build" aria-label="角色配置">
     <header class="ui-panel-head result-heading">
       <DisclosureHeading title="角色配置" :controls="bodyId" :expanded="expanded" @toggle="emit('toggle-expanded')" />
-      <button v-if="showCandidatePicker" class="ui-action soft" data-size="md" @click="emit('open-candidate')">试配队员</button>
+      <UiButton v-if="showCandidatePicker" tone="primary" variant="soft" size="md" @click="emit('open-candidate')">试配队员</UiButton>
     </header>
     <div :id="bodyId" v-show="expanded" class="calculator-build-body">
       <CharacterStatPanel

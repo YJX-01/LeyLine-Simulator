@@ -13,6 +13,11 @@ import EChartCanvas from '../../shared/charts/EChartCanvas.vue';
 import { buildCritHeatmapOption, buildTeamStatHeatmapOption } from './charts/matrix-options';
 import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
 import type { ChartTone } from '../../shared/lib/workbench-labels';
+import type { UiCategory } from '../../shared/ui/ui-types';
+import UiBadge from '../../shared/ui/UiBadge.vue';
+import UiBanner from '../../shared/ui/UiBanner.vue';
+import UiButton from '../../shared/ui/UiButton.vue';
+import UiPanel from '../../shared/ui/UiPanel.vue';
 import StatGainCurveChart from './StatGainCurveChart.vue';
 import {
   barWidth,
@@ -180,8 +185,22 @@ const statToneMap = computed(() =>
   buildStatToneMap(sortedEntries.value, topChartEntries.value),
 );
 
+const chartToneToCategory: Partial<Record<ChartTone, UiCategory>> = {
+  anemo: 'cat-1',
+  hydro: 'cat-2',
+  pyro: 'cat-3',
+  electro: 'cat-4',
+  geo: 'cat-5',
+  dendro: 'cat-6',
+  cryo: 'cat-7',
+};
+
 function statTone(stat: MarginalStatKey): ChartTone {
   return statToneMap.value.get(stat) ?? preferredTone[stat];
+}
+
+function statCategory(tone: ChartTone): UiCategory | undefined {
+  return chartToneToCategory[tone];
 }
 
 function teamRowTone(row: TeamRankRow): ChartTone {
@@ -229,104 +248,108 @@ const heatmapOption = computed(() => {
 </script>
 
 <template>
-  <section class="library-section an-panel an-panel--spacious" aria-label="词条边际收益">
-    <header class="analysis-panel-head">
-      <div class="head-title-group">
-        <h2>词条边际收益</h2>
-        <span v-if="loading" class="library-page-status" role="status">计算中</span>
-      </div>
-      <div class="head-controls">
-        <ChoiceGroup
-          v-if="canShowHeatmap"
-          joined
-          small
-          tone="special"
-          label="图表视图"
-          :model-value="chartMode"
-          :options="chartModeOptions"
-          @update:model-value="chartMode = $event as StatChartMode"
-        />
-        <ChoiceGroup
-          v-if="hasMultiActor"
-          joined
-          small
-          tone="info"
-          label="角色视角"
-          :model-value="selectedView"
-          :options="actorViewOptions"
-          @update:model-value="onSelectView(String($event))"
-        />
-        <ChoiceGroup
-          joined
-          small
-          tone="primary"
-          label="词条档位"
-          :model-value="tier"
-          :options="tierOptions"
-          @update:model-value="emit('update:tier', $event as RollTierMode)"
-        />
-        <ChoiceGroup
-          v-if="!hideCritMode"
-          joined
-          small
-          tone="info"
-          label="伤害口径"
-          :model-value="critMode"
-          :options="critModeOptions"
-          @update:model-value="emit('update:critMode', $event as StatGainCritMode)"
-        />
-      </div>
-    </header>
+  <UiPanel title="词条边际收益" class="an-panel an-panel--spacious" aria-label="词条边际收益">
+    <template #title-extra>
+      <span v-if="loading" class="library-page-status" role="status">计算中</span>
+    </template>
+    <template #actions>
+      <ChoiceGroup
+        v-if="canShowHeatmap"
+        joined
+        small
+        tone="special"
+        label="图表视图"
+        :model-value="chartMode"
+        :options="chartModeOptions"
+        @update:model-value="chartMode = $event as StatChartMode"
+      />
+      <ChoiceGroup
+        v-if="hasMultiActor"
+        joined
+        small
+        tone="info"
+        label="角色视角"
+        :model-value="selectedView"
+        :options="actorViewOptions"
+        @update:model-value="onSelectView(String($event))"
+      />
+      <ChoiceGroup
+        joined
+        small
+        tone="primary"
+        label="词条档位"
+        :model-value="tier"
+        :options="tierOptions"
+        @update:model-value="emit('update:tier', $event as RollTierMode)"
+      />
+      <ChoiceGroup
+        v-if="!hideCritMode"
+        joined
+        small
+        tone="info"
+        label="伤害口径"
+        :model-value="critMode"
+        :options="critModeOptions"
+        @update:model-value="emit('update:critMode', $event as StatGainCritMode)"
+      />
+    </template>
 
-    <p v-if="!hasVisibleRows" class="ui-empty-banner analysis-empty" :role="loading ? 'status' : undefined">
+    <UiBanner v-if="!hasVisibleRows" variant="empty" as="p" class="an-empty" :role="loading ? 'status' : undefined">
       {{ loading ? '正在计算…' : (isTeamOverview ? '暂无有效词条收益' : '当前角色暂无有效词条收益') }}
-    </p>
+    </UiBanner>
 
     <div v-else class="stat-gain-grid">
-      <div class="rank-column">
-        <div class="ui-panel-head subblock-head">
+      <div class="ui-stack" data-gap="md">
+        <div class="ui-split">
           <h3 class="subblock-title">
             {{ isTeamOverview ? '全队 +1 词条排行' : '+1 词条排行' }}
           </h3>
-          <button
+          <UiButton
             v-if="isTeamOverview && hasHiddenTeamRows"
-            type="button"
-            class="rank-expand-btn"
+            variant="outline"
+            tone="primary"
+            size="sm"
             @click="teamRankExpanded = !teamRankExpanded"
           >
             {{ teamRankExpanded ? `收起至前 ${TEAM_RANK_LIMIT} 项` : `展开全部 ${allTeamRankRows.length} 项` }}
-          </button>
+          </UiButton>
         </div>
-        <ul v-if="isTeamOverview" class="ui-plain-list rank-list">
+        <ul v-if="isTeamOverview" class="ui-plain-list">
           <li v-for="row in teamRankRows" :key="row.key" class="rank-item">
             <button
               type="button"
               class="rank-row team-rank-row"
-              :class="[`tone-${teamRowTone(row)}`, { 'is-active': row.actorId === activeActorBreakdown?.actorId }]"
+              :class="{ 'is-active': row.actorId === activeActorBreakdown?.actorId }"
+              :data-category="statCategory(teamRowTone(row))"
+              :data-tone="statCategory(teamRowTone(row)) ? undefined : 'neutral'"
               data-testid="stat-gain-rank-row"
               :title="`${row.actorName} ${rankRowTooltip(row.entry)}`"
               :aria-pressed="row.actorId === activeActorBreakdown?.actorId"
               @click="curveActorId = row.actorId"
             >
-              <span class="ui-truncate actor-pill">{{ row.actorName }}</span>
+              <UiBadge class="ui-truncate actor-pill">{{ row.actorName }}</UiBadge>
               <span class="rank-stat">{{ statLabel(row.entry.stat) }}</span>
               <span class="rank-track" aria-hidden="true">
                 <i :style="{ width: barWidth(row.teamRatio) }" />
               </span>
               <strong
-                class="rank-gain"
+                class="ui-tabular rank-gain"
                 :class="{ 'is-negative': row.entry.singleRollGain < 0 }"
               >{{ formatSignedPercent(row.entry.singleRollGain) }}</strong>
-              <span class="weight-pill">{{ formatWeight(row.teamRatio) }}</span>
+              <UiBadge
+                :category="statCategory(teamRowTone(row))"
+                :tone="statCategory(teamRowTone(row)) ? undefined : 'neutral'"
+              >{{ formatWeight(row.teamRatio) }}</UiBadge>
             </button>
           </li>
         </ul>
-        <ul v-else class="ui-plain-list rank-list">
+        <ul v-else class="ui-plain-list">
           <li
             v-for="entry in sortedEntries"
             :key="entry.stat"
             class="rank-row"
-            :class="`tone-${statTone(entry.stat)}`"
+            :data-category="statCategory(statTone(entry.stat))"
+            :data-tone="statCategory(statTone(entry.stat)) ? undefined : 'neutral'"
             data-testid="stat-gain-rank-row"
             :title="rankRowTooltip(entry)"
           >
@@ -335,15 +358,18 @@ const heatmapOption = computed(() => {
               <i :style="{ width: barWidth(entry.equivalentRatio) }" />
             </span>
             <strong
-              class="rank-gain"
+              class="ui-tabular rank-gain"
               :class="{ 'is-negative': entry.singleRollGain < 0 }"
             >{{ formatSignedPercent(entry.singleRollGain) }}</strong>
-            <span class="weight-pill">{{ formatWeight(entry.equivalentRatio) }}</span>
+            <UiBadge
+              :category="statCategory(statTone(entry.stat))"
+              :tone="statCategory(statTone(entry.stat)) ? undefined : 'neutral'"
+            >{{ formatWeight(entry.equivalentRatio) }}</UiBadge>
           </li>
         </ul>
       </div>
 
-      <div v-if="chartMode === 'heatmap' && heatmapOption" class="curve-column">
+      <div v-if="chartMode === 'heatmap' && heatmapOption" class="ui-stack" data-gap="md">
         <h3 class="subblock-title">
           {{ hasMultiActor ? '全队词条边际热力方格' : '双暴配比期望倍率热力方格' }}
         </h3>
@@ -361,5 +387,5 @@ const heatmapOption = computed(() => {
         :title="hasMultiActor && activeActorBreakdown ? `${activeActorBreakdown.actorName} 词条收益曲线` : undefined"
       />
     </div>
-  </section>
+  </UiPanel>
 </template>

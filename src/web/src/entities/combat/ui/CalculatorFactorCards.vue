@@ -4,7 +4,6 @@ import type { Build, DamageRequest, DamageResult, Project } from '@leyline/schem
 import type { CalculatorBuff } from '../buffs';
 import { buildDamageFormulaTree } from '../factors';
 import FormulaDrilldown from '../../../shared/ui/FormulaDrilldown.vue';
-import '../../../shared/styles/domain-calculator.css';
 
 const props = defineProps<{
   real?: DamageResult;

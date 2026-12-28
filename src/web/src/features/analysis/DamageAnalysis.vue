@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { defineAsyncComponent, ref, watch } from 'vue';
-import '../../shared/styles/domain-analysis.css';
 import AnalysisContextBar from '../../entities/project/analysis/AnalysisContextBar.vue';
 import AnalysisLayoutDialog from './AnalysisLayoutDialog.vue';
 import AnalysisPreviewBanner from './AnalysisPreviewBanner.vue';
@@ -15,6 +14,7 @@ import WorkspacePageLayout from '../../shared/ui/WorkspacePageLayout.vue';
 import LibraryEmptyState from '../../shared/ui/LibraryEmptyState.vue';
 import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
 import UiBanner from '../../shared/ui/UiBanner.vue';
+import UiButton from '../../shared/ui/UiButton.vue';
 import { useErrorToast } from '../../shared/ui/use-error-toast';
 import type { AnalysisSourceKind } from '../../entities/project/analysis/types';
 import { useAnalysisPanelOrder } from './panel-order';
@@ -144,47 +144,40 @@ watch([analysisSource, timelineScope, () => timelineSummary.value?.recordIds.joi
         <span v-if="isViewingSaved" class="library-page-status">已存伤害快照</span>
       </div>
       <div class="library-page-actions">
-        <button
+        <UiButton
           v-if="viewMode === 'visualization'"
-          type="button"
-          class="ui-action soft"
-          data-accent="anemo"
-          data-size="md"
+          variant="soft"
+          tone="primary"
+          size="md"
           aria-haspopup="dialog"
           @click="layoutDialogOpen = true"
-        >区块顺序</button>
-        <button
+        >区块顺序</UiButton>
+        <UiButton
           v-if="isViewingSaved && liveSnapshot"
-          type="button"
-          class="ui-action soft"
-          data-accent="anemo"
-          data-size="md"
+          variant="soft"
+          tone="primary"
+          size="md"
           @click="syncWithCalculator"
-        >同步计算器</button>
-        <button
-          type="button"
-          class="ui-action soft"
-          data-accent="hydro"
-          data-size="md"
+        >同步计算器</UiButton>
+        <UiButton
+          variant="soft"
+          tone="info"
+          size="md"
           aria-haspopup="dialog"
           @click="savedPickerOpen = true"
-        >已存伤害</button>
-        <button
+        >已存伤害</UiButton>
+        <UiButton
           v-if="isTimelineSource"
-          type="button"
-          class="ui-action"
-          data-accent="anemo"
-          data-size="md"
+          tone="primary"
+          size="md"
           @click="emit('navigate-timeline')"
-        >前往时间轴</button>
-        <button
+        >前往时间轴</UiButton>
+        <UiButton
           v-else
-          type="button"
-          class="ui-action"
-          data-accent="anemo"
-          data-size="md"
+          tone="primary"
+          size="md"
           @click="emit('navigate-calculator')"
-        >前往伤害计算</button>
+        >前往伤害计算</UiButton>
       </div>
     </template>
 

@@ -22,6 +22,10 @@ import {
 } from './charts/composition-options';
 import { formatCompactDamage } from '../../shared/charts/echarts-theme';
 import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
+import type { UiCategory } from '../../shared/ui/ui-types';
+import UiBanner from '../../shared/ui/UiBanner.vue';
+import UiButton from '../../shared/ui/UiButton.vue';
+import UiPanel from '../../shared/ui/UiPanel.vue';
 
 type MultiChartView = 'donut' | 'sunburst' | 'sankey' | 'treemap' | 'list';
 type SingleChartView = 'sankey' | 'donut' | 'treemap';
@@ -199,89 +203,110 @@ function shareWidth(share: number): string {
   return `${Math.max(2, Math.min(100, share * 100))}%`;
 }
 
+const chartToneToCategory: Record<string, UiCategory> = {
+  anemo: 'cat-1',
+  hydro: 'cat-2',
+  pyro: 'cat-3',
+  electro: 'cat-4',
+  geo: 'cat-5',
+  dendro: 'cat-6',
+  cryo: 'cat-7',
+};
+
+function sliceCategory(tone: string): UiCategory | undefined {
+  return Object.hasOwn(chartToneToCategory, tone) ? chartToneToCategory[tone] : undefined;
+}
+
 const showDimensionSwitch = computed(() =>
   isMultiHit.value && (multiView.value === 'donut' || multiView.value === 'list'),
 );
 </script>
 
 <template>
-  <section v-if="hasContent || loading" class="library-section an-panel" aria-label="伤害构成与流向">
-    <header class="analysis-panel-head">
-      <div class="head-title-group">
-        <h2>{{ isMultiHit ? '伤害构成与流向' : '单段来源构成与流向' }}</h2>
-        <span v-if="loading" class="library-page-status" role="status">计算中</span>
-        <button
-          v-if="isMultiHit && selectedActorId"
-          type="button"
-          class="ui-action soft"
-          data-accent="hydro"
-          data-size="sm"
-          @click="emit('select-actor', null)"
-        >清除角色筛选</button>
-      </div>
-      <div class="head-controls">
-        <ChoiceGroup
-          v-if="isMultiHit"
-          joined
-          small
-          tone="primary"
-          label="构成视图"
-          :model-value="multiView"
-          :options="multiViewOptions"
-          @update:model-value="multiView = $event as MultiChartView"
-        />
-        <ChoiceGroup
-          v-else-if="singleViewOptions.length > 1"
-          joined
-          small
-          tone="primary"
-          label="单段构成视图"
-          :model-value="singleView"
-          :options="singleViewOptions"
-          @update:model-value="singleView = $event as SingleChartView"
-        />
-        <ChoiceGroup
-          v-if="showDimensionSwitch"
-          joined
-          small
-          tone="info"
-          label="统计维度"
-          :model-value="dimension"
-          :options="dimensionOptions"
-          @update:model-value="dimension = $event as TimelineCompositionDimension"
-        />
-        <ChoiceGroup
-          v-if="!isMultiHit && singleView !== 'sankey' && singleZoneOptions.length > 1"
-          joined
-          small
-          tone="info"
-          label="拆解乘区"
-          :model-value="selectedZoneId"
-          :options="singleZoneOptions"
-          @update:model-value="selectedZoneId = String($event)"
-        />
-      </div>
-    </header>
+  <UiPanel
+    v-if="hasContent || loading"
+    :title="isMultiHit ? '伤害构成与流向' : '单段来源构成与流向'"
+    class="an-panel"
+    aria-label="伤害构成与流向"
+  >
+    <template #title-extra>
+      <span v-if="loading" class="library-page-status" role="status">计算中</span>
+      <UiButton
+        v-if="isMultiHit && selectedActorId"
+        variant="soft"
+        tone="info"
+        size="sm"
+        @click="emit('select-actor', null)"
+      >清除角色筛选</UiButton>
+    </template>
+    <template #actions>
+      <ChoiceGroup
+        v-if="isMultiHit"
+        joined
+        small
+        tone="primary"
+        label="构成视图"
+        :model-value="multiView"
+        :options="multiViewOptions"
+        @update:model-value="multiView = $event as MultiChartView"
+      />
+      <ChoiceGroup
+        v-else-if="singleViewOptions.length > 1"
+        joined
+        small
+        tone="primary"
+        label="单段构成视图"
+        :model-value="singleView"
+        :options="singleViewOptions"
+        @update:model-value="singleView = $event as SingleChartView"
+      />
+      <ChoiceGroup
+        v-if="showDimensionSwitch"
+        joined
+        small
+        tone="info"
+        label="统计维度"
+        :model-value="dimension"
+        :options="dimensionOptions"
+        @update:model-value="dimension = $event as TimelineCompositionDimension"
+      />
+      <ChoiceGroup
+        v-if="!isMultiHit && singleView !== 'sankey' && singleZoneOptions.length > 1"
+        joined
+        small
+        tone="info"
+        label="拆解乘区"
+        :model-value="selectedZoneId"
+        :options="singleZoneOptions"
+        @update:model-value="selectedZoneId = String($event)"
+      />
+    </template>
 
-    <p v-if="!hasContent" class="ui-empty-banner analysis-empty" :role="loading ? 'status' : undefined">
+    <UiBanner v-if="!hasContent" variant="empty" as="p" class="an-empty" :role="loading ? 'status' : undefined">
       {{ loading ? '正在计算…' : '暂无可展示的伤害构成' }}
-    </p>
+    </UiBanner>
 
     <template v-else-if="isMultiHit && multiView === 'list' && composition">
       <div class="ui-section-stack composition-list-wrap">
-        <ul class="ui-plain-list share-list">
-          <li v-for="slice in multiSlices" :key="slice.key" class="share-row">
-            <button
+        <ul class="ui-plain-list">
+          <li v-for="slice in multiSlices" :key="slice.key" class="ui-tabular share-row">
+            <UiButton
               v-if="slice.actorId"
-              type="button"
+              variant="outline"
+              tone="info"
+              size="sm"
+              :pressed="selectedActorId === slice.actorId"
               class="ui-truncate share-actor-btn"
-              :class="{ 'is-active': selectedActorId === slice.actorId }"
               @click="emit('select-actor', selectedActorId === slice.actorId ? null : slice.actorId)"
-            >{{ slice.label }}</button>
+            >{{ slice.label }}</UiButton>
             <span v-else class="ui-truncate share-name">{{ slice.label }}</span>
             <span v-if="slice.hitCount != null" class="share-count">{{ slice.hitCount }} 段</span>
             <span class="share-track" aria-hidden="true">
-              <i :class="`tone-${slice.tone}`" :data-tone="slice.tone" :style="{ width: shareWidth(slice.share) }" />
+              <i
+                :data-category="sliceCategory(slice.tone)"
+                :data-tone="sliceCategory(slice.tone) ? undefined : 'neutral'"
+                :style="{ width: shareWidth(slice.share) }"
+              />
             </span>
             <strong class="share-dmg">{{ formatExpected(slice.value) }}</strong>
             <span class="share-pct">{{ formatShare(slice.share) }}</span>
@@ -297,5 +322,5 @@ const showDimensionSwitch = computed(() =>
       :label="chartAriaLabel"
       @chart-click="onChartClick"
     />
-  </section>
+  </UiPanel>
 </template>

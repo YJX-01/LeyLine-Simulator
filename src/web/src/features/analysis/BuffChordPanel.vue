@@ -6,6 +6,8 @@ import type { TimelineDamageSelectionSummary } from '../../entities/project/time
 import EChartCanvas from '../../shared/charts/EChartCanvas.vue';
 import { buildBuffChordOption } from './charts/matrix-options';
 import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
+import UiBanner from '../../shared/ui/UiBanner.vue';
+import UiPanel from '../../shared/ui/UiPanel.vue';
 
 const props = withDefaults(defineProps<{
   result?: EffectAttributionResult | null;
@@ -43,28 +45,25 @@ const chartOption = computed(() =>
 </script>
 
 <template>
-  <section v-if="hasContent || loading" class="library-section an-panel" aria-label="增益作用和弦图">
-    <header class="analysis-panel-head">
-      <div class="head-title-group">
-        <h2>增益作用和弦图</h2>
-        <span v-if="loading" class="library-page-status" role="status">计算中</span>
-      </div>
-      <div v-if="hasContent" class="head-controls">
-        <ChoiceGroup
-          joined
-          small
-          tone="primary"
-          label="和弦维度"
-          :model-value="mode"
-          :options="modeOptions"
-          @update:model-value="mode = $event as BuffChordMode"
-        />
-      </div>
-    </header>
+  <UiPanel v-if="hasContent || loading" title="增益作用和弦图" class="an-panel" aria-label="增益作用和弦图">
+    <template #title-extra>
+      <span v-if="loading" class="library-page-status" role="status">计算中</span>
+    </template>
+    <template v-if="hasContent" #actions>
+      <ChoiceGroup
+        joined
+        small
+        tone="primary"
+        label="和弦维度"
+        :model-value="mode"
+        :options="modeOptions"
+        @update:model-value="mode = $event as BuffChordMode"
+      />
+    </template>
 
-    <p v-if="!hasContent" class="ui-empty-banner analysis-empty" :role="loading ? 'status' : undefined">
+    <UiBanner v-if="!hasContent" variant="empty" as="p" class="an-empty" :role="loading ? 'status' : undefined">
       {{ loading ? '正在计算…' : '暂无可绘制的增益作用关系' }}
-    </p>
+    </UiBanner>
 
     <EChartCanvas
       v-else-if="chartOption"
@@ -73,5 +72,5 @@ const chartOption = computed(() =>
       :height="360"
       label="增益作用关系和弦图"
     />
-  </section>
+  </UiPanel>
 </template>

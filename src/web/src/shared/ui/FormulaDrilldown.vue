@@ -6,7 +6,6 @@ import {
   type FormulaTone,
 } from '../lib/formula-tree';
 import FormulaDrilldownNode from './FormulaDrilldownNode.vue';
-import '../styles/domain-calculator.css';
 
 const props = withDefaults(defineProps<{
   node: FormulaNode;

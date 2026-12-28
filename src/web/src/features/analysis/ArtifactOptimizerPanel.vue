@@ -24,6 +24,7 @@ import OptimizerConstraintsForm from './OptimizerConstraintsForm.vue';
 import OptimizerResultsList from './OptimizerResultsList.vue';
 import OptimizerRunHeader from './OptimizerRunHeader.vue';
 import OptimizerTeamConfig from './OptimizerTeamConfig.vue';
+import UiPanel from '../../shared/ui/UiPanel.vue';
 import {
   cleanArtifactSetName,
   computeInitialSetDefaults,
@@ -434,7 +435,7 @@ async function startOptimization() {
 </script>
 
 <template>
-  <section class="library-section an-opt-panel" aria-label="圣遗物优化">
+  <UiPanel class="an-opt-panel" aria-label="圣遗物优化">
     <OptimizerRunHeader
       v-model:only-max-level="onlyMaxLevel"
       v-model:five-star-only="fiveStarOnly"
@@ -503,5 +504,5 @@ async function startOptimization() {
       @save-combination="(candidate, res, id) => emit('save-combination', candidate, res, id)"
       @save-loadout="(candidate, res, id) => emit('save-loadout', candidate, res, id)"
     />
-  </section>
+  </UiPanel>
 </template>

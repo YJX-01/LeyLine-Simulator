@@ -8,6 +8,9 @@ import { formatExpected } from '../../entities/combat';
 import ArtifactSetSummary from '../../entities/account/artifacts/ArtifactSetSummary.vue';
 import EquipmentStrip from '../../entities/account/artifacts/EquipmentStrip.vue';
 import StatLabel from '../../shared/ui/StatLabel.vue';
+import UiBadge from '../../shared/ui/UiBadge.vue';
+import UiButton from '../../shared/ui/UiButton.vue';
+import UiCard from '../../shared/ui/UiCard.vue';
 import {
   deltaToneClass,
   exactDamageTooltip,
@@ -50,14 +53,22 @@ const applyLabel = computed(() => (props.source === 'timeline' ? '应用到时�
 </script>
 
 <template>
-  <li class="ui-panel-section candidate-card" :class="{ 'is-top1': candidate.rank === 1 }" data-testid="optimizer-candidate-card">
-    <header class="ui-panel-head candidate-header">
-      <div class="ui-control-row candidate-identity">
-        <span
-          class="ui-tone-chip rank-badge"
-          :class="{ 'is-top1': candidate.rank === 1 }"
-          :data-tone="candidate.rank === 1 ? 'anemo' : 'neutral'"
-        >第 {{ candidate.rank }} 名</span>
+  <UiCard
+    as="li"
+    surface="base"
+    padding="md"
+    :tone="candidate.rank === 1 ? 'primary' : undefined"
+    :selected="candidate.rank === 1"
+    class="candidate-card"
+    :class="{ 'is-top1': candidate.rank === 1 }"
+    data-testid="optimizer-candidate-card"
+  >
+    <header class="ui-split candidate-header">
+      <div class="ui-cluster candidate-identity">
+        <UiBadge
+          variant="outline"
+          :tone="candidate.rank === 1 ? 'primary' : 'neutral'"
+        >第 {{ candidate.rank }} 名</UiBadge>
         <template v-if="isTeamCandidate">
           <div class="candidate-set-meta">
             <strong class="candidate-set-name">整队联合方案（{{ candidate.actors!.length }} 名队员无冲突）</strong>
@@ -74,18 +85,18 @@ const applyLabel = computed(() => (props.source === 'timeline' ? '应用到时�
         </template>
       </div>
 
-      <div class="ui-control-row candidate-damage-group">
+      <div class="ui-cluster candidate-damage-group">
         <div class="damage-readout">
           <span class="ui-kpi-meta readout-label">{{ damageLabel }}</span>
           <strong
-            class="candidate-damage"
+            class="ui-tabular candidate-damage"
             :title="exactDamageTooltip(candidate.expectedDamage)"
           >{{ formatExpected(candidate.expectedDamage) }}</strong>
         </div>
         <div v-if="candidate.delta !== null && candidate.deltaPercent !== null" class="damage-readout">
           <span class="ui-kpi-meta readout-label">较当前基准</span>
           <strong
-            class="candidate-delta"
+            class="ui-tabular candidate-delta"
             :class="deltaToneClass(candidate.delta)"
             :title="exactDeltaTooltip(candidate)"
           >{{ formatSignedDelta(candidate.delta) }}（{{ formatSignedPercent(candidate.deltaPercent) }}）</strong>
@@ -93,34 +104,34 @@ const applyLabel = computed(() => (props.source === 'timeline' ? '应用到时�
       </div>
     </header>
 
-    <div v-if="isTeamCandidate" class="team-candidate-actors">
-      <section
+    <div v-if="isTeamCandidate" class="ui-stack" data-gap="md">
+      <UiCard
         v-for="actorChoice in candidate.actors"
         :key="actorChoice.actorId"
-        class="ui-panel-section team-actor-block"
+        role="region"
+        surface="raised"
+        padding="sm"
         :aria-label="`${actorChoice.actorName} 圣遗物方案`"
       >
-        <div class="ui-control-row team-actor-head">
+        <div class="ui-cluster">
           <strong class="team-actor-name">{{ actorChoice.actorName }}</strong>
           <ArtifactSetSummary :artifacts="actorChoice.pieces" :size="36" />
           <span class="team-actor-set">{{ formatCandidateSetSummary(actorChoice.setCounts, setNameMap) }}</span>
-          <div class="ui-control-row team-actor-actions">
-            <button
-              type="button"
-              class="ui-action soft"
-              data-accent="anemo"
-              data-size="md"
+          <div class="ui-cluster team-actor-actions" data-gap="sm">
+            <UiButton
+              variant="soft"
+              tone="primary"
+              size="md"
               :title="`将 ${actorChoice.actorName} 的 5 件圣遗物存为组合`"
               @click="emit('save-combination', candidate, actorChoice.actorId)"
-            >存为组合</button>
-            <button
-              type="button"
-              class="ui-action soft"
-              data-accent="electro"
-              data-size="md"
+            >存为组合</UiButton>
+            <UiButton
+              variant="soft"
+              tone="special"
+              size="md"
               :title="`将 ${actorChoice.actorName} 的方案存为角色配置`"
               @click="emit('save-loadout', candidate, actorChoice.actorId)"
-            >存为配置</button>
+            >存为配置</UiButton>
           </div>
         </div>
 
@@ -135,7 +146,7 @@ const applyLabel = computed(() => (props.source === 'timeline' ? '应用到时�
               <StatLabel :stat="statItem.stat" icon-only :size="16" />
               <span>{{ statItem.label }}</span>
             </dt>
-            <dd>{{ formatGameStat(statItem.stat, actorChoice.panel[statItem.key], false) }}</dd>
+            <dd class="ui-tabular">{{ formatGameStat(statItem.stat, actorChoice.panel[statItem.key], false) }}</dd>
           </div>
         </dl>
 
@@ -146,7 +157,7 @@ const applyLabel = computed(() => (props.source === 'timeline' ? '应用到时�
           hide-wearers
           :aria-label="`${actorChoice.actorName} 五件圣遗物详情`"
         />
-      </section>
+      </UiCard>
     </div>
 
     <template v-else>
@@ -161,7 +172,7 @@ const applyLabel = computed(() => (props.source === 'timeline' ? '应用到时�
             <StatLabel :stat="statItem.stat" icon-only :size="16" />
             <span>{{ statItem.label }}</span>
           </dt>
-          <dd>{{ formatGameStat(statItem.stat, candidate.panel[statItem.key], false) }}</dd>
+          <dd class="ui-tabular">{{ formatGameStat(statItem.stat, candidate.panel[statItem.key], false) }}</dd>
         </div>
       </dl>
 
@@ -174,36 +185,31 @@ const applyLabel = computed(() => (props.source === 'timeline' ? '应用到时�
       />
     </template>
 
-    <footer class="ui-control-row candidate-actions">
-      <button
-        type="button"
-        class="ui-action soft"
-        data-accent="hydro"
-        data-size="md"
+    <footer class="ui-cluster candidate-actions" data-justify="end">
+      <UiButton
+        variant="soft"
+        tone="info"
+        size="md"
         @click="emit('compare', candidate)"
-      >归因对比</button>
-      <button
-        type="button"
-        class="ui-action"
-        data-accent="anemo"
-        data-size="md"
+      >归因对比</UiButton>
+      <UiButton
+        tone="primary"
+        size="md"
         @click="emit('apply', candidate)"
-      >{{ applyLabel }}</button>
-      <button
+      >{{ applyLabel }}</UiButton>
+      <UiButton
         v-if="!isTeamCandidate"
-        type="button"
-        class="ui-action soft"
-        data-accent="anemo"
-        data-size="md"
+        variant="soft"
+        tone="primary"
+        size="md"
         @click="emit('save-combination', candidate)"
-      >存为圣遗物组合</button>
-      <button
-        type="button"
-        class="ui-action soft"
-        data-accent="electro"
-        data-size="md"
+      >存为圣遗物组合</UiButton>
+      <UiButton
+        variant="soft"
+        tone="special"
+        size="md"
         @click="emit('save-loadout', candidate)"
-      >{{ isTeamCandidate ? '整队存为角色配置' : '存为角色配置' }}</button>
+      >{{ isTeamCandidate ? '整队存为角色配置' : '存为角色配置' }}</UiButton>
     </footer>
-  </li>
+  </UiCard>
 </template>

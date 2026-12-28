@@ -3,6 +3,8 @@ import { computed } from 'vue';
 import type { AnalysisSourceKind } from '../../entities/project/analysis/types';
 import type { OptimizationCandidateView } from './types';
 import { formatExpected } from '../../entities/combat';
+import UiBanner from '../../shared/ui/UiBanner.vue';
+import UiButton from '../../shared/ui/UiButton.vue';
 
 const props = withDefaults(defineProps<{
   candidate: OptimizationCandidateView;
@@ -40,35 +42,33 @@ function formatPreviewDelta(candidate: OptimizationCandidateView): string {
 </script>
 
 <template>
-  <section
-    class="library-section ui-status-banner an-preview-banner preview-banner"
-    data-tone="hydro"
+  <UiBanner
+    as="section"
+    variant="preview"
+    tone="info"
+    class="an-preview-banner"
     aria-label="候选方案对比"
   >
-    <div class="ui-control-row preview-meta">
-      <strong class="preview-title">{{ titleText }}</strong>
-      <span class="preview-stat">
-        {{ damageLabel }} {{ formatExpected(candidate.expectedDamage) }}
-        <template v-if="formatPreviewDelta(candidate)">
-          {{ ' ' }}{{ formatPreviewDelta(candidate) }}
-        </template>
-      </span>
-    </div>
-    <div class="ui-control-row preview-actions">
-      <button
-        type="button"
-        class="ui-action soft"
-        data-accent="anemo"
-        data-size="md"
+    <strong class="preview-title">{{ titleText }}</strong>
+    <span class="ui-tabular preview-stat">
+      {{ damageLabel }} {{ formatExpected(candidate.expectedDamage) }}
+      <template v-if="formatPreviewDelta(candidate)">
+        {{ ' ' }}{{ formatPreviewDelta(candidate) }}
+      </template>
+    </span>
+    <template #actions>
+      <UiButton
+        variant="soft"
+        tone="primary"
+        size="md"
         @click="emit('apply', candidate)"
-      >{{ applyLabel || '应用到计算器' }}</button>
-      <button
-        type="button"
-        class="ui-action soft"
-        data-accent="hydro"
-        data-size="md"
+      >{{ applyLabel || '应用到计算器' }}</UiButton>
+      <UiButton
+        variant="soft"
+        tone="info"
+        size="md"
         @click="emit('exit')"
-      >退出对比</button>
-    </div>
-  </section>
+      >退出对比</UiButton>
+    </template>
+  </UiBanner>
 </template>

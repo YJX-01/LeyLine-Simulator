@@ -4,7 +4,6 @@ import { elements, type Element, type Enemy } from '@leyline/schema';
 import { realElementLabel } from '../../../shared/lib/workbench-labels';
 import DisclosureHeading from '../../../shared/ui/DisclosureHeading.vue';
 import GameIcon from '../../../shared/ui/GameIcon.vue';
-import '../../../shared/styles/domain-calculator.css';
 
 const props = withDefaults(defineProps<{
   enemy: Enemy;
@@ -20,12 +19,6 @@ const expanded = ref(props.defaultExpanded);
 const resistanceOrder: readonly Element[] = ['anemo', 'geo', 'electro', 'dendro', 'hydro', 'pyro', 'cryo', 'physical'];
 const percent = (ratio: number) => Number((ratio * 100).toPrecision(15));
 type EnemyField = Element | 'level' | 'defenseReduction' | 'defenseIgnore';
-function activeColor(res: Element) {
-  return res === 'physical' ? 'var(--element-geo-primary)' : `var(--element-${res}-primary)`;
-}
-function activeDeep(res: Element) {
-  return res === 'physical' ? 'var(--element-geo-deep)' : `var(--element-${res}-deep)`;
-}
 function edit(key: EnemyField, event: Event) {
   const input = event.target as HTMLInputElement;
   const resistance = elements.find(element => element === key);
@@ -85,8 +78,8 @@ function edit(key: EnemyField, event: Event) {
         <div class="monster-grid">
           <label v-for="res in resistanceOrder" :key="res" class="stat-entry"
             data-testid="enemy-resistance-entry"
-            :data-active="element === res || undefined"
-            :style="element === res ? { '--active-color': activeColor(res), '--active-deep': activeDeep(res) } : undefined">
+            :data-element="res"
+            :data-active="element === res || undefined">
             <span class="stat-key">
               <GameIcon v-if="res !== 'physical'" kind="elements" :id="res" :size="20" />
               <GameIcon v-else kind="stats" id="physicalDamage" :size="20" />

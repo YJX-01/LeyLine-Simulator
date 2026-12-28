@@ -22,12 +22,12 @@ import { linkedBuffCards } from './reverse-damage';
 import type { ReverseBuffConstraint, ReverseBuffLockState } from './types';
 import { buffEnumLabel } from '../../shared/lib/workbench-labels';
 import { unwrapReactivePlain } from '../../shared/lib/clone-reactive';
-import '../../shared/styles/domain-calculator.css';
 import CalculatorChoiceCard from '../../entities/combat/ui/CalculatorChoiceCard.vue';
 import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
 import GameIcon from '../../shared/ui/GameIcon.vue';
 import GroupedPickerDialog from '../../shared/ui/GroupedPickerDialog.vue';
 import NumberStepper from '../../shared/ui/NumberStepper.vue';
+import UiButton from '../../shared/ui/UiButton.vue';
 
 const props = defineProps<{
   groups: readonly CalculatorBuffGroup[];
@@ -236,7 +236,7 @@ function cardValueTone(card: CalculatorBuffCard) {
     @close="emit('close')"
   >
     <template #header-leading>
-      <button type="button" class="ui-action soft" data-size="md" @click="draft = {}">全部重置</button>
+      <UiButton variant="soft" tone="primary" size="md" @click="draft = {}">全部重置</UiButton>
     </template>
 
     <template #shortcuts>
@@ -249,6 +249,7 @@ function cardValueTone(card: CalculatorBuffCard) {
         type="button"
         class="state-shortcut"
         data-state="on"
+        data-tone="primary"
         :aria-pressed="stateFilter === 'on'"
         @click="stateFilter = stateFilter === 'on' ? 'all' : 'on'"
       >生效 <span class="shortcut-count">{{ counts.on }}</span></button>
@@ -256,7 +257,7 @@ function cardValueTone(card: CalculatorBuffCard) {
         type="button"
         class="state-shortcut"
         data-state="unknown"
-        data-tone="hydro"
+        data-tone="info"
         :aria-pressed="stateFilter === 'unknown'"
         @click="stateFilter = stateFilter === 'unknown' ? 'all' : 'unknown'"
       >未知 <span class="shortcut-count">{{ counts.unknown }}</span></button>
@@ -264,7 +265,7 @@ function cardValueTone(card: CalculatorBuffCard) {
         type="button"
         class="state-shortcut"
         data-state="off"
-        data-tone="pyro"
+        data-tone="danger"
         :aria-pressed="stateFilter === 'off'"
         @click="stateFilter = stateFilter === 'off' ? 'all' : 'off'"
       >未生效 <span class="shortcut-count">{{ counts.off }}</span></button>
@@ -384,11 +385,11 @@ function cardValueTone(card: CalculatorBuffCard) {
     </template>
 
     <template #footer>
-      <div class="ui-picker-footer an-reverse-buff-footer">
-        <span class="ui-picker-footer-count buff-footer-count">
+      <div class="ui-picker-footer">
+        <span class="ui-picker-footer-count">
           生效 {{ counts.on }} 项 未知 {{ counts.unknown }} 项 排除 {{ counts.off }} 项
         </span>
-        <button type="button" class="ui-action" data-accent="anemo" @click="emit('apply', draft)">应用约束</button>
+        <UiButton tone="primary" @click="emit('apply', draft)">应用约束</UiButton>
       </div>
     </template>
   </GroupedPickerDialog>

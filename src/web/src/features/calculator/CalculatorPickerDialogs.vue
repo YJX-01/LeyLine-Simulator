@@ -36,6 +36,7 @@ import WorkspacePageLayout from '../../shared/ui/WorkspacePageLayout.vue';
 import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
 import UnsavedChangesDialog from '../../shared/ui/UnsavedChangesDialog.vue';
 import WorkbenchDialog from '../../shared/ui/WorkbenchDialog.vue';
+import UiButton from '../../shared/ui/UiButton.vue';
 
 const SavedDamageList = defineAsyncComponent(() => import('../../entities/project/ui/SavedDamageList.vue'));
 const TeamLibraryPanel = defineAsyncComponent(() => import('../../entities/project/teams/TeamLibraryPanel.vue'));
@@ -124,7 +125,7 @@ defineExpose({ requestLeave });
 <template>
   <SavedDamageList v-if="picker === 'list'" :account-id="accountId" @close="emit('close-picker')" @open="emit('reopen-damage', $event)" @deleted="emit('deleted-damage', $event)" />
   <WorkbenchDialog v-if="picker === 'team'" title="选择队伍" center-title @close="emit('close-picker')">
-    <template v-if="selectedTeam" #header-leading><button type="button" class="ui-action soft" data-size="md" @click="emit('choose-team')">清除队伍</button></template>
+    <template v-if="selectedTeam" #header-leading><UiButton tone="primary" variant="soft" size="md" @click="emit('choose-team')">清除队伍</UiButton></template>
     <WorkspacePageLayout variant="library" bare class="team-library" label="队伍">
       <TeamLibraryPanel pick :selected-id="selectedTeam?.id" @select="emit('choose-team', $event)" @inspect="(characterId, presetId) => emit('inspect-team-member', characterId, presetId)" />
     </WorkspacePageLayout>

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import '../../../shared/styles/domain-analysis.css';
 import type { AccountArtifact } from '../../account/model/account';
 import type { AnalysisSourceKind, TimelineAnalysisScope } from './types';
 import { damageNumber } from '../../../shared/lib/formula-tree';
@@ -13,6 +12,9 @@ import {
 import { TIMELINE_MAX_MS, type TimelineDamageSelectionSummary, type TimelineTimeRange } from '../timeline';
 import ArtifactSetSummary from '../../account/artifacts/ArtifactSetSummary.vue';
 import ChoiceGroup from '../../../shared/ui/ChoiceGroup.vue';
+import UiBadge from '../../../shared/ui/UiBadge.vue';
+import UiField from '../../../shared/ui/UiField.vue';
+import UiPanel from '../../../shared/ui/UiPanel.vue';
 
 const props = withDefaults(defineProps<{
   source?: AnalysisSourceKind;
@@ -110,7 +112,7 @@ function commitRangeInputs() {
 </script>
 
 <template>
-  <section class="library-section an-context" :class="{ 'is-timeline': isTimeline }" aria-label="分析对象">
+  <UiPanel class="an-context" :class="{ 'is-timeline': isTimeline }" aria-label="分析对象">
     <div class="context-identity">
       <ArtifactSetSummary
         v-if="!isTimeline"
@@ -119,14 +121,14 @@ function commitRangeInputs() {
         :artifacts="artifacts"
         :size="48"
       />
-      <div class="context-meta">
-        <div class="ui-control-row context-heading">
+      <div class="ui-stack" data-gap="sm">
+        <div class="ui-cluster context-heading" data-gap="sm">
           <h2 class="context-role">{{ roleName || (isTimeline ? '未命名轴项目' : '未命名角色') }}</h2>
-          <span v-if="teamName" class="ui-meta-pill context-team" data-tone="hydro">{{ teamName }}</span>
+          <UiBadge v-if="teamName" tone="info" class="context-team">{{ teamName }}</UiBadge>
           <span v-if="working" class="library-page-status" role="status">计算中</span>
         </div>
 
-        <div v-if="isTimeline" class="ui-control-row timeline-scope-row">
+        <div v-if="isTimeline" class="ui-cluster timeline-scope-row">
           <ChoiceGroup
             joined
             small
@@ -136,10 +138,10 @@ function commitRangeInputs() {
             :options="scopeOptions"
             @update:model-value="emit('update:timelineScope', $event as TimelineAnalysisScope)"
           />
-          <div v-if="timelineScope === 'time-range'" class="range-inputs">
-            <label class="range-field">
-              <span>起点</span>
+          <div v-if="timelineScope === 'time-range'" class="ui-cluster ui-tabular range-inputs" data-gap="sm">
+            <UiField label="起点" inline unit="s" for-id="an-range-start" class="range-field">
               <input
+                id="an-range-start"
                 v-model="startSecInput"
                 type="number"
                 min="0"
@@ -148,12 +150,11 @@ function commitRangeInputs() {
                 aria-label="时间区间起点（秒）"
                 @change="commitRangeInputs"
               >
-              <span class="range-unit">s</span>
-            </label>
+            </UiField>
             <span class="range-sep" aria-hidden="true">–</span>
-            <label class="range-field">
-              <span>终点</span>
+            <UiField label="终点" inline unit="s" for-id="an-range-end" class="range-field">
               <input
+                id="an-range-end"
                 v-model="endSecInput"
                 type="number"
                 min="0"
@@ -162,23 +163,22 @@ function commitRangeInputs() {
                 aria-label="时间区间终点（秒）"
                 @change="commitRangeInputs"
               >
-              <span class="range-unit">s</span>
-            </label>
+            </UiField>
           </div>
         </div>
 
-        <p v-if="selectedLabel" class="ui-control-row context-target">
+        <p v-if="selectedLabel" class="ui-cluster context-target" data-gap="sm">
           {{ selectedLabel }}<template v-if="standaloneElementLabel">（{{ standaloneElementLabel }}）</template>
           <template v-if="isMultiHit && timelineSummary?.byActor.length">
-            <span v-for="row in timelineSummary.byActor" :key="row.actorId" class="ui-meta-pill actor-chip">
+            <UiBadge v-for="row in timelineSummary.byActor" :key="row.actorId" class="actor-chip">
               {{ row.actorName }} {{ row.hitCount }} 段
-            </span>
+            </UiBadge>
           </template>
         </p>
       </div>
     </div>
 
-    <dl v-if="isMultiHit" class="context-damages">
+    <dl v-if="isMultiHit" class="ui-tabular context-damages">
       <div class="damage-stat expected-stat">
         <dt>期望总伤</dt>
         <dd
@@ -191,7 +191,7 @@ function commitRangeInputs() {
         <dd class="damage-expected-value">{{ formatExpected(unifiedDps) }}/s</dd>
       </div>
     </dl>
-    <dl v-else class="context-damages">
+    <dl v-else class="ui-tabular context-damages">
       <div class="damage-stat critical-stat">
         <dt class="damage-label-styled" :data-damage-element="damageVisual?.element">暴击伤害</dt>
         <dd
@@ -208,5 +208,5 @@ function commitRangeInputs() {
         >{{ formatExpected(expectedValue) }}</dd>
       </div>
     </dl>
-  </section>
+  </UiPanel>
 </template>

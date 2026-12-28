@@ -8,6 +8,7 @@ import {
   formatExpected,
   type DamageNumberVisual,
 } from '../../entities/combat';
+import UiCard from '../../shared/ui/UiCard.vue';
 
 const props = defineProps<{
   critBalance: CritBalanceSummary;
@@ -100,30 +101,29 @@ const nonCritSingleDistinct = computed(() => {
 </script>
 
 <template>
-  <div class="ui-section-stack an-subblock an-crit-summary">
+  <div class="ui-section-stack ui-stack" data-gap="md">
     <h3 class="subblock-title">双暴配比与伤害区间</h3>
 
     <template v-if="critBalance.crittable">
-      <dl class="ui-kpi-grid crit-metrics">
-        <div class="ui-kpi-card crit-metric" :title="critPairTooltip">
+      <dl class="ui-auto-grid crit-metrics" data-gap="md">
+        <UiCard padding="sm" class="crit-metric" :title="critPairTooltip">
           <dt class="ui-kpi-label">当前双暴</dt>
-          <dd class="ui-kpi-value">{{ critPairText }}</dd>
-        </div>
-        <div class="ui-kpi-card crit-metric" :title="optimalPairTooltip">
+          <dd class="ui-kpi-value ui-tabular">{{ critPairText }}</dd>
+        </UiCard>
+        <UiCard padding="sm" class="crit-metric" :title="optimalPairTooltip">
           <dt class="ui-kpi-label">同分参考配比</dt>
-          <dd class="ui-kpi-value">{{ optimalPairText }}</dd>
-        </div>
-        <div class="ui-kpi-card crit-metric" :title="efficiencyTooltip">
+          <dd class="ui-kpi-value ui-tabular">{{ optimalPairText }}</dd>
+        </UiCard>
+        <UiCard padding="sm" class="crit-metric" :title="efficiencyTooltip">
           <dt class="ui-kpi-label">配比效率</dt>
-          <dd class="ui-kpi-value is-accent">{{ efficiencyText }}</dd>
-        </div>
+          <dd class="ui-kpi-value ui-tabular is-accent">{{ efficiencyText }}</dd>
+        </UiCard>
       </dl>
 
       <div v-if="critBarGeometry" class="crit-range-block">
         <div class="crit-range-track" aria-hidden="true">
           <span
             class="crit-range-span"
-            data-tone="geo"
             :style="{
               left: `${critBarGeometry.spanStart}%`,
               width: `${critBarGeometry.spanWidth}%`,
@@ -149,15 +149,16 @@ const nonCritSingleDistinct = computed(() => {
         <dl class="crit-range-readout">
           <div class="range-item is-noncrit" :title="exactDamageTooltip(critBalance.nonCritDamage)">
             <dt><span class="marker-dot" aria-hidden="true" />未暴击</dt>
-            <dd>{{ formatCritical(critBalance.nonCritDamage) }}</dd>
+            <dd class="ui-tabular">{{ formatCritical(critBalance.nonCritDamage) }}</dd>
           </div>
           <div class="range-item is-expected" :title="exactDamageTooltip(critBalance.expectedDamage)">
             <dt><span class="marker-dot" aria-hidden="true" />期望伤害</dt>
-            <dd class="damage-expected-value">{{ formatExpected(critBalance.expectedDamage) }}</dd>
+            <dd class="ui-tabular damage-expected-value">{{ formatExpected(critBalance.expectedDamage) }}</dd>
           </div>
           <div class="range-item is-crit" :title="exactDamageTooltip(critBalance.critDamageValue)">
             <dt class="damage-label-styled" :data-damage-element="damageVisual?.element"><span class="marker-dot" :data-element="damageVisual?.element" aria-hidden="true" />暴击伤害</dt>
             <dd
+              class="ui-tabular"
               :class="critBalance.critDamageValue != null ? 'damage-number-styled' : undefined"
               v-bind="critBalance.critDamageValue != null ? damageVisualAttrs(damageVisual) : {}"
             >{{ formatCritical(critBalance.critDamageValue) }}</dd>
@@ -166,22 +167,24 @@ const nonCritSingleDistinct = computed(() => {
       </div>
     </template>
 
-    <dl v-else class="ui-kpi-grid crit-metrics is-noncrit-summary">
-      <div
-        class="ui-kpi-card crit-metric"
+    <dl v-else class="ui-auto-grid crit-metrics is-noncrit-summary" data-gap="md">
+      <UiCard
+        padding="sm"
+        class="crit-metric"
         :title="exactDamageTooltip(critBalance.expectedDamage ?? critBalance.critDamageValue)"
       >
         <dt class="ui-kpi-label">期望伤害</dt>
-        <dd class="ui-kpi-value damage-expected-value">{{ formatExpected(critBalance.expectedDamage ?? critBalance.critDamageValue) }}</dd>
-      </div>
-      <div
+        <dd class="ui-kpi-value ui-tabular damage-expected-value">{{ formatExpected(critBalance.expectedDamage ?? critBalance.critDamageValue) }}</dd>
+      </UiCard>
+      <UiCard
         v-if="nonCritSingleDistinct"
-        class="ui-kpi-card crit-metric"
+        padding="sm"
+        class="crit-metric"
         :title="exactDamageTooltip(critBalance.critDamageValue)"
       >
         <dt class="ui-kpi-label">命中伤害</dt>
-        <dd class="ui-kpi-value">{{ formatCritical(critBalance.critDamageValue) }}</dd>
-      </div>
+        <dd class="ui-kpi-value ui-tabular">{{ formatCritical(critBalance.critDamageValue) }}</dd>
+      </UiCard>
     </dl>
   </div>
 </template>

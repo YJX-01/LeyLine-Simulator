@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, ref } from 'vue';
 import type { DamageCalculatorDocument } from '@leyline/schema';
-import '../../shared/styles/domain-analysis.css';
 import { defaultTransformativeElement } from '../../entities/combat';
 import type { ReverseCritFilter } from '@leyline/engine';
 import { useDamageReverse } from './use-damage-reverse';
@@ -22,6 +21,9 @@ import DisclosureHeading from '../../shared/ui/DisclosureHeading.vue';
 import GameIcon from '../../shared/ui/GameIcon.vue';
 import SlotPlaceholder from '../../shared/ui/SlotPlaceholder.vue';
 import UiBadge from '../../shared/ui/UiBadge.vue';
+import UiButton from '../../shared/ui/UiButton.vue';
+import UiField from '../../shared/ui/UiField.vue';
+import UiPanel from '../../shared/ui/UiPanel.vue';
 import WorkbenchDialog from '../../shared/ui/WorkbenchDialog.vue';
 
 const TeamLibraryPanel = defineAsyncComponent(() => import('../../entities/project/teams/TeamLibraryPanel.vue'));
@@ -114,37 +116,31 @@ function runSearch() {
   <WorkspacePageLayout variant="workbench" container-name="reverse" class="an-reverse" label="伤害反推">
     <template #toolbar>
       <div class="workspace-page-toolbar-lead">
-        <button
+        <UiButton
           v-if="state.liveCalculatorSnapshot.value"
-          type="button"
-          class="ui-action soft"
-          data-accent="hydro"
+          variant="soft"
+          tone="info"
           :disabled="state.running.value"
           @click="state.loadFromCalculator"
-        >从计算器载入</button>
+        >从计算器载入</UiButton>
       </div>
       <div class="library-page-actions">
-        <button
+        <UiButton
           v-if="state.result.value && !state.running.value"
-          type="button"
-          class="ui-action soft"
-          data-accent="hydro"
+          variant="soft"
+          tone="info"
           @click="state.clearResult"
-        >清空结果</button>
-        <button
-          type="button"
-          class="ui-action soft"
+        >清空结果</UiButton>
+        <UiButton
+          variant="soft"
+          tone="primary"
           :disabled="state.running.value"
           @click="state.resetAll"
-        >重置</button>
+        >重置</UiButton>
       </div>
     </template>
 
-    <section
-      class="library-section ui-stack"
-      data-gap="md"
-      aria-labelledby="reverse-basics-title"
-    >
+    <UiPanel aria-labelledby="reverse-basics-title">
       <header class="workspace-page-section-head">
         <DisclosureHeading
           title="基础信息"
@@ -312,20 +308,20 @@ function runSearch() {
         />
 
         <div class="target-grid" role="group" aria-label="目标伤害设置">
-          <label class="ui-stack" data-gap="sm">
-            <span class="workspace-page-label">实测伤害值</span>
+          <UiField label="实测伤害值" for-id="reverse-target-damage">
             <input
+              id="reverse-target-damage"
               v-model="state.filters.targetDamageInput"
               type="text"
               inputmode="decimal"
               autocomplete="off"
-              class="ui-control target-damage-input"
+              class="ui-control ui-tabular target-damage-input"
               placeholder="输入游戏内伤害数字"
               aria-label="实测伤害值"
               :disabled="state.running.value"
               @keydown.enter.prevent="state.canStart.value && runSearch()"
             >
-          </label>
+          </UiField>
           <div class="ui-stack" data-gap="sm">
             <span class="workspace-page-label">暴击状态</span>
             <ChoiceGroup
@@ -339,25 +335,25 @@ function runSearch() {
             />
           </div>
           <div class="target-action">
-            <button
+            <UiButton
               v-if="state.running.value"
-              type="button"
-              class="ui-action start-reverse-btn"
-              data-accent="pyro"
+              tone="danger"
+              size="lg"
+              class="start-reverse-btn"
               @click="state.cancelReverse"
-            >停止计算</button>
-            <button
+            >停止计算</UiButton>
+            <UiButton
               v-else
-              type="button"
-              class="ui-action start-reverse-btn"
-              data-accent="anemo"
+              tone="primary"
+              size="lg"
+              class="start-reverse-btn"
               :disabled="!state.canStart.value"
               @click="runSearch"
-            >开始反推</button>
+            >开始反推</UiButton>
           </div>
         </div>
       </div>
-    </section>
+    </UiPanel>
 
     <ReverseMatchResults
       v-if="state.running.value || state.result.value"
@@ -414,7 +410,7 @@ function runSearch() {
 
     <WorkbenchDialog v-if="state.picker.value === 'team'" title="选择队伍" center-title @close="state.picker.value = undefined">
       <template v-if="state.sources.selectedTeam.value" #header-leading>
-        <button type="button" class="ui-action soft" data-size="md" @click="state.sources.chooseTeam()">清除队伍</button>
+        <UiButton variant="soft" tone="primary" size="md" @click="state.sources.chooseTeam()">清除队伍</UiButton>
       </template>
       <WorkspacePageLayout variant="library" bare class="team-library" label="队伍">
         <TeamLibraryPanel
@@ -479,12 +475,12 @@ function runSearch() {
       @reaction="state.locked.selectLockedReaction"
     >
       <template v-if="hasLockedHitCard" #header-leading>
-        <button
-          type="button"
-          class="ui-action soft"
-          data-size="md"
+        <UiButton
+          variant="soft"
+          tone="primary"
+          size="md"
           @click="state.locked.clearLockedHit(); state.picker.value = undefined"
-        >不限分段</button>
+        >不限分段</UiButton>
       </template>
     </CalculatorDamagePicker>
 

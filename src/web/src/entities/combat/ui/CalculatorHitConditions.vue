@@ -29,7 +29,7 @@ import { realElementLabel } from '../../../shared/lib/workbench-labels';
 import GameIcon from '../../../shared/ui/GameIcon.vue';
 import NumberStepper from '../../../shared/ui/NumberStepper.vue';
 import SingleSelectPicker from '../../../shared/ui/SingleSelectPicker.vue';
-import '../../../shared/styles/domain-calculator.css';
+import UiField from '../../../shared/ui/UiField.vue';
 
 const props = defineProps<{
   visible: boolean;
@@ -180,7 +180,7 @@ function numericStep(min: number, max: number | undefined, integer: boolean | un
 <template>
   <div v-if="visible" class="ui-section-stack calculator-conditions" role="group" aria-label="本击设定">
     <div class="calculator-fields">
-      <div v-if="hasSelectedChoice && !standalone && reactionChoices.length > 1" class="ui-field-group condition-field">
+      <div v-if="hasSelectedChoice && !standalone && reactionChoices.length > 1" class="ui-field condition-field">
         <span class="ui-truncate condition-label">反应</span>
         <SingleSelectPicker
           label="反应"
@@ -191,7 +191,7 @@ function numericStep(min: number, max: number | undefined, integer: boolean | un
         />
       </div>
 
-      <div v-if="standalone?.family === 'swirl'" class="ui-field-group condition-field">
+      <div v-if="standalone?.family === 'swirl'" class="ui-field condition-field">
         <span class="ui-truncate condition-label">扩散元素</span>
         <SingleSelectPicker
           label="扩散元素"
@@ -203,7 +203,7 @@ function numericStep(min: number, max: number | undefined, integer: boolean | un
         />
       </div>
 
-      <div v-if="standalone?.family === 'stellar-swirl'" class="ui-field-group condition-field">
+      <div v-if="standalone?.family === 'stellar-swirl'" class="ui-field condition-field">
         <span class="ui-truncate condition-label">星扩散伤害段</span>
         <SingleSelectPicker
           label="星扩散伤害段"
@@ -215,7 +215,7 @@ function numericStep(min: number, max: number | undefined, integer: boolean | un
         />
       </div>
 
-      <div v-if="hasCoordinatedDealer && actors?.length" class="ui-field-group condition-field">
+      <div v-if="hasCoordinatedDealer && actors?.length" class="ui-field condition-field">
         <span class="ui-truncate condition-label">当前站场角色</span>
         <SingleSelectPicker
           label="当前站场角色"
@@ -226,7 +226,7 @@ function numericStep(min: number, max: number | undefined, integer: boolean | un
         />
       </div>
 
-      <div v-if="infusionChoices.length" class="ui-field-group condition-field">
+      <div v-if="infusionChoices.length" class="ui-field condition-field">
         <span class="ui-truncate condition-label">队伍附魔</span>
         <SingleSelectPicker
           label="队伍附魔"
@@ -244,7 +244,7 @@ function numericStep(min: number, max: number | undefined, integer: boolean | un
         </SingleSelectPicker>
       </div>
 
-      <div v-if="personalInfusionSpec" class="ui-field-group condition-field">
+      <div v-if="personalInfusionSpec" class="ui-field condition-field">
         <span class="ui-truncate condition-label">自身附魔</span>
         <SingleSelectPicker
           label="自身附魔"
@@ -262,7 +262,7 @@ function numericStep(min: number, max: number | undefined, integer: boolean | un
         </SingleSelectPicker>
       </div>
 
-      <div v-if="absorbedElementSpec" class="ui-field-group condition-field">
+      <div v-if="absorbedElementSpec" class="ui-field condition-field">
         <span class="ui-truncate condition-label">转化元素</span>
         <SingleSelectPicker
           label="转化元素"
@@ -280,7 +280,7 @@ function numericStep(min: number, max: number | undefined, integer: boolean | un
         </SingleSelectPicker>
       </div>
 
-      <div v-if="radianceSpec" class="ui-field-group condition-field">
+      <div v-if="radianceSpec" class="ui-field condition-field">
         <span class="ui-truncate condition-label">星辉状态</span>
         <SingleSelectPicker
           label="星辉状态"
@@ -291,55 +291,57 @@ function numericStep(min: number, max: number | undefined, integer: boolean | un
         />
       </div>
 
-      <div v-for="input in hitInputs" :key="input.id" class="ui-field-group condition-field">
-        <label v-if="input.id !== 'counterCharge'" class="ui-truncate condition-label" :for="`${idPrefix}-input-${input.id}`">{{ inputLabel(input.id) }}</label>
-        <span v-else class="ui-truncate condition-label">{{ inputLabel(input.id) }}</span>
-        <SingleSelectPicker
-          v-if="input.id === 'counterCharge'"
-          :label="inputLabel(input.id)"
-          :model-value="String(inputNumericValue(input))"
-          :options="counterChargeOptions"
-          :disabled="disabled"
-          @update:model-value="emit('set-input', input.id, Number($event))"
-        />
-        <NumberStepper
-          v-else
-          :input-id="`${idPrefix}-input-${input.id}`"
-          :label="inputLabel(input.id)"
-          :model-value="inputNumericValue(input)"
-          :minimum="input.min"
-          :maximum="talentInputMaximum(input, constellation)"
-          :step="numericStep(input.min, talentInputMaximum(input, constellation), input.integer)"
-          :allow-decimal="!input.integer"
-          :disabled="disabled"
-          @update:model-value="emit('set-input', input.id, $event)"
-        />
-      </div>
+      <template v-for="input in hitInputs" :key="input.id">
+        <div v-if="input.id === 'counterCharge'" class="ui-field condition-field">
+          <span class="ui-truncate condition-label">{{ inputLabel(input.id) }}</span>
+          <SingleSelectPicker
+            :label="inputLabel(input.id)"
+            :model-value="String(inputNumericValue(input))"
+            :options="counterChargeOptions"
+            :disabled="disabled"
+            @update:model-value="emit('set-input', input.id, Number($event))"
+          />
+        </div>
+        <UiField v-else :for-id="`${idPrefix}-input-${input.id}`" :label="inputLabel(input.id)" class="condition-field">
+          <NumberStepper
+            :input-id="`${idPrefix}-input-${input.id}`"
+            :label="inputLabel(input.id)"
+            :model-value="inputNumericValue(input)"
+            :minimum="input.min"
+            :maximum="talentInputMaximum(input, constellation)"
+            :step="numericStep(input.min, talentInputMaximum(input, constellation), input.integer)"
+            :allow-decimal="!input.integer"
+            :disabled="disabled"
+            @update:model-value="emit('set-input', input.id, $event)"
+          />
+        </UiField>
+      </template>
 
-      <div v-for="field in extraEventFields" :key="field.key" class="ui-field-group condition-field">
-        <label v-if="field.type.kind !== 'enum'" class="ui-truncate condition-label" :for="`${idPrefix}-extra-${field.key}`">{{ extraFieldLabel(field) }}</label>
-        <span v-else class="ui-truncate condition-label">{{ extraFieldLabel(field) }}</span>
-        <SingleSelectPicker
-          v-if="field.type.kind === 'enum'"
-          :label="extraFieldLabel(field)"
-          :model-value="String(eventFactValue(field.key) ?? field.type.values[0])"
-          :options="extraFieldEnumOptions(field)"
-          :disabled="disabled"
-          @update:model-value="emit('set-extra-event-field', field.key, $event)"
-        />
-        <NumberStepper
-          v-else
-          :input-id="`${idPrefix}-extra-${field.key}`"
-          :label="extraFieldLabel(field)"
-          :model-value="extraFieldNumericValue(field)"
-          :minimum="field.min ?? 0"
-          :maximum="field.max"
-          :step="numericStep(field.min ?? 0, field.max, field.integer)"
-          :allow-decimal="!field.integer"
-          :disabled="disabled"
-          @update:model-value="emit('set-extra-event-field', field.key, $event)"
-        />
-      </div>
+      <template v-for="field in extraEventFields" :key="field.key">
+        <div v-if="field.type.kind === 'enum'" class="ui-field condition-field">
+          <span class="ui-truncate condition-label">{{ extraFieldLabel(field) }}</span>
+          <SingleSelectPicker
+            :label="extraFieldLabel(field)"
+            :model-value="String(eventFactValue(field.key) ?? field.type.values[0])"
+            :options="extraFieldEnumOptions(field)"
+            :disabled="disabled"
+            @update:model-value="emit('set-extra-event-field', field.key, $event)"
+          />
+        </div>
+        <UiField v-else :for-id="`${idPrefix}-extra-${field.key}`" :label="extraFieldLabel(field)" class="condition-field">
+          <NumberStepper
+            :input-id="`${idPrefix}-extra-${field.key}`"
+            :label="extraFieldLabel(field)"
+            :model-value="extraFieldNumericValue(field)"
+            :minimum="field.min ?? 0"
+            :maximum="field.max"
+            :step="numericStep(field.min ?? 0, field.max, field.integer)"
+            :allow-decimal="!field.integer"
+            :disabled="disabled"
+            @update:model-value="emit('set-extra-event-field', field.key, $event)"
+          />
+        </UiField>
+      </template>
     </div>
   </div>
 </template>

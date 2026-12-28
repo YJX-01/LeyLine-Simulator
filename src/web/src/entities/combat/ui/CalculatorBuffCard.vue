@@ -13,6 +13,8 @@ import { buffEnumLabel } from '../../../shared/lib/workbench-labels';
 import CalculatorChoiceCard from './CalculatorChoiceCard.vue';
 import GameIcon from '../../../shared/ui/GameIcon.vue';
 import NumberStepper from '../../../shared/ui/NumberStepper.vue';
+import UiButton from '../../../shared/ui/UiButton.vue';
+import UiField from '../../../shared/ui/UiField.vue';
 
 export type CalculatorBuffCardField = CalculatorBuffCard['fields'][number];
 
@@ -102,7 +104,7 @@ function checkboxLabel(): string {
             type="button"
             class="buff-lock-icon"
             :class="{ 'is-unlocked': unlocked }"
-            :data-tone="unlocked ? 'hydro' : 'geo'"
+            :data-tone="unlocked ? 'info' : 'warning'"
             :disabled="readonly"
             :aria-label="readonly ? `${checkboxLabel()}：固有生效` : unlocked ? `${checkboxLabel()}：已解锁，再次点击取消生效` : `${checkboxLabel()}：固有生效，点击解锁`"
             :title="readonly ? '固有生效' : unlocked ? '已解锁，再次点击取消生效' : '固有生效，点击解锁'"
@@ -128,15 +130,17 @@ function checkboxLabel(): string {
     </component>
     <div v-if="card.checked && (card.tiers?.length || card.fields.length || card.autoReadouts?.length)" class="buff-controls">
       <div v-if="card.tiers?.length" class="buff-tiers" role="group" aria-label="生效档位">
-        <button
+        <UiButton
           v-for="tier in card.tiers"
           :key="tier.id"
-          type="button"
+          size="md"
+          :variant="card.activeTierId === tier.id ? 'solid' : 'outline'"
+          :tone="card.activeTierId === tier.id ? 'info' : 'neutral'"
           class="buff-tier-btn"
           :disabled="readonly"
-          :aria-pressed="card.activeTierId === tier.id"
+          :pressed="card.activeTierId === tier.id"
           @click="!readonly && emit('select-tier', tier)"
-        >{{ tier.label }}</button>
+        >{{ tier.label }}</UiButton>
       </div>
       <div v-if="card.autoReadouts?.length" class="buff-auto-readouts">
         <div v-for="item in card.autoReadouts" :key="item.label" class="buff-auto-readout">
@@ -146,8 +150,7 @@ function checkboxLabel(): string {
       </div>
       <div v-if="card.fields.length" class="buff-fields">
         <template v-for="field in card.fields" :key="calculatorFieldKey(field)">
-          <div v-if="isCountField(field)" class="buff-field">
-            <label :for="fieldInputId(field)">{{ field.displayLabel }}</label>
+          <UiField v-if="isCountField(field)" :for-id="fieldInputId(field)" :label="field.displayLabel" class="buff-field">
             <NumberStepper
               :input-id="fieldInputId(field)"
               :label="field.displayLabel"
@@ -157,15 +160,15 @@ function checkboxLabel(): string {
               :disabled="readonly"
               @update:model-value="!readonly && emit('set-count-field', field, $event)"
             />
-          </div>
-          <label v-else class="buff-field">
-            <span>{{ field.displayLabel }}</span>
-            <select v-if="field.type.kind !== 'quantity'" :disabled="readonly" :value="String(fieldValue(field))" @change="!readonly && emit('set-field', field, $event)">
+          </UiField>
+          <UiField v-else :for-id="fieldInputId(field)" :label="field.displayLabel" class="buff-field">
+            <select v-if="field.type.kind !== 'quantity'" :id="fieldInputId(field)" :disabled="readonly" :value="String(fieldValue(field))" @change="!readonly && emit('set-field', field, $event)">
               <template v-if="field.type.kind === 'boolean'"><option value="true">是</option><option value="false">否</option></template>
               <template v-else><option v-for="value in field.type.values" :key="value" :value="value">{{ buffEnumLabel(value) }}</option></template>
             </select>
             <input
               v-else
+              :id="fieldInputId(field)"
               type="number"
               min="0"
               :max="fieldMax(field)"
@@ -175,7 +178,7 @@ function checkboxLabel(): string {
               @input="!readonly && ($event.target as HTMLInputElement).value && emit('set-field', field, $event)"
               @change="!readonly && emit('set-field', field, $event)"
             >
-          </label>
+          </UiField>
         </template>
       </div>
     </div>

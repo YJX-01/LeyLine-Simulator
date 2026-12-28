@@ -4,6 +4,9 @@ import type { StatKey } from '@leyline/schema';
 import ChoiceGroup from '../../shared/ui/ChoiceGroup.vue';
 import GameIcon from '../../shared/ui/GameIcon.vue';
 import StatLabel from '../../shared/ui/StatLabel.vue';
+import UiButton from '../../shared/ui/UiButton.vue';
+import UiCard from '../../shared/ui/UiCard.vue';
+import UiField from '../../shared/ui/UiField.vue';
 import {
   setModeOptions,
   setOptionLabel,
@@ -51,9 +54,9 @@ function readInputValue(event: Event): string {
 </script>
 
 <template>
-  <section class="ui-panel-section config-block" aria-label="套装限定">
-    <div class="ui-panel-head config-block-head">
-      <h3>套装限定</h3>
+  <UiCard role="region" surface="base" padding="md" class="config-block" aria-label="套装限定">
+    <div class="ui-split">
+      <h3 class="subblock-title">套装限定</h3>
       <ChoiceGroup
         joined
         small
@@ -87,7 +90,7 @@ function readInputValue(event: Event): string {
       </select>
     </div>
 
-    <div v-else class="set22-list">
+    <div v-else class="ui-stack" data-gap="md">
       <div
         v-for="(row, index) in set22Pairs"
         :key="row.id"
@@ -137,33 +140,31 @@ function readInputValue(event: Event): string {
           </select>
         </div>
         <span class="pair-join-tag">2件</span>
-        <button
-          type="button"
-          class="ui-action soft"
-          data-accent="pyro"
-          data-size="md"
+        <UiButton
+          variant="soft"
+          tone="danger"
+          size="md"
           :disabled="set22Pairs.length <= 1"
           :aria-label="`删除第 ${index + 1} 组 2+2 组合`"
           @click="emit('remove-pair', index)"
-        >删除</button>
+        >删除</UiButton>
       </div>
-      <div class="ui-control-row set22-actions">
-        <button
-          type="button"
-          class="ui-action soft"
-          data-accent="anemo"
-          data-size="md"
+      <div class="ui-cluster">
+        <UiButton
+          variant="soft"
+          tone="primary"
+          size="md"
           @click="emit('add-pair')"
-        >添加 2+2 组合</button>
+        >添加 2+2 组合</UiButton>
       </div>
     </div>
-  </section>
+  </UiCard>
 
-  <section class="ui-panel-section config-block" aria-label="主词条筛选">
-    <div class="ui-panel-head config-block-head">
-      <h3>主词条筛选</h3>
+  <UiCard role="region" surface="base" padding="md" class="config-block" aria-label="主词条筛选">
+    <div class="ui-split">
+      <h3 class="subblock-title">主词条筛选</h3>
     </div>
-    <div class="main-filter-grid">
+    <div class="ui-stack" data-gap="md">
       <div
         v-for="slotCfg in variableSlotConfigs"
         :key="slotCfg.slot"
@@ -171,57 +172,62 @@ function readInputValue(event: Event): string {
       >
         <span class="slot-filter-label">{{ slotCfg.label }}</span>
         <div
-          class="ui-control-row main-chip-group"
+          class="ui-cluster"
+          data-gap="sm"
           role="group"
           :aria-label="`${slotCfg.label}主词条`"
         >
-          <button
-            type="button"
+          <UiButton
+            variant="outline"
+            tone="primary"
+            size="md"
+            :pressed="mainStatFilters[slotCfg.slot].length === 0"
             class="main-chip"
-            :aria-pressed="mainStatFilters[slotCfg.slot].length === 0"
             @click="emit('clear-slot-main-stats', slotCfg.slot)"
-          >不限</button>
-          <button
+          >不限</UiButton>
+          <UiButton
             v-for="stat in slotCfg.stats"
             :key="stat"
-            type="button"
+            variant="outline"
+            tone="primary"
+            size="md"
+            :pressed="mainStatFilters[slotCfg.slot].includes(stat)"
             class="main-chip"
-            :aria-pressed="mainStatFilters[slotCfg.slot].includes(stat)"
             @click="emit('toggle-main-stat', slotCfg.slot, stat)"
           >
             <StatLabel :stat="stat" icon-only :size="16" />
             <StatLabel :stat="stat" short />
-          </button>
+          </UiButton>
         </div>
       </div>
     </div>
-  </section>
+  </UiCard>
 
-  <section class="ui-panel-section config-block" aria-label="面板下限约束">
-    <div class="ui-panel-head config-block-head">
-      <h3>{{ panelConstraintTitle || '面板下限' }}</h3>
+  <UiCard role="region" surface="base" padding="md" class="config-block" aria-label="面板下限约束">
+    <div class="ui-split">
+      <h3 class="subblock-title">{{ panelConstraintTitle || '面板下限' }}</h3>
     </div>
-    <div class="stat-constraints-grid">
-      <label
+    <div class="ui-auto-grid stat-constraints-grid" data-gap="md">
+      <UiField
         v-for="field in statConstraintFields"
         :key="field.key"
-        class="ui-field-group constraint-field"
+        :label="field.label"
+        :for-id="`opt-stat-${field.key}`"
+        :unit="field.unit"
+        class="constraint-field"
       >
-        <span class="constraint-label">{{ field.label }}</span>
-        <span class="constraint-input-box ui-control">
-          <input
-            :value="statConstraintInputs[field.key]"
-            type="number"
-            min="0"
-            step="any"
-            placeholder="不限"
-            autocomplete="off"
-            :aria-label="`${field.label}下限`"
-            @input="emit('update-stat-constraint', field.key, readInputValue($event))"
-          >
-          <b v-if="field.unit" class="constraint-unit" aria-hidden="true">{{ field.unit }}</b>
-        </span>
-      </label>
+        <input
+          :id="`opt-stat-${field.key}`"
+          :value="statConstraintInputs[field.key]"
+          type="number"
+          min="0"
+          step="any"
+          placeholder="不限"
+          autocomplete="off"
+          :aria-label="`${field.label}下限`"
+          @input="emit('update-stat-constraint', field.key, readInputValue($event))"
+        >
+      </UiField>
     </div>
-  </section>
+  </UiCard>
 </template>

@@ -7,6 +7,8 @@ import type {
   OptimizationCandidateView,
 } from './types';
 import OptimizerCandidateCard from './OptimizerCandidateCard.vue';
+import UiBadge from '../../shared/ui/UiBadge.vue';
+import UiBanner from '../../shared/ui/UiBanner.vue';
 import { formatCount } from './optimizer-view-model';
 
 const props = defineProps<{
@@ -41,30 +43,32 @@ function onSaveLoadout(candidate: OptimizationCandidateView, actorId?: string) {
 </script>
 
 <template>
-  <div
+  <UiBanner
     v-if="result && result.status !== 'completed'"
-    class="ui-empty-banner optimizer-empty-state"
+    variant="empty"
+    class="an-empty optimizer-empty-state"
     :role="result.status === 'unsupported' ? 'alert' : 'status'"
   >
     <h3>{{ emptyStateTitle }}</h3>
     <p v-if="result.message">{{ result.message }}</p>
-  </div>
+  </UiBanner>
 
   <section
     v-else-if="result && result.status === 'completed' && result.candidates.length"
-    class="ui-section-stack optimizer-results"
+    class="ui-section-stack ui-stack"
+    data-gap="lg"
     aria-label="优化结果列表"
   >
-    <div class="ui-panel-head results-summary-bar">
+    <div class="ui-split">
       <h3>Top-{{ result.candidates.length }} 候选方案</h3>
-      <div class="ui-control-row results-stats">
-        <span class="ui-meta-pill stat-pill">耗时 {{ formatCount(result.stats.elapsedMs) }} ms</span>
-        <span class="ui-meta-pill stat-pill">求值 {{ formatCount(result.stats.evaluated) }} 次</span>
-        <span class="ui-meta-pill stat-pill">剪枝 {{ formatCount(result.stats.pruned) }} 次</span>
+      <div class="ui-cluster" data-gap="sm">
+        <UiBadge class="stat-pill">耗时 {{ formatCount(result.stats.elapsedMs) }} ms</UiBadge>
+        <UiBadge class="stat-pill">求值 {{ formatCount(result.stats.evaluated) }} 次</UiBadge>
+        <UiBadge class="stat-pill">剪枝 {{ formatCount(result.stats.pruned) }} 次</UiBadge>
       </div>
     </div>
 
-    <ol class="ui-plain-list candidate-list">
+    <ol class="ui-plain-list ui-stack" data-gap="lg">
       <OptimizerCandidateCard
         v-for="candidate in result.candidates"
         :key="candidate.key"

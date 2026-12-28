@@ -4,7 +4,6 @@ import { computed, defineAsyncComponent, onDeactivated, ref, shallowRef } from '
 import type { AccountArtifact } from '../../entities/account/model/account';
 import { useAccountStore } from '../../entities/account/stores/account';
 import { useDamageCalculator } from './use-damage-calculator';
-import '../../shared/styles/domain-calculator.css';
 import CalculatorBasicsSection from './CalculatorBasicsSection.vue';
 import CalculatorBuildSection from '../../entities/project/ui/CalculatorBuildSection.vue';
 import CalculatorEnemySettings from '../../entities/combat/ui/CalculatorEnemySettings.vue';
@@ -14,6 +13,7 @@ import CalculatorResultSection from './CalculatorResultSection.vue';
 import WorkspacePageLayout from '../../shared/ui/WorkspacePageLayout.vue';
 import ContextMenu from '../../shared/ui/ContextMenu.vue';
 import StatusBadge from '../../shared/ui/StatusBadge.vue';
+import UiButton from '../../shared/ui/UiButton.vue';
 
 const ArtifactDetail = defineAsyncComponent(() => import('../../entities/account/artifacts/ArtifactDetailDialog.vue'));
 
@@ -91,7 +91,7 @@ defineExpose({ requestLeave: leaveCalculator });
   <WorkspacePageLayout variant="workbench" container-name="calculator" class="damage-calculator" data-testid="damage-calculator" label="伤害计算">
     <template #toolbar>
       <div class="workspace-page-toolbar-lead">
-        <button type="button" class="ui-action soft" data-accent="hydro" aria-haspopup="dialog" @click="picker = 'list'">伤害列表</button>
+        <UiButton tone="info" variant="soft" aria-haspopup="dialog" @click="picker = 'list'">伤害列表</UiButton>
         <StatusBadge
           v-if="persistence.dirty.value || document"
           :label="persistence.dirty.value ? '未保存' : '已保存'"
@@ -101,9 +101,9 @@ defineExpose({ requestLeave: leaveCalculator });
         />
       </div>
       <div class="library-page-actions">
-        <button type="button" class="ui-action soft" @click="actions.newCalculation">新建</button>
-        <button type="button" class="ui-action" data-accent="anemo" :disabled="!state.selectedLabel.value || persistence.savingDamage.value || (persistence.listed.value?.signature === persistence.signature() && persistence.listed.value?.accountId === ownerAccountId)" @click="persistence.saveDamage">保存伤害</button>
-        <button type="button" class="ui-action soft" aria-haspopup="menu" :aria-expanded="Boolean(moreMenu)" @click="openMoreMenu">更多</button>
+        <UiButton tone="primary" variant="soft" @click="actions.newCalculation">新建</UiButton>
+        <UiButton tone="primary" variant="solid" :disabled="!state.selectedLabel.value || persistence.savingDamage.value || (persistence.listed.value?.signature === persistence.signature() && persistence.listed.value?.accountId === ownerAccountId)" @click="persistence.saveDamage">保存伤害</UiButton>
+        <UiButton tone="primary" variant="soft" aria-haspopup="menu" :aria-expanded="Boolean(moreMenu)" @click="openMoreMenu">更多</UiButton>
       </div>
     </template>
     <ContextMenu

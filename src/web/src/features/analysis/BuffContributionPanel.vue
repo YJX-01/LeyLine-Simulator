@@ -2,8 +2,10 @@
 import { computed } from 'vue';
 import type { EffectAttributionResult } from '@leyline/engine';
 import { damageNumber } from '../../shared/lib/formula-tree';
-
-type PaletteTone = 'anemo' | 'geo' | 'electro' | 'dendro' | 'hydro' | 'pyro' | 'cryo' | 'neutral';
+import type { UiCategory } from '../../shared/ui/ui-types';
+import UiBadge from '../../shared/ui/UiBadge.vue';
+import UiBanner from '../../shared/ui/UiBanner.vue';
+import UiPanel from '../../shared/ui/UiPanel.vue';
 
 const props = withDefaults(defineProps<{
   result?: EffectAttributionResult | null;
@@ -13,36 +15,44 @@ const props = withDefaults(defineProps<{
   loading: false,
 });
 
-const elementToneSet = new Set<PaletteTone>(['anemo', 'geo', 'electro', 'dendro', 'hydro', 'pyro', 'cryo']);
-
-const formulaToElementTone: Record<string, PaletteTone> = {
-  base: 'anemo',
-  bonus: 'pyro',
-  crit: 'geo',
-  defense: 'hydro',
-  resistance: 'cryo',
-  reaction: 'electro',
-  elevation: 'dendro',
+const elementToCategory: Record<string, UiCategory> = {
+  anemo: 'cat-1',
+  hydro: 'cat-2',
+  pyro: 'cat-3',
+  electro: 'cat-4',
+  geo: 'cat-5',
+  dendro: 'cat-6',
+  cryo: 'cat-7',
 };
 
-const categoryToElementTone: Record<string, PaletteTone> = {
-  weapon: 'geo',
-  artifact: 'dendro',
-  resonance: 'anemo',
-  gleam: 'anemo',
-  scene: 'anemo',
-  character: 'hydro',
+const formulaToCategory: Record<string, UiCategory> = {
+  base: 'cat-1',
+  defense: 'cat-2',
+  bonus: 'cat-3',
+  reaction: 'cat-4',
+  crit: 'cat-5',
+  elevation: 'cat-6',
+  resistance: 'cat-7',
 };
 
-function resolveEntryTone(entry: EffectAttributionResult['entries'][number]): PaletteTone {
+const sourceToCategory: Record<string, UiCategory> = {
+  weapon: 'cat-5',
+  artifact: 'cat-6',
+  resonance: 'cat-1',
+  gleam: 'cat-1',
+  scene: 'cat-1',
+  character: 'cat-2',
+};
+
+function resolveEntryCategory(entry: EffectAttributionResult['entries'][number]): UiCategory | undefined {
   if (entry.tone) {
-    if (elementToneSet.has(entry.tone as PaletteTone)) return entry.tone as PaletteTone;
-    if (Object.hasOwn(formulaToElementTone, entry.tone)) return formulaToElementTone[entry.tone];
+    if (Object.hasOwn(elementToCategory, entry.tone)) return elementToCategory[entry.tone];
+    if (Object.hasOwn(formulaToCategory, entry.tone)) return formulaToCategory[entry.tone];
   }
-  if (entry.category && Object.hasOwn(categoryToElementTone, entry.category)) {
-    return categoryToElementTone[entry.category];
+  if (entry.category && Object.hasOwn(sourceToCategory, entry.category)) {
+    return sourceToCategory[entry.category];
   }
-  return 'neutral';
+  return undefined;
 }
 
 type AttributionEntry = EffectAttributionResult['entries'][number];
@@ -114,40 +124,45 @@ function entryTooltip(entry: EffectAttributionResult['entries'][number]): string
 </script>
 
 <template>
-  <section class="library-section an-panel" aria-label="增益边际贡献">
-    <header class="analysis-panel-head">
-      <h2>增益边际贡献</h2>
+  <UiPanel title="增益边际贡献" class="an-panel" aria-label="增益边际贡献">
+    <template #actions>
       <span v-if="loading" class="library-page-status" role="status">计算中</span>
-      <span v-else-if="sortedEntries.length" class="ui-meta-pill analysis-badge">{{ sortedEntries.length }} 项生效</span>
-    </header>
+      <UiBadge v-else-if="sortedEntries.length">{{ sortedEntries.length }} 项生效</UiBadge>
+    </template>
 
-    <p v-if="!sortedEntries.length" class="ui-empty-banner analysis-empty" :role="loading ? 'status' : undefined">
+    <UiBanner v-if="!sortedEntries.length" variant="empty" as="p" class="an-empty" :role="loading ? 'status' : undefined">
       {{ loading ? '正在计算…' : (isMultiRecord ? '当前选区无额外增益' : '当前命中无额外增益') }}
-    </p>
+    </UiBanner>
 
     <ul v-else class="ui-plain-list buff-list">
       <li
         v-for="entry in sortedEntries"
         :key="entry.id"
         class="buff-row"
-        :class="`tone-${resolveEntryTone(entry)}`"
         data-testid="buff-contribution-row"
-        :data-tone="resolveEntryTone(entry)"
+        :data-category="resolveEntryCategory(entry)"
+        :data-tone="resolveEntryCategory(entry) ? undefined : 'neutral'"
         :title="entryTooltip(entry)"
       >
-        <div class="ui-control-row buff-meta">
+        <div class="ui-cluster buff-meta" data-gap="sm">
           <span class="buff-label">{{ entry.label }}</span>
-          <span v-if="entry.source" class="source-pill">{{ entry.source }}</span>
-          <span v-if="coverageText(entry)" class="ui-meta-pill coverage-pill">{{ coverageText(entry) }}</span>
+          <UiBadge
+            v-if="entry.source"
+            variant="outline"
+            :category="resolveEntryCategory(entry)"
+            :tone="resolveEntryCategory(entry) ? undefined : 'neutral'"
+            class="source-pill"
+          >{{ entry.source }}</UiBadge>
+          <UiBadge v-if="coverageText(entry)">{{ coverageText(entry) }}</UiBadge>
         </div>
         <span class="buff-track" aria-hidden="true">
           <i :style="{ width: barWidth(entry) }" />
         </span>
         <strong
-          class="buff-gain"
+          class="ui-tabular buff-gain"
           :class="{ 'is-negative': entry.damageDelta < 0 }"
         >{{ formatGainLabel(entry) }}</strong>
       </li>
     </ul>
-  </section>
+  </UiPanel>
 </template>

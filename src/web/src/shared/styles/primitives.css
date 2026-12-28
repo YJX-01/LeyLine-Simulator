@@ -915,39 +915,6 @@
     font-weight: 700;
   }
 
-  /* Shared analysis panel headers keep the analysis family aligned across pages. */
-  .workspace-design .analysis-panel-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-4) var(--space-5);
-    min-width: 0;
-  }
-
-  .workspace-design .analysis-panel-head h2 {
-    margin: 0;
-    font-size: var(--font-control);
-    font-weight: 700;
-  }
-
-  .workspace-design .head-title-group {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-4);
-    min-width: 0;
-  }
-
-  .workspace-design .head-controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-4);
-    min-width: 0;
-    max-width: 100%;
-  }
-
   .workspace-design .library-page {
     container: library-page-layout / inline-size;
   }
@@ -1162,28 +1129,6 @@
     }
   }
 
-  .workspace-design .ui-tone-chip {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-2);
-    min-height: var(--control-height-sm);
-    padding: 0 var(--space-4);
-    border: 1px solid var(--tone-primary);
-    border-radius: var(--control-radius);
-    background: var(--tone-light);
-    color: var(--tone-deep);
-    font-size: var(--font-badge);
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-
-    &[data-tone='neutral'] {
-      border-color: var(--line);
-      color: var(--muted);
-    }
-  }
-
   .workspace-design .ui-section-stack {
     display: grid;
     gap: var(--space-5);
@@ -1222,23 +1167,16 @@
     }
   }
 
-  .workspace-design .ui-empty-banner,
   .workspace-design .ui-status-banner {
     margin: 0;
     padding: var(--space-5) 14px;
-    border: 1px solid var(--line);
+    border: 1px solid var(--tone-border);
     border-radius: var(--control-radius);
-    background: var(--surface-subtle);
-    color: var(--muted);
+    background: var(--tone-light);
+    color: var(--tone-deep);
     font-size: var(--font-body);
     line-height: 1.6;
     overflow-wrap: anywhere;
-  }
-
-  .workspace-design .ui-status-banner {
-    border-color: var(--tone-border);
-    background: var(--tone-light);
-    color: var(--tone-deep);
 
     &[data-tone] {
       border-color: var(--tone-primary);
