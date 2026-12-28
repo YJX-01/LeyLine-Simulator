@@ -159,6 +159,7 @@ const emit = defineEmits<{
       >
         {{ marker.label }}
       </span>
+      <span v-if="rulerGhost" class="v-ghost-line" :style="{ top: `${rulerGhost.posPx}px` }" aria-hidden="true"></span>
       <span v-if="rulerGhost" class="v-ghost-pill" :class="{ snapped: rulerGhost.snapped }" data-ui-badge="mini" :style="{ top: `${rulerGhost.posPx}px` }">{{ rulerGhost.label }}</span>
       <span
         v-for="(guide, idx) in snapGuides ?? []"

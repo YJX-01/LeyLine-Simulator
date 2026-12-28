@@ -55,7 +55,7 @@ const visualSpans = computed(() =>
       };
     }),
     {
-      minUnconstrainedPx: props.orientation === 'horizontal' ? 28 : 24,
+      minUnconstrainedPx: 28,
       minCrowdedPx: 1,
     },
   ),
@@ -66,7 +66,7 @@ function posPx(item: ProjectedStateItem): number {
 }
 
 function spanPx(item: ProjectedStateItem): number {
-  return visualSpans.value.get(item.id) ?? (props.orientation === 'horizontal' ? 28 : 24);
+  return visualSpans.value.get(item.id) ?? 28;
 }
 
 function isSelected(item: ProjectedStateItem): boolean {

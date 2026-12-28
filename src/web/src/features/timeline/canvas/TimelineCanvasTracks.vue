@@ -72,9 +72,7 @@ function auraItemStyle(aura: TimelineProjection['auraItems'][number]): Record<st
 }
 
 function auraItemTitle(aura: TimelineProjection['auraItems'][number]): string {
-  return isHorizontal.value
-    ? `${aura.label}\n${formatTimelineRange(aura.startMs, aura.endMs, canvasProps.timeUnit, canvasProps.fps)}`
-    : aura.label;
+  return `${aura.label}\n${formatTimelineRange(aura.startMs, aura.endMs, canvasProps.timeUnit, canvasProps.fps)}`;
 }
 
 function actorElement(actorId: string): Element {
@@ -278,7 +276,7 @@ function subLaneStyle(actorId: string, subId: TimelineLayerId): Record<string, s
               isHorizontal ? 'h-actor-l1' : 'actor-col-head v-actor-l1',
               { collapsed: canvasProps.collapsedActors[actor.id] },
             ]"
-            :data-testid="isHorizontal ? 'timeline-actor-header' : undefined"
+            data-testid="timeline-actor-header"
             :aria-expanded="!canvasProps.collapsedActors[actor.id]"
             :aria-label="`${canvasProps.collapsedActors[actor.id] ? '展开' : '收起'}${actorDisplayName(actor)}子轨`"
             :title="`${actorDisplayName(actor)}（点击${canvasProps.collapsedActors[actor.id] ? '展开' : '收起'}子轨）`"
@@ -304,7 +302,7 @@ function subLaneStyle(actorId: string, subId: TimelineLayerId): Record<string, s
                 `${isHorizontal ? 'head' : 'vhead'}-${sub.id}`,
               ]"
               :style="subHeadStyle(actor.id, sub.id)"
-              :title="isHorizontal ? undefined : `${actorDisplayName(actor)} ${sub.label}轨`"
+              :title="`${actorDisplayName(actor)} ${sub.label}轨`"
               @click="host.focusLayer(sub.id as FocusLayerId, actor.id)"
             >
               <span :class="isHorizontal ? 'lane-head-lbl' : 'v-sub-lbl'">
@@ -342,7 +340,7 @@ function subLaneStyle(actorId: string, subId: TimelineLayerId): Record<string, s
               },
             ]"
             :style="subLaneStyle(actor.id, sub.id)"
-            :aria-label="isHorizontal ? undefined : `${actorDisplayName(actor)}${sub.label}轨`"
+            :aria-label="`${actorDisplayName(actor)}${sub.label}轨`"
             @pointerdown="handleSubLanePointerDown(ctx, $event, actor.id)"
             @contextmenu.prevent="handleLaneContext($event, actor.id, sub.id, $event.currentTarget as HTMLElement)"
           >

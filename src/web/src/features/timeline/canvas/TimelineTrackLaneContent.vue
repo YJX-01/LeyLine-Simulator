@@ -73,7 +73,7 @@ const actionVisualSpans = computed(() =>
       };
     }),
     {
-      minUnconstrainedPx: props.orientation === 'horizontal' ? 16 : 18,
+      minUnconstrainedPx: 16,
       minCrowdedPx: 1,
     },
   ),

@@ -38,7 +38,9 @@ const emit = defineEmits<{
 }>();
 
 const isHorizontal = computed(() => props.orientation === 'horizontal');
-const actionSpanPx = computed(() => Math.max(1, props.spanPx ?? props.windupPx ?? (isHorizontal.value ? 48 : 24)));
+const actionSpanPx = computed(() => Math.max(1, props.spanPx ?? props.windupPx ?? 48));
+const isCompactAction = computed(() => actionSpanPx.value < (isHorizontal.value ? 62 : 44));
+const isMicroAction = computed(() => actionSpanPx.value < 22);
 
 const recordClasses = computed(() => {
   if (props.kind === 'damage') {
@@ -53,20 +55,10 @@ const recordClasses = computed(() => {
       { selected: props.selected, locked: props.locked },
     ];
   }
-  if (isHorizontal.value) {
-    return ['clip-action', { selected: props.selected, alert: props.hasWarning, locked: props.locked, estimated: props.estimated }];
-  }
   return [
-    'v-clip',
-    {
-      selected: props.selected,
-      alert: props.hasWarning,
-      locked: props.locked,
-      estimated: props.estimated,
-      hero: props.hero,
-      slim: actionSpanPx.value < 26,
-      micro: actionSpanPx.value < 18,
-    },
+    'clip-action',
+    isHorizontal.value ? 'is-h' : 'is-v',
+    { selected: props.selected, alert: props.hasWarning, locked: props.locked, estimated: props.estimated },
   ];
 });
 
@@ -94,7 +86,6 @@ const recordStyle = computed<Record<string, string>>(() => {
   }
   return {
     top: `${props.posPx}px`,
-    height: `${actionSpanPx.value}px`,
     ...(props.leftPx !== undefined ? { left: `${props.leftPx}px`, right: 'auto' } : {}),
     ...(props.widthPx !== undefined ? { width: `${props.widthPx}px` } : {}),
   };
@@ -102,14 +93,15 @@ const recordStyle = computed<Record<string, string>>(() => {
 
 const startEdgeClass = computed(() => (isHorizontal.value ? 'left' : 'top'));
 const endEdgeClass = computed(() => (isHorizontal.value ? 'right' : 'bottom'));
-const showVariantBadge = computed(() =>
-  Boolean(props.variantBadge && (isHorizontal.value ? (props.windupPx ?? 48) >= 62 : actionSpanPx.value >= 34)),
+const showVariantBadge = computed(() => Boolean(props.variantBadge && !isCompactAction.value));
+const showEstimatedBadge = computed(() =>
+  Boolean(props.estimated && !isCompactAction.value && (isHorizontal.value || !showVariantBadge.value || actionSpanPx.value >= 62)),
 );
 </script>
 
 <template>
   <button
-    v-if="kind === 'action' && isHorizontal"
+    v-if="kind === 'action'"
     type="button"
     class="desk-record"
     :class="recordClasses"
@@ -129,26 +121,26 @@ const showVariantBadge = computed(() =>
     <span
       class="clip-windup"
       :class="{
-        compact: (windupPx ?? 48) < 62,
-        micro: (windupPx ?? 48) < 22,
+        compact: isCompactAction,
+        micro: isMicroAction,
       }"
-      :style="{ width: `${Math.max(1, windupPx ?? 48)}px` }"
+      :style="isHorizontal ? { width: `${actionSpanPx}px` } : { height: `${actionSpanPx}px` }"
     >
       <span
         v-if="!locked"
-        class="resize-handle left"
+        class="resize-handle"
+        :class="startEdgeClass"
         title="拖动调整开始时间"
         @pointerdown.stop="emit('resizestart', $event, 'start')"
       ></span>
-      <span v-if="(windupPx ?? 48) < 22" class="sr-only">{{ label }}</span>
+      <span v-if="isMicroAction" class="sr-only">{{ label }}</span>
       <span v-else class="clip-title">{{ label }}</span>
-      <template v-if="(windupPx ?? 48) >= 62">
-        <CornerBadge v-if="showVariantBadge" small>{{ variantBadge }}</CornerBadge>
-        <CornerBadge v-if="estimated" small transparent>通</CornerBadge>
-      </template>
+      <CornerBadge v-if="showVariantBadge" small>{{ variantBadge }}</CornerBadge>
+      <CornerBadge v-if="showEstimatedBadge" small transparent>通</CornerBadge>
       <span
         v-if="!locked"
-        class="resize-handle right"
+        class="resize-handle"
+        :class="endEdgeClass"
         title="拖动调整结束时间"
         @pointerdown.stop="emit('resizestart', $event, 'end')"
       ></span>
@@ -156,7 +148,7 @@ const showVariantBadge = computed(() =>
     <span
       v-if="activePx && activePx > 0"
       class="clip-active"
-      :style="{ left: '100%', width: `${activePx}px` }"
+      :style="isHorizontal ? { left: '100%', width: `${activePx}px` } : { top: '100%', height: `${activePx}px` }"
       aria-hidden="true"
     ></span>
   </button>
@@ -170,7 +162,6 @@ const showVariantBadge = computed(() =>
     :data-record-id="id"
     :data-record-kind="kind"
     :data-element="element"
-    :data-action-row="kind === 'action' ? actionRow : undefined"
     :data-snapshot="kind === 'damage' && snapshot ? 'true' : undefined"
     :style="recordStyle"
     :aria-label="accessibleLabel"
@@ -184,33 +175,9 @@ const showVariantBadge = computed(() =>
       <span class="dmg-diamond" aria-hidden="true"></span>
       <span class="sr-only">{{ label }} {{ damageText ?? '' }}</span>
     </template>
-    <template v-else-if="kind === 'energy'">
+    <template v-else>
       <span class="energy-dot" aria-hidden="true"></span>
       <span class="clip-title">{{ label }}</span>
-    </template>
-    <template v-else>
-      <span
-        v-if="!locked"
-        class="resize-handle"
-        :class="startEdgeClass"
-        title="拖动调整开始时间"
-        @pointerdown.stop="emit('resizestart', $event, 'start')"
-      ></span>
-      <span class="clip-title">{{ label }}</span>
-      <CornerBadge v-if="showVariantBadge" small>{{ variantBadge }}</CornerBadge>
-      <span
-        v-if="!locked"
-        class="resize-handle"
-        :class="endEdgeClass"
-        title="拖动调整结束时间"
-        @pointerdown.stop="emit('resizestart', $event, 'end')"
-      ></span>
-      <span
-        v-if="activePx && activePx > 0"
-        class="v-clip-active"
-        :style="{ top: '100%', height: `${activePx}px` }"
-        aria-hidden="true"
-      ></span>
     </template>
   </button>
 </template>

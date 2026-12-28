@@ -111,6 +111,11 @@ const unitLabel = computed(() => {
   return '秒';
 });
 
+const showQuickInputs = computed(() =>
+  props.focusLayer === 'monster'
+  || (props.project.candidate.actors.length > 0 && (props.focusLayer !== 'action' || Boolean(props.actionPalette))),
+);
+
 const cursorInputTitle = computed(() => {
   const unitText = props.timeUnit === 'ms' ? '毫秒 (ms)' : props.timeUnit === 'frame' ? `帧 (${props.fps} FPS)` : '秒 (s)';
   return `播放头当前时刻\n当前单位：${unitText}\n输入数值后按回车跳转`;
@@ -371,6 +376,7 @@ defineExpose({
     </div>
 
     <TimelineQuickInputPalette
+      v-if="showQuickInputs"
       ref="paletteRef"
       :project="project"
       :focus-layer="focusLayer"

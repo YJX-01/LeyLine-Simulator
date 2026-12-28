@@ -322,9 +322,12 @@
     padding: 5px var(--space-4);
   }
 
+  .studio-deck .deck-row:not(:last-child) {
+    border-bottom: 1px solid var(--border-soft);
+  }
+
   .studio-deck :is(.deck-row-global, .deck-row-meta) {
     justify-content: space-between;
-    border-bottom: 1px solid var(--border-soft);
   }
 
   .studio-deck .deck-row-global {
@@ -1481,13 +1484,21 @@
     z-index: 9;
   }
 
-  .canvas-shell .ruler-ghost-line {
+  .canvas-shell :is(.ruler-ghost-line, .v-ghost-line) {
     position: absolute;
-    inset-block: 0;
-    width: 1px;
     background: var(--info-primary);
     pointer-events: none;
     z-index: 10;
+  }
+
+  .canvas-shell .ruler-ghost-line {
+    inset-block: 0;
+    width: 1px;
+  }
+
+  .canvas-shell .v-ghost-line {
+    inset-inline: 0;
+    height: 1px;
   }
 
   .canvas-shell :is(.ruler-ghost-pill, .v-ghost-pill) {
@@ -1974,13 +1985,13 @@
     border-left: 0;
   }
 
-  .canvas-shell :is(.head-icon-btn[aria-pressed='true'], .m-pill.level, .clip-action.alert .clip-windup, .v-clip.alert) {
+  .canvas-shell :is(.head-icon-btn[aria-pressed='true'], .m-pill.level, .clip-action.alert .clip-windup) {
     border-color: var(--danger-primary);
     background: var(--danger-light);
     color: var(--danger-deep);
   }
 
-  .canvas-shell :is(.clip-action.alert .clip-windup, .v-clip.alert) {
+  .canvas-shell .clip-action.alert .clip-windup {
     border-color: var(--danger-deep);
   }
 
@@ -2270,30 +2281,41 @@
 
   .canvas-shell .clip-action {
     position: absolute;
-    top: 4px;
-    height: 26px;
-    min-height: 26px;
     display: inline-flex;
     align-items: stretch;
     border: 0;
+    border-radius: 4px;
     padding: 0;
     background: transparent;
-    text-align: left;
     overflow: visible;
     touch-action: none;
     cursor: grab;
     z-index: 4;
 
+    &.is-h {
+      top: 4px;
+      height: 26px;
+      min-height: 26px;
+      text-align: left;
+    }
+
+    &.is-v {
+      inset-inline: 4px;
+      min-height: 0;
+      flex-direction: column;
+      text-align: center;
+    }
+
     &:hover {
       z-index: 5;
-
-      & .clip-windup {
-        border-color: var(--el-deep);
-      }
 
       & .clip-windup .resize-handle {
         background: var(--surface-active);
       }
+    }
+
+    &:not(.alert):hover .clip-windup {
+      border-color: var(--el-deep);
     }
 
     &.selected {
@@ -2314,8 +2336,6 @@
   }
 
   .canvas-shell .clip-windup {
-    height: 100%;
-    padding: 0 8px;
     border-radius: 4px;
     background: var(--el-light);
     border: 1px solid var(--el-primary);
@@ -2323,28 +2343,49 @@
     font-weight: 700;
     display: inline-flex;
     align-items: center;
-    gap: 4px;
     overflow: hidden;
     position: relative;
     z-index: 2;
     box-shadow: var(--shadow-sm);
+
+    &.micro {
+      padding: 0;
+      justify-content: center;
+    }
+  }
+
+  .canvas-shell .clip-action.is-h .clip-windup {
+    height: 100%;
+    padding: 0 8px;
+    gap: 4px;
 
     &.compact {
       padding: 0 4px;
       justify-content: center;
     }
 
-    &.micro {
-      padding: 0;
-      justify-content: center;
-
-      & .resize-handle {
-        width: 3px;
-      }
+    &.micro .resize-handle {
+      width: 3px;
     }
   }
 
-  .canvas-shell :is(.clip-active, .v-clip-active) {
+  .canvas-shell .clip-action.is-v .clip-windup {
+    width: 100%;
+    padding: 3px 2px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+
+    &.compact {
+      padding: 2px;
+    }
+
+    &.micro .resize-handle {
+      height: 3px;
+    }
+  }
+
+  .canvas-shell .clip-active {
     position: absolute;
     background: var(--el-light);
     border: 1px solid var(--el-primary);
@@ -2353,7 +2394,7 @@
     z-index: 1;
   }
 
-  .canvas-shell .clip-active {
+  .canvas-shell .clip-action.is-h .clip-active {
     top: 50%;
     transform: translateY(-50%);
     height: 14px;
@@ -2361,76 +2402,12 @@
     border-radius: 0 4px 4px 0;
   }
 
-  .canvas-shell .v-clip-active {
-    left: 3px;
-    width: 8px;
+  .canvas-shell .clip-action.is-v .clip-active {
+    left: 50%;
+    transform: translateX(-50%);
+    width: 14px;
     border-top: 0;
     border-radius: 0 0 4px 4px;
-  }
-
-  .canvas-shell .v-clip {
-    --button-hover-border: var(--el-deep);
-    position: absolute;
-    inset-inline: 4px;
-    padding: 3px 2px;
-    border-radius: 4px;
-    border: 1px solid var(--button-border-color, var(--el-primary));
-    background: var(--el-light);
-    color: var(--el-deep);
-    font-weight: 700;
-    display: inline-flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-    text-align: center;
-    overflow: visible;
-    touch-action: none;
-    cursor: grab;
-    z-index: 4;
-
-    &:hover {
-      z-index: 5;
-    }
-
-    &.selected {
-      box-shadow: 0 0 0 2px var(--info-deep);
-      z-index: 6;
-    }
-
-    &.estimated {
-      border-style: dashed;
-    }
-
-    &.slim {
-      padding: 2px 4px;
-    }
-
-    &.micro {
-      padding: 0;
-      justify-content: center;
-
-      & .clip-title {
-        display: none;
-      }
-
-      & .resize-handle {
-        height: 3px;
-      }
-    }
-
-    &:hover .resize-handle,
-    &.selected .resize-handle {
-      background: var(--surface-active);
-
-      &::after {
-        opacity: 0.9;
-      }
-    }
-
-    & .resize-handle:hover {
-      background: var(--focus-ring-color);
-    }
   }
 
   .canvas-shell :is(.clip-damage-dot, .v-clip-dot) {
@@ -2545,9 +2522,6 @@
   .canvas-shell :is(.resize-handle, .buff-resize-handle, .state-resize-handle) {
     position: absolute;
     z-index: 4;
-    display: flex;
-    align-items: center;
-    justify-content: center;
 
     &.left,
     &.right {
@@ -2567,34 +2541,17 @@
     &.top,
     &.bottom {
       inset-inline: 0;
-      height: 8px;
+      height: 7px;
       cursor: ns-resize;
     }
 
     &.top {
       top: 0;
-      border-radius: 3px 3px 0 0;
     }
 
     &.bottom {
       bottom: 0;
-      border-radius: 0 0 3px 3px;
     }
-
-    &.top::after,
-    &.bottom::after {
-      content: '';
-      width: 14px;
-      height: 2px;
-      border-radius: 1px;
-      background: currentColor;
-      opacity: 0;
-      transition: opacity 0.12s ease;
-    }
-  }
-
-  .canvas-shell .v-clip .resize-handle::after {
-    width: 22px;
   }
 
   /* Energy curves & warnings */
@@ -2670,6 +2627,17 @@
       box-shadow: 0 0 0 2px var(--info-deep);
       z-index: 5;
     }
+
+    &:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 1px;
+      z-index: 8;
+    }
+
+    &:hover :is(.buff-resize-handle, .state-resize-handle),
+    &.selected :is(.buff-resize-handle, .state-resize-handle) {
+      background: var(--surface-active);
+    }
   }
 
   .canvas-shell :is(.buff-bar, .state-bar) {
@@ -2690,11 +2658,6 @@
       & :is(.buff-resize-handle, .state-resize-handle) {
         width: 3px;
       }
-    }
-
-    &:hover :is(.buff-resize-handle, .state-resize-handle),
-    &.selected :is(.buff-resize-handle, .state-resize-handle) {
-      background: var(--surface-active);
     }
   }
 
@@ -2717,19 +2680,6 @@
       & :is(.buff-resize-handle, .state-resize-handle) {
         height: 3px;
       }
-    }
-
-    &:hover :is(.buff-resize-handle, .state-resize-handle),
-    &.selected :is(.buff-resize-handle, .state-resize-handle) {
-      background: var(--surface-active);
-
-      &::after {
-        opacity: 0.92;
-      }
-    }
-
-    & :is(.buff-resize-handle, .state-resize-handle):hover {
-      background: var(--focus-ring-color);
     }
   }
 
@@ -2757,17 +2707,13 @@
     }
   }
 
-  .canvas-shell .buff-bar.disabled .buff-label {
+  .canvas-shell :is(.buff-bar, .buff-strip-v).disabled :is(.buff-label, .v-buff-label) {
     text-decoration: line-through;
-  }
-
-  .canvas-shell .buff-strip-v.unconfirmed {
-    opacity: 0.65;
   }
 
   .canvas-shell .buff-bar.compact :is(.perm-tag, .scope-tag),
   .canvas-shell .buff-bar.micro :is(.buff-label, .buff-badge),
-  .canvas-shell .buff-strip-v.compact .v-buff-scope,
+  .canvas-shell .buff-strip-v.compact :is(.v-buff-scope, .v-buff-stacks),
   .canvas-shell .buff-strip-v.micro :is(.v-buff-label, .buff-badge),
   .canvas-shell .state-bar.micro :is(.state-label, .state-badge),
   .canvas-shell .state-strip-v.micro .v-state-label {
@@ -2810,12 +2756,11 @@
     background: var(--el-light);
     border: 1px solid var(--el-primary);
     color: var(--el-deep);
+  }
 
-    &:focus-visible {
-      outline: 2px solid var(--focus);
-      outline-offset: 1px;
-      z-index: 8;
-    }
+  .canvas-shell .v-buff-stacks {
+    padding: 0 2px;
+    max-width: 22px;
   }
 
   .canvas-shell .v-buff-scope {

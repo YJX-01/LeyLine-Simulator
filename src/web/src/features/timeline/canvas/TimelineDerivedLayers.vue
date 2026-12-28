@@ -107,14 +107,14 @@ const buffVisualSpans = computed(() =>
       };
     }),
     {
-      minUnconstrainedPx: props.mode === 'buffs-h' ? 28 : 24,
+      minUnconstrainedPx: 28,
       minCrowdedPx: 1,
     },
   ),
 );
 
 function buffSpanPx(bar: ProjectedBuffBar): number {
-  return buffVisualSpans.value.get(bar.id) ?? (props.mode === 'buffs-h' ? 28 : 24);
+  return buffVisualSpans.value.get(bar.id) ?? 28;
 }
 
 const energyPolylineH = computed(() => {
@@ -311,7 +311,7 @@ const energyConnectorsV = computed(() =>
         selected: isBuffSelected(bar),
         editable: canEditBar(bar),
         locked,
-        compact: buffSpanPx(bar) < 44,
+        compact: buffSpanPx(bar) < 64,
         micro: buffSpanPx(bar) < 22,
       }"
       :data-category="barCategory(bar)"
@@ -354,6 +354,9 @@ const energyConnectorsV = computed(() =>
         data-ui-badge="mini"
       >{{ scopeBadge(bar)!.label }}</span>
       <span class="v-buff-label">{{ barDisplayLabel(bar) }}</span>
+      <span v-if="bar.meta.stacks !== undefined" class="buff-badge v-buff-stacks" data-ui-badge="mini">×{{ bar.meta.stacks }}</span>
+      <span v-if="bar.disabled" class="buff-badge off-tag v-buff-scope" data-ui-badge="mini">禁用</span>
+      <span v-else-if="isBarPending(bar)" class="buff-badge v-buff-scope" data-ui-badge="mini">未启用</span>
       <span
         v-if="canEditBar(bar)"
         class="buff-resize-handle bottom"

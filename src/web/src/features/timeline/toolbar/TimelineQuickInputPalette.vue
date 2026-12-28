@@ -387,7 +387,6 @@ function submitEnergy() {
 const quickLayerConfig = computed<{
   tone: UiTone;
   emptyHint: string;
-  missingTeamHint: string;
   moreLabel: string;
   moreTitle: string;
   items: { key: string; label: string; keycap: string; title: string; onClick: () => void }[];
@@ -397,7 +396,6 @@ const quickLayerConfig = computed<{
     return {
       tone: 'primary',
       emptyHint: '当前角色暂无可录伤害',
-      missingTeamHint: '载入队伍后即可录入伤害',
       moreLabel: '更多伤害',
       moreTitle: '打开完整伤害选择器（支持搜索、武器/圣遗物触发与独立反应）',
       items: props.quickDamages.map((option, index) => ({
@@ -414,7 +412,6 @@ const quickLayerConfig = computed<{
     return {
       tone: 'special',
       emptyHint: props.focusGlobalBuffs ? '当前队伍暂无可手动添加的全局增益' : '当前队伍暂无可手动触发的限时增益',
-      missingTeamHint: '载入队伍后即可录入增益',
       moreLabel: '更多增益',
       moreTitle: '打开全部队伍增益选择器',
       items: props.quickBuffs.map((option, index) => ({
@@ -431,7 +428,6 @@ const quickLayerConfig = computed<{
     return {
       tone: 'primary',
       emptyHint: '当前角色暂无特殊状态',
-      missingTeamHint: '载入队伍后即可录入状态',
       moreLabel: '更多状态',
       moreTitle: '打开全部角色状态选择器',
       items: (props.quickStates ?? []).slice(0, 6).map((option, index) => ({
@@ -451,8 +447,7 @@ const quickLayerConfig = computed<{
 <template>
   <div ref="paletteRootRef" class="deck-row deck-row-inputs">
     <div class="action-strip skill-palette" role="group" aria-label="当前图层快捷操作">
-      <template v-if="focusLayer === 'action'">
-        <template v-if="project.candidate.actors.length && actionPalette">
+      <template v-if="focusLayer === 'action' && actionPalette">
           <template v-for="group in actionSlotGroups" :key="group.id">
             <div
               v-for="slot in group.slots"
@@ -569,36 +564,31 @@ const quickLayerConfig = computed<{
               <span class="stance-arrows" aria-hidden="true">⇄</span>
             </button>
           </template>
-        </template>
-        <span v-else class="strip-hint">载入队伍后即可快捷录入动作</span>
       </template>
 
       <template v-else-if="quickLayerConfig">
-        <template v-if="project.candidate.actors.length">
-          <UiButton
-            v-for="item in quickLayerConfig.items"
-            :key="item.key"
-            variant="soft"
-            size="md"
-            :tone="quickLayerConfig.tone"
-            class="quick-choice-btn"
-            :title="item.title"
-            @click="item.onClick()"
-          >
-            <span class="choice-lbl">{{ item.label }}</span>
-            <UiBadge v-if="item.keycap" variant="kbd">{{ item.keycap }}</UiBadge>
-          </UiButton>
-          <span v-if="!quickLayerConfig.items.length" class="strip-hint">{{ quickLayerConfig.emptyHint }}</span>
-          <UiButton
-            size="md"
-            tone="info"
-            :title="quickLayerConfig.moreTitle"
-            @click="quickLayerConfig.onMore()"
-          >
-            {{ quickLayerConfig.moreLabel }}
-          </UiButton>
-        </template>
-        <span v-else class="strip-hint">{{ quickLayerConfig.missingTeamHint }}</span>
+        <UiButton
+          v-for="item in quickLayerConfig.items"
+          :key="item.key"
+          variant="soft"
+          size="md"
+          :tone="quickLayerConfig.tone"
+          class="quick-choice-btn"
+          :title="item.title"
+          @click="item.onClick()"
+        >
+          <span class="choice-lbl">{{ item.label }}</span>
+          <UiBadge v-if="item.keycap" variant="kbd">{{ item.keycap }}</UiBadge>
+        </UiButton>
+        <span v-if="!quickLayerConfig.items.length" class="strip-hint">{{ quickLayerConfig.emptyHint }}</span>
+        <UiButton
+          size="md"
+          tone="info"
+          :title="quickLayerConfig.moreTitle"
+          @click="quickLayerConfig.onMore()"
+        >
+          {{ quickLayerConfig.moreLabel }}
+        </UiButton>
       </template>
 
       <template v-else-if="focusLayer === 'monster'">
