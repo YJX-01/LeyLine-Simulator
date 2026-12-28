@@ -1672,18 +1672,34 @@
 
   /* === Teams === */
   .team-library .team-list {
-    gap: var(--space-5);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+
+    & > li {
+      min-width: 0;
+      display: grid;
+    }
+  }
+
+  @container library-page-layout (min-width: 640px) {
+    .team-library .team-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   button.team-row {
     --team-portrait-size: 64px;
+    --portrait-limit: var(--team-portrait-size);
+    --team-member-gap: var(--space-3);
+    container-type: inline-size;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    gap: var(--space-5);
+    align-content: center;
+    gap: var(--space-3) var(--space-4);
     width: 100%;
-    min-height: 96px;
-    padding: var(--space-5) var(--space-6);
+    min-height: 112px;
+    padding: 10px var(--space-5);
     border-top: 3px solid var(--card-edge-color, var(--card-rest-edge, var(--line)));
     text-align: left;
     background: var(--surface);
@@ -1695,16 +1711,21 @@
     & > strong {
       min-width: 0;
       font-size: var(--font-control);
-      overflow-wrap: anywhere;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
     }
 
     & .team-row-members {
+      grid-row: 2;
+      grid-column: 1 / -1;
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
       justify-content: center;
-      gap: var(--space-4) var(--space-5);
+      gap: var(--team-member-gap);
       min-width: 0;
+      --team-portrait-size: min(var(--portrait-limit), calc((100cqi + var(--team-member-gap)) / var(--member-count) - var(--team-member-gap)));
 
       &.replace-portrait {
         justify-self: center;
@@ -1721,28 +1742,13 @@
     }
 
     & .team-row-trailing {
+      grid-row: 1;
+      grid-column: 2;
       justify-self: end;
       display: flex;
       align-items: center;
       gap: var(--space-4);
-    }
-
-    @media (max-width: 600px) {
-      --team-portrait-size: 56px;
-      grid-template-columns: minmax(0, 1fr) auto;
-      padding: var(--space-5);
-      gap: var(--space-4);
-
-      & .team-row-members {
-        grid-column: 1 / -1;
-        grid-row: 2;
-        gap: var(--space-3);
-      }
-
-      & .team-row-trailing {
-        grid-column: 2;
-        grid-row: 1;
-      }
+      min-height: var(--control-height-sm);
     }
   }
 
@@ -2503,30 +2509,8 @@
   }
 
   :is(.calculator-basics, .an-reverse) button:is(.calculator-team, .reverse-team) {
-    container-type: inline-size;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-content: center;
+    --team-member-gap: var(--space-2);
     gap: var(--space-2);
-    --portrait-limit: var(--team-portrait-size);
-
-    & strong {
-      overflow: hidden;
-      white-space: nowrap;
-      text-overflow: ellipsis;
-    }
-
-    & .team-row-members {
-      grid-row: 2;
-      grid-column: 1 / -1;
-      flex-wrap: nowrap;
-      gap: var(--space-2);
-      --team-portrait-size: min(var(--portrait-limit), calc((100cqi + var(--space-2)) / var(--member-count) - var(--space-2)));
-    }
-
-    & .team-row-trailing {
-      grid-row: 1;
-      grid-column: 2;
-    }
   }
 
   .calculator-basics {

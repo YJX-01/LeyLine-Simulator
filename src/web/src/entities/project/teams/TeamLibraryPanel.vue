@@ -12,6 +12,7 @@ import SortPanel from '../../../shared/workbench/SortPanel.vue';
 import UiButton from '../../../shared/ui/UiButton.vue';
 import { useErrorToast } from '../../../shared/overlays/use-error-toast';
 import { useLibraryBrowse } from '../../account/library/use-library-browse';
+import { useGridPageSize } from '../../account/library/use-library-pagination';
 import { teamMemberName } from '../../account/model/team-members';
 import { useAccountStore } from '../../account/stores/account';
 import {
@@ -26,6 +27,7 @@ const props = defineProps<{ pick?: boolean; selectedId?: string }>();
 const emit = defineEmits<{ inspect: [characterId: string, presetId: string]; select: [team: SavedTeam] }>();
 
 const toolbar = ref<InstanceType<typeof LibraryToolbar>>();
+const teamList = ref<HTMLElement>();
 const saved = useSavedTeamsStore();
 useErrorToast(() => saved.error, { key: 'saved-teams-error' });
 const accounts = useAccountStore();
@@ -39,7 +41,12 @@ const pickerView = reactive<TeamLibraryViewState>({
   page: 1,
 });
 const viewState = computed(() => (props.pick ? pickerView : preferences.forAccount(accounts.account.id).teams));
-const pageSize = computed(() => (props.pick ? 5 : preferences.rows.teams));
+const teamDensity = ref<'compact'>('compact');
+const teamRows = computed(() => ({
+  relaxed: props.pick ? 5 : preferences.rows.teams,
+  compact: props.pick ? 5 : preferences.rows.teams,
+}));
+const pageSize = useGridPageSize(teamList, teamDensity, teamRows);
 const sortOptions = [
   { value: teamSortDefaults.key, label: '保存顺序' },
   { value: 'name', label: '队伍名称' },
@@ -178,7 +185,7 @@ function closeDeleted() {
     :total="accountTeams.length"
     unit="支队伍"
   />
-  <ul v-if="browse.pagination.visible.value.length" class="ui-plain-list team-list">
+  <ul v-if="browse.pagination.visible.value.length" ref="teamList" class="ui-plain-list team-list">
     <li v-for="team in browse.pagination.visible.value" :key="team.id">
       <TeamCard
         :class="{ 'equipment-slot-card': pick }"

@@ -15,7 +15,17 @@ withDefaults(defineProps<{
 </script>
 
 <template>
-  <button type="button" class="team-row" data-testid="team-row" :data-card-action="action" :disabled="disabled" :class="{ selected }" :aria-description="members.map(teamMemberName).join('、')">
+  <button
+    type="button"
+    class="team-row"
+    data-testid="team-row"
+    :data-card-action="action"
+    :disabled="disabled"
+    :class="{ selected }"
+    :title="name"
+    :style="{ '--member-count': members.length || 1 }"
+    :aria-description="members.map(teamMemberName).join('、')"
+  >
     <strong>{{ name }}</strong>
     <span class="team-row-members" :class="{ 'replace-portrait': action === 'replace' }">
       <GameIcon v-for="member in members" :key="member.id" kind="characters"
