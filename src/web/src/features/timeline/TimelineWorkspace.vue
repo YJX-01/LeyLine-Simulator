@@ -4,10 +4,10 @@ import WorkspacePageLayout from '../../shared/ui/WorkspacePageLayout.vue';
 import ConfirmationDialog from '../../shared/ui/ConfirmationDialog.vue';
 import ContextMenu from '../../shared/ui/ContextMenu.vue';
 import StatusBadge from '../../shared/ui/StatusBadge.vue';
+import UiButton from '../../shared/ui/UiButton.vue';
 import { useTimelineWorkspacePage } from './composables/use-timeline-workspace-page';
 import { diagnosticLabel } from '../../shared/lib/workbench-labels';
 import type { TimelineTimeRange } from '../../entities/project/timeline';
-import '../../shared/styles/domain-timeline.css';
 
 const TimelineRecordInspector = defineAsyncComponent(() => import('./inspector/TimelineRecordInspector.vue'));
 const TimelineEditor = defineAsyncComponent(() => import('./editor/TimelineEditor.vue'));
@@ -79,9 +79,9 @@ defineExpose({ requestLeave, closeCandidateTeam });
 </script>
 
 <template>
-  <WorkspacePageLayout variant="canvas" compact-surface="timeline" class="axis-page" :label="title">
+  <WorkspacePageLayout variant="canvas" compact-surface="timeline" class="axis-page" data-density="compact" :label="title">
     <template #toolbar>
-      <div class="workspace-page-toolbar-lead axis-unified-bar">
+      <div class="workspace-page-toolbar-lead ui-cluster axis-unified-bar">
         <input
           v-model="axisName"
           class="axis-name-input"
@@ -103,65 +103,66 @@ defineExpose({ requestLeave, closeCandidateTeam });
         <span v-else-if="axisStore.runState === '已取消'" class="library-page-status axis-status-hint" role="status">已取消</span>
         <span v-else-if="axisEditorStore.statusHint" class="library-page-status axis-status-hint" role="status" aria-live="polite" :title="axisEditorStore.statusHint">{{ axisEditorStore.statusHint }}</span>
       </div>
-      <div class="library-page-actions axis-unified-bar">
-        <button class="ui-action soft" data-size="md" data-accent="hydro" title="从队伍库载入整支队伍" @click="openTeamPicker">
+      <div class="library-page-actions ui-cluster axis-unified-bar">
+        <UiButton variant="soft" size="md" tone="info" title="从队伍库载入整支队伍" @click="openTeamPicker">
           从队伍载入
-        </button>
-        <button
+        </UiButton>
+        <UiButton
           v-if="!narrow"
-          class="ui-action soft axis-icon-btn"
-          data-size="md"
+          variant="soft"
+          size="md"
+          class="axis-icon-btn"
           aria-label="撤销"
           :title="`撤销${undoKey ? ` (${undoKey})` : ''}`"
           :disabled="!axisStore.canUndo"
           @click="axisStore.undo()"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5" /><path d="M4 9h10a6 6 0 1 1 0 12h-3" /></svg>
-        </button>
-        <button
+        </UiButton>
+        <UiButton
           v-if="!narrow"
-          class="ui-action soft axis-icon-btn"
-          data-size="md"
+          variant="soft"
+          size="md"
+          class="axis-icon-btn"
           aria-label="重做"
           :title="`重做${redoKey ? ` (${redoKey})` : ''}`"
           :disabled="!axisStore.canRedo"
           @click="axisStore.redo()"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5" /><path d="M20 9H10a6 6 0 1 0 0 12h3" /></svg>
-        </button>
-        <button
-          type="button"
-          class="ui-action soft axis-float-toggle"
-          data-size="md"
-          :aria-pressed="floatingInspectorOpen"
+        </UiButton>
+        <UiButton
+          variant="soft"
+          size="md"
+          class="axis-float-toggle"
+          :pressed="floatingInspectorOpen"
           title="打开或关闭悬浮详情窗"
           @click="toggleFloatingInspector"
         >
           开关浮窗
-        </button>
-        <button v-if="showBusyIndicator" class="ui-action soft" data-size="md" @click="axisStore.cancelRun()">取消计算</button>
-        <button
-          class="ui-action soft"
-          data-size="md"
-          data-accent="electro"
+        </UiButton>
+        <UiButton v-if="showBusyIndicator" variant="soft" size="md" @click="axisStore.cancelRun()">取消计算</UiButton>
+        <UiButton
+          variant="soft"
+          size="md"
+          tone="special"
           title="创建新的空白时间轴项目"
           :disabled="axisStore.busy"
           @click="newAxis"
         >
           新建轴
-        </button>
-        <button class="ui-action" data-size="md" title="保存当前轴项目到本地文件" :disabled="axisStore.busy" @click="axisStore.saveProject()">保存轴</button>
-        <button
-          type="button"
-          class="ui-action soft"
-          data-size="md"
+        </UiButton>
+        <UiButton size="md" title="保存当前轴项目到本地文件" :disabled="axisStore.busy" @click="axisStore.saveProject()">保存轴</UiButton>
+        <UiButton
+          variant="soft"
+          size="md"
           aria-haspopup="menu"
           :aria-expanded="Boolean(axisMoreMenu)"
           title="更多轴项目操作（打开本地文件、调整队伍、重新计算与恢复）"
           @click="openAxisMoreMenu"
         >
           更多
-        </button>
+        </UiButton>
       </div>
     </template>
     <ContextMenu

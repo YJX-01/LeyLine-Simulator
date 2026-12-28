@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import type { TimelineOrientation } from '../../../entities/project/timeline';
+import type { UiCategory, UiTone } from '../../../shared/ui/ui-types';
 import GameIcon from '../../../shared/ui/GameIcon.vue';
 
 withDefaults(defineProps<{
   orientation: TimelineOrientation;
-  tone: 'pyro' | 'anemo' | 'cryo';
+  tone?: UiTone;
+  category?: UiCategory;
   l1Icon: string;
   l1Label: string;
   l2Icon: string;
@@ -42,6 +44,7 @@ const emit = defineEmits<{
     class="h-top-row"
     :class="rowClass"
     :data-tone="tone"
+    :data-category="category"
   >
     <div
       class="h-top-sticky"
@@ -77,6 +80,7 @@ const emit = defineEmits<{
     class="v-top-col"
     :class="[colClass, { focused }]"
     :data-tone="tone"
+    :data-category="category"
     :style="{ width: `${verticalWidthPx}px` }"
   >
     <div

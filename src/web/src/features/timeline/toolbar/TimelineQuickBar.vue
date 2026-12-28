@@ -25,6 +25,8 @@ import { realElementLabel } from '../../../shared/lib/workbench-labels';
 import { useTimelinePreferencesStore } from '../../../entities/project/stores/timeline-preferences';
 import ChoiceGroup from '../../../shared/ui/ChoiceGroup.vue';
 import GameIcon from '../../../shared/ui/GameIcon.vue';
+import UiBadge from '../../../shared/ui/UiBadge.vue';
+import UiButton from '../../../shared/ui/UiButton.vue';
 import TimelineInputModePicker from './TimelineInputModePicker.vue';
 import TimelineQuickInputPalette from './TimelineQuickInputPalette.vue';
 import TimelineQuickTransportRow from './TimelineQuickTransportRow.vue';
@@ -232,7 +234,6 @@ defineExpose({
             class="avatar-tile"
             data-testid="timeline-avatar-tile"
             :data-element="actor.build?.character.identity.element ?? actor.element ?? 'anemo'"
-            :data-tone="actor.build?.character.identity.element ?? actor.element ?? 'anemo'"
             :aria-pressed="!(focusLayer === 'buffs' && focusGlobalBuffs) && actorId === actor.id"
             :title="actorTitle(actor, index)"
             @click="emit('select-actor', actor.id)"
@@ -243,7 +244,7 @@ defineExpose({
               :name="actor.name"
               :size="28"
             />
-            <kbd v-if="actorShortcut(index)" class="axis-kbd squad-num" data-ui-badge="mini">{{ actorShortcut(index) }}</kbd>
+            <UiBadge v-if="actorShortcut(index)" variant="kbd" size="sm" class="squad-num">{{ actorShortcut(index) }}</UiBadge>
             <span v-if="onFieldActorId === actor.id" class="onfield-dot" aria-hidden="true"></span>
             <span class="sr-only">{{ actor.name ?? actor.build?.character.identity.name ?? `队员${index + 1}` }}</span>
           </button>
@@ -266,17 +267,17 @@ defineExpose({
         />
 
         <div class="zoom-cluster" role="group" aria-label="时间轴缩放控制">
-          <button
-            type="button"
-            class="ui-action soft zoom-btn"
-            data-size="md"
+          <UiButton
+            variant="soft"
+            size="md"
+            class="zoom-btn"
             aria-label="缩小时间轴"
             :title="`缩小时间轴${zoomOutKey ? ` (${zoomOutKey})` : ''}`"
             @click="emit('update-scale', clampScale(scale * 0.85))"
           >
             <span>−</span>
-            <kbd v-if="zoomOutKey && zoomOutKey !== '-'" class="axis-kbd" data-ui-badge="normal">{{ zoomOutKey }}</kbd>
-          </button>
+            <UiBadge v-if="zoomOutKey && zoomOutKey !== '-'" variant="kbd">{{ zoomOutKey }}</UiBadge>
+          </UiButton>
           <input
             class="zoom-slider"
             type="range"
@@ -288,32 +289,31 @@ defineExpose({
             @pointerup="releaseSliderFocus"
             @pointercancel="releaseSliderFocus"
           >
-          <button
-            type="button"
-            class="ui-action soft zoom-btn"
-            data-size="md"
+          <UiButton
+            variant="soft"
+            size="md"
+            class="zoom-btn"
             aria-label="放大时间轴"
             :title="`放大时间轴${zoomInKey ? ` (${zoomInKey})` : ''}`"
             @click="emit('update-scale', clampScale(scale * 1.18))"
           >
             <span>+</span>
-            <kbd v-if="zoomInKey && zoomInKey !== '+'" class="axis-kbd" data-ui-badge="normal">{{ zoomInKey }}</kbd>
-          </button>
+            <UiBadge v-if="zoomInKey && zoomInKey !== '+'" variant="kbd">{{ zoomInKey }}</UiBadge>
+          </UiButton>
         </div>
 
-        <button
-          type="button"
-          class="ui-action play-btn"
-          data-size="md"
-          :data-accent="playing ? 'pyro' : 'anemo'"
-          :aria-pressed="playing"
+        <UiButton
+          size="md"
+          class="play-btn"
+          :tone="playing ? 'danger' : 'primary'"
+          :pressed="playing"
           :aria-label="playing ? '暂停播放头' : '播放时间轴'"
           :title="`${playing ? '暂停播放头' : '播放时间轴'}${playKey ? ` (${playKey})` : ''}`"
           @click="emit('toggle-play')"
         >
           <svg v-if="playing" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" /><rect x="14" y="5" width="4" height="14" /></svg>
           <svg v-else viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7Z" /></svg>
-        </button>
+        </UiButton>
 
         <div ref="timePopRef" class="timecode-anchor">
           <div class="timecode-box">

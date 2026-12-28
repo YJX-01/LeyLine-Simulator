@@ -15,6 +15,7 @@ import CalculatorChoiceCard from '../../../entities/combat/ui/CalculatorChoiceCa
 import GameIcon from '../../../shared/ui/GameIcon.vue';
 import GroupedPickerDialog from '../../../shared/ui/GroupedPickerDialog.vue';
 import NumberStepper from '../../../shared/ui/NumberStepper.vue';
+import UiButton from '../../../shared/ui/UiButton.vue';
 
 const props = withDefaults(defineProps<{
   project: Project;
@@ -143,7 +144,7 @@ function selectState(group: { actorId: string }, option: ActorStateVariableOptio
     v-model:search="query"
     title="选择状态"
     sticky-footer
-    root-class="tl-state-picker state-picker"
+    root-class="tl-state-picker"
     shortcuts-class="state-shortcuts"
     shortcuts-label="按角色筛选状态"
     group-class="state-group"
@@ -229,13 +230,13 @@ function selectState(group: { actorId: string }, option: ActorStateVariableOptio
               :allow-decimal="!entry.option.type.integer && entry.option.type.unit !== 'count'"
               @update:model-value="setNumericDraft(group.actorId, entry.option, $event)"
             />
-            <button
-              type="button"
-              class="ui-action soft state-insert-btn"
-              data-size="sm"
-              data-accent="hydro"
+            <UiButton
+              variant="soft"
+              size="sm"
+              tone="info"
+              class="state-insert-btn"
               @click.stop="selectState(group, entry.option)"
-            >添加</button>
+            >添加</UiButton>
           </div>
         </div>
       </div>

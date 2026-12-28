@@ -7,6 +7,7 @@ import {
   type TimeUnit,
 } from '../../../entities/project/timeline';
 import type { MonsterLaneInfo } from '../composables/use-timeline-canvas-viewport';
+import UiButton from '../../../shared/ui/UiButton.vue';
 import TimelineTopLaneShell from './TimelineTopLaneShell.vue';
 
 const props = withDefaults(defineProps<{
@@ -68,7 +69,7 @@ function segmentTooltip(seg: ProjectedEnemySegment, index: number): string {
 <template>
   <TimelineTopLaneShell
     :orientation="orientation"
-    tone="pyro"
+    tone="danger"
     l1-icon="defense"
     l1-label="怪物"
     l2-icon="defense"
@@ -93,7 +94,7 @@ function segmentTooltip(seg: ProjectedEnemySegment, index: number): string {
         orientation === 'horizontal' ? 'monster-res-bar' : 'v-monster-res-bar',
         { base: seg.isBase, custom: !seg.isBase },
       ]"
-      data-tone="pyro"
+      data-tone="danger"
       :data-enemy-segment-id="seg.segmentId ?? seg.id"
       :style="orientation === 'horizontal'
         ? { left: `${pxAt(seg.startMs)}px`, width: `${Math.max(88, pxAt(segmentEndMs(seg, idx)) - pxAt(seg.startMs))}px` }
@@ -128,16 +129,16 @@ function segmentTooltip(seg: ProjectedEnemySegment, index: number): string {
             其余 10%
           </span>
         </template>
-        <button
-          type="button"
-          class="ui-action soft m-edit-btn"
+        <UiButton
+          class="m-edit-btn"
           :class="{ 'v-m-edit-btn': orientation === 'vertical' }"
-          data-size="sm"
-          data-accent="pyro"
+          variant="soft"
+          size="sm"
+          tone="danger"
           @click.stop="emit('open-monster-editor')"
         >
           调抗性
-        </button>
+        </UiButton>
       </div>
     </div>
   </TimelineTopLaneShell>

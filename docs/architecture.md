@@ -35,7 +35,7 @@ flowchart LR
 
 模块按业务职责内聚，单一功能逻辑就近组织，跨功能共享能力归入公共层，减少跨业务域深层耦合。文件拆分依据真实复用或清晰边界（如计算逻辑、界面状态与后台任务隔离），按内聚度而非行数或字段数划分。
 
-前端应用采用 `app -> features -> entities (project -> account -> combat) -> shared` 单向五层架构并配独立 `workers/` 线程（详见 [web 结构说明](../src/web/structure.md)）：`app/` 仅保留入口、侧栏、路由与 `WorkspaceShell.vue` 外壳，业务切片在 `features/` 内彼此隔离，顶层页统一接入 `shared/ui/WorkspacePageLayout.vue`；纯领域模块保持响应式状态与平台独立；状态层通过 IndexedDB 单一真相源管理领域持久化，`localStorage` 仅经 `shared/platform/local-storage.ts` 读写轻量界面偏好；样式集中收口于 `src/web/src/shared/styles/` 的三层 `@layer` 体系（0 Vue 内置 `<style>`、0 硬编码 hex），权威圣遗物卡片、`clonePlain`、`unwrapReactivePlain` 与 `use-analysis-worker` 均通过单点真值复用；`shared/platform/` 处理原生文件、剪贴板、存储与网络边界。应用运行代码、维护工具和测试分别归位。
+前端应用采用 `app -> features -> entities (project -> account -> combat) -> shared` 单向五层架构并配独立 `workers/` 线程（详见 [web 结构说明](../src/web/structure.md)）：`app/` 仅保留入口、侧栏、路由与 `WorkspaceShell.vue` 外壳，业务切片在 `features/` 内彼此隔离，顶层页统一接入 `shared/ui/WorkspacePageLayout.vue`；纯领域模块保持响应式状态与平台独立；状态层通过 IndexedDB 单一真相源管理领域持久化，`localStorage` 仅经 `shared/platform/local-storage.ts` 读写轻量界面偏好；样式集中收口于 `src/web/src/shared/styles/` 的 6 个全局 `@layer` 样式表（由 `app/main.ts` 统一按层序导入，0 `domain-*.css`、0 Vue `<style>`、0 硬编码 hex），配合 `shared/ui/` 的 7 件套薄组件与三分法语义色彩协议，权威圣遗物卡片、`clonePlain`、`unwrapReactivePlain` 与 `use-analysis-worker` 均通过单点真值复用；`shared/platform/` 处理原生文件、剪贴板、存储与网络边界。应用运行代码、维护工具和测试分别归位。
 
 内容维护负责定义与绑定，引擎维护负责公式和能力判定，应用维护负责编辑、确认与保存，工具维护负责来源、生成和分发。契约变更同步直接消费者及文件校验。
 

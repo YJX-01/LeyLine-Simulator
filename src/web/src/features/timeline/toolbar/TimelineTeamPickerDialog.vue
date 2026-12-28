@@ -5,6 +5,7 @@ import TeamLibraryPanel from '../../../entities/project/teams/TeamLibraryPanel.v
 import WorkspacePageLayout from '../../../shared/ui/WorkspacePageLayout.vue';
 import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
 import ConfirmationDialog from '../../../shared/ui/ConfirmationDialog.vue';
+import UiButton from '../../../shared/ui/UiButton.vue';
 
 const props = defineProps<{
   hasExistingTimeline: boolean;
@@ -41,8 +42,8 @@ function confirmLoad() {
       <TeamLibraryPanel pick @select="handleSelect" />
     </WorkspacePageLayout>
     <template #footer>
-      <div class="tl-team-picker-footer picker-footer">
-        <button type="button" class="ui-action soft" data-size="md" @click="emit('close'); emit('navigate-team')">前往队伍编辑</button>
+      <div class="ui-cluster" data-justify="end">
+        <UiButton variant="soft" size="md" @click="emit('close'); emit('navigate-team')">前往队伍编辑</UiButton>
       </div>
     </template>
   </WorkbenchDialog>

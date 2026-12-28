@@ -21,7 +21,7 @@
 
 ### 控件与图像
 
-全站样式采用原生 `@layer tokens, base, primitives, components, domains;` 三层级联体系并集中维护于 `src/web/src/shared/styles/`：Vue 组件不内置 `<style>` 块，CSS 不写入硬编码 hex 色值（色板真值唯一位于 `palette.ts`，混合表面、遮罩、边框、阴影与 `[data-tone]` 元素色调语义 token 集中定义于 `design-language.css` `@layer tokens`，全站唯一 `color-mix()` 配方保持在门禁上限 25 以内），`panels.css` 中全部 `.ui-*` 原语由生产组件消费，域样式 `domain-*.css` 通过原生 CSS 嵌套挂在唯一根类名下，且全站样式表除 `design-language.css` 减少动态效果的无障碍例外外不使用 `!important`。分组选择弹窗统一复用 `GroupedPickerDialog`，`<details>` 下拉控件统一复用 `useDetailsDropdown`。
+全站样式采用原生 `@layer tokens, base, primitives, components, domains;` 级联体系并集中收口于 `src/web/src/shared/styles/` 下的 6 个全局样式表（`tokens.css` → `base.css` → `primitives.css` → `controls.css` → `widgets.css` → `timeline-canvas.css`），仅由 `src/web/src/app/main.ts` 按层序一次性导入（0 `domain-*.css`、0 组件内 CSS 导入、0 Vue `<style>` 块）：色板真值唯一位于 `palette.ts`；混合表面、遮罩、边框、阴影、间距/圆角标尺、`[data-density='compact']` 密度变量以及三分法色彩协议（通用 UI 语义 `[data-tone='primary|info|danger|special|warning|neutral']`、真实元素 `[data-element]`、领域多分类 `[data-category]`）集中定义于 `tokens.css` `@layer tokens`，全站非 `tokens.css` 样式表保持 0 裸用 `--neutral-*` 与非元素语义 `--element-*`、0 硬编码 hex、0 `data-accent`/`.tone-*` 遗留、唯一 `color-mix()` 配方 ≤ 25；`primitives.css` 中全部 `.ui-*` 原语由生产组件消费，且全站除 `base.css` 减少动态效果的无障碍例外外不使用 `!important`。高频视觉容器统一复用 `shared/ui/` 的 7 件套 Slot-first 薄组件（`UiButton`、`UiPanel`、`UiCard`、`UiBadge`、`UiBanner`、`UiField`、`UiTable`），分组选择弹窗统一复用 `GroupedPickerDialog`，`<details>` 下拉控件统一复用 `useDetailsDropdown`。
 
 圣遗物展示在全项目范围内统一复用 `src/web/src/entities/account/artifacts/` 下的权威组件 `ArtifactSummary` 与 `EquipmentStrip`（分析、优化、推演与生成页通过 `artifactItemToDisplayArtifact` 与可选 `mainTable` / `favorite` / `hideWearers` / `#footer` 插槽接入），不在其他组件模板中手写 `kind="artifacts"` + `substats` 重复圣遗物卡片。
 

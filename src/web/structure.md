@@ -55,13 +55,13 @@
 | `checkWebCalculatorEngineReexport` | `entities/combat/` 禁止重新导出 `@leyline/engine` 运行时值，调用方须直接从 `@leyline/engine` 导入。 |
 | `localStorage` 单一网关 | `LOCAL_STORAGE_OWNER_PATH` 限定 `src/web/src/` 内仅 `shared/platform/local-storage.ts` 可直接引用 `localStorage`。 |
 | `clonePlain` 单点真值 | `checkWebAstNode` 禁止在 `src/web/src/` 重复声明 `clonePlain`（须从 `@leyline/engine` 导入）；生产代码禁用 `JSON.parse(JSON.stringify(...))`。 |
-| CSS 与权威圣遗物卡片门禁 | `checkWebCssFile` 与 `finalizeWebStyleGates` 强制全部 `.css` 位于 `shared/styles/`、声明 `@layer`、0 硬编码 hex、除 `design-language.css` 外 0 `!important`、`panels.css` 0 未消费 `.ui-*` 原语、唯一 `color-mix()` 配方 `≤ 25`；`checkWebVueGates` 禁止 Vue `<style>` 块，并禁止在 `entities/account/artifacts/` 之外手写 `kind="artifacts"` + `substats` 圣遗物卡片。 |
+| CSS 与权威圣遗物卡片门禁 | `checkWebCssFile` 与 `finalizeWebStyleGates` 强制全部 `.css` 仅限 `shared/styles/` 内的 6 个全局文件（0 `domain-*.css`）、仅 `app/main.ts` 可导入 `.css`、声明 `@layer`、0 硬编码 hex、除 `base.css` 外 0 `!important`、`primitives.css` 0 未消费 `.ui-*` 原语、0 `data-accent`/`.tone-*`/元素名 `data-tone` 遗留、非 `tokens.css` 0 裸用 `--neutral-*` 与非元素语义 `--element-*`、唯一 `color-mix()` 配方 `≤ 25`；`checkWebVueGates` 禁止 Vue `<style>` 块，并禁止在 `entities/account/artifacts/` 之外手写 `kind="artifacts"` + `substats` 圣遗物卡片。 |
 | `checkMixedDirectory` | 禁止业务目录混放平铺代码文件与子目录；`features/<name>/` 根目录除外，允许切片内直接平铺自身文件（全局放行 `index.ts`、`vite.config.ts`、`playwright-runtime.json`）。 |
 | `check-build.mjs` | 校验生产构建全量清单不含已退役 UI（`RETIRED_UI_PATTERN`），`src/app/WorkspaceShell.vue` 动态入口闭包不包含 `shared/charts/`、`echarts-*`、`EChartCanvas`；守护单文件与首屏/工作台 gzip 体积预算。 |
 
 ## 当前模块清单
 
-`src/web/src/` 当前共 366 个文件（含根目录 `display-modules.d.ts` 1 个）：
+`src/web/src/` 当前共 361 个文件（含根目录 `display-modules.d.ts` 1 个）：
 
 | 层级 | 目录 | 文件数 | 主要内容 |
 | --- | --- | --- | --- |
@@ -77,8 +77,8 @@
 | 跨切片领域 | `entities/combat/` | 29 | `buffs/`（4）、`factors/`（4）、`hits/`（1）、`panel/`（3）、`presentation/`（1）、`project/`（3：`mutations.ts`、`hydration.ts`、`index.ts`）、`ui/`（12）、公共出口 `index.ts`（1） |
 | 跨切片领域 | `entities/account/` | 72 | `model/`（9）、`storage/`（3：`account-vault.ts`、`saved-damage.ts`、`mona-export-io.ts`）、`stores/`（7）、`artifacts/`（20：含权威 `ArtifactSummary`、`EquipmentStrip`、`StatPicker`、`StatFilterChoices`）、`characters/`（17）、`library/`（16） |
 | 跨切片领域 | `entities/project/` | 35 | `timeline/`（12：含 `timeline-task.ts`）、`stores/`（7：含 `calculator-session.ts` 与时间轴状态）、`teams/`（5：含 `TeamLibraryPanel`、`TeamCard`、`TeamEditorDialog`）、`ui/`（4：`CalculatorBuildSection`、`SavedDamageList`、`TimelineShortcutEditor`、`use-calculator-sources.ts`）、`analysis/`（7：`AnalysisContextBar`、`use-analysis-target-context`、`use-analysis-worker`、`use-artifact-writeback`、`engine-adapters`、`target-derivation`、`types`） |
-| 通用底座 | `shared/styles/` | 20 | 19 个 `@layer` CSS 样式表与 `palette.ts` |
-| 通用底座 | `shared/ui/` | 41 | `WorkspacePageLayout`、`GroupedPickerDialog`、`FormulaDrilldown`、`CelticTooltip`、`ToastViewport`、`useDetailsDropdown`、`useUnsavedChanges` 及通用输入/选择/弹窗控件 |
+| 通用底座 | `shared/styles/` | 7 | 6 个全局 `@layer` CSS 样式表（`tokens`/`base`/`primitives`/`controls`/`widgets`/`timeline-canvas`）与 `palette.ts` |
+| 通用底座 | `shared/ui/` | 49 | 7 件套 `Ui*` 薄组件（`ui-types.ts`）、`WorkspacePageLayout`、`GroupedPickerDialog`、`FormulaDrilldown`、`CelticTooltip`、`ToastViewport`、`useDetailsDropdown`、`useUnsavedChanges` 及通用输入/选择/弹窗控件 |
 | 通用底座 | `shared/charts/` | 5 | `EChartCanvas.vue`、`echarts-engine.ts`、`echarts-bundle.ts`、`echarts-advanced.ts`、`echarts-theme.ts` |
 | 通用底座 | `shared/platform/` | 5 | `local-storage.ts`、`desktop.ts`、`clipboard.ts`、`enka.ts`、`local-cache-cleanup.ts` |
 | 通用底座 | `shared/lib/` | 8 | `workbench-labels.ts`、`formula-tree.ts`、`rich-text.ts`、`content-document.ts`、`download.ts`、`catalog-release.ts`、`character-info.ts`、`clone-reactive.ts` |

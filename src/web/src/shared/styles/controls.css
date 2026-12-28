@@ -1724,7 +1724,7 @@
       margin-top: 0;
     }
 
-    & :is(.ui-action, .ui-btn) {
+    & .ui-btn {
       width: 104px;
       min-width: 104px;
       padding: 0 var(--space-6);

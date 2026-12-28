@@ -10,6 +10,7 @@ import CalculatorChoiceCard from '../../../entities/combat/ui/CalculatorChoiceCa
 import DisclosureHeading from '../../../shared/ui/DisclosureHeading.vue';
 import GameIcon from '../../../shared/ui/GameIcon.vue';
 import StatusBadge from '../../../shared/ui/StatusBadge.vue';
+import UiBanner from '../../../shared/ui/UiBanner.vue';
 
 const props = withDefaults(defineProps<{
   project: Project;
@@ -98,10 +99,10 @@ function buffMetaTag(entry: TimelineCursorBuffEntry): string | undefined {
 </script>
 
 <template>
-  <div v-if="mode === 'buffs'" class="cursor-buffs-view" data-testid="cursor-buffs-view">
-    <p v-if="!hasActors" class="cursor-empty">载入队伍后即可查看当前时刻增益</p>
+  <div v-if="mode === 'buffs'" class="ui-stack cursor-buffs-view" data-gap="md" data-testid="cursor-buffs-view">
+    <UiBanner v-if="!hasActors" variant="empty" as="p" class="cursor-empty">载入队伍后即可查看当前时刻增益</UiBanner>
     <template v-else>
-      <div v-if="buffSnapshot.timed.length" class="cursor-buff-list" role="list" aria-label="当前生效定时增益">
+      <div v-if="buffSnapshot.timed.length" class="ui-stack" data-gap="sm" role="list" aria-label="当前生效定时增益">
         <button
           v-for="entry in buffSnapshot.timed"
           :key="entry.bar.id"
@@ -138,16 +139,17 @@ function buffMetaTag(entry: TimelineCursorBuffEntry): string | undefined {
               </GameIcon>
             </template>
             <template #trailing>
-              <span class="buff-remaining">{{ formatRemaining(entry.remainingMs) }}</span>
+              <span class="buff-remaining ui-tabular">{{ formatRemaining(entry.remainingMs) }}</span>
             </template>
           </CalculatorChoiceCard>
         </button>
       </div>
-      <p v-else class="cursor-empty">当前时刻暂无生效的定时增益</p>
+      <UiBanner v-else variant="empty" as="p" class="cursor-empty">当前时刻暂无生效的定时增益</UiBanner>
 
       <section
         v-if="buffSnapshot.permanent.length"
-        class="ui-section-stack cursor-permanent-section"
+        class="ui-stack cursor-permanent-section"
+        data-gap="sm"
         :aria-labelledby="`${idPrefix}-perm-title`"
       >
         <DisclosureHeading
@@ -160,7 +162,8 @@ function buffMetaTag(entry: TimelineCursorBuffEntry): string | undefined {
         <div
           v-show="permanentExpanded"
           :id="`${idPrefix}-perm-body`"
-          class="cursor-buff-list"
+          class="ui-stack"
+          data-gap="sm"
           role="list"
           aria-label="常驻增益"
         >
@@ -200,7 +203,7 @@ function buffMetaTag(entry: TimelineCursorBuffEntry): string | undefined {
                 </GameIcon>
               </template>
               <template #trailing>
-                <span class="buff-remaining is-permanent">常驻</span>
+                <span class="buff-remaining is-permanent ui-tabular">常驻</span>
               </template>
             </CalculatorChoiceCard>
           </button>
@@ -209,10 +212,10 @@ function buffMetaTag(entry: TimelineCursorBuffEntry): string | undefined {
     </template>
   </div>
 
-  <div v-else class="cursor-panel-view" data-testid="cursor-panel-view">
-    <p v-if="!hasActors" class="cursor-empty">载入队伍后即可查看角色面板</p>
+  <div v-else class="ui-stack" data-gap="md" data-testid="cursor-panel-view">
+    <UiBanner v-if="!hasActors" variant="empty" as="p" class="cursor-empty">载入队伍后即可查看角色面板</UiBanner>
     <template v-else-if="activeActor">
-      <div class="ui-panel-head cursor-actor-bar">
+      <div class="ui-split cursor-actor-bar" data-gap="sm">
         <span class="actor-identity">
           <GameIcon
             kind="characters"
@@ -223,7 +226,6 @@ function buffMetaTag(entry: TimelineCursorBuffEntry): string | undefined {
           <strong class="ui-truncate actor-name">{{ activeActorName }}</strong>
         </span>
         <StatusBadge
-          class="field-badge"
           :label="isActorOnField ? '站场' : '后台'"
           :state="isActorOnField ? 'complete' : 'missing'"
           :description="isActorOnField ? '该角色当前时刻位于前台' : '该角色当前时刻位于后台'"
@@ -241,7 +243,7 @@ function buffMetaTag(entry: TimelineCursorBuffEntry): string | undefined {
           :builds-by-actor-id="buildsByActorId"
         />
       </div>
-      <p v-else class="cursor-empty">当前角色尚未配置装备与属性</p>
+      <UiBanner v-else variant="empty" as="p" class="cursor-empty">当前角色尚未配置装备与属性</UiBanner>
     </template>
   </div>
 </template>

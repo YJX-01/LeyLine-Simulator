@@ -20,6 +20,9 @@ import {
 import type { QuickBuffOption } from '../../../entities/combat';
 import { realElementLabel } from '../../../shared/lib/workbench-labels';
 import { useTimelinePreferencesStore } from '../../../entities/project/stores/timeline-preferences';
+import UiBadge from '../../../shared/ui/UiBadge.vue';
+import UiButton from '../../../shared/ui/UiButton.vue';
+import type { UiTone } from '../../../shared/ui/ui-types';
 
 const props = withDefaults(defineProps<{
   project: Project;
@@ -381,10 +384,18 @@ function submitEnergy() {
   energyReading.value = '';
 }
 
-const quickLayerConfig = computed(() => {
+const quickLayerConfig = computed<{
+  tone: UiTone;
+  emptyHint: string;
+  missingTeamHint: string;
+  moreLabel: string;
+  moreTitle: string;
+  items: { key: string; label: string; keycap: string; title: string; onClick: () => void }[];
+  onMore: () => void;
+} | null>(() => {
   if (props.focusLayer === 'damage') {
     return {
-      accent: 'anemo',
+      tone: 'primary',
       emptyHint: '当前角色暂无可录伤害',
       missingTeamHint: '载入队伍后即可录入伤害',
       moreLabel: '更多伤害',
@@ -401,7 +412,7 @@ const quickLayerConfig = computed(() => {
   }
   if (props.focusLayer === 'buffs') {
     return {
-      accent: 'electro',
+      tone: 'special',
       emptyHint: props.focusGlobalBuffs ? '当前队伍暂无可手动添加的全局增益' : '当前队伍暂无可手动触发的限时增益',
       missingTeamHint: '载入队伍后即可录入增益',
       moreLabel: '更多增益',
@@ -418,7 +429,7 @@ const quickLayerConfig = computed(() => {
   }
   if (props.focusLayer !== 'action' && props.focusLayer !== 'monster' && props.focusLayer !== 'energy') {
     return {
-      accent: 'anemo',
+      tone: 'primary',
       emptyHint: '当前角色暂无特殊状态',
       missingTeamHint: '载入队伍后即可录入状态',
       moreLabel: '更多状态',
@@ -450,52 +461,60 @@ const quickLayerConfig = computed(() => {
               @mouseenter="group.hasOverlays ? handleSlotMouseEnter(slot) : undefined"
               @mouseleave="group.hasOverlays ? handleSlotMouseLeave(slot) : undefined"
             >
-              <button
-                type="button"
-                :class="group.isCore
-                  ? [
-                    'ui-action key-cap',
-                    {
-                      soft: !slot.prime,
-                      'has-combo-badge': slot.slotId === 'normal',
-                      'is-stance': slot.isStanceModified,
-                      'is-open': pinnedSlotId === slot.slotId || channelPrompt?.slotId === slot.slotId,
-                    },
-                  ]
-                  : [
-                    'act-secondary',
-                    {
-                      'is-stance': group.id !== 'l4' && slot.isStanceModified,
-                      'is-open': group.hasOverlays && (
-                        pinnedSlotId === slot.slotId
-                        || (group.id === 'l3' && channelPrompt?.slotId === slot.slotId)
-                      ),
-                    },
-                  ]"
-                :data-size="group.isCore ? 'md' : undefined"
-                :data-accent="group.isCore ? (slot.isStanceModified ? 'electro' : (slot.prime ? 'anemo' : 'hydro')) : undefined"
+              <UiButton
+                v-if="group.isCore"
+                :variant="slot.prime ? 'solid' : 'soft'"
+                size="md"
+                :tone="slot.isStanceModified ? 'special' : (slot.prime ? 'primary' : 'info')"
+                class="key-cap"
+                :class="{
+                  'has-combo-badge': slot.slotId === 'normal',
+                  'is-stance': slot.isStanceModified,
+                  'is-open': pinnedSlotId === slot.slotId || channelPrompt?.slotId === slot.slotId,
+                }"
                 :aria-haspopup="group.hasOverlays && isMultiOptionSlot(slot) ? 'menu' : undefined"
                 :aria-expanded="group.hasOverlays && isMultiOptionSlot(slot) ? isPopoverVisible(slot) : undefined"
                 :title="slotTooltip(slot)"
                 @click="handleSlotClick(slot)"
               >
                 <span
-                  v-if="group.isCore && slot.slotId === 'normal'"
+                  v-if="slot.slotId === 'normal'"
                   class="combo-corner-badge"
                   :class="{ 'is-stance': slot.isStanceModified }"
                   aria-hidden="true"
                 >
                   {{ Math.max(1, Math.min(actionPalette.normalMaxSteps, comboStep)) }}
                 </span>
-                <span :class="group.isCore ? 'key-cap-label' : undefined">{{ slot.label }}</span>
-                <kbd
+                <span class="key-cap-label">{{ slot.label }}</span>
+                <UiBadge
                   v-if="slot.shortcutId && preferences.shortcutKeycap(slot.shortcutId)"
-                  class="axis-kbd"
-                  :class="{ 'on-solid': group.isCore && slot.prime }"
-                  data-ui-badge="normal"
+                  variant="kbd"
+                  :class="{ 'on-solid': slot.prime }"
                 >
                   {{ preferences.shortcutKeycap(slot.shortcutId) }}
-                </kbd>
+                </UiBadge>
+                <span v-if="group.hasOverlays && hasSlotIndicator(slot)" class="slot-caret" aria-hidden="true">▾</span>
+              </UiButton>
+              <button
+                v-else
+                type="button"
+                class="act-secondary"
+                :class="{
+                  'is-stance': group.id !== 'l4' && slot.isStanceModified,
+                  'is-open': group.hasOverlays && (
+                    pinnedSlotId === slot.slotId
+                    || (group.id === 'l3' && channelPrompt?.slotId === slot.slotId)
+                  ),
+                }"
+                :aria-haspopup="group.hasOverlays && isMultiOptionSlot(slot) ? 'menu' : undefined"
+                :aria-expanded="group.hasOverlays && isMultiOptionSlot(slot) ? isPopoverVisible(slot) : undefined"
+                :title="slotTooltip(slot)"
+                @click="handleSlotClick(slot)"
+              >
+                <span>{{ slot.label }}</span>
+                <UiBadge v-if="slot.shortcutId && preferences.shortcutKeycap(slot.shortcutId)" variant="kbd">
+                  {{ preferences.shortcutKeycap(slot.shortcutId) }}
+                </UiBadge>
                 <span v-if="group.hasOverlays && hasSlotIndicator(slot)" class="slot-caret" aria-hidden="true">▾</span>
               </button>
               <div v-if="group.hasOverlays && isPopoverVisible(slot)" class="slot-popover" role="menu">
@@ -508,7 +527,7 @@ const quickLayerConfig = computed(() => {
                   @click="commitChoice(slot.slotId, opt)"
                 >
                   <span>{{ opt.shortLabel }}</span>
-                  <kbd v-if="opt.subKey" class="axis-kbd" data-ui-badge="normal">{{ opt.subKey }}</kbd>
+                  <UiBadge v-if="opt.subKey" variant="kbd">{{ opt.subKey }}</UiBadge>
                 </button>
               </div>
               <form
@@ -531,7 +550,7 @@ const quickLayerConfig = computed(() => {
                   >
                   <span class="channel-unit">{{ unitSuffix }}</span>
                 </label>
-                <button type="submit" class="ui-action" data-size="sm" data-accent="anemo">确定</button>
+                <UiButton type="submit" size="sm" tone="primary">确定</UiButton>
               </form>
             </div>
             <span v-if="group.sepAfter" class="deck-sep" aria-hidden="true"></span>
@@ -556,30 +575,28 @@ const quickLayerConfig = computed(() => {
 
       <template v-else-if="quickLayerConfig">
         <template v-if="project.candidate.actors.length">
-          <button
+          <UiButton
             v-for="item in quickLayerConfig.items"
             :key="item.key"
-            type="button"
-            class="ui-action soft quick-choice-btn"
-            data-size="md"
-            :data-accent="quickLayerConfig.accent"
+            variant="soft"
+            size="md"
+            :tone="quickLayerConfig.tone"
+            class="quick-choice-btn"
             :title="item.title"
             @click="item.onClick()"
           >
             <span class="choice-lbl">{{ item.label }}</span>
-            <kbd v-if="item.keycap" class="axis-kbd" data-ui-badge="normal">{{ item.keycap }}</kbd>
-          </button>
+            <UiBadge v-if="item.keycap" variant="kbd">{{ item.keycap }}</UiBadge>
+          </UiButton>
           <span v-if="!quickLayerConfig.items.length" class="strip-hint">{{ quickLayerConfig.emptyHint }}</span>
-          <button
-            type="button"
-            class="ui-action"
-            data-size="md"
-            data-accent="hydro"
+          <UiButton
+            size="md"
+            tone="info"
             :title="quickLayerConfig.moreTitle"
             @click="quickLayerConfig.onMore()"
           >
             {{ quickLayerConfig.moreLabel }}
-          </button>
+          </UiButton>
         </template>
         <span v-else class="strip-hint">{{ quickLayerConfig.missingTeamHint }}</span>
       </template>
@@ -593,16 +610,14 @@ const quickLayerConfig = computed(() => {
           <span v-if="!monsterSummary.notable.length" class="strip-hint">全元素基础抗性 10%</span>
         </template>
         <span v-else class="strip-hint">目标未设置</span>
-        <button
-          type="button"
-          class="ui-action"
-          data-size="md"
-          data-accent="pyro"
+        <UiButton
+          size="md"
+          tone="danger"
           title="调整怪物等级、减防、无视防御与各元素抗性"
           @click="emit('open-monster-editor')"
         >
           调整怪物抗性
-        </button>
+        </UiButton>
       </template>
 
       <template v-else-if="focusLayer === 'energy'">
@@ -615,9 +630,9 @@ const quickLayerConfig = computed(() => {
           aria-label="能量读数"
           placeholder="能量"
         >
-        <button type="button" class="ui-action soft" data-size="md" :disabled="energyReading === ''" @click="submitEnergy">
+        <UiButton variant="soft" size="md" :disabled="energyReading === ''" @click="submitEnergy">
           记录能量
-        </button>
+        </UiButton>
       </template>
     </div>
   </div>

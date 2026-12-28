@@ -214,56 +214,38 @@
     --el-deep: var(--neutral-ink);
   }
 
-  /* 2) Semantic UI tone tokens ([data-tone]) plus temporary M1-M4 backward-compat aliases (remove in M5). */
-  :where(.ui-action) {
+  /* 2) Semantic UI tone tokens ([data-tone]). */
+  :where([data-tone='primary']) {
     --tone-primary: var(--element-anemo-primary);
     --tone-light: var(--element-anemo-light);
     --tone-deep: var(--element-anemo-deep);
   }
 
-  :where([data-tone='primary'], [data-tone='anemo'], .tone-anemo, [data-accent='anemo']) {
-    --tone-primary: var(--element-anemo-primary);
-    --tone-light: var(--element-anemo-light);
-    --tone-deep: var(--element-anemo-deep);
-  }
-
-  :where([data-tone='warning'], [data-tone='geo'], .tone-geo) {
+  :where([data-tone='warning']) {
     --tone-primary: var(--element-geo-primary);
     --tone-light: var(--element-geo-light);
     --tone-deep: var(--element-geo-deep);
   }
 
-  :where([data-tone='special'], [data-tone='electro'], .tone-electro, [data-accent='electro']) {
+  :where([data-tone='special']) {
     --tone-primary: var(--element-electro-primary);
     --tone-light: var(--element-electro-light);
     --tone-deep: var(--element-electro-deep);
   }
 
-  :where([data-tone='dendro'], .tone-dendro) {
-    --tone-primary: var(--element-dendro-primary);
-    --tone-light: var(--element-dendro-light);
-    --tone-deep: var(--element-dendro-deep);
-  }
-
-  :where([data-tone='info'], [data-tone='hydro'], .tone-hydro, [data-accent='hydro']) {
+  :where([data-tone='info']) {
     --tone-primary: var(--element-hydro-primary);
     --tone-light: var(--element-hydro-light);
     --tone-deep: var(--element-hydro-deep);
   }
 
-  :where([data-tone='danger'], [data-tone='pyro'], .tone-pyro, [data-accent='pyro']) {
+  :where([data-tone='danger']) {
     --tone-primary: var(--element-pyro-primary);
     --tone-light: var(--element-pyro-light);
     --tone-deep: var(--element-pyro-deep);
   }
 
-  :where([data-tone='cryo'], .tone-cryo) {
-    --tone-primary: var(--element-cryo-primary);
-    --tone-light: var(--element-cryo-light);
-    --tone-deep: var(--element-cryo-deep);
-  }
-
-  :where([data-tone='neutral'], .tone-neutral) {
+  :where([data-tone='neutral']) {
     --tone-primary: var(--muted);
     --tone-light: var(--surface-subtle);
     --tone-deep: var(--ink);
@@ -313,20 +295,7 @@
   }
 
   :root,
-  :where(
-    [data-tone],
-    [data-category],
-    [data-accent],
-    .ui-action,
-    .tone-anemo,
-    .tone-geo,
-    .tone-electro,
-    .tone-dendro,
-    .tone-hydro,
-    .tone-pyro,
-    .tone-cryo,
-    .tone-neutral
-  ) {
+  :where([data-tone], [data-category]) {
     --tone-border: color-mix(in srgb, var(--tone-primary) 48%, var(--line));
     --tone-border-strong: color-mix(in srgb, var(--tone-primary) 72%, var(--line));
     --tone-surface-soft: color-mix(in srgb, var(--tone-light) 42%, var(--surface-raised));
@@ -334,7 +303,7 @@
     --tone-ring-shadow: 0 0 0 2px var(--tone-ring);
   }
 
-  :where([data-tone='neutral'], .tone-neutral) {
+  :where([data-tone='neutral']) {
     --tone-border: var(--line);
     --tone-border-strong: var(--border-strong);
   }

@@ -508,7 +508,7 @@
     color: var(--warning-deep);
   }
 
-  .workspace-design .import-flow :is(.ui-action, .ui-btn):not([data-accent], [data-tone]) {
+  .workspace-design .import-flow .ui-btn:not([data-tone]) {
     --tone-primary: var(--import-primary);
     --tone-light: var(--import-light);
     --tone-deep: var(--import-deep);
@@ -2448,7 +2448,6 @@
       }
     }
   }
-
 
   /* Shared formula drilldown, calculator, combat, buff, and enemy widgets (from domain-calculator.css). */
   :is(

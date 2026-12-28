@@ -26,6 +26,9 @@ import CalculatorChoiceCard from '../../../entities/combat/ui/CalculatorChoiceCa
 import DisclosureHeading from '../../../shared/ui/DisclosureHeading.vue';
 import GameIcon from '../../../shared/ui/GameIcon.vue';
 import NumberStepper from '../../../shared/ui/NumberStepper.vue';
+import UiButton from '../../../shared/ui/UiButton.vue';
+import UiField from '../../../shared/ui/UiField.vue';
+import UiPanel from '../../../shared/ui/UiPanel.vue';
 
 const props = withDefaults(defineProps<{
   project: Project;
@@ -212,10 +215,10 @@ function commitNumericRaw(rawDisplay: number) {
 </script>
 
 <template>
-  <div class="state-inspector-stack">
+  <div class="ui-stack" data-gap="md">
     <!-- 1. 状态信息（复用状态卡样式，与增益浮窗统一） -->
-    <section class="library-section state-info-card" :aria-labelledby="`${idPrefix}-info-title`">
-      <header class="inspector-section-head">
+    <UiPanel surface="raised" class="state-info-card" :aria-labelledby="`${idPrefix}-info-title`">
+      <template #header>
         <DisclosureHeading
           title="状态信息"
           :title-id="`${idPrefix}-info-title`"
@@ -223,8 +226,8 @@ function commitNumericRaw(rawDisplay: number) {
           :expanded="infoExpanded"
           @toggle="infoExpanded = !infoExpanded"
         />
-      </header>
-      <div :id="`${idPrefix}-info-body`" v-show="infoExpanded" class="inspector-section-body">
+      </template>
+      <div :id="`${idPrefix}-info-body`" v-show="infoExpanded" class="ui-stack" data-gap="md">
         <div class="state-card-shell chosen">
           <CalculatorChoiceCard
             :name="stateCard.name"
@@ -251,49 +254,57 @@ function commitNumericRaw(rawDisplay: number) {
 
           <!-- 数值 / 常用值快捷按钮（直接位于状态卡下方，与计算器增益卡一致） -->
           <div class="state-card-controls">
-            <div v-if="valueType.kind === 'boolean'" class="state-tiers" role="group" aria-label="状态开关">
-              <button
-                type="button"
-                class="state-tier-btn"
+            <div v-if="valueType.kind === 'boolean'" class="ui-cluster" data-gap="sm" role="group" aria-label="状态开关">
+              <UiButton
+                :variant="currentValue.kind === 'boolean' && currentValue.value ? 'solid' : 'outline'"
+                tone="info"
+                size="sm"
+                class="ui-tabular"
                 :disabled="locked"
-                :aria-pressed="currentValue.kind === 'boolean' && currentValue.value"
+                :pressed="currentValue.kind === 'boolean' && currentValue.value"
                 @click="setBooleanValue(true)"
-              >开启</button>
-              <button
-                type="button"
-                class="state-tier-btn"
+              >开启</UiButton>
+              <UiButton
+                :variant="currentValue.kind === 'boolean' && !currentValue.value ? 'solid' : 'outline'"
+                tone="info"
+                size="sm"
+                class="ui-tabular"
                 :disabled="locked"
-                :aria-pressed="currentValue.kind === 'boolean' && !currentValue.value"
+                :pressed="currentValue.kind === 'boolean' && !currentValue.value"
                 @click="setBooleanValue(false)"
-              >关闭</button>
+              >关闭</UiButton>
             </div>
 
-            <div v-else-if="valueType.kind === 'enum'" class="state-tiers" role="group" aria-label="状态档位">
-              <button
+            <div v-else-if="valueType.kind === 'enum'" class="ui-cluster" data-gap="sm" role="group" aria-label="状态档位">
+              <UiButton
                 v-for="preset in quickPresets"
                 :key="preset.label"
-                type="button"
-                class="state-tier-btn"
+                :variant="isPresetActive(preset.value) ? 'solid' : 'outline'"
+                tone="info"
+                size="sm"
+                class="ui-tabular"
                 :disabled="locked"
-                :aria-pressed="isPresetActive(preset.value)"
+                :pressed="isPresetActive(preset.value)"
                 @click="setEnumValue(preset.label)"
-              >{{ preset.label }}</button>
+              >{{ preset.label }}</UiButton>
             </div>
 
             <template v-else-if="valueType.kind === 'quantity'">
-              <div v-if="quickPresets.length" class="state-tiers" role="group" aria-label="常用数值">
-                <button
+              <div v-if="quickPresets.length" class="ui-cluster" data-gap="sm" role="group" aria-label="常用数值">
+                <UiButton
                   v-for="preset in quickPresets"
                   :key="preset.label"
-                  type="button"
-                  class="state-tier-btn"
+                  :variant="isPresetActive(preset.value) ? 'solid' : 'outline'"
+                  tone="info"
+                  size="sm"
+                  class="ui-tabular"
                   :disabled="locked"
-                  :aria-pressed="isPresetActive(preset.value)"
+                  :pressed="isPresetActive(preset.value)"
                   @click="commitChange({ value: preset.value })"
-                >{{ preset.label }}</button>
+                >{{ preset.label }}</UiButton>
               </div>
-              <div class="state-field-row">
-                <span class="state-field-label">{{ isRatio ? '当前比例（%）' : '当前层数 / 数值' }}</span>
+              <div class="ui-split" data-gap="sm">
+                <span class="axis-muted">{{ isRatio ? '当前比例（%）' : '当前层数 / 数值' }}</span>
                 <NumberStepper
                   :label="isRatio ? `${item.variable.label}（%）` : item.variable.label"
                   :model-value="numericDisplayValue"
@@ -310,17 +321,17 @@ function commitNumericRaw(rawDisplay: number) {
         </div>
 
         <div class="inspector-meta-grid">
-          <div v-for="meta in metaItems" :key="meta.label" class="inspector-meta-item">
+          <div v-for="meta in metaItems" :key="meta.label" class="inspector-meta-item ui-tabular">
             <span>{{ meta.label }}</span>
             <strong>{{ meta.value }}</strong>
           </div>
         </div>
       </div>
-    </section>
+    </UiPanel>
 
     <!-- 2. 时间轴记录 -->
-    <section class="library-section timeline-record-section" :aria-labelledby="`${idPrefix}-timeline-title`">
-      <header class="inspector-section-head">
+    <UiPanel surface="raised" class="timeline-record-section" :aria-labelledby="`${idPrefix}-timeline-title`">
+      <template #header>
         <DisclosureHeading
           title="时间轴记录"
           :title-id="`${idPrefix}-timeline-title`"
@@ -328,15 +339,15 @@ function commitNumericRaw(rawDisplay: number) {
           :expanded="timelineExpanded"
           @toggle="timelineExpanded = !timelineExpanded"
         />
-      </header>
-      <div :id="`${idPrefix}-timeline-body`" v-show="timelineExpanded" class="inspector-section-body">
+      </template>
+      <div :id="`${idPrefix}-timeline-body`" v-show="timelineExpanded" class="ui-stack" data-gap="md">
         <fieldset class="state-edit-fields" :disabled="locked">
           <legend class="sr-only">状态区间</legend>
 
           <div class="state-time-grid">
-            <label>
-              开始时刻（{{ unitName }}）
+            <UiField :for-id="`${idPrefix}-start`" :label="`开始时刻（${unitName}）`">
               <input
+                :id="`${idPrefix}-start`"
                 class="axis-compact-input"
                 type="number"
                 min="0"
@@ -346,10 +357,10 @@ function commitNumericRaw(rawDisplay: number) {
                 :value="formattedStart"
                 @change="updateStart"
               >
-            </label>
-            <label>
-              结束时刻（{{ unitName }}）
+            </UiField>
+            <UiField :for-id="`${idPrefix}-end`" :label="`结束时刻（${unitName}）`">
               <input
+                :id="`${idPrefix}-end`"
                 class="axis-compact-input"
                 type="number"
                 :min="minEndInput"
@@ -359,10 +370,10 @@ function commitNumericRaw(rawDisplay: number) {
                 :value="formattedEnd"
                 @change="updateEnd"
               >
-            </label>
-            <label>
-              持续时长（{{ unitName }}）
+            </UiField>
+            <UiField :for-id="`${idPrefix}-duration`" :label="`持续时长（${unitName}）`">
               <input
+                :id="`${idPrefix}-duration`"
                 class="axis-compact-input"
                 type="number"
                 :min="minPositive"
@@ -372,10 +383,10 @@ function commitNumericRaw(rawDisplay: number) {
                 :value="formattedDuration"
                 @change="updateDuration"
               >
-            </label>
+            </UiField>
           </div>
         </fieldset>
       </div>
-    </section>
+    </UiPanel>
   </div>
 </template>

@@ -4,6 +4,9 @@ import type { ActionGroupInspection } from '../domain';
 import { formatSignedTimelineDelta, formatTimelineRange, type TimeUnit } from '../../../entities/project/timeline';
 import DisclosureHeading from '../../../shared/ui/DisclosureHeading.vue';
 import StatusBadge from '../../../shared/ui/StatusBadge.vue';
+import UiBadge from '../../../shared/ui/UiBadge.vue';
+import UiButton from '../../../shared/ui/UiButton.vue';
+import UiPanel from '../../../shared/ui/UiPanel.vue';
 
 const props = withDefaults(defineProps<{
   actionGroup: ActionGroupInspection;
@@ -85,8 +88,8 @@ function handleAppendDerivedHit() {
 </script>
 
 <template>
-  <section class="library-section action-group-panel" :aria-labelledby="`${idPrefix}-group-title`">
-    <header class="ui-panel-head group-panel-head">
+  <UiPanel surface="raised" class="action-group-panel" :aria-labelledby="`${idPrefix}-group-title`">
+    <template #header>
       <DisclosureHeading
         title="组合子项"
         :title-id="`${idPrefix}-group-title`"
@@ -94,219 +97,208 @@ function handleAppendDerivedHit() {
         :expanded="groupExpanded"
         @toggle="groupExpanded = !groupExpanded"
       />
-      <span class="group-count-badge" data-tone="anemo">
+      <UiBadge tone="primary" variant="outline" size="sm">
         {{ actionGroup.derivedHits.length + actionGroup.derivedParticles.length + actionGroup.childBuffs.length }} 项
-      </span>
-    </header>
+      </UiBadge>
+    </template>
 
-    <div :id="`${idPrefix}-group-body`" v-show="groupExpanded" class="group-panel-body">
-
-    <div v-if="actionGroup.derivedHits.length || actionGroup.candidateHits.length" class="group-subblock">
-      <div class="group-subtitle-row">
-        <span class="group-subtitle">子命中</span>
-        <span class="group-subcount">{{ actionGroup.derivedHits.length }}</span>
-        <button
-          v-if="actionGroup.candidateHits.length && !locked"
-          type="button"
-          class="ui-action soft row-act-btn append-toggle-btn"
-          data-size="sm"
-          data-accent="anemo"
-          :aria-expanded="appendOpen"
-          aria-label="追加子命中"
-          @click="appendOpen = !appendOpen"
-        >
-          {{ appendOpen ? '收起' : '+ 追加' }}
-        </button>
-      </div>
-      <div v-if="appendOpen && actionGroup.candidateHits.length" class="group-append-row" data-tone="anemo">
-        <select
-          v-model="appendHitId"
-          class="axis-compact-select group-append-select"
-          aria-label="选择要追加的子命中"
-          :disabled="locked"
-        >
-          <option v-for="cand in actionGroup.candidateHits" :key="cand.hitId" :value="cand.hitId">
-            {{ cand.name }}（{{ formatOffset(cand.defaultOffsetMs) }}）
-          </option>
-        </select>
-        <button
-          type="button"
-          class="ui-action soft row-act-btn"
-          data-size="sm"
-          data-accent="anemo"
-          :disabled="locked || !appendHitId"
-          @click="handleAppendDerivedHit"
-        >
-          确认追加
-        </button>
-      </div>
-      <div v-if="actionGroup.derivedHits.length" class="group-sublist">
-        <div v-for="child in actionGroup.derivedHits" :key="child.id" class="group-child-row hit-row">
-          <span class="group-time">{{ formatOffset(child.offsetMs) }}</span>
-          <select
-            class="axis-compact-select group-hit-select"
-            :aria-label="`替换子命中 ${child.hitName}`"
-            :disabled="locked || !actionGroup.candidateHits.length"
-            :value="child.hitId"
-            @change="handleReplaceDerivedHit(child.id, $event)"
+    <div :id="`${idPrefix}-group-body`" v-show="groupExpanded" class="ui-stack" data-gap="md">
+      <div v-if="actionGroup.derivedHits.length || actionGroup.candidateHits.length" class="ui-stack" data-gap="xs">
+        <div class="ui-cluster" data-gap="sm">
+          <span class="group-subtitle">子命中</span>
+          <span class="group-subcount ui-tabular">{{ actionGroup.derivedHits.length }}</span>
+          <UiButton
+            v-if="actionGroup.candidateHits.length && !locked"
+            variant="soft"
+            tone="primary"
+            size="sm"
+            class="append-toggle-btn"
+            :aria-expanded="appendOpen"
+            aria-label="追加子命中"
+            @click="appendOpen = !appendOpen"
           >
-            <option v-if="child.hitId && !hasCandidateHit(child.hitId)" :value="child.hitId">
-              {{ child.hitName }}
-            </option>
+            {{ appendOpen ? '收起' : '+ 追加' }}
+          </UiButton>
+        </div>
+        <div v-if="appendOpen && actionGroup.candidateHits.length" class="group-append-row" data-tone="primary">
+          <select
+            v-model="appendHitId"
+            class="axis-compact-select group-append-select"
+            aria-label="选择要追加的子命中"
+            :disabled="locked"
+          >
             <option v-for="cand in actionGroup.candidateHits" :key="cand.hitId" :value="cand.hitId">
-              {{ cand.name }}
+              {{ cand.name }}（{{ formatOffset(cand.defaultOffsetMs) }}）
             </option>
           </select>
-          <span
-            v-if="child.damageValue != null"
-            class="group-dmg"
-            :title="formatExactDamage(child.damageValue)"
+          <UiButton
+            variant="soft"
+            tone="primary"
+            size="sm"
+            :disabled="locked || !appendHitId"
+            @click="handleAppendDerivedHit"
           >
-            {{ formatCompactDamage(child.damageValue) }}
-          </span>
-          <div class="ui-control-row group-row-actions">
-            <button
-              type="button"
-              class="ui-action soft row-act-btn"
-              data-size="sm"
-              data-accent="anemo"
-              :aria-label="`定位子命中 ${child.hitName}`"
-              @click="emit('jump-record', child.id)"
+            确认追加
+          </UiButton>
+        </div>
+        <div v-if="actionGroup.derivedHits.length" class="ui-stack" data-gap="sm">
+          <div v-for="child in actionGroup.derivedHits" :key="child.id" class="group-child-row hit-row">
+            <span class="group-time ui-tabular">{{ formatOffset(child.offsetMs) }}</span>
+            <select
+              class="axis-compact-select group-hit-select"
+              :aria-label="`替换子命中 ${child.hitName}`"
+              :disabled="locked || !actionGroup.candidateHits.length"
+              :value="child.hitId"
+              @change="handleReplaceDerivedHit(child.id, $event)"
             >
-              定位
-            </button>
-            <button
-              type="button"
-              class="ui-action soft row-act-btn"
-              data-size="sm"
-              data-accent="hydro"
-              :disabled="locked"
-              :aria-label="`解除子命中 ${child.hitName} 组合`"
-              @click="emit('ungroup', child.id)"
+              <option v-if="child.hitId && !hasCandidateHit(child.hitId)" :value="child.hitId">
+                {{ child.hitName }}
+              </option>
+              <option v-for="cand in actionGroup.candidateHits" :key="cand.hitId" :value="cand.hitId">
+                {{ cand.name }}
+              </option>
+            </select>
+            <span
+              v-if="child.damageValue != null"
+              class="group-dmg ui-tabular"
+              :title="formatExactDamage(child.damageValue)"
             >
-              移出组
-            </button>
-            <button
-              type="button"
-              class="ui-action soft row-act-btn"
-              data-size="sm"
-              data-accent="pyro"
-              :disabled="locked"
-              :aria-label="`删除子命中 ${child.hitName}`"
-              @click="emit('remove', child.id)"
-            >
-              删除
-            </button>
+              {{ formatCompactDamage(child.damageValue) }}
+            </span>
+            <div class="ui-cluster group-row-actions" data-gap="xs">
+              <UiButton
+                variant="soft"
+                tone="primary"
+                size="sm"
+                :aria-label="`定位子命中 ${child.hitName}`"
+                @click="emit('jump-record', child.id)"
+              >
+                定位
+              </UiButton>
+              <UiButton
+                variant="soft"
+                tone="info"
+                size="sm"
+                :disabled="locked"
+                :aria-label="`解除子命中 ${child.hitName} 组合`"
+                @click="emit('ungroup', child.id)"
+              >
+                移出组
+              </UiButton>
+              <UiButton
+                variant="soft"
+                tone="danger"
+                size="sm"
+                :disabled="locked"
+                :aria-label="`删除子命中 ${child.hitName}`"
+                @click="emit('remove', child.id)"
+              >
+                删除
+              </UiButton>
+            </div>
           </div>
         </div>
       </div>
-    </div>
 
-    <div v-if="actionGroup.derivedParticles.length" class="group-subblock">
-      <div class="group-subtitle-row">
-        <span class="group-subtitle">子产球</span>
-        <span class="group-subcount">{{ actionGroup.derivedParticles.length }}</span>
-      </div>
-      <div class="group-sublist">
-        <div v-for="particle in actionGroup.derivedParticles" :key="particle.id" class="group-child-row">
-          <div class="group-child-info">
-            <span class="group-time">{{ formatOffset(particle.offsetMs) }}</span>
-            <strong>{{ particle.label }}</strong>
-          </div>
-          <div class="ui-control-row group-row-actions">
-            <button
-              type="button"
-              class="ui-action soft row-act-btn"
-              data-size="sm"
-              data-accent="anemo"
-              :aria-label="`定位子产球 ${particle.label}`"
-              @click="emit('jump-record', particle.id)"
-            >
-              定位
-            </button>
-            <button
-              type="button"
-              class="ui-action soft row-act-btn"
-              data-size="sm"
-              data-accent="hydro"
-              :disabled="locked"
-              :aria-label="`解除子产球 ${particle.label} 组合`"
-              @click="emit('ungroup', particle.id)"
-            >
-              移出组
-            </button>
-            <button
-              type="button"
-              class="ui-action soft row-act-btn"
-              data-size="sm"
-              data-accent="pyro"
-              :disabled="locked"
-              :aria-label="`删除子产球 ${particle.label}`"
-              @click="emit('remove', particle.id)"
-            >
-              删除
-            </button>
+      <div v-if="actionGroup.derivedParticles.length" class="ui-stack" data-gap="xs">
+        <div class="ui-cluster" data-gap="sm">
+          <span class="group-subtitle">子产球</span>
+          <span class="group-subcount ui-tabular">{{ actionGroup.derivedParticles.length }}</span>
+        </div>
+        <div class="ui-stack" data-gap="sm">
+          <div v-for="particle in actionGroup.derivedParticles" :key="particle.id" class="group-child-row">
+            <div class="group-child-info">
+              <span class="group-time ui-tabular">{{ formatOffset(particle.offsetMs) }}</span>
+              <strong>{{ particle.label }}</strong>
+            </div>
+            <div class="ui-cluster group-row-actions" data-gap="xs">
+              <UiButton
+                variant="soft"
+                tone="primary"
+                size="sm"
+                :aria-label="`定位子产球 ${particle.label}`"
+                @click="emit('jump-record', particle.id)"
+              >
+                定位
+              </UiButton>
+              <UiButton
+                variant="soft"
+                tone="info"
+                size="sm"
+                :disabled="locked"
+                :aria-label="`解除子产球 ${particle.label} 组合`"
+                @click="emit('ungroup', particle.id)"
+              >
+                移出组
+              </UiButton>
+              <UiButton
+                variant="soft"
+                tone="danger"
+                size="sm"
+                :disabled="locked"
+                :aria-label="`删除子产球 ${particle.label}`"
+                @click="emit('remove', particle.id)"
+              >
+                删除
+              </UiButton>
+            </div>
           </div>
         </div>
       </div>
-    </div>
 
-    <div v-if="actionGroup.childBuffs.length" class="group-subblock">
-      <div class="group-subtitle-row">
-        <span class="group-subtitle">子增益</span>
-        <span class="group-subcount">{{ actionGroup.childBuffs.length }}</span>
-      </div>
-      <div class="group-sublist">
-        <div v-for="buff in actionGroup.childBuffs" :key="buff.id" class="group-child-row">
-          <div class="group-child-info">
-            <span class="group-time">{{ formatBuffSpan(buff.startMs, buff.endMs) }}</span>
-            <strong>{{ buff.label }}</strong>
-            <StatusBadge v-if="buff.disabled" class="compact-badge" label="已禁用" state="missing" description="该增益已禁用" accessible-name="已禁用" />
-          </div>
-          <div class="ui-control-row group-row-actions">
-            <button
-              type="button"
-              class="ui-action soft row-act-btn"
-              data-size="sm"
-              data-accent="anemo"
-              :aria-label="`定位子增益 ${buff.label}`"
-              @click="emit('jump-record', buff.id)"
-            >
-              定位
-            </button>
-            <button
-              type="button"
-              class="ui-action soft row-act-btn"
-              data-size="sm"
-              data-accent="hydro"
-              :disabled="locked"
-              :aria-label="`解除子增益 ${buff.label} 组合`"
-              @click="emit('ungroup-buff', buff.id)"
-            >
-              移出组
-            </button>
-            <button
-              type="button"
-              class="ui-action soft row-act-btn"
-              data-size="sm"
-              data-accent="pyro"
-              :disabled="locked"
-              :aria-label="`删除子增益 ${buff.label}`"
-              @click="emit('remove', buff.id)"
-            >
-              删除
-            </button>
+      <div v-if="actionGroup.childBuffs.length" class="ui-stack" data-gap="xs">
+        <div class="ui-cluster" data-gap="sm">
+          <span class="group-subtitle">子增益</span>
+          <span class="group-subcount ui-tabular">{{ actionGroup.childBuffs.length }}</span>
+        </div>
+        <div class="ui-stack" data-gap="sm">
+          <div v-for="buff in actionGroup.childBuffs" :key="buff.id" class="group-child-row">
+            <div class="group-child-info">
+              <span class="group-time ui-tabular">{{ formatBuffSpan(buff.startMs, buff.endMs) }}</span>
+              <strong>{{ buff.label }}</strong>
+              <StatusBadge v-if="buff.disabled" label="已禁用" state="missing" description="该增益已禁用" accessible-name="已禁用" />
+            </div>
+            <div class="ui-cluster group-row-actions" data-gap="xs">
+              <UiButton
+                variant="soft"
+                tone="primary"
+                size="sm"
+                :aria-label="`定位子增益 ${buff.label}`"
+                @click="emit('jump-record', buff.id)"
+              >
+                定位
+              </UiButton>
+              <UiButton
+                variant="soft"
+                tone="info"
+                size="sm"
+                :disabled="locked"
+                :aria-label="`解除子增益 ${buff.label} 组合`"
+                @click="emit('ungroup-buff', buff.id)"
+              >
+                移出组
+              </UiButton>
+              <UiButton
+                variant="soft"
+                tone="danger"
+                size="sm"
+                :disabled="locked"
+                :aria-label="`删除子增益 ${buff.label}`"
+                @click="emit('remove', buff.id)"
+              >
+                删除
+              </UiButton>
+            </div>
           </div>
         </div>
       </div>
-    </div>
 
-    <span
-      v-if="!actionGroup.derivedHits.length && !actionGroup.derivedParticles.length && !actionGroup.childBuffs.length && !actionGroup.candidateHits.length"
-      class="axis-muted group-empty"
-    >
-      当前无组合子项
-    </span>
+      <span
+        v-if="!actionGroup.derivedHits.length && !actionGroup.derivedParticles.length && !actionGroup.childBuffs.length && !actionGroup.candidateHits.length"
+        class="axis-muted group-empty"
+      >
+        当前无组合子项
+      </span>
     </div>
-  </section>
+  </UiPanel>
 </template>

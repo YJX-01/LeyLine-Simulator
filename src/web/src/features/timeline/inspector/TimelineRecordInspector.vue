@@ -35,6 +35,9 @@ import CalculatorBuffPicker from '../../../entities/combat/ui/CalculatorBuffPick
 import CloseButton from '../../../shared/ui/CloseButton.vue';
 import DisclosureHeading from '../../../shared/ui/DisclosureHeading.vue';
 import StatusBadge from '../../../shared/ui/StatusBadge.vue';
+import UiBadge from '../../../shared/ui/UiBadge.vue';
+import UiButton from '../../../shared/ui/UiButton.vue';
+import UiPanel from '../../../shared/ui/UiPanel.vue';
 import TimelineActionGroupSection from './TimelineActionGroupSection.vue';
 import TimelineBuffInspector from './TimelineBuffInspector.vue';
 import TimelineCursorInspector from './TimelineCursorInspector.vue';
@@ -290,7 +293,7 @@ const deleteAction = computed<{ label: string; run: () => void } | null>(() => {
 <template>
   <aside
     ref="panelRef"
-    class="record-inspector library-section"
+    class="record-inspector"
     :class="[
       `dock-${dock}`,
       {
@@ -303,17 +306,18 @@ const deleteAction = computed<{ label: string; run: () => void } | null>(() => {
     aria-label="所选记录详情"
   >
     <div
-      class="ui-panel-head inspector-head"
+      class="ui-split inspector-head"
       :class="{ draggable: dock === 'floating' }"
       @pointerdown="startPanelDrag"
     >
-      <div class="ui-control-row head-lead">
+      <div class="ui-cluster" data-gap="xs">
         <span v-if="dock === 'floating'" class="drag-grip" aria-hidden="true" title="拖动悬浮栏">⋮⋮</span>
-        <button
+        <UiButton
           v-if="isCollapsible"
-          type="button"
-          class="ui-action soft head-ic"
-          data-size="sm"
+          variant="soft"
+          tone="primary"
+          size="sm"
+          class="head-ic"
           :aria-expanded="!collapsed"
           :aria-label="collapsed ? '展开详情面板' : '收起详情面板'"
           :title="`${collapsed ? '展开详情面板' : '收起详情面板'}${collapseKey ? ` (${collapseKey})` : ''}`"
@@ -322,49 +326,49 @@ const deleteAction = computed<{ label: string; run: () => void } | null>(() => {
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path :d="collapsed ? 'm9 6 6 6-6 6' : 'm6 9 6 6 6-6'" />
           </svg>
-        </button>
+        </UiButton>
 
-        <StatusBadge v-if="multiSelection" class="subtle-tag" :label="`已选 ${multiSelection.count} 项`" state="complete" tone="info" description="当前批量选中的记录数量" :accessible-name="`已选 ${multiSelection.count} 项`" />
-        <StatusBadge v-else-if="buffInspection" class="subtle-tag" label="增益" :state="buffInspection.bar.disabled ? 'missing' : 'complete'" description="所选增益条" accessible-name="增益" />
-        <StatusBadge v-else-if="selectedStateItem" class="subtle-tag" label="状态" state="complete" tone="info" :description="selectedStateItem.label" accessible-name="状态" />
+        <StatusBadge v-if="multiSelection" :label="`已选 ${multiSelection.count} 项`" state="complete" tone="info" description="当前批量选中的记录数量" :accessible-name="`已选 ${multiSelection.count} 项`" />
+        <StatusBadge v-else-if="buffInspection" label="增益" :state="buffInspection.bar.disabled ? 'missing' : 'complete'" description="所选增益条" accessible-name="增益" />
+        <StatusBadge v-else-if="selectedStateItem" label="状态" state="complete" tone="info" :description="selectedStateItem.label" accessible-name="状态" />
         <template v-else-if="selected">
-          <StatusBadge class="subtle-tag" :label="selectedTypeLabel" state="complete" tone="info" :description="`记录类型：${selectedTypeLabel}`" :accessible-name="selectedTypeLabel" />
-          <StatusBadge v-if="selectedDamageSnapshotHint" class="subtle-tag" label="锁面板" state="complete" tone="special" :description="selectedDamageSnapshotHint" :accessible-name="selectedDamageSnapshotHint" />
-          <span v-if="isCollapsible && collapsed && selected.kind === 'damage'" class="head-dmg-inline">{{ formatNumber(selectedResult?.value) }}</span>
+          <StatusBadge :label="selectedTypeLabel" state="complete" tone="info" :description="`记录类型：${selectedTypeLabel}`" :accessible-name="selectedTypeLabel" />
+          <StatusBadge v-if="selectedDamageSnapshotHint" label="锁面板" state="complete" tone="special" :description="selectedDamageSnapshotHint" :accessible-name="selectedDamageSnapshotHint" />
+          <span v-if="isCollapsible && collapsed && selected.kind === 'damage'" class="head-dmg-inline ui-tabular">{{ formatNumber(selectedResult?.value) }}</span>
         </template>
         <template v-else-if="hasTimeRangeInspection && timeRange">
-          <StatusBadge class="subtle-tag" label="时间区间" state="complete" tone="info" description="时间轴框选的时间区间伤害汇总" accessible-name="时间区间" />
-          <span class="head-cursor-time">{{ formatTimestampReadout(timeRange.startMs) }} – {{ formatTimestampReadout(timeRange.endMs) }}</span>
+          <StatusBadge label="时间区间" state="complete" tone="info" description="时间轴框选的时间区间伤害汇总" accessible-name="时间区间" />
+          <span class="head-cursor-time ui-tabular">{{ formatTimestampReadout(timeRange.startMs) }} – {{ formatTimestampReadout(timeRange.endMs) }}</span>
         </template>
         <template v-else>
-          <StatusBadge class="subtle-tag" :label="focusLayer === 'buffs' ? '当前增益' : '实时面板'" state="complete" :tone="focusLayer === 'buffs' ? 'info' : undefined" :description="focusLayer === 'buffs' ? '当前播放头时刻生效的增益' : '当前播放头时刻角色实时面板'" :accessible-name="focusLayer === 'buffs' ? '当前增益' : '实时面板'" />
-          <span class="head-cursor-time">{{ formatTimestampReadout(cursorMs) }}</span>
+          <StatusBadge :label="focusLayer === 'buffs' ? '当前增益' : '实时面板'" state="complete" :tone="focusLayer === 'buffs' ? 'info' : undefined" :description="focusLayer === 'buffs' ? '当前播放头时刻生效的增益' : '当前播放头时刻角色实时面板'" :accessible-name="focusLayer === 'buffs' ? '当前增益' : '实时面板'" />
+          <span class="head-cursor-time ui-tabular">{{ formatTimestampReadout(cursorMs) }}</span>
         </template>
       </div>
 
-      <div class="ui-control-row head-actions">
+      <div class="ui-cluster" data-gap="xs">
         <template v-if="selected && selected.kind === 'damage' && !multiSelection && !buffInspection && !selectedStateItem">
-          <button type="button" class="ui-action soft" data-size="sm" data-accent="anemo" aria-label="转到伤害分析" title="转到伤害分析" @click="emit('open-analysis', { scope: 'selection', recordIds: [selected.id] })">分析</button>
-          <button type="button" class="ui-action soft" data-size="sm" data-accent="anemo" aria-label="转到圣遗物优化" title="转到圣遗物优化" @click="emit('open-optimizer', { scope: 'selection', recordIds: [selected.id] })">优化</button>
+          <UiButton variant="soft" tone="primary" size="sm" aria-label="转到伤害分析" title="转到伤害分析" @click="emit('open-analysis', { scope: 'selection', recordIds: [selected.id] })">分析</UiButton>
+          <UiButton variant="soft" tone="primary" size="sm" aria-label="转到圣遗物优化" title="转到圣遗物优化" @click="emit('open-optimizer', { scope: 'selection', recordIds: [selected.id] })">优化</UiButton>
         </template>
-        <button v-if="buffInspection?.triggerRecordId" type="button" class="ui-action soft" data-size="sm" data-accent="anemo" @click="emit('jump-record', buffInspection.triggerRecordId)">定位上级</button>
+        <UiButton v-if="buffInspection?.triggerRecordId" variant="soft" tone="primary" size="sm" @click="emit('jump-record', buffInspection.triggerRecordId)">定位上级</UiButton>
         <template v-else-if="selected && !multiSelection && !buffInspection && selected.derivedFrom">
-          <button v-if="selectedDerivedParentExists" type="button" class="ui-action soft" data-size="sm" data-accent="anemo" aria-label="定位上级" @click="emit('jump-record', selected.derivedFrom.actionRecordId)">定位上级</button>
-          <button type="button" class="ui-action soft" data-size="sm" data-accent="hydro" :disabled="locked" aria-label="移出组" title="解除与上级的联动，改为独立记录" @click="submit({ field: 'ungroup' })">移出组</button>
+          <UiButton v-if="selectedDerivedParentExists" variant="soft" tone="primary" size="sm" aria-label="定位上级" @click="emit('jump-record', selected.derivedFrom.actionRecordId)">定位上级</UiButton>
+          <UiButton variant="soft" tone="info" size="sm" :disabled="locked" aria-label="移出组" title="解除与上级的联动，改为独立记录" @click="submit({ field: 'ungroup' })">移出组</UiButton>
         </template>
-        <button
+        <UiButton
           v-if="deleteAction"
-          type="button"
-          class="ui-action soft head-del-btn"
-          data-size="sm"
-          data-accent="pyro"
+          variant="soft"
+          tone="danger"
+          size="sm"
+          class="head-del-btn"
           :disabled="locked"
           :aria-label="deleteAction.label"
           :title="`${deleteAction.label}${deleteKey ? ` (${deleteKey})` : ''}`"
           @click="deleteAction.run()"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
-        </button>
+        </UiButton>
         <CloseButton
           v-if="dock === 'floating'"
           class="head-close"
@@ -419,7 +423,7 @@ const deleteAction = computed<{ label: string; run: () => void } | null>(() => {
         @state-edit="edit => emit('state-edit', edit)"
       />
 
-      <div v-else-if="selected && selected.kind === 'damage' && damageDiagnosis" class="damage-inspector-stack">
+      <div v-else-if="selected && selected.kind === 'damage' && damageDiagnosis" class="ui-stack" data-gap="md">
         <TimelineDamageSummarySection
           :project="project"
           :selected="selected"
@@ -438,10 +442,10 @@ const deleteAction = computed<{ label: string; run: () => void } | null>(() => {
         />
       </div>
 
-      <div v-else-if="selected" class="record-inspector-stack">
+      <div v-else-if="selected" class="ui-stack" data-gap="md">
         <!-- 1. 基础信息 -->
-        <section class="library-section record-summary-card" :aria-labelledby="`${idPrefix}-record-info-title`">
-          <header class="ui-panel-head inspector-section-head">
+        <UiPanel surface="raised" class="record-summary-card" :aria-labelledby="`${idPrefix}-record-info-title`">
+          <template #header>
             <DisclosureHeading
               title="基础信息"
               :title-id="`${idPrefix}-record-info-title`"
@@ -449,27 +453,27 @@ const deleteAction = computed<{ label: string; run: () => void } | null>(() => {
               :expanded="recordInfoExpanded"
               @toggle="recordInfoExpanded = !recordInfoExpanded"
             />
-            <span v-if="selectedActionTiming" class="summary-source-tag">
+            <UiBadge v-if="selectedActionTiming" tone="primary" size="sm">
               {{ selectedActionTiming.timingSource === 'measured' ? '实测帧' : selectedActionTiming.timingSource === 'override' ? '已覆写' : '通用帧表' }}
-            </span>
-          </header>
-          <div :id="`${idPrefix}-record-info-body`" v-show="recordInfoExpanded" class="inspector-section-body">
-            <div class="ui-control-row record-title-row">
+            </UiBadge>
+          </template>
+          <div :id="`${idPrefix}-record-info-body`" v-show="recordInfoExpanded" class="ui-stack" data-gap="md">
+            <div class="ui-cluster record-title-row" data-gap="sm">
               <strong class="record-body-title">{{ cleanText(recordLabel(project, selected.id)) }}</strong>
               <span v-if="selected.definition" class="axis-muted def-name">{{ cleanText(definitionLabel(project, selected.definition)) }}</span>
             </div>
             <div v-if="recordMetaItems.length" class="inspector-meta-grid">
-              <div v-for="item in recordMetaItems" :key="item.label" class="inspector-meta-item">
+              <div v-for="item in recordMetaItems" :key="item.label" class="inspector-meta-item ui-tabular">
                 <span>{{ item.label }}</span>
                 <strong>{{ item.value }}</strong>
               </div>
             </div>
           </div>
-        </section>
+        </UiPanel>
 
         <!-- 2. 时间轴记录（与伤害/增益浮窗统一版式并排第二） -->
-        <section class="library-section timeline-record-section" :aria-labelledby="`${idPrefix}-record-timeline-title`">
-          <header class="ui-panel-head inspector-section-head">
+        <UiPanel surface="raised" class="timeline-record-section" :aria-labelledby="`${idPrefix}-record-timeline-title`">
+          <template #header>
             <DisclosureHeading
               title="时间轴记录"
               :title-id="`${idPrefix}-record-timeline-title`"
@@ -477,19 +481,18 @@ const deleteAction = computed<{ label: string; run: () => void } | null>(() => {
               :expanded="recordTimelineExpanded"
               @toggle="recordTimelineExpanded = !recordTimelineExpanded"
             />
-            <button
+            <UiButton
               v-if="selected.provenance === 'derived' && selected.timeOverrideMs !== undefined"
-              type="button"
-              class="ui-action soft meta-act-btn"
-              data-size="sm"
-              data-accent="hydro"
+              variant="soft"
+              tone="info"
+              size="sm"
               :disabled="locked"
               @click="submit({ field: 'resetTimeOverride' })"
             >
               恢复自动时刻
-            </button>
-          </header>
-          <div :id="`${idPrefix}-record-timeline-body`" v-show="recordTimelineExpanded" class="inspector-section-body">
+            </UiButton>
+          </template>
+          <div :id="`${idPrefix}-record-timeline-body`" v-show="recordTimelineExpanded" class="ui-stack" data-gap="md">
             <TimelineRecordFormSection
               :project="project"
               :selected="selected"
@@ -501,7 +504,7 @@ const deleteAction = computed<{ label: string; run: () => void } | null>(() => {
               @move-time="moveSelectedTime"
             />
           </div>
-        </section>
+        </UiPanel>
 
         <!-- 3. 组合子项 -->
         <TimelineActionGroupSection
@@ -542,15 +545,15 @@ const deleteAction = computed<{ label: string; run: () => void } | null>(() => {
     >
       <section
         class="inspector-embedded-dialog"
-        data-tone="hydro"
+        data-tone="info"
         role="dialog"
         aria-modal="false"
         aria-label="本击生效增益"
       >
-        <header class="ui-panel-head subpanel-head">
-          <div class="subpanel-lead">
+        <header class="ui-split subpanel-head">
+          <div class="ui-cluster" data-gap="sm">
             <strong class="subpanel-title">本击生效增益</strong>
-            <span class="subpanel-count">{{ damageDiagnosis.activeBuffIcons.length }} 项</span>
+            <UiBadge tone="primary" size="sm">{{ damageDiagnosis.activeBuffIcons.length }} 项</UiBadge>
           </div>
           <CloseButton
             class="head-close"

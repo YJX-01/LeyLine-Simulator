@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import UiButton from './UiButton.vue';
+
 withDefaults(defineProps<{
   label: string;
   modelValue: string;
@@ -17,6 +19,6 @@ const emit = defineEmits<{ 'update:modelValue': [value: string]; generate: [] }>
       <input :value="modelValue" :maxlength="maxLength" :required="required" :placeholder="placeholder" autocomplete="off"
         @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)">
     </label>
-    <button type="button" class="ui-action soft" :aria-pressed="automatic" :disabled="!canGenerate" @click="emit('generate')">自动命名</button>
+    <UiButton tone="primary" variant="soft" :pressed="automatic" :disabled="!canGenerate" @click="emit('generate')">自动命名</UiButton>
   </div>
 </template>

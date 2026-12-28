@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import type { FocusLayerId, TimelineLayerId, TimelineShortcutActionId } from '../../../entities/project/timeline';
 import { useTimelinePreferencesStore } from '../../../entities/project/stores/timeline-preferences';
 import GameIcon from '../../../shared/ui/GameIcon.vue';
+import UiBadge from '../../../shared/ui/UiBadge.vue';
 
 const props = defineProps<{
   focusLayer: FocusLayerId;
@@ -61,9 +62,9 @@ function layerTooltip(def: (typeof layerDefs)[number]): string {
       >
         <GameIcon kind="stats" :id="def.statIcon" :size="15" />
         <span>{{ def.label }}</span>
-        <kbd v-if="preferences.shortcutKeycap(def.actionId)" class="axis-kbd" data-ui-badge="normal">
+        <UiBadge v-if="preferences.shortcutKeycap(def.actionId)" variant="kbd">
           {{ preferences.shortcutKeycap(def.actionId) }}
-        </kbd>
+        </UiBadge>
       </button>
     </div>
 
@@ -78,7 +79,7 @@ function layerTooltip(def: (typeof layerDefs)[number]): string {
         >
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l4 5-4 5H5Z" /><path d="M5 4v17" /></svg>
           <span>标记</span>
-          <kbd v-if="markerKey" class="axis-kbd" data-ui-badge="normal">{{ markerKey }}</kbd>
+          <UiBadge v-if="markerKey" variant="kbd">{{ markerKey }}</UiBadge>
         </button>
 
         <button
@@ -96,7 +97,7 @@ function layerTooltip(def: (typeof layerDefs)[number]): string {
         >
           <GameIcon kind="stats" id="attackPercent" :size="14" />
           <span>常驻</span>
-          <kbd v-if="permanentKey" class="axis-kbd" data-ui-badge="normal">{{ permanentKey }}</kbd>
+          <UiBadge v-if="permanentKey" variant="kbd">{{ permanentKey }}</UiBadge>
         </button>
 
         <button
@@ -109,7 +110,7 @@ function layerTooltip(def: (typeof layerDefs)[number]): string {
         >
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
           <span>全览</span>
-          <kbd v-if="fitKey" class="axis-kbd" data-ui-badge="normal">{{ fitKey }}</kbd>
+          <UiBadge v-if="fitKey" variant="kbd">{{ fitKey }}</UiBadge>
         </button>
 
         <button

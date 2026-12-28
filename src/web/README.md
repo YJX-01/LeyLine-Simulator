@@ -7,11 +7,14 @@ Vue 应用采用 `src/app/`、`src/features/`、`src/entities/`、`src/shared/`�
 - [外部导入协议](#外部导入协议)
 - [圣遗物统计口径](#圣遗物统计口径)
 
-色值真值唯一定义于 `src/shared/styles/palette.ts`。全站样式集中收口于 `src/shared/styles/` 下的原生三层级联体系 `@layer tokens, base, primitives, components, domains;`（共 19 个样式表），由架构门禁持续守护：Vue 单文件组件禁止内置 `<style>` 块，样式文件禁止硬编码 hex 色值且均须声明 `@layer`，除 `design-language.css` 无障碍 `prefers-reduced-motion` 例外外其余样式表保持 0 `!important`，`panels.css` 中所有 `.ui-*` 原语均须被生产源码消费（0 僵尸类），全样式目录唯一 `color-mix()` 配方数上限 `≤ 25`：
+色值真值唯一定义于 `src/shared/styles/palette.ts`。全站样式集中收口于 `src/shared/styles/` 下的 6 个全局 `@layer tokens, base, primitives, components, domains;` 样式表，仅由 `src/app/main.ts` 按层序一次性导入（0 `domain-*.css`、0 组件内 CSS 导入、0 Vue `<style>` 块），由架构门禁持续守护：样式表禁止硬编码 hex 色值且均须声明 `@layer`，除 `base.css` 无障碍 `prefers-reduced-motion` 例外外保持 0 `!important`，`primitives.css` 中所有 `.ui-*` 原语均须被生产源码消费（0 僵尸类），全站保持 0 `data-accent` / `.tone-*` / 元素名 `data-tone` 遗留、非 `tokens.css` 样式表 0 裸用 `--neutral-*` 与非元素语义 `--element-*`，唯一 `color-mix()` 配方数上限 `≤ 25`：
 
-- **Layer 1（Tokens & Base）**：`palette.ts`（色板真值）、`base.css`（层顺序声明与基础排版）、`scrollbar.css`（全部经 `--neutral-*` / `--element-geo-*` 与语义 token 派生的滚动条样式）；
-- **Layer 2（Global Primitives & Components）**：`design-language.css`（集中定义 `--surface-*` / `--scrim-*` / `--border-*` / `--shadow-*` / `--focus-ring*` 与 `[data-tone]` 语义色 token 供后续深色主题统一覆写）、`panels.css`（`.ui-*` 面板/KPI/表格/横幅原语）、`workspace-layout.css`、`sidebar.css`、`workspace-fantasy.css`、`action-cards.css`、`import-flow.css`、`picker.css`、`artifact-cards.css`、`ui-controls.css`；
-- **Layer 3（Domain Stylesheets）**：`domain-account.css`、`domain-library.css`、`domain-calculator.css`、`domain-timeline.css`、`domain-analysis.css`、`domain-projection.css`、`domain-settings.css`，通过原生 CSS 嵌套挂在唯一根类名下，按路由按需导入。
+- **`tokens.css`（`@layer tokens`）**：集中定义 `--surface-*` / `--scrim-*` / `--border-*` / `--shadow-*` / `--focus-ring*`、间距 `--space-1..7` / 圆角 `--radius-*`、`[data-density='compact']` 密度变量以及三分法色彩映射（`[data-tone='primary|info|danger|special|warning|neutral']`、`[data-element]`、`[data-category]`），供后续深色主题统一覆写；
+- **`base.css`（`@layer base`）**：全局 reset、排版层级、基础表单/按钮悬停边色钩子、焦点环、语义派生滚动条与 `prefers-reduced-motion`；
+- **`primitives.css`（`@layer primitives`）**：轻量布局原语（`.ui-stack` / `.ui-cluster` / `.ui-split` / `.ui-auto-grid` / `.ui-truncate` / `.ui-tabular`）、7 件套 `Ui*` 薄组件基础样式与伤害数字艺术字；
+- **`controls.css`（`@layer components`）**：应用壳层、侧栏、装饰、弹窗、选择器、步进器、Tooltip、Toast、右键菜单与库页工具栏/空态/分页；
+- **`widgets.css`（`@layer components`）**：权威圣遗物卡、角色三联图与配置/账号/队伍卡、导入流、设置与快捷键卡片、战斗/增益/公式树与 ECharts 外框，以及固定位于末尾的 `[data-card-action]` 交互卡协议；
+- **`timeline-canvas.css`（`@layer domains`）**：时间轴多轨画布/标尺/轨道条/检查器紧凑域样式，以及推演/分析/反推少量域专属可视化几何。
 
 共享运行时基础设施统一收口：`@leyline/engine` 统一承接纯计算与编排内核（含 `clonePlain`、圣遗物词条档位分析、单人快照求值与 Buff 归约、分析/推演 Worker 编排及时间轴投影推导），`web` 侧直接从 `@leyline/engine` 导入纯计算符号（Vue 响应式解包统一使用 `shared/lib/clone-reactive.ts` 的 `unwrapReactivePlain`）；`entities/combat` 统一向跨子域提供战斗展示模型（标签、卡片与公式树）、项目变更与定义同步（`project/{mutations,hydration}.ts`）、配装对比求值及共享战斗选择弹窗；`shared/ui/use-details-dropdown.ts` 的 `useDetailsDropdown` 统一封装 `<details>` 下拉控件的失焦/外部点击/Esc 关合与焦点回退（供 `LevelPicker`、`SingleSelectPicker`、`MultiSelectPicker` 共用）；`shared/ui/GroupedPickerDialog.vue` 统一承接按分组浏览、搜索与快捷筛选的选择弹窗底座；`entities/project/analysis/use-analysis-worker.ts` 统一封装 `analysis.worker.ts` 任务令牌、抢占中止与进度阶段标签（供伤害分析、圣遗物优化、推演与伤害反推共用）；`entities/project/analysis/use-artifact-writeback.ts` 统一处理显式回写动作；`entities/account/model/account.ts` 提供纯快照转换 `artifactItemToDisplayArtifact` 供非账号域复用权威圣遗物卡片。
 
@@ -107,7 +110,8 @@ palette.ts是21色及中性色真值，设置页仅预览所选色系。色板v1
 
 | 入口 | 职责与具体规格 |
 | --- | --- |
-| `shared/styles/*.css`（`@layer` 三层体系） | 全部样式集中收口于 `src/shared/styles/`（0 Vue 内置 `<style>`、0 硬编码 hex 色值，仅 `palette.ts` 定义色板真值）；`design-language.css` 提供 `--surface-*`/`--scrim-*`/`--border-*`/`--shadow-*`/`--focus-ring*` 与 `[data-tone]` 语义 token；CI 门禁守护非 `design-language.css` 样式表 0 `!important`、`panels.css` 0 未消费 `.ui-*` 原语及全站唯一 `color-mix()` 配方 `≤ 25` |
+| `shared/styles/*.css`（6 文件全局 `@layer` 体系） | 全部样式收口于 `tokens.css` → `base.css` → `primitives.css` → `controls.css` → `widgets.css` → `timeline-canvas.css`，仅由 `app/main.ts` 按层序加载（0 `domain-*.css`、0 组件内 CSS 导入、0 Vue `<style>`、0 硬编码 hex，色板真值唯一位于 `palette.ts`）；CI 门禁强制非 `base.css` 0 `!important`、`primitives.css` 0 未消费 `.ui-*` 原语、0 `data-accent`/`.tone-*`/元素名 `data-tone`、非 `tokens.css` 0 裸用 `--neutral-*` 与非元素语义 `--element-*` 及全站唯一 `color-mix()` 配方 `≤ 25` |
+| `UiButton`、`UiPanel`、`UiCard`、`UiBadge`、`UiBanner`、`UiField`、`UiTable` | `shared/ui/` 7 件套 Slot-first 语义薄组件（共享类型位于 `shared/ui/ui-types.ts`），统一消费 `primary`/`info`/`danger`/`special`/`warning`/`neutral` 语义 `tone`、`data-element` 与 `data-category` |
 | `GroupedPickerDialog`、`useDetailsDropdown` | 分组搜索筛选弹窗共享底座（`shared/ui/GroupedPickerDialog.vue`）与 `<details>` 下拉生命周期组合式（`shared/ui/use-details-dropdown.ts`） |
 | `ArtifactSummary`、`EquipmentStrip` | 全仓唯一权威圣遗物卡片与装备条（位于 `entities/account/artifacts/`）；支持可选 `mainTable`、`favorite`、`hideWearers` 与 `#footer` 插槽，供账号库、优化器候选与推演生成/洗练页零副作用共用；禁止在其他目录手写 `kind="artifacts"` + `substats` 卡片 |
 | `use-analysis-worker`、`use-artifact-writeback` | 统一管理 `analysis.worker.ts` 任务生命周期与进度阶段标签，统一处理优化/推演的回写动作 |
@@ -174,7 +178,7 @@ palette.ts是21色及中性色真值，设置页仅预览所选色系。色板v1
 
 图像左下佩戴者20px，右下强化；脱库及未匹配展柜复用未入库角标并隐藏佩戴头像。展柜库存状态对当前已提交账号只读精确有序匹配，显式副本及脱库快照排除，匹配用于显示；入库仍由确认动作提交。
 
-角色、配置、圣遗物、组合、队伍和项目中的可操作卡片共用 `shared/styles/action-cards.css`。用 `data-card-action` 声明详情、选择或替换。详情触发区悬停、按下及键盘聚焦时，仅上边缘变绿，角色卡保持原位。选择弹窗内的候选卡与替换入口使用蓝色反馈。有效属性由父组件显式提供，配置/组合紧凑文字按火深色高亮，库存主页按普通词条显示。主词条名称在筛选中用全称，卡片元素伤害用既定简称。
+角色、配置、圣遗物、组合、队伍和项目中的可操作卡片共用 `shared/styles/widgets.css` 末尾的交互卡协议。用 `data-card-action` 声明详情、选择或替换。详情触发区悬停、按下及键盘聚焦时，仅上边缘变绿，角色卡保持原位。选择弹窗内的候选卡与替换入口使用蓝色反馈。有效属性由父组件显式提供，配置/组合紧凑文字按火深色高亮，库存主页按普通词条显示。主词条名称在筛选中用全称，卡片元素伤害用既定简称。
 
 圣遗物详情复用1000px编辑器与112px图片，名称、部位、套装只读，别名可编辑。强化、主词条和四个固定副词条槽使用共用表单，单位列稳定对齐；强化记录、推定及手选分别标来源。另存新ID、独立别名及推定，原件、库存引用、来源身份和观测历史各自保持。
 

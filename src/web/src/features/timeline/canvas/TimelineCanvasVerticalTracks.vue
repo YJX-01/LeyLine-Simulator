@@ -113,7 +113,7 @@ const {
       <TimelineTopLaneShell
         v-if="canvasProps.visibleLayers.buffs"
         orientation="vertical"
-        tone="anemo"
+        category="buff"
         l1-icon="attackPercent"
         l1-label="全局"
         l2-icon="attackPercent"
@@ -154,7 +154,7 @@ const {
       <TimelineTopLaneShell
         v-if="canvasProps.visibleLayers.auras"
         orientation="vertical"
-        tone="cryo"
+        category="cat-7"
         l1-icon="elementalMastery"
         l1-label="目标"
         l2-icon="elementalMastery"

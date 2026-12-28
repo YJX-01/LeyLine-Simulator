@@ -28,6 +28,7 @@ import CalculatorDamagePicker from '../../../entities/combat/ui/CalculatorDamage
 import CalculatorEnemySettings from '../../../entities/combat/ui/CalculatorEnemySettings.vue';
 import LibraryEmptyState from '../../../shared/ui/LibraryEmptyState.vue';
 import ContextMenu from '../../../shared/ui/ContextMenu.vue';
+import UiButton from '../../../shared/ui/UiButton.vue';
 import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
 import TimelineCanvas from '../canvas/TimelineCanvas.vue';
 import TimelineQuickBar from '../toolbar/TimelineQuickBar.vue';
@@ -426,9 +427,9 @@ onBeforeUnmount(() => {
       v-else
       title="载入队伍后即可排轴"
     >
-      <div class="empty-team-actions">
-        <button type="button" class="ui-action" data-accent="hydro" @click="editor.teamPickerOpen = true">从队伍载入</button>
-        <button type="button" class="ui-action soft" @click="emit('navigate-team')">前往队伍</button>
+      <div class="ui-cluster" data-justify="center">
+        <UiButton tone="info" @click="editor.teamPickerOpen = true">从队伍载入</UiButton>
+        <UiButton variant="soft" @click="emit('navigate-team')">前往队伍</UiButton>
       </div>
     </LibraryEmptyState>
 
@@ -475,9 +476,9 @@ onBeforeUnmount(() => {
         />
       </div>
       <template #footer>
-        <div class="dialog-footer-actions">
-          <button v-if="axis.project.enemy" type="button" class="ui-action soft" data-accent="pyro" @click="axis.command(draft => { delete draft.enemy; })">清空目标配置</button>
-          <button v-else type="button" class="ui-action" @click="handleUpdateEnemy(createDefaultEnemy(100))">使用默认目标（Lv.100）</button>
+        <div class="ui-cluster" data-justify="end">
+          <UiButton v-if="axis.project.enemy" variant="soft" tone="danger" @click="axis.command(draft => { delete draft.enemy; })">清空目标配置</UiButton>
+          <UiButton v-else @click="handleUpdateEnemy(createDefaultEnemy(100))">使用默认目标（Lv.100）</UiButton>
         </div>
       </template>
     </WorkbenchDialog>

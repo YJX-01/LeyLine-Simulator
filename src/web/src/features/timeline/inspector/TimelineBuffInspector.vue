@@ -17,6 +17,9 @@ import {
 import CalculatorChoiceCard from '../../../entities/combat/ui/CalculatorChoiceCard.vue';
 import DisclosureHeading from '../../../shared/ui/DisclosureHeading.vue';
 import GameIcon from '../../../shared/ui/GameIcon.vue';
+import UiButton from '../../../shared/ui/UiButton.vue';
+import UiField from '../../../shared/ui/UiField.vue';
+import UiPanel from '../../../shared/ui/UiPanel.vue';
 
 const props = withDefaults(defineProps<{
   inspection: TimelineBuffInspection;
@@ -203,10 +206,10 @@ function updateRevisionValue(instanceId: string, unit: Extract<Value, { kind: 'q
 </script>
 
 <template>
-  <div class="buff-inspector-stack">
+  <div class="ui-stack" data-gap="md">
     <!-- 1. 增益信息 -->
-    <section class="library-section buff-info-card" :aria-labelledby="`${idPrefix}-info-title`">
-      <header class="inspector-section-head">
+    <UiPanel surface="raised" class="buff-info-card" :aria-labelledby="`${idPrefix}-info-title`">
+      <template #header>
         <DisclosureHeading
           title="增益信息"
           :title-id="`${idPrefix}-info-title`"
@@ -214,13 +217,12 @@ function updateRevisionValue(instanceId: string, unit: Extract<Value, { kind: 'q
           :expanded="infoExpanded"
           @toggle="infoExpanded = !infoExpanded"
         />
-        <div v-if="inspection.canToggleDisable || (inspection.bar.meta.parentId && inspection.bar.recordId)" class="inspector-section-actions">
-          <button
+        <div v-if="inspection.canToggleDisable || (inspection.bar.meta.parentId && inspection.bar.recordId)" class="ui-cluster" data-gap="sm">
+          <UiButton
             v-if="inspection.canToggleDisable"
-            type="button"
-            class="ui-action soft buff-head-btn"
-            data-size="sm"
-            :data-accent="inspection.bar.disabled ? 'anemo' : 'pyro'"
+            variant="soft"
+            :tone="inspection.bar.disabled ? 'primary' : 'danger'"
+            size="sm"
             :disabled="locked"
             @click="toggleRevision(
               inspection.bar.instanceIds,
@@ -229,23 +231,22 @@ function updateRevisionValue(instanceId: string, unit: Extract<Value, { kind: 'q
             )"
           >
             {{ inspection.bar.disabled ? '启用增益' : '禁用增益' }}
-          </button>
-          <button
+          </UiButton>
+          <UiButton
             v-if="inspection.bar.meta.parentId && inspection.bar.recordId"
-            type="button"
-            class="ui-action soft buff-head-btn"
-            data-size="sm"
-            data-accent="hydro"
+            variant="soft"
+            tone="info"
+            size="sm"
             :disabled="locked"
             title="解除与上级的联动，改为独立增益"
             @click="ungroupBuff"
           >
             移出组
-          </button>
+          </UiButton>
         </div>
-      </header>
+      </template>
 
-      <div :id="`${idPrefix}-info-body`" v-show="infoExpanded" class="inspector-section-body">
+      <div :id="`${idPrefix}-info-body`" v-show="infoExpanded" class="ui-stack" data-gap="md">
         <div class="buff-card-shell" :class="{ chosen: !inspection.bar.disabled, muted: inspection.bar.disabled }">
           <CalculatorChoiceCard
             :name="inspection.card.name"
@@ -291,17 +292,17 @@ function updateRevisionValue(instanceId: string, unit: Extract<Value, { kind: 'q
         </div>
 
         <div v-if="metaItems.length" class="inspector-meta-grid">
-          <div v-for="item in metaItems" :key="item.label" class="inspector-meta-item">
+          <div v-for="item in metaItems" :key="item.label" class="inspector-meta-item ui-tabular">
             <span>{{ item.label }}</span>
             <strong>{{ item.value }}</strong>
           </div>
         </div>
       </div>
-    </section>
+    </UiPanel>
 
     <!-- 2. 时间轴记录（与伤害/动作浮窗统一版式并排第二） -->
-    <section class="library-section timeline-record-section" :aria-labelledby="`${idPrefix}-timeline-title`">
-      <header class="inspector-section-head">
+    <UiPanel surface="raised" class="timeline-record-section" :aria-labelledby="`${idPrefix}-timeline-title`">
+      <template #header>
         <DisclosureHeading
           title="时间轴记录"
           :title-id="`${idPrefix}-timeline-title`"
@@ -309,141 +310,153 @@ function updateRevisionValue(instanceId: string, unit: Extract<Value, { kind: 'q
           :expanded="timelineExpanded"
           @toggle="timelineExpanded = !timelineExpanded"
         />
-      </header>
-      <div :id="`${idPrefix}-timeline-body`" v-show="timelineExpanded" class="inspector-section-body">
+      </template>
+      <div :id="`${idPrefix}-timeline-body`" v-show="timelineExpanded" class="ui-stack" data-gap="md">
         <fieldset v-if="hasEditControls" class="buff-edit-fields" :disabled="locked">
-      <legend class="sr-only">状态与区间控制</legend>
+          <legend class="sr-only">状态与区间控制</legend>
 
-      <div v-if="isConfirmedEditable" class="buff-time-grid">
-        <label>
-          开始时刻（{{ unitName }}）
-          <input
-            class="axis-compact-input"
-            type="number"
-            min="0"
-            :max="timeMax"
-            :step="timeStep"
-            :aria-label="`增益开始时刻（${unitName}）`"
-            :value="formattedStart"
-            @change="updateBuffStart"
-          >
-        </label>
-        <label>
-          结束时刻（{{ unitName }}）
-          <input
-            class="axis-compact-input"
-            type="number"
-            :min="minEndInput"
-            :max="timeMax"
-            :step="timeStep"
-            :aria-label="`增益结束时刻（${unitName}）`"
-            :value="formattedEnd"
-            @change="updateBuffEnd"
-          >
-        </label>
-        <label>
-          持续时长（{{ unitName }}）
-          <input
-            class="axis-compact-input"
-            type="number"
-            :min="minPositive"
-            :max="timeMax"
-            :step="timeStep"
-            :aria-label="`增益持续时长（${unitName}）`"
-            :value="formattedDuration"
-            @change="updateBuffDuration"
-          >
-        </label>
-      </div>
-
-      <div v-if="hasSecondaryControls" class="buff-params-grid">
-        <label v-if="isConfirmedEditable && inspection.stackSpec">
-          {{ inspection.stackSpec.label }}（0 ~ {{ inspection.stackSpec.max }}）
-          <input
-            class="axis-compact-input"
-            type="number"
-            min="0"
-            :max="inspection.stackSpec.max"
-            step="1"
-            aria-label="增益层数"
-            :value="inspection.stackSpec.value"
-            @change="updateBuffStack(inspection.stackSpec.key, inspection.stackSpec.max, $event)"
-          >
-        </label>
-
-        <label v-if="isConfirmedEditable && activeRecipientSpec">
-          {{ activeRecipientSpec.label }}
-          <select
-            class="axis-compact-select"
-            :aria-label="activeRecipientSpec.label"
-            :value="activeRecipientSpec.recipientId"
-            @change="updateBuffRecipient"
-          >
-            <option v-for="cand in activeRecipientSpec.candidates" :key="cand.id" :value="cand.id">
-              {{ cand.name }}
-            </option>
-          </select>
-        </label>
-
-        <div v-if="activeRecipientSpec?.canSplit && isConfirmedEditable" class="buff-inline-field">
-          <label class="buff-inline-label" :for="splitSelectId">拆出后半段给</label>
-          <div class="buff-inline-control">
-            <select
-              :id="splitSelectId"
-              v-model="splitTargetId"
-              class="axis-compact-select"
-              aria-label="拆分目标队员"
-            >
-              <option
-                v-for="cand in activeRecipientSpec.candidates"
-                :key="`split-${cand.id}`"
-                :value="cand.id"
+          <div v-if="isConfirmedEditable" class="buff-time-grid">
+            <UiField :for-id="`${idPrefix}-start`" :label="`开始时刻（${unitName}）`">
+              <input
+                :id="`${idPrefix}-start`"
+                class="axis-compact-input"
+                type="number"
+                min="0"
+                :max="timeMax"
+                :step="timeStep"
+                :aria-label="`增益开始时刻（${unitName}）`"
+                :value="formattedStart"
+                @change="updateBuffStart"
               >
-                {{ cand.name }}
-              </option>
-            </select>
-            <button
-              type="button"
-              class="ui-action soft"
-              data-size="md"
-              data-accent="anemo"
-              title="从当前区间中点拆分为两段，后半段归属所选队员"
-              @click="splitBuffToTeammate"
-            >
-              拆段
-            </button>
+            </UiField>
+            <UiField :for-id="`${idPrefix}-end`" :label="`结束时刻（${unitName}）`">
+              <input
+                :id="`${idPrefix}-end`"
+                class="axis-compact-input"
+                type="number"
+                :min="minEndInput"
+                :max="timeMax"
+                :step="timeStep"
+                :aria-label="`增益结束时刻（${unitName}）`"
+                :value="formattedEnd"
+                @change="updateBuffEnd"
+              >
+            </UiField>
+            <UiField :for-id="`${idPrefix}-duration`" :label="`持续时长（${unitName}）`">
+              <input
+                :id="`${idPrefix}-duration`"
+                class="axis-compact-input"
+                type="number"
+                :min="minPositive"
+                :max="timeMax"
+                :step="timeStep"
+                :aria-label="`增益持续时长（${unitName}）`"
+                :value="formattedDuration"
+                @change="updateBuffDuration"
+              >
+            </UiField>
           </div>
-        </div>
 
-        <div v-if="inspection.revisionSpec" class="buff-inline-field">
-          <label class="buff-inline-label" :for="revisionInputId">数值覆写（留空按规则）</label>
-          <div class="buff-inline-control">
-            <input
-              :id="revisionInputId"
-              class="axis-compact-input"
-              type="number"
-              step="any"
-              placeholder="规则默认"
-              aria-label="效果修订数值"
-              :value="inspection.revisionSpec.currentValue ?? ''"
-              @change="updateRevisionValue(inspection.revisionSpec.instanceId, inspection.revisionSpec.unit, $event)"
+          <div v-if="hasSecondaryControls" class="buff-params-grid">
+            <UiField
+              v-if="isConfirmedEditable && inspection.stackSpec"
+              :for-id="`${idPrefix}-stack`"
+              :label="`${inspection.stackSpec.label}（0 ~ ${inspection.stackSpec.max}）`"
             >
-            <button
-              v-if="inspection.revisionSpec.currentValue !== undefined"
-              type="button"
-              class="ui-action soft"
-              data-size="md"
-              data-accent="hydro"
-              @click="emit('buff-edit', { kind: 'set-revision-value', instanceId: inspection.revisionSpec.instanceId, value: null })"
+              <input
+                :id="`${idPrefix}-stack`"
+                class="axis-compact-input"
+                type="number"
+                min="0"
+                :max="inspection.stackSpec.max"
+                step="1"
+                aria-label="增益层数"
+                :value="inspection.stackSpec.value"
+                @change="updateBuffStack(inspection.stackSpec.key, inspection.stackSpec.max, $event)"
+              >
+            </UiField>
+
+            <UiField
+              v-if="isConfirmedEditable && activeRecipientSpec"
+              :for-id="`${idPrefix}-recipient`"
+              :label="activeRecipientSpec.label"
             >
-              清除覆写
-            </button>
+              <select
+                :id="`${idPrefix}-recipient`"
+                class="axis-compact-select"
+                :aria-label="activeRecipientSpec.label"
+                :value="activeRecipientSpec.recipientId"
+                @change="updateBuffRecipient"
+              >
+                <option v-for="cand in activeRecipientSpec.candidates" :key="cand.id" :value="cand.id">
+                  {{ cand.name }}
+                </option>
+              </select>
+            </UiField>
+
+            <UiField
+              v-if="activeRecipientSpec?.canSplit && isConfirmedEditable"
+              :for-id="splitSelectId"
+              label="拆出后半段给"
+            >
+              <div class="buff-inline-control">
+                <select
+                  :id="splitSelectId"
+                  v-model="splitTargetId"
+                  class="axis-compact-select"
+                  aria-label="拆分目标队员"
+                >
+                  <option
+                    v-for="cand in activeRecipientSpec.candidates"
+                    :key="`split-${cand.id}`"
+                    :value="cand.id"
+                  >
+                    {{ cand.name }}
+                  </option>
+                </select>
+                <UiButton
+                  variant="soft"
+                  tone="primary"
+                  size="md"
+                  title="从当前区间中点拆分为两段，后半段归属所选队员"
+                  @click="splitBuffToTeammate"
+                >
+                  拆段
+                </UiButton>
+              </div>
+            </UiField>
+
+            <UiField
+              v-if="inspection.revisionSpec"
+              :for-id="revisionInputId"
+              label="数值覆写（留空按规则）"
+            >
+              <div class="buff-inline-control">
+                <input
+                  :id="revisionInputId"
+                  class="axis-compact-input"
+                  type="number"
+                  step="any"
+                  placeholder="规则默认"
+                  aria-label="效果修订数值"
+                  :value="inspection.revisionSpec.currentValue ?? ''"
+                  @change="updateRevisionValue(inspection.revisionSpec.instanceId, inspection.revisionSpec.unit, $event)"
+                >
+                <UiButton
+                  v-if="inspection.revisionSpec.currentValue !== undefined"
+                  variant="soft"
+                  tone="info"
+                  size="md"
+                  @click="emit('buff-edit', { kind: 'set-revision-value', instanceId: inspection.revisionSpec.instanceId, value: null })"
+                >
+                  清除覆写
+                </UiButton>
+              </div>
+            </UiField>
           </div>
-        </div>
-      </div>
         </fieldset>
         <span v-else class="axis-muted">常驻增益随全轴自动生效，无独立时间区间参数。</span>
       </div>
-    </section>
+    </UiPanel>
   </div>
 </template>

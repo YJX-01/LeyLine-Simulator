@@ -214,7 +214,7 @@ defineExpose({ hasPreview, canConfirm, confirmLabel, confirmText, confirm, busy 
       </UiButton>
     </div>
     <p v-if="busy" role="status">正在检查文件…</p>
-    <div v-if="preview" class="ui-stack import-preview" data-gap="xl" aria-label="莫娜导入预览">
+    <div v-if="preview" class="ui-stack" data-gap="xl" aria-label="莫娜导入预览">
       <div ref="previewSummary" class="preview-counts" role="status" tabindex="-1" aria-label="导入结果汇总">
         <div v-for="item in summary" :key="item.label" :data-tone="item.count ? item.tone : 'neutral'">
           <strong>{{ item.label }} {{ item.count }} 件</strong>

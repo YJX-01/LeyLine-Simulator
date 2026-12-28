@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue';
 import { useDetailsDropdown } from './use-details-dropdown';
 import GameIcon from './GameIcon.vue';
+import UiButton from './UiButton.vue';
 
 const props = defineProps<{
   modelValue: string[];
@@ -81,8 +82,8 @@ function toggle(id: string) {
         <p v-if="!options.length">没有匹配项</p>
       </div>
       <div class="picker-actions">
-        <button class="ui-action soft" data-size="md" @click="emit('update:modelValue', [])">清除</button>
-        <button class="ui-action" data-size="md" @click="closeDropdown()">完成选择</button>
+        <UiButton variant="soft" size="md" @click="emit('update:modelValue', [])">清除</UiButton>
+        <UiButton size="md" @click="closeDropdown()">完成选择</UiButton>
       </div>
     </div>
   </details>

@@ -2,6 +2,8 @@
 import type { ProjectedEnergyPoint } from '@leyline/engine';
 import { computed } from 'vue';
 import type { Element } from '@leyline/schema';
+import type { CardTone } from '../../../entities/combat';
+import type { UiCategory } from '../../../shared/ui/ui-types';
 import {
   buffBarDisplayLabel,
   buffBarScopeBadge,
@@ -65,12 +67,26 @@ const canEditBar = (bar: ProjectedBuffBar) => isBuffBarEditable(bar, props.locke
 const isBarPending = (bar: ProjectedBuffBar) => isBuffBarPending(bar);
 const scopeBadge = (bar: ProjectedBuffBar) => buffBarScopeBadge(bar);
 const barDisplayLabel = (bar: ProjectedBuffBar) => buffBarDisplayLabel(bar);
-function barTone(bar: ProjectedBuffBar): string {
-  if (bar.scope === 'target') return 'pyro';
-  if (bar.category === 'character' || bar.category === 'resonance') return 'anemo';
-  if (bar.category === 'weapon' || bar.category === 'gleam') return 'hydro';
-  if (bar.category === 'scene') return 'electro';
-  return 'geo';
+const TONE_TO_CATEGORY: Record<Exclude<CardTone, 'neutral'>, UiCategory> = {
+  anemo: 'cat-1',
+  hydro: 'cat-2',
+  pyro: 'cat-3',
+  electro: 'cat-4',
+  geo: 'cat-5',
+  dendro: 'cat-6',
+  cryo: 'cat-7',
+};
+
+function toCategory(tone: CardTone): UiCategory | undefined {
+  return tone === 'neutral' ? undefined : TONE_TO_CATEGORY[tone];
+}
+
+function barCategory(bar: ProjectedBuffBar): UiCategory {
+  if (bar.scope === 'target') return 'cat-3';
+  if (bar.category === 'character' || bar.category === 'resonance') return 'cat-1';
+  if (bar.category === 'weapon' || bar.category === 'gleam') return 'cat-2';
+  if (bar.category === 'scene') return 'cat-4';
+  return 'cat-5';
 }
 const buffTooltip = (bar: ProjectedBuffBar) =>
   formatBuffBarTooltip(bar, barRange(bar), props.locked, props.timeUnit, props.fps);
@@ -142,6 +158,7 @@ const energyConnectorsV = computed(() =>
     <svg
       v-if="energyPolylineH || energyConnectorsH.length"
       class="energy-svg h-energy-svg"
+      :data-element="element"
       :style="{ width: `${lengthPx}px` }"
       :viewBox="`0 0 ${lengthPx} 46`"
       preserveAspectRatio="none"
@@ -154,7 +171,7 @@ const energyConnectorsV = computed(() =>
         y1="23"
         :x2="conn.x2"
         y2="23"
-        :stroke="`var(--element-${element}-deep)`"
+        stroke="var(--el-deep)"
         stroke-width="1.5"
         stroke-dasharray="4 3"
         opacity="0.7"
@@ -162,7 +179,7 @@ const energyConnectorsV = computed(() =>
       <polyline
         v-if="energyPolylineH"
         fill="none"
-        :stroke="`var(--element-${element}-primary)`"
+        stroke="var(--el-primary)"
         stroke-width="2"
         :points="energyPolylineH"
       />
@@ -181,21 +198,17 @@ const energyConnectorsV = computed(() =>
       v-for="bar in buffs"
       :key="bar.id"
       class="buff-bar interactive"
-      :class="[
-        `cat-${bar.category}`,
-        `scope-${bar.scope}`,
-        {
-          disabled: bar.disabled,
-          permanent: bar.meta.permanent,
-          unconfirmed: isBarPending(bar),
-          selected: isBuffSelected(bar),
-          editable: canEditBar(bar),
-          locked,
-          compact: buffSpanPx(bar) < 64,
-          micro: buffSpanPx(bar) < 22,
-        },
-      ]"
-      :data-tone="barTone(bar)"
+      :class="{
+        disabled: bar.disabled,
+        permanent: bar.meta.permanent,
+        unconfirmed: isBarPending(bar),
+        selected: isBuffSelected(bar),
+        editable: canEditBar(bar),
+        locked,
+        compact: buffSpanPx(bar) < 64,
+        micro: buffSpanPx(bar) < 22,
+      }"
+      :data-category="barCategory(bar)"
       :data-buff-id="bar.id"
       :data-buff-scope="bar.scope"
       :data-buff-permanent="bar.meta.permanent ? 'true' : undefined"
@@ -230,8 +243,8 @@ const energyConnectorsV = computed(() =>
       <span
         v-if="scopeBadge(bar)"
         class="buff-badge scope-tag"
-        :class="`scope-tone-${scopeBadge(bar)!.tone}`"
-        :data-tone="scopeBadge(bar)!.tone"
+        :data-category="toCategory(scopeBadge(bar)!.tone)"
+        :data-tone="scopeBadge(bar)!.tone === 'neutral' ? 'neutral' : undefined"
         data-ui-badge="mini"
       >{{ scopeBadge(bar)!.label }}</span>
       <span class="buff-label">{{ barDisplayLabel(bar) }}</span>
@@ -251,6 +264,7 @@ const energyConnectorsV = computed(() =>
     <svg
       v-if="energyPolylineV || energyConnectorsV.length"
       class="energy-svg v-energy-svg"
+      :data-element="element"
       :style="{ height: `${lengthPx}px` }"
       :viewBox="`0 0 ${Math.max(40, colWidthPx)} ${lengthPx}`"
       preserveAspectRatio="none"
@@ -263,7 +277,7 @@ const energyConnectorsV = computed(() =>
         :y1="conn.y1"
         x2="28"
         :y2="conn.y2"
-        :stroke="`var(--element-${element}-deep)`"
+        stroke="var(--el-deep)"
         stroke-width="1.5"
         stroke-dasharray="4 3"
         opacity="0.7"
@@ -271,7 +285,7 @@ const energyConnectorsV = computed(() =>
       <polyline
         v-if="energyPolylineV"
         fill="none"
-        :stroke="`var(--element-${element}-primary)`"
+        stroke="var(--el-primary)"
         stroke-width="2"
         :points="energyPolylineV"
       />
@@ -290,21 +304,17 @@ const energyConnectorsV = computed(() =>
       v-for="bar in buffs"
       :key="bar.id"
       class="buff-strip-v interactive"
-      :class="[
-        `cat-${bar.category}`,
-        `scope-${bar.scope}`,
-        {
-          disabled: bar.disabled,
-          permanent: bar.meta.permanent,
-          unconfirmed: isBarPending(bar),
-          selected: isBuffSelected(bar),
-          editable: canEditBar(bar),
-          locked,
-          compact: buffSpanPx(bar) < 44,
-          micro: buffSpanPx(bar) < 22,
-        },
-      ]"
-      :data-tone="barTone(bar)"
+      :class="{
+        disabled: bar.disabled,
+        permanent: bar.meta.permanent,
+        unconfirmed: isBarPending(bar),
+        selected: isBuffSelected(bar),
+        editable: canEditBar(bar),
+        locked,
+        compact: buffSpanPx(bar) < 44,
+        micro: buffSpanPx(bar) < 22,
+      }"
+      :data-category="barCategory(bar)"
       :data-buff-id="bar.id"
       :data-buff-scope="bar.scope"
       :data-buff-permanent="bar.meta.permanent ? 'true' : undefined"
@@ -339,8 +349,8 @@ const energyConnectorsV = computed(() =>
       <span
         v-if="scopeBadge(bar)"
         class="buff-badge scope-tag v-buff-scope"
-        :class="`scope-tone-${scopeBadge(bar)!.tone}`"
-        :data-tone="scopeBadge(bar)!.tone"
+        :data-category="toCategory(scopeBadge(bar)!.tone)"
+        :data-tone="scopeBadge(bar)!.tone === 'neutral' ? 'neutral' : undefined"
         data-ui-badge="mini"
       >{{ scopeBadge(bar)!.label }}</span>
       <span class="v-buff-label">{{ barDisplayLabel(bar) }}</span>

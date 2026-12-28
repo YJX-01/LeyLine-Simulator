@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { ref, useId, watch } from 'vue';
 import {
   DEFAULT_PRACTICAL_DELAYS_MS,
   HUMAN_FAST_DELAYS_MS,
@@ -9,6 +9,8 @@ import {
   type TimingMode,
 } from '@leyline/schema';
 import ChoiceGroup from '../../../shared/ui/ChoiceGroup.vue';
+import UiButton from '../../../shared/ui/UiButton.vue';
+import UiField from '../../../shared/ui/UiField.vue';
 import WorkbenchDialog from '../../../shared/ui/WorkbenchDialog.vue';
 import TimelineShortcutEditor from '../../../entities/project/ui/TimelineShortcutEditor.vue';
 
@@ -29,6 +31,7 @@ const emit = defineEmits<{
   close: [];
 }>();
 
+const delayIdPrefix = useId();
 const activeTab = ref<'delay' | 'shortcuts'>(props.initialTab);
 watch(() => props.initialTab, next => { activeTab.value = next; });
 
@@ -103,7 +106,7 @@ function handleSaveDefault() {
 
 <template>
   <WorkbenchDialog title="时间轴设置" :size="activeTab === 'shortcuts' ? undefined : 'filter'" sticky-footer @close="emit('close')">
-    <div class="tl-settings-dialog settings-shell">
+    <div class="tl-settings-dialog ui-stack">
       <ChoiceGroup
         joined
         small
@@ -115,8 +118,8 @@ function handleSaveDefault() {
         @update:model-value="activeTab = $event as 'delay' | 'shortcuts'"
       />
 
-      <div v-if="activeTab === 'delay'" class="timing-body">
-        <div class="ui-panel-head timing-row">
+      <div v-if="activeTab === 'delay'" class="timing-body ui-stack">
+        <div class="ui-split">
           <span class="timing-label">延迟模式</span>
           <ChoiceGroup
             joined
@@ -129,20 +132,26 @@ function handleSaveDefault() {
           />
         </div>
 
-        <div class="ui-panel-head timing-row">
+        <div class="ui-split">
           <span class="timing-label">预设模板</span>
-          <div class="ui-control-row preset-strip">
-            <button type="button" class="ui-action soft" data-size="md" @click="applyPreset('optimal')">理论 0ms</button>
-            <button type="button" class="ui-action soft" data-size="md" data-accent="hydro" @click="applyPreset('standard')">常规实战</button>
-            <button type="button" class="ui-action soft" data-size="md" data-accent="anemo" @click="applyPreset('fast')">紧凑手操</button>
-            <button type="button" class="ui-action soft" data-size="md" @click="loadLocalDefault">本地默认</button>
+          <div class="ui-cluster preset-strip" data-gap="sm">
+            <UiButton variant="soft" size="md" @click="applyPreset('optimal')">理论 0ms</UiButton>
+            <UiButton variant="soft" size="md" tone="info" @click="applyPreset('standard')">常规实战</UiButton>
+            <UiButton variant="soft" size="md" tone="primary" @click="applyPreset('fast')">紧凑手操</UiButton>
+            <UiButton variant="soft" size="md" @click="loadLocalDefault">本地默认</UiButton>
           </div>
         </div>
 
         <div class="delay-grid" :class="{ muted: draft.mode === 'optimal' }">
-          <label v-for="field in delayFields" :key="field.key" class="ui-field-group delay-field">
-            <span>{{ field.label }} (ms)</span>
+          <UiField
+            v-for="field in delayFields"
+            :key="field.key"
+            :label="`${field.label} (ms)`"
+            :for-id="`${delayIdPrefix}-${field.key}`"
+            class="delay-field"
+          >
             <input
+              :id="`${delayIdPrefix}-${field.key}`"
               type="number"
               min="0"
               max="5000"
@@ -151,10 +160,10 @@ function handleSaveDefault() {
               :value="draft.mode === 'optimal' ? 0 : draft.delaysMs[field.key]"
               @change="updateDelay(field.key, $event)"
             >
-          </label>
+          </UiField>
         </div>
 
-        <div class="ui-section-stack option-checks">
+        <div class="ui-stack option-checks" data-gap="sm">
           <label class="check-item" title="普攻连段（N→N 与 N→C）不额外叠加动作延迟">
             <input v-model="draft.inputBufferExemptions" type="checkbox">
             <span>启用普攻连段缓冲豁免</span>
@@ -168,33 +177,30 @@ function handleSaveDefault() {
     </div>
 
     <template #footer>
-      <div v-if="activeTab === 'delay'" class="ui-panel-head tl-settings-dialog-foot settings-foot">
+      <div v-if="activeTab === 'delay'" class="ui-split tl-settings-dialog-foot">
         <span class="foot-note">{{ hasProjectTiming ? '当前轴已保存独立延迟' : '当前轴沿用默认延迟' }}</span>
-        <div class="ui-control-row foot-actions">
-          <button type="button" class="ui-action soft" data-size="md" @click="handleResetDefault">重置默认</button>
-          <button type="button" class="ui-action soft" data-size="md" data-accent="hydro" @click="handleSaveDefault">设为默认并应用</button>
-          <button type="button" class="ui-action" data-size="md" data-accent="anemo" @click="handleSaveProject">保存到当前轴</button>
+        <div class="ui-cluster foot-actions">
+          <UiButton variant="soft" size="md" @click="handleResetDefault">重置默认</UiButton>
+          <UiButton variant="soft" size="md" tone="info" @click="handleSaveDefault">设为默认并应用</UiButton>
+          <UiButton size="md" tone="primary" @click="handleSaveProject">保存到当前轴</UiButton>
         </div>
       </div>
-      <div v-else class="ui-panel-head tl-settings-dialog-foot settings-foot shortcuts-foot">
-        <button
-          type="button"
-          class="ui-action soft"
-          data-size="md"
-          data-accent="hydro"
+      <div v-else class="ui-cluster tl-settings-dialog-foot" data-justify="end">
+        <UiButton
+          variant="soft"
+          size="md"
+          tone="info"
           @click="emit('open-app-settings')"
         >
           前往设置页
-        </button>
-        <button
-          type="button"
-          class="ui-action"
-          data-size="md"
-          data-accent="anemo"
+        </UiButton>
+        <UiButton
+          size="md"
+          tone="primary"
           @click="emit('close')"
         >
           完成
-        </button>
+        </UiButton>
       </div>
     </template>
   </WorkbenchDialog>

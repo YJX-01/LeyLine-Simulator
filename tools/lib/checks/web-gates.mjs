@@ -54,18 +54,20 @@ const CSS_IMPORT_PATTERN = /(?:^\s*import\s+(?:[^;\r\n]*?\s+from\s+)?['"]([^'"]+
 const DOMAIN_CSS_SPEC_PATTERN = /(?:^|\/)domain-[^/]+\.css$/;
 const LEGACY_DATA_ACCENT_PATTERN = /(?<![a-zA-Z0-9_-])data-accent(?![a-zA-Z0-9_-])/g;
 const LEGACY_TONE_CLASS_PATTERN = /(?<![a-zA-Z0-9_-])tone-(?:anemo|geo|electro|dendro|hydro|pyro|cryo|neutral)(?![a-zA-Z0-9_-])|\btone-\$\{/g;
+const LEGACY_ELEMENT_DATA_TONE_PATTERN = /data-tone\s*=\s*['"](?:anemo|geo|electro|dendro|hydro|pyro|cryo)['"]/g;
 const RAW_NEUTRAL_VAR_PATTERN = /var\(\s*--neutral-/g;
 const RAW_ELEMENT_VAR_PATTERN = /var\(\s*--element-/g;
 const DAMAGE_ELEMENT_SELECTOR_PATTERN = /\[data-damage-(?:element|reaction-glow)\b/;
 const MAX_UNIQUE_COLOR_MIX_RECIPES = 25;
-// M4 ratchet ceilings — final milestone M5 drops all remaining counts to 0
-const MAX_DOMAIN_CSS_FILES = 1;
+// Permanent final CSS governance gates (locked at 0 in M5)
+const MAX_DOMAIN_CSS_FILES = 0;
 const MAX_SHARED_DOMAIN_CSS_IMPORTS = 0;
-const MAX_COMPONENT_CSS_IMPORTS = 1;
-const MAX_LEGACY_DATA_ACCENT = 50;
-const MAX_LEGACY_TONE_CLASSES = 2;
-const MAX_RAW_NEUTRAL_IN_NON_TOKENS_CSS = 3;
-const MAX_RAW_ELEMENT_IN_NON_TOKENS_CSS = 82;
+const MAX_COMPONENT_CSS_IMPORTS = 0;
+const MAX_LEGACY_DATA_ACCENT = 0;
+const MAX_LEGACY_TONE_CLASSES = 0;
+const MAX_LEGACY_ELEMENT_DATA_TONE = 0;
+const MAX_RAW_NEUTRAL_IN_NON_TOKENS_CSS = 0;
+const MAX_RAW_ELEMENT_IN_NON_TOKENS_CSS = 0;
 
 const internalStateMap = new WeakMap();
 
@@ -180,6 +182,7 @@ export function createWebStyleState() {
     componentCssImports: 0,
     legacyDataAccentCount: 0,
     legacyToneClassCount: 0,
+    legacyElementDataToneCount: 0,
     rawNeutralInNonTokensCss: 0,
     rawElementInNonTokensCss: 0,
   };
@@ -396,14 +399,15 @@ export function checkWebCssFile(cssPath, cssContent, webStyleState, fail) {
       internal.panelPrimitives.add(match[1]);
     }
   }
+  webStyleState.legacyDataAccentCount += strippedCss.match(LEGACY_DATA_ACCENT_PATTERN)?.length ?? 0;
+  webStyleState.legacyToneClassCount += strippedCss.match(LEGACY_TONE_CLASS_PATTERN)?.length ?? 0;
+  webStyleState.legacyElementDataToneCount += strippedCss.match(LEGACY_ELEMENT_DATA_TONE_PATTERN)?.length ?? 0;
   if (cssPath !== TOKENS_CSS_PATH) {
     const tokenScanCss = cssPath === PRIMITIVES_CSS_PATH
       ? stripDamageElementBlocks(strippedCss)
       : strippedCss;
     webStyleState.rawNeutralInNonTokensCss += tokenScanCss.match(RAW_NEUTRAL_VAR_PATTERN)?.length ?? 0;
     webStyleState.rawElementInNonTokensCss += tokenScanCss.match(RAW_ELEMENT_VAR_PATTERN)?.length ?? 0;
-    webStyleState.legacyDataAccentCount += strippedCss.match(LEGACY_DATA_ACCENT_PATTERN)?.length ?? 0;
-    webStyleState.legacyToneClassCount += strippedCss.match(LEGACY_TONE_CLASS_PATTERN)?.length ?? 0;
   }
   const colorMixes = extractColorMixRecipes(strippedCss);
   webStyleState.totalColorMixCount += colorMixes.length;
@@ -423,6 +427,7 @@ export function finalizeWebStyleGates(fileContents, webStyleState, fail) {
     webSourceTexts.push(stripped);
     webStyleState.legacyDataAccentCount += stripped.match(LEGACY_DATA_ACCENT_PATTERN)?.length ?? 0;
     webStyleState.legacyToneClassCount += stripped.match(LEGACY_TONE_CLASS_PATTERN)?.length ?? 0;
+    webStyleState.legacyElementDataToneCount += stripped.match(LEGACY_ELEMENT_DATA_TONE_PATTERN)?.length ?? 0;
     const cssSpecs = [...stripped.matchAll(CSS_IMPORT_PATTERN)].map(match => match[1] ?? match[2]);
     if (cssSpecs.length > 0 && path !== MAIN_TS_PATH) {
       webStyleState.componentCssImports += 1;
@@ -482,6 +487,13 @@ export function finalizeWebStyleGates(fileContents, webStyleState, fail) {
       WEB_SRC_PREFIX,
       `legacy .tone-* class occurrences increased to ${webStyleState.legacyToneClassCount} `
       + `(ceiling ${MAX_LEGACY_TONE_CLASSES}); use semantic data-tone`,
+    );
+  }
+  if (webStyleState.legacyElementDataToneCount > MAX_LEGACY_ELEMENT_DATA_TONE) {
+    fail(
+      WEB_SRC_PREFIX,
+      `element-named data-tone occurrences increased to ${webStyleState.legacyElementDataToneCount} `
+      + `(ceiling ${MAX_LEGACY_ELEMENT_DATA_TONE}); use semantic data-tone, data-element, or data-category`,
     );
   }
   if (webStyleState.rawNeutralInNonTokensCss > MAX_RAW_NEUTRAL_IN_NON_TOKENS_CSS) {

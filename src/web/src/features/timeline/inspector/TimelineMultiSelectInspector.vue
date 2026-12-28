@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { resolveDamageRecordIdsInRange, resolveSelectedDamageRecordIds } from '@leyline/engine';
-import { computed, ref, watch } from 'vue';
+import { computed, ref, useId, watch } from 'vue';
 import type { EvaluationResult, Project } from '@leyline/schema';
 import { formatExpected } from '../../../entities/combat';
 import {
@@ -14,6 +14,11 @@ import {
   type TimeUnit,
 } from '../../../entities/project/timeline';
 import type { TimelineTimeRange } from '../../../entities/project/timeline';
+import UiBanner from '../../../shared/ui/UiBanner.vue';
+import UiButton from '../../../shared/ui/UiButton.vue';
+import UiCard from '../../../shared/ui/UiCard.vue';
+import UiField from '../../../shared/ui/UiField.vue';
+import UiPanel from '../../../shared/ui/UiPanel.vue';
 
 const props = withDefaults(defineProps<{
   mode?: 'selection' | 'time-range';
@@ -47,6 +52,7 @@ const emit = defineEmits<{
   'clear-time-range': [];
 }>();
 
+const shiftInputId = useId();
 const shiftStepMs = ref(100);
 const unitName = computed(() => timeUnitLabel(props.timeUnit));
 const stepAttr = computed(() => cursorInputStep(props.timeUnit));
@@ -106,46 +112,50 @@ function shiftBy(sign: -1 | 1) {
 </script>
 
 <template>
-  <div class="multi-inspector-stack">
-    <section v-if="mode === 'time-range' || hasDamages" class="ui-panel-section selection-summary-card" aria-label="选区伤害汇总">
-      <div v-if="mode === 'time-range' && rangeSpanLabel" class="ui-panel-head range-head-row">
-        <span class="range-text">{{ rangeSpanLabel }}</span>
-        <div class="ui-control-row range-head-actions">
-          <button
+  <div class="ui-stack" data-gap="md">
+    <UiPanel
+      v-if="mode === 'time-range' || hasDamages"
+      as="section"
+      surface="base"
+      class="selection-summary-card"
+      aria-label="选区伤害汇总"
+    >
+      <div v-if="mode === 'time-range' && rangeSpanLabel" class="ui-split" data-gap="sm">
+        <span class="range-text ui-tabular">{{ rangeSpanLabel }}</span>
+        <div class="ui-cluster" data-gap="sm">
+          <UiButton
             v-if="hasDamages"
-            type="button"
-            class="ui-action soft"
-            data-size="sm"
-            data-accent="hydro"
+            variant="soft"
+            tone="info"
+            size="sm"
             @click="damageSummary && emit('select-range-damages', damageSummary.recordIds)"
-          >选中伤害</button>
-          <button
-            type="button"
-            class="ui-action soft"
-            data-size="sm"
-            data-accent="pyro"
+          >选中伤害</UiButton>
+          <UiButton
+            variant="soft"
+            tone="danger"
+            size="sm"
             @click="emit('clear-time-range')"
-          >清除区间</button>
+          >清除区间</UiButton>
         </div>
       </div>
 
-      <div v-if="damageSummary && damageSummary.hitCount > 0" class="ui-kpi-grid summary-metrics">
-        <div class="ui-kpi-card metric-cell">
+      <div v-if="damageSummary && damageSummary.hitCount > 0" class="ui-auto-grid summary-metrics" data-gap="sm">
+        <UiCard surface="raised" padding="sm" class="metric-cell ui-tabular">
           <span>期望总伤</span>
           <strong>{{ damageSummary.knownCount > 0 ? formatExpected(damageSummary.totalExpectedDamage) : '—' }}</strong>
-        </div>
-        <div class="ui-kpi-card metric-cell">
+        </UiCard>
+        <UiCard surface="raised" padding="sm" class="metric-cell ui-tabular">
           <span>伤害段数</span>
           <strong>{{ damageSummary.knownCount < damageSummary.hitCount ? `${damageSummary.knownCount}/${damageSummary.hitCount} 段有效` : `${damageSummary.hitCount} 段` }}</strong>
-        </div>
-        <div v-if="damageSummary.dps != null" class="ui-kpi-card metric-cell">
+        </UiCard>
+        <UiCard v-if="damageSummary.dps != null" surface="raised" padding="sm" class="metric-cell ui-tabular">
           <span>{{ mode === 'time-range' ? '区间 DPS' : '跨度 DPS' }}</span>
           <strong>{{ formatExpected(damageSummary.dps) }}/s</strong>
-        </div>
+        </UiCard>
       </div>
-      <p v-else-if="mode === 'time-range'" class="summary-empty">当前区间内没有伤害点</p>
+      <UiBanner v-else-if="mode === 'time-range'" variant="empty" as="p" class="summary-empty">当前区间内没有伤害点</UiBanner>
 
-      <ul v-if="damageSummary && damageSummary.byActor.length > 0" class="ui-plain-list actor-share-list" aria-label="分角色期望占比">
+      <ul v-if="damageSummary && damageSummary.byActor.length > 0" class="ui-plain-list ui-tabular actor-share-list" aria-label="分角色期望占比">
         <li v-for="row in damageSummary.byActor" :key="row.actorId" class="actor-share-row">
           <span class="ui-truncate actor-name">{{ row.actorName }}</span>
           <span class="actor-hits">{{ row.hitCount }} 段</span>
@@ -158,20 +168,20 @@ function shiftBy(sign: -1 | 1) {
       </ul>
 
       <div v-if="hasDamages" class="axis-two-col">
-        <button type="button" class="ui-action" data-size="md" data-accent="anemo" @click="emit('open-analysis', actionPayload)">
+        <UiButton variant="solid" tone="primary" size="md" @click="emit('open-analysis', actionPayload)">
           转到伤害分析
-        </button>
-        <button type="button" class="ui-action soft" data-size="md" data-accent="anemo" @click="emit('open-optimizer', actionPayload)">
+        </UiButton>
+        <UiButton variant="soft" tone="primary" size="md" @click="emit('open-optimizer', actionPayload)">
           转到圣遗物优化
-        </button>
+        </UiButton>
       </div>
-    </section>
+    </UiPanel>
 
     <div v-if="mode === 'selection'" class="axis-dock-grid" :class="`dock-${dock}`">
       <div class="axis-dock-col">
-        <label>
-          平移步长（{{ unitName }}）
+        <UiField :for-id="shiftInputId" :label="`平移步长（${unitName}）`">
           <input
+            :id="shiftInputId"
             v-model="shiftInput"
             class="axis-compact-input"
             type="number"
@@ -179,20 +189,20 @@ function shiftBy(sign: -1 | 1) {
             :step="stepAttr"
             @change="updateShiftInput"
           >
-        </label>
+        </UiField>
         <div class="axis-two-col">
-          <button type="button" class="ui-action soft" data-size="md" data-accent="hydro" @click="shiftBy(-1)">提前</button>
-          <button type="button" class="ui-action soft" data-size="md" data-accent="hydro" @click="shiftBy(1)">延后</button>
+          <UiButton variant="soft" tone="info" size="md" @click="shiftBy(-1)">提前</UiButton>
+          <UiButton variant="soft" tone="info" size="md" @click="shiftBy(1)">延后</UiButton>
         </div>
       </div>
       <div class="axis-dock-col">
         <div v-if="damageCount > 0" class="axis-two-col">
-          <button type="button" class="ui-action soft" data-size="md" @click="emit('batch-target', true)">计入目标</button>
-          <button type="button" class="ui-action soft" data-size="md" @click="emit('batch-target', false)">移出目标</button>
+          <UiButton variant="soft" tone="primary" size="md" @click="emit('batch-target', true)">计入目标</UiButton>
+          <UiButton variant="soft" tone="primary" size="md" @click="emit('batch-target', false)">移出目标</UiButton>
         </div>
         <div class="axis-two-col">
-          <button type="button" class="ui-action soft" data-size="md" @click="emit('batch-clone')">克隆选区</button>
-          <button type="button" class="ui-action soft" data-size="md" data-accent="pyro" @click="emit('batch-delete')">删除选区</button>
+          <UiButton variant="soft" tone="primary" size="md" @click="emit('batch-clone')">克隆选区</UiButton>
+          <UiButton variant="soft" tone="danger" size="md" @click="emit('batch-delete')">删除选区</UiButton>
         </div>
       </div>
     </div>

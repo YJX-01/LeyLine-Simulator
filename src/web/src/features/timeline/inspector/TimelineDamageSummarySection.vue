@@ -32,6 +32,10 @@ import CalculatorEnemySettings from '../../../entities/combat/ui/CalculatorEnemy
 import CalculatorHitConditions from '../../../entities/combat/ui/CalculatorHitConditions.vue';
 import FormulaDrilldown from '../../../shared/ui/FormulaDrilldown.vue';
 import DisclosureHeading from '../../../shared/ui/DisclosureHeading.vue';
+import UiBadge from '../../../shared/ui/UiBadge.vue';
+import UiBanner from '../../../shared/ui/UiBanner.vue';
+import UiButton from '../../../shared/ui/UiButton.vue';
+import UiPanel from '../../../shared/ui/UiPanel.vue';
 import TimelineRecordFormSection from './TimelineRecordFormSection.vue';
 
 const ArtifactDetail = defineAsyncComponent(() => import('../../../entities/account/artifacts/ArtifactDetailDialog.vue'));
@@ -239,8 +243,8 @@ const formatNumber = (value: number | null | undefined) =>
 <template>
   <div class="timeline-damage-calculator">
     <!-- 1. 基础信息（伤害卡 + 生效增益卡 + 本击设定） -->
-    <section class="library-section calculator-basics" :aria-labelledby="`${idPrefix}-basics-title`">
-      <header class="ui-panel-head result-heading">
+    <UiPanel surface="raised" class="calculator-basics" :aria-labelledby="`${idPrefix}-basics-title`">
+      <template #header>
         <DisclosureHeading
           title="基础信息"
           :title-id="`${idPrefix}-basics-title`"
@@ -248,7 +252,7 @@ const formatNumber = (value: number | null | undefined) =>
           :expanded="basicsExpanded"
           @toggle="basicsExpanded = !basicsExpanded"
         />
-      </header>
+      </template>
       <div :id="`${idPrefix}-basics-body`" v-show="basicsExpanded" class="calculator-basics-body">
         <div class="calculator-selections" aria-label="计算选择">
           <div v-if="matchedHitChoice || selected.reactionEvent" class="selection-tile damage-slot readonly-damage-slot" data-density="compact" data-empty="false">
@@ -321,11 +325,11 @@ const formatNumber = (value: number | null | undefined) =>
           />
         </div>
       </div>
-    </section>
+    </UiPanel>
 
     <!-- 2. 时间轴记录（排第二块，与动作/增益浮窗统一） -->
-    <section class="library-section timeline-record-section" :aria-labelledby="`${idPrefix}-timeline-title`">
-      <header class="ui-panel-head result-heading">
+    <UiPanel surface="raised" class="timeline-record-section" :aria-labelledby="`${idPrefix}-timeline-title`">
+      <template #header>
         <DisclosureHeading
           title="时间轴记录"
           :title-id="`${idPrefix}-timeline-title`"
@@ -333,21 +337,27 @@ const formatNumber = (value: number | null | undefined) =>
           :expanded="timelineExpanded"
           @toggle="timelineExpanded = !timelineExpanded"
         />
-        <div class="timeline-record-actions">
-          <span v-if="selectedDerivedParentLabel" class="ui-truncate derived-parent-chip" :title="`所属组合：${selectedDerivedParentLabel}`">
+        <div class="ui-cluster" data-gap="sm">
+          <UiBadge
+            v-if="selectedDerivedParentLabel"
+            tone="neutral"
+            variant="outline"
+            size="sm"
+            class="ui-truncate derived-parent-chip"
+            :title="`所属组合：${selectedDerivedParentLabel}`"
+          >
             {{ selectedDerivedParentLabel }}
-          </span>
-          <button
+          </UiBadge>
+          <UiButton
             v-if="selected.provenance === 'derived' && selected.timeOverrideMs !== undefined"
-            type="button"
-            class="ui-action soft"
-            data-size="sm"
-            data-accent="hydro"
+            variant="soft"
+            tone="info"
+            size="sm"
             :disabled="locked"
             @click="submit({ field: 'resetTimeOverride' })"
           >
             恢复自动时刻
-          </button>
+          </UiButton>
           <label
             class="meta-target-toggle"
             title="勾选后，本击会计入轴目标伤害（用于目标总伤统计与圣遗物优化）；取消勾选仍保留该记录但不计入目标"
@@ -362,7 +372,7 @@ const formatNumber = (value: number | null | undefined) =>
             <span>计入当前目标</span>
           </label>
         </div>
-      </header>
+      </template>
       <div :id="`${idPrefix}-timeline-body`" v-show="timelineExpanded" class="timeline-record-body">
         <TimelineRecordFormSection
           :project="project"
@@ -375,11 +385,11 @@ const formatNumber = (value: number | null | undefined) =>
           @move-time="ms => emit('move-time', ms)"
         />
       </div>
-    </section>
+    </UiPanel>
 
     <!-- 3. 伤害结果（暴击/期望 + 乘区拆解） -->
-    <section class="library-section calculator-result" :aria-labelledby="`${idPrefix}-result-title`">
-      <header class="ui-panel-head result-heading">
+    <UiPanel surface="raised" class="calculator-result" :aria-labelledby="`${idPrefix}-result-title`">
+      <template #header>
         <DisclosureHeading
           title="伤害结果"
           :title-id="`${idPrefix}-result-title`"
@@ -387,8 +397,8 @@ const formatNumber = (value: number | null | undefined) =>
           :expanded="resultExpanded"
           @toggle="resultExpanded = !resultExpanded"
         />
-      </header>
-      <div class="damage-totals" :class="{ 'is-updating': busy }">
+      </template>
+      <div class="damage-totals ui-tabular" :class="{ 'is-updating': busy }">
         <div class="damage-total-cell critical-total" :class="{ 'inspector-damage': critMode === 'critical' }">
           <span class="damage-label-styled" :data-damage-element="damageVisual?.element">暴击伤害</span>
           <output
@@ -424,10 +434,11 @@ const formatNumber = (value: number | null | undefined) =>
             <strong>{{ formatNumber(value) }}</strong>
           </div>
         </div>
-        <div
+        <UiBanner
           v-if="selectedResult?.value == null && diagnosis.blockingErrors.length"
-          class="ui-status-banner missing-panel"
-          data-tone="pyro"
+          tone="danger"
+          variant="preview"
+          class="missing-panel"
           role="region"
           aria-label="计算阻断"
         >
@@ -437,9 +448,9 @@ const formatNumber = (value: number | null | undefined) =>
           <ul class="blocking-error-list">
             <li v-for="message in diagnosis.blockingErrors" :key="message">{{ message }}</li>
           </ul>
-        </div>
+        </UiBanner>
       </div>
-    </section>
+    </UiPanel>
 
     <!-- 4. 角色配置（默认折叠） -->
     <div class="build-section-anchor">

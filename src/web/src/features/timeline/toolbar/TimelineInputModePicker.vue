@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId } from 'vue';
 import type { FocusLayerId } from '../../../entities/project/timeline';
 import GameIcon from '../../../shared/ui/GameIcon.vue';
+import UiBadge from '../../../shared/ui/UiBadge.vue';
 
 const INPUT_MODE_OPTIONS: readonly { id: FocusLayerId; label: string; statIcon: string }[] = [
   { id: 'action', label: '动作输入', statIcon: 'attack' },
@@ -195,7 +196,7 @@ defineExpose({ close: () => close(false) });
         </svg>
       </span>
       <span v-if="cycleKey" class="mode-key-slot" aria-hidden="true">
-        <kbd class="axis-kbd" data-ui-badge="normal">{{ cycleKey }}</kbd>
+        <UiBadge variant="kbd">{{ cycleKey }}</UiBadge>
       </span>
     </button>
 

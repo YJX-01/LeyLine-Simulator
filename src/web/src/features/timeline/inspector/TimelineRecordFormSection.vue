@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, useId } from 'vue';
 import type { Project } from '@leyline/schema';
 import {
   buildActorActionPalette,
@@ -16,6 +16,8 @@ import {
   type TimeUnit,
 } from '../../../entities/project/timeline';
 import ChoiceGroup from '../../../shared/ui/ChoiceGroup.vue';
+import UiButton from '../../../shared/ui/UiButton.vue';
+import UiField from '../../../shared/ui/UiField.vue';
 
 export interface ActionTimingSummary {
   windupMs: number;
@@ -40,6 +42,7 @@ const emit = defineEmits<{
   'move-time': [timeMs: number];
 }>();
 
+const idPrefix = useId();
 const isDamage = computed(() => props.selected.kind === 'damage' && Boolean(props.diagnosis));
 const unitName = computed(() => timeUnitLabel(props.timeUnit));
 const timeStep = computed(() => cursorInputStep(props.timeUnit));
@@ -172,9 +175,9 @@ function handleCapturePhaseChange(event: Event) {
     <legend class="sr-only">记录参数</legend>
 
     <div v-if="isDamage" :class="selected.damage ? 'damage-primary-grid' : 'axis-two-col'">
-      <label>
-        命中时刻（{{ unitName }}）
+      <UiField :for-id="`${idPrefix}-hit-time`" :label="`命中时刻（${unitName}）`">
         <input
+          :id="`${idPrefix}-hit-time`"
           class="axis-compact-input"
           :aria-label="`命中时刻（${unitName}）`"
           type="number"
@@ -184,13 +187,11 @@ function handleCapturePhaseChange(event: Event) {
           :value="formattedTime"
           @change="updateTime"
         >
-      </label>
-      <label>
-        同刻顺序
-        <input class="axis-compact-input" type="number" min="0" step="1" :value="selected.order" @change="updateOrder">
-      </label>
-      <div v-if="selected.damage" class="field-group">
-        <span class="field-label">暴击记录</span>
+      </UiField>
+      <UiField :for-id="`${idPrefix}-hit-order`" label="同刻顺序">
+        <input :id="`${idPrefix}-hit-order`" class="axis-compact-input" type="number" min="0" step="1" :value="selected.order" @change="updateOrder">
+      </UiField>
+      <UiField v-if="selected.damage" label="暴击记录">
         <ChoiceGroup
           joined
           small
@@ -202,13 +203,13 @@ function handleCapturePhaseChange(event: Event) {
           :disabled="locked"
           @update:model-value="changeCrit"
         />
-      </div>
+      </UiField>
     </div>
 
     <div v-else :class="actionTiming ? 'record-primary-grid' : 'axis-two-col'">
-      <label>
-        开始时刻（{{ unitName }}）
+      <UiField :for-id="`${idPrefix}-start-time`" :label="`开始时刻（${unitName}）`">
         <input
+          :id="`${idPrefix}-start-time`"
           class="axis-compact-input"
           :aria-label="`开始时刻（${unitName}）`"
           type="number"
@@ -218,14 +219,13 @@ function handleCapturePhaseChange(event: Event) {
           :value="formattedTime"
           @change="updateTime"
         >
-      </label>
-      <label>
-        同刻顺序
-        <input class="axis-compact-input" type="number" min="0" step="1" :value="selected.order" @change="updateOrder">
-      </label>
-      <label v-if="actionTiming">
-        前摇覆写（{{ unitName }}）
+      </UiField>
+      <UiField :for-id="`${idPrefix}-order`" label="同刻顺序">
+        <input :id="`${idPrefix}-order`" class="axis-compact-input" type="number" min="0" step="1" :value="selected.order" @change="updateOrder">
+      </UiField>
+      <UiField v-if="actionTiming" :for-id="`${idPrefix}-windup`" :label="`前摇覆写（${unitName}）`">
         <input
+          :id="`${idPrefix}-windup`"
           class="axis-compact-input"
           :aria-label="`前摇覆写（${unitName}）`"
           type="number"
@@ -236,13 +236,13 @@ function handleCapturePhaseChange(event: Event) {
           :value="formattedDurationOverride"
           @change="updateDurationOverride"
         >
-      </label>
+      </UiField>
     </div>
 
     <div v-if="isEditableAction && (selectableActions.length || showHoldDurationInput || availableVariants.length)" class="action-edit-grid">
-      <label v-if="selectableActions.length">
-        动作定义
+      <UiField v-if="selectableActions.length" :for-id="`${idPrefix}-action-def`" label="动作定义">
         <select
+          :id="`${idPrefix}-action-def`"
           class="axis-compact-select"
           aria-label="动作定义"
           :value="selected.actionId ?? ''"
@@ -256,11 +256,11 @@ function handleCapturePhaseChange(event: Event) {
             {{ item.label }}
           </option>
         </select>
-      </label>
+      </UiField>
 
-      <label v-if="showHoldDurationInput">
-        持续时长（{{ unitName }}）
+      <UiField v-if="showHoldDurationInput" :for-id="`${idPrefix}-hold-dur`" :label="`持续时长（${unitName}）`">
         <input
+          :id="`${idPrefix}-hold-dur`"
           class="axis-compact-input"
           :aria-label="`持续时长（${unitName}）`"
           type="number"
@@ -270,11 +270,11 @@ function handleCapturePhaseChange(event: Event) {
           :value="formattedHoldDuration"
           @change="updateHoldDuration"
         >
-      </label>
+      </UiField>
 
-      <label v-if="availableVariants.length">
-        动作变体
+      <UiField v-if="availableVariants.length" :for-id="`${idPrefix}-variant`" label="动作变体">
         <select
+          :id="`${idPrefix}-variant`"
           class="axis-compact-select"
           aria-label="动作变体"
           :value="selected.actionVariant ?? currentSelectableAction?.defaultVariant ?? ''"
@@ -285,24 +285,28 @@ function handleCapturePhaseChange(event: Event) {
             {{ variant.label }}
           </option>
         </select>
-      </label>
+      </UiField>
     </div>
 
     <template v-if="isDamage && diagnosis">
-      <label v-if="diagnosis.controls.hitOrdinalSpec">
-        本次命中序号
-        <select class="axis-compact-select" :value="diagnosis.controls.hitOrdinalSpec.value ?? ''" @change="handleHitOrdinalChange">
+      <UiField v-if="diagnosis.controls.hitOrdinalSpec" :for-id="`${idPrefix}-hit-ord`" label="本次命中序号">
+        <select
+          :id="`${idPrefix}-hit-ord`"
+          class="axis-compact-select"
+          :value="diagnosis.controls.hitOrdinalSpec.value ?? ''"
+          @change="handleHitOrdinalChange"
+        >
           <option value="">未指定</option>
           <option v-for="ord in diagnosis.controls.hitOrdinalSpec.repetitions" :key="ord" :value="ord">第{{ ord }}击</option>
         </select>
-      </label>
+      </UiField>
 
       <!-- Snapshot Capture Source Editor -->
-      <div v-if="diagnosis.controls.captureSpec" class="capture-block">
+      <div v-if="diagnosis.controls.captureSpec" class="ui-stack" data-gap="sm">
         <div class="axis-two-col">
-          <label>
-            锁面板来源
+          <UiField :for-id="`${idPrefix}-capture-src`" label="锁面板来源">
             <select
+              :id="`${idPrefix}-capture-src`"
               class="axis-compact-select"
               aria-label="锁面板来源"
               :value="diagnosis.controls.captureSpec.recordId ?? '__unset__'"
@@ -313,10 +317,10 @@ function handleCapturePhaseChange(event: Event) {
                 {{ formatTimelineTime(cand.timeMs, timeUnit, fps) }} {{ cand.label }}
               </option>
             </select>
-          </label>
-          <label v-if="diagnosis.controls.captureSpec.recordId">
-            锁面板时机
+          </UiField>
+          <UiField v-if="diagnosis.controls.captureSpec.recordId" :for-id="`${idPrefix}-capture-phase`" label="锁面板时机">
             <select
+              :id="`${idPrefix}-capture-phase`"
               class="axis-compact-select"
               aria-label="锁面板时机"
               :value="diagnosis.controls.captureSpec.phase ?? 'after'"
@@ -325,18 +329,17 @@ function handleCapturePhaseChange(event: Event) {
               <option value="before">施放前</option>
               <option value="after">施放后</option>
             </select>
-          </label>
+          </UiField>
         </div>
-        <button
+        <UiButton
           v-if="!diagnosis.controls.captureSpec.candidates.length || diagnosis.controls.captureSpec.sourceKind === 'capture-only'"
-          type="button"
-          class="ui-action soft"
-          data-size="sm"
-          data-accent="anemo"
+          variant="soft"
+          tone="primary"
+          size="sm"
           @click="submit({ field: 'createAndBindCapture' })"
         >
           新建锁面板时间点
-        </button>
+        </UiButton>
       </div>
     </template>
   </fieldset>
