@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { defineAsyncComponent, ref, watch } from 'vue';
-import AnalysisContextBar from '../../entities/project/analysis/AnalysisContextBar.vue';
+import { ref, watch } from 'vue';
+import AnalysisWorkspaceShell from '../../entities/project/analysis/AnalysisWorkspaceShell.vue';
+import WorkspacePageLayout from '../../shared/workbench/WorkspacePageLayout.vue';
 import AnalysisLayoutDialog from './AnalysisLayoutDialog.vue';
 import AnalysisPreviewBanner from './AnalysisPreviewBanner.vue';
 import ArtifactOptimizerPanel from './ArtifactOptimizerPanel.vue';
@@ -10,17 +11,11 @@ import DamageCompositionPanel from './DamageCompositionPanel.vue';
 import MultiplierDiffPanel from './MultiplierDiffPanel.vue';
 import StatGainPanel from './StatGainPanel.vue';
 import TimelineEvolutionPanel from './TimelineEvolutionPanel.vue';
-import WorkspacePageLayout from '../../shared/workbench/WorkspacePageLayout.vue';
-import LibraryEmptyState from '../../shared/workbench/LibraryEmptyState.vue';
-import ChoiceGroup from '../../shared/workbench/ChoiceGroup.vue';
 import UiBanner from '../../shared/ui/UiBanner.vue';
 import UiButton from '../../shared/ui/UiButton.vue';
 import { useErrorToast } from '../../shared/overlays/use-error-toast';
-import type { AnalysisSourceKind } from '../../entities/project/analysis/types';
 import { useAnalysisPanelOrder } from './panel-order';
 import { useDamageAnalysisPage, type AnalysisViewMode } from './use-damage-analysis-page';
-
-const SavedDamageList = defineAsyncComponent(() => import('../../entities/project/ui/SavedDamageList.vue'));
 
 const props = withDefaults(defineProps<{
   accountId?: string;
@@ -34,27 +29,25 @@ const emit = defineEmits<{
   'navigate-timeline': [];
 }>();
 
-const sourceOptions = [
-  { value: 'calculator', label: '静态计算器' },
-  { value: 'timeline', label: '时间轴' },
-];
+const analysisPage = useDamageAnalysisPage(props.accountId, {
+  initialMode: props.mode,
+  getMode: () => props.mode,
+  onShowVisualization: () => {
+    if (props.mode !== 'visualization') emit('navigate-analysis');
+  },
+});
 
 const {
   account,
-  axisStore,
   viewMode,
   analysisSource,
   isTimelineSource,
   timelineScope,
-  timelineScopeCounts,
   timelineSummary,
   inspectedHitId,
   inspectedHitFormulaTree,
   timelineTimeUnit,
   timelineFps,
-  activeTimeRange,
-  timelineDurationBoundsMs,
-  hasAnalyzableTarget,
   rollTier,
   analysisCritMode,
   analysisLoading,
@@ -66,47 +59,24 @@ const {
   timelineTargetSignature,
   timelineArtifactMain,
   actionFeedback,
-  savedPickerOpen,
   loadedSaved,
-  loadingSaved,
   loadError,
-  liveSnapshot,
-  isViewingSaved,
   activeDocument,
-  activeSelectedLabel,
   activeRoleName,
-  activeTeamName,
-  standaloneElementLabel,
-  activeWorking,
-  activeCriticalDisplayValue,
-  activeExpectedDisplayValue,
   activeDamageVisual,
   baselineExpectedDamage,
-  artifacts,
   formulaTree,
   baseActor,
   equippedByOthersIds,
   favoriteLevelsMap,
   favoriteIds,
-  setAnalysisSource,
-  setTimelineScope,
-  updateTimelineRange,
   selectInspectedHit,
   compareCandidate,
   exitPreviewComparison,
   applyCandidate,
   saveCandidateCombination,
   saveCandidateLoadout,
-  syncWithCalculator,
-  openSavedDamage,
-  onSavedDeleted,
-} = useDamageAnalysisPage(props.accountId, {
-  initialMode: props.mode,
-  getMode: () => props.mode,
-  onShowVisualization: () => {
-    if (props.mode !== 'visualization') emit('navigate-analysis');
-  },
-});
+} = analysisPage;
 
 useErrorToast(loadError);
 useErrorToast(analysisError);
@@ -130,20 +100,12 @@ watch([analysisSource, timelineScope, () => timelineSummary.value?.recordIds.joi
 
 <template>
   <WorkspacePageLayout variant="workbench" class="damage-analysis" :label="viewMode === 'visualization' ? '伤害分析' : undefined">
-    <template #toolbar>
-      <div class="workspace-page-toolbar-lead">
-        <ChoiceGroup
-          joined
-          small
-          tone="primary"
-          label="分析来源"
-          :model-value="analysisSource"
-          :options="sourceOptions"
-          @update:model-value="setAnalysisSource($event as AnalysisSourceKind)"
-        />
-        <span v-if="isViewingSaved" class="library-page-status">已存伤害快照</span>
-      </div>
-      <div class="library-page-actions">
+    <AnalysisWorkspaceShell
+      :context="analysisPage"
+      @navigate-calculator="emit('navigate-calculator')"
+      @navigate-timeline="emit('navigate-timeline')"
+    >
+      <template #toolbar-actions>
         <UiButton
           v-if="viewMode === 'visualization'"
           variant="soft"
@@ -152,69 +114,13 @@ watch([analysisSource, timelineScope, () => timelineSummary.value?.recordIds.joi
           aria-haspopup="dialog"
           @click="layoutDialogOpen = true"
         >区块顺序</UiButton>
-        <UiButton
-          v-if="isViewingSaved && liveSnapshot"
-          variant="soft"
-          tone="primary"
-          size="md"
-          @click="syncWithCalculator"
-        >同步计算器</UiButton>
-        <UiButton
-          variant="soft"
-          tone="info"
-          size="md"
-          aria-haspopup="dialog"
-          @click="savedPickerOpen = true"
-        >已存伤害</UiButton>
-        <UiButton
-          v-if="isTimelineSource"
-          tone="primary"
-          size="md"
-          @click="emit('navigate-timeline')"
-        >前往时间轴</UiButton>
-        <UiButton
-          v-else
-          tone="primary"
-          size="md"
-          @click="emit('navigate-calculator')"
-        >前往伤害计算</UiButton>
-      </div>
-    </template>
+      </template>
 
-    <template v-if="actionFeedback?.kind === 'success'" #status>
-      <UiBanner variant="status" as="p" tone="primary" data-testid="analysis-status-notice" role="status">{{ actionFeedback.text }}</UiBanner>
-    </template>
+      <template v-if="actionFeedback?.kind === 'success'" #status>
+        <UiBanner variant="status" as="p" tone="primary" data-testid="analysis-status-notice" role="status">{{ actionFeedback.text }}</UiBanner>
+      </template>
 
-    <p v-if="!isTimelineSource && loadingSaved && !activeDocument" class="library-page-status" role="status">正在读取…</p>
-
-    <template v-else-if="isTimelineSource">
-      <AnalysisContextBar
-        v-if="axisStore"
-        source="timeline"
-        :artifacts="artifacts"
-        :role-name="activeRoleName"
-        :team-name="activeTeamName"
-        :working="activeWorking"
-        :selected-label="activeSelectedLabel"
-        :standalone-element-label="standaloneElementLabel"
-        :critical-value="activeCriticalDisplayValue"
-        :expected-value="activeExpectedDisplayValue"
-        :damage-visual="activeDamageVisual"
-        :timeline-scope="timelineScope"
-        :timeline-scope-counts="timelineScopeCounts"
-        :timeline-summary="timelineSummary"
-        :time-range="activeTimeRange"
-        :timeline-max-ms="timelineDurationBoundsMs"
-        @update:timeline-scope="setTimelineScope"
-        @update:time-range="updateTimelineRange"
-      />
-      <LibraryEmptyState
-        v-if="!hasAnalyzableTarget"
-        :title="axisStore ? '当前选区暂无可分析的伤害' : '请先在时间轴中排轴或打开轴项目'"
-        action="前往时间轴"
-        @action="emit('navigate-timeline')"
-      />
-      <template v-else>
+      <template v-if="isTimelineSource">
         <div v-if="viewMode === 'visualization'" class="ui-stack" data-gap="lg">
           <AnalysisPreviewBanner
             v-if="activePreviewCandidate"
@@ -299,107 +205,81 @@ watch([analysisSource, timelineScope, () => timelineSummary.value?.recordIds.joi
           @save-loadout="(candidate, _res, actorId) => saveCandidateLoadout(candidate, actorId)"
         />
       </template>
-    </template>
 
-    <LibraryEmptyState
-      v-else-if="!hasAnalyzableTarget"
-      :title="activeDocument ? '请先选择伤害目标' : '暂无可分析的伤害'"
-      action="前往伤害计算"
-      @action="emit('navigate-calculator')"
-    />
+      <template v-else>
+        <div v-if="viewMode === 'visualization'" class="ui-stack" data-gap="lg">
+          <AnalysisPreviewBanner
+            v-if="previewCandidate"
+            :candidate="previewCandidate.candidate"
+            @apply="applyCandidate"
+            @exit="exitPreviewComparison"
+          />
 
-    <template v-else>
-      <AnalysisContextBar
-        source="calculator"
-        :artifacts="artifacts"
-        :role-name="activeRoleName"
-        :team-name="activeTeamName"
-        :working="activeWorking"
-        :selected-label="activeSelectedLabel"
-        :standalone-element-label="standaloneElementLabel"
-        :critical-value="activeCriticalDisplayValue"
-        :expected-value="activeExpectedDisplayValue"
-        :damage-visual="activeDamageVisual"
-      />
+          <template v-for="panelId in panelOrderStore.order" :key="panelId">
+            <DamageCompositionPanel
+              v-if="panelId === 'composition'"
+              :formula-tree="formulaTree"
+              :attributions="analysisResult?.attributions"
+              :loading="analysisLoading"
+            />
+            <StatGainPanel
+              v-else-if="panelId === 'stat-gain'"
+              v-model:tier="rollTier"
+              v-model:crit-mode="analysisCritMode"
+              :result="analysisResult?.marginal"
+              :crit-balance="analysisResult?.critBalance"
+              :loading="analysisLoading"
+            />
+            <BuffChordPanel
+              v-else-if="panelId === 'buff-chord'"
+              :result="analysisResult?.attributions"
+              :role-name="activeRoleName"
+              :loading="analysisLoading"
+            />
+            <BuffContributionPanel
+              v-else-if="panelId === 'buff-contribution'"
+              :result="analysisResult?.attributions"
+              :loading="analysisLoading"
+            />
+            <MultiplierDiffPanel
+              v-else-if="panelId === 'multiplier-diff'"
+              :crit-balance="analysisResult?.critBalance"
+              :damage-visual="activeDamageVisual"
+              :diff="analysisResult?.multiplierDiff ?? previewCandidate?.candidate.multiplierDiff"
+              :formula-tree="formulaTree"
+              :loading="analysisLoading"
+            />
+          </template>
+        </div>
 
-      <div v-if="viewMode === 'visualization'" class="ui-stack" data-gap="lg">
-        <AnalysisPreviewBanner
-          v-if="previewCandidate"
-          :candidate="previewCandidate.candidate"
+        <ArtifactOptimizerPanel
+          v-show="viewMode === 'optimizer'"
+          :key="`${account.account.id}:${loadedSaved?.id ?? 'live'}`"
+          :document="activeDocument"
+          :inventory="account.account.artifacts"
+          :actor-id="activeDocument?.actorId"
+          :equipped-by-others-ids="equippedByOthersIds"
+          :favorite-ids="favoriteIds"
+          :favorite-levels="favoriteLevelsMap"
+          :artifact-main="baseActor?.build?.artifactMain"
+          :baseline-expected-damage="baselineExpectedDamage"
+          @compare="compareCandidate"
           @apply="applyCandidate"
-          @exit="exitPreviewComparison"
+          @save-combination="(candidate, _res, actorId) => saveCandidateCombination(candidate, actorId)"
+          @save-loadout="(candidate, _res, actorId) => saveCandidateLoadout(candidate, actorId)"
         />
+      </template>
 
-        <template v-for="panelId in panelOrderStore.order" :key="panelId">
-          <DamageCompositionPanel
-            v-if="panelId === 'composition'"
-            :formula-tree="formulaTree"
-            :attributions="analysisResult?.attributions"
-            :loading="analysisLoading"
-          />
-          <StatGainPanel
-            v-else-if="panelId === 'stat-gain'"
-            v-model:tier="rollTier"
-            v-model:crit-mode="analysisCritMode"
-            :result="analysisResult?.marginal"
-            :crit-balance="analysisResult?.critBalance"
-            :loading="analysisLoading"
-          />
-          <BuffChordPanel
-            v-else-if="panelId === 'buff-chord'"
-            :result="analysisResult?.attributions"
-            :role-name="activeRoleName"
-            :loading="analysisLoading"
-          />
-          <BuffContributionPanel
-            v-else-if="panelId === 'buff-contribution'"
-            :result="analysisResult?.attributions"
-            :loading="analysisLoading"
-          />
-          <MultiplierDiffPanel
-            v-else-if="panelId === 'multiplier-diff'"
-            :crit-balance="analysisResult?.critBalance"
-            :damage-visual="activeDamageVisual"
-            :diff="analysisResult?.multiplierDiff ?? previewCandidate?.candidate.multiplierDiff"
-            :formula-tree="formulaTree"
-            :loading="analysisLoading"
-          />
-        </template>
-      </div>
-
-      <ArtifactOptimizerPanel
-        v-show="viewMode === 'optimizer'"
-        :key="`${account.account.id}:${loadedSaved?.id ?? 'live'}`"
-        :document="activeDocument"
-        :inventory="account.account.artifacts"
-        :actor-id="activeDocument?.actorId"
-        :equipped-by-others-ids="equippedByOthersIds"
-        :favorite-ids="favoriteIds"
-        :favorite-levels="favoriteLevelsMap"
-        :artifact-main="baseActor?.build?.artifactMain"
-        :baseline-expected-damage="baselineExpectedDamage"
-        @compare="compareCandidate"
-        @apply="applyCandidate"
-        @save-combination="(candidate, _res, actorId) => saveCandidateCombination(candidate, actorId)"
-        @save-loadout="(candidate, _res, actorId) => saveCandidateLoadout(candidate, actorId)"
-      />
-    </template>
-
-    <SavedDamageList
-      v-if="savedPickerOpen"
-      :account-id="account.account.id"
-      @close="savedPickerOpen = false"
-      @open="openSavedDamage"
-      @deleted="onSavedDeleted"
-    />
-
-    <AnalysisLayoutDialog
-      v-if="layoutDialogOpen"
-      :order="panelOrderStore.order"
-      :is-timeline-source="isTimelineSource"
-      @update:order="panelOrderStore.setOrder"
-      @reset="panelOrderStore.resetOrder"
-      @close="layoutDialogOpen = false"
-    />
+      <template #dialogs>
+        <AnalysisLayoutDialog
+          v-if="layoutDialogOpen"
+          :order="panelOrderStore.order"
+          :is-timeline-source="isTimelineSource"
+          @update:order="panelOrderStore.setOrder"
+          @reset="panelOrderStore.resetOrder"
+          @close="layoutDialogOpen = false"
+        />
+      </template>
+    </AnalysisWorkspaceShell>
   </WorkspacePageLayout>
 </template>

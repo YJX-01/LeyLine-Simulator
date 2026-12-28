@@ -79,11 +79,11 @@ function runSearch() {
 <template>
   <WorkspacePageLayout variant="workbench" container-name="reverse" class="an-reverse" label="伤害反推">
     <template #toolbar>
-      <div class="workspace-page-toolbar-lead">
+      <div v-if="state.liveCalculatorSnapshot.value" class="workspace-page-toolbar-lead">
         <UiButton
-          v-if="state.liveCalculatorSnapshot.value"
           variant="soft"
           tone="info"
+          size="md"
           :disabled="state.running.value"
           @click="state.loadFromCalculator"
         >从计算器载入</UiButton>
@@ -93,11 +93,13 @@ function runSearch() {
           v-if="state.result.value && !state.running.value"
           variant="soft"
           tone="info"
+          size="md"
           @click="state.clearResult"
         >清空结果</UiButton>
         <UiButton
           variant="soft"
           tone="primary"
+          size="md"
           :disabled="state.running.value"
           @click="state.resetAll"
         >重置</UiButton>

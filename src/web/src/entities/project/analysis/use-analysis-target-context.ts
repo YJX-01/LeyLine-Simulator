@@ -701,7 +701,12 @@ export function useAnalysisTargetContext(scopedAccountId?: string, options?: Use
     setTimelineScope: scope.setTimelineScope,
     updateTimelineRange: scope.updateTimelineRange,
     syncWithCalculator,
+    setSavedPickerOpen: (open: boolean) => {
+      saved.savedPickerOpen.value = open;
+    },
     openSavedDamage: saved.openSavedDamage,
     onSavedDeleted: saved.onSavedDeleted,
   };
 }
+
+export type AnalysisTargetContext = ReturnType<typeof useAnalysisTargetContext>;

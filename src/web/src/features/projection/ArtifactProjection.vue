@@ -1,14 +1,13 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import {
   inferFixedSetConstraint,
   type ArtifactGenerateResult,
   type OptimizerSetConstraint,
 } from '@leyline/engine';
 import type { StatKey } from '@leyline/schema';
-import AnalysisContextBar from '../../entities/project/analysis/AnalysisContextBar.vue';
+import AnalysisWorkspaceShell from '../../entities/project/analysis/AnalysisWorkspaceShell.vue';
 import WorkspacePageLayout from '../../shared/workbench/WorkspacePageLayout.vue';
-import LibraryEmptyState from '../../shared/workbench/LibraryEmptyState.vue';
 import {
   PROJECTION_SCOPE_OPTIONS,
   PROJECTION_SOURCE_OPTIONS,
@@ -35,14 +34,11 @@ import { useErrorToast } from '../../shared/overlays/use-error-toast';
 import type { AccountArtifact } from '../../entities/account/model/account';
 import { defaultEffectiveStats } from '../../entities/account/model/loadouts';
 import { resolveActiveAccountCharacter } from '../../entities/project/analysis/target-derivation';
-import type { AnalysisSourceKind } from '../../entities/project/analysis/types';
 import type {
   ProjectionScopeMode,
   ProjectionTabId,
 } from './types';
 import { useCharacterLoadoutsStore } from '../../entities/account/stores/character-loadouts';
-
-const SavedDamageList = defineAsyncComponent(() => import('../../entities/project/ui/SavedDamageList.vue'));
 
 const props = defineProps<{
   accountId?: string;
@@ -53,15 +49,14 @@ const emit = defineEmits<{
   'navigate-timeline': [];
 }>();
 
+const targetContext = useAnalysisTargetContext(props.accountId);
 const {
-  account, axisStore, analysisSource, isTimelineSource, timelineScope, timelineScopeCounts, baseTimelineSummary,
-  axisProject, activeTimeRange, timelineDurationBoundsMs, hasAnalyzableTarget,
-  activeTimelineOptimizeTarget, savedPickerOpen, loadedSaved, loadingSaved, loadError,
-  liveSnapshot, isViewingSaved, activeDocument, activeSelectedLabel, activeRoleName, activeTeamName,
-  standaloneElementLabel, activeWorking, activeCriticalDisplayValue, activeExpectedDisplayValue,
-  activeDamageVisual, baselineExpectedDamage, artifacts, baseActor,
-  setAnalysisSource, setTimelineScope, updateTimelineRange, syncWithCalculator, openSavedDamage, onSavedDeleted,
-} = useAnalysisTargetContext(props.accountId);
+  account, axisStore, analysisSource, isTimelineSource, timelineScope, baseTimelineSummary,
+  axisProject, activeTimeRange, hasAnalyzableTarget,
+  activeTimelineOptimizeTarget, loadedSaved, loadError,
+  liveSnapshot, isViewingSaved, activeDocument, activeRoleName,
+  baselineExpectedDamage, baseActor,
+} = targetContext;
 
 const characterLoadouts = useCharacterLoadoutsStore();
 const writeback = useArtifactWriteback();
@@ -87,18 +82,6 @@ onMounted(async () => {
   }
 });
 onBeforeUnmount(() => projection.dispose());
-
-const contextBarProps = computed(() => ({
-  artifacts: artifacts.value,
-  roleName: activeRoleName.value,
-  teamName: activeTeamName.value,
-  working: activeWorking.value,
-  selectedLabel: activeSelectedLabel.value,
-  standaloneElementLabel: standaloneElementLabel.value,
-  criticalValue: activeCriticalDisplayValue.value,
-  expectedValue: activeExpectedDisplayValue.value,
-  damageVisual: activeDamageVisual.value,
-}));
 
 const fiveStarSetNameMap = computed(() => new Map(fiveStarSets.value.map(item => [item.id, item.name])));
 const timelineBuiltActors = computed(() =>
@@ -296,101 +279,36 @@ function confirmImportToInventory() {
 
 <template>
   <WorkspacePageLayout variant="workbench" class="artifact-projection" label="圣遗物推演">
-    <template #toolbar>
-      <div class="workspace-page-toolbar-lead">
-        <ChoiceGroup
-          joined
-          small
-          tone="primary"
-          label="推演来源"
-          :model-value="analysisSource"
-          :options="PROJECTION_SOURCE_OPTIONS"
-          @update:model-value="setAnalysisSource($event as AnalysisSourceKind)"
-        />
-        <span v-if="isViewingSaved" class="library-page-status">已存伤害快照</span>
-      </div>
-      <div class="library-page-actions">
+    <AnalysisWorkspaceShell
+      :context="targetContext"
+      source-label="推演来源"
+      :source-options="PROJECTION_SOURCE_OPTIONS"
+      sync-label="返回实时计算器"
+      sync-title="退出已保存伤害快照，恢复联动伤害计算器的实时配装与结果"
+      saved-label="打开已保存伤害"
+      saved-title="从当前账号已保存的伤害快照中选择目标进行圣遗物推演"
+      :show-saved-in-timeline="false"
+      empty-target-noun="推演"
+      @navigate-calculator="emit('navigate-calculator')"
+      @navigate-timeline="emit('navigate-timeline')"
+    >
+      <template #empty-actions>
         <UiButton
-          v-if="!isTimelineSource && isViewingSaved && liveSnapshot"
-          tone="primary"
-          variant="soft"
-          size="md"
-          title="退出已保存伤害快照，恢复联动伤害计算器的实时配装与结果"
-          @click="syncWithCalculator"
-        >返回实时计算器</UiButton>
-        <UiButton
-          v-if="!isTimelineSource"
+          v-if="isTimelineSource"
           tone="info"
           variant="soft"
           size="md"
-          aria-haspopup="dialog"
-          title="从当前账号已保存的伤害快照中选择目标进行圣遗物推演"
-          @click="savedPickerOpen = true"
-        >打开已保存伤害</UiButton>
+          @click="emit('navigate-calculator')"
+        >前往伤害计算</UiButton>
         <UiButton
-          v-if="isTimelineSource"
-          tone="primary"
-          variant="solid"
+          v-else
+          tone="info"
+          variant="soft"
           size="md"
           @click="emit('navigate-timeline')"
         >前往时间轴</UiButton>
-        <UiButton
-          v-else
-          tone="primary"
-          variant="solid"
-          size="md"
-          @click="emit('navigate-calculator')"
-        >前往伤害计算</UiButton>
-      </div>
-    </template>
+      </template>
 
-    <p v-if="!isTimelineSource && loadingSaved && !activeDocument" class="library-page-status" role="status">正在读取…</p>
-
-    <template v-else-if="isTimelineSource">
-      <AnalysisContextBar
-        v-if="axisStore"
-        source="timeline"
-        v-bind="contextBarProps"
-        :timeline-scope="timelineScope"
-        :timeline-scope-counts="timelineScopeCounts"
-        :timeline-summary="baseTimelineSummary"
-        :time-range="activeTimeRange"
-        :timeline-max-ms="timelineDurationBoundsMs"
-        @update:timeline-scope="setTimelineScope"
-        @update:time-range="updateTimelineRange"
-      />
-      <LibraryEmptyState
-        v-if="!hasAnalyzableTarget"
-        :title="axisStore ? '当前选区暂无可推演的伤害' : '请先在时间轴中排轴或打开轴项目'"
-        action="前往时间轴"
-        @action="emit('navigate-timeline')"
-      >
-        <UiButton
-          tone="info"
-          variant="soft"
-          size="md"
-          @click="emit('navigate-calculator')"
-        >前往伤害计算</UiButton>
-      </LibraryEmptyState>
-    </template>
-
-    <LibraryEmptyState
-      v-else-if="!hasAnalyzableTarget"
-      :title="activeDocument ? '请先选择伤害目标' : '暂无可推演的伤害'"
-      action="前往伤害计算"
-      @action="emit('navigate-calculator')"
-    >
-      <UiButton
-        tone="info"
-        variant="soft"
-        size="md"
-        @click="emit('navigate-timeline')"
-      >前往时间轴</UiButton>
-    </LibraryEmptyState>
-
-    <AnalysisContextBar v-else source="calculator" v-bind="contextBarProps" />
-
-    <template v-if="hasAnalyzableTarget">
       <div class="workspace-page-header">
         <ChoiceGroup
           joined
@@ -497,26 +415,20 @@ function confirmImportToInventory() {
         @save-combination="handleSaveCombination"
         @import-to-inventory="pendingImportResult = $event.pieces.length ? $event : null"
       />
-    </template>
 
-    <SavedDamageList
-      v-if="savedPickerOpen"
-      :account-id="account.account.id"
-      @close="savedPickerOpen = false"
-      @open="openSavedDamage"
-      @deleted="onSavedDeleted"
-    />
-
-    <ConfirmationDialog
-      v-if="pendingImportResult"
-      title="加入圣遗物库"
-      confirm-label="确认加入"
-      :danger="false"
-      :busy="importingToInventory"
-      @cancel="pendingImportResult = null"
-      @confirm="confirmImportToInventory"
-    >
-      <p>确认将生成的 {{ pendingImportResult.pieces.length }} 件五星圣遗物加入当前账号圣遗物库？</p>
-    </ConfirmationDialog>
+      <template #dialogs>
+        <ConfirmationDialog
+          v-if="pendingImportResult"
+          title="加入圣遗物库"
+          confirm-label="确认加入"
+          :danger="false"
+          :busy="importingToInventory"
+          @cancel="pendingImportResult = null"
+          @confirm="confirmImportToInventory"
+        >
+          <p>确认将生成的 {{ pendingImportResult.pieces.length }} 件五星圣遗物加入当前账号圣遗物库？</p>
+        </ConfirmationDialog>
+      </template>
+    </AnalysisWorkspaceShell>
   </WorkspacePageLayout>
 </template>
