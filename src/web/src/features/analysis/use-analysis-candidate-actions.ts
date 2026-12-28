@@ -1,7 +1,7 @@
 import type { Ref, ShallowRef } from 'vue';
 import { evaluateTimeline } from '@leyline/engine';
 import type { DamageCalculatorDocument, EvaluationResult, Project } from '@leyline/schema';
-import type { useAnalysisTargetContext } from '../../entities/project/analysis/use-analysis-target-context';
+import type { AnalysisTargetContext } from '../../entities/project/analysis/use-analysis-target-context';
 import { useArtifactWriteback } from '../../entities/project/analysis/use-artifact-writeback';
 import {
   buildCandidateBuild,
@@ -30,10 +30,8 @@ export interface ActionFeedback {
   text: string;
 }
 
-type AnalysisTargetState = ReturnType<typeof useAnalysisTargetContext>;
-
 interface CandidateActionsInput {
-  target: AnalysisTargetState;
+  target: AnalysisTargetContext;
   viewMode: Ref<AnalysisViewMode>;
   feedback: Ref<ActionFeedback | undefined>;
   preview: {
@@ -55,7 +53,7 @@ function errorMessage(cause: unknown, fallback: string): string {
 }
 
 function saveTeamCandidateLoadouts(
-  target: AnalysisTargetState,
+  target: AnalysisTargetContext,
   feedback: Ref<ActionFeedback | undefined>,
   candidate: OptimizationCandidateView,
   writeback: ReturnType<typeof useArtifactWriteback>,

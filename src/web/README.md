@@ -16,7 +16,7 @@ Vue 应用采用 `src/app/`、`src/features/`、`src/entities/`、`src/shared/`�
 - **`widgets.css`（`@layer components`）**：权威圣遗物卡、角色三联图与配置/账号/队伍卡、导入流、设置与快捷键卡片、战斗/增益/公式树与 ECharts 外框，以及固定位于末尾的 `[data-card-action]` 交互卡协议；
 - **`timeline-canvas.css`（`@layer domains`）**：时间轴多轨画布/标尺/轨道条/检查器紧凑域样式，以及推演/分析/反推少量域专属可视化几何。
 
-共享运行时基础设施统一收口：`@leyline/engine` 统一承接纯计算与编排内核（含 `clonePlain`、圣遗物词条档位分析、单人快照求值与 Buff 归约、分析/推演 Worker 编排及时间轴投影推导），`web` 侧直接从 `@leyline/engine` 导入纯计算符号（Vue 响应式解包统一使用 `shared/lib/clone-reactive.ts` 的 `unwrapReactivePlain`）；`entities/combat` 统一向跨子域提供战斗展示模型（标签、卡片与公式树）、项目变更与定义同步（`project/{mutations,hydration}.ts`）、配装对比求值及共享战斗选择弹窗；`shared/workbench/use-details-dropdown.ts` 的 `useDetailsDropdown` 统一封装 `<details>` 下拉控件的失焦/外部点击/Esc 关合与焦点回退（供 `entities/account/characters/LevelPicker.vue`、`SingleSelectPicker`、`MultiSelectPicker` 共用）；`shared/workbench/GroupedPickerDialog.vue` 统一承接按分组浏览、搜索与快捷筛选的选择弹窗底座；`entities/project/analysis/use-analysis-worker.ts` 统一封装 `analysis.worker.ts` 任务令牌、抢占中止与进度阶段标签（供伤害分析、圣遗物优化、推演与伤害反推共用）；`entities/project/analysis/use-artifact-writeback.ts` 统一处理显式回写动作；`entities/account/model/account.ts` 提供纯快照转换 `artifactItemToDisplayArtifact` 供非账号域复用权威圣遗物卡片。
+共享运行时基础设施统一收口：`@leyline/engine` 统一承接纯计算与编排内核（含 `clonePlain`、圣遗物词条档位分析、单人快照求值与 Buff 归约、分析/推演 Worker 编排及时间轴投影推导），`web` 侧直接从 `@leyline/engine` 导入纯计算符号（Vue 响应式解包统一使用 `shared/lib/clone-reactive.ts` 的 `unwrapReactivePlain`）；`entities/combat` 统一向跨子域提供战斗展示模型（标签、卡片与公式树）、项目变更与定义同步（`project/{mutations,hydration}.ts`）、配装对比求值及共享战斗选择组件（含支持 `calculator`、`timeline`、`reverse` 三模式的统一 `CalculatorBuffPicker.vue`、`CalculatorBuffCard.vue`、`use-reverse-buff-constraints.ts` 与 `CalculatorHitBuffRow.vue`）；`entities/account/library/` 的 `use-library-browse.ts` 与 `LibraryFilterDialog.vue` 统一五大库页、`CharacterLibraryTools.vue`、`ArtifactFilterDialogs.vue` 与 `CatalogBrowser.vue` 的浏览骨架（保留既定五库布局差异）；`entities/project/teams/` 的 `use-team-draft.ts` 与 `TeamDraftBody.vue` 统一队伍草稿编辑底层（`TeamEditorDialog.vue` 与 `features/timeline/candidate-team/TeamWorkspace.vue` 保留各自视觉与提交语义）；`entities/project/ui/` 的 `CalculatorActorRow.vue` 与 `CalculatorSourceDialogs.vue` 复用基础信息队伍/角色槽及来源选择弹窗；`shared/workbench/use-details-dropdown.ts` 的 `useDetailsDropdown` 统一封装 `<details>` 下拉控件的失焦/外部点击/Esc 关合与焦点回退（供 `entities/account/characters/LevelPicker.vue`、`SingleSelectPicker`、`MultiSelectPicker` 共用）；`shared/workbench/GroupedPickerDialog.vue` 统一承接按分组浏览、搜索与快捷筛选的选择弹窗底座；`entities/project/analysis/AnalysisWorkspaceShell.vue` 统一 `DamageAnalysis.vue` 与 `ArtifactProjection.vue` 的顶栏来源切换、上下文栏、空态与已存快照弹窗壳层（`DamageReverse.vue` 顶栏控件样式对齐）；`entities/project/analysis/use-analysis-worker.ts` 统一封装 `analysis.worker.ts` 任务令牌、抢占中止与进度阶段标签（供伤害分析、圣遗物优化、推演与伤害反推共用）；`entities/project/analysis/use-artifact-writeback.ts` 统一处理显式回写动作；`entities/account/model/account.ts` 提供纯快照转换 `artifactItemToDisplayArtifact` 供非账号域复用权威圣遗物卡片。
 
 真实库存、样式和焦点检查见[测试入口](../../tests/README.md)。
 
@@ -80,19 +80,19 @@ Vue 应用采用 `src/app/`、`src/features/`、`src/entities/`、`src/shared/`�
 
 #### 伤害分析与圣遗物优化
 
-`features/analysis/DamageAnalysis.vue` 通过只读跨页桥接 `entities/project/stores/calculator-session.ts` 与共享 `entities/project/analysis/use-analysis-target-context.ts` 实时承接「伤害计算」当前命中上下文，也支持通过 `SavedDamageList` 载入已保存记录；计算与优化运行在独立的 ES 模块 `workers/analysis.worker.ts`（与 `timeline.worker.ts` 解耦，按需懒加载 `features/analysis/visualization.ts`、`features/analysis/optimization.ts`、`features/projection/runner.ts` 与 `features/reverse/reverse-damage.ts`，与计算器共用公开出口 `entities/combat`）。
+`features/analysis/DamageAnalysis.vue` 通过只读跨页桥接 `entities/project/stores/calculator-session.ts`、共享 `entities/project/analysis/use-analysis-target-context.ts` 与 `AnalysisWorkspaceShell.vue` 实时承接「伤害计算」当前命中上下文，也支持通过 `SavedDamageList` 载入已保存记录；计算与优化运行在独立的 ES 模块 `workers/analysis.worker.ts`（与 `timeline.worker.ts` 解耦，按需懒加载 `features/analysis/visualization.ts`、`features/analysis/optimization.ts`、`features/projection/runner.ts` 与 `features/reverse/reverse-damage.ts`，与计算器共用公开出口 `entities/combat`）。
 
 「伤害可视化」视角（`StatGainPanel`、`BuffContributionPanel`、`MultiplierDiffPanel`）使用纯 SVG/CSS 图表展示词条边际收益（平均/最高档位切换、+1～+10 曲线）、增益边际贡献、双暴配比与乘区对比/公式树。
 
 「圣遗物优化」视角（`ArtifactOptimizerPanel`、`features/analysis/use-artifact-optimizer.ts`）面向当前账号库存优化期望伤害，支持指定 4 件与多组 2+2 套装约束、沙/杯/冠主词条与穿戴状态筛选、面板上下限约束以及精确分支定界/启发式预筛模式；支持流式进度显示与取消；搜索收敛后将 Top-K 方案经正式 `evaluateTimeline` 与 `computeMultiplierDiff` 复算权威数值；页内预览与「归因对比」通过 `v-show` 保留优化结果，并提供显式回写操作（「应用到计算器」「存为圣遗物组合」「存为角色配置」）。
 
-「伤害反推」位于 `features/reverse/`（`DamageReverse.vue` 与 `reverse-damage.ts`），复用共享 `AnalysisContextBar` 与 `workers/analysis.worker.ts` 完成目标伤害反推搜索。
+「伤害反推」位于 `features/reverse/`（`DamageReverse.vue` 与 `reverse-damage.ts`），复用 `CalculatorActorRow`、`CalculatorHitBuffRow`、`CalculatorSourceDialogs`、统一 `CalculatorBuffPicker`（`mode="reverse"`）与 `workers/analysis.worker.ts` 完成目标伤害反推搜索，顶栏控件样式与衍生分析页对齐。
 
 #### 圣遗物推演
 
-`features/projection/ArtifactProjection.vue` 与 `features/projection/use-artifact-projection.ts` 通过只读跨页桥接 `entities/project/stores/calculator-session.ts` 承接「静态计算器」与「时间轴」双来源上下文，复用 `AnalysisContextBar` 展示基准伤害与时间轴选区范围；推演任务提交至 `workers/analysis.worker.ts` 懒加载的 `features/projection/runner.ts`，在专用 Worker 中支持流式进度回报、种子可复现计算与立即终止取消。当来源为「时间轴」且队伍中存在 2 名及以上已配装角色时，提供「推演范围」（`单人推演 / 全队联合`）切换，支持以整支队伍时间轴总伤为目标进行全队联合推演（同副本双套养多人、跨副本刷取对比以及全队道具收益总榜）。
+`features/projection/ArtifactProjection.vue` 与 `features/projection/use-artifact-projection.ts` 通过只读跨页桥接 `entities/project/stores/calculator-session.ts` 承接「静态计算器」与「时间轴」双来源上下文，复用 `AnalysisWorkspaceShell`（内含 `AnalysisContextBar`）展示来源切换、基准伤害与时间轴选区范围；推演任务提交至 `workers/analysis.worker.ts` 懒加载的 `features/projection/runner.ts`，在专用 Worker 中支持流式进度回报、种子可复现计算与立即终止取消。当来源为「时间轴」且队伍中存在 2 名及以上已配装角色时，提供「推演范围」（`单人推演 / 全队联合`）切换，支持以整支队伍时间轴总伤为目标进行全队联合推演（同副本双套养多人、跨副本刷取对比以及全队道具收益总榜）。
 
-页面提供「成长推演」（`ProjectionEvolutionPanel.vue`）、「刷本收益」（`ProjectionRoiPanel.vue`）、「重塑与强化」（`ProjectionRerollPanel.vue`，内含启圣之尘、祝圣之霜与胚子强化三子页）及「圣遗物生成」（`ProjectionGeneratorPanel.vue`）四个子视角；其中「成长推演」与「刷本收益」支持「快速推算 / 模拟仿真」双模式切换（默认「快速推算」），选择「模拟仿真」时展开仿真次数设置；全队联合模式覆盖「成长推演」「刷本收益」与「重塑与强化」（启圣之尘与祝圣之霜全队总榜），「圣遗物生成」与「胚子强化」保持针对当前选定单人角色执行，并在来源、范围、子视角及顶部操作按钮上提供悬停说明提示；「圣遗物生成」在产出合法五星圣遗物后提供显式回写操作（「应用到计算器」「存为圣遗物组合」「加入圣遗物库」）。
+页面提供「刷本推演」（`ProjectionFarmingPanel.vue`，配合 `ProjectionFarmingChannelsEditor.vue`、`ProjectionFarmingEvolutionResult.vue`、`ProjectionFarmingRoiResult.vue` 与 `use-projection-farming.ts`）、「重塑与强化」（`ProjectionRerollPanel.vue`，内含启圣之尘、祝圣之霜与胚子强化三子页）及「圣遗物生成」（`ProjectionGeneratorPanel.vue`）三个子视角，子面板共用 `ProjectionPanelFrame.vue` 与 `use-projection-target-form.ts`。其中「刷本推演」默认 1 条方案执行成长推演（单人或全队联合），添加 2 至 3 条对比方案时自动切换为每 1000 体力收益对比（ROI 或全队联合 ROI），并支持「快速推算 / 模拟仿真」双模式切换（默认「快速推算」），选择「模拟仿真」时展开仿真次数设置；全队联合模式覆盖「刷本推演」与「重塑与强化」（启圣之尘与祝圣之霜全队总榜），「圣遗物生成」与「胚子强化」保持针对当前选定单人角色执行，并在来源、范围、子视角及顶部操作按钮上提供悬停说明提示；「圣遗物生成」在产出合法五星圣遗物后提供显式回写操作（「应用到计算器」「存为圣遗物组合」「加入圣遗物库」）。
 
 ### 草稿与退出
 
@@ -114,7 +114,7 @@ palette.ts是21色及中性色真值，设置页仅预览所选色系。色板v1
 | `UiButton`、`UiPanel`、`UiCard`、`UiBadge`、`UiBanner`、`UiField`、`UiTable` 及基础 `Ui*` 原语 | `shared/ui/`（13 文件，含 `ui-types.ts`）收口纯基础 `Ui*` 原语：7 件套 Slot-first 薄组件（基础样式位于 `primitives.css`）及 `UiCancelButton`、`UiCloseButton`、`UiStatusBadge`、`UiDisclosureHeading`、`UiNumberStepper`，统一消费 `primary`/`info`/`danger`/`special`/`warning`/`neutral` 语义 `tone`、`data-element` 与 `data-category` |
 | `GroupedPickerDialog`、`useDetailsDropdown` | `shared/workbench/` 下的分组搜索筛选弹窗共享底座（`GroupedPickerDialog.vue`）与 `<details>` 下拉生命周期组合式（`use-details-dropdown.ts`） |
 | `ArtifactSummary`、`EquipmentStrip` | 全仓唯一权威圣遗物卡片与装备条（位于 `entities/account/artifacts/`）；支持可选 `mainTable`、`favorite`、`hideWearers` 与 `#footer` 插槽，供账号库、优化器候选与推演生成/洗练页零副作用共用；禁止在其他目录手写 `kind="artifacts"` + `substats` 卡片 |
-| `use-analysis-worker`、`use-artifact-writeback` | 统一管理 `analysis.worker.ts` 任务生命周期与进度阶段标签，统一处理优化/推演的回写动作 |
+| `AnalysisWorkspaceShell`、`use-analysis-worker`、`use-artifact-writeback` | 位于 `entities/project/analysis/`，统一分析/推演页外框壳层、`analysis.worker.ts` 任务生命周期与进度阶段标签、以及优化/推演的回写动作 |
 | `clonePlain`、`unwrapReactivePlain` | `clonePlain` 统一从 `@leyline/engine` 直接导入；Vue 响应式对象解包统一使用 `shared/lib/clone-reactive.ts` |
 | `OverlayDialog` | `shared/overlays/OverlayDialog.vue`；编辑1000px、内容选择920px、筛选排序560px、确认420px；窄屏上限100vw−40px；标题20px居中，关闭32px |
 | `ConfirmationDialog`、`UiCancelButton` | 共用确认（`shared/overlays/`）与取消（`shared/ui/`）；取消火浅底深字、常规动作40px |

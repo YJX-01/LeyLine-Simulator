@@ -9,7 +9,7 @@ import {
   type RollTierMode,
 } from '@leyline/engine';
 import type { DamageCalculatorDocument, EvaluationResult, Project } from '@leyline/schema';
-import { useAnalysisTargetContext } from '../../entities/project/analysis/use-analysis-target-context';
+import { useAnalysisTargetContext, type AnalysisTargetContext } from '../../entities/project/analysis/use-analysis-target-context';
 import { createAnalysisWorkerSession } from '../../entities/project/analysis/use-analysis-worker';
 import {
   collectEquippedByOthersIds,
@@ -179,7 +179,7 @@ export function useDamageAnalysis(options?: UseDamageAnalysisOptions) {
 
 function bindVisualizationSync(input: {
   target: {
-    context: ReturnType<typeof useAnalysisTargetContext>;
+    context: AnalysisTargetContext;
     activeTimelineTarget: ComputedRef<AnalysisTargetSpec | undefined>;
     timelineTargetKey: ComputedRef<string>;
   };
@@ -272,7 +272,7 @@ function bindVisualizationSync(input: {
 }
 
 function createAnalysisFormulaView(
-  target: ReturnType<typeof useAnalysisTargetContext>,
+  target: AnalysisTargetContext,
   previewCandidate: ShallowRef<PreviewCandidateState | undefined>,
   previewTimelineProject: ShallowRef<PreviewTimelineProjectState | undefined>,
 ) {

@@ -141,6 +141,7 @@ function runSearch() {
             single-contributor
             :damage-disabled="!hasCharacter || state.running.value"
             damage-empty-label="选择伤害（不限）"
+            damage-aria-label="选择伤害（不限）"
             @pick-damage="state.picker.value = 'damage'"
           >
             <template #buff>

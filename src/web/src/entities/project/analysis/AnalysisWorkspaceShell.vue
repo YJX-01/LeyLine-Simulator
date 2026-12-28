@@ -15,11 +15,6 @@ interface AnalysisSourceOption {
   title?: string;
 }
 
-const DEFAULT_SOURCE_OPTIONS: AnalysisSourceOption[] = [
-  { value: 'calculator', label: '静态计算器' },
-  { value: 'timeline', label: '时间轴' },
-];
-
 const props = withDefaults(defineProps<{
   context: AnalysisTargetContext;
   sourceLabel?: string;
@@ -32,7 +27,10 @@ const props = withDefaults(defineProps<{
   emptyTargetNoun?: string;
 }>(), {
   sourceLabel: '分析来源',
-  sourceOptions: () => DEFAULT_SOURCE_OPTIONS,
+  sourceOptions: () => [
+    { value: 'calculator', label: '静态计算器' },
+    { value: 'timeline', label: '时间轴' },
+  ],
   savedLabel: '已存伤害',
   savedTitle: undefined,
   syncLabel: '同步计算器',
