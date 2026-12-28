@@ -34,6 +34,7 @@ import {
   GENERATOR_SAMPLE_SOURCE_OPTIONS as sampleSourceOptions,
   GENERATOR_SET_MODE_OPTIONS as setModeOptions,
   GENERATOR_VARIABLE_SLOT_LABELS as variableSlotLabels,
+  hasCompleteFiveSlots,
   readInputValue,
   statPickerOptions,
   type ProjectionTargetSetMode,
@@ -247,13 +248,11 @@ function handleCancel() {
 }
 
 function handleClear() {
-  staleness.resetAll();
+  staleness.resetSlot('generate');
   emit('clear');
 }
 
-const hasFullFiveSlots = computed(() =>
-  Boolean(props.result && props.result.pieces.length === 5 && new Set(props.result.pieces.map(piece => piece.item.slot)).size === 5),
-);
+const hasFullFiveSlots = computed(() => Boolean(props.result && hasCompleteFiveSlots(props.result)));
 </script>
 
 <template>

@@ -295,123 +295,103 @@ function jumpToDustSingle(pieceId: string) {
       @run="handleRun"
       @cancel="handleCancel"
     >
-      <template v-if="isTeamMode">
+      <div class="ui-cluster" data-align="end" data-gap="lg">
+        <UiField v-if="!isTeamMode" label="分析模式" label-title="切换单件六方案精算或全库横向洗练排行">
+          <ChoiceGroup
+            joined
+            small
+            tone="info"
+            label="启圣之尘分析模式"
+            :model-value="dustMode"
+            :options="dustModeOptions"
+            @update:model-value="dustMode = $event as 'single' | 'rank'"
+          />
+        </UiField>
+        <UiField label="保底档位" label-title="选择重塑时保底命中自选 2 条副词条的最低强化次数">
+          <ChoiceGroup
+            joined
+            small
+            tone="primary"
+            label="启圣之尘保底档位"
+            :model-value="guaranteeTier"
+            :options="guaranteeOptions"
+            @update:model-value="guaranteeTier = Number($event) as DustGuaranteeTier"
+          />
+        </UiField>
+        <UiField v-if="isTeamMode" label="展示数量" label-title="控制全队洗练总榜最多展示的方案条数">
+          <ChoiceGroup
+            joined
+            small
+            tone="info"
+            label="排行数量上限"
+            :model-value="rankTopN"
+            :options="rankTopNOptions"
+            @update:model-value="rankTopN = Number($event) as 10 | 20"
+          />
+        </UiField>
+      </div>
+
+      <template v-if="!isTeamMode && dustMode === 'single'">
         <div class="ui-cluster" data-align="end" data-gap="lg">
-          <UiField label="保底档位" label-title="选择重塑时保底命中自选 2 条副词条的最低强化次数">
-            <ChoiceGroup
-              joined
-              small
-              tone="primary"
-              label="启圣之尘保底档位"
-              :model-value="guaranteeTier"
-              :options="guaranteeOptions"
-              @update:model-value="guaranteeTier = Number($event) as DustGuaranteeTier"
+          <UiField class="grow-field" label="目标圣遗物（+20 五星）" label-title="选择需要评估启圣之尘重塑的 +20 满级五星圣遗物">
+            <SingleSelectPicker
+              v-if="dustPickerOptions.length"
+              :model-value="selectedDustArtifactId"
+              :options="dustPickerOptions"
+              label="选择重塑目标圣遗物"
+              image-kind="artifacts"
+              @update:model-value="selectedDustArtifactId = $event"
             />
+            <UiBanner v-else variant="empty">暂无可用的满级五星圣遗物</UiBanner>
           </UiField>
-          <UiField label="展示数量" label-title="控制全队洗练总榜最多展示的方案条数">
+
+          <UiField label="初始词条数" label-title="决定重塑时可用的总强化次数（初始 4 词条共 5 次强化，初始 3 词条共 4 次强化）">
             <ChoiceGroup
               joined
               small
-              tone="info"
-              label="排行数量上限"
-              :model-value="rankTopN"
-              :options="rankTopNOptions"
-              @update:model-value="rankTopN = Number($event) as 10 | 20"
+              tone="special"
+              label="初始词条数判定"
+              :model-value="initialLinesChoice"
+              :options="initialLinesOptions"
+              @update:model-value="initialLinesChoice = ($event === 'auto' ? 'auto' : Number($event) as 3 | 4)"
             />
           </UiField>
         </div>
-      </template>
 
-      <template v-else>
-        <div class="ui-cluster" data-align="end" data-gap="lg">
-          <UiField label="分析模式" label-title="切换单件六方案精算或全库横向洗练排行">
-            <ChoiceGroup
-              joined
-              small
-              tone="info"
-              label="启圣之尘分析模式"
-              :model-value="dustMode"
-              :options="dustModeOptions"
-              @update:model-value="dustMode = $event as 'single' | 'rank'"
-            />
-          </UiField>
-          <UiField label="保底档位" label-title="选择重塑时保底命中自选 2 条副词条的最低强化次数">
-            <ChoiceGroup
-              joined
-              small
-              tone="primary"
-              label="启圣之尘保底档位"
-              :model-value="guaranteeTier"
-              :options="guaranteeOptions"
-              @update:model-value="guaranteeTier = Number($event) as DustGuaranteeTier"
-            />
-          </UiField>
+        <div
+          v-if="selectedDustArtifact?.real"
+          class="artifact-item-card preview-card-wrap"
+          :data-rarity="selectedDustArtifact.real.rarity"
+          data-density="compact"
+        >
+          <ArtifactSummary :item="selectedDustArtifact" variant="compact" hide-wearers />
         </div>
-
-        <template v-if="dustMode === 'single'">
-          <div class="ui-cluster" data-align="end" data-gap="lg">
-            <UiField class="grow-field" label="目标圣遗物（+20 五星）" label-title="选择需要评估启圣之尘重塑的 +20 满级五星圣遗物">
-              <SingleSelectPicker
-                v-if="dustPickerOptions.length"
-                :model-value="selectedDustArtifactId"
-                :options="dustPickerOptions"
-                label="选择重塑目标圣遗物"
-                image-kind="artifacts"
-                @update:model-value="selectedDustArtifactId = $event"
-              />
-              <UiBanner v-else variant="empty">暂无可用的满级五星圣遗物</UiBanner>
-            </UiField>
-
-            <UiField label="初始词条数" label-title="决定重塑时可用的总强化次数（初始 4 词条共 5 次强化，初始 3 词条共 4 次强化）">
-              <ChoiceGroup
-                joined
-                small
-                tone="special"
-                label="初始词条数判定"
-                :model-value="initialLinesChoice"
-                :options="initialLinesOptions"
-                @update:model-value="initialLinesChoice = ($event === 'auto' ? 'auto' : Number($event) as 3 | 4)"
-              />
-            </UiField>
-          </div>
-
-          <div
-            v-if="selectedDustArtifact?.real"
-            class="artifact-item-card preview-card-wrap"
-            :data-rarity="selectedDustArtifact.real.rarity"
-            data-density="compact"
-          >
-            <ArtifactSummary :item="selectedDustArtifact" variant="compact" hide-wearers />
-          </div>
-        </template>
-
-        <template v-else>
-          <div class="ui-cluster" data-align="end" data-gap="lg">
-            <UiField label="套装约束" label-title="限定是否必须维持角色当前穿戴的套装效果">
-              <ChoiceGroup
-                joined
-                small
-                tone="primary"
-                label="全库扫描套装约束"
-                :model-value="rankSetMode"
-                :options="rankSetConstraintOptions"
-                @update:model-value="rankSetMode = $event as 'keep' | 'any'"
-              />
-            </UiField>
-            <UiField label="展示数量" label-title="控制洗练排行最多展示的方案条数">
-              <ChoiceGroup
-                joined
-                small
-                tone="info"
-                label="排行数量上限"
-                :model-value="rankTopN"
-                :options="rankTopNOptions"
-                @update:model-value="rankTopN = Number($event) as 10 | 20"
-              />
-            </UiField>
-          </div>
-        </template>
       </template>
+
+      <div v-else-if="!isTeamMode" class="ui-cluster" data-align="end" data-gap="lg">
+        <UiField label="套装约束" label-title="限定是否必须维持角色当前穿戴的套装效果">
+          <ChoiceGroup
+            joined
+            small
+            tone="primary"
+            label="全库扫描套装约束"
+            :model-value="rankSetMode"
+            :options="rankSetConstraintOptions"
+            @update:model-value="rankSetMode = $event as 'keep' | 'any'"
+          />
+        </UiField>
+        <UiField label="展示数量" label-title="控制洗练排行最多展示的方案条数">
+          <ChoiceGroup
+            joined
+            small
+            tone="info"
+            label="排行数量上限"
+            :model-value="rankTopN"
+            :options="rankTopNOptions"
+            @update:model-value="rankTopN = Number($event) as 10 | 20"
+          />
+        </UiField>
+      </div>
     </ProjectionPanelFrame>
 
     <template v-if="!isTeamMode && dustMode === 'single' && dustSingleResult">

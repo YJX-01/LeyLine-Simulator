@@ -5,18 +5,19 @@ import {
   type FarmingChannelConfig,
   type FarmingEvolutionResult,
   type FarmingRoiCompareResult,
+  type FarmingSolverMode,
+  type FarmingStartMode,
 } from '@leyline/engine';
 import type { ProjectionTaskFor } from './types';
 import type { SetEntry, TeamActorOptionInput } from './projection-options';
 import {
   useProjectionSetConstraint,
-  useProjectionSolver,
   useProjectionStaleness,
   useProjectionStatBounds,
   useProjectionTeamActors,
 } from './use-projection-target-form';
 
-export interface EditableFarmingChannel {
+interface EditableFarmingChannel {
   id: string;
   label: string;
   domainSetId: string;
@@ -26,19 +27,27 @@ export interface EditableFarmingChannel {
   elixirEnabled: boolean;
 }
 
-export type EditableFarmingChannelPatch = Partial<Omit<EditableFarmingChannel, 'id'>>;
-
 type FarmingScope = 'single' | 'team';
+type FarmingMode = 'evolution' | 'roi';
 type FarmingSlotKey = 'evolution' | 'roi' | 'team-evolution' | 'team-roi';
 
-type FarmingRunEmission =
-  | { kind: 'evolution'; options: Omit<ProjectionTaskFor<'evolution'>, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets' | 'inventory'> }
-  | { kind: 'team-evolution'; options: Omit<ProjectionTaskFor<'team-evolution'>, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets' | 'inventory'> }
-  | { kind: 'roi'; options: Omit<ProjectionTaskFor<'roi'>, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets' | 'inventory'> }
-  | { kind: 'team-roi'; options: Omit<ProjectionTaskFor<'team-roi'>, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets' | 'inventory'> };
+export type FarmingTaskOptions<K extends FarmingSlotKey> = Omit<
+  ProjectionTaskFor<K>,
+  'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets' | 'inventory'
+>;
+
+type FarmingRunEmission = {
+  [K in FarmingSlotKey]: { kind: K; options: FarmingTaskOptions<K> };
+}[FarmingSlotKey];
 
 const RESIN_PER_RUN = 20;
 const AUTO_BASE_LABEL = '纯刷目标副本';
+const SLOT_META: Record<FarmingSlotKey, readonly [FarmingScope, FarmingMode]> = {
+  evolution: ['single', 'evolution'],
+  roi: ['single', 'roi'],
+  'team-evolution': ['team', 'evolution'],
+  'team-roi': ['team', 'roi'],
+};
 
 interface UseProjectionFarmingInputs {
   sets: Ref<readonly SetEntry[]>;
@@ -53,6 +62,11 @@ interface UseProjectionFarmingInputs {
   teamRoiResult: Ref<FarmingRoiCompareResult | null>;
 }
 
+function sanitizeSetId(id: string, validIds: Set<string>, fallback: string): string {
+  if (!id) return fallback;
+  return validIds.size > 0 && !validIds.has(id) ? fallback : id;
+}
+
 /**
  * Manage unified farming projection state (1 channel runs growth evolution; 2-3 channels run ROI
  * comparison automatically), team actor overrides, channel validation, and dirty staleness tracking.
@@ -64,14 +78,13 @@ export function useProjectionFarming(inputs: UseProjectionFarmingInputs) {
   const setForm = useProjectionSetConstraint(inputs.sets, inputs.defaultSetId);
   const teamForm = useProjectionTeamActors(inputs.teamActors, inputs.sets);
   const statBounds = useProjectionStatBounds();
-  const solverForm = useProjectionSolver('current-build');
 
+  const startMode = ref<FarmingStartMode>('current-build');
+  const solver = ref<FarmingSolverMode>('analytic');
+  const trials = ref(600);
   const maxRuns = ref(180);
   const resinPerDay = ref(180);
-  const lastRunModeByScope = ref<Record<FarmingScope, 'evolution' | 'roi' | null>>({
-    single: null,
-    team: null,
-  });
+  const lastRunModeByScope = ref<Record<FarmingScope, FarmingMode | null>>({ single: null, team: null });
 
   const channels = ref<EditableFarmingChannel[]>([
     {
@@ -92,15 +105,9 @@ export function useProjectionFarming(inputs: UseProjectionFarmingInputs) {
       const fallbackPrimary = (nextDefault && validIds.has(nextDefault)) ? nextDefault : (list[0]?.id ?? '');
       let changed = false;
       const nextChannels = channels.value.map(ch => {
-        const domainSetId = (!ch.domainSetId || (validIds.size > 0 && !validIds.has(ch.domainSetId)))
-          ? fallbackPrimary
-          : ch.domainSetId;
-        const companionSetId = (ch.companionSetId && validIds.size > 0 && !validIds.has(ch.companionSetId))
-          ? ''
-          : ch.companionSetId;
-        const strongboxSetId = (ch.strongboxSetId && validIds.size > 0 && !validIds.has(ch.strongboxSetId))
-          ? ''
-          : ch.strongboxSetId;
+        const domainSetId = sanitizeSetId(ch.domainSetId, validIds, fallbackPrimary);
+        const companionSetId = sanitizeSetId(ch.companionSetId, validIds, '');
+        const strongboxSetId = sanitizeSetId(ch.strongboxSetId, validIds, '');
         if (domainSetId === ch.domainSetId && companionSetId === ch.companionSetId && strongboxSetId === ch.strongboxSetId) {
           return ch;
         }
@@ -124,7 +131,7 @@ export function useProjectionFarming(inputs: UseProjectionFarmingInputs) {
     (inputs.isTeamMode.value ? inputs.teamRoiResult.value : inputs.roiResult.value) ?? null,
   );
 
-  const displayMode = computed<'evolution' | 'roi' | null>(() => {
+  const displayMode = computed<FarmingMode | null>(() => {
     const hasEvo = Boolean(activeEvolutionResult.value?.points.length);
     const hasRoi = Boolean(activeRoiResult.value?.entries.length);
     const preferred = lastRunModeByScope.value[activeScope.value];
@@ -132,17 +139,16 @@ export function useProjectionFarming(inputs: UseProjectionFarmingInputs) {
     if (preferred === 'evolution' && hasEvo) return 'evolution';
     if (isCompareMode.value && hasRoi) return 'roi';
     if (hasEvo) return 'evolution';
-    if (hasRoi) return 'roi';
-    return null;
+    return hasRoi ? 'roi' : null;
   });
 
   const hasActiveResult = computed(() => displayMode.value !== null);
 
-  function buildSignature(mode: 'evolution' | 'roi', team: boolean): string {
+  function buildSignature(mode: FarmingMode, team: boolean): string {
     return JSON.stringify({
-      startMode: solverForm.startMode.value,
-      solver: solverForm.solver.value,
-      ...(solverForm.solver.value === 'monte-carlo' ? { trials: solverForm.trials.value } : {}),
+      startMode: startMode.value,
+      solver: solver.value,
+      ...(solver.value === 'monte-carlo' ? { trials: trials.value } : {}),
       maxRuns: maxRuns.value,
       resinPerDay: resinPerDay.value,
       ...(team
@@ -167,54 +173,29 @@ export function useProjectionFarming(inputs: UseProjectionFarmingInputs) {
 
   const activeSlot = computed<FarmingSlotKey>(() => {
     const mode = displayMode.value ?? (isCompareMode.value ? 'roi' : 'evolution');
-    if (inputs.isTeamMode.value) return mode === 'roi' ? 'team-roi' : 'team-evolution';
-    return mode === 'roi' ? 'roi' : 'evolution';
+    return inputs.isTeamMode.value ? (mode === 'roi' ? 'team-roi' : 'team-evolution') : mode;
   });
-
-  function setLastRunModeForSlot(slotKey: FarmingSlotKey) {
-    const scope: FarmingScope = slotKey.startsWith('team-') ? 'team' : 'single';
-    const mode: 'evolution' | 'roi' = slotKey.endsWith('roi') ? 'roi' : 'evolution';
-    lastRunModeByScope.value = {
-      ...lastRunModeByScope.value,
-      [scope]: mode,
-    };
-  }
-
-  function clearLastRunModeForSlot(slotKey: FarmingSlotKey) {
-    const scope: FarmingScope = slotKey.startsWith('team-') ? 'team' : 'single';
-    const mode: 'evolution' | 'roi' = slotKey.endsWith('roi') ? 'roi' : 'evolution';
-    if (lastRunModeByScope.value[scope] === mode) {
-      lastRunModeByScope.value = {
-        ...lastRunModeByScope.value,
-        [scope]: null,
-      };
-    }
-  }
 
   const staleness = useProjectionStaleness<FarmingSlotKey>(
     {
-      evolution: {
-        result: () => inputs.evolutionResult.value,
-        signature: () => buildSignature('evolution', false),
-      },
-      roi: {
-        result: () => inputs.roiResult.value,
-        signature: () => buildSignature('roi', false),
-      },
-      'team-evolution': {
-        result: () => inputs.teamEvolutionResult.value,
-        signature: () => buildSignature('evolution', true),
-      },
-      'team-roi': {
-        result: () => inputs.teamRoiResult.value,
-        signature: () => buildSignature('roi', true),
-      },
+      evolution: { result: () => inputs.evolutionResult.value, signature: () => buildSignature('evolution', false) },
+      roi: { result: () => inputs.roiResult.value, signature: () => buildSignature('roi', false) },
+      'team-evolution': { result: () => inputs.teamEvolutionResult.value, signature: () => buildSignature('evolution', true) },
+      'team-roi': { result: () => inputs.teamRoiResult.value, signature: () => buildSignature('roi', true) },
     },
     activeSlot,
     {
       running: inputs.running,
-      onCommit: setLastRunModeForSlot,
-      onClear: clearLastRunModeForSlot,
+      onCommit(slotKey) {
+        const [scope, mode] = SLOT_META[slotKey];
+        lastRunModeByScope.value = { ...lastRunModeByScope.value, [scope]: mode };
+      },
+      onClear(slotKey) {
+        const [scope, mode] = SLOT_META[slotKey];
+        if (lastRunModeByScope.value[scope] === mode) {
+          lastRunModeByScope.value = { ...lastRunModeByScope.value, [scope]: null };
+        }
+      },
     },
   );
 
@@ -222,9 +203,7 @@ export function useProjectionFarming(inputs: UseProjectionFarmingInputs) {
 
   const canStart = computed(() => {
     if (!inputs.canRun.value || inputs.running.value || channels.value.length === 0) return false;
-    if (inputs.isTeamMode.value) {
-      if (teamForm.selectedTeamActors.value.length === 0) return false;
-    } else if (!setForm.hasValidSetConstraint.value) {
+    if (inputs.isTeamMode.value ? teamForm.selectedTeamActors.value.length === 0 : !setForm.hasValidSetConstraint.value) {
       return false;
     }
     return channels.value.every(ch => Boolean(ch.domainSetId));
@@ -234,8 +213,7 @@ export function useProjectionFarming(inputs: UseProjectionFarmingInputs) {
     const trimmed = ch.label.trim();
     if (trimmed) return trimmed;
     const setName = setForm.setNameMap.value.get(ch.domainSetId);
-    if (!isCompareMode.value && setName) return setName;
-    return `方案 ${index + 1}`;
+    return !isCompareMode.value && setName ? setName : `方案 ${index + 1}`;
   }
 
   function addChannel() {
@@ -265,13 +243,11 @@ export function useProjectionFarming(inputs: UseProjectionFarmingInputs) {
     channels.value = nextList;
   }
 
-  function updateChannel(index: number, patch: EditableFarmingChannelPatch) {
+  function updateChannel(index: number, patch: Partial<Omit<EditableFarmingChannel, 'id'>>) {
     if (inputs.running.value) return;
     const current = channels.value[index];
     if (!current) return;
-    if ('label' in patch) {
-      autoLabels.delete(current.id);
-    }
+    if ('label' in patch) autoLabels.delete(current.id);
     const next = { ...current, ...patch };
     channels.value = channels.value.map((ch, idx) => (idx === index ? next : ch));
   }
@@ -292,32 +268,25 @@ export function useProjectionFarming(inputs: UseProjectionFarmingInputs) {
   }
 
   function resetScopeSnapshots() {
-    if (inputs.isTeamMode.value) {
+    const scope = activeScope.value;
+    if (scope === 'team') {
       staleness.resetSlot('team-evolution');
       staleness.resetSlot('team-roi');
-      lastRunModeByScope.value = { ...lastRunModeByScope.value, team: null };
     } else {
       staleness.resetSlot('evolution');
       staleness.resetSlot('roi');
-      lastRunModeByScope.value = { ...lastRunModeByScope.value, single: null };
     }
+    lastRunModeByScope.value = { ...lastRunModeByScope.value, [scope]: null };
   }
 
   function buildChannelConfig(ch: EditableFarmingChannel, index: number): FarmingChannelConfig {
     const primary = ch.domainSetId;
-    const isDistinctSet22 = !inputs.isTeamMode.value
-      && setForm.setMode.value === 'set22'
-      && Boolean(setForm.effectivePrimarySetId.value)
-      && Boolean(setForm.effectiveSecondSetId.value)
-      && setForm.effectivePrimarySetId.value !== setForm.effectiveSecondSetId.value;
+    const p1 = setForm.effectivePrimarySetId.value;
+    const p2 = setForm.effectiveSecondSetId.value;
     const companionSetId = inputs.isTeamMode.value
       ? (ch.companionSetId && ch.companionSetId !== primary ? ch.companionSetId : undefined)
-      : isDistinctSet22
-        ? (primary === setForm.effectivePrimarySetId.value
-          ? setForm.effectiveSecondSetId.value
-          : primary === setForm.effectiveSecondSetId.value
-            ? setForm.effectivePrimarySetId.value
-            : undefined)
+      : (setForm.setMode.value === 'set22' && p1 && p2 && p1 !== p2)
+        ? (primary === p1 ? p2 : primary === p2 ? p1 : undefined)
         : undefined;
     return {
       id: ch.id,
@@ -332,76 +301,43 @@ export function useProjectionFarming(inputs: UseProjectionFarmingInputs) {
 
   function buildRunEmission(): FarmingRunEmission | null {
     if (!canStart.value) return null;
-    const builtChannels = channels.value.map((ch, idx) => buildChannelConfig(ch, idx));
-    const statConstraints = !inputs.isTeamMode.value ? statBounds.buildStatConstraints() : undefined;
+    const builtChannels = channels.value.map(buildChannelConfig);
+    const team = inputs.isTeamMode.value;
+    const baseRun = {
+      startMode: startMode.value,
+      solver: solver.value,
+      resinPerDay: resinPerDay.value,
+      trials: trials.value,
+    };
+    const singleConstraints = team
+      ? null
+      : { setConstraint: setForm.buildSetConstraint(), statConstraints: statBounds.buildStatConstraints() };
 
     if (builtChannels.length === 1) {
       const channel = builtChannels[0];
-      if (inputs.isTeamMode.value) {
+      if (team) {
         staleness.capturePending('team-evolution');
-        return {
-          kind: 'team-evolution',
-          options: {
-            actors: teamForm.selectedTeamActors.value,
-            startMode: solverForm.startMode.value,
-            solver: solverForm.solver.value,
-            channel,
-            maxRuns: maxRuns.value,
-            resinPerDay: resinPerDay.value,
-            trials: solverForm.trials.value,
-          },
-        };
+        return { kind: 'team-evolution', options: { actors: teamForm.selectedTeamActors.value, ...baseRun, channel, maxRuns: maxRuns.value } };
       }
       staleness.capturePending('evolution');
-      return {
-        kind: 'evolution',
-        options: {
-          startMode: solverForm.startMode.value,
-          solver: solverForm.solver.value,
-          setConstraint: setForm.buildSetConstraint(),
-          statConstraints,
-          channel,
-          maxRuns: maxRuns.value,
-          resinPerDay: resinPerDay.value,
-          trials: solverForm.trials.value,
-        },
-      };
+      return { kind: 'evolution', options: { ...singleConstraints!, ...baseRun, channel, maxRuns: maxRuns.value } };
     }
 
-    const shared = {
-      startMode: solverForm.startMode.value,
-      solver: solverForm.solver.value,
-      runs: maxRuns.value,
-      resinPerDay: resinPerDay.value,
-      channels: builtChannels,
-      trials: solverForm.trials.value,
-    };
-    if (inputs.isTeamMode.value) {
+    if (team) {
       staleness.capturePending('team-roi');
-      return {
-        kind: 'team-roi',
-        options: {
-          actors: teamForm.selectedTeamActors.value,
-          ...shared,
-        },
-      };
+      return { kind: 'team-roi', options: { actors: teamForm.selectedTeamActors.value, ...baseRun, runs: maxRuns.value, channels: builtChannels } };
     }
     staleness.capturePending('roi');
-    return {
-      kind: 'roi',
-      options: {
-        setConstraint: setForm.buildSetConstraint(),
-        statConstraints,
-        ...shared,
-      },
-    };
+    return { kind: 'roi', options: { ...singleConstraints!, ...baseRun, runs: maxRuns.value, channels: builtChannels } };
   }
 
   return {
     ...setForm,
     ...teamForm,
     ...statBounds,
-    ...solverForm,
+    startMode,
+    solver,
+    trials,
     maxRuns,
     resinPerDay,
     channels,

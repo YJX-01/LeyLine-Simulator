@@ -8,7 +8,6 @@ import UiBanner from '../../shared/ui/UiBanner.vue';
 import UiButton from '../../shared/ui/UiButton.vue';
 import UiCard from '../../shared/ui/UiCard.vue';
 import UiPanel from '../../shared/ui/UiPanel.vue';
-import ProjectionProgressBanner from './ProjectionProgressBanner.vue';
 
 const props = withDefaults(defineProps<{
   title: string;
@@ -30,9 +29,7 @@ const props = withDefaults(defineProps<{
   canRun?: boolean;
   runLabel?: string;
   runTitle?: string;
-  cancelLabel?: string;
   cancelTitle?: string;
-  clearLabel?: string;
   clearTitle?: string;
   hideActionButtons?: boolean;
 }>(), {
@@ -51,9 +48,7 @@ const props = withDefaults(defineProps<{
   showClear: false,
   canRun: false,
   runLabel: '开始推演',
-  cancelLabel: '停止计算',
   cancelTitle: '中止正在进行的推演计算',
-  clearLabel: '清空结果',
   clearTitle: '清除当前展示的推演结果',
   hideActionButtons: false,
 });
@@ -69,6 +64,11 @@ const formattedBaseDamage = computed(() => {
   return props.baseDamageFormat === 'expected'
     ? formatExpected(props.baseDamage)
     : formatCompactDamage(props.baseDamage);
+});
+
+const progressPercent = computed(() => {
+  const ratio = props.progress?.ratio ?? 0;
+  return Number.isFinite(ratio) ? Math.max(0, Math.min(100, Math.round(ratio * 100))) : 0;
 });
 </script>
 
@@ -92,14 +92,14 @@ const formattedBaseDamage = computed(() => {
           size="md"
           :title="clearTitle"
           @click="emit('clear')"
-        >{{ clearLabel }}</UiButton>
+        >清空结果</UiButton>
         <UiButton
           v-if="running"
           tone="danger"
           variant="solid"
           :title="cancelTitle"
           @click="emit('cancel')"
-        >{{ cancelLabel }}</UiButton>
+        >停止计算</UiButton>
         <UiButton
           v-else
           tone="primary"
@@ -111,13 +111,26 @@ const formattedBaseDamage = computed(() => {
       </template>
     </template>
 
-    <ProjectionProgressBanner
-      v-if="running"
-      :progress="progress"
-      :phase-label="progressPhaseLabel"
-      :variant="progressVariant"
-      :label="progressLabel"
-    />
+    <UiBanner v-if="running" tone="info" variant="status" as="section" :aria-label="progressLabel">
+      <div class="ui-stack progress-body" data-gap="md">
+        <div class="ui-split" data-gap="md">
+          <strong role="status">{{ progressPhaseLabel }}</strong>
+          <strong class="ui-tabular ui-cluster" data-gap="md">
+            <template v-if="progressVariant === 'banner'">
+              <span v-if="progress && progress.total > 0">{{ progress.completed }} / {{ progress.total }}</span>
+              <span>{{ progressPercent }}%</span>
+            </template>
+            <template v-else>
+              <span>{{ progressPercent }}%</span>
+              <span v-if="progress && progress.total > 0">{{ progress.completed }}/{{ progress.total }}</span>
+            </template>
+          </strong>
+        </div>
+        <div class="progress-track" role="progressbar" :aria-valuenow="progressPercent" aria-valuemin="0" aria-valuemax="100">
+          <i :style="{ width: `${progressPercent}%` }" />
+        </div>
+      </div>
+    </UiBanner>
     <UiBanner v-if="error && !running" tone="danger" variant="status" role="alert">
       {{ error }}
     </UiBanner>
@@ -144,14 +157,14 @@ const formattedBaseDamage = computed(() => {
             size="md"
             :title="clearTitle"
             @click="emit('clear')"
-          >{{ clearLabel }}</UiButton>
+          >清空结果</UiButton>
           <UiButton
             v-if="running"
             tone="danger"
             variant="solid"
             :title="cancelTitle"
             @click="emit('cancel')"
-          >{{ cancelLabel }}</UiButton>
+          >停止计算</UiButton>
           <UiButton
             v-else
             tone="primary"

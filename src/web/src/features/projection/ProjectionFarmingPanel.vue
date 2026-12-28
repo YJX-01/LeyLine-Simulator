@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, toRef } from 'vue';
 import type {
+  EnhanceStrategyPreset,
   FarmingEvolutionResult,
   FarmingRoiCompareResult,
   FarmingSolverMode,
@@ -11,27 +12,26 @@ import { formatAnalysisProgressPhase } from '../../entities/project/analysis/use
 import ChoiceGroup from '../../shared/workbench/ChoiceGroup.vue';
 import SingleSelectPicker from '../../shared/workbench/SingleSelectPicker.vue';
 import UiBadge from '../../shared/ui/UiBadge.vue';
+import UiButton from '../../shared/ui/UiButton.vue';
 import UiCard from '../../shared/ui/UiCard.vue';
 import UiDisclosureHeading from '../../shared/ui/UiDisclosureHeading.vue';
 import UiField from '../../shared/ui/UiField.vue';
 import UiNumberStepper from '../../shared/ui/UiNumberStepper.vue';
 import {
+  PROJECTION_ELIXIR_OPTIONS,
   PROJECTION_SET_MODE_OPTIONS,
   PROJECTION_SOLVER_OPTIONS,
   PROJECTION_START_MODE_OPTIONS,
+  PROJECTION_STRATEGY_OPTIONS,
   PROJECTION_TRIALS_OPTIONS,
   readInputValue,
   type ProjectionTargetSetMode,
   type SetEntry,
   type TeamActorOptionInput,
 } from './projection-options';
-import ProjectionFarmingChannelsEditor from './ProjectionFarmingChannelsEditor.vue';
-import ProjectionFarmingEvolutionResult from './ProjectionFarmingEvolutionResult.vue';
-import ProjectionFarmingRoiResult from './ProjectionFarmingRoiResult.vue';
+import ProjectionFarmingResults from './ProjectionFarmingResults.vue';
 import ProjectionPanelFrame from './ProjectionPanelFrame.vue';
-import ProjectionTeamActorsPicker from './ProjectionTeamActorsPicker.vue';
-import type { ProjectionTaskFor } from './types';
-import { useProjectionFarming } from './use-projection-farming';
+import { useProjectionFarming, type FarmingTaskOptions } from './use-projection-farming';
 
 const props = withDefaults(defineProps<{
   sets: readonly SetEntry[];
@@ -56,10 +56,10 @@ const props = withDefaults(defineProps<{
 });
 
 const emit = defineEmits<{
-  'run-evolution': [options: Omit<ProjectionTaskFor<'evolution'>, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets' | 'inventory'>];
-  'run-team-evolution': [options: Omit<ProjectionTaskFor<'team-evolution'>, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets' | 'inventory'>];
-  'run-roi': [options: Omit<ProjectionTaskFor<'roi'>, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets' | 'inventory'>];
-  'run-team-roi': [options: Omit<ProjectionTaskFor<'team-roi'>, 'subkind' | 'document' | 'target' | 'actorId' | 'candidateSets' | 'inventory'>];
+  'run-evolution': [options: FarmingTaskOptions<'evolution'>];
+  'run-team-evolution': [options: FarmingTaskOptions<'team-evolution'>];
+  'run-roi': [options: FarmingTaskOptions<'roi'>];
+  'run-team-roi': [options: FarmingTaskOptions<'team-roi'>];
   cancel: [];
   clear: [];
 }>();
@@ -85,6 +85,16 @@ const progressPhaseLabel = computed(() => {
   return formatAnalysisProgressPhase(phase, { channelLabel, fallback: '准备中' });
 });
 
+const staleMessage = computed(() => {
+  if (farming.isCompareMode.value && farming.displayMode.value === 'evolution') {
+    return '已添加对比方案，当前仍展示上次成长曲线，点击「开始对比」以切换为多方案收益对比。';
+  }
+  if (!farming.isCompareMode.value && farming.displayMode.value === 'roi') {
+    return '当前仅保留 1 套方案，点击「开始推演」以更新成长曲线与部位诊断。';
+  }
+  return '参数已修改，当前展示为上次推演结果，重新计算即可更新。';
+});
+
 function handleRun() {
   const emission = farming.buildRunEmission();
   if (!emission) return;
@@ -103,6 +113,10 @@ function handleClear() {
   farming.resetScopeSnapshots();
   emit('clear');
 }
+
+function handleActorCheck(actorId: string, event: Event) {
+  farming.setActorIncluded(actorId, (event.target as HTMLInputElement).checked);
+}
 </script>
 
 <template>
@@ -117,11 +131,7 @@ function handleClear() {
     :progress-label="farming.isCompareMode.value ? '收益对比进度' : '推演进度'"
     :error="error"
     :stale="farming.isStale.value"
-    :stale-message="farming.isCompareMode.value && farming.displayMode.value === 'evolution'
-      ? '已添加对比方案，当前仍展示上次成长曲线，点击「开始对比」以切换为多方案收益对比。'
-      : !farming.isCompareMode.value && farming.displayMode.value === 'roi'
-        ? '当前仅保留 1 套方案，点击「开始推演」以更新成长曲线与部位诊断。'
-        : '参数已修改，当前展示为上次推演结果，重新计算即可更新。'"
+    :stale-message="staleMessage"
     :show-clear="farming.hasActiveResult.value"
     :can-run="farming.canStart.value"
     :run-label="farming.isCompareMode.value ? '开始对比' : '开始推演'"
@@ -207,16 +217,45 @@ function handleClear() {
         </UiField>
       </div>
 
-      <ProjectionTeamActorsPicker
+      <UiField
         v-if="isTeamMode"
-        :actors="farming.teamActorList.value"
-        :set-options="farming.setPickerOptions.value"
-        :disabled="running"
         label="全队参与配置"
         label-title="勾选参与本次全队推演的队员，并可单独调整每位队员希望凑齐的目标套装"
-        @toggle-included="farming.setActorIncluded"
-        @update-set="farming.setActorTargetSet"
-      />
+      >
+        <div class="ui-auto-grid" data-gap="md" style="--grid-min: 240px">
+          <UiCard
+            v-for="actor in farming.teamActorList.value"
+            :key="actor.actorId"
+            surface="raised"
+            padding="sm"
+            class="team-actor-card"
+            :class="{ 'is-inactive': !actor.state.included }"
+            :tone="actor.state.included ? 'primary' : undefined"
+            :selected="actor.state.included"
+          >
+            <label class="team-actor-check" title="勾选后将该队员计入全队伤害统计与圣遗物分配">
+              <input
+                type="checkbox"
+                :checked="actor.state.included"
+                :disabled="running"
+                @change="handleActorCheck(actor.actorId, $event)"
+              >
+              <span class="ui-truncate">{{ actor.actorName }}</span>
+            </label>
+            <SingleSelectPicker
+              :model-value="actor.state.targetSetId"
+              :options="farming.setPickerOptions.value"
+              :label="`${actor.actorName} 目标套装`"
+              allow-empty
+              empty-label="不限套装"
+              image-kind="artifacts"
+              :disabled="running || !actor.state.included || farming.setPickerOptions.value.length === 0"
+              @update:model-value="farming.setActorTargetSet(actor.actorId, $event)"
+              @clear="farming.setActorTargetSet(actor.actorId, '')"
+            />
+          </UiCard>
+        </div>
+      </UiField>
 
       <div v-else class="ui-cluster" data-align="end" data-gap="lg">
         <UiField label="目标套装" label-title="限制最终毕业配装需要激活的套装件数形式">
@@ -309,24 +348,130 @@ function handleClear() {
       </div>
     </UiCard>
 
-    <ProjectionFarmingChannelsEditor
-      :channels="farming.channels.value"
-      :set-options="farming.setPickerOptions.value"
-      :is-team-mode="isTeamMode"
-      :running="running"
-      @add="farming.addChannel"
-      @remove="farming.removeChannel"
-      @update-channel="farming.updateChannel"
-    />
+    <UiCard>
+      <div class="ui-split" data-gap="md">
+        <div class="ui-cluster" data-gap="md">
+          <h3 title="1 套方案推演成长曲线与短板诊断；2 至 3 套方案自动横向对比每 1000 体力收益">
+            刷本方案（{{ farming.channels.value.length }}/3）
+          </h3>
+          <span class="panel-hint">
+            {{ farming.isCompareMode.value ? '已切换为多方案每 1000 体力收益对比' : '单方案查看成长曲线，添加对比方案后自动切换收益对比' }}
+          </span>
+        </div>
+        <UiButton
+          tone="primary"
+          variant="soft"
+          size="md"
+          :disabled="running || farming.channels.value.length >= 3"
+          title="新增一套对比方案（最多支持 3 套）"
+          @click="farming.addChannel"
+        >+ 添加对比方案</UiButton>
+      </div>
 
-    <ProjectionFarmingEvolutionResult
-      v-if="farming.displayMode.value === 'evolution' && farming.activeEvolutionResult.value"
-      :result="farming.activeEvolutionResult.value"
-      :is-team-mode="isTeamMode"
-    />
-    <ProjectionFarmingRoiResult
-      v-else-if="farming.displayMode.value === 'roi' && farming.activeRoiResult.value"
-      :result="farming.activeRoiResult.value"
+      <div class="ui-stack" data-gap="md">
+        <UiCard v-for="(ch, index) in farming.channels.value" :key="ch.id" as="article" surface="raised" padding="sm">
+          <div v-if="farming.channels.value.length > 1" class="channel-top">
+            <UiBadge class="channel-index" tone="info">方案 {{ index + 1 }}</UiBadge>
+            <input
+              :value="ch.label"
+              type="text"
+              maxlength="24"
+              placeholder="输入方案名称"
+              :disabled="running"
+              :aria-label="`方案 ${index + 1} 名称`"
+              title="自定义该方案在排行榜和图表中的显示名称"
+              @input="farming.updateChannel(index, { label: readInputValue($event) })"
+            >
+            <UiButton
+              tone="danger"
+              variant="soft"
+              size="md"
+              :disabled="running || farming.channels.value.length <= 1"
+              :aria-label="`移除方案 ${index + 1}`"
+              title="删除该对比方案"
+              @click="farming.removeChannel(index)"
+            >移除</UiButton>
+          </div>
+          <div class="ui-cluster" data-align="end" data-gap="lg">
+            <UiField
+              class="picker-field"
+              :label="isTeamMode ? '副本主套装' : '刷取副本套装'"
+              :label-title="isTeamMode ? '该方案主要刷取的圣遗物副本套装，系统按掉率分配两套产出' : '选择该方案刷取的圣遗物秘境套装，每次消耗 20 体力'"
+            >
+              <SingleSelectPicker
+                :model-value="ch.domainSetId"
+                :options="farming.setPickerOptions.value"
+                :label="`方案 ${index + 1} 副本套装`"
+                image-kind="artifacts"
+                :disabled="running || farming.setPickerOptions.value.length === 0"
+                @update:model-value="farming.updateChannel(index, { domainSetId: $event })"
+              />
+            </UiField>
+            <UiField
+              v-if="isTeamMode"
+              class="picker-field"
+              label="同副本另一套装"
+              label-title="同一副本会同时掉落两套圣遗物，若队里两人分别需要这两套，将会同时受益"
+            >
+              <SingleSelectPicker
+                :model-value="ch.companionSetId"
+                :options="farming.setPickerOptions.value"
+                :label="`方案 ${index + 1} 同副本另一套装`"
+                allow-empty
+                empty-label="不指定"
+                image-kind="artifacts"
+                :disabled="running || farming.setPickerOptions.value.length === 0"
+                @update:model-value="farming.updateChannel(index, { companionSetId: $event })"
+                @clear="farming.updateChannel(index, { companionSetId: '' })"
+              />
+            </UiField>
+            <UiField class="picker-field" label="还圣奥迹" label-title="将刷本淘汰的五星圣遗物 3 合 1 转化为指定套装，额外加快成型">
+              <SingleSelectPicker
+                :model-value="ch.strongboxSetId"
+                :options="farming.setPickerOptions.value"
+                :label="`方案 ${index + 1} 还圣奥迹`"
+                allow-empty
+                empty-label="不开启"
+                image-kind="artifacts"
+                :disabled="running || farming.setPickerOptions.value.length === 0"
+                @update:model-value="farming.updateChannel(index, { strongboxSetId: $event })"
+                @clear="farming.updateChannel(index, { strongboxSetId: '' })"
+              />
+            </UiField>
+            <UiField label="强化策略" label-title="决定什么胚子值得强化以及强化中途的止损标准">
+              <ChoiceGroup
+                joined
+                small
+                tone="info"
+                :label="`方案 ${index + 1} 强化策略`"
+                :model-value="ch.strategyPreset"
+                :options="PROJECTION_STRATEGY_OPTIONS"
+                :disabled="running"
+                @update:model-value="farming.updateChannel(index, { strategyPreset: $event as EnhanceStrategyPreset })"
+              />
+            </UiField>
+            <UiField label="叠加祝圣之霜" label-title="是否在刷本过程中定期消耗祝圣之霜定向制造短板部位">
+              <ChoiceGroup
+                joined
+                small
+                tone="special"
+                :label="`方案 ${index + 1} 叠加祝圣之霜`"
+                :model-value="ch.elixirEnabled ? 'every90' : 'off'"
+                :options="PROJECTION_ELIXIR_OPTIONS"
+                :disabled="running"
+                @update:model-value="farming.updateChannel(index, { elixirEnabled: $event === 'every90' })"
+              />
+            </UiField>
+          </div>
+        </UiCard>
+      </div>
+    </UiCard>
+
+    <ProjectionFarmingResults
+      v-if="farming.displayMode.value"
+      :mode="farming.displayMode.value"
+      :evolution-result="farming.activeEvolutionResult.value"
+      :roi-result="farming.activeRoiResult.value"
       :base-damage="baseDamage"
       :is-team-mode="isTeamMode"
     />

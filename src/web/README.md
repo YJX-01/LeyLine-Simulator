@@ -92,7 +92,7 @@ Vue 应用采用 `src/app/`、`src/features/`、`src/entities/`、`src/shared/`�
 
 `features/projection/ArtifactProjection.vue` 与 `features/projection/use-artifact-projection.ts` 通过只读跨页桥接 `entities/project/stores/calculator-session.ts` 承接「静态计算器」与「时间轴」双来源上下文，复用 `AnalysisWorkspaceShell`（内含 `AnalysisContextBar`）展示来源切换、基准伤害与时间轴选区范围；推演任务提交至 `workers/analysis.worker.ts` 懒加载的 `features/projection/runner.ts`，在专用 Worker 中支持流式进度回报、种子可复现计算与立即终止取消。当来源为「时间轴」且队伍中存在 2 名及以上已配装角色时，提供「推演范围」（`单人推演 / 全队联合`）切换，支持以整支队伍时间轴总伤为目标进行全队联合推演（同副本双套养多人、跨副本刷取对比以及全队道具收益总榜）。
 
-页面提供「刷本推演」（`ProjectionFarmingPanel.vue`，配合 `ProjectionFarmingChannelsEditor.vue`、`ProjectionFarmingEvolutionResult.vue`、`ProjectionFarmingRoiResult.vue` 与 `use-projection-farming.ts`）、「重塑与强化」（`ProjectionRerollPanel.vue`，内含启圣之尘、祝圣之霜与胚子强化三子页）及「圣遗物生成」（`ProjectionGeneratorPanel.vue`）三个子视角，子面板共用 `ProjectionPanelFrame.vue` 与 `use-projection-target-form.ts`。其中「刷本推演」默认 1 条方案执行成长推演（单人或全队联合），添加 2 至 3 条对比方案时自动切换为每 1000 体力收益对比（ROI 或全队联合 ROI），并支持「快速推算 / 模拟仿真」双模式切换（默认「快速推算」），选择「模拟仿真」时展开仿真次数设置；全队联合模式覆盖「刷本推演」与「重塑与强化」（启圣之尘与祝圣之霜全队总榜），「圣遗物生成」与「胚子强化」保持针对当前选定单人角色执行，并在来源、范围、子视角及顶部操作按钮上提供悬停说明提示；「圣遗物生成」在产出合法五星圣遗物后提供显式回写操作（「应用到计算器」「存为圣遗物组合」「加入圣遗物库」）。
+页面提供「刷本推演」（`ProjectionFarmingPanel.vue`，配合 `ProjectionFarmingResults.vue` 与 `use-projection-farming.ts`）、「重塑与强化」（`ProjectionRerollPanel.vue`，内含启圣之尘、祝圣之霜与胚子强化三子页）及「圣遗物生成」（`ProjectionGeneratorPanel.vue`）三个子视角，子面板共用 `ProjectionPanelFrame.vue` 与 `use-projection-target-form.ts`。其中「刷本推演」默认 1 条方案执行成长推演（单人或全队联合），添加 2 至 3 条对比方案时自动切换为每 1000 体力收益对比（ROI 或全队联合 ROI），并支持「快速推算 / 模拟仿真」双模式切换（默认「快速推算」），选择「模拟仿真」时展开仿真次数设置；全队联合模式覆盖「刷本推演」与「重塑与强化」（启圣之尘与祝圣之霜全队总榜），「圣遗物生成」与「胚子强化」保持针对当前选定单人角色执行，并在来源、范围、子视角及顶部操作按钮上提供悬停说明提示；「圣遗物生成」在产出合法五星圣遗物后提供显式回写操作（「应用到计算器」「存为圣遗物组合」「加入圣遗物库」）。
 
 ### 草稿与退出
 

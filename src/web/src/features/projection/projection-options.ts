@@ -368,11 +368,6 @@ export function collectBuildFiveStarArtifacts(
   return list;
 }
 
-export function computeProgressPercent(ratio: number | undefined): number {
-  const value = ratio ?? 0;
-  return Number.isFinite(value) ? Math.max(0, Math.min(100, Math.round(value * 100))) : 0;
-}
-
 export function handleInteractiveRowKeydown(event: KeyboardEvent, action: () => void): void {
   if (event.key === 'Enter' || event.key === ' ') {
     event.preventDefault();

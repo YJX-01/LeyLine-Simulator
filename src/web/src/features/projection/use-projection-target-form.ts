@@ -1,7 +1,5 @@
 import { computed, ref, shallowRef, watch, type Ref } from 'vue';
 import type {
-  FarmingSolverMode,
-  FarmingStartMode,
   OptimizerSetConstraint,
   OptimizerStatConstraints,
 } from '@leyline/engine';
@@ -119,21 +117,16 @@ export function useProjectionTeamActors(
       })),
   );
 
-  function setActorIncluded(actorId: string, included: boolean) {
+  const patchActor = (actorId: string, patch: Partial<TeamActorLocalState>) => {
     const current = teamActorStates.value[actorId] ?? { included: true, targetSetId: '' };
-    teamActorStates.value[actorId] = { ...current, included };
-  }
-
-  function setActorTargetSet(actorId: string, targetSetId: string) {
-    const current = teamActorStates.value[actorId] ?? { included: true, targetSetId: '' };
-    teamActorStates.value[actorId] = { ...current, targetSetId };
-  }
+    teamActorStates.value[actorId] = { ...current, ...patch };
+  };
 
   return {
     teamActorList,
     selectedTeamActors,
-    setActorIncluded,
-    setActorTargetSet,
+    setActorIncluded: (actorId: string, included: boolean) => patchActor(actorId, { included }),
+    setActorTargetSet: (actorId: string, targetSetId: string) => patchActor(actorId, { targetSetId }),
   };
 }
 
@@ -168,19 +161,6 @@ export function useProjectionStatBounds() {
   };
 }
 
-/** Shared start mode, solver mode, and Monte Carlo trials configuration. */
-export function useProjectionSolver(initialStartMode: FarmingStartMode = 'current-build') {
-  const startMode = ref<FarmingStartMode>(initialStartMode);
-  const solver = ref<FarmingSolverMode>('analytic');
-  const trials = ref(600);
-
-  return {
-    startMode,
-    solver,
-    trials,
-  };
-}
-
 interface ProjectionStalenessSlot {
   /** Current result value for this slot (`null` or `undefined` when empty). */
   result: () => unknown;
@@ -209,6 +189,15 @@ export function useProjectionStaleness<K extends string>(
   const pendingSignatures = new Map<K, string>();
   const slotKeys = Object.keys(slots) as K[];
 
+  function dropSlot(slotKey: K) {
+    pendingSignatures.delete(slotKey);
+    if (slotKey in committedSignatures.value) {
+      const nextMap = { ...committedSignatures.value };
+      delete nextMap[slotKey];
+      committedSignatures.value = nextMap;
+    }
+  }
+
   for (const key of slotKeys) {
     watch(
       slots[key].result,
@@ -219,22 +208,12 @@ export function useProjectionStaleness<K extends string>(
             ? pendingSignatures.get(key)!
             : slots[key].signature();
           pendingSignatures.delete(key);
-          committedSignatures.value = {
-            ...committedSignatures.value,
-            [key]: committed,
-          };
-          if (prev !== undefined) {
-            options?.onCommit?.(key);
-          }
+          committedSignatures.value = { ...committedSignatures.value, [key]: committed };
+          if (prev !== undefined) options?.onCommit?.(key);
           return;
         }
         if (prev !== null && prev !== undefined) {
-          pendingSignatures.delete(key);
-          if (key in committedSignatures.value) {
-            const nextMap = { ...committedSignatures.value };
-            delete nextMap[key];
-            committedSignatures.value = nextMap;
-          }
+          dropSlot(key);
           options?.onClear?.(key);
         }
       },
@@ -244,9 +223,7 @@ export function useProjectionStaleness<K extends string>(
 
   if (options?.running) {
     watch(options.running, (isRunning, wasRunning) => {
-      if (wasRunning && !isRunning) {
-        pendingSignatures.clear();
-      }
+      if (wasRunning && !isRunning) pendingSignatures.clear();
     });
   }
 
@@ -262,37 +239,18 @@ export function useProjectionStaleness<K extends string>(
 
   function capturePending(slotKey: K = activeSlot.value) {
     const slot = slots[slotKey];
-    if (!slot) return;
-    pendingSignatures.set(slotKey, slot.signature());
+    if (slot) pendingSignatures.set(slotKey, slot.signature());
   }
 
   function clearPending(slotKey?: K) {
-    if (slotKey !== undefined) {
-      pendingSignatures.delete(slotKey);
-    } else {
-      pendingSignatures.clear();
-    }
-  }
-
-  function resetSlot(slotKey: K) {
-    pendingSignatures.delete(slotKey);
-    if (slotKey in committedSignatures.value) {
-      const nextMap = { ...committedSignatures.value };
-      delete nextMap[slotKey];
-      committedSignatures.value = nextMap;
-    }
-  }
-
-  function resetAll() {
-    pendingSignatures.clear();
-    committedSignatures.value = {};
+    if (slotKey !== undefined) pendingSignatures.delete(slotKey);
+    else pendingSignatures.clear();
   }
 
   return {
     isStale,
     capturePending,
     clearPending,
-    resetSlot,
-    resetAll,
+    resetSlot: dropSlot,
   };
 }
