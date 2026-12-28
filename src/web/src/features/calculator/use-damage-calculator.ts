@@ -36,8 +36,6 @@ import { addSingleContributorReaction } from '../../entities/combat/project/muta
 import { useCalculatorEvaluation, type CalculatorEvaluationHooks } from '../../entities/combat/ui/use-calculator-evaluation';
 import { useCalculatorSessionStore } from '../../entities/project/stores/calculator-session';
 import { useCalculatorSources, type CalculatorPicker } from '../../entities/project/ui/use-calculator-sources';
-import { DocumentReadError } from '../../shared/lib/content-document';
-import { downloadJsonText } from '../../shared/lib/download';
 import { useErrorToast } from '../../shared/overlays/use-error-toast';
 import { useCalculatorHitConditions } from './use-calculator-hit-conditions';
 import { useCalculatorPersistence } from './use-calculator-persistence';
@@ -151,7 +149,7 @@ function bindCalculatorSessionSync(options: {
   actions: {
     prepareSessionDocument: () => DamageCalculatorDocument | undefined;
     install: (next: DamageCalculatorDocument, saved?: boolean) => void;
-    clearCalculation: () => void;
+    clearCalculation: (clearStaged?: boolean) => void;
     calculate: () => Promise<void>;
   };
 }): void {
@@ -190,7 +188,7 @@ function bindCalculatorSessionSync(options: {
 
   watch(isCurrentSession, active => {
     if (active) return;
-    clearCalculation();
+    clearCalculation(false);
     evaluation.disposeWorker();
   }, { flush: 'sync' });
 
@@ -232,15 +230,10 @@ export function useDamageCalculator(ownerAccountId: string) {
     enemy: ref(createDefaultEnemy(100)),
     hitTime: ref(0),
     error: ref(''),
-    unreadDocument: ref(''),
     picker: ref<CalculatorPicker>(),
   };
 
-  useErrorToast(draft.error, {
-    action: () => draft.unreadDocument.value
-      ? { label: '另存原文', run: () => downloadJsonText(draft.unreadDocument.value, '计算文件原文.json') }
-      : undefined,
-  });
+  useErrorToast(draft.error);
 
   const evaluation = useCalculatorEvaluation();
   const state = useCalculatorState({ account, draft, evaluation });
@@ -260,7 +253,6 @@ export function useDamageCalculator(ownerAccountId: string) {
   }, { deep: true, flush: 'sync' });
 
   function showError(cause: unknown): void {
-    draft.unreadDocument.value = cause instanceof DocumentReadError ? cause.original : '';
     draft.error.value = cause instanceof Error ? cause.message : '计算未完成。';
   }
 
@@ -274,7 +266,6 @@ export function useDamageCalculator(ownerAccountId: string) {
   }
 
   function install(next: DamageCalculatorDocument, saved = false): void {
-    draft.unreadDocument.value = '';
     const prevDoc = draft.document.value;
     const prepared = parseInstalledDocument(next, saved, prevDoc, state.actor.value?.build);
     if (!prepared.keepsActor) sources.clearActorLink();
@@ -289,8 +280,9 @@ export function useDamageCalculator(ownerAccountId: string) {
     persistence.markSaved(saved);
   }
 
-  function clearCalculation(): void {
+  function clearCalculation(clearStaged = true): void {
     persistence.markReset(false);
+    if (clearStaged) persistence.clearStagedDraft();
     evaluation.invalidate();
     sources.clearSourceState();
     draft.document.value = undefined;
@@ -330,7 +322,7 @@ export function useDamageCalculator(ownerAccountId: string) {
   }
 
   const persistence = useCalculatorPersistence({
-    accountId: computed(() => ownerAccountId), draft, state, evaluation,
+    accountId: computed(() => ownerAccountId), isCurrentSession, draft, state, evaluation,
     actions: { prepareDocument, install, calculate, showError },
   });
 
@@ -444,6 +436,8 @@ export function useDamageCalculator(ownerAccountId: string) {
       calculate,
     },
   });
+
+  void persistence.restoreStagedDraft();
 
   return {
     document: draft.document, damage: draft.damage, enemy: draft.enemy, picker: draft.picker,

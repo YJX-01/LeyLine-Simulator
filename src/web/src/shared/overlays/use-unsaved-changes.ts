@@ -1,8 +1,8 @@
 /**
  * Unsaved-changes guard shared by `OverlayDialog` and local editors.
- * Coordinates dialog close interception, async save continuation, and `beforeunload` warnings.
+ * Coordinates in-app dialog close interception and async save continuation without blocking window unload.
  */
-import { onBeforeUnmount, onMounted, ref, type Ref } from 'vue';
+import { ref, type Ref } from 'vue';
 
 /** Interceptor invoked before closing a dialog; call `close` to proceed or `cancel` to abort. */
 export type BeforeDialogClose = (close: () => void, cancel?: () => void) => void;
@@ -84,16 +84,6 @@ export function useUnsavedChanges(dirty: Readonly<Ref<boolean>>) {
       saving.value = false;
     }
   }
-
-  function beforeUnload(event: BeforeUnloadEvent) {
-    if (dirty.value) {
-      event.preventDefault();
-      event.returnValue = '';
-    }
-  }
-
-  onMounted(() => window.addEventListener('beforeunload', beforeUnload));
-  onBeforeUnmount(() => window.removeEventListener('beforeunload', beforeUnload));
 
   return {
     discardOpen,

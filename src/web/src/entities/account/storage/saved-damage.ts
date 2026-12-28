@@ -1,8 +1,10 @@
-import { pruneObsoleteProjectFacts } from '@leyline/engine';
-import { storageKeyFor } from '@leyline/schema/version';
 import { damageCalculatorSchema, type DamageCalculatorDocument } from '@leyline/schema';
 import { syncCalculatorDocumentBuiltins } from '../../combat/project/hydration';
+import { parseValidatedDamageDocument } from '../model/account-bundle';
+import type { AccountWorkDrafts, StoredDamageEntry } from '../model/account-record';
 import { packDocument, readWorkbenchDocument } from '../../../shared/lib/content-document';
+import { deleteCalculatorDraft, getCalculatorDraft, setCalculatorDraft } from './account-vault';
+import { createIndexedSnapshotStore } from './indexed-snapshot-store';
 
 export interface SavedDamageSummary {
   id: string;
@@ -15,17 +17,11 @@ export interface SavedDamageSummary {
   expectedValue?: number;
 }
 
-const memorySummaries = new Map<string, SavedDamageSummary>();
-const memoryDocuments = new Map<string, unknown>();
+const store = createIndexedSnapshotStore<SavedDamageSummary>('saved-damage', '伤害列表未能保存。');
 
 /** Reset in-memory saved-damage storage in headless Node/Vitest runs without IndexedDB. */
 export function resetMemorySavedDamageForTests(): void {
-  memorySummaries.clear();
-  memoryDocuments.clear();
-}
-
-function hasIndexedDb(): boolean {
-  return typeof indexedDB !== 'undefined';
+  store.resetMemory();
 }
 
 function inferDocumentAccountId(packed: unknown): string | undefined {
@@ -42,59 +38,11 @@ function inferDocumentAccountId(packed: unknown): string | undefined {
   }
 }
 
-// Keep the list cheap to open, even when each entry carries a whole team's definitions.
-async function withDatabase<T>(action: (db: IDBDatabase) => Promise<T>): Promise<T> {
-  const db = await new Promise<IDBDatabase>((resolve, reject) => {
-    const open = indexedDB.open(storageKeyFor('saved-damage'), 1);
-    open.onupgradeneeded = () => {
-      open.result.createObjectStore('summaries', { keyPath: 'id' });
-      open.result.createObjectStore('documents');
-    };
-    open.onsuccess = () => resolve(open.result);
-    open.onerror = () => reject(open.error);
-  });
-  try { return await action(db); } finally { db.close(); }
-}
-
-function read<T>(request: IDBRequest<T>) {
-  return new Promise<T>((resolve, reject) => {
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-}
-
-function write(db: IDBDatabase, update: (summaries: IDBObjectStore, documents: IDBObjectStore) => void) {
-  return new Promise<void>((resolve, reject) => {
-    const tx = db.transaction(['summaries', 'documents'], 'readwrite');
-    tx.oncomplete = () => resolve();
-    tx.onabort = () => reject(tx.error ?? new Error('伤害列表未能保存。'));
-    try {
-      update(tx.objectStore('summaries'), tx.objectStore('documents'));
-    } catch (error) {
-      tx.abort();
-      reject(error);
-    }
-  });
-}
-
-async function loadAllSummariesWithBackfill(db?: IDBDatabase): Promise<SavedDamageSummary[]> {
-  if (!db) {
-    const rows = [...memorySummaries.values()].map(row => ({ ...row }));
-    for (const row of rows) {
-      if (row.accountId) continue;
-      const inferred = inferDocumentAccountId(memoryDocuments.get(row.id));
-      if (!inferred) continue;
-      row.accountId = inferred;
-      memorySummaries.set(row.id, { ...row });
-    }
-    return rows;
-  }
-
-  const rows = await read<SavedDamageSummary[]>(db.transaction('summaries').objectStore('summaries').getAll());
+async function loadAllSummariesWithBackfill(): Promise<SavedDamageSummary[]> {
+  const rows = await store.listAll();
   const missing = rows.filter(row => !row.accountId);
   if (missing.length) {
-    const docStore = db.transaction('documents').objectStore('documents');
-    const docs = await Promise.all(missing.map(row => read(docStore.get(row.id))));
+    const docs = await store.getDocuments(missing.map(row => row.id));
     const updates: SavedDamageSummary[] = [];
     missing.forEach((row, index) => {
       const inferred = inferDocumentAccountId(docs[index]);
@@ -102,53 +50,66 @@ async function loadAllSummariesWithBackfill(db?: IDBDatabase): Promise<SavedDama
       row.accountId = inferred;
       updates.push(row);
     });
-    if (updates.length) {
-      await write(db, summaryStore => {
-        for (const row of updates) summaryStore.put(row);
-      });
-    }
+    if (updates.length) await store.putSummaries(updates);
   }
   return rows;
 }
 
+export function packCalculatorDraftContent(options: {
+  document: DamageCalculatorDocument;
+  savedDamageId?: string | null;
+  saved?: boolean;
+}): string {
+  return JSON.stringify({
+    kind: 'calculator-draft',
+    saved: Boolean(options.saved),
+    ...(options.savedDamageId ? { savedDamageId: options.savedDamageId } : {}),
+    document: packDocument('damage-calculator', damageCalculatorSchema.parse(options.document)),
+  });
+}
+
+export function parseCalculatorDraftContent(content: string): {
+  document: DamageCalculatorDocument;
+  savedDamageId: string | null;
+  saved: boolean;
+} {
+  const parsed = JSON.parse(content) as {
+    kind?: unknown;
+    saved?: unknown;
+    savedDamageId?: unknown;
+    document?: unknown;
+  };
+  if (!parsed || typeof parsed !== 'object' || parsed.kind !== 'calculator-draft') {
+    throw new Error('伤害计算暂存草稿格式无效。');
+  }
+  const document = readWorkbenchDocument('damage-calculator', parsed.document, parseValidatedDamageDocument);
+  const savedDamageId = typeof parsed.savedDamageId === 'string' && parsed.savedDamageId.trim()
+    ? parsed.savedDamageId.trim()
+    : null;
+  return { document, savedDamageId, saved: parsed.saved === true };
+}
+
 export async function listSavedDamage(accountId?: string): Promise<SavedDamageSummary[]> {
-  const rows = hasIndexedDb()
-    ? await withDatabase(db => loadAllSummariesWithBackfill(db))
-    : await loadAllSummariesWithBackfill();
+  const rows = await loadAllSummariesWithBackfill();
   const visible = accountId ? rows.filter(row => row.accountId === accountId || !row.accountId) : rows;
   return visible.sort((a, b) => b.savedAt - a.savedAt);
 }
 
-export async function saveDamageSnapshot(info: Omit<SavedDamageSummary, 'id' | 'savedAt'>, document: DamageCalculatorDocument) {
+export async function saveDamageSnapshot(
+  info: Omit<SavedDamageSummary, 'id' | 'savedAt'>,
+  document: DamageCalculatorDocument,
+): Promise<string> {
   const summary: SavedDamageSummary = { ...info, id: crypto.randomUUID(), savedAt: Date.now() };
-  const packed = packDocument('damage-calculator', document);
-  if (!hasIndexedDb()) {
-    memoryDocuments.set(summary.id, structuredClone(packed));
-    memorySummaries.set(summary.id, { ...summary });
-    return summary.id;
-  }
-  await withDatabase(db => write(db, (summaries, documents) => {
-    documents.add(packed, summary.id);
-    summaries.add(summary);
-  }));
+  await store.putEntry(summary, packDocument('damage-calculator', document));
   return summary.id;
 }
 
-export async function loadSavedDamage(id: string) {
-  const packed = !hasIndexedDb()
-    ? memoryDocuments.get(id)
-    : await withDatabase(db => read(db.transaction('documents').objectStore('documents').get(id)));
+export async function loadSavedDamage(id: string): Promise<DamageCalculatorDocument> {
+  const packed = await store.getDocument(id);
   if (packed === undefined) throw new Error('这条伤害已被删除，请重新打开列表。');
   let parsed: DamageCalculatorDocument;
   try {
-    parsed = readWorkbenchDocument('damage-calculator', packed, data => {
-      if (data && typeof data === 'object' && 'project' in data) {
-        const doc = data as Partial<DamageCalculatorDocument>;
-        if (doc.project?.candidate?.actors && Array.isArray(doc.project.timeline)) pruneObsoleteProjectFacts(doc.project);
-        if (doc.baseline?.candidate?.actors && Array.isArray(doc.baseline.timeline)) pruneObsoleteProjectFacts(doc.baseline);
-      }
-      return damageCalculatorSchema.parse(data);
-    });
+    parsed = readWorkbenchDocument('damage-calculator', packed, parseValidatedDamageDocument);
   } catch {
     await deleteSavedDamage(id).catch(() => {});
     throw new Error('这条已保存的伤害缓存已失效，已自动清理。');
@@ -156,37 +117,101 @@ export async function loadSavedDamage(id: string) {
   return (await syncCalculatorDocumentBuiltins(parsed)).document;
 }
 
-export async function deleteSavedDamage(id: string) {
-  if (!hasIndexedDb()) {
-    memorySummaries.delete(id);
-    memoryDocuments.delete(id);
-    return;
-  }
-  await withDatabase(db => write(db, (summaries, documents) => {
-    summaries.delete(id);
-    documents.delete(id);
-  }));
+export async function deleteSavedDamage(id: string): Promise<void> {
+  await store.deleteIds([id]);
 }
 
 export async function deleteSavedDamageByAccount(accountId: string): Promise<void> {
-  if (!hasIndexedDb()) {
-    const rows = await loadAllSummariesWithBackfill();
-    for (const row of rows) {
-      if (row.accountId !== accountId) continue;
-      memorySummaries.delete(row.id);
-      memoryDocuments.delete(row.id);
+  const rows = await loadAllSummariesWithBackfill();
+  await store.deleteIds(rows.filter(row => row.accountId === accountId).map(row => row.id));
+}
+
+export async function clearAllSavedDamages(): Promise<void> {
+  await store.clear();
+}
+
+export async function exportAccountDamages(
+  accountId: string,
+  includeDraft = true,
+): Promise<{ saved: StoredDamageEntry[]; draft?: AccountWorkDrafts['calculator'] }> {
+  const rows = await loadAllSummariesWithBackfill();
+  const summaries = rows.filter(row => row.accountId === accountId).sort((a, b) => b.savedAt - a.savedAt);
+  const docs = await store.getDocuments(summaries.map(row => row.id));
+  const saved: StoredDamageEntry[] = [];
+  summaries.forEach((row, index) => {
+    const packed = docs[index];
+    if (packed === undefined) return;
+    try {
+      const document = readWorkbenchDocument('damage-calculator', packed, parseValidatedDamageDocument);
+      saved.push({
+        id: row.id,
+        name: row.name,
+        ...(row.team ? { team: row.team } : {}),
+        savedAt: row.savedAt,
+        ...(row.value !== undefined ? { value: row.value } : {}),
+        ...(row.criticalValue !== undefined ? { criticalValue: row.criticalValue } : {}),
+        ...(row.expectedValue !== undefined ? { expectedValue: row.expectedValue } : {}),
+        document,
+      });
+    } catch {
+      /* Skip corrupted cache entry during export. */
     }
-    return;
-  }
-  await withDatabase(async db => {
-    const rows = await loadAllSummariesWithBackfill(db);
-    const ids = rows.filter(row => row.accountId === accountId).map(row => row.id);
-    if (!ids.length) return;
-    await write(db, (summaries, documents) => {
-      for (const id of ids) {
-        summaries.delete(id);
-        documents.delete(id);
-      }
-    });
   });
+  let draft: AccountWorkDrafts['calculator'];
+  if (includeDraft) {
+    const raw = getCalculatorDraft(accountId);
+    if (raw) {
+      try {
+        const parsed = parseCalculatorDraftContent(raw);
+        draft = {
+          document: parsed.document,
+          ...(parsed.savedDamageId ? { savedDamageId: parsed.savedDamageId } : {}),
+          saved: parsed.saved,
+        };
+      } catch {
+        /* Ignore unreadable calculator draft cache during export. */
+      }
+    }
+  }
+  return { saved, draft };
+}
+
+export async function restoreAccountDamages(
+  accountId: string,
+  entries: readonly StoredDamageEntry[],
+  draft?: AccountWorkDrafts['calculator'],
+): Promise<void> {
+  await deleteSavedDamageByAccount(accountId);
+  const existing = await store.listAll();
+  const occupiedIds = new Set(existing.filter(row => row.accountId !== accountId).map(row => row.id));
+  const idMap = new Map<string, string>();
+  await store.putBatch(entries.map(entry => {
+    let id = entry.id;
+    while (occupiedIds.has(id)) id = crypto.randomUUID();
+    occupiedIds.add(id);
+    if (id !== entry.id) idMap.set(entry.id, id);
+    return {
+      summary: {
+        id,
+        accountId,
+        name: entry.name,
+        ...(entry.team ? { team: entry.team } : {}),
+        savedAt: entry.savedAt,
+        ...(entry.value !== undefined ? { value: entry.value } : {}),
+        ...(entry.criticalValue !== undefined ? { criticalValue: entry.criticalValue } : {}),
+        ...(entry.expectedValue !== undefined ? { expectedValue: entry.expectedValue } : {}),
+      },
+      packed: packDocument('damage-calculator', damageCalculatorSchema.parse(entry.document)),
+    };
+  }));
+  if (draft) {
+    const mappedDamageId = draft.savedDamageId ? (idMap.get(draft.savedDamageId) ?? draft.savedDamageId) : null;
+    setCalculatorDraft(accountId, packCalculatorDraftContent({
+      document: draft.document,
+      savedDamageId: mappedDamageId,
+      saved: draft.saved ?? false,
+    }));
+  } else {
+    deleteCalculatorDraft(accountId);
+  }
 }

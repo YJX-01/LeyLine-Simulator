@@ -23,6 +23,8 @@ import { confirmMonaImport, previewMonaSetRepairs, type MonaImportPreview } from
 import { localDataErrorLabel } from '../../shared/lib/workbench-labels';
 import { useErrorToast } from '../../shared/overlays/use-error-toast';
 import { getDesktopBridge } from '../../shared/platform/desktop';
+import { listSavedDamage } from '../../entities/account/storage/saved-damage';
+import { listSavedTimelines } from '../../entities/account/storage/saved-timeline';
 import { useAccountStore } from '../../entities/account/stores/account';
 import { useLibraryPreferencesStore } from '../../entities/account/stores/library-preferences';
 
@@ -60,6 +62,23 @@ const modal = ref<'' | 'accounts' | 'enka' | 'mona' | 'repair' | 'import' | 'cle
 const repairPreview = ref<MonaImportPreview>();
 const importPreview = ref<AccountImportPreview>();
 const deleteTargetId = ref('');
+const clearTimelineCount = ref(0);
+const clearDamageCount = ref(0);
+
+watch(modal, async next => {
+  if (next !== 'clear') return;
+  clearTimelineCount.value = 0;
+  clearDamageCount.value = 0;
+  const accountId = accountStore.account.id;
+  const [timelines, damages] = await Promise.all([
+    listSavedTimelines(accountId).catch(() => []),
+    listSavedDamage(accountId).catch(() => []),
+  ]);
+  if (modal.value === 'clear' && accountStore.account.id === accountId) {
+    clearTimelineCount.value = timelines.length;
+    clearDamageCount.value = damages.filter(row => row.accountId === accountId).length;
+  }
+});
 
 watch(() => accountStore.account.id, () => {
   monaExportWarning.value = '';
@@ -436,6 +455,8 @@ function confirmRepairSets() {
       v-if="modal === 'clear'"
       :account-name="accountStore.account.name"
       :summary="summary"
+      :timeline-count="clearTimelineCount"
+      :damage-count="clearDamageCount"
       :busy="isBusy"
       @close="modal = ''"
       @confirm="confirmClearCurrent"
@@ -449,7 +470,7 @@ function confirmRepairSets() {
       @cancel="deleteTargetId = ''"
       @confirm="confirmDeleteAccount"
     >
-      <p>永久删除「{{ deleteTarget.meta.name }}」及其角色、圣遗物、配置、组合与队伍。</p>
+      <p>永久删除「{{ deleteTarget.meta.name }}」及其角色、圣遗物、配置、组合、队伍、时间轴、伤害记录与本地暂存。</p>
     </ConfirmationDialog>
 
     <ConfirmationDialog
@@ -461,7 +482,7 @@ function confirmRepairSets() {
       @confirm="confirmClearAll"
     >
       <p>清空全部 {{ accountStore.sortedProfiles.length }} 个账号（{{ allTotals.characters }} 位角色、{{ allTotals.artifacts }} 件圣遗物、{{ allTotals.teams }} 支队伍）并重置为空白账号。</p>
-      <p>独立伤害记录、轴项目与界面设置保持不变。</p>
+      <p>所有账号的时间轴、伤害记录与本地暂存将一并清空，仅界面设置保持不变。</p>
     </ConfirmationDialog>
   </WorkspacePageLayout>
 </template>

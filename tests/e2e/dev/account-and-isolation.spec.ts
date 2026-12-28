@@ -66,7 +66,7 @@ test('isolates multi-account data in IndexedDB and round-trips exported account 
   expect(errors).toEqual([]);
 });
 
-test('handles corrupt calculator and timeline documents safely without crashing', async ({ page }) => {
+test('handles corrupt timeline documents safely without crashing', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
 
@@ -74,16 +74,6 @@ test('handles corrupt calculator and timeline documents safely without crashing'
   await page.reload();
 
   const broken = Buffer.from('{ "broken": true, ', 'utf8');
-
-  await page.getByTestId('workspace-nav-calculator').click();
-  const calc = page.getByRole('region', { name: '伤害计算', exact: true });
-  await calc.getByLabel('打开伤害计算文件', { exact: true }).setInputFiles({
-    name: 'corrupt-calc.json',
-    mimeType: 'application/json',
-    buffer: broken,
-  });
-  await expect(page.getByRole('alert').or(page.getByTestId('toast-item')).first()).toBeVisible();
-  await expect(page.getByTestId('workspace-nav-characters')).toBeVisible();
 
   await page.getByTestId('workspace-nav-timeline').click();
   await page.getByLabel('导入轴项目文件', { exact: true }).setInputFiles({

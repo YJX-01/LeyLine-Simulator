@@ -25,6 +25,7 @@ type VaultDefs = {
 
 const registryKey = 'registry';
 const dbVersion = 2;
+const calcDraftPrefix = 'calc:';
 
 let memoryRegistry: VaultRegistry | undefined;
 const memoryRecords = new Map<string, { kind: 'vault-record'; record: unknown; defs: VaultDefs }>();
@@ -480,6 +481,49 @@ export async function saveVaultBatch(
   return byteSizes;
 }
 
+/** Atomically seed a fresh vault only when no registry exists yet, avoiding concurrent-tab overwrites. */
+export async function seedVaultIfEmpty(
+  registry: VaultRegistry,
+  record: FullAccountRecord,
+): Promise<{ seeded: boolean; byteSize: number }> {
+  const prepared = dehydrateRecord(record);
+  const nextRegistry = cloneRegistry(registry);
+  for (const profile of nextRegistry.profiles) {
+    if (profile.meta.id === record.meta.id) profile.byteSize = prepared.byteSize;
+  }
+  if (!hasIndexedDb()) {
+    if (isValidRegistryShape(memoryRegistry) && memoryRegistry.profiles.length > 0) {
+      return { seeded: false, byteSize: prepared.byteSize };
+    }
+    memoryRecords.set(record.meta.id, {
+      kind: 'vault-record',
+      record: structuredClone(prepared.entry.record),
+      defs: deepFreezeValue(structuredClone(prepared.entry.defs)),
+    });
+    memoryRegistry = nextRegistry;
+    return { seeded: true, byteSize: prepared.byteSize };
+  }
+  const seeded = await withDatabase(db => new Promise<boolean>((resolve, reject) => {
+    const tx = db.transaction(['meta', 'records'], 'readwrite');
+    let didSeed = false;
+    tx.oncomplete = () => resolve(didSeed);
+    tx.onabort = () => reject(tx.error ?? new Error('账号仓库未能保存。'));
+    tx.onerror = () => reject(tx.error ?? new Error('账号仓库写入失败。'));
+    const meta = tx.objectStore('meta');
+    const check = meta.get(registryKey);
+    check.onsuccess = () => {
+      if (isValidRegistryShape(check.result) && check.result.profiles.length > 0) {
+        didSeed = false;
+        return;
+      }
+      didSeed = true;
+      tx.objectStore('records').put(prepared.entry, record.meta.id);
+      meta.put(nextRegistry, registryKey);
+    };
+  }));
+  return { seeded, byteSize: prepared.byteSize };
+}
+
 export async function clearVault(): Promise<void> {
   memoryRegistry = undefined;
   memoryRecords.clear();
@@ -523,34 +567,53 @@ export function hydrateAxisRecoveries(): Promise<void> {
   return axisHydratePromise;
 }
 
-export function getAxisRecovery(accountId: string): string | null {
-  return memoryAxes.get(accountId) ?? null;
+function draftStoreKey(kind: 'axis' | 'calc', accountId: string): string {
+  return kind === 'calc' ? `${calcDraftPrefix}${accountId}` : accountId;
 }
 
-export function setAxisRecovery(accountId: string, content: string): void {
-  writtenAxesKeys.add(accountId);
-  memoryAxes.set(accountId, content);
+function writeDraftKey(key: string, content: string): void {
+  writtenAxesKeys.add(key);
+  memoryAxes.set(key, content);
   if (!hasIndexedDb()) return;
   enqueueAxisWrite(() => withDatabase(db => writeTransaction(db, ['axes'], tx => {
-    tx.objectStore('axes').put(content, accountId);
+    tx.objectStore('axes').put(content, key);
   })).catch(() => {}));
 }
 
-export function deleteAxisRecovery(accountId: string): void {
-  writtenAxesKeys.add(accountId);
-  memoryAxes.delete(accountId);
+function removeDraftKey(key: string): void {
+  writtenAxesKeys.add(key);
+  memoryAxes.delete(key);
   if (!hasIndexedDb()) return;
   enqueueAxisWrite(() => withDatabase(db => writeTransaction(db, ['axes'], tx => {
-    tx.objectStore('axes').delete(accountId);
+    tx.objectStore('axes').delete(key);
   })).catch(() => {}));
 }
 
-export function clearAxisRecoveries(): void {
-  memoryAxes.clear();
-  writtenAxesKeys.clear();
-  axisEpoch++;
+function clearDraftKind(kind: 'axis' | 'calc'): void {
+  const match = (key: string) => (kind === 'calc' ? key.startsWith(calcDraftPrefix) : !key.startsWith(calcDraftPrefix));
+  for (const key of [...memoryAxes.keys()]) {
+    if (!match(key)) continue;
+    memoryAxes.delete(key);
+    writtenAxesKeys.add(key);
+  }
   if (!hasIndexedDb()) return;
-  enqueueAxisWrite(() => withDatabase(db => writeTransaction(db, ['axes'], tx => {
-    tx.objectStore('axes').clear();
-  })).catch(() => {}));
+  enqueueAxisWrite(() => withDatabase(async db => {
+    const storeKeys = await readRequest<IDBValidKey[]>(db.transaction('axes').objectStore('axes').getAllKeys());
+    const targets = storeKeys.filter((k): k is string => typeof k === 'string' && match(k));
+    if (!targets.length) return;
+    await writeTransaction(db, ['axes'], tx => {
+      const store = tx.objectStore('axes');
+      for (const key of targets) store.delete(key);
+    });
+  }).catch(() => {}));
 }
+
+export const getAxisRecovery = (accountId: string): string | null => memoryAxes.get(draftStoreKey('axis', accountId)) ?? null;
+export const setAxisRecovery = (accountId: string, content: string): void => writeDraftKey(draftStoreKey('axis', accountId), content);
+export const deleteAxisRecovery = (accountId: string): void => removeDraftKey(draftStoreKey('axis', accountId));
+export const clearAxisRecoveries = (): void => clearDraftKind('axis');
+
+export const getCalculatorDraft = (accountId: string): string | null => memoryAxes.get(draftStoreKey('calc', accountId)) ?? null;
+export const setCalculatorDraft = (accountId: string, content: string): void => writeDraftKey(draftStoreKey('calc', accountId), content);
+export const deleteCalculatorDraft = (accountId: string): void => removeDraftKey(draftStoreKey('calc', accountId));
+export const clearCalculatorDrafts = (): void => clearDraftKind('calc');

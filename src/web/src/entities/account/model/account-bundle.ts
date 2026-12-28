@@ -1,4 +1,11 @@
-import type { StatKey } from '@leyline/schema';
+import { pruneObsoleteProjectFacts } from '@leyline/engine';
+import {
+  damageCalculatorSchema,
+  projectSchema,
+  type DamageCalculatorDocument,
+  type Project,
+  type StatKey,
+} from '@leyline/schema';
 import { parseAccount, type LocalAccount } from './account';
 import {
   accountNoteLimit,
@@ -15,9 +22,12 @@ import {
   type AccountImportPreview,
   type AccountProfileMeta,
   type AccountSummaryCounts,
+  type AccountWorkDrafts,
   type ClearAccountScope,
   type FullAccountRecord,
   type StoredCharacterLoadout,
+  type StoredDamageEntry,
+  type StoredTimelineEntry,
 } from './account-record';
 import { normalizeEffectiveStats, type ArtifactCombination } from './artifact-combinations';
 import { effectiveStatOptions } from './loadouts';
@@ -40,9 +50,12 @@ export {
   type AccountImportPreview,
   type AccountProfileMeta,
   type AccountSummaryCounts,
+  type AccountWorkDrafts,
   type ClearAccountScope,
   type FullAccountRecord,
   type StoredCharacterLoadout,
+  type StoredDamageEntry,
+  type StoredTimelineEntry,
 };
 
 const isPlainObject = (value: unknown): value is Record<string, unknown> =>
@@ -82,6 +95,30 @@ function parseImportedMeta(rawMeta: unknown, account: LocalAccount, index: numbe
     updatedAt,
     ...(lastExportedAt ? { lastExportedAt } : {}),
   };
+}
+
+function parseOptionalNumber(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
+}
+
+export function parseValidatedProject(raw: unknown): Project {
+  if (isPlainObject(raw) && isPlainObject(raw.candidate) && Array.isArray(raw.candidate.actors) && Array.isArray(raw.timeline)) {
+    pruneObsoleteProjectFacts(raw as unknown as Project);
+  }
+  return projectSchema.parse(raw);
+}
+
+export function parseValidatedDamageDocument(raw: unknown): DamageCalculatorDocument {
+  if (isPlainObject(raw) && isPlainObject(raw.project)) {
+    const doc = raw as unknown as Partial<DamageCalculatorDocument>;
+    if (Array.isArray(doc.project?.candidate?.actors) && Array.isArray(doc.project.timeline)) {
+      pruneObsoleteProjectFacts(doc.project);
+    }
+    if (Array.isArray(doc.baseline?.candidate?.actors) && Array.isArray(doc.baseline.timeline)) {
+      pruneObsoleteProjectFacts(doc.baseline);
+    }
+  }
+  return damageCalculatorSchema.parse(raw);
 }
 
 function parseImportedExtras(rawExtras: unknown, accountId: string): AccountExtras {
@@ -179,7 +216,114 @@ function parseImportedExtras(rawExtras: unknown, accountId: string): AccountExtr
     }
   }
 
-  return { loadouts, combinations, teams, characterFavorites, artifactFavorites, effectiveStats };
+  let savedTimelines: StoredTimelineEntry[] | undefined;
+  if (rawExtras.savedTimelines !== undefined) {
+    if (!Array.isArray(rawExtras.savedTimelines) || rawExtras.savedTimelines.length > 500) {
+      throw new Error('时间轴列表无效。');
+    }
+    const seen = new Set<string>();
+    savedTimelines = [];
+    for (const entry of rawExtras.savedTimelines) {
+      if (
+        !isPlainObject(entry)
+        || typeof entry.id !== 'string' || !entry.id.trim() || entry.id.length > 200 || seen.has(entry.id)
+        || typeof entry.name !== 'string' || !entry.name.trim() || entry.name.length > 160
+        || typeof entry.savedAt !== 'number' || !Number.isFinite(entry.savedAt)
+      ) {
+        throw new Error('时间轴条目无效。');
+      }
+      seen.add(entry.id);
+      const team = typeof entry.team === 'string' && entry.team.trim() ? entry.team.trim().slice(0, 160) : undefined;
+      const durationMs = parseOptionalNumber(entry.durationMs);
+      const totalDamage = parseOptionalNumber(entry.totalDamage);
+      savedTimelines.push({
+        id: entry.id.trim(),
+        name: entry.name.trim(),
+        ...(team ? { team } : {}),
+        savedAt: entry.savedAt,
+        ...(durationMs !== undefined ? { durationMs } : {}),
+        ...(totalDamage !== undefined ? { totalDamage } : {}),
+        project: parseValidatedProject(entry.project),
+      });
+    }
+  }
+
+  let savedDamages: StoredDamageEntry[] | undefined;
+  if (rawExtras.savedDamages !== undefined) {
+    if (!Array.isArray(rawExtras.savedDamages) || rawExtras.savedDamages.length > 500) {
+      throw new Error('伤害列表无效。');
+    }
+    const seen = new Set<string>();
+    savedDamages = [];
+    for (const entry of rawExtras.savedDamages) {
+      if (
+        !isPlainObject(entry)
+        || typeof entry.id !== 'string' || !entry.id.trim() || entry.id.length > 200 || seen.has(entry.id)
+        || typeof entry.name !== 'string' || !entry.name.trim() || entry.name.length > 200
+        || typeof entry.savedAt !== 'number' || !Number.isFinite(entry.savedAt)
+      ) {
+        throw new Error('伤害条目无效。');
+      }
+      seen.add(entry.id);
+      const team = typeof entry.team === 'string' && entry.team.trim() ? entry.team.trim().slice(0, 160) : undefined;
+      const value = parseOptionalNumber(entry.value);
+      const criticalValue = parseOptionalNumber(entry.criticalValue);
+      const expectedValue = parseOptionalNumber(entry.expectedValue);
+      savedDamages.push({
+        id: entry.id.trim(),
+        name: entry.name.trim(),
+        ...(team ? { team } : {}),
+        savedAt: entry.savedAt,
+        ...(value !== undefined ? { value } : {}),
+        ...(criticalValue !== undefined ? { criticalValue } : {}),
+        ...(expectedValue !== undefined ? { expectedValue } : {}),
+        document: parseValidatedDamageDocument(entry.document),
+      });
+    }
+  }
+
+  let drafts: AccountWorkDrafts | undefined;
+  if (rawExtras.drafts !== undefined) {
+    if (!isPlainObject(rawExtras.drafts)) throw new Error('暂存草稿格式无效。');
+    const parsedDrafts: AccountWorkDrafts = {};
+    if (rawExtras.drafts.timeline !== undefined) {
+      if (!isPlainObject(rawExtras.drafts.timeline)) throw new Error('时间轴暂存草稿无效。');
+      const savedTimelineId = typeof rawExtras.drafts.timeline.savedTimelineId === 'string'
+        && rawExtras.drafts.timeline.savedTimelineId.trim()
+        ? rawExtras.drafts.timeline.savedTimelineId.trim()
+        : undefined;
+      parsedDrafts.timeline = {
+        project: parseValidatedProject(rawExtras.drafts.timeline.project),
+        ...(savedTimelineId ? { savedTimelineId } : {}),
+        ...(typeof rawExtras.drafts.timeline.saved === 'boolean' ? { saved: rawExtras.drafts.timeline.saved } : {}),
+      };
+    }
+    if (rawExtras.drafts.calculator !== undefined) {
+      if (!isPlainObject(rawExtras.drafts.calculator)) throw new Error('伤害计算暂存草稿无效。');
+      const savedDamageId = typeof rawExtras.drafts.calculator.savedDamageId === 'string'
+        && rawExtras.drafts.calculator.savedDamageId.trim()
+        ? rawExtras.drafts.calculator.savedDamageId.trim()
+        : undefined;
+      parsedDrafts.calculator = {
+        document: parseValidatedDamageDocument(rawExtras.drafts.calculator.document),
+        ...(savedDamageId ? { savedDamageId } : {}),
+        ...(typeof rawExtras.drafts.calculator.saved === 'boolean' ? { saved: rawExtras.drafts.calculator.saved } : {}),
+      };
+    }
+    if (parsedDrafts.timeline || parsedDrafts.calculator) drafts = parsedDrafts;
+  }
+
+  return {
+    loadouts,
+    combinations,
+    teams,
+    characterFavorites,
+    artifactFavorites,
+    effectiveStats,
+    ...(savedTimelines ? { savedTimelines } : {}),
+    ...(savedDamages ? { savedDamages } : {}),
+    ...(drafts ? { drafts } : {}),
+  };
 }
 
 export function previewAccountBundleImport(

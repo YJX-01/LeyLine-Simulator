@@ -62,26 +62,25 @@ async function loadJeanInCalculator(page: import('@playwright/test').Page) {
     talents: { normal: 9, skill: 9, burst: 9 },
   });
   const enemy = createDefaultEnemy();
-  const content = await page.evaluate(async ({ payload, baseEnemy }) => {
+  await page.evaluate(async ({ payload, baseEnemy }) => {
     // @ts-expect-error Vite browser source URL.
     const { createDamageCalculation } = await import('/src/entities/combat/index.ts');
     // @ts-expect-error Vite browser source URL.
-    const { packDocument } = await import('/src/shared/lib/content-document.ts');
+    const { useAccountStore } = await import('/src/entities/account/stores/account.ts');
+    // @ts-expect-error Vite browser source URL.
+    const { useCalculatorSessionStore } = await import('/src/entities/project/stores/calculator-session.ts');
     const hit = {
       definition: { group: 'characters', id: 'jean', namespace: 'builtin' },
       hitId: 'jean.skill.param1',
     };
+    const accountStore = useAccountStore();
+    await accountStore.hydrate();
     const doc = createDamageCalculation(payload, { hit, crit: 'expected', reaction: 'none' }, baseEnemy);
-    return JSON.stringify(packDocument('damage-calculator', doc));
+    useCalculatorSessionStore().requestImport(accountStore.account.id, doc);
   }, { payload: build, baseEnemy: enemy });
 
   await page.getByTestId('workspace-nav-calculator').click();
   const calc = page.getByRole('region', { name: '伤害计算', exact: true });
-  await calc.getByLabel('打开伤害计算文件', { exact: true }).setInputFiles({
-    name: 'jean-analysis.json',
-    mimeType: 'application/json',
-    buffer: Buffer.from(content, 'utf8'),
-  });
   await expect(calc.getByTestId('calculator-expected')).toHaveText(/[1-9]/, { timeout: 25000 });
   return calc;
 }
@@ -94,7 +93,7 @@ test('applies an optimized build to the new calculator after restoring the same 
   const enemyLevel = firstCalc.getByLabel('怪物等级', { exact: true });
   await enemyLevel.fill('95');
   await enemyLevel.dispatchEvent('change');
-  await expect(firstCalc.getByText('未保存', { exact: true })).toBeVisible();
+  await expect(firstCalc.getByText('已暂存', { exact: true })).toBeVisible();
   await page.getByTestId('workspace-nav-account').click();
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: '导出全部账号', exact: true }).click();

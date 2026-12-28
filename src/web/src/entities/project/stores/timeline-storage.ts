@@ -1,53 +1,40 @@
 import { evaluateTimeline } from '@leyline/engine';
 import { canonicalJson as fileSignature, formatJson, projectSchema, type Project } from '@leyline/schema';
 import { ref, type Ref } from 'vue';
-import { packDocument, readWorkbenchDocument } from '../../../shared/lib/content-document';
+import { packDocument } from '../../../shared/lib/content-document';
 import { downloadJson } from '../../../shared/lib/download';
 import { hydrateProjectActionStates, syncProjectBuiltinDefinitions } from '../../combat/project/hydration';
-import { importProject, validateProject } from '../../combat/project/mutations';
+import { importProject } from '../../combat/project/mutations';
 import {
   deleteAxisRecovery,
   getAxisRecovery,
   hydrateAxisRecoveries,
   setAxisRecovery,
 } from '../../account/storage/account-vault';
+import { packAxisRecoveryContent } from '../../account/storage/saved-timeline';
 import { getDesktopBridge } from '../../../shared/platform/desktop';
 
 export const MAX_PROJECT_BYTES = 8 * 1024 * 1024;
-const recoveryWriteError = '本地恢复副本写入失败，请保存项目文件以保留修改。';
+const recoveryWriteError = '本地暂存副本写入失败，请导出轴文件以保留修改。';
+const STAGE_DEBOUNCE_MS = 800;
 
-function inspectRecoveryEnvelope(raw: string): { valid: boolean; accountId?: string } {
+function isValidRecoveryEnvelope(raw: string): boolean {
   try {
-    const parsed = JSON.parse(raw) as { kind?: unknown; document?: { accountId?: unknown } };
-    if (!parsed || typeof parsed !== 'object' || parsed.kind !== 'axis-recovery') return { valid: false };
-    return {
-      valid: true,
-      accountId: typeof parsed.document?.accountId === 'string' ? parsed.document.accountId : undefined,
-    };
+    const parsed = JSON.parse(raw) as { kind?: unknown };
+    return Boolean(parsed && typeof parsed === 'object' && parsed.kind === 'axis-recovery');
   } catch {
-    return { valid: false };
+    return false;
   }
 }
 
 export function readRecoveryRaw(accountId: string): string | null {
   const raw = getAxisRecovery(accountId);
   if (raw === null) return null;
-  if (!inspectRecoveryEnvelope(raw).valid) {
+  if (!isValidRecoveryEnvelope(raw)) {
     deleteAxisRecovery(accountId);
     return null;
   }
   return raw;
-}
-
-export function parseRecoveryDocument(content: string): { next: Project; previousSaved: string | null } {
-  if (new TextEncoder().encode(content).byteLength > MAX_PROJECT_BYTES) throw new Error('恢复副本超过大小限制。');
-  return readWorkbenchDocument('axis-recovery', JSON.parse(content), data => {
-    const input = data as { project: unknown; savedProject: unknown };
-    return {
-      next: validateProject(input.project),
-      previousSaved: input.savedProject ? fileSignature(projectSchema.parse(input.savedProject)) : null,
-    };
-  }, content);
 }
 
 export async function importAndSyncProjectContent(content: string): Promise<Project> {
@@ -96,32 +83,50 @@ export function createTimelineRecoveryController(deps: {
   getAccountId: () => string;
   project: Ref<Project>;
   savedSnapshot: Ref<string | null>;
+  savedTimelineId: Ref<string | null>;
   autosavedSnapshot: Ref<string | null>;
   lastAutosaveAt: Ref<number | null>;
   error: Ref<string>;
   getAutosaveConfig: () => { enabled: boolean; intervalSeconds: number };
   isPersisted: () => boolean;
   markPersisted: () => void;
+  hasContent: () => boolean;
+  onHydrated?: () => void;
 }) {
   const recoveryAvailable = ref(readRecoveryRaw(deps.getAccountId()) !== null);
   let autosaveTimer: ReturnType<typeof setInterval> | undefined;
+  let stageDebounceTimer: ReturnType<typeof setTimeout> | undefined;
+  let disposed = false;
+
+  function clearDebounce(): void {
+    if (stageDebounceTimer !== undefined) {
+      clearTimeout(stageDebounceTimer);
+      stageDebounceTimer = undefined;
+    }
+  }
 
   function refreshAvailability(accountId: string = deps.getAccountId()): void {
     recoveryAvailable.value = readRecoveryRaw(accountId) !== null;
   }
 
-  void hydrateAxisRecoveries().then(() => refreshAvailability());
+  void hydrateAxisRecoveries().then(() => {
+    if (disposed) return;
+    refreshAvailability();
+    deps.onHydrated?.();
+  });
 
   function writeRecovery(markAutosaved: boolean): boolean {
+    clearDebounce();
     const parsed = projectSchema.safeParse(deps.project.value);
     if (!parsed.success) return false;
     try {
       const accountId = deps.getAccountId();
-      const content = JSON.stringify(packDocument('axis-recovery', {
+      const content = packAxisRecoveryContent({
         accountId,
         project: parsed.data,
         savedProject: deps.savedSnapshot.value ? JSON.parse(deps.savedSnapshot.value) : null,
-      }));
+        savedTimelineId: deps.savedTimelineId.value,
+      });
       if (new TextEncoder().encode(content).byteLength > MAX_PROJECT_BYTES) return false;
       setAxisRecovery(accountId, content);
       recoveryAvailable.value = true;
@@ -147,6 +152,22 @@ export function createTimelineRecoveryController(deps: {
     return writeRecovery(true);
   }
 
+  function scheduleDebouncedStage(): void {
+    clearDebounce();
+    if (!deps.getAutosaveConfig().enabled) return;
+    if (deps.isPersisted() || !deps.hasContent()) return;
+    stageDebounceTimer = setTimeout(() => {
+      stageDebounceTimer = undefined;
+      if (!deps.isPersisted() && deps.hasContent()) writeRecovery(true);
+    }, STAGE_DEBOUNCE_MS);
+  }
+
+  function flushStageIfDirty(): void {
+    clearDebounce();
+    if (deps.isPersisted() || !deps.hasContent()) return;
+    writeRecovery(true);
+  }
+
   function restartAutosaveTimer(): void {
     if (autosaveTimer !== undefined) {
       clearInterval(autosaveTimer);
@@ -159,10 +180,34 @@ export function createTimelineRecoveryController(deps: {
     }, intervalSeconds * 1000);
   }
 
+  const handleVisibilityChange = () => {
+    if (typeof document !== 'undefined' && document.visibilityState === 'hidden') flushStageIfDirty();
+  };
+  const handlePageUnload = () => {
+    flushStageIfDirty();
+  };
+
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('pagehide', handlePageUnload);
+    window.addEventListener('beforeunload', handlePageUnload);
+  }
+  if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+  }
+
   function dispose(): void {
+    disposed = true;
+    clearDebounce();
     if (autosaveTimer !== undefined) {
       clearInterval(autosaveTimer);
       autosaveTimer = undefined;
+    }
+    if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+      window.removeEventListener('pagehide', handlePageUnload);
+      window.removeEventListener('beforeunload', handlePageUnload);
+    }
+    if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
     }
   }
 
@@ -171,6 +216,9 @@ export function createTimelineRecoveryController(deps: {
     refreshAvailability,
     writeRecovery,
     runAutosave,
+    scheduleDebouncedStage,
+    flushStageIfDirty,
+    clearDebounce,
     restartAutosaveTimer,
     dispose,
   };

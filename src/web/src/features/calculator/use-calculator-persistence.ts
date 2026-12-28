@@ -1,19 +1,30 @@
-import { computed, ref, shallowRef, type ComputedRef } from 'vue';
+import { computed, onBeforeUnmount, onDeactivated, ref, shallowRef, watch, type ComputedRef } from 'vue';
 import type { DamageCalculatorDocument } from '@leyline/schema';
-import { calculatorRequest } from '../../entities/combat';
-import { openDamageCalculatorFile } from '../../entities/combat/project/hydration';
-import { packDocument } from '../../shared/lib/content-document';
-import { downloadJson } from '../../shared/lib/download';
+import { syncCalculatorDocumentBuiltins } from '../../entities/combat/project/hydration';
 import { realElementLabel } from '../../shared/lib/workbench-labels';
-import { loadSavedDamage, saveDamageSnapshot } from '../../entities/account/storage/saved-damage';
+import {
+  deleteCalculatorDraft,
+  getCalculatorDraft,
+  hydrateAxisRecoveries,
+  setCalculatorDraft,
+} from '../../entities/account/storage/account-vault';
+import {
+  loadSavedDamage,
+  packCalculatorDraftContent,
+  parseCalculatorDraftContent,
+  saveDamageSnapshot,
+} from '../../entities/account/storage/saved-damage';
 import { useUnsavedChanges } from '../../shared/overlays/use-unsaved-changes';
 import type { useCalculatorEvaluation } from '../../entities/combat/ui/use-calculator-evaluation';
 import type { CalculatorDraftRefs, useCalculatorState } from './use-calculator-state';
 
-/** Manage calculator document signatures, dirty checks, file/snapshot persistence, and content updates. */
+const STAGE_DEBOUNCE_MS = 400;
+
+/** Manage calculator document signatures, dirty checks, auto-staging, and saved-list persistence. */
 export function useCalculatorPersistence(options: {
   accountId: ComputedRef<string>;
-  draft: Omit<CalculatorDraftRefs, 'unreadDocument'>;
+  isCurrentSession: () => boolean;
+  draft: CalculatorDraftRefs;
   state: Pick<
     ReturnType<typeof useCalculatorState>,
     'roleName' | 'selectedLabel' | 'standalone' | 'criticalPoint' | 'expectedPoint'
@@ -29,7 +40,7 @@ export function useCalculatorPersistence(options: {
     showError: (cause: unknown) => void;
   };
 }) {
-  const { accountId } = options;
+  const { accountId, isCurrentSession } = options;
   const { document, damage, enemy, hitTime, error, picker } = options.draft;
   const { roleName, selectedLabel, standalone, criticalPoint, expectedPoint } = options.state;
   const { result, waitForCalculation, isCalculating } = options.evaluation;
@@ -39,11 +50,119 @@ export function useCalculatorPersistence(options: {
   const listed = shallowRef<{ id: string; accountId: string; signature: string }>();
   const savingDamage = ref(false);
   let sourceRead = 0;
+  let stageTimer: ReturnType<typeof setTimeout> | undefined;
+  let hydrated = false;
+  let disposed = false;
+  let lastStagedKey = '';
 
   const documentSignature = computed(() => JSON.stringify(document.value ?? null));
   const signature = () => documentSignature.value + '\n' + JSON.stringify([damage.value, enemy.value, hitTime.value]);
   const dirty = computed(() => !!document.value && signature() !== savedSignature.value);
   const unsaved = useUnsavedChanges(dirty);
+
+  function computeStageKey(): string {
+    return `${accountId.value}\n${listed.value?.id ?? ''}\n${dirty.value ? '1' : '0'}\n${signature()}`;
+  }
+
+  function clearStageTimer() {
+    if (stageTimer !== undefined) {
+      clearTimeout(stageTimer);
+      stageTimer = undefined;
+    }
+  }
+
+  function stageDraftNow() {
+    clearStageTimer();
+    if (disposed || !isCurrentSession() || !document.value) return;
+    const key = computeStageKey();
+    if (key === lastStagedKey) return;
+    try {
+      const next = prepareDocument();
+      if (!next) return;
+      const content = packCalculatorDraftContent({
+        document: next,
+        savedDamageId: listed.value?.id ?? null,
+        saved: !dirty.value,
+      });
+      setCalculatorDraft(accountId.value, content);
+      lastStagedKey = key;
+    } catch {
+      /* Ignore transient incomplete draft states during editing. */
+    }
+  }
+
+  function scheduleStageDraft() {
+    clearStageTimer();
+    if (disposed || !hydrated || !isCurrentSession() || !document.value) return;
+    stageTimer = setTimeout(() => {
+      stageTimer = undefined;
+      stageDraftNow();
+    }, STAGE_DEBOUNCE_MS);
+  }
+
+  function clearStagedDraft() {
+    clearStageTimer();
+    lastStagedKey = '';
+    if (isCurrentSession()) deleteCalculatorDraft(accountId.value);
+  }
+
+  async function restoreStagedDraft() {
+    await hydrateAxisRecoveries();
+    hydrated = true;
+    if (disposed || !isCurrentSession()) return;
+    if (document.value) {
+      scheduleStageDraft();
+      return;
+    }
+    const raw = getCalculatorDraft(accountId.value);
+    if (!raw) return;
+    try {
+      const parsed = parseCalculatorDraftContent(raw);
+      const { document: synced, updated } = await syncCalculatorDocumentBuiltins(parsed.document);
+      if (disposed || !isCurrentSession() || document.value) return;
+      install(synced, parsed.saved);
+      if (parsed.savedDamageId && parsed.saved) {
+        listed.value = { id: parsed.savedDamageId, accountId: accountId.value, signature: signature() };
+      }
+      lastStagedKey = updated ? '' : computeStageKey();
+      if (updated) scheduleStageDraft();
+      if (synced.recordId) void calculate();
+    } catch {
+      lastStagedKey = '';
+      if (isCurrentSession()) deleteCalculatorDraft(accountId.value);
+    }
+  }
+
+  watch([document, damage, enemy, hitTime, savedSignature], () => {
+    scheduleStageDraft();
+  }, { deep: true });
+
+  const handleVisibilityChange = () => {
+    if (typeof window !== 'undefined' && window.document?.visibilityState === 'hidden') stageDraftNow();
+  };
+  const handlePageUnload = () => {
+    stageDraftNow();
+  };
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('pagehide', handlePageUnload);
+    window.addEventListener('beforeunload', handlePageUnload);
+    window.document?.addEventListener('visibilitychange', handleVisibilityChange);
+  }
+
+  onDeactivated(() => {
+    stageDraftNow();
+  });
+
+  onBeforeUnmount(() => {
+    stageDraftNow();
+    disposed = true;
+    clearStageTimer();
+    if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+      window.removeEventListener('pagehide', handlePageUnload);
+      window.removeEventListener('beforeunload', handlePageUnload);
+      window.document?.removeEventListener('visibilitychange', handleVisibilityChange);
+    }
+  });
 
   function markReset(saved = false) {
     sourceRead++;
@@ -64,24 +183,10 @@ export function useCalculatorPersistence(options: {
   }
 
   function clearListedIfMatch(id: string) {
-    if (listed.value?.id === id) listed.value = undefined;
-  }
-
-  async function saveFile() {
-    error.value = '';
-    try {
-      await waitForCalculation();
-      const next = prepareDocument();
-      if (!next) return false;
-      calculatorRequest(next, 0);
-      if (JSON.stringify(document.value) !== JSON.stringify(next)) document.value = next;
-      downloadJson(packDocument('damage-calculator', next), '伤害计算.json');
-      savedSignature.value = signature();
-      return true;
-    } catch (cause) {
-      showError(cause);
-      return false;
-    }
+    if (listed.value?.id !== id) return;
+    listed.value = undefined;
+    savedSignature.value = '';
+    stageDraftNow();
   }
 
   async function saveDamage() {
@@ -117,10 +222,11 @@ export function useCalculatorPersistence(options: {
       if (signature() !== before) return false;
       listed.value = { id, accountId: ownerAccountId, signature: before };
       savedSignature.value = before;
+      stageDraftNow();
       return true;
     } catch (cause) {
       error.value = cause instanceof DOMException && cause.name === 'QuotaExceededError'
-        ? '本机存储空间不足，可导出计算文件。'
+        ? '本机存储空间不足，请清理旧记录或通过账号页导出备份。'
         : '伤害未能保存。' + (cause instanceof Error ? cause.message : '');
       return false;
     } finally {
@@ -141,28 +247,11 @@ export function useCalculatorPersistence(options: {
         if (next.recordId) void calculate();
         savedSignature.value = signature();
         listed.value = { id, accountId: ownerAccountId, signature: savedSignature.value };
+        stageDraftNow();
       } catch (cause) {
         if (read === sourceRead) showError(cause);
       }
     });
-  }
-
-  async function openFile(event: Event) {
-    const input = event.target as HTMLInputElement;
-    const selected = input.files?.[0];
-    input.value = '';
-    if (!selected) return;
-    const read = bumpSourceRead();
-    try {
-      if (selected.size > 8 * 1024 * 1024) throw new Error('计算文件超过8 MiB。');
-      const opened = await openDamageCalculatorFile(await selected.text());
-      if (read !== sourceRead) return;
-      install(opened, true);
-      if (document.value?.recordId) void calculate();
-      savedSignature.value = signature();
-    } catch (cause) {
-      if (read === sourceRead) showError(cause);
-    }
   }
 
   return {
@@ -178,9 +267,10 @@ export function useCalculatorPersistence(options: {
     bumpSourceRead,
     getSourceRead,
     clearListedIfMatch,
-    saveFile,
+    stageDraftNow,
+    clearStagedDraft,
+    restoreStagedDraft,
     saveDamage,
     reopenDamage,
-    openFile,
   };
 }

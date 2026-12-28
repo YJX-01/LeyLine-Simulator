@@ -75,10 +75,14 @@ export const useCalculatorSessionStore = defineStore('calculator-session', () =>
     evictedAccount,
     entry => {
       if (!entry) return;
-      clearSnapshot(entry.id);
-      if (pendingImport.value?.accountId === entry.id) pendingImport.value = undefined;
-      if (pendingBuild.value?.accountId === entry.id) pendingBuild.value = undefined;
-      if (pendingTimelineAnalysis.value?.accountId === entry.id) pendingTimelineAnalysis.value = undefined;
+      if (entry.scope !== 'timeline') {
+        clearSnapshot(entry.id);
+        if (pendingImport.value?.accountId === entry.id) pendingImport.value = undefined;
+        if (pendingBuild.value?.accountId === entry.id) pendingBuild.value = undefined;
+      }
+      if (entry.scope !== 'calculator' && pendingTimelineAnalysis.value?.accountId === entry.id) {
+        pendingTimelineAnalysis.value = undefined;
+      }
     },
     { flush: 'sync' },
   );

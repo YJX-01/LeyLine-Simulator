@@ -30,13 +30,18 @@ import {
   type ProfileMetaPatch,
 } from '../model/vault-records';
 import {
+  clearAxisRecoveries,
+  clearCalculatorDrafts,
   clearVault,
+  deleteAxisRecovery,
+  deleteCalculatorDraft,
   hydrateAxisRecoveries,
   loadAllVaultRecords,
   loadVaultRecord,
   loadVaultRegistry,
   saveVaultBatch,
   saveVaultRegistry,
+  seedVaultIfEmpty,
   type VaultProfileIndex,
 } from '../storage/account-vault';
 import {
@@ -46,7 +51,18 @@ import {
   saveAccountBundleFile,
   type MonaDownloadResult,
 } from '../storage/mona-export-io';
-import { deleteSavedDamageByAccount } from '../storage/saved-damage';
+import {
+  clearAllSavedDamages,
+  deleteSavedDamageByAccount,
+  exportAccountDamages,
+  restoreAccountDamages,
+} from '../storage/saved-damage';
+import {
+  clearAllSavedTimelines,
+  deleteSavedTimelinesByAccount,
+  exportAccountTimelines,
+  restoreAccountTimelines,
+} from '../storage/saved-timeline';
 import { useArtifactCombinationsStore } from './artifact-combinations';
 import { useCharacterLoadoutsStore } from './character-loadouts';
 import { useSavedTeamsStore } from './saved-teams';
@@ -188,13 +204,55 @@ function createVaultSync(s: VaultState) {
     }
   };
 
+  const loadFromRegistry = async (
+    registry: NonNullable<Awaited<ReturnType<typeof loadVaultRegistry>>>,
+  ): Promise<boolean> => {
+    const ordered = [
+      ...registry.profiles.filter(p => p.meta.id === registry.activeAccountId),
+      ...registry.profiles.filter(p => p.meta.id !== registry.activeAccountId),
+    ];
+    let target: VaultProfileIndex | undefined;
+    let loaded: FullAccountRecord | undefined;
+    for (const candidate of ordered) {
+      loaded = await loadVaultRecord(candidate.meta.id);
+      if (loaded) {
+        target = candidate;
+        break;
+      }
+    }
+    if (!loaded || !target) return false;
+    const active = overlayProfileMeta(loaded, target.meta);
+    s.applyRecord(active, false);
+    if (registry.activeAccountId !== active.meta.id) {
+      await s.persistRegistry(registry.profiles, active.meta.id);
+    } else {
+      s.profiles.value = registry.profiles;
+      s.activeAccountId.value = active.meta.id;
+    }
+    s.flags.dirty = false;
+    s.hydrated.value = true;
+    return true;
+  };
+
   const seedFresh = async () => {
     const id = s.deps.account.value.id;
     if (!s.teams.error && s.teams.teams.some(t => !t.accountId)) {
       s.teams.assignMissingAccountIds(id, new Set([id]));
     }
     const record = s.captureActive();
-    await s.persistBatch(record.meta.id, [buildProfileIndex(record)], [record]);
+    const initialProfiles = [buildProfileIndex(record)];
+    const { seeded, byteSize } = await seedVaultIfEmpty(
+      { activeAccountId: record.meta.id, profiles: initialProfiles },
+      record,
+    );
+    if (!seeded) {
+      const concurrent = await loadVaultRegistry();
+      if (concurrent?.profiles.length && await loadFromRegistry(concurrent)) return;
+      await s.persistBatch(record.meta.id, initialProfiles, [record]);
+    } else {
+      s.activeAccountId.value = record.meta.id;
+      s.profiles.value = initialProfiles.map(p => ({ ...p, byteSize }));
+    }
     s.flags.dirty = false;
     s.hydrated.value = true;
   };
@@ -205,33 +263,9 @@ function createVaultSync(s: VaultState) {
       : (hydratePromise ??= s.enqueue(async () => {
         const [registry] = await Promise.all([loadVaultRegistry(), hydrateAxisRecoveries()]);
         if (!registry?.profiles.length) return seedFresh();
-        const ordered = [
-          ...registry.profiles.filter(p => p.meta.id === registry.activeAccountId),
-          ...registry.profiles.filter(p => p.meta.id !== registry.activeAccountId),
-        ];
-        let target: VaultProfileIndex | undefined;
-        let loaded: FullAccountRecord | undefined;
-        for (const candidate of ordered) {
-          loaded = await loadVaultRecord(candidate.meta.id);
-          if (loaded) {
-            target = candidate;
-            break;
-          }
-        }
-        if (!loaded || !target) {
-          await clearVault();
-          return seedFresh();
-        }
-        const active = overlayProfileMeta(loaded, target.meta);
-        s.applyRecord(active, false);
-        if (registry.activeAccountId !== active.meta.id) {
-          await s.persistRegistry(registry.profiles, active.meta.id);
-        } else {
-          s.profiles.value = registry.profiles;
-          s.activeAccountId.value = active.meta.id;
-        }
-        s.flags.dirty = false;
-        s.hydrated.value = true;
+        if (await loadFromRegistry(registry)) return;
+        await clearVault();
+        return seedFresh();
       }).finally(() => {
         hydratePromise = undefined;
       }))
@@ -298,6 +332,40 @@ function createVaultSync(s: VaultState) {
 
 type VaultSync = ReturnType<typeof createVaultSync>;
 
+function stripSidecarExtras(record: FullAccountRecord): FullAccountRecord {
+  if (!record.extras.savedTimelines && !record.extras.savedDamages && !record.extras.drafts) return record;
+  const { savedTimelines: _t, savedDamages: _d, drafts: _w, ...coreExtras } = record.extras;
+  return { ...record, extras: coreExtras };
+}
+
+async function attachSidecarForExport(record: FullAccountRecord, includeDrafts = true): Promise<FullAccountRecord> {
+  const [timelines, damages] = await Promise.all([
+    exportAccountTimelines(record.meta.id, includeDrafts),
+    exportAccountDamages(record.meta.id, includeDrafts),
+  ]);
+  const drafts = timelines.draft || damages.draft
+    ? { ...(timelines.draft ? { timeline: timelines.draft } : {}), ...(damages.draft ? { calculator: damages.draft } : {}) }
+    : undefined;
+  return {
+    ...record,
+    extras: {
+      ...record.extras,
+      ...(timelines.saved.length ? { savedTimelines: timelines.saved } : {}),
+      ...(damages.saved.length ? { savedDamages: damages.saved } : {}),
+      ...(drafts ? { drafts } : {}),
+    },
+  };
+}
+
+async function persistImportedSidecars(records: readonly FullAccountRecord[]): Promise<void> {
+  for (const record of records) {
+    await Promise.all([
+      restoreAccountTimelines(record.meta.id, record.extras.savedTimelines ?? [], record.extras.drafts?.timeline),
+      restoreAccountDamages(record.meta.id, record.extras.savedDamages ?? [], record.extras.drafts?.calculator),
+    ]);
+  }
+}
+
 function createAccountActions(s: VaultState, sync: VaultSync) {
   const appendRecord = async (record: FullAccountRecord, notice: string) => {
     await s.activate(record, [...s.profiles.value, buildProfileIndex(record)], notice);
@@ -321,13 +389,17 @@ function createAccountActions(s: VaultState, sync: VaultSync) {
 
     cloneProfile: (sourceId: string) =>
       sync.runExclusive(async () => {
-        const source = await s.loadRecord(sourceId, '源账号资料读取失败，未能复制。');
+        const source = await attachSidecarForExport(
+          await s.loadRecord(sourceId, '源账号资料读取失败，未能复制。'),
+          false,
+        );
         const cloned = cloneAccountRecord(
           source,
           s.profiles.value.map(p => p.meta.name),
           nextProfileOrder(s.profiles.value),
         );
-        return appendRecord(cloned, `已复制账号并切换至「${cloned.meta.name}」。`);
+        await persistImportedSidecars([cloned]);
+        return appendRecord(stripSidecarExtras(cloned), `已复制账号并切换至「${cloned.meta.name}」。`);
       }),
 
     switchAccount: (targetId: string) =>
@@ -364,13 +436,30 @@ function createAccountActions(s: VaultState, sync: VaultSync) {
 
     clearCurrentAccount: (scope: ClearAccountScope) =>
       sync.runExclusive(async () => {
-        const activeMeta = s.profiles.value.find(p => p.meta.id === s.activeAccountId.value)?.meta;
+        const activeId = s.activeAccountId.value;
+        const activeMeta = s.profiles.value.find(p => p.meta.id === activeId)?.meta;
         const cleared = clearAccountRecord(s.captureActive(activeMeta), scope);
+        if (scope.timelines) {
+          await deleteSavedTimelinesByAccount(activeId).catch(() => {});
+          deleteAxisRecovery(activeId);
+        }
+        if (scope.damages) {
+          await deleteSavedDamageByAccount(activeId).catch(() => {});
+          deleteCalculatorDraft(activeId);
+        }
         await s.activate(
           cleared,
           s.profiles.value.map(p => (p.meta.id === cleared.meta.id ? buildProfileIndex(cleared) : p)),
           `已按所选范围清空账号「${cleared.meta.name}」。`,
         );
+        if (scope.timelines || scope.damages) {
+          const evictionScope = scope.timelines && scope.damages
+            ? 'all'
+            : scope.timelines
+              ? 'timeline'
+              : 'calculator';
+          s.accountLifecycle.notifyAccountEvicted(activeId, evictionScope);
+        }
       }),
 
     deleteProfile: (targetId: string) =>
@@ -380,7 +469,12 @@ function createAccountActions(s: VaultState, sync: VaultSync) {
           ? (await loadAndApply(fallback, '切换下一个账号失败，原账号未删除。')).meta.id
           : s.activeAccountId.value;
         await s.persistBatch(nextActiveId, remaining, [], [targetId]);
-        await deleteSavedDamageByAccount(targetId).catch(() => {});
+        await Promise.all([
+          deleteSavedDamageByAccount(targetId).catch(() => {}),
+          deleteSavedTimelinesByAccount(targetId).catch(() => {}),
+        ]);
+        deleteAxisRecovery(targetId);
+        deleteCalculatorDraft(targetId);
         s.accountLifecycle.notifyAccountEvicted(targetId);
         s.flags.dirty = false;
         s.vaultNotice.value = `已删除账号「${target.meta.name}」。`;
@@ -389,10 +483,14 @@ function createAccountActions(s: VaultState, sync: VaultSync) {
     clearAllAccounts: () =>
       sync.runExclusive(async () => {
         sync.clearTimer();
-        await clearVault();
+        await Promise.all([
+          clearVault(),
+          clearAllSavedDamages().catch(() => {}),
+          clearAllSavedTimelines().catch(() => {}),
+        ]);
         s.accountLifecycle.notifyAllEvicted();
         const fresh = createFreshDefaultAccountRecord();
-        await s.activate(fresh, [buildProfileIndex(fresh)], '已清空全部账号资料，独立计算与界面设置保持不变。');
+        await s.activate(fresh, [buildProfileIndex(fresh)], '已清空全部账号资料，界面设置保持不变。');
       }, false),
   };
 }
@@ -420,23 +518,30 @@ function createTransferActions(s: VaultState, sync: VaultSync) {
   return {
     exportAccount: (accountId = s.activeAccountId.value) =>
       sync.runExclusive(async () => {
-        const record = await s.loadRecord(accountId, '未能读取目标账号资料。');
+        await hydrateAxisRecoveries();
+        const record = await attachSidecarForExport(
+          await s.loadRecord(accountId, '未能读取目标账号资料。'),
+        );
         return saveExport(
           [record],
           'single',
           accountId,
           `${record.meta.name}.account.json`,
           '已取消导出，当前账号资料保留。',
-          `已导出账号「${record.meta.name}」完整备份，轴项目保持独立。`,
+          `已导出账号「${record.meta.name}」完整备份（含圣遗物库、时间轴与伤害记录）。`,
         );
       }),
 
     exportAllAccounts: () =>
       sync.runExclusive(async () => {
+        await hydrateAxisRecoveries();
         const loaded = await loadAllVaultRecords(sortVaultProfiles(s.profiles.value).map(p => p.meta.id));
         if (!loaded.length) throw new Error('没有可导出的账号资料。');
+        const enriched = await Promise.all(
+          overlayAllProfileMeta(loaded, s.profiles.value).map(entry => attachSidecarForExport(entry)),
+        );
         return saveExport(
-          overlayAllProfileMeta(loaded, s.profiles.value),
+          enriched,
           'all',
           s.activeAccountId.value,
           `地脉全部账号备份-${new Date().toISOString().slice(0, 10)}.accounts.json`,
@@ -457,20 +562,41 @@ function createTransferActions(s: VaultState, sync: VaultSync) {
       sync.runExclusive(async () => {
         if (options.replaceAll) {
           const plan = planImportReplaceAll(preview, s.profiles.value);
+          await Promise.all([
+            clearAllSavedTimelines().catch(() => {}),
+            clearAllSavedDamages().catch(() => {}),
+          ]);
+          clearAxisRecoveries();
+          clearCalculatorDrafts();
+          await persistImportedSidecars(plan.records);
+          const stripped = plan.records.map(stripSidecarExtras);
+          const strippedTarget = stripSidecarExtras(plan.targetRecord);
+          const nextProfiles = stripped.map(record => buildProfileIndex(record));
           s.accountLifecycle.notifyAllEvicted();
           await s.activate(
-            plan.targetRecord,
-            plan.nextProfiles,
+            strippedTarget,
+            nextProfiles,
             `已导入并替换为 ${plan.records.length} 个账号。`,
-            plan.records,
+            stripped,
             plan.deleteIds,
           );
           return { added: plan.added, updated: plan.updated };
         }
+        const existingIds = new Set(s.profiles.value.map(p => p.meta.id));
         const plan = planImportMerge(preview, s.profiles.value, s.activeAccountId.value, options.conflictMode);
+        await persistImportedSidecars(plan.upserts);
+        const strippedUpserts = plan.upserts.map(stripSidecarExtras);
+        const strippedById = new Map(strippedUpserts.map(r => [r.meta.id, r]));
+        const nextProfiles = plan.nextProfiles.map(entry => {
+          const updated = strippedById.get(entry.meta.id);
+          return updated ? buildProfileIndex(updated, entry.byteSize) : entry;
+        });
         const nextActiveId = plan.targetRecordToActivate ? plan.targetRecordToActivate.meta.id : s.activeAccountId.value;
-        if (plan.targetRecordToActivate) s.applyRecord(plan.targetRecordToActivate, true);
-        await s.persistBatch(nextActiveId, plan.nextProfiles, plan.upserts);
+        for (const rec of strippedUpserts) {
+          if (existingIds.has(rec.meta.id)) s.accountLifecycle.notifyAccountEvicted(rec.meta.id);
+        }
+        if (plan.targetRecordToActivate) s.applyRecord(stripSidecarExtras(plan.targetRecordToActivate), true);
+        await s.persistBatch(nextActiveId, nextProfiles, strippedUpserts);
         s.flags.dirty = false;
         s.vaultNotice.value = `导入完成：新增 ${plan.added} 个账号${plan.updated ? `，更新 ${plan.updated} 个账号` : ''}。`;
         return { added: plan.added, updated: plan.updated };

@@ -106,15 +106,18 @@ test('evaluates finite total damage in Worker and preserves it across export and
   expect(Number.isFinite(originalTotal)).toBe(true);
 
   const downloadPromise = page.waitForEvent('download');
-  await timeline.getByRole('button', { name: '保存轴', exact: true }).click();
+  await timeline.getByRole('button', { name: '更多', exact: true }).click();
+  await page.getByRole('menu', { name: '更多轴项目操作', exact: true })
+    .getByRole('menuitem', { name: '导出轴文件', exact: true })
+    .click();
   const filePath = info.outputPath('timeline-export.json');
   await (await downloadPromise).saveAs(filePath);
   const exported = await readFile(filePath);
 
   await timeline.getByRole('button', { name: '新建轴', exact: true }).click();
-  const confirmNew = page.getByRole('dialog', { name: '新建空白时间轴', exact: true });
+  const confirmNew = page.getByRole('dialog', { name: '有未保存的修改', exact: true });
   if (await confirmNew.count()) {
-    await confirmNew.getByRole('button', { name: '丢弃并新建', exact: true }).click();
+    await confirmNew.getByRole('button', { name: '放弃修改', exact: true }).click();
   }
   await expect(editor.locator('[data-testid="timeline-record"][data-record-kind="action"]')).toHaveCount(0);
 

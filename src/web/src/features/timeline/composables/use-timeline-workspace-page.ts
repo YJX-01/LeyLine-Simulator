@@ -28,7 +28,9 @@ import { useTimelineEditorStore } from '../../../entities/project/stores/timelin
 import { useTimelineProjectStore } from '../../../entities/project/stores/timeline-project';
 import { useTimelineLoaderStore } from '../../../entities/project/stores/timeline-loader';
 import { useTimelinePreferencesStore } from '../../../entities/project/stores/timeline-preferences';
+import { useAccountStore } from '../../../entities/account/stores/account';
 import { useErrorToast } from '../../../shared/overlays/use-error-toast';
+import { useUnsavedChanges } from '../../../shared/overlays/use-unsaved-changes';
 
 interface TimelineWorkspacePageProps {
   narrow: boolean;
@@ -226,7 +228,7 @@ function createWorkspaceStatus({ axisStore, axisEditorStore }: TimelineWorkspace
         minute: '2-digit',
         hour12: false,
       });
-      return `自动保存 ${timeText}`;
+      return `已暂存 ${timeText}`;
     }
     return '未保存';
   });
@@ -241,11 +243,11 @@ function createWorkspaceStatus({ axisStore, axisEditorStore }: TimelineWorkspace
     const { enabled, intervalSeconds } = preferences.timelineAutosave;
     const mins = Math.max(1, Math.round(intervalSeconds / 60));
     const policy = enabled
-      ? `每 ${mins} 分钟自动保存至本地缓存，可在「设置」调整间隔`
-      : '自动保存已关闭，可在「设置」重新开启';
-    if (axisStore.saveState === 'saved') return `项目文件已保存\n${policy}`;
+      ? `编辑与关闭时自动暂存至本地（定期检查 ${mins} 分钟），重开自动继续`
+      : '关闭时仍会自动暂存至本地，可在「设置」重新开启编辑自动暂存';
+    if (axisStore.saveState === 'saved') return `已保存至轴列表或导出文件\n${policy}`;
     if (axisStore.saveState === 'autosaved') {
-      return `最新更改已自动保存至本地缓存\n点击「保存轴」可导出或更新本地文件\n${policy}`;
+      return `最新更改已自动暂存至本地\n点击「保存轴」可存入轴列表，或在「更多」中导出轴文件\n${policy}`;
     }
     return `有未保存的更改\n${policy}`;
   });
@@ -373,6 +375,7 @@ function createWorkspaceInspectorCommands(
 }
 
 export function useTimelineWorkspacePage(props: TimelineWorkspacePageProps) {
+  const accountStore = useAccountStore();
   const axisStore = useTimelineProjectStore();
   const axisEditorStore = useTimelineEditorStore();
   useTimelineLoaderStore().register(axisStore, axisEditorStore);
@@ -381,9 +384,13 @@ export function useTimelineWorkspacePage(props: TimelineWorkspacePageProps) {
   const candidateTeamDialog = ref<{ requestLeave: (action: () => void) => void }>();
   const fileInput = ref<HTMLInputElement>();
   const candidateTeamOpen = ref(false);
-  const confirmNewAxisOpen = ref(false);
+  const timelineListOpen = ref(false);
   const axisMoreMenu = ref<{ x: number; y: number } | null>(null);
   const inspectorRevision = ref(0);
+
+  onBeforeUnmount(() => {
+    axisStore.flushStageIfDirty();
+  });
 
   const selectedId = computed({
     get: () => axisStore.selectedId,
@@ -394,6 +401,15 @@ export function useTimelineWorkspacePage(props: TimelineWorkspacePageProps) {
   const selection = createWorkspaceSelection(stores, selectedId);
   const status = createWorkspaceStatus(stores);
   const inspector = createWorkspaceInspectorCommands(stores, selectedId, inspectorRevision);
+
+  const hasAxisContent = computed(() => {
+    const proj = selection.project.value;
+    return proj.timeline.length > 0
+      || (proj.buffs?.length ?? 0) > 0
+      || proj.candidate.actors.length > 0;
+  });
+  const switchDirty = computed(() => axisStore.dirty && hasAxisContent.value);
+  const switchGuard = useUnsavedChanges(switchDirty);
 
   const axisName = computed({
     get: () => selection.project.value.name ?? '',
@@ -410,11 +426,14 @@ export function useTimelineWorkspacePage(props: TimelineWorkspacePageProps) {
         { id: 'redo', label: '重做', disabled: !axisStore.canRedo },
       );
     }
+    if (axisStore.savedTimelineId) {
+      items.push({ id: 'save-as-new', label: '另存为新轴', disabled: axisStore.busy });
+    }
     items.push(
       { id: 'open-local', label: '打开本地轴文件', disabled: axisStore.busy },
+      { id: 'export-file', label: '导出轴文件', disabled: axisStore.busy },
       { id: 'edit-team', label: '调整当前队伍' },
       { id: 'recompute', label: '重新计算' },
-      { id: 'recover', label: '恢复上次编辑', disabled: !axisStore.recoveryAvailable },
     );
     return items;
   });
@@ -433,14 +452,21 @@ export function useTimelineWorkspacePage(props: TimelineWorkspacePageProps) {
     axisMoreMenu.value = null;
     if (actionId === 'undo') axisStore.undo();
     else if (actionId === 'redo') axisStore.redo();
-    else if (actionId === 'open-local') void openProject();
+    else if (actionId === 'save-as-new') void axisStore.saveToLibrary({ asNew: true });
+    else if (actionId === 'open-local') switchGuard.requestLeave(() => { void openProject(); });
+    else if (actionId === 'export-file') void axisStore.saveProject();
     else if (actionId === 'edit-team') candidateTeamOpen.value = true;
     else if (actionId === 'recompute') axisStore.runEvaluation();
-    else if (actionId === 'recover') axisStore.recover();
   }
 
-  function confirmNewAxis() {
-    confirmNewAxisOpen.value = false;
+  function handleOpenSavedTimeline(id: string) {
+    timelineListOpen.value = false;
+    switchGuard.requestLeave(() => {
+      void axisStore.openSavedTimeline(id);
+    });
+  }
+
+  function createBlankAxis() {
     axisStore.createProject();
     axisEditorStore.resetProjectScopedState({
       projectId: axisStore.project.id,
@@ -450,15 +476,7 @@ export function useTimelineWorkspacePage(props: TimelineWorkspacePageProps) {
 
   function newAxis() {
     axisMoreMenu.value = null;
-    const proj = selection.project.value;
-    const hasContent = proj.timeline.length > 0
-      || (proj.buffs?.length ?? 0) > 0
-      || proj.candidate.actors.length > 0;
-    if (axisStore.dirty && hasContent) {
-      confirmNewAxisOpen.value = true;
-      return;
-    }
-    confirmNewAxis();
+    switchGuard.requestLeave(createBlankAxis);
   }
 
   async function importFile(event: Event) {
@@ -469,23 +487,25 @@ export function useTimelineWorkspacePage(props: TimelineWorkspacePageProps) {
   }
 
   return {
+    accountStore,
     axisStore,
     axisEditorStore,
     candidateTeamDialog,
     fileInput,
     candidateTeamOpen,
-    confirmNewAxisOpen,
+    timelineListOpen,
     axisMoreMenu,
     inspectorRevision,
     axisName,
     axisMoreOptions,
     openAxisMoreMenu,
     handleAxisMoreSelect,
+    handleOpenSavedTimeline,
+    switchGuard,
     openTeamPicker: () => {
       axisEditorStore.teamPickerOpen = true;
     },
     newAxis,
-    confirmNewAxis,
     importFile,
     requestLeave: (action: () => void): boolean => {
       if (!candidateTeamDialog.value) return false;

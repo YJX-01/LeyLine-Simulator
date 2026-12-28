@@ -1,5 +1,5 @@
 import { evaluateTimeline, spawnActionChildren } from '@leyline/engine';
-import { safeParseProjectEdit, type EvaluationResult, type Project } from '@leyline/schema';
+import { projectSchema, safeParseProjectEdit, type EvaluationResult, type Project } from '@leyline/schema';
 import { defineStore } from 'pinia';
 import { computed, onScopeDispose, ref, shallowRef, watch, type Ref } from 'vue';
 import { DocumentReadError } from '../../../shared/lib/content-document';
@@ -12,13 +12,18 @@ import { useTimelinePreferencesStore } from './timeline-preferences';
 import { useCalculatorSessionStore } from './calculator-session';
 import { useTimelineEditorStore } from './timeline-editor';
 import { cloneProjectShallowHeavy, fastProjectSignature, markHeavySubtreesRaw } from './timeline-signature';
-import { clearAxisRecoveries, deleteAxisRecovery } from '../../account/storage/account-vault';
+import { deleteAxisRecovery } from '../../account/storage/account-vault';
+import {
+  hasTimelineContent,
+  loadSavedTimeline,
+  parseAxisRecoveryContent,
+  saveTimelineSnapshot,
+} from '../../account/storage/saved-timeline';
 import { getDesktopBridge } from '../../../shared/platform/desktop';
 import {
   createTimelineRecoveryController,
   importAndSyncProjectContent,
   MAX_PROJECT_BYTES,
-  parseRecoveryDocument,
   readRecoveryRaw,
   syncRecoveredProject,
   writeProjectFile,
@@ -29,6 +34,7 @@ const MAX_HISTORY_DEPTH = 100;
 interface AccountTimelineSession {
   project: Project;
   savedSnapshot: string | null;
+  savedTimelineId: string | null;
   autosavedSnapshot: string | null;
   lastAutosaveAt: number | null;
   actorId: string;
@@ -222,6 +228,29 @@ function resolveFallbackSelection(
   return { actorId: nextActorId, selectedId: nextSelectedId, clearedSelected };
 }
 
+function summarizeTimelineTeam(project: Project): string | undefined {
+  const names = project.candidate.actors
+    .map(entry => entry.name ?? entry.build?.character.identity.name)
+    .filter((name): name is string => Boolean(name));
+  return names.length ? names.join(' / ') : undefined;
+}
+
+function timelineDisplayName(project: Project, teamLabel = summarizeTimelineTeam(project)): string {
+  return project.name?.trim() || teamLabel || '未命名轴项目';
+}
+
+function summarizeTimelineDurationMs(project: Project): number {
+  let maxMs = 0;
+  for (const record of project.timeline) {
+    const end = record.timeMs + (record.holdDurationMs ?? 0);
+    if (end > maxMs) maxMs = end;
+  }
+  for (const buff of project.buffs ?? []) {
+    if (buff.endMs > maxMs) maxMs = buff.endMs;
+  }
+  return maxMs;
+}
+
 function hasEditableProjectSession(
   project: Project,
   savedSnapshot: string | null,
@@ -233,9 +262,7 @@ function hasEditableProjectSession(
     || historyLen > 0
     || futureLen > 0
     || savedSnapshot !== null
-    || project.timeline.length > 0
-    || project.candidate.actors.length > 0
-    || Boolean(project.name);
+    || hasTimelineContent(project);
 }
 
 function cleanupOrphanedBuffs(prev: Project, draft: Project): void {
@@ -282,6 +309,7 @@ export const useTimelineProjectStore = defineStore('timeline-project', () => {
   const accountSessions = new Map<string, AccountTimelineSession>();
   const project = ref(markHeavySubtreesRaw(createEmptyProject(undefined, preferences.timelineTiming)));
   const savedSnapshot = ref<string | null>(null);
+  const savedTimelineId = ref<string | null>(null);
   const autosavedSnapshot = ref<string | null>(null);
   const lastAutosaveAt = ref<number | null>(null);
   const actorId = ref(project.value.candidate.actors[0]?.id ?? '');
@@ -314,6 +342,7 @@ export const useTimelineProjectStore = defineStore('timeline-project', () => {
     getAccountId: () => currentAccountId,
     project,
     savedSnapshot,
+    savedTimelineId,
     autosavedSnapshot,
     lastAutosaveAt,
     error,
@@ -322,8 +351,20 @@ export const useTimelineProjectStore = defineStore('timeline-project', () => {
     markPersisted: () => {
       persistedVersion = editVersion;
     },
+    hasContent: () => hasTimelineContent(project.value),
+    onHydrated: () => {
+      if (!hasEditableProjectSession(
+        project.value,
+        savedSnapshot.value,
+        editVersion,
+        historyCtrl.history.value.length,
+        historyCtrl.future.value.length,
+      )) {
+        recover({ silent: true });
+      }
+    },
   });
-  const { recoveryAvailable, runAutosave } = recoveryCtrl;
+  const { recoveryAvailable, runAutosave, flushStageIfDirty } = recoveryCtrl;
 
   function applyProjectValue(next: Project, suppressHist: boolean): void {
     if (suppressHist) suppressHistory = true;
@@ -359,11 +400,13 @@ export const useTimelineProjectStore = defineStore('timeline-project', () => {
     signatureRevision.value++;
     revision++;
     runEvaluation();
+    recoveryCtrl.scheduleDebouncedStage();
   }, { deep: true, flush: 'sync' });
   runEvaluation();
 
   function switchAccountSession(nextAccountId: string, prevAccountId: string): void {
     if (!nextAccountId || nextAccountId === prevAccountId) return;
+    recoveryCtrl.flushStageIfDirty();
     const hasSession = hasEditableProjectSession(
       project.value,
       savedSnapshot.value,
@@ -375,6 +418,7 @@ export const useTimelineProjectStore = defineStore('timeline-project', () => {
       accountSessions.set(prevAccountId, {
         project: cloneProjectShallowHeavy(project.value),
         savedSnapshot: savedSnapshot.value,
+        savedTimelineId: savedTimelineId.value,
         autosavedSnapshot: autosavedSnapshot.value,
         lastAutosaveAt: lastAutosaveAt.value,
         actorId: actorId.value,
@@ -392,6 +436,7 @@ export const useTimelineProjectStore = defineStore('timeline-project', () => {
     const restored = accountSessions.get(nextAccountId);
     if (!restored) {
       resetToBlankSession();
+      recover({ silent: true });
       return;
     }
     workerCtrl.terminate();
@@ -399,6 +444,7 @@ export const useTimelineProjectStore = defineStore('timeline-project', () => {
     session++;
     applyProjectValue(markHeavySubtreesRaw(cloneProjectShallowHeavy(restored.project)), true);
     savedSnapshot.value = restored.savedSnapshot;
+    savedTimelineId.value = restored.savedTimelineId;
     autosavedSnapshot.value = restored.autosavedSnapshot;
     lastAutosaveAt.value = restored.lastAutosaveAt;
     actorId.value = restored.actorId;
@@ -421,18 +467,19 @@ export const useTimelineProjectStore = defineStore('timeline-project', () => {
     { flush: 'sync' },
   );
   watch(() => calculatorSession.evictedAccount, evicted => {
-    if (!evicted) return;
+    if (!evicted || evicted.scope === 'calculator') return;
     accountSessions.delete(evicted.id);
-    deleteAxisRecovery(evicted.id);
-    if (evicted.id === currentAccountId) resetToBlankSession();
-    else recoveryCtrl.refreshAvailability(currentAccountId);
+    if (evicted.id === currentAccountId) {
+      resetToBlankSession();
+      recover({ silent: true });
+    } else {
+      recoveryCtrl.refreshAvailability(currentAccountId);
+    }
   }, { flush: 'sync' });
   watch(() => calculatorSession.clearedAllSeq, () => {
-    for (const id of accountSessions.keys()) deleteAxisRecovery(id);
-    deleteAxisRecovery(currentAccountId);
     accountSessions.clear();
-    clearAxisRecoveries();
     resetToBlankSession();
+    recover({ silent: true });
   }, { flush: 'sync' });
   watch(
     () => [preferences.timelineAutosave.enabled, preferences.timelineAutosave.intervalSeconds] as const,
@@ -467,6 +514,7 @@ export const useTimelineProjectStore = defineStore('timeline-project', () => {
       applyProjectValue(markHeavySubtreesRaw(parsed.data), false);
       revision++;
       runEvaluation();
+      recoveryCtrl.scheduleDebouncedStage();
       if (error.value === lastCommandError) error.value = '';
       lastCommandError = '';
     } catch (cause) {
@@ -484,27 +532,44 @@ export const useTimelineProjectStore = defineStore('timeline-project', () => {
     editVersion++;
     revision++;
     runEvaluation();
+    recoveryCtrl.scheduleDebouncedStage();
     notice.value = message;
   }
 
   const undo = () => applyHistoryTarget(historyCtrl.popUndo(observedSnapshot), '已撤销上一步编辑。');
   const redo = () => applyHistoryTarget(historyCtrl.popRedo(observedSnapshot), '已重做编辑。');
 
-  function recover(): boolean {
+  function recover(options?: { silent?: boolean }): boolean {
     try {
       const content = readRecoveryRaw(currentAccountId);
       if (!content) {
         recoveryAvailable.value = false;
         return false;
       }
-      const { next, previousSaved } = parseRecoveryDocument(content);
+      const { project: next, previousSaved, savedTimelineId: restoredId } = parseAxisRecoveryContent(content);
+      if (options?.silent && !hasTimelineContent(next)) {
+        return false;
+      }
       installProject(next);
       savedSnapshot.value = previousSaved;
-      notice.value = '已恢复本地编辑副本，并重新计算；请保存项目文件。';
+      savedTimelineId.value = restoredId;
+      const wasSaved = previousSaved !== null && previousSaved === observedSig;
+      if (!wasSaved) {
+        autosavedSnapshot.value = observedSig;
+        lastAutosaveAt.value = Date.now();
+      }
+      if (!options?.silent) notice.value = '已恢复本地暂存副本，并重新计算。';
       const recoveredSession = session;
+      const recoveredEditVersion = editVersion;
       void syncRecoveredProject(next).then(hydrated => {
-        if (!hydrated || session !== recoveredSession) return;
+        if (!hydrated || session !== recoveredSession || editVersion !== recoveredEditVersion) return;
         applyProjectValue(markHeavySubtreesRaw(hydrated), true);
+        if (wasSaved) {
+          savedSnapshot.value = observedSig;
+        } else {
+          autosavedSnapshot.value = observedSig;
+        }
+        recoveryCtrl.writeRecovery(!wasSaved);
         revision++;
         runEvaluation();
       }, () => {});
@@ -513,7 +578,7 @@ export const useTimelineProjectStore = defineStore('timeline-project', () => {
       deleteAxisRecovery(currentAccountId);
       recoveryAvailable.value = false;
       unreadDocument.value = '';
-      notice.value = '检测到失效的本地恢复缓存，已自动清理；当前项目保持不变。';
+      if (!options?.silent) notice.value = '检测到失效的本地暂存缓存，已自动清理；当前项目保持不变。';
       return false;
     }
   }
@@ -532,12 +597,14 @@ export const useTimelineProjectStore = defineStore('timeline-project', () => {
   const actor = computed(() => project.value.candidate.actors.find(entry => entry.id === actorId.value));
 
   function resetToBlankSession(): void {
+    recoveryCtrl.clearDebounce();
     workerCtrl.terminate();
     workerCtrl.resetEvaluationCache();
     const blank = markHeavySubtreesRaw(createEmptyProject(undefined, preferences.timelineTiming));
     session++;
     applyProjectValue(blank, true);
     savedSnapshot.value = null;
+    savedTimelineId.value = null;
     autosavedSnapshot.value = null;
     lastAutosaveAt.value = null;
     actorId.value = '';
@@ -555,6 +622,7 @@ export const useTimelineProjectStore = defineStore('timeline-project', () => {
   }
 
   function installProject(input: Project): void {
+    recoveryCtrl.clearDebounce();
     const next = markHeavySubtreesRaw(input);
     if (next.id !== project.value.id) workerCtrl.resetEvaluationCache();
     unreadDocument.value = '';
@@ -566,6 +634,7 @@ export const useTimelineProjectStore = defineStore('timeline-project', () => {
     repairSelection(false);
     editor.resetProjectScopedState({ projectId: next.id, resetCursor: true });
     savedSnapshot.value = observedSig;
+    savedTimelineId.value = null;
     autosavedSnapshot.value = null;
     lastAutosaveAt.value = null;
     persistedVersion = editVersion;
@@ -574,24 +643,32 @@ export const useTimelineProjectStore = defineStore('timeline-project', () => {
 
   function replaceProject(input: unknown): void {
     installProject(validateProject(input));
+    recoveryCtrl.writeRecovery(false);
     notice.value = '项目已打开，并已按保存的定义和规则版本重新计算。';
   }
 
   async function importWithSync(read: () => Promise<string | null>, fallbackError: string): Promise<boolean> {
     if (busy.value) return true;
+    const openingSession = session;
+    const ownerAccountId = currentAccountId;
     error.value = '';
     unreadDocument.value = '';
     busy.value = true;
     try {
       const content = await read();
       if (content !== null) {
-        installProject(await importAndSyncProjectContent(content));
+        const imported = await importAndSyncProjectContent(content);
+        if (session !== openingSession || currentAccountId !== ownerAccountId) return true;
+        installProject(imported);
+        recoveryCtrl.writeRecovery(false);
         notice.value = '项目已打开，并已按当前官方内容定义重新计算。';
       }
       return true;
     } catch (cause) {
-      if (cause instanceof DocumentReadError) unreadDocument.value = cause.original;
-      error.value = cause instanceof Error ? cause.message : fallbackError;
+      if (session === openingSession && currentAccountId === ownerAccountId) {
+        if (cause instanceof DocumentReadError) unreadDocument.value = cause.original;
+        error.value = cause instanceof Error ? cause.message : fallbackError;
+      }
       return true;
     } finally {
       busy.value = false;
@@ -601,17 +678,100 @@ export const useTimelineProjectStore = defineStore('timeline-project', () => {
   function createProject(id: string = crypto.randomUUID(), preserveRecovery = false): void {
     installProject(createEmptyProject(id, preferences.timelineTiming));
     savedSnapshot.value = null;
+    savedTimelineId.value = null;
     notice.value = '已新建空轴，尚未保存。请先从账号选择队伍，再记录动作与伤害。';
-    if (!preserveRecovery) recoveryCtrl.writeRecovery(false);
+    if (!preserveRecovery) {
+      deleteAxisRecovery(currentAccountId);
+      recoveryAvailable.value = false;
+    }
+  }
+
+  async function saveToLibrary(options?: { asNew?: boolean }): Promise<boolean> {
+    if (busy.value) return false;
+    error.value = '';
+    const parsed = projectSchema.safeParse(project.value);
+    const evaluated = parsed.success ? evaluateTimeline(parsed.data) : null;
+    if (!parsed.success || !evaluated || evaluated.status === 'invalid') {
+      error.value = '请先修正非法数值、引用或计算规则再保存；未知条件可以保留。';
+      return false;
+    }
+    const savingSession = session;
+    const ownerAccountId = currentAccountId;
+    busy.value = true;
+    try {
+      const teamLabel = summarizeTimelineTeam(parsed.data);
+      const defaultName = timelineDisplayName(parsed.data, teamLabel);
+      const durationMs = summarizeTimelineDurationMs(parsed.data);
+      const totalDamage = evaluated.totalValue ?? undefined;
+      const saved = await saveTimelineSnapshot({
+        id: options?.asNew ? undefined : savedTimelineId.value ?? undefined,
+        accountId: ownerAccountId,
+        name: defaultName,
+        ...(teamLabel ? { team: teamLabel } : {}),
+        ...(durationMs > 0 ? { durationMs } : {}),
+        ...(totalDamage !== undefined && Number.isFinite(totalDamage) ? { totalDamage } : {}),
+      }, parsed.data);
+      if (savingSession === session && currentAccountId === ownerAccountId) {
+        savedTimelineId.value = saved.id;
+        savedSnapshot.value = fileSignature(parsed.data);
+        autosavedSnapshot.value = null;
+        lastAutosaveAt.value = null;
+        recoveryCtrl.writeRecovery(false);
+        notice.value = options?.asNew ? `已另存时间轴「${saved.name}」到轴列表。` : `已保存时间轴「${saved.name}」到轴列表。`;
+      }
+      return true;
+    } catch (cause) {
+      if (savingSession === session && currentAccountId === ownerAccountId) {
+        error.value = cause instanceof Error ? cause.message : '保存到轴列表失败，当前项目保持不变。';
+      }
+      return false;
+    } finally {
+      busy.value = false;
+    }
+  }
+
+  async function openSavedTimeline(id: string): Promise<boolean> {
+    if (busy.value) return false;
+    const openingSession = session;
+    const ownerAccountId = currentAccountId;
+    error.value = '';
+    unreadDocument.value = '';
+    busy.value = true;
+    try {
+      const loaded = await loadSavedTimeline(id);
+      if (session !== openingSession || currentAccountId !== ownerAccountId) return false;
+      installProject(loaded);
+      savedTimelineId.value = id;
+      recoveryCtrl.writeRecovery(false);
+      notice.value = `已打开时间轴「${timelineDisplayName(loaded)}」。`;
+      return true;
+    } catch (cause) {
+      if (session === openingSession && currentAccountId === ownerAccountId) {
+        error.value = cause instanceof Error ? cause.message : '打开已保存时间轴失败。';
+      }
+      return false;
+    } finally {
+      busy.value = false;
+    }
+  }
+
+  function clearSavedTimelineLink(id: string): void {
+    if (savedTimelineId.value !== id) return;
+    savedTimelineId.value = null;
+    savedSnapshot.value = null;
+    editVersion++;
+    if (hasTimelineContent(project.value)) recoveryCtrl.writeRecovery(true);
   }
 
   async function saveProject(): Promise<boolean> {
     if (busy.value) return false;
     error.value = '';
     const savingSession = session;
+    const ownerAccountId = currentAccountId;
     busy.value = true;
     try {
       const outcome = await writeProjectFile(project.value);
+      if (savingSession !== session || currentAccountId !== ownerAccountId) return outcome.status === 'saved';
       if (outcome.status === 'invalid' || outcome.status === 'oversized') {
         error.value = outcome.error;
         return false;
@@ -621,19 +781,19 @@ export const useTimelineProjectStore = defineStore('timeline-project', () => {
         return false;
       }
       notice.value = outcome.notice;
-      if (savingSession === session) {
-        savedSnapshot.value = outcome.snapshot;
-        autosavedSnapshot.value = null;
-        lastAutosaveAt.value = null;
-        if (preferences.timelineAutosave.enabled) {
-          recoveryCtrl.writeRecovery(false);
-        } else if (fileSignature(project.value) === outcome.snapshot) {
-          persistedVersion = editVersion;
-        }
+      savedSnapshot.value = outcome.snapshot;
+      autosavedSnapshot.value = null;
+      lastAutosaveAt.value = null;
+      if (preferences.timelineAutosave.enabled) {
+        recoveryCtrl.writeRecovery(false);
+      } else if (fileSignature(project.value) === outcome.snapshot) {
+        persistedVersion = editVersion;
       }
       return true;
     } catch (cause) {
-      error.value = cause instanceof Error ? cause.message : '保存失败，当前项目保持不变。';
+      if (savingSession === session && currentAccountId === ownerAccountId) {
+        error.value = cause instanceof Error ? cause.message : '保存失败，当前项目保持不变。';
+      }
       return false;
     } finally {
       busy.value = false;
@@ -677,8 +837,10 @@ export const useTimelineProjectStore = defineStore('timeline-project', () => {
     currentSignature,
     dirty,
     saveState,
+    savedTimelineId,
     lastAutosaveAt,
     runAutosave,
+    flushStageIfDirty,
     actorId,
     actor,
     selectedId,
@@ -689,6 +851,9 @@ export const useTimelineProjectStore = defineStore('timeline-project', () => {
     replaceProject,
     importContent,
     createProject,
+    saveToLibrary,
+    openSavedTimeline,
+    clearSavedTimelineLink,
     saveProject,
     openNativeProject,
     inputFile,

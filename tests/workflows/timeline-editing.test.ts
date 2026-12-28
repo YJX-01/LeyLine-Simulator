@@ -486,11 +486,12 @@ describe('axis workspace persistence, autosave, worker preemption, and editor ha
     expect((JSON.parse(getAxisRecovery(accountId)!).document.project as Project).name).toBe('12');
 
     prefs.timelineAutosave.enabled = false;
+    const writesBeforeDisable = adapters.axisWriteCount;
     store.command(draft => {
       draft.name = '13';
     });
     vi.advanceTimersByTime(600_000);
-    expect(adapters.axisWriteCount).toBe(3);
+    expect(adapters.axisWriteCount).toBe(writesBeforeDisable);
 
     adapters.bridge = { openProject: vi.fn(async () => '{broken'), saveProject: vi.fn(async () => false) };
     expect(await store.saveProject()).toBe(false);

@@ -8,6 +8,8 @@ import type { AccountSummaryCounts, ClearAccountScope } from '../../../entities/
 defineProps<{
   accountName: string;
   summary: AccountSummaryCounts;
+  timelineCount?: number;
+  damageCount?: number;
   busy: boolean;
 }>();
 
@@ -22,10 +24,18 @@ const clearScope = reactive<ClearAccountScope>({
   showcase: true,
   combinations: true,
   teams: true,
+  timelines: true,
+  damages: true,
 });
 
 const canConfirmClear = computed(() =>
-  clearScope.artifacts || clearScope.characters || clearScope.showcase || clearScope.combinations || clearScope.teams);
+  clearScope.artifacts
+  || clearScope.characters
+  || clearScope.showcase
+  || clearScope.combinations
+  || clearScope.teams
+  || Boolean(clearScope.timelines)
+  || Boolean(clearScope.damages));
 
 watch(() => clearScope.characters, checked => {
   if (checked) clearScope.showcase = true;
@@ -60,6 +70,14 @@ function handleConfirm() {
         <label class="clear-scope-item">
           <input v-model="clearScope.teams" type="checkbox">
           <span>队伍（{{ summary.teams }} 支）</span>
+        </label>
+        <label class="clear-scope-item">
+          <input v-model="clearScope.timelines" type="checkbox">
+          <span>时间轴（{{ timelineCount ?? 0 }} 条及当前暂存）</span>
+        </label>
+        <label class="clear-scope-item">
+          <input v-model="clearScope.damages" type="checkbox">
+          <span>伤害记录（{{ damageCount ?? 0 }} 条及当前暂存）</span>
         </label>
       </div>
       <p v-if="clearScope.artifacts && !clearScope.characters" class="clear-scope-note">

@@ -41,7 +41,6 @@ export interface CalculatorDraftRefs {
   enemy: Ref<Enemy>;
   hitTime: Ref<number>;
   error: Ref<string>;
-  unreadDocument: Ref<string>;
   picker: Ref<CalculatorPicker | undefined>;
 }
 

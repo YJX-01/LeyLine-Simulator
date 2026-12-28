@@ -1,4 +1,3 @@
-import { readFile } from 'node:fs/promises';
 import { createDefaultEnemy } from '@leyline/engine';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { assertNoStaleCalculatorCopy } from '../../helpers/e2e-browser';
@@ -15,26 +14,25 @@ async function loadCalculatorBuild(page: Page, characterId: string, weaponId: st
     talents: { normal: 9, skill: 9, burst: 9 },
   });
   const enemy = createDefaultEnemy();
-  const docText = await page.evaluate(async ({ payload, baseEnemy }) => {
+  await page.evaluate(async ({ payload, baseEnemy }) => {
     // @ts-expect-error Vite browser source URL.
     const { createDamageCalculation } = await import('/src/entities/combat/index.ts');
     // @ts-expect-error Vite browser source URL.
-    const { packDocument } = await import('/src/shared/lib/content-document.ts');
+    const { useAccountStore } = await import('/src/entities/account/stores/account.ts');
+    // @ts-expect-error Vite browser source URL.
+    const { useCalculatorSessionStore } = await import('/src/entities/project/stores/calculator-session.ts');
     const hit = {
       definition: { group: 'characters', id: payload.character.id, namespace: payload.character.namespace },
       hitId: payload.character.talents[0].hits[0].id,
     };
-    const file = createDamageCalculation(payload, { hit, crit: 'expected', reaction: 'none' }, baseEnemy);
-    return JSON.stringify(packDocument('damage-calculator', file));
+    const accountStore = useAccountStore();
+    await accountStore.hydrate();
+    const doc = createDamageCalculation(payload, { hit, crit: 'expected', reaction: 'none' }, baseEnemy);
+    useCalculatorSessionStore().requestImport(accountStore.account.id, doc);
   }, { payload: build, baseEnemy: enemy });
 
   await page.getByTestId('workspace-nav-calculator').click();
   const calc = page.getByRole('region', { name: '伤害计算', exact: true });
-  await calc.getByLabel('打开伤害计算文件', { exact: true }).setInputFiles({
-    name: `${characterId}.json`,
-    mimeType: 'application/json',
-    buffer: Buffer.from(docText, 'utf8'),
-  });
   await expect(calc.getByTestId('calculator-expected')).toHaveText(/[1-9]/);
   return calc;
 }
@@ -133,7 +131,7 @@ test('drills down formula cascade, inspects equipped artifact detail, and closes
   expect(errors).toEqual([]);
 });
 
-test('pins baseline, keeps draft across navigation, and round-trips exported calculator file through Worker', async ({ page }, info) => {
+test('pins baseline, keeps draft across navigation, and restores saved damage through Worker', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
 
@@ -152,27 +150,15 @@ test('pins baseline, keeps draft across navigation, and round-trips exported cal
   await expect(calc.getByRole('button', { name: '结束对照', exact: true })).toBeVisible();
   expect(Number(await expectedOutput.getAttribute('data-exact-value'))).toBeCloseTo(beforeValue, 6);
 
-  const downloadPromise = page.waitForEvent('download');
-  await calc.getByRole('button', { name: '更多', exact: true }).click();
-  await page.getByRole('menu', { name: '更多计算操作', exact: true })
-    .getByRole('menuitem', { name: '导出计算文件', exact: true })
-    .click();
-  const downloadPath = info.outputPath('calculator-export.json');
-  await (await downloadPromise).saveAs(downloadPath);
-  const exported = await readFile(downloadPath);
+  await calc.getByRole('button', { name: '保存伤害', exact: true }).click();
+  await expect(calc.getByText('已保存', { exact: true })).toBeVisible();
 
   await calc.getByRole('button', { name: '新建', exact: true }).click();
-  const discardDialog = page.getByRole('dialog', { name: '有未保存的修改', exact: true });
-  if (await discardDialog.count()) {
-    await discardDialog.getByRole('button', { name: '放弃修改', exact: true }).click();
-  }
   await expect(calc.getByTestId('calculator-expected')).toHaveCount(0);
 
-  await calc.getByLabel('打开伤害计算文件', { exact: true }).setInputFiles({
-    name: 'reopened-calc.json',
-    mimeType: 'application/json',
-    buffer: exported,
-  });
+  await calc.getByRole('button', { name: '伤害列表', exact: true }).click();
+  const listDialog = page.getByRole('dialog', { name: '伤害列表', exact: true });
+  await listDialog.locator('.damage-entry').first().click();
   await expect.poll(async () => Number(await expectedOutput.getAttribute('data-exact-value'))).toBeCloseTo(beforeValue, 6);
   await expect(calc.getByRole('button', { name: '结束对照', exact: true })).toBeVisible();
   expect(errors).toEqual([]);

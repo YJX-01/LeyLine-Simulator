@@ -21,12 +21,12 @@
   }
 
   .axis-page .workspace-page-toolbar-lead {
-    flex: 1 1 270px;
+    flex: 1 1 320px;
   }
 
   .axis-page .axis-name-input {
-    flex: 0 1 210px;
-    width: 210px;
+    flex: 0 1 180px;
+    width: 180px;
     max-width: 100%;
     height: var(--control-height-md);
     min-height: var(--control-height-md);

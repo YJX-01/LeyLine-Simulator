@@ -1,10 +1,44 @@
 import { clonePlain } from '@leyline/engine';
-import type { StatKey } from '@leyline/schema';
+import type { DamageCalculatorDocument, Project, StatKey } from '@leyline/schema';
 import { createAccount, parseAccount, type LocalAccount } from './account';
 import { hasCharacterInformation, hasLocalConfiguration } from './loadouts';
 import type { ArtifactCombination } from './artifact-combinations';
 import { detachAccountArtifact, detachArtifact } from './artifacts';
 import type { SavedTeam } from './team-members';
+
+export interface StoredTimelineEntry {
+  id: string;
+  name: string;
+  team?: string;
+  savedAt: number;
+  durationMs?: number;
+  totalDamage?: number;
+  project: Project;
+}
+
+export interface StoredDamageEntry {
+  id: string;
+  name: string;
+  team?: string;
+  savedAt: number;
+  value?: number;
+  criticalValue?: number;
+  expectedValue?: number;
+  document: DamageCalculatorDocument;
+}
+
+export interface AccountWorkDrafts {
+  timeline?: {
+    project: Project;
+    savedTimelineId?: string;
+    saved?: boolean;
+  };
+  calculator?: {
+    document: DamageCalculatorDocument;
+    savedDamageId?: string;
+    saved?: boolean;
+  };
+}
 
 export interface AccountProfileMeta {
   id: string;
@@ -33,6 +67,9 @@ export interface AccountExtras {
   characterFavorites: Record<string, number>;
   artifactFavorites: Record<string, number>;
   effectiveStats: Record<string, StatKey[]>;
+  savedTimelines?: StoredTimelineEntry[];
+  savedDamages?: StoredDamageEntry[];
+  drafts?: AccountWorkDrafts;
 }
 
 export interface FullAccountRecord {
@@ -48,6 +85,8 @@ export interface AccountSummaryCounts {
   artifacts: number;
   combinations: number;
   teams: number;
+  timelines?: number;
+  damages?: number;
   pendingMonaSets: number;
   detachedReferences: number;
   lastShowcaseSyncAt?: string;
@@ -59,6 +98,8 @@ export interface ClearAccountScope {
   showcase: boolean;
   combinations: boolean;
   teams: boolean;
+  timelines?: boolean;
+  damages?: boolean;
 }
 
 export interface AccountBundlePayload {
@@ -116,6 +157,8 @@ export function summarizeAccountRecord(record: {
     characterFavorites: Readonly<Record<string, number>>;
     artifactFavorites: Readonly<Record<string, number>>;
     effectiveStats: Readonly<Record<string, readonly StatKey[]>>;
+    savedTimelines?: readonly StoredTimelineEntry[];
+    savedDamages?: readonly StoredDamageEntry[];
   };
 }): AccountSummaryCounts {
   const { account, extras } = record;
@@ -175,6 +218,8 @@ export function summarizeAccountRecord(record: {
     artifacts,
     combinations: extras.combinations.length,
     teams: extras.teams.length,
+    ...(extras.savedTimelines ? { timelines: extras.savedTimelines.length } : {}),
+    ...(extras.savedDamages ? { damages: extras.savedDamages.length } : {}),
     pendingMonaSets,
     detachedReferences,
     ...(lastShowcaseSyncAt ? { lastShowcaseSyncAt } : {}),
@@ -193,6 +238,32 @@ function uniqueCopyName(baseName: string, existingNames: readonly string[]): str
     index++;
   }
   return `${trimmed.slice(0, 140)} ${crypto.randomUUID().slice(0, 6)}`;
+}
+
+function remapProjectAccountIds(project: Project, oldId: string, newId: string): Project {
+  const cloned = clonePlain(project);
+  for (const actor of cloned.candidate.actors) {
+    if (actor.accountSnapshot?.accountId === oldId) actor.accountSnapshot.accountId = newId;
+    for (const piece of actor.build?.artifacts ?? []) {
+      if (piece.inventory?.accountId === oldId) piece.inventory.accountId = newId;
+    }
+  }
+  return cloned;
+}
+
+function remapDamageDocumentAccountIds(
+  document: DamageCalculatorDocument,
+  oldId: string,
+  newId: string,
+  teamIdMap?: ReadonlyMap<string, string>,
+): DamageCalculatorDocument {
+  const cloned = clonePlain(document);
+  cloned.project = remapProjectAccountIds(cloned.project, oldId, newId);
+  if (cloned.baseline) cloned.baseline = remapProjectAccountIds(cloned.baseline, oldId, newId);
+  if (cloned.team?.id && teamIdMap?.has(cloned.team.id)) {
+    cloned.team.id = teamIdMap.get(cloned.team.id)!;
+  }
+  return cloned;
 }
 
 function remapAccountRecordId(
@@ -226,9 +297,11 @@ function remapAccountRecordId(
     accountId: newId,
   }));
 
+  const teamIdMap = new Map<string, string>();
   const teams: SavedTeam[] = source.extras.teams.map(entry => {
     const team = clonePlain(entry);
     team.id = crypto.randomUUID();
+    teamIdMap.set(entry.id, team.id);
     team.accountId = newId;
     if (team.slots) {
       team.slots = team.slots.map(slot => {
@@ -243,12 +316,7 @@ function remapAccountRecordId(
         };
       });
     }
-    for (const actor of team.project.candidate.actors) {
-      if (actor.accountSnapshot?.accountId === oldId) actor.accountSnapshot.accountId = newId;
-      for (const piece of actor.build?.artifacts ?? []) {
-        if (piece.inventory?.accountId === oldId) piece.inventory.accountId = newId;
-      }
-    }
+    team.project = remapProjectAccountIds(team.project, oldId, newId);
     return team;
   });
 
@@ -280,6 +348,54 @@ function remapAccountRecordId(
     effectiveStats[key.startsWith(`${oldId}/`) ? `${newId}/${key.slice(oldId.length + 1)}` : key] = [...stats];
   }
 
+  const timelineIdMap = new Map<string, string>();
+  const savedTimelines = source.extras.savedTimelines?.map(entry => {
+    const nextTimelineId = crypto.randomUUID();
+    timelineIdMap.set(entry.id, nextTimelineId);
+    return {
+      ...entry,
+      id: nextTimelineId,
+      project: remapProjectAccountIds(entry.project, oldId, newId),
+    };
+  });
+
+  const damageIdMap = new Map<string, string>();
+  const savedDamages = source.extras.savedDamages?.map(entry => {
+    const nextDamageId = crypto.randomUUID();
+    damageIdMap.set(entry.id, nextDamageId);
+    return {
+      ...entry,
+      id: nextDamageId,
+      document: remapDamageDocumentAccountIds(entry.document, oldId, newId, teamIdMap),
+    };
+  });
+
+  let drafts: AccountWorkDrafts | undefined;
+  if (source.extras.drafts) {
+    const nextDrafts: AccountWorkDrafts = {};
+    if (source.extras.drafts.timeline) {
+      const mappedId = source.extras.drafts.timeline.savedTimelineId
+        ? timelineIdMap.get(source.extras.drafts.timeline.savedTimelineId)
+        : undefined;
+      nextDrafts.timeline = {
+        project: remapProjectAccountIds(source.extras.drafts.timeline.project, oldId, newId),
+        ...(mappedId ? { savedTimelineId: mappedId } : {}),
+        ...(source.extras.drafts.timeline.saved !== undefined ? { saved: source.extras.drafts.timeline.saved } : {}),
+      };
+    }
+    if (source.extras.drafts.calculator) {
+      const mappedId = source.extras.drafts.calculator.savedDamageId
+        ? damageIdMap.get(source.extras.drafts.calculator.savedDamageId)
+        : undefined;
+      nextDrafts.calculator = {
+        document: remapDamageDocumentAccountIds(source.extras.drafts.calculator.document, oldId, newId, teamIdMap),
+        ...(mappedId ? { savedDamageId: mappedId } : {}),
+        ...(source.extras.drafts.calculator.saved !== undefined ? { saved: source.extras.drafts.calculator.saved } : {}),
+      };
+    }
+    if (nextDrafts.timeline || nextDrafts.calculator) drafts = nextDrafts;
+  }
+
   const meta: AccountProfileMeta = {
     id: newId,
     name: nextName,
@@ -295,7 +411,17 @@ function remapAccountRecordId(
   return {
     meta,
     account: parseAccount(account),
-    extras: { loadouts, combinations, teams, characterFavorites, artifactFavorites, effectiveStats },
+    extras: {
+      loadouts,
+      combinations,
+      teams,
+      characterFavorites,
+      artifactFavorites,
+      effectiveStats,
+      ...(savedTimelines ? { savedTimelines } : {}),
+      ...(savedDamages ? { savedDamages } : {}),
+      ...(drafts ? { drafts } : {}),
+    },
   };
 }
 

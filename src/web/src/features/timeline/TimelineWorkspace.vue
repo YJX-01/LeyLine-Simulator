@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { defineAsyncComponent } from 'vue';
 import WorkspacePageLayout from '../../shared/workbench/WorkspacePageLayout.vue';
-import ConfirmationDialog from '../../shared/overlays/ConfirmationDialog.vue';
 import ContextMenu from '../../shared/overlays/ContextMenu.vue';
+import UnsavedChangesDialog from '../../shared/overlays/UnsavedChangesDialog.vue';
 import UiStatusBadge from '../../shared/ui/UiStatusBadge.vue';
 import UiButton from '../../shared/ui/UiButton.vue';
 import { useTimelineWorkspacePage } from './composables/use-timeline-workspace-page';
@@ -12,6 +12,7 @@ import type { TimelineTimeRange } from '../../entities/project/timeline';
 const TimelineRecordInspector = defineAsyncComponent(() => import('./inspector/TimelineRecordInspector.vue'));
 const TimelineEditor = defineAsyncComponent(() => import('./editor/TimelineEditor.vue'));
 const TeamWorkspace = defineAsyncComponent(() => import('./candidate-team/TeamWorkspace.vue'));
+const SavedTimelineList = defineAsyncComponent(() => import('../../entities/project/ui/SavedTimelineList.vue'));
 
 const props = defineProps<{
   narrow: boolean;
@@ -25,12 +26,13 @@ const emit = defineEmits<{
 }>();
 
 const {
+  accountStore,
   axisStore,
   axisEditorStore,
   candidateTeamDialog,
   fileInput,
   candidateTeamOpen,
-  confirmNewAxisOpen,
+  timelineListOpen,
   axisMoreMenu,
   inspectorRevision,
   project,
@@ -57,12 +59,13 @@ const {
   axisMoreOptions,
   openAxisMoreMenu,
   handleAxisMoreSelect,
+  handleOpenSavedTimeline,
+  switchGuard,
   openTeamPicker,
   editInspectorRecords,
   editInspectorBuff,
   editInspectorState,
   newAxis,
-  confirmNewAxis,
   moveInspectorRecord,
   shiftInspectorSelection,
   cloneInspectorSelection,
@@ -82,6 +85,16 @@ defineExpose({ requestLeave, closeCandidateTeam });
   <WorkspacePageLayout variant="canvas" compact-surface="timeline" class="axis-page" data-density="compact" :label="title">
     <template #toolbar>
       <div class="workspace-page-toolbar-lead ui-cluster axis-unified-bar">
+        <UiButton
+          variant="soft"
+          size="md"
+          tone="info"
+          aria-haspopup="dialog"
+          title="查看并打开本机已保存的时间轴"
+          @click="timelineListOpen = true"
+        >
+          轴列表
+        </UiButton>
         <input
           v-model="axisName"
           class="axis-name-input"
@@ -152,13 +165,13 @@ defineExpose({ requestLeave, closeCandidateTeam });
         >
           新建轴
         </UiButton>
-        <UiButton size="md" title="保存当前轴项目到本地文件" :disabled="axisStore.busy" @click="axisStore.saveProject()">保存轴</UiButton>
+        <UiButton size="md" title="保存当前时间轴到本机轴列表" :disabled="axisStore.busy" @click="axisStore.saveToLibrary()">保存轴</UiButton>
         <UiButton
           variant="soft"
           size="md"
           aria-haspopup="menu"
           :aria-expanded="Boolean(axisMoreMenu)"
-          title="更多轴项目操作（打开本地文件、调整队伍、重新计算与恢复）"
+          title="更多轴项目操作（导入/导出轴文件、调整队伍与重新计算）"
           @click="openAxisMoreMenu"
         >
           更多
@@ -176,15 +189,21 @@ defineExpose({ requestLeave, closeCandidateTeam });
     />
     <input ref="fileInput" type="file" accept=".json,application/json" aria-label="导入轴项目文件" hidden @change="importFile">
 
-    <ConfirmationDialog
-      v-if="confirmNewAxisOpen"
-      title="新建空白时间轴"
-      confirm-label="丢弃并新建"
-      @cancel="confirmNewAxisOpen = false"
-      @confirm="confirmNewAxis"
-    >
-      <p>当前时间轴包含未保存的改动，新建空白轴将清空当前未保存内容。</p>
-    </ConfirmationDialog>
+    <SavedTimelineList
+      v-if="timelineListOpen"
+      :account-id="accountStore.account.id"
+      @close="timelineListOpen = false"
+      @open="handleOpenSavedTimeline"
+      @deleted="axisStore.clearSavedTimelineLink"
+    />
+
+    <UnsavedChangesDialog
+      v-if="switchGuard.discardOpen.value"
+      :busy="switchGuard.saving.value"
+      @continue="switchGuard.cancelDiscard"
+      @discard="switchGuard.discardChanges"
+      @save="switchGuard.saveAndLeave(() => axisStore.saveToLibrary())"
+    />
 
     <TeamWorkspace
       v-if="candidateTeamOpen"

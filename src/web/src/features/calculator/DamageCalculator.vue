@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Enemy } from '@leyline/schema';
-import { computed, defineAsyncComponent, onDeactivated, ref, shallowRef } from 'vue';
+import { defineAsyncComponent, onDeactivated, ref, shallowRef } from 'vue';
 import type { AccountArtifact } from '../../entities/account/model/account';
 import { defaultTransformativeElement } from '../../entities/combat';
 import { useAccountStore } from '../../entities/account/stores/account';
@@ -14,7 +14,6 @@ import CalculatorHitConditions from '../../entities/combat/ui/CalculatorHitCondi
 import CalculatorResultSection from './CalculatorResultSection.vue';
 import CalculatorSourceDialogs from '../../entities/project/ui/CalculatorSourceDialogs.vue';
 import WorkspacePageLayout from '../../shared/workbench/WorkspacePageLayout.vue';
-import ContextMenu from '../../shared/overlays/ContextMenu.vue';
 import UnsavedChangesDialog from '../../shared/overlays/UnsavedChangesDialog.vue';
 import UiStatusBadge from '../../shared/ui/UiStatusBadge.vue';
 import UiButton from '../../shared/ui/UiButton.vue';
@@ -43,35 +42,11 @@ const {
   configurationName,
 } = useDamageCalculator(ownerAccountId);
 
-const file = ref<HTMLInputElement>();
-const moreMenu = ref<{ x: number; y: number } | null>(null);
 const basicsExpanded = ref(true);
 const resultExpanded = ref(true);
 const buildExpanded = ref(true);
 const inspectedArtifact = shallowRef<AccountArtifact>();
 const sourceDialogs = ref<InstanceType<typeof CalculatorSourceDialogs>>();
-
-const moreMenuOptions = computed(() => [
-  { id: 'open-file', label: '打开计算文件' },
-  { id: 'export-file', label: '导出计算文件', disabled: !state.character.value },
-  { id: 'recalculate', label: '重新计算', disabled: evaluation.working.value || !state.selectedLabel.value },
-]);
-
-function openMoreMenu(event: MouseEvent) {
-  if (moreMenu.value) {
-    moreMenu.value = null;
-    return;
-  }
-  const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
-  moreMenu.value = { x: rect.right - 180, y: rect.bottom + 6 };
-}
-
-function handleMoreAction(id: string) {
-  moreMenu.value = null;
-  if (id === 'open-file') persistence.requestLeave(() => file.value?.click());
-  else if (id === 'export-file') void persistence.saveFile();
-  else if (id === 'recalculate') void actions.calculate();
-}
 
 function onEnemyChange(nextEnemy: Enemy) {
   enemy.value = nextEnemy;
@@ -79,7 +54,6 @@ function onEnemyChange(nextEnemy: Enemy) {
 }
 
 function closeTransientDialogs() {
-  moreMenu.value = null;
   picker.value = undefined;
   inspectedArtifact.value = undefined;
 }
@@ -102,27 +76,19 @@ defineExpose({ requestLeave: leaveCalculator });
         <UiButton tone="info" variant="soft" aria-haspopup="dialog" @click="picker = 'list'">伤害列表</UiButton>
         <UiStatusBadge
           v-if="persistence.dirty.value || document"
-          :label="persistence.dirty.value ? '未保存' : '已保存'"
-          :state="persistence.dirty.value ? 'pending' : 'complete'"
-          :description="persistence.dirty.value ? '当前伤害草稿尚未保存' : '当前伤害草稿已保存'"
-          :accessible-name="`保存状态：${persistence.dirty.value ? '未保存' : '已保存'}`"
+          :label="persistence.dirty.value ? '已暂存' : '已保存'"
+          state="complete"
+          :tone="persistence.dirty.value ? 'info' : undefined"
+          :description="persistence.dirty.value ? '当前伤害草稿已自动暂存至本地，关闭重开将继续；点击「保存伤害」可存入伤害列表' : '当前伤害草稿已保存至伤害列表'"
+          :accessible-name="`保存状态：${persistence.dirty.value ? '已暂存' : '已保存'}`"
         />
       </div>
       <div class="library-page-actions">
         <UiButton tone="primary" variant="soft" @click="actions.newCalculation">新建</UiButton>
         <UiButton tone="primary" variant="solid" :disabled="!state.selectedLabel.value || persistence.savingDamage.value || (persistence.listed.value?.signature === persistence.signature() && persistence.listed.value?.accountId === ownerAccountId)" @click="persistence.saveDamage">保存伤害</UiButton>
-        <UiButton tone="primary" variant="soft" aria-haspopup="menu" :aria-expanded="Boolean(moreMenu)" @click="openMoreMenu">更多</UiButton>
+        <UiButton tone="primary" variant="soft" :disabled="evaluation.working.value || !state.selectedLabel.value" @click="actions.calculate">重新计算</UiButton>
       </div>
     </template>
-    <ContextMenu
-      v-if="moreMenu"
-      :x="moreMenu.x"
-      :y="moreMenu.y"
-      label="更多计算操作"
-      :options="moreMenuOptions"
-      @close="moreMenu = null"
-      @select="handleMoreAction"
-    />
     <CalculatorBasicsSection
       :expanded="basicsExpanded"
       :disabled="!!document?.baseline"
@@ -229,7 +195,6 @@ defineExpose({ requestLeave: leaveCalculator });
     />
     <ArtifactDetail v-if="inspectedArtifact" :item="inspectedArtifact" readonly @close="inspectedArtifact = undefined" />
     <CalculatorEnemySettings :enemy="enemy" :element="state.standalone.value?.element ?? conditions.hitElement.value" :disabled="!document || !!document.baseline" @change="onEnemyChange" />
-    <input ref="file" hidden type="file" accept=".json,application/json" aria-label="打开伤害计算文件" @change="persistence.openFile">
     <SavedDamageList
       v-if="picker === 'list'"
       :account-id="account.account.id"
@@ -304,9 +269,11 @@ defineExpose({ requestLeave: leaveCalculator });
     />
     <UnsavedChangesDialog
       v-if="persistence.discardOpen.value"
+      :busy="persistence.saving.value"
+      :save-disabled="!state.selectedLabel.value"
       @continue="persistence.cancelDiscard"
       @discard="persistence.discardChanges"
-      @save="persistence.saveAndLeave(state.selectedLabel.value ? persistence.saveDamage : persistence.saveFile)"
+      @save="persistence.saveAndLeave(persistence.saveDamage)"
     />
   </WorkspacePageLayout>
 </template>
