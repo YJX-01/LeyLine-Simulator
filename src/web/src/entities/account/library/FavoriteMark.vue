@@ -5,7 +5,7 @@ const corner = 'M12 2Q6.8 9 12 12Q17.2 9 12 2Z';
 </script>
 
 <template>
-  <svg class="favorite-mark" :class="{ active: level > 0 }" :data-level="level" viewBox="0 0 24 24" aria-hidden="true">
+  <svg class="favorite-mark" :class="{ active: level > 0 }" :data-level="level" viewBox="1.7 1.7 20.6 20.6" aria-hidden="true">
     <g transform="translate(0 2.5)">
       <path
         v-for="(angle, index) in corners"
