@@ -1,36 +1,26 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, shallowRef, toRaw } from 'vue';
-import type { Project } from '@leyline/schema';
+import { computed, ref, shallowRef } from 'vue';
 import CharacterConfigurationCard from '../../account/characters/CharacterConfigurationCard.vue';
 import ConfirmationDialog from '../../../shared/overlays/ConfirmationDialog.vue';
-import ContextMenu from '../../../shared/overlays/ContextMenu.vue';
 import EditorActions from '../../../shared/workbench/EditorActions.vue';
-import EditorNameField from '../../../shared/workbench/EditorNameField.vue';
 import FavoriteControl from '../../account/library/FavoriteControl.vue';
+import TeamDraftBody, { type TeamSlotMenuOption } from './TeamDraftBody.vue';
 import TeamMemberPicker, { type TeamMemberSource } from './TeamMemberPicker.vue';
-import TeamMemberSlots from './TeamMemberSlots.vue';
 import UiButton from '../../../shared/ui/UiButton.vue';
 import UnsavedChangesDialog from '../../../shared/overlays/UnsavedChangesDialog.vue';
 import OverlayDialog from '../../../shared/overlays/OverlayDialog.vue';
 import { useUnsavedChanges } from '../../../shared/overlays/use-unsaved-changes';
 import { useErrorToast } from '../../../shared/overlays/use-error-toast';
-import { useContextMenu } from '../../../shared/overlays/use-context-menu';
-import {
-  accountConfigurations,
-  hasLocalConfiguration,
-  defaultEffectiveStats,
-  equipmentConfigurationLabel,
-} from '../../account/model/loadouts';
-import { effectiveTotal } from '../../account/model/artifact-combinations';
-import { buildRollBasis } from '../../account/model/artifacts';
-import { addActorFromBuild, createEmptyProject, removeProjectActor } from '../../combat/project/mutations';
-import { hydrateProjectActionStates } from '../../combat/project/hydration';
-import { matchingTeamConfiguration, prepareTeamMember, teamArtifactEntries, teamMemberName, teamSize, type TeamSlot } from '../../account/model/team-members';
+import { accountConfigurations, hasLocalConfiguration } from '../../account/model/loadouts';
+import { matchingTeamConfiguration, teamSize } from '../../account/model/team-members';
+import { createEmptyProject } from '../../combat/project/mutations';
 import { localDataErrorLabel } from '../../../shared/lib/workbench-labels';
+import { unwrapReactivePlain } from '../../../shared/lib/clone-reactive';
 import { useAccountStore } from '../../account/stores/account';
 import { useCharacterLoadoutsStore } from '../../account/stores/character-loadouts';
 import { useTimelinePreferencesStore } from '../stores/timeline-preferences';
-import { teamNameLimit, useSavedTeamsStore, type SavedTeam } from '../../account/stores/saved-teams';
+import { useSavedTeamsStore, type SavedTeam } from '../../account/stores/saved-teams';
+import { useTeamDraft, type TeamDraft, type TeamDraftSlotEntry } from './use-team-draft';
 
 const props = defineProps<{ team?: SavedTeam }>();
 const emit = defineEmits<{ close: []; deleted: []; inspect: [characterId: string, presetId: string] }>();
@@ -40,177 +30,67 @@ const loadouts = useCharacterLoadoutsStore();
 const preferences = useTimelinePreferencesStore();
 const saved = useSavedTeamsStore();
 
-interface TeamDraft { project: Project; roster: (TeamSlot | null)[] }
 function teamDraft(team?: SavedTeam): TeamDraft {
-  const project = team ? toRaw(team.project) : createEmptyProject(undefined, preferences.timelineTiming);
+  const project = team ? unwrapReactivePlain(team.project) : createEmptyProject(undefined, preferences.timelineTiming);
   const actors = project.candidate.actors;
-  const roster = team?.slots ? toRaw(team.slots) : Array.from({ length: Math.max(teamSize, actors.length) }, (_, index) =>
-    actors[index] ? { actorId: actors[index].id } : null);
+  const roster = team?.slots
+    ? unwrapReactivePlain(team.slots)
+    : Array.from({ length: Math.max(teamSize, actors.length) }, (_, index) => (
+      actors[index] ? { actorId: actors[index].id } : null
+    ));
   return { project, roster };
 }
-const savedDraft = shallowRef(teamDraft(props.team));
-const draft = shallowRef(savedDraft.value);
-const customName = ref(original.value?.name);
-const members = computed(() => draft.value.project.candidate.actors);
-const slots = computed(() => {
-  const actors = new Map(members.value.map(member => [member.id, member]));
-  return draft.value.roster.map(slot => {
-    if (!slot) return undefined;
-    const member = actors.get(slot.actorId)!;
-    const name = teamMemberName(member);
-    const configuration = slot.configuration;
-    const build = member.build;
-    const entries = teamArtifactEntries(build);
-    const items = entries.flatMap(entry => entry.item ? [entry.item] : []);
-    const basis = buildRollBasis(build);
-    const stats = configuration ? loadouts.effectiveStats(configuration.accountId, configuration.characterId, name) : defaultEffectiveStats(name);
-    const favorite = configuration?.accountId === accounts.account.id
-      ? loadouts.favoriteLevel(configuration.accountId, configuration.characterId, configuration.presetId) : undefined;
-    const label = build && equipmentConfigurationLabel(items, stats, build.sets, basis, build.weapon?.name ?? '未配武器', effectiveTotal(items, stats, basis) ?? 0);
-    return { member, build, name, configuration, entries, basis, stats, label, favorite };
-  });
+
+const {
+  savedDraft, draft, customName, members, slotEntries, slotCards, name, canSaveAs,
+  picker, pickedEntry, pickError, otherOccupiedCharacterIds,
+  openPicker, closePicker, clearSlot, selectLocalMember, resetDraft, commitSavedBaseline,
+} = useTeamDraft({
+  initialDraft: () => teamDraft(props.team),
+  initialCustomName: original.value?.name,
 });
-type OccupiedSlot = NonNullable<typeof slots.value[number]>;
-const name = computed({
-  get: () => customName.value ?? members.value.map(teamMemberName).join(' / ').slice(0, teamNameLimit).trimEnd(),
-  set: (value: string) => { customName.value = value; },
-});
+
 const dirty = computed(() => draft.value !== savedDraft.value || name.value !== (original.value?.name ?? ''));
-const canSaveAs = computed(() => Boolean(name.value.trim()) && members.value.length > 0);
 const canSave = computed(() => dirty.value && canSaveAs.value);
 const { discardOpen, requestLeave, cancelDiscard, discardChanges, saveAndLeave } = useUnsavedChanges(dirty);
 defineExpose({ requestLeave });
 
-const form = ref<HTMLFormElement>();
+const bodyRef = ref<InstanceType<typeof TeamDraftBody>>();
 const pickerRef = ref<InstanceType<typeof TeamMemberPicker>>();
-const picker = shallowRef<{ index: number; characterId?: string }>();
-const adding = ref(false);
-const pickError = ref('');
 const error = ref('');
 useErrorToast(error);
 const deleting = ref(false);
-const menu = useContextMenu<number>({ restoreFocus: false });
-const inspecting = shallowRef<OccupiedSlot>();
-const pickedSlot = computed(() => picker.value && slots.value[picker.value.index]);
-const otherOccupiedCharacterIds = computed(() => {
-  const index = picker.value?.index;
-  return slots.value.flatMap((slot, slotIndex) =>
-    slotIndex !== index && slot?.member.build?.character.id ? [slot.member.build.character.id] : [],
-  );
-});
+const inspecting = shallowRef<TeamDraftSlotEntry>();
+const menuOptions: TeamSlotMenuOption[] = [
+  { id: 'details', label: '查看详情' },
+  { id: 'replace', label: '替换' },
+];
 
-function matchingCharacterId(slot: OccupiedSlot) {
-  const account = accounts.account;
-  const reference = slot.configuration ?? slot.member.accountSnapshot;
-  if (reference?.accountId === account.id && account.characters.some(character => character.id === reference.characterId)) return reference.characterId;
-  const character = slot.member.build?.character;
-  if (!character) return undefined;
-  return accountConfigurations(account, loadouts.loadouts).find(configuration => {
-    const candidate = configuration.character.build?.character;
-    return candidate?.id === character.id && candidate.namespace === character.namespace;
-  })?.character.id;
-}
-function openPicker(index: number) {
-  const slot = slots.value[index];
-  pickError.value = '';
-  picker.value = { index, characterId: slot && matchingCharacterId(slot) };
-}
-function closePicker() {
-  pickError.value = '';
-  picker.value = undefined;
-}
 function focusSlot(index: number) {
-  void nextTick(() => requestAnimationFrame(() => {
-    const target = form.value?.querySelector<HTMLButtonElement>(`.team-slot[data-slot="${index + 1}"] :is(.team-add-slot, .replace-portrait)`);
-    // Nested native dialogs finish restoring focus before the edited slot takes it back.
-    if (target && target.closest('dialog') === Array.from(document.querySelectorAll('dialog[open]')).at(-1)) {
-      target.focus({ preventScroll: true });
-    }
-  }));
+  bodyRef.value?.focusSlot(index);
 }
-function projectWithoutSlot(current: TeamDraft, index: number) {
-  const project = structuredClone(current.project);
-  const slot = current.roster[index];
-  if (slot) {
-    removeProjectActor(project, slot.actorId);
-  }
-  return project;
+
+function selectMember(characterId: string, presetId = '', sourceAtSelection?: TeamMemberSource) {
+  void selectLocalMember({
+    characterId,
+    presetId,
+    sourceAtSelection,
+    currentSource: () => pickerRef.value?.currentSource(),
+    onIncompleteCharacter: (id, preset) => emit('inspect', id, preset),
+    onFocus: focusSlot,
+  });
 }
-async function selectMember(characterId: string, presetId = '', sourceAtSelection?: TeamMemberSource) {
-  const selection = picker.value;
-  if (!selection || adding.value) return;
-  const current = draft.value;
-  const account = accounts.account;
-  const preset = presetId ? loadouts.loadouts.find(item => item.id === presetId && item.accountId === account.id && item.characterId === characterId) : undefined;
-  adding.value = true;
-  pickError.value = '';
-  try {
-    if (presetId && !preset) throw new Error('配置已变化，请重新选择。');
-    const source = preset?.snapshot ?? account;
-    const character = source.characters.find(entry => entry.id === characterId);
-    if (character && !character.build) {
-      emit('inspect', characterId, presetId);
-      return;
-    }
-    const excludedActorId = current.roster[selection.index]?.actorId;
-    const otherActors = current.project.candidate.actors.filter(actor => actor.id !== excludedActorId);
-    const member = await prepareTeamMember(otherActors, account, characterId, source);
-    if (picker.value !== selection || pickerRef.value?.currentSource() !== sourceAtSelection) return;
-    if (accounts.account !== account || draft.value !== current || (preset && !loadouts.loadouts.includes(preset))) throw new Error('资料已变化，请重新选择队员。');
-    const project = projectWithoutSlot(current, selection.index);
-    const actorId = addActorFromBuild(project, member.build, member.name);
-    await hydrateProjectActionStates(project, new Set([actorId]));
-    if (picker.value !== selection || pickerRef.value?.currentSource() !== sourceAtSelection) return;
-    if (accounts.account !== account || draft.value !== current || (preset && !loadouts.loadouts.includes(preset))) throw new Error('资料已变化，请重新选择队员。');
-    const roster = [...current.roster];
-    roster[selection.index] = { actorId, configuration: { accountId: account.id, characterId, presetId } };
-    const actors = new Map(project.candidate.actors.map(actor => [actor.id, actor]));
-    project.candidate.actors = roster.flatMap(slot => slot ? [actors.get(slot.actorId)!] : []);
-    draft.value = { project, roster };
-    closePicker();
-    focusSlot(selection.index);
-  } catch (cause) {
-    if (picker.value === selection && pickerRef.value?.currentSource() === sourceAtSelection) pickError.value = cause instanceof Error ? localDataErrorLabel(cause.message) : '队员未能添加，请重试。';
-  } finally {
-    adding.value = false;
-  }
-}
-function clearSlot(index: number) {
-  const current = draft.value;
-  const roster = [...current.roster];
-  roster[index] = null;
-  draft.value = { project: projectWithoutSlot(current, index), roster };
-  closePicker();
-  focusSlot(index);
-}
-function openMenu(event: MouseEvent | KeyboardEvent, index: number) {
-  const trigger = (event.target as HTMLElement).closest('button')
-    ?? (event.currentTarget as HTMLElement).querySelector<HTMLButtonElement>('.configuration-open');
-  if (!trigger) return;
-  if (event instanceof MouseEvent) {
-    event.preventDefault();
-    trigger.focus({ preventScroll: true });
-    menu.openAtEvent(event, index);
-    return;
-  }
-  trigger.focus({ preventScroll: true });
-  menu.openAtKeyboard(event, index);
-}
-function menuKey(event: KeyboardEvent, index: number) {
-  if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) openMenu(event, index);
-}
-async function menuAction(action: string) {
-  const index = menu.consume();
-  if (index === undefined) return;
-  await nextTick();
+
+function handleMenuAction(action: string, index: number) {
   if (action === 'replace') {
     openPicker(index);
     return;
   }
   inspectSlot(index);
 }
+
 function inspectSlot(index: number) {
-  const slot = slots.value[index];
+  const slot = slotEntries.value[index];
   if (!slot) return;
   const account = accounts.account;
   const reference = slot.configuration ?? matchingTeamConfiguration(slot.member.build, accountConfigurations(account, loadouts.loadouts));
@@ -223,24 +103,26 @@ function inspectSlot(index: number) {
     inspecting.value = slot;
   }
 }
+
 function restore() {
-  draft.value = savedDraft.value;
-  customName.value = original.value?.name;
+  resetDraft(savedDraft.value, original.value?.name);
   error.value = '';
 }
+
 function save(asCopy = false) {
   error.value = '';
   try {
     const team = saved.saveTeam(name.value, draft.value.project, asCopy ? undefined : original.value, draft.value.roster, accounts.account.id);
     original.value = team;
-    savedDraft.value = teamDraft(team);
-    restore();
+    commitSavedBaseline(teamDraft(team), team.name);
+    error.value = '';
     return true;
   } catch (cause) {
     error.value = cause instanceof Error ? localDataErrorLabel(cause.message) : '队伍未能保存，请重试。';
     return false;
   }
 }
+
 function setFavorite(level: number) {
   if (!original.value) return;
   try {
@@ -250,6 +132,7 @@ function setFavorite(level: number) {
     error.value = cause instanceof Error ? localDataErrorLabel(cause.message) : '收藏未保存。';
   }
 }
+
 function removeTeam() {
   if (!original.value) return;
   deleting.value = false;
@@ -273,43 +156,38 @@ function removeTeam() {
     <template v-if="original" #header-trailing>
       <FavoriteControl label="设置队伍收藏" :level="original.favorite ?? 0" @change="setFavorite" />
     </template>
-    <form ref="form" class="ui-stack" data-gap="xl" @submit.prevent="canSave && save()">
-      <EditorNameField v-model="name" label="队伍名称" placeholder="输入队伍名称" :max-length="teamNameLimit" required
-        :automatic="customName === undefined" :can-generate="!!members.length" @generate="customName = undefined" />
-      <TeamMemberSlots
-        :slots="slots"
-        @open="inspectSlot"
-        @replace="openPicker"
-        @add="openPicker"
-        @contextmenu="openMenu"
-        @open-keydown="menuKey"
-      />
-    </form>
+
+    <TeamDraftBody
+      ref="bodyRef"
+      v-model:name="name"
+      :automatic-name="customName === undefined"
+      :can-generate-name="!!members.length"
+      :slots="slotCards"
+      :can-submit="canSave"
+      :menu-options="menuOptions"
+      @generate-name="customName = undefined"
+      @submit="save()"
+      @open="inspectSlot"
+      @replace="openPicker"
+      @add="openPicker"
+      @menu-action="handleMenuAction"
+    />
 
     <TeamMemberPicker
       v-if="picker"
       ref="pickerRef"
-      :occupied-name="pickedSlot?.name"
+      :occupied-name="pickedEntry?.card.name"
       :character-id="picker.characterId"
       :occupied-character-ids="otherOccupiedCharacterIds"
       :error="pickError"
       @select="selectMember"
-      @remove="clearSlot(picker.index)"
+      @remove="clearSlot(picker.index, focusSlot)"
       @close="closePicker"
       @clear-error="pickError = ''"
     />
-    <ContextMenu
-      v-if="menu.menu.value"
-      :x="menu.menu.value.x"
-      :y="menu.menu.value.y"
-      label="队员操作"
-      :options="[{ id: 'details', label: '查看详情' }, { id: 'replace', label: '替换' }]"
-      @close="menu.closeMenu()"
-      @select="menuAction"
-    />
-    <OverlayDialog v-if="inspecting" :title="`${inspecting.name}的配装快照`" editor center-title @close="inspecting = undefined">
-      <CharacterConfigurationCard :character-name="inspecting.name" :configuration-name="inspecting.label"
-        :build="inspecting.member.build" :entries="inspecting.entries" :basis="inspecting.basis" :effective-stats="inspecting.stats" />
+    <OverlayDialog v-if="inspecting" :title="`${inspecting.card.name}的配装快照`" editor center-title @close="inspecting = undefined">
+      <CharacterConfigurationCard :character-name="inspecting.card.name" :configuration-name="inspecting.card.label"
+        :build="inspecting.member.build" :entries="inspecting.card.entries" :basis="inspecting.card.basis" :effective-stats="inspecting.card.stats" />
     </OverlayDialog>
     <ConfirmationDialog v-if="deleting && original" title="删除队伍？" confirm-label="删除" @cancel="deleting = false" @confirm="removeTeam">
       <p>将删除已保存的「{{ original.name }}」。</p>

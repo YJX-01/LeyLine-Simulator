@@ -158,7 +158,7 @@ export function linkedBuffCards(
   return allCards.filter(entry => keys.has(entry.key));
 }
 
-/** Collect all buff cards visible for the given actor/team (used by ReverseBuffPicker and live estimation). */
+/** Collect all buff cards visible for the given actor/team (used by CalculatorBuffPicker (mode="reverse") and live estimation). */
 export function collectTeamReverseBuffCards(
   project: Project,
   actorId: string,

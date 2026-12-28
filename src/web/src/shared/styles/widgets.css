@@ -2919,8 +2919,8 @@
     }
   }
 
-  /* Shared buff tier & fact field controls for calculator buff picker and reverse buff picker. */
-  :is(.buff-entry, .reverse-buff-card) {
+  /* Shared buff tier & fact field controls across calculator, readonly, and reverse buff picker modes. */
+  .buff-entry {
     & :is(.buff-tiers, .buff-auto-readouts) {
       display: flex;
       flex-wrap: wrap;
@@ -2931,56 +2931,46 @@
       padding: 0 10px;
       font-size: var(--font-body);
 
-      &:not(.ui-btn) {
-        height: var(--control-height-md);
-        min-height: var(--control-height-md);
-        border: 1px solid var(--button-border-color, var(--line));
-        border-radius: var(--control-radius);
-        background: var(--surface-raised);
-        color: var(--muted);
-        font-weight: 700;
-      }
-
       &:not([aria-pressed='true']) {
         color: var(--muted);
       }
     }
-  }
 
-  :is(.buff-entry, .reverse-buff-card) .buff-fields {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
-    gap: var(--space-4);
-
-    & .buff-field {
+    & .buff-fields {
       display: grid;
-      align-content: start;
-      gap: var(--space-2);
-      min-width: 0;
-      font-size: var(--font-body);
-      color: var(--ink);
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+      gap: var(--space-4);
 
-      & > label {
-        display: block;
+      & .buff-field {
+        display: grid;
+        align-content: start;
+        gap: var(--space-2);
+        min-width: 0;
         font-size: var(--font-body);
-        font-weight: 400;
         color: var(--ink);
+
+        & > label {
+          display: block;
+          font-size: var(--font-body);
+          font-weight: 400;
+          color: var(--ink);
+        }
       }
-    }
 
-    & :is(input, select) {
-      width: 100%;
-      min-width: 0;
-      height: var(--control-height-md);
-      min-height: var(--control-height-md);
-      font-size: var(--font-body);
-    }
+      & :is(input, select) {
+        width: 100%;
+        min-width: 0;
+        height: var(--control-height-md);
+        min-height: var(--control-height-md);
+        font-size: var(--font-body);
+      }
 
-    & .number-stepper {
-      --control-height: var(--control-height-md);
-      --control-font-size: var(--font-body);
-      --control-font-weight: 700;
-      width: 100%;
+      & .number-stepper {
+        --control-height: var(--control-height-md);
+        --control-font-size: var(--font-body);
+        --control-font-weight: 700;
+        width: 100%;
+      }
     }
   }
 
@@ -3036,12 +3026,6 @@
       --card-rest-edge: var(--info-primary);
     }
 
-    & .buff-tier-btn:not(.ui-btn)[aria-pressed='true'] {
-      background: var(--info-deep);
-      border-color: var(--info-deep);
-      color: var(--surface-raised);
-    }
-
     & .card-action-trigger {
       flex: 1 0 auto;
       display: grid;
@@ -3061,6 +3045,37 @@
       & :is(.buff-check-input, .buff-lock-icon, .buff-tier-btn):disabled {
         opacity: 1;
         cursor: default;
+      }
+    }
+
+    &.is-reverse {
+      justify-content: space-between;
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--line);
+      border-radius: var(--radius-panel);
+      overflow: hidden;
+
+      &[data-state='on'] {
+        border-top-color: var(--primary-primary);
+      }
+
+      &[data-state='off'] {
+        border-top-color: var(--danger-primary);
+        opacity: 0.78;
+      }
+
+      &[data-state='unknown'] {
+        border-top-color: var(--info-primary);
+      }
+
+      & .buff-controls {
+        padding: var(--space-4) var(--space-5) 10px;
+        background: var(--surface-muted);
+        border-radius: 0;
+      }
+
+      & .buff-fields {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
       }
     }
 

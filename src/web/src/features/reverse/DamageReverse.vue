@@ -7,9 +7,10 @@ import { useDamageReverse } from './use-damage-reverse';
 import { useErrorToast } from '../../shared/overlays/use-error-toast';
 import CharacterConfigurationCard from '../../entities/account/characters/CharacterConfigurationCard.vue';
 import TeamCard from '../../entities/project/teams/TeamCard.vue';
-import ReverseBuffPicker from './ReverseBuffPicker.vue';
+import { linkedBuffCards } from './reverse-damage';
 import ReverseConstraintsPanel from './ReverseConstraintsPanel.vue';
 import ReverseMatchResults from './ReverseMatchResults.vue';
+import CalculatorBuffPicker from '../../entities/combat/ui/CalculatorBuffPicker.vue';
 import CalculatorDamageCard from '../../entities/combat/ui/CalculatorDamageCard.vue';
 import CalculatorDamagePicker from '../../entities/combat/ui/CalculatorDamagePicker.vue';
 import CalculatorEnemySettings from '../../entities/combat/ui/CalculatorEnemySettings.vue';
@@ -484,13 +485,15 @@ function runSearch() {
       </template>
     </CalculatorDamagePicker>
 
-    <ReverseBuffPicker
+    <CalculatorBuffPicker
       v-if="state.picker.value === 'buff' && state.actorId.value"
+      mode="reverse"
       :groups="state.buffCardsBundle.value.groups"
       :actor-id="state.actorId.value"
       :constraints="state.filters.buffConstraints"
+      :linked-cards="linkedBuffCards"
       @close="state.picker.value = undefined"
-      @apply="state.applyBuffConstraints"
+      @apply-constraints="state.applyBuffConstraints"
     />
 
     <CharacterDetailDialog

@@ -1,36 +1,24 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef } from 'vue';
 import type { Build, Project } from '@leyline/schema';
-import { effectiveTotal } from '../../../entities/account/model/artifact-combinations';
-import { buildRollBasis } from '../../../entities/account/model/artifacts';
-import {
-  accountConfigurations,
-  defaultEffectiveStats,
-  equipmentConfigurationLabel,
-} from '../../../entities/account/model/loadouts';
-import {
-  matchingTeamConfiguration,
-  teamArtifactEntries,
-  teamMemberName,
-  teamSize,
-  type TeamConfigurationRef,
-  type TeamSlot,
-} from '../../../entities/account/model/team-members';
+import { accountConfigurations } from '../../../entities/account/model/loadouts';
+import { matchingTeamConfiguration, teamSize, type TeamSlot } from '../../../entities/account/model/team-members';
 import { localDataErrorLabel } from '../../../shared/lib/workbench-labels';
-import { addActorFromBuild, commitTeamDraftActors, removeProjectActor } from '../../../entities/combat/project/mutations';
+import { commitTeamDraftActors } from '../../../entities/combat/project/mutations';
 import { hydrateProjectActionStates } from '../../../entities/combat/project/hydration';
+import { useErrorToast } from '../../../shared/overlays/use-error-toast';
 import { useUnsavedChanges } from '../../../shared/overlays/use-unsaved-changes';
 import { useAccountStore } from '../../../entities/account/stores/account';
 import { useTimelineEditorStore } from '../../../entities/project/stores/timeline-editor';
 import { useTimelineProjectStore } from '../../../entities/project/stores/timeline-project';
 import { useCharacterLoadoutsStore } from '../../../entities/account/stores/character-loadouts';
-import { teamNameLimit, useSavedTeamsStore, type SavedTeam } from '../../../entities/account/stores/saved-teams';
+import { useSavedTeamsStore, type SavedTeam } from '../../../entities/account/stores/saved-teams';
 import { unwrapReactivePlain } from '../../../shared/lib/clone-reactive';
 import EditorActions from '../../../shared/workbench/EditorActions.vue';
-import type { TeamMemberSlotItem } from '../../../entities/project/teams/TeamMemberSlots.vue';
+import TeamDraftBody, { type TeamSlotMenuOption } from '../../../entities/project/teams/TeamDraftBody.vue';
+import TeamMemberPicker, { type TeamMemberSource } from '../../../entities/project/teams/TeamMemberPicker.vue';
+import { useTeamDraft, type TeamDraft, type TeamPickedMember } from '../../../entities/project/teams/use-team-draft';
 import TeamWorkspaceMemberEditor from './TeamWorkspaceMemberEditor.vue';
-import TeamWorkspacePicker, { type TeamPickedMember } from './TeamWorkspacePicker.vue';
-import TeamWorkspaceSlotsPanel from './TeamWorkspaceSlotsPanel.vue';
 import UnsavedChangesDialog from '../../../shared/overlays/UnsavedChangesDialog.vue';
 import OverlayDialog from '../../../shared/overlays/OverlayDialog.vue';
 
@@ -46,7 +34,7 @@ function resolveLinkedTeam(): SavedTeam | undefined {
   return saved.teamsForAccount(accounts.account.id).find(entry => entry.id === axisEditor.linkedTeamId);
 }
 
-function buildBaselineDraft(): { project: Project; roster: (TeamSlot | null)[] } {
+function buildBaselineDraft(): TeamDraft {
   const project = unwrapReactivePlain(axis.project) as Project;
   const actors = project.candidate.actors;
   const configurations = accountConfigurations(accounts.account, loadouts.loadouts);
@@ -60,80 +48,36 @@ function buildBaselineDraft(): { project: Project; roster: (TeamSlot | null)[] }
 }
 
 const linkedTeam = shallowRef<SavedTeam | undefined>(resolveLinkedTeam());
-const savedDraft = shallowRef(buildBaselineDraft());
-const draft = shallowRef(savedDraft.value);
-const customName = ref<string | undefined>(linkedTeam.value?.name);
+const {
+  savedDraft, draft, customName, members, slotEntries, slotCards, name, canSaveAs,
+  picker, pickedEntry, adding, pickError, otherOccupiedCharacterIds,
+  openPicker, closePicker, clearSlot, updateSlotBuild,
+  selectLocalMember, selectDetachedMember, resetDraft, commitSavedBaseline,
+} = useTeamDraft({
+  initialDraft: buildBaselineDraft,
+  initialCustomName: linkedTeam.value?.name,
+  matchConfiguration: true,
+  includeAccountForArtifactNames: true,
+  missingBuildLabel: '配装资料待补全',
+  openLabel: memberName => `查看并调整${memberName}的临时配装`,
+  preserveSameCharacterActorId: true,
+  staleSelectionMessage: '账号或队伍已变化，请重新选择。',
+});
 
-const slotsPanelRef = ref<InstanceType<typeof TeamWorkspaceSlotsPanel>>();
+const bodyRef = ref<InstanceType<typeof TeamDraftBody>>();
+const pickerRef = ref<InstanceType<typeof TeamMemberPicker>>();
 const memberEditorRef = ref<InstanceType<typeof TeamWorkspaceMemberEditor>>();
-const picker = shallowRef<{ index: number; characterId?: string }>();
 const memberEditorSlot = ref<number>();
-const adding = ref(false);
 const error = ref('');
+useErrorToast(() => error.value || saved.error);
 
-const members = computed(() => draft.value.project.candidate.actors);
+const menuOptions: TeamSlotMenuOption[] = [
+  { id: 'edit', label: '调整临时配装', tone: 'primary' },
+  { id: 'replace', label: '替换队员' },
+  { id: 'remove', label: '移除队员', danger: true },
+];
 
-const slotEntries = computed(() => {
-  const actors = new Map(members.value.map(member => [member.id, member]));
-  const configurations = accountConfigurations(accounts.account, loadouts.loadouts);
-  return draft.value.roster.map(slot => {
-    if (!slot) return undefined;
-    const member = actors.get(slot.actorId);
-    if (!member) return undefined;
-    const name = teamMemberName(member);
-    const build = member.build;
-    const configuration = slot.configuration ?? matchingTeamConfiguration(build, configurations);
-    const entries = teamArtifactEntries(build, accounts.account);
-    const items = entries.flatMap(entry => (entry.item ? [entry.item] : []));
-    const basis = buildRollBasis(build);
-    const stats = configuration
-      ? loadouts.effectiveStats(configuration.accountId, configuration.characterId, name)
-      : defaultEffectiveStats(name);
-    const favorite = configuration?.accountId === accounts.account.id
-      ? loadouts.favoriteLevel(configuration.accountId, configuration.characterId, configuration.presetId)
-      : undefined;
-    const label = build
-      ? equipmentConfigurationLabel(items, stats, build.sets, basis, build.weapon?.name ?? '未配武器', effectiveTotal(items, stats, basis) ?? 0)
-      : '配装资料待补全';
-    return {
-      member,
-      configuration,
-      stats,
-      card: {
-        name,
-        label,
-        favorite,
-        build,
-        entries,
-        basis,
-        stats,
-        openLabel: `查看并调整${name}的临时配装`,
-        replaceLabel: `选择${name}的角色配置`,
-      } satisfies TeamMemberSlotItem,
-    };
-  });
-});
-
-const slotCards = computed(() => slotEntries.value.map(entry => entry?.card));
-const pickedEntry = computed(() => picker.value && slotEntries.value[picker.value.index]);
 const editingEntry = computed(() => (memberEditorSlot.value !== undefined ? slotEntries.value[memberEditorSlot.value] : undefined));
-const otherOccupiedCharacterIds = computed(() => {
-  const index = picker.value?.index;
-  return slotEntries.value.flatMap((entry, slotIndex) =>
-    slotIndex !== index && entry?.member.build?.character.id ? [entry.member.build.character.id] : [],
-  );
-});
-const otherActorsForPicker = computed(() => {
-  const index = picker.value?.index;
-  const excludedActorId = index !== undefined ? draft.value.roster[index]?.actorId : undefined;
-  return draft.value.project.candidate.actors.filter(actor => actor.id !== excludedActorId);
-});
-
-const name = computed({
-  get: () => customName.value
-    ?? members.value.map(teamMemberName).join(' / ').slice(0, teamNameLimit).trimEnd(),
-  set: (value: string) => { customName.value = value; },
-});
 
 const dirty = computed(() =>
   draft.value !== savedDraft.value
@@ -141,7 +85,6 @@ const dirty = computed(() =>
     ? name.value !== linkedTeam.value.name
     : customName.value !== undefined && customName.value !== ''),
 );
-const canSaveAs = computed(() => Boolean(name.value.trim()) && members.value.length > 0);
 const canSaveLocal = computed(() => canSaveAs.value && (!linkedTeam.value || dirty.value));
 
 const { discardOpen, requestLeave: requestTeamLeave, cancelDiscard, discardChanges, saveAndLeave } = useUnsavedChanges(dirty);
@@ -158,29 +101,8 @@ function requestLeave(action: () => void) {
 }
 defineExpose({ requestLeave });
 
-function matchingCharacterId(entry: NonNullable<typeof slotEntries.value[number]>) {
-  const account = accounts.account;
-  const reference = entry.configuration ?? entry.member.accountSnapshot;
-  if (reference?.accountId === account.id && account.characters.some(character => character.id === reference.characterId)) {
-    return reference.characterId;
-  }
-  const character = entry.member.build?.character;
-  if (!character) return undefined;
-  return accountConfigurations(account, loadouts.loadouts).find(item => {
-    const candidate = item.character.build?.character;
-    return candidate?.id === character.id && candidate.namespace === character.namespace;
-  })?.character.id;
-}
-
-function cloneDraftProject(current: { project: Project; roster: (TeamSlot | null)[] }): Project {
-  return unwrapReactivePlain(current.project) as Project;
-}
-
-function projectWithoutSlot(current: { project: Project; roster: (TeamSlot | null)[] }, index: number): Project {
-  const project = cloneDraftProject(current);
-  const slot = current.roster[index];
-  if (slot) removeProjectActor(project, slot.actorId);
-  return project;
+function focusSlot(index: number) {
+  bodyRef.value?.focusSlot(index);
 }
 
 function openMemberDetail(index: number) {
@@ -188,21 +110,29 @@ function openMemberDetail(index: number) {
   memberEditorSlot.value = index;
 }
 
-function updateSlotBuild(index: number, build: Build, displayName?: string, configuration?: TeamConfigurationRef) {
-  const current = draft.value;
-  const slot = current.roster[index];
-  if (!slot) return;
-  const project = cloneDraftProject(current);
-  const target = project.candidate.actors.find(actor => actor.id === slot.actorId);
-  if (!target) return;
-  target.build = build;
-  if (displayName) target.name = displayName;
-  const roster = [...current.roster];
-  roster[index] = {
-    actorId: slot.actorId,
-    ...(configuration ? { configuration } : {}),
-  };
-  draft.value = { project, roster };
+function openMemberPicker(index: number) {
+  error.value = '';
+  openPicker(index);
+}
+
+function handleMenuAction(action: string, index: number) {
+  if (action === 'edit') openMemberDetail(index);
+  else if (action === 'replace') openMemberPicker(index);
+  else if (action === 'remove') clearSlot(index, focusSlot);
+}
+
+function handleSelectMember(characterId: string, presetId = '', sourceAtSelection?: TeamMemberSource) {
+  void selectLocalMember({
+    characterId,
+    presetId,
+    sourceAtSelection,
+    currentSource: () => pickerRef.value?.currentSource(),
+    onFocus: focusSlot,
+  });
+}
+
+function handleSelectDetached(build: Build, memberName: string) {
+  void selectDetachedMember(build, memberName, focusSlot);
 }
 
 async function applyEditedMemberBuild(payload: TeamPickedMember): Promise<boolean> {
@@ -216,66 +146,8 @@ async function applyEditedMemberBuild(payload: TeamPickedMember): Promise<boolea
   return true;
 }
 
-function openPicker(index: number) {
-  const entry = slotEntries.value[index];
-  error.value = '';
-  picker.value = { index, characterId: entry && matchingCharacterId(entry) };
-}
-
-function closePicker() {
-  picker.value = undefined;
-}
-
-function applySelectedBuildToSlot(
-  index: number,
-  build: Build,
-  memberName: string,
-  configuration?: TeamConfigurationRef,
-) {
-  const current = draft.value;
-  const existingSlot = current.roster[index];
-  const project = cloneDraftProject(current);
-  const existingActor = existingSlot ? project.candidate.actors.find(actor => actor.id === existingSlot.actorId) : undefined;
-  const roster = [...current.roster];
-
-  if (existingActor && existingActor.build?.character.id === build.character.id) {
-    existingActor.name = memberName;
-    existingActor.build = build;
-    roster[index] = { actorId: existingActor.id, ...(configuration ? { configuration } : {}) };
-  } else {
-    if (existingActor) removeProjectActor(project, existingActor.id);
-    const actorId = addActorFromBuild(project, build, memberName);
-    roster[index] = { actorId, ...(configuration ? { configuration } : {}) };
-    const actorsById = new Map(project.candidate.actors.map(actor => [actor.id, actor]));
-    project.candidate.actors = roster.flatMap(slot => (slot && actorsById.has(slot.actorId) ? [actorsById.get(slot.actorId)!] : []));
-  }
-  draft.value = { project, roster };
-}
-
-async function applyPickedMember(payload: TeamPickedMember) {
-  applySelectedBuildToSlot(payload.index, payload.build, payload.name, payload.configuration);
-  const draftAtPlace = draft.value;
-  const placedActorId = draftAtPlace.roster[payload.index]?.actorId;
-  if (placedActorId) {
-    await hydrateProjectActionStates(draftAtPlace.project, new Set([placedActorId]));
-    if (draft.value !== draftAtPlace) return;
-  }
-  closePicker();
-  slotsPanelRef.value?.focusSlot(payload.index);
-}
-
-function clearSlot(index: number) {
-  const current = draft.value;
-  const roster = [...current.roster];
-  roster[index] = null;
-  draft.value = { project: projectWithoutSlot(current, index), roster };
-  closePicker();
-  slotsPanelRef.value?.focusSlot(index);
-}
-
 function restore() {
-  draft.value = savedDraft.value;
-  customName.value = linkedTeam.value?.name;
+  resetDraft(savedDraft.value, linkedTeam.value?.name);
   error.value = '';
 }
 
@@ -300,8 +172,7 @@ function commitDraftToAxis() {
 function stageTeam() {
   error.value = '';
   commitDraftToAxis();
-  savedDraft.value = buildBaselineDraft();
-  draft.value = savedDraft.value;
+  commitSavedBaseline(buildBaselineDraft(), customName.value);
   return true;
 }
 
@@ -322,9 +193,7 @@ function saveTeam(mode: 'local' | 'save-as') {
     linkedTeam.value = team;
     axisEditor.linkedTeamId = team.id;
     commitDraftToAxis();
-    savedDraft.value = buildBaselineDraft();
-    draft.value = savedDraft.value;
-    customName.value = team.name;
+    commitSavedBaseline(buildBaselineDraft(), team.name);
     emit('close');
     return true;
   } catch (cause) {
@@ -363,35 +232,37 @@ function saveTeam(mode: 'local' | 'save-as') {
       />
     </template>
 
-    <TeamWorkspaceSlotsPanel
-      ref="slotsPanelRef"
+    <TeamDraftBody
+      ref="bodyRef"
       v-model:name="name"
       :automatic-name="customName === undefined"
       :can-generate-name="members.length > 0"
-      :error="error || saved.error"
       :slots="slotCards"
       :can-submit="dirty"
+      aria-label="当前队伍队员槽"
+      :menu-options="menuOptions"
       @generate-name="customName = undefined"
       @submit="stageAndClose"
       @open="openMemberDetail"
-      @replace="openPicker"
-      @add="openPicker"
-      @remove="clearSlot"
+      @replace="openMemberPicker"
+      @add="openMemberPicker"
+      @menu-action="handleMenuAction"
     />
 
-    <TeamWorkspacePicker
+    <TeamMemberPicker
       v-if="picker"
       :key="picker.index"
-      :slot-index="picker.index"
+      ref="pickerRef"
+      detached-catalog
       :occupied-name="pickedEntry?.card.name"
       :character-id="picker.characterId"
-      :other-occupied-character-ids="otherOccupiedCharacterIds"
-      :other-actors="otherActorsForPicker"
-      :draft-token="draft"
-      :apply-member="applyPickedMember"
-      @remove="clearSlot"
+      :occupied-character-ids="otherOccupiedCharacterIds"
+      :error="pickError"
+      @select="handleSelectMember"
+      @select-detached="handleSelectDetached"
+      @remove="clearSlot(picker.index, focusSlot)"
       @close="closePicker"
-      @busy-change="adding = $event"
+      @clear-error="pickError = ''"
     />
 
     <TeamWorkspaceMemberEditor
@@ -401,7 +272,7 @@ function saveTeam(mode: 'local' | 'save-as') {
       :slot-index="memberEditorSlot"
       :build="editingEntry.member.build"
       :configuration="editingEntry.configuration"
-      :effective-stats="editingEntry.stats"
+      :effective-stats="editingEntry.card.stats"
       :draft-token="draft"
       :apply-build="applyEditedMemberBuild"
       @close="memberEditorSlot = undefined"

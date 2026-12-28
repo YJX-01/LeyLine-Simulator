@@ -1,19 +1,27 @@
 <script setup lang="ts">
 import { nextTick, ref } from 'vue';
 import ContextMenu from '../../../shared/overlays/ContextMenu.vue';
-import EditorNameField from '../../../shared/workbench/EditorNameField.vue';
-import TeamMemberSlots, { type TeamMemberSlotItem } from '../../../entities/project/teams/TeamMemberSlots.vue';
-import { teamNameLimit } from '../../../entities/account/stores/saved-teams';
 import { useContextMenu } from '../../../shared/overlays/use-context-menu';
-import { useErrorToast } from '../../../shared/overlays/use-error-toast';
+import EditorNameField from '../../../shared/workbench/EditorNameField.vue';
+import { teamNameLimit } from '../../account/model/team-members';
+import TeamMemberSlots, { type TeamMemberSlotItem } from './TeamMemberSlots.vue';
 
-const props = defineProps<{
+export interface TeamSlotMenuOption {
+  id: string;
+  label: string;
+  danger?: boolean;
+  disabled?: boolean;
+  tone?: 'primary';
+}
+
+defineProps<{
   name: string;
   automaticName: boolean;
   canGenerateName: boolean;
-  error?: string;
-  slots: (TeamMemberSlotItem | undefined)[];
+  slots: readonly (TeamMemberSlotItem | undefined)[];
   canSubmit: boolean;
+  ariaLabel?: string;
+  menuOptions: TeamSlotMenuOption[];
 }>();
 
 const emit = defineEmits<{
@@ -23,16 +31,18 @@ const emit = defineEmits<{
   open: [index: number];
   replace: [index: number];
   add: [index: number];
-  remove: [index: number];
+  'menu-action': [action: string, index: number];
 }>();
 
 const form = ref<HTMLFormElement>();
 const menu = useContextMenu<number>({ restoreFocus: false });
-useErrorToast(() => props.error);
 
 function focusSlot(index: number) {
   void nextTick(() => requestAnimationFrame(() => {
-    const target = form.value?.querySelector<HTMLButtonElement>(`.team-slot[data-slot="${index + 1}"] :is(.team-add-slot, .replace-portrait)`);
+    const target = form.value?.querySelector<HTMLButtonElement>(
+      `.team-slot[data-slot="${index + 1}"] :is(.team-add-slot, .replace-portrait)`,
+    );
+    // Nested native dialogs finish restoring focus before the edited slot takes it back.
     if (target && target.closest('dialog') === Array.from(document.querySelectorAll('dialog[open]')).at(-1)) {
       target.focus({ preventScroll: true });
     }
@@ -61,9 +71,7 @@ async function handleMenuAction(action: string) {
   const index = menu.consume();
   if (index === undefined) return;
   await nextTick();
-  if (action === 'edit') emit('open', index);
-  else if (action === 'replace') emit('replace', index);
-  else if (action === 'remove') emit('remove', index);
+  emit('menu-action', action, index);
 }
 
 defineExpose({ focusSlot });
@@ -84,7 +92,7 @@ defineExpose({ focusSlot });
     />
     <TeamMemberSlots
       :slots="slots"
-      aria-label="当前队伍队员槽"
+      :aria-label="ariaLabel"
       @open="emit('open', $event)"
       @replace="emit('replace', $event)"
       @add="emit('add', $event)"
@@ -98,11 +106,7 @@ defineExpose({ focusSlot });
     :x="menu.menu.value.x"
     :y="menu.menu.value.y"
     label="队员操作"
-    :options="[
-      { id: 'edit', label: '调整临时配装', tone: 'primary' },
-      { id: 'replace', label: '替换队员' },
-      { id: 'remove', label: '移除队员', danger: true },
-    ]"
+    :options="menuOptions"
     @close="menu.closeMenu()"
     @select="handleMenuAction"
   />

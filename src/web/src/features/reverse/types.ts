@@ -16,7 +16,7 @@ import type {
 import type { CalculatorBuff, CalculatorHitChoice, CardTone } from '../../entities/combat';
 
 /** Three-state lock applied by the user to a buff card before reverse searching. */
-export type ReverseBuffLockState = 'unknown' | 'on' | 'off';
+type ReverseBuffLockState = 'unknown' | 'on' | 'off';
 
 /** Per-card buff constraint provided by the user. */
 export interface ReverseBuffConstraint {

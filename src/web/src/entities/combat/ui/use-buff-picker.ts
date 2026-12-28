@@ -28,11 +28,29 @@ import {
   type BuffPickerMutationContext,
   type CalculatorBuff,
   type CalculatorBuffCard,
+  type CalculatorBuffGroup,
   type QuickBuffOption,
 } from '..';
+import {
+  BUFF_LOCK_STATE_OPTIONS,
+  BUFF_REVERSE_FILTER_OPTIONS,
+  useReverseBuffConstraints,
+  type BuffConstraint,
+  type BuffLockState,
+  type BuffReverseStateFilter,
+} from './use-reverse-buff-constraints';
+
+export {
+  BUFF_LOCK_STATE_OPTIONS,
+  BUFF_REVERSE_FILTER_OPTIONS,
+  type BuffConstraint,
+  type BuffLockState,
+  type BuffReverseStateFilter,
+};
 
 export type BuffPickerActiveStateFilter = 'all' | 'active' | 'inactive';
-type BuffPickerField = CalculatorFactField & { label: string };
+
+type BuffPickerField = CalculatorBuffCard['fields'][number];
 
 export const BUFF_ACTIVE_STATE_OPTIONS: { value: BuffPickerActiveStateFilter; label: string }[] = [
   { value: 'all', label: '全部' },
@@ -64,7 +82,7 @@ interface CalculatorBuffPickerInput {
   actorId: string;
   actorNames: ReadonlyMap<string, string>;
   intervals: CombatConditions;
-  fields: BuffPickerField[];
+  fields: (CalculatorFactField & { label: string })[];
   hitFacts: CalculatorFactSetting[];
   mainPageFactKeys: Set<string>;
   realResult?: DamageResult;
@@ -80,7 +98,15 @@ interface TimelineBuffPickerInput {
   activeBuffKeys: ReadonlySet<string>;
 }
 
-type BuffPickerSource = CalculatorBuffPickerInput | TimelineBuffPickerInput;
+interface ReverseBuffPickerInput {
+  mode: 'reverse';
+  groups: readonly CalculatorBuffGroup[];
+  actorId: string;
+  constraints: Readonly<Record<string, BuffConstraint>>;
+  linkedCards?: (allCards: readonly CalculatorBuffCard[], card: CalculatorBuffCard) => CalculatorBuffCard[];
+}
+
+type BuffPickerSource = CalculatorBuffPickerInput | TimelineBuffPickerInput | ReverseBuffPickerInput;
 
 const timelineItemOrigin = (item: QuickBuffOption): BuffOriginFilter =>
   item.display.originKind === 'public'
@@ -126,11 +152,12 @@ function buildTimelineBuffGroups(
   });
 }
 
-function useBuffPickerFilters() {
+function useBuffPickerFilters(isReverseMode: () => boolean) {
   const query = ref('');
   const term = computed(() => query.value.trim().toLowerCase());
   const selectedGroups = ref<string[]>([]);
   const activeStateFilter = ref<BuffPickerActiveStateFilter>('all');
+  const reverseStateFilter = ref<BuffReverseStateFilter>('all');
   const selectedOrigins = ref<BuffOriginFilter[]>([]);
   const selectedDurations = ref<BuffDurationFilter[]>([]);
   const selectedScopes = ref<BuffRecipientScope[]>([]);
@@ -141,7 +168,7 @@ function useBuffPickerFilters() {
 
   const filterCount = computed(() =>
     selectedGroups.value.length
-    + Number(activeStateFilter.value !== 'all')
+    + Number(isReverseMode() ? reverseStateFilter.value !== 'all' : activeStateFilter.value !== 'all')
     + selectedOrigins.value.length
     + selectedDurations.value.length
     + selectedScopes.value.length,
@@ -149,13 +176,14 @@ function useBuffPickerFilters() {
   const hasActiveFilter = computed(() => Boolean(term.value) || filterCount.value > 0);
 
   const matchesFilter = (
-    active: boolean,
+    state: boolean | BuffLockState,
     origin: BuffOriginFilter,
     duration: BuffDurationFilter,
     scope: BuffRecipientScope | undefined,
     searchText: string,
-  ) => (activeStateFilter.value !== 'active' || active)
-    && (activeStateFilter.value !== 'inactive' || !active)
+  ) => (typeof state === 'boolean'
+    ? (activeStateFilter.value !== 'active' || state) && (activeStateFilter.value !== 'inactive' || !state)
+    : (reverseStateFilter.value === 'all' || state === reverseStateFilter.value))
     && (!selectedOrigins.value.length || selectedOrigins.value.includes(origin))
     && (!selectedDurations.value.length || selectedDurations.value.includes(duration))
     && (!selectedScopes.value.length || Boolean(scope && selectedScopes.value.includes(scope)))
@@ -185,6 +213,7 @@ function useBuffPickerFilters() {
   function resetFilters() {
     selectedGroups.value = [];
     activeStateFilter.value = 'all';
+    reverseStateFilter.value = 'all';
     selectedOrigins.value = [];
     selectedDurations.value = [];
     selectedScopes.value = [];
@@ -195,6 +224,7 @@ function useBuffPickerFilters() {
     query,
     selectedGroups,
     activeStateFilter,
+    reverseStateFilter,
     selectedOrigins,
     selectedDurations,
     selectedScopes,
@@ -208,8 +238,12 @@ function useBuffPickerFilters() {
   };
 }
 
-function freezeInitialCardOrder(input: BuffPickerSource, current: DamageRequest, fields: BuffPickerField[]) {
-  if (input.mode === 'timeline') return new Map<string, number>();
+function freezeInitialCardOrder(
+  input: BuffPickerSource,
+  current: DamageRequest,
+  fields: (CalculatorFactField & { label: string })[],
+) {
+  if (input.mode !== 'calculator') return new Map<string, number>();
   const initialGroups = buildCalculatorBuffCards({
     choices: input.choices,
     current,
@@ -229,12 +263,17 @@ function freezeInitialCardOrder(input: BuffPickerSource, current: DamageRequest,
   return map;
 }
 
-/** Shared filtering, grouping, ordering, and mutation logic for CalculatorBuffPicker (calculator + timeline modes). */
+/** Shared filtering, grouping, ordering, and mutation logic for CalculatorBuffPicker (calculator, timeline, and reverse modes). */
 export function useBuffPicker(getSource: () => BuffPickerSource) {
   const isTimelineMode = computed(() => getSource().mode === 'timeline');
-  const filters = useBuffPickerFilters();
+  const isReverseMode = computed(() => getSource().mode === 'reverse');
+  const filters = useBuffPickerFilters(() => isReverseMode.value);
 
   const initialSource = getSource();
+  const reverse = useReverseBuffConstraints(() => {
+    const src = getSource();
+    return src.mode === 'reverse' ? src : undefined;
+  });
   const initialCursorMs = initialSource.mode === 'timeline' ? initialSource.cursorMs : 0;
   const startSec = ref(Number((initialCursorMs / 1000).toFixed(2)));
   const customDurationSec = ref<number | ''>('');
@@ -316,10 +355,15 @@ export function useBuffPicker(getSource: () => BuffPickerSource) {
       { value: 'weapon', label: '武器' },
       { value: 'artifact', label: '圣遗物' },
     ];
-    if (src.mode === 'timeline' && src.timelineChoices.some(item => item.display.originKind === 'public')) {
-      base.push({ value: 'public', label: '共鸣与领域' });
-    } else if (src.mode === 'calculator' && allCalcGroups.value.some(g => g.cards.some(c => buffCardOrigin(c) === 'public'))) {
-      base.push({ value: 'public', label: '共鸣与场景' });
+    if (src.mode === 'timeline') {
+      if (src.timelineChoices.some(item => item.display.originKind === 'public')) {
+        base.push({ value: 'public', label: '共鸣与领域' });
+      }
+    } else {
+      const groups = src.mode === 'reverse' ? reverse.reverseGroups.value : allCalcGroups.value;
+      if (groups.some(g => g.cards.some(c => buffCardOrigin(c) === 'public'))) {
+        base.push({ value: 'public', label: '共鸣与场景' });
+      }
     }
     return base;
   });
@@ -330,7 +374,8 @@ export function useBuffPicker(getSource: () => BuffPickerSource) {
     if (src.mode === 'timeline') {
       for (const item of src.timelineChoices) present.add(item.recipientScope);
     } else {
-      for (const group of allCalcGroups.value) {
+      const groups = src.mode === 'reverse' ? reverse.reverseGroups.value : allCalcGroups.value;
+      for (const group of groups) {
         for (const card of group.cards) present.add(card.primary.recipientScope ?? 'owner');
       }
     }
@@ -340,17 +385,19 @@ export function useBuffPicker(getSource: () => BuffPickerSource) {
   const shortcuts = computed(() =>
     isTimelineMode.value
       ? allTimelineGroups.value.map(group => ({ id: group.id, label: group.label, count: group.items.length }))
-      : allCalcGroups.value.map(group => ({ id: group.id, label: group.label, count: group.cards.length })),
+      : (isReverseMode.value ? reverse.reverseGroups.value : allCalcGroups.value).map(group => ({ id: group.id, label: group.label, count: group.cards.length })),
   );
   const groupFilterOptions = computed(() => shortcuts.value.map(item => ({ value: item.id, label: item.label })));
   const activeCount = computed(() => {
     const src = getSource();
     return src.mode === 'timeline'
       ? src.timelineChoices.filter(item => src.activeBuffKeys.has(item.key)).length
-      : allCalcGroups.value.reduce((total, group) => total + group.cards.filter(card => card.checked).length, 0);
+      : src.mode === 'reverse'
+        ? reverse.reverseCounts.value.on
+        : allCalcGroups.value.reduce((total, group) => total + group.cards.filter(card => card.checked).length, 0);
   });
 
-  const visibleCalcGroups = computed(() => isTimelineMode.value ? [] : allCalcGroups.value
+  const visibleCalcGroups = computed(() => isTimelineMode.value || isReverseMode.value ? [] : allCalcGroups.value
     .filter(group => !filters.selectedGroups.value.length || filters.selectedGroups.value.includes(group.id))
     .map(group => ({
       ...group,
@@ -362,6 +409,21 @@ export function useBuffPicker(getSource: () => BuffPickerSource) {
         card.searchText,
       )),
       expanded: filters.isGroupExpanded(group.id, group.defaultExpanded),
+    }))
+    .filter(group => group.cards.length > 0));
+
+  const visibleReverseGroups = computed(() => !isReverseMode.value ? [] : reverse.reverseGroups.value
+    .filter(group => !filters.selectedGroups.value.length || filters.selectedGroups.value.includes(group.id))
+    .map(group => ({
+      ...group,
+      cards: group.cards.filter(card => filters.matchesFilter(
+        reverse.reverseEffectiveState(card),
+        buffCardOrigin(card),
+        buffCardDuration(card),
+        card.primary.recipientScope ?? 'owner',
+        card.searchText,
+      )),
+      expanded: filters.isGroupExpanded(group.id, true),
     }))
     .filter(group => group.cards.length > 0));
 
@@ -384,7 +446,7 @@ export function useBuffPicker(getSource: () => BuffPickerSource) {
   const visibleTotalCount = computed(() =>
     isTimelineMode.value
       ? visibleTimelineGroups.value.reduce((sum, g) => sum + g.items.length, 0)
-      : visibleCalcGroups.value.reduce((sum, g) => sum + g.cards.length, 0),
+      : (isReverseMode.value ? visibleReverseGroups.value : visibleCalcGroups.value).reduce((sum, g) => sum + g.cards.length, 0),
   );
 
   function parseTimelineInterval() {
@@ -499,6 +561,7 @@ export function useBuffPicker(getSource: () => BuffPickerSource) {
 
   return {
     isTimelineMode,
+    isReverseMode,
     ...filters,
     startSec,
     customDurationSec,
@@ -507,7 +570,9 @@ export function useBuffPicker(getSource: () => BuffPickerSource) {
     shortcuts,
     groupFilterOptions,
     activeCount,
+    reverseCounts: reverse.reverseCounts,
     visibleCalcGroups,
+    visibleReverseGroups,
     visibleTimelineGroups,
     visibleTotalCount,
     isTimelineItemActive,
@@ -521,5 +586,15 @@ export function useBuffPicker(getSource: () => BuffPickerSource) {
     toggleCard,
     cardNoteWithHints,
     resolveApplyPayload,
+    reverseDraft: reverse.reverseDraft,
+    reverseFieldsByCardKey: reverse.reverseFieldsByCardKey,
+    reverseEffectiveState: reverse.reverseEffectiveState,
+    reverseActiveTierId: reverse.reverseActiveTierId,
+    resetReverseDraft: reverse.resetReverseDraft,
+    setReverseCardState: reverse.setReverseCardState,
+    selectReverseTier: reverse.selectReverseTier,
+    readReverseFieldValue: reverse.readReverseFieldValue,
+    setReverseInputField: reverse.setReverseInputField,
+    setReverseCountField: reverse.setReverseCountField,
   };
 }

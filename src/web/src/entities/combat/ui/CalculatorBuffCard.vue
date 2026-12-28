@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { calculatorFieldKey, resolveCalculatorFactMax } from '@leyline/engine';
+import { computed } from 'vue';
 import {
   buffDisplayName,
   buffOriginTone,
@@ -19,15 +20,29 @@ import UiField from '../../../shared/ui/UiField.vue';
 export type CalculatorBuffCardField = CalculatorBuffCard['fields'][number];
 
 const props = withDefaults(defineProps<{
+  mode?: 'calculator' | 'reverse';
   card: CalculatorBuffCard;
   panelId: string;
-  unlocked: boolean;
+  unlocked?: boolean;
   note?: string;
   readonly?: boolean;
+  lockState?: 'unknown' | 'on' | 'off';
+  activeTierId?: string;
+  fields?: readonly CalculatorBuffCardField[];
   fieldValue: (field: CalculatorBuffCardField) => string | number | boolean;
 }>(), {
+  mode: 'calculator',
+  unlocked: false,
   readonly: false,
 });
+
+const isReverse = computed(() => props.mode === 'reverse');
+const displayFields = computed(() => props.fields ?? props.card.fields);
+const effectiveTierId = computed(() => (isReverse.value ? props.activeTierId : props.card.activeTierId));
+const showDetailControls = computed(() => (isReverse.value ? props.lockState === 'on' : props.card.checked));
+const hasDetailControls = computed(() => Boolean(
+  props.card.tiers?.length || displayFields.value.length || (!isReverse.value && props.card.autoReadouts?.length),
+));
 
 const emit = defineEmits<{
   'lock-click': [];
@@ -55,7 +70,7 @@ function cardScope() {
 }
 
 function cardValueTone(relevant: boolean) {
-  const activeItem = props.card.activeTierId
+  const activeItem = !isReverse.value && props.card.activeTierId
     ? props.card.items.find(item => item.id === props.card.activeTierId)
     : undefined;
   if (activeItem) return buffValueTone(activeItem, relevant);
@@ -70,8 +85,18 @@ function checkboxLabel(): string {
 </script>
 
 <template>
-  <div class="buff-entry" :data-card-action="readonly ? undefined : 'select'" :class="{ chosen: card.checked, muted: !card.relevant, 'is-readonly': readonly }">
-    <component :is="readonly ? 'div' : 'label'" class="card-action-trigger">
+  <div
+    class="buff-entry"
+    :data-card-action="!isReverse && !readonly ? 'select' : undefined"
+    :data-state="isReverse ? lockState : undefined"
+    :class="{
+      chosen: !isReverse && card.checked,
+      muted: !card.relevant,
+      'is-readonly': !isReverse && readonly,
+      'is-reverse': isReverse,
+    }"
+  >
+    <component :is="readonly || isReverse ? 'div' : 'label'" class="card-action-trigger">
       <CalculatorChoiceCard
         :name="card.primary.name"
         :alias="card.primary.alias"
@@ -98,7 +123,7 @@ function checkboxLabel(): string {
             <template #fallback><GameIcon kind="stats" id="elementalMastery" :size="30" /></template>
           </GameIcon>
         </template>
-        <template #trailing>
+        <template v-if="!isReverse" #trailing>
           <button
             v-if="isBuffCardLocked(card)"
             type="button"
@@ -128,59 +153,62 @@ function checkboxLabel(): string {
         </template>
       </CalculatorChoiceCard>
     </component>
-    <div v-if="card.checked && (card.tiers?.length || card.fields.length || card.autoReadouts?.length)" class="buff-controls">
-      <div v-if="card.tiers?.length" class="buff-tiers" role="group" aria-label="生效档位">
-        <UiButton
-          v-for="tier in card.tiers"
-          :key="tier.id"
-          size="md"
-          :variant="card.activeTierId === tier.id ? 'solid' : 'outline'"
-          :tone="card.activeTierId === tier.id ? 'info' : 'neutral'"
-          class="buff-tier-btn"
-          :disabled="readonly"
-          :pressed="card.activeTierId === tier.id"
-          @click="!readonly && emit('select-tier', tier)"
-        >{{ tier.label }}</UiButton>
-      </div>
-      <div v-if="card.autoReadouts?.length" class="buff-auto-readouts">
-        <div v-for="item in card.autoReadouts" :key="item.label" class="buff-auto-readout">
-          <span class="auto-label">{{ item.label }}</span>
-          <strong class="auto-val">{{ item.value }}</strong>
+    <div v-if="isReverse || (showDetailControls && hasDetailControls)" class="buff-controls">
+      <slot v-if="isReverse" name="controls-leading" />
+      <template v-if="showDetailControls">
+        <div v-if="card.tiers?.length" class="buff-tiers" role="group" aria-label="生效档位">
+          <UiButton
+            v-for="tier in card.tiers"
+            :key="tier.id"
+            size="md"
+            :variant="effectiveTierId === tier.id ? 'solid' : 'outline'"
+            :tone="effectiveTierId === tier.id ? (isReverse ? 'primary' : 'info') : 'neutral'"
+            class="buff-tier-btn"
+            :disabled="readonly"
+            :pressed="effectiveTierId === tier.id"
+            @click="!readonly && emit('select-tier', tier)"
+          >{{ tier.label }}</UiButton>
         </div>
-      </div>
-      <div v-if="card.fields.length" class="buff-fields">
-        <template v-for="field in card.fields" :key="calculatorFieldKey(field)">
-          <UiField v-if="isCountField(field)" :for-id="fieldInputId(field)" :label="field.displayLabel" class="buff-field">
-            <UiNumberStepper
-              :input-id="fieldInputId(field)"
-              :label="field.displayLabel"
-              :model-value="Number(fieldValue(field)) || 0"
-              :minimum="0"
-              :maximum="fieldMax(field)"
-              :disabled="readonly"
-              @update:model-value="!readonly && emit('set-count-field', field, $event)"
-            />
-          </UiField>
-          <UiField v-else :for-id="fieldInputId(field)" :label="field.displayLabel" class="buff-field">
-            <select v-if="field.type.kind !== 'quantity'" :id="fieldInputId(field)" :disabled="readonly" :value="String(fieldValue(field))" @change="!readonly && emit('set-field', field, $event)">
-              <template v-if="field.type.kind === 'boolean'"><option value="true">是</option><option value="false">否</option></template>
-              <template v-else><option v-for="value in field.type.values" :key="value" :value="value">{{ buffEnumLabel(value) }}</option></template>
-            </select>
-            <input
-              v-else
-              :id="fieldInputId(field)"
-              type="number"
-              min="0"
-              :max="fieldMax(field)"
-              step="any"
-              :disabled="readonly"
-              :value="fieldValue(field)"
-              @input="!readonly && ($event.target as HTMLInputElement).value && emit('set-field', field, $event)"
-              @change="!readonly && emit('set-field', field, $event)"
-            >
-          </UiField>
-        </template>
-      </div>
+        <div v-if="!isReverse && card.autoReadouts?.length" class="buff-auto-readouts">
+          <div v-for="item in card.autoReadouts" :key="item.label" class="buff-auto-readout">
+            <span class="auto-label">{{ item.label }}</span>
+            <strong class="auto-val">{{ item.value }}</strong>
+          </div>
+        </div>
+        <div v-if="displayFields.length" class="buff-fields">
+          <template v-for="field in displayFields" :key="calculatorFieldKey(field)">
+            <UiField v-if="isCountField(field)" :for-id="fieldInputId(field)" :label="field.displayLabel" class="buff-field">
+              <UiNumberStepper
+                :input-id="fieldInputId(field)"
+                :label="field.displayLabel"
+                :model-value="Number(fieldValue(field)) || 0"
+                :minimum="0"
+                :maximum="fieldMax(field)"
+                :disabled="readonly"
+                @update:model-value="!readonly && emit('set-count-field', field, $event)"
+              />
+            </UiField>
+            <UiField v-else :for-id="fieldInputId(field)" :label="field.displayLabel" class="buff-field">
+              <select v-if="field.type.kind !== 'quantity'" :id="fieldInputId(field)" :disabled="readonly" :value="String(fieldValue(field))" @change="!readonly && emit('set-field', field, $event)">
+                <template v-if="field.type.kind === 'boolean'"><option value="true">是</option><option value="false">否</option></template>
+                <template v-else><option v-for="value in field.type.values" :key="value" :value="value">{{ buffEnumLabel(value) }}</option></template>
+              </select>
+              <input
+                v-else
+                :id="fieldInputId(field)"
+                type="number"
+                min="0"
+                :max="fieldMax(field)"
+                step="any"
+                :disabled="readonly"
+                :value="fieldValue(field)"
+                @input="!readonly && !isReverse && ($event.target as HTMLInputElement).value && emit('set-field', field, $event)"
+                @change="!readonly && emit('set-field', field, $event)"
+              >
+            </UiField>
+          </template>
+        </div>
+      </template>
     </div>
   </div>
 </template>

@@ -13,8 +13,7 @@ import type { TimelineMarker, TimelineTimeRange } from '../../../entities/projec
 import { provideTimelineCanvasContext } from '../composables/use-timeline-canvas-context';
 import { useTimelineCanvasInteraction } from '../composables/use-timeline-canvas-interaction';
 import { useTimelineCanvasViewport } from '../composables/use-timeline-canvas-viewport';
-import TimelineCanvasHorizontalTracks from './TimelineCanvasHorizontalTracks.vue';
-import TimelineCanvasVerticalTracks from './TimelineCanvasVerticalTracks.vue';
+import TimelineCanvasTracks from './TimelineCanvasTracks.vue';
 
 const props = defineProps<{
   project: Project;
@@ -171,8 +170,10 @@ defineExpose({
       @mouseleave="clearRulerGhost"
       @dragstart.prevent
     >
-      <TimelineCanvasHorizontalTracks v-if="orientation === 'horizontal'" />
-      <TimelineCanvasVerticalTracks v-else />
+      <div v-if="orientation === 'vertical'" class="v-shell" :style="{ '--v-sticky-top': '0px' }">
+        <TimelineCanvasTracks />
+      </div>
+      <TimelineCanvasTracks v-else />
 
       <div
         v-if="marquee"

@@ -12,7 +12,7 @@ import type { TeamConfigurationRef } from '../../../entities/account/model/team-
 import { localDataErrorLabel } from '../../../shared/lib/workbench-labels';
 import { useAccountStore } from '../../../entities/account/stores/account';
 import { useCharacterLoadoutsStore } from '../../../entities/account/stores/character-loadouts';
-import type { TeamPickedMember } from './TeamWorkspacePicker.vue';
+import type { TeamPickedMember } from '../../../entities/project/teams/use-team-draft';
 
 const CharacterDetailDialog = defineAsyncComponent(() => import('../../../entities/account/characters/CharacterDetailDialog.vue'));
 
