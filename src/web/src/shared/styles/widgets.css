@@ -251,6 +251,7 @@
 
     & .compact-substats {
       display: grid;
+      grid-template-columns: minmax(4ic, max-content) max-content max-content;
       grid-template-rows: repeat(4, 16px);
       grid-auto-flow: row;
       font-size: var(--font-body);
@@ -258,9 +259,11 @@
     }
 
     & .compact-entry {
-      display: flex;
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: minmax(4ic, max-content) max-content max-content;
+      grid-template-columns: subgrid;
       align-items: center;
-      gap: 0;
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
 

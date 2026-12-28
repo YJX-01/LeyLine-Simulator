@@ -6,6 +6,7 @@ import {
   effectiveStatOptions,
   defaultEffectiveStats,
   effectiveStatGroups,
+  hasLocalConfiguration,
 } from '../model/loadouts';
 import { parseAccount, type AccountCharacter, type LocalAccount } from '../model/account';
 
@@ -125,7 +126,6 @@ export const useCharacterLoadoutsStore = defineStore('character-loadouts', () =>
   function newLoadout(name: string, account: LocalAccount, character: AccountCharacter) {
     if (error.value) throw new Error(error.value);
     if (!name.trim() || name.length > 160) throw new Error('请输入不超过 160 字的方案名称。');
-    if (loadouts.value.length >= 50) throw new Error('角色配装方案已达 50 份上限。');
     const selected = new Set(Object.values(character.equipment));
     const snapshot = parseAccount({ ...account, characters: [character], artifacts: account.artifacts.filter(item => selected.has(item.id)) });
     return { id: crypto.randomUUID(), name: name.trim(), accountId: account.id, characterId: character.id, snapshot };
@@ -137,16 +137,29 @@ export const useCharacterLoadoutsStore = defineStore('character-loadouts', () =>
   }
   function adoptPreferred(account: LocalAccount, current: AccountCharacter, name: string, selectedId: string, commit: () => void) {
     if (error.value) throw new Error(error.value);
+    const remaining = loadouts.value.filter(item => item.id !== selectedId);
     const currentSignature = configurationSignature(current);
-    const presets = loadouts.value;
-    const previous = presets.find(item => item.accountId === account.id && item.characterId === current.id
+    const selected = loadouts.value.find(item => item.id === selectedId);
+    const sameAsCurrent = !!selected && configurationSignature(selected.snapshot.characters[0]) === currentSignature;
+    const previous = remaining.find(item => item.accountId === account.id && item.characterId === current.id
       && configurationSignature(item.snapshot.characters[0]) === currentSignature);
-    if (previous?.id === selectedId) return;
-    const alternate = previous ?? newLoadout(name, account, current);
+    const alternate = sameAsCurrent
+      ? undefined
+      : previous ?? (hasLocalConfiguration(current) ? newLoadout(name, account, current) : undefined);
+    const next = alternate && !previous
+      ? loadouts.value.map(item => (item.id === selectedId ? alternate : item))
+      : remaining;
     const marks = { ...favorites.value };
-    marks[configurationKey(account.id, current.id, alternate.id)] = favoriteLevel(account.id, current.id, '');
-    setPreferredMark(marks, account.id, current.id, favoriteLevel(account.id, current.id, selectedId));
-    writeFavorites(marks, () => previous ? commit() : replaceLoadouts([...presets, alternate], commit));
+    const selectedFavorite = favoriteLevel(account.id, current.id, selectedId);
+    const currentFavorite = favoriteLevel(account.id, current.id, '');
+    delete marks[configurationKey(account.id, current.id, selectedId)];
+    if (alternate) {
+      const alternateKey = configurationKey(account.id, current.id, alternate.id);
+      if (currentFavorite) marks[alternateKey] = currentFavorite;
+      else delete marks[alternateKey];
+    }
+    setPreferredMark(marks, account.id, current.id, sameAsCurrent ? Math.max(currentFavorite, selectedFavorite) : selectedFavorite);
+    writeFavorites(marks, () => replaceLoadouts(next, commit));
   }
   function loadSnapshot(next: { loadouts: CharacterLoadout[]; favorites: Record<string, number>; effective: Record<string, StatKey[]> }) {
     error.value = '';

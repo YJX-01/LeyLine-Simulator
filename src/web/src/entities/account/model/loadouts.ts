@@ -248,11 +248,13 @@ export function effectiveRollBreakdown(items: readonly AccountArtifact[], basis:
 }
 
 export function configurationSignature(character: AccountCharacter) {
-  return JSON.stringify([
+  return fileSignature([
     character.attack,
     character.weapon,
     character.build ?? null,
-    Object.entries(character.equipment).sort(([a], [b]) => a.localeCompare(b)),
+    Object.entries(character.equipment)
+      .filter(([, id]) => Boolean(id))
+      .sort(([a], [b]) => a.localeCompare(b)),
   ]);
 }
 

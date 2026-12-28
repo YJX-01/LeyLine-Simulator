@@ -113,26 +113,28 @@ function sameReactionBundle(a: CalculationBundle, b: CalculationBundle): boolean
 }
 
 function dehydrateBuild(rawBuild: Build, defs: VaultDefs): unknown {
-  const { character, weapon, sets, artifactMain, ...rest } = toRaw(rawBuild);
+  const raw = toRaw(rawBuild);
   const refOrRaw = <T extends { namespace?: string; id: string }>(
     item: T,
     map: Record<string, T>,
     tag: string,
     key: string,
   ) => {
-    const raw = toRaw(item);
-    if (raw.namespace !== 'builtin') return stripReactive(raw);
-    map[key] ??= stripReactive(raw);
+    const value = toRaw(item);
+    if (value.namespace !== 'builtin') return stripReactive(value);
+    map[key] ??= stripReactive(value);
     return { $ref: tag, k: key };
   };
-  defs.mainStats[rest.dataVersion] ??= stripReactive(toRaw(artifactMain));
-  return {
-    ...stripReactive(rest),
-    character: refOrRaw(character, defs.characters, 'c', `${character.id}@${rest.dataVersion}`),
-    weapon: weapon ? refOrRaw(weapon, defs.weapons, 'w', `${weapon.id}@${rest.dataVersion}`) : null,
-    sets: sets.map(entry => refOrRaw(entry, defs.sets, 's', `${entry.id}@${rest.dataVersion}`)),
-    artifactMain: { $ref: 'm', k: rest.dataVersion },
-  };
+  defs.mainStats[raw.dataVersion] ??= stripReactive(toRaw(raw.artifactMain));
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(raw)) {
+    if (k === 'character') out[k] = refOrRaw(raw.character, defs.characters, 'c', `${raw.character.id}@${raw.dataVersion}`);
+    else if (k === 'weapon') out[k] = raw.weapon ? refOrRaw(raw.weapon, defs.weapons, 'w', `${raw.weapon.id}@${raw.dataVersion}`) : null;
+    else if (k === 'sets') out[k] = raw.sets.map(entry => refOrRaw(entry, defs.sets, 's', `${entry.id}@${raw.dataVersion}`));
+    else if (k === 'artifactMain') out[k] = { $ref: 'm', k: raw.dataVersion };
+    else out[k] = stripReactive(v);
+  }
+  return out;
 }
 
 function rehydrateBuild(raw: Record<string, unknown>, defs: VaultDefs): Build {
