@@ -904,22 +904,45 @@
     gap: var(--space-4);
   }
 
-  .character-configuration-list {
-    container: configuration-list / inline-size;
+  .library-role-shortcuts {
+    gap: var(--space-4);
 
-    & .configuration-shortcuts {
-      gap: var(--space-4);
-    }
-
-    & .configuration-role-picker {
+    & .library-role-picker {
       min-width: 0;
-      max-width: 224px;
+      max-width: 240px;
 
       & > svg {
         flex: none;
         stroke-width: 1.8;
       }
     }
+
+    & .library-role-picker-icons {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+
+      & > .game-icon {
+        flex: none;
+        border-radius: var(--radius-sm);
+        background: var(--surface);
+        box-shadow: 0 0 0 1px var(--primary-light);
+      }
+
+      & > .game-icon + .game-icon {
+        margin-inline-start: -8px;
+      }
+    }
+
+    @container library-page-layout (max-width: 390px) {
+      & .library-role-picker {
+        max-width: 168px;
+      }
+    }
+  }
+
+  .character-configuration-list {
+    container: configuration-list / inline-size;
 
     & .configuration-density {
       margin-inline-start: auto;
@@ -937,10 +960,6 @@
     }
 
     @container configuration-list (max-width: 390px) {
-      & .configuration-role-picker {
-        max-width: 112px;
-      }
-
       & .configuration-density svg {
         display: none;
       }
@@ -1652,12 +1671,6 @@
   /* === Teams === */
   .team-library .team-list {
     gap: var(--space-5);
-  }
-
-  .team-member-filter .picker-menu {
-    position: static;
-    margin-top: 5px;
-    min-width: 0;
   }
 
   button.team-row {

@@ -26,17 +26,15 @@ import PreferredConfigurationButton from './PreferredConfigurationButton.vue';
 import CharacterConfigurationCard from './CharacterConfigurationCard.vue';
 import LibraryEmptyState from '../../../shared/workbench/LibraryEmptyState.vue';
 import LibraryToolbar from '../../../shared/workbench/LibraryToolbar.vue';
-import LibraryShortcuts from '../library/LibraryShortcuts.vue';
+import LibraryRoleFilter from '../library/LibraryRoleFilter.vue';
 import LibraryPagination from '../library/LibraryPagination.vue';
 import LibraryListHeader from '../library/LibraryListHeader.vue';
-import LibraryFilterDialog from '../library/LibraryFilterDialog.vue';
+import LibraryFilterDialog from '../../../shared/workbench/LibraryFilterDialog.vue';
 import FavoriteFilter from '../library/FavoriteFilter.vue';
-import GameIcon from '../../../shared/game/GameIcon.vue';
 import ChoiceGroup from '../../../shared/workbench/ChoiceGroup.vue';
 import SortPanel from '../../../shared/workbench/SortPanel.vue';
 import ContextMenu from '../../../shared/overlays/ContextMenu.vue';
 import ConfirmationDialog from '../../../shared/overlays/ConfirmationDialog.vue';
-import UiButton from '../../../shared/ui/UiButton.vue';
 
 const props = defineProps<{
   characterId?: string;
@@ -47,7 +45,6 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{
   select: [characterId: string, presetId: string];
-  pickRole: [];
   create: [];
   prefer: [presetId: string];
   deleted: [characterId: string, presetId: string];
@@ -122,7 +119,12 @@ const storedPage = computed({
   },
 });
 
-const selectedRole = computed(() => (props.selectable ? '' : configState.value.roleId));
+const selectedRoles = computed<string[]>({
+  get: () => (props.selectable ? [] : configState.value.roles),
+  set: value => {
+    if (!props.selectable) configState.value.roles = value;
+  },
+});
 const density = computed(() => (props.selectable ? 'compact' : configState.value.density));
 const rows = computed(() =>
   props.selectable
@@ -133,13 +135,6 @@ const rows = computed(() =>
     },
 );
 const pageSize = useGridPageSize(grid, density, rows);
-const selectedCharacter = computed(() =>
-  account.account.characters.find(character => character.id === selectedRole.value),
-);
-
-watch([selectedRole, selectedCharacter], ([id, character]) => {
-  if (id && !character) configState.value.roleId = '';
-}, { immediate: true });
 
 const favoriteLevel = (item: AccountConfiguration) =>
   loadouts.favoriteLevel(account.account.id, item.character.id, item.presetId);
@@ -147,7 +142,7 @@ const favoriteLevel = (item: AccountConfiguration) =>
 function resetFilters() {
   filter.value = 'all';
   favorites.value = [];
-  if (!props.selectable) configState.value.roleId = '';
+  if (!props.selectable) configState.value.roles = [];
 }
 
 const allConfigurations = computed(() =>
@@ -197,7 +192,7 @@ const presentations = computed(() => {
 const configurations = computed(() => {
   const search = query.value.trim();
   const matches = allConfigurations.value.filter(item =>
-    (!selectedRole.value || item.character.id === selectedRole.value)
+    (!selectedRoles.value.length || selectedRoles.value.includes(item.character.name))
     && (!search || presentations.value.get(item.id)!.searchText.includes(search))
     && (!favorites.value.length || favorites.value.includes(String(favoriteLevel(item))))
     && (filter.value === 'all' || (filter.value === 'preferred') === !item.presetId),
@@ -220,9 +215,9 @@ const browse = useLibraryBrowse({
   sort,
   direction,
   defaultSort: configurationSortDefaults,
-  filterCount: () => Number(filter.value !== 'all') + Number(Boolean(selectedRole.value)) + favorites.value.length,
+  filterCount: () => Number(filter.value !== 'all') + selectedRoles.value.length + favorites.value.length,
   resetFilters,
-  resetOn: [query, filter, favorites, sort, direction, selectedRole, () => props.characterId],
+  resetOn: [query, filter, favorites, sort, direction, selectedRoles, () => props.characterId],
   syncOffsetOnResize: false,
   accountId: () => account.account.id,
   anchor: listRoot,
@@ -236,7 +231,7 @@ const visible = computed(() =>
 );
 
 const contextMenu = useContextMenu<AccountConfiguration>({ accountId: () => account.account.id });
-watch([query, filter, favorites, sort, direction, selectedRole, () => props.characterId], () => {
+watch([query, filter, favorites, sort, direction, selectedRoles, () => props.characterId], () => {
   contextMenu.closeMenu({ restoreFocus: false });
 });
 
@@ -352,37 +347,14 @@ function confirmDelete() {
       @sort="browse.openSort"
       @reset="browse.clearConditions"
     />
-    <div v-if="!selectable" class="ui-cluster configuration-shortcuts" data-gap="md">
-      <LibraryShortcuts
-        :model-value="selectedRole ? [selectedRole] : []"
-        label="按角色筛选"
-        all-label="全部角色"
-        kind="characters"
-        @update:model-value="configState.roleId = ''"
-      >
-        <UiButton
-          variant="outline"
-          class="configuration-role-picker"
-          aria-label="选择角色"
-          aria-haspopup="dialog"
-          :aria-description="selectedCharacter?.name"
-          :title="selectedCharacter?.name"
-          :data-active="selectedRole || undefined"
-          @click="emit('pickRole')"
-        >
-          <GameIcon
-            v-if="selectedCharacter"
-            kind="characters"
-            :id="selectedCharacter.build?.character.id"
-            :name="selectedCharacter.name"
-            :size="24"
-          />
-          <span class="ui-truncate">{{ selectedCharacter?.name ?? '选择角色' }}</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-        </UiButton>
-      </LibraryShortcuts>
+    <LibraryRoleFilter
+      v-if="!selectable"
+      v-model="selectedRoles"
+      label="按角色筛选"
+      only-local-configs
+    >
       <ArtifactDensitySwitch v-model="configState.density" class="configuration-density" />
-    </div>
+    </LibraryRoleFilter>
     <LibraryListHeader
       v-model:page="browse.pagination.page.value"
       :pages="browse.pagination.pages.value"

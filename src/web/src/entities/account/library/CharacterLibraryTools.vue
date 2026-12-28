@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import { elementPalette } from '../../../shared/styles/palette';
 import LibraryToolbar from '../../../shared/workbench/LibraryToolbar.vue';
 import LibraryShortcuts from './LibraryShortcuts.vue';
-import LibraryFilterDialog from './LibraryFilterDialog.vue';
+import LibraryFilterDialog from '../../../shared/workbench/LibraryFilterDialog.vue';
 import SortPanel from '../../../shared/workbench/SortPanel.vue';
 import GameIcon from '../../../shared/game/GameIcon.vue';
 import RarityFilter from '../../../shared/game/RarityFilter.vue';

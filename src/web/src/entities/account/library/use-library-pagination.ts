@@ -6,6 +6,7 @@ interface LibraryPaginationOptions<T> {
   page?: Ref<number>;
   resetOn?: readonly WatchSource<unknown>[];
   syncOffsetOnResize?: boolean;
+  accountId?: () => string;
 }
 
 interface LibraryPaginationState<T> {
@@ -56,8 +57,19 @@ export function useLibraryPagination<T>(options: LibraryPaginationOptions<T>): L
     storedPage.value = 1;
   };
 
+  let lastAccountId = options.accountId?.();
   if (options.resetOn?.length) {
-    watch(options.resetOn, resetPage, { deep: true });
+    watch(options.resetOn, () => {
+      if (options.accountId && options.accountId() !== lastAccountId) {
+        return;
+      }
+      resetPage();
+    }, { deep: true });
+  }
+  if (options.accountId) {
+    watch(options.accountId, next => {
+      lastAccountId = next;
+    }, { flush: 'post' });
   }
 
   if (options.syncOffsetOnResize !== false) {

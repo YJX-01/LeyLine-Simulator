@@ -1191,6 +1191,7 @@
 
       &.selected {
         background: var(--info-light);
+        border-color: var(--info-primary);
       }
 
       & strong {
@@ -2703,7 +2704,8 @@
         padding: 0 var(--space-6) var(--space-6);
       }
 
-      &.filter-dialog > footer {
+      &.filter-dialog > footer,
+      &.sticky-footer-dialog > footer {
         padding: var(--space-5) var(--space-6);
       }
     }

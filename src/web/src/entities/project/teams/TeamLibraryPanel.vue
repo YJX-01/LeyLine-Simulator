@@ -1,18 +1,18 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, nextTick, reactive, ref, shallowRef, watch } from 'vue';
 import FavoriteFilter from '../../account/library/FavoriteFilter.vue';
-import LibraryFilterDialog from '../../account/library/LibraryFilterDialog.vue';
+import LibraryFilterDialog from '../../../shared/workbench/LibraryFilterDialog.vue';
+import LibraryRoleFilter from '../../account/library/LibraryRoleFilter.vue';
 import TeamCard from './TeamCard.vue';
 import LibraryEmptyState from '../../../shared/workbench/LibraryEmptyState.vue';
 import LibraryListHeader from '../../account/library/LibraryListHeader.vue';
 import LibraryPagination from '../../account/library/LibraryPagination.vue';
 import LibraryToolbar from '../../../shared/workbench/LibraryToolbar.vue';
-import SingleSelectPicker from '../../../shared/workbench/SingleSelectPicker.vue';
 import SortPanel from '../../../shared/workbench/SortPanel.vue';
 import UiButton from '../../../shared/ui/UiButton.vue';
 import { useErrorToast } from '../../../shared/overlays/use-error-toast';
 import { useLibraryBrowse } from '../../account/library/use-library-browse';
-import { teamMemberName, teamMemberPortrait } from '../../account/model/team-members';
+import { teamMemberName } from '../../account/model/team-members';
 import { useAccountStore } from '../../account/stores/account';
 import {
   teamSortDefaults,
@@ -33,7 +33,7 @@ const preferences = useLibraryPreferencesStore();
 const accountTeams = computed(() => saved.teamsForAccount(accounts.account.id));
 const pickerView = reactive<TeamLibraryViewState>({
   query: '',
-  member: '',
+  members: [],
   favorites: [],
   order: { sort: teamSortDefaults.key, direction: teamSortDefaults.direction },
   page: 1,
@@ -45,15 +45,6 @@ const sortOptions = [
   { value: 'name', label: '队伍名称' },
   { value: 'favorite', label: '收藏等级' },
 ];
-const memberOptions = computed(() => {
-  const options = new Map(accountTeams.value.flatMap(team => team.project.candidate.actors.map(member => {
-    const name = teamMemberName(member);
-    return [name, { id: name, name, icon: teamMemberPortrait(member) }] as const;
-  })));
-  const selected = viewState.value.member;
-  if (selected && !options.has(selected)) options.set(selected, { id: selected, name: selected, icon: undefined });
-  return [...options.values()].sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'));
-});
 const directionLabels = computed(() =>
   viewState.value.order.sort === 'saved'
     ? { asc: '从早到晚', desc: '从晚到早' }
@@ -92,13 +83,13 @@ const storedPage = computed({
 
 const matches = computed(() => {
   const term = query.value.trim().toLowerCase();
-  const { member, favorites, order } = viewState.value;
+  const { members: selectedMembers, favorites, order } = viewState.value;
   const filtered = accountTeams.value.filter(team => {
-    const members = team.project.candidate.actors;
-    if (member && !members.some(entry => teamMemberName(entry) === member)) return false;
+    const actors = team.project.candidate.actors;
+    if (selectedMembers.length && !actors.some(entry => selectedMembers.includes(teamMemberName(entry)))) return false;
     if (favorites.length && !favorites.includes(String(team.favorite ?? 0))) return false;
     return team.name.toLowerCase().includes(term)
-      || members.some(entry => teamMemberName(entry).toLowerCase().includes(term));
+      || actors.some(entry => teamMemberName(entry).toLowerCase().includes(term));
   });
   if (order.sort === 'saved') return order.direction === 'asc' ? filtered : [...filtered].reverse();
   const sign = order.direction === 'asc' ? 1 : -1;
@@ -116,14 +107,14 @@ const browse = useLibraryBrowse({
   sort,
   direction,
   defaultSort: teamSortDefaults,
-  filterCount: () => Number(Boolean(viewState.value.member)) + viewState.value.favorites.length,
+  filterCount: () => viewState.value.members.length + viewState.value.favorites.length,
   resetFilters: () => {
-    viewState.value.member = '';
+    viewState.value.members = [];
     viewState.value.favorites = [];
   },
   resetOn: [
     query,
-    () => viewState.value.member,
+    () => viewState.value.members,
     () => viewState.value.favorites,
     sort,
     direction,
@@ -174,6 +165,12 @@ function closeDeleted() {
       </UiButton>
     </template>
   </LibraryToolbar>
+  <LibraryRoleFilter
+    v-if="!pick"
+    v-model="viewState.members"
+    label="按包含角色筛选"
+    only-local-configs
+  />
   <LibraryListHeader
     v-model:page="browse.pagination.page.value"
     :pages="browse.pagination.pages.value"
@@ -216,19 +213,6 @@ function closeDeleted() {
   />
 
   <LibraryFilterDialog v-if="browse.filterOpen.value" title="筛选队伍" @reset="browse.clearFilters" @close="browse.closeFilters">
-    <section>
-      <h3>包含角色</h3>
-      <SingleSelectPicker
-        v-model="viewState.member"
-        class="team-member-filter"
-        label="包含角色"
-        empty-label="全部角色"
-        image-kind="characters"
-        :options="memberOptions"
-        allow-empty
-        @clear="viewState.member = ''"
-      />
-    </section>
     <section>
       <h3>收藏</h3>
       <FavoriteFilter v-model="viewState.favorites" label="队伍收藏等级" />

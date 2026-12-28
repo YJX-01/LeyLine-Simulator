@@ -21,9 +21,10 @@ import EffectiveRollSummary from './EffectiveRollSummary.vue';
 import EquipmentStrip from './EquipmentStrip.vue';
 import LibraryToolbar from '../../../shared/workbench/LibraryToolbar.vue';
 import LibraryEmptyState from '../../../shared/workbench/LibraryEmptyState.vue';
+import LibraryRoleFilter from '../library/LibraryRoleFilter.vue';
 import LibraryPagination from '../library/LibraryPagination.vue';
 import LibraryListHeader from '../library/LibraryListHeader.vue';
-import LibraryFilterDialog from '../library/LibraryFilterDialog.vue';
+import LibraryFilterDialog from '../../../shared/workbench/LibraryFilterDialog.vue';
 import FavoriteFilter from '../library/FavoriteFilter.vue';
 import FavoriteMark from '../library/FavoriteMark.vue';
 import ContextMenu from '../../../shared/overlays/ContextMenu.vue';
@@ -46,12 +47,20 @@ const store = useArtifactCombinationsStore();
 const preferences = useLibraryPreferencesStore();
 const combinationState = computed(() => preferences.forAccount(account.account.id).combinations);
 const localQuery = ref('');
+const localReferenceNames = ref<string[]>([]);
 const localPage = ref(1);
 const query = computed({
   get: () => (props.pick ? localQuery.value : combinationState.value.query),
   set: value => {
     if (props.pick) localQuery.value = value;
     else combinationState.value.query = value;
+  },
+});
+const referenceFilter = computed<string[]>({
+  get: () => (props.pick ? localReferenceNames.value : combinationState.value.referenceNames),
+  set: value => {
+    if (props.pick) localReferenceNames.value = value;
+    else combinationState.value.referenceNames = value;
   },
 });
 const storedPage = computed({
@@ -62,7 +71,7 @@ const storedPage = computed({
   },
 });
 
-const characters = ref<{ id: string; name: string }[]>([]);
+const characters = ref<Awaited<ReturnType<typeof loadAccountGameData>>['catalog']['characters']>([]);
 const sets = ref<{ id: string; name: string; rarity: number }[]>([]);
 const error = ref('');
 useErrorToast(error);
@@ -88,7 +97,8 @@ const shown = computed(() => {
   const filtered = all.value
     .filter(combination => name(combination).includes(term) || combination.referenceName.includes(term))
     .filter(combination =>
-      (!selectedSets.value.length || combination.items.some(item => selectedSets.value.includes(item.real?.setId ?? '')))
+      (!referenceFilter.value.length || referenceFilter.value.includes(combination.referenceName))
+      && (!selectedSets.value.length || combination.items.some(item => selectedSets.value.includes(item.real?.setId ?? '')))
       && (!favoriteFilter.value.length || favoriteFilter.value.includes(String(combination.favorite ?? 0))),
     );
   const sign = direction.value === 'asc' ? 1 : -1;
@@ -98,8 +108,6 @@ const shown = computed(() => {
       difference = (effectiveTotal(a.items, stats(a), a.basis) ?? -1) - (effectiveTotal(b.items, stats(b), b.basis) ?? -1);
     } else if (sort.value === 'favorite') {
       difference = (a.favorite ?? 0) - (b.favorite ?? 0);
-    } else if (sort.value === 'pieces') {
-      difference = a.items.length - b.items.length;
     }
     return sign * difference;
   });
@@ -113,12 +121,13 @@ const browse = useLibraryBrowse({
   sort,
   direction,
   defaultSort: { key: 'rolls', direction: 'desc' },
-  filterCount: () => selectedSets.value.length + favoriteFilter.value.length,
+  filterCount: () => referenceFilter.value.length + selectedSets.value.length + favoriteFilter.value.length,
   resetFilters: () => {
+    referenceFilter.value = [];
     selectedSets.value = [];
     favoriteFilter.value = [];
   },
-  resetOn: [query, selectedSets, favoriteFilter, sort, direction],
+  resetOn: [query, referenceFilter, selectedSets, favoriteFilter, sort, direction],
   accountId: () => account.account.id,
   anchor: library,
 });
@@ -252,6 +261,12 @@ function closeEditor(deleted = false) {
         </UiButton>
       </template>
     </LibraryToolbar>
+    <LibraryRoleFilter
+      v-if="!pick"
+      v-model="referenceFilter"
+      label="按参考角色筛选"
+      search-label="参考角色"
+    />
     <LibraryListHeader
       v-model:page="browse.pagination.page.value"
       :pages="browse.pagination.pages.value"
@@ -345,7 +360,6 @@ function closeEditor(deleted = false) {
         :options="[
           { value: 'rolls', label: '有效词条数' },
           { value: 'favorite', label: '收藏等级' },
-          { value: 'pieces', label: '装备件数' },
           { value: 'saved', label: '保存顺序' },
         ]"
         @reset="browse.resetSort"

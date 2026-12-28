@@ -4,7 +4,7 @@ import { characterListGroup, compareReleaseNewest, releaseMetadata } from '../..
 import GameIcon from '../../../shared/game/GameIcon.vue';
 import LibraryToolbar from '../../../shared/workbench/LibraryToolbar.vue';
 import CharacterLibraryTools from './CharacterLibraryTools.vue';
-import LibraryFilterDialog from './LibraryFilterDialog.vue';
+import LibraryFilterDialog from '../../../shared/workbench/LibraryFilterDialog.vue';
 import SortPanel from '../../../shared/workbench/SortPanel.vue';
 import RarityFilter from '../../../shared/game/RarityFilter.vue';
 
@@ -17,14 +17,23 @@ interface CatalogOption {
 }
 
 const props = defineProps<{
-  options: CatalogOption[];
+  options: readonly CatalogOption[];
   kind: 'characters' | 'weapons' | 'artifacts';
   label: string;
   selectedId?: string;
+  multiple?: boolean;
+  selectedIds?: readonly string[];
+  emptyMessage?: string;
   imageSize?: number;
   itemLabelPrefix?: string;
 }>();
 const emit = defineEmits<{ select: [id: string] }>();
+
+function isSelected(id: string) {
+  return props.multiple
+    ? Boolean(props.selectedIds?.includes(id))
+    : id === props.selectedId;
+}
 
 const query = ref('');
 const sort = ref('release');
@@ -143,15 +152,16 @@ function resetCatalogFilters() {
           '--catalog-image-size': `${imageSize ?? 64}px`,
           '--card-rest-edge': `var(--rarity-${entryRarity(entry)}-border, var(--line))`,
         }"
-        :class="{ 'equipment-slot-card': kind === 'characters', selected: entry.id === selectedId }"
+        :class="{ 'equipment-slot-card': kind === 'characters', selected: isSelected(entry.id) }"
         :aria-label="`${itemLabelPrefix ?? '选择'}${entry.name}`"
+        :aria-pressed="multiple ? isSelected(entry.id) : undefined"
         @click="emit('select', entry.id)"
       >
         <GameIcon :kind="kind" :id="entry.id" :name="entry.name" :size="imageSize ?? 64" :rarity="entryRarity(entry)" />
         <strong :title="entry.name">{{ entry.name }}</strong>
       </button>
     </div>
-    <p v-if="!entries.length">没有符合条件的内容。</p>
+    <p v-if="!entries.length">{{ !options.length && emptyMessage ? emptyMessage : '没有符合条件的内容。' }}</p>
     <LibraryFilterDialog
       v-if="kind !== 'characters' && sortOpen"
       center-title

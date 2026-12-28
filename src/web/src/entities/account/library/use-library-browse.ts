@@ -92,6 +92,7 @@ export function useLibraryBrowse<T>(options: LibraryBrowseOptions<T>) {
     page: options.page,
     resetOn: options.resetOn,
     syncOffsetOnResize: options.syncOffsetOnResize,
+    accountId: options.accountId,
   });
 
   if (options.accountId) {

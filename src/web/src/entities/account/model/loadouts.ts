@@ -98,6 +98,24 @@ export function hasLocalConfiguration(character: AccountCharacter): boolean {
   return !!character.build || Object.values(character.equipment).some(Boolean) || character.attack > 0 || !!character.weapon.trim();
 }
 
+/** Filter catalog character entries to those present in the account's local configurations. */
+export function filterLocalConfigCatalogCharacters<T extends { id: string; name: string }>(
+  catalogCharacters: readonly T[],
+  account: LocalAccount,
+  saved: readonly SavedConfiguration[],
+): T[] {
+  const localConfigs = accountConfigurations(account, saved)
+    .filter(item => item.presetId || hasLocalConfiguration(item.character));
+  const ids = new Set<string>();
+  const names = new Set<string>();
+  for (const item of localConfigs) {
+    if (item.character.build?.character.id) ids.add(item.character.build.character.id);
+    if (item.character.build?.character.derivedFrom?.id) ids.add(item.character.build.character.derivedFrom.id);
+    if (item.character.name) names.add(item.character.name);
+  }
+  return catalogCharacters.filter(entry => ids.has(entry.id) || names.has(entry.name));
+}
+
 export function hasCharacterInformation(character: AccountCharacter): boolean {
   return hasLocalConfiguration(character) || !!character.showcase;
 }

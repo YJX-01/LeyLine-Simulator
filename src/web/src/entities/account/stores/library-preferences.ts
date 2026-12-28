@@ -49,7 +49,7 @@ interface InventoryLibraryViewState {
 }
 
 interface ConfigurationLibraryViewState {
-  roleId: string;
+  roles: string[];
   query: string;
   filter: string;
   favorites: string[];
@@ -60,12 +60,13 @@ interface ConfigurationLibraryViewState {
 
 interface CombinationLibraryViewState {
   query: string;
+  referenceNames: string[];
   page: number;
 }
 
 export interface TeamLibraryViewState {
   query: string;
-  member: string;
+  members: string[];
   favorites: string[];
   order: LibrarySortState;
   page: number;
@@ -141,7 +142,7 @@ function createAccountLibraryViewState(): AccountLibraryViewState {
     characters: createCharacterLibraryState(),
     inventory: createInventoryLibraryState(),
     configurations: {
-      roleId: '',
+      roles: [],
       query: '',
       filter: 'all',
       favorites: [],
@@ -151,11 +152,12 @@ function createAccountLibraryViewState(): AccountLibraryViewState {
     },
     combinations: {
       query: '',
+      referenceNames: [],
       page: 1,
     },
     teams: {
       query: '',
-      member: '',
+      members: [],
       favorites: [],
       order: { sort: teamSortDefaults.key, direction: teamSortDefaults.direction },
       page: 1,

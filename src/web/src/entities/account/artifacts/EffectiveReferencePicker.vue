@@ -16,7 +16,7 @@ useErrorToast(() => (open.value ? error.value : ''), { onDismiss: () => { error.
 onMounted(async () => {
   try {
     characters.value = (await loadAccountGameData()).catalog.characters
-      .filter(entry => !['aether', 'lumine'].includes(entry.id));
+      .filter(entry => !['aether', 'lumine', 'manekin', 'manekina'].includes(entry.id));
   } catch {
     error.value = '角色目录加载失败，请重新打开。';
   }

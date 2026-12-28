@@ -5,7 +5,7 @@ import MultiSelectPicker from '../../../shared/workbench/MultiSelectPicker.vue';
 import StatFilterChoices from './StatFilterChoices.vue';
 import SortPanel from '../../../shared/workbench/SortPanel.vue';
 import FavoriteFilter from '../library/FavoriteFilter.vue';
-import LibraryFilterDialog from '../library/LibraryFilterDialog.vue';
+import LibraryFilterDialog from '../../../shared/workbench/LibraryFilterDialog.vue';
 import ArtifactSetFilter from './ArtifactSetFilter.vue';
 import UiButton from '../../../shared/ui/UiButton.vue';
 
