@@ -4198,18 +4198,12 @@
   }
 
   .artifact-browser {
+    display: grid;
+    gap: var(--space-5);
     min-width: 0;
-
-    & .inventory-options {
-      margin: var(--space-5) 0;
-    }
 
     & .inventory-reset {
       padding-inline: var(--space-2);
-    }
-
-    & .inventory-results {
-      margin: var(--space-4) 0 var(--space-5);
     }
 
     & .density-options {

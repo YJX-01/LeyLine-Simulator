@@ -316,7 +316,7 @@ watch(() => inventory.value.id, () => {
           <slot name="actions" />
         </template>
       </LibraryToolbar>
-      <div class="ui-cluster inventory-options" data-gap="lg">
+      <div v-if="!slot || !props.density || browse.hasActiveFilters.value || query" class="ui-cluster inventory-options" data-gap="lg">
         <LibraryShortcuts
           v-if="!slot"
           v-model="slotFilter"
@@ -368,7 +368,6 @@ watch(() => inventory.value.id, () => {
         :count="filtered.length"
         :total="inventoryItems.length"
         unit="件圣遗物"
-        class="inventory-results"
       />
       <div v-if="browse.pagination.visible.value.length" ref="grid" class="inventory-cards" :class="density">
         <button

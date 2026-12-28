@@ -860,22 +860,11 @@
     align-content: start;
   }
 
-  .library-page .artifact-browser:not(dialog *) {
-    display: grid;
-    gap: var(--space-5);
-  }
-
-  .library-page :is(.inventory-options, .inventory-results):not(dialog *) {
-    margin: 0;
-  }
 
   .library-page:has(.library-empty:not(dialog *)) .inventory-options:not(dialog *) {
     row-gap: var(--space-4);
   }
 
-  .library-page .library-pagination:not(dialog *) {
-    margin-top: 0;
-  }
 
   @container library-page-layout (max-width: 900px) {
     .library-page:has(.library-empty:not(dialog *)) :is(.character-library-list, .character-configuration-list, .artifact-browser):not(dialog *) .library-toolbar:not(dialog *) {
