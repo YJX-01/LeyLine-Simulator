@@ -1229,6 +1229,7 @@
   }
 
   /* === Shared UI Controls === */
+  /* === CardReplace & CelticKnot === */
   .card-replace-layer {
     position: absolute;
     inset: 0;
@@ -1272,6 +1273,7 @@
     }
   }
 
+  /* === CelticTooltip === */
   .celtic-tooltip {
     --tooltip-border: var(--accent-gold);
     --tooltip-surface-top: var(--surface);
@@ -1448,6 +1450,7 @@
     }
   }
 
+  /* === ChoiceGroup & CloseButton === */
   .choice-group {
     display: flex;
     flex-wrap: wrap;
@@ -1556,6 +1559,7 @@
     }
   }
 
+  /* === ContextMenu & CornerBadge === */
   .context-menu {
     position: fixed;
     z-index: 1000;
@@ -1642,6 +1646,7 @@
     }
   }
 
+  /* === Disclosure, Editor & Filter Controls === */
   .disclosure-heading {
     display: flex;
     align-items: center;
@@ -1750,6 +1755,7 @@
     }
   }
 
+  /* === GameIcon & ImportActions === */
   .game-icon {
     position: relative;
     display: inline-flex;
@@ -1882,6 +1888,7 @@
     }
   }
 
+  /* === LevelPicker & Select Pickers === */
   .level-picker {
     position: relative;
     min-width: 0;
@@ -2058,6 +2065,7 @@
     }
   }
 
+  /* === NumberStepper & Filters === */
   .number-stepper {
     display: grid;
     grid-template-columns: 32px minmax(36px, 1fr) 32px;
@@ -2208,6 +2216,7 @@
     }
   }
 
+  /* === RichText, SlotPlaceholder, SortPanel & StatusBadge === */
   .rich-bold {
     font-weight: 700;
     color: var(--ink);
@@ -2308,6 +2317,7 @@
     }
   }
 
+  /* === ToastViewport, UnsavedChanges & WeaponPlaceholder === */
   @keyframes toast-enter {
     from {
       opacity: 0;

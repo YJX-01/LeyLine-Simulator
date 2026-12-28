@@ -589,7 +589,7 @@
     }
   }
 
-  /* Legacy shared control and action primitives. */
+  /* Legacy shared control primitive (actively consumed by form and picker components). */
   .ui-control {
     box-sizing: border-box;
     height: var(--control-height);
@@ -934,7 +934,7 @@
     background: var(--surface-raised);
   }
 
-  /* Legacy shared panel, KPI, table, and banner primitives. */
+  /* Legacy shared panel, KPI, stack, and list primitives (actively consumed). */
   .ui-panel-section {
     display: grid;
     gap: var(--space-5);

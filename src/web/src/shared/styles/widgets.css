@@ -1,6 +1,8 @@
-/* Authoritative cards, equipment grids, import flows, settings, character/team/account widgets, calculator/formula widgets, and trailing interactive card protocol. */
+/* Authoritative cards, equipment grids, settings, character/team/account widgets, import flows, calculator/formula widgets, artifact browser/forms/comparison, and trailing interactive card protocol. */
 @layer components {
   /* === Artifact Cards & Equipment Grids === */
+  /* Base card/grid primitives (.artifact-item-card, .equipment-slot-card, .artifact-summary, .equipment-strip/grid);
+   * browser, forms, combinations, and comparison rules live in the "Artifact Browser, Forms, Combinations & Comparison" section below. */
   .artifact-item-card,
   .equipment-slot-card[data-density] {
     min-width: 0;
@@ -452,66 +454,6 @@
         grid-template-columns: minmax(0, 1fr);
       }
     }
-  }
-
-  /* === Import Flows === */
-  .import-flow {
-    --import-primary: var(--info-primary);
-    --import-light: var(--info-light);
-    --import-deep: var(--info-deep);
-    display: grid;
-    gap: var(--space-6);
-    min-width: 0;
-    color: var(--ink);
-    font-size: var(--font-control);
-  }
-
-  .import-flow[data-import-tone='special'] {
-    --import-primary: var(--special-primary);
-    --import-light: var(--special-light);
-    --import-deep: var(--special-deep);
-  }
-
-  .import-flow p {
-    margin: 0;
-    color: var(--ink);
-    font-size: var(--font-control);
-    line-height: 1.7;
-  }
-
-  .import-flow .import-intro {
-    color: var(--ink);
-  }
-
-  .import-flow .import-field {
-    display: grid;
-    gap: var(--space-4);
-    font-size: var(--font-control);
-    font-weight: 700;
-    color: var(--ink);
-  }
-
-  .import-flow .import-entry {
-    padding: var(--space-6);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-panel);
-    background: var(--import-light);
-  }
-
-  .import-flow .import-note {
-    color: var(--muted);
-  }
-
-  .import-flow .import-warning,
-  .import-flow .import-issues,
-  .import-flow .import-issues p {
-    color: var(--warning-deep);
-  }
-
-  .import-flow .ui-btn:not([data-tone]) {
-    --tone-primary: var(--import-primary);
-    --tone-light: var(--import-light);
-    --tone-deep: var(--import-deep);
   }
 
   /* === Settings, Palette, Credits & Shortcuts === */
@@ -1887,6 +1829,66 @@
         padding-inline: 5px;
       }
     }
+  }
+
+  /* === Import Flows === */
+  .import-flow {
+    --import-primary: var(--info-primary);
+    --import-light: var(--info-light);
+    --import-deep: var(--info-deep);
+    display: grid;
+    gap: var(--space-6);
+    min-width: 0;
+    color: var(--ink);
+    font-size: var(--font-control);
+  }
+
+  .import-flow[data-import-tone='special'] {
+    --import-primary: var(--special-primary);
+    --import-light: var(--special-light);
+    --import-deep: var(--special-deep);
+  }
+
+  .import-flow p {
+    margin: 0;
+    color: var(--ink);
+    font-size: var(--font-control);
+    line-height: 1.7;
+  }
+
+  .import-flow .import-intro {
+    color: var(--ink);
+  }
+
+  .import-flow .import-field {
+    display: grid;
+    gap: var(--space-4);
+    font-size: var(--font-control);
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .import-flow .import-entry {
+    padding: var(--space-6);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-panel);
+    background: var(--import-light);
+  }
+
+  .import-flow .import-note {
+    color: var(--muted);
+  }
+
+  .import-flow .import-warning,
+  .import-flow .import-issues,
+  .import-flow .import-issues p {
+    color: var(--warning-deep);
+  }
+
+  .import-flow .ui-btn:not([data-tone]) {
+    --tone-primary: var(--import-primary);
+    --tone-light: var(--import-light);
+    --tone-deep: var(--import-deep);
   }
 
   /* === Enka & Mona Imports === */
@@ -4126,6 +4128,8 @@
   }
 
   /* === Artifact Browser, Forms, Combinations & Comparison === */
+  /* Companion to the "Artifact Cards & Equipment Grids" section at the top of widgets.css;
+   * base card order stays intact above feature selectors such as .choice-card.equipment-slot-card. */
   .manual-artifact-dialog .artifact-form,
   .artifact-detail-dialog .artifact-detail-body {
     width: 100%;
